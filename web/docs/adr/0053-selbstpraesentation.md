@@ -14,7 +14,9 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
 1. **Eigene Seite `/praesentation`** (`/tr/praesentation`, `/en/praesentation`), nicht im Menü, `noindex, nofollow`.
    Startbild mit Sprachwahl (Deutsch, Türkçe; Dauer je Sprache), Hinweisen für den Videocall (Ton des Tabs mitteilen) und
    der Kennzeichnung der künstlichen Stimme. Statisch gebaut (`ensureStatic = 'navigation'`), Texte fertig vom Server
-   (`messages/bereiche/praesentation.json`), kein next-intl im Browser.
+   (`messages/bereiche/praesentation.json`), kein next-intl im Browser. Der Pfad ist in allen Sprachen derselbe (nicht
+   `/tr/sunum`): Es ist eine Werkzeugseite ohne Suchmaschinen und ohne Menüeintrag, und eine einzige Adresse lässt sich
+   im Videocall leicht ansagen.
 2. **Die echten Seiten im Rahmen.** Ein `<iframe>` gleicher Herkunft zeigt die laufende Website. Die Regie
    (`src/components/praesentation/regie.ts`, ohne React) spielt das Drehbuch Satz für Satz ab: Seite laden, Links folgen,
    zum Ziel scrollen, es hervorheben (Rahmen mit Abdunklung des Rests), sprechen, Untertitel zeigen. Einem Link folgt sie
@@ -22,13 +24,17 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    die clientseitige Navigation von Next.js kein `load` meldet. Die Telefonansicht (390 px breit) zeigt dieselbe Seite im
    Telefonrahmen. Vor und zurück springt man satzweise; ein Satz ohne eigene Seite wird still vom letzten Satz mit Seite
    (oder mit Anmeldung in derselben Szene) aus erreicht (`startpunkt`). Angehalten darf man selbst in der Seite klicken.
-3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 36 Sätze, je Satz Untertitel (`text`) und
-   gesprochene Fassung (`sprechtext`, Zahlen ausgeschrieben) auf Deutsch und Türkisch, dazu Seite je Sprache, Ziel,
-   Links, Ansicht und Anmeldung. Es beschreibt nur, was es gibt – keine Fakten über die Gemeinde, die nicht auf der
-   Website stehen.
+3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 37 Sätze (28 ohne Vorführung), je Satz
+   Untertitel (`text`) und auf Deutsch und Türkisch, wo nötig eine gesprochene Fassung (`sprechtext`: Zahlen
+   ausgeschrieben, Lautschrift für Wörter, die das Modell sonst falsch spricht, etwa „Tadschwid“, „Hodscha“, „Ştimverk“),
+   dazu Seite je Sprache, Ziel, Links, Ansicht und Anmeldung. Es beschreibt nur, was es gibt – keine Fakten über die
+   Gemeinde, die nicht auf der Website stehen.
 4. **Verwaltung und „Mein Bereich“ nur in der Vorführung.** Die Szenen „Verwaltung“ und „Unterricht“ (`nurVorfuehrung`)
    melden sich mit den Testzugängen an (`/api/vorfuehrung/anmelden?als=admin|lehrkraft|eltern`, ADR 0052). Mit
    `DATABASE_URL` gibt es keinen Testzugang; dann entfallen die Szenen, und die Vorstellung zeigt nur öffentliche Seiten.
+   Dasselbe Kennzeichen gibt es je Satz: „Was Sie gesehen haben, ist die Testversion mit Beispieldaten“ (`schluss-test`)
+   sagt die Stimme nur in der Vorführung, und nur dort nennt das Startbild die Testversion. Ein Unit-Test sorgt dafür, dass
+   Sätze über Testversion oder Beispieldaten nur so gekennzeichnet vorkommen.
 5. **Einbetten nur durch die Website selbst.** In allen CSPs `frame-ancestors 'self'` statt `'none'`, dazu
    `X-Frame-Options: SAMEORIGIN` statt `DENY` (`src/lib/sicherheit/header.ts`). Fremde Seiten können die Website weiter
    nicht einbetten (Clickjacking bleibt ausgeschlossen); gleiche Herkunft hätte ohnehin vollen Zugriff, das Risiko ändert
@@ -37,35 +43,56 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    (mono, 44,1 kHz, 64 kbit/s, Lautheit −18 LUFS). Keine Anfrage an Dritte (K-14), keine Sprachsynthese im Browser, kein
    laufender Sprachdienst nötig.
    - **Deutsch:** Stimmwerk, HD-Engine `tts_qwen3` (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0), Katalogstimme **„Jonas“** –
-     genau so geladen wie im Stimmwerk-Worker (eingefrorener Anker, bf16).
+     über den Adapter des Stimmwerk-Workers geladen (eingefrorener Anker, bf16); die Ausgabekette des Dienstes
+     (Lautheit, Wasserzeichen, Kennzeichnung) bildet `vertonen.py ausgeben` nach.
    - **Türkisch:** Stimmwerk spricht nur Deutsch und Englisch. Chatterbox war für Türkisch zu schwach (ADR 0045: Rück-WER
      rund 30 %, abgebrochene Enden, Fehler bei I/İ). Gewählt: **VoxCPM2** (openbmb, Apache-2.0, 2 Mrd. Parameter,
      30 Sprachen, Revision `7936080b41163874f38610f46f438e2c0757f9fd`). Es klont dieselbe Katalogstimme „Jonas“
      sprachübergreifend aus ihrem deutschen Anker: **eine Stimme in beiden Sprachen.**
    - **Qualität:** je Satz mehrere Fassungen (feste Samen), Rückerkennung mit Whisper large-v3-turbo; es gewinnt die
-     Fassung mit der kleinsten Wortfehlerrate (gegen Untertitel und Sprechfassung, Türkisch mit türkischer
-     Kleinschreibung). Ränder gekürzt, Lautheit angeglichen.
+     Fassung mit der kleinsten **Zeichenfehlerrate** (ohne Leerzeichen und Satzzeichen, Ziffern als Zahlwörter, gegen
+     Untertitel und Sprechfassung, Türkisch mit türkischer Kleinschreibung), danach Wortfehlerrate und Samen. Die
+     Wortfehlerrate allein bestrafte Bindestriche und getrennt geschriebene Zahlen. Grenze für die Tonspur: 5 %
+     Zeichenfehler. Ränder gekürzt, Lautheit angeglichen.
+   - **Aussprache:** Whisper erkennt ein falsch gesprochenes türkisches „c“ (als k statt dsch) oft trotzdem richtig. Für
+     die türkischen Sätze lief deshalb zusätzlich eine Lauterkennung (wav2vec2 XLSR-53, espeak-Lautschrift, Apache-2.0).
+     Sie zeigte: VoxCPM2 spricht „c“ am Wortanfang nach einem Großbuchstaben und vor Konsonanten als k („Camideki“,
+     „Tecvid“). Die Sätze sind deshalb umformuliert („namaz salonundaki“, „tecvid“ klein im Satz).
    - **Werkzeug:** `scripts/praesentation/vertonen.py` (`erzeugen`, `pruefen`, `ausgeben`); Modelle und Zwischenstände
      liegen außerhalb des Repositorys (`~/.cache/stimmwerk`). `inhalte/praesentation/ton.json` hält je Satz Datei, Dauer,
-     Prüfsumme, Samen, Wortfehlerrate und den Hash der Sprechfassung. Der Unit-Test `praesentation.test.ts` schlägt fehl,
-     sobald ein Text geändert, aber nicht neu vertont ist.
-7. **Kennzeichnung (KI).** Die Stimme sagt im zweiten Satz selbst, dass sie künstlich erzeugt ist; das Startbild sagt es;
-   unten steht während der ganzen Vorstellung „KI-Stimme“ / „Yapay ses“; die MP3s tragen es in den ID3-Tags
-   (`AI_GENERATED=1`), `ton.json` in `stimme.ki_erzeugt`. Die Katalogstimmen sind synthetisch entworfen und keiner echten
-   Person nachgebildet.
+     Prüfsumme, Samen, Wort- und Zeichenfehlerrate, die erkannte Fassung, das Wasserzeichen und den Hash der
+     Sprechfassung. Der Unit-Test `praesentation.test.ts` schlägt fehl, sobald ein Text geändert, aber nicht neu vertont
+     ist, oder eine Datei mehr als 5 % Zeichenfehler hat.
+7. **Kennzeichnung (KI), wie in Stimmwerk (K-010).** Die Stimme sagt im zweiten Satz selbst, dass sie künstlich erzeugt
+   ist; das Startbild sagt es; unten steht während der ganzen Vorstellung „KI-Stimme“ / „Yapay ses“. Jede MP3 trägt
+   - das **Wasserzeichen** von Stimmwerk (AudioSeal von Meta, MIT; dieselben ONNX-Modelle und derselbe Aufbau der Nutzlast
+     wie im Dienst: Hash der Instanz `igmg-wetzlar-praesentation`, Engine-Klasse – Deutsch 1 für Qwen3, Türkisch 0, weil
+     VoxCPM2 in Stimmwerk keine eigene Klasse hat –, Version 1),
+     nach der MP3-Kodierung zurückgelesen; `ausgeben` bricht ab, wenn es nicht erkannt wird;
+   - die **ID3-Angaben** `AI_GENERATED=1`, `GENERATOR` und `AI_NOTICE` (Art. 50 KI-VO, Deutsch und Englisch).
+
+   `ton.json` hält `stimme.ki_erzeugt` und je Datei Erkennungswert und Nutzlast des Wasserzeichens. Die Katalogstimmen
+   sind synthetisch entworfen und keiner echten Person nachgebildet.
+
 8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel mit
    geschätzter Sprechdauer weiter. Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
 
 ## Grenzen
 
-- Die türkischen Texte (Untertitel, Sprechfassung, Oberfläche) sind neu übersetzt und ungeprüft (K-02,
-  `messages/neu-uebersetzt.json`, MENSCHEN M-121). Ebenso die Aussprache von Begriffen wie „Assalamu alaikum“, „Elifbâ“,
-  „IGMG“ in beiden Sprachen (M-122).
+- Die türkischen Texte (Untertitel, Sprechfassung, Oberfläche) sind neu übersetzt, zweimal von KI-Agenten gegengelesen
+  und von keinem Menschen geprüft (K-02, `messages/neu-uebersetzt.json`, MENSCHEN M-121). Ebenso die Aussprache von
+  Begriffen wie „Assalamu alaikum“, „Elifbe“ / „Elifba“ (so heißen die Seiten), „Tajwid“ / „tecvid“, „Hoca“ und „IGMG“
+  in beiden Sprachen (M-122).
+- VoxCPM2 ist kein Teil von Stimmwerk; Türkisch in Stimmwerk selbst wäre ein eigener Schritt dort.
 - Den Ton eines Tabs geben Google Meet nur aus Chrome und Edge weiter; Zoom und Teams teilen den Computerton.
 - Die Seiten im Rahmen laden so schnell wie die Website selbst; eine frische Instanz der Testadresse braucht rund 2 s
   (ADR 0052). Die Regie wartet höchstens 25 s je Seite.
 - Ändert sich eine gezeigte Seite (Kennung eines Abschnitts), findet die Regie ihr Ziel nicht mehr und spricht ohne
-  Hervorhebung weiter. Der E2E-Test `tests/e2e/praesentation.spec.ts` prüft alle Ziele.
+  Hervorhebung weiter. Der E2E-Test `tests/e2e/praesentation.spec.ts` prüft die Ziele der öffentlichen Seiten; die Ziele
+  in Verwaltung und „Mein Bereich“ gibt es nur in der Vorführung und sind im Durchlauf mit dem Vorführbau belegt
+  (Bericht).
+- Der Telefonrahmen (390 × 844 px, Ecken 36 px, Gehäuse 10 px) nimmt die Maße eines Geräts, nicht der Website: Sie
+  stehen als benannte Konstanten in `Praesentation.tsx` und nicht in den Tokens (`globals.css`).
 
 ## Verworfen
 

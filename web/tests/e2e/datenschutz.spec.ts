@@ -116,6 +116,8 @@ const ROUTEN = [
   // Marktstart P4 (E-045): Videos erst nach Klick – beim Laden und Bedienen keine Anfrage an YouTube
   { id: 'hadschumra', seite: 'Hadsch & Umra', de: '/hadsch-umra', tr: '/tr/hac-umre', en: '/en/hajj-umrah' },
   { id: 'spenden', seite: 'Spenden', de: '/spenden', tr: '/tr/bagis', en: '/en/donate' },
+  // Selbstpräsentation (/praesentation, ADR 0053) fehlt hier bewusst: ohne Kopf, Fuß und Sprachmenü passt sie nicht zu
+  // `besuche`. Fremde Anfragen und Cookies prüft dort `tests/e2e/praesentation.spec.ts` (K-14), auch beim Abspielen.
 ] as const;
 
 type Sprache = 'de' | 'tr' | 'en';
