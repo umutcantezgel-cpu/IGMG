@@ -1,5 +1,570 @@
 {
-  "$kommentar": "Tonspur der Selbstpräsentation, erzeugt mit scripts/praesentation/vertonen.py (ADR 0053). Nicht von Hand ändern.",
-  "stimme": { "id": "jonas", "katalog": "Stimmwerk", "ki_erzeugt": true },
-  "sprachen": {}
+  "$kommentar": "Tonspur der Selbstpräsentation, erzeugt mit scripts/praesentation/vertonen.py (ADR 0053). Nicht von Hand ändern. text_sha ist der Hash der gesprochenen Fassung: Stimmt er nicht mehr mit dem Drehbuch überein, muss der Schritt neu vertont werden (Unit-Test).",
+  "stimme": {
+    "id": "jonas",
+    "katalog": "Stimmwerk",
+    "ki_erzeugt": true
+  },
+  "sprachen": {
+    "de": {
+      "modell": "Qwen3-TTS-12Hz-0.6B-Base@5d83992436eae1d760afd27aff78a71d676296fc (Stimmwerk tts_hd, bf16)",
+      "schritte": {
+        "start-1": {
+          "datei": "/praesentation/de/start-1.mp3",
+          "dauer_s": 9.25,
+          "bytes": 74891,
+          "sha256": "924b00759ec13e0868cfdc898f0760ebc39912f01a33ee916b06cbb8ac1bca2b",
+          "text_sha": "2dc0e4c1573ef3fb",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Assalamu alaikum und herzlich willkommen. Ich bin die neue Website der IGMG-Gemeinde Wetzlar und heute stelle ich mich Ihnen selbst vor.",
+          "wasserzeichen": {
+            "score": 0.968,
+            "nutzlast": 12305
+          }
+        },
+        "start-2": {
+          "datei": "/praesentation/de/start-2.mp3",
+          "dauer_s": 7.42,
+          "bytes": 60263,
+          "sha256": "ac341980383432b9a9780fcf716d2d12d7499a20c6af63c9a295f201716bc994",
+          "text_sha": "7a9cc49b46033ac1",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Meine Stimme ist übrigens künstlich erzeugt. Es ist die Stimme Jonas aus dem Sprachdienst Stimmwerk auf Deutsch und auf Türkisch.",
+          "wasserzeichen": {
+            "score": 0.974,
+            "nutzlast": 12305
+          }
+        },
+        "start-3": {
+          "datei": "/praesentation/de/start-3.mp3",
+          "dauer_s": 5.36,
+          "bytes": 43753,
+          "sha256": "f9b21a663290a2064c56399607e39ded29692f14cb675a1f78e34e00bfbaed14",
+          "text_sha": "ebdbe7904719db62",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Ganz oben stehen die Gebetszeiten für Wetzlar, mit der Zeit bis zum nächsten Gebet.",
+          "wasserzeichen": {
+            "score": 0.978,
+            "nutzlast": 12305
+          }
+        },
+        "start-4": {
+          "datei": "/praesentation/de/start-4.mp3",
+          "dauer_s": 8.86,
+          "bytes": 71757,
+          "sha256": "6c1746f0b5acb6ae0c1757fa6e0b73884973d778164ac6821288fc5522862ba3",
+          "text_sha": "28799208e83674b2",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Darunter finden Sie alles an einem Ort, Gebet, Koran, Lernen und das Leben der Gemeinde. Und mich gibt es auf Deutsch, Türkisch und Englisch.",
+          "wasserzeichen": {
+            "score": 0.992,
+            "nutzlast": 12305
+          }
+        },
+        "gebetszeiten-1": {
+          "datei": "/praesentation/de/gebetszeiten-1.mp3",
+          "dauer_s": 5.67,
+          "bytes": 46268,
+          "sha256": "3f12ec5bb24d48a7f5c846a15c4451d9b41a7115937ec8aecb70ade9cb8a44a8",
+          "text_sha": "1ca0d987c80bbd90",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Die Gebetszeiten gibt es für heute und für den ganzen Monat, zum Ausdrucken und auch ohne Internet.",
+          "wasserzeichen": {
+            "score": 0.987,
+            "nutzlast": 12305
+          }
+        },
+        "gebetszeiten-2": {
+          "datei": "/praesentation/de/gebetszeiten-2.mp3",
+          "dauer_s": 5.98,
+          "bytes": 48776,
+          "sha256": "3b422412abfd48c9820ef2561f81f4f45e32dcf4b5a92c718c6c3c89579ee03d",
+          "text_sha": "d2ad63148ef9be84",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Wer unterwegs ist, berechnet hier die Zeiten für den eigenen Ort mit derselben Methode wie die Moschee.",
+          "wasserzeichen": {
+            "score": 0.971,
+            "nutzlast": 12305
+          }
+        },
+        "gebetszeiten-3": {
+          "datei": "/praesentation/de/gebetszeiten-3.mp3",
+          "dauer_s": 7.63,
+          "bytes": 61942,
+          "sha256": "dc8bfb43c786ef4c1dcb4f02616b810b8e89e36ee87d455336f13b6488508e58",
+          "text_sha": "cd55f7673359d026",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Woher die Zeiten kommen, entscheidet die Gemeinde aus dem Gebetskalender der IGMG, aus einer eigenen Tabelle oder vorläufig berechnet.",
+          "wasserzeichen": {
+            "score": 0.978,
+            "nutzlast": 12305
+          }
+        },
+        "anzeige-1": {
+          "datei": "/praesentation/de/anzeige-1.mp3",
+          "dauer_s": 7.63,
+          "bytes": 61937,
+          "sha256": "532591df490134f2a2064adb8af02f51fb6b418d25d2298f0eae64a3cdb483e1",
+          "text_sha": "2f96ea84ad5521fe",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Für den Bildschirm im Gebetsraum habe ich eine eigene Ansicht, groß, aus der Ferne, gut lesbar, mit Uhr und allen Gebetszeiten.",
+          "wasserzeichen": {
+            "score": 0.979,
+            "nutzlast": 12305
+          }
+        },
+        "anzeige-2": {
+          "datei": "/praesentation/de/anzeige-2.mp3",
+          "dauer_s": 5.02,
+          "bytes": 41039,
+          "sha256": "0a5ada143e13a0a71816eeae5170c05facc7fa5a9e23382a73662f31f80d2bdd",
+          "text_sha": "d106f418190ad53f",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Um Mitternacht springt sie von selbst auf den neuen Tag und läuft auch ohne Internet weiter.",
+          "wasserzeichen": {
+            "score": 0.983,
+            "nutzlast": 12305
+          }
+        },
+        "kalender-1": {
+          "datei": "/praesentation/de/kalender-1.mp3",
+          "dauer_s": 7.11,
+          "bytes": 57758,
+          "sha256": "3961923773787eb7c18e592238c4bd339b5362ac90630449e29a4dad46e6012b",
+          "text_sha": "3dc062629282b6ba",
+          "samen": 1000,
+          "rueck_wer": 0.1429,
+          "rueck_cer": 0.0194,
+          "erkannt": "Der Kalender zeigt die nächsten zwölf Monate mit dem Hitchri-Datum, mit den Kandilnächten, dem Ramadan und den Bayram-Tagen.",
+          "wasserzeichen": {
+            "score": 0.975,
+            "nutzlast": 12305
+          }
+        },
+        "kalender-2": {
+          "datei": "/praesentation/de/kalender-2.mp3",
+          "dauer_s": 3.76,
+          "bytes": 31009,
+          "sha256": "ef7dcb296c3221e4bdbb1f1392a0b7e6232ea87877c51f42cc0d40edecc4759f",
+          "text_sha": "31146ac133da75dc",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Besondere Tage gelten als vorläufig, bis der Imam sie bestätigt hat.",
+          "wasserzeichen": {
+            "score": 0.986,
+            "nutzlast": 12305
+          }
+        },
+        "koran-1": {
+          "datei": "/praesentation/de/koran-1.mp3",
+          "dauer_s": 4.0,
+          "bytes": 32886,
+          "sha256": "dfb0342aeb12c79a717e93e64cc9cddb7e95c3b5b2ea0d79d786099b125792d3",
+          "text_sha": "6c2046c28e5f819b",
+          "samen": 1000,
+          "rueck_wer": 0.2,
+          "rueck_cer": 0.0,
+          "erkannt": "Im Koranleser stehen alle 114 Suren im arabischen Wortlaut.",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12305
+          }
+        },
+        "koran-2": {
+          "datei": "/praesentation/de/koran-2.mp3",
+          "dauer_s": 8.1,
+          "bytes": 65696,
+          "sha256": "ffe29555f835607f9bddead78b07f2c0bc7ea0f1ff58b7d54e16aa488edc2808",
+          "text_sha": "ad0091d4fb80abbb",
+          "samen": 2000,
+          "rueck_wer": 0.0435,
+          "rueck_cer": 0.0254,
+          "erkannt": "Die Regeln des Tatschwitz sind farbig markiert, jede Farbe mit ihrem eigenen Linienmuster. Und das Gerät merkt sich, wo man stehen geblieben ist.",
+          "wasserzeichen": {
+            "score": 0.983,
+            "nutzlast": 12305
+          }
+        },
+        "koran-3": {
+          "datei": "/praesentation/de/koran-3.mp3",
+          "dauer_s": 6.64,
+          "bytes": 53993,
+          "sha256": "5b72677642b56efb8a9c3ed4248fb5b7f63dd529379f2f34c9ec9b25c80f3fd7",
+          "text_sha": "8a75127c493b3b7c",
+          "samen": 1000,
+          "rueck_wer": 0.0769,
+          "rueck_cer": 0.0102,
+          "erkannt": "Dazu kommt die Hadith-Sammlung Sahih al-Bukhari im arabischen Wortlaut. 7580 Hadith.",
+          "wasserzeichen": {
+            "score": 0.978,
+            "nutzlast": 12305
+          }
+        },
+        "koran-4": {
+          "datei": "/praesentation/de/koran-4.mp3",
+          "dauer_s": 10.5,
+          "bytes": 84922,
+          "sha256": "3606973ede518f20c7c4cf8703b81b83761f17131cc492ae0a61ae1d43f1ec80",
+          "text_sha": "7181e58d5ef45783",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Übersetzungen erscheinen erst, wenn sie religiös geprüft sind, beim Koran wie bei den Hadithen. Was noch nicht geprüft ist, zeige ich gar nicht oder deutlich gekennzeichnet.",
+          "wasserzeichen": {
+            "score": 0.979,
+            "nutzlast": 12305
+          }
+        },
+        "veranstaltungen-1": {
+          "datei": "/praesentation/de/veranstaltungen-1.mp3",
+          "dauer_s": 7.11,
+          "bytes": 57765,
+          "sha256": "3b1e02c88dadc096e94dc55edb0214aa9e7cc2d03d7e06a541054aca6137a0e2",
+          "text_sha": "b4657ee1bb1197e0",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Hier stehen die Veranstaltungen der Gemeinde und ihrer Organisationen, auch wöchentliche Termine wie Kurse und Treffen.",
+          "wasserzeichen": {
+            "score": 0.978,
+            "nutzlast": 12305
+          }
+        },
+        "veranstaltungen-2": {
+          "datei": "/praesentation/de/veranstaltungen-2.mp3",
+          "dauer_s": 6.11,
+          "bytes": 49824,
+          "sha256": "461e5cd57e148f63509d84e58cfa6a84b01a7cb0d21b48e74d63de4d1d641f08",
+          "text_sha": "9b7f78ac6207f819",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Wo nötig, meldet man sich gleich online an und jeder Termin lässt sich in den eigenen Kalender übernehmen.",
+          "wasserzeichen": {
+            "score": 0.982,
+            "nutzlast": 12305
+          }
+        },
+        "elifbe-1": {
+          "datei": "/praesentation/de/elifbe-1.mp3",
+          "dauer_s": 7.5,
+          "bytes": 60891,
+          "sha256": "a836921c414f329bcf6acc4b65d1f78a97f0639f9bb24f87bbb185d57bb59da1",
+          "text_sha": "3f3489a55053786b",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Lernen beginnt beim ersten Buchstaben. Im Elifbe zeigt sich jeder Buchstabe des arabischen Alphabets und schreibt sich vor ihren Augen.",
+          "wasserzeichen": {
+            "score": 0.982,
+            "nutzlast": 12305
+          }
+        },
+        "elifbe-2": {
+          "datei": "/praesentation/de/elifbe-2.mp3",
+          "dauer_s": 5.38,
+          "bytes": 43963,
+          "sha256": "d4a648574c6d52e979c3de2b90d0b0d05cd06805c86f4df5281b9f900e81d41c",
+          "text_sha": "50bbd5bef9050ec5",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Danach folgen die Formen, die Lesezeichen und Übungen, Schritt für Schritt im eigenen Tempo.",
+          "wasserzeichen": {
+            "score": 0.967,
+            "nutzlast": 12305
+          }
+        },
+        "lernapp-1": {
+          "datei": "/praesentation/de/lernapp-1.mp3",
+          "dauer_s": 8.46,
+          "bytes": 68624,
+          "sha256": "aacc42d0e29c0f420ce2fa76fcef0b5f82cce38839345b100bb505ad744a517b",
+          "text_sha": "a11cb4ba63b4c4bf",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Neu ist die Lern-App Deutsch, Türkisch und Arabisch von A1 bis B1 in kleinen Lektionen und ohne Druck.",
+          "wasserzeichen": {
+            "score": 0.986,
+            "nutzlast": 12305
+          }
+        },
+        "lernapp-2": {
+          "datei": "/praesentation/de/lernapp-2.mp3",
+          "dauer_s": 11.08,
+          "bytes": 89522,
+          "sha256": "b8e2bba543ee1d14412e18dbcf3434e3d209fe546f19d981a31c223a8eb17c10",
+          "text_sha": "093d304c3781eee6",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Sie läuft ohne Konto und auch ohne Netz. Bei Deutsch und Türkisch hört auf Wunsch eine Spracherkennung zu, die direkt auf dem Gerät arbeitet. Die Aufnahme verlässt das Gerät nicht.",
+          "wasserzeichen": {
+            "score": 0.983,
+            "nutzlast": 12305
+          }
+        },
+        "lernapp-3": {
+          "datei": "/praesentation/de/lernapp-3.mp3",
+          "dauer_s": 9.48,
+          "bytes": 76774,
+          "sha256": "41f3670bbc52df7a9ab149f0fbc1669b503d0525e60193b9a03fffbde5b08a87",
+          "text_sha": "91f2d5b2112f2ad4",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Dazu kommen Kurse zum islamischen Wissen und zum Koran-Arabisch. Der Wissenskurs ist als Entwurf gekennzeichnet, bis die Gelehrten der Gemeinde ihn geprüft haben.",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12305
+          }
+        },
+        "formulare-1": {
+          "datei": "/praesentation/de/formulare-1.mp3",
+          "dauer_s": 6.95,
+          "bytes": 56505,
+          "sha256": "cffdee5e8d7067dbc13c74e11683a955d7809e3fe115ad38f632b83232990c91",
+          "text_sha": "1548d647c919d25d",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Mitglied werden, ein Kind für den Korankurs vormerken oder die Gemeinde erreichen. Das geht online, Schritt für Schritt.",
+          "wasserzeichen": {
+            "score": 0.977,
+            "nutzlast": 12305
+          }
+        },
+        "formulare-2": {
+          "datei": "/praesentation/de/formulare-2.mp3",
+          "dauer_s": 6.14,
+          "bytes": 50027,
+          "sha256": "9dcbd05b26ce2d60b873450ec5729d9d3c63498e4ddc5cf9af27b0a7abd9da5b",
+          "text_sha": "7cb7663f24dd4fb3",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Dabei schütze ich die Formulare ohne fremde Dienste vor Spam und die Angaben sehen nur die zuständigen Personen.",
+          "wasserzeichen": {
+            "score": 0.965,
+            "nutzlast": 12305
+          }
+        },
+        "verwaltung-1": {
+          "datei": "/praesentation/de/verwaltung-1.mp3",
+          "dauer_s": 2.53,
+          "bytes": 21189,
+          "sha256": "8ba3fc001a12380123a1c7eee939cad477d21a46e7895f2bc3ff3ffcd392c49a",
+          "text_sha": "006ec4868c730cab",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Und jetzt ein Blick hinter die Kulissen in die Verwaltung.",
+          "wasserzeichen": {
+            "score": 0.99,
+            "nutzlast": 12305
+          }
+        },
+        "verwaltung-2": {
+          "datei": "/praesentation/de/verwaltung-2.mp3",
+          "dauer_s": 8.62,
+          "bytes": 69881,
+          "sha256": "65eafc1fab20ff86b4a63217b1da626eedcf958b09649aadf0261a12166224e3",
+          "text_sha": "7843e7bf57217883",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Hier pflegt die Gemeinde alles selbst, ganz ohne Programmierer, Neuigkeiten, Termine, Seiten, Gebetszeiten, Kurse und den Newsletter.",
+          "wasserzeichen": {
+            "score": 0.987,
+            "nutzlast": 12305
+          }
+        },
+        "verwaltung-3": {
+          "datei": "/praesentation/de/verwaltung-3.mp3",
+          "dauer_s": 8.91,
+          "bytes": 72180,
+          "sha256": "b509169ca146897bb7782c291c87c871b182a4ee619f44846d6ad78fdf10acb6",
+          "text_sha": "3324de213baed3ab",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Jede Person hat eine Rolle und sieht nur, was sie darf. Wer verwaltet oder unterrichtet, meldet sich im echten Betrieb immer mit einem zweiten Faktor an.",
+          "wasserzeichen": {
+            "score": 0.98,
+            "nutzlast": 12305
+          }
+        },
+        "verwaltung-4": {
+          "datei": "/praesentation/de/verwaltung-4.mp3",
+          "dauer_s": 6.9,
+          "bytes": 56088,
+          "sha256": "7b4ce51d59d8333c745343f6953d9c9790e1681e46705e184fba71eaf9df9444",
+          "text_sha": "21c0cc7f039dd302",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Religiöse Inhalte gibt hier die religiöse Prüfung frei, also Imam oder Hoca, erst danach gelten sie als geprüft.",
+          "wasserzeichen": {
+            "score": 0.968,
+            "nutzlast": 12305
+          }
+        },
+        "verwaltung-5": {
+          "datei": "/praesentation/de/verwaltung-5.mp3",
+          "dauer_s": 6.69,
+          "bytes": 54416,
+          "sha256": "92644ba844a6cd3e5abc1f71177efa826e5cb0c6e0ed2b9670c5885c94530e04",
+          "text_sha": "aa0ee2f5f20bbda7",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Und für die Leitung gibt es den Bericht Gemeinde im Blick – die wichtigen Zahlen ohne Namen und ohne Personendaten.",
+          "wasserzeichen": {
+            "score": 0.987,
+            "nutzlast": 12305
+          }
+        },
+        "unterricht-1": {
+          "datei": "/praesentation/de/unterricht-1.mp3",
+          "dauer_s": 4.26,
+          "bytes": 34981,
+          "sha256": "568459e230c619a75b86f0af303b8bb4b7c7e7e1fd52e90a3d09adac1ebc239a",
+          "text_sha": "03fb96433ea1d8b8",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Auch Lehrkräfte, Eltern und Kinder haben ihren eigenen Bereich.",
+          "wasserzeichen": {
+            "score": 0.977,
+            "nutzlast": 12305
+          }
+        },
+        "unterricht-2": {
+          "datei": "/praesentation/de/unterricht-2.mp3",
+          "dauer_s": 6.01,
+          "bytes": 48983,
+          "sha256": "7bd22e76feecef546f4fd0e66289efd5c8d57f49c4189a836ac8228089478f29",
+          "text_sha": "997e81536e4d8971",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Im Unterricht trägt die Lehrkraft die Anwesenheit mit einem Tipp ein und hält den Fortschritt jedes Kindes fest.",
+          "wasserzeichen": {
+            "score": 0.979,
+            "nutzlast": 12305
+          }
+        },
+        "unterricht-3": {
+          "datei": "/praesentation/de/unterricht-3.mp3",
+          "dauer_s": 5.96,
+          "bytes": 48565,
+          "sha256": "1c17e84b336d660987bddd8c3092d679e609375b6e294f226d1064ec42654e13",
+          "text_sha": "4613ff95eae6311c",
+          "samen": 2000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Die Eltern sehen Termine und Fortschritt ihres Kindes und können es abmelden, wenn es einmal fehlt.",
+          "wasserzeichen": {
+            "score": 0.977,
+            "nutzlast": 12305
+          }
+        },
+        "technik-1": {
+          "datei": "/praesentation/de/technik-1.mp3",
+          "dauer_s": 6.27,
+          "bytes": 51070,
+          "sha256": "93b958c88af8b50a17ec0a8ac4a55d8a15a80271c74eb04996d17853a273186c",
+          "text_sha": "0318607b96cd72a8",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Auf dem Handy sehe ich genauso gut aus wie am Computer und lasse mich wie eine App auf den Startbildschirm legen.",
+          "wasserzeichen": {
+            "score": 0.979,
+            "nutzlast": 12305
+          }
+        },
+        "technik-2": {
+          "datei": "/praesentation/de/technik-2.mp3",
+          "dauer_s": 11.47,
+          "bytes": 92657,
+          "sha256": "0267e0a4073407a5aea5ff640eaf497c80d062455cdb86e39de3605b22b57e3d",
+          "text_sha": "94255ac9903cc522",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Beim Aufruf lade ich nichts von fremden Servern, Karte und Videos erst nach ihrem Klick. Ich setze keine Tracker und bin so gebaut, dass möglichst alle mich nutzen können, auch Menschen mit Einschränkungen.",
+          "wasserzeichen": {
+            "score": 0.978,
+            "nutzlast": 12305
+          }
+        },
+        "schluss-1": {
+          "datei": "/praesentation/de/schluss-1.mp3",
+          "dauer_s": 4.13,
+          "bytes": 33933,
+          "sha256": "91d5877cd4660371bc3db16fe974b75ae0ab56fc29abf6fece7856039d87ed12",
+          "text_sha": "6c24b6440e016e76",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Das war mein kurzer Rundgang. Alle Inhalte pflegt die Gemeinde selbst.",
+          "wasserzeichen": {
+            "score": 0.989,
+            "nutzlast": 12305
+          }
+        },
+        "schluss-test": {
+          "datei": "/praesentation/de/schluss-test.mp3",
+          "dauer_s": 3.76,
+          "bytes": 31011,
+          "sha256": "27d8d317d462c19e5aaf8c7721892c3f0a4570250ba2eae7e0b0ba1b20cd70d5",
+          "text_sha": "d0cf7ae1ccb214ba",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Was Sie gesehen haben, ist die Testversion mit Beispieldaten.",
+          "wasserzeichen": {
+            "score": 0.984,
+            "nutzlast": 12305
+          }
+        },
+        "schluss-2": {
+          "datei": "/praesentation/de/schluss-2.mp3",
+          "dauer_s": 5.69,
+          "bytes": 46472,
+          "sha256": "7e4abee4ca22bf913520c1c4ff0688c8fd07673a3cc1e5f94c7affa1ced1120c",
+          "text_sha": "e07beaf8ca867655",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Vielen Dank für Ihre Aufmerksamkeit. Für Ihre Fragen ist das Team jetzt gern für Sie da.",
+          "wasserzeichen": {
+            "score": 0.989,
+            "nutzlast": 12305
+          }
+        }
+      }
+    }
+  }
 }
