@@ -34,8 +34,10 @@ export type DrehbuchSchritt = {
   ansicht?: Ansicht;
   /** Untertitel. */
   text: Zweisprachig;
-  /** Fassung für die Sprachausgabe (Zahlen ausgeschrieben), sonst gilt `text`. */
+  /** Fassung für die Sprachausgabe (Zahlen ausgeschrieben, Lautschrift für Fremdwörter), sonst gilt `text`. */
   sprechtext?: Partial<Zweisprachig>;
+  /** Nur in der Vorführung (z. B. der Hinweis auf die Beispieldaten); sonst entfällt der Schritt. */
+  nurVorfuehrung?: boolean;
 };
 
 export type DrehbuchSzene = {
@@ -93,8 +95,8 @@ export function geschaetzteDauer(text: string): number {
 }
 
 /**
- * Der Ablauf in einer Sprache: alle Schritte der Reihe nach. Szenen „nur Vorführung“ entfallen außerhalb der
- * Vorführung. Die Ansicht gilt je Schritt (Standard „voll“); `anmelden` nur in der Vorführung.
+ * Der Ablauf in einer Sprache: alle Schritte der Reihe nach. Szenen und Schritte „nur Vorführung“ entfallen außerhalb
+ * der Vorführung. Die Ansicht gilt je Schritt (Standard „voll“); `anmelden` nur in der Vorführung.
  */
 export function ablauf(sprache: PraesentationsSprache, { vorfuehrung }: { vorfuehrung: boolean }): AblaufSchritt[] {
   const ton = tonspur.sprachen[sprache]?.schritte ?? {};
@@ -103,6 +105,7 @@ export function ablauf(sprache: PraesentationsSprache, { vorfuehrung }: { vorfue
   for (const szene of drehbuch.szenen) {
     if (szene.nurVorfuehrung && !vorfuehrung) continue;
     for (const s of szene.schritte) {
+      if (s.nurVorfuehrung && !vorfuehrung) continue;
       const eintrag = ton[s.id];
       schritte.push({
         id: s.id,

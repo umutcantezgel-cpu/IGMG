@@ -10,8 +10,13 @@ Drei Schritte, je mit eigener Python-Umgebung (Gewichte und Umgebungen liegen im
   erzeugen  --sprache de   mit der Worker-Umgebung von Stimmwerk:  Sprache-und-Wort/engines/tts_qwen3/worker-python
   erzeugen  --sprache tr   mit einer Umgebung mit `voxcpm` (2.0.3, torch 2.9.1 CPU)
   pruefen   --sprache xx   Rückerkennung mit Whisper large-v3-turbo (transformers) je Fassung
-  ausgeben  --sprache xx   beste Fassung wählen, Ränder kürzen, Lautheit angleichen, MP3 mit KI-Kennzeichnung,
-                           Eintrag in inhalte/praesentation/ton.json
+  ausgeben  --sprache xx   mit der Worker-Umgebung von Stimmwerk (wie erzeugen de): beste Fassung wählen, Ränder
+                           kürzen, Lautheit angleichen, Wasserzeichen und MP3 mit KI-Kennzeichnung, Eintrag in
+                           inhalte/praesentation/ton.json
+
+Kennzeichnung wie in Stimmwerk (KERN K-010): unhörbares Wasserzeichen AudioSeal (Adapter engines/wm_audioseal, eigener
+ONNX-Export: _werkstatt/werkzeuge/audioseal_export.py) und ID3v2-TXXX-Felder AI_GENERATED, GENERATOR, AI_NOTICE. Jede
+MP3 wird danach wieder gelesen und muss das Wasserzeichen mit der erwarteten Nutzlast tragen.
 
 Arbeitsdateien (WAV je Fassung, Prüfprotokoll) liegen unter $PRAESENTATION_ARBEIT, Standard
 $STIMMWERK_CACHE/praesentation. Jeder Schritt setzt dort fort, wo er aufgehört hat.
@@ -37,6 +42,15 @@ TON = WEB / "inhalte" / "praesentation" / "ton.json"
 AUSGABE = WEB / "public" / "praesentation"
 STIMME = "jonas"
 SAMEN = (1000, 2000, 3000, 4000)
+# Kennzeichnung (Stimmwerk K-010): Nutzlast = Instanz-Hash · Engine-Klasse · Layout-Version. Engine-Klassen aus
+# Sprache-und-Wort/server/stimmwerk/audio/kennzeichen.py (qwen3 = 1); VoxCPM2 hat dort keine Klasse (0 = unbekannt).
+INSTANZ = "igmg-wetzlar-praesentation"
+ENGINE_KLASSE = {"de": 1, "tr": 0}
+GENERATOR = {
+    "de": "stimmwerk/0.1.0 (tts_qwen3, Stimme jonas)",
+    "tr": "VoxCPM2 (OpenBMB) mit der Stimmwerk-Stimme jonas",
+}
+AI_NOTICE = "Synthetische Sprache, KI-generiert (Art. 50 KI-VO). Synthetic speech, AI-generated."
 MODELLE = {
     "de": "Qwen3-TTS-12Hz-0.6B-Base@5d83992436eae1d760afd27aff78a71d676296fc (Stimmwerk tts_hd, bf16)",
     "tr": "VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd (cfg 2,0, 10 Schritte)",
@@ -266,6 +280,40 @@ def lautheit(eingang: Path) -> dict:
     return json.loads(lauf.stderr[lauf.stderr.rindex("{"):])
 
 
+class Wasserzeichen:
+    """Stimmwerks AudioSeal-Adapter (16 Bit, onnxruntime), unverändert aus dem Repository Sprache-und-Wort geladen."""
+
+    def __init__(self) -> None:
+        for teil in ("engines/wm_audioseal", "core"):
+            pfad = str(stimmwerk() / teil)
+            if pfad not in sys.path:
+                sys.path.insert(0, pfad)
+        from stimmwerk_core.types import Audio
+        from stimmwerk_engine_wm_audioseal.engine import AudioSealWatermarker, make_payload
+
+        self.Audio = Audio
+        self.wm = AudioSealWatermarker(threads=int(os.environ.get("THREADS", "4")))
+        self.wm._load_sync()
+        self.nutzlast = {
+            sprache: make_payload(hashlib.sha256(INSTANZ.encode("utf-8")).digest()[0], klasse, 1)
+            for sprache, klasse in ENGINE_KLASSE.items()
+        }
+
+    def einbetten(self, audio, sr: int, sprache: str):
+        import numpy as np
+
+        return np.asarray(self.wm.embed_sync(self.Audio(audio, sr), self.nutzlast[sprache]).samples, dtype=np.float32)
+
+    def pruefen(self, mp3: Path, sprache: str) -> dict:
+        """MP3 wieder dekodieren (16 kHz, mono) und das Wasserzeichen suchen."""
+        import numpy as np
+
+        roh = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(mp3), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                             capture_output=True, check=True).stdout
+        score, nutzlast = self.wm.detect_sync(self.Audio(np.frombuffer(roh, dtype=np.float32).copy(), 16000))
+        return {"score": round(float(score), 3), "nutzlast": nutzlast, "erwartet": self.nutzlast[sprache]}
+
+
 def ausgeben(sprache: str, schwelle: float) -> None:
     ordner = arbeit(sprache)
     protokoll = json.loads((ordner / "pruefung.json").read_text())
@@ -280,6 +328,7 @@ def ausgeben(sprache: str, schwelle: float) -> None:
     ton["stimme"] = {"id": STIMME, "katalog": "Stimmwerk", "ki_erzeugt": True}
     eintraege: dict[str, dict] = {}
     luecken = []
+    wz = Wasserzeichen()
     for schritt in schritte(sprache):
         sha = text_sha(schritt["sprechtext"])
         # Werte aus der gespeicherten Rückerkennung neu berechnen: So gilt eine verbesserte Normalisierung auch für
@@ -297,6 +346,8 @@ def ausgeben(sprache: str, schwelle: float) -> None:
             luecken.append(f"{schritt['id']} (CER {werte['cer']:.1%}: {werte['erkannt']})")
         audio, sr = lies_wav(ordner / name)
         zwischen = ordner / f"{schritt['id']}.gekuerzt.wav"
+        # Erst Lautheit messen und angleichen, dann das Wasserzeichen auf das fertige Signal legen (wie Stimmwerk:
+        # Wasserzeichen direkt vor dem Encoder), damit kein Filter es danach schwächt.
         schreibe_wav(zwischen, raender_kuerzen(audio, sr), sr)
         mess = lautheit(zwischen)
         filter_ = (
@@ -304,17 +355,29 @@ def ausgeben(sprache: str, schwelle: float) -> None:
             f"measured_I={mess['input_i']}:measured_TP={mess['input_tp']}:measured_LRA={mess['input_lra']}:"
             f"measured_thresh={mess['input_thresh']}:offset={mess['target_offset']}"
         )
+        import numpy as np
+
+        # angeglichenes Signal als 32-Bit-Float (44,1 kHz, mono) über die Pipe, ohne Zwischendatei
+        roh = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(zwischen), "-af", filter_, "-ar", "44100",
+                              "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        markiert = wz.einbetten(np.frombuffer(roh, dtype=np.float32).copy(), 44100, sprache)
         mp3 = ziel / f"{schritt['id']}.mp3"
         subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(zwischen), "-af", filter_, "-ar", "44100", "-ac", "1",
+            ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", "-",
              "-c:a", "libmp3lame", "-b:a", "64k", "-id3v2_version", "3", "-write_xing", "1",
              "-metadata", f"title={schritt['id']}",
              "-metadata", "artist=KI-Stimme Jonas (Stimmwerk)",
              "-metadata", "album=IGMG Wetzlar – Selbstpräsentation",
+             "-metadata", "AI_GENERATED=1",
+             "-metadata", f"GENERATOR={GENERATOR[sprache]}",
+             "-metadata", f"AI_NOTICE={AI_NOTICE}",
              "-metadata", f"comment=AI_GENERATED=1; künstlich erzeugte Sprachausgabe; Modell {MODELLE[sprache]}",
              str(mp3)],
-            check=True,
+            input=markiert.astype(np.float32).tobytes(), check=True,
         )
+        kennung = wz.pruefen(mp3, sprache)
+        if kennung["score"] <= 0.5 or kennung["nutzlast"] != kennung["erwartet"]:
+            sys.exit(f"{schritt['id']}: Wasserzeichen in der MP3 nicht lesbar: {kennung}")
         dauer = float(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],
             capture_output=True, text=True, check=True).stdout.strip())
@@ -329,6 +392,7 @@ def ausgeben(sprache: str, schwelle: float) -> None:
             "rueck_wer": werte["wer"],
             "rueck_cer": werte["cer"],
             "erkannt": werte["erkannt"],
+            "wasserzeichen": {"score": kennung["score"], "nutzlast": kennung["nutzlast"]},
         }
         zwischen.unlink()
     ton.setdefault("sprachen", {})[sprache] = {"modell": MODELLE[sprache], "schritte": eintraege}

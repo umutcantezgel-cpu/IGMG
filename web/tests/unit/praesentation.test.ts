@@ -66,6 +66,23 @@ describe('Drehbuch der Selbstpräsentation (ADR 0053)', () => {
     }
   });
 
+  it('Schritte „nur Vorführung“ entfallen ohne Vorführung; Testversion und Beispieldaten nennt nur die Vorführung', () => {
+    for (const sprache of PRAESENTATION_SPRACHEN) {
+      const ohne = new Set(ablauf(sprache, { vorfuehrung: false }).map((s) => s.id));
+      const mit = new Set(ablauf(sprache, { vorfuehrung: true }).map((s) => s.id));
+      for (const szene of drehbuch.szenen) {
+        for (const s of szene.schritte) {
+          const nurVorfuehrung = Boolean(szene.nurVorfuehrung || s.nurVorfuehrung);
+          expect(ohne.has(s.id), `${s.id} ohne Vorführung`).toBe(!nurVorfuehrung);
+          expect(mit.has(s.id), `${s.id} in der Vorführung`).toBe(true);
+          // Auf der echten Website (mit Datenbank) wäre der Satz falsch.
+          const text = `${s.text[sprache]} ${s.sprechtext?.[sprache] ?? ''}`;
+          if (/Testversion|Beispieldaten|test sürüm|örnek veri/i.test(text)) expect(nurVorfuehrung, s.id).toBe(true);
+        }
+      }
+    }
+  });
+
   it('der erste Schritt lädt eine Seite (die Präsentation beginnt nie im leeren Rahmen)', () => {
     for (const sprache of PRAESENTATION_SPRACHEN) {
       expect(ablauf(sprache, { vorfuehrung: false })[0].seite).toBeTruthy();
@@ -102,7 +119,8 @@ describe('Tonspur der Selbstpräsentation', () => {
         expect(inhalt.length).toBe(eintrag.bytes);
         expect(createHash('sha256').update(inhalt).digest('hex')).toBe(eintrag.sha256);
         expect(eintrag.dauer_s).toBeGreaterThan(0.5);
-        expect(eintrag.rueck_wer).toBeLessThanOrEqual(0.15);
+        // Rückerkennung (Whisper) der gewählten Fassung: Zeichenfehler ohne Leerzeichen, Zahlen als Wort (vertonen.py)
+        expect(eintrag.rueck_cer, `${sprache} ${s.id}: ${eintrag.erkannt}`).toBeLessThanOrEqual(0.05);
       }
     });
   }

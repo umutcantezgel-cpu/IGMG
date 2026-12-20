@@ -19,8 +19,11 @@
         {
           "id": "start-2",
           "text": {
-            "de": "Meine Stimme kommt übrigens aus unserem eigenen Sprachdienst. Sie ist künstlich erzeugt – auf Deutsch und auf Türkisch.",
-            "tr": "Bu arada sesim kendi ses servisimizden geliyor. Yapay olarak üretildi ve hem Almanca hem de Türkçe konuşuyor."
+            "de": "Meine Stimme ist übrigens künstlich erzeugt: Es ist die Stimme „Jonas“ aus dem Sprachdienst Stimmwerk – auf Deutsch und auf Türkisch.",
+            "tr": "Bu arada sesim yapay olarak üretildi: Stimmwerk ses servisinin „Jonas“ sesi – hem Almanca hem de Türkçe."
+          },
+          "sprechtext": {
+            "tr": "Bu arada sesim yapay olarak üretildi: Ştimverk ses servisinin Yonas sesi – hem Almanca hem de Türkçe."
           }
         },
         {
@@ -28,16 +31,16 @@
           "ziel": "aside:has(#leiste-alle)",
           "markiere": "element",
           "text": {
-            "de": "Ganz oben stehen immer die Gebetszeiten für Wetzlar – mit der Zeit bis zum nächsten Gebet.",
-            "tr": "En üstte her zaman Wetzlar için namaz vakitleri ve bir sonraki namaza kalan süre yer alıyor."
+            "de": "Ganz oben stehen die Gebetszeiten für Wetzlar – mit der Zeit bis zum nächsten Gebet.",
+            "tr": "En üstte Wetzlar için namaz vakitleri ve bir sonraki namaza kalan süre yer alıyor."
           }
         },
         {
           "id": "start-4",
           "ziel": "#ueberblick-titel",
           "text": {
-            "de": "Darunter finden Sie alles an einem Ort: Gebet, Koran, Lernen und das Leben der Gemeinde – auf Deutsch, Türkisch und Englisch.",
-            "tr": "Hemen altında her şey tek bir yerde: namaz, Kur’an, öğrenme ve cemaat hayatı – Almanca, Türkçe ve İngilizce olarak."
+            "de": "Darunter finden Sie alles an einem Ort: Gebet, Koran, Lernen und das Leben der Gemeinde. Und mich gibt es auf Deutsch, Türkisch und Englisch.",
+            "tr": "Hemen altında her şey tek bir yerde: namaz, Kur’an, öğrenme ve cemaat hayatı. Beni Almanca, Türkçe ve İngilizce olarak kullanabilirsiniz."
           }
         }
       ]
@@ -51,8 +54,8 @@
           "seite": { "de": "/gebetszeiten", "tr": "/tr/namaz-vakitleri" },
           "ziel": "#gz-naechstes",
           "text": {
-            "de": "Die Gebetszeiten gibt es für heute, für die Woche und für den ganzen Monat – zum Ausdrucken und auch ohne Internet.",
-            "tr": "Namaz vakitleri bugün, bu hafta ve bütün ay için hazır – yazdırılabilir ve internet olmadan da açılabilir."
+            "de": "Die Gebetszeiten gibt es für heute und für den ganzen Monat – zum Ausdrucken und auch ohne Internet.",
+            "tr": "Namaz vakitleri bugün ve bütün ay için hazır – yazdırılabilir ve internet olmadan da açılabilir."
           }
         },
         {
@@ -77,14 +80,14 @@
     },
     {
       "id": "anzeige",
-      "titel": { "de": "Bildschirm im Gebetsraum", "tr": "Camideki ekran" },
+      "titel": { "de": "Bildschirm im Gebetsraum", "tr": "Namaz salonundaki ekran" },
       "schritte": [
         {
           "id": "anzeige-1",
           "seite": { "de": "/gebetszeiten/anzeige", "tr": "/tr/namaz-vakitleri/ekran" },
           "text": {
             "de": "Für den Bildschirm im Gebetsraum habe ich eine eigene Ansicht: groß, aus der Ferne gut lesbar, mit Uhr und allen Gebetszeiten.",
-            "tr": "Camideki ekran için ayrı bir görünümüm var: büyük, uzaktan rahatça okunur, saat ve bütün namaz vakitleriyle."
+            "tr": "Namaz salonundaki ekran için ayrı bir görünümüm var: büyük, uzaktan rahatça okunur, saat ve bütün namaz vakitleriyle."
           }
         },
         {
@@ -128,12 +131,12 @@
           "seite": { "de": "/quran", "tr": "/tr/kuran" },
           "ziel": "#suren-titel",
           "text": {
-            "de": "Im Koran-Leser stehen alle 114 Suren im arabischen Wortlaut, mit Übersetzung.",
-            "tr": "Kur’an okuyucusunda 114 surenin tamamı Arapça aslı ve mealiyle yer alıyor."
+            "de": "Im Koran-Leser stehen alle 114 Suren im arabischen Wortlaut.",
+            "tr": "Kur’an okuyucusunda 114 surenin tamamı Arapça aslıyla yer alıyor."
           },
           "sprechtext": {
-            "de": "Im Koran-Leser stehen alle hundertvierzehn Suren im arabischen Wortlaut, mit Übersetzung.",
-            "tr": "Kur’an okuyucusunda yüz on dört surenin tamamı Arapça aslı ve mealiyle yer alıyor."
+            "de": "Im Koran-Leser stehen alle hundertvierzehn Suren im arabischen Wortlaut.",
+            "tr": "Kur’an okuyucusunda yüz on dört surenin tamamı Arapça aslıyla yer alıyor."
           }
         },
         {
@@ -143,7 +146,10 @@
           "markiere": "element",
           "text": {
             "de": "Die Regeln des Tajwid sind farbig markiert – jede Farbe mit ihrem eigenen Linienmuster. Und das Gerät merkt sich, wo man stehen geblieben ist.",
-            "tr": "Tecvid kuralları renklerle işaretli – her rengin kendine ait bir çizgi deseni var. Cihaz da nerede kaldığınızı hatırlar."
+            "tr": "Kur’an’da tecvid kuralları renklerle işaretli – her rengin kendine ait bir çizgi deseni var. Ayrıca cihaz, nerede kaldığınızı hatırlar."
+          },
+          "sprechtext": {
+            "de": "Die Regeln des Tadschwid sind farbig markiert – jede Farbe mit ihrem eigenen Linienmuster. Und das Gerät merkt sich, wo man stehen geblieben ist."
           }
         },
         {
@@ -163,8 +169,8 @@
           "id": "koran-4",
           "ziel": "#hadith-stand",
           "text": {
-            "de": "Eine Übersetzung erscheint erst, wenn sie religiös geprüft ist. Das gilt für alle religiösen Inhalte, die ich zeige.",
-            "tr": "Bir tercüme ancak dinî kontrolden geçtikten sonra yayımlanır. Bu, gösterdiğim bütün dinî içerikler için geçerli."
+            "de": "Übersetzungen erscheinen erst, wenn sie religiös geprüft sind – beim Koran wie bei den Hadithen. Was noch nicht geprüft ist, zeige ich gar nicht oder deutlich gekennzeichnet.",
+            "tr": "Çeviriler ancak dinî incelemeden sonra yayımlanır – Kur’an’da da, hadislerde de. Henüz incelenmemiş içerikleri ya hiç göstermem ya da açıkça işaretlerim."
           }
         }
       ]
@@ -236,8 +242,8 @@
         {
           "id": "lernapp-2",
           "text": {
-            "de": "Sie läuft ohne Konto und auch ohne Netz. Beim Sprechen hört eine Spracherkennung zu, die direkt auf dem Gerät arbeitet – die Aufnahme verlässt das Telefon nicht.",
-            "tr": "Hesap gerektirmez, internetsiz de çalışır. Konuşma alıştırmalarında ses tanıma doğrudan cihazın üzerinde çalışır – kayıt telefondan dışarı çıkmaz."
+            "de": "Sie läuft ohne Konto und auch ohne Netz. Bei Deutsch und Türkisch hört auf Wunsch eine Spracherkennung zu, die direkt auf dem Gerät arbeitet – die Aufnahme verlässt das Gerät nicht.",
+            "tr": "Hesap gerektirmez, internetsiz de çalışır. Almanca ve Türkçe konuşma alıştırmalarında istenirse doğrudan cihazda çalışan bir konuşma tanıma dinler – kayıt cihazdan dışarı çıkmaz."
           }
         },
         {
@@ -261,14 +267,14 @@
           "markiere": "element",
           "text": {
             "de": "Mitglied werden, ein Kind für den Korankurs vormerken oder die Gemeinde erreichen – das geht online, Schritt für Schritt.",
-            "tr": "Üye olmak, çocuğunuzu Kur’an kursuna ön kayıt ettirmek ya da cemaate ulaşmak – hepsi çevrim içi, adım adım."
+            "tr": "Üye olmak, çocuğunuzun Kur’an kursuna ön kaydını yaptırmak ya da cemaate ulaşmak – hepsi çevrim içi, adım adım."
           }
         },
         {
           "id": "formulare-2",
           "text": {
-            "de": "Dabei frage ich nur, was nötig ist, schütze die Formulare ohne fremde Dienste vor Spam, und die Angaben sehen nur die zuständigen Personen.",
-            "tr": "Bunu yaparken sadece gerekli bilgileri soruyorum, formları yabancı servisler olmadan spama karşı koruyorum ve bilgileri yalnızca yetkili kişiler görüyor."
+            "de": "Dabei schütze ich die Formulare ohne fremde Dienste vor Spam, und die Angaben sehen nur die zuständigen Personen.",
+            "tr": "Formları üçüncü taraf hizmetler kullanmadan spama karşı koruyorum ve bilgileri yalnızca yetkili kişiler görüyor."
           }
         }
       ]
@@ -286,7 +292,7 @@
           "markiere": "keine",
           "text": {
             "de": "Und jetzt ein Blick hinter die Kulissen – in die Verwaltung.",
-            "tr": "Şimdi de perde arkasına, yani yönetim paneline bir göz atalım."
+            "tr": "Şimdi de perde arkasına, yani yönetim paneline bir göz atalım. Panel şimdilik yalnızca Almanca."
           }
         },
         {
@@ -304,8 +310,8 @@
           "ziel": "#inhalt h1",
           "markiere": "keine",
           "text": {
-            "de": "Jede Person hat eine Rolle und sieht nur, was sie darf. Angemeldet wird immer mit einem zweiten Faktor.",
-            "tr": "Herkesin bir rolü var ve sadece yetkili olduğu şeyleri görür. Giriş her zaman ikinci bir doğrulama adımıyla yapılır."
+            "de": "Jede Person hat eine Rolle und sieht nur, was sie darf. Wer verwaltet oder unterrichtet, meldet sich im echten Betrieb immer mit einem zweiten Faktor an.",
+            "tr": "Herkesin bir rolü var ve yalnızca yetkili olduğu şeyleri görür. Yönetim panelini kullananlar ve öğretmenler gerçek kullanımda her zaman ikinci bir doğrulama adımıyla giriş yapar."
           }
         },
         {
@@ -314,8 +320,11 @@
           "ziel": "#inhalt h1",
           "markiere": "keine",
           "text": {
-            "de": "Religiöse Inhalte werden erst öffentlich, wenn die religiöse Prüfung – also Imam oder Hoca – sie freigegeben hat.",
-            "tr": "Dinî içerikler ancak dinî kontrol, yani imam ya da hoca onay verdikten sonra yayımlanır."
+            "de": "Religiöse Inhalte gibt hier die religiöse Prüfung frei, also Imam oder Hoca – erst danach gelten sie als geprüft.",
+            "tr": "Dinî içerikleri burada dinî inceleme yapan imam ya da hoca onaylar; ancak bundan sonra incelenmiş sayılırlar."
+          },
+          "sprechtext": {
+            "de": "Religiöse Inhalte gibt hier die religiöse Prüfung frei, also Imam oder Hodscha – erst danach gelten sie als geprüft."
           }
         },
         {
@@ -325,7 +334,7 @@
           "markiere": "keine",
           "text": {
             "de": "Und für die Leitung gibt es den Bericht „Gemeinde im Blick“: die wichtigen Zahlen, ohne Namen und ohne Personendaten.",
-            "tr": "Yönetim kurulu için de „Cemaate Bakış“ raporu var: önemli rakamlar, isim ve kişisel veri olmadan."
+            "tr": "Yönetim kurulu için ayrıca cemaatin genel durumunu gösteren bir rapor var: önemli rakamlar, isim ve kişisel veri olmadan."
           }
         }
       ]
@@ -347,7 +356,10 @@
         },
         {
           "id": "unterricht-2",
-          "oeffne": ["#inhalt a[href*=\"/anwesenheit/\"], #inhalt a[href*=\"/yoklama/\"]"],
+          "oeffne": [
+            "section[aria-labelledby=\"gruppen-titel\"] a",
+            "#termine a[href*=\"/anwesenheit/\"], #termine a[href*=\"/yoklama/\"], #vergangen a[href*=\"/anwesenheit/\"], #vergangen a[href*=\"/yoklama/\"]"
+          ],
           "ziel": "#anwesenheit-titel",
           "text": {
             "de": "Im Unterricht trägt die Lehrkraft die Anwesenheit mit einem Tipp ein und hält den Fortschritt jedes Kindes fest.",
@@ -384,8 +396,8 @@
           "id": "technik-2",
           "ansicht": "telefon",
           "text": {
-            "de": "Ich lade nichts von fremden Servern, setze keine Tracker und bin so gebaut, dass alle mich nutzen können – auch Menschen mit Einschränkungen.",
-            "tr": "Yabancı sunuculardan hiçbir şey yüklemem, takip araçları kullanmam ve engelli insanlar dahil herkesin kullanabileceği şekilde yapıldım."
+            "de": "Beim Aufruf lade ich nichts von fremden Servern – Karte und Videos erst nach Ihrem Klick. Ich setze keine Tracker und bin so gebaut, dass möglichst alle mich nutzen können – auch Menschen mit Einschränkungen.",
+            "tr": "Açılışta üçüncü taraf sunuculardan hiçbir şey yüklemem – harita ve videoları ancak siz tıkladıktan sonra. Takip araçları kullanmam ve engelli insanlar dahil mümkün olduğunca herkesin kullanabileceği şekilde yapıldım."
           }
         }
       ]
@@ -400,8 +412,16 @@
           "ziel": "#hero-titel",
           "markiere": "keine",
           "text": {
-            "de": "Das war mein kurzer Rundgang. Was Sie gesehen haben, ist die Testversion mit Beispieldaten – die echten Inhalte trägt die Gemeinde selbst ein.",
-            "tr": "Kısa turum bu kadardı. Gördükleriniz örnek verilerle hazırlanmış bir test sürümü – gerçek içerikleri cemaat kendisi girer."
+            "de": "Das war mein kurzer Rundgang. Alle Inhalte pflegt die Gemeinde selbst.",
+            "tr": "Kısa turum bu kadardı. Bütün içerikleri cemaat kendisi düzenliyor."
+          }
+        },
+        {
+          "id": "schluss-test",
+          "nurVorfuehrung": true,
+          "text": {
+            "de": "Was Sie gesehen haben, ist die Testversion mit Beispieldaten.",
+            "tr": "Gördükleriniz, örnek verilerle hazırlanmış bir test sürümüydü."
           }
         },
         {

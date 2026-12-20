@@ -89,6 +89,8 @@ const ROUTEN: Route[] = [
   },
   { name: 'Quellen', pfad: { de: '/quellen', tr: '/tr/kaynaklar', en: '/en/sources' } },
   { name: 'Barrierefreiheit', pfad: { de: '/barrierefreiheit', tr: '/tr/erisilebilirlik', en: '/en/accessibility' } },
+  // Selbstpräsentation (ADR 0053): geprüft wird das Startbild; Kopf und Fuß der Website fehlen dort bewusst
+  { name: 'Selbstpräsentation', pfad: { de: '/praesentation', tr: '/tr/praesentation', en: '/en/praesentation' } },
   // Paket Elifbe und Lernen (H-E01…E03)
   { name: 'Lernen', pfad: { de: '/lernen', tr: '/tr/ogren', en: '/en/learn' } },
   { name: 'Elifbe', pfad: { de: '/elifbe', tr: '/tr/elifba', en: '/en/arabic-alphabet' } },

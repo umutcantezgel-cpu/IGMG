@@ -4,8 +4,9 @@ import { ablauf, PRAESENTATION_SPRACHEN } from '../../src/lib/praesentation/dreh
 
 /**
  * E2E Selbstpräsentation (ADR 0053): Jedes Ziel des Drehbuchs gibt es auf seiner Seite (sonst spräche die Stimme ohne
- * Hervorhebung), und der Spieler startet, zeigt Untertitel, springt, hält an und endet. Läuft mit Datenbank, also ohne
- * Testzugang: die Szenen „Verwaltung“ und „Unterricht“ entfallen (sie prüft der Durchlauf auf der Testadresse, Bericht).
+ * Hervorhebung), und der Spieler startet, zeigt Untertitel, springt, hält an und endet; Anfragen gehen nur an die eigene
+ * Herkunft. Läuft mit Datenbank, also ohne Testzugang: Szenen und Schritte „nur Vorführung“ (Verwaltung, Unterricht,
+ * Hinweis auf Beispieldaten) entfallen; sie prüft der Durchlauf im Vorführungsbau (Bericht).
  */
 
 const T = texte.de.praesentation;
@@ -73,6 +74,35 @@ test.describe('Spieler', () => {
     await expect(page.frameLocator('iframe').locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(schritte[0].text)).toBeVisible();
     await expect(page.getByText(tr.spieler.kiMarke, { exact: true })).toBeVisible();
+  });
+
+  test('lädt nichts von fremden Herkünften und setzt keine Cookies (K-14), auch nicht im Rahmen', async ({ page, context }) => {
+    // Die Datenschutz-E2E besucht nur Seiten mit Kopf und Fuß der Website; die Präsentation prüft sich hier selbst:
+    // Startbild, Start, einige Seitenwechsel im Rahmen. page.on('request') sieht auch die Anfragen des iframes.
+    const fremd: string[] = [];
+    let herkunft = '';
+    page.on('request', (anfrage) => {
+      const url = anfrage.url();
+      if (url.startsWith('data:') || url.startsWith('blob:')) return;
+      if (herkunft && new URL(url).origin !== herkunft) fremd.push(url);
+    });
+    await page.goto('/praesentation');
+    herkunft = new URL(page.url()).origin;
+    await page.getByRole('button', { name: /^Deutsch/ }).click();
+    await expect(page.frameLocator('iframe').locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+    const schritte = ablauf('de', { vorfuehrung: false });
+    const leiste = page.locator('[data-praesentation="leiste"]');
+    // bis in die Szene Gebetszeiten (Seitenwechsel im Rahmen, Ton der ersten Sätze)
+    const bis = schritte.findIndex((s) => s.seite?.includes('gebetszeiten'));
+    for (let i = 1; i <= bis; i++) {
+      await page.mouse.move(200 + i, 200);
+      await page.getByRole('button', { name: T.spieler.weiter }).click();
+      await expect(leiste.getByText(schritte[i].text)).toBeVisible();
+    }
+    await expect(page.frameLocator('iframe').locator('#gz-naechstes')).toBeAttached({ timeout: 30_000 });
+    await page.waitForLoadState('networkidle');
+    expect(fremd, 'Anfragen an fremde Herkünfte').toEqual([]);
+    expect(await context.cookies(), 'Cookies ohne Testzugang').toEqual([]);
   });
 
   test('nicht für Suchmaschinen', async ({ page }) => {
