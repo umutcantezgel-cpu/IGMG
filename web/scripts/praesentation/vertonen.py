@@ -166,11 +166,16 @@ def klein(text: str, sprache: str) -> str:
     return text.lower()
 
 
-ZAHLEN = {"114": "hundertvierzehn", "7580": "siebentausendfünfhundertachtzig", "7.580": "siebentausendfünfhundertachtzig"}
+# Zahlen, die im Drehbuch vorkommen: Die Rückerkennung schreibt sie mal als Ziffern, mal als Wort.
+ZAHLEN = {
+    "de": {"12": "zwölf", "114": "hundertvierzehn", "7580": "siebentausendfünfhundertachtzig"},
+    "tr": {"12": "on iki", "114": "yüz on dört", "7580": "yedi bin beş yüz seksen"},
+}
 
 
 def woerter(text: str, sprache: str) -> list[str]:
     text = unicodedata.normalize("NFC", klein(text, sprache))
+    text = re.sub(r"\d+(?:\.\d{3})*", lambda m: ZAHLEN[sprache].get(m.group().replace(".", ""), m.group()), text)
     text = text.replace("’", "'").replace("‘", "'").replace("-", " ").replace("–", " ")
     text = re.sub(r"[^\w' ]+", " ", text)
     text = text.replace("'", "")
@@ -179,13 +184,25 @@ def woerter(text: str, sprache: str) -> list[str]:
     return [w for w in text.split() if w]
 
 
-def wer(ref: list[str], hyp: list[str]) -> float:
+def wer(ref, hyp) -> float:
+    """Editierabstand / Länge der Vorlage; mit Wortlisten die WER, mit Zeichenketten die CER."""
     d = list(range(len(hyp) + 1))
     for i, r in enumerate(ref, 1):
         vorher, d[0] = d[0], i
         for j, h in enumerate(hyp, 1):
             vorher, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, vorher + (r != h))
     return d[len(hyp)] / max(len(ref), 1)
+
+
+def bewerten(schritt: dict, erkannt: str, sprache: str) -> tuple[float, float]:
+    """(WER, CER) der Rückerkennung gegen Anzeige- oder Sprechtext, je der bessere Wert.
+
+    Die CER vergleicht nur die Buchstaben ohne Leerzeichen: „Koranleser“ und „Koran-Leser“ sind gleich, eine falsch
+    gesprochene Silbe zählt trotzdem. Sie entscheidet die Auswahl; die WER steht zur Information daneben.
+    """
+    hyp = woerter(erkannt, sprache)
+    vorlagen = [woerter(t, sprache) for t in {schritt["text"], schritt["sprechtext"]}]
+    return (min(wer(v, hyp) for v in vorlagen), min(wer("".join(v), "".join(hyp)) for v in vorlagen))
 
 
 def pruefen(sprache: str) -> None:
@@ -210,9 +227,9 @@ def pruefen(sprache: str) -> None:
                 audio = F.resample(torch.from_numpy(audio), sr, 16000).numpy()
             erkannt = asr({"raw": audio.astype(np.float32), "sampling_rate": 16000},
                           generate_kwargs={"language": "german" if sprache == "de" else "turkish", "task": "transcribe"})["text"].strip()
-            hyp = woerter(erkannt, sprache)
-            fehler = min(wer(woerter(t, sprache), hyp) for t in {schritt["text"], schritt["sprechtext"]})
-            protokoll[datei.name] = {"erkannt": erkannt, "wer": round(fehler, 4), "dauer_s": round(len(audio) / 16000, 2)}
+            w, c = bewerten(schritt, erkannt, sprache)
+            protokoll[datei.name] = {"erkannt": erkannt, "wer": round(w, 4), "cer": round(c, 4),
+                                     "dauer_s": round(len(audio) / 16000, 2)}
             protokoll_pfad.write_text(json.dumps(protokoll, ensure_ascii=False, indent=1))
             print(json.dumps({"datei": datei.name, **protokoll[datei.name]}, ensure_ascii=False), flush=True)
 
@@ -265,13 +282,19 @@ def ausgeben(sprache: str, schwelle: float) -> None:
     luecken = []
     for schritt in schritte(sprache):
         sha = text_sha(schritt["sprechtext"])
-        kandidaten = [(name, werte) for name, werte in protokoll.items() if name.startswith(f"{schritt['id']}.{sha}.")]
+        # Werte aus der gespeicherten Rückerkennung neu berechnen: So gilt eine verbesserte Normalisierung auch für
+        # schon geprüfte Fassungen, ohne Whisper erneut laufen zu lassen.
+        kandidaten = []
+        for name, werte in protokoll.items():
+            if name.startswith(f"{schritt['id']}.{sha}.") and (ordner / name).exists():
+                w, c = bewerten(schritt, werte["erkannt"], sprache)
+                kandidaten.append((name, {**werte, "wer": round(w, 4), "cer": round(c, 4)}))
         if not kandidaten:
             luecken.append(schritt["id"])
             continue
-        name, werte = min(kandidaten, key=lambda k: (k[1]["wer"], int(k[0].split(".")[-2])))
-        if werte["wer"] > schwelle:
-            luecken.append(f"{schritt['id']} (WER {werte['wer']:.0%}: {werte['erkannt']})")
+        name, werte = min(kandidaten, key=lambda k: (k[1]["cer"], k[1]["wer"], int(k[0].split(".")[-2])))
+        if werte["cer"] > schwelle:
+            luecken.append(f"{schritt['id']} (CER {werte['cer']:.1%}: {werte['erkannt']})")
         audio, sr = lies_wav(ordner / name)
         zwischen = ordner / f"{schritt['id']}.gekuerzt.wav"
         schreibe_wav(zwischen, raender_kuerzen(audio, sr), sr)
@@ -304,6 +327,8 @@ def ausgeben(sprache: str, schwelle: float) -> None:
             "text_sha": sha,
             "samen": int(name.split(".")[-2]),
             "rueck_wer": werte["wer"],
+            "rueck_cer": werte["cer"],
+            "erkannt": werte["erkannt"],
         }
         zwischen.unlink()
     ton.setdefault("sprachen", {})[sprache] = {"modell": MODELLE[sprache], "schritte": eintraege}
@@ -319,7 +344,7 @@ def main() -> None:
     p.add_argument("--sprache", choices=["de", "tr"], required=True)
     p.add_argument("--fassungen", type=int, default=1, help="Fassungen (Startwerte) je Schritt, höchstens 4")
     p.add_argument("--nur", default="", help="nur diese Schritte (Kommaliste)")
-    p.add_argument("--schwelle", type=float, default=0.0, help="höchste Rück-WER ohne Meldung beim Ausgeben")
+    p.add_argument("--schwelle", type=float, default=0.0, help="höchste Rück-CER ohne Meldung beim Ausgeben")
     a = p.parse_args()
     if a.befehl == "erzeugen":
         erzeugen(a.sprache, max(1, min(a.fassungen, len(SAMEN))), set(filter(None, a.nur.split(","))) or None)

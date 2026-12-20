@@ -55,7 +55,10 @@ export type TonEintrag = {
   sha256: string;
   text_sha: string;
   samen: number;
+  /** Rückerkennung (Whisper) der gewählten Fassung: Wortfehlerrate, Zeichenfehlerrate ohne Leerzeichen, Abschrift. */
   rueck_wer: number;
+  rueck_cer: number;
+  erkannt: string;
 };
 
 export type Tonspur = {
