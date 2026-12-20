@@ -1,0 +1,470 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Regie, type RegieRueckmeldung } from '@/components/praesentation/regie';
+import type { AblaufSchritt } from '@/lib/praesentation/drehbuch';
+
+/**
+ * Regie der Selbstpräsentation (ADR 0053) ohne Browser: Rahmen und Tonelement sind Attrappen, die sich in den hier
+ * wichtigen Punkten wie im Browser verhalten (Seitenwechsel erst mit `load`, `pause()` und eine neue Quelle weisen offene
+ * `play()`-Promises als eigene Aufgabe mit AbortError ab, Zugriffe auf eine Seite fremder Herkunft werfen SecurityError).
+ */
+
+const HERKUNFT = 'https://igmg.test';
+
+function schritt(id: string, teil: Partial<AblaufSchritt> = {}): AblaufSchritt {
+  return {
+    id,
+    kapitel: 1,
+    kapitelTitel: 'Kapitel',
+    seite: null,
+    anmelden: null,
+    oeffne: [],
+    ziel: null,
+    markiere: 'abschnitt',
+    ansicht: 'voll',
+    text: id,
+    ton: null,
+    dauer: 3,
+    ...teil,
+  };
+}
+
+function verboten(): never {
+  throw new DOMException('Blocked a frame from accessing a cross-origin frame.', 'SecurityError');
+}
+
+class Rahmen extends EventTarget {
+  pfadJetzt = '/';
+  fremd = false;
+  gestoppt = 0;
+  readonly angefordert: string[] = [];
+  readonly gescrollt: number[] = [];
+  readonly elemente = new Map<string, unknown>();
+  private readonly fenster = {
+    scrollY: 0,
+    innerHeight: 800,
+    scrollTo: ({ top }: { top: number }) => void this.gescrollt.push(top),
+    getComputedStyle: () => ({ position: 'static' }),
+  };
+  private readonly dokument = {
+    baseURI: `${HERKUNFT}/`,
+    documentElement: { scrollHeight: 3000 },
+    defaultView: this.fenster,
+    querySelector: (selektor: string) => this.elemente.get(selektor) ?? null,
+  };
+
+  readonly ownerDocument = { baseURI: `${HERKUNFT}/praesentation` };
+
+  get src(): string {
+    return this.angefordert.at(-1) ?? '';
+  }
+  set src(adresse: string) {
+    this.angefordert.push(adresse);
+  }
+
+  get contentDocument() {
+    return this.fremd ? null : this.dokument;
+  }
+
+  get contentWindow() {
+    const { fremd, pfadJetzt } = this;
+    return {
+      location: fremd
+        ? {
+            get href(): string {
+              return verboten();
+            },
+          }
+        : { href: `${HERKUNFT}${pfadJetzt}`, pathname: pfadJetzt, search: '' },
+      scrollTo: (wohin: { top: number }) => (fremd ? verboten() : this.fenster.scrollTo(wohin)),
+      stop: () => {
+        if (fremd) verboten();
+        this.gestoppt += 1;
+      },
+    };
+  }
+
+  /** Der Seitenwechsel ist da – oder, mit `fremd`, eine Fehlerseite fremder Herkunft (Netzaussetzer). */
+  laden(pfad: string, fremd = false): void {
+    this.pfadJetzt = pfad;
+    this.fremd = fremd;
+    this.dispatchEvent(new Event('load'));
+  }
+}
+
+class Ton extends EventTarget {
+  paused = true;
+  gespielt = 0;
+  private quelle = '';
+  private offen: { fertig: () => void; fehler: (grund: unknown) => void }[] = [];
+
+  get src(): string {
+    return this.quelle;
+  }
+  set src(wert: string) {
+    this.quelle = wert;
+    this.paused = true;
+    this.unterbrich();
+  }
+
+  play(): Promise<void> {
+    this.gespielt += 1;
+    this.paused = false;
+    return new Promise((fertig, fehler) => this.offen.push({ fertig, fehler }));
+  }
+
+  pause(): void {
+    this.paused = true;
+    this.unterbrich();
+  }
+
+  /** Genug gepuffert: Offene `play()`-Promises werden erfüllt. */
+  spielt(): void {
+    const offen = this.offen;
+    this.offen = [];
+    for (const o of offen) o.fertig();
+  }
+
+  /** Die Datei ist zu Ende gespielt. */
+  ende(): void {
+    this.spielt();
+    this.paused = true;
+    this.dispatchEvent(new Event('ended'));
+  }
+
+  private unterbrich(): void {
+    const offen = this.offen;
+    this.offen = [];
+    if (offen.length === 0) return;
+    setTimeout(() => {
+      for (const o of offen) o.fehler(new DOMException('The play() request was interrupted.', 'AbortError'));
+    }, 0);
+  }
+}
+
+function element({ href = null, wirft = false }: { href?: string | null; wirft?: boolean } = {}) {
+  return {
+    click: vi.fn(),
+    getAttribute: (name: string) => (name === 'href' ? href : null),
+    closest: () => null,
+    getBoundingClientRect: () => {
+      if (wirft) throw new TypeError('kaputt');
+      return { top: 100, height: 40 };
+    },
+  };
+}
+
+function aufbau(schritte: AblaufSchritt[], { pfad = '/a' }: { pfad?: string } = {}) {
+  const rahmen = new Rahmen();
+  rahmen.pfadJetzt = pfad;
+  const ton = new Ton();
+  const rueck = {
+    schritt: vi.fn(),
+    laedt: vi.fn(),
+    ansicht: vi.fn(),
+    markiere: vi.fn(),
+    zeiger: vi.fn(),
+    ende: vi.fn(),
+    stumm: vi.fn(),
+    verdeckt: () => 0,
+  } satisfies RegieRueckmeldung;
+  const regie = new Regie(rahmen as unknown as HTMLIFrameElement, ton as unknown as HTMLAudioElement, schritte, rueck);
+  return { rahmen, ton, rueck, regie };
+}
+
+const zeit = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+// Nach `load` wartet die Regie 600 ms, nach jedem Satz 450 ms
+const NACH_LADEN = 600;
+const NACH_SATZ = 450;
+
+/** Eine neue Regie kennt den Rahmen nicht und lädt ihre erste Seite frisch – auch die, die er schon zeigt. */
+async function ersteSeite(rahmen: Rahmen, pfad: string) {
+  await zeit(0);
+  expect(rahmen.angefordert).toEqual([pfad]);
+  rahmen.laden(pfad);
+  await zeit(NACH_LADEN);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('Regie der Selbstpräsentation (ADR 0053)', () => {
+  it('Sprung während eines Seitenwechsels: Der alte Wechsel wird beendet, der neue Schritt lädt seine Seite trotzdem', async () => {
+    const { rahmen, rueck, regie } = aufbau([
+      schritt('anzeige-1', { seite: '/a' }),
+      schritt('anzeige-2'),
+      schritt('kalender-1', { seite: '/kalender' }),
+    ]);
+    regie.starte(2);
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+
+    // „Zurück“, solange /kalender noch lädt: Der Rahmen zeigt noch /a, das Ziel von anzeige-2 ist genau diese Seite
+    regie.starte(1);
+    await zeit(0);
+    expect(rahmen.gestoppt).toBe(1);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/a']);
+
+    rahmen.laden('/a');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(2);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/a', '/kalender']);
+  });
+
+  it('eine neue Regie lädt ihre erste Seite frisch, danach wird dieselbe Seite nicht neu geladen', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('a-1', { seite: '/a' }), schritt('a-2')]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+
+    regie.starte(1);
+    await zeit(3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/a']);
+    expect(rueck.ende).toHaveBeenCalledTimes(2);
+  });
+
+  it('Anhalten, während der Satz noch puffert: Beim Fortsetzen spielt er weiter, kein stummer Ersatz', async () => {
+    const { rahmen, ton, rueck, regie } = aufbau([schritt('s-1', { seite: '/a', ton: { datei: '/t/1.mp3', dauer: 3 } })]);
+    regie.starte(0);
+    await ersteSeite(rahmen, '/a');
+    await zeit(0);
+    expect(ton.src).toBe('/t/1.mp3');
+    expect(ton.gespielt).toBe(1);
+
+    regie.pause();
+    await zeit(10); // play() wird mit AbortError abgewiesen
+    regie.fortsetzen();
+    await zeit(0);
+    expect(ton.gespielt).toBe(2);
+
+    // Ohne `ended` bleibt der Satz stehen – die Untertitel laufen nicht stumm zu Ende
+    await zeit(10_000);
+    expect(rueck.ende).not.toHaveBeenCalled();
+    ton.ende();
+    await zeit(NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+    expect(rueck.stumm).toHaveBeenCalledWith(false);
+    expect(rueck.stumm).not.toHaveBeenCalledWith(true);
+  });
+
+  it('verweigerte Wiedergabe (nicht angehalten) führt weiter in den stummen Ersatz und meldet ihn', async () => {
+    const { rahmen, ton, rueck, regie } = aufbau([
+      schritt('s-1', { seite: '/a', ton: { datei: '/t/1.mp3', dauer: 3 } }),
+      schritt('s-2', { ton: { datei: '/t/2.mp3', dauer: 3 } }),
+    ]);
+    regie.starte(0);
+    await ersteSeite(rahmen, '/a');
+    await zeit(0);
+    ton.dispatchEvent(new Event('error'));
+    await zeit(0);
+    expect(rueck.stumm).toHaveBeenLastCalledWith(true);
+    await zeit(3000 + NACH_SATZ + 10);
+
+    // Der nächste Satz mit Ton nimmt die Meldung zurück
+    expect(ton.src).toBe('/t/2.mp3');
+    expect(rueck.stumm).toHaveBeenLastCalledWith(false);
+    ton.ende();
+    await zeit(NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein abgebrochener Lauf, dessen play() erst später abgewiesen wird, nimmt dem neuen Lauf den Ton nicht weg', async () => {
+    const { rahmen, ton, rueck, regie } = aufbau([
+      schritt('s-1', { seite: '/a', ton: { datei: '/t/1.mp3', dauer: 3 } }),
+      schritt('s-2', { ton: { datei: '/t/2.mp3', dauer: 3 } }),
+    ]);
+    regie.starte(0);
+    await ersteSeite(rahmen, '/a');
+    await zeit(0);
+    expect(ton.gespielt).toBe(1);
+
+    // „Weiter“, solange der erste Satz noch puffert: s-2 spricht sofort (gleiche Seite, kein Ziel)
+    regie.starte(1);
+    await zeit(0);
+    expect(ton.src).toBe('/t/2.mp3');
+    expect(ton.gespielt).toBe(2);
+    ton.spielt();
+    await zeit(10); // erst jetzt wird das play() des alten Laufs abgewiesen
+
+    regie.pause();
+    regie.fortsetzen();
+    await zeit(0);
+    expect(ton.gespielt).toBe(3);
+    ton.ende();
+    await zeit(NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten eine andere Seite geöffnet: Fortsetzen beginnt den Schritt auf seiner Seite neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+
+    regie.pause();
+    rahmen.pfadJetzt = '/gebetszeiten'; // Link der Website: clientseitig, ohne `load`
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/a', '/a']);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(1);
+
+    rahmen.laden('/a');
+    await zeit(NACH_LADEN + 5000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten auf derselben Seite geblieben: Fortsetzen geht ohne Neuladen weiter, wo es stand', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+    regie.pause();
+    await zeit(60_000);
+    regie.fortsetzen();
+    await zeit(4000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/a']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('eine Seite, die die Regie angehalten selbst fertig lädt, zählt beim Fortsetzen nicht als fremd', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.laden('/kalender');
+    await zeit(5000);
+    regie.fortsetzen();
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten, bevor der eigene Seitenwechsel fertig ist: Fortsetzen lädt nicht ein zweites Mal', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.pfadJetzt = '/kalender'; // Der Wechsel ist übernommen, `load` steht noch aus
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    expect(rahmen.gestoppt).toBe(0);
+
+    rahmen.laden('/kalender');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anhalten wirkt vor dem Laden der Seite, nicht erst vor dem Satz', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('technik-1', { seite: '/b', ansicht: 'telefon' })]);
+    regie.starte(0);
+    await zeit(0);
+    expect(rueck.ansicht).toHaveBeenCalledWith('telefon');
+    regie.pause(); // während der Ansichtswechsel läuft
+    await zeit(10_000);
+    expect(rahmen.angefordert).toEqual([]);
+    expect(rueck.laedt).not.toHaveBeenCalledWith(true);
+
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/b']);
+  });
+
+  it('Anhalten wirkt vor Zeiger, Klick und Hervorhebung', async () => {
+    const knopf = element();
+    const panel = element();
+    const { rahmen, rueck, regie } = aufbau([
+      schritt('gebetszeiten-2', { seite: '/a', oeffne: ['#gz-tab-ort'], ziel: '#gz-panel-ort', markiere: 'element' }),
+    ]);
+    rahmen.elemente.set('#gz-tab-ort', knopf);
+    rahmen.elemente.set('#gz-panel-ort', panel);
+    regie.starte(0);
+    await zeit(0);
+    rahmen.laden('/a');
+    await zeit(0);
+    regie.pause(); // noch in der Wartezeit nach dem Laden
+    await zeit(10_000);
+    expect(rueck.zeiger).not.toHaveBeenCalledWith(knopf, false);
+    expect(knopf.click).not.toHaveBeenCalled();
+    expect(rueck.markiere).not.toHaveBeenCalledWith(panel);
+
+    regie.fortsetzen();
+    await zeit(300 + 950 + 450 + 600 + 10);
+    expect(rueck.zeiger).toHaveBeenCalledWith(knopf, true);
+    expect(knopf.click).toHaveBeenCalledTimes(1);
+    expect(rueck.markiere).toHaveBeenCalledWith(panel);
+  });
+
+  it('Fehlerseite fremder Herkunft im Rahmen: Die Präsentation läuft ohne Fehler weiter bis zum Ende', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('anzeige-1', { seite: '/anzeige' }), schritt('technik-1', { seite: '/b' })]);
+    regie.starte(0);
+    await zeit(0);
+    rahmen.laden('/', true); // Netzaussetzer: Der Browser zeigt seine Fehlerseite
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/anzeige', '/b']);
+
+    rahmen.laden('/b');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein unerwarteter Fehler beendet nur den Schritt; die Präsentation geht weiter', async () => {
+    const protokoll = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { rahmen, rueck, regie } = aufbau([schritt('s-1', { seite: '/a', ziel: '#kaputt' }), schritt('s-2')]);
+    rahmen.elemente.set('#kaputt', element({ wirft: true }));
+    regie.starte(0);
+    await ersteSeite(rahmen, '/a');
+    await zeit(3000 + NACH_SATZ + 10);
+    expect(protokoll).toHaveBeenCalledTimes(1);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(1);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('nach normalem Ende hängt kein Abbruch-Zuhörer mehr am Signal des Laufs', async () => {
+    const zuhoerer = new Set<unknown>();
+    class ZaehlenderAbbruch extends AbortController {
+      constructor() {
+        super();
+        const signal = this.signal;
+        const an = signal.addEventListener.bind(signal);
+        const ab = signal.removeEventListener.bind(signal);
+        signal.addEventListener = ((typ: string, f: EventListenerOrEventListenerObject, o?: AddEventListenerOptions) => {
+          if (typ === 'abort') zuhoerer.add(f);
+          an(typ, f, o);
+        }) as AbortSignal['addEventListener'];
+        signal.removeEventListener = ((typ: string, f: EventListenerOrEventListenerObject, o?: EventListenerOptions) => {
+          if (typ === 'abort') zuhoerer.delete(f);
+          ab(typ, f, o);
+        }) as AbortSignal['removeEventListener'];
+      }
+    }
+    vi.stubGlobal('AbortController', ZaehlenderAbbruch);
+
+    const { rahmen, ton, rueck, regie } = aufbau([
+      schritt('s-1', { seite: '/b', ziel: '#fehlt' }),
+      schritt('s-2', { ton: { datei: '/t/2.mp3', dauer: 3 } }),
+      schritt('s-3', { dauer: 4 }),
+    ]);
+    regie.starte(0);
+    await zeit(0);
+    rahmen.laden('/b');
+    await zeit(NACH_LADEN + 4000 + 3000 + NACH_SATZ + 200); // Ziel nicht gefunden (4 s), stummer Ersatz
+    expect(ton.src).toBe('/t/2.mp3');
+    ton.spielt();
+    ton.ende();
+    await zeit(NACH_SATZ + 1000);
+    regie.pause();
+    await zeit(5000);
+    regie.fortsetzen();
+    await zeit(3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+    expect(zuhoerer.size).toBe(0);
+  });
+});

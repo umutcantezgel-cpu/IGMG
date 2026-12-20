@@ -6,8 +6,6 @@ import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
 export const ensureStatic = 'navigation';
 
-const NAMEN: Record<PraesentationsSprache, string> = { de: 'Deutsch', tr: 'Türkçe' };
-
 /** Nicht für Suchmaschinen: Die Vorstellung ist ein Werkzeug für Videocalls, keine Inhaltsseite. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('praesentation');
@@ -21,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function PraesentationSeite() {
   const t = await getTranslations('praesentation.start');
+  // Sprachnamen in der Sprache selbst („Deutsch“, „Türkçe“) – dieselben Schlüssel wie die Sprachwahl der Website
+  const sprachnamen = await getTranslations('sprachwahl');
   const mitTestzugang = vorfuehrung();
   const ablaeufe = {
     de: ablauf('de', { vorfuehrung: mitTestzugang }),
@@ -36,13 +36,14 @@ export default async function PraesentationSeite() {
     vorbereitungTitel: t('vorbereitungTitel'),
     vorbereitung: [t('vorbereitung1'), t('vorbereitung2'), t('vorbereitung3')],
     kiHinweis: t('kiHinweis'),
-    testHinweis: t('testHinweis'),
+    // Nur die Vorführung zeigt die Testversion mit Beispieldaten; mit echter Datenbank stimmte der Satz nicht
+    testHinweis: mitTestzugang ? t('testHinweis') : '',
     ohneTon: t('ohneTon'),
     sprachen: Object.fromEntries(
       PRAESENTATION_SPRACHEN.map((s) => [
         s,
         {
-          name: NAMEN[s],
+          name: sprachnamen(s),
           dauer: t('minuten', { minuten: minuten(ablaeufe[s]) }),
           ohneTon: !ablaeufe[s].some((schritt) => schritt.ton),
         },
@@ -51,9 +52,7 @@ export default async function PraesentationSeite() {
   };
 
   const spieler = Object.fromEntries(
-    await Promise.all(
-      PRAESENTATION_SPRACHEN.map(async (s) => [s, await spielerTexte(s, ablaeufe[s])] as const),
-    ),
+    await Promise.all(PRAESENTATION_SPRACHEN.map(async (s) => [s, await spielerTexte(s, ablaeufe[s])] as const)),
   ) as Record<PraesentationsSprache, SpielerTexte>;
 
   return <Praesentation ablaeufe={ablaeufe} start={start} spieler={spieler} />;
