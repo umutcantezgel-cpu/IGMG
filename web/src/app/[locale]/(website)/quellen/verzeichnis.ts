@@ -321,6 +321,31 @@ export const ABSCHNITTE: { id: string; eintraege: QuellenEintrag[]; zusatz?: 'ue
     ],
   },
   {
+    // Selbstpräsentation (ADR 0053): vorab erzeugte Sätze unter public/praesentation/; Stimme „Jonas“ aus dem Stimmenkatalog
+    // des eigenen Sprachdienstes (Stimmwerk), synthetisch entworfen mit Qwen3-TTS VoiceDesign, keiner Person nachgebildet
+    id: 'praesentation',
+    eintraege: [
+      {
+        id: 'qwen3-tts',
+        name: 'Qwen3-TTS-12Hz-0.6B-Base (Deutsch)',
+        urheber: 'Qwen Team, Alibaba Cloud',
+        url: 'https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base',
+        lizenz: APACHE,
+        aenderungen: true,
+        hinweis: true,
+      },
+      {
+        id: 'voxcpm2',
+        name: 'VoxCPM2 (Türkisch)',
+        urheber: 'OpenBMB',
+        url: 'https://huggingface.co/openbmb/VoxCPM2',
+        lizenz: APACHE,
+        aenderungen: true,
+        hinweis: true,
+      },
+    ],
+  },
+  {
     // Lern-App: Spracherkennung der Sprechübung (ADR 0042 Nr. 3 und 10); Beleg web/daten/lernapp-modelle/QUELLE.md und
     // web/daten/lernapp-lizenzen/QUELLE.md (ThirdPartyNotices)
     id: 'lernapp-spracherkennung',

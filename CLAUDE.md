@@ -29,6 +29,16 @@ stehen auf der Seite). Änderungen bleiben nicht. Entscheidung, Grenzen und der 
 - Lokal nachstellen: `.env` beiseite, `VERCEL=1 VERCEL_ENV=production node scripts/vercel-bau.mjs`, dann den
   Standalone-Server ohne `DATABASE_URL` starten.
 
+## Nachtrag 20.12.2026: Die Website stellt sich selbst vor (`/praesentation`)
+Auftrag des Nutzers: Die Website soll sich in einem Videocall selbst vorstellen, wählbar Deutsch oder Türkisch, mit
+natürlicher Stimme aus den eigenen Sprachmodellen (Stimmwerk). Entscheidung und Grenzen: `web/docs/adr/0053-selbstpraesentation.md`;
+Anleitung für Vortragende: `web/docs/handbuch/praesentation.md`; Bericht: `_lauf/belege/selbstpraesentation/BERICHT.md`.
+- Drehbuch `web/inhalte/praesentation/drehbuch.json`, Tonspur `web/inhalte/praesentation/ton.json` und
+  `web/public/praesentation/{de,tr}/*.mp3`. Nach jeder Textänderung neu vertonen (`web/scripts/praesentation/vertonen.py`
+  erzeugen → pruefen → ausgeben; Modelle in `~/.cache/stimmwerk`); `tests/unit/praesentation.test.ts` prüft den Abgleich.
+- Verwaltung und „Mein Bereich“ zeigt sie nur in der Vorführung (Testzugang, ADR 0052).
+- CSP `frame-ancestors 'self'` und `X-Frame-Options: SAMEORIGIN` (vorher `'none'`/`DENY`): Die Seite bettet sich selbst ein.
+
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:
 - **L3-E22** Wissenskurs als „Entwurf zur Prüfung“ auf der Testdomain (live geprüft, fertig).

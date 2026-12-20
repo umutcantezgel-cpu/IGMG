@@ -31,6 +31,7 @@
         "schriften": "Schriften",
         "bibliotheken": "Programmbibliotheken",
         "sprachausgabe": "Sprachausgabe der Lern-App",
+        "praesentation": "Stimme der Selbstpräsentation",
         "lernapp-daten": "Sprachdaten und Bildkarten der Lern-App",
         "lernapp-spracherkennung": "Spracherkennung der Lern-App"
       },
@@ -170,6 +171,18 @@
           "aenderungen": "Ins ONNX-Format übertragen; jede Aufnahme auf eine einheitliche Lautstärke gebracht, Stille am Rand gekürzt und als Opus gespeichert. Für einzelne Wörter, Abkürzungen und Buchstabennamen ist die Aussprache vorgegeben.",
           "hinweis": "Synthetische Stimme: Die Aufnahmen sind mit diesem Modell erzeugt und nicht von einem Menschen gesprochen. Trainingsdaten: Thorsten Müller (Thorsten-Voice), CC0 1.0."
         },
+        "qwen3-tts": {
+          "fassung": "Modell-Stand 5d83992 mit qwen-tts 0.1.1, ausgeführt im eigenen Sprachdienst „Stimmwerk“.",
+          "verwendung": "Die deutschen Sätze der Selbstpräsentation (/praesentation), vorab auf unseren Rechnern erzeugt; im Browser läuft keine Sprachausgabe.",
+          "aenderungen": "Keine Änderung am Modell. Je Satz mehrere Fassungen, die beste per Spracherkennung ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, als MP3 gespeichert.",
+          "hinweis": "Künstlich erzeugte Stimme „Jonas“: synthetisch entworfen (Qwen3-TTS VoiceDesign) und keiner echten Person nachgebildet."
+        },
+        "voxcpm2": {
+          "fassung": "Modell-Stand 7936080.",
+          "verwendung": "Die türkischen Sätze der Selbstpräsentation (/tr/praesentation), vorab auf unseren Rechnern erzeugt – mit derselben Stimme wie auf Deutsch.",
+          "aenderungen": "Keine Änderung am Modell. Je Satz mehrere Fassungen, die beste per Spracherkennung ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, als MP3 gespeichert.",
+          "hinweis": "Künstlich erzeugte Stimme „Jonas“ (siehe oben), keiner echten Person nachgebildet."
+        },
         "noto-sans-arabic": {
           "fassung": "Über @fontsource/noto-sans-arabic 5.3.0 (Schnitte 400 und 700), selbst gehostet.",
           "verwendung": "Arabische Bedienoberfläche der Lern-App."
@@ -295,6 +308,7 @@
         "schriften": "Yazı tipleri",
         "bibliotheken": "Program kütüphaneleri",
         "sprachausgabe": "Öğrenme uygulamasının ses sentezi",
+        "praesentation": "Tanıtımın sesi",
         "lernapp-daten": "Öğrenme uygulamasının dil verileri ve resimli kartları",
         "lernapp-spracherkennung": "Öğrenme uygulamasının konuşma tanıması"
       },
@@ -434,6 +448,18 @@
           "aenderungen": "ONNX biçimine aktarıldı; her kayıt aynı ses düzeyine getirildi, kenarlardaki sessizlik kısaltıldı ve Opus olarak kaydedildi. Bazı kelimeler, kısaltmalar ve harf adları için telaffuz önceden belirlendi.",
           "hinweis": "Yapay ses: Kayıtlar bu modelle üretilmiştir, bir insan tarafından seslendirilmemiştir. Eğitim verileri: Thorsten Müller (Thorsten-Voice), CC0 1.0."
         },
+        "qwen3-tts": {
+          "fassung": "Model sürümü 5d83992, qwen-tts 0.1.1 ile, kendi ses servisimiz „Stimmwerk“ içinde çalıştırıldı.",
+          "verwendung": "Tanıtımın (/praesentation) Almanca cümleleri; önceden kendi bilgisayarlarımızda üretildi, tarayıcıda ses sentezi çalışmaz.",
+          "aenderungen": "Modelde değişiklik yok. Her cümle için birkaç sürüm üretildi, en iyisi ses tanıma ile seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı ve MP3 olarak kaydedildi.",
+          "hinweis": "Yapay olarak üretilmiş „Jonas“ sesi: sentetik olarak tasarlandı (Qwen3-TTS VoiceDesign), gerçek bir kişinin sesi taklit edilmedi."
+        },
+        "voxcpm2": {
+          "fassung": "Model sürümü 7936080.",
+          "verwendung": "Tanıtımın (/tr/praesentation) Türkçe cümleleri; önceden kendi bilgisayarlarımızda, Almancadaki aynı sesle üretildi.",
+          "aenderungen": "Modelde değişiklik yok. Her cümle için birkaç sürüm üretildi, en iyisi ses tanıma ile seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı ve MP3 olarak kaydedildi.",
+          "hinweis": "Yapay olarak üretilmiş „Jonas“ sesi (yukarıya bakınız), gerçek bir kişinin sesi taklit edilmedi."
+        },
         "noto-sans-arabic": {
           "fassung": "@fontsource/noto-sans-arabic 5.3.0 üzerinden (400 ve 700 kalınlıkları), kendi sunucumuzda.",
           "verwendung": "Öğrenme uygulamasının Arapça arayüzü."
@@ -559,6 +585,7 @@
         "schriften": "Fonts",
         "bibliotheken": "Software libraries",
         "sprachausgabe": "Speech synthesis in the learning app",
+        "praesentation": "Voice of the self-presentation",
         "lernapp-daten": "Language data and picture cards of the learning app",
         "lernapp-spracherkennung": "Speech recognition in the learning app"
       },
@@ -697,6 +724,18 @@
           "verwendung": "Intended for the German pronunciation of words and sentences in the listening exercises of the learning app; used only after passing a listening review.",
           "aenderungen": "Converted to ONNX; every recording normalised to the same loudness, silence at the edges trimmed and stored as Opus. The pronunciation of some words, abbreviations and letter names is specified.",
           "hinweis": "Synthetic voice: the recordings were generated with this model and not spoken by a person. Training data: Thorsten Müller (Thorsten-Voice), CC0 1.0."
+        },
+        "qwen3-tts": {
+          "fassung": "Model revision 5d83992 with qwen-tts 0.1.1, run in our own speech service “Stimmwerk”.",
+          "verwendung": "The German sentences of the self-presentation (/praesentation), generated in advance on our own computers; no speech synthesis runs in the browser.",
+          "aenderungen": "No change to the model. Several takes per sentence, the best chosen by speech recognition; loudness normalised, silence at the edges trimmed, stored as MP3.",
+          "hinweis": "Artificially generated voice “Jonas”: designed synthetically (Qwen3-TTS VoiceDesign) and not modelled on any real person."
+        },
+        "voxcpm2": {
+          "fassung": "Model revision 7936080.",
+          "verwendung": "The Turkish sentences of the self-presentation (/tr/praesentation), generated in advance on our own computers – with the same voice as in German.",
+          "aenderungen": "No change to the model. Several takes per sentence, the best chosen by speech recognition; loudness normalised, silence at the edges trimmed, stored as MP3.",
+          "hinweis": "Artificially generated voice “Jonas” (see above), not modelled on any real person."
         },
         "noto-sans-arabic": {
           "fassung": "Via @fontsource/noto-sans-arabic 5.3.0 (weights 400 and 700), self-hosted.",
