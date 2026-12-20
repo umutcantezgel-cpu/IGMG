@@ -52,11 +52,11 @@ describe('Rahmen nur für Einbettungen nach Klick (Plan Marktstart, ADR 0012, K-
   const FRAME_SRC = "frame-src 'self' https://www.openstreetmap.org https://www.youtube-nocookie.com";
   const teil = (csp: string, name: string) => csp.split('; ').find((t) => t.startsWith(`${name} `)) ?? '';
 
-  it('frame-src genau eigener Ursprung, OpenStreetMap und youtube-nocookie – in jeder CSP; frame-ancestors bleibt none', () => {
+  it('frame-src genau eigener Ursprung, OpenStreetMap und youtube-nocookie – in jeder CSP; frame-ancestors nur self (Selbstpräsentation, ADR 0053)', () => {
     expect(RAHMEN_QUELLEN).toEqual(["'self'", 'https://www.openstreetmap.org', 'https://www.youtube-nocookie.com']);
     for (const csp of [cspOeffentlich(), cspLernApp(), cspVerwaltung('n')]) {
       expect(teil(csp, 'frame-src')).toBe(FRAME_SRC);
-      expect(teil(csp, 'frame-ancestors')).toBe("frame-ancestors 'none'");
+      expect(teil(csp, 'frame-ancestors')).toBe("frame-ancestors 'self'");
       expect(teil(csp, 'default-src')).toBe("default-src 'self'");
     }
   });
@@ -78,7 +78,7 @@ describe('Kopfzeilen der Lern-App (ADR 0042 Nr. 9, Fortschreibung S2/S5; KERN 4.
     expect(teil('worker-src')).toBe("worker-src 'self'");
     expect(teil('media-src')).toBe("media-src 'self' blob:");
     expect(teil('connect-src')).toBe("connect-src 'self'");
-    expect(teil('frame-ancestors')).toBe("frame-ancestors 'none'");
+    expect(teil('frame-ancestors')).toBe("frame-ancestors 'self'");
     expect(cspOeffentlich()).not.toContain('wasm-unsafe-eval');
     expect(cspOeffentlich()).toContain("media-src 'self';");
   });

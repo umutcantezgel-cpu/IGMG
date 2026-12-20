@@ -16,6 +16,7 @@ function dateien(ordner: string): string[] {
 const OEFFENTLICH = [
   join(WURZEL, 'components', 'website'),
   join(WURZEL, 'components', 'formular'),
+  join(WURZEL, 'components', 'praesentation'),
   join(WURZEL, 'app', '[locale]', '(website)'),
 ];
 const client = OEFFENTLICH.flatMap(dateien).filter((p) => readFileSync(p, 'utf8').startsWith("'use client'"));

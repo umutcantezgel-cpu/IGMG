@@ -1,0 +1,76 @@
+# ADR 0053: Die Website stellt sich selbst vor (Selbstpräsentation mit eigener Stimme)
+
+Datum: 20.12.2026 · Status: angenommen · Bezug: ADR 0012 (CSP), ADR 0045 (Stimmen der Lern-App), ADR 0051 (Rundgang),
+ADR 0052 (Vorführung mit Testzugang)
+
+## Anlass
+
+Auftrag des Nutzers: Die Website soll sich in einem Videocall selbst vorstellen – wahlweise auf Deutsch oder Türkisch,
+mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sprache-und-Wort), mit natürlicher Stimme,
+„nicht wie ein Roboter“.
+
+## Entscheidung
+
+1. **Eigene Seite `/praesentation`** (`/tr/praesentation`, `/en/praesentation`), nicht im Menü, `noindex, nofollow`.
+   Startbild mit Sprachwahl (Deutsch, Türkçe; Dauer je Sprache), Hinweisen für den Videocall (Ton des Tabs mitteilen) und
+   der Kennzeichnung der künstlichen Stimme. Statisch gebaut (`ensureStatic = 'navigation'`), Texte fertig vom Server
+   (`messages/bereiche/praesentation.json`), kein next-intl im Browser.
+2. **Die echten Seiten im Rahmen.** Ein `<iframe>` gleicher Herkunft zeigt die laufende Website. Die Regie
+   (`src/components/praesentation/regie.ts`, ohne React) spielt das Drehbuch Satz für Satz ab: Seite laden, Links folgen,
+   zum Ziel scrollen, es hervorheben (Rahmen mit Abdunklung des Rests), sprechen, Untertitel zeigen. Einem Link folgt sie
+   sichtbar (Mauszeiger fährt hin, Klickwelle) und lädt dann seine Adresse in den Rahmen – kein künstlicher Klick, weil
+   die clientseitige Navigation von Next.js kein `load` meldet. Die Telefonansicht (390 px breit) zeigt dieselbe Seite im
+   Telefonrahmen. Vor und zurück springt man satzweise; ein Satz ohne eigene Seite wird still vom letzten Satz mit Seite
+   (oder mit Anmeldung in derselben Szene) aus erreicht (`startpunkt`). Angehalten darf man selbst in der Seite klicken.
+3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 36 Sätze, je Satz Untertitel (`text`) und
+   gesprochene Fassung (`sprechtext`, Zahlen ausgeschrieben) auf Deutsch und Türkisch, dazu Seite je Sprache, Ziel,
+   Links, Ansicht und Anmeldung. Es beschreibt nur, was es gibt – keine Fakten über die Gemeinde, die nicht auf der
+   Website stehen.
+4. **Verwaltung und „Mein Bereich“ nur in der Vorführung.** Die Szenen „Verwaltung“ und „Unterricht“ (`nurVorfuehrung`)
+   melden sich mit den Testzugängen an (`/api/vorfuehrung/anmelden?als=admin|lehrkraft|eltern`, ADR 0052). Mit
+   `DATABASE_URL` gibt es keinen Testzugang; dann entfallen die Szenen, und die Vorstellung zeigt nur öffentliche Seiten.
+5. **Einbetten nur durch die Website selbst.** In allen CSPs `frame-ancestors 'self'` statt `'none'`, dazu
+   `X-Frame-Options: SAMEORIGIN` statt `DENY` (`src/lib/sicherheit/header.ts`). Fremde Seiten können die Website weiter
+   nicht einbetten (Clickjacking bleibt ausgeschlossen); gleiche Herkunft hätte ohnehin vollen Zugriff, das Risiko ändert
+   sich nicht.
+6. **Stimmen vorab erzeugt, kein Dienst zur Laufzeit.** Je Satz eine MP3 unter `public/praesentation/<sprache>/<id>.mp3`
+   (mono, 44,1 kHz, 64 kbit/s, Lautheit −18 LUFS). Keine Anfrage an Dritte (K-14), keine Sprachsynthese im Browser, kein
+   laufender Sprachdienst nötig.
+   - **Deutsch:** Stimmwerk, HD-Engine `tts_qwen3` (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0), Katalogstimme **„Jonas“** –
+     genau so geladen wie im Stimmwerk-Worker (eingefrorener Anker, bf16).
+   - **Türkisch:** Stimmwerk spricht nur Deutsch und Englisch. Chatterbox war für Türkisch zu schwach (ADR 0045: Rück-WER
+     rund 30 %, abgebrochene Enden, Fehler bei I/İ). Gewählt: **VoxCPM2** (openbmb, Apache-2.0, 2 Mrd. Parameter,
+     30 Sprachen, Revision `7936080b41163874f38610f46f438e2c0757f9fd`). Es klont dieselbe Katalogstimme „Jonas“
+     sprachübergreifend aus ihrem deutschen Anker: **eine Stimme in beiden Sprachen.**
+   - **Qualität:** je Satz mehrere Fassungen (feste Samen), Rückerkennung mit Whisper large-v3-turbo; es gewinnt die
+     Fassung mit der kleinsten Wortfehlerrate (gegen Untertitel und Sprechfassung, Türkisch mit türkischer
+     Kleinschreibung). Ränder gekürzt, Lautheit angeglichen.
+   - **Werkzeug:** `scripts/praesentation/vertonen.py` (`erzeugen`, `pruefen`, `ausgeben`); Modelle und Zwischenstände
+     liegen außerhalb des Repositorys (`~/.cache/stimmwerk`). `inhalte/praesentation/ton.json` hält je Satz Datei, Dauer,
+     Prüfsumme, Samen, Wortfehlerrate und den Hash der Sprechfassung. Der Unit-Test `praesentation.test.ts` schlägt fehl,
+     sobald ein Text geändert, aber nicht neu vertont ist.
+7. **Kennzeichnung (KI).** Die Stimme sagt im zweiten Satz selbst, dass sie künstlich erzeugt ist; das Startbild sagt es;
+   unten steht während der ganzen Vorstellung „KI-Stimme“ / „Yapay ses“; die MP3s tragen es in den ID3-Tags
+   (`AI_GENERATED=1`), `ton.json` in `stimme.ki_erzeugt`. Die Katalogstimmen sind synthetisch entworfen und keiner echten
+   Person nachgebildet.
+8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel mit
+   geschätzter Sprechdauer weiter. Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
+
+## Grenzen
+
+- Die türkischen Texte (Untertitel, Sprechfassung, Oberfläche) sind neu übersetzt und ungeprüft (K-02,
+  `messages/neu-uebersetzt.json`, MENSCHEN M-121). Ebenso die Aussprache von Begriffen wie „Assalamu alaikum“, „Elifbâ“,
+  „IGMG“ in beiden Sprachen (M-122).
+- Den Ton eines Tabs geben Google Meet nur aus Chrome und Edge weiter; Zoom und Teams teilen den Computerton.
+- Die Seiten im Rahmen laden so schnell wie die Website selbst; eine frische Instanz der Testadresse braucht rund 2 s
+  (ADR 0052). Die Regie wartet höchstens 25 s je Seite.
+- Ändert sich eine gezeigte Seite (Kennung eines Abschnitts), findet die Regie ihr Ziel nicht mehr und spricht ohne
+  Hervorhebung weiter. Der E2E-Test `tests/e2e/praesentation.spec.ts` prüft alle Ziele.
+
+## Verworfen
+
+- **Ein aufgenommenes Video:** veraltet mit jeder Änderung der Website, die Sprache ließe sich nicht wählen, und es zeigt
+  nicht die echte Seite.
+- **Sprachsynthese zur Laufzeit** (Stimmwerk als Dienst oder im Browser): braucht einen Server mit Rechenleistung oder
+  Modelle im Gigabyte-Bereich im Browser – für eine Vorstellung unnötig.
+- **Die Browser-Stimme (Web Speech API):** klingt je Gerät anders und deutlich künstlicher, Türkisch fehlt oft.

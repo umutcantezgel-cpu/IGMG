@@ -53,6 +53,8 @@ import dachverband from './dachverband.json';
 import einbettung from './einbettung.json';
 // Marktstart P4: Seite „Hadsch & Umra“
 import hadschUmra from './hadsch-umra.json';
+// Selbstpräsentation (ADR 0053): Start, Steuerung und Ende von /praesentation
+import praesentation from './praesentation.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
@@ -103,4 +105,5 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   dachverband,
   einbettung,
   'hadsch-umra': hadschUmra,
+  praesentation,
 };

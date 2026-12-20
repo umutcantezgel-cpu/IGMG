@@ -17,7 +17,8 @@ function richtlinie(teile: Record<string, string[]>): string {
 /**
  * Erlaubte Rahmen (`frame-src`, Plan Marktstart, ADR 0012): Karte und Videos laden erst nach einem Klick (K-14), dann aber
  * nur von genau diesen Hosts. Global statt je Pfad, weil eine CSP je Dokument gilt und nach einem Seitenwechsel im
- * Browser die CSP der Einstiegsseite bleibt. `frame-ancestors 'none'` (niemand bettet diese Website ein) bleibt.
+ * Browser die CSP der Einstiegsseite bleibt. `frame-ancestors 'self'`: Nur die Website selbst darf sie einbetten – für die
+ * Selbstpräsentation (ADR 0053), die die echten Seiten in einem Rahmen zeigt; fremde Seiten bleiben ausgesperrt.
  */
 export const RAHMEN_QUELLEN: readonly string[] = ["'self'", 'https://www.openstreetmap.org', 'https://www.youtube-nocookie.com'];
 
@@ -31,7 +32,7 @@ const gemeinsam: Record<string, string[]> = {
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
   'form-action': ["'self'"],
-  'frame-ancestors': ["'none'"],
+  'frame-ancestors': ["'self'"],
   'worker-src': ["'self'"],
   'manifest-src': ["'self'"],
   ...(istHttps ? { 'upgrade-insecure-requests': [] } : {}),
@@ -191,7 +192,8 @@ export function grundHeader(): { key: string; value: string }[] {
   return [
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'X-Frame-Options', value: 'DENY' },
+    // Wie `frame-ancestors 'self'` (ADR 0053): einbetten nur durch die eigene Website, für Browser ohne CSP-Stufe 2
+    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     { key: 'Permissions-Policy', value: permissionsPolicy() },
     ...(istHttps ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),

@@ -167,3 +167,13 @@ Plan „IGMG-Daten für den Marktstart“, Entscheidungen E-044/E-045, ADR 0046 
 | M-118 | B | Jahre der Vorstand-Chronik nach 1979 und die Jahre der Umzüge (Über uns) bestätigen; sie stammen ungeprüft aus dem Bestand (vgl. M-070, M-071). | Unverändert aus dem Bestand. | |
 | M-119 | B | Vorstand prüft die Zusammenfassung der IGMG-Satzung zur Fördermitgliedschaft (§ 4.4, § 5, § 7.3) auf `/mitglied-werden` und den Hasene-Kasten auf `/spenden` („Diese Spenden gehen nicht an die Gemeinde“). | Wie umgesetzt (P7), beide Vereine bleiben getrennt. | |
 | M-120 | B | Vorstand bestätigt die Fitre-Linie (E-046 Nr. 1): Die Gemeinde nimmt die Fitre selbst entgegen (Knopf „Spenden und Fitre überweisen“ auf `/ramadan`, Zusatz im Hasene-Kasten auf `/spenden`, Wissens-Entwurf „Zakat, Fitra, Fidya und Kurban“); man kann sie auch direkt bei Hasene geben. Dazu klären: ob und auf welchem Weg die Gemeinde die Fitre weitergibt und ob die Website das nennen soll; den Betrag trägt der Vorstand nach M-106 ein. | Beides, ohne Angabe zur Weitergabe (G-05). | |
+
+## 9 Selbstpräsentation (20.12.2026)
+
+Die Website stellt sich unter `/praesentation` selbst vor (Deutsch oder Türkisch, künstliche Stimme aus dem eigenen Sprachdienst). Entscheidung: `web/docs/adr/0053-selbstpraesentation.md`; Anleitung: `web/docs/handbuch/praesentation.md`.
+
+| Nr. | Dr. | Frage | Standardannahme | Antwort |
+|---|---|---|---|---|
+| M-121 | B | Muttersprachliche Prüfung Türkisch: die 36 türkischen Sätze der Vorstellung (`web/inhalte/praesentation/drehbuch.json`, `text.tr` und `sprechtext.tr`) und die Oberfläche (`praesentation.*` in `web/messages/neu-uebersetzt.json`). Nach jeder Textänderung muss der Satz neu vertont werden (Technik, `web/scripts/praesentation/vertonen.py`). | Neu übersetzt, ungeprüft. | |
+| M-122 | B | Stimme und Aussprache abnehmen: einmal ganz anhören (Deutsch und Türkisch), besonders „Assalamu alaikum“ / „Esselâmü aleyküm“, „IGMG“, „Elifbâ“, „Hadith“, Namen der Seiten. Gewünschte Änderungen als Satz-Kennung (z. B. `start-1`) und neue Schreibweise melden. | Stimme „Jonas“ in beiden Sprachen, wie geliefert. | |
+| M-123 | C | Soll die Vorstellung auch auf der echten Website (mit Datenbank, ohne Testzugang) erreichbar bleiben? Dort zeigt sie nur die öffentlichen Seiten. | Ja, unter `/praesentation`, nicht verlinkt und nicht in Suchmaschinen. | |
