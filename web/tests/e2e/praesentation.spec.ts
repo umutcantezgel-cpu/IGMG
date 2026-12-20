@@ -12,7 +12,11 @@ import { ablauf, PRAESENTATION_SPRACHEN } from '../../src/lib/praesentation/dreh
 const T = texte.de.praesentation;
 
 test.describe('Ziele des Drehbuchs', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)'));
+  test.beforeEach(async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)');
+    // Der Konzept-Hinweis sperrt sonst die Seite (die Regie setzt den Merker selbst, MUSTER 9)
+    await page.addInitScript(() => window.localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
+  });
   test.setTimeout(180_000);
 
   for (const sprache of PRAESENTATION_SPRACHEN) {
