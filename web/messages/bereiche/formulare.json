@@ -27,7 +27,11 @@
         "einwilligung": "Bitte bestätigen Sie die Einwilligung.",
         "allgemein": "Das hat leider nicht geklappt. Bitte versuchen Sie es später erneut.",
         "datum": "Bitte geben Sie ein gültiges Datum ein.",
-        "plz": "Bitte geben Sie eine fünfstellige Postleitzahl ein."
+        "plz": "Bitte geben Sie eine fünfstellige Postleitzahl ein.",
+        "iban": "Bitte prüfen Sie die IBAN – so ist sie nicht gültig.",
+        "ibanSepa": "Bitte geben Sie eine IBAN aus dem SEPA-Raum an – nur von dort kann der Verein den Beitrag einziehen.",
+        "nurBeispielIban": "In der Testversion bitte nur die Beispiel-IBAN DE02 1203 0000 0000 2020 51 verwenden.",
+        "gesundheitEinwilligung": "Bitte setzen Sie das Häkchen – oder lassen Sie das Feld zu Allergien und Erkrankungen leer."
       },
       "erfolg": "Vielen Dank! Ihre Angaben sind angekommen. Sie erhalten eine Bestätigung per E-Mail.",
       "wizard": {
@@ -37,7 +41,11 @@
         "weiter": "Weiter",
         "erledigt": "(erledigt)"
       },
-      "ohneSkript": "Dieses Formular braucht JavaScript: Der Schutz vor automatischen Einsendungen läuft in Ihrem Browser. Bitte aktivieren Sie JavaScript, um das Formular zu senden."
+      "ohneSkript": "Dieses Formular braucht JavaScript: Der Schutz vor automatischen Einsendungen läuft in Ihrem Browser. Bitte aktivieren Sie JavaScript, um das Formular zu senden.",
+      "testversion": {
+        "titel": "Testversion",
+        "text": "Hier können Sie das Formular gefahrlos ausprobieren. Bitte geben Sie nur ausgedachte Beispieldaten ein – keine echten Namen, Anschriften, E-Mail-Adressen oder Telefonnummern. Was Sie absenden, können andere lesen, die sich in der Testversion anmelden."
+      }
     }
   },
   "tr": {
@@ -68,7 +76,11 @@
         "einwilligung": "Lütfen onayı işaretleyin.",
         "allgemein": "Maalesef olmadı. Lütfen daha sonra tekrar deneyin.",
         "datum": "Lütfen geçerli bir tarih girin.",
-        "plz": "Lütfen beş haneli bir posta kodu girin."
+        "plz": "Lütfen beş haneli bir posta kodu girin.",
+        "iban": "Lütfen IBAN’ı kontrol edin – bu haliyle geçerli değil.",
+        "ibanSepa": "Lütfen SEPA bölgesinden bir IBAN girin – dernek, ücreti yalnızca bu bölgedeki hesaplardan tahsil edebilir.",
+        "nurBeispielIban": "Deneme sürümünde lütfen yalnızca örnek IBAN DE02 1203 0000 0000 2020 51 kullanın.",
+        "gesundheitEinwilligung": "Lütfen kutucuğu işaretleyin – ya da sağlık sorunları ve alerji alanını boş bırakın."
       },
       "erfolg": "Teşekkür ederiz! Bilgileriniz bize ulaştı. E-posta ile bir onay alacaksınız.",
       "wizard": {
@@ -78,7 +90,11 @@
         "weiter": "İleri",
         "erledigt": "(tamamlandı)"
       },
-      "ohneSkript": "Bu form JavaScript gerektirir: Otomatik gönderimlere karşı koruma tarayıcınızda çalışır. Formu göndermek için lütfen JavaScript’i etkinleştirin."
+      "ohneSkript": "Bu form JavaScript gerektirir: Otomatik gönderimlere karşı koruma tarayıcınızda çalışır. Formu göndermek için lütfen JavaScript’i etkinleştirin.",
+      "testversion": {
+        "titel": "Deneme sürümü",
+        "text": "Formu burada gönül rahatlığıyla deneyebilirsiniz. Lütfen yalnızca uydurma örnek bilgiler girin – gerçek isim, adres, e-posta adresi veya telefon numarası yazmayın. Gönderdiklerinizi, deneme sürümüne giriş yapan başkaları da okuyabilir."
+      }
     }
   },
   "en": {
@@ -109,7 +125,11 @@
         "einwilligung": "Please confirm your consent.",
         "allgemein": "Sorry, that did not work. Please try again later.",
         "datum": "Please enter a valid date.",
-        "plz": "Please enter a five-digit postal code."
+        "plz": "Please enter a five-digit postal code.",
+        "iban": "Please check the IBAN – it is not valid as entered.",
+        "ibanSepa": "Please enter an IBAN from the SEPA area – the association can only collect the fee from accounts there.",
+        "nurBeispielIban": "In the test version, please use only the sample IBAN DE02 1203 0000 0000 2020 51.",
+        "gesundheitEinwilligung": "Please tick the box – or leave the field on allergies and illnesses empty."
       },
       "erfolg": "Thank you! We have received your details. You will receive a confirmation by email.",
       "wizard": {
@@ -119,7 +139,11 @@
         "weiter": "Next",
         "erledigt": "(completed)"
       },
-      "ohneSkript": "This form needs JavaScript: the protection against automated submissions runs in your browser. Please enable JavaScript to send the form."
+      "ohneSkript": "This form needs JavaScript: the protection against automated submissions runs in your browser. Please enable JavaScript to send the form.",
+      "testversion": {
+        "titel": "Test version",
+        "text": "You can safely try out the form here. Please enter only made-up sample data – no real names, postal addresses, email addresses or phone numbers. Others who sign in to the test version can read what you submit."
+      }
     }
   }
 }

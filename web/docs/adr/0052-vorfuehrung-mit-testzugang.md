@@ -1,6 +1,6 @@
 # ADR 0052: Vorführung mit Testzugang und eingebauter Datenbank
 
-Datum: 23.11.2026 · Status: angenommen · Bezug: ADR 0017 (Bau mit PGlite), ADR 0019 (Beispielmodus ohne Datenbank),
+Datum: 23.11.2026, Nachtrag 21.12.2026 (Nr. 9) · Status: angenommen · Bezug: ADR 0017 (Bau mit PGlite), ADR 0019 (Beispielmodus ohne Datenbank),
 ADR 0026 (Konten), ADR 0035 (Funktionsschalter), ADR 0051 (Rundgang)
 
 ## Anlass
@@ -54,19 +54,30 @@ gehen können, sich da alles angucken können.“ Eine Datenbank in Vercel einri
    den Rollen ihres Zugangs; `admin` trägt zusätzlich die Schutzrollen, damit ein Zugang jeden Bereich zeigt).
 6. **Schalter.** In der Vorführung sind zusätzlich an: Konten, Lernplattform, Chat, Hatim, Newsletter und der Abgleich der
    Lern-App mit Gruppen und Bestenliste (`IN_VORFUEHRUNG_AN`) – derselbe Satz wie im E2E-Lauf. Echtzeit und Push bleiben
-   aus (fremde Dienste, eigene Schlüssel).
+   aus (fremde Dienste, eigene Schlüssel). Seit dem 21.12.2026 außerdem `anmeldung_beitrag` (ADR 0054): die
+   Schüler-Voranmeldung mit Beitrag, SEPA-Mandat und Gesundheitsangaben – in der Vorführung nur mit der Beispiel-IBAN der
+   Bundesbank und dem Hinweis „Testversion“ (Nr. 9).
 7. **Geheimnisse.** Fehlen `EINGANG_SCHLUESSEL` und `RATE_GEHEIMNIS`, gilt in der Vorführung ein fester, öffentlicher
    Schlüssel (Bau und Laufzeit brauchen denselben); `BETTER_AUTH_SECRET` darf fehlen (Better Auth führt dort keine
    Sitzungen).
 8. **Rundgang auf eigener Adresse.** `/verwaltung/rundgang` zeigt die Aufnahmen (ADR 0051) zum Ansehen ohne Anmeldung; die
    Anmeldeseite verweist darauf. „Anmelden“ im Kopf der Website und der Lern-App führt in der Vorführung direkt zum
    Testzugang.
+9. **Nachtrag 21.12.2026 – Formulare absenden (ADR 0054):** ALTCHA nimmt in der Vorführung ohne `ALTCHA_GEHEIMNIS` den
+   öffentlichen Schlüssel der Vorführung wie Verschlüsselung und Ratenbegrenzung (Nr. 7); vorher antwortete `/api/altcha` mit
+   503, und kein öffentliches Formular ließ sich absenden. Weil der Schlüssel öffentlich ist, hält ALTCHA dort gezielte
+   Massen-Einsendungen nicht auf; es bleibt die Ratenbegrenzung. Wer auf der Testadresse echten Schutz will, setzt
+   `ALTCHA_GEHEIMNIS` in der Vercel-Umgebung (hat Vorrang). Mit `DATABASE_URL` greift der Rückfall nie. Alle öffentlichen
+   Formulare (auch „Registrieren“) zeigen in der Vorführung oben den Hinweis „Testversion – bitte nur ausgedachte
+   Beispieldaten“; die Schüler-Voranmeldung nimmt dort nur die Beispiel-IBAN der Bundesbank an.
 
 ## Grenzen
 
 - Was Post, Speicher oder fremde Dienste braucht, läuft nicht: Mails (Einladung, Bestätigung, Passwort), Hochladen von
   Medien, Push, Echtzeit. Registrieren und „Passwort vergessen“ sind zu sehen, führen aber nicht zum Ziel.
 - Mehrere Instanzen sehen die Änderungen der anderen nicht (Nr. 3). Für eine Vorstellung genügt das; für den Betrieb nicht.
+- Eingaben in öffentliche Formulare sind in der Vorführung für alle Testzugänge derselben Instanz lesbar (Nr. 9) – daher der
+  Hinweis, nur ausgedachte Beispieldaten einzugeben.
 - Erster Zugriff einer Instanz: rund 2 s zusätzlich und bis zu einigen hundert MB Arbeitsspeicher.
 - Die Bau-Protokolle zeigen die zufälligen Passwörter der Beispielkonten – ohne Belang, der Testzugang öffnet dieselben
   Konten ohne Passwort.

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { KontaktFormular } from '@/components/website/formulare/KontaktFormular';
 import { Anfahrt } from '@/components/website/kontakt/Anfahrt';
 import { AngeboteBesuch } from '@/components/website/kontakt/AngeboteBesuch';
@@ -69,7 +70,7 @@ export default async function KontaktSeite() {
               {tk('titel')}
             </h2>
             <p className="max-w-einleitung text-20 leading-einleitung text-pretty text-tinte-2">{tk('einleitung')}</p>
-            <FormularInsel aktion={sendeKontakt} ohneSkript={tf('ohneSkript')}>
+            <FormularInsel aktion={sendeKontakt} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
               <KontaktFormular sprache={sprache} />
             </FormularInsel>
             {/* Öffentliche Meldung (E-034): eigene Seite statt Dialog im Kopf */}

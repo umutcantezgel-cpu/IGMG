@@ -2,6 +2,7 @@ import { MessageSquare } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { MeldungFormular } from '@/components/website/formulare/MeldungFormular';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -36,7 +37,7 @@ export default async function MeldungSeite() {
             <MessageSquare aria-hidden="true" className="size-7 shrink-0 text-gruen-700" />
             {t('titelFormular')}
           </h2>
-          <FormularInsel aktion={sendeMeldung} ohneSkript={tf('ohneSkript')}>
+          <FormularInsel aktion={sendeMeldung} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
             <MeldungFormular sprache={sprache} />
           </FormularInsel>
         </section>

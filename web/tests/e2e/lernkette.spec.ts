@@ -89,7 +89,10 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   const oeffentlich = await neueSeite(browser, baseURL);
   await oeffentlich.goto('/bildung/voranmeldung');
   const form = oeffentlich.locator('main form');
-  await form.getByRole('radio', { name: new RegExp(`^${v.klasse.vorbereitung.replace(/[()]/g, '.')}`) }).check();
+  // Mit Schalter `anmeldung_beitrag` (FUNKTION_ANMELDUNG_BEITRAG=an) sechs Schritte: Gesundheit, Beitrag, Anmeldung (ADR 0054)
+  const beitrag = (await oeffentlich.getByText('Schritt 1 von 6:', { exact: false }).count()) > 0;
+  const klasse = beitrag ? v.beitrag.klasse.vorbereitung : v.klasse.vorbereitung;
+  await form.getByRole('radio', { name: new RegExp(`^${klasse.replace(/[()]/g, '.')}`) }).check();
   await form.getByRole('radio', { name: v.feld.weiblich }).check();
   await form.getByLabel(new RegExp(`^${v.feld.vorname}`)).fill(vorname);
   await form.getByLabel(new RegExp(`^${v.feld.nachname}`)).fill('Kette');
@@ -104,9 +107,19 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   await eltern1.getByLabel(new RegExp(`^${v.feld.elternTelefon}`)).fill('+49 000 000000');
   await eltern1.getByLabel(new RegExp(`^${v.feld.elternEmail}`)).fill(elternEmail);
   await form.getByRole('button', { name: fw.wizard.weiter }).click();
+  if (beitrag) {
+    await expect(form.getByLabel(new RegExp(`^${v.feld.gesundheit}`))).toBeVisible();
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+    await form.getByLabel(new RegExp(`^${v.feld.kontoinhaber}`)).fill('Testperson Mutter');
+    await form.getByLabel(new RegExp(`^${v.feld.bank}`)).fill('Testbank');
+    await form.getByLabel(new RegExp(`^${v.feld.iban}`)).fill('DE02 1203 0000 0000 2020 51');
+    await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.sepa.slice(0, 30)}`) }).check();
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+  }
   await form.getByLabel(new RegExp(`^${v.feld.ausgefuelltVon}`)).fill('Testperson Mutter');
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.kontakt}`) }).check();
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.datenschutz.slice(0, 30)}`) }).check();
+  if (beitrag) await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.anmeldung.slice(0, 30)}`) }).check();
   await expect(form.locator('input[name="altcha"]')).not.toHaveValue('', { timeout: ALTCHA_MS });
   await form.getByRole('button', { name: v.absenden }).click();
   await expect(oeffentlich.getByRole('status').filter({ hasText: v.erfolg.titel })).toBeVisible();

@@ -25,7 +25,11 @@ import { meldeAnElternkonto } from './sicherheitsmail';
 
 const klein = (email: string) => email.trim().toLowerCase();
 
-/** E-Mail-Adressen der Eltern laut Voranmeldung (aus dem verschlüsselten Lerndatensatz), kleingeschrieben. */
+/**
+ * E-Mail-Adressen der Eltern laut Voranmeldung (aus dem verschlüsselten Lerndatensatz), kleingeschrieben. Adressen, die
+ * die Verwaltung selbst erfasst hat (`quelle: 'verwaltung'`, Schülertabelle, ADR 0054), zählen nicht: Für sie bleibt die
+ * Freigabe durch eine zweite Person Pflicht. Fehlende Quelle = Altbestand aus der Voranmeldung.
+ */
 export async function adressenAusVoranmeldung(lernendeId: string, ausfuehrer: Pick<typeof db, 'select'> = db): Promise<Set<string>> {
   const [l] = await ausfuehrer
     .select({ daten: schema.lernende.datenVerschluesselt, schluesselId: schema.lernende.schluesselId })
@@ -34,7 +38,7 @@ export async function adressenAusVoranmeldung(lernendeId: string, ausfuehrer: Pi
     .limit(1);
   if (!l) return new Set();
   const d = entschluessele<LernendeDaten>(l.daten, l.schluesselId);
-  return new Set((d.eltern ?? []).flatMap((e) => (e.email ? [klein(e.email)] : [])));
+  return new Set((d.eltern ?? []).flatMap((e) => (e.email && e.quelle !== 'verwaltung' ? [klein(e.email)] : [])));
 }
 
 /** Stammt die Adresse aus der Voranmeldung dieses Kindes? */

@@ -5,6 +5,8 @@ import {
   gruppeFuerKurs,
   istDatum,
   istMindestens16,
+  kalendertagBerlin,
+  leseEinwilligungen,
   lernendeAusVoranmeldung,
   loeschZustand,
   naechsteReihenfolge,
@@ -141,13 +143,105 @@ describe('Aufnahme aus der Voranmeldung (O-L01)', () => {
       geschwister: null,
     });
     expect(r.daten.eltern).toHaveLength(2);
-    expect(r.daten.eltern?.[1]).toEqual({ name: 'Testperson Zwei', telefon: null, email: null });
+    // Altbestand ohne Rolle: keine Rolle, Quelle „voranmeldung“ (zählt für die Eltern-Freigabe, N4)
+    expect(r.daten.eltern?.[1]).toEqual({ name: 'Testperson Zwei', telefon: null, email: null, rolle: null, quelle: 'voranmeldung' });
+    // Ohne Beitrag: weder Gesundheit noch SEPA noch Einwilligungen im Datensatz
+    expect(r.daten).not.toHaveProperty('gesundheit');
+    expect(r.daten).not.toHaveProperty('sepa');
+    expect(r.daten).not.toHaveProperty('einwilligungen');
   });
   it('ohne Namen null; ungültiges Geburtsdatum ohne 16. Geburtstag', () => {
     expect(lernendeAusVoranmeldung({ ...eingang, nachname: '' })).toBeNull();
     const r = lernendeAusVoranmeldung({ ...eingang, geburtsdatum: '2015-02-30' })!;
     expect(r.sechzehnAm).toBeNull();
     expect(r.daten.geburtsdatum).toBeNull();
+  });
+  it('Anmeldung mit Beitrag (ADR 0054): Rollen, Gesundheit nur mit Einwilligung, SEPA normalisiert, Einwilligungen mit Nachweis', () => {
+    const nachweis = (erteiltAm: string, textVersion: string) => ({ erteiltAm, textVersion, sprache: 'tr' });
+    const einwilligungen = {
+      'voranmeldung.einwilligung.anmeldung': nachweis('2026-12-01T10:00:00.000Z', 'a'.repeat(64)),
+      'voranmeldung.einwilligung.sepa': nachweis('2026-12-01T10:05:00.000Z', 'b'.repeat(64)),
+      'voranmeldung.einwilligung.gesundheit': nachweis('2026-12-01T10:00:00.000Z', 'c'.repeat(64)),
+    };
+    const beitrag = {
+      ...eingang,
+      eltern1Rolle: 'sorgeberechtigt',
+      eltern2Rolle: 'vater',
+      gesundheit: ' Testangabe ',
+      einwilligungGesundheit: 'ja',
+      kontoinhaber: 'Testperson Eins',
+      bank: 'Testbank',
+      iban: 'de02 1203 0000 0000 2020 51',
+      einwilligungSepa: 'ja',
+    };
+    const r = lernendeAusVoranmeldung(beitrag, einwilligungen)!;
+    expect(r.daten.eltern?.map((e) => [e.rolle, e.quelle])).toEqual([
+      ['sorgeberechtigt', 'voranmeldung'],
+      ['vater', 'voranmeldung'],
+    ]);
+    expect(r.daten.gesundheit).toBe('Testangabe');
+    expect(r.daten.sepa).toEqual({
+      kontoinhaber: 'Testperson Eins',
+      bank: 'Testbank',
+      iban: 'DE02120300000000202051',
+      // Zeitpunkt des Mandats = Zeitpunkt der SEPA-Einwilligung
+      erteiltAm: '2026-12-01T10:05:00.000Z',
+    });
+    // Nachweis vollständig (Zeitpunkt, Textversion, Sprache): überdauert die Löschung des Eingangs
+    expect(r.daten.einwilligungen).toEqual(einwilligungen);
+    // Ohne Einwilligung keine Gesundheitsangaben, ohne Mandat keine Bankverbindung, unbekannte Rolle → keine
+    const ohne = lernendeAusVoranmeldung({ ...beitrag, einwilligungGesundheit: '', einwilligungSepa: '', eltern1Rolle: 'onkel' })!;
+    expect(ohne.daten).not.toHaveProperty('gesundheit');
+    expect(ohne.daten).not.toHaveProperty('sepa');
+    expect(ohne.daten).not.toHaveProperty('einwilligungen');
+    expect(ohne.daten.eltern?.[0].rolle).toBeNull();
+  });
+  it('leseEinwilligungen: Objektform wie gespeichert, Altbestand (nur Zeitpunkt) tolerant, Unlesbares fällt weg', () => {
+    const nachweis = { erteiltAm: '2026-12-01T10:00:00.000Z', textVersion: 'a'.repeat(64), sprache: 'de' };
+    expect(
+      leseEinwilligungen({
+        'voranmeldung.einwilligung.anmeldung': nachweis,
+        'voranmeldung.einwilligung.sepa': '2026-11-30T09:00:00.000Z',
+        'voranmeldung.einwilligung.kontakt': { erteiltAm: '2026-11-30T09:00:00.000Z', textVersion: 7 },
+        'voranmeldung.einwilligung.leer': '',
+        'voranmeldung.einwilligung.ohneZeit': { textVersion: 'x', sprache: 'de' },
+        'voranmeldung.einwilligung.zahl': 5,
+      }),
+    ).toEqual({
+      'voranmeldung.einwilligung.anmeldung': nachweis,
+      'voranmeldung.einwilligung.sepa': { erteiltAm: '2026-11-30T09:00:00.000Z', textVersion: null, sprache: null },
+      'voranmeldung.einwilligung.kontakt': { erteiltAm: '2026-11-30T09:00:00.000Z', textVersion: null, sprache: null },
+    });
+    for (const nichts of [undefined, null, 'text', ['a'], 3]) expect(leseEinwilligungen(nichts)).toEqual({});
+  });
+
+  it('leseEinwilligungen: Herkunft „papier“ (Import, ohne Textversion) und „formular“ bleiben; unbekannte Herkunft fällt weg', () => {
+    const papier = { erteiltAm: '2026-12-21T09:30:00.000Z', textVersion: null, sprache: null, quelle: 'papier' };
+    const formular = { erteiltAm: '2026-12-01T10:00:00.000Z', textVersion: 'b'.repeat(64), sprache: 'tr', quelle: 'formular' };
+    expect(
+      leseEinwilligungen({
+        'voranmeldung.einwilligung.gesundheit': papier,
+        'voranmeldung.einwilligung.sepa': formular,
+        'voranmeldung.einwilligung.kontakt': { erteiltAm: '2026-11-30T09:00:00.000Z', textVersion: 'c', sprache: 'de', quelle: 'fax' },
+      }),
+    ).toEqual({
+      'voranmeldung.einwilligung.gesundheit': papier,
+      'voranmeldung.einwilligung.sepa': formular,
+      // Unbekannte Herkunft: der Nachweis bleibt, nur ohne `quelle`
+      'voranmeldung.einwilligung.kontakt': { erteiltAm: '2026-11-30T09:00:00.000Z', textVersion: 'c', sprache: 'de' },
+    });
+  });
+
+  it('kalendertagBerlin: Tag eines Zeitpunkts in Berliner Zeit (nicht UTC); ein bloßer Tag bleibt', () => {
+    // 23:30 UTC = 00:30 MEZ am Folgetag; im Sommer 22:30 UTC = 00:30 MESZ
+    expect(kalendertagBerlin('2026-12-20T23:30:00.000Z')).toBe('2026-12-21');
+    expect(kalendertagBerlin('2026-07-14T22:30:00.000Z')).toBe('2026-07-15');
+    expect(kalendertagBerlin('2026-07-14T21:59:59.000Z')).toBe('2026-07-14');
+    expect(kalendertagBerlin('2026-12-20T10:15:00+01:00')).toBe('2026-12-20');
+    // Altbestand: nur der Tag
+    expect(kalendertagBerlin('2026-12-01')).toBe('2026-12-01');
+    for (const nichts of [null, undefined, '', 'gestern', '2026-02-30', '01.12.2026', '2026-13-01T10:00:00Z'])
+      expect(kalendertagBerlin(nichts)).toBeNull();
   });
 });
 

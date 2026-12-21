@@ -13,8 +13,9 @@ describe('Migrationen (K-05)', () => {
     // 34 bis Lauf Gestaltung, + 62 Tabellen Lauf Gemeinde-Plattform (Migration 0008), + quran_vers_auswahl (0012),
     // + rollen_antrag (0013, Vier-Augen-Prinzip für Schutzrollen), + mail_zusammenfassung (0016, F-38),
     // + 20 Inhaltstabellen (0018), 6 Nutzungstabellen (0019), 2 Tabellen des Audio-Studios (0020) und 3 Gruppentabellen
-    // (0021) der Lern-App, + lernapp_tag_kurs (0022, Tagessummen je Kurs, S-L3 M-1), + gebetszeit_abgleich (0024, ADR 0048)
-    expect(r.rows[0]?.n).toBe(132);
+    // (0021) der Lern-App, + lernapp_tag_kurs (0022, Tagessummen je Kurs, S-L3 M-1), + gebetszeit_abgleich (0024, ADR 0048),
+    // + lernende_notiz und unterrichtsplan (0025, Schülertabelle und Lehrplan-Planer, ADR 0054)
+    expect(r.rows[0]?.n).toBe(134);
   });
 
   it('IGMG-Abgleich: 0024 ergänzt den Enum-Wert igmg, keine Migration nutzt ihn als Literal (ADR 0048)', async () => {

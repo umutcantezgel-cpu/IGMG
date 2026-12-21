@@ -1,15 +1,13 @@
 'use server';
 
-import { and, eq, isNull } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
-import { db, schema } from '@/lib/db';
+import { db } from '@/lib/db';
 import { funktionAn } from '@/lib/funktionen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
-import { loeseAbgabenVonGruppe } from '@/lib/lernapp/schreiben/folgen';
 import { nimmVoranmeldungAuf } from '@/lib/lernen/aufnahme';
+import { setzeStatusMitFolgen } from '@/lib/lernen/austritt';
 import { versendeOffeneMails } from '@/lib/mail/ausgang';
 import { darf, KeinRecht, verlangeRecht } from '@/lib/rechte/pruefe';
 import { ladeEingangKopf } from '@/server/queries/verwaltung/eingaenge';
@@ -18,15 +16,6 @@ import { ladeEingangKopf } from '@/server/queries/verwaltung/eingaenge';
  * Verwaltung „Lernende“ und Aufnahme aus der Voranmeldung (O-L01, H-L02). Reihenfolge: Recht (Sitzung, zweiter
  * Faktor, Rolle) → Funktionsschalter → Eingabe → Speichern mit Audit (ohne Personendaten).
  */
-
-/** DSFA D-10: Nach dem Austritt bleiben die Daten 12 Monate, danach löscht der tägliche Löschlauf sie. */
-const AUSTRITT_FRIST_MONATE = 12;
-
-function loeschenNachAustritt(jetzt: Date): Date {
-  const d = new Date(jetzt);
-  d.setUTCMonth(d.getUTCMonth() + AUSTRITT_FRIST_MONATE);
-  return d;
-}
 
 /**
  * „Aufnehmen“ in `/verwaltung/eingaenge/[id]` (nur Voranmeldungen): Lernende anlegen, optional einer Gruppe zuordnen,
@@ -57,29 +46,16 @@ const statusSchema = z.object({ id: z.uuid(), status: z.enum(['aktiv', 'pausiert
 /**
  * Status ändern. Austritt („beendet“) beendet alle Gruppenmitgliedschaften und setzt die Löschfrist (12 Monate,
  * DSFA D-10); Wiederaufnahme hebt die Frist auf. Beim Austritt werden die Schreibabgaben der Lern-App von ihren Gruppen
- * gelöst (S-L2 N-2) – nach einer Wiederaufnahme liest sie keine Lehrkraft mehr.
+ * gelöst (S-L2 N-2) – nach einer Wiederaufnahme liest sie keine Lehrkraft mehr. Die Folgen teilt sich die Action mit der
+ * Schülertabelle (`lib/lernen/austritt.ts`).
  */
 export async function setzeLernendeStatus(fd: FormData): Promise<void> {
   const a = await verlangeRecht('lernende.bearbeiten');
   if (!(await funktionAn('lernplattform'))) throw new KeinRecht();
   const p = statusSchema.safeParse({ id: fd.get('id'), status: fd.get('status') });
   if (!p.success) throw new KeinRecht();
-  const jetzt = new Date();
-  const beendet = p.data.status === 'beendet';
   const gefunden = await db.transaction(async (tx) => {
-    const z0 = await tx
-      .update(schema.lernende)
-      .set({ status: p.data.status, loeschenAb: beendet ? loeschenNachAustritt(jetzt) : null })
-      .where(eq(schema.lernende.id, p.data.id))
-      .returning({ id: schema.lernende.id });
-    if (!z0.length) return false;
-    if (beendet) {
-      await tx
-        .update(schema.gruppenMitglied)
-        .set({ bis: berlinerDatum(jetzt) })
-        .where(and(eq(schema.gruppenMitglied.lernendeId, p.data.id), isNull(schema.gruppenMitglied.bis)));
-      await loeseAbgabenVonGruppe(tx, { lernendeId: p.data.id });
-    }
+    if (!(await setzeStatusMitFolgen(tx, p.data.id, p.data.status))) return false;
     await protokolliere(
       {
         benutzerId: a.benutzerId,

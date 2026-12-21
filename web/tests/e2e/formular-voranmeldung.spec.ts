@@ -10,6 +10,10 @@ import { angemeldetesKonto } from './hilfen/konto';
  * B01/B05 (Z-05, Z-08, K-07, K-11): Schüler-Voranmeldung im FormWizard – Schritte vom Server (E-028):
  * Fehler-Zusammenfassung mit Fokus und Sprungverweis, Eingabetaste geht weiter, Zurück behält Eingaben,
  * ALTCHA nur im letzten Schritt, Erfolgsansicht, Bestätigung an Elternteil 1 und Benachrichtigung (Mailpit).
+ * Digitales Anmeldeformular (ADR 0054): Mit Schalter `anmeldung_beitrag` (Bau und Server mit
+ * FUNKTION_ANMELDUNG_BEITRAG=an; im Produktionsbau sonst aus) sechs Schritte – Gesundheit (freiwillig, eigene
+ * Einwilligung), Beitrag (Bankverbindung, SEPA-Mandat), Einverständnis zur Anmeldung. Der Test erkennt den Weg an
+ * „Schritt 1 von 6“ und prüft dann zusätzlich die IBAN-Prüfung im Browser-Ablauf.
  */
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:8025';
 const v = bereich.de.voranmeldung;
@@ -28,7 +32,7 @@ test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => window.localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
 });
 
-test('Voranmeldung in vier Schritten bis zur Bestätigung', async ({ page }) => {
+test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit Beitrag sechs)', async ({ page }) => {
   test.setTimeout(150_000);
   const konsole: string[] = [];
   const vorabruf = (url: string) => url.includes('_rsc=');
@@ -39,7 +43,9 @@ test('Voranmeldung in vier Schritten bis zur Bestätigung', async ({ page }) => 
   await page.goto('/bildung/voranmeldung');
   await expect(page.getByRole('heading', { level: 1, name: v.titel })).toBeVisible();
   const form = page.locator('main form');
-  const zeile = (nr: number, titel: string) => page.getByText(`Schritt ${nr} von 4: ${titel}`, { exact: true });
+  const beitrag = (await page.getByText('Schritt 1 von 6:', { exact: false }).count()) > 0;
+  const anzahl = beitrag ? 6 : 4;
+  const zeile = (nr: number, titel: string) => page.getByText(`Schritt ${nr} von ${anzahl}: ${titel}`, { exact: true });
   await expect(zeile(1, v.schritt.kind)).toBeVisible();
   await expect(form.getByRole('button', { name: fw.wizard.zurueck })).toHaveCount(0);
 
@@ -55,7 +61,9 @@ test('Voranmeldung in vier Schritten bis zur Bestätigung', async ({ page }) => 
   expect(axe.violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 
   // Schritt 1 ausfüllen, Eingabetaste → Schritt 2 (unsichtbarer „Weiter“-Knopf zuerst im Formular)
-  await form.getByRole('radio', { name: new RegExp(`^${v.klasse.vorbereitung.replace(/[()]/g, '.')}`) }).check();
+  // Mit Beitrag: Klassennamen wie auf dem Papierformular, Monatsbeitrag als Marke
+  const klasse = beitrag ? v.beitrag.klasse.vorbereitung : v.klasse.vorbereitung;
+  await form.getByRole('radio', { name: new RegExp(`^${klasse.replace(/[()]/g, '.')}`) }).check();
   await form.getByRole('radio', { name: v.feld.weiblich }).check();
   await form.getByLabel(new RegExp(`^${v.feld.vorname}`)).fill('Testkind');
   await form.getByLabel(new RegExp(`^${v.feld.geburtsdatum}`)).fill('2018-05-04');
@@ -76,19 +84,42 @@ test('Voranmeldung in vier Schritten bis zur Bestätigung', async ({ page }) => 
   await expect(form.getByLabel(new RegExp(`^${v.feld.strasse}`))).toHaveValue('Teststraße 2');
   await form.getByRole('button', { name: fw.wizard.weiter }).click();
 
-  // Schritt 3: Elternteil 1 Pflicht, Elternteil 2 freiwillig
+  // Schritt 3: Elternteil 1 Pflicht, Elternteil 2 freiwillig; Rolle vorbelegt (Mutter / Vater)
   await expect(zeile(3, v.schritt.eltern)).toBeFocused();
   const gruppe1 = form.getByRole('group', { name: v.gruppe.eltern1 });
+  await expect(gruppe1.getByRole('radio', { name: v.rolle.mutter, exact: true })).toBeChecked();
+  await expect(form.getByRole('group', { name: v.gruppe.eltern2 }).getByRole('radio', { name: v.rolle.vater, exact: true })).toBeChecked();
   await gruppe1.getByLabel(new RegExp(`^${v.feld.elternName}`)).fill('Testperson Sechs');
   await gruppe1.getByLabel(new RegExp(`^${v.feld.elternTelefon}`)).fill('+49 000 000000');
   await gruppe1.getByLabel(new RegExp(`^${v.feld.elternEmail}`)).fill(eltern);
   await form.getByRole('button', { name: fw.wizard.weiter }).click();
 
-  // Schritt 4: Einwilligungen, ALTCHA erst hier, Absenden
-  await expect(zeile(4, v.schritt.einwilligungen)).toBeFocused();
+  if (beitrag) {
+    // Schritt 4: Gesundheit freiwillig – leer weiter; die Einwilligung ist nicht vorangekreuzt
+    await expect(zeile(4, v.schritt.gesundheit)).toBeFocused();
+    await expect(form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.gesundheit.slice(0, 30)}`) })).not.toBeChecked();
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+
+    // Schritt 5: Beitrag – IBAN mit falscher Prüfziffer wird abgelehnt, Beispiel-IBAN mit Leerzeichen angenommen
+    await expect(zeile(5, v.schritt.beitrag)).toBeFocused();
+    await form.getByLabel(new RegExp(`^${v.feld.kontoinhaber}`)).fill('Testperson Sechs');
+    await form.getByLabel(new RegExp(`^${v.feld.bank}`)).fill('Testbank');
+    const iban = form.getByLabel(new RegExp(`^${v.feld.iban}`));
+    await iban.fill('DE03 1203 0000 0000 2020 51');
+    await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.sepa.slice(0, 30)}`) }).check();
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+    await expect(page.getByRole('alert').filter({ hasText: fw.fehler.pruefen })).toBeFocused();
+    await expect(iban).toHaveAttribute('aria-invalid', 'true');
+    await iban.fill('DE02 1203 0000 0000 2020 51');
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+  }
+
+  // Letzter Schritt: Einwilligungen, ALTCHA erst hier, Absenden
+  await expect(zeile(anzahl, v.schritt.einwilligungen)).toBeFocused();
   await form.getByLabel(new RegExp(`^${v.feld.ausgefuelltVon}`)).fill('Testperson Sechs');
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.kontakt}`) }).check();
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.datenschutz.slice(0, 30)}`) }).check();
+  if (beitrag) await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.anmeldung.slice(0, 30)}`) }).check();
   await expect(form.locator('input[name="altcha"]')).not.toHaveValue('', { timeout: ALTCHA_MS });
   await form.getByRole('button', { name: v.absenden }).click();
 

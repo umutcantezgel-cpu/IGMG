@@ -42,12 +42,39 @@ export const lernende = pgTable(
     aufgenommenAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
     aufgenommenVon: text(),
     loeschenAb: timestamp({ withTimezone: true }),
+    /**
+     * Schülertabelle (ADR 0054): Schüler-Mitgliedsnummer, die der Verein vergibt (Feld „Öğrenci üyelik no.“ des
+     * Papierformulars; Schema offen, M-127), Tag, an dem das unterschriebene Papierformular zurückkam, und Tag der Abmeldung.
+     * Klartext ohne Personenbezug, damit Reiter und Zähler ohne Entschlüsseln gehen.
+     */
+    mitgliedsnummer: text().unique(),
+    formularZurueckAm: date({ mode: 'string' }),
+    abgemeldetAm: date({ mode: 'string' }),
   },
   (t) => [
     index('lernende_status_idx').on(t.status),
     // Aufnahme aus einer Voranmeldung ist idempotent: je Eingang höchstens ein Datensatz (O-L01)
     unique('lernende_eingang_eindeutig').on(t.eingangId),
   ],
+);
+
+/**
+ * Datierte Vermerke der Verwaltung zu einer/einem Lernenden (Spalte „Not“ der bisherigen Tabelle, ADR 0054) –
+ * verschlüsselt wie `eingang_notiz`, weil sie Personenbezug haben können. Gehen mit dem Datensatz (Löschlauf).
+ */
+export const lernendeNotiz = pgTable(
+  'lernende_notiz',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    lernendeId: uuid()
+      .notNull()
+      .references(() => lernende.id, { onDelete: 'cascade' }),
+    textVerschluesselt: bytea().notNull(),
+    schluesselId: smallint().notNull(),
+    autorId: text(),
+    erstelltAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('lernende_notiz_lernende_idx').on(t.lernendeId, t.erstelltAm)],
 );
 
 /** Eltern ↔ Kind. Eltern sehen nur ihr eigenes Kind (Gruppenrechte). */
@@ -208,6 +235,24 @@ export const lehrplanStufe = pgTable(
     beschreibung: jsonb().$type<Mehrsprachig>(),
   },
   (t) => [unique('lehrplan_stufe_eindeutig').on(t.kursart, t.reihenfolge)],
+);
+
+/**
+ * Lehrplan-Planer (ADR 0054): welche Stufe in welchem Unterrichtstermin einer Gruppe dran ist. Mehrere Stufen je Termin
+ * (Reihenfolge `position`); ein Termin- oder Stufenwechsel löst nur die Planung, nie den Lernfortschritt.
+ */
+export const unterrichtsplan = pgTable(
+  'unterrichtsplan',
+  {
+    terminId: uuid()
+      .notNull()
+      .references(() => unterrichtstermin.id, { onDelete: 'cascade' }),
+    stufeId: uuid()
+      .notNull()
+      .references(() => lehrplanStufe.id, { onDelete: 'cascade' }),
+    position: smallint().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.terminId, t.stufeId] }), index('unterrichtsplan_stufe_idx').on(t.stufeId)],
 );
 
 export const fortschrittStatusEnum = pgEnum('fortschritt_status', ['begonnen', 'sicher', 'abgeschlossen']);

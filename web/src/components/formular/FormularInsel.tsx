@@ -9,15 +9,20 @@ import type { FormularAntwort } from '@/lib/formulare/ergebnis';
  * Bleibt an derselben Stelle im Baum, auch wenn die Seite nach dem Absenden neu rendert (z. B. „ausgebucht“) –
  * die Erfolgsmeldung bleibt dann sichtbar. Fokus nach jeder Antwort auf `[data-fokus]`.
  * Ohne JavaScript erscheint `ohneSkript` (Anker für `zurueckOhneSkript()`): ALTCHA läuft nur im Browser.
+ * `hinweis` steht über dem Formular, solange es zu sehen ist (nicht nach dem Erfolg) – jede Seite gibt dort
+ * `<FormularTestHinweis />` mit (Vorführung, ADR 0052 Nr. 9; außerhalb der Vorführung leer).
  */
 export function FormularInsel({
   aktion,
   ohneSkript,
+  hinweis,
   children,
 }: {
   aktion: (vorher: FormularAntwort | null, fd: FormData) => Promise<FormularAntwort>;
   /** Hinweis, wenn JavaScript fehlt (Text aus `formulare.ohneSkript`). */
   ohneSkript: string;
+  /** Auf dem Server gerendert, über dem Formular (`FormularTestHinweis`). */
+  hinweis?: ReactNode;
   children?: ReactNode;
 }) {
   const [antwort, absenden] = useActionState(aktion, null);
@@ -36,9 +41,12 @@ export function FormularInsel({
       {antwort?.status === 'erfolg' ? (
         antwort.ansicht
       ) : (
-        <form action={absenden} className="relative flex flex-col gap-4" noValidate>
-          {antwort?.ansicht ?? children}
-        </form>
+        <>
+          {hinweis}
+          <form action={absenden} className="relative flex flex-col gap-4" noValidate>
+            {antwort?.ansicht ?? children}
+          </form>
+        </>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { ArrowLeft, Calendar, Clock, Languages, Newspaper } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -53,7 +54,7 @@ export default async function WebseiteFuerMoscheenSeite() {
           ))}
         </ul>
         <Trenner />
-        <FormularInsel aktion={sendeMoscheeAnfrage} ohneSkript={tf('ohneSkript')}>
+        <FormularInsel aktion={sendeMoscheeAnfrage} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
           <MoscheeAnfrageFormular sprache={sprache} />
         </FormularInsel>
       </div>

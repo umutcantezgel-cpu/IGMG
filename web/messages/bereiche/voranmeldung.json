@@ -8,16 +8,22 @@
         "kind": "Angaben zum Kind",
         "adresse": "Adresse",
         "eltern": "Angaben zu den Eltern",
-        "einwilligungen": "Einverständniserklärungen"
+        "einwilligungen": "Einverständniserklärungen",
+        "gesundheit": "Gesundheit",
+        "beitrag": "Beitrag"
       },
       "gruppe": {
         "klasse": "Gewünschte Klasse",
         "kind": "Angaben zum Kind",
         "adresse": "Adresse",
-        "eltern1": "Elternteil 1",
-        "eltern2": "Elternteil 2",
+        "eltern1": "Mutter oder erste sorgeberechtigte Person",
+        "eltern2": "Vater oder zweite sorgeberechtigte Person",
         "zusatz": "Zusätzliche Angaben",
-        "einwilligungen": "Einverständniserklärungen"
+        "einwilligungen": "Einverständniserklärungen",
+        "gesundheit": "Gesundheit des Kindes",
+        "beitrag": "Kursbeitrag",
+        "konto": "Bankverbindung",
+        "mandat": "SEPA-Lastschriftmandat"
       },
       "hinweisEinwilligungen": "Beide Einverständniserklärungen sind erforderlich",
       "klasse": {
@@ -44,7 +50,16 @@
         "elternEmail": "E-Mail",
         "geschwister": "Gibt es Geschwisterkinder, die bereits in der Moschee angemeldet sind?",
         "geschwisterHinweis": "Namen der Geschwisterkinder",
-        "ausgefuelltVon": "Dieses Formular wurde ausgefüllt von"
+        "ausgefuelltVon": "Dieses Formular wurde ausgefüllt von",
+        "rolle": "Diese Person ist",
+        "gesundheit": "Allergien, chronische Erkrankungen",
+        "gesundheitHinweis": "Nur, was die Betreuung wissen muss – keine Diagnosen. Zum Beispiel: „Nussallergie, bitte nichts mit Nüssen anbieten.“",
+        "kontoinhaber": "Kontoinhaber/in",
+        "bank": "Name der Bank",
+        "iban": "IBAN",
+        "ibanHinweis": "Leerzeichen dürfen Sie mitschreiben.",
+        "ibanNurBeispiel": "Testversion: Bitte nur die Beispiel-IBAN verwenden: {iban}",
+        "ausgefuelltVonHinweis": "Datum und Uhrzeit speichern wir automatisch – eine Unterschrift ist nicht nötig."
       },
       "zusammenfassung": {
         "eltern1Name": "Elternteil 1: Name",
@@ -52,12 +67,20 @@
         "eltern1Email": "Elternteil 1: E-Mail",
         "eltern2Name": "Elternteil 2: Name",
         "eltern2Telefon": "Elternteil 2: Telefonnummer",
-        "eltern2Email": "Elternteil 2: E-Mail"
+        "eltern2Email": "Elternteil 2: E-Mail",
+        "eltern1Rolle": "Elternteil 1: Rolle",
+        "eltern2Rolle": "Elternteil 2: Rolle",
+        "einwilligungGesundheit": "Einwilligung zu den Gesundheitsangaben",
+        "einwilligungSepa": "SEPA-Lastschriftmandat",
+        "einwilligungAnmeldung": "Einverständnis zur Anmeldung"
       },
       "einwilligung": {
         "kontakt": "Einverständnis zur Kontaktaufnahme",
         "datenschutz": "Zustimmung zur Datenschutzerklärung. Bei Nichtinteresse werden die Daten wieder gelöscht.",
-        "datenschutzLink": "Datenschutzerklärung lesen"
+        "datenschutzLink": "Datenschutzerklärung lesen",
+        "gesundheit": "Ich willige ausdrücklich ein, dass der Verein diese Angaben zur Gesundheit meines Kindes speichert, damit die Betreuung im Unterricht darauf achten kann (Art. 9 Abs. 2 lit. a DSGVO). Ich kann diese Einwilligung jederzeit widerrufen.",
+        "sepa": "Ich erteile dem Verein die Erlaubnis zum SEPA-Lastschrifteinzug des Kursbeitrags vom oben genannten Konto.",
+        "anmeldung": "Ich bin mit der Anmeldung meines Kindes einverstanden."
       },
       "absenden": "Voranmeldung absenden",
       "erfolg": {
@@ -68,6 +91,39 @@
       },
       "kursWahl": {
         "text": "Voranmeldung für den Kurs: {titel}"
+      },
+      "hinweisGesundheit": "Freiwillig. Wenn Sie etwas eintragen, willigen Sie bitte darunter eigens ein – ohne Angaben geht die Anmeldung genauso.",
+      "hinweisMandat": "Sie können innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit Ihrem Kreditinstitut vereinbarten Bedingungen.",
+      "hinweisEinwilligungenBeitrag": "Alle drei Erklärungen sind erforderlich",
+      "rolle": {
+        "mutter": "Mutter",
+        "vater": "Vater",
+        "sorgeberechtigt": "Andere sorgeberechtigte Person"
+      },
+      "beitrag": {
+        "einleitung": "Sechs kurze Schritte – wie das Papierformular, nur ohne Papier. Legen Sie bitte Ihre Bankverbindung (IBAN) bereit.",
+        "klasse": {
+          "kindergarten": "Kindergarten-Gruppe (4,5 - 5 Jahre)",
+          "vorbereitung": "Vorbereitungsklasse – Islamunterricht (6-9 Jahre)",
+          "grundkurs": "Grundkurs – Islamunterricht (ab 10 Jahre)"
+        },
+        "klasseKurz": {
+          "kindergarten": "Kindergarten-Gruppe",
+          "vorbereitung": "Vorbereitungsklasse – Islamunterricht",
+          "grundkurs": "Grundkurs – Islamunterricht"
+        },
+        "proMonat": "{betrag} € monatlich",
+        "zahlungsweise": "Zahlungsweise",
+        "zahlungsweiseWert": "monatlich per Bankeinzug (SEPA-Lastschrift)",
+        "betrag": "Monatsbeitrag",
+        "betragKlasse": "{klasse}: {betrag} € monatlich",
+        "betragOffen": "richtet sich nach der Klasse aus Schritt 1"
+      },
+      "testversion": {
+        "iban": "Als IBAN nimmt die Testversion nur diese Beispiel-IBAN an:",
+        "kopieren": "Beispiel-IBAN kopieren",
+        "kopiert": "Beispiel-IBAN kopiert",
+        "kopierenFehler": "Kopieren ist hier nicht möglich – bitte markieren Sie die IBAN."
       }
     }
   },
@@ -80,16 +136,22 @@
         "kind": "Çocuk Bilgileri",
         "adresse": "Adres",
         "eltern": "Veli Bilgileri",
-        "einwilligungen": "Onay Beyanları"
+        "einwilligungen": "Onay Beyanları",
+        "gesundheit": "Sağlık",
+        "beitrag": "Aidat"
       },
       "gruppe": {
         "klasse": "İstenen Sınıf",
         "kind": "Çocuk Bilgileri",
         "adresse": "Adres",
-        "eltern1": "Veli 1",
-        "eltern2": "Veli 2",
+        "eltern1": "Anne veya birinci veli",
+        "eltern2": "Baba veya ikinci veli",
         "zusatz": "Ek Bilgiler",
-        "einwilligungen": "Onay Beyanları"
+        "einwilligungen": "Onay Beyanları",
+        "gesundheit": "Çocuğun sağlığı",
+        "beitrag": "Kurs ücreti",
+        "konto": "Banka bilgileri",
+        "mandat": "SEPA otomatik ödeme talimatı"
       },
       "hinweisEinwilligungen": "Her iki onay beyanı da gereklidir",
       "klasse": {
@@ -116,7 +178,16 @@
         "elternEmail": "E-Posta",
         "geschwister": "Camiye kayıtlı kardeşi var mı?",
         "geschwisterHinweis": "Kardeşlerin Adları",
-        "ausgefuelltVon": "Bu formu dolduran"
+        "ausgefuelltVon": "Bu formu dolduran",
+        "rolle": "Bu kişi",
+        "gesundheit": "Sağlık sorunları, alerji",
+        "gesundheitHinweis": "Yalnızca bakım için bilinmesi gerekenler – teşhis yazmayın. Örneğin: „Fındık alerjisi var, lütfen fındıklı bir şey vermeyin.“",
+        "kontoinhaber": "Hesap sahibi",
+        "bank": "Banka ismi",
+        "iban": "IBAN kodu",
+        "ibanHinweis": "Boşluklu veya boşluksuz yazabilirsiniz.",
+        "ibanNurBeispiel": "Deneme sürümü: Lütfen yalnızca örnek IBAN’ı kullanın: {iban}",
+        "ausgefuelltVonHinweis": "Tarih ve saat otomatik olarak kaydedilir – imza gerekmez."
       },
       "zusammenfassung": {
         "eltern1Name": "Veli 1: Ad Soyad",
@@ -124,12 +195,20 @@
         "eltern1Email": "Veli 1: E-Posta",
         "eltern2Name": "Veli 2: Ad Soyad",
         "eltern2Telefon": "Veli 2: Telefon Numarası",
-        "eltern2Email": "Veli 2: E-Posta"
+        "eltern2Email": "Veli 2: E-Posta",
+        "eltern1Rolle": "Veli 1: Yakınlık",
+        "eltern2Rolle": "Veli 2: Yakınlık",
+        "einwilligungGesundheit": "Sağlık bilgileri için onay",
+        "einwilligungSepa": "SEPA otomatik ödeme talimatı",
+        "einwilligungAnmeldung": "Kayıt onayı"
       },
       "einwilligung": {
         "kontakt": "İletişim kurulması için onay",
         "datenschutz": "Kişisel verilerin işlenmesi için onay. İlgi duymamanız halinde veriler silinecektir.",
-        "datenschutzLink": "Gizlilik bildirimini oku"
+        "datenschutzLink": "Gizlilik bildirimini oku",
+        "gesundheit": "Derneğin, derste dikkat edilebilmesi için çocuğumun bu sağlık bilgilerini saklamasına açıkça onay veriyorum (DSGVO madde 9 fıkra 2 bent a). Bu onayı istediğim zaman geri alabilirim.",
+        "sepa": "Derneğe, yukarıda belirtilen hesaptan kurs ücretinin SEPA otomatik ödeme sistemiyle tahsil edilmesine izin veriyorum.",
+        "anmeldung": "Çocuğumun kaydına onay veriyorum."
       },
       "absenden": "Ön Kayıt Gönder",
       "erfolg": {
@@ -140,6 +219,39 @@
       },
       "kursWahl": {
         "text": "Bu kurs için ön kayıt: {titel}"
+      },
+      "hinweisGesundheit": "İsteğe bağlıdır. Bir şey yazarsanız lütfen aşağıda ayrıca onay verin – bilgi vermeseniz de kayıt aynı şekilde yapılır.",
+      "hinweisMandat": "Hesabınızdan çekilen tutarın iadesini, çekim tarihinden itibaren sekiz hafta içinde talep edebilirsiniz. Bu konuda bankanızla anlaştığınız koşullar geçerlidir.",
+      "hinweisEinwilligungenBeitrag": "Üç beyanın tamamı gereklidir",
+      "rolle": {
+        "mutter": "Anne",
+        "vater": "Baba",
+        "sorgeberechtigt": "Başka bir yasal veli"
+      },
+      "beitrag": {
+        "einleitung": "Altı kısa adım – kâğıt form gibi, sadece kâğıtsız. Lütfen banka bilgilerinizi (IBAN) hazır bulundurun.",
+        "klasse": {
+          "kindergarten": "Anasınıfı (4,5 - 5 Yaş)",
+          "vorbereitung": "Hazırlık sınıfı (6-9 Yaş)",
+          "grundkurs": "Temel Eğitim sınıfı (10 Yaş ve Üzeri)"
+        },
+        "klasseKurz": {
+          "kindergarten": "Anasınıfı",
+          "vorbereitung": "Hazırlık sınıfı",
+          "grundkurs": "Temel Eğitim sınıfı"
+        },
+        "proMonat": "Aylık {betrag} €",
+        "zahlungsweise": "Ödeme şekli",
+        "zahlungsweiseWert": "Aylık banka tahsilatı (SEPA otomatik ödeme)",
+        "betrag": "Aylık ücret",
+        "betragKlasse": "{klasse}: aylık {betrag} €",
+        "betragOffen": "1. adımda seçtiğiniz sınıfa göre"
+      },
+      "testversion": {
+        "iban": "IBAN olarak deneme sürümü yalnızca bu örnek IBAN’ı kabul eder:",
+        "kopieren": "Örnek IBAN’ı kopyala",
+        "kopiert": "Örnek IBAN kopyalandı",
+        "kopierenFehler": "Burada kopyalama mümkün değil – lütfen IBAN’ı işaretleyin."
       }
     }
   },
@@ -152,16 +264,22 @@
         "kind": "Child Information",
         "adresse": "Address",
         "eltern": "Parent Information",
-        "einwilligungen": "Consent Declarations"
+        "einwilligungen": "Consent Declarations",
+        "gesundheit": "Health",
+        "beitrag": "Fee"
       },
       "gruppe": {
         "klasse": "Desired Class",
         "kind": "Child Information",
         "adresse": "Address",
-        "eltern1": "Parent 1",
-        "eltern2": "Parent 2",
+        "eltern1": "Mother or first parent/guardian",
+        "eltern2": "Father or second parent/guardian",
         "zusatz": "Additional Information",
-        "einwilligungen": "Consent Declarations"
+        "einwilligungen": "Consent Declarations",
+        "gesundheit": "Your child’s health",
+        "beitrag": "Course fee",
+        "konto": "Bank details",
+        "mandat": "SEPA direct debit mandate"
       },
       "hinweisEinwilligungen": "Both consent declarations are required",
       "klasse": {
@@ -188,7 +306,16 @@
         "elternEmail": "Email",
         "geschwister": "Are there siblings already registered at the mosque?",
         "geschwisterHinweis": "Names of Siblings",
-        "ausgefuelltVon": "This form was filled out by"
+        "ausgefuelltVon": "This form was filled out by",
+        "rolle": "This person is",
+        "gesundheit": "Allergies, chronic illnesses",
+        "gesundheitHinweis": "Only what the carers need to know – no diagnoses. For example: “Nut allergy, please offer nothing with nuts.”",
+        "kontoinhaber": "Account holder",
+        "bank": "Name of the bank",
+        "iban": "IBAN",
+        "ibanHinweis": "You may include spaces.",
+        "ibanNurBeispiel": "Test version: please use only the sample IBAN: {iban}",
+        "ausgefuelltVonHinweis": "We save the date and time automatically – no signature needed."
       },
       "zusammenfassung": {
         "eltern1Name": "Parent 1: Full Name",
@@ -196,12 +323,20 @@
         "eltern1Email": "Parent 1: Email",
         "eltern2Name": "Parent 2: Full Name",
         "eltern2Telefon": "Parent 2: Phone Number",
-        "eltern2Email": "Parent 2: Email"
+        "eltern2Email": "Parent 2: Email",
+        "eltern1Rolle": "Parent 1: Role",
+        "eltern2Rolle": "Parent 2: Role",
+        "einwilligungGesundheit": "Consent for health information",
+        "einwilligungSepa": "SEPA direct debit mandate",
+        "einwilligungAnmeldung": "Consent to registration"
       },
       "einwilligung": {
         "kontakt": "Consent to contact",
         "datenschutz": "Consent to data protection policy. Data will be deleted if no interest.",
-        "datenschutzLink": "Read the privacy policy"
+        "datenschutzLink": "Read the privacy policy",
+        "gesundheit": "I explicitly consent to the association storing this information about my child’s health so that the carers can take it into account in class (Art. 9(2)(a) GDPR). I can withdraw this consent at any time.",
+        "sepa": "I authorise the association to collect the course fee from the account above by SEPA direct debit.",
+        "anmeldung": "I agree to the registration of my child."
       },
       "absenden": "Submit Pre-Registration",
       "erfolg": {
@@ -212,6 +347,39 @@
       },
       "kursWahl": {
         "text": "Pre-registration for the course: {titel}"
+      },
+      "hinweisGesundheit": "Optional. If you enter something, please also give your consent below – registration works just the same without it.",
+      "hinweisMandat": "You can request a refund of a debited amount within eight weeks of the debit date. The conditions agreed with your bank apply.",
+      "hinweisEinwilligungenBeitrag": "All three declarations are required",
+      "rolle": {
+        "mutter": "Mother",
+        "vater": "Father",
+        "sorgeberechtigt": "Other legal guardian"
+      },
+      "beitrag": {
+        "einleitung": "Six short steps – like the paper form, just without paper. Please have your bank details (IBAN) ready.",
+        "klasse": {
+          "kindergarten": "Kindergarten group (4.5 - 5 years)",
+          "vorbereitung": "Preparatory class – Islamic studies (6-9 years)",
+          "grundkurs": "Basic course – Islamic studies (10+ years)"
+        },
+        "klasseKurz": {
+          "kindergarten": "Kindergarten group",
+          "vorbereitung": "Preparatory class – Islamic studies",
+          "grundkurs": "Basic course – Islamic studies"
+        },
+        "proMonat": "€{betrag} per month",
+        "zahlungsweise": "Payment method",
+        "zahlungsweiseWert": "monthly by direct debit (SEPA)",
+        "betrag": "Monthly fee",
+        "betragKlasse": "{klasse}: €{betrag} per month",
+        "betragOffen": "depends on the class chosen in step 1"
+      },
+      "testversion": {
+        "iban": "As IBAN, the test version accepts only this sample IBAN:",
+        "kopieren": "Copy sample IBAN",
+        "kopiert": "Sample IBAN copied",
+        "kopierenFehler": "Copying is not possible here – please select the IBAN."
       }
     }
   }

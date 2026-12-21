@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarRange, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { ansichtInaktiv, ansichtLink, feldKlein, karte, pilleNeutral } from '@/components/verwaltung/lernen/stil';
+import { ansichtAktiv, ansichtInaktiv, ansichtLink, feldKlein, karte, pilleNeutral } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { funktionAn } from '@/lib/funktionen';
@@ -18,16 +18,18 @@ const MELDUNGEN = ['angelegt', 'umbenannt', 'verschoben'] as const;
 /**
  * Verwaltung › Lehrplan (H-L03): Stufen je Kursart (Elifbe, Koran, Tecvid, İlmihal, Hifz) ansehen, anlegen, sortieren
  * und umbenennen (Titel de/tr). Inhalte bleiben Platzhalter in eckigen Klammern, bis Lehrkräfte sie verfassen
- * (religiöse Texte nur mit Freigabe, ADR 0030). Umbenennen ohne Skript über `<details>`.
+ * (religiöse Texte nur mit Freigabe, ADR 0030). Umbenennen ohne Skript über `<details>`. Oben der Einstieg in den
+ * Lehrplan-Planer (ADR 0054).
  */
 export default async function LehrplanVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/lehrplan'>) {
   const a = await verlangeSeitenRecht('gruppe.lesen');
   if (!(await funktionAn('lernplattform'))) notFound();
   const sp = await searchParams;
-  const [t, tl, tg, plan] = await Promise.all([
+  const [t, tl, tg, tp, plan] = await Promise.all([
     getTranslations('verwaltung.lehrplan'),
     getTranslations('verwaltung.lernen'),
     getTranslations('verwaltung.shell'),
+    getTranslations('verwaltung.planer'),
     ladeLehrplan(),
   ]);
   const bearbeiten = darf(a.rollen, 'lehrplan.bearbeiten');
@@ -41,6 +43,22 @@ export default async function LehrplanVerwalten({ searchParams }: PageProps<'/[l
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}`)}</Meldung> : null}
       {sp.fehler === 'titel' ? <Meldung art="fehler">{t('fehler.titel')}</Meldung> : null}
       {!bearbeiten ? <Meldung art="info">{t('nurLesen')}</Meldung> : null}
+      {/* Einstieg in den Lehrplan-Planer (ADR 0054): Stufen auf die Termine einer Gruppe ziehen */}
+      <section
+        aria-labelledby="planer-einstieg"
+        className={cn(karte, 'border-gruen-700 bg-gruen-50 md:flex-row md:items-center md:justify-between')}
+      >
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="planer-einstieg" className="font-text text-20 font-bold tracking-normal">
+            {tp('einstieg.titel')}
+          </h2>
+          <p className="text-16 text-tinte-2">{tp('einstieg.text')}</p>
+        </div>
+        <NextLink href="/verwaltung/lehrplan/planer" className={cn(ansichtLink, ansichtAktiv, 'shrink-0 gap-2 self-start md:self-center')}>
+          <CalendarRange aria-hidden className="size-5" />
+          {tp('einstieg.oeffnen')}
+        </NextLink>
+      </section>
       <nav aria-label={t('kursarten')}>
         <ul className="flex flex-wrap gap-2">
           {KURSARTEN.map((k) => (

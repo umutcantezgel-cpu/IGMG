@@ -1,30 +1,40 @@
 import { getTranslations } from 'next-intl/server';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
 import { FeldBereich, FeldHaken, FeldOptionen, FeldText } from '@/components/formular/Felder';
-import { FormWizard } from '@/components/formular/FormWizard';
+import { FormWizard, type WizardSchritt } from '@/components/formular/FormWizard';
 import { ErfolgsAnsicht } from '@/components/formular/Rueckmeldung';
 import { textMitSprache } from '@/components/website/Text';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Fehlerstand } from '@/lib/formulare/wizard';
-import { GESCHLECHTER, KLASSEN } from '@/lib/validierung/formulare/voranmeldung';
+import { BEISPIEL_IBANS, euro, KURSBEITRAG_CENT } from '@/lib/lernen/schueler';
+import { ibanAnzeige } from '@/lib/spenden/girocode';
+import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN } from '@/lib/validierung/formulare/voranmeldung';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kurseFuerVoranmeldung } from '@/server/queries/kurse';
 import { KursWahl } from './KursWahl';
 
 type Sprache = 'de' | 'tr' | 'en';
 
 /**
- * Schüler-Voranmeldung (B05, Blatt S20, design/StudentRegistration.dc.html): vier Schritte im FormWizard (E-028).
- * Server-Komponente – die Seite rendert Schritt 1 leer, `sendeVoranmeldung` jeden weiteren Schritt mit den Werten.
- * Über dem Wizard steht der gewünschte Kurs (F-44, `KursWahl`), wenn die Seite über „Für diesen Kurs voranmelden“ kam.
+ * Schüler-Voranmeldung (B05, Blatt S20, design/StudentRegistration.dc.html) im FormWizard (E-028) – mit Schalter
+ * `anmeldung_beitrag` das digitale Anmeldeformular (ADR 0054) in sechs Schritten wie das Papier: Kind, Adresse, Eltern,
+ * Gesundheit, Beitrag (SEPA-Lastschrift), Einverständnis. Ohne Schalter die bisherigen vier Schritte.
+ * Server-Komponente – die Seite rendert Schritt 1 leer (Schalter beim Bau ausgewertet), `sendeVoranmeldung` jeden
+ * weiteren Schritt mit den Werten und demselben Schalter. Über dem Wizard steht der gewünschte Kurs (F-44, `KursWahl`),
+ * wenn die Seite über „Für diesen Kurs voranmelden“ kam. Den Hinweis „Testversion“ der Vorführung (ADR 0052) gibt die Seite
+ * der Insel mit (`VoranmeldungTestHinweis`), er steht über dem Formular.
  */
 export async function VoranmeldungFormular({
   sprache,
+  beitrag = false,
   schritt = 0,
   werte = {},
   ergebnis,
   altchaSchluessel,
 }: {
   sprache: Sprache;
+  /** Schalter `anmeldung_beitrag` (Gesundheit, Beitrag, Einverständnis zur Anmeldung) */
+  beitrag?: boolean;
   schritt?: number;
   werte?: Record<string, unknown>;
   ergebnis?: Fehlerstand;
@@ -35,6 +45,9 @@ export async function VoranmeldungFormular({
     getTranslations({ locale: sprache, namespace: 'formulare' }),
     kurseFuerVoranmeldung(),
   ]);
+  // Vorführung (nur die Beispiel-IBAN): beim Bau entschieden (wie der Kopf), in der Action derselbe Wert – die Seite bleibt
+  // statisch
+  const testversion = vorfuehrung();
   const kursWahl = Object.fromEntries(
     kurse.map((k) => {
       const { text, lang } = textMitSprache(k.titel, sprache);
@@ -48,10 +61,15 @@ export async function VoranmeldungFormular({
     return s ? (fehlerTexte[s] ?? fehlerTexte.ungueltig) : undefined;
   };
   const p = tf('pflicht');
+  const freiwillig = (label: string) => (
+    <>
+      {label} <span className="font-normal text-tinte-2">{tf('optional')}</span>
+    </>
+  );
   const text = (
     name: string,
     label: string,
-    o: { pflicht?: boolean; typ?: 'text' | 'email' | 'tel' | 'date'; auto?: string; max?: number; voll?: boolean } = {},
+    o: { pflicht?: boolean; typ?: 'text' | 'email' | 'tel' | 'date'; auto?: string; max?: number; voll?: boolean; hinweis?: string } = {},
   ) => (
     <FeldText
       name={name}
@@ -61,22 +79,31 @@ export async function VoranmeldungFormular({
       wert={w(name)}
       autoComplete={o.auto ?? 'off'}
       maxLaenge={o.max}
+      hinweis={o.hinweis}
       fehler={f(name)}
       className={o.voll ? 'col-span-full' : undefined}
     />
   );
+  const haken = (name: string, label: string, pflicht = true) => (
+    <FeldHaken name={name} label={label} pflicht={pflicht ? p : undefined} wert={w(name) === 'ja'} fehler={f(name)} />
+  );
   const eltern = (n: 1 | 2) => {
     const pf = n === 1;
-    const opt = (label: string) =>
-      pf ? (
-        label
-      ) : (
-        <>
-          {label} <span className="font-normal text-tinte-2">{tf('optional')}</span>
-        </>
-      );
+    const opt = (label: string) => (pf ? label : freiwillig(label));
     return (
       <>
+        {/* Papier: „Anne“ / „Baba“ – vorbelegt, frei änderbar (auch für andere sorgeberechtigte Personen) */}
+        <div className="col-span-full">
+          <FeldOptionen
+            name={`eltern${n}Rolle`}
+            typ="radio"
+            kompakt
+            label={t('feld.rolle')}
+            wert={w(`eltern${n}Rolle`) ?? ROLLE_VORBELEGT[n]}
+            fehler={f(`eltern${n}Rolle`)}
+            optionen={ROLLEN.map((r) => ({ wert: r, label: t(`rolle.${r}`) }))}
+          />
+        </div>
         <FeldText
           name={`eltern${n}Name`}
           label={opt(t('feld.elternName'))}
@@ -110,8 +137,198 @@ export async function VoranmeldungFormular({
       </>
     );
   };
+  // Gewählte Klasse für den Betrag im Schritt „Beitrag“ (vor der Wahl: Hinweis auf Schritt 1)
+  const klasse = KLASSEN.find((k) => k === w('klasse'));
+  const proMonat = (k: (typeof KLASSEN)[number]) => euro(KURSBEITRAG_CENT[k]);
+
+  const schrittKind: WizardSchritt = {
+    titel: t('schritt.kind'),
+    gruppen: [
+      {
+        titel: t('gruppe.kind'),
+        inhalt: (
+          <>
+            <div className="col-span-full">
+              <FeldOptionen
+                name="klasse"
+                typ="radio"
+                label={t('feld.klasse')}
+                pflicht={p}
+                wert={w('klasse')}
+                fehler={f('klasse')}
+                spaltenMin="grid-cols-1"
+                optionen={KLASSEN.map((k) =>
+                  beitrag
+                    ? {
+                        wert: k,
+                        label: t(`beitrag.klasse.${k}`),
+                        beschreibung: t(`klasse.${k}Text`),
+                        zusatz: t('beitrag.proMonat', { betrag: proMonat(k) }),
+                      }
+                    : { wert: k, label: t(`klasse.${k}`), beschreibung: t(`klasse.${k}Text`) },
+                )}
+              />
+            </div>
+            <div className="col-span-full">
+              <FeldOptionen
+                name="geschlecht"
+                typ="radio"
+                label={t('feld.geschlecht')}
+                pflicht={p}
+                wert={w('geschlecht')}
+                fehler={f('geschlecht')}
+                spaltenMin="sm:grid-cols-2"
+                optionen={GESCHLECHTER.map((g) => ({ wert: g, label: t(`feld.${g}`) }))}
+              />
+            </div>
+            {text('vorname', t('feld.vorname'), { max: 100 })}
+            {text('nachname', t('feld.nachname'), { max: 100 })}
+            {text('geburtsdatum', t('feld.geburtsdatum'), { typ: 'date' })}
+          </>
+        ),
+      },
+    ],
+  };
+  const schrittAdresse: WizardSchritt = {
+    titel: t('schritt.adresse'),
+    gruppen: [
+      {
+        titel: t('gruppe.adresse'),
+        inhalt: (
+          <>
+            {text('strasse', t('feld.strasse'), { auto: 'street-address', max: 120, voll: true })}
+            {text('plz', t('feld.plz'), { auto: 'postal-code', max: 5 })}
+            {text('ort', t('feld.ort'), { auto: 'address-level2', max: 80 })}
+          </>
+        ),
+      },
+    ],
+  };
+  const schrittEltern: WizardSchritt = {
+    titel: t('schritt.eltern'),
+    gruppen: [
+      { titel: t('gruppe.eltern1'), inhalt: eltern(1) },
+      { titel: t('gruppe.eltern2'), inhalt: eltern(2) },
+    ],
+  };
+  const schrittGesundheit: WizardSchritt = {
+    titel: t('schritt.gesundheit'),
+    gruppen: [
+      {
+        titel: t('gruppe.gesundheit'),
+        hinweis: t('hinweisGesundheit'),
+        inhalt: (
+          <>
+            <FeldBereich
+              name="gesundheit"
+              label={freiwillig(t('feld.gesundheit'))}
+              hinweis={t('feld.gesundheitHinweis')}
+              wert={w('gesundheit')}
+              zeilen={3}
+              maxLaenge={500}
+              vertraulich
+              fehler={f('gesundheit')}
+              className="col-span-full"
+            />
+            {/* Eigene Einwilligung nach Art. 9 Abs. 2 lit. a DSGVO: nie vorangekreuzt, Pflicht nur mit Angabe (Schema) */}
+            <div className="col-span-full">{haken('einwilligungGesundheit', t('einwilligung.gesundheit'), false)}</div>
+          </>
+        ),
+      },
+    ],
+  };
+  const schrittBeitrag: WizardSchritt = {
+    titel: t('schritt.beitrag'),
+    gruppen: [
+      {
+        titel: t('gruppe.beitrag'),
+        inhalt: (
+          <dl className="col-span-full grid gap-x-6 gap-y-2 sm:raster-stammdaten">
+            <div className="contents">
+              <dt className="font-bold">{t('beitrag.betrag')}</dt>
+              <dd className={klasse ? 'text-20 font-bold text-gruen-800' : 'text-tinte-2'}>
+                {klasse
+                  ? t('beitrag.betragKlasse', { klasse: t(`beitrag.klasseKurz.${klasse}`), betrag: proMonat(klasse) })
+                  : t('beitrag.betragOffen')}
+              </dd>
+            </div>
+            <div className="contents">
+              <dt className="font-bold">{t('beitrag.zahlungsweise')}</dt>
+              <dd>{t('beitrag.zahlungsweiseWert')}</dd>
+            </div>
+          </dl>
+        ),
+      },
+      {
+        titel: t('gruppe.konto'),
+        inhalt: (
+          <>
+            {text('kontoinhaber', t('feld.kontoinhaber'), { auto: 'name', max: 100, voll: true })}
+            {text('bank', t('feld.bank'), { max: 100, voll: true })}
+            {text('iban', t('feld.iban'), {
+              max: 50,
+              voll: true,
+              // Vorführung: sichtbar im Formular, welche IBAN angenommen wird (die Action prüft dasselbe)
+              hinweis: testversion ? t('feld.ibanNurBeispiel', { iban: ibanAnzeige(BEISPIEL_IBANS[0]) }) : t('feld.ibanHinweis'),
+            })}
+          </>
+        ),
+      },
+      {
+        titel: t('gruppe.mandat'),
+        hinweis: t('hinweisMandat'),
+        inhalt: <div className="col-span-full">{haken('einwilligungSepa', t('einwilligung.sepa'))}</div>,
+      },
+    ],
+  };
+  const schrittEinwilligungen: WizardSchritt = {
+    titel: t('schritt.einwilligungen'),
+    gruppen: [
+      {
+        titel: t('gruppe.zusatz'),
+        inhalt: (
+          <>
+            <FeldBereich
+              name="geschwister"
+              label={freiwillig(t('feld.geschwister'))}
+              hinweis={t('feld.geschwisterHinweis')}
+              wert={w('geschwister')}
+              zeilen={3}
+              maxLaenge={500}
+              fehler={f('geschwister')}
+              className="col-span-full"
+            />
+            {/* „Ausgefüllt von“ ersetzt „Datum & Unterschrift“ des Papiers; den Zeitpunkt speichert der Eingang */}
+            {text('ausgefuelltVon', t('feld.ausgefuelltVon'), {
+              max: 100,
+              voll: true,
+              hinweis: beitrag ? t('feld.ausgefuelltVonHinweis') : undefined,
+            })}
+          </>
+        ),
+      },
+      {
+        titel: t('gruppe.einwilligungen'),
+        hinweis: beitrag ? t('hinweisEinwilligungenBeitrag') : t('hinweisEinwilligungen'),
+        inhalt: (
+          <div className="col-span-full flex flex-col gap-3">
+            {haken('einwilligungKontakt', t('einwilligung.kontakt'))}
+            {haken('einwilligungDatenschutz', t('einwilligung.datenschutz'))}
+            {beitrag ? haken('einwilligungAnmeldung', t('einwilligung.anmeldung')) : null}
+            <p className="text-16">
+              <a href={pfadFuer('/datenschutz', sprache)} className="font-bold underline underline-offset-2">
+                {t('einwilligung.datenschutzLink')}
+              </a>
+            </p>
+          </div>
+        ),
+      },
+    ],
+  };
+
   return (
     <>
+      {beitrag && schritt === 0 ? <p className="max-w-text text-tinte-2">{t('beitrag.einleitung')}</p> : null}
       <KursWahl kurse={kursWahl} vorlage={t.raw('kursWahl.text') as string} wert={w('kurs')} />
       <FormWizard
         sprache={sprache}
@@ -129,137 +346,34 @@ export async function VoranmeldungFormular({
           strasse: t('feld.strasse'),
           plz: t('feld.plz'),
           ort: t('feld.ort'),
+          eltern1Rolle: t('zusammenfassung.eltern1Rolle'),
           eltern1Name: t('zusammenfassung.eltern1Name'),
           eltern1Telefon: t('zusammenfassung.eltern1Telefon'),
           eltern1Email: t('zusammenfassung.eltern1Email'),
+          eltern2Rolle: t('zusammenfassung.eltern2Rolle'),
           eltern2Name: t('zusammenfassung.eltern2Name'),
           eltern2Telefon: t('zusammenfassung.eltern2Telefon'),
           eltern2Email: t('zusammenfassung.eltern2Email'),
+          gesundheit: t('feld.gesundheit'),
+          einwilligungGesundheit: t('zusammenfassung.einwilligungGesundheit'),
+          kontoinhaber: t('feld.kontoinhaber'),
+          bank: t('feld.bank'),
+          iban: t('feld.iban'),
+          einwilligungSepa: t('zusammenfassung.einwilligungSepa'),
           geschwister: t('feld.geschwister'),
           ausgefuelltVon: t('feld.ausgefuelltVon'),
           einwilligungKontakt: t('einwilligung.kontakt'),
           einwilligungDatenschutz: t('einwilligung.datenschutz'),
+          einwilligungAnmeldung: t('zusammenfassung.einwilligungAnmeldung'),
         }}
         altcha={
           <AltchaFeld key={altchaSchluessel} sprache={sprache} texte={{ label: tf('altcha.label'), hinweis: tf('altcha.hinweis') }} />
         }
-        schritte={[
-          {
-            titel: t('schritt.kind'),
-            gruppen: [
-              {
-                titel: t('gruppe.kind'),
-                inhalt: (
-                  <>
-                    <div className="col-span-full">
-                      <FeldOptionen
-                        name="klasse"
-                        typ="radio"
-                        label={t('feld.klasse')}
-                        pflicht={p}
-                        wert={w('klasse')}
-                        fehler={f('klasse')}
-                        spaltenMin="grid-cols-1"
-                        optionen={KLASSEN.map((k) => ({ wert: k, label: t(`klasse.${k}`), beschreibung: t(`klasse.${k}Text`) }))}
-                      />
-                    </div>
-                    <div className="col-span-full">
-                      <FeldOptionen
-                        name="geschlecht"
-                        typ="radio"
-                        label={t('feld.geschlecht')}
-                        pflicht={p}
-                        wert={w('geschlecht')}
-                        fehler={f('geschlecht')}
-                        spaltenMin="sm:grid-cols-2"
-                        optionen={GESCHLECHTER.map((g) => ({ wert: g, label: t(`feld.${g}`) }))}
-                      />
-                    </div>
-                    {text('vorname', t('feld.vorname'), { max: 100 })}
-                    {text('nachname', t('feld.nachname'), { max: 100 })}
-                    {text('geburtsdatum', t('feld.geburtsdatum'), { typ: 'date' })}
-                  </>
-                ),
-              },
-            ],
-          },
-          {
-            titel: t('schritt.adresse'),
-            gruppen: [
-              {
-                titel: t('gruppe.adresse'),
-                inhalt: (
-                  <>
-                    {text('strasse', t('feld.strasse'), { auto: 'street-address', max: 120, voll: true })}
-                    {text('plz', t('feld.plz'), { auto: 'postal-code', max: 5 })}
-                    {text('ort', t('feld.ort'), { auto: 'address-level2', max: 80 })}
-                  </>
-                ),
-              },
-            ],
-          },
-          {
-            titel: t('schritt.eltern'),
-            gruppen: [
-              { titel: t('gruppe.eltern1'), inhalt: eltern(1) },
-              { titel: t('gruppe.eltern2'), inhalt: eltern(2) },
-            ],
-          },
-          {
-            titel: t('schritt.einwilligungen'),
-            gruppen: [
-              {
-                titel: t('gruppe.zusatz'),
-                inhalt: (
-                  <>
-                    <FeldBereich
-                      name="geschwister"
-                      label={
-                        <>
-                          {t('feld.geschwister')} <span className="font-normal text-tinte-2">{tf('optional')}</span>
-                        </>
-                      }
-                      hinweis={t('feld.geschwisterHinweis')}
-                      wert={w('geschwister')}
-                      zeilen={3}
-                      maxLaenge={500}
-                      fehler={f('geschwister')}
-                      className="col-span-full"
-                    />
-                    {text('ausgefuelltVon', t('feld.ausgefuelltVon'), { max: 100, voll: true })}
-                  </>
-                ),
-              },
-              {
-                titel: t('gruppe.einwilligungen'),
-                hinweis: t('hinweisEinwilligungen'),
-                inhalt: (
-                  <div className="col-span-full flex flex-col gap-3">
-                    <FeldHaken
-                      name="einwilligungKontakt"
-                      label={t('einwilligung.kontakt')}
-                      pflicht={p}
-                      wert={w('einwilligungKontakt') === 'ja'}
-                      fehler={f('einwilligungKontakt')}
-                    />
-                    <FeldHaken
-                      name="einwilligungDatenschutz"
-                      label={t('einwilligung.datenschutz')}
-                      pflicht={p}
-                      wert={w('einwilligungDatenschutz') === 'ja'}
-                      fehler={f('einwilligungDatenschutz')}
-                    />
-                    <p className="text-16">
-                      <a href={pfadFuer('/datenschutz', sprache)} className="font-bold underline underline-offset-2">
-                        {t('einwilligung.datenschutzLink')}
-                      </a>
-                    </p>
-                  </div>
-                ),
-              },
-            ],
-          },
-        ]}
+        schritte={
+          beitrag
+            ? [schrittKind, schrittAdresse, schrittEltern, schrittGesundheit, schrittBeitrag, schrittEinwilligungen]
+            : [schrittKind, schrittAdresse, schrittEltern, schrittEinwilligungen]
+        }
       />
     </>
   );

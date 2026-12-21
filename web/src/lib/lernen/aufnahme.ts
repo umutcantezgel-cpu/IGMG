@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
@@ -10,9 +10,11 @@ import { lernendeAusVoranmeldung } from './verwaltung';
 
 /**
  * Aufnahme aus einer Voranmeldung (O-L01, AUFTRAG 3.5): legt die Lernende an (Personendaten verschlüsselt, im Klartext
- * nur Vorname + Initial und der Tag des 16. Geburtstags), ordnet sie optional einer Gruppe zu und lädt die Eltern mit
- * Bezug auf die Lernende ein (beim Annehmen entsteht `eltern_kind`). Verknüpft über `lernende.eingang_id` (eindeutig);
- * `eingang.bezug_id` bleibt der gewünschte Kurs der Voranmeldung (F-44) und wird hier nicht überschrieben.
+ * nur Vorname + Initial und der Tag des 16. Geburtstags; mit Beitrag auch Rollen der Eltern, Gesundheitsangaben mit
+ * Einwilligung, SEPA-Mandat und die Einwilligungen des Eingangs mit Textversion und Sprache, ADR 0054), ordnet sie optional
+ * einer Gruppe zu und lädt die Eltern mit Bezug auf die Lernende ein (beim Annehmen entsteht `eltern_kind`). Verknüpft über
+ * `lernende.eingang_id` (eindeutig); `eingang.bezug_id` bleibt der gewünschte Kurs der Voranmeldung (F-44) und wird hier
+ * nicht überschrieben.
  *
  * Idempotent: Ein zweiter Aufruf (Doppelklick, zwei Personen gleichzeitig) findet die vorhandene Lernende und legt
  * weder eine zweite Lernende noch weitere Einladungen an – die Eindeutigkeit von `lernende.eingang_id` sichert das
@@ -58,7 +60,24 @@ export async function nimmVoranmeldungAuf(o: AufnahmeOptionen): Promise<Aufnahme
   const schon = await vorhandeneLernende(e.id);
   if (schon) return { ok: true, status: 'vorhanden', lernendeId: schon, einladungen: 0 };
 
-  const aus = lernendeAusVoranmeldung(entschluessele<Record<string, unknown>>(e.daten, e.schluesselId));
+  // Einwilligungen des Eingangs (Schlüssel → Zeitpunkt, Textversion, Sprache) wandern mit: Der Nachweis überdauert die
+  // Löschung des Eingangs (Kaskade auf `einwilligung`). Bei doppeltem Schlüssel gilt die jüngste Zeile.
+  const einwilligungen = await db
+    .select({
+      schluessel: schema.einwilligung.textSchluessel,
+      erteiltAm: schema.einwilligung.erteiltAm,
+      textVersion: schema.einwilligung.textVersion,
+      sprache: schema.einwilligung.sprache,
+    })
+    .from(schema.einwilligung)
+    .where(eq(schema.einwilligung.eingangId, e.id))
+    .orderBy(asc(schema.einwilligung.erteiltAm));
+  const aus = lernendeAusVoranmeldung(
+    entschluessele<Record<string, unknown>>(e.daten, e.schluesselId),
+    Object.fromEntries(
+      einwilligungen.map((x) => [x.schluessel, { erteiltAm: x.erteiltAm.toISOString(), textVersion: x.textVersion, sprache: x.sprache }]),
+    ),
+  );
   if (!aus) return { ok: false, fehler: 'datenFehlen' };
   if (o.gruppeId) {
     const [g] = await db

@@ -3,7 +3,9 @@
  * `tests/unit/lernen-verwaltung.test.ts`. Die Dienste und Actions setzen sie mit Daten zusammen.
  */
 import { MIN_ERWACHSENE, MINDESTALTER_UNTERGRENZE } from '@/lib/chat/regeln';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { anzeigenameAus } from '@/lib/konto/regeln';
+import { ELTERN_ROLLEN, ibanNormal, type ElternRolle } from './schueler';
 
 export const KURSARTEN = ['elifbe', 'kuran', 'tecvid', 'ilmihal', 'hifz'] as const;
 export type Kursart = (typeof KURSARTEN)[number];
@@ -101,11 +103,92 @@ export type LernendeDaten = {
   strasse?: string | null;
   plz?: string | null;
   ort?: string | null;
-  /** Gewählte Klasse aus der Voranmeldung (kindergarten, vorbereitung, grundkurs). */
+  /** Klasse (kindergarten, vorbereitung, grundkurs; in der Verwaltung zusätzlich `oo`, siehe `lib/lernen/schueler.ts`). */
   klasse?: string | null;
   geschwister?: string | null;
-  eltern?: { name: string; telefon?: string | null; email?: string | null }[];
+  /**
+   * Eltern laut Anmeldung. `rolle`: Mutter, Vater oder andere sorgeberechtigte Person (Papierformular „Anne/Baba“).
+   * `quelle`: woher die Angabe stammt – nur Adressen aus der Voranmeldung (fehlend = Altbestand = Voranmeldung) sparen
+   * die Freigabe durch eine zweite Person (N4, `lib/konto/eltern-freigabe.ts`); in der Verwaltung erfasste nie.
+   */
+  eltern?: {
+    name: string;
+    telefon?: string | null;
+    email?: string | null;
+    rolle?: string | null;
+    quelle?: 'voranmeldung' | 'verwaltung' | null;
+  }[];
+  /** Allergien/chronische Erkrankungen (Art. 9 DSGVO): nur mit ausdrücklicher Einwilligung, nur verschlüsselt (ADR 0054). */
+  gesundheit?: string | null;
+  /** SEPA-Lastschriftmandat für den Kursbeitrag (ADR 0054). Volle IBAN nur mit `lernende.bankdaten.lesen` und Audit. */
+  sepa?: { kontoinhaber: string; bank: string; iban: string; erteiltAm: string | null } | null;
+  /**
+   * Einwilligungen aus der Anmeldung (Schlüssel → Nachweis), damit der Nachweis die Löschung des Eingangs (Kaskade auf
+   * `einwilligung`) überdauert. Lesen nur über {@link leseEinwilligungen} (Altbestand tolerant).
+   */
+  einwilligungen?: Record<string, EinwilligungNachweis> | null;
 };
+
+/** Herkunft eines Einwilligungsnachweises: Online-Formular (Voranmeldung) oder unterschriebenes Papierformular. */
+export type EinwilligungQuelle = 'formular' | 'papier';
+
+/**
+ * Nachweis einer Einwilligung (Art. 7 Abs. 1 DSGVO). Aus der Voranmeldung im Internet (`quelle` 'formular' oder ohne
+ * `quelle` = Altbestand): dieselben Angaben wie die Zeile der Tabelle `einwilligung` des Eingangs – Zeitpunkt (ISO),
+ * Textversion (SHA-256 genau des angezeigten Wortlauts) und Sprache. Vom Papierformular (`quelle: 'papier'`, beim Import
+ * der Google-Tabelle von der Verwaltung bestätigt): Zeitpunkt der Übernahme, ohne Textversion und Sprache – der Nachweis
+ * ist das unterschriebene Papier.
+ */
+export type EinwilligungNachweis =
+  | { erteiltAm: string; textVersion: string; sprache: string; quelle?: 'formular' }
+  | { erteiltAm: string; textVersion: null; sprache: null; quelle: 'papier' };
+
+/** Gelesener Nachweis: Altbestand (nur Zeitpunkt) ohne Textversion und Sprache; `quelle` nur, wenn gespeichert. */
+export type EinwilligungGelesen = {
+  erteiltAm: string;
+  textVersion: string | null;
+  sprache: string | null;
+  quelle?: EinwilligungQuelle;
+};
+
+/**
+ * Einwilligungen eines Datensatzes tolerant lesen: Objektform ({@link EinwilligungNachweis}) wie gespeichert; Altbestand
+ * als bloßer Zeitpunkt (Schlüssel → ISO-Text) mit `textVersion`/`sprache` null; eine unbekannte `quelle` fällt weg (der
+ * Nachweis bleibt), alles andere ohne Zeitpunkt fällt weg.
+ */
+export function leseEinwilligungen(wert: unknown): Record<string, EinwilligungGelesen> {
+  if (!wert || typeof wert !== 'object' || Array.isArray(wert)) return {};
+  const aus: Record<string, EinwilligungGelesen> = {};
+  for (const [schluessel, v] of Object.entries(wert as Record<string, unknown>)) {
+    if (typeof v === 'string') {
+      if (v) aus[schluessel] = { erteiltAm: v, textVersion: null, sprache: null };
+      continue;
+    }
+    if (!v || typeof v !== 'object') continue;
+    const o = v as Record<string, unknown>;
+    if (typeof o.erteiltAm !== 'string' || !o.erteiltAm) continue;
+    aus[schluessel] = {
+      erteiltAm: o.erteiltAm,
+      textVersion: typeof o.textVersion === 'string' ? o.textVersion : null,
+      sprache: typeof o.sprache === 'string' ? o.sprache : null,
+      ...(o.quelle === 'formular' || o.quelle === 'papier' ? { quelle: o.quelle } : {}),
+    };
+  }
+  return aus;
+}
+
+/**
+ * Kalendertag „JJJJ-MM-TT“ in Berliner Zeit für einen gespeicherten Zeitpunkt (ISO, z. B. `sepa.erteiltAm` aus der
+ * Anmeldung) – nicht der UTC-Tag: „2026-12-20T23:30:00.000Z“ ist in Berlin schon der 21. Dezember. Ein bloßer
+ * Kalendertag (Altbestand) bleibt, wie er ist. null, wenn sich kein Tag lesen lässt.
+ */
+export function kalendertagBerlin(wert: string | null | undefined): string | null {
+  if (!wert) return null;
+  if (istDatum(wert)) return wert;
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(wert)) return null;
+  const ms = Date.parse(wert);
+  return Number.isNaN(ms) ? null : berlinerDatum(new Date(ms));
+}
 
 export type ElternKontakt = { name: string; email: string };
 
@@ -114,8 +197,15 @@ const text = (w: unknown): string => (typeof w === 'string' ? w.trim() : '');
 /**
  * Lernende aus einer Voranmeldung (O-L01): Personendaten für das Chiffrat, Anzeigename (Vorname + Initial, S-14),
  * Tag des 16. Geburtstags und die Eltern mit E-Mail-Adresse (für die Einladung). null, wenn Vor- oder Nachname fehlt.
+ * Anmeldung mit Beitrag (ADR 0054): Rolle je Elternteil (Quelle „voranmeldung“), Gesundheitsangaben nur mit ihrer
+ * Einwilligung, SEPA-Mandat nur mit IBAN und erteiltem Mandat (IBAN normalisiert). `einwilligungen` (Schlüssel →
+ * Zeitpunkt, Textversion und Sprache aus der Tabelle `einwilligung` des Eingangs) wandern mit, damit der Nachweis die
+ * Löschung des Eingangs überdauert; der Zeitpunkt des Mandats ist `sepa.erteiltAm`.
  */
-export function lernendeAusVoranmeldung(daten: Record<string, unknown>): {
+export function lernendeAusVoranmeldung(
+  daten: Record<string, unknown>,
+  einwilligungen: Record<string, EinwilligungNachweis> = {},
+): {
   daten: LernendeDaten;
   anzeigename: string;
   sechzehnAm: string | null;
@@ -125,13 +215,18 @@ export function lernendeAusVoranmeldung(daten: Record<string, unknown>): {
   const nachname = text(daten.nachname);
   if (!vorname || !nachname) return null;
   const geburtsdatum = istDatum(text(daten.geburtsdatum)) ? text(daten.geburtsdatum) : null;
+  const rolle = (w: unknown): ElternRolle | null => ELTERN_ROLLEN.find((r) => r === text(w)) ?? null;
   const elternListe = [1, 2]
     .map((n) => ({
       name: text(daten[`eltern${n}Name`]),
       telefon: text(daten[`eltern${n}Telefon`]) || null,
       email: text(daten[`eltern${n}Email`]).toLowerCase() || null,
+      rolle: rolle(daten[`eltern${n}Rolle`]),
+      quelle: 'voranmeldung' as const,
     }))
     .filter((e) => e.name);
+  const gesundheit = daten.einwilligungGesundheit === 'ja' ? text(daten.gesundheit) : '';
+  const iban = daten.einwilligungSepa === 'ja' ? ibanNormal(text(daten.iban)) : '';
   return {
     daten: {
       vorname,
@@ -144,6 +239,18 @@ export function lernendeAusVoranmeldung(daten: Record<string, unknown>): {
       klasse: text(daten.klasse) || null,
       geschwister: text(daten.geschwister) || null,
       eltern: elternListe,
+      ...(gesundheit ? { gesundheit } : {}),
+      ...(iban
+        ? {
+            sepa: {
+              kontoinhaber: text(daten.kontoinhaber),
+              bank: text(daten.bank),
+              iban,
+              erteiltAm: einwilligungen['voranmeldung.einwilligung.sepa']?.erteiltAm ?? null,
+            },
+          }
+        : {}),
+      ...(Object.keys(einwilligungen).length ? { einwilligungen } : {}),
     },
     anzeigename: anzeigenameAus(`${vorname} ${nachname}`),
     sechzehnAm: geburtsdatum ? sechzehnAus(geburtsdatum) : null,

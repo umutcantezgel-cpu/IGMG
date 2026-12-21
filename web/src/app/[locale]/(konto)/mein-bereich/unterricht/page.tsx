@@ -150,7 +150,6 @@ export default async function UnterrichtSeite() {
                   <Link
                     href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
                     prefetch={false}
-                    aria-label={t('gruppen.oeffnenAria', { gruppe: n })}
                     className="group flex w-full druck flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 text-tinte no-underline shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-tinte hover:shadow-s2"
                   >
                     <span className="flex items-start justify-between gap-3">
@@ -162,7 +161,11 @@ export default async function UnterrichtSeite() {
                         className="mt-3 size-5 text-gruen-700 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
                       />
                     </span>
-                    <span className="text-20 font-bold">{n}</span>
+                    {/* Name = sichtbarer Text mit Zusatz für Screenreader (WCAG 2.5.3: sichtbare Beschriftung im Namen) */}
+                    <span className="text-20 font-bold">
+                      <span className="sr-only">{t('gruppen.oeffnen')}: </span>
+                      {n}
+                    </span>
                     <span className="text-16 text-tinte-2">
                       {[wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ')}
                     </span>

@@ -42,7 +42,6 @@ export function KontoMenue({
         type="button"
         aria-expanded={offen}
         aria-controls={id}
-        aria-label={`${vorname}: ${label}`}
         onClick={() => setOffen((o) => !o)}
         className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md border border-gruen-700 bg-weiss py-1 pr-3 pl-1.5 text-18 font-bold whitespace-nowrap text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
       >
@@ -52,7 +51,9 @@ export function KontoMenue({
         >
           {initiale}
         </span>
+        {/* Name = sichtbarer Vorname plus Zusatz für Screenreader (WCAG 2.5.3), „Selin: Konto-Menü“ */}
         <span className="max-w-40 truncate">{vorname}</span>
+        <span className="sr-only">: {label}</span>
         <ChevronDown
           aria-hidden
           className={`size-4 shrink-0 transition-transform duration-(--dauer-rueckmeldung) motion-reduce:transition-none ${offen ? 'rotate-180' : ''}`}

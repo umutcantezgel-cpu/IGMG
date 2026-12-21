@@ -1,13 +1,15 @@
-import { Eye } from 'lucide-react';
+import { ArrowRight, Eye, Sheet } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { DarstellungWahl } from '@/components/verwaltung/lernen/DarstellungWahl';
 import {
   ansichtAktiv,
   ansichtInaktiv,
   ansichtLink,
   feldKlein,
+  karte,
   pilleGut,
   pilleNeutral,
   pilleWarnung,
@@ -33,9 +35,10 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
   if (!(await funktionAn('lernplattform'))) notFound();
   const sp = await searchParams;
   const filter = lernendeFilterSchema.parse({ status: sp.status, gruppe: sp.gruppe });
-  const [t, tg, liste, gruppen] = await Promise.all([
+  const [t, tg, ts, liste, gruppen] = await Promise.all([
     getTranslations('verwaltung.lernende'),
     getTranslations('verwaltung.shell'),
+    getTranslations('verwaltung.schuelertabelle.einstieg'),
     ladeLernendeListe(filter),
     ladeGruppenAuswahl(),
   ]);
@@ -70,7 +73,30 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
 
   return (
     <>
-      <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('einleitung')} />
+      <VerwaltungsKopf
+        titel={t('titel')}
+        kennung={tg('gruppe.inhalte')}
+        einleitung={t('einleitung')}
+        aktion={<DarstellungWahl aktiv="liste" />}
+      />
+      {/* Schülertabelle (ADR 0054): deutlicher Einstieg in die Arbeit wie mit der bisherigen Google-Tabelle */}
+      <section aria-labelledby="lernende-tabelle" className={cn(karte, 'border-gruen-700 bg-gruen-50 md:flex-row md:items-center')}>
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-gruen-700 text-weiss">
+          <Sheet className="size-7" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 id="lernende-tabelle" className="font-text text-20 font-bold tracking-normal">
+            {ts('titel')}
+          </h2>
+          <p className="text-16 text-tinte-2">{ts('text')}</p>
+        </div>
+        <Button asChild className="druck self-start md:self-center">
+          <NextLink href="/verwaltung/lernende/tabelle">
+            {ts('knopf')}
+            <ArrowRight aria-hidden />
+          </NextLink>
+        </Button>
+      </section>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <nav aria-label={t('ansichten')}>
           <ul className="flex flex-wrap gap-2">

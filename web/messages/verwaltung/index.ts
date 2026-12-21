@@ -43,6 +43,9 @@ import wissen from './wissen.json';
 import lernapp from './lernapp.json';
 import rundgang from './rundgang.json';
 import vorfuehrung from './vorfuehrung.json';
+// Schülertabelle und Lehrplan-Planer (ADR 0054)
+import schuelertabelle from './schuelertabelle.json';
+import planer from './planer.json';
 
 type Teil = Record<string, unknown>;
 
@@ -85,4 +88,6 @@ export const VERWALTUNG: Record<string, Teil> = {
   lernapp,
   rundgang,
   vorfuehrung,
+  schuelertabelle,
+  planer,
 };

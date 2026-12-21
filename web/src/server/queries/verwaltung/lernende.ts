@@ -3,9 +3,13 @@ import { and, asc, count, desc, eq, inArray, isNull, max, sql } from 'drizzle-or
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { entschluessele } from '@/lib/krypto';
+import { dublettenSchluessel } from '@/lib/lernen/import';
+import { kuerzel, zeileAus, type LehrkraftZeile, type NotizKurz, type SchuelerZeile } from '@/lib/lernen/tabelle';
 import type { LernendeDaten } from '@/lib/lernen/verwaltung';
 import type { Angemeldet } from '@/lib/rechte/pruefe';
+import { ladeGemeindeKonten } from './gemeinde-konten';
 
 /**
  * Abfragen der Verwaltung „Lernende“ (H-L02). Datensparsam (G-07): Die Liste zeigt nur Vorname + Initial, Gruppe und
@@ -97,7 +101,13 @@ export type LernendeDetail = {
   eingangId: string | null;
   /** Löschfrist nach dem Austritt (DSFA D-10), sonst null. */
   loeschenAb: Date | null;
+  /** Schülertabelle (ADR 0054): Mitgliedsnummer, Formular zurück, Tag der Abmeldung (Klartext ohne Personenbezug) */
+  mitgliedsnummer: string | null;
+  formularZurueckAm: string | null;
+  abgemeldetAm: string | null;
   daten: LernendeDaten;
+  /** Notizen der Verwaltung, älteste zuerst (entschlüsselt) */
+  notizen: { id: string; text: string; erstelltAm: Date; autorName: string | null }[];
   gruppen: { id: string; name: string; seit: string }[];
   eltern: {
     benutzerId: string;
@@ -156,7 +166,7 @@ export async function ladeLernendeDetail(id: string, leser: Angemeldet): Promise
   const [z0] = await db.select().from(l).where(eq(l.id, id));
   if (!z0) return null;
   const erteiler = db.$with('erteiler').as(db.select({ id: schema.user.id, name: schema.user.name }).from(schema.user));
-  const [gruppen, eltern, einladungen, einwilligungen, konto] = await Promise.all([
+  const [gruppen, eltern, einladungen, einwilligungen, konto, notizen] = await Promise.all([
     db
       .select({ id: schema.gruppe.id, name: schema.gruppe.name, seit: schema.gruppenMitglied.seit })
       .from(schema.gruppenMitglied)
@@ -223,6 +233,18 @@ export async function ladeLernendeDetail(id: string, leser: Angemeldet): Promise
           .where(eq(schema.user.id, z0.benutzerId))
           .groupBy(schema.user.id)
       : Promise.resolve([]),
+    db
+      .select({
+        id: schema.lernendeNotiz.id,
+        text: schema.lernendeNotiz.textVerschluesselt,
+        schluesselId: schema.lernendeNotiz.schluesselId,
+        erstelltAm: schema.lernendeNotiz.erstelltAm,
+        autorName: schema.user.name,
+      })
+      .from(schema.lernendeNotiz)
+      .leftJoin(schema.user, eq(schema.user.id, schema.lernendeNotiz.autorId))
+      .where(eq(schema.lernendeNotiz.lernendeId, id))
+      .orderBy(asc(schema.lernendeNotiz.erstelltAm)),
   ]);
   await protokolliere({ benutzerId: leser.benutzerId, aktion: 'lernende.gelesen', zielTyp: 'lernende', zielId: id });
   const jetzt = Date.now();
@@ -235,7 +257,16 @@ export async function ladeLernendeDetail(id: string, leser: Angemeldet): Promise
     aufgenommenVon: z0.aufgenommenVon,
     eingangId: z0.eingangId,
     loeschenAb: z0.loeschenAb,
+    mitgliedsnummer: z0.mitgliedsnummer,
+    formularZurueckAm: z0.formularZurueckAm,
+    abgemeldetAm: z0.abgemeldetAm,
     daten: entschluessele<LernendeDaten>(z0.datenVerschluesselt, z0.schluesselId),
+    notizen: notizen.map((n) => ({
+      id: n.id,
+      text: entschluessele<string>(n.text, n.schluesselId),
+      erstelltAm: n.erstelltAm,
+      autorName: n.autorName,
+    })),
     gruppen: gruppen.map((x) => ({ id: x.id, name: x.name.de, seit: x.seit })),
     eltern: eltern.map((x) => ({ ...x, gesperrt: x.gesperrtAm !== null })),
     einladungen: einladungen.map((x) => ({
@@ -296,5 +327,142 @@ export async function ladeLernendeFuerEinladung(
     anzeigename: x.anzeigename,
     ab16: x.sechzehnAm !== null && x.sechzehnAm <= heute,
     konto: x.benutzerId !== null,
+  }));
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Schülertabelle (ADR 0054)                                                                                             */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+const kopfSpalten = {
+  id: l.id,
+  datenVerschluesselt: l.datenVerschluesselt,
+  schluesselId: l.schluesselId,
+  status: l.status,
+  mitgliedsnummer: l.mitgliedsnummer,
+  formularZurueckAm: l.formularZurueckAm,
+  abgemeldetAm: l.abgemeldetAm,
+};
+
+/** Jüngste Notiz (entschlüsselt) und Anzahl der Notizen je Lernende – nur für die gegebenen IDs (null = alle). */
+async function notizenKurz(ids: string[] | null): Promise<Map<string, { letzte: NotizKurz | null; anzahl: number }>> {
+  const n = schema.lernendeNotiz;
+  const wo = ids ? inArray(n.lernendeId, ids) : undefined;
+  const [letzte, anzahl] = await Promise.all([
+    db
+      .selectDistinctOn([n.lernendeId], {
+        lernendeId: n.lernendeId,
+        text: n.textVerschluesselt,
+        schluesselId: n.schluesselId,
+        erstelltAm: n.erstelltAm,
+        autorName: schema.user.name,
+      })
+      .from(n)
+      .leftJoin(schema.user, eq(schema.user.id, n.autorId))
+      .where(wo)
+      .orderBy(n.lernendeId, desc(n.erstelltAm)),
+    db.select({ lernendeId: n.lernendeId, anzahl: count() }).from(n).where(wo).groupBy(n.lernendeId),
+  ]);
+  const ergebnis = new Map<string, { letzte: NotizKurz | null; anzahl: number }>();
+  for (const x of anzahl) ergebnis.set(x.lernendeId, { letzte: null, anzahl: x.anzahl });
+  for (const x of letzte)
+    ergebnis.set(x.lernendeId, {
+      anzahl: ergebnis.get(x.lernendeId)?.anzahl ?? 1,
+      letzte: { text: entschluessele<string>(x.text, x.schluesselId), am: berlinerDatum(x.erstelltAm), kuerzel: kuerzel(x.autorName) },
+    });
+  return ergebnis;
+}
+
+function ladeRoh(id?: string) {
+  return db
+    .select(kopfSpalten)
+    .from(l)
+    .where(id ? eq(l.id, id) : undefined)
+    .orderBy(asc(l.anzeigename));
+}
+
+function alsZeilen(
+  roh: Awaited<ReturnType<typeof ladeRoh>>,
+  notizen: Map<string, { letzte: NotizKurz | null; anzahl: number }>,
+  mitBeitrag: boolean,
+): SchuelerZeile[] {
+  return roh.map((x) =>
+    zeileAus(
+      x,
+      entschluessele<LernendeDaten>(x.datenVerschluesselt, x.schluesselId),
+      notizen.get(x.id) ?? { letzte: null, anzahl: 0 },
+      mitBeitrag,
+    ),
+  );
+}
+
+/**
+ * Alle Lernenden als Zeilen der Schülertabelle (entschlüsselt, auch Ausgetretene für den Reiter „Abgemeldet“). Schreibt
+ * genau einen Audit-Eintrag `lernende.tabelle_gelesen` mit der Anzahl (ohne Personendaten). Aufrufer prüfen vorher
+ * `lernende.lesen` und den Schalter `lernplattform`; `mitBeitrag` = Schalter `anmeldung_beitrag` (Gesundheit, SEPA).
+ */
+export async function ladeSchuelertabelle(leser: Angemeldet, mitBeitrag: boolean): Promise<SchuelerZeile[]> {
+  const [roh, notizen] = await Promise.all([ladeRoh(), notizenKurz(null)]);
+  await protokolliere({
+    benutzerId: leser.benutzerId,
+    aktion: 'lernende.tabelle_gelesen',
+    zielTyp: 'lernende',
+    details: { anzahl: roh.length },
+  });
+  return alsZeilen(roh, notizen, mitBeitrag);
+}
+
+/** Alle Zeilen für den Export – ohne eigenes Audit (der Route Handler schreibt `lernende.exportiert`). */
+export async function ladeSchuelerFuerExport(mitBeitrag: boolean): Promise<SchuelerZeile[]> {
+  const [roh, notizen] = await Promise.all([ladeRoh(), notizenKurz(null)]);
+  return alsZeilen(roh, notizen, mitBeitrag);
+}
+
+/** Eine Zeile nach dem Speichern (für die Antwort der Action; das Audit schreibt die Action). */
+export async function ladeSchuelerZeile(id: string, mitBeitrag: boolean): Promise<SchuelerZeile | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [roh, notizen] = await Promise.all([ladeRoh(id), notizenKurz([id])]);
+  return roh.length ? alsZeilen(roh, notizen, mitBeitrag)[0] : null;
+}
+
+/** Abgleich für den Import: Dubletten-Schlüssel (Vor-, Nachname, Geburtsdatum) und vergebene Mitgliedsnummern. */
+export async function ladeImportAbgleich(): Promise<{ vorhanden: Set<string>; nummern: Set<string> }> {
+  const roh = await db.select({ daten: l.datenVerschluesselt, schluesselId: l.schluesselId, nr: l.mitgliedsnummer }).from(l);
+  const vorhanden = new Set<string>();
+  const nummern = new Set<string>();
+  for (const x of roh) {
+    const d = entschluessele<LernendeDaten>(x.daten, x.schluesselId);
+    vorhanden.add(dublettenSchluessel(d.vorname ?? '', d.nachname ?? '', d.geburtsdatum ?? null));
+    if (x.nr) nummern.add(x.nr);
+  }
+  return { vorhanden, nummern };
+}
+
+/**
+ * Reiter „Lehrkräfte“ (Eğitimciler): Gemeinde-Konten mit der Rolle Lehrkraft und ihre Gruppen – nur lesen. Über
+ * `ladeGemeindeKonten` (Audit `gemeindekonto.gelesen`); Aufrufer prüfen `gemeindekonto.lesen` und den Schalter `konten`.
+ */
+export async function ladeLehrkraefteFuerTabelle(leser: Angemeldet): Promise<LehrkraftZeile[]> {
+  const konten = await ladeGemeindeKonten({ rolle: 'lehrkraft', zustand: 'alle' }, leser);
+  const ids = konten.map((k) => k.id);
+  const leitung = ids.length
+    ? await db
+        .select({
+          benutzerId: schema.gruppenLeitung.benutzerId,
+          id: schema.gruppe.id,
+          name: schema.gruppe.name,
+          rolle: schema.gruppenLeitung.rolle,
+        })
+        .from(schema.gruppenLeitung)
+        .innerJoin(schema.gruppe, eq(schema.gruppe.id, schema.gruppenLeitung.gruppeId))
+        .where(and(inArray(schema.gruppenLeitung.benutzerId, ids), eq(schema.gruppe.status, 'aktiv')))
+        .orderBy(asc(sql`${schema.gruppe.name}->>'de'`))
+    : [];
+  return konten.map((k) => ({
+    id: k.id,
+    name: k.name,
+    email: k.kennung,
+    gruppen: leitung.filter((g) => g.benutzerId === k.id).map((g) => ({ id: g.id, name: g.name.de, rolle: g.rolle })),
+    zugang: k.gesperrtAm ? 'gesperrt' : k.bestaetigt ? 'aktiv' : 'unbestaetigt',
   }));
 }

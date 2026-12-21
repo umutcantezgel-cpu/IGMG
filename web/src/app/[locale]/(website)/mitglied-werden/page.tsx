@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen, Calendar, Clock, Heart, Info, Mail, MessageSquare,
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FoerdermitgliedKasten } from '@/components/website/formulare/FoerdermitgliedKasten';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
@@ -63,7 +64,7 @@ export default async function MitgliedWerdenSeite() {
               <MessageSquare aria-hidden="true" className="size-7 shrink-0 text-gruen-700" />
               {t('formularTitel')}
             </h2>
-            <FormularInsel aktion={sendeMitgliedsantrag} ohneSkript={tf('ohneSkript')}>
+            <FormularInsel aktion={sendeMitgliedsantrag} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
               <MitgliedsantragFormular sprache={sprache} />
             </FormularInsel>
           </div>

@@ -5,31 +5,43 @@ import { getTranslations } from 'next-intl/server';
 import { VoranmeldungErfolg, VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
 import type { FormularAntwort } from '@/lib/formulare/ergebnis';
 import { zurueckOhneSkript } from '@/lib/formulare/ohne-skript';
-import { verarbeiteFormular, type GeplanteMail } from '@/lib/formulare/verarbeiten';
+import { verarbeiteFormular, type Einwilligung, type GeplanteMail } from '@/lib/formulare/verarbeiten';
 import { schrittMitFehler, wizardSchritt } from '@/lib/formulare/wizard';
+import { funktionAn } from '@/lib/funktionen';
 import { datumOhneWochentag } from '@/lib/i18n/format';
-import { VORANMELDUNG_SCHRITTE, voranmeldungSchema } from '@/lib/validierung/formulare/voranmeldung';
+import { BEISPIEL_IBANS } from '@/lib/lernen/schueler';
+import { voranmeldungSchemaFuer, voranmeldungSchritte } from '@/lib/validierung/formulare/voranmeldung';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kursIdFuerVoranmeldung } from '@/server/queries/kurse';
 
 type Sprache = 'de' | 'tr' | 'en';
 
 /**
- * Schüler-Voranmeldung (B05, ADR 0005, E-028). Schritte 1–3: nur prüfen und den nächsten Schritt rendern
- * (kein Speichern, keine Ratenbegrenzung, kein ALTCHA). Letzter Schritt: `verarbeiteFormular` mit zwei
- * Einwilligungen; Bestätigung an Elternteil 1, Benachrichtigung an die zuständigen Rollen (ohne Formulardaten).
+ * Schüler-Voranmeldung (B05, ADR 0005, E-028) und digitales Anmeldeformular (ADR 0054). Alle Schritte außer dem letzten:
+ * nur prüfen und den nächsten Schritt rendern (kein Speichern, keine Ratenbegrenzung, kein ALTCHA). Letzter Schritt:
+ * `verarbeiteFormular` mit den Einwilligungen (je Schlüssel der wörtlich angezeigte Text); Bestätigung an Elternteil 1,
+ * Benachrichtigung an die zuständigen Rollen (ohne Formulardaten).
+ * Mit Schalter `anmeldung_beitrag` sechs Schritte (Gesundheit, Beitrag per SEPA-Lastschrift, Einverständnis zur
+ * Anmeldung) – geprüft wird je Anfrage derselbe Schalter wie beim Bau der Seite. In der Vorführung (ADR 0052) nimmt das
+ * Schema nur die Beispiel-IBAN an; echte Bankverbindungen gehören nicht auf die Testadresse.
  * Gewünschter Kurs (F-44): das versteckte Feld `kurs` (Kurskennung aus „Für diesen Kurs voranmelden“) wird nur für
  * erlaubte Kurse übernommen und als `eingang.bezug_id` gespeichert – nicht in den verschlüsselten Formulardaten.
  */
 export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: FormData): Promise<FormularAntwort> {
   await zurueckOhneSkript();
   const sprache = (['de', 'tr', 'en'].includes(String(fd.get('sprache'))) ? fd.get('sprache') : 'de') as Sprache;
-  const stand = wizardSchritt(fd, voranmeldungSchema, VORANMELDUNG_SCHRITTE);
+  const beitrag = await funktionAn('anmeldung_beitrag');
+  const schema = voranmeldungSchemaFuer({ beitrag, nurIbans: vorfuehrung() ? BEISPIEL_IBANS : undefined });
+  const schritte = voranmeldungSchritte(beitrag);
+  const stand = wizardSchritt(fd, schema, schritte);
   if (stand.art === 'schritt') {
     return {
       status: stand.ergebnis ? 'fehler' : 'schritt',
       fehler: stand.ergebnis?.fehler,
       feldFehler: stand.ergebnis?.feldFehler,
-      ansicht: <VoranmeldungFormular sprache={sprache} schritt={stand.schritt} werte={stand.werte} ergebnis={stand.ergebnis} />,
+      ansicht: (
+        <VoranmeldungFormular sprache={sprache} beitrag={beitrag} schritt={stand.schritt} werte={stand.werte} ergebnis={stand.ergebnis} />
+      ),
     };
   }
   const [t, kursId] = await Promise.all([
@@ -39,13 +51,27 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
   const ergebnis = await verarbeiteFormular({
     art: 'voranmeldung',
     fd,
-    schema: voranmeldungSchema,
+    schema,
     sprache,
     bezugId: () => kursId,
-    einwilligungen: () => [
-      { schluessel: 'voranmeldung.einwilligung.kontakt', text: t('einwilligung.kontakt') },
-      { schluessel: 'voranmeldung.einwilligung.datenschutz', text: t('einwilligung.datenschutz') },
-    ],
+    // Nachweis je Erklärung: Schlüssel und genau der angezeigte Text (Textversion = SHA-256); Gesundheit nur, wenn erteilt
+    einwilligungen: (d) => {
+      const liste: Einwilligung[] = [
+        { schluessel: 'voranmeldung.einwilligung.kontakt', text: t('einwilligung.kontakt') },
+        { schluessel: 'voranmeldung.einwilligung.datenschutz', text: t('einwilligung.datenschutz') },
+      ];
+      if (d.einwilligungAnmeldung === 'ja')
+        liste.push({ schluessel: 'voranmeldung.einwilligung.anmeldung', text: t('einwilligung.anmeldung') });
+      // Das Mandat besteht aus der Erklärung und dem Hinweis darüber (Rückforderung binnen acht Wochen): beides im Nachweis
+      if (d.einwilligungSepa === 'ja')
+        liste.push({
+          schluessel: 'voranmeldung.einwilligung.sepa',
+          text: `${t('einwilligung.sepa')}\n${t('hinweisMandat')}`,
+        });
+      if (d.einwilligungGesundheit === 'ja')
+        liste.push({ schluessel: 'voranmeldung.einwilligung.gesundheit', text: t('einwilligung.gesundheit') });
+      return liste;
+    },
     mails: (d): GeplanteMail[] => [
       {
         an: d.eltern1Email,
@@ -66,7 +92,8 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
     ansicht: (
       <VoranmeldungFormular
         sprache={sprache}
-        schritt={schrittMitFehler(fehler.feldFehler, VORANMELDUNG_SCHRITTE)}
+        beitrag={beitrag}
+        schritt={schrittMitFehler(fehler.feldFehler, schritte)}
         werte={fehler.werte}
         ergebnis={fehler}
         altchaSchluessel={randomUUID()}

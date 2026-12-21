@@ -51,11 +51,15 @@ docs/deploy/VERCEL.md 2.1, docs/BETRIEB.md 6a, docs/GO-LIVE.md G1.
    FUNKTION_CHAT=an
    FUNKTION_HATIM=an
    FUNKTION_NEWSLETTER=an
+   FUNKTION_ANMELDUNG_BEITRAG=an  # Anmeldeformular in sechs Schritten mit SEPA-Beitrag (ADR 0054; Produktion aus): formular-voranmeldung.spec.ts, lernkette.spec.ts
    FUNKTION_LERNAPP=an        # Lern-App (ADR 0035; in der Produktion an seit 21.10.2026, L3-E12b): tests/e2e/lernapp/*.spec.ts
    FUNKTION_LERNAPP_SYNC=an   # Abgleich mit Konto (Produktion aus bis LM-08): tests/e2e/lernapp/zwei-geraete.spec.ts
    FUNKTION_LERNAPP_GRUPPEN=an    # Zuweisungen, Gruppenziel, Schreibabgaben (Produktion aus bis LM-08): tests/e2e/lernapp/gruppe.spec.ts (mit Korrekturweg)
    FUNKTION_LERNAPP_RANGLISTE=an  # Bestenliste ab 16 (Produktion aus bis LM-10): tests/e2e/lernapp/gruppe.spec.ts
    ```
+
+   Die Specs der Voranmeldung erkennen den Schalter `anmeldung_beitrag` an „Schritt 1 von 6“; ohne
+   `FUNKTION_ANMELDUNG_BEITRAG=an` prüfen sie den bisherigen Weg in vier Schritten (den Bau dafür ohne die Zeile wiederholen).
 
    Spracherkennung (`lernapp_sprechen`) ist seit 27.10.2026 in der Produktion standardmäßig an (`_lernapp/ENTSCHEIDUNGEN.md`
    L3-E23) und braucht keine eigene Zeile; die Specs lesen den Schalter wie der Bau (`entscheide`, Umgebung vor Standard).

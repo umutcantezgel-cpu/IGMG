@@ -74,6 +74,8 @@ export const AKTIONEN = [
   'lernende.lesen',
   'lernende.bearbeiten',
   'lernende.aufnehmen',
+  // Schülertabelle (ADR 0054): volle IBAN des SEPA-Mandats ansehen (sonst nur maskiert), jeder Abruf im Audit
+  'lernende.bankdaten.lesen',
   'lehrplan.bearbeiten',
   'gemeindekonto.lesen',
   'gemeindekonto.bearbeiten',
@@ -222,6 +224,7 @@ export const MATRIX: Record<Rolle, ReadonlySet<Aktion>> = {
     'lernende.lesen',
     'lernende.bearbeiten',
     'lernende.aufnehmen',
+    'lernende.bankdaten.lesen',
     'lehrplan.bearbeiten',
     'gemeindekonto.lesen',
     'gemeindekonto.bearbeiten',

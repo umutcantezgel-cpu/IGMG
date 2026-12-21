@@ -32,6 +32,7 @@ import { morphStil } from '@/components/website/morph';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFormular';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { Link } from '@/i18n/link';
@@ -443,7 +444,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                 ) : null}
                 {/* Immer an derselben Stelle (E-028): Nimmt die Anmeldung den letzten Platz, rendert die Action die Seite
                     als „ausgebucht“ neu – die Insel bleibt erhalten und zeigt weiter die Erfolgsmeldung. */}
-                <FormularInsel aktion={meldeAn} ohneSkript={tf('ohneSkript')}>
+                <FormularInsel aktion={meldeAn} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
                   {anmeldbar ? <AnmeldeFormular veranstaltungId={v.id} sprache={sprache} verfuegbar={verfuegbar} /> : null}
                 </FormularInsel>
               </>

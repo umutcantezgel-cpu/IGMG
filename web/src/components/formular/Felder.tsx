@@ -91,8 +91,16 @@ export function FeldBereich({
   zeilen = 5,
   maxLaenge,
   platzhalter,
+  vertraulich = false,
   ...b
-}: Basis & { wert?: string; zeilen?: number; maxLaenge?: number; platzhalter?: string }) {
+}: Basis & {
+  wert?: string;
+  zeilen?: number;
+  maxLaenge?: number;
+  platzhalter?: string;
+  /** Rechtschreibprüfung aus: Manche Browser senden den Text dafür an ihren Anbieter (z. B. Gesundheitsangaben) */
+  vertraulich?: boolean;
+}) {
   return (
     <Rahmen
       {...b}
@@ -105,6 +113,7 @@ export function FeldBereich({
           required={Boolean(b.pflicht)}
           maxLength={maxLaenge}
           placeholder={platzhalter}
+          spellCheck={vertraulich ? false : undefined}
           className={cn(EINGABE, 'py-2.5')}
         />
       )}
@@ -181,7 +190,8 @@ export function FeldEinwilligung({
   );
 }
 
-type Option = { wert: string; label: string; beschreibung?: string };
+/** `zusatz`: kurze Angabe als Marke unter der Beschreibung, z. B. der Monatsbeitrag einer Klasse („25 € monatlich“). */
+type Option = { wert: string; label: string; beschreibung?: string; zusatz?: string };
 
 /**
  * Auswahl als Karten (FormWizard.dc.html: Radio und Mehrfachauswahl): `fieldset` mit `legend`, gewählte Karte grün
@@ -251,6 +261,11 @@ export function FeldOptionen({
             <span className="flex flex-col leading-snug">
               <strong>{o.label}</strong>
               {o.beschreibung ? <span className="text-16 text-tinte-2">{o.beschreibung}</span> : null}
+              {o.zusatz ? (
+                <span className="mt-1.5 self-start rounded-pill border border-gruen-700 bg-weiss px-2.5 text-16 font-bold text-gruen-800">
+                  {o.zusatz}
+                </span>
+              ) : null}
             </span>
           </label>
         ))}

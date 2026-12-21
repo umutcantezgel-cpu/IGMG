@@ -16,9 +16,10 @@
 // Gruppen- und Elternkanal und einer offenen Meldung. Nur Platzhalter- bzw. offensichtliche Beispielnamen.
 import { randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
-import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
 import kinderTexte from '../messages/bereiche/kinder.json';
 import konto from '../messages/bereiche/konto.json';
+import voranmeldungTexte from '../messages/bereiche/voranmeldung.json';
 import { auth } from '../src/lib/auth/server';
 import { kanaeleDerGruppe, meldeNachricht } from '../src/lib/chat/dienst';
 import { holeDb, schema } from '../src/lib/db';
@@ -26,9 +27,11 @@ import { berlinerDatum } from '../src/lib/gebetszeiten/naechstes';
 import { KONTO_EINWILLIGUNG_VERSION, textVersion } from '../src/lib/konto/einwilligung';
 import { legeKinderkontoAn } from '../src/lib/konto/kinderkonto';
 import { anzeigenameAus } from '../src/lib/konto/regeln';
-import { verschluessele } from '../src/lib/krypto';
+import { sha256, verschluessele } from '../src/lib/krypto';
 import { erzeugeTermine } from '../src/lib/lernen/dienst';
+import { BEISPIEL_IBANS } from '../src/lib/lernen/schueler';
 import { tagPlus } from '../src/lib/lernen/termine';
+import { type EinwilligungNachweis, type LernendeDaten, sechzehnAus } from '../src/lib/lernen/verwaltung';
 import { betriebsart } from '../src/lib/umgebung';
 import { vorfuehrung } from '../src/lib/vorfuehrung/modus';
 
@@ -285,6 +288,407 @@ async function beispielgruppe(o: {
   return g.id;
 }
 
+/**
+ * Schülertabelle (ADR 0054): ausgedachte Schülerinnen und Schüler, damit Reiter, Zähler, Filter, Notizen und Import in der
+ * Vorführung etwas zeigen. Nachnamen sind Wörter für „Beispiel“ (Örnek, Deneme, Muster, Probe), Telefonnummern beginnen mit
+ * 0000 (gibt es nicht), die IBAN ist das Beispiel der Bundesbank. Nur ohne --praefix (Vorführung, lokale Entwicklung) und
+ * nur einmal (erkannt an der ersten Mitgliedsnummer).
+ */
+type Beispielschueler = {
+  vorname: string;
+  nachname: string;
+  geschlecht: 'maennlich' | 'weiblich';
+  klasse: 'kindergarten' | 'vorbereitung' | 'grundkurs' | 'oo';
+  /** Alter in ganzen Jahren heute; Geburtstag streut über das Jahr. */
+  alter: number;
+  mutter: string;
+  vater: string;
+  zurueck: boolean;
+  sepa: boolean;
+  gesundheit?: string;
+  notiz?: string;
+  abgemeldet?: boolean;
+};
+
+const BEISPIELSCHUELER: Beispielschueler[] = [
+  {
+    vorname: 'Elif',
+    nachname: 'Örnek',
+    geschlecht: 'weiblich',
+    klasse: 'kindergarten',
+    alter: 5,
+    mutter: 'Ayşe Örnek',
+    vater: 'Mehmet Örnek',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Ali',
+    nachname: 'Örnek',
+    geschlecht: 'maennlich',
+    klasse: 'vorbereitung',
+    alter: 8,
+    mutter: 'Ayşe Örnek',
+    vater: 'Mehmet Örnek',
+    zurueck: true,
+    sepa: true,
+    notiz: '[Beispiel] Geschwister in der Kindergarten-Gruppe',
+  },
+  {
+    vorname: 'Zehra',
+    nachname: 'Deneme',
+    geschlecht: 'weiblich',
+    klasse: 'grundkurs',
+    alter: 11,
+    mutter: 'Fatma Deneme',
+    vater: 'Hasan Deneme',
+    zurueck: true,
+    sepa: true,
+    gesundheit: '[Beispiel] Erdnussallergie – Notfallset in der Tasche',
+  },
+  {
+    vorname: 'Ömer',
+    nachname: 'Deneme',
+    geschlecht: 'maennlich',
+    klasse: 'oo',
+    alter: 14,
+    mutter: 'Fatma Deneme',
+    vater: 'Hasan Deneme',
+    zurueck: true,
+    sepa: true,
+    notiz: '[Beispiel] In OÖ gewechselt',
+  },
+  {
+    vorname: 'Mina',
+    nachname: 'Muster',
+    geschlecht: 'weiblich',
+    klasse: 'vorbereitung',
+    alter: 7,
+    mutter: 'Leyla Muster',
+    vater: 'Kemal Muster',
+    zurueck: false,
+    sepa: false,
+    notiz: '[Beispiel] Formular mitgegeben',
+  },
+  {
+    vorname: 'Yusuf',
+    nachname: 'Muster',
+    geschlecht: 'maennlich',
+    klasse: 'grundkurs',
+    alter: 10,
+    mutter: 'Leyla Muster',
+    vater: 'Kemal Muster',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Hira',
+    nachname: 'Probe',
+    geschlecht: 'weiblich',
+    klasse: 'kindergarten',
+    alter: 4,
+    mutter: 'Esra Probe',
+    vater: 'Murat Probe',
+    zurueck: true,
+    sepa: true,
+    gesundheit: '[Beispiel] Laktoseintoleranz',
+  },
+  {
+    vorname: 'Emir',
+    nachname: 'Probe',
+    geschlecht: 'maennlich',
+    klasse: 'kindergarten',
+    alter: 6,
+    mutter: 'Esra Probe',
+    vater: 'Murat Probe',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Meryem',
+    nachname: 'Örnek',
+    geschlecht: 'weiblich',
+    klasse: 'grundkurs',
+    alter: 12,
+    mutter: 'Hülya Örnek',
+    vater: 'Osman Örnek',
+    zurueck: true,
+    sepa: false,
+  },
+  {
+    vorname: 'Bilal',
+    nachname: 'Örnek',
+    geschlecht: 'maennlich',
+    klasse: 'vorbereitung',
+    alter: 9,
+    mutter: 'Hülya Örnek',
+    vater: 'Osman Örnek',
+    zurueck: false,
+    sepa: false,
+  },
+  {
+    vorname: 'Ela',
+    nachname: 'Deneme',
+    geschlecht: 'weiblich',
+    klasse: 'oo',
+    alter: 15,
+    mutter: 'Sevgi Deneme',
+    vater: 'Ibrahim Deneme',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Kerem',
+    nachname: 'Deneme',
+    geschlecht: 'maennlich',
+    klasse: 'grundkurs',
+    alter: 11,
+    mutter: 'Sevgi Deneme',
+    vater: 'Ibrahim Deneme',
+    zurueck: true,
+    sepa: true,
+    gesundheit: '[Beispiel] Asthma – Spray dabei',
+  },
+  {
+    vorname: 'Nisa',
+    nachname: 'Muster',
+    geschlecht: 'weiblich',
+    klasse: 'vorbereitung',
+    alter: 8,
+    mutter: 'Derya Muster',
+    vater: 'Selim Muster',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Hamza',
+    nachname: 'Muster',
+    geschlecht: 'maennlich',
+    klasse: 'oo',
+    alter: 13,
+    mutter: 'Derya Muster',
+    vater: 'Selim Muster',
+    zurueck: true,
+    sepa: false,
+    notiz: '[Beispiel] Eltern zurückgerufen, Termin vereinbart',
+  },
+  {
+    vorname: 'Azra',
+    nachname: 'Probe',
+    geschlecht: 'weiblich',
+    klasse: 'grundkurs',
+    alter: 10,
+    mutter: 'Gül Probe',
+    vater: 'Ahmet Probe',
+    zurueck: false,
+    sepa: false,
+  },
+  {
+    vorname: 'Taha',
+    nachname: 'Probe',
+    geschlecht: 'maennlich',
+    klasse: 'vorbereitung',
+    alter: 7,
+    mutter: 'Gül Probe',
+    vater: 'Ahmet Probe',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Ecrin',
+    nachname: 'Örnek',
+    geschlecht: 'weiblich',
+    klasse: 'kindergarten',
+    alter: 5,
+    mutter: 'Merve Örnek',
+    vater: 'Yasin Örnek',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Enes',
+    nachname: 'Örnek',
+    geschlecht: 'maennlich',
+    klasse: 'grundkurs',
+    alter: 12,
+    mutter: 'Merve Örnek',
+    vater: 'Yasin Örnek',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Sude',
+    nachname: 'Deneme',
+    geschlecht: 'weiblich',
+    klasse: 'vorbereitung',
+    alter: 9,
+    mutter: 'Zeliha Deneme',
+    vater: 'Halil Deneme',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Furkan',
+    nachname: 'Deneme',
+    geschlecht: 'maennlich',
+    klasse: 'oo',
+    alter: 14,
+    mutter: 'Zeliha Deneme',
+    vater: 'Halil Deneme',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Rabia',
+    nachname: 'Muster',
+    geschlecht: 'weiblich',
+    klasse: 'oo',
+    alter: 13,
+    mutter: 'Nur Muster',
+    vater: 'Erkan Muster',
+    zurueck: true,
+    sepa: true,
+  },
+  {
+    vorname: 'Eymen',
+    nachname: 'Muster',
+    geschlecht: 'maennlich',
+    klasse: 'grundkurs',
+    alter: 11,
+    mutter: 'Nur Muster',
+    vater: 'Erkan Muster',
+    zurueck: true,
+    sepa: false,
+    abgemeldet: true,
+    notiz: '[Beispiel] Abgemeldet – Umzug',
+  },
+];
+
+/** Tage seit der Abmeldung der abgemeldeten Beispielschüler (Abmeldetag = heute minus diese Zahl). */
+const ABGEMELDET_VOR_TAGEN = 5;
+
+/**
+ * Einwilligungen der Anmeldung im Format der Aufnahme (Schlüssel → Zeitpunkt, Textversion, Sprache): Textversion wie im
+ * Eingang der SHA-256 des deutschen Wortlauts aus `messages/bereiche/voranmeldung.json`.
+ */
+function beispielEinwilligungen(erteiltAm: string, s: Beispielschueler): Record<string, EinwilligungNachweis> {
+  const texte = voranmeldungTexte.de.voranmeldung.einwilligung;
+  const nachweis = (text: string): EinwilligungNachweis => ({ erteiltAm, textVersion: sha256(text), sprache: 'de' });
+  return {
+    'voranmeldung.einwilligung.kontakt': nachweis(texte.kontakt),
+    'voranmeldung.einwilligung.datenschutz': nachweis(texte.datenschutz),
+    'voranmeldung.einwilligung.anmeldung': nachweis(texte.anmeldung),
+    ...(s.sepa ? { 'voranmeldung.einwilligung.sepa': nachweis(texte.sepa) } : {}),
+    ...(s.gesundheit ? { 'voranmeldung.einwilligung.gesundheit': nachweis(texte.gesundheit) } : {}),
+  };
+}
+
+async function schuelertabelle(autorId: string) {
+  const [schon] = await db.select({ id: schema.lernende.id }).from(schema.lernende).where(eq(schema.lernende.mitgliedsnummer, 'BSP-101'));
+  if (schon) return 0;
+  const zeitpunkt = (tage: number) => new Date(Date.now() + tage * 86_400_000);
+  const zweistellig = (n: number) => String(n).padStart(2, '0');
+  for (const [i, s] of BEISPIELSCHUELER.entries()) {
+    // Monat und Tag streuen (immer gültige Kalendertage, höchstens der 27.); das Jahr so, dass das Kind heute genau
+    // `alter` Jahre alt ist: Geburtstag in diesem Jahr schon gewesen (Monat/Tag nicht nach heute) → jahr - alter
+    const monatTag = `${zweistellig((i % 12) + 1)}-${zweistellig(((i * 7) % 27) + 1)}`;
+    const geburtsjahr = monatTag <= heute.slice(5) ? jahr - s.alter : jahr - s.alter - 1;
+    const geburtsdatum = `${geburtsjahr}-${monatTag}`;
+    const telefon = (n: number) => `0000 ${String(100_000 + i * 10 + n)}`;
+    const eingetragen = zeitpunkt(-60 + i).toISOString();
+    const daten: LernendeDaten = {
+      vorname: s.vorname,
+      nachname: s.nachname,
+      geburtsdatum,
+      geschlecht: s.geschlecht,
+      strasse: '[Beispielstraße 1]',
+      plz: '00000',
+      ort: '[Beispielort]',
+      klasse: s.klasse,
+      eltern: [
+        { name: s.mutter, telefon: telefon(1), rolle: 'mutter', quelle: 'verwaltung' },
+        { name: s.vater, telefon: telefon(2), rolle: 'vater', quelle: 'verwaltung' },
+      ],
+      gesundheit: s.gesundheit ?? null,
+      sepa: s.sepa ? { kontoinhaber: s.mutter, bank: '[Beispielbank]', iban: BEISPIEL_IBANS[0], erteiltAm: eingetragen } : null,
+      einwilligungen: beispielEinwilligungen(eingetragen, s),
+    };
+    const paket = verschluessele(daten);
+    const [z] = await db
+      .insert(schema.lernende)
+      .values({
+        datenVerschluesselt: paket.daten,
+        schluesselId: paket.schluesselId,
+        anzeigename: anzeigenameAus(`${s.vorname} ${s.nachname}`),
+        sechzehnAm: sechzehnAus(geburtsdatum),
+        aufgenommenVon: 'beispielkonten',
+        // Aufnahme vor allem anderen (Formular zurück, Notizen, Abmeldung)
+        aufgenommenAm: new Date(eingetragen),
+        mitgliedsnummer: `BSP-${101 + i}`,
+        formularZurueckAm: s.zurueck ? tagPlus(heute, -40 + i) : null,
+        status: s.abgemeldet ? 'beendet' : 'aktiv',
+        abgemeldetAm: s.abgemeldet ? tagPlus(heute, -ABGEMELDET_VOR_TAGEN) : null,
+        // Löschfrist wie beim Austritt in der Verwaltung: zwölf Monate nach der Abmeldung
+        loeschenAb: s.abgemeldet ? zeitpunkt(360) : null,
+      })
+      .returning({ id: schema.lernende.id });
+    if (s.notiz) {
+      const v = verschluessele(s.notiz);
+      // Alle Notizen in der Vergangenheit (nach der Aufnahme, 30 bis 9 Tage alt); die Notiz zur Abmeldung einen Tag nach
+      // dem Abmeldetag
+      const erstelltAm = s.abgemeldet ? zeitpunkt(-ABGEMELDET_VOR_TAGEN + 1) : zeitpunkt(-30 + i);
+      await db
+        .insert(schema.lernendeNotiz)
+        .values({ lernendeId: z.id, textVerschluesselt: v.daten, schluesselId: v.schluesselId, autorId, erstelltAm });
+    }
+  }
+  return BEISPIELSCHUELER.length;
+}
+
+/**
+ * Lehrplan-Planer (ADR 0054): die nächsten Termine der Beispielgruppe bekommen die Elifbe-Stufen ab 3 (Stufen 1–2 sind
+ * laut Beispiel-Fortschritt geschafft), der erste zusätzlich ein freies Thema. Nur ohne --praefix und nur, solange die
+ * Gruppe noch keinen Plan hat.
+ */
+async function beispielplan(gruppeId: string) {
+  const termine = await db
+    .select({ id: schema.unterrichtstermin.id })
+    .from(schema.unterrichtstermin)
+    .where(
+      and(
+        eq(schema.unterrichtstermin.gruppeId, gruppeId),
+        gte(schema.unterrichtstermin.datum, heute),
+        eq(schema.unterrichtstermin.ausgefallen, false),
+      ),
+    )
+    .orderBy(asc(schema.unterrichtstermin.datum), asc(schema.unterrichtstermin.beginn));
+  if (!termine.length) return 0;
+  const [geplant] = await db
+    .select({ terminId: schema.unterrichtsplan.terminId })
+    .from(schema.unterrichtsplan)
+    .where(
+      inArray(
+        schema.unterrichtsplan.terminId,
+        termine.map((t) => t.id),
+      ),
+    )
+    .limit(1);
+  if (geplant) return 0;
+  const stufen = await db
+    .select({ id: schema.lehrplanStufe.id, reihenfolge: schema.lehrplanStufe.reihenfolge })
+    .from(schema.lehrplanStufe)
+    .where(eq(schema.lehrplanStufe.kursart, 'elifbe'))
+    .orderBy(asc(schema.lehrplanStufe.reihenfolge));
+  const offen = stufen.filter((s) => s.reihenfolge >= 3).slice(0, 4);
+  const werte = offen.flatMap((s, i) => (termine[i] ? [{ terminId: termine[i].id, stufeId: s.id, position: 0 }] : []));
+  if (werte.length) await db.insert(schema.unterrichtsplan).values(werte).onConflictDoNothing();
+  await db
+    .update(schema.unterrichtstermin)
+    .set({ thema: '[Beispiel] Wiederholung und neue Buchstaben' })
+    .where(eq(schema.unterrichtstermin.id, termine[0].id));
+  return werte.length;
+}
+
 async function main() {
   if (values.neu) await loesche();
   const gemeinde = await erwachsen('gemeinde', 'Amira Beispiel', ['gemeinde']);
@@ -322,6 +726,9 @@ async function main() {
     zeynep: { lernendeId: zeynep.id, benutzerId: kind2.id },
     yunus: yunus.id,
   });
+  // Schülertabelle und Planer nur ohne Präfix (Vorführung, lokal) – E2E-Läufe mit eigenem Präfix bleiben schlank
+  const schueler = praefix ? 0 : await schuelertabelle(lehrkraft.id);
+  const geplant = praefix ? 0 : await beispielplan(gruppeId);
 
   const ergebnis = {
     gemeinde: { email: gemeinde.email, passwort: gemeinde.passwort },
@@ -352,6 +759,7 @@ async function main() {
     console.log(`  ${art.padEnd(10)} ${name.padEnd(36)} ${z.passwort ?? '(vorhanden, Passwort unverändert)'}`);
   }
   console.log(`Beispielgruppe: ${GRUPPE.de} (${gruppeId})`);
+  if (schueler || geplant) console.log(`Schülertabelle: ${schueler} Beispiel-Lernende neu, Planer: ${geplant} Stufen eingeplant`);
   console.log('Lehrkraft und Aufsicht: beim ersten Anmelden ist die Einrichtung des zweiten Faktors Pflicht.');
 }
 

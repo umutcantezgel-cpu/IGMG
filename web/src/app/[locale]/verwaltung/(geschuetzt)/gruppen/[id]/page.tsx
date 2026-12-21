@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarPlus, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, CalendarRange, UserMinus, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -40,7 +40,7 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
   if (!g) notFound();
   const bearbeiten = darf(a.rollen, 'gruppe.bearbeiten');
   const mitgliederSehen = darf(a.rollen, 'lernende.lesen');
-  const [t, tl, tg, kurse, lehrkraefte, auswahl, chatFunktion] = await Promise.all([
+  const [t, tl, tg, kurse, lehrkraefte, auswahl, chatFunktion, tp] = await Promise.all([
     getTranslations('verwaltung.gruppen'),
     getTranslations('verwaltung.lernen'),
     getTranslations('verwaltung.shell'),
@@ -48,6 +48,7 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
     bearbeiten ? ladeLeitungsAuswahl(g.id) : Promise.resolve([]),
     bearbeiten && mitgliederSehen ? ladeMitgliedsAuswahl(g.id) : Promise.resolve([]),
     funktionAn('chat'),
+    getTranslations('verwaltung.planer'),
   ]);
   const heute = berlinerDatum(new Date());
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
@@ -183,6 +184,14 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
               ))}
             </ul>
           ) : null}
+          {/* Lehrplan-Planer (ADR 0054): Stufen auf die Termine dieser Gruppe ziehen */}
+          <NextLink
+            href={`/verwaltung/lehrplan/planer?gruppe=${g.id}`}
+            className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+          >
+            <CalendarRange aria-hidden className="size-5" />
+            {tp(darf(a.rollen, 'lehrplan.bearbeiten') ? 'einstieg.gruppe' : 'einstieg.gruppeAnsehen')}
+          </NextLink>
           {bearbeiten ? (
             g.wochentage.length ? (
               <form action={termineAnlegen} className="flex flex-col gap-3 border-t border-linie pt-4">

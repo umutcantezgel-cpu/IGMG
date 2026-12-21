@@ -74,7 +74,8 @@
       "ja": "Ja",
       "nein": "Nein",
       "leer": "–",
-      "kurs": "Gewünschter Kurs"
+      "kurs": "Gewünschter Kurs",
+      "ibanGekuerzt": "Die IBAN steht hier nur gekürzt; Bankdaten und Gesundheitsangaben sind auch im Export nicht enthalten."
     },
     "felder": {
       "veranstaltungsanmeldung": {
@@ -95,16 +96,25 @@
         "strasse": "Straße & Hausnummer",
         "plz": "Postleitzahl",
         "ort": "Stadt/Ort",
+        "eltern1Rolle": "Elternteil 1: Rolle",
         "eltern1Name": "Elternteil 1: Name",
         "eltern1Telefon": "Elternteil 1: Telefon",
         "eltern1Email": "Elternteil 1: E-Mail",
+        "eltern2Rolle": "Elternteil 2: Rolle",
         "eltern2Name": "Elternteil 2: Name",
         "eltern2Telefon": "Elternteil 2: Telefon",
         "eltern2Email": "Elternteil 2: E-Mail",
+        "gesundheit": "Allergien, chronische Erkrankungen",
+        "einwilligungGesundheit": "Einwilligung Gesundheitsangaben (Art. 9 DSGVO)",
+        "kontoinhaber": "Kontoinhaber/in",
+        "bank": "Name der Bank",
+        "iban": "IBAN (gekürzt)",
+        "einwilligungSepa": "SEPA-Lastschriftmandat",
         "geschwister": "Geschwisterkinder",
         "ausgefuelltVon": "Ausgefüllt von",
         "einwilligungKontakt": "Einverständnis Kontaktaufnahme",
         "einwilligungDatenschutz": "Zustimmung Datenschutz",
+        "einwilligungAnmeldung": "Einverständnis zur Anmeldung",
         "sprache": "Sprache"
       },
       "kontakt": {
@@ -156,6 +166,16 @@
         "kindergarten": "Kindergarten (4,5–5 Jahre)",
         "vorbereitung": "Vorbereitungs-Klasse (6–9 Jahre)",
         "grundkurs": "Grundkurs (ab 10 Jahre)"
+      },
+      "eltern1Rolle": {
+        "mutter": "Mutter",
+        "vater": "Vater",
+        "sorgeberechtigt": "Andere sorgeberechtigte Person"
+      },
+      "eltern2Rolle": {
+        "mutter": "Mutter",
+        "vater": "Vater",
+        "sorgeberechtigt": "Andere sorgeberechtigte Person"
       },
       "geschlecht": {
         "maennlich": "Männlich",

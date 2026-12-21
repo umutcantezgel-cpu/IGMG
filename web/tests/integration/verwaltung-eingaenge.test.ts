@@ -337,6 +337,44 @@ describe('Export und Einstellungen', () => {
     expect((await exportGET(new Request('http://localhost/verwaltung/eingaenge/export'))).status).toBe(403);
   });
 
+  it('Export der Voranmeldung (ADR 0054): nie Bankdaten oder Gesundheitsangaben – nur „sepa“ ja/nein; Detail zeigt sie', async () => {
+    const mitBeitrag = await eingang('voranmeldung', {
+      vorname: 'Testkind',
+      eltern1Rolle: 'mutter',
+      kontoinhaber: 'Testperson Kontoinhaber',
+      bank: 'Testbank Beispiel',
+      iban: 'DE02120300000000202051',
+      einwilligungSepa: 'ja',
+      gesundheit: 'Testangabe Gesundheit',
+      einwilligungGesundheit: 'ja',
+    });
+    const a = await als([{ rolle: 'bildung' }]);
+    const verboten = ['iban', 'kontoinhaber', 'bank', 'gesundheit', 'einwilligungGesundheit'];
+    const csv = await (await exportGET(new Request(`http://localhost/verwaltung/eingaenge/export?format=csv&id=${mitBeitrag}`))).text();
+    const kopf = csv
+      .split('\r\n')[0]
+      .split(';')
+      .map((s) => s.replaceAll('"', ''));
+    for (const k of verboten) expect(kopf).not.toContain(k);
+    expect(kopf).toContain('sepa');
+    expect(kopf).toContain('eltern1Rolle');
+    for (const w of ['202051', 'Testperson Kontoinhaber', 'Testbank Beispiel', 'Testangabe Gesundheit']) expect(csv).not.toContain(w);
+    const json = await (await exportGET(new Request(`http://localhost/verwaltung/eingaenge/export?format=json&id=${mitBeitrag}`))).text();
+    const [zeile] = JSON.parse(json) as Record<string, unknown>[];
+    for (const k of verboten) expect(JSON.stringify(zeile)).not.toContain(`"${k}"`);
+    expect(JSON.stringify(zeile)).toContain('"sepa":"ja"');
+    for (const w of ['202051', 'Testperson Kontoinhaber', 'Testbank Beispiel', 'Testangabe Gesundheit']) expect(json).not.toContain(w);
+    // Ganzer Export (alle Voranmeldungen) ebenso
+    const alle = await (await exportGET(new Request('http://localhost/verwaltung/eingaenge/export?format=csv&art=voranmeldung'))).text();
+    for (const w of ['202051', 'Testangabe Gesundheit']) expect(alle).not.toContain(w);
+    // Das Detail (mit Abruf-Audit) enthält die Angaben weiterhin – dort zeigt die Seite die IBAN gekürzt
+    expect((await q.ladeEingangDetail(mitBeitrag, a))?.daten).toMatchObject({
+      iban: 'DE02120300000000202051',
+      gesundheit: 'Testangabe Gesundheit',
+    });
+    await db.delete(schema.eingang).where(eq(schema.eingang.id, mitBeitrag));
+  });
+
   it('Löschfristen speichern: nur mit Recht, Werte geprüft, Audit; Abschluss nutzt die neue Frist', async () => {
     await als([{ rolle: 'bildung' }]);
     expect(await speichereLoeschfristen({}, formular({ voranmeldung: '90' }))).toEqual({ fehler: 'keinRecht' });

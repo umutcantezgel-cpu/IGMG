@@ -17,6 +17,8 @@ export const FUNKTIONEN = [
   'newsletter',
   'hadith_gesamt',
   'ramadan_vorschau',
+  // Anmeldung wie das Papierformular (ADR 0054): Kursbeitrag mit SEPA-Lastschriftmandat und Gesundheitsangaben
+  'anmeldung_beitrag',
   // Marktstart IGMG (ADR 0047): religiöse Erklärtexte der Website als gekennzeichneter „Entwurf zur Prüfung“
   'website_wissen_vorschau',
   // Lauf Lern-App (ADR 0035, KERN 4.0 §6): ausgeschaltet heißt 404 und die Links verschwinden
@@ -68,12 +70,15 @@ export const IN_PRODUKTION_AN: readonly Funktion[] = [
 /**
  * In der Vorführung mit Testzugang (ADR 0052) zusätzlich an: die Bereiche hinter der Anmeldung – „Mein Bereich“, Unterricht,
  * Gruppenchat, Hatim, Newsletter und der Abgleich der Lern-App mit Gruppen und Bestenliste. Dort gibt es nur
- * Beispielkonten und Beispieldaten; derselbe Satz wie im E2E-Lauf. Nicht dabei, weil sie fremde Dienste oder eigene
- * Schlüssel brauchen: Echtzeit und Push.
+ * Beispielkonten und Beispieldaten; derselbe Satz wie im E2E-Lauf. Außerdem die Schüler-Voranmeldung mit Beitrag,
+ * SEPA-Mandat und Gesundheitsangaben (`anmeldung_beitrag`, ADR 0054) – dort nur mit der Beispiel-IBAN. Nicht dabei, weil
+ * sie fremde Dienste oder eigene Schlüssel brauchen: Echtzeit und Push.
  */
 export const IN_VORFUEHRUNG_AN: readonly Funktion[] = [
   'konten',
   'lernplattform',
+  // ADR 0054: nur mit Hinweis „Beispieldaten“ und nur der Beispiel-IBAN der Bundesbank (BEISPIEL_IBANS)
+  'anmeldung_beitrag',
   'chat',
   'hatim',
   'newsletter',
@@ -116,6 +121,7 @@ export function entscheide(f: Funktion, env: UmgebungsWerte, einstellung: Funkti
 export const MIT_PERSONENDATEN = [
   'konten',
   'lernplattform',
+  'anmeldung_beitrag',
   'chat',
   'echtzeit',
   'push',

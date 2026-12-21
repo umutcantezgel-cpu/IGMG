@@ -1,9 +1,13 @@
 import 'server-only';
-import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { entschluessele } from '@/lib/krypto';
 import { geraetAus, type Geraet } from '@/lib/konto/geraet';
 import { istKinderAdresse } from '@/lib/konto/regeln';
+import { einwilligungsLage } from '@/lib/konto/sechzehn';
+import { ibanMaskiert } from '@/lib/lernen/schueler';
+import { leseEinwilligungen, type LernendeDaten } from '@/lib/lernen/verwaltung';
 import { lernappFuerExport } from '@/lib/lernapp/export';
 import { abgabenFuerExport } from '@/lib/lernapp/schreiben/dienst';
 
@@ -102,6 +106,16 @@ function lesbar(daten: Buffer, schluesselId: number): unknown {
  * ergänzen ihre Daten hier, sobald sie gebaut sind. Lern-App (L5-03): eigene Schreibabgaben mit Text, Selbsteinschätzung
  * und Rückmeldung der Lehrkraft (entschlüsselt; ohne Kennung der korrigierenden Lehrkraft); dazu (S-L3 N-2) Lernprofil,
  * Ereignisse, Kartenstand, Lerntage, Zustimmung zur Bestenliste und Familien-Bestenliste (`lernapp/export.ts`).
+ *
+ * Angaben der Lernenden (ADR 0054): Die volle IBAN eines SEPA-Mandats steht nie in der Datei (nur maskiert) – sie zeigt
+ * allein die Verwaltung mit `lernende.bankdaten.lesen` und Audit. Das Mandat (Bankverbindung der Eltern, Daten Dritter)
+ * bekommen nur bestätigte Eltern (`eltern_kind.bestaetigt_am`), dort mit maskierter IBAN; ebenso die Gesundheitsangaben
+ * und die Notizen der Verwaltung (nur Text und Datum, ohne Autor). Ein unbestätigter Bezug (Vier-Augen-Freigabe steht
+ * aus) bekommt nichts davon – wie überall sonst. Zum eigenen Datensatz bekommt eine Person unter 16 weder Mandat noch
+ * Gesundheitsangaben noch Notizen (die Rechte üben die Eltern aus) – maßgeblich ist das Alter (`einwilligungsLage`),
+ * nicht die Kontoart, denn ein Kinderkonto bleibt auch nach dem 16. Geburtstag eines. Ab 16 (auch im Übergang) bzw. mit
+ * eigenem Konto die eigenen Gesundheitsangaben und Notizen, aber nie das Mandat. Mitgliedsnummer, „Formular zurück“ und
+ * Abmeldetag stehen immer darin. Einwilligungen nur zu dem, was in der Datei steht.
  */
 export async function exportiereKontodaten(benutzerId: string): Promise<Record<string, unknown>> {
   const [u] = await db
@@ -209,12 +223,64 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     abgabenFuerExport(benutzerId),
     lernappFuerExport(benutzerId),
   ]);
-  const lernendeExport = (l: typeof schema.lernende.$inferSelect) => ({
+  const istKind = profil[0]?.istKind ?? false;
+  const heute = berlinerDatum(new Date());
+  /**
+   * Was zusätzlich in die Datei darf: Gesundheitsangaben (Art. 9), Notizen der Verwaltung und das SEPA-Mandat
+   * (maskiert). Notizen gehen dorthin, wo auch die Gesundheitsangaben hin dürfen: Unter 16 üben die Eltern die Rechte
+   * aus, und Notizen können Hinweise über die Eltern enthalten (Daten Dritter) – also bestätigte Eltern und die Person
+   * selbst erst, wenn nicht mehr die Eltern einwilligen.
+   */
+  type Freigabe = { gesundheit: boolean; notizen: boolean; sepa: boolean };
+  // Eigener Datensatz: mit eigenem Konto oder ab 16 (das Kinderkonto bleibt auch dann eines) – das Mandat nie
+  const selbstFrei = (l: typeof schema.lernende.$inferSelect) => !istKind || einwilligungsLage(l.sechzehnAm, heute) !== 'eltern';
+  // Notizen nur laden, wo sie in die Datei dürfen
+  const notizenFrei = [
+    ...eigeneLernende.filter(selbstFrei).map((l) => l.id),
+    ...kinder.filter((k) => k.bestaetigtAm !== null).map((k) => k.lernende.id),
+  ];
+  const notizenRoh = notizenFrei.length
+    ? await db
+        .select({
+          lernendeId: schema.lernendeNotiz.lernendeId,
+          text: schema.lernendeNotiz.textVerschluesselt,
+          schluesselId: schema.lernendeNotiz.schluesselId,
+          erstelltAm: schema.lernendeNotiz.erstelltAm,
+        })
+        .from(schema.lernendeNotiz)
+        .where(inArray(schema.lernendeNotiz.lernendeId, notizenFrei))
+        .orderBy(asc(schema.lernendeNotiz.erstelltAm), asc(schema.lernendeNotiz.id))
+    : [];
+  /** Notizen je Lernende: entschlüsselter Text und Datum – ohne Autor (Kennung der Person in der Verwaltung). */
+  const notizenVon = (lernendeId: string) =>
+    notizenRoh.filter((n) => n.lernendeId === lernendeId).map((n) => ({ text: lesbar(n.text, n.schluesselId), erstelltAm: n.erstelltAm }));
+  const EINWILLIGUNG_ZU = { 'voranmeldung.einwilligung.sepa': 'sepa', 'voranmeldung.einwilligung.gesundheit': 'gesundheit' } as const;
+  const angaben = (l: typeof schema.lernende.$inferSelect, frei: Freigabe): unknown => {
+    const roh = lesbar(l.datenVerschluesselt, l.schluesselId);
+    // Nicht entschlüsselbar: der Hinweistext bleibt, wie er ist
+    if (!roh || typeof roh !== 'object') return roh;
+    const { sepa, gesundheit, einwilligungen, ...rest } = roh as LernendeDaten;
+    const gelesen = Object.entries(leseEinwilligungen(einwilligungen)).filter(([k]) => {
+      const zu = EINWILLIGUNG_ZU[k as keyof typeof EINWILLIGUNG_ZU];
+      return !zu || frei[zu];
+    });
+    return {
+      ...rest,
+      ...(!frei.gesundheit || gesundheit === undefined ? {} : { gesundheit }),
+      ...(!frei.sepa || !sepa ? {} : { sepa: { ...sepa, iban: ibanMaskiert(sepa.iban) } }),
+      ...(gelesen.length ? { einwilligungen: Object.fromEntries(gelesen) } : {}),
+    };
+  };
+  const lernendeExport = (l: typeof schema.lernende.$inferSelect, frei: Freigabe) => ({
     anzeigename: l.anzeigename,
     status: l.status,
     aufgenommenAm: l.aufgenommenAm,
     sechzehnAm: l.sechzehnAm,
-    angaben: lesbar(l.datenVerschluesselt, l.schluesselId),
+    mitgliedsnummer: l.mitgliedsnummer,
+    formularZurueckAm: l.formularZurueckAm,
+    abgemeldetAm: l.abgemeldetAm,
+    angaben: angaben(l, frei),
+    ...(frei.notizen ? { notizen: notizenVon(l.id) } : {}),
   });
   return {
     erstellt: new Date().toISOString(),
@@ -237,8 +303,18 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     einwilligungen,
     sitzungen: sitzungen.map((s) => ({ seit: s.seit, zuletzt: s.zuletzt, ablauf: s.ablauf, geraet: geraetAus(s.ua) })),
     passkeys,
-    lernende: eigeneLernende.map(lernendeExport),
-    kinder: kinder.map((k) => ({ ...lernendeExport(k.lernende), sorgeberechtigt: k.sorgeberechtigt, bestaetigtAm: k.bestaetigtAm })),
+    lernende: eigeneLernende.map((l) => {
+      const selbst = selbstFrei(l);
+      return lernendeExport(l, { gesundheit: selbst, notizen: selbst, sepa: false });
+    }),
+    kinder: kinder.map((k) => {
+      const bestaetigt = k.bestaetigtAm !== null;
+      return {
+        ...lernendeExport(k.lernende, { gesundheit: bestaetigt, notizen: bestaetigt, sepa: bestaetigt }),
+        sorgeberechtigt: k.sorgeberechtigt,
+        bestaetigtAm: k.bestaetigtAm,
+      };
+    }),
     protokoll,
     antraege,
     zusammenfassungPerMail: zusammenfassung[0] ?? null,

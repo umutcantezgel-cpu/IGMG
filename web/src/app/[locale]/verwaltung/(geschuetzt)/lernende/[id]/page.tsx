@@ -1,9 +1,11 @@
-import { ArrowLeft, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, CreditCard, Sheet, StickyNote, UserMinus, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { EinladungFormular } from '@/components/verwaltung/lernen/EinladungFormular';
+import { IbanAnzeigen } from '@/components/verwaltung/lernen/IbanAnzeigen';
+import { NotizVerlauf } from '@/components/verwaltung/lernen/NotizVerlauf';
 import {
   alsTag,
   feldKlein,
@@ -21,7 +23,8 @@ import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { leseTextVersion } from '@/lib/konto/einwilligung';
-import { istDatum } from '@/lib/lernen/verwaltung';
+import { ibanMaskiert } from '@/lib/lernen/schueler';
+import { istDatum, kalendertagBerlin } from '@/lib/lernen/verwaltung';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { elternBezugBeenden, gemeindeEinladen, gemeindeEinladungWiderrufen } from '@/server/actions/gemeinde-konten';
 import { mitgliedEntfernen, mitgliedHinzufuegen } from '@/server/actions/gruppen';
@@ -45,15 +48,22 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
   const bearbeiten = darf(a.rollen, 'lernende.bearbeiten');
   const gruppeBearbeiten = darf(a.rollen, 'gruppe.bearbeiten');
   const einladen = darf(a.rollen, 'gemeindekonto.bearbeiten') && (await funktionAn('konten'));
-  const [t, tg, tk, gruppen] = await Promise.all([
+  // Schülertabelle (ADR 0054): Gesundheit und SEPA nur mit dem Schalter, volle IBAN nur mit eigenem Recht (Audit)
+  const mitBeitrag = await funktionAn('anmeldung_beitrag');
+  const bankdaten = mitBeitrag && darf(a.rollen, 'lernende.bankdaten.lesen');
+  const [t, tg, tk, ts, gruppen] = await Promise.all([
     getTranslations('verwaltung.lernende'),
     getTranslations('verwaltung.shell'),
     getTranslations('verwaltung.gemeindeKonten'),
+    getTranslations('verwaltung.schuelertabelle'),
     gruppeBearbeiten ? ladeGruppenAuswahl() : Promise.resolve([]),
   ]);
   const heute = berlinerDatum(new Date());
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
   const d = l.daten;
+  // Tag des SEPA-Mandats in Berliner Zeit: gespeichert ist der UTC-Zeitpunkt (nachts sonst der Vortag), im Altbestand
+  // nur der Tag
+  const mandatTag = kalendertagBerlin(d.sepa?.erteiltAm);
   const alter = l.sechzehnAm ? alterAus(l.sechzehnAm, heute) : null;
   const freieGruppen = gruppen.filter((g) => !l.gruppen.some((x) => x.id === g.id));
   const leer = t('detail.leer');
@@ -83,17 +93,40 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
       d.klasse ? (t.has(`detail.klasseWert.${d.klasse}`) ? t(`detail.klasseWert.${d.klasse}` as never) : d.klasse) : leer,
     ],
     [t('detail.geschwister'), d.geschwister || leer],
+    [ts('detail.mitgliedsnummer'), l.mitgliedsnummer ?? leer],
+    [
+      ts('detail.formularZurueck'),
+      l.formularZurueckAm && istDatum(l.formularZurueckAm) ? datumLang(alsTag(l.formularZurueckAm), 'de') : ts('detail.formularNein'),
+    ],
+    ...(l.abgemeldetAm && istDatum(l.abgemeldetAm)
+      ? [[ts('detail.abgemeldetAm'), datumLang(alsTag(l.abgemeldetAm), 'de')] as [string, string]]
+      : []),
+    ...(mitBeitrag ? [[ts('detail.gesundheit'), d.gesundheit?.trim() || leer] as [string, string]] : []),
   ];
+  const rolle = (r: string | null | undefined) => (r === 'mutter' || r === 'vater' || r === 'sorgeberechtigt' ? ts(`rolle.${r}`) : null);
+  // Notizen neueste zuerst; Zeitpunkt als ISO für die Client-Insel
+  const notizen = [...l.notizen]
+    .reverse()
+    .map((n) => ({ id: n.id, text: n.text, erstelltAm: n.erstelltAm.toISOString(), autorName: n.autorName }));
 
   return (
     <>
-      <NextLink
-        href="/verwaltung/lernende"
-        className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-      >
-        <ArrowLeft aria-hidden className="size-5" />
-        {t('zurueck')}
-      </NextLink>
+      <div className="flex flex-wrap gap-x-6">
+        <NextLink
+          href="/verwaltung/lernende"
+          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+        >
+          <ArrowLeft aria-hidden className="size-5" />
+          {t('zurueck')}
+        </NextLink>
+        <NextLink
+          href="/verwaltung/lernende/tabelle"
+          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+        >
+          <Sheet aria-hidden className="size-5" />
+          {ts('zurTabelle')}
+        </NextLink>
+      </div>
       <VerwaltungsKopf
         titel={l.anzeigename}
         kennung={tg('gruppe.inhalte')}
@@ -122,7 +155,10 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
                 <ul className="flex flex-col gap-2">
                   {d.eltern.map((e, i) => (
                     <li key={i} className="flex flex-col">
-                      <span className="font-bold">{e.name}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{e.name}</span>
+                        {rolle(e.rolle) ? <span className={pilleNeutral}>{rolle(e.rolle)}</span> : null}
+                      </span>
                       <span className="text-16 break-all text-tinte-2">{[e.telefon, e.email].filter(Boolean).join(' · ') || leer}</span>
                     </li>
                   ))}
@@ -269,6 +305,14 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
               <p>{t('detail.keineEinwilligungen')}</p>
             )}
           </section>
+
+          <section id="notizen" aria-labelledby="lernende-notizen" className={karte}>
+            <h2 id="lernende-notizen" className="flex items-center gap-2 text-24">
+              <StickyNote aria-hidden className="size-6 text-gruen-700" />
+              {ts('detail.notizen')}
+            </h2>
+            <NotizVerlauf id={l.id} start={notizen} darfSchreiben={bearbeiten} />
+          </section>
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -299,6 +343,39 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
               <p>{t(`status.${l.status}`)}</p>
             )}
           </section>
+
+          {mitBeitrag ? (
+            <section aria-labelledby="lernende-sepa" className={karte}>
+              <h2 id="lernende-sepa" className="flex items-center gap-2 text-24">
+                <CreditCard aria-hidden className="size-6 text-gruen-700" />
+                {ts('detail.beitrag')}
+              </h2>
+              {d.sepa?.iban ? (
+                <dl className="grid gap-x-4 gap-y-2 text-16 sm:raster-stammdaten-kurz">
+                  <dt className="font-bold">{ts('detail.kontoinhaber')}</dt>
+                  <dd className="break-words">{d.sepa.kontoinhaber || leer}</dd>
+                  <dt className="font-bold">{ts('detail.bank')}</dt>
+                  <dd className="break-words">{d.sepa.bank || leer}</dd>
+                  <dt className="font-bold">{ts('detail.iban')}</dt>
+                  <dd>
+                    {bankdaten ? (
+                      <IbanAnzeigen id={l.id} maskiert={ibanMaskiert(d.sepa.iban)} />
+                    ) : (
+                      <span className="font-bold tabular-nums">{ibanMaskiert(d.sepa.iban)}</span>
+                    )}
+                  </dd>
+                  {d.sepa.erteiltAm ? (
+                    <>
+                      <dt className="font-bold">{ts('detail.erteiltAm')}</dt>
+                      <dd>{mandatTag ? datumLang(alsTag(mandatTag), 'de') : t('detail.datumUnbekannt')}</dd>
+                    </>
+                  ) : null}
+                </dl>
+              ) : (
+                <p className="text-16 text-tinte-2">{ts('detail.keinMandat')}</p>
+              )}
+            </section>
+          ) : null}
 
           <section id="gruppen" aria-labelledby="lernende-gruppen" className={karte}>
             <h2 id="lernende-gruppen" className="text-24">

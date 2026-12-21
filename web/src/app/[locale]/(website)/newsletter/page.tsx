@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { NewsletterFormular } from '@/components/website/newsletter/NewsletterFormular';
 import { NewsletterMeldung } from '@/components/website/newsletter/NewsletterMeldung';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -46,7 +47,7 @@ export default async function NewsletterSeite() {
               {t('formularTitel')}
             </h2>
             <p className="max-w-einleitung text-18 text-tinte-2">{t('formularEinleitung')}</p>
-            <FormularInsel aktion={meldeNewsletterAn} ohneSkript={tf('ohneSkript')}>
+            <FormularInsel aktion={meldeNewsletterAn} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
               <NewsletterFormular sprache={sprache} />
             </FormularInsel>
           </section>

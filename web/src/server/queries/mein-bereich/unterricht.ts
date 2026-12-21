@@ -128,7 +128,29 @@ export type TerminZeile = {
   ausgefallen: boolean;
   thema: string | null;
   erfasst: number;
+  /** Im Lehrplan-Planer eingeplante Stufen der Kursart der Gruppe, in Planreihenfolge (ADR 0054). */
+  stufen: { id: string; titel: Mehrsprachig }[];
 };
+
+/**
+ * Eingeplante Stufen je Termin (Lehrplan-Planer, ADR 0054) – nur Stufen der aktuellen Kursart der Gruppe; Einträge einer
+ * früheren Kursart bleiben unsichtbar, bis die Verwaltung den Plan neu speichert.
+ */
+export async function geplanteStufen(
+  terminIds: string[],
+  kursart: KursartSchluessel | null,
+): Promise<Map<string, { id: string; titel: Mehrsprachig }[]>> {
+  if (!terminIds.length || !kursart) return new Map();
+  const zeilen = await db
+    .select({ terminId: schema.unterrichtsplan.terminId, id: schema.lehrplanStufe.id, titel: schema.lehrplanStufe.titel })
+    .from(schema.unterrichtsplan)
+    .innerJoin(schema.lehrplanStufe, eq(schema.lehrplanStufe.id, schema.unterrichtsplan.stufeId))
+    .where(and(inArray(schema.unterrichtsplan.terminId, terminIds), eq(schema.lehrplanStufe.kursart, kursart)))
+    .orderBy(asc(schema.unterrichtsplan.terminId), asc(schema.unterrichtsplan.position));
+  const jeTermin = new Map<string, { id: string; titel: Mehrsprachig }[]>();
+  for (const z of zeilen) jeTermin.set(z.terminId, [...(jeTermin.get(z.terminId) ?? []), { id: z.id, titel: z.titel }]);
+  return jeTermin;
+}
 
 export type GruppeFuerLeitung = Omit<GruppeKurz, 'lernende' | 'offeneMeldungen'> & {
   /** Kursart der Gruppe aus der Verwaltung (Migration 0011), bei älteren Gruppen leer. */
@@ -182,7 +204,8 @@ export async function gruppeFuerLeitung(gruppeId: string, kontext: GruppenKontex
   ]);
   if (!g) return null;
   const ids = mitglieder.map((m) => m.id);
-  const [fehl, erfasst] = await Promise.all([
+  const terminIds = [...kommende, ...vergangene].map((t) => t.id);
+  const [fehl, erfasst, geplant] = await Promise.all([
     ids.length
       ? db
           .select({ lernendeId: schema.fehlmeldung.lernendeId, datum: schema.fehlmeldung.datum })
@@ -190,7 +213,8 @@ export async function gruppeFuerLeitung(gruppeId: string, kontext: GruppenKontex
           .where(and(inArray(schema.fehlmeldung.lernendeId, ids), gte(schema.fehlmeldung.datum, heute)))
           .orderBy(asc(schema.fehlmeldung.datum))
       : [],
-    erfassteAnwesenheiten([...kommende, ...vergangene].map((t) => t.id)),
+    erfassteAnwesenheiten(terminIds),
+    geplanteStufen(terminIds, g.kursart),
   ]);
   const fehltAm = new Map<string, string[]>();
   for (const f of fehl) fehltAm.set(f.lernendeId, [...new Set([...(fehltAm.get(f.lernendeId) ?? []), f.datum])]);
@@ -202,6 +226,7 @@ export async function gruppeFuerLeitung(gruppeId: string, kontext: GruppenKontex
     ausgefallen: t.ausgefallen,
     thema: t.thema,
     erfasst: erfasst.get(t.id) ?? 0,
+    stufen: geplant.get(t.id) ?? [],
   });
   return {
     id: g.id,

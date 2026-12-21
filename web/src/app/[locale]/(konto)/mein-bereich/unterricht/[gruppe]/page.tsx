@@ -23,7 +23,7 @@ import type { Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
-import { text } from '@/lib/i18n/inhalt';
+import { text, waehle } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText, wochentagKurz, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
@@ -146,6 +146,25 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
               )
             ) : null}
           </span>
+          {/* Im Lehrplan-Planer der Verwaltung eingeplant (ADR 0054); nur ansehen */}
+          {termin.stufen.length ? (
+            <div className="flex flex-wrap items-center gap-2 text-16">
+              <span className="text-tinte-2">{tg('geplant')}</span>
+              <ul className="flex flex-wrap gap-2">
+                {termin.stufen.map((s) => {
+                  const titel = waehle(s.titel, sprache);
+                  return (
+                    <li key={s.id} className="flex min-w-0">
+                      <Pille ton="info" className="text-pretty whitespace-normal">
+                        <span lang={titel.rueckfall ? 'de' : undefined}>{titel.text}</span>
+                      </Pille>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+          {termin.thema ? <p className="text-16 text-pretty text-tinte-2">{tg('thema', { thema: termin.thema })}</p> : null}
         </div>
       </div>
       <div className="flex flex-wrap gap-2 sm:justify-end">

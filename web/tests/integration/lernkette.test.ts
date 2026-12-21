@@ -77,17 +77,25 @@ describe('Lernkette Voranmeldung → Aufnahme → Eltern → Kind → Gruppe →
         strasse: '[Straße 1]',
         plz: '35578',
         ort: 'Wetzlar',
+        eltern1Rolle: 'mutter',
         eltern1Name: 'Testperson Mutter',
         eltern1Telefon: '0123 456',
         eltern1Email: elternEmail,
         eltern2Name: '',
         eltern2Telefon: '',
         eltern2Email: '',
+        // Schalter `anmeldung_beitrag` ist in Tests an: Gesundheit (leer), Beitrag per SEPA (Beispiel-IBAN), Anmeldung
+        gesundheit: '',
+        kontoinhaber: 'Testperson Mutter',
+        bank: 'Testbank',
+        iban: 'DE02 1203 0000 0000 2020 51',
+        einwilligungSepa: 'ja',
         geschwister: '',
         ausgefuelltVon: 'Testperson Mutter',
         einwilligungKontakt: 'ja',
         einwilligungDatenschutz: 'ja',
-        schritt: '3',
+        einwilligungAnmeldung: 'ja',
+        schritt: '5',
         altcha: await altcha(),
       }),
     );
@@ -144,6 +152,30 @@ describe('Lernkette Voranmeldung → Aufnahme → Eltern → Kind → Gruppe →
     );
     const [l] = await db.select().from(schema.lernende).where(eq(schema.lernende.eingangId, s.eingang));
     expect(l).toMatchObject({ anzeigename: 'Testkind K.', status: 'aktiv' });
+    // Aus der Voranmeldung übernommen: Rolle und Quelle der Eltern, Lastschriftmandat (IBAN normalisiert), Einwilligungen
+    const daten = entschluessele<Record<string, unknown>>(l.datenVerschluesselt, l.schluesselId);
+    expect(daten).toMatchObject({
+      eltern: [{ rolle: 'mutter', quelle: 'voranmeldung', email: elternEmail }],
+      sepa: { kontoinhaber: 'Testperson Mutter', bank: 'Testbank', iban: 'DE02120300000000202051' },
+    });
+    expect(daten).not.toHaveProperty('gesundheit');
+    expect(Object.keys(daten.einwilligungen as object).sort()).toEqual([
+      'voranmeldung.einwilligung.anmeldung',
+      'voranmeldung.einwilligung.datenschutz',
+      'voranmeldung.einwilligung.kontakt',
+      'voranmeldung.einwilligung.sepa',
+    ]);
+    // Nachweis wie im Eingang: Zeitpunkt, Textversion (SHA-256 des angezeigten Wortlauts) und Sprache je Erklärung
+    const imEingang = await db.select().from(schema.einwilligung).where(eq(schema.einwilligung.eingangId, s.eingang));
+    expect(daten.einwilligungen).toEqual(
+      Object.fromEntries(
+        imEingang.map((e) => [e.textSchluessel, { erteiltAm: e.erteiltAm.toISOString(), textVersion: e.textVersion, sprache: 'de' }]),
+      ),
+    );
+    expect(imEingang.every((e) => /^[0-9a-f]{64}$/.test(e.textVersion))).toBe(true);
+    expect((daten.sepa as { erteiltAm: string }).erteiltAm).toBe(
+      imEingang.find((e) => e.textSchluessel === 'voranmeldung.einwilligung.sepa')?.erteiltAm.toISOString(),
+    );
     s.lernende = l.id;
     expect(await db.select().from(schema.gruppenMitglied).where(eq(schema.gruppenMitglied.lernendeId, l.id))).toHaveLength(1);
   });

@@ -197,6 +197,89 @@ describe('Aufnehmen (O-L01)', () => {
     expect(await einladungenZu(l.id)).toHaveLength(1);
   });
 
+  it('digitales Anmeldeformular: Rollen, Gesundheit nur mit Einwilligung, SEPA normalisiert mit Zeitpunkt, Einwilligungen des Eingangs', async () => {
+    const akteur = await alsVerwaltung(['bildung']);
+    const beitrag = {
+      eltern1Rolle: 'mutter',
+      eltern2Rolle: 'sorgeberechtigt',
+      kontoinhaber: 'Testperson Mutter',
+      bank: 'Testbank',
+      iban: 'DE02 1203 0000 0000 2020 51',
+      einwilligungSepa: 'ja',
+      einwilligungAnmeldung: 'ja',
+    };
+    const erteilt = new Date('2026-12-01T10:15:00Z');
+    /** Textversion je Erklärung wie im Eingang: SHA-256 des angezeigten Wortlauts (hier ein Stellvertreter je Schlüssel). */
+    const version = (s: string) => s.slice(0, 1).repeat(64);
+    let letzterEingang = '';
+    async function mitEinwilligungen(werte: Record<string, string>, schluessel: string[]) {
+      const id = await voranmeldung(werte);
+      letzterEingang = id;
+      await db.insert(schema.einwilligung).values(
+        schluessel.map((s) => ({
+          eingangId: id,
+          textSchluessel: `voranmeldung.einwilligung.${s}`,
+          textVersion: version(s),
+          sprache: 'tr',
+          erteiltAm: erteilt,
+        })),
+      );
+      expect(await nimmVoranmeldungAuf({ eingangId: id, akteurId: akteur, gruppeId: null, eltern: [] })).toMatchObject({ ok: true });
+      const [l] = await lernendeZu(id);
+      return entschluessele<Record<string, unknown>>(l.datenVerschluesselt, l.schluesselId);
+    }
+    const nachweis = (s: string) => ({ erteiltAm: erteilt.toISOString(), textVersion: version(s), sprache: 'tr' });
+
+    const mit = await mitEinwilligungen({ ...beitrag, gesundheit: 'Testangabe', einwilligungGesundheit: 'ja' }, [
+      'kontakt',
+      'datenschutz',
+      'anmeldung',
+      'sepa',
+      'gesundheit',
+    ]);
+    expect(mit).toMatchObject({
+      eltern: [
+        { name: 'Testperson Mutter', rolle: 'mutter', quelle: 'voranmeldung' },
+        { name: 'Testperson Vater', rolle: 'sorgeberechtigt', quelle: 'voranmeldung' },
+      ],
+      gesundheit: 'Testangabe',
+      sepa: { kontoinhaber: 'Testperson Mutter', bank: 'Testbank', iban: 'DE02120300000000202051', erteiltAm: erteilt.toISOString() },
+    });
+    // Nachweis je Erklärung mit Zeitpunkt, Textversion und Sprache des Eingangs
+    expect(mit.einwilligungen).toEqual({
+      'voranmeldung.einwilligung.kontakt': nachweis('kontakt'),
+      'voranmeldung.einwilligung.datenschutz': nachweis('datenschutz'),
+      'voranmeldung.einwilligung.anmeldung': nachweis('anmeldung'),
+      'voranmeldung.einwilligung.sepa': nachweis('sepa'),
+      'voranmeldung.einwilligung.gesundheit': nachweis('gesundheit'),
+    });
+    // Der Nachweis überdauert die Löschung des Eingangs (Kaskade auf `einwilligung`)
+    const mitEingang = letzterEingang;
+    await db.delete(schema.eingang).where(eq(schema.eingang.id, mitEingang));
+    expect(await db.select().from(schema.einwilligung).where(eq(schema.einwilligung.eingangId, mitEingang))).toHaveLength(0);
+    const [nachLoeschung] = await db.select().from(schema.lernende).where(eq(schema.lernende.aufgenommenVon, akteur));
+    expect(nachLoeschung.eingangId).toBeNull();
+    expect(entschluessele<Record<string, unknown>>(nachLoeschung.datenVerschluesselt, nachLoeschung.schluesselId).einwilligungen).toEqual(
+      mit.einwilligungen,
+    );
+
+    // Gesundheitsangabe ohne Einwilligung (z. B. manipulierter Altbestand) wird nicht übernommen
+    const ohne = await mitEinwilligungen({ ...beitrag, gesundheit: 'Testangabe' }, ['kontakt', 'datenschutz', 'anmeldung', 'sepa']);
+    expect(ohne).not.toHaveProperty('gesundheit');
+    expect(ohne).toHaveProperty('sepa.iban', 'DE02120300000000202051');
+
+    // Bisherige Voranmeldung ohne Beitrag: keine Rolle, kein Mandat
+    const alt = await mitEinwilligungen({}, ['kontakt', 'datenschutz']);
+    expect(alt).toMatchObject({
+      eltern: [
+        { rolle: null, quelle: 'voranmeldung' },
+        { rolle: null, quelle: 'voranmeldung' },
+      ],
+    });
+    expect(alt).not.toHaveProperty('sepa');
+    expect(alt).not.toHaveProperty('gesundheit');
+  });
+
   it('Annahme mit neuem Konto ergibt eltern_kind; mit vorhandenem Konto (übernehmen) ebenso', async () => {
     await alsVerwaltung(['bildung']);
     const eingangId = await voranmeldung();

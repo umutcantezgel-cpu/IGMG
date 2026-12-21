@@ -54,6 +54,16 @@ Auftrag des Nutzers: Sicherheitsprüfung, alles auf den modernsten Stand, live s
 - Lokal nach dem Update: `rm -rf web/.pglite web/.pglite-bau web/.vorfuehrung` (PGlite 0.6 öffnet alte Verzeichnisse nicht).
 - Playwright 1.65 erwartet chromium-1255: lokal Verweisordner nach `web/tests/e2e/LIESMICH.md` Punkt 4.
 
+## Nachtrag 21.12.2026: Anmeldeformular wie auf Papier, Schülertabelle, Lehrplan-Planer
+Auftrag des Nutzers: Papier-Anmeldeformular digitalisieren, Excel-artige Schülertabelle statt Google-Tabelle,
+Lehrplan-Planer mit Drag & Drop, spielerisch und einfach. Entscheidung und Grenzen: `web/docs/adr/0054-anmeldung-schuelertabelle-planer.md`;
+Handbuch: `web/docs/handbuch/bildung.md`; offene Punkte: `_lauf/MENSCHEN.md` § 11 (M-125…M-133).
+- Öffentlich: die Schüler-Voranmeldung (Eltern-Rolle immer; mit Schalter `anmeldung_beitrag` Gesundheit und SEPA-Beitrag –
+  Vorführung an, Produktion aus). In der Vorführung nur die Beispiel-IBAN; ALTCHA nimmt dort den Vorführ-Schlüssel.
+- Verwaltung: `/verwaltung/lernende/tabelle` (+ `/import`, `/export`), `/verwaltung/lehrplan/planer`. Migration 0025
+  (`lernende_notiz`, `unterrichtsplan`, drei Spalten an `lernende`). Recht `lernende.bankdaten.lesen` für die volle IBAN.
+- Aus Screenshots der echten Google-Tabelle nie Daten übernehmen; Beispiel-Lernende nur in `scripts/beispielkonten.ts`.
+
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:
 - **L3-E22** Wissenskurs als „Entwurf zur Prüfung“ auf der Testdomain (live geprüft, fertig).

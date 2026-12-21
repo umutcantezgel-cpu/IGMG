@@ -9,6 +9,7 @@ import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
 import { funktionAn } from '@/lib/funktionen';
 import { ABGESCHLOSSEN, bearbeitungsRecht, EINGANG_STATUS } from '@/lib/eingaenge/arten';
 import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
+import { ibanMaskiert } from '@/lib/lernen/schueler';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { lokaleTeile } from '@/lib/termine';
 import { endgueltigLoeschen, notizHinzufuegen, setzeStatus } from '@/server/actions/eingaenge';
@@ -22,6 +23,7 @@ const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${
 /**
  * Verwaltung › Eingang (C08, Blatt V08): entschlüsselte Angaben – jeder Abruf steht im Audit-Log (G-07) –,
  * Einwilligungen mit Zeitpunkt und Textfassung, Status, interne Notizen, Export und endgültiges Löschen.
+ * Anmeldung mit Beitrag (ADR 0054): IBAN nur gekürzt, Gesundheitsangaben sichtbar (sie stehen nur mit Einwilligung da).
  */
 export default async function EingangDetail({ params, searchParams }: PageProps<'/[locale]/verwaltung/eingaenge/[id]'>) {
   const a = await verlangeSeitenRecht('verwaltung.betreten');
@@ -33,6 +35,8 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
   const beschriftung = (k: string) => (t.has(`felder.${d.art}.${k}`) ? t(`felder.${d.art}.${k}` as never) : k);
   const anzeige = (k: string, w: unknown): string => {
     if (w === null || w === undefined || w === '') return t('detail.leer');
+    // Bankverbindung der Anmeldung (ADR 0054): hier nur gekürzt – die volle IBAN braucht `lernende.bankdaten.lesen`
+    if (k === 'iban') return ibanMaskiert(String(w));
     if (w === true || w === 'ja') return t('detail.ja');
     if (w === false) return t('detail.nein');
     if (Array.isArray(w)) return w.map((x) => anzeige(k, x)).join(', ');
@@ -87,6 +91,7 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
                 </div>
               ))}
             </dl>
+            {'iban' in d.daten ? <p className="text-16 text-tinte-2">{t('detail.ibanGekuerzt')}</p> : null}
           </section>
           <section aria-labelledby="eingang-einwilligungen" className={karte}>
             <h2 id="eingang-einwilligungen" className="text-24">

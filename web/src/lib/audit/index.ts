@@ -107,6 +107,14 @@ export type AuditAktion =
   | 'lernende.aufgenommen'
   | 'lernende.gelesen'
   | 'lernende.geaendert'
+  // Schülertabelle (ADR 0054): von Hand angelegt, Tabelle (alle Zeilen entschlüsselt) gelesen, Export, Import, Notiz,
+  // volle IBAN angesehen – details nur Anzahl/Feld, nie Werte
+  | 'lernende.angelegt'
+  | 'lernende.tabelle_gelesen'
+  | 'lernende.exportiert'
+  | 'lernende.importiert'
+  | 'lernende.notiz'
+  | 'lernende.bankdaten_gelesen'
   // S2/S3: Eltern-Kind-Bezug beendet – seit N4 nur auf Antrag der Verwaltung und mit Bestätigung durch eine zweite Person
   | 'lernende.elternbezug_beenden_beantragt'
   | 'lernende.elternbezug_beendet'

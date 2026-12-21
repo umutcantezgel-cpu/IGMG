@@ -1,0 +1,91 @@
+# Handbuch für die Bildungsarbeit: Anmeldungen, Schülertabelle, Lehrplan-Planer
+
+Für alle, die Schülerinnen und Schüler aufnehmen, die Schülerliste führen und den Unterricht planen. Du brauchst kein
+Technikwissen. Die Schritte sind kurz.
+
+**Stand:** 21.12.2026. Entscheidung und Grenzen: `web/docs/adr/0054-anmeldung-schuelertabelle-planer.md`. Bildschirmfotos
+folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+
+## 1. Das Wichtigste in fünf Sätzen
+
+1. Eltern melden ihr Kind im Internet an (Seite „Schüler-Voranmeldung“). Papierformulare tippst du in der Schülertabelle ab.
+2. Die Schülertabelle ersetzt die Google-Tabelle. Jede Änderung ist sofort gespeichert und steht im Audit-Log.
+3. Gesundheitsangaben und Bankverbindungen sind besonders geschützt: Sie gehen nie in einen Export der Verwaltung, die
+   IBAN siehst du nur gekürzt (ganz nur mit eigenem Recht). Eltern bekommen sie in ihrer Datenauskunft (Art. 15) nur
+   gekürzt.
+4. Den Unterricht planst du im Lehrplan-Planer: Stufen auf Termine ziehen – oder per Auswahl einplanen.
+5. Keine Daten von Kindern in Chats, Mails an Verteiler oder private Tabellen kopieren.
+
+## 2. Anmeldungen aus dem Internet
+
+1. Verwaltung → **„Eingänge“** → Art „Voranmeldung“. Die Liste zeigt keine Namen; erst die Detailansicht entschlüsselt.
+2. In der Detailansicht stehen alle Angaben, die Rolle der Eltern (Mutter, Vater, sorgeberechtigt), auf Wunsch
+   Allergien/chronische Erkrankungen und das SEPA-Mandat (IBAN gekürzt).
+3. **„Aufnehmen“** legt das Kind als Lernende/n an, wahlweise gleich in einer Gruppe, und lädt die Eltern ein.
+4. Beitrag und Gesundheit fragt das Formular nur, wenn der Schalter **„Anmeldung: Kursbeitrag per SEPA-Lastschrift und
+   Gesundheitsangaben“** an ist. Das Startklar-Cockpit zeigt nur, ob er an ist; umlegen lässt er sich dort nicht. Einschalten:
+   in Vercel die Umgebungsvariable `FUNKTION_ANMELDUNG_BEITRAG=an` setzen und neu bereitstellen (die Formularseite wird beim
+   Bau erzeugt). Im echten Betrieb bleibt er aus, bis Gläubiger-ID, Mandatstext und Datenschutz geklärt sind
+   (`_lauf/MENSCHEN.md`, M-125 bis M-129).
+
+## 3. Die Schülertabelle
+
+Verwaltung → **„Lernende“** → **„Schülertabelle öffnen“** (oder Umschalter „Tabelle“). [Bildschirmfoto folgt]
+
+- **Reiter** wie bisher: Alle, Kindergarten (Anasınıfı), Jungen (Erkek), Mädchen (Kızlar), Abgemeldet, Lehrkräfte.
+- **Kacheln** oben zählen je Klasse (Vorbereitung/Hazırlık, Grundkurs/TE, OÖ, Kindergarten, Gesamt). Antippen filtert.
+- **Suchen und filtern:** Suchfeld über allem, darunter je Spalte ein Filter. Spaltenkopf antippen sortiert.
+- **Bearbeiten:** Zelle doppelt antippen (oder Enter, F2 oder einfach lostippen), ändern, **Enter** oder **Tab** speichert,
+  **Esc** bricht ab. Mit den Pfeiltasten gehst du von Zelle zu Zelle – wie in Excel. Ein Haken bei „Formular zurück“
+  setzt das heutige Datum. In „Gesundheit“ beginnt Umschalt + Enter eine neue Zeile. Ein unvollständiges Geburtsdatum wird
+  nie gespeichert: ganz ausfüllen, oder leeren mit Entf auf der Zelle.
+- **Eltern:** Name, Telefon und Rolle in der Zelle „Elternteil 1/2“. E-Mail-Adressen änderst du nur in der Detailansicht
+  (eine zweite Person gibt sie frei).
+- **Notiz:** „Notiz“ in der Zeile – Datum und dein Kürzel kommen automatisch dazu. Keine Gesundheitsangaben und
+  nichts über Dritte (etwa den anderen Elternteil) in Notizen: Bestätigte Eltern bekommen sie in ihrer Datenauskunft.
+- **Abmelden:** „Abmelden …“ in der Zeile. Gruppen enden heute, die Daten werden 12 Monate später gelöscht.
+  „Wieder aufnehmen …“ hebt das auf.
+- **Papierformular abtippen:** **„Schüler/in hinzufügen“** – Name und Klasse genügen, den Rest direkt in der Zeile.
+- **Export:** **„Als CSV exportieren“** speichert die angezeigte Ansicht für Excel – ohne Gesundheit, ohne IBAN, ohne
+  Notizen. Suche und Filter über Gesundheit oder Notizen gelten für den Export nicht (sonst wäre schon die Liste eine
+  Gesundheitsangabe); die Tabelle sagt es dann und nennt die Zahl der Zeilen in der Datei.
+
+## 4. Umzug aus der Google-Tabelle
+
+1. In Google Tabellen einen Reiter öffnen (z. B. „Kizlar“) → „Datei“ → „Herunterladen“ → „Kommagetrennte Werte (.csv)“.
+2. Schülertabelle → **„Aus Google-Tabelle importieren“** → Datei wählen. Bei Reitern ohne Spalte „Geschlecht“ das
+   Geschlecht für alle Zeilen wählen; beim Reiter „Anasinifi“ die Klasse „Kindergarten“, wenn die Zelle leer ist.
+3. **„Datei prüfen“** zeigt eine Vorschau: was übernommen wird, was fehlt, was schon da ist. Noch ist nichts gespeichert.
+   Stehen die Geburtsdaten mit Schrägstrich in der Datei (z. B. 9/24/2015), zeigt die Vorschau **„Schreibweise der
+   Geburtsdaten“**: Tag/Monat/Jahr oder Monat/Tag/Jahr. Der Import wählt vor, was er an der Datei erkennt. Steht dort
+   „Bitte prüfen“, an einem bekannten Geburtstag nachsehen und bei Bedarf umstellen – die Datei wird sofort neu geprüft.
+   Mischt eine Datei beide Schreibweisen, sind mehrdeutige Daten (etwa 3/4/2012) als Fehler markiert.
+4. **Gesundheitsangaben** („Hastalık, Alerji“) übernimmt der Import nie von selbst. Nur wenn für jede Angabe eine
+   unterschriebene Einwilligung der Eltern vorliegt: Spalte von Hand auf „Gesundheit“ stellen, neu prüfen und das
+   Pflicht-Häkchen setzen.
+5. **„… Zeilen übernehmen“**. Für jeden Reiter wiederholen.
+6. Danach die Google-Tabelle bei Google löschen (auch im Papierkorb) und die Freigaben entziehen (M-130).
+
+## 5. Der Lehrplan-Planer
+
+Verwaltung → **„Lehrplan“** → **„Planer öffnen“** (oder in der Gruppe „Unterricht planen“). [Bildschirmfoto folgt]
+
+1. Gruppe wählen. Links stehen die Stufen der Kursart, rechts die Termine nach Woche.
+2. **Ziehen:** Karte am Griff festhalten und auf einen Termin ziehen. Eine eingeplante Stufe ziehst du auf einen anderen
+   Termin oder zurück in die Liste.
+3. **Ohne Ziehen:** an der Karte „Einplanen in“ den Termin wählen und „Einplanen“ tippen. An einer eingeplanten Stufe
+   **„‹ Früher“**, **„Später ›“** oder **„× Herausnehmen“**. Mit der Tastatur: Alt + Pfeil verschiebt, Entf nimmt heraus.
+4. **„Automatisch verteilen“** legt die offenen Stufen gleichmäßig auf die freien Termine; „Rückgängig“ holt den alten
+   Stand zurück.
+5. Je Termin kannst du ein freies **Thema** eintragen (z. B. „Wiederholung“).
+6. Zum Schluss **„Änderungen speichern“**. Die Lehrkräfte sehen den Plan in „Mein Bereich“ bei ihren Terminen.
+
+## 6. Wenn etwas nicht klappt
+
+- „Nicht gespeichert“ in der Tabelle: Der alte Wert steht wieder da. Eingabe prüfen (z. B. Datum in der Zukunft,
+  Telefonnummer mit Buchstaben, Mitgliedsnummer schon vergeben).
+- Planer meldet „Termin gehört nicht (mehr) zu dieser Gruppe“ oder „Plan oder Termine wurden inzwischen anderswo
+  geändert“: Seite neu laden – jemand hat inzwischen den Plan oder die Termine geändert, zum Beispiel einen Termin abgesagt.
+  Ungespeicherte Änderungen gehen dabei verloren.
+- Planer meldet „Die Verbindung ist unterbrochen“: Deine Änderungen sind noch da, einfach erneut „Änderungen speichern“.
+- Auf der Testadresse bleibt nichts dauerhaft gespeichert; dort nur ausgedachte Beispieldaten eintragen.

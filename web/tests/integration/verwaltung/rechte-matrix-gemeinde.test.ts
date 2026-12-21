@@ -66,6 +66,9 @@ const MODULE = {
   koran: () => import('@/server/actions/koran'),
   lehrplan: () => import('@/server/actions/lehrplan'),
   lernende: () => import('@/server/actions/lernende'),
+  // Schülertabelle und Lehrplan-Planer (ADR 0054)
+  schuelertabelle: () => import('@/server/actions/schuelertabelle'),
+  'lehrplan-planer': () => import('@/server/actions/lehrplan-planer'),
   menues: () => import('@/server/actions/menues'),
   newsletter: () => import('@/server/actions/newsletter'),
   rezitationen: () => import('@/server/actions/rezitationen'),
@@ -99,7 +102,9 @@ const TABELLEN: PgTable[] = [
   schema.gruppenMitglied,
   schema.unterrichtstermin,
   schema.lehrplanStufe,
+  schema.unterrichtsplan,
   schema.lernende,
+  schema.lernendeNotiz,
   schema.hatim,
   schema.hatimTeil,
   schema.chatKanal,
@@ -180,6 +185,12 @@ const FAELLE: Fall[] = [
   ...f('lehrplan', ['stufeAnlegen', 'stufeUmbenennen', 'stufeVerschieben'], ['lehrplan.bearbeiten']),
   ...f('lernende', ['aufnehmen'], ['lernende.aufnehmen', 'eingang.voranmeldung.bearbeiten']),
   ...f('lernende', ['setzeLernendeStatus'], ['lernende.bearbeiten']),
+  // Schülertabelle (ADR 0054): Zellen, Abmeldung, Notizen mit Bearbeitungsrecht; Anlegen und Import mit Aufnahmerecht;
+  // volle IBAN nur mit eigenem Recht. Danach jeweils der Schalter `lernplattform`.
+  ...f('schuelertabelle', ['speichereZelle', 'setzeAbmeldung', 'fuegeNotizHinzu'], ['lernende.bearbeiten']),
+  ...f('schuelertabelle', ['legeSchuelerAn', 'pruefeSchuelerImport', 'uebernehmeSchuelerImport'], ['lernende.aufnehmen']),
+  ...f('schuelertabelle', ['zeigeIban'], ['lernende.bankdaten.lesen']),
+  ...f('lehrplan-planer', ['planSpeichern'], ['lehrplan.bearbeiten']),
   ...f('menues', ['speichereMenue', 'menueZuruecksetzen'], ['menue.bearbeiten']),
   ...f('newsletter', ['speichereAusgabe', 'versendeAusgabe', 'loescheAusgabe'], ['newsletter.senden']),
   ...f(

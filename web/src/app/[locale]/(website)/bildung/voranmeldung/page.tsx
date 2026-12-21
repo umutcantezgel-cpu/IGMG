@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
+import { VoranmeldungTestHinweis } from '@/components/website/formulare/VoranmeldungTestHinweis';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
+import { funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { sendeVoranmeldung } from '@/server/actions/formulare/voranmeldung';
 
@@ -15,10 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return metadatenFuer({ pfad: '/bildung/voranmeldung', titel: t('titel'), beschreibung: t('beschreibung') });
 }
 
-/** Schüler-Voranmeldung (design/StudentRegistration.dc.html, Blatt S20, B05): FormWizard in vier Schritten, Warteliste. */
+/**
+ * Schüler-Voranmeldung (design/StudentRegistration.dc.html, Blatt S20, B05): FormWizard in vier Schritten, Warteliste.
+ * Mit Schalter `anmeldung_beitrag` das digitale Anmeldeformular in sechs Schritten (ADR 0054) – beim Bau ausgewertet,
+ * die Seite bleibt statisch; die Action prüft denselben Schalter je Anfrage.
+ */
 export default async function VoranmeldungSeite() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tp, tf] = await Promise.all([getTranslations('voranmeldung'), getTranslations('kopf'), getTranslations('formulare')]);
+  const [t, tp, tf, beitrag] = await Promise.all([
+    getTranslations('voranmeldung'),
+    getTranslations('kopf'),
+    getTranslations('formulare'),
+    funktionAn('anmeldung_beitrag'),
+  ]);
   return (
     <Seitenrahmen
       bereich="bildung"
@@ -28,8 +39,12 @@ export default async function VoranmeldungSeite() {
     >
       <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
-        <FormularInsel aktion={sendeVoranmeldung} ohneSkript={tf('ohneSkript')}>
-          <VoranmeldungFormular sprache={sprache} />
+        <FormularInsel
+          aktion={sendeVoranmeldung}
+          ohneSkript={tf('ohneSkript')}
+          hinweis={<VoranmeldungTestHinweis sprache={sprache} beitrag={beitrag} />}
+        >
+          <VoranmeldungFormular sprache={sprache} beitrag={beitrag} />
         </FormularInsel>
       </div>
     </Seitenrahmen>
