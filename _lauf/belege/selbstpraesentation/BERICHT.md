@@ -159,6 +159,11 @@ betroffenen Fälle belegt der E2E-Test im Browser), E2E-2 (unklar: Der Pfadvergl
   einmal in drei Läufen, weil Chromium den Ton bei frischem Link manchmal doch erlaubt – er nimmt jetzt beide Wege an
   und prüft, dass nie stumm gestartet wird (danach 5 von 5 grün).
 - Nicht gelaufen: vollständige E2E-Suite mit Datenbank; unterricht-2 an einem anderen Tag als dem Bautag; Safari.
-- Live (https://igmg-wetzlarer.vercel.app): am 21.12.2026 nicht prüfbar – Vercel lehnte neue Bauten für 24 Stunden ab
-  („Deployment rate limited“), live stand noch ein Bau vor der Selbstpräsentation.
+- Live (https://igmg-wetzlarer.vercel.app), 21.12.2026 gegen 07:15 Uhr, Bau-Kennung `496c2e547eb1`: `/`,
+  `/praesentation`, `/tr/praesentation`, `/praesentation/{de,tr}/start-1.mp3` antworten 200; Startbild „ca. 5 Minuten“ /
+  „ca. 6 Minuten“ (tr „yaklaşık 5/6 dakika“) mit Hinweis auf die Testversion; `/quellen` zeigt „Stimme der
+  Selbstpräsentation“. Dieselbe Probe wie lokal (Chromium): Assistent nach dem Konzept-Hinweis, Klick auf „Deutsch“
+  startet mit Ton, im Rahmen kein Assistent, danach weg; `/tr` mit türkischen Texten; frischer Link `?start=tr` zeigt das
+  Startbild mit „Türkçe“ im Fokus; Telefon 263 px; keine Antwort ≥ 400, keine Fehler in der Konsole. Nicht live
+  gelaufen: ein ganzer Durchlauf mit Ton (lokal belegt, gleicher Stand).
 

@@ -13,12 +13,10 @@ Entscheidung: `web/docs/adr/0053-selbstpraesentation.md` (Nr. 9: Assistent der S
 
 ## Offene Punkte
 
-1. **Live prüfen** (Vercel baut `main` automatisch; am 21.12.2026 lehnte Vercel neue Bauten für 24 Stunden ab, notfalls
-   im Vercel-Dashboard neu bauen): Bau-Kennung `data-bau` auf `/lern-app/de` = neuer `main`; `/praesentation` und
-   `/tr/praesentation` laden, Startbild Deutsch ≈ 5 min, Türkçe ≈ 6 min; `/praesentation/de/start-1.mp3` und
-   `/praesentation/tr/start-1.mp3` antworten 200; Startseite `/` zeigt nach dem Konzept-Hinweis unten rechts den
-   Assistenten, ein Klick auf „Deutsch“ startet die Vorstellung mit Ton (Chrome); `/quellen` zeigt „Stimme der
-   Selbstpräsentation“.
+1. **Live (erledigt bis auf einen Punkt):** Am 21.12.2026 gegen 07:15 Uhr lief auf der Testadresse der Bau `496c2e547eb1`;
+   Seiten, Tondateien, Startbild, `/quellen`, Assistent und Direktstart mit Ton sind live belegt (BERICHT 7.3). Offen:
+   einmal die ganze Vorstellung live mit Ton ansehen (beide Sprachen, mit Verwaltung und „Mein Bereich“) – lokal am
+   selben Stand belegt.
 2. **Bekannte Grenze der Regie (B2, niedrig):** Ein Klick genau zwischen Übernahme und `load` der Seite, die die Regie
    selbst lädt, wird nicht erkannt (Zuhörer erst ab `load`). Wenn nötig: angehalten bei jedem Dokumentwechsel neu
    anmelden (z. B. kurzes Abfragen von `contentDocument`), dabei die Prüfung „fremdes Dokument“ aus `rahmenGeladen`
