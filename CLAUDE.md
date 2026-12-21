@@ -57,7 +57,8 @@ Auftrag des Nutzers: Sicherheitsprüfung, alles auf den modernsten Stand, live s
 ## Nachtrag 21.12.2026: Anmeldeformular wie auf Papier, Schülertabelle, Lehrplan-Planer
 Auftrag des Nutzers: Papier-Anmeldeformular digitalisieren, Excel-artige Schülertabelle statt Google-Tabelle,
 Lehrplan-Planer mit Drag & Drop, spielerisch und einfach. Entscheidung und Grenzen: `web/docs/adr/0054-anmeldung-schuelertabelle-planer.md`;
-Handbuch: `web/docs/handbuch/bildung.md`; offene Punkte: `_lauf/MENSCHEN.md` § 11 (M-125…M-133).
+Handbuch: `web/docs/handbuch/bildung.md`; Bericht (auch zum nachgeholten E2E-Lauf nach dem Stack-Upgrade):
+`_lauf/belege/anmeldung-tabelle-planer/BERICHT.md`; offene Punkte: `_lauf/MENSCHEN.md` § 11 (M-125…M-133).
 - Öffentlich: die Schüler-Voranmeldung (Eltern-Rolle immer; mit Schalter `anmeldung_beitrag` Gesundheit und SEPA-Beitrag –
   Vorführung an, Produktion aus). In der Vorführung nur die Beispiel-IBAN; ALTCHA nimmt dort den Vorführ-Schlüssel.
 - Verwaltung: `/verwaltung/lernende/tabelle` (+ `/import`, `/export`), `/verwaltung/lehrplan/planer`. Migration 0025

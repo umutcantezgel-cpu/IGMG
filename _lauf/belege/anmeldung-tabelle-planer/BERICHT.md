@@ -85,7 +85,11 @@ oder Uhrzeit), 10 rot, 5 dadurch nicht gelaufen. Ursachen:
 
 ## 6. Live
 
-Folgt nach dem Ausliefern.
+Ausgeliefert am 21.12.2026 (umutcantezgel-cpu/IGMG#10, Bau-Kennung `ab902b88d787`) auf https://igmg-wetzlarer.vercel.app
+und dort mit ausgedachten Daten durchgeklickt: Voranmeldung mit Beispiel-IBAN bis zur Bestätigung; als `bildung` die
+Schülertabelle (24 Zeilen, Zelle gespeichert, Export mit Gesundheitsfilter ohne Wirkung und ohne Gesundheit und IBAN) und
+der Planer (4 → 8 von 8 Stufen verteilt, gespeichert). axe auf Formular, Tabelle, offenem Editor und Planer ohne Befund.
+Startseite, Türkisch, Selbstpräsentation, Import und Elifbe antworten mit 200.
 
 ## 7. Was offen bleibt
 
