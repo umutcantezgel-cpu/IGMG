@@ -565,6 +565,566 @@
           }
         }
       }
+    },
+    "tr": {
+      "modell": "VoxCPM2@7936080b41163874f38610f46f438e2c0757f9fd (cfg 2,0, 10 Schritte)",
+      "schritte": {
+        "start-1": {
+          "datei": "/praesentation/tr/start-1.mp3",
+          "dauer_s": 9.64,
+          "bytes": 77995,
+          "sha256": "9784a2d06a3a75b82765505f5c81aa20a1d63017286db75f5e640769c1fc8e1a",
+          "text_sha": "ca324c763deb986f",
+          "samen": 1000,
+          "rueck_wer": 0.0588,
+          "rueck_cer": 0.0094,
+          "erkannt": "Esselamu aleyküm ve hoş geldiniz. Ben IGMG Wetzlar Cemaatinin yeni internet sitesiyim. Bugün kendimi size bizzat tanıtacağım.",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12289
+          }
+        },
+        "start-2": {
+          "datei": "/praesentation/tr/start-2.mp3",
+          "dauer_s": 7.24,
+          "bytes": 58769,
+          "sha256": "74a985bb7c6e7a291cc57730152610b3d905d566619a37c0f12332a64e1b59d3",
+          "text_sha": "2beb67e980cf3cf0",
+          "samen": 1000,
+          "rueck_wer": 0.0625,
+          "rueck_cer": 0.012,
+          "erkannt": "Bu arada sesim yapay olarak üretildi. Stimwerk Ses Servisi'nin Jonas Sesi. Hem Almanca hem de Türkçe.",
+          "wasserzeichen": {
+            "score": 0.963,
+            "nutzlast": 12289
+          }
+        },
+        "start-3": {
+          "datei": "/praesentation/tr/start-3.mp3",
+          "dauer_s": 5.49,
+          "bytes": 44767,
+          "sha256": "12824083e5ea6065111c88b2d27be11ba88b4942180530b3ad84c35b25a6f8f2",
+          "text_sha": "5b008c15fcdb76e2",
+          "samen": 1000,
+          "rueck_wer": 0.0714,
+          "rueck_cer": 0.0294,
+          "erkannt": "En üstte Vetslar için namaz vakitleri ve bir sonraki namaza kalan süre yer alıyor.",
+          "wasserzeichen": {
+            "score": 0.988,
+            "nutzlast": 12289
+          }
+        },
+        "start-4": {
+          "datei": "/praesentation/tr/start-4.mp3",
+          "dauer_s": 8.99,
+          "bytes": 72770,
+          "sha256": "f27807a30cec3efc59f79af3d86a37bd0a6d89ff08b944ba9a894bc06b406b9d",
+          "text_sha": "a3a221f85116dc81",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Hemen altında her şey tek bir yerde. Namaz, Kur'an, öğrenme ve cemaat hayatı. Beni Almanca, Türkçe ve İngilizce olarak kullanabilirsiniz.",
+          "wasserzeichen": {
+            "score": 0.977,
+            "nutzlast": 12289
+          }
+        },
+        "gebetszeiten-1": {
+          "datei": "/praesentation/tr/gebetszeiten-1.mp3",
+          "dauer_s": 7.08,
+          "bytes": 57522,
+          "sha256": "bdb09cffa782f281ba5aa571bb06ab67a77f0d47d0d54d5ea36c1cabbd77a421",
+          "text_sha": "d815bdcc25debf09",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Namaz vakitleri bugün ve bütün ay için hazır, yazdırılabilir ve internet olmadan da açılabilir.",
+          "wasserzeichen": {
+            "score": 0.976,
+            "nutzlast": 12289
+          }
+        },
+        "gebetszeiten-2": {
+          "datei": "/praesentation/tr/gebetszeiten-2.mp3",
+          "dauer_s": 4.99,
+          "bytes": 40804,
+          "sha256": "781a107001e5bc3f213ebbae912733845fc397bd77f2fd730059e1848bf0372b",
+          "text_sha": "9cd69232b4e58270",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Yolda olan, bulunduğu yerin vakitlerini burada camiyle aynı yöntemle hesaplayabilir.",
+          "wasserzeichen": {
+            "score": 0.98,
+            "nutzlast": 12289
+          }
+        },
+        "gebetszeiten-3": {
+          "datei": "/praesentation/tr/gebetszeiten-3.mp3",
+          "dauer_s": 8.05,
+          "bytes": 65254,
+          "sha256": "45d7968c139d33fe52f501c14e30d44fe38e102b27e68219b15cc31ef0dea63d",
+          "text_sha": "2b4509157f1a1a63",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Vakitlerin nereden geleceğine cemaat karar verir. IGMG namaz takvimi, cemaatin kendi tablosu ya da geçici bir hesaplama.",
+          "wasserzeichen": {
+            "score": 0.983,
+            "nutzlast": 12289
+          }
+        },
+        "anzeige-1": {
+          "datei": "/praesentation/tr/anzeige-1.mp3",
+          "dauer_s": 9.95,
+          "bytes": 80505,
+          "sha256": "2f48ff3329a5afda65d353b32859316b26f5a85313d4017f5501f1c48d8e07fb",
+          "text_sha": "0672e6e2a5501850",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Namaz salonundaki ekran için ayrı bir görünümüm var. Büyük, uzaktan, rahatça okunur, saat ve bütün namaz vakitleriyle.",
+          "wasserzeichen": {
+            "score": 0.988,
+            "nutzlast": 12289
+          }
+        },
+        "anzeige-2": {
+          "datei": "/praesentation/tr/anzeige-2.mp3",
+          "dauer_s": 5.15,
+          "bytes": 42052,
+          "sha256": "8a71dafb48d44d4ff98749e4a45b08802fc13cc111a3969934af9acbeb5fbe6f",
+          "text_sha": "d888532166cad32d",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Gece yarısı kendiliğinden yeni güne geçer ve internet olmasa da çalışmaya devam eder.",
+          "wasserzeichen": {
+            "score": 0.972,
+            "nutzlast": 12289
+          }
+        },
+        "kalender-1": {
+          "datei": "/praesentation/tr/kalender-1.mp3",
+          "dauer_s": 7.24,
+          "bytes": 58772,
+          "sha256": "b51642043d2f89d962455fdf45edb74e1e08fd6c80a83d79847707c12a230ee5",
+          "text_sha": "362c8c35ce85068e",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Takvim, önümüzdeki 12 ayı hicri tarihle gösteriyor. Kandil geceleri, Ramazan ve bayramlarla birlikte.",
+          "wasserzeichen": {
+            "score": 0.986,
+            "nutzlast": 12289
+          }
+        },
+        "kalender-2": {
+          "datei": "/praesentation/tr/kalender-2.mp3",
+          "dauer_s": 4.99,
+          "bytes": 40800,
+          "sha256": "4cf724d89a308683af177a046d0837e14ca0b5f02eff9ce32f3d918899fabcf8",
+          "text_sha": "c46398c4a3f3bfef",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Mübarek gün ve geceler, imam onaylayana kadar geçici olarak gösterilir.",
+          "wasserzeichen": {
+            "score": 0.977,
+            "nutzlast": 12289
+          }
+        },
+        "koran-1": {
+          "datei": "/praesentation/tr/koran-1.mp3",
+          "dauer_s": 4.68,
+          "bytes": 38289,
+          "sha256": "4dd045e927005d63c8adf941b079903e12e78f83c7e8f5d5cb1014fa70dc36b4",
+          "text_sha": "794d0f45ad777bc2",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Kur'an okuyucusunda 114 surenin tamamı Arapça aslıyla yer alıyor.",
+          "wasserzeichen": {
+            "score": 0.98,
+            "nutzlast": 12289
+          }
+        },
+        "koran-2": {
+          "datei": "/praesentation/tr/koran-2.mp3",
+          "dauer_s": 9.48,
+          "bytes": 76741,
+          "sha256": "7e3b68a069a2ddac2edfa25c5a2ffbb818a4e6e2501da6256e51d7caf409beb3",
+          "text_sha": "3b99fb2efca0c849",
+          "samen": 1000,
+          "rueck_wer": 0.0556,
+          "rueck_cer": 0.009,
+          "erkannt": "Kur'an'da tecid kuralları renklerle işaretli. Her rengin kendine ait bir çizgi deseni var. Ayrıca cihaz nerede kaldığınızı hatırlar.",
+          "wasserzeichen": {
+            "score": 0.97,
+            "nutzlast": 12289
+          }
+        },
+        "koran-3": {
+          "datei": "/praesentation/tr/koran-3.mp3",
+          "dauer_s": 7.24,
+          "bytes": 58769,
+          "sha256": "fd562700ac3efc35098e4ee252c7eabc1f4f4b62e7c701e8b25b55bbd0a94d2d",
+          "text_sha": "6e5aaf17d0450654",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Buna ek olarak Sahih-i Buhari 7580 hadisiyle Arapça aslından okunabiliyor.",
+          "wasserzeichen": {
+            "score": 0.98,
+            "nutzlast": 12289
+          }
+        },
+        "koran-4": {
+          "datei": "/praesentation/tr/koran-4.mp3",
+          "dauer_s": 13.01,
+          "bytes": 104953,
+          "sha256": "654cd3ac733324ca62814b893c8292238b7e36c681487d15e45055dbaaa13816",
+          "text_sha": "5d66a781739def01",
+          "samen": 1000,
+          "rueck_wer": 0.1739,
+          "rueck_cer": 0.0,
+          "erkannt": "Çeviriler ancak dini incelemeden sonra yayımlanır, Kur'an içinde, hadisler içinde. Henüz incelenmemiş olanları ya hiç göstermem ya da açıkça işaretleyerek gösteririm.",
+          "wasserzeichen": {
+            "score": 0.985,
+            "nutzlast": 12289
+          }
+        },
+        "veranstaltungen-1": {
+          "datei": "/praesentation/tr/veranstaltungen-1.mp3",
+          "dauer_s": 7.08,
+          "bytes": 57525,
+          "sha256": "93c1b0ea92ed4396699f07714062e3af642197ae5c528547a842ef69e7dd615b",
+          "text_sha": "94fe3be50c75b633",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Burada cemaatin ve teşkilatlarının etkinlikleri yer alıyor, kurslar ve buluşmalar gibi haftalık programlar da dahil,",
+          "wasserzeichen": {
+            "score": 0.969,
+            "nutzlast": 12289
+          }
+        },
+        "veranstaltungen-2": {
+          "datei": "/praesentation/tr/veranstaltungen-2.mp3",
+          "dauer_s": 5.8,
+          "bytes": 47285,
+          "sha256": "5e216ab62bdad9003a805f501a234cd3f54e88912d2a9e91ee6eee13204088ac",
+          "text_sha": "13bb9676088c49c4",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Gerekirse hemen çevrim içi kayıt olunur. Her etkinlik kendi takviminize de eklenebilir.",
+          "wasserzeichen": {
+            "score": 0.99,
+            "nutzlast": 12289
+          }
+        },
+        "elifbe-1": {
+          "datei": "/praesentation/tr/elifbe-1.mp3",
+          "dauer_s": 8.83,
+          "bytes": 71518,
+          "sha256": "7f568875d658a7f32a2e21243024d2f6fd2f7bdef321aad89deabc867dd53d3b",
+          "text_sha": "6ac010bac0fe5065",
+          "samen": 2000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Öğrenme ilk harfle başlar. Elifba bölümünde Arap alfabesinin her harfi tanıtılır ve gözlerinizin önünde yazılır.",
+          "wasserzeichen": {
+            "score": 0.99,
+            "nutzlast": 12289
+          }
+        },
+        "elifbe-2": {
+          "datei": "/praesentation/tr/elifbe-2.mp3",
+          "dauer_s": 6.61,
+          "bytes": 53754,
+          "sha256": "9a96d0bd21925eeb2fd3ce628dea92b40e75545cd3f609276afdafd37331dd23",
+          "text_sha": "682024c5d6908b31",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Ardından harflerin şekilleri, harekeler ve alıştırmalar geliyor. Adım adım herkes kendi hızında.",
+          "wasserzeichen": {
+            "score": 0.968,
+            "nutzlast": 12289
+          }
+        },
+        "lernapp-1": {
+          "datei": "/praesentation/tr/lernapp-1.mp3",
+          "dauer_s": 9.8,
+          "bytes": 79251,
+          "sha256": "77790558703e187075166dae3eba8370e1b3b60e40876e9fad3a3af754813159",
+          "text_sha": "f49bf0b29c1f1d8c",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Yeni olan ise öğrenme uygulaması. Almanca, Türkçe ve Arapça, A1'den B1'e kadar küçük derslerle ve baskı olmadan.",
+          "wasserzeichen": {
+            "score": 0.976,
+            "nutzlast": 12289
+          }
+        },
+        "lernapp-2": {
+          "datei": "/praesentation/tr/lernapp-2.mp3",
+          "dauer_s": 12.83,
+          "bytes": 103492,
+          "sha256": "9316fac398857d5bdcc993ec95194a383080f02a510fa087192ecee11e8b24a3",
+          "text_sha": "cee14b02b79b3c18",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Hesap gerektirmez, internetsiz de çalışır. Almanca ve Türkçe konuşma alıştırmalarında isterseniz doğrudan cihazda çalışan bir konuşma tanıma sistemi sizi dinler. Ses kaydı cihazdan dışarı çıkmaz.",
+          "wasserzeichen": {
+            "score": 0.98,
+            "nutzlast": 12289
+          }
+        },
+        "lernapp-3": {
+          "datei": "/praesentation/tr/lernapp-3.mp3",
+          "dauer_s": 9.95,
+          "bytes": 80505,
+          "sha256": "6b3e7dbdcf7f1c67b769ac254156c08bbafdcab24d57c40c7a2bb5f6bf7b938b",
+          "text_sha": "aa115769a7de8122",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Ayrıca İslami bilgiler ve Kur'an Arapçası kursları var. Bilgi kursu, cemaatin âlimleri inceleyene kadar taslak olarak işaretli.",
+          "wasserzeichen": {
+            "score": 0.973,
+            "nutzlast": 12289
+          }
+        },
+        "formulare-1": {
+          "datei": "/praesentation/tr/formulare-1.mp3",
+          "dauer_s": 9.33,
+          "bytes": 75491,
+          "sha256": "e46197aa93a76f964c6eb6d0288193a748c4b43a05b04e3f1dc58616ac1d6259",
+          "text_sha": "a3312cec2909f857",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Üye olmak, çocuğunuzun Kur'an kursuna ön kaydını yaptırmak ya da cemaate ulaşmak, hepsi çevrim içi, adım adım.",
+          "wasserzeichen": {
+            "score": 0.976,
+            "nutzlast": 12289
+          }
+        },
+        "formulare-2": {
+          "datei": "/praesentation/tr/formulare-2.mp3",
+          "dauer_s": 6.27,
+          "bytes": 51041,
+          "sha256": "cfaf902065a7850e9df0c57bbfc042c01465f9f0d029847b8ec92f1d8ecd1369",
+          "text_sha": "249768f93f407867",
+          "samen": 2000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Formları üçüncü taraf hizmetler kullanmadan spam'a karşı koruyorum ve bilgileri yalnızca yetkili kişiler görüyor.",
+          "wasserzeichen": {
+            "score": 0.963,
+            "nutzlast": 12289
+          }
+        },
+        "verwaltung-1": {
+          "datei": "/praesentation/tr/verwaltung-1.mp3",
+          "dauer_s": 7.89,
+          "bytes": 63998,
+          "sha256": "6c1a33ed1ba31fb5e96523441efc9e008e9f7772795810d946cdc12a22dd290c",
+          "text_sha": "2fa84b6676b01aa7",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Şimdi de perde arkasına yani yönetim paneline bir göz atalım. Panel şimdilik yalnızca Almanca.",
+          "wasserzeichen": {
+            "score": 0.968,
+            "nutzlast": 12289
+          }
+        },
+        "verwaltung-2": {
+          "datei": "/praesentation/tr/verwaltung-2.mp3",
+          "dauer_s": 11.08,
+          "bytes": 89494,
+          "sha256": "6ca5bac610d531c633329b13c6639ef8b80e187bb2fff39747c359b28e46358b",
+          "text_sha": "3ad485194624d28f",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Cemaat burada her şeyi programcıya ihtiyaç duymadan kendisi düzenler. Haberler, etkinlikler, sayfalar, namaz vakitleri, kurslar ve bülten.",
+          "wasserzeichen": {
+            "score": 0.979,
+            "nutzlast": 12289
+          }
+        },
+        "verwaltung-3": {
+          "datei": "/praesentation/tr/verwaltung-3.mp3",
+          "dauer_s": 9.64,
+          "bytes": 78000,
+          "sha256": "c6730492a1cf82b4c0120c3cdbb10581f0bfc0c343c5fa5df24dab9546557d8d",
+          "text_sha": "44abfc3a61015a93",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Herkesin bir rolü var ve yalnızca yetkili olduğu şeyleri görür. Yönetim panelini kullananlar ve öğretmenler gerçek kullanımda her zaman ikinci bir doğrulama adımıyla giriş yapar.",
+          "wasserzeichen": {
+            "score": 0.975,
+            "nutzlast": 12289
+          }
+        },
+        "verwaltung-4": {
+          "datei": "/praesentation/tr/verwaltung-4.mp3",
+          "dauer_s": 7.08,
+          "bytes": 57520,
+          "sha256": "3d9801207f19f67021233d0f5104639c7bbcd12f3ed4fe4991b5092ca1d6478c",
+          "text_sha": "e3cab4cd9d902b25",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Dini içerikleri burada dini inceleme yapan imam ya da hoca onaylar. Ancak bundan sonra incelenmiş sayılırlar.",
+          "wasserzeichen": {
+            "score": 0.963,
+            "nutzlast": 12289
+          }
+        },
+        "verwaltung-5": {
+          "datei": "/praesentation/tr/verwaltung-5.mp3",
+          "dauer_s": 9.8,
+          "bytes": 79254,
+          "sha256": "d0143b5a8bbf0b382347d283bac787745c83d26d344f20945eaaaea7ff6ed53b",
+          "text_sha": "7b60997aa96508b2",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "yönetim kurulu için ayrıca cemaatin genel durumunu gösteren bir rapor var. Önemli rakamlar, isim ve kişisel veri olmadan,",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12289
+          }
+        },
+        "unterricht-1": {
+          "datei": "/praesentation/tr/unterricht-1.mp3",
+          "dauer_s": 4.21,
+          "bytes": 34532,
+          "sha256": "672e128439c9fa00c97a73fc7c0a398962287e187f909a461a1e873a4bc76f4f",
+          "text_sha": "36dd67b7a6ee5044",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Öğretmenlerin, velilerin ve çocukların da kendi alanları var.",
+          "wasserzeichen": {
+            "score": 0.964,
+            "nutzlast": 12289
+          }
+        },
+        "unterricht-2": {
+          "datei": "/praesentation/tr/unterricht-2.mp3",
+          "dauer_s": 5.15,
+          "bytes": 42055,
+          "sha256": "9c6a254b298af5dc2e11eb7c6f8bd7e0e7d9bf45109348afef2cdd88312e1a94",
+          "text_sha": "341cbfb1ec09376a",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Derste öğretmen yoklamayı tek dokunuşla alır ve her çocuğun ilerlemesini kaydeder.",
+          "wasserzeichen": {
+            "score": 0.989,
+            "nutzlast": 12289
+          }
+        },
+        "unterricht-3": {
+          "datei": "/praesentation/tr/unterricht-3.mp3",
+          "dauer_s": 6.92,
+          "bytes": 56266,
+          "sha256": "9750732359a7503ac01dc54aa526d998d81d6f526175a6cda6090675a3638ef9",
+          "text_sha": "72202cf70d635f0a",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Veliler çocuklarının derslerini ve ilerlemesini görür. Çocuk gelemeyecekse bunu da bildirebilirler.",
+          "wasserzeichen": {
+            "score": 0.969,
+            "nutzlast": 12289
+          }
+        },
+        "technik-1": {
+          "datei": "/praesentation/tr/technik-1.mp3",
+          "dauer_s": 5.64,
+          "bytes": 46023,
+          "sha256": "24eabfd9ae441d6a2ffa27472c857eb17428370861308f428b0846dc3a6603fe",
+          "text_sha": "130681ce926313b3",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Telefonda da bilgisayardaki kadar iyi görünürüm ve bir uygulama gibi ana ekrana eklenebilirim.",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12289
+          }
+        },
+        "technik-2": {
+          "datei": "/praesentation/tr/technik-2.mp3",
+          "dauer_s": 14.11,
+          "bytes": 113732,
+          "sha256": "93c0f2e614fb6dd5927db5c3f290e0cbe476bb4d9788eb295d75975b403372ea",
+          "text_sha": "3cc2b9992f315d4c",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Sayfa açılırken, üçüncü taraf sunuculardan hiçbir şey yüklemem. Haritayı ve videoları ancak siz tıkladıktan sonra yüklerim. Takip araçları kullanmam ve engelli bireyler dahil, mümkün olduğunca herkesin kullanabileceği şekilde tasarlandım.",
+          "wasserzeichen": {
+            "score": 0.971,
+            "nutzlast": 12289
+          }
+        },
+        "schluss-1": {
+          "datei": "/praesentation/tr/schluss-1.mp3",
+          "dauer_s": 4.99,
+          "bytes": 40799,
+          "sha256": "d7aec654f1636af4d8af3b619d215658bc4371b6c9ef8d12a07e1189f10d66eb",
+          "text_sha": "bdfe650dfc4895ff",
+          "samen": 2000,
+          "rueck_wer": 0.1111,
+          "rueck_cer": 0.0179,
+          "erkannt": "Kısa turun bu kadardı. Bütün içerikleri cemaat kendisi düzenliyor.",
+          "wasserzeichen": {
+            "score": 0.981,
+            "nutzlast": 12289
+          }
+        },
+        "schluss-test": {
+          "datei": "/praesentation/tr/schluss-test.mp3",
+          "dauer_s": 3.55,
+          "bytes": 29308,
+          "sha256": "f3fc6b64e41fb151a8ae6ee1ce8101b1e78778fb7da37cb19163525e27b3ba18",
+          "text_sha": "e3186f39eae3df1a",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "Gördükleriniz örnek verilerle hazırlanmış bir test sürümüydü.",
+          "wasserzeichen": {
+            "score": 0.985,
+            "nutzlast": 12289
+          }
+        },
+        "schluss-2": {
+          "datei": "/praesentation/tr/schluss-2.mp3",
+          "dauer_s": 4.99,
+          "bytes": 40799,
+          "sha256": "62cba638be930358fe9f07b08d1ef17735f7737ca4eb4792b77d7b756c73df05",
+          "text_sha": "63a7254e899e5442",
+          "samen": 1000,
+          "rueck_wer": 0.0,
+          "rueck_cer": 0.0,
+          "erkannt": "İlginiz için çok teşekkür ederim. Sorularınız için ekibimiz şimdi memnuniyetle yanınızda.",
+          "wasserzeichen": {
+            "score": 0.976,
+            "nutzlast": 12289
+          }
+        }
+      }
     }
   }
 }

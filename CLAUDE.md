@@ -35,7 +35,8 @@ natürlicher Stimme aus den eigenen Sprachmodellen (Stimmwerk). Entscheidung und
 Anleitung für Vortragende: `web/docs/handbuch/praesentation.md`; Bericht: `_lauf/belege/selbstpraesentation/BERICHT.md`.
 - Drehbuch `web/inhalte/praesentation/drehbuch.json`, Tonspur `web/inhalte/praesentation/ton.json` und
   `web/public/praesentation/{de,tr}/*.mp3`. Nach jeder Textänderung neu vertonen (`web/scripts/praesentation/vertonen.py`
-  erzeugen → pruefen → ausgeben; Modelle in `~/.cache/stimmwerk`); `tests/unit/praesentation.test.ts` prüft den Abgleich.
+  erzeugen → pruefen → ausgeben, `ausgeben` mit dem Python von `Sprache-und-Wort/engines/tts_qwen3/worker-python` wegen des
+  Wasserzeichens; Modelle in `~/.cache/stimmwerk`); `web/tests/unit/praesentation.test.ts` prüft den Abgleich.
 - Verwaltung und „Mein Bereich“ zeigt sie nur in der Vorführung (Testzugang, ADR 0052).
 - CSP `frame-ancestors 'self'` und `X-Frame-Options: SAMEORIGIN` (vorher `'none'`/`DENY`): Die Seite bettet sich selbst ein.
 

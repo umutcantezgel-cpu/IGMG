@@ -49,7 +49,7 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
      rund 30 %, abgebrochene Enden, Fehler bei I/İ). Gewählt: **VoxCPM2** (openbmb, Apache-2.0, 2 Mrd. Parameter,
      30 Sprachen, Revision `7936080b41163874f38610f46f438e2c0757f9fd`). Es klont dieselbe Katalogstimme „Jonas“
      sprachübergreifend aus ihrem deutschen Anker: **eine Stimme in beiden Sprachen.**
-   - **Qualität:** je Satz mehrere Fassungen (feste Samen), Rückerkennung mit Whisper large-v3-turbo; es gewinnt die
+   - **Qualität:** je Satz eine oder mehrere Fassungen (feste Samen; bei Fehlern weitere), Rückerkennung mit Whisper large-v3-turbo; es gewinnt die
      Fassung mit der kleinsten **Zeichenfehlerrate** (ohne Leerzeichen und Satzzeichen, Ziffern als Zahlwörter, gegen
      Untertitel und Sprechfassung, Türkisch mit türkischer Kleinschreibung), danach Wortfehlerrate und Samen. Die
      Wortfehlerrate allein bestrafte Bindestriche und getrennt geschriebene Zahlen. Grenze für die Tonspur: 5 %

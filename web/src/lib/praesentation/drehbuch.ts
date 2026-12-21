@@ -127,8 +127,11 @@ export function ablauf(sprache: PraesentationsSprache, { vorfuehrung }: { vorfue
   return schritte;
 }
 
-/** Gesamtdauer in ganzen Minuten (aufgerundet), mit 1,2 s Puffer je Schritt für Seitenwechsel und Pausen. */
+/**
+ * Gesamtdauer in ganzen Minuten (gerundet), mit 1,7 s je Schritt für Seitenwechsel, Zeiger und Pausen (gemessen im
+ * Durchlauf des Vorführbaus am 20.12.2026: 37 Schritte, 348 s bei 286 s Sprechdauer).
+ */
 export function minuten(schritte: readonly AblaufSchritt[]): number {
-  const sekunden = schritte.reduce((summe, s) => summe + s.dauer + 1.2, 0);
-  return Math.max(1, Math.ceil(sekunden / 60));
+  const sekunden = schritte.reduce((summe, s) => summe + s.dauer + 1.7, 0);
+  return Math.max(1, Math.round(sekunden / 60));
 }
