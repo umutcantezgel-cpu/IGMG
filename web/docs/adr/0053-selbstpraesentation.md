@@ -123,8 +123,9 @@ die Website stellt sich damit auch ohne Videocall selbst vor (Nr. 9).
   Zeit darin auf einen Link, bemerkt die Regie das nicht (sie hört erst ab `load` im neuen Dokument mit); der Satz kann
   dann auf der geöffneten Seite weiterlaufen. Ein Sprung zurück und wieder vor lädt die richtige Seite.
 - Direktstart (Nr. 9): Ob ein Browser nach dem Seitenwechsel Ton ohne Klick abspielt, entscheidet er selbst. Belegt ist
-  Chromium; Safari verlangt voraussichtlich einen Klick auf dem Startbild. Ein frisch geöffneter Link mit `?start`
-  (ohne Klick auf der Website davor) braucht ihn in jedem Browser.
+  Chromium: nach dem Klick auf der Startseite sofort mit Ton; ein frisch geöffneter Link mit `?start` (ohne Klick auf
+  der Website davor) bekam in den Tests meist das Startbild, manchmal den sofortigen Start. Safari verlangt
+  voraussichtlich einen Klick auf dem Startbild.
 - Der Telefonrahmen (390 × 844 px, Ecken 36 px, Gehäuse 10 px) nimmt die Maße eines Geräts, nicht der Website: Sie
   stehen als benannte Konstanten in `Praesentation.tsx` und nicht in den Tokens (`globals.css`).
 

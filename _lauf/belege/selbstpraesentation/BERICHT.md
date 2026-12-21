@@ -1,6 +1,6 @@
 # Bericht: Die Website stellt sich selbst vor (`/praesentation`)
 
-Stand: 20.12.2026 · Zweig `claude/festive-shannon-e9yuf9` · Entscheidung: `web/docs/adr/0053-selbstpraesentation.md` ·
+Stand: 20.12.2026, fortgesetzt 21.12.2026 (Abschnitt 7) · Zweige `claude/festive-shannon-e9yuf9`, `claude/vibrant-mayer-cr1vm1` · Entscheidung: `web/docs/adr/0053-selbstpraesentation.md` ·
 Anleitung: `web/docs/handbuch/praesentation.md`
 
 ## 1. Auftrag
@@ -104,3 +104,61 @@ Die wichtigsten bestätigten Funde und was daraus wurde:
 - **Stimmwerk:** VoxCPM2 ist kein Teil von Stimmwerk. Türkisch in Stimmwerk selbst wäre ein eigener Schritt dort (Adapter,
   Lizenzprüfung, Messungen).
 - **Dritte Gegenprüfung (lesend):** offene Punkte in `FORTSETZUNG.md` im selben Ordner.
+
+## 7. Fortsetzung 21.12.2026 (Zweig `claude/vibrant-mayer-cr1vm1`)
+
+### 7.1 Was dazukam
+
+- **Regie** (Punkt 2 der alten FORTSETZUNG, `2f844f1`): Fortsetzen nach einem fremden Seitenwechsel beginnt den Satz auf
+  seiner Seite neu (F1), nach der Anmeldung kein unnötiger Neustart (F2), Fortsetzen und Springen holen den
+  Tastaturfokus aus dem Rahmen (R1); Tests T1–T3.
+- **Doku** (Punkt 3, `253c3e0`) und **M-121 vollständig** (Punkt 4, `160845c`).
+- **Gegenprüfung der Regie, Runde 1** (`4059a09`): Ein angehalten begonnener Seitenwechsel zählt schon beim Beginn
+  (Klick auf einen Link zu einer anderen Seite, `beforeunload`), nicht erst bei seiner Ankunft; Dokumente statt Adressen
+  vergleichen; bei der Anmeldung zählt das Ziel des Testkontos.
+- **Gegenprüfung, Runde 2** (`6fba8da`): Links mit externem Protokoll (`webcal:` „Abonnieren“, `mailto:`, `tel:`) zählen
+  nicht als Wechsel, obwohl Chromium dafür `beforeunload` meldet; ein Formular während der eigenen Ladung zählt.
+- **Assistent auf der Startseite** (`038370e`, ADR 0053 Nr. 9): Auf der Testadresse bietet die Startseite (de/tr/en)
+  unten rechts an, die Website vorzustellen; ein Klick startet die Vorstellung direkt in Deutsch oder Türkisch
+  (`/praesentation?start=de|tr`). Darf der Browser keinen Ton ohne weiteren Klick abspielen, steht die gewählte Sprache
+  im Startbild bereit – nie ein stummer Start. Im echten Betrieb mit Datenbank gibt es den Assistenten nicht.
+
+### 7.2 Unabhängige Prüfung
+
+| Runde | Gegenstand | Agenten | Ergebnis |
+|---|---|---|---|
+| 1 | `cc02c41..160845c` | 10 (Prüfer und Gegenprüfer) | 7 Funde bestätigt, alle niedrig, alle behoben (`4059a09`); 6 widerlegt |
+| 2 | `4059a09` | 6 (Browser, Tests, Doku, je mit Gegenprüfer) | 10 Funde, 9 bestätigt (niedrig), 1 unklar |
+
+Aus Runde 2 umgesetzt: externe Protokolle (B1), Formular während der eigenen Ladung (D1/B3/REGIE-1), E2E ohne Service
+Worker mit Nachweis der Verzögerung (E2E-1), zwei Sätze in ADR und Kommentar (D2), dieser Bericht (D3). Bekannte Grenze
+statt Umbau (B2, ADR 0053 „Grenzen“): Ein Klick genau zwischen Übernahme und `load` der Seite, die die Regie selbst
+lädt, wird nicht erkannt. Nicht umgesetzt: UNIT-1 (die Attrappe bildet `capture` und die Abfrage nicht nach; die
+betroffenen Fälle belegt der E2E-Test im Browser), E2E-2 (unklar: Der Pfadvergleich nach 6,5 s unterscheidet).
+
+### 7.3 Tests und Belege
+
+- Unit: `praesentation-regie.test.ts` 38 Fälle (14 aus Runde 1, 2 aus Runde 2); je ein gezielter Fehler pro neuer Regel
+  wird gefangen (Runde 1: 12 von 12, Runde 2: 2 von 2). Ganze Suite `pnpm test:unit`: 240 Dateien, 4289 grün.
+  `pnpm lint` und `pnpm typen` grün.
+- Vorführbau (`vercel-bau.mjs` ohne `DATABASE_URL`, nachgestellt) bei `160845c`: Durchlauf **mit Ton** in Chromium,
+  Deutsch 37/37 Sätze gespielt und zu Ende (313 s), Türkisch 37/37 (342 s); keine Antwort ≥ 400, keine Fehler in der
+  Konsole (nur Hinweise zum vorab geladenen Logo); jede Hervorhebung wie im Drehbuch. Bei `4059a09` Deutsch noch einmal
+  37/37 (311 s).
+- E2E `praesentation.spec.ts` gegen den Vorführbau bei `4059a09`: 14 grün, 4 nur auf dem Desktop. Die zwei Fälle
+  „Seitenwechsel in der Pause“ scheitern am alten Stand `cc02c41` (Gegenprobe) und laufen seit `6fba8da` ohne Service
+  Worker, mit Nachweis der Verzögerung.
+- Assistent und Direktstart im Vorführbau (Chromium, `038370e`, nach der Anpassung fürs Telefon `33542f7`): Die Karte
+  erscheint erst nach dem Konzept-Hinweis und nimmt keinen Fokus; ein Klick auf „Deutsch“ öffnet `/praesentation`, die
+  Vorstellung läuft sofort mit Ton (nach 6 s spielt `start-1.mp3` bei Sekunde 5, Lautstärke 1), `?start` ist aus der
+  Adresse; im Rahmen erscheint kein Assistent; zurück auf der Startseite bleibt er weg. `/tr`: türkische Texte, Ziele
+  `/tr/praesentation?start=de|tr`; ✕ schließt, auch nach Neuladen weg. Frischer Link `?start=tr`: Startbild mit der
+  Bitte um einen Klick, „Türkçe“ im Fokus. Telefon (390 px): Die Karte war 471 px hoch und verdeckte den Kopf der
+  Startseite; ohne Fließtext jetzt 263 px. Keine Antwort ≥ 400, keine Fehler in der Konsole. E2E
+  `praesentation.spec.ts` gegen diesen Bau: 15 grün, 5 nur auf dem Desktop; der neue Fall „Direktstart“ fiel zuerst
+  einmal in drei Läufen, weil Chromium den Ton bei frischem Link manchmal doch erlaubt – er nimmt jetzt beide Wege an
+  und prüft, dass nie stumm gestartet wird (danach 5 von 5 grün).
+- Nicht gelaufen: vollständige E2E-Suite mit Datenbank; unterricht-2 an einem anderen Tag als dem Bautag; Safari.
+- Live (https://igmg-wetzlarer.vercel.app): am 21.12.2026 nicht prüfbar – Vercel lehnte neue Bauten für 24 Stunden ab
+  („Deployment rate limited“), live stand noch ein Bau vor der Selbstpräsentation.
+

@@ -38,6 +38,8 @@ Anleitung für Vortragende: `web/docs/handbuch/praesentation.md`; Bericht: `_lau
   erzeugen → pruefen → ausgeben, `ausgeben` mit dem Python von `Sprache-und-Wort/engines/tts_qwen3/worker-python` wegen des
   Wasserzeichens; Modelle in `~/.cache/stimmwerk`); `web/tests/unit/praesentation.test.ts` prüft den Abgleich.
 - Verwaltung und „Mein Bereich“ zeigt sie nur in der Vorführung (Testzugang, ADR 0052).
+- Assistent der Startseite (nur Vorführung, ADR 0053 Nr. 9): bietet die Vorstellung an, startet sie direkt
+  (`/praesentation?start=de|tr`); `web/src/components/website/start/Assistent.tsx`.
 - CSP `frame-ancestors 'self'` und `X-Frame-Options: SAMEORIGIN` (vorher `'none'`/`DENY`): Die Seite bettet sich selbst ein.
 
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)

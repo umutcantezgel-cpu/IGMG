@@ -155,18 +155,26 @@ test.describe('Spieler', () => {
     }
   });
 
-  // Direktstart (Assistent der Startseite, ADR 0053 Nr. 9): Ohne Klick davor spielt Chromium keinen Ton ab – dann steht
-  // die gewählte Sprache im Startbild bereit, mit der Bitte um einen Klick; die Adresse verliert `?start`.
-  test('Direktstart ohne Erlaubnis für Ton: gewählte Sprache im Fokus, ein Klick startet', async ({ page }) => {
+  // Direktstart (Assistent der Startseite, ADR 0053 Nr. 9): Ob Chromium ohne Klick davor Ton abspielt, entscheidet es
+  // selbst (meist nicht). Beide Wege sind richtig: sofort mit Ton – oder die gewählte Sprache im Startbild, mit der Bitte
+  // um einen Klick. Stumm startet die Vorstellung nie; die Adresse verliert `?start`.
+  test('Direktstart: sofort mit Ton oder gewählte Sprache im Fokus, nie stumm', async ({ page }) => {
     test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)');
     const schritte = ablauf('tr', { vorfuehrung: false });
+    const rahmen = page.frameLocator('iframe');
     await page.goto('/praesentation?start=tr');
-    await expect(page.getByText(T.start.klick)).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Türkçe/ })).toBeFocused();
+    const bitte = page.getByText(T.start.klick);
+    await expect(bitte.or(page.getByText(schritte[0].text))).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/\/praesentation$/);
-    await page.keyboard.press('Enter');
-    await expect(page.frameLocator('iframe').locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+    if (await bitte.isVisible()) {
+      await expect(page.getByRole('button', { name: /^Türkçe/ })).toBeFocused();
+      await expect(page.locator('audio')).toHaveJSProperty('paused', true);
+      await page.keyboard.press('Enter');
+      await expect(rahmen.locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+    }
     await expect(page.getByText(schritte[0].text)).toBeVisible();
+    await expect(page.locator('audio')).toHaveJSProperty('paused', false);
+    await expect(page.locator('audio')).toHaveJSProperty('volume', 1);
   });
 
   test('türkische Startseite, türkische Vorstellung', async ({ page }) => {
