@@ -229,6 +229,16 @@ describe('Datenexport: Angaben der Lernenden (ADR 0054)', () => {
     expect(eigen.einwilligungen).toEqual({
       'voranmeldung.einwilligung.gesundheit': { erteiltAm: erteilt.toISOString(), textVersion: null, sprache: null },
     });
+
+    // Die Verwaltung berichtigt das Geburtsdatum auf unter 16: Auch ein eigenes Konto bekommt dann nichts davon mehr
+    await db
+      .update(schema.lernende)
+      .set({ sechzehnAm: tagVonHeute(200) })
+      .where(eq(schema.lernende.id, l.id));
+    const spaeter = JSON.stringify(await exportiereKontodaten(jugendlich.id));
+    expect(spaeter).not.toContain(GESUNDHEIT);
+    expect(spaeter).not.toContain(NOTIZ);
+    expect(spaeter).toContain('2026-11-30');
   });
 
   it('unbestätigter Eltern-Bezug (Freigabe steht aus): weder Gesundheit noch Mandat', async () => {

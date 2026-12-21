@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -59,6 +60,8 @@ export default defineConfig({
       CACHE_ERNEUERN_BEIM_START: '1',
       // Die Tests spielen den vertrauten Proxy: je Test eine eigene Absenderadresse (hilfen/konto.ts, E-041)
       PROXY_VERTRAUEN: '1',
+      // Der Standalone-Server wechselt in .next/standalone; die Hilfsskripte der Tests legen Medien von web/ aus ab
+      MEDIEN_VERZEICHNIS: resolve(process.env.MEDIEN_VERZEICHNIS || '.medien'),
     },
   },
 });

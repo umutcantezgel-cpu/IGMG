@@ -253,6 +253,7 @@
       "pruefen": "Datei prüfen",
       "prueft": "Prüft …",
       "neuPruefen": "Zuordnung übernehmen und neu prüfen",
+      "erstNeuPruefen": "Zuordnung geändert: Bitte zuerst „Zuordnung übernehmen und neu prüfen“ – die Vorschau zeigt sonst nicht, was übernommen wird.",
       "uebernehmen": "{anzahl, plural, =0 {Nichts zu übernehmen} one {# Zeile übernehmen} other {# Zeilen übernehmen}}",
       "uebernimmt": "Übernimmt …",
       "andereDatei": "Andere Datei wählen",
@@ -280,7 +281,7 @@
         "titel": "Gesundheitsangaben",
         "nichtZugeordnet": "Die Datei hat eine Spalte mit Gesundheitsangaben. Sie wird nicht automatisch übernommen: Gesundheitsangaben nur, wenn für jede eine unterschriebene Einwilligung der Eltern vorliegt. Dann die Spalte unten von Hand auf „Gesundheit“ stellen und neu prüfen.",
         "anzahl": "{anzahl, plural, =0 {In keiner übernehmbaren Zeile stehen Gesundheitsangaben.} one {In # Zeile würden Gesundheitsangaben übernommen.} other {In # Zeilen würden Gesundheitsangaben übernommen.}}",
-        "neuPruefen": "Zuordnung geändert: Bitte zuerst „Zuordnung übernehmen und neu prüfen“. Danach steht hier, in wie vielen Zeilen Gesundheitsangaben stehen, und die Übernahme ist wieder möglich.",
+        "neuPruefen": "Nach dem neuen Prüfen steht hier, in wie vielen Zeilen Gesundheitsangaben stehen.",
         "bestaetigen": "Für alle übernommenen Gesundheitsangaben liegt eine unterschriebene Einwilligung der Eltern vor (Papierformular).",
         "pflicht": "(Pflicht)",
         "hinweis": "Ohne diesen Haken wird nichts übernommen. Zu jeder Zeile mit Gesundheitsangabe wird der Zeitpunkt der Übernahme mit dem Vermerk „Papierformular“ als Nachweis gespeichert. Liegt eine Einwilligung nicht vor: die Spalte auf „nicht übernehmen“ stellen."

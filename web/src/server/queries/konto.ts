@@ -113,8 +113,8 @@ function lesbar(daten: Buffer, schluesselId: number): unknown {
  * und die Notizen der Verwaltung (nur Text und Datum, ohne Autor). Ein unbestätigter Bezug (Vier-Augen-Freigabe steht
  * aus) bekommt nichts davon – wie überall sonst. Zum eigenen Datensatz bekommt eine Person unter 16 weder Mandat noch
  * Gesundheitsangaben noch Notizen (die Rechte üben die Eltern aus) – maßgeblich ist das Alter (`einwilligungsLage`),
- * nicht die Kontoart, denn ein Kinderkonto bleibt auch nach dem 16. Geburtstag eines. Ab 16 (auch im Übergang) bzw. mit
- * eigenem Konto die eigenen Gesundheitsangaben und Notizen, aber nie das Mandat. Mitgliedsnummer, „Formular zurück“ und
+ * nicht die Kontoart, denn ein Kinderkonto bleibt auch nach dem 16. Geburtstag eines. Ab 16 (auch im Übergang; ohne
+ * bekanntes Geburtsdatum nur mit eigenem Konto) die eigenen Gesundheitsangaben und Notizen, aber nie das Mandat. Mitgliedsnummer, „Formular zurück“ und
  * Abmeldetag stehen immer darin. Einwilligungen nur zu dem, was in der Datei steht.
  */
 export async function exportiereKontodaten(benutzerId: string): Promise<Record<string, unknown>> {
@@ -232,8 +232,10 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
    * selbst erst, wenn nicht mehr die Eltern einwilligen.
    */
   type Freigabe = { gesundheit: boolean; notizen: boolean; sepa: boolean };
-  // Eigener Datensatz: mit eigenem Konto oder ab 16 (das Kinderkonto bleibt auch dann eines) – das Mandat nie
-  const selbstFrei = (l: typeof schema.lernende.$inferSelect) => !istKind || einwilligungsLage(l.sechzehnAm, heute) !== 'eltern';
+  // Eigener Datensatz: ab 16 – das Alter zählt, nicht die Kontoart (ein Kinderkonto bleibt auch dann eines). Ohne
+  // bekanntes Geburtsdatum nur mit eigenem Konto. Das Mandat nie.
+  const selbstFrei = (l: typeof schema.lernende.$inferSelect) =>
+    (!istKind && l.sechzehnAm === null) || einwilligungsLage(l.sechzehnAm, heute) !== 'eltern';
   // Notizen nur laden, wo sie in die Datei dürfen
   const notizenFrei = [
     ...eigeneLernende.filter(selbstFrei).map((l) => l.id),

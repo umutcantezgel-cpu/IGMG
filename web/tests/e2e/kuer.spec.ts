@@ -172,7 +172,7 @@ test('Hatim: in der Verwaltung anlegen und veröffentlichen, öffentlich Ring un
   await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: h.cuzTitel })).toBeVisible();
   await expect(page.locator('li[data-stand]')).toHaveCount(30);
-  await expect(page.getByRole('link', { name: 'Cüz 30 im Koran-Leser öffnen' })).toHaveAttribute('href', '/quran/cuz/30');
+  await expect(page.getByRole('link', { name: 'Lesen: Cüz 30 im Koran-Leser öffnen' })).toHaveAttribute('href', '/quran/cuz/30');
   await axe(page);
 });
 

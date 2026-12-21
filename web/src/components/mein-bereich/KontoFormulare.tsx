@@ -133,11 +133,14 @@ export function ProfilFormular({
 
 export function PasswortAendernFormular() {
   const t = useTranslations('meinBereich');
+  const ort = useLocale();
+  // Bei Erfolg leitet die Action um (neue Sitzung); die Meldung zeigt dann die Seite (`?passwort=geaendert`)
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(kontoPasswortAendern, {});
   useMeldungsFokus(zustand, 'passwort-meldung');
   const ff = (f: string) => (zustand.feldFehler?.[f] ? t(zustand.feldFehler[f]) : undefined);
   return (
     <form action={aktion} className="flex max-w-120 flex-col gap-5" noValidate>
+      <input type="hidden" name="sprache" value={ort} />
       <Rueckmeldung zustand={zustand} id="passwort-meldung" erfolg={t('konto.passwort.gespeichert')} />
       <PasswortFeld
         id="passwort-aktuell"
@@ -248,15 +251,10 @@ export function ZweiFaktorEinrichten() {
 
 export function ZweiFaktorAbschalten() {
   const t = useTranslations('meinBereich');
+  const ort = useLocale();
   const [offen, setOffen] = useState(false);
+  // Bei Erfolg leitet die Action um (neue Sitzung); die Meldung zeigt dann die Seite (`?faktor=abgeschaltet`)
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(kontoZweiFaktorAbschalten, {});
-  useMeldungsFokus(zustand, 'abschalten-meldung');
-  if (zustand.ok)
-    return (
-      <Meldung art="erfolg" id="abschalten-meldung" fokus>
-        {t('konto.zweiFaktor.abgeschaltet')}
-      </Meldung>
-    );
   if (!offen)
     return (
       <Button type="button" variant="outline" onClick={() => setOffen(true)} className={KNOPF} aria-expanded={false}>
@@ -266,6 +264,7 @@ export function ZweiFaktorAbschalten() {
     );
   return (
     <form action={aktion} className="tritt-auf flex max-w-120 flex-col gap-5 rounded-md bg-sand p-4" noValidate>
+      <input type="hidden" name="sprache" value={ort} />
       <p className="text-pretty">{t('konto.zweiFaktor.abschaltenText')}</p>
       {zustand.fehler ? <Meldung art="fehler">{t(zustand.fehler)}</Meldung> : null}
       <PasswortFeld

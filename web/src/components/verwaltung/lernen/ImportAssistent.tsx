@@ -2,7 +2,7 @@
 
 import { CircleAlert, FileSearch, FileUp, HeartPulse, LoaderCircle, RotateCcw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useActionState, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { feldKlein, karte, pilleGut, pilleNeutral } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -155,6 +155,13 @@ function Optionen({ geschlecht, klasse }: { geschlecht: string; klasse: string }
   );
 }
 
+/**
+ * React setzt ein Formular nach jeder Action zurück (`form.reset()`) – auch nach einer Fehlermeldung. Die Auswahlen
+ * zeigten dann „nicht übernehmen“, obwohl der Zustand (und damit die Übernahme) unverändert blieb, und Geschlecht und
+ * Klasse gingen verloren. Die Eingaben bleiben deshalb stehen; eine neue Datei beginnt mit einer neuen Vorschau.
+ */
+const behalteEingaben = (e: FormEvent<HTMLFormElement>) => e.preventDefault();
+
 /** Schritt 1: Datei und Optionen. */
 function DateiWaehlen({
   aktion,
@@ -168,7 +175,7 @@ function DateiWaehlen({
   const t = useTranslations('verwaltung.schuelertabelle.import');
   const hinweis = useId();
   return (
-    <form action={aktion} className={cn(karte, 'gap-5')} noValidate>
+    <form action={aktion} onReset={behalteEingaben} className={cn(karte, 'gap-5')} noValidate>
       <label className="flex min-w-0 flex-col gap-2 font-bold">
         <span className="flex items-center gap-2">
           <FileUp aria-hidden className="size-5 text-gruen-700" />
@@ -237,11 +244,11 @@ function Vorschau({
   const gesundheitZugeordnet = mitGesundheit && zuordnung.includes('gesundheit');
   const geprueft = zuordnung.length === v.zuordnung.length && zuordnung.every((f, i) => f === v.zuordnung[i]);
   const gesundheitZeilen = geprueft ? a.gesundheit : null;
-  // Bestätigen nur, was die Person gesehen hat: nach geänderter Zuordnung erst neu prüfen, dann Häkchen und Übernehmen
-  const erstNeuPruefen = gesundheitZugeordnet && gesundheitZeilen === null;
+  // Übernehmen nur, was die Vorschau gezeigt hat: nach geänderter Zuordnung erst neu prüfen
+  const erstNeuPruefen = !geprueft;
 
   return (
-    <form className="flex flex-col gap-6" noValidate>
+    <form onReset={behalteEingaben} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="inhalt" value={v.inhalt} />
       <input type="hidden" name="dateiname" value={v.dateiname} />
       <input type="hidden" name="zuordnung" value={JSON.stringify(zuordnung)} />
@@ -368,7 +375,7 @@ function Vorschau({
             <HeartPulse aria-hidden className="size-6 text-warnung" />
             {t('import.gesundheit.titel')}
           </h2>
-          <p id="import-gesundheit-stand" className="text-16 font-bold">
+          <p className="text-16 font-bold">
             {gesundheitZeilen === null ? t('import.gesundheit.neuPruefen') : t('import.gesundheit.anzahl', { anzahl: gesundheitZeilen })}
           </p>
           {gesundheitZeilen ? (
@@ -399,7 +406,7 @@ function Vorschau({
           size="lg"
           formAction={uebernehmen}
           disabled={laeuft || a.uebernehmbar === 0 || erstNeuPruefen}
-          aria-describedby={erstNeuPruefen ? 'import-gesundheit-stand' : undefined}
+          aria-describedby={erstNeuPruefen ? 'import-erst-pruefen' : undefined}
           className="druck"
         >
           {uebernimmt ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Upload aria-hidden />}
@@ -409,6 +416,10 @@ function Vorschau({
           {t('import.andereDatei')}
         </Button>
       </div>
+      {/* Steht immer im Dokument, damit der Hinweis beim Erscheinen angesagt wird */}
+      <p id="import-erst-pruefen" role="status" className="-mt-3 text-16 font-bold text-warnung">
+        {erstNeuPruefen ? t('import.erstNeuPruefen') : null}
+      </p>
     </form>
   );
 }

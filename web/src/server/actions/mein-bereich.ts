@@ -8,7 +8,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { auth } from '@/lib/auth/server';
-import { beendeSitzungen, sitzungenVorher } from '@/lib/auth/sitzungen';
+import { beendeAndereSitzungen } from '@/lib/auth/sitzungen';
 import { db, schema } from '@/lib/db';
 import { PASSWORT_MIN } from '@/lib/konto/passwort-staerke';
 import { meldeSicherheitsaenderung } from '@/lib/konto/sicherheitsmail';
@@ -138,7 +138,9 @@ export async function kontoPasswortAendern(_vorher: MeinZustand, daten: FormData
     return istZuViele(e) ? { fehler: 'zuViele' } : { feldFehler: { aktuell: 'konto.passwort.fehlerAktuell' } };
   }
   await protokolliere({ benutzerId: k.benutzerId, aktion: 'konto.passwort_geaendert' });
-  return { ok: true, gespeichert: Date.now() };
+  // Better Auth hat die Sitzung ersetzt: weiterleiten wie in der Verwaltung (`passwortAendern`) – ein Neurendern dieser
+  // Anfrage läse noch das alte Cookie und führte zur Anmeldung. Die Seite zeigt die Meldung aus der Adresse.
+  redirect(pfadFuer({ pathname: '/mein-bereich/konto', query: { passwort: 'geaendert' } }, sprachAus(daten)));
 }
 
 // ───────────────────────────── Zwei-Faktor ─────────────────────────────
@@ -172,14 +174,14 @@ export async function kontoZweiFaktorBestaetigen(vorher: MeinZustand, daten: For
   const code = String(daten.get('code') ?? '').replace(/\s+/g, '');
   if (!/^\d{6}$/.test(code)) return { ...vorher, feldFehler: { code: 'konto.zweiFaktor.fehlerCode' } };
   if (await begrenzt('zwei-faktor', k.benutzerId)) return { ...vorher, fehler: 'zuViele' };
-  const vorherige = await sitzungenVorher(k.benutzerId);
+  let kopf: Headers;
   try {
-    await auth.api.verifyTOTP({ body: { code }, headers: await headers() });
+    kopf = (await auth.api.verifyTOTP({ body: { code }, headers: await headers(), returnHeaders: true })).headers;
   } catch {
     return { ...vorher, feldFehler: { code: 'konto.zweiFaktor.fehlerCode' } };
   }
   // Better Auth ersetzt nur diese Sitzung; ältere (ohne Faktor entstandene) enden jetzt (N-1 der Prüfung S1)
-  await beendeSitzungen(k.benutzerId, vorherige);
+  await beendeAndereSitzungen(k.benutzerId, kopf);
   await protokolliere({ benutzerId: k.benutzerId, aktion: 'zwei_faktor.eingerichtet' });
   sicherheitshinweis(k.benutzerId, 'zwei_faktor');
   redirect(pfadFuer({ pathname: '/mein-bereich/konto', query: { faktor: 'eingerichtet' } }, sprache));
@@ -205,7 +207,8 @@ export async function kontoZweiFaktorAbschalten(_vorher: MeinZustand, daten: For
     return istZuViele(e) ? { fehler: 'zuViele' } : { feldFehler: { passwort: 'konto.zweiFaktor.fehlerPasswort' } };
   }
   await protokolliere({ benutzerId: k.benutzerId, aktion: 'konto.zwei_faktor_abgeschaltet', zielTyp: 'benutzer', zielId: k.benutzerId });
-  return { ok: true, gespeichert: Date.now() };
+  // Neue Sitzung, neues Cookie: weiterleiten (siehe `kontoPasswortAendern`)
+  redirect(pfadFuer({ pathname: '/mein-bereich/konto', query: { faktor: 'abgeschaltet' } }, sprachAus(daten)));
 }
 
 // ───────────────────────────── Passkeys ─────────────────────────────

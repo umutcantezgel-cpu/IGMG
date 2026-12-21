@@ -8,6 +8,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { auth } from '@/lib/auth/server';
+import { beendeWennFaktorAn } from '@/lib/auth/sitzungen';
 import { funktionAn } from '@/lib/funktionen';
 import { db, schema } from '@/lib/db';
 import { pruefeEinsendung } from '@/lib/formulare/verarbeiten';
@@ -123,6 +124,8 @@ export async function kontoAnmelden(_vorher: KontoZustand, daten: FormData): Pro
     await db.delete(schema.session).where(eq(schema.session.userId, benutzer.id));
     return { fehler: 'anmelden.unbestaetigt', werte: { email } };
   }
+  // Faktor während der Passwortprüfung eingerichtet (anderes Gerät): Diese Sitzung gilt nicht, neu anmelden mit Code
+  if (await beendeWennFaktorAn(benutzer.id, ergebnis)) return { fehler: 'anmelden.fehler', werte: { email } };
   await protokolliere({ benutzerId: benutzer.id, aktion: 'anmeldung.erfolg', details: { zweiFaktor: false, weg: 'gemeinde' } });
   redirect(await zielNachAnmeldung(benutzer.id, sprache, weiter));
 }

@@ -130,6 +130,8 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
       sprachZiel="/mein-bereich/konto"
     >
       {s.faktor === 'eingerichtet' ? <Meldung art="erfolg">{t('konto.zweiFaktor.eingerichtet')}</Meldung> : null}
+      {s.faktor === 'abgeschaltet' && !details.zweiFaktor ? <Meldung art="erfolg">{t('konto.zweiFaktor.abgeschaltet')}</Meldung> : null}
+      {s.passwort === 'geaendert' ? <Meldung art="erfolg">{t('konto.passwort.gespeichert')}</Meldung> : null}
 
       <Abschnitt id="profil" Icon={UserRound} titel={t('konto.profil.titel')}>
         <dl className="mb-6 grid gap-x-6 gap-y-2 rounded-md bg-sand px-4 py-3 text-16 sm:raster-symbol">

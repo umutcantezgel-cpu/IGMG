@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { vergibVerwaltungsrollen } from '@/lib/rechte/schutzrollen';
 import { auth } from '@/lib/auth/server';
-import { beendeSitzungen, sitzungenVorher } from '@/lib/auth/sitzungen';
+import { beendeAndereSitzungen, beendeWennFaktorAn } from '@/lib/auth/sitzungen';
 import { db, schema } from '@/lib/db';
 import { meldeSicherheitsaenderung } from '@/lib/konto/sicherheitsmail';
 import { istUnzustellbar } from '@/lib/mail/adresse';
@@ -148,6 +148,9 @@ export async function anmelden(_vorher: FormularZustand, daten: FormData): Promi
   // Passwort richtig, zweiter Faktor noch nicht eingerichtet: Die neue Sitzung steht erst in der Antwort (Cookie),
   // `ladeAngemeldet()` sähe sie in dieser Anfrage nicht – Konto-ID aus der Antwort nehmen (G-07: jede Anmeldung im Audit-Log)
   const benutzerId = ergebnis && typeof ergebnis === 'object' && 'user' in ergebnis ? (ergebnis.user as { id?: unknown }).id : undefined;
+  // Faktor während der Passwortprüfung eingerichtet (anderes Gerät): Diese Sitzung gilt nicht, neu anmelden mit Code
+  if (typeof benutzerId === 'string' && (await beendeWennFaktorAn(benutzerId, ergebnis)))
+    return { fehler: 'anmelden.fehler', werte: { email } };
   if (typeof benutzerId === 'string') await protokolliere({ benutzerId, aktion: 'anmeldung.erfolg', details: { zweiFaktor: false } });
   // Kein zweiter Faktor eingerichtet → Einrichtung ist Pflicht (K-06)
   redirect('/verwaltung/zwei-faktor');
@@ -203,14 +206,14 @@ export async function zweiFaktorBestaetigen(vorher: FormularZustand, daten: Form
   const eingabe = codeSchema.safeParse({ code: String(daten.get('code') ?? '').replace(/\s+/g, '') });
   if (!eingabe.success) return { ...vorher, feldFehler: { code: 'zweiFaktorEinrichten.fehlerCode' } };
   if (await begrenzt('zwei-faktor-einrichten', angemeldet.email)) return { ...vorher, fehler: 'anmelden.zuViele' };
-  const vorherige = await sitzungenVorher(angemeldet.benutzerId);
+  let kopf: Headers;
   try {
-    await auth.api.verifyTOTP({ body: { code: eingabe.data.code }, headers: await headers() });
+    kopf = (await auth.api.verifyTOTP({ body: { code: eingabe.data.code }, headers: await headers(), returnHeaders: true })).headers;
   } catch {
     return { ...vorher, feldFehler: { code: 'zweiFaktorEinrichten.fehlerCode' } };
   }
   // Better Auth ersetzt nur diese Sitzung; ältere (ohne Faktor entstandene) enden jetzt (N-1 der Prüfung S1)
-  await beendeSitzungen(angemeldet.benutzerId, vorherige);
+  await beendeAndereSitzungen(angemeldet.benutzerId, kopf);
   await protokolliere({ benutzerId: angemeldet.benutzerId, aktion: 'zwei_faktor.eingerichtet' });
   // Sicherheitshinweis an die Kontoadresse (ohne Geheimnisse); Versand nach der Antwort
   const benutzerId = angemeldet.benutzerId;

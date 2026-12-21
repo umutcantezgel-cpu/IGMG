@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { expect as erwarte, type Page } from '@playwright/test';
+import { langesDatum, novemberSamstage } from './hilfen/datum';
 import { angemeldetesKonto } from './hilfen/konto';
 
 /**
@@ -31,6 +32,7 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
   page.on('console', (m) => m.type() === 'error' && konsole.push(m.text()));
   await angemeldetesKonto(page);
   const titel = `Testtermin ${randomBytes(3).toString('hex')}`;
+  const [erster, ausfall, dritter] = novemberSamstage();
 
   await page
     .getByRole('navigation', { name: 'Dashboard-Bereiche' })
@@ -47,19 +49,19 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
 
   await page.getByLabel('Titel (Pflichtfeld)', { exact: true }).fill(titel);
   await page.getByLabel('Kurzbeschreibung', { exact: true }).fill('Kurzbeschreibung des Testtermins.');
-  await page.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill('2026-11-07');
+  await page.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill(erster);
   await page.getByLabel('Startzeit (Pflichtfeld)', { exact: true }).fill('19:00');
   await page.getByLabel('Endzeit', { exact: true }).fill('21:00');
   await page.getByLabel('Wiederholt sich').selectOption('woechentlich');
   await expect(page.getByRole('checkbox', { name: 'Samstag' })).toBeVisible();
   await page.getByRole('checkbox', { name: 'Samstag' }).check();
-  await page.getByLabel('Datum des Ausfalls').fill('2026-11-14');
+  await page.getByLabel('Datum des Ausfalls').fill(ausfall);
   await page.getByRole('button', { name: 'Ausfall hinzufügen' }).click();
-  // Vorschau: 7.11. ja, 14.11. fällt aus, 21.11. ja – über die Zeitumstellung hinweg 19:00 Uhr
+  // Vorschau: erster Samstag ja, der zweite fällt aus, der dritte ja
   const vorschau = page.getByRole('region', { name: 'Nächste Termine' }).or(page.locator('section', { hasText: 'Nächste Termine' }));
-  await expect(vorschau).toContainText('7. November 2026');
-  await expect(vorschau).not.toContainText('14. November 2026');
-  await expect(vorschau).toContainText('21. November 2026');
+  await expect(vorschau).toContainText(langesDatum(erster));
+  await expect(vorschau).not.toContainText(langesDatum(ausfall));
+  await expect(vorschau).toContainText(langesDatum(dritter));
   await page.getByLabel('Ort', { exact: true }).fill('Testraum');
   await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
   await page.getByRole('button', { name: 'Erstellen' }).click();

@@ -36,9 +36,18 @@ const zugaenge = () => (vorhanden ??= beispielkonten());
 
 /**
  * axe auf der ganzen Seite: Befunde „serious“/„critical“ lassen den Test scheitern, alle Befunde stehen als Anmerkung
- * (Typ „axe“) im Bericht – auch „0 Befunde“, damit der Nachweis je Route im JSON-Bericht steht.
+ * (Typ „axe“) im Bericht – auch „0 Befunde“, damit der Nachweis je Route im JSON-Bericht steht. Gemessen wird nach den
+ * laufenden Auftritten: Mitten im Einblenden einer neuen Nachricht (`tritt-auf`) ist jeder Kontrast noch zu gering.
  */
 async function pruefeAxe(page: Page, ort: string) {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished),
+    ),
+  );
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const zeile = (v: (typeof ergebnis.violations)[number]) =>
     `${v.id} (${v.impact ?? 'unbekannt'}, ${v.nodes.length} Knoten): ${v.nodes

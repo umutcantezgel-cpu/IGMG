@@ -229,7 +229,8 @@ test('de: Sprachwahl im Kopf wechselt von der Liste auf /tr/etkinlikler', async 
     // Auf dem Telefon liegt die Sprachwahl im Menü-Dialog „Navigation“ (Gruppe „Sprache / Dil / Language“).
     await page.getByRole('button', { name: de.kopf.menueOeffnen, exact: true }).click();
   } else {
-    await page.getByRole('button', { name: de.sprachwahl.aendern, exact: true }).click();
+    // Der Name beginnt mit dem sichtbaren Kürzel (WCAG 2.5.3)
+    await page.getByRole('button', { name: `DE: ${de.sprachwahl.aendern}`, exact: true }).click();
   }
   // Der Sprachlink trägt im Namen das Kürzel („TR Türkçe“), daher ohne exakten Vergleich.
   await page.getByRole('link', { name: de.sprachwahl.tr }).click();

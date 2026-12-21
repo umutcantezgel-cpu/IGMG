@@ -569,16 +569,17 @@ const ABGEMELDET_VOR_TAGEN = 5;
 
 /**
  * Einwilligungen der Anmeldung im Format der Aufnahme (Schlüssel → Zeitpunkt, Textversion, Sprache): Textversion wie im
- * Eingang der SHA-256 des deutschen Wortlauts aus `messages/bereiche/voranmeldung.json`.
+ * Eingang der SHA-256 des deutschen Wortlauts aus `messages/bereiche/voranmeldung.json` (beim Mandat samt Hinweis zur
+ * Erstattung, siehe `sendeVoranmeldung`).
  */
 function beispielEinwilligungen(erteiltAm: string, s: Beispielschueler): Record<string, EinwilligungNachweis> {
-  const texte = voranmeldungTexte.de.voranmeldung.einwilligung;
+  const { einwilligung: texte, hinweisMandat } = voranmeldungTexte.de.voranmeldung;
   const nachweis = (text: string): EinwilligungNachweis => ({ erteiltAm, textVersion: sha256(text), sprache: 'de' });
   return {
     'voranmeldung.einwilligung.kontakt': nachweis(texte.kontakt),
     'voranmeldung.einwilligung.datenschutz': nachweis(texte.datenschutz),
     'voranmeldung.einwilligung.anmeldung': nachweis(texte.anmeldung),
-    ...(s.sepa ? { 'voranmeldung.einwilligung.sepa': nachweis(texte.sepa) } : {}),
+    ...(s.sepa ? { 'voranmeldung.einwilligung.sepa': nachweis(`${texte.sepa}\n${hinweisMandat}`) } : {}),
     ...(s.gesundheit ? { 'voranmeldung.einwilligung.gesundheit': nachweis(texte.gesundheit) } : {}),
   };
 }

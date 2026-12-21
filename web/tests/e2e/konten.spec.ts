@@ -125,6 +125,35 @@ test('Gemeinde: registrieren → Adresse bestätigen (Mail) → anmelden → Mei
   await page.getByRole('link', { name: m.nav.konto, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: m.konto.titel })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: m.konto.zweiFaktor.titel })).toBeVisible();
+
+  // Passwort ändern, zweiten Faktor einrichten und abschalten: Better Auth ersetzt jedes Mal die Sitzung – die Person
+  // bleibt angemeldet und sieht die Meldung (vorher führte das Neurendern mit dem alten Cookie zur Anmeldung)
+  const feld = (id: string) => page.locator(`#${id}`).filter({ visible: true });
+  const p = m.konto.passwort;
+  const neuesPasswort = `${PASSWORT}-neu`;
+  await feld('passwort-aktuell').fill(PASSWORT);
+  await feld('passwort-neu').fill(neuesPasswort);
+  await feld('passwort-wiederholung').fill(neuesPasswort);
+  await page.getByRole('button', { name: p.speichern, exact: true }).click();
+  await expect(page).toHaveURL(/\/mein-bereich\/konto\?passwort=geaendert$/);
+  await expect(page.getByRole('status').filter({ hasText: p.gespeichert })).toBeVisible();
+
+  const z = m.konto.zweiFaktor;
+  await feld('zwei-faktor-passwort').fill(neuesPasswort);
+  await page.getByRole('button', { name: z.weiter, exact: true }).click();
+  const geheimnis = (await page.getByTestId('totp-geheimnis').innerText()).trim();
+  const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(geheimnis), digits: 6, period: 30 });
+  await feld('zwei-faktor-code').fill(totp.generate());
+  await page.getByRole('button', { name: z.bestaetigen, exact: true }).click();
+  await expect(page).toHaveURL(/\/mein-bereich\/konto\?faktor=eingerichtet$/);
+  await expect(page.getByRole('status').filter({ hasText: z.eingerichtet })).toBeVisible();
+
+  await page.getByRole('button', { name: z.abschalten, exact: true }).click();
+  await feld('abschalten-passwort').fill(neuesPasswort);
+  await page.getByRole('button', { name: z.abschaltenKnopf, exact: true }).click();
+  await expect(page).toHaveURL(/\/mein-bereich\/konto\?faktor=abgeschaltet$/);
+  await expect(page.getByRole('status').filter({ hasText: z.abgeschaltet })).toBeVisible();
+
   await abmelden(page);
   await page.goto('/mein-bereich');
   await expect(page).toHaveURL(/\/anmelden$/);

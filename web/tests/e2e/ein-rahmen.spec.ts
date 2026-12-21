@@ -134,7 +134,10 @@ test('Sprachwahl im Kopf des Lernbereichs: de, tr, ar auf derselben Lernseite', 
     await expect(sprachen.locator('a[hreflang="ar"]')).toHaveAttribute('href', '/lern-app/ar/fortschritt');
     await sprachen.locator('a[hreflang="tr"]').click();
   } else {
-    await page.locator('header').getByRole('button', { name: de.sprachwahl.aendern, exact: true }).click();
+    await page
+      .locator('header')
+      .getByRole('button', { name: `DE: ${de.sprachwahl.aendern}`, exact: true })
+      .click();
     const liste = page.locator('#sprachwahl-liste');
     await expect(liste.getByRole('link')).toHaveCount(3);
     await expect(liste.locator('a[hreflang="ar"]')).toHaveAttribute('href', '/lern-app/ar/fortschritt');

@@ -128,7 +128,7 @@ test('Seite anlegen und veröffentlichen, Menüeintrag und Weiterleitung erschei
   await page
     .locator('table tbody tr')
     .nth(1)
-    .getByRole('button', { name: /^Zurückholen: Fassung vom / })
+    .getByRole('button', { name: /^Diese Fassung zurückholen: / })
     .click();
   await expect(page.getByText(st.wiederhergestellt, { exact: true })).toBeVisible();
   await oeffentlichBis(page, `/${slug}`, async () => {

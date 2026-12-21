@@ -43,7 +43,7 @@ Mails ohne Daten).
 - Datenauskunft „Daten exportieren“ in „Mein Bereich“ (Art. 15): Die volle IBAN steht in keiner Datei. Bestätigte Eltern
   erhalten Gesundheitsangaben und Mandat (IBAN gekürzt), ein unbestätigter Bezug (Vier-Augen-Freigabe steht aus) keins von
   beiden. Zum eigenen Datensatz erhält eine Person unter 16 weder Mandat noch Gesundheitsangaben noch Notizen. Maßgeblich
-  ist das Alter (`einwilligungsLage`), nicht die Kontoart: Auch ein Kinderkonto bekommt ab dem 16. Geburtstag die eigenen
+  ist das Alter (`einwilligungsLage`), nicht die Kontoart: Auch ein Kinderkonto bekommt ab dem 16. Geburtstag (ohne bekanntes Geburtsdatum nur ein eigenes Konto) die eigenen
   Gesundheitsangaben und Notizen, das Mandat (Bankverbindung der Eltern) aber nie. Notizen der Verwaltung (Text und Datum,
   ohne Autor) stehen dort, wo auch Gesundheitsangaben stehen dürfen; Mitgliedsnummer, „Formular zurück“ und Abmeldetag
   stehen immer darin.
@@ -86,7 +86,8 @@ Mails ohne Daten).
 - **Export** (`/verwaltung/lernende/export`) der sichtbaren Ansicht als CSV (BOM, Semikolon, Formelschutz) – ohne
   Gesundheitsangaben, ohne IBAN (nur „SEPA-Mandat ja/nein“), ohne Notizen. Suche, Filter und Sortierung wirken dort nur
   über Spalten, die auch in der Datei stehen (`exportSpalten`): Sonst wäre schon die Auswahl der Zeilen die Angabe („alle
-  Kinder mit Asthma“). Weicht die Datei deshalb von der Tabelle ab, sagt die Tabelle es mit der Zahl der Zeilen. Das Audit
+  Kinder mit Asthma“). Enthält die Datei wegen Suche oder Filter andere Zeilen als die Tabelle, sagt die Tabelle es
+  mit der Zahl der Zeilen; eine Sortierung nach Gesundheit oder Notiz entfällt in der Datei. Das Audit
   nennt nur die Namen der wirksamen Filter und ob gesucht wurde, nie Werte.
 - **Bankverbindung:** in Tabelle und Detail nur maskiert; die volle IBAN nur mit dem neuen Recht
   `lernende.bankdaten.lesen` (Bildung, Administration) und mit Audit-Eintrag.

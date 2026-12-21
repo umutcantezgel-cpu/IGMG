@@ -27,14 +27,18 @@ function gibtEs(pfad: string): boolean {
   return typeof hier === 'string';
 }
 
-/** Alle `t('…')` mit dem Namensraum der letzten Vereinbarung desselben Namens davor. */
+/**
+ * Alle `t('…')` mit dem Namensraum der letzten Vereinbarung desselben Namens davor (`useTranslations` und
+ * `getTranslations`), auch beide Zweige von `t(bedingung ? '…' : '…')`.
+ */
 function schluesselIn(quelle: string): string[] {
   const raum = new Map<string, string>();
   const gefunden: string[] = [];
-  const muster = /const (\w+) = (?:useTranslations\('([\w.]+)'\))|\b(\w+)(?:\.rich)?\(\s*'([\w.]+)'\s*[,)]/g;
+  const muster =
+    /const (\w+) = (?:await )?(?:use|get)Translations\('([\w.]+)'\)|\b(\w+)(?:\.rich)?\(\s*(?:[^()'`]*\?\s*'([\w.]+)'\s*:\s*)?'([\w.]+)'\s*[,)]/g;
   for (const m of quelle.matchAll(muster)) {
     if (m[1]) raum.set(m[1], m[2]);
-    else if (raum.has(m[3])) gefunden.push(`${raum.get(m[3])}.${m[4]}`);
+    else if (raum.has(m[3])) for (const s of [m[4], m[5]]) if (s) gefunden.push(`${raum.get(m[3])}.${s}`);
   }
   return gefunden;
 }
@@ -43,8 +47,17 @@ describe('Texte der Verwaltung „Lernen“', () => {
   const dateien = readdirSync(join(wurzel, ORDNER)).filter((d) => d.endsWith('.tsx'));
 
   it('findet Schlüssel (Gegenprobe des Prüfers)', () => {
-    const quelle = readFileSync(join(wurzel, ORDNER, 'SchuelerZeile.tsx'), 'utf8');
-    expect(schluesselIn(quelle)).toContain('verwaltung.schuelertabelle.tabelle.mehrzeilig');
+    const in_ = (datei: string) => schluesselIn(readFileSync(join(wurzel, ORDNER, datei), 'utf8'));
+    expect(in_('SchuelerZeile.tsx')).toContain('verwaltung.schuelertabelle.tabelle.mehrzeilig');
+    // Zweige einer Bedingung und getTranslations
+    expect(in_('LehrplanPlaner.tsx')).toEqual(
+      expect.arrayContaining(['verwaltung.planer.ansage.keinFrueher', 'verwaltung.planer.ansage.keinSpaeter']),
+    );
+    // Jede Datei mit Übersetzungen liefert Schlüssel – sonst prüfte ihr Fall unten nichts
+    for (const datei of dateien) {
+      const quelle = readFileSync(join(wurzel, ORDNER, datei), 'utf8');
+      if (/Translations\('/.test(quelle)) expect(schluesselIn(quelle).length, datei).toBeGreaterThan(0);
+    }
     expect(gibtEs('verwaltung.schuelertabelle.tabelle.gibtEsNicht')).toBe(false);
   });
 

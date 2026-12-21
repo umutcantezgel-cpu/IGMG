@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import de from '../../messages/de.json';
 import formulare from '../../messages/bereiche/formulare.json';
 import { ALTCHA_MS } from './hilfen/altcha';
+import { inTagen } from './hilfen/datum';
 import { angemeldetesKonto } from './hilfen/konto';
 
 /**
@@ -56,7 +57,7 @@ test('Anmeldung mit ALTCHA: Bestätigung und Benachrichtigung in Mailpit, Plätz
   // Verwaltung: Termin mit Anmeldung und 2 Plätzen anlegen
   await page.goto('/verwaltung/veranstaltungen/neu');
   await page.getByLabel('Titel (Pflichtfeld)', { exact: true }).fill(titel);
-  await page.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill('2026-12-05');
+  await page.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill(inTagen(30));
   await page.getByLabel('Startzeit (Pflichtfeld)', { exact: true }).fill('18:00');
   await page.getByLabel('Ort', { exact: true }).fill('Testraum');
   await page.getByRole('checkbox', { name: de.verwaltung.veranstaltungen.formular.anmeldungAktiv }).check();

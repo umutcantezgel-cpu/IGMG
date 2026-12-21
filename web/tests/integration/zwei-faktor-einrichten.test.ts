@@ -108,6 +108,56 @@ describe('Zweiten Faktor einrichten: die neue Sitzung bleibt, alle älteren ende
     expect(vorher).not.toContain(nachher[0].id);
   });
 
+  it('Anmeldung nur mit Passwort genau während des Einrichtens: auch diese Sitzung endet', async () => {
+    const id = await legeAn('testperson.zeitgleich@example.test');
+    await db.insert(schema.rolleZuweisung).values({ benutzerId: id, rolle: 'bildung' });
+    kopf.cookie = await meldeAn('testperson.zeitgleich@example.test');
+    const start = await verwaltung.zweiFaktorStarten({}, formular({ passwort: PASSWORT }));
+    // Das andere Gerät bekommt seine Sitzung, nachdem die Action begonnen hat und bevor der Faktor gilt
+    const api = auth.api as unknown as Record<string, (o: unknown) => Promise<unknown>>;
+    const echt = api.verifyTOTP;
+    let anderesGeraet = '';
+    api.verifyTOTP = async (o) => {
+      anderesGeraet = await meldeAn('testperson.zeitgleich@example.test');
+      return echt(o);
+    };
+    try {
+      await expect(verwaltung.zweiFaktorBestaetigen(start, formular({ code: code(start.totp!.geheimnis) }))).rejects.toMatchObject({
+        ziel: '/verwaltung',
+      });
+    } finally {
+      api.verifyTOTP = echt;
+    }
+    expect(await sitzungenVon(id)).toHaveLength(1);
+    expect(await auth.api.getSession({ headers: new Headers({ cookie: anderesGeraet }) })).toBeNull();
+  });
+
+  it('Anmeldung endet nach dem Einrichten, obwohl sie davor begann: keine Sitzung ohne Code (Verwaltung und Gemeinde)', async () => {
+    const id = await legeAn('testperson.spaet@example.test');
+    await db.insert(schema.rolleZuweisung).values({ benutzerId: id, rolle: 'bildung' });
+    await db.insert(schema.gemeindeRolle).values({ benutzerId: id, rolle: 'gemeinde' });
+    const { anmelden } = verwaltung;
+    const { kontoAnmelden } = await import('@/server/actions/konto');
+    const api = auth.api as unknown as Record<string, (o: unknown) => Promise<unknown>>;
+    const echt = api.signInEmail;
+    // Better Auth entscheidet mit dem Stand vor der Passwortprüfung; der Faktor geht an, während sie läuft
+    api.signInEmail = async (o) => {
+      await db.update(schema.user).set({ twoFactorEnabled: false }).where(eq(schema.user.id, id));
+      const r = await echt(o);
+      await db.update(schema.user).set({ twoFactorEnabled: true }).where(eq(schema.user.id, id));
+      return r;
+    };
+    const eingabe = () => formular({ sprache: 'de', email: 'testperson.spaet@example.test', passwort: PASSWORT });
+    try {
+      expect(await anmelden({}, eingabe())).toMatchObject({ fehler: 'anmelden.fehler' });
+      expect(await sitzungenVon(id)).toHaveLength(0);
+      expect(await kontoAnmelden({}, eingabe())).toMatchObject({ fehler: 'anmelden.fehler' });
+      expect(await sitzungenVon(id)).toHaveLength(0);
+    } finally {
+      api.signInEmail = echt;
+    }
+  });
+
   it('falscher Code: nichts endet, der Faktor bleibt aus', async () => {
     const id = await legeAn('testperson.falsch@example.test');
     await db.insert(schema.rolleZuweisung).values({ benutzerId: id, rolle: 'bildung' });
@@ -121,5 +171,35 @@ describe('Zweiten Faktor einrichten: die neue Sitzung bleibt, alle älteren ende
     expect(await sitzungenVon(id)).toHaveLength(1);
     const [u] = await db.select({ an: schema.user.twoFactorEnabled }).from(schema.user).where(eq(schema.user.id, id));
     expect(u.an).toBeFalsy();
+  });
+});
+
+describe('Neue Sitzung nach Passwortwechsel und Abschalten: Weiterleitung mit dem neuen Cookie statt zur Anmeldung', () => {
+  it('Passwort ändern leitet auf die Konto-Seite mit Meldung, genau eine neue Sitzung', async () => {
+    const id = await legeAn('testperson.passwort@example.test');
+    await db.insert(schema.gemeindeRolle).values({ benutzerId: id, rolle: 'gemeinde' });
+    kopf.cookie = await meldeAn('testperson.passwort@example.test');
+    const vorher = (await sitzungenVon(id)).map((s) => s.id);
+    const neu = 'Ein-ganz-anderes-Testpasswort-2026';
+    await expect(
+      mein.kontoPasswortAendern({}, formular({ sprache: 'tr', aktuell: PASSWORT, neu, wiederholung: neu })),
+    ).rejects.toMatchObject({ ziel: expect.stringMatching(/^\/tr\/.*\?passwort=geaendert$/) });
+    const nachher = await sitzungenVon(id);
+    expect(nachher).toHaveLength(1);
+    expect(vorher).not.toContain(nachher[0].id);
+  });
+
+  it('Zwei-Faktor abschalten leitet auf die Konto-Seite mit Meldung; der Faktor ist aus', async () => {
+    const id = await legeAn('testperson.abschalten@example.test');
+    await db.insert(schema.gemeindeRolle).values({ benutzerId: id, rolle: 'gemeinde' });
+    kopf.cookie = await meldeAn('testperson.abschalten@example.test');
+    // Der Faktor ist schon eingerichtet; die Sitzung gilt weiter
+    await db.update(schema.user).set({ twoFactorEnabled: true }).where(eq(schema.user.id, id));
+    await expect(mein.kontoZweiFaktorAbschalten({}, formular({ sprache: 'de', passwort: PASSWORT }))).rejects.toMatchObject({
+      ziel: '/mein-bereich/konto?faktor=abgeschaltet',
+    });
+    const [u] = await db.select({ an: schema.user.twoFactorEnabled }).from(schema.user).where(eq(schema.user.id, id));
+    expect(u.an).toBe(false);
+    expect(await sitzungenVon(id)).toHaveLength(1);
   });
 });
