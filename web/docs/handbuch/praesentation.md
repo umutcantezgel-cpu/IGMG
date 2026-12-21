@@ -2,7 +2,7 @@
 
 Für alle, die die Website in einem Videocall vorstellen. Die Website stellt sich selbst vor: Sie öffnet ihre Seiten nacheinander, scrollt dorthin, wo es etwas zu sehen gibt, hebt es hervor und erklärt es mit einer Stimme – auf **Deutsch** oder auf **Türkisch**. Sie müssen nur starten und den Bildschirm teilen.
 
-**Stand:** 20.12.2026. Technik und Entscheidungen: `docs/adr/0053-selbstpraesentation.md`.
+**Stand:** 21.12.2026. Technik und Entscheidungen: `docs/adr/0053-selbstpraesentation.md`.
 
 ## 1. Die Adresse
 
@@ -38,7 +38,7 @@ Die Steuerung erscheint, sobald Sie die Maus bewegen, und verschwindet nach zwei
 | F                  | Vollbild   | Vollbild ein und aus           |
 | –                  | ✕          | beenden                        |
 
-**Angehalten** können Sie selbst auf der Seite klicken und scrollen, etwa um eine Frage zu beantworten. Mit der Leertaste geht es dort weiter, wo die Stimme aufgehört hat. Haben Sie dabei eine andere Seite geöffnet, beginnt der unterbrochene Satz noch einmal – auf seiner eigenen Seite. Solange Sie in die Seite geklickt haben, scrollen die Pfeiltasten die Seite; Leertaste, K, F und U wirken weiter (nicht in einem Eingabefeld).
+**Angehalten** können Sie selbst auf der Seite klicken und scrollen, etwa um eine Frage zu beantworten. Mit der Leertaste geht es dort weiter, wo die Stimme aufgehört hat. Haben Sie dabei eine andere Seite geöffnet (oder dieselbe neu), beginnt der unterbrochene Satz noch einmal – auf seiner eigenen Seite. Solange Sie in die Seite geklickt haben, scrollen die Pfeiltasten die Seite; Leertaste, K, F und U wirken weiter (nicht in einem Eingabefeld). Sobald es weitergeht – mit der Leertaste oder einem Knopf der Steuerung –, wirken die Pfeiltasten wieder für die Vorstellung.
 
 Am Ende fordert die Stimme zu Fragen auf. Auf dem Abschlussbild können Sie die Vorstellung **noch einmal** zeigen, **die andere Sprache** wählen oder **zur Website** wechseln.
 
@@ -60,7 +60,7 @@ Verwaltung und „Mein Bereich“ zeigt die Vorstellung **nur auf der Testadress
 
 - **Kein Ton bei den anderen:** Beim Teilen wurde der Ton nicht mitgeteilt. Teilen beenden und neu teilen (Abschnitt 3).
 - **Kein Ton bei Ihnen:** Lautstärke des Computers und des Tabs prüfen (Rechtsklick auf den Tab → „Website stummschalten“ darf nicht aktiv sein).
-- **Eine Seite lädt lange:** Die Testadresse startet nach längerer Pause neu (etwa zwei Sekunden). Die Vorstellung wartet, bis die Seite da ist.
+- **Eine Seite lädt lange:** Nach längerer Pause braucht die Testadresse beim ersten Aufruf etwa zwei Sekunden länger. Die Vorstellung wartet auf jede Seite höchstens 25 Sekunden und spricht dann weiter, auch wenn die Seite noch fehlt.
 - **Ohne Ton geht es auch:** Fehlt der Ton, laufen die Untertitel im Sprechtempo weiter.
 
 ## 7. Texte ändern

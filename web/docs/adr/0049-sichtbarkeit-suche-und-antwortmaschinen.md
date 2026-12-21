@@ -67,7 +67,8 @@
    Sprachhinweis und `rel="noopener noreferrer"` (Fundament, `Verweisliste`). Beim Seitenaufruf gehen keine Anfragen an
    Dritte (K-14): Videos und Karte laden erst nach Klick (`NachKlick`, youtube-nocookie, ohne Vorschaubild); dafür erlaubt
    die CSP global `frame-src 'self' https://www.openstreetmap.org https://www.youtube-nocookie.com` (Fundament, ADR 0012),
-   `frame-ancestors` bleibt `'none'`. Fremde Bilder gibt es nicht (`img-src 'self'`, `remotePatterns: []`).
+   `frame-ancestors` bleibt `'none'` (seit 20.12.2026 `'self'`: Die Website bettet sich für die Selbstpräsentation selbst
+   ein, fremde Seiten weiterhin nicht – ADR 0053 Nr. 5). Fremde Bilder gibt es nicht (`img-src 'self'`, `remotePatterns: []`).
 10. **Prüfung:** Unit `jsonld.test.ts` (Graph, `@id`-Verweise, Platzhalter, Beispiel-E-Mail, FAQ, Maskierung),
     `sitemap.test.ts`, `seo-metadaten.test.ts` (Längen, Schranke, `/llms.txt`); E2E `tests/e2e/seo.spec.ts` ruft jede
     Sitemap-Adresse ohne Browser ab (Titel, Beschreibung, canonical, hreflang, eine h1, JSON-LD, keine fremden

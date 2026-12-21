@@ -24,6 +24,10 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    die clientseitige Navigation von Next.js kein `load` meldet. Die Telefonansicht (390 px breit) zeigt dieselbe Seite im
    Telefonrahmen. Vor und zurück springt man satzweise; ein Satz ohne eigene Seite wird still vom letzten Satz mit Seite
    (oder mit Anmeldung in derselben Szene) aus erreicht (`startpunkt`). Angehalten darf man selbst in der Seite klicken.
+   Hat man dabei eine andere Seite geöffnet – clientseitig, als neues Dokument (auch unter derselben Adresse) oder bevor
+   die Seite der Regie fertig war –, beginnt Fortsetzen den Satz neu auf seiner eigenen Seite. Als eigene Seite gilt, was
+   die Regie angefordert hat; bei der Anmeldung leitet der Server weiter (303), dort zählt jede Seite der Website.
+   Fortsetzen und Springen holen den Tastaturfokus aus dem Rahmen zurück, damit die Pfeiltasten wieder wirken.
 3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 37 Sätze (28 ohne Vorführung), je Satz
    Untertitel (`text`) und auf Deutsch und Türkisch, wo nötig eine gesprochene Fassung (`sprechtext`: Zahlen
    ausgeschrieben, Lautschrift für Wörter, die das Modell sonst falsch spricht, etwa „Tadschwid“, „Hodscha“, „Ştimverk“),
@@ -43,8 +47,9 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    (mono, 44,1 kHz, 64 kbit/s, Lautheit −18 LUFS). Keine Anfrage an Dritte (K-14), keine Sprachsynthese im Browser, kein
    laufender Sprachdienst nötig.
    - **Deutsch:** Stimmwerk, HD-Engine `tts_qwen3` (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0), Katalogstimme **„Jonas“** –
-     über den Adapter des Stimmwerk-Workers geladen (eingefrorener Anker, bf16); die Ausgabekette des Dienstes
-     (Lautheit, Wasserzeichen, Kennzeichnung) bildet `vertonen.py ausgeben` nach.
+     über den Adapter des Stimmwerk-Workers geladen (eingefrorener Anker, bf16). Wasserzeichen und Kennzeichnung bildet
+     `vertonen.py ausgeben` wie im Dienst nach; die Lautheit gleicht es anders an: `loudnorm` auf −18 LUFS (Spitze
+     −1,5 dBTP) statt der festen Verstärkung des Dienstes auf −16 LUFS mit Limiter.
    - **Türkisch:** Stimmwerk spricht nur Deutsch und Englisch. Chatterbox war für Türkisch zu schwach (ADR 0045: Rück-WER
      rund 30 %, abgebrochene Enden, Fehler bei I/İ). Gewählt: **VoxCPM2** (openbmb, Apache-2.0, 2 Mrd. Parameter,
      30 Sprachen, Revision `7936080b41163874f38610f46f438e2c0757f9fd`). Es klont dieselbe Katalogstimme „Jonas“
@@ -56,8 +61,8 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
      Zeichenfehler. Ränder gekürzt, Lautheit angeglichen.
    - **Aussprache:** Whisper erkennt ein falsch gesprochenes türkisches „c“ (als k statt dsch) oft trotzdem richtig. Für
      die türkischen Sätze lief deshalb zusätzlich eine Lauterkennung (wav2vec2 XLSR-53, espeak-Lautschrift, Apache-2.0).
-     Sie zeigte: VoxCPM2 spricht „c“ am Wortanfang nach einem Großbuchstaben und vor Konsonanten als k („Camideki“,
-     „Tecvid“). Die Sätze sind deshalb umformuliert („namaz salonundaki“, „tecvid“ klein im Satz).
+     Sie zeigte das „c“ als k an zwei Stellen, beide am Satzanfang: im großen „C“ von „Camideki“ und in „Tecvid“. Die
+     Sätze sind deshalb umformuliert: „Namaz salonundaki ekran“ statt „Camideki ekran“, „tecvid“ klein mitten im Satz.
    - **Werkzeug:** `scripts/praesentation/vertonen.py` (`erzeugen`, `pruefen`, `ausgeben`); Modelle und Zwischenstände
      liegen außerhalb des Repositorys (`~/.cache/stimmwerk`). `inhalte/praesentation/ton.json` hält je Satz Datei, Dauer,
      Prüfsumme, Samen, Wort- und Zeichenfehlerrate, die erkannte Fassung, das Wasserzeichen und den Hash der
@@ -74,8 +79,8 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    `ton.json` hält `stimme.ki_erzeugt` und je Datei Erkennungswert und Nutzlast des Wasserzeichens. Die Katalogstimmen
    sind synthetisch entworfen und keiner echten Person nachgebildet.
 
-8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel mit
-   geschätzter Sprechdauer weiter. Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
+8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel so lange
+   weiter, wie der Satz dauert (Länge der Tondatei; ohne Datei geschätzt). Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
 
 ## Grenzen
 
@@ -85,8 +90,9 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
   in beiden Sprachen (M-122).
 - VoxCPM2 ist kein Teil von Stimmwerk; Türkisch in Stimmwerk selbst wäre ein eigener Schritt dort.
 - Den Ton eines Tabs geben Google Meet nur aus Chrome und Edge weiter; Zoom und Teams teilen den Computerton.
-- Die Seiten im Rahmen laden so schnell wie die Website selbst; eine frische Instanz der Testadresse braucht rund 2 s
-  (ADR 0052). Die Regie wartet höchstens 25 s je Seite.
+- Die Seiten im Rahmen laden so schnell wie die Website selbst; eine frische Instanz der Testadresse braucht beim ersten
+  Zugriff rund 2 s zusätzlich (ADR 0052). Die Regie wartet höchstens 25 s je Seite und spricht dann weiter, auch wenn die
+  Seite noch fehlt.
 - Ändert sich eine gezeigte Seite (Kennung eines Abschnitts), findet die Regie ihr Ziel nicht mehr und spricht ohne
   Hervorhebung weiter. Der E2E-Test `tests/e2e/praesentation.spec.ts` prüft die Ziele der öffentlichen Seiten; die Ziele
   in Verwaltung und „Mein Bereich“ gibt es nur in der Vorführung und sind im Durchlauf mit dem Vorführbau belegt

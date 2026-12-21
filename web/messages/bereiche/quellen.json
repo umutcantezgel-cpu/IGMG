@@ -175,13 +175,13 @@
         "qwen3-tts": {
           "fassung": "Modell-Stand 5d83992 mit qwen-tts 0.1.1, ausgeführt im eigenen Sprachdienst „Stimmwerk“.",
           "verwendung": "Die deutschen Sätze der Selbstpräsentation (/praesentation), vorab auf unseren Rechnern erzeugt; im Browser läuft keine Sprachausgabe.",
-          "aenderungen": "Keine Änderung am Modell. Je Satz mehrere Fassungen, die beste per Spracherkennung ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, mit dem unhörbaren Wasserzeichen AudioSeal (Meta, MIT) und einem KI-Vermerk in den Datei-Angaben gekennzeichnet, als MP3 gespeichert.",
+          "aenderungen": "Keine Änderung am Modell. Je Satz eine oder mehrere Fassungen, per Spracherkennung geprüft, bei mehreren die beste ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, mit dem unhörbaren Wasserzeichen AudioSeal (Meta, MIT) und einem KI-Vermerk in den Datei-Angaben gekennzeichnet, als MP3 gespeichert.",
           "hinweis": "Künstlich erzeugte Stimme „Jonas“: synthetisch entworfen (Qwen3-TTS VoiceDesign) und keiner echten Person nachgebildet."
         },
         "voxcpm2": {
           "fassung": "Modell-Stand 7936080.",
           "verwendung": "Die türkischen Sätze der Selbstpräsentation (/tr/praesentation), vorab auf unseren Rechnern erzeugt – mit derselben Stimme wie auf Deutsch.",
-          "aenderungen": "Keine Änderung am Modell. Je Satz mehrere Fassungen, die beste per Spracherkennung ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, mit dem unhörbaren Wasserzeichen AudioSeal (Meta, MIT) und einem KI-Vermerk in den Datei-Angaben gekennzeichnet, als MP3 gespeichert.",
+          "aenderungen": "Keine Änderung am Modell. Je Satz eine oder mehrere Fassungen, per Spracherkennung geprüft, bei mehreren die beste ausgewählt; Lautstärke angeglichen, Stille am Rand gekürzt, mit dem unhörbaren Wasserzeichen AudioSeal (Meta, MIT) und einem KI-Vermerk in den Datei-Angaben gekennzeichnet, als MP3 gespeichert.",
           "hinweis": "Künstlich erzeugte Stimme „Jonas“ (siehe oben), keiner echten Person nachgebildet."
         },
         "noto-sans-arabic": {
@@ -453,13 +453,13 @@
         "qwen3-tts": {
           "fassung": "Model sürümü 5d83992, qwen-tts 0.1.1 ile, kendi ses servisimiz „Stimmwerk“ içinde çalıştırıldı.",
           "verwendung": "Tanıtımın (/praesentation) Almanca cümleleri; önceden kendi bilgisayarlarımızda üretildi, tarayıcıda ses sentezi çalışmaz.",
-          "aenderungen": "Modelde değişiklik yok. Her cümle için birkaç sürüm üretildi, en iyisi konuşma tanıma ile seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı, duyulmayan AudioSeal filigranı (Meta, MIT) ve dosya bilgilerindeki yapay zekâ notuyla işaretlendi ve MP3 olarak kaydedildi.",
+          "aenderungen": "Modelde değişiklik yok. Her cümle için bir ya da birkaç sürüm üretildi ve konuşma tanıma ile kontrol edildi, birden fazla sürüm varsa en iyisi seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı, duyulmayan AudioSeal filigranı (Meta, MIT) ve dosya bilgilerindeki yapay zekâ notuyla işaretlendi ve MP3 olarak kaydedildi.",
           "hinweis": "Yapay olarak üretilmiş „Jonas“ sesi: sentetik olarak tasarlandı (Qwen3-TTS VoiceDesign), gerçek bir kişinin sesi taklit edilmedi."
         },
         "voxcpm2": {
           "fassung": "Model sürümü 7936080.",
           "verwendung": "Tanıtımın (/tr/praesentation) Türkçe cümleleri; önceden kendi bilgisayarlarımızda, Almancadakiyle aynı sesle üretildi.",
-          "aenderungen": "Modelde değişiklik yok. Her cümle için birkaç sürüm üretildi, en iyisi konuşma tanıma ile seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı, duyulmayan AudioSeal filigranı (Meta, MIT) ve dosya bilgilerindeki yapay zekâ notuyla işaretlendi ve MP3 olarak kaydedildi.",
+          "aenderungen": "Modelde değişiklik yok. Her cümle için bir ya da birkaç sürüm üretildi ve konuşma tanıma ile kontrol edildi, birden fazla sürüm varsa en iyisi seçildi; ses düzeyi eşitlendi, kenarlardaki sessizlik kısaltıldı, duyulmayan AudioSeal filigranı (Meta, MIT) ve dosya bilgilerindeki yapay zekâ notuyla işaretlendi ve MP3 olarak kaydedildi.",
           "hinweis": "Yapay olarak üretilmiş „Jonas“ sesi (yukarıya bakınız), gerçek bir kişinin sesi taklit edilmedi."
         },
         "noto-sans-arabic": {
@@ -731,13 +731,13 @@
         "qwen3-tts": {
           "fassung": "Model revision 5d83992 with qwen-tts 0.1.1, run in our own speech service “Stimmwerk”.",
           "verwendung": "The German sentences of the self-presentation (/praesentation), generated in advance on our own computers; no speech synthesis runs in the browser.",
-          "aenderungen": "No change to the model. Several takes per sentence, the best chosen by speech recognition; loudness normalised, silence at the edges trimmed, marked with the inaudible AudioSeal watermark (Meta, MIT) and an AI notice in the file metadata, stored as MP3.",
+          "aenderungen": "No change to the model. One or more takes per sentence, checked by speech recognition, the best chosen where there were several; loudness normalised, silence at the edges trimmed, marked with the inaudible AudioSeal watermark (Meta, MIT) and an AI notice in the file metadata, stored as MP3.",
           "hinweis": "Artificially generated voice “Jonas”: designed synthetically (Qwen3-TTS VoiceDesign) and not modelled on any real person."
         },
         "voxcpm2": {
           "fassung": "Model revision 7936080.",
           "verwendung": "The Turkish sentences of the self-presentation (/tr/praesentation), generated in advance on our own computers – with the same voice as in German.",
-          "aenderungen": "No change to the model. Several takes per sentence, the best chosen by speech recognition; loudness normalised, silence at the edges trimmed, marked with the inaudible AudioSeal watermark (Meta, MIT) and an AI notice in the file metadata, stored as MP3.",
+          "aenderungen": "No change to the model. One or more takes per sentence, checked by speech recognition, the best chosen where there were several; loudness normalised, silence at the edges trimmed, marked with the inaudible AudioSeal watermark (Meta, MIT) and an AI notice in the file metadata, stored as MP3.",
           "hinweis": "Artificially generated voice “Jonas” (see above), not modelled on any real person."
         },
         "noto-sans-arabic": {
