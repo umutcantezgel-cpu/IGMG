@@ -102,5 +102,7 @@ Alle Prüfungen im eigenen Arbeitsbaum, Node 24, pnpm 12.11.2:
   `DATABASE_URL`): 100 Dateien bestanden, 2 übersprungen; 4041 Tests bestanden, 2 erwartet rot, 8 übersprungen; rc=0
   (≈ 18 min).
 
-Nicht erneut gelaufen: die übrigen E2E-Specs (brauchen PostgreSQL 16 und Mailpit). PGlite 0.6 ist zusätzlich mit allen 25
+Nicht erneut gelaufen: die übrigen E2E-Specs (brauchen PostgreSQL 16 und Mailpit). **Nachgeholt am selben Tag**, mit einem
+Fehler aus dem Upgrade (zweiter Faktor) und vier Namensfehlern für Bildschirmleser, alle behoben:
+`_lauf/belege/anmeldung-tabelle-planer/BERICHT.md` Abschnitt 4. PGlite 0.6 ist zusätzlich mit allen 25
 Migrationen und dem Vorführbau belegt.

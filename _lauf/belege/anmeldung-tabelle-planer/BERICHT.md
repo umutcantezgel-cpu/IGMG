@@ -45,18 +45,49 @@ Behebung von einem dritten nachgeprüft.
   - Ein Netzabbruch beim Speichern des Planers verwarf den ganzen Plan. Jetzt bleibt er stehen.
 - **Nachprüfung der Behebungen:** 14 von 14 Code-Punkten bestätigt. Fünf Randnotizen daraus sind ebenfalls erledigt:
   Rechtschreibprüfung in Gesundheits- und Notizfeldern aus (manche Browser senden den Text an ihren Anbieter), ein
-  fehlender Text samt Test, der solche Lücken künftig findet, Übernahme von Gesundheitsangaben erst nach erneutem Prüfen,
-  klarere Texte zur Datumsschreibweise. Offen für Menschen: M-133.
+  fehlender Text samt Test, der solche Lücken künftig findet, Übernahme erst nach erneutem Prüfen, klarere Texte zur
+  Datumsschreibweise. Offen für Menschen: M-133.
+- **Letzter Blick auf die eigenen Nachbesserungen** (zwei Prüfer, jeder Befund gegengeprüft): 9 bestätigt, alle behoben.
+  Der wichtigste: Nach einer Fehlermeldung im Import zeigten alle Spalten „nicht übernehmen“, obwohl die Zuordnung noch
+  galt. Jetzt bleibt stehen, was gewählt war.
 
-## 4. Prüfungen am Endstand
+## 4. Nebenbei gefunden: Fehler aus dem Stack-Upgrade
 
-@@PRUEFUNGEN@@
+Der Upgrade-Bericht vom selben Tag nannte die E2E-Tests gegen eine echte Datenbank als nicht gelaufen. Das ist nachgeholt:
+alle 1156 Tests der Website und Verwaltung (ohne den Ordner `lernapp`) gegen PostgreSQL 16. Erster Lauf: 1030 bestanden, 111 übersprungen (Projekt
+oder Uhrzeit), 10 rot, 5 dadurch nicht gelaufen. Ursachen:
 
-## 5. Live
+- **Zweiter Faktor (echter Fehler, nur mit echter Datenbank):** Wer ihn einrichtete, flog sofort wieder auf die
+  Anmeldeseite. Better Auth gibt der neuen Sitzung seit 1.7.29 den Beginn der alten, und unser Aufräumen beendete sie mit.
+  Behoben, mit Integrationstest gegen echtes Better Auth. Dabei zwei verwandte Lücken geschlossen: eine Anmeldung genau
+  während der Einrichtung bekommt keine Sitzung ohne Code; „Passwort ändern“ und „Abschalten“ in „Mein Bereich“ springen
+  nicht mehr zur Anmeldung.
+- **Namen für Bildschirmleser (4 Stellen):** Der Name enthielt den sichtbaren Text nicht; axe prüft das seit 4.14.
+  Behoben: Elifbe-Fundstelle (tr), Hatim „Lesen“, „Diese Fassung zurückholen“, „Bezug beenden“.
+- **Veraltete Tests:** zwei feste Daten in der Vergangenheit, zwei mit dem alten Namen der Sprachwahl, einer maß mitten in
+  einer Einblendung, einer suchte Medien im falschen Ordner. Angepasst, keine Prüfung abgeschwächt.
 
-@@LIVE@@
+## 5. Prüfungen am Endstand
 
-## 6. Was offen bleibt
+- `pnpm typen` (TypeScript 6), ESLint im ganzen Projekt ohne Warnung, `pnpm sprachen:pruefen` vollständig.
+- Unit: 247 Dateien, 4397 Tests. Integration vollständig: 104 Dateien, 4195 Tests (2 übersprungen, 2 erwartet rot).
+- E2E gegen PostgreSQL 16 mit `FUNKTION_ANMELDUNG_BEITRAG=an`, zweiter Lauf nach den Behebungen über alle betroffenen
+  Specs: 167 bestanden, 0 rot. Darin die ganze Lernkette (Voranmeldung → Aufnahme → Einladung → Kinderzugang →
+  Anwesenheit) und neu Passwortwechsel und zweiter Faktor in „Mein Bereich“. Übersprungen: Telefon-Doppel der
+  Verwaltungsabläufe und das Senden im Kinder-Chat (nur 08 bis 20 Uhr).
+- Vorführbau wie auf Vercel ohne `DATABASE_URL`: grün; Vercel hat auch die Vorschau des Zweigs gebaut.
+- Klick-Durchläufe im Vorführbau (Chromium, 1440, 900, 390 und 320 px, axe WCAG 2.2 AA): Formular mit fremder und mit
+  Beispiel-IBAN, Tabelle (Bearbeiten, mehrzeilige Gesundheit, unvollständiges Datum, Notiz, Hinzufügen, IBAN erst nach
+  Klick), Export mit Gesundheitsfilter, Import mit Datumswahl und Einwilligung, Planer mit Maus, Finger, Tastatur und
+  Netzabbruch, Sicht der Lehrkraft, alle neun öffentlichen Formularseiten. Ein Befund (die Zelle unter dem offenen Editor
+  war ein zweiter Tab-Stopp), behoben; sonst ohne Befund.
+- Nicht geprüft: Safari und Firefox, echte Telefone.
+
+## 6. Live
+
+Folgt nach dem Ausliefern.
+
+## 7. Was offen bleibt
 
 - **Nur Menschen** (`_lauf/MENSCHEN.md` § 11): Beiträge bestätigen (M-125), Bedeutung von „OÖ“ (M-126), Schema der
   Mitgliedsnummer (M-127), Gläubiger-ID, Mandatstext und Bank (M-128), Gesundheitsangaben und Datenschutzerklärung (M-129),

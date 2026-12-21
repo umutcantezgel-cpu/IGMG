@@ -478,6 +478,8 @@ describe('Editor in der Zelle', () => {
     expect(hinweis).toBeTruthy();
     expect(html).toContain(`id="${hinweis}"`);
     expect(html).not.toContain('type="text"');
+    // Die Zelle unter dem Editor ist kein zweiter Tab-Stopp (er verdeckt sie, WCAG 2.5.8)
+    expect(/<td[^>]*>(?=<textarea)/.exec(html)?.[0]).toContain('tabindex="-1"');
   });
 
   it('Geburtsdatum bleibt ein Datumsfeld, Namen ein einzeiliges Textfeld; ohne Fehler kein aria-invalid', () => {

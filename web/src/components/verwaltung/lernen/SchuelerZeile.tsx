@@ -451,7 +451,8 @@ export function SchuelerZeile({
             key={s}
             scope={s === 'vorname' ? 'row' : undefined}
             data-zelle={`${zi}:${si}`}
-            tabIndex={aktivSi === si ? 0 : -1}
+            // Solange der Editor offen ist, liegt nur er im Tab-Weg: Er verdeckt seine Zelle (WCAG 2.5.8)
+            tabIndex={aktivSi === si && !imEditor ? 0 : -1}
             aria-readonly={darf ? undefined : true}
             aria-busy={speichert || undefined}
             className={cn(
