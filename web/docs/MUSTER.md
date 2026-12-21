@@ -1,7 +1,7 @@
 # MUSTER – Bauweisen aus dem Durchstich (P3)
 
 Verbindlich für alle Pakete ab Welle A. Jedes Muster nennt eine Beispieldatei, die genau so gebaut ist.
-Vor Next.js-Code die passende Seite in `node_modules/next/dist/docs/` lesen (Next.js 16.4, Cache Components).
+Vor Next.js-Code die passende Seite in `node_modules/next/dist/docs/` lesen (Next.js 16.5, Cache Components).
 
 ## 1 Öffentliche Seite
 

@@ -7,7 +7,7 @@ Alle Platzhalter in eckigen Klammern sind von der Gemeinde zu füllen (`_lauf/ME
 
 | Baustein      | Zweck                                            | Wo                                                                                     |
 | ------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| App           | Next.js 16.4 (standalone), Port 3000             | Docker-Image aus `web/Dockerfile`                                                      |
+| App           | Next.js 16.5 (standalone), Port 3000             | Docker-Image aus `web/Dockerfile`                                                      |
 | PostgreSQL 17 | Inhalte, Konten, Eingänge (verschlüsselt), Audit | `docker compose` Dienst `db`, Volume `db-daten`                                        |
 | Medien        | hochgeladene Bilder                              | Volume `medien` (`MEDIEN_VERZEICHNIS=/app/.medien`) oder S3-kompatibel (`SPEICHER=s3`) |
 | E-Mail        | Bestätigungen, Benachrichtigungen, Einladungen   | SMTP (`MAIL_TRANSPORT=smtp`); lokal Mailpit                                            |
@@ -144,13 +144,15 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO igmg_sich
 - Next.js-Sicherheitsupdates zeitnah einspielen (`pnpm view next version`, Paket-Update, `pnpm build`, Tests, neues Image).
 - `pnpm audit --prod` vor jeder Aktualisierung des Images.
 - Nach einem Update von `altcha`: `pnpm altcha:kopieren` (Worker unter `public/altcha/`, sonst schlägt `pnpm check` fehl).
-- **Patch an Next.js 16.4.2** (`patches/next@16.4.2.patch`, seit 16.4.0 unverändert, eingetragen in `pnpm-workspace.yaml` › `patchedDependencies`,
-  Nacharbeit 2, P4): Beim frischen Rendern einer Seite (Cache-MISS unter `next start`/standalone/Docker) hängte Next
-  Kopfzeilen wie `location` und `link` doppelt an; eine Weiterleitung der CMS-Fangroute führte so auf „/ziel, /ziel“
-  (404). Der Patch überspringt nur Werte, die schon gleich gesetzt sind; Vercel ist nicht betroffen, schadet aber nicht.
-  `tests/unit/next-patch.test.ts` prüft, dass die installierte Fassung den Patch trägt. **Bei jedem Next-Update:** prüfen,
-  ob der Fehler in der neuen Fassung behoben ist; dann Patch und Eintrag entfernen, sonst den Patch neu erzeugen
-  (`pnpm patch next`, `pnpm patch-commit`).
+- **Kein Patch an Next.js mehr (seit 16.5.3, 21.12.2026):** Bis 16.4.2 hängte Next beim frischen Rendern (Cache-MISS unter
+  `next start`/standalone/Docker) Kopfzeilen wie `location` und `link` doppelt an (Patch P4, Nacharbeit 2). Seit 16.5.0 ist das
+  upstream behoben (vercel/next.js#100960); Patch, `patchedDependencies` und `tests/unit/next-patch.test.ts` sind entfernt. Den
+  Rückfall deckt `tests/e2e/cms.spec.ts` („Weiterleitung“, standalone) ab.
+- **Mindestreife (L0-E10):** `pnpm-workspace.yaml` setzt `minimumReleaseAge` (14 Tage), pnpm nimmt also nur Fassungen, die
+  mindestens 14 Tage alt sind. Für ein Sicherheitsupdate das Paket befristet in `minimumReleaseAgeExclude` eintragen (L3-E14)
+  und nach 14 Tagen wieder streichen.
+- **PGlite 0.6 (PostgreSQL 19)** öffnet Datenverzeichnisse von 0.5.x nicht. Nach dem Update lokal `rm -rf .pglite .pglite-bau
+.vorfuehrung` (in `web/`), dann Migration und Seeds wie gewohnt; Vercel und Docker legen die Bau-Datenbank bei jedem Bau neu an.
 
 ## 8 Entwicklung und Tests (für Entwickelnde)
 

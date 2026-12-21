@@ -42,6 +42,18 @@ Anleitung für Vortragende: `web/docs/handbuch/praesentation.md`; Bericht: `_lau
   (`/praesentation?start=de|tr`); `web/src/components/website/start/Assistent.tsx`.
 - CSP `frame-ancestors 'self'` und `X-Frame-Options: SAMEORIGIN` (vorher `'none'`/`DENY`): Die Seite bettet sich selbst ein.
 
+## Nachtrag 21.12.2026: Stack-Upgrade und Sicherheitsupdate
+Auftrag des Nutzers: Sicherheitsprüfung, alles auf den modernsten Stand, live stellen. Bericht:
+`_lauf/belege/stack-upgrade/BERICHT.md`; Versionen und Gründe: `web/docs/adr/0001-versionen.md` (Fortschreibung 21.12.2026).
+- Next.js 16.5.3 (Sicherheitsupdate), React 19.3.1, TypeScript 6.0.3 (nicht 7: typescript-eslint/eslint-config-next), ESLint 10,
+  PGlite 0.6 (PostgreSQL 19), better-auth 1.7.29 mit CLI-Paket `auth`; `pnpm audit` ohne Befunde. Der Next-Patch P4 entfällt.
+- Mindestreife 14 Tage (L0-E10) ist pnpm-Richtlinie (`minimumReleaseAge` in `web/pnpm-workspace.yaml`); Sicherheitsupdates
+  befristet in `minimumReleaseAgeExclude` (die Next-Einträge nach dem 31.12.2026 streichen).
+- Zurückgestellt: ts-fsrs 6 (ändert die Planung; Weg mit Shim in `_lauf/belege/stack-upgrade/ts-fsrs-6/`), TypeScript 7,
+  fast-check 5, @vercel/blob 3, @vercel/functions 4.
+- Lokal nach dem Update: `rm -rf web/.pglite web/.pglite-bau web/.vorfuehrung` (PGlite 0.6 öffnet alte Verzeichnisse nicht).
+- Playwright 1.65 erwartet chromium-1255: lokal Verweisordner nach `web/tests/e2e/LIESMICH.md` Punkt 4.
+
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:
 - **L3-E22** Wissenskurs als „Entwurf zur Prüfung“ auf der Testdomain (live geprüft, fertig).

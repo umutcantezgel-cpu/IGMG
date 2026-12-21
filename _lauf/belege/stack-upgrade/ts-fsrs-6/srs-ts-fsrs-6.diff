@@ -1,0 +1,102 @@
+--- a/web/src/lib/lernapp/srs.ts
++++ b/web/src/lib/lernapp/srs.ts
+@@ -1,4 +1,16 @@
+-import { type Card, createEmptyCard, fsrs, type FSRSParameters, generatorParameters, type Grade, Rating, State } from 'ts-fsrs';
++import {
++  calculateLearningSteps,
++  type Card,
++  createEmptyCard,
++  fsrs,
++  type FSRSParameters,
++  generatorParameters,
++  type Grade,
++  type LearningStepsResolver,
++  Rating,
++  State,
++  StrategyMode,
++} from 'ts-fsrs';
+ import { type KartenBewertung, type Kartenstand, type KartenZustand, type Note, vergleicheBewertungen } from './bewertung';
+ 
+ /** FSRS-freie Teile stehen in `bewertung.ts` (Noten, Reihenfolge, Kartenstand, Fälligkeit); hier weitergereicht. */
+@@ -16,10 +28,12 @@
+ } from './bewertung';
+ 
+ /**
+- * Wiederholung nach Vergessenskurve (ADR 0038 Nr. 3, PLAN §3.8): `ts-fsrs` 5.4.2, deterministisch.
++ * Wiederholung nach Vergessenskurve (ADR 0038 Nr. 3, PLAN §3.8): `ts-fsrs` 6.0.1 (Modell FSRS-6 über die alte Schnittstelle
++ * `fsrs()`), deterministisch und rechnerisch gleich wie ts-fsrs 5.4.2 (Lernschritte auf ganze Minuten, `tageVergangen` wie dort).
+  *
+  * - Die Parameter sind hier festgeschrieben (FSRS-6-Standardgewichte von ts-fsrs 5.4.2) und tragen eine Version. Ein
+  *   Bibliothekswechsel ändert sie nicht still; neue Parameter heißen neue Version mit Neuberechnung aus den Ereignissen.
++ *   Der Wechsel auf ts-fsrs 6 ändert keinen Kartenstand: Die Parameterversion bleibt deshalb `fsrs6/ts-fsrs-5.4.2/1`.
+  * - Kein Zufallsanteil („Fuzz“ aus): Jedes Gerät berechnet aus denselben Bewertungen denselben Kartenstand.
+  * - Bewertungen werden nach (am, geraet, seq) sortiert nachgespielt; die Reihenfolge des Abgleichs spielt keine Rolle.
+  * - Abbildung: richtig im ersten Versuch → „gut“ (Good), mit Tippfehler oder genutzter Hilfe → „schwer“ (Hard), falsch →
+@@ -46,7 +60,25 @@
+   }),
+ );
+ 
+-const planer = fsrs(FSRS_PARAMETER);
++/**
++ * Lernschritte wie ts-fsrs 5.4.2: Minuten gerundet. ts-fsrs 6 rechnet „schwer“ in (Neu-)Lernschritten sekundengenau
++ * ((1 + 10) / 2 = 5 min 30 s statt 6 min); ohne Rundung verschöbe der Bibliothekswechsel diese Fälligkeiten um 30 s.
++ */
++const lernschritte: LearningStepsResolver = (config, state, schritt) => {
++  const r = { ...calculateLearningSteps(config, state, schritt) };
++  for (const note of [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy] as const) {
++    const s = r[note];
++    if (s) r[note] = { ...s, scheduledMinutes: Math.round(s.scheduledMinutes) };
++  }
++  return r;
++};
++
++const planer = fsrs(FSRS_PARAMETER).useStrategy(StrategyMode.LEARNING_STEPS, lernschritte);
++
++/** Volle UTC-Kalendertage (Feld `elapsed_days` von ts-fsrs 5.4.2, in ts-fsrs 6 entfallen; `dateDiffInDays` ist dort veraltet). */
++const TAG_MS = 86_400_000;
++const utcTag = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
++const tageZwischen = (von: Date, bis: Date) => Math.floor((utcTag(bis) - utcTag(von)) / TAG_MS);
+ 
+ const RATING: Record<Note, Grade> = { nochmal: Rating.Again, schwer: Rating.Hard, gut: Rating.Good };
+ 
+@@ -65,13 +97,13 @@
+ 
+ const ms = (iso: string) => Date.parse(iso);
+ 
+-function ausKarte(karte: string, c: Card, letzteNote: Note | null): Kartenstand {
++function ausKarte(karte: string, c: Card, tageVergangen: number, letzteNote: Note | null): Kartenstand {
+   return {
+     karte,
+     faellig: c.due.toISOString(),
+     stabilitaet: c.stability,
+     schwierigkeit: c.difficulty,
+-    tageVergangen: c.elapsed_days,
++    tageVergangen,
+     tageGeplant: c.scheduled_days,
+     lernschritt: c.learning_steps,
+     wiederholungen: c.reps,
+@@ -89,7 +121,6 @@
+     due: new Date(s.faellig),
+     stability: s.stabilitaet,
+     difficulty: s.schwierigkeit,
+-    elapsed_days: s.tageVergangen,
+     scheduled_days: s.tageGeplant,
+     learning_steps: s.lernschritt,
+     reps: s.wiederholungen,
+@@ -113,8 +144,14 @@
+   const erste = sortiert[0];
+   if (!erste) return basis ? basis.stand : null;
+   let c: Card = basis ? zuKarte(basis.stand) : createEmptyCard(new Date(erste.am));
+-  for (const b of sortiert) c = planer.next(c, new Date(b.am), RATING[b.note]).card;
+-  return ausKarte(karte, c, sortiert.at(-1)?.note ?? null);
++  let tageVergangen = 0;
++  for (const b of sortiert) {
++    const am = new Date(b.am);
++    // vor der Wiederholung bestimmt, wie ts-fsrs 5.4.2: 0 bei neuer Karte
++    tageVergangen = c.state !== State.New && c.last_review ? tageZwischen(c.last_review, am) : 0;
++    c = planer.next(c, am, RATING[b.note]).card;
++  }
++  return ausKarte(karte, c, tageVergangen, sortiert.at(-1)?.note ?? null);
+ }
+ 
+ /** Alle Karten aus allen Bewertungen (und verdichteten Basen) nachspielen. Ergebnis nach Kartenschlüssel sortiert. */
