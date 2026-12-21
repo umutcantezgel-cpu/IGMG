@@ -39,6 +39,7 @@ export default async function PraesentationSeite() {
     // Nur die Vorführung zeigt die Testversion mit Beispieldaten; mit echter Datenbank stimmte der Satz nicht
     testHinweis: mitTestzugang ? t('testHinweis') : '',
     ohneTon: t('ohneTon'),
+    klick: t('klick'),
     sprachen: Object.fromEntries(
       PRAESENTATION_SPRACHEN.map((s) => [
         s,

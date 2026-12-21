@@ -350,6 +350,7 @@ export const BREITEN: readonly WertToken[] = [
   { name: '--container-einleitung', wert: '47.5rem', klasse: 'max-w-einleitung', schluessel: 'einleitung' },
   { name: '--container-seitenkopf', wert: '55rem', klasse: 'max-w-seitenkopf', schluessel: 'seitenkopf' },
   { name: '--container-dialog', wert: '42.5rem', klasse: 'max-w-dialog', schluessel: 'dialog' },
+  { name: '--container-assistent', wert: '26rem', klasse: 'max-w-assistent', schluessel: 'assistent' },
   { name: '--container-lesen', wert: '46rem', klasse: 'max-w-lesen', schluessel: 'lesen' },
 ];
 

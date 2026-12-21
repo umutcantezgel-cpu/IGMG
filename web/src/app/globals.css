@@ -135,6 +135,8 @@
   --container-seitenkopf: 55rem;
   /* Schmaler Hinweis-Dialog (680 px) */
   --container-dialog: 42.5rem;
+  /* Karte des Assistenten auf der Startseite (416 px, ADR 0053) */
+  --container-assistent: 26rem;
   /* Höhe des Nachrichtenverlaufs im Gruppenchat (Telefon: Tastatur bleibt sichtbar) */
   --hoehe-chat: 60svh;
   /* Lesespalte des Koran-Lesers (736 px): arabischer Vers und Übersetzung untereinander */

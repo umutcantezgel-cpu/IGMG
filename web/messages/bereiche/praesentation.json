@@ -15,7 +15,8 @@
         "vorbereitung3": "Leertaste: anhalten und fortsetzen · Pfeiltasten: zurück und weiter · F: Vollbild · U: Untertitel.",
         "kiHinweis": "Die Stimme ist künstlich erzeugt: „Jonas“ aus dem Stimmenkatalog unseres eigenen Sprachdienstes, vorab erzeugt ohne Anbieter von außen. Sie ist keiner echten Person nachgebildet.",
         "testHinweis": "Gezeigt wird die Testversion der Website mit Beispieldaten.",
-        "ohneTon": "Für diese Sprache liegt noch keine Tonspur vor – die Vorstellung läuft dann mit Untertiteln."
+        "ohneTon": "Für diese Sprache liegt noch keine Tonspur vor – die Vorstellung läuft dann mit Untertiteln.",
+        "klick": "Ihr Browser spielt Ton erst nach einem Klick ab: Bitte einmal auf die Sprache tippen, dann geht es los."
       },
       "spieler": {
         "rahmenTitel": "Website der IGMG Wetzlar in der Vorstellung",
@@ -38,6 +39,14 @@
         "nochmal": "Noch einmal ansehen",
         "andereSprache": "Sprache wählen",
         "zurWebsite": "Zur Website"
+      },
+      "assistent": {
+        "kicker": "Geführte Vorstellung",
+        "titel": "Darf ich Ihnen die Website zeigen?",
+        "text": "Eine Stimme führt Sie Seite für Seite durch alles, was die Website kann – von den Gebetszeiten über die Lern-App bis zur Verwaltung. Anhalten und selbst klicken können Sie jederzeit.",
+        "waehlen": "In welcher Sprache?",
+        "ton": "Die Stimme ist mit KI erzeugt. Bitte Ton einschalten.",
+        "schliessen": "Schließen"
       }
     }
   },
@@ -57,7 +66,8 @@
         "vorbereitung3": "Boşluk tuşu: durdur ve devam et · Ok tuşları: geri ve ileri · F: tam ekran · U: altyazı.",
         "kiHinweis": "Bu ses yapay olarak üretilmiştir: kendi ses servisimizin ses kataloğundan „Jonas“, dışarıdan bir sağlayıcı olmadan önceden üretildi. Gerçek bir kişinin sesi taklit edilmemiştir.",
         "testHinweis": "Web sitesinin örnek verilerle çalışan deneme sürümü gösterilmektedir.",
-        "ohneTon": "Bu dil için henüz ses kaydı yok – tanıtım altyazılarla devam eder."
+        "ohneTon": "Bu dil için henüz ses kaydı yok – tanıtım altyazılarla devam eder.",
+        "klick": "Tarayıcınız sesi ancak bir tıklamadan sonra çalıyor: Lütfen bir kez dile dokunun, tanıtım hemen başlar."
       },
       "spieler": {
         "rahmenTitel": "Tanıtımda IGMG Wetzlar web sitesi",
@@ -80,6 +90,14 @@
         "nochmal": "Yeniden izle",
         "andereSprache": "Dil seç",
         "zurWebsite": "Web sitesine git"
+      },
+      "assistent": {
+        "kicker": "Rehberli tanıtım",
+        "titel": "Size web sitesini tanıtayım mı?",
+        "text": "Bir ses sizi sayfa sayfa web sitesinin sunduğu her şeyde gezdiriyor – namaz vakitlerinden öğrenme uygulamasına ve yönetim paneline kadar. İstediğiniz zaman durdurup kendiniz tıklayabilirsiniz.",
+        "waehlen": "Hangi dilde?",
+        "ton": "Ses yapay zekâ ile üretilmiştir. Lütfen sesi açın.",
+        "schliessen": "Kapat"
       }
     }
   },
@@ -99,7 +117,8 @@
         "vorbereitung3": "Space: pause and resume · Arrow keys: back and next · F: full screen · U: subtitles.",
         "kiHinweis": "The voice is artificially generated: “Jonas” from the voice catalogue of our own speech service, produced in advance without outside providers. It does not imitate any real person.",
         "testHinweis": "What you see is the test version of the website with sample data.",
-        "ohneTon": "There is no audio track for this language yet – the tour then runs with subtitles."
+        "ohneTon": "There is no audio track for this language yet – the tour then runs with subtitles.",
+        "klick": "Your browser only plays sound after a click: please tap the language once and the tour begins."
       },
       "spieler": {
         "rahmenTitel": "Website of IGMG Wetzlar during the tour",
@@ -122,6 +141,14 @@
         "nochmal": "Watch again",
         "andereSprache": "Choose language",
         "zurWebsite": "Go to the website"
+      },
+      "assistent": {
+        "kicker": "Guided tour",
+        "titel": "May I show you around the website?",
+        "text": "A voice guides you page by page through everything the website can do – from prayer times and the learning app to the administration area. You can pause and click around yourself at any time.",
+        "waehlen": "In which language?",
+        "ton": "The voice is AI-generated. Please turn on your sound.",
+        "schliessen": "Close"
       }
     }
   }

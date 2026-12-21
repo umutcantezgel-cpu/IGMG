@@ -8,6 +8,7 @@ import { JsonLd } from '@/components/website/JsonLd';
 import { NewsCard } from '@/components/website/NewsCard';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { DesTages } from '@/components/website/start/DesTages';
+import { StartAssistent } from '@/components/website/start/StartAssistent';
 import { Tagesbogen } from '@/components/website/start/Tagesbogen';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
@@ -187,6 +188,8 @@ export default async function Startseite() {
       {sichtbareAbschnitte(ordnung).map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
       ))}
+      {/* Assistent (ADR 0053): bietet in der Vorführung die geführte Vorstellung an, sonst nichts */}
+      <StartAssistent />
     </Seitenrahmen>
   );
 }

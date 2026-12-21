@@ -16,7 +16,7 @@ import {
   SkipForward,
   X,
 } from 'lucide-react';
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { AblaufSchritt, Ansicht, PraesentationsSprache } from '@/lib/praesentation/drehbuch';
 import { sichtbarerKasten } from './geometrie';
 import { Regie } from './regie';
@@ -36,6 +36,8 @@ export type StartTexte = {
   /** Hinweis auf die Testversion mit Beispieldaten – nur in der Vorführung (ADR 0052), sonst leer. */
   testHinweis: string;
   ohneTon: string;
+  /** Direktstart, den der Browser ohne Klick nicht mit Ton abspielen darf: Bitte um einen Klick auf die Sprache. */
+  klick: string;
   /** Name der Sprache in ihr selbst („Deutsch“, „Türkçe“) und die Dauer in der Sprache der Seite. */
   sprachen: Record<Sprache, { name: string; dauer: string; ohneTon: boolean }>;
 };
@@ -121,6 +123,8 @@ export function Praesentation({
   const [zeigerInSteuerung, setZeigerInSteuerung] = useState(false);
   /** Die Regie meldet: Der aktuelle Satz läuft ohne Ton (Ladefehler oder vom Browser verweigert), nur mit Untertitel. */
   const [tonFehler, setTonFehler] = useState(false);
+  /** Direktstart (`?start=de|tr`), den der Browser ohne Klick nicht mit Ton abspielen darf: diese Sprache vorgewählt. */
+  const [vorwahl, setVorwahl] = useState<Sprache | null>(null);
 
   const rahmenRef = useRef<HTMLIFrameElement>(null);
   const tonRef = useRef<HTMLAudioElement>(null);
@@ -224,6 +228,51 @@ export function Praesentation({
     if (phase === 'ende') nochmalRef.current?.focus();
     else if (phase === 'start' && gelaufenRef.current) startKnopfRef.current?.focus();
   }, [phase]);
+
+  // Direktstart vom Assistenten der Startseite (`?start=de|tr`, ADR 0053): Darf der Browser hier Ton ohne Klick
+  // abspielen (in Chrome nach dem Klick auf der Startseite), läuft die Vorstellung sofort; sonst steht das Startbild mit
+  // der gewählten Sprache im Fokus – nie startet sie stumm. Die Probe spielt den ersten Satz bei Lautstärke 0 an.
+  const direkt = useEffectEvent((spr: Sprache, erlaubt: boolean) => {
+    // Neu laden zeigt danach die Auswahl, statt noch einmal zu starten
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    if (erlaubt) starten(spr);
+    else setVorwahl(spr);
+  });
+  useEffect(() => {
+    const wunsch = new URLSearchParams(window.location.search).get('start');
+    if (wunsch !== 'de' && wunsch !== 'tr') return;
+    let aus = false;
+    const ton = tonRef.current;
+    const erster = ablaeufe[wunsch].find((s) => s.ton)?.ton?.datei;
+    if (!ton || !erster) {
+      direkt(wunsch, true);
+      return;
+    }
+    ton.src = erster;
+    ton.volume = 0;
+    ton.play().then(
+      () => {
+        if (aus) return;
+        ton.pause();
+        ton.volume = 1;
+        direkt(wunsch, true);
+      },
+      () => {
+        if (aus) return;
+        ton.volume = 1;
+        direkt(wunsch, false);
+      },
+    );
+    return () => {
+      aus = true;
+      ton.pause();
+      ton.volume = 1;
+    };
+  }, [ablaeufe]);
+
+  useEffect(() => {
+    if (vorwahl) startKnopfRef.current?.focus();
+  }, [vorwahl]);
 
   function regieFuer(spr: Sprache): Regie {
     regieRef.current?.stopp();
@@ -539,7 +588,7 @@ export function Praesentation({
         </Knopf>
       </div>
 
-      {phase === 'start' && <Startbild texte={start} starten={starten} fokusRef={startKnopfRef} />}
+      {phase === 'start' && <Startbild texte={start} starten={starten} fokusRef={startKnopfRef} vorwahl={vorwahl} />}
 
       {/* Abschlussbild als modaler Dialog: Er bekommt den Fokus („Noch einmal ansehen“), die Bühne dahinter ist inert */}
       {phase === 'ende' && (
@@ -636,11 +685,14 @@ function Startbild({
   texte,
   starten,
   fokusRef,
+  vorwahl,
 }: {
   texte: StartTexte;
   starten: (sprache: Sprache) => void;
-  /** Erster Sprachknopf: bekommt den Fokus, wenn man aus dem Abschlussbild zur Sprachwahl zurückkehrt. */
+  /** Sprachknopf, der den Fokus bekommt (zurück aus dem Abschlussbild, Direktstart ohne Ton): der vorgewählte, sonst der erste. */
   fokusRef: RefObject<HTMLButtonElement | null>;
+  /** Direktstart ohne Erlaubnis für Ton: Diese Sprache ist gewählt und wartet auf einen Klick. */
+  vorwahl: Sprache | null;
 }) {
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto bg-gruen-950">
@@ -654,16 +706,24 @@ function Startbild({
           <h2 id="praesentation-sprache" className="text-20 font-bold text-weiss">
             {texte.waehlen}
           </h2>
+          {vorwahl && (
+            <p role="status" className="text-18 text-gruen-100">
+              {texte.klick}
+            </p>
+          )}
           <div className="grid gap-4 md:grid-cols-2">
             {/* Der Name des Knopfs ist sein ganzer Inhalt (Sprache, Dauer, „Vorstellung starten“) – ohne
                 aria-describedby, sonst läse ein Screenreader die Dauer zweimal. Fokusring hell auf Tiefgrün (outline-weiss). */}
-            {SPRACHEN.map((spr, i) => (
+            {SPRACHEN.map((spr) => (
               <button
                 key={spr}
-                ref={i === 0 ? fokusRef : undefined}
+                ref={spr === (vorwahl ?? SPRACHEN[0]) ? fokusRef : undefined}
                 type="button"
                 onClick={() => starten(spr)}
-                className="group flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-weiss p-6 text-left text-tinte shadow-s2 outline-weiss transition-colors hover:bg-gruen-50"
+                className={cn(
+                  'group flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-weiss p-6 text-left text-tinte shadow-s2 outline-weiss transition-colors hover:bg-gruen-50',
+                  spr === vorwahl && 'ring-4 ring-gruen-100',
+                )}
               >
                 <span className="flex flex-col gap-1">
                   <span lang={spr} className="font-display text-30">

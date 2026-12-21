@@ -1,6 +1,6 @@
 # ADR 0053: Die Website stellt sich selbst vor (Selbstpräsentation mit eigener Stimme)
 
-Datum: 20.12.2026 · Status: angenommen · Bezug: ADR 0012 (CSP), ADR 0045 (Stimmen der Lern-App), ADR 0051 (Rundgang),
+Datum: 20.12.2026, Nachtrag 21.12.2026 (Nr. 9, Assistent) · Status: angenommen · Bezug: ADR 0012 (CSP), ADR 0045 (Stimmen der Lern-App), ADR 0051 (Rundgang),
 ADR 0052 (Vorführung mit Testzugang)
 
 ## Anlass
@@ -8,6 +8,9 @@ ADR 0052 (Vorführung mit Testzugang)
 Auftrag des Nutzers: Die Website soll sich in einem Videocall selbst vorstellen – wahlweise auf Deutsch oder Türkisch,
 mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sprache-und-Wort), mit natürlicher Stimme,
 „nicht wie ein Roboter“.
+
+Nachtrag 21.12.2026: Wer direkt auf die Website kommt, soll dort einen Assistenten finden, der die Führung übernimmt –
+die Website stellt sich damit auch ohne Videocall selbst vor (Nr. 9).
 
 ## Entscheidung
 
@@ -28,9 +31,11 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    neues Dokument), Formular, dieselbe Seite neu, auch bevor die Seite der Regie fertig war –, beginnt Fortsetzen den
    Satz neu auf seiner eigenen Seite; ein Wechsel, der noch unterwegs ist, wird dabei abgelöst. Dafür hört die Regie nur
    angehalten im Rahmen mit (Klick auf einen Link zu einer anderen Seite, `beforeunload`) und vergleicht Dokumente statt
-   nur Adressen. Als eigene Seite gilt, was die Regie angefordert hat; bei der Anmeldung leitet der Server weiter (303),
-   dort zählt das Ziel des Testkontos (`/verwaltung` bzw. `/mein-bereich`). Kommt die eigene Seite erst nach der
-   Wartezeit (25 s), lädt die Regie sie nicht noch einmal. Fortsetzen und Springen holen den Tastaturfokus aus dem
+   nur Adressen. Ein Klick auf einen Link, der die Seite nicht verlässt (Anker, `mailto:`, `tel:`, `webcal:` wie
+   „Abonnieren“), zählt nicht, auch wenn Chromium dafür `beforeunload` meldet. Als eigene Seite gilt, was die Regie
+   angefordert hat; bei der Anmeldung leitet der Server weiter (303), dort zählt das Ziel des Testkontos (`/verwaltung`
+   bzw. `/mein-bereich`). Kommt die eigene Seite erst nach der Wartezeit (25 s), lädt die Regie sie nicht noch einmal;
+   nur eine Anmeldung, deren Ziel angehalten erst nach 25 s kam, wiederholt Fortsetzen. Fortsetzen und Springen holen den Tastaturfokus aus dem
    Rahmen zurück, damit die Pfeiltasten wieder wirken.
 3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 37 Sätze (28 ohne Vorführung), je Satz
    Untertitel (`text`) und auf Deutsch und Türkisch, wo nötig eine gesprochene Fassung (`sprechtext`: Zahlen
@@ -86,6 +91,19 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
 8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel so lange
    weiter, wie der Satz dauert (Länge der Tondatei; ohne Datei geschätzt). Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
 
+9. **Assistent auf der Startseite (Nachtrag 21.12.2026).** Nur in der Vorführung (Testzugang, ADR 0052) meldet sich auf
+   der Startseite (`/`, `/tr`, `/en`) knapp eine Sekunde nach dem Laden unten rechts eine Karte: „Darf ich Ihnen die
+   Website zeigen?“, kurz was die Vorstellung zeigt, beide Sprachen mit Dauer, Hinweis auf die KI-Stimme
+   (`components/website/start/Assistent.tsx`, Texte vom Server über `StartAssistent.tsx`, `praesentation.assistent.*`).
+   Ein Klick öffnet `/praesentation?start=de` bzw. `?start=tr` (in der Sprache der Seite). Die Karte ist kein Dialog:
+   Sie nimmt keinen Fokus und sperrt nichts; Escape oder ✕ schließt sie, danach bleibt sie in diesem Tab weg
+   (`sessionStorage`, kein Cookie, K-01). Sie erscheint nicht im Rahmen der Präsentation (eingebettet nie) und erst nach
+   dem Konzept-Hinweis. Mit Datenbank gibt es sie nicht: Im echten Betrieb bleibt die Startseite, wie sie ist.
+   **Direktstart:** Mit `?start=de|tr` spielt die Präsentation den ersten Satz bei Lautstärke 0 an. Erlaubt der Browser
+   den Ton ohne weiteren Klick (Chrome nach dem Klick auf der Startseite), beginnt die Vorstellung sofort; sonst steht
+   das Startbild mit der gewählten Sprache im Fokus und der Bitte um einen Klick (`praesentation.start.klick`) – stumm
+   startet sie so nie. Danach steht `?start` nicht mehr in der Adresse (Neuladen zeigt die Auswahl).
+
 ## Grenzen
 
 - Die türkischen Texte (Untertitel, Sprechfassung, Oberfläche) sind neu übersetzt, zweimal von KI-Agenten gegengelesen
@@ -101,6 +119,12 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
   Hervorhebung weiter. Der E2E-Test `tests/e2e/praesentation.spec.ts` prüft die Ziele der öffentlichen Seiten; die Ziele
   in Verwaltung und „Mein Bereich“ gibt es nur in der Vorführung und sind im Durchlauf mit dem Vorführbau belegt
   (Bericht).
+- Hält man genau zwischen der Übernahme und dem `load` einer Seite an, die die Regie selbst lädt, und klickt in dieser
+  Zeit darin auf einen Link, bemerkt die Regie das nicht (sie hört erst ab `load` im neuen Dokument mit); der Satz kann
+  dann auf der geöffneten Seite weiterlaufen. Ein Sprung zurück und wieder vor lädt die richtige Seite.
+- Direktstart (Nr. 9): Ob ein Browser nach dem Seitenwechsel Ton ohne Klick abspielt, entscheidet er selbst. Belegt ist
+  Chromium; Safari verlangt voraussichtlich einen Klick auf dem Startbild. Ein frisch geöffneter Link mit `?start`
+  (ohne Klick auf der Website davor) braucht ihn in jedem Browser.
 - Der Telefonrahmen (390 × 844 px, Ecken 36 px, Gehäuse 10 px) nimmt die Maße eines Geräts, nicht der Website: Sie
   stehen als benannte Konstanten in `Praesentation.tsx` und nicht in den Tokens (`globals.css`).
 
