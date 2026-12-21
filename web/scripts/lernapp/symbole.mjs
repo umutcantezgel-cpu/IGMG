@@ -39,7 +39,8 @@ const MOTIVE = {
   bus: ['bus', 'Bus', 'verkehr'],
   zug: ['train-front', 'Zug', 'verkehr'],
   strassenbahn: ['tram-front', 'Straßenbahn', 'verkehr'],
-  fahrrad: ['bike', 'Fahrrad', 'verkehr'],
+  // Lucide ≥ 1.9x: `bike` ist nur noch Alias (Modul ohne `__iconData`) von `person-cycling` – gleiches Motiv (Rad mit Fahrer)
+  fahrrad: ['person-cycling', 'Fahrrad', 'verkehr'],
   auto: ['car', 'Auto', 'verkehr'],
   flugzeug: ['plane', 'Flugzeug', 'verkehr'],
   schiff: ['ship', 'Schiff', 'verkehr'],
@@ -103,7 +104,13 @@ for (const [schluessel, [lucide, motiv, gruppe]] of Object.entries(MOTIVE)) {
     if (!felder) throw new Error(`${lucide}: Element ${art} nicht erlaubt`);
     const e = { art };
     for (const f of felder) if (attrs[f] !== undefined) e[f] = ZAHLEN.has(f) ? Number(attrs[f]) : String(attrs[f]);
-    for (const k of Object.keys(attrs)) if (k !== 'key' && !felder.includes(k)) throw new Error(`${lucide}: Attribut ${k} nicht erlaubt`);
+    for (const k of Object.keys(attrs)) {
+      if (k === 'key' || felder.includes(k)) continue;
+      // Punkt (Kreis mit r ≤ 1, z. B. Kopf in person-cycling, Lucide ≥ 1.9x mit `fill`): ohne Füllung zeichnet die Linie
+      // (Bildkarte 1,5) ihn wie in Lucide 1.55 als Punkt; das Register kennt keine Füllung (`SymbolElementSchema`)
+      if (k === 'fill' && art === 'circle' && Number(attrs.r) <= 1) continue;
+      throw new Error(`${lucide}: Attribut ${k} nicht erlaubt`);
+    }
     return e;
   });
   symbole[schluessel] = {

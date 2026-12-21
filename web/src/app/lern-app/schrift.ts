@@ -2,7 +2,7 @@ import localFont from 'next/font/local';
 
 /**
  * Oberflächenschrift der arabischen Oberfläche (ADR 0044): Noto Sans Arabic 400/700, Teilmenge „arabic“, selbst
- * gehostet aus @fontsource/noto-sans-arabic 5.3.0 (`pnpm schriften:kopieren`, src/fonts/QUELLE.md). Nur im
+ * gehostet aus @fontsource/noto-sans-arabic 5.3.1 (`pnpm schriften:kopieren`, src/fonts/QUELLE.md). Nur im
  * Wurzel-Layout der Lern-App; als Variable `--schrift-arabisch-ui`, die `--font-arabisch-ui` in globals.css aufnimmt.
  * Ohne Vorladen (ADR 0044 Fortschreibung Nr. 2: next/font lädt je Route vor, nicht je Sprache – sonst auch in de/tr).
  * `unicode-range` wie Amiri (arabischer Block): Latein kommt aus der Textschrift.

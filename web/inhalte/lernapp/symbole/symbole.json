@@ -6,7 +6,7 @@
     "haus": {
       "motiv": "Haus",
       "gruppe": "wohnen",
-      "quelle": "lucide:house@1.55.0",
+      "quelle": "lucide:house@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -23,13 +23,13 @@
     "tuer": {
       "motiv": "Tür",
       "gruppe": "wohnen",
-      "quelle": "lucide:door-closed@1.55.0",
+      "quelle": "lucide:door-closed@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"
+          "d": "M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"
         },
         {
           "art": "path",
@@ -44,7 +44,7 @@
     "schluessel": {
       "motiv": "Schlüssel",
       "gruppe": "wohnen",
-      "quelle": "lucide:key@1.55.0",
+      "quelle": "lucide:key@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -67,7 +67,7 @@
     "bett": {
       "motiv": "Bett",
       "gruppe": "wohnen",
-      "quelle": "lucide:bed@1.55.0",
+      "quelle": "lucide:bed@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -92,7 +92,7 @@
     "lampe": {
       "motiv": "Lampe",
       "gruppe": "wohnen",
-      "quelle": "lucide:lamp@1.55.0",
+      "quelle": "lucide:lamp@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -113,7 +113,7 @@
     "sofa": {
       "motiv": "Sofa",
       "gruppe": "wohnen",
-      "quelle": "lucide:sofa@1.55.0",
+      "quelle": "lucide:sofa@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -142,13 +142,13 @@
     "kuehlschrank": {
       "motiv": "Kühlschrank",
       "gruppe": "wohnen",
-      "quelle": "lucide:refrigerator@1.55.0",
+      "quelle": "lucide:refrigerator@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"
+          "d": "M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"
         },
         {
           "art": "path",
@@ -163,7 +163,7 @@
     "waschmaschine": {
       "motiv": "Waschmaschine",
       "gruppe": "wohnen",
-      "quelle": "lucide:washing-machine@1.55.0",
+      "quelle": "lucide:washing-machine@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -198,7 +198,7 @@
     "buch": {
       "motiv": "Buch",
       "gruppe": "schule",
-      "quelle": "lucide:book@1.55.0",
+      "quelle": "lucide:book@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -211,7 +211,7 @@
     "bleistift": {
       "motiv": "Bleistift",
       "gruppe": "schule",
-      "quelle": "lucide:pencil@1.55.0",
+      "quelle": "lucide:pencil@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -228,7 +228,7 @@
     "schere": {
       "motiv": "Schere",
       "gruppe": "schule",
-      "quelle": "lucide:scissors@1.55.0",
+      "quelle": "lucide:scissors@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -261,7 +261,7 @@
     "lineal": {
       "motiv": "Lineal",
       "gruppe": "schule",
-      "quelle": "lucide:ruler@1.55.0",
+      "quelle": "lucide:ruler@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -290,7 +290,7 @@
     "taschenrechner": {
       "motiv": "Taschenrechner",
       "gruppe": "schule",
-      "quelle": "lucide:calculator@1.55.0",
+      "quelle": "lucide:calculator@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -349,13 +349,13 @@
     "apfel": {
       "motiv": "Apfel",
       "gruppe": "essen",
-      "quelle": "lucide:apple@1.55.0",
+      "quelle": "lucide:apple@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M12 6.528V3a1 1 0 0 1 1-1h0"
+          "d": "M12 6.528V3a1 1 0 0 1 1-1"
         },
         {
           "art": "path",
@@ -366,7 +366,7 @@
     "karotte": {
       "motiv": "Karotte",
       "gruppe": "essen",
-      "quelle": "lucide:carrot@1.55.0",
+      "quelle": "lucide:carrot@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -387,17 +387,17 @@
     "kirsche": {
       "motiv": "Kirsche",
       "gruppe": "essen",
-      "quelle": "lucide:cherry@1.55.0",
+      "quelle": "lucide:cherry@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"
+          "d": "M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3"
         },
         {
           "art": "path",
-          "d": "M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"
+          "d": "M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3"
         },
         {
           "art": "path",
@@ -405,14 +405,14 @@
         },
         {
           "art": "path",
-          "d": "M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z"
+          "d": "M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7"
         }
       ]
     },
     "ei": {
       "motiv": "Ei",
       "gruppe": "essen",
-      "quelle": "lucide:egg@1.55.0",
+      "quelle": "lucide:egg@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -425,7 +425,7 @@
     "milch": {
       "motiv": "Milch",
       "gruppe": "essen",
-      "quelle": "lucide:milk@1.55.0",
+      "quelle": "lucide:milk@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -439,14 +439,14 @@
         },
         {
           "art": "path",
-          "d": "M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0"
+          "d": "M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"
         }
       ]
     },
     "wasserglas": {
       "motiv": "Wasserglas",
       "gruppe": "essen",
-      "quelle": "lucide:glass-water@1.55.0",
+      "quelle": "lucide:glass-water@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -463,7 +463,7 @@
     "topf": {
       "motiv": "Topf",
       "gruppe": "essen",
-      "quelle": "lucide:cooking-pot@1.55.0",
+      "quelle": "lucide:cooking-pot@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -488,20 +488,20 @@
     "hemd": {
       "motiv": "Hemd",
       "gruppe": "kleidung",
-      "quelle": "lucide:shirt@1.55.0",
+      "quelle": "lucide:shirt@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"
+          "d": "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"
         }
       ]
     },
     "regenschirm": {
       "motiv": "Regenschirm",
       "gruppe": "kleidung",
-      "quelle": "lucide:umbrella@1.55.0",
+      "quelle": "lucide:umbrella@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -522,7 +522,7 @@
     "bus": {
       "motiv": "Bus",
       "gruppe": "verkehr",
-      "quelle": "lucide:bus@1.55.0",
+      "quelle": "lucide:bus@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -540,7 +540,7 @@
         },
         {
           "art": "path",
-          "d": "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"
+          "d": "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"
         },
         {
           "art": "circle",
@@ -563,7 +563,7 @@
     "zug": {
       "motiv": "Zug",
       "gruppe": "verkehr",
-      "quelle": "lucide:train-front@1.55.0",
+      "quelle": "lucide:train-front@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -596,7 +596,7 @@
     "strassenbahn": {
       "motiv": "Straßenbahn",
       "gruppe": "verkehr",
-      "quelle": "lucide:tram-front@1.55.0",
+      "quelle": "lucide:tram-front@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -637,10 +637,20 @@
     "fahrrad": {
       "motiv": "Fahrrad",
       "gruppe": "verkehr",
-      "quelle": "lucide:bike@1.55.0",
+      "quelle": "lucide:person-cycling@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
+        {
+          "art": "path",
+          "d": "M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"
+        },
+        {
+          "art": "circle",
+          "cx": 16,
+          "cy": 5,
+          "r": 1
+        },
         {
           "art": "circle",
           "cx": 18.5,
@@ -652,23 +662,13 @@
           "cx": 5.5,
           "cy": 17.5,
           "r": 3.5
-        },
-        {
-          "art": "circle",
-          "cx": 15,
-          "cy": 5,
-          "r": 1
-        },
-        {
-          "art": "path",
-          "d": "M12 17.5V14l-3-3 4-3 2 3h2"
         }
       ]
     },
     "auto": {
       "motiv": "Auto",
       "gruppe": "verkehr",
-      "quelle": "lucide:car@1.55.0",
+      "quelle": "lucide:car@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -697,20 +697,20 @@
     "flugzeug": {
       "motiv": "Flugzeug",
       "gruppe": "verkehr",
-      "quelle": "lucide:plane@1.55.0",
+      "quelle": "lucide:plane@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"
+          "d": "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"
         }
       ]
     },
     "schiff": {
       "motiv": "Schiff",
       "gruppe": "verkehr",
-      "quelle": "lucide:ship@1.55.0",
+      "quelle": "lucide:ship@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -724,11 +724,11 @@
         },
         {
           "art": "path",
-          "d": "M19 12V6a2 2 0 00-2-2H7a2 2 0 00-2 2v6"
+          "d": "M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"
         },
         {
           "art": "path",
-          "d": "M19.38 19A11.6 11.6 0 0021 13l-8.188-3.639a2 2 0 00-1.624 0L3 13.001a11.6 11.6 0 002.81 7.76"
+          "d": "M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"
         },
         {
           "art": "path",
@@ -739,7 +739,7 @@
     "fahrkarte": {
       "motiv": "Fahrkarte",
       "gruppe": "verkehr",
-      "quelle": "lucide:ticket@1.55.0",
+      "quelle": "lucide:ticket@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -764,7 +764,7 @@
     "sonne": {
       "motiv": "Sonne",
       "gruppe": "natur",
-      "quelle": "lucide:sun@1.55.0",
+      "quelle": "lucide:sun@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -811,20 +811,20 @@
     "wolke": {
       "motiv": "Wolke",
       "gruppe": "natur",
-      "quelle": "lucide:cloud@1.55.0",
+      "quelle": "lucide:cloud@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+          "d": "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"
         }
       ]
     },
     "regen": {
       "motiv": "Regen",
       "gruppe": "natur",
-      "quelle": "lucide:cloud-rain@1.55.0",
+      "quelle": "lucide:cloud-rain@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -849,7 +849,7 @@
     "schneeflocke": {
       "motiv": "Schneeflocke",
       "gruppe": "natur",
-      "quelle": "lucide:snowflake@1.55.0",
+      "quelle": "lucide:snowflake@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -906,20 +906,20 @@
     "blitz": {
       "motiv": "Blitz",
       "gruppe": "natur",
-      "quelle": "lucide:zap@1.55.0",
+      "quelle": "lucide:zap@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"
+          "d": "M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
         }
       ]
     },
     "wind": {
       "motiv": "Wind",
       "gruppe": "natur",
-      "quelle": "lucide:wind@1.55.0",
+      "quelle": "lucide:wind@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -940,7 +940,7 @@
     "baum": {
       "motiv": "Baum",
       "gruppe": "natur",
-      "quelle": "lucide:tree-deciduous@1.55.0",
+      "quelle": "lucide:tree-deciduous@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -957,7 +957,7 @@
     "blume": {
       "motiv": "Blume",
       "gruppe": "natur",
-      "quelle": "lucide:flower@1.55.0",
+      "quelle": "lucide:flower@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1008,37 +1008,37 @@
     "blatt": {
       "motiv": "Blatt",
       "gruppe": "natur",
-      "quelle": "lucide:leaf@1.55.0",
+      "quelle": "lucide:leaf@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"
+          "d": "M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"
         },
         {
           "art": "path",
-          "d": "M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"
+          "d": "M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"
         }
       ]
     },
     "berg": {
       "motiv": "Berg",
       "gruppe": "natur",
-      "quelle": "lucide:mountain@1.55.0",
+      "quelle": "lucide:mountain@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "m8 3 4 8 5-5 5 15H2L8 3z"
+          "d": "m8 3 4 8 5-5 5 15H2z"
         }
       ]
     },
     "welle": {
       "motiv": "Welle",
       "gruppe": "natur",
-      "quelle": "lucide:waves-horizontal@1.55.0",
+      "quelle": "lucide:waves-horizontal@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1059,7 +1059,7 @@
     "uhr": {
       "motiv": "Uhr",
       "gruppe": "zeit",
-      "quelle": "lucide:clock@1.55.0",
+      "quelle": "lucide:clock@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1078,7 +1078,7 @@
     "wecker": {
       "motiv": "Wecker",
       "gruppe": "zeit",
-      "quelle": "lucide:alarm-clock@1.55.0",
+      "quelle": "lucide:alarm-clock@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1113,7 +1113,7 @@
     "kalender": {
       "motiv": "Kalender",
       "gruppe": "zeit",
-      "quelle": "lucide:calendar@1.55.0",
+      "quelle": "lucide:calendar@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1142,7 +1142,7 @@
     "sanduhr": {
       "motiv": "Sanduhr",
       "gruppe": "zeit",
-      "quelle": "lucide:hourglass@1.55.0",
+      "quelle": "lucide:hourglass@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1167,20 +1167,20 @@
     "thermometer": {
       "motiv": "Thermometer",
       "gruppe": "gesundheit",
-      "quelle": "lucide:thermometer@1.55.0",
+      "quelle": "lucide:thermometer@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"
+          "d": "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"
         }
       ]
     },
     "hammer": {
       "motiv": "Hammer",
       "gruppe": "arbeit",
-      "quelle": "lucide:hammer@1.55.0",
+      "quelle": "lucide:hammer@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1201,7 +1201,7 @@
     "laptop": {
       "motiv": "Laptop",
       "gruppe": "arbeit",
-      "quelle": "lucide:laptop@1.55.0",
+      "quelle": "lucide:laptop@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1218,7 +1218,7 @@
     "telefon": {
       "motiv": "Telefon",
       "gruppe": "arbeit",
-      "quelle": "lucide:phone@1.55.0",
+      "quelle": "lucide:phone@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1231,7 +1231,7 @@
     "briefumschlag": {
       "motiv": "Briefumschlag",
       "gruppe": "arbeit",
-      "quelle": "lucide:mail@1.55.0",
+      "quelle": "lucide:mail@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1252,7 +1252,7 @@
     "paket": {
       "motiv": "Paket",
       "gruppe": "arbeit",
-      "quelle": "lucide:package@1.55.0",
+      "quelle": "lucide:package@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1277,7 +1277,7 @@
     "ordner": {
       "motiv": "Ordner",
       "gruppe": "arbeit",
-      "quelle": "lucide:folder@1.55.0",
+      "quelle": "lucide:folder@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1290,7 +1290,7 @@
     "einkaufswagen": {
       "motiv": "Einkaufswagen",
       "gruppe": "einkaufen",
-      "quelle": "lucide:shopping-cart@1.55.0",
+      "quelle": "lucide:shopping-cart@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1319,7 +1319,7 @@
     "tuete": {
       "motiv": "Tüte",
       "gruppe": "einkaufen",
-      "quelle": "lucide:shopping-bag@1.55.0",
+      "quelle": "lucide:shopping-bag@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1340,7 +1340,7 @@
     "geldboerse": {
       "motiv": "Geldbörse",
       "gruppe": "einkaufen",
-      "quelle": "lucide:wallet@1.55.0",
+      "quelle": "lucide:wallet@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1357,7 +1357,7 @@
     "muenzen": {
       "motiv": "Münzen",
       "gruppe": "einkaufen",
-      "quelle": "lucide:coins@1.55.0",
+      "quelle": "lucide:coins@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1384,7 +1384,7 @@
     "bankkarte": {
       "motiv": "Bankkarte",
       "gruppe": "einkaufen",
-      "quelle": "lucide:credit-card@1.55.0",
+      "quelle": "lucide:credit-card@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1412,7 +1412,7 @@
     "rucksack": {
       "motiv": "Rucksack",
       "gruppe": "freizeit",
-      "quelle": "lucide:backpack@1.55.0",
+      "quelle": "lucide:backpack@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1441,7 +1441,7 @@
     "zelt": {
       "motiv": "Zelt",
       "gruppe": "freizeit",
-      "quelle": "lucide:tent@1.55.0",
+      "quelle": "lucide:tent@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1466,7 +1466,7 @@
     "kamera": {
       "motiv": "Kamera",
       "gruppe": "freizeit",
-      "quelle": "lucide:camera@1.55.0",
+      "quelle": "lucide:camera@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1485,7 +1485,7 @@
     "puzzleteil": {
       "motiv": "Puzzleteil",
       "gruppe": "freizeit",
-      "quelle": "lucide:puzzle@1.55.0",
+      "quelle": "lucide:puzzle@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1498,7 +1498,7 @@
     "pinsel": {
       "motiv": "Pinsel",
       "gruppe": "freizeit",
-      "quelle": "lucide:paintbrush@1.55.0",
+      "quelle": "lucide:paintbrush@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
@@ -1519,13 +1519,13 @@
     "briefkasten": {
       "motiv": "Briefkasten",
       "gruppe": "stadt",
-      "quelle": "lucide:mailbox@1.55.0",
+      "quelle": "lucide:mailbox@1.88.0",
       "lizenz": "ISC",
       "freigegeben": false,
       "elemente": [
         {
           "art": "path",
-          "d": "M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z"
+          "d": "M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4z"
         },
         {
           "art": "polyline",

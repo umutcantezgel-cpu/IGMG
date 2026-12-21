@@ -1,4 +1,4 @@
-"""Erzeugt die Titelschrift (M-4 Darstellungsprüfung, ADR 0014): Source Serif 4 variabel (Fontsource 5.3.0,
+"""Erzeugt die Titelschrift (M-4 Darstellungsprüfung, ADR 0014): Source Serif 4 variabel (Fontsource 5.3.2,
 OFL 1.1) mit festem Gewicht 600 und erhaltener Achse „opsz“ (8–60) wie im Design (tokens/fonts.css).
 
 SIL OFL 1.1, Bedingung 3: Abgeleitete Fassungen dürfen den reservierten Namen „Source“ nicht tragen – daher

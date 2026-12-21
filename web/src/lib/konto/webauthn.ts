@@ -60,7 +60,7 @@ function erstellOptionen(o: Json): PublicKeyCredentialCreationOptions {
 }
 
 function alsJson(c: PublicKeyCredential): Json {
-  const mitJson = c as PublicKeyCredential & { toJSON?: () => Json };
+  const mitJson = c as unknown as { toJSON?: () => Json };
   if (typeof mitJson.toJSON === 'function') return mitJson.toJSON();
   const r = c.response as AuthenticatorAttestationResponse & AuthenticatorAssertionResponse;
   const antwort: Json = { clientDataJSON: zuText(r.clientDataJSON) };

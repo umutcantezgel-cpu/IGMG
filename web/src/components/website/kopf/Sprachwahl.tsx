@@ -40,7 +40,8 @@ export function Sprachwahl({
         type="button"
         aria-expanded={offen}
         aria-controls="sprachwahl-liste"
-        aria-label={texte.aendern}
+        // Name beginnt mit dem sichtbaren Kürzel (WCAG 2.5.3, axe `label-content-name-mismatch` ab axe-core 4.14)
+        aria-label={`${kurz}: ${texte.aendern}`}
         title={texte.aendern}
         onClick={() => setOffen((o) => !o)}
         className="inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-md border border-rand bg-weiss px-3 text-16 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50"

@@ -11,10 +11,29 @@ allowBuilds:
   prisma: false
   # transformers.js → onnxruntime-web → protobufjs: nur eine Versionsprüfung im postinstall, nicht nötig
   protobufjs: false
-patchedDependencies:
-  next@16.4.2: patches/next@16.4.2.patch
 # Lern-App (ADR 0042 Nr. 10): transformers.js läuft nur im Browser-Worker. Der Node-Teil `onnxruntime-node` (≈ 300 MB,
 # natives postinstall) wird nie geladen und deshalb nicht installiert; `onnxruntime-web` bleibt exakt der Dev-Build, den
-# transformers.js 4.3.0 festlegt (1.31.0-dev.20260914-8d85527a0).
+# transformers.js 4.3.2 festlegt (1.31.0-dev.20260914-8d85527a0, unverändert seit 4.3.0).
 overrides:
   "@huggingface/transformers>onnxruntime-node": "-"
+  # drizzle-kit 0.31 führt `@esbuild-kit/esm-loader` (veraltet, bringt esbuild 0.18 mit GHSA-67mh-4wv8-2f99) nur noch in
+  # package.json; der Code von drizzle-kit lädt ihn nicht mehr (er nutzt esbuild ^0.25 und tsx). Deshalb nicht installiert.
+  "drizzle-kit>@esbuild-kit/esm-loader": "-"
+  # @vercel/blob 2.9 → @vercel/oidc 3.8 → @vercel/cli-config 0.3 pinnt zod 4.1.11 (GHSA-mrhx-c7xc-m3w5, behoben ab 4.6.6).
+  # Gleiche Major-Version, cli-config prüft damit nur lokale CLI-Konfigurationsdateien.
+  "@vercel/cli-config>zod": "^4.6.7"
+# Mindestreife 14 Tage für neue Paketversionen (L0-E10), auch für indirekte Abhängigkeiten. Ausnahme nur für
+# Sicherheitsupdates (L3-E14): Next.js 16.5.3 (Meldungen bis 16.5.1, behoben ab 16.5.2) samt eslint-config-next und
+# @next/* derselben Ausgabe. Ausnahmen nach Ablauf der 14 Tage wieder streichen.
+minimumReleaseAge: 20160
+minimumReleaseAgeExclude:
+  - next
+  - "@next/*"
+  - eslint-config-next
+# ESLint 10: eslint-config-next 16.5.3 passt eslint-plugin-react/-import über fixupPluginRules an; jsx-a11y 6.10.2 nutzt
+# keine in ESLint 10 entfernte Schnittstelle. Ihre Peer-Angabe nennt nur ESLint 9.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-import>eslint: "10"
+    eslint-plugin-jsx-a11y>eslint: "10"
+    eslint-plugin-react>eslint: "10"

@@ -319,13 +319,17 @@ describe('Register der Bildkarten', () => {
   it('Motive geprüft geladen; nur Gegenstände aus Lucide (ISC); ohne Freigabe nur im Testkurs', () => {
     expect(SYMBOLE.size).toBeGreaterThanOrEqual(50);
     for (const [name, e] of SYMBOLE) {
-      expect(e.quelle, name).toMatch(/^lucide:[a-z0-9-]+@1\.55\.0$/);
+      expect(e.quelle, name).toMatch(/^lucide:[a-z0-9-]+@1\.88\.0$/);
       expect(e.lizenz).toBe('ISC');
     }
     // keine Menschen, Tiere, Gesichter oder religiösen Zeichen in den Lucide-Namen (Inhaltsleitfaden §5)
     const verboten =
       /user|person|baby|smile|face|frown|laugh|angry|eye|hand|footprint|bird|cat|dog|fish|rabbit|snail|turtle|bug|squirrel|church|moon|cross|star|heart|skull|wine|beer|cigarette|dice|spade|club|sword|gun|crosshair|guitar|drum|piano|music|flag|map/;
-    for (const e of SYMBOLE.values()) expect(verboten.test(e.quelle), e.quelle).toBe(false);
+    // Ausnahme Fahrrad: Lucide 1.88 nennt das Motiv `person-cycling` (1.55 noch `bike`, schon damals mit stilisierter
+    // Fahrerfigur). Ohne Freigabe nur im Testkurs; die Redaktion entscheidet vor der Freigabe (_lauf/MENSCHEN.md M-124, LM-34).
+    const bekannt = new Set(['lucide:person-cycling@1.88.0']);
+    for (const e of SYMBOLE.values()) if (!bekannt.has(e.quelle)) expect(verboten.test(e.quelle), e.quelle).toBe(false);
+    expect(SYMBOLE.get('fahrrad')?.freigegeben).toBe(false);
     expect(symbolBild('haus')).toEqual({ symbol: 'haus', pfade: SYMBOLE.get('haus')!.elemente.map(alsPfad) });
     // Lucide liefert auch Kreise, Rechtecke und Linien; im Paket stehen nur Pfade
     expect(SYMBOLE.get('uhr')!.elemente.some((e) => e.art === 'circle')).toBe(true);

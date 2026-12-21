@@ -1,6 +1,6 @@
 // Rückerkennung für die Prüfkette der Sprachausgabe (PLAN §6.8 Nr. 6): Kindprozess von `audio-pruefen.ts`, ein Prozess
 // je Kern. whisper-base (q8) aus web/public/lern-app/modelle (dieselben Dateien wie die Sprechübung, ADR 0042) über
-// transformers.js 4.3.0 und onnxruntime-web (WASM, 1 Thread) – ohne Netz:
+// transformers.js 4.3.2 und onnxruntime-web (WASM, 1 Thread) – ohne Netz:
 // - `env.allowRemoteModels = false`; Modelldateien liest `env.fetch` nur aus dem Modellordner, jede andere Adresse wird
 //   abgewiesen und gezählt (Falle); `globalThis.fetch` ist ebenso gesperrt.
 // - transformers.js wählt in Node sonst onnxruntime-node, das hier nicht installiert ist (pnpm-workspace.yaml): Beim Laden

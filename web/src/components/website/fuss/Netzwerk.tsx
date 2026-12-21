@@ -55,8 +55,12 @@ export async function FussNetzwerk({
               >
                 <span>{label}</span>
                 {kuerzel ? (
-                  // inline-block: die Unterstreichung des Links läuft nicht durch das Kürzel
-                  <span className="inline-block rounded-sm border border-gruen-100 px-1 text-16 leading-snug font-bold">{kuerzel}</span>
+                  // Leerzeichen: sichtbarer Text „Kinderclub TR“ statt „KinderclubTR“ (WCAG 2.5.3, axe `label-content-name-mismatch`);
+                  // im Flex-Container ohne Wirkung auf das Bild. inline-block: die Unterstreichung läuft nicht durch das Kürzel
+                  <>
+                    {' '}
+                    <span className="inline-block rounded-sm border border-gruen-100 px-1 text-16 leading-snug font-bold">{kuerzel}</span>
+                  </>
                 ) : null}
                 <ExternalLink aria-hidden className="size-4 shrink-0 text-gruen-100" />
               </a>

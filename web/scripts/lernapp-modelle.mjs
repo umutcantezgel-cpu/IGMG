@@ -3,7 +3,7 @@
 // 1. Whisper-base (q8, Commit 64da572) liegt im Repository: SHA-256 jeder Datei gegen web/daten/lernapp-modelle/QUELLE.md.
 //    Die Lizenztexte (LIZENZ-*.txt) liegen ebenfalls dort und müssen den Fassungen in web/daten/lernapp-modelle/ gleichen.
 // 2. ORT-Dateien (nur CPU, „plain“) aus dem exakt gepinnten onnxruntime-web in node_modules: SHA-256 prüfen, dann kopieren.
-// 3. Worker bündeln (Vite) aus src/components/lernapp/sprechen/whisper.worker.ts mit transformers.js 4.3.0
+// 3. Worker bündeln (Vite) aus src/components/lernapp/sprechen/whisper.worker.ts mit transformers.js 4.3.2
 //    (dist/transformers.min.js) nach public/lern-app/modelle/sprechen/whisper.worker.mjs – mit E2E_ATTRAPPEN=1 stattdessen
 //    die Attrappe (whisper-attrappe.worker.ts, nur Testbau; in der Produktion verweigert). Der echte Worker trägt einen
 //    Lizenzkopf (transformers.js und tokenizers.js Apache-2.0, @huggingface/jinja und onnxruntime-web MIT) mit Verweis auf

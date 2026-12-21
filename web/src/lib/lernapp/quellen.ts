@@ -23,7 +23,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
   {
     id: 'next',
     name: 'Next.js',
-    version: '16.4.2',
+    version: '16.5.3',
     urheber: 'Copyright (c) 2025 Vercel, Inc.',
     adresse: 'https://nextjs.org',
     lizenz: 'MIT',
@@ -31,7 +31,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
   {
     id: 'react',
     name: 'React',
-    version: '19.3.0',
+    version: '19.3.1',
     urheber: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
     adresse: 'https://react.dev',
     lizenz: 'MIT',
@@ -39,7 +39,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
   {
     id: 'lucide-react',
     name: 'Lucide',
-    version: '1.55.0',
+    version: '1.88.0',
     urheber: 'Copyright (c) 2026 Lucide Icons and Contributors',
     adresse: 'https://lucide.dev',
     lizenz: 'ISC',
@@ -47,7 +47,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
   {
     id: 'idb',
     name: 'idb',
-    version: '8.0.3',
+    version: '8.0.4',
     urheber: 'Copyright (c) 2016, Jake Archibald',
     adresse: 'https://github.com/jakearchibald/idb',
     lizenz: 'ISC',
@@ -72,7 +72,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
     // Schemas der Aufgaben, Ereignisse, Pakete und des Exports laufen auch im Browser (`lib/lernapp/z.ts`, Gegenprüfung L1)
     id: 'zod',
     name: 'Zod',
-    version: '4.6.5',
+    version: '4.6.7',
     urheber: 'Copyright (c) 2025 Colin McDonnell',
     adresse: 'https://zod.dev',
     lizenz: 'MIT',
@@ -81,7 +81,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
     // ALTCHA des Melde-Dialogs, im Browser gelöst (eigener Chunk, erst nach dem Klick auf „Fehler melden“, L3-06b)
     id: 'altcha-lib',
     name: 'ALTCHA (altcha-lib)',
-    version: '2.6.0',
+    version: '2.10.0',
     urheber: 'Copyright (c) 2023-2026 Daniel Regeci',
     adresse: 'https://altcha.org',
     lizenz: 'MIT',
@@ -90,7 +90,7 @@ export const BIBLIOTHEKEN: readonly LernQuelle[] = [
     // Spracherkennung der Sprechübung, im Worker `/lern-app/modelle/sprechen/whisper.worker.mjs` gebündelt (ADR 0042 Nr. 10)
     id: 'transformers',
     name: 'Transformers.js',
-    version: '4.3.0',
+    version: '4.3.2',
     urheber: 'Hugging Face',
     adresse: 'https://github.com/huggingface/transformers.js',
     lizenz: 'Apache-2.0',
@@ -148,7 +148,7 @@ export const SCHRIFTEN: readonly LernQuelle[] = [
   {
     id: 'atkinson-hyperlegible-next',
     name: 'Atkinson Hyperlegible Next',
-    version: '5.3.0',
+    version: '5.3.1',
     urheber: 'Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors',
     adresse: 'https://github.com/googlefonts/atkinson-hyperlegible-next',
     lizenz: 'OFL-1.1',
@@ -156,7 +156,7 @@ export const SCHRIFTEN: readonly LernQuelle[] = [
   {
     id: 'noto-sans-arabic',
     name: 'Noto Sans Arabic',
-    version: '5.3.0',
+    version: '5.3.1',
     urheber: 'Copyright 2022 The Noto Project Authors',
     adresse: 'https://github.com/notofonts/arabic',
     lizenz: 'OFL-1.1',
@@ -164,7 +164,7 @@ export const SCHRIFTEN: readonly LernQuelle[] = [
   {
     id: 'amiri',
     name: 'Amiri',
-    version: '5.3.0',
+    version: '5.3.1',
     urheber: 'Copyright 2010-2022 The Amiri Project Authors',
     adresse: 'https://github.com/aliftype/amiri',
     lizenz: 'OFL-1.1',
@@ -172,7 +172,7 @@ export const SCHRIFTEN: readonly LernQuelle[] = [
   {
     id: 'igmg-wetzlar-titel',
     name: 'Source Serif 4 (IGMG Wetzlar Titel)',
-    version: '5.3.0',
+    version: '5.3.2',
     urheber: 'Adobe',
     adresse: 'https://github.com/adobe-fonts/source-serif',
     lizenz: 'OFL-1.1',
@@ -314,7 +314,7 @@ export const DATEN: readonly DatenQuelle[] = [
  */
 export const BILDKARTEN = {
   quelle: 'Lucide',
-  version: '1.55.0',
+  version: '1.88.0',
   lizenz: 'ISC' as LizenzName,
   feather: {
     urheber: 'Copyright (c) 2013-present Cole Bemis',

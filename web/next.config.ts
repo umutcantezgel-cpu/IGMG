@@ -94,8 +94,15 @@ const nextConfig: NextConfig = {
     // Vercel stellt `.next/cache` zwischen Deployments wieder her; deterministische Builds gehen vor Bauzeit.
     turbopackFileSystemCacheForBuild: false,
     // Z-08 (N1): Gemeinsame Chunks (Leiste, Seitenwechsel), die auch not-found lädt, nicht in die Chunks jeder Seite
-    // mischen – sonst lädt jede Seite sie doppelt. Vorgabe 200000 (ungepackte Bytes).
-    turbopackChunking: { maxMergeChunkSize: 30000 },
+    // mischen – sonst lädt jede Seite sie doppelt. Seit Next 16.5 misst Turbopack minifizierte Bytes
+    // (`turbopackMinifyBeforeChunking`, Vorgabe 80000; bis 16.4 200000 unminifiziert, Faktor 2,5 laut Next-Doku):
+    // 12000 entspricht den bisherigen 30000.
+    turbopackChunking: { maxMergeChunkSize: 12000 },
+    // Next 16.5 verwendet Einträge von `'use cache: remote'` über Deployments weiter, solange Code, Next-Version und
+    // gelesene Umgebungsvariablen gleich sind (Schlüssel ohne Build-ID). Hier ändern sich Inhalte beim Bau ohne
+    // Codeänderung (Inhalts- und Lern-App-Import, PGlite-Schnappschuss im Beispielmodus): Jeder Bau beginnt wie bis
+    // 16.4 mit eigenen Einträgen.
+    durableUseCacheEntries: false,
   },
   images: {
     // Medien kommen ausschließlich aus der eigenen Herkunft (ADR 0007).

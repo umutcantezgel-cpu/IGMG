@@ -277,7 +277,7 @@ describe('Dateien vom eigenen Ursprung', () => {
     ]);
     expect(quelle).toContain(MODELL.commit);
     const paket = JSON.parse(readFileSync(join(web, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
-    expect(paket.dependencies['@huggingface/transformers']).toBe('4.3.0');
+    expect(paket.dependencies['@huggingface/transformers']).toBe('4.3.2');
     const sperre = readFileSync(join(web, 'pnpm-lock.yaml'), 'utf8');
     expect(sperre).toContain(`onnxruntime-web@${ORT.version}:`);
     expect(sperre).not.toContain('onnxruntime-node@');

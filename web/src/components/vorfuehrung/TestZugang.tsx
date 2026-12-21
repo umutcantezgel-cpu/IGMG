@@ -67,6 +67,7 @@ export async function TestZugang({
                       </NextLink>
                     </Button>
                     <Button asChild variant="link" size="sm">
+                      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Route Handler (GET), keine Seite: volle Anfrage nötig */}
                       <a href={ABMELDEN}>{t('abmelden')}</a>
                     </Button>
                   </div>

@@ -150,16 +150,16 @@
           "verwendung": "Verweise auf Hadsch- und Umra-Angebote, Unterlagen und Videos; Titel und YouTube-Kennung von zwei Videos unter „Wissen“ (dort nur als Link zu YouTube)."
         },
         "atkinson": {
-          "fassung": "Über @fontsource/atkinson-hyperlegible-next 5.3.0, selbst gehostet.",
+          "fassung": "Über @fontsource/atkinson-hyperlegible-next 5.3.1, selbst gehostet.",
           "verwendung": "Fließtext der Website."
         },
         "source-serif": {
-          "fassung": "Über @fontsource-variable/source-serif-4 5.3.0, selbst gehostet.",
+          "fassung": "Über @fontsource-variable/source-serif-4 5.3.2, selbst gehostet.",
           "verwendung": "Überschriften.",
           "aenderungen": "Abgeleitete Fassung „IGMG Wetzlar Titel“: Gewicht 600 festgesetzt, Achse für die optische Größe erhalten; nach der Namensregel der Lizenz umbenannt (reservierter Name „Source“)."
         },
         "amiri": {
-          "fassung": "Über @fontsource/amiri 5.3.0, selbst gehostet.",
+          "fassung": "Über @fontsource/amiri 5.3.1, selbst gehostet.",
           "verwendung": "Arabische Schrift, zum Beispiel für Hadith-Texte."
         },
         "amiri-quran": {
@@ -185,7 +185,7 @@
           "hinweis": "Künstlich erzeugte Stimme „Jonas“ (siehe oben), keiner echten Person nachgebildet."
         },
         "noto-sans-arabic": {
-          "fassung": "Über @fontsource/noto-sans-arabic 5.3.0 (Schnitte 400 und 700), selbst gehostet.",
+          "fassung": "Über @fontsource/noto-sans-arabic 5.3.1 (Schnitte 400 und 700), selbst gehostet.",
           "verwendung": "Arabische Bedienoberfläche der Lern-App."
         },
         "tatoeba": {
@@ -214,7 +214,7 @@
           "aenderungen": "Keine; Sätze aus OpenSubtitles werden nicht verwendet."
         },
         "lucide-bildkarten": {
-          "fassung": "Version 1.55.0.",
+          "fassung": "Version 1.88.0.",
           "verwendung": "Bildkarten der Lern-App (nur Gegenstände und Zeichen).",
           "hinweis": "Die Symbole calendar, clock, key und shopping-bag stammen aus Feather (Copyright (c) 2013-present Cole Bemis, MIT)."
         },
@@ -227,7 +227,7 @@
           "verwendung": "Die Whisper-Gewichte im ONNX-Format für den Browser, geladen von unserem Server."
         },
         "transformers-js": {
-          "fassung": "Version 4.3.0, mit Tokenizers.js 0.2.0 (Apache-2.0) und @huggingface/jinja 0.5.10 (MIT).",
+          "fassung": "Version 4.3.2, mit Tokenizers.js 0.2.0 (Apache-2.0) und @huggingface/jinja 0.5.10 (MIT).",
           "verwendung": "Ausführung der Spracherkennung im Browser (Worker der Sprechübung)."
         },
         "onnxruntime-web": {
@@ -428,16 +428,16 @@
           "verwendung": "Hac ve umre programlarına, belgelere ve videolara bağlantılar; “Bilgi” bölümünde iki videonun başlığı ve YouTube kimliği (orada yalnızca YouTube bağlantısı olarak)."
         },
         "atkinson": {
-          "fassung": "@fontsource/atkinson-hyperlegible-next 5.3.0 üzerinden, kendi sunucumuzda.",
+          "fassung": "@fontsource/atkinson-hyperlegible-next 5.3.1 üzerinden, kendi sunucumuzda.",
           "verwendung": "Web sitesinin metin yazı tipi."
         },
         "source-serif": {
-          "fassung": "@fontsource-variable/source-serif-4 5.3.0 üzerinden, kendi sunucumuzda.",
+          "fassung": "@fontsource-variable/source-serif-4 5.3.2 üzerinden, kendi sunucumuzda.",
           "verwendung": "Başlıklar.",
           "aenderungen": "Türetilmiş sürüm „IGMG Wetzlar Titel“: kalınlık 600'e sabitlendi, optik boyut ekseni korundu; lisansın ad kuralına göre yeniden adlandırıldı (ayrılmış ad „Source“)."
         },
         "amiri": {
-          "fassung": "@fontsource/amiri 5.3.0 üzerinden, kendi sunucumuzda.",
+          "fassung": "@fontsource/amiri 5.3.1 üzerinden, kendi sunucumuzda.",
           "verwendung": "Arapça yazı tipi, örneğin hadis metinleri için."
         },
         "amiri-quran": {
@@ -463,7 +463,7 @@
           "hinweis": "Yapay olarak üretilmiş „Jonas“ sesi (yukarıya bakınız), gerçek bir kişinin sesi taklit edilmedi."
         },
         "noto-sans-arabic": {
-          "fassung": "@fontsource/noto-sans-arabic 5.3.0 üzerinden (400 ve 700 kalınlıkları), kendi sunucumuzda.",
+          "fassung": "@fontsource/noto-sans-arabic 5.3.1 üzerinden (400 ve 700 kalınlıkları), kendi sunucumuzda.",
           "verwendung": "Öğrenme uygulamasının Arapça arayüzü."
         },
         "tatoeba": {
@@ -492,7 +492,7 @@
           "aenderungen": "Yok; OpenSubtitles cümleleri kullanılmaz."
         },
         "lucide-bildkarten": {
-          "fassung": "Sürüm 1.55.0.",
+          "fassung": "Sürüm 1.88.0.",
           "verwendung": "Öğrenme uygulamasının resimli kartları (yalnızca eşyalar ve işaretler).",
           "hinweis": "calendar, clock, key ve shopping-bag simgeleri Feather projesinden gelir (Copyright (c) 2013-present Cole Bemis, MIT)."
         },
@@ -505,7 +505,7 @@
           "verwendung": "Tarayıcı için ONNX biçiminde Whisper ağırlıkları; kendi sunucumuzdan yüklenir."
         },
         "transformers-js": {
-          "fassung": "Sürüm 4.3.0, Tokenizers.js 0.2.0 (Apache-2.0) ve @huggingface/jinja 0.5.10 (MIT) ile.",
+          "fassung": "Sürüm 4.3.2, Tokenizers.js 0.2.0 (Apache-2.0) ve @huggingface/jinja 0.5.10 (MIT) ile.",
           "verwendung": "Konuşma tanımanın tarayıcıda çalıştırılması (konuşma alıştırmasının worker bileşeni)."
         },
         "onnxruntime-web": {
@@ -706,16 +706,16 @@
           "verwendung": "Links to Hajj and Umrah programmes, documents and videos; titles and YouTube IDs of two videos under “Knowledge” (shown there only as a link to YouTube)."
         },
         "atkinson": {
-          "fassung": "Via @fontsource/atkinson-hyperlegible-next 5.3.0, self-hosted.",
+          "fassung": "Via @fontsource/atkinson-hyperlegible-next 5.3.1, self-hosted.",
           "verwendung": "Body text of the website."
         },
         "source-serif": {
-          "fassung": "Via @fontsource-variable/source-serif-4 5.3.0, self-hosted.",
+          "fassung": "Via @fontsource-variable/source-serif-4 5.3.2, self-hosted.",
           "verwendung": "Headings.",
           "aenderungen": "Derived version “IGMG Wetzlar Titel”: weight fixed at 600, optical size axis kept; renamed according to the naming rule of the licence (reserved name “Source”)."
         },
         "amiri": {
-          "fassung": "Via @fontsource/amiri 5.3.0, self-hosted.",
+          "fassung": "Via @fontsource/amiri 5.3.1, self-hosted.",
           "verwendung": "Arabic typeface, for example for hadith texts."
         },
         "amiri-quran": {
@@ -741,7 +741,7 @@
           "hinweis": "Artificially generated voice “Jonas” (see above), not modelled on any real person."
         },
         "noto-sans-arabic": {
-          "fassung": "Via @fontsource/noto-sans-arabic 5.3.0 (weights 400 and 700), self-hosted.",
+          "fassung": "Via @fontsource/noto-sans-arabic 5.3.1 (weights 400 and 700), self-hosted.",
           "verwendung": "Arabic interface of the learning app."
         },
         "tatoeba": {
@@ -770,7 +770,7 @@
           "aenderungen": "None; sentences from OpenSubtitles are not used."
         },
         "lucide-bildkarten": {
-          "fassung": "Version 1.55.0.",
+          "fassung": "Version 1.88.0.",
           "verwendung": "Picture cards of the learning app (objects and signs only).",
           "hinweis": "The symbols calendar, clock, key and shopping-bag come from Feather (Copyright (c) 2013-present Cole Bemis, MIT)."
         },
@@ -783,7 +783,7 @@
           "verwendung": "Whisper weights in ONNX format for the browser, loaded from our own server."
         },
         "transformers-js": {
-          "fassung": "Version 4.3.0, with Tokenizers.js 0.2.0 (Apache-2.0) and @huggingface/jinja 0.5.10 (MIT).",
+          "fassung": "Version 4.3.2, with Tokenizers.js 0.2.0 (Apache-2.0) and @huggingface/jinja 0.5.10 (MIT).",
           "verwendung": "Runs the speech recognition in the browser (worker of the speaking exercise)."
         },
         "onnxruntime-web": {

@@ -11,16 +11,20 @@ export function Buchstabenkarte({ b, sprache, label, gross = false }: { b: Buchs
   return (
     <Link
       href={{ pathname: '/elifbe/buchstaben/[buchstabe]', params: { buchstabe: b.slug } }}
-      aria-label={label}
       data-morph-karte={`b-${b.slug}`}
       className={cn(
         'group relative flex druck flex-col items-center justify-between rounded-lg border border-linie bg-weiss px-2 pt-2 pb-3 text-tinte no-underline shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte',
       )}
     >
+      {/* Name aus dem Inhalt statt aria-label: Nummer und Zeichen stehen sichtbar vor dem Namen und gehören nicht in den
+          Namen; so enthält der Name den sichtbaren Text („Elif“) ohne Widerspruch (WCAG 2.5.3, axe
+          `label-content-name-mismatch`). Screenreader hören wie bisher „Elif, Buchstabe 1“. */}
+      <span className="sr-only">{label}</span>
       <span aria-hidden className="self-start text-16 font-bold text-tinte-3 tabular-nums">
         {b.nr}
       </span>
       <span
+        aria-hidden
         lang="ar"
         dir="rtl"
         data-morph="glyphe"
@@ -28,7 +32,7 @@ export function Buchstabenkarte({ b, sprache, label, gross = false }: { b: Buchs
       >
         {zeichen(b)}
       </span>
-      <span lang={sprache === 'tr' ? undefined : 'tr'} className="text-18 leading-tight font-bold">
+      <span aria-hidden lang={sprache === 'tr' ? undefined : 'tr'} className="text-18 leading-tight font-bold">
         {b.elifbe}
       </span>
     </Link>
