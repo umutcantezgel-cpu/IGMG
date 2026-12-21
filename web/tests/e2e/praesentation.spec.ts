@@ -155,6 +155,20 @@ test.describe('Spieler', () => {
     }
   });
 
+  // Direktstart (Assistent der Startseite, ADR 0053 Nr. 9): Ohne Klick davor spielt Chromium keinen Ton ab – dann steht
+  // die gewählte Sprache im Startbild bereit, mit der Bitte um einen Klick; die Adresse verliert `?start`.
+  test('Direktstart ohne Erlaubnis für Ton: gewählte Sprache im Fokus, ein Klick startet', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)');
+    const schritte = ablauf('tr', { vorfuehrung: false });
+    await page.goto('/praesentation?start=tr');
+    await expect(page.getByText(T.start.klick)).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Türkçe/ })).toBeFocused();
+    await expect(page).toHaveURL(/\/praesentation$/);
+    await page.keyboard.press('Enter');
+    await expect(page.frameLocator('iframe').locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(schritte[0].text)).toBeVisible();
+  });
+
   test('türkische Startseite, türkische Vorstellung', async ({ page }) => {
     const tr = texte.tr.praesentation;
     const schritte = ablauf('tr', { vorfuehrung: false });

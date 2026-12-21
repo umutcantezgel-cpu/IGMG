@@ -66,7 +66,7 @@ export function Assistent({ texte }: { texte: AssistentTexte }) {
   return (
     <aside
       aria-labelledby="assistent-titel"
-      className="tritt-auf fixed inset-x-4 bottom-4 z-40 flex flex-col gap-4 rounded-lg border border-linie bg-papier p-5 text-tinte shadow-s3 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-assistent"
+      className="tritt-auf fixed inset-x-4 bottom-4 z-40 flex flex-col gap-3 rounded-lg border border-linie bg-papier p-4 text-tinte shadow-s3 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-assistent sm:gap-4 sm:p-5"
       onKeyDown={(e) => {
         if (e.key === 'Escape') schliessen();
       }}
@@ -91,9 +91,10 @@ export function Assistent({ texte }: { texte: AssistentTexte }) {
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <p className="text-16 text-tinte-2">{texte.text}</p>
+      {/* Auf dem Telefon ohne Fließtext: Die Karte soll die Startseite nicht verdecken */}
+      <p className="text-16 text-tinte-2 max-sm:hidden">{texte.text}</p>
       <div className="flex flex-col gap-2">
-        <p className="text-16 font-bold text-tinte-2">{texte.waehlen}</p>
+        <p className="text-16 font-bold text-tinte-2 max-sm:sr-only">{texte.waehlen}</p>
         <div className="grid grid-cols-2 gap-3">
           {texte.sprachen.map((s) => (
             <Link
@@ -108,13 +109,13 @@ export function Assistent({ texte }: { texte: AssistentTexte }) {
                   // egal
                 }
               }}
-              className="flex min-h-14 druck items-center justify-between gap-2 rounded-md bg-gruen-700 px-4 py-2 text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+              className="flex min-h-14 druck items-center justify-between gap-2 rounded-md bg-gruen-700 px-3 py-2 text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:px-4"
             >
               <span className="flex flex-col">
                 <span lang={s.sprache} className="text-18 font-bold">
                   {s.name}
                 </span>
-                <span className="text-16 text-gruen-100">{s.dauer}</span>
+                <span className="text-16 whitespace-nowrap text-gruen-100">{s.dauer}</span>
               </span>
               <Play aria-hidden className="size-5 shrink-0 translate-x-0.5" />
             </Link>
