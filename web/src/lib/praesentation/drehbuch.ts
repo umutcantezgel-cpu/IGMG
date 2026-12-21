@@ -6,6 +6,7 @@
  */
 import drehbuchRoh from '../../../inhalte/praesentation/drehbuch.json';
 import tonRoh from '../../../inhalte/praesentation/ton.json';
+import { kontoZuSchluessel } from '@/lib/vorfuehrung/konten';
 
 export const PRAESENTATION_SPRACHEN = ['de', 'tr'] as const;
 export type PraesentationsSprache = (typeof PRAESENTATION_SPRACHEN)[number];
@@ -77,7 +78,11 @@ export type AblaufSchritt = {
   kapitel: number;
   kapitelTitel: string;
   seite: string | null;
-  anmelden: PraesentationsZugang | null;
+  /**
+   * Anmeldung mit einem Testzugang vor dem Schritt; `ziel` ist die Seite, auf die der Server danach weiterleitet
+   * (`ziel` des Kontos in `src/lib/vorfuehrung/konten.ts`).
+   */
+  anmelden: { als: PraesentationsZugang; ziel: string } | null;
   oeffne: string[];
   ziel: string | null;
   markiere: Markierung;
@@ -107,12 +112,13 @@ export function ablauf(sprache: PraesentationsSprache, { vorfuehrung }: { vorfue
     for (const s of szene.schritte) {
       if (s.nurVorfuehrung && !vorfuehrung) continue;
       const eintrag = ton[s.id];
+      const konto = vorfuehrung && s.anmelden ? kontoZuSchluessel(s.anmelden) : null;
       schritte.push({
         id: s.id,
         kapitel,
         kapitelTitel: szene.titel[sprache],
         seite: s.seite?.[sprache] ?? null,
-        anmelden: vorfuehrung ? (s.anmelden ?? null) : null,
+        anmelden: konto && s.anmelden ? { als: s.anmelden, ziel: konto.ziel } : null,
         oeffne: s.oeffne ?? [],
         ziel: s.ziel ?? null,
         markiere: s.markiere ?? 'abschnitt',

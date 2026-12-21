@@ -38,7 +38,7 @@ Die Steuerung erscheint, sobald Sie die Maus bewegen, und verschwindet nach zwei
 | F                  | Vollbild   | Vollbild ein und aus           |
 | –                  | ✕          | beenden                        |
 
-**Angehalten** können Sie selbst auf der Seite klicken und scrollen, etwa um eine Frage zu beantworten. Mit der Leertaste geht es dort weiter, wo die Stimme aufgehört hat. Haben Sie dabei eine andere Seite geöffnet (oder dieselbe neu), beginnt der unterbrochene Satz noch einmal – auf seiner eigenen Seite. Solange Sie in die Seite geklickt haben, scrollen die Pfeiltasten die Seite; Leertaste, K, F und U wirken weiter (nicht in einem Eingabefeld). Sobald es weitergeht – mit der Leertaste oder einem Knopf der Steuerung –, wirken die Pfeiltasten wieder für die Vorstellung.
+**Angehalten** können Sie selbst auf der Seite klicken und scrollen, etwa um eine Frage zu beantworten. Mit der Leertaste geht es dort weiter, wo die Stimme aufgehört hat. Haben Sie dabei eine andere Seite geöffnet (oder dieselbe neu), beginnt der unterbrochene Satz noch einmal – auf seiner eigenen Seite, auch wenn die geöffnete Seite noch lädt. Solange Sie in die Seite geklickt haben, scrollen die Pfeiltasten die Seite; Leertaste, K, F und U wirken weiter (nicht in einem Eingabefeld). Sobald es weitergeht – mit der Leertaste oder einem Knopf der Steuerung –, wirken die Pfeiltasten wieder für die Vorstellung.
 
 Am Ende fordert die Stimme zu Fragen auf. Auf dem Abschlussbild können Sie die Vorstellung **noch einmal** zeigen, **die andere Sprache** wählen oder **zur Website** wechseln.
 

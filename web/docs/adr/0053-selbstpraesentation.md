@@ -24,10 +24,14 @@ mit „den Sprachmodellen, die wir entwickelt haben“ (Stimmwerk, Repository Sp
    die clientseitige Navigation von Next.js kein `load` meldet. Die Telefonansicht (390 px breit) zeigt dieselbe Seite im
    Telefonrahmen. Vor und zurück springt man satzweise; ein Satz ohne eigene Seite wird still vom letzten Satz mit Seite
    (oder mit Anmeldung in derselben Szene) aus erreicht (`startpunkt`). Angehalten darf man selbst in der Seite klicken.
-   Hat man dabei eine andere Seite geöffnet – clientseitig, als neues Dokument (auch unter derselben Adresse) oder bevor
-   die Seite der Regie fertig war –, beginnt Fortsetzen den Satz neu auf seiner eigenen Seite. Als eigene Seite gilt, was
-   die Regie angefordert hat; bei der Anmeldung leitet der Server weiter (303), dort zählt jede Seite der Website.
-   Fortsetzen und Springen holen den Tastaturfokus aus dem Rahmen zurück, damit die Pfeiltasten wieder wirken.
+   Hat man dabei eine andere Seite geöffnet oder nur angefangen, sie zu öffnen – Link der Website (clientseitig oder als
+   neues Dokument), Formular, dieselbe Seite neu, auch bevor die Seite der Regie fertig war –, beginnt Fortsetzen den
+   Satz neu auf seiner eigenen Seite; ein Wechsel, der noch unterwegs ist, wird dabei abgelöst. Dafür hört die Regie nur
+   angehalten im Rahmen mit (Klick auf einen Link zu einer anderen Seite, `beforeunload`) und vergleicht Dokumente statt
+   nur Adressen. Als eigene Seite gilt, was die Regie angefordert hat; bei der Anmeldung leitet der Server weiter (303),
+   dort zählt das Ziel des Testkontos (`/verwaltung` bzw. `/mein-bereich`). Kommt die eigene Seite erst nach der
+   Wartezeit (25 s), lädt die Regie sie nicht noch einmal. Fortsetzen und Springen holen den Tastaturfokus aus dem
+   Rahmen zurück, damit die Pfeiltasten wieder wirken.
 3. **Drehbuch als Daten** (`inhalte/praesentation/drehbuch.json`): 13 Szenen, 37 Sätze (28 ohne Vorführung), je Satz
    Untertitel (`text`) und auf Deutsch und Türkisch, wo nötig eine gesprochene Fassung (`sprechtext`: Zahlen
    ausgeschrieben, Lautschrift für Wörter, die das Modell sonst falsch spricht, etwa „Tadschwid“, „Hodscha“, „Ştimverk“),

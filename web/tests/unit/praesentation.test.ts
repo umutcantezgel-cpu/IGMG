@@ -13,6 +13,7 @@ import {
   PRAESENTATION_ZUGAENGE,
   tonspur,
 } from '@/lib/praesentation/drehbuch';
+import { kontoZuSchluessel } from '@/lib/vorfuehrung/konten';
 
 const alleSchritte = drehbuch.szenen.flatMap((s) => s.schritte);
 const textSha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16);
@@ -48,7 +49,9 @@ describe('Drehbuch der Selbstpräsentation (ADR 0053)', () => {
     for (const s of alleSchritte) {
       const tr = s.seite?.tr;
       if (!tr) continue;
-      expect(tr === '/tr' || tr.startsWith('/tr/') || tr.startsWith('/verwaltung') || tr.startsWith('/lern-app/tr'), `${s.id}: ${tr}`).toBe(true);
+      expect(tr === '/tr' || tr.startsWith('/tr/') || tr.startsWith('/verwaltung') || tr.startsWith('/lern-app/tr'), `${s.id}: ${tr}`).toBe(
+        true,
+      );
     }
   });
 
@@ -58,11 +61,22 @@ describe('Drehbuch der Selbstpräsentation (ADR 0053)', () => {
       const mit = ablauf(sprache, { vorfuehrung: true });
       expect(ohne.length).toBeLessThan(mit.length);
       expect(ohne.every((s) => s.anmelden === null)).toBe(true);
-      expect(ohne.some((s) => s.seite?.includes('verwaltung') || s.seite?.includes('mein-bereich') || s.seite?.includes('hesabim'))).toBe(false);
-      expect(mit.some((s) => s.anmelden === 'admin')).toBe(true);
+      expect(ohne.some((s) => s.seite?.includes('verwaltung') || s.seite?.includes('mein-bereich') || s.seite?.includes('hesabim'))).toBe(
+        false,
+      );
+      expect(mit.some((s) => s.anmelden?.als === 'admin')).toBe(true);
       // Kapitel lückenlos ab 0
       const kapitel = [...new Set(ohne.map((s) => s.kapitel))];
       expect(kapitel).toEqual(kapitel.map((_, i) => i));
+    }
+  });
+
+  it('jede Anmeldung kennt die Seite, auf die der Server danach weiterleitet (Ziel des Testkontos)', () => {
+    for (const zugang of PRAESENTATION_ZUGAENGE) expect(kontoZuSchluessel(zugang), zugang).not.toBeNull();
+    for (const sprache of PRAESENTATION_SPRACHEN) {
+      const anmeldungen = ablauf(sprache, { vorfuehrung: true }).flatMap((s) => (s.anmelden ? [s.anmelden] : []));
+      expect(anmeldungen.length).toBeGreaterThan(0);
+      for (const a of anmeldungen) expect(a.ziel, a.als).toBe(kontoZuSchluessel(a.als)?.ziel);
     }
   });
 
@@ -173,7 +187,11 @@ describe('Geometrie der Präsentation', () => {
 });
 
 describe('Einstieg mitten in der Präsentation (Zurück, Weiter)', () => {
-  const s = (kapitel: number, seite: string | null, anmelden: 'admin' | 'lehrkraft' | null = null) => ({ kapitel, seite, anmelden });
+  const s = (kapitel: number, seite: string | null, als: 'admin' | 'lehrkraft' | null = null) => ({
+    kapitel,
+    seite,
+    anmelden: als ? { als, ziel: als === 'admin' ? '/verwaltung' : '/mein-bereich' } : null,
+  });
 
   it('spult vom letzten Schritt mit Seite vor', () => {
     const schritte = [s(0, '/'), s(0, null), s(0, null), s(1, '/quran'), s(1, null)];
@@ -183,7 +201,13 @@ describe('Einstieg mitten in der Präsentation (Zurück, Weiter)', () => {
   });
 
   it('meldet sich in derselben Szene vorher wieder an', () => {
-    const schritte = [s(0, '/'), s(1, '/verwaltung', 'admin'), s(1, '/verwaltung/benutzer'), s(2, '/mein-bereich', 'lehrkraft'), s(2, null)];
+    const schritte = [
+      s(0, '/'),
+      s(1, '/verwaltung', 'admin'),
+      s(1, '/verwaltung/benutzer'),
+      s(2, '/mein-bereich', 'lehrkraft'),
+      s(2, null),
+    ];
     expect(startpunkt(schritte, 2)).toBe(1);
     expect(startpunkt(schritte, 4)).toBe(3);
     expect(startpunkt(schritte, 0)).toBe(0);

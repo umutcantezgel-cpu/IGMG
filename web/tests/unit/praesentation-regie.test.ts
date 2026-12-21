@@ -4,9 +4,10 @@ import type { AblaufSchritt } from '@/lib/praesentation/drehbuch';
 
 /**
  * Regie der Selbstpräsentation (ADR 0053) ohne Browser: Rahmen und Tonelement sind Attrappen, die sich in den hier
- * wichtigen Punkten wie im Browser verhalten (Seitenwechsel erst mit `load`, `pause()` und eine neue Quelle weisen offene
- * `play()`-Promises als eigene Aufgabe mit AbortError ab, ohne Erlaubnis weist `play()` mit NotAllowedError ab, Zugriffe
- * auf eine Seite fremder Herkunft werfen SecurityError, `blur()` am fokussierten Rahmen gibt den Fokus an die Seite).
+ * wichtigen Punkten wie im Browser verhalten (Seitenwechsel erst mit `load`, jedes neue Dokument ist ein neues Objekt mit
+ * eigenem Fenster, `pause()` und eine neue Quelle weisen offene `play()`-Promises als eigene Aufgabe mit AbortError ab,
+ * ohne Erlaubnis weist `play()` mit NotAllowedError ab, Zugriffe auf eine Seite fremder Herkunft werfen SecurityError,
+ * `blur()` am fokussierten Rahmen gibt den Fokus an die Seite).
  */
 
 const HERKUNFT = 'https://igmg.test';
@@ -33,6 +34,31 @@ function verboten(): never {
   throw new DOMException('Blocked a frame from accessing a cross-origin frame.', 'SecurityError');
 }
 
+/** Anmeldung des Testzugangs, wie `ablauf` sie liefert: Der Server leitet auf das Ziel des Kontos weiter. */
+const ADMIN = { als: 'admin', ziel: '/verwaltung' } as const;
+const LEHRKRAFT = { als: 'lehrkraft', ziel: '/mein-bereich' } as const;
+const ANMELDUNG_ADMIN = '/api/vorfuehrung/anmelden?als=admin';
+
+type Zuhoerer = (e: unknown) => void;
+
+/** Dokument oder Fenster einer Seite im Rahmen: Zuhörer sind sichtbar, Ereignisse gehen gezielt an sie. */
+class Horcher {
+  readonly zuhoerer = new Map<string, Set<Zuhoerer>>();
+  addEventListener(typ: string, fn: Zuhoerer): void {
+    if (!this.zuhoerer.has(typ)) this.zuhoerer.set(typ, new Set());
+    this.zuhoerer.get(typ)?.add(fn);
+  }
+  removeEventListener(typ: string, fn: Zuhoerer): void {
+    this.zuhoerer.get(typ)?.delete(fn);
+  }
+  sende(typ: string, e: unknown): void {
+    for (const fn of [...(this.zuhoerer.get(typ) ?? [])]) fn(e);
+  }
+  anzahl(): number {
+    return [...this.zuhoerer.values()].reduce((summe, menge) => summe + menge.size, 0);
+  }
+}
+
 class Rahmen extends EventTarget {
   pfadJetzt = '/';
   fremd = false;
@@ -40,18 +66,25 @@ class Rahmen extends EventTarget {
   readonly angefordert: string[] = [];
   readonly gescrollt: number[] = [];
   readonly elemente = new Map<string, unknown>();
-  private readonly fenster = {
-    scrollY: 0,
-    innerHeight: 800,
-    scrollTo: ({ top }: { top: number }) => void this.gescrollt.push(top),
-    getComputedStyle: () => ({ position: 'static' }),
-  };
-  private readonly dokument = {
-    baseURI: `${HERKUNFT}/`,
-    documentElement: { scrollHeight: 3000 },
-    defaultView: this.fenster,
-    querySelector: (selektor: string) => this.elemente.get(selektor) ?? null,
-  };
+  /** Das Dokument im Rahmen samt Fenster; jeder Dokumentwechsel (`uebernehmen`) bringt ein neues. */
+  private seite = this.neueSeite();
+
+  private neueSeite() {
+    const fenster = Object.assign(new Horcher(), {
+      scrollY: 0,
+      innerHeight: 800,
+      scrollTo: ({ top }: { top: number }) => void this.gescrollt.push(top),
+      getComputedStyle: () => ({ position: 'static' }),
+    });
+    const dokument = Object.assign(new Horcher(), {
+      documentElement: { scrollHeight: 3000 },
+      defaultView: fenster,
+      querySelector: (selektor: string) => this.elemente.get(selektor) ?? null,
+    });
+    // Basis ist die Adresse des Dokuments (auch nach clientseitigem Wechsel)
+    Object.defineProperty(dokument, 'baseURI', { get: () => `${HERKUNFT}${this.pfadJetzt}` });
+    return { dokument, fenster };
+  }
 
   /** Seite der Präsentation: `activeElement` ist der Rahmen, wenn jemand angehalten in die Seite darin geklickt hat. */
   readonly ownerDocument: { baseURI: string; activeElement: unknown } = { baseURI: `${HERKUNFT}/praesentation`, activeElement: null };
@@ -70,7 +103,7 @@ class Rahmen extends EventTarget {
   }
 
   get contentDocument() {
-    return this.fremd ? null : this.dokument;
+    return this.fremd ? null : this.seite.dokument;
   }
 
   get contentWindow() {
@@ -83,7 +116,7 @@ class Rahmen extends EventTarget {
             },
           }
         : { href: `${HERKUNFT}${pfadJetzt}`, pathname: pfadJetzt, search: '' },
-      scrollTo: (wohin: { top: number }) => (fremd ? verboten() : this.fenster.scrollTo(wohin)),
+      scrollTo: (wohin: { top: number }) => (fremd ? verboten() : this.seite.fenster.scrollTo(wohin)),
       stop: () => {
         if (fremd) verboten();
         this.gestoppt += 1;
@@ -91,11 +124,42 @@ class Rahmen extends EventTarget {
     };
   }
 
-  /** Der Seitenwechsel ist da – oder, mit `fremd`, eine Fehlerseite fremder Herkunft (Netzaussetzer). */
-  laden(pfad: string, fremd = false): void {
+  /** Ein neues Dokument ist übernommen (Adresse und Inhalt neu), sein `load` steht noch aus. */
+  uebernehmen(pfad: string, fremd = false): void {
     this.pfadJetzt = pfad;
     this.fremd = fremd;
+    this.seite = this.neueSeite();
+  }
+
+  /** Der Seitenwechsel ist da – oder, mit `fremd`, eine Fehlerseite fremder Herkunft (Netzaussetzer). */
+  laden(pfad: string, fremd = false): void {
+    this.uebernehmen(pfad, fremd);
     this.dispatchEvent(new Event('load'));
+  }
+
+  /** Spätes `load` des schon übernommenen Dokuments (z. B. Bilder, die lange laden). */
+  fertig(): void {
+    this.dispatchEvent(new Event('load'));
+  }
+
+  /** Klick auf einen Link der Seite im Rahmen; `ziel` wie das Attribut `target`, `strg` mit gedrückter Strg-Taste. */
+  klicke(href: string, { ziel = null, strg = false }: { ziel?: string | null; strg?: boolean } = {}): void {
+    const link = {
+      getAttribute: (name: string) => (name === 'href' ? href : name === 'target' ? ziel : null),
+      hasAttribute: () => false,
+      closest: (selektor: string) => (selektor === 'a[href]' ? link : null),
+    };
+    this.seite.dokument.sende('click', { target: link, button: 0, ctrlKey: strg, metaKey: false, shiftKey: false, altKey: false });
+  }
+
+  /** Das Dokument wird verlassen (`beforeunload`), z. B. durch ein abgeschicktes Formular; das neue lädt noch. */
+  verlassen(): void {
+    this.seite.fenster.sende('beforeunload', new Event('beforeunload'));
+  }
+
+  /** Zuhörer der Regie im Dokument und Fenster, das der Rahmen gerade zeigt. */
+  zuhoerer(): number {
+    return this.seite.dokument.anzahl() + this.seite.fenster.anzahl();
   }
 }
 
@@ -390,7 +454,7 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     regie.starte(0);
     await zeit(0);
     regie.pause();
-    rahmen.pfadJetzt = '/kalender'; // Der Wechsel ist übernommen, `load` steht noch aus
+    rahmen.uebernehmen('/kalender'); // Der Wechsel ist übernommen, `load` steht noch aus
     regie.fortsetzen();
     await zeit(0);
     expect(rahmen.angefordert).toEqual(['/kalender']);
@@ -439,24 +503,24 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
   });
 
   it('Anmeldung mit Weiterleitung, angehalten, bevor die Zielseite fertig ist: Fortsetzen lädt nicht neu', async () => {
-    const { rahmen, rueck, regie } = aufbau([schritt('verwaltung-1', { anmelden: 'admin', seite: '/verwaltung' })], { pfad: '/kontakt' });
+    const { rahmen, rueck, regie } = aufbau([schritt('verwaltung-1', { anmelden: ADMIN, seite: '/verwaltung' })], { pfad: '/kontakt' });
     regie.starte(0);
     await zeit(0);
-    expect(rahmen.angefordert).toEqual(['/api/vorfuehrung/anmelden?als=admin']);
+    expect(rahmen.angefordert).toEqual([ANMELDUNG_ADMIN]);
     regie.pause();
-    rahmen.pfadJetzt = '/verwaltung'; // 303 auf /verwaltung ist übernommen, `load` steht noch aus
+    rahmen.uebernehmen('/verwaltung'); // 303 auf /verwaltung ist übernommen, `load` steht noch aus
     regie.fortsetzen();
     await zeit(0);
     expect(rahmen.gestoppt).toBe(0);
 
-    rahmen.laden('/verwaltung');
+    rahmen.fertig();
     await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
-    expect(rahmen.angefordert).toEqual(['/api/vorfuehrung/anmelden?als=admin']);
+    expect(rahmen.angefordert).toEqual([ANMELDUNG_ADMIN]);
     expect(rueck.ende).toHaveBeenCalledTimes(1);
   });
 
   it('Anmeldung mit Weiterleitung, fertig während der Pause: Die Zielseite zählt als eigene', async () => {
-    const { rahmen, rueck, regie } = aufbau([schritt('unterricht-1', { anmelden: 'lehrkraft', seite: '/mein-bereich/unterricht' })], {
+    const { rahmen, rueck, regie } = aufbau([schritt('unterricht-1', { anmelden: LEHRKRAFT, seite: '/mein-bereich/unterricht' })], {
       pfad: '/verwaltung',
     });
     regie.starte(0);
@@ -471,6 +535,213 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     rahmen.laden('/mein-bereich/unterricht');
     await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
     expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anmeldung: angehalten einem Link gefolgt, bevor die Weiterleitung da ist – Fortsetzen meldet neu an', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('verwaltung-1', { anmelden: ADMIN, seite: '/verwaltung' })], {
+      pfad: '/mitglied-werden',
+    });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.laden('/kalender'); // Der Link löst die Anmeldung ab, bevor deren Antwort (samt Cookie) da ist
+    await zeit(1000);
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual([ANMELDUNG_ADMIN, ANMELDUNG_ADMIN]);
+
+    rahmen.laden('/verwaltung');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual([ANMELDUNG_ADMIN, ANMELDUNG_ADMIN]);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anmeldung hängt, angehalten: Ist nach 25 s keine Zielseite da, meldet Fortsetzen neu an', async () => {
+    const { rahmen, regie } = aufbau([schritt('verwaltung-1', { anmelden: ADMIN, seite: '/verwaltung' })], { pfad: '/kontakt' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    await zeit(25_010);
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual([ANMELDUNG_ADMIN, ANMELDUNG_ADMIN]);
+  });
+
+  it('die eigene Seite kommt angehalten binnen 25 s nicht: Fortsetzen lädt sie neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    await zeit(25_010); // Der Rahmen zeigt noch /a
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+
+    rahmen.laden('/kalender');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten einem Link auf die Seite der Pause gefolgt, während die eigene noch lädt: Fortsetzen lädt die eigene neu', async () => {
+    const { rahmen, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.laden('/a'); // Gleicher Pfad wie beim Anhalten: Der Pfadvergleich allein sähe keinen Wechsel
+    await zeit(1000);
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+  });
+
+  it('ein spätes `load` der eigenen Seite (nach den 25 s) ist kein fremder Seitenwechsel', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    rahmen.uebernehmen('/kalender'); // Die Seite ist da, ein Bild lädt noch
+    await zeit(25_000 + NACH_LADEN + 1000); // Nach 25 s geht es ohne `load` weiter, der Satz läuft seit 1 s
+    regie.pause();
+    rahmen.fertig();
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    await zeit(4000 + NACH_SATZ + 10);
+    expect(rueck.schritt.mock.calls.length).toBe(schritteVorher);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein spätes `load` der eigenen Seite, die schon in der Pause übernommen war, ist kein fremder Seitenwechsel', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.uebernehmen('/kalender');
+    await zeit(25_010);
+    rahmen.fertig();
+    regie.fortsetzen();
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein spätes `load` einer Seite, auf die der Server weitergeleitet hat (nicht das Ziel), ist kein fremder Seitenwechsel', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender-alt', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    rahmen.uebernehmen('/kalender'); // Weiterleitung auf die neue Adresse, ein Bild lädt noch
+    await zeit(25_000 + NACH_LADEN + 1000);
+    regie.pause();
+    rahmen.fertig();
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    await zeit(4000 + NACH_SATZ + 10);
+    expect(rueck.schritt.mock.calls.length).toBe(schritteVorher);
+    expect(rahmen.angefordert).toEqual(['/kalender-alt']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('die eigene Seite kommt erst nach den 25 s, angehalten: Fortsetzen beginnt den Satz auf ihr neu, ohne sie neu zu laden', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(25_000 + NACH_LADEN + 1000); // Nach 25 s geht es ohne die Seite weiter, der Satz läuft seit 1 s
+    regie.pause();
+    rahmen.laden('/kalender');
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rueck.schritt.mock.calls.length).toBeGreaterThan(schritteVorher);
+    await zeit(5000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('die eigene Seite kommt erst nach den 25 s, angehalten, und jemand klickt darin auf einen Link: Neustart mit Laden', async () => {
+    const { rahmen, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(25_000 + NACH_LADEN + 1000);
+    regie.pause();
+    rahmen.laden('/kalender');
+    rahmen.klicke('/gebetszeiten');
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+  });
+
+  it('angehalten auf einen Link geklickt und fortgesetzt, bevor die neue Seite da ist: Der Schritt beginnt neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+    regie.pause();
+    rahmen.klicke('/gebetszeiten'); // Die Seite lädt noch, der Rahmen zeigt weiter /a
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rueck.schritt.mock.calls.length).toBeGreaterThan(schritteVorher);
+    // Die Seite des Schritts wird neu angefordert und löst den Wechsel ab
+    expect(rahmen.angefordert).toEqual(['/a', '/a']);
+
+    rahmen.laden('/a');
+    await zeit(NACH_LADEN + 5000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten ein Formular abgeschickt (das Dokument wird verlassen): Fortsetzen beginnt den Schritt neu', async () => {
+    const { rahmen, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+    regie.pause();
+    rahmen.verlassen();
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/a', '/a']);
+  });
+
+  it('angehalten: Die Seite, die die Regie selbst fertig lädt, wird ebenso beobachtet (Klick auf einen Link darin)', async () => {
+    const { rahmen, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.laden('/kalender');
+    await zeit(1000);
+    rahmen.klicke('/gebetszeiten');
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+  });
+
+  it('Klicks ohne Seitenwechsel im Rahmen lassen den Satz weiterlaufen; nach dem Fortsetzen hört die Regie nicht mehr mit', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+    expect(rahmen.zuhoerer()).toBe(0);
+    regie.pause();
+    expect(rahmen.zuhoerer()).toBe(2);
+    rahmen.klicke('#abschnitt'); // Anker derselben Seite
+    rahmen.klicke('/a/');
+    rahmen.klicke('/gebetszeiten', { ziel: '_blank' }); // neuer Tab
+    rahmen.klicke('/gebetszeiten', { strg: true });
+    rahmen.klicke('mailto:kontakt@beispiel.invalid');
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    expect(rahmen.zuhoerer()).toBe(0);
+    rahmen.klicke('/gebetszeiten'); // läuft: kein Anhalten, kein Neustart
+    await zeit(4000 + NACH_SATZ + 10);
+    expect(rueck.schritt.mock.calls.length).toBe(schritteVorher);
+    expect(rahmen.angefordert).toEqual(['/a']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Beenden während der Pause meldet alle Zuhörer im Rahmen ab', async () => {
+    const { rahmen, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    regie.pause();
+    expect(rahmen.zuhoerer()).toBe(2);
+    regie.stopp();
+    expect(rahmen.zuhoerer()).toBe(0);
   });
 
   it('Fortsetzen und Springen holen den Tastaturfokus aus dem Rahmen zurück (Pfeiltasten)', async () => {
