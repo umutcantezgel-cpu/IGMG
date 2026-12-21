@@ -112,6 +112,11 @@ Falsch wäre die Wahl, wenn (a) das Sicherheitsupdate vom 14.10.2026 eine neue M
 - **Next.js 16.5:** Patch P4 entfällt (upstream behoben, vercel/next.js#100960). `durableUseCacheEntries: false` (sonst übernimmt
   ein neues Deployment Einträge von `'use cache: remote'` des vorigen, obwohl sich Inhalte beim Bau ändern).
   `turbopackChunking.maxMergeChunkSize` 30000 → 12000, weil Turbopack seit 16.5 minifizierte Bytes misst.
+- **better-auth 1.7.29** gibt einer ersetzten Sitzung den Beginn der alten (`createdAt`; 1.7.7: neuer Zeitpunkt). Unser
+  Aufräumen nach der Einrichtung des zweiten Faktors („älter als jetzt“) beendete damit auch die neue Sitzung; die Person
+  stand wieder vor der Anmeldung. Seit dem 21.12.2026 über die Kennungen (`src/lib/auth/sitzungen.ts`), mit
+  Integrationstest gegen echtes Better Auth (`tests/integration/zwei-faktor-einrichten.test.ts`). Die Testadresse war
+  nicht betroffen (Testzugang ohne Better Auth, ADR 0052).
 - **PGlite 0.6** (PostgreSQL 19) öffnet Datenverzeichnisse von 0.5.x nicht: lokal `.pglite`, `.pglite-bau` und `.vorfuehrung`
   löschen und neu anlegen. Vercel und Docker legen die Bau-Datenbank bei jedem Bau neu an.
 - **Lucide 1.88:** `bike` ist nur noch ein Verweis auf `person-cycling` (gleiches Motiv, neu gezeichnet); die Bildkarten der

@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq, gt, isNull, lt } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import { APIError } from 'better-auth/api';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { vergibVerwaltungsrollen } from '@/lib/rechte/schutzrollen';
 import { auth } from '@/lib/auth/server';
+import { beendeSitzungen, sitzungenVorher } from '@/lib/auth/sitzungen';
 import { db, schema } from '@/lib/db';
 import { meldeSicherheitsaenderung } from '@/lib/konto/sicherheitsmail';
 import { istUnzustellbar } from '@/lib/mail/adresse';
@@ -202,14 +203,14 @@ export async function zweiFaktorBestaetigen(vorher: FormularZustand, daten: Form
   const eingabe = codeSchema.safeParse({ code: String(daten.get('code') ?? '').replace(/\s+/g, '') });
   if (!eingabe.success) return { ...vorher, feldFehler: { code: 'zweiFaktorEinrichten.fehlerCode' } };
   if (await begrenzt('zwei-faktor-einrichten', angemeldet.email)) return { ...vorher, fehler: 'anmelden.zuViele' };
-  const beginn = new Date();
+  const vorherige = await sitzungenVorher(angemeldet.benutzerId);
   try {
     await auth.api.verifyTOTP({ body: { code: eingabe.data.code }, headers: await headers() });
   } catch {
     return { ...vorher, feldFehler: { code: 'zweiFaktorEinrichten.fehlerCode' } };
   }
   // Better Auth ersetzt nur diese Sitzung; ältere (ohne Faktor entstandene) enden jetzt (N-1 der Prüfung S1)
-  await db.delete(schema.session).where(and(eq(schema.session.userId, angemeldet.benutzerId), lt(schema.session.createdAt, beginn)));
+  await beendeSitzungen(angemeldet.benutzerId, vorherige);
   await protokolliere({ benutzerId: angemeldet.benutzerId, aktion: 'zwei_faktor.eingerichtet' });
   // Sicherheitshinweis an die Kontoadresse (ohne Geheimnisse); Versand nach der Antwort
   const benutzerId = angemeldet.benutzerId;
