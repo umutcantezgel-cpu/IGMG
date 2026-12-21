@@ -87,8 +87,17 @@ export class Regie {
   private ladeOffen = true;
   /** Pfad (mit Suchteil) des zuletzt angeforderten Seitenwechsels. */
   private ladeZiel: string | null = null;
+  /** Der Server leitet den letzten Seitenwechsel weiter (Anmeldung des Testzugangs): Sein Ziel steht vorher nicht fest. */
+  private ladeLeitetWeiter = false;
+  /** `lade` wartet gerade auf einen Seitenwechsel; ein `load` gehört dann ihm. */
+  private ladeLaeuft = false;
   /** Seite des Rahmens beim Anhalten (oder die, die die Regie danach selbst fertig geladen hat). */
   private seiteBeiPause: string | null = null;
+  /**
+   * Während der Pause kam eine Seite in den Rahmen, die die Regie nicht angefordert hat – jemand ist angehalten einem
+   * Link gefolgt, auch bevor die eigene Seite fertig war. `fortsetzen` beginnt den Schritt dann neu.
+   */
+  private fremdGeladen = false;
 
   constructor(
     private readonly rahmen: HTMLIFrameElement,
@@ -111,6 +120,10 @@ export class Regie {
     const lauf = new AbortController();
     this.lauf = lauf;
     this.seiteBeiPause = null;
+    this.fremdGeladen = false;
+    // Ein und derselbe Zuhörer: mehrfaches Anmelden bleibt eine Anmeldung
+    this.rahmen.addEventListener('load', this.rahmenGeladen);
+    this.fokusZurueck();
     this.setzePause(false);
     const ziel = Math.max(0, Math.min(index, this.schritte.length - 1));
     this.aktuell = ziel;
@@ -122,6 +135,8 @@ export class Regie {
     this.lauf = null;
     this.aktuell = null;
     this.seiteBeiPause = null;
+    this.fremdGeladen = false;
+    this.rahmen.removeEventListener('load', this.rahmenGeladen);
     this.ton.pause();
     this.rueck.markiere(null);
     this.rueck.zeiger(null, false);
@@ -130,27 +145,57 @@ export class Regie {
 
   pause(): void {
     this.seiteBeiPause = this.pfad();
+    this.fremdGeladen = false;
     this.setzePause(true);
     this.ton.pause();
   }
 
   /**
-   * Geht dort weiter, wo angehalten wurde. Hat jemand angehalten selbst eine andere Seite im Rahmen geöffnet (Link
-   * der Website, clientseitig ohne `load`), beginnt der Schritt neu: auf seiner Seite (über `startpunkt`), der Satz
-   * von vorn.
+   * Geht dort weiter, wo angehalten wurde. Hat jemand angehalten selbst eine andere Seite im Rahmen geöffnet (Link der
+   * Website, clientseitig ohne `load` oder als neues Dokument), beginnt der Schritt neu: auf seiner Seite (über
+   * `startpunkt`), der Satz von vorn.
    */
   fortsetzen(): void {
     const seite = this.seiteBeiPause;
+    const fremd = this.fremdGeladen;
     this.seiteBeiPause = null;
+    this.fremdGeladen = false;
+    this.fokusZurueck();
     const jetzt = this.pfad();
     // Die eigene, noch offene Navigation (angehalten zwischen Übernahme und `load`) ist kein fremder Seitenwechsel
-    const eigene = this.ladeOffen && this.ladeZiel !== null && gleicherPfad(jetzt, this.ladeZiel);
-    if (this.lauf && this.aktuell !== null && seite !== null && !eigene && !gleicherPfad(jetzt, seite)) {
+    const eigene = this.ladeOffen && this.istLadeZiel(jetzt);
+    if (this.lauf && this.aktuell !== null && (fremd || (seite !== null && !eigene && !gleicherPfad(jetzt, seite)))) {
       this.starte(this.aktuell);
       return;
     }
     this.setzePause(false);
     this.tonWeiter?.();
+  }
+
+  /**
+   * Jedes `load` im Rahmen, solange die Regie läuft. Kommt angehalten ein neues Dokument, auf das `lade` nicht wartet,
+   * hat es jemand selbst geöffnet; was während `lade` kommt, prüft `lade` selbst (eigene oder fremde Seite).
+   */
+  private readonly rahmenGeladen = (): void => {
+    if (this.pausiert && !this.ladeLaeuft) this.fremdGeladen = true;
+  };
+
+  /**
+   * Ist `pfad` das Ziel des letzten eigenen Seitenwechsels? Bei der Anmeldung leitet der Server weiter (303 auf
+   * `/verwaltung` bzw. `/mein-bereich`): Dort zählt jede Seite der eigenen Herkunft.
+   */
+  private istLadeZiel(pfad: string): boolean {
+    if (this.ladeLeitetWeiter) return pfad !== '';
+    return this.ladeZiel !== null && gleicherPfad(pfad, this.ladeZiel);
+  }
+
+  /**
+   * Wer angehalten in die Seite geklickt hat, hat den Tastaturfokus im Rahmen; die Knöpfe der Steuerung nehmen ihn beim
+   * Klick nicht (`onMouseDown`). Läuft die Vorstellung wieder, gehört er der Präsentation, sonst wirken die Pfeiltasten
+   * nicht.
+   */
+  private fokusZurueck(): void {
+    if (this.rahmen.ownerDocument.activeElement === this.rahmen) this.rahmen.blur();
   }
 
   private setzePause(an: boolean): void {
@@ -226,7 +271,7 @@ export class Regie {
 
   /** Nur die Wege eines Schritts (Anmeldung, Seite, Links) – ohne Zeigen und Sprechen; zum Vorspulen. */
   private async navigiere(s: AblaufSchritt, signal: AbortSignal): Promise<void> {
-    if (s.anmelden) await this.lade(`/api/vorfuehrung/anmelden?als=${s.anmelden}`, signal);
+    if (s.anmelden) await this.lade(`/api/vorfuehrung/anmelden?als=${s.anmelden}`, signal, { leitetWeiter: true });
     if (s.seite && this.mussLaden(s.seite)) await this.lade(s.seite, signal);
     for (const selektor of s.oeffne) {
       const link = await this.finde(selektor, 6000, signal);
@@ -261,7 +306,7 @@ export class Regie {
       await warte(bewegungReduziert() ? 50 : 700, signal);
     }
 
-    if (s.anmelden) await this.lade(`/api/vorfuehrung/anmelden?als=${s.anmelden}`, signal);
+    if (s.anmelden) await this.lade(`/api/vorfuehrung/anmelden?als=${s.anmelden}`, signal, { leitetWeiter: true });
     if (s.seite && this.mussLaden(s.seite)) await this.lade(s.seite, signal);
 
     // Links und Knöpfe: Der Zeiger fährt hin und klickt sichtbar; ein Link lädt dann seine Adresse in den Rahmen
@@ -335,22 +380,30 @@ export class Regie {
   /**
    * Lädt eine Adresse im Rahmen und wartet auf das Ende (höchstens 25 s – dann geht es trotzdem weiter). Ein Abbruch
    * beendet auch den Seitenwechsel selbst; `ladeOffen` bleibt dann gesetzt, damit der nächste Lauf seine Seite sicher
-   * neu lädt, selbst wenn der alte Wechsel doch noch ankommt.
+   * neu lädt, selbst wenn der alte Wechsel doch noch ankommt. `leitetWeiter`: Der Server leitet weiter (Anmeldung), das
+   * Ziel steht vorher nicht fest.
    */
-  private async lade(adresse: string, signal: AbortSignal): Promise<void> {
+  private async lade(adresse: string, signal: AbortSignal, { leitetWeiter = false } = {}): Promise<void> {
     await this.wennPausiert(signal);
     this.rueck.laedt(true);
     await new Promise<void>((fertig, fehler) => {
       const aufraeumen = () => {
         clearTimeout(uhr);
+        this.ladeLaeuft = false;
         this.rahmen.removeEventListener('load', geladen);
         signal.removeEventListener('abort', abbruch);
         this.rueck.laedt(false);
       };
       const weiter = () => {
         aufraeumen();
-        // Angehalten: Die Seite, die die Regie selbst fertig geladen hat, gilt als Seite der Pause (`fortsetzen`)
-        if (this.pausiert) this.seiteBeiPause = this.pfad();
+        if (this.pausiert) {
+          // Angehalten: Die Seite, die die Regie selbst fertig geladen hat, gilt als Seite der Pause (`fortsetzen` geht
+          // dort weiter). Kam eine andere (angehalten einem Link gefolgt, bevor die eigene fertig war) oder ist nach
+          // 25 s noch keine da, beginnt `fortsetzen` den Schritt neu.
+          const jetzt = this.pfad();
+          if (this.istLadeZiel(jetzt)) this.seiteBeiPause = jetzt;
+          else this.fremdGeladen = true;
+        }
         this.hinweisSchliessen();
         fertig();
       };
@@ -371,6 +424,8 @@ export class Regie {
       signal.addEventListener('abort', abbruch, { once: true });
       this.rahmen.addEventListener('load', geladen);
       this.ladeOffen = true;
+      this.ladeLaeuft = true;
+      this.ladeLeitetWeiter = leitetWeiter;
       try {
         const ziel = new URL(adresse, this.rahmen.ownerDocument.baseURI);
         this.ladeZiel = ziel.pathname + ziel.search;

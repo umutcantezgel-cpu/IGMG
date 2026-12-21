@@ -69,6 +69,30 @@ test.describe('Spieler', () => {
     await expect(page.getByRole('heading', { level: 1, name: T.start.titel })).toBeVisible();
   });
 
+  test('angehalten in die Seite geklickt: Nach dem Fortsetzen mit der Maus wirken die Pfeiltasten wieder', async ({ page }) => {
+    const schritte = ablauf('de', { vorfuehrung: false });
+    const leiste = page.locator('[data-praesentation="leiste"]');
+    const rahmen = page.frameLocator('iframe');
+    await page.goto('/praesentation');
+    await page.getByRole('button', { name: /^Deutsch/ }).click();
+    await expect(rahmen.locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+    await page.mouse.move(200, 200);
+    await page.getByRole('button', { name: T.spieler.weiter }).click();
+    await expect(leiste.getByText(schritte[1].text)).toBeVisible();
+
+    await page.keyboard.press('Space');
+    await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeVisible();
+    // Angehalten darf man in die Seite klicken – der Tastaturfokus liegt danach im Rahmen
+    await rahmen.locator('#hero-titel').click();
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+    await page.getByRole('button', { name: T.spieler.fortsetzen }).click();
+    await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('IFRAME');
+    // Zurück geht nur mit der Taste der Präsentation (von selbst läuft die Vorstellung nur vorwärts)
+    await page.keyboard.press('ArrowLeft');
+    await expect(leiste.getByText(schritte[0].text)).toBeVisible();
+  });
+
   test('türkische Startseite, türkische Vorstellung', async ({ page }) => {
     const tr = texte.tr.praesentation;
     const schritte = ablauf('tr', { vorfuehrung: false });

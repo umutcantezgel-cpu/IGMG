@@ -5,7 +5,8 @@ import type { AblaufSchritt } from '@/lib/praesentation/drehbuch';
 /**
  * Regie der Selbstpräsentation (ADR 0053) ohne Browser: Rahmen und Tonelement sind Attrappen, die sich in den hier
  * wichtigen Punkten wie im Browser verhalten (Seitenwechsel erst mit `load`, `pause()` und eine neue Quelle weisen offene
- * `play()`-Promises als eigene Aufgabe mit AbortError ab, Zugriffe auf eine Seite fremder Herkunft werfen SecurityError).
+ * `play()`-Promises als eigene Aufgabe mit AbortError ab, ohne Erlaubnis weist `play()` mit NotAllowedError ab, Zugriffe
+ * auf eine Seite fremder Herkunft werfen SecurityError, `blur()` am fokussierten Rahmen gibt den Fokus an die Seite).
  */
 
 const HERKUNFT = 'https://igmg.test';
@@ -52,7 +53,14 @@ class Rahmen extends EventTarget {
     querySelector: (selektor: string) => this.elemente.get(selektor) ?? null,
   };
 
-  readonly ownerDocument = { baseURI: `${HERKUNFT}/praesentation` };
+  /** Seite der Präsentation: `activeElement` ist der Rahmen, wenn jemand angehalten in die Seite darin geklickt hat. */
+  readonly ownerDocument: { baseURI: string; activeElement: unknown } = { baseURI: `${HERKUNFT}/praesentation`, activeElement: null };
+  losgelassen = 0;
+
+  blur(): void {
+    if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = null;
+    this.losgelassen += 1;
+  }
 
   get src(): string {
     return this.angefordert.at(-1) ?? '';
@@ -94,6 +102,8 @@ class Rahmen extends EventTarget {
 class Ton extends EventTarget {
   paused = true;
   gespielt = 0;
+  /** Der Browser verweigert die Wiedergabe (Autoplay-Regeln): `play()` weist mit NotAllowedError ab. */
+  verweigert = false;
   private quelle = '';
   private offen: { fertig: () => void; fehler: (grund: unknown) => void }[] = [];
 
@@ -108,6 +118,9 @@ class Ton extends EventTarget {
 
   play(): Promise<void> {
     this.gespielt += 1;
+    if (this.verweigert) {
+      return Promise.reject(new DOMException("play() failed because the user didn't interact with the document first.", 'NotAllowedError'));
+    }
     this.paused = false;
     return new Promise((fertig, fehler) => this.offen.push({ fertig, fehler }));
   }
@@ -141,14 +154,15 @@ class Ton extends EventTarget {
   }
 }
 
-function element({ href = null, wirft = false }: { href?: string | null; wirft?: boolean } = {}) {
+/** Element einer Seite im Rahmen; `oben` vom Seitenanfang (der Rahmen steht oben, 800 px hoch, die Seite ist 3000 px). */
+function element({ href = null, wirft = false, oben = 100 }: { href?: string | null; wirft?: boolean; oben?: number } = {}) {
   return {
     click: vi.fn(),
     getAttribute: (name: string) => (name === 'href' ? href : null),
     closest: () => null,
     getBoundingClientRect: () => {
       if (wirft) throw new TypeError('kaputt');
-      return { top: 100, height: 40 };
+      return { top: oben, height: 40 };
     },
   };
 }
@@ -254,7 +268,7 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     expect(rueck.stumm).not.toHaveBeenCalledWith(true);
   });
 
-  it('verweigerte Wiedergabe (nicht angehalten) führt weiter in den stummen Ersatz und meldet ihn', async () => {
+  it('Ladefehler der Tondatei (nicht angehalten) führt weiter in den stummen Ersatz und meldet ihn', async () => {
     const { rahmen, ton, rueck, regie } = aufbau([
       schritt('s-1', { seite: '/a', ton: { datei: '/t/1.mp3', dauer: 3 } }),
       schritt('s-2', { ton: { datei: '/t/2.mp3', dauer: 3 } }),
@@ -272,6 +286,31 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     expect(rueck.stumm).toHaveBeenLastCalledWith(false);
     ton.ende();
     await zeit(NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('vom Browser verweigerte Wiedergabe (NotAllowedError): Untertitel laufen stumm für die Dauer des Satzes weiter', async () => {
+    const { rahmen, ton, rueck, regie } = aufbau([
+      schritt('s-1', { seite: '/a', ton: { datei: '/t/1.mp3', dauer: 3 }, dauer: 3 }),
+      schritt('s-2', { ton: { datei: '/t/2.mp3', dauer: 4 }, dauer: 4 }),
+    ]);
+    ton.verweigert = true;
+    regie.starte(0);
+    await ersteSeite(rahmen, '/a');
+    await zeit(0);
+    expect(ton.src).toBe('/t/1.mp3');
+    expect(ton.gespielt).toBe(1);
+    expect(rueck.stumm).toHaveBeenLastCalledWith(true);
+
+    // Der stumme Satz dauert so lange wie der gesprochene; danach kommt der nächste – ohne neuen Versuch für s-1
+    await zeit(2900);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(0);
+    await zeit(100 + NACH_SATZ + 10);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(1);
+    expect(ton.src).toBe('/t/2.mp3');
+    expect(ton.gespielt).toBe(2);
+    expect(rueck.stumm).toHaveBeenLastCalledWith(true);
+    await zeit(4000 + NACH_SATZ + 10);
     expect(rueck.ende).toHaveBeenCalledTimes(1);
   });
 
@@ -362,6 +401,143 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     expect(rueck.ende).toHaveBeenCalledTimes(1);
   });
 
+  it('angehalten einem Link gefolgt, bevor die eigene Seite fertig war: Fortsetzen beginnt den Schritt neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('k-1', { seite: '/kalender' })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender']);
+    regie.pause();
+    rahmen.laden('/gebetszeiten'); // Klick auf einen Link der alten Seite: Dessen Dokument kommt statt des eigenen
+    await zeit(5000);
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+
+    rahmen.laden('/kalender');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('angehalten ein neues Dokument geöffnet, auch unter derselben Adresse: Fortsetzen beginnt den Schritt neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    await zeit(1000);
+    regie.pause();
+    rahmen.laden('/a'); // z. B. neu geladen oder einem Link auf dieselbe Seite gefolgt: Hervorhebung und Scrollstand sind fort
+    const schritteVorher = rueck.schritt.mock.calls.length;
+    regie.fortsetzen();
+    await zeit(0);
+    // Neu begonnen (der Satz von vorn), aber nicht neu geladen: Die Seite des Schritts ist frisch da
+    expect(rueck.schritt.mock.calls.length).toBeGreaterThan(schritteVorher);
+    expect(rueck.schritt).toHaveBeenLastCalledWith(1);
+    expect(rahmen.angefordert).toEqual(['/a']);
+    await zeit(4000 + NACH_SATZ + 10); // so lange hätte der Rest des angehaltenen Satzes gedauert
+    expect(rueck.ende).not.toHaveBeenCalled();
+    await zeit(1000);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anmeldung mit Weiterleitung, angehalten, bevor die Zielseite fertig ist: Fortsetzen lädt nicht neu', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('verwaltung-1', { anmelden: 'admin', seite: '/verwaltung' })], { pfad: '/kontakt' });
+    regie.starte(0);
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/api/vorfuehrung/anmelden?als=admin']);
+    regie.pause();
+    rahmen.pfadJetzt = '/verwaltung'; // 303 auf /verwaltung ist übernommen, `load` steht noch aus
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.gestoppt).toBe(0);
+
+    rahmen.laden('/verwaltung');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rahmen.angefordert).toEqual(['/api/vorfuehrung/anmelden?als=admin']);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anmeldung mit Weiterleitung, fertig während der Pause: Die Zielseite zählt als eigene', async () => {
+    const { rahmen, rueck, regie } = aufbau([schritt('unterricht-1', { anmelden: 'lehrkraft', seite: '/mein-bereich/unterricht' })], {
+      pfad: '/verwaltung',
+    });
+    regie.starte(0);
+    await zeit(0);
+    regie.pause();
+    rahmen.laden('/mein-bereich'); // Ziel der Weiterleitung
+    await zeit(5000);
+    regie.fortsetzen();
+    await zeit(NACH_LADEN);
+    // Weiter mit der Seite des Schritts, nicht mit einem Neustart samt neuer Anmeldung
+    expect(rahmen.angefordert).toEqual(['/api/vorfuehrung/anmelden?als=lehrkraft', '/mein-bereich/unterricht']);
+    rahmen.laden('/mein-bereich/unterricht');
+    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    expect(rueck.ende).toHaveBeenCalledTimes(1);
+  });
+
+  it('Fortsetzen und Springen holen den Tastaturfokus aus dem Rahmen zurück (Pfeiltasten)', async () => {
+    const { rahmen, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    regie.pause();
+    rahmen.ownerDocument.activeElement = rahmen; // angehalten in die Seite geklickt
+    regie.fortsetzen();
+    expect(rahmen.ownerDocument.activeElement).toBeNull();
+    expect(rahmen.losgelassen).toBe(1);
+
+    regie.pause();
+    rahmen.ownerDocument.activeElement = rahmen;
+    regie.starte(0); // „Zurück“ mit der Maus: Der Knopf nimmt den Fokus nicht
+    expect(rahmen.ownerDocument.activeElement).toBeNull();
+
+    // Hat der Rahmen den Fokus nicht, bleibt er, wo er ist
+    regie.pause();
+    rahmen.ownerDocument.activeElement = { anderer: true };
+    regie.fortsetzen();
+    expect(rahmen.losgelassen).toBe(2);
+  });
+
+  it('Anhalten während der Zeiger zum Link fährt: kein Klick, bis es weitergeht', async () => {
+    const knopf = element();
+    const { rahmen, rueck, regie } = aufbau([schritt('gebetszeiten-2', { seite: '/a', oeffne: ['#gz-tab-ort'] })]);
+    rahmen.elemente.set('#gz-tab-ort', knopf);
+    regie.starte(0);
+    await zeit(0);
+    rahmen.laden('/a');
+    await zeit(NACH_LADEN + 300 + 10);
+    expect(rueck.zeiger).toHaveBeenLastCalledWith(knopf, false);
+    regie.pause(); // Der Zeiger ist unterwegs (950 ms)
+    await zeit(10_000);
+    expect(rueck.zeiger).not.toHaveBeenCalledWith(knopf, true);
+    expect(knopf.click).not.toHaveBeenCalled();
+
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rueck.zeiger).toHaveBeenLastCalledWith(knopf, true);
+    await zeit(450 + 10);
+    expect(knopf.click).toHaveBeenCalledTimes(1);
+  });
+
+  it('Anhalten während des Scrollens: keine Hervorhebung, kein Satz, bis es weitergeht', async () => {
+    const weit = element({ oben: 2000 });
+    const { rahmen, ton, rueck, regie } = aufbau([
+      schritt('kalender-2', { seite: '/a', ziel: '#weit', ton: { datei: '/t/1.mp3', dauer: 3 } }),
+    ]);
+    rahmen.elemente.set('#weit', weit);
+    regie.starte(0);
+    await zeit(0);
+    rahmen.laden('/a');
+    await zeit(NACH_LADEN + 10);
+    expect(rahmen.gescrollt).toHaveLength(1); // sanftes Scrollen läuft (750 ms)
+    regie.pause();
+    await zeit(10_000);
+    expect(rueck.markiere).not.toHaveBeenCalledWith(weit);
+    expect(ton.gespielt).toBe(0);
+
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rueck.markiere).toHaveBeenLastCalledWith(weit);
+    expect(ton.gespielt).toBe(1);
+  });
+
   it('Anhalten wirkt vor dem Laden der Seite, nicht erst vor dem Satz', async () => {
     const { rahmen, rueck, regie } = aufbau([schritt('technik-1', { seite: '/b', ansicht: 'telefon' })]);
     regie.starte(0);
@@ -402,13 +578,21 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     expect(rueck.markiere).toHaveBeenCalledWith(panel);
   });
 
-  it('Fehlerseite fremder Herkunft im Rahmen: Die Präsentation läuft ohne Fehler weiter bis zum Ende', async () => {
+  it('Fehlerseite fremder Herkunft im Rahmen: Der Satz läuft, die Präsentation geht ohne Fehler weiter bis zum Ende', async () => {
+    const protokoll = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { rahmen, rueck, regie } = aufbau([schritt('anzeige-1', { seite: '/anzeige' }), schritt('technik-1', { seite: '/b' })]);
     regie.starte(0);
     await zeit(0);
     rahmen.laden('/', true); // Netzaussetzer: Der Browser zeigt seine Fehlerseite
-    await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
+    await zeit(NACH_LADEN + 10);
+    // Schritt 0 wird nicht übersprungen: Sein Satz läuft (ohne Ton stumm, mit Untertitel) die volle Dauer
+    expect(rueck.schritt).toHaveBeenLastCalledWith(0);
+    expect(rueck.stumm).toHaveBeenLastCalledWith(true);
+    await zeit(2900);
+    expect(rahmen.angefordert).toEqual(['/anzeige']);
+    await zeit(100 + NACH_SATZ);
     expect(rahmen.angefordert).toEqual(['/anzeige', '/b']);
+    expect(protokoll).not.toHaveBeenCalled();
 
     rahmen.laden('/b');
     await zeit(NACH_LADEN + 3000 + NACH_SATZ + 10);
