@@ -92,6 +92,11 @@ export class Regie {
   private ladeZiel: string | null = null;
   /** `lade` wartet gerade auf einen Seitenwechsel; ein `load` gehört dann ihm. */
   private ladeLaeuft = false;
+  /**
+   * Eben angehalten auf einen Link geklickt, der die Seite nicht verlässt (Anker, mailto:, tel:, webcal:, Download):
+   * Chromium sendet auch dafür `beforeunload` – im selben Klick, danach gilt der Merker nicht mehr.
+   */
+  private klickBleibt = false;
   /** Seite des Rahmens beim Anhalten (oder die, die die Regie danach selbst fertig geladen hat). */
   private seiteBeiPause: string | null = null;
   /**
@@ -186,7 +191,8 @@ export class Regie {
   /**
    * Jedes `load` im Rahmen, solange die Regie läuft; was während `lade` kommt, prüft `lade` selbst (eigene oder fremde
    * Seite). Danach gilt: Die eigene Seite, auf die `lade` nach 25 s nicht mehr gewartet hat, ist doch noch da – sie muss
-   * nicht noch einmal geladen werden. Kommt angehalten ein anderes Dokument als das bekannte, hat es jemand selbst
+   * nicht noch einmal geladen werden (eine Anmeldung, deren Ziel angehalten erst nach 25 s kam, wiederholt `fortsetzen`
+   * trotzdem: `lade` hat den Wechsel beim Ablauf schon als fremd vermerkt). Kommt angehalten ein anderes Dokument als das bekannte, hat es jemand selbst
    * geöffnet (auch unter derselben Adresse); ein spätes `load` des bekannten Dokuments (Bilder, die lange laden) ist
    * kein Wechsel.
    */
@@ -231,18 +237,28 @@ export class Regie {
     if (!this.pausiert || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     // Ohne `instanceof`: Das Element stammt aus dem Fenster des Rahmens
     const link = (e.target as Partial<Element> | null)?.closest?.('a[href]');
-    if (!link || link.hasAttribute('download')) return;
+    if (!link) return;
     const zielFenster = link.getAttribute('target');
     if (zielFenster && zielFenster !== '_self') return; // neuer Tab: Der Rahmen bleibt
-    if (!this.fuehrtWeg(link.getAttribute('href'))) return;
+    if (link.hasAttribute('download') || !this.fuehrtWeg(link.getAttribute('href'))) {
+      this.klickBleibt = true;
+      setTimeout(() => {
+        this.klickBleibt = false;
+      }, 0);
+      return;
+    }
     this.fremderWechsel = true;
     // Der Wechsel kann noch unterwegs sein: Der Neustart lädt die Seite des Schritts in jedem Fall neu und löst ihn ab
     this.ladeOffen = true;
   };
 
-  /** Das Dokument im Rahmen wird verlassen (neues Dokument unterwegs), ohne dass `lade` es angefordert hat. */
+  /**
+   * Das Dokument im Rahmen wird verlassen (neues Dokument unterwegs), ohne dass `lade` es angefordert hat. Auch während
+   * `lade` läuft: `lade` setzt `src` nur, wenn nicht angehalten ist, und dann hört niemand mit – angehalten kommt das
+   * eigene `beforeunload` also nicht hier an (höchstens in WebKit verspätet; dann beginnt der Satz nur unnötig neu).
+   */
   private readonly dokumentGeht = (): void => {
-    if (!this.pausiert || this.ladeLaeuft) return;
+    if (!this.pausiert || this.klickBleibt) return;
     this.fremderWechsel = true;
     this.ladeOffen = true;
   };

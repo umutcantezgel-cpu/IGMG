@@ -698,6 +698,30 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     expect(rahmen.angefordert).toEqual(['/a', '/a']);
   });
 
+  it('nach einem Klick auf mailto: gilt ein späteres Verlassen des Dokuments wieder als Wechsel', async () => {
+    const { rahmen, regie } = aufbau([schritt('start-1', { seite: '/a' }), schritt('start-2', { dauer: 5 })]);
+    regie.starte(1);
+    await ersteSeite(rahmen, '/a');
+    regie.pause();
+    rahmen.klicke('mailto:kontakt@beispiel.invalid');
+    await zeit(0);
+    rahmen.verlassen(); // z. B. danach ein Formular
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/a', '/a']);
+  });
+
+  it('angehalten, während die Regie ihre Seite noch lädt, ein Formular abgeschickt: Fortsetzen beginnt den Schritt neu', async () => {
+    const { rahmen, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
+    regie.starte(0);
+    await zeit(0); // /kalender ist angefordert, der Rahmen zeigt noch /a
+    regie.pause();
+    rahmen.verlassen();
+    regie.fortsetzen();
+    await zeit(0);
+    expect(rahmen.angefordert).toEqual(['/kalender', '/kalender']);
+  });
+
   it('angehalten: Die Seite, die die Regie selbst fertig lädt, wird ebenso beobachtet (Klick auf einen Link darin)', async () => {
     const { rahmen, regie } = aufbau([schritt('k-1', { seite: '/kalender', dauer: 5 })], { pfad: '/a' });
     regie.starte(0);
@@ -723,7 +747,13 @@ describe('Regie der Selbstpräsentation (ADR 0053)', () => {
     rahmen.klicke('/a/');
     rahmen.klicke('/gebetszeiten', { ziel: '_blank' }); // neuer Tab
     rahmen.klicke('/gebetszeiten', { strg: true });
+    // Externe Protokolle: Chromium sendet im selben Klick trotzdem `beforeunload` – das zählt nicht als Wechsel
     rahmen.klicke('mailto:kontakt@beispiel.invalid');
+    rahmen.verlassen();
+    rahmen.klicke('tel:+490000000');
+    rahmen.verlassen();
+    rahmen.klicke('webcal://igmg.test/api/ical/de/veranstaltungen');
+    rahmen.verlassen();
     const schritteVorher = rueck.schritt.mock.calls.length;
     regie.fortsetzen();
     expect(rahmen.zuhoerer()).toBe(0);

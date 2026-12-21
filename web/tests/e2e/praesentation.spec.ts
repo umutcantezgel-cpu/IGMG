@@ -95,57 +95,65 @@ test.describe('Spieler', () => {
 
   // Angehalten einen Seitenwechsel begonnen und fortgesetzt, bevor die neue Seite da ist (die Antwort ist hier künstlich
   // verzögert): Der Schritt beginnt auf seiner Seite neu, der begonnene Wechsel kommt nie an. Einmal als Link der Website
-  // (clientseitig), einmal als abgeschicktes Formular (neues Dokument, `beforeunload`).
-  for (const art of ['Link', 'Formular'] as const) {
-    test(`angehalten ${art === 'Link' ? 'einem Link gefolgt' : 'ein Formular abgeschickt'}, sofort fortgesetzt: Der Satz beginnt auf seiner Seite neu`, async ({
-      page,
-    }) => {
-      test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)');
-      const schritte = ablauf('de', { vorfuehrung: false });
-      const leiste = page.locator('[data-praesentation="leiste"]');
-      const rahmen = page.frameLocator('iframe');
-      const pfadImRahmen = () =>
-        new URL(
-          page
-            .frames()
-            .find((f) => f.parentFrame() === page.mainFrame())
-            ?.url() ?? 'about:blank',
-        ).pathname;
-      // Alles unter /gebetszeiten (Dokument, RSC, Vorabruf) antwortet erst nach 5 s
-      await page.route(
-        (url) => url.pathname === '/gebetszeiten',
-        async (route) => {
-          await new Promise((fertig) => setTimeout(fertig, 5000));
-          await route.continue().catch(() => undefined);
-        },
-      );
-      await page.goto('/praesentation');
-      await page.getByRole('button', { name: /^Deutsch/ }).click();
-      await expect(rahmen.locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
-      await page.mouse.move(200, 200);
-      await page.getByRole('button', { name: T.spieler.weiter }).click();
-      await expect(leiste.getByText(schritte[1].text)).toBeVisible();
-      await page.keyboard.press('Space');
-      await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeVisible();
+  // (clientseitig), einmal als abgeschicktes Formular (neues Dokument, `beforeunload`). Der alte Stand ohne Erkennung des
+  // Beginns scheitert an beiden (gegengeprüft am 21.12.2026). Ohne Service Worker: Er stellte die Anfrage des Formulars
+  // selbst, und `page.route` hielte sie nicht auf.
+  test.describe('Seitenwechsel in der Pause', () => {
+    test.use({ serviceWorkers: 'block' });
+    for (const art of ['Link', 'Formular'] as const) {
+      test(`angehalten ${art === 'Link' ? 'einem Link gefolgt' : 'ein Formular abgeschickt'}, sofort fortgesetzt: Der Satz beginnt auf seiner Seite neu`, async ({
+        page,
+      }) => {
+        test.skip(test.info().project.name !== 'desktop', 'einmal genügt (Desktop)');
+        const schritte = ablauf('de', { vorfuehrung: false });
+        const leiste = page.locator('[data-praesentation="leiste"]');
+        const rahmen = page.frameLocator('iframe');
+        const pfadImRahmen = () =>
+          new URL(
+            page
+              .frames()
+              .find((f) => f.parentFrame() === page.mainFrame())
+              ?.url() ?? 'about:blank',
+          ).pathname;
+        // Alles unter /gebetszeiten (Dokument, RSC, Vorabruf) antwortet erst nach 5 s
+        let gehalten = 0;
+        await page.route(
+          (url) => url.pathname === '/gebetszeiten',
+          async (route) => {
+            gehalten += 1;
+            await new Promise((fertig) => setTimeout(fertig, 5000));
+            await route.continue().catch(() => undefined);
+          },
+        );
+        await page.goto('/praesentation');
+        await page.getByRole('button', { name: /^Deutsch/ }).click();
+        await expect(rahmen.locator('#hero-titel')).toBeVisible({ timeout: 30_000 });
+        await page.mouse.move(200, 200);
+        await page.getByRole('button', { name: T.spieler.weiter }).click();
+        await expect(leiste.getByText(schritte[1].text)).toBeVisible();
+        await page.keyboard.press('Space');
+        await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeVisible();
 
-      if (art === 'Link') await rahmen.locator('a[href="/gebetszeiten"] >> visible=true').first().click({ noWaitAfter: true });
-      else
-        await rahmen.locator('body').evaluate((body) => {
-          // Ein Formular (GET) schickt ab: neues Dokument, kein Link
-          const formular = Object.assign(body.ownerDocument.createElement('form'), { method: 'get', action: '/gebetszeiten' });
-          body.append(formular);
-          formular.submit();
-        });
-      await page.getByRole('button', { name: T.spieler.fortsetzen }).click();
-      await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeHidden();
+        if (art === 'Link') await rahmen.locator('a[href="/gebetszeiten"] >> visible=true').first().click({ noWaitAfter: true });
+        else
+          await rahmen.locator('body').evaluate((body) => {
+            // POST bleibt ein Wechsel des Dokuments; ein GET-Formular kam im Versuch ohne die verzögerte Antwort schon vor dem Fortsetzen an
+            const formular = Object.assign(body.ownerDocument.createElement('form'), { method: 'post', action: '/gebetszeiten' });
+            body.append(formular);
+            formular.submit();
+          });
+        await page.getByRole('button', { name: T.spieler.fortsetzen }).click();
+        await expect(page.getByText(T.spieler.angehalten, { exact: true })).toBeHidden();
 
-      // Neu begonnen: wieder der Satz des Schritts, auf der Startseite – auch nachdem die verzögerte Antwort da wäre
-      await expect(leiste.getByText(schritte[1].text)).toBeVisible();
-      await page.waitForTimeout(6500);
-      expect(pfadImRahmen()).toBe('/');
-      await expect(rahmen.locator('#hero-titel')).toBeVisible();
-    });
-  }
+        // Neu begonnen: wieder der Satz des Schritts, auf der Startseite – auch nachdem die verzögerte Antwort da wäre
+        await expect(leiste.getByText(schritte[1].text)).toBeVisible();
+        await page.waitForTimeout(6500);
+        expect(pfadImRahmen()).toBe('/');
+        await expect(rahmen.locator('#hero-titel')).toBeVisible();
+        expect(gehalten).toBeGreaterThan(0); // Die Verzögerung hat gegriffen
+      });
+    }
+  });
 
   test('türkische Startseite, türkische Vorstellung', async ({ page }) => {
     const tr = texte.tr.praesentation;
