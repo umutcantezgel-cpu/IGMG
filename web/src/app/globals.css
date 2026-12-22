@@ -1068,10 +1068,32 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   dialog.ohne-auftritt[open]::backdrop {
     animation: none;
   }
-  /* B-03 Schublade (K-07): die Fläche kommt von rechts, ihrer Kante; danach treten die Gruppen gestaffelt auf
+  /* B-03 Telefonmenü (K-07): Zwei Türflügel gleiten auseinander; dahinter treten die Gruppen gestaffelt auf
      (Sprache → Navigation → Bereiche → Anmeldung, --i × staffel nach dem Anfang der Fläche) */
   dialog.schublade[open] {
-    animation: schublade var(--dauer-wechsel) var(--ease-eintritt) both;
+    animation: einblenden var(--dauer-rueckmeldung) var(--ease-standard) both;
+  }
+  .tuerfluegel > [data-seite] {
+    --fort: -101%;
+    left: 0;
+    > :last-child {
+      right: -1.125rem;
+    }
+  }
+  .tuerfluegel > [data-seite='rechts'] {
+    --fort: 101%;
+    left: auto;
+    right: 0;
+    > :first-child {
+      scale: -1 1;
+    }
+    > :last-child {
+      right: auto;
+      left: -1.125rem;
+    }
+  }
+  dialog[open] > .tuerfluegel > [data-seite] {
+    animation: fluegel-auf var(--dauer-geste) var(--ease-standard) calc(var(--dauer-rueckmeldung) / 2) both;
   }
   dialog.schublade[open] .schublade-gruppe {
     animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--dauer-rueckmeldung) + var(--i, 0) * var(--staffel)) both;
@@ -1213,11 +1235,11 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     scale: 0.4;
   }
 }
-/* B-03 Schublade (Telefonmenü): erscheint von ihrer Kante, 24 px Weg */
-@keyframes schublade {
-  from {
-    opacity: 0;
-    translate: 1.5rem 0;
+/* B-03 Türflügel des Telefonmenüs: gleiten zur Seite, drehen sich nicht */
+@keyframes fluegel-auf {
+  to {
+    translate: var(--fort) 0;
+    visibility: hidden;
   }
 }
 
@@ -1515,8 +1537,10 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
   .stern-fuellt {
     animation: none;
   }
+  .tuerfluegel {
+    display: none;
+  }
   .tritt-auf,
-  dialog.schublade[open],
   dialog.schublade[open] .schublade-gruppe,
   [data-slot='dialog-content'][data-state='open'],
   [data-slot='dropdown-menu-content'][data-state='open'] {

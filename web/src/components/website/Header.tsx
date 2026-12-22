@@ -11,6 +11,7 @@ import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { Bild, bildAttribute } from './Bild';
 import { KopfMenues } from './kopf/KopfMenues';
 import { Himmel } from './ornament/Himmel';
+import { Tuerfluegel } from './ornament/Tuerfluegel';
 import { MobilMenue } from './kopf/MobilMenue';
 import { Sprachwahl, type SprachEintrag } from './kopf/Sprachwahl';
 import { ladeKopfMenue } from '@/server/queries/menues';
@@ -188,7 +189,12 @@ export async function Header({
             sprache={sprachAktuell}
             sprachen={sprachen}
             vorabladen={vorabladen}
-            schmuck={<Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-72" />}
+            schmuck={
+              <>
+                <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-72" />
+                <Tuerfluegel />
+              </>
+            }
             texte={{
               menue: t('menue'),
               menueOeffnen: t('menueOeffnen'),

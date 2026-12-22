@@ -35,7 +35,7 @@ type MobilKonto = {
  * Telefonmenü (unter 1240 px) nach design/Header.dc.html: Schublade von rechts als natives <dialog>.
  * Escape und inerter Seitenkörper kommen vom Browser (modaler Dialog); Tab und Umschalt+Tab laufen im Menü im Kreis
  * (F-18: ohne das verlässt der Fokus nach dem letzten Ziel das Dokument); Schließen gibt den Fokus an den Menü-Knopf
- * zurück. Öffnen (B-03 Schublade, K-07): die Fläche kommt 24 px von rechts, danach treten die vier Gruppen gestaffelt
+ * zurück. Öffnen (B-03, K-07): zwei Türflügel gleiten auseinander, dahinter treten die vier Gruppen gestaffelt
  * auf; Aufklapper mit `tritt-auf`; Schließen ohne Animation. Bereiche sind Überschriften (h3) mit Aufklapp-Knopf.
  * Mit `konto` (Konto-Seiten) steht oben eine Kontokarte („Angemeldet als …“, Mein Bereich, Abmelden) statt „Anmelden“ unten.
  */
@@ -69,7 +69,7 @@ export function MobilMenue({
   texte: Texte;
   /** false im Lernbereich: Die Website liegt dort in einem anderen Wurzel-Layout – Vorabladen brächte nur Anfragen */
   vorabladen?: boolean;
-  /** Fliesenhimmel am unteren Rand, vom Server gerendert (kein Client-Code) */
+  /** Fliesenhimmel am unteren Rand und Türflügel, vom Server gerendert (kein Client-Code) */
   schmuck?: ReactNode;
 }) {
   const prefetch = vorabladen ? undefined : false;
