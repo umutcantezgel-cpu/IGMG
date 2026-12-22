@@ -61,7 +61,7 @@ export default async function Quellen() {
         {text ? <p className="max-w-einleitung text-18 text-tinte-2">{text}</p> : null}
         <ul className="grid raster-karten gap-4">
           {eintraege.map((e) => (
-            <li key={e.id} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+            <li key={e.id} className="flex flex-col gap-2 p-5 flaeche">
               <h3 lang="en" dir="ltr" className="self-start text-24 leading-ueberschrift">
                 {e.name}
               </h3>
@@ -87,7 +87,7 @@ export default async function Quellen() {
           ))}
         </ul>
         {lizenzen.map((l) => (
-          <details key={l} className="rounded-lg border border-linie bg-weiss">
+          <details key={l} className="flaeche">
             <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 font-bold">
               {t('quellen.lizenztext', { name: LIZENZ_NAME[l] })}
             </summary>
@@ -107,7 +107,7 @@ export default async function Quellen() {
       <p className="max-w-einleitung text-18 text-tinte-2">{text}</p>
       <ul className="grid raster-karten gap-4">
         {DATEN.filter((d) => d.gruppe === gruppe).map((d) => (
-          <li key={d.id} id={`quelle-${d.id}`} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+          <li key={d.id} id={`quelle-${d.id}`} className="flex flex-col gap-2 p-5 flaeche">
             <h3 lang="en" dir="ltr" className="self-start text-24 leading-ueberschrift">
               {d.name}
             </h3>
@@ -222,7 +222,7 @@ export default async function Quellen() {
             {mitStimme.map((sprache) => {
               const s = STIMMEN[sprache]!;
               return (
-                <li key={s.id} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+                <li key={s.id} className="flex flex-col gap-2 p-5 flaeche">
                   <p className="self-start rounded-pill bg-sand px-3 py-0.5 text-16 font-bold text-tinte-2">
                     {t('sprachausgabe.synthetisch')}
                   </p>
@@ -282,7 +282,7 @@ export default async function Quellen() {
             </p>
           ) : null}
           {[...new Set(mitStimme.map((x) => STIMMEN[x]!.modellLizenz))].map((l) => (
-            <details key={l} className="rounded-lg border border-linie bg-weiss">
+            <details key={l} className="flaeche">
               <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 font-bold">
                 {t('quellen.lizenztext', { name: LIZENZ_NAME[l] })}
               </summary>

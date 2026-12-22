@@ -35,6 +35,7 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/wiederholen`}>
       <Seitenkopf
+        klein
         zurueck={{ adresse: lernAdresse(ui, kurs), text: kursTitel(ui, kurs) }}
         titel={t('wiederholen.titel')}
         einleitung={t('wiederholen.text')}

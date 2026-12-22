@@ -80,13 +80,13 @@ export async function Rahmen({
           lernbereich={{ sprache: ui, sprachen, anmeldenHref: konten ? lernAdresse(ui, 'anmelden') : undefined }}
         />
       </div>
-      <nav aria-label={t('rahmen.navigation')} className="bg-gruen-950 text-weiss">
+      <nav aria-label={t('rahmen.navigation')} className="border-t border-licht-text/25 bg-licht-1 text-licht-text">
         <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-6 px-2 md:px-8">
           <a
             href={lernAdresse(ui)}
-            className="hidden min-h-14 shrink-0 items-center gap-2 font-display text-20 font-semibold text-weiss no-underline outline-weiss hover:text-gruen-100 md:inline-flex"
+            className="hidden min-h-14 shrink-0 items-center gap-2 font-display text-24 font-bold text-licht-text no-underline outline-licht-text hover:text-licht-text md:inline-flex"
           >
-            <LernStern className="size-6 shrink-0 text-gruen-100" />
+            <LernStern className="size-7 shrink-0 text-licht-glanz" />
             {t('rahmen.bereich')}
           </a>
           {/* Telefon: drei beschriftete Reiter und das Zahnrad (ohne sichtbaren Text – vier Wörter passen nicht in 390 px) */}
@@ -99,7 +99,7 @@ export async function Rahmen({
                   <a
                     href={lernAdresse(ui, p)}
                     aria-current={hier ? 'page' : undefined}
-                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-b-3 text-16 font-bold no-underline outline-weiss md:my-1.5 md:min-h-11 md:flex-row md:gap-2 md:rounded-md md:border-b-0 md:px-3 ${zahnrad ? 'min-w-14 px-3' : 'px-1'} ${hier ? 'border-weiss text-weiss md:bg-weiss md:text-gruen-950 md:hover:text-gruen-950' : 'border-transparent text-gruen-50 hover:text-weiss md:hover:bg-gruen-800'}`}
+                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-b-3 text-16 font-bold no-underline -outline-offset-4 outline-licht-text md:my-1.5 md:min-h-11 md:flex-row md:gap-2 md:rounded-pill md:border-b-0 md:px-4 ${zahnrad ? 'min-w-14 px-3' : 'px-1'} ${hier ? 'border-licht-text text-licht-text hover:text-licht-text md:bg-licht-text md:text-licht-1 md:hover:text-licht-1' : 'border-transparent text-licht-text hover:text-licht-text md:hover:bg-licht-text/15'}`}
                   >
                     <Zeichen
                       aria-hidden
@@ -113,11 +113,11 @@ export async function Rahmen({
           </ul>
         </div>
       </nav>
-      <main id="inhalt" tabIndex={-1} className="mx-auto w-full max-w-(--container-inhalt) px-4 py-8 focus:outline-none md:px-8 md:py-12">
+      <main id="inhalt" tabIndex={-1} className="raster-lernseite pb-abschnitt focus:outline-none">
         {children}
       </main>
-      <section aria-label={t('rahmen.hinweisband')} className="border-t border-linie bg-sand">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 px-4 py-6 md:px-8">
+      <section aria-label={t('rahmen.hinweisband')} className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+        <div className="flex flex-col gap-4 border-t-2 border-tinte py-6">
           <p className="max-w-einleitung text-16 text-tinte-2">{t('rahmen.geraet')}</p>
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
             <nav aria-label={t('rahmen.sprachwahl')}>
@@ -130,7 +130,7 @@ export async function Rahmen({
                       lang={s}
                       dir={richtung(s)}
                       aria-current={s === ui ? 'page' : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold no-underline hover:bg-weiss ${s === ui ? 'bg-weiss text-tinte' : ''}`}
+                      className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold no-underline hover:bg-gruen-100 ${s === ui ? 'bg-gruen-950 text-weiss hover:bg-gruen-950 hover:text-weiss' : ''}`}
                     >
                       {lernTexte(s)('sprache.eigenname')}
                     </a>

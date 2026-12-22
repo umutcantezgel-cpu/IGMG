@@ -37,7 +37,7 @@ export default async function Einstellungen() {
     <Rahmen ui={ui} bereich="einstellungen" pfad="einstellungen">
       <Seitenkopf titel={t('einstellungen.titel')} einleitung={t('einstellungen.einleitung')} />
       <div className="flex max-w-(--container-lesen) flex-col gap-6">
-        <section aria-labelledby="oberflaeche" className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+        <section aria-labelledby="oberflaeche" className="flex flex-col gap-2 p-5 flaeche">
           <h2 id="oberflaeche" className="text-24">
             {t('einstellungen.oberflaeche')}
           </h2>

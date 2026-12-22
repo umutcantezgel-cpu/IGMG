@@ -94,7 +94,7 @@ export function Wahlgruppe({
               >
                 <span
                   aria-hidden
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-rand text-16 font-bold"
+                  className="inline-flex size-9 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
                 >
                   {zahl(pos + 1, sprache, ziffern)}
                 </span>

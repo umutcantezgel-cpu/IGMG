@@ -66,16 +66,16 @@ export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: Fortsc
   ] as const;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-12">
       <section aria-labelledby="fortschritt-bisher" className="flex flex-col gap-3">
-        <h2 id="fortschritt-bisher" className="text-24">
+        <h2 id="fortschritt-bisher" className="text-display-2 font-bold">
           {t.bisher}
         </h2>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
           {kennzahlen.map(([name, wert]) => (
-            <div key={name} className="flex flex-col-reverse gap-1 rounded-md bg-sand p-4">
-              <dt className="text-16 text-tinte-2">{name}</dt>
-              <dd className="font-display text-display-2 tabular-nums">{zahl(wert, ui, ziffern)}</dd>
+            <div key={name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-4">
+              <dt className="text-18 font-bold">{name}</dt>
+              <dd className="zeit text-anzeige-96 leading-none">{zahl(wert, ui, ziffern)}</dd>
             </div>
           ))}
         </dl>
@@ -91,12 +91,11 @@ export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: Fortsc
           ziffern={ziffern}
           wiedereinstieg={stand.serie.wiedereinstieg}
           pausetage={stand.serie.pausetage}
-          flaeche="bg-sand"
         />
       ) : null}
 
       <section aria-labelledby="fortschritt-abzeichen" className="flex flex-col gap-3">
-        <h2 id="fortschritt-abzeichen" className="text-24">
+        <h2 id="fortschritt-abzeichen" className="text-display-2 font-bold">
           {texte.abzeichen.titel}
         </h2>
         <p className="text-16 text-tinte-2">{texte.abzeichen.hinweis}</p>
@@ -112,11 +111,11 @@ export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: Fortsc
           <p className="text-16">{texte.abzeichen.keine}</p>
         )}
         {offen.length ? (
-          <details className="rounded-md border border-linie">
-            <summary className="flex min-h-11 cursor-pointer items-center px-4 font-bold">
+          <details className="border-y-2 border-tinte">
+            <summary className="flex min-h-14 cursor-pointer items-center text-20 font-bold">
               {formatiere(texte.abzeichen.weitere, { n: offen.length }, ui, ziffern)}
             </summary>
-            <div className="flex flex-col gap-4 px-4 pb-4">
+            <div className="flex flex-col gap-6 pt-2 pb-6">
               <p className="text-16 text-tinte-2">{texte.abzeichen.weitereText}</p>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
                 {offen.map((a) => (

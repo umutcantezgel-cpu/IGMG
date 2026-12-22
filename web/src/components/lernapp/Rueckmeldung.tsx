@@ -78,7 +78,7 @@ function Blatt({
       className={`flex flex-col gap-4 rounded-lg border-2 p-4 transition duration-(--dauer-wechsel) ease-eintritt md:p-6 ${farbe} ${lage}`}
     >
       <div className="flex flex-col gap-2">
-        <p className="flex items-center gap-3 text-20 font-bold">
+        <p className="flex items-center gap-3 font-display text-30 font-bold">
           {angenommen ? <Stern /> : null}
           {texte[auswertung.urteil]}
         </p>

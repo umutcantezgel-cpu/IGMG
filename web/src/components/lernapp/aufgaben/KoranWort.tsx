@@ -39,7 +39,7 @@ export default function KoranWort({
       ui={sprache}
       ziffern={ziffern}
       kopf={
-        <figure className="flex flex-col items-center gap-2 rounded-lg bg-sand px-4 py-6">
+        <figure className="flex flex-col items-center gap-2 px-4 py-6 flaeche">
           <figcaption className="sr-only">{t.wort}</figcaption>
           <p lang="ar" dir="rtl" className="font-quran text-arabisch-1">
             {aufgabe.wort.text}

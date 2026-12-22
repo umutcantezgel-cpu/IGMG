@@ -43,7 +43,7 @@ export default function SchriftWahl({
   return (
     <div className="flex flex-col gap-5">
       {hoeruebung ? (
-        <div className="rounded-lg bg-sand px-4 py-6">
+        <div className="px-4 py-6 flaeche">
           <Abspieler
             hoeren={hoeruebung}
             texte={texte.hoeren}
@@ -55,7 +55,7 @@ export default function SchriftWahl({
           />
         </div>
       ) : aufgabe.vorgabe ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg bg-sand px-4 py-6">
+        <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 flaeche">
           <p className="text-48 font-bold">
             <InhaltText inhalt={aufgabe.vorgabe} />
           </p>

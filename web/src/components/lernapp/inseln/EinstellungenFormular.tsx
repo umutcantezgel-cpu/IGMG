@@ -63,10 +63,7 @@ const DATUM = 'min-h-11 rounded-md border border-rand bg-weiss px-3 text-18';
 
 function Gruppe({ id, titel, text, children }: { id: string; titel: string; text?: string; children: ReactNode }) {
   return (
-    <fieldset
-      aria-describedby={text ? `${id}-text` : undefined}
-      className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5"
-    >
+    <fieldset aria-describedby={text ? `${id}-text` : undefined} className="flex flex-col gap-2 p-5 flaeche">
       <legend className="float-start w-full font-display text-24">{titel}</legend>
       {text ? (
         <p id={`${id}-text`} className="text-16 text-tinte-2">

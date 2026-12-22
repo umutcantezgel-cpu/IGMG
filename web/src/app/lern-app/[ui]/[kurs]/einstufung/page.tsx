@@ -36,6 +36,7 @@ export default async function Einstufung({ params }: PageProps<'/lern-app/[ui]/[
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/einstufung`}>
       <Seitenkopf
+        klein
         zurueck={{ adresse: lernAdresse(ui, kurs), text: kursTitel(ui, kurs) }}
         titel={t('einstufung.titel')}
         einleitung={t('einstufung.text', { anzahl: AUFGABEN })}

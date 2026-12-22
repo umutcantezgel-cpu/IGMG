@@ -34,6 +34,7 @@ export default async function Ueben({ params }: PageProps<'/lern-app/[ui]/[kurs]
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/ueben`}>
       <Seitenkopf
+        klein
         zurueck={{ adresse: lernpfad.adresse, text: kursTitel(ui, kurs) }}
         titel={t('ueben.titel')}
         einleitung={t('ueben.text')}

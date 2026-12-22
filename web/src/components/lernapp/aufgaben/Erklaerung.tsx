@@ -64,7 +64,7 @@ export function Erklaerung({
 }) {
   if (!kopf && !begruendung && !quelle && !strittig) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4">
+    <div className="flex flex-col gap-3 p-4 flaeche">
       {kopf}
       {begruendung ? (
         <p className="text-18">

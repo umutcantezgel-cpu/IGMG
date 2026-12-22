@@ -51,7 +51,7 @@ export default function Schreiben({ aufgabe, weitere, sprache, ziffern, gesperrt
 
   return (
     <div className="flex flex-col gap-5">
-      <section aria-labelledby={`${id}-aufgabe`} className="flex flex-col gap-2 rounded-lg bg-sand p-4 md:p-6">
+      <section aria-labelledby={`${id}-aufgabe`} className="flex flex-col gap-2 p-4 flaeche md:p-6">
         <h3 id={`${id}-aufgabe`} className="text-16 font-bold text-tinte-2">
           {t.aufgabe}
         </h3>

@@ -78,7 +78,7 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
         titel={zweiFaktor ? t('anmelden.zweiFaktorTitel') : t('anmelden.titel')}
         einleitung={zweiFaktor ? t('anmelden.zweiFaktorText') : t('anmelden.einleitung')}
       />
-      <div className="flex max-w-(--container-dialog) flex-col gap-6 rounded-lg border border-linie bg-weiss p-5 md:p-8">
+      <div className="flex max-w-(--container-dialog) flex-col gap-6 p-5 flaeche md:p-8">
         {s.hinweis === 'abgemeldet' ? (
           <LernMeldung id="anmelden-hinweis" art="info">
             {t('anmelden.abgemeldet')}

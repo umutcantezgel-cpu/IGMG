@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { KursKarte } from '@/components/lernapp/KursKarte';
+import { type KursGlasur, KursKarte } from '@/components/lernapp/KursKarte';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { AusgangInsel } from '@/components/lernapp/inseln/AusgangInsel';
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 function Sprachkurse({ ui, richtungen }: { ui: Oberflaeche; richtungen: RichtungId[] }) {
   const t = lernTexte(ui);
   return (
-    <ul className="grid raster-karten gap-4">
+    <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
       {richtungen.map((r) => {
         const { ziel, ausgang } = zerlegeRichtung(r);
         return (
@@ -42,6 +42,7 @@ function Sprachkurse({ ui, richtungen }: { ui: Oberflaeche; richtungen: Richtung
             eigenname={{ text: lernTexte(ziel)('sprache.eigenname'), lang: ziel, dir: richtung(ziel) }}
             text={t(`kurse.fuer.${ausgang}`)}
             stufen={t('kurse.stufen')}
+            glasur={{ de: 'koralle', tr: 'kobalt', ar: 'tuerkis' }[ziel] as KursGlasur}
           />
         );
       })}
@@ -78,27 +79,24 @@ export default async function LernAppStart() {
 
         <section aria-labelledby="sprachen" className="flex flex-col gap-6">
           <div className="flex max-w-einleitung flex-col gap-2">
-            <h2 id="sprachen" className="text-display-2">
+            <h2 id="sprachen" className="text-display-2 font-bold">
               {t('kurse.sprachenTitel')}
             </h2>
-            <p className="text-18 text-pretty text-tinte-2">{t('kurse.sprachenText')}</p>
+            <p className="text-20 text-pretty text-tinte-2">{t('kurse.sprachenText')}</p>
           </div>
           <Sprachkurse ui={ui} richtungen={richtungenAus(ui)} />
-          <div className="flex flex-col gap-3">
-            <h3 className="text-24">{t('kurse.andere')}</h3>
+          <div className="flex flex-col pt-4">
+            <h3 className="pb-4 text-24 font-bold">{t('kurse.andere')}</h3>
             {andere.map((ausgang) => (
-              <details key={ausgang} id={`kurse-aus-${ausgang}`} className="group rounded-lg border border-linie bg-weiss">
-                <summary className="flex min-h-12 cursor-pointer items-center gap-3 px-5 py-3 font-bold">
-                  <ChevronDown
-                    aria-hidden
-                    className="size-5 shrink-0 text-gruen-700 group-open:rotate-180 motion-safe:transition-transform"
-                  />
+              <details key={ausgang} id={`kurse-aus-${ausgang}`} className="group border-t-2 border-tinte last:border-b-2">
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 py-3 text-20 font-bold">
+                  <ChevronDown aria-hidden className="size-6 shrink-0 group-open:rotate-180 motion-safe:transition-transform" />
                   <span lang={ausgang} dir={richtung(ausgang)}>
                     {lernTexte(ausgang)('sprache.eigenname')}
                   </span>
                   <span className="font-normal text-tinte-2">{t(`kurse.fuer.${ausgang}`)}</span>
                 </summary>
-                <div className="px-5 pb-5">
+                <div className="pt-2 pb-6">
                   <Sprachkurse ui={ui} richtungen={richtungenAus(ausgang)} />
                 </div>
               </details>
@@ -109,15 +107,15 @@ export default async function LernAppStart() {
 
         <section aria-labelledby="weitere" className="flex flex-col gap-6">
           <div className="flex max-w-einleitung flex-col gap-2">
-            <h2 id="weitere" className="text-display-2">
+            <h2 id="weitere" className="text-display-2 font-bold">
               {t('kurse.wissenTitel')}
             </h2>
             {/* Vorschau des Wissenskurses (L3-E22): nicht „erst nach zwei Prüfungen“, sondern ungeprüfter Entwurf */}
-            <p className="text-18 text-pretty text-tinte-2">
+            <p className="text-20 text-pretty text-tinte-2">
               {t((await funktionAn('lernapp_wissen_vorschau')) ? 'kurse.wissenTextVorschau' : 'kurse.wissenText')}
             </p>
           </div>
-          <ul className="grid raster-karten gap-4">
+          <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
             <KursKarte
               adresse={lernAdresse(ui, 'islam')}
               titel={t('kurse.islamTitel')}
@@ -128,6 +126,7 @@ export default async function LernAppStart() {
             {kursInOberflaeche('koran', ui) ? (
               <KursKarte
                 adresse={lernAdresse(ui, 'koran')}
+                glasur="tuerkis"
                 titel={t('kurse.koranTitel')}
                 text={t('kurse.koranText')}
                 stufen={t('kurse.eigeneStufen')}

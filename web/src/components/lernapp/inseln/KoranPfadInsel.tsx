@@ -140,11 +140,7 @@ function KoranEinheit({
   }
 
   return (
-    <details
-      className="rounded-lg border border-linie bg-weiss open:border-gruen-700"
-      onToggle={(ev) => oeffnen(ev.currentTarget.open)}
-      data-einheit={e.schluessel}
-    >
+    <details className="flaeche" onToggle={(ev) => oeffnen(ev.currentTarget.open)} data-einheit={e.schluessel}>
       <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 focus-visible:outline-2 focus-visible:outline-gruen-950">
         <span className="text-20 font-bold">
           {f(texte.einheit, { n: e.reihenfolge })}: {thema}

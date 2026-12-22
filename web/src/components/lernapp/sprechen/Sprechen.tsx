@@ -311,7 +311,7 @@ export default function Sprechen({
 
   return (
     <div className="flex flex-col gap-5">
-      <section aria-labelledby={`${id}-ziel`} className="flex flex-col gap-3 rounded-lg bg-sand px-4 py-5">
+      <section aria-labelledby={`${id}-ziel`} className="flex flex-col gap-3 px-4 py-5 flaeche">
         <h3 id={`${id}-ziel`} className="text-16 font-bold text-tinte-2">
           {t.ziel}
         </h3>

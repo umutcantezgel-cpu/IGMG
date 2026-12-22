@@ -53,6 +53,23 @@ const SYMBOL: Record<AbzeichenGruppe, LucideIcon> = {
 const symbolVon = (art: Pick<AbzeichenArt, 'gruppe' | 'wert'>): LucideIcon =>
   art.gruppe === 'erstes' && art.wert === 'sprechen' ? Mic : SYMBOL[art.gruppe];
 
+/** Glasur je Gruppe (ADR 0055); die Form nach Rang bleibt das Kennzeichen, nie die Farbe allein. */
+const GLASUR: Record<AbzeichenGruppe, string> = {
+  stufe: 'text-koralle',
+  lerntage: 'text-kobalt',
+  woerter: 'text-tuerkis',
+  schrift: 'text-koralle',
+  lektionen: 'text-gruen-700',
+  geschichten: 'text-kobalt',
+  wiederholungen: 'text-tuerkis',
+  pruefsteine: 'text-koralle',
+  tagesziel: 'text-gruen-700',
+  erstes: 'text-kobalt',
+  einstufung: 'text-tuerkis',
+  wissen: 'text-gruen-700',
+  gruppe: 'text-kobalt',
+};
+
 /** Name und Bedingung eines Abzeichens in der Oberflächensprache (Zahlen über `{n, number}` bzw. `#`). */
 export function abzeichenText(
   art: Pick<AbzeichenArt, 'gruppe' | 'wert'>,
@@ -74,14 +91,14 @@ function Form({ rang, offen }: { rang: number; offen: boolean }) {
   const aussen = offen
     ? 'fill-weiss stroke-tinte-3'
     : rang >= 4
-      ? 'fill-gruen-700 stroke-gruen-700'
+      ? 'fill-current stroke-current'
       : rang === 3
-        ? 'fill-gruen-100 stroke-gruen-700'
-        : 'fill-gruen-50 stroke-gruen-700';
-  const innen = offen ? 'fill-none stroke-tinte-3' : rang >= 3 ? 'fill-weiss stroke-gruen-700' : 'fill-none stroke-gruen-700';
+        ? 'fill-current/25 stroke-current'
+        : 'fill-weiss stroke-current';
+  const innen = offen ? 'fill-none stroke-tinte-3' : rang >= 3 ? 'fill-weiss stroke-current' : 'fill-none stroke-current';
   return (
     <svg aria-hidden viewBox="1 1 22 22" className="absolute inset-0 size-full overflow-visible">
-      {rang >= 5 && !offen ? KRANZ.map((p) => <circle key={`${p.x},${p.y}`} cx={p.x} cy={p.y} r={0.9} className="fill-gruen-700" />) : null}
+      {rang >= 5 && !offen ? KRANZ.map((p) => <circle key={`${p.x},${p.y}`} cx={p.x} cy={p.y} r={0.9} className="fill-current" />) : null}
       <path d={STERN} className={aussen} strokeWidth={1.25} strokeLinejoin="round" />
       {rang >= 2 ? <path d={STERN} transform={INNEN} className={innen} strokeWidth={1.25} strokeLinejoin="round" /> : null}
     </svg>
@@ -121,18 +138,20 @@ export function Abzeichen({
       className={`flex flex-col items-center gap-2 text-center ${auftritt}`}
       data-abzeichen={art ? `${art.gruppe}-${art.wert}` : undefined}
     >
-      <span className="relative inline-flex size-20 shrink-0 items-center justify-center">
+      <span
+        className={`relative inline-flex size-28 shrink-0 items-center justify-center ${offen || !art ? 'text-gruen-700' : GLASUR[art.gruppe]}`}
+      >
         <Form rang={art?.rang ?? 1} offen={offen} />
         {art
           ? createElement(symbolVon(art), {
               'aria-hidden': true,
               strokeWidth: 2,
-              className: `relative size-7 ${offen ? 'text-tinte-2' : art.rang >= 3 ? 'text-gruen-800' : 'text-gruen-700'}`,
+              className: `relative size-9 ${offen ? 'text-tinte-2' : ''}`,
             })
           : null}
       </span>
       <figcaption className="flex flex-col gap-1">
-        <span className={`text-16 font-bold ${offen ? 'text-tinte-2' : ''}`}>{name}</span>
+        <span className={`text-18 font-bold ${offen ? 'text-tinte-2' : ''}`}>{name}</span>
         {neu && neuText ? <span className="text-16 text-gruen-800">{neuText}</span> : null}
         {text ? <span className="text-16 text-tinte-2">{text}</span> : null}
       </figcaption>

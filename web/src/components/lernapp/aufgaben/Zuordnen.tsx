@@ -42,7 +42,7 @@ export default function Zuordnen({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.frage ? (
-        <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="rounded-lg bg-sand px-4 py-5 text-20 font-bold">
+        <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="px-4 py-5 text-20 font-bold flaeche">
           {aufgabe.frage}
         </p>
       ) : null}

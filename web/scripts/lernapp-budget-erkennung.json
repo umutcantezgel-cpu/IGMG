@@ -5,7 +5,7 @@
   },
   "auswahl": {
     "datei": "src/components/lernapp/aufgaben/Auswahl.tsx",
-    "text": "inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-rand text-16 font-bold"
+    "text": "rounded-md bg-gruen-950 px-4 py-10 text-center text-36 font-bold text-balance text-weiss md:py-14 md:text-48"
   },
   "paare": {
     "datei": "src/components/lernapp/aufgaben/Paare.tsx",
@@ -17,11 +17,11 @@
   },
   "bild_wort": {
     "datei": "src/components/lernapp/aufgaben/BildWort.tsx",
-    "text": "flex flex-col items-center gap-3 rounded-lg bg-sand px-4 py-6"
+    "text": "flex flex-col items-center gap-3 px-4 py-6 flaeche"
   },
   "frei": {
     "datei": "src/components/lernapp/aufgaben/Frei.tsx",
-    "text": "rounded-lg bg-sand px-4 py-5 text-24"
+    "text": "px-4 py-5 text-24 flaeche"
   },
   "luecke": {
     "datei": "src/components/lernapp/aufgaben/Luecke.tsx",
@@ -37,11 +37,11 @@
   },
   "harakat": {
     "datei": "src/components/lernapp/aufgaben/Harakat.tsx",
-    "text": "rounded-lg bg-sand px-4 py-4 text-20"
+    "text": "px-4 py-4 text-20 flaeche"
   },
   "wahr_falsch": {
     "datei": "src/components/lernapp/aufgaben/WahrFalsch.tsx",
-    "text": "flex flex-col gap-2 rounded-lg bg-sand px-4 py-5"
+    "text": "flex flex-col gap-2 px-4 py-5 flaeche"
   },
   "zuordnen": {
     "datei": "src/components/lernapp/aufgaben/Zuordnen.tsx",
@@ -53,15 +53,15 @@
   },
   "fallfrage": {
     "datei": "src/components/lernapp/aufgaben/Fallfrage.tsx",
-    "text": "flex min-w-0 flex-col gap-3 rounded-lg bg-sand px-4 py-5"
+    "text": "flex min-w-0 flex-col gap-3 px-4 py-5 flaeche"
   },
   "koran_wort": {
     "datei": "src/components/lernapp/aufgaben/KoranWort.tsx",
-    "text": "flex flex-col items-center gap-2 rounded-lg bg-sand px-4 py-6"
+    "text": "flex flex-col items-center gap-2 px-4 py-6 flaeche"
   },
   "optionsgruppe": {
     "datei": "src/components/lernapp/aufgaben/Optionsgruppe.tsx",
-    "text": "inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-rand bg-weiss text-16 font-bold"
+    "text": "flex min-h-16 items-center gap-4 rounded-md border-2 px-4 py-3 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 "
   },
   "abspieler": {
     "datei": "src/components/lernapp/aufgaben/Abspieler.tsx",
@@ -89,7 +89,7 @@
   },
   "dialog": {
     "datei": "src/components/lernapp/aufgaben/Dialog.tsx",
-    "text": "flex flex-col gap-2 rounded-lg border border-linie p-4"
+    "text": "flex flex-col gap-2 rounded-lg p-4 "
   },
   "geschichte": {
     "datei": "src/components/lernapp/aufgaben/Geschichte.tsx",
@@ -105,11 +105,11 @@
   },
   "schrift_ar": {
     "datei": "src/components/lernapp/aufgaben/SchriftAr.tsx",
-    "text": "flex justify-center rounded-lg bg-sand px-4 py-2"
+    "text": "flex justify-center px-4 py-2 flaeche"
   },
   "schrift_wahl": {
     "datei": "src/components/lernapp/aufgaben/SchriftWahl.tsx",
-    "text": "flex flex-col items-center justify-center gap-3 rounded-lg bg-sand px-4 py-6"
+    "text": "flex flex-col items-center justify-center gap-3 px-4 py-6 flaeche"
   },
   "sprechen": {
     "datei": "src/components/lernapp/sprechen/Sprechen.tsx",
@@ -121,7 +121,7 @@
   },
   "wahlgruppe": {
     "datei": "src/components/lernapp/aufgaben/Wahlgruppe.tsx",
-    "text": "inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-rand text-16 font-bold"
+    "text": "inline-flex size-9 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
   },
   "anhoeren": {
     "datei": "src/components/lernapp/Anhoeren.tsx",

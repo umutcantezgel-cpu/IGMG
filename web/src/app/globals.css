@@ -569,6 +569,24 @@ html {
 @utility raster-lernleiste {
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
 }
+/* Lern-App: Inhalt in der Mitte, einzelne Bänder (`data-voll`, Kopf im Himmel) über die ganze Breite (Rahmen.tsx) */
+@utility raster-lernseite {
+  --lernseite-rand: 1rem;
+  display: grid;
+  grid-template-columns:
+    [voll-start] minmax(var(--lernseite-rand), 1fr)
+    [inhalt-start] minmax(0, 80rem) [inhalt-end] minmax(var(--lernseite-rand), 1fr) [voll-end];
+  & > * {
+    grid-column: inhalt;
+    min-width: 0;
+  }
+  & > [data-voll] {
+    grid-column: voll;
+  }
+  @media (width >= 48rem) {
+    --lernseite-rand: 2rem;
+  }
+}
 @utility streifen-platzhalter {
   background: repeating-linear-gradient(135deg, var(--color-sand) 0 10px, var(--color-papier) 10px 20px);
 }

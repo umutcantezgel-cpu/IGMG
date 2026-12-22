@@ -32,11 +32,11 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern }: AbschlussInhaltPr
 
   return (
     <div className="flex w-full flex-col gap-4" data-abschluss>
-      <div className="flex items-center gap-4 rounded-md bg-sand p-4">
+      <div className="flex items-center gap-4 border-t-2 border-tinte pt-4">
         {ziel.art === 'kein' ? null : <ZielRing anteil={anteil} />}
         <div className="flex flex-col gap-1">
           <p className="font-bold">{t.tagesziel}</p>
-          <p className="text-18 tabular-nums">
+          <p className="font-display text-24 font-bold tabular-nums">
             {ziel.art === 'kein'
               ? f(t.keinZiel, { xp: tag.xp })
               : tag.erreicht
@@ -54,10 +54,9 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern }: AbschlussInhaltPr
         ziffern={ziffern}
         wiedereinstieg={serie.wiedereinstieg}
         pausetage={serie.pausetage}
-        flaeche="bg-sand"
       />
       {abzeichen.length ? (
-        <section aria-labelledby="abschluss-abzeichen" className="flex flex-col gap-3 rounded-md bg-sand p-4">
+        <section aria-labelledby="abschluss-abzeichen" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
           <h3 id="abschluss-abzeichen" className="font-bold">
             {f(t.neueAbzeichen, { n: abzeichen.length })}
           </h3>

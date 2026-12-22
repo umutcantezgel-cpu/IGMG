@@ -205,7 +205,7 @@ export function UebenInsel({
   if (z.art !== 'bereit') {
     const text = z.art === 'laedt' ? texte.laedt : z.art === 'ohne' ? texte.ohneLektion : texte.nichtVerfuegbar;
     return (
-      <div className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8">
+      <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
         <p className="text-18">{text}</p>
         {z.art === 'laedt' ? null : zurueck}
       </div>
@@ -232,7 +232,7 @@ export function UebenInsel({
   const spieler = (
     <SpielerGrenze
       ersatz={
-        <div className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8">
+        <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
           <p className="text-18">{texte.nichtVerfuegbar}</p>
           {zurueck}
         </div>

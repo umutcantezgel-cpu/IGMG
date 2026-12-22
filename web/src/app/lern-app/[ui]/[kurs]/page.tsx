@@ -72,7 +72,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         einleitung={kursUntertitel(ui, kurs)}
         zusatz={
           ziel ? (
-            <p lang={ziel} dir={richtung(ziel)} className="text-24 text-gruen-800">
+            <p lang={ziel} dir={richtung(ziel)} className="text-30 font-bold">
               {lernTexte(ziel)('sprache.eigenname')}
             </p>
           ) : null
@@ -81,7 +81,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
       <div className="flex flex-col gap-abschnitt-klein">
         {vorschau ? <EntwurfHinweis titel={t('lernpfad.vorschauTitel')} text={t('lernpfad.vorschauText')} kennung="kurs" /> : null}
         {hinweise.length ? (
-          <ul className="flex max-w-einleitung flex-col gap-2 rounded-lg bg-sand p-5">
+          <ul className="flex max-w-einleitung flex-col gap-2 border-y-2 border-tinte py-5">
             {hinweise.map((h) => (
               <li key={h.text} className="flex gap-3 text-18">
                 <LernStern className="mt-1 size-5 shrink-0 text-gruen-700" />
@@ -91,23 +91,17 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
           </ul>
         ) : null}
         {wege.length ? (
-          <ul className="grid raster-karten gap-4">
+          <ul className="grid border-b-2 border-tinte sm:grid-cols-2 sm:gap-x-8">
             {wege.map(({ adresse, titel, text, Zeichen }) => (
-              <li
-                key={adresse}
-                className="group relative flex gap-4 rounded-lg border border-linie bg-weiss p-5 hover:border-gruen-700 hover:bg-gruen-50"
-              >
-                <Zeichen aria-hidden className="mt-1 size-6 shrink-0 text-gruen-700" />
+              <li key={adresse} className="group relative flex gap-4 border-t-2 border-tinte py-5 hover:bg-weiss sm:px-2">
+                <Zeichen aria-hidden className="mt-1 size-7 shrink-0" />
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-24 leading-ueberschrift">
-                    <a
-                      href={adresse}
-                      className="text-tinte no-underline group-hover:text-gruen-800 after:absolute after:inset-0 after:rounded-lg"
-                    >
+                  <h2 className="text-24 leading-ueberschrift font-bold">
+                    <a href={adresse} className="text-tinte no-underline after:absolute after:inset-0 hover:text-tinte">
                       {titel}
                     </a>
                   </h2>
-                  <p className="text-16 text-tinte-2">{text}</p>
+                  <p className="text-pretty text-tinte-2">{text}</p>
                 </div>
               </li>
             ))}
@@ -115,7 +109,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         ) : null}
         {/* Platz für die Stationen (eine Bildschirmhöhe), damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */}
         <section aria-labelledby="lernpfad" className="flex min-h-svh flex-col gap-4">
-          <h2 id="lernpfad" className="text-display-2">
+          <h2 id="lernpfad" className="text-display-2 font-bold">
             {t('lernpfad.einheiten')}
           </h2>
           {kurs === 'koran' && ui !== 'ar' ? (

@@ -89,7 +89,7 @@ export function TippsInsel({ kurs, texte, lernpfad }: { kurs: KursSlug; texte: T
     const text =
       z.art === 'laedt' ? texte.laedt : z.art === 'ohne' ? texte.ohneEinheit : z.art === 'fehlt' ? texte.nichtVerfuegbar : texte.leer;
     return (
-      <div className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8">
+      <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
         <p className="text-18">{text}</p>
         {z.art === 'laedt' ? null : zurueck}
       </div>
@@ -99,12 +99,7 @@ export function TippsInsel({ kurs, texte, lernpfad }: { kurs: KursSlug; texte: T
   return (
     <div className="flex flex-col gap-5">
       {z.paket.tipps.map((t) => (
-        <article
-          key={t.schluessel}
-          lang={sprache}
-          dir={richtung(sprache)}
-          className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-8"
-        >
+        <article key={t.schluessel} lang={sprache} dir={richtung(sprache)} className="flex flex-col gap-3 p-5 flaeche md:p-8">
           {t.titel ? <h2 className="text-30">{t.titel}</h2> : null}
           {zeige(t.inhalt as Knoten, t.schluessel)}
         </article>

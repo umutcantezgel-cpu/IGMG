@@ -45,7 +45,7 @@ export default function Auswahl({
     <fieldset className="flex flex-col gap-5" disabled={gesperrt} aria-describedby={`${id}-tasten`}>
       <legend className="sr-only">{texte.auswahl.optionen}</legend>
       {aufgabe.vorgabe ? (
-        <p className="rounded-lg bg-sand px-4 py-6 text-center text-30 font-bold">
+        <p className="rounded-md bg-gruen-950 px-4 py-10 text-center text-36 font-bold text-balance text-weiss md:py-14 md:text-48">
           <InhaltText inhalt={aufgabe.vorgabe} gross />
         </p>
       ) : null}
@@ -83,7 +83,7 @@ export default function Auswahl({
               >
                 <span
                   aria-hidden
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-rand text-16 font-bold"
+                  className="flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
                 >
                   {zahl(pos + 1, sprache, ziffern)}
                 </span>

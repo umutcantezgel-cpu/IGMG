@@ -270,18 +270,15 @@ export function Spieler({
   if (s.phase === 'fertig' || !a) {
     const z = zusammenfassung(s);
     return (
-      <section
-        aria-labelledby={`${id}-fertig`}
-        className="flex flex-col items-start gap-5 rounded-lg border border-linie bg-weiss p-6 shadow-s1 md:p-10"
-      >
+      <section aria-labelledby={`${id}-fertig`} className="mx-auto flex w-full max-w-4xl flex-col items-start gap-6">
         {z.gesamt ? <AbschlussRing /> : null}
-        <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-2 outline-none">
+        <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-2 font-bold outline-none">
           {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
         </h2>
         {z.gesamt ? (
           <>
             <p className="text-20">{f(texte.spieler.fertigText, { richtig: z.richtig, gesamt: z.gesamt })}</p>
-            <p className="text-24 font-bold text-gruen-800">{f(texte.spieler.xp, { n: z.xp })}</p>
+            <p className="zeit text-48">{f(texte.spieler.xp, { n: z.xp })}</p>
           </>
         ) : null}
         {z.gesamt && abschluss && texte.abschluss ? (
@@ -305,11 +302,16 @@ export function Spieler({
   const nurWeiter = ohneAudio || nurWeiterBei === s.pos;
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="flex flex-col gap-5">
-      <Fortschrittsleiste anteil={fortschritt(s)} beschriftung={texte.spieler.fortschritt} wertText={stand} />
-      <p className="text-16 font-bold text-gruen-800">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
+    <section aria-labelledby={`${id}-titel`} className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+      <Fortschrittsleiste
+        anteil={fortschritt(s)}
+        beschriftung={texte.spieler.fortschritt}
+        wertText={stand}
+        fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
+      />
+      <p className="text-18 font-bold text-tinte-2">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
       <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-col gap-5">
-        <h2 id={`${id}-titel`} ref={titel} tabIndex={-1} className="text-24 font-bold outline-none">
+        <h2 id={`${id}-titel`} ref={titel} tabIndex={-1} className="text-30 font-bold text-balance outline-none">
           {anweisung(aufgabe, texte)}
         </h2>
         <Ladegrenze

@@ -73,12 +73,7 @@ export default function Reihenfolge({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.frage ? (
-        <p
-          id={`${id}-frage`}
-          lang={aufgabe.sprache}
-          dir={richtung(aufgabe.sprache)}
-          className="rounded-lg bg-sand px-4 py-5 text-20 font-bold"
-        >
+        <p id={`${id}-frage`} lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="px-4 py-5 text-20 font-bold flaeche">
           {aufgabe.frage}
         </p>
       ) : null}
@@ -99,7 +94,10 @@ export default function Reihenfolge({
               onKeyDown={(e) => taste(e, pos)}
               className={`flex items-center gap-3 rounded-lg border-2 bg-weiss p-3 ${zustand}`}
             >
-              <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm bg-sand text-16 font-bold">
+              <span
+                aria-hidden
+                className="inline-flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
+              >
                 {zahl(pos + 1, sprache, ziffern)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">

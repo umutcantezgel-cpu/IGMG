@@ -116,7 +116,7 @@ export default function Wortbank({
     <div className="flex flex-col gap-5">
       {/* ohne Vorgabe nur bei `satzbau` (Satzbau.tsx nutzt diese Bedienung) */}
       {aufgabe.vorgabe ? (
-        <p className="rounded-lg bg-sand px-4 py-4 text-24">
+        <p className="px-4 py-4 text-24 flaeche">
           <InhaltText inhalt={aufgabe.vorgabe} />
         </p>
       ) : null}

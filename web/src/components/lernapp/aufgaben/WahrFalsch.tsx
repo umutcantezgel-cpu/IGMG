@@ -44,7 +44,7 @@ export default function WahrFalsch({
         ui={sprache}
         ziffern={ziffern}
         kopf={
-          <div className="flex flex-col gap-2 rounded-lg bg-sand px-4 py-5">
+          <div className="flex flex-col gap-2 px-4 py-5 flaeche">
             <p className="text-16 font-bold text-tinte-2">{t.aussage}</p>
             <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-24">
               {aufgabe.aussage}

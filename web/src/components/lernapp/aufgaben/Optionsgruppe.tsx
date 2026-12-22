@@ -115,11 +115,11 @@ export function Optionsgruppe({
                   className="peer sr-only"
                 />
                 <span
-                  className={`flex min-h-14 items-center gap-3 rounded-lg border-2 px-4 py-2 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 ${gross ? 'text-30' : 'text-20'} ${zustand}`}
+                  className={`flex min-h-16 items-center gap-4 rounded-md border-2 px-4 py-3 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 ${gross ? 'text-30' : 'text-20'} ${zustand}`}
                 >
                   <span
                     aria-hidden
-                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-rand bg-weiss text-16 font-bold"
+                    className="inline-flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
                   >
                     {zahl(pos + 1, ui, ziffern)}
                   </span>

@@ -161,7 +161,7 @@ export default function LesenFragen({
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby={`${id}-text`} className="flex flex-col gap-3 rounded-lg bg-sand p-4 md:p-6">
+      <section aria-labelledby={`${id}-text`} className="flex flex-col gap-3 p-4 flaeche md:p-6">
         <h3 id={`${id}-text`} ref={textKopf} tabIndex={-1} className="text-20 font-bold outline-none">
           {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.lesenFragen.text}
         </h3>

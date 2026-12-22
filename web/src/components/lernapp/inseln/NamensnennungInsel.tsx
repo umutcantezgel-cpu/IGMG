@@ -60,7 +60,7 @@ function EinheitAbschnitt({ ui, e, kurs, texte }: { ui: Oberflaeche; e: Einheit;
   const [offen, setOffen] = useState(false);
   const thema = themaVon(e.paket.einheit, ui, e.paket.ausgangssprache);
   return (
-    <details className="rounded-lg border border-linie bg-weiss" onToggle={(x) => setOffen(x.currentTarget.open)}>
+    <details className="flaeche" onToggle={(x) => setOffen(x.currentTarget.open)}>
       <summary className="flex min-h-12 cursor-pointer flex-col justify-center gap-1 px-5 py-3">
         <span className="font-bold">
           {kurs}

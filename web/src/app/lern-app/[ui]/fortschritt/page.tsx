@@ -25,7 +25,7 @@ export default async function Fortschritt() {
   return (
     <Rahmen ui={ui} bereich="fortschritt" pfad="fortschritt">
       <Seitenkopf titel={t('fortschritt.titel')} einleitung={t('fortschritt.einleitung')} />
-      <section id="fortschritt-stand" aria-label={t('fortschritt.titel')} className="rounded-lg border border-linie bg-weiss p-5 md:p-8">
+      <section id="fortschritt-stand" aria-label={t('fortschritt.titel')}>
         <FortschrittInsel
           ui={ui}
           texte={{

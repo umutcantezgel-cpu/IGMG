@@ -42,7 +42,7 @@ export default function Harakat({
       beschreibung={(i) => beschreibe(aufgabe.optionen[i]?.text ?? '', t.zeichen)}
       kopf={
         v ? (
-          <p className="rounded-lg bg-sand px-4 py-4 text-20">
+          <p className="px-4 py-4 text-20 flaeche">
             {t.bedeutung}{' '}
             <bdi lang={v.sprache} dir={richtung(v.sprache)} className="font-bold">
               {v.text}

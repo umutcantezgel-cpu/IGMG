@@ -31,6 +31,9 @@ function schonGefuellt(tag: string): boolean {
   }
 }
 
+/** Glasur je Tag: Die Woche ist eine Reihe verschiedenfarbiger Fliesen (ADR 0055). */
+const GLASUR = ['fill-kobalt', 'fill-gold', 'fill-tuerkis', 'fill-koralle', 'fill-gruen-700'];
+
 /**
  * Serie „Lerntage in Folge“ als Wochenband (ADR 0043 Nr. 3, B-33; Muster `Wochenband.tsx` der Website): sieben Achtsterne
  * von Montag bis Sonntag. Gelernt = gefüllt, Pause und Ruhezeit = Linie (sie tragen die Serie), heute noch offen = Linie
@@ -48,7 +51,6 @@ export function Serie({
   ziffern,
   wiedereinstieg = false,
   pausetage,
-  flaeche = 'bg-weiss',
 }: {
   laenge: number;
   woche: readonly WochenTag[];
@@ -61,8 +63,6 @@ export function Serie({
   wiedereinstieg?: boolean;
   /** automatische Pausetage je Woche (Hinweis unter dem Band) */
   pausetage?: number;
-  /** Hintergrund (Token-Klasse), z. B. `bg-sand` im Abschluss */
-  flaeche?: 'bg-weiss' | 'bg-sand';
 }) {
   const heuteGelernt = woche.some((t) => t.tag === heute && t.art === 'gelernt');
   // nur im Browser eingehängt (der Server kennt den Stand des Geräts nicht): gleich beim ersten Zeichnen entscheiden
@@ -88,29 +88,23 @@ export function Serie({
             : null;
 
   return (
-    <div className={`flex flex-col gap-3 rounded-md p-4 ${flaeche}`}>
+    <div className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
       <p className="font-bold">{texte.titel}</p>
       {wiedereinstieg ? <p className="text-16 font-bold text-gruen-800">{texte.wiedereinstieg}</p> : null}
-      <p className="text-18">{formatiere(texte.laenge, { n: laenge }, ui, ziffern)}</p>
-      <ol aria-label={texte.woche} className="grid grid-cols-7 gap-1">
-        {woche.map((t) => {
+      <p className="font-display text-30 leading-tight font-bold">{formatiere(texte.laenge, { n: laenge }, ui, ziffern)}</p>
+      <ol aria-label={texte.woche} className="grid max-w-140 grid-cols-7 gap-1 md:gap-3">
+        {woche.map((t, i) => {
           const name = tagName.format(new Date(`${t.tag}T00:00:00Z`));
           const text = zustand(t);
           const gefuellt = t.art === 'gelernt';
           const animiert = gefuellt && t.tag === heute && fuellen;
           const linie =
-            t.art === 'heute'
-              ? 'stroke-gruen-700'
-              : t.art === 'zukunft'
-                ? 'stroke-linie'
-                : gefuellt
-                  ? 'stroke-gruen-700'
-                  : 'stroke-tinte-3';
+            t.art === 'heute' ? 'stroke-gruen-700' : t.art === 'zukunft' ? 'stroke-linie' : gefuellt ? 'stroke-none' : 'stroke-tinte-3';
           return (
             <li key={t.tag} className="flex flex-col items-center gap-1 text-16">
-              <svg aria-hidden viewBox="2.5 2.5 19 19" className="size-8 overflow-visible">
+              <svg aria-hidden viewBox="2.5 2.5 19 19" className="size-10 overflow-visible md:size-14">
                 <path d={STERN} className={`fill-weiss ${linie}`} strokeWidth={1.5} strokeLinejoin="round" />
-                {gefuellt ? <path d={STERN} className={`fill-gruen-700 ${animiert ? 'stern-fuellt' : ''}`} /> : null}
+                {gefuellt ? <path d={STERN} className={`${GLASUR[i % GLASUR.length]} ${animiert ? 'stern-fuellt' : ''}`} /> : null}
               </svg>
               <span aria-hidden className={t.tag === heute ? 'font-bold' : 'text-tinte-2'}>
                 {name}

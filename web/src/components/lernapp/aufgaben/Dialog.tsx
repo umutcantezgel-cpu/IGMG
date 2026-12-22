@@ -36,7 +36,7 @@ export default function Dialog({
         {aufgabe.verlauf.map((z, i) => (
           <li
             key={i}
-            className={`flex flex-col gap-2 rounded-lg border border-linie p-4 ${z.sprecher === 'a' ? 'me-6 bg-sand md:me-16' : 'ms-6 bg-weiss md:ms-16'}`}
+            className={`flex flex-col gap-2 rounded-lg p-4 ${z.sprecher === 'a' ? 'me-6 rounded-es-none bg-gruen-100 md:me-16' : 'ms-6 rounded-ee-none bg-weiss md:ms-16'}`}
           >
             <span className="text-16 font-bold text-tinte-2">{person(z.sprecher)}</span>
             <span className="text-20">

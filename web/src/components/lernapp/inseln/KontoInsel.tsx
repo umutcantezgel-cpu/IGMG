@@ -186,7 +186,7 @@ export function KontoInsel({
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/einstellungen?konto=${RUECKKEHR}`)}`;
 
   return (
-    <section aria-labelledby="konto" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5">
+    <section aria-labelledby="konto" className="flex flex-col gap-3 p-5 flaeche">
       <h2 id="konto" className="text-24">
         {texte.titel}
       </h2>

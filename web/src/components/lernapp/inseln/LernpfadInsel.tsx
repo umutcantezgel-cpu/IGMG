@@ -328,17 +328,17 @@ export function LernpfadStufen({
   const { texte, stufenTexte, ui, ziffern } = k;
   const aktuelleStufe = aufgeklappteStufe(liste);
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-12">
       {liste.map((a) => (
-        <section key={a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col gap-4">
+        <section key={a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col gap-6 border-t-2 border-tinte pt-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h3 id={`stufe-${a.stufe}`} className="text-30">
+            <h3 id={`stufe-${a.stufe}`} className="text-36 font-bold">
               {texte.stufe[a.stufe]}
             </h3>
             {fertig.has(a.stufe) ? (
               <p
                 data-stufe-abgeschlossen={a.stufe}
-                className="inline-flex items-center gap-2 rounded-pill bg-gruen-50 px-3 py-1 text-16 font-bold text-gruen-800"
+                className="inline-flex items-center gap-2 rounded-pill bg-gruen-100 px-4 py-1 text-16 font-bold text-tinte"
               >
                 <LernStern className="size-5 shrink-0 text-gruen-700" />
                 {stufenTexte.abgeschlossen}
@@ -486,8 +486,11 @@ function Stationen({ abschnitt, k }: { abschnitt: Abschnitt; k: StationsKontext 
   );
 }
 
+/** Glasur je Einheit, der Reihe nach; ihre geschafften Lektionen tragen dieselbe (ADR 0055). */
+const GLASUR = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-tuerkis text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
+
 /**
- * Eine Station: Nummer am Weg, Karte mit Thema, Fortschritt, Lektionen (falls das Paket auf dem Gerät liegt, sonst
+ * Eine Station: Nummer am Weg als glasierte Fliese, daneben Thema, Fortschritt, Lektionen (falls das Paket auf dem Gerät liegt, sonst
  * „Lektionen zeigen“), Grammatik-Tipps und „Einheit offline speichern“. Die Karte zeichnet sich erst in Sichtweite
  * (`zeichnen-bei-sicht`).
  */
@@ -502,27 +505,26 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
       new Date(`${iso}T00:00:00Z`),
     );
   return (
-    <li className="flex gap-4 md:gap-5" style={{ '--i': i } as CSSProperties}>
-      <div aria-hidden className="flex shrink-0 flex-col items-center pt-2">
-        <span className="lernweg-station relative flex size-14 items-center justify-center text-gruen-700">
-          <LernStern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
-          <span className="relative text-18 font-bold text-weiss">{zahl(s.nummer, ui, ziffern)}</span>
+    <li className="flex gap-4 md:gap-8" style={{ '--i': i } as CSSProperties}>
+      <div aria-hidden className="flex shrink-0 flex-col items-center">
+        <span
+          className={`lernweg-station flex size-14 items-center justify-center font-display text-20 font-bold sternform md:size-20 md:text-30 ${GLASUR[(s.nummer - 1) % GLASUR.length]}`}
+        >
+          {zahl(s.nummer, ui, ziffern)}
         </span>
-        {letzte ? null : (
-          <span className="lernweg-abschnitt -mb-2 min-h-6 w-0.5 flex-1 bg-gruen-700" style={{ '--i': i } as CSSProperties} />
-        )}
+        {letzte ? null : <span className="lernweg-abschnitt min-h-6 w-1 flex-1 bg-tinte" style={{ '--i': i } as CSSProperties} />}
       </div>
-      <div className="min-w-0 flex-1 pb-6">
+      <div className="min-w-0 flex-1 pb-10">
         <section
           aria-labelledby={`einheit-${s.nummer}`}
-          className={`flex flex-col gap-3 rounded-lg border bg-weiss p-5 shadow-s1 zeichnen-bei-sicht ${s.aktuell ? 'border-gruen-700' : 'border-linie'}`}
+          className={`flex flex-col gap-3 zeichnen-bei-sicht ${s.aktuell ? 'p-5 flaeche md:p-7' : 'pt-1 md:pt-3'}`}
           style={{ '--lektionen': s.lektionen?.length ?? 0 } as CSSProperties}
         >
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16 font-bold text-gruen-800">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-18 font-bold">
             <span>{kennung}</span>
-            {s.aktuell ? <span className="rounded-pill bg-gruen-50 px-3 py-0.5">{texte.aktuell}</span> : null}
+            {s.aktuell ? <span className="rounded-pill bg-gruen-950 px-3 py-0.5 text-16 text-weiss">{texte.aktuell}</span> : null}
           </p>
-          <h4 id={`einheit-${s.nummer}`} className="text-24 leading-ueberschrift">
+          <h4 id={`einheit-${s.nummer}`} className="text-30 leading-ueberschrift font-bold text-balance">
             {thema ? (
               <span lang={thema.sprache} dir={richtung(thema.sprache)}>
                 {thema.text}
@@ -531,7 +533,7 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
               kennung
             )}
           </h4>
-          <p className="text-16 text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen })}</p>
+          <p className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen })}</p>
           {s.einheit.hinweis ? <p className="text-16 text-tinte-2">{texte.ungeprueft}</p> : null}
           {s.einheit.vorschau ? (
             // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
@@ -548,12 +550,17 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                 <li key={l.schluessel}>
                   <a
                     href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
-                    className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-3 text-18 font-bold text-tinte underline-offset-4 hover:text-tinte hover:underline"
                   >
                     {l.erledigt ? (
-                      <Check aria-hidden className="size-5 shrink-0 text-gruen-700" />
+                      <span
+                        aria-hidden
+                        className={`flex size-9 shrink-0 items-center justify-center sternform ${GLASUR[(s.nummer - 1) % GLASUR.length]}`}
+                      >
+                        <Check className="size-4" strokeWidth={3} />
+                      </span>
                     ) : (
-                      <LernStern linie className="size-5 shrink-0 text-gruen-700" />
+                      <span aria-hidden className="size-9 shrink-0 bg-gruen-100 sternform" />
                     )}
                     {l.titel ? (
                       <span lang={titelSprache} dir={richtung(titelSprache)}>
@@ -567,14 +574,14 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                   </a>
                   {l.vermerk?.entwurf ? (
                     // Vorschau (L3-E22): ungeprüfter Entwurf statt Prüfvermerk, mit derselben Kennzeichnung je Lektion
-                    <p data-entwurf={l.schluessel} className="ps-7 text-16 text-tinte-2">
+                    <p data-entwurf={l.schluessel} className="ps-12 text-16 text-tinte-2">
                       <strong className="font-bold text-warnung">{texte.entwurfVermerk}</strong>
                       {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
                       {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
                     </p>
                   ) : l.vermerk?.geprueftAm ? (
                     // Wissenskurs: Prüfvermerk ohne Namen und Kennzeichnung je Lektion (KERN 4.0 §2.3, PLAN §6.7 Nr. 7)
-                    <p data-pruefvermerk={l.schluessel} className="ps-7 text-16 text-tinte-2">
+                    <p data-pruefvermerk={l.schluessel} className="ps-12 text-16 text-tinte-2">
                       {formatiere(texte.pruefvermerk, { datum: datum(l.vermerk.geprueftAm) }, ui, ziffern)}
                       {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
                       {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
@@ -582,7 +589,7 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                   ) : null}
                   {l.vermerk?.aussagen.length ? (
                     // Wissenskurs: alle Aussagen der Lektion mit Quellenzeile, auch die ohne Quizfrage (KERN 4.0 §2.3)
-                    <details data-lektionsinhalt={l.schluessel} className="ps-7 text-16">
+                    <details data-lektionsinhalt={l.schluessel} className="ps-12 text-16">
                       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-bold">
                         <ChevronDown aria-hidden className="size-5 shrink-0" />
                         {formatiere(texte.inhalt, { anzahl: l.vermerk.aussagen.length }, ui, ziffern)}

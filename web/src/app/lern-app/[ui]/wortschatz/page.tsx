@@ -23,7 +23,7 @@ export default async function Wortschatz() {
   return (
     <Rahmen ui={ui} bereich="wortschatz" pfad="wortschatz">
       <Seitenkopf titel={t('wortschatz.titel')} einleitung={t('wortschatz.einleitung')} />
-      <section id="wortschatz-stand" aria-label={t('wortschatz.titel')} className="rounded-lg border border-linie bg-weiss p-5 md:p-8">
+      <section id="wortschatz-stand" aria-label={t('wortschatz.titel')}>
         <p className="text-18 text-tinte-2">{t('wortschatz.leer')}</p>
       </section>
     </Rahmen>

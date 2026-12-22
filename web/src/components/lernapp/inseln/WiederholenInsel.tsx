@@ -119,7 +119,7 @@ export function WiederholenInsel({
     </a>
   );
   const kasten = (text: string, mitZurueck: boolean) => (
-    <div className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8">
+    <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
       <p className="text-18 text-tinte-2">{text}</p>
       {mitZurueck ? zurueck : null}
     </div>

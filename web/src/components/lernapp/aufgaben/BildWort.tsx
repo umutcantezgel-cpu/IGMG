@@ -30,7 +30,7 @@ export default function BildWort({
   const b = aufgabe.beschreibung;
   const [vor, nach] = formatiere(t.beschreibung, { text: '\u0000' }, sprache, ziffern).split('\u0000');
   const bild = (
-    <figure aria-labelledby={`${id}-bild`} className="flex flex-col items-center gap-3 rounded-lg bg-sand px-4 py-6">
+    <figure aria-labelledby={`${id}-bild`} className="flex flex-col items-center gap-3 px-4 py-6 flaeche">
       <svg
         aria-hidden
         viewBox="0 0 24 24"

@@ -51,7 +51,7 @@ describe('B-33 Serie (Wochenband)', () => {
     expect(h).toContain('2 Lerntage in Folge');
     expect(h).toContain(`(${de.serie.heute}): ${de.serie.gelernt}`);
     expect(h).toContain(`: ${de.serie.pause}`);
-    expect([...h.matchAll(/fill-gruen-700/g)]).toHaveLength(2);
+    expect([...h.matchAll(/<path [^>]*class="fill-(kobalt|gold|tuerkis|koralle|gruen-700) /g)]).toHaveLength(2);
     expect(h).not.toContain('stern-fuellt');
   });
 

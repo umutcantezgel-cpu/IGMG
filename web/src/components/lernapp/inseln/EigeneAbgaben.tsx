@@ -90,7 +90,7 @@ export function EigeneAbgaben({
   );
 
   return (
-    <section aria-labelledby="schreibabgaben" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5">
+    <section aria-labelledby="schreibabgaben" className="flex flex-col gap-4 p-5 flaeche">
       <h2 id="schreibabgaben" ref={titel} tabIndex={-1} className="flex items-center gap-2 text-24 outline-none">
         <PenLine aria-hidden className="size-6 shrink-0 text-gruen-700" />
         {texte.liste.titel}

@@ -176,7 +176,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
   return (
     <div className="flex max-w-(--container-lesen) flex-col gap-6">
       {lage.art === 'frei' || lage.art === 'laedt' ? (
-        <section className="flex flex-col items-start gap-3 rounded-lg border border-linie bg-weiss p-5">
+        <section className="flex flex-col items-start gap-3 p-5 flaeche">
           <p className="text-16 text-tinte-2">{texte.ladenText}</p>
           <button type="button" disabled={lage.art === 'laedt'} onClick={() => void laden()} className={haupt}>
             <UsersRound aria-hidden className="size-5" />
@@ -184,7 +184,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
           </button>
         </section>
       ) : lage.art === 'anmelden' ? (
-        <section className="flex flex-col items-start gap-3 rounded-lg border border-linie bg-weiss p-5">
+        <section className="flex flex-col items-start gap-3 p-5 flaeche">
           <p className="text-16">{texte.anmeldenText}</p>
           <a href={anmeldeAdresse} className={`${haupt} no-underline hover:text-weiss`}>
             {texte.anmelden}
@@ -196,7 +196,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
             <p className="rounded-md border border-linie bg-sand p-4 text-16">{texte.einwilligung[lage.daten.einwilligung]}</p>
           ) : null}
 
-          <section aria-labelledby="zuweisungen" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5">
+          <section aria-labelledby="zuweisungen" className="flex flex-col gap-3 p-5 flaeche">
             <h2 id="zuweisungen" className="flex items-center gap-2 text-24">
               <BookOpenCheck aria-hidden className="size-6 shrink-0 text-gruen-700" />
               {texte.zuweisungen.titel}
@@ -245,11 +245,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
           {lage.daten.gruppen.length || lage.daten.familien.length ? null : <p className="text-16 text-tinte-2">{texte.keineGruppe}</p>}
 
           {lage.daten.gruppen.map((g) => (
-            <section
-              key={g.id}
-              aria-labelledby={`gruppe-${g.id}`}
-              className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5"
-            >
+            <section key={g.id} aria-labelledby={`gruppe-${g.id}`} className="flex flex-col gap-4 p-5 flaeche">
               <h2 id={`gruppe-${g.id}`} className="flex items-center gap-2 text-24">
                 <UsersRound aria-hidden className="size-6 shrink-0 text-gruen-700" />
                 {g.name}
@@ -266,7 +262,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
           ))}
 
           {lage.daten.familien.map((fa, i) => (
-            <section key={i} aria-labelledby={`familie-${i}`} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+            <section key={i} aria-labelledby={`familie-${i}`} className="flex flex-col gap-2 p-5 flaeche">
               <h2 id={`familie-${i}`} className="text-24">
                 {texte.bestenliste.familie}
               </h2>
@@ -276,7 +272,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
           ))}
 
           {lage.daten.zustimmung ? (
-            <section aria-labelledby="zustimmung" className="flex flex-col items-start gap-3 rounded-lg border border-linie bg-weiss p-5">
+            <section aria-labelledby="zustimmung" className="flex flex-col items-start gap-3 p-5 flaeche">
               <h2 id="zustimmung" className="text-24">
                 {texte.zustimmung.titel}
               </h2>

@@ -131,9 +131,7 @@ export function EinstufungInsel({
       {lernpfad.text}
     </a>
   );
-  const kasten = (inhalt: ReactNode) => (
-    <div className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8">{inhalt}</div>
-  );
+  const kasten = (inhalt: ReactNode) => <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">{inhalt}</div>;
   if (z.art === 'laedt') return kasten(<p className="text-18 text-tinte-2">{texte.laedt}</p>);
   if (z.art === 'bald')
     return kasten(
