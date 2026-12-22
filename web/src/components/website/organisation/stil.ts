@@ -1,4 +1,5 @@
 import { BookOpen, GraduationCap, Heart, Monitor, Palette, Pencil, Target, Users, type LucideIcon } from 'lucide-react';
+import type { FliesenTon } from '@/components/website/ornament/Fliese';
 import { LOGOS } from '@/components/website/navigation';
 import type { OrganisationSlug } from '@/i18n/routing';
 import type { AktivitaetSymbol } from '@/lib/validierung/seiteninhalte/organisation';
@@ -22,45 +23,47 @@ export const SLUG: Record<Kuerzel, OrganisationSlug> = {
 
 /**
  * Farben nur über Tokens aus globals.css (org-<k>, org-<k>-text, org-<k>-toenung). Die Klassen stehen hier
- * vollständig ausgeschrieben, damit Tailwind sie beim Bau findet.
+ * vollständig ausgeschrieben, damit Tailwind sie beim Bau findet. `voll` ist die satte Fläche mit weißer Schrift; für GT
+ * und AT der tiefere Ton: Weiß auf `org-gt` erreicht nur 4:1, Gold auf `org-at` nur 2,6:1. `ton` wählt die Fliese der Organisation.
  */
-export const STIL: Record<Kuerzel, { akzent: string; band: string; tint: string; ink: string; deko: string; logo: string }> = {
+export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string; ink: string; ton: FliesenTon; logo: string }> = {
   at: {
     akzent: 'border-org-at',
-    band: 'bg-org-at',
+    voll: 'bg-org-at-text text-weiss',
     tint: 'bg-org-at-toenung',
     ink: 'text-org-at-text',
-    deko: 'decoration-org-at',
+    ton: 'gruen',
     logo: LOGOS.at,
   },
   kt: {
     akzent: 'border-org-kt',
-    band: 'bg-org-kt',
+    voll: 'bg-org-kt text-weiss',
     tint: 'bg-org-kt-toenung',
     ink: 'text-org-kt-text',
-    deko: 'decoration-org-kt',
+    ton: 'kt',
     logo: LOGOS.kt,
   },
   gt: {
-    akzent: 'border-org-gt',
-    band: 'bg-org-gt',
+    akzent: 'border-org-gt-text',
+    voll: 'bg-org-gt-text text-weiss',
     tint: 'bg-org-gt-toenung',
     ink: 'text-org-gt-text',
-    deko: 'decoration-org-gt',
+    ton: 'gt',
     logo: LOGOS.gt,
   },
   kgt: {
     akzent: 'border-org-kgt',
-    band: 'bg-org-kgt',
+    voll: 'bg-org-kgt text-weiss',
     tint: 'bg-org-kgt-toenung',
     ink: 'text-org-kgt-text',
-    deko: 'decoration-org-kgt',
+    ton: 'kgt',
     logo: LOGOS.kgt,
   },
 };
 
-/** Textlink in den Listen („Alle Veranstaltungen anzeigen“, „Alle Neuigkeiten anzeigen“), Klickziel 48 px (K-11). */
-export const MEHR_LINK = 'inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4';
+/** Textlink unter Listen („Alle Veranstaltungen anzeigen“); Farbe von der Fläche, Klickziel 48 px (K-11). */
+export const MEHR_LINK =
+  'inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-current underline decoration-2 underline-offset-6 outline-current hover:text-current hover:decoration-4';
 
 /** Lucide-Symbole der Aktivitätskarten (Symbolnamen aus dem Seiteninhalt). */
 export const SYMBOL: Record<AktivitaetSymbol, LucideIcon> = {

@@ -57,17 +57,9 @@ export async function DachverbandKarte({
   const Ueberschrift = stufe;
   const dunkel = ton === 'dunkel';
   return (
-    <article
-      className={cn(
-        'flex h-full flex-col gap-3',
-        rahmen ? 'rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6' : 'px-5 py-4 md:px-6',
-        className,
-      )}
-    >
+    <article className={cn('flex h-full flex-col gap-3', rahmen ? 'rounded-lg bg-sand p-5 md:p-6' : 'px-5 py-4 md:px-6', className)}>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
-        <span className={cn('inline-flex font-bold', dunkel ? 'text-gold' : 'rounded-pill bg-gruen-50 px-3 py-0.5 text-gruen-800')}>
-          {t(`arten.${eintrag.art}`)}
-        </span>
+        <span className={cn('inline-flex font-bold', dunkel ? 'text-gold' : 'text-gruen-800')}>{t(`arten.${eintrag.art}`)}</span>
         <time dateTime={eintrag.datum} className={dunkel ? 'text-gruen-100' : 'text-tinte-2'}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
@@ -93,7 +85,7 @@ export async function DachverbandKarte({
         hrefLang={link.zielSprache}
         rel="noopener noreferrer"
         aria-label={`${sichtbar}: ${titel.text}`}
-        className={cn(EXTERN_LINK, 'mt-auto', dunkel && 'text-weiss decoration-gold outline-weiss hover:text-gold')}
+        className={cn(EXTERN_LINK, rahmen && 'mt-auto', dunkel && 'text-weiss decoration-gold outline-weiss hover:text-gold')}
       >
         <span>{lesen}</span>
         {zielHinweis ? <span className={cn('font-normal', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{zielHinweis}</span> : null}

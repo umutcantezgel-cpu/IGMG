@@ -1,7 +1,6 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
-import { Stern8 } from '@/components/website/Icons';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -49,14 +48,17 @@ export async function DachverbandAbschnitt(props: Variante) {
     if (!liste.length) return null;
     const id = `${props.kuerzel}-dachverband`;
     return (
-      <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4 border-t border-linie pt-6">
-        <h3 id={id} className="font-text text-20 leading-snug font-bold tracking-normal">
+      <section
+        aria-labelledby={id}
+        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 pb-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+      >
+        <h3 id={id} className="text-30 leading-tight font-bold text-balance md:text-36">
           {t('abschnitt.organisationTitel')}
         </h3>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className={cn('grid gap-x-12 border-b-2 border-tinte', liste.length > 1 && 'md:grid-cols-2')}>
           {liste.slice(0, 4).map((e) => (
-            <li key={e.schluessel} className="min-w-0">
-              <DachverbandKarte eintrag={e} sprache={sprache} stufe="h4" />
+            <li key={e.schluessel} className="min-w-0 border-t-2 border-tinte">
+              <DachverbandKarte eintrag={e} sprache={sprache} stufe="h4" rahmen={false} className="px-0 py-6 md:px-0" />
             </li>
           ))}
         </ul>
@@ -74,16 +76,15 @@ export async function DachverbandAbschnitt(props: Variante) {
     return (
       <section aria-labelledby="dachverband-titel" className="mb-10 flex flex-col gap-5 md:mb-14">
         <div className="flex flex-col gap-2">
-          <h2 id="dachverband-titel" className="flex items-center gap-3 text-display-2">
-            <Stern8 className="size-6 shrink-0 text-gruen-800" />
+          <h2 id="dachverband-titel" className="text-display-2 font-bold text-balance">
             {t('abschnitt.kennung')}
           </h2>
-          <p className="max-w-text text-18 text-pretty text-tinte-2">{t('abschnitt.nachrichtenText')}</p>
+          <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('abschnitt.nachrichtenText')}</p>
         </div>
-        <ul className="grid min-w-0 overflow-hidden rounded-lg border border-linie bg-weiss shadow-s1">
+        <ul className="grid min-w-0 gap-x-12 border-b-2 border-tinte lg:grid-cols-2">
           {liste.map((e) => (
-            <li key={e.schluessel} className="border-t border-linie first:border-t-0">
-              <DachverbandKarte eintrag={e} sprache={sprache} rahmen={false} />
+            <li key={e.schluessel} className="border-t-2 border-tinte">
+              <DachverbandKarte eintrag={e} sprache={sprache} rahmen={false} className="px-0 py-6 md:px-0" />
             </li>
           ))}
         </ul>

@@ -50,3 +50,9 @@ export function amtszeitenLinie(liste: readonly AmtszeitQuelle[], heuteJahr: num
   for (let j = Math.ceil((start + 1) / 10) * 10; j < ende; j += 10) jahrzehnte.push({ jahr: j, lage: (j - start) / spanne });
   return { start, ende, abschnitte, jahrzehnte };
 }
+
+/** Lage einer Amtszeit auf der gemeinsamen Achse; ohne Achse oder ohne passenden Abschnitt `null`. */
+export function streckeAuf(linie: AmtszeitenLinie | null, a: AmtszeitQuelle): { anfang: number; laenge: number } | null {
+  const treffer = linie?.abschnitte.find((s) => s.von === Number(a.von) && (a.bis ? s.bis === Number(a.bis) : s.aktuell === a.aktuell));
+  return treffer ? { anfang: treffer.anfang, laenge: treffer.laenge } : null;
+}

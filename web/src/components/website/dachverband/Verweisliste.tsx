@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import { netzwerkZiel, type NetzwerkSchluessel } from '@/lib/dachverband/netzwerk';
@@ -24,18 +24,24 @@ const istNetzwerk = (e: VerweisEintrag): e is NetzwerkSchluessel => typeof e ===
  * Server-Komponente ohne Client-JavaScript (K-12). Jeder Link nennt die Sprache des Ziels (`hrefLang`); weicht sie von der
  * Seitensprache ab, steht der Hinweis sichtbar daneben („(auf Deutsch)“, „(auf Türkisch)“). Linkname mit Kontext nach
  * MUSTER §4 (sichtbarer Text vorn), Klickziel 48 px. Gepflegte Verweise fallen je Feld sichtbar auf Deutsch zurück (K-02).
+ * Mit Beschreibung ein Register mit kräftigen Linien, die ganze Zeile ist der Link (ADR 0055); ohne Beschreibung ein
+ * Textlink je Zeile.
  */
 export async function Verweisliste({
   eintraege,
   mitBeschreibung = true,
+  ton = 'hell',
   className,
 }: {
   eintraege: readonly VerweisEintrag[];
   mitBeschreibung?: boolean;
+  /** `flaeche`: auf satter Glasur – Schrift, Linien und Pfeile in der Schriftfarbe der Fläche */
+  ton?: 'hell' | 'flaeche';
   className?: string;
 }) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('dachverband');
+  const flaeche = ton === 'flaeche';
   const hinweis: Partial<Record<Locale, string>> = { de: t('aufDeutsch'), tr: t('aufTuerkisch'), en: t('aufEnglisch') };
 
   const zeilen: Zeile[] = eintraege.map((e, i) => {
@@ -65,25 +71,53 @@ export async function Verweisliste({
   });
 
   return (
-    <ul className={cn('flex flex-col', className)}>
+    <ul
+      className={cn(
+        'flex flex-col',
+        mitBeschreibung && 'border-b-2',
+        mitBeschreibung && (flaeche ? 'border-current' : 'border-tinte'),
+        className,
+      )}
+    >
       {zeilen.map((z) => {
         const sprachHinweis = z.zielSprache !== sprache ? hinweis[z.zielSprache] : undefined;
         const sichtbar = sprachHinweis ? `${z.titel.text} ${sprachHinweis}` : z.titel.text;
+        const Pfeil = mitBeschreibung ? ArrowUpRight : ExternalLink;
         return (
-          <li key={z.schluessel} className="flex min-w-0 flex-col border-t border-linie py-2">
+          <li
+            key={z.schluessel}
+            className={cn(
+              'flex min-w-0 flex-col',
+              mitBeschreibung ? 'group relative border-t-2 py-3 pr-12 transition-colors duration-(--dauer-rueckmeldung)' : 'py-1',
+              mitBeschreibung && (flaeche ? 'border-current hover:bg-weiss/10' : 'border-tinte hover:bg-sand'),
+            )}
+          >
             <a
               href={z.href}
               hrefLang={z.zielSprache}
               rel="noopener noreferrer"
               aria-label={`${sichtbar}: ${t('externeSeite')}`}
-              className="inline-flex min-h-12 flex-wrap items-center gap-x-2 self-start font-bold text-gruen-700 underline underline-offset-3 transition duration-(--dauer-rueckmeldung) hover:decoration-2"
+              className={cn(
+                'inline-flex min-h-12 flex-wrap items-center gap-x-2 self-start font-bold transition duration-(--dauer-rueckmeldung)',
+                mitBeschreibung
+                  ? 'py-1.5 text-20 leading-tight no-underline after:absolute after:inset-0 md:text-24'
+                  : 'underline decoration-2 underline-offset-6',
+                flaeche
+                  ? 'text-current outline-current hover:text-current'
+                  : mitBeschreibung
+                    ? 'text-tinte hover:text-tinte'
+                    : 'text-gruen-700',
+              )}
             >
               <span lang={z.titel.lang}>{z.titel.text}</span>
-              {sprachHinweis ? <span className="font-normal text-tinte-2">{sprachHinweis}</span> : null}
-              <ExternalLink aria-hidden className="size-4 shrink-0" />
+              {sprachHinweis ? <span className={cn('text-16 font-normal', !flaeche && 'text-tinte-2')}>{sprachHinweis}</span> : null}
+              <Pfeil
+                aria-hidden
+                className={mitBeschreibung ? cn('absolute top-6 right-1 size-6', !flaeche && 'text-koralle') : 'size-4 shrink-0'}
+              />
             </a>
             {mitBeschreibung && z.beschreibung ? (
-              <p lang={z.beschreibung.lang} className="max-w-text text-16 text-tinte-2">
+              <p lang={z.beschreibung.lang} className={cn('max-w-text text-18 leading-snug text-pretty', !flaeche && 'text-tinte-2')}>
                 {z.beschreibung.text}
               </p>
             ) : null}

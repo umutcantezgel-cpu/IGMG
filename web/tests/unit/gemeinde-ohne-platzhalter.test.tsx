@@ -36,6 +36,7 @@ const { Unterstuetzen } = await import('@/components/website/projekte/Unterstuet
 const { brauchtRueckfall, sichtbareMeilensteine } = await import('@/components/website/projekte/hilfen');
 const { ohneFotoVermerk } = await import('@/components/website/ueber-uns/Bildflaeche');
 const { stationsTitel } = await import('@/components/website/ueber-uns/Zeitleiste');
+const { ersterSatz } = await import('@/components/website/ueber-uns/leitsatz');
 
 async function alsHtml(ui: ReactNode): Promise<string> {
   const { prelude } = await prerenderToNodeStream(ui);
@@ -78,7 +79,7 @@ describe('PersonCard', () => {
     expect(html).not.toContain('lucide-phone');
   });
 
-  it('mit Namen und Telefonnummer: Name in der Hauptzeile, Amt als Etikett, Telefonzeile', async () => {
+  it('mit Namen und Telefonnummer: Name in der Hauptzeile, Amt direkt darunter, Telefonzeile', async () => {
     const html = await alsHtml(
       <PersonCard
         variante="board"
@@ -91,8 +92,9 @@ describe('PersonCard', () => {
         }}
       />,
     );
-    expect(html).toMatch(/<h3[^>]*>Testperson Eins<\/h3>/);
-    expect(html).toContain('>TE<');
+    // ADR 0055: Registerzeile ohne Initialen – das Amt steht als eigene Zeile direkt unter dem Namen
+    expect(html).toMatch(/<h3[^>]*>Testperson Eins<\/h3><p[^>]*>Schatzmeister<\/p>/);
+    expect(html).not.toContain('>TE<');
     expect(html.match(/>Schatzmeister</g)).toHaveLength(1);
     expect(html).toContain('06441 000000');
     expect(html).toContain('lucide-phone');
@@ -217,6 +219,16 @@ describe('/projekte', () => {
 });
 
 describe('/ueber-uns', () => {
+  it('Leitsatz: erster Satz wörtlich, der Rest ungekürzt; Zahlen mit Punkt trennen nicht, lange Sätze bleiben im Text', () => {
+    expect(ersterSatz('Am 3. Mai fing es an. Heute sind wir viele.\n\nZweiter Absatz.')).toEqual({
+      satz: 'Am 3. Mai fing es an.',
+      rest: 'Heute sind wir viele.\n\nZweiter Absatz.',
+    });
+    expect(ersterSatz('Nur ein Satz.')).toEqual({ satz: 'Nur ein Satz.', rest: '' });
+    expect(ersterSatz(`${'Wort '.repeat(40)}Ende. Danach.`)).toBeNull();
+    expect(ersterSatz('  ')).toBeNull();
+  });
+
   it('Station „Eröffnung“: die Jahresmarke als Platzhalter entfällt, der Titel bleibt wörtlich (de, tr, en)', () => {
     const [station] = ueberUnsSchema.parse({ zeitleiste: [ZEITLEISTE_EROEFFNUNG] }).zeitleiste;
     expect(stationsTitel(station, 'de').text).toBe('Eröffnung der neuen Fatih-Moschee');

@@ -1,10 +1,9 @@
-import { ArrowRight, Award, Mail, Telescope } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { z } from 'zod';
-import { Stern8 } from '@/components/website/Icons';
-import { PageHeader } from '@/components/website/PageHeader';
+import { Achtstern } from '@/components/website/Icons';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { Text, textMitSprache } from '@/components/website/Text';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { Link } from '@/i18n/link';
@@ -16,19 +15,23 @@ import { cn } from '@/lib/utils';
 import type { OrganisationInhalt } from '@/lib/validierung/seiteninhalte/organisation';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
-import { FamilieDerVier } from './FamilieDerVier';
 import { OrgKarte } from './OrgKarte';
+import { OrgKopf } from './OrgKopf';
 import { OrgMeldungen } from './OrgMeldungen';
 import { OrgTermine } from './OrgTermine';
-import { KENNUNG, KUERZEL_ALLE, type Kuerzel, MEHR_LINK, STIL, SYMBOL } from './stil';
+import { KENNUNG, KUERZEL_ALLE, type Kuerzel, MEHR_LINK, SLUG, STIL, SYMBOL } from './stil';
 
-/** Termine und Meldungen je Organisation (Blatt C11: je drei Einträge). */
+/** Termine und Meldungen je Organisation (Blatt C11: drei Meldungen; vom Programm die nächsten sechs). */
 const ANZAHL = 3;
+const TERMINE = 6;
 
 const KNOPF =
-  'inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 self-start rounded-pill px-7 text-20 font-bold no-underline transition duration-(--dauer-rueckmeldung) hover:text-weiss hover:brightness-90 druck';
 
-const KARTEN_TITEL = 'flex items-center gap-2 font-text text-20 leading-snug font-bold tracking-normal';
+const SPIEGEL = 'mx-auto grid w-full max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 md:px-8';
+
+const KONTAKT_ZEILE = 'grid items-baseline gap-x-10 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]';
+const KONTAKT_WERT = 'm-0 font-display text-24 leading-snug font-bold md:text-30';
 
 export type OrganizationPageProps = {
   /** Organisation (Enum at | kt | gt | kgt, D-06). Unbekannte Adressen prüft die Seite vorher (notFound). */
@@ -41,6 +44,12 @@ export type OrganizationPageProps = {
   nachrichten: NachrichtDaten[];
 };
 
+/** „Samstag: 10:00–13:00 Uhr“ → Tag und Zeit, damit die Uhrzeit nicht umbricht; andere Angaben bleiben ganz. */
+function tagUndZeit(text: string): [tag: string, zeit: string] {
+  const treffer = /^(.+?):\s+(\d.*)$/u.exec(text);
+  return treffer ? [treffer[1], treffer[2]] : ['', text];
+}
+
 /** Rückfall auf Deutsch nötig, wenn ein gezeigter Text nur auf Deutsch vorliegt (K-02); Platzhalter „[…]“ zählen nicht. */
 function brauchtRueckfall(sprache: Sprache, felder: (Mehrsprachig | null | undefined)[]): boolean {
   return felder.some((f) => {
@@ -50,8 +59,9 @@ function brauchtRueckfall(sprache: Sprache, felder: (Mehrsprachig | null | undef
 }
 
 /**
- * Organisationsseite (Blatt C11, design/OrganizationPage.dc.html): Kopf mit Logo und Organisationsfarbe, Über,
- * Mission, Vision, Aktivitäten, Veranstaltungen, Nachrichten, Kontakt und die übrigen Organisationen.
+ * Organisationsseite (Blatt C11, ADR 0055): Die Seite trägt die Farbe der Organisation – der Kopf und das Programm stehen
+ * ganz in ihr, Mission und Vision als große Sätze in ihrer Tönung; dazwischen ruhiges Papier. Reihenfolge: Über, Mission und Vision,
+ * Aktivitäten, Programm mit großen Uhrzeiten, Nachrichten, Kontakt, die übrigen Organisationen.
  * Reine Server-Komponente ohne Interaktion; Farben nur über Tokens, alle Texte aus messages/Seiteninhalt.
  * Marktstart (E-044): Unter Mission und Vision die Zeile „Teil der IGMG“ mit der Seite beim Dachverband (Seiteninhalt
  * `dachverband`, nur ein Link, K-14) und dem internen Link auf /igmg; darunter (P3) die Einträge „Aus dem Dachverband“
@@ -68,7 +78,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
   const s = STIL[org];
   const kennung = KENNUNG[org];
   const name = t(`${kennung}.title`);
-  const termine = veranstaltungen.filter((v) => v.organisation === org && !v.vergangen).slice(0, ANZAHL);
+  const termine = veranstaltungen.filter((v) => v.organisation === org && !v.vergangen).slice(0, TERMINE);
   const meldungen = nachrichten.filter((n) => n.organisation === org).slice(0, ANZAHL);
   const mail = z.email().safeParse(inhalt.kontakt.email).success ? inhalt.kontakt.email : null;
   // Angaben, die noch Platzhalter sind, entfallen samt Beschriftung; Mission und Vision nur mit Text
@@ -80,32 +90,29 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
   const hinweis = (felder: (Mehrsprachig | null | undefined)[]) =>
     brauchtRueckfall(sprache, felder) ? <p className="text-16 text-tinte-2">{ta('nurDeutsch')}</p> : null;
 
+  const alleTermine = (
+    <Link href="/veranstaltungen" className={MEHR_LINK}>
+      {t('events.all')}
+      <ArrowRight aria-hidden className="size-5" />
+    </Link>
+  );
+
   return (
     <>
-      <PageHeader
-        kennung={kennung}
-        titel={name}
-        untertitel={t(`${kennung}.subtitle`)}
-        logo={s.logo}
-        logoAlt={t('logoAlt', { name })}
-        akzent={s.akzent}
-        flaeche={s.tint}
-        kennungFarbe={s.ink}
-        zierde={<FamilieDerVier org={org} beschriftet />}
-      />
-      {/* Komposition nach der Referenz (O-12): Abschnitte im Wechsel Papier/Sand, Kopfzeilen mit text-display-2 */}
-      <div className="bg-papier">
-        <section
-          aria-labelledby={`${org}-ueber`}
-          className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8"
-        >
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex flex-col gap-3">
-              <p className={cn('flex items-center gap-2 text-16 font-bold', s.ink)}>
-                <Stern8 className="size-4" />
-                {t('about.kennung')}
-              </p>
-              <h2 id={`${org}-ueber`} className="text-display-2">
+      <OrgKopf org={org} kennung={kennung} titel={name} untertitel={t(`${kennung}.subtitle`)} logoAlt={t('logoAlt', { name })} />
+
+      <section aria-labelledby={`${org}-ueber`} className="bg-papier">
+        <div className={cn(SPIEGEL, 'py-abschnitt lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
+          <div
+            aria-hidden
+            className="relative aspect-3/2 overflow-hidden rounded-r-lg max-lg:-ml-4 max-lg:md:-ml-8 lg:-ml-[max(2rem,(100vw-80rem)/2)] lg:aspect-auto lg:h-full lg:min-h-112"
+          >
+            <Fliese kennung={SLUG[org]} ton={s.ton} className="absolute inset-0 size-full" />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex flex-col gap-2">
+              <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
+              <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
                 {t(`${kennung}.aboutTitle`)}
               </h2>
             </div>
@@ -114,134 +121,157 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
               sprache={sprache}
               als="p"
               platzhalter
-              className="max-w-text text-18 leading-relaxed text-pretty"
+              className="max-w-text text-20 leading-einleitung text-pretty md:text-24"
             />
             {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
-          </div>
-          {mission.text || vision.text ? (
-            <div className="grid items-stretch gap-6 md:grid-cols-2">
-              {mission.text ? (
-                <div className={cn('flex flex-col overflow-hidden rounded-lg', s.tint)}>
-                  <div aria-hidden className={cn('h-1.5 shrink-0', s.band)} />
-                  <div className="flex flex-col gap-2 px-6 pt-4.5 pb-6">
-                    <h3 className={KARTEN_TITEL}>
-                      <Award aria-hidden className={cn('size-6 shrink-0', s.ink)} />
-                      {t('about.mission')}
-                    </h3>
-                    <p lang={mission.lang}>{mission.text}</p>
-                  </div>
-                </div>
-              ) : null}
-              {vision.text ? (
-                <div className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-6">
-                  <h3 className={KARTEN_TITEL}>
-                    <Telescope aria-hidden className={cn('size-6 shrink-0', s.ink)} />
-                    {t('about.vision')}
-                  </h3>
-                  <p lang={vision.lang}>{vision.text}</p>
-                </div>
-              ) : null}
+            {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
+            <div className="fuge flex max-w-text flex-col gap-1">
+              <h3 className="text-24 leading-tight font-bold">{t('dachverband.titel')}</h3>
+              {inhalt.dachverband ? <Verweisliste eintraege={[inhalt.dachverband]} mitBeschreibung={false} /> : null}
+              <Link
+                href="/igmg"
+                className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline decoration-2 underline-offset-6"
+              >
+                {t('dachverband.mehr')}
+                <ArrowRight aria-hidden className="size-5" />
+              </Link>
             </div>
-          ) : null}
-          {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
-          <div className="flex max-w-text flex-col gap-2 border-t border-linie pt-6">
-            <h3 className="font-text text-20 leading-snug font-bold tracking-normal">{t('dachverband.titel')}</h3>
-            {inhalt.dachverband ? <Verweisliste eintraege={[inhalt.dachverband]} mitBeschreibung={false} /> : null}
-            <Link href="/igmg" className={MEHR_LINK}>
-              {t('dachverband.mehr')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
           </div>
-          {/* Marktstart P3: Einträge „Aus dem Dachverband“ der passenden Art (KT Frauen, GT Jugend, KGT junge Frauen; AT keine) */}
-          <DachverbandAbschnitt variante="organisation" sprache={sprache} kuerzel={org} />
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {mission.text || vision.text ? (
+        <div className={s.tint}>
+          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt md:gap-y-16')}>
+            {[
+              { titel: t('about.mission'), feld: mission },
+              { titel: t('about.vision'), feld: vision },
+            ].map(({ titel, feld }) =>
+              feld.text ? (
+                <div
+                  key={titel}
+                  className={cn('grid gap-x-16 gap-y-3 border-t-4 pt-6 md:pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]', s.akzent)}
+                >
+                  <h3 className={cn('text-24 leading-tight font-bold md:text-30', s.ink)}>{titel}</h3>
+                  <p lang={feld.lang} className="font-display text-24 leading-snug font-medium text-pretty md:text-36 md:leading-tight">
+                    {feld.text}
+                  </p>
+                </div>
+              ) : null,
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {inhalt.aktivitaeten.length ? (
-        <div className="border-y border-linie bg-sand">
-          <section
-            aria-labelledby={`${org}-aktiv`}
-            className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8"
-          >
-            <div className="flex max-w-einleitung flex-col gap-3">
-              <p className={cn('flex items-center gap-2 text-16 font-bold', s.ink)}>
-                <Stern8 className="size-4" />
-                {t('activities.kennung')}
-              </p>
-              <h2 id={`${org}-aktiv`} className="text-display-2">
+        <section aria-labelledby={`${org}-aktiv`} className="bg-papier">
+          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt')}>
+            <div className="flex flex-col gap-2">
+              <p className={cn('text-20 font-bold', s.ink)}>{t('activities.kennung')}</p>
+              <h2 id={`${org}-aktiv`} className="text-display-2 font-bold text-balance">
                 {t('activities.title')}
               </h2>
             </div>
-            <ul className="grid raster-kacheln gap-x-8 gap-y-10">
+            <ul className="flex flex-col border-b-2 border-tinte">
               {inhalt.aktivitaeten.map((a, i) => {
                 const Icon = SYMBOL[a.symbol];
                 return (
-                  <li key={i} className={cn('flex flex-col gap-3 border-t-2 pt-5', s.akzent)}>
-                    <h3 className="flex items-center gap-2 font-text text-20 leading-snug font-bold tracking-normal">
-                      <Icon aria-hidden className={cn('size-6 shrink-0', s.ink)} />
+                  <li
+                    key={i}
+                    className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 gap-y-1.5 border-t-2 border-tinte py-6 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-x-8 md:py-8 lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)] lg:items-center"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn('relative row-span-2 flex size-12 items-center justify-center md:size-16 lg:row-span-1', s.ink)}
+                    >
+                      <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
+                      <Icon className="relative size-5 stroke-weiss md:size-7" />
+                    </span>
+                    <h3 className="text-24 leading-tight font-bold text-balance md:text-36">
                       <Text feld={a.titel} sprache={sprache} als="span" />
                     </h3>
-                    <Text feld={a.text} sprache={sprache} als="p" className="text-18 text-tinte-2" />
+                    <Text
+                      feld={a.text}
+                      sprache={sprache}
+                      als="p"
+                      className="max-w-text text-18 leading-normal text-pretty text-tinte-2 max-lg:col-start-2 md:text-20"
+                    />
                   </li>
                 );
               })}
             </ul>
             {hinweis(inhalt.aktivitaeten.flatMap((a) => [a.titel, a.text]))}
-          </section>
-        </div>
+          </div>
+        </section>
       ) : null}
 
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
-        <div className="grid grid-cols-1 gap-x-12 gap-y-abschnitt-klein lg:grid-cols-2">
-          <section aria-labelledby={`${org}-termine`} className={cn('flex min-w-0 flex-col gap-3 border-t-2 pt-6', s.akzent)}>
-            <h2 id={`${org}-termine`} className="text-display-2">
-              {t('events.title')}
-            </h2>
-            {termine.length ? (
-              <OrgTermine termine={termine} sprache={sprache} org={org} />
-            ) : (
-              <div className="flex items-center gap-4 py-4">
-                <Zustandsgrafik art="leer" groesse={48} />
-                <p className="text-tinte-2">{t('events.leer')}</p>
-              </div>
-            )}
-            <Link href="/veranstaltungen" className={MEHR_LINK}>
-              {t('events.all')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
-          </section>
+      {/* Programm: der Bruch der Seite, wieder ganz in der Farbe der Organisation */}
+      <section aria-labelledby={`${org}-termine`} className={s.voll}>
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
+          <h2 id={`${org}-termine`} className="text-display-1 font-bold text-balance">
+            {t('events.title')}
+          </h2>
+          {termine.length ? (
+            <OrgTermine termine={termine} sprache={sprache} org={org} weiter={alleTermine} />
+          ) : (
+            <>
+              <p className="max-w-text border-t-2 border-current pt-6 text-24 leading-snug font-medium">{t('events.leer')}</p>
+              {alleTermine}
+            </>
+          )}
+        </div>
+      </section>
 
-          <section aria-labelledby={`${org}-news`} className={cn('flex min-w-0 flex-col gap-3 border-t-2 pt-6', s.akzent)}>
-            <h2 id={`${org}-news`} className="text-display-2">
+      <div className="bg-papier">
+        <section
+          aria-labelledby={`${org}-news`}
+          className={cn(SPIEGEL, 'py-abschnitt', meldungen.length > 0 && 'lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]')}
+        >
+          <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
+            <h2 id={`${org}-news`} className="text-display-2 font-bold text-balance">
               {t('news.title')}
             </h2>
-            {meldungen.length ? (
-              <OrgMeldungen meldungen={meldungen} sprache={sprache} />
-            ) : (
-              <div className="flex items-center gap-4 py-4">
-                <Zustandsgrafik art="leer" groesse={48} />
-                <p className="text-tinte-2">{t('news.leer')}</p>
-              </div>
-            )}
+            {meldungen.length ? null : <p className="max-w-text text-20 leading-einleitung text-tinte-2">{t('news.leer')}</p>}
             <Link href="/nachrichten" className={MEHR_LINK}>
               {tStart('alleNeuigkeiten')}
               <ArrowRight aria-hidden className="size-5" />
             </Link>
-          </section>
-        </div>
+          </div>
+          {meldungen.length ? <OrgMeldungen meldungen={meldungen} sprache={sprache} org={org} /> : null}
+        </section>
+        {/* Marktstart P3: Einträge „Aus dem Dachverband“ der passenden Art (KT Frauen, GT Jugend, KGT junge Frauen; AT keine) */}
+        <DachverbandAbschnitt variante="organisation" sprache={sprache} kuerzel={org} />
+      </div>
 
-        <section aria-labelledby={`${org}-kontakt`} className={cn('overflow-hidden rounded-lg', s.tint)}>
-          <div aria-hidden className={cn('h-1.5', s.band)} />
-          <div className="flex flex-col gap-6 p-5 md:p-10">
-            <h2 id={`${org}-kontakt`} className="text-display-2">
+      <section aria-labelledby={`${org}-kontakt`} className={s.tint}>
+        <div className={cn(SPIEGEL, 'items-start py-abschnitt lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
+          <div className="flex flex-col gap-6">
+            <h2 id={`${org}-kontakt`} className="text-display-2 font-bold text-balance">
               {t('contact.title')}
             </h2>
-            {adresse || telefon || mail || zeiten.length ? (
-              <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Ohne eigene Adresse, Telefonnummer und E-Mail: ein Satz und der Weg zur Kontaktseite der Gemeinde */}
+            {adresse || telefon || mail ? null : (
+              <p className="max-w-text text-20 leading-einleitung text-pretty">{t('contact.ueberGemeinde')}</p>
+            )}
+            {mail ? (
+              <a href={`mailto:${mail}`} aria-label={`${t('contact.button')}: ${name}`} className={cn(KNOPF, s.voll)}>
+                <Mail aria-hidden className="size-5" />
+                {t('contact.button')}
+              </a>
+            ) : (
+              <Link href="/kontakt" className={cn(KNOPF, s.voll)}>
+                {t('contact.seite')}
+                <ArrowRight aria-hidden className="size-5" />
+              </Link>
+            )}
+          </div>
+          {adresse || telefon || mail || zeiten.length ? (
+            <div className="flex flex-col gap-4">
+              <dl className="flex flex-col border-b-2 border-tinte">
                 {adresse ? (
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <dt className={cn('font-bold', s.ink)}>{t('contact.address')}</dt>
-                    <dd>
+                  <div className={KONTAKT_ZEILE}>
+                    <dt className={cn('text-20 font-bold', s.ink)}>{t('contact.address')}</dt>
+                    <dd className={KONTAKT_WERT}>
                       {t('contact.gemeinde')}
                       <br />
                       {adresse}
@@ -249,66 +279,57 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                   </div>
                 ) : null}
                 {telefon ? (
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <dt className={cn('font-bold', s.ink)}>{t('contact.phone')}</dt>
-                    <dd>{telefon}</dd>
+                  <div className={KONTAKT_ZEILE}>
+                    <dt className={cn('text-20 font-bold', s.ink)}>{t('contact.phone')}</dt>
+                    <dd className={KONTAKT_WERT}>{telefon}</dd>
                   </div>
                 ) : null}
                 {mail ? (
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <dt className={cn('font-bold', s.ink)}>{t('contact.email')}</dt>
-                    <dd className="wrap-anywhere">
-                      <a href={`mailto:${mail}`} className="text-tinte underline underline-offset-3">
+                  <div className={KONTAKT_ZEILE}>
+                    <dt className={cn('text-20 font-bold', s.ink)}>{t('contact.email')}</dt>
+                    <dd className={cn(KONTAKT_WERT, 'wrap-anywhere')}>
+                      <a
+                        href={`mailto:${mail}`}
+                        className="inline-flex min-h-12 items-center text-tinte underline decoration-2 underline-offset-6"
+                      >
                         {mail}
                       </a>
                     </dd>
                   </div>
                 ) : null}
                 {zeiten.length ? (
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <dt className={cn('font-bold', s.ink)}>{t('contact.hours')}</dt>
-                    <dd className="flex flex-col">
-                      {zeiten.map((zeile, i) => (
-                        <Text key={i} feld={zeile} sprache={sprache} platzhalter className="block" />
-                      ))}
+                  <div className={KONTAKT_ZEILE}>
+                    <dt className={cn('text-20 font-bold', s.ink)}>{t('contact.hours')}</dt>
+                    <dd className="m-0 flex flex-col gap-4">
+                      {zeiten.map((zeile, i) => {
+                        const { text, lang } = textMitSprache(zeile, sprache, { platzhalter: true });
+                        const [tag, zeit] = tagUndZeit(text);
+                        return (
+                          <span key={i} lang={lang} className="flex flex-col gap-0.5">
+                            {tag ? <span className="text-20">{tag}</span> : null}
+                            <span className="zeit text-30 leading-tight font-bold md:text-48">{zeit}</span>
+                          </span>
+                        );
+                      })}
                     </dd>
                   </div>
                 ) : null}
               </dl>
-            ) : null}
-            {hinweis(zeiten)}
-            {/* Ohne eigene Adresse, Telefonnummer und E-Mail: ein Satz und der Weg zur Kontaktseite der Gemeinde */}
-            {adresse || telefon || mail ? null : <p className="max-w-text text-18 text-pretty">{t('contact.ueberGemeinde')}</p>}
-            {mail ? (
-              <a href={`mailto:${mail}`} aria-label={`${t('contact.button')}: ${name}`} className={KNOPF}>
-                <Mail aria-hidden className="size-5" />
-                {t('contact.button')}
-              </a>
-            ) : (
-              <Link href="/kontakt" className={KNOPF}>
-                {t('contact.seite')}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
-            )}
-          </div>
-        </section>
-      </div>
+              {hinweis(zeiten)}
+            </div>
+          ) : null}
+        </div>
+      </section>
 
-      <div className="border-t border-linie bg-sand">
-        <section
-          aria-labelledby={`${org}-orgs`}
-          className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8"
-        >
-          <div className="flex max-w-einleitung flex-col gap-3">
-            <p className={cn('flex items-center gap-2 text-16 font-bold', s.ink)}>
-              <Stern8 className="size-4" />
-              {t('orgs.kennung')}
-            </p>
-            <h2 id={`${org}-orgs`} className="text-display-2">
+      <section aria-labelledby={`${org}-orgs`} className="bg-papier">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+          <div className="flex flex-col gap-2">
+            <p className={cn('text-20 font-bold', s.ink)}>{t('orgs.kennung')}</p>
+            <h2 id={`${org}-orgs`} className="text-display-2 font-bold text-balance">
               {t('orgs.title')}
             </h2>
           </div>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-1.5 sm:grid-cols-2 sm:gap-2 lg:grid-cols-4">
             {KUERZEL_ALLE.map((k) => (
               <li key={k}>
                 <OrgKarte
@@ -322,8 +343,8 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
               </li>
             ))}
           </ul>
-        </section>
-      </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,19 +1,21 @@
-import { ArrowRight } from 'lucide-react';
-import { Bild } from '../Bild';
+import { ArrowUpRight } from 'lucide-react';
 import { Stern8 } from '@/components/website/Icons';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import { cn } from '@/lib/utils';
+import { Bild } from '../Bild';
 import { type Kuerzel, SLUG, STIL } from './stil';
 
 /**
- * Karte einer Organisation im Abschnitt „Organisationen“ (Vorlage design/OrgCard.dc.html, Blatt C08):
- * Akzentband, Logo, Name als Link (ganze Karte klickbar), Kurzkennung und Beschreibung.
- * `aktuell` (H-E05): die Karte der Organisation, deren Seite offen ist. Sie ist nicht klickbar: Name als Text, ohne
- * Pfeil und ohne Überfahren, dafür die Pille „Diese Seite“ mit Achtstern.
+ * Platte einer Organisation (ADR 0055, vorher Karte C08): die ganze Fläche in der Farbe der Organisation, Logo auf Weiß,
+ * der Name groß; die ganze Platte führt zur Organisationsseite. Am Telefon ein flacher Streifen ohne Beschreibung. `aktuell` (H-E05): die Organisation, deren Seite offen ist
+ * – helle Tönung mit Rand statt voller Farbe, Name als Text, „Diese Seite“ mit Achtstern statt Pfeil.
  */
 export function OrgKarte({
   kuerzel,
   name,
+  nameLang,
+  linkLabel,
   kurz,
   beschreibung,
   aktuell = false,
@@ -21,6 +23,8 @@ export function OrgKarte({
 }: {
   kuerzel: Kuerzel;
   name: string;
+  nameLang?: string;
+  linkLabel?: string;
   kurz: string;
   beschreibung: string;
   aktuell?: boolean;
@@ -30,41 +34,56 @@ export function OrgKarte({
   return (
     <article
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-lg border border-linie bg-weiss shadow-s1',
-        !aktuell && 'transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:shadow-s2',
+        // Telefon: flacher Streifen (Logo, Name, Pfeil), ab sm die hohe Platte
+        'group relative isolate grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 overflow-hidden rounded-lg p-4 sm:flex sm:min-h-88 sm:flex-col sm:items-stretch sm:gap-3 sm:p-6',
+        aktuell ? cn('border-2', s.tint, s.akzent) : s.voll,
       )}
     >
-      <div aria-hidden className={cn('h-1.5', s.band)} />
-      <div className={cn('flex flex-1 flex-col gap-3 p-6', s.tint)}>
-        <span className={cn('flex self-start rounded-lg border-2 bg-weiss p-1.5', s.akzent)}>
-          <Bild src={s.logo} alt="" width={40} height={40} className="size-10" />
-        </span>
-        <h3 className="text-24 leading-tight">
-          {aktuell ? (
-            name
-          ) : (
-            <Link
-              href={{ pathname: '/organisationen/[organisation]', params: { organisation: SLUG[kuerzel] } }}
-              className={cn(
-                "text-tinte underline decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-gruen-800",
-                s.deko,
-              )}
-            >
-              {name}
-            </Link>
-          )}
-        </h3>
-        <span className={cn('text-16 font-bold', s.ink)}>{kurz}</span>
-        <p className="text-16 text-tinte-2">{beschreibung}</p>
+      {aktuell ? null : (
+        <Gitter
+          art="acht"
+          groesse={150}
+          winkel={67.5}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-weiss opacity-25 motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:scale-110"
+        />
+      )}
+      <span className="row-span-2 flex self-start rounded-md bg-weiss p-1.5 sm:p-2">
+        <Bild src={s.logo} alt="" width={64} height={64} className="size-12 sm:size-16" />
+      </span>
+      <h3 className="self-end text-24 leading-tight font-bold text-balance break-words sm:mt-4 sm:self-auto sm:text-30">
         {aktuell ? (
-          <span className="mt-auto inline-flex items-center gap-1.5 self-start rounded-pill border border-gruen-700 bg-weiss px-3 py-px text-16 leading-normal font-bold text-gruen-800">
-            <Stern8 aria-hidden className="size-4" />
-            {aktuellText}
-          </span>
+          name
         ) : (
-          <ArrowRight aria-hidden className={cn('mt-auto size-5', s.ink)} />
+          <Link
+            href={{ pathname: '/organisationen/[organisation]', params: { organisation: SLUG[kuerzel] } }}
+            lang={nameLang}
+            aria-label={linkLabel}
+            className="text-current no-underline outline-weiss after:absolute after:inset-0 after:rounded-lg hover:text-current"
+          >
+            {name}
+          </Link>
         )}
-      </div>
+      </h3>
+      <p className="self-start text-18 leading-snug font-bold max-sm:col-start-2 max-sm:row-start-2 sm:self-auto sm:text-20">{kurz}</p>
+      <p className="mb-auto pb-4 text-18 leading-snug text-pretty max-sm:hidden">{beschreibung}</p>
+      {aktuell ? (
+        <span
+          className={cn(
+            'inline-flex items-center gap-2 text-18 font-bold max-sm:col-span-2 max-sm:col-start-2 max-sm:pt-1 sm:min-h-12',
+            s.ink,
+          )}
+        >
+          <Stern8 aria-hidden className="size-5" />
+          {aktuellText}
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-12 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:rotate-45 max-sm:col-start-3 max-sm:row-span-2 max-sm:row-start-1"
+        >
+          <ArrowUpRight className="size-5" />
+        </span>
+      )}
     </article>
   );
 }

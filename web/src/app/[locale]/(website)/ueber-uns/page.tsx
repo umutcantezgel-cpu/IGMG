@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { GemeindeJsonLd } from '@/components/website/GemeindeJsonLd';
+import { Leitsatz } from '@/components/website/Leitsatz';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Stern8 } from '@/components/website/Icons';
-import { Text, textMitSprache } from '@/components/website/Text';
-import { Trenner } from '@/components/website/Zustandsgrafik';
+import { textMitSprache } from '@/components/website/Text';
 import { Quellenzeile } from '@/components/website/dachverband/Quellenzeile';
 import { Aufruf } from '@/components/website/ueber-uns/Aufruf';
-import { Bildflaeche } from '@/components/website/ueber-uns/Bildflaeche';
+import { ersterSatz } from '@/components/website/ueber-uns/leitsatz';
 import { Werte } from '@/components/website/ueber-uns/Werte';
 import { stationsTitel, Zeitleiste } from '@/components/website/ueber-uns/Zeitleiste';
+import { Zielwand } from '@/components/website/ueber-uns/Zielwand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -30,10 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Über uns (design/AboutUs.dc.html, Blatt S08): Geschichte, Zeitleiste, Gebet und Gemeinschaft, Werte und Aufruf.
- * Redaktionelle Texte kommen aus dem Seiteninhalt „ueber-uns“, feste Überschriften und Schaltflächen aus messages.
- * Komposition nach der Referenz (O-10): vollbreite Abschnitte im Wechsel Papier/Sand, Kopfblock mit `text-display-2`.
- * Abschnittsköpfe (H-B12): Kennung mit Achtstern über dem Titel; der Weg steht im Breitformat neben seinem Kopf.
+ * Über uns (ADR 0055, Muster 8 und 17): Leitsatz in der Federschrift, darunter die Geschichte in zwei Spalten; dann der
+ * „Weg der Gemeinde“ als große Zeitleiste – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die
+ * ganze Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Danach die Werte auf Kobalt und der Aufruf.
+ * Redaktionelle Texte kommen aus dem Seiteninhalt „ueber-uns“, feste Überschriften und Schaltflächen aus messages. Der
+ * Leitsatz ist der erste Satz aus „Gebet, Gemeinschaft, Einheit“ (`ersterSatz`); dort steht der Rest des Absatzes.
  * Marktstart (E-044): Unter der Geschichte ordnet ein fester Satz die Gemeinde in den Dachverband ein (Link auf /igmg),
  * die Quellenzeile nennt Herkunft und Stand der übernommenen Angaben.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Sätze mit Platzhalter entfallen,
@@ -44,109 +47,101 @@ export default async function UeberUnsSeite() {
   const t = await getTranslations('ueberUns');
   const tp = await getTranslations('kopf');
   const inhalt = await ladeSeiteninhalt('ueber-uns');
-  const mitText = (feld: Parameters<typeof textMitSprache>[0]) => textMitSprache(feld, sprache, { platzhalter: true }).text !== '';
+  const lese = (feld: Parameters<typeof textMitSprache>[0]) => textMitSprache(feld, sprache, { platzhalter: true });
   const zeitleiste = [...inhalt.zeitleiste].sort((a, b) => a.reihenfolge - b.reihenfolge).filter((e) => stationsTitel(e, sprache).text);
-  const werte = [...inhalt.werte].sort((a, b) => a.reihenfolge - b.reihenfolge).filter((w) => mitText(w.titel));
-  const gemeinschaft = inhalt.gemeinschaft.absaetze.filter((a) => mitText(a.absatz));
+  const werte = [...inhalt.werte].sort((a, b) => a.reihenfolge - b.reihenfolge).filter((w) => lese(w.titel).text);
+  const geschichte = inhalt.geschichte.absaetze.map((a) => lese(a.absatz)).filter((a) => a.text);
+  const absaetze = inhalt.gemeinschaft.absaetze.map((a) => lese(a.absatz)).filter((a) => a.text);
+  const leitsatz = absaetze.length > 0 ? ersterSatz(absaetze[0].text) : null;
+  const gemeinschaft = (leitsatz ? [{ ...absaetze[0], text: leitsatz.rest }, ...absaetze.slice(1)] : absaetze).filter((a) => a.text);
   const aufrufTitel = t('aufrufTitel');
   return (
     <Seitenrahmen bereich="moschee" seite="ueber-uns" sprachZiel="/ueber-uns" pfad={[{ label: tp('ueberUns') }]}>
       <GemeindeJsonLd />
       <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
-      {/* Geschichte: Lesespalte und Bildfläche nebeneinander, erster Absatz als Einleitung */}
+      {/* Leitsatz und Geschichte */}
       <section aria-labelledby="ueber-geschichte" className="bg-papier">
-        <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-8 px-4 py-abschnitt md:px-8 lg:grid-cols-12 lg:gap-16">
-          <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
-            <div className="flex max-w-einleitung flex-col gap-3">
-              <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-                <Stern8 className="size-4" />
-                {t('geschichteKennung')}
-              </span>
-              <h2 id="ueber-geschichte" className="text-display-2 text-balance">
-                {t('geschichteTitel')}
-              </h2>
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+          {leitsatz ? (
+            <Leitsatz lang={absaetze[0].lang} className="py-4 text-display-1! leading-[1.15]! md:py-10">
+              {leitsatz.satz}
+            </Leitsatz>
+          ) : null}
+          <div className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <h2 id="ueber-geschichte" className="fuge text-30 leading-tight font-bold text-balance lg:sticky lg:top-10 lg:text-36">
+              {t('geschichteTitel')}
+            </h2>
+            <div className="flex min-w-0 flex-col gap-8">
+              <div className="flex flex-col gap-5 text-pretty md:block md:columns-2 md:gap-12 md:*:mb-5">
+                {geschichte.map((a, i) => (
+                  <p key={i} lang={a.lang} className="text-18 md:break-inside-avoid">
+                    {a.text}
+                  </p>
+                ))}
+                {/* Einordnung in den Dachverband (E-044): fester Text, damit Entität und Region überall gleich lauten */}
+                <p className="text-18 font-bold md:break-inside-avoid">
+                  {t.rich('dachverband', {
+                    link: (teil) => (
+                      <Link href="/igmg" className="font-bold underline decoration-2 underline-offset-4">
+                        {teil}
+                      </Link>
+                    ),
+                  })}
+                </p>
+              </div>
+              <Quellenzeile quelle={t('quelle')} stand={QUELLEN_STAND} />
             </div>
-            <div className="fliesstext text-pretty">
-              {inhalt.geschichte.absaetze.map((a, i) => (
-                <Text
-                  key={i}
-                  feld={a.absatz}
-                  sprache={sprache}
-                  als="p"
-                  platzhalter
-                  className={i === 0 ? 'text-20 leading-einleitung text-tinte' : 'text-18'}
-                />
-              ))}
-              {/* Einordnung in den Dachverband (E-044): fester Text, damit Entität und Region überall gleich lauten */}
-              <p className="text-18">
-                {t.rich('dachverband', {
-                  link: (teil) => (
-                    <Link href="/igmg" className="font-bold underline underline-offset-3">
-                      {teil}
-                    </Link>
-                  ),
-                })}
-              </p>
-            </div>
-            <Quellenzeile quelle={t('quelle')} stand={QUELLEN_STAND} />
           </div>
-          <Bildflaeche beschriftung={t('bildHistorie')} className="aspect-4/3 rounded-lg lg:sticky lg:top-8 lg:col-span-5" />
         </div>
       </section>
 
-      {/* Weg der Gemeinde (B-07): Kopf links und Stationen als Karten am Weg rechts (ab lg zwei Drittel) */}
+      {/* Weg der Gemeinde (B-07) */}
       {zeitleiste.length > 0 ? (
-        <section aria-labelledby="ueber-reise" className="border-y border-linie bg-sand">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-10 px-4 py-abschnitt md:px-8 lg:grid-cols-3 lg:gap-12">
-            <div className="flex max-w-einleitung flex-col gap-3 lg:sticky lg:top-8 lg:self-start">
-              <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-                <Stern8 className="size-4" />
-                {t('reiseKennung')}
-              </span>
-              <h2 id="ueber-reise" className="text-display-2">
-                {t('reiseTitel')}
-              </h2>
-              <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('reiseUntertitel')}</p>
-            </div>
-            <div className="min-w-0 lg:col-span-2">
-              <Zeitleiste eintraege={zeitleiste} sprache={sprache} />
-            </div>
+        <section aria-labelledby="ueber-reise" className="overflow-clip bg-licht-hauch">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-14 px-4 pt-[clamp(5rem,10vw,9rem)] md:gap-24 md:px-8">
+            <Abschnittskopf id="ueber-reise" titel={t('reiseTitel')} text={t('reiseUntertitel')} laut="laut" />
+            <Zeitleiste eintraege={zeitleiste} sprache={sprache} />
           </div>
         </section>
       ) : null}
 
-      {/* Gebet, Gemeinschaft, Einheit: ruhige Lesefläche, vom Achtstern-Trenner eingeleitet */}
+      {/* Ziel des Wegs: Das Bild der letzten Station wird zur Wand, darin ein Papierfeld */}
       {gemeinschaft.length > 0 ? (
-        <section aria-labelledby="ueber-gemeinschaft" className="bg-papier">
-          <div className="mx-auto max-w-(--container-seitenkopf) px-4 py-abschnitt md:px-8">
-            <div className="mx-auto flex w-full max-w-text flex-col gap-6">
-              <Trenner className="mx-auto w-full max-w-60" />
-              <h2 id="ueber-gemeinschaft" className="text-display-2 text-balance">
+        <section aria-labelledby="ueber-gemeinschaft">
+          <Zielwand station={zeitleiste.at(-1)} sprache={sprache}>
+            <div className="flex flex-col gap-6">
+              <h2 id="ueber-gemeinschaft" className="text-display-2 font-bold text-balance">
                 {t('gemeinschaftTitel')}
               </h2>
-              <div className="fliesstext text-pretty">
+              <div className="flex max-w-text flex-col gap-5 text-20 leading-einleitung text-pretty">
                 {gemeinschaft.map((a, i) => (
-                  <Text key={i} feld={a.absatz} sprache={sprache} als="p" platzhalter className="text-18" />
+                  <p key={i} lang={a.lang}>
+                    {a.text}
+                  </p>
                 ))}
               </div>
             </div>
-          </div>
+          </Zielwand>
         </section>
+      ) : zeitleiste.length > 0 ? (
+        <Zielwand station={zeitleiste.at(-1)} sprache={sprache} />
       ) : null}
 
       {werte.length > 0 ? (
-        <section aria-labelledby="ueber-werte" className="border-t border-linie bg-sand">
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8">
-            <div className="flex max-w-einleitung flex-col gap-3">
-              <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-                <Stern8 className="size-4" />
-                {t('wertKennung')}
-              </span>
-              <h2 id="ueber-werte" className="text-display-2">
+        <section aria-labelledby="ueber-werte" className="relative isolate overflow-clip bg-kobalt text-weiss">
+          <Gitter
+            art="acht"
+            groesse={180}
+            winkel={67.5}
+            className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
+          />
+          <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <div className="flex flex-col gap-3">
+              <h2 id="ueber-werte" className="text-display-2 font-bold text-balance">
                 {t('wertTitel')}
               </h2>
-              <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('wertUntertitel')}</p>
+              <p className="text-20 leading-einleitung text-pretty">{t('wertUntertitel')}</p>
             </div>
             <Werte eintraege={werte} sprache={sprache} />
           </div>
@@ -154,7 +149,7 @@ export default async function UeberUnsSeite() {
       ) : null}
 
       <div className="bg-papier">
-        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
           <Aufruf
             titel={aufrufTitel}
             text={t('aufrufText')}

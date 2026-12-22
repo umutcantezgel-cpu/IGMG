@@ -23,7 +23,8 @@ const keinAnker = () => '';
  * verlinkbar (#ueberblick, #bedeutung, …). Ein neuer gültiger Anker in der Adresse (beim Laden, Link auf der Seite) wählt
  * den Reiter; fremde Anker wie der Sprunglink #inhalt lassen die Auswahl stehen. Ein Wechsel ersetzt den Anker per
  * `history.replaceState` (kein neuer Verlaufseintrag, kein Sprung). Die Client-Insel bekommt nur Texte und Inhalte als
- * Props (K-12). Darstellung wie die Tab-Leiste der Gebetszeiten; der neue Inhalt blendet nach einem Wechsel ein (B-04).
+ * Props (K-12). Darstellung: die Themen als große Wörter, das gewählte über einem
+ * Korallenstrich; die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Der neue Inhalt blendet nach einem Wechsel ein (B-04).
  */
 export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[]; standard: string; beschriftung: string }) {
   const anker = useSyncExternalStore(abonniereAnker, liesAnker, keinAnker);
@@ -76,11 +77,11 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       <div
         role="tablist"
         aria-label={beschriftung}
-        className="flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-linie bg-sand p-1"
+        className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap gap-x-4 px-4 pt-6 md:gap-x-10 md:px-8 md:pt-10"
       >
         {reiter.map((r, i) => {
           const ist = r.schluessel === aktiv;
@@ -99,12 +100,12 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
               onClick={() => zeige(r.schluessel)}
               onKeyDown={(e) => tastenDruck(e, i)}
               className={klassen(
-                'relative inline-flex min-h-12 druck cursor-pointer items-center rounded-md px-4.5 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
-                ist ? 'bg-weiss text-gruen-800 shadow-s1' : 'text-tinte hover:text-gruen-800',
+                'relative inline-flex min-h-12 druck cursor-pointer items-center font-display text-20 leading-tight font-bold transition duration-(--dauer-rueckmeldung) sm:text-24 md:min-h-18 md:text-36',
+                ist ? 'text-tinte' : 'text-tinte-3 hover:text-tinte',
               )}
             >
               {r.label}
-              {ist ? <span aria-hidden className="absolute inset-x-3.5 bottom-1 h-0.75 rounded-sm bg-gruen-700" /> : null}
+              {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 rounded-pill bg-koralle" /> : null}
             </button>
           );
         })}

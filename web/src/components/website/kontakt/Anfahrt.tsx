@@ -1,4 +1,4 @@
-import { Car, Map as MapIcon, Navigation } from 'lucide-react';
+import { Bus, Car, Footprints } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { textMitSprache } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';
@@ -8,54 +8,74 @@ import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 import { KarteNachKlick } from './KarteNachKlick';
 import { osmEinbettung } from './karte';
 
+/** Wege mit Text; ein Weg, der nur aus Platzhaltern „[…]“ besteht (etwa Haltestelle und Linien), entfällt ganz. */
+function wegeAus(kontakt: SeitenInhalt<'kontakt'>, sprache: Locale) {
+  return [
+    { schluessel: 'oeffentlich', Icon: Bus, feld: kontakt.anfahrtOeffentlich },
+    { schluessel: 'auto', Icon: Car, feld: kontakt.anfahrtAuto },
+    { schluessel: 'fuss', Icon: Footprints, feld: kontakt.anfahrtFuss },
+  ]
+    .map((weg) => ({ ...weg, ...textMitSprache(weg.feld, sprache, { platzhalter: true }) }))
+    .filter((weg) => weg.text);
+}
+
+/** Gibt es den Abschnitt #karte auf der Seite? (Ziel der Satz-Navigation) */
+export function hatAnfahrt(kontakt: SeitenInhalt<'kontakt'>, sprache: Locale): boolean {
+  return Boolean(kontakt.koordinaten) || wegeAus(kontakt, sprache).length > 0;
+}
+
 /**
- * Anfahrt (design/Contact.dc.html:49–57): die Wege mit Texten aus dem Seiteninhalt und die Kartenfläche, die erst nach
- * einem Klick lädt. Der Anker #karte bleibt erhalten; der Knopf „Zur Karte“ der Adresskarte zeigt darauf.
- * Platzhalter der Gemeinde „[…]“ erscheinen nicht: Ein Weg, dessen Text nur aus Platzhaltern besteht (etwa Haltestelle
- * und Linien), entfällt samt Symbol und Überschrift. Ohne bestätigte Koordinaten (M-010) gibt es keine Kartenfläche –
- * die Wege stehen dann nebeneinander über die ganze Breite. Bleibt weder ein Weg noch die Karte, entfällt der Abschnitt.
+ * Anfahrt: die Auskunft groß („5 Minuten vom Hauptbahnhof“), der Weg klein darüber, Texte aus dem Seiteninhalt und die Kartenfläche, die erst nach einem Klick
+ * lädt. Der Anker #karte bleibt erhalten. Ohne bestätigte Koordinaten (M-010) gibt es keine Kartenfläche; bleibt weder
+ * ein Weg noch die Karte, entfällt der Abschnitt.
  */
 export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('kontakt');
-  const wege = [
-    { schluessel: 'oeffentlich', Icon: Navigation, feld: kontakt.anfahrtOeffentlich },
-    { schluessel: 'auto', Icon: Car, feld: kontakt.anfahrtAuto },
-    { schluessel: 'fuss', Icon: MapIcon, feld: kontakt.anfahrtFuss },
-  ]
-    .map((weg) => ({ ...weg, ...textMitSprache(weg.feld, sprache, { platzhalter: true }) }))
-    .filter((weg) => weg.text);
-  // Einbettung nur, wenn Koordinaten bestätigt sind (M-010)
+  const wege = wegeAus(kontakt, sprache);
   const einbettung = kontakt.koordinaten ? osmEinbettung(kontakt.koordinaten) : undefined;
-  if (wege.length === 0 && !einbettung) return null;
+  if (!hatAnfahrt(kontakt, sprache)) return null;
   const adresse = angabe(kontakt.adresse);
   return (
     <section
       id="karte"
       aria-labelledby="kontakt-anfahrt"
-      className={cn('scroll-mt-24', einbettung ? 'grid items-start gap-6 lg:grid-cols-5' : 'flex flex-col gap-4')}
+      className={cn(
+        'grid scroll-mt-32 gap-x-16 gap-y-8',
+        einbettung ? 'items-stretch lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'items-start',
+      )}
     >
-      <div className={cn('flex min-w-0 flex-col gap-4', einbettung && 'lg:col-span-2')}>
-        <h2 id="kontakt-anfahrt" className="text-display-2">
+      <div className={cn('flex min-w-0 flex-col gap-8', !einbettung && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16')}>
+        <h2 id="kontakt-anfahrt" className="text-display-2 font-bold text-balance">
           {t('anfahrt.titel')}
         </h2>
-        {/* Mit Karte untereinander neben ihr; ohne Karte ab 768 px nebeneinander in gleich breiten Spalten */}
-        <div className={cn('flex flex-col', einbettung ? null : 'md:grid md:auto-cols-fr md:grid-flow-col md:gap-x-6')}>
-          {wege.map(({ schluessel, Icon, text, lang }) => (
-            <div key={schluessel} className="flex items-start gap-2.5 border-t border-linie py-3">
-              <Icon aria-hidden className="mt-1 size-5 shrink-0 text-gruen-700" />
-              <div className="flex min-w-0 flex-col">
-                <h3 className="font-text text-18 font-bold tracking-normal">{t(`anfahrt.${schluessel}`)}</h3>
-                <p lang={lang} className="text-tinte-2">
+        {wege.length > 0 ? (
+          <div className="border-b-2 border-tinte">
+            {wege.map(({ schluessel, Icon, text, lang }) => (
+              <div key={schluessel} className="flex flex-col gap-2 border-t-2 border-tinte py-6 md:py-8">
+                <div className="flex items-center gap-3 text-kobalt">
+                  <Icon aria-hidden className="size-7 shrink-0" />
+                  <h3 className="text-20 leading-tight font-bold md:text-24">{t(`anfahrt.${schluessel}`)}</h3>
+                </div>
+                <p
+                  lang={lang}
+                  className={cn(
+                    'text-pretty',
+                    // Kurze Angaben sind die Antwort selbst und stehen groß; längere Beschreibungen in Lesegröße
+                    text.length <= 90
+                      ? 'font-display text-30 leading-tight font-bold md:text-48'
+                      : 'max-w-text text-20 leading-einleitung md:text-24',
+                  )}
+                >
                   {text}
                 </p>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : null}
       </div>
       {einbettung ? (
-        <div className="flex min-w-0 flex-col lg:col-span-3">
+        <div className="flex min-w-0 flex-col">
           <KarteNachKlick
             einbettung={einbettung}
             texte={{

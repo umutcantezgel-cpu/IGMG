@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Gitter } from '@/components/website/ornament/Gitter';
+import { Tafel } from '@/components/website/Tafel';
 import type { Locale } from '@/i18n/routing';
 import { datumAnzeige, linkFuer, neuesteHutba } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
@@ -9,13 +9,18 @@ import { cn } from '@/lib/utils';
 import type { DachverbandEintrag } from '@/lib/validierung/seiteninhalte/dachverband';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
-import { EXTERN_LINK, sprachHinweis } from './DachverbandKarte';
+import { sprachHinweis } from './DachverbandKarte';
+
+/** Links im tiefgrünen Gürtel der Tafel, Klickziel 48 px */
+const GUERTEL_LINK =
+  'inline-flex min-h-12 flex-wrap items-center justify-center gap-x-2 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold';
 
 /**
  * Karte „Freitagspredigt vom {Datum}“ (Plan Marktstart P3, E-044 Nr. 2): Die Überschrift ist immer datiert, nie „der
  * Woche“ – im Beispielmodus friert die Seite auf dem Stand des Baus ein. Gezeigt werden nur Titel, Datum und Links zur
  * Predigt und zur Übersicht aller Predigten bei der IGMG; kein Auszug, kein Zitat (G-06), keine Anfrage beim Aufruf
- * (K-14). Server-Komponente ohne Client-JavaScript (K-12).
+ * (K-14). Server-Komponente ohne Client-JavaScript (K-12). Als Schrifttafel (Levha, ADR 0055): der Titel der Predigt in der
+ * Federschrift im Feld, die beiden Wege im Gürtel.
  */
 export async function HutbaKarte({
   eintrag,
@@ -29,7 +34,7 @@ export async function HutbaKarte({
   sprache: Locale;
   stufe?: 'h2' | 'h3';
   id?: string;
-  /** `gold`: Platte in Tezhip-Gold (Startseite) */
+  /** `gold`: warme Glasur (Koralle) auf der tiefgrünen Fläche der Startseite; `hell`: Türkis */
   ton?: 'hell' | 'gold';
   className?: string;
 }) {
@@ -44,57 +49,54 @@ export async function HutbaKarte({
   const alleText = t('abschnitt.alleHutbas');
   const Ueberschrift = stufe;
   return (
-    <article
-      aria-labelledby={id}
-      className={cn(
-        'relative isolate flex flex-col gap-4 overflow-hidden rounded-lg p-6 md:p-10',
-        ton === 'gold' ? 'bg-gold text-tinte' : 'bg-gruen-50',
-        className,
-      )}
-    >
-      {ton === 'gold' ? (
-        <Gitter
-          art="acht"
-          groesse={120}
-          winkel={67.5}
-          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold-tief opacity-45"
-        />
-      ) : null}
-      <p className="text-16 font-bold">{t('hutba.kennung')}</p>
-      <Ueberschrift id={id} className="text-36 leading-none font-bold text-balance">
-        {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
-      </Ueberschrift>
-      <p className="flex flex-col gap-1">
-        <span lang={titel.rueckfall ? 'de' : undefined} className="text-24 leading-snug font-bold text-pretty">
-          {titel.text}
-        </span>
-        {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
-      </p>
-      <p className="max-w-text text-18">{t('hutba.hinweis')}</p>
-      <div className="flex flex-wrap gap-x-6 gap-y-1">
-        <a
-          href={predigt.href}
-          hrefLang={predigt.zielSprache}
-          rel="noopener noreferrer"
-          aria-label={`${predigtHinweis ? `${lesen} ${predigtHinweis}` : lesen}: ${titel.text}`}
-          className={cn(EXTERN_LINK, ton === 'gold' && 'text-tinte decoration-tinte/50')}
-        >
-          <span>{lesen}</span>
-          {predigtHinweis ? <span className="font-normal text-tinte-2">{predigtHinweis}</span> : null}
-          <ExternalLink aria-hidden className="size-4 shrink-0" />
-        </a>
-        <a
-          href={alle.href}
-          hrefLang={alle.zielSprache}
-          rel="noopener noreferrer"
-          aria-label={`${alleHinweis ? `${alleText} ${alleHinweis}` : alleText}: ${t('externeSeite')}`}
-          className={cn(EXTERN_LINK, ton === 'gold' && 'text-tinte decoration-tinte/50')}
-        >
-          <span>{alleText}</span>
-          {alleHinweis ? <span className="font-normal text-tinte-2">{alleHinweis}</span> : null}
-          <ExternalLink aria-hidden className="size-4 shrink-0" />
-        </a>
-      </div>
+    <article aria-labelledby={id} className={cn('@container', className)}>
+      <Tafel
+        glasur={ton === 'gold' ? 'koralle' : 'tuerkis'}
+        guertel={
+          <>
+            <a
+              href={predigt.href}
+              hrefLang={predigt.zielSprache}
+              rel="noopener noreferrer"
+              aria-label={`${predigtHinweis ? `${lesen} ${predigtHinweis}` : lesen}: ${titel.text}`}
+              className={GUERTEL_LINK}
+            >
+              <span>{lesen}</span>
+              {predigtHinweis ? <span className="font-normal text-gruen-100">{predigtHinweis}</span> : null}
+              <ExternalLink aria-hidden className="size-4 shrink-0" />
+            </a>
+            <a
+              href={alle.href}
+              hrefLang={alle.zielSprache}
+              rel="noopener noreferrer"
+              aria-label={`${alleHinweis ? `${alleText} ${alleHinweis}` : alleText}: ${t('externeSeite')}`}
+              className={GUERTEL_LINK}
+            >
+              <span>{alleText}</span>
+              {alleHinweis ? <span className="font-normal text-gruen-100">{alleHinweis}</span> : null}
+              <ExternalLink aria-hidden className="size-4 shrink-0" />
+            </a>
+          </>
+        }
+      >
+        <div className="flex flex-col items-center gap-4 text-center">
+          <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>
+          <Ueberschrift id={id} className="text-20 leading-snug font-bold text-balance">
+            {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
+          </Ueberschrift>
+          <p className="flex flex-col gap-1">
+            {/* Der Titel der Predigt ist das Bild der Tafel; lange Titel laufen über mehrere Zeilen */}
+            <span
+              lang={titel.rueckfall ? 'de' : undefined}
+              className="font-feder text-[clamp(1.75rem,7.5cqi,3.5rem)] leading-tight text-balance text-gruen-950"
+            >
+              {titel.text}
+            </span>
+            {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
+          </p>
+          <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>
+        </div>
+      </Tafel>
     </article>
   );
 }

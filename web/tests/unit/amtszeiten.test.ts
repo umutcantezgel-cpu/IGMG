@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amtszeitenLinie } from '@/components/website/vorstand/amtszeiten';
+import { amtszeitenLinie, streckeAuf } from '@/components/website/vorstand/amtszeiten';
 import { KATEGORIE_MARKEN } from '@/components/website/nachrichten/KategorieMarke';
 import { nachrichtKategorieEnum } from '@/lib/db/schema/inhalte';
 
@@ -28,6 +28,14 @@ describe('Verbindungslinie der Vorsitzenden (Vorstand, AUFTRAG 4)', () => {
     const l = amtszeitenLinie([{ von: '1994', bis: '1994', aktuell: false }, ...chronik.slice(0, 2)].reverse(), 2026)!;
     expect(l.abschnitte.map((a) => a.von)).toEqual([1975, 1979, 1994]);
     expect(l.abschnitte[2].laenge).toBeGreaterThan(0);
+  });
+
+  it('Balken einer Zeile: Lage der eigenen Amtszeit auf der gemeinsamen Achse, sonst keiner', () => {
+    const l = amtszeitenLinie(chronik, 2026);
+    expect(streckeAuf(l, chronik[1])).toEqual({ anfang: 4 / 51, laenge: 2 / 51 });
+    expect(streckeAuf(l, chronik[3])).toEqual({ anfang: 50 / 51, laenge: 1 / 51 });
+    expect(streckeAuf(l, { von: '1960', bis: '1965', aktuell: false })).toBeNull();
+    expect(streckeAuf(null, chronik[1])).toBeNull();
   });
 
   it('ohne lesbare Jahre oder mit nur einer Amtszeit: keine Linie', () => {

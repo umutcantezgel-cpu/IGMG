@@ -22,7 +22,7 @@ export function KarteNachKlick({
     <NachKlick
       einbettung={einbettung}
       texte={{ laden: texte.laden, hinweis: texte.hinweis, iframeTitel: texte.iframeTitel }}
-      platzhalter={<p className="text-16 text-tinte-2">{texte.platzhalter}</p>}
+      platzhalter={<p className="font-display text-24 leading-tight font-bold text-balance md:text-30">{texte.platzhalter}</p>}
       verhaeltnis="karte"
       referrerPolicy="no-referrer"
     />

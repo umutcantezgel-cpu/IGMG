@@ -6,23 +6,23 @@ import { SYMBOL } from './symbole';
 type Wert = UeberUnsInhalt['werte'][number];
 
 /**
- * Werte als ruhige Liste (design/AboutUs.dc.html D:62–73, H-B12): keine Karten und keine Symbolkacheln, eine grüne
- * Kopflinie je Wert, das Symbol steht vor dem Titel. Raster `raster-kacheln` (mindestens 260 px je Spalte).
- * Sätze mit Platzhaltern der Gemeinde „[…]“ erscheinen nicht; Werte ohne Titel gibt die Seite nicht herein.
+ * Werte als leise Zeilen auf farbiger Platte (ADR 0055): der Name groß links, ein Satz rechts, dazwischen nur eine Linie –
+ * keine Karten. Sätze mit Platzhaltern der Gemeinde „[…]“ erscheinen nicht; Werte ohne Titel gibt die Seite
+ * nicht herein.
  */
 export function Werte({ eintraege, sprache }: { eintraege: Wert[]; sprache: Sprache }) {
   return (
-    <ul className="grid raster-kacheln gap-x-8 gap-y-10">
+    <ul className="flex flex-col border-b-2 border-current">
       {eintraege.map((w, i) => {
         const Icon = SYMBOL[w.symbol];
         return (
-          <li key={i}>
-            <article className="flex h-full flex-col gap-3 border-t-2 border-gruen-700 pt-5">
-              <h3 className="flex items-center gap-2 font-text text-20 leading-snug font-bold tracking-normal">
-                <Icon aria-hidden className="size-6 shrink-0 text-gruen-700" />
+          <li key={i} className="border-t-2 border-current">
+            <article className="grid items-baseline gap-x-10 gap-y-2 py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-8">
+              <h3 className="flex items-baseline gap-4 text-30 leading-tight font-bold md:text-36">
+                <Icon aria-hidden className="size-7 shrink-0 translate-y-0.5" />
                 <Text feld={w.titel} sprache={sprache} platzhalter />
               </h3>
-              <Text feld={w.beschreibung} sprache={sprache} als="p" platzhalter className="text-18 text-tinte-2" />
+              <Text feld={w.beschreibung} sprache={sprache} als="p" platzhalter className="max-w-text text-20 leading-normal text-pretty" />
             </article>
           </li>
         );

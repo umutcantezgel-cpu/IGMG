@@ -1,5 +1,5 @@
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { cn } from '@/lib/utils';
+import type { FliesenTon } from '@/components/website/ornament/Fliese';
 
 /**
  * Bildbeschreibung ohne angehängte Platzhalter der Gemeinde: „Foto: Neue Fatih-Moschee [Foto – von der Gemeinde]“ wird
@@ -13,12 +13,9 @@ export function ohneFotoVermerk(beschriftung: string): string {
 }
 
 /**
- * Bildfläche statt Foto (design/AboutUs.dc.html D:32 und D:46, Platzhalter nach M-018): Fläche aus `Bildplatzhalter`
- * (H-E09), hier nur Rahmen und Radius des Feldes. Die Beschriftung nennt, welches Foto hierher gehört – ohne Vermerke
- * in eckigen Klammern. `lang="de"` kennzeichnet deutschen Rückfall (K-02).
+ * Bildfläche statt Foto (M-018, ADR 0055): die Fliese aus `Bildplatzhalter`, gerechnet aus der Bildbeschreibung ohne
+ * Vermerke in eckigen Klammern – so bleibt sie gleich, wenn der Vermerk entfällt.
  */
-export function Bildflaeche({ beschriftung, lang, className }: { beschriftung: string; lang?: string; className?: string }) {
-  return (
-    <Bildplatzhalter beschriftung={ohneFotoVermerk(beschriftung)} lang={lang} className={cn('rounded-md border border-linie', className)} />
-  );
+export function Bildflaeche({ beschriftung, ton, className }: { beschriftung: string; ton?: FliesenTon; className?: string }) {
+  return <Bildplatzhalter beschriftung={ohneFotoVermerk(beschriftung)} ton={ton} className={className} />;
 }

@@ -42,6 +42,9 @@ async function alsHtml(ui: ReactNode): Promise<string> {
   return text;
 }
 
+/** Der gelesene Text: „über“ steht klein in einem eigenen <span> vor der Zahl, gelesen wird „über 700“. */
+const gelesen = (html: string) => html.replace(/<!-- -->|<\/?span[^>]*>/g, '');
+
 describe('Überblick: Kennzahlen, Stand und Quelle, Leitbild', () => {
   beforeEach(() => {
     sprache = 'de';
@@ -50,7 +53,7 @@ describe('Überblick: Kennzahlen, Stand und Quelle, Leitbild', () => {
   it('Deutsch: Werte mit Art, Zusatz, Region mit Ortsbezug, Stand und Quelle als Link', async () => {
     const html = await alsHtml(await Ueberblick({ inhalt, sprache: 'de' }));
     for (const wert of ['über 700', 'rund 2.500', '>44<', 'rund 200.000', 'rund 20.000', '>112<', 'davon 3 im Aufbau']) {
-      expect(html).toContain(wert);
+      expect(gelesen(html)).toContain(wert);
     }
     expect(html).toContain('Zweigstellen in der Region Hessen, zu der Wetzlar gehört');
     expect(html).toContain('Stand: Juni 2026');
@@ -66,7 +69,7 @@ describe('Überblick: Kennzahlen, Stand und Quelle, Leitbild', () => {
     sprache = 'tr';
     const html = await alsHtml(await Ueberblick({ inhalt, sprache: 'tr' }));
     expect(html).toContain('700+');
-    expect(html).toContain('yaklaşık 200.000');
+    expect(gelesen(html)).toContain('yaklaşık 200.000');
     expect(html).toContain('Haziran 2026 itibarıyla');
     expect(html).toContain('IGMG_broshure_tr_new.pdf');
   });
@@ -74,8 +77,8 @@ describe('Überblick: Kennzahlen, Stand und Quelle, Leitbild', () => {
   it('Englisch mit englischer Tausendertrennung', async () => {
     sprache = 'en';
     const html = await alsHtml(await Ueberblick({ inhalt, sprache: 'en' }));
-    expect(html).toContain('over 700');
-    expect(html).toContain('around 2,500');
+    expect(gelesen(html)).toContain('over 700');
+    expect(gelesen(html)).toContain('around 2,500');
     expect(html).toContain('As of June 2026');
   });
 

@@ -20,6 +20,10 @@ import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 
 export const ensureStatic = 'navigation';
 
+/** Der Baustein „Fragen und Antworten“ bringt eine weiße Karte mit; hier stehen die Fragen wie auf /gebetszeiten als große Zeilen. */
+const FAQ_ZEILEN =
+  '[&_details]:border-t-2 [&_details]:border-tinte [&_details>div]:px-0 [&_details>div]:text-20 [&_div:has(>details)]:divide-y-0 [&_div:has(>details)]:rounded-none [&_div:has(>details)]:border-x-0 [&_div:has(>details)]:border-t-0 [&_div:has(>details)]:border-b-2 [&_div:has(>details)]:border-tinte [&_div:has(>details)]:bg-transparent lg:[&_section>div]:grid lg:[&_section>div]:max-w-none lg:[&_section>div]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:[&_section>div]:items-start lg:[&_section>div]:gap-16 [&_summary]:min-h-18 [&_summary]:px-0 [&_summary]:font-display [&_summary]:text-20 md:[&_summary]:text-24';
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.igmg');
   return metadatenFuer({ pfad: '/igmg', titel: t('titel'), beschreibung: t('beschreibung') });
@@ -47,36 +51,36 @@ export default async function IGMGSeite() {
       <GemeindeJsonLd />
       {faqDaten ? <JsonLd daten={faqDaten} /> : null}
       <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt-klein md:px-8">
-        <IGMGTabs
-          beschriftung={t('themen')}
-          standard="ueberblick"
-          reiter={[
-            { schluessel: 'ueberblick', label: t('tabUeberblick'), inhalt: <Ueberblick inhalt={inhalt} sprache={sprache} /> },
-            { schluessel: 'bedeutung', label: t('tabBedeutung'), inhalt: <Bedeutung inhalt={inhalt} sprache={sprache} /> },
-            { schluessel: 'geschichte', label: t('tabGeschichte'), inhalt: <Geschichte inhalt={inhalt} sprache={sprache} /> },
-            { schluessel: 'struktur', label: t('tabStruktur'), inhalt: <Struktur inhalt={inhalt} sprache={sprache} /> },
-            { schluessel: 'kontakt', label: t('tabKontakt'), inhalt: <Kontakt inhalt={inhalt} /> },
-          ]}
-        />
-      </div>
-      <div className="flex flex-col gap-12 pb-abschnitt md:gap-16">
-        {inhalt.verweise.length ? (
-          <section aria-labelledby="igmg-mehr" className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8">
-            <div className="flex max-w-seitenkopf flex-col gap-4">
-              <h2 id="igmg-mehr" className="text-display-2 text-balance">
-                {td('mehrTitel')}
-              </h2>
-              <Verweisliste eintraege={inhalt.verweise} />
-            </div>
-          </section>
-        ) : null}
+      <IGMGTabs
+        beschriftung={t('themen')}
+        standard="ueberblick"
+        reiter={[
+          { schluessel: 'ueberblick', label: t('tabUeberblick'), inhalt: <Ueberblick inhalt={inhalt} sprache={sprache} /> },
+          { schluessel: 'bedeutung', label: t('tabBedeutung'), inhalt: <Bedeutung inhalt={inhalt} sprache={sprache} /> },
+          { schluessel: 'geschichte', label: t('tabGeschichte'), inhalt: <Geschichte inhalt={inhalt} sprache={sprache} /> },
+          { schluessel: 'struktur', label: t('tabStruktur'), inhalt: <Struktur inhalt={inhalt} sprache={sprache} /> },
+          { schluessel: 'kontakt', label: t('tabKontakt'), inhalt: <Kontakt inhalt={inhalt} /> },
+        ]}
+      />
+      {inhalt.verweise.length ? (
+        <section aria-labelledby="igmg-mehr" className="bg-licht-hauch">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+            <h2 id="igmg-mehr" className="text-display-2 font-bold text-balance">
+              {td('mehrTitel')}
+            </h2>
+            <Verweisliste eintraege={inhalt.verweise} className="lg:grid lg:grid-cols-2 lg:gap-x-12" />
+          </div>
+        </section>
+      ) : null}
+      <div className="flex flex-col gap-12 bg-papier py-abschnitt md:gap-16">
         {inhalt.faq.length ? (
           // Überschrift aus den Texten der Seite, in jeder Sprache gleich gesetzt (kein Rückfall-Hinweis lang="de")
-          <FaqAnsicht
-            b={{ typ: 'faq', id: 'igmgfaq', titel: { de: faqTitel, tr: faqTitel, en: faqTitel }, eintraege: inhalt.faq }}
-            sprache={sprache}
-          />
+          <div className={FAQ_ZEILEN}>
+            <FaqAnsicht
+              b={{ typ: 'faq', id: 'igmgfaq', titel: { de: faqTitel, tr: faqTitel, en: faqTitel }, eintraege: inhalt.faq }}
+              sprache={sprache}
+            />
+          </div>
         ) : null}
         {inhalt.stand ? (
           <div className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8">
