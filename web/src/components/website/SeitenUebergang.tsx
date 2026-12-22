@@ -50,7 +50,7 @@ export function pfadTiefe(pfad: string): number {
     .filter((teil, i) => !(i === 0 && (teil === 'tr' || teil === 'en' || teil === 'de'))).length;
 }
 
-/** B-26: Richtung des Seitenwechsels – tiefer (von rechts), höher (von links), seitlich (Überblendung). */
+/** B-26: Richtung des Seitenwechsels – tiefer und seitlich von oben, höher von unten. */
 export function richtungZwischen(von: string, nach: string): 'tiefer' | 'hoeher' | 'seitlich' {
   const a = pfadTiefe(von);
   const b = pfadTiefe(nach);
@@ -92,7 +92,8 @@ function benenneKarte(link: Element): HTMLElement[] {
  * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Der Inhalt
  * blendet dann erst nach `dauer-wechsel` ein, Titel und Bild kommen zuerst an (K-007, B-05; gesamt 640 ms, C3, H-F08).
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
- * B-26 (Fortschreibung von B-05): `data-richtung` an `<html>` gibt dem Inhalt eine Richtung aus der Pfadtiefe.
+ * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
+ * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten.
  */
 export function SeitenUebergang() {
   const router = useRouter();
@@ -112,7 +113,7 @@ export function SeitenUebergang() {
       if (ohneUebergang(url.pathname)) return;
       e.preventDefault();
       const markiert = benenneKarte(link);
-      // B-26: tiefer → neue Seite von rechts, höher → von links, seitlich → Überblendung; der Kopf steht
+      // B-26: tiefer und seitlich → Fliesenkante von oben, höher → von unten; der Kopf steht
       document.documentElement.dataset.richtung = richtungZwischen(location.pathname, url.pathname);
       if (markiert.length) {
         document.documentElement.dataset.uebergang = 'morph';
@@ -120,9 +121,13 @@ export function SeitenUebergang() {
         delete document.documentElement.dataset.uebergang;
       }
       const alt = sichtbareSeite();
+      const altOben = alt?.getBoundingClientRect().top ?? 0;
       const uebergang = document.startViewTransition(async () => {
         router.push(ziel + url.hash);
         await warteAufSeite(ziel, alt);
+        // Der alte Schnappschuss hängt an der Lage der neuen Seite; der Versatz hält ihn dort, wo er stand (B-26)
+        const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
+        document.documentElement.style.setProperty('--seite-versatz', `${Math.round(altOben - neuOben)}px`);
       });
       letzter = uebergang;
       // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)
@@ -134,6 +139,7 @@ export function SeitenUebergang() {
         if (letzter === uebergang) {
           delete document.documentElement.dataset.uebergang;
           delete document.documentElement.dataset.richtung;
+          document.documentElement.style.removeProperty('--seite-versatz');
           letzter = null;
         }
       });

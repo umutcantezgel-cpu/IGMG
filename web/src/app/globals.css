@@ -1201,43 +1201,55 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 ::view-transition-new(.seite) {
   animation: var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
 }
-/* B-26 Seitenwechsel mit Richtung (SeitenUebergang setzt data-richtung aus der Pfadtiefe): tiefer → die neue Seite kommt
-   von rechts, höher → von links, seitlich bleibt die Überblendung. Kurzer Weg (2rem rein, 1rem raus), nur translate und
-   opacity; bei reduzierter Bewegung gibt es keinen Übergang (SeitenUebergang und Block unten). */
-html[data-richtung='tiefer']::view-transition-new(.seite) {
-  animation-name: seite-von-rechts;
+/* B-26 Seitenwechsel als Fliesenkante (ADR 0055): Die neue Seite schiebt sich hinter einer Reihe Achtsterne über die alte –
+   dieselbe Kante, mit der jeder Seitenkopf endet. Tiefer und seitlich von oben nach unten, höher von unten nach oben. Die
+   alte Seite bleibt so lange stehen, wo sie war (`--seite-versatz` aus SeitenUebergang). Karte → Detail behält die
+   Überblendung, weil dort Titel und Bild wandern. Browser ohne registrierte Eigenschaft wechseln sofort. */
+@property --wisch {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
 }
-html[data-richtung='tiefer']::view-transition-old(.seite) {
-  animation-name: seite-nach-links;
+html:not([data-uebergang='morph'])::view-transition-old(.seite) {
+  animation: var(--dauer-auftritt) linear both seite-bleibt;
+  mix-blend-mode: normal;
+  translate: 0 var(--seite-versatz, 0px);
 }
-html[data-richtung='hoeher']::view-transition-new(.seite) {
-  animation-name: seite-von-links;
+html:not([data-uebergang='morph'])::view-transition-new(.seite) {
+  --kante: 5rem;
+  animation: seite-fliesen var(--dauer-auftritt) var(--ease-standard) both;
+  mix-blend-mode: normal;
+  background: var(--color-papier);
+  mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 -0.6L64.8 14.2L85.8 14.2L85.8 35.2L100.6 50.0L85.8 64.8L85.8 85.8L64.8 85.8L50.0 100.6L35.2 85.8L14.2 85.8L14.2 64.8L-0.6 50.0L14.2 35.2L14.2 14.2L35.2 14.2z'/%3E%3C/svg%3E");
+  mask-size:
+    100% var(--wisch),
+    var(--kante) var(--kante);
+  mask-position:
+    0 0,
+    0 calc(var(--wisch) - var(--kante) / 2);
+  mask-repeat: no-repeat, repeat-x;
 }
-html[data-richtung='hoeher']::view-transition-old(.seite) {
-  animation-name: seite-nach-rechts;
+html[data-richtung='hoeher']:not([data-uebergang='morph'])::view-transition-new(.seite) {
+  mask-size:
+    100% 200vh,
+    var(--kante) var(--kante);
+  mask-position:
+    0 calc(100vh - var(--wisch)),
+    0 calc(100vh - var(--wisch) - var(--kante) / 2);
 }
-@keyframes seite-von-rechts {
-  from {
-    opacity: 0;
-    translate: 2rem 0;
-  }
-}
-@keyframes seite-von-links {
-  from {
-    opacity: 0;
-    translate: -2rem 0;
-  }
-}
-@keyframes seite-nach-links {
+@keyframes seite-bleibt {
   to {
-    opacity: 0;
-    translate: -1rem 0;
+    opacity: 1;
   }
 }
-@keyframes seite-nach-rechts {
+@keyframes seite-fliesen {
+  from {
+    --wisch: -2.5rem;
+  }
   to {
-    opacity: 0;
-    translate: 1rem 0;
+    --wisch: calc(100vh + 2.5rem);
   }
 }
 /* B-05 Karte → Detail: Inhalt erst, wenn Titel und Bild stehen; gesamt dauer-auftritt (C3, H-F08). SeitenUebergang setzt
