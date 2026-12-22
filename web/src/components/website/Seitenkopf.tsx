@@ -1,5 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Stern8 } from './Icons';
+import { zufall, type OrnamentArt } from '@/lib/ornament/geometrie';
+import { Gitter } from './ornament/Gitter';
+import { Himmel } from './ornament/Himmel';
+
+const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] = [
+  { art: 'zwoelf', groesse: 280, winkel: 60 },
+  { art: 'acht', groesse: 128, winkel: 67.5 },
+  { art: 'zwoelfDicht', groesse: 170, winkel: 63 },
+  { art: 'sechs', groesse: 104, winkel: 50 },
+  { art: 'zwoelf', groesse: 230, winkel: 70 },
+];
 
 /**
  * Textteil des Seitenkopfs (design/PageHeader.dc.html): Kennung mit Stern, Titel (h1), Untertitel. Ohne `next/image`
@@ -13,8 +23,8 @@ export function Seitenkopf({
   titel,
   untertitel,
   kennung,
-  kennungFarbe = 'text-gruen-800',
-  flaeche = 'bg-sand',
+  kennungFarbe,
+  flaeche,
   vorn,
   hinten,
   zierde,
@@ -22,7 +32,7 @@ export function Seitenkopf({
   oben,
   bild,
   bildAbLg = false,
-  kennungZeichen = <Stern8 />,
+  kennungZeichen,
   titelId,
   titelLang,
   titelStil,
@@ -34,6 +44,7 @@ export function Seitenkopf({
   untertitel?: string;
   kennung?: string;
   kennungFarbe?: string;
+  /** Eigene Fläche (z. B. Tönung einer Organisation); ohne Angabe die kleine Bühne im Licht der Tageszeit */
   flaeche?: string;
   /** z. B. Organisationslogo */
   vorn?: ReactNode;
@@ -64,36 +75,62 @@ export function Seitenkopf({
   titelZeichen?: ReactNode;
 }) {
   const h1 = (
-    <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 text-balance">
+    <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
       {titel}
     </h1>
   );
   const mitBild = Boolean(bild);
+  const licht = !flaeche;
+  // Flächen in eigener Farbe (Organisationen) bekommen ein eigenes Gitter, fest aus dem Titel gewählt
+  const z = zufall(titel);
+  const art = GITTER[Math.floor(z() * GITTER.length)] ?? GITTER[0];
+  const leise = licht ? 'text-licht-text-2' : 'text-tinte-2';
   return (
-    <section className={`border-b border-linie ${flaeche}`}>
+    <section className={`relative isolate overflow-clip ${flaeche ?? 'bg-licht-1 text-licht-text'}`}>
+      {licht ? (
+        <>
+          <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-licht-1 to-licht-2" />
+          <Himmel
+            id="seitenkopf"
+            reihen={[1, 3, 5, 7]}
+            sonne="breit"
+            kante="var(--color-papier)"
+            auslauf="himmel-auslauf-links"
+            className="-z-10"
+          />
+        </>
+      ) : (
+        <Gitter
+          art={art.art}
+          groesse={art.groesse}
+          winkel={art.winkel}
+          strich={1.5}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-current opacity-20"
+        />
+      )}
       <div
         className={
           mitBild
-            ? 'mx-auto grid max-w-(--container-inhalt) gap-6 px-4 pt-8 pb-8 md:px-8 md:pt-16 md:pb-14 lg:grid-cols-3 lg:items-start lg:gap-8'
-            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-start gap-6 px-4 pt-8 pb-8 md:px-8 md:pt-16 md:pb-14'
+            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
+            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-20'
         }
       >
         {vorn}
         <div
           className={
             mitBild
-              ? 'flex max-w-seitenkopf min-w-0 flex-1 flex-col gap-3 lg:col-span-2'
-              : `flex max-w-seitenkopf min-w-0 flex-1 basis-120 flex-col gap-3 max-md:order-2 ${zierde ? 'md:basis-96' : ''}`
+              ? 'flex min-w-0 flex-1 flex-col gap-4'
+              : `flex max-w-[64rem] min-w-0 flex-1 basis-120 flex-col gap-4 max-md:order-2 ${zierde ? 'md:basis-96' : ''}`
           }
         >
           {oben}
           {kennung ? (
-            <span className={`inline-flex items-center gap-2 text-16 font-bold ${kennungFarbe}`}>
+            <span className={`inline-flex items-center gap-2 text-18 font-bold ${kennungFarbe ?? leise}`}>
               {kennungZeichen}
               <span>{kennung}</span>
             </span>
           ) : null}
-          {titelHinweis ? <span className="-mb-2 text-16 text-tinte-2">{titelHinweis}</span> : null}
+          {titelHinweis ? <span className={`-mb-2 text-16 ${leise}`}>{titelHinweis}</span> : null}
           {titelZeichen ? (
             <div className="flex min-w-0 items-center gap-4">
               {titelZeichen}
@@ -103,7 +140,7 @@ export function Seitenkopf({
             h1
           )}
           {untertitel ? (
-            <p lang={untertitelLang} className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">
+            <p lang={untertitelLang} className={`max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug ${leise}`}>
               {untertitel}
             </p>
           ) : null}
@@ -113,8 +150,7 @@ export function Seitenkopf({
         {/* Telefon: mit Logo Grafik rechts daneben, ohne Logo bündig zur Textkante; Text darunter. Breit: rechts neben dem Text */}
         {zierde ? <div className={`${vorn ? 'ml-auto' : 'md:ml-auto'} flex shrink-0 self-center max-md:order-1`}>{zierde}</div> : null}
       </div>
-      {/* Ohne eigenes Akzentband: schmales Achtstern-Band an der Abschnittskante (K-008, dekorativ, nie hinter Text) */}
-      {hinten ?? <div aria-hidden className="h-5 achtstern-band" />}
+      {hinten}
     </section>
   );
 }

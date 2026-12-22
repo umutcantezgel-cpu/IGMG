@@ -2,6 +2,7 @@ import { ChartNoAxesColumnIncreasing, House, Library, Settings } from 'lucide-re
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/website/Footer';
 import { Header } from '@/components/website/Header';
+import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import type { SprachEintrag } from '@/components/website/kopf/Sprachwahl';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
@@ -64,6 +65,7 @@ export async function Rahmen({
   const website = ui === 'ar' ? ({ lang: 'de', dir: 'ltr' } as const) : {};
   return (
     <>
+      <LichtDerZeit />
       <a
         href="#inhalt"
         className="sr-only z-(--ebene-sprung) rounded-md bg-weiss px-4 py-3 font-bold focus:not-sr-only focus:fixed focus:start-4 focus:top-4"

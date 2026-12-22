@@ -5,11 +5,11 @@
 export const MAILFARBE = {
   tiefgruen: '#0e3929',
   gruen: '#047857',
-  tinte: '#1d1a17',
-  tinte2: '#514c46',
-  sand: '#f3f0e9',
-  papier: '#fcfaf6',
-  linie: '#dfdad2',
+  tinte: '#10231c',
+  tinte2: '#3d5048',
+  sand: '#ecf6f5',
+  papier: '#f7fbfb',
+  linie: '#c4d5d4',
   weiss: '#ffffff',
 } as const;
 
@@ -23,7 +23,7 @@ export const MAILMASS = {
   text: '16px', // --text-16
   titel: '24px', // --text-24
   radiusKnopf: '8px', // --radius-md
-  radius: '12px', // --radius-lg
+  radius: '14px', // --radius-lg
   abstand1: '4px', // 1 × --spacing
   abstand3: '12px', // 3 × --spacing
   abstand4: '16px', // 4 × --spacing

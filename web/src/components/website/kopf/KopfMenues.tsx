@@ -51,15 +51,14 @@ export function KopfMenues({
             href={startHref}
             prefetch={prefetch}
             aria-current={aktuell === 'startseite' ? 'page' : undefined}
-            className={`relative inline-flex min-h-12 items-center rounded-md px-3 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 ${aktiv === 'startseite' ? 'text-gruen-800' : 'text-tinte'}`}
+            className={`relative inline-flex min-h-12 items-center rounded-pill px-4 text-18 font-bold whitespace-nowrap text-current no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800`}
           >
             <span>{startseite}</span>
-            {aktiv === 'startseite' ? <span aria-hidden className="absolute inset-x-3 bottom-1 h-0.75 rounded-sm bg-gruen-700" /> : null}
+            {aktiv === 'startseite' ? <span aria-hidden className="absolute inset-x-4 bottom-1.5 h-0.75 rounded-sm bg-current" /> : null}
           </Link>
         </li>
         {menues.map((m) => {
           const ist = offen === m.schluessel;
-          const markiert = ist || aktiv === m.schluessel;
           return (
             <li key={m.schluessel} className="relative">
               <button
@@ -68,20 +67,20 @@ export function KopfMenues({
                 aria-expanded={ist}
                 aria-controls={`menue-${m.schluessel}`}
                 onClick={() => setOffen(ist ? null : m.schluessel)}
-                className={`relative inline-flex min-h-12 druck cursor-pointer items-center gap-1 rounded-md px-3 text-18 font-bold whitespace-nowrap transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 ${ist ? 'bg-gruen-50 text-gruen-800' : markiert ? 'text-gruen-800' : 'text-tinte'}`}
+                className={`relative inline-flex min-h-12 druck cursor-pointer items-center gap-1 rounded-pill px-4 text-18 font-bold whitespace-nowrap outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 ${ist ? 'bg-licht-text text-licht-1' : 'text-current'}`}
               >
                 <span>{m.label}</span>
                 {ist ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
                 {aktiv === m.schluessel ? (
-                  <span aria-hidden className="absolute inset-x-3 bottom-1 h-0.75 rounded-sm bg-gruen-700" />
+                  <span aria-hidden className="absolute inset-x-4 bottom-1.5 h-0.75 rounded-sm bg-current" />
                 ) : null}
               </button>
               <div
                 id={`menue-${m.schluessel}`}
                 hidden={!ist}
-                className="tritt-auf absolute top-full left-0 z-(--ebene-dialog) mt-3 w-100 rounded-lg border border-linie bg-weiss shadow-s2"
+                className={`tritt-auf absolute top-full left-0 z-(--ebene-dialog) mt-3 rounded-lg bg-weiss text-tinte shadow-s3 ${m.punkte.length > 4 ? 'w-176' : 'w-100'}`}
               >
-                <ul className="flex flex-col gap-0.5 p-2">
+                <ul className={`grid gap-0.5 p-3 ${m.punkte.length > 4 ? 'grid-cols-2' : ''}`}>
                   {m.punkte.map((p) => {
                     const istAktuell = aktuell === p.schluessel;
                     return (
@@ -99,7 +98,7 @@ export function KopfMenues({
                             <img {...p.logoBild} alt="" className="size-8 shrink-0 rounded-sm border border-linie" />
                           ) : null}
                           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-18 leading-snug font-bold">{p.label}</span>
+                            <span className="font-display text-20 leading-snug font-semibold">{p.label}</span>
                             <span className="text-16 leading-normal text-tinte-2">{p.beschreibung}</span>
                           </span>
                           {istAktuell ? (

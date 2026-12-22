@@ -114,6 +114,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     expect(namen).toEqual([
       'einblenden',
       'ausblenden',
+      'drehen',
       'auftritt',
       'auftritt-mitte',
       'zeichnen',

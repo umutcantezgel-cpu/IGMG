@@ -239,6 +239,8 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             ) : (
               <Bildplatzhalter
                 beschriftung={`${tk('foto')}: ${titel.text}`}
+                kennung={v.slug}
+                ton={v.organisation === 'at' ? 'gruen' : (v.organisation ?? undefined)}
                 className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
               />
             )}

@@ -63,12 +63,12 @@ export const OG_GROESSE = { width: 1200, height: 630 } as const;
  * jeweils am Token, damit eine Änderung dort hier sichtbar nachgezogen wird.
  */
 export const OG_FARBEN = {
-  /** Spiegel von --color-papier: warmer Papierton der Fläche. */
-  papier: '#fcfaf6',
+  /** Spiegel von --color-papier: Glasurweiß der Fläche. */
+  papier: '#f7fbfb',
   /** Spiegel von --color-tinte: Titel. */
-  tinte: '#1d1a17',
+  tinte: '#10231c',
   /** Spiegel von --color-tinte-2: Zeile unter dem Titel. */
-  tinte2: '#514c46',
+  tinte2: '#3d5048',
   /** Spiegel von --color-gruen-800: Kennung (Bereich und Datum). */
   gruen800: '#065f46',
   /** Spiegel von --color-gruen-700: Akzentlinie. */

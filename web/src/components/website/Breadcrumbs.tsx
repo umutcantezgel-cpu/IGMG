@@ -17,20 +17,20 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
   const t = await getTranslations('pfad');
   const letzte = pfad.length - 1;
   return (
-    <nav aria-label={t('label')} className="border-b border-linie bg-sand">
+    <nav aria-label={t('label')} className="border-t border-licht-linie/30 bg-licht-1 text-licht-text">
       <ol className="mx-auto flex max-w-(--container-inhalt) flex-nowrap items-center gap-x-0.5 px-2 py-1 text-16 leading-snug md:flex-wrap md:px-6">
         <li className="flex min-w-0 shrink-0 items-center">
           <Link
             href="/"
             aria-label={t('zurStartseite')}
-            className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-sm px-2 text-tinte-2 underline underline-offset-3 hover:bg-gruen-50 hover:text-gruen-800 md:min-h-11 md:min-w-0"
+            className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text md:min-h-11 md:min-w-0"
           >
             <House aria-hidden className="size-5 md:size-4" />
             <span className="hidden md:inline">{t('startseite')}</span>
           </Link>
         </li>
         {letzte > 1 ? (
-          <li aria-hidden className="flex shrink-0 items-center text-tinte-3 md:hidden">
+          <li aria-hidden className="flex shrink-0 items-center text-licht-text-2 md:hidden">
             <ChevronRight className="size-4 shrink-0" />
             <span className="px-1">…</span>
           </li>
@@ -44,20 +44,20 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
               i === letzte - 1 && 'shrink md:shrink-0',
             )}
           >
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-tinte-3" />
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-licht-text-2" />
             {i === letzte ? (
-              <span aria-current="page" className="inline-flex min-h-11 min-w-0 items-center px-2 font-bold text-gruen-800">
+              <span aria-current="page" className="inline-flex min-h-11 min-w-0 items-center px-2 font-bold text-licht-text">
                 <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
               </span>
             ) : e.ziel ? (
               <Link
                 href={e.ziel}
-                className="inline-flex min-h-11 min-w-0 items-center rounded-sm px-2 text-tinte-2 underline underline-offset-3 hover:bg-gruen-50 hover:text-gruen-800"
+                className="inline-flex min-h-11 min-w-0 items-center rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text"
               >
                 <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
               </Link>
             ) : (
-              <span className="inline-flex min-h-11 min-w-0 items-center px-2 text-tinte-2">
+              <span className="inline-flex min-h-11 min-w-0 items-center px-2 text-licht-text-2">
                 <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
               </span>
             )}

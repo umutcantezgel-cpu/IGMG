@@ -6,9 +6,11 @@ import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { entscheide } from '@/lib/funktionen';
+import { cn } from '@/lib/utils';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { Bild, bildAttribute } from './Bild';
 import { KopfMenues } from './kopf/KopfMenues';
+import { Himmel } from './ornament/Himmel';
 import { MobilMenue } from './kopf/MobilMenue';
 import { Sprachwahl, type SprachEintrag } from './kopf/Sprachwahl';
 import { ladeKopfMenue } from '@/server/queries/menues';
@@ -48,11 +50,14 @@ export async function Header({
   sprachZiel,
   konto,
   lernbereich,
+  stil = 'licht',
 }: {
   aktiv: Bereich;
   aktuell: string;
   sprachZiel: SprachZiel;
   konto?: KopfKonto;
+  /** Immer in den Farben des Tageslichts (ADR 0055); `buehne`: ohne eigene Fläche über der Bühne der Startseite */
+  stil?: 'licht' | 'buehne';
   /**
    * Nur im Lernbereich (`/lern-app/<ui>`, eigenes Wurzel-Layout): derselbe Kopf wie auf der Website, aber die Sprachwahl
    * nennt die Oberflächensprachen des Lernbereichs (de, tr, ar) mit ihren Adressen, und „Anmelden“ führt – mit Konten –
@@ -98,16 +103,27 @@ export async function Header({
   // Im Lernbereich nichts vorabladen: Die Website liegt in einem anderen Wurzel-Layout (ganze Seite beim Klick)
   const vorabladen = !lernbereich;
   return (
-    <header className="relative z-(--ebene-kopf) border-b border-linie bg-weiss" style={{ viewTransitionName: 'kopf' }}>
+    <header
+      data-stil="buehne"
+      className={cn('group/kopf relative z-(--ebene-kopf) border-b border-licht-text/20 text-licht-text', stil === 'licht' && 'bg-licht-1')}
+      style={{ viewTransitionName: 'kopf' }}
+    >
       <div className="mx-auto flex h-18 max-w-(--container-inhalt) items-center gap-3 px-4 sm:gap-4 md:px-8 menu:h-20">
         <Link
           href="/"
           prefetch={vorabladen ? undefined : false}
           aria-label={t('logoLabel')}
-          className="flex min-h-12 shrink-0 items-center gap-3 rounded-md py-1 pr-2 text-gruen-800 no-underline hover:text-gruen-800"
+          className="flex min-h-12 shrink-0 items-center gap-3 rounded-md py-1 pr-2 text-licht-text no-underline hover:text-licht-text"
         >
-          <Bild src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10" preload />
-          <span className="font-display text-20 leading-none font-semibold whitespace-nowrap">IGMG Wetzlar</span>
+          <Bild
+            src="/bilder/logos/logo-igmg-wetzlar.png"
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 rounded-sm bg-weiss p-0.5"
+            preload
+          />
+          <span className="font-display text-24 leading-none font-bold tracking-titel whitespace-nowrap">IGMG Wetzlar</span>
         </Link>
         <KopfMenues
           menues={menues}
@@ -125,7 +141,7 @@ export async function Header({
           <Link
             href="/suche"
             prefetch={false}
-            className="hidden size-12 druck items-center justify-center rounded-md text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 sm:inline-flex"
+            className="hidden size-12 druck items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:inline-flex"
           >
             <Search aria-hidden className="size-6" />
             <span className="sr-only">{tsu('kopfLink')}</span>
@@ -143,7 +159,7 @@ export async function Header({
             <NextLink
               href={anmeldenHref}
               prefetch={false}
-              className="hidden min-h-12 druck items-center gap-2 rounded-md border border-gruen-700 bg-weiss px-4 text-18 font-bold whitespace-nowrap text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 menu:inline-flex"
+              className="hidden min-h-12 druck items-center gap-2 rounded-pill bg-licht-knopf px-5 text-18 font-bold whitespace-nowrap text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 menu:inline-flex"
             >
               <User aria-hidden className="size-5" />
               <span>{t('anmelden')}</span>
@@ -172,6 +188,7 @@ export async function Header({
             sprache={sprachAktuell}
             sprachen={sprachen}
             vorabladen={vorabladen}
+            schmuck={<Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-72" />}
             texte={{
               menue: t('menue'),
               menueOeffnen: t('menueOeffnen'),

@@ -12,15 +12,22 @@
   --color-gruen-700: #047857; /* Marke: Primär-Button, Link, Icon */
   --color-gruen-100: #d3f0e2; /* Ausgewählt, Sekundärtext auf Tiefgrün */
   --color-gruen-50: #ebf9f2; /* Hover-Fläche, Erfolg */
-  /* Neutral warm */
-  --color-tinte: #1d1a17;
-  --color-tinte-2: #514c46;
-  --color-tinte-3: #68625b;
-  --color-rand: #8c857c; /* Bedienelement-Ränder ≥ 3:1 */
-  --color-linie: #dfdad2; /* nur dekorativ */
-  --color-sand: #f3f0e9;
-  --color-papier: #fcfaf6;
+  /* Neutral: Fayence statt Creme (Redesign, ADR 0055) – grünschwarze Tinte auf kühlem Glasurweiß */
+  --color-tinte: #10231c;
+  --color-tinte-2: #3d5048;
+  --color-tinte-3: #55685f;
+  --color-rand: #6f8479; /* Bedienelement-Ränder ≥ 3:1 */
+  --color-linie: #c4d5d4; /* nur dekorativ */
+  --color-sand: #ecf6f5;
+  --color-papier: #f7fbfb;
   --color-weiss: #ffffff;
+  /* Glasuren (İznik und Seldschuken, ADR 0055): für Fliesen, Bühnen und Akzente – nie allein als Bedeutung */
+  --color-tuerkis: #08707f; /* Text auf Papier 5,54:1 */
+  --color-tuerkis-hell: #5fcbd6;
+  --color-kobalt: #19479a;
+  --color-koralle: #b23a1c; /* Armenischer Bolus */
+  --color-gold: #d7ae58; /* Tezhip, nur Fläche und Linie */
+  --color-gold-tief: #664b11; /* Gold als Text */
   /* Status */
   --color-fehler: #af2b25;
   --color-fehler-toenung: #ffedea;
@@ -52,8 +59,8 @@
   --color-tag-wichtig-bg: #ffedea;
   --color-tag-neuigkeiten: #065f46;
   --color-tag-neuigkeiten-bg: #ebf9f2;
-  --color-tag-gemeinde: #514c46;
-  --color-tag-gemeinde-bg: #f3f0e9;
+  --color-tag-gemeinde: #3d5048;
+  --color-tag-gemeinde-bg: #ecf6f5;
   /* Tajwid-Familien (Koran-Leser): Schriftfarbe auf Papier und Weiß, je Familie zusätzlich ein eigenes Unterstreichungsmuster (.tj-…) */
   --color-tajwid-ghunna: #94430a; /* Ghunna: 6,57:1 auf Papier */
   --color-tajwid-ikhfa: #2e6a1e; /* Ikhfa: 6,30:1 auf Papier */
@@ -64,8 +71,10 @@
 
   /* Schrift (Skala 16/18/20/24/30/36/48) */
   --font-text: var(--schrift-text), 'Source Sans 3', system-ui, sans-serif;
-  --font-display: var(--schrift-titel), Georgia, serif;
+  --font-display: var(--schrift-titel), system-ui, sans-serif;
   --font-arabic: var(--schrift-arabisch), serif;
+  --font-feder: var(--schrift-feder), Georgia, serif;
+  --font-kufi: var(--schrift-kufi), var(--schrift-arabisch), serif;
   --font-quran: schriftQuran, var(--schrift-arabisch), serif;
   /* Lern-App (ADR 0044): Oberflächenschrift Arabisch, Noto Sans Arabic 400/700 mit `unicode-range` für den arabischen Block,
      ohne Vorladen; `--schrift-arabisch-ui` setzt nur das Wurzel-Layout der Lern-App (next/font/local). Latein fällt auf
@@ -87,12 +96,12 @@
   --text-48: 3rem;
   --text-48--line-height: 1.15;
   /* Zeilenhöhe der Überschriften in Karten und Abschnitten: wie im Design erben sie 1,6 vom Fließtext (R-BC-D1, DP-B-07/-10) */
-  --leading-ueberschrift: 1.6;
+  --leading-ueberschrift: 1.2;
   /* Sonderstufen nur für die Moschee-Anzeige (Laufbuch D-12) */
   --text-anzeige-64: 4rem;
   --text-anzeige-96: 6rem;
   --text-anzeige-144: 9rem;
-  --tracking-titel: -0.01em;
+  --tracking-titel: -0.025em;
   --tracking-code: 0.3em; /* Einmalcodes (TOTP, Wiederherstellung): Ziffern deutlich getrennt */
 
   /* Abstände: 4-px-Raster = Tailwind-Standard (1 = 4 px) */
@@ -100,11 +109,11 @@
   /* Radien, Schatten */
   --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
-  --shadow-s1: 0 1px 2px rgba(29, 26, 23, 0.06);
-  --shadow-s2: 0 6px 20px rgba(29, 26, 23, 0.1);
-  --shadow-s3: 0 24px 64px rgba(29, 26, 23, 0.22);
+  --shadow-s1: 0 1px 2px rgba(14, 57, 41, 0.06);
+  --shadow-s2: 0 6px 20px rgba(14, 57, 41, 0.1);
+  --shadow-s3: 0 24px 64px rgba(14, 57, 41, 0.22);
   /* Raster */
   --container-inhalt: 84rem; /* 1344 px außen = 1280 px Inhalt + 2 × 32 px Rand (Artboards) */
   --container-text: 52ch; /* ≈ 70 Zeichen je Zeile in der Textschrift (gemessen: 68ch ergab 93, Sichtabnahme E3) */
@@ -113,10 +122,14 @@
   --breakpoint-menu: 77.5rem; /* 1240 px Menü-Button darunter (Laufbuch D-04) */
 
   /* Fluide Anzeigestufen (Kern K-005): wachsen zwischen 390 und 1440 px stufenlos, Grenzen liegen auf der Skala */
-  --text-display-1: clamp(2.25rem, 1.786rem + 1.905vw, 3.5rem); /* 36 → 56 px: Seitentitel der Erzählansichten */
-  --text-display-1--line-height: 1.1;
-  --text-display-2: clamp(1.875rem, 1.643rem + 0.952vw, 2.5rem); /* 30 → 40 px: Abschnittstitel */
-  --text-display-2--line-height: 1.2;
+  --text-display-1: clamp(2.5rem, 1.571rem + 3.81vw, 5rem); /* 40 → 80 px: Seitentitel */
+  --text-display-1--line-height: 1.08;
+  --text-display-2: clamp(2rem, 1.536rem + 1.905vw, 3.25rem); /* 32 → 52 px: Abschnittstitel */
+  --text-display-2--line-height: 1.12;
+  --text-buehne: clamp(3.25rem, 1.021rem + 9.143vw, 9.25rem); /* 52 → 148 px: Bühne der Startseite */
+  --text-buehne--line-height: 0.92;
+  --text-ziffer: clamp(3.5rem, 2.386rem + 4.571vw, 6.5rem); /* 56 → 104 px: Uhrzeit als Bild */
+  --text-ziffer--line-height: 0.9;
   /* Arabischer Satz (Koran-Leser): großzügige Zeilenhöhe, damit Harakat und Pausenzeichen nie abgeschnitten werden */
   --text-arabisch-1: clamp(1.875rem, 1.643rem + 0.952vw, 2.5rem); /* 30 → 40 px: Verstext */
   --text-arabisch-1--line-height: 2.3;
@@ -148,6 +161,246 @@
   --ease-austritt: cubic-bezier(0.3, 0, 0.8, 0.15); /* Verschwinden: ruhig los, zügig weg */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Licht der Tageszeit (ADR 0055): Verlauf und Fliesenreihen (`--reihe-n` Stern, `--kreuz-n` Zwischenraum, `--kern-n`
+ * Mitte; `ornament/Himmel.tsx`), Kontraste je Zeile gerechnet (Text ≥ 8:1, leiser Text ≥ 6:1 auf 0–78 % der Höhe). `data-licht` am <html> nennt den laufenden Abschnitt des Gebetstages (`LichtDerZeit`,
+ * gesetzt vor dem ersten Zeichnen). Bühne, Gebetsleiste, Seitenköpfe und Fuß nehmen ihre Farben nur von hier. Ohne Skript
+ * gilt der Mittag. `--licht-3` ist der Horizont und trägt keinen Text.
+ */
+html {
+  /* Sonnenstand auf der Bühne: über die rechte Hälfte gestaucht, damit der Titel links frei steht */
+  --buehne-x: calc(50% + var(--sonne-x, 40%) * 0.46);
+}
+:root,
+[data-licht='ogle'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #85dae7 0%, #c3eef1 42%, #f6fbfb 78%, #f6fbfb 100%);
+  --licht-1: #85dae7;
+  --licht-2: #f6fbfb;
+  --licht-3: #ffffff;
+  --licht-text: #0b2b22;
+  --licht-text-2: #26443d;
+  --licht-linie: #036a79;
+  --licht-glanz: #ffffff;
+  --licht-knopf: #0b2b22;
+  --licht-knopf-text: #ffffff;
+  --licht-hauch: #eaf9fa;
+  --licht-hof: 75%;
+  --reihe-1: #92e0ec;
+  --kreuz-1: #85dae7;
+  --kern-1: #7dd9e7;
+  --reihe-2: #a5e6ef;
+  --kreuz-2: #99e0ea;
+  --kern-2: #93dfe9;
+  --reihe-3: #b7ecf1;
+  --kreuz-3: #abe6ed;
+  --kern-3: #a7e5ea;
+  --reihe-4: #c9f2f4;
+  --kreuz-4: #bdecf0;
+  --kern-4: #bbeaed;
+  --reihe-5: #dbf6f8;
+  --kreuz-5: #cff1f3;
+  --kern-5: #cfeef0;
+  --reihe-6: #ecfbfb;
+  --kreuz-6: #e0f5f7;
+  --kern-6: #e1f3f3;
+  --reihe-7: #f9fefe;
+  --kreuz-7: #f2fafa;
+  --kern-7: #eff5f5;
+  --reihe-8: #f9fefe;
+  --kreuz-8: #f6fbfb;
+  --kern-8: #eff5f5;
+}
+[data-licht='imsak'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #07122c 0%, #002846 42%, #014553 78%, #358189 94%, #e5d6b6 100%);
+  --licht-1: #07122c;
+  --licht-2: #014553;
+  --licht-3: #e5d6b6;
+  --licht-text: #f1f7f8;
+  --licht-text-2: #bdd5db;
+  --licht-linie: #569faa;
+  --licht-glanz: #fdf6e6;
+  --licht-knopf: #e5d6b6;
+  --licht-knopf-text: #07122c;
+  --licht-hauch: #ebf7fa;
+  --licht-hof: 18%;
+  --reihe-1: #0b1935;
+  --kreuz-1: #07122c;
+  --kern-1: #020f2e;
+  --reihe-2: #09203c;
+  --kreuz-2: #061834;
+  --kern-2: #001736;
+  --reihe-3: #072744;
+  --kreuz-3: #041f3b;
+  --kern-3: #001d3a;
+  --reihe-4: #042e4c;
+  --kreuz-4: #012643;
+  --kern-4: #002440;
+  --reihe-5: #053850;
+  --kreuz-5: #002e49;
+  --kern-5: #002e44;
+  --reihe-6: #074355;
+  --kreuz-6: #00384e;
+  --kern-6: #013849;
+  --reihe-7: #155663;
+  --kreuz-7: #014352;
+  --kern-7: #034b58;
+  --reihe-8: #3a858d;
+  --kreuz-8: #216873;
+  --kern-8: #177c85;
+}
+[data-licht='gunes'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #8ec5ec 0%, #c1e4f7 38%, #ebf6f7 70%, #fee7d1 86%, #fca171 100%);
+  --licht-1: #8ec5ec;
+  --licht-2: #f0f3ee;
+  --licht-3: #fca171;
+  --licht-text: #10233f;
+  --licht-text-2: #2a3b56;
+  --licht-linie: #9f2c12;
+  --licht-glanz: #ffffff;
+  --licht-knopf: #10233f;
+  --licht-knopf-text: #ffffff;
+  --licht-hauch: #ecf7fd;
+  --licht-hof: 75%;
+  --reihe-1: #99cdf1;
+  --kreuz-1: #8ec5ec;
+  --kern-1: #89c5ee;
+  --reihe-2: #aad7f5;
+  --kreuz-2: #9fcff0;
+  --kern-2: #9bcff1;
+  --reihe-3: #bbe2f8;
+  --kreuz-3: #b0d9f3;
+  --kern-3: #addaf3;
+  --reihe-4: #cceafa;
+  --kreuz-4: #c0e4f7;
+  --kern-4: #bfe2f4;
+  --reihe-5: #dcf1fa;
+  --kreuz-5: #d1ebf7;
+  --kern-5: #d1e9f3;
+  --reihe-6: #ecf8fa;
+  --kreuz-6: #e1f2f7;
+  --kern-6: #e2eff2;
+  --reihe-7: #fcefdf;
+  --kreuz-7: #f1f1eb;
+  --kern-7: #f5e6d3;
+  --reihe-8: #fec5a4;
+  --kreuz-8: #fee0c7;
+  --kern-8: #feb98f;
+}
+[data-licht='ikindi'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #7fcac7 0%, #b3e5c9 40%, #e7e6a0 76%, #edbc51 100%);
+  --licht-1: #7fcac7;
+  --licht-2: #e7e6a0;
+  --licht-3: #edbc51;
+  --licht-text: #15291b;
+  --licht-text-2: #2f3d22;
+  --licht-linie: #664b11;
+  --licht-glanz: #ffffff;
+  --licht-knopf: #15291b;
+  --licht-knopf-text: #ffffff;
+  --licht-hauch: #f1f9ea;
+  --licht-hof: 75%;
+  --reihe-1: #8ad1ca;
+  --kreuz-1: #7fcac7;
+  --kern-1: #76cac3;
+  --reihe-2: #9bdacb;
+  --kreuz-2: #90d2c8;
+  --kern-2: #8ad3c2;
+  --reihe-3: #abe2cc;
+  --kreuz-3: #a0dbc8;
+  --kern-3: #9bdbc2;
+  --reihe-4: #bce8c8;
+  --kreuz-4: #b0e3c9;
+  --kern-4: #aee1bc;
+  --reihe-5: #cee9ba;
+  --kreuz-5: #c2e6be;
+  --kern-5: #c3e1ab;
+  --reihe-6: #e0e9ac;
+  --kreuz-6: #d4e6b0;
+  --kern-6: #d7e19a;
+  --reihe-7: #ece093;
+  --kreuz-7: #e6e6a1;
+  --kern-7: #e5d77d;
+  --reihe-8: #efca6b;
+  --kreuz-8: #ebd27d;
+  --kern-8: #ebc04c;
+}
+[data-licht='aksam'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #071a4b 0%, #1b2c6a 40%, #522a5c 60%, #87251a 78%, #d45d23 92%, #f4c358 100%);
+  --licht-1: #071a4b;
+  --licht-2: #87251a;
+  --licht-3: #f4c358;
+  --licht-text: #fff5ec;
+  --licht-text-2: #f3d3c4;
+  --licht-linie: #daa75d;
+  --licht-glanz: #fff5ec;
+  --licht-knopf: #f4c358;
+  --licht-knopf-text: #071a4b;
+  --licht-hauch: #f6f3fc;
+  --licht-hof: 16%;
+  --reihe-1: #0e2255;
+  --kreuz-1: #071a4b;
+  --kern-1: #041551;
+  --reihe-2: #14275e;
+  --kreuz-2: #0d2054;
+  --kern-2: #091a5a;
+  --reihe-3: #1b2d68;
+  --kreuz-3: #13255e;
+  --kern-3: #102065;
+  --reihe-4: #2c326c;
+  --kreuz-4: #1a2b68;
+  --kern-4: #222568;
+  --reihe-5: #4e3064;
+  --kreuz-5: #3a2d63;
+  --kern-5: #46225e;
+  --reihe-6: #713147;
+  --kreuz-6: #592b55;
+  --kern-6: #6a213c;
+  --reihe-7: #9e3823;
+  --kreuz-7: #7e282a;
+  --kern-7: #991f01;
+  --reihe-8: #e27a36;
+  --kreuz-8: #bb4b21;
+  --kern-8: #dc6804;
+}
+[data-licht='yatsi'] {
+  --licht-himmel: linear-gradient(in oklab to bottom, #080e21 0%, #011e30 45%, #012d2d 78%, #0e3929 100%);
+  --licht-1: #080e21;
+  --licht-2: #012d2d;
+  --licht-3: #0e3929;
+  --licht-text: #eef6f1;
+  --licht-text-2: #b7d2c6;
+  --licht-linie: #c0a05c;
+  --licht-glanz: #d7ae58;
+  --licht-knopf: #d7ae58;
+  --licht-knopf-text: #080e21;
+  --licht-hauch: #eaf6f1;
+  --licht-hof: 24%;
+  --reihe-1: #0c1427;
+  --kreuz-1: #080e21;
+  --kern-1: #040b21;
+  --reihe-2: #0a192c;
+  --kreuz-2: #071225;
+  --kern-2: #011025;
+  --reihe-3: #071d30;
+  --kreuz-3: #051729;
+  --kern-3: #001429;
+  --reihe-4: #042235;
+  --kreuz-4: #031b2d;
+  --kern-4: #00192b;
+  --reihe-5: #052734;
+  --kreuz-5: #012030;
+  --kern-5: #001e2a;
+  --reihe-6: #052e33;
+  --kreuz-6: #01262f;
+  --kern-6: #002429;
+  --reihe-7: #073432;
+  --kreuz-7: #012c2d;
+  --kern-7: #002a28;
+  --reihe-8: #103b2e;
+  --kreuz-8: #06322c;
+  --kern-8: #003125;
 }
 
 /* Raster (Kern K-005, statt grid-cols-[repeat(…)]): Karten ab 340 px, Kacheln ab 260 px, je so viele Spalten wie passen */
@@ -356,6 +609,75 @@
   background-position: center;
 }
 
+/* Bühne (ADR 0055): Himmel der Tageszeit mit Schein um die Sonne; Text steht nur auf licht-1 und licht-2 */
+@utility buehne-himmel {
+  background: var(--licht-himmel);
+}
+/* Schein um die Sonne; Obergrenze je Tageszeit (`--licht-hof`), damit leiser Text auch dort lesbar bleibt */
+@utility buehne-schein {
+  background: radial-gradient(
+    46rem 40rem at var(--buehne-x) var(--sonne-y, 24%),
+    color-mix(in oklab, var(--licht-glanz) var(--licht-hof), transparent),
+    transparent 72%
+  );
+}
+/* Das Liniennetz der Fliesen leuchtet nur im Umkreis der Sonne und läuft unter dem Text aus – Licht durch ein Fenster */
+@utility buehne-lichtkegel {
+  mask-image:
+    radial-gradient(44rem 44rem at var(--buehne-x) var(--sonne-y, 24%), black 12%, rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0.08) 85%),
+    linear-gradient(to right, rgb(0 0 0 / 0.12) 30%, black 62%);
+  mask-composite: intersect;
+}
+/* Telefon: die Fliesen beginnen unter dem Titel und laufen nach oben in den reinen Verlauf aus */
+@utility himmel-auslauf {
+  mask-image: linear-gradient(to bottom, transparent, black 45%);
+}
+/* Endet eine Seite mit einem dunklen Abschnitt, wächst dessen Farbe in den Fuß statt des Papiers */
+main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer {
+  --vor-fuss: var(--color-gruen-950);
+}
+/* Seitenkopf: die Fliesen stehen rechts, zum Titel hin bleibt der reine Verlauf */
+@utility himmel-auslauf-links {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 20%, black 62%);
+}
+@utility himmel-auslauf-unten {
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
+}
+/* Die Sonne (nachts der Stern) ist genau eine Fliese im Raster: auf ganze Kacheln gerundet, `--reihen` Reihen = Höhe des Himmels */
+@utility himmel-raster {
+  container-type: size;
+}
+@utility himmel-sonne {
+  --kachel: calc(100cqh / var(--reihen, 8));
+  position: absolute;
+  left: round(down, var(--buehne-x), var(--kachel));
+  top: round(down, var(--sonne-y, 24%), var(--kachel));
+  width: var(--kachel);
+  height: var(--kachel);
+  /* Telefon: Text geht über die ganze Breite – die Sonne steht fest neben dem Weg „Alle Gebetszeiten“ */
+  @media (width < 48rem) {
+    left: round(down, 82%, var(--kachel));
+    top: calc(4 * var(--kachel));
+  }
+}
+/* Sehr langsame Drehung einer Rosette (zwei Minuten); nur mit motion-safe: verwenden */
+@utility dreht-ruhig {
+  animation: drehen 120s linear infinite;
+}
+/* Gitter einer Platte: läuft von der oberen rechten Ecke zum Text hin aus, damit nichts hinter der Schrift steht */
+@utility platte-auslauf {
+  mask-image: radial-gradient(120% 110% at 100% 0%, black 20%, transparent 68%);
+}
+/* Name im Fuß: füllt die Inhaltsbreite (12 Zeichen Kufam fett ≈ 6,7 em) */
+@utility fuss-name {
+  font-size: min(13.6vw, 11.9rem);
+}
+/* Bogenform (osmanischer Kielbogen) als Ausschnitt einer Bildfläche; streckt sich auf jedes Format */
+@utility bogenform {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
 /* Nur das helle Thema existiert (Kern K-005, MENSCHEN ML-02): dark:-Klassen aus shadcn/ui greifen erst mit .dunkel */
 @custom-variant dark (&:where(.dunkel, .dunkel *));
 
@@ -397,6 +719,16 @@
 }
 
 @theme inline {
+  --color-licht-1: var(--licht-1);
+  --color-licht-2: var(--licht-2);
+  --color-licht-3: var(--licht-3);
+  --color-licht-text: var(--licht-text);
+  --color-licht-text-2: var(--licht-text-2);
+  --color-licht-linie: var(--licht-linie);
+  --color-licht-glanz: var(--licht-glanz);
+  --color-licht-hauch: var(--licht-hauch);
+  --color-licht-knopf: var(--licht-knopf);
+  --color-licht-knopf-text: var(--licht-knopf-text);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -449,6 +781,14 @@
     font-weight: 600;
     letter-spacing: var(--tracking-titel);
     text-wrap: balance;
+  }
+  /* Große Titel trennen nur auf schmalen Schirmen (Redesign): sonst zerfällt „Moschee“ */
+  @media (width >= 48rem) {
+    h1,
+    h2,
+    h3 {
+      hyphens: manual;
+    }
   }
   a {
     color: var(--color-gruen-700);
@@ -561,6 +901,11 @@
 @keyframes ausblenden {
   to {
     opacity: 0;
+  }
+}
+@keyframes drehen {
+  to {
+    rotate: 360deg;
   }
 }
 /* B-03/B-11: erscheinen mit 8 px Weg nach oben */

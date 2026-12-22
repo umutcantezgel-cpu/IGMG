@@ -170,6 +170,14 @@ export const SCHRIFTEN: readonly LernQuelle[] = [
     lizenz: 'OFL-1.1',
   },
   {
+    id: 'igmg-wetzlar-kufi',
+    name: 'Kufam (IGMG Wetzlar Kufi)',
+    version: '1.301',
+    urheber: 'Copyright 2019 The Kufam Project Authors',
+    adresse: 'https://github.com/originaltype/kufam',
+    lizenz: 'OFL-1.1',
+  },
+  {
     id: 'igmg-wetzlar-titel',
     name: 'Source Serif 4 (IGMG Wetzlar Titel)',
     version: '5.3.2',

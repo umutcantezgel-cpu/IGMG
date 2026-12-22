@@ -30,13 +30,14 @@
       "gruppen": {
         "marke": "Marke",
         "neutral": "Neutrale Töne",
+        "glasuren": "Glasuren (Fliesen, Bühnen und Akzente)",
         "status": "Status",
         "organisationen": "Organisationen (Akzent, Text, Tönung)",
         "tags": "Kategorie-Tags (Text und Hintergrund)",
         "tajwid": "Tajwid-Familien im Koran-Leser (Schriftfarbe, dazu je ein Linienmuster)"
       },
       "verwendungen": {
-        "gruen950": "Gebetszeitenleiste, Fußzeile und Fokusrahmen",
+        "gruen950": "Dunkle Abschnitte und Fokusrahmen",
         "gruen800": "Hover-Zustand und Text auf Grün-Tönung",
         "gruen700": "Marke: Primär-Knopf, Links und Icons",
         "gruen100": "Ausgewählte Auswahl und Sekundärtext auf Tiefgrün",
@@ -84,7 +85,13 @@
         "tajwidIqlab": "Tajwid Iqlab: doppelte Linie",
         "tajwidQalqala": "Tajwid Qalqala: gestrichelte Linie",
         "tajwidMadd": "Tajwid Madd: kräftige Linie",
-        "tajwidStumm": "Tajwid nicht gesprochen: feine Linie"
+        "tajwidStumm": "Tajwid nicht gesprochen: feine Linie",
+        "tuerkis": "Glasur Türkis: Fliesen und Text auf Papier",
+        "tuerkisHell": "Glasur Hellblau: nur Fläche und Linie",
+        "kobalt": "Glasur Kobalt: Fliesen, Platten und Text",
+        "koralle": "Glasur Koralle: Akzent in Fliesen",
+        "gold": "Vergoldung: Linie, Sonne und Knopf auf dunklem Grund",
+        "goldTief": "Vergoldung als Text auf hellem Grund"
       }
     },
     "typografie": {
@@ -113,17 +120,21 @@
       "schriftenEinleitung": "Die Schriften liegen auf dem eigenen Server, nicht bei einem Drittanbieter.",
       "schriftVerwendung": {
         "text": "Textschrift: Atkinson Hyperlegible Next, Gewichte 400 und 700",
-        "display": "Titelschrift „IGMG Wetzlar Titel“, abgeleitet von Source Serif 4 (Gewicht 600)",
+        "display": "Titelschrift „IGMG Wetzlar Kufi“, abgeleitet von Kufam (veränderliches Gewicht 400 bis 900)",
         "arabisch": "Arabische Schrift: Amiri, Gewichte 400 und 700",
         "quran": "Koranschrift: Amiri Quran, nur auf den Koran-Seiten geladen und vorgeladen",
-        "arabischUi": "Oberflächenschrift der Lern-App: Noto Sans Arabic, Gewichte 400 und 700, nur im Lern-App-Layout geladen (ohne Vorladen)"
+        "arabischUi": "Oberflächenschrift der Lern-App: Noto Sans Arabic, Gewichte 400 und 700, nur im Lern-App-Layout geladen (ohne Vorladen)",
+        "feder": "Federschrift „IGMG Wetzlar Titel“, abgeleitet von Source Serif 4 (Gewicht 600): Leitsatz, Zitate, Hadith und Übersetzungen",
+        "kufi": "Kufische Schmuckschrift: arabische Glyphen der Titelschrift für einzelne Wörter, nie für Koran-Text"
       },
       "schriftMuster": {
         "text": "Textschrift: Beispieltext in Standardgröße.",
         "display": "Titelschrift: Beispieltitel",
         "arabisch": "أبجد هوز",
         "quran": "Koranschrift für den Verstext",
-        "arabischUi": "Bedienleiste der Lern-App (hier in der Rückfallschrift)"
+        "arabischUi": "Bedienleiste der Lern-App (hier in der Rückfallschrift)",
+        "feder": "Ein Leitsatz in der Federschrift",
+        "kufi": "نور"
       },
       "laufweite": "Laufweite für Überschriften",
       "laufweiteMuster": "Überschrift mit Laufweite",
@@ -136,14 +147,18 @@
         "display2": "Abschnittstitel",
         "arabisch1": "Verstext im Koran-Leser (Zeilenhöhe 2,3)",
         "arabisch2": "Basmala und arabische Surennamen (Zeilenhöhe 2,2)",
-        "arabisch3": "Arabische Namen in Listen und Karten (Zeilenhöhe 2,1)"
+        "arabisch3": "Arabische Namen in Listen und Karten (Zeilenhöhe 2,1)",
+        "buehne": "Name auf der Bühne der Startseite",
+        "ziffer": "Uhrzeit als Bild"
       },
       "anzeigeMuster": {
         "display1": "Gemeindeleben",
         "display2": "Veranstaltungen im Überblick",
         "arabisch1": "Verstext",
         "arabisch2": "Surenname",
-        "arabisch3": "Name in der Liste"
+        "arabisch3": "Name in der Liste",
+        "buehne": "IGMG Wetzlar",
+        "ziffer": "16:33"
       },
       "fliessend": "Schriftgröße {min} bis {max}, dazwischen fließend. Zeilenhöhe {zeile}",
       "zeilenTitel": "Zeilenhöhen",

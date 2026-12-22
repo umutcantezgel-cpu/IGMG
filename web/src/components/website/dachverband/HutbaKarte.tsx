@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Stern8 } from '@/components/website/Icons';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import type { Locale } from '@/i18n/routing';
 import { datumAnzeige, linkFuer, neuesteHutba } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
@@ -22,12 +22,15 @@ export async function HutbaKarte({
   sprache,
   stufe = 'h3',
   id = 'hutba-titel',
+  ton = 'hell',
   className,
 }: {
   eintrag: DachverbandEintrag;
   sprache: Locale;
   stufe?: 'h2' | 'h3';
   id?: string;
+  /** `gold`: Platte in Tezhip-Gold (Startseite) */
+  ton?: 'hell' | 'gold';
   className?: string;
 }) {
   const t = await getTranslations('dachverband');
@@ -43,29 +46,38 @@ export async function HutbaKarte({
   return (
     <article
       aria-labelledby={id}
-      className={cn('flex flex-col gap-4 rounded-lg border border-gruen-700 bg-gruen-50 p-5 md:p-8', className)}
+      className={cn(
+        'relative isolate flex flex-col gap-4 overflow-hidden rounded-lg p-6 md:p-10',
+        ton === 'gold' ? 'bg-gold text-tinte' : 'bg-gruen-50',
+        className,
+      )}
     >
-      <p className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-        <Stern8 className="size-4" />
-        {t('hutba.kennung')}
-      </p>
-      <Ueberschrift id={id} className="font-text text-24 leading-tight font-bold tracking-normal text-balance">
+      {ton === 'gold' ? (
+        <Gitter
+          art="acht"
+          groesse={120}
+          winkel={67.5}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold-tief opacity-45"
+        />
+      ) : null}
+      <p className="text-16 font-bold">{t('hutba.kennung')}</p>
+      <Ueberschrift id={id} className="text-36 leading-none font-bold text-balance">
         {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
       </Ueberschrift>
       <p className="flex flex-col gap-1">
-        <span lang={titel.rueckfall ? 'de' : undefined} className="text-20 leading-snug font-bold text-pretty text-gruen-800">
+        <span lang={titel.rueckfall ? 'de' : undefined} className="text-24 leading-snug font-bold text-pretty">
           {titel.text}
         </span>
         {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
       </p>
-      <p className="max-w-text text-16 text-tinte-2">{t('hutba.hinweis')}</p>
+      <p className="max-w-text text-18">{t('hutba.hinweis')}</p>
       <div className="flex flex-wrap gap-x-6 gap-y-1">
         <a
           href={predigt.href}
           hrefLang={predigt.zielSprache}
           rel="noopener noreferrer"
           aria-label={`${predigtHinweis ? `${lesen} ${predigtHinweis}` : lesen}: ${titel.text}`}
-          className={EXTERN_LINK}
+          className={cn(EXTERN_LINK, ton === 'gold' && 'text-tinte decoration-tinte/50')}
         >
           <span>{lesen}</span>
           {predigtHinweis ? <span className="font-normal text-tinte-2">{predigtHinweis}</span> : null}
@@ -76,7 +88,7 @@ export async function HutbaKarte({
           hrefLang={alle.zielSprache}
           rel="noopener noreferrer"
           aria-label={`${alleHinweis ? `${alleText} ${alleHinweis}` : alleText}: ${t('externeSeite')}`}
-          className={EXTERN_LINK}
+          className={cn(EXTERN_LINK, ton === 'gold' && 'text-tinte decoration-tinte/50')}
         >
           <span>{alleText}</span>
           {alleHinweis ? <span className="font-normal text-tinte-2">{alleHinweis}</span> : null}

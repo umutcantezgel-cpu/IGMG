@@ -131,6 +131,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
             ) : (
               <Bildplatzhalter
                 beschriftung={tk('fotoBeitrag')}
+                kennung={n.slug}
                 className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
               />
             )}

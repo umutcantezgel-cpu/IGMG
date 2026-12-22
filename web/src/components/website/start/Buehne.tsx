@@ -1,0 +1,87 @@
+import { ArrowRight } from 'lucide-react';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Himmel } from '@/components/website/ornament/Himmel';
+import { Link } from '@/i18n/link';
+import { pfadFuer } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { tageszeilen } from '@/lib/gebetszeiten/hijri';
+import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
+import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { BuehneZeit } from './BuehneZeit';
+
+const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
+
+/** Arabische Namen der sechs Zeiten (Wörter, kein Korantext) – gesetzt in der kufischen Titelschrift. */
+const ARABISCH: Record<Gebet, string> = {
+  imsak: 'إمساك',
+  gunes: 'شروق',
+  ogle: 'ظهر',
+  ikindi: 'عصر',
+  aksam: 'مغرب',
+  yatsi: 'عشاء',
+};
+
+/**
+ * Bühne der Startseite (ADR 0055): ein Himmel aus Fliesen in den Farben der laufenden Gebetszeit (`Himmel`). Die Sonne
+ * steht dort, wo sie nach der Uhrzeit steht, und die Fugen leuchten nur in ihrem Umkreis. Alles daran ist Schmuck
+ * (`aria-hidden`); Name, nächstes Gebet und Wege stehen als Text davor. Kein Bild, kein Skript außer der Uhrzeit.
+ */
+export async function Buehne() {
+  const sprache = (await getLocale()) as Locale;
+  const [t, tk, tl, fenster] = await Promise.all([
+    getTranslations('start'),
+    getTranslations('kopf'),
+    getTranslations('leiste'),
+    ladeGebetszeitenFenster(),
+  ]);
+  return (
+    <section aria-labelledby="hero-titel" className="relative -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
+      <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="max-md:top-auto max-md:h-[34rem]" />
+      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-28 pb-20 md:px-8 md:pt-32 md:pb-24">
+        <div className="flex max-w-[60rem] flex-col gap-6 self-start">
+          <p className="text-20 font-bold text-licht-text-2">{t('willkommen')}</p>
+          <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold">
+            {t('titel')}
+          </h1>
+          <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('untertitel')}</p>
+        </div>
+        <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <BuehneZeit
+            tage={fenster.tage}
+            referenz={fenster.referenz}
+            alleHref={pfadFuer('/gebetszeiten', sprache)}
+            texte={{
+              naechstes: tl('naechstes'),
+              namen: Object.fromEntries(GEBETE.map((g) => [g, tl(g)])) as Record<Gebet, string>,
+              arabisch: ARABISCH,
+              verbleibt: tl('verbleibt', { zeit: '{zeit}' }),
+              verbleibtMorgen: tl('verbleibtMorgen', { zeit: '{zeit}' }),
+              alle: tl('alle'),
+              dauer: { std: tl('einheitStd'), min: tl('einheitMin') },
+              hinweis: null,
+              tageszeilen: tageszeilen(
+                fenster.tage.map((d) => d.datum),
+                LOCALE[sprache],
+              ),
+            }}
+          />
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <Link
+              href="/mitglied-werden"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 max-md:w-full max-md:justify-center"
+            >
+              {t('beitreten')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+            <Link
+              href="/ueber-uns"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-licht-text/50 px-7 text-20 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text max-md:w-full max-md:justify-center"
+            >
+              {tk('ueberUns')}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -72,7 +72,13 @@ describe('Quellen der Lern-App', () => {
       expect(s.version, s.id).toBe(paket(name).version);
       expect(normal(readFileSync(join(WEB, lizenz), 'utf8')), s.id).toContain(normal(s.urheber));
     }
-    expect(SCHRIFTEN.map((s) => s.id)).toEqual(['atkinson-hyperlegible-next', 'noto-sans-arabic', 'amiri', 'igmg-wetzlar-titel']);
+    expect(SCHRIFTEN.map((s) => s.id)).toEqual([
+      'atkinson-hyperlegible-next',
+      'noto-sans-arabic',
+      'amiri',
+      'igmg-wetzlar-kufi',
+      'igmg-wetzlar-titel',
+    ]);
   });
 
   it('jede Bibliothek, die Client-Code der Lern-App importiert, steht in der Liste (aus den Quellen ermittelt)', () => {
@@ -290,6 +296,7 @@ describe('Quellen der Lern-App', () => {
       'atkinson-hyperlegible-next': 'atkinson',
       'noto-sans-arabic': 'noto-sans-arabic',
       amiri: 'amiri',
+      'igmg-wetzlar-kufi': 'kufam',
       'igmg-wetzlar-titel': 'source-serif',
     };
     for (const s of SCHRIFTEN) expect(eintraege.get(schrift[s.id]!)?.abschnitt, s.id).toBe('schriften');

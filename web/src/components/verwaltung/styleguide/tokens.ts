@@ -10,7 +10,7 @@
  * Quelltext stehenden Namen, deshalb stehen sie hier ausgeschrieben und werden nicht zusammengesetzt.
  */
 
-export type FarbGruppe = 'marke' | 'neutral' | 'status' | 'organisationen' | 'tags' | 'tajwid';
+export type FarbGruppe = 'marke' | 'neutral' | 'glasuren' | 'status' | 'organisationen' | 'tags' | 'tajwid';
 
 export type FarbToken = {
   /** CSS-Variable im Theme, z. B. `--color-gruen-700` */
@@ -27,7 +27,7 @@ export type FarbToken = {
 };
 
 /** Reihenfolge der Farbgruppen wie in globals.css. */
-export const FARBGRUPPEN: readonly FarbGruppe[] = ['marke', 'neutral', 'status', 'organisationen', 'tags', 'tajwid'];
+export const FARBGRUPPEN: readonly FarbGruppe[] = ['marke', 'neutral', 'glasuren', 'status', 'organisationen', 'tags', 'tajwid'];
 
 export const FARBEN: readonly FarbToken[] = [
   { name: '--color-gruen-950', wert: '#0e3929', gruppe: 'marke', schluessel: 'gruen950', klasse: 'bg-gruen-950' },
@@ -35,14 +35,20 @@ export const FARBEN: readonly FarbToken[] = [
   { name: '--color-gruen-700', wert: '#047857', gruppe: 'marke', schluessel: 'gruen700', klasse: 'bg-gruen-700' },
   { name: '--color-gruen-100', wert: '#d3f0e2', gruppe: 'marke', schluessel: 'gruen100', klasse: 'bg-gruen-100' },
   { name: '--color-gruen-50', wert: '#ebf9f2', gruppe: 'marke', schluessel: 'gruen50', klasse: 'bg-gruen-50' },
-  { name: '--color-tinte', wert: '#1d1a17', gruppe: 'neutral', schluessel: 'tinte', klasse: 'bg-tinte' },
-  { name: '--color-tinte-2', wert: '#514c46', gruppe: 'neutral', schluessel: 'tinte2', klasse: 'bg-tinte-2' },
-  { name: '--color-tinte-3', wert: '#68625b', gruppe: 'neutral', schluessel: 'tinte3', klasse: 'bg-tinte-3' },
-  { name: '--color-rand', wert: '#8c857c', gruppe: 'neutral', schluessel: 'rand', klasse: 'bg-rand', kontrast: '≥ 3:1' },
-  { name: '--color-linie', wert: '#dfdad2', gruppe: 'neutral', schluessel: 'linie', klasse: 'bg-linie' },
-  { name: '--color-sand', wert: '#f3f0e9', gruppe: 'neutral', schluessel: 'sand', klasse: 'bg-sand' },
-  { name: '--color-papier', wert: '#fcfaf6', gruppe: 'neutral', schluessel: 'papier', klasse: 'bg-papier' },
+  { name: '--color-tinte', wert: '#10231c', gruppe: 'neutral', schluessel: 'tinte', klasse: 'bg-tinte' },
+  { name: '--color-tinte-2', wert: '#3d5048', gruppe: 'neutral', schluessel: 'tinte2', klasse: 'bg-tinte-2' },
+  { name: '--color-tinte-3', wert: '#55685f', gruppe: 'neutral', schluessel: 'tinte3', klasse: 'bg-tinte-3' },
+  { name: '--color-rand', wert: '#6f8479', gruppe: 'neutral', schluessel: 'rand', klasse: 'bg-rand', kontrast: '≥ 3:1' },
+  { name: '--color-linie', wert: '#c4d5d4', gruppe: 'neutral', schluessel: 'linie', klasse: 'bg-linie' },
+  { name: '--color-sand', wert: '#ecf6f5', gruppe: 'neutral', schluessel: 'sand', klasse: 'bg-sand' },
+  { name: '--color-papier', wert: '#f7fbfb', gruppe: 'neutral', schluessel: 'papier', klasse: 'bg-papier' },
   { name: '--color-weiss', wert: '#ffffff', gruppe: 'neutral', schluessel: 'weiss', klasse: 'bg-weiss' },
+  { name: '--color-tuerkis', wert: '#08707f', gruppe: 'glasuren', schluessel: 'tuerkis', klasse: 'bg-tuerkis', kontrast: '5,54:1' },
+  { name: '--color-tuerkis-hell', wert: '#5fcbd6', gruppe: 'glasuren', schluessel: 'tuerkisHell', klasse: 'bg-tuerkis-hell' },
+  { name: '--color-kobalt', wert: '#19479a', gruppe: 'glasuren', schluessel: 'kobalt', klasse: 'bg-kobalt' },
+  { name: '--color-koralle', wert: '#b23a1c', gruppe: 'glasuren', schluessel: 'koralle', klasse: 'bg-koralle' },
+  { name: '--color-gold', wert: '#d7ae58', gruppe: 'glasuren', schluessel: 'gold', klasse: 'bg-gold' },
+  { name: '--color-gold-tief', wert: '#664b11', gruppe: 'glasuren', schluessel: 'goldTief', klasse: 'bg-gold-tief' },
   { name: '--color-fehler', wert: '#af2b25', gruppe: 'status', schluessel: 'fehler', klasse: 'bg-fehler' },
   { name: '--color-fehler-toenung', wert: '#ffedea', gruppe: 'status', schluessel: 'fehlerToenung', klasse: 'bg-fehler-toenung' },
   { name: '--color-warnung', wert: '#81520a', gruppe: 'status', schluessel: 'warnung', klasse: 'bg-warnung' },
@@ -77,8 +83,8 @@ export const FARBEN: readonly FarbToken[] = [
   { name: '--color-tag-wichtig-bg', wert: '#ffedea', gruppe: 'tags', schluessel: 'tagWichtigBg', klasse: 'bg-tag-wichtig-bg' },
   { name: '--color-tag-neuigkeiten', wert: '#065f46', gruppe: 'tags', schluessel: 'tagNeuigkeiten', klasse: 'bg-tag-neuigkeiten' },
   { name: '--color-tag-neuigkeiten-bg', wert: '#ebf9f2', gruppe: 'tags', schluessel: 'tagNeuigkeitenBg', klasse: 'bg-tag-neuigkeiten-bg' },
-  { name: '--color-tag-gemeinde', wert: '#514c46', gruppe: 'tags', schluessel: 'tagGemeinde', klasse: 'bg-tag-gemeinde' },
-  { name: '--color-tag-gemeinde-bg', wert: '#f3f0e9', gruppe: 'tags', schluessel: 'tagGemeindeBg', klasse: 'bg-tag-gemeinde-bg' },
+  { name: '--color-tag-gemeinde', wert: '#3d5048', gruppe: 'tags', schluessel: 'tagGemeinde', klasse: 'bg-tag-gemeinde' },
+  { name: '--color-tag-gemeinde-bg', wert: '#ecf6f5', gruppe: 'tags', schluessel: 'tagGemeindeBg', klasse: 'bg-tag-gemeinde-bg' },
   // Koran-Leser: Tajwid-Familien (Schriftfarbe, je Familie zusätzlich ein Linienmuster)
   {
     name: '--color-tajwid-ghunna',
@@ -153,7 +159,7 @@ export const SCHRIFTGROESSEN: readonly SchriftgroesseToken[] = [
 ];
 
 /** Laufweite der Überschriften. */
-export const LAUFWEITE = { name: '--tracking-titel', wert: '-0.01em', klasse: 'tracking-titel' } as const;
+export const LAUFWEITE = { name: '--tracking-titel', wert: '-0.025em', klasse: 'tracking-titel' } as const;
 /** Einmalcodes (TOTP, Wiederherstellungscodes): Ziffern deutlich getrennt. */
 export const LAUFWEITE_CODE = { name: '--tracking-code', wert: '0.3em', klasse: 'tracking-code' } as const;
 export const LAUFWEITEN = [LAUFWEITE, LAUFWEITE_CODE] as const;
@@ -165,12 +171,14 @@ export type SchriftToken = {
   /** Klasse, die die Schriftfamilie setzt */
   klasse: string;
   /** Schlüssel unter `styleguide.typografie.schriftVerwendung` und `schriftMuster` */
-  schluessel: 'text' | 'display' | 'arabisch' | 'quran' | 'arabischUi';
+  schluessel: 'text' | 'display' | 'feder' | 'kufi' | 'arabisch' | 'quran' | 'arabischUi';
 };
 
 export const SCHRIFTEN: readonly SchriftToken[] = [
   { name: '--font-text', wert: "var(--schrift-text), 'Source Sans 3', system-ui, sans-serif", klasse: 'font-text', schluessel: 'text' },
-  { name: '--font-display', wert: 'var(--schrift-titel), Georgia, serif', klasse: 'font-display', schluessel: 'display' },
+  { name: '--font-display', wert: 'var(--schrift-titel), system-ui, sans-serif', klasse: 'font-display', schluessel: 'display' },
+  { name: '--font-feder', wert: 'var(--schrift-feder), Georgia, serif', klasse: 'font-feder', schluessel: 'feder' },
+  { name: '--font-kufi', wert: 'var(--schrift-kufi), var(--schrift-arabisch), serif', klasse: 'font-kufi', schluessel: 'kufi' },
   { name: '--font-arabic', wert: 'var(--schrift-arabisch), serif', klasse: 'font-arabic', schluessel: 'arabisch' },
   { name: '--font-quran', wert: 'schriftQuran, var(--schrift-arabisch), serif', klasse: 'font-quran', schluessel: 'quran' },
   // Lern-App (ADR 0044): nur im Wurzel-Layout der Lern-App geladen; hier erscheint der Rückfall
@@ -203,16 +211,16 @@ export type RadiusToken = { name: string; wert: string; klasse: string; schluess
 export const RADIEN: readonly RadiusToken[] = [
   { name: '--radius-sm', wert: '4px', klasse: 'rounded-sm', schluessel: 'sm' },
   { name: '--radius-md', wert: '8px', klasse: 'rounded-md', schluessel: 'md' },
-  { name: '--radius-lg', wert: '12px', klasse: 'rounded-lg', schluessel: 'lg' },
+  { name: '--radius-lg', wert: '14px', klasse: 'rounded-lg', schluessel: 'lg' },
   { name: '--radius-pill', wert: '999px', klasse: 'rounded-pill', schluessel: 'pill' },
 ];
 
 export type SchattenToken = { name: string; wert: string; klasse: string; schluessel: string };
 
 export const SCHATTEN: readonly SchattenToken[] = [
-  { name: '--shadow-s1', wert: '0 1px 2px rgba(29, 26, 23, 0.06)', klasse: 'shadow-s1', schluessel: 's1' },
-  { name: '--shadow-s2', wert: '0 6px 20px rgba(29, 26, 23, 0.1)', klasse: 'shadow-s2', schluessel: 's2' },
-  { name: '--shadow-s3', wert: '0 24px 64px rgba(29, 26, 23, 0.22)', klasse: 'shadow-s3', schluessel: 's3' },
+  { name: '--shadow-s1', wert: '0 1px 2px rgba(14, 57, 41, 0.06)', klasse: 'shadow-s1', schluessel: 's1' },
+  { name: '--shadow-s2', wert: '0 6px 20px rgba(14, 57, 41, 0.1)', klasse: 'shadow-s2', schluessel: 's2' },
+  { name: '--shadow-s3', wert: '0 24px 64px rgba(14, 57, 41, 0.22)', klasse: 'shadow-s3', schluessel: 's3' },
 ];
 
 /**
@@ -268,20 +276,38 @@ export type AnzeigeToken = FliessendToken & {
 
 export const ANZEIGESTUFEN: readonly AnzeigeToken[] = [
   {
+    name: '--text-buehne',
+    wert: 'clamp(3.25rem, 1.021rem + 9.143vw, 9.25rem)',
+    min: '3.25rem',
+    max: '9.25rem',
+    zeile: '0.92',
+    schluessel: 'buehne',
+    muster: 'font-display text-buehne font-semibold',
+  },
+  {
+    name: '--text-ziffer',
+    wert: 'clamp(3.5rem, 2.386rem + 4.571vw, 6.5rem)',
+    min: '3.5rem',
+    max: '6.5rem',
+    zeile: '0.9',
+    schluessel: 'ziffer',
+    muster: 'font-display text-ziffer font-semibold tabular-nums',
+  },
+  {
     name: '--text-display-1',
-    wert: 'clamp(2.25rem, 1.786rem + 1.905vw, 3.5rem)',
-    min: '2.25rem',
-    max: '3.5rem',
-    zeile: '1.1',
+    wert: 'clamp(2.5rem, 1.571rem + 3.81vw, 5rem)',
+    min: '2.5rem',
+    max: '5rem',
+    zeile: '1.08',
     schluessel: 'display1',
     muster: 'font-display text-display-1 font-semibold',
   },
   {
     name: '--text-display-2',
-    wert: 'clamp(1.875rem, 1.643rem + 0.952vw, 2.5rem)',
-    min: '1.875rem',
-    max: '2.5rem',
-    zeile: '1.2',
+    wert: 'clamp(2rem, 1.536rem + 1.905vw, 3.25rem)',
+    min: '2rem',
+    max: '3.25rem',
+    zeile: '1.12',
     schluessel: 'display2',
     muster: 'font-display text-display-2 font-semibold',
   },
@@ -339,7 +365,7 @@ export type WertToken = { name: string; wert: string; klasse: string; schluessel
 
 /** Zeilenhöhen: Überschriften in Karten und Abschnitten, Einleitungen in 20 px (Kern K-005, K-006). */
 export const ZEILENHOEHEN: readonly WertToken[] = [
-  { name: '--leading-ueberschrift', wert: '1.6', klasse: 'leading-ueberschrift', schluessel: 'ueberschrift' },
+  { name: '--leading-ueberschrift', wert: '1.2', klasse: 'leading-ueberschrift', schluessel: 'ueberschrift' },
   { name: '--leading-einleitung', wert: '1.55', klasse: 'leading-einleitung', schluessel: 'einleitung' },
 ];
 

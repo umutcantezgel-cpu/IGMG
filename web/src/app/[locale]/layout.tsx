@@ -45,7 +45,8 @@ export const viewport: Viewport = {
 export default async function WurzelLayout({ children }: LayoutProps<'/[locale]'>) {
   const sprache = await locale();
   return (
-    <html lang={sprache} className={schriftKlassen}>
+    // `data-licht` setzt das Skript aus `LichtDerZeit` vor der Hydrierung (ADR 0055) – der Unterschied ist gewollt
+    <html lang={sprache} className={schriftKlassen} suppressHydrationWarning>
       <body>
         {children}
         <ServiceWorkerAnmeldung />

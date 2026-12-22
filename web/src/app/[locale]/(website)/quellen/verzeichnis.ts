@@ -211,6 +211,14 @@ export const ABSCHNITTE: { id: string; eintraege: QuellenEintrag[]; zusatz?: 'ue
         lizenz: OFL,
       },
       {
+        id: 'kufam',
+        name: 'Kufam',
+        urheber: 'The Kufam Project Authors, 2019',
+        url: 'https://github.com/originaltype/kufam',
+        lizenz: OFL,
+        aenderungen: true,
+      },
+      {
         id: 'source-serif',
         name: 'Source Serif 4',
         urheber: 'Adobe',

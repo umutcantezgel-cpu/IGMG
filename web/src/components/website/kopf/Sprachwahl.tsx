@@ -44,7 +44,7 @@ export function Sprachwahl({
         aria-label={`${kurz}: ${texte.aendern}`}
         title={texte.aendern}
         onClick={() => setOffen((o) => !o)}
-        className="inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-md border border-rand bg-weiss px-3 text-16 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50"
+        className="inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-pill border border-current/30 px-4 text-16 font-bold transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800"
       >
         <Globe aria-hidden className="size-5" />
         <span>{kurz}</span>

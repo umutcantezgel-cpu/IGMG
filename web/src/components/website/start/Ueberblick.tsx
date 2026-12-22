@@ -1,79 +1,137 @@
-import { ArrowRight, BookOpen, CalendarDays, Clock, GraduationCap, PenLine, UserPlus, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Stern8 } from '@/components/website/Icons';
+import { Abschnittskopf } from '@/components/website/Abschnittskopf';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
+import type { OrnamentArt } from '@/lib/ornament/geometrie';
+import { cn } from '@/lib/utils';
 
-type Eintrag = { schluessel: string; Zeichen: LucideIcon; href: string; neu?: boolean };
+type Feld = {
+  schluessel: string;
+  href: string;
+  neu?: boolean;
+  /** Platz im Verbund (12 Spalten) */
+  platz: string;
+  /** Glasur: Fläche und Schrift */
+  glasur: string;
+  gitter: { art: OrnamentArt; groesse: number; winkel?: number; klasse: string };
+  /** Arabisches Wort als Schriftbild (kein Korantext) */
+  wort?: string;
+};
 
 /**
- * „Was Sie hier finden“ (Startseite, direkt unter dem Kopf): sechs Einstiege mit je einem Satz Nutzen – Gebetszeiten,
- * Koran, Lern-App, Elifbe, Veranstaltungen, Mitglied werden. Wer die Seite zum ersten Mal sieht, erkennt sofort, was es
- * gibt und wohin ein Klick führt. Die Lern-App (Lernbereich unter `/lern-app/<ui>`: Türkisch bleibt Türkisch, Deutsch und
- * Englisch bekommen die deutsche Oberfläche) steht nur mit dem Schalter `lernapp` da – sonst rückt „Kontakt“ nach, damit
- * das Raster voll bleibt. Fester Teil der Seite wie der Kopf (kein Abschnitt der sortierbaren Liste, F-40). Server-
- * Komponente ohne Programmcode im Browser; ganze Karte klickbar (Link über die Fläche).
+ * „Was Sie hier finden“ (Startseite, direkt unter der Bühne): sechs Einstiege als Verbund glasierter Platten – wie die
+ * ineinandergreifenden Felder einer Kündekâri-Tür: verschieden groß, jede mit eigener Glasur und eigenem Gitter, zusammen
+ * eine geschlossene Fläche (ADR 0055). Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
+ * Oberfläche) steht nur mit dem Schalter `lernapp` da, sonst rückt „Kontakt“ nach. Fester Teil der Seite (kein Abschnitt
+ * der sortierbaren Liste, F-40), ohne Programmcode im Browser; die ganze Platte ist der Link.
  */
 export async function Ueberblick({ sprache }: { sprache: Locale }) {
   const [t, lernApp] = await Promise.all([getTranslations('start.ueberblick'), funktionAn('lernapp')]);
   const ziel = (z: Ziel) => pfadFuer(z, sprache);
-  const eintraege: Eintrag[] = [
-    { schluessel: 'gebetszeiten', Zeichen: Clock, href: ziel('/gebetszeiten') },
-    { schluessel: 'quran', Zeichen: BookOpen, href: ziel('/quran') },
-    lernApp
-      ? { schluessel: 'lernApp', Zeichen: GraduationCap, href: `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}`, neu: true }
-      : { schluessel: 'kontakt', Zeichen: ArrowRight, href: ziel('/kontakt') },
-    { schluessel: 'elifbe', Zeichen: PenLine, href: ziel('/elifbe') },
-    { schluessel: 'veranstaltungen', Zeichen: CalendarDays, href: ziel('/veranstaltungen') },
-    { schluessel: 'mitglied', Zeichen: UserPlus, href: ziel('/mitglied-werden') },
+  const felder: Feld[] = [
+    {
+      schluessel: 'quran',
+      href: ziel('/quran'),
+      platz: 'md:col-span-6 lg:col-span-7 lg:row-span-2 min-h-80',
+      glasur: 'bg-gruen-950 text-weiss',
+      gitter: { art: 'zwoelf', groesse: 300, winkel: 60, klasse: 'text-gold opacity-45' },
+      wort: 'القرآن',
+    },
+    {
+      ...(lernApp
+        ? { schluessel: 'lernApp', href: `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}`, neu: true }
+        : { schluessel: 'kontakt', href: ziel('/kontakt') }),
+      platz: 'md:col-span-3 lg:col-span-5 min-h-60',
+      glasur: 'bg-tuerkis-hell text-tinte',
+      gitter: { art: 'sechs', groesse: 88, winkel: 50, klasse: 'text-gruen-800 opacity-25' },
+    },
+    {
+      schluessel: 'elifbe',
+      href: ziel('/elifbe'),
+      platz: 'md:col-span-3 lg:col-span-5 min-h-60',
+      glasur: 'bg-kobalt text-weiss',
+      gitter: { art: 'acht', groesse: 96, winkel: 67.5, klasse: 'text-tuerkis-hell opacity-30' },
+      wort: 'ا ب ت',
+    },
+    {
+      schluessel: 'gebetszeiten',
+      href: ziel('/gebetszeiten'),
+      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      glasur: 'bg-licht-1 text-licht-text',
+      gitter: { art: 'acht', groesse: 110, winkel: 70, klasse: 'text-licht-linie opacity-35' },
+    },
+    {
+      schluessel: 'veranstaltungen',
+      href: ziel('/veranstaltungen'),
+      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      glasur: 'bg-koralle text-weiss',
+      gitter: { art: 'zwoelfDicht', groesse: 130, winkel: 63, klasse: 'text-gold opacity-40' },
+    },
+    {
+      schluessel: 'mitglied',
+      href: ziel('/mitglied-werden'),
+      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      glasur: 'bg-gold text-tinte',
+      gitter: { art: 'zwoelf', groesse: 210, winkel: 70, klasse: 'text-gold-tief opacity-40' },
+    },
   ];
   return (
-    <section aria-labelledby="ueberblick-titel" className="border-b border-linie bg-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt-klein md:px-8">
-        <div className="flex max-w-einleitung flex-col gap-3">
-          <span className="inline-flex items-center gap-2 self-start text-16 font-bold text-gruen-800">
-            <Stern8 className="size-4" />
-            {t('kennung')}
-          </span>
-          <h2 id="ueberblick-titel" className="text-display-2">
-            {t('titel')}
-          </h2>
-          <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('text')}</p>
-        </div>
-        <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
-          {eintraege.map(({ schluessel, Zeichen, href, neu }) => (
+    <section aria-labelledby="ueberblick-titel" className="bg-papier">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+        <Abschnittskopf id="ueberblick-titel" titel={t('titel')} text={t('text')} />
+        <ul className="grid gap-2 overflow-hidden rounded-lg md:grid-cols-6 lg:grid-cols-12">
+          {felder.map(({ schluessel, href, neu, platz, glasur, gitter, wort }) => (
             <li
               key={schluessel}
-              className="group relative flex items-start gap-4 rounded-lg border border-linie bg-papier p-5 shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 md:p-6"
+              className={cn('group relative isolate flex flex-col justify-between gap-10 overflow-hidden p-6 md:p-8', platz, glasur)}
             >
-              <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-700 text-weiss">
-                <Zeichen className="size-6" />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-24 leading-ueberschrift">
+              <Gitter
+                art={gitter.art}
+                groesse={gitter.groesse}
+                winkel={gitter.winkel}
+                strich={1.6}
+                className={cn(
+                  'absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
+                  gitter.klasse,
+                )}
+              />
+              <div className="flex items-start justify-between gap-4">
+                {wort ? (
+                  <span
+                    aria-hidden
+                    lang="ar"
+                    dir="rtl"
+                    className={cn('font-kufi! leading-tight! font-semibold', schluessel === 'quran' ? 'text-ziffer text-gold' : 'text-48')}
+                  >
+                    {wort}
+                  </span>
+                ) : neu ? (
+                  <span className="rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss">{t('neu')}</span>
+                ) : (
+                  <span />
+                )}
+                <span
+                  aria-hidden
+                  className="flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45"
+                >
+                  <ArrowUpRight className="size-6" />
+                </span>
+              </div>
+              <div className="flex max-w-text flex-col gap-2">
+                <h3 className={cn('leading-none font-bold', schluessel === 'quran' ? 'text-display-2' : 'text-36')}>
                   <NextLink
                     href={href}
                     prefetch={false}
-                    className="text-tinte no-underline group-hover:text-gruen-800 after:absolute after:inset-0 after:rounded-lg"
+                    className="text-current no-underline outline-current after:absolute after:inset-0 hover:text-current"
                   >
                     {t(`${schluessel}.titel`)}
                   </NextLink>
-                  {neu ? (
-                    <span className="rounded-pill border border-gruen-700 bg-weiss px-2.5 font-text text-16 leading-relaxed font-bold tracking-normal text-gruen-800">
-                      {t('neu')}
-                    </span>
-                  ) : null}
                 </h3>
-                <p className="text-18 text-pretty text-tinte-2">{t(`${schluessel}.text`)}</p>
-                <span className="mt-1 inline-flex items-center gap-2 text-16 font-bold text-gruen-700">
-                  {t(`${schluessel}.link`)}
-                  <ArrowRight
-                    aria-hidden
-                    className="size-5 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1"
-                  />
-                </span>
+                <p className="text-18 text-pretty md:text-20 md:leading-snug">{t(`${schluessel}.text`)}</p>
               </div>
             </li>
           ))}

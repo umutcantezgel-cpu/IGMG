@@ -10,7 +10,27 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       'font-size': [
-        { text: ['16', '18', '20', '24', '30', '36', '48', 'anzeige-64', 'anzeige-96', 'anzeige-144', 'display-1', 'display-2'] },
+        {
+          text: [
+            '16',
+            '18',
+            '20',
+            '24',
+            '30',
+            '36',
+            '48',
+            'anzeige-64',
+            'anzeige-96',
+            'anzeige-144',
+            'display-1',
+            'display-2',
+            'buehne',
+            'ziffer',
+            'arabisch-1',
+            'arabisch-2',
+            'arabisch-3',
+          ],
+        },
       ],
     },
   },

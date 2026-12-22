@@ -173,6 +173,8 @@ export async function EventCard({
           <Bildplatzhalter
             morph="bild"
             beschriftung={`${t('foto')}: ${titel.text}`}
+            kennung={v.slug}
+            ton={v.organisation === 'at' ? 'gruen' : (v.organisation ?? undefined)}
             kurzBisMd={liste ? t('foto') : undefined}
             className={cn(bildKlassen, liste && cn(KOMPAKT_BILD, 'max-md:px-1'))}
           />

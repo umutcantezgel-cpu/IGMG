@@ -90,6 +90,7 @@ export async function NewsCard({
           <Bildplatzhalter
             morph="bild"
             beschriftung={t('fotoBeitrag')}
+            kennung={n.slug}
             kurz={t('foto')}
             className="size-22 shrink-0 rounded-md border border-linie px-1"
           />
@@ -148,7 +149,7 @@ export async function NewsCard({
         {bild ? (
           <MedienBild bild={bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className="h-75 border-b border-linie" />
         ) : (
-          <Bildplatzhalter morph="bild" beschriftung={t('fotoBeitrag')} className="h-75 border-b border-linie" />
+          <Bildplatzhalter morph="bild" beschriftung={t('fotoBeitrag')} kennung={n.slug} className="h-75 border-b border-linie" />
         )}
         <div className="flex flex-1 flex-col gap-4 px-7 pt-6 pb-7">
           <div className="flex flex-wrap gap-2">
@@ -204,7 +205,7 @@ export async function NewsCard({
       {bild ? (
         <MedienBild bild={bild} sprache={sprache} morph="bild" sizes={SIZES_RASTER} className="h-45 border-b border-linie" />
       ) : (
-        <Bildplatzhalter morph="bild" beschriftung={t('fotoBeitrag')} className="h-45 border-b border-linie" />
+        <Bildplatzhalter morph="bild" beschriftung={t('fotoBeitrag')} kennung={n.slug} className="h-45 border-b border-linie" />
       )}
       <div className="flex flex-1 flex-col gap-3 px-6 pt-5 pb-6">
         <div className="flex flex-wrap gap-2">

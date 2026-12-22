@@ -35,12 +35,15 @@ export async function DachverbandKarte({
   sprache,
   stufe = 'h3',
   rahmen = true,
+  ton = 'hell',
   className,
 }: {
   eintrag: DachverbandEintrag;
   sprache: Locale;
   stufe?: 'h3' | 'h4';
   rahmen?: boolean;
+  /** `dunkel`: auf tiefer Glasur (Startseite) */
+  ton?: 'hell' | 'dunkel';
   className?: string;
 }) {
   const t = await getTranslations('dachverband');
@@ -52,6 +55,7 @@ export async function DachverbandKarte({
   const lesen = t('karte.lesen');
   const sichtbar = zielHinweis ? `${lesen} ${zielHinweis}` : lesen;
   const Ueberschrift = stufe;
+  const dunkel = ton === 'dunkel';
   return (
     <article
       className={cn(
@@ -61,22 +65,24 @@ export async function DachverbandKarte({
       )}
     >
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
-        <span className="inline-flex rounded-pill bg-gruen-50 px-3 py-0.5 font-bold text-gruen-800">{t(`arten.${eintrag.art}`)}</span>
-        <time dateTime={eintrag.datum} className="text-tinte-2">
+        <span className={cn('inline-flex font-bold', dunkel ? 'text-gold' : 'rounded-pill bg-gruen-50 px-3 py-0.5 text-gruen-800')}>
+          {t(`arten.${eintrag.art}`)}
+        </span>
+        <time dateTime={eintrag.datum} className={dunkel ? 'text-gruen-100' : 'text-tinte-2'}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
       </p>
       <div className="flex flex-col gap-1">
         <Ueberschrift
           lang={titel.rueckfall ? 'de' : undefined}
-          className="font-text text-20 leading-snug font-bold tracking-normal text-balance"
+          className={cn('font-bold text-balance', dunkel ? 'text-30 leading-tight' : 'text-24 leading-tight')}
         >
           {titel.text}
         </Ueberschrift>
-        {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
+        {titel.rueckfall ? <span className={cn('text-16', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{texte.aufDeutsch}</span> : null}
       </div>
       {kurz?.text ? (
-        <p className="max-w-text text-18 leading-relaxed text-pretty text-tinte-2">
+        <p className={cn('max-w-text text-18 leading-relaxed text-pretty', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>
           <span lang={kurz.rueckfall ? 'de' : undefined}>{kurz.text}</span>
           {/* Hinweis in der Seitensprache, außerhalb von lang="de" (WCAG 3.1.2) */}
           {kurz.rueckfall && !titel.rueckfall ? <span className="text-16"> {texte.aufDeutsch}</span> : null}
@@ -87,10 +93,10 @@ export async function DachverbandKarte({
         hrefLang={link.zielSprache}
         rel="noopener noreferrer"
         aria-label={`${sichtbar}: ${titel.text}`}
-        className={cn(EXTERN_LINK, 'mt-auto')}
+        className={cn(EXTERN_LINK, 'mt-auto', dunkel && 'text-weiss decoration-gold outline-weiss hover:text-gold')}
       >
         <span>{lesen}</span>
-        {zielHinweis ? <span className="font-normal text-tinte-2">{zielHinweis}</span> : null}
+        {zielHinweis ? <span className={cn('font-normal', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{zielHinweis}</span> : null}
         <ExternalLink aria-hidden className="size-4 shrink-0" />
       </a>
     </article>

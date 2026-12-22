@@ -9,6 +9,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { JsonLd } from './JsonLd';
 import { KonzeptHinweis } from './KonzeptHinweis';
+import { LichtDerZeit } from './LichtDerZeit';
 import type { Bereich, SprachZiel } from './navigation';
 import { PrayerTimesBar } from './PrayerTimesBar';
 import { SeitenUebergang } from './SeitenUebergang';
@@ -44,6 +45,7 @@ export async function Seitenrahmen({
   sprachZiel,
   pfad,
   leiste = <PrayerTimesBar />,
+  kopf = 'licht',
   children,
 }: {
   bereich: Bereich;
@@ -52,6 +54,8 @@ export async function Seitenrahmen({
   pfad?: PfadEintrag[];
   /** Gebetszeitenleiste unter dem Kopf; `null`: keine Leiste */
   leiste?: ReactNode;
+  /** `buehne`: Kopf ohne eigene Fläche über der Bühne der Startseite, in den Farben des Tageslichts */
+  kopf?: 'licht' | 'buehne';
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -61,6 +65,7 @@ export async function Seitenrahmen({
   const { konzepthinweis } = await ladeEinstellung('allgemein');
   return (
     <>
+      <LichtDerZeit />
       {/* Konzept-Hinweis vor dem Sprunglink: Nach dem Schließen (ohne vorherigen Fokus) setzt der Browser die
           Tab-Reihenfolge am Dialog fort – so am Seitenanfang beim Sprunglink statt hinter der Fußzeile (Z-08). Sein
           Skript steht direkt hinter dem Dialog: Am Ende des Gerüsts zeichnete der Browser die Seite bei schneller
@@ -89,7 +94,7 @@ export async function Seitenrahmen({
       >
         {t('zumInhalt')}
       </a>
-      <Header aktiv={bereich} aktuell={seite} sprachZiel={sprachZiel} />
+      <Header aktiv={bereich} aktuell={seite} sprachZiel={sprachZiel} stil={kopf} />
       {leiste}
       {pfad && pfad.length > 0 ? <Breadcrumbs pfad={pfad} /> : null}
       {pfad && pfad.length > 0 ? <JsonLd daten={brotkrumen(brotkrumenEintraege(pfad, sprache, tp('startseite')))} /> : null}

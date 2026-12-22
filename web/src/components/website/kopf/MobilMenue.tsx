@@ -52,6 +52,7 @@ export function MobilMenue({
   sprachen,
   texte,
   vorabladen = true,
+  schmuck,
 }: {
   menues: Menue[];
   startHref: string;
@@ -68,6 +69,8 @@ export function MobilMenue({
   texte: Texte;
   /** false im Lernbereich: Die Website liegt dort in einem anderen Wurzel-Layout – Vorabladen brächte nur Anfragen */
   vorabladen?: boolean;
+  /** Fliesenhimmel am unteren Rand, vom Server gerendert (kein Client-Code) */
+  schmuck?: ReactNode;
 }) {
   const prefetch = vorabladen ? undefined : false;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -105,13 +108,13 @@ export function MobilMenue({
   const gruppe = (i: number) => ({ '--i': i }) as CSSProperties;
   const haken = (an: boolean) =>
     an ? (
-      <span className="flex text-gruen-700">
+      <span className="flex">
         <Check aria-hidden className="size-5" />
         <span className="sr-only">{texte.aktuelleSeite}</span>
       </span>
     ) : null;
   const zeile = (an: boolean) =>
-    `flex min-h-14 items-center justify-between gap-3 rounded-md px-3 text-18 font-bold no-underline transition duration-(--dauer-rueckmeldung) ${an ? 'bg-gruen-50 text-gruen-800' : 'text-tinte hover:bg-sand'}`;
+    `flex min-h-14 items-center justify-between gap-3 font-display text-30 leading-tight font-semibold tracking-titel text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-text ${an ? 'underline decoration-licht-linie decoration-3 underline-offset-8' : ''}`;
 
   return (
     <div className="menu:hidden">
@@ -120,9 +123,8 @@ export function MobilMenue({
         aria-haspopup="dialog"
         aria-label={texte.menueOeffnen}
         onClick={oeffnen}
-        className="inline-flex min-h-12 shrink-0 druck cursor-pointer items-center gap-2 rounded-md border border-rand bg-weiss px-3 text-18 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50"
+        className="inline-flex min-h-12 shrink-0 druck cursor-pointer items-center gap-2 rounded-pill border border-licht-text/40 px-4 text-18 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
       >
-        {/* px-3 statt px-4: bei 320 px passen Logo, Name und Knopf sonst nicht in die Zeile (Querscrollen 9 px, Sichtabnahme E4) */}
         <Menu aria-hidden className="size-6" />
         <span aria-hidden>{texte.menue}</span>
       </button>
@@ -133,38 +135,40 @@ export function MobilMenue({
         onClick={(e) => {
           if (e.target === dialog.current) schliessen();
         }}
-        className="schublade m-0 ml-auto h-dvh max-h-dvh w-full max-w-110 bg-weiss p-0 text-tinte shadow-s3 backdrop:bg-tinte/45"
+        className="schublade m-0 ml-auto h-dvh max-h-dvh w-full max-w-130 p-0 text-licht-text shadow-s3 outline-licht-text buehne-himmel backdrop:bg-tinte/60"
       >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-4 border-b border-linie px-6 py-3">
+        {/* Schmuck vom Server (Header): Fliesenhimmel am unteren Rand */}
+        {schmuck}
+        <div className="relative flex h-full flex-col">
+          <div className="flex items-center justify-between gap-4 px-6 pt-4 pb-2">
             <div className="flex flex-col gap-0.5">
-              <h2 id="mobil-menue-titel" className="text-24 leading-tight text-gruen-800">
+              <h2 id="mobil-menue-titel" className="text-24 leading-tight font-semibold">
                 {texte.navigation}
               </h2>
-              <p className="text-16 text-tinte-2">{texte.entdecken}</p>
+              <p className="text-16 text-licht-text-2">{texte.entdecken}</p>
             </div>
             <button
               type="button"
               aria-label={texte.menueSchliessen}
               onClick={schliessen}
-              className="flex size-12 shrink-0 druck cursor-pointer items-center justify-center rounded-md border border-rand bg-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+              className="flex size-12 shrink-0 druck cursor-pointer items-center justify-center rounded-pill border border-licht-text/40 outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
             >
               <X aria-hidden className="size-6" />
             </button>
           </div>
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8">
             {konto ? (
-              <div className="schublade-gruppe flex flex-col rounded-lg border border-linie p-2" style={gruppe(0)}>
-                <div className="flex items-center gap-3 border-b border-linie px-3 pt-2 pb-3">
+              <div className="schublade-gruppe flex flex-col rounded-lg border border-licht-text/25 p-2" style={gruppe(0)}>
+                <div className="flex items-center gap-3 border-b border-licht-text/25 px-3 pt-2 pb-3">
                   <span
                     aria-hidden
-                    className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-gruen-700 font-display text-24 leading-none text-weiss"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-licht-knopf font-display text-24 leading-none text-licht-knopf-text"
                   >
                     {konto.initiale}
                   </span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-16 text-tinte-2">{konto.angemeldetAls}</span>
-                    <span className="truncate text-20 font-bold text-tinte">{konto.vorname}</span>
+                    <span className="text-16 text-licht-text-2">{konto.angemeldetAls}</span>
+                    <span className="truncate text-20 font-bold">{konto.vorname}</span>
                   </span>
                 </div>
                 <ul className="flex flex-col gap-1 pt-2">
@@ -173,7 +177,7 @@ export function MobilMenue({
                       href={konto.meinBereichHref}
                       prefetch={false}
                       onClick={schliessen}
-                      className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte"
+                      className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text/15 hover:text-licht-text"
                     >
                       <House aria-hidden className="size-5 shrink-0" />
                       {konto.meinBereich}
@@ -184,7 +188,7 @@ export function MobilMenue({
               </div>
             ) : null}
             <div role="group" aria-labelledby="mobil-sprache" className="schublade-gruppe flex flex-col gap-2" style={gruppe(0)}>
-              <span id="mobil-sprache" className="text-16 font-bold text-gruen-800">
+              <span id="mobil-sprache" className="text-16 font-bold text-licht-text-2">
                 {texte.spracheGruppe}
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -198,7 +202,7 @@ export function MobilMenue({
                       lang={s.code}
                       hrefLang={s.code}
                       aria-current={an ? 'true' : undefined}
-                      className={`flex min-h-14 druck flex-col items-center justify-center rounded-md border-2 px-1 py-1.5 text-16 leading-tight font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) ${an ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-rand bg-weiss hover:bg-gruen-50'}`}
+                      className={`flex min-h-14 druck flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-16 leading-tight font-bold no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) ${an ? 'border-licht-text bg-licht-text text-licht-1 hover:text-licht-1' : 'border-licht-text/40 text-licht-text hover:border-licht-text hover:text-licht-text'}`}
                     >
                       <span>{s.kurz}</span>
                       <span className="font-normal">{s.name}</span>
@@ -246,29 +250,25 @@ export function MobilMenue({
                   </NextLink>
                 </li>
               </ul>
-              <ul className="schublade-gruppe flex flex-col gap-1 border-t border-linie pt-4" style={gruppe(2)}>
+              <ul className="schublade-gruppe flex flex-col border-t border-licht-text/25 pt-4" style={gruppe(2)}>
                 {menues.map((m) => {
                   const auf = Boolean(offen[m.schluessel]);
                   const hier = aktiv === m.schluessel;
                   return (
                     <li key={m.schluessel}>
-                      <h3 className="font-text font-bold">
+                      <h3 className="border-b border-licht-text/25">
                         <button
                           type="button"
                           aria-expanded={auf}
                           aria-controls={`mobil-${m.schluessel}`}
                           onClick={() => setOffen((o) => ({ ...o, [m.schluessel]: !auf }))}
-                          className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 text-left text-18 font-bold transition duration-(--dauer-rueckmeldung) hover:bg-sand ${hier ? 'text-gruen-800' : 'text-tinte'}`}
+                          className={`flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 text-left font-display text-30 leading-tight font-semibold tracking-titel outline-licht-text ${hier ? 'underline decoration-licht-linie decoration-3 underline-offset-8' : ''}`}
                         >
                           <span>{m.label}</span>
                           {auf ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
                         </button>
                       </h3>
-                      <ul
-                        id={`mobil-${m.schluessel}`}
-                        hidden={!auf}
-                        className="tritt-auf mt-1 mb-3 flex flex-col gap-0.5 rounded-lg bg-sand p-1.5"
-                      >
+                      <ul id={`mobil-${m.schluessel}`} hidden={!auf} className="tritt-auf flex flex-col py-3">
                         {m.punkte.map((p) => {
                           const istAktuell = aktuell === p.schluessel;
                           return (
@@ -278,12 +278,12 @@ export function MobilMenue({
                                 prefetch={prefetch}
                                 onClick={schliessen}
                                 aria-current={istAktuell ? 'page' : undefined}
-                                className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-2 text-18 no-underline transition duration-(--dauer-rueckmeldung) ${istAktuell ? 'bg-weiss font-bold text-gruen-800 shadow-s1' : 'text-tinte hover:bg-weiss'}`}
+                                className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-2 text-20 text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text/15 hover:text-licht-text ${istAktuell ? 'bg-licht-text/15 font-bold' : ''}`}
                               >
                                 {p.logoBild ? (
                                   // Attribute wie next/image, auf dem Server berechnet (Header.tsx): kein Bild-JavaScript
                                   // eslint-disable-next-line @next/next/no-img-element
-                                  <img {...p.logoBild} alt="" className="size-8 shrink-0 rounded-sm border border-linie" />
+                                  <img {...p.logoBild} alt="" className="size-8 shrink-0 rounded-sm bg-weiss p-0.5" />
                                 ) : null}
                                 <span className="flex-1">{p.label}</span>
                                 {haken(istAktuell)}
@@ -302,7 +302,7 @@ export function MobilMenue({
                 href={anmeldenHref}
                 prefetch={false}
                 style={gruppe(3)}
-                className="schublade-gruppe inline-flex min-h-12 druck items-center justify-center gap-2 rounded-md border border-gruen-700 bg-weiss px-4 text-18 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800"
+                className="schublade-gruppe inline-flex min-h-14 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90"
               >
                 <LogIn aria-hidden className="size-5" />
                 {texte.anmelden}

@@ -44,29 +44,55 @@ export const schriftTextErweitert = localFont({
 });
 
 /**
- * Titelschrift: Source Serif 4, Gewicht 600 mit optischer Größe (opsz 8–60) wie im Design (tokens/fonts.css) –
- * Überschriften werden bei großen Größen schmaler. Abgeleitete Fassung „IGMG Wetzlar Titel“ (OFL-Namensregel),
- * erzeugt mit scripts/schrift-titel.py (Befund DP-P3 M-4).
+ * Titelschrift (Redesign 12/2026, ADR 0055): Kufam von Wael Morcos und Artur Schmal, eine lateinisch-arabische Schrift aus
+ * frühen kufischen Inschriften (OFL), mit berichtigtem V (`scripts/schrift-kufam.py`). Eine Datei für Deutsch, Türkisch,
+ * Englisch und Umschrift, damit ş, ğ und İ in Titeln nicht nachspringen; Strichstärke variabel 400–900.
  */
 export const schriftTitel = localFont({
+  src: [{ path: '../fonts/igmg-wetzlar-kufi-latin-wght.woff2', weight: '400 900', style: 'normal' }],
+  declarations: [{ prop: 'font-family', value: 'schriftTitel' }],
+  variable: '--schrift-titel',
+  display: 'swap',
+  adjustFontFallback: 'Arial',
+});
+
+/** Arabische Buchstaben der Titelschrift (nur Namen und Wörter der Gestaltung, nie Korantext); lädt erst bei Bedarf. */
+export const schriftKufi = localFont({
+  src: [{ path: '../fonts/igmg-wetzlar-kufi-arabic-wght.woff2', weight: '400 900', style: 'normal' }],
+  declarations: [
+    { prop: 'font-family', value: 'schriftKufi' },
+    { prop: 'unicode-range', value: 'U+0600-06FF,U+200C-200D' },
+  ],
+  variable: '--schrift-kufi',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+});
+
+/**
+ * „Feder“ (ADR 0055): die Serifenschrift für den einen Leitsatz einer Seite, für Zitate, Hadithe und Übersetzungen – wie in
+ * Handschriften, in denen das Kufi die Titel und das Naschi den Text trägt. Lädt erst, wenn eine Seite sie verwendet.
+ */
+export const schriftFeder = localFont({
   src: [{ path: '../fonts/igmg-wetzlar-titel-latin-600-opsz.woff2', weight: '600', style: 'normal' }],
   declarations: [
-    { prop: 'font-family', value: 'schriftTitel' },
+    { prop: 'font-family', value: 'schriftFeder' },
     {
       prop: 'unicode-range',
       value:
         'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
     },
   ],
-  variable: '--schrift-titel',
+  variable: '--schrift-feder',
   display: 'swap',
+  preload: false,
   adjustFontFallback: 'Times New Roman',
 });
 
-export const schriftTitelErweitert = localFont({
+export const schriftFederErweitert = localFont({
   src: [{ path: '../fonts/igmg-wetzlar-titel-latin-ext-600-opsz.woff2', weight: '600', style: 'normal' }],
   declarations: [
-    { prop: 'font-family', value: 'schriftTitel' },
+    { prop: 'font-family', value: 'schriftFeder' },
     {
       prop: 'unicode-range',
       value:
@@ -102,6 +128,8 @@ export const schriftKlassen = [
   schriftText.variable,
   schriftTextErweitert.className,
   schriftTitel.variable,
-  schriftTitelErweitert.className,
+  schriftFeder.variable,
+  schriftFederErweitert.className,
   schriftArabisch.variable,
+  schriftKufi.variable,
 ].join(' ');

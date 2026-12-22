@@ -1,6 +1,8 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Stern8 } from '@/components/website/Icons';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import {
@@ -17,8 +19,6 @@ import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { DachverbandKarte, EXTERN_LINK, sprachHinweis } from './DachverbandKarte';
 import { HutbaKarte } from './HutbaKarte';
 
-const SEKUNDAER =
-  'inline-flex min-h-12 items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) druck hover:bg-gruen-50 hover:text-gruen-800';
 const TEXTLINK = 'inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4';
 
 /** Gemeinschaftsthemen neben der Predigt auf der Startseite, Einträge im Kasten auf /nachrichten. */
@@ -112,33 +112,38 @@ export async function DachverbandAbschnitt(props: Variante) {
   const themen = gemeinschaftsthemen(eintraege, heute.datum, THEMEN_START);
   if (!hutba && !themen.length) return null;
   return (
-    <section aria-labelledby="dachverband-titel" className="border-t border-linie bg-sand">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div className="flex max-w-einleitung flex-col gap-3">
-            <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-              <Stern8 className="size-4" />
-              {t('abschnitt.kennung')}
-            </span>
-            <h2 id="dachverband-titel" className="text-display-2">
-              {t('abschnitt.titel')}
-            </h2>
-            <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('abschnitt.text')}</p>
-          </div>
-          <Link href="/igmg" className={SEKUNDAER}>
-            <span>{t('abschnitt.mehrIgmg')}</span>
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
-        </div>
-        <div className={cn('grid items-start gap-6', hutba && themen.length ? 'lg:grid-cols-2' : '')}>
-          {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} /> : null}
+    <section
+      aria-labelledby="dachverband-titel"
+      data-vor-fuss="tiefgruen"
+      className="relative isolate overflow-clip bg-gruen-950 text-weiss"
+    >
+      <Gitter
+        art="zwoelf"
+        groesse={320}
+        winkel={60}
+        strich={1.5}
+        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
+      />
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+        <Abschnittskopf
+          id="dachverband-titel"
+          titel={t('abschnitt.titel')}
+          text={t('abschnitt.text')}
+          ziel="/igmg"
+          zielText={t('abschnitt.mehrIgmg')}
+          ton="dunkel"
+        />
+        <div
+          className={cn('grid items-start gap-x-16 gap-y-10', hutba && themen.length ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : '')}
+        >
+          {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} ton="gold" className="lg:sticky lg:top-8" /> : null}
           {themen.length ? (
-            <div className="flex min-w-0 flex-col gap-4">
-              <h3 className="font-text text-20 leading-snug font-bold tracking-normal">{t('abschnitt.themenTitel')}</h3>
-              <ul className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col">
+              <h3 className="border-b border-weiss/25 pb-4 text-24 font-semibold">{t('abschnitt.themenTitel')}</h3>
+              <ul className="flex flex-col">
                 {themen.map((e) => (
-                  <li key={e.schluessel}>
-                    <DachverbandKarte eintrag={e} sprache={sprache} stufe="h4" />
+                  <li key={e.schluessel} className="border-b border-weiss/25">
+                    <DachverbandKarte eintrag={e} sprache={sprache} stufe="h4" rahmen={false} ton="dunkel" className="px-0 py-7 md:px-0" />
                   </li>
                 ))}
               </ul>

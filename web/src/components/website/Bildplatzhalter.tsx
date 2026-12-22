@@ -1,19 +1,25 @@
 import { cn } from '@/lib/utils';
-import { Achtstern } from './Icons';
+import { Fliese, type FliesenTon } from './ornament/Fliese';
 
 /**
- * Bildfläche ohne Foto: ruhiges Markenmotiv (Achtstern-Gitter auf hellem Grün, in der Mitte ein Achtstern) statt der
- * früheren beschrifteten Streifen („Foto: …“, M-018). Solange die Gemeinde kein Foto hinterlegt hat, wirkt die Fläche
- * gestaltet und nicht leer – ohne etwas vorzutäuschen: keine generierten Moscheebilder, keine Kuppel- oder
- * Halbmondgrafik. Rein dekorativ (`aria-hidden`); `beschriftung` nennt weiterhin, welches Foto hierher gehört – nur noch
- * für den Code (Aufrufer bleiben unverändert), auf der Seite steht sie nicht.
+ * Bildfläche ohne Foto: eine glasierte Fliese, berechnet aus der Kennung des Inhalts (ADR 0055) – jeder Beitrag, Termin
+ * und jede Station hat ihr eigenes Bild, solange die Gemeinde kein Foto hinterlegt hat (M-018). Es wird nichts
+ * vorgetäuscht: keine erzeugten Moscheebilder, keine Figuren. Rein dekorativ (`aria-hidden`); `beschriftung` nennt
+ * weiterhin, welches Foto hierher gehört, und dient ohne `kennung` als Kennung.
  */
 export function Bildplatzhalter({
+  beschriftung,
+  kennung,
+  ton,
   className,
   morph,
 }: {
-  /** Welches Foto hierher gehört (nur Dokumentation im Aufruf; nicht sichtbar) */
+  /** Welches Foto hierher gehört (Dokumentation im Aufruf; nicht sichtbar) */
   beschriftung: string;
+  /** Kennung des Inhalts (z. B. Slug): gleiche Kennung, gleiche Fliese – auf Karte und Detailseite */
+  kennung?: string;
+  /** Farbfamilie, z. B. der Organisation; ohne Angabe frei gewählt */
+  ton?: FliesenTon;
   className?: string;
   /** Früher: kurze sichtbare Beschriftung; ohne Wirkung */
   kurz?: string;
@@ -25,13 +31,8 @@ export function Bildplatzhalter({
   lang?: string;
 }) {
   return (
-    <div
-      aria-hidden="true"
-      data-morph={morph}
-      data-bildflaeche
-      className={cn('flex items-center justify-center overflow-hidden achtstern-flaeche text-gruen-700/25', className)}
-    >
-      <Achtstern className="h-2/5 max-h-24 min-h-6 w-auto" />
+    <div aria-hidden="true" data-morph={morph} data-bildflaeche className={cn('relative overflow-hidden bg-sand', className)}>
+      <Fliese kennung={kennung ?? beschriftung} ton={ton} className="absolute inset-0 size-full" />
     </div>
   );
 }

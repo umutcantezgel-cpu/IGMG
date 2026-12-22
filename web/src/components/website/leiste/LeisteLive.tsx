@@ -1,13 +1,16 @@
 'use client';
 
-import { ArrowRight, ChevronDown, ChevronUp, Clock, Info, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Info, MapPin } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import Link from 'next/link';
+import { Achtstern } from '@/components/website/Icons';
 import { GEBET_ZEICHEN } from '@/components/website/gebetszeiten/zeichen';
 import { berlinerDatum, naechstesGebet, restzeit, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
+import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useLicht } from './useLicht';
 
 export type LeisteTexte = {
   label: string;
@@ -88,14 +91,27 @@ export function LeisteLive({
   }
   const gewechselt = merke.gewechselt;
 
+  useLicht(heute, jetzt);
+
   if (!heute) return null;
 
+  // Lichtmarke: Anteil des Tages zwischen den gleich breiten Spalten (Mitte Spalte i = Zeit i)
+  const minute = jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null;
+  const marke = (() => {
+    if (minute === null) return null;
+    const z = GEBETE.map((g) => minutenAus(heute[g]));
+    const i = z.findIndex((m, k) => minute >= m && minute < (z[k + 1] ?? Number.POSITIVE_INFINITY));
+    if (i < 0) return 0;
+    const bis = z[i + 1] ?? 24 * 60 + z[0];
+    return Math.min(1, (i + 0.5 + (minute - z[i]) / Math.max(1, bis - z[i])) / GEBETE.length);
+  })();
+
   /*
-   * Karten zeigen nur Namen und Zeit; das nächste Gebet ist hervorgehoben (Fläche, aria-current). „Nächstes Gebet“
-   * und die Restzeit stehen am Telefon in der eigenen Karte, am Desktop in festen Zeilen links – so hat die Leiste in
-   * jedem Zustand dieselbe Höhe (kein Sprung nach dem Einhängen, K-12) und keine Karte bleibt halb leer.
+   * Eine Zeile statt eines Blocks (Redesign, ADR 0055): links das nächste Gebet mit Restzeit, daneben die sechs Zeiten auf
+   * einer Linie, auf der die Lichtmarke durch den Tag wandert. Das nächste Gebet ist gefüllt (aria-current), nicht nur
+   * farbig. Farben kommen aus dem Licht der Tageszeit; die Höhe ist in jedem Zustand gleich (kein Sprung, K-12).
    */
-  const karte = (g: Gebet, klein: boolean) => {
+  const spalte = (g: Gebet, klein: boolean) => {
     const ist = naechstes?.gebet === g && !naechstes.morgen;
     const Icon = GEBET_ZEICHEN[g];
     const wechsel = gewechselt ? WECHSEL : undefined;
@@ -104,31 +120,17 @@ export function LeisteLive({
         key={g}
         aria-current={ist ? 'time' : undefined}
         className={klassen(
-          // Breit: Namen oben, Zeiten unten – alle Zeiten stehen auf einer Linie, auch wenn ein Name umbricht
-          'flex min-w-0 flex-col gap-0.5 border',
-          klein ? 'justify-center rounded-md px-2.5 py-2' : 'justify-between rounded-lg px-2.5 py-2.5',
-          ist ? 'border-weiss bg-weiss' : 'border-gruen-800 bg-gruen-950',
+          'flex min-w-0 flex-col gap-y-0.5 rounded-md',
+          klein ? 'items-start border border-licht-linie/40 px-3 py-2.5' : 'items-center px-1 py-1.5',
+          ist && 'bg-licht-text text-licht-1',
           wechsel,
         )}
       >
-        <span
-          className={klassen(
-            'flex items-center gap-1.5 text-16 leading-snug font-bold wrap-anywhere',
-            ist ? 'text-gruen-800' : 'text-gruen-50',
-            wechsel,
-          )}
-        >
-          {klein ? null : <Icon aria-hidden className="size-4 shrink-0 max-xl:hidden" />}
-          <span>{texte.namen[g]}</span>
+        <span className={klassen('flex items-center gap-1.5 text-16 leading-tight', ist ? 'font-bold' : 'text-licht-text-2', wechsel)}>
+          {klein ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
+          {texte.namen[g]}
         </span>
-        <span
-          className={klassen(
-            'font-bold tabular-nums',
-            klein ? 'text-20' : 'text-24 leading-tight',
-            ist ? 'text-gruen-950' : 'text-weiss',
-            wechsel,
-          )}
-        >
+        <span className={klassen('font-display font-semibold tabular-nums', klein ? 'text-24 leading-tight' : 'text-20 leading-tight')}>
           {heute[g]}
         </span>
       </li>
@@ -136,40 +138,32 @@ export function LeisteLive({
   };
 
   const hinweis = texte.hinweis ? (
-    <span className="inline-flex items-center gap-1.5 self-start rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung">
+    <span className="inline-flex items-center gap-1.5 text-16 text-licht-text-2">
       <Info aria-hidden className="size-4" />
       {texte.hinweis}
     </span>
   ) : null;
 
   return (
-    <aside aria-label={texte.label} className="bg-gruen-950 text-weiss">
-      {/* Breit (ab 768 px): Ort, sechs Karten, Link */}
-      <div className="mx-auto hidden max-w-(--container-inhalt) flex-wrap items-center gap-x-6 gap-y-4 px-6 py-4 md:flex lg:px-8">
-        <div className="order-1 flex min-w-55 flex-none flex-col gap-1">
-          {/* Ort und Datum: untereinander ab 1240 px, unter 1240 px in einer Zeile */}
-          <div className="flex flex-col gap-1 max-menu:flex-row max-menu:gap-x-4">
-            <div className="flex items-center gap-2 leading-snug font-bold">
-              <MapPin aria-hidden className="size-5 text-gruen-100" />
-              <span>{texte.ort}</span>
-            </div>
-            <div className="flex min-h-6 items-center gap-2 text-16 text-gruen-100">
-              <Clock aria-hidden className="size-5" />
-              <span className="tabular-nums">{jetzt ? `${datumText} · ${uhrText}` : ''}</span>
-            </div>
-          </div>
-          {/* „Nächstes Gebet“ und „berechnet“ sind fester Text aus dem Server-HTML: ohne Skript und vor der Hydrierung da */}
-          <div className="flex items-center gap-2">
-            <span className="text-16 text-gruen-100">{texte.naechstes}</span>
+    <aside aria-label={texte.label} className="relative bg-licht-1 text-licht-text">
+      {/* Breit (ab 768 px): nächstes Gebet, Tageslinie, Link */}
+      <div className="mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5 menu:max-w-88 menu:flex-col">
+          <span className="flex items-center gap-x-3 text-16 text-licht-text-2">
+            <span>{texte.naechstes}</span>
             {hinweis}
-          </div>
-          {/* Feste Zeilen: vor dem Einhängen unsichtbar mit Platzhalter, danach Name, Zeit und Restzeit (B-10 blendet bei Wechsel ein) */}
-          <div
+          </span>
+          {/* Feste Breite: unsichtbare Platzhalter aller Formen; Name, Zeit und Restzeit blenden bei Wechsel ein (B-10) */}
+          <span
             key={gebet ?? 'leer'}
             style={DAUER_WECHSEL}
-            className={klassen('flex flex-col text-16 tabular-nums', !naechstes && 'invisible', gewechselt && 'blendet-ein')}
+            className={klassen(
+              'flex flex-wrap items-baseline gap-x-3 tabular-nums',
+              !naechstes && 'invisible',
+              gewechselt && 'blendet-ein',
+            )}
           >
-            <span className="grid text-20 leading-tight font-bold text-weiss">
+            <span className="grid font-display text-20 leading-tight font-semibold">
               {platzWert.map((p) => (
                 <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
                   {p}
@@ -180,7 +174,7 @@ export function LeisteLive({
                 {naechstesZeit ? ` · ${naechstesZeit}` : ''}
               </span>
             </span>
-            <span className="grid text-gruen-100">
+            <span className="grid text-16 text-licht-text-2">
               {platzRest.map((p) => (
                 <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
                   {p}
@@ -188,65 +182,76 @@ export function LeisteLive({
               ))}
               <span className="col-start-1 row-start-1">{restZeile}</span>
             </span>
-          </div>
+          </span>
         </div>
-        <ul aria-label={texte.listeHeute} className="order-3 grid w-full grid-cols-6 gap-2 menu:order-2 menu:w-auto menu:flex-1">
-          {GEBETE.map((g) => karte(g, false))}
-        </ul>
+        <div className="relative min-w-0 pb-2.5">
+          <ul aria-label={texte.listeHeute} className="grid grid-cols-6 gap-1">
+            {GEBETE.map((g) => spalte(g, false))}
+          </ul>
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-licht-linie/60" />
+          {marke === null ? null : (
+            <span
+              aria-hidden
+              className="absolute bottom-0 size-3.5 -translate-x-1/2 translate-y-1/2 text-licht-glanz drop-shadow-sm"
+              style={{ left: `${marke * 100}%` }}
+            >
+              <Achtstern className="size-full" />
+            </span>
+          )}
+        </div>
         <Link
           href={alleHref}
-          className="order-2 ml-auto inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-md border border-gruen-100 px-4 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss menu:order-3"
+          className="inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-pill border border-licht-text/40 px-5 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:bg-licht-text hover:text-licht-1 max-menu:hidden"
         >
           <span>{texte.alle}</span>
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      {/* Telefon: Ort und Datum in einer Zeile, darunter die Karte „Nächstes Gebet“ mit Fußzeile zum Aufklappen */}
-      <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
-        {/* Nur Ort und Datum, einzeilig: Das Datum erscheint erst nach der Hydrierung und darf nichts umbrechen (CLS, K-12) */}
-        <div className="flex min-w-0 items-center gap-1.5 text-16 text-gruen-100">
-          <MapPin aria-hidden className="size-4 shrink-0" />
-          <span className="min-w-0 truncate">
-            {texte.ort}
-            {jetzt ? ` · ${datumText}` : ''}
+      {/* Telefon: eine Zeile mit dem nächsten Gebet; Antippen öffnet alle sechs Zeiten */}
+      <div className="flex flex-col md:hidden">
+        <button
+          type="button"
+          aria-expanded={aufgeklappt}
+          aria-controls="leiste-alle"
+          onClick={() => setAufgeklappt((a) => !a)}
+          className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left -outline-offset-4"
+        >
+          <span aria-hidden className="text-licht-glanz">
+            <Achtstern className="size-7" />
           </span>
-        </div>
-        <div className="overflow-hidden rounded-lg bg-weiss text-gruen-950">
-          {/* Kopf: „Nächstes Gebet“ und der Hinweis „berechnet“ bleiben stehen, wenn das Gebet wechselt */}
-          <div className="flex items-center justify-between gap-2 px-4 pt-3">
-            <span className="text-16 font-bold text-gruen-800">{texte.naechstes}</span>
-            {hinweis}
-          </div>
-          {/* Name, Zeit und Restzeit blenden bei jedem Gebetswechsel neu ein (B-10); der Countdown tickt ohne Bewegung */}
-          <div
-            key={gebet ?? 'ohne'}
-            style={DAUER_WECHSEL}
-            className={klassen('flex flex-col gap-0.5 px-4 pb-3', gewechselt && 'blendet-ein')}
-          >
-            <span className="text-24 leading-tight font-bold">
-              {naechstesName} · <span className="tabular-nums">{naechstesZeit}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-16 leading-tight text-licht-text-2">
+              {texte.naechstes}
+              {texte.hinweis ? ` · ${texte.hinweis}` : ''}
             </span>
-            <span className="text-16 font-bold text-tinte-2 tabular-nums">{restZeile}</span>
-          </div>
-          {/* Fußzeile der Karte; der Fokusrahmen liegt 2 px innen, damit der Zuschnitt der Karte ihn nicht abschneidet und er nicht mit dem dunklen Grund der Leiste verschwimmt */}
-          <button
-            type="button"
-            aria-expanded={aufgeklappt}
-            aria-controls="leiste-alle"
-            onClick={() => setAufgeklappt((a) => !a)}
-            className="flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 border-t border-linie text-18 font-bold text-gruen-800 -outline-offset-4 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
-          >
-            <span>{aufgeklappt ? texte.ausblenden : texte.anzeigen}</span>
-            {aufgeklappt ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
-          </button>
-        </div>
-        <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3">
+            <span
+              key={gebet ?? 'ohne'}
+              style={DAUER_WECHSEL}
+              className={klassen('flex flex-wrap items-baseline gap-x-2 leading-tight', gewechselt && 'blendet-ein')}
+            >
+              <span className="font-display text-20 font-semibold tabular-nums">
+                {naechstesName} · {naechstesZeit || '–'}
+              </span>
+              <span className="text-16 text-licht-text-2 tabular-nums">{restZeile}</span>
+            </span>
+          </span>
+          <span className="sr-only">{aufgeklappt ? texte.ausblenden : texte.anzeigen}</span>
+          {aufgeklappt ? <ChevronUp aria-hidden className="size-6 shrink-0" /> : <ChevronDown aria-hidden className="size-6 shrink-0" />}
+        </button>
+        <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3 px-4 pb-4">
+          <p className="flex items-center gap-1.5 text-16 text-licht-text-2">
+            <MapPin aria-hidden className="size-4 shrink-0" />
+            <span className="min-w-0 truncate">
+              {texte.ort}
+              {jetzt ? ` · ${datumText} · ${uhrText}` : ''}
+            </span>
+          </p>
           <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2">
-            {GEBETE.map((g) => karte(g, true))}
+            {GEBETE.map((g) => spalte(g, true))}
           </ul>
           <Link
             href={alleHref}
-            className="flex min-h-12 druck items-center justify-center gap-2 rounded-md bg-weiss font-bold text-gruen-950 no-underline transition duration-(--dauer-rueckmeldung) hover:text-gruen-950"
+            className="flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf font-bold text-licht-knopf-text no-underline hover:text-licht-knopf-text"
           >
             <span>{texte.alle}</span>
             <ArrowRight aria-hidden className="size-5" />
