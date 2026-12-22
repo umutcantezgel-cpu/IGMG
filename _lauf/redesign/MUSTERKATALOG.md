@@ -200,11 +200,11 @@ Dazu `aria-current="time"` und ein Achtstern, damit die Aussage nicht am Gewicht
 | Idee | Wann |
 |---|---|
 | Vorschaubild für WhatsApp: Fliese oben 45 %, Etikett unten 55 % (`og-bild.tsx`) | Welle 5, lohnt sich sofort danach |
-| Mahya-Lichtschrift für Ramadan und Kandil (nur Seile, keine Minarette) | bis Ramadan, voraussichtlich 8.2.2027 |
-| Jahr als ein Bild (365 Tage, Regler) aus der eigenen Zeitentabelle | nach Muster 18 |
-| „Wie das Muster entsteht“ (fünf Schritte, 2,2 kB gzip) | Über uns oder Schulführungen |
-| Terminsiegel (24-Stunden-Ring mit Datum) auf der Termin-Detailseite | Welle 2, wenn Zeit bleibt |
-| Suche als Befehlsfeld, Fliese selbst legen, Takvim-Blatt, Plan aus acht Richtungen | später; Plan erst mit bestätigter Anschrift |
+| Mahya-Lichtschrift für Ramadan und Kandil (nur Seile, keine Minarette) | erledigt: Grußkarte, Lichterband, Festband |
+| Jahr als ein Bild (365 Tage, Regler) aus der eigenen Zeitentabelle | erledigt: Jahresbild auf /gebetszeiten |
+| „Wie das Muster entsteht“ (fünf Schritte) | erledigt: Abschnitt `Entstehung` in der Fliesenwerkstatt |
+| Terminsiegel (24-Stunden-Ring mit Datum) auf der Termin-Detailseite | verworfen: Der Detailkopf zeigt das Datum schon groß |
+| Suche als Befehlsfeld, Plan aus acht Richtungen | später; Plan erst mit bestätigter Anschrift |
 | Tönung für Handyfotos in Listen (höchstens 60 % bei Menschen) | wenn die ersten Fotos kommen |
 
 ## 3. Komposition je Seitentyp

@@ -6,6 +6,7 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
 import { datumVon, KalenderJahr, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
+import { Takvim } from '@/components/website/kalender/takvim/Takvim';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Register, Registerzeile } from '@/components/website/Registerzeile';
@@ -40,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, dann das Register der besonderen Tage, der Bogen „Gut
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, dann das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
  * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
  * Datum (`heuteBerlin`). Druckbar. Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
@@ -203,6 +204,8 @@ export default async function KalenderSeite() {
           )}
         </div>
       </section>
+
+      <Takvim tage={tage} />
 
       <div className="bg-sand">
         <section

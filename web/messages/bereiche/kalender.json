@@ -63,7 +63,17 @@
       },
       "kalenderName": "IGMG Wetzlar – Besondere Tage",
       "ramadanLink": "Zum Ramadan-Kalender (Imsakiye)",
-      "grusskarte": "Grußkarte zum Kandil gestalten"
+      "grusskarte": "Grußkarte zum Kandil gestalten",
+      "takvim": {
+        "titel": "Das Blatt von heute",
+        "text": "Der Takvim hängt in vielen türkischen Küchen: jeden Tag ein Blatt zum Abreißen, mit Datum und Gebetszeiten. Ziehen Sie es weg, darunter liegt der nächste Tag.",
+        "zaehlung": "Kasım und Hızır sind die zwei Hälften des alten türkischen Bauernjahrs: Der Winter zählt ab dem 8. November, der Sommer ab dem 6. Mai.",
+        "kasim": "Kasım {tag}",
+        "hizir": "Hızır {tag}",
+        "abreissen": "Blatt abreißen",
+        "zuruecklegen": "Zurücklegen",
+        "heute": "Zum heutigen Blatt"
+      }
     },
     "wochenband": {
       "kennung": "Die nächsten sieben Tage",
@@ -137,7 +147,17 @@
       },
       "kalenderName": "IGMG Wetzlar – Mübarek Günler",
       "ramadanLink": "Ramazan takvimine git (İmsakiye)",
-      "grusskarte": "Kandil için tebrik kartı hazırla"
+      "grusskarte": "Kandil için tebrik kartı hazırla",
+      "takvim": {
+        "titel": "Bugünün yaprağı",
+        "text": "Takvim birçok evin mutfağında asılıdır: Her gün bir yaprak koparılır, üstünde tarih ve namaz vakitleri yazar. Yaprağı çekin, altından ertesi gün çıkar.",
+        "zaehlung": "Kasım ve Hızır, eski halk takviminde yılın iki yarısıdır: Kış günleri 8 Kasım’dan, yaz günleri 6 Mayıs’tan itibaren sayılır.",
+        "kasim": "Kasım {tag}",
+        "hizir": "Hızır {tag}",
+        "abreissen": "Yaprağı kopar",
+        "zuruecklegen": "Geri koy",
+        "heute": "Bugünün yaprağına dön"
+      }
     },
     "wochenband": {
       "kennung": "Önümüzdeki yedi gün",
@@ -211,7 +231,17 @@
       },
       "kalenderName": "IGMG Wetzlar – Special Days",
       "ramadanLink": "Go to the Ramadan calendar (Imsakiye)",
-      "grusskarte": "Design a greeting card for Kandil"
+      "grusskarte": "Design a greeting card for Kandil",
+      "takvim": {
+        "titel": "Today’s page",
+        "text": "A takvim hangs in many Turkish kitchens: one page to tear off every day, with the date and the prayer times. Pull it away and the next day is underneath.",
+        "zaehlung": "Kasım and Hızır are the two halves of the old Turkish farming year: winter is counted from 8 November, summer from 6 May.",
+        "kasim": "Kasım {tag}",
+        "hizir": "Hızır {tag}",
+        "abreissen": "Tear off the page",
+        "zuruecklegen": "Put it back",
+        "heute": "Back to today"
+      }
     },
     "wochenband": {
       "kennung": "The next seven days",

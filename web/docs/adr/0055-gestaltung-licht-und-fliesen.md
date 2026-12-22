@@ -37,6 +37,7 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
 | Türflügel | Telefonmenü öffnet sich wie eine zweiflügelige Tür (Kündekâri) | `website/ornament/Tuerfluegel.tsx` |
 | Daumenleiste | Am Telefon unten: nächste Gebetszeit und die vier häufigsten Wege | Klasse `daumenleiste` |
 | Jahresbild | Alle Gebetszeiten eines Jahres als ein Bild, mit Regler für jeden Tag | `website/gebetszeiten/jahr/`, `lib/gebetszeiten/jahr.ts` |
+| Takvim | Abreißkalender: je Tag ein Blatt mit Hidschri-Datum, Kasım/Hızır-Zählung und Gebetszeiten; abreißen per Knopf oder Ziehen | `website/kalender/takvim/`, `lib/kalender/takvim.ts` |
 | Lichterschrift (Mahya) | Grüße aus Lampen an Seilen, wie sie an Festtagen zwischen Minaretten hängen | `lib/ornament/lichtschrift.ts`, `website/lichtschrift/` |
 | Festband | An Kandil, zum Ramadan und an Bayram hängt der Gruß auf der Startseite, sonst nichts | `lib/kalender/festgruss.ts`, `Festband` |
 | Grußkarte | Eigener Gruß als Lichterschrift, als Bild zum Verschicken; alles im Browser, nichts wird gespeichert | `/grusskarte` |
