@@ -70,7 +70,7 @@ function bloecke(knoten: JSONContent[] | undefined): ReactNode[] {
             style={{
               margin: `${M.abstand6} 0 ${M.abstand3}`,
               fontFamily: SCHRIFT_TITEL,
-              fontSize: M.titel,
+              fontSize: M.zwischentitel,
               fontWeight: 700,
               lineHeight: '1.3',
             }}
@@ -95,7 +95,7 @@ function bloecke(knoten: JSONContent[] | undefined): ReactNode[] {
         return (
           <div
             key={i}
-            style={{ margin: `0 0 ${M.abstand4}`, paddingLeft: M.abstand4, borderLeft: `${M.akzent} solid ${F.gruen}`, color: F.tinte2 }}
+            style={{ margin: `0 0 ${M.abstand4}`, paddingLeft: M.abstand4, borderLeft: `${M.akzent} solid ${F.gold}`, color: F.tinte2 }}
           >
             {bloecke(k.content)}
           </div>

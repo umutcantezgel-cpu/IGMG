@@ -43,16 +43,21 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
       papier: '--color-papier',
       linie: '--color-linie',
       weiss: '--color-weiss',
+      kobalt: '--color-kobalt',
+      gold: '--color-gold',
+      tuerkis: '--color-tuerkis',
+      koralle: '--color-koralle',
     };
     for (const [schluessel, name] of Object.entries(zuordnung)) {
       expect(MAILFARBE[schluessel as keyof typeof MAILFARBE].toLowerCase(), `${schluessel} = ${name}`).toBe(wert(name));
     }
   });
 
-  it('MAILMASS besteht aus Schrift-, Radius- und Abstands-Tokens plus fünf festen Maßen des Mailrahmens', () => {
-    expect(MAILMASS.text).toBe(px('--text-16'));
-    expect(MAILMASS.titel).toBe(px('--text-24'));
-    expect(MAILMASS.radiusKnopf).toBe(px('--radius-md'));
+  it('MAILMASS besteht aus Schrift-, Radius- und Abstands-Tokens plus sechs festen Maßen des Mailrahmens', () => {
+    expect(MAILMASS.text).toBe(px('--text-18'));
+    expect(MAILMASS.zwischentitel).toBe(px('--text-24'));
+    expect(MAILMASS.titel).toBe(px('--text-30'));
+    expect(MAILMASS.radiusKnopf).toBe(px('--radius-pill'));
     expect(MAILMASS.radius).toBe(px('--radius-lg'));
     expect(MAILMASS.abstand1).toBe(spacing(1));
     expect(MAILMASS.abstand3).toBe(spacing(3));
@@ -63,11 +68,12 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
     expect(MAILMASS.knopfSenkrecht).toBe(spacing(3.5));
     expect(MAILMASS.knopfHoehe).toBe(spacing(12));
     // Feste Maße des Mailrahmens (keine Website-Tokens); neue Werte müssen hier bewusst ergänzt werden
-    const rahmen = { breite: '600px', schmal: '480px', akzent: '2px', haar: '1px', aus: '0px' };
+    const rahmen = { breite: '600px', schmal: '480px', band: '12px', akzent: '2px', haar: '1px', aus: '0px' };
     for (const [schluessel, w] of Object.entries(rahmen)) expect(MAILMASS[schluessel as keyof typeof MAILMASS]).toBe(w);
     expect(Object.keys(MAILMASS).sort()).toEqual(
       [
         'text',
+        'zwischentitel',
         'titel',
         'radiusKnopf',
         'radius',

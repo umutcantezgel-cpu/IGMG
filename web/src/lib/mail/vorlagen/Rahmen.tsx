@@ -3,7 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { MAILFARBE as F, MAILMASS as M } from './farben';
 
 /**
- * Gemeinsamer Mailrahmen in der Bauweise der Website: warmes Papier, Tiefgrün, Serifen-Titel, ruhige Abstände.
+ * Gemeinsamer Mailrahmen in der Bauweise der Website (ADR 0055): Tiefgrün mit großem Betreff, darunter ein Band aus Fliesen
+ * in den fünf Glasuren, dann ruhiger Text in 18 px auf Weiß.
  * E-Mail-Programme kennen keine CSS-Variablen und keine Webfonts: Tabellen-Layout (role=presentation), Inline-Stile,
  * Hex-Werte nur aus farben.ts (Tokens aus web/src/app/globals.css), keine Bilder, kein SVG.
  * Schmale Bildschirme regelt eine Medienregel im <head>; Programme ohne sie zeigen die Desktop-Abstände.
@@ -12,9 +13,9 @@ import { MAILFARBE as F, MAILMASS as M } from './farben';
 /** Stil mit Outlook-Eigenschaften, die die React-Typen nicht kennen (React schreibt `msoHide` als `mso-hide`). */
 export type MailStil = CSSProperties & { msoHide?: string; msoLineHeightRule?: string; msoPaddingAlt?: string };
 
-/** Schrift für Fließtext und für den Titel (Georgia ersetzt die Titelschrift der Website). */
+/** Schrift für Fließtext und Titel: Die Titelschrift der Website ist serifenlos, E-Mail-Programme haben sie nicht. */
 export const SCHRIFT_TEXT = 'Arial, Helvetica, sans-serif';
-export const SCHRIFT_TITEL = "Georgia, 'Times New Roman', serif";
+export const SCHRIFT_TITEL = "'Trebuchet MS', Arial, Helvetica, sans-serif";
 
 /** Hintergrund für Zellen: `bgcolor` als Rückfall für Outlook neben `background`. React-Typen kennen es nur für Tabellen, daher als Spread. */
 export function hintergrund(farbe: string): { bgcolor: string } {
@@ -62,21 +63,31 @@ const VORSCHAU: MailStil = {
 const KOPF: MailStil = {
   background: F.tiefgruen,
   color: F.weiss,
-  padding: `${M.abstand5} ${M.abstand8}`,
+  padding: `${M.abstand6} ${M.abstand8} ${M.abstand8}`,
   borderRadius: `${M.radius} ${M.radius} 0 0`,
   fontFamily: SCHRIFT_TITEL,
-  fontSize: M.titel,
+  fontSize: M.text,
   fontWeight: 700,
   lineHeight: '1.3',
 };
 
-/** Feine Akzentlinie unter dem Kopf: 2 px hoch, ohne Text und ohne Innenabstand. */
-const AKZENT: MailStil = {
-  height: M.akzent,
+/** Betreff groß im Kopf; in der Textfassung entfällt er, dort steht er schon in der Betreffzeile. */
+const TITEL: MailStil = {
+  margin: `${M.abstand6} 0 0`,
+  color: F.weiss,
+  fontFamily: SCHRIFT_TITEL,
+  fontSize: M.titel,
+  fontWeight: 700,
+  lineHeight: '1.15',
+};
+
+/** Fliesenband unter dem Kopf: eine Reihe Zellen in den Glasuren der Website, ohne Text (rein dekorativ). */
+const BAND = [F.kobalt, F.gold, F.tuerkis, F.koralle, F.gruen, F.kobalt, F.gold, F.tuerkis, F.koralle, F.gruen];
+const FLIESE: MailStil = {
+  height: M.band,
   fontSize: M.aus,
-  lineHeight: M.akzent,
+  lineHeight: M.band,
   msoLineHeightRule: 'exactly',
-  background: F.gruen,
   padding: 0,
 };
 
@@ -146,17 +157,30 @@ export function MailRahmen({
                   cellPadding={0}
                   cellSpacing={0}
                   border={0}
-                  style={{ maxWidth: M.breite, background: F.weiss, border: `${M.haar} solid ${F.linie}`, borderRadius: M.radius }}
+                  style={{ maxWidth: M.breite, background: F.weiss, borderRadius: M.radius }}
                   {...hintergrund(F.weiss)}
                 >
                   <tbody>
                     <tr>
                       <td className="igmg-kopf" style={KOPF} {...hintergrund(F.tiefgruen)}>
                         IGMG Wetzlar
+                        <h1 data-skip-in-text="true" style={TITEL}>
+                          {titel}
+                        </h1>
                       </td>
                     </tr>
                     <tr>
-                      <td height={2} style={AKZENT} {...hintergrund(F.gruen)} />
+                      <td style={{ padding: 0 }}>
+                        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
+                          <tbody>
+                            <tr>
+                              {BAND.map((farbe, i) => (
+                                <td key={i} width="10%" height={12} style={{ ...FLIESE, background: farbe }} {...hintergrund(farbe)} />
+                              ))}
+                            </tr>
+                          </tbody>
+                        </table>
+                      </td>
                     </tr>
                     <tr>
                       <td className="igmg-innen" style={INNEN} {...hintergrund(F.weiss)}>

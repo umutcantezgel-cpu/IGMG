@@ -92,7 +92,7 @@ describe('Mailvorlage Benachrichtigung', () => {
     expect(html).toContain(`background:${MAILFARBE.gruen}`);
     expect(html).toContain('padding:14px 24px');
     expect(html).toContain('min-height:48px');
-    expect(html).toContain('border-radius:8px');
+    expect(html).toContain('border-radius:999px');
     expect(html).toContain(`color:${MAILFARBE.weiss}`);
     expect(html).toContain('font-weight:700');
   });
@@ -114,12 +114,15 @@ describe('Mailvorlage Benachrichtigung', () => {
 });
 
 describe('Rahmen gemeinsam', () => {
-  it('hat den tiefgrünen Kopf mit Georgia, die Akzentlinie, die Fußzeile auf Sand und die Mobilregel', async () => {
-    const { html } = await benachrichtigungMail(BENACHRICHTIGUNG);
+  it('hat den tiefgrünen Kopf mit dem Betreff, das Fliesenband in den Glasuren, die Fußzeile auf Sand und die Mobilregel', async () => {
+    const { html, text } = await benachrichtigungMail(BENACHRICHTIGUNG);
     expect(html).toContain(`bgcolor="${MAILFARBE.tiefgruen}"`);
-    expect(html).toContain('Georgia');
-    expect(html).toContain('height:2px');
-    expect(html).toContain(`background:${MAILFARBE.gruen};padding:0`);
+    // Betreff groß im Kopf, in der Textfassung nicht doppelt zur Betreffzeile
+    expect(html).toMatch(new RegExp(`<h1 data-skip-in-text="true"[^>]*>${BENACHRICHTIGUNG.betreff}</h1>`));
+    expect(text).not.toContain(BENACHRICHTIGUNG.betreff);
+    for (const farbe of [MAILFARBE.kobalt, MAILFARBE.gold, MAILFARBE.tuerkis, MAILFARBE.koralle, MAILFARBE.gruen]) {
+      expect(html).toContain(`padding:0;background:${farbe}`);
+    }
     expect(html).toContain(`background:${MAILFARBE.sand}`);
     expect(html).toContain('max-width:600px');
     expect(html).toContain('border-radius:14px');

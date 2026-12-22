@@ -1,6 +1,7 @@
 /**
  * Farben für E-Mails (Inline-Stile, E-Mail-Programme kennen keine CSS-Variablen). Werte = Tokens aus
- * src/app/globals.css (--color-gruen-950, -700, tinte, tinte-2, sand, papier, linie). Nur hier als Hex erlaubt.
+ * src/app/globals.css (--color-gruen-950, -700, tinte, tinte-2, sand, papier, linie und die Glasuren der Fliesen). Nur hier
+ * als Hex erlaubt.
  */
 export const MAILFARBE = {
   tiefgruen: '#0e3929',
@@ -11,18 +12,23 @@ export const MAILFARBE = {
   papier: '#f7fbfb',
   linie: '#c4d5d4',
   weiss: '#ffffff',
+  kobalt: '#19479a',
+  gold: '#d7ae58',
+  tuerkis: '#08707f',
+  koralle: '#b23a1c',
 } as const;
 
 /**
  * Maße für E-Mails, aus demselben Grund wie die Farben nur hier als px erlaubt. Jeder Wert ist ein Token der Website
- * (tests/unit/token-spiegel.test.ts prüft das gegen src/app/globals.css): Schriftstufen text-16/24, Radien
- * --radius-md/-lg, Abstände als Vielfache von --spacing (4 px). Dazu fünf feste Maße des Mailrahmens, die es auf der
- * Website nicht gibt: Outlook-Breite, Grenze für schmale Bildschirme, Akzentlinie, Haarlinie, unsichtbarer Vorschautext.
+ * (tests/unit/token-spiegel.test.ts prüft das gegen src/app/globals.css): Schriftstufen text-18/24/30, Radien
+ * --radius-lg/-pill, Abstände als Vielfache von --spacing (4 px). Dazu sechs feste Maße des Mailrahmens, die es auf der
+ * Website nicht gibt: Outlook-Breite, Grenze für schmale Bildschirme, Fliesenband, Akzentlinie, Haarlinie, unsichtbarer Vorschautext.
  */
 export const MAILMASS = {
-  text: '16px', // --text-16
-  titel: '24px', // --text-24
-  radiusKnopf: '8px', // --radius-md
+  text: '18px', // --text-18
+  zwischentitel: '24px', // --text-24
+  titel: '30px', // --text-30
+  radiusKnopf: '999px', // --radius-pill
   radius: '14px', // --radius-lg
   abstand1: '4px', // 1 × --spacing
   abstand3: '12px', // 3 × --spacing
@@ -34,7 +40,8 @@ export const MAILMASS = {
   knopfHoehe: '48px', // 12 × --spacing (min-h-12, Mindestgröße für Ziele)
   breite: '600px', // Mailrahmen: Outlook-Breite
   schmal: '480px', // Mailrahmen: schmale Bildschirme
-  akzent: '2px', // Mailrahmen: Akzentlinie unter dem Kopf
+  band: '12px', // Mailrahmen: Fliesenband unter dem Kopf
+  akzent: '2px', // Mailrahmen: Linie neben Zitaten
   haar: '1px', // Mailrahmen: Haarlinie und unsichtbarer Vorschautext
   aus: '0px', // Mailrahmen: ausgeblendeter Vorschautext
 } as const;
