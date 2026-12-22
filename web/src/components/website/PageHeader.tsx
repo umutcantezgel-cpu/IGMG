@@ -29,6 +29,7 @@ export function PageHeader({
   untertitelLang,
   titelHinweis,
   titelZeichen,
+  kante,
 }: {
   titel: string;
   untertitel?: string;
@@ -57,6 +58,8 @@ export function PageHeader({
   titelHinweis?: string;
   /** Zeichen vor dem Titel in derselben Zeile, siehe `Seitenkopf` */
   titelZeichen?: ReactNode;
+  /** Farbe der folgenden Fläche, siehe `Seitenkopf` */
+  kante?: string;
 }) {
   return (
     <Seitenkopf
@@ -77,6 +80,7 @@ export function PageHeader({
       untertitelLang={untertitelLang}
       titelHinweis={titelHinweis}
       titelZeichen={titelZeichen}
+      kante={kante}
       vorn={
         logo ? (
           <span className={`flex shrink-0 rounded-lg border-2 bg-weiss p-2 ${akzent ?? ''}`}>

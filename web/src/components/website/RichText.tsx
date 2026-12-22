@@ -36,7 +36,7 @@ function baueRenderer(bilder: BildKarte, sprache: Sprache) {
         const bild = typeof id === 'string' ? bilder[id] : undefined;
         return bild ? (
           <figure>
-            <MedienBild bild={bild} sprache={sprache} sizes={SIZES_TEXTSPALTE} className="h-auto rounded-lg border border-linie" />
+            <MedienBild bild={bild} sprache={sprache} sizes={SIZES_TEXTSPALTE} className="h-auto rounded-lg" />
           </figure>
         ) : null;
       },

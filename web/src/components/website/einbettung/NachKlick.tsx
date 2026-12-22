@@ -51,7 +51,7 @@ export function NachKlick({
         ref={flaeche}
         tabIndex={-1}
         className={klassen(
-          'relative flex items-center justify-center overflow-hidden rounded-lg border border-linie streifen-platzhalter',
+          'relative flex items-center justify-center overflow-hidden rounded-lg bg-gruen-950 text-weiss',
           verhaeltnis === 'video' ? 'aspect-video' : 'min-h-85 flex-1',
         )}
       >
@@ -66,13 +66,13 @@ export function NachKlick({
             style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
           />
         ) : (
-          <div className="flex flex-col items-center gap-4 p-6 text-center">
+          <div className="flex flex-col items-center gap-5 p-6 text-center text-20">
             {platzhalter}
             <button
               type="button"
               onClick={() => setGeladen(true)}
               aria-label={mitKontext(texte.laden)}
-              className="inline-flex min-h-12 druck items-center justify-center rounded-md bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+              className="inline-flex min-h-14 druck items-center justify-center rounded-pill bg-weiss px-8 text-20 font-bold text-tinte outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100"
             >
               {texte.laden}
             </button>
@@ -85,7 +85,7 @@ export function NachKlick({
           href={linkZiel}
           rel="noopener noreferrer"
           aria-label={mitKontext(texte.link)}
-          className="inline-flex min-h-12 items-center self-start font-bold text-gruen-700 underline underline-offset-3"
+          className="inline-flex min-h-12 items-center self-start text-18 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700"
         >
           {texte.link}
         </a>

@@ -37,7 +37,7 @@ export async function FreieSeiteInhalt({
   const stand = sprache === 'de' ? 100 : uebersetzungsstand(seite.titel, seite.beschreibung, seite.bloecke)[sprache];
   const hinweis =
     stand < 100 ? (
-      <span className="inline-flex items-center gap-1.5 self-start rounded-pill bg-info-toenung px-3 py-0.5 text-16 font-bold text-info">
+      <span className="inline-flex items-center gap-2 self-start rounded-pill bg-weiss px-4 py-1 text-16 font-bold text-tinte">
         <Languages aria-hidden className="size-4" />
         {stand === 0 ? t('nurDeutsch') : t('teilweiseDeutsch')}
       </span>
@@ -45,8 +45,8 @@ export async function FreieSeiteInhalt({
   if (eingebettet)
     return (
       <>
-        <div className="flex flex-col gap-3 border-b border-linie bg-sand px-4 py-8 md:px-8">
-          <h2 lang={titel.lang} className="text-display-2 text-balance">
+        <div className="flex flex-col gap-3 border-y-2 border-tinte px-4 py-8 md:px-8">
+          <h2 lang={titel.lang} className="text-display-2 font-bold text-balance">
             {titel.text}
           </h2>
           {beschreibung.text ? (

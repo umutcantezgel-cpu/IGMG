@@ -28,13 +28,13 @@ export async function BildAnsicht({ b, sprache, bilder }: { b: BlockVon<'bild'>;
             bild={{ ...bild, alt: { de: b.alt.de, tr: b.alt.tr, en: b.alt.en } }}
             sprache={sprache}
             sizes={breit ? SIZES_BREIT : SIZES_TEXTSPALTE}
-            className="h-auto w-full rounded-lg border border-linie"
+            className="h-auto w-full rounded-lg"
           />
         ) : (
-          <Bildplatzhalter beschriftung={t('bildFehlt')} className="aspect-16/9 w-full rounded-lg border border-linie" />
+          <Bildplatzhalter beschriftung={t('bildFehlt')} className="aspect-16/9 w-full rounded-lg" />
         )}
         {unterschrift.text ? (
-          <figcaption lang={unterschrift.lang} className="max-w-text text-16 text-tinte-2">
+          <figcaption lang={unterschrift.lang} className="max-w-text border-t-2 border-tinte pt-2 text-18">
             {unterschrift.text}
           </figcaption>
         ) : null}
@@ -59,7 +59,7 @@ export function GalerieAnsicht({ b, sprache, bilder }: { b: BlockVon<'galerie'>;
               bild={{ ...bilder[g.mediumId], alt: { de: g.alt.de, tr: g.alt.tr, en: g.alt.en } }}
               sprache={sprache}
               sizes={SIZES_RASTER}
-              className="aspect-4/3 w-full rounded-lg border border-linie"
+              className="aspect-4/3 w-full rounded-lg"
             />
           </li>
         ))}
@@ -68,7 +68,7 @@ export function GalerieAnsicht({ b, sprache, bilder }: { b: BlockVon<'galerie'>;
   );
 }
 
-/** Baustein „Datei zum Herunterladen“: Karte mit Dateityp und Größe; die Datei kommt aus der Mediathek. */
+/** Baustein „Datei zum Herunterladen“: Zeile mit Dateityp und Größe; die Datei kommt aus der Mediathek. */
 export async function DownloadAnsicht({ b, sprache, dateien }: { b: BlockVon<'download'>; sprache: Sprache; dateien: DateiKarte }) {
   const datei = dateien[b.mediumId];
   if (!datei) return null;
@@ -78,16 +78,16 @@ export async function DownloadAnsicht({ b, sprache, dateien }: { b: BlockVon<'do
   const art = datei.typ === 'application/pdf' ? 'PDF' : (datei.dateiname?.split('.').pop()?.toUpperCase() ?? t('datei'));
   return (
     <BlockRahmen>
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6">
-        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-800">
-          <FileText className="size-7" />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-y-2 border-tinte py-6">
+        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center bg-kobalt text-weiss sternform">
+          <FileText className="size-8" />
         </span>
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-          <p lang={titel.lang} className="text-20 leading-tight font-bold">
+          <p lang={titel.lang} className="font-display text-24 leading-tight font-bold text-balance md:text-30">
             {titel.text}
           </p>
           {beschreibung.text ? (
-            <p lang={beschreibung.lang} className="text-16 text-tinte-2">
+            <p lang={beschreibung.lang} className="text-18">
               {beschreibung.text}
             </p>
           ) : null}
@@ -97,7 +97,7 @@ export async function DownloadAnsicht({ b, sprache, dateien }: { b: BlockVon<'do
           href={datei.url}
           download={datei.dateiname ?? true}
           aria-label={`${t('herunterladen')}: ${titel.text}`}
-          className="inline-flex min-h-12 w-full druck items-center justify-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 sm:w-auto"
+          className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-gruen-950 px-8 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:w-auto"
         >
           <Download aria-hidden className="size-5" />
           {t('herunterladen')}

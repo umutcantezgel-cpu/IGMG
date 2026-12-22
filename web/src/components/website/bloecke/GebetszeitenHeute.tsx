@@ -28,15 +28,15 @@ export function GebetszeitenHeute({
   const tag = tage.find((t) => t.datum === datum) ?? tage.find((t) => t.datum === referenz) ?? tage[0];
   if (!tag) return null;
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-16 font-bold text-gruen-800 tabular-nums">{datumszeilen[tag.datum] ?? tag.datum}</p>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="flex flex-col gap-5">
+      <p className="text-20 font-bold tabular-nums">{datumszeilen[tag.datum] ?? tag.datum}</p>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
         {GEBETE.map((g) => (
-          <div key={g} className="flex flex-col gap-1 rounded-md border border-linie bg-weiss px-4 py-3">
-            <dt className="text-16 text-tinte-2">{namen[g]}</dt>
-            <dd className="text-24 leading-tight font-bold tabular-nums">
+          <div key={g} className="flex flex-col gap-1 border-t-2 border-tinte pt-3">
+            <dt className="text-18 font-bold">{namen[g]}</dt>
+            <dd className="zeit text-48 leading-none">
               {tag[g]}
-              {uhrSuffix ? <span className="text-16 font-normal text-tinte-2"> {uhrSuffix}</span> : null}
+              {uhrSuffix ? <span className="font-text text-16 font-normal text-tinte-2"> {uhrSuffix}</span> : null}
             </dd>
           </div>
         ))}

@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import NextLink from 'next/link';
 import { RichText } from '@/components/website/RichText';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Trenner } from '@/components/website/Zustandsgrafik';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { BildKarte } from '@/lib/medien/bild';
@@ -18,7 +19,7 @@ export function TextBlockAnsicht({ b, sprache, bilder }: { b: BlockVon<'text'>; 
       <RichText
         doc={doc}
         lang={!eigen && sprache !== 'de' ? 'de' : undefined}
-        className="text-18 text-pretty"
+        className="text-20 text-pretty"
         bilder={bilder}
         sprache={sprache}
       />
@@ -27,7 +28,7 @@ export function TextBlockAnsicht({ b, sprache, bilder }: { b: BlockVon<'text'>; 
 }
 
 /**
- * Baustein „Hinweis mit Knopf“: helle grüne Fläche mit Band oben wie der Aufruf auf „Über uns“ (H-F01). Der Knopf
+ * Baustein „Hinweis mit Knopf“: tiefgrüne Platte mit goldenem Gitter (ADR 0055). Der Knopf
  * führt zu einer internen Seite; ist das Ziel (noch) nicht öffentlich oder fehlt die Beschriftung, steht nur der Text.
  */
 export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; sprache: Sprache; href: string | null }) {
@@ -37,52 +38,56 @@ export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; spr
   const id = `b-${b.id}`;
   return (
     <BlockRahmen breit beschriftung={id}>
-      <div className="overflow-hidden rounded-lg bg-gruen-50">
-        <div aria-hidden className="h-1.5 bg-gruen-700" />
-        <div className="flex flex-wrap items-center justify-between gap-6 p-6 md:p-12">
-          <div className="flex min-w-0 flex-1 basis-105 flex-col gap-2">
-            <h2 id={id} lang={titel.lang} className="text-display-2 text-balance">
-              {titel.text}
-            </h2>
-            {text.text ? <Absaetze text={text.text} lang={text.lang} className="max-w-text text-18 text-tinte-2" /> : null}
-          </div>
-          {href && knopf.text ? (
-            <NextLink
-              href={href}
-              lang={knopf.lang}
-              className="inline-flex min-h-12 w-full druck items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:w-auto"
-            >
-              {knopf.text}
-              <ArrowRight aria-hidden className="size-5" />
-            </NextLink>
-          ) : null}
+      <div className="relative isolate flex flex-wrap items-end justify-between gap-8 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss md:p-14">
+        <Gitter
+          art="zwoelf"
+          groesse={260}
+          winkel={60}
+          strich={1.4}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-70"
+        />
+        <div className="flex min-w-0 flex-1 basis-105 flex-col gap-4">
+          <h2 id={id} lang={titel.lang} className="text-display-2 font-bold text-balance">
+            {titel.text}
+          </h2>
+          {text.text ? <Absaetze text={text.text} lang={text.lang} className="max-w-text text-20" /> : null}
         </div>
+        {href && knopf.text ? (
+          <NextLink
+            href={href}
+            lang={knopf.lang}
+            className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-weiss px-8 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte sm:w-auto"
+          >
+            {knopf.text}
+            <ArrowRight aria-hidden className="size-6" />
+          </NextLink>
+        ) : null}
       </div>
     </BlockRahmen>
   );
 }
 
-/** Baustein „Fragen und Antworten“: native Aufklapper (ohne JavaScript), ruhig gerahmt. */
+/** Baustein „Fragen und Antworten“: native Aufklapper (ohne JavaScript) als große Zeilen zwischen kräftigen Linien. */
 export function FaqAnsicht({ b, sprache }: { b: BlockVon<'faq'>; sprache: Sprache }) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
   return (
     <BlockRahmen beschriftung={titel.text ? id : undefined}>
       {titel.text ? <BlockKopf id={id} titel={titel.text} lang={titel.lang} /> : null}
-      <div className="divide-y divide-linie overflow-hidden rounded-lg border border-linie bg-weiss">
+      <div className="border-b-2 border-tinte">
         {b.eintraege.map((e, i) => {
           const frage = tx(e.frage, sprache);
           const antwort = tx(e.antwort, sprache);
           return (
-            <details key={i} className="group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-18 font-bold transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-50">
+            <details key={i} className="group border-t-2 border-tinte">
+              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-24 leading-tight font-bold text-balance transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss">
                 <span lang={frage.lang}>{frage.text}</span>
                 <ChevronDown
                   aria-hidden
-                  className="size-5 shrink-0 text-gruen-700 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
+                  className="size-7 shrink-0 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
                 />
               </summary>
-              <Absaetze text={antwort.text} lang={antwort.lang} className="max-w-text px-5 pb-5 text-18 text-tinte-2" />
+              <Absaetze text={antwort.text} lang={antwort.lang} className="max-w-text pb-7 text-20" />
             </details>
           );
         })}
@@ -91,7 +96,7 @@ export function FaqAnsicht({ b, sprache }: { b: BlockVon<'faq'>; sprache: Sprach
   );
 }
 
-/** Baustein „Spalten“: zwei oder drei Textkarten nebeneinander (Telefon untereinander). */
+/** Baustein „Spalten“: zwei oder drei Textspalten unter kräftigen Linien (Telefon untereinander). */
 export function SpaltenAnsicht({ b, sprache }: { b: BlockVon<'spalten'>; sprache: Sprache }) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
@@ -99,18 +104,18 @@ export function SpaltenAnsicht({ b, sprache }: { b: BlockVon<'spalten'>; sprache
   return (
     <BlockRahmen breit beschriftung={titel.text ? id : undefined}>
       {titel.text ? <BlockKopf id={id} titel={titel.text} lang={titel.lang} /> : null}
-      <div className={cn('grid gap-6 md:grid-cols-2', b.spalten.length === 3 && 'lg:grid-cols-3')}>
+      <div className={cn('grid gap-x-10 gap-y-8 md:grid-cols-2', b.spalten.length === 3 && 'lg:grid-cols-3')}>
         {b.spalten.map((s, i) => {
           const st = tx(s.titel, sprache);
           const text = tx(s.text, sprache);
           return (
-            <div key={i} className="flex min-w-0 flex-col gap-3 rounded-lg border border-linie bg-weiss p-6 shadow-s1">
+            <div key={i} className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
               {st.text ? (
-                <Stufe lang={st.lang} className="font-text text-20 leading-tight font-bold tracking-normal">
+                <Stufe lang={st.lang} className="text-24 leading-tight font-bold text-balance md:text-30">
                   {st.text}
                 </Stufe>
               ) : null}
-              <Absaetze text={text.text} lang={text.lang} className="text-18 text-tinte-2" />
+              <Absaetze text={text.text} lang={text.lang} className="text-18 text-pretty" />
             </div>
           );
         })}

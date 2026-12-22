@@ -1,5 +1,6 @@
-import { ArrowRight, BookOpenText, Quote } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Tafel } from '@/components/website/Tafel';
 import { Link } from '@/i18n/link';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { BlockVon } from '@/lib/validierung/bloecke';
@@ -9,10 +10,11 @@ import { BlockRahmen } from './hilfen';
 /**
  * Verweis-Bausteine „Koranvers“ und „Hadith“ (ADR 0030): Der arabische Text kommt unverändert aus der importierten
  * Quelle (lang="ar", dir="rtl"), eine Übersetzung nur, wenn sie freigegeben ist – mit Angabe der Übersetzung. Fehlt
- * etwas, steht ein ehrlicher Hinweis statt eines erfundenen Texts.
+ * etwas, steht ein ehrlicher Hinweis statt eines erfundenen Texts. Gesetzt als Schrifttafel (ADR 0055): Muster nur im
+ * Rahmen, nie hinter dem Text; Koran in der Koranschrift.
  */
-const KARTE = 'flex flex-col gap-5 rounded-lg border border-linie bg-weiss p-6 shadow-s1 md:p-8';
-const ARABISCH = 'font-arabic text-30 leading-loose text-tinte md:text-36 md:leading-loose';
+const LEER = 'flex flex-col gap-3 border-y-2 border-tinte py-6';
+const FELD = 'flex flex-col gap-6';
 
 export async function VersAnsicht({ b, sprache }: { b: BlockVon<'vers'>; sprache: Sprache }) {
   const [t, daten] = await Promise.all([getTranslations({ locale: sprache, namespace: 'bloecke' }), ladeVerse(b.sure, b.von, b.bis)]);
@@ -21,12 +23,9 @@ export async function VersAnsicht({ b, sprache }: { b: BlockVon<'vers'>; sprache
   if (!daten)
     return (
       <BlockRahmen>
-        <div className={KARTE}>
-          <p className="flex items-center gap-2 font-bold text-gruen-800">
-            <BookOpenText aria-hidden className="size-5" />
-            {stelle}
-          </p>
-          <p className="text-18 text-tinte-2">{t('versFehlt')}</p>
+        <div className={LEER}>
+          <p className="font-display text-24 font-bold">{stelle}</p>
+          <p className="text-18">{t('versFehlt')}</p>
         </div>
       </BlockRahmen>
     );
@@ -35,49 +34,55 @@ export async function VersAnsicht({ b, sprache }: { b: BlockVon<'vers'>; sprache
   const id = `b-${b.id}`;
   return (
     <BlockRahmen beschriftung={id}>
-      <figure className={KARTE}>
-        <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span id={id} className="flex items-center gap-2 font-bold text-gruen-800">
-            <BookOpenText aria-hidden className="size-5 shrink-0" />
-            {name ? t('sureName', { name }) : null} {stelle}
-          </span>
-          <Link
-            href={{ pathname: '/quran/[sure]', params: { sure: String(b.sure) } }}
-            className="inline-flex min-h-12 items-center gap-1 text-16 font-bold text-gruen-700 underline underline-offset-4"
-          >
-            {t('imKoranLesen')}
-            <ArrowRight aria-hidden className="size-4" />
-          </Link>
-        </figcaption>
-        <blockquote lang="ar" dir="rtl" className={ARABISCH}>
-          {daten.verse.map((v) => (
-            <span key={v.nr}>
-              {v.textAr}{' '}
-              <span
-                lang={sprache}
-                dir="ltr"
-                className="inline-flex size-8 items-center justify-center rounded-pill border border-linie align-middle font-text text-16 font-bold text-gruen-800 tabular-nums"
-              >
-                {v.nr}
-              </span>{' '}
+      <Tafel
+        glasur="tuerkis"
+        guertel={
+          <>
+            <span id={id} className="font-display text-20 font-bold md:text-24">
+              {name ? t('sureName', { name }) : null} {stelle}
             </span>
-          ))}
-        </blockquote>
-        {uebersetzung ? (
-          <div className="flex flex-col gap-2 border-t border-linie pt-4">
-            <p className="text-18 text-pretty">
-              {uebersetzung.verse.map((v) => (
-                <span key={v.nr}>
-                  <sup className="font-bold text-gruen-800">{v.nr}</sup> {v.text}{' '}
-                </span>
-              ))}
-            </p>
-            <p className="text-16 text-tinte-2">{t('uebersetzungVon', { name: uebersetzung.uebersetzer, titel: uebersetzung.titel })}</p>
-          </div>
-        ) : b.uebersetzung ? (
-          <p className="border-t border-linie pt-4 text-16 text-tinte-2">{t('uebersetzungFolgt')}</p>
-        ) : null}
-      </figure>
+            <Link
+              href={{ pathname: '/quran/[sure]', params: { sure: String(b.sure) } }}
+              className="inline-flex min-h-12 items-center gap-2 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-weiss"
+            >
+              {t('imKoranLesen')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </>
+        }
+      >
+        <div className={FELD}>
+          <blockquote lang="ar" dir="rtl" className="font-quran text-arabisch-1 text-tinte">
+            {daten.verse.map((v) => (
+              <span key={v.nr}>
+                {v.textAr}
+                {'\u00a0'}
+                <span
+                  lang={sprache}
+                  dir="ltr"
+                  className="inline-flex size-10 items-center justify-center bg-gruen-100 align-middle font-display text-16 font-bold text-tinte tabular-nums sternform"
+                >
+                  {v.nr}
+                </span>{' '}
+              </span>
+            ))}
+          </blockquote>
+          {uebersetzung ? (
+            <div className="flex flex-col gap-3 border-t-2 border-gold pt-5">
+              <p className="text-20 leading-einleitung text-pretty md:text-24">
+                {uebersetzung.verse.map((v) => (
+                  <span key={v.nr}>
+                    <sup className="font-bold">{v.nr}</sup> {v.text}{' '}
+                  </span>
+                ))}
+              </p>
+              <p className="text-16 text-tinte-2">{t('uebersetzungVon', { name: uebersetzung.uebersetzer, titel: uebersetzung.titel })}</p>
+            </div>
+          ) : b.uebersetzung ? (
+            <p className="border-t-2 border-gold pt-5 text-18">{t('uebersetzungFolgt')}</p>
+          ) : null}
+        </div>
+      </Tafel>
     </BlockRahmen>
   );
 }
@@ -90,27 +95,32 @@ export async function HadithAnsicht({ b, sprache }: { b: BlockVon<'hadith'>; spr
   const id = `b-${b.id}`;
   return (
     <BlockRahmen beschriftung={id}>
-      <figure className={KARTE}>
-        <figcaption id={id} className="flex items-center gap-2 font-bold text-gruen-800">
-          <Quote aria-hidden className="size-5 shrink-0" />
-          {bezug}
-        </figcaption>
-        {daten?.textAr ? (
-          <blockquote lang="ar" dir="rtl" className={ARABISCH}>
-            {daten.textAr}
-          </blockquote>
-        ) : null}
-        {uebersetzung ? (
-          <div className="flex flex-col gap-2 border-t border-linie pt-4">
-            <p className="text-18 text-pretty">{uebersetzung.text}</p>
-            <p className="text-16 text-tinte-2">{t('hadithUebersetzungVon', { name: uebersetzung.uebersetzer })}</p>
-          </div>
-        ) : (
-          <p className={daten?.textAr ? 'border-t border-linie pt-4 text-16 text-tinte-2' : 'text-18 text-tinte-2'}>
-            {daten?.textAr ? t('uebersetzungFolgt') : t('hadithFolgt')}
-          </p>
-        )}
-      </figure>
+      <Tafel
+        glasur="kobalt"
+        guertel={
+          <span id={id} className="font-display text-20 font-bold md:text-24">
+            {bezug}
+          </span>
+        }
+      >
+        <div className={FELD}>
+          {daten?.textAr ? (
+            <blockquote lang="ar" dir="rtl" className="font-arabic text-arabisch-1 text-tinte">
+              {daten.textAr}
+            </blockquote>
+          ) : null}
+          {uebersetzung ? (
+            <div className="flex flex-col gap-3 border-t-2 border-gold pt-5">
+              <p className="text-20 leading-einleitung text-pretty md:text-24">{uebersetzung.text}</p>
+              <p className="text-16 text-tinte-2">{t('hadithUebersetzungVon', { name: uebersetzung.uebersetzer })}</p>
+            </div>
+          ) : (
+            <p className={daten?.textAr ? 'border-t-2 border-gold pt-5 text-18' : 'text-18'}>
+              {daten?.textAr ? t('uebersetzungFolgt') : t('hadithFolgt')}
+            </p>
+          )}
+        </div>
+      </Tafel>
     </BlockRahmen>
   );
 }

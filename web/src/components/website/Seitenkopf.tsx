@@ -39,6 +39,7 @@ export function Seitenkopf({
   untertitelLang,
   titelHinweis,
   titelZeichen,
+  kante = 'var(--color-papier)',
 }: {
   titel: string;
   untertitel?: string;
@@ -73,6 +74,8 @@ export function Seitenkopf({
   titelHinweis?: string;
   /** Zeichen in derselben Zeile vor dem Titel (dekorativ), z. B. die Buchnummer im Achtstern */
   titelZeichen?: ReactNode;
+  /** Farbe der folgenden Fläche: Sie wächst in die Fugen der letzten Fliesenreihe (nur im Licht der Tageszeit) */
+  kante?: string;
 }) {
   const h1 = (
     <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
@@ -94,7 +97,7 @@ export function Seitenkopf({
             id="seitenkopf"
             reihen={[1, 3, 5, 7]}
             sonne={bild || zierde ? false : 'breit'}
-            kante="var(--color-papier)"
+            kante={kante}
             auslauf="himmel-auslauf-links"
             className="-z-10 seitenkopf-sonne"
           />

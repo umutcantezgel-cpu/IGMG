@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Stern8 } from '@/components/website/Icons';
 import { textMitSprache } from '@/components/website/Text';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { MehrsprachigText } from '@/lib/validierung/bloecke';
@@ -32,17 +31,12 @@ export function Absaetze({ text, lang, className }: { text: string; lang?: strin
   );
 }
 
-/** Abschnittskopf eines Bausteins: Kennung mit Achtstern (optional) und Titel als h2 (H-B12). */
+/** Abschnittskopf eines Bausteins: Kennung (optional) und Titel als h2 (H-B12). */
 export function BlockKopf({ id, titel, lang, kennung }: { id: string; titel: string; lang?: string; kennung?: string }) {
   return (
     <div className="flex max-w-einleitung flex-col gap-2">
-      {kennung ? (
-        <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-          <Stern8 className="size-4" />
-          {kennung}
-        </span>
-      ) : null}
-      <h2 id={id} lang={lang} className="text-display-2 text-balance">
+      {kennung ? <span className="text-18 font-bold">{kennung}</span> : null}
+      <h2 id={id} lang={lang} className="text-display-2 font-bold text-balance">
         {titel}
       </h2>
     </div>

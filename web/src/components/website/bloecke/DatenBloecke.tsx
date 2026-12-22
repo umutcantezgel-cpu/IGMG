@@ -1,8 +1,8 @@
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { EventCard } from '@/components/website/EventCard';
-import { NewsCard } from '@/components/website/NewsCard';
 import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
+import { NachrichtZeile } from '@/components/website/nachrichten/Aufmacher';
+import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
 import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
@@ -20,7 +20,7 @@ import { BlockKopf, BlockRahmen, tx } from './hilfen';
 
 const LOCALE: Record<Sprache, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 const MEHR_LINK =
-  'inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4 hover:text-gruen-800';
+  'inline-flex min-h-12 items-center gap-3 self-start text-20 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700';
 
 /** Überschrift: eigener Titel des Bausteins oder der Standardtitel aus den Sprachdateien. */
 function kopf(b: { id: string; titel: { de: string; tr?: string; en?: string } }, sprache: Sprache, standard: string) {
@@ -46,15 +46,15 @@ export async function TermineAnsicht({ b, sprache }: { b: BlockVon<'termine'>; s
     <BlockRahmen breit beschriftung={k.id}>
       <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
       {termine.length ? (
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="border-y-2 border-tinte [&>li:first-child>article]:border-t-0">
           {termine.map((v) => (
-            <li key={v.id} className="flex">
-              <EventCard v={v} sprache={sprache} />
+            <li key={v.id}>
+              <TerminZeile v={v} sprache={sprache} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border border-linie bg-weiss px-5 py-6 text-18 text-tinte-2">{t('keineTermine')}</p>
+        <p className="border-y-2 border-tinte py-6 text-20">{t('keineTermine')}</p>
       )}
       <MehrLink ziel="/veranstaltungen" text={t('alleTermine')} />
     </BlockRahmen>
@@ -70,15 +70,15 @@ export async function NachrichtenAnsicht({ b, sprache }: { b: BlockVon<'nachrich
     <BlockRahmen breit beschriftung={k.id}>
       <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
       {liste.length ? (
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="border-b-2 border-tinte">
           {liste.map((n) => (
-            <li key={n.id} className="flex">
-              <NewsCard n={n} sprache={sprache} bild={n.bild} />
+            <li key={n.id}>
+              <NachrichtZeile n={n} sprache={sprache} mitJahr />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border border-linie bg-weiss px-5 py-6 text-18 text-tinte-2">{t('keineNachrichten')}</p>
+        <p className="border-y-2 border-tinte py-6 text-20">{t('keineNachrichten')}</p>
       )}
       <MehrLink ziel="/nachrichten" text={t('alleNachrichten')} />
     </BlockRahmen>
@@ -86,7 +86,7 @@ export async function NachrichtenAnsicht({ b, sprache }: { b: BlockVon<'nachrich
 }
 
 /**
- * Baustein „Kontakt“: Kontaktkarte aus „Seiteninhalte › Kontaktdaten“. Auf der öffentlichen Seite (`oeffentlich`)
+ * Baustein „Kontakt“: Kontaktangaben groß aus „Seiteninhalte › Kontaktdaten“. Auf der öffentlichen Seite (`oeffentlich`)
  * entfallen Adresse und Telefonnummer, solange sie Platzhalter der Gemeinde „[…]“ sind – samt Symbol; die E-Mail bleibt.
  * In der Verwaltung (Vorschau) stehen die Platzhalter weiter da.
  */
@@ -104,42 +104,45 @@ export async function KontaktAnsicht({
   const adresse = oeffentlich ? angabe(kontakt.adresse) : kontakt.adresse;
   const nummer = oeffentlich ? angabe(kontakt.telefon) : kontakt.telefon;
   const telefon = telefonHref(nummer);
-  const zeile = 'flex min-h-12 items-center gap-3 text-18';
+  const zeile = 'flex min-h-14 items-center gap-4 text-20 font-bold md:text-24';
   return (
     <BlockRahmen beschriftung={k.id}>
       <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
-      <div className="grid gap-6 rounded-lg border border-linie bg-weiss p-6 shadow-s1 md:grid-cols-2 md:p-8">
+      <div className="grid gap-8 border-t-2 border-tinte pt-5 md:grid-cols-2 md:gap-12">
         <address className="flex flex-col not-italic">
           {adresse ? (
             <span className={zeile}>
-              <MapPin aria-hidden className="size-5 shrink-0 text-gruen-700" />
+              <MapPin aria-hidden className="size-7 shrink-0" />
               <span>{adresse}</span>
             </span>
           ) : null}
           {telefon ? (
-            <a href={telefon} className={`${zeile} underline underline-offset-4`}>
-              <Phone aria-hidden className="size-5 shrink-0 text-gruen-700" />
+            <a href={telefon} className={`${zeile} text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700`}>
+              <Phone aria-hidden className="size-7 shrink-0" />
               <span>{nummer}</span>
             </a>
           ) : nummer ? (
             <span className={zeile}>
-              <Phone aria-hidden className="size-5 shrink-0 text-gruen-700" />
+              <Phone aria-hidden className="size-7 shrink-0" />
               <span>{nummer}</span>
             </span>
           ) : null}
-          <a href={`mailto:${kontakt.email}`} className={`${zeile} underline underline-offset-4`}>
-            <Mail aria-hidden className="size-5 shrink-0 text-gruen-700" />
+          <a
+            href={`mailto:${kontakt.email}`}
+            className={`${zeile} text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700`}
+          >
+            <Mail aria-hidden className="size-7 shrink-0" />
             <span>{kontakt.email}</span>
           </a>
         </address>
         {kontakt.oeffnungszeiten.length ? (
           <div className="flex flex-col gap-2">
-            <p className="font-bold">{t('oeffnungszeiten')}</p>
-            <dl className="grid raster-symbol gap-x-4 gap-y-1.5 text-18">
+            <p className="text-20 font-bold">{t('oeffnungszeiten')}</p>
+            <dl className="grid raster-symbol items-baseline gap-x-6 gap-y-2 text-18">
               {kontakt.oeffnungszeiten.map((z) => (
                 <div key={z.zeiten + z.tage.de} className="contents">
-                  <dt className="text-tinte-2">{text(z.tage, sprache)}</dt>
-                  <dd className="font-bold">{oeffnungszeitText(z, sprache)}</dd>
+                  <dt>{text(z.tage, sprache)}</dt>
+                  <dd className="font-display text-24 leading-tight font-bold tabular-nums">{oeffnungszeitText(z, sprache)}</dd>
                 </div>
               ))}
             </dl>

@@ -202,7 +202,7 @@ export function PushEinstellungen({
   if (zustand === 'ios') return <p className="max-w-text text-18 leading-einleitung">{texte.ios}</p>;
 
   const KASTEN =
-    'flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-linie bg-weiss px-3 has-checked:border-gruen-700 has-checked:bg-gruen-50';
+    'flex min-h-14 cursor-pointer items-center gap-3 rounded-md border-2 border-rand bg-weiss px-4 text-18 hover:border-tinte has-checked:border-gruen-950 has-checked:bg-gruen-100';
   return (
     <form
       className="flex flex-col gap-6"
@@ -212,13 +212,13 @@ export function PushEinstellungen({
       }}
     >
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 font-bold">{texte.themenTitel}</legend>
+        <legend className="mb-3 text-20 font-bold">{texte.themenTitel}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {themen.map((t) => (
             <label key={t} className={KASTEN}>
               <input
                 type="checkbox"
-                className="size-5 accent-gruen-700"
+                className="size-6 accent-gruen-700"
                 checked={auswahl.themen.includes(t)}
                 onChange={() => setAuswahl((a) => ({ ...a, themen: umschalten(a.themen, t) }))}
               />
@@ -231,13 +231,13 @@ export function PushEinstellungen({
       {auswahl.themen.includes('gebet') ? (
         <>
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 font-bold">{texte.gebeteTitel}</legend>
+            <legend className="mb-3 text-20 font-bold">{texte.gebeteTitel}</legend>
             <div className="flex flex-wrap gap-2">
               {Object.entries(gebete).map(([g, name]) => (
                 <label key={g} className={KASTEN}>
                   <input
                     type="checkbox"
-                    className="size-5 accent-gruen-700"
+                    className="size-6 accent-gruen-700"
                     checked={auswahl.gebete.includes(g)}
                     onChange={() => setAuswahl((a) => ({ ...a, gebete: umschalten(a.gebete, g) }))}
                   />
@@ -254,7 +254,7 @@ export function PushEinstellungen({
               id="push-minuten"
               value={auswahl.minuten}
               onChange={(e) => setAuswahl((a) => ({ ...a, minuten: Number(e.target.value) }))}
-              className="min-h-12 rounded-md border-2 border-rand bg-weiss px-3 text-18"
+              className="min-h-14 rounded-md border-2 border-rand bg-weiss px-4 text-20"
             >
               {MINUTEN.map((m) => (
                 <option key={m} value={m}>
@@ -280,7 +280,7 @@ export function PushEinstellungen({
         <button
           type="submit"
           disabled={beschaeftigt}
-          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-md bg-gruen-700 px-5 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
         >
           {abo ? texte.aktualisieren : texte.speichern}
         </button>
@@ -289,7 +289,7 @@ export function PushEinstellungen({
             type="button"
             onClick={() => void abschalten()}
             disabled={beschaeftigt}
-            className="inline-flex min-h-12 druck cursor-pointer items-center rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 disabled:opacity-60"
+            className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill border-2 border-tinte px-7 text-20 font-bold transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 disabled:opacity-60"
           >
             {texte.abschalten}
           </button>

@@ -28,16 +28,13 @@ export function PushStart({
 }) {
   const [offen, setOffen] = useState(false);
   return (
-    <section
-      aria-labelledby="push-titel"
-      className="flex flex-col gap-5 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-8 print:hidden"
-    >
+    <section aria-labelledby="push-titel" className="flex flex-col gap-6 border-t-2 border-tinte pt-5 print:hidden">
       <div className="flex max-w-text flex-col gap-2">
-        <h2 id="push-titel" className="flex items-center gap-3 text-24">
+        <h2 id="push-titel" className="flex items-center gap-3 text-30 leading-tight font-bold md:text-36">
           {symbol}
           {titel}
         </h2>
-        <p className="text-18 leading-einleitung text-tinte-2">{einleitung}</p>
+        <p className="text-20 leading-einleitung">{einleitung}</p>
       </div>
       {offen ? (
         <Suspense fallback={<p className="min-h-12 text-tinte-2">{props.texte.laedt}</p>}>
@@ -47,7 +44,7 @@ export function PushStart({
         <button
           type="button"
           onClick={() => setOffen(true)}
-          className="inline-flex min-h-12 druck cursor-pointer items-center self-start rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+          className="inline-flex min-h-14 druck cursor-pointer items-center self-start rounded-pill bg-gruen-950 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
         >
           {knopf}
         </button>
