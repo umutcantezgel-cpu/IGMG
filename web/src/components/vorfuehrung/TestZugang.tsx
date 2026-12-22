@@ -125,9 +125,7 @@ export async function TestZugang({
               </h2>
               <p className="flex flex-col">
                 <span className="text-16 text-tinte-2">{t('passwortAlle')}</span>
-                <strong className="font-display text-30 leading-tight font-bold break-all">
-                  {VORFUEHRUNG_PASSWORT}
-                </strong>
+                <strong className="font-display text-30 leading-tight font-bold break-all">{VORFUEHRUNG_PASSWORT}</strong>
               </p>
             </div>
             {BEREICHE.map((b) => (

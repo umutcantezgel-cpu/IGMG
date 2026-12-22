@@ -13,14 +13,18 @@ export async function TestBand() {
   const t = await getTranslations('verwaltung.vorfuehrung');
   const konto = await gewaehlterTestzugang();
   return (
-    <aside className="border-b border-warnung bg-warnung-toenung text-tinte">
+    <aside className="bg-gold text-tinte">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-16 md:px-8">
         <p className="flex items-center gap-2 font-bold">
           <FlaskConical aria-hidden className="size-5 shrink-0" />
           {t('band')}
         </p>
         {konto ? <p>{t('bandAngemeldet', { name: t(`konten.${konto.schluessel}.name`) })}</p> : null}
-        <NextLink href="/verwaltung/anmelden" prefetch={false} className="inline-flex min-h-11 items-center font-bold">
+        <NextLink
+          href="/verwaltung/anmelden"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center font-bold text-tinte hover:text-tinte"
+        >
           {t('bandWechseln')}
         </NextLink>
       </div>

@@ -43,11 +43,11 @@ export function KontoMenue({
         aria-expanded={offen}
         aria-controls={id}
         onClick={() => setOffen((o) => !o)}
-        className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md border border-gruen-700 bg-weiss py-1 pr-3 pl-1.5 text-18 font-bold whitespace-nowrap text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+        className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border border-licht-text/40 py-1 pr-4 pl-1.5 text-18 font-bold whitespace-nowrap text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 aria-expanded:bg-licht-text aria-expanded:text-licht-1"
       >
         <span
           aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gruen-700 font-display text-18 leading-none text-weiss"
+          className="flex size-9 shrink-0 items-center justify-center bg-gold font-display text-18 leading-none text-tinte sternform"
         >
           {initiale}
         </span>
@@ -63,7 +63,7 @@ export function KontoMenue({
         id={id}
         hidden={!offen}
         onClick={linkGeklickt}
-        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 w-75 rounded-lg border border-linie bg-weiss p-2 shadow-s2"
+        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 w-75 rounded-lg bg-weiss p-2 text-tinte shadow-s3"
       >
         {children}
       </div>

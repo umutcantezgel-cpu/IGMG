@@ -126,7 +126,9 @@ export function MobilMenue({
         className="inline-flex min-h-12 shrink-0 druck cursor-pointer items-center gap-2 rounded-pill border border-licht-text/40 px-4 text-18 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
       >
         <Menu aria-hidden className="size-6" />
-        <span aria-hidden className="max-[22rem]:hidden">{texte.menue}</span>
+        <span aria-hidden className="max-[22rem]:hidden">
+          {texte.menue}
+        </span>
       </button>
       <dialog
         ref={dialog}

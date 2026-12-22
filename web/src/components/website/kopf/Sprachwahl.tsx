@@ -52,7 +52,7 @@ export function Sprachwahl({
       <div
         id="sprachwahl-liste"
         hidden={!offen}
-        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 flex w-75 flex-col gap-1 rounded-lg border border-linie bg-weiss p-2 shadow-s2"
+        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 flex w-75 flex-col gap-1 rounded-lg bg-weiss p-2 text-tinte shadow-s3"
       >
         <div className="flex items-start gap-2 rounded-md bg-gruen-50 px-3 py-2 text-gruen-800">
           <Globe aria-hidden className="mt-0.5 size-5 shrink-0" />

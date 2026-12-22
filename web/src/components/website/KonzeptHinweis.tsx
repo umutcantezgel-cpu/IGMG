@@ -1,4 +1,4 @@
-import { Info, TriangleAlert } from 'lucide-react';
+import { Gitter } from './ornament/Gitter';
 import { KonzeptHinweisOeffner } from './KonzeptHinweisOeffner';
 import { KONZEPTHINWEIS_GESEHEN } from './konzepthinweis-merker';
 
@@ -25,14 +25,14 @@ export const SOFORT = `(function(){var d=document.getElementById('konzepthinweis
  */
 export function KonzeptHinweis({ texte }: { texte: Texte }) {
   const block = (lang: 'de' | 'tr', titel: string, punkte: string[]) => (
-    <div lang={lang} className="flex-1 rounded-lg border border-linie bg-weiss p-4">
-      <h3 className="flex items-center gap-2 font-text text-16 font-bold tracking-normal text-info">
-        <Info aria-hidden className="size-4" />
-        {titel}
-      </h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-16">
+    <div lang={lang} className="flex-1 border-t-2 border-weiss pt-3">
+      <h3 className="text-20 font-bold">{titel}</h3>
+      <ul className="mt-2 flex flex-col gap-2 text-18 leading-snug">
         {punkte.map((p) => (
-          <li key={p}>{p}</li>
+          <li key={p} className="flex gap-2.5">
+            <span aria-hidden className="mt-1.5 size-3 shrink-0 bg-gold sternform" />
+            {p}
+          </li>
         ))}
       </ul>
     </div>
@@ -46,37 +46,43 @@ export function KonzeptHinweis({ texte }: { texte: Texte }) {
         role="alertdialog"
         aria-labelledby="hinweis-titel"
         aria-describedby="hinweis-text"
-        className="ohne-auftritt m-auto breite-dialog max-w-dialog rounded-lg bg-papier p-0 text-tinte shadow-s3 backdrop:bg-tinte/55"
+        className="ohne-auftritt m-auto breite-dialog max-w-dialog overflow-x-clip rounded-lg bg-gruen-950 p-0 text-weiss shadow-s3 backdrop:bg-tinte/70"
       >
-        <div className="bg-warnung-toenung px-6 pt-6 pb-4">
-          <h2 id="hinweis-titel" tabIndex={-1} className="flex items-start gap-3 text-24 leading-tight outline-none">
-            <TriangleAlert aria-hidden className="mt-1 size-6 shrink-0 text-warnung" />
-            <span>
-              {texte.titelDe} / <span lang="tr">{texte.titelTr}</span>
-            </span>
-          </h2>
-          <p id="hinweis-text" className="mt-2 text-16">
-            {texte.textDe}
-            <br />
-            <span lang="tr">{texte.textTr}</span>
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 px-6 py-4 md:flex-row">
-          {block('de', texte.blockDe, texte.punkteDe)}
-          {block('tr', texte.blockTr, texte.punkteTr)}
-        </div>
-        <div className="flex flex-col items-center gap-3 border-t border-linie bg-weiss px-6 py-5">
-          <form method="dialog" className="contents">
-            <button
-              type="submit"
-              className="inline-flex min-h-12 cursor-pointer items-center rounded-md bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800"
-            >
-              {texte.knopfDe} / <span lang="tr">&nbsp;{texte.knopfTr}</span>
-            </button>
-          </form>
-          <p className="text-center text-16 text-tinte-2">
-            {texte.einmalDe} / <span lang="tr">{texte.einmalTr}</span>
-          </p>
+        <div className="relative isolate flex flex-col gap-6 p-6 md:p-8">
+          {/* Eigene Kachelgröße: gleiche Größen teilen sich eine Kennung, und im geschlossenen Dialog fände der Browser das Muster nicht */}
+          <Gitter art="acht" groesse={178} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
+          <div className="flex flex-col gap-3">
+            <h2 id="hinweis-titel" tabIndex={-1} className="text-30 leading-tight font-bold outline-none md:text-36">
+              {texte.titelDe}
+              <span className="sr-only"> / </span>
+              <span lang="tr" className="block">
+                {texte.titelTr}
+              </span>
+            </h2>
+            <p id="hinweis-text" className="text-20 leading-snug">
+              {texte.textDe}
+              <br />
+              <span lang="tr">{texte.textTr}</span>
+            </p>
+          </div>
+          <div className="flex flex-col gap-6 md:flex-row md:gap-8">
+            {block('de', texte.blockDe, texte.punkteDe)}
+            {block('tr', texte.blockTr, texte.punkteTr)}
+          </div>
+          {/* Telefon: Der Knopf haftet unten, der Weg weiter ist ohne Scrollen zu sehen */}
+          <div className="flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:-mx-6 max-md:-mb-6 max-md:bg-gruen-950 max-md:px-6 max-md:pt-3 max-md:pb-5 md:flex-row md:items-center md:gap-6">
+            <form method="dialog" className="contents">
+              <button
+                type="submit"
+                className="inline-flex min-h-14 shrink-0 druck cursor-pointer items-center justify-center rounded-pill bg-gold px-8 text-20 font-bold text-tinte outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss"
+              >
+                {texte.knopfDe} / <span lang="tr">&nbsp;{texte.knopfTr}</span>
+              </button>
+            </form>
+            <p className="text-16 text-gruen-100">
+              {texte.einmalDe} / <span lang="tr">{texte.einmalTr}</span>
+            </p>
+          </div>
         </div>
       </dialog>
       {/* festes Skript ohne Nutzereingaben (SOFORT) */}

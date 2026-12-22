@@ -34,8 +34,8 @@ export function NewsletterMeldung({ texte }: { texte: Record<Meldung, string> })
       data-meldung={meldung}
       className={
         fehler
-          ? 'rounded-lg border-2 border-warnung bg-warnung-toenung px-5 py-4 font-bold text-warnung outline-none'
-          : 'tritt-auf rounded-lg border-2 border-gruen-700 bg-gruen-50 px-5 py-4 font-bold text-gruen-800 outline-none'
+          ? 'border-t-2 border-warnung bg-warnung-toenung px-6 py-5 text-20 font-bold text-warnung outline-none'
+          : 'tritt-auf rounded-lg bg-gruen-950 px-6 py-5 text-20 font-bold text-weiss outline-none'
       }
     >
       {texte[meldung]}
