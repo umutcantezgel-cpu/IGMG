@@ -1,10 +1,12 @@
 {
   "styleguide": {
-    "eyebrow": "IGMG Wetzlar Design System",
-    "titel": "Styleguide & Design System",
-    "einleitung": "Die Werte dieser Seite sind die Designwerte der Website: Farben, Schrift, Abstände, Radien, Schatten und die Grundbausteine. Gestalten Sie immer mit dem Token-Namen, nicht mit einem Zahlenwert.",
+    "eyebrow": "Gestaltung der IGMG Wetzlar",
+    "titel": "Licht und Fliesen",
+    "einleitung": "So sieht die IGMG Wetzlar aus: der Himmel der laufenden Gebetszeit, Sternmuster aus Zirkel und Lineal, eine eigene Schrift. Diese Seite zeigt jeden Baustein und nennt den Token dazu. Gestalten Sie immer mit dem Token-Namen, nicht mit einem Zahlenwert.",
     "navName": "Abschnitte dieser Seite",
     "nav": {
+      "himmel": "Himmel",
+      "ornament": "Ornament",
       "farben": "Farben",
       "typografie": "Typografie",
       "abstaende": "Abstände",
@@ -14,7 +16,7 @@
       "knoepfe": "Knöpfe",
       "felder": "Felder",
       "pillen": "Pillen",
-      "karten": "Karten",
+      "karten": "Zeilen und Tafeln",
       "meldungen": "Meldungen",
       "bewegung": "Bewegung",
       "ebenen": "Ebenen",
@@ -276,14 +278,32 @@
       }
     },
     "karten": {
-      "titel": "Karten",
-      "einleitung": "Karten liegen auf Weiß, mit feinem Rand und leichtem Schatten. Beim Darüberfahren wird der Schatten stärker.",
-      "beispielTitel": "Beispieleintrag",
-      "beispielText": "Eine Karte fasst einen Eintrag zusammen: Titel, kurzer Text und eine Angabe.",
-      "beispielAngabe": "Beispielangabe",
-      "beispielLink": "Weiterlesen",
-      "toenungTitel": "Karte mit Tönung",
-      "toenungText": "Dieselbe Form mit Grün-Tönung, zum Hervorheben eines Eintrags."
+      "titel": "Zeilen, Flächen und Tafeln",
+      "einleitung": "Es gibt keine gerahmten Karten mehr. Eine kräftige Linie eröffnet, eine feine trennt, die große Zahl führt das Auge.",
+      "zeileTitel": "Zeile",
+      "zeilen": {
+        "1": {
+          "zahl": "19:30",
+          "titel": "Beispieltermin",
+          "text": "Uhrzeit groß, Titel fett, Angabe leise"
+        },
+        "2": {
+          "zahl": "12",
+          "titel": "Beispielzahl",
+          "text": "Zahlen stehen in der Titelschrift"
+        },
+        "3": {
+          "zahl": "A1",
+          "titel": "Beispielstufe",
+          "text": "Der Pfeil sagt: Hier geht es weiter"
+        }
+      },
+      "flaecheTitel": "Fläche",
+      "flaecheText": "Formulare und Tabellen in der Verwaltung liegen auf Weiß unter einer kräftigen Linie. Kein Rahmen, kein Schatten.",
+      "flaecheAngabe": "Klasse: flaeche",
+      "tafelTitel": "Tafel",
+      "tafelText": "Eine Tafel gibt einem Text ohne Bild den Rang eines Bildes.",
+      "tafelGuertel": "Für Hadith, Zitat und Predigt. Im Feld liegt nie ein Muster."
     },
     "meldungen": {
       "titel": "Meldungen",
@@ -355,6 +375,39 @@
       "fokusText": "Mit der Tabulatortaste springen Sie durch die Knöpfe und Links dieser Seite. Der Fokusrahmen muss überall sichtbar sein.",
       "fokusKnopf": "Fokussierbarer Knopf",
       "fokusLink": "Fokussierbarer Link"
+    },
+    "himmel": {
+      "titel": "Der Himmel der Gebetszeit",
+      "einleitung": "Jede öffentliche Seite beginnt mit dem Himmel der laufenden Zeit. Sechs Farbwelten lösen sich im Lauf des Tages ab. Die eine helle Fliese ist die Sonne, nachts der Stern.",
+      "zeiten": {
+        "imsak": "Imsak",
+        "gunes": "Aufgang",
+        "ogle": "Mittag",
+        "ikindi": "Nachmittag",
+        "aksam": "Abend",
+        "yatsi": "Nacht"
+      },
+      "stimmung": {
+        "imsak": "Erstes Licht über Petrol",
+        "gunes": "Hellblau mit warmem Rand",
+        "ogle": "Türkis, fast weiß am Horizont",
+        "ikindi": "Grün, das ins Gold kippt",
+        "aksam": "Kobalt über Koralle",
+        "yatsi": "Tiefes Blau, unten Grün"
+      },
+      "knopf": "Knopf im Licht",
+      "regel": "Text steht in den Reihen 1 bis 7, die unterste Reihe bleibt frei. Die Farben setzt data-licht; Schrift, Linie und Knopf holen sich ihre Werte aus --licht-text, --licht-linie und --licht-knopf."
+    },
+    "ornament": {
+      "titel": "Ornament",
+      "einleitung": "Alle Muster sind berechnet, nach dem Verfahren der seldschukischen und osmanischen Meister: Vielecke in Berührung, aus deren Kantenmitten die Linien laufen. Es gibt keine Bilddateien.",
+      "gitter": "Gitter",
+      "gitterText": "Feine Linie über einer dunklen Fläche. Ruhige Muster hinter Text, reiche Muster dort, wo nichts steht.",
+      "fliese": "Fliese aus einem Namen",
+      "flieseText": "Hat ein Beitrag kein Foto, entsteht aus seiner Adresse eine Fliese. Gleiche Adresse, gleiche Fliese, für immer. Sie täuscht kein Bild vor und ist doch wiedererkennbar.",
+      "stern": "Stern und Rosette",
+      "sternText": "Der Achtstern trägt Nummern und Stufen. Die Farbe gehört zur Nummer, damit dieselbe Stufe überall gleich aussieht.",
+      "regel": "Nie ein Muster hinter Koran-Text. Keine Verse und keine Namen Gottes als Schmuck, keine Figuren, keine Moschee-Umrisse. Der Achtstern ist der Blickpunkt, kein Sechsstern."
     }
   }
 }

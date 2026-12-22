@@ -415,6 +415,8 @@ export const EBENEN: readonly WertToken[] = [
 
 /** Abschnitte der Seite in Reihenfolge; Schlüssel für Sprungnavigation und Überschriften. */
 export const ABSCHNITTE = [
+  'himmel',
+  'ornament',
   'farben',
   'typografie',
   'abstaende',
@@ -430,6 +432,9 @@ export const ABSCHNITTE = [
   'ebenen',
   'barrierefreiheit',
 ] as const;
+
+/** Die sechs Himmel (`data-licht`), in der Reihenfolge des Tages. */
+export const LICHTZEITEN = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'] as const;
 
 /** Rem-Wert wie `0.25rem` in Pixel bei 16 px Basisschrift. */
 export function remZuPx(rem: string): number {
