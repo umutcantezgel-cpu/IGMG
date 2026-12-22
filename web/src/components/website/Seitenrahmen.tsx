@@ -6,6 +6,7 @@ import { adresse } from '@/lib/seo/metadaten';
 import { ladeEinstellung } from '@/server/queries/einstellungen';
 import { Breadcrumbs, type PfadEintrag } from './Breadcrumbs';
 import { Footer } from './Footer';
+import { WeiterMit } from './WeiterMit';
 import { Header } from './Header';
 import { JsonLd } from './JsonLd';
 import { KonzeptHinweis } from './KonzeptHinweis';
@@ -46,6 +47,7 @@ export async function Seitenrahmen({
   pfad,
   leiste = <PrayerTimesBar />,
   kopf = 'licht',
+  weiter = true,
   children,
 }: {
   bereich: Bereich;
@@ -56,6 +58,8 @@ export async function Seitenrahmen({
   leiste?: ReactNode;
   /** `buehne`: Kopf ohne eigene Fläche über der Bühne der Startseite, in den Farben des Tageslichts */
   kopf?: 'licht' | 'buehne';
+  /** „Weiter mit“ am Seitenende (nächste Seite des Bereichs); `false` auf Vorgangs- und Detailseiten mit eigenem Weg */
+  weiter?: boolean;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -104,6 +108,7 @@ export async function Seitenrahmen({
         <div data-seite style={SEITE}>
           {children}
         </div>
+        {weiter ? <WeiterMit bereich={bereich} seite={seite} sprache={sprache} /> : null}
       </main>
       <Footer />
       <SeitenUebergang />

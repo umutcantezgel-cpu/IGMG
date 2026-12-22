@@ -36,7 +36,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
     {
       schluessel: 'quran',
       href: ziel('/quran'),
-      platz: 'md:col-span-6 lg:col-span-7 lg:row-span-2 min-h-80',
+      platz: 'col-span-2 md:col-span-6 lg:col-span-7 lg:row-span-2 min-h-80',
       glasur: 'bg-gruen-950 text-weiss',
       gitter: { art: 'zwoelf', groesse: 300, winkel: 60, klasse: 'text-gold opacity-45' },
       wort: 'القرآن',
@@ -45,14 +45,14 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       ...(lernApp
         ? { schluessel: 'lernApp', href: `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}`, neu: true }
         : { schluessel: 'kontakt', href: ziel('/kontakt') }),
-      platz: 'md:col-span-3 lg:col-span-5 min-h-60',
+      platz: 'md:col-span-3 lg:col-span-5 min-h-56 md:min-h-60',
       glasur: 'bg-tuerkis-hell text-tinte',
-      gitter: { art: 'sechs', groesse: 88, winkel: 50, klasse: 'text-gruen-800 opacity-25' },
+      gitter: { art: 'feld36', groesse: 230, winkel: 63, klasse: 'text-gruen-800 opacity-25' },
     },
     {
       schluessel: 'elifbe',
       href: ziel('/elifbe'),
-      platz: 'md:col-span-3 lg:col-span-5 min-h-60',
+      platz: 'md:col-span-3 lg:col-span-5 min-h-56 md:min-h-60',
       glasur: 'bg-kobalt text-weiss',
       gitter: { art: 'acht', groesse: 96, winkel: 67.5, klasse: 'text-tuerkis-hell opacity-30' },
       wort: 'ا ب ت',
@@ -60,21 +60,21 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
     {
       schluessel: 'gebetszeiten',
       href: ziel('/gebetszeiten'),
-      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-60',
       glasur: 'bg-licht-1 text-licht-text',
       gitter: { art: 'acht', groesse: 110, winkel: 70, klasse: 'text-licht-linie opacity-35' },
     },
     {
       schluessel: 'veranstaltungen',
       href: ziel('/veranstaltungen'),
-      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-60',
       glasur: 'bg-koralle text-weiss',
-      gitter: { art: 'zwoelfDicht', groesse: 130, winkel: 63, klasse: 'text-gold opacity-40' },
+      gitter: { art: 'zwoelf3', groesse: 150, winkel: 67.5, klasse: 'text-gold opacity-40' },
     },
     {
       schluessel: 'mitglied',
       href: ziel('/mitglied-werden'),
-      platz: 'md:col-span-2 lg:col-span-4 min-h-60',
+      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-60',
       glasur: 'bg-gold text-tinte',
       gitter: { art: 'zwoelf', groesse: 210, winkel: 70, klasse: 'text-gold-tief opacity-40' },
     },
@@ -83,11 +83,15 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
     <section aria-labelledby="ueberblick-titel" className="bg-papier">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
         <Abschnittskopf id="ueberblick-titel" titel={t('titel')} text={t('text')} />
-        <ul className="grid gap-2 overflow-hidden rounded-lg md:grid-cols-6 lg:grid-cols-12">
+        <ul className="grid grid-cols-2 gap-2 overflow-hidden rounded-lg md:grid-cols-6 lg:grid-cols-12">
           {felder.map(({ schluessel, href, neu, platz, glasur, gitter, wort }) => (
             <li
               key={schluessel}
-              className={cn('group relative isolate flex flex-col justify-between gap-10 overflow-hidden p-6 md:p-8', platz, glasur)}
+              className={cn(
+                'group relative isolate flex flex-col justify-between gap-6 overflow-hidden p-5 md:gap-10 md:p-8',
+                platz,
+                glasur,
+              )}
             >
               <Gitter
                 art={gitter.art}

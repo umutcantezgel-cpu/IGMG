@@ -37,7 +37,7 @@ export async function Buehne() {
   return (
     <section aria-labelledby="hero-titel" className="relative -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
       <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="max-md:top-auto max-md:h-[34rem]" />
-      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-28 pb-20 md:px-8 md:pt-32 md:pb-24">
+      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-28 pb-24 md:px-8 md:pt-32 md:pb-40">
         <div className="flex max-w-[60rem] flex-col gap-6 self-start">
           <p className="text-20 font-bold text-licht-text-2">{t('willkommen')}</p>
           <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold">

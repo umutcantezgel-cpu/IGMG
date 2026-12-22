@@ -3,10 +3,15 @@
  * (Hankin-Verfahren). Eine Vorlage ist eine lückenlose Pflasterung; in der Mitte jeder Kante gehen zwei Strahlen unter dem
  * Kontaktwinkel in beide Nachbarn, je zwei treffen sich und enden. Weil alle denselben Winkel nehmen, laufen die Linien
  * über jede Kante gerade weiter. Rechnung nur auf dem Server bzw. beim Bau; im Browser kommt ein SVG-Pfad an.
+ * Die Vorlagen mit Zehn- und Zwölfeck (`vorlagen.json`: osmanische Türflügel und seldschukische Felder) hat ein eigener
+ * Pflasterer berechnet; sie sind eingefroren, Kantenlänge 1. Kein Sechsstern als Blickpunkt (ADR 0055).
  */
+import eingefroren from './vorlagen.json';
+
 export type Punkt = readonly [number, number];
 export type Vieleck = { art: string; p: Punkt[] };
-export type Vorlage = { w: number; h: number; polys: Vieleck[] };
+/** `winkel`: Kontaktwinkel in Grad, bei denen die Vorlage klassisch wirkt (schmal … weit); `zacken` des Hauptsterns um (0,0) */
+export type Vorlage = { w: number; h: number; polys: Vieleck[]; winkel: readonly number[]; zacken: number };
 
 const GRAD = Math.PI / 180;
 const EPS = 1e-6;
@@ -29,19 +34,24 @@ export function nEck(n: number, m: Punkt = [0, 0], dreh = 0): Punkt[] {
 const W2 = Math.SQRT2;
 const W3 = Math.sqrt(3);
 
-/** Achteck und Quadrat (4.8.8): der seldschukische Achtstern. */
+/**
+ * Achteck und Quadrat (4.8.8): der seldschukische Achtstern. Nie unter 58°: Darunter lesen sich die Zwischenräume als
+ * Kreuze.
+ */
 function vorlageAcht(): Vorlage {
   const a = 1 + W2;
   return {
     w: a,
     h: a,
+    winkel: [60, 67.5, 72],
+    zacken: 8,
     polys: [
-      { art: 'gross', p: nEck(8) },
-      { art: 'klein', p: nEck(4, [a / 2, a / 2], 45) },
+      { art: 'achteck', p: nEck(8) },
+      { art: 'quadrat', p: nEck(4, [a / 2, a / 2], 45) },
     ],
   };
 }
-/** Zwölfeck, Sechseck, Quadrat (4.6.12): die reiche Rosette osmanischer Türen (Kündekâri). */
+/** Zwölfeck, Sechseck, Quadrat (4.6.12): die reiche Rosette osmanischer Türen. Nur als feine Linie (Gitter). */
 function vorlageZwoelf(): Vorlage {
   const w = 3 + W3;
   const h = w * W3;
@@ -52,60 +62,33 @@ function vorlageZwoelf(): Vorlage {
   return {
     w,
     h,
+    winkel: [52, 60, 70],
+    zacken: 12,
     polys: [
-      ...zwei('gross', 12, [0, 0], 0),
-      ...zwei('klein', 4, [w / 2, 0], 0),
-      ...zwei('klein', 4, [w / 4, h / 4], 60),
-      ...zwei('klein', 4, [(3 * w) / 4, h / 4], 120),
-      ...zwei('mittel', 6, [w / 2, h / 6], 30),
-      ...zwei('mittel', 6, [0, h / 3], 30),
+      ...zwei('zwoelfeck', 12, [0, 0], 0),
+      ...zwei('quadrat', 4, [w / 2, 0], 0),
+      ...zwei('quadrat', 4, [w / 4, h / 4], 60),
+      ...zwei('quadrat', 4, [(3 * w) / 4, h / 4], 120),
+      ...zwei('sechseck', 6, [w / 2, h / 6], 30),
+      ...zwei('sechseck', 6, [0, h / 3], 30),
     ],
   };
 }
-/** Zwölfeck und Dreieck (3.12.12): dichtes Zwölfsterngitter. */
-function vorlageZwoelfDicht(): Vorlage {
-  const w = 2 + W3;
-  const h = w * W3;
-  const zwei = (art: string, n: number, m: Punkt, dreh: number): Vieleck[] => [
-    { art, p: nEck(n, m, dreh) },
-    { art, p: nEck(n, plus(m, [w / 2, h / 2]), dreh) },
-  ];
-  return { w, h, polys: [...zwei('gross', 12, [0, 0], 0), ...zwei('klein', 3, [w / 2, h / 6], 90), ...zwei('klein', 3, [0, h / 3], 30)] };
-}
-/** Sechseck und Dreieck (3.6.3.6): Sechsstern der frühen Fayencen. */
-function vorlageSechs(): Vorlage {
-  const w = 2;
-  const h = 2 * W3;
-  const zwei = (art: string, n: number, m: Punkt, dreh: number): Vieleck[] => [
-    { art, p: nEck(n, m, dreh) },
-    { art, p: nEck(n, plus(m, [w / 2, h / 2]), dreh) },
-  ];
-  return { w, h, polys: [...zwei('gross', 6, [0, 0], 30), ...zwei('klein', 3, [w / 2, h / 6], 90), ...zwei('klein', 3, [0, h / 3], 30)] };
-}
 /** Nur Quadrate (4.4.4.4): schlichtes Achtstern-Netz. */
 function vorlageVier(): Vorlage {
-  return { w: 1, h: 1, polys: [{ art: 'gross', p: nEck(4, [0.5, 0.5]) }] };
+  return { w: 1, h: 1, winkel: [58, 64, 70], zacken: 4, polys: [{ art: 'quadrat', p: nEck(4, [0.5, 0.5]) }] };
 }
 
-export const VORLAGEN = {
-  acht: vorlageAcht(),
-  zwoelf: vorlageZwoelf(),
-  zwoelfDicht: vorlageZwoelfDicht(),
-  sechs: vorlageSechs(),
-  vier: vorlageVier(),
-} satisfies Record<string, Vorlage>;
+type Eingefroren = keyof typeof eingefroren;
+const FEST = Object.fromEntries(
+  (Object.keys(eingefroren) as Eingefroren[]).map((name) => [
+    name,
+    { ...(eingefroren[name] as unknown as Omit<Vorlage, 'zacken'>), zacken: name.startsWith('zwoelf') ? 12 : 10 },
+  ]),
+) as Record<Eingefroren, Vorlage>;
+
+export const VORLAGEN = { acht: vorlageAcht(), zwoelf: vorlageZwoelf(), vier: vorlageVier(), ...FEST };
 export type OrnamentArt = keyof typeof VORLAGEN;
-/**
- * Kontaktwinkel in Grad, bei denen die Muster klassisch wirken (schmal … weit). `acht` nie unter 58°: Darunter lesen sich
- * die Zwischenräume als Kreuze.
- */
-export const WINKEL: Record<OrnamentArt, readonly [number, number, number]> = {
-  acht: [60, 67.5, 72],
-  zwoelf: [52, 60, 70],
-  zwoelfDicht: [55, 63, 75],
-  sechs: [40, 50, 60],
-  vier: [58, 64, 70],
-};
 
 function drin(p: Punkt, poly: readonly Punkt[]): boolean {
   let c = false;
@@ -117,8 +100,32 @@ function drin(p: Punkt, poly: readonly Punkt[]): boolean {
   return c;
 }
 
-/** Hankin für ein Vieleck: geschlossene Züge [Kantenmitte, Knick, Kantenmitte, …], zugleich Umriss des Sterns darin. */
+function kreuztSich(zuege: readonly Punkt[][]): boolean {
+  const seg = zuege.flatMap((z) => z.map((p, i) => [p, z[(i + 1) % z.length]] as const));
+  return seg.some(([a, b], i) =>
+    seg.slice(i + 1).some(([c, d]) => {
+      const r = minus(b, a);
+      const s = minus(d, c);
+      const k = kreuz(r, s);
+      if (Math.abs(k) < 1e-9) return false;
+      const t = kreuz(minus(c, a), s) / k;
+      const u = kreuz(minus(c, a), r) / k;
+      return t > 1e-3 && t < 1 - 1e-3 && u > 1e-3 && u < 1 - 1e-3;
+    }),
+  );
+}
+
+/**
+ * Hankin für ein Vieleck: geschlossene Züge [Kantenmitte, Knick, Kantenmitte, …], zugleich Umriss des Sterns darin. Erst
+ * paaren sich die Strahlen an derselben Ecke, dann nach Gesamtlänge; kreuzen sich die Züge dabei, zählt allein die Länge.
+ */
 export function hankin(poly: readonly Punkt[], theta: number): Punkt[][] {
+  const a = paarung(poly, theta, true);
+  if (a && (poly.length > 6 || !kreuztSich(a))) return a;
+  return paarung(poly, theta, false) ?? a ?? [];
+}
+
+function paarung(poly: readonly Punkt[], theta: number, eckenZuerst: boolean): Punkt[][] | null {
   const n = poly.length;
   type Strahl = { i: number; ende: boolean; p: Punkt; d: Punkt };
   const strahlen: Strahl[] = poly.flatMap((a, i) => {
@@ -131,27 +138,36 @@ export function hankin(poly: readonly Punkt[], theta: number): Punkt[][] {
       { i, ende: false, p: m, d: drehe(mal(r, -1), -theta * GRAD) },
     ];
   });
-  const paare: { a: number; b: number; k: number; p: Punkt }[] = [];
+  const paare: { a: number; b: number; ecke: number; k: number; p: Punkt }[] = [];
   strahlen.forEach((s, a) =>
     strahlen.slice(a + 1).forEach((t, o) => {
       if (s.i === t.i || s.ende === t.ende) return;
       const v = minus(t.p, s.p);
       const k = kreuz(s.d, t.d);
-      if (Math.abs(k) < 1e-9) return;
+      const nachbar = s.ende ? (s.i + 1) % n === t.i : (t.i + 1) % n === s.i;
+      const ecke = eckenZuerst && nachbar ? 0 : 1;
+      if (Math.abs(k) < 1e-4) {
+        // gleiche Gerade, aufeinander zu: gerade Verbindung, Knick in der Mitte
+        const punkt = (x: Punkt, y: Punkt) => x[0] * y[0] + x[1] * y[1];
+        if (Math.abs(kreuz(v, s.d)) < 1e-4 && punkt(v, s.d) > 0 && punkt(v, t.d) < 0)
+          paare.push({ a, b: a + 1 + o, ecke, k: laenge(v), p: mal(plus(s.p, t.p), 0.5) });
+        return;
+      }
       const u = kreuz(v, t.d) / k;
       const w = kreuz(v, s.d) / k;
       if (u < EPS || w < EPS) return;
       const p = plus(s.p, mal(s.d, u));
-      if (drin(p, poly)) paare.push({ a, b: a + 1 + o, k: u + w, p });
+      if (drin(p, poly)) paare.push({ a, b: a + 1 + o, ecke, k: u + w, p });
     }),
   );
-  paare.sort((x, y) => x.k - y.k || x.a - y.a);
+  paare.sort((x, y) => x.ecke - y.ecke || x.k - y.k || x.a - y.a);
   const partner = new Map<number, { zu: number; p: Punkt }>();
   for (const q of paare) {
     if (partner.has(q.a) || partner.has(q.b)) continue;
     partner.set(q.a, { zu: q.b, p: q.p });
     partner.set(q.b, { zu: q.a, p: q.p });
   }
+  if (partner.size !== strahlen.length) return null;
   const offen = new Set(poly.map((_, i) => i));
   const zuege: Punkt[][] = [];
   while (offen.size) {
@@ -191,23 +207,61 @@ export function pfad(punkte: readonly Punkt[], zu = true): string {
   return d + (zu ? 'z' : '');
 }
 
-export type Kachel = { breite: number; hoehe: number; sterne: Record<string, string>; linien: string };
-
-/** Eine wiederholbare Kachel in Bildpunkten: Sternflächen je Vieleck-Art und alle Linien als ein Pfad. */
-export function kachel(art: OrnamentArt, breite: number, winkel: number = WINKEL[art][1]): Kachel {
-  const v: Vorlage = VORLAGEN[art];
-  const s = breite / v.w;
-  const sterne: Record<string, string> = {};
-  for (const q of v.polys)
-    for (const dx of [-1, 0, 1])
-      for (const dy of [-1, 0, 1]) {
+/** Alle Züge einer Kachel in Einheiten der Vorlage, je Vieleck-Art. */
+function zuege(v: Vorlage, winkel: number): { art: string; z: Punkt[] }[] {
+  return v.polys.flatMap((q) =>
+    [-1, 0, 1].flatMap((dx) =>
+      [-1, 0, 1].flatMap((dy) => {
         const p = q.p.map((k): Punkt => [k[0] + dx * v.w, k[1] + dy * v.h]);
         const xs = p.map((k) => k[0]);
         const ys = p.map((k) => k[1]);
-        if (Math.max(...xs) < EPS || Math.min(...xs) > v.w - EPS || Math.max(...ys) < EPS || Math.min(...ys) > v.h - EPS) continue;
-        for (const z of hankin(p, winkel)) sterne[q.art] = (sterne[q.art] ?? '') + pfad(z.map((k) => mal(k, s)));
-      }
-  return { breite, hoehe: v.h * s, sterne, linien: Object.values(sterne).join('') };
+        if (Math.max(...xs) < EPS || Math.min(...xs) > v.w - EPS || Math.max(...ys) < EPS || Math.min(...ys) > v.h - EPS) return [];
+        return hankin(p, winkel).map((z) => ({ art: q.art, z }));
+      }),
+    ),
+  );
+}
+
+export type Kachel = {
+  breite: number;
+  hoehe: number;
+  /** Sternflächen je Vieleck-Art, Hauptstern zuerst */
+  flaechen: string[];
+  /** Alle Linien als ein Pfad */
+  linien: string;
+};
+
+/** Eine wiederholbare Kachel in Bildpunkten; ein Hauptstern liegt mit der Mitte auf (0,0). */
+export function kachel(art: OrnamentArt, breite: number, winkel?: number): Kachel {
+  const v: Vorlage = VORLAGEN[art];
+  const s = breite / v.w;
+  const nach = new Map<string, string>();
+  for (const { art: a, z } of zuege(v, winkel ?? v.winkel[Math.floor(v.winkel.length / 2)]))
+    nach.set(a, (nach.get(a) ?? '') + pfad(z.map((k) => mal(k, s))));
+  const flaechen = [...nach.values()];
+  return { breite: v.w * s, hoehe: v.h * s, flaechen, linien: flaechen.join('') };
+}
+
+/**
+ * Flechtband (geçme): Jede Linie läuft abwechselnd über und unter die nächste. An der Kantenmitte liegt der eine Strahl oben,
+ * der andere endet um die Bandbreite vorher; beide Nachbarn sagen dasselbe, darum stimmt der Wechsel überall.
+ */
+export function flechtband(art: OrnamentArt, breite: number, band: number): Kachel {
+  const v: Vorlage = VORLAGEN[art];
+  const s = breite / v.w;
+  const winkel = Math.min(...v.winkel);
+  let d = '';
+  for (const { z } of zuege(v, winkel)) {
+    const p = z.map((k) => mal(k, s));
+    for (let i = 0; i < p.length; i += 2) {
+      const [a, g, b] = [p[i], p[i + 1], p[(i + 2) % p.length]];
+      const da = mal(minus(g, a), 1 / laenge(minus(g, a)));
+      const db = mal(minus(b, g), 1 / laenge(minus(b, g)));
+      const luecke = Math.min(band / 2 / Math.abs(Math.sin(2 * winkel * GRAD)), laenge(minus(b, g)) * 0.9);
+      d += pfad([plus(a, mal(da, -0.4)), g, minus(b, mal(db, luecke))], false);
+    }
+  }
+  return { breite: v.w * s, hoehe: v.h * s, flaechen: [], linien: d };
 }
 
 /** Rosette: Sternvieleck {n/k} aus Sehnen um den Ursprung, Außenradius `r`. */

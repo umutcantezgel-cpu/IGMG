@@ -122,7 +122,7 @@ describe('Rahmen gemeinsam', () => {
     expect(html).toContain(`background:${MAILFARBE.gruen};padding:0`);
     expect(html).toContain(`background:${MAILFARBE.sand}`);
     expect(html).toContain('max-width:600px');
-    expect(html).toContain('border-radius:12px');
+    expect(html).toContain('border-radius:14px');
     expect(html).toContain('@media (max-width: 480px)');
     expect(html).toContain('.igmg-innen { padding: 24px !important; }');
   });

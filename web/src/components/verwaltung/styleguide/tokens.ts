@@ -298,7 +298,7 @@ export const ANZEIGESTUFEN: readonly AnzeigeToken[] = [
     wert: 'clamp(2.5rem, 1.571rem + 3.81vw, 5rem)',
     min: '2.5rem',
     max: '5rem',
-    zeile: '1.08',
+    zeile: '1.12',
     schluessel: 'display1',
     muster: 'font-display text-display-1 font-semibold',
   },
@@ -307,7 +307,7 @@ export const ANZEIGESTUFEN: readonly AnzeigeToken[] = [
     wert: 'clamp(2rem, 1.536rem + 1.905vw, 3.25rem)',
     min: '2rem',
     max: '3.25rem',
-    zeile: '1.12',
+    zeile: '1.15',
     schluessel: 'display2',
     muster: 'font-display text-display-2 font-semibold',
   },
@@ -398,6 +398,7 @@ export const KURVEN: readonly WertToken[] = [
 export const DAUERN: readonly WertToken[] = [
   { name: '--dauer-rueckmeldung', wert: '150ms', klasse: 'duration-(--dauer-rueckmeldung)', schluessel: 'rueckmeldung' },
   { name: '--dauer-wechsel', wert: '320ms', klasse: 'duration-(--dauer-wechsel)', schluessel: 'wechsel' },
+  { name: '--dauer-geste', wert: '480ms', klasse: 'duration-(--dauer-geste)', schluessel: 'geste' },
   { name: '--dauer-auftritt', wert: '640ms', klasse: 'duration-(--dauer-auftritt)', schluessel: 'auftritt' },
   { name: '--dauer-moment', wert: '1200ms', klasse: 'duration-(--dauer-moment)', schluessel: 'moment' },
 ];

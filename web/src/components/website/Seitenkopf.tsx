@@ -6,8 +6,8 @@ import { Himmel } from './ornament/Himmel';
 const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] = [
   { art: 'zwoelf', groesse: 280, winkel: 60 },
   { art: 'acht', groesse: 128, winkel: 67.5 },
-  { art: 'zwoelfDicht', groesse: 170, winkel: 63 },
-  { art: 'sechs', groesse: 104, winkel: 50 },
+  { art: 'feld54', groesse: 220, winkel: 60 },
+  { art: 'quadrat10', groesse: 280, winkel: 54 },
   { art: 'zwoelf', groesse: 230, winkel: 70 },
 ];
 

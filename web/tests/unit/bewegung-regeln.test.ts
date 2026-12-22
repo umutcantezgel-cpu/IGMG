@@ -112,6 +112,9 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
   it('@keyframes nur aus dem Register (neue Bewegung = neuer Registereintrag)', () => {
     const namen = [...CSS.matchAll(/@keyframes ([a-z-]+)/g)].map((m) => m[1]);
     expect(namen).toEqual([
+      'tinte-fliesst',
+      'fuge-waechst',
+      'hereingleiten',
       'einblenden',
       'ausblenden',
       'drehen',

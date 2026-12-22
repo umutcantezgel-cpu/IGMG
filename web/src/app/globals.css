@@ -123,9 +123,9 @@
 
   /* Fluide Anzeigestufen (Kern K-005): wachsen zwischen 390 und 1440 px stufenlos, Grenzen liegen auf der Skala */
   --text-display-1: clamp(2.5rem, 1.571rem + 3.81vw, 5rem); /* 40 → 80 px: Seitentitel */
-  --text-display-1--line-height: 1.08;
+  --text-display-1--line-height: 1.12;
   --text-display-2: clamp(2rem, 1.536rem + 1.905vw, 3.25rem); /* 32 → 52 px: Abschnittstitel */
-  --text-display-2--line-height: 1.12;
+  --text-display-2--line-height: 1.15;
   --text-buehne: clamp(3.25rem, 1.021rem + 9.143vw, 9.25rem); /* 52 → 148 px: Bühne der Startseite */
   --text-buehne--line-height: 0.92;
   --text-ziffer: clamp(3.5rem, 2.386rem + 4.571vw, 6.5rem); /* 56 → 104 px: Uhrzeit als Bild */
@@ -171,7 +171,7 @@
  */
 html {
   /* Sonnenstand auf der Bühne: über die rechte Hälfte gestaucht, damit der Titel links frei steht */
-  --buehne-x: calc(50% + var(--sonne-x, 40%) * 0.46);
+  --buehne-x: calc(60% + var(--sonne-x, 40%) * 0.36);
 }
 :root,
 [data-licht='ogle'] {
@@ -632,6 +632,140 @@ html {
 @utility himmel-auslauf {
   mask-image: linear-gradient(to bottom, transparent, black 45%);
 }
+/*
+ * Schriftrollen (ADR 0055). `zeit`: Uhrzeiten und Tageszahlen immer in der Titelschrift – glatte Null, gleich breite
+ * Ziffern. `uhr-mass`: „HH:MM“ ist dort immer 2,746 em breit, 36,4 cqi füllen also genau die Breite des Rahmens
+ * (`container-type: inline-size` am Vorfahren).
+ */
+@utility zeit {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@utility uhr-mass {
+  font: 800 36.4cqi / 1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-box: trim-both cap alphabetic;
+  margin-inline-start: -0.03em;
+  white-space: nowrap;
+}
+/* Leitsatz: ein Satz je Seite in der Federschrift; die Tinte fließt beim Lesen in Leserichtung (Startfarbe tinte-3 bleibt lesbar) */
+@property --tinte {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 100%;
+}
+@utility leitsatz {
+  font: 600 clamp(1.5rem, 1.1rem + 1.7vw, 2.75rem) / 1.35 var(--font-feder);
+  max-inline-size: 26em;
+  text-wrap: pretty;
+  & > span {
+    background:
+      linear-gradient(var(--leitsatz-tinte, var(--color-gruen-950)) 0 0) no-repeat 0 0 / var(--tinte) 100%,
+      var(--leitsatz-blass, var(--color-tinte-3));
+    background-clip: text;
+    color: transparent;
+  }
+  @media print {
+    & > span {
+      background: none;
+      color: CanvasText;
+    }
+  }
+  @media (forced-colors: active) {
+    & > span {
+      background: none;
+      color: CanvasText;
+    }
+  }
+}
+/* Fuge: kurze kräftige Linie, die einen leisen Abschnitt eröffnet; wächst, wenn sie in den Blick kommt */
+@utility fuge {
+  &::before {
+    content: '';
+    display: block;
+    inline-size: 6rem;
+    block-size: 3px;
+    margin-block-end: 1.25rem;
+    background: var(--fuge, var(--color-gruen-700));
+    transform-origin: 0 50%;
+  }
+}
+/* Sternwand: Achtsterne Kante an Kante; die Kreuze dazwischen bleiben immer Grundfarbe (nie eigenes Motiv) */
+@utility sternform {
+  clip-path: polygon(
+    50% 0,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+  @media (forced-colors: active) {
+    clip-path: none;
+  }
+}
+/* Fliesenstreifen „Weiter mit“: gleitet beim Ankommen herein (Endlage in der Grundregel) */
+@utility gleitet-herein {
+  translate: 0 0;
+}
+@keyframes tinte-fliesst {
+  from {
+    --tinte: 0%;
+  }
+}
+@keyframes fuge-waechst {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes hereingleiten {
+  from {
+    translate: 35% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .leitsatz {
+      animation: tinte-fliesst 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 45%;
+    }
+    .fuge::before {
+      animation: fuge-waechst 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .gleitet-herein {
+      animation: hereingleiten 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+/* „Weiter mit“ am Seitenende: Die Kante zum Fuß trägt die Glasur des Bereichs */
+main:has(> [data-weiter='moschee']) + footer {
+  --vor-fuss: var(--color-gruen-950);
+}
+main:has(> [data-weiter='islam']) + footer {
+  --vor-fuss: var(--color-kobalt);
+}
+main:has(> [data-weiter='bildung']) + footer {
+  --vor-fuss: var(--color-tuerkis);
+}
+main:has(> [data-weiter='organisationen']) + footer {
+  --vor-fuss: var(--color-koralle);
+}
 /* Endet eine Seite mit einem dunklen Abschnitt, wächst dessen Farbe in den Fuß statt des Papiers */
 main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer {
   --vor-fuss: var(--color-gruen-950);
@@ -705,6 +839,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 
   /* Bewegung (Kern K-007, Register B-01 … B-12): vier Dauern, als duration-(--dauer-wechsel) usw. */
   --dauer-rueckmeldung: 150ms; /* Hover, Druck, Häkchen */
+  --dauer-geste: 480ms; /* Form antwortet langsamer als Farbe und läuft lange aus (ADR 0055) */
   --dauer-wechsel: 320ms; /* Öffnen, Tabs, Inhaltswechsel, Seitenwechsel */
   --dauer-auftritt: 640ms; /* Abschnitte erscheinen */
   --dauer-moment: 1200ms; /* die großen Momente (Tagesbogen, Weg, Meilensteine, Familie) */
@@ -772,6 +907,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     hyphens: auto;
+    hyphenate-limit-chars: 14 6 6;
   }
   h1,
   h2,

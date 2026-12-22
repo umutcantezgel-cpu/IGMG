@@ -296,12 +296,13 @@
       "titel": "Bewegung",
       "einleitung": "Bewegung zeigt, was passiert, und gibt Orientierung. Animiert werden nur Position, Größe und Deckkraft. Mit reduzierter Bewegung erscheinen Änderungen sofort.",
       "dauerTitel": "Dauern",
-      "dauerEinleitung": "Vier Stufen, mit denen alle Bewegungen laufen. Der Ausgang einer Bewegung nutzt die nächstkleinere Stufe.",
+      "dauerEinleitung": "Fünf Stufen, mit denen alle Bewegungen laufen. Der Ausgang einer Bewegung nutzt die nächstkleinere Stufe.",
       "dauer": {
         "rueckmeldung": "Rückmeldung bei Hover und Druck (B-01) und Ausgang von Öffnen und Schließen (B-03)",
         "wechsel": "Öffnen und Schließen (B-03), Inhaltswechsel (B-04), Seitenwechsel (B-05) und Rückmeldung nach dem Absenden (B-11)",
         "auftritt": "Die nächste Gebetszeit tritt im Tagesbogen hervor (B-06)",
-        "moment": "Die großen Momente: Tagesbogen, Weg der Gemeinde und Meilensteinlinie (B-06 bis B-08) sowie das Ladezeichen (B-12)"
+        "moment": "Die großen Momente: Tagesbogen, Weg der Gemeinde und Meilensteinlinie (B-06 bis B-08) sowie das Ladezeichen (B-12)",
+        "geste": "Form antwortet auf Zeigen und Antippen: Drehen, Gleiten, Aufdecken"
       },
       "kurvenTitel": "Kurven",
       "kurvenEinleitung": "Drei Kurven bestimmen, wie eine Bewegung anläuft und zur Ruhe kommt.",
