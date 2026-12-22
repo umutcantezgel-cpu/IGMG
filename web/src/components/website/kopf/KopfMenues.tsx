@@ -1,15 +1,22 @@
 'use client';
 
-import { Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Bereich, Menue } from '../navigation';
 import { useAussenKlick } from './useAussenKlick';
 
+/** Glasuren der Bereiche wie in „Weiter mit“ */
+const GLASUR: Partial<Record<Bereich, string>> = {
+  islam: 'bg-kobalt text-weiss',
+  bildung: 'bg-tuerkis text-weiss',
+  organisationen: 'bg-koralle text-weiss',
+};
+
 /**
- * Hauptnavigation am Desktop (ab 1240 px, Laufbuch D-04) nach design/Header.dc.html:
- * Aufklapp-Menüs (Disclosure-Muster), Escape und Klick außerhalb schließen (Fokus zurück auf den Auslöser),
- * aktueller Bereich mit Farbe und Leiste. Öffnen mit `tritt-auf` (B-03), Schließen sofort.
+ * Hauptnavigation am Desktop (ab 1240 px, Laufbuch D-04): Klappfelder unter dem Kopf über die ganze Breite (ADR 0055),
+ * links die Glasur des Bereichs mit seinem Muster, rechts die Ziele als Register. Disclosure-Muster: Escape und Klick
+ * außerhalb schließen (Fokus zurück auf den Auslöser), aktueller Bereich mit Leiste. Öffnen mit `klappfeld`, Schließen sofort.
  */
 export function KopfMenues({
   menues,
@@ -19,6 +26,7 @@ export function KopfMenues({
   aktuell,
   label,
   aktuelleSeiteText,
+  schmuck,
   vorabladen = true,
 }: {
   menues: Menue[];
@@ -28,6 +36,8 @@ export function KopfMenues({
   aktuell: string;
   label: string;
   aktuelleSeiteText: string;
+  /** Glasur je Bereich: Muster und ein Hinweis, auf dem Server gezeichnet (`Klappglasur`) */
+  schmuck: Partial<Record<Bereich, ReactNode>>;
   /** false im Lernbereich: Die Website liegt dort in einem anderen Wurzel-Layout – Vorabladen brächte nur Anfragen */
   vorabladen?: boolean;
 }) {
@@ -51,7 +61,7 @@ export function KopfMenues({
             href={startHref}
             prefetch={prefetch}
             aria-current={aktuell === 'startseite' ? 'page' : undefined}
-            className={`relative inline-flex min-h-12 items-center rounded-pill px-4 text-18 font-bold whitespace-nowrap text-current no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800`}
+            className={`relative inline-flex min-h-12 items-center rounded-pill px-4 text-18 font-bold whitespace-nowrap text-current no-underline transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1`}
           >
             <span>{startseite}</span>
             {aktiv === 'startseite' ? <span aria-hidden className="absolute inset-x-4 bottom-1.5 h-0.75 rounded-sm bg-current" /> : null}
@@ -60,7 +70,7 @@ export function KopfMenues({
         {menues.map((m) => {
           const ist = offen === m.schluessel;
           return (
-            <li key={m.schluessel} className="relative">
+            <li key={m.schluessel}>
               <button
                 id={`menue-knopf-${m.schluessel}`}
                 type="button"
@@ -78,40 +88,50 @@ export function KopfMenues({
               <div
                 id={`menue-${m.schluessel}`}
                 hidden={!ist}
-                className={`tritt-auf absolute top-full left-0 z-(--ebene-dialog) mt-3 rounded-lg bg-weiss text-tinte shadow-s3 ${m.punkte.length > 4 ? 'w-176' : 'w-100'}`}
+                className="klappfeld absolute inset-x-0 top-full z-(--ebene-dialog) overflow-clip bg-papier text-tinte shadow-s3"
               >
-                <ul className={`grid gap-0.5 p-3 ${m.punkte.length > 4 ? 'grid-cols-2' : ''}`}>
-                  {m.punkte.map((p) => {
-                    const istAktuell = aktuell === p.schluessel;
-                    return (
-                      <li key={p.schluessel}>
-                        <Link
-                          href={p.href}
-                          prefetch={prefetch}
-                          aria-current={istAktuell ? 'page' : undefined}
-                          onClick={() => setOffen(null)}
-                          className={`flex min-h-14 items-center gap-3 rounded-md px-3 py-2.5 no-underline transition duration-(--dauer-rueckmeldung) ${istAktuell ? 'bg-gruen-100 text-gruen-800' : 'text-tinte hover:bg-gruen-50 hover:text-tinte'}`}
-                        >
-                          {p.logoBild ? (
-                            // Attribute wie next/image, auf dem Server berechnet (Header.tsx): kein Bild-JavaScript im Browser
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img {...p.logoBild} alt="" className="size-8 shrink-0 rounded-sm border border-linie" />
-                          ) : null}
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="font-display text-20 leading-snug font-semibold">{p.label}</span>
-                            <span className="text-16 leading-normal text-tinte-2">{p.beschreibung}</span>
-                          </span>
-                          {istAktuell ? (
-                            <span className="flex text-gruen-700">
-                              <Check aria-hidden className="size-5" />
-                              <span className="sr-only">{aktuelleSeiteText}</span>
+                <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[20rem_minmax(0,1fr)] gap-x-12 px-8">
+                  <div className={`relative isolate py-8 pr-8 ${GLASUR[m.schluessel] ?? 'bg-gruen-950 text-weiss'}`}>
+                    {/* Die Glasur reicht bis zum linken Fensterrand */}
+                    <div aria-hidden className="absolute inset-y-0 right-full -z-20 w-screen bg-inherit" />
+                    <p className="font-display text-48 leading-none font-bold tracking-titel wrap-break-word hyphens-auto">{m.label}</p>
+                    {schmuck[m.schluessel]}
+                  </div>
+                  <ul className={`grid content-start gap-x-8 py-8 ${m.punkte.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    {m.punkte.map((p) => {
+                      const istAktuell = aktuell === p.schluessel;
+                      return (
+                        <li key={p.schluessel} className="border-t-2 border-tinte">
+                          <Link
+                            href={p.href}
+                            prefetch={prefetch}
+                            aria-current={istAktuell ? 'page' : undefined}
+                            onClick={() => setOffen(null)}
+                            className="group flex h-full min-h-20 items-start gap-3 pt-3 pb-5 text-tinte no-underline hover:text-tinte"
+                          >
+                            {p.logoBild ? (
+                              // Attribute wie next/image, auf dem Server berechnet (Header.tsx): kein Bild-JavaScript im Browser
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img {...p.logoBild} alt="" className="mt-0.5 size-8 shrink-0 rounded-sm" />
+                            ) : null}
+                            <span className="flex min-w-0 flex-1 flex-col gap-1">
+                              <span className="flex items-center gap-2.5 font-display text-20 leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline xl:text-24">
+                                {p.label}
+                                {istAktuell ? (
+                                  <>
+                                    <span aria-hidden className="size-4 shrink-0 bg-gold sternform" />
+                                    <span className="sr-only">{aktuelleSeiteText}</span>
+                                  </>
+                                ) : null}
+                              </span>
+                              <span className="text-16 leading-snug text-tinte-2">{p.beschreibung}</span>
                             </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
             </li>
           );

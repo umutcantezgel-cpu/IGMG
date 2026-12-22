@@ -1213,6 +1213,15 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     scale: 0 1;
   }
 }
+/* B-03: Klappfeld – die Fläche wird von oben nach unten frei, nichts verschiebt sich */
+@keyframes ausrollen {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -4rem 0);
+  }
+}
 /* B-06: Schiebefenster – Fenster von links herein, Inhalt gleich weit zurück (beide nur translate) */
 @keyframes schiebefenster {
   from {
@@ -1479,6 +1488,10 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
   .tritt-auf {
     animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) var(--verzoegerung, 0ms) both;
   }
+  /* Klappfeld im Kopf: rollt von der Kopfzeile nach unten aus */
+  .klappfeld {
+    animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
   /* B-04/B-10: Überblendung */
   .blendet-ein {
     animation: einblenden var(--dauer, 400ms) var(--ease-standard) var(--verzoegerung, 0ms) both;
@@ -1567,6 +1580,7 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     display: none;
   }
   .tritt-auf,
+  .klappfeld,
   dialog.schublade[open] .schublade-gruppe,
   [data-slot='dialog-content'][data-state='open'],
   [data-slot='dropdown-menu-content'][data-state='open'] {

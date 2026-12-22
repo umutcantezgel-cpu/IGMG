@@ -122,6 +122,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'auftritt-mitte',
       'zeichnen',
       'enthuellen',
+      'ausrollen',
       'schiebefenster',
       'schiebefenster-gegen',
       'wachsen',

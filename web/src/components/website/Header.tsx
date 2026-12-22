@@ -9,6 +9,7 @@ import { entscheide } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { Bild, bildAttribute } from './Bild';
+import { Klappglasur } from './kopf/Klappglasur';
 import { KopfMenues } from './kopf/KopfMenues';
 import { Himmel } from './ornament/Himmel';
 import { Tuerfluegel } from './ornament/Tuerfluegel';
@@ -134,6 +135,12 @@ export async function Header({
           aktuell={aktuell}
           label={t('hauptnavigation')}
           aktuelleSeiteText={t('aktuelleSeite')}
+          schmuck={{
+            moschee: <Klappglasur bereich="moschee" vorabladen={vorabladen} />,
+            islam: <Klappglasur bereich="islam" vorabladen={vorabladen} />,
+            organisationen: <Klappglasur bereich="organisationen" vorabladen={vorabladen} />,
+            bildung: <Klappglasur bereich="bildung" vorabladen={vorabladen} />,
+          }}
           vorabladen={vorabladen}
         />
         <div className="ml-auto flex shrink-0 items-center gap-2">
