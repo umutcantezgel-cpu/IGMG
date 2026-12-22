@@ -45,6 +45,7 @@ export const FESTE_ZIELE = [
   '/spenden',
   // Marktstart P4
   '/hadsch-umra',
+  '/fliesenwerkstatt',
 ] as const satisfies readonly Ziel[];
 
 /** Ein Ziel mit optionalem Änderungszeitpunkt (ISO, aus `aktualisiertAm`). */

@@ -1,0 +1,63 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { PageHeader } from '@/components/website/PageHeader';
+import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Entstehung } from '@/components/website/werkstatt/Entstehung';
+import { Werkstatt, type WerkstattTexte } from '@/components/website/werkstatt/Werkstatt';
+import { GLASUREN, type Glasur } from '@/lib/ornament/werkstatt';
+import { metadatenFuer } from '@/lib/seo/metadaten';
+
+export const ensureStatic = 'navigation';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('werkstatt');
+  return metadatenFuer({ pfad: '/fliesenwerkstatt', titel: t('titel'), beschreibung: t('metaBeschreibung') });
+}
+
+/**
+ * Fliesenwerkstatt (ADR 0055): das Sternmuster der Website zum Selberlegen – für Kinder, Unterricht und alle, die Muster
+ * mögen. Statisch, ohne Konto; alles geschieht im Browser.
+ */
+export default async function FliesenwerkstattSeite() {
+  const [t, tk] = await Promise.all([getTranslations('werkstatt'), getTranslations('kopf')]);
+  const texte: WerkstattTexte = {
+    wand: t('wand'),
+    bedienung: t('bedienung'),
+    farbe: t('farbe'),
+    glasuren: Object.fromEntries(GLASUREN.map((g) => [g, t(`glasuren.${g}`)])) as Record<Glasur, string>,
+    arten: { stern: t('arten.stern'), kern: t('arten.kern'), feld: t('arten.feld') },
+    ort: t('ort', { art: '{art}', reihe: '{reihe}', platz: '{platz}', farbe: '{farbe}' }),
+    weise: t('weise'),
+    weisen: { spiegeln: t('weisen.spiegeln'), einzeln: t('weisen.einzeln'), tauschen: t('weisen.tauschen') },
+    weisenText: { spiegeln: t('weisenText.spiegeln'), einzeln: t('weisenText.einzeln'), tauschen: t('weisenText.tauschen') },
+    form: t('form'),
+    spitz: t('spitz'),
+    weit: t('weit'),
+    wort: t('wort'),
+    wortHinweis: t('wortHinweis'),
+    neu: t('neu'),
+    zurueck: t('zurueck'),
+    leeren: t('leeren'),
+    bild: t('bild'),
+    ausmalen: t('ausmalen'),
+    link: t('link'),
+    linkKopiert: t('linkKopiert'),
+    linkFehler: t('linkFehler'),
+    dateiname: t('dateiname'),
+    ausmalTitel: t('ausmalTitel'),
+  };
+  return (
+    <Seitenrahmen
+      bereich="bildung"
+      seite="fliesenwerkstatt"
+      sprachZiel="/fliesenwerkstatt"
+      pfad={[{ label: tk('bildung') }, { label: t('titel') }]}
+    >
+      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <section aria-label={t('wand')} className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
+        <Werkstatt texte={texte} />
+      </section>
+      <Entstehung />
+    </Seitenrahmen>
+  );
+}

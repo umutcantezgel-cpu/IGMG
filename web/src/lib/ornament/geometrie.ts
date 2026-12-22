@@ -6,9 +6,10 @@
  * Die Vorlagen mit Zehn- und Zwölfeck (`vorlagen.json`: osmanische Türflügel und seldschukische Felder) hat ein eigener
  * Pflasterer berechnet; sie sind eingefroren, Kantenlänge 1. Kein Sechsstern als Blickpunkt (ADR 0055).
  */
+import { pfad, type Punkt } from './stern';
 import eingefroren from './vorlagen.json';
 
-export type Punkt = readonly [number, number];
+export { pfad, type Punkt, stern, zufall } from './stern';
 export type Vieleck = { art: string; p: Punkt[] };
 /** `winkel`: Kontaktwinkel in Grad, bei denen die Vorlage klassisch wirkt (schmal … weit); `zacken` des Hauptsterns um (0,0) */
 export type Vorlage = { w: number; h: number; polys: Vieleck[]; winkel: readonly number[]; zacken: number };
@@ -186,27 +187,6 @@ function paarung(poly: readonly Punkt[], theta: number, eckenZuerst: boolean): P
   return zuege;
 }
 
-const zahl = (x: number) => {
-  const s = (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace(/\.0$/, '');
-  return s === '-0' ? '0' : s;
-};
-/** Knapper SVG-Pfad mit einer Nachkommastelle und relativen Schritten. */
-export function pfad(punkte: readonly Punkt[], zu = true): string {
-  let x = 0;
-  let y = 0;
-  let d = '';
-  punkte.forEach((p, i) => {
-    const px = Math.round(p[0] * 10) / 10;
-    const py = Math.round(p[1] * 10) / 10;
-    const a = zahl(i ? px - x : px);
-    const b = zahl(i ? py - y : py);
-    d += (i === 0 ? 'M' : i === 1 ? 'l' : a.startsWith('-') ? '' : ' ') + a + (b.startsWith('-') ? '' : ' ') + b;
-    x = px;
-    y = py;
-  });
-  return d + (zu ? 'z' : '');
-}
-
 /** Alle Züge einer Kachel in Einheiten der Vorlage, je Vieleck-Art. */
 function zuege(v: Vorlage, winkel: number): { art: string; z: Punkt[] }[] {
   return v.polys.flatMap((q) =>
@@ -270,27 +250,4 @@ export function sternvieleck(n: number, k: number, r: number, dreh = -90): strin
     const p = (j: number): Punkt => [r * Math.cos((dreh + (360 * j) / n) * GRAD), r * Math.sin((dreh + (360 * j) / n) * GRAD)];
     return pfad([p(i), p(i + k)], false);
   }).join('');
-}
-/** Gefüllter Stern mit n Zacken (Innenradius `innen`). */
-export function stern(n: number, r: number, innen: number, dreh = -90): string {
-  return pfad(
-    Array.from({ length: 2 * n }, (_, i): Punkt => {
-      const w = (dreh + (180 * i) / n) * GRAD;
-      const l = i % 2 ? innen : r;
-      return [l * Math.cos(w), l * Math.sin(w)];
-    }),
-  );
-}
-
-/** Fester Zufall aus einer Kennung (FNV-1a, mulberry32): gleiche Kennung, gleiche Fliese – für immer. */
-export function zufall(kennung: string): () => number {
-  let h = 0x811c9dc5;
-  for (const c of new TextEncoder().encode(kennung)) h = Math.imul(h ^ c, 0x01000193) >>> 0;
-  return () => {
-    h = (h + 0x6d2b79f5) >>> 0;
-    let t = h;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }

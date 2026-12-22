@@ -105,7 +105,8 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
       schluessel: 'bildung',
       label: t('bildung'),
       punkte: [
-        // Fünf Punkte, vom Überblick zum Anmelden: Übersicht, Üben (Lern-App), Elifbe, Kurse vor Ort, Voranmeldung.
+        // Vom Überblick zum Anmelden: Übersicht, Üben (Lern-App), Elifbe, Kurse vor Ort, Voranmeldung; zum Schluss etwas zum
+        // Mitmachen (Fliesenwerkstatt).
         // „Islamunterricht“ stand hier vorläufig mit demselben Ziel wie Islam › Wissen (Laufbuch D-07, MENSCHEN M-022) –
         // die Dopplung entfällt, bis es ein eigenes Angebot gibt.
         p('lernen', 'lernen', 'bLernen', '/lernen'),
@@ -113,6 +114,7 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('elifbe', 'elifbe', 'bElifbe', '/elifbe'),
         p('korankurse', 'korankurse', 'bKorankurse', '/bildung/korankurse'),
         p('voranmeldung', 'voranmeldung', 'bVoranmeldung', '/bildung/voranmeldung'),
+        p('fliesenwerkstatt', 'werkstatt', 'bWerkstatt', '/fliesenwerkstatt'),
       ],
     },
   ];

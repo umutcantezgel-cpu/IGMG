@@ -25,6 +25,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/hadsch-umra',
   '/bildung/korankurse',
   '/bildung/voranmeldung',
+  '/fliesenwerkstatt',
   '/mitglied-werden',
   '/webseite-fuer-moscheen',
   '/meldung',

@@ -23,11 +23,18 @@ describe('baueMenues: Lern-App im Bereich Bildung', () => {
     });
   });
 
-  it('fünf Punkte ohne Dopplung: Übersicht, Lern-App, Elifbe, Korankurse, Voranmeldung', () => {
+  it('sechs Punkte ohne Dopplung: Übersicht, Lern-App, Elifbe, Korankurse, Voranmeldung, Fliesenwerkstatt', () => {
     // Ziele mit Parametern (Organisationen) unterscheidbar machen
     const menues = baueMenues(t, (ziel) => JSON.stringify(ziel), { lernApp: '/lern-app/de' });
     const bildung = menues.find((m) => m.schluessel === 'bildung');
-    expect(bildung?.punkte.map((p) => p.schluessel)).toEqual(['lernen', 'lern-app', 'elifbe', 'korankurse', 'voranmeldung']);
+    expect(bildung?.punkte.map((p) => p.schluessel)).toEqual([
+      'lernen',
+      'lern-app',
+      'elifbe',
+      'korankurse',
+      'voranmeldung',
+      'fliesenwerkstatt',
+    ]);
     // kein Ziel steht zweimal im Hauptmenü
     const ziele = menues.flatMap((m) => m.punkte.map((p) => p.href));
     expect(new Set(ziele).size).toBe(ziele.length);

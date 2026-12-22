@@ -1,0 +1,233 @@
+{
+  "de": {
+    "werkstatt": {
+      "kennung": "Zum Mitmachen",
+      "titel": "Fliesenwerkstatt",
+      "untertitel": "Legen Sie Ihre eigene Wand aus Achtsternen: Farbe wählen, tippen, fertig. Als Bild zum Behalten oder als Ausmalbild zum Drucken.",
+      "metaBeschreibung": "Sternmuster selbst legen: Farben wählen, spiegeln, als Bild speichern oder als Ausmalbild drucken. Mit einer Anleitung, wie das Muster aus einem Kreis entsteht.",
+      "wand": "Ihre Fliesenwand",
+      "bedienung": "Mit der Maus malen Sie auch in einem Zug. Mit der Tastatur: Pfeiltasten bewegen, Eingabetaste glasiert, mit Umschalttaste den kleinen Stern, die Ziffern 1 bis 8 wechseln die Farbe.",
+      "farbe": "Farbe",
+      "glasuren": {
+        "papier": "Weiß",
+        "tuerkis-hell": "Hell­türkis",
+        "tuerkis": "Türkis",
+        "kobalt": "Kobalt",
+        "gruen-700": "Grün",
+        "gruen-950": "Tiefgrün",
+        "gold": "Gold",
+        "koralle": "Ziegel­rot"
+      },
+      "arten": {
+        "stern": "Stern",
+        "kern": "Kleiner Stern",
+        "feld": "Zwischenfeld"
+      },
+      "ort": "{art}, Reihe {reihe}, Platz {platz}: {farbe}",
+      "weise": "So malen",
+      "weisen": {
+        "spiegeln": "Gespiegelt",
+        "einzeln": "Einzeln",
+        "tauschen": "Farbe tauschen"
+      },
+      "weisenText": {
+        "spiegeln": "Ein Tipp füllt alle gespiegelten Plätze.",
+        "einzeln": "Nur die Fläche, die Sie antippen.",
+        "tauschen": "Alle Flächen derselben Farbe und Form auf einmal."
+      },
+      "form": "Zacken",
+      "spitz": "spitz",
+      "weit": "weit",
+      "wort": "Muster aus einem Wort",
+      "wortHinweis": "Jedes Wort und jeder Name ergibt eine eigene Wand. Was Sie schreiben, bleibt auf Ihrem Gerät.",
+      "neu": "Neues Muster",
+      "zurueck": "Zurück",
+      "leeren": "Leeren",
+      "bild": "Als Bild speichern",
+      "ausmalen": "Ausmalbild drucken",
+      "link": "Link kopieren",
+      "linkKopiert": "Link kopiert. Wer ihn öffnet, sieht Ihre Wand.",
+      "linkFehler": "Der Link steht jetzt oben in der Adresszeile.",
+      "dateiname": "fliesenwand",
+      "ausmalTitel": "Fliesenwerkstatt · IGMG Wetzlar",
+      "entstehung": {
+        "titel": "Wie das Muster entsteht",
+        "text": "Zirkel und Lineal genügen. Wände aus Achtsternen und den Feldern dazwischen schmückten schon im 13. Jahrhundert die Paläste der Seldschuken in Anatolien.",
+        "kreis": {
+          "titel": "Ein Kreis",
+          "text": "Am Anfang steht ein Kreis, gezogen mit dem Zirkel."
+        },
+        "teile": {
+          "titel": "Acht Teile",
+          "text": "Vier Linien durch die Mitte teilen ihn in acht gleiche Stücke."
+        },
+        "quadrate": {
+          "titel": "Zwei Quadrate",
+          "text": "Jeder zweite Punkt gehört zu einem Quadrat. Zwei davon übereinander sind der Achtstern."
+        },
+        "sterne": {
+          "titel": "Stern an Stern",
+          "text": "Die Sterne berühren sich an ihren Spitzen."
+        },
+        "wand": {
+          "titel": "Die Wand",
+          "text": "Dazwischen bleiben Felder mit eigener Form. So wächst das Muster ohne Lücke weiter."
+        }
+      }
+    }
+  },
+  "tr": {
+    "werkstatt": {
+      "kennung": "Siz de yapın",
+      "titel": "Çini atölyesi",
+      "untertitel": "Sekiz köşeli yıldızlardan kendi duvarınızı kurun: Rengi seçin, dokunun, hazır. Resim olarak saklayın ya da boyama sayfası olarak yazdırın.",
+      "metaBeschreibung": "Yıldız desenini kendiniz kurun: Renk seçin, yansıtın, resim olarak kaydedin ya da boyama sayfası olarak yazdırın. Desenin bir daireden nasıl doğduğunu da görün.",
+      "wand": "Sizin çini duvarınız",
+      "bedienung": "Fareyle tek seferde sürükleyerek de boyayabilirsiniz. Klavyeyle: ok tuşları gezdirir, Enter boyar, Shift ile küçük yıldız boyanır, 1–8 rakamları rengi değiştirir.",
+      "farbe": "Renk",
+      "glasuren": {
+        "papier": "Beyaz",
+        "tuerkis-hell": "Açık turkuaz",
+        "tuerkis": "Turkuaz",
+        "kobalt": "Kobalt",
+        "gruen-700": "Yeşil",
+        "gruen-950": "Koyu yeşil",
+        "gold": "Altın",
+        "koralle": "Kiremit"
+      },
+      "arten": {
+        "stern": "Yıldız",
+        "kern": "Küçük yıldız",
+        "feld": "Ara parça"
+      },
+      "ort": "{art}, {reihe}. sıra, {platz}. yer: {farbe}",
+      "weise": "Boyama biçimi",
+      "weisen": {
+        "spiegeln": "Yansımalı",
+        "einzeln": "Tek tek",
+        "tauschen": "Renk değiştir"
+      },
+      "weisenText": {
+        "spiegeln": "Bir dokunuş, yansıyan bütün yerleri boyar.",
+        "einzeln": "Yalnızca dokunduğunuz parça.",
+        "tauschen": "Aynı renkteki ve biçimdeki bütün parçalar birden."
+      },
+      "form": "Köşeler",
+      "spitz": "sivri",
+      "weit": "geniş",
+      "wort": "Bir kelimeden desen",
+      "wortHinweis": "Her kelime ve her isim kendi duvarını oluşturur. Yazdıklarınız cihazınızda kalır.",
+      "neu": "Yeni desen",
+      "zurueck": "Geri al",
+      "leeren": "Temizle",
+      "bild": "Resim olarak kaydet",
+      "ausmalen": "Boyama sayfası yazdır",
+      "link": "Bağlantıyı kopyala",
+      "linkKopiert": "Bağlantı kopyalandı. Açan kişi sizin duvarınızı görür.",
+      "linkFehler": "Bağlantı şimdi yukarıdaki adres satırında.",
+      "dateiname": "cini-duvari",
+      "ausmalTitel": "Çini atölyesi · IGMG Wetzlar",
+      "entstehung": {
+        "titel": "Desen nasıl doğar?",
+        "text": "Pergel ve cetvel yeter. Sekiz köşeli yıldızlardan ve aralarındaki parçalardan kurulan duvarlar, daha 13. yüzyılda Anadolu’daki Selçuklu saraylarını süslüyordu.",
+        "kreis": {
+          "titel": "Bir daire",
+          "text": "Başlangıçta pergelle çizilen bir daire vardır."
+        },
+        "teile": {
+          "titel": "Sekiz parça",
+          "text": "Ortadan geçen dört çizgi daireyi sekiz eşit parçaya böler."
+        },
+        "quadrate": {
+          "titel": "İki kare",
+          "text": "Birer atlayarak birleşen noktalar bir kare olur. Üst üste iki kare, sekiz köşeli yıldızdır."
+        },
+        "sterne": {
+          "titel": "Yıldız yıldıza",
+          "text": "Yıldızlar uçlarından birbirine değer."
+        },
+        "wand": {
+          "titel": "Duvar",
+          "text": "Aralarında kendine özgü parçalar kalır. Desen böylece boşluk bırakmadan büyür."
+        }
+      }
+    }
+  },
+  "en": {
+    "werkstatt": {
+      "kennung": "Try it yourself",
+      "titel": "Tile workshop",
+      "untertitel": "Build your own wall of eight-pointed stars: choose a colour, tap, done. Keep it as a picture or print it as a colouring page.",
+      "metaBeschreibung": "Create your own star pattern: choose colours, mirror them, save the wall as a picture or print it as a colouring page. See how the pattern grows from a single circle.",
+      "wand": "Your tile wall",
+      "bedienung": "With the mouse you can also paint in one stroke. With the keyboard: arrow keys move, Enter paints, Shift paints the small star, the digits 1 to 8 change the colour.",
+      "farbe": "Colour",
+      "glasuren": {
+        "papier": "White",
+        "tuerkis-hell": "Light turquoise",
+        "tuerkis": "Turquoise",
+        "kobalt": "Cobalt",
+        "gruen-700": "Green",
+        "gruen-950": "Deep green",
+        "gold": "Gold",
+        "koralle": "Brick red"
+      },
+      "arten": {
+        "stern": "Star",
+        "kern": "Small star",
+        "feld": "Space between"
+      },
+      "ort": "{art}, row {reihe}, position {platz}: {farbe}",
+      "weise": "How to paint",
+      "weisen": {
+        "spiegeln": "Mirrored",
+        "einzeln": "One by one",
+        "tauschen": "Swap a colour"
+      },
+      "weisenText": {
+        "spiegeln": "One tap fills every mirrored place.",
+        "einzeln": "Only the shape you tap.",
+        "tauschen": "All shapes of the same colour and form at once."
+      },
+      "form": "Points",
+      "spitz": "sharp",
+      "weit": "wide",
+      "wort": "Pattern from a word",
+      "wortHinweis": "Every word and every name makes its own wall. What you type stays on your device.",
+      "neu": "New pattern",
+      "zurueck": "Undo",
+      "leeren": "Clear",
+      "bild": "Save as picture",
+      "ausmalen": "Print colouring page",
+      "link": "Copy link",
+      "linkKopiert": "Link copied. Whoever opens it sees your wall.",
+      "linkFehler": "The link is now in the address bar above.",
+      "dateiname": "tile-wall",
+      "ausmalTitel": "Tile workshop · IGMG Wetzlar",
+      "entstehung": {
+        "titel": "How the pattern grows",
+        "text": "A compass and a ruler are enough. Walls of eight-pointed stars and the shapes between them already adorned the palaces of the Seljuks in Anatolia in the 13th century.",
+        "kreis": {
+          "titel": "A circle",
+          "text": "It starts with a circle, drawn with a compass."
+        },
+        "teile": {
+          "titel": "Eight parts",
+          "text": "Four lines through the centre divide it into eight equal pieces."
+        },
+        "quadrate": {
+          "titel": "Two squares",
+          "text": "Every second point belongs to one square. Two of them on top of each other make the eight-pointed star."
+        },
+        "sterne": {
+          "titel": "Star to star",
+          "text": "The stars touch at their tips."
+        },
+        "wand": {
+          "titel": "The wall",
+          "text": "Shapes of their own remain in between. This is how the pattern keeps growing without a gap."
+        }
+      }
+    }
+  }
+}
