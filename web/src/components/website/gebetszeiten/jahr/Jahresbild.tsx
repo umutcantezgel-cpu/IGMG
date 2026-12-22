@@ -1,0 +1,104 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Abschnittskopf } from '@/components/website/Abschnittskopf';
+import { Gitter } from '@/components/website/ornament/Gitter';
+import type { Locale } from '@/i18n/routing';
+import { jahresflaeche, jahreskurven, jahresminuten, tagNach, wendetage } from '@/lib/gebetszeiten/jahr';
+import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
+import { ladeGebetszeitenJahr } from '@/server/queries/gebetszeiten';
+import { Jahresregler } from './Jahresregler';
+
+const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
+
+/** Glasur je Zeitraum, aus dem Himmel dieser Zeit (`data-licht`) */
+export const GLASUR: Record<Gebet, string> = {
+  imsak: 'fill-[#014553]',
+  gunes: 'fill-licht-1',
+  ogle: 'fill-licht-1',
+  ikindi: 'fill-licht-2',
+  aksam: 'fill-licht-2',
+  yatsi: 'fill-licht-1',
+};
+
+/**
+ * Das Jahr als ein Bild (ADR 0055): 365 Spalten, oben und unten Mitternacht, jede Gebetszeit eine Glasur. Man sieht, wie
+ * der Tag im Sommer wächst, wo die Uhr umgestellt wird und wann der Ramadan liegt. Der Server zeichnet die Flächen, der
+ * Regler liest jeden Tag vor.
+ */
+export async function Jahresbild() {
+  const sprache = (await getLocale()) as Locale;
+  const [t, tg, tl, jahr] = await Promise.all([
+    getTranslations('gebetszeiten.jahr'),
+    getTranslations('gebetszeiten'),
+    getTranslations('leiste'),
+    ladeGebetszeitenJahr(),
+  ]);
+  const kurven = jahreskurven(jahr.tage);
+  const minuten = jahresminuten(kurven);
+  const n = kurven.tage;
+  const monat = new Intl.DateTimeFormat(LOCALE[sprache], { month: 'short', timeZone: 'UTC' });
+  const monate = Array.from({ length: n }, (_, i) => tagNach(kurven.von, i)).flatMap((d, i) =>
+    d.endsWith('-01') ? [{ i, name: monat.format(new Date(`${d}T00:00:00Z`)) }] : [],
+  );
+  const ramadan = jahr.ramadan;
+  const { kurz, lang } = wendetage(minuten);
+  return (
+    <section aria-labelledby="gz-jahr" className="bg-gruen-950 text-weiss print:hidden">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+        <Abschnittskopf id="gz-jahr" titel={t('titel')} text={t('text')} ton="dunkel" />
+        <Jahresregler
+          kurven={kurven}
+          heute={jahr.heute}
+          sprache={LOCALE[sprache]}
+          namen={Object.fromEntries(GEBETE.map((g) => [g, tl(g)])) as Record<Gebet, string>}
+          marken={[
+            { tag: jahr.heute, name: t('heute') },
+            { tag: kurz, name: t('kurz') },
+            { tag: lang, name: t('lang') },
+            ...(ramadan ? [{ tag: ramadan[0], name: t('ramadan') }] : []),
+          ]}
+          stand={jahr.vorlaeufig ? tg('berechnetVorlaeufig') : null}
+          texte={{ regler: t('regler'), marken: t('marken'), dauer: t.raw('dauer') as string }}
+          stunden={
+            <>
+              {[0, 6, 12, 18, 24].map((h) => (
+                <span key={h} className="absolute right-0 -translate-y-1/2" style={{ top: `${(h / 24) * 100}%` }}>
+                  {h}
+                </span>
+              ))}
+            </>
+          }
+          monate={
+            <>
+              {monate.map(({ i, name }, k) => (
+                <span key={i} className={`absolute top-0 pl-1.5 ${k % 2 ? 'max-md:hidden' : ''}`} style={{ left: `${(i / n) * 100}%` }}>
+                  {name}
+                </span>
+              ))}
+            </>
+          }
+        >
+          <svg viewBox={`0 0 ${n} 1440`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full">
+            <rect data-licht="yatsi" width={n} height="1440" className="fill-licht-1" />
+            {GEBETE.map((g) => (
+              <path
+                key={g}
+                data-licht={g}
+                d={jahresflaeche(minuten[g])}
+                className={`${GLASUR[g]} stroke-papier`}
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            {monate.map(({ i }) =>
+              i ? <path key={i} d={`M${i} 0V1440`} className="stroke-papier/25" strokeWidth={1} vectorEffect="non-scaling-stroke" /> : null,
+            )}
+            {ramadan ? (
+              <path d={`M${ramadan[0]} 1424H${ramadan[1] + 1}`} className="stroke-gold" strokeWidth={8} vectorEffect="non-scaling-stroke" />
+            ) : null}
+          </svg>
+          <Gitter art="acht" winkel={67.5} groesse={57} strich={1} className="absolute inset-0 size-full text-papier/20" />
+        </Jahresregler>
+      </div>
+    </section>
+  );
+}

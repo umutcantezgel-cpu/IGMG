@@ -1,21 +1,24 @@
 'use client';
 
+import { Check, Info } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { Achtstern } from '@/components/website/Icons';
+import { useLicht } from '@/components/website/leiste/useLicht';
 import { TagesbogenLive, type TagesbogenTexte } from '@/components/website/start/TagesbogenLive';
-import { berlinerDatum, naechstesGebet, type NaechstesGebet } from '@/lib/gebetszeiten/naechstes';
+import { minutenAus } from '@/lib/gebetszeiten/bogen';
+import { berlinerDatum, naechstesGebet, type NaechstesGebet, uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { GebetszeitenTabs, type TabSchluessel } from './GebetszeitenTabs';
-import { fuelle, naechstesSchluessel, restzeitText, ZEIT_BREITE, ZEIT_PLATZHALTER } from './zeiten';
+import { Tagesbahnen } from './Tagesbahnen';
+import { fuelle, gewichtNachNaehe, naechstesSchluessel, restzeitText, ZEIT_BREITE, ZEIT_PLATZHALTER } from './zeiten';
 import { GEBET_ZEICHEN } from './zeichen';
 
 /** Fertig übersetzte Texte aus messages; Platzhalter wie {name} füllt die Komponente (K-12). */
 export type GebetszeitenSeiteTexte = {
   /** „{name} (morgen)“: Das nächste Gebet liegt am Folgetag (nach Isha), damit die Zeit nicht mit der heutigen Tafel verwechselt wird. */
   naechstesMorgen: string;
-  uhr: string;
   verbleibt: string;
   restStunden: string;
   restMinuten: string;
@@ -31,11 +34,22 @@ export type GebetszeitenSeiteTexte = {
   bogenLocale: string;
   /** Kopfzeilen des Tagesbogens je Kalendertag, auf dem Server berechnet (H-L01) */
   tageszeilen?: Record<string, string>;
+  /** „berechnet (vorläufig)“, solange die Zeiten nicht bestätigt sind – steht immer neben den Zeiten */
+  stand?: string;
   namen: Record<Gebet, string>;
+  /** Arabische Namen als Schriftbild der Bahnen */
+  arabisch: Record<Gebet, string>;
   beschreibungen: Record<Gebet, string>;
   ansichtAria: string;
   tabs: Record<TabSchluessel, string>;
 };
+
+/**
+ * Tagesbogen ohne Karte auf der Kobaltplatte: Seine Linien und Punkte nehmen die Farben aus den Tokens, hier werden sie
+ * für die dunkle Glasur umgestellt (Gold = verstrichener Tag und nächstes Gebet, Weiß = Beschriftung).
+ */
+const BOGEN_AUF_KOBALT =
+  'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--color-kobalt)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--color-papier)] [--color-linie:color-mix(in_oklab,var(--color-papier)_45%,transparent)] [--color-rand:var(--color-papier)] [--color-sand:color-mix(in_oklab,var(--color-kobalt)_60%,black)] [--color-tinte-2:var(--color-papier)] [--color-tinte:var(--color-papier)] [--color-weiss:var(--color-kobalt)]';
 
 export type GebetszeitenSeiteProps = {
   /** Tageszeiten von gestern bis 45 Tage voraus (Abfrage ladeGebetszeitenFenster). */
@@ -44,18 +58,22 @@ export type GebetszeitenSeiteProps = {
   referenz: string;
   texte: GebetszeitenSeiteTexte;
   panels: Record<'ort' | 'monat' | 'qibla' | 'einstellungen', ReactNode>;
-  /** Symbole der Tabs, auf dem Server gerendert (GebetszeitenTabs). */
-  tabSymbole: Record<TabSchluessel, ReactNode>;
+  /** Fliesen der sechs Tagesbahnen, auf dem Server gerechnet */
+  muster?: Record<Gebet, ReactNode>;
+  /** Gitter der Kalenderplatte im Reiter Heute, auf dem Server gerechnet */
+  blattMuster?: ReactNode;
+  /** Inhalt unter den Reitern (Erinnerung einrichten) */
+  nachReitern?: ReactNode;
 };
 
 /**
- * Gebetszeiten im Browser (Blatt S02): oben das nächste Gebet mit Restzeit, im Tab Heute der Tagesbogen (ruhig, B-10)
- * neben einer Tafel mit den sechs Zeiten. Uhrzeit, nächstes Gebet und Restzeit rechnet der Browser aus den
+ * Gebetszeiten im Browser: oben die Tagesbahnen mit dem nächsten Gebet und der Restzeit, im Tab Heute die sechs Zeiten als
+ * große Zeilen neben dem Tagesbogen (ruhig, B-10). Uhrzeit, nächstes Gebet und Restzeit rechnet der Browser aus den
  * zwischengespeicherten Tageszeiten (K-08). Bis zur Hydrierung stehen Platzhalter („–“, die Uhrzeit als „––:––“ in ihrer
- * Größe), und die Tafel zeigt alle Zeiten grün, damit nichts springt (K-12, kein CLS). Danach wechseln dieselben Elemente
+ * Größe), und die Zeilen stehen alle gleich kräftig, damit nichts springt (K-12, kein CLS). Danach wechseln dieselben Elemente
  * nur ihren Text (Z-08: kein neues, später gezeichnetes LCP-Element beim Wiederbesuch).
  */
-export function GebetszeitenSeite({ tage, referenz, texte, panels, tabSymbole }: GebetszeitenSeiteProps) {
+export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blattMuster, nachReitern }: GebetszeitenSeiteProps) {
   const jetzt = useJetzt();
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
   const gefunden = tage.findIndex((t) => t.datum === datum);
@@ -82,6 +100,8 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, tabSymbole }:
     gewechselt = merker.wechsel !== null && wechsel !== null;
     setMerker({ wechsel, gewechselt });
   }
+  // Ohne Leiste auf dieser Seite hält sie selbst das Licht aktuell: Die laufende Bahn wechselt mit
+  useLicht(heute, jetzt);
   if (!heute) return null;
 
   const zeitTag = naechstes ? (naechstes.morgen ? morgen : heute) : undefined;
@@ -90,9 +110,9 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, tabSymbole }:
       ? fuelle(texte.naechstesMorgen, { name: texte.namen[naechstes.gebet] })
       : texte.namen[naechstes.gebet]
     : '–';
-  const naechsteZeit = fuelle(texte.uhr, { zeit: naechstes && zeitTag ? zeitTag[naechstes.gebet] : ZEIT_PLATZHALTER });
+  const naechsteZeit = naechstes && zeitTag ? zeitTag[naechstes.gebet] : ZEIT_PLATZHALTER;
   const verbleibt = naechstes ? restzeitText(naechstes.restMs, { stunden: texte.restStunden, minuten: texte.restMinuten }) : '–';
-  // Ohne alleHref zeigt der Tagesbogen keinen Link; das Pflichtfeld bleibt leer.
+  // Ohne alleHref zeigt der Tagesbogen keinen Link; das Pflichtfeld bleibt leer. Das Datum steht groß auf dem Blatt darüber.
   const bogenTexte: TagesbogenTexte = {
     titel: texte.bogenTitel,
     beschreibung: texte.bogenBeschreibung,
@@ -100,126 +120,154 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, tabSymbole }:
     listeHeute: texte.listeHeute,
     alle: '',
     locale: texte.bogenLocale,
-    tageszeilen: texte.tageszeilen,
   };
+  // „Mi., 23. Dez. · 14. Radschab 1448 AH“: Das Kalenderblatt zeigt beide Zählungen untereinander
+  const [datumText = '', hijriText = ''] = (texte.tageszeilen?.[heute.datum] ?? '').split(' · ');
+
+  const stand = texte.stand ? (
+    <span className="inline-flex items-center gap-1.5 text-18 font-bold">
+      <Info aria-hidden className="size-5 shrink-0" />
+      {texte.stand}
+    </span>
+  ) : null;
 
   return (
     <>
-      <section
-        aria-labelledby="gz-naechstes"
-        className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-lg bg-gruen-950 p-5 text-weiss md:p-8"
+      <Tagesbahnen
+        bemessung={tage.find((t) => t.datum === referenz) ?? heute}
+        zeiten={heute}
+        minute={jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null}
+        namen={texte.namen}
+        arabisch={texte.arabisch}
+        muster={muster}
       >
-        {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
-            Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
-        <div
-          key={naechstesSchluessel(wechsel, gewechselt)}
-          className={klassen(
-            'flex min-w-0 flex-col gap-1 lg:w-full lg:flex-row lg:items-end lg:justify-between lg:gap-8',
-            gewechselt && 'blendet-ein',
-          )}
-          style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
-        >
-          <h2 id="gz-naechstes" className="flex flex-col items-start gap-1">
-            <span className="inline-flex items-center gap-2 font-text text-16 font-bold text-gruen-100">
-              <Achtstern size={16} />
-              {texte.naechstesTag}
-            </span>{' '}
-            <span className="block font-display text-display-2 text-weiss">{naechstesName}</span>
-          </h2>
-          {/* Ab lg steht die Zeit rechts neben dem Namen: die dunkle Fläche trägt eine Zeile statt eines leeren Viertels */}
-          <div className="flex flex-col gap-1 lg:items-end">
+        <section aria-labelledby="gz-naechstes" className="px-4 pt-6 pb-8 md:px-8 lg:px-(--innen) lg:pt-0 lg:pb-0">
+          {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
+              Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
+          <div
+            key={naechstesSchluessel(wechsel, gewechselt)}
+            className={klassen('@container flex min-w-0 flex-col gap-4 max-lg:max-w-[34rem]', gewechselt && 'blendet-ein')}
+            style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
+          >
+            <h2 id="gz-naechstes" className="flex flex-col items-start gap-1">
+              <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
+              <span className="block text-display-2 leading-none font-bold">{naechstesName}</span>
+            </h2>
             {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
-            <span
-              data-muster={fuelle(texte.uhr, { zeit: ZEIT_BREITE })}
-              className="breite-nach-muster text-48 font-bold tabular-nums md:text-anzeige-64"
-            >
-              <span>{naechsteZeit}</span>
-            </span>
-            <span className="text-20 font-bold">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
+            <p className="my-2 uhr-mass">
+              <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
+                <span>{naechsteZeit}</span>
+              </span>
+            </p>
+            <p className="flex flex-col gap-x-6 gap-y-1 xl:flex-row xl:items-baseline xl:justify-between">
+              <span className="zeit text-24 leading-tight md:text-30">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
+              {stand}
+            </p>
           </div>
-        </div>
-      </section>
-      <GebetszeitenTabs
-        ansichtAria={texte.ansichtAria}
-        labels={texte.tabs}
-        symbole={tabSymbole}
-        panels={{
-          heute: (
-            // Unter lg steht die Tafel vor dem Bogen; ab lg liegt der Bogen links (zwei Spalten), die Tafel rechts
-            <div className="grid items-start gap-6 lg:grid-cols-3 lg:items-stretch">
-              <HeuteTafel heute={heute} naechstes={naechstes} texte={texte} gewechselt={gewechselt} />
-              <TagesbogenLive ruhig tage={tage} referenz={referenz} texte={bogenTexte} className="lg:order-first lg:col-span-2" />
-            </div>
-          ),
-          ort: panels.ort,
-          monat: panels.monat,
-          qibla: panels.qibla,
-          einstellungen: panels.einstellungen,
-        }}
-      />
+        </section>
+      </Tagesbahnen>
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt-klein md:px-8">
+        <GebetszeitenTabs
+          ansichtAria={texte.ansichtAria}
+          labels={texte.tabs}
+          panels={{
+            heute: (
+              <div className="grid items-stretch gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+                <div className="flex min-w-0 flex-col gap-4">
+                  {stand}
+                  <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
+                </div>
+                {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Kobalt (Farben über die Tokens) */}
+                <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-kobalt px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
+                  {blattMuster}
+                  <p className="flex min-h-[5.5rem] flex-col gap-2">
+                    <span className="text-20 font-bold md:text-24">{datumText}</span>
+                    <span className="font-display text-display-2 font-bold text-balance text-gold">{hijriText}</span>
+                  </p>
+                  <TagesbogenLive ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_KOBALT} />
+                </div>
+              </div>
+            ),
+            ort: panels.ort,
+            monat: panels.monat,
+            qibla: panels.qibla,
+            einstellungen: panels.einstellungen,
+          }}
+        />
+        {nachReitern}
+      </div>
     </>
   );
 }
 
 /**
- * Die sechs Tageszeiten als Tafel (Tab Heute, alle Breiten): eine Liste mit Trennlinien. Das nächste Gebet ist
- * hervorgehoben und trägt die Kennung; Gebete vor dem nächsten sind grau. Die Hervorhebung wandert nur nach einem
- * echten Wechsel (`gewechselt`), beim ersten Setzen sofort.
+ * Die sechs Tageszeiten als große Zeilen (Reiter „Heute“): vorn die Uhrzeit, ihre Strichstärke zeigt die Nähe. Das nächste
+ * Gebet liegt als Band im Licht seiner Zeit und trägt die Kennung, Vergangenes ist licht mit Häkchen. Unter lg sind die
+ * Zeilen selbst die Tagesbahnen: Jede liegt im Licht ihrer Zeit und erlischt, wenn sie vorbei ist. Die Hervorhebung
+ * wandert nur nach einem echten Wechsel (`gewechselt`), beim ersten Setzen sofort.
  */
 function HeuteTafel({
   heute,
   naechstes,
+  jetzt,
   texte,
   gewechselt,
 }: {
   heute: GebetszeitTag;
   naechstes: NaechstesGebet | null;
+  jetzt: Date | null;
   texte: GebetszeitenSeiteTexte;
   gewechselt: boolean;
 }) {
   return (
-    <ul
-      aria-label={texte.listeHeute}
-      className="divide-y divide-linie overflow-hidden rounded-lg border border-linie bg-weiss shadow-s1 lg:flex lg:flex-col"
-    >
+    <ul aria-label={texte.listeHeute} className="border-tinte lg:border-b-2">
       {GEBETE.map((g) => {
         const ist = naechstes !== null && !naechstes.morgen && naechstes.gebet === g;
-        const vergangen = naechstes !== null && (naechstes.morgen || GEBETE.indexOf(g) < GEBETE.indexOf(naechstes.gebet));
-        const Icon = GEBET_ZEICHEN[g];
+        const bis = jetzt ? (zeitpunkt(heute.datum, heute[g]).getTime() - jetzt.getTime()) / 60_000 : null;
+        const vergangen = bis !== null && bis <= 0;
+        const Icon = vergangen ? Check : GEBET_ZEICHEN[g];
+        const gewicht = bis === null ? 600 : vergangen ? 400 : ist ? 900 : gewichtNachNaehe(bis);
         return (
           <li
             key={g}
             data-gebet={g}
+            data-licht={g}
             aria-current={ist ? 'time' : undefined}
             className={klassen(
-              'flex min-h-18 items-center gap-4 px-4 py-3 md:px-6 lg:flex-1',
-              ist && 'bg-gruen-50',
+              'relative grid min-h-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-5 border-tinte py-3 max-lg:-mx-4 max-lg:px-4 md:min-h-28 md:gap-x-8 md:max-lg:-mx-8 md:max-lg:px-8 lg:border-t-2',
+              vergangen
+                ? 'text-tinte-3 max-lg:border-t-2'
+                : 'max-lg:bg-linear-to-r max-lg:from-licht-1 max-lg:to-licht-2 max-lg:text-licht-text',
+              ist && 'text-licht-text lg:-mx-6 lg:bg-licht-1 lg:px-6',
               gewechselt && 'transition-colors duration-(--dauer-wechsel)',
             )}
           >
-            <Icon aria-hidden className={klassen('size-6 shrink-0', vergangen ? 'text-tinte-3' : 'text-gruen-700')} />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h3 className="font-text text-20 leading-snug font-bold">{texte.namen[g]}</h3>
+            {ist ? <span aria-hidden className="absolute inset-y-0 left-0 w-2 bg-licht-knopf" /> : null}
+            <span className="zeit text-[2.75rem] leading-none md:text-[clamp(3.5rem,4.6vw,4.25rem)]" style={{ fontWeight: gewicht }}>
+              {heute[g]}
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-3">
+                <h3 className="text-24 leading-tight md:text-30" style={{ fontWeight: gewicht }}>
+                  {texte.namen[g]}
+                </h3>
                 {g === 'gunes' ? (
-                  <span className="inline-flex rounded-pill bg-info-toenung px-2.5 py-0.5 text-16 font-bold text-info">
-                    {texte.badgeInfo}
-                  </span>
+                  <span className="rounded-pill border-2 border-current px-2 text-16 leading-snug font-bold">{texte.badgeInfo}</span>
                 ) : null}
               </div>
               {ist ? (
-                <span className="inline-flex min-h-6 items-center gap-1.5 text-16 font-bold text-gruen-800">
-                  <Achtstern size={16} className="shrink-0" />
+                <span className="inline-flex items-center gap-1.5 text-18 leading-snug font-bold">
+                  <Achtstern size={18} className="shrink-0" />
                   {texte.naechstesTag}
                 </span>
               ) : (
-                <span className="min-h-6 text-16 text-tinte-2">{texte.beschreibungen[g]}</span>
+                <span className={klassen('text-18 leading-snug', !vergangen && 'text-tinte-2 max-lg:text-licht-text-2')}>
+                  {texte.beschreibungen[g]}
+                </span>
               )}
             </div>
-            <span className={klassen('shrink-0 text-30 font-bold tabular-nums', vergangen ? 'text-tinte-3' : 'text-gruen-800')}>
-              {heute[g]}
-            </span>
+            <Icon aria-hidden className="size-7 shrink-0 md:size-8" />
           </li>
         );
       })}

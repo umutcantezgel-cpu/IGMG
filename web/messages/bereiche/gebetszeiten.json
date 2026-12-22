@@ -38,7 +38,18 @@
       "drucken": "Drucken",
       "methodeUnbekannt": "Die eingestellte Berechnungsmethode ist hier nicht einzeln aufgeführt.",
       "berechnetVorlaeufig": "berechnet (vorläufig)",
-      "vorlaeufig": "vorläufig"
+      "vorlaeufig": "vorläufig",
+      "jahr": {
+        "titel": "Das Jahr als ein Bild",
+        "text": "Jede Spalte ist ein Tag, oben und unten ist Mitternacht. Im Winter drängen sich die Zeiten um den Mittag, im Sommer rücken sie weit auseinander. Ziehen Sie über das Bild.",
+        "regler": "Tag im Jahr",
+        "marken": "Zu einem Tag springen",
+        "dauer": "Vom Aufgang bis Maghrib {std} Std. {min} Min.",
+        "heute": "Heute",
+        "kurz": "Kürzester Tag",
+        "lang": "Längster Tag",
+        "ramadan": "Beginn des Ramadan"
+      }
     },
     "gebetszeitenQibla": {
       "panel": "Qibla",
@@ -189,7 +200,18 @@
       "drucken": "Yazdır",
       "methodeUnbekannt": "Ayarlanan hesaplama yöntemi burada ayrıca gösterilmiyor.",
       "berechnetVorlaeufig": "hesaplanmış (geçici)",
-      "vorlaeufig": "geçici"
+      "vorlaeufig": "geçici",
+      "jahr": {
+        "titel": "Bir yıl, tek resim",
+        "text": "Her sütun bir gündür, üst ve alt kenar gece yarısıdır. Kışın vakitler öğle çevresinde sıkışır, yazın birbirinden uzaklaşır. Resmin üzerinde gezinin.",
+        "regler": "Yılın günü",
+        "marken": "Bir güne git",
+        "dauer": "Güneşten akşama {std} sa {min} dk",
+        "heute": "Bugün",
+        "kurz": "En kısa gün",
+        "lang": "En uzun gün",
+        "ramadan": "Ramazan başlangıcı"
+      }
     },
     "gebetszeitenQibla": {
       "panel": "Kıble",
@@ -340,7 +362,18 @@
       "drucken": "Print",
       "methodeUnbekannt": "The configured calculation method is not listed individually here.",
       "berechnetVorlaeufig": "calculated (provisional)",
-      "vorlaeufig": "provisional"
+      "vorlaeufig": "provisional",
+      "jahr": {
+        "titel": "A year in one picture",
+        "text": "Each column is a day, with midnight at the top and at the bottom. In winter the times crowd around noon, in summer they move far apart. Drag across the picture.",
+        "regler": "Day of the year",
+        "marken": "Jump to a day",
+        "dauer": "From sunrise to Maghrib {std} h {min} min",
+        "heute": "Today",
+        "kurz": "Shortest day",
+        "lang": "Longest day",
+        "ramadan": "Start of Ramadan"
+      }
     },
     "gebetszeitenQibla": {
       "panel": "Qibla",

@@ -16,15 +16,14 @@ export type QiblaKompassTexte = {
   fehlt: string;
 };
 
-/** Teilstriche: Himmelsrichtungen (N, O, S, W) im 2-px-Strich, Zwischenrichtungen kürzer und heller. */
-const HAUPT = [0, 90, 180, 270];
-const NEBEN = [45, 135, 225, 315];
+/** Teilstriche alle 15°; die vier Himmelsrichtungen sind lang und kräftig. */
+const STRICHE = Array.from({ length: 24 }, (_, i) => i * 15);
 
 /**
- * Zifferblatt der Qibla-Richtung (Sichtabnahme Z-04, G-2; gemeinsam für Tab „Qibla“ und „Mein Ort“): Kreis mit
- * Teilstrichen der vier Himmelsrichtungen im 2-px-Strich, „N“ oben, die Nadel endet in einem Achtstern als Zielmarke,
- * die Gradzahl steht im Kreis. `kurs` dreht das Blatt nach Norden (Kompass aktiv); `nadelWinkel` ist die gezeigte
- * Richtung der Nadel (Mein Ort lässt sie einmal von Norden zur Richtung drehen, B-21). Ohne Zustand, Server und Browser.
+ * Zifferblatt der Qibla-Richtung (Sichtabnahme Z-04, G-2; gemeinsam für Tab „Qibla“ und „Mein Ort“): ein Ring aus
+ * Teilstrichen, „N“ oben, die Gradzahl groß in der Mitte; der Zeiger läuft vom Rand der Zahl nach außen und endet im
+ * Achtstern als Zielmarke. `kurs` dreht das Blatt nach Norden (Kompass aktiv); `nadelWinkel` ist die gezeigte Richtung
+ * (Mein Ort lässt den Zeiger einmal von Norden zur Richtung drehen, B-21). Ohne Zustand, Server und Browser.
  */
 export function QiblaZifferblatt({
   nadelWinkel,
@@ -42,9 +41,9 @@ export function QiblaZifferblatt({
   grad: string;
   aria: string;
   kurs?: number | null;
-  /** Nadel dreht sanft zum neuen Winkel (Mein Ort, B-21) */
+  /** Zeiger dreht sanft zum neuen Winkel (Mein Ort, B-21) */
   nadelDreht?: boolean;
-  /** 224 statt 240 px (Mein Ort neben der Tabelle) */
+  /** Schmaler (Mein Ort neben der Tabelle) */
   klein?: boolean;
 }) {
   const drehung = kurs === null ? undefined : { transform: `rotate(${-kurs}deg)` };
@@ -52,40 +51,29 @@ export function QiblaZifferblatt({
     <div
       role="img"
       aria-label={aria}
-      className={klassen('relative shrink-0 overflow-hidden rounded-full border-2 border-rand bg-papier', klein ? 'size-56' : 'size-60')}
+      className={klassen(
+        'relative aspect-square w-full shrink-0 overflow-hidden rounded-full bg-weiss text-tinte',
+        klein ? 'max-w-72' : 'max-w-[26rem]',
+      )}
     >
       <div aria-hidden className="absolute inset-0 transition-transform duration-(--dauer-rueckmeldung)" style={drehung}>
-        <svg viewBox="0 0 240 240" className="absolute inset-0 size-full overflow-visible">
-          {HAUPT.map((w) => (
-            <line
-              key={w}
-              x1="120"
-              y1="6"
-              x2="120"
-              y2="20"
-              transform={`rotate(${w} 120 120)`}
-              vectorEffect="non-scaling-stroke"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="stroke-tinte-2"
-            />
-          ))}
-          {NEBEN.map((w) => (
+        <svg viewBox="0 0 240 240" className="absolute inset-0 size-full">
+          {STRICHE.map((w) => (
             <line
               key={w}
               x1="120"
               y1="8"
               x2="120"
-              y2="14"
+              y2={w % 90 === 0 ? 24 : w % 45 === 0 ? 18 : 13}
               transform={`rotate(${w} 120 120)`}
-              vectorEffect="non-scaling-stroke"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="stroke-rand"
+              strokeWidth={w % 90 === 0 ? 4 : 1.5}
+              className={w % 90 === 0 ? 'stroke-tinte' : 'stroke-tinte-3'}
             />
           ))}
+          <text x="120" y="46" textAnchor="middle" fontSize="20" fontWeight="700" className="fill-tinte font-display">
+            {nord}
+          </text>
         </svg>
-        <span className="absolute top-6 left-1/2 -translate-x-1/2 text-16 leading-none font-bold text-tinte">{nord}</span>
         <div
           className={klassen(
             'absolute inset-0',
@@ -93,14 +81,18 @@ export function QiblaZifferblatt({
           )}
           style={{ transform: `rotate(${nadelWinkel}deg)` }}
         >
-          <span className="absolute top-14 bottom-1/2 left-1/2 w-0.5 -translate-x-1/2 bg-gruen-700" />
-          <Achtstern viewBox="3.5 3.5 17 17" className="absolute top-6 left-1/2 size-8 -translate-x-1/2 text-gruen-700" />
+          <svg viewBox="0 0 240 240" className="absolute inset-0 size-full text-kobalt">
+            <line x1="120" y1="66" x2="120" y2="44" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+            <circle cx="120" cy="25" r="23" className="fill-weiss" />
+            <Achtstern x="98" y="3" width="44" height="44" viewBox="3.5 3.5 17 17" />
+          </svg>
         </div>
       </div>
-      <span aria-hidden className="absolute top-1/2 left-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-gruen-950" />
-      <span aria-hidden className="absolute bottom-7 left-1/2 -translate-x-1/2 text-20 leading-none font-bold text-gruen-800 tabular-nums">
-        {grad}
-      </span>
+      <svg aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
+        <text x="124" y="137" textAnchor="middle" fontSize={grad.length > 4 ? 34 : 46} fontWeight="800" className="fill-tinte font-display">
+          {grad}
+        </text>
+      </svg>
     </div>
   );
 }
@@ -108,7 +100,7 @@ export function QiblaZifferblatt({
 /**
  * Darstellung des Qibla-Kompasses ohne eigenen Zustand: Zifferblatt mit fester Richtung, Knopf, Hinweis und Status.
  * Der Server zeigt sie als Vorschau im Zustand „aus“ (ohne Browser-Code), der Kompass im Browser mit Zustand
- * (QiblaKompass). Beide nutzen dieselbe Darstellung, deshalb springt beim Wechsel nichts.
+ * (QiblaKompass), auf der Kobaltplatte des Tabs. Beide nutzen dieselbe Darstellung, deshalb springt beim Wechsel nichts.
  */
 export function QiblaKompassAnsicht({
   winkel,
@@ -139,7 +131,7 @@ export function QiblaKompassAnsicht({
   fehler?: ReactNode;
 }) {
   return (
-    <div className="flex w-full flex-col items-center gap-4">
+    <div className="flex w-full flex-col items-center gap-6">
       <QiblaZifferblatt nadelWinkel={winkel} kurs={kurs} nord={texte.dialNord} grad={texte.winkelKurz} aria={texte.dialAria} />
       {knopfZeigen ? (
         // Ohne onKnopf (Vorschau vom Server, bis der Kompass geladen ist) ist der Knopf gesperrt: Ein Druck in dieser
@@ -148,15 +140,15 @@ export function QiblaKompassAnsicht({
           type="button"
           onClick={onKnopf}
           disabled={knopfGesperrt || !onKnopf}
-          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill bg-weiss px-6 text-18 font-bold text-kobalt outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte disabled:cursor-wait disabled:opacity-60"
         >
           {symbol}
           <span>{knopfText}</span>
         </button>
       ) : null}
-      {hinweisZeigen ? <p className="max-w-text text-16 leading-normal text-tinte-2">{texte.hinweis}</p> : null}
+      {hinweisZeigen ? <p className="max-w-text text-18 leading-normal text-weiss">{texte.hinweis}</p> : null}
       {fehler}
-      <p role="status" className="min-h-12 max-w-text text-16 leading-normal text-tinte">
+      <p role="status" className="min-h-12 max-w-text text-18 leading-normal font-bold text-weiss">
         {statusText}
       </p>
     </div>

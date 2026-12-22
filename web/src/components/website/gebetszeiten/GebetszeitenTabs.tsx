@@ -10,8 +10,7 @@ const REIHENFOLGE: TabSchluessel[] = ['heute', 'ort', 'monat', 'qibla', 'einstel
 /**
  * Tab-Leiste der Gebetszeiten (design/PrayerTimes.dc.html, Blatt S02). Nach dem WAI-ARIA-Muster „Tabs“:
  * Pfeiltasten wechseln den Tab, Pos1 und Ende springen an Anfang und Ende. Alle Panels sind bereits im
- * HTML; die inaktiven tragen `hidden`. Texte, Symbole und Panels kommen als Props (K-12); die Symbole rendert der
- * Server, damit lucide nicht im Browser-Code liegt (H-L01, JS ≤ 180 kB gz).
+ * HTML; die inaktiven tragen `hidden`. Texte und Panels kommen als Props (K-12).
  *
  * Die Leiste ist immer einzeilig (Sichtabnahme Z-04, G-1; vorher brach sie auf 390 px in drei Zeilen um): Reicht der
  * Platz nicht, scrollt sie waagerecht mit Einrasten, ein Randverlauf zeigt, auf welcher Seite weitere Reiter liegen, und
@@ -20,12 +19,10 @@ const REIHENFOLGE: TabSchluessel[] = ['heute', 'ort', 'monat', 'qibla', 'einstel
 export function GebetszeitenTabs({
   ansichtAria,
   labels,
-  symbole,
   panels,
 }: {
   ansichtAria: string;
   labels: Record<TabSchluessel, string>;
-  symbole: Record<TabSchluessel, ReactNode>;
   panels: Record<TabSchluessel, ReactNode>;
 }) {
   const [aktiv, setAktiv] = useState<TabSchluessel>('heute');
@@ -67,7 +64,8 @@ export function GebetszeitenTabs({
     const erster = ersterLauf.current;
     ersterLauf.current = false;
     if (!el || !knopf || el.scrollWidth <= el.clientWidth) return;
-    const innen = 4;
+    // Etwas Luft, damit der Randverlauf den aktiven Reiter nicht trifft und der nächste noch hervorschaut
+    const innen = 64;
     const links = knopf.offsetLeft - innen;
     const rechts = knopf.offsetLeft + knopf.offsetWidth + innen - el.clientWidth;
     const ziel = links < el.scrollLeft ? links : rechts > el.scrollLeft ? rechts : null;
@@ -101,9 +99,10 @@ export function GebetszeitenTabs({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Rahmen und Fläche außen, damit der Randverlauf nur die Reiter erfasst; innen scrollt die Leiste (relative: MUSTER 4) */}
-      <div className="max-w-full self-start rounded-lg border border-linie bg-sand">
+    <div className="flex flex-col gap-10 md:gap-14">
+      {/* Große Wörter auf einer durchgehenden Linie; die Linie liegt außen, damit der Randverlauf nur die Reiter erfasst */}
+      <div className="relative max-w-full print:hidden">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-tinte" />
         <div
           ref={leiste}
           role="tablist"
@@ -111,7 +110,7 @@ export function GebetszeitenTabs({
           onKeyDown={tastatur}
           onScroll={pruefeRand}
           className={klassen(
-            'relative flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-1 overflow-x-auto overscroll-x-contain p-1',
+            'relative -mx-1 flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 md:gap-x-10',
             rand.links && rand.rechts ? 'mask-x-from-85%' : rand.rechts ? 'mask-r-from-85%' : rand.links ? 'mask-l-from-85%' : undefined,
           )}
         >
@@ -131,13 +130,12 @@ export function GebetszeitenTabs({
                 tabIndex={on ? 0 : -1}
                 onClick={() => zeige(s)}
                 className={klassen(
-                  'relative inline-flex min-h-12 shrink-0 druck cursor-pointer snap-start items-center gap-2 rounded-md px-4.5 text-18 font-bold whitespace-nowrap transition duration-(--dauer-rueckmeldung)',
-                  on ? 'bg-weiss text-gruen-800 shadow-s1' : 'text-tinte hover:text-gruen-800',
+                  'relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
+                  on ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
                 )}
               >
-                {symbole[s]}
-                <span>{labels[s]}</span>
-                {on ? <span aria-hidden className="absolute inset-x-3.5 bottom-1 h-0.75 rounded-sm bg-gruen-700" /> : null}
+                {labels[s]}
+                {on ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-2 bg-kobalt" /> : null}
               </button>
             );
           })}

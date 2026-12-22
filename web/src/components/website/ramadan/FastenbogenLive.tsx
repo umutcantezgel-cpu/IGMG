@@ -14,6 +14,8 @@ import { useNachRuhe } from '@/lib/zeit/useNachRuhe';
  * (`linie-zeichnet`, erst nach der Hydrierung zur Ruhe), dann tritt der Achtstern als Marke hervor. Reduzierte
  * Bewegung: Endzustand sofort. Keine Restzeit, keine hochzählenden Zahlen – nur die Uhrzeiten als Text.
  * `vorschau`: außerhalb des Ramadan statisch (kein Fortschritt). Texte mit einfachen Platzhaltern {imsak}/{iftar}.
+ * `gross` (Seite /ramadan, ADR 0055): das Paar aus Morgen und Abend über die ganze Breite – links Imsak im Licht der
+ * Dämmerung, rechts Iftar im Licht des Abends, beide Uhrzeiten riesig, der Bogen spannt sich darüber.
  * Startseite (H-B09): `className` für das Raster, `children` am Ende der Karte (Link zur Ramadan-Seite, Vorschau-Hinweis).
  */
 export type FastenTag = { datum: string; imsak: string; aksam: string };
@@ -54,6 +56,10 @@ export function FastenbogenLive({
   referenz,
   vorschau = false,
   texte,
+  gross = false,
+  stand,
+  kante,
+  muster,
   className,
   children,
 }: {
@@ -61,6 +67,13 @@ export function FastenbogenLive({
   referenz: string;
   vorschau?: boolean;
   texte: FastenbogenTexte;
+  gross?: boolean;
+  /** Stand der Zeiten („berechnet (vorläufig)“), nur mit `gross` */
+  stand?: ReactNode;
+  /** Farbe der Fliesenkante darüber: Beide Hälften wachsen aus ihr heraus, der Titel steht auf einer Fläche (nur mit `gross`) */
+  kante?: string;
+  /** Fliesen der beiden Hälften, auf dem Server gerechnet, nur mit `gross` */
+  muster?: { imsak: ReactNode; aksam: ReactNode };
   className?: string;
   children?: ReactNode;
 }) {
@@ -87,6 +100,102 @@ export function FastenbogenLive({
         : zustand === 'nach'
           ? ersetze(texte.nachIftar, { ...werte, imsak: morgen?.imsak ?? tag.imsak })
           : '';
+
+  if (gross) {
+    // Bogen in Prozent der Fläche: gleiche Rechnung wie oben, über die volle Breite gespannt
+    const marke =
+      anteil !== null && anteil > 0 && anteil < 1
+        ? { x: 50 - 49 * Math.cos(Math.PI * anteil), y: 100 - 92 * Math.sin(Math.PI * anteil) }
+        : null;
+    const pfad = (x: number, y: number) => `M1 100 A49 92 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+    return (
+      <figure className={klassen('relative isolate overflow-clip text-weiss', className)}>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 grid grid-cols-2">
+          <div data-licht="imsak" className="relative buehne-himmel">
+            {muster?.imsak}
+          </div>
+          <div data-licht="aksam" className="relative buehne-himmel">
+            {muster?.aksam}
+          </div>
+          {kante ? <span className="absolute inset-x-0 top-0 h-36 mask-b-from-45% md:h-44" style={{ background: kante }} /> : null}
+        </div>
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col px-4 pt-8 pb-28 md:px-8 md:pt-12 md:pb-40">
+          <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <span className="font-display text-24 leading-tight font-bold md:text-30">{texte.titel}</span>
+            <span className="text-18 font-bold md:text-20">{werte.datum}</span>
+          </figcaption>
+          <div role="img" aria-label={ersetze(texte.label, werte)} className="relative mt-8 mb-5 h-24 md:h-44">
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="absolute inset-0 size-full overflow-visible"
+            >
+              <path
+                d={pfad(99, 100)}
+                fill="none"
+                className="stroke-weiss"
+                strokeWidth={vorschau ? 5 : 3}
+                strokeDasharray={vorschau ? undefined : '1 9'}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              {anteil !== null && anteil > 0 ? (
+                <path
+                  d={marke ? pfad(marke.x, marke.y) : pfad(99, 100)}
+                  fill="none"
+                  className="blendet-ein stroke-gold"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : null}
+            </svg>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-[1%] size-5 -translate-x-1/2 translate-y-1/2 rounded-pill bg-weiss"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute right-[1%] bottom-0 size-5 translate-x-1/2 translate-y-1/2 rounded-pill bg-weiss"
+            />
+            {marke ? (
+              <span
+                aria-hidden="true"
+                className="marke-tritt-hervor absolute -translate-1/2 text-gold"
+                style={{ left: `${marke.x.toFixed(2)}%`, top: `${marke.y.toFixed(2)}%` }}
+              >
+                <Achtstern size={56} />
+              </span>
+            ) : null}
+          </div>
+          <dl className="grid grid-cols-2 gap-x-6 md:gap-x-16">
+            <div className="@container flex min-w-0 flex-col gap-3 md:gap-5">
+              <dt className="text-18 font-bold md:text-24">{texte.imsak}</dt>
+              <dd className="uhr-mass">{tag.imsak}</dd>
+            </div>
+            <div className="@container flex min-w-0 flex-col items-end gap-3 text-right md:gap-5">
+              <dt className="text-18 font-bold md:text-24">{texte.iftar}</dt>
+              <dd className="uhr-mass">{tag.aksam}</dd>
+            </div>
+          </dl>
+          <div className="mt-6 grid gap-x-16 gap-y-3 md:mt-9 md:grid-cols-2 md:items-start">
+            {/* Die Beschreibung erklärt den Fortschritt des Tages – ohne laufenden Fastentag gibt es keinen */}
+            {vorschau ? null : <p className="max-w-text text-18">{texte.beschreibung}</p>}
+            <div className="flex flex-col gap-1 md:col-start-2 md:items-end md:text-right">
+              {stand}
+              {vorschau ? null : (
+                <p role="status" className="min-h-8 zeit text-24 leading-snug">
+                  {status}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+        {children}
+      </figure>
+    );
+  }
 
   return (
     <figure className={klassen('flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6', className)}>

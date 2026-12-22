@@ -25,7 +25,7 @@ const tage: GebetszeitTag[] = [
 const namen = { imsak: 'Imsak', gunes: 'Güneş', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
 const texte: GebetszeitenSeiteTexte = {
   naechstesMorgen: '{name} (morgen)',
-  uhr: '{zeit} Uhr',
+  stand: 'berechnet (vorläufig)',
   verbleibt: 'verbleibt: {zeit}',
   restStunden: '{stunden} Std. {minuten} Min.',
   restMinuten: '{minuten} Min.',
@@ -36,30 +36,32 @@ const texte: GebetszeitenSeiteTexte = {
   bogenBeschreibung: 'Beschreibung',
   bogenLocale: 'de-DE',
   namen,
+  arabisch: namen,
   beschreibungen: namen,
   ansichtAria: 'Ansicht',
   tabs: { heute: 'Heute', ort: 'Ort', monat: 'Monat', qibla: 'Qibla', einstellungen: 'Einstellungen' },
 };
 
 /** Markup der Seite mit der Browserzeit `jetzt` (null = statisches HTML bzw. Hydrierung). */
-function markup(jetzt: Date | null, uhr = texte.uhr) {
+function markup(jetzt: Date | null) {
   zustand.jetzt = jetzt;
   return renderToStaticMarkup(
     <GebetszeitenSeite
       tage={tage}
       referenz="2026-10-11"
-      texte={{ ...texte, uhr }}
+      texte={texte}
       panels={{ ort: null, monat: null, qibla: null, einstellungen: null }}
-      tabSymbole={{ heute: null, ort: null, monat: null, qibla: null, einstellungen: null }}
     />,
   );
 }
 
 /** Der Bereich „nächstes Gebet“ (bis zum Ende der Section). */
 const bereich = (html: string) => html.slice(html.indexOf('<section aria-labelledby="gz-naechstes"'), html.indexOf('</section>') + 10);
-/** Feld der großen Uhrzeit: Breitenmuster und sichtbarer Text. */
+/** Feld der großen Uhrzeit (`uhr-mass`): Breitenmuster und sichtbarer Text. */
 const feld = (html: string) =>
-  /<span data-muster="([^"]*)" class="breite-nach-muster text-48[^"]*"><span>([^<]*)<\/span><\/span>/.exec(bereich(html));
+  /<p class="[^"]*uhr-mass[^"]*"><span data-muster="([^"]*)" class="breite-nach-muster"><span>([^<]*)<\/span><\/span><\/p>/.exec(
+    bereich(html),
+  );
 const uhrzeit = (html: string) => feld(html)?.[2];
 
 describe('Nächstes Gebet: Platzhalter in der Größe der Uhrzeit (Z-08)', () => {
@@ -67,12 +69,12 @@ describe('Nächstes Gebet: Platzhalter in der Größe der Uhrzeit (Z-08)', () =>
   const nachher = markup(zeitpunkt('2026-10-11', '15:00'));
 
   it('statisches HTML: Platzhalter statt einer Uhrzeit, im Format der Zeit', () => {
-    expect(uhrzeit(vorher)).toBe(`${ZEIT_PLATZHALTER} Uhr`);
+    expect(uhrzeit(vorher)).toBe(ZEIT_PLATZHALTER);
     expect(uhrzeit(vorher)).not.toMatch(/\d/);
   });
 
   it('das Feld ist so breit wie jede Uhrzeit: Muster in Ziffern, keine gültige Uhrzeit, vor und nach der Hydrierung gleich', () => {
-    expect(feld(vorher)?.[1]).toBe(`${ZEIT_BREITE} Uhr`);
+    expect(feld(vorher)?.[1]).toBe(ZEIT_BREITE);
     expect(feld(nachher)?.[1]).toBe(feld(vorher)?.[1]);
     expect(ZEIT_BREITE).toMatch(/^\d\d:\d\d$/);
     expect(Number(ZEIT_BREITE.slice(0, 2))).toBeGreaterThan(23);
@@ -80,7 +82,7 @@ describe('Nächstes Gebet: Platzhalter in der Größe der Uhrzeit (Z-08)', () =>
   });
 
   it('nach der Hydrierung: die Zeit des nächsten Gebets, gleich viele Zeichen wie der Platzhalter', () => {
-    expect(uhrzeit(nachher)).toBe('16:22 Uhr');
+    expect(uhrzeit(nachher)).toBe('16:22');
     expect(uhrzeit(nachher)!.replace(/\d/g, '–')).toBe(uhrzeit(vorher));
   });
 
@@ -90,9 +92,29 @@ describe('Nächstes Gebet: Platzhalter in der Größe der Uhrzeit (Z-08)', () =>
     expect(bereich(nachher)).not.toContain('blendet-ein');
   });
 
-  it('Sprachen ohne „Uhr“ (tr, en): nur der Platzhalter', () => {
-    expect(uhrzeit(markup(null, '{zeit}'))).toBe(ZEIT_PLATZHALTER);
-    expect(uhrzeit(markup(zeitpunkt('2026-10-11', '15:00'), '{zeit}'))).toBe('16:22');
+  it('der Stand „berechnet (vorläufig)“ steht im selben Bereich wie die Uhrzeit, vor und nach der Hydrierung', () => {
+    expect(bereich(vorher)).toContain(texte.stand);
+    expect(bereich(nachher)).toContain(texte.stand);
+  });
+});
+
+describe('Tagesbahnen (ADR 0055, Muster 13)', () => {
+  const vorher = markup(null);
+  const nachher = markup(zeitpunkt('2026-10-11', '15:00'));
+  const spalten = (html: string) => /--spalten:([^;"]*)/.exec(html)?.[1];
+
+  it('Breiten folgen der echten Dauer: sechs Abschnitte, zusammen 24 Stunden, vor und nach der Hydrierung gleich', () => {
+    const fr = [...(spalten(vorher) ?? '').matchAll(/(\d+)fr/g)].map((m) => Number(m[1]));
+    expect(fr).toEqual([97, 342, 178, 156, 90, 577]);
+    expect(fr.reduce((a, b) => a + b, 0)).toBe(1440);
+    expect(spalten(nachher)).toBe(spalten(vorher));
+  });
+
+  it('die Bahnen sind ein Bild; die Zeiten stehen als Liste mit genau einer aktuellen Zeile', () => {
+    const aktuell = (html: string) => [...html.matchAll(/data-gebet="(\w+)"[^>]*aria-current="time"/g)].map((m) => m[1]);
+    expect(aktuell(vorher)).toEqual([]);
+    expect(aktuell(nachher)).toEqual(['ikindi']);
+    expect(nachher).toMatch(/<div aria-hidden="true"[^>]*><div data-licht="imsak"/);
   });
 });
 

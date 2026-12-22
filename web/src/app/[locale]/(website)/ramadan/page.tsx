@@ -1,23 +1,28 @@
 import { ArrowRight, Info, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
-import { datumMitJahr } from '@/components/website/gebetszeiten/zeiten';
-import { Stern8 } from '@/components/website/Icons';
+import { Zeitglasur } from '@/components/website/gebetszeiten/MonatsTabelle';
+import { datumMitJahr, wochentagKurz } from '@/components/website/gebetszeiten/zeiten';
 import { SternMarke } from '@/components/website/kalender/Marken';
 import { datumVon, LOCALE, tagTitel } from '@/components/website/kalender/MonatsKalender';
 import { UmraImRamadan } from '@/components/website/hadsch-umra/UmraImRamadan';
+import { Fliese } from '@/components/website/ornament/Fliese';
+import { Himmel } from '@/components/website/ornament/Himmel';
 import { PageHeader } from '@/components/website/PageHeader';
 import { FastenbogenLive } from '@/components/website/ramadan/FastenbogenLive';
 import { RamadanBegleiter } from '@/components/website/ramadan/RamadanBegleiter';
+import { Ramadanrosette } from '@/components/website/ramadan/Ramadanrosette';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
+import { GEBETE } from '@/lib/gebetszeiten/typen';
 import { datumLang, datumOhneWochentag } from '@/lib/i18n/format';
-import { monateVonBis, ramadanUm } from '@/lib/kalender/ramadan';
+import { monateVonBis, ramadanUm, tageVonBis } from '@/lib/kalender/ramadan';
 import { tagPlus } from '@/lib/kalender/raster';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
@@ -27,11 +32,35 @@ import { ladeBesondereTage } from '@/server/queries/kalender';
 
 export const ensureStatic = 'navigation';
 
-const TEXTLINK = 'inline-flex min-h-12 items-center gap-2 font-bold text-gruen-700 underline underline-offset-4';
+const TEXTLINK =
+  'inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
+/** Nachtblau zwischen Morgen und Abend: Farbe der Fliesenkante, aus der beide Hälften des Fastenbogens herauswachsen */
+const NACHTKANTE = 'color-mix(in oklab, var(--color-kobalt) 46%, black)';
+const MUSTER = 'top-auto h-24 md:h-36 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden';
+/** Spaltennamen stehen am Telefon senkrecht, damit alle Spalten ins Bild passen. */
+const SENKRECHT = 'inline-block max-md:rotate-180 max-md:leading-none max-md:[writing-mode:vertical-rl]';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.ramadan');
   return metadatenFuer({ pfad: '/ramadan', titel: t('titel'), beschreibung: t('beschreibung') });
+}
+
+/**
+ * Zum Weiterlesen, in beiden Zweigen: Zakat trägt den längsten Text und steht vorn, Begleitheft und Umra daneben; ohne
+ * Wissensthema teilen sich beide die Breite.
+ */
+function Begleitung({ sprache, className }: { sprache: Locale; className?: string }) {
+  return (
+    <div className={cn('bg-sand print:hidden', className)}>
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <WissenErklaerung slug="zakat-fitra-qurban" className="md:[&_h2]:text-display-2" />
+        <div className="grid gap-12 lg:only:col-span-full lg:only:grid-cols-2">
+          <RamadanBegleiter sprache={sprache} />
+          <UmraImRamadan />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -40,16 +69,19 @@ export async function generateMetadata(): Promise<Metadata> {
  * besonderen Tagen; zu Teravih, Fitre und gemeinsamem Iftar je ein neutraler Satz (die Gemeinde gibt Zeit, Betrag und
  * Termine vor dem Ramadan bekannt – keine Platzhalter „[…]“, keine erfundenen Angaben). Außerhalb des Ramadan ein Hinweis ohne Countdown
  * („beginnt voraussichtlich am …“) und – mit Schalter `ramadan_vorschau` – die Imsakiye als Vorschau. In beiden Zweigen der
- * Ramadan-Begleiter der IGMG; beim Fitre-Abschnitt die Erklärung zu Zakat, Fitra und Kurban (Plan Marktstart P7).
+ * Ramadan-Begleiter der IGMG und die Erklärung zu Zakat, Fitra und Kurban (Plan Marktstart P7).
+ * Aufbau (ADR 0055): der Monat als Rosette aus 30 Fliesen, Imsak und Iftar als Paar aus Morgen und Abend, die Imsakiye als
+ * Rolle mit stehendem Kopf, dann als Bruch die Nächte in großen Fliesen auf Tiefgrün und die Angaben der Gemeinde.
  */
 export default async function RamadanSeite() {
   const sprache = (await getLocale()) as Locale;
   const locale = LOCALE[sprache];
-  const [t, tk, tl, tkal, heute, vorschauAn] = await Promise.all([
+  const [t, tk, tl, tkal, tg, heute, vorschauAn] = await Promise.all([
     getTranslations('ramadan'),
     getTranslations('kopf'),
     getTranslations('leiste'),
     getTranslations('kalender'),
+    getTranslations('gebetszeiten'),
     heuteBerlin(),
     funktionAn('ramadan_vorschau'),
   ]);
@@ -61,9 +93,7 @@ export default async function RamadanSeite() {
     return (
       <Seitenrahmen bereich="islam" seite="ramadan" sprachZiel="/ramadan" pfad={pfad}>
         <PageHeader kennung={t('kennung')} titel={t('titelOhneJahr')} untertitel={t('untertitel')} />
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
-          <RamadanBegleiter sprache={sprache} className="max-w-text" />
-        </div>
+        <Begleitung sprache={sprache} className="mt-abschnitt-klein" />
       </Seitenrahmen>
     );
   }
@@ -80,6 +110,14 @@ export default async function RamadanSeite() {
   );
   const tagNr = laeuft ? tage.findIndex((d) => d.datum === heute.datum) + 1 : 0;
   const tv = (k: string) => tkal(k);
+  // Tage des Monats aus dem Kalender (29 oder 30), auch wenn die Zeiten noch nicht gezeigt werden
+  const anzahl = tageVonBis(zeitraum.von, zeitraum.bis).length;
+  const kadirNr = kadir ? tageVonBis(zeitraum.von, zeitraum.bis).indexOf(kadir.datum) + 1 : 0;
+  const naechte = besondere.filter((b) => b.datum >= tagPlus(zeitraum.von, -30) && b.datum <= tagPlus(zeitraum.bis, 3));
+  const kurz = (datum: string) =>
+    new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(datumVon(datum));
+  const monatKurz = (datum: string) =>
+    new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(datumVon(datum)).replace('.', '');
   const bogenTage = laeuft ? tage : tage.slice(0, 1);
   const bogenTexte = {
     titel: laeuft ? t('bogen.titel') : t('bogen.titelVorschau'),
@@ -95,177 +133,169 @@ export default async function RamadanSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="ramadan" sprachZiel="/ramadan" pfad={pfad}>
-      <PageHeader kennung={t('kennung')} titel={titel} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
-        <section aria-labelledby="ramadan-stand" className="flex flex-col gap-2 rounded-lg bg-sand p-6 md:p-8">
-          <h2 id="ramadan-stand" className="text-24 text-pretty">
-            {laeuft && tagNr > 0
-              ? t('laeuft', { tag: tagNr })
-              : t('beginntVoraussichtlich', { jahr, datum: datumOhneWochentag(datumVon(zeitraum.von), sprache) })}
-          </h2>
-          {laeuft ? null : <p>{t('endetVoraussichtlich', { datum: datumOhneWochentag(datumVon(zeitraum.bis), sprache) })}</p>}
-          <p className="inline-flex items-start gap-2 text-16 font-bold text-warnung">
-            <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-            {t('vorlaeufig')}
-          </p>
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start print:hidden">
-          <div className="flex flex-col gap-6">
-            {bogenTage.length ? (
-              <FastenbogenLive
-                tage={bogenTage.map((d) => ({ datum: d.datum, imsak: d.imsak, aksam: d.aksam }))}
-                referenz={laeuft ? heute.datum : bogenTage[0].datum}
-                vorschau={!laeuft}
-                texte={bogenTexte}
-              />
-            ) : null}
-            <section aria-labelledby="ramadan-gemeinde" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6">
-              <h2 id="ramadan-gemeinde" className="flex items-center gap-2.5 font-text text-20 font-bold tracking-normal">
-                <Stern8 aria-hidden className="size-4 shrink-0 text-gruen-700" />
-                {t('gemeinde.titel')}
+      {/* Am Telefon steht der Text auf dem reinen Verlauf, die Fliesenwand beginnt erst hinter der Rosette */}
+      <div className="max-lg:[&_.himmel-raster]:top-auto max-lg:[&_.himmel-raster]:h-[27rem] max-lg:[&_.himmel-raster]:mask-t-from-50% md:max-lg:[&_.himmel-raster]:h-[38rem]">
+        <PageHeader
+          kennung={t('kennung')}
+          titel={titel}
+          untertitel={t('untertitel')}
+          kante={bogenTage.length ? NACHTKANTE : undefined}
+          kinder={
+            <section aria-labelledby="ramadan-stand" className="mt-2 flex flex-col gap-2 border-t-2 border-licht-text pt-5">
+              <h2 id="ramadan-stand" className="text-24 leading-tight font-bold text-balance md:text-30">
+                {laeuft && tagNr > 0
+                  ? t('laeuft', { tag: tagNr })
+                  : t('beginntVoraussichtlich', { jahr, datum: datumOhneWochentag(datumVon(zeitraum.von), sprache) })}
               </h2>
-              <dl className="flex flex-col gap-3">
-                {(['teravih', 'fitre', 'iftar'] as const).map((k) => (
-                  <div key={k} className="flex flex-col">
-                    <dt className="font-bold">{t(`gemeinde.${k}Titel`)}</dt>
-                    <dd className="text-tinte-2">{t(`gemeinde.${k}`)}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link href="/spenden" className={TEXTLINK}>
-                {t('gemeinde.spendenLink')}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
+              {laeuft ? null : (
+                <p className="text-18 md:text-20">
+                  {t('endetVoraussichtlich', { datum: datumOhneWochentag(datumVon(zeitraum.bis), sprache) })}
+                </p>
+              )}
+              <p className="inline-flex items-start gap-2 text-18 font-bold">
+                <Info aria-hidden className="mt-1 size-5 shrink-0" />
+                {t('vorlaeufig')}
+              </p>
             </section>
-            <WissenErklaerung slug="zakat-fitra-qurban" />
-            <UmraImRamadan />
-          </div>
-          <div className="flex flex-col gap-6">
-            <section aria-labelledby="ramadan-naechte" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6">
-              <h2 id="ramadan-naechte" className="flex items-center gap-2.5 font-text text-20 font-bold tracking-normal">
-                <Stern8 aria-hidden className="size-4 shrink-0 text-gruen-700" />
-                {t('naechte.titel')}
-              </h2>
-              <ul className="flex flex-col gap-3">
-                {besondere
-                  .filter((b) => b.datum >= tagPlus(zeitraum.von, -30) && b.datum <= tagPlus(zeitraum.bis, 3))
-                  .map((b) => (
-                    <li key={b.id} className="flex gap-3">
-                      <SternMarke vorlaeufig={b.vorlaeufig} className="mt-0.5 size-6" />
-                      <div className="flex flex-col">
-                        <span className="font-bold">{tagTitel(b, sprache, tv)}</span>
-                        <span className="text-16 text-tinte-2">
-                          <time dateTime={b.datum}>{datumLang(datumVon(b.datum), sprache)}</time> · {hijriText(b.datum, locale)}
-                        </span>
-                        {b.art === 'kandil' ? <span className="text-16 text-tinte-2">{t('naechte.nacht')}</span> : null}
-                        {b.vorlaeufig ? (
-                          <span className="mt-1 self-start rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung">
-                            {tkal('vorlaeufig')}
-                          </span>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-              </ul>
-              <Link href="/kalender" className={TEXTLINK}>
-                {t('kalenderLink')}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
-            </section>
-            <RamadanBegleiter sprache={sprache} />
-          </div>
-        </div>
+          }
+          bild={<Ramadanrosette tage={anzahl} heute={tagNr} kadir={kadirNr} className="mx-auto h-auto w-full max-w-[34rem]" />}
+        />
+      </div>
 
+      {bogenTage.length ? (
+        <FastenbogenLive
+          gross
+          tage={bogenTage.map((d) => ({ datum: d.datum, imsak: d.imsak, aksam: d.aksam }))}
+          referenz={laeuft ? heute.datum : bogenTage[0].datum}
+          vorschau={!laeuft}
+          texte={bogenTexte}
+          kante={NACHTKANTE}
+          stand={
+            berechnet ? (
+              <p className="inline-flex items-center gap-2 text-18 font-bold">
+                <Info aria-hidden className="size-5 shrink-0" />
+                {tg('berechnetVorlaeufig')}
+              </p>
+            ) : null
+          }
+          muster={{
+            imsak: <Himmel id="ramadan-imsak" reihen={[6, 7, 8]} kante="var(--color-papier)" className={MUSTER} />,
+            aksam: <Himmel id="ramadan-aksam" reihen={[6, 7, 8]} kante="var(--color-papier)" className={MUSTER} />,
+          }}
+          className="-mt-px print:hidden"
+        />
+      ) : null}
+
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8 print:py-0">
         {zeigeTabelle && tage.length ? (
-          <section aria-labelledby="ramadan-imsakiye" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 md:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 id="ramadan-imsakiye" className="flex flex-wrap items-center gap-3 text-display-2">
+          <section
+            aria-labelledby="ramadan-imsakiye"
+            className="grid grid-cols-1 items-start gap-x-14 gap-y-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,9fr)] print:break-before-page print:gap-y-2"
+          >
+            <div className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 print:gap-2">
+              <div className="flex flex-col gap-2">
+                <h2 id="ramadan-imsakiye" className="text-display-2 font-bold text-balance">
                   {t('imsakiye.titel', { jahr })}
-                  {laeuft ? null : (
-                    <span className="rounded-pill bg-info-toenung px-3 py-0.5 font-text text-16 font-bold tracking-normal text-info">
-                      {t('imsakiye.vorschau')}
-                    </span>
-                  )}
                 </h2>
-                <p className="text-tinte-2">{t('imsakiye.untertitel')}</p>
-                {berechnet ? (
-                  <p className="inline-flex items-start gap-2 text-16 text-warnung">
-                    <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-                    {t('imsakiye.berechnetText')}
-                  </p>
-                ) : null}
+                {laeuft ? null : <p className="font-display text-24 leading-tight font-bold text-kobalt">{t('imsakiye.vorschau')}</p>}
               </div>
-              <DruckKnopf>
-                <Printer aria-hidden className="size-5" />
-                <span>{t('imsakiye.drucken')}</span>
-              </DruckKnopf>
+              <p className="text-20 leading-einleitung text-tinte-2">{t('imsakiye.untertitel')}</p>
+              {berechnet ? (
+                <p className="flex items-start gap-2 text-18">
+                  <Info aria-hidden className="mt-1 size-5 shrink-0" />
+                  {t('imsakiye.berechnetText')}
+                </p>
+              ) : null}
+              <div>
+                <DruckKnopf website>
+                  <Printer aria-hidden className="size-5" />
+                  <span>{t('imsakiye.drucken')}</span>
+                </DruckKnopf>
+              </div>
             </div>
-            <div className="relative overflow-x-auto rounded-md border border-linie">
-              <table className="w-full min-w-2xl border-collapse text-18 tabular-nums">
+            {/* Unter 23 rem (starke Vergrößerung) rollt nur die Tabelle, nicht die Seite */}
+            <div
+              role="region"
+              aria-label={t('imsakiye.tabelle', { jahr })}
+              tabIndex={0}
+              className="-mx-2 min-w-0 max-[23rem]:overflow-x-auto md:mx-0"
+            >
+              <table className="w-full border-collapse [print-color-adjust:exact] print:[&_:is(td,th,span)]:leading-none">
                 <caption className="sr-only">{t('imsakiye.tabelle', { jahr })}</caption>
-                <thead>
-                  <tr className="bg-sand text-left">
-                    <th scope="col" className="px-3 py-3">
-                      {t('imsakiye.tag')}
+                <thead className="sticky top-0 z-10 bg-papier print:static">
+                  <tr className="border-b-4 border-tinte text-left align-bottom text-16 md:text-18">
+                    <th scope="col" className="py-3 pr-1 pl-2 md:px-2 lg:px-3">
+                      <span className={SENKRECHT}>{t('imsakiye.tag')}</span>
                     </th>
-                    <th scope="col" className="px-3 py-3">
-                      {t('imsakiye.datum')}
+                    <th scope="col" className="px-0.5 py-3 md:px-2 lg:px-3">
+                      <span className={SENKRECHT}>{t('imsakiye.datum')}</span>
                     </th>
-                    <th scope="col" className="bg-gruen-100 px-3 py-3 text-gruen-800">
-                      {t('imsakiye.imsak')}
-                    </th>
-                    <th scope="col" className="px-3 py-3">
-                      {tl('gunes')}
-                    </th>
-                    <th scope="col" className="px-3 py-3">
-                      {tl('ogle')}
-                    </th>
-                    <th scope="col" className="px-3 py-3">
-                      {tl('ikindi')}
-                    </th>
-                    <th scope="col" className="bg-gruen-100 px-3 py-3 text-gruen-800">
-                      {t('imsakiye.iftar')}
-                    </th>
-                    <th scope="col" className="px-3 py-3">
-                      {tl('yatsi')}
-                    </th>
+                    {GEBETE.map((g) => {
+                      const name = g === 'imsak' ? t('imsakiye.imsak') : g === 'aksam' ? t('imsakiye.iftar') : tl(g);
+                      return (
+                        <th
+                          key={g}
+                          scope="col"
+                          className={cn(
+                            'relative px-0.5 pt-6 pb-3 text-end md:px-2 lg:px-3',
+                            (g === 'imsak' || g === 'aksam') && 'text-kobalt',
+                          )}
+                        >
+                          <Zeitglasur gebet={g} />
+                          <span className={SENKRECHT}>{name}</span>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>
                   {tage.map((d, i) => {
                     const istHeute = d.datum === heute.datum;
                     const istKadir = kadir?.datum === d.datum;
+                    const wochentag = datumVon(d.datum).getUTCDay();
+                    const zeit =
+                      'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-2 lg:px-3 md:py-3 md:text-20 print:py-1.5 print:text-18';
+                    const betont = cn(zeit, 'font-bold', !istHeute && 'bg-kobalt/10 text-kobalt');
                     return (
                       <tr
                         key={d.datum}
                         aria-current={istHeute ? 'date' : undefined}
-                        className={cn('border-t border-linie', istHeute ? 'bg-gruen-50 font-bold' : 'bg-weiss')}
+                        className={cn(
+                          wochentag === 0 ? 'border-b-2 border-tinte' : 'border-b border-linie',
+                          istKadir && !istHeute && 'bg-gold/35',
+                          istHeute && 'bg-kobalt font-bold text-weiss',
+                        )}
                       >
-                        <th scope="row" className="px-3 py-2.5 text-left font-bold">
+                        <th
+                          scope="row"
+                          className="py-2.5 pr-1 pl-2 text-end zeit text-18 leading-none md:px-2 md:text-24 lg:px-3 print:py-1.5 print:text-20"
+                        >
                           {i + 1}
                         </th>
-                        <td className="px-3 py-2.5">
-                          <span className="flex flex-wrap items-center gap-x-2">
-                            {datumMitJahr(d.datum, sprache)}
-                            {istHeute ? (
-                              <span className="rounded-pill bg-gruen-700 px-2 text-16 text-weiss">{t('imsakiye.heute')}</span>
-                            ) : null}
+                        <td className="px-0.5 py-2.5 text-16 md:px-2 md:text-18 lg:px-3 print:py-1.5">
+                          <span className="flex flex-wrap items-center gap-x-3">
+                            <time dateTime={d.datum} className="whitespace-nowrap">
+                              <span className={cn('max-md:sr-only md:inline-block md:min-w-7', wochentag === 5 && 'font-bold')}>
+                                {wochentagKurz(d.datum, sprache)}
+                              </span>{' '}
+                              <span className="max-md:hidden">{datumOhneWochentag(datumVon(d.datum), sprache)}</span>
+                              <span className="md:hidden">{kurz(d.datum)}</span>
+                            </time>
+                            {istHeute ? <span className="max-md:sr-only">{t('imsakiye.heute')}</span> : null}
                             {istKadir ? (
-                              <span className="inline-flex items-center gap-1 text-16 text-gruen-800">
-                                <SternMarke vorlaeufig={kadir.vorlaeufig} className="size-4" />
-                                {t('imsakiye.kadir')}
+                              <span className="inline-flex items-center gap-1.5 text-16 font-bold max-md:basis-full max-md:whitespace-nowrap">
+                                <SternMarke vorlaeufig={kadir.vorlaeufig} className="size-5" />
+                                <span className="max-md:sr-only">{t('imsakiye.kadir')}</span>
                               </span>
                             ) : null}
                           </span>
                         </td>
-                        <td className="bg-gruen-50 px-3 py-2.5 font-bold text-gruen-800">{d.imsak}</td>
-                        <td className="px-3 py-2.5">{d.gunes}</td>
-                        <td className="px-3 py-2.5">{d.ogle}</td>
-                        <td className="px-3 py-2.5">{d.ikindi}</td>
-                        <td className="bg-gruen-50 px-3 py-2.5 font-bold text-gruen-800">{d.aksam}</td>
-                        <td className="px-3 py-2.5">{d.yatsi}</td>
+                        <td className={betont}>{d.imsak}</td>
+                        <td className={zeit}>{d.gunes}</td>
+                        <td className={zeit}>{d.ogle}</td>
+                        <td className={zeit}>{d.ikindi}</td>
+                        <td className={betont}>{d.aksam}</td>
+                        <td className={zeit}>{d.yatsi}</td>
                       </tr>
                     );
                   })}
@@ -274,9 +304,75 @@ export default async function RamadanSeite() {
             </div>
           </section>
         ) : (
-          <p className="max-w-text text-tinte-2">{t('keineVorschau')}</p>
+          <p className="max-w-text text-24 leading-snug">{t('keineVorschau')}</p>
         )}
       </div>
+
+      {/* Bruch nach der langen Tabelle: die Nächte als große Fliesen auf Tiefgrün; Gold bleibt der Kadir-Nacht wie in der Rosette */}
+      <section aria-labelledby="ramadan-naechte" className="bg-gruen-950 text-weiss print:hidden">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
+          <Abschnittskopf id="ramadan-naechte" titel={t('naechte.titel')} ziel="/kalender" zielText={t('kalenderLink')} ton="dunkel" />
+          <ul className="grid gap-x-8 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:gap-y-12">
+            {naechte.map((b) => (
+              <li
+                key={b.id}
+                className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-start gap-x-5 border-t-2 border-weiss/40 py-6 last:border-b-2 md:max-lg:grid-cols-[minmax(0,1fr)_14rem] lg:flex lg:flex-col lg:gap-6 lg:border-0! lg:py-0"
+              >
+                <div className="col-start-2 row-start-1 aspect-square overflow-hidden rounded-lg md:max-lg:aspect-video lg:w-full">
+                  <Fliese kennung={`kalender-${b.schluessel ?? b.id}`} ton="kobalt" className="size-full" />
+                </div>
+                <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-2">
+                  <time
+                    dateTime={b.datum}
+                    className={cn('flex items-baseline gap-2.5 zeit text-24 leading-none lg:text-30', b.id === kadir?.id && 'text-gold')}
+                  >
+                    <span className="text-ziffer font-bold">{Number(b.datum.slice(8))}</span>
+                    <span>{monatKurz(b.datum)}</span>
+                    <span className="sr-only">{b.datum.slice(0, 4)}</span>
+                  </time>
+                  <h3 className="mt-1 text-24 leading-tight font-bold text-balance md:text-30">{tagTitel(b, sprache, tv)}</h3>
+                  <p className="text-18 text-gruen-100">
+                    {datumLang(datumVon(b.datum), sprache)}
+                    <span className="block">{hijriText(b.datum, locale)}</span>
+                    {b.art === 'kandil' ? <span className="block">{t('naechte.nacht')}</span> : null}
+                  </p>
+                  <p className="inline-flex items-center gap-2 text-16 font-bold">
+                    <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-gold" />
+                    {b.vorlaeufig ? tkal('vorlaeufig') : tkal('bestaetigt')}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="ramadan-gemeinde" className="print:hidden">
+        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-start gap-x-14 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
+          <div className="flex flex-col gap-4">
+            <h2 id="ramadan-gemeinde" className="text-display-2 font-bold text-balance">
+              {t('gemeinde.titel')}
+            </h2>
+            <Link href="/spenden" className={TEXTLINK}>
+              {t('gemeinde.spendenLink')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
+          <dl className="border-b-2 border-tinte">
+            {(['teravih', 'fitre', 'iftar'] as const).map((k) => (
+              <div
+                key={k}
+                className="grid gap-x-10 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:py-7"
+              >
+                <dt className="font-display text-24 leading-tight font-bold md:text-30">{t(`gemeinde.${k}Titel`)}</dt>
+                <dd className="text-18 text-pretty text-tinte-2">{t(`gemeinde.${k}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <Begleitung sprache={sprache} />
     </Seitenrahmen>
   );
 }

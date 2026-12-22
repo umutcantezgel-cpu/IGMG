@@ -1,4 +1,4 @@
-import { Check, Settings } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Text } from '@/components/website/Text';
@@ -37,7 +37,7 @@ export type EinstellungenPanelProps = {
 };
 
 /**
- * Tab „Einstellungen“ (design/PrayerTimes.dc.html, Blatt S02). Besucherinnen und Besucher sehen nur die
+ * Tab „Einstellungen“: links Überschrift und Standort, rechts die Methoden als Zeilen, die verwendete als Band. Besucherinnen und Besucher sehen nur die
  * Berechnungsgrundlage. Die amtlichen Zeiten lassen sich hier nicht verändern (K-08, G-06), deshalb gibt es
  * keine Eingabefelder und keine Speichern- oder Zurücksetzen-Schaltflächen.
  */
@@ -64,20 +64,28 @@ export async function EinstellungenPanel({
 
   return (
     // Kein eigenes role="tabpanel": Das Panel liegt im Tab-Panel von GebetszeitenTabs (keine verschachtelten Panels)
-    <div className="flex w-full max-w-seitenkopf flex-col gap-6 rounded-lg border border-linie bg-weiss p-5 md:p-8">
-      <div className="flex flex-col gap-2">
-        <h3 className="flex items-center gap-2 text-24 leading-tight">
-          <Settings aria-hidden className="size-6 shrink-0 text-gruen-700" />
-          {t('titel')}
-        </h3>
-        <p className="text-16 leading-einleitung text-tinte-2">{t('untertitel')}</p>
+    <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-30 leading-tight font-bold text-balance md:text-display-2">{t('titel')}</h3>
+          <p className="max-w-text text-20 leading-einleitung text-tinte-2">{t('untertitel')}</p>
+        </div>
+        <section aria-labelledby="einst-standort" className="flex flex-col gap-1 border-t-2 border-tinte pt-4">
+          <h4 id="einst-standort" className="font-text text-18 font-normal tracking-normal text-tinte-2">
+            {t('standort_titel')}
+          </h4>
+          <p className="flex flex-col gap-0.5 leading-snug">
+            <Text feld={ort} sprache={sprache} als="strong" className="text-24" />
+            <span className="text-18 text-tinte-2">{koordinatenText}</span>
+          </p>
+        </section>
       </div>
 
-      <section aria-labelledby="einst-methode" className="flex flex-col gap-3">
-        <h4 id="einst-methode" className="font-text text-16 font-bold">
+      <section aria-labelledby="einst-methode" className="flex flex-col gap-4 lg:row-span-2">
+        <h4 id="einst-methode" className="text-24 leading-tight font-bold">
           {t('methode_titel')}
         </h4>
-        <ul className="flex flex-col gap-2">
+        <ul className="border-b-2 border-tinte">
           {BERECHNUNGS_METHODEN.map((m) => {
             const aktiv = m === methode;
             return (
@@ -85,21 +93,21 @@ export async function EinstellungenPanel({
                 key={m}
                 aria-current={aktiv ? 'true' : undefined}
                 className={cn(
-                  'flex min-h-14 items-center gap-3 rounded-md px-3.5 py-2',
-                  aktiv ? 'border-2 border-gruen-700 bg-gruen-50' : 'border border-rand bg-weiss',
+                  'flex min-h-18 flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-tinte py-3.5',
+                  aktiv && '-mx-4 bg-kobalt px-4 text-weiss md:-mx-6 md:px-6',
                 )}
               >
-                <span className="flex min-w-0 flex-1 flex-col leading-snug">
-                  <strong>{t(`methoden.${m}.name`)}</strong>
-                  <span className="text-16 text-tinte-2">
+                <span className="flex min-w-0 flex-1 basis-60 flex-col leading-snug">
+                  <strong className="text-20">{t(`methoden.${m}.name`)}</strong>
+                  <span className={cn('text-18', !aktiv && 'text-tinte-2')}>
                     {m === 'igmg'
                       ? t('methoden.igmg.desc', { fajr: zahl(winkel?.fajr ?? 18, sprache), isha: zahl(winkel?.isha ?? 18, sprache) })
                       : t(`methoden.${m}.desc`)}
                   </span>
                 </span>
                 {aktiv ? (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill bg-gruen-700 px-3 py-0.5 text-16 font-bold text-weiss">
-                    <Check aria-hidden className="size-4" />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-18 font-bold text-weiss">
+                    <Check aria-hidden className="size-6" />
                     {t('methode_verwendet')}
                   </span>
                 ) : null}
@@ -107,47 +115,35 @@ export async function EinstellungenPanel({
             );
           })}
         </ul>
-        <dl className="grid gap-4 pt-2 md:grid-cols-2">
+        <dl className="grid gap-4 pt-2 text-18 md:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <dt className="text-16 font-bold text-tinte-2">{t('quelle_label')}</dt>
-            <dd className="m-0">{t(`quelle_${quelle}`)}</dd>
+            <dt className="text-tinte-2">{t('quelle_label')}</dt>
+            <dd className="m-0 text-20 font-bold">{t(`quelle_${quelle}`)}</dd>
           </div>
           {madhab ? (
             <div className="flex flex-col gap-1">
-              <dt className="text-16 font-bold text-tinte-2">{t('madhab_label')}</dt>
-              <dd className="m-0">{madhab === 'hanafi' ? t('madhab_hanafi') : t('madhab_shafi')}</dd>
+              <dt className="text-tinte-2">{t('madhab_label')}</dt>
+              <dd className="m-0 text-20 font-bold">{madhab === 'hanafi' ? t('madhab_hanafi') : t('madhab_shafi')}</dd>
             </div>
           ) : null}
         </dl>
         {quellenzeile}
       </section>
 
-      <section aria-labelledby="einst-standort" className="flex flex-col gap-3">
-        <h4 id="einst-standort" className="font-text text-16 font-bold">
-          {t('standort_titel')}
-        </h4>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-sand px-4 py-3">
-          <p className="flex flex-col leading-snug">
-            <Text feld={ort} sprache={sprache} als="strong" />
-            <span className="text-16 text-tinte-2">{koordinatenText}</span>
-          </p>
-        </div>
-      </section>
-
       {/* Minuten-Anpassungen gehören zur Methode; die Näherung trägt ihre Zuschläge selbst (ADR 0048) */}
       {methode !== 'igmg' ? (
-        <section aria-labelledby="einst-anpassung" className="flex flex-col gap-3">
-          <h4 id="einst-anpassung" className="font-text text-16 font-bold">
+        <section aria-labelledby="einst-anpassung" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
+          <h4 id="einst-anpassung" className="font-text text-18 font-normal tracking-normal text-tinte-2">
             {t('anpassungen_titel')}
           </h4>
-          <dl className="grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <dt className="text-16 font-bold">{t('imsak')}</dt>
-              <dd className="m-0 flex h-12 items-center rounded-md bg-sand px-3.5 text-18 tabular-nums">{anpassungImsakMin}</dd>
+          <dl className="grid grid-cols-2 gap-6">
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-18">{t('imsak')}</dt>
+              <dd className="m-0 zeit text-30">{anpassungImsakMin}</dd>
             </div>
-            <div className="flex flex-col gap-2">
-              <dt className="text-16 font-bold">{t('isha')}</dt>
-              <dd className="m-0 flex h-12 items-center rounded-md bg-sand px-3.5 text-18 tabular-nums">{anpassungIshaMin}</dd>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-18">{t('isha')}</dt>
+              <dd className="m-0 zeit text-30">{anpassungIshaMin}</dd>
             </div>
           </dl>
         </section>

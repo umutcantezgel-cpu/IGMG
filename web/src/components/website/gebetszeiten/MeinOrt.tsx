@@ -62,18 +62,18 @@ export function MeinOrt({
   }
 
   return (
-    <section aria-labelledby="mein-ort-titel" className="flex flex-col gap-6 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-8">
-      <div className="flex max-w-text flex-col gap-2">
-        <h2 id="mein-ort-titel" className="text-30 text-pretty">
+    <section aria-labelledby="mein-ort-titel" className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="flex max-w-text flex-col gap-4">
+        <h2 id="mein-ort-titel" className="text-display-2 font-bold text-balance">
           {texte.titel}
         </h2>
-        <p className="text-18 leading-einleitung text-tinte-2">{texte.einleitung}</p>
+        <p className="text-20 leading-einleitung text-tinte-2">{texte.einleitung}</p>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 lg:pt-2">
         <button
           type="button"
           onClick={() => setStart({ art: 'gps' })}
-          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md bg-gruen-700 px-5 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill bg-tinte px-6 text-start text-18 leading-tight font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-kobalt md:gap-4 md:px-8 md:text-20"
         >
           {symbole.gps}
           <span>{texte.standortVerwenden}</span>
@@ -81,15 +81,15 @@ export function MeinOrt({
         <button
           type="button"
           onClick={() => setStart({ art: 'liste' })}
-          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill border-2 border-tinte px-6 text-start text-18 leading-tight font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss md:gap-4 md:px-8 md:text-20"
         >
           {symbole.liste}
           <span>{texte.ortWaehlen}</span>
         </button>
+        <p className="mt-2 max-w-text text-18 leading-normal text-tinte-2">{texte.datenschutz}</p>
       </div>
-      <p className="max-w-text text-16 leading-normal text-tinte-2">{texte.datenschutz}</p>
       <noscript>
-        <p className="text-16 text-tinte-2">{texte.ohneJs}</p>
+        <p className="text-18 text-tinte-2">{texte.ohneJs}</p>
       </noscript>
     </section>
   );

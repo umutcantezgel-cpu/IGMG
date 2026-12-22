@@ -1,12 +1,14 @@
-import { ArrowRight, Info, Printer } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Fragment } from 'react';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
-import { Stern8 } from '@/components/website/Icons';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
-import { datumVon, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
+import { datumVon, KalenderJahr, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
+import { Register, Registerzeile } from '@/components/website/Registerzeile';
 import { RichText } from '@/components/website/RichText';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Text } from '@/components/website/Text';
@@ -14,7 +16,7 @@ import { webcalAdresse } from '@/components/website/veranstaltungen/KalenderAbo'
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { hijriText } from '@/lib/gebetszeiten/hijri';
+import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang } from '@/lib/i18n/format';
 import { folgemonate, monatText, tageImMonat } from '@/lib/kalender/raster';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -23,9 +25,12 @@ import { ladeBesondereTage, ladeKalenderTermine } from '@/server/queries/kalende
 
 export const ensureStatic = 'navigation';
 
-const KNOPF =
-  'inline-flex min-h-12 items-center justify-center rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
-const TEXTLINK = 'inline-flex min-h-12 items-center gap-2 font-bold text-gruen-700 underline underline-offset-4';
+const TEXTLINK =
+  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
+
+/** Kurzer Monatsname ohne Punkt („Dez“) – immer der Anfang des vollen Namens im `aria-label`. */
+const monatKurz = (monat: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(datumVon(`${monat}-01`)).replace('.', '');
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.kalender');
@@ -35,7 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Statisch; „heute“ kommt aus dem stündlich erneuerten Datum (`heuteBerlin`). Druckbar. Im Kasten „Gut zu wissen“ der Satz
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, dann das Register der besonderen Tage, der Bogen „Gut
+ * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
+ * Datum (`heuteBerlin`). Druckbar. Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
  * Kalender (Plan Marktstart P7).
  */
@@ -53,178 +60,228 @@ export default async function KalenderSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="kalender" sprachZiel="/kalender" pfad={[{ label: tk('islam') }, { label: t('titel') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
-        <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
-          <section aria-labelledby="kalender-besondere" className="flex flex-col gap-4 lg:col-span-2">
-            <div className="flex flex-col gap-1">
-              <h2 id="kalender-besondere" className="flex items-center gap-2.5 text-display-2">
-                <Stern8 aria-hidden className="size-4 shrink-0 text-gruen-700" />
-                {t('besondereTitel')}
-              </h2>
-              <p className="text-tinte-2">{t('besondereEinleitung')}</p>
-              <p className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
-                <span className="rounded-pill bg-warnung-toenung px-2.5 py-0.5 font-bold text-warnung">{t('vorlaeufig')}</span>
-                {t('vorlaeufigLang')}
-              </p>
-            </div>
-            {kommend.length ? (
-              <ol className="grid gap-3 md:grid-cols-2">
-                {kommend.map((b) => (
-                  <li key={b.id} data-vorlaeufig={b.vorlaeufig} className="flex gap-3 rounded-lg border border-linie bg-weiss p-4">
-                    <SternMarke vorlaeufig={b.vorlaeufig} className="mt-0.5 size-7" />
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <span className="text-16 text-tinte-2">
-                        <time dateTime={b.datum}>{datumLang(datumVon(b.datum), sprache)}</time>
-                        <br />
-                        {hijriText(b.datum, locale)}
-                      </span>
-                      <h3 className="font-text text-18 leading-snug font-bold tracking-normal">
-                        {b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
-                        {b.tage > 1 ? <span className="font-normal text-tinte-2"> · {t('dauer', { anzahl: b.tage })}</span> : null}
-                      </h3>
-                      <span
-                        className={
-                          b.vorlaeufig
-                            ? 'self-start rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung'
-                            : 'self-start rounded-pill bg-gruen-50 px-2.5 py-0.5 text-16 font-bold text-gruen-800'
-                        }
-                      >
-                        {b.vorlaeufig ? t('vorlaeufig') : t('bestaetigt')}
-                      </span>
-                      {b.beschreibung ? (
-                        <RichText
-                          doc={b.beschreibung[sprache] ?? b.beschreibung.de}
-                          lang={b.beschreibung[sprache] ? undefined : 'de'}
-                          className="text-16"
-                        />
-                      ) : null}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-tinte-2">{t('besondereLeer')}</p>
-            )}
+      <PageHeader
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        kante="var(--color-kobalt)"
+        kinder={
+          <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
+            <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
+            <span>{hijriText(heute.datum, locale)}</span>
+          </p>
+        }
+      />
+
+      {/* Das Blatt des laufenden Monats: die eine große Fläche der Seite */}
+      <div className="relative isolate -mt-px overflow-clip bg-kobalt text-weiss">
+        <Gitter
+          art="acht"
+          winkel={67.5}
+          groesse={168}
+          strich={2}
+          className="absolute inset-0 -z-10 size-full mask-r-from-10% mask-r-to-45% text-weiss/12 print:hidden"
+        />
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8 print:py-0">
+          <MonatsKalender gross monat={monate[0]} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
+          <nav aria-label={t('inhalt')} className="print:hidden">
+            <ul className="grid grid-cols-4 gap-x-2 border-t-2 border-weiss sm:grid-cols-6 lg:grid-cols-12">
+              {monate.map((m, i) => (
+                <li key={m}>
+                  {/* Der Name beginnt mit dem sichtbaren Text (Sprachsteuerung, WCAG 2.5.3) */}
+                  <a
+                    href={`#monat-${m}`}
+                    aria-label={`${monatKurz(m, locale)} ${m.slice(0, 4)} – ${t('zumMonat', { monat: monatText(m, locale) })}`}
+                    className="group flex min-h-18 flex-col justify-start border-t-6 border-transparent pt-2 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:border-gold hover:text-gold"
+                  >
+                    <span className="font-display text-20 leading-tight font-bold md:text-24">{monatKurz(m, locale)}</span>{' '}
+                    <span className="text-16 leading-tight tabular-nums">{i === 0 || m.endsWith('-01') ? m.slice(0, 4) : ' '}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <section
+        aria-labelledby="kalender-besondere"
+        className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-14 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] print:break-before-page print:pt-0"
+      >
+        <div className="contents lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-10">
+          <div className="flex flex-col gap-4">
+            <h2 id="kalender-besondere" className="text-display-2 font-bold text-balance">
+              {t('besondereTitel')}
+            </h2>
+            <p className="text-20 text-tinte-2">{t('besondereEinleitung')}</p>
+            <p className="flex max-w-text items-start gap-3 text-18">
+              <SternMarke vorlaeufig className="mt-0.5 size-6 text-kobalt" />
+              {t('vorlaeufigLang')}
+            </p>
             {ramadanImZeitraum ? (
               <Link href="/ramadan" className={TEXTLINK}>
                 {t('ramadanLink')}
                 <ArrowRight aria-hidden className="size-5" />
               </Link>
             ) : null}
-          </section>
-
-          <aside className="flex flex-col gap-6">
-            <section aria-labelledby="kalender-hinweis" className="flex flex-col gap-3 rounded-lg bg-sand p-6">
-              <h2 id="kalender-hinweis" className="flex items-center gap-2 font-text text-20 font-bold tracking-normal">
-                <Info aria-hidden className="size-5 shrink-0 text-gruen-700" />
-                {t('hinweisTitel')}
-              </h2>
-              <p className="text-16">{t('hinweis')}</p>
-              <p className="text-16">{t('nachtHinweis')}</p>
-              <p data-kalender="igmg" className="text-16">
-                {t('igmg')}
-              </p>
-              <Verweisliste eintraege={['gelehrtenratHilal', 'feste']} mitBeschreibung={false} className="print:hidden" />
-              <h3 className="mt-2 font-text text-16 font-bold tracking-normal">{t('legende.titel')}</h3>
-              <ul className="flex flex-col gap-2 text-16">
-                <li className="flex items-center gap-2">
-                  <SternMarke vorlaeufig={false} className="size-5" />
-                  {t('legende.besonders')} ({t('bestaetigt')})
-                </li>
-                <li className="flex items-center gap-2">
-                  <SternMarke vorlaeufig className="size-5" />
-                  {t('legende.besonders')} ({t('vorlaeufig')})
-                </li>
-                <li className="flex items-center gap-2">
-                  <TerminMarke className="size-5" />
-                  {t('legende.veranstaltung')}
-                </li>
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-5 shrink-0 rounded-sm bg-gruen-50 ring-1 ring-linie" />
-                  {t('legende.ramadan')}
-                </li>
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-5 shrink-0 rounded-sm ring-2 ring-gruen-700" />
-                  {t('legende.heute')}
-                </li>
-                <li>{t('legende.hijri')}</li>
-              </ul>
-            </section>
-            <WissenErklaerung slug="islamic-calendar" className="print:hidden" />
-            <section
-              aria-labelledby="kalender-abo"
-              className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6 print:hidden"
-            >
-              <h2 id="kalender-abo" className="flex items-start gap-2.5 font-text text-20 leading-snug font-bold tracking-normal">
-                <Stern8 className="mt-1.5 size-4 shrink-0 text-tinte-2" />
-                {t('abo.titel')}
-              </h2>
-              <p className="text-16 text-tinte-2">{t('abo.text')}</p>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <a href={webcalAdresse(icalPfad)} className={KNOPF}>
-                  {t('abo.abonnieren')}
-                </a>
-                <a href={icalPfad} download="igmg-wetzlar-besondere-tage.ics" className={TEXTLINK}>
-                  {t('abo.datei')}
-                </a>
-              </div>
-            </section>
-            <div className="print:hidden">
-              <DruckKnopf>
-                <Printer aria-hidden className="size-5" />
-                <span>{t('drucken')}</span>
-              </DruckKnopf>
+          </div>
+          <section
+            aria-labelledby="kalender-abo"
+            className="flex flex-col gap-3 border-t-2 border-tinte pt-5 max-lg:order-last print:hidden"
+          >
+            <h2 id="kalender-abo" className="text-24 leading-tight font-bold">
+              {t('abo.titel')}
+            </h2>
+            <p className="max-w-text text-18 text-tinte-2">{t('abo.text')}</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+              <a
+                href={webcalAdresse(icalPfad)}
+                className="inline-flex min-h-14 druck items-center gap-2.5 rounded-pill bg-tinte px-7 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
+              >
+                <CalendarPlus aria-hidden className="size-5" />
+                {t('abo.abonnieren')}
+              </a>
+              <a href={icalPfad} download="igmg-wetzlar-besondere-tage.ics" className={TEXTLINK}>
+                {t('abo.datei')}
+              </a>
             </div>
-          </aside>
+          </section>
+          <div className="max-lg:order-last print:hidden">
+            <DruckKnopf website>
+              <Printer aria-hidden className="size-5" />
+              <span>{t('drucken')}</span>
+            </DruckKnopf>
+          </div>
         </div>
+        <div className="min-w-0">
+          {kommend.length ? (
+            <Register geordnet>
+              {kommend.map((b) => (
+                <Registerzeile
+                  key={b.id}
+                  vorn={
+                    <time dateTime={b.datum} className="flex items-baseline gap-2 md:flex-col md:gap-0.5">
+                      <span className="text-[2.75rem] leading-none md:text-[4rem]">{Number(b.datum.slice(8))}</span>
+                      <span className="font-normal text-tinte-2">{monatKurz(b.datum.slice(0, 7), locale)}</span>
+                      <span className="sr-only">{b.datum.slice(0, 4)}</span>
+                    </time>
+                  }
+                  titel={b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
+                  text={
+                    <>
+                      {datumLang(datumVon(b.datum), sprache)}
+                      {' · '}
+                      {hijriText(b.datum, locale)}
+                      {b.tage > 1 ? ` · ${t('dauer', { anzahl: b.tage })}` : ''}
+                    </>
+                  }
+                  angaben={
+                    <>
+                      <span data-vorlaeufig={b.vorlaeufig} className="inline-flex items-center gap-2 font-bold">
+                        <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-kobalt" />
+                        {b.vorlaeufig ? t('vorlaeufig') : t('bestaetigt')}
+                      </span>
+                      {b.beschreibung ? (
+                        <RichText
+                          doc={b.beschreibung[sprache] ?? b.beschreibung.de}
+                          lang={b.beschreibung[sprache] ? undefined : 'de'}
+                          className="basis-full text-18"
+                        />
+                      ) : null}
+                    </>
+                  }
+                  fliese={{ kennung: `kalender-${b.schluessel ?? b.id}`, ton: 'kobalt' }}
+                />
+              ))}
+            </Register>
+          ) : (
+            <p className="text-20 text-tinte-2">{t('besondereLeer')}</p>
+          )}
+        </div>
+      </section>
 
-        <nav aria-label={t('inhalt')} className="print:hidden">
-          <ul className="flex flex-wrap gap-2">
-            {monate.map((m) => (
-              <li key={m}>
-                <a
-                  href={`#monat-${m}`}
-                  aria-label={t('zumMonat', { monat: monatText(m, locale) })}
-                  className="inline-flex min-h-12 items-center rounded-pill border border-rand bg-weiss px-4 font-bold text-gruen-800 no-underline hover:bg-gruen-50"
-                >
-                  {monatText(m, locale)}
-                </a>
+      <div className="bg-sand">
+        <section
+          aria-labelledby="kalender-hinweis"
+          className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 py-abschnitt-klein md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]"
+        >
+          <div className="flex max-w-text flex-col gap-4 text-18">
+            <h2 id="kalender-hinweis" className="text-display-2 font-bold">
+              {t('hinweisTitel')}
+            </h2>
+            <p>{t('hinweis')}</p>
+            <p>{t('nachtHinweis')}</p>
+            <p data-kalender="igmg">{t('igmg')}</p>
+            <Verweisliste eintraege={['gelehrtenratHilal', 'feste']} mitBeschreibung={false} className="print:hidden" />
+          </div>
+          <div className="flex flex-col gap-5">
+            <h3 className="text-24 leading-tight font-bold">{t('legende.titel')}</h3>
+            <ul className="border-b-2 border-tinte text-18 [&>li]:flex [&>li]:min-h-14 [&>li]:items-center [&>li]:gap-4 [&>li]:border-t-2 [&>li]:border-tinte [&>li]:py-2">
+              <li>
+                <SternMarke vorlaeufig={false} className="size-8 text-kobalt" />
+                {t('legende.besonders')} ({t('bestaetigt')})
               </li>
-            ))}
-          </ul>
-        </nav>
+              <li>
+                <SternMarke vorlaeufig className="size-8 text-kobalt" />
+                {t('legende.besonders')} ({t('vorlaeufig')})
+              </li>
+              <li>
+                <TerminMarke className="mx-2 size-4" />
+                {t('legende.veranstaltung')}
+              </li>
+              <li>
+                <span aria-hidden="true" className="size-8 shrink-0 bg-kobalt/20 [print-color-adjust:exact]" />
+                {t('legende.ramadan')}
+              </li>
+              <li className="print:hidden!">
+                <span aria-hidden="true" className="size-8 shrink-0 bg-gold" />
+                {t('legende.heute')}
+              </li>
+              <li>
+                <span aria-hidden="true" className="w-8 shrink-0 text-center text-18 text-tinte-2">
+                  {hijriDatum(heute.datum).tag}
+                </span>
+                {t('legende.hijri')}
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
 
-        <div className="grid gap-6 xl:grid-cols-2 xl:items-start print:block">
-          {monate.map((m) => (
-            <MonatsKalender key={m} monat={m} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8 print:py-0">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-16 md:grid-cols-2 xl:grid-cols-3 print:block">
+          {monate.slice(1).map((m) => (
+            <Fragment key={m}>
+              {m.endsWith('-01') ? <KalenderJahr jahr={m.slice(0, 4)} /> : null}
+              <MonatsKalender monat={m} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
+            </Fragment>
           ))}
         </div>
 
-        {regelmaessig.length ? (
-          <section aria-labelledby="kalender-regelmaessig" className="flex flex-col gap-3 rounded-lg bg-sand p-6 print:hidden">
-            <h2 id="kalender-regelmaessig" className="text-24">
-              {t('regelmaessig.titel')}
-            </h2>
-            <p className="text-tinte-2">{t('regelmaessig.text')}</p>
-            <ul className="flex flex-wrap gap-x-6 gap-y-1">
-              {regelmaessig.map((x) => (
-                <li key={x.id}>
-                  <Link
-                    href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.slug } }}
-                    className="inline-flex min-h-12 items-center font-bold text-gruen-700 underline underline-offset-4"
-                  >
-                    <Text feld={x.titel} sprache={sprache} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/veranstaltungen" className={TEXTLINK}>
-              {t('regelmaessig.link')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
-          </section>
-        ) : null}
+        <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-2 print:hidden">
+          {regelmaessig.length ? (
+            <section aria-labelledby="kalender-regelmaessig" className="flex flex-col gap-4 border-t-2 border-tinte pt-6">
+              <h2 id="kalender-regelmaessig" className="text-30 leading-tight font-bold md:text-36">
+                {t('regelmaessig.titel')}
+              </h2>
+              <p className="text-18 text-tinte-2">{t('regelmaessig.text')}</p>
+              <ul className="flex flex-wrap gap-x-6 gap-y-1">
+                {regelmaessig.map((x) => (
+                  <li key={x.id}>
+                    <Link href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.slug } }} className={TEXTLINK}>
+                      <Text feld={x.titel} sprache={sprache} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/veranstaltungen" className={TEXTLINK}>
+                {t('regelmaessig.link')}
+                <ArrowRight aria-hidden className="size-5" />
+              </Link>
+            </section>
+          ) : null}
+          <WissenErklaerung slug="islamic-calendar" />
+        </div>
       </div>
     </Seitenrahmen>
   );

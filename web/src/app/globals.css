@@ -846,7 +846,9 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   border-radius: 2.25rem;
   background: var(--color-gruen-950);
   color: var(--color-weiss);
-  box-shadow: var(--shadow-s3);
+  box-shadow:
+    0 0 0 1px --alpha(var(--color-gruen-100) / 35%),
+    var(--shadow-s3);
   visibility: hidden;
   opacity: 0;
   translate: 0 1rem;

@@ -119,6 +119,37 @@ export async function ladeGebetszeitenMonat(monat: string): Promise<Gebetszeiten
   };
 }
 
+export type GebetszeitenJahr = {
+  tage: GebetszeitTag[];
+  /** Stelle des heutigen Tages in `tage` */
+  heute: number;
+  /** erster und letzter Tag des Ramadan (Stellen in `tage`) oder null */
+  ramadan: readonly [number, number] | null;
+  /** Mindestens ein Tag ist gerechnet und noch nicht bestätigt */
+  vorlaeufig: boolean;
+};
+
+/** Zwölf Monate ab dem laufenden (Jahresbild, ADR 0055), je Tag nach Vorrang wie das Fenster. */
+export async function ladeGebetszeitenJahr(): Promise<GebetszeitenJahr> {
+  'use cache: remote';
+  cacheLife('days');
+  cacheTag(TAG.gebetszeiten);
+  const einstellung = await ladeEinstellung('gebetszeiten');
+  const referenz = berlinerDatum(new Date());
+  const von = `${referenz.slice(0, 7)}-01`;
+  const [j, m] = von.split('-').map(Number);
+  const anzahl = Math.round((Date.UTC(j + 1, m - 1, 1) - Date.UTC(j, m - 1, 1)) / 86_400_000);
+  const daten = Array.from({ length: anzahl }, (_, i) => tagPlus(von, i));
+  const { tage } = await tageFuer(einstellung, daten);
+  const fasten = daten.flatMap((d, i) => (istRamadan(d) ? [i] : []));
+  return {
+    tage,
+    heute: daten.indexOf(referenz),
+    ramadan: fasten.length ? [fasten[0], fasten[fasten.length - 1]] : null,
+    vorlaeufig: !einstellung.bestaetigt && tage.some((t) => t.quelle === 'berechnet'),
+  };
+}
+
 /**
  * Kennung des Gebetszeiten-Stands für die Moschee-Anzeige (ADR 0048): ändert sich mit jeder Änderung der Tabelle (Import,
  * Abgleich) und der Einstellung, nicht mit dem Tageswechsel. Die Anzeige lädt neu, sobald sie sich ändert.

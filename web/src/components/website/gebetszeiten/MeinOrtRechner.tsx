@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { Achtstern } from '@/components/website/Icons';
 import { berechneTag, qiblaRichtung } from '@/lib/gebetszeiten/berechnung';
 import {
   datumIn,
@@ -25,9 +26,9 @@ const BERLIN = 'Europe/Berlin';
 const NAEHE_KM = 25;
 const UMGEBUNG_KM = 40;
 /** Raster aus Ortsauswahl und Ergebnis: links Auswahl bzw. Tabelle, ab lg rechts die Qibla (G-3: gleiche Breite). */
-const RASTER = 'grid gap-8 lg:raster-drei-zwei';
+const RASTER = 'grid gap-x-14 gap-y-10 lg:raster-drei-zwei';
 /** Gleicher waagerechter Innenabstand für Kopf- und Datenzellen der Tabelle (G-3). */
-const ZELLE = 'px-2';
+const ZELLE = 'px-2 md:px-4';
 
 export type MeinOrtTexte = {
   titel: string;
@@ -240,16 +241,16 @@ export function MeinOrtRechner({
             : '';
 
   return (
-    <section aria-labelledby="mein-ort-titel" className="flex flex-col gap-6 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-8">
+    <section aria-labelledby="mein-ort-titel" className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="mein-ort-titel" className="text-30 text-pretty">
+        <h2 id="mein-ort-titel" className="text-display-2 font-bold text-balance">
           {texte.titel}
         </h2>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={ermitteln}
-            className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-4 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+            className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             {symbole.gps}
             <span>{texte.standortVerwenden}</span>
@@ -260,14 +261,14 @@ export function MeinOrtRechner({
       {/* G-3: Die Ortsauswahl steht im selben Raster wie das Ergebnis darunter und ist so breit wie die Tabelle */}
       <div className={RASTER}>
         <div className="flex min-w-0 flex-col gap-2">
-          <label htmlFor="mein-ort-liste" className="font-bold">
+          <label htmlFor="mein-ort-liste" className="text-18 font-bold">
             {texte.ortLabel}
           </label>
           <select
             id="mein-ort-liste"
             value={ort?.quelle === 'liste' || (ort?.quelle === 'gemerkt' && ORTE.some((o) => o[0] === ort.name)) ? ort.name : ''}
             onChange={(e) => waehle(e.target.value)}
-            className="min-h-12 w-full rounded-md border-2 border-rand bg-weiss px-3 text-18"
+            className="min-h-14 w-full rounded-md border-2 border-tinte bg-weiss px-4 text-20"
           >
             <option value="" disabled>
               {texte.ortBitteWaehlen}
@@ -290,7 +291,7 @@ export function MeinOrtRechner({
         </div>
       </div>
 
-      <p role="status" className={klassen('max-w-text text-16 leading-normal', statusText ? 'text-tinte' : 'sr-only')}>
+      <p role="status" className={klassen('max-w-text text-18 leading-normal', statusText ? 'font-bold text-tinte' : 'sr-only')}>
         {statusText}
       </p>
 
@@ -298,8 +299,8 @@ export function MeinOrtRechner({
         <div key={ort.name} className={`blendet-ein ${RASTER}`} style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h3 className="text-24 text-pretty">{titel}</h3>
-              <p className="text-tinte-2">
+              <h3 className="text-30 leading-tight font-bold text-pretty">{titel}</h3>
+              <p className="text-18 text-tinte-2">
                 {ergebnis.datumText}
                 {ergebnis.km > 0 ? ` · ${fuelle(texte.entfernungMoschee, { km: String(ergebnis.km) })}` : ''}
               </p>
@@ -309,7 +310,7 @@ export function MeinOrtRechner({
               <caption className="sr-only">{titel}</caption>
               <thead>
                 {/* G-3: Kopf und Zellen mit gleichem Innenabstand (ZELLE), damit Spalten bündig stehen */}
-                <tr className="border-b border-linie text-16 text-tinte-2">
+                <tr className="border-b-4 border-tinte text-16 md:text-18">
                   <th scope="col" className={`${ZELLE} py-2 text-start font-bold`}>
                     {texte.spalteGebet}
                   </th>
@@ -327,18 +328,27 @@ export function MeinOrtRechner({
                 {GEBETE.map((g) => {
                   const ist = ergebnis.naechstes === g;
                   return (
-                    <tr key={g} className={klassen('border-b border-linie last:border-b-0', ist && 'bg-gruen-50')}>
-                      <th scope="row" className={`${ZELLE} py-3 text-start font-bold`}>
+                    <tr key={g} className={klassen('border-b-2 border-tinte', ist && 'bg-kobalt text-weiss')}>
+                      <th scope="row" className={`${ZELLE} py-3 text-start text-18 font-bold md:text-20`}>
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           {texte.namen[g]}
                           {ist ? (
-                            <span className="rounded-pill bg-gruen-700 px-2 py-0.5 text-16 font-bold text-weiss">{texte.naechstes}</span>
+                            <span className="inline-flex items-center gap-1 text-16 font-bold">
+                              <Achtstern size={16} className="text-gold" />
+                              {texte.naechstes}
+                            </span>
                           ) : null}
                         </span>
                       </th>
-                      <td className={`${ZELLE} py-3 text-end text-24 font-bold tabular-nums`}>{ergebnis.eigen[g]}</td>
+                      <td className={`${ZELLE} py-3 text-end zeit text-30 leading-none md:text-[2.5rem]`}>{ergebnis.eigen[g]}</td>
                       {ergebnis.inBerlinerZeit ? (
-                        <td className={`${ZELLE} py-3 text-end text-16 whitespace-nowrap text-tinte-2 tabular-nums`}>
+                        <td
+                          className={klassen(
+                            ZELLE,
+                            'py-3 text-end text-16 whitespace-nowrap tabular-nums md:text-18',
+                            !ist && 'text-tinte-2',
+                          )}
+                        >
                           <span aria-hidden>{unterschiedText(ergebnis.diff[g])}</span>
                           <span className="sr-only">
                             {ergebnis.diff[g] === 0
@@ -355,11 +365,11 @@ export function MeinOrtRechner({
                 })}
               </tbody>
             </table>
-            <p className="max-w-text text-16 leading-normal text-tinte-2">{texte.hinweisBerechnet}</p>
+            <p className="max-w-text text-18 leading-normal text-tinte-2">{texte.hinweisBerechnet}</p>
           </div>
 
-          <div className="flex flex-col items-center gap-3">
-            <h3 className="self-start text-24">{texte.qiblaTitel}</h3>
+          <div className="flex flex-col items-center gap-5 self-start rounded-lg bg-kobalt p-6 text-weiss md:p-8">
+            <h3 className="self-start text-24 font-bold text-weiss md:text-30">{texte.qiblaTitel}</h3>
             <QiblaZifferblatt
               klein
               nadelDreht
@@ -368,7 +378,7 @@ export function MeinOrtRechner({
               grad={fuelle(texte.qiblaGrad, { winkel: zahl(ergebnis.qibla) })}
               aria={fuelle(texte.qiblaAria, { winkel: zahl(ergebnis.qibla), ort: ort.name })}
             />
-            <p className="text-16 text-tinte-2">{fuelle(texte.qiblaWert, { winkel: zahl(ergebnis.qibla) })}</p>
+            <p className="text-20 font-bold">{fuelle(texte.qiblaWert, { winkel: zahl(ergebnis.qibla) })}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 lg:col-span-2">
@@ -380,7 +390,7 @@ export function MeinOrtRechner({
                   setGemerkt(e.target.checked);
                   speichern(e.target.checked ? ort : null);
                 }}
-                className="size-5 accent-gruen-700"
+                className="size-6 accent-kobalt"
               />
               <span>{texte.merken}</span>
             </label>
@@ -393,7 +403,7 @@ export function MeinOrtRechner({
                 setOrt(null);
                 zurueck();
               }}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md px-3 font-bold text-gruen-800 underline-offset-4 hover:underline"
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md px-3 font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
             >
               {symbole.liste}
               <span>{gemerkt ? texte.vergessen : texte.andererOrt}</span>

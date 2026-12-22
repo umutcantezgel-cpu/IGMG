@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Text } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { hijriText } from '@/lib/gebetszeiten/hijri';
+import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { deckt, type KalenderTag } from '@/lib/kalender/abgleich';
@@ -22,10 +23,14 @@ export function datumVon(datum: string): Date {
   return new Date(`${datum}T12:00:00Z`);
 }
 
+const ARABISCH = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { month: 'long', timeZone: 'UTC' });
+
 /**
  * Ein Monat des Gemeindekalenders: Raster (Tabelle Mo–So mit gregorianischem und Hidschri-Tag, Achtstern-Marken,
- * Ramadan-Tönung, „heute“) und daneben die Einträge des Monats als Liste. Die Tabelle trägt alles auch als Text
- * (sr-only), damit sie ohne Bild verständlich bleibt. Reine Server-Komponente, druckbar.
+ * Ramadan-Tönung, „heute“) und dazu die Einträge des Monats als Liste. `gross` ist das Monatsblatt des laufenden Monats
+ * auf Kobalt (ADR 0055): riesiger Monatsname, die Hidschri-Monate im arabischen Schriftbild, heute als goldenes Feld; die
+ * übrigen Monate stehen ruhig ohne Kasten, Kopf, Raster und Einträge auf gemeinsamen Linien (subgrid, `KalenderJahr`). Die Tabelle trägt alles auch als Text (sr-only), damit sie ohne Bild
+ * verständlich bleibt. Reine Server-Komponente, druckbar.
  */
 export async function MonatsKalender({
   monat,
@@ -33,140 +38,217 @@ export async function MonatsKalender({
   heute,
   tage,
   termine,
+  gross = false,
 }: {
   monat: string;
   sprache: Locale;
   heute: string;
   tage: KalenderTag[];
   termine: KalenderTermin[];
+  gross?: boolean;
 }) {
   const t = await getTranslations('kalender');
   const tv = (k: string) => t(k);
   const raster = monatsRaster(monat);
   const locale = LOCALE[sprache];
   const name = monatText(monat, locale);
+  const [monatsname, jahr] = name.split(/\s+(?=\d{4}$)/);
   const wochentage = wochentagNamen(locale);
   const hijriMonate = raster.hijriMonate.map((h) => hijriMonatText(h.ab, locale)).join(' – ');
   const imMonat = (d: string) => d.startsWith(monat);
   const tageImMonat = tage.filter((tag) => imMonat(tag.datum));
   const termineImMonat = termine.filter((x) => imMonat(x.datum));
   const id = `monat-${monat}`;
+  const leise = gross ? 'text-weiss' : 'text-tinte-2';
+
+  const tabelle = (
+    <table className="w-full table-fixed border-collapse">
+      <caption className="sr-only">{t('tabelle', { monat: name })}</caption>
+      <thead>
+        <tr>
+          {wochentage.map((w) => (
+            <th key={w.lang} scope="col" className={cn('pb-2 text-left font-bold', gross ? 'pl-1.5 text-18 md:pl-3' : 'pl-1.5 text-16')}>
+              <abbr title={w.lang} className="no-underline">
+                {w.kurz.replace('.', '')}
+              </abbr>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {raster.wochen.map((woche) => (
+          <tr key={woche[0].datum} className={cn('border-t-2', gross ? 'border-weiss/35' : 'border-tinte/20')}>
+            {woche.map((tag) => {
+              if (!tag.imMonat) return <td key={tag.datum} />;
+              const besondere = tage.filter((b) => deckt(b, tag.datum));
+              const hatTermin = termine.some((x) => x.datum === tag.datum);
+              const ramadan = tag.hijri.monat === 9;
+              const istHeute = tag.datum === heute;
+              return (
+                <td key={tag.datum} className="p-0 align-top">
+                  <div
+                    data-datum={tag.datum}
+                    className={cn(
+                      'relative flex flex-col items-start',
+                      gross ? 'min-h-18 px-1.5 pt-2 pb-1.5 md:min-h-28 md:px-3 md:pt-3 print:min-h-17' : 'min-h-16 px-1.5 pt-1.5 pb-1',
+                      ramadan && (gross ? 'bg-weiss/12' : 'bg-kobalt/10 [print-color-adjust:exact]'),
+                      istHeute && (gross ? 'bg-gold text-tinte' : 'bg-kobalt text-weiss'),
+                    )}
+                  >
+                    <span className={cn('zeit leading-none', gross ? 'text-24 md:text-[clamp(2.25rem,3.2vw,3rem)]' : 'text-24')}>
+                      {tag.tag}
+                    </span>
+                    <span
+                      className={cn('leading-tight', gross ? 'mt-1 text-16 md:mt-1.5 md:text-18' : 'mt-0.5 text-16', !istHeute && leise)}
+                      aria-hidden="true"
+                    >
+                      {tag.hijri.tag}
+                    </span>
+                    <span className="sr-only">
+                      {`, ${t('hijriTag', { tag: tag.hijri.tag })}`}
+                      {ramadan ? `, ${t('ramadan')}` : ''}
+                      {istHeute ? `, ${t('heute')}` : ''}
+                      {besondere.map((b) => `, ${tagTitel(b, sprache, tv)}${b.vorlaeufig ? ` (${t('vorlaeufig')})` : ''}`).join('')}
+                    </span>
+                    {besondere.length || hatTermin ? (
+                      <span className="absolute right-0.5 bottom-1 flex items-center gap-1 md:right-2 md:bottom-2" aria-hidden="true">
+                        {hatTermin ? <TerminMarke className={gross ? 'size-3 md:size-4' : 'size-3'} /> : null}
+                        {besondere.length ? (
+                          <SternMarke
+                            vorlaeufig={besondere.every((b) => b.vorlaeufig)}
+                            className={
+                              gross ? cn('size-5 md:size-9', !istHeute && 'text-gold') : cn('size-5 md:size-6', !istHeute && 'text-kobalt')
+                            }
+                          />
+                        ) : null}
+                      </span>
+                    ) : null}
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  const liste =
+    tageImMonat.length || termineImMonat.length ? (
+      <ul className="flex flex-col gap-3">
+        {tageImMonat.map((b) => (
+          <li key={b.id} className="flex gap-3">
+            <SternMarke vorlaeufig={b.vorlaeufig} className={cn('mt-0.5 size-6', gross ? 'text-gold' : 'text-kobalt')} />
+            <div className="flex min-w-0 flex-col">
+              <span className="text-18 leading-snug font-bold">
+                {b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
+                {b.tage > 1 ? <span className={cn('font-normal', leise)}> · {t('dauer', { anzahl: b.tage })}</span> : null}
+              </span>
+              <span className={cn('text-16', leise)}>
+                <time dateTime={b.datum}>{datumLang(datumVon(b.datum), sprache)}</time>
+                {' · '}
+                {hijriText(b.datum, locale)}
+                {b.vorlaeufig ? ` · ${t('vorlaeufig')}` : ''}
+              </span>
+            </div>
+          </li>
+        ))}
+        {termineImMonat.map((x) => (
+          <li key={`${x.id}-${x.beginn}`} className="flex gap-3">
+            <TerminMarke className="mt-4 mr-1 ml-1 size-4" />
+            <div className="flex min-w-0 flex-col">
+              <Link
+                href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.slug } }}
+                className="inline-flex min-h-12 items-center text-18 font-bold text-current underline decoration-2 underline-offset-4 outline-current hover:decoration-4"
+              >
+                <Text feld={x.titel} sprache={sprache} />
+              </Link>
+              <span className={cn('text-16', leise)}>
+                <time dateTime={x.beginn}>{datumLang(new Date(x.beginn), sprache)}</time>
+                {' · '}
+                {x.ganztaegig ? t('ganztaegig') : uhrzeit(new Date(x.beginn), sprache)}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      // Leere Monate bleiben im Bild still; vorgelesen und gedruckt steht der Satz da
+      <p className={cn('text-18', leise, !gross && 'sr-only print:not-sr-only')}>{t('imMonat.keine')}</p>
+    );
+
+  if (gross) {
+    return (
+      <section
+        id={id}
+        aria-labelledby={`${id}-titel`}
+        className="grid scroll-mt-6 break-inside-avoid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr] print:gap-y-5"
+      >
+        <div className="@container flex min-w-0 flex-col gap-6">
+          <h2
+            id={`${id}-titel`}
+            className="flex flex-col text-[clamp(3rem,19cqi,6rem)] leading-[0.95] font-bold text-weiss print:flex-row print:gap-x-4 print:text-[3.5rem]"
+          >
+            <span>{monatsname}</span> <span className="zeit text-gold print:text-tinte">{jahr}</span>
+          </h2>
+          <div className="flex flex-col gap-2">
+            {/* Hidschri-Monate als Schriftbild; dieselben Namen stehen darunter lesbar */}
+            <p
+              lang="ar"
+              dir="rtl"
+              aria-hidden="true"
+              className="flex flex-wrap justify-end gap-x-6 font-kufi text-[clamp(2.25rem,13cqi,4.25rem)] leading-normal print:text-36"
+            >
+              {raster.hijriMonate.map((h) => (
+                <span key={h.ab}>{ARABISCH.format(datumVon(h.ab))}</span>
+              ))}
+            </p>
+            <p className="text-18 text-balance md:text-20">{t('hijriSpanne', { monate: hijriMonate })}</p>
+          </div>
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{tabelle}</div>
+        <div className="border-t-2 border-weiss/35 pt-5 lg:col-start-1 lg:row-start-2 lg:self-end">{liste}</div>
+      </section>
+    );
+  }
   return (
     <section
       id={id}
       aria-labelledby={`${id}-titel`}
-      className="flex scroll-mt-24 break-inside-avoid flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 md:p-8"
+      className="row-span-3 grid scroll-mt-6 break-inside-avoid grid-rows-subgrid gap-y-5 print:mb-8 print:block"
     >
-      <header className="flex flex-col gap-1">
-        <h2 id={`${id}-titel`} className="text-30">
-          {name}
+      <header className="flex flex-col gap-1 border-t-4 border-tinte pt-4">
+        <h2 id={`${id}-titel`} className="text-36 leading-tight font-bold">
+          {monatsname} <span className="zeit font-medium text-tinte-3">{jahr}</span>
         </h2>
-        <p className="text-16 text-tinte-2">{t('hijriSpanne', { monate: hijriMonate })}</p>
+        <p className="text-18 text-pretty text-tinte-2">{t('hijriSpanne', { monate: hijriMonate })}</p>
       </header>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start xl:grid-cols-1">
-        <table className="w-full table-fixed border-collapse text-center tabular-nums">
-          <caption className="sr-only">{t('tabelle', { monat: name })}</caption>
-          <thead>
-            <tr>
-              {wochentage.map((w) => (
-                <th key={w.lang} scope="col" className="pb-2 text-16 font-bold text-tinte-2">
-                  <abbr title={w.lang} className="no-underline">
-                    {w.kurz.replace('.', '')}
-                  </abbr>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {raster.wochen.map((woche) => (
-              <tr key={woche[0].datum}>
-                {woche.map((tag) => {
-                  if (!tag.imMonat) return <td key={tag.datum} className="p-0.5" />;
-                  const besondere = tage.filter((b) => deckt(b, tag.datum));
-                  const hatTermin = termine.some((x) => x.datum === tag.datum);
-                  const ramadan = tag.hijri.monat === 9;
-                  const istHeute = tag.datum === heute;
-                  return (
-                    <td key={tag.datum} className="p-0.5 align-top">
-                      <div
-                        data-datum={tag.datum}
-                        className={cn(
-                          'relative flex min-h-14 flex-col items-center justify-start rounded-md pt-1 pb-1.5',
-                          ramadan ? 'bg-gruen-50' : 'bg-papier',
-                          istHeute && 'ring-2 ring-gruen-700',
-                        )}
-                      >
-                        <span className={cn('text-18 leading-tight font-bold', istHeute ? 'text-gruen-800' : 'text-tinte')}>{tag.tag}</span>
-                        <span className="text-16 leading-tight text-tinte-2" aria-hidden="true">
-                          {tag.hijri.tag}
-                        </span>
-                        <span className="sr-only">
-                          {`, ${t('hijriTag', { tag: tag.hijri.tag })}`}
-                          {ramadan ? `, ${t('ramadan')}` : ''}
-                          {istHeute ? `, ${t('heute')}` : ''}
-                          {besondere.map((b) => `, ${tagTitel(b, sprache, tv)}${b.vorlaeufig ? ` (${t('vorlaeufig')})` : ''}`).join('')}
-                        </span>
-                        {besondere.length || hatTermin ? (
-                          <span className="absolute top-1 right-1 flex flex-col gap-0.5" aria-hidden="true">
-                            {besondere.length ? <SternMarke vorlaeufig={besondere.every((b) => b.vorlaeufig)} className="size-4" /> : null}
-                            {hatTermin ? <TerminMarke className="size-3" /> : null}
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {tageImMonat.length || termineImMonat.length ? (
-          <ul className="flex flex-col gap-3">
-            {tageImMonat.map((b) => (
-              <li key={b.id} className="flex gap-3 rounded-md border border-linie p-3">
-                <SternMarke vorlaeufig={b.vorlaeufig} className="mt-0.5 size-6" />
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-16 text-tinte-2">
-                    <time dateTime={b.datum}>{datumLang(datumVon(b.datum), sprache)}</time>
-                    {' · '}
-                    {hijriText(b.datum, locale)}
-                  </span>
-                  <span className="font-bold">
-                    {b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
-                    {b.tage > 1 ? <span className="font-normal text-tinte-2"> · {t('dauer', { anzahl: b.tage })}</span> : null}
-                  </span>
-                  {b.vorlaeufig ? (
-                    <span className="mt-1 self-start rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung">
-                      {t('vorlaeufig')}
-                    </span>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-            {termineImMonat.map((x) => (
-              <li key={`${x.id}-${x.beginn}`} className="flex gap-3 rounded-md border border-linie p-3">
-                <TerminMarke className="mt-1.5 size-4" />
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-16 text-tinte-2">
-                    <time dateTime={x.beginn}>{datumLang(new Date(x.beginn), sprache)}</time>
-                    {' · '}
-                    {x.ganztaegig ? t('ganztaegig') : uhrzeit(new Date(x.beginn), sprache)}
-                  </span>
-                  <Link
-                    href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.slug } }}
-                    className="inline-flex min-h-12 items-center font-bold text-gruen-700 underline underline-offset-4"
-                  >
-                    <Text feld={x.titel} sprache={sprache} />
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-16 text-tinte-2">{t('imMonat.keine')}</p>
-        )}
-      </div>
+      {tabelle}
+      {liste}
     </section>
+  );
+}
+
+/**
+ * Platte zum Jahreswechsel zwischen den Monaten: das neue Jahr als Zahl, darunter die Hidschri-Jahre, die hineinfallen.
+ * Mit ihr füllen die elf folgenden Monate zwölf gleiche Felder.
+ */
+export async function KalenderJahr({ jahr }: { jahr: string }) {
+  const t = await getTranslations('kalender');
+  const [von, bis] = [`${jahr}-01-01`, `${jahr}-12-31`].map((d) => hijriDatum(d).jahr);
+  return (
+    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-6 text-tinte md:p-8 print:hidden">
+      <Gitter
+        art="acht"
+        winkel={67.5}
+        groesse={148}
+        strich={2}
+        className="absolute inset-0 -z-10 size-full mask-t-from-55% mask-t-to-80% text-gold-tief/60"
+      />
+      <p className="-ml-[0.04em] font-display text-[36cqi] leading-none font-extrabold tracking-tight tabular-nums">{jahr}</p>
+      <p className="w-fit rounded-pill bg-tinte px-5 py-2 text-18 font-bold text-weiss">
+        {t('hijriSpanne', { monate: von === bis ? `${von}` : `${von} – ${bis}` })}
+      </p>
+    </div>
   );
 }

@@ -1,4 +1,6 @@
+import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { restzeit, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+import { GEBETE, type Tageszeiten } from '@/lib/gebetszeiten/typen';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { GebetszeitenEinstellung } from '@/lib/validierung/einstellungen';
 import type { BerechnungsMethode } from './EinstellungenPanel';
@@ -61,12 +63,31 @@ export function tagKurz(datum: string): string {
   return `${datum.slice(8, 10)}.${datum.slice(5, 7)}`;
 }
 
+/** Kurzer Wochentag ohne Punkt, z. B. „Fr“ (Monatstafel). */
+export function wochentagKurz(datum: string, sprache: Sprache): string {
+  return new Intl.DateTimeFormat(LOCALE[sprache], { weekday: 'short', timeZone: ZONE }).format(zeitpunkt(datum, '12:00')).replace('.', '');
+}
+
 /** Restzeit bis zum nächsten Gebet als Text, z. B. „2 Std. 15 Min.“ oder „15 Min.“ (aufgerundet auf Minuten). */
 export function restzeitText(restMs: number, vorlagen: { stunden: string; minuten: string }): string {
   const { stunden, minuten } = restzeit(restMs);
   return stunden > 0
     ? fuelle(vorlagen.stunden, { stunden: String(stunden), minuten: String(minuten) })
     : fuelle(vorlagen.minuten, { minuten: String(minuten) });
+}
+
+/** Dauer der sechs Abschnitte eines Gebetstages in Minuten (Imsak → Aufgang … Isha → Imsak), Summe 24 Stunden. */
+export function abschnittsDauern(zeiten: Tageszeiten): number[] {
+  const beginn = GEBETE.map((g) => minutenAus(zeiten[g]));
+  return beginn.map((b, i) => (beginn[(i + 1) % beginn.length] - b + 1440) % 1440 || 1);
+}
+
+/**
+ * Strichstärke nach Nähe (ADR 0055, „Größe über Gewicht“): was gleich beginnt, ist fett, was fern ist, licht. Die Ziffern der
+ * Titelschrift sind in jeder Stärke gleich breit, der Wechsel verschiebt nichts.
+ */
+export function gewichtNachNaehe(minutenBis: number): number {
+  return Math.round(Math.min(900, Math.max(400, 900 - (62 * minutenBis) / 60)));
 }
 
 /** Berechnungsmethode der Einstellung → Auswahl im Tab Einstellungen (nur die fünf Methoden des Designs). */

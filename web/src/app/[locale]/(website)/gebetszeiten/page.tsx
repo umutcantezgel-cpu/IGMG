@@ -1,8 +1,10 @@
-import { BellRing, CalendarDays, Compass, Info, List, LocateFixed, MapPin, Maximize, Printer, Settings, Sun } from 'lucide-react';
+import { BellRing, List, LocateFixed, Maximize, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { EinstellungenPanel } from '@/components/website/gebetszeiten/EinstellungenPanel';
+import { Jahresbild } from '@/components/website/gebetszeiten/jahr/Jahresbild';
 import { GebetszeitenFaq, gebetszeitenFaq } from '@/components/website/gebetszeiten/GebetszeitenFaq';
 import { GebetszeitenQuelle } from '@/components/website/gebetszeiten/GebetszeitenQuelle';
 import { GebetszeitenSeite } from '@/components/website/gebetszeiten/GebetszeitenSeite';
@@ -13,6 +15,8 @@ import { datumMitJahr, folgemonat, METHODEN_ANZEIGE, monatsname } from '@/compon
 import { PushStart } from '@/components/website/push/PushStart';
 import type { PushTexte } from '@/components/website/push/PushEinstellungen';
 import { JsonLd } from '@/components/website/JsonLd';
+import { Gitter } from '@/components/website/ornament/Gitter';
+import { Himmel } from '@/components/website/ornament/Himmel';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { funktionAn } from '@/lib/funktionen';
 import { vapidAusUmgebung } from '@/lib/push/vapid';
@@ -31,21 +35,14 @@ export const ensureStatic = 'navigation';
 /** Locale für Datum und Hidschri im Tagesbogen (wie in start/Tagesbogen.tsx). */
 const BOGEN_LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 
-/**
- * Knopf „Vollbild“: eine Instanz im Kopf neben dem Datum, auf allen Breiten (Sichtabnahme Z-04, G-4; vorher stand er auf
- * dem Telefon verwaist am Seitenende).
- */
-const VOLLBILD =
-  'inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 druck';
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.gebetszeiten');
   return metadatenFuer({ pfad: '/gebetszeiten', titel: t('titel'), beschreibung: t('beschreibung') });
 }
 
 /**
- * Gebetszeiten (Blatt S02): Kopf mit Datum, Standort und Vollbild-Link, darunter das nächste Gebet, die Tabs Heute,
- * Monatlich, Qibla und Einstellungen. Zeiten aus den Abfragen (K-08); der Standort ist fest Wetzlar. Koordinaten stehen
+ * Gebetszeiten: Titel mit Datum, Standort und Vollbild-Link im Licht der Tageszeit; darunter öffnet sich die laufende
+ * Tagesbahn mit dem nächsten Gebet (`Tagesbahnen`), dann die Tabs Heute, Mein Ort, Monatlich, Qibla und Einstellungen. Zeiten aus den Abfragen (K-08); der Standort ist fest Wetzlar. Koordinaten stehen
  * im Tab Einstellungen, die Qibla-Richtung im Tab Qibla.
  */
 export default async function GebetszeitenSeitePage() {
@@ -56,6 +53,7 @@ export default async function GebetszeitenSeitePage() {
   const ts = await getTranslations('start');
   const to = await getTranslations('meinOrt');
   const tp = await getTranslations('push');
+  const ta = await getTranslations('anzeige');
   // Push nur mit Schalter und VAPID-Schlüssel (zur Bauzeit; die Seite ist statisch, ADR 0034/0035)
   const vapid = vapidAusUmgebung();
   const pushAn = vapid !== null && (await funktionAn('push')) && (await funktionAn('push_gebet'));
@@ -89,17 +87,21 @@ export default async function GebetszeitenSeitePage() {
   );
 
   const monatPanel = (
-    <div id="gebetszeiten-monat" className="flex flex-col gap-6">
-      <div className="flex justify-end print:hidden">
-        <DruckKnopf>
-          <Printer aria-hidden className="size-5" />
-          <span>{t('drucken')}</span>
-        </DruckKnopf>
-      </div>
-      {monate.map((m) => (
+    <div id="gebetszeiten-monat" className="flex flex-col gap-16 md:gap-24">
+      {monate.map((m, i) => (
         <MonatsTabelle
           key={m.monat}
           monat={m}
+          sprache={sprache}
+          heute={heute.datum}
+          aktion={
+            i === 0 ? (
+              <DruckKnopf website>
+                <Printer aria-hidden className="size-5" />
+                <span>{t('drucken')}</span>
+              </DruckKnopf>
+            ) : null
+          }
           texte={{
             titel: t('monatTitel', { monat: monatsname(m.monat, sprache) }),
             untertitel: t('monatUntertitel'),
@@ -107,6 +109,7 @@ export default async function GebetszeitenSeitePage() {
             vorlaeufig: t('vorlaeufig'),
             ramadan: t('ramadan'),
             datum: t('tabelleDatum'),
+            heute: t('tabHeute'),
             namen,
             hinweis: (m.quelle === 'berechnet' || m.quelle === 'gemischt') && !m.bestaetigt,
           }}
@@ -252,104 +255,114 @@ export default async function GebetszeitenSeitePage() {
       }
     />
   ) : (
-    <section className="rounded-lg border border-linie bg-weiss p-5 md:p-8">
-      <p>{t('methodeUnbekannt')}</p>
-    </section>
+    <p className="max-w-text text-20">{t('methodeUnbekannt')}</p>
   );
 
   return (
     <Seitenrahmen bereich="islam" seite="gebetszeiten" sprachZiel="/gebetszeiten" leiste={null} pfad={[{ label: tk('gebetszeiten') }]}>
       {faqDaten ? <JsonLd daten={faqDaten} /> : null}
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-6 pb-8 md:px-8 md:pt-12">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-display-1 text-pretty">{t('titel')}</h1>
-          {/* Telefon: Datum und „Vollbild“ in der ersten Zeile, Ort und Hinweis darunter; ab md eine Zeile, „Vollbild“ rechts */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-tinte-2">
-            <span className="inline-flex items-center gap-2">
-              <CalendarDays aria-hidden className="size-5" />
-              {datumText}
-            </span>
+      <div className="bg-licht-1 text-licht-text print:bg-transparent">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-4 px-4 pt-6 pb-4 md:px-8 lg:pb-7">
+          <h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-x-8 gap-y-2 md:flex-none">
+            <p className="flex flex-col text-18 leading-snug md:text-20">
+              <span className="font-bold">{datumText}</span>
+              <span className="text-licht-text-2">
+                <span className="sr-only">{t('standort')}: </span>
+                {tl('ort')}
+              </span>
+            </p>
             {/* Kein Vorabruf: Die Anzeige ist für den Moschee-Bildschirm, ihr Code (≈ 16 kB) wäre sonst Ballast (K-12) */}
             <Link
               href="/gebetszeiten/anzeige"
               prefetch={false}
               aria-label={t('vollbildAria')}
-              className={`${VOLLBILD} ms-auto md:order-last`}
+              className="inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-pill border-2 border-licht-text px-5 font-bold text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
             >
               <Maximize aria-hidden className="size-5" />
               {t('vollbild')}
             </Link>
-            <span className="inline-flex items-center gap-2">
-              <MapPin aria-hidden className="size-5" />
-              <span className="sr-only">{t('standort')}:</span>
-              {tl('ort')}
-            </span>
-            {hinweisHeute ? (
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung">
-                <Info aria-hidden className="size-4" />
-                {t('berechnetVorlaeufig')}
-              </span>
-            ) : null}
           </div>
         </div>
-        <GebetszeitenSeite
-          tage={fenster.tage}
-          referenz={fenster.referenz}
-          texte={{
-            naechstesMorgen: t.raw('naechstesMorgen'),
-            uhr: tl.raw('uhr'),
-            verbleibt: tl.raw('verbleibt'),
-            restStunden: t.raw('restStunden'),
-            restMinuten: t.raw('restMinuten'),
-            naechstesTag: tl('naechstes'),
-            badgeInfo: t('badgeInfo'),
-            listeHeute: tl('listeHeute'),
-            bogenTitel: ts('bogenTitel'),
-            bogenBeschreibung: ts('bogenBeschreibung'),
-            bogenLocale: BOGEN_LOCALE[sprache],
-            tageszeilen: tageszeilen(
-              fenster.tage.map((t) => t.datum),
-              BOGEN_LOCALE[sprache],
-            ),
-            namen,
-            beschreibungen,
-            ansichtAria: t('ansichtAria'),
-            tabs: {
-              heute: t('tabHeute'),
-              ort: to('tab'),
-              monat: t('tabMonat'),
-              qibla: t('tabQibla'),
-              einstellungen: t('tabEinstellungen'),
-            },
-          }}
-          tabSymbole={{
-            heute: <Sun aria-hidden className="size-5" />,
-            ort: <LocateFixed aria-hidden className="size-5" />,
-            monat: <CalendarDays aria-hidden className="size-5" />,
-            qibla: <Compass aria-hidden className="size-5" />,
-            einstellungen: <Settings aria-hidden className="size-5" />,
-          }}
-          panels={{
-            ort: ortPanel,
-            monat: monatPanel,
-            qibla: <QiblaPanel sprache={sprache} ort={ort} breite={einst.breite} laenge={einst.laenge} />,
-            einstellungen: einstellungenPanel,
-          }}
-        />
-        {pushAn && vapid ? (
-          <PushStart
-            titel={tp('titel')}
-            einleitung={tp('einleitung')}
-            knopf={tp('einrichten')}
-            symbol={<BellRing aria-hidden className="size-6 shrink-0 text-gruen-700" />}
-            texte={pushTexte}
-            oeffentlich={vapid.oeffentlich}
-            themen={['gebet', 'ankuendigung']}
-            gebete={Object.fromEntries(GEBETE.filter((g) => g !== 'gunes').map((g) => [g, namen[g]]))}
-            sprache={sprache}
-          />
-        ) : null}
       </div>
+      <GebetszeitenSeite
+        tage={fenster.tage}
+        referenz={fenster.referenz}
+        texte={{
+          naechstesMorgen: t.raw('naechstesMorgen'),
+          verbleibt: tl.raw('verbleibt'),
+          restStunden: t.raw('restStunden'),
+          restMinuten: t.raw('restMinuten'),
+          naechstesTag: tl('naechstes'),
+          badgeInfo: t('badgeInfo'),
+          listeHeute: tl('listeHeute'),
+          bogenTitel: ts('bogenTitel'),
+          bogenBeschreibung: ts('bogenBeschreibung'),
+          bogenLocale: BOGEN_LOCALE[sprache],
+          tageszeilen: tageszeilen(
+            fenster.tage.map((t) => t.datum),
+            BOGEN_LOCALE[sprache],
+          ),
+          stand: hinweisHeute ? t('berechnetVorlaeufig') : undefined,
+          namen,
+          arabisch: ta.raw('arabisch') as Record<Gebet, string>,
+          beschreibungen,
+          ansichtAria: t('ansichtAria'),
+          tabs: {
+            heute: t('tabHeute'),
+            ort: to('tab'),
+            monat: t('tabMonat'),
+            qibla: t('tabQibla'),
+            einstellungen: t('tabEinstellungen'),
+          },
+        }}
+        muster={
+          Object.fromEntries(
+            GEBETE.map((g) => [
+              g,
+              <Himmel
+                key={g}
+                id={`bahn-${g}`}
+                reihen={[5, 6, 7, 8]}
+                kante="var(--color-papier)"
+                auslauf="himmel-auslauf"
+                className="top-auto -z-10 h-full lg:h-2/5 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden"
+              />,
+            ]),
+          ) as Record<Gebet, ReactNode>
+        }
+        blattMuster={
+          <Gitter
+            art="acht"
+            winkel={67.5}
+            groesse={168}
+            strich={2}
+            className="absolute inset-0 -z-10 size-full mask-[linear-gradient(to_bottom,transparent_16%,black_34%,black_46%,transparent_70%)] text-weiss/20"
+          />
+        }
+        panels={{
+          ort: ortPanel,
+          monat: monatPanel,
+          qibla: <QiblaPanel sprache={sprache} ort={ort} breite={einst.breite} laenge={einst.laenge} />,
+          einstellungen: einstellungenPanel,
+        }}
+        nachReitern={
+          pushAn && vapid ? (
+            <PushStart
+              titel={tp('titel')}
+              einleitung={tp('einleitung')}
+              knopf={tp('einrichten')}
+              symbol={<BellRing aria-hidden className="size-6 shrink-0 text-gruen-700" />}
+              texte={pushTexte}
+              oeffentlich={vapid.oeffentlich}
+              themen={['gebet', 'ankuendigung']}
+              gebete={Object.fromEntries(GEBETE.filter((g) => g !== 'gunes').map((g) => [g, namen[g]]))}
+              sprache={sprache}
+            />
+          ) : null
+        }
+      />
+      <Jahresbild />
       {/* „Woher stammen die Gebetszeiten?“ (ADR 0048): Server-Text mit nativen Aufklappern, kein JavaScript (K-12) */}
       <div className="pb-12 md:pb-24">
         <GebetszeitenFaq />

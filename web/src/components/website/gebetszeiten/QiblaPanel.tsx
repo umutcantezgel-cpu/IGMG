@@ -1,5 +1,6 @@
 import { Compass } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Text } from '@/components/website/Text';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { qiblaRichtung } from '@/lib/gebetszeiten/berechnung';
@@ -26,9 +27,8 @@ function zahl(wert: number, sprache: Sprache, nachkommastellen: number): string 
 }
 
 /**
- * Tab „Qibla“ (design/PrayerTimes.dc.html, Blatt S02): Die Richtung zur Kaaba wird fest mit qiblaRichtung()
- * berechnet (K-08). Der Kompass hört erst nach einem Klick auf die Lagesensoren. Rechts steht die Karte
- * „Qibla Information“. Die Seite selbst (Kopf, Tabs) setzt A14.
+ * Tab „Qibla“: links das große Zifferblatt auf einer Kobaltplatte, rechts die Angaben als Zeilen. Die Richtung zur Kaaba wird fest mit qiblaRichtung()
+ * berechnet (K-08). Der Kompass hört erst nach einem Klick auf die Lagesensoren.
  */
 export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelProps) {
   const t = await getTranslations('gebetszeitenQibla');
@@ -49,14 +49,12 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
   /** Symbol im Knopf auf dem Server gerendert: lucide bleibt aus dem Browser-Code (H-L01, JS ≤ 180 kB gz). */
   const symbol = <Compass aria-hidden className="size-5" />;
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <section className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss p-6 text-center">
-        <div className="flex w-full flex-col gap-2 text-left">
-          <h3 className="flex items-center gap-2 text-24 leading-tight">
-            <Compass aria-hidden className="size-6 shrink-0 text-gruen-700" />
-            {t('titel')}
-          </h3>
-          <p className="text-16 leading-einleitung text-tinte-2">{t('untertitel')}</p>
+    <div className="grid items-stretch gap-x-14 gap-y-10 lg:grid-cols-2">
+      <section className="relative isolate -mx-4 flex flex-col items-center gap-6 overflow-clip bg-kobalt px-6 pt-10 pb-2 text-center text-weiss md:mx-0 md:rounded-lg md:px-10">
+        <Gitter art="acht" winkel={67.5} groesse={132} strich={2} className="absolute inset-0 -z-10 size-full text-weiss/12" />
+        <div className="flex w-full flex-col gap-1 text-left">
+          <h3 className="text-30 leading-tight font-bold text-weiss md:text-display-2">{t('titel')}</h3>
+          <p className="text-20 text-weiss">{t('untertitel')}</p>
         </div>
         <QiblaKompassBeiBedarf
           winkel={winkel}
@@ -73,12 +71,16 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
             />
           }
         />
-        <p className="text-24 font-bold">{t('winkel_norden', { winkel: winkelGanz })}</p>
-        <p className="max-w-text text-tinte-2">
-          {t('ort_vor')} <Text feld={ort} sprache={sprache} als="span" /> {t('ort_nach')}
-        </p>
       </section>
-      <QiblaInformation winkelGenau={zahl(winkel, sprache, 1)} />
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <p className="zeit text-30 leading-tight md:text-display-2">{t('winkel_norden', { winkel: winkelGanz })}</p>
+          <p className="max-w-text text-20 leading-einleitung text-tinte-2">
+            {t('ort_vor')} <Text feld={ort} sprache={sprache} als="span" /> {t('ort_nach')}
+          </p>
+        </div>
+        <QiblaInformation winkelGenau={zahl(winkel, sprache, 1)} />
+      </div>
     </div>
   );
 }
