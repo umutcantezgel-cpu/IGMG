@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Praesentation, type SpielerTexte, type StartTexte } from '@/components/praesentation/Praesentation';
+import { LichtDerZeit } from '@/components/website/LichtDerZeit';
+import { Himmel } from '@/components/website/ornament/Himmel';
 import { ablauf, minuten, PRAESENTATION_SPRACHEN, type PraesentationsSprache } from '@/lib/praesentation/drehbuch';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
@@ -56,7 +58,17 @@ export default async function PraesentationSeite() {
     await Promise.all(PRAESENTATION_SPRACHEN.map(async (s) => [s, await spielerTexte(s, ablaeufe[s])] as const)),
   ) as Record<PraesentationsSprache, SpielerTexte>;
 
-  return <Praesentation ablaeufe={ablaeufe} start={start} spieler={spieler} />;
+  return (
+    <>
+      <LichtDerZeit />
+      <Praesentation
+        ablaeufe={ablaeufe}
+        start={start}
+        spieler={spieler}
+        himmel={<Himmel id="praesentation" reihen={[1, 2, 3, 4, 5, 6, 7]} auslauf="himmel-auslauf" />}
+      />
+    </>
+  );
 }
 
 async function spielerTexte(sprache: PraesentationsSprache, schritte: ReturnType<typeof ablauf>): Promise<SpielerTexte> {

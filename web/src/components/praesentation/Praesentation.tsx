@@ -79,11 +79,32 @@ const TELEFON_HOEHE = 844;
 const TELEFON_RADIUS = 36;
 const TELEFON_GEHAEUSE = 10;
 /**
- * Hervorhebung: 3-px-Ring in gruen-700, 7-px-Schein in gruen-100 und gedämpfte Umgebung (tinte, 34 %) über einen
- * Schatten bis an den Rand. Farben aus den Tokens; für Ringbreiten und Dämpfung gibt es keine.
+ * Hervorhebung: 5-px-Ring in Gold mit dunkler Kontur (auf hellen wie dunklen Seiten sichtbar) und gedämpfte Umgebung
+ * (tinte, 34 %) über einen Schatten bis an den Rand. Farben aus den Tokens; für Ringbreiten und Dämpfung gibt es keine.
  */
 const MARKE_SCHATTEN =
-  '0 0 0 3px var(--color-gruen-700), 0 0 0 7px color-mix(in srgb, var(--color-gruen-100) 70%, transparent), 0 0 0 200vmax color-mix(in srgb, var(--color-tinte) 34%, transparent)';
+  '0 0 0 5px var(--color-gold), 0 0 0 7px var(--color-gruen-950), 0 0 0 200vmax color-mix(in srgb, var(--color-tinte) 34%, transparent)';
+
+/** Zweite Wege im Abschlussbild: Kontur in der Schriftfarbe des Himmels, auf Zeigen gefüllt. */
+const ENDE_KNOPF =
+  'inline-flex min-h-16 druck items-center gap-3 rounded-pill border-2 border-licht-text px-8 text-20 font-bold text-licht-text outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1';
+
+/** Die beiden Sprachen als glasierte Platten (ADR 0055): Kobalt und Türkis. */
+const PLATTE: Record<Sprache, { flaeche: string; stern: string }> = {
+  de: { flaeche: 'bg-kobalt text-weiss', stern: 'bg-gold text-tinte' },
+  tr: { flaeche: 'bg-tuerkis text-weiss', stern: 'bg-weiss text-tuerkis' },
+};
+
+/** Kapitel mit ihrem ersten Satz und der Zahl ihrer Sätze, in der Reihenfolge des Ablaufs. */
+function kapitelStuecke(schritte: readonly AblaufSchritt[]): { ab: number; saetze: number }[] {
+  const stuecke: { ab: number; saetze: number; kapitel: number }[] = [];
+  schritte.forEach((s, i) => {
+    const letztes = stuecke[stuecke.length - 1];
+    if (letztes?.kapitel === s.kapitel) letztes.saetze += 1;
+    else stuecke.push({ ab: i, saetze: 1, kapitel: s.kapitel });
+  });
+  return stuecke;
+}
 
 /** Wunsch nach reduzierter Bewegung (wie in der Regie) – `motion-reduce:`-Klassen wirken nicht auf die Web Animations API. */
 const bewegungReduziert = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,7 +124,10 @@ export function Praesentation({
   ablaeufe,
   start,
   spieler,
+  himmel,
 }: {
+  /** Himmel im Licht der Tageszeit hinter Start- und Abschlussbild (Server-Baustein) */
+  himmel: ReactNode;
   ablaeufe: Record<Sprache, AblaufSchritt[]>;
   start: StartTexte;
   spieler: Record<Sprache, SpielerTexte>;
@@ -434,7 +458,11 @@ export function Praesentation({
   const steuerungSichtbar = phase === 'laeuft' && (wach || pausiert || zeigerInSteuerung);
   /** Satz ohne Ton (keine Datei oder Ladefehler): Dann liest ein Screenreader den Untertitel vor, sonst die KI-Stimme. */
   const stumm = !schritt?.ton || tonFehler;
-  const fortschritt = phase === 'ende' ? 100 : Math.round((index / Math.max(1, schritte.length)) * 100);
+  /** Fortschritt als Fliesenreihe: ein Stück je Kapitel, so breit wie seine Sätze zählen, gefüllt bis zum laufenden Satz. */
+  const stuecke = kapitelStuecke(schritte).map((k) => ({
+    ...k,
+    gefuellt: phase === 'ende' ? 1 : Math.min(1, Math.max(0, (index + 1 - k.ab) / k.saetze)),
+  }));
 
   return (
     <div
@@ -479,7 +507,7 @@ export function Praesentation({
           )}
           style={{ transform: `translate(${zeiger.x}px, ${zeiger.y}px)` }}
         >
-          <span ref={wellenRef} className="absolute -top-5 -left-5 size-10 rounded-pill bg-gruen-700/40 opacity-0" />
+          <span ref={wellenRef} className="absolute -top-5 -left-5 size-10 rounded-pill bg-gold/70 opacity-0" />
           {/* Weiße Fläche mit dunkler Kontur: auf hellen wie dunklen Seiten sichtbar, ohne Schatten */}
           <svg width="28" height="28" viewBox="0 0 24 24" className="relative">
             <path
@@ -509,15 +537,19 @@ export function Praesentation({
         ref={leisteRef}
         lang={sprache}
         data-praesentation="leiste"
-        className={cn('absolute inset-x-0 bottom-0 z-10 bg-gruen-950/95', phase === 'start' && 'invisible')}
+        className={cn('absolute inset-x-0 bottom-0 z-10 bg-gruen-950', phase === 'start' && 'invisible')}
       >
-        <div className="h-1 bg-gruen-800">
-          <div
-            className="h-full bg-gruen-100 transition-[width] duration-(--dauer-wechsel) motion-reduce:transition-none"
-            style={{ width: `${fortschritt}%` }}
-          />
+        <div aria-hidden className="flex gap-1">
+          {stuecke.map((k) => (
+            <span key={k.ab} className="h-2 min-w-0 basis-0 overflow-clip bg-gruen-800" style={{ flexGrow: k.saetze }}>
+              <span
+                className="block h-full bg-gold transition-[width] duration-(--dauer-wechsel) motion-reduce:transition-none"
+                style={{ width: `${k.gefuellt * 100}%` }}
+              />
+            </span>
+          ))}
         </div>
-        <div className="mx-auto flex min-h-20 max-w-(--container-inhalt) items-center gap-4 px-4 py-3 md:px-8">
+        <div className="mx-auto flex min-h-24 max-w-(--container-inhalt) items-center gap-4 px-4 py-4 md:px-8">
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill border border-gruen-100/40 px-3 py-1 text-16 text-gruen-100">
             <AudioLines aria-hidden className="size-4" />
             {texte.kiMarke}
@@ -529,7 +561,7 @@ export function Praesentation({
               während des Laufs stumm wird (Ladefehler oder verweigerte Wiedergabe). */}
           <p
             aria-live="polite"
-            className={cn('visible flex-1 text-center text-18 text-balance md:text-24 md:leading-snug', !untertitel && 'sr-only')}
+            className={cn('visible flex-1 text-center text-20 font-bold text-balance md:text-30 md:leading-snug', !untertitel && 'sr-only')}
           >
             {phase === 'laeuft' && schritt && (
               <>
@@ -558,7 +590,7 @@ export function Praesentation({
         onPointerEnter={() => setZeigerInSteuerung(true)}
         onPointerLeave={() => setZeigerInSteuerung(false)}
         className={cn(
-          'absolute left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-lg bg-gruen-950/95 p-2 shadow-s3 transition-opacity duration-(--dauer-wechsel) motion-reduce:transition-none',
+          'absolute left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-pill bg-gruen-950 p-2 shadow-s3 ring-1 ring-gruen-100/30 transition-opacity duration-(--dauer-wechsel) motion-reduce:transition-none',
           steuerungSichtbar
             ? 'opacity-100'
             : 'pointer-events-none opacity-0 has-focus-visible:pointer-events-auto has-focus-visible:opacity-100',
@@ -566,7 +598,7 @@ export function Praesentation({
         )}
         style={{ bottom: `calc(${leisteHoehe}px + var(--spacing) * 4)` }}
       >
-        <span className="px-3 text-16 text-gruen-100">{schritt ? texte.kapitel[schritt.kapitel] : ''}</span>
+        <span className="px-5 text-18 font-bold text-weiss">{schritt ? texte.kapitel[schritt.kapitel] : ''}</span>
         <Knopf label={texte.zurueck} onClick={() => springe(index - 1)} disabled={index === 0}>
           <SkipBack aria-hidden className="size-5" />
         </Knopf>
@@ -588,48 +620,43 @@ export function Praesentation({
         </Knopf>
       </div>
 
+      {phase === 'laeuft' ? null : <div className="absolute inset-0 z-20 bg-licht-1">{himmel}</div>}
       {phase === 'start' && <Startbild texte={start} starten={starten} fokusRef={startKnopfRef} vorwahl={vorwahl} />}
 
       {/* Abschlussbild als modaler Dialog: Er bekommt den Fokus („Noch einmal ansehen“), die Bühne dahinter ist inert */}
       {phase === 'ende' && (
-        <div lang={sprache} className="absolute inset-0 z-30 flex items-center justify-center bg-gruen-950/85 p-6">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="praesentation-ende-titel"
-            aria-describedby="praesentation-ende-text"
-            className="flex w-full max-w-(--container-dialog) flex-col items-center gap-6 rounded-lg bg-papier p-8 text-center text-tinte shadow-s3"
-          >
-            <h1 id="praesentation-ende-titel" className="font-display text-display-2 text-balance">
+        <div
+          lang={sprache}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="praesentation-ende-titel"
+          aria-describedby="praesentation-ende-text"
+          className="absolute inset-0 z-30 overflow-y-auto text-licht-text"
+        >
+          <div className="mx-auto flex min-h-full max-w-(--container-inhalt) flex-col justify-center gap-8 px-6 pt-12 pb-40 md:px-8">
+            <h1 id="praesentation-ende-titel" className="max-w-4xl text-buehne leading-none font-bold text-balance">
               {texte.ende.titel}
             </h1>
-            <p id="praesentation-ende-text" className="text-20 text-tinte-2">
+            <p id="praesentation-ende-text" className="max-w-(--container-einleitung) text-24 leading-snug">
               {texte.ende.text}
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 ref={nochmalRef}
                 type="button"
                 onClick={() => starten(sprache)}
-                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md bg-gruen-700 px-5 text-18 font-bold text-weiss hover:bg-gruen-800"
+                className="inline-flex min-h-16 druck cursor-pointer items-center gap-3 rounded-pill bg-licht-knopf px-8 text-20 font-bold text-licht-knopf-text outline-licht-text"
               >
-                <RotateCcw aria-hidden className="size-5" />
+                <RotateCcw aria-hidden className="size-6" />
                 {texte.ende.nochmal}
               </button>
-              <button
-                type="button"
-                onClick={zurAuswahl}
-                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-rand bg-weiss px-5 text-18 font-bold text-tinte hover:bg-gruen-50"
-              >
-                <Languages aria-hidden className="size-5" />
+              <button type="button" onClick={zurAuswahl} className={cn(ENDE_KNOPF, 'cursor-pointer')}>
+                <Languages aria-hidden className="size-6" />
                 {texte.ende.andereSprache}
               </button>
-              <a
-                href={texte.ende.websiteZiel}
-                className="inline-flex min-h-12 items-center gap-2 rounded-md border border-rand bg-weiss px-5 text-18 font-bold text-tinte no-underline hover:bg-gruen-50 hover:text-tinte"
-              >
+              <a href={texte.ende.websiteZiel} className={cn(ENDE_KNOPF, 'no-underline')}>
                 {texte.ende.zurWebsite}
-                <ArrowRight aria-hidden className="size-5" />
+                <ArrowRight aria-hidden className="size-6" />
               </a>
             </div>
           </div>
@@ -672,8 +699,8 @@ function Knopf({
       // die Steuerung dauerhaft eingeblendet. Mit Tab erreichbar bleiben sie.
       onMouseDown={(e) => e.preventDefault()}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-md text-weiss outline-weiss hover:bg-gruen-800 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent',
-        gross ? 'size-14 bg-gruen-700' : 'size-12',
+        'inline-flex cursor-pointer items-center justify-center rounded-pill outline-weiss transition-colors duration-(--dauer-rueckmeldung) disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent',
+        gross ? 'size-14 bg-gold text-tinte hover:bg-weiss' : 'size-12 text-weiss hover:bg-gruen-800',
       )}
     >
       {children}
@@ -695,25 +722,25 @@ function Startbild({
   vorwahl: Sprache | null;
 }) {
   return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-gruen-950">
-      <main className="mx-auto flex min-h-full max-w-(--container-seitenkopf) flex-col justify-center gap-10 px-6 py-12">
-        <div className="flex flex-col gap-4">
-          <p className="text-18 font-bold tracking-wide text-gruen-100 uppercase">{texte.kicker}</p>
-          <h1 className="font-display text-display-1 text-balance text-weiss">{texte.titel}</h1>
-          <p className="max-w-(--container-einleitung) text-20 leading-einleitung text-gruen-100">{texte.einleitung}</p>
+    <div className="absolute inset-0 z-30 overflow-y-auto text-licht-text">
+      <main className="mx-auto flex min-h-full max-w-(--container-inhalt) flex-col justify-center gap-10 px-4 pt-10 pb-24 md:px-8">
+        <div className="flex flex-col gap-5">
+          <p className="text-20 font-bold">{texte.kicker}</p>
+          <h1 className="max-w-5xl text-buehne leading-none font-bold text-balance">{texte.titel}</h1>
+          <p className="max-w-(--container-einleitung) text-20 leading-snug md:text-24">{texte.einleitung}</p>
         </div>
         <section aria-labelledby="praesentation-sprache" className="flex flex-col gap-4">
-          <h2 id="praesentation-sprache" className="text-20 font-bold text-weiss">
+          <h2 id="praesentation-sprache" className="text-24 font-bold">
             {texte.waehlen}
           </h2>
           {vorwahl && (
-            <p role="status" className="text-18 text-gruen-100">
+            <p role="status" className="text-20">
               {texte.klick}
             </p>
           )}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-1.5 md:grid-cols-2">
             {/* Der Name des Knopfs ist sein ganzer Inhalt (Sprache, Dauer, „Vorstellung starten“) – ohne
-                aria-describedby, sonst läse ein Screenreader die Dauer zweimal. Fokusring hell auf Tiefgrün (outline-weiss). */}
+                aria-describedby, sonst läse ein Screenreader die Dauer zweimal. Fokusring in der Schriftfarbe des Himmels. */}
             {SPRACHEN.map((spr) => (
               <button
                 key={spr}
@@ -721,38 +748,49 @@ function Startbild({
                 type="button"
                 onClick={() => starten(spr)}
                 className={cn(
-                  'group flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-weiss p-6 text-left text-tinte shadow-s2 outline-weiss transition-colors hover:bg-gruen-50',
-                  spr === vorwahl && 'ring-4 ring-gruen-100',
+                  'group flex min-h-40 druck cursor-pointer items-center justify-between gap-4 p-6 text-left outline-licht-text first:rounded-t-lg last:rounded-b-lg md:p-8 md:first:rounded-l-lg md:first:rounded-tr-none md:last:rounded-r-lg md:last:rounded-bl-none',
+                  PLATTE[spr].flaeche,
+                  spr === vorwahl && 'ring-8 ring-gold',
                 )}
               >
-                <span className="flex flex-col gap-1">
-                  <span lang={spr} className="font-display text-30">
+                <span className="flex flex-col gap-2">
+                  <span lang={spr} className="font-display text-48 leading-none font-bold">
                     {texte.sprachen[spr].name}
                   </span>
-                  <span className="text-16 text-tinte-2">
+                  <span className="text-20">
                     {texte.sprachen[spr].dauer}
-                    {texte.sprachen[spr].ohneTon && <span className="block text-warnung">{texte.ohneTon}</span>}
+                    {texte.sprachen[spr].ohneTon && <span className="block font-bold">{texte.ohneTon}</span>}
                   </span>
                 </span>
-                <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-pill bg-gruen-700 text-weiss group-hover:bg-gruen-800">
-                  <Play aria-hidden className="size-6 translate-x-0.5" />
+                <span
+                  className={cn(
+                    'inline-flex size-24 shrink-0 items-center justify-center transition-transform duration-(--dauer-geste) ease-eintritt sternform motion-safe:group-hover:rotate-45',
+                    PLATTE[spr].stern,
+                  )}
+                >
+                  <Play
+                    aria-hidden
+                    className="size-9 translate-x-0.5 fill-current transition-transform duration-(--dauer-geste) ease-eintritt motion-safe:group-hover:-rotate-45"
+                  />
                   <span className="sr-only">{texte.starten}</span>
                 </span>
               </button>
             ))}
           </div>
         </section>
-        <section aria-labelledby="praesentation-vorbereitung" className="flex flex-col gap-3 rounded-lg border border-gruen-800 p-6">
-          <h2 id="praesentation-vorbereitung" className="text-18 font-bold text-weiss">
+        <section aria-labelledby="praesentation-vorbereitung" className="flex flex-col gap-4">
+          <h2 id="praesentation-vorbereitung" className="text-24 font-bold">
             {texte.vorbereitungTitel}
           </h2>
-          <ul className="list-disc space-y-2 pl-5 text-16 text-gruen-100">
+          <ul className="grid gap-x-8 gap-y-5 md:grid-cols-3">
             {texte.vorbereitung.map((punkt) => (
-              <li key={punkt}>{punkt}</li>
+              <li key={punkt} className="border-t-2 border-licht-text pt-3 text-18 leading-snug">
+                {punkt}
+              </li>
             ))}
           </ul>
-          <p className="mt-2 flex items-start gap-2 text-16 text-gruen-100">
-            <AudioLines aria-hidden className="mt-0.5 size-5 shrink-0" />
+          <p className="flex max-w-(--container-einleitung) items-start gap-2 text-18">
+            <AudioLines aria-hidden className="mt-0.5 size-6 shrink-0" />
             <span>
               {texte.kiHinweis}
               {texte.testHinweis ? ` ${texte.testHinweis}` : null}
