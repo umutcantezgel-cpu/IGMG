@@ -62,10 +62,10 @@ export async function MeldungFormular({
         />
       ) : null}
       <input type="hidden" name="sprache" value={sprache} />
-      <div className="flex flex-col gap-8">
-        <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-          <legend className="mb-4 p-0 font-display text-24 font-semibold">{t('gruppe.person')}</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-12">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.person')}</legend>
+          <div className="grid gap-6 sm:grid-cols-2">
             <FeldText
               name="vorname"
               label={t('vorname')}
@@ -116,10 +116,9 @@ export async function MeldungFormular({
             />
           </div>
         </fieldset>
-        <hr aria-hidden="true" className="m-0 border-0 border-t border-linie" />
-        <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-          <legend className="mb-4 p-0 font-display text-24 font-semibold">{t('gruppe.anliegen')}</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.anliegen')}</legend>
+          <div className="grid gap-6 sm:grid-cols-2">
             <FeldAuswahl
               name="organisation"
               label={
@@ -173,10 +172,9 @@ export async function MeldungFormular({
             />
           </div>
         </fieldset>
-        <hr aria-hidden="true" className="m-0 border-0 border-t border-linie" />
-        <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-          <legend className="mb-4 p-0 font-display text-24 font-semibold">{t('gruppe.rueckmeldung')}</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.rueckmeldung')}</legend>
+          <div className="grid gap-6 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FeldOptionen
                 name="rueckmeldung"
@@ -210,9 +208,8 @@ export async function MeldungFormular({
             </div>
           </div>
         </fieldset>
-        <hr aria-hidden="true" className="m-0 border-0 border-t border-linie" />
-        <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-          <legend className="mb-4 p-0 font-display text-24 font-semibold">{t('gruppe.einwilligung')}</legend>
+        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.einwilligung')}</legend>
           <FeldEinwilligung
             name="einwilligung"
             text={t('einwilligung')}
@@ -223,7 +220,6 @@ export async function MeldungFormular({
         </fieldset>
       </div>
       {/* Die Prüfung gehört zum Absenden, nicht zur Einwilligung: optisch abgesetzt */}
-      <hr aria-hidden="true" className="m-0 border-0 border-t border-linie" />
       <Honigtopf label={tf('honigtopf')} />
       <AltchaFeld key={altchaSchluessel} sprache={sprache} texte={{ label: tf('altcha.label'), hinweis: tf('altcha.hinweis') }} />
       <div className="self-stretch sm:self-start">

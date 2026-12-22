@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
  * Feste IDs (`feldId`), damit die Fehler-Zusammenfassung auf das Feld springen kann.
  */
 const EINGABE =
-  'min-h-12 w-full rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler focus-visible:border-2 focus-visible:border-gruen-700';
+  'min-h-14 w-full rounded-md border-2 border-rand bg-weiss px-4 text-20 text-tinte transition-colors duration-(--dauer-rueckmeldung) placeholder:text-tinte-3 hover:border-tinte focus-visible:border-gruen-700 aria-invalid:border-fehler';
 
 export const feldId = (name: string) => `feld-${name}`;
 
@@ -37,7 +37,7 @@ function Rahmen({
   const beschreibung = [hinweis ? `${id}-hinweis` : null, fehler ? `${id}-fehler` : null].filter(Boolean).join(' ') || undefined;
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-16 font-bold">
+      <label htmlFor={id} className="text-18 font-bold">
         {label}
         {pflicht ? <span className="font-normal text-tinte-2"> {pflicht}</span> : null}
       </label>
@@ -231,7 +231,7 @@ export function FeldOptionen({
       aria-invalid={fehler ? true : undefined}
       className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
     >
-      <legend className="mb-2 p-0 text-16 font-bold">
+      <legend className="mb-2 p-0 text-18 font-bold">
         {label}
         {pflicht ? <span className="font-normal text-tinte-2"> {pflicht}</span> : null}
       </legend>
@@ -240,14 +240,14 @@ export function FeldOptionen({
           {hinweis}
         </p>
       ) : null}
-      <div className={kompakt ? 'flex flex-wrap gap-2' : cn('grid gap-2', spaltenMin)}>
+      <div className={kompakt ? 'flex flex-wrap gap-3' : cn('grid gap-3', spaltenMin)}>
         {optionen.map((o, i) => (
           <label
             key={o.wert}
             className={cn(
-              'flex min-h-14 cursor-pointer items-start gap-3 rounded-md border bg-weiss px-3.5 py-3 has-checked:border-2 has-checked:border-gruen-700 has-checked:bg-gruen-50',
-              fehler ? 'border-2 border-fehler' : 'border-rand',
-              kompakt && 'px-4.5',
+              'flex min-h-16 cursor-pointer items-center gap-4 rounded-md border-2 bg-weiss px-4 py-3 transition-colors duration-(--dauer-rueckmeldung) hover:border-tinte has-checked:border-gruen-950 has-checked:bg-gruen-100 motion-reduce:transition-none',
+              fehler ? 'border-fehler' : 'border-rand',
+              kompakt && 'px-5',
             )}
           >
             <input
@@ -256,13 +256,13 @@ export function FeldOptionen({
               name={name}
               value={o.wert}
               defaultChecked={gewaehlt.has(o.wert)}
-              className="mt-0.5 size-5.5 shrink-0 accent-gruen-700"
+              className="size-6 shrink-0 accent-gruen-700"
             />
-            <span className="flex flex-col leading-snug">
-              <strong>{o.label}</strong>
-              {o.beschreibung ? <span className="text-16 text-tinte-2">{o.beschreibung}</span> : null}
+            <span className="flex min-w-0 flex-1 flex-col gap-x-6 leading-snug sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <strong className="text-20">{o.label}</strong>
+              {o.beschreibung ? <span className="text-16 text-tinte-2 sm:col-start-1">{o.beschreibung}</span> : null}
               {o.zusatz ? (
-                <span className="mt-1.5 self-start rounded-pill border border-gruen-700 bg-weiss px-2.5 text-16 font-bold text-gruen-800">
+                <span className="mt-1.5 self-start font-display text-24 font-bold sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center">
                   {o.zusatz}
                 </span>
               ) : null}
@@ -297,8 +297,8 @@ export function FeldHaken({
       <label
         htmlFor={id}
         className={cn(
-          'flex min-h-14 cursor-pointer items-start gap-3 rounded-md border bg-weiss px-3.5 py-3 has-checked:bg-gruen-50',
-          fehler ? 'border-2 border-fehler' : 'border-rand',
+          'flex min-h-16 cursor-pointer items-start gap-4 rounded-md border-2 bg-weiss p-4 transition-colors duration-(--dauer-rueckmeldung) hover:border-tinte has-checked:border-gruen-950 has-checked:bg-gruen-100 motion-reduce:transition-none',
+          fehler ? 'border-fehler' : 'border-rand',
         )}
       >
         <input
@@ -310,7 +310,7 @@ export function FeldHaken({
           required={Boolean(pflicht)}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={fehler ? `${id}-fehler` : undefined}
-          className="mt-0.5 size-5.5 shrink-0 accent-gruen-700"
+          className="mt-0.5 size-6 shrink-0 accent-gruen-700"
         />
         <span className="flex flex-col leading-normal">
           <span>

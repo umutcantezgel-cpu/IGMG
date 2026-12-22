@@ -21,9 +21,9 @@ export async function FormularTestHinweis({ sprache, children }: { sprache: 'de'
     <div
       role="note"
       aria-labelledby="formular-testversion"
-      className="mb-6 flex flex-col gap-3 rounded-lg border-2 border-warnung bg-warnung-toenung p-5 text-tinte"
+      className="mb-10 flex flex-col gap-3 rounded-md border-2 border-warnung bg-warnung-toenung p-5 text-tinte"
     >
-      <p id="formular-testversion" className="flex items-center gap-2 text-18 font-bold">
+      <p id="formular-testversion" className="flex items-center gap-3 text-20 font-bold">
         <FlaskConical aria-hidden className="size-6 shrink-0 text-warnung" />
         {t('titel')}
       </p>

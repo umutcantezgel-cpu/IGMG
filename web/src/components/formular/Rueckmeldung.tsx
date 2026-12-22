@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { feldId } from './Felder';
 
@@ -24,13 +25,13 @@ export function FehlerZusammenfassung({
       data-fokus
       tabIndex={-1}
       role="alert"
-      className="flex items-start gap-3 rounded-lg border-2 border-fehler bg-fehler-toenung px-5 py-4 outline-none"
+      className="flex items-start gap-4 rounded-md border-2 border-fehler bg-fehler-toenung p-5 outline-none"
     >
       <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-fehler" />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="font-bold text-fehler">{texte.fehler[fehler] ?? texte.zusammenfassung}</p>
+        <p className="text-20 font-bold text-fehler">{texte.fehler[fehler] ?? texte.zusammenfassung}</p>
         {liste.length ? (
-          <ul className="list-disc pl-5 text-16">
+          <ul className="list-disc pl-5 text-18">
             {liste.map(([feld, schluessel]) => {
               const name = feld.split('.')[0];
               return (
@@ -55,7 +56,7 @@ export function Erfolg({ text }: { text: string }) {
       data-fokus
       tabIndex={-1}
       role="status"
-      className="tritt-auf flex items-center gap-3 rounded-md border border-gruen-700 bg-gruen-50 px-4 py-3 font-bold text-gruen-800 outline-none"
+      className="tritt-auf flex items-center gap-4 rounded-md bg-gruen-950 p-5 text-20 font-bold text-weiss outline-none"
     >
       <Zustandsgrafik art="erfolg" groesse={64} />
       <p>{text}</p>
@@ -64,7 +65,7 @@ export function Erfolg({ text }: { text: string }) {
 }
 
 /**
- * Erfolgsansicht mehrstufiger Formulare (FormWizard.dc.html:16–24): Rahmen grün, Zustandsgrafik „erfolg“ (B-11,
+ * Erfolgsansicht mehrstufiger Formulare (FormWizard.dc.html:16–24): tiefgrüne Tafel mit goldenem Gitter, Zustandsgrafik „erfolg“ (B-11,
  * tritt mit `tritt-auf` auf), Überschrift, Text, optional „So geht es weiter“ und Verweise (erster gefüllt, weitere
  * umrandet). Die Fehlerzusammenfassung dagegen bewegt sich nicht.
  */
@@ -85,17 +86,24 @@ export function ErfolgsAnsicht({
       tabIndex={-1}
       role="status"
       aria-labelledby="formular-erfolg"
-      className="tritt-auf flex flex-col items-start gap-4 rounded-lg border-2 border-gruen-700 bg-weiss p-6 outline-none md:p-12"
+      className="tritt-auf relative isolate flex flex-col items-start gap-5 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss outline-none md:p-14"
     >
-      <Zustandsgrafik art="erfolg" />
-      <h2 id="formular-erfolg" className="text-30 text-gruen-800 md:text-36">
+      <Gitter
+        art="zwoelf"
+        groesse={260}
+        winkel={60}
+        strich={1.4}
+        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-80"
+      />
+      <Zustandsgrafik art="erfolg" groesse={128} />
+      <h2 id="formular-erfolg" className="md:text-60 max-w-einleitung text-36 leading-ueberschrift font-bold text-balance">
         {titel}
       </h2>
-      <p className="max-w-text text-20">{text}</p>
+      <p className="max-w-text text-20 text-pretty md:text-24">{text}</p>
       {weiter ? (
-        <div className="max-w-text rounded-md bg-sand px-5 py-4">
-          <h3 className="mb-2 font-text text-18 font-bold tracking-normal">{weiter.titel}</h3>
-          <ol className="flex list-decimal flex-col gap-1 pl-6">
+        <div className="max-w-text border-t-2 border-gold pt-4">
+          <h3 className="mb-2 text-24 font-bold">{weiter.titel}</h3>
+          <ol className="flex list-decimal flex-col gap-2 pl-6 text-18">
             {weiter.schritte.map((s) => (
               <li key={s}>{s}</li>
             ))}
@@ -110,8 +118,8 @@ export function ErfolgsAnsicht({
               href={v.href}
               className={
                 i === 0
-                  ? 'inline-flex min-h-12 druck items-center rounded-md border-2 border-gruen-700 bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss'
-                  : 'inline-flex min-h-12 druck items-center rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800'
+                  ? 'inline-flex min-h-14 druck items-center rounded-pill border-2 border-weiss bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte'
+                  : 'inline-flex min-h-14 druck items-center rounded-pill border-2 border-weiss px-7 text-20 font-bold text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte'
               }
             >
               {v.label}

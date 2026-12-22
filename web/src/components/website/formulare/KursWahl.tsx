@@ -34,7 +34,7 @@ export function KursWahl({
   return (
     <>
       <input type="hidden" name="kurs" value={slug} />
-      <p className="rounded-md border-l-4 border-gruen-700 bg-gruen-50 px-4 py-3 font-bold text-pretty text-gruen-800">
+      <p className="rounded-md bg-gruen-950 px-5 py-4 text-20 font-bold text-pretty text-weiss">
         {vor}
         <span lang={kurs.lang}>{kurs.titel}</span>
         {nach}

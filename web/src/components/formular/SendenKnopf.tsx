@@ -33,7 +33,7 @@ export function SendenKnopf({
       value={wert}
       disabled={pending}
       className={klassen(
-        'inline-flex min-h-12 druck cursor-pointer items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 text-18 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80',
+        'inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-3 rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80',
         className,
       )}
     >

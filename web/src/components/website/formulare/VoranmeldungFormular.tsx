@@ -246,7 +246,7 @@ export async function VoranmeldungFormular({
           <dl className="col-span-full grid gap-x-6 gap-y-2 sm:raster-stammdaten">
             <div className="contents">
               <dt className="font-bold">{t('beitrag.betrag')}</dt>
-              <dd className={klasse ? 'text-20 font-bold text-gruen-800' : 'text-tinte-2'}>
+              <dd className={klasse ? 'font-display text-30 leading-tight font-bold' : 'text-tinte-2'}>
                 {klasse
                   ? t('beitrag.betragKlasse', { klasse: t(`beitrag.klasseKurz.${klasse}`), betrag: proMonat(klasse) })
                   : t('beitrag.betragOffen')}
@@ -328,7 +328,7 @@ export async function VoranmeldungFormular({
 
   return (
     <>
-      {beitrag && schritt === 0 ? <p className="max-w-text text-tinte-2">{t('beitrag.einleitung')}</p> : null}
+      {beitrag && schritt === 0 ? <p className="max-w-text pb-4 text-20 text-pretty">{t('beitrag.einleitung')}</p> : null}
       <KursWahl kurse={kursWahl} vorlage={t.raw('kursWahl.text') as string} wert={w('kurs')} />
       <FormWizard
         sprache={sprache}

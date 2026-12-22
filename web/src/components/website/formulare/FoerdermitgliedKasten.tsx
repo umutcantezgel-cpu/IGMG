@@ -14,16 +14,12 @@ export const FOERDER_PUNKTE = ['wer', 'gemeinde', 'antrag', 'beitrag'] as const;
 export async function FoerdermitgliedKasten() {
   const t = await getTranslations('mitglied.foerder');
   return (
-    <section
-      aria-labelledby="mitglied-foerder"
-      data-mitglied="foerder"
-      className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-6"
-    >
-      <h2 id="mitglied-foerder" className="flex items-center gap-2.5 text-24 leading-ueberschrift">
-        <Landmark aria-hidden className="size-6 shrink-0 text-gruen-700" />
+    <section aria-labelledby="mitglied-foerder" data-mitglied="foerder" className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
+      <h2 id="mitglied-foerder" className="flex items-center gap-3 text-30 leading-ueberschrift font-bold">
+        <Landmark aria-hidden className="size-7 shrink-0" />
         {t('titel')}
       </h2>
-      <p className="text-16 text-pretty">{t('text')}</p>
+      <p className="text-18 text-pretty">{t('text')}</p>
       <h3 id="mitglied-foerder-satzung" className="text-18 font-bold">
         {t('punkteTitel')}
       </h3>
