@@ -87,7 +87,7 @@ const ICONS: Record<ModulIcon, LucideIcon> = {
 const GRUPPEN: readonly ModulGruppe[] = ['inhalte', 'kommunikation', 'betrieb'];
 
 const EINTRAG =
-  'flex min-h-12 items-center gap-3 rounded-md px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
+  'flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
 
 export type SeitenleistenEintrag = {
   schluessel: string;

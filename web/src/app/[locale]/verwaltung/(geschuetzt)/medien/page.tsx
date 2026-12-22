@@ -37,7 +37,7 @@ export default async function MedienVerwalten({ searchParams }: PageProps<'/[loc
             aria-current={filter.ansicht === ansicht ? 'page' : undefined}
             className={cn(
               'inline-flex min-h-11 items-center rounded-pill border px-4 font-bold',
-              filter.ansicht === ansicht ? 'border-gruen-700 bg-gruen-700 text-weiss' : 'border-rand bg-weiss text-tinte',
+              filter.ansicht === ansicht ? 'border-gruen-950 bg-gruen-950 text-weiss' : 'border-rand bg-weiss text-tinte',
             )}
           >
             {t(ansicht === 'aktiv' ? 'ansichtAktiv' : 'ansichtPapierkorb')}

@@ -10,7 +10,7 @@ export const pilleNeutral = `${pille} bg-sand text-tinte-2`;
 export const pilleFehlerLang = `${pilleBasis} bg-fehler-toenung text-fehler text-pretty`;
 export const feldKlein = 'min-h-12 w-full min-w-0 rounded-md border border-rand bg-weiss px-3 text-18';
 export const ansichtLink = 'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline';
-export const ansichtAktiv = 'border-gruen-700 bg-gruen-700 text-weiss hover:text-weiss';
+export const ansichtAktiv = 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss';
 export const ansichtInaktiv = 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte';
 
 /** Kalendertag „JJJJ-MM-TT“ als Date (Mittag UTC), damit die Berliner Formatierung den richtigen Tag zeigt. */

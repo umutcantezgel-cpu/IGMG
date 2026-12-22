@@ -97,7 +97,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
                 className={cn(
                   'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold tabular-nums no-underline',
                   j === jahr
-                    ? 'border-gruen-700 bg-gruen-700 text-weiss hover:text-weiss'
+                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
                     : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
                 )}
               >

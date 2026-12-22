@@ -26,7 +26,7 @@ export default async function KeinZugangSeite() {
           <NextLink
             href={pfadFuer('/mein-bereich', 'de')}
             prefetch={false}
-            className="inline-flex min-h-12 druck items-center justify-center gap-2 rounded-md bg-gruen-700 px-5 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+            className="inline-flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-gruen-950 px-5 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
           >
             {t('meinBereich')}
             <ArrowRight aria-hidden className="size-5" />

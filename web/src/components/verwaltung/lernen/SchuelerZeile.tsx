@@ -336,7 +336,7 @@ function ZellenInhalt({
             data-haken
             className={cn(
               'inline-flex size-6 shrink-0 items-center justify-center rounded-sm border-2 transition-colors motion-reduce:transition-none',
-              z.formularZurueckAm ? 'border-gruen-700 bg-gruen-700 text-weiss' : 'border-rand bg-weiss',
+              z.formularZurueckAm ? 'border-gruen-950 bg-gruen-950 text-weiss' : 'border-rand bg-weiss',
               bearbeitbar && 'relative cursor-pointer after:absolute after:-inset-x-3 after:-top-2 after:-bottom-4',
             )}
           >
