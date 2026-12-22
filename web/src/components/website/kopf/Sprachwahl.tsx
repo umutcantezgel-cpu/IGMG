@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Globe } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { useAussenKlick } from './useAussenKlick';
@@ -44,7 +44,7 @@ export function Sprachwahl({
         aria-label={`${kurz}: ${texte.aendern}`}
         title={texte.aendern}
         onClick={() => setOffen((o) => !o)}
-        className="inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-pill border border-current/30 px-4 text-16 font-bold transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800"
+        className="inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-pill border border-licht-text/40 px-4 text-16 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 aria-expanded:bg-licht-text aria-expanded:text-licht-1"
       >
         <Globe aria-hidden className="size-5" />
         <span>{kurz}</span>
@@ -52,20 +52,19 @@ export function Sprachwahl({
       <div
         id="sprachwahl-liste"
         hidden={!offen}
-        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 flex w-75 flex-col gap-1 rounded-lg bg-weiss p-2 text-tinte shadow-s3"
+        className="klappfeld absolute top-full right-0 z-(--ebene-dialog) mt-4 w-75 bg-papier px-6 pt-5 pb-4 text-tinte shadow-s3"
       >
-        <div className="flex items-start gap-2 rounded-md bg-gruen-50 px-3 py-2 text-gruen-800">
-          <Globe aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span className="flex flex-col text-16 leading-snug">
-            <strong>{texte.titel}</strong>
-            <span lang={aktuell === 'en' ? 'de' : 'en'}>{texte.titelZweit}</span>
+        <p className="flex flex-col pb-4 leading-snug">
+          <strong className="font-display text-24 leading-tight font-bold">{texte.titel}</strong>
+          <span lang={aktuell === 'en' ? 'de' : 'en'} className="text-16 text-tinte-2">
+            {texte.titelZweit}
           </span>
-        </div>
-        <ul className="flex flex-col gap-1">
+        </p>
+        <ul>
           {sprachen.map((s) => {
             const an = s.code === aktuell;
             return (
-              <li key={s.code}>
+              <li key={s.code} className="border-t-2 border-tinte">
                 <NextLink
                   href={s.href}
                   prefetch={false}
@@ -73,19 +72,19 @@ export function Sprachwahl({
                   hrefLang={s.code}
                   aria-current={an ? 'true' : undefined}
                   onClick={() => setOffen(false)}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-18 no-underline transition duration-(--dauer-rueckmeldung) ${an ? 'bg-gruen-100 text-gruen-800' : 'bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte'}`}
+                  className="group flex min-h-14 w-full items-center gap-4 text-tinte no-underline hover:text-tinte"
                 >
-                  <span className="inline-flex h-7 min-w-10 items-center justify-center rounded-sm border border-rand text-16 font-bold">
-                    {s.kurz}
+                  <span className="w-8 text-16 font-bold text-tinte-2">{s.kurz}</span>
+                  <span className="flex-1 font-display text-20 font-bold decoration-2 underline-offset-4 group-hover:underline">
+                    {s.name}
                   </span>
-                  <span className="flex-1 font-bold">{s.name}</span>
-                  {an ? <Check aria-hidden className="size-5 text-gruen-700" /> : null}
+                  {an ? <span aria-hidden className="size-5 bg-gold sternform" /> : null}
                 </NextLink>
               </li>
             );
           })}
         </ul>
-        <p className="mt-1 border-t border-linie px-3 pt-2 pb-1 text-center text-16 text-tinte-2">{texte.weitere}</p>
+        <p className="border-t border-linie pt-3 text-16 text-tinte-2">{texte.weitere}</p>
       </div>
     </div>
   );

@@ -26,6 +26,32 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
    und Übersetzungen in der bisherigen Titelschrift (`--font-feder`), Fließtext bleibt Atkinson Hyperlegible Next.
 6. **Aufbau.** Große Abschnittsköpfe, Glasurplatten, Zeilenlisten und die Bogenform statt gleichförmiger Kartenraster.
 
+## Bausteine, die daraus entstanden sind
+
+| Baustein | Was er tut | Wo |
+|---|---|---|
+| Seitenkopf, Detailkopf | Himmel aus Fliesen hinter dem Titel; am Telefon liegt er als Fries darunter, nie hinter Text | `website/Seitenkopf.tsx`, `DetailKopf.tsx` |
+| Register, Tafel, Leitsatz | Zeilenlisten mit 2-px-Linien, Glasurplatten, große Leitsätze statt Karten | `website/` |
+| Weiter mit | Glasur des Bereichs vor dem Fuß, führt zur nächsten sinnvollen Seite | `website/WeiterMit.tsx` |
+| Klappfelder | Menüs am Desktop über die ganze Breite: links Glasur und Muster des Bereichs, rechts die Ziele | `website/kopf/KopfMenues.tsx`, `Klappglasur.tsx` |
+| Türflügel | Telefonmenü öffnet sich wie eine zweiflügelige Tür (Kündekâri) | `website/ornament/Tuerfluegel.tsx` |
+| Daumenleiste | Am Telefon unten: nächste Gebetszeit und die vier häufigsten Wege | Klasse `daumenleiste` |
+| Jahresbild | Alle Gebetszeiten eines Jahres als ein Bild, mit Regler für jeden Tag | `website/gebetszeiten/jahr/`, `lib/gebetszeiten/jahr.ts` |
+| Lichterschrift (Mahya) | Grüße aus Lampen an Seilen, wie sie an Festtagen zwischen Minaretten hängen | `lib/ornament/lichtschrift.ts`, `website/lichtschrift/` |
+| Festband | An Kandil, zum Ramadan und an Bayram hängt der Gruß auf der Startseite, sonst nichts | `lib/kalender/festgruss.ts`, `Festband` |
+| Grußkarte | Eigener Gruß als Lichterschrift, als Bild zum Verschicken; alles im Browser, nichts wird gespeichert | `/grusskarte` |
+| Fliesenwerkstatt | Sternmuster selbst legen und ausmalen, für Kinder und Unterricht | `/fliesenwerkstatt` |
+
+Festband: Die Tage kommen aus dem Kalender der Gemeinde (bestätigte Einträge zuerst, sonst berechnet mit „vorläufig“). Kandil
+hängt zwei Tage vorher, Ramadan drei, Bayram einen; Server und Browser prüfen beide das Datum in Wetzlar, weil die Seite
+statisch ist. Religiöse Grußformeln ja, Verse und Gottesnamen nein – auch nicht als Lichterschrift.
+
+## Bewegung
+
+Erlaubte Bewegungen stehen im Register `tests/unit/bewegung-regeln.test.ts`. Neu gegenüber dem Bestand: `fluegel-auf`
+(Türflügel), `ausrollen` (Klappfelder), Lampen der Lichterschrift beim Heranrollen (`.lampe`, `.lichterband`), Übergang von
+Seite zu Seite (`seite-bleibt`, `seite-fliesen`). Mit `prefers-reduced-motion` bleibt höchstens eine Überblendung.
+
 ## Grenzen
 
 - Keine Koranverse und keine Gottesnamen als Schmuck, keine Figuren, keine Kuppel-, Halbmond- oder Minarett-Symbole. Kein
@@ -37,6 +63,7 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
 
 ## Folgen
 
+- Neue Glasuren und Muster eines Bereichs an zwei Stellen gleich halten: `WeiterMit` und `kopf/KopfMenues`.
 - Schrift-, Farb- und Maßwerte sind in Mail, Vorschaubildern und Styleguide gespiegelt (Tests `token-spiegel`,
   `styleguide-tokens`). Quellenseiten nennen Kufam und die abgeleitete Fassung.
 - Neuer Schmuck kommt aus `components/website/ornament/`, nicht aus einzelnen Seiten.

@@ -63,7 +63,7 @@ export function KontoMenue({
         id={id}
         hidden={!offen}
         onClick={linkGeklickt}
-        className="tritt-auf absolute top-full right-0 z-(--ebene-dialog) mt-3 w-75 rounded-lg bg-weiss p-2 text-tinte shadow-s3"
+        className="klappfeld absolute top-full right-0 z-(--ebene-dialog) mt-4 w-75 bg-papier p-3 text-tinte shadow-s3"
       >
         {children}
       </div>
