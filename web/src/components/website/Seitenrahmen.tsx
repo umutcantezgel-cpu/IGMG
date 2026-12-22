@@ -8,6 +8,7 @@ import { Breadcrumbs, type PfadEintrag } from './Breadcrumbs';
 import { Footer } from './Footer';
 import { WeiterMit } from './WeiterMit';
 import { Header } from './Header';
+import { Daumenleiste } from './leiste/Daumenleiste';
 import { JsonLd } from './JsonLd';
 import { KonzeptHinweis } from './KonzeptHinweis';
 import { LichtDerZeit } from './LichtDerZeit';
@@ -31,6 +32,9 @@ function brotkrumenEintraege(pfad: PfadEintrag[], sprache: Locale, startseite: s
 /** Name und Klasse des Inhalts im Seitenwechsel (B-05, L-E10). */
 const SEITE = { viewTransitionName: 'seite', viewTransitionClass: 'seite' } as CSSProperties;
 
+/** Vorgänge (Formulare in Schritten): keine Daumenleiste, damit neben den Feldern nichts schwebt */
+const VORGAENGE = new Set(['voranmeldung', 'mitglied-werden', 'mosque-request', 'meldung', 'offline']);
+
 /**
  * Rahmen jeder öffentlichen Seite (MUSTER „Seite“): Sprunglink, Header, PrayerTimesBar, Breadcrumbs, Inhalt, Footer.
  * Jede Seite übergibt Bereich, aktuelle Seite und ihr Sprachziel ausdrücklich – so bleibt das HTML statisch
@@ -48,6 +52,7 @@ export async function Seitenrahmen({
   leiste = <PrayerTimesBar />,
   kopf = 'licht',
   weiter = true,
+  daumen = true,
   children,
 }: {
   bereich: Bereich;
@@ -60,6 +65,8 @@ export async function Seitenrahmen({
   kopf?: 'licht' | 'buehne';
   /** „Weiter mit“ am Seitenende (nächste Seite des Bereichs); `false` auf Vorgangs- und Detailseiten mit eigenem Weg */
   weiter?: boolean;
+  /** Daumenleiste am Telefon; `false` auf Leseseiten, dort gehört der untere Rand dem Koran-Player */
+  daumen?: boolean;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -111,6 +118,7 @@ export async function Seitenrahmen({
         {weiter ? <WeiterMit bereich={bereich} seite={seite} sprache={sprache} /> : null}
       </main>
       <Footer />
+      {daumen && !VORGAENGE.has(seite) ? <Daumenleiste seite={seite} /> : null}
       <SeitenUebergang />
     </>
   );

@@ -834,6 +834,40 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
  * Verwaltung (ADR 0055): Arbeitsflächen sind weiße Bögen unter einem 2-px-Strich statt gerahmter Karten, Tabellen haben
  * einen Kopf ohne Fläche mit kräftigem Strich darunter.
  */
+/* Daumenleiste am Telefon: schwebt über dem unteren Rand; `data-da`, sobald der Seitenkopf aus dem Bild ist */
+@utility daumenleiste {
+  position: fixed;
+  z-index: var(--ebene-kopf);
+  inset-inline: 0.5rem;
+  bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 30rem;
+  padding: 0.25rem;
+  border-radius: 2.25rem;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  box-shadow: var(--shadow-s3);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 1rem;
+  transition:
+    opacity var(--dauer-wechsel) var(--ease-standard),
+    translate var(--dauer-wechsel) var(--ease-eintritt),
+    visibility 0s var(--dauer-wechsel);
+  &[data-da] {
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    transition-delay: 0s;
+  }
+  /* Karte des Assistenten und Querformat mit wenig Höhe haben Vorrang */
+  :root:has([data-assistent]) & {
+    display: none;
+  }
+  @media (max-height: 26rem) {
+    display: none;
+  }
+}
 @utility flaeche {
   border-top: 2px solid var(--color-tinte);
   background: var(--color-weiss);
@@ -967,6 +1001,10 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     border-color: var(--color-linie);
   }
   html {
+    /* Fokusziele nie hinter der Daumenleiste (WCAG 2.4.11) */
+    @media (width < 48rem) {
+      scroll-padding-bottom: 6rem;
+    }
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }

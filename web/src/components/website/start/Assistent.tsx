@@ -66,6 +66,7 @@ export function Assistent({ texte }: { texte: AssistentTexte }) {
   return (
     <aside
       aria-labelledby="assistent-titel"
+      data-assistent
       className="tritt-auf fixed inset-x-4 bottom-4 z-40 flex flex-col gap-3 rounded-lg bg-gruen-950 p-4 text-weiss shadow-s3 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-assistent sm:gap-4 sm:p-5"
       onKeyDown={(e) => {
         if (e.key === 'Escape') schliessen();

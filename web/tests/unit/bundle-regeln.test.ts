@@ -60,7 +60,7 @@ describe('Client-Code öffentlicher Seiten', () => {
         .join('\n');
     // not-found zeigt die volle Leiste und jede Seite lädt dessen Client-Code: im Seitenrahmen jeder Seite derselbe Graph
     expect(importe('components', 'website', 'Seitenrahmen.tsx')).toMatch(/from '\.\/PrayerTimesBar'/);
-    expect(importe('components', 'website', 'Seitenrahmen.tsx')).not.toMatch(/Kompakt|leiste\//);
+    expect(importe('components', 'website', 'Seitenrahmen.tsx')).not.toMatch(/Kompakt|leiste\/Leiste/);
     expect(importe('components', 'website', 'PrayerTimesBar.tsx')).not.toMatch(/LeisteKompakt/);
     expect(importe('components', 'website', 'PrayerTimesBarKompakt.tsx')).not.toMatch(/LeisteLive/);
     expect(importe('components', 'website', 'leiste', 'leiste-daten.ts')).not.toMatch(/LeisteLive|LeisteKompakt/);

@@ -23,7 +23,7 @@ export async function Karten() {
                     <span className="text-20 font-bold group-hover:underline">{t(`karten.zeilen.${n}.titel`)}</span>
                     <span className="text-16 text-tinte-2">{t(`karten.zeilen.${n}.text`)}</span>
                   </span>
-                  <ArrowRight aria-hidden className="size-6 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight aria-hidden className="size-6 transition-transform motion-safe:group-hover:translate-x-1" />
                 </a>
               </li>
             ))}
