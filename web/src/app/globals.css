@@ -28,6 +28,7 @@
   --color-koralle: #b23a1c; /* Armenischer Bolus */
   --color-gold: #d7ae58; /* Tezhip, nur Fläche und Linie */
   --color-gold-tief: #664b11; /* Gold als Text */
+  --color-lampe: #fff1c9; /* Öllicht: Kern der Lampen in der Lichtschrift (Mahya) */
   /* Status */
   --color-fehler: #af2b25;
   --color-fehler-toenung: #ffedea;
@@ -1238,6 +1239,24 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   }
 }
 /* B-03 Türflügel des Telefonmenüs: gleiten zur Seite, drehen sich nicht */
+/* Lichtschrift (Mahya): Die Lampen werden nacheinander entzündet, von links nach rechts */
+.lampe {
+  animation: einblenden var(--dauer-wechsel) linear calc(var(--nr, 0) * 7ms) both;
+}
+@supports (animation-timeline: view()) {
+  /* Im Nachtband zündet das Heranrollen die Lampen an, nicht die Uhr */
+  .lichterband {
+    view-timeline: --lichterband block;
+  }
+
+  .lichterband .lampe {
+    animation-timeline: --lichterband;
+    animation-duration: auto;
+    animation-delay: 0s;
+    animation-range: cover calc(16% + var(--nr, 0) * 0.09%) cover calc(20% + var(--nr, 0) * 0.09%);
+  }
+}
+
 @keyframes fluegel-auf {
   to {
     translate: var(--fort) 0;

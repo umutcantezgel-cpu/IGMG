@@ -48,6 +48,7 @@ export const FARBEN: readonly FarbToken[] = [
   { name: '--color-kobalt', wert: '#19479a', gruppe: 'glasuren', schluessel: 'kobalt', klasse: 'bg-kobalt' },
   { name: '--color-koralle', wert: '#b23a1c', gruppe: 'glasuren', schluessel: 'koralle', klasse: 'bg-koralle' },
   { name: '--color-gold', wert: '#d7ae58', gruppe: 'glasuren', schluessel: 'gold', klasse: 'bg-gold' },
+  { name: '--color-lampe', wert: '#fff1c9', gruppe: 'glasuren', schluessel: 'lampe', klasse: 'bg-lampe' },
   { name: '--color-gold-tief', wert: '#664b11', gruppe: 'glasuren', schluessel: 'goldTief', klasse: 'bg-gold-tief' },
   { name: '--color-fehler', wert: '#af2b25', gruppe: 'status', schluessel: 'fehler', klasse: 'bg-fehler' },
   { name: '--color-fehler-toenung', wert: '#ffedea', gruppe: 'status', schluessel: 'fehlerToenung', klasse: 'bg-fehler-toenung' },

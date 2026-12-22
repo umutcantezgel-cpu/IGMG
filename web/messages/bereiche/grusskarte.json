@@ -1,0 +1,110 @@
+{
+  "de": {
+    "grusskarte": {
+      "kennung": "Zum Teilen",
+      "titel": "Grußkarte",
+      "untertitel": "Ein Gruß aus Lichtern für Freitag, Kandil, Ramadan oder Fest. Aussuchen, Namen dazu und als Bild verschicken.",
+      "metaBeschreibung": "Grüße zum Freitag, zu Kandil, Ramadan und Bayram als Lichtschrift gestalten und als Bild teilen. Kostenlos und ohne Anmeldung.",
+      "gruss": "Gruß",
+      "eigener": "Eigener Gruß",
+      "eigenerHinweis": "Buchstaben und Ziffern, höchstens 48 Zeichen. Er bleibt auf Ihrem Gerät.",
+      "von": "Von",
+      "vonHinweis": "Zum Beispiel Ihr Name oder „Familie“ und der Nachname. Das Feld darf leer bleiben.",
+      "himmel": "Himmel",
+      "zeiten": {
+        "yatsi": "Nacht",
+        "imsak": "Vor der Dämmerung",
+        "aksam": "Abendrot"
+      },
+      "format": "Format",
+      "formate": {
+        "beitrag": "Für den Chat",
+        "status": "Für den Status"
+      },
+      "fliesen": "Andere Fliesen",
+      "teilen": "Karte teilen",
+      "speichern": "Als Bild speichern",
+      "dateiname": "grusskarte",
+      "bild": "Grußkarte: {text}",
+      "fehler": "Das Bild ließ sich nicht erstellen. Bitte versuchen Sie es noch einmal.",
+      "band": {
+        "titel": "Schrift aus Licht",
+        "text": "Mahya heißen die Lichterschriften, die in Istanbul im Ramadan nachts über den Moscheen hängen. Schreiben Sie Ihre eigene und verschicken Sie sie als Gruß.",
+        "knopf": "Grußkarte gestalten",
+        "bild": "Lichterschrift: {text}"
+      }
+    }
+  },
+  "tr": {
+    "grusskarte": {
+      "kennung": "Paylaşmak için",
+      "titel": "Tebrik kartı",
+      "untertitel": "Cuma, kandil, ramazan ve bayram için ışıktan bir selam. Seçin, adınızı yazın, resim olarak gönderin.",
+      "metaBeschreibung": "Cuma, kandil, ramazan ve bayram tebriklerini mahya yazısıyla hazırlayın, resim olarak paylaşın. Ücretsiz ve üyeliksiz.",
+      "gruss": "Tebrik",
+      "eigener": "Kendi yazınız",
+      "eigenerHinweis": "Harf ve rakam, en fazla 48 karakter. Yazdığınız cihazınızda kalır.",
+      "von": "Gönderen",
+      "vonHinweis": "Örneğin adınız ya da soyadınız ve “ailesi”. Boş bırakabilirsiniz.",
+      "himmel": "Gökyüzü",
+      "zeiten": {
+        "yatsi": "Gece",
+        "imsak": "Şafaktan önce",
+        "aksam": "Akşam kızıllığı"
+      },
+      "format": "Boyut",
+      "formate": {
+        "beitrag": "Sohbet için",
+        "status": "Durum için"
+      },
+      "fliesen": "Başka çiniler",
+      "teilen": "Kartı paylaş",
+      "speichern": "Resim olarak kaydet",
+      "dateiname": "tebrik-karti",
+      "bild": "Tebrik kartı: {text}",
+      "fehler": "Resim oluşturulamadı. Lütfen tekrar deneyin.",
+      "band": {
+        "titel": "Işıktan yazı",
+        "text": "Mahya, ramazan gecelerinde İstanbul’da camilerin üzerinde asılı duran ışıklı yazıdır. Kendi mahyanızı yazın, tebrik olarak gönderin.",
+        "knopf": "Tebrik kartı hazırla",
+        "bild": "Mahya: {text}"
+      }
+    }
+  },
+  "en": {
+    "grusskarte": {
+      "kennung": "To share",
+      "titel": "Greeting card",
+      "untertitel": "A greeting made of lights for Friday, Kandil, Ramadan or Eid. Pick one, add your name and send it as a picture.",
+      "metaBeschreibung": "Design greetings for Friday, Kandil, Ramadan and Eid in lettering made of lights and share them as a picture. Free, no account needed.",
+      "gruss": "Greeting",
+      "eigener": "Your own greeting",
+      "eigenerHinweis": "Letters and digits, up to 48 characters. It stays on your device.",
+      "von": "From",
+      "vonHinweis": "For example your name or your family name. You can leave this empty.",
+      "himmel": "Sky",
+      "zeiten": {
+        "yatsi": "Night",
+        "imsak": "Before dawn",
+        "aksam": "Sunset glow"
+      },
+      "format": "Format",
+      "formate": {
+        "beitrag": "For a chat",
+        "status": "For a status"
+      },
+      "fliesen": "Other tiles",
+      "teilen": "Share card",
+      "speichern": "Save as picture",
+      "dateiname": "greeting-card",
+      "bild": "Greeting card: {text}",
+      "fehler": "The picture could not be created. Please try again.",
+      "band": {
+        "titel": "Written in light",
+        "text": "Mahya is the lettering made of lamps that hangs above the mosques of Istanbul on Ramadan nights. Write your own and send it as a greeting.",
+        "knopf": "Design a greeting card",
+        "bild": "Lettering in lights: {text}"
+      }
+    }
+  }
+}

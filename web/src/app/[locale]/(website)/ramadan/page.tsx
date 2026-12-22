@@ -10,6 +10,7 @@ import { datumVon, LOCALE, tagTitel } from '@/components/website/kalender/Monats
 import { UmraImRamadan } from '@/components/website/hadsch-umra/UmraImRamadan';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { Himmel } from '@/components/website/ornament/Himmel';
+import { Lichterband } from '@/components/website/lichtschrift/Lichterband';
 import { PageHeader } from '@/components/website/PageHeader';
 import { FastenbogenLive } from '@/components/website/ramadan/FastenbogenLive';
 import { RamadanBegleiter } from '@/components/website/ramadan/RamadanBegleiter';
@@ -371,6 +372,8 @@ export default async function RamadanSeite() {
           </dl>
         </div>
       </section>
+
+      <Lichterband text="Hoş geldin Ramazan" anker="ramazan" />
 
       <Begleitung sprache={sprache} />
     </Seitenrahmen>

@@ -152,6 +152,10 @@ export default async function KalenderSeite() {
               <span>{t('drucken')}</span>
             </DruckKnopf>
           </div>
+          <Link href={{ pathname: '/grusskarte', hash: 'kandil' }} className={`${TEXTLINK} self-start max-lg:order-last print:hidden`}>
+            {t('grusskarte')}
+            <ArrowRight aria-hidden className="size-5" />
+          </Link>
         </div>
         <div className="min-w-0">
           {kommend.length ? (
