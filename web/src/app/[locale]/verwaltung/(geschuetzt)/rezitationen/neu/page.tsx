@@ -21,7 +21,7 @@ export default async function NeueRezitation() {
         {t('zurueck')}
       </NextLink>
       <VerwaltungsKopf titel={t('neu')} kennung={tg('gruppe.inhalte')} einleitung={t('neuEinleitung')} />
-      <div className="max-w-text rounded-lg border border-linie bg-weiss p-4 shadow-s1 md:p-6">
+      <div className="max-w-text p-4 shadow-s1 flaeche md:p-6">
         <RezitationsFormular aktion={rezitationAnlegen} startwerte={NEUE_REZITATION} modus="neu" />
       </div>
     </div>

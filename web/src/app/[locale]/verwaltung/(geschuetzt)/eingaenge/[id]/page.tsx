@@ -15,7 +15,7 @@ import { lokaleTeile } from '@/lib/termine';
 import { endgueltigLoeschen, notizHinzufuegen, setzeStatus } from '@/server/actions/eingaenge';
 import { ladeEingangDetail } from '@/server/queries/verwaltung/eingaenge';
 
-const karte = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
 
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;

@@ -93,7 +93,7 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
           </form>
         </>
       ) : (
-        <section aria-labelledby="newsletter-vorschau" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+        <section aria-labelledby="newsletter-vorschau" className="flex flex-col gap-3 p-5 flaeche md:p-6">
           <h2 id="newsletter-vorschau" className="font-display text-24 font-semibold">
             {t('vorschau')}
           </h2>

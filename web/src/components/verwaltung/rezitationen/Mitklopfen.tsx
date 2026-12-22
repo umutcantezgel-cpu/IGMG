@@ -271,7 +271,7 @@ export function Mitklopfen({
           <h3 className="text-20 font-bold">{t('korrektur')}</h3>
           <div role="region" aria-label={t('korrektur')} tabIndex={0} className="relative overflow-x-auto rounded-md border border-linie">
             <table className="w-full text-start">
-              <thead className="bg-sand text-16">
+              <thead className="tabellenkopf">
                 <tr>
                   <th scope="col" className="px-2 py-2 text-start md:px-3">
                     {t('spalteWort')}

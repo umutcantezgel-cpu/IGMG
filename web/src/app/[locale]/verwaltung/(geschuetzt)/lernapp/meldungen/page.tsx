@@ -78,7 +78,7 @@ export default async function Meldungen({ searchParams }: PageProps<'/[locale]/v
                 {gesperrte.map((g) => {
                   const status = ts(g.vorher);
                   return (
-                    <li key={g.schluessel} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+                    <li key={g.schluessel} className="flex flex-col gap-2 p-4 flaeche md:p-6">
                       <h3 className="font-text text-20 font-bold tracking-normal">
                         {t(`eintragArt.${g.art}`)} <span className="font-mono">{g.schluessel}</span>
                       </h3>
@@ -116,7 +116,7 @@ export default async function Meldungen({ searchParams }: PageProps<'/[locale]/v
                   : zerlegeRichtung(m.kurs).ziel
                 : 'de';
               return (
-                <li key={m.id} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+                <li key={m.id} className="flex flex-col gap-3 p-4 flaeche md:p-6">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h2 className="font-text text-20 font-bold tracking-normal">{t(`kategorie.${m.kategorie}`)}</h2>
                     <span className={cn(PILLE, m.status === 'offen' ? 'bg-info-toenung text-info' : 'bg-gruen-50 text-gruen-800')}>

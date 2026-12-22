@@ -7,7 +7,7 @@ export async function Karten() {
   return (
     <Abschnitt id="karten" titel={t('karten.titel')} einleitung={t('karten.einleitung')}>
       <div className="grid gap-6 md:grid-cols-2">
-        <article className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6 shadow-s1 transition-shadow hover:shadow-s2">
+        <article className="flex flex-col gap-3 p-6 shadow-s1 transition-shadow flaeche hover:shadow-s2">
           <h3 className="text-24">{t('karten.beispielTitel')}</h3>
           <p className="text-18">{t('karten.beispielText')}</p>
           <p className="text-16 font-bold text-tinte-2">{t('karten.beispielAngabe')}</p>

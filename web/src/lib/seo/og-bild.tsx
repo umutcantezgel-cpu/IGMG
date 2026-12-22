@@ -1,18 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ReactElement } from 'react';
+import { cloneElement, createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import de from '../../../messages/de.json';
 import en from '../../../messages/en.json';
 import tr from '../../../messages/tr.json';
+import { Fliese, type FliesenTon } from '@/components/website/ornament/Fliese';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
 import { datumLang, zeitspanne } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
 
 /**
  * Open-Graph-Bilder (K-16, D-O4): 1200 × 630 px als PNG über next/og (ImageResponse) aus den Dateien
- * `opengraph-image.tsx`. Gestaltung (K-005, K-008): warmes Papier, Kennung mit Bereich und Datum, Titel in der
- * Displayschrift, kurze Akzentlinie, ein Achtstern nur am oberen Rand (nie hinter Text), Monogramm höchstens in
- * seiner Originalgröße (public/symbole/symbol-512.png, 512 px). Das IGMG-Logo wird hier nie verwendet (D-06).
+ * `opengraph-image.tsx`. Gestaltung (ADR 0055): links Tiefgrün mit Kennung und
+ * Titel in der Titelschrift, rechts über die ganze Höhe die Fliese des Inhalts – dieselbe wie auf der Website, aus derselben
+ * Kennung gerechnet. Monogramm klein (public/symbole/symbol-512.png). Das IGMG-Logo wird hier nie verwendet (D-06).
  * Die Bilder lesen nur Inhalte und Dateien, keine Cookies, Header oder Suchparameter (statisch, K-01).
  * Texte kommen direkt aus messages/{de,tr,en}.json und nicht über next-intl: `generateImageMetadata` läuft in der
  * Phase von generateStaticParams, dort darf getTranslations keine Root-Parameter lesen (Fehler im Dev-Server belegt).
@@ -63,18 +64,38 @@ export const OG_GROESSE = { width: 1200, height: 630 } as const;
  * jeweils am Token, damit eine Änderung dort hier sichtbar nachgezogen wird.
  */
 export const OG_FARBEN = {
-  /** Spiegel von --color-papier: Glasurweiß der Fläche. */
+  /** Spiegel von --color-papier: Fuge und Schrift auf Glasur. */
   papier: '#f7fbfb',
-  /** Spiegel von --color-tinte: Titel. */
+  /** Spiegel von --color-weiss: Titel auf Glasur. */
+  weiss: '#ffffff',
+  /** Spiegel von --color-tinte: dunkle Schrift. */
   tinte: '#10231c',
-  /** Spiegel von --color-tinte-2: Zeile unter dem Titel. */
-  tinte2: '#3d5048',
-  /** Spiegel von --color-gruen-800: Kennung (Bereich und Datum). */
-  gruen800: '#065f46',
-  /** Spiegel von --color-gruen-700: Akzentlinie. */
+  /** Spiegel von --color-gold: Kennung und Linie auf Tiefgrün. */
+  gold: '#d7ae58',
+  /** Spiegel von --color-gruen-950: Fläche. */
+  gruen950: '#0e3929',
+  /** Spiegel von --color-gruen-700: Fliese. */
   gruen700: '#047857',
-  /** Spiegel von --color-gruen-100: Achtstern am Rand, dezent. */
+  /** Spiegel von --color-gruen-100: Zeile unter dem Titel, Fliese. */
   gruen100: '#d3f0e2',
+  /** Spiegel von --color-tuerkis: Fliese. */
+  tuerkis: '#08707f',
+  /** Spiegel von --color-tuerkis-hell: Fliese. */
+  tuerkisHell: '#5fcbd6',
+  /** Spiegel von --color-kobalt: Fliese. */
+  kobalt: '#19479a',
+  /** Spiegel von --color-koralle: Fliese. */
+  koralle: '#b23a1c',
+  /** Spiegel von --color-org-kt: Fliese. */
+  orgKt: '#592e81',
+  /** Spiegel von --color-org-kt-toenung: Fliese. */
+  orgKtToenung: '#f7f0ff',
+  /** Spiegel von --color-org-kgt: Fliese. */
+  orgKgt: '#9b255a',
+  /** Spiegel von --color-org-kgt-toenung: Fliese. */
+  orgKgtToenung: '#ffeef3',
+  /** Spiegel von --color-org-gt-text: Fliese. */
+  orgGtText: '#006177',
 } as const;
 
 /**
@@ -82,58 +103,59 @@ export const OG_FARBEN = {
  * CSS-Variablen; im Bild sind die Stufen unmittelbar in Pixeln gemeint, nicht in rem).
  */
 export const OG_SCHRIFT = {
-  /** Spiegel von --text-anzeige-96: kurze Titel (bis 16 Zeichen, bleiben einzeilig). */
+  /** Spiegel von --text-anzeige-96: kurze Titel. */
   titelGross: 96,
-  /** Spiegel von --text-anzeige-64: mittlere Titel. */
-  titelMittel: 64,
-  /** Spiegel von --text-48: längere Titel. */
-  titelKlein: 48,
-  /** Spiegel der Obergrenze von --text-display-2 (40 px): lange Titel. */
+  /** zwischen --text-anzeige-64 und --text-display-1 (80 px): mittlere Titel. */
+  titelMittel: 72,
+  /** Spiegel der Obergrenze von --text-display-2 (52 px): längere Titel. */
+  titelKlein: 52,
+  /** 40 px: lange Titel. */
   titelLang: 40,
   /** Spiegel von --text-30: Wortmarke, Kennung und Zeile unter dem Titel. */
   zeile: 30,
-  /** Spiegel von --text-display-1--line-height (1.1) für den Titel. */
-  titelZeilenhoehe: 1.1,
+  /** Spiegel von --text-display-1--line-height für den Titel. */
+  titelZeilenhoehe: 1.12,
 } as const;
 
 /**
  * Abstände und Flächen in Pixeln. Vielfache des 4-px-Rasters (Abstandsraster des Designsystems, KERN K-005).
  * Das Monogramm ist 512 px groß (Originalgröße der Datei) und wird mit 72 px nur verkleinert gezeigt.
  */
-const RAND_SEITE = 80;
-
 export const OG_MASS = {
-  randOben: 72,
-  randSeite: RAND_SEITE,
-  /** Textspalte: volle Breite abzüglich der Seitenränder. Der Achtstern liegt außerhalb davon, im oberen Rand. */
-  spalte: OG_GROESSE.width - 2 * RAND_SEITE,
-  /** Lesebreite der Zeile unter dem Titel (Untertitel des Standardbildes läuft so in 2–3 Zeilen). */
-  zeileBreite: 880,
+  rand: 64,
+  /** Textfläche links; rechts die Fliese über die ganze Höhe */
+  textflaeche: 740,
+  fliese: OG_GROESSE.width - 740,
   /** Monogramm in der Anzeige; Originalgröße der Quelldatei: 512 × 512 px. */
-  symbol: 72,
-  symbolAbstand: 24,
-  /** Akzentlinie: 96 × 4 px. */
-  akzentBreite: 96,
-  akzentHoehe: 4,
-  /** Achtstern: 320 px, ragt zur Hälfte (160 px) über die obere und rechte Kante, sodass ein ruhiges, als Stern lesbares Viertel bleibt. */
-  achtstern: 320,
-  achtsternUeberstand: 160,
-  kennungAbstand: 20,
-  akzentAbstand: 32,
-  zeileAbstand: 28,
+  symbol: 64,
+  symbolAbstand: 20,
+  kennungAbstand: 18,
+  zeileAbstand: 24,
 } as const;
-
-/** Achtstern aus src/components/website/Icons.tsx (Viewbox 24): Quadrat 6–18 und dasselbe um 45° gedreht. */
-const ACHTSTERN_PFAD = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3.5L3.5 12 6 9.5V6h3.5z';
 
 /** Schriftdateien für next/og: nur WOFF und TTF/OTF, kein WOFF2 (Fehler „Unsupported OpenType signature wOF2“). */
 const SCHRIFTDATEIEN = [
-  { name: 'Titel', weight: 600, datei: 'source-serif-4/files/source-serif-4-latin-600-normal.woff' },
-  { name: 'Titel', weight: 600, datei: 'source-serif-4/files/source-serif-4-latin-ext-600-normal.woff' },
-  { name: 'Text', weight: 400, datei: 'atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff' },
-  { name: 'Text', weight: 400, datei: 'atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-400-normal.woff' },
-  { name: 'Text', weight: 700, datei: 'atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff' },
-  { name: 'Text', weight: 700, datei: 'atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-700-normal.woff' },
+  { name: 'Titel', weight: 800, datei: 'src/fonts/igmg-wetzlar-kufi-latin-800.woff' },
+  {
+    name: 'Text',
+    weight: 400,
+    datei: 'node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff',
+  },
+  {
+    name: 'Text',
+    weight: 400,
+    datei: 'node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-400-normal.woff',
+  },
+  {
+    name: 'Text',
+    weight: 700,
+    datei: 'node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff',
+  },
+  {
+    name: 'Text',
+    weight: 700,
+    datei: 'node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-700-normal.woff',
+  },
 ] as const;
 
 /**
@@ -163,12 +185,12 @@ export async function ladeOgSymbol(): Promise<string> {
 }
 
 /** Schrift für ImageResponse (Satori): Name, Stärke und die Bytes der Datei. */
-export type OgSchrift = { name: string; weight: 400 | 600 | 700; style: 'normal'; data: Buffer };
+export type OgSchrift = { name: string; weight: 400 | 700 | 800; style: 'normal'; data: Buffer };
 
 let schriften: OgSchrift[] | undefined;
 
 /**
- * Schriften aus den WOFF-Dateien der Fontsource-Pakete (bereits Abhängigkeiten). Die Dateien werden einmal gelesen.
+ * Schriften: Titelschrift der Website als fester Schnitt (`scripts/schrift-kufam.py`), Text aus den Fontsource-Paketen. Die Dateien werden einmal gelesen.
  * Fehlen sie zur Laufzeit (standalone-Bau, Vercel ohne Datei-Verfolgung, devDependencies), ist das Ergebnis `undefined`:
  * next/og nimmt dann seine eingebaute Schrift. Ein leeres Array wäre schlechter, Satori bricht dann mit „No fonts are
  * loaded“ ab. Ein Lesefehler wird nicht zwischengespeichert, beim nächsten Bild wird erneut gelesen.
@@ -179,7 +201,7 @@ export async function ladeOgSchriften(): Promise<OgSchrift[] | undefined> {
       name,
       weight,
       style: 'normal' as const,
-      data: readFileSync(join(process.cwd(), 'node_modules', '@fontsource', datei)),
+      data: readFileSync(join(process.cwd(), datei)),
     }));
     return schriften;
   } catch (fehler: unknown) {
@@ -220,19 +242,19 @@ export function bildTitel(titel: string, max = TITEL_MAX): string {
   return `${basis.trimEnd()}…`;
 }
 
-/** Stufe nach Gesamtlänge: bis 16 Zeichen 96 px (einzeilig), bis 50 64 px (höchstens zwei Zeilen), bis 96 48 px, sonst 40 px. */
+/** Stufe nach Gesamtlänge: bis 16 Zeichen 96 px, bis 36 72 px, bis 72 52 px, sonst 40 px (Spalte 612 px, höchstens vier Zeilen). */
 function stufeNachLaenge(laenge: number): number {
   if (laenge <= 16) return OG_SCHRIFT.titelGross;
-  if (laenge <= 50) return OG_SCHRIFT.titelMittel;
-  if (laenge <= 96) return OG_SCHRIFT.titelKlein;
+  if (laenge <= 36) return OG_SCHRIFT.titelMittel;
+  if (laenge <= 72) return OG_SCHRIFT.titelKlein;
   return OG_SCHRIFT.titelLang;
 }
 
 /** Stufe nach dem längsten Wort: ein Kompositum darf nicht über den Bildrand laufen (Satori bricht es sonst nicht). */
 function stufeNachWort(wort: number): number {
-  if (wort > 40) return OG_SCHRIFT.titelLang;
-  if (wort > 30) return OG_SCHRIFT.titelKlein;
-  if (wort > 16) return OG_SCHRIFT.titelMittel;
+  if (wort > 18) return OG_SCHRIFT.titelLang;
+  if (wort > 13) return OG_SCHRIFT.titelKlein;
+  if (wort > 9) return OG_SCHRIFT.titelMittel;
   return OG_SCHRIFT.titelGross;
 }
 
@@ -266,7 +288,7 @@ export type OgInhalt = {
   wortmarke: string;
   /** Monogramm als PNG-Datenadresse (von `ladeOgSymbol`). */
   symbol: string;
-  /** Hauptzeile: Beitragstitel, Terminname oder im Standardbild der Name der Gemeinde (höchstens drei Zeilen). */
+  /** Hauptzeile: Beitragstitel, Terminname oder im Standardbild der Name der Gemeinde. */
   titel: string;
   /** Kennung über dem Titel: Bereich und Datum, z. B. „Veranstaltung · Do., 15. Oktober 2026“. */
   kennung?: string;
@@ -274,115 +296,114 @@ export type OgInhalt = {
   zeile?: string;
   /** Standardbild: die Kopfzeile zeigt nur das Monogramm, weil der Name dann groß als Titel steht. */
   ohneWortmarke?: boolean;
+  /** Fliese des Inhalts, wie auf der Website (Kennung = Adresse des Beitrags) */
+  fliese?: { kennung: string; ton?: FliesenTon };
 };
 
+/** Tokenname (`--color-gruen-950`) → Schlüssel in `OG_FARBEN` (`gruen950`, `tuerkisHell`). */
+const farbSchluessel = (token: string) => token.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+
+/** Satori kennt keine CSS-Variablen: ersetzt `var(--color-…)` in einem SVG-Baum durch die gespiegelten Werte. */
+function mitFesterFarbe(knoten: ReactNode): ReactNode {
+  if (Array.isArray(knoten)) return knoten.map(mitFesterFarbe);
+  if (!isValidElement<Record<string, unknown>>(knoten)) return knoten;
+  const { children, ...rest } = knoten.props;
+  const neu = Object.fromEntries(
+    Object.entries(rest).map(([k, v]) => {
+      const t = typeof v === 'string' ? /^var\(--color-([\w-]+)\)$/.exec(v)?.[1] : undefined;
+      return [k, t ? (OG_FARBEN[farbSchluessel(t) as keyof typeof OG_FARBEN] ?? OG_FARBEN.gruen700) : v];
+    }),
+  );
+  return createElement(knoten.type as string, { ...neu, key: knoten.key }, mitFesterFarbe(children as ReactNode));
+}
+
 /** Gestaltung eines Bildes als Element für ImageResponse. Satori kennt nur Flexbox und einen Teil der CSS-Eigenschaften. */
-export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWortmarke }: OgInhalt): ReactElement {
+export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWortmarke, fliese }: OgInhalt): ReactElement {
   const anzeige = bildTitel(titel);
   const zeileAnzeige = zeile ? ohneEmoji(zeile) : undefined;
+  const bild = Fliese({
+    kennung: fliese?.kennung ?? 'igmg-wetzlar',
+    ton: fliese?.ton ?? 'nacht',
+    ausschnitt: (300 * OG_MASS.fliese) / OG_GROESSE.height,
+  });
   return (
-    <div
-      style={{
-        display: 'flex',
-        position: 'relative',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        width: '100%',
-        height: '100%',
-        overflow: 'hidden',
-        paddingTop: OG_MASS.randOben,
-        paddingBottom: OG_MASS.randOben,
-        paddingLeft: OG_MASS.randSeite,
-        paddingRight: OG_MASS.randSeite,
-        backgroundColor: OG_FARBEN.papier,
-        color: OG_FARBEN.tinte,
-      }}
-    >
-      {/* Achtstern nur am oberen Rand, außerhalb der Textspalte und oberhalb des Titels */}
-      <svg
-        aria-hidden="true"
-        width={OG_MASS.achtstern}
-        height={OG_MASS.achtstern}
-        viewBox="0 0 24 24"
+    <div style={{ display: 'flex', width: '100%', height: '100%', backgroundColor: OG_FARBEN.gruen950, color: OG_FARBEN.weiss }}>
+      <div
         style={{
-          position: 'absolute',
-          top: -OG_MASS.achtsternUeberstand,
-          right: -OG_MASS.achtsternUeberstand,
           display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          width: OG_MASS.textflaeche,
+          height: '100%',
+          padding: OG_MASS.rand,
         }}
       >
-        <path d={ACHTSTERN_PFAD} fill={OG_FARBEN.gruen100} />
-      </svg>
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        {/* next/og (Satori) rendert nur <img>, keine next/image-Komponente */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={symbol} alt="" width={OG_MASS.symbol} height={OG_MASS.symbol} />
-        {ohneWortmarke ? null : (
-          <div
-            style={{
-              display: 'flex',
-              marginLeft: OG_MASS.symbolAbstand,
-              fontFamily: 'Titel',
-              fontWeight: 600,
-              fontSize: OG_SCHRIFT.zeile,
-              color: OG_FARBEN.tinte,
-            }}
-          >
-            {wortmarke}
-          </div>
-        )}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', width: OG_MASS.spalte }}>
-        {kennung ? (
-          <div
-            style={{
-              display: 'flex',
-              marginBottom: OG_MASS.kennungAbstand,
-              fontFamily: 'Text',
-              fontWeight: 700,
-              fontSize: OG_SCHRIFT.zeile,
-              color: OG_FARBEN.gruen800,
-            }}
-          >
-            {kennung}
-          </div>
-        ) : null}
-        <div
-          style={{
-            display: 'flex',
-            width: OG_MASS.akzentBreite,
-            height: OG_MASS.akzentHoehe,
-            marginBottom: OG_MASS.akzentAbstand,
-            backgroundColor: OG_FARBEN.gruen700,
-          }}
-        />
-        <div
-          style={{
-            display: 'flex',
-            fontFamily: 'Titel',
-            fontWeight: 600,
-            fontSize: titelSchriftgroesse(anzeige),
-            lineHeight: OG_SCHRIFT.titelZeilenhoehe,
-            wordBreak: 'break-word',
-            color: OG_FARBEN.tinte,
-          }}
-        >
-          {anzeige}
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {/* next/og (Satori) rendert nur <img>, keine next/image-Komponente */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={symbol} alt="" width={OG_MASS.symbol} height={OG_MASS.symbol} />
+          {ohneWortmarke ? null : (
+            <div
+              style={{
+                display: 'flex',
+                marginLeft: OG_MASS.symbolAbstand,
+                fontFamily: 'Titel',
+                fontWeight: 800,
+                fontSize: OG_SCHRIFT.zeile,
+              }}
+            >
+              {wortmarke}
+            </div>
+          )}
         </div>
-        {zeileAnzeige ? (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {kennung ? (
+            <div
+              style={{
+                display: 'flex',
+                marginBottom: OG_MASS.kennungAbstand,
+                fontFamily: 'Text',
+                fontWeight: 700,
+                fontSize: OG_SCHRIFT.zeile,
+                color: OG_FARBEN.gold,
+              }}
+            >
+              {kennung}
+            </div>
+          ) : null}
           <div
             style={{
               display: 'flex',
-              marginTop: OG_MASS.zeileAbstand,
-              maxWidth: OG_MASS.zeileBreite,
-              fontFamily: 'Text',
-              fontSize: OG_SCHRIFT.zeile,
-              color: OG_FARBEN.tinte2,
+              fontFamily: 'Titel',
+              fontWeight: 800,
+              fontSize: titelSchriftgroesse(anzeige),
+              lineHeight: OG_SCHRIFT.titelZeilenhoehe,
+              letterSpacing: '-0.01em',
+              wordBreak: 'break-word',
             }}
           >
-            {zeileAnzeige}
+            {anzeige}
           </div>
-        ) : null}
+          {zeileAnzeige ? (
+            <div
+              style={{
+                display: 'flex',
+                marginTop: OG_MASS.zeileAbstand,
+                fontFamily: 'Text',
+                fontSize: OG_SCHRIFT.zeile,
+                lineHeight: 1.35,
+                color: OG_FARBEN.gruen100,
+              }}
+            >
+              {zeileAnzeige}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <div style={{ display: 'flex', width: OG_MASS.fliese, height: '100%' }}>
+        {isValidElement<Record<string, unknown>>(bild)
+          ? mitFesterFarbe(cloneElement(bild, { width: OG_MASS.fliese, height: OG_GROESSE.height, className: undefined }))
+          : null}
       </div>
     </div>
   );

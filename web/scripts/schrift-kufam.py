@@ -95,3 +95,11 @@ for datei, zeichen, arabisch in (('igmg-wetzlar-kufi-latin-wght.woff2', LATEIN, 
     schrift.flavor = 'woff2'
     schrift.save(ZIEL / datei)
     print(datei, (ZIEL / datei).stat().st_size, 'Bytes')
+
+# Fester Schnitt für die Vorschaubilder (next/og liest nur WOFF ohne Achsen und bricht an manchen GSUB-Regeln ab)
+bild = instancer.instantiateVariableFont(TTFont(ZIEL / 'igmg-wetzlar-kufi-latin-wght.woff2'), {'wght': 800})
+for tabelle in ('GSUB', 'STAT'):
+    if tabelle in bild:
+        del bild[tabelle]
+bild.flavor = 'woff'
+bild.save(ZIEL / 'igmg-wetzlar-kufi-latin-800.woff')

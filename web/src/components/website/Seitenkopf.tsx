@@ -93,10 +93,10 @@ export function Seitenkopf({
           <Himmel
             id="seitenkopf"
             reihen={[1, 3, 5, 7]}
-            sonne="breit"
+            sonne={bild || zierde ? false : 'breit'}
             kante="var(--color-papier)"
             auslauf="himmel-auslauf-links"
-            className="-z-10"
+            className="-z-10 seitenkopf-sonne"
           />
         </>
       ) : (
@@ -120,7 +120,7 @@ export function Seitenkopf({
           className={
             mitBild
               ? 'flex min-w-0 flex-1 flex-col gap-4'
-              : `flex max-w-[64rem] min-w-0 flex-1 basis-120 flex-col gap-4 max-md:order-2 ${zierde ? 'md:basis-96' : ''}`
+              : `flex max-w-[60rem] min-w-0 flex-1 basis-120 flex-col gap-4 max-md:order-2 lg:max-w-[74%] ${zierde ? 'md:basis-96' : ''}`
           }
         >
           {oben}

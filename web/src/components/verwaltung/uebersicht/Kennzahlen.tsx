@@ -17,69 +17,42 @@ const ICONS: Record<KennzahlModul, typeof Ticket> = {
 export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: string; wert: number; hinweis: string };
 
 /**
- * Kennzahl-Kacheln der Übersicht (design/Dashboard.dc.html, Blatt V01): je Modul ein Link zum Modul mit Bezeichnung,
- * Zahl und kurzem Hinweis. Ab 768 px ein Raster aus Kacheln, auf dem Telefon eine Liste mit Trennlinien (eine Karte).
- * Handlungsmodule mit offener Arbeit (Zahl > 0) tragen eine grüne Kante; ohne Wert steht grau „keine“.
- * Zahlen in der Titelschrift (X-6): Die Textschrift Atkinson Hyperlegible Next hat eine durchgestrichene Null ohne
- * Feature `zero` zum Abschalten – groß gesetzt las sie sich wie „Ø“. Die Titelschrift setzt die Null ohne Strich.
+ * Kennzahlen der Übersicht (Blatt V01, ADR 0055): je Modul ein Link mit Bezeichnung, großer Zahl und kurzem Hinweis, durch
+ * kräftige Striche getrennt statt gerahmt. Wo Arbeit wartet (Handlungsmodul mit Zahl > 0), ist die ganze Fläche tiefgrün –
+ * das sieht man, bevor man liest; ohne Wert steht grau „keine“. Zahlen in der Titelschrift (glatte Null, X-6). Auf dem
+ * Telefon Zeilen: Bezeichnung links, Zahl rechts.
  */
 export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]; titel: string }) {
   const t = await getTranslations('verwaltung.uebersicht');
-  const handlung = (k: KennzahlKachel) => (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel) && k.wert > 0;
   return (
-    <section aria-label={titel} className="md:overflow-hidden md:rounded-lg md:border md:border-linie md:bg-weiss">
-      {/* Ab 768 px zwei Spalten, ab 1240 px (menu) drei: sechs Kacheln als drei Reihen zu zwei bzw. zwei Reihen zu drei.
-          Ab 768 px ein gerahmter Block mit 1-px-Linien zwischen den Feldern: die Liste rückt um 1 px nach oben und links,
-          damit ihre Linien unter die Rahmenkante fallen (keine Doppellinie). */}
-      <ul className="-mt-px -ml-px grid max-md:hidden md:grid-cols-2 menu:grid-cols-3">
+    <section aria-label={titel}>
+      <ul className="grid border-b-2 border-tinte md:grid-cols-3 md:gap-x-6">
         {kacheln.map((k) => {
           const Icon = ICONS[k.schluessel];
+          const offen = (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel) && k.wert > 0;
           return (
-            <li key={k.schluessel} className="border-t border-l border-linie">
+            <li key={k.schluessel} className="border-t-2 border-tinte">
               <NextLink
                 href={k.pfad}
                 className={cn(
-                  'flex h-full min-h-12 druck flex-col items-start gap-2 p-5 text-tinte no-underline -outline-offset-4 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-tinte',
-                  handlung(k) && 'border-l-4 border-l-gruen-700',
+                  'group grid h-full min-h-14 druck grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-3 no-underline -outline-offset-4 transition duration-(--dauer-rueckmeldung) md:flex md:min-h-52 md:flex-col md:items-start md:gap-1 md:p-5',
+                  offen ? 'bg-gruen-950 text-weiss outline-weiss hover:text-weiss' : 'text-tinte hover:bg-weiss hover:text-tinte',
                 )}
               >
-                <span className="flex items-center gap-2 font-bold text-tinte-2">
+                <span className="flex items-center gap-2 text-18 font-bold">
                   <Icon aria-hidden className="size-5 shrink-0" />
                   {k.label}
                 </span>
-                {k.wert > 0 ? (
-                  <strong className="font-display text-48 leading-12 font-semibold text-tinte tabular-nums">{k.wert}</strong>
-                ) : (
-                  <strong className="font-display text-30 leading-12 font-semibold text-tinte-3">{t('keine')}</strong>
-                )}
-                <span className="text-16 text-tinte-2">{k.hinweis}</span>
-              </NextLink>
-            </li>
-          );
-        })}
-      </ul>
-      <ul className="flex flex-col divide-y divide-linie overflow-hidden rounded-lg border border-linie bg-weiss md:hidden">
-        {kacheln.map((k) => {
-          const Icon = ICONS[k.schluessel];
-          return (
-            <li key={k.schluessel}>
-              <NextLink
-                href={k.pfad}
-                className={cn(
-                  'flex min-h-14 druck items-center gap-3 px-4 py-2 text-tinte no-underline -outline-offset-4 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-tinte',
-                  handlung(k) && 'border-l-4 border-l-gruen-700',
-                )}
-              >
-                <Icon aria-hidden className="size-5 shrink-0" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-bold">{k.label}</span>
-                  <span className="text-16 text-tinte-2">{k.hinweis}</span>
-                </span>
-                {k.wert > 0 ? (
-                  <strong className="font-display text-30 font-semibold tabular-nums">{k.wert}</strong>
-                ) : (
-                  <strong className="font-display text-20 font-semibold text-tinte-3">{t('keine')}</strong>
-                )}
+                <strong
+                  className={cn(
+                    'zeit max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 md:mt-auto',
+                    k.wert > 0 ? 'text-48 leading-none md:text-anzeige-96' : 'text-24 leading-none text-tinte-3 md:text-36',
+                    offen && 'text-gold',
+                  )}
+                >
+                  {k.wert > 0 ? k.wert : t('keine')}
+                </strong>
+                <span className={cn('text-16', offen ? 'text-gruen-100' : 'text-tinte-2')}>{k.hinweis}</span>
               </NextLink>
             </li>
           );

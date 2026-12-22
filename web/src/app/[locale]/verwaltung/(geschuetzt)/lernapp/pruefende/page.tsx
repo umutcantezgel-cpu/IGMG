@@ -30,7 +30,7 @@ export default async function Pruefende() {
       ) : (
         <ul className="flex flex-col gap-4">
           {personen.map((p) => (
-            <li key={p.id} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+            <li key={p.id} className="flex flex-col gap-3 p-4 flaeche md:p-6">
               <h2 className="font-text text-20 font-bold tracking-normal">{p.name}</h2>
               <p className="text-16 text-tinte-2">
                 {p.email} · {t('rollen', { rollen: p.rollen.map((r) => tv(`rollen.${r}` as never)).join(', ') })}

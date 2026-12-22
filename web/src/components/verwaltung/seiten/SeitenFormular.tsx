@@ -54,7 +54,7 @@ const FELDER = Object.keys({
 
 function Abschnitt({ nr, titel, hinweis, kinder }: { nr: number; titel: string; hinweis?: string; kinder: ReactNode }) {
   return (
-    <section aria-labelledby={`abschnitt-${nr}`} className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+    <section aria-labelledby={`abschnitt-${nr}`} className="flex flex-col gap-4 p-4 flaeche md:p-6">
       <div className="flex flex-col gap-1">
         <h2 id={`abschnitt-${nr}`} className="flex items-center gap-3 font-display text-24 font-semibold">
           <span

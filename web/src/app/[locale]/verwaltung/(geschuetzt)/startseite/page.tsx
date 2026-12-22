@@ -68,7 +68,7 @@ export default async function StartseiteVerwalten({ searchParams }: PageProps<'/
         fest={{ titel: t('fest.titel'), beschreibung: t('fest.beschreibung'), marke: t('fest.marke') }}
       />
       {stand.gespeichert ? (
-        <details className="rounded-lg border border-linie bg-weiss p-5 md:p-6">
+        <details className="p-5 flaeche md:p-6">
           <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold">
             <RotateCcw aria-hidden className="size-5" />
             {t('zuruecksetzen')}
@@ -99,7 +99,7 @@ export default async function StartseiteVerwalten({ searchParams }: PageProps<'/
               // Die neueste Fassung gilt, wenn gespeichert ist oder sie „Standard wiederhergestellt“ festhält
               const aktuell = i === 0 && (stand.gespeichert !== null || f.kommentar === 'standard');
               return (
-                <li key={f.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-linie bg-weiss p-4 md:p-5">
+                <li key={f.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 flaeche md:p-5">
                   <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
                     <p className="flex flex-wrap items-center gap-2 font-bold tabular-nums">
                       {zeit(f.erstelltAm)}

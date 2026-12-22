@@ -164,7 +164,7 @@ export default async function KurseVerwalten({ searchParams }: PageProps<'/[loca
       ) : (
         <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-184 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {spalten.map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

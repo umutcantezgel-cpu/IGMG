@@ -98,7 +98,7 @@ export default async function ReligioesePruefung({ searchParams }: PageProps<'/[
           mobil={
             <ul className="flex flex-col gap-3">
               {liste.map((b) => (
-                <li key={`${b.typ}-${b.id}`} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4">
+                <li key={`${b.typ}-${b.id}`} className="flex flex-col gap-2 p-4 flaeche">
                   <span className="font-bold">{t(`typ.${b.typ}`)}</span>
                   <span className="font-mono text-16 break-all">{b.schluessel}</span>
                   <span lang={b.titelLang}>{kurz(b)}</span>
@@ -117,7 +117,7 @@ export default async function ReligioesePruefung({ searchParams }: PageProps<'/[
           }
         >
           <table className="w-full text-start">
-            <thead className="bg-sand text-16">
+            <thead className="tabellenkopf">
               <tr>
                 {(['baustein', 'inhalt', 'stand', 'hinweis', 'aktion'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-start">

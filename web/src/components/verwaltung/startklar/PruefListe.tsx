@@ -84,7 +84,7 @@ export function PruefListe({ gruppen, texte }: { gruppen: PruefGruppe[]; texte: 
             </h2>
             <p className="text-tinte-2">{g.beschreibung}</p>
           </div>
-          <div className="rounded-lg border border-linie bg-weiss">
+          <div className="flaeche">
             {g.offen.length === 0 ? (
               <p className="flex items-start gap-2 p-4 text-tinte-2 md:px-5">
                 <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />

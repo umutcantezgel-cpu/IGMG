@@ -125,7 +125,7 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
           }
         >
           <table className="w-full min-w-256 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['name', 'kurs', 'zeiten', 'leitung', 'mitglieder', 'naechsterTermin', 'aktion'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

@@ -87,11 +87,21 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
   it('OG_FARBEN entspricht den Farb-Tokens', () => {
     const zuordnung: Record<keyof typeof OG_FARBEN, string> = {
       papier: '--color-papier',
+      weiss: '--color-weiss',
       tinte: '--color-tinte',
-      tinte2: '--color-tinte-2',
-      gruen800: '--color-gruen-800',
+      gold: '--color-gold',
+      gruen950: '--color-gruen-950',
       gruen700: '--color-gruen-700',
       gruen100: '--color-gruen-100',
+      tuerkis: '--color-tuerkis',
+      tuerkisHell: '--color-tuerkis-hell',
+      kobalt: '--color-kobalt',
+      koralle: '--color-koralle',
+      orgKt: '--color-org-kt',
+      orgKtToenung: '--color-org-kt-toenung',
+      orgKgt: '--color-org-kgt',
+      orgKgtToenung: '--color-org-kgt-toenung',
+      orgGtText: '--color-org-gt-text',
     };
     for (const [schluessel, name] of Object.entries(zuordnung)) {
       expect(OG_FARBEN[schluessel as keyof typeof OG_FARBEN].toLowerCase(), `${schluessel} = ${name}`).toBe(wert(name));

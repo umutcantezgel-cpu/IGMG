@@ -54,7 +54,7 @@ export default async function SeiteninhaltUebersicht() {
               const aktion = karte.bearbeiten ? t('bearbeiten') : t('ansehen');
               const zuletzt = stand ? `${datumLang(stand.aktualisiertAm, 'de')}, ${uhrzeit(stand.aktualisiertAm, 'de')}` : null;
               return (
-                <li key={karte.bereich} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5">
+                <li key={karte.bereich} className="flex flex-col gap-3 p-5 flaeche">
                   <h3 className="font-display text-20 font-semibold">{name}</h3>
                   <span className={cn(pille, 'self-start', beispiel ? 'bg-warnung-toenung text-warnung' : 'bg-gruen-50 text-gruen-800')}>
                     {beispiel ? t('zustand.beispiel') : t('zustand.gepflegt')}

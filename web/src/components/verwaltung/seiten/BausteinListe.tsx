@@ -443,7 +443,7 @@ export function BausteinListe({
           hidden={!auswahlOffen}
           role="group"
           aria-label={t('auswahlTitel')}
-          className="tritt-auf rounded-lg border border-linie bg-weiss p-4 shadow-s2 md:p-5"
+          className="tritt-auf p-4 shadow-s2 flaeche md:p-5"
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               setAuswahlOffen(false);

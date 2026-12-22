@@ -81,7 +81,18 @@ const BLICK = [
  * Ausführungen wie im Handwerk: „cini“ (glasierte Stücke mit weißer Fuge), „gecme“ (Flechtband) und „tezhip“ (feine
  * Goldlinie). So hat jeder Inhalt ohne Foto ein eigenes, wiedererkennbares Bild, ohne etwas vorzutäuschen. Dekorativ.
  */
-export function Fliese({ kennung, ton = 'bunt', className }: { kennung: string; ton?: FliesenTon; className?: string }) {
+export function Fliese({
+  kennung,
+  ton = 'bunt',
+  ausschnitt,
+  className,
+}: {
+  kennung: string;
+  ton?: FliesenTon;
+  /** Breite des Ausschnitts (Zeichenfläche 400 × 300), Hauptstern mittig: für Hochformate, z. B. Vorschaubilder */
+  ausschnitt?: number;
+  className?: string;
+}) {
   const z = zufall(kennung);
   const waehle = <T,>(l: readonly T[]): T => l[Math.floor(z() * l.length)] as T;
   const id = `f${Math.floor(z() * 1e9).toString(36)}`;
@@ -100,7 +111,12 @@ export function Fliese({ kennung, ton = 'bunt', className }: { kennung: string; 
   const kerbe = innenradius(v.zacken, ausfuehrung === 'gecme' ? Math.min(...v.winkel) : winkel);
   const stufe = (q: number) => stern(v.zacken, r * q, r * q * kerbe, 0);
   return (
-    <svg aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox={ausschnitt ? `${Math.min(400 - ausschnitt, Math.max(0, fx - ausschnitt / 2))} 0 ${ausschnitt} 300` : '0 0 400 300'}
+      preserveAspectRatio="xMidYMid slice"
+      className={className}
+    >
       <defs>
         <pattern
           id={id}

@@ -68,7 +68,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
         ) : (
           <TabellenRahmen beschriftung={t('verlauf')}>
             <table className="w-full min-w-192 border-collapse text-left">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['am', 'inhalt', 'art', 'status', 'von', 'kommentar'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
@@ -143,10 +143,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
               {eintraege.map((e) => {
                 const darfEs = darfEntscheiden(a, e);
                 return (
-                  <li
-                    key={`${e.inhaltTyp}:${e.inhaltId}`}
-                    className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6"
-                  >
+                  <li key={`${e.inhaltTyp}:${e.inhaltId}`} className="flex flex-col gap-4 p-5 shadow-s1 flaeche md:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-col gap-1">
                         <span className={cn(PILLE, 'self-start bg-sand text-tinte-2')}>{t(`typ.${e.inhaltTyp}`)}</span>

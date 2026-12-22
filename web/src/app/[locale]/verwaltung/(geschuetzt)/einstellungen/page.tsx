@@ -25,10 +25,7 @@ export default async function Einstellungen() {
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} />
-      <section
-        aria-labelledby="einstellungen-fristen"
-        className="flex max-w-einleitung flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6"
-      >
+      <section aria-labelledby="einstellungen-fristen" className="flex max-w-einleitung flex-col gap-4 p-5 flaeche md:p-6">
         <h2 id="einstellungen-fristen" className="text-24">
           {t('fristenTitel')}
         </h2>
@@ -42,10 +39,7 @@ export default async function Einstellungen() {
           texte={{ tage: t('tage'), speichern: t('speichern'), gespeichert: t('gespeichert'), fehler: t('fehler') }}
         />
       </section>
-      <section
-        aria-labelledby="einstellungen-spenden"
-        className="flex max-w-einleitung flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6"
-      >
+      <section aria-labelledby="einstellungen-spenden" className="flex max-w-einleitung flex-col gap-4 p-5 flaeche md:p-6">
         <h2 id="einstellungen-spenden" className="text-24">
           {ts('titel')}
         </h2>

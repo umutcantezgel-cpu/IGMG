@@ -46,7 +46,7 @@ export async function PostfachRahmen({
         />
       ) : (
         /* Ab 900 px zwei Spalten im Raster 2 : 3 (fünf Spalten). Das liegt annähernd bei der bisherigen Flex-Aufteilung (Basis 300 px / 360 px, Wachstum 1 : 2). */
-        <div className="flex flex-col overflow-hidden rounded-lg border border-linie bg-weiss verwaltung:grid verwaltung:min-h-130 verwaltung:grid-cols-5">
+        <div className="flex flex-col overflow-hidden flaeche verwaltung:grid verwaltung:min-h-130 verwaltung:grid-cols-5">
           <section
             aria-labelledby="postfach-unterhaltungen"
             className="flex min-w-0 flex-col verwaltung:col-span-2 verwaltung:border-r verwaltung:border-linie"

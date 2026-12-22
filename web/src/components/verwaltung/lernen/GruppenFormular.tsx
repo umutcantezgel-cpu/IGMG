@@ -36,7 +36,7 @@ const FELDER = [
 
 function Abschnitt({ titel, hinweis, kinder }: { titel: string; hinweis?: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex min-w-0 flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-1 w-full font-display text-24 font-semibold">{titel}</legend>
       {hinweis ? <p className="clear-both max-w-text text-16 text-tinte-2">{hinweis}</p> : null}
       <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>

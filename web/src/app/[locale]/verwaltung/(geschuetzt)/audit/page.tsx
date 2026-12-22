@@ -93,7 +93,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} einleitung={t('einleitung')} />
-      <section aria-labelledby="audit-filter-titel" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+      <section aria-labelledby="audit-filter-titel" className="flex flex-col gap-4 p-4 flaeche md:p-6">
         <h2 id="audit-filter-titel" className="text-20 font-bold">
           {t('filterTitel')}
         </h2>
@@ -124,7 +124,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
           <p className="text-tinte-2 tabular-nums">{t('anzahl', { anzahl: ergebnis.gesamt })}</p>
         </div>
         {zeilen.length === 0 ? (
-          <p className="rounded-lg border border-linie bg-weiss p-6 text-tinte-2">{filterAktiv ? t('leerMitFilter') : t('leer')}</p>
+          <p className="p-6 text-tinte-2 flaeche">{filterAktiv ? t('leerMitFilter') : t('leer')}</p>
         ) : (
           <AuditTabelle
             zeilen={zeilen}

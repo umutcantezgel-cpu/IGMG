@@ -29,7 +29,7 @@ export async function TabellenRahmen({
         role="region"
         aria-label={beschriftung}
         tabIndex={0}
-        className={cn('relative overflow-x-auto rounded-lg border border-linie bg-weiss', mobil && 'max-menu:hidden', className)}
+        className={cn('relative overflow-x-auto border-b-2 border-tinte flaeche', mobil && 'max-menu:hidden', className)}
       >
         {children}
       </div>
@@ -43,7 +43,7 @@ export async function TabellenRahmen({
  */
 export function ListenLeer({ text, aktion }: { text: string; aktion?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-4 px-6 py-12 text-center flaeche">
       <Zustandsgrafik art="leer" />
       <p className="max-w-text text-20 font-bold text-pretty">{text}</p>
       {aktion}
@@ -60,7 +60,7 @@ export type KartenAngabe = { label: string; wert: ReactNode; zahl?: boolean };
  */
 export function ListenKarte({ titel, angaben, aktionen }: { titel: ReactNode; angaben: KartenAngabe[]; aktionen: ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4">
+    <li className="flex flex-col gap-3 p-4 flaeche">
       <h2 className="font-text text-20 font-bold tracking-normal">{titel}</h2>
       <dl className="grid raster-symbol gap-x-3 gap-y-2 text-16">
         {angaben.map((a) => (

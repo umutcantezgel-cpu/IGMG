@@ -12,22 +12,19 @@ import {
 } from '@/lib/seo/og-bild';
 
 describe('Open-Graph-Bilder: Titel (K-14, K-16)', () => {
-  it('wählt die Schriftgröße nach Gesamtlänge (höchstens drei Zeilen)', () => {
+  it('wählt die Schriftgröße nach Gesamtlänge (höchstens vier Zeilen neben der Fliese)', () => {
     expect(titelSchriftgroesse('Ramadan 2025')).toBe(96);
-    expect(titelSchriftgroesse('Kermes Herbst 26')).toBe(96); // 16 Zeichen, einzeilig
-    expect(titelSchriftgroesse('Ramadan Vorbereitung')).toBe(64); // 20 Zeichen
-    expect(titelSchriftgroesse('ab '.repeat(17).trim())).toBe(64); // 50
-    expect(titelSchriftgroesse('ab '.repeat(20).trim())).toBe(48); // 59
-    expect(titelSchriftgroesse('ab '.repeat(25).trim())).toBe(48); // 74
+    expect(titelSchriftgroesse('Kermes Herbst 26')).toBe(96); // 16 Zeichen
+    expect(titelSchriftgroesse('ab '.repeat(12).trim())).toBe(72); // 35
+    expect(titelSchriftgroesse('ab '.repeat(20).trim())).toBe(52); // 59
     expect(titelSchriftgroesse('ab '.repeat(35).trim())).toBe(40); // 104
   });
 
   it('verkleinert nach dem längsten Wort, damit kein Kompositum über den Rand läuft', () => {
-    expect(titelSchriftgroesse('Gemeinschaft')).toBe(96); // 12 Zeichen in einem Wort
-    expect(titelSchriftgroesse('Gemeinschaftsküche')).toBe(64); // 18
-    expect(titelSchriftgroesse('Gemeinschaftsveranstaltung')).toBe(64); // 26
-    expect(titelSchriftgroesse('Gemeinschaftsverantwortungsübernahme')).toBe(48); // 36
-    expect(titelSchriftgroesse('Gemeinschaftsverantwortungsübernahmeveranstaltung')).toBe(40); // 49
+    expect(titelSchriftgroesse('Kermes')).toBe(96);
+    expect(titelSchriftgroesse('Gemeinschaft')).toBe(72); // 12 Zeichen in einem Wort
+    expect(titelSchriftgroesse('Gemeinschaftsküche')).toBe(52); // 18
+    expect(titelSchriftgroesse('Gemeinschaftsveranstaltung')).toBe(40); // 26
   });
 
   it('entfernt Emoji und lässt ©, ® , ™ und türkische Buchstaben stehen', () => {
@@ -121,14 +118,7 @@ describe('Open-Graph-Bilder: Laufzeit ohne Datenbank (Beispielmodus, ADR 0019)',
     expect(symbol.startsWith('data:image/png;base64,')).toBe(true);
     expect(await ladeOgSymbol()).toBe(symbol);
     const schriften = await ladeOgSchriften();
-    expect(schriften?.map((s) => `${s.name} ${s.weight}`)).toEqual([
-      'Titel 600',
-      'Titel 600',
-      'Text 400',
-      'Text 400',
-      'Text 700',
-      'Text 700',
-    ]);
+    expect(schriften?.map((s) => `${s.name} ${s.weight}`)).toEqual(['Titel 800', 'Text 400', 'Text 400', 'Text 700', 'Text 700']);
     expect(await ladeOgSchriften()).toBe(schriften);
   });
 });

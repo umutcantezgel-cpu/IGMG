@@ -108,7 +108,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
         </ul>
       </nav>
 
-      <section aria-labelledby="vorschlaege" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section aria-labelledby="vorschlaege" className="flex flex-col gap-3 p-5 flaeche md:p-6">
         <h2 id="vorschlaege" className="font-display text-24 font-semibold">
           {t('vorschlaege.titel', { jahr })}
         </h2>
@@ -162,7 +162,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
         >
           <table className="w-full min-w-220 border-collapse text-left">
             <caption className="sr-only">{t('tabelle', { jahr })}</caption>
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['titel', 'datum', 'art', 'freigabe', 'aktionen'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

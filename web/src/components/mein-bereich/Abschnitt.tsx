@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-/** Abschnitt einer Seite in „Mein Bereich“: weiße Karte mit Symbol, Überschrift (h2), Einleitung und Inhalt. */
+/** Abschnitt einer Seite in „Mein Bereich“: kräftiger Strich, Überschrift (h2) mit Symbol, Einleitung und Inhalt – ohne Rahmen. */
 export function Abschnitt({
   id,
   Icon,
@@ -23,17 +23,17 @@ export function Abschnitt({
     <section
       id={id}
       aria-labelledby={`${id}-titel`}
-      className={`scroll-mt-6 rounded-lg border bg-weiss p-5 md:p-7 ${ton === 'warnung' ? 'border-2 border-warnung' : 'border-linie'}`}
+      className={
+        ton === 'warnung'
+          ? 'scroll-mt-6 border-t-2 border-warnung bg-warnung-toenung p-5 md:p-7'
+          : 'scroll-mt-6 border-t-2 border-tinte pt-5'
+      }
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-            <Icon aria-hidden className="size-5" />
-          </span>
-          <h2 id={`${id}-titel`} className="pt-1 text-24">
-            {titel}
-          </h2>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={`${id}-titel`} className="flex min-w-0 items-center gap-3 text-30 font-bold text-balance">
+          <Icon aria-hidden className="size-7 shrink-0 max-md:hidden" />
+          {titel}
+        </h2>
         {rechts}
       </div>
       {text ? <div className="mt-3 max-w-text text-pretty text-tinte-2">{text}</div> : null}

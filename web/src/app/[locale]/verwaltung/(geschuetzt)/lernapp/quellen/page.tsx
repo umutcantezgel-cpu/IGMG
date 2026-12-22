@@ -37,7 +37,7 @@ export default async function Quellen() {
         </h2>
         <ul className="flex flex-col gap-4">
           {datensaetze.map((d) => (
-            <li key={d.ordner} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+            <li key={d.ordner} className="flex flex-col gap-2 p-4 flaeche md:p-6">
               <h3 className="font-text text-20 font-bold tracking-normal">{d.beschreibung?.titel || d.ordner}</h3>
               <p className="text-16 text-tinte-2">
                 <span className="font-mono">web/daten/{d.ordner}</span> · {t(`zweck.${d.zweck}`)}
@@ -59,7 +59,7 @@ export default async function Quellen() {
                   <Klappe titel={t('dateien', { anzahl: d.beschreibung.dateien.length })} className="border-t border-linie">
                     <TabellenRahmen beschriftung={t('dateien', { anzahl: d.beschreibung.dateien.length })} className="mb-3">
                       <table className="w-full text-start text-16">
-                        <thead className="bg-sand">
+                        <thead className="tabellenkopf">
                           <tr>
                             <th scope="col" className="px-3 py-2 text-start">
                               {t('datei')}
@@ -108,7 +108,7 @@ export default async function Quellen() {
         ) : (
           <TabellenRahmen beschriftung={t('register')}>
             <table className="w-full text-start text-16">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['werk', 'art', 'ausgabe', 'lizenz', 'verweis'] as const).map((s) => (
                     <th key={s} scope="col" className="px-3 py-2 text-start">
@@ -143,7 +143,7 @@ export default async function Quellen() {
         <p className="text-tinte-2">{t('stimmenText')}</p>
         <ul className="flex flex-col gap-4">
           {STIMMEN.map((s) => (
-            <li key={s.id} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+            <li key={s.id} className="flex flex-col gap-2 p-4 flaeche md:p-6">
               <h3 className="font-text text-20 font-bold tracking-normal">
                 {s.name} <span className="text-16 font-normal text-tinte-2">({s.sprachen.map((x) => tl(`sprache.${x}`)).join(', ')})</span>
               </h3>

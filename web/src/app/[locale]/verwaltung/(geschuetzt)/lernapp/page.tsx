@@ -57,7 +57,7 @@ export default async function LernappUebersicht() {
         <p className="text-tinte-2">{t('befundeText')}</p>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {befunde.map((b) => (
-            <li key={b.schluessel} className="flex flex-col gap-1 rounded-lg border border-linie bg-weiss p-4">
+            <li key={b.schluessel} className="flex flex-col gap-1 p-4 flaeche">
               <span className="text-30 font-bold tabular-nums">{b.wert}</span>
               <span className="font-bold">{b.titel}</span>
               {b.text ? <span className="text-16 text-tinte-2">{b.text}</span> : null}
@@ -82,7 +82,7 @@ export default async function LernappUebersicht() {
         <p className="text-tinte-2">{t('quotenText')}</p>
         <TabellenRahmen beschriftung={t('quoten')}>
           <table className="w-full text-start">
-            <thead className="bg-sand text-16">
+            <thead className="tabellenkopf">
               <tr>
                 {(['sprache', 'stichproben', 'offen', 'bestanden', 'nachbessern', 'geprueft', 'pruefende'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-start">
@@ -126,7 +126,7 @@ export default async function LernappUebersicht() {
         ) : (
           <ul className="flex flex-col gap-4">
             {u.baum.map((k) => (
-              <li key={k.kurs} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+              <li key={k.kurs} className="flex flex-col gap-3 p-4 flaeche md:p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-text text-24 font-bold tracking-normal">{tl(`kurs.${k.kurs}` as never)}</h3>
                   <NextLink

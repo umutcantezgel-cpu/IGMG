@@ -165,7 +165,7 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
           }
         >
           <table className="w-full min-w-224 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['name', 'alter', 'gruppen', 'konten', 'status', 'aktion'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { StufenStern } from '@/components/website/ornament/StufenStern';
 import type { FortschrittStatus } from '@/lib/lernen/ansicht';
 import { cn } from '@/lib/utils';
 
@@ -13,38 +14,41 @@ export type LernwegStationAnsicht = {
   statusText: string;
 };
 
-/** Achtstern (24er-Raster, wie `Icons.tsx`), hier als Umriss mit Fläche je Zustand. */
-const STERN = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3.5L3.5 12 6 9.5V6h3.5z';
-
-function Marke({ s, i, aktuell, anzahl }: { s: LernwegStationAnsicht; i: number; aktuell: number; anzahl: number }) {
+/** Station als Fliese: erreicht = glasiert mit Haken, hier = glasiert mit Nummer (größer), offen = ohne Glasur. */
+function Marke({
+  s,
+  i,
+  aktuell,
+  anzahl,
+  gross,
+}: {
+  s: LernwegStationAnsicht;
+  i: number;
+  aktuell: number;
+  anzahl: number;
+  gross?: boolean;
+}) {
   const erreicht = i < aktuell || (i === aktuell && s.status === 'abgeschlossen');
   const hier = i === aktuell;
   return (
-    <span
-      aria-hidden
-      className={cn('relative flex size-12 shrink-0 items-center justify-center', i <= aktuell && anzahl > 0 && 'lernweg-station')}
-      style={{ '--i': i } as CSSProperties}
-    >
-      <svg viewBox="3 3 18 18" className="absolute inset-0 size-full overflow-visible">
-        <path
-          d={STERN}
-          vectorEffect="non-scaling-stroke"
-          strokeWidth={2}
-          strokeLinejoin="round"
-          className={cn(erreicht ? 'fill-gruen-700 stroke-gruen-700' : hier ? 'fill-gruen-50 stroke-gruen-700' : 'fill-weiss stroke-rand')}
-        />
-      </svg>
-      {erreicht ? (
-        <Check className="relative size-5 text-weiss" strokeWidth={2.5} />
-      ) : (
-        <span className={cn('relative text-18 font-bold tabular-nums', hier ? 'text-gruen-800' : 'text-tinte-2')}>{s.nr}</span>
-      )}
+    <span aria-hidden className={cn('flex shrink-0 items-center justify-center', gross ? 'size-24' : 'size-14')}>
+      <StufenStern
+        nr={s.nr}
+        offen={!erreicht && !hier}
+        className={cn(
+          gross ? (hier ? 'size-24 text-36' : 'size-16 text-24') : hier ? 'size-14 text-24' : 'size-11',
+          i <= aktuell && anzahl > 0 && 'lernweg-station',
+        )}
+        style={{ '--i': i } as CSSProperties}
+      >
+        {erreicht ? <Check className={gross ? 'size-7' : 'size-5'} strokeWidth={3} /> : undefined}
+      </StufenStern>
     </span>
   );
 }
 
 /**
- * Lernweg (Bewegungsregister B-24): Achtstern-Stationen an einer Linie, die sich beim ersten Bild bis zur aktuellen
+ * Lernweg (Bewegungsregister B-24, ADR 0055): glasierte Fliesen an einer Linie, die sich beim ersten Bild bis zur aktuellen
  * Station zeichnet; jede erreichte Station tritt hervor, wenn die Linie sie erreicht. Der Rest des Weges liegt ruhig
  * grau daneben. Nur CSS (`lernweg-*` in globals.css), bei reduzierter Bewegung steht der Endzustand sofort.
  * Telefon: senkrecht mit Titeln; ab md (bis 8 Stationen) waagerecht, der Titel der aktuellen Station darunter.
@@ -81,7 +85,7 @@ export function Lernweg({
               {i < anzahl - 1 ? (
                 <span
                   aria-hidden
-                  className={cn('-my-1 min-h-6 w-0.5 flex-1', i < aktuell ? 'lernweg-abschnitt bg-gruen-700' : 'bg-linie')}
+                  className={cn('-my-1 min-h-6 w-1 flex-1', i < aktuell ? 'lernweg-abschnitt bg-tinte' : 'bg-gruen-100')}
                   style={{ '--i': i } as CSSProperties}
                 />
               ) : null}
@@ -89,11 +93,11 @@ export function Lernweg({
             {i === aktuell ? (
               <div className={cn('flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5', i < anzahl - 1 ? 'pb-5' : 'pb-0')}>
                 <span className="text-16 font-bold text-gruen-800">{stationText(s.nr)}</span>
-                <span lang={s.titelLang} className="text-18 font-bold text-pretty text-tinte">
+                <span lang={s.titelLang} className="font-display text-24 font-bold text-pretty text-tinte">
                   {s.titel}
                 </span>
                 <span className="text-16 text-tinte-2">{s.statusText}</span>
-                <span className="mt-1 self-start rounded-pill bg-gruen-50 px-3 py-0.5 text-16 font-bold text-gruen-800">{jetztText}</span>
+                <span className="mt-1 self-start rounded-pill bg-gruen-950 px-3 py-0.5 text-16 font-bold text-weiss">{jetztText}</span>
               </div>
             ) : (
               // Übrige Stationen in einer Zeile (Telefon: kurzer Weg); der Titel bleibt für Screenreader
@@ -116,18 +120,11 @@ export function Lernweg({
             aria-hidden
             viewBox={`0 0 ${breite} 24`}
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-3 h-6 w-full"
+            className="pointer-events-none absolute inset-x-0 top-9 h-6 w-full"
           >
-            <path d={`M50 12H${breite - 50}`} className="stroke-linie" strokeWidth={2} strokeLinecap="round" fill="none" />
+            <path d={`M50 12H${breite - 50}`} className="stroke-gruen-100" strokeWidth={4} vectorEffect="non-scaling-stroke" fill="none" />
             {aktuell > 0 ? (
-              <path
-                d={`M50 12H${aktuell * 100 + 50}`}
-                pathLength={1}
-                className="lernweg-welle stroke-gruen-700"
-                strokeWidth={2}
-                strokeLinecap="round"
-                fill="none"
-              />
+              <path d={`M50 12H${aktuell * 100 + 50}`} pathLength={1} className="lernweg-welle stroke-tinte" strokeWidth={4} fill="none" />
             ) : null}
           </svg>
           <ol aria-label={listenLabel} className="relative grid" style={{ gridTemplateColumns: `repeat(${anzahl}, minmax(0, 1fr))` }}>
@@ -137,8 +134,8 @@ export function Lernweg({
                 aria-current={i === aktuell ? 'step' : undefined}
                 className="flex flex-col items-center gap-2 px-1 text-center"
               >
-                <Marke s={s} i={i} aktuell={aktuell} anzahl={n} />
-                <span className={cn('text-16 font-bold', i <= aktuell ? 'text-gruen-800' : 'text-tinte-2')}>{stationText(s.nr)}</span>
+                <Marke s={s} i={i} aktuell={aktuell} anzahl={n} gross />
+                <span className={cn('text-16 font-bold', i <= aktuell ? 'text-tinte' : 'text-tinte-2')}>{stationText(s.nr)}</span>
                 <span className="text-16 leading-snug text-tinte-2">{s.statusText}</span>
                 <span className="sr-only" lang={s.titelLang}>
                   {s.titel}
@@ -147,9 +144,9 @@ export function Lernweg({
             ))}
           </ol>
           {hier ? (
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-gruen-50 px-4 py-3">
-              <span className="rounded-pill bg-weiss px-3 py-0.5 text-16 font-bold text-gruen-800">{jetztText}</span>
-              <span lang={hier.titelLang} className="font-bold text-tinte">
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="rounded-pill bg-gruen-950 px-3 py-0.5 text-16 font-bold text-weiss">{jetztText}</span>
+              <span lang={hier.titelLang} className="font-display text-24 font-bold text-pretty text-tinte">
                 {hier.titel}
               </span>
             </div>

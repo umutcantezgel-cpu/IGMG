@@ -57,7 +57,7 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
       ...(beleg.belegpruefung ? [{ label: t('beleg.belegpruefung'), wert: t(`beleg.belegpruefungWert.${beleg.belegpruefung}`) }] : []),
     ];
     return (
-      <li key={beleg.id} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4">
+      <li key={beleg.id} className="flex flex-col gap-3 p-4 flaeche">
         <h3 id={karte(beleg)} className="font-text text-20 font-bold tracking-normal">
           {t('belegName', { nr })}: {beleg.werk}
         </h3>
@@ -98,7 +98,7 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
         {t('zurueck')}
       </NextLink>
 
-      <section aria-labelledby="baustein-stand" className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-5">
+      <section aria-labelledby="baustein-stand" className="flex flex-col gap-2 p-5 flaeche">
         <h2 id="baustein-stand" className="flex flex-wrap items-center gap-3 font-display text-24 font-semibold">
           {t('spalte.stand')}
           <span className={cn(PILLE, STAND_FARBE[b.stand] ?? STAND_FARBE[0])} aria-label={t('standName', { stand: b.stand })}>
@@ -122,14 +122,14 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
             {t('inhaltTitel')}
           </h2>
           {b.wortform ? (
-            <div className="flex flex-col gap-1 rounded-lg border border-linie bg-weiss p-4">
+            <div className="flex flex-col gap-1 p-4 flaeche">
               <span className="text-16 font-bold text-tinte-2">{t('wortform')}</span>
               <span lang="ar" dir="rtl" className="font-arabic text-arabisch-3">
                 {b.wortform}
               </span>
             </div>
           ) : null}
-          <dl className="grid gap-x-4 gap-y-2 rounded-lg border border-linie bg-weiss p-4 text-18 md:raster-symbol">
+          <dl className="grid gap-x-4 gap-y-2 p-4 text-18 flaeche md:raster-symbol">
             {b.angaben.map((g) => (
               <div key={g.label} className="contents">
                 <dt className="font-bold text-tinte-2">{t(`feld.${g.label}` as 'feld.aussage')}</dt>
@@ -165,7 +165,7 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
       {b.verfasser ? (
         <Meldung art="info">{t('meldung.verfasser')}</Meldung>
       ) : darfUrteilen ? (
-        <section className="rounded-lg border border-linie bg-weiss p-5 md:p-6">
+        <section className="p-5 flaeche md:p-6">
           <ReligioesesUrteilFormular
             aktion={religioesPruefen}
             typ={b.typ}

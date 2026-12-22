@@ -176,7 +176,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
     >
       <table className="w-full min-w-220 border-collapse text-left">
         <caption className="sr-only">{papierkorb ? t('tabellePapierkorb') : t('tabelle')}</caption>
-        <thead className="bg-sand">
+        <thead className="tabellenkopf">
           <tr>
             {(['titel', 'freigabe', 'website', 'uebersetzung', 'geaendert', 'aktionen'] as const).map((s) => (
               <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

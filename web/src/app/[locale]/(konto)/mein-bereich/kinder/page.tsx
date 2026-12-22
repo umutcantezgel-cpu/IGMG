@@ -61,17 +61,17 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
             <li key={kind.id} className="flex">
               <article
                 aria-labelledby={`kind-${kind.id}`}
-                className="flex w-full flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6"
+                className="flex w-full flex-col gap-4 flaeche p-5 md:p-6"
               >
                 <div className="flex items-center gap-4">
                   <span
                     aria-hidden
-                    className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-gruen-700 font-display text-24 text-weiss"
+                    className="flex size-16 shrink-0 items-center justify-center bg-gruen-700 font-display text-24 font-bold text-weiss sternform"
                   >
                     {Array.from(kind.name.trim())[0]?.toLocaleUpperCase(sprache) ?? ''}
                   </span>
                   <div className="flex min-w-0 flex-col gap-1">
-                    <h2 id={`kind-${kind.id}`} className="text-24">
+                    <h2 id={`kind-${kind.id}`} className="text-30 font-bold">
                       {kind.name}
                     </h2>
                     {kind.status !== 'aktiv' ? (

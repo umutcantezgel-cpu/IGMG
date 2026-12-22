@@ -80,7 +80,7 @@ export default async function StartklarSeite() {
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} einleitung={t('einleitung')} />
       <section
         aria-labelledby="startklar-gesamt"
-        className="flex flex-wrap items-center gap-4 rounded-lg border border-linie bg-weiss p-5 md:flex-nowrap md:items-start md:gap-8 md:p-6"
+        className="flex flex-wrap items-center gap-4 p-5 flaeche md:flex-nowrap md:items-start md:gap-8 md:p-6"
       >
         {/* max-md:-ml-3.5: die sichtbare Sternspitze fluchtet auf dem Telefon mit Überschrift und Zählern (H-E02, Innenrand im 96er-Raster) */}
         <Zustandsgrafik art={ergebnis.startklar ? 'erfolg' : 'fehler'} className="max-md:-ml-3.5" />

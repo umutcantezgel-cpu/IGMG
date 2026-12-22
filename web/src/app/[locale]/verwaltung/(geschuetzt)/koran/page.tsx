@@ -32,7 +32,7 @@ export default async function KoranSeite() {
     <li className="flex">
       <NextLink
         href={pfad}
-        className="group flex w-full flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 text-tinte no-underline shadow-s1 hover:border-gruen-700 hover:text-tinte"
+        className="group flex w-full flex-col gap-3 p-5 text-tinte no-underline shadow-s1 flaeche hover:border-gruen-700 hover:text-tinte"
       >
         <span className="flex items-center gap-3">
           <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-800">

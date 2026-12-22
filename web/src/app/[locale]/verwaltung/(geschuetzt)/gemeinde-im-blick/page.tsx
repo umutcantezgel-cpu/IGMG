@@ -9,7 +9,7 @@ import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 
 const ZEITRAEUME = [30, 90, 365] as const;
 const ARTEN = ['kontakt', 'veranstaltungsanmeldung', 'voranmeldung', 'mitgliedsantrag', 'moschee_anfrage'] as const;
-const KARTE = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-6 shadow-s1 break-inside-avoid';
+const KARTE = 'flex flex-col gap-4 flaeche p-6 shadow-s1 break-inside-avoid';
 
 /**
  * Verwaltung › Gemeinde im Blick (AUFTRAG 3.10, H-K06): Kennzahlen ohne Personendaten für die Leitung, Werte 1–4 als

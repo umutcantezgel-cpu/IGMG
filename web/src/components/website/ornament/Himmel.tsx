@@ -26,8 +26,11 @@ export function Himmel({
   id: string;
   /** Farbreihen von oben nach unten (1 = Zenit, 8 = Horizont); bis 7 trägt jede Reihe Text */
   reihen?: readonly number[];
-  /** `breit`: erst ab 768 px (Seitenköpfe: am Telefon steht dort Text über die ganze Breite) */
-  sonne?: boolean | 'breit';
+  /**
+   * `breit`: erst ab 768 px (Seitenköpfe: am Telefon steht dort Text über die ganze Breite). `fehlt`: An ihrer Stelle ist
+   * eine Lücke in der Wand, die Fliese liegt daneben (Seite nicht gefunden).
+   */
+  sonne?: boolean | 'breit' | 'fehlt';
   /** Farbe der folgenden bzw. vorigen Fläche: Sie wächst in die Fugen der letzten bzw. ersten Reihe hinein */
   kante?: string;
   kanteOben?: string;
@@ -85,10 +88,26 @@ export function Himmel({
         {sonne ? (
           <svg
             viewBox="-52 -52 104 104"
-            className={cn('himmel-sonne text-licht-glanz', sonne === 'breit' && 'max-md:hidden')}
+            className={cn(
+              sonne === 'fehlt' ? 'himmel-luecke' : 'himmel-sonne',
+              'overflow-visible text-licht-glanz',
+              sonne === 'breit' && 'max-md:hidden',
+            )}
             style={{ '--reihen': reihen.length } as CSSProperties}
           >
-            <path d={stern(8, 50, 50 * INNEN)} fill="currentColor" />
+            {sonne === 'fehlt' ? (
+              <>
+                <path d={stern(8, 50, 50 * INNEN)} className="fill-tinte stroke-licht-linie" strokeWidth={2} />
+                <path d={stern(8, 41, 41 * INNEN)} className="fill-none stroke-weiss/45" strokeWidth={1.6} strokeDasharray="5 6" />
+                <g className="fliese-lose">
+                  <path d={stern(8, 50, 50 * INNEN)} transform="translate(5 7)" className="fill-tinte/30" />
+                  <path d={stern(8, 50, 50 * INNEN)} className="fill-tuerkis-hell stroke-weiss" strokeWidth={2.5} />
+                  <path d={stern(8, 28, 28 * INNEN, -67.5)} className="fill-kobalt stroke-gold" strokeWidth={2} />
+                </g>
+              </>
+            ) : (
+              <path d={stern(8, 50, 50 * INNEN)} fill="currentColor" />
+            )}
           </svg>
         ) : null}
       </div>

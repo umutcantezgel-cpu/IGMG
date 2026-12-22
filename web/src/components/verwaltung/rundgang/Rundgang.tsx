@@ -150,7 +150,7 @@ function Schirm({ id, titel, text, texte }: { id: SchirmId; titel: string; text:
       <p className="mt-1 max-w-einleitung text-pretty text-tinte-2">{text}</p>
       <div className="mt-5 flex flex-col items-center gap-6 verwaltung:flex-row verwaltung:items-start">
         <figure className="order-2 w-full min-w-0 verwaltung:order-1 verwaltung:flex-1">
-          <div className="overflow-hidden rounded-lg border border-linie bg-weiss shadow-s2">
+          <div className="overflow-hidden flaeche">
             <div aria-hidden className="flex items-center gap-1.5 border-b border-linie bg-sand px-3 py-2.5">
               <span className="size-2.5 rounded-pill bg-linie" />
               <span className="size-2.5 rounded-pill bg-linie" />

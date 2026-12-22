@@ -89,7 +89,7 @@ export default async function AudioStudio({ searchParams }: PageProps<'/[locale]
               const mensch = e.clips.some((c) => c.art === 'mensch');
               const tts = e.clips.some((c) => c.art === 'sprachausgabe');
               return (
-                <li key={e.schluessel} className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4">
+                <li key={e.schluessel} className="flex flex-col gap-3 p-4 flaeche">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span
                       lang={kurs}
@@ -202,7 +202,7 @@ export default async function AudioStudio({ searchParams }: PageProps<'/[locale]
         ) : null}
       </section>
 
-      <section aria-labelledby="studio-sprecher" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4 md:p-6">
+      <section aria-labelledby="studio-sprecher" className="flex flex-col gap-3 p-4 flaeche md:p-6">
         <h2 id="studio-sprecher" className="text-30">
           {t('sprecherTitel')}
         </h2>

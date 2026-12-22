@@ -22,7 +22,7 @@ type KommendEintrag = KommendeVeranstaltung;
 
 /**
  * Leerzustand einer Kurzliste (REFERENZ §2): Zustandsgrafik „leer“ und ein Satz. Dekorativ; der Satz trägt die Bedeutung.
- * Die Karte ist die Liste selbst, deshalb hier kein zweiter Rahmen. Ein Schritt weiter (Link) fehlt noch: siehe Bericht.
+ * Ohne Rahmen, die Liste steht frei. Ein Schritt weiter (Link) fehlt noch: siehe Bericht.
  */
 function Leerzustand({ text }: { text: string }) {
   return (
@@ -63,19 +63,19 @@ export async function Listen({
   const orgName = (org: OrganisationKuerzel) => to(`organisation.${org}`);
   const vorkommend = ORGANISATION_KUERZEL.filter((org) => kommend?.some((z) => z.organisation === org));
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-x-12 gap-y-10 menu:grid-cols-2">
       {neuigkeiten !== null ? (
-        <section aria-labelledby="uebersicht-neuigkeiten" className="flex flex-col rounded-lg border border-linie bg-weiss p-5">
-          <h2 id="uebersicht-neuigkeiten" className="text-24">
+        <section aria-labelledby="uebersicht-neuigkeiten" className="flex flex-col">
+          <h2 id="uebersicht-neuigkeiten" className="text-30 font-bold">
             {texte.neuigkeiten}
           </h2>
           {neuigkeiten.length === 0 ? (
             <Leerzustand text={texte.neuigkeitenLeer} />
           ) : (
-            <ul className="mt-2 flex flex-col">
+            <ul className="mt-4 flex flex-col border-b-2 border-tinte">
               {neuigkeiten.map((z) => (
-                <li key={z.id} className="flex flex-col gap-1 border-t border-linie py-3">
-                  <span className="font-bold break-words">{z.titel}</span>
+                <li key={z.id} className="flex flex-col gap-1 border-t-2 border-tinte py-3.5">
+                  <span className="text-20 font-bold break-words">{z.titel}</span>
                   <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <time dateTime={isoZeit(z.datum)} className="text-16 text-tinte-2">
                       {datumLang(z.datum, 'de')}
@@ -96,18 +96,18 @@ export async function Listen({
         </section>
       ) : null}
       {kommend !== null ? (
-        <section aria-labelledby="uebersicht-veranstaltungen" className="flex flex-col rounded-lg border border-linie bg-weiss p-5">
-          <h2 id="uebersicht-veranstaltungen" className="text-24">
+        <section aria-labelledby="uebersicht-veranstaltungen" className="flex flex-col">
+          <h2 id="uebersicht-veranstaltungen" className="text-30 font-bold">
             {texte.veranstaltungen}
           </h2>
           {kommend.length === 0 ? (
             <Leerzustand text={texte.veranstaltungenLeer} />
           ) : (
-            <ul className="mt-2 flex flex-col">
+            <ul className="mt-4 flex flex-col border-b-2 border-tinte">
               {kommend.map((z) => (
-                <li key={z.id} className="flex items-start justify-between gap-3 border-t border-linie py-3">
+                <li key={z.id} className="flex items-start justify-between gap-3 border-t-2 border-tinte py-3.5">
                   <span className="flex min-w-0 flex-col gap-1">
-                    <span className="font-bold break-words">{z.titel}</span>
+                    <span className="text-20 font-bold break-words">{z.titel}</span>
                     <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-16 text-tinte-2 tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar aria-hidden className="size-4 shrink-0" />
@@ -125,7 +125,7 @@ export async function Listen({
             </ul>
           )}
           {vorkommend.length ? (
-            <div className="mt-auto flex flex-col gap-2 border-t border-linie pt-3">
+            <div className="flex flex-col gap-2 pt-4">
               <p className="text-16 font-bold text-tinte-2">{to('kuerzelLegende')}</p>
               <dl className="flex flex-wrap gap-x-5 gap-y-2 text-16 text-tinte-2">
                 {vorkommend.map((org) => (

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { AnzeigeLive, type AnzeigeTexte } from '@/components/website/anzeige/AnzeigeLive';
 import { Bild } from '@/components/website/Bild';
+import { LichtDerZeit } from '@/components/website/LichtDerZeit';
+import { Himmel } from '@/components/website/ornament/Himmel';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -68,14 +70,20 @@ export default async function AnzeigeSeite() {
     texte('en'),
   ]);
   return (
-    <AnzeigeLive
-      tage={fenster.tage}
-      texte={{ de, tr, en }}
-      sprachen={sprache === 'en' ? ['en'] : sprache === 'tr' ? ['tr', 'de'] : ['de', 'tr']}
-      berechnet={fenster.quelle === 'berechnet' && !fenster.bestaetigt}
-      zurueckHref={pfadFuer('/gebetszeiten', sprache)}
-      anzeige={anzeige}
-      logo={<Bild src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10" preload />}
-    />
+    <>
+      <LichtDerZeit />
+      <AnzeigeLive
+        tage={fenster.tage}
+        texte={{ de, tr, en }}
+        sprachen={sprache === 'en' ? ['en'] : sprache === 'tr' ? ['tr', 'de'] : ['de', 'tr']}
+        berechnet={fenster.quelle === 'berechnet' && !fenster.bestaetigt}
+        zurueckHref={pfadFuer('/gebetszeiten', sprache)}
+        anzeige={anzeige}
+        logo={<Bild src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10" preload />}
+        himmel={
+          <Himmel id="anzeige" sonne="breit" kante="var(--color-papier)" auslauf="himmel-auslauf-links" className="-z-10 himmel-wandert" />
+        }
+      />
+    </>
   );
 }

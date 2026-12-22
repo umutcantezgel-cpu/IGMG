@@ -223,11 +223,7 @@ export function PruefOberflaeche({
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <section
-        aria-labelledby={`${id}-kopf`}
-        onKeyDown={taste}
-        className="flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 md:p-6 lg:col-span-2"
-      >
+      <section aria-labelledby={`${id}-kopf`} onKeyDown={taste} className="flex min-w-0 flex-col gap-4 p-4 flaeche md:p-6 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id={`${id}-kopf`} ref={kopf} tabIndex={-1} className="text-24 outline-none" {...ui$}>
             {formatiere(texte.s.eintrag!, { nr: nr + 1, anzahl: eintraege.length }, ui, 'westlich')}
@@ -466,7 +462,7 @@ export function PruefOberflaeche({
         </div>
       </section>
       <aside className="flex flex-col gap-4">
-        <section aria-labelledby={`${id}-liste`} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4">
+        <section aria-labelledby={`${id}-liste`} className="flex flex-col gap-2 p-4 flaeche">
           <h2 id={`${id}-liste`} className="text-20" {...ui$}>
             {texte.s.liste}
           </h2>
@@ -491,7 +487,7 @@ export function PruefOberflaeche({
             ))}
           </ol>
         </section>
-        <section aria-labelledby={`${id}-tasten`} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4" {...ui$}>
+        <section aria-labelledby={`${id}-tasten`} className="flex flex-col gap-2 p-4 flaeche" {...ui$}>
           <h2 id={`${id}-tasten`} className="text-20">
             {texte.tasten.titel}
           </h2>

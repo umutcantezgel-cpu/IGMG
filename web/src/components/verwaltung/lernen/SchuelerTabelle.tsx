@@ -598,7 +598,7 @@ export function SchuelerTabelle({
 
   const kopfZelle = (s: Spalte) =>
     cn(
-      'border-b border-linie bg-sand px-2 py-1 text-left align-bottom text-16 font-bold',
+      'border-b border-linie bg-papier px-2 py-1 text-left align-bottom text-16 font-bold',
       SPALTEN_BREITE[s],
       s === 'vorname' && 'sticky left-0 z-1 border-r',
     );
@@ -636,7 +636,7 @@ export function SchuelerTabelle({
   return (
     <div className="flex min-w-0 flex-col gap-5">
       {/* Reiter wie unten in der Google-Tabelle */}
-      <div role="tablist" aria-label={t('reiter.beschriftung')} className="flex gap-2 overflow-x-auto pb-1">
+      <div role="tablist" aria-label={t('reiter.beschriftung')} className="flex gap-x-1 overflow-x-auto border-b-2 border-tinte">
         {reiterListe.map((r) => {
           const gewaehlt = ansicht.reiter === r;
           const anzahl = r === 'lehrkraefte' ? (lehrkraefte?.length ?? 0) : jeReiter[r];
@@ -656,15 +656,15 @@ export function SchuelerTabelle({
               onClick={() => waehleReiter(r)}
               onKeyDown={(e) => reiterTaste(e, r)}
               className={cn(
-                'flex min-h-14 shrink-0 druck cursor-pointer flex-col items-start justify-center rounded-t-lg border-b-4 px-4 py-1 text-left transition-colors motion-reduce:transition-none',
-                gewaehlt ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-transparent bg-weiss text-tinte hover:bg-sand',
+                'flex min-h-14 shrink-0 druck cursor-pointer flex-col items-start justify-center rounded-t-md px-4 py-2 text-left -outline-offset-4 transition-colors motion-reduce:transition-none',
+                gewaehlt ? 'bg-gruen-950 text-weiss outline-weiss' : 'text-tinte hover:bg-gruen-100',
               )}
             >
               <span className="flex items-center gap-2 font-bold">
                 {reiterName(r)}
-                <span className={cn(gewaehlt ? pilleGut : pilleNeutral, 'tabular-nums')}>{anzahl}</span>
+                <span className={cn('zeit text-20', gewaehlt ? 'text-gold' : 'text-tinte-2')}>{anzahl}</span>
               </span>
-              <span lang="tr" className="text-16 text-tinte-2">
+              <span lang="tr" className={cn('text-16', gewaehlt ? 'text-gruen-100' : 'text-tinte-2')}>
                 {t(`reiter.tuerkisch.${r}`)}
               </span>
             </button>
@@ -678,7 +678,7 @@ export function SchuelerTabelle({
         ) : (
           <>
             {/* Zähler je Klasse – antippen filtert */}
-            <div role="group" aria-label={t('kacheln.beschriftung')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div role="group" aria-label={t('kacheln.beschriftung')} className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
               {kacheln.map((k) => {
                 const gedrueckt = k.wert === null ? !ansicht.filter.klasse : ansicht.filter.klasse === k.wert;
                 return (
@@ -688,12 +688,12 @@ export function SchuelerTabelle({
                     aria-pressed={gedrueckt}
                     onClick={() => setzeFilter('klasse', k.wert === null || gedrueckt ? '' : k.wert)}
                     className={cn(
-                      'flex min-h-20 druck cursor-pointer flex-col items-start justify-between gap-1 rounded-lg border-2 px-4 py-3 text-left transition-colors motion-reduce:transition-none',
-                      gedrueckt ? 'border-gruen-700 bg-gruen-50' : 'border-linie bg-weiss hover:border-rand hover:bg-papier',
+                      'flex min-h-28 druck cursor-pointer flex-col items-start justify-between gap-2 border-t-2 border-tinte px-3 py-3 text-left transition-colors motion-reduce:transition-none',
+                      gedrueckt ? 'bg-gruen-100' : 'hover:bg-weiss',
                     )}
                   >
                     <span className="text-16 font-bold text-tinte-2">{k.name}</span>
-                    <span className="font-display text-30 leading-none font-bold text-tinte tabular-nums">{k.anzahl}</span>
+                    <span className="zeit text-48 leading-none text-tinte">{k.anzahl}</span>
                   </button>
                 );
               })}
@@ -815,10 +815,7 @@ export function SchuelerTabelle({
                 <p id={hilfeId} className="text-16 text-tinte-2">
                   {rechte.bearbeiten ? t('tabelle.tastatur') : t('tabelle.nurLesen')}
                 </p>
-                <div
-                  ref={rahmen}
-                  className="relative max-h-svh min-w-0 scroll-pt-32 scroll-pl-40 overflow-auto rounded-lg border border-linie bg-weiss shadow-s1"
-                >
+                <div ref={rahmen} className="relative max-h-svh min-w-0 scroll-pt-32 scroll-pl-40 overflow-auto flaeche">
                   <table
                     ref={tabelle}
                     role="grid"
@@ -862,7 +859,7 @@ export function SchuelerTabelle({
                           scope="col"
                           data-zelle={`-2:${spalten.length}`}
                           tabIndex={fokusZi === -2 && fokusSi === spalten.length ? 0 : -1}
-                          className="border-b border-linie bg-sand px-4 py-1 align-middle text-16 font-bold whitespace-nowrap"
+                          className="border-b border-linie bg-papier px-4 py-1 align-middle text-16 font-bold whitespace-nowrap"
                         >
                           {t('tabelle.oeffnen')}
                         </th>
@@ -907,7 +904,7 @@ export function SchuelerTabelle({
                         <td
                           data-zelle={`-1:${spalten.length}`}
                           tabIndex={fokusZi === -1 && fokusSi === spalten.length ? 0 : -1}
-                          className="border-b border-linie bg-sand px-2 pb-2"
+                          className="border-b border-linie bg-papier px-2 pb-2"
                         />
                       </tr>
                     </thead>
@@ -1030,18 +1027,13 @@ function Lehrkraefte({ zeilen }: { zeilen: LehrkraftZeile[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className="text-16 text-tinte-2 md:hidden">{ts('wischen')}</p>
-      <div
-        role="region"
-        aria-label={t('lehrkraefte.beschriftung')}
-        tabIndex={0}
-        className="relative min-w-0 overflow-x-auto rounded-lg border border-linie bg-weiss shadow-s1"
-      >
+      <div role="region" aria-label={t('lehrkraefte.beschriftung')} tabIndex={0} className="relative min-w-0 overflow-x-auto flaeche">
         <table className="w-full min-w-200 border-separate border-spacing-0 text-left">
           <caption className="sr-only">{t('lehrkraefte.beschriftung')}</caption>
           <thead>
             <tr>
               {(['name', 'email', 'gruppen', 'zugang'] as const).map((s) => (
-                <th key={s} scope="col" className="border-b border-linie bg-sand px-4 py-3 text-16 font-bold">
+                <th key={s} scope="col" className="border-b border-linie bg-papier px-4 py-3 text-16 font-bold">
                   {t(`lehrkraefte.${s}`)}
                 </th>
               ))}

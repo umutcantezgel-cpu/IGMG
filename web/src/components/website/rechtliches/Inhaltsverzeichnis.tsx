@@ -41,12 +41,9 @@ export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: Inhal
   }, [kennungen]);
 
   return (
-    <nav
-      aria-label={titel}
-      className={klassen('flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-2 lg:border-0 lg:bg-transparent lg:p-0', className)}
-    >
-      {titel ? <p className="px-3 text-16 font-bold text-gruen-800">{titel}</p> : null}
-      <ul className="flex flex-col divide-y divide-linie lg:gap-0.5 lg:divide-y-0 lg:border-s lg:border-linie">
+    <nav aria-label={titel} className={klassen('flex flex-col gap-2', className)}>
+      {titel ? <p className="text-18 font-bold text-tinte-2">{titel}</p> : null}
+      <ul className="flex flex-col divide-y divide-rand border-y-2 border-tinte">
         {punkte.map((p) => {
           const ist = p.id === aktiv;
           return (
@@ -55,8 +52,10 @@ export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: Inhal
                 href={`#${p.id}`}
                 aria-current={ist ? 'location' : undefined}
                 className={klassen(
-                  'flex min-h-12 druck items-center rounded-md px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 lg:-ms-px lg:min-h-11 lg:rounded-s-none lg:border-s-2 lg:border-transparent',
-                  ist ? 'bg-gruen-50 text-gruen-800 lg:border-gruen-700' : 'text-tinte-2',
+                  'flex min-h-12 items-center gap-2 py-1.5 leading-tight font-bold no-underline transition duration-(--dauer-rueckmeldung) hover:text-gruen-800 hover:underline',
+                  ist
+                    ? "text-tinte before:size-3 before:shrink-0 before:bg-gruen-700 before:content-[''] before:sternform"
+                    : 'text-tinte-2',
                 )}
               >
                 {p.titel}

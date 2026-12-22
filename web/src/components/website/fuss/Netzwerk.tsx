@@ -33,11 +33,9 @@ export async function FussNetzwerk({
   const texte = { aufDeutsch: t('aufDeutsch'), aufTuerkisch: t('aufTuerkisch') };
   const titel = t('netzwerk.titel');
   return (
-    <nav aria-label={titel} data-fuss="netzwerk" className="flex flex-col gap-3">
+    <nav aria-label={titel} data-fuss="netzwerk" className="flex flex-col gap-1">
       {ueberschrift(titel)}
-      {/* Zwei Linkspalten nur, wo die Fußspalte breit genug ist (640–767 px: Fuß einspaltig; ab 1240 px: Fuß dreispaltig).
-          Bei 390 px und im zweispaltigen Fuß brächen „IGMG – Dachverband“ und „IGMG-Gebetskalender Wetzlar“ sonst um. */}
-      <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 md:grid-cols-1 menu:grid-cols-2">
+      <ul className="flex flex-wrap gap-x-7">
         {FUSS_NETZWERK.map((schluessel) => {
           const ziel = netzwerkZiel(schluessel, sprache);
           const label = t(`netzwerk.links.${schluessel}`);
@@ -59,10 +57,12 @@ export async function FussNetzwerk({
                   // im Flex-Container ohne Wirkung auf das Bild. inline-block: die Unterstreichung läuft nicht durch das Kürzel
                   <>
                     {' '}
-                    <span className="inline-block rounded-sm border border-gruen-100 px-1 text-16 leading-snug font-bold">{kuerzel}</span>
+                    <span className="inline-block rounded-sm border border-licht-text/50 px-1 text-16 leading-snug font-bold">
+                      {kuerzel}
+                    </span>
                   </>
                 ) : null}
-                <ExternalLink aria-hidden className="size-4 shrink-0 text-gruen-100" />
+                <ExternalLink aria-hidden className="size-4 shrink-0 text-licht-text-2" />
               </a>
             </li>
           );

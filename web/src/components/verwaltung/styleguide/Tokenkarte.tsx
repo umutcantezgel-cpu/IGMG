@@ -20,7 +20,7 @@ export async function Tokenkarte({
 }) {
   const t = await getTranslations('verwaltung.styleguide');
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-linie bg-weiss">
+    <article className="flex min-w-0 flex-col overflow-hidden flaeche">
       <div aria-hidden="true">{vorschau}</div>
       <dl className="flex flex-col gap-3 p-4 text-16">
         <div className="flex flex-col">

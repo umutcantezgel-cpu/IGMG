@@ -76,7 +76,7 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
       >
         {texte.alleAnwesend}
       </button>
-      <ul className="flex flex-col divide-y divide-linie rounded-lg border border-linie bg-weiss">
+      <ul className="flex flex-col divide-y divide-linie flaeche">
         {zeilen.map((z) => (
           <li key={z.lernendeId} className="flex flex-col gap-3 p-4 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
             <span className="flex min-w-0 flex-col">

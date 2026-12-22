@@ -13,7 +13,7 @@ const SPRACHEN = ['Tr', 'En'] as const;
 
 function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
       <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
@@ -116,7 +116,7 @@ export function HatimFormular({
           </>
         }
       />
-      <details className="rounded-lg border border-linie bg-weiss p-5 md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+      <details className="p-5 flaeche md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
         <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           {SPRACHEN.map((s) => (

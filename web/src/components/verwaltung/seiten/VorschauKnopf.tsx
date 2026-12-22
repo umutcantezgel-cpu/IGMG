@@ -19,7 +19,7 @@ export function VorschauKnopf({ aktion, id }: { aktion: Aktion; id: string }) {
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss px-4 py-3 md:px-5">
+    <div className="flex flex-col gap-3 px-4 py-3 flaeche md:px-5">
       <form action={absenden} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="id" value={id} />
         <Button type="submit" variant="secondary" disabled={laeuft}>

@@ -101,7 +101,7 @@ export default async function Menues({ searchParams }: PageProps<'/[locale]/verw
         ziele={{ seiten: ziele.seiten, bereiche: [...ziele.bereiche, ...zusatz] }}
       />
       {zeile ? (
-        <details className="rounded-lg border border-linie bg-weiss p-5 md:p-6">
+        <details className="p-5 flaeche md:p-6">
           <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold">
             <RotateCcw aria-hidden className="size-5" />
             {t('zuruecksetzen')}

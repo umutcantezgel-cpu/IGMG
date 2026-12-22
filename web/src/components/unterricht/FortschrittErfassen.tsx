@@ -109,7 +109,7 @@ export function FortschrittErfassen({
           </div>
         ))}
       </dl>
-      <div className="relative overflow-x-auto rounded-lg border border-linie bg-weiss">
+      <div className="relative overflow-x-auto flaeche">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-linie bg-papier">

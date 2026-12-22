@@ -59,7 +59,7 @@ export default async function TajwidSeite() {
           }
         >
           <table className="w-full text-start">
-            <thead className="bg-sand text-16">
+            <thead className="tabellenkopf">
               <tr>
                 <th scope="col" className="px-4 py-3 text-start">
                   {t('tajwid.spalteRegel')}

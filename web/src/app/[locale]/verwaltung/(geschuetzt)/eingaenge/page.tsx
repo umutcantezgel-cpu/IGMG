@@ -93,7 +93,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.kommunikation')} einleitung={t('untertitel')} />
       {sp.geloescht === '1' ? <Meldung art="erfolg">{t('geloescht')}</Meldung> : null}
-      <form method="get" aria-label={t('filter')} className="flex flex-wrap items-end gap-3 rounded-lg border border-linie bg-weiss p-4">
+      <form method="get" aria-label={t('filter')} className="flex flex-wrap items-end gap-3 p-4 flaeche">
         <label className="flex flex-col gap-1 text-16 font-bold">
           {t('spalte.art')}
           <select name="art" defaultValue={filter.art ?? ''} className={feld}>
@@ -147,7 +147,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
       ) : (
         <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['eingegangen', 'art', 'bezug', 'status', 'sprache', 'loeschenAb', 'aktion'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

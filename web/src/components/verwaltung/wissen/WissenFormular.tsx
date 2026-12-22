@@ -19,7 +19,7 @@ const UMBRUCH = 'py-2.5 text-left whitespace-normal max-md:w-full';
 
 function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
       <div className="clear-both grid gap-4">{kinder}</div>
     </fieldset>
@@ -159,7 +159,7 @@ export function WissenFormular({
         }
       />
       <details
-        className="rounded-lg border border-linie bg-weiss p-5 md:p-6"
+        className="p-5 flaeche md:p-6"
         open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En || w.titelTr || w.titelEn)}
       >
         <summary className="flex min-h-12 cursor-pointer items-center font-display text-24 font-semibold">
@@ -177,7 +177,7 @@ export function WissenFormular({
           ))}
         </div>
       </details>
-      <fieldset className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <fieldset className="flex flex-col gap-3 p-5 flaeche md:p-6">
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittSichtbarkeit')}</legend>
         <div className="clear-both flex items-start gap-3">
           <input

@@ -53,7 +53,7 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
       <VerwaltungsKopf titel={h.titel.de} kennung={tg('gruppe.inhalte')} />
       {suche.angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
 
-      <section aria-labelledby="hatim-zustand" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section aria-labelledby="hatim-zustand" className="flex flex-col gap-4 p-5 flaeche md:p-6">
         <h2 id="hatim-zustand" className="font-display text-24 font-semibold">
           {t('zustand.titel')}
         </h2>
@@ -94,7 +94,7 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
 
       <HatimFormular aktion={speichereHatim} startwerte={{ ...hatimWerte(h), id: h.id }} modus="bearbeiten" />
 
-      <section aria-labelledby="hatim-stand" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section aria-labelledby="hatim-stand" className="flex flex-col gap-4 p-5 flaeche md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="hatim-stand" className="font-display text-24 font-semibold">
@@ -115,7 +115,7 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
             <div className="relative overflow-x-auto rounded-md border border-linie">
               <table className="w-full min-w-xl border-collapse text-left">
                 <caption className="sr-only">{t('stand.tabelle')}</caption>
-                <thead className="bg-sand">
+                <thead className="tabellenkopf">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-16 font-bold">
                       {t('stand.spalteCuz')}

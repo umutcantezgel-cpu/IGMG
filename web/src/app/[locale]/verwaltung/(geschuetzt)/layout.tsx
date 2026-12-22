@@ -7,6 +7,7 @@ import { TestBand } from '@/components/vorfuehrung/TestBand';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
 import { MODULE, rechtListe } from '@/components/verwaltung/shell/module';
 import { Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
+import { Himmel } from '@/components/website/ornament/Himmel';
 import { funktionAn } from '@/lib/funktionen';
 import { darf, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { abmelden } from '@/server/actions/anmeldung';
@@ -95,27 +96,26 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
         >
           {t('shell.zumInhalt')}
         </a>
-        <header className="border-b border-linie bg-weiss print:hidden">
-          <div className="mx-auto flex max-w-360 flex-nowrap items-center justify-between gap-3 px-4 py-3 md:px-6">
-            <NextLink href="/verwaltung" className="flex items-center gap-3 text-tinte no-underline hover:text-tinte">
-              <Image
-                src="/bilder/logos/logo-igmg-wetzlar.png"
-                alt=""
-                width={40}
-                height={40}
-                className="size-10 rounded-sm border border-linie"
-              />
+        {/* Der Himmel der laufenden Gebetszeit als schmales Band: dieselbe Wand wie auf der Website, darunter ruhiger Grund */}
+        <header className="relative isolate bg-licht-1 text-licht-text print:hidden">
+          <Himmel id="verwaltung" reihen={[1, 2]} kante="var(--color-papier)" auslauf="himmel-auslauf-links" className="-z-10" />
+          <div className="mx-auto flex max-w-400 flex-nowrap items-center justify-between gap-3 px-4 pt-4 pb-12 md:px-8 md:pt-5 md:pb-14">
+            <NextLink
+              href="/verwaltung"
+              className="flex items-center gap-4 text-licht-text no-underline outline-licht-text hover:text-licht-text"
+            >
+              <Image src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10 rounded-sm" />
               <span className="flex flex-col leading-tight">
-                <span className="font-display text-20 font-semibold">IGMG Wetzlar</span>
-                <span className="text-16 text-tinte-2">{t('titel')}</span>
+                <span className="font-display text-20 font-bold">IGMG Wetzlar</span>
+                <span className="text-16">{t('titel')}</span>
               </span>
             </NextLink>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               {/* Auf dem Telefon steht „Zur Website“ am Ende der Navigation (Seitenleiste) */}
               <NextLink
                 href="/"
                 prefetch={false}
-                className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4 max-verwaltung:hidden"
+                className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-licht-1 px-4 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-4 outline-licht-text hover:text-licht-text max-verwaltung:hidden"
               >
                 {t('shell.zurWebsite')}
                 <ExternalLink aria-hidden className="size-4" />
@@ -129,9 +129,8 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               <MenueKnopf texte={{ oeffnen: t('shell.menueOeffnen'), schliessen: t('shell.menueSchliessen') }} />
             </div>
           </div>
-          <div aria-hidden className="h-5 achtstern-band" />
         </header>
-        <div className="mx-auto flex max-w-360 flex-col gap-6 px-4 py-6 md:px-6 verwaltung:flex-row">
+        <div className="mx-auto flex max-w-400 flex-col gap-6 px-4 pt-4 pb-16 md:px-8 verwaltung:flex-row verwaltung:gap-12">
           <Seitenleiste
             eintraege={eintraege}
             texte={{
@@ -144,7 +143,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               },
             }}
           />
-          <main id="inhalt" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-6 outline-none">
+          <main id="inhalt" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-8 outline-none">
             {children}
           </main>
         </div>

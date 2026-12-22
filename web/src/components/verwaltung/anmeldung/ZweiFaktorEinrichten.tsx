@@ -49,7 +49,7 @@ export function ZweiFaktorEinrichten() {
           {t('schritt2')}
         </h2>
         <p>{t('scannen')}</p>
-        <div className="self-start rounded-lg border border-linie bg-weiss p-4 shadow-s1">
+        <div className="self-start p-4 shadow-s1 flaeche">
           <QrCode text={totp.uri} titel={t('qrAlt')} />
         </div>
         <p>{t('manuell')}</p>

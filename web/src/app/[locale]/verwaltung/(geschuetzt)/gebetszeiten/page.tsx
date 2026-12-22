@@ -21,7 +21,7 @@ import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { entferneImport } from '@/server/actions/gebetszeiten';
 import { ladeAbdeckung, ladeAbgleichStand, ladeGebetszeitenEinstellung, ladeImporte } from '@/server/queries/verwaltung/gebetszeiten';
 
-const karte = 'flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex min-w-0 flex-col gap-4 flaeche p-5 md:p-6';
 const datum = (d: string) => d.split('-').reverse().join('.');
 const QUELLE_STAND = { igmg: 'stand.quelleIgmg', import: 'stand.quelleImport', berechnung: 'stand.quelleBerechnung' } as const;
 
@@ -144,7 +144,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
           ) : (
             <TabellenRahmen beschriftung={t('abgleich.laeufeTitel')}>
               <table className="w-full min-w-192 border-collapse text-left tabular-nums">
-                <thead className="bg-sand">
+                <thead className="tabellenkopf">
                   <tr>
                     {(['zeit', 'status', 'tage', 'konflikte', 'abweichung'] as const).map((s) => (
                       <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
@@ -240,7 +240,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
         ) : (
           <TabellenRahmen beschriftung={t('importe.titel')}>
             <table className="w-full min-w-192 border-collapse text-left">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['zeitraum', 'tage', 'datei', 'am', 'von', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

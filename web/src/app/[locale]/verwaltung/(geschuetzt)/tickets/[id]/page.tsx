@@ -14,7 +14,7 @@ import { TICKET_PRIORITAETEN, TICKET_STATUS } from '@/lib/validierung/ticket';
 import { aendereTicket, kommentiereTicket } from '@/server/actions/tickets';
 import { darfBearbeiten, darfKommentieren, ladeTicketDetail } from '@/server/queries/verwaltung/tickets';
 
-const karte = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
 
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
 

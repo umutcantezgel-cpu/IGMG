@@ -110,7 +110,7 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
       />
       {sp.angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
       {sp.wiederhergestellt ? <Meldung art="erfolg">{t('wiederhergestellt')}</Meldung> : null}
-      <section aria-labelledby="stand-titel" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section aria-labelledby="stand-titel" className="flex flex-col gap-3 p-5 flaeche md:p-6">
         <h2 id="stand-titel" className="flex flex-wrap items-center gap-3 font-display text-24 font-semibold">
           {t('stand.titel')}
           <span className={cn(PILLE, 'font-text', FREIGABE_FARBE[z.freigabe])}>{t(`freigabe.${z.freigabe}`)}</span>
@@ -156,7 +156,7 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
       ) : (
         <>
           <WissenFormular aktion={speichereWissensThema} startwerte={startwerte} texte={texte} freigabe={z.freigabe} />
-          <form action={wissensThemaInPapierkorb} className="flex flex-wrap items-center gap-3 rounded-lg border border-linie bg-weiss p-5">
+          <form action={wissensThemaInPapierkorb} className="flex flex-wrap items-center gap-3 p-5 flaeche">
             <input type="hidden" name="id" value={z.id} />
             <Button type="submit" variant="outline" className="hover:border-fehler hover:bg-fehler-toenung hover:text-fehler">
               <Trash2 aria-hidden />

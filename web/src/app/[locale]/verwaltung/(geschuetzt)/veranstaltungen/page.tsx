@@ -207,7 +207,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
 
   // Telefon: je Veranstaltung eine Karte statt der breiten Tabelle (H-B06 Muster; H-C04 Telefonkarte)
   const karte = (z: Zeile) => (
-    <li key={z.id} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4">
+    <li key={z.id} className="flex flex-col gap-2 p-4 flaeche">
       <h3 className="font-text text-20 font-bold tracking-normal">
         <span className="flex flex-col items-start gap-1">
           <span>{z.titel}</span>
@@ -282,7 +282,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
       ) : (
         <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['titel', 'datum', 'kategorie', 'status', 'teilnehmer', 'aktionen'] as const).map((s) => (
                   <th key={s} scope="col" className="px-3 py-3 text-16 font-bold">

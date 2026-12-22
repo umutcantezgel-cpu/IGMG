@@ -180,7 +180,7 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
             }
           >
             <table className="w-full min-w-256 border-collapse text-left">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['name', 'kennung', 'rollen', 'zustand', 'seit', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
@@ -218,7 +218,7 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
             {einladungen.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-linie bg-weiss p-4">
+              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 p-4 flaeche">
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="font-bold">{e.name}</span>
                   <span className="text-16 break-all text-tinte-2">{e.email}</span>

@@ -66,7 +66,7 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
         aktion={ausgaben.length ? anlegen : null}
       />
       {suche.geloescht ? <Meldung art="erfolg">{t('geloescht')}</Meldung> : null}
-      <section aria-labelledby="newsletter-empfaenger" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section aria-labelledby="newsletter-empfaenger" className="flex flex-col gap-4 p-5 flaeche md:p-6">
         <h2 id="newsletter-empfaenger" className="flex items-center gap-2 font-display text-24 font-semibold">
           <Users aria-hidden className="size-6 text-gruen-700" />
           {t('empfaenger.titel')}
@@ -106,7 +106,7 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
         >
           <table className="w-full min-w-220 border-collapse text-left">
             <caption className="sr-only">{t('tabelle')}</caption>
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['betreff', 'themen', 'stand', 'aktionen'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

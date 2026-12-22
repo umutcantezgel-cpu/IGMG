@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { kontoEntsperren, kontoLoeschen, kontoSperren, zweiFaktorZuruecksetzen } from '@/server/actions/benutzer';
 import { ladeBenutzerAnsicht } from '@/server/queries/verwaltung/benutzer';
 
-const karte = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
 const FEHLER = ['selbst', 'letzteAdministration', 'schutzrolle'] as const;
 
 /** Verwaltung › Benutzer › Konto (C12): Rollen, Zwei-Faktor zurücksetzen, endgültig löschen. */

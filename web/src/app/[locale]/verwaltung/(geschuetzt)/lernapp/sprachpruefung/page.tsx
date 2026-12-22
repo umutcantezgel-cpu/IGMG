@@ -97,10 +97,7 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
             mobil={
               <ul className="flex flex-col gap-3">
                 {liste.map((w) => (
-                  <li
-                    key={`${w.einheit}|${w.art}|${w.richtung}`}
-                    className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4"
-                  >
+                  <li key={`${w.einheit}|${w.art}|${w.richtung}`} className="flex flex-col gap-2 p-4 flaeche">
                     <span className="font-mono">{w.einheit}</span>
                     <span {...uiAttr}>{artText(w)}</span>
                     <span {...uiAttr}>{`${sprachName(w.sprache)} · ${t('warteschlange.kandidaten', { anzahl: w.kandidaten })}`}</span>
@@ -112,7 +109,7 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
             }
           >
             <table className="w-full text-start">
-              <thead className="bg-sand text-16" {...uiAttr}>
+              <thead className="tabellenkopf" {...uiAttr}>
                 <tr>
                   {(['einheit', 'art', 'sprache', 'stand', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-start">

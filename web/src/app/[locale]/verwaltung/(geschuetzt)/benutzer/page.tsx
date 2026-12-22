@@ -54,11 +54,11 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
           {t('anzahl', { anzahl: konten.length })}
         </p>
         {konten.length === 0 ? (
-          <p className="rounded-lg border border-linie bg-weiss p-6 text-tinte-2">{t('leer')}</p>
+          <p className="p-6 text-tinte-2 flaeche">{t('leer')}</p>
         ) : (
           <TabellenRahmen beschriftung={t('listeTitel')}>
             <table className="w-full min-w-256 border-collapse text-left">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['name', 'email', 'rollen', 'zweiFaktor', 'status', 'letzteAnmeldung', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
@@ -111,7 +111,7 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
         ) : (
           <TabellenRahmen beschriftung={t('einladungen.titel')}>
             <table className="w-full min-w-192 border-collapse text-left">
-              <thead className="bg-sand">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['name', 'email', 'rollen', 'gueltigBis', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

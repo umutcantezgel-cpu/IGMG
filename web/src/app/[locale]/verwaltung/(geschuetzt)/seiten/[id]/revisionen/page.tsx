@@ -64,7 +64,7 @@ export default async function SeitenRevisionen({ params, searchParams }: PagePro
       ) : (
         <TabellenRahmen beschriftung={t('revision.titel')}>
           <table className="w-full min-w-160 border-collapse text-left">
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['spalteZeit', 'spalteVon', 'spalteInhalt', 'spalteAktionen'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

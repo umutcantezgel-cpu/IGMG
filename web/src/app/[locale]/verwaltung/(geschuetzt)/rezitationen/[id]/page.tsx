@@ -11,7 +11,7 @@ import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { freigabeSetzen, rezitationAendern, standardSetzen, vereinbarungLoesen, vereinbarungSetzen } from '@/server/actions/rezitationen';
 import { ladeRezitation, ladeVereinbarungsAuswahl } from '@/server/queries/verwaltung/rezitationen';
 
-const KARTE = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 shadow-s1 md:p-6';
+const KARTE = 'flex flex-col gap-4 flaeche p-4 shadow-s1 md:p-6';
 
 /**
  * Eine Rezitation (O-Q02, H-Q05, ADR 0029): Freigabe (Aktivieren/Standard nur mit Vereinbarung und `religioes.freigeben`),

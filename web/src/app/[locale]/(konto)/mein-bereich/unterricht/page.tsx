@@ -55,17 +55,17 @@ export default async function UnterrichtSeite() {
       <section
         id="heute"
         aria-labelledby="heute-titel"
-        className="scroll-mt-6 overflow-hidden rounded-lg border border-linie bg-weiss shadow-s1"
+        className="scroll-mt-6 overflow-hidden flaeche"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-gruen-950 px-5 py-4 md:px-7">
-          <h2 id="heute-titel" className="flex items-center gap-2 text-24 text-weiss">
+          <h2 id="heute-titel" className="flex items-center gap-3 text-30 font-bold text-weiss">
             <ClipboardCheck aria-hidden className="size-6 text-gruen-100" />
             {t('heute.titel')}
           </h2>
           <p className="text-18 text-gruen-100">{datumText(heute, sprache, 'tag')}</p>
         </div>
         {heuteTermine.length ? (
-          <ul className="divide-y divide-linie">
+          <ul className="divide-y-2 divide-tinte">
             {heuteTermine.map((termin) => {
               const gruppe = name.get(termin.gruppeId) ?? termin.gruppe;
               const zeit = zeitspanne(termin.beginn, termin.ende);
@@ -73,7 +73,7 @@ export default async function UnterrichtSeite() {
               return (
                 <li key={termin.id} className="flex flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-7">
                   <div className="flex min-w-0 flex-col gap-1">
-                    {zeit ? <p className="font-display text-30 leading-none tabular-nums">{zeit}</p> : null}
+                    {zeit ? <p className="zeit text-48 leading-none">{zeit}</p> : null}
                     <p className="text-20 font-bold">{gruppe}</p>
                     <p className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
                       {ort.get(termin.gruppeId) ? (
@@ -111,7 +111,7 @@ export default async function UnterrichtSeite() {
 
       <Abschnitt id="woche" Icon={CalendarDays} titel={t('woche.titel')}>
         {spaeter.length ? (
-          <ul className="flex flex-col divide-y divide-linie">
+          <ul className="flex flex-col divide-y-2 divide-tinte">
             {spaeter.map((termin) => (
               <li key={termin.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                 <DatumsMarke tag={wochentagKurz(termin.datum, sprache)} datum={termin.datum.slice(8, 10)} />
@@ -138,7 +138,7 @@ export default async function UnterrichtSeite() {
       </Abschnitt>
 
       <section aria-labelledby="gruppen-titel" className="flex flex-col gap-4">
-        <h2 id="gruppen-titel" className="text-24">
+        <h2 id="gruppen-titel" className="text-30 font-bold">
           {t('gruppen.titel')}
         </h2>
         {gruppen.length ? (
@@ -150,19 +150,17 @@ export default async function UnterrichtSeite() {
                   <Link
                     href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
                     prefetch={false}
-                    className="group flex w-full druck flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 text-tinte no-underline shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-tinte hover:shadow-s2"
+                    className="group flex w-full druck flex-col gap-3 flaeche p-5 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte"
                   >
                     <span className="flex items-start justify-between gap-3">
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-                        <UsersRound aria-hidden className="size-6" />
-                      </span>
+                      <UsersRound aria-hidden className="mt-1 size-7 shrink-0" />
                       <ArrowRight
                         aria-hidden
-                        className="mt-3 size-5 text-gruen-700 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                        className="mt-1 size-6 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
                       />
                     </span>
                     {/* Name = sichtbarer Text mit Zusatz für Screenreader (WCAG 2.5.3: sichtbare Beschriftung im Namen) */}
-                    <span className="text-20 font-bold">
+                    <span className="font-display text-24 leading-tight font-bold text-balance">
                       <span className="sr-only">{t('gruppen.oeffnen')}: </span>
                       {n}
                     </span>

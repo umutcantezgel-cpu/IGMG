@@ -270,14 +270,12 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         <section
           id="kind-fehlt"
           aria-labelledby="fehlen-titel"
-          className="flex scroll-mt-6 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6"
+          className="flex scroll-mt-6 flex-col gap-4 flaeche p-5 md:p-6"
         >
           <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-              <CalendarX2 aria-hidden className="size-5" />
-            </span>
+            <CalendarX2 aria-hidden className="mt-1 size-7 shrink-0 max-md:hidden" />
             <div className="flex flex-col gap-1">
-              <h2 id="fehlen-titel" className="pt-1 text-24">
+              <h2 id="fehlen-titel" className="text-30 font-bold">
                 {t('fehlenTitel')}
               </h2>
               <p className="text-16 text-pretty text-tinte-2">{t('fehlenText')}</p>

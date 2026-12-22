@@ -34,7 +34,7 @@ export function WeiterleitungsFormular({
   }, [zustand]);
 
   return (
-    <form action={absenden} className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6" noValidate>
+    <form action={absenden} className="flex flex-col gap-4 p-5 flaeche md:p-6" noValidate>
       <h2 className="font-display text-24 font-semibold">{modus === 'neu' ? t('neu') : t('bearbeiten')}</h2>
       <div ref={meldung} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (

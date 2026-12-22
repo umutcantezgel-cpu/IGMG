@@ -239,7 +239,7 @@ function ZeitenTabelle({ titel, tage }: { titel: string; tage: ({ datum: string 
       <div role="region" aria-label={titel} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-linie">
         <table className="w-full min-w-160 border-collapse text-left tabular-nums">
           <caption className="px-4 py-2 text-left font-bold">{titel}</caption>
-          <thead className="bg-sand">
+          <thead className="tabellenkopf">
             <tr>
               <th scope="col" className="px-3 py-2 text-16">
                 {t('berechnung.datum')}
@@ -628,7 +628,7 @@ export function NaeherungVorschlag() {
               className="relative overflow-x-auto"
             >
               <table className="w-full min-w-120 border-collapse text-left tabular-nums">
-                <thead className="bg-sand">
+                <thead className="tabellenkopf">
                   <tr>
                     <th scope="col" className="px-3 py-2 text-16">
                       {t('naeherung.gueteSpalte')}

@@ -79,9 +79,9 @@ async function Eintrag({ e }: { e: QuellenEintrag }) {
       : []),
   ];
   return (
-    <article id={e.id} aria-labelledby={`${e.id}-titel`} className="flex scroll-mt-24 flex-col gap-3 border-t border-linie pt-5">
+    <article id={e.id} aria-labelledby={`${e.id}-titel`} className="flex scroll-mt-28 flex-col gap-3 border-t border-rand pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 id={`${e.id}-titel`} className="font-text text-20 font-bold tracking-normal">
+        <h3 id={`${e.id}-titel`} className="text-24 font-bold">
           {e.name}
         </h3>
         <a href={e.url} aria-label={`${t('felder.projekt')}: ${e.name}`} className={`${LINK} text-16`}>
@@ -135,7 +135,7 @@ export default async function QuellenSeite() {
         titel={t('inhaltsverzeichnis')}
         punkte={punkte}
         entwurf={
-          <div role="note" className="flex gap-3 rounded-lg border border-linie bg-weiss p-5">
+          <div role="note" className="flex gap-3 rounded-lg bg-info-toenung p-5 md:p-6">
             <Info aria-hidden className="mt-0.5 size-6 shrink-0 text-gruen-700" />
             <div className="flex flex-col gap-1">
               <p className="font-bold">{t('standTitel')}</p>

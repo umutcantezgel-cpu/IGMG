@@ -78,7 +78,7 @@ export function NeuesTicketFormular({
         ) : null}
       </div>
 
-      <div className="grid gap-4 rounded-lg border border-linie bg-weiss p-5 md:grid-cols-2 md:p-6">
+      <div className="grid gap-4 p-5 flaeche md:grid-cols-2 md:p-6">
         <div className="md:col-span-2">
           <Rahmen
             id={id('titel')}

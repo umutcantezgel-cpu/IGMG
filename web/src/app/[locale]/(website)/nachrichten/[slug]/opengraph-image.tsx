@@ -61,6 +61,7 @@ export default async function BeitragBild({ params }: { params: Parameter }) {
       symbol,
       kennung: kennungMitDatum(texte.art.nachricht, new Date(beitrag.veroeffentlichtAm), sprache),
       titel: text(beitrag.titel, sprache),
+      fliese: { kennung: beitrag.slug },
     }),
     await ogOptionen(),
   );

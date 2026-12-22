@@ -20,7 +20,7 @@ function NurDeutsch({ text }: { text: string }) {
 /** Entwurfskennzeichnung oben auf jeder Rechtsseite (G-08, role="note"). */
 export function Entwurfshinweis({ titel, text }: { titel: string; text: string }) {
   return (
-    <div role="note" className="flex gap-3 rounded-lg border border-warnung bg-warnung-toenung p-5 text-tinte">
+    <div role="note" className="flex gap-3 rounded-lg bg-warnung-toenung p-5 text-tinte md:p-6">
       <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-warnung" />
       <div className="flex flex-col gap-1">
         <p className="font-bold text-warnung">{titel}</p>
@@ -47,25 +47,25 @@ export function Rechtsgliederung({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-8 pb-12 md:px-8 md:pt-12 md:pb-24">
-      <div className="grid gap-8 lg:grid-cols-4 lg:items-start">
+    <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-10 pb-abschnitt md:px-8 md:pt-16">
+      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-4 lg:items-start">
         <div className="max-w-seitenkopf lg:col-span-3 lg:col-start-2">{entwurf}</div>
         <Inhaltsverzeichnis punkte={punkte} titel={titel} className="lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1" />
-        <div className="flex max-w-seitenkopf min-w-0 flex-col gap-6 lg:col-span-3 lg:col-start-2">{children}</div>
+        <div className="flex max-w-seitenkopf min-w-0 flex-col gap-14 md:gap-20 lg:col-span-3 lg:col-start-2">{children}</div>
       </div>
     </div>
   );
 }
 
-/** Abschnitt als Karte mit Überschrift (Design Rechtliches.dc.html: section mit h2, Rahmen, Radius 12 px). */
+/** Abschnitt unter kräftiger Linie mit großer Überschrift (ADR 0055; vorher Karte). */
 export function Abschnitt({ id, titel, children }: { id: string; titel: string; children: ReactNode }) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-titel`}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-8"
+      className="flex scroll-mt-28 flex-col gap-6 border-t-2 border-tinte pt-6 text-20 leading-einleitung md:pt-8"
     >
-      <h2 id={`${id}-titel`} className="text-display-2 text-balance">
+      <h2 id={`${id}-titel`} className="text-display-2 font-bold text-balance">
         {titel}
       </h2>
       {children}
@@ -89,7 +89,7 @@ export function Angaben({
       {deutsch ? <NurDeutsch text={nurDeutsch} /> : null}
       <dl className="flex flex-col">
         {eintraege.map((e) => (
-          <div key={e.label} className="grid gap-1 border-t border-linie py-3 first:border-t-0 first:pt-0 lg:grid-cols-3 lg:gap-4">
+          <div key={e.label} className="grid gap-1 border-t border-rand py-4 first:border-t-0 first:pt-0 lg:grid-cols-3 lg:gap-4">
             <dt className="font-bold text-tinte-2 lg:col-span-1">{e.label}</dt>
             <dd lang={deutsch ? 'de' : undefined} className="wrap-anywhere lg:col-span-2">
               <MitPlatzhaltern text={e.wert} />

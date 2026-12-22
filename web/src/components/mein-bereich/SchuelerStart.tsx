@@ -53,20 +53,14 @@ export async function SchuelerStart({
 
   return (
     <>
-      <section
-        id="lernweg"
-        aria-labelledby="lernweg-titel"
-        className="scroll-mt-6 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-7"
-      >
+      <section id="lernweg" aria-labelledby="lernweg-titel" className="scroll-mt-6">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="lernweg-titel" className="flex items-center gap-3 text-24">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-              <Route aria-hidden className="size-5" />
-            </span>
+          <h2 id="lernweg-titel" className="flex items-center gap-3 text-30 font-bold">
+            <Route aria-hidden className="size-7 shrink-0 max-md:hidden" />
             {t('titel')}
           </h2>
           {weg ? (
-            <p className="font-bold text-gruen-800">
+            <p className="text-20 font-bold">
               {t('stand', { kursart: t(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
             </p>
           ) : null}
@@ -106,19 +100,13 @@ export async function SchuelerStart({
       </section>
 
       {zuweisungen.length ? (
-        <section
-          id="lern-app"
-          aria-labelledby="lernapp-titel"
-          className="flex scroll-mt-6 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-7"
-        >
-          <h2 id="lernapp-titel" className="flex items-center gap-3 text-24">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-              <ListChecks aria-hidden className="size-5" />
-            </span>
+        <section id="lern-app" aria-labelledby="lernapp-titel" className="flex scroll-mt-6 flex-col gap-4 border-t-2 border-tinte pt-5">
+          <h2 id="lernapp-titel" className="flex items-center gap-3 text-30 font-bold">
+            <ListChecks aria-hidden className="size-7 shrink-0 max-md:hidden" />
             {t('lernapp.titel')}
           </h2>
           <p className="text-tinte-2">{t('lernapp.text')}</p>
-          <ul className="flex flex-col divide-y divide-linie">
+          <ul className="flex flex-col divide-y-2 divide-tinte">
             {zuweisungen.map((z) => {
               const d = details.get(z.id);
               const thema = (d?.thema && (d.thema[ui] ?? d.thema.de)) || z.einheit;
@@ -158,18 +146,16 @@ export async function SchuelerStart({
         </section>
       ) : null}
 
-      <section aria-labelledby="gruppe-titel" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-7">
-        <h2 id="gruppe-titel" className="flex items-center gap-3 text-24">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-            <UsersRound aria-hidden className="size-5" />
-          </span>
+      <section aria-labelledby="gruppe-titel" className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
+        <h2 id="gruppe-titel" className="flex items-center gap-3 text-30 font-bold">
+          <UsersRound aria-hidden className="size-7 shrink-0 max-md:hidden" />
           {t('gruppeTitel')}
         </h2>
         {gruppen.length ? (
           <ul className="flex flex-col gap-5">
             {gruppen.map((g) => (
               <li key={g.id} className="flex flex-col gap-3">
-                <p className="text-20 font-bold">{text(g.name, sprache)}</p>
+                <p className="font-display text-24 font-bold">{text(g.name, sprache)}</p>
                 <p className="flex items-center gap-2 text-tinte-2">
                   <CalendarDays aria-hidden className="size-5 shrink-0 text-gruen-700" />
                   <span>
@@ -212,12 +198,10 @@ export async function SchuelerStart({
         <section
           id="einwilligungen"
           aria-labelledby="einwilligungen-titel"
-          className="flex scroll-mt-6 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-7"
+          className="flex scroll-mt-6 flex-col gap-4 border-t-2 border-tinte pt-5"
         >
-          <h2 id="einwilligungen-titel" className="flex items-center gap-3 text-24">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-              <ShieldCheck aria-hidden className="size-5" />
-            </span>
+          <h2 id="einwilligungen-titel" className="flex items-center gap-3 text-30 font-bold">
+            <ShieldCheck aria-hidden className="size-7 shrink-0 max-md:hidden" />
             {t('einwilligungen.titel')}
           </h2>
           <p className="max-w-text text-pretty text-tinte-2">{t('einwilligungen.text')}</p>
@@ -231,8 +215,8 @@ export async function SchuelerStart({
                   <article
                     aria-labelledby={`eigen-${e.art}`}
                     className={cn(
-                      'flex w-full flex-col gap-3 rounded-lg border p-4 md:p-5',
-                      e.gilt ? 'border-gruen-700 bg-gruen-50' : 'border-linie bg-papier',
+                      'flex w-full flex-col gap-3 border-t-2 p-4 md:p-5',
+                      e.gilt ? 'border-gruen-700 bg-gruen-100' : 'border-tinte bg-weiss',
                     )}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">

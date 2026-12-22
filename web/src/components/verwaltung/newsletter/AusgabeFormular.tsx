@@ -110,14 +110,14 @@ export function AusgabeFormular({
         ) : null}
       </div>
       {typeof startwerte.id === 'string' ? <input type="hidden" name="id" value={startwerte.id} /> : null}
-      <fieldset className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittInhalt')}</legend>
         <div className="clear-both flex flex-col gap-4">
           {betreff('betreffDe', true)}
           {editor('inhaltDe', t('formular.inhaltHinweis'))}
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6" aria-describedby={id('themen-hinweis')}>
+      <fieldset className="flex flex-col gap-3 p-5 flaeche md:p-6" aria-describedby={id('themen-hinweis')}>
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittThemen')}</legend>
         <p id={id('themen-hinweis')} className="clear-both text-16 text-tinte-2">
           {t('formular.themenHinweis')}
@@ -140,10 +140,7 @@ export function AusgabeFormular({
           ))}
         </div>
       </fieldset>
-      <details
-        className="rounded-lg border border-linie bg-weiss p-5 md:p-6"
-        open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}
-      >
+      <details className="p-5 flaeche md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}>
         <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungHinweis')}</p>
         <div className="mt-4 grid gap-8">

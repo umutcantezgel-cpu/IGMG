@@ -46,10 +46,7 @@ export default async function MedienVerwalten({ searchParams }: PageProps<'/[loc
       </nav>
       {papierkorb ? <p className="text-tinte-2">{t('papierkorbHinweis')}</p> : null}
       {!papierkorb && darf(a.rollen, 'medium.hochladen') ? (
-        <section
-          aria-labelledby="medien-hochladen"
-          className="flex max-w-einleitung flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6"
-        >
+        <section aria-labelledby="medien-hochladen" className="flex max-w-einleitung flex-col gap-4 p-5 flaeche md:p-6">
           <h2 id="medien-hochladen" className="text-24">
             {t('hochladen.titel')}
           </h2>
@@ -74,11 +71,11 @@ export default async function MedienVerwalten({ searchParams }: PageProps<'/[loc
         {t('anzahl', { anzahl: medien.length })}
       </p>
       {medien.length === 0 ? (
-        <p className="rounded-lg border border-linie bg-weiss p-6 text-tinte-2">{t(papierkorb ? 'leerPapierkorb' : 'leer')}</p>
+        <p className="p-6 text-tinte-2 flaeche">{t(papierkorb ? 'leerPapierkorb' : 'leer')}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {medien.map((m) => (
-            <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-linie bg-weiss">
+            <li key={m.id} className="flex flex-col overflow-hidden flaeche">
               {m.typ.startsWith('image/') ? (
                 // Verwaltung: einfache Vorschau ohne Bildoptimierung (Datei ist bereits verkleinert)
                 // eslint-disable-next-line @next/next/no-img-element

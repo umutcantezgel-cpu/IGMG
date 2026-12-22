@@ -23,10 +23,7 @@ export type WerkstattProps = { daten: WerkstattDaten; direkt: boolean; darfBearb
 export function Abschnitt({ nr, titel, einleitung, children }: { nr: number; titel: string; einleitung?: string; children: ReactNode }) {
   const t = useTranslations('verwaltung.rezitationen.werkstatt');
   return (
-    <section
-      aria-labelledby={`werkstatt-${nr}`}
-      className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 shadow-s1 md:p-6"
-    >
+    <section aria-labelledby={`werkstatt-${nr}`} className="flex flex-col gap-4 p-4 shadow-s1 flaeche md:p-6">
       <div className="flex flex-col gap-1">
         <span className="text-16 font-bold text-gruen-800">{t('schritt', { nr })}</span>
         <h2 id={`werkstatt-${nr}`} className="text-24 font-bold">
@@ -199,7 +196,7 @@ function Abgleich({ daten, darfBearbeiten }: { daten: WerkstattDaten; darfBearbe
               className="relative overflow-x-auto rounded-md border border-linie"
             >
               <table className="w-full text-start tabular-nums">
-                <thead className="bg-sand text-16">
+                <thead className="tabellenkopf">
                   <tr>
                     <th scope="col" className="px-3 py-2 text-start">
                       {t('wellenform.spalteVers')}

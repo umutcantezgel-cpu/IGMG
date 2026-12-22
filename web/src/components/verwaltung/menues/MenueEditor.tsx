@@ -376,7 +376,7 @@ export function MenueEditor({
             const name = t('gruppeName', { nr: i + 1, titel: g.titel.de || t('ohneName') });
             const setzeTitel = (w: MehrsprachigText) => setGruppen((alt) => alt.map((x, k) => (k === i ? { ...x, titel: w } : x)));
             return (
-              <li key={i} className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 shadow-s1 md:p-5">
+              <li key={i} className="flex flex-col gap-4 p-4 shadow-s1 flaeche md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 id={fid(`${i}`)} tabIndex={-1} className="font-display text-24 font-semibold outline-none">
                     {name}

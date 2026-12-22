@@ -76,6 +76,7 @@ export default async function TerminBild({ params }: { params: Parameter }) {
       kennung: kennungMitDatum(texte.art.veranstaltung, beginn, sprache),
       titel: text(veranstaltung.titel, sprache),
       zeile: terminUhrzeit(beginn, ende, sprache),
+      fliese: { kennung: veranstaltung.slug, ton: veranstaltung.organisation === 'at' ? 'gruen' : (veranstaltung.organisation ?? 'bunt') },
     }),
     await ogOptionen(),
   );

@@ -17,7 +17,7 @@ export default async function PersonEinladen({ searchParams }: PageProps<'/[loca
         {t('formular.zurueck')}
       </NextLink>
       <VerwaltungsKopf titel={t('formular.einladenTitel')} kennung={tg('gruppe.betrieb')} einleitung={t('formular.einladenEinleitung')} />
-      <section className="max-w-einleitung rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <section className="max-w-einleitung p-5 flaeche md:p-6">
         <EinladungFormular key={typeof sp.neu === 'string' ? sp.neu : 'start'} />
       </section>
     </>

@@ -26,7 +26,7 @@ export function AuditTabelle({ zeilen, texte }: { zeilen: AnzeigeZeile[]; texte:
     <TabellenRahmen beschriftung={texte.beschriftung}>
       <table className="w-full min-w-3xl border-collapse text-left">
         <caption className="sr-only">{texte.beschriftung}</caption>
-        <thead className="bg-sand">
+        <thead className="tabellenkopf">
           <tr>
             <th scope="col" className="px-4 py-3 text-16 font-bold">
               {s.zeitpunkt}

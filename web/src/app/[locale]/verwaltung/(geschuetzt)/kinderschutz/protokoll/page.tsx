@@ -51,7 +51,7 @@ export default async function ProtokollSeite() {
             }
           >
             <table className="w-full text-start">
-              <thead className="bg-sand text-16">
+              <thead className="tabellenkopf">
                 <tr>
                   {(['zeit', 'aktion', 'wer', 'wo', 'grund'] as const).map((s) => (
                     <th key={s} scope="col" className="px-4 py-3 text-start">

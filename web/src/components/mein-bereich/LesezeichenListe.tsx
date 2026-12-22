@@ -89,7 +89,7 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
           </a>
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-linie rounded-lg border border-linie bg-weiss">
+        <ul className="flex flex-col divide-y-2 divide-tinte flaeche">
           {liste.map((z) => {
             const titel = t('eintrag', { sure: z.sure, vers: z.vers });
             return (
@@ -98,7 +98,7 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
                   href={ziel(z)}
                   className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-tinte no-underline hover:text-gruen-800 sm:gap-4"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 font-bold text-gruen-800 tabular-nums">
+                  <span className="flex size-14 shrink-0 items-center justify-center bg-gruen-100 font-display text-18 font-bold tabular-nums sternform">
                     {z.sure}
                   </span>
                   <span className="flex min-w-0 flex-col">

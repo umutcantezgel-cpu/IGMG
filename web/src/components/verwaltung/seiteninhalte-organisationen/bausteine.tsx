@@ -20,7 +20,7 @@ const eingabe =
 /** Abschnitt mit Legende (wie im Verwaltungsformular Veranstaltungen). */
 export function Abschnitt({ titel, kinder, spalten = true }: { titel: string; kinder: ReactNode; spalten?: boolean }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex min-w-0 flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
       <div className={cn('clear-both grid gap-4', spalten && 'md:grid-cols-2')}>{kinder}</div>
     </fieldset>
@@ -267,7 +267,7 @@ export function Reihe<T>({
   const voll = liste.hoechstens !== undefined && liste.eintraege.length >= liste.hoechstens;
   const letzter = liste.eintraege.length - 1;
   return (
-    <fieldset className="flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex min-w-0 flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
       <div className="clear-both flex flex-col gap-4">
         {hinweis ? <p className="text-16 text-tinte-2">{hinweis}</p> : null}

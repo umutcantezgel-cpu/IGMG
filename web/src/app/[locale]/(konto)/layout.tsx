@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
+import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import { verlangeKontenSeite } from '@/lib/konto/zugang';
 
 /**
@@ -17,9 +19,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function KontoLayout({ children }: LayoutProps<'/[locale]'>) {
   await connection();
   await verlangeKontenSeite();
-  const n = await getMessages();
+  const [n, kopf] = await Promise.all([getMessages(), headers()]);
   return (
     <NextIntlClientProvider timeZone="Europe/Berlin" messages={{ konto: n.konto, meinBereich: n.meinBereich }}>
+      <LichtDerZeit nonce={kopf.get('x-nonce') ?? undefined} />
       <TestBand />
       {children}
     </NextIntlClientProvider>

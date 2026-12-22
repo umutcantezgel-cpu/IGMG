@@ -102,10 +102,10 @@ export async function MeinBereichRahmen({
       <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />
       <div className="mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-6 pb-abschnitt md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
-          <div className="hidden items-center gap-3 rounded-lg border border-linie bg-weiss p-4 lg:flex">
+          <div className="hidden items-center gap-3 pb-2 lg:flex">
             <span
               aria-hidden
-              className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-gruen-700 font-display text-24 text-weiss"
+              className="flex size-16 shrink-0 items-center justify-center bg-gruen-700 font-display text-24 font-bold text-weiss sternform"
             >
               {initial}
             </span>
@@ -136,7 +136,7 @@ export async function MeinBereichRahmen({
                       href={pfadFuer(e.ziel, sprache)}
                       prefetch={false}
                       aria-current={hier ? 'page' : undefined}
-                      className={`flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) max-lg:border ${hier ? 'bg-gruen-50 text-gruen-800 max-lg:border-gruen-700' : 'text-tinte hover:bg-sand hover:text-tinte max-lg:border-rand max-lg:bg-weiss'}`}
+                      className={`flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) max-lg:rounded-pill max-lg:px-4 ${hier ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100'}`}
                     >
                       <Icon aria-hidden className="size-5 shrink-0" />
                       {t(`nav.${e.schluessel}`)}
@@ -145,11 +145,11 @@ export async function MeinBereichRahmen({
                 );
               })}
               {konto.verwaltungsRollen.length ? (
-                <li className="shrink-0 snap-start lg:mt-2 lg:border-t lg:border-linie lg:pt-2">
+                <li className="shrink-0 snap-start lg:mt-2 lg:border-t-2 lg:border-tinte lg:pt-2">
                   <NextLink
                     href="/verwaltung"
                     prefetch={false}
-                    className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte max-lg:border max-lg:border-rand max-lg:bg-weiss"
+                    className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte max-lg:rounded-pill max-lg:bg-gruen-100 max-lg:px-4"
                   >
                     <ExternalLink aria-hidden className="size-5 shrink-0" />
                     {t('nav.verwaltung')}
@@ -158,13 +158,13 @@ export async function MeinBereichRahmen({
               ) : null}
             </ul>
           </BereichLeiste>
-          <div className="hidden border-t border-linie pt-2 lg:block">
+          <div className="hidden border-t-2 border-tinte pt-2 lg:block">
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} variante="zeile" />
           </div>
         </aside>
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-12">
           {children}
-          <div className="border-t border-linie pt-6 lg:hidden print:hidden">
+          <div className="border-t-2 border-tinte pt-6 lg:hidden print:hidden">
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} />
           </div>
         </div>

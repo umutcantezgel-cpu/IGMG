@@ -11,7 +11,7 @@ import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { endgueltigLoeschen, inPapierkorb, wiederherstellen } from '@/server/actions/medien';
 import { ladeMedium, verwendungVon } from '@/server/queries/verwaltung/medien';
 
-const karte = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
 const PFAD = { veranstaltung: '/verwaltung/veranstaltungen', nachricht: '/verwaltung/neuigkeiten', kurs: '/verwaltung/kurse' } as const;
 
 /** Verwaltung › Medium (C11): Vorschau, Angaben, Alt-Text, Verwendung, Papierkorb und endgültiges Löschen. */

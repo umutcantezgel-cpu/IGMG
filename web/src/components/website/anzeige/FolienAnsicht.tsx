@@ -39,14 +39,14 @@ export function FolienAnsicht({ folie, sprache, texte }: { folie: AnzeigeFolie; 
     return (
       <div className="flex h-full flex-1 flex-col items-center justify-center gap-4 text-center @5xl:gap-6">
         {titel ? (
-          <p lang={titel.sprache} className="text-30 leading-tight font-bold text-balance @3xl:text-36 @5xl:text-48">
+          <p lang={titel.sprache} className="leading-titel font-display text-30 font-bold text-balance @3xl:text-48 @5xl:text-anzeige-64">
             {titel.text}
           </p>
         ) : null}
         {text ? (
           <p
             lang={text.sprache}
-            className="max-w-(--container-lesen) text-20 leading-snug whitespace-pre-line text-gruen-100 @3xl:text-24 @5xl:text-30"
+            className="max-w-(--container-lesen) text-20 leading-snug whitespace-pre-line text-tinte-2 @3xl:text-24 @5xl:text-36"
           >
             {text.text}
           </p>
@@ -105,13 +105,13 @@ export function FolienAnsicht({ folie, sprache, texte }: { folie: AnzeigeFolie; 
       {uebersetzung ? (
         <p
           lang={sprache}
-          className={`max-w-(--container-lesen) leading-snug text-gruen-100 ${uebersetzungGroesse(uebersetzung.text.length)}`}
+          className={`max-w-(--container-lesen) leading-snug text-tinte-2 ${uebersetzungGroesse(uebersetzung.text.length)}`}
         >
           {uebersetzung.text}
         </p>
       ) : null}
-      <figcaption className="flex flex-col gap-1 text-18 text-gruen-100 @5xl:text-20">
-        <cite className="font-bold text-weiss not-italic">{quelle}</cite>
+      <figcaption className="flex flex-col gap-1 text-18 text-tinte-2 @5xl:text-20">
+        <cite className="font-bold text-tinte not-italic">{quelle}</cite>
         {uebersetzung ? <span>{fuelle(texte.uebersetzung, { quelle: uebersetzung.quelle })}</span> : null}
       </figcaption>
     </figure>

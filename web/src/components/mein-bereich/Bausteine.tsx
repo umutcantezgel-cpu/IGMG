@@ -43,7 +43,7 @@ export function LeerHinweis({
   rahmen?: boolean;
 }) {
   return (
-    <div className={cn('flex items-center gap-4', rahmen && 'rounded-lg border border-linie bg-weiss p-5 md:p-7')}>
+    <div className={cn('flex items-center gap-4', rahmen && 'border-y-2 border-tinte py-6')}>
       <Zustandsgrafik art={art} groesse={56} />
       <div className="flex min-w-0 flex-col gap-1">
         {titel ? <p className="text-20 font-bold">{titel}</p> : null}
@@ -77,12 +77,12 @@ export function DatumsMarke({ tag, datum, hervor = false }: { tag: string; datum
     <span
       aria-hidden
       className={cn(
-        'flex size-14 shrink-0 flex-col items-center justify-center rounded-md border leading-tight',
-        hervor ? 'border-gruen-700 bg-gruen-700 text-weiss' : 'border-linie bg-papier text-tinte',
+        'flex size-16 shrink-0 flex-col items-center justify-center rounded-md leading-tight',
+        hervor ? 'bg-gruen-950 text-weiss' : 'bg-gruen-100 text-tinte',
       )}
     >
       <span className={cn('text-16', hervor ? 'text-gruen-100' : 'text-tinte-2')}>{tag}</span>
-      <span className="text-20 font-bold tabular-nums">{datum}</span>
+      <span className="zeit text-24">{datum}</span>
     </span>
   );
 }

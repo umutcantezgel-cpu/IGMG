@@ -180,7 +180,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
       {lage === 'einwilligungFehlt' && !leitung ? (
         <section
           aria-labelledby="freigabe-titel"
-          className="flex flex-col items-start gap-4 rounded-lg border border-linie bg-weiss p-6 md:flex-row md:p-8"
+          className="flex flex-col items-start gap-4 flaeche p-6 md:flex-row md:p-8"
         >
           <Zustandsgrafik art="leer" groesse={72} />
           <div className="flex max-w-text flex-col gap-3">

@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { ErneutLadenKnopf } from '@/components/website/fehler/ErneutLadenKnopf';
-import { knopfRahmen } from '@/components/website/fehler/knopf';
-import { Statusblock } from '@/components/website/fehler/Statusblock';
+import { knopfBuehne, knopfBuehneRand } from '@/components/website/fehler/knopf';
+import { Zustandsbuehne } from '@/components/website/fehler/Zustandsbuehne';
 import { Link } from '@/i18n/link';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -27,22 +25,15 @@ export default async function OfflineSeite() {
   const tl = await getTranslations('leiste');
   return (
     <Seitenrahmen bereich="keiner" seite="offline" sprachZiel="/offline" pfad={[{ label: t('offline.titel') }]}>
-      <PageHeader titel={t('offline.titel')} />
-      <div className="mx-auto max-w-(--container-inhalt) px-4 py-10 md:px-8 md:py-14">
-        <Statusblock
-          grafik={<Zustandsgrafik art="offline" className="tritt-auf" />}
-          ueberschrift={t('offline.h2')}
-          text={t('offline.text')}
-        >
-          <ErneutLadenKnopf text={t('aktion.erneut')} />
-          <Link href="/" className={knopfRahmen}>
-            {t('aktion.startseite')}
-          </Link>
-          <Link href="/gebetszeiten" className={knopfRahmen}>
-            {tl('alle')}
-          </Link>
-        </Statusblock>
-      </div>
+      <Zustandsbuehne kennung={t('offline.titel')} titel={t('offline.h2')} text={t('offline.text')}>
+        <Link href="/gebetszeiten" className={knopfBuehne}>
+          {tl('alle')}
+        </Link>
+        <ErneutLadenKnopf text={t('aktion.erneut')} />
+        <Link href="/" className={knopfBuehneRand}>
+          {t('aktion.startseite')}
+        </Link>
+      </Zustandsbuehne>
     </Seitenrahmen>
   );
 }

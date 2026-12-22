@@ -93,12 +93,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
         aktion={darfAnlegen && !leer ? anlegen : null}
       />
 
-      <form
-        method="get"
-        action="/verwaltung/tickets"
-        aria-label={t('filter.titel')}
-        className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4"
-      >
+      <form method="get" action="/verwaltung/tickets" aria-label={t('filter.titel')} className="flex flex-col gap-4 p-4 flaeche">
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="flex min-w-0 flex-col gap-1 text-16 font-bold">
             {t('filter.status')}
@@ -157,7 +152,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
         <TabellenRahmen beschriftung={t('tabelle')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
             <caption className="sr-only">{t('tabelle')}</caption>
-            <thead className="bg-sand">
+            <thead className="tabellenkopf">
               <tr>
                 {(['titel', 'typ', 'prioritaet', 'status', 'organisation', 'erstellt', 'aktion'] as const).map((s) => (
                   <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">

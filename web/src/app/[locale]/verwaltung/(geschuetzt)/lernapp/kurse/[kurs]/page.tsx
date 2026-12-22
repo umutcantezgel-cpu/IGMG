@@ -64,11 +64,7 @@ export default async function LernappKurs({ params, searchParams }: PageProps<'/
       ) : null}
 
       {lektion ? (
-        <section
-          id="vorschau"
-          aria-labelledby="vorschau-titel"
-          className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-4 md:p-6"
-        >
+        <section id="vorschau" aria-labelledby="vorschau-titel" className="flex flex-col gap-3 p-4 flaeche md:p-6">
           <h2 id="vorschau-titel" className="text-30">
             {t('vorschauVon', { lektion })}
           </h2>
@@ -104,7 +100,7 @@ export default async function LernappKurs({ params, searchParams }: PageProps<'/
             </h2>
             <ul className="flex flex-col gap-3">
               {a.einheiten.map((e) => (
-                <li key={e.schluessel} className="flex flex-col gap-2 rounded-lg border border-linie bg-weiss p-4">
+                <li key={e.schluessel} className="flex flex-col gap-2 p-4 flaeche">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="font-text text-20 font-bold tracking-normal">
                       {e.thema.de || t('einheit', { schluessel: e.schluessel })}

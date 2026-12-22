@@ -4,7 +4,7 @@ import { ErsatzcodesFormular, PasswortFormular } from '@/components/verwaltung/b
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { verlangeSitzung } from '@/lib/rechte/pruefe';
 
-const karte = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
 
 /** Verwaltung › Mein Konto (C12, Blatt V12): eigene Angaben, Rollen, Passwort, Ersatzcodes. */
 export default async function MeinKonto({ searchParams }: PageProps<'/[locale]/verwaltung/konto'>) {

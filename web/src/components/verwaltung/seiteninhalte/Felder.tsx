@@ -74,7 +74,7 @@ function Feldrahmen({
 /** Abschnitt des Formulars: Überschrift und Felder in einer benannten Region. */
 export function Abschnitt({ id, titel, children }: { id: string; titel: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-titel`} className="flex flex-col gap-5 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <section aria-labelledby={`${id}-titel`} className="flex flex-col gap-5 p-5 flaeche md:p-6">
       <h2 id={`${id}-titel`} className="font-display text-24 font-semibold">
         {titel}
       </h2>

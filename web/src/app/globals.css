@@ -794,6 +794,60 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     top: calc(4 * var(--kachel));
   }
 }
+/*
+ * Moschee-Anzeige: Beim Gebetswechsel färbt sich die Wand langsam um. Die Sonne zieht am Horizont über die sechs Zeiten
+ * (`--tag-x`, Ort im Tag); neben einer Folie bleibt sie weg.
+ */
+@utility himmel-wandert {
+  & .himmel-sonne {
+    left: min(100cqw - var(--kachel), round(down, var(--tag-x, 50%), var(--kachel)));
+    top: calc((var(--reihen) - 2) * var(--kachel));
+  }
+  [data-belegt] & .himmel-sonne {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & rect {
+      transition: fill calc(var(--dauer-moment) * 5) var(--ease-standard);
+    }
+  }
+}
+/*
+ * Verwaltung (ADR 0055): Arbeitsflächen sind weiße Bögen unter einem 2-px-Strich statt gerahmter Karten, Tabellen haben
+ * einen Kopf ohne Fläche mit kräftigem Strich darunter.
+ */
+@utility flaeche {
+  border-top: 2px solid var(--color-tinte);
+  background: var(--color-weiss);
+}
+@utility tabellenkopf {
+  border-bottom: 2px solid var(--color-tinte);
+  color: var(--color-tinte-2);
+  font-size: var(--text-16);
+}
+/* Lücke in der Wand: immer an derselben Stelle, zweite Reihe */
+@utility himmel-luecke {
+  --kachel: calc(100cqh / var(--reihen, 8));
+  position: absolute;
+  left: round(down, 80%, var(--kachel));
+  top: var(--kachel);
+  width: var(--kachel);
+  height: var(--kachel);
+}
+/* Die lose Fliese neben der Lücke (Seite nicht gefunden) */
+@utility fliese-lose {
+  transform: translate(-128px, 96px) rotate(19deg);
+  transition: transform var(--dauer-moment) var(--ease-eintritt);
+}
+/* Seitenkopf: die Sonne bleibt rechts neben dem Titel (Textspalte bis 74 %), unter 1024 px entfällt sie */
+@utility seitenkopf-sonne {
+  --buehne-x: calc(78% + var(--sonne-x, 40%) * 0.16);
+  @media (width < 64rem) {
+    & .himmel-sonne {
+      display: none;
+    }
+  }
+}
 /* Sehr langsame Drehung einer Rosette (zwei Minuten); nur mit motion-safe: verwenden */
 @utility dreht-ruhig {
   animation: drehen 120s linear infinite;

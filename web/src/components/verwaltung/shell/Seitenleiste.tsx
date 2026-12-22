@@ -87,7 +87,7 @@ const ICONS: Record<ModulIcon, LucideIcon> = {
 const GRUPPEN: readonly ModulGruppe[] = ['inhalte', 'kommunikation', 'betrieb'];
 
 const EINTRAG =
-  'flex min-h-12 items-center gap-3 rounded-md border-l-4 px-3.5 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
+  'flex min-h-12 items-center gap-3 rounded-md px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
 
 export type SeitenleistenEintrag = {
   schluessel: string;
@@ -163,12 +163,7 @@ export function Seitenleiste({
           href={e.pfad}
           aria-current={istAktiv ? 'page' : undefined}
           onClick={schliessen}
-          className={cn(
-            EINTRAG,
-            istAktiv
-              ? 'border-gruen-700 bg-gruen-50 text-gruen-800 hover:bg-gruen-100 hover:text-gruen-800'
-              : 'border-transparent text-tinte hover:bg-gruen-50 hover:text-tinte',
-          )}
+          className={cn(EINTRAG, istAktiv ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte')}
         >
           <Icon aria-hidden className="size-5 shrink-0" />
           {/* Ein Wort wie „Veranstaltungen“ bleibt in einer Zeile: keine Trennung, Zähler rechts daneben (DP-C1 M1) */}
@@ -177,7 +172,7 @@ export function Seitenleiste({
             <span
               className={cn(
                 'inline-flex min-w-7 justify-center rounded-pill px-2 text-16 tabular-nums',
-                istAktiv ? 'bg-weiss text-gruen-800' : handlung ? 'bg-gruen-700 text-weiss' : 'bg-sand text-tinte-2',
+                istAktiv ? 'bg-weiss text-gruen-950' : handlung ? 'bg-gold text-tinte' : 'text-tinte-2',
               )}
             >
               <span aria-hidden>{e.zaehler}</span>
@@ -192,12 +187,7 @@ export function Seitenleiste({
   // Letzter Eintrag, nur auf dem Telefon: die Rückkehr zur Website steht im Menü, weil die Kopfzeile dafür zu schmal ist
   const zurWebsite = (
     <li className="verwaltung:hidden">
-      <NextLink
-        href="/"
-        prefetch={false}
-        onClick={schliessen}
-        className={cn(EINTRAG, 'border-transparent text-tinte hover:bg-gruen-50 hover:text-tinte')}
-      >
+      <NextLink href="/" prefetch={false} onClick={schliessen} className={cn(EINTRAG, 'text-tinte hover:bg-gruen-100 hover:text-tinte')}>
         <ExternalLink aria-hidden className="size-5 shrink-0" />
         <span className="min-w-0 flex-1 hyphens-none">{texte.zurWebsite}</span>
       </NextLink>
@@ -207,7 +197,7 @@ export function Seitenleiste({
   return (
     <aside
       className={cn(
-        'flex w-full flex-col self-start verwaltung:sticky verwaltung:top-0 verwaltung:-mt-4 verwaltung:max-h-svh verwaltung:w-70 verwaltung:shrink-0 verwaltung:py-4 print:hidden',
+        'flex w-full flex-col self-start verwaltung:sticky verwaltung:top-0 verwaltung:-mt-4 verwaltung:max-h-svh verwaltung:w-64 verwaltung:shrink-0 verwaltung:py-4 print:hidden',
         sichtbar ? 'tritt-auf' : 'max-verwaltung:hidden',
       )}
     >
@@ -215,20 +205,20 @@ export function Seitenleiste({
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-px top-px z-10 h-6 rounded-t-lg bg-linear-to-b from-weiss to-transparent transition-opacity duration-(--dauer-rueckmeldung) motion-reduce:transition-none',
+            'pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-linear-to-b from-papier to-transparent transition-opacity duration-(--dauer-rueckmeldung) motion-reduce:transition-none',
             rand.oben ? 'opacity-100' : 'opacity-0',
           )}
         />
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-px bottom-px z-10 h-16 rounded-b-lg bg-linear-to-t from-weiss via-weiss/85 to-transparent transition-opacity duration-(--dauer-rueckmeldung) motion-reduce:transition-none',
+            'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-linear-to-t from-papier via-papier/85 to-transparent transition-opacity duration-(--dauer-rueckmeldung) motion-reduce:transition-none',
             rand.unten ? 'opacity-100' : 'opacity-0',
           )}
         />
         <div
           ref={navRef}
-          className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-4 verwaltung:min-h-0 verwaltung:overflow-y-auto verwaltung:overscroll-contain"
+          className="flex flex-col gap-4 max-verwaltung:border-y-2 max-verwaltung:border-tinte max-verwaltung:py-4 verwaltung:min-h-0 verwaltung:overflow-y-auto verwaltung:overscroll-contain"
         >
           {/* Geöffnet tritt die Navigation mit B-03 auf (nur unter 900 px sichtbar); geschlossen bleibt sie ohne Bewegung. */}
           <nav id="verwaltung-navigation" aria-label={texte.navName}>
@@ -237,8 +227,8 @@ export function Seitenleiste({
               {gruppen.length === 0 ? zurWebsite : null}
             </ul>
             {gruppen.map(({ gruppe, liste }, index) => (
-              <div key={gruppe} className="mt-3 border-t border-linie pt-3 verwaltung:mt-2 verwaltung:pt-2">
-                <span id={`nav-gruppe-${gruppe}`} className="block px-3.5 pb-1 text-16 font-bold text-tinte-2 verwaltung:pb-0">
+              <div key={gruppe} className="mt-3 border-t-2 border-tinte pt-3 verwaltung:mt-3">
+                <span id={`nav-gruppe-${gruppe}`} className="block px-3 pb-1 text-16 text-tinte-2">
                   {texte.gruppe[gruppe]}
                 </span>
                 <ul aria-labelledby={`nav-gruppe-${gruppe}`} className="flex flex-col gap-1 verwaltung:gap-0">

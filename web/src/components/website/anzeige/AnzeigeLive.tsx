@@ -8,6 +8,7 @@ import { anzeigeZustand, iqamaZeiten } from '@/lib/anzeige/plan';
 import { berlinerDatum, naechstesGebet, restzeit, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
+import { useLicht } from '../leiste/useLicht';
 import { FolienAnsicht } from './FolienAnsicht';
 
 export type AnzeigeTexte = {
@@ -56,12 +57,13 @@ function gueltigeDaten(d: unknown): d is AnzeigeDaten {
 }
 
 /**
- * Moschee-Bildschirm (design/FullscreenPrayerTimes.dc.html, Blatt S03, K-08): Uhr und Tageswechsel in
- * Europe/Berlin, Sprache wechselt alle 10 s (de/tr), Restzeit bis zum nächsten Gebet. Die Daten reichen 45 Tage –
- * ohne Netz läuft die Anzeige weiter; mit Netz lädt sie nach Mitternacht neu (frische Zeiten).
- * Größen wachsen in Stufen mit der Breite des Bildschirms (Container-Varianten `@3xl` … `@7xl` am Wurzelelement);
- * die Zeiten sind so groß, wie sechs Karten in einer Reihe bei 1920 px noch ohne Überlauf passen (`text-anzeige-64`).
- * Bewegung nur bei einem Gebetswechsel (B-10); beim ersten Laden steht alles sofort da, der Countdown tickt ohne Bewegung.
+ * Moschee-Bildschirm (K-08, ADR 0055): Uhr und Tageswechsel in Europe/Berlin, Sprache wechselt alle 10 s (de/tr), Restzeit
+ * bis zum nächsten Gebet. Die Daten reichen 45 Tage – ohne Netz läuft die Anzeige weiter; mit Netz lädt sie nach Mitternacht
+ * neu (frische Zeiten).
+ * Bild: oben der Fliesenhimmel im Licht der laufenden Gebetszeit mit der großen Uhr und dem nächsten Gebet, unten auf ruhigem
+ * Grund die sechs Zeiten. Beim Gebetswechsel färbt sich die ganze Wand langsam um (`himmel-wandert`), die Hervorhebung wandert
+ * eine Spalte weiter (B-10); beim ersten Laden steht alles sofort da, der Countdown tickt ohne Bewegung. Folien stehen auf
+ * einer weißen Tafel, nie auf dem Muster; die Uhr rückt dann links daneben.
  */
 export function AnzeigeLive({
   tage,
@@ -71,6 +73,7 @@ export function AnzeigeLive({
   zurueckHref,
   anzeige,
   logo,
+  himmel,
 }: {
   tage: GebetszeitTag[];
   texte: Record<Sprache, AnzeigeTexte>;
@@ -80,6 +83,8 @@ export function AnzeigeLive({
   anzeige: AnzeigeDaten;
   /** Logo als fertiges Bild vom Server (`Bild`): kein next/image-JavaScript im Browser (Z-08) */
   logo: ReactNode;
+  /** Fliesenhimmel, fertig vom Server (`Himmel`): kein Ornament-JavaScript im Browser */
+  himmel: ReactNode;
 }) {
   const [jetzt, setJetzt] = useState<Date | null>(null);
   const [index, setIndex] = useState(0);
@@ -145,6 +150,8 @@ export function AnzeigeLive({
   const i = heuteDatum ? tage.findIndex((d) => d.datum === heuteDatum) : -1;
   const heute = i >= 0 ? tage[i] : null;
   const morgen = i >= 0 ? (tage[i + 1] ?? null) : null;
+  // Das Skript im Kopf setzt das Licht einmal, der Bildschirm läuft aber tagelang – hier wandert es weiter
+  useLicht(heute ?? undefined, jetzt);
   const naechstes =
     jetzt && heute
       ? naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true)
@@ -158,7 +165,7 @@ export function AnzeigeLive({
   const fmt = (o: Intl.DateTimeFormatOptions) =>
     jetzt ? new Intl.DateTimeFormat(LOCALE[sprache], { timeZone: 'Europe/Berlin', ...o }).format(jetzt) : '';
   // Vor der Hydrierung Platzhalter in voller Breite: kein spätes LCP und keine Verschiebung (K-12)
-  const uhr = fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) || '––:––:––';
+  const uhr = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) || '––:––';
   const datum = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const naechstesZeit = naechstes && (naechstes.morgen ? morgen : heute)?.[naechstes.gebet];
   const status = aktuell
@@ -185,63 +192,120 @@ export function AnzeigeLive({
   const gewechselt = merke.gewechselt;
   const wechsel = gewechselt ? WECHSEL : undefined;
 
+  /** Nächstes Gebet: Name groß, Zeit und Restzeit; blendet bei jedem Gebetswechsel neu ein (B-10), der Countdown tickt ohne Bewegung */
+  const naechstesBlock = (klein: boolean) => (
+    <section aria-label={t.naechstes} className="flex flex-col">
+      <span className="text-20 font-bold text-licht-text-2 @5xl:text-24 @7xl:text-30">{t.naechstes}</span>
+      <div key={kennung ?? 'ohne'} style={DAUER_WECHSEL} className={klassen('flex flex-col', gewechselt && 'blendet-ein')}>
+        <strong
+          className={klassen(
+            'leading-titel font-display font-bold',
+            klein ? 'text-36 @7xl:text-anzeige-64' : 'text-48 @5xl:text-anzeige-64 @7xl:text-anzeige-96',
+          )}
+        >
+          {naechstes ? t.namen[naechstes.gebet] : '\u00a0'}
+        </strong>
+        <span className={klassen('zeit', klein ? 'text-30 @7xl:text-48' : 'text-36 @5xl:text-48 @7xl:text-anzeige-64')}>
+          {naechstesZeit ?? '––:––'}
+        </span>
+        <span className={klassen('mt-2 text-20 tabular-nums @5xl:text-24', klein ? '@7xl:text-30' : '@7xl:text-36')}>
+          {naechstes ? `${t.restzeit.replace('{zeit}', restText)}${naechstes.morgen ? ` (${t.morgen})` : ''}` : '\u00a0'}
+        </span>
+      </div>
+    </section>
+  );
+  const belegt = Boolean(folie) || (plan !== null && plan.modus !== 'folien');
+
   return (
-    <div lang={sprache} className="@container flex min-h-dvh flex-col bg-gruen-950 text-weiss">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-gruen-800 px-4 py-4 @3xl:px-8 @5xl:py-6 @7xl:px-12">
-        {/* Telefon: Name und Ort fest zweizeilig – ein schriftbreitenabhängiger Umbruch würde beim Schrifttausch springen (CLS) */}
-        <div className="flex items-center gap-4">
-          <span className="flex shrink-0 rounded-md bg-weiss p-1">{logo}</span>
-          <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-            <h1 className="text-24 leading-tight whitespace-nowrap @5xl:text-30 @7xl:text-36">IGMG Wetzlar</h1>
-            <span aria-hidden className="hidden text-gruen-100 md:inline">
-              •
-            </span>
-            <span className="text-20 leading-snug text-gruen-100 @5xl:text-24 @7xl:text-30">{t.ort}</span>
+    <div
+      lang={sprache}
+      data-belegt={belegt || undefined}
+      style={{ '--tag-x': `${(ortImTag(heute, jetzt) * 100).toFixed(1)}%` } as CSSProperties}
+      className="@container flex min-h-dvh flex-col bg-papier text-tinte"
+    >
+      <div className="relative isolate flex flex-1 flex-col overflow-clip bg-licht-1 text-licht-text">
+        <div aria-hidden className="absolute inset-0 -z-10 buehne-himmel" />
+        {himmel}
+        <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 @3xl:px-8 @5xl:py-6 @7xl:px-12">
+          {/* Telefon: Name und Ort fest zweizeilig – ein schriftbreitenabhängiger Umbruch würde beim Schrifttausch springen (CLS) */}
+          <div className="flex items-center gap-4 @7xl:gap-6">
+            <span className="flex shrink-0 rounded-md bg-weiss p-1">{logo}</span>
+            <div className="flex flex-col">
+              <h1 className="text-24 leading-tight font-bold whitespace-nowrap @5xl:text-30 @7xl:text-36">IGMG Wetzlar</h1>
+              <span className="text-18 leading-snug text-licht-text-2 @5xl:text-20 @7xl:text-24">{t.ort}</span>
+            </div>
           </div>
-        </div>
-        {/* Telefon mit langen Wörtern (tr „hesaplanmış“): die Gruppe bricht in eine eigene Zeile, bleibt rechtsbündig */}
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          {berechnet ? (
-            <span className="rounded-pill bg-warnung-toenung px-3 py-0.5 text-18 font-bold text-warnung">{t.berechnet}</span>
-          ) : null}
-          {!online ? <span className="rounded-pill bg-info-toenung px-3 py-0.5 text-18 font-bold text-info">{t.offline}</span> : null}
-          <Link
-            href={zurueckHref}
-            aria-label={t.schliessen}
-            className="flex size-14 items-center justify-center rounded-lg border border-gruen-100 text-weiss hover:bg-gruen-800 hover:text-weiss focus-visible:outline-weiss"
-          >
-            <X aria-hidden className="size-7" />
-          </Link>
-        </div>
-      </header>
-
-      <section className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 px-4 py-5 @3xl:px-8 @5xl:py-8 @7xl:px-12">
-        <div className="flex flex-col gap-1">
-          <span className="text-anzeige-64 leading-none font-bold tabular-nums @5xl:text-anzeige-96 @7xl:text-anzeige-144">{uhr}</span>
-          <span className="text-20 text-gruen-100 tabular-nums @5xl:text-24 @7xl:text-30">{datum || '\u00a0'}</span>
-        </div>
-        <div className="flex min-w-full flex-col rounded-lg border-2 border-gruen-100 bg-gruen-800 px-6 py-4 leading-tight @3xl:min-w-75">
-          <span className="text-18 font-bold text-weiss">{t.naechstes}</span>
-          {/* Name, Zeit und Restzeit: blenden bei jedem Gebetswechsel neu ein (B-10); der Countdown tickt ohne Bewegung */}
-          <div key={kennung ?? 'ohne'} style={DAUER_WECHSEL} className={klassen('flex flex-col', gewechselt && 'blendet-ein')}>
-            <strong className="text-36 tabular-nums">{naechstesZeit ?? '––:––'}</strong>
-            <span className="text-20 tabular-nums">
-              {naechstes ? (
-                <>
-                  {t.namen[naechstes.gebet]}
-                  {naechstes.morgen ? ` (${t.morgen})` : ''} · {t.restzeit.replace('{zeit}', restText)}
-                </>
-              ) : (
-                '\u00a0'
-              )}
-            </span>
+          <div className="ml-auto flex shrink-0 items-center gap-4">
+            {berechnet ? (
+              <span className="rounded-pill bg-warnung-toenung px-3 py-0.5 text-18 font-bold text-warnung">{t.berechnet}</span>
+            ) : null}
+            {!online ? <span className="rounded-pill bg-info-toenung px-3 py-0.5 text-18 font-bold text-info">{t.offline}</span> : null}
+            <Link
+              href={zurueckHref}
+              aria-label={t.schliessen}
+              title={t.hinweis}
+              className="flex size-14 items-center justify-center rounded-pill bg-licht-knopf text-licht-knopf-text outline-licht-text hover:text-licht-knopf-text motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:hover:rotate-90"
+            >
+              <X aria-hidden className="size-7" />
+            </Link>
           </div>
-        </div>
-      </section>
+        </header>
 
-      <main className="flex flex-1 flex-col gap-4 px-4 pb-4 @3xl:px-8 @5xl:gap-8 @5xl:pb-8 @7xl:px-12">
-        <h2 className="text-30 @3xl:text-36 @7xl:text-48">{t.ueberschrift}</h2>
-        <ul className="grid raster-kacheln gap-4">
+        <div
+          className={klassen(
+            'grid flex-1 items-center gap-x-12 gap-y-8 px-4 pt-4 pb-16 @3xl:px-8 @5xl:pb-[8cqi] @7xl:gap-x-20 @7xl:px-12',
+            belegt ? '@5xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : '@5xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]',
+          )}
+        >
+          <div className="flex flex-col gap-8 @5xl:gap-10">
+            <section aria-label={t.ort} className="@container">
+              <p className="mb-5 text-20 font-bold text-licht-text tabular-nums @xl:text-24 @4xl:mb-10 @4xl:text-36">{datum || '\u00a0'}</p>
+              <p className={klassen('uhr-mass', !jetzt && 'opacity-15')}>{uhr}</p>
+              {/* Die Minute läuft als Linie unter der Uhr */}
+              <span aria-hidden className="mt-6 block h-1.5 bg-licht-text/20 @4xl:mt-10">
+                <span
+                  className="block h-full origin-left bg-licht-text motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-linear"
+                  style={{ transform: `scaleX(${jetzt ? (jetzt.getSeconds() || 60) / 60 : 0})` }}
+                />
+              </span>
+            </section>
+            {belegt ? naechstesBlock(true) : null}
+          </div>
+          {plan && plan.modus !== 'folien' ? (
+            // Ruhe zum Gebet bzw. Freitagsmodus: ein stiller Hinweis, ohne Überblendung (B-25)
+            <section aria-label={t.folien} className="flex flex-col gap-4 rounded-lg bg-weiss p-8 text-tinte @5xl:gap-6 @7xl:p-14">
+              <p className="leading-titel font-display text-36 font-bold text-balance @5xl:text-anzeige-64 @7xl:text-anzeige-96">
+                {plan.modus === 'ruhe' ? `${t.ruheTitel} · ${t.namen[plan.gebet]}` : t.freitagTitel}
+              </p>
+              {plan.modus === 'ruhe' && plan.iqama ? (
+                <p className="zeit text-36 @5xl:text-48 @7xl:text-anzeige-64">
+                  {t.iqama} {plan.iqama}
+                </p>
+              ) : null}
+              <p className="text-20 text-pretty text-tinte-2 @5xl:text-30 @7xl:text-36">
+                {plan.modus === 'ruhe' ? t.ruheText : t.freitagText}
+              </p>
+            </section>
+          ) : folie ? (
+            <section
+              aria-label={t.folien}
+              aria-live="off"
+              className="@container relative flex min-h-60 flex-col self-stretch overflow-hidden rounded-lg bg-weiss px-6 py-6 text-tinte @5xl:px-10"
+            >
+              {/* B-25: Überblendung beim Folienwechsel; reduzierte Bewegung → sofort */}
+              <div key={folie.id} style={DAUER_FOLIE} className="blendet-ein flex min-h-0 flex-1 flex-col">
+                <FolienAnsicht folie={folie} sprache={sprache} texte={folienTexte} />
+              </div>
+            </section>
+          ) : (
+            naechstesBlock(false)
+          )}
+        </div>
+      </div>
+
+      <main className="relative px-4 @3xl:px-8 @7xl:px-12">
+        <h2 className="sr-only">{t.ueberschrift}</h2>
+        <ul className="grid @3xl:grid-cols-3 @5xl:grid-cols-6">
           {GEBETE.map((g) => {
             const istAktuell = aktuell === g;
             const istNaechstes = !istAktuell && naechstes?.gebet === g && !naechstes.morgen;
@@ -250,95 +314,79 @@ export function AnzeigeLive({
                 key={g}
                 aria-current={istAktuell ? 'time' : undefined}
                 className={klassen(
-                  'flex flex-col gap-2 rounded-2xl border-2 p-4',
-                  istAktuell
-                    ? 'border-weiss bg-weiss text-gruen-950'
-                    : istNaechstes
-                      ? 'border-gruen-100 bg-gruen-800'
-                      : 'border-gruen-800 bg-gruen-950',
+                  // Telefon: Zeile (Name links, Zeit rechts); ab 768 px Spalten mit Strich dazwischen
+                  'relative grid grid-cols-[1fr_auto] items-center gap-x-6 border-t-2 px-3 py-3 @3xl:flex @3xl:flex-col @3xl:items-start @3xl:gap-3 @3xl:border-t-0 @3xl:border-l-2 @3xl:py-6 @5xl:py-[1.5cqi] @7xl:px-6',
+                  istAktuell ? 'border-gruen-950 bg-gruen-950 text-weiss' : 'border-tinte first:border-transparent @5xl:first:pl-0',
                   wechsel,
                 )}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-24 font-bold wrap-anywhere @3xl:text-30">{t.namen[g]}</span>
-                  {/* Das Schild wechselt mit der Rolle der Karte (Aktuell ↔ Nächstes) und blendet dabei ein (B-10) */}
-                  {istAktuell || istNaechstes ? (
-                    <span
-                      key={istAktuell ? 'aktuell' : 'naechstes'}
-                      style={DAUER_WECHSEL}
-                      className={klassen(
-                        'rounded-pill px-3 py-0.5 text-18 font-bold',
-                        istAktuell ? 'bg-gruen-800 text-weiss' : 'bg-weiss text-gruen-950',
-                        gewechselt && 'blendet-ein',
-                      )}
-                    >
-                      {istAktuell ? t.aktuell : t.naechstes}
-                    </span>
-                  ) : null}
-                </div>
-                <span className="text-48 leading-none font-bold tabular-nums @3xl:text-anzeige-64">{zeiten?.[g]}</span>
-                {/* Iqama nur mit Angabe in der Einstellung (MN-14: sonst ausgeblendet) */}
-                {g !== 'gunes' && iqama[g] ? (
-                  <span className="text-20 font-bold tabular-nums @3xl:text-24">
-                    {t.iqama} {iqama[g]}
-                  </span>
+                {/* Die laufende Zeit wächst als Zunge in den Himmel hinein */}
+                {istAktuell ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-full -ml-0.5 hidden h-8 rounded-t-lg bg-gruen-950 @5xl:block @7xl:h-12"
+                  />
                 ) : null}
+                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-2">
+                  <span className="text-24 leading-tight font-bold wrap-anywhere @5xl:text-[1.75cqi]">{t.namen[g]}</span>
+                  <span
+                    dir="rtl"
+                    lang="ar"
+                    className={klassen(
+                      // feste Höhe (eine Zeile): der spätere Tausch auf Amiri verschiebt nichts (CLS)
+                      'block h-lh overflow-visible font-arabic text-24 leading-tight @5xl:text-[1.75cqi]',
+                      istAktuell ? 'text-gold' : 'text-tinte-2',
+                      wechsel,
+                    )}
+                  >
+                    {t.arabisch[g]}
+                  </span>
+                </span>
+                <span className="zeit text-36 leading-none @3xl:text-48 @5xl:text-[4.4cqi]">{zeiten?.[g]}</span>
+                {/* Unter der Zeit: Iqama, falls angegeben (MN-14: sonst ausgeblendet), und die Rolle (Aktuell, Nächstes) */}
                 <span
-                  dir="rtl"
-                  lang="ar"
+                  key={istAktuell ? 'aktuell' : istNaechstes ? 'naechstes' : 'ruht'}
+                  style={DAUER_WECHSEL}
                   className={klassen(
-                    // feste Höhe (eine Zeile): der spätere Tausch auf Amiri verschiebt nichts (CLS)
-                    'block h-lh overflow-visible text-right font-arabic text-30 leading-relaxed @3xl:text-36',
-                    istAktuell ? 'text-gruen-800' : istNaechstes ? 'text-weiss' : 'text-gruen-100',
-                    wechsel,
+                    'col-span-2 min-h-[2lh] flex-col text-18 leading-snug font-bold @5xl:text-[max(1.125rem,1.25cqi)]',
+                    istAktuell || istNaechstes || (g !== 'gunes' && iqama[g]) ? 'flex @max-3xl:min-h-0' : 'hidden @3xl:flex',
+                    gewechselt && 'blendet-ein',
                   )}
                 >
-                  {t.arabisch[g]}
+                  {g !== 'gunes' && iqama[g] ? (
+                    <span className="tabular-nums">
+                      {t.iqama} {iqama[g]}
+                    </span>
+                  ) : null}
+                  {istAktuell || istNaechstes ? (
+                    <span className={istAktuell ? 'text-gold' : 'text-gruen-700'}>{istAktuell ? t.aktuell : t.naechstes}</span>
+                  ) : null}
                 </span>
               </li>
             );
           })}
         </ul>
-        {plan && plan.modus !== 'folien' ? (
-          // Ruhe zum Gebet bzw. Freitagsmodus: ein stiller Hinweis, ohne Überblendung (B-25)
-          <section
-            aria-label={t.folien}
-            className="flex min-h-48 flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-gruen-800 px-6 py-6 text-center"
-          >
-            <p className="text-36 leading-tight font-bold @5xl:text-48 @7xl:text-anzeige-64">
-              {plan.modus === 'ruhe' ? `${t.ruheTitel} · ${t.namen[plan.gebet]}` : t.freitagTitel}
-            </p>
-            {plan.modus === 'ruhe' && plan.iqama ? (
-              <p className="text-30 font-bold tabular-nums @5xl:text-36 @7xl:text-48">
-                {t.iqama} {plan.iqama}
-              </p>
-            ) : null}
-            <p className="text-20 text-gruen-100 @5xl:text-24 @7xl:text-30">{plan.modus === 'ruhe' ? t.ruheText : t.freitagText}</p>
-          </section>
-        ) : folie ? (
-          <section
-            aria-label={t.folien}
-            aria-live="off"
-            className="@container relative flex min-h-60 flex-1 flex-col overflow-hidden rounded-2xl border-2 border-gruen-800 px-6 py-6 @5xl:px-10"
-          >
-            {/* B-25: Überblendung beim Folienwechsel; reduzierte Bewegung → sofort */}
-            <div key={folie.id} style={DAUER_FOLIE} className="blendet-ein flex min-h-0 flex-1 flex-col">
-              <FolienAnsicht folie={folie} sprache={sprache} texte={folienTexte} />
-            </div>
-          </section>
-        ) : null}
-        {/* Mit Folie oder Ruhe-Hinweis bleibt die Zeile nur für Hilfstechnik (die Karten zeigen dasselbe): alles passt auf 1080 px */}
-        <p
-          role="status"
-          className={klassen(
-            'min-h-lh rounded-lg border border-gruen-800 px-6 py-4 text-center text-20 font-bold tabular-nums @5xl:text-24 @7xl:text-30',
-            (folie || (plan && plan.modus !== 'folien')) && 'sr-only',
-          )}
-        >
+        {/* Für Hilfstechnik: die Spalten zeigen dasselbe */}
+        <p role="status" className="sr-only">
           {status}
         </p>
       </main>
-      <footer className="px-4 pt-4 pb-6 text-center text-18 text-gruen-100 @3xl:px-8 @7xl:px-12">{t.hinweis}</footer>
     </div>
   );
+}
+
+/**
+ * Ort im Tag über den sechs Spalten (0 = links, 1 = rechts): genau zur Gebetszeit steht die Sonne über der Mitte der Spalte,
+ * dazwischen wandert sie zur nächsten; vor İmsak und nach Yatsı bis Mitternacht zum Rand.
+ */
+function ortImTag(heute: GebetszeitTag | null, jetzt: Date | null): number {
+  if (!heute || !jetzt) return 0.5;
+  const marken = GEBETE.map((g) => zeitpunkt(heute.datum, heute[g]).getTime());
+  const beginn = zeitpunkt(heute.datum, '00:00').getTime();
+  const punkte = [beginn, ...marken, beginn + 86_400_000];
+  const orte = [0, ...marken.map((_, i) => (i + 0.5) / marken.length), 1];
+  const i = punkte.findLastIndex((p) => p <= jetzt.getTime());
+  if (i < 0 || i >= punkte.length - 1) return i < 0 ? 0 : 1;
+  const anteil = (jetzt.getTime() - punkte[i]) / Math.max(1, punkte[i + 1] - punkte[i]);
+  return orte[i] + (orte[i + 1] - orte[i]) * anteil;
 }

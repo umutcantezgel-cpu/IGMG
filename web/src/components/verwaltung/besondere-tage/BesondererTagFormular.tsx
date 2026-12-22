@@ -17,7 +17,7 @@ const SPRACHEN = ['Tr', 'En'] as const;
 
 function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
       <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
       <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
@@ -157,10 +157,7 @@ export function BesondererTagFormular({
           </>
         }
       />
-      <details
-        className="rounded-lg border border-linie bg-weiss p-5 md:p-6"
-        open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}
-      >
+      <details className="p-5 flaeche md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}>
         <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <div className="mt-4 grid gap-6">
           {SPRACHEN.map((s) => (
@@ -172,7 +169,7 @@ export function BesondererTagFormular({
           ))}
         </div>
       </details>
-      <fieldset className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-5 md:p-6">
+      <fieldset className="flex flex-col gap-3 p-5 flaeche md:p-6">
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittFreigabe')}</legend>
         {darfFreigeben ? (
           <div className="clear-both flex items-start gap-3">

@@ -69,7 +69,7 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
       <RollenAntraege angemeldet={a} zurueck="/verwaltung/kinderschutz" meldung={sp.rollenantrag} />
 
       <section aria-labelledby="ks-lage" className="grid gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6 shadow-s1">
+        <div className="flex flex-col gap-3 p-6 shadow-s1 flaeche">
           <h2 id="ks-lage" className="text-24 font-bold">
             {t('lage.titel')}
           </h2>
@@ -153,7 +153,7 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
             }
           >
             <table className="w-full text-start">
-              <thead className="bg-sand text-16">
+              <thead className="tabellenkopf">
                 <tr>
                   <th scope="col" className="px-4 py-3 text-start">
                     {t('spalte.eingang')}

@@ -17,7 +17,6 @@ import { connection } from 'next/server';
 import { Kacheln, type Kachel } from '@/components/mein-bereich/Kacheln';
 import { BEREICH_ICON, MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { SchuelerStart } from '@/components/mein-bereich/SchuelerStart';
-import { Achtstern } from '@/components/website/Icons';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -134,35 +133,37 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           rueckmeldung={sp.einwilligung === 'erteilt' || sp.einwilligung === 'widerrufen' ? sp.einwilligung : undefined}
         />
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2">
-        <section aria-labelledby="gebet-titel" className="flex flex-col gap-3 rounded-lg bg-gruen-950 p-6 text-weiss">
-          <h2 id="gebet-titel" className="flex items-center gap-2 font-text text-18 font-bold text-gruen-100">
-            <Achtstern size={16} />
+      <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+        <section aria-labelledby="gebet-titel" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
+          <h2 id="gebet-titel" className="font-text text-18 font-bold">
             {t('start.gebet.titel')}
           </h2>
           {gebet && uhrzeit ? (
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-display text-36 leading-none">{tl(gebet.gebet)}</span>
-              <span className="text-24 tabular-nums">{t('start.gebet.um', { zeit: uhrzeit })}</span>
-              {gebet.morgen ? <span className="text-18 text-gruen-100">{t('start.gebet.morgen')}</span> : null}
+            <p className="flex flex-col gap-1">
+              <span className="zeit text-anzeige-96 leading-none">
+                <span className="sr-only">{tl(gebet.gebet)} </span>
+                <span aria-hidden>{uhrzeit}</span>
+                <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
+              </span>
+              <span aria-hidden className="font-display text-30 font-bold">
+                {tl(gebet.gebet)}
+              </span>
+              {gebet.morgen ? <span className="text-18 text-tinte-2">{t('start.gebet.morgen')}</span> : null}
             </p>
           ) : (
             <p>{t('start.gebet.keine')}</p>
           )}
-          <a
-            href={p('/gebetszeiten')}
-            className="mt-auto inline-flex min-h-12 items-center gap-2 self-start font-bold text-weiss underline decoration-gruen-100 underline-offset-3 outline-weiss hover:text-gruen-100"
-          >
+          <a href={p('/gebetszeiten')} className="mt-auto inline-flex min-h-12 items-center self-start font-bold">
             {t('start.gebet.alle')}
           </a>
         </section>
         {!k.zweiFaktorErfuellt && !k.istKind ? (
-          <section aria-labelledby="schutz-titel" className="flex flex-col gap-3 rounded-lg border border-warnung bg-warnung-toenung p-6">
+          <section aria-labelledby="schutz-titel" className="flex flex-col gap-3 border-t-2 border-warnung pt-4">
             <h2 id="schutz-titel" className="flex items-center gap-2 font-text text-18 font-bold text-warnung">
               <ShieldAlert aria-hidden className="size-5" />
               {t('start.schutz.titel')}
             </h2>
-            <p className="text-pretty text-tinte">{t('start.schutz.text')}</p>
+            <p className="text-20 text-pretty text-tinte">{t('start.schutz.text')}</p>
             <a
               href={p({ pathname: '/mein-bereich/konto', hash: 'zwei-faktor' })}
               className="mt-auto inline-flex min-h-12 items-center self-start font-bold"
@@ -171,13 +172,13 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
             </a>
           </section>
         ) : (
-          <section aria-labelledby="konto-titel" className="flex flex-col gap-3 rounded-lg border border-linie bg-weiss p-6">
-            <h2 id="konto-titel" className="font-text text-18 font-bold text-gruen-800">
+          <section aria-labelledby="konto-titel" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
+            <h2 id="konto-titel" className="font-text text-18 font-bold">
               {k.istKind ? t('start.kontoTitelKind') : t('start.kontoTitel')}
             </h2>
             <ul className="flex flex-wrap gap-2">
               {k.gemeindeRollen.map((r) => (
-                <li key={r} className="rounded-pill bg-gruen-50 px-3 py-1 text-16 font-bold text-gruen-800">
+                <li key={r} className="rounded-pill bg-gruen-100 px-4 py-1 text-18 font-bold text-tinte">
                   {t(`kontoart.${r}`)}
                 </li>
               ))}
@@ -185,7 +186,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
                 <li className="rounded-pill bg-sand px-3 py-1 text-16 font-bold text-tinte-2">{t('kontoart.verwaltung')}</li>
               ) : null}
             </ul>
-            <p className="text-16 text-pretty text-tinte-2">{k.istKind ? t('start.kontoTextKind') : t('start.kontoText')}</p>
+            <p className="text-pretty text-tinte-2">{k.istKind ? t('start.kontoTextKind') : t('start.kontoText')}</p>
           </section>
         )}
       </div>

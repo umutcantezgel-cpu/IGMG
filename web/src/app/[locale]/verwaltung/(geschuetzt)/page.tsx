@@ -49,7 +49,7 @@ export default async function Uebersicht() {
         }}
       />
       {leer ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-4 px-6 py-12 text-center flaeche">
           <Zustandsgrafik art="leer" />
           <p className="text-tinte-2">{t('leer')}</p>
         </div>

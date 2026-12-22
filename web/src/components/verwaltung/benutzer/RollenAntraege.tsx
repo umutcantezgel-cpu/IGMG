@@ -81,7 +81,7 @@ export async function RollenAntraege({
     <section
       id="rollenantraege"
       aria-labelledby="rollenantraege-titel"
-      className="flex scroll-mt-6 flex-col gap-4 rounded-lg border border-linie bg-weiss p-6 shadow-s1 print:hidden"
+      className="flex scroll-mt-6 flex-col gap-4 p-6 shadow-s1 flaeche print:hidden"
     >
       <h2 id="rollenantraege-titel" className="flex items-center gap-2 text-24 font-bold">
         <ShieldCheck aria-hidden className="size-6 text-gruen-700" />

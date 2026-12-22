@@ -1,5 +1,5 @@
 /** Gemeinsame Klassen der Verwaltung „Lernen und Aufnahme“ (nur Tokens aus globals.css). */
-export const karte = 'flex min-w-0 flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 md:p-6';
+export const karte = 'flex min-w-0 flex-col gap-4 flaeche p-5 md:p-6';
 const pilleBasis = 'inline-flex items-center rounded-pill px-3 py-0.5 text-16 font-bold';
 export const pille = `${pilleBasis} whitespace-nowrap`;
 export const pilleGut = `${pille} bg-gruen-50 text-gruen-800`;

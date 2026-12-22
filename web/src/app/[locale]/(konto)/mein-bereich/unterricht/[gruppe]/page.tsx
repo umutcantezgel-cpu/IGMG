@@ -219,13 +219,11 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                 <Link
                   href={ziel}
                   prefetch={false}
-                  className="group flex w-full druck items-center gap-4 rounded-lg border border-linie bg-weiss p-4 text-tinte no-underline shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-tinte hover:shadow-s2"
+                  className="group flex w-full druck items-center gap-4 flaeche p-4 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-                    <Icon aria-hidden className="size-6" />
-                  </span>
+                  <Icon aria-hidden className="size-7 shrink-0" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-18 font-bold">{titel}</span>
+                    <span className="font-display text-24 leading-tight font-bold">{titel}</span>
                     <span className="text-16 text-pretty text-tinte-2">{beschreibung}</span>
                     {zusatz ? (
                       <Pille ton="warnung" className="mt-1 self-start">
@@ -235,7 +233,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="size-5 shrink-0 text-gruen-700 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                    className="size-6 shrink-0 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
                   />
                 </Link>
               </li>
@@ -246,7 +244,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
 
       <Abschnitt id="termine" Icon={CalendarDays} titel={tg('termineTitel')}>
         {g.kommende.length ? (
-          <ul className="flex flex-col divide-y divide-linie">{g.kommende.map((x) => terminZeile(x, false))}</ul>
+          <ul className="flex flex-col divide-y-2 divide-tinte">{g.kommende.map((x) => terminZeile(x, false))}</ul>
         ) : (
           <p className="text-tinte-2">{tg('termineLeer')}</p>
         )}
@@ -254,7 +252,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
 
       {g.vergangene.length ? (
         <Abschnitt id="vergangen" Icon={History} titel={tg('vergangeneTitel')}>
-          <ul className="flex flex-col divide-y divide-linie">{g.vergangene.map((x) => terminZeile(x, true))}</ul>
+          <ul className="flex flex-col divide-y-2 divide-tinte">{g.vergangene.map((x) => terminZeile(x, true))}</ul>
         </Abschnitt>
       ) : null}
 

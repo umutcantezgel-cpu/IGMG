@@ -279,7 +279,7 @@ export function ChatFenster({
   }, [z.schreiben]);
 
   return (
-    <section aria-labelledby="chat-titel" className="flex min-h-0 flex-col rounded-lg border border-linie bg-weiss shadow-s1">
+    <section aria-labelledby="chat-titel" className="flex min-h-0 flex-col flaeche">
       {/* Titel nur für Hilfsmittel (Benennung des Abschnitts): sichtbar steht „Gruppenchat“ schon als H1 darüber */}
       <h2 id="chat-titel" className="sr-only">
         {texte.titel}
