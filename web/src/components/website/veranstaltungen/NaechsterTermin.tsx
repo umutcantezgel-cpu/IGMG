@@ -8,7 +8,7 @@ import { Link } from '@/i18n/link';
 import { datumLang, uhrzeitNackt } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
-import { mitStrich } from './umbruch';
+import { mitStrich } from '@/components/website/umbruch';
 
 const SIZES = '(min-width: 1024px) 42vw, 100vw';
 

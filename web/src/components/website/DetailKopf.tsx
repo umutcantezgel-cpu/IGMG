@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { mitStrich } from '@/components/website/veranstaltungen/umbruch';
+import { mitStrich } from '@/components/website/umbruch';
 
 /**
  * Kopf der Detailseiten (Beitrag, Termin, Projekt; ADR 0055): Die Fliese oder das Foto aus der Liste steht randlos über zwei Dritteln
@@ -44,7 +44,12 @@ export function DetailKopf({
     </h1>
   );
   return (
-    <section className={cn('relative isolate overflow-clip', oben ? 'lg:[--bild:--spacing(100)]' : 'lg:[--bild:--spacing(104)]')}>
+    <section
+      className={cn(
+        'relative isolate overflow-clip',
+        oben ? 'lg:[--bild:--spacing(100)] lg:[--deckt:--spacing(26)]' : 'lg:[--bild:--spacing(104)] lg:[--deckt:--spacing(20)]',
+      )}
+    >
       {oben ? (
         <div className="bg-licht-1 px-4 py-2 text-licht-text md:px-8 lg:absolute lg:inset-x-0 lg:top-0 lg:-z-10 lg:h-(--bild) lg:bg-linear-to-b lg:from-licht-1 lg:to-licht-2 lg:px-0 lg:py-6">
           <div className="mx-auto flex max-w-(--container-inhalt) lg:px-8">{oben}</div>
@@ -58,7 +63,7 @@ export function DetailKopf({
       >
         {bild}
       </div>
-      <div className="relative mx-auto max-w-(--container-inhalt) lg:pointer-events-none lg:px-8 lg:pt-[calc(var(--bild)-(--spacing(26)))]">
+      <div className="relative mx-auto max-w-(--container-inhalt) lg:pointer-events-none lg:px-8 lg:pt-[calc(var(--bild)-var(--deckt))]">
         <div className="relative -mt-14 mr-6 flex min-h-14 flex-col gap-4 bg-papier px-4 pt-7 pb-2 text-tinte before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-papier md:-mt-20 md:mr-24 md:gap-5 md:px-8 md:pt-10 lg:pointer-events-auto lg:mt-0 lg:mr-0 lg:w-3/4 lg:pt-12 lg:pr-16 lg:pl-0">
           {kennung}
           {titelZeichen ? (

@@ -373,7 +373,7 @@ export default async function RamadanSeite() {
         </div>
       </section>
 
-      <Lichterband text="Hoş geldin Ramazan" anker="ramazan" />
+      <Lichterband kante="var(--color-sand)" />
 
       <Begleitung sprache={sprache} />
     </Seitenrahmen>

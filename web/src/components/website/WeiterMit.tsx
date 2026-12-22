@@ -15,7 +15,7 @@ const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
   organisationen: { flaeche: 'bg-koralle', ton: 'koralle' },
 };
 /** Seiten mit Formular oder Vorgang: dort lenkt nichts vom Abschluss ab */
-const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter', 'spenden']);
+const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
 
 /**
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
@@ -38,7 +38,11 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
   if (!punkte || hier < 0) return null;
   const ziel = punkte[(hier + 1) % punkte.length];
   return (
-    <nav aria-label={t('label')} data-weiter={bereich} className={cn('group relative isolate overflow-clip text-weiss', glasur.flaeche)}>
+    <nav
+      aria-label={t('label')}
+      data-weiter={bereich}
+      className={cn('group relative isolate overflow-clip text-weiss print:hidden', glasur.flaeche)}
+    >
       <div className="mx-auto grid max-w-(--container-inhalt) md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col justify-center gap-3 px-4 py-14 md:px-8 md:py-20">
           <p className="text-20 font-bold">{t('titel')}</p>

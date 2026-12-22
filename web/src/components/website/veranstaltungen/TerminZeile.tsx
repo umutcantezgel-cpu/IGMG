@@ -8,7 +8,7 @@ import { Link } from '@/i18n/link';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
-import { mitStrich } from './umbruch';
+import { mitStrich } from '@/components/website/umbruch';
 
 const ORG = {
   at: 'text-org-at-text',

@@ -15,7 +15,7 @@ import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { AehnlicheArtikel } from '@/components/website/nachrichten/AehnlicheArtikel';
 import { AutorZeile } from '@/components/website/nachrichten/Autor';
-import { DetailKopf } from '@/components/website/nachrichten/DetailKopf';
+import { DetailKopf } from '@/components/website/DetailKopf';
 import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { KategorieMarke } from '@/components/website/nachrichten/KategorieMarke';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';

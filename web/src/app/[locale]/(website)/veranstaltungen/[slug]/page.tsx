@@ -22,7 +22,7 @@ import { terminRhythmus, uhrzeitText } from '@/components/website/veranstaltunge
 import { Leitsatz } from '@/components/website/Leitsatz';
 import { MedienBild } from '@/components/website/MedienBild';
 import { LOGOS } from '@/components/website/navigation';
-import { DetailKopf } from '@/components/website/nachrichten/DetailKopf';
+import { DetailKopf } from '@/components/website/DetailKopf';
 import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { RichText } from '@/components/website/RichText';
 import { JsonLd } from '@/components/website/JsonLd';

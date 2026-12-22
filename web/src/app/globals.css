@@ -791,7 +791,12 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 }
 /* Seitenkopf: die Fliesen stehen rechts, zum Titel hin bleibt der reine Verlauf */
 @utility himmel-auslauf-links {
-  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 20%, black 62%);
+  /* Am Telefon reicht der Text über die ganze Breite: Die Fliesen liegen dort als Fries darunter */
+  mask-image: linear-gradient(to bottom, transparent 66%, black 88%);
+
+  @media (min-width: 48rem) {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 20%, black 62%);
+  }
 }
 @utility himmel-auslauf-unten {
   mask-image: linear-gradient(to bottom, black 40%, transparent);
@@ -1241,7 +1246,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 /* B-03 Türflügel des Telefonmenüs: gleiten zur Seite, drehen sich nicht */
 /* Lichtschrift (Mahya): Die Lampen werden nacheinander entzündet, von links nach rechts */
 .lampe {
-  animation: einblenden var(--dauer-wechsel) linear calc(var(--nr, 0) * 7ms) both;
+  animation: einblenden var(--dauer-wechsel) linear calc(var(--nr, 0) * 24ms) both;
 }
 @supports (animation-timeline: view()) {
   /* Im Nachtband zündet das Heranrollen die Lampen an, nicht die Uhr */
@@ -1253,7 +1258,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     animation-timeline: --lichterband;
     animation-duration: auto;
     animation-delay: 0s;
-    animation-range: cover calc(16% + var(--nr, 0) * 0.09%) cover calc(20% + var(--nr, 0) * 0.09%);
+    animation-range: cover calc(16% + var(--nr, 0) * 0.3%) cover calc(20% + var(--nr, 0) * 0.3%);
   }
 }
 

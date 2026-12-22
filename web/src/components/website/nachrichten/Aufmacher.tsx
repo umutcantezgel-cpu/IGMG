@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { MedienBild, SIZES_AUFMACHER, SIZES_RASTER } from '@/components/website/MedienBild';
 import { textMitSprache } from '@/components/website/Text';
-import { mitStrich } from '@/components/website/veranstaltungen/umbruch';
+import { mitStrich } from '@/components/website/umbruch';
 import { Link } from '@/i18n/link';
 import { datumLang } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -92,7 +92,7 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative isolate overflow-clip lg:pt-[calc(var(--bild)-(--spacing(36)))] lg:[--bild:--spacing(140)]"
+      className="group relative isolate overflow-clip lg:pt-[calc(var(--bild)-(--spacing(32)))] lg:[--bild:--spacing(108)]"
     >
       <div className="h-72 overflow-clip md:h-112 lg:absolute lg:inset-x-0 lg:top-0 lg:-z-10 lg:h-(--bild)">
         <div className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-103">

@@ -11,7 +11,7 @@ import { datumLang, uhrzeitNackt, zeitspanne } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
-import { mitStrich } from './umbruch';
+import { mitStrich } from '@/components/website/umbruch';
 import { type WochenQuelle, type WochenTag, wochenband } from './wochenband';
 
 const LOCALE: Record<Sprache, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };

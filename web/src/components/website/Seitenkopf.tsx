@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { zufall, type OrnamentArt } from '@/lib/ornament/geometrie';
 import { Gitter } from './ornament/Gitter';
 import { Himmel } from './ornament/Himmel';
+import { mitStrich } from './umbruch';
 
 const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] = [
   { art: 'zwoelf', groesse: 280, winkel: 60 },
@@ -79,7 +80,7 @@ export function Seitenkopf({
 }) {
   const h1 = (
     <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
-      {titel}
+      {mitStrich(titel)}
     </h1>
   );
   const mitBild = Boolean(bild);
@@ -114,8 +115,8 @@ export function Seitenkopf({
       <div
         className={
           mitBild
-            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
-            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-20'
+            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-8 pb-24 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
+            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-8 pb-24 md:px-8 md:pt-14 md:pb-20'
         }
       >
         {vorn}

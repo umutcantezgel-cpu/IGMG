@@ -44,10 +44,20 @@ export function BlockKopf({ id, titel, lang, kennung }: { id: string; titel: str
 }
 
 /** Breite eines Bausteins im Raster der Seite: Lesespalte oder ganze Inhaltsbreite. */
-export function BlockRahmen({ breit = false, children, beschriftung }: { breit?: boolean; children: ReactNode; beschriftung?: string }) {
+export function BlockRahmen({
+  breit = false,
+  children,
+  beschriftung,
+  className,
+}: {
+  breit?: boolean;
+  children: ReactNode;
+  beschriftung?: string;
+  className?: string;
+}) {
   return (
     <section aria-labelledby={beschriftung} className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8">
-      <div className={cn('flex min-w-0 flex-col gap-6', !breit && 'max-w-seitenkopf')}>{children}</div>
+      <div className={cn('flex min-w-0 flex-col gap-6', !breit && 'max-w-seitenkopf', className)}>{children}</div>
     </section>
   );
 }

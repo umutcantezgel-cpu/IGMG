@@ -174,7 +174,9 @@ export type Lichtzeile = {
   seil: string;
   /** Schnüre vom Seil zu den Lampen */
   schnuere: string;
-  lampen: { x: number; y: number; nr: number }[];
+  /** Lampen spaltenweise: Pfad aus Punkten (runde Linienenden) und die laufende Nummer der Spalte */
+  spalten: { d: string; nr: number }[];
+  lampen: { x: number; y: number }[];
 };
 
 /**
@@ -201,24 +203,17 @@ export function lichtschrift(
       const y0 = oben + i * ZEILENHOEHE * schritt - durchhang / 2;
       const { breite, punkte } = lampen(zeile);
       const x0 = mitte - ((breite - 1) * schritt) / 2;
-      const tief = new Map<number, number>();
-      const gesetzt = punkte
-        .toSorted((a, b) => a[0] - b[0] || a[1] - b[1])
-        .map(([s, z]) => {
-          const x = x0 + s * schritt;
-          tief.set(s, Math.max(tief.get(s) ?? -9, z));
-          return { x: r(x), y: r(y0 + (z + OBEN + 0.5) * schritt + hang(x)), nr: nr++ };
-        });
+      const spalten = new Map<number, number[]>();
+      for (const [s, z] of punkte) spalten.set(s, [...(spalten.get(s) ?? []), z]);
+      const x = (s: number) => x0 + s * schritt;
+      const y = (s: number, z: number) => y0 + (z + OBEN + 0.5) * schritt + hang(x(s));
+      const reihen = [...spalten].toSorted(([a], [b]) => a - b);
       return {
         // Quadratische Kurve: Der Steuerpunkt liegt doppelt so tief wie der Durchhang
         seil: `M${r(mitte - halb)} ${r(y0)}Q${r(mitte)} ${r(y0 + 2 * durchhang)} ${r(mitte + halb)} ${r(y0)}`,
-        schnuere: [...tief]
-          .map(([s, z]) => {
-            const x = x0 + s * schritt;
-            return `M${r(x)} ${r(y0 + hang(x))}v${r((z + OBEN + 0.5) * schritt)}`;
-          })
-          .join(''),
-        lampen: gesetzt,
+        schnuere: reihen.map(([s, z]) => `M${r(x(s))} ${r(y0 + hang(x(s)))}V${r(y(s, Math.max(...z)))}`).join(''),
+        spalten: reihen.map(([s, z]) => ({ nr: nr++, d: z.map((zeile) => `M${r(x(s))} ${r(y(s, zeile))}h.01`).join('') })),
+        lampen: reihen.flatMap(([s, z]) => z.map((zeile) => ({ x: r(x(s)), y: r(y(s, zeile)) }))),
       };
     }),
   };

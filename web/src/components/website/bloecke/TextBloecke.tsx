@@ -68,11 +68,15 @@ export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; spr
 }
 
 /** Baustein „Fragen und Antworten“: native Aufklapper (ohne JavaScript) als große Zeilen zwischen kräftigen Linien. */
-export function FaqAnsicht({ b, sprache }: { b: BlockVon<'faq'>; sprache: Sprache }) {
+export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'faq'>; sprache: Sprache; zweispaltig?: boolean }) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
   return (
-    <BlockRahmen beschriftung={titel.text ? id : undefined}>
+    <BlockRahmen
+      breit={zweispaltig}
+      beschriftung={titel.text ? id : undefined}
+      className={zweispaltig ? 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-14' : undefined}
+    >
       {titel.text ? <BlockKopf id={id} titel={titel.text} lang={titel.lang} /> : null}
       <div className="border-b-2 border-tinte">
         {b.eintraege.map((e, i) => {

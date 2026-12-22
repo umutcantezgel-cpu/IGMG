@@ -20,10 +20,6 @@ import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 
 export const ensureStatic = 'navigation';
 
-/** Der Baustein „Fragen und Antworten“ bringt eine weiße Karte mit; hier stehen die Fragen wie auf /gebetszeiten als große Zeilen. */
-const FAQ_ZEILEN =
-  '[&_details]:border-t-2 [&_details]:border-tinte [&_details>div]:px-0 [&_details>div]:text-20 [&_div:has(>details)]:divide-y-0 [&_div:has(>details)]:rounded-none [&_div:has(>details)]:border-x-0 [&_div:has(>details)]:border-t-0 [&_div:has(>details)]:border-b-2 [&_div:has(>details)]:border-tinte [&_div:has(>details)]:bg-transparent lg:[&_section>div]:grid lg:[&_section>div]:max-w-none lg:[&_section>div]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:[&_section>div]:items-start lg:[&_section>div]:gap-16 [&_summary]:min-h-18 [&_summary]:px-0 [&_summary]:font-display [&_summary]:text-20 md:[&_summary]:text-24';
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.igmg');
   return metadatenFuer({ pfad: '/igmg', titel: t('titel'), beschreibung: t('beschreibung') });
@@ -75,12 +71,11 @@ export default async function IGMGSeite() {
       <div className="flex flex-col gap-12 bg-papier py-abschnitt md:gap-16">
         {inhalt.faq.length ? (
           // Überschrift aus den Texten der Seite, in jeder Sprache gleich gesetzt (kein Rückfall-Hinweis lang="de")
-          <div className={FAQ_ZEILEN}>
-            <FaqAnsicht
-              b={{ typ: 'faq', id: 'igmgfaq', titel: { de: faqTitel, tr: faqTitel, en: faqTitel }, eintraege: inhalt.faq }}
-              sprache={sprache}
-            />
-          </div>
+          <FaqAnsicht
+            zweispaltig
+            b={{ typ: 'faq', id: 'igmgfaq', titel: { de: faqTitel, tr: faqTitel, en: faqTitel }, eintraege: inhalt.faq }}
+            sprache={sprache}
+          />
         ) : null}
         {inhalt.stand ? (
           <div className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8">

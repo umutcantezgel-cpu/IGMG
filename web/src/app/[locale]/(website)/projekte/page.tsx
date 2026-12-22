@@ -5,7 +5,7 @@ import { Achtstern } from '@/components/website/Icons';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
-import { DetailKopf } from '@/components/website/nachrichten/DetailKopf';
+import { DetailKopf } from '@/components/website/DetailKopf';
 import { Bauprojekt, StatusPille } from '@/components/website/projekte/Bauprojekt';
 import { Meilensteine } from '@/components/website/projekte/Meilensteine';
 import { Unterstuetzen } from '@/components/website/projekte/Unterstuetzen';
