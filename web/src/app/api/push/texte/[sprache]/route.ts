@@ -19,8 +19,8 @@ export async function GET(_anfrage: Request, { params }: { params: Promise<{ spr
   const { sprache } = await params;
   if (!(sprache in SPRACHEN)) return new Response(null, { status: 404 });
   const s = sprache as Sprache;
-  const leiste = (SPRACHEN[s] as { leiste?: Record<string, string> }).leiste ?? {};
-  const gebete = Object.fromEntries(GEBETE.map((g) => [g, leiste[g] ?? g]));
+  const { leiste } = SPRACHEN[s];
+  const gebete = Object.fromEntries(GEBETE.map((g) => [g, leiste[g]]));
   return Response.json(
     { ...nachrichten[s].push.sw, gebete },
     { headers: { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' } },

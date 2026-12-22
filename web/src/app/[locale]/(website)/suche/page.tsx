@@ -1,15 +1,13 @@
-import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { HadithTrefferliste } from '@/components/website/hadith/HadithTrefferliste';
 import { baueMenues } from '@/components/website/navigation';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { SucheFormular } from '@/components/website/suche/SucheFormular';
+import { SucheFormular, SucheHinweis } from '@/components/website/suche/SucheFormular';
 import { SucheLeer } from '@/components/website/suche/SucheLeer';
 import { TitelTrefferliste } from '@/components/website/suche/TitelTrefferliste';
 import { Trefferliste } from '@/components/website/suche/Trefferliste';
-import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { entscheide, funktionAn } from '@/lib/funktionen';
@@ -30,28 +28,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Sekundärer Knopf (wie auf der Startseite): Rand 2 px, Farbe und Druck. Mobil volle Breite, Text mittig. */
-const sekundaer =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-4 text-center font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 druck sm:w-auto sm:px-5.5';
-
 /**
- * Formular, dann Treffer je Bereich oder ein Leerzustand (kein Begriff / keine Treffer). Mit Schalter `hadith_gesamt`
- * kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“ dazu (AUFTRAG 3.3); „Hadith“ sucht nur dort.
- * Ohne Laufzeit-Datenbank (Beispielmodus) sucht die Seite in den Titeln aus dem Bau-Index und nach Hadith-Nummern und
- * sagt das; ohne Index steht statt „Keine Treffer“ ein Hinweis (`sucheFuerSeite`). Den Filter „Hadith“ gibt es nur, wenn
- * er Ergebnisse liefern kann.
+ * Suche (ADR 0013, D-S1; Gestaltung ADR 0055): je Anfrage gerendert, ohne JavaScript nutzbar (GET-Formular, Treffer im HTML).
+ * Das Suchfeld steht riesig im Seitenkopf, darunter die Treffer als Register je Bereich oder die Wege „Ich möchte …“ (kein
+ * Begriff / keine Treffer). Mit Schalter `hadith_gesamt` kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“
+ * dazu (AUFTRAG 3.3); „Hadith“ sucht nur dort. Ohne Laufzeit-Datenbank (Beispielmodus) sucht die Seite in den Titeln aus dem
+ * Bau-Index und nach Hadith-Nummern und sagt das; ohne Index steht statt „Keine Treffer“ ein Hinweis (`sucheFuerSeite`). Den
+ * Filter „Hadith“ gibt es nur, wenn er Ergebnisse liefern kann.
  */
-async function Ergebnisse({
-  searchParams,
-  sprache,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-  sprache: Locale;
-}) {
-  const [sp, t, ts, th, tk, hadithAn] = await Promise.all([
+export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/suche'>) {
+  const sprache = (await getLocale()) as Locale;
+  const [sp, t, th, tk, hadithAn] = await Promise.all([
     searchParams,
     getTranslations('suche'),
-    getTranslations('start'),
     getTranslations('hadith.suche'),
     getTranslations('kopf'),
     funktionAn('hadith_gesamt'),
@@ -77,78 +66,56 @@ async function Ergebnisse({
   const titel = ergebnis.modus === 'titel' ? ergebnis.titel : [];
   const hadithTreffer = ergebnis.modus === 'ohne' ? [] : ergebnis.hadith;
   const anzahl = treffer.length + titel.length + hadithTreffer.length;
-  const ueberschrift = (
-    <h2 id="suche-ergebnisse" aria-live="polite" className="text-display-2 text-balance">
-      {t('ergebnisse', { anzahl, begriff })}
-    </h2>
-  );
-  return (
-    <>
-      <SucheFormular
-        begriff={begriff}
-        filter={
-          ergebnis.hadithFilter
-            ? {
-                legende: th('filter'),
-                aktiv: nurHadith ? 'hadith' : 'alle',
-                optionen: [
-                  { wert: 'alle', label: th('alle') },
-                  { wert: 'hadith', label: th('hadith') },
-                ],
-                hinweis: titelModus ? th('hinweisNummer') : th('hinweis'),
-              }
-            : undefined
-        }
-      />
-      {ergebnis.modus === 'ohne' ? (
-        <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} />
-      ) : begriff.length < 2 ? (
-        <SucheLeer text={t('leer')} />
-      ) : anzahl ? (
-        <section aria-labelledby="suche-ergebnisse" className="flex flex-col gap-10">
-          {titelModus && !nurHadith ? (
-            <div className="flex flex-col gap-3">
-              {ueberschrift}
-              <p className="max-w-text text-pretty text-tinte-2">{t('statisch.hinweis')}</p>
-            </div>
-          ) : (
-            ueberschrift
-          )}
-          {treffer.length ? <Trefferliste treffer={treffer} /> : null}
-          {titel.length ? <TitelTrefferliste treffer={titel} /> : null}
-          {hadithTreffer.length ? <HadithTrefferliste treffer={hadithTreffer} /> : null}
-        </section>
-      ) : (
-        <SucheLeer
-          status
-          text={titelModus ? t(nurHadith ? 'statisch.keineHadith' : 'statisch.keine', { begriff }) : t('keine', { begriff })}
-          kinder={
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
-              <Link href="/veranstaltungen" className={sekundaer}>
-                <span className="text-balance">{ts('alleVeranstaltungen')}</span>
-                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </Link>
-              <Link href="/nachrichten" className={sekundaer}>
-                <span className="text-balance">{ts('alleNeuigkeiten')}</span>
-                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </Link>
-            </div>
-          }
-        />
-      )}
-    </>
-  );
-}
-
-/** Suche (ADR 0013, D-S1): je Anfrage gerendert, ohne JavaScript nutzbar (GET-Formular, Treffer im HTML). */
-export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/suche'>) {
-  const sprache = (await getLocale()) as Locale;
-  const t = await getTranslations('suche');
+  const hinweis = <SucheHinweis zusatz={ergebnis.hadithFilter ? th(titelModus ? 'hinweisNummer' : 'hinweis') : undefined} />;
   return (
     <Seitenrahmen bereich="keiner" seite="suche" sprachZiel="/suche" pfad={[{ label: t('titel') }]}>
-      <PageHeader titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
-        <Ergebnisse searchParams={searchParams} sprache={sprache} />
+      <PageHeader
+        titel={t('titel')}
+        // Mit Begriff beginnt die Seite mit dem Ergebnis: kein Untertitel, die Treffer rücken in den ersten Bildschirm
+        untertitel={begriff.length >= 2 ? undefined : t('untertitel')}
+        kinder={
+          <SucheFormular
+            begriff={begriff}
+            filter={
+              ergebnis.hadithFilter
+                ? {
+                    legende: th('filter'),
+                    aktiv: nurHadith ? 'hadith' : 'alle',
+                    optionen: [
+                      { wert: 'alle', label: th('alle') },
+                      { wert: 'hadith', label: th('hadith') },
+                    ],
+                  }
+                : undefined
+            }
+          />
+        }
+      />
+      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
+        {ergebnis.modus === 'ohne' ? (
+          <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} />
+        ) : begriff.length < 2 ? (
+          <SucheLeer text={t('leer')} hinweis={hinweis} />
+        ) : anzahl ? (
+          <section aria-labelledby="suche-ergebnisse" className="flex flex-col gap-12 md:gap-16">
+            <div className="flex flex-col gap-4">
+              <h2 id="suche-ergebnisse" aria-live="polite" className="text-display-2 font-bold text-balance wrap-break-word">
+                {t('ergebnisse', { anzahl, begriff })}
+              </h2>
+              {titelModus && !nurHadith ? <p className="max-w-text text-18 text-pretty text-tinte-2">{t('statisch.hinweis')}</p> : null}
+            </div>
+            {treffer.length ? <Trefferliste treffer={treffer} /> : null}
+            {titel.length ? <TitelTrefferliste treffer={titel} /> : null}
+            {hadithTreffer.length ? <HadithTrefferliste treffer={hadithTreffer} /> : null}
+            {hinweis}
+          </section>
+        ) : (
+          <SucheLeer
+            status
+            hinweis={hinweis}
+            text={titelModus ? t(nurHadith ? 'statisch.keineHadith' : 'statisch.keine', { begriff }) : t('keine', { begriff })}
+          />
+        )}
       </div>
     </Seitenrahmen>
   );

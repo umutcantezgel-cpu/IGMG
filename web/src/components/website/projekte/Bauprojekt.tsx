@@ -1,8 +1,7 @@
-import { Calendar, CircleCheck, Clock, Hammer, Ruler, Target, Users, type LucideIcon } from 'lucide-react';
+import { CircleCheck, Clock, Hammer, type LucideIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { Stern8 } from '@/components/website/Icons';
+import { Leitsatz } from '@/components/website/Leitsatz';
 import { textMitSprache } from '@/components/website/Text';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
@@ -10,24 +9,38 @@ import type { ProjektStatus, ProjekteInhalt } from '@/lib/validierung/seiteninha
 import { brauchtRueckfall, zahl } from './hilfen';
 
 const STATUS_STIL: Record<ProjektStatus, { Icon: LucideIcon; klasse: string }> = {
-  in_planung: { Icon: Clock, klasse: 'border-dashed border-rand bg-weiss text-tinte-2' },
-  im_bau: { Icon: Hammer, klasse: 'border-info bg-info-toenung text-info' },
-  fertiggestellt: { Icon: CircleCheck, klasse: 'border-gruen-700 bg-gruen-50 text-gruen-800' },
+  in_planung: { Icon: Clock, klasse: 'border-dashed border-tinte text-tinte' },
+  im_bau: { Icon: Hammer, klasse: 'border-tinte text-tinte' },
+  fertiggestellt: { Icon: CircleCheck, klasse: 'border-tinte bg-tinte text-weiss' },
 };
 
+/** Stand des Projekts („Fertiggestellt“) als Pille; steht einmal je Seite */
+export function StatusPille({ status, text }: { status: ProjektStatus; text: string }) {
+  const { Icon, klasse } = STATUS_STIL[status];
+  return (
+    <span className={cn('inline-flex items-center gap-2 rounded-pill border-2 px-4 py-1 text-18 font-bold', klasse)}>
+      <Icon aria-hidden className="size-5 shrink-0" />
+      {text}
+    </span>
+  );
+}
+
 /**
- * Bauprojekt (Design Projects.dc.html D:22–37). Linke Spalte: 3D-Platzhalter mit Ortsetikett unten links und
- * Statuspille unten rechts. Rechte Spalte: Kennung „Bauprojekt“, darunter der Projektname als Abschnittstitel (h2),
- * dann Beschreibung, die vier Fakten (Beginn, Fertigstellung, Kapazität, Fläche) und die Einrichtungen als Chips.
- * Die 3D-Ansicht ist eine beschriftete Fläche, kein 3D-Viewer und keine Bibliothek (Briefing).
- * Sichtabnahme Runde 2: Die Statusplakette steht auch neben der Kennung (PR-4; die im Bild ist dann nur Bild). Bei
- * „fertiggestellt“ trägt der Seitenkopf den Namen, der Abschnittstitel heißt dann „Das Projekt“. Unter lg steht der
- * Text vor dem Bild.
- * Runde 3 (PF-6): Bei „fertiggestellt“ entfällt die Plakette im Bild – der Stand steht neben der Kennung und im Kopf.
- * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Ortsetikett, Kennzahlen und
- * Einrichtungen gibt es nur mit Wert, in der Beschreibung entfallen Sätze mit Platzhalter; nichts wird ersetzt.
+ * Das Projekt (ADR 0055): links die Beschreibung als Leitsatz, rechts die Kennzahlen als große Schrift statt als Kacheln.
+ * Der Stand („Fertiggestellt“) steht einmal: im Seitenkopf (`statusImKopf`), sonst hier als Erstes (PR-4, PF-6). Bei
+ * „fertiggestellt“ trägt der Seitenkopf den Namen, der Abschnitt heißt dann „Das Projekt“. Platzhalter der Gemeinde „[…]“
+ * erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Ort, Kennzahlen und Einrichtungen gibt es nur mit Wert; nichts wird
+ * ersetzt.
  */
-export async function Bauprojekt({ inhalt, sprache }: { inhalt: ProjekteInhalt; sprache: Sprache }) {
+export async function Bauprojekt({
+  inhalt,
+  sprache,
+  statusImKopf = false,
+}: {
+  inhalt: ProjekteInhalt;
+  sprache: Sprache;
+  statusImKopf?: boolean;
+}) {
   const t = await getTranslations('projekte');
   const tAllg = await getTranslations('allgemein');
   const tStart = await getTranslations('start');
@@ -37,103 +50,54 @@ export async function Bauprojekt({ inhalt, sprache }: { inhalt: ProjekteInhalt; 
   const beschreibung = textMitSprache(p.beschreibung, sprache, { platzhalter: true });
   const einheit = textMitSprache(p.kapazitaet.einheit, sprache, { platzhalter: true });
   const einrichtungen = p.einrichtungen.map((e) => textMitSprache(e, sprache, { platzhalter: true })).filter((e) => e.text);
-  const { Icon: StatusIcon, klasse } = STATUS_STIL[p.status];
   const rueckfall = brauchtRueckfall(sprache, [p.name, p.ort, p.beschreibung, p.kapazitaet.einheit, ...p.einrichtungen]);
   const fertig = p.status === 'fertiggestellt';
-  const statusPlakette = (
-    <>
-      <StatusIcon aria-hidden className="size-4 shrink-0" />
-      {t(`status.${p.status}`)}
-    </>
-  );
-  // Kennzahlen nur mit Wert: Was die Gemeinde noch nicht genannt hat, bekommt keine Kachel
-  const fakten: { Icon: LucideIcon; label: string; wert: ReactNode }[] = [];
-  if (p.beginn !== null) fakten.push({ Icon: Calendar, label: t('bezeichnungen.beginn'), wert: String(p.beginn) });
-  if (p.fertigstellung !== null) fakten.push({ Icon: Target, label: t('bezeichnungen.fertigstellung'), wert: String(p.fertigstellung) });
+  // Kennzahlen nur mit Wert: Was die Gemeinde noch nicht genannt hat, fehlt
+  const fakten: { label: string; wert: ReactNode; einheit?: ReactNode }[] = [];
+  if (p.beginn !== null) fakten.push({ label: t('bezeichnungen.beginn'), wert: String(p.beginn) });
+  if (p.fertigstellung !== null) fakten.push({ label: t('bezeichnungen.fertigstellung'), wert: String(p.fertigstellung) });
   if (p.kapazitaet.wert !== null) {
     fakten.push({
-      Icon: Users,
       label: t('bezeichnungen.kapazitaet'),
-      wert: (
-        <>
-          {zahl(p.kapazitaet.wert, sprache)} {einheit.text ? <span lang={einheit.lang}>{einheit.text}</span> : null}
-        </>
-      ),
+      wert: zahl(p.kapazitaet.wert, sprache),
+      einheit: einheit.text ? <span lang={einheit.lang}>{einheit.text}</span> : null,
     });
   }
   if (p.flaecheM2 !== null) {
-    fakten.push({ Icon: Ruler, label: t('bezeichnungen.flaeche'), wert: `${zahl(p.flaecheM2, sprache)} ${t('einheiten.m2')}` });
+    fakten.push({ label: t('bezeichnungen.flaeche'), wert: zahl(p.flaecheM2, sprache), einheit: t('einheiten.m2') });
   }
   return (
-    <section aria-labelledby="projekt-beschreibung" className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-      <div className="relative min-h-70 min-w-0 md:min-h-115 lg:col-span-7">
-        {/* Bildfläche, bis die Gemeinde ein Foto hinterlegt; unten Platz für die Etiketten, die es gibt (bis md je eine Zeile) */}
-        <Bildplatzhalter
-          beschriftung={name.text ? t('3d.text', { name: name.text }) : t('kopf.eyebrow')}
-          className={cn(
-            'absolute inset-0 rounded-lg border border-linie md:pb-0',
-            ort.text && !fertig ? 'pb-32' : ort.text || !fertig ? 'pb-16' : null,
-          )}
-        />
-        {ort.text || !fertig ? (
-          <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2">
-            {ort.text ? (
-              <span lang={ort.lang} className="rounded-lg border border-linie bg-weiss px-3.5 py-2 text-16 leading-snug text-tinte-2">
-                {ort.text}
-              </span>
-            ) : null}
-            {fertig ? null : (
-              <span
-                aria-hidden
-                className={cn('ml-auto inline-flex items-center gap-1.5 rounded-pill border px-3 py-0.5 text-16 font-bold', klasse)}
-              >
-                {statusPlakette}
-              </span>
-            )}
-          </div>
-        ) : null}
-      </div>
-      <div className="flex min-w-0 flex-col justify-center gap-4 max-lg:order-first lg:col-span-5">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-              <Stern8 className="size-4" />
-              {t('bezeichnungen.beschreibungKennung')}
-            </span>
-            <span className={cn('inline-flex items-center gap-1.5 rounded-pill border px-3 py-0.5 text-16 font-bold', klasse)}>
-              {statusPlakette}
-            </span>
-          </div>
-          {/* Ohne Namen (noch Platzhalter) heißt der Abschnitt wie bei „fertiggestellt“: „Das Projekt“ */}
-          <h2 id="projekt-beschreibung" className="text-display-2">
-            {fertig || !name.text ? t('bezeichnungen.dasProjekt') : <span lang={name.lang}>{name.text}</span>}
-          </h2>
-        </div>
-        {beschreibung.text ? (
-          <p lang={beschreibung.lang} className="max-w-text text-18 leading-relaxed text-pretty">
-            {beschreibung.text}
+    <section
+      aria-labelledby="projekt-beschreibung"
+      className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt md:px-8 md:pt-16 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]"
+    >
+      <div className="flex min-w-0 flex-col items-start gap-6">
+        {statusImKopf && !ort.text ? null : (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-18">
+            {statusImKopf ? null : <StatusPille status={p.status} text={t(`status.${p.status}`)} />}
+            {ort.text ? <span lang={ort.lang}>{ort.text}</span> : null}
           </p>
+        )}
+        {/* Ohne Namen (noch Platzhalter) heißt der Abschnitt wie bei „fertiggestellt“: „Das Projekt“ */}
+        <h2 id="projekt-beschreibung" className="text-24 leading-tight font-bold text-balance md:text-30">
+          {fertig || !name.text ? t('bezeichnungen.dasProjekt') : <span lang={name.lang}>{name.text}</span>}
+        </h2>
+        {beschreibung.text ? (
+          <Leitsatz lang={beschreibung.lang}>{beschreibung.text}</Leitsatz>
         ) : fertig ? (
           // Beschreibung der Gemeinde noch ohne fertigen Satz: derselbe allgemeine Satz wie auf der Startseite
-          <p className="max-w-text text-18 leading-relaxed text-pretty">{tStart('moschee.text')}</p>
+          <Leitsatz>{tStart('moschee.text')}</Leitsatz>
         ) : null}
-        {rueckfall ? <p className="text-16 text-tinte-2">{tAllg('nurDeutsch')}</p> : null}
-        {fakten.length > 0 ? (
-          <dl className="grid grid-cols-2 gap-3">
-            {fakten.map((f) => (
-              <Fakt key={f.label} Icon={f.Icon} label={f.label} wert={f.wert} />
-            ))}
-          </dl>
-        ) : null}
+        {rueckfall ? <p className="text-18 text-tinte-2">{tAllg('nurDeutsch')}</p> : null}
         {einrichtungen.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <span className="text-16 font-bold text-tinte-2">{t('bezeichnungen.einrichtungen')}</span>
+          <div className="mt-4 flex flex-col gap-3">
+            <h3 className="text-24 leading-tight font-bold">{t('bezeichnungen.einrichtungen')}</h3>
             <ul className="flex flex-wrap gap-2">
               {einrichtungen.map((e, i) => (
                 <li
                   key={i}
                   lang={e.lang}
-                  className="inline-flex items-center rounded-pill border border-linie bg-sand px-3 py-1 text-16 text-tinte-2"
+                  className="inline-flex items-center rounded-pill bg-sand px-4 py-1.5 text-18 font-bold text-tinte"
                 >
                   {e.text}
                 </li>
@@ -142,21 +106,19 @@ export async function Bauprojekt({ inhalt, sprache }: { inhalt: ProjekteInhalt; 
           </div>
         ) : null}
       </div>
+      {fakten.length > 0 ? (
+        <dl className={cn('grid w-full gap-x-8 gap-y-8', fakten.length > 1 && 'grid-cols-2')}>
+          {fakten.map((f) => (
+            <div key={f.label} className="flex min-w-0 flex-col gap-2 border-t-4 border-tinte pt-4">
+              <dt className="text-18">{f.label}</dt>
+              <dd className="min-w-0 font-bold wrap-anywhere hyphens-none">
+                <span className={cn('zeit', fakten.length > 1 ? 'text-display-2' : 'text-ziffer')}>{f.wert}</span>
+                {f.einheit ? <span className="text-20 leading-tight md:text-24"> {f.einheit}</span> : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </section>
-  );
-}
-
-/**
- * Kennzahl mit Symbol (Beginn, Fertigstellung, Kapazität, Fläche): Symbol links, Bezeichnung und Wert rechts, 16 px
- * Innenabstand. Sichtabnahme Z-04, PR-1: Der Wert wächst mit der Kachel (18 bis 24 px, Container-Einheiten) und bricht
- * notfalls überall um – so läuft auf dem Telefon nichts über die Kachel hinaus. Kacheln gibt es nur für genannte Werte.
- */
-function Fakt({ Icon, label, wert }: { Icon: LucideIcon; label: string; wert: ReactNode }) {
-  return (
-    <div className="@container grid raster-symbol content-start items-start gap-x-3 gap-y-0.5 rounded-lg bg-sand p-4">
-      <Icon aria-hidden className="row-span-2 mt-0.5 size-6 shrink-0 text-gruen-700" />
-      <dt className="text-16 leading-snug text-tinte-2">{label}</dt>
-      <dd className="min-w-0 kennzahl-fliessend leading-tight font-bold wrap-anywhere hyphens-none">{wert}</dd>
-    </div>
   );
 }

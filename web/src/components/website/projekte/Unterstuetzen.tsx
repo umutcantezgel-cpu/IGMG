@@ -1,4 +1,4 @@
-import { Heart, Users } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
@@ -8,10 +8,8 @@ import { brauchtRueckfall } from './hilfen';
 import { Spenden } from './Spenden';
 
 /**
- * Unterstützen (Design Projects.dc.html D:65–70, H-F01): hell (gruen-50 mit gruen-700-Band), direkt vor dem Fuß. Der Aufruf
- * mit Dank und zwei Knöpfen – „Kontakt aufnehmen“ führt zu /kontakt, „Jetzt spenden“ springt zur Bankverbindung. Auf dem
- * Telefon und Tablet steht der Aufruf auf dem Papier, die Spendenkarte liegt frei darunter (H-C05). Ab lg liegen Aufruf und
- * Spendenkarte nebeneinander auf einer hellen Fläche; die Spendenkarte ist weiß mit Rand und Schatten.
+ * Unterstützen (ADR 0055): Goldglasur über die ganze Breite, direkt vor dem Seitenabschluss. Links der Aufruf riesig mit
+ * zwei Wegen, rechts Spendenstand und Bankverbindung ohne Kasten.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht: Sätze mit Platzhalter entfallen, ein fehlender Titel fällt auf die
  * feste Überschrift zurück. Steht noch keine Bankverbindung auf dieser Seite, führt „Jetzt spenden“ zur Seite „Spenden“.
  */
@@ -25,36 +23,37 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
   const hatBankverbindung = textMitSprache(inhalt.spende.bankverbindung, sprache, { platzhalter: true }).text !== '';
   const rueckfall = brauchtRueckfall(sprache, [u.titel, u.text, u.dank]);
   return (
-    <section aria-labelledby="unterstuetzen-titel" className="flex flex-col lg:overflow-hidden lg:rounded-lg lg:bg-gruen-50">
-      <div aria-hidden className="h-1.5 bg-gruen-700 max-lg:hidden" />
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12 lg:p-12">
-        <div className="flex flex-col overflow-hidden rounded-lg bg-gruen-50 lg:overflow-visible lg:rounded-none lg:bg-transparent">
-          <div aria-hidden className="h-1.5 bg-gruen-700 lg:hidden" />
-          <div className="flex flex-col gap-4 p-6 md:p-12 lg:p-0">
-            <h2 id="unterstuetzen-titel" lang={titelFeld.text ? titelFeld.lang : undefined} className="text-display-2">
-              {titel}
-            </h2>
-            {rueckfall ? <p className="text-16 text-tinte-2">{tAllg('nurDeutsch')}</p> : null}
-            <Text feld={u.text} sprache={sprache} als="p" className="max-w-(--container-text) text-pretty" platzhalter />
-            <Text feld={u.dank} sprache={sprache} als="p" className="max-w-(--container-text) text-pretty text-tinte-2" platzhalter />
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/kontakt"
-                aria-label={t('linkKontext', { sichtbar: t('unterstuetzen.knopf'), titel })}
-                className="inline-flex min-h-12 w-full druck items-center justify-center gap-2 rounded-lg bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:w-auto"
-              >
-                <Users aria-hidden className="size-5 shrink-0" />
-                {t('unterstuetzen.knopf')}
-              </Link>
-              <Link
-                href={hatBankverbindung ? { pathname: '/projekte', hash: 'spendenkonto' } : '/spenden'}
-                aria-label={t('linkKontext', { sichtbar: t('spenden.jetzt'), titel: spendenTitel })}
-                className="inline-flex min-h-12 w-full druck items-center justify-center gap-2 rounded-lg border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 sm:w-auto"
-              >
-                <Heart aria-hidden className="size-5 shrink-0" />
-                {t('spenden.jetzt')}
-              </Link>
-            </div>
+    <section aria-labelledby="unterstuetzen-titel" className="bg-gold text-tinte">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex min-w-0 flex-col items-start gap-6">
+          <h2 id="unterstuetzen-titel" lang={titelFeld.text ? titelFeld.lang : undefined} className="text-display-1 font-bold text-balance">
+            {titel}
+          </h2>
+          {rueckfall ? <p className="text-18">{tAllg('nurDeutsch')}</p> : null}
+          <Text
+            feld={u.text}
+            sprache={sprache}
+            als="p"
+            className="max-w-text text-24 leading-snug text-pretty md:text-30 md:leading-snug"
+            platzhalter
+          />
+          <Text feld={u.dank} sprache={sprache} als="p" className="max-w-text text-20 leading-einleitung text-pretty" platzhalter />
+          <div className="mt-2 flex w-full flex-wrap gap-3">
+            <Link
+              href={hatBankverbindung ? { pathname: '/projekte', hash: 'spendenkonto' } : '/spenden'}
+              aria-label={t('linkKontext', { sichtbar: t('spenden.jetzt'), titel: spendenTitel })}
+              className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss sm:w-auto"
+            >
+              <Heart aria-hidden className="size-6 shrink-0" />
+              {t('spenden.jetzt')}
+            </Link>
+            <Link
+              href="/kontakt"
+              aria-label={t('linkKontext', { sichtbar: t('unterstuetzen.knopf'), titel })}
+              className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill border-2 border-tinte px-7 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-weiss/40 hover:text-tinte sm:w-auto"
+            >
+              {t('unterstuetzen.knopf')}
+            </Link>
           </div>
         </div>
         <Spenden inhalt={inhalt} sprache={sprache} />

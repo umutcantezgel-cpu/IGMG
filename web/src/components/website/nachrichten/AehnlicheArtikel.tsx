@@ -1,24 +1,26 @@
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
-import { NewsCard } from '../NewsCard';
+import { NachrichtZeile } from './Aufmacher';
 
 /**
- * Ähnliche Artikel (design/NewsDetails.dc.html, Seitenspalte): Abschnitt ohne Kasten mit kompakten Karten (NewsCard).
+ * Ähnliche Artikel (ADR 0055): vollbreiter Schlussabschnitt mit den Zeilen aus dem Nachrichtenregister.
  * Die Auswahl kommt aus ladeAehnlicheNachrichten (gleiche Kategorie, neueste zuerst).
  */
 export function AehnlicheArtikel({ titel, artikel, sprache }: { titel: string; artikel: NachrichtDaten[]; sprache: Sprache }) {
   return (
-    <section aria-labelledby="nd-aehnlich" className="flex flex-col gap-4">
-      <h2 id="nd-aehnlich" className="text-24">
-        {titel}
-      </h2>
-      <ul className="grid gap-4">
-        {artikel.map((a) => (
-          <li key={a.id}>
-            <NewsCard n={a} sprache={sprache} variante="kompakt" bild={a.bild} />
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="nd-aehnlich" className="bg-sand">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
+        <h2 id="nd-aehnlich" className="self-start text-display-2 font-bold text-balance lg:sticky lg:top-28">
+          {titel}
+        </h2>
+        <ul className="border-b-2 border-tinte">
+          {artikel.map((a) => (
+            <li key={a.id}>
+              <NachrichtZeile n={a} sprache={sprache} mitJahr />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

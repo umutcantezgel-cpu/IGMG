@@ -29,6 +29,10 @@
         "keine": "Kein Titel enthält „{begriff}“. Die Suche im ganzen Text kommt hinzu, sobald die Datenbank der Gemeinde verbunden ist.",
         "keineHadith": "Für „{begriff}“ gibt es hier keinen Hadith. Hadithe finden Sie hier über ihre Nummer, z. B. „Bukhari 1“ oder „402.2“.",
         "nichtVerfuegbar": "Die Suche ist hier noch nicht verfügbar. Sie kommt hinzu, sobald die Datenbank der Gemeinde verbunden ist."
+      },
+      "moechte": {
+        "quran": "im Koran lesen",
+        "veranstaltungen": "sehen, was als Nächstes stattfindet"
       }
     }
   },
@@ -62,6 +66,10 @@
         "keine": "„{begriff}“ hiçbir başlıkta geçmiyor. Tam metin araması, cemaatin veri tabanı bağlandığında eklenecektir.",
         "keineHadith": "„{begriff}“ için burada hadis yok. Hadisleri burada numarasıyla bulabilirsiniz, örneğin „Buhari 1“ ya da „402.2“.",
         "nichtVerfuegbar": "Arama burada henüz kullanılamıyor. Cemaatin veri tabanı bağlandığında eklenecektir."
+      },
+      "moechte": {
+        "quran": "Kur’an okumak istiyorum",
+        "veranstaltungen": "Yaklaşan etkinlikleri görmek istiyorum"
       }
     }
   },
@@ -95,6 +103,10 @@
         "keine": "No title contains “{begriff}”. Full-text search will be added once the community’s database is connected.",
         "keineHadith": "There is no hadith for “{begriff}” here. You can find hadiths here by their number, e.g. “Bukhari 1” or “402.2”.",
         "nichtVerfuegbar": "Search is not available here yet. It will be added once the community’s database is connected."
+      },
+      "moechte": {
+        "quran": "read the Quran",
+        "veranstaltungen": "see what is coming up"
       }
     }
   }

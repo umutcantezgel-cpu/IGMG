@@ -1,6 +1,6 @@
-import { ChevronDown } from 'lucide-react';
+import { CalendarPlus, ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Stern8 } from '@/components/website/Icons';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import type { Locale } from '@/i18n/routing';
 import { basisUrl } from '@/lib/seo/metadaten';
 
@@ -16,55 +16,64 @@ export function webcalAdresse(pfad: string): string {
 }
 
 const KNOPF =
-  'inline-flex min-h-12 items-center justify-center rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss druck';
 
-const TEXTLINK = 'inline-flex min-h-12 items-center font-bold text-gruen-700 underline underline-offset-4';
+const TEXTLINK =
+  'inline-flex min-h-12 items-center text-20 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-tinte hover:decoration-4';
 
 /**
- * Kalender-Abo am Ende der Veranstaltungsliste (K-19): ruhige Karte mit Achtstern als Kennung, Titel, einem Satz und
- * zwei Handlungen. „Abonnieren“ ist der primäre Knopf (webcal-Adresse), „Datei laden“ lädt dieselben Termine als
- * .ics. Ab lg steht der Text links, die Handlungen rechts. Die Hilfe für Apple, Google und Outlook klappt auf (B-03);
- * ein Pfeil zeigt den Zustand, die https-Adresse steht darin zum Kopieren. Reine Server-Komponente.
+ * Kalender-Abo am Ende der Veranstaltungsliste (K-19): der farbige Bruch der Seite – vollbreite Goldglasur, Titel groß,
+ * ein Satz und zwei Handlungen. „Abonnieren“ ist der primäre Knopf (webcal-Adresse), „Datei laden“ lädt dieselben Termine
+ * als .ics. Die Hilfe für Apple, Google und Outlook klappt auf (B-03); ein Pfeil zeigt den Zustand, die https-Adresse
+ * steht darin zum Kopieren. Reine Server-Komponente.
  */
 export async function KalenderAbo({ sprache }: { sprache: Locale }) {
   const t = await getTranslations('veranstaltungen');
   const pfad = `/api/ical/${sprache}/veranstaltungen`;
   return (
-    <section
-      aria-labelledby="kalender-abo"
-      className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-6 md:p-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-12"
-    >
-      <div className="flex flex-col gap-2">
-        <h2 id="kalender-abo" className="flex items-start gap-2.5 font-text text-20 leading-snug font-bold tracking-normal">
-          {/* Rubrik einer Begleitkarte in fetter Sans (L-E13) */}
-          <Stern8 className="mt-1.5 size-4 shrink-0 text-tinte-2" />
-          {t('aboTitel')}
-        </h2>
-        <p className="max-w-text text-16 text-tinte-2">{t('aboText')}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:justify-end">
-        <a href={webcalAdresse(pfad)} className={KNOPF}>
-          {t('aboAbonnieren')}
-        </a>
-        <a href={pfad} download={DATEI} className={TEXTLINK}>
-          {t('aboDatei')}
-        </a>
-      </div>
-      <details className="group border-t border-linie pt-4 lg:col-span-2">
-        <summary className={`${TEXTLINK} cursor-pointer list-none gap-2`}>
-          <ChevronDown aria-hidden className="size-5 shrink-0 group-open:rotate-180" />
-          {t('aboHilfe')}
-        </summary>
-        <div className="tritt-auf mt-3 flex max-w-text flex-col gap-3 text-16 text-tinte-2">
-          <ul className="flex flex-col gap-2">
-            {t.rich('aboHilfeText', {
-              zeile: (c) => <li>{c}</li>,
-              strong: (c) => <strong className="text-tinte">{c}</strong>,
-            })}
-          </ul>
-          <code className="block rounded-md bg-sand px-3 py-2 break-all select-all">{`${basisUrl()}${pfad}`}</code>
+    <section aria-labelledby="kalender-abo" className="relative isolate overflow-clip bg-gold text-tinte">
+      <Gitter
+        art="zwoelf"
+        groesse={280}
+        winkel={65}
+        strich={1.8}
+        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold-tief opacity-45"
+      />
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex flex-col gap-5">
+          <h2 id="kalender-abo" className="text-display-2 font-bold text-balance">
+            {t('aboTitel')}
+          </h2>
+          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('aboText')}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <a href={webcalAdresse(pfad)} className={KNOPF}>
+              <CalendarPlus aria-hidden className="size-6" />
+              {t('aboAbonnieren')}
+            </a>
+            <a href={pfad} download={DATEI} className={TEXTLINK}>
+              {t('aboDatei')}
+            </a>
+          </div>
         </div>
-      </details>
+        <details className="group self-end border-t-2 border-tinte pt-2 lg:col-start-1">
+          <summary className={`${TEXTLINK} cursor-pointer list-none gap-3`}>
+            <ChevronDown
+              aria-hidden
+              className="size-6 shrink-0 group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-geste)"
+            />
+            {t('aboHilfe')}
+          </summary>
+          <div className="tritt-auf mt-3 flex max-w-text flex-col gap-4 text-18">
+            <ul className="flex flex-col gap-3">
+              {t.rich('aboHilfeText', {
+                zeile: (c) => <li>{c}</li>,
+                strong: (c) => <strong>{c}</strong>,
+              })}
+            </ul>
+            <code className="block rounded-md bg-papier px-4 py-3 text-16 break-all select-all">{`${basisUrl()}${pfad}`}</code>
+          </div>
+        </details>
+      </div>
     </section>
   );
 }

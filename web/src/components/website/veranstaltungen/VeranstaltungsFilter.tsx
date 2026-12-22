@@ -6,13 +6,13 @@ import { klassen } from '@/lib/klassen';
 import { Leerzustand } from './Leerzustand';
 
 /**
- * Kategorie-Filter der Veranstaltungsliste (Events.dc.html): blendet Karten per data-Attribut aus –
- * die Liste bleibt statisch gerendert, nur die Auswahl läuft im Browser. Leerzustand bei 0 Treffern.
- * Rechts der Chips steht die Trefferzahl des aktiven Filters als Live-Region (aria-live).
- * Unter „Alle“ zeigt `kinder` die Startform mit Aufmacher, für eine Kategorie `kinderGefiltert` (einheitliches Raster).
+ * Kategorie-Filter der Veranstaltungsliste: Die Listen kommen fertig vom Server, nur die Auswahl läuft im Browser.
+ * Unter „Alle“ zeigt `kinder` den nächsten Termin groß und danach das Register, für eine Kategorie `kinderGefiltert` ihr
+ * eigenes Register nach Monaten. Leerzustand bei 0 Treffern; die Trefferzahl des aktiven Filters ist eine Live-Region.
  * Der neue Inhalt blendet nach einem Wechsel ein (B-04); beim ersten Laden steht er sofort da.
  */
 export function VeranstaltungsFilter({
+  kopf,
   kategorien,
   zaehler,
   zaehlTexte,
@@ -20,15 +20,17 @@ export function VeranstaltungsFilter({
   kinder,
   kinderGefiltert,
 }: {
+  /** Überschrift über den Knöpfen */
+  kopf?: ReactNode;
   kategorien: { schluessel: string; label: string }[];
   zaehler: Record<string, number>;
   /** Trefferzahl je Filter („Alle“ und jede Kategorie), vom Server übersetzt, z. B. „5 Veranstaltungen“. */
   zaehlTexte: Record<string, string>;
   texte: { gruppe: string; alle: string; leerTitel: string; leerText: string; keineTermine: string };
-  /** Liste unter „Alle“: Aufmacher und Rest. */
+  /** Unter „Alle“: nächster Termin und Register. */
   kinder: ReactNode;
-  /** Liste für eine einzelne Kategorie; fehlt sie, gilt `kinder`. */
-  kinderGefiltert?: ReactNode;
+  /** Register je Kategorie */
+  kinderGefiltert: Record<string, ReactNode>;
 }) {
   const [filter, setFilter] = useState('alle');
   const [gewechselt, setGewechselt] = useState(false);
@@ -51,8 +53,8 @@ export function VeranstaltungsFilter({
         aria-pressed={an}
         onClick={() => waehle(schluessel)}
         className={klassen(
-          'inline-flex min-h-12 druck cursor-pointer items-center gap-1.5 rounded-pill px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
-          an ? 'border-2 border-gruen-700 bg-gruen-700 text-weiss' : 'border border-rand bg-weiss text-tinte hover:bg-gruen-50',
+          'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
+          an ? 'bg-tinte text-weiss' : 'text-tinte hover:bg-sand',
         )}
       >
         <span>{label}</span>
@@ -77,7 +79,7 @@ export function VeranstaltungsFilter({
               alleKnopf.current?.focus();
               waehle('alle');
             }}
-            className="inline-flex min-h-12 druck cursor-pointer items-center rounded-md bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+            className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950"
           >
             {texte.alle}
           </button>
@@ -86,15 +88,18 @@ export function VeranstaltungsFilter({
     );
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="group" aria-label={texte.gruppe} className="flex flex-wrap gap-2">
-          {chip('alle', texte.alle)}
-          {kategorien.map((k) => chip(k.schluessel, k.label))}
+    <div className="flex flex-col gap-8 md:gap-12">
+      <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-6 px-4 md:px-8">
+        {kopf}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div role="group" aria-label={texte.gruppe} className="flex flex-wrap gap-2">
+            {chip('alle', texte.alle)}
+            {kategorien.map((k) => chip(k.schluessel, k.label))}
+          </div>
+          <p aria-live="polite" className="text-18 text-tinte-2">
+            {zaehlTexte[filter]}
+          </p>
         </div>
-        <p aria-live="polite" className="text-16 text-tinte-2">
-          {zaehlTexte[filter]}
-        </p>
       </div>
       <div
         key={filter}
@@ -102,7 +107,15 @@ export function VeranstaltungsFilter({
         className={gewechselt ? 'blendet-ein' : undefined}
         style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
       >
-        {treffer > 0 ? (filter === 'alle' ? kinder : (kinderGefiltert ?? kinder)) : leer}
+        {treffer > 0 ? (
+          filter === 'alle' ? (
+            kinder
+          ) : (
+            (kinderGefiltert[filter] ?? kinder)
+          )
+        ) : (
+          <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">{leer}</div>
+        )}
       </div>
     </div>
   );

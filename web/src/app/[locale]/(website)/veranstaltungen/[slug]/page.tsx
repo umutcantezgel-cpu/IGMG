@@ -1,18 +1,15 @@
 import {
   ArrowLeft,
-  Calendar,
+  ArrowRight,
   CalendarPlus,
   Check,
   CircleAlert,
   CircleCheck,
   CircleMinus,
-  Clock,
   Mail,
-  MapPin,
   Phone,
   User,
   UserRound,
-  Users,
 } from 'lucide-react';
 import type { JSONContent } from '@tiptap/core';
 import { Bild } from '@/components/website/Bild';
@@ -21,24 +18,26 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { terminDatum, uhrzeitText } from '@/components/website/EventCard';
-import { Stern8 } from '@/components/website/Icons';
-import { MedienBild, SIZES_KOPF } from '@/components/website/MedienBild';
+import { terminRhythmus, uhrzeitText } from '@/components/website/veranstaltungen/terminText';
+import { Leitsatz } from '@/components/website/Leitsatz';
+import { MedienBild } from '@/components/website/MedienBild';
 import { LOGOS } from '@/components/website/navigation';
-import { PageHeader } from '@/components/website/PageHeader';
+import { DetailKopf } from '@/components/website/nachrichten/DetailKopf';
+import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { RichText } from '@/components/website/RichText';
 import { JsonLd } from '@/components/website/JsonLd';
 import { morphStil } from '@/components/website/morph';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Text, textMitSprache } from '@/components/website/Text';
+import { textMitSprache } from '@/components/website/Text';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFormular';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
+import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { ohneLaufzeitDatenbank } from '@/lib/db/verfuegbar';
-import { datumLang } from '@/lib/i18n/format';
+import { uhrzeitNackt } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 import { ohnePlatzhalterImDokument } from '@/lib/inhalt/tiptap';
@@ -48,7 +47,13 @@ import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
 import { meldeAn } from '@/server/actions/formulare/veranstaltungsanmeldung';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
-import { ladeAnmeldezahl, ladeVeranstaltung, ladeVeranstaltungsSlugs, type VeranstaltungsDetail } from '@/server/queries/veranstaltungen';
+import {
+  ladeAnmeldezahl,
+  ladeVeranstaltung,
+  ladeVeranstaltungen,
+  ladeVeranstaltungsSlugs,
+  type VeranstaltungsDetail,
+} from '@/server/queries/veranstaltungen';
 
 export const ensureStatic = 'navigation';
 
@@ -74,16 +79,19 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/veransta
   });
 }
 
+const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
+
+/** So viele andere Termine stehen am Ende der Seite */
+const WEITERE = 3;
+
 type Status = 'offen' | 'ausgebucht' | 'vergangen' | null;
 const STATUS_STIL = {
-  offen: { klasse: 'bg-gruen-50 text-gruen-800', Icon: CircleCheck },
-  ausgebucht: { klasse: 'bg-fehler-toenung text-fehler', Icon: CircleAlert },
-  vergangen: { klasse: 'border border-linie bg-weiss text-tinte-2', Icon: CircleMinus },
+  offen: { klasse: 'bg-tinte text-weiss', Icon: CircleCheck },
+  ausgebucht: { klasse: 'bg-fehler text-weiss', Icon: CircleAlert },
+  vergangen: { klasse: 'border-2 border-tinte text-tinte', Icon: CircleMinus },
 } as const;
-/** Kategorie-Abzeichen sandfarben wie in EventCard (H-C01): Kategorien bleiben neutral, nur „Wichtig“ trägt Farbe. */
-const KATEGORIE_TOENUNG = 'border border-linie bg-sand text-tinte-2';
-/** Organisationsfarben: Rahmen des Logos (PageHeader leitet daraus das Band unter dem Kopf ab) und Text der Kennung. */
-const ORG_AKZENT = { at: 'border-org-at', kt: 'border-org-kt', gt: 'border-org-gt', kgt: 'border-org-kgt' } as const;
+/** Glasur der Eckdaten in der Farbe der Organisation (weiße Schrift ≥ 5:1), wie die Felder im Wochenteppich */
+const GLASUR = { at: 'bg-org-at-text', kt: 'bg-org-kt', gt: 'bg-org-gt-text', kgt: 'bg-org-kgt' } as const;
 const ORG_TEXT = { at: 'text-org-at-text', kt: 'text-org-kt-text', gt: 'text-org-gt-text', kgt: 'text-org-kgt-text' } as const;
 
 function statusVon(v: VeranstaltungsDetail, angemeldet: number): Status {
@@ -105,14 +113,17 @@ function initialen(name: string): string | null {
 }
 
 const knopfPrimaer =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte druck';
+const knopfAufFarbe =
+  'inline-flex min-h-14 items-center justify-center gap-2.5 rounded-pill border-2 border-weiss px-5 text-18 font-bold text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte druck';
 const knopfRahmen =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 druck';
+  'inline-flex min-h-14 items-center justify-center gap-2.5 rounded-pill border-2 border-tinte px-5 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte druck';
 
 /**
- * Veranstaltungsdetails (design/EventDetails.dc.html, Blatt S05). Kopf im Seitenkopf-Muster: Rückweg, Organisation,
- * Titel, Status, Fakten und Aktionen; darunter Inhalt ohne Kästen, Anmeldung als einzige Karte. URL-Daten nur innerhalb
- * von Suspense lesen (keeping-pages-static, Schritt 3); mit ensureStatic 'navigation' wartet die erste Anfrage auf die ganze Seite.
+ * Veranstaltungsdetails (ADR 0055). Kopf mit der Fliese aus der Liste und überlappendem Titel; darunter die Eckdaten riesig
+ * auf der Glasur der Organisation über die ganze Breite (Tag, Uhrzeit, Ort und was man damit tun kann), dann der Text mit
+ * großem erstem Absatz und daneben die Anmeldung; zum Schluss die nächsten anderen Termine.
+ * URL-Daten nur innerhalb von Suspense lesen (keeping-pages-static, Schritt 3); mit ensureStatic 'navigation' wartet die erste Anfrage auf die ganze Seite.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Anschrift, Namen und Telefonnummer
  * entfallen samt ihrer Zeile, in Texten die Sätze damit; ohne Namen steht die Organisation als Veranstalter.
  */
@@ -129,22 +140,25 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);
   if (!v) notFound();
-  const [t, tk, tp, tf, kontaktSeite, angemeldet] = await Promise.all([
+  const [t, tk, tp, tf, tv, kontaktSeite, alle, angemeldet] = await Promise.all([
     getTranslations('veranstaltung'),
     getTranslations('karten'),
     getTranslations('kopf'),
     getTranslations('formulare'),
+    getTranslations('veranstaltungen'),
     ladeSeiteninhalt('kontakt'),
+    ladeVeranstaltungen(),
     v.anmeldungAktiv ? ladeAnmeldezahl(v.id) : Promise.resolve(0),
   ]);
+  // Zum Schluss die nächsten anderen Termine, chronologisch
+  const weitere = alle.filter((a) => !a.vergangen && a.id !== v.id).slice(0, WEITERE);
   const titel = textMitSprache(v.titel, sprache);
   const status = statusVon(v, angemeldet);
   const StatusIcon = status ? STATUS_STIL[status].Icon : null;
   const beginn = new Date(v.beginn);
-  const datum = await terminDatum(v, sprache);
+  const ort = textMitSprache(v.ort, sprache, { platzhalter: true });
   // Hinweis „ganztägig“, sobald der Schlüssel in den Sprachdateien steht (Bedarf: karten.ganztaegig)
   const zeit = uhrzeitText(v, sprache, tk.has('ganztaegig') ? tk('ganztaegig') : null);
-  const wiederkehrend = v.wiederholung.art !== 'einmalig';
   const quote = v.plaetze ? Math.min(100, Math.round((angemeldet / v.plaetze) * 100)) : null;
   const verfuegbar = v.plaetze !== null ? Math.max(0, v.plaetze - angemeldet) : null;
   const orgName = v.organisation ? tk(`orgName_${v.organisation}`) : null;
@@ -156,6 +170,8 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const beschreibungDoc =
     v.beschreibung && beschreibungSprache ? ohnePlatzhalterImDokument(v.beschreibung[beschreibungSprache] as JSONContent) : null;
   const beschreibung = beschreibungDoc?.content?.length ? beschreibungDoc : null;
+  // Ohne Beschreibung trägt der Kurztext aus der Liste den Abschnitt
+  const kurz = textMitSprache(v.kurztext, sprache, ohne);
   const schlagwoerter = v.schlagwoerter.map((s) => textMitSprache(s, sprache, ohne)).filter((s) => s.text);
   const programm = v.programm.map((p) => ({ zeit: p.zeit, ...textMitSprache(p.text, sprache, ohne) })).filter((p) => p.text);
   const hinweise = v.hinweise.map((h) => textMitSprache(h, sprache, ohne)).filter((h) => h.text);
@@ -169,18 +185,21 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const kontaktDa = Boolean(kontakt.name || kontakt.telefon || kontakt.email);
   const telefonZiel = telefonHref(kontakt.telefon);
 
-  // Fakt der Faktenzeile: Icon und Beschriftung, ohne eigene Fläche; ab lg durch Trennlinien getrennt
-  const fakt = (Icon: typeof Calendar, label: string, inhalt: React.ReactNode) => (
-    <div className="flex gap-3 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-      <dt className="flex pt-0.5 text-gruen-700">
-        <Icon aria-hidden className="size-5" />
-        <span className="sr-only">{label}</span>
-      </dt>
-      <dd className="flex min-w-0 flex-1 flex-col leading-snug">
-        <span aria-hidden className="text-16 text-tinte-2">
-          {label}
-        </span>
-        {inhalt}
+  // Erster Absatz groß, der Rest als Lesetext
+  const { erster, rest } = beschreibung ? teileErstenAbsatz(beschreibung) : { erster: null, rest: null };
+  const beschreibungLang = beschreibungSprache !== sprache ? 'de' : undefined;
+  const rhythmus = await terminRhythmus(v, sprache);
+  const teil = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(LOCALE[sprache], { timeZone: 'Europe/Berlin', ...o }).format(beginn);
+
+  const glasur = v.organisation ? GLASUR[v.organisation] : 'bg-gruen-950';
+  // Eckdatum: kleine Bezeichnung, darunter die Angabe groß; alle großen Angaben stehen auf einer Linie
+  const fakt = (label: string, gross: React.ReactNode, dazu?: React.ReactNode) => (
+    <div className="flex min-w-0 flex-col gap-3">
+      <dt className="text-18">{label}</dt>
+      <dd className="flex min-w-0 flex-col gap-3">
+        <strong className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-bold md:min-h-24">{gross}</strong>
+        {dazu}
       </dd>
     </div>
   );
@@ -206,42 +225,44 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           veranstalter: v.organisation && orgName ? orgName : ORGANISATION,
         })}
       />
-      <PageHeader
+      <DetailKopf
         oben={
           <Link
             href="/veranstaltungen"
-            className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4"
+            className="inline-flex min-h-12 items-center gap-2 font-bold text-licht-text underline decoration-2 underline-offset-4 hover:text-licht-text"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueckListe')}
           </Link>
         }
-        akzent={v.organisation ? ORG_AKZENT[v.organisation] : undefined}
-        kennung={orgName ?? tk(`kat_${v.kategorie}`)}
-        // Mit Organisation steht das Logo (20 px) vor der Kennung; ohne Organisation bleibt der Achtstern
-        kennungZeichen={
-          v.organisation ? (
-            <Bild src={LOGOS[v.organisation]} alt="" width={40} height={40} className="size-5 shrink-0 rounded-sm border border-linie" />
-          ) : undefined
+        kennung={
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
+            {v.organisation && orgName ? (
+              <span className={cn('inline-flex items-center gap-2.5', ORG_TEXT[v.organisation])}>
+                <Bild src={LOGOS[v.organisation]} alt="" width={40} height={40} className="size-7 shrink-0 rounded-sm" />
+                {orgName}
+              </span>
+            ) : null}
+            <span>{tk(`kat_${v.kategorie}`)}</span>
+            {status && StatusIcon ? (
+              <span className={cn('inline-flex items-center gap-1.5 rounded-pill px-4 py-1', STATUS_STIL[status].klasse)}>
+                <StatusIcon aria-hidden className="size-5" />
+                {t(status)}
+              </span>
+            ) : null}
+          </p>
         }
-        kennungFarbe={v.organisation ? ORG_TEXT[v.organisation] : undefined}
-        // Kopfbild (H-C02): ab lg ein Platzhalter, wenn kein Bild gepflegt ist; die Fläche trägt den Übergangsnamen
-        bildAbLg={!v.bild}
+        // Die Fläche trägt den Übergangsnamen: Fliese und Foto wandern aus der Liste hierher
         bild={
-          <div style={morphStil(`v-${v.slug}-bild`)}>
+          <div className="size-full" style={morphStil(`v-${v.slug}-bild`)}>
             {v.bild ? (
-              <MedienBild
-                bild={v.bild}
-                sprache={sprache}
-                sizes={SIZES_KOPF}
-                className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
-              />
+              <MedienBild bild={v.bild} sprache={sprache} sizes="(min-width: 1024px) 67vw, 100vw" vorladen className="size-full" />
             ) : (
               <Bildplatzhalter
                 beschriftung={`${tk('foto')}: ${titel.text}`}
                 kennung={v.slug}
                 ton={v.organisation === 'at' ? 'gruen' : (v.organisation ?? undefined)}
-                className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
+                className="size-full"
               />
             )}
           </div>
@@ -250,95 +271,106 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
         titelId="ev-titel"
         titelLang={titel.lang}
         titelStil={morphStil(`v-${v.slug}-titel`, 'text')}
-        kinder={
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Ohne Organisation steht die Kategorie schon als Kennung über dem Titel: keine zweite Pille */}
-              {v.organisation ? (
-                <span
-                  className={cn('inline-flex items-center rounded-pill px-3 py-0.5 text-16 leading-normal font-bold', KATEGORIE_TOENUNG)}
-                >
-                  {tk(`kat_${v.kategorie}`)}
+      />
+
+      <div className={cn('mt-6 text-weiss md:mt-10', glasur)}>
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-10 md:gap-10 md:px-8 md:py-14">
+          <dl className="grid gap-x-10 gap-y-9 md:grid-cols-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,4fr)]">
+            {fakt(
+              t('datum'),
+              <>
+                <span className="zeit text-ziffer">{teil({ day: 'numeric' })}</span>{' '}
+                <span className="flex flex-col text-24 leading-tight md:text-30">
+                  <span>{teil({ month: 'long' })}</span>{' '}
+                  <span className="text-20 leading-snug md:text-24">{teil({ weekday: 'long' })}</span>
                 </span>
-              ) : null}
-              {status && StatusIcon ? (
-                <span
-                  className={cn('inline-flex items-center gap-1.5 rounded-pill px-3 py-0.5 text-16 font-bold', STATUS_STIL[status].klasse)}
-                >
-                  <StatusIcon aria-hidden className="size-4" />
-                  {t(status)}
+              </>,
+              // Bei Serien steht der nächste Tag groß, der Rhythmus darunter
+              <span className="text-20 leading-snug">{rhythmus ?? teil({ year: 'numeric' })}</span>,
+            )}
+            {zeit
+              ? fakt(
+                  t('uhrzeit'),
+                  v.ganztaegig ? (
+                    <span className="zeit text-display-2">{zeit}</span>
+                  ) : (
+                    <span className="flex flex-wrap items-baseline zeit">
+                      <span className="text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
+                      <span className="text-24 whitespace-nowrap md:text-30">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
+                    </span>
+                  ),
+                )
+              : null}
+            {fakt(
+              t('ort'),
+              ort.text ? (
+                <span lang={ort.lang} className="min-w-0 font-display text-36 leading-tight text-balance wrap-break-word hyphens-auto">
+                  {ort.text}
                 </span>
-              ) : null}
-            </div>
-            <dl className="grid grid-cols-1 gap-y-4 md:grid-cols-2 md:gap-x-6 lg:auto-cols-auto lg:grid-flow-col lg:grid-cols-none lg:gap-x-0 lg:divide-x lg:divide-linie">
-              {fakt(
-                Calendar,
-                t('datum'),
-                <>
-                  <strong className="whitespace-nowrap">{datum}</strong>
-                  {wiederkehrend && !v.vergangen ? (
-                    <span className="text-16 lg:w-0 lg:min-w-full">{t('naechster', { datum: datumLang(beginn, sprache) })}</span>
-                  ) : null}
-                </>,
-              )}
-              {zeit ? fakt(Clock, t('uhrzeit'), <strong className="whitespace-nowrap">{zeit}</strong>) : null}
-              {fakt(
-                MapPin,
-                t('ort'),
-                <>
-                  <Text feld={v.ort} sprache={sprache} als="strong" platzhalter />
-                  {anschrift ? <span className="text-16 lg:w-0 lg:min-w-full">{anschrift}</span> : null}
-                  <Link
-                    href={{ pathname: '/kontakt', hash: 'karte' }}
-                    className="inline-flex min-h-12 items-center gap-1.5 font-bold text-gruen-700 underline underline-offset-4 lg:whitespace-nowrap"
-                  >
-                    {t('routeAnzeigen')}
-                  </Link>
-                </>,
-              )}
-              {zielgruppe.text ? fakt(Users, tk('zielgruppe'), <strong lang={zielgruppe.lang}>{zielgruppe.text}</strong>) : null}
-            </dl>
+              ) : (
+                <span className="font-display text-36 leading-tight text-balance">{anschrift ?? 'IGMG Wetzlar'}</span>
+              ),
+              <>
+                {ort.text && anschrift ? <span className="text-20 leading-snug">{anschrift}</span> : null}
+                <Link
+                  href={{ pathname: '/kontakt', hash: 'karte' }}
+                  className="-my-2 inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-weiss underline decoration-2 underline-offset-6 outline-weiss hover:text-weiss hover:decoration-4"
+                >
+                  {t('routeAnzeigen')}
+                  <ArrowRight aria-hidden className="size-5" />
+                </Link>
+              </>,
+            )}
+          </dl>
+          <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t-2 border-weiss pt-6 md:pt-8">
+            {zielgruppe.text ? (
+              <p className="flex flex-wrap items-baseline gap-x-4 text-18">
+                {tk('zielgruppe')}{' '}
+                <strong lang={zielgruppe.lang} className="font-display text-24 leading-tight font-bold md:text-30">
+                  {zielgruppe.text}
+                </strong>
+              </p>
+            ) : null}
             <div className="flex flex-wrap items-center gap-3">
               {anmeldbar ? (
                 <a href="#anmeldung" className={knopfPrimaer}>
-                  <Check aria-hidden className="size-5" />
+                  <Check aria-hidden className="size-6" />
                   {t('jetztAnmelden')}
                 </a>
               ) : null}
-              <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('kopiert'), fehler: t('teilenFehler') }} />
               {/* Beispielmodus (ADR 0019): Die .ics-Route liest zur Laufzeit die Datenbank – ohne sie kein toter Knopf */}
               {ohneLaufzeitDatenbank() ? null : (
-                <a
-                  href={`/api/ical/${sprache}/veranstaltung/${v.slug}`}
-                  download={`${v.slug}.ics`}
-                  className="inline-flex min-h-12 druck items-center gap-2 rounded-md border border-rand bg-weiss px-4.5 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte"
-                >
+                <a href={`/api/ical/${sprache}/veranstaltung/${v.slug}`} download={`${v.slug}.ics`} className={knopfAufFarbe}>
                   <CalendarPlus aria-hidden className="size-5" />
                   {t('merken')}
                   <span className="sr-only">: {t('merkenHinweis')}</span>
                 </a>
               )}
+              <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('kopiert'), fehler: t('teilenFehler') }} aufFarbe />
             </div>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </div>
 
-      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-12 px-4 py-abschnitt md:px-8 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-12 lg:col-span-2">
-          {beschreibung || schlagwoerter.length ? (
-            <section aria-labelledby="ev-beschreibung" className="flex flex-col gap-4">
-              <h2 id="ev-beschreibung" className="text-display-2">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="flex min-w-0 flex-col gap-14 text-20 leading-einleitung">
+          {beschreibung || kurz.text || schlagwoerter.length ? (
+            <section aria-labelledby="ev-beschreibung" className="flex flex-col gap-6 border-t-4 border-tinte pt-5">
+              <h2 id="ev-beschreibung" className="text-24 leading-tight font-bold md:text-30">
                 {t('beschreibung')}
               </h2>
               {beschreibung ? (
-                <RichText doc={beschreibung} lang={beschreibungSprache !== sprache ? 'de' : undefined} className="max-w-text text-pretty" />
-              ) : (
-                <Text feld={v.kurztext} sprache={sprache} als="p" platzhalter className="max-w-text text-pretty" />
-              )}
+                <>
+                  {erster ? <ErsterAbsatz absatz={erster} lang={beschreibungLang} /> : null}
+                  {rest ? <RichText doc={rest} lang={beschreibungLang} className="text-pretty" /> : null}
+                </>
+              ) : kurz.text ? (
+                <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
+              ) : null}
               {schlagwoerter.length ? (
                 <ul aria-label={t('schlagwoerter')} className="flex flex-wrap gap-2">
                   {schlagwoerter.map((s, i) => (
-                    <li key={i} className="inline-flex rounded-pill border border-linie bg-sand px-3 py-0.5 text-16 font-bold text-tinte-2">
+                    <li key={i} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
                       <span lang={s.lang}>{s.text}</span>
                     </li>
                   ))}
@@ -348,18 +380,17 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           ) : null}
 
           {programm.length ? (
-            <section aria-labelledby="ev-programm" className="flex flex-col gap-4">
-              <h2 id="ev-programm" className="text-display-2">
+            <section aria-labelledby="ev-programm" className="flex flex-col gap-6">
+              <h2 id="ev-programm" className="text-display-2 font-bold">
                 {t('programm')}
               </h2>
-              {/* Zeitleiste: die senkrechte Linie ist ein Pseudo-Element der Liste (nur Schmuck; ein span direkt in ol wäre ungültiges HTML) */}
-              <ol className="relative flex flex-col before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:bg-linie before:content-['']">
+              <ol className="border-b-2 border-tinte">
                 {programm.map((p, i) => (
-                  <li key={i} className="relative flex items-baseline gap-4 py-2.5 pl-8">
-                    <Stern8 aria-hidden className="absolute top-4 left-0 text-gruen-700" />
-                    <span className="min-w-21 shrink-0 font-bold whitespace-nowrap text-gruen-800 tabular-nums">
-                      {t('uhrPrefix', { zeit: p.zeit })}
-                    </span>
+                  <li
+                    key={i}
+                    className="grid items-baseline gap-x-8 gap-y-1 border-t-2 border-tinte py-4 md:grid-cols-[10rem_minmax(0,1fr)]"
+                  >
+                    <span className="zeit text-30 leading-tight whitespace-nowrap">{t('uhrPrefix', { zeit: p.zeit })}</span>
                     <span lang={p.lang}>{p.text}</span>
                   </li>
                 ))}
@@ -368,14 +399,14 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           ) : null}
 
           {hinweise.length ? (
-            <section aria-labelledby="ev-hinweise" className="flex flex-col gap-4">
-              <h2 id="ev-hinweise" className="text-display-2">
+            <section aria-labelledby="ev-hinweise" className="flex flex-col gap-6">
+              <h2 id="ev-hinweise" className="text-display-2 font-bold">
                 {t('hinweise')}
               </h2>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-4">
                 {hinweise.map((h, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <Stern8 aria-hidden className="mt-1.5 shrink-0 text-gruen-700" />
+                  <li key={i} className="flex items-start gap-4">
+                    <span aria-hidden className="mt-2 size-4 shrink-0 bg-koralle sternform" />
                     <span lang={h.lang}>{h.text}</span>
                   </li>
                 ))}
@@ -384,20 +415,24 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           ) : null}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-6">
+        <aside className="flex min-w-0 flex-col gap-12">
           <section
             id="anmeldung"
             aria-labelledby="ev-anmeldung"
             className={cn(
-              'flex scroll-mt-24 flex-col gap-4 rounded-lg bg-weiss p-6',
-              anmeldbar ? 'border-2 border-gruen-700' : 'border border-linie',
+              'flex scroll-mt-28 flex-col gap-5',
+              // Mit Formular eine weiße Platte (Felder, Fehlermeldungen); ohne nur ein Satz unter kräftiger Linie
+              v.anmeldungAktiv ? 'rounded-lg bg-weiss p-6 ring-4 ring-tinte ring-inset md:p-9' : 'border-t-4 border-tinte pt-5',
             )}
           >
-            <h2 id="ev-anmeldung" className="text-24">
+            <h2 id="ev-anmeldung" className={v.anmeldungAktiv ? 'text-display-2 font-bold' : 'text-24 leading-tight font-bold md:text-30'}>
               {t('anmeldung')}
             </h2>
             {!v.anmeldungAktiv ? (
-              <p>{t('keineAnmeldung')}</p>
+              <p className="flex max-w-text items-start gap-4 text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">
+                <CircleCheck aria-hidden className="mt-0.5 size-7 shrink-0 text-gruen-700" />
+                {t('keineAnmeldung')}
+              </p>
             ) : (
               <>
                 {status === 'vergangen' ? (
@@ -424,16 +459,16 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                 {status === 'offen' && quote !== null ? (
                   <>
                     <p className="flex items-baseline gap-2">
-                      <span className="text-36 font-bold text-gruen-800 tabular-nums">{quote}%</span>
-                      <span className="text-tinte-2">{t('ausgelastet')}</span>
+                      <span className="zeit text-ziffer">{quote}%</span>
+                      <span className="text-20">{t('ausgelastet')}</span>
                     </p>
-                    <span aria-hidden className="block h-2.5 overflow-hidden rounded-pill border border-rand bg-sand">
-                      <span className="block h-full bg-gruen-700" style={{ width: `${quote}%` }} />
+                    <span aria-hidden className="block h-4 overflow-hidden rounded-pill border-2 border-tinte">
+                      <span className="block h-full bg-tinte" style={{ width: `${quote}%` }} />
                     </span>
                   </>
                 ) : null}
                 {status !== 'vergangen' ? (
-                  <dl className="flex flex-col gap-1">
+                  <dl className="flex flex-col gap-1 text-20">
                     <div className="flex justify-between gap-3">
                       <dt className="text-tinte-2">{t('angemeldet')}</dt>
                       <dd className="font-bold tabular-nums">{angemeldet}</dd>
@@ -454,20 +489,20 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           </section>
 
           {(v.veranstalter || v.kontakt) && (veranstalterDa || kontaktDa) ? (
-            <section aria-labelledby="ev-veranstalter" className="flex flex-col gap-4 border-t border-linie pt-6">
-              <h2 id="ev-veranstalter" className="text-24">
+            <section aria-labelledby="ev-veranstalter" className="flex flex-col items-start gap-5 border-t-4 border-tinte pt-5">
+              <h2 id="ev-veranstalter" className="text-24 leading-tight font-bold md:text-30">
                 {veranstalterDa ? t('veranstalter') : t('kontakt')}
               </h2>
               {veranstalterName ? (
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden
-                    className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-gruen-50 font-bold text-gruen-800"
+                    className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-tinte font-bold text-weiss"
                   >
                     {initialen(veranstalterName) ?? <UserRound className="size-6" />}
                   </span>
                   <span className="flex flex-col leading-snug">
-                    <strong>{veranstalterName}</strong>
+                    <strong className="text-20">{veranstalterName}</strong>
                     {veranstalterFunktion.text || orgName ? (
                       <span className="text-16 text-tinte-2">
                         {veranstalterFunktion.text ? <span lang={veranstalterFunktion.lang}>{veranstalterFunktion.text}</span> : orgName}
@@ -477,20 +512,20 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                 </div>
               ) : v.organisation && orgName ? (
                 <div className="flex items-center gap-3">
-                  <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-pill border border-linie bg-weiss">
+                  <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-weiss">
                     <Bild src={LOGOS[v.organisation]} alt="" width={40} height={40} className="size-9 rounded-sm" />
                   </span>
-                  <strong className="leading-snug">{orgName}</strong>
+                  <strong className="text-20 leading-snug">{orgName}</strong>
                 </div>
               ) : null}
               {kontaktDa ? (
-                <div className={cn('flex flex-col gap-2', veranstalterDa && 'border-t border-linie pt-3')}>
+                <div className={cn('flex flex-col gap-2', veranstalterDa && 'border-t-2 border-tinte pt-4')}>
                   {/* Ohne Veranstalterzeile trägt schon die Abschnittsüberschrift „Kontakt“ */}
                   {veranstalterDa ? <h3 className="font-text text-18 font-bold tracking-normal">{t('kontakt')}</h3> : null}
                   {kontakt.name ? <span className="text-16 text-tinte-2">{kontakt.name}</span> : null}
                   {kontakt.telefon ? (
                     <span className="flex items-center gap-2.5">
-                      <Phone aria-hidden className="size-5 text-gruen-700" />
+                      <Phone aria-hidden className="size-5" />
                       {telefonZiel ? <a href={telefonZiel}>{kontakt.telefon}</a> : kontakt.telefon}
                     </span>
                   ) : null}
@@ -520,6 +555,22 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           ) : null}
         </aside>
       </div>
+      {weitere.length ? (
+        <section aria-labelledby="ev-weitere" className="bg-sand">
+          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
+            <h2 id="ev-weitere" className="self-start text-display-2 font-bold text-balance lg:sticky lg:top-28">
+              {tv('kommend')}
+            </h2>
+            <ul className="border-b-2 border-tinte *:border-t-2 *:border-tinte">
+              {weitere.map((w) => (
+                <li key={w.id}>
+                  <TerminZeile v={w} sprache={sprache} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
     </Seitenrahmen>
   );
 }

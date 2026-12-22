@@ -23,7 +23,7 @@ const REIHE: AnwesenheitsStatus[] = ['anwesend', 'verspaetet', 'entschuldigt', '
  * (Grün 5,5 · Blau 7,2 · Braun 6,7 · Rot 6,6) und Häkchen – nie nur über die Farbe erkennbar.
  */
 const FARBE: Record<AnwesenheitsStatus, string> = {
-  anwesend: 'border-gruen-700 bg-gruen-700 text-weiss',
+  anwesend: 'border-gruen-950 bg-gruen-950 text-weiss',
   verspaetet: 'border-info bg-info text-weiss',
   entschuldigt: 'border-warnung bg-warnung text-weiss',
   fehlt: 'border-fehler bg-fehler text-weiss',

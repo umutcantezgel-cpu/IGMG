@@ -1,21 +1,22 @@
 import type { JSONContent } from '@tiptap/core';
-import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Calendar, Languages } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Languages } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { MedienBild, SIZES_KOPF } from '@/components/website/MedienBild';
+import { MedienBild } from '@/components/website/MedienBild';
 import { JsonLd } from '@/components/website/JsonLd';
+import { Leitsatz } from '@/components/website/Leitsatz';
 import { LOGOS } from '@/components/website/navigation';
-import { PageHeader } from '@/components/website/PageHeader';
 import { RichText } from '@/components/website/RichText';
 import { morphStil } from '@/components/website/morph';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
-import { Trenner } from '@/components/website/Zustandsgrafik';
 import { AehnlicheArtikel } from '@/components/website/nachrichten/AehnlicheArtikel';
 import { AutorZeile } from '@/components/website/nachrichten/Autor';
+import { DetailKopf } from '@/components/website/nachrichten/DetailKopf';
+import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { KategorieMarke } from '@/components/website/nachrichten/KategorieMarke';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { Link } from '@/i18n/link';
@@ -63,7 +64,11 @@ function inhaltFuer(inhalt: NachrichtDaten['inhalt'], sprache: Locale): { doc: J
   return doc.content?.length ? { doc, rueckfall: !eigene && sprache !== 'de' } : null;
 }
 
-/** Nachrichtendetail (design/NewsDetails.dc.html, Blatt S07). URL-Daten nur innerhalb von Suspense lesen (MUSTER 1). */
+/**
+ * Beitrag (ADR 0055): die Fliese aus der Liste randlos, der Titel auf dem Papierfeld darüber, der erste Satz groß, dann eine
+ * einzige ruhige Lesespalte; Absender, Teilen und Schlagwörter haften ab lg daneben. URL-Daten nur innerhalb von Suspense
+ * lesen (MUSTER 1).
+ */
 export default function NachrichtSeite({ params }: PageProps<'/[locale]/nachrichten/[slug]'>) {
   return (
     <Suspense fallback={null}>
@@ -95,6 +100,11 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
   const rueckfall = sprache !== 'de' && (titel.lang === 'de' || (kurz.text !== '' && kurz.lang === 'de') || inhalt?.rueckfall === true);
   const veroeffentlicht = new Date(n.veroeffentlichtAm);
   const aehnliche = await ladeAehnlicheNachrichten(n.kategorie, n.id);
+  // Eröffnet der Kurztext den Beitrag, bleibt der Rumpf ganz; sonst steht sein erster Absatz groß
+  const kurzEroeffnet = zeigeUntertitel && kurz.text !== '';
+  const { erster, rest } = inhalt && !kurzEroeffnet ? teileErstenAbsatz(inhalt.doc) : { erster: null, rest: null };
+  const rumpf = kurzEroeffnet ? (inhalt?.doc ?? null) : rest;
+  const inhaltLang = inhalt?.rueckfall ? 'de' : undefined;
 
   return (
     <Seitenrahmen
@@ -114,126 +124,98 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
           sprache: titel.lang ?? sprache,
         })}
       />
-      <PageHeader
-        // Kopfbild (H-C02): ab lg ein Platzhalter, wenn kein Bild gepflegt ist; die Fläche trägt den Übergangsnamen
-        bildAbLg={!n.bild}
-        bild={
-          // Gegenstück zum Kartenbild (O-13): Titel und Bild morphen von der Karte hierher
-          <div style={morphStil(`n-${n.slug}-bild`)}>
-            {n.bild ? (
-              <MedienBild
-                bild={n.bild}
-                sprache={sprache}
-                vorladen
-                sizes={SIZES_KOPF}
-                className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
-              />
-            ) : (
-              <Bildplatzhalter
-                beschriftung={tk('fotoBeitrag')}
-                kennung={n.slug}
-                className="h-55 rounded-lg border border-linie md:h-75 lg:aspect-4/3 lg:h-auto"
-              />
-            )}
-          </div>
-        }
+      <DetailKopf
         oben={
           <Link
             href="/nachrichten"
-            className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4"
+            className="inline-flex min-h-12 items-center gap-2 font-bold text-licht-text underline decoration-2 underline-offset-4 hover:text-licht-text"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueckListe')}
           </Link>
         }
-        kennung={tk(`nkat_${n.kategorie}`)}
-        kennungZeichen={<KategorieMarke kategorie={n.kategorie} />}
+        // Gegenstück zum Kartenbild (O-13): Titel und Bild wandern von der Liste hierher
+        bild={
+          <div className="size-full" style={morphStil(`n-${n.slug}-bild`)}>
+            {n.bild ? (
+              <MedienBild bild={n.bild} sprache={sprache} vorladen sizes="(min-width: 1024px) 67vw, 100vw" className="size-full" />
+            ) : (
+              <Bildplatzhalter beschriftung={tk('fotoBeitrag')} kennung={n.slug} className="size-full" />
+            )}
+          </div>
+        }
+        kennung={
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18">
+            <span className="inline-flex items-center gap-2 font-bold">
+              <KategorieMarke kategorie={n.kategorie} />
+              {tk(`nkat_${n.kategorie}`)}
+            </span>
+            {n.wichtig ? (
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-fehler px-3.5 py-1 text-16 font-bold text-weiss">
+                <KategorieMarke kategorie="wichtig" />
+                {tk('nkat_wichtig')}
+              </span>
+            ) : null}
+            {rueckfall ? (
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info">
+                <Languages aria-hidden className="size-4" />
+                {ta('nurDeutsch')}
+              </span>
+            ) : null}
+          </p>
+        }
         titel={titel.text}
         titelLang={titel.lang}
         titelStil={morphStil(`n-${n.slug}-titel`, 'text')}
-        untertitel={zeigeUntertitel ? kurz.text || undefined : undefined}
-        untertitelLang={kurz.lang}
         kinder={
-          <>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-16 text-tinte-2">
-              {n.wichtig ? (
-                <span className="inline-flex items-center gap-1.5 rounded-pill bg-tag-wichtig-bg px-3 py-0.5 font-bold text-tag-wichtig">
-                  <KategorieMarke kategorie="wichtig" />
-                  {tk('nkat_wichtig')}
-                </span>
-              ) : null}
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar aria-hidden className="size-4" />
-                <time dateTime={n.veroeffentlichtAm}>
-                  {t('datumZeit', { datum: datumLang(veroeffentlicht, sprache), zeit: uhrzeit(veroeffentlicht, sprache) })}
-                </time>
-              </span>
-              {/* Ohne Rumpf (nur Sätze mit Platzhalter) gibt es nichts zu lesen: keine Lesezeit */}
-              {n.lesezeit && inhalt ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpen aria-hidden className="size-4" />
-                  {t('lesezeit', { minuten: n.lesezeit })}
-                </span>
-              ) : null}
-              {rueckfall ? (
-                <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3 py-0.5 font-bold text-info">
-                  <Languages aria-hidden className="size-4" />
-                  {ta('nurDeutsch')}
-                </span>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-y border-linie py-4">
-              {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
-              <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
-              <div className="flex flex-wrap gap-2">
-                <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
-              </div>
-            </div>
-          </>
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-20 leading-snug">
+            <time dateTime={n.veroeffentlichtAm} className="zeit">
+              {t('datumZeit', { datum: datumLang(veroeffentlicht, sprache), zeit: uhrzeit(veroeffentlicht, sprache) })}
+            </time>
+            {/* Ohne Rumpf (nur Sätze mit Platzhalter) gibt es nichts zu lesen: keine Lesezeit */}
+            {n.lesezeit && inhalt ? <span className="text-tinte-2">{t('lesezeit', { minuten: n.lesezeit })}</span> : null}
+          </p>
         }
       />
 
-      <div className="@container mx-auto grid max-w-(--container-inhalt) items-start gap-12 px-4 py-abschnitt md:px-8 lg:grid-cols-3">
-        <article className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-          {inhalt ? (
-            <RichText
-              doc={inhalt.doc}
-              lang={inhalt.rueckfall ? 'de' : undefined}
-              className="gap-5 text-pretty"
-              bilder={n.textBilder}
-              sprache={sprache}
-            />
-          ) : (
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
+          {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
+          {kurzEroeffnet ? (
+            <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
+          ) : erster ? (
+            <ErsterAbsatz absatz={erster} lang={inhaltLang} />
+          ) : null}
+          {rumpf ? (
+            <RichText doc={rumpf} lang={inhaltLang} className="gap-6 text-pretty" bilder={n.textBilder} sprache={sprache} />
+          ) : inhalt ? null : (
             // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
-            <div className="flex flex-col items-start gap-2">
-              <p className="max-w-text text-pretty text-tinte-2">{t('ohneInhalt')}</p>
+            <div className="flex flex-col items-start gap-4">
+              <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
               <Link
                 href="/kontakt"
-                className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-700 underline underline-offset-4"
+                className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
               >
                 {t('ohneInhaltKontakt')}
                 <ArrowRight aria-hidden className="size-5" />
               </Link>
             </div>
           )}
+        </article>
+        <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 lg:sticky lg:top-28">
+          {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
+          <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
+          <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
           {n.schlagwoerter.length ? (
             <section aria-labelledby="nachricht-schlagwoerter" className="flex flex-col gap-3">
-              <h2
-                id="nachricht-schlagwoerter"
-                className="flex items-center gap-2 font-text text-24 leading-tight font-bold tracking-normal"
-              >
-                <Bookmark aria-hidden className="size-5 text-gruen-700" />
+              <h2 id="nachricht-schlagwoerter" className="text-24 leading-tight font-bold">
                 {t('schlagwoerter')}
               </h2>
               <ul className="flex flex-wrap gap-2">
                 {n.schlagwoerter.map((s, i) => {
                   const w = textMitSprache(s, sprache);
                   return (
-                    <li
-                      key={i}
-                      lang={w.lang}
-                      className="inline-flex rounded-pill border border-linie bg-sand px-3 py-0.5 text-16 font-bold text-tinte-2"
-                    >
+                    <li key={i} lang={w.lang} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
                       #{w.text}
                     </li>
                   );
@@ -241,14 +223,9 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
               </ul>
             </section>
           ) : null}
-          {aehnliche.length ? <Trenner className="lg:hidden" /> : null}
-        </article>
-        {aehnliche.length ? (
-          <aside className="flex min-w-0 flex-col gap-6">
-            <AehnlicheArtikel titel={t('aehnlich')} artikel={aehnliche} sprache={sprache} />
-          </aside>
-        ) : null}
+        </aside>
       </div>
+      {aehnliche.length ? <AehnlicheArtikel titel={t('aehnlich')} artikel={aehnliche} sprache={sprache} /> : null}
     </Seitenrahmen>
   );
 }
