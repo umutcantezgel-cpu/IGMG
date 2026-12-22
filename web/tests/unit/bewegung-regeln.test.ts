@@ -128,10 +128,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'aufziehen',
       'hervortreten',
       'schublade',
-      'seite-von-rechts',
-      'seite-von-links',
-      'seite-nach-links',
-      'seite-nach-rechts',
+      'seite-bleibt',
+      'seite-fliesen',
       'schreiben',
     ]);
   });

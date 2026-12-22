@@ -19,6 +19,7 @@ export async function leisteDaten() {
     ort: t('ort'),
     namen,
     naechstes: t('naechstes'),
+    beginnt: t('beginnt', { gebet: '{gebet}', zeit: '{zeit}' }),
     verbleibt: t('verbleibt', { zeit: '{zeit}' }),
     verbleibtMorgen: t('verbleibtMorgen', { zeit: '{zeit}' }),
     hinweis: fenster.quelle === 'berechnet' && !fenster.bestaetigt ? t('berechnet') : null,

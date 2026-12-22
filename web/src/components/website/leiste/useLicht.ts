@@ -5,6 +5,10 @@ import { lichtZu, sonneZu } from '@/lib/gebetszeiten/licht';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import type { GebetszeitTag } from '@/lib/gebetszeiten/typen';
+import { wechsleHimmel } from './himmelswechsel';
+
+/** Ziel eines laufenden Wechsels: Leiste und Seite rechnen beide, der Augenblick geschieht einmal. */
+let ziel: string | null = null;
 
 /** Hält Licht und Sonnenstand am <html> aktuell, solange die Seite offen ist (Anfangswert: Skript `lichtSkript`). */
 export function useLicht(heute: GebetszeitTag | undefined, jetzt: Date | null) {
@@ -22,8 +26,18 @@ export function useLicht(heute: GebetszeitTag | undefined, jetzt: Date | null) {
       return;
     }
     const sonne = sonneZu(heute, minute);
-    wurzel.dataset.licht = lichtZu(heute, minute);
-    wurzel.style.setProperty('--sonne-x', `${sonne.x}%`);
-    wurzel.style.setProperty('--sonne-y', `${sonne.y}%`);
+    const licht = lichtZu(heute, minute);
+    const setze = () => {
+      wurzel.dataset.licht = licht;
+      wurzel.style.setProperty('--sonne-x', `${sonne.x}%`);
+      wurzel.style.setProperty('--sonne-y', `${sonne.y}%`);
+      ziel = null;
+    };
+    if (wurzel.dataset.licht === undefined || wurzel.dataset.licht === licht) {
+      setze();
+    } else if (ziel !== licht) {
+      ziel = licht;
+      wechsleHimmel(setze);
+    }
   }, [heute, jetzt]);
 }

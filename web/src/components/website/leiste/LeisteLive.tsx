@@ -17,6 +17,8 @@ export type LeisteTexte = {
   ort: string;
   namen: Record<Gebet, string>;
   naechstes: string;
+  /** In der Minute, in der eine Gebetszeit beginnt: „Jetzt: {gebet} · {zeit}“ */
+  beginnt: string;
   verbleibt: string;
   /** Restzeit, wenn das nächste Gebet erst morgen ist („morgen · verbleibt: …“) */
   verbleibtMorgen: string;
@@ -92,6 +94,11 @@ export function LeisteLive({
   const gewechselt = merke.gewechselt;
 
   useLicht(heute, jetzt);
+  // Der Augenblick (B-36): In der Minute, in der eine Gebetszeit beginnt, meldet die Leiste sie einmal
+  const jetztUhr = jetzt ? uhrzeitBerlin(jetzt) : null;
+  const beginnt = heute && jetztUhr ? GEBETE.find((g) => g !== 'gunes' && heute[g] === jetztUhr) : undefined;
+  const beginntText =
+    beginnt && heute ? texte.beginnt.replace('{gebet}', texte.namen[beginnt]).replace('{zeit}', zeit(heute[beginnt])) : '';
 
   if (!heute) return null;
 
@@ -146,11 +153,14 @@ export function LeisteLive({
 
   return (
     <aside aria-label={texte.label} className="relative bg-licht-1 text-licht-text">
+      <p role="status" className="sr-only">
+        {beginntText}
+      </p>
       {/* Breit (ab 768 px): nächstes Gebet, Tageslinie, Link */}
       <div className="mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5 menu:max-w-88 menu:flex-col">
           <span className="flex items-center gap-x-3 text-16 text-licht-text-2">
-            <span>{texte.naechstes}</span>
+            {beginntText ? <strong className="text-licht-text">{beginntText}</strong> : <span>{texte.naechstes}</span>}
             {hinweis}
           </span>
           {/* Feste Breite: unsichtbare Platzhalter aller Formen; Name, Zeit und Restzeit blenden bei Wechsel ein (B-10) */}
@@ -221,8 +231,8 @@ export function LeisteLive({
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-16 leading-tight text-licht-text-2">
-              {texte.naechstes}
-              {texte.hinweis ? ` · ${texte.hinweis}` : ''}
+              {beginntText ? <strong className="text-licht-text">{beginntText}</strong> : texte.naechstes}
+              {texte.hinweis && !beginntText ? ` · ${texte.hinweis}` : ''}
             </span>
             <span
               key={gebet ?? 'ohne'}
