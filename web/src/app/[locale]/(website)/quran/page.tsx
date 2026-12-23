@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { NachOben } from '@/components/website/NachOben';
 import { Gitter } from '@/components/website/ornament/Gitter';
+import { LeereWand } from '@/components/website/LeereWand';
 import { PageHeader } from '@/components/website/PageHeader';
 import { OfflineListe } from '@/components/website/quran/OfflineListe';
 import { Sternwand, SternZiffer, STERN_LINK } from '@/components/website/quran/Sternwand';
@@ -15,7 +16,6 @@ import { Weiterlesen } from '@/components/website/quran/Weiterlesen';
 import { Bereichswand } from '@/components/website/ornament/Bereichswand';
 import { Seitenkopf } from '@/components/website/Seitenkopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -50,10 +50,11 @@ export default async function QuranEinstieg() {
       {suren.length === 0 ? (
         <>
           <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} />
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col items-center gap-4 px-4 py-abschnitt text-center md:px-8">
-            <Zustandsgrafik art="leer" />
-            <p className="text-24 font-bold">{t('keineSuren')}</p>
-            <p className="max-w-text text-18 text-tinte-2">{t('keineSurenText')}</p>
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+            <LeereWand>
+              <p className="text-30 leading-tight font-bold md:text-36">{t('keineSuren')}</p>
+              <p className="max-w-text text-18 text-tinte-2 md:text-20">{t('keineSurenText')}</p>
+            </LeereWand>
           </div>
         </>
       ) : (

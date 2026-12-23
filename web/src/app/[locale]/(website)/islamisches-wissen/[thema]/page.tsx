@@ -6,7 +6,6 @@ import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { DetailKopf } from '@/components/website/DetailKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
 import { ThemaNavigation } from '@/components/website/wissen/ThemaNavigation';
@@ -171,7 +170,6 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
             videos={videos}
             experten={experten}
             start={artikel.length ? 'artikel' : videos.length ? 'videos' : 'experten'}
-            leerGrafik={<Zustandsgrafik art="leer" />}
           />
         ) : null}
         <ThemaWeiter vorher={vorher} naechster={naechster} />

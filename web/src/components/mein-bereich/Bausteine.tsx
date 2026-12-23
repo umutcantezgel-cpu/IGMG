@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { LeereFliesen } from '@/components/website/LeereWand';
 import { Zustandsgrafik, type Zustand } from '@/components/website/Zustandsgrafik';
 import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
@@ -30,7 +31,7 @@ export function ZurueckLink({ ziel, text }: { ziel: Ziel; text: string }) {
   );
 }
 
-/** Ruhiger Leerzustand (K-008): Achtstern-Grafik und Text; ohne Rahmen, wenn er in einem Abschnitt steht. */
+/** Ruhiger Leerzustand (K-008): ungebrannte Fliesen (wie `LeereWand` der Website) und Text; ohne Rahmen, wenn er in einem Abschnitt steht. */
 export function LeerHinweis({
   titel,
   text,
@@ -44,7 +45,7 @@ export function LeerHinweis({
 }) {
   return (
     <div className={cn('flex items-center gap-4', rahmen && 'border-y-2 border-tinte py-6')}>
-      <Zustandsgrafik art={art} groesse={56} />
+      {art === 'leer' ? <LeereFliesen /> : <Zustandsgrafik art={art} groesse={56} />}
       <div className="flex min-w-0 flex-col gap-1">
         {titel ? <p className="text-20 font-bold">{titel}</p> : null}
         <p className="max-w-text text-pretty text-tinte-2">{text}</p>

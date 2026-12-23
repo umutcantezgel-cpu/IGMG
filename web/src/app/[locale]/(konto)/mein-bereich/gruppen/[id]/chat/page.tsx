@@ -7,7 +7,7 @@ import { ChatFenster, type ChatTexte } from '@/components/chat/ChatFenster';
 import { KNOPF_SEKUNDAER, ZurueckLink } from '@/components/mein-bereich/Bausteine';
 import type { BereichSchluessel } from '@/components/mein-bereich/eintraege';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereFliesen } from '@/components/website/LeereWand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { kanaeleDerGruppe, ladeKanal, schreibLage } from '@/lib/chat/dienst';
@@ -179,7 +179,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
 
       {lage === 'einwilligungFehlt' && !leitung ? (
         <section aria-labelledby="freigabe-titel" className="flex flex-col items-start gap-4 p-6 flaeche md:flex-row md:p-8">
-          <Zustandsgrafik art="leer" groesse={72} />
+          <LeereFliesen />
           <div className="flex max-w-text flex-col gap-3">
             <h2 id="freigabe-titel" className="text-24">
               {ts('du.einwilligungTitel')}

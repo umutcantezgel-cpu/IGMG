@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
 /**
- * Statusblock der Zustände (Fehlerseiten, Offline-Seite): dieselbe Karte wie der Leerzustand (REFERENZ §2) – zentriert,
- * Rand Linie, Grafik, Überschrift (h2, nur wenn gesetzt), ein Satz und die nächsten Schritte. Die Grafik ist eine
+ * Statusblock der Zustände (Fehlerseiten, Offline-Seite): zentriert zwischen zwei Linien (ADR 0055),
+ * Grafik, Überschrift (h2, nur wenn gesetzt), ein Satz und die nächsten Schritte. Die Grafik ist eine
  * Zustandsgrafik (`grafik`, K-008/K-009) oder, nur auf der Offline-Seite, ein Sinnbild im Kreis (`sinnbild`). Ohne Hooks
  * und ohne Daten, deshalb in Server- und Client-Komponenten verwendbar. Die Grafik ist dekorativ (aria-hidden); der Text
  * trägt die Bedeutung.
  *
- * `ausrichtung="start"` (H-B14): ohne Kartenrahmen direkt auf der Seitenachse – Grafik links in Spalte 1, Text und
+ * `ausrichtung="start"` (H-B14): ohne Linien direkt auf der Seitenachse – Grafik links in Spalte 1, Text und
  * Schritte daneben (ab lg), einspaltig mit Grafik oben auf dem Telefon. Ohne Grafik nehmen Text und Schritte ab lg die
  * ganze Breite. Ohne `role="status"`: die Seite ist kein Rückmeldungsbereich, sondern der Inhalt selbst.
  */
@@ -39,7 +39,7 @@ export function Statusblock({
     );
   }
   return (
-    <div role="status" className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
+    <div role="status" className="flex flex-col items-center gap-4 border-y-2 border-tinte px-4 py-14 text-center md:py-20">
       {grafik ? (
         grafik
       ) : sinnbild ? (

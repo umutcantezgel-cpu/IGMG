@@ -20,8 +20,6 @@ export type WissenInselProps = {
    * Zeichen aus dem Client-Bundle (K-12, Welle 3 – JS-Grenze der Wissensseiten).
    */
   entwurfMarke?: ReactNode;
-  /** Zustandsgrafik „leer“, vom Server fertig gerendert (K-12). */
-  leerGrafik?: ReactNode;
 };
 
 /**
@@ -29,7 +27,7 @@ export type WissenInselProps = {
  * mitlaufend – Suche und Inhalte. Ein Thema ist ein Schalter: Die Wahl wirkt sofort rechts und zeigt dort den Weg zur
  * Themenseite. Am Telefon stehen die Themen in zwei Spalten, damit die Inhalte nah bleiben; die Wahl rollt zu ihnen.
  */
-export function WissenInsel({ sprache, texte, themen, artikel, videos, experten, entwurfMarke, leerGrafik }: WissenInselProps) {
+export function WissenInsel({ sprache, texte, themen, artikel, videos, experten, entwurfMarke }: WissenInselProps) {
   const id = useId();
   const [thema, setThema] = useState<string | null>(null);
   const ergebnis = useRef<HTMLDivElement>(null);
@@ -89,7 +87,6 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
             artikel={thema ? artikel.filter((a) => a.thema === thema) : artikel}
             videos={thema ? videos.filter((v) => v.thema === thema) : videos}
             experten={experten}
-            leerGrafik={leerGrafik}
             mitSuche
             kopf={
               gewaehlt ? (

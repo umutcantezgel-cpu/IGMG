@@ -3,6 +3,7 @@
 import { FileText, Info, Play, Search, Users, X } from 'lucide-react';
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
+import { LeereWand } from '../LeereWand';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
 import { ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
 import {
@@ -27,11 +28,6 @@ export type WissenInhalteProps = {
   videos: VideoAnzeige[];
   /** Experten gelten für alle Themen: Der Filter wirkt nur auf Artikel und Videos. */
   experten: ExpertenAnzeige[];
-  /**
-   * Zustandsgrafik „leer“ für „keine Treffer“, vom Server fertig gerendert: Die Grafik (Achtstern mit Lucide-Pfaden) bleibt so
-   * aus dem Client-Bundle (K-12, Welle 3 – JS-Grenze der Wissensseiten).
-   */
-  leerGrafik?: ReactNode;
   /** Suchfeld auch bei wenigen Einträgen (Übersicht: Der Filter ändert die Zahl laufend). */
   mitSuche?: boolean;
   /** Reiter beim Öffnen; Vorgabe Artikel. */
@@ -53,18 +49,7 @@ const SUCHE_AB = 5;
  * Tastatur nach WAI-ARIA: Pfeiltasten, Pos1 und Ende. Dialoge sind native `<dialog>`-Elemente mit Fokusrückgabe. Videos
  * werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
  */
-export function WissenInhalte({
-  sprache,
-  texte,
-  themen,
-  artikel,
-  videos,
-  experten,
-  leerGrafik,
-  mitSuche,
-  start,
-  kopf,
-}: WissenInhalteProps) {
+export function WissenInhalte({ sprache, texte, themen, artikel, videos, experten, mitSuche, start, kopf }: WissenInhalteProps) {
   const id = useId();
   const [suche, setSuche] = useState('');
   const [reiter, setReiter] = useState<Reiter>(start ?? 'artikel');
@@ -160,10 +145,9 @@ export function WissenInhalte({
   }
 
   const leer = (text: string) => (
-    <div className="flex flex-col items-start gap-5 py-10">
-      {leerGrafik}
-      <p className="max-w-text text-24 leading-snug font-bold">{text}</p>
-    </div>
+    <LeereWand>
+      <p className="max-w-text text-24 leading-snug font-bold md:text-30">{text}</p>
+    </LeereWand>
   );
 
   return (

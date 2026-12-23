@@ -6,7 +6,6 @@ import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { AktuelleHutba } from '@/components/website/dachverband/HutbaKarte';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { textMitSprache } from '@/components/website/Text';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
 import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
@@ -91,7 +90,6 @@ export default async function IslamischesWissenSeite() {
           marke: th.entwurf ? t('entwurf.marke') : undefined,
         }))}
         entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} className="lg:text-20" />}
-        leerGrafik={<Zustandsgrafik art="leer" />}
         artikel={anzeige.artikel}
         videos={anzeige.videos}
         experten={anzeige.experten}
