@@ -539,7 +539,11 @@
 }
 .arkade-boden,
 .arkade-himmel,
-.arkade-fern {
+.arkade-fern,
+.arkade-hecke,
+.arkade-vorn,
+.reise-zuweg,
+.reise-schatten {
   display: none;
 }
 .arkade-marke {
@@ -548,53 +552,58 @@
     color: var(--color-gold);
   }
 }
-/* Der Himmel über dem Weg: jedes Stück beginnt mit der Farbe, mit der das vorige aufhört */
-.reise-himmel,
-.arkade-joch {
-  --von: var(--himmel-tag);
-  --bis: var(--himmel-tag);
-  &[data-himmel='nacht'] {
-    --von: var(--tag-gruen-950);
-    --bis: var(--tag-gruen-950);
-  }
-  &[data-himmel='daemmerung'] {
-    --von: var(--tag-gruen-950);
-    --bis: var(--daemmerung);
-  }
-  &[data-himmel='morgen'] {
-    --von: var(--daemmerung);
-    --bis: var(--himmel-tag);
-  }
-}
 .arkade {
-  --daemmerung: var(--color-lampe);
+  --glut: var(--color-lampe);
+  --frueh: color-mix(in oklab, var(--color-lampe), var(--color-minze) 55%);
+  --dunst: var(--color-salbei);
   --himmel-tag: var(--color-gruen-50);
   --daecher: color-mix(in oklab, var(--color-gruen-700) 34%, transparent);
+  --laub: color-mix(in oklab, var(--color-gruen-700) 62%, var(--color-minze));
+  --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 62%);
   /* Nachtfassung: Der Tag bricht an, blendet aber nicht */
   html[data-nacht] & {
-    --daemmerung: var(--color-gruen-700);
+    --glut: var(--color-salbei);
+    --frueh: color-mix(in oklab, var(--color-salbei), var(--color-gruen-800) 30%);
+    --dunst: color-mix(in oklab, var(--color-salbei), var(--color-gruen-800) 70%);
     --himmel-tag: var(--color-salbei);
     --daecher: color-mix(in oklab, var(--color-gruen-950) 45%, transparent);
+    --laub: var(--color-zypresse);
   }
 }
+/* Der Himmel über dem Weg: Nacht und Tag sind einfarbig, dazwischen liegt das Morgenrot */
 .reise-himmel {
   flex: none;
   width: var(--joch);
-  background: linear-gradient(in oklab to right, var(--von) 45%, var(--bis));
-  &[data-himmel='morgen'] {
-    background: linear-gradient(in oklab to right, var(--von), var(--bis) 60%);
-  }
-  &[data-himmel='daemmerung'] {
-    background: linear-gradient(
-      in oklab to right,
-      var(--von) 34%,
-      var(--color-gruen-700) 58%,
-      color-mix(in oklab, var(--daemmerung), var(--color-minze)) 82%,
-      var(--bis)
-    );
+  /* Nacht liegt unter dem ganzen Himmel: So reichen die Sterne bis in die Dämmerung und verblassen dort */
+  &:is([data-himmel='morgen'], [data-himmel='tag']) {
+    background: var(--himmel-tag);
   }
   &:last-child {
     width: 100vw;
+  }
+}
+/*
+ * Morgenrot über zwei Stationen: Der Tag kommt als großer Bogen von rechts unten, oben hält sich die Nacht länger. Runde
+ * Verläufe statt waagerechter: Auf großen Schirmen zeigten sich sonst senkrechte Streifen.
+ */
+.reise-morgenrot {
+  --rand: 100%;
+  position: absolute;
+  inset: 0 auto 0 calc(var(--rot) * var(--joch));
+  width: calc(2 * var(--joch));
+  background: radial-gradient(
+    in oklab ellipse 83% 210% at 100% 100%,
+    var(--himmel-tag) 46%,
+    var(--glut) 60%,
+    var(--frueh) calc(60% + (var(--rand) - 60%) * 0.25),
+    color-mix(in oklab, var(--frueh), var(--dunst) 16%) calc(60% + (var(--rand) - 60%) * 0.35),
+    color-mix(in oklab, var(--frueh), var(--dunst) 52%) calc(60% + (var(--rand) - 60%) * 0.48),
+    var(--dunst) calc(60% + (var(--rand) - 60%) * 0.64),
+    var(--color-gruen-800) calc(60% + (var(--rand) - 60%) * 0.8),
+    transparent var(--rand)
+  );
+  @media (width < 48rem) {
+    --rand: 84%;
   }
 }
 .arkade-joch[data-dunkel] {
@@ -623,6 +632,25 @@
 }
 .reise-licht {
   fill: var(--color-lampe);
+}
+.reise-hecke-vorn {
+  fill: color-mix(in oklab, var(--laub), var(--color-gruen-800) 45%);
+}
+.reise-hecke-schatten {
+  fill: color-mix(in oklab, var(--color-gruen-950) 22%, transparent);
+}
+.reise-blatt {
+  fill: var(--color-gruen-800);
+}
+.reise-blatt-vorn {
+  fill: var(--color-gruen-700);
+}
+.reise-zuweg-stein {
+  fill: color-mix(in oklab, var(--color-zypresse), var(--color-salbei) 35%);
+}
+.reise-zuweg-fuge {
+  stroke: var(--tag-gruen-950);
+  stroke-width: 2px;
 }
 .arkade-weg {
   display: flex;
@@ -686,6 +714,9 @@
         --hoch: min(66svh, 76vw);
         --joch: 94vw;
       }
+      @media (width >= 112rem) {
+        --joch: 74vw;
+      }
     }
     .arkade-buehne {
       position: sticky;
@@ -704,9 +735,104 @@
       position: absolute;
       inset: 0 auto var(--boden) 0;
       display: flex;
+      background: var(--tag-gruen-950);
       animation: haus-arkade linear both;
       animation-timeline: --arkade;
       animation-range: contain 0% contain 100%;
+    }
+    /*
+     * Pflaster in drei Reihen, nach vorn höher und schneller. Jede Reihe ist nur einen Schirm und ein Muster lang (`--fliese`) und
+     * springt nach jedem Muster unbemerkt zurück: So bleibt die Fläche klein, egal wie viele Stationen der Weg hat.
+     */
+    .reise-pflaster {
+      --fliese: calc(var(--joch) / 7);
+      --fuge: color-mix(in oklab, var(--color-salbei) 80%, transparent);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(100% + var(--fliese));
+      height: 17%;
+      background:
+        linear-gradient(to bottom right, transparent calc(50% - 1px), var(--fuge) 50%, transparent calc(50% + 1px)) 0 0 / var(--fliese) 100%,
+        linear-gradient(to bottom left, transparent calc(50% - 1px), var(--fuge) 50%, transparent calc(50% + 1px)) 0 0 / var(--fliese) 100%,
+        var(--stein);
+      animation: haus-ebene linear both;
+      animation-iteration-count: calc((var(--n) - 1) * 7);
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+      &[data-reihe='2'] {
+        --fliese: calc(var(--joch) / 4);
+        --fuge: color-mix(in oklab, var(--color-salbei) 60%, transparent);
+        --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 42%);
+        top: 17%;
+        height: 30%;
+        animation-iteration-count: calc((var(--n) - 1) * 5);
+      }
+      &[data-reihe='3'] {
+        --fliese: calc(var(--joch) / 2.4);
+        --fuge: color-mix(in oklab, var(--color-salbei) 42%, transparent);
+        --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 22%);
+        top: 47%;
+        height: 53%;
+        animation-iteration-count: calc((var(--n) - 1) * 4);
+      }
+    }
+    /* Hecke hinter den Häusern, Buchs am vorderen Wegrand: die mittlere und die nächste Ebene */
+    .arkade-hecke,
+    .arkade-vorn {
+      --muster: 860px;
+      --mal: 1;
+      position: absolute;
+      left: 0;
+      bottom: var(--boden);
+      display: block;
+      width: calc(100vw / var(--mal) + var(--muster));
+      height: 150px;
+      --fliese: calc(var(--muster) * var(--mal));
+      scale: var(--mal);
+      transform-origin: 0 100%;
+      fill: var(--laub);
+      pointer-events: none;
+      animation: haus-ebene linear both;
+      animation-iteration-count: calc((var(--n) - 1) * var(--je, 0.7));
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+      @media (width < 64rem) {
+        --mal: 0.72;
+        --je: 0.4;
+      }
+      @media (width >= 112rem) {
+        --mal: 1.5;
+      }
+    }
+    .arkade-vorn {
+      --muster: 1240px;
+      --je: 1.25;
+      bottom: 0;
+      height: 110px;
+      @media (width < 64rem) {
+        --je: 0.6;
+      }
+      /* Dort liegt die Leiste des Telefons */
+      @media (width < 48rem) {
+        display: none;
+      }
+    }
+    /* Weg von der Tür nach vorn und der Schatten des Hauses: gehören zum Haus und ziehen mit ihm */
+    .reise-zuweg {
+      position: absolute;
+      top: 100%;
+      display: block;
+      height: var(--boden);
+    }
+    .reise-schatten {
+      position: absolute;
+      top: 100%;
+      display: block;
+      height: calc(var(--boden) * 0.3);
+      background: color-mix(in oklab, var(--nachtgruen-tief) 72%, transparent);
+      transform: skewX(52deg);
+      transform-origin: top;
     }
     /* Dächer in der Ferne: ziehen langsamer vorbei als die Stationen */
     .arkade-fern {
@@ -716,10 +842,31 @@
       display: block;
       width: 190vw;
       height: 190px;
+      transform-origin: 0 100%;
       fill: var(--daecher);
       animation: haus-fern linear both;
       animation-timeline: --arkade;
       animation-range: contain 0% contain 100%;
+    }
+    /* Großbild: Häuser, Bäume, Dächer und Titel wachsen mit dem Fenster */
+    @media (width >= 112rem) {
+      .arkade-fern {
+        width: 136vw;
+        scale: 1.4;
+      }
+      .arkade-joch:not([data-art='ziel']) {
+        --hoch: min(84svh, 47vw);
+        .arkade-text {
+          flex-basis: 20vw;
+          padding-bottom: 16rem;
+          h3 {
+            font-size: min(var(--text-48), 1.9vw);
+          }
+          p:not(.arkade-marke) {
+            font-size: var(--text-24);
+          }
+        }
+      }
     }
     .arkade-joch[data-dunkel] {
       background: none;
@@ -778,6 +925,8 @@
     .arkade-marke {
       position: absolute;
       top: calc(100svh - var(--boden) + 3.5rem);
+      /* vor dem Weg und dem Schatten des Hauses */
+      z-index: 1;
       color: var(--color-gold);
     }
     .arkade-joch[data-art='ziel'] .arkade-text {
@@ -845,6 +994,12 @@
 @keyframes haus-fern {
   to {
     translate: -60vw 0;
+  }
+}
+/* Ein Muster weiter: Die Ebene läuft so oft, wie sie Muster überholt */
+@keyframes haus-ebene {
+  to {
+    translate: calc(-1 * var(--fliese)) 0;
   }
 }
 @keyframes haus-arkade {

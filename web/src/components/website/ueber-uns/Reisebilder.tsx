@@ -268,22 +268,88 @@ const umzug = (
   </>
 );
 
+/** Szene samt dem, was sie am Boden braucht: `tuer` = Mitte und Breite des Wegs vor der Tür, `fuss` = Kanten, die Schatten werfen */
+type Szene = { bild: ReactNode; tuer?: readonly [number, number]; fuss: readonly [number, number] };
+const HAUS: Szene = { bild: haus, tuer: [240, 128], fuss: [60, 420] };
+const HALLE: Szene = { bild: halle, tuer: [288, 124], fuss: [8, 472] };
+const OFFEN: Szene = { bild: offen, tuer: [240, 180], fuss: [24, 456] };
+const UMZUG: Szene = { bild: umzug, tuer: [310, 88], fuss: [150, 470] };
+const FEST: Szene = { bild: fest, fuss: [6, 466] };
+
 /** Welche Szene zu welchem Zeichen der Verwaltung gehört; kommt ein Zeichen öfter vor, wechselt das Bild */
-const SZENEN: Record<Symbolschluessel, readonly ReactNode[]> = {
-  haus: [haus],
-  gebaeude: [haus, halle],
-  gemeinde: [halle, offen],
-  standort: [umzug],
-  aufwaerts: [umzug, halle],
-  herz: [fest],
+const SZENEN: Record<Symbolschluessel, readonly Szene[]> = {
+  haus: [HAUS],
+  gebaeude: [HAUS, HALLE],
+  gemeinde: [HALLE, OFFEN],
+  standort: [UMZUG],
+  aufwaerts: [UMZUG, HALLE],
+  herz: [FEST],
 };
 
 /** `wievielte`: zum wievielten Mal das Zeichen auf dem Weg vorkommt (ab 0) */
 export function Reisebild({ symbol, wievielte, keller: unten }: { symbol: Symbolschluessel; wievielte: number; keller: boolean }) {
   const bilder = SZENEN[symbol];
+  const szene = bilder[wievielte % bilder.length];
+  const { bild, tuer, fuss } = szene;
   return (
-    <svg viewBox={unten ? '0 0 480 660' : '0 0 480 480'} aria-hidden="true" className="reise-bild">
-      {unten ? keller : bilder[wievielte % bilder.length]}
+    <>
+      {unten ? null : (
+        <>
+          {tuer ? <Zuweg mitte={tuer[0] / 4.8} breite={tuer[1] / 4.8} /> : null}
+          <span
+            aria-hidden
+            className="reise-schatten"
+            style={{ left: `${(fuss[0] / 4.8).toFixed(2)}%`, width: `${((fuss[1] - fuss[0]) / 4.8).toFixed(2)}%` }}
+          />
+        </>
+      )}
+      <svg viewBox={unten ? '0 0 480 660' : '0 0 480 480'} aria-hidden="true" className="reise-bild">
+        {unten ? keller : bild}
+      </svg>
+    </>
+  );
+}
+
+/**
+ * Weg von der Tür bis zu den Betrachtenden: gepflastert, nach vorn breiter, die Fugen rücken wie in der Ferne zusammen. So läuft auf
+ * jede Tür ein Weg zu, und auf dem letzten liegt das Licht. `mitte` und `breite` in Prozent des Bilds.
+ */
+export function Zuweg({ mitte, breite }: { mitte: number; breite: number }) {
+  const weite = breite * 2.6;
+  // Zeichenfläche 100 × 100: oben die Türbreite, unten die ganze Breite
+  const a = 50 - 50 / 2.6;
+  const kante = (t: number, y: number) => {
+    const von = a * (1 - y / 100);
+    return (von + (100 - 2 * von) * t).toFixed(1);
+  };
+  const reihen = [0, 6, 14, 25, 40, 60, 86, 100];
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="reise-zuweg"
+      style={{ left: `${(mitte - weite / 2).toFixed(2)}%`, width: `${weite.toFixed(2)}%` }}
+    >
+      <path d={`M${a.toFixed(1)} 0H${(100 - a).toFixed(1)}L100 100H0z`} className="reise-zuweg-stein" />
+      <path
+        d={
+          reihen
+            .slice(1, -1)
+            .map((y) => `M${kante(0, y)} ${y}H${kante(1, y)}`)
+            .join('') +
+          // Stoßfugen im Verband: jede zweite Reihe um einen halben Stein versetzt
+          reihen
+            .slice(0, -1)
+            .flatMap((y, i) =>
+              (i % 2 ? [0.2, 0.5, 0.8] : [0.35, 0.65]).map((t) => `M${kante(t, y)} ${y}L${kante(t, reihen[i + 1])} ${reihen[i + 1]}`),
+            )
+            .join('')
+        }
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+        className="reise-zuweg-fuge"
+      />
     </svg>
   );
 }
@@ -308,6 +374,100 @@ export function Dachlinie() {
   );
 }
 
+/** Zypresse: Fuß bei (x, y), schmal und spitz wie auf alten Gartenbildern; `halb` nur die Seite im Schatten */
+function zypresse(x: number, y: number, h: number, b: number, halb = false): string {
+  const p = (u: number, v: number) => `${(x + u * b).toFixed(1)} ${(y - v * h).toFixed(1)}`;
+  const rechts = `C${p(0.2, 0.86)} ${p(0.5, 0.52)} ${p(0.5, 0.2)}C${p(0.5, 0.06)} ${p(0.2, 0.05)} ${p(0, 0.05)}`;
+  return halb
+    ? `M${p(0, 1)}${rechts}z`
+    : `M${p(0, 1)}${rechts}C${p(-0.2, 0.05)} ${p(-0.5, 0.06)} ${p(-0.5, 0.2)}C${p(-0.5, 0.52)} ${p(-0.2, 0.86)} ${p(0, 1)}zM${p(-0.06, 0.08)}H${(x + 0.06 * b).toFixed(1)}V${y}H${(x - 0.06 * b).toFixed(1)}z`;
+}
+const BAEUME = [
+  [58, 132, 34],
+  [98, 104, 30],
+  [330, 118, 32],
+  [612, 140, 36],
+  [650, 98, 28],
+  [686, 120, 32],
+] as const;
+
+/** Hecke und Zypressen zwischen den fernen Dächern und der Straße: die mittlere Ebene, zieht langsamer als die Häuser */
+export function Hecke() {
+  return (
+    <svg aria-hidden="true" className="arkade-hecke">
+      <defs>
+        <pattern id="reise-hecke" width="860" height="150" patternUnits="userSpaceOnUse">
+          <path d={BAEUME.map(([x, h, b]) => zypresse(x, 150, h, b)).join('')} />
+          <path
+            d="M0 150v-20q0-9 9-9h20q9 0 9 9v20zM124 150v-28q0-10 10-10h148q10 0 10 10v28zM368 150v-20q0-9 9-9h96q9 0 9 9v20zM492 150v-30q0-10 10-10h70q10 0 10 10v30zM716 150v-24q0-9 9-9h135v33z"
+            className="reise-hecke-vorn"
+          />
+          <path d={BAEUME.map(([x, h, b]) => zypresse(x, 150, h, b, true)).join('')} className="reise-hecke-schatten" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#reise-hecke)" />
+    </svg>
+  );
+}
+
+/** Ein Blatt von (x, 110) zur Spitze: `h` hoch, um `n` geneigt, `b` dick */
+const blatt = (x: number, h: number, n: number, b: number) =>
+  `M${x - b / 2} 110Q${x - b * 0.4 + n * 0.25} ${110 - h * 0.6} ${x + n} ${110 - h}Q${x + b * 0.9 + n * 0.35} ${110 - h * 0.5} ${x + b / 2} 110z`;
+/** Stauden am Wegrand: Mitte und Größe; jede ist ein Fächer aus Blättern mit Sternblüten an den Stielen */
+const STAUDEN = [
+  [70, 0.8],
+  [150, 1],
+  [226, 0.7],
+  [520, 0.9],
+  [596, 0.62],
+  [850, 0.74],
+  [932, 1.05],
+  [1016, 0.86],
+  [1092, 0.6],
+] as const;
+const FAECHER = [-44, -29, -14, 2, 17, 31, 46] as const;
+const BLUETEN = [
+  [-20, 78, 8],
+  [9, 92, 9.5],
+  [33, 70, 7],
+] as const;
+
+/** Vorderste Ebene: Stauden mit Sternblüten am Wegrand, ziehen schneller vorbei als die Häuser */
+export function Wegrand() {
+  return (
+    <svg aria-hidden="true" className="arkade-vorn">
+      <defs>
+        <pattern id="reise-wegrand" width="1240" height="110" patternUnits="userSpaceOnUse">
+          <Linie
+            d={STAUDEN.map(([x, g]) =>
+              BLUETEN.map(([n, h]) => `M${x} 110Q${x + n * 0.2 * g} ${110 - h * 0.6 * g} ${x + n * g} ${110 - h * g}`).join(''),
+            ).join('')}
+            f="stroke-salbei"
+            b={2.5}
+          />
+          {[0, 1].map((lage) => (
+            <path
+              key={lage}
+              d={STAUDEN.map(([x, g]) =>
+                FAECHER.filter((_, i) => i % 2 === lage)
+                  .map((n) => blatt(x + n * 0.28 * g, (74 - Math.abs(n) * 0.62) * g, n * g, 11 * g))
+                  .join(''),
+              ).join('')}
+              className={lage ? 'reise-blatt-vorn' : 'reise-blatt'}
+            />
+          ))}
+          {STAUDEN.map(([x, g], s) =>
+            BLUETEN.map(([n, h, r], i) => (
+              <Stern key={`${s}-${i}`} x={x + n * g} y={110 - h * g} r={r * g} f={(s + i) % 3 ? 'fill-lampe' : 'fill-gold'} />
+            )),
+          )}
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#reise-wegrand)" />
+    </svg>
+  );
+}
+
 /** Sterne über der ersten Nacht (Lage von Hand gesetzt, Zeichenfläche 100 × 60) */
 export function Nachtsterne() {
   const STERNE = [
@@ -327,7 +487,7 @@ export function Nachtsterne() {
     [96, 17, 0.45],
   ] as const;
   return (
-    <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true" className="size-full">
+    <svg viewBox="0 0 100 60" preserveAspectRatio="xMinYMin slice" aria-hidden="true" className="h-3/5 w-full overflow-visible lg:h-full">
       {STERNE.map(([x, y, r]) => (
         <Stern key={x} x={x} y={y} r={r} f={r > 0.65 ? 'fill-gold' : 'fill-lampe'} />
       ))}

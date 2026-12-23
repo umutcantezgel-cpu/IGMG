@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import type { UeberUnsInhalt } from '@/lib/validierung/seiteninhalte/ueber-uns';
 import { Bild } from '../Bild';
 import { ohneFotoVermerk } from './Bildflaeche';
-import { Dachlinie, Nachtsterne, Reisebild, Torblick, Torrahmen } from './Reisebilder';
+import { Dachlinie, Hecke, Nachtsterne, Reisebild, Torblick, Torrahmen, Wegrand, Zuweg } from './Reisebilder';
 import { SYMBOL } from './symbole';
 
 type Eintrag = UeberUnsInhalt['zeitleiste'][number];
@@ -65,10 +65,13 @@ function himmelUeber(i: number, letzte: number): Tageszeit {
  */
 export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprache: Sprache }) {
   const letzte = eintraege.length - 1;
+  // Hinter der letzten Station in der Dämmerung bricht über den Dächern der Morgen an
+  const daemmert = eintraege.findLastIndex((_, i) => himmelUeber(i, letzte) === 'daemmerung');
   return (
     <div className="arkade" style={{ '--n': eintraege.length } as CSSProperties}>
       <div className="arkade-buehne">
         <span aria-hidden className="arkade-himmel">
+          {daemmert >= 0 ? <span className="reise-morgenrot" style={{ '--rot': daemmert } as CSSProperties} /> : null}
           {eintraege.map((_, i) => (
             <span key={i} data-himmel={himmelUeber(i, letzte)} className="reise-himmel">
               {i === 0 && himmelUeber(i, letzte) === 'nacht' ? <Nachtsterne /> : null}
@@ -76,7 +79,12 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
           ))}
         </span>
         <Dachlinie />
-        <span aria-hidden className="arkade-boden bg-gruen-950" />
+        <Hecke />
+        <span aria-hidden className="arkade-boden bg-gruen-950">
+          {[1, 2, 3].map((reihe) => (
+            <span key={reihe} data-reihe={reihe} className="reise-pflaster" />
+          ))}
+        </span>
         <ol className="arkade-weg">
           {eintraege.map((e, i) => {
             const Icon = SYMBOL[e.symbol];
@@ -128,7 +136,12 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
                   ) : null}
                 </div>
                 <div className="arkade-platz relative shrink-0">
-                  {ziel ? <Torrahmen /> : null}
+                  {ziel ? (
+                    <>
+                      <Zuweg mitte={50} breite={100 / 1.444} />
+                      <Torrahmen />
+                    </>
+                  ) : null}
                   {ziel || e.bild ? (
                     <div className="arkade-bogen relative bg-gruen-950 tor-kiel">
                       {ziel || !e.bild ? (
@@ -161,6 +174,7 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
             );
           })}
         </ol>
+        <Wegrand />
       </div>
     </div>
   );
