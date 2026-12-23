@@ -32,6 +32,8 @@ export function AltchaFeld({ sprache, texte }: { sprache: 'de' | 'tr' | 'en'; te
     };
     formular.addEventListener('focusin', laden);
     formular.addEventListener('pointerdown', laden);
+    // Wer schon tippt, bevor die Seite ihr Programm geladen hat, löst kein neues Ereignis mehr aus
+    if (formular.contains(document.activeElement)) void laden();
     return () => {
       aktiv = false;
       formular.removeEventListener('focusin', laden);

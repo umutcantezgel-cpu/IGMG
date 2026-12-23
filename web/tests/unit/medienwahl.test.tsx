@@ -119,7 +119,7 @@ describe('Mediathek-Dialog: Darstellung', () => {
     const html = rendere(<MedienWahlDialog bilder={BILDER} />);
     expect(html).toContain('Bild aus der Mediathek wählen');
     expect(html).toContain('Nach Alt-Text oder Dateiname filtern');
-    expect(html).toContain('aria-label="Auswählen: Testbild Eins – Saal"');
+    expect(html).toContain('aria-label="Auswählen: testbild-eins.jpg Testbild Eins – Saal"');
     expect(html).toContain('href="/verwaltung/medien"');
     expect(html).toContain('Neues Bild in der Mediathek hochladen');
     expect(html).toContain('Abbrechen');

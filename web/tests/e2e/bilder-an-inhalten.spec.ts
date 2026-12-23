@@ -51,7 +51,7 @@ test('Neuigkeit mit Titelbild und Bild im Text: Auswahl in der Verwaltung, Anzei
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-  await dialog.getByRole('button', { name: tw.waehlen.replace('{alt}', alt), exact: true }).click();
+  await dialog.getByRole('button', { name: tw.waehlen.replace('{alt}', `saal.jpg ${alt}`), exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: tw.bildAendern, exact: true })).toBeVisible();
 
@@ -61,7 +61,7 @@ test('Neuigkeit mit Titelbild und Bild im Text: Auswahl in der Verwaltung, Anzei
   await page.getByRole('button', { name: 'Bild einfügen', exact: true }).click();
   const dialogText = page.getByRole('dialog', { name: tw.titel }).filter({ visible: true });
   await dialogText.getByLabel(tw.filter).fill(kennung);
-  await dialogText.getByRole('button', { name: tw.waehlen.replace('{alt}', alt), exact: true }).click();
+  await dialogText.getByRole('button', { name: tw.waehlen.replace('{alt}', `saal.jpg ${alt}`), exact: true }).click();
   await expect(editor.locator('[data-medium-id]')).toHaveCount(1);
 
   await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();

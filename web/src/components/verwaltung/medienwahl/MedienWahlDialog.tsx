@@ -124,10 +124,11 @@ export function MedienWahlDialog({ bilder, ref }: { bilder: BildWahl[]; ref?: Re
             <Medienwand klein>
               {treffer.map((bild) => (
                 <Medienplatz key={bild.id} breite={bild.breite} hoehe={bild.hoehe}>
-                  {/* Dieselbe Kachel wie in der Mediathek. Der Name steht am Knopf, das Bild selbst bleibt ohne Alternativtext. */}
+                  {/* Dieselbe Kachel wie in der Mediathek. Der Name am Knopf nennt alles, was darauf steht (WCAG 2.5.3); das Bild selbst
+                      bleibt ohne Alternativtext. */}
                   <button
                     type="button"
-                    aria-label={t('waehlen', { alt: bild.alt || (bild.dateiname ?? '') })}
+                    aria-label={t('waehlen', { alt: [bild.dateiname, bild.alt].filter(Boolean).join(' ') })}
                     onClick={() => schliesse({ mediumId: bild.id })}
                     className="medienkachel cursor-pointer"
                   >
