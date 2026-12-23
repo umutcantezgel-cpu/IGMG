@@ -28,7 +28,7 @@ export function AntwortFormular({ unterhaltungId, aktion }: { unterhaltungId: st
   }, [zustand]);
 
   return (
-    <form action={absenden} noValidate className="flex flex-col gap-3 p-4 flaeche md:p-5">
+    <form action={absenden} noValidate className="flex flex-col gap-3 border-t-2 border-tinte py-5">
       <h3 className="font-text text-20 font-bold tracking-normal">{t('antwortTitel')}</h3>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (

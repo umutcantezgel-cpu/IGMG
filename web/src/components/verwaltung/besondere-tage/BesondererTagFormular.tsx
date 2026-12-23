@@ -169,7 +169,7 @@ export function BesondererTagFormular({
           ))}
         </div>
       </details>
-      <fieldset className="flex flex-col gap-3 p-5 flaeche md:p-6">
+      <fieldset className="flex flex-col gap-3 border-t-2 border-tinte py-5">
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittFreigabe')}</legend>
         {darfFreigeben ? (
           <div className="clear-both flex items-start gap-3">

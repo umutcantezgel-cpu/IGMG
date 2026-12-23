@@ -19,17 +19,22 @@ import './werkstatt.css';
 
 export type WerkstattProps = { daten: WerkstattDaten; direkt: boolean; darfBearbeiten: boolean };
 
-/** Abschnitt mit Schrittnummer (Karte wie in der Verwaltung). */
+/** Schritt der Werkstatt: Nummer im Achtstern und eine Linie (ADR 0055) */
 export function Abschnitt({ nr, titel, einleitung, children }: { nr: number; titel: string; einleitung?: string; children: ReactNode }) {
   const t = useTranslations('verwaltung.rezitationen.werkstatt');
   return (
-    <section aria-labelledby={`werkstatt-${nr}`} className="flex flex-col gap-4 p-4 shadow-s1 flaeche md:p-6">
-      <div className="flex flex-col gap-1">
-        <span className="text-16 font-bold text-gruen-800">{t('schritt', { nr })}</span>
-        <h2 id={`werkstatt-${nr}`} className="text-24 font-bold">
-          {titel}
-        </h2>
-        {einleitung ? <p className="max-w-text text-tinte-2">{einleitung}</p> : null}
+    <section aria-labelledby={`werkstatt-${nr}`} className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
+      <div className="flex items-start gap-4 md:gap-5">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center bg-gruen-950 text-weiss sternform md:size-18">
+          <span className="font-display text-24 leading-none font-bold md:text-30">{nr}</span>
+        </span>
+        <div className="flex min-h-14 flex-col justify-center gap-1 md:min-h-18">
+          <span className="sr-only">{t('schritt', { nr })}</span>
+          <h2 id={`werkstatt-${nr}`} className="text-24 leading-tight font-bold md:text-30">
+            {titel}
+          </h2>
+          {einleitung ? <p className="max-w-text text-tinte-2">{einleitung}</p> : null}
+        </div>
       </div>
       {children}
     </section>

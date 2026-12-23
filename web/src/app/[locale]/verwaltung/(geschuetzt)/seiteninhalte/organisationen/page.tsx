@@ -31,7 +31,7 @@ export default async function OrganisationenUebersicht() {
       <VerwaltungsKopf titel={t('uebersicht.titel')} kennung={tg('gruppe.inhalte')} einleitung={t('uebersicht.einleitung')} />
       <ul className="grid gap-4 md:grid-cols-2">
         {sichtbar.map((k) => (
-          <li key={k} className="flex flex-col items-start gap-4 p-5 flaeche md:p-6">
+          <li key={k} className="flex flex-col items-start gap-4 border-t-2 border-tinte py-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center rounded-pill bg-gruen-50 px-3 py-0.5 text-16 font-bold text-gruen-800">
                 {KENNUNG[k]}

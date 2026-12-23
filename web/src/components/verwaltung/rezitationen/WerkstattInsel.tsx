@@ -7,7 +7,7 @@ import type { WerkstattProps } from './Werkstatt';
 function Laden() {
   const t = useTranslations('verwaltung.rezitationen.werkstatt');
   return (
-    <p role="status" className="p-6 text-tinte-2 flaeche">
+    <p role="status" className="border-t-2 border-tinte py-6 text-tinte-2">
       {t('laedt')}
     </p>
   );

@@ -22,6 +22,8 @@ const LAGE_FARBE = {
   auffaellig: 'bg-fehler-toenung text-fehler',
   vorhanden: 'bg-gruen-50 text-gruen-800',
 } as const;
+/** Farbkante links: was fehlt oder auffällt, sieht man beim Blättern */
+const LAGE_KANTE = { fehlt: 'border-s-gold', auffaellig: 'border-s-koralle', vorhanden: 'border-s-gruen-700' } as const;
 const FILTER: StudioFilter[] = ['fehlt', 'auffaellig', 'alle'];
 
 /**
@@ -84,17 +86,20 @@ export default async function AudioStudio({ searchParams }: PageProps<'/[locale]
         {studio.eintraege.length === 0 ? (
           <ListenLeer text={t('leer')} />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col border-b-2 border-tinte">
             {studio.eintraege.map((e) => {
               const mensch = e.clips.some((c) => c.art === 'mensch');
               const tts = e.clips.some((c) => c.art === 'sprachausgabe');
               return (
-                <li key={e.schluessel} className="flex flex-col gap-3 p-4 flaeche">
+                <li
+                  key={e.schluessel}
+                  className={cn('flex flex-col gap-3 border-s-12 border-t-2 border-t-tinte py-4 ps-4 md:ps-6', LAGE_KANTE[e.lage])}
+                >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span
                       lang={kurs}
                       dir={richtung(kurs)}
-                      className={cn('text-20 font-bold', kurs === 'ar' && 'font-arabic text-arabisch-3')}
+                      className={cn('text-24 font-bold', kurs === 'ar' && 'font-arabic text-arabisch-3')}
                     >
                       {e.text}
                     </span>
@@ -202,7 +207,7 @@ export default async function AudioStudio({ searchParams }: PageProps<'/[locale]
         ) : null}
       </section>
 
-      <section aria-labelledby="studio-sprecher" className="flex flex-col gap-3 p-4 flaeche md:p-6">
+      <section aria-labelledby="studio-sprecher" className="flex flex-col gap-3 border-t-2 border-tinte py-5">
         <h2 id="studio-sprecher" className="text-30">
           {t('sprecherTitel')}
         </h2>

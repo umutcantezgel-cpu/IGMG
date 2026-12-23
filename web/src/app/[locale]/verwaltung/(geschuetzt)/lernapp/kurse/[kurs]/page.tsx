@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Ansichten } from '@/components/verwaltung/seiten/Ansichten';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Stein } from '@/components/verwaltung/lernapp/Kursmosaik';
 import { StatusPille } from '@/components/verwaltung/lernapp/Navigation';
 import { Vorschau } from '@/components/verwaltung/lernapp/Vorschau';
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
@@ -64,7 +65,7 @@ export default async function LernappKurs({ params, searchParams }: PageProps<'/
       ) : null}
 
       {lektion ? (
-        <section id="vorschau" aria-labelledby="vorschau-titel" className="flex flex-col gap-3 p-4 flaeche md:p-6">
+        <section id="vorschau" aria-labelledby="vorschau-titel" className="flex flex-col gap-3 bg-weiss p-4 shadow-s2 max-md:-mx-4 md:p-8">
           <h2 id="vorschau-titel" className="text-30">
             {t('vorschauVon', { lektion })}
           </h2>
@@ -98,13 +99,12 @@ export default async function LernappKurs({ params, searchParams }: PageProps<'/
             <h2 id={`stufe-${a.stufe}`} className="text-30">
               {tl('uebersicht.stufe', { stufe: tl(`stufe.${a.stufe}` as never) })}
             </h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col border-b-2 border-tinte">
               {a.einheiten.map((e) => (
-                <li key={e.schluessel} className="flex flex-col gap-2 p-4 flaeche">
+                <li key={e.schluessel} className="relative flex flex-col gap-2 border-t-2 border-tinte py-4 ps-14 md:ps-20">
+                  <Stein status={e.status} className="absolute start-0 top-4 size-10 md:size-14" />
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h3 className="font-text text-20 font-bold tracking-normal">
-                      {e.thema.de || t('einheit', { schluessel: e.schluessel })}
-                    </h3>
+                    <h3 className="text-24 font-bold">{e.thema.de || t('einheit', { schluessel: e.schluessel })}</h3>
                     <StatusPille status={e.status} />
                     <span className="font-mono text-16 text-tinte-2">{e.schluessel}</span>
                     {e.nurFuerAusgang ? (
@@ -117,7 +117,8 @@ export default async function LernappKurs({ params, searchParams }: PageProps<'/
                         <span>
                           {t('lektion', { schluessel: l.schluessel, art: t(`lektionArt.${l.art}` as never), aufgaben: l.aufgaben })}
                         </span>
-                        <StatusPille status={l.status} />
+                        {/* Nur wenn sie von ihrer Einheit abweicht – sonst stünde an jeder Zeile dasselbe */}
+                        {l.status !== e.status ? <StatusPille status={l.status} /> : null}
                         {richtung ? (
                           <NextLink
                             href={vorschauHref(l.schluessel)}

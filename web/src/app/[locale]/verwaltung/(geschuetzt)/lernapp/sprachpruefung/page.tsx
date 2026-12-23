@@ -95,9 +95,9 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
           <TabellenRahmen
             beschriftung={t('warteschlange.beschriftung')}
             mobil={
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col border-b-2 border-tinte">
                 {liste.map((w) => (
-                  <li key={`${w.einheit}|${w.art}|${w.richtung}`} className="flex flex-col gap-2 p-4 flaeche">
+                  <li key={`${w.einheit}|${w.art}|${w.richtung}`} className="flex flex-col gap-2 border-t-2 border-tinte py-4">
                     <span className="font-mono">{w.einheit}</span>
                     <span {...uiAttr}>{artText(w)}</span>
                     <span {...uiAttr}>{`${sprachName(w.sprache)} · ${t('warteschlange.kandidaten', { anzahl: w.kandidaten })}`}</span>

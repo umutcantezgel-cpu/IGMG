@@ -47,7 +47,7 @@ export default async function SeitePruefen({ params }: PageProps<'/[locale]/verw
         <FreieSeiteInhalt eingebettet seite={seite} sprache="de" />
       </div>
       {offen ? (
-        <section aria-labelledby="entscheidung" className="flex flex-col gap-3 p-5 flaeche md:p-6">
+        <section aria-labelledby="entscheidung" className="flex flex-col gap-3 border-t-2 border-tinte py-5">
           <h2 id="entscheidung" className="font-display text-24 font-semibold">
             {t(`gruppe.${stand.art}`)}
           </h2>

@@ -1,17 +1,18 @@
 'use client';
 
-import { ArrowRight, Save } from 'lucide-react';
+import { ChevronDown, Save } from 'lucide-react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Schild, Trittsteine } from '@/components/verwaltung/weiterleitungen/Wegweiser';
 import type { WeiterleitungZustand } from '@/server/actions/weiterleitungen';
 
 type Aktion = (vorher: WeiterleitungZustand, fd: FormData) => Promise<WeiterleitungZustand>;
 
-/** Formular „Weiterleitung“: alte Adresse → neue Adresse, Art (308/301). Ungesteuerte Felder (MUSTER 6). */
+/** Formular „Weiterleitung“ als Wegweiser (ADR 0055): links das alte Schild, rechts das neue; die Art (308/301) steht für Fachleute darunter. Ungesteuerte Felder (MUSTER 6). */
 export function WeiterleitungsFormular({
   aktion,
   startwerte,
@@ -34,8 +35,8 @@ export function WeiterleitungsFormular({
   }, [zustand]);
 
   return (
-    <form action={absenden} className="flex flex-col gap-4 p-5 flaeche md:p-6" noValidate>
-      <h2 className="font-display text-24 font-semibold">{modus === 'neu' ? t('neu') : t('bearbeiten')}</h2>
+    <form action={absenden} className="flex flex-col gap-4" noValidate>
+      <h2 className="text-30 font-bold">{modus === 'neu' ? t('neu') : t('bearbeiten')}</h2>
       <div ref={meldung} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">{t(`fehler.${zustand.fehler}`)}</Meldung>
@@ -44,8 +45,8 @@ export function WeiterleitungsFormular({
         ) : null}
       </div>
       <input type="hidden" name="id" value={w.id} />
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] lg:gap-0">
+        <Schild art="alt" className="md:py-6">
           <Rahmen
             id={`${basis}-von`}
             label={t('von')}
@@ -64,9 +65,9 @@ export function WeiterleitungsFormular({
               />
             )}
           />
-        </div>
-        <ArrowRight aria-hidden className="mt-11 hidden size-6 shrink-0 text-gruen-700 lg:block" />
-        <div className="min-w-0 flex-1">
+        </Schild>
+        <Trittsteine />
+        <Schild art="hell" className="md:py-6">
           <Rahmen
             id={`${basis}-nach`}
             label={t('nach')}
@@ -85,9 +86,13 @@ export function WeiterleitungsFormular({
               />
             )}
           />
-        </div>
+        </Schild>
       </div>
-      <div className="max-w-md">
+      <details className="max-w-xl" open={f('code') ? true : undefined}>
+        <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-16 font-bold text-tinte-2">
+          <ChevronDown aria-hidden className="size-5 in-open:rotate-180" />
+          {t('codeMehr')}
+        </summary>
         <Rahmen
           id={`${basis}-code`}
           label={t('code')}
@@ -100,9 +105,9 @@ export function WeiterleitungsFormular({
             </select>
           )}
         />
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={laeuft}>
+      </details>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
           <Save aria-hidden />
           {laeuft ? t('speichert') : t('speichern')}
         </Button>

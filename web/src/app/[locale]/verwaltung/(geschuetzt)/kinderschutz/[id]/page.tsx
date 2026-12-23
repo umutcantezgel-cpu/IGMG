@@ -11,7 +11,7 @@ import { lokaleTeile } from '@/lib/termine';
 import { kanalPauseSetzen, meldungStatusSetzen } from '@/server/actions/kinderschutz';
 import { ladeMeldung } from '@/server/queries/verwaltung/kinderschutz';
 
-const KARTE = 'flex flex-col gap-4 flaeche p-6 shadow-s1';
+const KARTE = 'flex flex-col gap-4 border-t-2 border-tinte py-5';
 
 /**
  * Eine Meldung (S-08, S-09, S-11): Angaben ohne Inhalt, Kontext nur auf Klick (protokolliert), Status mit Grund,

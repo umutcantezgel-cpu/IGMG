@@ -6,6 +6,7 @@ import { pille } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
+import { Briefmarke } from '@/components/verwaltung/newsletter/Briefmarke';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -73,11 +74,15 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
         einleitung={<p className="text-16 text-tinte-2">{t('empfaenger.hinweis')}</p>}
       >
         <p className="font-display text-30 leading-tight font-bold tabular-nums">{t('empfaenger.gesamt', { anzahl: zahlen.gesamt })}</p>
-        <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {THEMEN.map((thema) => (
-            <li key={thema} className="flex flex-col gap-1 border-t-6 border-tuerkis pt-3">
-              <span className="text-18 font-bold">{t(`themen.${thema}`)}</span>
-              <span className="text-16 text-tinte-2 tabular-nums">{t('empfaenger.thema', { anzahl: zahlen.je[thema] })}</span>
+            <li key={thema} className="drop-shadow-[0_2px_3px_rgb(0_0_0/0.25)]">
+              <Briefmarke thema={thema}>
+                <span className="text-16 leading-tight font-bold">{t(`themen.${thema}`)}</span>
+                <span className="mt-auto text-16 leading-tight text-tinte-2 tabular-nums">
+                  {t('empfaenger.thema', { anzahl: zahlen.je[thema] })}
+                </span>
+              </Briefmarke>
             </li>
           ))}
         </ul>

@@ -1,31 +1,6 @@
 'use client';
 
-import {
-  ArrowDown,
-  ArrowUp,
-  BookOpenText,
-  CalendarRange,
-  ChevronDown,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  Clock,
-  Columns3,
-  Contact,
-  Download,
-  Image as Bild,
-  Images,
-  Megaphone,
-  MessageCircleQuestion,
-  Newspaper,
-  Plus,
-  Quote,
-  SeparatorHorizontal,
-  Trash2,
-  Type,
-  Undo2,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, Plus, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -35,29 +10,15 @@ import { fokussiereSichtbar } from '@/components/verwaltung/speicherleiste';
 import { BLOCK_TYPEN, neuerBlock, uebersetzungsstand, type Block, type BlockTyp } from '@/lib/validierung/bloecke';
 import { cn } from '@/lib/utils';
 import { BausteinFelder, hatUebersetzbareTexte } from './BausteinFelder';
+import { Bausteinbild } from './Bausteinbild';
 import type { EditorOptionen } from './typen';
 
 /**
  * Bausteinliste des Seiten-Editors (ADR 0032): Hinzufügen über eine Auswahl großer Kacheln, Aufklappen über den Kopf,
  * Verschieben mit den Knöpfen ↑ ↓ (Tastatur, kein Ziehen nötig), Entfernen mit „Rückgängig“. Nach jeder Aktion bleibt der
- * Fokus an einer sinnvollen Stelle und eine Live-Region sagt, was passiert ist (K-11).
+ * Fokus an einer sinnvollen Stelle und eine Live-Region sagt, was passiert ist (K-11). Jeder Baustein trägt sein Schema
+ * (`Bausteinbild`, ADR 0055); auf großen Bildschirmen steht daneben der Bauplan: die ganze Seite im Kleinen.
  */
-export const BLOCK_ICON: Record<BlockTyp, LucideIcon> = {
-  text: Type,
-  bild: Bild,
-  galerie: Images,
-  aufruf: Megaphone,
-  faq: MessageCircleQuestion,
-  trenner: SeparatorHorizontal,
-  spalten: Columns3,
-  termine: CalendarRange,
-  nachrichten: Newspaper,
-  kontakt: Contact,
-  download: Download,
-  gebetszeiten: Clock,
-  vers: BookOpenText,
-  hadith: Quote,
-};
 
 /** Reiner Text eines Tiptap-Dokuments (für die einzeilige Vorschau), höchstens `max` Zeichen. */
 function textAus(knoten: unknown, max = 160): string {
@@ -150,6 +111,7 @@ export function BausteinListe({
   fehlerText,
   hatFehler,
   startZu = false,
+  seitentitel,
 }: {
   bloecke: Block[];
   setzeBloecke: (f: (alt: Block[]) => Block[]) => void;
@@ -163,6 +125,8 @@ export function BausteinListe({
   hatFehler: (id: string, nurUebersetzung?: boolean) => boolean;
   /** Bestehende Seiten öffnen mit zugeklappten Bausteinen (SB-1); neu hinzugefügte stehen offen. */
   startZu?: boolean;
+  /** Titel der Seite, oben auf dem Bauplan */
+  seitentitel: string;
 }) {
   const t = useTranslations('verwaltung.seiten.baustein');
   const basis = useId();
@@ -249,233 +213,275 @@ export function BausteinListe({
     });
   }
 
+  /** Vom Plan zum Baustein: aufklappen und den Kopf in den Blick holen */
+  function zeigen(id: string) {
+    setZu((alt) => new Set([...alt].filter((x) => x !== id)));
+    requestAnimationFrame(() => fokussiereSichtbar(document.getElementById(eid(id, 'kopf'))));
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <p role="status" aria-live="polite" className="sr-only">
-        {ansage}
-      </p>
-      {anzahl > 1 ? (
-        <Button type="button" variant="ghost" size="sm" className="min-h-12 self-end px-3" aria-expanded={!alleZu} onClick={alleUmschalten}>
-          {alleZu ? <ChevronsUpDown aria-hidden /> : <ChevronsDownUp aria-hidden />}
-          {t(alleZu ? 'alleAufklappen' : 'alleZuklappen')}
-        </Button>
-      ) : null}
-      {anzahl === 0 ? (
-        <p className="rounded-lg border border-dashed border-rand bg-papier px-5 py-8 text-center text-18 text-tinte-2">{t('keine')}</p>
-      ) : (
-        <ol className="flex flex-col gap-4">
-          {bloecke.map((b, i) => {
-            const Icon = BLOCK_ICON[b.typ];
-            const fehler = hatFehler(b.id);
-            // Ein Baustein mit Fehlern bleibt offen, damit die Sprungverweise der Fehlerliste ihr Ziel finden
-            const offen = !zu.has(b.id) || fehler;
-            const kurz = zusammenfassung(b);
-            const fid = (pfad: string) => feldId(`block:${b.id}:${pfad}`);
-            const fe = (pfad: string) => fehlerText(`block:${b.id}:${pfad}`);
-            const koerperId = `${basis}-${b.id}-koerper`;
-            return (
-              <li
-                key={b.id}
-                className={cn('rounded-lg border bg-weiss shadow-s1', fehler ? 'border-2 border-fehler' : 'border-linie')}
-                aria-labelledby={eid(b.id, 'kopf')}
-              >
-                {/* Kopf (SE-5, SB-3, SB-6): Der Titel selbst klappt auf und zu (Akkordeon, Chevron rechts); daneben nur
+    <div className={cn('grid gap-x-10', anzahl > 0 && 'menu:grid-cols-[minmax(0,1fr)_13rem]')}>
+      <div className="flex min-w-0 flex-col gap-4">
+        <p role="status" aria-live="polite" className="sr-only">
+          {ansage}
+        </p>
+        {anzahl > 1 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-12 self-end px-3"
+            aria-expanded={!alleZu}
+            onClick={alleUmschalten}
+          >
+            {alleZu ? <ChevronsUpDown aria-hidden /> : <ChevronsDownUp aria-hidden />}
+            {t(alleZu ? 'alleAufklappen' : 'alleZuklappen')}
+          </Button>
+        ) : null}
+        {anzahl === 0 ? (
+          <p className="max-w-einleitung text-18 text-tinte-2">{t('keine')}</p>
+        ) : (
+          <ol className="flex flex-col border-b-2 border-tinte max-md:-mx-4 max-md:px-4">
+            {bloecke.map((b, i) => {
+              const fehler = hatFehler(b.id);
+              // Ein Baustein mit Fehlern bleibt offen, damit die Sprungverweise der Fehlerliste ihr Ziel finden
+              const offen = !zu.has(b.id) || fehler;
+              const kurz = zusammenfassung(b);
+              const fid = (pfad: string) => feldId(`block:${b.id}:${pfad}`);
+              const fe = (pfad: string) => fehlerText(`block:${b.id}:${pfad}`);
+              const koerperId = `${basis}-${b.id}-koerper`;
+              return (
+                <li
+                  key={b.id}
+                  className={cn(
+                    'border-t-2 transition-colors duration-(--dauer-rueckmeldung) max-md:-mx-4',
+                    fehler ? 'border-fehler' : 'border-tinte',
+                    offen && 'bg-weiss shadow-s2',
+                  )}
+                  aria-labelledby={eid(b.id, 'kopf')}
+                >
+                  {/* Kopf (SE-5, SB-3, SB-6): Der Titel selbst klappt auf und zu (Akkordeon, Chevron rechts); daneben nur
                     noch ↑ ↓ als Symbolpaar und abgesetzt der Papierkorb – ruhig wie die Pfeile, Erdrot erst bei Zeiger
                     oder Tastaturfokus. Auf dem Telefon stehen die drei Knöpfe in eigener Zeile rechts unter dem Titel. */}
-                <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-2 py-2 md:px-3', offen && 'border-b border-linie')}>
-                  <h3 className="flex min-w-0 flex-1 basis-60 font-text text-18 leading-tight font-bold tracking-normal">
-                    <button
-                      id={eid(b.id, 'kopf')}
-                      type="button"
-                      aria-expanded={offen}
-                      aria-controls={koerperId}
-                      onClick={() => umschalten(b.id)}
-                      className="flex min-h-14 w-full min-w-0 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-50 motion-reduce:transition-none"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-800">
-                        <Icon aria-hidden className="size-5" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span>
-                          <span className="text-tinte-2">{t('nummer', { nr: i + 1 })} · </span>
-                          {t(`typ.${b.typ}.name`)}
+                  <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-2 py-2', offen && 'border-b border-rand')}>
+                    <h3 className="flex min-w-0 flex-1 basis-60 font-text text-18 leading-tight font-bold tracking-normal">
+                      <button
+                        id={eid(b.id, 'kopf')}
+                        type="button"
+                        aria-expanded={offen}
+                        aria-controls={koerperId}
+                        onClick={() => umschalten(b.id)}
+                        className="flex min-h-16 w-full min-w-0 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-50 motion-reduce:transition-none md:gap-5"
+                      >
+                        <Bausteinbild typ={b.typ} className="h-12 w-24 shrink-0 shadow-s1 md:h-16 md:w-32" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="font-display text-20">
+                            <span className="text-tinte-2">{t('nummer', { nr: i + 1 })} · </span>
+                            {t(`typ.${b.typ}.name`)}
+                          </span>
+                          {kurz ? <span className="truncate text-16 font-normal text-tinte-2">{kurz}</span> : null}
                         </span>
-                        {kurz ? <span className="truncate text-16 font-normal text-tinte-2">{kurz}</span> : null}
-                      </span>
-                      {fehler ? (
-                        <span className="shrink-0 rounded-pill bg-fehler-toenung px-3 py-0.5 text-16 font-bold text-fehler">
-                          {t('fehlerMarke')}
-                        </span>
-                      ) : null}
-                      <ChevronDown
-                        aria-hidden
+                        {fehler ? (
+                          <span className="shrink-0 rounded-pill bg-fehler-toenung px-3 py-0.5 text-16 font-bold text-fehler">
+                            {t('fehlerMarke')}
+                          </span>
+                        ) : null}
+                        <ChevronDown
+                          aria-hidden
+                          className={cn(
+                            'size-6 shrink-0 text-gruen-700 transition-transform duration-(--dauer-wechsel) motion-reduce:transition-none',
+                            offen && 'rotate-180',
+                          )}
+                        />
+                      </button>
+                    </h3>
+                    <div className="ml-auto flex shrink-0 items-center gap-1">
+                      <Button
+                        id={eid(b.id, 'oben')}
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className={KNOPF}
+                        disabled={i === 0}
+                        onClick={() => verschieben(i, -1)}
+                        title={t('nachOben')}
+                        aria-label={t('nachObenName', { name: name(b, i) })}
+                      >
+                        <ArrowUp aria-hidden />
+                      </Button>
+                      <Button
+                        id={eid(b.id, 'unten')}
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className={KNOPF}
+                        disabled={i === anzahl - 1}
+                        onClick={() => verschieben(i, 1)}
+                        title={t('nachUnten')}
+                        aria-label={t('nachUntenName', { name: name(b, i) })}
+                      >
+                        <ArrowDown aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
                         className={cn(
-                          'size-6 shrink-0 text-gruen-700 transition-transform duration-(--dauer-wechsel) motion-reduce:transition-none',
-                          offen && 'rotate-180',
+                          KNOPF,
+                          'ml-4 border-rand text-tinte-2 hover:border-fehler hover:bg-fehler-toenung hover:text-fehler focus-visible:border-fehler focus-visible:bg-fehler-toenung focus-visible:text-fehler',
                         )}
-                      />
-                    </button>
-                  </h3>
-                  <div className="ml-auto flex shrink-0 items-center gap-1">
-                    <Button
-                      id={eid(b.id, 'oben')}
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className={KNOPF}
-                      disabled={i === 0}
-                      onClick={() => verschieben(i, -1)}
-                      title={t('nachOben')}
-                      aria-label={t('nachObenName', { name: name(b, i) })}
-                    >
-                      <ArrowUp aria-hidden />
-                    </Button>
-                    <Button
-                      id={eid(b.id, 'unten')}
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className={KNOPF}
-                      disabled={i === anzahl - 1}
-                      onClick={() => verschieben(i, 1)}
-                      title={t('nachUnten')}
-                      aria-label={t('nachUntenName', { name: name(b, i) })}
-                    >
-                      <ArrowDown aria-hidden />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className={cn(
-                        KNOPF,
-                        'ml-4 border-rand text-tinte-2 hover:border-fehler hover:bg-fehler-toenung hover:text-fehler focus-visible:border-fehler focus-visible:bg-fehler-toenung focus-visible:text-fehler',
-                      )}
-                      onClick={() => entfernen(i)}
-                      title={t('entfernen')}
-                      aria-label={t('entfernenName', { name: name(b, i) })}
-                    >
-                      <Trash2 aria-hidden />
-                    </Button>
+                        onClick={() => entfernen(i)}
+                        title={t('entfernen')}
+                        aria-label={t('entfernenName', { name: name(b, i) })}
+                      >
+                        <Trash2 aria-hidden />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <div id={koerperId} hidden={!offen} className="flex flex-col gap-4 p-3 sm:p-4 md:p-5">
-                  <BausteinFelder
-                    block={b}
-                    sprache="de"
-                    aendern={aendernFuer(b.id, setzeBloecke)}
-                    optionen={optionen}
-                    bildAuswahl={bildAuswahl}
-                    fid={fid}
-                    fehler={fe}
-                  />
-                  {hatUebersetzbareTexte(b) ? (
-                    <Klappe
-                      titel={t('uebersetzungen')}
-                      stand={t('uebersetzungStand', { anzahl: fertigeUebersetzungen(b) })}
-                      className="rounded-md border border-linie bg-papier px-3 py-1 sm:px-4"
-                      open={uebersetzungZeigen(b.id)}
-                      onToggle={(e) => {
-                        const auf = e.currentTarget.open;
-                        setUebersetzungen((alt) => {
-                          const neu = new Set(alt);
-                          if (auf) neu.add(b.id);
-                          else neu.delete(b.id);
-                          return neu;
-                        });
-                      }}
-                    >
-                      <p className="text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p>
-                      {/* Erst beim Öffnen zeichnen: spart zwei Texteditoren je Baustein */}
-                      {uebersetzungZeigen(b.id) ? (
-                        <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">
-                          {(['tr', 'en'] as const).map((s) => (
-                            <fieldset key={s} className="flex min-w-0 flex-col gap-4">
-                              <legend className="mb-2 font-bold">{t(`sprache.${s}`)}</legend>
-                              <BausteinFelder
-                                block={b}
-                                sprache={s}
-                                aendern={aendernFuer(b.id, setzeBloecke)}
-                                optionen={optionen}
-                                bildAuswahl={bildAuswahl}
-                                fid={fid}
-                                fehler={fe}
-                              />
-                            </fieldset>
-                          ))}
-                        </div>
-                      ) : null}
-                    </Klappe>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      {entfernt ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-info bg-info-toenung px-4 py-2 text-info">
-          <span className="font-bold">{t('entfernt', { typ: t(`typ.${entfernt.block.typ}.name`) })}</span>
-          <Button id={eid('rueckgaengig', 'knopf')} type="button" variant="outline" size="sm" className="min-h-12" onClick={rueckgaengig}>
-            <Undo2 aria-hidden />
-            {t('rueckgaengig')}
-          </Button>
-        </div>
-      ) : null}
-
-      <div className="flex flex-col gap-3">
-        <Button
-          ref={hinzufuegenRef}
-          type="button"
-          variant="secondary"
-          size="lg"
-          className="self-start"
-          aria-expanded={auswahlOffen}
-          aria-controls={`${basis}-auswahl`}
-          onClick={() => setAuswahlOffen((o) => !o)}
-        >
-          {auswahlOffen ? <X aria-hidden /> : <Plus aria-hidden />}
-          {auswahlOffen ? t('auswahlSchliessen') : t('hinzufuegen')}
-        </Button>
-        <div
-          id={`${basis}-auswahl`}
-          hidden={!auswahlOffen}
-          role="group"
-          aria-label={t('auswahlTitel')}
-          className="tritt-auf p-4 shadow-s2 flaeche md:p-5"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              setAuswahlOffen(false);
-              hinzufuegenRef.current?.focus();
-            }
-          }}
-        >
-          <p className="mb-3 font-display text-24 font-semibold">{t('auswahlTitel')}</p>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {BLOCK_TYPEN.map((typ) => {
-              const Icon = BLOCK_ICON[typ];
-              return (
-                <li key={typ}>
-                  <button
-                    type="button"
-                    onClick={() => hinzufuegen(typ)}
-                    className="flex h-full min-h-20 w-full druck cursor-pointer items-start gap-3 rounded-md border border-rand bg-weiss p-3 text-left transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50"
-                  >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-800">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-bold">{t(`typ.${typ}.name`)}</span>
-                      <span className="text-16 leading-snug text-tinte-2">{t(`typ.${typ}.beschreibung`)}</span>
-                    </span>
-                  </button>
+                  <div id={koerperId} hidden={!offen} className="flex flex-col gap-4 p-4 md:p-6">
+                    <BausteinFelder
+                      block={b}
+                      sprache="de"
+                      aendern={aendernFuer(b.id, setzeBloecke)}
+                      optionen={optionen}
+                      bildAuswahl={bildAuswahl}
+                      fid={fid}
+                      fehler={fe}
+                    />
+                    {hatUebersetzbareTexte(b) ? (
+                      <Klappe
+                        titel={t('uebersetzungen')}
+                        stand={t('uebersetzungStand', { anzahl: fertigeUebersetzungen(b) })}
+                        className="border-t border-rand py-1"
+                        open={uebersetzungZeigen(b.id)}
+                        onToggle={(e) => {
+                          const auf = e.currentTarget.open;
+                          setUebersetzungen((alt) => {
+                            const neu = new Set(alt);
+                            if (auf) neu.add(b.id);
+                            else neu.delete(b.id);
+                            return neu;
+                          });
+                        }}
+                      >
+                        <p className="text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p>
+                        {/* Erst beim Öffnen zeichnen: spart zwei Texteditoren je Baustein */}
+                        {uebersetzungZeigen(b.id) ? (
+                          <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">
+                            {(['tr', 'en'] as const).map((s) => (
+                              <fieldset key={s} className="flex min-w-0 flex-col gap-4">
+                                <legend className="mb-2 font-bold">{t(`sprache.${s}`)}</legend>
+                                <BausteinFelder
+                                  block={b}
+                                  sprache={s}
+                                  aendern={aendernFuer(b.id, setzeBloecke)}
+                                  optionen={optionen}
+                                  bildAuswahl={bildAuswahl}
+                                  fid={fid}
+                                  fehler={fe}
+                                />
+                              </fieldset>
+                            ))}
+                          </div>
+                        ) : null}
+                      </Klappe>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}
-          </ul>
+          </ol>
+        )}
+
+        {entfernt ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-info bg-info-toenung px-4 py-2 text-info">
+            <span className="font-bold">{t('entfernt', { typ: t(`typ.${entfernt.block.typ}.name`) })}</span>
+            <Button id={eid('rueckgaengig', 'knopf')} type="button" variant="outline" size="sm" className="min-h-12" onClick={rueckgaengig}>
+              <Undo2 aria-hidden />
+              {t('rueckgaengig')}
+            </Button>
+          </div>
+        ) : null}
+
+        <div className="flex flex-col gap-3">
+          <Button
+            ref={hinzufuegenRef}
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="self-start"
+            aria-expanded={auswahlOffen}
+            aria-controls={`${basis}-auswahl`}
+            onClick={() => setAuswahlOffen((o) => !o)}
+          >
+            {auswahlOffen ? <X aria-hidden /> : <Plus aria-hidden />}
+            {auswahlOffen ? t('auswahlSchliessen') : t('hinzufuegen')}
+          </Button>
+          <div
+            id={`${basis}-auswahl`}
+            hidden={!auswahlOffen}
+            role="group"
+            aria-label={t('auswahlTitel')}
+            className="tritt-auf bg-gruen-950 px-4 py-6 text-weiss max-md:-mx-4 md:p-8"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setAuswahlOffen(false);
+                hinzufuegenRef.current?.focus();
+              }
+            }}
+          >
+            <p className="mb-5 font-display text-24 leading-tight font-bold md:text-30">{t('auswahlTitel')}</p>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+              {BLOCK_TYPEN.map((typ) => {
+                return (
+                  <li key={typ}>
+                    <button
+                      type="button"
+                      onClick={() => hinzufuegen(typ)}
+                      className="group flex h-full w-full druck cursor-pointer flex-col gap-2 text-left focus-visible:outline-gold"
+                    >
+                      <Bausteinbild typ={typ} className="aspect-2/1 w-full outline-0 outline-offset-4 outline-gold group-hover:outline-3" />
+                      <span className="font-display text-18 leading-tight font-bold decoration-gold decoration-2 underline-offset-4 group-hover:underline md:text-20">
+                        {t(`typ.${typ}.name`)}
+                      </span>
+                      <span className="text-16 leading-snug text-gruen-100">{t(`typ.${typ}.beschreibung`)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </div>
+      {anzahl > 0 ? (
+        <nav aria-label={t('plan')} className="max-menu:hidden">
+          <div className="sticky top-6 flex max-h-[calc(100svh-9rem)] flex-col overflow-y-auto bg-weiss p-3 shadow-s2">
+            <p className="mb-2 border-t-6 border-gruen-950 pt-2 font-display text-18 leading-tight font-bold text-balance">
+              {seitentitel || t('plan')}
+            </p>
+            <ol className="flex flex-col gap-1.5">
+              {bloecke.map((b, i) => (
+                <li key={b.id}>
+                  <a
+                    href={`#${eid(b.id, 'kopf')}`}
+                    aria-label={t('planZu', { name: name(b, i) })}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      zeigen(b.id);
+                    }}
+                    className={cn(
+                      'block outline-offset-2 outline-gruen-700 hover:outline-3',
+                      hatFehler(b.id) && 'outline-3 outline-fehler',
+                    )}
+                  >
+                    <Bausteinbild typ={b.typ} className={cn('w-full', b.typ === 'trenner' ? 'h-6' : 'aspect-2/1')} />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }

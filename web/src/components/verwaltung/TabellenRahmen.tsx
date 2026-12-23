@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Fragment, type ReactNode, Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { cn } from '@/lib/utils';
 import { LeerBild } from './leer/LeerBild';
 
@@ -59,22 +59,22 @@ export function ListenLeer({ text, aktion }: { text: string; aktion?: ReactNode 
 export type KartenAngabe = { label: string; wert: ReactNode; zahl?: boolean };
 
 /**
- * Telefonkarte einer Verwaltungsliste (Muster der Veranstaltungsliste, H-B06; K-16): Titel, Angaben als Liste,
- * Aktionen mit 48-px-Knöpfen. Die Seite liefert Aktionen und Rechte je Zeile wie in der Tabelle.
+ * Zeile einer Verwaltungsliste am Telefon (H-B06, K-16, ADR 0055): Titel links, Aktionen mit 48-px-Knöpfen rechts, die
+ * Angaben laufen darunter nebeneinander – dicht statt als Karte. Die Seite liefert Aktionen und Rechte je Zeile wie in der Tabelle.
  */
 export function ListenKarte({ titel, angaben, aktionen }: { titel: ReactNode; angaben: KartenAngabe[]; aktionen: ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 p-4 flaeche">
-      <h2 className="font-text text-20 font-bold tracking-normal">{titel}</h2>
-      <dl className="grid raster-symbol gap-x-3 gap-y-2 text-16">
+    <li className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-t-2 border-tinte pt-3 pb-1">
+      <h2 className="min-w-0 flex-1 basis-48 text-20 leading-tight font-bold break-words">{titel}</h2>
+      <div className="flex gap-2">{aktionen}</div>
+      <dl className="flex basis-full flex-wrap gap-x-5 gap-y-1 text-16">
         {angaben.map((a) => (
-          <Fragment key={a.label}>
-            <dt className="font-bold text-tinte-2">{a.label}</dt>
-            <dd className={a.zahl ? 'tabular-nums' : undefined}>{a.wert}</dd>
-          </Fragment>
+          <div key={a.label} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <dt className="text-tinte-2">{a.label}</dt>
+            <dd className={cn('min-w-0 font-bold', a.zahl && 'tabular-nums')}>{a.wert}</dd>
+          </div>
         ))}
       </dl>
-      <div className="flex justify-end gap-2">{aktionen}</div>
     </li>
   );
 }

@@ -24,7 +24,7 @@ export type Blick = { schluessel: 'formular' | 'sepa'; name: string; da: number;
 /**
  * Deckel des Klassenbuchs (ADR 0055): vorn die große Zahl der Kinder und wie weit Formulare und Mandate sind, an der Kante
  * je Klasse eine Griffmarke wie am Register osmanischer Geschäftsbücher (Defter mit Fihrist). Je mehr Kinder, desto weiter
- * ragt die Marke heraus. Antippen schlägt die Klasse auf, noch einmal antippen zeigt wieder alle.
+ * ragt die Marke heraus (auf dem Telefon als Lesebänder in einer Wischreihe). Antippen schlägt die Klasse auf, noch einmal antippen zeigt wieder alle.
  */
 export function Klassenbuch({
   gesamt,
@@ -44,7 +44,7 @@ export function Klassenbuch({
   const meiste = Math.max(1, ...marken.map((m) => m.anzahl));
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div className="relative isolate flex flex-col gap-6 overflow-clip bg-gruen-950 p-6 text-weiss md:flex-row md:items-center md:gap-10 md:p-9">
+      <div className="relative isolate flex flex-col gap-3 overflow-clip bg-gruen-950 p-5 text-weiss max-md:-mx-4 md:flex-row md:items-center md:gap-10 md:p-9">
         <Gitter
           art="zwoelf"
           groesse={260}
@@ -60,10 +60,10 @@ export function Klassenbuch({
           onClick={() => onKlasse('')}
           className="flex shrink-0 druck cursor-pointer items-end gap-3 text-left outline-weiss md:flex-col md:items-start md:gap-0"
         >
-          <span className="text-18 font-bold text-gruen-100 max-md:order-2 max-md:pb-4">{gesamt.name}</span>
-          <span className="zeit text-anzeige-96 leading-none text-gold md:-mb-4 md:text-anzeige-144">{gesamt.anzahl}</span>
+          <span className="text-18 font-bold text-gruen-100 max-md:order-2 max-md:pb-2">{gesamt.name}</span>
+          <span className="zeit text-anzeige-64 leading-none text-gold md:-mb-4 md:text-anzeige-144">{gesamt.anzahl}</span>
         </button>
-        <ul className="flex min-w-0 flex-1 flex-col gap-4 md:border-l-2 md:border-gold md:pl-9">
+        <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-4 md:flex md:flex-col md:border-l-2 md:border-gold md:pl-9">
           {blicke.map((b) => {
             const fehlt = gesamt.anzahl - b.da;
             return (
@@ -84,7 +84,7 @@ export function Klassenbuch({
                     aria-pressed={b.gedrueckt}
                     onClick={b.umschalten}
                     className={cn(
-                      'inline-flex min-h-11 druck cursor-pointer items-center self-start text-16 font-bold underline decoration-gold decoration-2 underline-offset-4 outline-weiss hover:decoration-4',
+                      'inline-flex min-h-11 druck cursor-pointer items-center self-start text-left text-16 font-bold underline decoration-gold decoration-2 underline-offset-4 outline-weiss hover:decoration-4',
                       b.gedrueckt && 'bg-gold px-3 text-tinte no-underline',
                     )}
                   >
@@ -98,7 +98,11 @@ export function Klassenbuch({
           })}
         </ul>
       </div>
-      <div role="group" aria-label={t('kacheln.beschriftung')} className="flex flex-col gap-1 max-lg:mt-1 lg:py-4">
+      <div
+        role="group"
+        aria-label={t('kacheln.beschriftung')}
+        className="relative flex gap-1 max-lg:-mx-4 max-lg:snap-x max-lg:scroll-px-4 max-lg:items-start max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-2 lg:flex-col lg:py-4"
+      >
         {marken.map((m) => {
           const gedrueckt = gewaehlt === m.wert;
           return (
@@ -107,14 +111,21 @@ export function Klassenbuch({
               type="button"
               aria-pressed={gedrueckt}
               onClick={() => onKlasse(gedrueckt ? '' : m.wert)}
-              style={{ inlineSize: `${gedrueckt ? 100 : 62 + (32 * m.anzahl) / meiste}%` }}
+              style={
+                {
+                  '--weit': `${gedrueckt ? 100 : 62 + (32 * m.anzahl) / meiste}%`,
+                  '--tief': gedrueckt ? 1 : m.anzahl / meiste,
+                } as CSSProperties
+              }
               className={cn(
-                'flex min-h-14 flex-1 druck cursor-pointer items-center justify-between gap-3 rounded-r-lg px-4 py-2 text-left leading-tight outline-offset-3 motion-safe:transition-[inline-size] motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt',
+                'flex min-h-14 druck cursor-pointer justify-between gap-x-3 px-4 text-left leading-tight outline-offset-3 motion-safe:transition-[inline-size,block-size] motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt',
+                // Schmal hängen die Marken wie Lesebänder unten aus dem Buch, breit ragen sie an der Seite heraus
+                'max-lg:h-[calc(6.5rem+var(--tief)*2rem)] max-lg:w-30 max-lg:shrink-0 max-lg:snap-start max-lg:flex-col-reverse max-lg:rounded-b-lg max-lg:pt-3 max-lg:pb-3 lg:w-(--weit) lg:flex-1 lg:items-center lg:rounded-r-lg lg:py-2',
                 KLASSEN_FARBE[m.wert].flaeche,
                 gedrueckt && 'outline-3 outline-gruen-950',
               )}
             >
-              <span className="min-w-0 text-18 font-bold hyphens-auto">{m.name}</span>
+              <span className="min-w-0 text-16 font-bold hyphens-auto lg:text-18">{m.name}</span>
               <span className="zeit text-36 leading-none">{m.anzahl}</span>
             </button>
           );

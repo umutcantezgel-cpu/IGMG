@@ -1,16 +1,20 @@
-import { Eye, MailPlus } from 'lucide-react';
+import { MailPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { feldKlein, karte, pilleFehler, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { Umschlag } from '@/components/verwaltung/brief/Umschlag';
+import { Kartei } from '@/components/verwaltung/konten/Kartei';
+import { pille, pilleFehler, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { funktionAn } from '@/lib/funktionen';
-import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { datumLang, datumOhneWochentag, uhrzeit } from '@/lib/i18n/format';
 import { GEMEINDE_ROLLEN, loeschZustand } from '@/lib/lernen/verwaltung';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { cn } from '@/lib/utils';
 import { gemeindeEinladungWiderrufen } from '@/server/actions/gemeinde-konten';
 import {
   kontenFilterSchema,
@@ -21,11 +25,18 @@ import {
 } from '@/server/queries/verwaltung/gemeinde-konten';
 
 const MELDUNGEN = ['geloescht', 'widerrufen'] as const;
+const TON: Record<'alle' | (typeof GEMEINDE_ROLLEN)[number], string> = {
+  alle: 'bg-gruen-950 text-weiss hover:text-weiss',
+  gemeinde: 'bg-gruen-700 text-weiss hover:text-weiss',
+  eltern: 'bg-koralle text-weiss hover:text-weiss',
+  lehrkraft: 'bg-kobalt text-weiss hover:text-weiss',
+  schueler: 'bg-tuerkis text-weiss hover:text-weiss',
+};
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 
 /**
- * Verwaltung › Gemeinde-Konten (H-L05): Konten mit Kontoarten (Gemeinde, Eltern, Lehrkraft, Schüler), Filter,
- * Löschanträge mit Frist, offene Einladungen. Jeder Abruf steht im Audit-Log (Namen und Adressen sind Personendaten).
+ * Verwaltung › Gemeinde-Konten (H-L05): Karteikasten der Konten (ADR 0055) mit Reitern je Kontoart, Löschanträge mit
+ * Frist, offene Einladungen. Jeder Abruf steht im Audit-Log (Namen und Adressen sind Personendaten).
  */
 export default async function GemeindeKonten({ searchParams }: PageProps<'/[locale]/verwaltung/gemeinde-konten'>) {
   const a = await verlangeSeitenRecht('gemeindekonto.lesen');
@@ -42,32 +53,28 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
   const bearbeiten = darf(a.rollen, 'gemeindekonto.bearbeiten');
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
   const jetzt = new Date();
-  const rollen = (k: KontoZeile) =>
-    k.rollen.length ? (
-      <span className="flex flex-wrap gap-1.5">
-        {k.rollen.map((r) => (
-          <span key={r} className={pilleNeutral}>
-            {t(`rolle.${r}`)}
-          </span>
-        ))}
-        {k.verwaltung ? <span className={pilleWarnung}>{t('verwaltung')}</span> : null}
-      </span>
-    ) : (
-      <span className="text-tinte-2">{t('keineRolle')}</span>
-    );
-  const zustand = (k: KontoZeile) => {
-    if (k.gesperrtAm) return <span className={pilleFehler}>{t('zustand.gesperrt')}</span>;
-    if (k.loeschenAb) return <span className={pilleWarnung}>{t('zustand.loeschantrag')}</span>;
-    if (!k.bestaetigt && !k.istKind) return <span className={pilleNeutral}>{t('zustand.unbestaetigt')}</span>;
-    return <span className={pilleGut}>{t('zustand.aktiv')}</span>;
+  const adresse = (rolle: string, zustand: string) => {
+    const suche = new URLSearchParams(Object.entries({ rolle, zustand }).filter(([, v]) => v !== 'alle')).toString();
+    return `/verwaltung/gemeinde-konten${suche ? `?${suche}` : ''}`;
   };
-  const oeffnen = (k: KontoZeile) => (
-    <Button asChild variant="outline" size="icon">
-      <NextLink href={`/verwaltung/gemeinde-konten/${k.id}`}>
-        <Eye aria-hidden />
-        <span className="sr-only">{t('aktionAnsehen', { name: k.name })}</span>
-      </NextLink>
-    </Button>
+  /** Kontoarten und Zustand; „Aktiv“ ist der Normalfall und steht darum nicht eigens da */
+  const angaben = (k: KontoZeile) => (
+    <>
+      {k.rollen.map((r) => (
+        <span key={r} className={cn(pille, TON[r])}>
+          {t(`rolle.${r}`)}
+        </span>
+      ))}
+      {k.rollen.length === 0 ? <span className="text-16 text-tinte-2">{t('keineRolle')}</span> : null}
+      {k.verwaltung ? <span className={pilleWarnung}>{t('verwaltung')}</span> : null}
+      {k.gesperrtAm ? (
+        <span className={pilleFehler}>{t('zustand.gesperrt')}</span>
+      ) : k.loeschenAb ? (
+        <span className={pilleWarnung}>{t('zustand.loeschantrag')}</span>
+      ) : !k.bestaetigt && !k.istKind ? (
+        <span className={cn(pille, 'border-2 border-dashed border-rand')}>{t('zustand.unbestaetigt')}</span>
+      ) : null}
+    </>
   );
 
   return (
@@ -90,12 +97,15 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}`)}</Meldung> : null}
 
       {antraege.length ? (
-        <section aria-labelledby="konten-antraege" className={karte}>
-          <h2 id="konten-antraege" className="text-24">
+        <section
+          aria-labelledby="konten-antraege"
+          className="flex flex-col gap-2 border-t-8 border-koralle bg-lampe p-4 max-md:-mx-4 md:p-6"
+        >
+          <h2 id="konten-antraege" className="text-30 font-bold">
             {t('antraege.titel')}
           </h2>
-          <p className="text-16 text-tinte-2">{t('antraege.hinweis')}</p>
-          <ul className="flex flex-col divide-y divide-linie">
+          <p className="text-16">{t('antraege.hinweis')}</p>
+          <ul className="mt-2 flex flex-col divide-y-2 divide-tinte border-t-2 border-tinte">
             {antraege.map((k) => {
               const z = loeschZustand(k.loeschenAb, jetzt);
               return (
@@ -123,103 +133,59 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
         </section>
       ) : null}
 
-      <section aria-labelledby="konten-liste" className="flex flex-col gap-3">
-        <h2 id="konten-liste" className="text-24">
+      <section aria-labelledby="konten-liste">
+        <h2 id="konten-liste" className="sr-only">
           {t('listeTitel')}
         </h2>
-        <form method="get" action="/verwaltung/gemeinde-konten" className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-0 flex-col gap-1 font-bold">
-            {t('filter.rolle')}
-            <select name="rolle" defaultValue={filter.rolle} className={feldKlein}>
-              <option value="alle">{t('filter.alle')}</option>
-              {GEMEINDE_ROLLEN.map((r) => (
-                <option key={r} value={r}>
-                  {t(`rolle.${r}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 font-bold">
-            {t('filter.zustand')}
-            <select name="zustand" defaultValue={filter.zustand} className={feldKlein}>
-              {(['alle', 'gesperrt', 'loeschantrag', 'unbestaetigt'] as const).map((z) => (
-                <option key={z} value={z}>
-                  {z === 'alle' ? t('filter.alle') : t(`zustand.${z}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" variant="outline">
-            {t('filter.anwenden')}
-          </Button>
-        </form>
-        <p className="text-16 text-tinte-2" role="status">
-          {t('anzahl', { anzahl: konten.length })}
-        </p>
-        {konten.length === 0 ? (
-          <ListenLeer text={t('leer')} />
-        ) : (
-          <TabellenRahmen
-            beschriftung={t('listeTitel')}
-            mobil={
-              <ul className="flex flex-col gap-3">
-                {konten.map((k) => (
-                  <ListenKarte
-                    key={k.id}
-                    titel={k.name}
-                    angaben={[
-                      { label: t('spalte.kennung'), wert: <span className="break-all">{k.kennung}</span> },
-                      { label: t('spalte.rollen'), wert: rollen(k) },
-                      { label: t('spalte.zustand'), wert: zustand(k) },
-                      { label: t('spalte.seit'), wert: datumLang(k.erstelltAm, 'de') },
-                    ]}
-                    aktionen={oeffnen(k)}
-                  />
-                ))}
-              </ul>
-            }
-          >
-            <table className="w-full min-w-256 border-collapse text-left">
-              <thead className="tabellenkopf">
-                <tr>
-                  {(['name', 'kennung', 'rollen', 'zustand', 'seit', 'aktion'] as const).map((s) => (
-                    <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
-                      {t(`spalte.${s}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {konten.map((k) => (
-                  <tr key={k.id} className="border-t border-linie align-middle">
-                    <th scope="row" className="px-4 py-3 font-bold">
-                      {k.name}
-                      {k.istKind ? <span className="block text-16 font-normal text-tinte-2">{t('kinderkonto')}</span> : null}
-                    </th>
-                    <td className="px-4 py-3 break-all">{k.kennung}</td>
-                    <td className="px-4 py-3">{rollen(k)}</td>
-                    <td className="px-4 py-3">{zustand(k)}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{datumLang(k.erstelltAm, 'de')}</td>
-                    <td className="px-4 py-3">{oeffnen(k)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TabellenRahmen>
-        )}
+        <Kartei
+          titel={t('filter.rolle')}
+          reiter={(['alle', ...GEMEINDE_ROLLEN] as const).map((r) => ({
+            schluessel: r,
+            label: r === 'alle' ? t('filter.alle') : t(`rolle.${r}`),
+            href: adresse(r, filter.zustand),
+            aktiv: r === filter.rolle,
+            ton: TON[r],
+          }))}
+          kopf={
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+              <StandReiter
+                titel={t('filter.zustand')}
+                reiter={(['alle', 'unbestaetigt', 'gesperrt', 'loeschantrag'] as const).map((z) => ({
+                  schluessel: z,
+                  label: z === 'alle' ? t('filter.alle') : t(`zustand.${z}`),
+                  href: adresse(filter.rolle, z),
+                  aktiv: z === filter.zustand,
+                }))}
+              />
+              <p className="text-18 font-bold" role="status">
+                {t('anzahl', { anzahl: konten.length })}
+              </p>
+            </div>
+          }
+          karten={konten.map((k) => ({
+            id: k.id,
+            name: k.name,
+            zeile: k.istKind ? `${k.kennung} · ${t('kinderkonto')}` : k.kennung,
+            href: `/verwaltung/gemeinde-konten/${k.id}`,
+            angaben: angaben(k),
+            seit: t('seit', { datum: datumOhneWochentag(k.erstelltAm, 'de') }),
+          }))}
+          leer={<ListenLeer text={t('leer')} />}
+        />
       </section>
 
       <section id="einladungen" aria-labelledby="konten-einladungen" className="flex flex-col gap-3">
-        <h2 id="konten-einladungen" className="text-24">
+        <h2 id="konten-einladungen" className="text-30 font-bold">
           {t('einladungen.titel')}
         </h2>
         {einladungen.length === 0 ? (
           <p className="text-tinte-2">{t('einladungen.leer')}</p>
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid gap-x-10 border-b-2 border-tinte lg:grid-cols-2">
             {einladungen.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 p-4 flaeche">
-                <span className="flex min-w-0 flex-col gap-1">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-tinte py-4">
+                <Umschlag neu={!e.abgelaufen} fuellung="fill-koralle" />
+                <span className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
                   <span className="font-bold">{e.name}</span>
                   <span className="text-16 break-all text-tinte-2">{e.email}</span>
                   <span className="flex flex-wrap items-center gap-1.5 text-16">

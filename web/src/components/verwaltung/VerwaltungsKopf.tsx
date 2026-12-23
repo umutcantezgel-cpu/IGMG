@@ -3,7 +3,8 @@ import { ModulFliese } from './shell/ModulFliese';
 
 /**
  * Kopf jeder Verwaltungsseite (H-B06): Kennung der Gruppe, Titel als h1 im Display, optional
- * eine Einleitung im Lesemaß und rechts eine Aktion (Knopf). Auf dem Telefon fällt die Aktion unter den Titel.
+ * eine Einleitung im Lesemaß und rechts eine Aktion (Knopf). Auf dem Telefon steht die Aktion in voller Breite unter dem
+ * Titel, und der Kopf rückt an den Rücksprung darüber heran.
  * Links die Fliese des Bereichs (`ModulFliese`). Die Kennung ist die Gruppe des Moduls (`shell.gruppe.<gruppe>`), die Übersicht nennt „Verwaltung“.
  */
 export function VerwaltungsKopf({
@@ -20,7 +21,7 @@ export function VerwaltungsKopf({
   titelLang?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-4 max-md:[&>[data-slot=button]]:w-full max-md:[a+&]:-mt-6">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex min-w-0 items-center gap-4 md:gap-5">
           <Suspense>
@@ -33,7 +34,9 @@ export function VerwaltungsKopf({
             </h1>
           </div>
         </div>
-        {einleitung ? <p className="max-w-einleitung text-20 leading-einleitung text-pretty text-tinte-2">{einleitung}</p> : null}
+        {einleitung ? (
+          <p className="max-w-einleitung text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{einleitung}</p>
+        ) : null}
       </div>
       {aktion}
     </div>

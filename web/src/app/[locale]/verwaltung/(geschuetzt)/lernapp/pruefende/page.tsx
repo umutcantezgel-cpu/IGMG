@@ -28,10 +28,10 @@ export default async function Pruefende() {
       {personen.length === 0 ? (
         <ListenLeer text={t('leer')} />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col border-b-2 border-tinte">
           {personen.map((p) => (
-            <li key={p.id} className="flex flex-col gap-3 p-4 flaeche md:p-6">
-              <h2 className="font-text text-20 font-bold tracking-normal">{p.name}</h2>
+            <li key={p.id} className="flex flex-col gap-3 border-t-2 border-tinte py-5">
+              <h2 className="text-24 font-bold">{p.name}</h2>
               <p className="text-16 text-tinte-2">
                 {p.email} · {t('rollen', { rollen: p.rollen.map((r) => tv(`rollen.${r}` as never)).join(', ') })}
               </p>

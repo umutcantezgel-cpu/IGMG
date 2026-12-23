@@ -1,9 +1,10 @@
-import { Eye, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Spur } from '@/components/verwaltung/rezitationen/Tonspur';
+import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,7 @@ const PILLE = 'inline-flex rounded-pill px-3 text-16 leading-normal font-bold wh
 
 /**
  * Verwaltung › Rezitationen (O-Q02, H-Q05, ADR 0029): Liste mit Vollständigkeit (Suren mit Audio, mit Verszeiten, mit
- * geprüften Wortzeiten), Status und Vereinbarung. Anlegen, Vereinbarung und Freigabe auf der Detailseite.
+ * geprüften Wortzeiten – als drei Spuren von 114 Suren, ADR 0055), Status und Vereinbarung. Anlegen, Vereinbarung und Freigabe auf der Detailseite.
  */
 export default async function RezitationenSeite() {
   await verlangeSeitenRecht('rezitation.bearbeiten');
@@ -37,15 +38,11 @@ export default async function RezitationenSeite() {
     ) : (
       <span className="font-bold text-fehler">{t('liste.vereinbarungFehlt')}</span>
     );
-  const zahl = (n: number) => t('liste.zaehler', { anzahl: n });
-  const oeffnen = (z: RezitationZeile) => (
-    <Button asChild variant="outline" size="icon">
-      <NextLink href={`/verwaltung/rezitationen/${z.id}`}>
-        <Eye aria-hidden />
-        <span className="sr-only">{t('liste.bearbeiten', { name: name(z) })}</span>
-      </NextLink>
-    </Button>
-  );
+  const spuren = (z: RezitationZeile) => [
+    { titel: t('spalte.audio'), wert: z.mitAudio, farbe: 'stroke-gold' },
+    { titel: t('spalte.verse'), wert: z.mitVerszeiten, farbe: 'stroke-tuerkis' },
+    { titel: t('spalte.woerter'), wert: z.mitWortzeiten, farbe: 'stroke-gruen-950' },
+  ];
   const neu = (
     <Button asChild>
       <NextLink href="/verwaltung/rezitationen/neu">
@@ -62,78 +59,43 @@ export default async function RezitationenSeite() {
       {zeilen.length === 0 ? (
         <ListenLeer text={t('liste.leer')} aktion={neu} />
       ) : (
-        <TabellenRahmen
-          beschriftung={t('liste.beschriftung')}
-          mobil={
-            <ul className="flex flex-col gap-3">
-              {zeilen.map((z) => (
-                <ListenKarte
-                  key={z.id}
-                  titel={name(z)}
-                  angaben={[
-                    { label: t('spalte.art'), wert: t(`art.${z.art}`) },
-                    { label: t('spalte.status'), wert: status(z) },
-                    { label: t('spalte.vereinbarung'), wert: vereinbarung(z) },
-                    { label: t('spalte.audio'), wert: zahl(z.mitAudio), zahl: true },
-                    { label: t('spalte.verse'), wert: zahl(z.mitVerszeiten), zahl: true },
-                    { label: t('spalte.woerter'), wert: zahl(z.mitWortzeiten), zahl: true },
-                  ]}
-                  aktionen={oeffnen(z)}
-                />
-              ))}
-            </ul>
-          }
-        >
-          <table className="w-full text-start">
-            <thead className="tabellenkopf">
-              <tr>
-                <th scope="col" className="px-4 py-3 text-start">
-                  {t('spalte.name')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-start">
-                  {t('spalte.art')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-start">
-                  {t('spalte.status')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-start">
-                  {t('spalte.vereinbarung')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-end">
-                  {t('spalte.audio')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-end">
-                  {t('spalte.verse')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-end">
-                  {t('spalte.woerter')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-end">
-                  <span className="sr-only">{t('spalte.aktion')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {zeilen.map((z) => (
-                <tr key={z.id} className="border-t border-linie">
-                  <th scope="row" className="px-4 py-3 text-start">
-                    <NextLink href={`/verwaltung/rezitationen/${z.id}`} className="font-bold text-gruen-800 underline underline-offset-4">
-                      {name(z)}
-                    </NextLink>
-                    <span className="block text-16 font-normal text-tinte-2">{z.rezitator}</span>
-                  </th>
-                  <td className="px-4 py-3">{t(`art.${z.art}`)}</td>
-                  <td className="px-4 py-3">{status(z)}</td>
-                  <td className="px-4 py-3">{vereinbarung(z)}</td>
-                  <td className="px-4 py-3 text-end tabular-nums">{zahl(z.mitAudio)}</td>
-                  <td className="px-4 py-3 text-end tabular-nums">{zahl(z.mitVerszeiten)}</td>
-                  <td className="px-4 py-3 text-end tabular-nums">{zahl(z.mitWortzeiten)}</td>
-                  <td className="px-4 py-3 text-end">{oeffnen(z)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TabellenRahmen>
+        <ul aria-label={t('liste.beschriftung')} className="flex flex-col border-b-2 border-tinte">
+          {zeilen.map((z) => (
+            <li
+              key={z.id}
+              className="group relative grid items-center gap-x-10 gap-y-5 border-t-2 border-tinte py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            >
+              <div className="flex min-w-0 flex-col items-start gap-2">
+                <h2 className="text-24 leading-tight font-bold text-balance md:text-30">
+                  <NextLink
+                    href={`/verwaltung/rezitationen/${z.id}`}
+                    className="text-tinte no-underline decoration-koralle decoration-3 underline-offset-6 group-hover:underline after:absolute after:inset-0"
+                  >
+                    {name(z)}
+                  </NextLink>
+                </h2>
+                <p className="text-tinte-2">
+                  {z.rezitator} · {t(`art.${z.art}`)}
+                </p>
+                {status(z)}
+                <p className="text-16">
+                  {t('spalte.vereinbarung')}: {vereinbarung(z)}
+                </p>
+              </div>
+              <dl className="grid gap-3">
+                {spuren(z).map((x) => (
+                  <div key={x.titel} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <dt className="font-bold">{x.titel}</dt>
+                    <dd className="contents">
+                      <span className="tabular-nums">{t('liste.zaehler', { anzahl: x.wert })}</span>
+                      <Spur wert={x.wert} farbe={x.farbe} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

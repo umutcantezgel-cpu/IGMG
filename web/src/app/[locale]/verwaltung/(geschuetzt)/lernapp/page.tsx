@@ -1,7 +1,7 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Klappe } from '@/components/verwaltung/Klappe';
+import { Stein, Steinreihe } from '@/components/verwaltung/lernapp/Kursmosaik';
 import { LernappNavigation, StatusPille } from '@/components/verwaltung/lernapp/Navigation';
 import { ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -10,11 +10,12 @@ import { STATUS } from '@/lib/lernapp/freigabe';
 import { SPRACHEN } from '@/lib/lernapp/kurse';
 import { verlangeLernappSeite } from '@/lib/lernapp/verwaltung/seite';
 import { darf } from '@/lib/rechte/pruefe';
+import { cn } from '@/lib/utils';
 import { ladeLernappUebersicht } from '@/server/queries/lernapp/verwaltung';
 
 /**
- * Verwaltung › Lern-App › Übersicht (L3-06, PLAN §7.1): offene Befunde, Prüfquoten je Prüfsprache, Stand je Kurs, Stufe und
- * Einheit (Einheiten und Einträge nach Status) sowie letzter Import und Paketstand. Nur lesen (`lernapp.lesen`).
+ * Verwaltung › Lern-App › Übersicht (L3-06, PLAN §7.1): offene Befunde, Stand je Kurs als Mosaik (ADR 0055: je Einheit
+ * ein Stein, Farbe und Form nach Status), Prüfquoten je Prüfsprache, letzter Import und Paketstand. Nur lesen (`lernapp.lesen`).
  */
 export default async function LernappUebersicht() {
   const a = await verlangeLernappSeite('lernapp.lesen');
@@ -55,16 +56,19 @@ export default async function LernappUebersicht() {
           {t('befunde')}
         </h2>
         <p className="text-tinte-2">{t('befundeText')}</p>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-6 xl:grid-cols-4 xl:gap-x-8">
           {befunde.map((b) => (
-            <li key={b.schluessel} className="flex flex-col gap-1 p-4 flaeche">
-              <span className="text-30 font-bold tabular-nums">{b.wert}</span>
-              <span className="font-bold">{b.titel}</span>
-              {b.text ? <span className="text-16 text-tinte-2">{b.text}</span> : null}
+            <li
+              key={b.schluessel}
+              className={cn('group relative flex flex-col gap-1 border-t-8 pt-3', b.wert > 0 ? 'border-koralle' : 'border-rand')}
+            >
+              <span className={cn('zeit text-anzeige-64 leading-none', b.wert === 0 && 'text-tinte-3')}>{b.wert}</span>
+              <span className="text-18 leading-tight font-bold text-pretty hyphens-auto">{b.titel}</span>
+              {b.text ? <span className="text-16 leading-snug text-tinte-2">{b.text}</span> : null}
               {b.href && b.wert > 0 ? (
                 <NextLink
                   href={b.href}
-                  className="inline-flex min-h-11 items-center gap-1 font-bold text-gruen-800 underline underline-offset-4"
+                  className="inline-flex min-h-12 items-center gap-1 font-bold text-gruen-800 underline underline-offset-4 after:absolute after:inset-0"
                 >
                   {tl(`navigation.${b.schluessel === 'meldungen' ? 'meldungen' : 'sprachpruefung'}`)}
                   <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -73,6 +77,89 @@ export default async function LernappUebersicht() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="lernapp-stand" className="flex flex-col gap-4">
+        <h2 id="lernapp-stand" className="text-30">
+          {t('stand')}
+        </h2>
+        <p className="text-tinte-2">{t('standText')}</p>
+        {u.baum.length === 0 ? (
+          <ListenLeer text={t('leer')} />
+        ) : (
+          <>
+            <ul aria-label={t('legende')} className="flex flex-wrap gap-x-6 gap-y-2 text-16">
+              {STATUS.map((x) => (
+                <li key={x} className="flex items-center gap-2">
+                  <Stein status={x} />
+                  {tl(`status.${x}`)}
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col border-b-2 border-tinte">
+              {u.baum.map((k) => (
+                <li key={k.kurs} className="grid gap-x-10 gap-y-2 border-t-2 border-tinte py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+                  <div className="flex flex-col items-start gap-1">
+                    <h3 className="text-24 font-bold md:text-30">{tl(`kurs.${k.kurs}` as never)}</h3>
+                    <p className="text-16 leading-snug text-tinte-2">
+                      {t('einheiten', { anzahl: k.einheiten.gesamt })}:{' '}
+                      {STATUS.map((s) => `${k.einheiten[s]} ${tl(`status.${s}`)}`).join(', ')}
+                      {' · '}
+                      {t('eintraege', { anzahl: k.eintraege.gesamt })}
+                    </p>
+                    <NextLink
+                      href={`/verwaltung/lernapp/kurse/${k.kurs}`}
+                      className="inline-flex min-h-12 items-center gap-1 font-bold text-gruen-800 underline underline-offset-4"
+                    >
+                      {t('zumKurs', { kurs: tl(`kurs.${k.kurs}` as never) })}
+                      <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                    </NextLink>
+                  </div>
+                  <div className="flex min-w-0 flex-col divide-y divide-rand">
+                    {k.stufen.map((s) => (
+                      <details key={s.stufe}>
+                        <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2">
+                          <span className="font-display text-20 leading-tight font-bold">
+                            <span className="sr-only">{t('stufe', { stufe: '' })}</span>
+                            {tl(`stufe.${s.stufe}` as never)}
+                          </span>
+                          <Steinreihe status={s.liste.map((e) => e.status)} />
+                          <span className="flex items-center gap-2 text-16 tabular-nums">
+                            <span className="sr-only">{t('einheiten', { anzahl: s.einheiten.gesamt })}, </span>
+                            <span>
+                              {s.einheiten.veroeffentlicht}/{s.einheiten.gesamt}
+                              <span className="sr-only"> {tl('status.veroeffentlicht')}</span>
+                            </span>
+                            <ChevronDown aria-hidden className="size-5 shrink-0 in-open:rotate-180" />
+                          </span>
+                        </summary>
+                        <ul
+                          aria-label={t('einheitenListe', { stufe: tl(`stufe.${s.stufe}` as never) })}
+                          className="flex flex-col gap-2 pt-1 pb-4"
+                        >
+                          {s.liste.map((e) => (
+                            <li key={e.schluessel} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <span className="font-mono text-16">{e.schluessel}</span>
+                              <StatusPille status={e.status} />
+                              <span className="text-16 text-tinte-2">
+                                {t('eintraege', { anzahl: e.eintraege.gesamt })}
+                                {e.eintraege.gesamt > 0
+                                  ? ` (${STATUS.filter((x) => e.eintraege[x] > 0)
+                                      .map((x) => `${e.eintraege[x]} ${tl(`status.${x}`)}`)
+                                      .join(', ')})`
+                                  : ''}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="lernapp-quoten" className="flex flex-col gap-3">
@@ -114,63 +201,6 @@ export default async function LernappUebersicht() {
           </table>
         </TabellenRahmen>
         <p className="text-16 text-tinte-2">{t('pruefendeReligioes', { anzahl: u.pruefende.religioes })}</p>
-      </section>
-
-      <section aria-labelledby="lernapp-stand" className="flex flex-col gap-3">
-        <h2 id="lernapp-stand" className="text-30">
-          {t('stand')}
-        </h2>
-        <p className="text-tinte-2">{t('standText')}</p>
-        {u.baum.length === 0 ? (
-          <ListenLeer text={t('leer')} />
-        ) : (
-          <ul className="flex flex-col gap-4">
-            {u.baum.map((k) => (
-              <li key={k.kurs} className="flex flex-col gap-3 p-4 flaeche md:p-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-text text-24 font-bold tracking-normal">{tl(`kurs.${k.kurs}` as never)}</h3>
-                  <NextLink
-                    href={`/verwaltung/lernapp/kurse/${k.kurs}`}
-                    className="inline-flex min-h-11 items-center gap-1 font-bold text-gruen-800 underline underline-offset-4"
-                  >
-                    {t('zumKurs', { kurs: tl(`kurs.${k.kurs}` as never) })}
-                    <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                  </NextLink>
-                </div>
-                <p className="text-16">
-                  {t('einheiten', { anzahl: k.einheiten.gesamt })}: {STATUS.map((s) => `${k.einheiten[s]} ${tl(`status.${s}`)}`).join(', ')}
-                  {' · '}
-                  {t('eintraege', { anzahl: k.eintraege.gesamt })}
-                </p>
-                {k.stufen.map((s) => (
-                  <Klappe
-                    key={s.stufe}
-                    titel={t('stufe', { stufe: tl(`stufe.${s.stufe}` as never) })}
-                    stand={`${t('einheiten', { anzahl: s.einheiten.gesamt })}, ${s.einheiten.veroeffentlicht} ${tl('status.veroeffentlicht')}`}
-                    className="border-t border-linie"
-                  >
-                    <ul aria-label={t('einheitenListe', { stufe: tl(`stufe.${s.stufe}` as never) })} className="flex flex-col gap-2 pb-3">
-                      {s.liste.map((e) => (
-                        <li key={e.schluessel} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="font-mono text-16">{e.schluessel}</span>
-                          <StatusPille status={e.status} />
-                          <span className="text-16 text-tinte-2">
-                            {t('eintraege', { anzahl: e.eintraege.gesamt })}
-                            {e.eintraege.gesamt > 0
-                              ? ` (${STATUS.filter((x) => e.eintraege[x] > 0)
-                                  .map((x) => `${e.eintraege[x]} ${tl(`status.${x}`)}`)
-                                  .join(', ')})`
-                              : ''}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Klappe>
-                ))}
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
       <section aria-labelledby="lernapp-import" className="flex flex-col gap-3">

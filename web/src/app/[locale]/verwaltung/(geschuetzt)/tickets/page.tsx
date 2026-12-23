@@ -127,7 +127,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
         method="get"
         action="/verwaltung/tickets"
         aria-label={t('filter.titel')}
-        className="grid grid-cols-2 items-end gap-x-4 gap-y-3 md:flex md:flex-wrap"
+        className="relative flex items-end gap-x-3 gap-y-3 max-md:-mx-4 max-md:snap-x max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 md:flex-wrap md:gap-x-4 max-md:[&>*]:shrink-0 max-md:[&>label]:w-42 max-md:[&>label]:flex-none max-md:[&>label]:snap-start"
       >
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-16 font-bold md:max-w-64">
           {t('filter.status')}

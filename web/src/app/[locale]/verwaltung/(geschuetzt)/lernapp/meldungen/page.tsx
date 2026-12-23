@@ -74,12 +74,12 @@ export default async function Meldungen({ searchParams }: PageProps<'/[locale]/v
             {gesperrte.length === 0 ? (
               <ListenLeer text={t('gesperrtLeer')} />
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col border-b-2 border-tinte">
                 {gesperrte.map((g) => {
                   const status = ts(g.vorher);
                   return (
-                    <li key={g.schluessel} className="flex flex-col gap-2 p-4 flaeche md:p-6">
-                      <h3 className="font-text text-20 font-bold tracking-normal">
+                    <li key={g.schluessel} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
+                      <h3 className="text-24 font-bold">
                         {t(`eintragArt.${g.art}`)} <span className="font-mono">{g.schluessel}</span>
                       </h3>
                       <p className="text-16">{t('gesperrtZeile', { am: zeit(g.am), status })}</p>
@@ -107,7 +107,7 @@ export default async function Meldungen({ searchParams }: PageProps<'/[locale]/v
         ) : liste.length === 0 ? (
           <ListenLeer text={t('leer')} />
         ) : (
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col border-b-2 border-tinte">
             {liste.map((m) => {
               const sprache = m.ziel.art === 'keine' ? null : loesungsSprache(m.kurs, m.ziel.art);
               const antwortSprache = istRichtung(m.kurs)
@@ -116,9 +116,9 @@ export default async function Meldungen({ searchParams }: PageProps<'/[locale]/v
                   : zerlegeRichtung(m.kurs).ziel
                 : 'de';
               return (
-                <li key={m.id} className="flex flex-col gap-3 p-4 flaeche md:p-6">
+                <li key={m.id} className="flex flex-col gap-3 border-t-2 border-tinte py-5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h2 className="font-text text-20 font-bold tracking-normal">{t(`kategorie.${m.kategorie}`)}</h2>
+                    <h2 className="text-24 font-bold">{t(`kategorie.${m.kategorie}`)}</h2>
                     <span className={cn(PILLE, m.status === 'offen' ? 'bg-info-toenung text-info' : 'bg-gruen-50 text-gruen-800')}>
                       {t(m.status === 'offen' ? 'statusOffen' : 'statusErledigt')}
                     </span>

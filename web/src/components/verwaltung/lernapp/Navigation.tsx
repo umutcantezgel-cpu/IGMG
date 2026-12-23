@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { Ansichten, PILLE } from '@/components/verwaltung/seiten/Ansichten';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import type { Status } from '@/lib/lernapp/freigabe';
 import { darf, type RollenZuweisung } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
@@ -23,9 +24,9 @@ export async function LernappNavigation({ aktiv, rollen }: { aktiv: LernappBerei
   const sichtbar = BEREICHE.filter((b) => darf(rollen, b.recht));
   if (sichtbar.length < 2) return null;
   return (
-    <Ansichten
-      label={t('label')}
-      eintraege={sichtbar.map((b) => ({ schluessel: b.schluessel, label: t(b.schluessel), href: b.pfad, aktiv: b.schluessel === aktiv }))}
+    <StandReiter
+      titel={t('label')}
+      reiter={sichtbar.map((b) => ({ schluessel: b.schluessel, label: t(b.schluessel), href: b.pfad, aktiv: b.schluessel === aktiv }))}
     />
   );
 }

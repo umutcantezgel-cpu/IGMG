@@ -223,7 +223,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
 
   // Telefon: je Veranstaltung eine Karte statt der breiten Tabelle (H-B06 Muster; H-C04 Telefonkarte)
   const karte = (z: Zeile) => (
-    <li key={z.id} className="flex flex-col gap-2 p-4 flaeche">
+    <li key={z.id} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
       <h3>
         <BeitragsTitel klein kennung={z.slug} ton={terminTon(z.organisation)} blass={blass(z)}>
           <span>{z.titel}</span>

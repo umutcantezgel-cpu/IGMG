@@ -10,15 +10,15 @@ export function Ansichten({
   eintraege: { schluessel: string; label: string; href: string; aktiv: boolean }[];
 }) {
   return (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
+    <nav aria-label={label} className="relative max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1">
+      <ul className="flex gap-2 max-md:w-max md:flex-wrap">
         {eintraege.map((v) => (
           <li key={v.schluessel}>
             <NextLink
               href={v.href}
               aria-current={v.aktiv ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline',
+                'inline-flex min-h-12 items-center rounded-pill border-2 px-4 font-bold whitespace-nowrap no-underline',
                 v.aktiv
                   ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
                   : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',

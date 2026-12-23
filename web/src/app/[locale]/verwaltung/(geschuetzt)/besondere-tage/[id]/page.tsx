@@ -68,7 +68,7 @@ export default async function BesondererTagBearbeiten({ params, searchParams }: 
         darfFreigeben={darfFreigeben}
       />
       {z ? (
-        <form action={entferneBesonderenTag} className="flex flex-wrap items-center gap-3 p-5 flaeche">
+        <form action={entferneBesonderenTag} className="flex flex-wrap items-center gap-3 border-t-2 border-tinte py-5">
           <input type="hidden" name="id" value={z.id} />
           <Button type="submit" variant="outline" className="hover:border-fehler hover:bg-fehler-toenung hover:text-fehler">
             <Trash2 aria-hidden />

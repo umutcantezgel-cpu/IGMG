@@ -62,8 +62,8 @@ export function StandReiter({
   reiter: { schluessel: string; label: string; href: string; aktiv: boolean }[];
 }) {
   return (
-    <nav aria-label={titel}>
-      <ul className="flex flex-wrap gap-x-6 gap-y-1 border-b-2 border-tinte">
+    <nav aria-label={titel} className="relative max-md:-mx-4 max-md:overflow-x-auto max-md:px-4">
+      <ul className="flex gap-x-6 gap-y-1 border-b-2 border-tinte max-md:w-max max-md:min-w-full md:flex-wrap">
         {reiter.map((r) => (
           <li key={r.schluessel}>
             <NextLink
@@ -71,7 +71,7 @@ export function StandReiter({
               scroll={false}
               aria-current={r.aktiv ? 'page' : undefined}
               className={cn(
-                '-mb-0.5 inline-flex min-h-12 items-center border-b-6 text-18 no-underline',
+                'inline-flex min-h-12 items-center border-b-6 text-18 whitespace-nowrap no-underline md:-mb-0.5',
                 r.aktiv ? 'border-koralle font-bold text-tinte' : 'border-transparent text-tinte-2 hover:border-rand hover:text-tinte',
               )}
             >

@@ -72,7 +72,7 @@ function FeedAbruf({ onNeu }: { onNeu: (neu: DachverbandEintrag[], entfernt: str
     )
   ) : null;
   return (
-    <form action={absenden} aria-labelledby="dachverband-feed-titel" className="flex flex-col gap-3 p-5 flaeche md:p-6">
+    <form action={absenden} aria-labelledby="dachverband-feed-titel" className="flex flex-col gap-3 border-t-2 border-tinte py-5">
       <h2 id="dachverband-feed-titel" className="font-display text-24 font-semibold">
         {t('titel')}
       </h2>

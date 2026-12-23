@@ -96,9 +96,9 @@ export default async function ReligioesePruefung({ searchParams }: PageProps<'/[
         <TabellenRahmen
           beschriftung={t('beschriftung')}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col border-b-2 border-tinte">
               {liste.map((b) => (
-                <li key={`${b.typ}-${b.id}`} className="flex flex-col gap-2 p-4 flaeche">
+                <li key={`${b.typ}-${b.id}`} className="flex flex-col gap-2 border-t-2 border-tinte py-4">
                   <span className="font-bold">{t(`typ.${b.typ}`)}</span>
                   <span className="font-mono text-16 break-all">{b.schluessel}</span>
                   <span lang={b.titelLang}>{kurz(b)}</span>

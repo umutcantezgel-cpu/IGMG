@@ -92,7 +92,6 @@ export default async function Menues({ searchParams }: PageProps<'/[locale]/verw
           ? t('eigenesAktiv', { datum: `${datumLang(zeile.aktualisiertAm, 'de')}, ${uhrzeit(zeile.aktualisiertAm, 'de')}` })
           : t('standardAktiv')}
       </Meldung>
-      <p className="max-w-einleitung text-18 text-tinte-2">{t(schluessel === 'kopf' ? 'kopfHinweis' : 'fussHinweis')}</p>
       <MenueEditor
         key={`${schluessel}-${zeile ? 'eigen' : 'standard'}`}
         aktion={speichereMenue}
@@ -100,13 +99,14 @@ export default async function Menues({ searchParams }: PageProps<'/[locale]/verw
         start={start}
         ziele={{ seiten: ziele.seiten, bereiche: [...ziele.bereiche, ...zusatz] }}
       />
+      <p className="max-w-einleitung text-18 text-tinte-2">{t(schluessel === 'kopf' ? 'kopfHinweis' : 'fussHinweis')}</p>
       {zeile ? (
-        <details className="p-5 flaeche md:p-6">
+        <details className="border-y-2 border-tinte py-2">
           <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold">
             <RotateCcw aria-hidden className="size-5" />
             {t('zuruecksetzen')}
           </summary>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-1 mb-4 flex flex-col gap-3">
             <p className="max-w-einleitung text-16 text-tinte-2">{t('zuruecksetzenText', { menue: t(schluessel) })}</p>
             <form action={menueZuruecksetzen}>
               <input type="hidden" name="schluessel" value={schluessel} />

@@ -143,7 +143,7 @@ export function FolienFormular({
       </div>
       {typeof startwerte.id === 'string' ? <input type="hidden" name="id" value={startwerte.id} /> : null}
 
-      <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
+      <fieldset className="flex flex-col gap-4 border-t-2 border-tinte py-5">
         <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittArt')}</legend>
         {/* Art-Karten (VA-1): oben ausgerichtet, feste Kopfzeile (Auswahl, Symbol, Titel), Beschreibung 12 px darunter */}
         <div className="clear-both grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

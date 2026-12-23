@@ -20,13 +20,6 @@
     "gespeichert": "Die Weiterleitung wurde gespeichert und gilt ab sofort.",
     "liste": "Bestehende Weiterleitungen",
     "leer": "Noch keine Weiterleitungen angelegt.",
-    "spalte": {
-      "von": "Alte Adresse",
-      "nach": "Neue Adresse",
-      "code": "Art",
-      "angelegt": "Angelegt",
-      "aktionen": "Aktionen"
-    },
     "aktionBearbeiten": "Ändern: {von}",
     "aktionLoeschen": "Löschen: {von}",
     "loeschenTitel": "Weiterleitung löschen?",
@@ -45,6 +38,9 @@
       "vonVergeben": "Für diese alte Adresse gibt es schon eine Weiterleitung.",
       "zielUnbekannt": "Unter der neuen Adresse gibt es keine Seite. Bitte prüfen Sie die Schreibweise.",
       "schleife": "Diese Weiterleitung würde im Kreis führen (die neue Adresse leitet wieder zurück)."
-    }
+    },
+    "codeMehr": "Für Fachleute: Art der Weiterleitung",
+    "fuehrtZu": "führt zu",
+    "seit": "seit {datum} · Art {code}"
   }
 }

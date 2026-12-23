@@ -653,7 +653,11 @@ export function SchuelerTabelle({
   return (
     <div className="flex min-w-0 flex-col">
       {/* Reiter wie unten in der Google-Tabelle; der gewählte geht in den Deckel des Klassenbuchs über */}
-      <div role="tablist" aria-label={t('reiter.beschriftung')} className="flex gap-x-1 overflow-x-auto border-b-2 border-gruen-950">
+      <div
+        role="tablist"
+        aria-label={t('reiter.beschriftung')}
+        className="relative flex gap-x-1 overflow-x-auto border-b-2 border-gruen-950 max-md:-mx-4 max-md:px-4"
+      >
         {reiterListe.map((r) => {
           const gewaehlt = ansicht.reiter === r;
           const anzahl = r === 'lehrkraefte' ? (lehrkraefte?.length ?? 0) : jeReiter[r];
@@ -711,7 +715,7 @@ export function SchuelerTabelle({
             ) : null}
 
             {/* Werkzeuge: Suche, hinzufügen, importieren, exportieren */}
-            <div role="group" aria-label={t('werkzeuge.beschriftung')} className="flex flex-col gap-3 lg:flex-row lg:items-end">
+            <div role="group" aria-label={t('werkzeuge.beschriftung')} className="flex flex-col gap-3 2xl:flex-row 2xl:items-end">
               <label className="flex min-w-0 flex-1 flex-col gap-1 font-bold">
                 {t('suche.label')}
                 <span className="relative flex">
@@ -727,7 +731,7 @@ export function SchuelerTabelle({
                   />
                 </span>
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="relative flex gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 md:flex-wrap">
                 {rechte.aufnehmen ? (
                   <>
                     <Button

@@ -2,13 +2,9 @@ import { ArrowUpRight, CalendarPlus, CalendarRange, Mail, Megaphone, MonitorPlay
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
-import { hijriText } from '@/lib/gebetszeiten/hijri';
-import { datumLang, isoZeit, zeitspanne } from '@/lib/i18n/format';
 import type { OrnamentArt } from '@/lib/ornament/geometrie';
 import { darf, type Aktion, type RollenZuweisung } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
-import type { KommendeVeranstaltung } from '@/server/queries/verwaltung/uebersicht';
 
 /** Handgriffe in der Reihenfolge ihrer Häufigkeit; jede Rolle sieht die ersten vier, die sie darf. */
 const GRIFFE = [
@@ -40,99 +36,51 @@ export function sichtbareGriffe(rollen: readonly RollenZuweisung[], lernplattfor
 }
 
 /**
- * Startwand der Verwaltung (ADR 0055): links das Blatt des Tages – Wochentag, große Zahl, Hidschri-Datum und der nächste
- * Termin –, rechts bis zu vier Handgriffe als glasierte Platten. Welche, richtet sich nach den Rechten der Person.
+ * Startwand der Verwaltung (ADR 0055): bis zu vier Handgriffe als glasierte Platten, direkt unter dem, was wartet. Welche,
+ * richtet sich nach den Rechten der Person. Am Telefon zwei mal zwei, jede Platte groß genug für den Daumen.
  */
-export async function Startwand({
-  rollen,
-  lernplattform,
-  naechste,
-  jetzt,
-}: {
-  rollen: readonly RollenZuweisung[];
-  lernplattform: boolean;
-  naechste: KommendeVeranstaltung | null;
-  jetzt: Date;
-}) {
+export async function Startwand({ rollen, lernplattform }: { rollen: readonly RollenZuweisung[]; lernplattform: boolean }) {
   const t = await getTranslations('verwaltung.uebersicht');
   const griffe = sichtbareGriffe(rollen, lernplattform);
-  const heute = berlinerDatum(jetzt);
-  const teil = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { ...o, timeZone: 'Europe/Berlin' }).format(jetzt);
+  if (!griffe.length) return null;
   return (
-    <div className={cn('grid gap-1.5', griffe.length && 'menu:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
-      <section
-        aria-labelledby="startwand-heute"
-        className="relative isolate flex min-h-64 flex-col justify-between gap-6 overflow-clip bg-gruen-950 p-5 text-weiss md:p-7"
-      >
-        <Gitter
-          art="acht"
-          groesse={140}
-          winkel={67.5}
-          strich={1.6}
-          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
-        />
-        <h2 id="startwand-heute" className="flex items-end gap-4">
-          <time dateTime={heute} className="flex items-end gap-4">
-            <span className="zeit text-ziffer leading-[0.8] text-gold">{teil({ day: 'numeric' })}</span>
-            <span className="flex flex-col font-display leading-tight font-bold">
-              <span className="text-24">{teil({ weekday: 'long' })}</span>
-              <span className="font-text text-18 font-normal text-gruen-100">{teil({ month: 'long', year: 'numeric' })}</span>
-              <span className="font-text text-18 font-normal text-gruen-100">{hijriText(heute, 'de')}</span>
-            </span>
-          </time>
-        </h2>
-        {naechste ? (
-          <p className="flex flex-col gap-0.5 border-t-2 border-gold pt-3">
-            <span className="text-16 text-gruen-100">{t('startwand.naechste')}</span>
-            <span className="font-display text-24 leading-tight font-bold text-pretty">{naechste.titel}</span>
-            <span className="text-18 text-gruen-100">
-              <time dateTime={isoZeit(naechste.beginn)}>{datumLang(naechste.beginn, 'de')}</time>
-              {' · '}
-              {naechste.ganztaegig ? t('ganztaegig') : zeitspanne(naechste.beginn, naechste.ende, 'de')}
-            </span>
-          </p>
-        ) : null}
-      </section>
-      {griffe.length ? (
-        <nav aria-label={t('startwand.griffe')} className="flex">
-          <ul className="grid flex-1 grid-cols-2 gap-1.5">
-            {griffe.map(({ schluessel, pfad, Icon }, i) => {
-              const p = PLATTEN[i];
-              return (
-                <li
-                  key={schluessel}
-                  className={cn(
-                    'group relative isolate flex min-h-36 flex-col justify-between gap-4 overflow-clip p-4 md:min-h-40 md:p-5',
-                    p.glasur,
-                    griffe.length % 2 === 1 && i === 0 && 'col-span-2',
-                  )}
-                >
-                  <Gitter
-                    art={p.art}
-                    groesse={p.groesse}
-                    winkel={p.winkel}
-                    strich={1.6}
-                    className={cn(
-                      'absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
-                      p.gitter,
-                    )}
-                  />
-                  <span aria-hidden className="flex items-start justify-between">
-                    <Icon className="size-8 shrink-0" />
-                    <ArrowUpRight className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45" />
-                  </span>
-                  <NextLink
-                    href={pfad}
-                    className="font-display text-20 leading-tight font-bold text-balance text-current no-underline outline-current after:absolute after:inset-0 hover:text-current md:text-24"
-                  >
-                    {t(`startwand.griff.${schluessel}`)}
-                  </NextLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
-    </div>
+    <nav aria-label={t('startwand.griffe')} className="max-md:-mx-4">
+      <ul className="grid grid-cols-2 gap-1.5 menu:auto-cols-fr menu:grid-flow-col menu:grid-cols-none">
+        {griffe.map(({ schluessel, pfad, Icon }, i) => {
+          const p = PLATTEN[i];
+          return (
+            <li
+              key={schluessel}
+              className={cn(
+                'group relative isolate flex min-h-34 flex-col justify-between gap-4 overflow-clip p-4 md:min-h-48 md:p-5',
+                p.glasur,
+                griffe.length % 2 === 1 && i === 0 && 'max-menu:col-span-2',
+              )}
+            >
+              <Gitter
+                art={p.art}
+                groesse={p.groesse}
+                winkel={p.winkel}
+                strich={1.6}
+                className={cn(
+                  'absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
+                  p.gitter,
+                )}
+              />
+              <span aria-hidden className="flex items-start justify-between">
+                <Icon className="size-8 shrink-0" />
+                <ArrowUpRight className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45" />
+              </span>
+              <NextLink
+                href={pfad}
+                className="font-display text-20 leading-tight font-bold text-balance text-current no-underline outline-current after:absolute after:inset-0 hover:text-current md:text-24"
+              >
+                {t(`startwand.griff.${schluessel}`)}
+              </NextLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

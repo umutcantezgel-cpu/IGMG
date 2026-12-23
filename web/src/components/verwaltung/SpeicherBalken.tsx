@@ -10,7 +10,7 @@ export function SpeicherBalken({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-3 md:mx-0 md:px-0"
+      className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-3 md:mx-0 md:px-0 max-md:[&>button[type=submit]]:grow"
     >
       {children}
     </div>

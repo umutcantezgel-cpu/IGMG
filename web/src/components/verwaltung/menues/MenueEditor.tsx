@@ -3,11 +3,14 @@
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Plus, Save, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import { AuswahlFeld, TextFeld } from '@/components/verwaltung/seiten/felder';
 import type { ZielGruppen } from '@/components/verwaltung/seiten/typen';
+import { Gitter } from '@/components/website/ornament/Gitter';
+import { cn } from '@/lib/utils';
 import { neueBlockId, type MehrsprachigText } from '@/lib/validierung/bloecke';
 import type { MenueZustand } from '@/server/actions/menues';
 
@@ -40,7 +43,8 @@ const mitUid = (p: MenuePunktWerte, k: number, g = 0): MenuePunktWerte => ({ ...
  * Menü-Editor (ADR 0032): Kopfmenü mit Gruppen und Einträgen, Fußmenü als Liste. Reihenfolge mit „Nach oben“ und
  * „Nach unten“ (Tastatur), Fokus bleibt am verschobenen Knopf und über der klebenden Speicherleiste im Bild
  * (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Position an.
- * Die Einträge gehen als JSON an die Action, die mit demselben Schema prüft (`pruefeMenue`).
+ * Bearbeitet wird am Menü selbst (ADR 0055): Die Gruppen stehen als Leiste da, eine ist aufgeklappt; der Fuß erscheint im
+ * Kleinen und ändert sich mit. Die Einträge gehen als JSON an die Action, die mit demselben Schema prüft (`pruefeMenue`).
  */
 export function MenueEditor({
   aktion,
@@ -62,6 +66,14 @@ export function MenueEditor({
       : [{ titel: { de: '' }, kinder: (start as MenuePunktWerte[]).map((p, k) => mitUid(p, k)) }],
   );
   const [ansage, setAnsage] = useState('');
+  // Offene Gruppe des Kopfmenüs; nach dem Speichern mit Fehlern die erste Gruppe, in der etwas fehlt
+  const [gruppe, setGruppe] = useState(0);
+  const [gesehen, setGesehen] = useState(zustand);
+  if (gesehen !== zustand) {
+    setGesehen(zustand);
+    const erste = Number.parseInt(Object.keys(zustand.feldFehler ?? {})[0] ?? '', 10);
+    if (schluessel === 'kopf' && erste >= 0) setGruppe(erste);
+  }
   // Aufgeklappte Einträge (uid); neue Einträge und Einträge mit Fehlern sind offen
   const [offen, setOffen] = useState<ReadonlySet<string>>(new Set());
   const umschalten = (uid: string) =>
@@ -191,10 +203,13 @@ export function MenueEditor({
   );
 
   const uebersetzungen = (inhalt: (s: Sprache) => ReactNode, offen: boolean) => (
-    <details className="rounded-md border border-linie bg-papier px-4 py-3" open={offen || undefined}>
-      <summary className="flex min-h-12 cursor-pointer items-center font-bold">{t('uebersetzungen')}</summary>
+    <details className="border-y border-rand py-1" open={offen || undefined}>
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 font-bold">
+        {t('uebersetzungen')}
+        <ChevronDown aria-hidden className="size-5 shrink-0 in-open:rotate-180" />
+      </summary>
       <p className="mt-1 text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p>
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">
         {(['tr', 'en'] as const).map((s) => (
           <fieldset key={s} className="flex min-w-0 flex-col gap-4">
             <legend className="mb-2 font-bold">{t(`sprache.${s}`)}</legend>
@@ -206,7 +221,7 @@ export function MenueEditor({
   );
 
   const punkte = (g: number, liste: MenuePunktWerte[]) => (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col border-b-2 border-tinte">
       {liste.map((p, k) => {
         const name = t('eintragName', { nr: k + 1, titel: p.titel.de || t('ohneName') });
         const schl = `p:${g}:${k}`;
@@ -218,10 +233,14 @@ export function MenueEditor({
         const koerper = `${basis}-eintrag-${uid}`;
         const ziel = alleZiele.find((z) => z.wert === p.ziel)?.label ?? p.ziel;
         return (
-          <li key={uid} className="flex flex-col gap-4 rounded-md border border-linie bg-papier p-3 md:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <li key={uid} className="flex flex-col gap-4 border-t-2 border-tinte py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <div className="flex min-w-0 flex-1 basis-60 flex-col">
-                <h3 className="font-text text-18 font-bold tracking-normal">{name}</h3>
+                <h3 className="text-20 leading-tight font-bold break-words md:text-24">
+                  <span className="sr-only">{t('eintrag', { nr: k + 1 })}: </span>
+                  {p.titel.de || t('ohneName')}
+                </h3>
+                {p.beschreibung.de ? <p className="text-16 leading-snug">{p.beschreibung.de}</p> : null}
                 <p className="flex items-center gap-1.5 text-16 text-tinte-2">
                   <ArrowRight aria-hidden className="size-4 shrink-0 text-gruen-700" />
                   <span className="truncate">{ziel}</span>
@@ -250,7 +269,7 @@ export function MenueEditor({
               )}
             </div>
             {aufgeklappt ? (
-              <div id={koerper} className="flex flex-col gap-4">
+              <div id={koerper} className="mb-3 flex flex-col gap-4 bg-gruen-50 p-4 md:p-6">
                 <div className="grid gap-4 md:grid-cols-2">
                   {textFelder(
                     (s) => pfad(g, k, `titel.${s}`),
@@ -355,7 +374,13 @@ export function MenueEditor({
               <ul className="mt-2 list-disc pl-5 font-normal">
                 {fehlerListe.map((k) => (
                   <li key={k}>
-                    <a href={`#${fid(k)}`} className="text-fehler underline">
+                    <a
+                      href={`#${fid(k)}`}
+                      onClick={() => {
+                        if (kopf) flushSync(() => setGruppe(Number.parseInt(k, 10) || 0));
+                      }}
+                      className="text-fehler underline"
+                    >
                       {t(`fehler.${fehler[k]}`)}
                     </a>
                   </li>
@@ -371,68 +396,133 @@ export function MenueEditor({
       <input type="hidden" name="eintraege" value={JSON.stringify(daten)} />
 
       {kopf ? (
-        <ol className="flex flex-col gap-5">
+        <div className="shadow-s2 max-md:-mx-4">
+          {/* Die Leiste ist das Menü: Ein Tipp auf den Namen klappt die Gruppe auf, wie auf der Website */}
+          <div className="relative isolate overflow-clip bg-gruen-950 text-weiss">
+            <Gitter
+              art="acht"
+              groesse={96}
+              winkel={67.5}
+              strich={1.6}
+              className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
+            />
+            <ul
+              aria-label={t('leiste')}
+              className="relative flex items-end gap-1 px-3 pt-4 max-md:overflow-x-auto md:flex-wrap md:px-6 md:pt-8"
+            >
+              {gruppen.map((g, i) => (
+                <li key={i} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-expanded={i === gruppe}
+                    aria-controls={`${basis}-gruppe`}
+                    onClick={() => setGruppe(i)}
+                    className={cn(
+                      'flex min-h-14 druck cursor-pointer items-center gap-2 px-4 font-display text-20 font-bold -outline-offset-4 transition-colors duration-(--dauer-rueckmeldung) md:px-5',
+                      i === gruppe ? 'bg-weiss text-tinte outline-tinte' : 'text-weiss outline-weiss hover:bg-gruen-800',
+                      fehlerListe.some((x) => x.startsWith(`${i}.`)) && 'underline decoration-koralle decoration-4 underline-offset-8',
+                    )}
+                  >
+                    {g.titel.de || t('ohneName')}
+                    <ChevronDown aria-hidden className={cn('size-5 shrink-0', i === gruppe && 'rotate-180')} />
+                  </button>
+                </li>
+              ))}
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  disabled={gruppen.length >= 6}
+                  onClick={() => {
+                    const neu = leererPunkt();
+                    setGruppen((alt) => [...alt, { titel: { de: '' }, kinder: [neu] }]);
+                    setGruppe(gruppen.length);
+                    setOffen((alt) => new Set(alt).add(neu.uid!));
+                    setAnsage(t('hinzugefuegt', { name: t('gruppe', { nr: gruppen.length + 1 }) }));
+                  }}
+                  className="flex min-h-14 druck cursor-pointer items-center gap-2 px-4 font-bold text-lampe -outline-offset-4 outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Plus aria-hidden className="size-5" />
+                  {t('gruppeHinzufuegen')}
+                </button>
+              </li>
+            </ul>
+          </div>
           {gruppen.map((g, i) => {
+            if (i !== gruppe) return null;
             const name = t('gruppeName', { nr: i + 1, titel: g.titel.de || t('ohneName') });
             const setzeTitel = (w: MehrsprachigText) => setGruppen((alt) => alt.map((x, k) => (k === i ? { ...x, titel: w } : x)));
             return (
-              <li key={i} className="flex flex-col gap-4 p-4 shadow-s1 flaeche md:p-5">
+              <section
+                key={i}
+                id={`${basis}-gruppe`}
+                aria-labelledby={fid(`${i}`)}
+                className="flex flex-col gap-5 bg-weiss p-4 pb-6 md:p-8"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 id={fid(`${i}`)} tabIndex={-1} className="font-display text-24 font-semibold outline-none">
-                    {name}
+                  <h2 id={fid(`${i}`)} tabIndex={-1} className="text-30 font-bold outline-none">
+                    <span className="sr-only">{t('gruppe', { nr: i + 1 })}: </span>
+                    {g.titel.de || t('ohneName')}
                   </h2>
                   {reihenKnoepfe(
                     `g:${i}`,
                     name,
                     i,
                     gruppen.length,
-                    (von, nach) => setGruppen((alt) => verschiebe(alt, von, nach)),
-                    () => setGruppen((alt) => alt.filter((_, k) => k !== i)),
+                    (von, nach) => {
+                      setGruppen((alt) => verschiebe(alt, von, nach));
+                      setGruppe(nach);
+                    },
+                    () => {
+                      setGruppen((alt) => alt.filter((_, k) => k !== i));
+                      setGruppe(Math.max(0, i - 1));
+                    },
                   )}
                 </div>
-                <div className="max-w-md">
+                <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-2">
                   {textFelder((s) => `${i}.titel.${s}`, g.titel, setzeTitel, t('gruppeTitel'), 'de', { pflicht: true, max: 40 })}
+                  {uebersetzungen(
+                    (s) => textFelder((x) => `${i}.titel.${x}`, g.titel, setzeTitel, t('gruppeTitel'), s, { max: 40 }),
+                    fehlerListe.some((x) => x === `${i}.titel.tr` || x === `${i}.titel.en`),
+                  )}
                 </div>
-                {uebersetzungen(
-                  (s) => textFelder((x) => `${i}.titel.${x}`, g.titel, setzeTitel, t('gruppeTitel'), s, { max: 40 }),
-                  fehlerListe.some((x) => x === `${i}.titel.tr` || x === `${i}.titel.en`),
-                )}
                 {fe(`${i}.kinder`) ? <p className="font-bold text-fehler">{fe(`${i}.kinder`)}</p> : null}
                 {punkte(i, g.kinder)}
                 {eintragHinzufuegen(i)}
-              </li>
+              </section>
             );
           })}
-        </ol>
+        </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          {punkte(0, gruppen[0]?.kinder ?? [])}
-          {eintragHinzufuegen(0)}
+        <div className="shadow-s2 max-md:-mx-4">
+          {/* Der Fuß im Kleinen, ändert sich beim Schreiben und Verschieben mit */}
+          <div aria-hidden className="relative isolate overflow-clip bg-gruen-950 p-5 text-weiss md:p-8">
+            <Gitter
+              art="acht"
+              groesse={131}
+              winkel={67.5}
+              strich={1.6}
+              className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
+            />
+            <p className="text-16 text-gruen-100">{t('fussVorschau')}</p>
+            <ul className="mt-3 grid max-w-160 grid-cols-2 gap-x-8 gap-y-2 text-18">
+              {(gruppen[0]?.kinder ?? []).map((p, k) => (
+                <li key={p.uid ?? k} className="border-b border-gold pb-2 leading-snug font-bold break-words hyphens-auto">
+                  {p.titel.de || t('ohneName')}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-5 bg-weiss p-4 pb-6 md:p-8">
+            {punkte(0, gruppen[0]?.kinder ?? [])}
+            {eintragHinzufuegen(0)}
+          </div>
         </div>
       )}
-      {kopf ? (
-        <Button
-          type="button"
-          variant="secondary"
-          size="lg"
-          className="self-start"
-          disabled={gruppen.length >= 6}
-          onClick={() => {
-            const neu = leererPunkt();
-            setGruppen((alt) => [...alt, { titel: { de: '' }, kinder: [neu] }]);
-            setOffen((alt) => new Set(alt).add(neu.uid!));
-            setAnsage(t('hinzugefuegt', { name: t('gruppe', { nr: gruppen.length + 1 }) }));
-          }}
-        >
-          <Plus aria-hidden />
-          {t('gruppeHinzufuegen')}
-        </Button>
-      ) : null}
       <div
         ref={leisteRef}
         className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t border-linie bg-papier px-4 py-3 shadow-s2 md:mx-0 md:rounded-lg md:border"
       >
-        <Button type="submit" size="lg" disabled={laeuft}>
+        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
           <Save aria-hidden />
           {laeuft ? t('speichert') : t('speichern')}
         </Button>

@@ -5,17 +5,19 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { AktionsKnopf, VereinbarungFormular } from '@/components/verwaltung/rezitationen/FreigabeFormulare';
 import { RezitationsFormular } from '@/components/verwaltung/rezitationen/RezitationsFormular';
 import { SurenRaster } from '@/components/verwaltung/rezitationen/SurenRaster';
+import { Gesamtspur } from '@/components/verwaltung/rezitationen/Tonspur';
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { cn } from '@/lib/utils';
 import { freigabeSetzen, rezitationAendern, standardSetzen, vereinbarungLoesen, vereinbarungSetzen } from '@/server/actions/rezitationen';
 import { ladeRezitation, ladeVereinbarungsAuswahl } from '@/server/queries/verwaltung/rezitationen';
 
-const KARTE = 'flex flex-col gap-4 flaeche p-4 shadow-s1 md:p-6';
+const ABSCHNITT = 'flex flex-col gap-4 border-t-2 border-tinte pt-5';
 
 /**
  * Eine Rezitation (O-Q02, H-Q05, ADR 0029): Freigabe (Aktivieren/Standard nur mit Vereinbarung und `religioes.freigeben`),
- * Vereinbarung als PDF, Vollständigkeit, Suren-Raster in die Werkstatt und die Angaben.
+ * Vereinbarung als PDF, Vollständigkeit als Tonspur des ganzen Korans (ADR 0055), Suren-Raster in die Werkstatt und die Angaben.
  */
 export default async function RezitationSeite({ params, searchParams }: PageProps<'/[locale]/verwaltung/rezitationen/[id]'>) {
   const a = await verlangeSeitenRecht('rezitation.bearbeiten');
@@ -49,9 +51,9 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
   const suren = r.suren;
   const zaehle = (f: (s: (typeof suren)[number]) => boolean) => suren.filter(f).length;
   const stand = [
-    { label: t('stand.audio'), wert: zaehle((s) => s.stufe !== 'leer') },
-    { label: t('stand.verse'), wert: zaehle((s) => s.stufe === 'verse' || s.stufe === 'fertig') },
-    { label: t('stand.woerter'), wert: zaehle((s) => s.stufe === 'fertig') },
+    { label: t('stand.audio'), wert: zaehle((s) => s.stufe !== 'leer'), farbe: 'border-gold' },
+    { label: t('stand.verse'), wert: zaehle((s) => s.stufe === 'verse' || s.stufe === 'fertig'), farbe: 'border-tuerkis-hell' },
+    { label: t('stand.woerter'), wert: zaehle((s) => s.stufe === 'fertig'), farbe: 'border-weiss' },
   ];
 
   return (
@@ -64,8 +66,28 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
       />
       {angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <section aria-labelledby="rz-freigabe" className={KARTE}>
+      <section aria-labelledby="rz-stand" className="flex flex-col gap-6 bg-gruen-950 px-4 py-6 text-weiss max-md:-mx-4 md:gap-8 md:p-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+          <h2 id="rz-stand" className="text-24 font-bold md:text-36">
+            {t('stand.titel')}
+          </h2>
+          <p className="text-16 text-gruen-100">{t('stand.spur')}</p>
+        </div>
+        <Gesamtspur suren={suren} className="h-32 md:h-48" />
+        <dl className="grid gap-x-8 gap-y-4 md:grid-cols-3">
+          {stand.map((s) => (
+            <div key={s.label} className={cn('flex items-end justify-between gap-x-4 border-t-6 pt-2 md:flex-col md:items-start', s.farbe)}>
+              <dt className="font-bold">{s.label}</dt>
+              <dd className="font-display text-30 leading-none font-bold tabular-nums max-md:shrink-0 md:order-first md:text-48">
+                {t('liste.zaehler', { anzahl: s.wert })}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+        <section aria-labelledby="rz-freigabe" className={ABSCHNITT}>
           <h2 id="rz-freigabe" className="text-24 font-bold">
             {t('freigabe.titel')}
           </h2>
@@ -108,7 +130,7 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
           ) : null}
         </section>
 
-        <section aria-labelledby="rz-vereinbarung" className={KARTE}>
+        <section aria-labelledby="rz-vereinbarung" className={ABSCHNITT}>
           <h2 id="rz-vereinbarung" className="text-24 font-bold">
             {t('vereinbarung.titel')}
           </h2>
@@ -149,28 +171,9 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
             </div>
           ) : null}
         </section>
-
-        <section aria-labelledby="rz-stand" className={KARTE}>
-          <h2 id="rz-stand" className="text-24 font-bold">
-            {t('stand.titel')}
-          </h2>
-          <dl className="flex flex-col gap-4">
-            {stand.map((s, i) => (
-              <div key={s.label} className="flex flex-col gap-1">
-                <dt id={`rz-stand-${i}`} className="text-16 text-tinte-2">
-                  {s.label}
-                </dt>
-                <dd className="flex flex-col gap-1">
-                  <span className="text-20 font-bold tabular-nums">{t('liste.zaehler', { anzahl: s.wert })}</span>
-                  <progress max={114} value={s.wert} aria-labelledby={`rz-stand-${i}`} className="h-2 w-full accent-gruen-700" />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
       </div>
 
-      <section aria-labelledby="rz-suren" className={KARTE}>
+      <section aria-labelledby="rz-suren" className={ABSCHNITT}>
         <div className="flex flex-col gap-1">
           <h2 id="rz-suren" className="text-24 font-bold">
             {t('raster.titel')}
@@ -180,7 +183,7 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
         <SurenRaster id={r.id} suren={r.suren} />
       </section>
 
-      <section aria-labelledby="rz-angaben" className={KARTE}>
+      <section aria-labelledby="rz-angaben" className={ABSCHNITT}>
         <h2 id="rz-angaben" className="text-24 font-bold">
           {t('formular.stammdaten')}
         </h2>

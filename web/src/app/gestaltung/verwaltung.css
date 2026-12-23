@@ -118,3 +118,23 @@
     }
   }
 }
+
+/* Auf dem Telefon reicht das Schreibblatt von Rand zu Rand */
+@media (max-width: 47.99rem) {
+  .schreibblatt {
+    margin-inline: -1rem;
+  }
+}
+
+/* Briefmarke (Newsletter): gezahnter Rand, je Kante eine Reihe Punkte, damit alle vier Kanten gleich sitzen */
+.briefmarke {
+  --zahn: 0.625rem;
+  --punkt: radial-gradient(circle closest-side, black 68%, transparent 76%);
+  padding: 0.75rem;
+  mask:
+    var(--punkt) repeat-x 0 0 / var(--zahn) var(--zahn),
+    var(--punkt) repeat-x 0 100% / var(--zahn) var(--zahn),
+    var(--punkt) repeat-y 0 0 / var(--zahn) var(--zahn),
+    var(--punkt) repeat-y 100% 0 / var(--zahn) var(--zahn),
+    linear-gradient(black 0 0) no-repeat center / calc(100% - var(--zahn)) calc(100% - var(--zahn));
+}

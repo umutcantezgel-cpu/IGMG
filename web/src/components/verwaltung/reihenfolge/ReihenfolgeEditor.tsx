@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Lock, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useActionState, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -10,8 +10,43 @@ import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/s
 import { cn } from '@/lib/utils';
 import type { ReihenfolgeZustand } from './typen';
 
-export type ReihenfolgeEintrag = { schluessel: string; titel: string; beschreibung?: string; sichtbar?: boolean; marke?: string };
+export type ReihenfolgeEintrag = {
+  schluessel: string;
+  titel: string;
+  beschreibung?: string;
+  sichtbar?: boolean;
+  marke?: string;
+  /** Schema des Abschnitts: Die Liste wird damit zur Seite im Kleinen */
+  bild?: ReactNode;
+};
 type Aktion = (vorher: ReihenfolgeZustand, fd: FormData) => Promise<ReihenfolgeZustand>;
+
+const ZEILE = 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 md:gap-x-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]';
+
+/** Stelle in der Reihenfolge als große Ziffer */
+function Stelle({ nr }: { nr: number }) {
+  return (
+    <span aria-hidden className="w-12 text-center zeit text-36 leading-none text-gruen-800 md:text-48">
+      {nr}
+    </span>
+  );
+}
+
+/** Der Abschnitt im Kleinen; ausgeblendet blass */
+function Bild({ children, blass = false }: { children: ReactNode; blass?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'block aspect-20/11 w-26 overflow-clip md:-my-3 md:w-64',
+        'motion-safe:transition motion-safe:duration-(--dauer-wechsel)',
+        blass && 'opacity-30 grayscale',
+      )}
+    >
+      {children}
+    </span>
+  );
+}
 
 /**
  * Reihenfolge per Tastatur (F-40; Muster wie der Menü-Editor): „Nach oben“ und „Nach unten“ je Eintrag (48 px), der
@@ -19,6 +54,8 @@ type Aktion = (vorher: ReihenfolgeZustand, fd: FormData) => Promise<ReihenfolgeZ
  * Speicherleiste im Bild (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Stelle an. Kein Ziehen
  * nötig. Optional je Eintrag „anzeigen“ (Startseite). Gespeichert wird erst mit „Speichern“: Die Liste geht als JSON
  * (Feld `ordnung`) an die Action, die sie erneut prüft. Texte aus dem Namensraum des Moduls.
+ * Mit Bildern (Startseite) liegen die Einträge wie auf der echten Seite untereinander: Beim Verschieben wandert der Abschnitt
+ * samt Bild, ausgeblendet wird er blass (ADR 0055).
  * Überschriften: Die Seite trägt die h1, der Editor eine h2 (nur für Screenreader) über der Liste, die Einträge h3 – so
  * springt die Folge nicht von h1 auf h3 (axe „heading-order“).
  */
@@ -35,7 +72,7 @@ export function ReihenfolgeEditor({
   namensraum: string;
   mitSichtbarkeit?: boolean;
   /** Fester erster Eintrag (nicht verschiebbar), z. B. der Kopf der Startseite. */
-  fest?: { titel: string; beschreibung: string; marke: string };
+  fest?: { titel: string; beschreibung: string; marke: string; bild?: ReactNode };
 }) {
   const t = useTranslations(namensraum);
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
@@ -51,6 +88,7 @@ export function ReihenfolgeEditor({
   const leisteRef = useRef<HTMLDivElement>(null);
   const versatz = fest ? 1 : 0;
   const anzahl = liste.length + versatz;
+  const alsSeite = eintraege.some((e) => e.bild);
   const kid = (schluessel: string, knopf: 'oben' | 'unten') => `${basis}-${schluessel}-${knopf}`;
 
   useEffect(() => {
@@ -108,24 +146,25 @@ export function ReihenfolgeEditor({
       <h2 id={`${basis}-titel`} className="sr-only">
         {t('ueberschrift')}
       </h2>
-      <ol aria-labelledby={`${basis}-titel`} className="flex flex-col gap-3">
+      <ol
+        aria-labelledby={`${basis}-titel`}
+        className={cn(
+          'flex flex-col',
+          alsSeite ? 'border-2 border-tinte bg-weiss shadow-s2 max-md:-mx-4 max-md:border-x-0' : 'border-b-2 border-tinte',
+        )}
+      >
         {fest ? (
-          <li className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-dashed border-rand bg-sand p-4 md:p-5">
-            <span
-              aria-hidden
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-pill bg-weiss font-bold text-tinte-2 tabular-nums"
-            >
-              1
-            </span>
-            <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-              <h3 className="font-text text-18 font-bold tracking-normal">
+          <li className={cn(ZEILE, alsSeite && 'max-md:px-4 md:pr-5')}>
+            {fest.bild ? <Bild>{fest.bild}</Bild> : <Stelle nr={1} />}
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="text-20 font-bold md:text-24">
                 <span className="sr-only">{t('stelle', { nr: 1, anzahl })}: </span>
                 {fest.titel}
               </h3>
-              <p className="text-16 text-tinte-2">{fest.beschreibung}</p>
+              <p className="text-16 leading-snug text-tinte-2">{fest.beschreibung}</p>
             </div>
-            <span className={cn(PILLE, 'gap-1.5 bg-weiss text-tinte-2')}>
-              <Lock aria-hidden className="size-4" />
+            <span className="inline-flex items-center gap-2 text-16 font-bold text-tinte-2 max-lg:col-span-2 lg:justify-self-end">
+              <Lock aria-hidden className="size-5" />
               {fest.marke}
             </span>
           </li>
@@ -136,25 +175,17 @@ export function ReihenfolgeEditor({
           return (
             <li
               key={e.schluessel}
-              className={cn(
-                'flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-linie p-4 shadow-s1 md:p-5',
-                mitSichtbarkeit && !sichtbar ? 'bg-papier' : 'bg-weiss',
-              )}
+              className={cn(ZEILE, 'border-t-2 border-tinte', alsSeite && 'max-md:px-4 md:pr-5', !sichtbar && 'bg-papier')}
             >
-              <span
-                aria-hidden
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-pill bg-gruen-50 font-bold text-gruen-800 tabular-nums"
-              >
-                {nr}
-              </span>
-              <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-                <h3 className="font-text text-18 font-bold tracking-normal">
+              {e.bild ? <Bild blass={!sichtbar}>{e.bild}</Bild> : <Stelle nr={nr} />}
+              <div className="flex min-w-0 flex-col gap-1">
+                <h3 className={cn('text-20 font-bold md:text-24', !sichtbar && 'text-tinte-2')}>
                   <span className="sr-only">{t('stelle', { nr, anzahl })}: </span>
                   {e.titel}
                 </h3>
-                {e.beschreibung ? <p className="text-16 text-tinte-2">{e.beschreibung}</p> : null}
+                {e.beschreibung ? <p className="text-16 leading-snug text-tinte-2">{e.beschreibung}</p> : null}
                 {e.marke || (mitSichtbarkeit && !sichtbar) ? (
-                  <span className="flex flex-wrap gap-2">
+                  <span className="mt-1 flex flex-wrap gap-2">
                     {e.marke ? <span className={cn(PILLE, 'bg-sand text-tinte-2')}>{e.marke}</span> : null}
                     {mitSichtbarkeit && !sichtbar ? (
                       <span className={cn(PILLE, 'bg-warnung-toenung text-warnung')}>{t('ausgeblendetMarke')}</span>
@@ -162,41 +193,43 @@ export function ReihenfolgeEditor({
                   </span>
                 ) : null}
               </div>
-              {mitSichtbarkeit ? (
-                <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
-                  <input
-                    type="checkbox"
-                    checked={sichtbar}
-                    onChange={(ev) => schalte(i, ev.target.checked)}
-                    aria-label={t('sichtbarName', { name: e.titel })}
-                    className="size-5.5 shrink-0 accent-gruen-700"
-                  />
-                  <span>{t('sichtbar')}</span>
-                </label>
-              ) : null}
-              <div className="flex gap-2">
-                <Button
-                  id={kid(e.schluessel, 'oben')}
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  disabled={i === 0}
-                  aria-label={t('nachOben', { name: e.titel })}
-                  onClick={() => bewege(i, -1)}
-                >
-                  <ArrowUp aria-hidden />
-                </Button>
-                <Button
-                  id={kid(e.schluessel, 'unten')}
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  disabled={i === liste.length - 1}
-                  aria-label={t('nachUnten', { name: e.titel })}
-                  onClick={() => bewege(i, 1)}
-                >
-                  <ArrowDown aria-hidden />
-                </Button>
+              <div className="flex items-center justify-between gap-5 max-lg:col-span-2 lg:justify-end">
+                {mitSichtbarkeit ? (
+                  <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
+                    <input
+                      type="checkbox"
+                      checked={sichtbar}
+                      onChange={(ev) => schalte(i, ev.target.checked)}
+                      aria-label={t('sichtbarName', { name: e.titel })}
+                      className="size-6 shrink-0 accent-gruen-700"
+                    />
+                    <span>{t('sichtbar')}</span>
+                  </label>
+                ) : null}
+                <div className="ml-auto flex gap-2">
+                  <Button
+                    id={kid(e.schluessel, 'oben')}
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    disabled={i === 0}
+                    aria-label={t('nachOben', { name: e.titel })}
+                    onClick={() => bewege(i, -1)}
+                  >
+                    <ArrowUp aria-hidden />
+                  </Button>
+                  <Button
+                    id={kid(e.schluessel, 'unten')}
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    disabled={i === liste.length - 1}
+                    aria-label={t('nachUnten', { name: e.titel })}
+                    onClick={() => bewege(i, 1)}
+                  >
+                    <ArrowDown aria-hidden />
+                  </Button>
+                </div>
               </div>
             </li>
           );
@@ -206,11 +239,11 @@ export function ReihenfolgeEditor({
         ref={leisteRef}
         className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t border-linie bg-papier px-4 py-3 shadow-s2 md:mx-0 md:rounded-lg md:border"
       >
-        <Button type="submit" size="lg" disabled={laeuft}>
+        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
           <Save aria-hidden />
           {laeuft ? t('speichert') : t('speichern')}
         </Button>
-        <p className="text-16 text-tinte-2">{geaendert ? t('ungespeichert') : t('hinweis')}</p>
+        <p className={cn('text-16 text-tinte-2', !geaendert && 'max-md:sr-only')}>{geaendert ? t('ungespeichert') : t('hinweis')}</p>
       </div>
     </form>
   );

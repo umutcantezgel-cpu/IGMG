@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCheck, ChevronLeft, ChevronRight, Eraser, GripVertical, Save, Sparkles, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowDown, CalendarCheck, ChevronLeft, ChevronRight, Eraser, GripVertical, Save, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -342,13 +342,14 @@ export function LehrplanPlaner({
   };
 
   const geist = zug ? stufeNach.get(zug.stufeId) : undefined;
+  const naechster = termine.find((x) => !x.ausgefallen && x.datum >= heute);
 
   return (
     <div className="flex flex-col gap-6">
       {/* Fortschritt und Werkzeuge */}
       <section
         aria-labelledby={`${basis}-stand`}
-        className="relative isolate flex flex-col gap-6 overflow-clip bg-gruen-950 p-5 text-weiss md:p-8"
+        className="relative isolate flex flex-col gap-6 overflow-clip bg-gruen-950 p-5 text-weiss max-md:-mx-4 md:p-8"
       >
         <Gitter
           art="quadrat10"
@@ -374,7 +375,7 @@ export function LehrplanPlaner({
                       key={`${s.id}-${liegt}`}
                       nr={s.nr}
                       offen={!liegt}
-                      className={cn('size-12 text-20 md:size-16 md:text-24', liegt ? 'plan-rastet' : 'bg-gruen-800 text-gruen-100')}
+                      className={cn('size-10 text-18 md:size-16 md:text-24', liegt ? 'plan-rastet' : 'bg-gruen-800 text-gruen-100')}
                     />
                   );
                 })}
@@ -484,7 +485,7 @@ export function LehrplanPlaner({
           </h2>
           {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2">{t('stufen.hinweis')}</p> : null}
           {stufen.length ? (
-            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 xl:pr-2 xl:pb-2">
+            <ol className="relative flex gap-4 max-md:-mx-4 max-md:snap-x max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-3 md:grid md:grid-cols-2 xl:grid-cols-1 xl:pr-2 xl:pb-2">
               {stufen.map((s) => {
                 const st = status(s.id);
                 const gewuenscht = wahl[s.id];
@@ -495,7 +496,10 @@ export function LehrplanPlaner({
                 return (
                   <li
                     key={s.id}
-                    className={cn('flex min-w-0 flex-col bg-weiss shadow-s1', zug?.art === 'karte' && zug.stufeId === s.id && 'opacity-60')}
+                    className={cn(
+                      'flex min-w-0 flex-col bg-weiss shadow-s1 max-md:w-[86%] max-md:shrink-0 max-md:snap-start',
+                      zug?.art === 'karte' && zug.stufeId === s.id && 'opacity-60',
+                    )}
                   >
                     <div
                       className={cn(
@@ -625,10 +629,22 @@ export function LehrplanPlaner({
         {/* Termine */}
         <section aria-labelledby={`${basis}-termine`} className="flex min-w-0 flex-col gap-5 xl:col-span-2">
           <div className="flex flex-col gap-1">
-            <h2 id={`${basis}-termine`} className="text-30 font-bold">
-              {t('termine.titel')}
-            </h2>
-            {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2">{t('termine.hinweis')}</p> : null}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+              <h2 id={`${basis}-termine`} className="text-30 font-bold">
+                {t('termine.titel')}
+              </h2>
+              {/* Vergangene Termine stehen oben: ein Sprung führt gleich zum nächsten */}
+              {naechster && naechster !== termine[0] ? (
+                <a
+                  href={`#${id.tile(naechster.id)}`}
+                  className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline underline-offset-4"
+                >
+                  <ArrowDown aria-hidden className="size-5" />
+                  {t('termine.zumNaechsten', { termin: naechster.kurz })}
+                </a>
+              ) : null}
+            </div>
+            {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2 pointer-coarse:hidden">{t('termine.hinweis')}</p> : null}
           </div>
           {monateListe.map((m) => (
             <section key={m.monat} aria-labelledby={`${basis}-m-${m.monat}`} className="flex flex-col gap-4">
@@ -655,7 +671,7 @@ export function LehrplanPlaner({
                           aria-labelledby={`${id.tile(tm.id)}-k`}
                           data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
                           className={cn(
-                            'kalenderblatt flex min-w-0 flex-col gap-3 p-4 pt-7 outline-offset-0 transition-colors',
+                            'kalenderblatt flex min-w-0 flex-col gap-2 p-4 pt-6 outline-offset-0 transition-colors md:gap-3 md:pt-7',
                             tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
                             moeglich && 'outline-2 outline-gruen-700 outline-dashed',
                             istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
@@ -665,7 +681,7 @@ export function LehrplanPlaner({
                             <span
                               aria-hidden
                               className={cn(
-                                'zeit text-anzeige-64 leading-none',
+                                'zeit text-48 leading-none md:text-anzeige-64',
                                 tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
                                 tm.ausgefallen && 'line-through decoration-4',
                               )}
@@ -822,17 +838,17 @@ export function LehrplanPlaner({
           ref={leisteRef}
           action={absenden}
           aria-label={t('leiste')}
-          className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t border-linie bg-papier px-4 py-3 shadow-s2 md:mx-0 md:rounded-lg md:border"
+          className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-3 md:mx-0 md:px-0"
         >
           <input type="hidden" name="plan" value={entwurf} />
           <input type="hidden" name="stand" value={zustand.stand} />
-          <Button id={id.speichern} type="submit" size="lg" disabled={laeuft}>
+          <Button id={id.speichern} type="submit" size="lg" disabled={laeuft} className="max-md:grow">
             <Save aria-hidden />
             {laeuft ? t('speichert') : t('speichern')}
           </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button type="button" variant="outline" disabled={!geaendert || laeuft}>
+              <Button type="button" variant="outline" disabled={!geaendert || laeuft} className="max-md:grow max-md:disabled:hidden">
                 <Undo2 aria-hidden />
                 {t('verwerfen')}
               </Button>
@@ -876,7 +892,7 @@ export function LehrplanPlaner({
               {t(`fehler.${zustand.fehler}`)}
             </p>
           ) : null}
-          <p role="status" className="text-16 text-tinte-2">
+          <p role="status" className="relative text-16 text-tinte-2">
             {laeuft ? (
               t('speichert')
             ) : geaendert ? (
@@ -886,7 +902,7 @@ export function LehrplanPlaner({
                 {t('gespeichert', { anzahl: zustand.anzahl ?? 0 })}
               </span>
             ) : (
-              t('allesGespeichert')
+              <span className="max-md:sr-only">{t('allesGespeichert')}</span>
             )}
           </p>
         </form>

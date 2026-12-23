@@ -17,8 +17,6 @@
     "veranstaltungen": "Kommende Veranstaltungen",
     "veranstaltungenLeer": "Es sind keine kommenden Veranstaltungen angelegt.",
     "ganztaegig": "ganztägig",
-    "keine": "keine",
-    "kuerzelLegende": "Kürzel der Organisationen",
     "organisation": {
       "at": "Ana Teşkilatı",
       "kt": "Kadın Teşkilatı",
@@ -30,7 +28,6 @@
       "veroeffentlicht": "Veröffentlicht"
     },
     "startwand": {
-      "naechste": "Als Nächstes",
       "griffe": "Schnellzugriff",
       "griff": {
         "veranstaltung": "Veranstaltung anlegen",
@@ -41,6 +38,14 @@
         "anzeige": "Bildschirm im Gebetsraum",
         "nachricht": "Nachricht schreiben"
       }
+    },
+    "tag": {
+      "wartet": "{anzahl, plural, =0 {Im Moment wartet nichts auf Sie.} one {Ein Vorgang wartet auf Sie.} other {# Vorgänge warten auf Sie.}}",
+      "gebete": "Gebetszeiten heute",
+      "naechstes": ", als Nächstes"
+    },
+    "termin": {
+      "wann": "{tage, plural, =0 {heute} =1 {morgen} other {in # Tagen}}"
     }
   }
 }

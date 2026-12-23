@@ -149,7 +149,7 @@ export function TajwidFormular({
   einreichen: boolean;
 }) {
   const { t, absenden, laeuft, wert, fehler, id, rueckmeldung, pflicht } = useKoranFormular(aktion, start);
-  const abschnitt = 'flex flex-col gap-4 flaeche p-5 md:p-6';
+  const abschnitt = 'flex flex-col gap-4 border-t-2 border-tinte py-5';
   const legende = 'float-left mb-2 w-full font-display text-24 font-semibold';
   return (
     <form action={absenden} className="flex flex-col gap-6" noValidate>

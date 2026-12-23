@@ -96,7 +96,7 @@ export default async function AushangSeite({ searchParams }: PageProps<'/[locale
   return (
     <div className="flex flex-col gap-8">
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('einleitung')} />
-      <form method="get" className="flex flex-wrap items-end gap-3 bg-gruen-50 p-5 md:p-6">
+      <form method="get" className="flex flex-wrap items-end gap-3 border-t-2 border-tinte pt-5">
         <div className="flex min-w-0 grow flex-col gap-1.5 sm:max-w-120">
           <label htmlFor="aushang-termin" className="font-bold">
             {t('termin')}

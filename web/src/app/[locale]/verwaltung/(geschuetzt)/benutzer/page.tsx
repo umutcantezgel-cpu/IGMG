@@ -58,7 +58,7 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
           {t('anzahl', { anzahl: konten.length })}
         </p>
         {konten.length === 0 ? (
-          <p className="p-6 text-tinte-2 flaeche">{t('leer')}</p>
+          <p className="border-t-2 border-tinte py-5 text-tinte-2">{t('leer')}</p>
         ) : (
           <TabellenRahmen beschriftung={t('listeTitel')}>
             <table className="w-full min-w-256 border-collapse text-left">

@@ -12,7 +12,7 @@ import { FreigabeSchritte } from './FormularBausteine';
  * Bausteine des Moduls „Koran & Hadith“ (Server-Komponenten): Statuspille, Bereichsnavigation, Freigabeleiste mit den
  * erlaubten Schritten, Verlauf und Fortschrittsbalken.
  */
-export const KARTE = 'flex flex-col gap-4 flaeche p-5 shadow-s1 md:p-6';
+export const KARTE = 'flex flex-col gap-4 border-t-2 border-tinte py-5';
 const PILLE = 'inline-flex items-center rounded-pill px-3 text-16 leading-normal font-bold whitespace-nowrap';
 const TON: Record<FreigabeStatus, string> = {
   entwurf: 'bg-sand text-tinte-2',

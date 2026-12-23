@@ -29,7 +29,7 @@ export function Meldung({
       )}
     >
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
-      <div className="font-bold">{children}</div>
+      <div className={art === 'info' ? 'leading-snug' : 'font-bold'}>{children}</div>
     </div>
   );
 }

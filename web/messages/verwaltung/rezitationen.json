@@ -19,20 +19,15 @@
     "liste": {
       "beschriftung": "Rezitationen mit Vollständigkeit",
       "leer": "Noch keine Rezitation angelegt.",
-      "bearbeiten": "Öffnen: {name}",
       "vereinbarungDa": "hinterlegt",
       "vereinbarungFehlt": "fehlt",
       "zaehler": "{anzahl} von 114"
     },
     "spalte": {
-      "name": "Name",
-      "art": "Art",
-      "status": "Status",
       "vereinbarung": "Vereinbarung",
       "audio": "Suren mit Audio",
-      "verse": "mit Verszeiten",
-      "woerter": "mit geprüften Wortzeiten",
-      "aktion": "Aktion"
+      "verse": "Suren mit Verszeiten",
+      "woerter": "Suren mit geprüften Wortzeiten"
     },
     "formular": {
       "stammdaten": "Angaben",
@@ -88,7 +83,8 @@
       "titel": "Vollständigkeit",
       "audio": "Suren mit Audio",
       "verse": "Suren mit Verszeiten",
-      "woerter": "Suren mit geprüften Wortzeiten"
+      "woerter": "Suren mit geprüften Wortzeiten",
+      "spur": "Je Strich eine Sure, so hoch, wie sie lang ist."
     },
     "raster": {
       "titel": "Suren",
@@ -96,7 +92,6 @@
       "zuerst": "Zuerst: Al-Fatiha und Cüz 30",
       "weitere": "Weitere Suren",
       "legende": "Legende",
-      "sure": "Sure {nr}",
       "oeffnen": "Sure {nr}, {name}: {stand}",
       "stufe": {
         "leer": "ohne Audio",

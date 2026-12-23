@@ -4,7 +4,7 @@ import { BookOpenText, CircleCheck, Clock, FileText, Save, Send } from 'lucide-r
 import { useTranslations } from 'next-intl';
 import { Fragment, useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { MedienWahlDialog, type MedienWahlHandle } from '@/components/verwaltung/medienwahl/MedienWahlDialog';
@@ -52,20 +52,20 @@ const FELDER = Object.keys({
   veroeffentlichenAm: 0,
 } satisfies Record<keyof SeitenWerte, 0>) as (keyof SeitenWerte)[];
 
+/** Ein Schritt des Editors: große Nummer im Achtstern, Überschrift und eine Linie statt eines weißen Kastens (ADR 0055) */
 function Abschnitt({ nr, titel, hinweis, kinder }: { nr: number; titel: string; hinweis?: string; kinder: ReactNode }) {
   return (
-    <section aria-labelledby={`abschnitt-${nr}`} className="flex flex-col gap-4 p-4 flaeche md:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 id={`abschnitt-${nr}`} className="flex items-center gap-3 font-display text-24 font-semibold">
-          <span
-            aria-hidden
-            className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gruen-700 font-text text-18 font-bold text-weiss"
-          >
-            {nr}
-          </span>
-          {titel}
-        </h2>
-        {hinweis ? <p className="max-w-einleitung text-16 text-tinte-2">{hinweis}</p> : null}
+    <section aria-labelledby={`abschnitt-${nr}`} className="flex flex-col gap-5 border-t-2 border-tinte pt-6 md:pt-8">
+      <div className="flex items-start gap-4 md:gap-5">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center bg-gruen-950 text-weiss sternform md:size-18">
+          <span className="font-display text-24 leading-none font-bold md:text-30">{nr}</span>
+        </span>
+        <div className="flex min-h-14 flex-col justify-center gap-1 md:min-h-18">
+          <h2 id={`abschnitt-${nr}`} className="text-24 leading-tight font-bold md:text-36">
+            {titel}
+          </h2>
+          {hinweis ? <p className="max-w-einleitung text-16 text-tinte-2">{hinweis}</p> : null}
+        </div>
       </div>
       {kinder}
     </section>
@@ -225,7 +225,7 @@ export function SeitenFormular({
   const textFeld = (
     feld: keyof SeitenWerte,
     label: string,
-    opt: { hinweis?: string; pflicht?: boolean; max?: number; lang?: string; platzhalter?: string } = {},
+    opt: { hinweis?: string; pflicht?: boolean; max?: number; lang?: string; platzhalter?: string; gross?: boolean } = {},
   ) => (
     <Rahmen
       id={id(feld)}
@@ -242,7 +242,7 @@ export function SeitenFormular({
           maxLength={opt.max}
           placeholder={opt.platzhalter}
           onChange={(e) => setze(feld)(e.target.value)}
-          className={cn(eingabe, platzhalterRand(feld))}
+          className={cn(opt.gross ? titelEingabe : eingabe, platzhalterRand(feld))}
         />
       )}
     />
@@ -305,7 +305,7 @@ export function SeitenFormular({
   ];
 
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form action={absenden} className="flex flex-col gap-8" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -334,15 +334,16 @@ export function SeitenFormular({
         <input key={k} type="hidden" name={k} value={w[k]} />
       ))}
 
-      <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-10 md:gap-14">
         <Abschnitt
           nr={1}
           titel={tf('abschnittGrunddaten')}
           kinder={
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="schreibblatt grid gap-6 max-md:-mx-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 {textFeld('titelDe', tf('titel'), {
                   pflicht: true,
+                  gross: true,
                   max: 160,
                   hinweis: tf('titelHinweis'),
                   platzhalter: tf('titelPlatzhalter'),
@@ -369,7 +370,7 @@ export function SeitenFormular({
               <Klappe
                 titel={tf('abschnittUebersetzungen')}
                 stand={tb('uebersetzungStand', { anzahl: grunddatenUebersetzt })}
-                className="rounded-md border border-linie bg-papier px-3 py-1 sm:px-4 md:col-span-2"
+                className="border-t border-rand pt-1 md:col-span-2"
                 open={fehlerListe.some((k) => /^(titel|beschreibung)(Tr|En)$/.test(k)) || undefined}
               >
                 <p className="text-16 text-tinte-2">{tf('uebersetzungenHinweis')}</p>
@@ -416,6 +417,7 @@ export function SeitenFormular({
                 fehlerText={(k) => (fehler?.[k] ? t(`fehler.${fehler[k]}`) : undefined)}
                 hatFehler={blockFehler}
                 startZu={modus === 'bearbeiten'}
+                seitentitel={w.titelDe}
               />
             </>
           }
@@ -470,9 +472,9 @@ export function SeitenFormular({
                         key={o.wert}
                         htmlFor={`${id('status')}-${o.wert}`}
                         className={cn(
-                          'flex min-h-12 cursor-pointer items-start gap-3 rounded-md border p-4 transition-colors duration-(--dauer-rueckmeldung)',
-                          gewaehlt ? 'border-gruen-700 bg-gruen-50 ring-1 ring-gruen-700' : 'border-rand bg-weiss hover:bg-gruen-50',
-                          o.aus && 'cursor-not-allowed opacity-70 hover:bg-weiss',
+                          'flex min-h-12 cursor-pointer items-start gap-3 border-t-8 p-4 transition-colors duration-(--dauer-rueckmeldung)',
+                          gewaehlt ? 'border-gold bg-gruen-950 text-weiss' : 'border-rand bg-gruen-50 hover:bg-gruen-100',
+                          o.aus && 'cursor-not-allowed opacity-70 hover:bg-gruen-50',
                         )}
                       >
                         <input
@@ -483,12 +485,12 @@ export function SeitenFormular({
                           checked={gewaehlt}
                           disabled={o.aus}
                           onChange={() => setze('status')(o.wert)}
-                          className="mt-1 size-5 shrink-0 accent-gruen-700"
+                          className="mt-1 size-5 shrink-0 accent-gold"
                         />
-                        <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
+                        <Icon aria-hidden className={cn('mt-0.5 size-5 shrink-0', gewaehlt ? 'text-gold' : 'text-gruen-700')} />
                         <span className="flex flex-col gap-1">
-                          <strong>{o.titel}</strong>
-                          <span className="text-16 text-tinte-2">{o.hinweis}</span>
+                          <strong className="font-display text-20 leading-tight">{o.titel}</strong>
+                          <span className={cn('text-16', gewaehlt ? 'text-gruen-100' : 'text-tinte-2')}>{o.hinweis}</span>
                         </span>
                       </label>
                     );
@@ -540,7 +542,7 @@ export function SeitenFormular({
       {!nurLesen ? (
         <div
           ref={speicherleiste}
-          className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex items-center gap-3 border-t border-linie bg-papier px-4 py-1.5 shadow-s2 md:mx-0 md:rounded-lg md:border"
+          className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-1.5 md:mx-0 md:px-0"
         >
           <Button type="submit" disabled={laeuft} className="max-sm:px-5">
             <Save aria-hidden />

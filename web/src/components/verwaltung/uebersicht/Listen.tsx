@@ -1,10 +1,12 @@
-import { Calendar, Clock } from 'lucide-react';
+import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { KUERZEL_TON } from '@/components/verwaltung/organisationTon';
 import { KENNUNG } from '@/components/verwaltung/seiteninhalte-organisationen/bereiche';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { datumLang, isoZeit, zeitspanne } from '@/lib/i18n/format';
-import { ORGANISATION_KUERZEL, type OrganisationKuerzel } from '@/lib/rechte/matrix';
+import { type OrganisationKuerzel } from '@/lib/rechte/matrix';
+import { lokaleTeile } from '@/lib/termine';
 import { cn } from '@/lib/utils';
 import type { KommendeVeranstaltung, LetzteNeuigkeit } from '@/server/queries/verwaltung/uebersicht';
 
@@ -17,17 +19,14 @@ export type ListenTexte = {
   status: Record<LetzteNeuigkeit['status'], string>;
 };
 
-/** Kommende Veranstaltung mit Organisations-Kürzel je Termin (DP-C1 H2). */
-type KommendEintrag = KommendeVeranstaltung;
-
 /**
  * Leerzustand einer Kurzliste (REFERENZ §2): Nische mit dem Gegenstand des Bereichs und ein Satz. Dekorativ; der Satz
  * trägt die Bedeutung.
- * Ohne Rahmen, die Liste steht frei. Ein Schritt weiter (Link) fehlt noch: siehe Bericht.
+ * Ohne Rahmen, die Liste steht frei.
  */
 function Leerzustand({ text, bereich }: { text: string; bereich: string }) {
   return (
-    <div className="mt-4 flex items-center gap-6 border-t-2 border-tinte pt-6">
+    <div className="flex items-center gap-6 border-t-2 border-tinte pt-6">
       <LeerBild klein bereich={bereich} />
       <p className="text-20 text-tinte-2">{text}</p>
     </div>
@@ -44,102 +43,124 @@ function Kuerzel({ org, name }: { org: OrganisationKuerzel; name: string }) {
   );
 }
 
+const TAG = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'Europe/Berlin' });
+const MONAT = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'Europe/Berlin' });
+const tageBis = (von: string, bis: string) => Math.max(0, Math.round((Date.parse(bis) - Date.parse(von)) / 86_400_000));
+
 /**
- * Kurzlisten der Übersicht (design/Dashboard.dc.html, Blatt V01): „Aktuelle Neuigkeiten“ und „Kommende Veranstaltungen“.
- * Eine Liste erscheint nur mit dem Leserecht ihres Bereichs (`null` = kein Recht). Nur Titel, Datum und Status,
- * keine Personendaten; Einträge sind nicht anklickbar (wie im Design). Unter den Veranstaltungen erklärt eine Legende
- * die vorkommenden Organisations-Kürzel (VU-1), die sonst nur über die Farbe unterschieden würden.
+ * Kurzlisten der Übersicht (Blatt V01, ADR 0055). „Kommende Veranstaltungen“ hängen als Kalenderblätter an einer Leiste,
+ * das nächste zuerst; am Telefon wischt man sie, das folgende Blatt ragt herein. „Aktuelle Neuigkeiten“ sind eine dichte
+ * Liste. Eine Liste erscheint nur mit dem Leserecht ihres Bereichs (`null` = kein Recht); jeder Eintrag
+ * führt in sein Formular. Nur Titel, Datum und Status, keine Personendaten.
  */
 export async function Listen({
   neuigkeiten,
   kommend,
+  jetzt,
   texte,
 }: {
   neuigkeiten: LetzteNeuigkeit[] | null;
-  kommend: KommendEintrag[] | null;
+  kommend: KommendeVeranstaltung[] | null;
+  jetzt: Date;
   texte: ListenTexte;
 }) {
   if (neuigkeiten === null && kommend === null) return null;
   const to = await getTranslations('verwaltung.uebersicht');
   const orgName = (org: OrganisationKuerzel) => to(`organisation.${org}`);
-  const vorkommend = ORGANISATION_KUERZEL.filter((org) => kommend?.some((z) => z.organisation === org));
+  const heute = berlinerDatum(jetzt);
   return (
-    <div className="grid gap-x-12 gap-y-10 menu:grid-cols-2">
-      {neuigkeiten !== null ? (
-        <section aria-labelledby="uebersicht-neuigkeiten" className="flex flex-col">
-          <h2 id="uebersicht-neuigkeiten" className="text-30 font-bold">
-            {texte.neuigkeiten}
-          </h2>
-          {neuigkeiten.length === 0 ? (
-            <Leerzustand text={texte.neuigkeitenLeer} bereich="neuigkeiten" />
-          ) : (
-            <ul className="mt-4 flex flex-col border-b-2 border-tinte">
-              {neuigkeiten.map((z) => (
-                <li key={z.id} className="flex flex-col gap-1 border-t-2 border-tinte py-3.5">
-                  <span className="text-20 font-bold break-words">{z.titel}</span>
-                  <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <time dateTime={isoZeit(z.datum)} className="text-16 text-tinte-2">
-                      {datumLang(z.datum, 'de')}
-                    </time>
-                    <span
-                      className={cn(
-                        'shrink-0 rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap',
-                        z.status === 'veroeffentlicht' ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2',
-                      )}
-                    >
-                      {texte.status[z.status]}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
+    <>
       {kommend !== null ? (
-        <section aria-labelledby="uebersicht-veranstaltungen" className="flex flex-col">
+        <section aria-labelledby="uebersicht-veranstaltungen" className="flex flex-col gap-4">
           <h2 id="uebersicht-veranstaltungen" className="text-30 font-bold">
             {texte.veranstaltungen}
           </h2>
           {kommend.length === 0 ? (
             <Leerzustand text={texte.veranstaltungenLeer} bereich="veranstaltungen" />
           ) : (
-            <ul className="mt-4 flex flex-col border-b-2 border-tinte">
-              {kommend.map((z) => (
-                <li key={z.id} className="flex items-start justify-between gap-3 border-t-2 border-tinte py-3.5">
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="text-20 font-bold break-words">{z.titel}</span>
-                    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-16 text-tinte-2 tabular-nums">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar aria-hidden className="size-4 shrink-0" />
-                        <time dateTime={isoZeit(z.beginn)}>{datumLang(z.beginn, 'de')}</time>
+            <ul
+              tabIndex={0}
+              aria-labelledby="uebersicht-veranstaltungen"
+              className="relative flex gap-1.5 max-lg:-mx-4 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-4"
+            >
+              {kommend.map((z) => {
+                const { tag } = lokaleTeile(z.beginn);
+                return (
+                  <li
+                    key={z.id}
+                    className="group kalenderblatt relative flex max-w-80 min-w-0 flex-1 flex-col bg-weiss px-4 pt-7 pb-4 shadow-s2 max-lg:w-60 max-lg:flex-none max-lg:snap-start"
+                  >
+                    <p className="flex items-start justify-between gap-2 text-16 leading-tight">
+                      <span className="flex flex-col">
+                        <span className="font-bold">{TAG.format(z.beginn)}</span>
+                        <span className="text-tinte-2">
+                          <span className="sr-only">{tag}. </span>
+                          {MONAT.format(z.beginn)}
+                        </span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock aria-hidden className="size-4 shrink-0" />
-                        <span className="whitespace-nowrap">{z.ganztaegig ? texte.ganztaegig : zeitspanne(z.beginn, z.ende, 'de')}</span>
-                      </span>
-                    </span>
+                      {z.organisation ? <Kuerzel org={z.organisation} name={orgName(z.organisation)} /> : null}
+                    </p>
+                    <p aria-hidden className="mt-2 zeit text-anzeige-96 leading-[0.9] text-gruen-800">
+                      {tag}
+                    </p>
+                    <p className="mt-3 font-display text-20 leading-tight font-bold break-words hyphens-auto">
+                      <NextLink
+                        href={`/verwaltung/veranstaltungen/${z.id}`}
+                        className="text-tinte no-underline group-hover:underline after:absolute after:inset-0"
+                      >
+                        {z.titel}
+                      </NextLink>
+                    </p>
+                    <p className="mt-auto flex flex-col pt-3 text-16 leading-snug text-tinte-2 tabular-nums">
+                      <time dateTime={isoZeit(z.beginn)}>{z.ganztaegig ? texte.ganztaegig : zeitspanne(z.beginn, z.ende, 'de')}</time>
+                      <span className="font-bold text-tinte">{to('termin.wann', { tage: tageBis(heute, berlinerDatum(z.beginn)) })}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      ) : null}
+      {neuigkeiten !== null ? (
+        <section aria-labelledby="uebersicht-neuigkeiten" className="flex flex-col gap-4">
+          <h2 id="uebersicht-neuigkeiten" className="text-30 font-bold">
+            {texte.neuigkeiten}
+          </h2>
+          {neuigkeiten.length === 0 ? (
+            <Leerzustand text={texte.neuigkeitenLeer} bereich="neuigkeiten" />
+          ) : (
+            <ul className="flex flex-col border-b-2 border-tinte">
+              {neuigkeiten.map((z) => (
+                <li
+                  key={z.id}
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t-2 border-tinte py-3 transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,1fr)_auto_auto] md:py-4"
+                >
+                  <span className="text-20 leading-snug font-bold break-words">
+                    <NextLink
+                      href={`/verwaltung/neuigkeiten/${z.id}`}
+                      className="text-tinte no-underline group-hover:underline after:absolute after:inset-0"
+                    >
+                      {z.titel}
+                    </NextLink>
                   </span>
-                  {z.organisation ? <Kuerzel org={z.organisation} name={orgName(z.organisation)} /> : null}
+                  <time dateTime={isoZeit(z.datum)} className="text-16 text-tinte-2 max-md:row-start-2">
+                    {datumLang(z.datum, 'de')}
+                  </time>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap max-md:col-start-2 max-md:row-span-2 max-md:row-start-1',
+                      z.status === 'veroeffentlicht' ? 'bg-gruen-100 text-gruen-800' : 'bg-gold text-tinte',
+                    )}
+                  >
+                    {texte.status[z.status]}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-          {vorkommend.length ? (
-            <div className="flex flex-col gap-2 pt-4">
-              <p className="text-16 font-bold text-tinte-2">{to('kuerzelLegende')}</p>
-              <dl className="flex flex-wrap gap-x-5 gap-y-2 text-16 text-tinte-2">
-                {vorkommend.map((org) => (
-                  <div key={org} className="flex items-center gap-2">
-                    <dt className={cn('rounded-pill px-2.5 py-0.5 font-bold', KUERZEL_TON[org])}>{KENNUNG[org]}</dt>
-                    <dd>{orgName(org)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
         </section>
       ) : null}
-    </div>
+    </>
   );
 }

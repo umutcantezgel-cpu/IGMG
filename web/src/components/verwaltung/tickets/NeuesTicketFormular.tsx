@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
 import { cn } from '@/lib/utils';
 import type { TicketZustand } from '@/server/actions/tickets';
 
@@ -78,7 +78,7 @@ export function NeuesTicketFormular({
         ) : null}
       </div>
 
-      <div className="grid gap-4 p-5 flaeche md:grid-cols-2 md:p-6">
+      <div className="schreibblatt grid gap-6 md:grid-cols-2">
         <div className="md:col-span-2">
           <Rahmen
             id={id('titel')}
@@ -94,7 +94,7 @@ export function NeuesTicketFormular({
                 maxLength={160}
                 defaultValue={wert('titel')}
                 placeholder={t('formular.titelPlatzhalter')}
-                className={eingabe}
+                className={titelEingabe}
               />
             )}
           />

@@ -2,6 +2,7 @@ import { ExternalLink, RotateCcw } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Abschnittsbild, Kopfbild } from '@/components/verwaltung/reihenfolge/Abschnittsbild';
 import { ReihenfolgeEditor } from '@/components/verwaltung/reihenfolge/ReihenfolgeEditor';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -31,6 +32,7 @@ export default async function StartseiteVerwalten({ searchParams }: PageProps<'/
     titel: name(e.schluessel),
     beschreibung: t(`abschnitt.${e.schluessel}.beschreibung`),
     sichtbar: e.sichtbar,
+    bild: <Abschnittsbild abschnitt={e.schluessel} />,
   }));
   const meldung = sp.zurueckgesetzt ? t('zurueckgesetzt') : sp.wiederhergestellt ? t('wiederhergestellt') : null;
 
@@ -65,15 +67,15 @@ export default async function StartseiteVerwalten({ searchParams }: PageProps<'/
         eintraege={eintraege}
         namensraum="verwaltung.startseite.editor"
         mitSichtbarkeit
-        fest={{ titel: t('fest.titel'), beschreibung: t('fest.beschreibung'), marke: t('fest.marke') }}
+        fest={{ titel: t('fest.titel'), beschreibung: t('fest.beschreibung'), marke: t('fest.marke'), bild: <Kopfbild /> }}
       />
       {stand.gespeichert ? (
-        <details className="p-5 flaeche md:p-6">
+        <details className="border-y-2 border-tinte py-2">
           <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-bold">
             <RotateCcw aria-hidden className="size-5" />
             {t('zuruecksetzen')}
           </summary>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-1 mb-4 flex flex-col gap-3">
             <p className="max-w-einleitung text-16 text-tinte-2">{t('zuruecksetzenText')}</p>
             <form action={startseiteZuruecksetzen}>
               <Button type="submit" variant="destructive">
@@ -92,15 +94,22 @@ export default async function StartseiteVerwalten({ searchParams }: PageProps<'/
         {stand.verlauf.length === 0 ? (
           <p className="text-16 text-tinte-2">{t('verlauf.leer')}</p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col border-b-2 border-tinte">
             {stand.verlauf.map((f, i) => {
               const sichtbar = f.ordnung.filter((e) => e.sichtbar);
               const aus = f.ordnung.filter((e) => !e.sichtbar);
               // Die neueste Fassung gilt, wenn gespeichert ist oder sie „Standard wiederhergestellt“ festhält
               const aktuell = i === 0 && (stand.gespeichert !== null || f.kommentar === 'standard');
               return (
-                <li key={f.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 flaeche md:p-5">
-                  <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
+                <li key={f.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t-2 border-tinte py-4">
+                  <span aria-hidden className="grid w-14 shrink-0 gap-0.5 self-start">
+                    {sichtbar.map((e) => (
+                      <span key={e.schluessel} className="h-6 overflow-clip">
+                        <Abschnittsbild abschnitt={e.schluessel} />
+                      </span>
+                    ))}
+                  </span>
+                  <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
                     <p className="flex flex-wrap items-center gap-2 font-bold tabular-nums">
                       {zeit(f.erstelltAm)}
                       {aktuell ? <span className={cn(PILLE, 'bg-gruen-50 text-gruen-800')}>{t('verlauf.aktuell')}</span> : null}

@@ -35,10 +35,10 @@ export default async function Quellen() {
         <h2 id="quellen-daten" className="text-30">
           {t('datensaetze')}
         </h2>
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col border-b-2 border-tinte">
           {datensaetze.map((d) => (
-            <li key={d.ordner} className="flex flex-col gap-2 p-4 flaeche md:p-6">
-              <h3 className="font-text text-20 font-bold tracking-normal">{d.beschreibung?.titel || d.ordner}</h3>
+            <li key={d.ordner} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
+              <h3 className="text-24 font-bold">{d.beschreibung?.titel || d.ordner}</h3>
               <p className="text-16 text-tinte-2">
                 <span className="font-mono">web/daten/{d.ordner}</span> · {t(`zweck.${d.zweck}`)}
               </p>
@@ -141,10 +141,10 @@ export default async function Quellen() {
           {t('stimmen')}
         </h2>
         <p className="text-tinte-2">{t('stimmenText')}</p>
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col border-b-2 border-tinte">
           {STIMMEN.map((s) => (
-            <li key={s.id} className="flex flex-col gap-2 p-4 flaeche md:p-6">
-              <h3 className="font-text text-20 font-bold tracking-normal">
+            <li key={s.id} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
+              <h3 className="text-24 font-bold">
                 {s.name} <span className="text-16 font-normal text-tinte-2">({s.sprachen.map((x) => tl(`sprache.${x}`)).join(', ')})</span>
               </h3>
               <p className="font-bold">{t(`stand.${s.stand}`)}</p>

@@ -61,9 +61,9 @@ export default async function Befunde({ searchParams }: PageProps<'/[locale]/ver
             <h2 id={`einheit-${einheit}`} className="text-24">
               {t('einheit', { einheit })}
             </h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col border-b-2 border-tinte">
               {befunde.map((b) => (
-                <li key={b.id} className="flex flex-col gap-2 p-4 flaeche md:p-6">
+                <li key={b.id} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="font-mono text-18 font-bold">{b.schluessel}</h3>
                     <span className={cn(PILLE, 'bg-sand text-tinte-2')}>{t(`art.${b.art}`)}</span>
