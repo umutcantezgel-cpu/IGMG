@@ -18,6 +18,7 @@ Seitentyp in Abschnitt 3, was wir lassen in Abschnitt 5). Danach der eigene Best
 | `Register` + `Registerzeile` | Listen als kräftige Zeilen statt gleicher Karten |
 | `Tafel` | Levha: Zitat, Hadith, Freitagspredigt |
 | `ornament/Fliese` (`kennung`, `ton`) | Inhalt ohne Foto; Ton nach Rubrik: Gemeinde `gruen`, Religiöses `zypresse`, Bildung `salbei`, Soziales `koralle`, Organisationen `kt`/`gt`/`kgt` |
+| `ornament/Dinge` (`Ding`, `Dingnische`, `Dingbild`) | Gegenstand statt Zufallsstern: Themen, Leerstände, Nachrichten ohne Foto; Türen am Seitenende über `weiter/ziele.ts` |
 | `ornament/Gitter` (`art`, `groesse`, `winkel`) | feines Liniengitter auf farbiger Platte; Arten in `VORLAGEN` |
 | `ornament/Himmel`, `ornament/Rosette` | nur für große Bühnen |
 | Klassen `zeit`, `uhr-mass`, `leitsatz`, `fuge`, `sternform`, `buehne-himmel`, `druck`, `tritt-auf` | siehe `web/src/app/globals.css` |

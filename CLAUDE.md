@@ -65,6 +65,21 @@ Handbuch: `web/docs/handbuch/bildung.md`; Bericht (auch zum nachgeholten E2E-Lau
   (`lernende_notiz`, `unterrichtsplan`, drei Spalten an `lernende`). Recht `lernende.bankdaten.lesen` für die volle IBAN.
 - Aus Screenshots der echten Google-Tabelle nie Daten übernehmen; Beispiel-Lernende nur in `scripts/beispielkonten.ts`.
 
+## Nachtrag 23.12.2026: Neue Gestaltung (Licht, Fliesen, Tor)
+Auftrag des Nutzers: voller Redesign aller Bereiche auf dem Bestand, angelehnt an islamische Gestaltungselemente, bis 27.12.2026
+durchgehend weiterentwickeln. Regeln: `web/docs/adr/0055-gestaltung-licht-und-fliesen.md` (samt Fortschreibungen) und
+`0056-nachtfassung.md`; Arbeitsweise und Verbote kurz: `_lauf/redesign/LEITFADEN.md`; Stand: `_lauf/redesign/PLAN.md`.
+- **Grün ist die Marke:** Flächen in Grün-Stufen (`gruen-950`, `zypresse`, `salbei`, `minze`), Weiß und etwas Grau. Kobalt und
+  Türkis nur in kleinen Zeichen, nie als Bühne, Kopf oder Karte. KT-Violett und KGT-Magenta nur bei ihrer Gruppe.
+- Schmuck kommt aus `web/src/components/website/ornament/` (`Dinge.tsx` = Zeichnungen, `Fliese`, `Gitter`, `Himmel`). Keine
+  Menschen, Tiere, Kuppeln, Halbmonde, Minarette, keine Koranverse oder Gottesnamen als Schmuck, keine neuen Tulpen.
+- CSS je Bereich in `web/src/app/gestaltung/*.css`, alles in **einem** Bündel: Klassennamen müssen eindeutig sein
+  (`tests/unit/gestaltung-klassen.test.ts`), Keyframes stehen im Register von `tests/unit/bewegung-regeln.test.ts`.
+- Bewegung bevorzugt ohne Browser-Programm (`view-timeline`, `popover`, `details`); 180 kB JavaScript je öffentliche Seite.
+  Inseln, die nur Fehlerseiten nutzen, gehören ins Layout, sonst liefert Turbopack gemeinsame Teile doppelt aus.
+- Nacht: `html[data-nacht]` nimmt den Nachthimmel; `.licht-der-zeit` behält das Licht der laufenden Zeit, `data-taglicht` Tagwerte.
+- Vercel baut nur `main` (Tageslimit der Deployments): je Meilenstein einmal schieben, vorher Vorführ-Bau lokal.
+
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:
 - **L3-E22** Wissenskurs als „Entwurf zur Prüfung“ auf der Testdomain (live geprüft, fertig).
