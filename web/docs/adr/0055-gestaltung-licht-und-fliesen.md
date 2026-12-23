@@ -71,6 +71,11 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
 | Vorschaubilder                             | Jede Seite des Menüs trägt beim Teilen Glasur, Wand und Fliese ihres Bereichs                                                                                                                    | `lib/seo/og-bild.tsx`, `/vorschaubild/opengraph-image/<id>`    |
 | Ziegelband                                 | E-Mails: Banna'i-Muster aus Tabellenzellen, ohne Bilder und ohne SVG                                                                                                                             | `lib/mail/vorlagen/ziegelband.tsx`                             |
 | App-Symbole                                | Website: goldene Fliese mit dem W der Titelschrift; Lern-App: dieselbe Fliese in Kobalt und Türkis mit Buch                                                                                      | `scripts/symbol-fliese.mjs`                                    |
+| Bedienelemente, Ladestern                  | Auswahl, Haken, Schalter, Regler und Dateifeld aus derselben Werkstatt; der Ladestern füllt sich Zacke für Zacke                                                                                 |
+| Druckblätter                               | Gebetszeiten, Jahresblatt, Imsakiye, Sure und Urkunde tragen gedruckt ein Fliesenband und passen auf ganze Blätter                                                                               |
+| Bühne der Selbstpräsentation               | Vorhang aus Fliesen, Kapitel als Band, Untertitel auf ruhiger Fläche                                                                                                                             |
+| Moschee-Bildschirm                         | `/gebetszeiten/anzeige`: sechs Bogenfenster, jedes im Licht seiner Gebetszeit; hochkant 3 × 2 Fenster unter der Uhr                                                                              |
+| Ruhige Ansicht der Lektion                 | Läuft in der Lern-App eine Lektion, bleiben Rückweg, gewebtes Fortschrittsband und Aufgabe (`data-lektion`)                                                                                      |
 
 Festband: Die Tage kommen aus dem Kalender der Gemeinde (bestätigte Einträge zuerst, sonst berechnet mit „vorläufig“). Kandil
 hängt zwei Tage vorher, Ramadan drei, Bayram einen; Server und Browser prüfen beide das Datum in Wetzlar, weil die Seite
@@ -87,6 +92,10 @@ Seite zu Seite (`seite-bleibt`, `seite-fliesen`). Mit `prefers-reduced-motion` b
 Entworfen wird zuerst bei 390 × 844 (`_lauf/redesign/WELLE-7.md`): Kopf, Gebetsleiste (eine Zeile, an ihrer Unterkante wandert
 die Lichtmarke durch den Tag) und Pfad nehmen zusammen rund 170 px ein, das Motiv der Seite steht im ersten Bildschirm.
 „berechnet“ steht am Telefon im aufgeklappten Teil der Leiste und im zugänglichen Namen des Knopfs.
+
+Reihen zum Wischen lassen das nächste Stück sichtbar hereinragen (`.wischreihe`), Nebensachen liegen in Aufklappern, der Knopf
+„Nach oben“ steht links, damit arabischer Text frei bleibt. In einer laufenden Lektion weicht auch der Kopf der Website; das
+Attribut setzt ein kleines Skript vor dem ersten Zeichnen, damit nichts springt.
 
 ## Grenzen
 
@@ -109,3 +118,6 @@ die Lichtmarke durch den Tag) und Pfad nehmen zusammen rund 170 px ein, das Moti
   `styleguide-tokens`). Quellenseiten nennen Kufam und die abgeleitete Fassung.
 - Neuer Schmuck kommt aus `components/website/ornament/`, nicht aus einzelnen Seiten.
 - Stand der Umsetzung je Welle: `_lauf/redesign/PLAN.md`.
+- Vercel baut nur `main`: Die Vorschau für den Arbeitszweig ist in beiden `vercel.json` abgeschaltet
+  (`git.deploymentEnabled`), weil das Tageslimit sonst vor dem Livegang verbraucht ist.
+- Umrisse der Seekarte zur Hadsch: Natural Earth (gemeinfrei), genannt auf `/quellen`.
