@@ -1,19 +1,18 @@
 /*
- * Organisationen: Die Gruppe baut ihr Handwerk (Welle 17, ADR 0055). Der Rahmen haftet, daneben (am Telefon darunter) laufen die
- * Aktivitäten vorbei. Jede trägt eine Rollzeitachse und bringt den nächsten Teil. Grundregel = fertiges Stück.
- * `--von` und `--bis`: wie weit die Aktivität über die Unterkante des Fensters gestiegen ist, wenn der Teil kommt und sitzt.
+ * Organisationen: Die Gruppe baut ihr Handwerk (ADR 0055). Der Rahmen haftet, daneben laufen „Über die …“, Mission, Vision und
+ * Aktivitäten vorbei, am Telefon darunter nur die Aktivitäten. Jede Station trägt eine Rollzeitachse und bringt den nächsten Teil.
+ * Grundregel = fertiges Stück. `--von` und `--bis` (am Telefon `--tel-…`): wie weit die Station über die Unterkante des Fensters gestiegen ist, wenn der Teil kommt und sitzt.
  */
 .werkgang {
-  timeline-scope: --werk-0, --werk-1, --werk-2, --werk-3, --werk-4, --werk-5, --werk-6, --werk-7;
+  timeline-scope: --werk-0, --werk-1, --werk-2, --werk-3, --werk-4, --werk-5, --werk-6, --werk-7, --werk-8, --werk-9, --werk-10;
 }
-.werkgang-liste > li {
+.werkgang-station {
   view-timeline: var(--zeit) block;
-  &:not(:last-child) {
-    min-block-size: calc(var(--schritt-hoehe) * 0.88);
-  }
+}
+.werkgang-liste > li:not(:last-child) {
+  min-block-size: calc(var(--schritt-hoehe) * 0.88);
 }
 .werkbank {
-  --einzeln: 0.68;
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
@@ -51,13 +50,11 @@
   .werkgang {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
     column-gap: clamp(2.5rem, 6vw, 6rem);
   }
   .werkbank {
     --werk-hoehe: min(72svh, 46rem);
-    --einzeln: 1;
-    grid-area: 1 / 1 / 3 / 2;
+    grid-area: 1 / 1 / span 3 / 2;
     align-self: start;
     inset-block-start: calc(50svh - var(--werk-hoehe) / 2 - 1rem);
     margin: 0;
@@ -67,7 +64,7 @@
       content: none;
     }
   }
-  .werkgang-liste > li:not(:last-child) {
+  :is(.werkgang-liste > li:not(:last-child), .werkgang-satz) {
     min-block-size: var(--schritt-hoehe);
   }
   .werkbank-rahmen {
@@ -380,8 +377,12 @@ html[data-nacht] .werkbank-kgt .werkbank-fenster {
       .werk-breitet,
       .werk-klappt {
         animation: werk-kommt var(--ease-eintritt) both;
-        animation-timeline: var(--zeit);
-        animation-range: cover var(--von) cover var(--bis);
+        animation-timeline: var(--tel-zeit);
+        animation-range: cover var(--tel-von) cover var(--tel-bis);
+        @media (width >= 48rem) {
+          animation-timeline: var(--zeit);
+          animation-range: cover var(--von) cover var(--bis);
+        }
       }
       .werk-setzt {
         animation-name: werk-setzt;

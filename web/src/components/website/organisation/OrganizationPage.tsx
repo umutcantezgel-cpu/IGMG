@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 import type { OrganisationInhalt } from '@/lib/validierung/seiteninhalte/organisation';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
-import { Handwerk } from './handwerk/Handwerk';
 import { werkgang, Werkstueck, werkzeit } from './handwerk/Werkstueck';
 import { OrgKarte } from './OrgKarte';
 import { OrgKopf } from './OrgKopf';
@@ -68,8 +67,8 @@ function brauchtRueckfall(sprache: Sprache, felder: (Mehrsprachig | null | undef
 
 /**
  * Organisationsseite (Blatt C11, ADR 0055): Die Seite trägt Farbe und Handwerk der Organisation (`handwerk/Handwerk.tsx`:
- * Holztür, Papierschnitt, Kilim, Ebru) – der Kopf und das Programm stehen ganz darin, Mission und Vision nebeneinander in ihrer Tönung; dazwischen ruhiges Papier. Reihenfolge: Über, Mission und Vision,
- * Aktivitäten mit dem Werkstück, das beim Rollen entsteht (`handwerk/Werkstueck.tsx`), Programm mit großen Uhrzeiten und den
+ * Holztür, Papierschnitt, Kilim, Ebru) – der Kopf und das Programm stehen ganz darin, dazwischen liegt ruhiges Papier. Reihenfolge: Über, Mission und Vision,
+ * Aktivitäten – daneben entsteht beim Rollen das Werkstück (`handwerk/Werkstueck.tsx`) –, Programm mit großen Uhrzeiten und den
  * Öffnungszeiten, Nachrichten, Kontakt, die übrigen Organisationen.
  * Reine Server-Komponente ohne Interaktion; Farben nur über Tokens, alle Texte aus messages/Seiteninhalt.
  * Marktstart (E-044): Unter Mission und Vision die Zeile „Teil der IGMG“ mit der Seite beim Dachverband (Seiteninhalt
@@ -97,6 +96,10 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
   const zeiten = inhalt.oeffnungszeiten.filter((zeile) => textMitSprache(zeile, sprache, { platzhalter: true }).text);
   const mission = textMitSprache(inhalt.mission, sprache, { platzhalter: true });
   const vision = textMitSprache(inhalt.vision, sprache, { platzhalter: true });
+  const leitsaetze = [
+    { titel: t('about.mission'), feld: mission },
+    { titel: t('about.vision'), feld: vision },
+  ].filter((l) => l.feld.text);
   const hinweis = (felder: (Mehrsprachig | null | undefined)[]) =>
     brauchtRueckfall(sprache, felder) ? <p className="text-16 text-tinte-2">{ta('nurDeutsch')}</p> : null;
 
@@ -111,129 +114,119 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
     <>
       <OrgKopf org={org} kennung={kennung} titel={name} untertitel={t(`${kennung}.subtitle`)} logoAlt={t('logoAlt', { name })} />
 
+      {/* Von „Über die …“ bis zur letzten Aktivität baut die Gruppe daneben ihr Handwerk (`werkstueck.css`); am Telefon ab den Aktivitäten */}
       <section aria-labelledby={`${org}-ueber`} className="bg-papier">
-        <div className={cn(SPIEGEL, 'py-abschnitt md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_1fr] md:max-lg:gap-x-10')}>
-          <div className="flex flex-col gap-2">
-            <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
-            <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
-              {t(`${kennung}.aboutTitle`)}
-            </h2>
-          </div>
-          <div className="flex min-w-0 flex-col gap-6 md:col-start-2 md:row-span-2 md:row-start-1">
-            <Text
-              feld={inhalt.beschreibung}
-              sprache={sprache}
-              als="p"
-              platzhalter
-              className="max-w-text text-24 leading-snug font-medium text-pretty max-md:text-20 max-md:leading-einleitung max-md:font-normal"
+        <div className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt md:px-8 md:pb-abschnitt">
+          <div className="werkgang" style={werkgang(inhalt.aktivitaeten.length)}>
+            <div style={werkzeit(0)} className="werkgang-station flex min-w-0 flex-col gap-6 pb-abschnitt md:col-start-2">
+              <div className="flex flex-col gap-2">
+                <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
+                <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
+                  {t(`${kennung}.aboutTitle`)}
+                </h2>
+              </div>
+              <Text
+                feld={inhalt.beschreibung}
+                sprache={sprache}
+                als="p"
+                platzhalter
+                className="max-w-text text-24 leading-snug font-medium text-pretty max-md:text-20 max-md:leading-einleitung max-md:font-normal"
+              />
+              {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
+              {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
+              <div className="fuge mt-2 flex max-w-text flex-col gap-1">
+                <h3 className="text-24 leading-tight font-bold">{t('dachverband.titel')}</h3>
+                {inhalt.dachverband ? <Verweisliste eintraege={[inhalt.dachverband]} mitBeschreibung={false} /> : null}
+                <Link
+                  href="/igmg"
+                  className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline decoration-2 underline-offset-6"
+                >
+                  {t('dachverband.mehr')}
+                  <ArrowRight aria-hidden className="size-5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Zwei Bögen; am Telefon schiebt sich die Vision beim Rollen über die Mission */}
+            {leitsaetze.length ? (
+              <div className="min-w-0 max-md:-mx-4 md:col-start-2">
+                {leitsaetze.map(({ titel, feld }, i) => (
+                  <div
+                    key={titel}
+                    style={werkzeit(1 + i)}
+                    className={cn(
+                      'werkgang-station werkgang-satz flex flex-col gap-3 px-4 py-12 md:justify-center md:p-10',
+                      i ? cn('relative', s.voll) : cn('max-md:sticky max-md:top-0', s.tint),
+                    )}
+                  >
+                    <h3 className={cn('text-24 leading-tight font-bold', !i && s.ink)}>{titel}</h3>
+                    <p lang={feld.lang} className="font-display text-24 leading-snug font-medium text-pretty lg:text-30 lg:leading-tight">
+                      {feld.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            <Werkstueck
+              org={org}
+              davor={1 + leitsaetze.length}
+              zahl={inhalt.aktivitaeten.length}
+              legende={
+                <>
+                  <span lang="tr" className="font-bold">
+                    {t(`handwerk.${org}.name`)}
+                  </span>
+                  , {t(`handwerk.${org}.art`)}
+                </>
+              }
             />
-            {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
-          </div>
-          {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
-          <div className="fuge flex max-w-text flex-col gap-1 self-start md:self-end">
-            <h3 className="text-24 leading-tight font-bold">{t('dachverband.titel')}</h3>
-            {inhalt.dachverband ? <Verweisliste eintraege={[inhalt.dachverband]} mitBeschreibung={false} /> : null}
-            <Link
-              href="/igmg"
-              className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline decoration-2 underline-offset-6"
-            >
-              {t('dachverband.mehr')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
+
+            {inhalt.aktivitaeten.length ? (
+              <section aria-labelledby={`${org}-aktiv`} className="min-w-0 max-md:pt-6 max-md:pb-abschnitt md:col-start-2 md:pt-abschnitt">
+                <div className="flex flex-col gap-2 pb-4 md:pb-10">
+                  <p className={cn('text-20 font-bold', s.ink)}>{t('activities.kennung')}</p>
+                  <h2 id={`${org}-aktiv`} className="text-display-2 font-bold text-balance">
+                    {t('activities.title')}
+                  </h2>
+                </div>
+                <ul aria-labelledby={`${org}-aktiv`} className="werkgang-liste flex flex-col">
+                  {inhalt.aktivitaeten.map((a, i) => {
+                    const Icon = SYMBOL[a.symbol];
+                    return (
+                      <li
+                        key={i}
+                        style={werkzeit(1 + leitsaetze.length + i)}
+                        className="werkgang-station grid grid-cols-[4rem_minmax(0,1fr)] content-start gap-x-4 gap-y-2 border-t-2 border-tinte pt-5 pb-8 md:pt-7 lg:grid-cols-[5rem_minmax(0,1fr)] lg:gap-x-6"
+                      >
+                        <span
+                          aria-hidden
+                          className={cn('row-span-2 flex size-16 items-center justify-center sternform lg:size-20', s.voll)}
+                        >
+                          <Icon className="size-6 lg:size-8" />
+                        </span>
+                        <h3 className="min-w-0 self-center text-30 leading-tight font-bold text-balance wrap-anywhere hyphens-auto md:text-24 lg:min-h-20 lg:content-center lg:text-36 xl:text-48">
+                          <Text feld={a.titel} sprache={sprache} als="span" />
+                        </h3>
+                        <Text
+                          feld={a.text}
+                          sprache={sprache}
+                          als="p"
+                          className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+                {hinweis(inhalt.aktivitaeten.flatMap((a) => [a.titel, a.text]))}
+              </section>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {mission.text || vision.text ? (
-        <div className={s.tint}>
-          {/* Telefon: zwei Bögen – die Vision in voller Farbe schiebt sich beim Rollen über die Mission */}
-          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt-klein max-md:gap-0 max-md:p-0 lg:grid-cols-2')}>
-            {[
-              { titel: t('about.mission'), feld: mission },
-              { titel: t('about.vision'), feld: vision },
-            ].map(({ titel, feld }, i) =>
-              feld.text ? (
-                <div
-                  key={titel}
-                  className={cn(
-                    'grid content-start gap-x-16 gap-y-3 border-t-4 pt-6 max-md:border-0 max-md:px-4 max-md:py-12 md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]',
-                    s.akzent,
-                    i ? cn('max-md:relative', s.vollTelefon) : cn('max-md:sticky max-md:top-0', s.tint),
-                  )}
-                >
-                  <h3 className={cn('text-24 leading-tight font-bold md:text-30', s.ink, i && 'max-md:text-weiss')}>{titel}</h3>
-                  <p lang={feld.lang} className="font-display text-24 leading-snug font-medium text-pretty md:text-30 md:leading-tight">
-                    {feld.text}
-                  </p>
-                </div>
-              ) : null,
-            )}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Aktivitäten: Jede bringt den nächsten Teil am Werkstück, mit der letzten ist es fertig (`werkstueck.css`) */}
-      {inhalt.aktivitaeten.length ? (
-        <section aria-labelledby={`${org}-aktiv`} className="bg-papier">
-          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
-            <div className="werkgang" style={werkgang(inhalt.aktivitaeten.length)}>
-              <div className="flex flex-col gap-2 max-md:pb-4 md:col-start-2 md:pb-10">
-                <p className={cn('text-20 font-bold', s.ink)}>{t('activities.kennung')}</p>
-                <h2 id={`${org}-aktiv`} className="text-display-2 font-bold text-balance">
-                  {t('activities.title')}
-                </h2>
-              </div>
-              <Werkstueck
-                org={org}
-                zahl={inhalt.aktivitaeten.length}
-                legende={
-                  <>
-                    <span lang="tr" className="font-bold">
-                      {t(`handwerk.${org}.name`)}
-                    </span>
-                    , {t(`handwerk.${org}.art`)}
-                  </>
-                }
-              />
-              <ul aria-labelledby={`${org}-aktiv`} className="werkgang-liste flex min-w-0 flex-col md:col-start-2">
-                {inhalt.aktivitaeten.map((a, i) => {
-                  const Icon = SYMBOL[a.symbol];
-                  return (
-                    <li
-                      key={i}
-                      style={werkzeit(i)}
-                      className="grid grid-cols-[4rem_minmax(0,1fr)] content-start gap-x-4 gap-y-2 border-t-2 border-tinte pt-5 pb-8 md:pt-7 lg:grid-cols-[5rem_minmax(0,1fr)] lg:gap-x-6"
-                    >
-                      <span aria-hidden className={cn('row-span-2 flex size-16 items-center justify-center sternform lg:size-20', s.voll)}>
-                        <Icon className="size-6 lg:size-8" />
-                      </span>
-                      <h3 className="min-w-0 self-center text-30 leading-tight font-bold text-balance wrap-anywhere hyphens-auto md:text-24 lg:min-h-20 lg:content-center lg:text-36 xl:text-48">
-                        <Text feld={a.titel} sprache={sprache} als="span" />
-                      </h3>
-                      <Text
-                        feld={a.text}
-                        sprache={sprache}
-                        als="p"
-                        className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20"
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            {hinweis(inhalt.aktivitaeten.flatMap((a) => [a.titel, a.text]))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Programm mit den Öffnungszeiten: der Bruch der Seite, wieder ganz in der Farbe der Organisation. Ohne Werkstück darüber läuft
-          ihr Handwerk als Borte */}
+      {/* Programm mit den Öffnungszeiten: der Bruch der Seite, wieder ganz in der Farbe der Organisation */}
       <section aria-labelledby={`${org}-termine`} className={s.voll}>
-        {inhalt.aktivitaeten.length ? null : (
-          <div aria-hidden className="relative h-28 border-y-8 border-papier md:h-44 md:border-y-12">
-            <Handwerk org={org} id={`borte-${org}`} wand />
-          </div>
-        )}
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8">
           <h2 id={`${org}-termine`} className="text-display-1 font-bold text-balance">
             {t('events.title')}

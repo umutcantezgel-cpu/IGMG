@@ -13,35 +13,56 @@ import { FELD, type Holzlage, TUERFELD } from './tuerfeld';
 /** Mehr Aktivitäten lässt der Seiteninhalt nicht zu (`validierung/seiteninhalte/organisation.ts`) */
 const MEHR_NICHT = 8;
 
-/** Jedes Handwerk hat acht Schritte, so bringt auch bei acht Aktivitäten jede etwas */
-const SCHRITTE = MEHR_NICHT;
+/** Jedes Handwerk hat acht Schritte, so bringt am Telefon auch bei acht Aktivitäten jede etwas */
+const SCHRITTE = 8;
+/** Über, Mission, Vision und die Aktivitäten */
+const ACHSEN = 3 + MEHR_NICHT;
 
-/** Mindesthöhe einer Aktivität in svh: wenige bekommen mehr Weg, viele weniger, die Seite bleibt etwa gleich lang */
-const hoehe = (zahl: number) => Math.round(Math.min(48, Math.max(26, 136 / zahl)));
+/** Mindesthöhe einer Station in svh: wenige Aktivitäten bekommen mehr Weg, viele weniger, die Seite bleibt etwa gleich lang */
+const hoehe = (zahl: number) => Math.round(Math.min(48, Math.max(26, 136 / Math.max(zahl, 1))));
 
-/** Rahmen von Werkstück und Aktivitäten: darin gelten die Rollzeitachsen `--werk-0` bis `--werk-7` (`werkstueck.css`) */
+/** Rahmen von Werkstück und Stationen: darin gelten die Rollzeitachsen `--werk-0` bis `--werk-10` (`werkstueck.css`) */
 export const werkgang = (zahl: number) => ({ '--schritt-hoehe': `${hoehe(zahl)}svh` }) as CSSProperties;
-/** Rollzeitachse einer Aktivität */
-export const werkzeit = (i: number) => ({ '--zeit': `--werk-${Math.min(i, MEHR_NICHT - 1)}` }) as CSSProperties;
+const achse = (i: number) => `--werk-${Math.min(i, ACHSEN - 1)}`;
+/** Rollzeitachse einer Station: erst „Über die …“, dann Mission und Vision, dann die Aktivitäten */
+export const werkzeit = (i: number) => ({ '--zeit': achse(i) }) as CSSProperties;
+
+/** Wie viele Stationen am Werkstück bauen: am Rechner `davor` und die Aktivitäten (`zahl`), am Telefon nur die Aktivitäten */
+type Weg = { davor: number; zahl: number };
 
 /**
- * Verteilt die Schritte eines Handwerks auf die Aktivitäten: Jede bringt den nächsten Teil, die letzte schließt ab. `--von` und `--bis`
- * zählen, wie weit die Aktivität über die Unterkante des Fensters gestiegen ist. Eine einzige Aktivität hält den Rahmen nicht fest;
- * `--einzeln` (`werkstueck.css`) verkürzt dann am Telefon den Weg, damit das Stück fertig ist, solange es zu sehen ist.
+ * Verteilt die Schritte eines Handwerks auf die Stationen: Jede bringt den nächsten Teil, die letzte schließt ab. `von` und `bis`
+ * zählen, wie weit die Station über die Unterkante des Fensters gestiegen ist. Eine einzige Aktivität hält den Rahmen am Telefon nicht
+ * fest; dort ist der Weg dann kürzer, damit das Stück fertig ist, solange es zu sehen ist.
  */
-function takte(zahl: number): CSSProperties[] {
-  const n = Math.min(Math.max(zahl, 1), MEHR_NICHT);
-  const wer = Array.from({ length: SCHRITTE }, (_, k) => Math.floor((k * n) / SCHRITTE));
-  const von = n === 1 ? 20 : 9;
-  const weg = hoehe(n) * (n === 1 ? 1.1 : 0.85);
-  const svh = (wert: number) => (n === 1 ? `calc(${wert.toFixed(1)}svh * var(--einzeln))` : `${wert.toFixed(1)}svh`);
+function verteile(stationen: number, ab: number, zahl: number) {
+  const wer = Array.from({ length: SCHRITTE }, (_, k) => Math.floor((k * stationen) / SCHRITTE));
+  const allein = stationen === 1;
+  const kurz = allein ? 0.68 : 1;
+  const von = allein ? 20 : 9;
+  const weg = hoehe(zahl) * (allein ? 1.1 : 0.85);
+  const svh = (wert: number) => `${(wert * kurz).toFixed(1)}svh`;
   return wer.map((i, k) => {
     const gruppe = wer.filter((w) => w === i).length;
-    const stelle = k - wer.indexOf(i);
     const laenge = weg / (1 + (gruppe - 1) * 0.55);
-    const start = von + stelle * 0.55 * laenge;
-    return { ...werkzeit(i), '--von': svh(start), '--bis': svh(start + laenge) } as CSSProperties;
+    const start = von + (k - wer.indexOf(i)) * 0.55 * laenge;
+    return { zeit: achse(ab + i), von: svh(start), bis: svh(start + laenge) };
   });
+}
+/** Je Schritt Achse und Strecke für beide Wege; welcher gilt, entscheidet die Breite (`werkstueck.css`) */
+function takte({ davor, zahl }: Weg): CSSProperties[] {
+  const tel = verteile(Math.max(zahl, 1), davor, zahl);
+  return verteile(davor + zahl, 0, zahl).map(
+    (g, k) =>
+      ({
+        '--zeit': g.zeit,
+        '--von': g.von,
+        '--bis': g.bis,
+        '--tel-zeit': tel[k]!.zeit,
+        '--tel-von': tel[k]!.von,
+        '--tel-bis': tel[k]!.bis,
+      }) as CSSProperties,
+  );
 }
 
 const HOLZ = {
@@ -84,8 +105,8 @@ const SEDEFSTERN = [0, 1].map((ton) =>
 );
 
 /** AT: Hölzer von beiden Seiten, Perlmutt von oben, rotes Holz von unten, zuletzt die goldenen Sterne */
-function Holztuer({ zahl }: { zahl: number }) {
-  const t = takte(zahl);
+function Holztuer(weg: Weg) {
+  const t = takte(weg);
   const f = TUERFELD;
   const von = (x: string, y = '0%') => ({ '--aus-x': x, '--aus-y': y }) as CSSProperties;
   return (
@@ -140,8 +161,8 @@ function Holztuer({ zahl }: { zahl: number }) {
 }
 
 /** GT: acht Streifen Kilim, von unten nach oben gewebt; das Schiffchen zieht jeden abwechselnd von links und rechts ein */
-function Webstuhl({ zahl }: { zahl: number }) {
-  return takte(zahl).map((takt, i) => {
+function Webstuhl(weg: Weg) {
+  return takte(weg).map((takt, i) => {
     const links = i % 2 === 0;
     return (
       <span
@@ -180,8 +201,8 @@ function Blatt({ kommt, klappt, children }: { kommt: CSSProperties; klappt: CSSP
  * KT: drei Bögen Papierschnitt und ein Rahmen aus Papierspitze, jeder gefaltet hereingereicht und aufgeklappt. Der dunkle Bogen schiebt
  * sich als zweiter unter den ersten: Allein sähe sein Blattwerk aus wie Tiere.
  */
-function Papierschnitt({ zahl }: { zahl: number }) {
-  const t = takte(zahl);
+function Papierschnitt(weg: Weg) {
+  const t = takte(weg);
   return (
     <>
       {[hinten, mitte, vorn].map((b, i) => {
@@ -260,8 +281,8 @@ const GUESSE = (
 });
 
 /** KGT: Farben tropfen aufs Wasser und breiten sich aus, dann zieht der Kamm darüber und lässt den Marmor zurück */
-function Wanne({ zahl }: { zahl: number }) {
-  const t = takte(zahl);
+function Wanne(weg: Weg) {
+  const t = takte(weg);
   return (
     <>
       {GUESSE.map(({ x, y, r, zuege }, k) => (
@@ -293,17 +314,17 @@ function Wanne({ zahl }: { zahl: number }) {
 const STUECK = { at: Holztuer, kt: Papierschnitt, gt: Webstuhl, kgt: Wanne } as const;
 
 /**
- * Werkstück (Welle 17, ADR 0055): Neben den Aktivitäten baut die Organisation ihr Handwerk. Der Rahmen steht, jede Aktivität bringt den
- * nächsten Teil, mit der letzten ist das Stück fertig. Ohne Rollzeitachsen, bei reduzierter Bewegung und im Druck ist es von
+ * Werkstück (ADR 0055): Neben „Über die …“, Mission, Vision und Aktivitäten baut die Organisation ihr Handwerk, am Telefon neben den
+ * Aktivitäten. Der Rahmen steht, jede Station bringt den nächsten Teil, mit der letzten ist das Stück fertig. Ohne Rollzeitachsen, bei reduzierter Bewegung und im Druck ist es von
  * Anfang an fertig. Rein dekorativ; `legende` nennt das Handwerk.
  */
-export function Werkstueck({ org, zahl, legende }: { org: Kuerzel; zahl: number; legende: ReactNode }) {
+export function Werkstueck({ org, legende, ...weg }: { org: Kuerzel; legende: ReactNode } & Weg) {
   const Stueck = STUECK[org];
   return (
     <figure className={cn('werkbank', `werkbank-${org}`)}>
       <div aria-hidden className="werkbank-rahmen">
         <div className="werkbank-fenster">
-          <Stueck zahl={zahl} />
+          <Stueck {...weg} />
         </div>
       </div>
       <figcaption className="werkbank-legende">{legende}</figcaption>
