@@ -6,14 +6,14 @@ import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
 import { gelesenerAnteil } from '@/components/website/quran/Mushaf';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
-import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
+import { secdeVerse } from '@/components/website/quran/randrosen';
 import { SternNummer } from '@/components/website/quran/Sternwand';
 import { SurenKopf } from '@/components/website/quran/SurenKopf';
+import { Versliste } from '@/components/website/quran/Versliste';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { PrayerTimesBarKompakt } from '@/components/website/PrayerTimesBarKompakt';
 import { Link } from '@/i18n/link';
 import { ausgabeFuer } from '@/lib/quran/ausgaben';
-import { versListeHtml } from '@/lib/quran/satz';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { betriebsart } from '@/lib/umgebung';
 import { surenFuer, surenName } from '@/lib/quran/surennamen';
@@ -128,20 +128,14 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
                     {sure.basmala}
                   </p>
                 ) : null}
-                <ol
-                  aria-labelledby={`abschnitt-${sure.nr}`}
-                  data-sure={sure.nr}
+                <Versliste
+                  sure={sure.nr}
+                  verse={verse}
+                  mitSure
+                  rosen={secdeVerse(verse).map((vers) => ({ vers, text: t('sure.secde') }))}
+                  sprache={sprache}
                   lang={ausgabe?.sprache ?? sprache}
-                  start={verse[0]?.nr ?? 1}
-                  style={{ counterReset: `vers ${(verse[0]?.nr ?? 1) - 1}` }}
-                  className="verse"
-                  dangerouslySetInnerHTML={{
-                    __html: mitRandrosen(
-                      versListeHtml(sure.nr, verse, true),
-                      secdeVerse(verse).map((vers) => ({ vers, text: t('sure.secde') })),
-                      sprache,
-                    ),
-                  }}
+                  titelId={`abschnitt-${sure.nr}`}
                 />
                 <Link
                   href={{ pathname: '/quran/[sure]', params: { sure: String(sure.nr) } }}

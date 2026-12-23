@@ -27,5 +27,6 @@ export function mitRandrosen(html: string, rosen: readonly Randrose[], sprache: 
       () => `${marke}<p class=randrose-vers lang=${sprache}><b class=sternform aria-hidden=true>${r.nr ?? ''}</b>${text}</p>`,
     );
   }
-  return aus;
+  // Ab Vers 100 kleinere Ziffern in der Rose am Versende (quran-satz.css): Die Stellenzahl kann CSS nicht zählen
+  return aus.replace(/ data-v=(\d{3})>/g, ' data-v=$1 data-dreistellig>');
 }

@@ -10,6 +10,7 @@ import type { LeserTexte } from './leser-typen';
 import { Buch } from './Mushaf';
 import { QuranLeser } from './QuranLeser';
 import './quran.css';
+import './quran-satz.css';
 import './quran-nacht.css';
 
 /**

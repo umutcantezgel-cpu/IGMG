@@ -1,0 +1,167 @@
+/*
+ * Satz ohne Übersetzung (ADR 0055, Welle 16): Steht nur das Arabische da, gehört die Seite dem Text. Die Verse laufen
+ * fort wie im gedruckten Mushaf, in einem Satzspiegel in der Mitte; am Ende jedes Verses sitzt eine Rose mit seiner
+ * Nummer (âyet gülü), am Rand steht bei jedem zehnten die Zahl zum Wiederfinden (aşer gülü). Hinter dem Text liegt nur
+ * Papier. Gedruckt gilt weiter der dichte Satz aus quran.css. Die Verse selbst und ihre Reihenfolge bleiben, wie sie sind.
+ */
+@media screen {
+  .leser:is([data-seiten='1'], [data-modus='arabisch']):not([data-modus='uebersetzung']) {
+    & .buch {
+      /* spiegel: Rand neben dem Satzspiegel; satz: Schriftgröße des Verstexts */
+      --spiegel: 1.25rem;
+      --satz: calc(var(--text-arabisch-1) * 1.02 * var(--lese-faktor));
+      --je-zeichen: 0.1rem;
+    }
+    & .buch-hinweis {
+      margin-inline: var(--spiegel);
+      padding: 0;
+      background: none;
+      text-align: center;
+      text-wrap: balance;
+    }
+    & .buch-weg {
+      display: flex;
+      inline-size: fit-content;
+      margin-inline: auto;
+    }
+    & .basmala {
+      padding-block: 0 calc(var(--spacing) * 6);
+      font-size: calc(var(--satz) * 1.12);
+      line-height: 2;
+    }
+    & .verse {
+      position: relative;
+      direction: rtl;
+      padding-inline: var(--spiegel);
+      font-family: var(--font-quran);
+      font-size: var(--satz);
+      line-height: 2.35;
+      /* Wenige Wörter je Zeile (Telefon, große Schrift): in der Mitte statt im Blocksatz, sonst reißen Lücken auf */
+      text-align: center;
+      /* Eine Liste ist ein Absatz: gesetzt wird, was im Fenster steht (`Versliste`); bis dahin gilt eine geschätzte Höhe */
+      content-visibility: auto;
+      contain-intrinsic-size: auto calc(var(--laenge) * var(--je-zeichen) * var(--lese-faktor) * var(--lese-faktor));
+      scroll-margin-top: calc(var(--spacing) * 20);
+    }
+    & .vers {
+      display: inline;
+      position: static;
+      content-visibility: visible;
+      padding: 0;
+      margin: 0;
+    }
+    & .vers-ar {
+      display: inline;
+      padding: 0;
+      font-size: inherit;
+      line-height: inherit;
+      text-align: inherit;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      border-radius: var(--radius-md);
+    }
+    /* Rose am Versende: Achtstern in Gold, die Nummer in den Ziffern des Mushaf. Das geschützte Leerzeichen davor hält sie
+       am letzten Wort: Eine Rose steht nie allein am Zeilenanfang. */
+    & .vers-ar::after {
+      content: '\a0';
+      font-size: 0.5em;
+    }
+    & .vers::after {
+      content: counter(vers, arabic-indic);
+      position: static;
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 0;
+      inline-size: 1.4em;
+      block-size: 1.4em;
+      margin: 0 0 0 0.5em;
+      padding: 0;
+      translate: none;
+      border-radius: 0;
+      background: var(--color-gold);
+      clip-path: var(--achtstern);
+      font: 400 0.66em / 1 var(--font-quran);
+      color: var(--tag-tinte, var(--color-tinte));
+      vertical-align: -0.02em;
+    }
+    & .vers[data-dreistellig]::after {
+      font-size: 0.53em;
+      inline-size: 1.85em;
+      block-size: 1.85em;
+      margin-inline-start: 0.65em;
+      vertical-align: -0.12em;
+    }
+    & .vers::before {
+      content: none;
+    }
+    /* Cüz und Secde am Telefon: ein eigener Absatz in der Mitte, darunter läuft der Text weiter */
+    & .randrose-vers {
+      flex-direction: row;
+      justify-content: center;
+      line-height: 1.2;
+      direction: ltr;
+      & b {
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        margin: 0;
+      }
+    }
+    & .vers[data-aktiv] > .vers-ar {
+      background: var(--background-color-gruen-50);
+    }
+  }
+  @media (width >= 48rem) {
+    .leser:is([data-seiten='1'], [data-modus='arabisch']):not([data-modus='uebersetzung']) {
+      & .buch {
+        --spiegel: clamp(5.5rem, 8vw, 6.5rem);
+        --faden: 1.875rem;
+        --satz: calc(var(--text-arabisch-1) * 1.3 * var(--lese-faktor));
+      }
+      & .buch > footer {
+        margin-inline: var(--spiegel);
+      }
+      &:not([data-groesse='4'], [data-groesse='5']) .verse {
+        text-align: justify;
+        text-align-last: center;
+      }
+      /* Am Heftfaden steht bei jedem zehnten Vers seine Zahl (aşer gülü), auf der Höhe seiner ersten Zeile */
+      & .vers[data-v$='0']::before {
+        content: counter(vers);
+        position: absolute;
+        inset: auto auto auto calc(var(--faden) - 0.125rem);
+        z-index: 0;
+        display: inline-grid;
+        place-items: center;
+        inline-size: 3.25rem;
+        block-size: 3.25rem;
+        border-radius: 0;
+        background: var(--color-gold);
+        clip-path: var(--achtstern);
+        font: 600 var(--text-20) / 1 var(--font-display);
+        font-variant-numeric: tabular-nums;
+        color: var(--tag-tinte, var(--color-tinte));
+        opacity: 1;
+      }
+      /* Cüz und Secde am rechten Rand neben der Zeile, in der der Vers beginnt */
+      & .randrose-vers {
+        position: absolute;
+        inset: auto 0 auto auto;
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0;
+        inline-size: var(--spiegel);
+        font-size: var(--text-16);
+        & b {
+          inline-size: 3.25rem;
+          block-size: 3.25rem;
+        }
+        & a::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+        }
+      }
+    }
+  }
+}

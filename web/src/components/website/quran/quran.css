@@ -273,8 +273,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  /* Versnummern über einen Zähler: kein Markup je Vers (Cüz-Listen setzen den Anfang am Element) */
-  counter-reset: vers;
+}
+/* Versnummern über einen Zähler: kein Markup je Vers. Der Anfang steht am ersten Vers, nicht an der Liste: `content-visibility`
+   an der Liste kapselt Zähler, die sie selbst setzt (quran-satz.css) */
+.vers:first-child {
+  counter-reset: vers var(--vor, 0);
 }
 .vers {
   position: relative;
@@ -309,6 +312,12 @@
   overflow: visible;
   padding-block: 0.15em;
   word-spacing: 0.08em;
+}
+/* Pausenzeichen bleiben an ihrem Wort: kein Umbruch davor, und Blocksatz dehnt ihr Leerzeichen nicht (`pausen.ts`) */
+.vers-ar i {
+  font-style: normal;
+  white-space: nowrap;
+  text-justify: none;
 }
 .vers-ar:focus-visible {
   outline-offset: calc(var(--spacing) * 2);
@@ -552,10 +561,10 @@
       grid-template-rows: subgrid;
       grid-row: 1 / span 2;
     }
-    & :is(article.buch-text > .verse, .buch-text > .buch-surenkopf, .buch-text > .verse) {
+    & .buch-text > :is(.verse, .verse-lagen, .buch-surenkopf) {
       grid-column: 1 / -1;
     }
-    & article.buch-text > .verse {
+    & article.buch-text > :is(.verse, .verse-lagen) {
       grid-row: 2;
     }
     & .basmala {
@@ -925,10 +934,10 @@ dialog.regel-leiste::backdrop {
 /* ---------- Bewegung nur ohne Wunsch nach Reduktion: Pfeiler wachsen von rechts nach links, Cüz-Sterne in sechs Gruppen ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .skyline a {
-    animation: wachsen 480ms var(--ease-eintritt) calc(var(--i) * 4ms) both;
+    animation: wachsen 480ms var(--ease-eintritt) calc(var(--i) * 4ms) backwards;
   }
   .cuz-stern {
-    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) both;
+    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) backwards;
   }
 }
 

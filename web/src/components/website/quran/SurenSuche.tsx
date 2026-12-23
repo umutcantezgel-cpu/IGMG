@@ -46,6 +46,23 @@ export function SurenSuche({
     return () => cancelAnimationFrame(bild);
   }, [filtere]);
 
+  // Das Maß unter jeder Sure zieht sich beim Hereinrollen aus (`suren-mass`). Einmal je Zeile statt an den Rollstand gebunden:
+  // 114 rollgebundene Bewegungen kosteten beim Rollen jedes fünfte Bild. Ohne Skript stehen alle Maße voll da.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const zeilen = huelle.current?.querySelectorAll<HTMLElement>('li[data-nr]') ?? [];
+    const beobachter = new IntersectionObserver((eintraege) => {
+      for (const e of eintraege) {
+        if (e.isIntersecting) {
+          e.target.removeAttribute('data-wartet');
+          beobachter.unobserve(e.target);
+        } else e.target.setAttribute('data-wartet', '');
+      }
+    });
+    for (const z of zeilen) beobachter.observe(z);
+    return () => beobachter.disconnect();
+  }, []);
+
   return (
     <div ref={huelle} className="flex flex-col gap-3 md:gap-14">
       {/* Am Telefon lösen sich die Hüllen auf (`contents`): Das Suchfeld haftet dann über dem ganzen Register */}

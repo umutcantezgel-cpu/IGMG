@@ -6,14 +6,15 @@ import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
 import { gelesenerAnteil } from '@/components/website/quran/Mushaf';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
-import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
+import { secdeVerse } from '@/components/website/quran/randrosen';
 import { SurenKopf } from '@/components/website/quran/SurenKopf';
+import { Versliste } from '@/components/website/quran/Versliste';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { PrayerTimesBarKompakt } from '@/components/website/PrayerTimesBarKompakt';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { ausgabeFuer } from '@/lib/quran/ausgaben';
-import { satzLaenge, versListeHtml, VOLLSATZ_GRENZE } from '@/lib/quran/satz';
+import { satzLaenge, VOLLSATZ_GRENZE } from '@/lib/quran/satz';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { betriebsart } from '@/lib/umgebung';
 import { surenFuer, surenName } from '@/lib/quran/surennamen';
@@ -116,14 +117,14 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
                 {sure.basmala}
               </p>
             ) : null}
-            <ol
-              aria-label={t('sure.verse')}
-              data-sure={nr}
+            <Versliste
+              sure={nr}
+              verse={sure.verse}
+              voll={satzLaenge(sure.verse) <= VOLLSATZ_GRENZE}
+              rosen={rosen}
+              sprache={sprache}
               lang={ausgabe?.sprache ?? sprache}
-              className="verse"
-              dangerouslySetInnerHTML={{
-                __html: mitRandrosen(versListeHtml(nr, sure.verse, false, satzLaenge(sure.verse) <= VOLLSATZ_GRENZE), rosen, sprache),
-              }}
+              label={t('sure.verse')}
             />
           </article>
           <QuellenFuss ausgabe={ausgabe} quelle={quelle} />

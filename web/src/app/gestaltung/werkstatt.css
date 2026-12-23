@@ -304,6 +304,18 @@
   }
 }
 
+/* /quran: Das Maß unter jeder Sure zieht sich aus, sobald ihre Zeile hereinrollt (`data-wartet` setzt SurenSuche) */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .suren-mass {
+    transform-origin: 0 50%;
+    transition: scale var(--dauer-moment) var(--ease-eintritt) 120ms;
+    [data-wartet] & {
+      scale: 0 1;
+      transition: none;
+    }
+  }
+}
+
 /* ---------- Vier stille Seiten (Welle 15): je eine Bewegung, die zum Gegenstand gehört; Endlage in der Grundregel ---------- */
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
@@ -312,13 +324,6 @@
       animation: himmel-zieht linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
-    }
-    /* /quran: Das Maß unter jeder Sure zieht sich aus */
-    .suren-mass {
-      transform-origin: 0 50%;
-      animation: fuge-waechst var(--ease-eintritt) both;
-      animation-timeline: view();
-      animation-range: cover 4% cover 30%;
     }
     /* /islamisches-wissen: Das Ding gleitet hinter der Laibung an seinen Platz; danach gehört es wieder Zeiger und Fokus */
     .themennische .dingnische-ding {
@@ -1102,5 +1107,64 @@
     & .malzahlen {
       opacity: 1;
     }
+  }
+}
+
+/*
+ * /kalender: das Jahr auf einer Linie. Jeder Monat trägt sein Stück der Spur; Sterne, Ramadanband und „heute“ sitzen in Prozent
+ * des Monats darauf. Ein Umriss (vorläufig) ist ein Stern mit ausgestanzter Mitte in der Farbe des Blatts.
+ */
+.jahresleiste-monat {
+  display: flex;
+  flex-direction: column;
+}
+.jahresleiste-spur {
+  position: relative;
+  display: block;
+  height: 4.5rem;
+  border-bottom: 2px solid var(--color-weiss);
+  > span {
+    position: absolute;
+    bottom: 0;
+  }
+  /* Strich am Monatsersten */
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    height: 0.375rem;
+    background: currentcolor;
+  }
+}
+.jahresleiste-spur > .jahresleiste-band {
+  bottom: 0.375rem;
+  height: 1.5rem;
+  padding-left: 1.25rem;
+  background: color-mix(in oklab, var(--color-weiss) 22%, transparent);
+  color: var(--color-weiss);
+  font: 700 var(--text-16) / 1.5rem var(--font-text);
+  white-space: nowrap;
+}
+.jahresleiste-heute {
+  width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-gold);
+  translate: -50% 0;
+}
+.jahresleiste-stern {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--color-gold);
+  clip-path: var(--achtstern);
+  translate: -50% -2.25rem;
+  &[data-offen]::after {
+    content: '';
+    position: absolute;
+    inset: 0.28rem;
+    background: var(--color-zypresse);
+    clip-path: var(--achtstern);
   }
 }

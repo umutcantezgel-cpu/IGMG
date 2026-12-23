@@ -73,6 +73,8 @@ export function QuranLeser(props: LeserProps) {
   const { texte, ausgaben, rezitationen } = props;
   const t = texte.leser;
   const leiste = useRef<HTMLDivElement>(null);
+  /** Der Vers im oberen Drittel des Fensters: gemerkt zum Weiterlesen, und beim Umschalten bleibt er an seinem Platz */
+  const leseVers = useRef<HTMLElement | null>(null);
   // Gespeicherte Ansicht (Server und Hydrierung: keine), dazu die Wahl in dieser Sitzung
   const gespeichert = gueltig(
     useSyncExternalStore(abonniereSpeicher, liesEinstellungen, () => null),
@@ -155,13 +157,13 @@ export function QuranLeser(props: LeserProps) {
     c.addEventListener('keydown', taste);
 
     // Weiterlesen: der Vers im oberen Drittel des Fensters, gespeichert nach kurzer Ruhe
-    let aktuell: HTMLElement | null = null;
     let uhr: ReturnType<typeof setTimeout> | undefined;
     const beobachter = new IntersectionObserver(
       (eintraege) => {
-        for (const ein of eintraege) if (ein.isIntersecting) aktuell = ein.target as HTMLElement;
+        for (const ein of eintraege) if (ein.isIntersecting) leseVers.current = ein.target as HTMLElement;
         clearTimeout(uhr);
         uhr = setTimeout(() => {
+          const aktuell = leseVers.current;
           const s = aktuell?.closest<HTMLElement>('[data-sure]')?.dataset.sure;
           if (aktuell && s)
             schreibe(SPEICHER.weiterlesen, { sure: Number(s), vers: Number(aktuell.dataset.v), cuz: props.cuz, zeit: Date.now() });
@@ -178,13 +180,26 @@ export function QuranLeser(props: LeserProps) {
     };
   }, [hinweisId, props.cuz, props.pfade.woerter]);
 
-  // Einstellungen am Behälter: das CSS setzt Lesemodus, Tajwid-Farben und Schriftgröße um
+  // Einstellungen am Behälter: das CSS setzt Lesemodus, Tajwid-Farben und Schriftgröße um. Dabei ändert sich der Satz der ganzen
+  // Seite; der gelesene Vers bleibt stehen, wo er stand, und das Blatt blendet einmal weich auf
   useEffect(() => {
     const c = leiste.current?.closest<HTMLElement>('.leser');
     if (!c) return;
-    c.dataset.modus = modus;
-    c.dataset.tajwid = tajwid ? 'an' : 'aus';
-    c.dataset.groesse = String(groesse);
+    const neu = { modus, tajwid: tajwid ? 'an' : 'aus', groesse: String(groesse) };
+    const satz = c.dataset.modus !== neu.modus || c.dataset.groesse !== neu.groesse;
+    const vers = satz && leseVers.current?.isConnected ? leseVers.current : null;
+    const oben = vers?.getBoundingClientRect().top ?? 0;
+    // Ist der Vers aus dem Bild gerollt (Seitenanfang, Quellen), gilt der Rollstand
+    const halten = vers && oben > -window.innerHeight && oben < window.innerHeight && window.scrollY > 0;
+    Object.assign(c.dataset, neu);
+    if (!satz) return;
+    if (halten) {
+      const halte = () => window.scrollBy({ top: vers.getBoundingClientRect().top - oben, behavior: 'instant' });
+      halte();
+      requestAnimationFrame(halte);
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      c.querySelector('.buch')?.animate({ opacity: [0.15, 1] }, { duration: 320, easing: 'ease-out' });
   }, [modus, tajwid, groesse]);
 
   // Andere Ausgabe: Text je Sure nachladen (eigener Chunk); `gezeigt` ist die Ausgabe, die gerade im Dokument steht

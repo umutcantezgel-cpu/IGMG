@@ -1,6 +1,7 @@
 import { teileMitVersatz, versHtml } from '@/lib/quran/satz';
 import { ladeWoerter } from './daten';
 import { adresse } from './leser-typen';
+import { mitPausen } from './pausen';
 
 /**
  * Höchstens so lange arbeitet der Nachsatz am Stück, dann gibt er den Hauptthread frei (Z-08): Al-Baqara (286 Verse)
@@ -39,7 +40,7 @@ export async function reichereAn(c: HTMLElement, muster: string, jetzt: () => nu
       const teile = teileMitVersatz(p.textContent ?? '');
       const woerter = teile.filter((t) => t.pos !== null);
       if (!d || woerter.length !== d.w.length || woerter.some((t, i) => t.versatz !== d.w[i]?.[1])) continue;
-      p.innerHTML = versHtml(teile, d.tj);
+      p.innerHTML = mitPausen(versHtml(teile, d.tj));
       p.removeAttribute('data-roh');
     }
   }
