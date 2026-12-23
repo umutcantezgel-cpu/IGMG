@@ -4,48 +4,20 @@
 // (einmal erzeugen, mit einchecken). Aufruf: node scripts/pwa-symbole.mjs
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { fliese, GROESSEN } from './symbol-fliese.mjs';
 
 const TIEFGRUEN = '#0e3929';
-const TUERKIS = '#08707f';
-const TUERKIS_HELL = '#5fcbd6';
-const GOLD = '#d7ae58';
-const LAMPE = '#ffefc6';
-const FUGE = '#f7fbfb';
+const FARBEN = { kreuz: '#08707f', linie: '#5fcbd6', flaeche: '#d7ae58', ring: '#ffefc6' };
 
 /** „W“ der Titelschrift in Schrifteinheiten (Grundlinie 0, Versalhöhe 720, y nach oben) */
 const W =
   'M688 -9Q645 -9 601 -3Q556 2 516 11L514 23Q516 48 516 73Q516 99 516 125Q515 152 513 179L463 720H648L687 247Q690 207 690 173Q690 139 688 114L615 160Q635 157 652 155Q669 154 686 154Q728 154 756 165Q785 176 801 199Q818 222 823 256L895 720H1090L1011 239Q996 153 952 98Q908 43 841 17Q774 -9 688 -9ZM226 -9Q191 -9 161 -4Q131 1 94 11L90 23Q92 45 91 75Q91 105 89 134Q88 163 86 183L39 720H234L273 247Q277 207 277 173Q276 139 277 114L240 159Q252 156 264 155Q276 154 288 154Q329 154 354 168Q380 183 394 208Q409 234 419 266L519 575L554 248L527 180Q505 120 463 78Q421 36 361 14Q302 -9 226 -9Z';
 
-/** Ecken eines Sterns mit `n` Spitzen um die Mitte (256, 256), erste Spitze oben. */
-const stern = (n, aussen, innen, dreh = 0) =>
-  Array.from({ length: 2 * n }, (_, i) => {
-    const w = (Math.PI * i) / n - Math.PI / 2 + dreh;
-    const r = i % 2 ? innen : aussen;
-    return `${(256 + r * Math.cos(w)).toFixed(1)},${(256 + r * Math.sin(w)).toFixed(1)}`;
-  }).join(' ');
-/** Achtstern aus zwei Quadraten: Innenradius = Außenradius · cos 45° / cos 22,5° */
-const ACHT = Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8);
-
-/**
- * SVG 512×512: der Stern berührt die vier Kanten wie in der Wand, in den Ecken je ein Arm der Kreuzfliesen. `rand` =
- * Sicherheitsabstand für „maskable“ (Inhalt in der inneren 80-%-Zone); `klein`: ohne Ringlinie (16 und 32 px).
- */
-function svg(rand, klein = false) {
-  const r = 256 - rand;
-  const weite = r * 1.02;
-  const m = weite / 1051;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <clipPath id="r"><rect width="512" height="512" rx="${rand ? 0 : 96}"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="512" height="512" fill="${TUERKIS}"/>
-    ${klein ? '' : `<polygon points="${stern(8, r + 52, (r + 52) * ACHT)}" fill="none" stroke="${TUERKIS_HELL}" stroke-width="7"/>`}
-    <polygon points="${stern(8, r + 16, (r + 16) * ACHT)}" fill="${FUGE}"/>
-    <polygon points="${stern(8, r, r * ACHT)}" fill="${GOLD}"/>
-    ${klein ? '' : `<polygon points="${stern(8, r * 0.88, r * 0.88 * ACHT)}" fill="none" stroke="${LAMPE}" stroke-width="7"/>`}
-    <path d="${W}" fill="${TIEFGRUEN}" transform="translate(${256 - 564 * m} ${256 + 356 * m}) scale(${m} ${-m})"/>
-  </g>
-</svg>`;
-}
+const zeichen = (r) => {
+  const m = (r * 1.02) / 1051;
+  return `<path d="${W}" fill="${TIEFGRUEN}" transform="translate(${256 - 564 * m} ${256 + 356 * m}) scale(${m} ${-m})"/>`;
+};
+const svg = (rand, klein = false) => fliese({ ...FARBEN, zeichen, rand, klein });
 
 /** ICO aus PNG-Bildern (Vista-Format, alle heutigen Browser) */
 function ico(bilder) {
@@ -67,13 +39,7 @@ function ico(bilder) {
 }
 
 await mkdir('public/symbole', { recursive: true });
-const ziele = [
-  ['symbol-192.png', 192, 0],
-  ['symbol-512.png', 512, 0],
-  ['symbol-maskable-512.png', 512, 51],
-  ['apple-touch-icon.png', 180, 0],
-];
-for (const [name, groesse, rand] of ziele) {
+for (const [name, groesse, rand] of GROESSEN) {
   await sharp(Buffer.from(svg(rand)))
     .resize(groesse, groesse)
     .png({ compressionLevel: 9 })
@@ -89,4 +55,4 @@ const klein = await Promise.all(
   })),
 );
 await writeFile('src/app/favicon.ico', ico(klein));
-console.log('Symbole erzeugt:', ziele.map(([n]) => n).join(', '));
+console.log('Symbole erzeugt:', GROESSEN.map(([n]) => n).join(', '));
