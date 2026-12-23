@@ -139,8 +139,8 @@ function benenneKarte(link: Element): HTMLElement[] {
 }
 
 /**
- * Was außerhalb des Seiteninhalts im Fenster steht und mit der alten Seite geht (`data-geht`): die Tür am Seitenende, Fuß und
- * Daumenleiste. Der Name gilt nur für den alten Schnappschuss; `loese` nimmt ihn weg, bevor die neue Seite aufgenommen wird, und
+ * Was außerhalb des Seiteninhalts im Fenster steht und mit der alten Seite geht (`data-geht`): die Zeile unter dem Kopf, die Tür
+ * am Seitenende, Fuß und Daumenleiste. Der Name gilt nur für den alten Schnappschuss; `loese` nimmt ihn weg, bevor die neue Seite aufgenommen wird, und
  * hält fest, was unter dem neuen Seitenkopf (`oben`) wegbleibt.
  */
 function benenneBegleiter() {
@@ -249,12 +249,13 @@ function loeseFaden() {
   document.documentElement.style.removeProperty('--faden-oben');
 }
 
-/** Der Kopf zur Seite: der `header` vor ihrem `main` (verlassene Seiten stehen versteckt daneben) */
-function kopfVon(seite: Element | undefined): Element | null | undefined {
+/** Kopf oder Zeile darunter: das nächste passende Geschwister vor dem `main` der Seite (verlassene Seiten stehen versteckt daneben) */
+function vorherige(seite: Element | undefined, wahl: string): Element | null | undefined {
   let el = seite?.closest('main')?.previousElementSibling;
-  while (el && el.tagName !== 'HEADER') el = el.previousElementSibling;
-  return el;
+  while (el && !el.matches(wahl) && !el.matches('header')) el = el.previousElementSibling;
+  return el?.matches(wahl) ? el : null;
 }
+const kopfVon = (seite: Element | undefined) => vorherige(seite, 'header');
 
 /**
  * B-05 Seitenwechsel (L-E10): Kopf und Leiste stehen, der Inhalt (`view-transition-name: seite` im Seitenrahmen)
@@ -347,9 +348,13 @@ export function SeitenUebergang() {
         const neuOben = neu?.getBoundingClientRect().top ?? altOben;
         const stil = wurzel.style;
         loese(neuOben);
+        // Die Startseite hat keine Zeile unter dem Kopf: Dann weicht die alte mit ihrer Seite, sonst steht gleich die neue da
+        const zeile = vorherige(neu, '.kopfzeile');
+        if (zeile) wurzel.dataset.weg = 'bleibt';
+        else delete wurzel.dataset.weg;
         if (neu !== alt) zurueck.push(nurPaare(neu, paare));
         stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
-        stil.setProperty('--seite-ueber', `${Math.max(0, Math.round(neuOben - altOben))}px`);
+        stil.setProperty('--seite-ueber', `${Math.max(zeile ? 0 : -altOben, Math.round(neuOben - altOben))}px`);
         // Von Thema zu Thema wandert die Wand, und Nischen kommen auf ihrer Höhe an den Rand; sonst gehört sie zur Seite (wissen.css)
         const neuWand = wandOben(neu);
         if (altWand !== undefined && neuWand !== undefined) stil.setProperty('--wand-weg', `${Math.round(altWand - neuWand)}px`);
@@ -367,7 +372,7 @@ export function SeitenUebergang() {
         for (const weg of zurueck) weg();
         getrennt?.style.setProperty('view-transition-name', 'seite');
         if (letzter === uebergang) {
-          for (const name of ['uebergang', 'richtung', 'kopf', 'wand']) delete wurzel.dataset[name];
+          for (const name of ['uebergang', 'richtung', 'kopf', 'wand', 'weg']) delete wurzel.dataset[name];
           for (const name of ['--seite-oben', '--seite-ueber', '--blatt', '--wand-weg']) wurzel.style.removeProperty(name);
           letzter = null;
         }

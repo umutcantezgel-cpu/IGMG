@@ -116,7 +116,7 @@ export async function Seitenrahmen({
       <Header aktiv={bereich} aktuell={seite} sprachZiel={sprachZiel} stil={kopf} />
       {/* Weg und Gebetszeiten: am Rechner eine Zeile (kopfzeile.css), sonst untereinander */}
       {pfad && pfad.length > 0 ? (
-        <div className="kopfzeile">
+        <div data-geht="weg" className="kopfzeile">
           <Breadcrumbs pfad={pfad} />
           {leiste}
         </div>

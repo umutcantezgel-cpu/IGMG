@@ -36,6 +36,10 @@
 @import './gestaltung/verbinden.css';
 @import './gestaltung/hinstellen.css';
 @import './gestaltung/zelt.css';
+@import './gestaltung/klassentueren.css';
+@import './gestaltung/besuch.css';
+@import './gestaltung/torerwacht.css';
+@import './gestaltung/offline.css';
 @import './gestaltung/nacht.css';
 
 /*
@@ -549,6 +553,8 @@ html[data-nacht] .licht-folgt {
 /* Werkzeugleiste des Editors (@container): ab 336 px Breite passt „Kursiv“ noch in die Zeile –
    Absatzart 64 px + 5 × 48 px + 5 × 4 px Abstand + 8 px Rand = 332 px */
 @custom-variant wand (@media (width >= 112rem)); /* Großbild ab 1792 px */
+/* Große Schrift am Telefon (ab etwa 130 % bei 390 px): rem folgt hier der Schrift des Browsers, 320 px bei 100 % sind 20rem */
+@custom-variant gross (@media (width < 19rem));
 @custom-variant leiste-breit (@container (width >= 21rem));
 /* Unter dem Zeiger – und solange der angetippte Verweis zur neuen Seite unterwegs ist (`data-geht-hin`, SeitenUebergang): So
    antwortet auch am Telefon jede Karte und Zeile mit ihrer Fläche, statt stehen zu bleiben, bis geladen ist. */
@@ -1609,10 +1615,17 @@ html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph']
 html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-new(seite) {
   inset-block-start: calc(var(--kante) - var(--ueber));
 }
-/* Tür am Seitenende und Fuß (`data-geht`) gehören zur alten Seite: Sie weichen mit ihr, die Kante deckt sie zu */
+/* Zeile unter dem Kopf, Tür am Seitenende und Fuß (`data-geht`) gehören zur alten Seite: Sie weichen mit ihr, die Kante deckt sie zu */
+html[data-weg='bleibt']::view-transition-group(weg-alt) {
+  display: none;
+}
+::view-transition-group(weg-alt),
 ::view-transition-group(weiter-alt),
 ::view-transition-group(fuss-alt) {
   animation: none;
+}
+::view-transition-group(weg-alt) {
+  clip-path: inset(0);
 }
 ::view-transition-group(weiter-alt) {
   clip-path: inset(var(--weiter-alt, 0px) 0 0);
@@ -1620,6 +1633,7 @@ html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph']
 ::view-transition-group(fuss-alt) {
   clip-path: inset(var(--fuss-alt, 0px) 0 0);
 }
+::view-transition-old(weg-alt),
 ::view-transition-old(weiter-alt),
 ::view-transition-old(fuss-alt) {
   animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;

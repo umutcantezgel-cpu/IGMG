@@ -8,6 +8,7 @@ import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import { verlangeKontenSeite } from '@/lib/konto/zugang';
 import '@/app/gestaltung/bereich.css';
 import '@/app/gestaltung/unterricht.css';
+import '@/app/gestaltung/aufgabenregal.css';
 
 /**
  * Konto-Einstieg und „Mein Bereich“ (ADR 0026): je Anfrage gerendert (Nonce-CSP, `no-store`, `noindex` aus dem Proxy),
