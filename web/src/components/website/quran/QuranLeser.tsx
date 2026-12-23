@@ -1,7 +1,8 @@
 'use client';
 
-import { Check, ChevronDown, Minus, Palette, Play, Plus, SlidersHorizontal, Volume2 } from 'lucide-react';
+import { Check, ChevronDown, Minus, Moon, Palette, Play, Plus, SlidersHorizontal, Volume2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
 
@@ -13,7 +14,7 @@ const OfflineSpeichern = lazy(() => import('./OfflineSpeichern'));
 
 export type WortZiel = { el: HTMLElement; sure: number; vers: number; pos: number };
 
-type Einstellungen = { modus?: Modus; tajwid?: 'an' | 'aus'; groesse?: number; ausgabe?: string | null };
+type Einstellungen = { modus?: Modus; tajwid?: 'an' | 'aus'; nacht?: 'an' | 'aus'; groesse?: number; ausgabe?: string | null };
 
 /** Gespeicherte Einstellungen als Text (stabil für useSyncExternalStore); ohne Speicher null. */
 function liesEinstellungen(): string | null {
@@ -41,6 +42,7 @@ function gueltig(roh: string | null, ausgaben: readonly LeserAusgabe[]): Einstel
   return {
     modus: e.modus && MODI.includes(e.modus) ? e.modus : undefined,
     tajwid: e.tajwid === 'an' || e.tajwid === 'aus' ? e.tajwid : undefined,
+    nacht: e.nacht === 'an' || e.nacht === 'aus' ? e.nacht : undefined,
     groesse: typeof e.groesse === 'number' && e.groesse >= 1 && e.groesse <= 5 ? Math.round(e.groesse) : undefined,
     ausgabe: e.ausgabe && ausgaben.some((a) => a.id === e.ausgabe) ? e.ausgabe : undefined,
   };
@@ -80,6 +82,7 @@ export function QuranLeser(props: LeserProps) {
   const [eigene, setEigene] = useState<Einstellungen>({});
   const modus = eigene.modus ?? gespeichert.modus ?? 'beide';
   const tajwid = (eigene.tajwid ?? gespeichert.tajwid ?? 'an') === 'an';
+  const nacht = (eigene.nacht ?? gespeichert.nacht ?? 'aus') === 'an';
   const groesse = eigene.groesse ?? gespeichert.groesse ?? 2;
   const ausgabe = eigene.ausgabe !== undefined ? eigene.ausgabe : (gespeichert.ausgabe ?? props.ausgabe);
   const [offen, setOffen] = useState(false);
@@ -93,7 +96,14 @@ export function QuranLeser(props: LeserProps) {
   /** Einstellung ändern: für diese Sitzung und im Gerät. */
   const setze = (neu: Einstellungen) => {
     setEigene((alt) => ({ ...alt, ...neu }));
-    schreibe(SPEICHER.einstellungen, { modus, tajwid: tajwid ? 'an' : 'aus', groesse, ausgabe, ...neu });
+    schreibe(SPEICHER.einstellungen, { modus, tajwid: tajwid ? 'an' : 'aus', nacht: nacht ? 'an' : 'aus', groesse, ausgabe, ...neu });
+  };
+
+  /** Tag und Nacht blenden ineinander über (Übergang des Browsers; ohne ihn oder mit weniger Bewegung sofort). */
+  const setzeNacht = (an: boolean) => {
+    const wechsle = () => flushSync(() => setze({ nacht: an ? 'an' : 'aus' }));
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) wechsle();
+    else document.startViewTransition(wechsle);
   };
 
   // Einhängen: Verse bedienbar machen, lange Suren nachsetzen, Weiterlesen merken
@@ -183,8 +193,9 @@ export function QuranLeser(props: LeserProps) {
     if (!c) return;
     c.dataset.modus = modus;
     c.dataset.tajwid = tajwid ? 'an' : 'aus';
+    c.dataset.nacht = nacht ? 'an' : 'aus';
     c.dataset.groesse = String(groesse);
-  }, [modus, tajwid, groesse]);
+  }, [modus, tajwid, nacht, groesse]);
 
   // Andere Ausgabe: Text je Sure nachladen (eigener Chunk); `gezeigt` ist die Ausgabe, die gerade im Dokument steht
   const gezeigt = useRef(props.ausgabe);
@@ -250,6 +261,17 @@ export function QuranLeser(props: LeserProps) {
           {/* Zustand nicht nur über die Farbe (WCAG 1.4.1): an = Häkchen */}
           {tajwid ? <Check aria-hidden className="size-4" /> : null}
         </button>
+        {/* Am Telefon steht „Nacht“ in der Ansicht: Neben „Abspielen“ passte die Leiste sonst nicht */}
+        <button
+          type="button"
+          aria-pressed={nacht}
+          onClick={() => setzeNacht(!nacht)}
+          className={`${knopf} outline-weiss max-md:hidden ${nacht ? 'border-gold bg-gold text-tinte' : 'border-weiss text-weiss hover:bg-weiss hover:text-tinte'}`}
+        >
+          <Moon aria-hidden className="size-5" />
+          {t.nacht}
+          {nacht ? <Check aria-hidden className="size-4" /> : null}
+        </button>
         <span aria-hidden className="leiste-ort" />
         {rezitationen.length ? (
           // Unter sm nur das Symbol (Name bleibt „Abspielen“): mit Ansicht und Tajwid passte die Leiste bei 390 px sonst
@@ -279,7 +301,7 @@ export function QuranLeser(props: LeserProps) {
       <div
         id={panelId}
         hidden={!offen}
-        className="mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte md:px-8"
+        className="leser-tafel mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte md:px-8"
       >
         <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
           <fieldset className="flex flex-col gap-2 md:col-span-3">
@@ -302,6 +324,20 @@ export function QuranLeser(props: LeserProps) {
               ))}
             </div>
           </fieldset>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-3">
+            <button
+              type="button"
+              aria-pressed={nacht}
+              onClick={() => setzeNacht(!nacht)}
+              className={`${knopf} ${nacht ? 'border-gold bg-gold text-(--dunkeltinte)' : 'border-tinte hover:bg-tinte hover:text-papier'}`}
+            >
+              <Moon aria-hidden className="size-5" />
+              {t.nacht}
+              {nacht ? <Check aria-hidden className="size-4" /> : null}
+            </button>
+            <p className="max-w-text flex-1 basis-64 text-18 text-tinte-2">{t.nachtText}</p>
+          </div>
 
           <>
             {ausgaben.length ? (
