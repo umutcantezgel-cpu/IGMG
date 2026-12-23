@@ -36,7 +36,7 @@ const SEITE = { viewTransitionName: 'seite', viewTransitionClass: 'seite' } as C
 const VORGAENGE = new Set(['voranmeldung', 'mitglied-werden', 'mosque-request', 'meldung', 'offline']);
 
 /**
- * Rahmen jeder öffentlichen Seite (MUSTER „Seite“): Sprunglink, Header, PrayerTimesBar, Breadcrumbs, Inhalt, Footer.
+ * Rahmen jeder öffentlichen Seite (MUSTER „Seite“): Sprunglink, Header, Breadcrumbs, PrayerTimesBar, Inhalt, Footer.
  * Jede Seite übergibt Bereich, aktuelle Seite und ihr Sprachziel ausdrücklich – so bleibt das HTML statisch
  * (kein usePathname). `leiste`: Standard ist die volle PrayerTimesBar; Gebetszeiten ohne Leiste (`null`, Laufbuch D-16),
  * Leseseiten mit `<PrayerTimesBarKompakt />` (eine Zeile, Sichtabnahme S-1). Die volle Leiste bleibt im Modulgraph
@@ -106,8 +106,15 @@ export async function Seitenrahmen({
         {t('zumInhalt')}
       </a>
       <Header aktiv={bereich} aktuell={seite} sprachZiel={sprachZiel} stil={kopf} />
-      {leiste}
-      {pfad && pfad.length > 0 ? <Breadcrumbs pfad={pfad} /> : null}
+      {/* Weg und Gebetszeiten: am Rechner eine Zeile (kopfzeile.css), sonst untereinander */}
+      {pfad && pfad.length > 0 ? (
+        <div className="kopfzeile">
+          <Breadcrumbs pfad={pfad} />
+          {leiste}
+        </div>
+      ) : (
+        leiste
+      )}
       {pfad && pfad.length > 0 ? <JsonLd daten={brotkrumen(brotkrumenEintraege(pfad, sprache, tp('startseite')))} /> : null}
       <main id="inhalt" tabIndex={-1} className="outline-none">
         {/* B-05 Seitenwechsel: Kopf und Leiste stehen, der Inhalt blendet über (Klasse „seite“ in globals.css). Den

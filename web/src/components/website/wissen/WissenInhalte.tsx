@@ -28,11 +28,11 @@ export type WissenInhalteProps = {
   videos: VideoAnzeige[];
   /** Experten gelten für alle Themen: Der Filter wirkt nur auf Artikel und Videos. */
   experten: ExpertenAnzeige[];
-  /** Suchfeld auch bei wenigen Einträgen (Übersicht: Der Filter ändert die Zahl laufend). */
+  /** Übersicht: Suchfeld auch bei wenigen Einträgen (der Filter ändert die Zahl laufend), ab lg links neben den Inhalten. */
   mitSuche?: boolean;
   /** Reiter beim Öffnen; Vorgabe Artikel. */
   start?: Reiter;
-  /** Zeile über den Reitern, z. B. das gewählte Thema. */
+  /** Unter der Suche, z. B. das gewählte Thema. */
   kopf?: ReactNode;
 };
 
@@ -151,27 +151,28 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   );
 
   return (
-    <div className="flex flex-col gap-4 md:gap-8">
-      {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
-        <div className="relative">
-          <label htmlFor={`${id}-suche`} className="sr-only">
-            {texte.suchLabel}
-          </label>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt" />
-          <input
-            id={`${id}-suche`}
-            type="search"
-            value={suche}
-            onChange={(e) => setSuche(e.target.value)}
-            placeholder={texte.suchPlatzhalter}
-            className="min-h-14 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3 md:min-h-16"
-          />
-        </div>
-      ) : null}
+    <div className={mitSuche ? 'themeninhalt' : 'flex flex-col gap-4 md:gap-8'}>
+      <div className="flex flex-col gap-4 empty:hidden md:gap-8">
+        {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
+          <div className="relative">
+            <label htmlFor={`${id}-suche`} className="sr-only">
+              {texte.suchLabel}
+            </label>
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt" />
+            <input
+              id={`${id}-suche`}
+              type="search"
+              value={suche}
+              onChange={(e) => setSuche(e.target.value)}
+              placeholder={texte.suchPlatzhalter}
+              className="min-h-14 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3 md:min-h-16"
+            />
+          </div>
+        ) : null}
+        {kopf}
+      </div>
 
-      {kopf}
-
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <div role="tablist" aria-label={texte.reiterGruppe} className="flex max-w-full flex-wrap gap-x-8 border-b-2 border-tinte">
           {reiterListe.map((r, i) => {
             const ist = reiter === r;

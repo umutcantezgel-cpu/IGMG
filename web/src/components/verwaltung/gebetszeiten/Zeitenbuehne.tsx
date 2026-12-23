@@ -29,7 +29,7 @@ export async function Zeitenbuehne({ tage, jetzt, fakten }: { tage: GebetszeitTa
   const naechstes = heute ? GEBETE.find((g) => g !== 'gunes' && zeitpunkt(datum, heute[g]) > jetzt) : undefined;
   const monat = (d: string) => new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
   return (
-    <section aria-labelledby="gz-stand" data-licht={heute ? lichtZu(heute, h * 60 + min) : 'ogle'} className="max-md:-mx-4">
+    <section aria-labelledby="gz-stand" data-licht={heute ? lichtZu(heute, h * 60 + min) : 'ogle'} className="licht-folgt max-md:-mx-4">
       <div className="relative isolate overflow-clip bg-licht-1 text-licht-text">
         <Himmel id="zeitenbuehne" reihen={[1, 2, 3, 4]} auslauf="himmel-auslauf-links" className="-z-10 opacity-40" />
         <div className="flex flex-col gap-6 px-4 pt-6 pb-5 md:px-10 md:pt-9 md:pb-8">

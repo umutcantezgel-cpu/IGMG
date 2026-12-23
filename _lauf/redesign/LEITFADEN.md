@@ -17,7 +17,7 @@ Seitentyp in Abschnitt 3, was wir lassen in Abschnitt 5). Danach der eigene Best
 | `Leitsatz` | ein Satz je Seite in der Federschrift (nie ein Koranvers), höchstens einer |
 | `Register` + `Registerzeile` | Listen als kräftige Zeilen statt gleicher Karten |
 | `Tafel` | Levha: Zitat, Hadith, Freitagspredigt |
-| `ornament/Fliese` (`kennung`, `ton`) | Inhalt ohne Foto; Ton nach Rubrik: Gemeinde `gruen`, Religiöses `kobalt`, Bildung `tuerkis`, Soziales `koralle`, Organisationen `kt`/`gt`/`kgt` |
+| `ornament/Fliese` (`kennung`, `ton`) | Inhalt ohne Foto; Ton nach Rubrik: Gemeinde `gruen`, Religiöses `zypresse`, Bildung `salbei`, Soziales `koralle`, Organisationen `kt`/`gt`/`kgt` |
 | `ornament/Gitter` (`art`, `groesse`, `winkel`) | feines Liniengitter auf farbiger Platte; Arten in `VORLAGEN` |
 | `ornament/Himmel`, `ornament/Rosette` | nur für große Bühnen |
 | Klassen `zeit`, `uhr-mass`, `leitsatz`, `fuge`, `sternform`, `buehne-himmel`, `druck`, `tritt-auf` | siehe `web/src/app/globals.css` |
@@ -28,7 +28,9 @@ Seitentyp in Abschnitt 3, was wir lassen in Abschnitt 5). Danach der eigene Best
 ## Regeln
 
 - Eine Seite hat **eine** große Geste. Danach Ruhe, dann ein Bruch (vollbreite farbige Fläche), dann Ruhe.
-- Kräftige Flächen sind erwünscht: `gruen-950`, `kobalt`, `tuerkis`, `koralle`, `gold` mit Weiß bzw. Tinte darauf (Kontrast 4,5:1).
+- **Grün trägt, Blau zeichnet** (ADR 0055, Fortschreibung 23.12.2026): Kräftige Flächen sind `gruen-950`, `gruen-800`, `zypresse`,
+  `salbei` (Weiß darauf), `minze` und `sand` (Tinte darauf), sparsam `gold`. `kobalt`, `tuerkis` nur in kleinen Zeichen (Sternkern,
+  Fliesenstück, Symbol), `koralle` nur auf Karten, Schildern, Stücken – nie über die ganze Breite. Kontrast 4,5:1.
   Weiße Karten mit feinem Rand auf hellem Grund sind genau das, was wir ablösen.
 - Größe vor Rahmen: Zahlen, Uhrzeiten, Namen groß setzen; Linien 2 px in Tinte; Radius nur an Bildern, Platten und Knöpfen.
 - Telefon zuerst mitdenken (390 px): nichts schrumpft nur, die Anordnung ändert sich. Trefferflächen ≥ 48 px.

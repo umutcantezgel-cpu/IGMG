@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Ranke } from '@/components/website/ornament/Ranke';
+import { Dingbild } from '@/components/website/ornament/Dinge';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { AktuelleHutba } from '@/components/website/dachverband/HutbaKarte';
@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als große Zeilen auf einer Wand in Kobalt, daneben Suche und die
- * Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
+ * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als Wand voller Nischen, in jeder ein Gegenstand (Welle 13), darunter Suche
+ * und die Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
  * Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
  * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur die
  * Insel filtert und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
@@ -76,10 +76,6 @@ export default async function IslamischesWissenSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
       <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-zypresse)" />
-      {/* „Wissen wächst“: Ranke in Blau und Weiß wie auf früher İznik-Keramik, sie geht unten in die Themenwand über */}
-      <div className="bg-zypresse" data-taglicht>
-        <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-36 w-full md:h-72 xl:h-80" />
-      </div>
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
         texte={texte}
@@ -89,12 +85,13 @@ export default async function IslamischesWissenSeite() {
           href: pfadFuer({ pathname: '/islamisches-wissen/[thema]', params: { thema: th.slug } }, sprache),
           // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
           marke: th.entwurf ? t('entwurf.marke') : undefined,
-          fliese: <ThemaFliese slug={th.slug} ausschnitt={220} className="w-10 md:w-16 lg:w-18" />,
+          fliese: <ThemaFliese slug={th.slug} />,
         }))}
-        entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} className="lg:text-20" />}
+        entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} />}
         artikel={anzeige.artikel}
         videos={anzeige.videos}
         experten={anzeige.experten}
+        ruhebild={<Dingbild name="regal" className="aspect-4/3 max-lg:hidden" />}
       />
       {/* Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06); daneben die Erklärung dazu */}
       <div className="bg-gruen-950 text-weiss">

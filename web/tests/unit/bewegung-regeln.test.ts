@@ -147,6 +147,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
     'lernapp.css': ['teppich-waechst', 'fliese-setzt-sich', 'feld-glanz', 'reihe-knuepft', 'tor-geht', 'saite-schwingt'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
+    'gabe.css': ['gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'ziel-oeffnet'],
     'haus.css': [
       'haus-fluegel',
       'haus-bogen',
@@ -163,10 +164,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-fern',
       'haus-arkade',
       'haus-abriss',
-      'haus-gabe',
       'haus-auf',
       'haus-fuellt',
-      'haus-stern',
       'haus-strom',
       'haus-post',
       'haus-klappe',
@@ -183,7 +182,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
     'kompass.css': ['kompass-schwingt'],
     'tesbih.css': ['tesbih-schlag', 'tesbih-runde'],
-    'tor.css': ['tor-oeffnet', 'tor-naeher', 'tor-waechst', 'tor-kommt'],
+    'tor.css': ['tor-naeher', 'tor-waechst', 'tor-kommt'],
     'werkstatt.css': [
       'lupe-wandert',
       'schale-dreht',
@@ -194,7 +193,9 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'kranz-steigt',
       'glasur-brennt',
     ],
+    'torweg.css': ['torweg-text', 'torweg-tor', 'torweg-welt', 'torweg-karte', 'torweg-raum', 'torweg-laibung'],
     'verwaltung.css': ['dialog-oeffnet'],
+    'woche.css': ['kachel-waechst'],
   };
 
   it('@keyframes der Bereiche nur aus dem Register, jede Datei mit einer Regel für reduzierte Bewegung', () => {

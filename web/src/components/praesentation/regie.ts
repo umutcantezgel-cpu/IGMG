@@ -533,6 +533,8 @@ export class Regie {
   private hinweisSchliessen(): void {
     const dialog = this.dokument()?.querySelector<HTMLDialogElement>('dialog#konzepthinweis');
     if (dialog?.open) dialog.close();
+    // Der Assistent der Startseite lädt hierher ein: Im Rahmen führt schon die Regie
+    this.dokument()?.querySelector('[data-assistent]')?.setAttribute('hidden', '');
   }
 
   /** Erster Treffer eines Selektors im Rahmen; wartet, bis die Seite ihn zeigt (z. B. nach dem Nachladen). */

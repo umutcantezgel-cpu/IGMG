@@ -180,3 +180,18 @@ aber nicht als Farbe, die den ganzen Bildschirm füllt.
 Gespiegelt in `src/lib/gestaltung/marke.ts`, `src/lib/seo/og-bild.tsx`, `src/lib/mail/vorlagen/farben.ts`, den Symbolen
 (`scripts/pwa-symbole.mjs`, `scripts/lernapp-symbole.mjs`) und den Dateien unter `public/gestaltung/`
 (`scripts/gestaltung/ausgeben.mts`, `menuebilder.tsx`).
+
+## Fortschreibung 23.12.2026: Durchs Tor gehen (Welle 13)
+
+1. **Torweg** (`gestaltung/torweg.css`, `start/Buehne.tsx`): Auf der Startseite bleibt das Tor stehen, die Flügel gehen auf, und
+   beim Weiterrollen tritt man in den gezeichneten Gebetsraum. Nur CSS (`view-timeline`), kein Browser-Programm. Ohne
+   Rollsteuerung, bei reduzierter Bewegung und auf sehr flachen Fenstern stehen Tor und Raum einfach untereinander.
+2. **Vorstellung ohne Fenster:** Das Angebot der Selbstpräsentation (ADR 0053 Nr. 9) ist ein Knopf neben den Wegen der
+   Startbühne und öffnet eine Tafel (`popover`). Es legt sich nicht mehr von selbst über die Seite.
+3. **Eine Kopfzeile** (`gestaltung/kopfzeile.css`): Ab der vollen Menübreite stehen Brotkrumen und Gebetszeiten in einer Zeile.
+4. **Weg der Gemeinde** (`ueber-uns/Reisebilder.tsx`): gezeichnete Szenen vom Kellerlicht bei Nacht bis zum offenen Tor am Tag. Die
+   Häuser sind gedacht, nicht abgezeichnet; hinterlegte Fotos ersetzen die Zeichnung.
+5. **Bilderschatz** (`ornament/Dinge.tsx`): Gegenstände statt beliebiger Sterne, wo ein Bild etwas sagen soll (Themen,
+   Nachrichten ohne Foto, Türen am Seitenende).
+6. **Wochenteppich** mit wahren Uhrzeiten, **Sadaka-Stein** als Kopf der Spendenseite, lebende Kacheln auf der Startseite.
+7. Seitenwechsel: Vom alten Bild bleibt nur, was unter dem Kopf liegt; vorher standen dort kurz beide Seiten übereinander.

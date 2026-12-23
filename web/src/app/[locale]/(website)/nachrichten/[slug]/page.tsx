@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { MedienBild } from '@/components/website/MedienBild';
 import { JsonLd } from '@/components/website/JsonLd';
 import { Leitsatz } from '@/components/website/Leitsatz';
@@ -18,6 +17,7 @@ import { AutorZeile } from '@/components/website/nachrichten/Autor';
 import { DetailKopf } from '@/components/website/DetailKopf';
 import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { KategorieMarke } from '@/components/website/nachrichten/KategorieMarke';
+import { NachrichtBild } from '@/components/website/nachrichten/NachrichtBild';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -140,7 +140,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
             {n.bild ? (
               <MedienBild bild={n.bild} sprache={sprache} vorladen sizes="(min-width: 1024px) 67vw, 100vw" className="size-full" />
             ) : (
-              <Bildplatzhalter beschriftung={tk('fotoBeitrag')} kennung={n.slug} className="size-full" />
+              <NachrichtBild kopf n={n} beschriftung={tk('fotoBeitrag')} className="size-full" />
             )}
           </div>
         }

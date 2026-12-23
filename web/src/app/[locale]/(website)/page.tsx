@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Fragment, type ReactNode } from 'react';
@@ -8,7 +9,6 @@ import { JsonLd } from '@/components/website/JsonLd';
 import { NachrichtAufmacher, Nachrichtenwand } from '@/components/website/nachrichten/Aufmacher';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { DesTages } from '@/components/website/start/DesTages';
-import { StartAssistent } from '@/components/website/start/StartAssistent';
 import { Buehne } from '@/components/website/start/Buehne';
 import { Festband } from '@/components/website/lichtschrift/Lichterband';
 import { Freitagsband } from '@/components/website/lichtschrift/Schalenband';
@@ -18,6 +18,7 @@ import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
 import { LeereWand } from '@/components/website/LeereWand';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
+import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { gemeindeGraph } from '@/lib/seo/jsonld';
 import { basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
@@ -75,39 +76,41 @@ export default async function Startseite() {
   // Abschnitte unter dem Kopf (F-40): Reihenfolge und Sichtbarkeit aus der Verwaltung, sonst wie im Bestand
   const abschnitte: Record<StartseitenAbschnitt, ReactNode> = {
     moschee: <UnsereMoschee sprache={sprache} />,
+    // Der Boden des Moschee-Abschnitts läuft hier weiter, der Wochenteppich liegt darauf (`gestaltung/woche.css`)
     veranstaltungen: (
-      <section aria-labelledby="veranstaltungen-titel" className="bg-papier">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
-          <Abschnittskopf
-            id="veranstaltungen-titel"
-            titel={t('veranstaltungenTitel')}
-            text={t('veranstaltungenText')}
-            ziel="/veranstaltungen"
-            zielText={t('alleVeranstaltungen')}
-          />
-          {kommende.length > 0 ? (
-            <>
-              {dieseWoche ? (
-                <div className="md:mx-6 2xl:mx-0">
-                  <Wochenband liste={kommende} heute={heute} sprache={sprache} stufe={3} />
-                </div>
-              ) : null}
-              {danach.length ? (
-                <ul className="border-b-2 border-tinte">
-                  {danach.map((v) => (
-                    <li key={v.id}>
-                      <TerminZeile v={v} sprache={sprache} />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          ) : (
-            <LeereWand>
-              <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineVeranstaltungen')}</p>
-            </LeereWand>
-          )}
+      <section aria-labelledby="veranstaltungen-titel" className="woche-raum bg-papier">
+        <div data-dunkel className={kommende.length ? 'bg-tinte text-weiss' : undefined}>
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-abschnitt pb-abschnitt md:gap-12 md:px-8">
+            <div className="woche-raum-kopf flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+              <h2 id="veranstaltungen-titel" className="text-display-2 font-bold text-balance">
+                {t('veranstaltungenTitel')}
+              </h2>
+              <Link href="/veranstaltungen" className="woche-raum-weg group">
+                {t('alleVeranstaltungen')}
+                <ArrowRight aria-hidden className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1" />
+              </Link>
+            </div>
+            {dieseWoche ? (
+              <div className="md:mx-6 2xl:mx-0">
+                <Wochenband liste={kommende} heute={heute} sprache={sprache} stufe={3} />
+              </div>
+            ) : null}
+            {kommende.length ? null : (
+              <LeereWand>
+                <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineVeranstaltungen')}</p>
+              </LeereWand>
+            )}
+          </div>
         </div>
+        {danach.length ? (
+          <ul className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8">
+            {danach.map((v) => (
+              <li key={v.id} className="last:border-b-2 last:border-tinte">
+                <TerminZeile v={v} sprache={sprache} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
     ),
     neuigkeiten: (
@@ -137,8 +140,7 @@ export default async function Startseite() {
   return (
     <Seitenrahmen bereich="startseite" seite="startseite" sprachZiel="/" leiste={null} kopf="buehne">
       <JsonLd daten={gemeindeGraph({ basis: basisUrl(), kontakt, sprache })} />
-      <Buehne />
-      <PrayerTimesBar />
+      <Buehne raum={<RaumBand />} leiste={<PrayerTimesBar />} />
       {/* An Kandil, Ramadan und Bayram: der Gruß als Lichtschrift (ADR 0055) */}
       <Festband heute={heute} fest={fest} kante="var(--color-papier)" />
       <Freitagsband heute={heute} fest={fest} kontakt={kontakt} />
@@ -146,9 +148,6 @@ export default async function Startseite() {
       {sichtbareAbschnitte(ordnung).map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
       ))}
-      <RaumBand />
-      {/* Assistent (ADR 0053): bietet in der Vorführung die geführte Vorstellung an, sonst nichts */}
-      <StartAssistent />
     </Seitenrahmen>
   );
 }

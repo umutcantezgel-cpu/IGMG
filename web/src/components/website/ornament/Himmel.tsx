@@ -101,8 +101,8 @@ export function Himmel({
                 <path d={stern(8, 41, 41 * INNEN)} className="fill-none stroke-weiss/45" strokeWidth={1.6} strokeDasharray="5 6" />
                 <g className="fliese-lose">
                   <path d={stern(8, 50, 50 * INNEN)} transform="translate(5 7)" className="fill-tinte/30" />
-                  <path d={stern(8, 50, 50 * INNEN)} className="fill-tuerkis-hell stroke-weiss" strokeWidth={2.5} />
-                  <path d={stern(8, 28, 28 * INNEN, -67.5)} className="fill-kobalt stroke-gold" strokeWidth={2} />
+                  <path d={stern(8, 50, 50 * INNEN)} className="fill-gold stroke-weiss" strokeWidth={2.5} />
+                  <path d={stern(8, 28, 28 * INNEN, -67.5)} className="fill-zypresse stroke-gold" strokeWidth={2} />
                 </g>
               </>
             ) : (

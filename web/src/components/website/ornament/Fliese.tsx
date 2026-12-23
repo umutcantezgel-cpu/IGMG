@@ -46,7 +46,7 @@ const TOENE = {
     [G.tiefgruen, G.salbei, G.gold, G.himmel],
   ],
   kt: [
-    ['var(--color-org-kt)', G.himmel, G.gold, G.glasur],
+    ['var(--color-org-kt)', G.gold, G.minze, G.glasur],
     ['var(--color-org-kt-toenung)', 'var(--color-org-kt)', G.salbei, G.gold],
   ],
   kgt: [
@@ -54,8 +54,8 @@ const TOENE = {
     ['var(--color-org-kgt-toenung)', 'var(--color-org-kgt)', G.gold, G.salbei],
   ],
   gt: [
-    ['var(--color-org-gt-text)', G.himmel, G.gold, G.glasur],
-    [G.himmel, 'var(--color-org-gt-text)', G.glasur, G.gold],
+    ['var(--color-org-gt-text)', G.minze, G.gold, G.glasur],
+    [G.minze, 'var(--color-org-gt-text)', G.glasur, G.gold],
   ],
 } satisfies Record<string, readonly Glasur[]>;
 export type FliesenTon = keyof typeof TOENE | 'bunt';

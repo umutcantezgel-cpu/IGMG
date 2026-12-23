@@ -2,32 +2,69 @@
 
 /*
  * Lichtraum: dunkle Wand mit Glasfenster, davor der Boden mit dem farbigen Licht, das durch das Glas fällt. Beim Rollen
- * wandert die Sonne hinter dem Glas, und das Licht auf dem Boden wandert gegenläufig mit.
+ * wandert die Sonne hinter dem Glas nach rechts und das Licht auf dem Boden nach links. Folgt der Abschnitt „Veranstaltungen“
+ * (`.woche-raum`), ist es ein Raum: Der Boden läuft durch, und das Licht legt sich über die Kante des Wochenteppichs. Es wird
+ * deshalb auf das gemischt, was darunter liegt; der Abschnitt darf keinen eigenen Stapel bilden (kein `isolate`).
  */
 .lichtraum {
   --fleck: 0.9;
-  --weit: 60%;
+  --tiefe: 11.5rem;
+  --licht-hoehe: 15rem;
+  --neigung: 60deg;
+  overflow-x: clip;
   view-timeline: --lichtraum block;
 }
+html[data-nacht] .lichtraum,
 [data-licht='imsak'] .lichtraum,
 [data-licht='yatsi'] .lichtraum {
-  --fleck: 0.5;
+  --fleck: 0.55;
 }
 @media (min-width: 64rem) {
   .lichtraum {
-    --weit: 150%;
+    --tiefe: 18rem;
+    --licht-hoehe: 30rem;
   }
 }
+.lichtraum:not(:has(+ .woche-raum)) {
+  overflow: clip;
+}
+.lichtraum:has(+ .woche-raum) {
+  --tiefe: 0rem;
+  --licht-hoehe: 24rem;
+  --fleck: 0.5;
+  @media (min-width: 64rem) {
+    --tiefe: 1rem;
+    --licht-hoehe: 38rem;
+    --fleck: 0.8;
+  }
+  /* Großer Bildschirm, großes Fenster: Das Licht fällt steiler und bleibt über den Tagen stehen */
+  @media (min-width: 110rem) {
+    --neigung: 67deg;
+  }
+}
+.lichtraum-tiefe {
+  block-size: var(--tiefe);
+}
+/* 2,5rem: Abstand der Zeilen im Raster darüber */
+.lichtraum-diele {
+  block-size: calc(var(--tiefe) + 2.5rem);
+  border-block-start: 1px solid --alpha(var(--color-gold) / 60%);
+}
 .lichtraum-boden {
-  perspective: 56rem;
+  z-index: 1;
+  block-size: var(--licht-hoehe);
+  mix-blend-mode: screen;
+  perspective: 84rem;
   perspective-origin: 50% 0;
 }
 .lichtraum-fleck {
   opacity: var(--fleck);
   filter: blur(0.3rem) brightness(1.35);
   transform-origin: 50% 0;
-  transform: translateX(26%) rotateX(56deg) skewX(-34deg);
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
+  /* Am Boden steht das Fenster kopf: Der Sims liegt an der Wand, die Spitze zeigt in den Raum */
+  --kopf-steht: scaleY(-1) translateY(-100%);
+  transform: translateX(6%) rotateX(var(--neigung)) skewX(-12deg) var(--kopf-steht);
+  mask-image: linear-gradient(to top, #000 45%, --alpha(#000 / 28%));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -45,10 +82,10 @@
 }
 @keyframes licht-wandert {
   from {
-    transform: translateX(-6%) rotateX(56deg) skewX(16deg);
+    transform: translateX(34%) rotateX(var(--neigung)) skewX(-30deg) var(--kopf-steht);
   }
   to {
-    transform: translateX(var(--weit)) rotateX(56deg) skewX(-64deg);
+    transform: translateX(-10%) rotateX(var(--neigung)) skewX(16deg) var(--kopf-steht);
   }
 }
 @keyframes sonne-zieht {
@@ -129,6 +166,7 @@
   margin: 1.5rem auto -2rem;
   transform-origin: 50% 100%;
 }
+html[data-nacht] .portal,
 [data-licht='imsak'] .portal,
 [data-licht='yatsi'] .portal,
 [data-licht='aksam'] .portal {

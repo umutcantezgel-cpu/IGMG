@@ -12,7 +12,8 @@ Bereich, Lern-App und Verwaltung.
 ## Entscheidung
 
 1. **Dieselbe Seite, andere Farben.** Grund ist ein tiefes Nachtgrün (aus `--color-gruen-950` gerechnet, bis 23.12.2026 Indigo), die Tinte ist hell, Links sind golden. Glasuren,
-   Fliesen, Maße und Bewegungen bleiben. Vorbild ist der „Blaue Koran“.
+   Fliesen, Maße und Bewegungen bleiben. Vorbild ist der „Blaue Koran“. Seit dem 23.12.2026 nimmt die Nachtfassung auch den
+   Nachthimmel (Licht `yatsi`), egal wie spät es ist: Ein taghelles Kopfbild über der dunklen Seite blendete.
 2. **Nur Tokens.** `gestaltung/nacht.css` setzt die Farbtokens am `<body>` neu. Farben, die mal Fläche und mal Schrift sind, haben
    dafür eigene Namen (`--background-color-weiss`, `--text-color-gruen-700` …); am Tag zeigen sie auf dieselben Werte wie bisher.
    In CSS-Dateien gilt: Fläche `var(--background-color-weiss)`, Schrift `var(--text-color-kobalt)`.

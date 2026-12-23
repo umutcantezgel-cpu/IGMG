@@ -10,11 +10,14 @@ import { Raumbild } from './Raumbild';
 export async function RaumBand() {
   const t = await getTranslations('raum');
   return (
-    <section aria-labelledby="raum-band" className="raum-buehne raum-band-buehne relative isolate overflow-clip bg-gruen-950 print:hidden">
+    <section
+      aria-labelledby="raum-band"
+      className="raum-buehne raum-band-buehne tor-raum relative isolate overflow-clip bg-gruen-950 print:hidden"
+    >
       <div className="raum-band-welt">
         <Raumbild className="block size-full" />
       </div>
-      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-(--container-inhalt) md:px-8 md:pb-8">
+      <div className="tor-karte absolute inset-x-0 bottom-0 mx-auto max-w-(--container-inhalt) md:px-8 md:pb-8">
         <div data-taglicht="" className="flex flex-col items-start gap-3 bg-gold p-6 text-tinte md:max-w-112 md:p-8">
           <h2 id="raum-band" className="text-36 leading-none font-bold text-balance md:text-48">
             {t('titel')}

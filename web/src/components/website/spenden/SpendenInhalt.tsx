@@ -8,29 +8,21 @@ import { ladeWissensThema } from '@/server/queries/wissen';
 import { AufAnfrage } from './AufAnfrage';
 import { Bankverbindung } from './Bankverbindung';
 import { HaseneKasten } from './HaseneKasten';
-import { Spendenstein } from './Spendenstein';
+import { SpendenKopf } from './SpendenKopf';
 import { Zwecke } from './Zwecke';
 
 /** Erklärung aus „Islamisches Wissen“; fehlt das Thema, entfällt auch die Fliese daneben. */
 const THEMA = 'zakat-fitra-qurban';
 
-/** Inhalt unter dem Seitenkopf: mit Bankverbindung IBAN, Zwecke und Schritte, sonst der Weg zur Gemeinde; dazu der Spendenstein, darunter Hasene. */
+/** Kopf mit dem Spendenstein, dann mit Bankverbindung IBAN, Zwecke und Schritte, sonst der Weg zur Gemeinde; darunter Hasene. */
 export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | null }) {
   const sprache = (await getLocale()) as Locale;
   const [t, thema] = await Promise.all([getTranslations('spenden'), ladeWissensThema(THEMA)]);
   const zweckTitel = (z: SpendenZweckAnsicht) => (z.titel ? text(z.titel, sprache) : t('allgemeinTitel'));
   return (
     <>
-      {ansicht ? (
-        <>
-          <Bankverbindung ansicht={ansicht} zweckTitel={zweckTitel(ansicht.zwecke[0])} />
-          <Spendenstein />
-        </>
-      ) : (
-        <Spendenstein>
-          <AufAnfrage />
-        </Spendenstein>
-      )}
+      <SpendenKopf mitBank={Boolean(ansicht)} />
+      {ansicht ? <Bankverbindung ansicht={ansicht} zweckTitel={zweckTitel(ansicht.zwecke[0])} /> : <AufAnfrage />}
       {ansicht ? (
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
           <Zwecke zwecke={ansicht.zwecke} zweckTitel={zweckTitel} sprache={sprache} />

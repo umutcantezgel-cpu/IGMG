@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lichtabschnitte, spurenVon, wochenachse } from '@/components/website/veranstaltungen/wochenachse';
 import { type WochenQuelle, wochenband } from '@/components/website/veranstaltungen/wochenband';
 
 /** Veranstaltung wie aus `ladeVeranstaltungen` (Zeiten als ISO, Serien mit erstem Beginn). */
@@ -64,5 +65,41 @@ describe('Wochenband der Veranstaltungen (AUFTRAG 4)', () => {
   it('ein Termin, der vor dem ersten Tag begann und noch läuft, zählt nicht', () => {
     const laeuft = termin({ id: 'lager', beginn: '2026-10-10T08:00:00.000Z', ende: '2026-10-16T16:00:00.000Z' });
     expect(wochenband([laeuft], '2026-10-13').flatMap((t) => t.termine)).toEqual([]);
+  });
+});
+
+describe('Achse des Wochenteppichs (Welle 13)', () => {
+  const uhr = (von: number, bis: number) => ({ von: von * 60, bis: bis * 60 });
+
+  it('volle Stunden vom frühesten Beginn bis zum spätesten Ende, nie kürzer als acht Stunden', () => {
+    expect(wochenachse([])).toEqual(uhr(13, 21));
+    expect(wochenachse([uhr(9.5, 11), uhr(19, 20.25)])).toEqual(uhr(9, 21));
+    expect(wochenachse([uhr(18.5, 20)])).toEqual(uhr(12, 20));
+    expect(wochenachse([uhr(5, 6)])).toEqual(uhr(0, 8));
+    expect(wochenachse([uhr(22, 24)])).toEqual(uhr(16, 24));
+  });
+
+  it('gleichzeitige Termine stehen nebeneinander, was nicht mehr passt, bekommt keine Spur', () => {
+    expect(spurenVon([uhr(14, 16), uhr(16, 18)])).toEqual([
+      { spur: 0, spuren: 1 },
+      { spur: 0, spuren: 1 },
+    ]);
+    expect(spurenVon([uhr(14, 16), uhr(15, 17), uhr(15.5, 16)])).toEqual([
+      { spur: 0, spuren: 2 },
+      { spur: 1, spuren: 2 },
+      { spur: null, spuren: 2 },
+    ]);
+  });
+
+  it('Tageslicht: lückenlos über die ganze Achse, auf ihr zugeschnitten', () => {
+    const zeiten = { imsak: '06:24', gunes: '08:20', ogle: '12:30', ikindi: '14:15', aksam: '16:33', yatsi: '18:15' };
+    const ganz = lichtabschnitte(zeiten);
+    expect(ganz.map((a) => a.licht)).toEqual(['yatsi', 'imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi']);
+    expect(ganz[0]!.von).toBe(0);
+    expect(ganz.at(-1)!.bis).toBe(1440);
+    ganz.slice(1).forEach((a, i) => expect(a.von).toBe(ganz[i]!.bis));
+    const abends = lichtabschnitte(zeiten, uhr(13, 21));
+    expect(abends[0]).toEqual({ licht: 'ogle', von: 780, bis: 855 });
+    expect(abends.at(-1)).toEqual({ licht: 'yatsi', von: 1095, bis: 1260 });
   });
 });

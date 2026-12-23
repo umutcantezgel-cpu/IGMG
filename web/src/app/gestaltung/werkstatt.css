@@ -164,6 +164,12 @@
     visibility: hidden;
   }
 }
+/* Schmaler Rand neben dem Inhalt: kleinerer Stern, damit er ganz zu sehen ist */
+@media (width >= 64rem) and (width < 85rem) {
+  .randrose-fuge > .randrose {
+    --stern: 1.25rem;
+  }
+}
 /* Hinter Tag und Monat im Kalender, erst wo beide untereinander stehen */
 .randrose-feld > .randrose-gross {
   --stern: 8.25rem;

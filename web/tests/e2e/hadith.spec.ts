@@ -62,6 +62,9 @@ for (const s of SPRACHEN) {
     await expect(page.locator('html')).toHaveAttribute('lang', s);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(T[s].titel);
     const fuss = page.getByRole('contentinfo');
+    // Am Telefon steht „Quellen“ im eingeklappten Block „Über diese Website“ (ADR 0055, Welle 13)
+    const griff = fuss.locator('summary').last();
+    if (await griff.isVisible()) await griff.click();
     await expect(fuss.getByRole('link', { name: Q[s].fussLink, exact: true })).toHaveAttribute('href', QUELLEN[s]);
     await expect(fuss.getByRole('link', { name: B[s].fussLink, exact: true })).toHaveAttribute('href', ERKLAERUNG[s]);
     await ohneBefund(page);

@@ -41,7 +41,7 @@ export type ThemaAnzeige = {
   marke?: string;
   /** Fertige Adresse der Themenseite */
   href?: string;
-  /** Die Fliese des Themas als Muster vor der Zeile, fertig vom Server (`ThemaFliese`) */
+  /** Die Nische des Themas, fertig vom Server (`ThemaFliese`) */
   fliese?: ReactNode;
 };
 

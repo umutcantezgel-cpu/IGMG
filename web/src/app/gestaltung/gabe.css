@@ -1,0 +1,642 @@
+/*
+ * Gabe und Türen (ADR 0055, Welle 13).
+ *
+ * 1. Spendenseite mit dem Sadaka-Stein (`SpendenKopf`, `Spendenstein`, `Szenen`). Grundform ist immer der gute Endzustand – die
+ * Münze liegt in der Mulde, Stein und Rinnen sind golden, in den vier Bögen brennt Licht. Nur mit Rollsteuerung und ohne reduzierte
+ * Bewegung läuft das Gold erst los.
+ * 2. Türen von „Weiter mit“ (`weiter/Zieltuer`).
+ * 3. Fuß am Telefon (`Footer`).
+ */
+
+/* Kalkstein aus Papier und Gold gemischt, links hell, rechts im Schatten */
+.gabe {
+  --kalk: color-mix(in oklab, var(--tag-papier) 82%, var(--color-gold));
+  --rinne: 0.375rem;
+}
+.gabe-spalten {
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    column-gap: 4rem;
+  }
+}
+.stein-seite {
+  fill: var(--kalk);
+}
+.stein-seite[data-seite='0'] {
+  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
+}
+.stein-seite[data-seite='2'] {
+  fill: color-mix(in oklab, var(--kalk) 80%, var(--color-gold-tief));
+}
+.stein-kante {
+  fill: var(--color-weiss);
+}
+.stein-tief {
+  fill: color-mix(in oklab, var(--kalk) 84%, var(--color-gold-tief));
+}
+.stein-rille {
+  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+}
+/* Die fallende Münze gibt es nur, wenn sie wirklich fällt */
+.stein-fall {
+  display: none;
+}
+/* Nische: Farbe des Bodens, oben ein Schein */
+.gabe-nische {
+  background: radial-gradient(58% 30% at 50% 34%, rgb(from var(--color-gold) r g b / 0.42), transparent), var(--color-gruen-950);
+}
+.gabe-putz {
+  fill: color-mix(in oklab, var(--color-lampe) 60%, var(--color-weiss));
+}
+
+/* Rinne im Boden: dunkle Nut, darin das Gold */
+.gabe-lauf {
+  position: absolute;
+  width: calc(var(--rinne) * 2);
+  background: var(--color-gruen-800);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--rinne) / 2);
+    background: var(--color-gold);
+    transform-origin: top;
+  }
+}
+.gabe-quer,
+.gabe-knie[data-knie='oben'],
+.gabe-knie[data-knie='unten'] {
+  width: auto;
+  height: calc(var(--rinne) * 2);
+  &::before {
+    inset: calc(var(--rinne) / 2) 0;
+    transform-origin: left;
+  }
+}
+.gabe-szene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gabe-schatten {
+  opacity: 0;
+}
+
+/* Telefon: vom Fuß des Steins am Text vorbei in die Fuge zwischen den Bögen, je Bogen ein Arm */
+@media (width < 48rem) {
+  .gabe {
+    --rinne: 0.25rem;
+  }
+  .gabe-stamm {
+    top: 0;
+    left: calc(50% - var(--rinne));
+    height: 5.5rem;
+  }
+  .gabe-einleitung {
+    position: relative;
+    padding-block: 0.25rem 2.5rem;
+    padding-left: 1.5rem;
+  }
+  .gabe-knie[data-knie='oben'] {
+    top: calc(-1.5rem - var(--rinne));
+    left: 0;
+    width: calc(50% + var(--rinne));
+    &::before {
+      transform-origin: right;
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-knie[data-knie='seite'] {
+    top: calc(-1.5rem - var(--rinne));
+    bottom: 0;
+    left: 0;
+    &::before {
+      top: calc(var(--rinne) / 2);
+      bottom: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-knie[data-knie='unten'] {
+    bottom: 0;
+    left: 0;
+    width: calc(50% + var(--rinne));
+    &::before {
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  /* Fuge zwischen den beiden Spalten */
+  .gabe-quer[data-quer='links'] {
+    top: calc(var(--rinne) * -2);
+    bottom: 9rem;
+    left: calc(50% - var(--rinne));
+    width: calc(var(--rinne) * 2);
+    height: auto;
+    &::before {
+      inset: 0 calc(var(--rinne) / 2);
+      transform-origin: top;
+    }
+  }
+  .gabe-quer[data-quer='rechts'] {
+    display: none;
+  }
+  .gabe-hof {
+    padding-top: 2rem;
+  }
+  .gabe-arm {
+    top: 45%;
+    left: 100%;
+    width: 1rem;
+    height: calc(var(--rinne) * 2);
+    &::before {
+      inset: calc(var(--rinne) / 2) calc(var(--rinne) * -0.5) calc(var(--rinne) / 2) 0;
+      transform-origin: right;
+    }
+    :nth-child(even) > & {
+      right: 100%;
+      left: auto;
+      &::before {
+        inset-inline: calc(var(--rinne) * -0.5) 0;
+        transform-origin: left;
+      }
+    }
+  }
+}
+
+/* Breit: senkrecht vom Stein hinab, dann quer über alle vier Bögen, je ein Arm bis in die Spitze */
+@media (width >= 48rem) {
+  .gabe {
+    /* Abstand der Kopfspalten und der vier Bögen */
+    --kluft: 2rem;
+    --bogen: 1.5rem;
+    @media (width >= 64rem) {
+      --kluft: 4rem;
+      --bogen: 2rem;
+    }
+  }
+  .gabe-knie {
+    display: none;
+  }
+  /* Mitte der rechten Kopfspalte: 5 von 12 Teilen, davon die Hälfte */
+  .gabe-stamm {
+    top: 0;
+    right: calc((100% - var(--kluft)) * 5 / 24 - var(--rinne));
+    bottom: 0;
+  }
+  .gabe-hof {
+    padding-top: 4.5rem;
+  }
+  .gabe-quer {
+    top: 0;
+  }
+  .gabe-quer[data-quer='links'] {
+    left: calc((100% - var(--bogen) * 3) / 8 - var(--rinne));
+    right: calc((100% - var(--kluft)) * 5 / 24 - var(--rinne));
+    &::before {
+      transform-origin: right;
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-quer[data-quer='rechts'] {
+    left: calc(100% - (100% - var(--kluft)) * 5 / 24 + var(--rinne));
+    right: calc((100% - var(--bogen) * 3) / 8 - var(--rinne));
+    &::before {
+      left: calc(var(--rinne) * -0.5);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-arm {
+    top: calc(-4.5rem + var(--rinne) * 2);
+    left: calc(50% - var(--rinne));
+    height: calc(4.5rem - var(--rinne));
+    &::before {
+      top: calc(var(--rinne) * -0.5);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .gabe {
+      timeline-scope: --stein;
+    }
+    .stein-bild {
+      view-timeline: --stein block 0px;
+    }
+    /* Am Telefon steht der Stein zuerst unter dem Rand des Fensters, breit schon im ersten Bild: dort zählt der Rollweg */
+    .stein-fall {
+      display: block;
+      animation: gabe-faellt linear both;
+      animation-timeline: --stein;
+      animation-range: cover 16% cover 44%;
+    }
+    .stein-dreht {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gabe-dreht linear both;
+      animation-timeline: --stein;
+      animation-range: cover 16% cover 44%;
+    }
+    .stein-licht {
+      animation: haus-auf linear both;
+      animation-timeline: --stein;
+      animation-range: cover 41% cover 46%;
+    }
+    .stein-gold {
+      animation: haus-fuellt linear both;
+      animation-timeline: --stein;
+      animation-range: cover 44% cover 66%;
+    }
+    @media (width >= 48rem) {
+      .stein-fall,
+      .stein-dreht,
+      .stein-licht,
+      .stein-gold {
+        animation-timeline: scroll(root);
+      }
+      .stein-fall,
+      .stein-dreht {
+        animation-range: 0px 13rem;
+      }
+      .stein-licht {
+        animation-range: 11.5rem 14rem;
+      }
+      .stein-gold {
+        animation-range: 13rem 24rem;
+      }
+    }
+    .gabe-lauf::before {
+      animation: haus-linie linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @media (width >= 48rem) {
+      .gabe-stamm::before {
+        animation-timeline: scroll(root);
+        animation-range: 22rem 36rem;
+      }
+      .gabe-quer::before {
+        animation-name: haus-strom;
+        animation-range: cover 18% cover 30%;
+      }
+      .gabe-arm::before {
+        animation-range: cover 22% cover 34%;
+      }
+    }
+    :is(.gabe-knie[data-knie='oben'], .gabe-knie[data-knie='unten'])::before {
+      animation-name: haus-strom;
+      animation-range: cover 12% cover 24%;
+    }
+    .gabe-knie[data-knie='unten']::before {
+      animation-range: cover 18% cover 30%;
+    }
+    @media (width < 48rem) {
+      .gabe-arm::before {
+        animation-name: haus-strom;
+        animation-range: cover 30% cover 38%;
+      }
+      .gabe-quer::before {
+        animation-range: cover 14% cover 62%;
+      }
+    }
+    .gabe-szene {
+      view-timeline: --bogen block;
+    }
+    .gabe-rahmen {
+      animation: haus-fuellt linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 28% cover 46%;
+    }
+    .gabe-schatten {
+      animation: gabe-schatten linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 32% cover 44%;
+    }
+    .gabe-licht {
+      animation: haus-auf linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 36% cover 48%;
+    }
+  }
+}
+@keyframes gabe-faellt {
+  from {
+    translate: 0 -11rem;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  to {
+    translate: 0 6rem;
+  }
+}
+/* Drei halbe Drehungen; auf der Kante wird die Münze schmal */
+@keyframes gabe-dreht {
+  0%,
+  33%,
+  67%,
+  100% {
+    transform: scaleX(1);
+  }
+  16%,
+  50%,
+  84% {
+    transform: scaleX(0.14);
+  }
+}
+@keyframes gabe-schatten {
+  from {
+    opacity: 0.62;
+  }
+}
+
+/*
+ * Tür von „Weiter mit“: Steinbogen in der Fliesenwand, zwei Blätter, dahinter der Raum mit dem Gegenstand. `--auf` 0 bis 1; beim
+ * Heranrollen geht sie auf, unter dem Zeiger ganz. Alle Maße hängen an `--e` (ein Hundertstel der Türbreite).
+ */
+.ziel-wand {
+  container-type: size;
+}
+.ziel-tor {
+  --auf: 0.88;
+  --breit: min(76cqh, 74cqw);
+  --e: calc(var(--breit) / 100);
+  --stufe: 5cqh;
+  position: absolute;
+  bottom: var(--stufe);
+  left: 50%;
+  inline-size: var(--breit);
+  block-size: 84cqh;
+  translate: -50% 0;
+}
+.ziel-stein {
+  position: absolute;
+  inset: calc(var(--e) * -9) calc(var(--e) * -8) 0;
+  background: linear-gradient(var(--color-weiss), var(--color-sand));
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--e) * 4) calc(var(--e) * 3.6) 0;
+    background: var(--color-gold);
+    mask: inherit;
+  }
+  &::after {
+    inset: calc(var(--e) * 5.2) calc(var(--e) * 4.6) 0;
+    background: linear-gradient(var(--color-weiss), var(--color-sand));
+  }
+}
+.ziel-stufe {
+  position: absolute;
+  inset: 100% calc(var(--e) * -15) auto;
+  block-size: var(--stufe);
+  background: linear-gradient(
+    var(--color-weiss) 30%,
+    var(--color-sand) 30% 80%,
+    color-mix(in oklab, var(--color-sand), var(--color-gruen-950) 24%) 80%
+  );
+}
+.ziel-oeffnung {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: linear-gradient(var(--raum) 74%, var(--color-gold) 74% 75.4%, var(--boden) 75.4%);
+  perspective: calc(var(--e) * 280);
+}
+[data-raum='lampe'] {
+  --raum: var(--color-lampe);
+  --boden: var(--color-salbei);
+}
+[data-raum='minze'] {
+  --raum: var(--color-minze);
+  --boden: var(--color-zypresse);
+}
+[data-raum='gold'] {
+  --raum: var(--color-gold);
+  --boden: var(--color-gruen-800);
+}
+[data-raum='salbei'] {
+  --raum: var(--color-salbei);
+  --boden: var(--color-gruen-950);
+}
+[data-raum='zypresse'] {
+  --raum: var(--color-zypresse);
+  --boden: var(--color-gruen-950);
+}
+.ziel-schein {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(52% 40% at 50% 46%, rgb(from var(--color-lampe) r g b / 0.75), transparent);
+}
+.ziel-ding {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  inline-size: 57%;
+  block-size: auto;
+  overflow: visible;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -8px) 8px 7px rgb(from var(--color-gruen-950) r g b / 0.35));
+}
+.ziel-blatt {
+  position: absolute;
+  inset-block: 0;
+  inline-size: calc(50% + 1px);
+  display: grid;
+  grid-template-rows: 37% minmax(0, 1fr) 20%;
+  gap: calc(var(--e) * 2.6);
+  padding: calc(var(--e) * 2.6);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--holz), black 30%), var(--holz) 30%);
+  transform: rotateY(calc(var(--auf) * var(--schwung)));
+  /* Schatten im Blatt, wenn es sich aus dem Licht dreht */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, black, transparent 90%);
+    opacity: calc(var(--auf) * 0.42);
+  }
+  &[data-seite='links'] {
+    --schwung: 82deg;
+    left: 0;
+    transform-origin: 0 50%;
+  }
+  &[data-seite='rechts'] {
+    --schwung: -82deg;
+    right: 0;
+    transform-origin: 100% 50%;
+    background: linear-gradient(-90deg, color-mix(in oklab, var(--holz), black 30%), var(--holz) 30%);
+    &::after {
+      background: linear-gradient(-90deg, black, transparent 90%);
+    }
+    /* Schlagleiste über der Fuge */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      left: calc(var(--e) * -1);
+      inline-size: calc(var(--e) * 2);
+      background: var(--einlage);
+    }
+  }
+}
+.ziel-feld {
+  display: grid;
+  place-items: center;
+  min-block-size: 0;
+  overflow: clip;
+  outline: 2px solid var(--einlage);
+  background: var(--feld);
+  color: var(--einlage);
+}
+.ziel-stern {
+  inline-size: 82%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--feld) 0 17%, transparent 17.5%), var(--einlage);
+}
+.ziel-ring {
+  position: absolute;
+  z-index: 2;
+  top: 57%;
+  inline-size: calc(var(--e) * 8);
+  aspect-ratio: 1;
+  border: calc(var(--e) * 1.5) solid var(--color-lampe);
+  border-radius: 999px;
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.4));
+  [data-seite='links'] > & {
+    right: calc(var(--e) * 4);
+  }
+  [data-seite='rechts'] > & {
+    left: calc(var(--e) * 4);
+  }
+}
+.ziel-tor {
+  --holz: var(--color-gruen-950);
+  --feld: var(--color-gruen-800);
+  --einlage: var(--color-gold);
+  &[data-tuer='zypresse'] {
+    --holz: var(--color-zypresse);
+    --feld: var(--color-gruen-950);
+    --einlage: var(--color-minze);
+  }
+  &[data-tuer='salbei'] {
+    --holz: var(--color-salbei);
+    --feld: var(--color-zypresse);
+    --einlage: var(--color-lampe);
+  }
+  &[data-tuer='minze'] {
+    --holz: var(--color-minze);
+    --feld: var(--color-salbei);
+    --einlage: var(--color-weiss);
+  }
+  &[data-tuer='bolus'] {
+    --holz: var(--color-koralle);
+    --feld: color-mix(in oklab, var(--color-koralle), var(--color-gruen-950) 45%);
+  }
+  &[data-tuer='nuss'] {
+    --holz: var(--color-gold-tief);
+    --feld: color-mix(in oklab, var(--color-gold-tief), black 34%);
+  }
+  &[data-tuer='kt'] {
+    --holz: var(--color-org-kt);
+    --feld: color-mix(in oklab, var(--color-org-kt), black 34%);
+  }
+  &[data-tuer='gt'] {
+    --holz: var(--color-org-gt-text);
+    --feld: color-mix(in oklab, var(--color-org-gt-text), black 34%);
+  }
+  &[data-tuer='kgt'] {
+    --holz: var(--color-org-kgt);
+    --feld: color-mix(in oklab, var(--color-org-kgt), black 34%);
+  }
+}
+[data-weiter]:is(:hover, :focus-within) .ziel-tor {
+  --auf: 1 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ziel-tor {
+    transition: --auf var(--dauer-moment) var(--ease-eintritt);
+  }
+  .ziel-ding {
+    transition: scale var(--dauer-moment) var(--ease-eintritt);
+    [data-weiter]:is(:hover, :focus-within) & {
+      scale: 1.08;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .ziel-tor {
+      animation: ziel-oeffnet linear both;
+      animation-timeline: view();
+      animation-range: entry 25% cover 46%;
+    }
+  }
+}
+@keyframes ziel-oeffnet {
+  from {
+    --auf: 0;
+  }
+  to {
+    --auf: 0.88;
+  }
+}
+
+/*
+ * Fuß am Telefon: Netzwerk und Seiten über die Website als Zeilen zum Aufklappen, ohne Skript. Ab 768 px steht ihr Inhalt offen
+ * da; Browser ohne `::details-content` behalten die Zeilen.
+ */
+.fuss-kopf {
+  display: none;
+  flex-shrink: 0;
+}
+.fuss-griff {
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+[open] > .fuss-griff > .fuss-pfeil {
+  rotate: 180deg;
+}
+@media (width >= 48rem) {
+  @supports selector(::details-content) {
+    .fuss-klappe::details-content {
+      content-visibility: visible;
+    }
+    .fuss-griff {
+      display: none;
+    }
+    .fuss-kopf {
+      display: block;
+    }
+  }
+}
+@media (width < 48rem) {
+  .fuss-weg[data-doppelt='adresse'],
+  footer:has(~ .daumenleiste) .fuss-weg[data-doppelt='leiste'] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fuss-pfeil {
+      transition: rotate var(--dauer-rueckmeldung);
+    }
+    @supports (interpolate-size: allow-keywords) {
+      .fuss-klappe {
+        interpolate-size: allow-keywords;
+        &::details-content {
+          block-size: 0;
+          overflow: clip;
+          transition:
+            block-size var(--dauer-moment) var(--ease-eintritt),
+            content-visibility var(--dauer-moment) allow-discrete;
+        }
+        &[open]::details-content {
+          block-size: auto;
+        }
+      }
+    }
+  }
+}

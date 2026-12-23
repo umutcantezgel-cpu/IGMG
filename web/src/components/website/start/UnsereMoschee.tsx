@@ -13,7 +13,8 @@ const TEXTLINK =
 
 /**
  * „Unsere neue Moschee – eröffnet“ (Vorführpfad Station 1, AUFTRAG 3.9): Lichtraum mit osmanischem Glasfenster
- * (`Revzen`), dessen farbiges Licht beim Rollen über den Boden wandert. Name, Beschreibung und Fertigstellungsjahr kommen aus dem Seiteninhalt „projekte“, den die Gemeinde pflegt
+ * (`Revzen`), dessen farbiges Licht beim Rollen über den Boden wandert – und über die Kante des Wochenteppichs, wenn der
+ * Abschnitt „Veranstaltungen“ folgt (`.woche-raum`, `gestaltung/start.css`). Name, Beschreibung und Fertigstellungsjahr kommen aus dem Seiteninhalt „projekte“, den die Gemeinde pflegt
  * (MN-08). Sätze der Beschreibung, in denen noch ein Platzhalter der Gemeinde steht (Ort, Eröffnungsdatum), erscheinen
  * nicht; bleibt nichts übrig, steht ein allgemeiner Satz aus den Sprachdateien. Statt eines Fotos steht das Fenster,
  * bis die Gemeinde eines liefert: keine generierten Moscheebilder, keine Kuppel- oder Halbmondgrafik.
@@ -25,16 +26,10 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
   if (p.status !== 'fertiggestellt') return null;
   const beschreibung = textMitSprache(p.beschreibung, sprache, { platzhalter: true });
   return (
-    <section aria-labelledby="moschee-titel" className="lichtraum relative isolate overflow-clip bg-gruen-950 text-weiss">
-      {/* Boden: beginnt unter dem Fenster; das farbige Licht liegt unter der Fensterspalte */}
-      <div
-        aria-hidden
-        data-dunkel
-        className="absolute inset-x-0 bottom-0 -z-10 h-(--boden) bg-tinte [--boden:14rem] lg:[--boden:20.5rem] wand:[--boden:26rem]"
-      >
-        <div className="absolute inset-x-0 top-0 h-px bg-gold/60" />
-      </div>
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 md:max-lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10 lg:grid-cols-12">
+    <section aria-labelledby="moschee-titel" className="lichtraum relative bg-gruen-950 text-weiss">
+      {/* Boden: beginnt unter dem Fenster und läuft in den Abschnitt „Veranstaltungen“ weiter, wenn er folgt */}
+      <div aria-hidden data-dunkel className="lichtraum-diele absolute inset-x-0 bottom-0 bg-tinte text-weiss" />
+      <div className="relative mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 md:max-lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-6 self-center md:order-2 lg:col-span-7">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-20 font-bold text-gold">
             <Text feld={p.name} sprache={sprache} />
@@ -67,11 +62,11 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
         </div>
         <div data-bildflaeche className="relative mx-auto w-full max-w-88 md:order-1 lg:col-span-5 lg:max-w-110 wand:max-w-140">
           <Revzen id="revzen" className="relative block h-auto w-full" />
-          <div aria-hidden className="lichtraum-boden pointer-events-none absolute -inset-x-[14%] top-full h-60 lg:h-88">
+          <div aria-hidden className="lichtraum-boden pointer-events-none absolute inset-x-0 top-full">
             <Revzen id="revzen-licht" fleck className="lichtraum-fleck block h-auto w-full" />
           </div>
         </div>
-        <div aria-hidden className="h-46 md:order-3 md:max-lg:col-span-2 lg:col-span-12 lg:h-72 wand:h-90" />
+        <div aria-hidden className="lichtraum-tiefe md:order-3 md:max-lg:col-span-2 lg:col-span-12" />
       </div>
     </section>
   );

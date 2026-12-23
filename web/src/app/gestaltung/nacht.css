@@ -275,8 +275,8 @@
     color-scheme: light;
   }
   /* Der gleitende Stern (Randrose) liegt in Gold unter Zahl und Tag: dort dunkle Schrift */
-  html[data-nacht] .randrose-zeile:is(:hover, :focus-within) :is(.randrose-ort, .randrose-ort > *),
-  html[data-nacht] :nth-child(1 of .randrose-zeile:not([hidden])) :is(.randrose-ort, .randrose-ort > *) {
+  html[data-nacht] .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within) :is(.randrose-ort, .randrose-ort > *),
+  html[data-nacht] .randrose-feld:not(.randrose-fuge) :nth-child(1 of .randrose-zeile:not([hidden])) :is(.randrose-ort, .randrose-ort > *) {
     color: var(--tag-tinte);
   }
   /* Fenster in „Mein Bereich“: Nachts fällt das Licht schwächer in den Raum, die Termine darin bleiben lesbar */

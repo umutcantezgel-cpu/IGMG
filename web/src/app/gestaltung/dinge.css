@@ -1,0 +1,338 @@
+/*
+ * Dinge (ADR 0055, Welle 13): die Zeichnungen aus `ornament/Dinge` in ihren Nischen, die Themenwand von „Islamisches Wissen“ und die
+ * Bildfläche für Inhalte ohne Foto. Das Licht kommt immer von links oben.
+ */
+.dinge-schatten {
+  fill: var(--color-gruen-950);
+  fill-opacity: 0.26;
+}
+.dinge-glanz {
+  fill: var(--color-weiss);
+  fill-opacity: 0.42;
+}
+.dinge-schein {
+  fill: var(--color-lampe);
+  fill-opacity: 0.2;
+}
+
+/* Nische: Farbe des Grunds kommt als Klasse, darüber die Tiefe der Laibung */
+.dingnische {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  overflow: clip;
+  aspect-ratio: 4 / 5;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(0 0 0 / 0.26), transparent 13%), linear-gradient(rgb(0 0 0 / 0.28), transparent 42%);
+  }
+}
+.dingnische-licht {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 64%, var(--color-lampe), transparent 66%);
+  opacity: 0;
+}
+.dingnische-ding {
+  position: relative;
+  z-index: 1;
+  inline-size: 80%;
+  overflow: visible;
+  /* Schlagschatten auf der Rückwand */
+  filter: drop-shadow(0.3125rem 0.1875rem 0 rgb(0 0 0 / 0.2));
+}
+
+/* Themenwand */
+.themenwand {
+  --wandfarbe: var(--color-zypresse);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: 1.5rem 2.5rem;
+  padding-inline: max(1rem, (100% - var(--container-inhalt)) / 2 + 2rem);
+  background: var(--wandfarbe);
+  color: var(--color-weiss);
+  --schnur: var(--color-minze);
+  --perle: var(--color-gold);
+  &.bg-gruen-950 {
+    --wandfarbe: var(--color-gruen-950);
+    padding-block: var(--spacing-abschnitt);
+  }
+  @media (width >= 48rem) {
+    padding-block: 3rem 4.5rem;
+  }
+  @media (width < 48rem) {
+    timeline-scope: --haus-wisch;
+  }
+}
+.themenwand-titel {
+  font-size: var(--text-display-2);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.themenwand-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+.themenwand-regal {
+  display: grid;
+  margin-block-start: 1.75rem;
+  @media (width < 64rem) {
+    position: relative;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    grid-auto-columns: auto;
+    --bogen: 7.5rem;
+    gap: 1.5rem 0.875rem;
+    margin-inline: -1rem;
+    padding: 0.375rem 1rem 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gold) transparent;
+    scroll-timeline: --haus-wisch inline;
+  }
+  @media (width < 48rem) {
+    scrollbar-width: none;
+  }
+  @media (48rem <= width < 64rem) {
+    --bogen: 9.5rem;
+    column-gap: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2.75rem clamp(0.875rem, 1.6vw, 2rem);
+    margin-block-start: 2.5rem;
+  }
+}
+.themennische {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  cursor: pointer;
+  color: var(--color-weiss);
+  text-align: start;
+  text-decoration: none;
+  scroll-snap-align: start;
+  outline-color: var(--color-weiss);
+  outline-offset: 0.25rem;
+  &:hover {
+    color: var(--color-weiss);
+  }
+}
+/* Wischreihe: lange Namen (die Erklärtexte) dürfen breiter laufen als ihr Bogen */
+@media (width < 64rem) {
+  .themennische {
+    inline-size: var(--bogen);
+  }
+  .themennische:has([data-wissen-entwurf-marke]) {
+    inline-size: calc(var(--bogen) + 3rem);
+  }
+}
+/* Laibung: ein schmaler Rahmen um den Bogen, golden im Licht */
+.themennische-laibung {
+  display: block;
+  inline-size: var(--bogen, 100%);
+  padding: 0.3125rem 0.3125rem 0;
+  background: color-mix(in oklab, var(--wandfarbe), var(--color-minze) 34%);
+}
+/* Das Brett läuft von Fensterrand zu Fensterrand durch */
+.themennische-brett {
+  position: relative;
+  z-index: -1;
+  block-size: 0.875rem;
+  border-image: linear-gradient(var(--color-gold) 0.25rem, color-mix(in oklab, var(--wandfarbe), black 34%) 0) fill 0 / 0 / 0 100vw;
+}
+.themennische-name {
+  /* Lange Namen dürfen in die Lücke zur nächsten Nische laufen */
+  margin: 0.75rem -0.75rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  @media (width >= 80rem) {
+    font-size: var(--text-18);
+  }
+  @media (width >= 112rem) {
+    font-size: var(--text-20);
+  }
+}
+/* „Entwurf“ hängt als Schild im Bogen über dem Ding */
+.themennische [data-wissen-entwurf-marke] {
+  position: absolute;
+  inset-block-start: 2.125rem;
+  inset-inline-start: calc(var(--bogen, 100%) / 2);
+  translate: -50%;
+  padding: 0.125rem 0.625rem;
+  font-size: var(--text-16);
+  white-space: nowrap;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: -1.5rem 100%;
+    inset-inline-start: calc(50% - 1px);
+    inline-size: 2px;
+    background: var(--color-gold);
+  }
+  @media (width >= 80rem) {
+    inset-block-start: 2.625rem;
+    &::before {
+      inset-block-start: -2rem;
+    }
+  }
+}
+.themennische-an {
+  color: var(--color-gold);
+}
+:is([aria-pressed='true'], [aria-current='page']).themennische {
+  & .themennische-laibung {
+    background: var(--color-gold);
+  }
+  & .dingnische-licht {
+    opacity: 0.85;
+  }
+}
+.themennische:is(:hover, :focus-visible) .dingnische-licht {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dingnische-licht {
+    transition: opacity var(--dauer-geste) var(--ease-standard);
+  }
+  .dingnische-ding {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  .themennische:is(:hover, :focus-visible) .dingnische-ding {
+    translate: 0 -0.375rem;
+  }
+}
+
+/* Suche links, Inhalte rechts */
+.themeninhalt {
+  display: grid;
+  gap: 1.5rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    column-gap: 4rem;
+    & > :first-child {
+      position: sticky;
+      inset-block-start: 2rem;
+      align-self: start;
+    }
+  }
+}
+.themenwahl {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem;
+  }
+}
+
+/*
+ * Bildfläche statt eines Fotos: geflieste Wand mit einer Reihe blinder Bögen, in einem steht das Ding im Licht. `--mitte` ist die Lage
+ * dieses Bogens, `--takt` der Abstand der Bögen; beides hängt nur am Format der Fläche.
+ */
+.dingbild {
+  position: relative;
+  overflow: clip;
+  container-type: size;
+  background: var(--color-zypresse);
+  color: var(--color-salbei);
+}
+.dingbild-wand {
+  --mitte: 50cqw;
+  --takt: 82cqh;
+  --sockel: 9cqh;
+  position: absolute;
+  inset: 0;
+  /* Im Seitenkopf deckt das Titelfeld den unteren Rand: Dort steht das Brett höher */
+  &[data-kopf] {
+    --sockel: 26cqh;
+    --takt: 68cqh;
+  }
+  @container (aspect-ratio > 2.3) {
+    &,
+    &[data-kopf] {
+      --mitte: 84cqw;
+      --takt: 82cqh;
+      --sockel: 9cqh;
+    }
+  }
+  & > .dingnische {
+    position: absolute;
+    inset-block-end: var(--sockel);
+    inset-inline-start: var(--mitte);
+    block-size: calc(90cqh - var(--sockel));
+    translate: -50%;
+  }
+}
+.dingbild-gitter {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0.8;
+}
+.dingbild-bogen {
+  position: absolute;
+  inset: auto 0 var(--sockel);
+  block-size: calc(94cqh - var(--sockel));
+  background: color-mix(in oklab, var(--color-zypresse), var(--color-gruen-950) 62%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 0 120 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E")
+    calc(var(--mitte) - var(--takt) / 2) 0 / var(--takt) 100% repeat-x;
+}
+/* Goldleiste um den Bogen mit dem Ding */
+.dingbild-leiste {
+  position: absolute;
+  inset-block-end: var(--sockel);
+  inset-inline-start: var(--mitte);
+  block-size: calc(90cqh - var(--sockel) + 0.375rem);
+  aspect-ratio: 4 / 5;
+  translate: -50%;
+  background: var(--color-gold);
+}
+.dingbild-brett {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--sockel);
+  background: var(--color-gruen-950);
+  border-block-start: 0.3125rem solid var(--color-gold);
+}
+/* Kleine Vorschaubilder und schmale Bahnen: nur das Ding auf seiner Farbe */
+@container (height < 11rem) or (width < 11rem) {
+  .dingbild-wand {
+    --sockel: 0.625rem;
+  }
+  .dingbild-brett {
+    border-block-start-width: 0.1875rem;
+  }
+  .dingbild-leiste {
+    display: none;
+  }
+  .dingbild-wand > .dingnische {
+    inset: 0 0 var(--sockel);
+    inline-size: 100%;
+    block-size: calc(100% - var(--sockel));
+    translate: none;
+    mask: none;
+  }
+  .dingbild-wand .dingnische-ding {
+    inline-size: min(98cqw, 80cqh);
+  }
+}

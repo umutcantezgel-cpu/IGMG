@@ -18,6 +18,11 @@
 @import './gestaltung/fenster.css';
 @import './gestaltung/raum.css';
 @import './gestaltung/anzeige.css';
+@import './gestaltung/torweg.css';
+@import './gestaltung/kopfzeile.css';
+@import './gestaltung/woche.css';
+@import './gestaltung/gabe.css';
+@import './gestaltung/dinge.css';
 @import './gestaltung/nacht.css';
 
 /*
@@ -217,7 +222,8 @@ html {
   }
 }
 :root,
-[data-licht='ogle'] {
+[data-licht='ogle'],
+[data-licht='ogle'] .licht-der-zeit {
   --licht-himmel: linear-gradient(in oklab to bottom, #a9d6be 0%, #dbefe3 42%, #f8fbf9 78%, #f8fbf9 100%);
   --licht-1: #a9d6be;
   --licht-2: #f8fbf9;
@@ -255,7 +261,8 @@ html {
   --kreuz-8: #f8fbf9;
   --kern-8: #f1f5f2;
 }
-[data-licht='imsak'] {
+[data-licht='imsak'],
+[data-licht='imsak'] .licht-der-zeit {
   --licht-himmel: linear-gradient(in oklab to bottom, #061c15 0%, #0b3526 42%, #1a5240 78%, #6f9d86 94%, #e6dcbb 100%);
   --licht-1: #061c15;
   --licht-2: #1a5240;
@@ -293,7 +300,8 @@ html {
   --kreuz-8: #4d7e69;
   --kern-8: #529277;
 }
-[data-licht='gunes'] {
+[data-licht='gunes'],
+[data-licht='gunes'] .licht-der-zeit {
   --licht-himmel: linear-gradient(in oklab to bottom, #b4d8c3 0%, #d8ebde 38%, #f3f6ec 70%, #fcebd2 86%, #f3bd7c 100%);
   --licht-1: #b4d8c3;
   --licht-2: #f8f1df;
@@ -331,7 +339,8 @@ html {
   --kreuz-8: #fbe6c9;
   --kern-8: #e3caa6;
 }
-[data-licht='ikindi'] {
+[data-licht='ikindi'],
+[data-licht='ikindi'] .licht-der-zeit {
   --licht-himmel: linear-gradient(in oklab to bottom, #9bcaaa 0%, #c5dfba 40%, #e8e6b1 76%, #e8be60 100%);
   --licht-1: #9bcaaa;
   --licht-2: #e8e3ab;
@@ -369,7 +378,8 @@ html {
   --kreuz-8: #e9d38c;
   --kern-8: #e0c569;
 }
-[data-licht='aksam'] {
+[data-licht='aksam'],
+[data-licht='aksam'] .licht-der-zeit {
   --licht-himmel: linear-gradient(in oklab to bottom, #0a2a1f 0%, #1a4632 40%, #3d4a28 60%, #6c401a 78%, #c47a30 92%, #f0c566 100%);
   --licht-1: #0a2a1f;
   --licht-2: #6c401a;
@@ -407,7 +417,12 @@ html {
   --kreuz-8: #a8682a;
   --kern-8: #d17d27;
 }
-[data-licht='yatsi'] {
+/* Auch wer die Nachtfassung wählt, hat den Nachthimmel – zu jeder Tageszeit (ADR 0056 Nr. 1); `licht-folgt`: Bühnen mit eigenem
+   Licht. `licht-der-zeit` behält auch nachts das Licht der laufenden Zeit (Tagesbahnen) */
+[data-licht='yatsi'],
+[data-licht='yatsi'] .licht-der-zeit,
+html[data-nacht],
+html[data-nacht] .licht-folgt {
   --licht-himmel: linear-gradient(in oklab to bottom, #04150f 0%, #08261b 45%, #0b3023 78%, #0e3929 100%);
   --licht-1: #04150f;
   --licht-2: #0b3023;
@@ -1012,10 +1027,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     translate: none;
     transition-delay: 0s;
   }
-  /* Karte des Assistenten und Querformat mit wenig Höhe haben Vorrang */
-  :root:has([data-assistent]) & {
-    display: none;
-  }
+  /* Querformat mit wenig Höhe hat Vorrang */
   @media (max-height: 26rem) {
     display: none;
   }
@@ -1501,6 +1513,8 @@ html:not([data-uebergang])::view-transition-old(.seite) {
   animation: var(--dauer-auftritt) linear both seite-bleibt;
   mix-blend-mode: normal;
   translate: 0 var(--seite-versatz, 0px);
+  /* Was von der alten Seite über den Kopf hinausragt, bleibt weg: sonst stehen dort beide Seiten übereinander */
+  clip-path: inset(max(0px, calc(-1 * var(--seite-versatz, 0px))) 0 0);
 }
 html:not([data-uebergang])::view-transition-new(.seite) {
   --kante: 5rem;

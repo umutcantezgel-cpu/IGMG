@@ -34,7 +34,7 @@ export async function Tagesbuehne({
   const naechstes = zeiten ? GEBETE.find((g) => g !== 'gunes' && zeitpunkt(heute, zeiten[g]) > jetzt) : undefined;
   const { h, min } = berlinTeile(jetzt);
   return (
-    <div data-licht={zeiten ? lichtZu(zeiten, h * 60 + min) : 'ogle'} className="max-md:-mx-4 max-md:-mt-6">
+    <div data-licht={zeiten ? lichtZu(zeiten, h * 60 + min) : 'ogle'} className="licht-folgt max-md:-mx-4 max-md:-mt-6">
       <div className="relative isolate overflow-clip bg-licht-1 text-licht-text">
         <Himmel id="tagesbuehne" reihen={[1, 2, 3, 4]} auslauf="himmel-auslauf-links" className="-z-10" />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 px-4 pt-6 pb-5 md:gap-x-10 md:px-10 md:pt-10 md:pb-9">

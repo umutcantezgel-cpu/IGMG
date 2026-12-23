@@ -152,15 +152,19 @@ export function LeisteLive({
   ) : null;
 
   return (
-    <aside aria-label={texte.label} className="relative bg-licht-1 text-licht-text">
+    <aside aria-label={texte.label} className="leiste-voll relative bg-licht-1 text-licht-text">
       <p role="status" className="sr-only">
         {beginntText}
       </p>
       {/* Breit (ab 768 px): nächstes Gebet, Tageslinie, Link */}
-      <div className="mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
+      <div className="leiste-zeile mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5 menu:max-w-88 menu:flex-col">
           <span className="flex items-center gap-x-3 text-16 text-licht-text-2">
-            {beginntText ? <strong className="text-licht-text">{beginntText}</strong> : <span>{texte.naechstes}</span>}
+            {beginntText ? (
+              <strong className="text-licht-text">{beginntText}</strong>
+            ) : (
+              <span className="leiste-still">{texte.naechstes}</span>
+            )}
             {hinweis}
           </span>
           {/* Feste Breite: unsichtbare Platzhalter aller Formen; Name, Zeit und Restzeit blenden bei Wechsel ein (B-10) */}
@@ -173,7 +177,7 @@ export function LeisteLive({
               gewechselt && 'blendet-ein',
             )}
           >
-            <span className="grid font-display text-20 leading-tight font-semibold">
+            <span className="leiste-still grid font-display text-20 leading-tight font-semibold">
               {platzWert.map((p) => (
                 <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
                   {p}
@@ -194,7 +198,7 @@ export function LeisteLive({
             </span>
           </span>
         </div>
-        <div className="relative min-w-0 pb-2.5">
+        <div className="leiste-tag relative min-w-0 pb-2.5">
           <ul aria-label={texte.listeHeute} className="grid grid-cols-6 gap-1">
             {GEBETE.map((g) => spalte(g, false))}
           </ul>
@@ -213,7 +217,7 @@ export function LeisteLive({
           href={alleHref}
           className="inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-pill border border-licht-text/40 px-5 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:bg-licht-text hover:text-licht-1 max-menu:hidden"
         >
-          <span>{texte.alle}</span>
+          <span className="leiste-still">{texte.alle}</span>
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>

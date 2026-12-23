@@ -10,13 +10,13 @@ const WAHLEN = ['aus', 'an', 'himmel'] as const;
 export async function Lichtwahl() {
   const t = await getTranslations('fuss.ansicht');
   return (
-    <div role="group" aria-label={t('titel')} className="lichtwahl flex flex-wrap gap-x-1 max-md:-ml-2.5">
+    <div role="group" aria-label={t('titel')} className="lichtwahl flex flex-wrap gap-x-1 max-md:-ml-1.5">
       {WAHLEN.map((w) => (
         <button
           key={w}
           type="button"
           data-nachtwahl={w}
-          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 px-2.5 text-16 whitespace-nowrap text-licht-text outline-licht-text md:min-h-10"
+          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 px-1.5 text-16 whitespace-nowrap text-licht-text outline-licht-text md:min-h-10 md:px-2.5"
         >
           <span aria-hidden className="lichtwahl-fenster tor-kiel" />
           <span className="lichtwahl-name">{t(w)}</span>

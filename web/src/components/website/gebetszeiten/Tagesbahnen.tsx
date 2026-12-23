@@ -89,7 +89,7 @@ export function Tagesbahnen({
     >
       <div
         className={klassen(
-          'relative flex min-w-0 flex-col justify-end max-md:z-10 max-md:col-start-1 md:row-start-1 md:max-lg:bg-licht-1 lg:pointer-events-none lg:z-10',
+          'licht-der-zeit relative flex min-w-0 flex-col justify-end text-licht-text max-md:z-10 max-md:col-start-1 md:row-start-1 md:max-lg:bg-licht-1 lg:pointer-events-none lg:z-10',
           SPALTE,
           ZEILE,
         )}

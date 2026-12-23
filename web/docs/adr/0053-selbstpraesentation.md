@@ -91,14 +91,13 @@ die Website stellt sich damit auch ohne Videocall selbst vor (Nr. 9).
 8. **Ohne Ton weiter.** Fehlt eine Datei oder verweigert der Browser die Wiedergabe, laufen die Untertitel so lange
    weiter, wie der Satz dauert (Länge der Tondatei; ohne Datei geschätzt). Der Ton wird beim Klick auf die Sprache freigeschaltet (Safari).
 
-9. **Assistent auf der Startseite (Nachtrag 21.12.2026).** Nur in der Vorführung (Testzugang, ADR 0052) meldet sich auf
-   der Startseite (`/`, `/tr`, `/en`) knapp eine Sekunde nach dem Laden unten rechts eine Karte: „Darf ich Ihnen die
-   Website zeigen?“, kurz was die Vorstellung zeigt, beide Sprachen mit Dauer, Hinweis auf die KI-Stimme
-   (`components/website/start/Assistent.tsx`, Texte vom Server über `StartAssistent.tsx`, `praesentation.assistent.*`).
-   Ein Klick öffnet `/praesentation?start=de` bzw. `?start=tr` (in der Sprache der Seite). Die Karte ist kein Dialog:
-   Sie nimmt keinen Fokus und sperrt nichts; Escape oder ✕ schließt sie, danach bleibt sie in diesem Tab weg
-   (`sessionStorage`, kein Cookie, K-01). Sie erscheint nicht im Rahmen der Präsentation (eingebettet nie) und erst nach
-   dem Konzept-Hinweis. Mit Datenbank gibt es sie nicht: Im echten Betrieb bleibt die Startseite, wie sie ist.
+9. **Assistent auf der Startseite (Nachtrag 21.12.2026, geändert 23.12.2026).** Nur in der Vorführung (Testzugang, ADR 0052)
+   steht auf der Startseite (`/`, `/tr`, `/en`) neben „Gemeinde beitreten“ und „Über uns“ der Knopf „Geführte Vorstellung“. Er
+   öffnet eine Tafel: „Darf ich Ihnen die Website zeigen?“, kurz was die Vorstellung zeigt, beide Sprachen mit Dauer, Hinweis
+   auf die KI-Stimme (`components/website/start/StartAssistent.tsx`, Texte `praesentation.assistent.*`, natives `popover`, kein
+   Browser-Programm). Ein Klick öffnet `/praesentation?start=de` bzw. `?start=tr` (in der Sprache der Seite). Bis 23.12.2026
+   meldete sich die Karte von selbst und lag über dem Auftakt. Im Rahmen der Präsentation blendet die Regie den Knopf aus. Mit
+   Datenbank gibt es ihn nicht: Im echten Betrieb bleibt die Startseite, wie sie ist.
    **Direktstart:** Mit `?start=de|tr` spielt die Präsentation den ersten Satz bei Lautstärke 0 an. Erlaubt der Browser
    den Ton ohne weiteren Klick (Chrome nach dem Klick auf der Startseite), beginnt die Vorstellung sofort; sonst steht
    das Startbild mit der gewählten Sprache im Fokus und der Bitte um einen Klick (`praesentation.start.klick`) – stumm

@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { DetailKopf } from '@/components/website/DetailKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
+import { ThemaBild } from '@/components/website/wissen/ThemaFliese';
 import { ThemaNavigation } from '@/components/website/wissen/ThemaNavigation';
 import { ThemaText } from '@/components/website/wissen/ThemaText';
 import { ThemaWeiter } from '@/components/website/wissen/ThemaWeiter';
@@ -132,9 +132,9 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       sprachZiel={{ pathname: '/islamisches-wissen/[thema]', params: { thema: thema.slug } }}
       pfad={[{ label: tk('wissen'), ziel: '/islamisches-wissen' }, { label: titel.text }]}
     >
-      {/* Jedes Thema hat seine Fliese, berechnet aus der Adresse (kein Muster steht für ein bestimmtes Thema) */}
+      {/* Der Kopf trägt das Bild des Themas aus der Themenwand */}
       <DetailKopf
-        bild={<Bildplatzhalter beschriftung={titel.text} kennung={`wissen-${thema.slug}`} className="size-full" />}
+        bild={<ThemaBild kopf slug={thema.slug} beschriftung={titel.text} className="size-full" />}
         kennung={
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
             {t('eyebrow')}

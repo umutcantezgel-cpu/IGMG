@@ -1,5 +1,3 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { getTranslations } from 'next-intl/server';
 import { kachel, stern } from '@/lib/ornament/geometrie';
 
 /** Mitte und Halbmaß des achteckigen Schafts; `K` staucht die Oberseite, weil man von oben in die Mulde sieht */
@@ -33,11 +31,24 @@ const deckel = (y: number, f: number) =>
     .map(([a, b]) => `${X + a * f} ${y + b * f * K}`)
     .join('L')}Z`;
 
+/** Münze: Rand, Prägung mit Achtstern; `flach` liegt sie in der Mulde */
+function Muenze({ flach = false }: { flach?: boolean }) {
+  return (
+    <g transform={flach ? `scale(1 ${K})` : undefined}>
+      <circle r="36" cx={flach ? 0 : 5} cy={flach ? 16 : 1} className="fill-gold-tief" />
+      <circle r="36" className="fill-lampe" />
+      <circle r="31" className="fill-gold" />
+      <path d={stern(8, 21, 16, 0)} className="fill-lampe" />
+    </g>
+  );
+}
+
 /**
- * Der Stein: achteckiger Schaft mit eingelegtem Achtsternmuster und einer Mulde in Sternform. Beim Rollen fallen drei
- * Sterne hinein, dann läuft das Gold durch das Muster bis zum Fuß (`haus.css`); ohne Rollsteuerung ist alles schon Gold.
+ * Der Spendenstein (Sadaka taşı): achteckiger Schaft mit eingelegtem Achtsternmuster und einer Mulde in Sternform. Beim Rollen
+ * fällt eine Münze hinein, dann läuft das Gold durch das Muster bis zum Fuß (`gabe.css`); ohne Rollsteuerung und bei
+ * reduzierter Bewegung liegt sie schon darin, und alles ist Gold.
  */
-function Stein() {
+export function Spendenstein() {
   const b = 2 * V;
   const k = kachel('acht', b);
   // Die Seitenflächen laufen schräg weg: gestaucht und in die Flucht geschert
@@ -53,6 +64,8 @@ function Stein() {
         <rect y={OBEN + 40} width={b} height={UNTEN - OBEN - 70} fill={`url(#stein-${gold ? 'gold' : 'relief'})`} />
       </g>
     ));
+  const mulde = stern(8, 118, 86, 0);
+  const inMulde = `translate(${X} ${OBEN - 44}) scale(1 ${K})`;
   return (
     <svg aria-hidden="true" viewBox="0 0 400 800" className="stein-bild block h-auto w-full overflow-visible">
       <defs>
@@ -77,7 +90,12 @@ function Stein() {
           </pattern>
         ))}
         <clipPath id="stein-mulde">
-          <path d={stern(8, 118, 86, 0)} transform={`translate(${X} ${OBEN - 44}) scale(1 ${K})`} />
+          <path d={mulde} transform={inMulde} />
+        </clipPath>
+        {/* Die Münze verschwindet hinter dem vorderen Rand der Mulde */}
+        <clipPath id="stein-schlund">
+          <path d={`M-200-900H600V${OBEN - 44}H-200Z`} />
+          <path d={mulde} transform={inMulde} />
         </clipPath>
       </defs>
       {/* Von unten nach oben gemalt: zwei Sockelstufen, Schaft, Muster, Gold */}
@@ -105,80 +123,29 @@ function Stein() {
       <g clipPath="url(#stein-mulde)">
         <rect y={0} width={400} height={OBEN} className="fill-gruen-950" />
         <g className="stein-licht">
-          <path d={stern(8, 118, 86, 0)} transform={`translate(${X} ${OBEN - 30}) scale(1 ${K})`} className="fill-gold" />
-          <path d={stern(8, 70, 50, 0)} transform={`translate(${X} ${OBEN - 32}) scale(1 ${K})`} className="fill-lampe" />
+          <path d={mulde} transform={inMulde} className="fill-gold" />
+          {(
+            [
+              [-46, -44],
+              [44, -48],
+              [6, -34],
+            ] as const
+          ).map(([dx, dy]) => (
+            <g key={dx} transform={`translate(${X + dx} ${OBEN + dy})`}>
+              <Muenze flach />
+            </g>
+          ))}
         </g>
       </g>
-      {[0, 1, 2].map((i) => (
-        <path
-          key={i}
-          d={stern(8, 17 - i * 3, 12 - i * 2, 0)}
-          transform={`translate(${X + [0, -26, 22][i]} ${OBEN - 44})`}
-          className="stein-gabe fill-gold"
-          style={{ '--i': i } as CSSProperties}
-        />
-      ))}
+      <g clipPath="url(#stein-schlund)">
+        <g transform={`translate(${X} ${OBEN - 40}) scale(1.25)`}>
+          <g className="stein-fall">
+            <g className="stein-dreht">
+              <Muenze />
+            </g>
+          </g>
+        </g>
+      </g>
     </svg>
-  );
-}
-
-const ZIELE = ['moschee', 'unterricht', 'jugend', 'nachbarschaft'] as const;
-
-/**
- * Bühne der Spendenseite (ADR 0055) nach dem Sadaka taşı, dem Spendenstein osmanischer Städte: Was man in die Mulde legt,
- * läuft durch den Stein in den Boden und speist wie Wasserrinnen im Hof die vier Aufgaben aus dem Seitenkopf. `children`
- * steht links an der Wand (Weg zur Bankverbindung); ohne sie trägt dort der Satz zum Stein.
- */
-export async function Spendenstein({ children }: { children?: ReactNode }) {
-  const t = await getTranslations('spenden.stein');
-  const satz = (
-    <>
-      <h2 id="spenden-stein" className="text-display-1 font-bold text-balance">
-        {t('titel')}
-      </h2>
-      <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('text')}</p>
-    </>
-  );
-  return (
-    <div className="stein overflow-clip text-weiss">
-      <div className="bg-salbei">
-        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-8 md:px-8 lg:gap-x-16">
-          <div className="flex flex-col items-start justify-center gap-6 py-abschnitt">{children ?? satz}</div>
-          {/* Nische im Hof; der Fuß des Steins steht schon auf dem Boden */}
-          <div className="stein-nische relative z-10 mx-auto w-full max-w-md self-end md:mt-20 lg:mt-24 wand:max-w-xl">
-            <span aria-hidden className="absolute inset-x-0 top-0 bottom-0 bg-minze tor-kiel" />
-            <div className="relative mx-auto -mb-16 w-7/12 pt-28 lg:-mb-20 lg:pt-36">
-              <Stein />
-            </div>
-          </div>
-        </div>
-      </div>
-      <section aria-labelledby={children ? 'spenden-stein' : 'spenden-traegt'} className="stein-boden bg-gruen-950">
-        <div className="relative mx-auto flex max-w-(--container-inhalt) flex-col gap-14 px-4 pt-32 pb-abschnitt md:px-8 lg:gap-20 lg:pt-28">
-          {/* Vom Fuß des Steins hinab zur Rinne */}
-          <span aria-hidden className="stein-lauf bg-gold max-lg:hidden" />
-          {children ? <div className="flex flex-col gap-6 lg:max-w-7/12">{satz}</div> : null}
-          <div className="flex flex-col gap-8">
-            <p id="spenden-traegt" className="text-20 font-bold text-gold md:text-24">
-              {t('traegt')}
-            </p>
-            <ul
-              aria-labelledby="spenden-traegt"
-              className="stein-rinne relative grid gap-y-8 max-lg:pl-10 lg:grid-cols-4 lg:gap-x-8 lg:pt-20"
-            >
-              {ZIELE.map((z, i) => (
-                <li
-                  key={z}
-                  className="stein-ziel relative font-display text-36 leading-tight font-bold md:text-48 lg:text-30 xl:text-36"
-                  style={{ '--i': i } as CSSProperties}
-                >
-                  {t(`ziele.${z}`)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-    </div>
   );
 }

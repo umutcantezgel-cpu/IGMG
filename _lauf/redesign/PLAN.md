@@ -39,6 +39,7 @@ Nachbauten einzelner Seiten.
 | 10 | Moschee entdecken, Kinderatelier, Schaufenster für andere Gemeinden | fertig |
 | 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film (de/tr/en), Gestaltungsseite, Murakka | fertig |
 | 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde, Kıblenümâ, Tesbih, Menübilder | fertig |
+| 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | in Arbeit |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -55,3 +56,5 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Welle 11 fertig, Welle 12 begonnen (`WELLE-12.md`).
 - 23.12.2026: Welle 12 fertig. Die Vorführung bringt jetzt Beispiel-Eingänge, Tickets, eine Unterhaltung und einen Hatim mit
   (`web/scripts/beispielbetrieb.ts`), damit die Verwaltung beim Zeigen nicht leer steht.
+- 23.12.2026: Auf Rückmeldung des Nutzers tragen Grün-Stufen, Weiß und Grau die Flächen, Blau bleibt kleinen Zeichen vorbehalten
+  (ADR 0055, Fortschreibung). Welle 13 (`WELLE-13.md`) setzt um, was die Design-Jury vermisst hat.

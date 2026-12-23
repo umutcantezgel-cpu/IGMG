@@ -11,7 +11,7 @@ Für alle, die die Website in einem Videocall vorstellen. Die Website stellt sic
 
 Die Seite steht nicht im Menü und erscheint nicht in Suchmaschinen.
 
-**Direkt von der Startseite:** Auf der Testadresse meldet sich auf der Startseite unten rechts ein Assistent („Darf ich Ihnen die Website zeigen?“). Ein Klick auf **Deutsch** oder **Türkçe** startet die Vorstellung sofort mit Ton. Wer einen Link weitergeben will: `/praesentation?start=de` (oder `?start=tr`) öffnet die Vorstellung mit dieser Sprache; verlangt der Browser vorher einen Klick, ist die Sprache schon ausgewählt. Mit ✕ verschwindet der Assistent bis zum Schließen des Tabs.
+**Direkt von der Startseite:** Auf der Testadresse steht auf der Startseite neben „Gemeinde beitreten“ und „Über uns“ der Knopf **Geführte Vorstellung**. Er öffnet eine Tafel; ein Klick auf **Deutsch** oder **Türkçe** startet die Vorstellung sofort mit Ton. Wer einen Link weitergeben will: `/praesentation?start=de` (oder `?start=tr`) öffnet die Vorstellung mit dieser Sprache; verlangt der Browser vorher einen Klick, ist die Sprache schon ausgewählt.
 
 ## 2. Vor dem Videocall (5 Minuten)
 

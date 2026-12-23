@@ -95,7 +95,7 @@ export function Raetsel({ dinge, texte, zeichen }: { dinge: Ding[]; texte: Raets
 
   return (
     <div ref={wurzel} data-taglicht="" className="raum-raetsel bg-gold text-tinte print:hidden">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-4 gap-y-4 px-4 py-4 md:gap-x-8 md:px-8 md:py-5 lg:min-h-28">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-4 gap-y-4 px-4 py-4 md:gap-x-8 md:px-8 lg:min-h-24 lg:py-3">
         <div role="status" className={klassen('min-w-0 flex-1', reihe !== null && 'max-md:basis-full')}>
           {reihe === null ? (
             <>

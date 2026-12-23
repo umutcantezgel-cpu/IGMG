@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import dachverband from '../../messages/bereiche/dachverband.json';
 import gebetszeiten from '../../messages/bereiche/gebetszeiten.json';
 import kalender from '../../messages/bereiche/kalender.json';
@@ -48,6 +48,12 @@ async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   });
 }
 
+/** Am Telefon ist der Block eingeklappt (ADR 0055, Welle 13); ab 768 px gibt es den Griff nicht. */
+async function aufklappen(block: Locator) {
+  const griff = block.locator('summary');
+  if (await griff.isVisible()) await griff.click();
+}
+
 test('Fuß: „IGMG-Netzwerk“ mit externen Links (rel, hrefLang), Kinderclub mit Kürzel TR, „Mehr über die IGMG“ und Spenden', async ({
   page,
 }) => {
@@ -57,6 +63,7 @@ test('Fuß: „IGMG-Netzwerk“ mit externen Links (rel, hrefLang), Kinderclub m
   await netz.scrollIntoViewIfNeeded();
   await expect(netz).toBeVisible();
   await expect(netz.getByRole('heading', { level: 2, name: D.netzwerk.titel })).toBeVisible();
+  await aufklappen(netz);
   const extern = netz.locator('a[href^="https://"]');
   await expect(extern).toHaveCount(5);
   for (const link of await extern.all()) {
@@ -82,6 +89,7 @@ test('Fuß auf Englisch: Hasene mit Kürzel DE und hreflang de (Rückfall)', asy
   await page.goto('/en');
   const E = dachverband.en.dachverband;
   const netz = page.getByRole('navigation', { name: E.netzwerk.titel, exact: true });
+  await aufklappen(netz);
   const hasene = netz.getByRole('link', { name: `${E.netzwerk.links.hasene} DE ${E.aufDeutsch}: ${E.externeSeite}` });
   await expect(hasene).toHaveAttribute('hreflang', 'de');
   await expect(hasene).toHaveAttribute('href', 'https://www.hasene.org/de/');

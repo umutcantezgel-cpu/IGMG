@@ -1,0 +1,51 @@
+/*
+ * Kopfzeile der Unterseiten (Welle 13): Ab der vollen Menübreite stehen der Weg (Brotkrumen) und die Gebetszeiten in einer
+ * einzigen Zeile. Das nächste Gebet ist in der Tageslinie gefüllt; Name und Uhrzeit davor stehen deshalb nur noch für
+ * Hilfstechnik da (`leiste-still`), sichtbar bleiben Restzeit und Herkunft der Zeiten.
+ */
+@media (width >= 77.5rem) {
+  .kopfzeile:has(> .leiste-voll) {
+    background: var(--licht-1);
+    border-top: 1px solid color-mix(in oklab, var(--licht-linie) 30%, transparent);
+    & > nav {
+      border: 0;
+    }
+    /* Ein Raster in Inhaltsbreite: links der Weg, rechts die Zeiten */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-inline: max(0px, calc((100% - var(--container-inhalt)) / 2));
+    & .leiste-zeile {
+      grid-template-columns: auto 27rem auto;
+      column-gap: 1.25rem;
+      padding-block: 0.375rem;
+      & > div:first-child {
+        align-items: flex-end;
+        text-align: right;
+        row-gap: 0;
+        /* Reihenfolge fürs Auge: Restzeit, darunter die Herkunft der Zeiten */
+        flex-direction: column-reverse;
+      }
+      & li {
+        padding-block: 0.25rem;
+        row-gap: 0;
+      }
+      & > a {
+        min-width: 3rem;
+        justify-content: center;
+        padding-inline: 0.75rem;
+      }
+    }
+    & .leiste-tag {
+      padding-bottom: 0.375rem;
+    }
+    & .leiste-still {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

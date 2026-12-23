@@ -8,7 +8,8 @@ import { ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 import { cn } from '@/lib/utils';
 import type { UeberUnsInhalt } from '@/lib/validierung/seiteninhalte/ueber-uns';
 import { Bild } from '../Bild';
-import { Bildflaeche, ohneFotoVermerk } from './Bildflaeche';
+import { ohneFotoVermerk } from './Bildflaeche';
+import { Dachlinie, Nachtsterne, Reisebild, Torblick, Torrahmen } from './Reisebilder';
 import { SYMBOL } from './symbole';
 
 type Eintrag = UeberUnsInhalt['zeitleiste'][number];
@@ -44,15 +45,22 @@ function zusammen(titel: string) {
   );
 }
 
-/** Höhe des Bogens je Station (Anteil der größten): vom kleinen Fenster bis zum Tor */
-const HOEHE = { von: 0.46, bis: 0.86 };
+/** Höhe des Bilds je Station (Anteil der größten): vom kleinen Haus bis zum Tor */
+const HOEHE = { von: 0.8, bis: 0.98 };
+
+/** Himmel über einer Station: Zwei Stationen lang ist Nacht, hinter der zweiten dämmert es, am Tor steht das volle Licht */
+type Tageszeit = 'nacht' | 'daemmerung' | 'morgen' | 'tag';
+function himmelUeber(i: number, letzte: number): Tageszeit {
+  if (i === letzte) return 'tag';
+  return letzte < 2 || i === 1 ? 'daemmerung' : i === 0 ? 'nacht' : i === 2 ? 'morgen' : 'tag';
+}
 
 /**
- * „Weg der Gemeinde“ (ADR 0055): eine Arkade, an der man beim Rollen entlanggeht – jede Station ein Bogen auf derselben
- * Bodenlinie, von Station zu Station höher. Die Geschichte „begann im Keller eines Hauses“: Darum liegt die erste Öffnung
- * unter dem Boden, als kleines erleuchtetes Fenster; am Ende steht das offene Tor (Vorbild: Hofarkaden, revak). Fliesen oder
- * Foto füllen die Bögen dazwischen. Ohne Rollsteuerung oder mit reduzierter Bewegung stehen die Stationen untereinander
- * (`haus.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
+ * „Weg der Gemeinde“ (ADR 0055): eine Straße, an der man beim Rollen entlanggeht – jede Station ein gezeichnetes Bild auf
+ * derselben Bodenlinie, von Station zu Station größer, der Himmel darüber geht von der Nacht in den Tag. Die Geschichte
+ * „begann im Keller eines Hauses“: Darum brennt am Anfang nur unter dem Boden Licht; am Ende steht das offene Tor. Hinterlegt
+ * die Gemeinde ein Foto, steht es im Bogen statt der Zeichnung (`Reisebilder`). Ohne Rollsteuerung oder mit reduzierter
+ * Bewegung stehen die Stationen untereinander (`haus.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
  * entfallen; Stationen ohne Titel gibt die Seite nicht herein (`stationsTitel`).
  */
 export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprache: Sprache }) {
@@ -60,7 +68,14 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
   return (
     <div className="arkade" style={{ '--n': eintraege.length } as CSSProperties}>
       <div className="arkade-buehne">
-        <span aria-hidden className="arkade-fern bg-gruen-100" />
+        <span aria-hidden className="arkade-himmel">
+          {eintraege.map((_, i) => (
+            <span key={i} data-himmel={himmelUeber(i, letzte)} className="reise-himmel">
+              {i === 0 && himmelUeber(i, letzte) === 'nacht' ? <Nachtsterne /> : null}
+            </span>
+          ))}
+        </span>
+        <Dachlinie />
         <span aria-hidden className="arkade-boden bg-gruen-950" />
         <ol className="arkade-weg">
           {eintraege.map((e, i) => {
@@ -72,12 +87,17 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
             const ziel = i === letzte;
             const keller = i === 0 && !ziel;
             const jahr = /^\d{4}$/.test(marke.text);
-            const b = ziel ? 1 : keller ? 0.24 : HOEHE.von + ((HOEHE.bis - HOEHE.von) * (i - 1)) / Math.max(1, letzte - 2);
+            const b = ziel ? 0.88 : keller ? HOEHE.von : HOEHE.von + ((HOEHE.bis - HOEHE.von) * i) / Math.max(1, letzte - 1);
+            const himmel = himmelUeber(i, letzte);
+            const dunkel = i < 2 && !ziel;
+            const wievielte = eintraege.slice(0, i).filter((v) => v.symbol === e.symbol).length;
             return (
               <li
                 key={i}
                 data-art={ziel ? 'ziel' : keller ? 'keller' : undefined}
-                className="arkade-joch relative"
+                data-himmel={himmel}
+                data-dunkel={dunkel ? '' : undefined}
+                className={cn('arkade-joch relative', dunkel && 'text-weiss')}
                 style={{ '--b': b.toFixed(3) } as CSSProperties}
               >
                 <div className="arkade-text flex min-w-0 flex-col gap-2 md:gap-3">
@@ -101,30 +121,31 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
                     {ziel ? zusammen(titel.titel) : titel.titel}
                   </h3>
                   {ort.text ? (
-                    <p className="inline-flex items-center gap-2 text-18 text-tinte-2 md:text-20">
+                    <p className={cn('inline-flex items-center gap-2 text-18 md:text-20', dunkel ? 'text-minze' : 'text-tinte-2')}>
                       <MapPin aria-hidden className="size-5 shrink-0" />
                       <Text feld={e.ort} sprache={sprache} platzhalter />
                     </p>
                   ) : null}
                 </div>
                 <div className="arkade-platz relative shrink-0">
-                  <div className="arkade-bogen relative bg-gruen-950 tor-kiel">
-                    {keller ? (
-                      <Kellerfenster />
-                    ) : ziel ? (
-                      <OffenesTor />
-                    ) : e.bild ? (
-                      <Bild
-                        src={e.bild}
-                        alt={ohneFotoVermerk(textMitSprache(e.bildbeschreibung, sprache).text)}
-                        fill
-                        sizes="(min-width: 1024px) 24rem, 60vw"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <Bildflaeche beschriftung={e.bildbeschreibung.de} ton="gruen" className="absolute inset-0 size-full" />
-                    )}
-                  </div>
+                  {ziel ? <Torrahmen /> : null}
+                  {ziel || e.bild ? (
+                    <div className="arkade-bogen relative bg-gruen-950 tor-kiel">
+                      {ziel || !e.bild ? (
+                        <OffenesTor />
+                      ) : (
+                        <Bild
+                          src={e.bild}
+                          alt={ohneFotoVermerk(textMitSprache(e.bildbeschreibung, sprache).text)}
+                          fill
+                          sizes="(min-width: 1024px) 24rem, 60vw"
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <Reisebild symbol={e.symbol} wievielte={wievielte} keller={keller} />
+                  )}
                   {/* Licht fällt über die Schwelle */}
                   {ziel ? <span aria-hidden className="arkade-schein bg-lampe" /> : null}
                 </div>
@@ -145,21 +166,11 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
   );
 }
 
-/** Kellerfenster: warmes Licht hinter einem Gitter aus Stäben */
-function Kellerfenster() {
-  return (
-    <span aria-hidden className="absolute inset-0 block bg-lampe">
-      <svg viewBox="0 0 100 160" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <path d="M25 0V160M50 0V160M75 0V160M0 52H100M0 104H100" fill="none" strokeWidth="5" className="stroke-gruen-950" />
-      </svg>
-    </span>
-  );
-}
-
 /** Offenes Tor: zwei aufgeschlagene Holzflügel, dahinter Licht */
 function OffenesTor() {
   return (
     <span aria-hidden className="absolute inset-0 block bg-lampe">
+      <Torblick />
       {(['links', 'rechts'] as const).map((seite) => (
         <span key={seite} data-seite={seite} className="arkade-fluegel absolute inset-y-0 block w-1/2 bg-gruen-950">
           <Holzfeld id={`arkade-${seite}`} groesse={190} className="size-full" />

@@ -1,6 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { MedienBild, SIZES_AUFMACHER } from '@/components/website/MedienBild';
 import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
@@ -10,6 +9,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import { KategorieMarke } from './KategorieMarke';
+import { NachrichtBild } from './NachrichtBild';
 
 async function angaben(n: NachrichtDaten, sprache: Sprache) {
   const t = await getTranslations('karten');
@@ -52,10 +52,10 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
             className="aspect-16/10 size-full md:aspect-auto md:min-h-130 wand:min-h-170"
           />
         ) : (
-          <Bildplatzhalter
+          <NachrichtBild
             morph="bild"
             beschriftung={a.foto}
-            kennung={n.slug}
+            n={n}
             className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105 md:aspect-auto md:min-h-130 wand:min-h-170"
           />
         )}
@@ -109,7 +109,7 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
           {n.bild ? (
             <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes="100vw" vorladen className="size-full" />
           ) : (
-            <Bildplatzhalter morph="bild" beschriftung={a.foto} kennung={n.slug} className="size-full" />
+            <NachrichtBild kopf morph="bild" beschriftung={a.foto} n={n} className="size-full" />
           )}
         </div>
       </div>
@@ -212,7 +212,7 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
           {n.bild ? (
             <MedienBild bild={n.bild} sprache={sprache} sizes="(min-width: 768px) 168px, 72px" className="size-full" />
           ) : (
-            <Bildplatzhalter beschriftung={a.foto} kennung={n.slug} className="size-full" />
+            <NachrichtBild beschriftung={a.foto} n={n} className="size-full" />
           )}
         </div>
       </div>
@@ -265,7 +265,7 @@ export async function Nachrichtenwand({
                 {n.bild ? (
                   <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className={bildform} />
                 ) : (
-                  <Bildplatzhalter morph="bild" beschriftung={a.foto} kennung={n.slug} className={bildform} />
+                  <NachrichtBild morph="bild" beschriftung={a.foto} n={n} className={bildform} />
                 )}
               </div>
             </div>

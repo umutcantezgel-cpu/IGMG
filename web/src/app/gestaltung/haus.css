@@ -512,11 +512,91 @@
   }
 }
 .arkade-boden,
+.arkade-himmel,
 .arkade-fern {
   display: none;
 }
 .arkade-marke {
   color: var(--text-color-gruen-800);
+  .arkade-joch[data-dunkel] & {
+    color: var(--color-gold);
+  }
+}
+/* Der Himmel über dem Weg: jedes Stück beginnt mit der Farbe, mit der das vorige aufhört */
+.reise-himmel,
+.arkade-joch {
+  --von: var(--himmel-tag);
+  --bis: var(--himmel-tag);
+  &[data-himmel='nacht'] {
+    --von: var(--tag-gruen-950);
+    --bis: var(--tag-gruen-950);
+  }
+  &[data-himmel='daemmerung'] {
+    --von: var(--tag-gruen-950);
+    --bis: var(--daemmerung);
+  }
+  &[data-himmel='morgen'] {
+    --von: var(--daemmerung);
+    --bis: var(--himmel-tag);
+  }
+}
+.arkade {
+  --daemmerung: var(--color-lampe);
+  --himmel-tag: var(--color-gruen-50);
+  --daecher: color-mix(in oklab, var(--color-gruen-700) 34%, transparent);
+  /* Nachtfassung: Der Tag bricht an, blendet aber nicht */
+  html[data-nacht] & {
+    --daemmerung: var(--color-gruen-700);
+    --himmel-tag: var(--color-salbei);
+    --daecher: color-mix(in oklab, var(--color-gruen-950) 45%, transparent);
+  }
+}
+.reise-himmel {
+  flex: none;
+  width: var(--joch);
+  background: linear-gradient(in oklab to right, var(--von) 45%, var(--bis));
+  &[data-himmel='morgen'] {
+    background: linear-gradient(in oklab to right, var(--von), var(--bis) 60%);
+  }
+  &[data-himmel='daemmerung'] {
+    background: linear-gradient(
+      in oklab to right,
+      var(--von) 34%,
+      var(--color-gruen-700) 58%,
+      color-mix(in oklab, var(--daemmerung), var(--color-minze)) 82%,
+      var(--bis)
+    );
+  }
+  &:last-child {
+    width: 100vw;
+  }
+}
+.arkade-joch[data-dunkel] {
+  background: var(--tag-gruen-950);
+}
+/* Bild einer Station: steht mit der Unterkante auf dem Boden */
+.reise-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arkade-platz:has(> .reise-bild) {
+  width: min(100%, var(--b) * var(--hoch));
+}
+/* Der Rahmen des Tors ist breiter als seine Öffnung */
+.arkade-joch[data-art='ziel'] .arkade-platz {
+  margin-inline: calc(0.2 * var(--b) * var(--hoch));
+}
+.reise-torrahmen {
+  position: absolute;
+  bottom: 0;
+  left: -26.47%;
+  width: 152.94%;
+  max-width: none;
+  height: calc(1.18 * var(--b) * var(--hoch));
+}
+.reise-licht {
+  fill: var(--color-lampe);
 }
 .arkade-weg {
   display: flex;
@@ -566,12 +646,12 @@
     .arkade {
       --hoch: 66svh;
       --boden: 27svh;
-      --joch: clamp(42rem, 54vw, 64rem);
-      height: calc(100svh + (var(--n) - 1) * var(--joch));
+      --joch: max(46rem, 64vw, 66svh + 26rem);
+      height: calc(100svh + (var(--n) - 1) * var(--joch) * 0.82);
       /* Ohne Angabe zählt der Rollabstand der Telefonleiste mit, und der Weg endet vor dem Ziel */
       view-timeline: --arkade block 0px;
       @media (width < 48rem) {
-        --hoch: 50svh;
+        --hoch: min(44svh, 78vw);
         --boden: 30svh;
         --joch: 88vw;
       }
@@ -594,20 +674,29 @@
       height: var(--boden);
       border-top: 0.375rem solid var(--color-gold);
     }
-    /* Ferne Bogenreihe: zieht langsamer vorbei als die Stationen */
+    .arkade-himmel {
+      position: absolute;
+      inset: 0 auto var(--boden) 0;
+      display: flex;
+      animation: haus-arkade linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    /* Dächer in der Ferne: ziehen langsamer vorbei als die Stationen */
     .arkade-fern {
       position: absolute;
       bottom: var(--boden);
       left: 0;
       display: block;
       width: 190vw;
-      height: 58svh;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 560' width='260' height='560'%3E%3Cpath fill-rule='evenodd' d='M0 0H260V560H232V244C232 176 184 130 130 88C76 130 28 176 28 244V560H0zM0 14V20H260V14z'/%3E%3C/svg%3E")
-        repeat-x left bottom / auto 100%;
-      opacity: 0.55;
+      height: 190px;
+      fill: var(--daecher);
       animation: haus-fern linear both;
       animation-timeline: --arkade;
       animation-range: contain 0% contain 100%;
+    }
+    .arkade-joch[data-dunkel] {
+      background: none;
     }
     .arkade-weg {
       position: relative;
@@ -625,7 +714,7 @@
       gap: clamp(1.5rem, 3vw, 3.5rem);
       padding: 0 0 calc(var(--boden) - 0.375rem) max(1rem, 4vw);
       border: 0;
-      @media (width < 48rem) {
+      @media (width < 64rem) {
         flex-direction: column;
         align-items: flex-start;
         justify-content: flex-end;
@@ -635,7 +724,7 @@
       width: 100vw;
       justify-content: center;
       @media (width < 48rem) {
-        --hoch: 42svh;
+        --hoch: 38svh;
         align-items: center;
         justify-content: flex-end;
         padding-inline: 1rem;
@@ -649,15 +738,15 @@
       }
     }
     .arkade-text {
-      max-width: 54%;
-      padding-bottom: 4.5rem;
-      @media (width < 48rem) {
+      flex: 0 1 21rem;
+      max-width: 40%;
+      /* über den Dächern in der Ferne */
+      padding-bottom: 11rem;
+      @media (width < 64rem) {
+        flex: none;
         max-width: 92%;
         padding-bottom: 0.5rem;
       }
-    }
-    .arkade-joch[data-art='keller'] .arkade-text {
-      padding-bottom: 4.5rem;
     }
     /* Das Jahr liegt im Boden, darunter die Leiste des Telefons */
     .arkade-marke {
@@ -679,12 +768,20 @@
         padding-bottom: 0;
       }
     }
-    /* Die erste Öffnung liegt im Keller, unter der Bodenlinie */
+    /* Der Keller liegt unter der Bodenlinie */
+    .arkade-joch[data-art='keller'] .reise-bild {
+      margin-bottom: -37.5%;
+    }
     .arkade-joch[data-art='keller'] .arkade-platz {
-      margin-bottom: calc(-1 * var(--b) * var(--hoch) - 3.5svh);
-      @media (width < 48rem) {
-        --b: 0.3 !important;
-        margin-left: 58%;
+      @media (width < 64rem) {
+        width: min(72%, var(--b) * var(--hoch));
+        margin-left: auto;
+      }
+    }
+    /* Der Rahmen des Tors steht über den Bogen hinaus: Platz für die Schrift darüber */
+    .arkade-joch[data-art='ziel'] .arkade-platz {
+      @media (width < 64rem) {
+        padding-top: calc(0.2 * var(--b) * var(--hoch));
       }
     }
     .arkade-stern {
@@ -693,6 +790,11 @@
       bottom: var(--boden);
       display: flex;
       translate: 0 50%;
+      .arkade-joch[data-art='ziel'] & {
+        @media (width < 48rem) {
+          display: none;
+        }
+      }
     }
     .arkade-schein {
       position: absolute;
@@ -780,171 +882,6 @@
   }
 }
 
-/*
- * Spendenstein: Kalkstein aus Papier und Gold gemischt, links hell, rechts im Schatten. Grundform: Mulde gefüllt, Muster und
- * Rinnen golden. Mit Rollsteuerung fallen die Gaben hinein, und das Gold läuft durch Stein und Boden.
- */
-.stein {
-  --kalk: color-mix(in oklab, var(--color-papier) 82%, var(--color-gold));
-}
-.stein-seite {
-  fill: var(--kalk);
-}
-.stein-seite[data-seite='0'] {
-  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
-}
-.stein-seite[data-seite='2'] {
-  fill: color-mix(in oklab, var(--kalk) 80%, var(--color-gold-tief));
-}
-.stein-kante {
-  fill: var(--color-weiss);
-}
-.stein-tief {
-  fill: color-mix(in oklab, var(--kalk) 84%, var(--color-gold-tief));
-}
-.stein-rille {
-  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
-}
-.stein-gabe {
-  display: none;
-}
-.stein-rinne::before,
-.stein-ziel::before,
-.stein-ziel::after {
-  position: absolute;
-  background: var(--color-gold);
-  content: '';
-}
-/* Mitte der rechten Spalte (5 von 12 Teilen, Spaltenabstand 4 rem) bis zur Oberkante der Rinne */
-.stein-lauf {
-  position: absolute;
-  top: 0;
-  right: calc(2rem + (100% - 8rem) * 5 / 24 - 0.1875rem);
-  bottom: calc(var(--spacing-abschnitt) + 7.8rem);
-  width: 0.375rem;
-  transform-origin: top;
-}
-/* Telefon: eine Rinne senkrecht mit vier Sternen; breit: waagerecht vom Fuß des Steins, vier Arme hinab */
-.stein-rinne::before {
-  inset-block: 0.5rem 1.25rem;
-  inset-inline-start: 0.6875rem;
-  width: 0.375rem;
-  transform-origin: top;
-}
-.stein-ziel::after {
-  top: 0.35em;
-  left: -2.5rem;
-  width: 1.75rem;
-  height: 1.75rem;
-  clip-path: polygon(
-    50% 0,
-    63% 19%,
-    85% 15%,
-    81% 37%,
-    100% 50%,
-    81% 63%,
-    85% 85%,
-    63% 81%,
-    50% 100%,
-    37% 81%,
-    15% 85%,
-    19% 63%,
-    0 50%,
-    19% 37%,
-    15% 15%,
-    37% 19%
-  );
-}
-@media (width >= 64rem) {
-  .stein-rinne::before {
-    inset: 0 calc((100% - 4rem) * 5 / 24 - 0.1875rem) auto 0;
-    width: auto;
-    height: 0.375rem;
-    transform-origin: right;
-  }
-  .stein-ziel::before {
-    top: -5rem;
-    left: 0.6875rem;
-    width: 0.375rem;
-    height: 3.5rem;
-    transform-origin: top;
-  }
-  .stein-ziel::after {
-    top: -2.25rem;
-    left: 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: contain)) {
-    .stein {
-      timeline-scope: --stein, --rinne;
-    }
-    .stein-bild {
-      view-timeline: --stein block 0px;
-    }
-    .stein-rinne {
-      view-timeline: --rinne block 0px;
-    }
-    .stein-gabe {
-      display: block;
-      animation: haus-gabe linear both;
-      animation-timeline: --stein;
-      animation-range: cover calc(22% + var(--i) * 7%) cover calc(36% + var(--i) * 7%);
-    }
-    .stein-licht {
-      animation: haus-auf linear both;
-      animation-timeline: --stein;
-      animation-range: cover 34% cover 48%;
-    }
-    .stein-gold {
-      animation: haus-fuellt linear both;
-      animation-timeline: --stein;
-      animation-range: cover 38% cover 60%;
-    }
-    .stein-lauf {
-      animation: haus-linie linear both;
-      animation-timeline: view();
-      animation-range: cover 22% cover 46%;
-    }
-    .stein-rinne::before,
-    .stein-ziel::before {
-      animation: haus-linie linear both;
-      animation-timeline: --rinne;
-      animation-range: entry 60% cover 40%;
-    }
-    .stein-ziel::after {
-      animation: haus-stern linear both;
-      animation-timeline: --rinne;
-      animation-range: cover calc(24% + var(--i) * 5%) cover calc(32% + var(--i) * 5%);
-    }
-    @media (width >= 64rem) {
-      .stein-rinne::before {
-        animation-name: haus-strom;
-        animation-range: cover 14% cover 26%;
-      }
-      .stein-ziel::before {
-        animation-range: cover 24% cover 33%;
-      }
-      .stein-ziel::after {
-        animation-range: cover 31% cover 38%;
-      }
-    }
-  }
-}
-@keyframes haus-gabe {
-  from {
-    opacity: 0;
-    translate: 0 -16rem;
-  }
-  20%,
-  85% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    translate: 0 0.25rem;
-  }
-}
 @keyframes haus-auf {
   from {
     opacity: 0;
@@ -956,11 +893,6 @@
   }
   to {
     clip-path: inset(0);
-  }
-}
-@keyframes haus-stern {
-  from {
-    transform: scale(0) rotate(-45deg);
   }
 }
 @keyframes haus-strom {
