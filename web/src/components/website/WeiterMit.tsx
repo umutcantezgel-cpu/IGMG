@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { Hausfluegel } from '@/components/konto/Tuerszene';
 import { funktionAn } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 import { baueMenues, type Bereich } from './navigation';
@@ -21,7 +22,8 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
 /**
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
  * endet eine Bereichsseite mit dem Titel der nächsten im selben Bereich – die ganze Fläche ist ein Link, daneben die
- * Fliese der Zielseite, darüber eine helle Fuge zur Fläche davor. Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * Fliese der Zielseite mit einer Tür darin, darüber eine helle Fuge zur Fläche davor. Die Tür geht beim Heranrollen auf, und
+ * der Klick führt hindurch (`data-tor`, `tor.css`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
  */
 export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich; seite: string; sprache: Locale }) {
   const glasur = GLASUR[bereich];
@@ -48,7 +50,11 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
         <div className="flex flex-col justify-center gap-2 px-4 pt-8 pb-12 max-md:order-2 md:gap-3 md:px-8 md:py-20">
           <p className="text-20 font-bold">{t('titel')}</p>
           <p className="font-display text-display-1 font-bold tracking-titel text-balance">
-            <NextLink href={ziel.href} className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss">
+            <NextLink
+              href={ziel.href}
+              data-tor=""
+              className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss"
+            >
               <Titeltext>{ziel.label}</Titeltext>
             </NextLink>
           </p>
@@ -61,13 +67,26 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
           </p>
         </div>
         {/* Telefon: die Fliese zuerst und als großer Ausschnitt, der Titel darunter auf der Glasur */}
-        <div aria-hidden className="relative max-md:h-60 max-md:overflow-clip">
+        <div aria-hidden className="weiter-wand relative max-md:h-80 max-md:overflow-clip">
           <div className="absolute inset-0 gleitet-herein max-md:-inset-x-1/4 max-md:-inset-y-1/5 md:-right-[50vw]">
             <Fliese
               kennung={ziel.schluessel}
               ton={glasur.ton}
               className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105"
             />
+          </div>
+          <div data-tuer="" data-taglicht="" className="weiter-tor">
+            <span className="weiter-stein bogenform" />
+            <div className="weiter-tuer bogenform">
+              <div className="haustuer-flucht">
+                <span className="bogenform" />
+                <span className="bogenform" />
+                <span className="bogenform" />
+                <span className="sternform" />
+              </div>
+              <Hausfluegel seite="links" id="weiter" />
+              <Hausfluegel seite="rechts" id="weiter" />
+            </div>
           </div>
         </div>
       </div>

@@ -180,7 +180,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-zettel',
       'haus-perle',
     ],
-    'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf', 'tor-naeher', 'tor-waechst', 'tor-kommt'],
+    'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
+    'tor.css': ['tor-oeffnet', 'tor-naeher', 'tor-waechst', 'tor-kommt'],
     'werkstatt.css': [
       'lupe-wandert',
       'schale-dreht',

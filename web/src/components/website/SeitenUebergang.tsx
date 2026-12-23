@@ -82,21 +82,22 @@ function benenneKarte(link: Element): HTMLElement[] {
 }
 
 /**
- * Der Weg durch eine Tür (`data-tor`, `start.css`): Lage der Tür im Fenster und das Stück der neuen Seite, das zuerst darin
- * steht (Kennung in `data-tor`). Höhen der beiden Schnappschüsse zählen ab der Oberkante ihrer Seite.
+ * Der Weg durch eine Tür (`data-tor`, `tor.css`): Lage der Tür im Fenster und das Stück der neuen Seite, das zuerst darin
+ * steht – das Element zum Auswahlausdruck in `data-tor`, sonst der Anfang der Seite.
  */
-function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, kennung: string | undefined, altOben: number, neuOben: number) {
+function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefined) {
   const x = tor.left + tor.width / 2;
   const y = tor.top + tor.height / 2;
-  const innen = (kennung && sichtbareSeite()?.querySelector(`[id="${kennung}"]`)?.getBoundingClientRect()) || tor;
+  // Ohne Ziel: die obere linke Ecke des Fensters (dort steht der Titel), so groß, wie die Form der Tür es zulässt
+  const passt = Math.min(document.documentElement.clientWidth / tor.width, innerHeight / tor.height);
+  const innen =
+    (wahl && sichtbareSeite()?.querySelector(wahl)?.getBoundingClientRect()) || new DOMRect(0, 0, tor.width * passt, tor.height * passt);
   const werte = {
     '--tor-x': x,
+    '--tor-y': y,
     '--tor-b': tor.width,
-    '--tor-alt': y - altOben,
     '--tor-innen-x': innen.left + innen.width / 2,
-    '--tor-innen-y': innen.top + innen.height / 2 - neuOben,
-    '--tor-weg-x': x - (innen.left + innen.width / 2),
-    '--tor-weg-y': y - (innen.top + innen.height / 2),
+    '--tor-innen-y': innen.top + innen.height / 2,
   };
   for (const [name, wert] of Object.entries(werte)) stil.setProperty(name, `${Math.round(wert)}px`);
   stil.setProperty('--tor-klein', Math.min(1, tor.height / innen.height).toFixed(3));
@@ -113,7 +114,7 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, kennung: string | und
  * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Der Inhalt
  * blendet dann erst nach `dauer-wechsel` ein, Titel und Bild kommen zuerst an (K-007, B-05; gesamt 640 ms, C3, H-F08).
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
- * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`start.css`).
+ * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`tor.css`).
  * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
  * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten.
  */
@@ -138,7 +139,8 @@ export function SeitenUebergang() {
       // B-26: tiefer und seitlich → Fliesenkante von oben, höher → von unten; der Kopf steht
       document.documentElement.dataset.richtung = richtungZwischen(location.pathname, url.pathname);
       // Durch die Tür (`data-tor` am Verweis, ADR 0055): Die neue Seite wächst aus dem Türbogen, die alte kommt näher
-      const tor = link.dataset.tor === undefined ? null : link.getBoundingClientRect();
+      const tuer = link.closest('[data-weiter]')?.querySelector('[data-tuer]') ?? link;
+      const tor = link.dataset.tor === undefined ? null : tuer.getBoundingClientRect();
       if (tor) {
         document.documentElement.dataset.uebergang = 'tor';
       } else if (markiert.length) {
@@ -155,7 +157,7 @@ export function SeitenUebergang() {
         const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
         const stil = document.documentElement.style;
         stil.setProperty('--seite-versatz', `${Math.round(altOben - neuOben)}px`);
-        if (tor) setzeTor(stil, tor, link.dataset.tor, altOben, neuOben);
+        if (tor) setzeTor(stil, tor, link.dataset.tor);
       });
       letzter = uebergang;
       // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)

@@ -1,0 +1,148 @@
+/*
+ * Türen, durch die man weitergeht (ADR 0055): „Weiter mit“ am Ende jeder Bereichsseite (`WeiterMit`) und der Seitenwechsel durch
+ * den Türbogen (`SeitenUebergang`, `data-tor`). Die Flügel sind dieselben wie an der Haustür (`bereich.css`).
+ */
+.weiter-wand {
+  container-type: size;
+}
+/* Kielbogen aus Stein in der Fliesenwand. Einen Spalt offen; beim Heranrollen weiter, unter dem Zeiger ganz */
+.weiter-tor {
+  --auf: 0.4;
+  --e: 1cqh;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  inline-size: calc(var(--e) * 62);
+  block-size: calc(var(--e) * 84);
+  translate: -50% 0;
+  @media (width >= 48rem) {
+    left: 54%;
+  }
+}
+.weiter-stein {
+  position: absolute;
+  inset: calc(var(--e) * -7) calc(var(--e) * -6) 0;
+  background: linear-gradient(var(--color-weiss), var(--color-sand));
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--e) * 3) calc(var(--e) * 2.6) 0;
+    background: var(--color-gold);
+    mask: inherit;
+  }
+  &::after {
+    inset: calc(var(--e) * 3.8) calc(var(--e) * 3.2) 0;
+    background: linear-gradient(var(--color-weiss), var(--color-sand));
+  }
+}
+.weiter-tuer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-gold);
+  perspective: calc(var(--e) * 190);
+  & .haustuer-fluegel {
+    gap: calc(var(--e) * 1.8);
+    padding: calc(var(--e) * 1.8);
+  }
+  & .haustuer-feld {
+    outline-width: 2px;
+  }
+  & .haustuer-klopfer {
+    inline-size: calc(var(--e) * 7);
+  }
+  & [data-seite='links'] > .haustuer-klopfer {
+    right: calc(var(--e) * 2.4);
+  }
+  & [data-seite='rechts'] > .haustuer-klopfer {
+    left: calc(var(--e) * 2.4);
+  }
+  & .haustuer-ring {
+    border-width: calc(var(--e) * 0.8);
+  }
+}
+[data-weiter]:is(:hover, :focus-within) .weiter-tor {
+  --auf: 1 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weiter-tor {
+    transition: --auf var(--dauer-moment) var(--ease-eintritt);
+  }
+  @supports (animation-timeline: view()) {
+    .weiter-tor {
+      animation: tor-oeffnet linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 60%;
+    }
+  }
+}
+@keyframes tor-oeffnet {
+  from {
+    --auf: 0;
+  }
+  to {
+    --auf: 0.62;
+  }
+}
+
+/*
+ * Durch die Tür (SeitenUebergang, `data-tor`): Das ganze Fenster ist ein Bild. Das alte kommt auf die Tür zu näher, das neue
+ * wächst aus dem Türbogen, bis er das Fenster füllt. Zuerst steht das Ziel klein in der Tür (`--tor-schub: 1`; auf der
+ * Startseite die Gebetsnische, sonst der Anfang der Seite), dann gleitet es an seinen Platz. Die Maske rechnet Weg und Größe des
+ * Bildes wieder heraus, damit der Bogen in der Tür bleibt.
+ */
+@property --tor-schub {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+html[data-uebergang='tor'] body * {
+  view-transition-name: none !important;
+}
+html[data-uebergang='tor']::view-transition-old(root) {
+  animation: tor-naeher var(--dauer-moment) var(--ease-austritt) both;
+  mix-blend-mode: normal;
+  transform-origin: var(--tor-x) var(--tor-y);
+}
+html[data-uebergang='tor']::view-transition-new(root) {
+  --massstab: calc(1 - var(--tor-schub) * (1 - var(--tor-klein)));
+  --bogen: calc(var(--wisch) / var(--massstab));
+  --weg: calc((1 - var(--tor-schub)) / var(--massstab));
+  animation:
+    tor-waechst var(--dauer-moment) var(--ease-austritt) both,
+    tor-kommt var(--dauer-moment) linear both;
+  mix-blend-mode: normal;
+  transform-origin: var(--tor-innen-x) var(--tor-innen-y);
+  translate: calc((var(--tor-x) - var(--tor-innen-x)) * var(--tor-schub)) calc((var(--tor-y) - var(--tor-innen-y)) * var(--tor-schub));
+  scale: var(--massstab);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E");
+  mask-size: var(--bogen) calc(var(--bogen) * 1.35);
+  mask-position: calc(var(--tor-innen-x) + (var(--tor-x) - var(--tor-innen-x)) * var(--weg) - var(--bogen) / 2)
+    calc(var(--tor-innen-y) + (var(--tor-y) - var(--tor-innen-y)) * var(--weg) - var(--bogen) * 0.675);
+  mask-repeat: no-repeat;
+}
+@keyframes tor-naeher {
+  to {
+    scale: 3;
+  }
+}
+@keyframes tor-waechst {
+  from {
+    --wisch: var(--tor-b, 10rem);
+  }
+  to {
+    --wisch: max(260vw, 300vh);
+  }
+}
+@keyframes tor-kommt {
+  0%,
+  15% {
+    --tor-schub: 1;
+    animation-timing-function: var(--ease-standard);
+  }
+  75%,
+  to {
+    --tor-schub: 0;
+  }
+}

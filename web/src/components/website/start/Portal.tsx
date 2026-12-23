@@ -135,7 +135,7 @@ export async function Portal() {
       <span aria-hidden className="portal-schein" />
       <Link
         href={{ pathname: '/moschee-entdecken', hash: 'innen' }}
-        data-tor="raum-mihrab"
+        data-tor="#raum-mihrab"
         aria-label={t('titel')}
         className="portal-weg"
       />
