@@ -14,6 +14,7 @@ import {
 import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { type Vorlage, type Zustand } from '@/lib/druckwerkstatt/angaben';
+import type { Mittevorschlag } from '@/lib/druckwerkstatt/faltblatt';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { cn } from '@/lib/utils';
 import { type Absender, BRIEF_SEITEN, briefbogenSeiten, Briefmass, type BriefTexte } from './Briefbogen';
@@ -31,6 +32,9 @@ import {
   UmschlagEingaben,
   UrkundeEingaben,
 } from './Eingaben';
+import { faltblattSeiten } from './faltblatt/Faltblatt';
+import { FaltblattEingaben } from './faltblatt/FaltblattEingaben';
+import { type FaltSeite, Faltvorschau, STAND } from './faltblatt/Faltvorschau';
 import { KNOPF } from './Felder';
 import { girlandeSeiten } from './Girlande';
 import { laterneSeiten } from './Laterne';
@@ -67,6 +71,7 @@ export function Druckwerkstatt({
   absender,
   website,
   gruppe,
+  faltmitte,
   texte: t,
 }: {
   vorlage: Vorlage;
@@ -75,6 +80,8 @@ export function Druckwerkstatt({
   website: string;
   /** Unterrichtsgruppe, deren Namen schon in den Feldern stehen */
   gruppe: { id: string; name: string } | null;
+  /** Angebote, Kurse und Termine aus der Datenbank für die Mitte des Faltblatts */
+  faltmitte: readonly Mittevorschlag[];
   texte: Texte;
 }) {
   const [vorlage, setVorlage] = useState(anfang);
@@ -107,6 +114,8 @@ export function Druckwerkstatt({
   const seiten = useMemo((): ReactElement<{ lage?: Lage }>[] => {
     const s = spaeter;
     switch (zeigt) {
+      case 'faltblatt':
+        return faltblattSeiten(s.faltblatt, website, t.faltblatt);
       case 'tuerschild':
         return tuerschildSeiten(s.tuerschild, t.leer.tuerschild);
       case 'namensschild':
@@ -158,6 +167,17 @@ export function Druckwerkstatt({
     setBlatt(schilder.format === 'a4' ? n : Math.floor(n / 2));
   };
 
+  // Faltblatt: Wer eine Seite bearbeitet, sieht sie auch – die Vorschau klappt dorthin
+  const [faltSeite, setFaltSeite] = useState<FaltSeite>('titel');
+  const [faltstand, setFaltstand] = useState(STAND.titel);
+  const [flach, setFlach] = useState(false);
+  const waehleFaltSeite = (s: FaltSeite) => {
+    setFaltSeite(s);
+    setFaltstand(STAND[s]);
+    setBlatt(s === 'links' || s === 'mitte' || s === 'rechts' ? 1 : 0);
+  };
+  const gefaltet = zeigt === 'faltblatt' && !flach;
+
   return (
     <div className="flex flex-col gap-8">
       <Musterwand aktuell={vorlage} waehle={waehle} angetippt={zurWerkbank} texte={t} absender={absender} start={muster} />
@@ -176,6 +196,16 @@ export function Druckwerkstatt({
               </p>
             ) : null}
           </div>
+          {vorlage === 'faltblatt' ? (
+            <FaltblattEingaben
+              a={alle.faltblatt}
+              setze={setze('faltblatt')}
+              seite={faltSeite}
+              setSeite={waehleFaltSeite}
+              vorschlaege={faltmitte}
+              t={t}
+            />
+          ) : null}
           {vorlage === 'tuerschild' ? (
             <TuerschildEingaben a={alle.tuerschild} setze={setze('tuerschild')} t={t} nr={schildNr} setNr={waehleSchild} />
           ) : null}
@@ -203,7 +233,25 @@ export function Druckwerkstatt({
 
         <div className="dw-bank">
           <Gitter art="acht" groesse={130} winkel={67.5} strich={1.5} className="dw-bank-gitter" />
-          <div className="dw-stapel" data-mehr={seiten.length > 1 || undefined} style={{ '--v': mass.b / mass.h } as CSSProperties}>
+          {zeigt === 'faltblatt' ? (
+            <div role="radiogroup" data-taglicht aria-label={t.faltblatt.ansicht} className="flex justify-center gap-6 text-weiss">
+              {([false, true] as const).map((f) => (
+                <label key={String(f)} className={ANSICHT}>
+                  <input type="radio" name="faltansicht" checked={flach === f} onChange={() => setFlach(f)} className="sr-only" />
+                  {t.faltblatt.ansichten[f ? 'bogen' : 'modell']}
+                </label>
+              ))}
+            </div>
+          ) : null}
+          {gefaltet ? (
+            <Faltvorschau a={spaeter.faltblatt} website={website} stand={faltstand} setStand={setFaltstand} texte={t.faltblatt} />
+          ) : null}
+          <div
+            className="dw-stapel"
+            data-mehr={(seiten.length > 1 && zeigt !== 'faltblatt') || undefined}
+            data-verborgen={gefaltet || undefined}
+            style={{ '--v': mass.b / mass.h } as CSSProperties}
+          >
             <div
               role="img"
               aria-label={setzeEin(t.vorschau, { vorlage: t.vorlagen[zeigt], nr: nr + 1, anzahl: seiten.length })}
@@ -217,13 +265,13 @@ export function Druckwerkstatt({
               ))}
             </div>
           </div>
-          {seiten.length > 1 ? (
+          {seiten.length > 1 && !gefaltet ? (
             <div className="flex items-center justify-center gap-3 text-weiss">
               <button type="button" aria-label={t.blattZurueck} disabled={nr === 0} onClick={() => setBlatt(nr - 1)} className={BLAETTERN}>
                 <ChevronLeft aria-hidden className="size-6" />
               </button>
               <p aria-live="polite" className="min-w-32 text-center zeit text-18 font-bold">
-                {setzeEin(t.blattVon, { nr: nr + 1, anzahl: seiten.length })}
+                {zeigt === 'faltblatt' ? t.faltblatt.druckseiten[nr] : setzeEin(t.blattVon, { nr: nr + 1, anzahl: seiten.length })}
               </p>
               <button
                 type="button"
@@ -249,12 +297,16 @@ export function Druckwerkstatt({
           <Printer aria-hidden className="size-5" />
           {t.drucken}
         </button>
-        <p className="font-display text-20 font-bold">{mehrzahl(t.blaetter, seiten.length)}</p>
+        <p className="font-display text-20 font-bold">
+          {zeigt === 'faltblatt' ? t.faltblatt.umfang[spaeter.faltblatt.papier] : mehrzahl(t.blaetter, seiten.length)}
+        </p>
         <p className="text-16 text-tinte-2 max-md:basis-full max-md:leading-snug">{t.massstab}</p>
       </SpeicherBalken>
     </div>
   );
 }
 
+const ANSICHT =
+  'relative flex min-h-12 cursor-pointer items-end border-b-6 border-gruen-700 pb-1.5 text-18 font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:border-gruen-100 has-checked:border-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2';
 const BLAETTERN =
   'grid size-12 druck cursor-pointer place-items-center rounded-pill border-2 border-weiss outline-weiss transition-colors duration-(--dauer-rueckmeldung) enabled:hover:bg-weiss enabled:hover:text-tinte disabled:cursor-default disabled:opacity-40';

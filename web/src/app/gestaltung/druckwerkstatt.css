@@ -617,6 +617,293 @@
   stroke-width: 0.35;
 }
 
+/* ---------- Faltblatt: sechs Seiten auf einem Blatt, `faltblatt/Faltblatt.tsx` ---------- */
+.dw-falt {
+  overflow: clip;
+  &[data-beschnitt] {
+    overflow: visible;
+    clip-path: inset(calc(var(--e) * -3));
+  }
+}
+.dw-falt-blatt {
+  clip-path: inset(calc(var(--e) * -3) 0);
+  &[data-rand='links'] {
+    clip-path: inset(calc(var(--e) * -3) 0 calc(var(--e) * -3) calc(var(--e) * -3));
+  }
+  &[data-rand='rechts'] {
+    clip-path: inset(calc(var(--e) * -3) calc(var(--e) * -3) calc(var(--e) * -3) 0);
+  }
+}
+.dw-falt-seite {
+  position: absolute;
+  inset: calc(var(--e) * -3);
+  background: var(--grund);
+  color: var(--schrift);
+  /* Der Satz rechnet ab der Blattkante, die Farbe reicht 3 mm darüber hinaus */
+  & > * {
+    translate: calc(var(--e) * 3) calc(var(--e) * 3);
+  }
+}
+.dw-falt-stufen {
+  background: linear-gradient(
+    var(--color-gold) 0 calc(var(--e) * 0.5),
+    var(--color-weiss) 0 calc(var(--e) * 4),
+    var(--color-gold) 0 calc(var(--e) * 4.5),
+    var(--color-sand) 0
+  );
+}
+.dw-falt-zweit {
+  color: var(--akzent);
+  .dw-falt-titel > & {
+    color: var(--akzent-gross);
+  }
+}
+.dw-falt-titel {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  & > p + p {
+    margin-block-start: calc(var(--e) * 2.5);
+  }
+}
+.dw-falt-kopf {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  & > :first-child {
+    font-weight: 800;
+  }
+}
+.dw-falt-spalte {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  color: var(--schrift);
+  line-height: 1.3;
+}
+.dw-falt-bilder {
+  display: grid;
+  gap: calc(var(--e) * 4.5);
+  margin-block: auto;
+  & > li {
+    display: grid;
+    grid-template-columns: calc(var(--e) * 26) minmax(0, 1fr);
+    gap: calc(var(--e) * 6);
+    align-items: center;
+  }
+  & svg {
+    display: block;
+    inline-size: 100%;
+  }
+  & p + p {
+    margin-block-start: 0.4em;
+  }
+  & p,
+  & + .dw-falt-schluss > p {
+    text-wrap: pretty;
+  }
+}
+.dw-falt-schluss {
+  font-weight: 700;
+  & > p + p {
+    margin-block-start: 0.4em;
+  }
+}
+.dw-falt-absender {
+  justify-content: space-between;
+}
+.dw-falt-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.dw-falt-haus {
+  font-family: var(--font-display);
+  font-size: calc(var(--e) * 5.4);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.dw-falt-qr {
+  display: grid;
+  grid-template-columns: calc(var(--e) * 46);
+  gap: calc(var(--e) * 2.5);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dw-falt-anschrift {
+  margin-block-start: calc(var(--e) * 3);
+  font-size: calc(var(--e) * 4.6);
+  line-height: 1.3;
+}
+.dw-falt-code {
+  display: block;
+  inline-size: 100%;
+  background: var(--color-weiss);
+  fill: var(--color-tinte);
+}
+.dw-falt-fliess {
+  margin-block-start: calc(var(--e) * 4);
+  text-wrap: pretty;
+  & > p + p {
+    margin-block-start: 0.6em;
+  }
+}
+.dw-falt-klein {
+  margin-block-start: auto;
+  font-size: calc(var(--e) * 2.9);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.dw-falt-punkte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block-start: calc(var(--e) * 4);
+  &[data-wenige] {
+    justify-content: start;
+    gap: 1.1em;
+  }
+  & strong,
+  & small {
+    display: block;
+    line-height: 1.15;
+  }
+  & small {
+    font-size: 0.72em;
+    line-height: 1.25;
+  }
+  & .dw-falt-zweit {
+    font-size: 0.88em;
+  }
+}
+.dw-falt-weg {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block-start: calc(var(--e) * 4);
+  & > .dw-falt-adresse {
+    font-size: 1.1em;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: pre-line;
+  }
+  & > dl > div {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) auto;
+    gap: calc(var(--e) * 3);
+    padding-block: 0.22em;
+    overflow-wrap: break-word;
+    line-height: 1.25;
+    & > dd {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+}
+.dw-falt-marken {
+  stroke: var(--color-tinte);
+  stroke-width: 0.15;
+}
+.dw-falt-markentext {
+  font-size: calc(var(--e) * 2.4);
+  white-space: nowrap;
+}
+.dw-falt-hilfe {
+  border-inline-start: calc(var(--mm) * 0.4) dashed var(--color-weiss);
+  background: var(--color-tinte);
+  box-shadow: 0 0 0 calc(var(--mm) * 0.12) color-mix(in oklab, var(--color-tinte) 45%, transparent);
+}
+@media print {
+  .dw-falt-hilfe {
+    display: none;
+  }
+}
+
+/* Vorschau: das gefaltete Blatt. Das mittlere Blatt liegt fest, Titel und Klappe drehen sich um ihre Falze. */
+.dw-buehne {
+  position: relative;
+  inline-size: min(100%, (100svh - 20rem) * 1.05);
+  min-inline-size: min(100%, 17rem);
+  margin-inline: auto;
+  aspect-ratio: 297 / 283;
+  /* Das gedrehte Blatt ragt über die Bühne hinaus und darf die Knöpfe nicht verdecken */
+  pointer-events: none;
+  container-type: inline-size;
+  perspective: min(68rem, 230vi);
+}
+.dw-falter,
+.dw-falter-mitte,
+.dw-falter-blatt {
+  transform-style: preserve-3d;
+  transition: transform var(--falt-dauer) var(--falt-lauf);
+}
+.dw-buehne {
+  --falt-dauer: 900ms;
+  --falt-lauf: cubic-bezier(0.5, 0, 0.2, 1);
+}
+.dw-falter {
+  /* Doppelt so groß gesetzt und auf die Hälfte verkleinert: So bleibt die Schrift auch auf den gedrehten Blättern scharf */
+  --mm: calc(200cqi / 297);
+  --e: var(--mm);
+  position: absolute;
+  inset: -50%;
+}
+.dw-falter-mitte {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((100% - var(--mm) * 210) / 2);
+  block-size: calc(var(--mm) * 210);
+}
+.dw-falter-blatt {
+  position: absolute;
+  inset-block: 0;
+  &[data-blatt='titel'] {
+    transform-origin: 100% 50%;
+  }
+  &[data-blatt='klappe'] {
+    transform-origin: 0% 50%;
+  }
+}
+.dw-falter-seite {
+  --e: var(--mm);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  backface-visibility: hidden;
+  /* Nachtgrün auf der dunklen Bank: ein Haar heller Rand zeigt die Papierkante */
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-weiss) 20%, transparent);
+  line-height: 1.1;
+  &[data-aussen] {
+    transform: rotateY(180deg);
+  }
+  /* Papier im Licht: Zum Falz hin wird es etwas dunkler */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--licht, 90deg), transparent 78%, color-mix(in oklab, var(--color-gruen-950) 26%, transparent));
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dw-buehne {
+    perspective: none;
+    --falt-dauer: 0s;
+  }
+}
+@media (width >= 80rem) {
+  .dw-buehne {
+    inline-size: min(100%, (100svh - 21rem) * 1.05);
+  }
+}
+
 /* ---------- Bildschirm: Auswahl als Glasurplatten, darauf das Stück selbst ---------- */
 .dw-wand {
   display: grid;
@@ -756,7 +1043,8 @@
 
 /* Vorschau: nur das gewählte Blatt */
 @media screen {
-  .dw-blaetter > :not([data-aktiv]) {
+  .dw-blaetter > :not([data-aktiv]),
+  .dw-stapel[data-verborgen] {
     display: none;
   }
 }
@@ -768,6 +1056,10 @@
 }
 @page druckwerkstatt-quer {
   size: A4 landscape;
+  margin: 0;
+}
+@page druckwerkstatt-bogen {
+  size: 321mm 234mm;
   margin: 0;
 }
 @media print {
@@ -804,6 +1096,9 @@
     break-inside: avoid;
     &[data-lage='quer'] {
       page: druckwerkstatt-quer;
+    }
+    &[data-lage='bogen'] {
+      page: druckwerkstatt-bogen;
     }
   }
 }

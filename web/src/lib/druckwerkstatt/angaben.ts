@@ -1,10 +1,12 @@
 import { GLASUREN, type Glasur, groesse } from '@/lib/aushang/angaben';
+import type { FaltblattAngaben } from './faltblatt';
 
 /**
  * Druckwerkstatt (ADR 0055): Angaben je Vorlage und die Rechnung dahinter – ohne DOM. Alle Maße in Millimetern auf A4.
  * Nichts davon verlässt den Browser; Namen auf Schildern und Karten sind Personendaten.
  */
 export const VORLAGEN = [
+  'faltblatt',
   'tuerschild',
   'namensschild',
   'regalnummer',
@@ -54,6 +56,7 @@ export const QR_PFAD: Record<Exclude<QrZiel, 'eigen' | 'wlan'>, string> = {
 };
 
 export type Zustand = {
+  faltblatt: FaltblattAngaben;
   tuerschild: { schilder: Schild[]; format: 'a4' | 'a5'; glasur: Glasur; linien: boolean };
   namensschild: { namen: string; farbe: Farbwahl; auffuellen: boolean };
   regalnummer: { von: string; bis: string; mass: RegalMass; wort: string; farbe: Farbwahl };
@@ -179,7 +182,10 @@ export function webadresse(text: string): string | null {
 }
 
 /** Was im QR-Code steht und was darunter zu lesen ist; `null`, solange Angaben fehlen */
-export function qrInhalt(a: Zustand['qrschild'], website: string): { code: string; lesbar: string } | null {
+export function qrInhalt(
+  a: Pick<Zustand['qrschild'], 'ziel' | 'adresse' | 'netz' | 'passwort'>,
+  website: string,
+): { code: string; lesbar: string } | null {
   if (a.ziel === 'wlan') return a.netz.trim() ? { code: wlanText(a.netz.trim(), a.passwort), lesbar: '' } : null;
   const adresse = a.ziel === 'eigen' ? webadresse(a.adresse) : `${website}${QR_PFAD[a.ziel]}`;
   return adresse ? { code: adresse, lesbar: adresse.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') } : null;

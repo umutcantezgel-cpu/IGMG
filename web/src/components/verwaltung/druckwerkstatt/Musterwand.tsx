@@ -2,6 +2,7 @@ import { type CSSProperties, memo, type ReactNode, useEffect, useId, useRef } fr
 import { GLASUREN, type Glasur, VORLAGEN, type Vorlage, type Zustand } from '@/lib/druckwerkstatt/angaben';
 import { cn } from '@/lib/utils';
 import { type Absender, Briefseite, type BriefTexte } from './Briefbogen';
+import { AussenBlatt } from './faltblatt/Faltblatt';
 import { Wimpel } from './Girlande';
 import { LATERNE, Laternenblatt } from './Laterne';
 import { LESE_B, LESE_H, Lesezeichen } from './Lesezeichen';
@@ -18,6 +19,7 @@ import { Urkunde } from './Urkunde';
 
 /** Glasur der Platte; das Stück darauf liegt immer in einer anderen Farbe */
 const PLATTE: Record<Vorlage, Glasur> = {
+  faltblatt: 'tuerkis',
   tuerschild: 'kobalt',
   namensschild: 'gold',
   regalnummer: 'nacht',
@@ -91,6 +93,17 @@ const Bild = memo(function Bild({
     return { name, aufgabe };
   })();
   switch (vorlage) {
+    case 'faltblatt':
+      return (
+        <>
+          <Papier x={52} y={6} w={37} b={98.5} h={210} dreh={7}>
+            <AussenBlatt blatt="klappe" a={start.faltblatt} website="https://igmg.example" id="platte-klappe" />
+          </Papier>
+          <Papier x={14} y={8} w={39} b={100} h={210} dreh={-4}>
+            <AussenBlatt blatt="titel" a={start.faltblatt} website="https://igmg.example" id="platte-titel" />
+          </Papier>
+        </>
+      );
     case 'tuerschild':
       return (
         <>

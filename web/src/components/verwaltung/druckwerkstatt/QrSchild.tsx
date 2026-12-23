@@ -53,10 +53,11 @@ export function QrSchild({ a, titel, website, texte: t }: { a: Zustand['qrschild
   );
 }
 
-function Qr({ text }: { text: string }) {
-  const { data, size } = encode(text, { ecc: 'M', border: 2 });
+/** `rand`: heller Rand in Kästchen; auf farbigem Grund braucht der Code vier davon */
+export function Qr({ text, className = 'dw-qr-code', rand = 2 }: { text: string; className?: string; rand?: number }) {
+  const { data, size } = encode(text, { ecc: 'M', border: rand });
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true" shapeRendering="crispEdges" className="dw-qr-code">
+    <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true" shapeRendering="crispEdges" className={className}>
       <path d={data.flatMap((z, y) => z.map((an, x) => (an ? `M${x} ${y}h1v1h-1z` : ''))).join('')} />
     </svg>
   );

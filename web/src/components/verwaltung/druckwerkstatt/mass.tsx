@@ -15,10 +15,11 @@ export const kasten = (x: number, y: number, b: number, h: number): CSSPropertie
   height: e(h),
 });
 
-export const A4 = { hoch: { b: 210, h: 297 }, quer: { b: 297, h: 210 } } as const;
+/** Druckbögen: A4 und der größere Bogen des Faltblatts für die Druckerei (A4 quer mit 12 mm Rand für Beschnitt und Marken) */
+export const A4 = { hoch: { b: 210, h: 297 }, quer: { b: 297, h: 210 }, bogen: { b: 321, h: 234 } } as const;
 export type Lage = keyof typeof A4;
 
-/** Ein Blatt A4; `data-lage` wählt im Druck die Seite (`@page`) */
+/** Ein Blatt; `data-lage` wählt im Druck die Seite (`@page`) */
 export function Seite({ lage = 'hoch', children, className }: { lage?: Lage; children: ReactNode; className?: string }) {
   return (
     <div className={klassen('dw-seite', className)} data-lage={lage} style={{ '--b': A4[lage].b, '--h': A4[lage].h } as CSSProperties}>

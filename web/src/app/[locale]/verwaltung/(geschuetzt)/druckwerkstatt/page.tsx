@@ -5,28 +5,33 @@ import type { Absender } from '@/components/verwaltung/druckwerkstatt/Briefbogen
 import type { Texte } from '@/components/verwaltung/druckwerkstatt/texte';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { VORLAGEN, type Zustand } from '@/lib/druckwerkstatt/angaben';
+import { type Falttexte, kontaktVorgabe, mitteVorgabe, type Zunge } from '@/lib/druckwerkstatt/faltblatt';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { darf, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { spendenAnsicht } from '@/lib/spenden/ansicht';
 import { oeffentlicheAdresse } from '@/lib/umgebung';
 import { ladeEinstellung } from '@/server/queries/einstellungen';
+import { ladeKurse } from '@/server/queries/kurse';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
+import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 import { ladeGruppe } from '@/server/queries/verwaltung/gruppen';
 
 /**
- * Verwaltung › Druckwerkstatt (ADR 0055): Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbogen, Listen,
+ * Verwaltung › Druckwerkstatt (ADR 0055): Faltblatt, Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbogen, Listen,
  * Girlanden und QR-Schilder in der Gestaltung der Website. Die Seite liefert nur die eigenen, öffentlichen Angaben der
- * Gemeinde für den Briefbogen; Eingaben bleiben im Browser. Recht wie „Aushänge & Bilder“, dazu die Bildungsarbeit; `?gruppe=` füllt die Namen einer Gruppe ein.
+ * Gemeinde für Briefbogen und Faltblatt; Eingaben bleiben im Browser. Recht wie „Aushänge & Bilder“, dazu die Bildungsarbeit; `?gruppe=` füllt die Namen einer Gruppe ein.
  */
 export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/[locale]/verwaltung/druckwerkstatt'>) {
   const a = await verlangeSitzung();
   if (!darf(a.rollen, 'veranstaltung.lesen') && !darf(a.rollen, 'gruppe.lesen')) redirect('/verwaltung/kein-zugriff');
-  const [{ vorlage, gruppe: gruppeId }, tv, kontakt, impressum, spenden] = await Promise.all([
+  const [{ vorlage, gruppe: gruppeId }, tv, kontakt, impressum, spenden, kurse, termine] = await Promise.all([
     searchParams,
     getTranslations('verwaltung'),
     ladeSeiteninhalt('kontakt'),
     ladeSeiteninhalt('impressum'),
     ladeEinstellung('spenden'),
+    ladeKurse(),
+    ladeVeranstaltungen(),
   ]);
   const t = tv.raw('druckwerkstatt') as Texte;
   const v = impressum.verantwortlich;
@@ -48,7 +53,28 @@ export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/
   const raum = t.tuerschild.raeume[4]!;
   const { titel, zweit, text, textZweit, zeichen } = t.urkunde.anlaesse[0]!;
   const anlass = { titel, zweit, text, textZweit, zeichen };
+  const faltmitte = mitteVorgabe({ angebote: kontakt.angebote, kurse, termine }, t.faltblatt.mitte);
+  const { de: deZeiten, tr: trZeiten, ...anschrift } = kontaktVorgabe(kontakt);
+  const falttexte = (z: Zunge, zeiten: { zeiten: string }): Falttexte => ({
+    ...t.faltblatt[z],
+    erst: t.faltblatt[z].erst.join('\n'),
+    mitteTitel: '',
+    mitte: '',
+    ...faltmitte[0]?.[z],
+    ...zeiten,
+  });
   const start: Zustand = {
+    faltblatt: {
+      sprache: 'de',
+      glasur: 'koralle',
+      tor: 'zu',
+      papier: 'a4',
+      name: t.marke,
+      ...anschrift,
+      qr: 'website',
+      de: falttexte('de', deZeiten),
+      tr: falttexte('tr', trZeiten),
+    },
     tuerschild: { schilder: [{ ...raum, pfeil: 'keiner' }], format: 'a4', glasur: 'kobalt', linien: false },
     namensschild: { namen, farbe: 'bunt', auffuellen: true },
     regalnummer: { von: '1', bis: '48', mass: 'm', wort: '', farbe: 'bunt' },
@@ -87,6 +113,7 @@ export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/
         absender={absender}
         website={oeffentlicheAdresse(process.env)}
         gruppe={gruppe ? { id: gruppe.id, name: gruppe.name.de } : null}
+        faltmitte={faltmitte}
         texte={t}
       />
     </div>

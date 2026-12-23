@@ -151,6 +151,8 @@ Der Bildschirm im Gebetsraum zeigt die Gebetszeiten und dazwischen **Folien**. D
 - Fällt das Internet aus, läuft die Anzeige mit den gespeicherten Zeiten weiter.
 - Prüfe eine neue Folie am Bildschirm: Wird sie lesbar von hinten im Raum angezeigt?
 
+**Es läuft auch ohne eigene Folien:** Die Anzeige zeigt von selbst die nächsten Termine, den nächsten besonderen Tag, eine Wochenübersicht und einen QR-Code zur Website. Was gerade läuft und in welcher Reihenfolge, steht unter „Anzeige › Diese Runde läuft gerade“; ein- und ausschalten lässt es sich unter „Einstellungen“ der Anzeige. Eigene Folien reihen sich dazwischen ein.
+
 ## 9. Medien (Bilder und PDF)
 
 1. Verwaltung → **„Medien“** → **Hochladen**. Bilder werden verkleinert; Standort und Kamera-Angaben (EXIF/GPS) werden entfernt. PDF-Dateien bis 10 MB.
@@ -177,13 +179,15 @@ Das Bild wird für dich gezeichnet und nicht auf der Website abgelegt; speichere
 
 ### 9.2 Druckwerkstatt: Schilder, Listen, Briefbogen
 
-Unter **„Inhalte › Druckwerkstatt“** entstehen Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden, QR-Schilder, Urkunden, Lesezeichen, Geldumschläge und Laternen zum Basteln.
+Unter **„Inhalte › Druckwerkstatt“** entstehen das Moschee-Faltblatt, Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden, QR-Schilder, Urkunden, Lesezeichen, Geldumschläge und Laternen zum Basteln.
 
 1. Vorlage antippen, Text schreiben, Farbe wählen.
 2. **„Drucken“**. Im Druckfenster **„Tatsächliche Größe“** oder 100 % wählen, sonst stimmen die Maße nicht.
 3. Viele Namen auf einmal: als Liste einfügen, eine Person je Zeile, die Aufgabe hinter einem Strichpunkt. Zeilen aus Excel gehen auch.
 
 **Urkunden für eine ganze Klasse:** Anlass antippen, die Namen untereinander ins Feld schreiben (oder aus Excel kopieren) – jeder Name bekommt ein eigenes Blatt. Ohne Namen bleibt eine Linie zum Beschriften. Der **Geldumschlag** wird aus einem Blatt A4 geschnitten und gefaltet; jeder Geldschein passt ungefaltet hinein. Die **Laterne** gibt es auch nur mit Linien, dann malen Kinder die Sterne selbst aus.
+
+**Faltblatt:** Texte, Öffnungszeiten und Angebote sind schon eingetragen, du änderst nur, was anders sein soll. Leere Felder werden nicht gedruckt. Mit „Aufklappen“ siehst du, was beim Falten wo steht. Eigener Drucker: A4 quer, beidseitig, **über die kurze Kante wenden**, dann zuerst die Klappe, danach den Titel falten. Für die Druckerei „Eine Druckerei“ wählen: Der Bogen hat dann Beschnitt und Falzmarken. Frag vorher, ob die Falzmaße 100, 100 und 97 mm passen, und scanne den QR-Code einmal vom Probedruck.
 
 Alles bleibt in deinem Browser: Nichts wird gespeichert, und beim Schließen der Seite ist der Text weg. Schreibe keine Telefonnummern auf Listen, die offen aushängen, und nimm für das WLAN-Schild nur das Gäste-WLAN. Notausgänge und Fluchtwege brauchen genormte Schilder; dafür ist die Druckwerkstatt nicht gedacht.
 

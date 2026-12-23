@@ -2,10 +2,11 @@
   "druckwerkstatt": {
     "modul": "Druckwerkstatt",
     "titel": "Druckwerkstatt",
-    "einleitung": "Schilder, Listen, Urkunden: Vorlage wählen, Text eintippen, drucken.",
+    "einleitung": "Faltblatt, Schilder, Listen, Urkunden: Vorlage wählen, Text eintippen, drucken.",
     "privat": "Alles bleibt in diesem Fenster. Nichts wird gespeichert oder übertragen; beim Schließen ist der Text weg.",
     "vorlage": "Was möchten Sie drucken?",
     "vorlagen": {
+      "faltblatt": "Faltblatt",
       "tuerschild": "Türschild",
       "namensschild": "Namensschilder",
       "regalnummer": "Regalnummern",
@@ -20,6 +21,7 @@
       "laterne": "Laterne zum Basteln"
     },
     "mass": {
+      "faltblatt": "Sechs Seiten aus einem Blatt A4, zweimal gefaltet",
       "tuerschild": "A4 oder A5 quer",
       "namensschild": "85 × 54 mm, zehn auf einem Blatt",
       "regalnummer": "3 bis 9 cm, zum Ausschneiden",
@@ -62,6 +64,111 @@
       "urkunde": "Urkunde"
     },
     "marke": "IGMG Wetzlar",
+    "faltblatt": {
+      "sprache": "Sprache",
+      "sprachen": { "de": "Deutsch", "tr": "Türkisch", "beide": "Beide" },
+      "seite": "Welche Seite bearbeiten?",
+      "seiten": {
+        "titel": "Titel",
+        "klappe": "Klappe",
+        "links": "Innen links",
+        "mitte": "Innen Mitte",
+        "rechts": "Innen rechts",
+        "ruecken": "Rückseite"
+      },
+      "felder": {
+        "titel": "Titel",
+        "name": "Name der Gemeinde",
+        "haus": "Name der Moschee",
+        "gruss": "Gruß",
+        "text": "Text darunter",
+        "ueberschrift": "Überschrift",
+        "punkte": "Punkte, einer je Zeile",
+        "zeiten": "Öffnungszeiten, eine Zeile je Eintrag",
+        "adresse": "Anschrift",
+        "telefon": "Telefon",
+        "email": "E-Mail",
+        "bilder": "Drei Sätze zu den drei Bildern, einer je Zeile",
+        "schluss": "Schluss",
+        "hinweis": "Kleingedrucktes zum Bild"
+      },
+      "zunge": { "de": "deutsch", "tr": "türkisch" },
+      "punkteHinweis": "Höchstens sechs. Was hinter einem Strichpunkt steht, erscheint klein darunter, zum Beispiel eine Uhrzeit.",
+      "zeitenHinweis": "Tage und Uhrzeit trennt ein Strichpunkt.",
+      "fehlt": { "adresse": "[Adresse]", "telefon": "[Telefonnummer]" },
+      "fehltHinweis": "Leere Felder erscheinen nicht auf dem Blatt.",
+      "klappeHinweis": "Diese Seite sieht man, sobald der Titel aufgeklappt ist.",
+      "quelle": "Aus der Datenbank übernehmen",
+      "qr": "Wohin führt der QR-Code?",
+      "tor": "Tor auf dem Titel",
+      "tore": { "zu": "Geschlossen", "offen": "Offen" },
+      "papier": "Wer druckt?",
+      "papiere": { "a4": "Unser Drucker, A4", "druckerei": "Eine Druckerei" },
+      "papierHinweis": {
+        "a4": "Büro-Drucker lassen am Rand ein paar Millimeter weiß. Der Text steht weit genug innen.",
+        "druckerei": "Mit 3 mm Beschnitt, Schnitt- und Falzmarken. Im Druckfenster „Als PDF speichern“ wählen und das PDF abgeben."
+      },
+      "falten": "Drucken und falten",
+      "schritte": [
+        "Beidseitig drucken, quer, über die kurze Kante wenden.",
+        "Das Bild mit dem Raum nach oben legen. Die rechte Seite nach innen falten.",
+        "Die linke Seite darüberfalten. Jetzt liegt das Tor oben."
+      ],
+      "schrittHinweis": "Außen wechselt am Falz die Farbe, daran können Sie sich richten.",
+      "ansicht": "Ansicht",
+      "ansichten": { "modell": "Gefaltet", "bogen": "Druckbogen" },
+      "stufen": ["Aufklappen", "Weiter aufklappen", "Zuklappen"],
+      "wenden": "Umdrehen",
+      "druckseiten": ["Außen", "Innen"],
+      "umfang": { "a4": "1 Blatt A4, beidseitig", "druckerei": "1 Bogen, 321 × 234 mm, beidseitig" },
+      "modell": {
+        "zu": "Faltblatt, zugeklappt: Titelseite mit dem Tor",
+        "halb": "Faltblatt, halb aufgeklappt: links innen, rechts die Klappe",
+        "auf": "Faltblatt, ganz aufgeklappt: die drei Innenseiten",
+        "ruecken": "Faltblatt von hinten"
+      },
+      "voll": "Zu viel Text auf: {seiten}. Bitte kürzen.",
+      "marken": {
+        "aussen": "Faltblatt außen",
+        "innen": "Faltblatt innen",
+        "mass": "297 × 210 mm, 3 mm Beschnitt, Falz bei {x1} und {x2} mm"
+      },
+      "mitte": {
+        "angebote": { "name": "Angebote", "de": "Was Sie hier finden", "tr": "Burada neler var" },
+        "kurse": { "name": "Korankurse", "de": "Korankurse", "tr": "Kur’an kursları" },
+        "termine": { "name": "Nächste Termine", "de": "Kommende Veranstaltungen", "tr": "Yaklaşan etkinlikler" }
+      },
+      "de": {
+        "titel": "Offen für alle Menschen",
+        "haus": "Fatih-Moschee Wetzlar",
+        "gruss": "Willkommen",
+        "text": "Die Fatih-Moschee Wetzlar ist die Moschee der IGMG-Gemeinde Wetzlar – seit 1978 ein Ort für Gebet, Bildung und Begegnung, offen für alle Menschen.",
+        "hinweis": "Dieser Raum ist ausgedacht und gezeichnet nach dem Vorbild osmanischer Moscheen. Unsere eigene Moschee sieht anders aus.",
+        "wegTitel": "Besuchen Sie uns",
+        "erstTitel": "Zum ersten Mal in einer Moschee?",
+        "erst": [
+          "Drei Paar Schuhe stehen vor der Schwelle. Über den Teppich geht man ohne.",
+          "Die Nische in der Wand zeigt die Richtung nach Mekka.",
+          "Rechts von der Gebetsnische steht die Kanzel für die Freitagspredigt."
+        ],
+        "schluss": "Am schönsten ist es, selbst im Raum zu stehen. Alle Menschen sind herzlich eingeladen, Führungen gibt es nach Vereinbarung."
+      },
+      "tr": {
+        "titel": "Herkese açık",
+        "haus": "Wetzlar Fatih Camii",
+        "gruss": "Hoş geldiniz",
+        "text": "Wetzlar Fatih Camii, IGMG Wetzlar cemaatinin camisidir – 1978’den beri namaz, eğitim ve buluşma için herkese açık bir yer.",
+        "hinweis": "Bu mekân hayalîdir, Osmanlı camileri örnek alınarak çizildi. Bizim camimiz farklı görünür.",
+        "wegTitel": "Bizi ziyaret edin",
+        "erstTitel": "Camiye ilk kez mi geliyorsunuz?",
+        "erst": [
+          "Eşiğin önünde üç çift ayakkabı var. Halıya ayakkabısız basılır.",
+          "Duvardaki bu niş Mekke yönünü gösterir.",
+          "Cuma hutbesi minberden okunur."
+        ],
+        "schluss": "En güzeli, mekânın içinde kendiniz durmak. Herkes davetlidir, rehberli turlar randevu ile yapılır."
+      }
+    },
     "tuerschild": {
       "schilder": "Schilder",
       "noch": "Noch ein Schild",
