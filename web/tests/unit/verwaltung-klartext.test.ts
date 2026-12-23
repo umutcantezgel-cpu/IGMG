@@ -9,7 +9,18 @@ import { describe, expect, it } from 'vitest';
 const ORDNER = join(import.meta.dirname, '../../messages/verwaltung');
 /** Prüfoberfläche der Sprachprüfung: `_notiz` ist ein Vermerk für die Entwicklung und wird nie gezeigt. */
 const VERMERK = /^_/;
-const WERKSTATT = [/\bADR \d/, /\bMN-\d/, /\bLM-\d/, /\bM-\d{3}/, /\bG-\d\d/, /\bK-\d\d/, /\bpnpm\b/, /\b[A-Z]{3,}_[A-Z_]+\b/, /Audit-Log/, /\(Slug\)/];
+const WERKSTATT = [
+  /\bADR \d/,
+  /\bMN-\d/,
+  /\bLM-\d/,
+  /\bM-\d{3}/,
+  /\bG-\d\d/,
+  /\bK-\d\d/,
+  /\bpnpm\b/,
+  /\b[A-Z]{3,}_[A-Z_]+\b/,
+  /Audit-Log/,
+  /\(Slug\)/,
+];
 
 function* texte(wert: unknown, pfad: string): Generator<[string, string]> {
   if (typeof wert === 'string') yield [pfad, wert];

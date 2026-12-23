@@ -6,6 +6,7 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahresblatt } from '@/components/website/kalender/Jahresblatt';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
+import { monatKurz, Monatsleiste } from '@/components/website/kalender/Monatsleiste';
 import { Mondjahr } from '@/components/website/kalender/Mondjahr';
 import { NaechsterTag } from '@/components/website/kalender/NaechsterTag';
 import { datumVon, KalenderJahr, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
@@ -22,7 +23,7 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang } from '@/lib/i18n/format';
-import { folgemonate, monatText, tageImMonat } from '@/lib/kalender/raster';
+import { folgemonate, tageImMonat } from '@/lib/kalender/raster';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeBesondereTage, ladeKalenderTermine } from '@/server/queries/kalender';
@@ -32,10 +33,6 @@ export const ensureStatic = 'navigation';
 const TEXTLINK =
   'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
 
-/** Kurzer Monatsname ohne Punkt („Dez“) – immer der Anfang des vollen Namens im `aria-label`. */
-const monatKurz = (monat: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(datumVon(`${monat}-01`)).replace('.', '');
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.kalender');
   return metadatenFuer({ pfad: '/kalender', titel: t('titel'), beschreibung: t('beschreibung') });
@@ -44,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, der nächste besondere Tag mit einem Stern je Tag bis dahin, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag mit einem Stern je Tag bis dahin, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
  * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
  * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
@@ -94,23 +91,7 @@ export default async function KalenderSeite() {
           />
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 pt-6 pb-8 md:gap-10 md:px-8 md:py-abschnitt-klein">
             <MonatsKalender gross monat={monate[0]} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
-            <nav aria-label={t('inhalt')}>
-              <ul className="wischreihe border-t-2 border-weiss [--wischbreite:4rem] md:grid md:grid-cols-6 md:gap-x-2 lg:grid-cols-12">
-                {monate.map((m, i) => (
-                  <li key={m}>
-                    {/* Der Name beginnt mit dem sichtbaren Text (Sprachsteuerung, WCAG 2.5.3) */}
-                    <a
-                      href={`#monat-${m}`}
-                      aria-label={`${monatKurz(m, locale)} ${m.slice(0, 4)} – ${t('zumMonat', { monat: monatText(m, locale) })}`}
-                      className="group flex min-h-18 flex-col justify-start border-t-6 border-transparent pt-2 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:border-gold hover:text-gold"
-                    >
-                      <span className="font-display text-20 leading-tight font-bold md:text-24">{monatKurz(m, locale)}</span>{' '}
-                      <span className="text-16 leading-tight tabular-nums">{i === 0 || m.endsWith('-01') ? m.slice(0, 4) : ' '}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <Monatsleiste monate={monate} heute={heute.datum} tage={tage} sprache={sprache} />
           </div>
         </div>
 
@@ -269,6 +250,13 @@ export default async function KalenderSeite() {
                     {hijriDatum(heute.datum).tag}
                   </span>
                   {t('legende.hijri')}
+                </li>
+                <li>
+                  {/* Dieselbe Stufe wie im Monatsblatt */}
+                  <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0 stroke-gold">
+                    <path d="M0 24h15V8h17" fill="none" strokeWidth="3" />
+                  </svg>
+                  {t('legende.beginn')}
                 </li>
               </ul>
             </div>

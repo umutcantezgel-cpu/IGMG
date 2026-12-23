@@ -11,6 +11,7 @@ import { hijriMonatText, monatText, monatsRaster, wochentagNamen } from '@/lib/k
 import { cn } from '@/lib/utils';
 import type { KalenderTermin } from '@/server/queries/kalender';
 import { SternMarke, TerminMarke } from './Marken';
+import { hijriStufe } from './stufe';
 
 export const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 
@@ -50,6 +51,7 @@ export async function MonatsKalender({
   const t = await getTranslations('kalender');
   const tv = (k: string) => t(k);
   const raster = monatsRaster(monat);
+  const stufe = hijriStufe(raster.wochen);
   const locale = LOCALE[sprache];
   const name = monatText(monat, locale);
   const [monatsname, jahr] = name.split(/\s+(?=\d{4}$)/);
@@ -84,6 +86,8 @@ export async function MonatsKalender({
               const hatTermin = termine.some((x) => x.datum === tag.datum);
               const ramadan = tag.hijri.monat === 9;
               const istHeute = tag.datum === heute;
+              const vorbei = tag.datum < heute;
+              const kante = stufe.get(tag.datum);
               return (
                 <td key={tag.datum} className="p-0 align-top">
                   <div
@@ -91,15 +95,25 @@ export async function MonatsKalender({
                     className={cn(
                       'relative flex flex-col items-start',
                       gross ? 'min-h-15 px-1.5 pt-1.5 pb-1 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
+                      gross && vorbei && 'text-minze',
                       ramadan && (gross ? 'bg-weiss/12' : 'bg-zypresse/10 [print-color-adjust:exact]'),
+                      gross && besondere.length > 0 && 'bg-gruen-950/45',
                       istHeute && (gross ? 'bg-gold text-tinte' : 'bg-zypresse text-weiss'),
                     )}
                   >
+                    {/* Stufe zum neuen Hidschri-Monat */}
+                    {kante?.oben ? <span aria-hidden className="absolute -top-0.5 right-0 -left-px h-0.5 bg-gold" /> : null}
+                    {kante?.links ? <span aria-hidden className="absolute -top-0.5 bottom-0 -left-px w-0.5 bg-gold" /> : null}
                     <span className={cn('zeit leading-none', gross ? 'text-24 md:text-[clamp(2.25rem,3.2vw,3rem)]' : 'text-24')}>
                       {tag.tag}
                     </span>
                     <span
-                      className={cn('leading-tight', gross ? 'mt-0.5 text-16 md:mt-1.5 md:text-18' : 'mt-0.5 text-16', !istHeute && leise)}
+                      className={cn(
+                        'leading-tight',
+                        gross ? 'mt-0.5 text-16 md:mt-1.5 md:text-18' : 'mt-0.5 text-16',
+                        !istHeute && !(gross && vorbei) && leise,
+                        kante?.links && 'font-bold',
+                      )}
                       aria-hidden="true"
                     >
                       {tag.hijri.tag}
@@ -111,13 +125,21 @@ export async function MonatsKalender({
                       {besondere.map((b) => `, ${tagTitel(b, sprache, tv)}${b.vorlaeufig ? ` (${t('vorlaeufig')})` : ''}`).join('')}
                     </span>
                     {besondere.length || hatTermin ? (
-                      <span className="absolute right-0.5 bottom-1 flex items-center gap-1 md:right-2 md:bottom-2" aria-hidden="true">
+                      <span
+                        className={cn(
+                          'absolute right-0.5 bottom-1 flex items-center gap-1 md:right-2 md:bottom-2',
+                          gross && 'md:right-1 md:bottom-1',
+                        )}
+                        aria-hidden="true"
+                      >
                         {hatTermin ? <TerminMarke className={gross ? 'size-3 md:size-4' : 'size-3'} /> : null}
                         {besondere.length ? (
                           <SternMarke
                             vorlaeufig={besondere.every((b) => b.vorlaeufig)}
                             className={
-                              gross ? cn('size-5 md:size-9', !istHeute && 'text-gold') : cn('size-5 md:size-6', !istHeute && 'text-kobalt')
+                              gross
+                                ? cn('size-5 md:size-12 wand:size-16', !istHeute && 'text-gold')
+                                : cn('size-5 md:size-6', !istHeute && 'text-kobalt')
                             }
                           />
                         ) : null}

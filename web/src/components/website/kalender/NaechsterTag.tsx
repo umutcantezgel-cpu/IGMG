@@ -1,14 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { klassen } from '@/lib/klassen';
 import { SternMarke } from './Marken';
 
 const TAG_MS = 86_400_000;
-/** Achtstern (Umriss wie `--achtstern`) in einem Feld von 24 Einheiten, 16 breit */
-const STERN = 'm0-8 2.34 2.34h3.32v3.32L8 0 5.66 2.34v3.32H2.34L0 8-2.34 5.66h-3.32V2.34L-8 0l2.34-2.34v-3.32h3.32z';
 
 /**
  * Der nächste besondere Tag, groß (ADR 0055): die Tage bis dahin im Stern, darunter eine Reihe mit einem Stern je Tag. Die
- * Reihe füllt immer die ganze Breite – je näher der Tag, desto größer die Sterne. Statisch, `heute` kommt stündlich neu.
+ * Reihe füllt immer die ganze Breite – je näher der Tag, desto größer die Sterne, am Großbild rücken sie auseinander, statt
+ * weiter zu wachsen. Statisch, `heute` kommt stündlich neu.
  */
 export async function NaechsterTag({
   heute,
@@ -28,9 +28,12 @@ export async function NaechsterTag({
   // Unter acht Tagen bleibt die Größe stehen, die Reihe wird kürzer
   const felder = Math.max(anzahl + 1, 8);
   return (
-    <section aria-labelledby="kalender-naechster" className="relative isolate overflow-clip border-t-8 border-papier bg-minze text-tinte">
+    <section
+      aria-labelledby="kalender-naechster"
+      className="relative isolate overflow-clip border-t-8 border-papier bg-gruen-100 text-tinte"
+    >
       <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-8 px-4 pt-8 pb-6 md:gap-x-14 md:px-8 md:pt-abschnitt-klein md:pb-8">
-        <p className="-ml-8 grid size-40 place-content-center justify-items-center bg-zypresse text-center font-display text-18 leading-tight font-bold text-weiss sternform md:ml-0 md:size-[max(18rem,var(--text-buehne)*1.94)] md:text-24 wand:text-30">
+        <p className="-ml-8 grid size-40 place-content-center justify-items-center bg-gruen-950 text-center font-display text-18 leading-tight font-bold text-weiss sternform md:ml-0 md:size-[max(18rem,var(--text-buehne)*1.94)] md:text-24 wand:text-30">
           {anzahl > 0
             ? t.rich('naechster.noch', {
                 anzahl,
@@ -52,16 +55,24 @@ export async function NaechsterTag({
           </p>
         </div>
       </div>
-      <svg viewBox={`0 0 ${felder * 24} 24`} aria-hidden="true" className="tagesreihe mb-6 block w-full">
+      {/* Jedes Feld ist gleich breit, der Stern darin wächst höchstens bis 3,5rem, der letzte bis 4rem */}
+      <span aria-hidden className="tagesreihe relative mb-6 flex items-center" style={{ width: `${((anzahl + 1) / felder) * 100}%` }}>
+        {/* Faden durch die Tage, von heute bis zum besonderen Tag */}
+        <span
+          className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-gruen-950/35"
+          style={{ insetInline: `${(50 / (anzahl + 1)).toFixed(2)}%` }}
+        />
         {Array.from({ length: anzahl + 1 }, (_, i) => (
-          <path
-            key={i}
-            d={STERN}
-            transform={`translate(${12 + i * 24} 12)${i === anzahl ? ' scale(1.35)' : ''}`}
-            className={i === anzahl ? 'fill-koralle' : 'fill-gruen-800'}
-          />
+          <span key={i} className="relative flex min-w-0 flex-1 justify-center">
+            <span
+              className={klassen(
+                'aspect-square shrink-0 sternform',
+                i === anzahl ? 'w-[min(90%,4rem)] bg-koralle' : 'w-[min(66%,3.5rem)] bg-gruen-950',
+              )}
+            />
+          </span>
         ))}
-      </svg>
+      </span>
     </section>
   );
 }
