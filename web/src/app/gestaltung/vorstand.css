@@ -103,10 +103,10 @@
         animation: amt-strich linear both;
         animation-timeline: var(--amt);
       }
-      [data-rand='anfang'] {
+      .amtsrad [data-rand='anfang'] {
         --vorher: 1;
       }
-      [data-rand='ende'] {
+      .amtsrad [data-rand='ende'] {
         --nachher: 1;
       }
     }
