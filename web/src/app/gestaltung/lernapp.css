@@ -206,6 +206,64 @@
     padding-block-start: clamp(1.5rem, 3cqi, 2.5rem);
   }
 }
+/* „Prüfen“ und „Verstanden“: am Ende der Aufgabe, am Telefon immer am Daumen */
+.uebung-knopf {
+  align-self: end;
+  margin-block-start: auto;
+  @media (width < 48rem) {
+    position: sticky;
+    inset-block-end: 0.75rem;
+    z-index: 1;
+    align-self: stretch;
+    box-shadow: 0 0 0 0.75rem var(--color-papier);
+  }
+}
+/*
+ * Eine Lektion läuft (`data-lektion`, vor dem ersten Zeichnen gesetzt): Es bleiben der Rückweg, das gewebte Band und die
+ * Aufgabe; am Telefon weicht auch der Kopf der Website. Ist die Lektion geschafft, kommt der Rahmen zurück.
+ */
+html[data-lektion] body:not(:has(.fertig)) {
+  & [data-lernleiste] {
+    display: none;
+  }
+  & [data-kopf] {
+    margin-block-end: 0;
+    & > .mx-auto {
+      min-block-size: 3.5rem;
+      padding-block: 0;
+    }
+    & h1 {
+      font-size: var(--text-24);
+    }
+    & p {
+      display: none;
+    }
+  }
+  & .spieler {
+    min-block-size: calc(100svh - 11.5rem);
+  }
+  @media (width < 48rem) {
+    & > [data-website-rahmen]:not(main ~ *),
+    & [data-kopf] .himmel-raster {
+      display: none;
+    }
+    & [data-kopf] > .mx-auto {
+      justify-content: space-between;
+    }
+    & .uebung-buehne {
+      padding-block-start: 0;
+    }
+    & .spieler {
+      min-block-size: calc(100svh - 3.5rem);
+      padding-block-end: 0.75rem;
+    }
+    & .webleiste {
+      inline-size: 100cqi;
+      block-size: 1.25rem;
+      margin-inline: calc(50% - 50cqi);
+    }
+  }
+}
 /*
  * Lektion geschafft: dunkle Werkstatt bis zum Rand. Oben der Teppich an der Arbeitskante, darunter Ergebnis und Weg zurück,
  * daneben hängen die Ampeln der Woche am Knüpfstuhl; Tagesziel und Abzeichen folgen auf Papier.

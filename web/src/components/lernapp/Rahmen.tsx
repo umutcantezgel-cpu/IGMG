@@ -80,7 +80,7 @@ export async function Rahmen({
           lernbereich={{ sprache: ui, sprachen, anmeldenHref: konten ? lernAdresse(ui, 'anmelden') : undefined }}
         />
       </div>
-      <nav aria-label={t('rahmen.navigation')} className="border-t border-licht-text/25 bg-licht-1 text-licht-text">
+      <nav aria-label={t('rahmen.navigation')} data-lernleiste className="border-t border-licht-text/25 bg-licht-1 text-licht-text">
         <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-6 px-2 md:px-8">
           <a
             href={lernAdresse(ui)}

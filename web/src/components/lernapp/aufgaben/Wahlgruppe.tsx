@@ -73,7 +73,11 @@ export function Wahlgruppe({
       <p id={`${id}-tasten`} className="sr-only">
         {formatiere(tasten, { n: optionen.length }, sprache, ziffern)}
       </p>
-      <div ref={gruppe} className={`grid auto-rows-fr gap-3 ${zweispaltig ? 'sm:grid-cols-2' : ''}`} onKeyDown={taste}>
+      <div
+        ref={gruppe}
+        className={`grid auto-rows-fr gap-3 ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : ''}`}
+        onKeyDown={taste}
+      >
         {optionen.map(({ index, inhalt }, pos) => {
           const ist = gewaehlt === index;
           const loest = richtig !== null && index === richtig;

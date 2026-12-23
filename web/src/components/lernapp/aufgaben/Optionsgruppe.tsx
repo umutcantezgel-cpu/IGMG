@@ -92,7 +92,7 @@ export function Optionsgruppe({
         </p>
         <div
           ref={gruppe}
-          className={`grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : 'sm:grid-cols-2'}`}
+          className={`grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {

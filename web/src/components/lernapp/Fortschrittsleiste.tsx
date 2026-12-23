@@ -15,11 +15,11 @@ export function Fortschrittsleiste({
   anteil: number;
   beschriftung: string;
   wertText?: string;
-  /** Gewebtes Band (ADR 0055): je Aufgabe ein Stück, gelöst = gewebt, davor die Kettfäden; `hier` ist die laufende. Bis 24 Aufgaben, sonst die Leiste. */
+  /** Gewebtes Band (ADR 0055): je Aufgabe ein Stück, gelöst = gewebt, davor die Kettfäden; `hier` ist die laufende. Bis 40 Aufgaben, sonst die Leiste. */
   fliesen?: { gesetzt: readonly boolean[]; hier: number };
 }) {
   const a = Math.max(0, Math.min(1, Number.isFinite(anteil) ? anteil : 0));
-  if (fliesen && fliesen.gesetzt.length <= 24) {
+  if (fliesen && fliesen.gesetzt.length <= 40) {
     return (
       <div
         role="progressbar"
@@ -28,7 +28,7 @@ export function Fortschrittsleiste({
         aria-valuemax={100}
         aria-valuenow={Math.round(a * 100)}
         aria-valuetext={wertText}
-        className="flex h-6 w-full gap-px md:h-8"
+        className="webleiste flex h-6 w-full gap-px md:h-8"
       >
         {fliesen.gesetzt.map((da, i) => (
           <span key={i} className={`kettfaden flex-1 rtl:-scale-x-100 ${i === fliesen.hier ? 'border-b-4 border-tinte' : ''}`}>

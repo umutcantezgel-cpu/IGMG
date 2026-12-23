@@ -12,6 +12,9 @@ import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
 
 export const ensureStatic = 'navigation';
 
+/** Mit gewählter Lektion (`?l=`) gilt schon vor dem ersten Zeichnen die ruhige Ansicht (`data-lektion`, `lernapp.css`): kein Sprung beim Laden */
+const LEKTION_LAEUFT = "if(/[?&]l=/.test(location.search))document.documentElement.setAttribute('data-lektion','')";
+
 export async function generateMetadata({ params }: PageProps<'/lern-app/[ui]/[kurs]/ueben'>): Promise<Metadata> {
   const ui = await oberflaeche();
   const kurs = kursOder404((await params).kurs, ui);
@@ -33,6 +36,7 @@ export default async function Ueben({ params }: PageProps<'/lern-app/[ui]/[kurs]
   const lernpfad = { adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') };
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/ueben`}>
+      <script dangerouslySetInnerHTML={{ __html: LEKTION_LAEUFT }} />
       <Seitenkopf
         klein
         kante="var(--lern-kante, var(--color-papier))"

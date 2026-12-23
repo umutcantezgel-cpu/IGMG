@@ -182,7 +182,8 @@ export function Spieler({
       ersterLauf.current = false;
       return;
     }
-    if (s.phase === 'rueckmeldung') weiterKnopf.current?.focus();
+    // Das Blatt haftet am unteren Rand und ist schon im Bild: ohne Rollen, sonst springt die Aufgabe weg
+    if (s.phase === 'rueckmeldung') weiterKnopf.current?.focus({ preventScroll: true });
     else titel.current?.focus();
   }, [s.phase, s.pos]);
 
@@ -310,7 +311,7 @@ export function Spieler({
   const nurWeiter = ohneAudio || nurWeiterBei === s.pos;
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
+    <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
       <Fortschrittsleiste
         anteil={fortschritt(s)}
         beschriftung={texte.spieler.fortschritt}
@@ -361,7 +362,7 @@ export function Spieler({
           </Suspense>
         </Ladegrenze>
         {mitPruefen(aufgabe) && s.phase === 'frage' && !nurWeiter ? (
-          <button type="submit" disabled={!antwort} className={`${KNOPF} self-end disabled:bg-linie disabled:text-tinte-2 max-sm:w-full`}>
+          <button type="submit" disabled={!antwort} className={`${KNOPF} uebung-knopf disabled:bg-linie disabled:text-tinte-2`}>
             {texte.spieler.pruefen}
           </button>
         ) : null}

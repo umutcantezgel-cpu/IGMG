@@ -53,8 +53,11 @@ export default function SchriftWahl({
           melde={melde}
         />
       ) : aufgabe.vorgabe ? (
-        <div className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12">
-          <p className="text-display-1 leading-none font-bold">
+        <div className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12 md:py-16">
+          {/* ein Zeichen oder kurzes Wort: am Rechner groß wie auf der Tafel */}
+          <p
+            className={`text-display-1 leading-none font-bold ${aufgabe.vorgabe.text.length <= 8 ? 'md:text-buehne md:leading-none' : ''}`}
+          >
             <InhaltText inhalt={aufgabe.vorgabe} />
           </p>
           <Anhoeren audio={aufgabe.hoeren?.audio} texte={g} aus={!optionen.hoeren} />

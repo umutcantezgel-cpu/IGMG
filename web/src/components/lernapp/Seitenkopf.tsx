@@ -29,6 +29,7 @@ export function Seitenkopf({
   return (
     <div
       data-voll
+      data-kopf={klein ? 'klein' : undefined}
       className={`relative isolate overflow-clip bg-licht-1 text-licht-text ${kante !== PAPIER ? '' : klein ? 'mb-6 md:mb-10' : 'mb-5 md:mb-14'}`}
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-licht-1 to-licht-2" />

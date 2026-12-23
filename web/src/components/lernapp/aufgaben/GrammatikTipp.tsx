@@ -20,11 +20,11 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
   const id = useId();
   const erklaerung = aufgabe.sprache === sprache ? {} : { lang: aufgabe.sprache, dir: richtung(aufgabe.sprache) };
   return (
-    <article aria-labelledby={`${id}-titel`} className="flex flex-col gap-10">
+    <article aria-labelledby={`${id}-titel`} className="flex flex-1 flex-col gap-6 md:gap-10">
       <h3
         id={`${id}-titel`}
         {...erklaerung}
-        className="webplatte px-5 py-12 text-30 leading-ueberschrift font-bold text-balance md:px-8 md:py-14 md:text-48"
+        className="webplatte px-5 py-10 text-30 leading-ueberschrift font-bold text-balance md:px-8 md:py-14 md:text-48"
       >
         {aufgabe.titel}
       </h3>
@@ -67,7 +67,7 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
         <button
           type="button"
           onClick={() => ueberspringe()}
-          className="min-h-14 druck self-end rounded-pill bg-gruen-700 px-10 text-20 font-bold text-weiss hover:bg-gruen-800 max-sm:w-full"
+          className="uebung-knopf min-h-14 druck rounded-pill bg-gruen-700 px-10 text-20 font-bold text-weiss hover:bg-gruen-800"
         >
           {t.verstanden}
         </button>

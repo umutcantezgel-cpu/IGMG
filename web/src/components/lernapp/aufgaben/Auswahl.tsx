@@ -58,7 +58,7 @@ export default function Auswahl({
         </p>
         <div
           ref={gruppe}
-          className={`grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : 'sm:grid-cols-2'}`}
+          className={`grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {
