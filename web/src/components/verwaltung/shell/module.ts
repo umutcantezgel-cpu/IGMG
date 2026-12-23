@@ -14,6 +14,8 @@ export type ModulSchluessel =
   | 'veranstaltungen'
   | 'neuigkeiten'
   | 'ankuendigungen'
+  // Aushänge, Beiträge und Story-Bilder aus Terminen (ADR 0055)
+  | 'aushang'
   | 'seiteninhalte'
   | 'seiten'
   | 'menues'
@@ -98,6 +100,14 @@ export const MODULE: readonly Modul[] = [
     pfad: '/verwaltung/ankuendigungen',
     recht: 'ankuendigung.lesen',
     icon: 'ankuendigungen',
+    gebaut: true,
+    gruppe: 'inhalte',
+  },
+  {
+    schluessel: 'aushang',
+    pfad: '/verwaltung/aushang',
+    recht: 'veranstaltung.lesen',
+    icon: 'aushang',
     gebaut: true,
     gruppe: 'inhalte',
   },

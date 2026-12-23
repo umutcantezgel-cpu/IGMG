@@ -61,7 +61,7 @@ const nextConfig: NextConfig = {
   // Suche ohne Datenbank (Beispielmodus): den beim Bau erzeugten Titel-Index (scripts/suchindex.ts) zur Laufzeit lesen.
   outputFileTracingIncludes: {
     ...Object.fromEntries(
-      ['/**/opengraph-image*', '/**/opengraph-image*/**'].map((route) => [
+      ['/**/opengraph-image*', '/**/opengraph-image*/**', '/api/verwaltung/aushang'].map((route) => [
         route,
         [
           'public/symbole/symbol-512.png',

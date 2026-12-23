@@ -46,6 +46,8 @@ import vorfuehrung from './vorfuehrung.json';
 // Schülertabelle und Lehrplan-Planer (ADR 0054)
 import schuelertabelle from './schuelertabelle.json';
 import planer from './planer.json';
+// Aushang-Werkstatt (ADR 0055)
+import aushang from './aushang.json';
 
 type Teil = Record<string, unknown>;
 
@@ -90,4 +92,5 @@ export const VERWALTUNG: Record<string, Teil> = {
   vorfuehrung,
   schuelertabelle,
   planer,
+  aushang,
 };

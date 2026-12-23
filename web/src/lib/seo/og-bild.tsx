@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cloneElement, createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createElement, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react';
 import de from '../../../messages/de.json';
 import en from '../../../messages/en.json';
 import tr from '../../../messages/tr.json';
@@ -302,6 +302,28 @@ export type OgInhalt = {
 
 /** Tokenname (`--color-gruen-950`) → Schlüssel in `OG_FARBEN` (`gruen950`, `tuerkisHell`). */
 const farbSchluessel = (token: string) => token.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+
+/**
+ * Baum für Satori mit eigenen Bausteinen (Aushang-Werkstatt): Komponenten und Fragmente werden aufgelöst, Farb-Tokens auch
+ * in `style` durch ihre Spiegel ersetzt.
+ */
+export function fuerSatori(knoten: ReactNode): ReactNode {
+  if (Array.isArray(knoten)) return knoten.map(fuerSatori);
+  if (!isValidElement<Record<string, unknown>>(knoten)) return knoten;
+  if (typeof knoten.type === 'function') return fuerSatori((knoten.type as (p: unknown) => ReactNode)(knoten.props));
+  const { children, style, ...rest } = knoten.props;
+  if (knoten.type === Fragment) return fuerSatori(children as ReactNode);
+  const fest = (v: unknown) => {
+    const t = typeof v === 'string' ? /^var\(--color-([\w-]+)\)$/.exec(v)?.[1] : undefined;
+    return t ? (OG_FARBEN[farbSchluessel(t) as keyof typeof OG_FARBEN] ?? OG_FARBEN.gruen700) : v;
+  };
+  const alle = (o: object) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fest(v)]));
+  return createElement(
+    knoten.type as string,
+    { ...alle(rest), ...(style ? { style: alle(style) } : {}), key: knoten.key },
+    fuerSatori(children as ReactNode),
+  );
+}
 
 /** Satori kennt keine CSS-Variablen: ersetzt `var(--color-…)` in einem SVG-Baum durch die gespiegelten Werte. */
 function mitFesterFarbe(knoten: ReactNode): ReactNode {

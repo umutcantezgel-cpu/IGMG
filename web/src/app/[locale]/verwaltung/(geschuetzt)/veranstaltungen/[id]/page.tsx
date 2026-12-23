@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ImagePlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -28,7 +28,7 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
   const organisationen = optionen.organisationen.some((o) => o.wert === (z.organisation ?? ''))
     ? optionen.organisationen
     : [...optionen.organisationen, { wert: z.organisation ?? '', label: z.organisation ? z.organisation.toUpperCase() : t('allgemein') }];
-  const tg = await getTranslations('verwaltung.shell');
+  const [tg, ta] = await Promise.all([getTranslations('verwaltung.shell'), getTranslations('verwaltung.aushang')]);
   return (
     <>
       <NextLink
@@ -44,14 +44,23 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
         einleitung={z.titel.de}
         aktion={
           z.status === 'veroeffentlicht' && !z.imPapierkorbSeit ? (
-            <NextLink
-              href={`/veranstaltungen/${z.slug}`}
-              prefetch={false}
-              className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
-            >
-              {t('oeffentlichAnsehen')}
-              <ExternalLink aria-hidden className="size-4" />
-            </NextLink>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <NextLink
+                href={`/veranstaltungen/${z.slug}`}
+                prefetch={false}
+                className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+              >
+                {t('oeffentlichAnsehen')}
+                <ExternalLink aria-hidden className="size-4" />
+              </NextLink>
+              <NextLink
+                href={`/verwaltung/aushang?termin=${z.id}`}
+                className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+              >
+                <ImagePlus aria-hidden className="size-5" />
+                {ta('ausTermin')}
+              </NextLink>
+            </div>
           ) : null
         }
       />

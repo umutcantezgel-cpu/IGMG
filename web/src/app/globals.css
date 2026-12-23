@@ -1704,6 +1704,18 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     page: urkunde;
     width: 210mm;
   }
+  /* Aushang aus der Verwaltung: liegt über der Seite, damit weder Kopf noch Ränder der Verwaltung mitdrucken */
+  [data-druckbild='aushang'] {
+    page: urkunde;
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    max-width: none !important;
+  }
+  *:has(> main [data-druckbild='aushang']),
+  main:has([data-druckbild='aushang']) {
+    page: urkunde;
+  }
   *:has(> main#inhalt [data-druckbild='urkunde']) > header {
     display: none !important;
   }
