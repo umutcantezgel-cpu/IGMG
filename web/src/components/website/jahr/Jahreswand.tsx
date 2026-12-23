@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { felderPfad, STUECK, STUECKE, type JahresWand, type TagesArt } from '@/lib/kalender/jahreswand';
+import { felderPfad, STUECK, STUECKE, type JahresWand, type TagesArt, type WandTag } from '@/lib/kalender/jahreswand';
 import { cn } from '@/lib/utils';
 
 /** Achtstern um den Nullpunkt, Radius 50: Die Spitzen berühren die Nachbarn, dazwischen bleibt der Grund (wie `LeereWand`) */
-const STERN =
+export const STERN =
   '0-50 14.6-35.4 35.4-35.4 35.4-14.6 50 0 35.4 14.6 35.4 35.4 14.6 35.4 0 50-14.6 35.4-35.4 35.4-35.4 14.6-50 0-35.4-14.6-35.4-35.4-14.6-35.4';
 
 const GLASUR: Record<TagesArt, readonly [stern: string, kern: string]> = {
@@ -96,6 +96,8 @@ export function Jahreswand({
   eintraege,
   monate,
   heute,
+  heuteId,
+  heutigesFeld,
   klein = false,
   stuecke = STUECKE,
 }: {
@@ -106,6 +108,9 @@ export function Jahreswand({
   monate: readonly string[];
   /** Beschriftung des heutigen Felds; fehlt sie, liegt heute nicht in diesem Jahr */
   heute?: string;
+  /** Sprungziel und eigener Inhalt des heutigen Felds (`SternImFlug`): Er bekommt den Tag, seine Woche und die Beschriftung */
+  heuteId?: string;
+  heutigesFeld?: (tag: WandTag, woche: WandTag[], wort: ReactNode) => ReactNode;
   /** Frühere Jahre: vier Stücke nebeneinander, ohne Links */
   klein?: boolean;
   /** Nur diese Stücke (je 14 Wochen), z. B. das laufende im Verweis */
@@ -177,12 +182,24 @@ export function Jahreswand({
               })}
               {heutig && im(heutig.spalte) ? (
                 <div
-                  aria-hidden="true"
+                  id={heuteId}
+                  aria-hidden={heuteId ? undefined : 'true'}
                   className="jahreswand-ort jahreswand-heute"
-                  style={{ '--s': heutig.spalte % STUECK, '--r': heutig.reihe } as CSSProperties}
+                  data-anfang={heutig.spalte % STUECK < 3 ? '' : undefined}
+                  style={{ '--s': heutig.spalte % STUECK, '--r': heutig.reihe, '--nr': s } as CSSProperties}
                 >
-                  <WandStern art={heutig.art} className="size-full" />
-                  <span>{heute}</span>
+                  {heutigesFeld ? (
+                    heutigesFeld(
+                      heutig,
+                      wand.tage.filter((t) => t.spalte === heutig.spalte),
+                      <span>{heute}</span>,
+                    )
+                  ) : (
+                    <>
+                      <WandStern art={heutig.art} className="size-full" />
+                      <span>{heute}</span>
+                    </>
+                  )}
                 </div>
               ) : null}
             </div>

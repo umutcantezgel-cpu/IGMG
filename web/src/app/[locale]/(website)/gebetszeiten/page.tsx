@@ -264,10 +264,12 @@ export default async function GebetszeitenSeitePage() {
   return (
     <Seitenrahmen bereich="islam" seite="gebetszeiten" sprachZiel="/gebetszeiten" leiste={null} pfad={[{ label: tk('gebetszeiten') }]}>
       {faqDaten ? <JsonLd daten={faqDaten} /> : null}
-      <div className="bg-licht-1 text-licht-text print:bg-transparent">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-1 px-4 pt-3 pb-3 md:gap-y-4 md:px-8 md:pt-6 md:pb-4 lg:pb-7">
-          <h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>
-          <div className="flex flex-1 flex-wrap items-center justify-between gap-x-8 gap-y-2 md:flex-none">
+      <GebetszeitenSeite
+        tage={fenster.tage}
+        referenz={fenster.referenz}
+        titel={<h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>}
+        kopfzeile={
+          <>
             <p className="flex flex-col text-18 leading-snug md:text-20">
               <span className="font-bold">{datumText}</span>
               <span className="text-licht-text-2">
@@ -285,12 +287,8 @@ export default async function GebetszeitenSeitePage() {
               <Maximize aria-hidden className="size-5" />
               {t('vollbild')}
             </Link>
-          </div>
-        </div>
-      </div>
-      <GebetszeitenSeite
-        tage={fenster.tage}
-        referenz={fenster.referenz}
+          </>
+        }
         texte={{
           naechstesMorgen: t.raw('naechstesMorgen'),
           verbleibt: tl.raw('verbleibt'),
@@ -311,6 +309,13 @@ export default async function GebetszeitenSeitePage() {
           namen,
           arabisch: ta.raw('arabisch') as Record<Gebet, string>,
           beschreibungen,
+          lauf: {
+            regler: t('tageslauf.regler'),
+            hinweis: t('tageslauf.hinweis'),
+            jetzt: t('tageslauf.jetzt'),
+            vorschau: t('tageslauf.vorschau'),
+            zwischen: t.raw('tageslauf.zwischen'),
+          },
           ansichtAria: t('ansichtAria'),
           tabs: {
             heute: t('tabHeute'),

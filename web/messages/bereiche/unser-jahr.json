@@ -8,6 +8,7 @@
       "wand": "Das Jahr {jahr}",
       "lesart": "Jede Spalte ist eine Woche, oben Montag, unten Sonntag.",
       "heute": "Heute",
+      "zuHeute": "Heute in der Wand zeigen",
       "zahl": {
         "tag": "{anzahl, plural, one {Tag} other {Tage}} gewesen",
         "freitag": "{anzahl, plural, one {Freitag} other {Freitage}}",
@@ -47,6 +48,7 @@
       "wand": "{jahr} yılı",
       "lesart": "Her sütun bir hafta: üstte pazartesi, altta pazar.",
       "heute": "Bugün",
+      "zuHeute": "Bugünü duvarda göster",
       "zahl": {
         "tag": "{anzahl, plural, other {gün}} geçti",
         "freitag": "{anzahl, plural, other {cuma}}",
@@ -86,6 +88,7 @@
       "wand": "The year {jahr}",
       "lesart": "Each column is one week, Monday at the top, Sunday at the bottom.",
       "heute": "Today",
+      "zuHeute": "Show today in the wall",
       "zahl": {
         "tag": "{anzahl, plural, one {day} other {days}} gone by",
         "freitag": "{anzahl, plural, one {Friday} other {Fridays}}",

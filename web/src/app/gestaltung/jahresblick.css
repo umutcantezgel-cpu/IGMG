@@ -1,1 +1,314 @@
-/* Unser Jahr: vom einen Stern zur ganzen Wand (Welle 19, B7) */
+/* Unser Jahr: vom einen Stern zur ganzen Wand (Welle 19, B7)
+   Der fliegende Stern ist Teil des heutigen Felds in der Wand. Sein Ziel ist darum immer genau das Feld; gerechnet wird nur der
+   Anfang: von der Mitte des Felds zurück zur Stelle im Kopf, gemessen ab der Unterkante des Kopfs, an die die Wand stößt. */
+.jahresblick-leer,
+.jahresblick-woche {
+  display: none;
+}
+.jahresblick-stern > .jahresblick-naehe {
+  display: none;
+}
+/* In den ersten Wochen eines Stücks beginnt „Heute“ links am Feld, sonst ragte es aus der Seite */
+.jahreswand-heute[data-anfang] > span {
+  inset-inline: -4px auto;
+}
+@media screen {
+  .jahresblick {
+    container-type: inline-size;
+    /* Kopf der Seite über dem Stern (Leiste, Weg, Gebetszeiten), nur für das Ende des Wegs */
+    --oben: 7rem;
+    /* Der Kopf lässt unten den Anfang der Wand stehen */
+    --hoehe: max(28rem, 100svh - 13rem);
+    /* Feld der Wand; der Stern im Kopf ist `--f` Felder groß, die Woche unterwegs `--k` */
+    --feld: calc(100cqi / 14);
+    --f: 9.5;
+    --k: 3.2;
+    --gross: calc(var(--feld) * var(--f));
+    --monate: calc(var(--text-20) + 1.25rem);
+    /* Mitte des großen Sterns: Abstand vom linken Rand und von der Unterkante des Kopfs */
+    --mitte-x: 50cqi;
+    --mitte-y: calc(var(--gross) / 2 + 1.5rem);
+    @media (width >= 48rem) {
+      --oben: 9rem;
+      --hoehe: max(34rem, min(100svh - 16rem, var(--gross) + 14rem));
+      --feld: calc(100cqi / 28);
+      --f: 13;
+      --k: 4;
+      --monate: calc(var(--text-24) + 2rem);
+      --mitte-x: calc(100cqi - var(--gross) / 2 - 2rem);
+      --mitte-y: calc(var(--hoehe) / 2);
+    }
+    @media (width >= 64rem) {
+      --f: 10;
+      --k: 3.2;
+      --mitte-x: 72cqi;
+    }
+    /* Breit und flach: Der Stern bleibt im Kopf */
+    @media (width >= 64rem) and (min-aspect-ratio: 2/1) {
+      --f: 8;
+    }
+  }
+  .jahresblick-kopf {
+    position: relative;
+    min-block-size: var(--hoehe);
+    padding-block-end: calc(var(--gross) + 3rem);
+    @media (width >= 48rem) {
+      display: grid;
+      align-items: center;
+      padding-block-end: 0;
+    }
+  }
+  .jahresblick-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    inline-size: 100%;
+    max-inline-size: var(--container-inhalt);
+    margin-inline: auto;
+    padding: 1.25rem 1rem 0;
+    @media (width >= 48rem) {
+      gap: 1.25rem;
+      padding: 1.5rem 2rem;
+      & > * {
+        max-inline-size: calc(100% - var(--gross) - 2rem);
+      }
+    }
+    @media (width >= 64rem) {
+      & > * {
+        max-inline-size: 50%;
+      }
+    }
+  }
+  .jahresblick-ort {
+    position: absolute;
+    inset-block-end: calc(var(--mitte-y) - var(--gross) / 2);
+    inset-inline-start: calc(var(--mitte-x) - var(--gross) / 2);
+    inline-size: var(--gross);
+    block-size: var(--gross);
+    outline-color: var(--color-weiss);
+    outline-offset: 0.75rem;
+  }
+  .jahresblick-ruhe {
+    position: relative;
+    display: block;
+    block-size: 100%;
+    --mass: var(--gross);
+  }
+  /* Die Wand schließt an den Kopf an; Jahreszahl, Legende und Lesart folgen darunter */
+  .jahresblick > .jahresplakat {
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+    & > div:first-of-type {
+      order: 1;
+      inline-size: 100%;
+    }
+    & > p {
+      order: 2;
+      inline-size: 100%;
+    }
+  }
+  /* Tageszahl im Kern des Sterns, unabhängig von der Nacht immer auf Glasur */
+  .jahresblick-zahl {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--tag-tinte);
+    font-family: var(--font-display);
+    font-size: calc(var(--mass) * 0.2);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    [data-art='ramadan'] & {
+      color: var(--color-weiss);
+    }
+  }
+  .jahresblick-naehe {
+    position: absolute;
+    inset: 0;
+    --linie: var(--color-gold);
+    [data-art='ramadan'] > & {
+      --linie: var(--color-gruen-950);
+    }
+    & > svg {
+      position: absolute;
+      inset: 0;
+    }
+  }
+  /* Der Rahmen von heute, wie um das Feld in der Wand: Lampenlicht. Am großen Bild; ohne Flug behält das Feld seinen eigenen */
+  .jahresblick-stern,
+  .jahresblick-ruhe {
+    --rahmen: 0 0 0 0.5rem var(--color-lampe), 0 0 7rem 1.5rem rgb(from var(--color-lampe) r g b / var(--schein, 0.22));
+    html[data-nacht] & {
+      --schein: 0.5;
+    }
+  }
+  .jahresblick-ruhe {
+    box-shadow: var(--rahmen);
+  }
+  .jahresblick .jahreswand-heute {
+    scroll-margin-block-start: 44svh;
+  }
+}
+/* Ohne Bewegung ist die Wand ganz gebrannt, ohne weichen Rand an jedem Stück */
+@media (prefers-reduced-motion: reduce) {
+  .jahresblick .jahreswand-glasur {
+    mask-image: none;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0px 1px)) {
+    .jahresblick-ruhe {
+      visibility: hidden;
+    }
+    .jahresblick .jahreswand-heute {
+      --ziel-x: calc((var(--s) + 0.5) * var(--feld));
+      --ziel-y: calc(var(--nr) * (7 * var(--feld) + var(--monate)) + var(--monate) + (var(--r) + 0.5) * var(--feld));
+      --weg-x: calc(var(--mitte-x) - var(--ziel-x));
+      --weg-y: calc(-1 * (var(--mitte-y) + var(--ziel-y)));
+      --ende: clamp(45svh, var(--oben) + var(--hoehe) + var(--ziel-y) - 46svh, 125svh);
+      @media (width >= 48rem) {
+        --ziel-x: calc((var(--stueck) * 14 + var(--s) + 0.5) * var(--feld));
+        --ziel-y: calc(
+          (var(--nr) - var(--stueck)) / 2 * (7 * var(--feld) + var(--monate)) + var(--monate) + (var(--r) + 0.5) * var(--feld)
+        );
+      }
+      & > span {
+        animation: jahr-wort-kommt linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0px var(--ende);
+      }
+    }
+    .jahresblick-leer {
+      display: block;
+      block-size: 100%;
+    }
+    /* Seitlich zieht er erst spät: So bleibt die Schrift im Kopf auch frei, wenn der Tag ganz links in der Wand liegt */
+    .jahresblick-flug {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: jahr-stern-quert cubic-bezier(0.8, 0, 0.6, 1) both;
+      animation-timeline: scroll(root);
+      animation-range: 0px var(--ende);
+    }
+    .jahresblick-stern,
+    .jahresblick-woche {
+      position: absolute;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: scroll(root);
+      animation-range: 0px var(--ende);
+      will-change: translate, scale;
+    }
+    .jahresblick-stern {
+      --mass: var(--gross);
+      inset: calc((1 - var(--f)) / 2 * 100%);
+      animation-name: jahr-stern-sinkt, jahr-stern-schrumpft;
+      box-shadow: var(--rahmen);
+      & > .jahresblick-naehe {
+        display: block;
+      }
+    }
+    /* Die Woche steht um das Feld herum, `--k`-mal so groß; ihr Drehpunkt ist die Mitte des heutigen Tags */
+    .jahresblick-woche {
+      --mass: calc(var(--feld) * var(--k));
+      display: grid;
+      grid-template-rows: repeat(7, var(--mass));
+      inline-size: var(--mass);
+      inset-block-start: calc(50% - (var(--r) + 0.5) * var(--mass));
+      inset-inline-start: calc(50% - var(--mass) / 2);
+      transform-origin: 50% calc((var(--r) + 0.5) * var(--mass));
+      animation-name: jahr-stern-sinkt, jahr-woche-schrumpft, jahr-woche-geht;
+    }
+    /* Die Nachbarn liegen hinter dem großen Stern und treten hervor, sobald er kleiner wird */
+    .jahresblick-tag {
+      position: relative;
+      box-shadow: 0 0 0 1px var(--color-gruen-950);
+      animation: jahr-tag-tritt-hervor var(--ease-eintritt) both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--ende) * 0.2) calc(var(--ende) * 0.5);
+    }
+    /* Am Telefon steht immer nur ein Stück im Bild: Es ist gebrannt, wenn der Stern landet */
+    .jahresblick .jahreswand:not(.jahreswand-klein) .jahreswand-glasur {
+      @media (width < 48rem) {
+        animation-range: entry 10% cover 26%;
+      }
+    }
+    .jahresblick-stern > .jahresblick-naehe,
+    .jahresblick-name {
+      animation: ausblenden linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--ende) * 0.76) calc(var(--ende) * 0.94);
+    }
+    .jahresblick-name {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(100% - 1px);
+      display: grid;
+      place-items: center;
+      inline-size: calc(var(--mass) * 0.5);
+      background: var(--color-gruen-950);
+      color: var(--color-weiss);
+      font-family: var(--font-display);
+      font-size: calc(var(--mass) * 0.17);
+      font-weight: 700;
+      [data-heute] > & {
+        background: var(--color-lampe);
+        color: var(--tag-tinte);
+      }
+    }
+  }
+}
+@keyframes jahr-stern-quert {
+  from {
+    translate: var(--weg-x) 0;
+  }
+}
+@keyframes jahr-stern-sinkt {
+  from {
+    translate: 0 var(--weg-y);
+  }
+}
+@keyframes jahr-stern-schrumpft {
+  from {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
+  }
+  42% {
+    scale: calc(var(--k) / var(--f));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  to {
+    scale: calc(1 / var(--f));
+  }
+}
+@keyframes jahr-woche-schrumpft {
+  from,
+  42% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  to {
+    scale: calc(1 / var(--k));
+  }
+}
+@keyframes jahr-tag-tritt-hervor {
+  from {
+    translate: 0 calc((var(--r) - var(--i)) * 100%);
+  }
+}
+@keyframes jahr-woche-geht {
+  95% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes jahr-wort-kommt {
+  from,
+  92% {
+    opacity: 0;
+  }
+}

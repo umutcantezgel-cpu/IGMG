@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahreswand, WandMuster, WandStern, type WandEintrag } from '@/components/website/jahr/Jahreswand';
+import { SternImFlug, Tagesstern } from '@/components/website/jahr/Tagesstern';
 import { datumVon, LOCALE } from '@/components/website/kalender/MonatsKalender';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Text } from '@/components/website/Text';
 import { Bord } from '@/components/website/weiter/Bord';
@@ -26,6 +26,8 @@ export const ensureStatic = 'navigation';
 /** So viele frühere Jahre mit Beiträgen hängen unter dem laufenden */
 const FRUEHER = 3;
 const ZEICHEN = ['tag', 'freitag', 'ramadan', 'fest', 'treffen', 'termin', 'nachricht', 'roh'] as const;
+/** Feld von heute in der Wand: Ziel des großen Sterns */
+const HEUTE = 'jahr-heute';
 const TEXTLINK =
   'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
 
@@ -148,6 +150,17 @@ export default async function UnserJahr() {
   if (!jetzt) return null;
   const kurz = new Intl.DateTimeFormat(LOCALE[sprache], { month: 'short', timeZone: 'UTC' });
   const monate = Array.from({ length: 12 }, (_, i) => kurz.format(datumVon(`2026-${String(i + 1).padStart(2, '0')}-01`)).replace('.', ''));
+  const wochentag = new Intl.DateTimeFormat(LOCALE[sprache], { weekday: 'short', timeZone: 'UTC' });
+  // Der 1. Juni 2026 ist ein Montag
+  const wochentage = Array.from({ length: 7 }, (_, i) => wochentag.format(datumVon(`2026-06-0${1 + i}`)).replace('.', ''));
+  const ganz = new Intl.DateTimeFormat(LOCALE[sprache], {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const heutig = jetzt.wand.tage.findLast((x) => x.vergangen);
   const tagMonat = new Intl.DateTimeFormat(LOCALE[sprache], { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const eintraege = (beitraege: Beitrag[], mitLink: boolean): WandEintrag[] => {
     // Je Tag eine Fliese: die des ersten Beitrags, der Rest steht in der Liste
@@ -184,43 +197,63 @@ export default async function UnserJahr() {
   };
   return (
     <Seitenrahmen bereich="moschee" seite="unser-jahr" sprachZiel="/unser-jahr" pfad={[{ label: tk('moschee') }, { label: t('titel') }]}>
-      <PageHeader
-        seite="unser-jahr"
-        kennung={t('kennung')}
-        titel={t('titel')}
-        untertitel={t('untertitel')}
-        kante="var(--color-gruen-950)"
-      />
-      <section aria-labelledby="jahr-aktuell" className="jahresplakat bg-gruen-950 text-weiss" data-druckbild="jahr">
-        <WandMuster />
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-16 gap-y-6 px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">
-          <h2 id="jahr-aktuell" className="font-display text-buehne leading-none font-bold tabular-nums">
-            <span aria-hidden="true">{jetzt.jahr}</span>
-            <span className="sr-only">{t('wand', { jahr: String(jetzt.jahr) })}</span>
-          </h2>
-          <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:w-auto lg:flex-1 xl:grid-cols-4">
-            {ZEICHEN.filter((k) => zahlen[k] > 0).map((k) => (
-              <li key={k} className="flex items-center gap-3 md:gap-4">
-                <WandStern art={k} className="size-11 md:size-14" />
-                <span className="flex flex-col">
-                  <span className="font-display text-30 leading-none font-bold tabular-nums md:text-36">{zahlen[k]}</span>
-                  <span className="text-16 leading-snug md:text-18">{t(`zahl.${k}`, { anzahl: zahlen[k] })}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Jahreswand
-          wand={jetzt.wand}
-          treffen={jetzt.treffen}
-          eintraege={eintraege(jetzt.beitraege, true)}
-          monate={monate}
-          heute={t('heute')}
-        />
-        <p className="mx-auto max-w-(--container-inhalt) px-4 py-5 text-18 md:px-8">
-          {t('lesart')} {jetzt.besondere.some((b) => b.vorlaeufig) ? t('hinweis') : null}
-        </p>
-      </section>
+      {/* Vom einen Stern zur ganzen Wand (Welle 19, B7): Der Stern von heute verkleinert sich beim Rollen auf sein Feld. Am
+          Bildschirm folgt die Wand direkt auf den Kopf, die Jahreszahl mit der Legende steht darunter (jahresblick.css). */}
+      <div className="jahresblick">
+        <section aria-labelledby="jahr-titel" className="jahresblick-kopf bg-gruen-950 text-weiss">
+          <div className="jahresblick-text">
+            <p className="text-18 font-bold">{t('kennung')}</p>
+            <h1 id="jahr-titel" className="text-display-1 font-bold text-balance lg:text-ziffer">
+              {t('titel')}
+            </h1>
+            <p className="jahresblick-datum">
+              <span className="block text-18 font-bold md:text-20">{t('heute')}</span>
+              <time dateTime={heute.datum} className="block font-display text-24 leading-tight font-bold text-balance md:text-36">
+                {ganz.format(datumVon(heute.datum))}
+              </time>
+              <span className="block text-18 md:text-24">{hijriText(heute.datum, LOCALE[sprache])}</span>
+            </p>
+            <p className="max-w-text text-18 leading-einleitung text-pretty md:text-20">{t('untertitel')}</p>
+          </div>
+          {heutig ? <Tagesstern tag={heutig} ziel={HEUTE} name={t('zuHeute')} /> : null}
+        </section>
+        <section aria-labelledby="jahr-aktuell" className="jahresplakat bg-gruen-950 text-weiss" data-druckbild="jahr">
+          <WandMuster />
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-16 gap-y-6 px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">
+            <h2 id="jahr-aktuell" className="font-display text-buehne leading-none font-bold tabular-nums">
+              <span aria-hidden="true">{jetzt.jahr}</span>
+              <span className="sr-only">{t('wand', { jahr: String(jetzt.jahr) })}</span>
+            </h2>
+            <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:w-auto lg:flex-1 xl:grid-cols-4">
+              {ZEICHEN.filter((k) => zahlen[k] > 0).map((k) => (
+                <li key={k} className="flex items-center gap-3 md:gap-4">
+                  <WandStern art={k} className="size-11 md:size-14" />
+                  <span className="flex flex-col">
+                    <span className="font-display text-30 leading-none font-bold tabular-nums md:text-36">{zahlen[k]}</span>
+                    <span className="text-16 leading-snug md:text-18">{t(`zahl.${k}`, { anzahl: zahlen[k] })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Jahreswand
+            wand={jetzt.wand}
+            treffen={jetzt.treffen}
+            eintraege={eintraege(jetzt.beitraege, true)}
+            monate={monate}
+            heute={t('heute')}
+            heuteId={HEUTE}
+            heutigesFeld={(tag, woche, wort) => (
+              <SternImFlug tag={tag} woche={woche} wochentage={wochentage}>
+                {wort}
+              </SternImFlug>
+            )}
+          />
+          <p className="mx-auto max-w-(--container-inhalt) px-4 py-5 text-18 md:px-8">
+            {t('lesart')} {jetzt.besondere.some((b) => b.vorlaeufig) ? t('hinweis') : null}
+          </p>
+        </section>
+      </div>
 
       <section
         aria-labelledby="jahr-liste"

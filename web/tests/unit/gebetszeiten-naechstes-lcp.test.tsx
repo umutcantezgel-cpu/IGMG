@@ -39,6 +39,7 @@ const texte: GebetszeitenSeiteTexte = {
   namen,
   arabisch: namen,
   beschreibungen: namen,
+  lauf: { regler: 'Den Tag ansehen', hinweis: 'Stern ziehen', jetzt: 'Jetzt', vorschau: 'Vorschau', zwischen: 'zwischen {von} und {bis}' },
   ansichtAria: 'Ansicht',
   tabs: { heute: 'Heute', ort: 'Ort', monat: 'Monat', qibla: 'Qibla', einstellungen: 'Einstellungen' },
 };
@@ -51,6 +52,8 @@ function markup(jetzt: Date | null) {
       tage={tage}
       referenz="2026-10-11"
       texte={texte}
+      titel={null}
+      kopfzeile={null}
       panels={{ ort: null, monat: null, qibla: null, einstellungen: null }}
     />,
   );

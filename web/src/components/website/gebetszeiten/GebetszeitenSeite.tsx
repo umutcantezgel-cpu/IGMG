@@ -1,7 +1,7 @@
 'use client';
 
-import { Check, Info } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { Check, Info, RotateCcw } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { useLicht } from '@/components/website/leiste/useLicht';
 import { TagesbogenBeiBedarf } from '@/components/website/start/TagesbogenBeiBedarf';
@@ -13,7 +13,8 @@ import { klassen } from '@/lib/klassen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { GebetszeitenTabs, type TabSchluessel } from './GebetszeitenTabs';
 import { Tagesbahnen } from './Tagesbahnen';
-import { fuelle, gewichtNachNaehe, naechstesSchluessel, restzeitText, ZEIT_BREITE, ZEIT_PLATZHALTER } from './zeiten';
+import { Tageslauf, type TageslaufTexte, zwischen } from './Tageslauf';
+import { abschnittsDauern, fuelle, gewichtNachNaehe, naechstesSchluessel, restzeitText, ZEIT_BREITE, ZEIT_PLATZHALTER } from './zeiten';
 import { GEBET_ZEICHEN } from './zeichen';
 
 /** Fertig übersetzte Texte aus messages; Platzhalter wie {name} füllt die Komponente (K-12). */
@@ -43,6 +44,8 @@ export type GebetszeitenSeiteTexte = {
   /** Arabische Namen als Schriftbild der Bahnen */
   arabisch: Record<Gebet, string>;
   beschreibungen: Record<Gebet, string>;
+  /** Der ziehbare Stern und die Vorschau (Welle 19, B3) */
+  lauf: TageslaufTexte;
   ansichtAria: string;
   tabs: Record<TabSchluessel, string>;
 };
@@ -61,6 +64,10 @@ export type GebetszeitenSeiteProps = {
   referenz: string;
   texte: GebetszeitenSeiteTexte;
   panels: Record<'ort' | 'monat' | 'qibla' | 'einstellungen', ReactNode>;
+  /** Überschrift der Seite (h1) */
+  titel: ReactNode;
+  /** Datum, Ort und „Vollbild“; während der Vorschau steht dort, welche Stunde zu sehen ist */
+  kopfzeile: ReactNode;
   /** Fliesen der sechs Tagesbahnen, auf dem Server gerechnet */
   muster?: Record<Gebet, ReactNode>;
   /** Gitter der Kalenderplatte im Reiter Heute, auf dem Server gerechnet */
@@ -83,6 +90,8 @@ export function GebetszeitenSeite({
   referenz,
   texte,
   panels,
+  titel,
+  kopfzeile,
   muster,
   blattMuster,
   unterZeiten,
@@ -114,8 +123,39 @@ export function GebetszeitenSeite({
     gewechselt = merker.wechsel !== null && wechsel !== null;
     setMerker({ wechsel, gewechselt });
   }
-  // Ohne Leiste auf dieser Seite hält sie selbst das Licht aktuell: Die laufende Bahn wechselt mit
-  useLicht(heute, jetzt);
+  // Vorschau: Wer den Stern zieht, sieht die Seite im Licht einer anderen Stunde. `offen` hält die laufende Bahn offen.
+  const [vorschau, setVorschau] = useState<{ licht: Gebet; offen: string | undefined } | null>(null);
+  const [seitenlicht, setSeitenlicht] = useState<Gebet | null>(null);
+  const regler = useRef<HTMLInputElement>(null);
+  const zeigeLicht = useCallback(
+    (licht: Gebet) => setVorschau((v) => (v?.licht === licht ? v : { licht, offen: v ? v.offen : document.documentElement.dataset.licht })),
+    [],
+  );
+  const offen = vorschau?.offen;
+  const beende = useCallback(() => {
+    // Erst das Licht der echten Uhr, dann die Bahnen: Sonst stünde für ein Bild die falsche Bahn offen
+    if (offen) document.documentElement.dataset.licht = offen;
+    // Der Knopf „Jetzt“ verschwindet gleich: Sein Fokus geht an den Stern zurück
+    if (document.activeElement?.closest('.tageslauf-seitenkopf button')) regler.current?.focus({ preventScroll: true });
+    setVorschau(null);
+    setSeitenlicht(null);
+  }, [offen]);
+  // Die Bühne wechselt sofort, der Rest der Seite einen Wimpernschlag später: Ihn neu zu färben kostet ein altes Telefon mehrere
+  // Bilder, und wer schnell durch den Tag zieht, soll dabei nicht hängen bleiben.
+  const gezeigt = vorschau?.licht;
+  useEffect(() => {
+    if (!gezeigt) return;
+    const nach = setTimeout(() => setSeitenlicht(gezeigt), 140);
+    return () => clearTimeout(nach);
+  }, [gezeigt]);
+  // Ohne Leiste auf dieser Seite hält sie selbst das Licht aktuell: Die laufende Bahn wechselt mit. In der Vorschau bekommt es
+  // die Mitte der gezeigten Zeit, also nur an den sechs Grenzen einen neuen Wert; Gebet und Restzeit oben rechnen mit `jetzt`.
+  const lichtZeit = useMemo(() => {
+    if (!seitenlicht || !heute) return null;
+    const dauer = abschnittsDauern(heute)[GEBETE.indexOf(seitenlicht)] ?? 0;
+    return new Date(zeitpunkt(heute.datum, heute[seitenlicht]).getTime() + dauer * 30_000);
+  }, [seitenlicht, heute]);
+  useLicht(heute, lichtZeit ?? jetzt);
   if (!heute) return null;
 
   const zeitTag = naechstes ? (naechstes.morgen ? morgen : heute) : undefined;
@@ -139,6 +179,7 @@ export function GebetszeitenSeite({
   // „Mi., 23. Dez. · 14. Radschab 1448 AH“: Das Kalenderblatt zeigt beide Zählungen untereinander
   const [datumText = '', hijriText = ''] = (texte.tageszeilen?.[heute.datum] ?? '').split(' · ');
 
+  const minute = jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null;
   const stand = texte.stand ? (
     <span className="inline-flex items-center gap-1.5 text-18 font-bold md:text-20">
       <Info aria-hidden className="size-5 shrink-0" />
@@ -148,41 +189,81 @@ export function GebetszeitenSeite({
 
   return (
     <>
-      <Tagesbahnen
-        bemessung={tage.find((t) => t.datum === referenz) ?? heute}
-        zeiten={heute}
-        minute={jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null}
-        namen={texte.namen}
-        arabisch={texte.arabisch}
-        beschreibungen={texte.beschreibungen}
-        muster={muster}
-      >
-        <section aria-labelledby="gz-naechstes" className="px-5 pt-2 pb-6 md:px-8 md:pt-6 md:pb-8 lg:px-(--innen) lg:pt-0 lg:pb-0">
-          {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
-              Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
-          <div
-            key={naechstesSchluessel(wechsel, gewechselt)}
-            className={klassen('@container flex min-w-0 flex-col gap-3 max-lg:max-w-[34rem] md:gap-4', gewechselt && 'blendet-ein')}
-            style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
-          >
-            <h2 id="gz-naechstes" className="flex flex-wrap items-baseline justify-between gap-x-4 md:flex-col md:items-start md:gap-1">
-              <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
-              <span className="block text-30 leading-none font-bold md:text-display-2">{naechstesName}</span>
-            </h2>
-            {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
-                Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
-            <p className="my-2 uhr-mass wand:text-[min(36.4cqi,30svh)]">
-              <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
-                <span>{naechsteZeit}</span>
-              </span>
-            </p>
-            <p className="flex flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:max-xl:flex-col xl:flex-nowrap">
-              <span className="zeit text-24 leading-tight md:text-30">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
-              {stand}
-            </p>
+      <div data-licht={gezeigt} className="licht-folgt relative isolate bg-licht-1 text-licht-text print:bg-transparent">
+        <div className="tageslauf-seitenkopf mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-1 px-4 pt-3 md:gap-y-4 md:px-8 md:pt-6">
+          {titel}
+          <div className="relative flex-1 md:flex-none">
+            <div className={klassen('flex flex-wrap items-center justify-between gap-x-8 gap-y-2', vorschau && 'invisible')}>
+              {kopfzeile}
+            </div>
+            {vorschau ? (
+              <div className="absolute inset-0 flex items-center justify-between gap-x-2 md:right-auto md:gap-x-8 md:whitespace-nowrap lg:right-0 lg:left-auto">
+                <p className="flex min-w-0 flex-col text-16 leading-snug md:text-20">
+                  <span className="text-18 font-bold md:text-20">{texte.lauf.vorschau}</span>
+                  <span className="text-licht-text-2">{zwischen(vorschau.licht, texte.namen, texte.lauf.zwischen)}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={beende}
+                  className="inline-flex min-h-12 shrink-0 druck cursor-pointer items-center gap-2 rounded-pill bg-licht-knopf px-5 text-18 font-bold text-licht-knopf-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
+                >
+                  <RotateCcw aria-hidden className="size-5" />
+                  {texte.lauf.jetzt}
+                </button>
+              </div>
+            ) : null}
           </div>
-        </section>
-      </Tagesbahnen>
+        </div>
+        <Tagesbahnen
+          bemessung={tage.find((t) => t.datum === referenz) ?? heute}
+          zeiten={heute}
+          minute={minute}
+          namen={texte.namen}
+          arabisch={texte.arabisch}
+          beschreibungen={texte.beschreibungen}
+          muster={muster}
+          vorschau={gezeigt}
+          offen={offen}
+          lauf={
+            <Tageslauf
+              zeiten={heute}
+              minute={minute}
+              namen={texte.namen}
+              texte={texte.lauf}
+              vorschau={gezeigt ?? null}
+              onLicht={zeigeLicht}
+              onEnde={beende}
+              regler={regler}
+            />
+          }
+        >
+          <section aria-labelledby="gz-naechstes" className="px-5 pt-2 pb-6 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0">
+            {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
+              Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
+            <div
+              key={naechstesSchluessel(wechsel, gewechselt)}
+              className={klassen('@container flex min-w-0 flex-col gap-3 max-lg:max-w-[34rem] md:gap-4', gewechselt && 'blendet-ein')}
+              style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
+            >
+              <h2 id="gz-naechstes" className="flex flex-wrap items-baseline justify-between gap-x-4 md:flex-col md:items-start md:gap-1">
+                <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
+                <span className="block text-30 leading-none font-bold md:text-display-2">{naechstesName}</span>
+              </h2>
+              {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
+                Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
+              <p className="my-2 uhr-mass wand:text-[min(36.4cqi,30svh)]">
+                <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
+                  <span>{naechsteZeit}</span>
+                </span>
+              </p>
+              <p className="flex flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:max-xl:flex-col xl:flex-nowrap">
+                <span className="zeit text-24 leading-tight md:text-30">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
+                {stand}
+              </p>
+            </div>
+          </section>
+        </Tagesbahnen>
+      </div>
       {unterZeiten ? <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8 lg:pt-4">{unterZeiten}</div> : null}
       {/* Das neue Feld gleitet seitlich herein (`reiterfeld`); ohne Rand davor schöbe es die Seite am Telefon kurz auf */}
       <div className="overflow-x-clip">
