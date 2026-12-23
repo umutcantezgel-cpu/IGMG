@@ -124,6 +124,15 @@ export const ABSCHNITTE: { id: string; eintraege: QuellenEintrag[]; zusatz?: 'ue
     id: 'orte',
     eintraege: [
       { id: 'geonames', name: 'GeoNames', urheber: 'GeoNames', url: 'https://www.geonames.org/', lizenz: CC_BY_4, aenderungen: true },
+      {
+        // Küstenlinie der Reisekarte auf /hadsch-umra (`Reise.tsx`), bezogen über das Paket world-atlas 2.0.2
+        id: 'natural-earth',
+        name: 'Natural Earth',
+        urheber: 'Natural Earth',
+        url: 'https://www.naturalearthdata.com/',
+        lizenz: { name: 'Public Domain', url: 'https://www.naturalearthdata.com/about/terms-of-use/' },
+        aenderungen: true,
+      },
     ],
   },
   {

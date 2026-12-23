@@ -109,6 +109,11 @@
           "verwendung": "Ortsliste für die Gebetszeiten an Ihrem Ort.",
           "aenderungen": "Auswahl: Orte in Hessen ab 10.000 Einwohnern, Orte im Umkreis von 40 km um Wetzlar ab 3.000 Einwohnern und Orte in Deutschland ab 200.000 Einwohnern, ohne Ortsteile; deutscher Name aus den GeoNames-Alternativnamen; nur Name, Koordinaten (auf 5 Nachkommastellen gerundet), Einwohnerzahl und Bundesland."
         },
+        "natural-earth": {
+          "fassung": "Maßstab 1:50 Mio., bezogen über das Paket world-atlas 2.0.2.",
+          "verwendung": "Küstenlinie der Reisekarte auf der Seite „Hadsch und Umra“.",
+          "aenderungen": "Ausschnitt von Mitteleuropa bis Mekka, vereinfacht und in die Kartenprojektion der Zeichnung umgerechnet; keine Grenzen."
+        },
         "adhan": {
           "fassung": "Version 4.4.6.",
           "verwendung": "Berechnung der Gebetszeiten und der Qibla-Richtung."
@@ -392,6 +397,11 @@
           "verwendung": "Bulunduğunuz yerin namaz vakitleri için yer listesi.",
           "aenderungen": "Seçim: Hessen'de 10.000 ve üzeri nüfuslu yerler, Wetzlar'ın 40 km çevresinde 3.000 ve üzeri nüfuslu yerler ve Almanya'da 200.000 ve üzeri nüfuslu yerler (semtler hariç); Almanca ad GeoNames alternatif adlarından; yalnızca ad, koordinatlar (5 ondalık basamağa yuvarlanmış), nüfus ve eyalet."
         },
+        "natural-earth": {
+          "fassung": "Ölçek 1:50 milyon, world-atlas 2.0.2 paketi üzerinden alındı.",
+          "verwendung": "“Hac ve Umre” sayfasındaki yolculuk haritasının kıyı çizgisi.",
+          "aenderungen": "Orta Avrupa'dan Mekke'ye kadar olan bölüm; sadeleştirildi ve çizimin harita izdüşümüne uyarlandı; sınırlar gösterilmez."
+        },
         "adhan": {
           "fassung": "Sürüm 4.4.6.",
           "verwendung": "Namaz vakitlerinin ve kıble yönünün hesaplanması."
@@ -674,6 +684,11 @@
           "fassung": "Extract of 13 October 2026 (GeoNames does not state a date).",
           "verwendung": "List of places for the prayer times at your location.",
           "aenderungen": "Selection: places in Hesse with at least 10,000 inhabitants, places within 40 km of Wetzlar with at least 3,000 inhabitants and places in Germany with at least 200,000 inhabitants, excluding districts; German name from the GeoNames alternate names; only name, coordinates (rounded to 5 decimal places), population and federal state."
+        },
+        "natural-earth": {
+          "fassung": "Scale 1:50 million, obtained via the package world-atlas 2.0.2.",
+          "verwendung": "Coastline of the travel map on the page “Hajj and Umrah”.",
+          "aenderungen": "Section from Central Europe to Mecca, simplified and converted to the map projection of the drawing; no borders."
         },
         "adhan": {
           "fassung": "Version 4.4.6.",
