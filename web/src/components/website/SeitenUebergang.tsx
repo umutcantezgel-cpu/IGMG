@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { beobachteGlanz } from '@/lib/gestaltung/glanz';
 import { morphKlasse } from './morph';
 
 /**
@@ -186,6 +187,7 @@ export function SeitenUebergang() {
   const router = useRouter();
 
   useEffect(beobachteZurueck, []);
+  useEffect(beobachteGlanz, []);
   useEffect(() => {
     function klick(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

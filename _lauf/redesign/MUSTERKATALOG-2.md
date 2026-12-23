@@ -34,7 +34,7 @@ Quelle: `@mdn/browser-compat-data` 8.1.14 vom 17.12.2026; aktuell sind Chrome 15
 - **Ort:** Surenregister auf `/quran`, Bücherliste `/hadith/bukhari`, Reiter auf `/gebetszeiten`.
 - **Aufwand:** klein, nur CSS. **Rückfall:** ohne Anker ein Stern je Zeile; reduziert springt die Rose ohne Übergang. Probe: ja, Rose sitzt auf der Zeilenmitte.
 
-### 21 · Ziegelverband: die Zahl im Mauerwerk
+### 21 · Ziegelverband: die Zahl im Mauerwerk (gebaut 23.12.2026, `/projekte`)
 - **Gesehen:** igloo.inc (Awwwards Site of the Year 2024 laut Suchtreffer): ein Bau fügt sich aus Blöcken.
 - **Technik:** Server-SVG aus versetzten Läufern; wo das Punktraster von `lampen()` (`lib/ornament/lichtschrift.ts`) einen Punkt hat, liegt ein glasierter Kopfziegel. Je Reihe eine Gruppe mit `--r`; benannte `view-timeline`, `animation-range` je Reihe um 2 % versetzt, so wächst die Mauer von unten.
 - **Vorbild:** Bannâ'î, glasierte und rohe Ziegel im Wechsel, die Schrift ergeben (Iran, Zentralasien).

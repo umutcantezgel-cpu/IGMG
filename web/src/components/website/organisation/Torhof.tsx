@@ -16,7 +16,7 @@ export async function Torhof() {
   return (
     <ul aria-label={t('orgs.title')} className="torhof">
       {KUERZEL_ALLE.map((k) => (
-        <li key={k} className={cn('torhof-wand group relative isolate overflow-clip', STIL[k].voll)}>
+        <li key={k} className={cn('torhof-wand glanz group relative isolate overflow-clip', STIL[k].voll)}>
           <div className="torhof-text relative flex flex-col items-start gap-2 md:gap-2.5">
             <p className="text-18 font-bold md:text-20">{tk(`org_${k}`)}</p>
             {/* Die Gruppen heißen türkisch; nur auf Englisch sind die Namen übersetzt und länger */}

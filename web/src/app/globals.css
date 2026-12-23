@@ -1348,6 +1348,33 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     background-color: color-mix(in oklab, var(--licht-knopf) 72%, var(--color-gruen-700));
   }
 }
+/* Lichtschein unter dem Zeiger auf glasierten Flächen (`lib/gestaltung/glanz.ts`); liegt über dem Muster, unter dem Text.
+   Die Fläche braucht `isolate` und schneidet ab. */
+@utility glanz {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: -24rem;
+      top: -24rem;
+      inline-size: 48rem;
+      block-size: 48rem;
+      background: radial-gradient(closest-side, var(--color-lampe), transparent);
+      translate: var(--glanz-x, 50%) var(--glanz-y, 50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dauer-wechsel) var(--ease-standard);
+    }
+    &[data-glanz]::before {
+      opacity: 0.13;
+      transition:
+        opacity var(--dauer-wechsel) var(--ease-standard),
+        translate var(--dauer-wechsel) var(--ease-eintritt);
+    }
+  }
+}
+
 @utility druck {
   @media (prefers-reduced-motion: no-preference) {
     &:active {
