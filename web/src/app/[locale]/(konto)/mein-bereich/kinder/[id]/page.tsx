@@ -227,7 +227,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
             <li key={z.id} className="shrink-0">
               <a
                 href={`#${z.id}`}
-                className="inline-flex min-h-12 items-center rounded-pill border border-rand bg-weiss px-4 text-16 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800"
+                className="inline-flex min-h-12 items-center rounded-pill bg-gruen-100 px-5 text-16 font-bold whitespace-nowrap text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
               >
                 {z.text}
               </a>
@@ -291,7 +291,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
           </div>
           <FehlmeldungFormular lernendeId={id} termine={fehlTermine} texte={fehlTexte} />
           {gemeldet.length ? (
-            <div className="flex flex-col gap-1.5 border-t border-linie pt-3">
+            <div className="flex flex-col gap-1.5 border-t-2 border-tinte pt-3">
               <p className="text-16 font-bold">{t('fehlen.gemeldetTitel')}</p>
               <ul className="flex flex-wrap gap-2">
                 {gemeldet.map((f) => (
@@ -367,7 +367,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
             <p className="text-tinte-2">{t('fortschrittLeer')}</p>
           )}
           {uebersicht.hifz.length ? (
-            <div className="mt-6 flex flex-col gap-2 border-t border-linie pt-5">
+            <div className="mt-6 flex flex-col gap-2 border-t-2 border-tinte pt-5">
               <h3 className="flex items-center gap-2 text-20">
                 <BookOpenCheck aria-hidden className="size-5 text-gruen-700" />
                 {t('hifzTitel')}
@@ -393,7 +393,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                   <table className="w-full border-collapse text-16">
                     <caption className="sr-only">{t('lernapp.tabelle')}</caption>
                     <thead>
-                      <tr className="border-b-2 border-linie">
+                      <tr className="border-b-2 border-tinte">
                         <th scope="col" className="py-2 pe-4 text-start">
                           {t('lernapp.tag')}
                         </th>
@@ -407,7 +407,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                     </thead>
                     <tbody>
                       {lernwoche.tage.map((tag) => (
-                        <tr key={tag.tag} className="border-b border-linie">
+                        <tr key={tag.tag} className="border-b border-rand">
                           <th scope="row" className="py-2 pe-4 text-start font-normal">
                             {datumText(tag.tag, sprache)}
                             {tag.pause ? <span className="ms-2 text-tinte-2">({t('lernapp.pause')})</span> : null}
@@ -434,9 +434,10 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
               </Meldung>
             </div>
           ) : null}
-          {/* EK-2/EK-4/EK-5, X-4: eine Spalte; jede Karte trägt ihren Status als Plakette oben rechts. Erteilte Einwilligungen
+          {/* EK-2/EK-4/EK-5, X-4: eine Urkunde je Zeile, links das Siegel (Mühür): gesetzt, wenn die Einwilligung gilt, sonst die
+              leere Stelle; der Status steht als Wort oben rechts. Erteilte Einwilligungen
               stehen kompakt da, Wortlaut und Widerruf klappen auf (Chevron); noch nicht erteilte stehen offen mit dem Text. */}
-          <ul className="flex flex-col gap-3">
+          <ul className="border-b-2 border-tinte">
             {einwilligungen.map((e) => {
               const titel = t(`einwilligung.${e.art}.titel`);
               const hier = rueckmeldungArt === e.art;
@@ -495,60 +496,67 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                 <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6">
                   <article
                     aria-labelledby={`einwilligung-${e.art}-titel`}
-                    className={cn(
-                      'flex flex-col gap-3 rounded-lg border p-4 md:px-5',
-                      e.aktiv ? 'border-gruen-700 bg-gruen-50' : 'border-linie bg-papier',
-                      zugeklappt ? 'pb-1 md:pb-1' : 'md:pb-5',
-                    )}
+                    className={cn('grid raster-symbol gap-x-4 border-t-2 border-tinte pt-5 md:gap-x-6', zugeklappt ? 'pb-2' : 'pb-6')}
                   >
-                    {/* Plakette oben rechts; passt das längste Wort des Titels nicht daneben (Telefon), rückt sie in eine eigene
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'grid size-12 place-items-center sternform md:size-18',
+                        e.aktiv ? 'bg-gruen-700 text-weiss' : 'bg-gruen-100 text-gruen-100',
+                      )}
+                    >
+                      {e.aktiv ? <Check className="size-6 md:size-9" strokeWidth={3} /> : null}
+                    </span>
+                    <div className="flex min-w-0 flex-col gap-3">
+                      {/* Plakette oben rechts; passt das längste Wort des Titels nicht daneben (Telefon), rückt sie in eine eigene
                         Zeile über dem Titel (wrap-reverse) – nie über den Text */}
-                    <div className="flex flex-wrap-reverse items-end justify-between gap-x-3 gap-y-2">
-                      <div className="flex grow basis-36 flex-col gap-0.5">
-                        <h3 id={`einwilligung-${e.art}-titel`} className="text-20">
-                          {titel}
-                        </h3>
-                        {stand ? <p className="text-16 text-tinte-2">{stand}</p> : null}
+                      <div className="flex flex-wrap-reverse items-end justify-between gap-x-3 gap-y-2">
+                        <div className="flex grow basis-36 flex-col gap-0.5">
+                          <h3 id={`einwilligung-${e.art}-titel`} className="text-24 font-bold">
+                            {titel}
+                          </h3>
+                          {stand ? <p className="text-16 text-tinte-2">{stand}</p> : null}
+                        </div>
+                        {nurKind ? null : e.aktiv ? (
+                          <Pille ton="gruen" className="mt-1 ml-auto shrink-0 bg-gruen-700 text-weiss">
+                            <Check aria-hidden className="size-4" strokeWidth={2.5} />
+                            {t('aktiv')}
+                          </Pille>
+                        ) : (
+                          <Pille className="mt-1 ml-auto shrink-0">{t('inaktiv')}</Pille>
+                        )}
                       </div>
-                      {nurKind ? null : e.aktiv ? (
-                        <Pille ton="gruen" className="mt-0.5 ml-auto shrink-0 bg-gruen-700 text-weiss">
-                          <Check aria-hidden className="size-4" strokeWidth={2.5} />
-                          {t('aktiv')}
-                        </Pille>
+                      {ok ? <Meldung art="erfolg">{t(`ok.${ok}`)}</Meldung> : null}
+                      {fehler ? (
+                        <Meldung art="fehler">
+                          {fehler === 'nurKind'
+                            ? t('sechzehn.nurKind')
+                            : fehler === 'eigenesKonto'
+                              ? t('eigenesKonto')
+                              : t(`fehler.${fehler}`)}
+                        </Meldung>
+                      ) : null}
+                      {zugeklappt ? (
+                        <details open={fehler ? true : undefined} className="group text-16">
+                          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-18 font-bold underline decoration-gold decoration-2 underline-offset-4">
+                            {nurKind ? t('wortlaut') : t('wortlautUndWiderruf')}
+                            <ChevronDown
+                              aria-hidden
+                              className="size-5 shrink-0 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
+                            />
+                          </summary>
+                          <div className="flex flex-col gap-4 pt-1 pb-4">
+                            {wortlautTeile(e.art, 'max-w-text text-pretty')}
+                            {formular}
+                          </div>
+                        </details>
                       ) : (
-                        <Pille className="mt-0.5 ml-auto shrink-0 border border-rand bg-weiss">{t('inaktiv')}</Pille>
+                        <>
+                          <div className="flex flex-col gap-3">{wortlautTeile(e.art, 'max-w-text text-16 text-pretty')}</div>
+                          <div className="mt-3">{formular}</div>
+                        </>
                       )}
                     </div>
-                    {ok ? <Meldung art="erfolg">{t(`ok.${ok}`)}</Meldung> : null}
-                    {fehler ? (
-                      <Meldung art="fehler">
-                        {fehler === 'nurKind'
-                          ? t('sechzehn.nurKind')
-                          : fehler === 'eigenesKonto'
-                            ? t('eigenesKonto')
-                            : t(`fehler.${fehler}`)}
-                      </Meldung>
-                    ) : null}
-                    {zugeklappt ? (
-                      <details open={fehler ? true : undefined} className="group border-t border-gruen-100 text-16">
-                        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 font-bold text-gruen-800">
-                          {nurKind ? t('wortlaut') : t('wortlautUndWiderruf')}
-                          <ChevronDown
-                            aria-hidden
-                            className="size-5 shrink-0 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
-                          />
-                        </summary>
-                        <div className="flex flex-col gap-4 pt-1 pb-4">
-                          {wortlautTeile(e.art, 'max-w-text text-pretty')}
-                          {formular}
-                        </div>
-                      </details>
-                    ) : (
-                      <>
-                        <div className="flex flex-col gap-3">{wortlautTeile(e.art, 'max-w-text text-16 text-pretty')}</div>
-                        <div className="mt-3">{formular}</div>
-                      </>
-                    )}
                   </article>
                 </li>
               );
@@ -568,6 +576,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         ) : zugang || kinderkontoAktiv ? (
           <Kinderzugang
             lernendeId={id}
+            bild={<Fliese kennung={id} ausschnitt={220} className="size-full object-cover" />}
             sprache={sprache}
             kindName={kopf.name}
             benutzername={zugang?.benutzername ?? null}

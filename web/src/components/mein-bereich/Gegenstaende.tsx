@@ -1,0 +1,175 @@
+import type { ReactNode } from 'react';
+import { stern } from '@/lib/ornament/geometrie';
+
+/** {8/2}-Stern wie `sternform`, um (0,0) */
+const S = (r: number) => stern(8, r, r * 0.7654);
+
+/**
+ * Gegenstände für die Wandnischen in „Mein Bereich“ (ADR 0055), wie sie in den Nischen osmanischer Wohnräume standen:
+ * Rahle mit Buch, Tintenfass mit Schreibrohr, Laterne, Teegläser, Uhr, Schatulle … Flach in Glasurfarben gezeichnet;
+ * Zeichenfläche 120 × 120, alle stehen auf der Unterkante.
+ */
+export const GEGENSTAND: Record<string, ReactNode> = {
+  // Bauklötze und Kreisel
+  kinder: (
+    <>
+      <path d="M14 82h38v38H14z" className="fill-kobalt" />
+      <path d={S(13)} transform="translate(33 101)" className="fill-weiss" />
+      <path d="M56 82h38v38H56z" className="fill-koralle" />
+      <circle cx="75" cy="101" r="11" className="fill-lampe" />
+      <path d="M34 44h38v38H34z" className="fill-gruen-700" />
+      <path d="M43 73l10-20 10 20z" className="fill-weiss" />
+      <path d="M98 74h4v12h-4z" className="fill-tinte" />
+      <path d="M86 86h28c2 12-6 22-14 34-8-12-16-22-14-34z" className="fill-tuerkis" />
+      <path d="M86.500 94h27l-2 7h-23z" className="fill-weiss" />
+    </>
+  ),
+  // Tintenfass (hokka) mit Schreibrohren
+  unterricht: (
+    <>
+      <path d="M50 74 30 10l7-4 24 68z" className="fill-koralle" />
+      <path d="M30 10l3-9 4 5z" className="fill-tinte" />
+      <path d="M62 74 74 4l8 1-9 69z" className="fill-weiss" />
+      <path d="M74 4l5-6 3 7z" className="fill-tinte" />
+      <path d="M42 66h42v10H42z" className="fill-tinte" />
+      <path d="M46 76h34c18 8 24 22 22 44H24c-2-22 4-36 22-44z" className="fill-kobalt" />
+      <path d={S(14)} transform="translate(63 100)" className="fill-weiss" />
+    </>
+  ),
+  // Aufgestelltes Heft mit Namenszeilen
+  anwesenheit: (
+    <>
+      <path d="M24 16h74v104H24z" className="fill-gruen-950" />
+      <path d="M32 16h66v104H32z" className="fill-weiss" />
+      <path d="M42 36h36M42 56h36M42 76h36M42 96h24" className="fill-none stroke-tinte" strokeWidth="4" />
+      <path d="m84 35 4 4 7-9M84 55l4 4 7-9M84 75l4 4 7-9" className="fill-none stroke-koralle" strokeWidth="4" />
+      <path d="M52 8h20v14H52z" className="fill-gold" />
+    </>
+  ),
+  // Laterne für den Weg
+  lernweg: (
+    <>
+      <circle cx="60" cy="13" r="9" className="fill-none stroke-tinte" strokeWidth="5" />
+      <path d="M60 18 92 44H28z" className="fill-gruen-950" />
+      <path d="M34 44h52l6 62H28z" className="fill-lampe" />
+      <path d={S(17)} transform="translate(60 76)" className="fill-koralle" />
+      <path d={S(8)} transform="translate(60 76)" className="fill-weiss" />
+      <path d="M34 44 28 106M86 44l6 62" className="fill-none stroke-gruen-950" strokeWidth="6" />
+      <path d="M22 106h76v14H22z" className="fill-gruen-950" />
+    </>
+  ),
+  // Teegläser (ince belli) auf dem Tablett
+  gruppe: (
+    <>
+      {[4, 42, 80].map((x) => (
+        <g key={x} transform={`translate(${x} 48)`}>
+          <path d="M3 0h30c-1 12-7 16-7 26s6 14 5 26H5C4 40 10 36 10 26S4 12 3 0z" className="fill-weiss" />
+          <path d="M5.500 9h25c-2 8-6 10-6 17s5 13 4.500 22h-22C6.500 39 11.500 33 11.500 26s-4-9-6-17z" className="fill-gold" />
+          <path d="M0 52h36v5H0z" className="fill-weiss" />
+        </g>
+      ))}
+      <path d="M0 108h120l-8 12H8z" className="fill-gruen-950" />
+    </>
+  ),
+  // Bücherstapel mit Leseband
+  lesezeichen: (
+    <>
+      <path d="M10 94h94v26H10z" className="fill-koralle" />
+      <path d="M16 99h88v16H16z" className="fill-weiss" />
+      <path d="M22 66h88v28H22z" className="fill-tuerkis-hell" />
+      <path d="M22 71h82v18H22z" className="fill-weiss" />
+      <path d="M14 36h84v30H14z" className="fill-gold" />
+      <path d="M20 41h78v20H20z" className="fill-weiss" />
+      <path d="M70 41h13v62l-6.500-8-6.500 8z" className="fill-koralle" />
+    </>
+  ),
+  // Rahle mit aufgeschlagenem Buch
+  quran: (
+    <>
+      <path d="M60 40C46 28 26 26 8 32v34c18-5 38-3 52 9 14-12 34-14 52-9V32c-18-6-38-4-52 8z" className="fill-weiss" />
+      <path d="M60 40v35" className="fill-none stroke-gold" strokeWidth="3" />
+      <path
+        d="M18 42c12-2 24 0 34 6M18 53c12-2 24 0 34 6M102 42c-12-2-24 0-34 6M102 53c-12-2-24 0-34 6"
+        className="fill-none stroke-gruen-700"
+        strokeWidth="3"
+      />
+      <path d="M6 72 14 66l92 54H84z" className="fill-gold" />
+      <path d="m114 72-8-6-92 54h22z" className="fill-koralle" />
+      <path d={S(9)} transform="translate(60 97)" className="fill-gruen-950" />
+    </>
+  ),
+  // Tischuhr
+  gebetszeiten: (
+    <>
+      <path d="M24 108c0-10 10-12 12-22h48c2 10 12 12 12 22v12H24z" className="fill-gruen-950" />
+      <circle cx="60" cy="52" r="44" className="fill-gruen-950" />
+      <circle cx="60" cy="52" r="35" className="fill-weiss" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d="M60 21v7" transform={`rotate(${i * 30} 60 52)`} className="fill-none stroke-tinte" strokeWidth={i % 3 ? 2.5 : 5} />
+      ))}
+      <path d="M60 52V32M60 52l15 9" className="fill-none stroke-koralle" strokeWidth="5" />
+      <path d={S(6)} transform="translate(60 52)" className="fill-koralle" />
+    </>
+  ),
+  // Abreißkalender
+  veranstaltungen: (
+    <>
+      <path d="M20 18h80v102H20z" className="fill-gruen-950" />
+      <path d="M26 24h68v90H26z" className="fill-lampe" />
+      <path d="M26 24h68v24H26z" className="fill-gold" />
+      <path d="M38 14h8v20h-8zM74 14h8v20h-8z" className="fill-weiss" />
+      {[60, 77, 94].flatMap((y) =>
+        [36, 53, 70].map((x) => (
+          <path key={`${x}-${y}`} d={`M${x} ${y}h12v11H${x}z`} className={x === 53 && y === 77 ? 'fill-koralle' : 'fill-tinte/25'} />
+        )),
+      )}
+    </>
+  ),
+  // Briefe mit Siegel
+  benachrichtigungen: (
+    <>
+      <path d="m20 44 74-20 14 56-74 20z" className="fill-gold" />
+      <path d="M10 54h92v66H10z" className="fill-weiss" />
+      <path d="M10 54l46 38 46-38" className="fill-none stroke-tuerkis" strokeWidth="4" />
+      <path d={S(15)} transform="translate(56 92)" className="fill-koralle" />
+    </>
+  ),
+  // Schatulle mit Schloss und Schlüssel
+  konto: (
+    <>
+      <path d="M14 62C14 36 30 26 60 26s46 10 46 36z" className="fill-gold" />
+      <path d="M14 66h92v54H14z" className="fill-gold" />
+      <path d="M14 60h92v8H14z" className="fill-gruen-950" />
+      <path d={S(19)} transform="translate(60 82)" className="fill-gruen-950" />
+      <path d="M60 74a6 6 0 0 1 3 11l3 10H54l3-10a6 6 0 0 1 3-11z" className="fill-lampe" />
+      <path d="M22 76h12v36H22zM86 76h12v36H86z" className="fill-koralle" />
+    </>
+  ),
+  // Ordner der Verwaltung
+  verwaltung: (
+    <>
+      <path d="M10 20h26v100H10z" className="fill-gold" />
+      <path d="M40 30h24v90H40z" className="fill-tuerkis-hell" />
+      <path d="m70 32 24-6 22 88-24 6z" className="fill-koralle" />
+      <path d="M15 34h16v28H15zM44 44h16v24H44z" className="fill-weiss" />
+      <circle cx="23" cy="100" r="7" className="fill-gruen-950" />
+      <circle cx="52" cy="102" r="6" className="fill-gruen-950" />
+    </>
+  ),
+};
+
+/** Glasur der Nische je Gegenstand – so gewählt, dass alle seine Farben darauf stehen */
+export const NISCHENGLASUR: Record<string, string> = {
+  kinder: 'bg-gold text-gold-tief',
+  unterricht: 'bg-gold text-gold-tief',
+  lernweg: 'bg-gold text-gold-tief',
+  anwesenheit: 'bg-tuerkis text-weiss',
+  gruppe: 'bg-tuerkis text-weiss',
+  lesezeichen: 'bg-kobalt text-tuerkis-hell',
+  quran: 'bg-gruen-700 text-gold',
+  gebetszeiten: 'bg-tuerkis-hell text-gruen-800',
+  veranstaltungen: 'bg-koralle text-gold',
+  benachrichtigungen: 'bg-gruen-950 text-gold',
+  konto: 'bg-kobalt text-tuerkis-hell',
+  verwaltung: 'bg-gruen-950 text-gold',
+};

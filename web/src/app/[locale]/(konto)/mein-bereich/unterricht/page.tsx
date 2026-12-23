@@ -1,4 +1,4 @@
-import { ArrowUpRight, ClipboardCheck, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ClipboardCheck, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -7,7 +7,7 @@ import { LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Wochenband } from '@/components/mein-bereich/Wochenband';
-import { Gitter } from '@/components/website/ornament/Gitter';
+import { Tagesblatt } from '@/components/unterricht/Tagesblatt';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -15,7 +15,7 @@ import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
-import { localeFuer, wochenFenster, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
+import { datumText, localeFuer, wochenFenster, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
 import { termineDerLeitung } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { erfassteAnwesenheiten, gruppenDerLeitung } from '@/server/queries/mein-bereich/unterricht';
@@ -42,8 +42,9 @@ export default async function UnterrichtSeite() {
   const kontext = await ladeGruppenKontext(k.benutzerId);
   const heute = berlinerDatum(new Date());
   const { von, bis } = wochenFenster(heute);
-  const [t, termine, gruppen] = await Promise.all([
+  const [t, tm, termine, gruppen] = await Promise.all([
     getTranslations('unterricht'),
+    getTranslations('meinBereich'),
     termineDerLeitung(kontext, von, bis),
     gruppenDerLeitung(kontext, heute),
   ]);
@@ -55,40 +56,36 @@ export default async function UnterrichtSeite() {
   const teil = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(localeFuer(sprache), { ...o, timeZone: 'UTC' }).format(new Date(`${heute}T12:00:00Z`));
 
+  const naechster = spaeter.find((x) => !x.ausgefallen);
+
   return (
-    <MeinBereichRahmen konto={k} aktuell="unterricht" titel={t('titel')} untertitel={t('untertitel')} sprachZiel="/mein-bereich/unterricht">
-      <section id="heute" aria-labelledby="heute-titel" className="grid scroll-mt-6 gap-1.5 menu:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
-        <div className="relative isolate flex min-h-56 flex-col justify-between gap-6 overflow-clip bg-gruen-950 p-5 text-weiss md:p-7">
-          <Gitter
-            art="acht"
-            groesse={140}
-            winkel={67.5}
-            strich={1.6}
-            className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
-          />
-          <h2 id="heute-titel" className="text-30 font-bold text-weiss">
-            {t('heute.titel')}
-          </h2>
-          <time dateTime={heute} className="flex items-end gap-4">
-            <span className="zeit text-ziffer leading-[0.8] text-gold">{Number(heute.slice(8, 10))}</span>
-            <span className="flex flex-col font-display text-24 leading-tight font-bold">
-              {teil({ weekday: 'long' })}
-              <span className="font-text text-18 font-normal text-gruen-100">{teil({ month: 'long', year: 'numeric' })}</span>
-              <span className="font-text text-18 font-normal text-gruen-100">{hijriText(heute, sprache)}</span>
-            </span>
-          </time>
-        </div>
-        {heuteTermine.length ? (
-          <ul className="grid gap-1.5">
-            {heuteTermine.map((termin) => {
-              const gruppe = name.get(termin.gruppeId) ?? termin.gruppe;
-              const zeit = zeitspanne(termin.beginn, termin.ende);
-              const anzahl = erfasst.get(termin.id) ?? 0;
-              return (
-                <li key={termin.id} className="flex flex-col justify-between gap-6 bg-gold p-5 text-tinte md:p-7">
-                  <div className="flex min-w-0 flex-col gap-2">
-                    {zeit ? <p className="zeit text-display-2 leading-none">{zeit}</p> : null}
-                    <p className="text-24 leading-tight font-bold text-balance">{gruppe}</p>
+    <MeinBereichRahmen
+      konto={k}
+      aktuell="unterricht"
+      titel={t('titel')}
+      sprachZiel="/mein-bereich/unterricht"
+      kopf={
+        <Tagesblatt
+          kennung={tm('kennung')}
+          titel={t('titel')}
+          untertitel={t('untertitel')}
+          heuteTitel={t('heute.titel')}
+          datum={heute}
+          tag={Number(heute.slice(8, 10))}
+          wochentag={teil({ weekday: 'long' })}
+          monat={teil({ month: 'long', year: 'numeric' })}
+          hijri={hijriText(heute, sprache)}
+        >
+          {heuteTermine.length ? (
+            <ul className="divide-y-2 divide-tinte">
+              {heuteTermine.map((termin) => {
+                const gruppe = name.get(termin.gruppeId) ?? termin.gruppe;
+                const zeit = zeitspanne(termin.beginn, termin.ende);
+                const anzahl = erfasst.get(termin.id) ?? 0;
+                return (
+                  <li key={termin.id} className="flex flex-col gap-2 py-5">
+                    {zeit ? <p className="zeit text-48 leading-none">{zeit}</p> : null}
+                    <p className="font-display text-24 leading-tight font-bold text-balance">{gruppe}</p>
                     <p className="flex flex-wrap items-center gap-2 text-18">
                       {ort.get(termin.gruppeId) ? (
                         <span className="inline-flex items-center gap-1.5">
@@ -99,30 +96,50 @@ export default async function UnterrichtSeite() {
                       {termin.ausgefallen ? <Pille ton="warnung">{t('heute.ausgefallen')}</Pille> : null}
                       {anzahl ? <Pille ton="gruen">{t('heute.erfasst', { anzahl })}</Pille> : null}
                     </p>
-                  </div>
-                  <Link
-                    href={{
-                      pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]',
-                      params: { gruppe: termin.gruppeId, termin: termin.id },
-                    }}
-                    prefetch={false}
-                    aria-label={t(anzahl ? 'heute.korrigierenAria' : 'heute.anwesenheitAria', { gruppe, zeit })}
-                    className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-tinte px-6 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
-                  >
-                    <ClipboardCheck aria-hidden className="size-6" />
-                    {t(anzahl ? 'heute.korrigieren' : 'heute.anwesenheit')}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="flex items-center bg-gruen-100 p-5 md:p-7">
-            <p className="max-w-text font-display text-30 leading-tight font-bold text-balance md:text-36">{t('heute.leer')}</p>
-          </div>
-        )}
-      </section>
-
+                    <Link
+                      href={{
+                        pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]',
+                        params: { gruppe: termin.gruppeId, termin: termin.id },
+                      }}
+                      prefetch={false}
+                      aria-label={t(anzahl ? 'heute.korrigierenAria' : 'heute.anwesenheitAria', { gruppe, zeit })}
+                      className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gruen-950 px-6 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+                    >
+                      <ClipboardCheck aria-hidden className="size-6" />
+                      {t(anzahl ? 'heute.korrigieren' : 'heute.anwesenheit')}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <>
+              <p className="py-5 font-display text-24 leading-tight font-bold text-balance md:text-30">{t('heute.leer')}</p>
+              {naechster ? (
+                <Link
+                  href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: naechster.gruppeId } }}
+                  prefetch={false}
+                  className="group flex items-center justify-between gap-4 border-t-2 border-tinte pt-5 text-tinte no-underline hover:text-tinte"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-18 font-bold text-tinte-2">{t('heute.naechster')}</span>
+                    <span className="mt-1 font-display text-24 leading-tight font-bold">
+                      {datumText(naechster.datum, sprache, 'tag')},{' '}
+                      <span className="whitespace-nowrap">{zeitspanne(naechster.beginn, naechster.ende)}</span>
+                    </span>
+                    <span className="text-18 text-tinte-2">{name.get(naechster.gruppeId) ?? naechster.gruppe}</span>
+                  </span>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-8 shrink-0 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                  />
+                </Link>
+              ) : null}
+            </>
+          )}
+        </Tagesblatt>
+      }
+    >
       <section aria-labelledby="woche-titel" className="flex flex-col gap-6">
         <h2 id="woche-titel" className="text-display-2 font-bold">
           {t('woche.titel')}

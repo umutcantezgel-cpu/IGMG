@@ -13,19 +13,24 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
-import { Kacheln, type Kachel } from '@/components/mein-bereich/Kacheln';
 import { BEREICH_ICON, MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Nischenwand, type Nische } from '@/components/mein-bereich/Nischenwand';
 import { SchuelerStart } from '@/components/mein-bereich/SchuelerStart';
-import { Fliese } from '@/components/website/ornament/Fliese';
-import { Gitter } from '@/components/website/ornament/Gitter';
+import { Hausfluegel } from '@/components/konto/Tuerszene';
+import { TuerAuf } from '@/components/konto/TuerAuf';
+import { ladeAnstehendes } from '@/components/mein-bereich/anstehend';
+import { Hausbuehne } from '@/components/mein-bereich/Hausbuehne';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
+import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { kindDarfPush } from '@/lib/push/abo';
+import { datumText, localeFuer } from '@/lib/lernen/ansicht';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
 
@@ -37,10 +42,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('start') };
 }
 
+/** Direkt vom Anmelden (auch vom Testzugang der Verwaltung) hierher: Dann geht die Haustür auf (`TuerAuf`). */
+function kommtVonDerTuer(herkunft: string | null): boolean {
+  try {
+    return /\/(anmelden|giris|sign-in)\/?$/.test(new URL(herkunft ?? '').pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Startseite von „Mein Bereich“ (ADR 0026): Begrüßung mit Vornamen, nächstes Gebet in Wetzlar (Moschee-Zeiten,
- * serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), Kacheln je Kontoart. Noch nicht gebaute Bereiche
- * erscheinen als „bald verfügbar“.
+ * Startseite von „Mein Bereich“ (ADR 0026, ADR 0055): das Zimmer im eigenen Haus mit Begrüßung, dem, was ansteht, und dem
+ * nächsten Gebet im Fenster (Moschee-Zeiten, serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), darunter die
+ * Bereiche je Kontoart als Wandnischen. Noch nicht gebaute Bereiche erscheinen als „bald verfügbar“.
  */
 export default async function MeinBereichStart({ searchParams }: PageProps<'/[locale]/mein-bereich'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
@@ -84,7 +98,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
   const p = (ziel: Parameters<typeof pfadFuer>[0]) => pfadFuer(ziel, sprache);
   // Kinder werden geduzt (eigene Texte, wo es sie gibt)
   const KIND_TEXT = new Set(['lesezeichen', 'konto', 'benachrichtigungen']);
-  const kachel = (schluessel: string, Icon: Kachel['Icon'], href: string | null): Kachel => ({
+  const kachel = (schluessel: string, Icon: Nische['Icon'], href: string | null): Nische => ({
     schluessel,
     Icon,
     titel: t(`kachel.${schluessel}.titel`),
@@ -92,7 +106,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
     href,
   });
   const rollen = k.gemeindeRollen;
-  const kacheln: Kachel[] = [
+  const kacheln: Nische[] = [
     ...(lernplattform && rollen.includes('eltern') ? [kachel('kinder', Users, p('/mein-bereich/kinder'))] : []),
     ...(lernplattform && rollen.includes('lehrkraft')
       ? [
@@ -118,14 +132,65 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
     ...(k.verwaltungsRollen.length ? [kachel('verwaltung', ExternalLink, '/verwaltung')] : []),
   ];
 
+  const [anstehend, kopfzeilen] = await Promise.all([ladeAnstehendes(k, sprache, heute, lernplattform), headers()]);
+  const titel = t('start.titel', { vorname: vornameAus(k.anzeigename) });
+
   return (
     <MeinBereichRahmen
       konto={k}
       aktuell="start"
-      titel={t('start.titel', { vorname: vornameAus(k.anzeigename) })}
-      untertitel={k.istKind ? t('start.untertitelKind') : t('start.untertitel')}
+      titel={titel}
       sprachZiel="/mein-bereich"
+      kopf={
+        <Hausbuehne
+          kennung={t('kennung')}
+          datum={`${datumText(heute, sprache, 'tag')} · ${hijriText(heute, localeFuer(sprache))}`}
+          titel={titel}
+          kennungKonto={`konto-${k.benutzerId}`}
+          fliese={{
+            titel: k.istKind ? t('start.fliese.titelKind') : t('start.fliese.titel'),
+            text: k.istKind ? t('start.fliese.textKind') : t('start.fliese.text'),
+          }}
+          anstehendTitel={t('start.ansteht')}
+          anstehend={anstehend}
+          leer={k.istKind ? t('start.untertitelKind') : t('start.untertitel')}
+          fenster={
+            <section aria-labelledby="gebet-titel" className="flex flex-col">
+              <h2 id="gebet-titel" className="font-text text-18 font-bold">
+                {t('start.gebet.titel')}
+              </h2>
+              {gebet && uhrzeit ? (
+                <p className="mt-2 flex flex-col">
+                  <span className="zeit text-ziffer">
+                    <span className="sr-only">{tl(gebet.gebet)} </span>
+                    <span aria-hidden>{uhrzeit}</span>
+                    <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
+                  </span>
+                  <span aria-hidden className="mt-1 font-display text-36 leading-tight font-bold">
+                    {tl(gebet.gebet)}
+                  </span>
+                  {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
+                </p>
+              ) : (
+                <p className="mt-2">{t('start.gebet.keine')}</p>
+              )}
+              <a
+                href={p('/gebetszeiten')}
+                className="mt-2 inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current"
+              >
+                {t('start.gebet.alle')}
+              </a>
+            </section>
+          }
+        />
+      }
     >
+      {kommtVonDerTuer(kopfzeilen.get('referer')) ? (
+        <TuerAuf nonce={kopfzeilen.get('x-nonce') ?? undefined}>
+          <Hausfluegel seite="links" id="eintritt" weit />
+          <Hausfluegel seite="rechts" id="eintritt" weit />
+        </TuerAuf>
+      ) : null}
       {istSchueler ? (
         <SchuelerStart
           konto={k}
@@ -135,95 +200,44 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           rueckmeldung={sp.einwilligung === 'erteilt' || sp.einwilligung === 'widerrufen' ? sp.einwilligung : undefined}
         />
       ) : null}
-      <div className="flex flex-col gap-1.5">
-        <div className="grid gap-1.5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          {/* Das nächste Gebet im Licht der laufenden Tageszeit */}
-          <section
-            aria-labelledby="gebet-titel"
-            className="relative isolate flex min-h-72 flex-col gap-2 overflow-clip bg-(image:--licht-himmel) p-5 text-licht-text md:p-7"
-          >
-            <Gitter
-              art="acht"
-              groesse={120}
-              winkel={67.5}
-              strich={1.8}
-              className="absolute inset-0 -z-10 size-full platte-auslauf text-licht-linie opacity-45"
-            />
-            <h2 id="gebet-titel" className="font-text text-18 font-bold">
-              {t('start.gebet.titel')}
+      <Nischenwand titel={k.istKind ? t('start.bereicheKind') : t('start.bereiche')} nischen={kacheln} bald={t('nav.bald')} />
+      {!k.zweiFaktorErfuellt && !k.istKind ? (
+        <section
+          aria-labelledby="schutz-titel"
+          className="grid items-center gap-x-10 gap-y-3 border-y-2 border-tinte py-6 md:grid-cols-[minmax(0,1fr)_auto]"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="schutz-titel" className="flex items-center gap-3 text-24 font-bold">
+              <ShieldAlert aria-hidden className="size-7 shrink-0 text-warnung" />
+              {t('start.schutz.titel')}
             </h2>
-            {gebet && uhrzeit ? (
-              <p className="flex flex-1 flex-col justify-center">
-                <span className="zeit text-anzeige-96 leading-none md:text-buehne">
-                  <span className="sr-only">{tl(gebet.gebet)} </span>
-                  <span aria-hidden>{uhrzeit}</span>
-                  <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
-                </span>
-                <span aria-hidden className="font-display text-36 leading-tight font-bold">
-                  {tl(gebet.gebet)}
-                </span>
-                {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
-              </p>
-            ) : (
-              <p className="flex-1">{t('start.gebet.keine')}</p>
-            )}
-            <a
-              href={p('/gebetszeiten')}
-              className="inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current"
-            >
-              {t('start.gebet.alle')}
-            </a>
-          </section>
-          {/* Persönliche Fliese: aus der Kennung des Kontos gerechnet, nur Schmuck */}
-          <figure className="flex flex-col bg-weiss">
-            <Fliese kennung={`konto-${k.benutzerId}`} className="min-h-52 w-full flex-1" />
-            <figcaption className="flex flex-col gap-0.5 px-5 py-4 md:px-7">
-              <span className="font-display text-24 leading-tight font-bold">
-                {k.istKind ? t('start.fliese.titelKind') : t('start.fliese.titel')}
-              </span>
-              <span className="text-18 leading-snug text-tinte-2">{k.istKind ? t('start.fliese.textKind') : t('start.fliese.text')}</span>
-            </figcaption>
-          </figure>
-        </div>
-        {!k.zweiFaktorErfuellt && !k.istKind ? (
-          <section
-            aria-labelledby="schutz-titel"
-            className="grid items-center gap-x-10 gap-y-3 border-t-8 border-warnung bg-weiss p-5 md:grid-cols-[minmax(0,1fr)_auto] md:px-7"
+            <p className="max-w-text text-18 text-pretty text-tinte-2">{t('start.schutz.text')}</p>
+          </div>
+          <a
+            href={p({ pathname: '/mein-bereich/konto', hash: 'zwei-faktor' })}
+            className="inline-flex min-h-12 druck items-center self-center rounded-pill border-2 border-tinte px-5 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
-            <div className="flex flex-col gap-1">
-              <h2 id="schutz-titel" className="flex items-center gap-2 font-text text-20 font-bold text-warnung">
-                <ShieldAlert aria-hidden className="size-6 shrink-0" />
-                {t('start.schutz.titel')}
-              </h2>
-              <p className="text-18 text-pretty text-tinte">{t('start.schutz.text')}</p>
-            </div>
-            <a
-              href={p({ pathname: '/mein-bereich/konto', hash: 'zwei-faktor' })}
-              className="inline-flex min-h-12 druck items-center self-center rounded-pill border-2 border-tinte px-5 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
-            >
-              {t('start.schutz.knopf')}
-            </a>
-          </section>
-        ) : (
-          <section aria-labelledby="konto-titel" className="flex flex-col gap-3 bg-weiss p-5 md:px-7">
-            <h2 id="konto-titel" className="font-text text-20 font-bold">
-              {k.istKind ? t('start.kontoTitelKind') : t('start.kontoTitel')}
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {k.gemeindeRollen.map((r) => (
-                <li key={r} className="rounded-pill bg-gruen-100 px-4 py-1 text-18 font-bold text-tinte">
-                  {t(`kontoart.${r}`)}
-                </li>
-              ))}
-              {k.verwaltungsRollen.length ? (
-                <li className="rounded-pill bg-sand px-3 py-1 text-16 font-bold text-tinte-2">{t('kontoart.verwaltung')}</li>
-              ) : null}
-            </ul>
-            <p className="text-18 text-pretty text-tinte-2">{k.istKind ? t('start.kontoTextKind') : t('start.kontoText')}</p>
-          </section>
-        )}
-      </div>
-      <Kacheln titel={k.istKind ? t('start.bereicheKind') : t('start.bereiche')} kacheln={kacheln} bald={t('nav.bald')} />
+            {t('start.schutz.knopf')}
+          </a>
+        </section>
+      ) : (
+        <section aria-labelledby="konto-titel" className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y-2 border-tinte py-6">
+          <h2 id="konto-titel" className="text-24 font-bold">
+            {k.istKind ? t('start.kontoTitelKind') : t('start.kontoTitel')}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {k.gemeindeRollen.map((r) => (
+              <li key={r} className="rounded-pill bg-gruen-100 px-4 py-1 text-18 font-bold text-tinte">
+                {t(`kontoart.${r}`)}
+              </li>
+            ))}
+            {k.verwaltungsRollen.length ? (
+              <li className="rounded-pill bg-sand px-4 py-1 text-18 font-bold text-tinte-2">{t('kontoart.verwaltung')}</li>
+            ) : null}
+          </ul>
+          <p className="basis-full text-18 text-pretty text-tinte-2">{k.istKind ? t('start.kontoTextKind') : t('start.kontoText')}</p>
+        </section>
+      )}
     </MeinBereichRahmen>
   );
 }

@@ -20,9 +20,9 @@ export function SperrBand({
   zusatz?: string | null;
 }) {
   // Uhr für Zeitfenster und Stummschaltung, Pause für Pausen, sonst Schloss
-  const klasse = 'mt-0.5 size-5 shrink-0 text-info';
+  const klasse = 'mt-0.5 size-6 shrink-0';
   return (
-    <div ref={ref} role="status" tabIndex={-1} className="flex items-start gap-3 rounded-md bg-info-toenung px-4 py-3">
+    <div ref={ref} role="status" tabIndex={-1} className="flex items-start gap-3 bg-gold px-4 py-3 text-tinte">
       {grund === 'geschlossen' || grund === 'stumm' ? (
         <Clock aria-hidden className={klasse} />
       ) : grund === 'pausiert' || grund === 'notfallpause' ? (
@@ -30,10 +30,10 @@ export function SperrBand({
       ) : (
         <Lock aria-hidden className={klasse} />
       )}
-      <p className="flex flex-col text-16">
+      <p className="flex flex-col text-18">
         <span className="font-bold text-tinte">{text}</span>
-        {grund === 'geschlossen' ? <span className="text-tinte-2">{wiederAb}</span> : null}
-        {zusatz ? <span className="text-tinte-2">{zusatz}</span> : null}
+        {grund === 'geschlossen' ? <span className="text-16">{wiederAb}</span> : null}
+        {zusatz ? <span className="text-16">{zusatz}</span> : null}
       </p>
     </div>
   );

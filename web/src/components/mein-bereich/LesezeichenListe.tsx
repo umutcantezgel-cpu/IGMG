@@ -1,9 +1,9 @@
 'use client';
 
-import { BookOpen, BookOpenCheck, X } from 'lucide-react';
+import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { klassen } from '@/lib/klassen';
 import {
   LESEZEICHEN_SCHLUESSEL,
   leseLesezeichen,
@@ -13,7 +13,14 @@ import {
   type Lesezeichen,
 } from '@/lib/konto/lesezeichen';
 
+const GOLD = 'bg-gold';
+/** Seide der Lesebänder: dieselbe Sure hat immer dieselbe Farbe */
+const SEIDE = ['bg-koralle', 'bg-kobalt', GOLD, 'bg-gruen-700', 'bg-tuerkis'];
+
 /**
+ * Lesezeichen als seidene Lesebänder, die wie an gebundenen Handschriften unter dem Kapitalband (Şiraze) hängen; am Telefon
+ * liegen sie quer (`bereich.css`).
+ *
  * Koran-Lesezeichen dieses Geräts, wie sie der Koran-Leser speichert (`igmg-quran-lesezeichen`, Objekt oder Liste)
  * und die Stelle zum Weiterlesen (`igmg-quran-weiterlesen`). Nichts geht an den Server. Liest erst im Browser (auf
  * dem Server ist der Gerätespeicher unbekannt; reservierter Platz statt Flackern). Verweise wie im Leser: `#v<vers>`.
@@ -65,64 +72,79 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
 
   if (liste === null) return <div className="min-h-40" aria-busy="true" />;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       {weiter ? (
         <a
           href={ziel(weiter)}
-          className="flex min-h-12 druck items-center gap-4 rounded-lg border border-gruen-700 bg-gruen-50 px-4 py-3 text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-gruen-800"
+          className="group flex items-center justify-between gap-6 bg-gruen-950 px-5 py-6 text-weiss no-underline hover:text-weiss md:px-8 md:py-8"
         >
-          <BookOpenCheck aria-hidden className="size-6 shrink-0" />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-bold">{t('weiterlesen')}</span>
-            <span className="text-16">{t('eintrag', { sure: weiter.sure, vers: weiter.vers })}</span>
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="text-18 font-bold text-gruen-100">{t('weiterlesen')}</span>
+            <span className="font-display text-display-2 font-bold">{t('eintrag', { sure: weiter.sure, vers: weiter.vers })}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-6">
+            {namen[weiter.sure] ? (
+              <span lang="ar" dir="rtl" className="font-arabic text-arabisch-1 text-gold max-sm:hidden">
+                {namen[weiter.sure]}
+              </span>
+            ) : null}
+            <ArrowRight
+              aria-hidden
+              className="size-9 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+            />
           </span>
         </a>
       ) : null}
       {liste.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-rand bg-papier px-6 py-10 text-center">
-          <Zustandsgrafik art="leer" />
-          <p className="text-20 font-bold">{t('leer')}</p>
-          <p className="max-w-text text-pretty text-tinte-2">{t('leerText')}</p>
-          <a href={quranLink} className="inline-flex min-h-12 items-center gap-2 font-bold">
-            <BookOpen aria-hidden className="size-5" />
-            {t('zumQuran')}
-          </a>
+        <div className="grid items-center gap-x-12 sm:grid-cols-[auto_minmax(0,1fr)]">
+          <ul aria-hidden className="buchbaender leseband-leer w-40 max-sm:w-full">
+            {SEIDE.slice(0, 3).map((seide) => (
+              <li key={seide}>
+                <span className={klassen('leseband', seide)} />
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col items-start gap-3 py-6">
+            <p className="font-display text-display-2 font-bold text-balance">{t('leer')}</p>
+            <p className="max-w-text text-20 text-pretty text-tinte-2">{t('leerText')}</p>
+            <a
+              href={quranLink}
+              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-6 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+            >
+              <BookOpen aria-hidden className="size-6" />
+              {t('zumQuran')}
+            </a>
+          </div>
         </div>
       ) : (
-        <ul className="flex flex-col divide-y-2 divide-tinte flaeche">
+        <ul className="buchbaender">
           {liste.map((z) => {
             const titel = t('eintrag', { sure: z.sure, vers: z.vers });
             return (
-              <li key={`${z.sure}-${z.vers}-${z.zeit ?? ''}`} className="flex items-center gap-2 py-3 pr-2 pl-3 sm:gap-3 sm:px-4">
-                <a
-                  href={ziel(z)}
-                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-tinte no-underline hover:text-gruen-800 sm:gap-4"
-                >
-                  <span className="flex size-14 shrink-0 items-center justify-center bg-gruen-100 font-display text-18 font-bold tabular-nums sternform">
-                    {z.sure}
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="flex flex-wrap items-baseline gap-x-3">
-                      <span className="font-bold">{titel}</span>
-                      {namen[z.sure] ? (
-                        <span lang="ar" dir="rtl" className="font-arabic text-20">
-                          {namen[z.sure]}
-                        </span>
-                      ) : null}
+              <li key={`${z.sure}-${z.vers}-${z.zeit ?? ''}`}>
+                <span aria-hidden className={klassen('leseband', SEIDE[z.sure % SEIDE.length])} />
+                <a href={ziel(z)} className={klassen('leseband-text', SEIDE[z.sure % SEIDE.length] === GOLD ? 'text-tinte' : 'text-weiss')}>
+                  {namen[z.sure] ? (
+                    <span lang="ar" dir="rtl" className="font-arabic text-arabisch-2">
+                      {namen[z.sure]}
                     </span>
-                    {z.zeit !== undefined ? (
-                      <span className="text-16 text-tinte-2">{t('gespeichert', { datum: datum.format(new Date(z.zeit)) })}</span>
-                    ) : null}
-                  </span>
+                  ) : null}
+                  <span className="font-display text-24 leading-tight font-bold">{titel}</span>
+                  {z.zeit !== undefined ? (
+                    <span className="text-16 leading-snug">{t('gespeichert', { datum: datum.format(new Date(z.zeit)) })}</span>
+                  ) : null}
                 </a>
                 <button
                   type="button"
                   onClick={() => entfernen(z)}
                   aria-label={t('entfernenLabel', { eintrag: titel })}
-                  className="inline-flex min-h-12 min-w-12 shrink-0 druck cursor-pointer items-center justify-center gap-2 rounded-pill font-bold text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte sm:px-3"
+                  title={t('entfernen')}
+                  className={klassen(
+                    'leseband-weg size-12 druck cursor-pointer place-items-center rounded-pill transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte',
+                    SEIDE[z.sure % SEIDE.length] === GOLD ? 'text-tinte' : 'text-weiss',
+                  )}
                 >
-                  <X aria-hidden className="size-5" />
-                  <span className="max-sm:sr-only">{t('entfernen')}</span>
+                  <X aria-hidden className="size-6" />
                 </button>
               </li>
             );

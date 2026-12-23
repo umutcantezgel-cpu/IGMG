@@ -33,12 +33,12 @@ export default async function RegistrierenSeite() {
       untertitel={t('registrieren.untertitel')}
     >
       <div className="flex flex-col gap-6">
-        <p className="rounded-md bg-info-toenung px-4 py-3 text-16 text-pretty text-info">{t('registrieren.hinweisEinladung')}</p>
+        <p className="border-l-6 border-gold pl-4 text-18 text-pretty">{t('registrieren.hinweisEinladung')}</p>
         {/* Vorführung (ADR 0052 Nr. 9): Eingaben sind für alle Testzugänge der Instanz lesbar */}
         <FormularTestHinweis sprache={sprache} />
         <RegistrierFormular datenschutz={pfadFuer('/datenschutz', sprache)} anmelden={pfadFuer('/anmelden', sprache)} />
-        <div className="flex flex-col gap-1 border-t border-linie pt-5">
-          <p className="text-16 text-tinte-2">{t('registrieren.schonKonto')}</p>
+        <div className="mt-2 flex flex-col gap-1 border-t-2 border-tinte pt-5">
+          <p className="text-20 font-bold">{t('registrieren.schonKonto')}</p>
           <a href={pfadFuer('/anmelden', sprache)} className="inline-flex min-h-12 items-center self-start font-bold">
             {t('registrieren.anmelden')}
           </a>

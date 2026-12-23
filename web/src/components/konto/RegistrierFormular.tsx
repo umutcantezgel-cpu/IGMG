@@ -29,10 +29,10 @@ export function RegistrierFormular({ datenschutz, anmelden }: { datenschutz: str
   if (zustand.ok) {
     return (
       <div id="registrieren-erfolg" tabIndex={-1} role="status" className="tritt-auf flex flex-col gap-4 outline-none">
-        <span className="flex size-14 items-center justify-center rounded-lg bg-gruen-50 text-gruen-700">
-          <MailCheck aria-hidden className="size-7" />
+        <span className="grid size-24 place-items-center bg-gold text-tinte sternform">
+          <MailCheck aria-hidden className="size-9" />
         </span>
-        <h2 className="text-24">{t('registrieren.erfolgTitel')}</h2>
+        <h2 className="text-display-2 font-bold">{t('registrieren.erfolgTitel')}</h2>
         <p className="text-pretty">{t('registrieren.erfolgText')}</p>
         <p className="text-16 text-pretty text-tinte-2">{t('registrieren.erfolgHinweis')}</p>
         <a href={anmelden} className="inline-flex min-h-12 items-center self-start font-bold">

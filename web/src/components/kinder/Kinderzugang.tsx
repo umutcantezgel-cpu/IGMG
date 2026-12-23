@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useActionState, useEffect, useRef, useState } from 'react';
+import { Fragment, useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 import { passwortVorschlag } from '@/lib/lernen/ansicht';
 import { kinderPasswortSetzen, kinderzugangAnlegen, type ZugangZustand } from '@/server/actions/kinder';
@@ -93,7 +93,7 @@ function PasswortFeld({ id, label, hilfe, knopf }: { id: string; label: string; 
         <button
           type="button"
           onClick={() => setWert(vorschlag())}
-          className={klassen(KNOPF, 'shrink-0 border-2 border-gruen-700 bg-weiss whitespace-nowrap text-gruen-800 hover:bg-gruen-50')}
+          className={klassen(KNOPF, 'shrink-0 border-2 border-tinte whitespace-nowrap text-tinte hover:bg-tinte hover:text-weiss')}
         >
           {knopf}
         </button>
@@ -118,8 +118,11 @@ export function Kinderzugang({
   gesperrt,
   adresse,
   texte,
+  bild,
 }: {
   lernendeId: string;
+  /** Persönliche Fliese des Kindes auf der Zugangskarte */
+  bild?: ReactNode;
   sprache: string;
   kindName: string;
   benutzername: string | null;
@@ -140,7 +143,7 @@ export function Kinderzugang({
 
   const fehler = (z: Ergebnis) =>
     z.fehler ? (
-      <p role="alert" className="rounded-md border border-fehler bg-fehler-toenung px-4 py-3 text-16 font-bold text-fehler">
+      <p role="alert" className="border-l-6 border-fehler bg-fehler-toenung px-5 py-4 text-16 font-bold text-fehler">
         {texte.fehler[z.fehler] ?? texte.fehler.unbekannt}
       </p>
     ) : null;
@@ -191,7 +194,7 @@ export function Kinderzugang({
   return (
     <div className="flex flex-col gap-6">
       {ergebnis.ok ? (
-        <p role="status" className="rounded-md border border-gruen-700 bg-gruen-50 px-4 py-3 text-16 font-bold text-gruen-800 print:hidden">
+        <p role="status" className="border-l-6 border-gruen-700 bg-gruen-100 px-5 py-4 text-18 font-bold print:hidden">
           {ergebnis.ok === 'angelegt' ? texte.angelegt : texte.gesetzt}
         </p>
       ) : null}
@@ -201,47 +204,47 @@ export function Kinderzugang({
         id="zugangskarte"
         aria-labelledby="zugangskarte-titel"
         role="group"
-        className="flex max-w-(--container-dialog) flex-col gap-4 rounded-lg border-2 border-gruen-700 bg-weiss p-5 outline-none md:p-6"
+        className="grid max-w-(--container-inhalt) border-2 border-tinte bg-weiss outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div aria-hidden className="overflow-clip bg-kobalt max-md:h-40 md:min-h-full [&>svg]:size-full">
+          {bild}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 p-5 md:p-8">
           <div className="flex flex-col">
-            <p id="zugangskarte-titel" className="font-display text-24">
+            <p id="zugangskarte-titel" className="font-display text-30 leading-tight font-bold md:text-36">
               {texte.karteKopf}
             </p>
-            <p className="text-16 text-tinte-2">{texte.karteFuer.replace('{name}', kindName)}</p>
+            <p className="text-18">{texte.karteFuer.replace('{name}', kindName)}</p>
           </div>
-          <svg aria-hidden viewBox="3 3 18 18" className="size-10 shrink-0 text-gruen-700">
-            <path d="M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3.5L3.5 12 6 9.5V6h3.5z" fill="currentColor" />
-          </svg>
-        </div>
-        <dl className="grid gap-3 sm:grid-cols-3 sm:gap-x-6">
-          <dt className="text-16 font-bold text-tinte-2">{texte.anmeldung}</dt>
-          <dd className="text-18 font-bold wrap-break-word sm:col-span-2">{adresseZeile(adresse)}</dd>
-          <dt className="text-16 font-bold text-tinte-2">{texte.benutzername}</dt>
-          <dd className="font-mono text-20 font-bold sm:col-span-2">{name}</dd>
-          <dt className="text-16 font-bold text-tinte-2">{texte.passwortZeile}</dt>
-          <dd
-            className={klassen('font-mono sm:col-span-2', ergebnis.passwort ? 'text-20 font-bold tracking-wide' : 'text-16 text-tinte-2')}
+          <dl className="grid gap-x-6 border-y-2 border-tinte py-4 sm:grid-cols-3 sm:gap-y-3">
+            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.anmeldung}</dt>
+            <dd className="text-18 font-bold wrap-break-word sm:col-span-2">{adresseZeile(adresse)}</dd>
+            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.benutzername}</dt>
+            <dd className="font-mono text-24 font-bold sm:col-span-2">{name}</dd>
+            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.passwortZeile}</dt>
+            <dd
+              className={klassen('font-mono sm:col-span-2', ergebnis.passwort ? 'text-24 font-bold tracking-wide' : 'text-16 text-tinte-2')}
+            >
+              {ergebnis.passwort ?? texte.passwortLeer}
+            </dd>
+          </dl>
+          <p className="text-16 text-tinte-2 print:hidden">{ergebnis.passwort ? texte.karteEinmal : texte.karteOhnePasswort}</p>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss print:hidden')}
           >
-            {ergebnis.passwort ?? texte.passwortLeer}
-          </dd>
-        </dl>
-        <p className="text-16 text-tinte-2 print:hidden">{ergebnis.passwort ? texte.karteEinmal : texte.karteOhnePasswort}</p>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className={klassen(KNOPF, 'self-start border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50 print:hidden')}
-        >
-          {texte.drucken}
-        </button>
+            {texte.drucken}
+          </button>
+        </div>
       </div>
       {gesperrt ? (
         <p className="text-16 font-bold text-warnung print:hidden">{texte.gesperrt}</p>
       ) : (
-        <form action={setzen} className="flex flex-col gap-4 border-t border-linie pt-5 print:hidden">
+        <form action={setzen} className="flex flex-col gap-4 pt-2 print:hidden">
           <input type="hidden" name="lernendeId" value={lernendeId} />
           <div className="flex flex-col gap-1">
-            <h3 className="text-20">{texte.zuruecksetzenTitel}</h3>
+            <h3 className="text-24 font-bold">{texte.zuruecksetzenTitel}</h3>
             <p className="text-16 text-tinte-2">{texte.zuruecksetzenText}</p>
           </div>
           {fehler(neu)}
@@ -255,7 +258,7 @@ export function Kinderzugang({
           <button
             type="submit"
             disabled={setzt}
-            className={klassen(KNOPF, 'self-start border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50')}
+            className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss')}
           >
             {texte.zuruecksetzen}
           </button>

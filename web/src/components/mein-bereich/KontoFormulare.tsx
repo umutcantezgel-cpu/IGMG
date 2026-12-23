@@ -198,11 +198,11 @@ export function ZweiFaktorEinrichten() {
   return (
     <div className="flex flex-col gap-8">
       <div className="grid gap-6 md:raster-symbol md:items-start">
-        <div className="self-start rounded-lg border border-linie bg-weiss p-3 shadow-s1">
+        <div className="self-start border-8 border-gold bg-weiss p-3">
           <QrCode text={totp.uri} titel={t('konto.zweiFaktor.qrAlt')} groesse={200} />
         </div>
         <section aria-labelledby="zwei-faktor-schritt2" className="flex min-w-0 flex-col gap-3">
-          <h3 id="zwei-faktor-schritt2" tabIndex={-1} className="text-20 outline-none">
+          <h3 id="zwei-faktor-schritt2" tabIndex={-1} className="text-24 font-bold outline-none">
             {t('konto.zweiFaktor.schritt2')}
           </h3>
           <p className="text-pretty">{t('konto.zweiFaktor.scannen')}</p>
@@ -213,7 +213,7 @@ export function ZweiFaktorEinrichten() {
         </section>
       </div>
       <section aria-labelledby="zwei-faktor-ersatz" className="flex flex-col gap-3">
-        <h3 id="zwei-faktor-ersatz" className="text-20">
+        <h3 id="zwei-faktor-ersatz" className="text-24 font-bold">
           {t('konto.zweiFaktor.ersatzTitel')}
         </h3>
         <Meldung art="info">{t('konto.zweiFaktor.ersatzHinweis')}</Meldung>
@@ -227,7 +227,7 @@ export function ZweiFaktorEinrichten() {
       </section>
       <form action={endeAktion} className="flex max-w-120 flex-col gap-5" noValidate>
         <input type="hidden" name="sprache" value={ort} />
-        <h3 className="text-20">{t('konto.zweiFaktor.schritt3')}</h3>
+        <h3 className="text-24 font-bold">{t('konto.zweiFaktor.schritt3')}</h3>
         {ende.fehler ? <Meldung art="fehler">{t(ende.fehler)}</Meldung> : null}
         <Feld
           id="zwei-faktor-code"
@@ -263,7 +263,7 @@ export function ZweiFaktorAbschalten() {
       </Button>
     );
   return (
-    <form action={aktion} className="tritt-auf flex max-w-120 flex-col gap-5 rounded-md bg-sand p-4" noValidate>
+    <form action={aktion} className="tritt-auf flex max-w-120 flex-col gap-5 border-l-6 border-warnung pl-5" noValidate>
       <input type="hidden" name="sprache" value={ort} />
       <p className="text-pretty">{t('konto.zweiFaktor.abschaltenText')}</p>
       {zustand.fehler ? <Meldung art="fehler">{t(zustand.fehler)}</Meldung> : null}
@@ -346,11 +346,7 @@ export function LoeschAntrag() {
     );
   const ff = (f: string) => (zustand.feldFehler?.[f] ? t(zustand.feldFehler[f]) : undefined);
   return (
-    <form
-      action={aktion}
-      className="tritt-auf flex max-w-140 flex-col gap-5 rounded-md border border-fehler bg-fehler-toenung p-4"
-      noValidate
-    >
+    <form action={aktion} className="tritt-auf flex max-w-140 flex-col gap-5 border-l-6 border-fehler pl-5" noValidate>
       {zustand.fehler ? (
         <Meldung art="fehler" id="loeschen-meldung" fokus>
           {t(zustand.fehler)}

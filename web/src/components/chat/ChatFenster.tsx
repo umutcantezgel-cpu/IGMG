@@ -78,8 +78,9 @@ function abstand(letzteAktivitaet: number): number {
  * Neues“). Keine Lesebestätigungen, keine Online-Anzeige, Links nur als Text, Melden in zwei Schritten mit Hilfehinweis.
  * Gesperrt (Sichtabnahme GC-1): Hinweisband mit Symbol und Wiederöffnungszeit über dem sichtbar gesperrten Feld; auf dem
  * Telefon steht das Feld in voller Breite, „Senden“ darunter. „Melden“ (GC-2, GC-3) steht bei fremden Nachrichten immer
- * rechts oben als ruhiger Umrissknopf; fremde Nachrichten nehmen die volle Spaltenbreite (GC-6), damit der Knopf in jeder
- * Nachricht an derselben Kante steht. Der Kartentitel steht nur für Hilfsmittel da (die Seite trägt ihn schon als H1).
+ * rechts oben als ruhiger Knopf; fremde Nachrichten nehmen die volle Spaltenbreite (GC-6), damit der Knopf in jeder
+ * Nachricht an derselben Kante steht. Die Nachrichten stehen in Schriftfeldern nach den Kartuschen der Inschriftenfliesen
+ * (eingezogene Ecken, zum Namen hin gerade). Der Titel steht nur für Hilfsmittel da (die Seite trägt ihn schon als H1).
  */
 export function ChatFenster({
   kanalId,
@@ -119,7 +120,8 @@ export function ChatFenster({
   const fokusNachRegeln = useRef(false);
   /** Senden abgelehnt, weil der Kanal sperrt: Fokus auf das Hinweisband, sobald es steht. */
   const fokusAufSperre = useRef(false);
-  const uhr = new Intl.DateTimeFormat(zeitformat, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+  const uhr = new Intl.DateTimeFormat(zeitformat, { hour: '2-digit', minute: '2-digit' });
+  const tag = new Intl.DateTimeFormat(zeitformat, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const abrufen = useCallback(async () => {
     window.clearTimeout(zeitgeber.current);
@@ -280,13 +282,13 @@ export function ChatFenster({
   }, [z.schreiben]);
 
   return (
-    <section aria-labelledby="chat-titel" className="flex min-h-0 flex-col flaeche">
+    <section aria-labelledby="chat-titel" className="flex min-h-0 flex-col max-sm:-mx-4">
       {/* Titel nur für Hilfsmittel (Benennung des Abschnitts): sichtbar steht „Gruppenchat“ schon als H1 darüber */}
       <h2 id="chat-titel" className="sr-only">
         {texte.titel}
       </h2>
       {istLeitung ? (
-        <header className="flex justify-end border-b-2 border-tinte px-4 py-3 md:px-6">
+        <header className="flex justify-end border-t-2 border-tinte bg-gruen-100 px-4 pt-4 md:px-8">
           <button
             type="button"
             onClick={() => void pause(z.schreiben !== 'pausiert')}
@@ -303,79 +305,100 @@ export function ChatFenster({
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        className="relative max-h-(--hoehe-chat) min-h-64 overflow-y-auto px-4 py-4 md:px-6"
+        className={klassen(
+          'relative max-h-(--hoehe-chat) min-h-80 overflow-y-auto bg-gruen-100 px-4 py-6 md:px-8',
+          !istLeitung && 'border-t-2 border-tinte',
+        )}
       >
-        <ol className="flex flex-col gap-5">
-          {!geladen ? <li className="text-tinte-2">{texte.laedt}</li> : null}
-          {geladen && !z.nachrichten.length ? <li className="text-tinte-2">{texte.leer}</li> : null}
-          {z.nachrichten.map((n) => (
-            <li
-              key={n.id}
-              className={klassen(
-                'flex max-w-text flex-col gap-1',
-                n.eigen ? 'items-end self-end' : 'w-full self-start',
-                n.id >= neuAb && 'tritt-auf',
-              )}
-              style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
-            >
-              {n.eigen || n.text === null ? (
-                <span className="flex flex-wrap items-center gap-x-2 text-16 text-tinte-2">
-                  <span className="font-bold text-tinte">{n.eigen ? texte.du : n.name}</span>
-                  {n.leitung ? <Plakette text={texte.lehrkraft} /> : null}
-                  <time dateTime={n.zeit}>{uhr.format(new Date(n.zeit))}</time>
-                </span>
-              ) : (
-                /* Kopf fremder Nachrichten (GC-3): links Name, Plakette und Zeit (dürfen umbrechen), rechts immer „Melden“
-                   als ruhiger Umrissknopf (GC-2: keine Füllung, Schrift wie die Zeit). Die erste Zeile ist so hoch wie der
-                   Knopf, damit Name und Knopf auf einer Linie stehen – auch wenn die Zeit in die zweite Zeile rückt. */
-                <div className="grid raster-aktion items-start gap-x-3">
-                  <span data-namenszeile className="flex min-w-0 flex-wrap items-center gap-x-2 text-16 text-tinte-2">
-                    <Sternmarke name={n.name} className="size-10 text-16" />
-                    <span className="inline-flex min-h-11 items-center font-bold text-tinte">{n.name}</span>
-                    {n.leitung ? <Plakette text={texte.lehrkraft} /> : null}
-                    <time dateTime={n.zeit}>{uhr.format(new Date(n.zeit))}</time>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMelden(n)}
-                    aria-label={texte.meldenAria.replace('{name}', n.name)}
-                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-rand px-3 text-16 whitespace-nowrap text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:border-tinte-2 hover:text-tinte"
-                  >
-                    <Flag aria-hidden className="size-4 shrink-0" />
-                    {texte.melden}
-                  </button>
-                </div>
-              )}
-              <p
-                className={klassen(
-                  'px-5 py-3 text-18 wrap-anywhere whitespace-pre-wrap md:text-20',
-                  n.eigen ? 'rounded-t-lg rounded-bl-lg' : 'rounded-r-lg rounded-bl-lg',
-                  n.text === null ? 'bg-sand text-tinte-2 italic' : n.eigen ? 'bg-kobalt text-weiss' : 'bg-gruen-100 text-tinte',
-                )}
+        <ol className="flex flex-col gap-6">
+          {!geladen ? <Leerlauf text={texte.laedt} laedt /> : null}
+          {geladen && !z.nachrichten.length ? <Leerlauf text={texte.leer} /> : null}
+          {z.nachrichten.map((n, i) => {
+            const tagesWechsel = i === 0 || tag.format(new Date(n.zeit)) !== tag.format(new Date(z.nachrichten[i - 1].zeit));
+            return (
+              <li
+                key={n.id}
+                className={klassen('flex flex-col gap-6', n.id >= neuAb && 'tritt-auf')}
+                style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
               >
-                {n.text ?? texte.entfernt}
-              </p>
-              {istLeitung && !n.eigen && n.text !== null ? (
-                <span className="flex gap-3">
-                  <button type="button" onClick={() => void moderiere('entfernen', n)} className="min-h-11 text-16 font-bold text-fehler">
-                    {texte.moderation.entfernen}
-                  </button>
-                  {n.absender ? (
-                    <button type="button" onClick={() => void moderiere('stumm', n)} className="min-h-11 text-16 font-bold text-tinte-2">
-                      {texte.moderation.stumm}
-                    </button>
+                {/* Tageswechsel wie im Takvim: der Tag zwischen zwei Linien */}
+                {tagesWechsel ? (
+                  <p className="flex items-center gap-4 font-display text-18 font-bold before:h-0.5 before:flex-1 before:bg-tinte after:h-0.5 after:flex-1 after:bg-tinte">
+                    {tag.format(new Date(n.zeit))}
+                  </p>
+                ) : null}
+                <div
+                  className={klassen('grid max-w-text gap-x-3 gap-y-1.5', n.eigen ? 'justify-items-end self-end' : 'w-full raster-symbol')}
+                >
+                  {n.eigen ? null : <Sternmarke name={n.name} className="size-12 text-18 md:row-span-3 md:size-16 md:text-24" />}
+                  {n.eigen || n.text === null ? (
+                    <span className="flex flex-wrap items-center gap-x-2 text-16 text-tinte-2">
+                      <span className="font-bold text-tinte">{n.eigen ? texte.du : n.name}</span>
+                      {n.leitung ? <Plakette text={texte.lehrkraft} /> : null}
+                      <time dateTime={n.zeit}>{uhr.format(new Date(n.zeit))}</time>
+                    </span>
+                  ) : (
+                    /* Kopf fremder Nachrichten (GC-3): links Name, Plakette und Zeit (dürfen umbrechen), rechts immer „Melden“
+                       als ruhiger Knopf (GC-2). Die erste Zeile ist so hoch wie der Knopf, damit Name und Knopf auf einer
+                       Linie stehen – auch wenn die Zeit in die zweite Zeile rückt. */
+                    <div className="grid raster-aktion items-start gap-x-3">
+                      <span data-namenszeile className="flex min-w-0 flex-wrap items-center gap-x-2 text-16 text-tinte-2">
+                        <span className="inline-flex min-h-12 items-center text-18 font-bold text-tinte">{n.name}</span>
+                        {n.leitung ? <Plakette text={texte.lehrkraft} /> : null}
+                        <time dateTime={n.zeit}>{uhr.format(new Date(n.zeit))}</time>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMelden(n)}
+                        aria-label={texte.meldenAria.replace('{name}', n.name)}
+                        className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-3 text-16 whitespace-nowrap text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                      >
+                        <Flag aria-hidden className="size-4 shrink-0" />
+                        {texte.melden}
+                      </button>
+                    </div>
+                  )}
+                  <p
+                    className={klassen(
+                      'schriftfeld w-fit px-6 py-4 text-18 wrap-anywhere whitespace-pre-wrap md:text-20',
+                      n.eigen ? 'schriftfeld-eigen' : 'max-md:col-span-2 md:col-start-2',
+                      n.text === null ? 'bg-gruen-100 text-tinte-2 italic' : n.eigen ? 'bg-kobalt text-weiss' : 'bg-weiss text-tinte',
+                    )}
+                  >
+                    {n.text ?? texte.entfernt}
+                  </p>
+                  {istLeitung && !n.eigen && n.text !== null ? (
+                    <span className="flex gap-1 max-md:col-span-2 md:col-start-2">
+                      <button
+                        type="button"
+                        onClick={() => void moderiere('entfernen', n)}
+                        className="min-h-12 cursor-pointer rounded-pill px-3 text-16 font-bold text-fehler transition-colors duration-(--dauer-rueckmeldung) hover:bg-fehler hover:text-weiss"
+                      >
+                        {texte.moderation.entfernen}
+                      </button>
+                      {n.absender ? (
+                        <button
+                          type="button"
+                          onClick={() => void moderiere('stumm', n)}
+                          className="min-h-12 cursor-pointer rounded-pill px-3 text-16 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                        >
+                          {texte.moderation.stumm}
+                        </button>
+                      ) : null}
+                    </span>
                   ) : null}
-                </span>
-              ) : null}
-            </li>
-          ))}
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
 
-      <div className="flex flex-col gap-2 border-y-2 border-tinte px-4 py-4 md:px-6">
+      {/* Schreibpult: der dunkle Sockel unter dem Verlauf */}
+      <div className="flex flex-col gap-3 bg-gruen-950 px-4 py-5 text-weiss md:px-8 md:py-6">
         {z.schreiben === 'regelnFehlen' ? (
-          <div className="flex flex-col gap-2 rounded-md bg-papier p-4 max-sm:-mx-4 max-sm:rounded-none">
-            <h3 className="text-20">{texte.regelnTitel}</h3>
+          <div className="mb-2 flex flex-col gap-3 border-t-6 border-gold bg-weiss p-5 text-tinte max-sm:-mx-4 md:p-7">
+            <h3 className="text-24 font-bold">{texte.regelnTitel}</h3>
             <Regeln regeln={texte.regeln} />
             <Hilfe text={texte.hilfe} nummer={texte.hilfeNummer} className="max-w-text" />
             <button
@@ -412,21 +435,21 @@ export function ChatFenster({
               rows={2}
               placeholder={z.schreiben === 'regelnFehlen' ? texte.eingabeRegeln : gesperrt ? texte.eingabeGesperrt : texte.eingabe}
               aria-describedby={gesperrt ? undefined : 'chat-zeichen'}
-              className="min-h-12 w-full resize-y rounded-md border-2 border-rand bg-weiss px-3 py-2 text-18 disabled:cursor-not-allowed disabled:resize-none disabled:border-dashed disabled:bg-sand disabled:text-tinte-2 disabled:placeholder:text-tinte-2"
+              className="min-h-12 w-full resize-y rounded-md border-2 border-weiss bg-weiss px-4 py-3 text-18 text-tinte outline-weiss disabled:cursor-not-allowed disabled:resize-none disabled:border-dashed disabled:border-gruen-100 disabled:bg-gruen-950 disabled:text-gruen-100 disabled:placeholder:text-gruen-100"
             />
           </label>
-          {/* Gesperrt wie das Feld (GC-9): gestrichelt auf Sand statt halb durchsichtig; der Rand ist immer da, die Breite bleibt */}
+          {/* Gesperrt wie das Feld (GC-9): gestrichelt statt halb durchsichtig; der Rand ist immer da, die Breite bleibt */}
           <button
             type="submit"
             disabled={gesperrt || sendet || !text.trim() || zeichen > MAX}
-            className="col-start-2 row-start-2 min-h-12 druck cursor-pointer rounded-pill border-2 border-transparent bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-not-allowed disabled:border-dashed disabled:border-rand disabled:bg-sand disabled:text-tinte-2 sm:row-start-1"
+            className="col-start-2 row-start-2 min-h-12 druck cursor-pointer rounded-pill border-2 border-transparent bg-gold px-7 text-18 font-bold text-tinte outline-weiss hover:bg-weiss disabled:cursor-not-allowed disabled:border-dashed disabled:border-gruen-100 disabled:bg-gruen-950 disabled:text-gruen-100 sm:row-start-1"
           >
             {texte.senden}
           </button>
           {gesperrt ? null : (
             <span
               id="chat-zeichen"
-              className={klassen('col-start-1 row-start-2 text-16', zeichen > MAX ? 'font-bold text-fehler' : 'text-tinte-2')}
+              className={klassen('col-start-1 row-start-2 text-16', zeichen > MAX ? 'font-bold text-lampe' : 'text-gruen-100')}
             >
               {texte.zeichen.replace('{anzahl}', String(zeichen)).replace('{max}', String(MAX))}
             </span>
@@ -437,7 +460,7 @@ export function ChatFenster({
           ref={meldungRef}
           role={lage.band ? undefined : 'status'}
           tabIndex={-1}
-          className={klassen('min-h-6 text-16 font-bold', meldung === texte.gemeldet ? 'text-gruen-800' : 'text-fehler')}
+          className={klassen('min-h-6 text-16 font-bold', meldung === texte.gemeldet ? 'text-gruen-100' : 'text-lampe')}
         >
           {lage.status}
         </p>
@@ -484,7 +507,7 @@ function MeldeDialog({
       ref={ref}
       onClose={onSchliessen}
       aria-labelledby="melden-titel"
-      className="m-auto breite-dialog max-w-dialog rounded-lg bg-papier p-6 shadow-s3 backdrop:bg-tinte/55"
+      className="m-auto breite-dialog max-w-dialog border-t-6 border-gold bg-weiss p-6 shadow-s3 backdrop:bg-tinte/55 md:p-8"
     >
       <form
         method="dialog"
@@ -499,7 +522,7 @@ function MeldeDialog({
           void onSenden(grund, freitext.trim() || null);
         }}
       >
-        <h2 id="melden-titel" className="text-24">
+        <h2 id="melden-titel" className="text-30 font-bold">
           {texte.meldenTitel}
         </h2>
         <fieldset
@@ -598,7 +621,7 @@ function Regeln({ regeln }: { regeln: ChatTexte['regeln'] }) {
  */
 function Hilfe({ text, nummer, className }: { text: string; nummer: string; className?: string }) {
   return (
-    <p role="note" className={klassen('rounded-md border border-linie bg-weiss px-3 py-1 text-16 text-pretty text-tinte-2', className)}>
+    <p role="note" className={klassen('border-t-2 border-tinte pt-3 text-16 text-pretty text-tinte-2', className)}>
       {text}{' '}
       <a
         href={`tel:${nummer.replace(/[^\d+]/g, '')}`}
@@ -613,5 +636,17 @@ function Hilfe({ text, nummer, className }: { text: string; nummer: string; clas
 
 /** Plakette „Lehrkraft“ im Nachrichtenkopf. */
 function Plakette({ text }: { text: string }) {
-  return <span className="rounded-pill bg-gruen-50 px-2 text-16 text-gruen-800">{text}</span>;
+  return <span className="rounded-pill bg-gruen-950 px-2.5 text-16 text-weiss">{text}</span>;
+}
+
+/** Noch nichts im Verlauf: drei leere Schriftfelder, darunter der Hinweis (auch beim Laden, dann gestrichelt). */
+function Leerlauf({ text, laedt = false }: { text: string; laedt?: boolean }) {
+  return (
+    <li className="flex flex-col gap-3">
+      <span aria-hidden className={klassen('schriftfeld h-14 w-3/5 bg-weiss', laedt && 'opacity-50')} />
+      <span aria-hidden className={klassen('schriftfeld schriftfeld-eigen h-14 w-2/5 self-end bg-tuerkis', laedt && 'opacity-50')} />
+      <span aria-hidden className={klassen('schriftfeld h-14 w-1/2 bg-weiss', laedt && 'opacity-50')} />
+      <span className="mt-3 max-w-text font-display text-24 font-bold text-balance">{text}</span>
+    </li>
+  );
 }

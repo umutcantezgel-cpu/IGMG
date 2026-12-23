@@ -24,7 +24,7 @@ export type FehlTermin = { datum: string; tag: string; zeit: string; gemeldet: b
 
 const GRUENDE: Grund[] = ['krank', 'familie', 'schule', 'sonstiges'];
 const WAHL =
-  'flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-linie bg-weiss px-3 py-2 has-checked:border-gruen-700 has-checked:bg-gruen-50 has-disabled:cursor-not-allowed has-disabled:bg-sand has-disabled:text-tinte-2';
+  'flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-rand bg-weiss px-4 py-2 has-checked:border-gruen-950 has-checked:bg-gruen-950 has-checked:text-weiss has-disabled:cursor-not-allowed has-disabled:bg-sand has-disabled:text-tinte-2';
 
 /**
  * „Kind fehlt“ (AUFTRAG 3.5): einen der nächsten Termine und den Grund wählen (Sichtabnahme EK-1: Radiogruppe statt
@@ -94,10 +94,10 @@ export function FehlmeldungFormular({
                 disabled={x.gemeldet}
                 checked={wahl === x.datum}
                 onChange={() => setGewaehlt(x.datum)}
-                className="size-5 shrink-0 accent-gruen-700"
+                className="size-5 shrink-0 accent-gold"
               />
               <span className="font-bold whitespace-nowrap tabular-nums">{x.tag}</span>
-              <span className="text-16 whitespace-nowrap text-tinte-2 tabular-nums">{x.gemeldet ? texte.schonGemeldet : x.zeit}</span>
+              <span className="text-16 whitespace-nowrap tabular-nums">{x.gemeldet ? texte.schonGemeldet : x.zeit}</span>
             </label>
           ))}
         </div>
@@ -107,7 +107,7 @@ export function FehlmeldungFormular({
         <div className="grid gap-2 sm:grid-cols-2">
           {GRUENDE.map((g, i) => (
             <label key={g} className={WAHL}>
-              <input type="radio" name="grund" value={g} defaultChecked={i === 0} className="size-5 shrink-0 accent-gruen-700" />
+              <input type="radio" name="grund" value={g} defaultChecked={i === 0} className="size-5 shrink-0 accent-gold" />
               <span>{texte.gruende[g]}</span>
             </label>
           ))}

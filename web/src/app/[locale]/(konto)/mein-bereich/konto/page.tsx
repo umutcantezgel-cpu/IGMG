@@ -25,6 +25,7 @@ import {
   ZweiFaktorEinrichten,
 } from '@/components/mein-bereich/KontoFormulare';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER } from '@/components/mein-bereich/Bausteine';
+import { Kontoblatt } from '@/components/mein-bereich/Kontoblatt';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { PasskeyHinzufuegen } from '@/components/mein-bereich/PasskeyHinzufuegen';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -45,6 +46,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('konto') };
 }
 
+/** Glasur der Griffmarke je Abschnitt (Kontoblatt und Abschnitt) */
+const MARKE = {
+  profil: 'bg-gruen-700 text-weiss',
+  passwort: 'bg-kobalt text-weiss',
+  'zwei-faktor': 'bg-koralle text-weiss',
+  passkeys: 'bg-tuerkis text-weiss',
+  sitzungen: 'bg-gold text-tinte',
+  daten: 'bg-gruen-950 text-weiss',
+  'lern-app': 'bg-kobalt text-weiss',
+  schreibabgaben: 'bg-tuerkis text-weiss',
+  loeschen: 'bg-koralle text-weiss',
+} as const;
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 /** Rückmeldungen der Aktion „Schreibabgaben löschen“ (`?abgaben=…`); andere Werte zeigen nichts. */
 const ABGABEN_MELDUNG = { geloescht: 'erfolg', bestaetigen: 'fehler', zuViele: 'fehler' } as const;
@@ -85,7 +98,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
         <div className="flex flex-col gap-6">
           <Meldung art="info">{t('konto.pflicht.text')}</Meldung>
           <ZweiFaktorEinrichten />
-          <div className="border-t border-linie pt-5">
+          <div className="border-t-2 border-tinte pt-5">
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} />
           </div>
         </div>
@@ -110,6 +123,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
   const abgabenMeldung = typeof s.abgaben === 'string' && s.abgaben in ABGABEN_MELDUNG ? (s.abgaben as keyof typeof ABGABEN_MELDUNG) : null;
   const lernappMeldung = typeof s.lernapp === 'string' && s.lernapp in LERNAPP_MELDUNG ? (s.lernapp as keyof typeof LERNAPP_MELDUNG) : null;
   const lernappSichtbar = lernappAn || lernapp.eigene !== null || lernapp.bestenliste !== null || lernappMeldung !== null;
+  const abgabenSichtbar = abgaben > 0 || abgabenMeldung !== null;
   const lernappText =
     lernappMeldung === 'zuViele'
       ? t('zuViele')
@@ -133,34 +147,70 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
       {s.faktor === 'abgeschaltet' && !details.zweiFaktor ? <Meldung art="erfolg">{t('konto.zweiFaktor.abgeschaltet')}</Meldung> : null}
       {s.passwort === 'geaendert' ? <Meldung art="erfolg">{t('konto.passwort.gespeichert')}</Meldung> : null}
 
-      <Abschnitt id="profil" Icon={UserRound} titel={t('konto.profil.titel')}>
-        <dl className="mb-6 grid gap-x-6 gap-y-2 rounded-md bg-sand px-4 py-3 text-16 sm:raster-symbol">
-          {details.email ? (
-            <>
-              <dt className="font-bold">{t('konto.profil.email')}</dt>
-              <dd className="break-all">{details.email}</dd>
-            </>
-          ) : null}
-          {details.benutzername ? (
-            <>
-              <dt className="font-bold">{t('konto.profil.benutzername')}</dt>
-              <dd className="font-mono">{details.benutzername}</dd>
-            </>
-          ) : null}
-          <dt className="font-bold">{t('konto.profil.seit')}</dt>
-          <dd>{datum.format(new Date(details.angelegt))}</dd>
-        </dl>
+      <Kontoblatt
+        name={details.anzeigename}
+        angaben={[
+          ...(details.email ? [{ titel: t('konto.profil.email'), wert: details.email }] : []),
+          ...(details.benutzername ? [{ titel: t('konto.profil.benutzername'), wert: details.benutzername, mono: true }] : []),
+          { titel: t('konto.profil.seit'), wert: datum.format(new Date(details.angelegt)) },
+        ]}
+        schutz={
+          k.istKind
+            ? []
+            : [
+                {
+                  id: 'zwei-faktor',
+                  titel: t('konto.zweiFaktor.titel'),
+                  stand: details.zweiFaktor ? t('konto.zweiFaktor.aktiv') : t('konto.zweiFaktor.inaktiv'),
+                  an: details.zweiFaktor,
+                  Icon: ShieldCheck,
+                },
+                ...(passkeysErlaubt
+                  ? [
+                      {
+                        id: 'passkeys',
+                        titel: t('konto.passkeys.titel'),
+                        stand: details.passkeys.map((p) => p.name || t('konto.passkeys.ohneName')).join(', ') || t('konto.passkeys.keine'),
+                        an: details.passkeys.length > 0,
+                        Icon: Fingerprint,
+                      },
+                    ]
+                  : []),
+              ]
+        }
+        registerLabel={t('konto.titel')}
+        register={[
+          { id: 'profil', titel: t('konto.profil.titel'), Icon: UserRound, glasur: MARKE.profil },
+          { id: 'passwort', titel: t('konto.passwort.titel'), Icon: KeyRound, glasur: MARKE.passwort },
+          ...(k.istKind
+            ? []
+            : [
+                { id: 'zwei-faktor', titel: t('konto.zweiFaktor.titel'), Icon: ShieldCheck, glasur: MARKE['zwei-faktor'] },
+                { id: 'passkeys', titel: t('konto.passkeys.titel'), Icon: Fingerprint, glasur: MARKE.passkeys },
+              ]),
+          { id: 'sitzungen', titel: t('konto.sitzungen.titel'), Icon: MonitorSmartphone, glasur: MARKE.sitzungen },
+          { id: 'daten', titel: t('konto.export.titel'), Icon: FileDown, glasur: MARKE.daten },
+          ...(lernappSichtbar ? [{ id: 'lern-app', titel: t('konto.lernapp.titel'), Icon: GraduationCap, glasur: MARKE['lern-app'] }] : []),
+          ...(abgabenSichtbar
+            ? [{ id: 'schreibabgaben', titel: t('konto.abgaben.titel'), Icon: PenLine, glasur: MARKE.schreibabgaben }]
+            : []),
+          { id: 'loeschen', titel: t('konto.loeschen.titel'), Icon: Trash2, glasur: MARKE.loeschen },
+        ]}
+      />
+
+      <Abschnitt id="profil" marke={MARKE.profil} Icon={UserRound} titel={t('konto.profil.titel')}>
         {k.istKind ? <p className="mb-5 text-16 text-tinte-2">{t('konto.profil.kindHinweis')}</p> : null}
         <ProfilFormular name={details.name} anzeigename={details.anzeigename} sprache={details.sprache} istKind={k.istKind} />
       </Abschnitt>
 
-      <Abschnitt id="passwort" Icon={KeyRound} titel={t('konto.passwort.titel')} text={t('konto.passwort.hinweis')}>
+      <Abschnitt id="passwort" marke={MARKE.passwort} Icon={KeyRound} titel={t('konto.passwort.titel')} text={t('konto.passwort.hinweis')}>
         <PasswortAendernFormular />
       </Abschnitt>
 
       {k.istKind ? null : (
         <Abschnitt
           id="zwei-faktor"
+          marke={MARKE['zwei-faktor']}
           Icon={ShieldCheck}
           titel={t('konto.zweiFaktor.titel')}
           rechts={
@@ -181,15 +231,21 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
       )}
 
       {k.istKind ? null : (
-        <Abschnitt id="passkeys" Icon={Fingerprint} titel={t('konto.passkeys.titel')} text={t('konto.passkeys.text')}>
+        <Abschnitt
+          id="passkeys"
+          marke={MARKE.passkeys}
+          Icon={Fingerprint}
+          titel={t('konto.passkeys.titel')}
+          text={t('konto.passkeys.text')}
+        >
           {passkeysErlaubt ? (
             <div className="flex flex-col gap-6">
               {details.passkeys.length ? (
-                <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
+                <ul className="flex flex-col divide-y-2 divide-tinte border-b-2 border-tinte max-xl:border-t-2">
                   {details.passkeys.map((p) => {
                     const name = p.name || t('konto.passkeys.ohneName');
                     return (
-                      <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                      <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                         <span className="flex min-w-0 flex-col">
                           <span className="font-bold break-words">{name}</span>
                           <span className="text-16 text-tinte-2">
@@ -214,7 +270,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
                   })}
                 </ul>
               ) : (
-                <p className="text-16 text-tinte-2">{t('konto.passkeys.keine')}</p>
+                <p className="border-b-2 border-tinte py-4 text-18 max-xl:border-t-2">{t('konto.passkeys.keine')}</p>
               )}
               <PasskeyHinzufuegen standardName={t('konto.passkeys.nameStandard')} />
             </div>
@@ -224,12 +280,18 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
         </Abschnitt>
       )}
 
-      <Abschnitt id="sitzungen" Icon={MonitorSmartphone} titel={t('konto.sitzungen.titel')} text={t('konto.sitzungen.text')}>
-        <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
+      <Abschnitt
+        id="sitzungen"
+        marke={MARKE.sitzungen}
+        Icon={MonitorSmartphone}
+        titel={t('konto.sitzungen.titel')}
+        text={t('konto.sitzungen.text')}
+      >
+        <ul className="flex flex-col divide-y-2 divide-tinte border-b-2 border-tinte max-xl:border-t-2">
           {details.sitzungen.map((x) => {
             const geraet = [x.geraet.browser, x.geraet.system].filter(Boolean).join(' · ') || t('konto.sitzungen.unbekannt');
             return (
-              <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <span className="flex min-w-0 flex-col">
                   <span className="flex flex-wrap items-center gap-2 font-bold">
                     {geraet}
@@ -249,7 +311,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
                     <button
                       type="submit"
                       aria-label={t('konto.sitzungen.beendenLabel', { geraet })}
-                      className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-sand"
+                      className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-4 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
                     >
                       {t('konto.sitzungen.beenden')}
                     </button>
@@ -264,7 +326,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
             <input type="hidden" name="sprache" value={sprache} />
             <button
               type="submit"
-              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
             >
               {t('konto.sitzungen.alleAnderen')}
             </button>
@@ -272,12 +334,18 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
         ) : null}
       </Abschnitt>
 
-      <Abschnitt id="daten" Icon={FileDown} titel={t('konto.export.titel')} text={t('konto.export.text')}>
+      <Abschnitt id="daten" marke={MARKE.daten} Icon={FileDown} titel={t('konto.export.titel')} text={t('konto.export.text')}>
         <DatenExport />
       </Abschnitt>
 
       {lernappSichtbar ? (
-        <Abschnitt id="lern-app" Icon={GraduationCap} titel={t('konto.lernapp.titel')} text={t('konto.lernapp.text')}>
+        <Abschnitt
+          id="lern-app"
+          marke={MARKE['lern-app']}
+          Icon={GraduationCap}
+          titel={t('konto.lernapp.titel')}
+          text={t('konto.lernapp.text')}
+        >
           <div className="flex flex-col gap-4">
             {lernappMeldung && lernappText ? (
               <Meldung art={LERNAPP_MELDUNG[lernappMeldung]} fokus>
@@ -289,10 +357,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
             ) : (
               <article
                 aria-labelledby="lern-app-einwilligung"
-                className={cn(
-                  'flex flex-col gap-3 rounded-lg border p-4 md:px-5',
-                  lernapp.eigene ? 'border-gruen-700 bg-gruen-50' : 'border-linie bg-papier',
-                )}
+                className={cn('flex flex-col gap-3 border-l-6 pl-5 md:pl-7', lernapp.eigene ? 'border-gruen-700' : 'border-gold')}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 id="lern-app-einwilligung" className="text-20">
@@ -344,7 +409,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
               </article>
             )}
             {lernapp.bestenliste ? (
-              <form action={lernappBestenlisteZuruecknehmen} className="flex max-w-text flex-col gap-3 border-t border-linie pt-4">
+              <form action={lernappBestenlisteZuruecknehmen} className="flex max-w-text flex-col gap-3 border-t-2 border-tinte pt-5">
                 <input type="hidden" name="sprache" value={sprache} />
                 <h3 className="text-20">{t('konto.lernapp.bestenliste.titel')}</h3>
                 <p className="text-16">{t('konto.lernapp.bestenliste.text', { datum: datum.format(lernapp.bestenliste) })}</p>
@@ -357,8 +422,14 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
         </Abschnitt>
       ) : null}
 
-      {abgaben > 0 || abgabenMeldung ? (
-        <Abschnitt id="schreibabgaben" Icon={PenLine} titel={t('konto.abgaben.titel')} text={t('konto.abgaben.text', { anzahl: abgaben })}>
+      {abgabenSichtbar ? (
+        <Abschnitt
+          id="schreibabgaben"
+          marke={MARKE.schreibabgaben}
+          Icon={PenLine}
+          titel={t('konto.abgaben.titel')}
+          text={t('konto.abgaben.text', { anzahl: abgaben })}
+        >
           <div className="flex flex-col gap-4">
             {abgabenMeldung ? (
               <Meldung art={ABGABEN_MELDUNG[abgabenMeldung]} fokus>
@@ -385,7 +456,13 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
         </Abschnitt>
       ) : null}
 
-      <Abschnitt id="loeschen" Icon={Trash2} titel={t('konto.loeschen.titel')} text={k.istKind ? undefined : t('konto.loeschen.text')}>
+      <Abschnitt
+        id="loeschen"
+        marke={MARKE.loeschen}
+        Icon={Trash2}
+        titel={t('konto.loeschen.titel')}
+        text={k.istKind ? undefined : t('konto.loeschen.text')}
+      >
         {antrag ? (
           <Meldung art="info">
             {t('konto.loeschen.gestellt', {

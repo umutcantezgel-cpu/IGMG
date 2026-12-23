@@ -53,7 +53,7 @@ export default async function AnmeldenSeite({ searchParams }: PageProps<'/[local
         <div className="flex flex-col gap-5">
           <p className="text-pretty text-tinte-2">{zugang ? t('wahl.text', { name: k.anzeigename }) : t('wahl.unbestaetigtText')}</p>
           {zugang ? (
-            <ul className="grid gap-3">
+            <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
               <WahlKachel href="/verwaltung" Icon={LayoutDashboard} titel={t('wahl.verwaltung')} text={t('wahl.verwaltungText')} />
               <WahlKachel
                 href={weiter ?? pfadFuer('/mein-bereich', sprache)}
@@ -92,19 +92,21 @@ export default async function AnmeldenSeite({ searchParams }: PageProps<'/[local
           weiter={weiter}
           links={{ passwortVergessen: pfadFuer('/passwort-vergessen', sprache) }}
         />
-        <div className="flex flex-col gap-1 border-t border-linie pt-5">
-          <p className="text-16 text-tinte-2">{t('anmelden.keinKonto')}</p>
-          <a href={pfadFuer('/registrieren', sprache)} className="inline-flex min-h-12 items-center self-start font-bold">
-            {t('anmelden.registrieren')}
-          </a>
-        </div>
-        <div className="rounded-md bg-sand p-4">
-          <p className="text-16 font-bold">{t('anmelden.mitarbeitende')}</p>
-          <p className="mt-1 text-16 text-tinte-2">{t('anmelden.mitarbeitendeText')}</p>
-          <NextLink href="/verwaltung/anmelden" prefetch={false} className="mt-1 inline-flex min-h-12 items-center gap-2 font-bold">
-            {t('anmelden.verwaltung')}
-            <ArrowRight aria-hidden className="size-5" />
-          </NextLink>
+        <div className="mt-2 grid gap-x-8 border-t-2 border-tinte sm:grid-cols-2">
+          <div className="flex flex-col gap-1 py-5">
+            <p className="text-20 font-bold">{t('anmelden.keinKonto')}</p>
+            <a href={pfadFuer('/registrieren', sprache)} className="inline-flex min-h-12 items-center self-start font-bold">
+              {t('anmelden.registrieren')}
+            </a>
+          </div>
+          <div className="flex flex-col gap-1 py-5 max-sm:border-t-2 max-sm:border-tinte">
+            <p className="text-20 font-bold">{t('anmelden.mitarbeitende')}</p>
+            <p className="text-16 text-pretty text-tinte-2">{t('anmelden.mitarbeitendeText')}</p>
+            <NextLink href="/verwaltung/anmelden" prefetch={false} className="inline-flex min-h-12 items-center gap-2 self-start font-bold">
+              {t('anmelden.verwaltung')}
+              <ArrowRight aria-hidden className="size-5" />
+            </NextLink>
+          </div>
         </div>
       </div>
     </KontoEinstieg>
@@ -117,16 +119,19 @@ function WahlKachel({ href, Icon, titel, text }: { href: string; Icon: typeof La
       <NextLink
         href={href}
         prefetch={false}
-        className="group flex min-h-20 druck items-center gap-4 rounded-lg border border-rand bg-weiss p-4 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte"
+        className="group flex min-h-24 items-center gap-5 py-5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte"
       >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700 group-hover:bg-weiss">
+        <span className="grid size-14 shrink-0 place-items-center bg-gruen-950 text-weiss sternform">
           <Icon aria-hidden className="size-6" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-18 font-bold">{titel}</span>
+          <span className="font-display text-30 leading-tight font-bold">{titel}</span>
           <span className="text-16 text-tinte-2">{text}</span>
         </span>
-        <ArrowRight aria-hidden className="size-5 shrink-0 text-gruen-700" />
+        <ArrowRight
+          aria-hidden
+          className="size-7 shrink-0 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+        />
       </NextLink>
     </li>
   );

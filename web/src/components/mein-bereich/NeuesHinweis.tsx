@@ -155,19 +155,19 @@ export function NeuesHinweis({
       className="pointer-events-none fixed inset-x-4 bottom-4 z-(--ebene-toast) flex justify-end md:inset-x-8 md:bottom-8 print:hidden"
     >
       {zeilen.length ? (
-        <div className="tritt-auf pointer-events-auto flex w-full max-w-text items-start gap-3 rounded-lg border border-linie bg-weiss p-4 shadow-s2">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-700">
-            <BellRing aria-hidden className="size-5" />
+        <div className="tritt-auf pointer-events-auto flex w-full max-w-text items-start gap-3 border-t-6 border-gold bg-gruen-950 p-4 text-weiss shadow-s3">
+          <span className="grid size-14 shrink-0 place-items-center bg-gold text-tinte sternform">
+            <BellRing aria-hidden className="size-6" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="pt-2 font-bold">{texte.titel}</p>
+            <p className="pt-1 font-display text-20 font-bold">{texte.titel}</p>
             <ul className="flex flex-col">
               {zeilen.map(({ thema, anzahl }) => (
                 <li key={thema}>
                   <NextLink
                     href={ziele[thema]}
                     prefetch={false}
-                    className="flex min-h-11 items-center text-pretty text-gruen-800 underline underline-offset-3 hover:text-gruen-700"
+                    className="flex min-h-12 items-center text-18 text-pretty text-weiss underline decoration-gold decoration-2 underline-offset-4 outline-weiss hover:text-lampe"
                   >
                     {zeilenText(texte[thema], anzahl)}
                   </NextLink>
@@ -179,9 +179,9 @@ export function NeuesHinweis({
             type="button"
             onClick={schliessen}
             aria-label={texte.schliessen}
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte"
+            className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-pill text-weiss outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
           >
-            <X aria-hidden className="size-5" />
+            <X aria-hidden className="size-6" />
           </button>
         </div>
       ) : null}

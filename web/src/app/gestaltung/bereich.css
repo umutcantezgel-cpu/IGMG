@@ -1,1 +1,626 @@
 /* Gestaltung „bereich“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Haustür der Konto-Seiten (Vorbild: zweiflügelige Kündekâri-Türen in einem Kielbogen). `--auf` sagt, wie weit sie offen
+ * steht (0 zu … 1 offen); den Stand liest CSS aus dem Formular daneben.
+ */
+@property --auf {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.tuerszene {
+  --auf: 0.12;
+  display: grid;
+  background: var(--color-papier);
+
+  &:has(input:required:valid:not([hidden] *)) {
+    --auf: 0.34;
+  }
+  &:has(input:required:valid:not([hidden] *)):not(:has(input:required:invalid:not([hidden] *))) {
+    --auf: 0.62;
+  }
+  /* Fehler: Die Tür fällt zu, bis wieder alles ausgefüllt ist */
+  &:has([role='alert']):has(input:required:invalid:not([hidden] *)) {
+    --auf: 0;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.tuerszene-formular {
+  padding: 2.5rem 1rem 4rem;
+  @media (width >= 48rem) {
+    padding: 3.5rem 2rem 5rem;
+  }
+  @media (width >= 64rem) {
+    padding: 4.5rem clamp(2.5rem, 6vw, 6.5rem) 6rem max(2rem, calc((100vw - 80rem) / 2));
+  }
+}
+.tuerwand {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--licht-1);
+  block-size: 15rem;
+  @media (width < 64rem) {
+    order: -1;
+  }
+  @media (width >= 48rem) and (width < 64rem) {
+    block-size: 22rem;
+  }
+  @media (width >= 64rem) {
+    block-size: auto;
+    min-block-size: 42rem;
+  }
+}
+.tuerwand-haft {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  overflow: clip;
+  padding-top: 1.5rem;
+  @media (width >= 64rem) {
+    position: sticky;
+    inset: 0 auto auto;
+    block-size: clamp(42rem, calc(100svh - 5rem), 60rem);
+    align-items: end;
+    padding-top: 0;
+  }
+}
+.haustuer {
+  --breit: 19rem;
+  --hoch: 27rem;
+  position: relative;
+  inline-size: var(--breit);
+  block-size: var(--hoch);
+  @media (width >= 48rem) {
+    --breit: 26rem;
+    --hoch: 38rem;
+  }
+  @media (width >= 64rem) {
+    --breit: min(27rem, 36vw);
+    --hoch: clamp(32rem, calc(100svh - 15.5rem), 44rem);
+    margin-block-end: 4.5rem;
+  }
+}
+/* Laibung: ein heller Bogen aus Stein mit Goldkante, darin die Öffnung */
+.haustuer-rahmen {
+  position: absolute;
+  inset: -1.75rem -1.75rem 0;
+  background: linear-gradient(var(--color-weiss), var(--color-sand));
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.875rem 0.875rem 0;
+    background: var(--color-gold);
+    mask: inherit;
+  }
+}
+.haustuer-oeffnung {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-gold);
+  perspective: 62rem;
+}
+/* Flucht der Bögen: Raum hinter Raum, immer heller */
+.haustuer-flucht {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--color-gold), color-mix(in oklab, var(--color-gold), var(--color-koralle) 30%));
+  & > span {
+    position: absolute;
+    inset: 16% 17% 0;
+    background: color-mix(in oklab, var(--color-gold), var(--color-lampe) 42%);
+  }
+  & > span:nth-child(2) {
+    inset: 32% 27% 5%;
+    background: color-mix(in oklab, var(--color-gold), var(--color-lampe) 78%);
+  }
+  & > span:nth-child(3) {
+    inset: 45% 35% 9%;
+    background: var(--color-weiss);
+  }
+  & > span:nth-child(4) {
+    inset: auto;
+    left: 50%;
+    top: 58%;
+    inline-size: 14%;
+    aspect-ratio: 1;
+    translate: -50% 0;
+    background: var(--color-tuerkis-hell);
+  }
+}
+.haustuer-fluegel {
+  position: absolute;
+  inset-block: 0;
+  inline-size: calc(50% + 1px);
+  display: grid;
+  grid-template-rows: 37% minmax(0, 1fr) 19%;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gruen-950), black 28%), var(--color-gruen-950) 30%);
+  transform: rotateY(calc(var(--auf) * var(--schwung)));
+  /* Schatten im Flügel, wenn er sich aus dem Licht dreht */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, black, transparent 85%);
+    opacity: calc(var(--auf) * 0.8);
+  }
+  &[data-seite='links'] {
+    --schwung: 84deg;
+    --hinaus: -60%;
+    left: 0;
+    transform-origin: 0 50%;
+  }
+  &[data-seite='rechts'] {
+    --schwung: -84deg;
+    --hinaus: 60%;
+    right: 0;
+    transform-origin: 100% 50%;
+    background: linear-gradient(-90deg, color-mix(in oklab, var(--color-gruen-950), black 28%), var(--color-gruen-950) 30%);
+    &::after {
+      background: linear-gradient(-90deg, black, transparent 85%);
+    }
+    /* Schlagleiste (binî) über der Fuge, mit Nägeln */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      left: -0.375rem;
+      inline-size: 0.75rem;
+      background:
+        radial-gradient(circle at 50% 50%, var(--color-lampe) 0 2px, transparent 2.5px) 0 0 / 100% 2.25rem,
+        var(--color-gold);
+    }
+  }
+}
+.haustuer-feld {
+  display: block;
+  min-block-size: 0;
+  overflow: clip;
+  outline: 3px solid var(--color-gold);
+}
+.haustuer-klopfer {
+  position: absolute;
+  z-index: 2;
+  top: 55%;
+  inline-size: 3.25rem;
+  aspect-ratio: 1;
+  [data-seite='links'] > & {
+    right: 0.875rem;
+  }
+  [data-seite='rechts'] > & {
+    left: 0.875rem;
+  }
+}
+.haustuer-ring {
+  position: absolute;
+  top: 45%;
+  left: 10%;
+  inline-size: 80%;
+  aspect-ratio: 1 / 1.15;
+  border: 0.375rem solid var(--color-lampe);
+  border-radius: 999px;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.45));
+}
+/* Schwelle und das Licht, das auf den Boden fällt */
+.haustuer-schwelle {
+  position: absolute;
+  inset: 100% -2.75rem auto;
+  block-size: 1.25rem;
+  background: var(--color-weiss);
+  box-shadow: 0 1.25rem 0 var(--color-sand);
+}
+.haustuer-schein {
+  position: absolute;
+  inset: calc(100% + 2.5rem) -6rem auto;
+  block-size: 9rem;
+  background: linear-gradient(var(--color-lampe), transparent);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  opacity: calc(var(--auf) * 1.3);
+}
+@keyframes haustuer-klopft {
+  0%,
+  46%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  14%,
+  34% {
+    transform: rotateX(46deg);
+  }
+  24% {
+    transform: rotateX(0deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haustuer-fluegel,
+  .haustuer-schein,
+  .haustuer-fluegel::after {
+    transition:
+      transform var(--dauer-moment) var(--ease-eintritt),
+      opacity var(--dauer-moment) var(--ease-eintritt);
+  }
+  .tuerszene:has([role='alert']):has(input:required:invalid:not([hidden] *)) .haustuer-fluegel {
+    transition-duration: var(--dauer-wechsel);
+    transition-timing-function: var(--ease-austritt);
+  }
+  .tuerszene:has(button[type='submit']:disabled) .haustuer-ring {
+    animation: haustuer-klopft 900ms var(--ease-standard) 6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuerszene {
+    --auf: 0.34 !important;
+  }
+}
+
+/* Eintritt: Nach dem Anmelden geht dieselbe Tür bildschirmfüllend auf */
+.eintritt {
+  display: none;
+}
+/* Erst schwingen die Flügel nach innen, dann geht man zwischen ihnen hindurch */
+@keyframes eintritt-fluegel {
+  0% {
+    transform: rotateY(0deg);
+  }
+  55% {
+    translate: 0 0;
+  }
+  100% {
+    transform: rotateY(calc(var(--schwung) * 1.12));
+    translate: var(--hinaus) 0;
+  }
+}
+@keyframes eintritt-schatten {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes eintritt-licht {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes eintritt-weg {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eintritt:not([data-offen]) {
+    display: block;
+    position: fixed;
+    z-index: var(--ebene-toast);
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    perspective: 120vmax;
+    animation: eintritt-weg 1ms linear 1600ms forwards;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, var(--color-weiss), var(--color-lampe) 55%, var(--color-gold));
+      opacity: 0;
+      animation: eintritt-licht 1100ms var(--ease-standard) 260ms backwards;
+    }
+    & .haustuer-fluegel {
+      transform: none;
+      transition: none;
+      animation: eintritt-fluegel 1400ms cubic-bezier(0.6, 0, 0.15, 1) 160ms both;
+    }
+    & .haustuer-fluegel::after {
+      animation: eintritt-schatten 1400ms linear 160ms both;
+    }
+    & .haustuer-klopfer {
+      inline-size: 5rem;
+    }
+  }
+}
+
+/* Fenster im eigenen Haus (Startseite „Mein Bereich“): derselbe Kielbogen wie die Tür, dahinter der Himmel der Tageszeit */
+.hausfenster {
+  position: relative;
+  align-self: end;
+  block-size: 25rem;
+  margin: 1.75rem 1.75rem 0;
+  @media (width >= 48rem) {
+    block-size: 31rem;
+    inline-size: 26rem;
+    margin-inline: auto;
+  }
+  @media (width >= 64rem) {
+    block-size: 35rem;
+    inline-size: auto;
+    margin: 4.5rem 1.75rem 0;
+  }
+  /* Licht, das durch das Fenster auf die Wand fällt */
+  &::before {
+    content: '';
+    @media (width < 64rem) {
+      display: none;
+    }
+    position: absolute;
+    z-index: -1;
+    inset: 20% 88% -8rem -54rem;
+    background: linear-gradient(to left, var(--color-lampe), transparent 86%);
+    clip-path: polygon(100% 0, 100% 58%, 0 118%, 0 60%);
+  }
+}
+.hausfenster-blick {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--licht-himmel);
+}
+/* Unten steht die Uhrzeit: dort treten die Fliesen zurück */
+.hausfenster-auslauf {
+  mask-image: linear-gradient(black 32%, rgb(0 0 0 / 0.22) 58%);
+}
+
+/* Wandnische (taka) mit Gegenstand auf dem Brett; beim Zeigen geht das Licht darin an */
+.nische {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  overflow: clip;
+  aspect-ratio: 4 / 5;
+  /* Tiefe: oben und links liegt die Laibung im Schatten */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(0 0 0 / 0.28), transparent 14%), linear-gradient(rgb(0 0 0 / 0.3), transparent 46%);
+  }
+}
+.nische-licht {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 62%, var(--color-lampe), transparent 62%);
+  opacity: 0;
+}
+.nische-ding {
+  position: relative;
+  z-index: 1;
+  inline-size: 74%;
+  overflow: visible;
+  filter: drop-shadow(0.375rem 0.25rem 0 rgb(0 0 0 / 0.2));
+}
+.nische-brett {
+  position: relative;
+  display: block;
+  block-size: 0.75rem;
+  margin-inline: -0.375rem;
+  background: var(--color-gruen-950);
+  box-shadow: 0 0.375rem 0 var(--color-gold);
+}
+:is(a:hover, a:focus-visible) > .nische > .nische-licht {
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nische-licht {
+    transition: opacity var(--dauer-geste) var(--ease-standard);
+  }
+  .nische-ding {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  :is(a:hover, a:focus-visible) > .nische > .nische-ding {
+    translate: 0 -0.5rem;
+  }
+}
+
+/* Fliesenwand des Lernwegs: geschaffte Fliesen werden der Reihe nach eingesetzt */
+@keyframes wandfliese {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wandfliese {
+    animation: wandfliese var(--dauer-geste) var(--ease-eintritt) calc(200ms + var(--i) * var(--staffel)) backwards;
+  }
+}
+
+/* Tagesblatt der Lehrkraft (Vorbild: Takvim): das heutige Blatt am Block, darunter die Kanten der nächsten Tage */
+.tagesblatt {
+  position: relative;
+  background: var(--color-weiss);
+  box-shadow:
+    0.25rem 0.375rem 0 var(--color-gruen-100),
+    0.375rem 0.5rem 0 var(--color-linie),
+    0.625rem 0.875rem 0 var(--color-gruen-100),
+    0.75rem 1rem 0 var(--color-linie),
+    1rem 1.375rem 0 var(--color-weiss);
+  margin: 0.75rem 1rem 1.375rem 0;
+}
+/* Blechschiene mit Nieten, daran hängt der Block; darunter die Perforation */
+.tagesblatt-schiene {
+  position: absolute;
+  z-index: 1;
+  inset: -0.75rem -0.5rem auto;
+  block-size: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 50%, var(--color-gruen-950) 0 3px, transparent 3.5px) 0 0 / 3.5rem 100%,
+    linear-gradient(var(--color-gold) 60%, color-mix(in oklab, var(--color-gold), black 22%));
+}
+
+/*
+ * Lesezeichen als seidene Lesebänder (Vorbild: gebundene Handschriften): oben das zweifarbig umstochene Kapitalband
+ * (Şiraze), darunter hängen die Bänder mit Schwalbenschwanz, verschieden lang. Am Telefon liegen sie quer.
+ */
+.buchbaender {
+  --siraze: repeating-linear-gradient(
+    115deg,
+    var(--color-koralle) 0 0.375rem,
+    var(--color-gold) 0.375rem 0.75rem,
+    var(--color-gruen-950) 0.75rem 1.125rem,
+    var(--color-gold) 1.125rem 1.5rem
+  );
+  display: grid;
+  gap: 0.625rem;
+  margin-inline-start: -1rem;
+  padding-inline-start: 0.75rem;
+  background: var(--siraze) 0 0 / 0.75rem 100% no-repeat;
+
+  & > li {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: 6rem;
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    align-items: start;
+    gap: 2.5rem 0;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    background: none;
+
+    & > li {
+      grid-template: 1.25rem 1fr / minmax(0, 1fr);
+      min-block-size: 21rem;
+      padding-inline: 0.625rem;
+    }
+    & > li::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto;
+      block-size: 1.25rem;
+      background: var(--siraze);
+    }
+    & > li:nth-child(3n + 2) {
+      min-block-size: 25rem;
+    }
+    & > li:nth-child(4n + 3) {
+      min-block-size: 23rem;
+    }
+  }
+}
+.leseband {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.25rem) 50%, 100% 100%, 0 100%);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 26% 74%, rgb(0 0 0 / 0.16));
+  }
+  @media (width >= 40rem) {
+    inset: 0 0.625rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2rem), 0 100%);
+    &::after {
+      background: linear-gradient(to right, rgb(255 255 255 / 0.18), transparent 26% 74%, rgb(0 0 0 / 0.18));
+    }
+  }
+}
+.leseband-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0.5rem 0.75rem 0.75rem 1rem;
+  text-decoration: none;
+  &:hover {
+    color: inherit;
+  }
+  /* Der arabische Name steht am Telefon klein in einer Zeile, am hängenden Band groß oben */
+  @media (width >= 40rem) {
+    grid-area: 2 / 1;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 4rem 1rem 3.25rem;
+    & > [lang='ar'] {
+      margin-block-end: auto;
+      text-align: center;
+    }
+  }
+}
+.leseband-weg {
+  display: grid;
+  margin-inline-end: 1.75rem;
+  @media (width >= 40rem) {
+    position: absolute;
+    top: 1.75rem;
+    right: 1.125rem;
+    margin: 0;
+  }
+}
+/* Noch kein Lesezeichen: drei leere Bänder am Kapitalband */
+.leseband-leer {
+  @media (width < 40rem) {
+    & > li {
+      min-block-size: 1.75rem;
+    }
+    & > li:nth-child(2) {
+      inline-size: 62%;
+    }
+    & > li:nth-child(3) {
+      inline-size: 80%;
+    }
+  }
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(3, 1fr);
+    & > li {
+      min-block-size: 15rem;
+      padding-inline: 0.375rem;
+    }
+    & > li > .leseband {
+      inset-inline: 0.375rem;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1rem), 0 100%);
+    }
+    & > li:nth-child(2) {
+      min-block-size: 18rem;
+    }
+    & > li:nth-child(3) {
+      min-block-size: 13rem;
+      block-size: 13rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (width >= 40rem) {
+  .leseband,
+  .leseband-text {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  li:has(> .leseband-text:hover) > :is(.leseband, .leseband-text) {
+    translate: 0 0.625rem;
+  }
+}
+
+/* Schriftfeld einer Nachricht (Chat): Kartusche der Inschriftenfliesen – Ecken nach innen gezogen, zum Absender hin gerade */
+.schriftfeld {
+  --kerbe: 0.875rem;
+  --oben-links: 0rem;
+  --oben-rechts: var(--kerbe);
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--oben-links), black calc(var(--oben-links) + 0.5px)) 0 0 / 51% 51%,
+    radial-gradient(circle at 100% 0, transparent var(--oben-rechts), black calc(var(--oben-rechts) + 0.5px)) 100% 0 / 51% 51%,
+    radial-gradient(circle at 0 100%, transparent var(--kerbe), black calc(var(--kerbe) + 0.5px)) 0 100% / 51% 51%,
+    radial-gradient(circle at 100% 100%, transparent var(--kerbe), black calc(var(--kerbe) + 0.5px)) 100% 100% / 51% 51%;
+  mask-repeat: no-repeat;
+}
+.schriftfeld-eigen {
+  --oben-links: var(--kerbe);
+  --oben-rechts: 0rem;
+}

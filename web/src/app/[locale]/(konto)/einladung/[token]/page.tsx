@@ -63,14 +63,14 @@ export default async function EinladungSeite({ params }: PageProps<'/[locale]/ei
           <p className="text-pretty">{t('einladung.text')}</p>
           <ul className="flex flex-wrap gap-2" aria-label={t('einladung.rollenLabel')}>
             {rollen.map((r) => (
-              <li key={r} className="rounded-pill bg-gruen-50 px-3 py-1 text-16 font-bold text-gruen-800">
+              <li key={r} className="rounded-pill bg-gruen-100 px-4 py-1 text-18 font-bold text-tinte">
                 {r}
               </li>
             ))}
           </ul>
           <p className="text-16 text-tinte-2">{t('einladung.gueltigBis', { datum: gueltigBis })}</p>
           {einladung.gemeindeRollen.includes('lehrkraft') || einladung.rollen.length ? (
-            <p className="rounded-md bg-info-toenung px-4 py-3 text-16 text-pretty text-info">{t('einladung.faktorHinweis')}</p>
+            <p className="border-l-6 border-gold pl-4 text-18 text-pretty">{t('einladung.faktorHinweis')}</p>
           ) : null}
         </div>
         {gleich ? (

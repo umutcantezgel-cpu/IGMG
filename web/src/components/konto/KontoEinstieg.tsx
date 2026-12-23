@@ -1,13 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { AnmeldeBuehne, TAFEL } from './AnmeldeBuehne';
-import { KontoHuelle } from './KontoHuelle';
 import type { Ziel } from '@/i18n/navigation';
+import { KontoHuelle } from './KontoHuelle';
+import { Tuerszene } from './Tuerszene';
 
 /**
- * Rahmen der Konto-Einstiegsseiten (Anmelden, Registrieren, Einladung, Passwort): Kopf und Fuß der Website, darunter
- * die Anmeldebühne im Licht der Tageszeit mit der weißen Tafel (h1 + Formular) und – ab 1024 px links daneben, auf dem
- * Telefon darunter – eine kurze Einordnung, was das Gemeinde-Konto bietet.
+ * Rahmen der Konto-Einstiegsseiten (Anmelden, Registrieren, Einladung, Passwort, zweiter Faktor): links das Formular auf
+ * dem Papier (h1), rechts die Haustür im Licht der Tageszeit, die auf das Formular antwortet (`Tuerszene`); am Telefon steht
+ * die Tür als Band darüber. Darunter, wo sie hilft, eine kurze Einordnung, was das Gemeinde-Konto bietet.
  */
 export async function KontoEinstieg({
   seite,
@@ -29,42 +29,40 @@ export async function KontoEinstieg({
 }) {
   const t = await getTranslations('konto.einordnung');
   const punkte = [t('punkt1'), t('punkt2'), t('punkt3'), t('punkt4')];
-  const kennung = <p className="text-20 font-bold text-licht-text-2">{t('kennung')}</p>;
-  const karte = (
-    <div className={TAFEL}>
-      <h1 className="text-display-2 font-bold text-balance">{titel}</h1>
-      {untertitel ? <p className="mt-3 text-pretty text-tinte-2">{untertitel}</p> : null}
-      <div className="mt-6">{children}</div>
-    </div>
-  );
   return (
     <KontoHuelle seite={seite} sprachZiel={sprachZiel} konto={konto}>
-      <AnmeldeBuehne>
-        {ohneEinordnung ? (
-          // Ohne Einordnung (Passwort, Pflicht-Faktor): eine mittige Spalte in Dialogbreite – Platz für QR und Ersatzcodes
-          <div className="mx-auto flex max-w-(--container-dialog) flex-col gap-5 px-4 pt-8 pb-24 md:px-8 md:pt-14 md:pb-32">
-            {kennung}
-            {karte}
-          </div>
-        ) : (
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-12 px-4 pt-6 pb-28 md:px-8 md:pt-14 md:pb-32 lg:raster-formularspalte lg:gap-20 lg:pt-20">
-            <div className="flex flex-col gap-6 max-lg:order-2 lg:sticky lg:top-28 lg:self-start">
-              {kennung}
-              <p className="font-display text-display-1 font-bold tracking-titel text-balance">{t('titel')}</p>
-              <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('text')}</p>
-              <ul className="flex max-w-text flex-col border-b-2 border-licht-text/30">
-                {punkte.map((text) => (
-                  <li key={text} className="flex items-center gap-4 border-t-2 border-licht-text/30 py-3 text-20 font-bold">
-                    <span aria-hidden className="size-4 shrink-0 bg-licht-knopf sternform" />
-                    {text}
-                  </li>
-                ))}
-              </ul>
+      <div className="tuerszene">
+        <div className="tuerszene-formular min-w-0">
+          <p className="text-18 font-bold text-tinte-2">{t('kennung')}</p>
+          <h1 className="mt-2 text-display-1 font-bold text-balance">{titel}</h1>
+          {untertitel ? <p className="mt-4 max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{untertitel}</p> : null}
+          <div className="mt-8 max-w-140">{children}</div>
+        </div>
+        <Tuerszene />
+      </div>
+      {ohneEinordnung ? null : (
+        <section aria-labelledby="einordnung-titel" data-vor-fuss="tiefgruen" className="bg-gruen-950 text-weiss">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+            <div className="grid gap-x-16 gap-y-5 lg:grid-cols-2 lg:items-end">
+              <h2 id="einordnung-titel" className="text-display-1 font-bold text-balance">
+                {t('titel')}
+              </h2>
+              <p className="max-w-text text-20 leading-einleitung text-pretty text-gruen-100 md:text-24 md:leading-snug">{t('text')}</p>
             </div>
-            {karte}
+            <ul className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+              {punkte.map((text) => (
+                <li
+                  key={text}
+                  className="flex gap-4 border-t-2 border-gold py-5 text-20 leading-snug font-bold lg:flex-col lg:gap-10 lg:py-6 lg:text-24"
+                >
+                  <span aria-hidden className="mt-0.5 size-6 shrink-0 bg-gold sternform lg:size-9" />
+                  {text}
+                </li>
+              ))}
+            </ul>
           </div>
-        )}
-      </AnmeldeBuehne>
+        </section>
+      )}
     </KontoHuelle>
   );
 }

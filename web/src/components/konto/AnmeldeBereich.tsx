@@ -52,15 +52,15 @@ export function AnmeldeBereich({
       tabIndex={reiter === r ? 0 : -1}
       onClick={() => setReiter(r)}
       onKeyDown={wechsel}
-      className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md px-3 text-16 font-bold transition duration-(--dauer-rueckmeldung) ${reiter === r ? 'bg-weiss text-gruen-800 shadow-s1' : 'text-tinte-2 hover:text-tinte'}`}
+      className={`-mb-0.5 flex min-h-14 cursor-pointer items-center gap-2.5 border-b-6 px-1 text-20 font-bold transition-colors duration-(--dauer-rueckmeldung) ${reiter === r ? 'border-gruen-700 text-tinte' : 'border-transparent text-tinte-2 hover:border-gold hover:text-tinte'}`}
     >
-      <Icon aria-hidden className="size-5" />
+      <Icon aria-hidden className="size-6 shrink-0" />
       {text}
     </button>
   );
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={t('anmelden.reiter.label')} className="flex gap-1 rounded-lg bg-sand p-1">
+      <div role="tablist" aria-label={t('anmelden.reiter.label')} className="flex gap-6 border-b-2 border-tinte md:gap-10">
         {reiterKnopf('email', Mail, t('anmelden.reiter.email'))}
         {reiterKnopf('kinder', Smile, t('anmelden.reiter.kinder'))}
       </div>

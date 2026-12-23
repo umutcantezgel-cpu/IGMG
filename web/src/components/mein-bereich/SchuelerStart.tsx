@@ -1,6 +1,7 @@
-import { CalendarDays, CircleCheck, ListChecks, MessagesSquare, Route, ShieldCheck, UsersRound } from 'lucide-react';
+import { Check, CircleCheck, MessagesSquare } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -14,10 +15,10 @@ import { cn } from '@/lib/utils';
 import { eigeneEinwilligungAendern } from '@/server/actions/schueler';
 import { eigeneEinwilligungen, lernwegVon, meineGruppen } from '@/server/queries/mein-bereich/gruppe';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from './Bausteine';
-import { Lernweg } from './Lernweg';
+import { Stationenwand } from './Stationenwand';
 
 /**
- * Schüler-Start (AUFTRAG 3.5, B-24): Lernweg mit Linie bis zur aktuellen Station, „Meine Gruppe“ mit nächstem Termin
+ * Schüler-Start (AUFTRAG 3.5, B-24): Lernweg als eigene Fliesenwand, „Meine Gruppe“ als Schultafel mit nächstem Termin
  * und Weg in den Gruppenchat, ab 16 „Meine Einwilligungen“ (DSFA D-11: eigene Zustimmung für Chat und Push).
  * Mit dem Schalter `lernapp_gruppen` zusätzlich die Aufgaben der Lehrkraft in der Lern-App (L7-02) mit Link in die
  * Lektion und Erledigt-Vermerk aus dem Abgleich. Kinder werden geduzt. Daten nur aus dem eigenen Lerndatensatz und den
@@ -55,19 +56,18 @@ export async function SchuelerStart({
     <>
       <section id="lernweg" aria-labelledby="lernweg-titel" className="scroll-mt-6">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="lernweg-titel" className="flex items-center gap-3 text-30 font-bold">
-            <Route aria-hidden className="size-7 shrink-0 max-md:hidden" />
+          <h2 id="lernweg-titel" className="text-display-2 font-bold">
             {t('titel')}
           </h2>
           {weg ? (
-            <p className="text-20 font-bold">
+            <p className="text-20 font-bold md:text-24">
               {t('stand', { kursart: t(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
             </p>
           ) : null}
         </div>
         {weg ? (
           <div className="flex flex-col gap-5">
-            <Lernweg
+            <Stationenwand
               stationen={weg.stationen.map((s) => {
                 const w = waehle(s.titel, sprache);
                 return {
@@ -83,6 +83,7 @@ export async function SchuelerStart({
               listenLabel={t('stationenLabel')}
               jetztText={t('jetzt')}
               stationText={(nr) => t('station', { nr })}
+              kennungKonto={`konto-${konto.benutzerId}`}
             />
             {weg.geschafft ? <p className="text-20 font-bold text-gruen-800">{t('geschafft')}</p> : null}
             {ohneFortschritt ? <p className="text-16 text-tinte-2">{t('leer')}</p> : null}
@@ -101,8 +102,7 @@ export async function SchuelerStart({
 
       {zuweisungen.length ? (
         <section id="lern-app" aria-labelledby="lernapp-titel" className="flex scroll-mt-6 flex-col gap-4 border-t-2 border-tinte pt-5">
-          <h2 id="lernapp-titel" className="flex items-center gap-3 text-30 font-bold">
-            <ListChecks aria-hidden className="size-7 shrink-0 max-md:hidden" />
+          <h2 id="lernapp-titel" className="text-display-2 font-bold">
             {t('lernapp.titel')}
           </h2>
           <p className="text-tinte-2">{t('lernapp.text')}</p>
@@ -146,51 +146,56 @@ export async function SchuelerStart({
         </section>
       ) : null}
 
-      <section aria-labelledby="gruppe-titel" className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
-        <h2 id="gruppe-titel" className="flex items-center gap-3 text-30 font-bold">
-          <UsersRound aria-hidden className="size-7 shrink-0 max-md:hidden" />
+      <section aria-labelledby="gruppe-titel" className="flex flex-col gap-6">
+        <h2 id="gruppe-titel" className="text-display-2 font-bold">
           {t('gruppeTitel')}
         </h2>
         {gruppen.length ? (
           <ul className="flex flex-col gap-5">
             {gruppen.map((g) => (
-              <li key={g.id} className="flex flex-col gap-3">
-                <p className="font-display text-24 font-bold">{text(g.name, sprache)}</p>
-                <p className="flex items-center gap-2 text-tinte-2">
-                  <CalendarDays aria-hidden className="size-5 shrink-0 text-gruen-700" />
-                  <span>
-                    <span className="font-bold text-tinte">{t('naechster')}: </span>
-                    {g.naechster
-                      ? [datumText(g.naechster.datum, sprache, 'tag'), zeitspanne(g.naechster.beginn, g.naechster.ende)]
-                          .filter(Boolean)
-                          .join(', ')
-                      : t('keinTermin')}
-                  </span>
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href={{ pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } }}
-                    prefetch={false}
-                    className={KNOPF_SEKUNDAER}
-                  >
-                    {t('gruppeOeffnen')}
-                  </Link>
+              // Schultafel: dunkler Grund, Rahmen aus Holz, der nächste Tag groß angeschrieben
+              <li key={g.id} className="relative isolate overflow-clip border-8 border-gold bg-gruen-950 p-5 text-weiss md:p-8">
+                <Gitter
+                  art="acht"
+                  groesse={131}
+                  winkel={67.5}
+                  strich={1.6}
+                  className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 text-gold opacity-25 max-md:hidden"
+                />
+                <p className="font-display text-24 font-bold md:text-30">{text(g.name, sprache)}</p>
+                <p className="mt-6 text-18 font-bold text-gruen-100">{t('naechster')}</p>
+                {g.naechster ? (
+                  <p className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                    <span className="font-display text-display-2 font-bold">{datumText(g.naechster.datum, sprache, 'tag')}</span>
+                    <span className="zeit text-30">{zeitspanne(g.naechster.beginn, g.naechster.ende)}</span>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-20">{t('keinTermin')}</p>
+                )}
+                <div className="mt-7 flex flex-wrap gap-3">
                   {chatAn && g.chatModus !== 'aus' ? (
                     <Link
                       href={{ pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id } }}
                       prefetch={false}
-                      className={KNOPF_PRIMAER}
+                      className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-6 text-20 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-lampe hover:text-tinte"
                     >
-                      <MessagesSquare aria-hidden className="size-5" />
+                      <MessagesSquare aria-hidden className="size-6" />
                       {t('chatOeffnen')}
                     </Link>
                   ) : null}
+                  <Link
+                    href={{ pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } }}
+                    prefetch={false}
+                    className="inline-flex min-h-14 druck items-center rounded-pill border-2 border-weiss px-6 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
+                  >
+                    {t('gruppeOeffnen')}
+                  </Link>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-tinte-2">{t('keineGruppe')}</p>
+          <p className="border-y-2 border-tinte py-6 text-20">{t('keineGruppe')}</p>
         )}
       </section>
 
@@ -200,52 +205,60 @@ export async function SchuelerStart({
           aria-labelledby="einwilligungen-titel"
           className="flex scroll-mt-6 flex-col gap-4 border-t-2 border-tinte pt-5"
         >
-          <h2 id="einwilligungen-titel" className="flex items-center gap-3 text-30 font-bold">
-            <ShieldCheck aria-hidden className="size-7 shrink-0 max-md:hidden" />
+          <h2 id="einwilligungen-titel" className="text-display-2 font-bold">
             {t('einwilligungen.titel')}
           </h2>
           <p className="max-w-text text-pretty text-tinte-2">{t('einwilligungen.text')}</p>
           <Meldung art="info">{t(`einwilligungen.${eigene.lage}`, { datum: datumText(eigene.ab, sprache, 'lang') })}</Meldung>
           {rueckmeldung ? <Meldung art="erfolg">{t(`einwilligungen.ok.${rueckmeldung}`)}</Meldung> : null}
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="border-b-2 border-tinte">
             {eigene.arten.map((e) => {
               const titel = t(`einwilligungen.art.${e.art}.titel`);
               return (
-                <li key={e.art} className="flex">
+                <li key={e.art}>
                   <article
                     aria-labelledby={`eigen-${e.art}`}
-                    className={cn(
-                      'flex w-full flex-col gap-3 border-t-2 p-4 md:p-5',
-                      e.gilt ? 'border-gruen-700 bg-gruen-100' : 'border-tinte bg-weiss',
-                    )}
+                    className="grid raster-symbol gap-x-4 border-t-2 border-tinte py-6 md:gap-x-6"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 id={`eigen-${e.art}`} className="text-20">
-                        {titel}
-                      </h3>
-                      <Pille ton={e.gilt ? 'gruen' : 'sand'}>{t(e.gilt ? 'einwilligungen.gilt' : 'einwilligungen.giltNicht')}</Pille>
+                    {/* Siegel (Mühür): gesetzt, wenn die Einwilligung gilt */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'grid size-12 place-items-center sternform md:size-18',
+                        e.gilt ? 'bg-gruen-700 text-weiss' : 'bg-gruen-100',
+                      )}
+                    >
+                      {e.gilt ? <Check className="size-6 md:size-9" strokeWidth={3} /> : null}
+                    </span>
+                    <div className="flex min-w-0 flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 id={`eigen-${e.art}`} className="text-24 font-bold">
+                          {titel}
+                        </h3>
+                        <Pille ton={e.gilt ? 'gruen' : 'sand'}>{t(e.gilt ? 'einwilligungen.gilt' : 'einwilligungen.giltNicht')}</Pille>
+                      </div>
+                      <p className="max-w-text text-pretty">{t(`einwilligungen.art.${e.art}.text`)}</p>
+                      {e.eigen ? (
+                        <p className="text-16 text-tinte-2">{t('einwilligungen.durchDich', { datum: datumLang.format(e.eigen) })}</p>
+                      ) : null}
+                      {!e.eigen && e.eltern && eigene.lage === 'uebergang' ? (
+                        <p className="text-16 text-tinte-2">
+                          {t('einwilligungen.durchEltern', { datum: datumText(eigene.ab, sprache, 'lang') })}
+                        </p>
+                      ) : null}
+                      <form action={eigeneEinwilligungAendern} className="mt-auto">
+                        <input type="hidden" name="sprache" value={sprache} />
+                        <input type="hidden" name="art" value={e.art} />
+                        <input type="hidden" name="aktion" value={e.eigen ? 'widerrufen' : 'erteilen'} />
+                        <button
+                          type="submit"
+                          aria-label={t(e.eigen ? 'einwilligungen.widerrufenAria' : 'einwilligungen.erteilenAria', { titel })}
+                          className={e.eigen ? KNOPF_SEKUNDAER : KNOPF_PRIMAER}
+                        >
+                          {t(e.eigen ? 'einwilligungen.widerrufen' : 'einwilligungen.erteilen')}
+                        </button>
+                      </form>
                     </div>
-                    <p className="text-16 text-pretty">{t(`einwilligungen.art.${e.art}.text`)}</p>
-                    {e.eigen ? (
-                      <p className="text-16 text-tinte-2">{t('einwilligungen.durchDich', { datum: datumLang.format(e.eigen) })}</p>
-                    ) : null}
-                    {!e.eigen && e.eltern && eigene.lage === 'uebergang' ? (
-                      <p className="text-16 text-tinte-2">
-                        {t('einwilligungen.durchEltern', { datum: datumText(eigene.ab, sprache, 'lang') })}
-                      </p>
-                    ) : null}
-                    <form action={eigeneEinwilligungAendern} className="mt-auto">
-                      <input type="hidden" name="sprache" value={sprache} />
-                      <input type="hidden" name="art" value={e.art} />
-                      <input type="hidden" name="aktion" value={e.eigen ? 'widerrufen' : 'erteilen'} />
-                      <button
-                        type="submit"
-                        aria-label={t(e.eigen ? 'einwilligungen.widerrufenAria' : 'einwilligungen.erteilenAria', { titel })}
-                        className={e.eigen ? KNOPF_SEKUNDAER : KNOPF_PRIMAER}
-                      >
-                        {t(e.eigen ? 'einwilligungen.widerrufen' : 'einwilligungen.erteilen')}
-                      </button>
-                    </form>
                   </article>
                 </li>
               );

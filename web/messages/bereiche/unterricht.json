@@ -11,7 +11,10 @@
       },
       "titel": "Unterricht",
       "untertitel": "Ihre Gruppen und der Unterricht von heute.",
-      "rolle": { "lehrkraft": "Lehrkraft", "aufsicht": "Aufsicht" },
+      "rolle": {
+        "lehrkraft": "Lehrkraft",
+        "aufsicht": "Aufsicht"
+      },
       "heute": {
         "titel": "Heute",
         "leer": "Heute steht kein Unterricht an.",
@@ -20,7 +23,8 @@
         "korrigieren": "Anwesenheit ansehen",
         "korrigierenAria": "Anwesenheit ansehen: {gruppe}, {zeit}",
         "erfasst": "{anzahl} erfasst",
-        "ausgefallen": "Fällt aus"
+        "ausgefallen": "Fällt aus",
+        "naechster": "Als Nächstes"
       },
       "woche": {
         "titel": "Die nächsten Tage",
@@ -147,8 +151,15 @@
         "eigene": "Meldungen über Nachrichten der Gruppenleitung – auch über Ihre eigenen – sehen Sie hier nicht. Sie gehen direkt an die Ansprechperson für Kinderschutz.",
         "kinderschutz": "Besteht Gefahr für ein Kind, informieren Sie sofort die Ansprechperson für Kinderschutz: [Kontakt – von der Gemeinde].",
         "kanaeleTitel": "Kanäle",
-        "kanal": { "gruppe": "Gruppenchat", "eltern": "Elternkanal" },
-        "kanalStatus": { "aktiv": "offen", "pausiert": "pausiert", "archiviert": "archiviert" },
+        "kanal": {
+          "gruppe": "Gruppenchat",
+          "eltern": "Elternkanal"
+        },
+        "kanalStatus": {
+          "aktiv": "offen",
+          "pausiert": "pausiert",
+          "archiviert": "archiviert"
+        },
         "keineKanaele": "Die Kanäle entstehen, sobald jemand den Chat der Gruppe zum ersten Mal öffnet.",
         "pausieren": "Kanal pausieren",
         "fortsetzen": "Kanal fortsetzen",
@@ -157,7 +168,10 @@
         "meldungenTitel": "Offene Meldungen",
         "leer": "Keine offenen Meldungen.",
         "gemeldetAm": "Gemeldet am {zeit}",
-        "meldungStatus": { "offen": "neu", "in_bearbeitung": "in Bearbeitung" },
+        "meldungStatus": {
+          "offen": "neu",
+          "in_bearbeitung": "in Bearbeitung"
+        },
         "absender": "Nachricht von {name}",
         "absenderUnbekannt": "Absender nicht mehr bekannt",
         "nachrichtEntfernt": "Nachricht bereits entfernt",
@@ -341,7 +355,10 @@
       },
       "titel": "Derslerim",
       "untertitel": "Gruplarınız ve bugünkü dersler.",
-      "rolle": { "lehrkraft": "Öğretmen", "aufsicht": "Gözetmen" },
+      "rolle": {
+        "lehrkraft": "Öğretmen",
+        "aufsicht": "Gözetmen"
+      },
       "heute": {
         "titel": "Bugün",
         "leer": "Bugün ders yok.",
@@ -350,7 +367,8 @@
         "korrigieren": "Yoklamayı gör",
         "korrigierenAria": "Yoklamayı gör: {gruppe}, {zeit}",
         "erfasst": "{anzahl} kayıtlı",
-        "ausgefallen": "Yapılmayacak"
+        "ausgefallen": "Yapılmayacak",
+        "naechster": "Sıradaki ders"
       },
       "woche": {
         "titel": "Önümüzdeki günler",
@@ -477,8 +495,15 @@
         "eigene": "Grubun öğretmen ve gözetmenlerinin mesajlarıyla – kendi mesajlarınız dahil – ilgili bildirimleri burada görmezsiniz. Bunlar doğrudan çocuk koruma sorumlusuna gider.",
         "kinderschutz": "Bir çocuk için tehlike varsa hemen çocuk koruma sorumlusuna haber verin: [İletişim – cemaat tarafından].",
         "kanaeleTitel": "Kanallar",
-        "kanal": { "gruppe": "Grup sohbeti", "eltern": "Veli kanalı" },
-        "kanalStatus": { "aktiv": "açık", "pausiert": "duraklatıldı", "archiviert": "arşivlendi" },
+        "kanal": {
+          "gruppe": "Grup sohbeti",
+          "eltern": "Veli kanalı"
+        },
+        "kanalStatus": {
+          "aktiv": "açık",
+          "pausiert": "duraklatıldı",
+          "archiviert": "arşivlendi"
+        },
         "keineKanaele": "Kanallar, grubun sohbeti ilk kez açıldığında oluşur.",
         "pausieren": "Kanalı duraklat",
         "fortsetzen": "Kanalı yeniden aç",
@@ -487,7 +512,10 @@
         "meldungenTitel": "Açık bildirimler",
         "leer": "Açık bildirim yok.",
         "gemeldetAm": "Bildirim tarihi: {zeit}",
-        "meldungStatus": { "offen": "yeni", "in_bearbeitung": "işlemde" },
+        "meldungStatus": {
+          "offen": "yeni",
+          "in_bearbeitung": "işlemde"
+        },
         "absender": "Gönderen: {name}",
         "absenderUnbekannt": "Gönderen artık bilinmiyor",
         "nachrichtEntfernt": "Mesaj zaten kaldırıldı",
@@ -671,7 +699,10 @@
       },
       "titel": "Teaching",
       "untertitel": "Your groups and today's lessons.",
-      "rolle": { "lehrkraft": "Teacher", "aufsicht": "Supervisor" },
+      "rolle": {
+        "lehrkraft": "Teacher",
+        "aufsicht": "Supervisor"
+      },
       "heute": {
         "titel": "Today",
         "leer": "No lessons today.",
@@ -680,7 +711,8 @@
         "korrigieren": "View attendance",
         "korrigierenAria": "View attendance: {gruppe}, {zeit}",
         "erfasst": "{anzahl} recorded",
-        "ausgefallen": "Cancelled"
+        "ausgefallen": "Cancelled",
+        "naechster": "Up next"
       },
       "woche": {
         "titel": "The next few days",
@@ -807,8 +839,15 @@
         "eigene": "You will not see reports about messages from the group's teachers or supervisors – including your own – here. They go straight to the child protection contact.",
         "kinderschutz": "If a child may be in danger, inform the child protection contact immediately: [contact – from the community].",
         "kanaeleTitel": "Channels",
-        "kanal": { "gruppe": "Group chat", "eltern": "Parents' channel" },
-        "kanalStatus": { "aktiv": "open", "pausiert": "paused", "archiviert": "archived" },
+        "kanal": {
+          "gruppe": "Group chat",
+          "eltern": "Parents' channel"
+        },
+        "kanalStatus": {
+          "aktiv": "open",
+          "pausiert": "paused",
+          "archiviert": "archived"
+        },
         "keineKanaele": "The channels are created when someone opens the group's chat for the first time.",
         "pausieren": "Pause channel",
         "fortsetzen": "Resume channel",
@@ -817,7 +856,10 @@
         "meldungenTitel": "Open reports",
         "leer": "No open reports.",
         "gemeldetAm": "Reported on {zeit}",
-        "meldungStatus": { "offen": "new", "in_bearbeitung": "in progress" },
+        "meldungStatus": {
+          "offen": "new",
+          "in_bearbeitung": "in progress"
+        },
         "absender": "Message from {name}",
         "absenderUnbekannt": "Sender no longer known",
         "nachrichtEntfernt": "Message already removed",

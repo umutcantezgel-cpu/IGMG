@@ -69,6 +69,7 @@ export async function MeinBereichRahmen({
   sprachZiel,
   zwischen = [],
   ohneKanal,
+  kopf,
   children,
 }: {
   konto: Konto;
@@ -80,6 +81,8 @@ export async function MeinBereichRahmen({
   zwischen?: PfadEintrag[];
   /** Chat-Seite: Kanal, den die Person gerade liest – der Hinweis „Neues“ zählt ihn nicht mit (F-38). */
   ohneKanal?: string;
+  /** Eigene Bühne mit der h1 (`titel`) statt des Seitenkopfs. */
+  kopf?: ReactNode;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -99,7 +102,7 @@ export async function MeinBereichRahmen({
 
   return (
     <KontoHuelle seite="mein-bereich" sprachZiel={sprachZiel} pfad={pfad} konto={konto}>
-      <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />
+      {kopf ?? <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />}
       <div className="mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-6 pb-abschnitt md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">

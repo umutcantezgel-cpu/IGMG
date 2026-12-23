@@ -151,7 +151,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
       <ZurueckLink ziel={{ pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } }} text={ts('zurGruppe')} />
       {erlaubt.length > 1 ? (
         <nav aria-label={ts('kanaeleLabel')}>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex gap-6 border-b-2 border-tinte">
             {erlaubt.map((art) => (
               <li key={art}>
                 <Link
@@ -163,10 +163,10 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
                   prefetch={false}
                   aria-current={art === wahl ? 'page' : undefined}
                   className={cn(
-                    'inline-flex min-h-12 items-center rounded-pill border px-5 font-bold no-underline transition duration-(--dauer-rueckmeldung)',
+                    'inline-flex min-h-14 items-center border-b-6 font-display text-20 font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) md:text-24',
                     art === wahl
-                      ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                      : 'border-rand bg-weiss text-tinte hover:border-gruen-700 hover:text-gruen-800',
+                      ? 'border-gold text-tinte hover:text-tinte'
+                      : 'border-transparent text-tinte-2 hover:border-tinte hover:text-tinte',
                   )}
                 >
                   {ts(`kanal.${art}`)}
@@ -206,7 +206,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
         />
       )}
 
-      <aside aria-label={t('chatRegeln.titel')} className="flex flex-col gap-2 bg-gruen-50 px-5 py-4 text-16 text-tinte-2 md:px-6">
+      <aside aria-label={t('chatRegeln.titel')} className="flex max-w-text flex-col gap-2 text-16 text-tinte-2">
         {/* GC-11: Symbol an der ersten Zeile, schrumpft beim Umbruch nicht */}
         <p className="flex items-start gap-2 font-bold text-tinte">
           <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
