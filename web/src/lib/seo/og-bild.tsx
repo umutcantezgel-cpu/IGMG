@@ -5,6 +5,8 @@ import de from '../../../messages/de.json';
 import en from '../../../messages/en.json';
 import tr from '../../../messages/tr.json';
 import { Fliese, type FliesenTon } from '@/components/website/ornament/Fliese';
+import { baueMenues, type Bereich } from '@/components/website/navigation';
+import { WAENDE_ALLE, wandZeichnung } from '@/lib/ornament/wand';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
 import { datumLang, zeitspanne } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -299,7 +301,33 @@ export type OgInhalt = {
   ohneWortmarke?: boolean;
   /** Fliese des Inhalts, wie auf der Website (Kennung = Adresse des Beitrags) */
   fliese?: { kennung: string; ton?: FliesenTon };
+  /** Glasur der Textfläche und Wand des Bereichs darauf (Seiten des Menüs); ohne Angabe Tiefgrün ohne Wand */
+  grund?: string;
+  wand?: (typeof WAENDE_ALLE)[number];
 };
+
+/** Wand des Bereichs als feine Linien am unteren Rand der Textfläche, nach oben auslaufend */
+function Wandlinien({ wand }: { wand: (typeof WAENDE_ALLE)[number] }) {
+  const w = wandZeichnung(wand, wand === 'organisationen' ? [1, 1, 1, 1] : [1, 1]);
+  const [b, h] = [OG_MASS.textflaeche, OG_GROESSE.height];
+  return (
+    <svg width={b} height={h} viewBox={`0 0 ${b} ${h}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <defs>
+        <pattern id="wand" width={w.breite} height={w.hoehe} patternUnits="userSpaceOnUse">
+          <path d={w.linien} fill="none" stroke={OG_FARBEN.weiss} strokeWidth="1.6" />
+        </pattern>
+        <linearGradient id="auslauf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.42" />
+        </linearGradient>
+        <mask id="maske">
+          <rect width={b} height={h} fill="url(#auslauf)" />
+        </mask>
+      </defs>
+      <rect width={b} height={h} fill="url(#wand)" mask="url(#maske)" />
+    </svg>
+  );
+}
 
 /** Tokenname (`--color-gruen-950`) → Schlüssel in `OG_FARBEN` (`gruen950`, `tuerkisHell`). */
 const farbSchluessel = (token: string) => token.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
@@ -341,7 +369,7 @@ function mitFesterFarbe(knoten: ReactNode): ReactNode {
 }
 
 /** Gestaltung eines Bildes als Element für ImageResponse. Satori kennt nur Flexbox und einen Teil der CSS-Eigenschaften. */
-export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWortmarke, fliese }: OgInhalt): ReactElement {
+export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWortmarke, fliese, grund, wand }: OgInhalt): ReactElement {
   const anzeige = bildTitel(titel);
   const zeileAnzeige = zeile ? ohneEmoji(zeile) : undefined;
   const bild = Fliese({
@@ -350,7 +378,8 @@ export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWor
     ausschnitt: (300 * OG_MASS.fliese) / OG_GROESSE.height,
   });
   return (
-    <div style={{ display: 'flex', width: '100%', height: '100%', backgroundColor: OG_FARBEN.gruen950, color: OG_FARBEN.weiss }}>
+    <div style={{ display: 'flex', width: '100%', height: '100%', backgroundColor: grund ?? OG_FARBEN.gruen950, color: OG_FARBEN.weiss }}>
+      {wand ? Wandlinien({ wand }) : null}
       <div
         style={{
           display: 'flex',
@@ -388,7 +417,7 @@ export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWor
                 fontFamily: 'Text',
                 fontWeight: 700,
                 fontSize: OG_SCHRIFT.zeile,
-                color: OG_FARBEN.gold,
+                color: grund ? OG_FARBEN.weiss : OG_FARBEN.gold,
               }}
             >
               {kennung}
@@ -415,7 +444,7 @@ export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWor
                 fontFamily: 'Text',
                 fontSize: OG_SCHRIFT.zeile,
                 lineHeight: 1.35,
-                color: OG_FARBEN.gruen100,
+                color: grund ? OG_FARBEN.weiss : OG_FARBEN.gruen100,
               }}
             >
               {zeileAnzeige}
@@ -430,4 +459,54 @@ export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWor
       </div>
     </div>
   );
+}
+
+/** Glasur und Fliesenton je Bereich (wie „Weiter mit“ und die Menüfelder); Organisationen in ihrer eigenen Farbe. */
+const GLASUR: Partial<Record<Bereich, { grund: string; ton: FliesenTon }>> = {
+  moschee: { grund: OG_FARBEN.gruen950, ton: 'gruen' },
+  islam: { grund: OG_FARBEN.kobalt, ton: 'kobalt' },
+  organisationen: { grund: OG_FARBEN.koralle, ton: 'koralle' },
+  bildung: { grund: OG_FARBEN.tuerkis, ton: 'tuerkis' },
+};
+
+/**
+ * Seiten mit eigenem Vorschaubild: alle Punkte des Menüs mit Namen, Beschreibung und Bereich. `ziel` ist das Muster der Route
+ * (bei Organisationen mit Kürzel), damit `seitenbildFuer` auch Unterseiten zuordnet.
+ */
+export function seitenbilder(sprache: Sprache) {
+  const texte = SPRACHDATEIEN[sprache].kopf as Record<string, unknown>;
+  return baueMenues(
+    (k) => String(texte[k]),
+    (z) =>
+      typeof z === 'string'
+        ? z
+        : 'params' in z
+          ? Object.values(z.params ?? {}).reduce<string>((p, w) => p.replace(/\[\w+\]/, String(w)), z.pathname)
+          : z.pathname,
+    { hatim: true, newsletter: true },
+  ).flatMap((m) => {
+    const glasur = GLASUR[m.schluessel];
+    return glasur
+      ? m.punkte.map((p) => ({
+          ...glasur,
+          id: p.schluessel,
+          ziel: p.href,
+          titel: p.label,
+          zeile: p.beschreibung,
+          kennung: m.label,
+          wand: m.schluessel as (typeof WAENDE_ALLE)[number],
+        }))
+      : [];
+  });
+}
+
+/** Kennung des Vorschaubilds zu einem Pfad: die Seite selbst oder die Seite, zu der sie gehört; sonst undefined (Standardbild). */
+export function seitenbildFuer(ziel: string | { pathname: string; params?: object }): string | undefined {
+  const pfad =
+    typeof ziel === 'string'
+      ? ziel
+      : Object.values(ziel.params ?? {}).reduce<string>((p, w) => p.replace(/\[\w+\]/, String(w)), ziel.pathname);
+  return seitenbilder('de')
+    .filter((s) => pfad === s.ziel || pfad.startsWith(`${s.ziel}/`))
+    .sort((a, b) => b.ziel.length - a.ziel.length)[0]?.id;
 }

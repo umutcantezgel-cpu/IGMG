@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { getPathname } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
-import { OG_GROESSE, ogTexte } from '@/lib/seo/og-bild';
+import { OG_GROESSE, ogTexte, seitenbildFuer } from '@/lib/seo/og-bild';
 import { oeffentlicheAdresse } from '@/lib/umgebung';
 
 type Ziel = Parameters<typeof getPathname>[0]['href'];
@@ -39,6 +39,8 @@ export async function metadatenFuer({
   eigenesBild?: boolean;
 }): Promise<Metadata> {
   const sprache = (await getLocale()) as Locale;
+  // Seiten des Menüs und ihre Unterseiten zeigen ihr eigenes Vorschaubild, alle anderen das Standardbild
+  const bild = seitenbildFuer(pfad);
   const sprachen = Object.fromEntries(routing.locales.map((l) => [l, adresse(pfad, l)]));
   return {
     ...(titel ? { title: titel } : {}),
@@ -56,9 +58,9 @@ export async function metadatenFuer({
         : {
             images: [
               {
-                url: `${adresse('/', sprache).replace(/\/$/, '')}/opengraph-image/standard`,
+                url: `${adresse('/', sprache).replace(/\/$/, '')}${bild ? `/vorschaubild/opengraph-image/${bild}` : '/opengraph-image/standard'}`,
                 ...OG_GROESSE,
-                alt: ogTexte(sprache).alt.standard,
+                alt: bild && titel ? `${titel} – IGMG Wetzlar` : ogTexte(sprache).alt.standard,
               },
             ],
           }),
