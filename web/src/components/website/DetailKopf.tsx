@@ -64,7 +64,7 @@ export function DetailKopf({
         {bild}
       </div>
       <div className="relative mx-auto max-w-(--container-inhalt) lg:pointer-events-none lg:px-8 lg:pt-[calc(var(--bild)-var(--deckt))]">
-        <div className="relative -mt-14 mr-6 flex min-h-14 flex-col gap-4 bg-papier px-4 pt-7 pb-2 text-tinte before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-papier md:-mt-20 md:mr-24 md:gap-5 md:px-8 md:pt-10 lg:pointer-events-auto lg:mt-0 lg:mr-0 lg:w-3/4 lg:pt-12 lg:pr-16 lg:pl-0">
+        <div className="detail-karte relative -mt-14 mr-6 flex min-h-14 flex-col gap-4 bg-papier px-4 pt-7 pb-2 text-tinte before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-papier md:-mt-20 md:mr-24 md:gap-5 md:px-8 md:pt-10 lg:pointer-events-auto lg:mt-0 lg:mr-0 lg:w-3/4 lg:pt-12 lg:pr-16 lg:pl-0">
           {kennung}
           {titelZeichen ? (
             <div className="flex min-w-0 items-start gap-4 md:gap-6">

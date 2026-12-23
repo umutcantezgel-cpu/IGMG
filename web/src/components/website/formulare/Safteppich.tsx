@@ -17,7 +17,7 @@ function Ampel({ an }: { an?: boolean }) {
     <svg
       aria-hidden
       viewBox="0 0 60 116"
-      className={cn('mx-auto h-24 w-auto overflow-visible', an ? 'saf-ampel text-koralle' : 'text-gold')}
+      className={cn('saf-lampe mx-auto w-auto overflow-visible', an ? 'saf-ampel text-koralle' : 'text-gold')}
     >
       <path d="M30 0V38M30 38L15 62M30 38L45 62M30 38V60" fill="none" stroke="currentColor" strokeWidth="2" />
       {an ? <circle cx="30" cy="88" r="40" className="saf-schein" /> : null}
@@ -30,7 +30,7 @@ function Ampel({ an }: { an?: boolean }) {
 
 function Nische({ feld, an, children }: { feld: string; an?: boolean; children: ReactNode }) {
   return (
-    <div className="saf-nische h-full bg-gold tor-stufen p-1.5 pb-0">
+    <div className="saf-nische @container h-full bg-gold tor-stufen p-1.5 pb-0">
       <div className={cn('saf-feld flex h-full flex-col gap-3 tor-stufen px-6 pt-4 pb-8 md:px-5', feld)}>
         <Ampel an={an} />
         {children}
@@ -59,7 +59,7 @@ export async function Safteppich({ titelId, ziel }: { titelId: string; ziel: str
               </Nische>
             </li>
           ))}
-          <li className="relative md:max-lg:col-span-2">
+          <li className="relative md:max-lg:col-span-2 md:max-lg:mx-auto md:max-lg:w-[calc(50%-0.375rem)]">
             <Nische feld="bg-lampe text-tinte" an>
               <h3 className="text-30 leading-tight font-bold">{t('vorteile.platz.titel')}</h3>
               <a

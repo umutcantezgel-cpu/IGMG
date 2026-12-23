@@ -738,6 +738,19 @@
     padding: 1rem 0 0;
   }
 }
+/* Mehrere Umschläge neben dem Kalenderblatt: Der Satz rückt darüber, die Umschläge teilen sich die Breite */
+@media (48rem <= width < 85rem) {
+  .pult-brett:has(.pult-post > :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    & > .pult-satz {
+      padding-block-end: 0;
+    }
+    & .pult-post > li {
+      flex: 0 1 11.5rem;
+    }
+  }
+}
 /* Der Brief rückt aus dem Umschlag, sobald man ihn meint */
 @media (prefers-reduced-motion: no-preference) {
   .posthuelle-brief:not(.posthuelle-dahinter) {

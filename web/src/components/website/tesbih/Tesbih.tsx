@@ -25,7 +25,7 @@ export type TesbihTexte = {
 /** Perle und Bühne gehören zusammen wie Glasur und Grund: jede Farbe leuchtet auf ihrer Gegenfarbe. */
 const BUEHNE: Record<Farbe, { flaeche: string; perle: string; schatten: string; stern: string; faden: string; dunkel: boolean }> = {
   tuerkis: {
-    flaeche: 'bg-koralle text-weiss',
+    flaeche: 'bg-gruen-950 text-weiss',
     perle: 'fill-tuerkis-hell',
     schatten: 'fill-tuerkis',
     stern: 'fill-weiss',

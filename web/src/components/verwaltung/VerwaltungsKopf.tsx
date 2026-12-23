@@ -26,13 +26,14 @@ export async function VerwaltungsKopf({
     <div className="flex flex-wrap items-end justify-between gap-4 max-md:[&>[data-slot=button]]:w-full max-md:[a+&]:-mt-6">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex min-w-0 items-center gap-4 md:gap-5">
-          <Suspense>
+          {/* Bis der Pfad bekannt ist, steht eine leere Fliese da: Der Titel springt nicht */}
+          <Suspense fallback={<span aria-hidden className="size-14 shrink-0 bg-minze sternform md:size-20" />}>
             <ModulFliese />
           </Suspense>
           <div className="flex min-w-0 flex-col">
             {kennung ? (
               <span className="text-18 font-bold text-tinte-2">
-                <Suspense fallback={kennung}>
+                <Suspense fallback={<span className="opacity-0">{kennung}</span>}>
                   <FachKennung
                     kennung={kennung}
                     gruppen={[t('shell.gruppe.inhalte'), t('shell.gruppe.kommunikation'), t('shell.gruppe.betrieb')]}

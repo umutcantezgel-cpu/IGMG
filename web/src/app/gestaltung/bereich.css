@@ -683,6 +683,10 @@
       var(--shadow-s3);
     view-transition-name: meine-leiste;
   }
+  /* Die Leiste ist der feste Punkt: Beim Seitenwechsel zieht die Fliesenkante darunter durch */
+  ::view-transition-group(meine-leiste) {
+    z-index: 2;
+  }
   /* `main` ist wegen des Seitenwechsels eine eigene Ebene; so liegt die Leiste auch über dem Fuß */
   main:has(.meine-leiste) {
     position: relative;
@@ -759,18 +763,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .klapppfeil {
-    transition: rotate var(--dauer-wechsel) var(--ease-standard);
-  }
-  @supports selector(::details-content) {
-    .klappblatt::details-content {
-      opacity: 0;
-      transition:
-        opacity var(--dauer-geste) var(--ease-standard),
-        content-visibility var(--dauer-geste) allow-discrete;
-    }
-    .klappblatt[open]::details-content {
-      opacity: 1;
-    }
+    transition: rotate var(--dauer-wechsel) var(--ease-eintritt);
   }
 }
 

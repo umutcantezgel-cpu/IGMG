@@ -47,6 +47,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
     <nav
       aria-label={t('label')}
       data-weiter={bereich}
+      data-geht="weiter"
       className={cn('group relative isolate overflow-clip border-t-8 border-papier text-weiss print:hidden', glasur.flaeche)}
     >
       <div className="mx-auto grid max-w-(--container-inhalt) md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

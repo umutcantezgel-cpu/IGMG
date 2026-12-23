@@ -365,7 +365,7 @@ html[data-uebergang='nacht']::view-transition-new(root) {
     linear-gradient(#000, #000),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 -0.6L64.8 14.2L85.8 14.2L85.8 35.2L100.6 50.0L85.8 64.8L85.8 85.8L64.8 85.8L50.0 100.6L35.2 85.8L14.2 85.8L14.2 64.8L-0.6 50.0L14.2 35.2L14.2 14.2L35.2 14.2z'/%3E%3C/svg%3E");
   mask-size:
-    100% var(--wisch),
+    100% max(0px, var(--wisch)),
     var(--kante) var(--kante);
   mask-position:
     0 0,

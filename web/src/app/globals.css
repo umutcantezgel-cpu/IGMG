@@ -1177,6 +1177,38 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   summary::-webkit-details-marker {
     display: none;
   }
+  /* Ein Aufklapper für alle `details`: Die Antwort schiebt sich auf und blendet ein, beim Schließen geht sie schneller; das
+     Zeichen im `summary` dreht im selben Takt. Ohne `interpolate-size` (nicht jeder Browser) klappt sie sofort. */
+  @media (prefers-reduced-motion: no-preference) {
+    summary > svg {
+      transition: rotate var(--dauer-wechsel) var(--ease-eintritt);
+    }
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+        &::details-content {
+          block-size: 0;
+          overflow: clip;
+          opacity: 0;
+          transition:
+            block-size var(--dauer-rueckmeldung) var(--ease-austritt),
+            opacity var(--dauer-rueckmeldung) var(--ease-austritt),
+            content-visibility var(--dauer-rueckmeldung) allow-discrete;
+        }
+        &[open]::details-content {
+          block-size: auto;
+          /* Erst nach dem Aufschieben frei: Fokusringe und Klappfelder darin werden nicht beschnitten */
+          overflow: visible;
+          opacity: 1;
+          transition:
+            block-size var(--dauer-wechsel) var(--ease-eintritt),
+            opacity var(--dauer-wechsel) var(--ease-eintritt),
+            overflow 0s var(--dauer-wechsel) allow-discrete,
+            content-visibility var(--dauer-wechsel) allow-discrete;
+        }
+      }
+    }
+  }
   *,
   *::before,
   *::after {
@@ -1595,6 +1627,28 @@ html[data-richtung='hoeher']:not([data-uebergang])::view-transition-image-pair(s
 html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(seite) {
   inset-block-start: calc(var(--kante) - var(--ueber));
 }
+/* Tür am Seitenende, Fuß und Daumenleiste (`data-geht`) gehören zur alten Seite: Sie weichen mit ihr, die Kante deckt sie zu */
+::view-transition-group(weiter-alt),
+::view-transition-group(fuss-alt),
+::view-transition-group(daumen-alt) {
+  animation: none;
+}
+::view-transition-group(weiter-alt) {
+  clip-path: inset(var(--weiter-alt, 0px) 0 0);
+}
+::view-transition-group(fuss-alt) {
+  clip-path: inset(var(--fuss-alt, 0px) 0 0);
+}
+::view-transition-old(weiter-alt),
+::view-transition-old(fuss-alt) {
+  animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;
+  mix-blend-mode: normal;
+}
+html[data-uebergang='morph']::view-transition-old(weiter-alt),
+html[data-uebergang='morph']::view-transition-old(fuss-alt),
+::view-transition-old(daumen-alt) {
+  animation: var(--dauer-rueckmeldung) var(--ease-austritt) both ausblenden;
+}
 @keyframes seite-fenster {
   from {
     translate: 0 calc(-1 * var(--hub));
@@ -1676,6 +1730,25 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
 ::view-transition-group(.morph) {
   animation-duration: 400ms;
   animation-timing-function: var(--ease-eintritt);
+}
+/* Das helle Feld, auf dem der Titel landet, kommt mit ihm: über dem wachsenden Bild, unter dem Titel */
+html[data-uebergang='morph'] {
+  & .detail-karte {
+    view-transition-name: detail-karte;
+  }
+  &::view-transition-group(detail-karte) {
+    animation: none;
+    z-index: 1;
+  }
+  &::view-transition-old(detail-karte) {
+    animation: var(--dauer-rueckmeldung) var(--ease-austritt) both ausblenden;
+  }
+  &::view-transition-new(detail-karte) {
+    animation: var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
+  }
+  &::view-transition-group(.text) {
+    z-index: 2;
+  }
 }
 /* Titel brechen auf Karte und Detailseite verschieden um: Schnappschüsse in natürlicher Größe oben links statt auf die
    Gruppenbreite gestreckt, und nacheinander statt gleichzeitig (der alte geht, dann kommt der neue) – kein Geisterbild */

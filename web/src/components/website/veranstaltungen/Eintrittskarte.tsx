@@ -61,7 +61,7 @@ export function Eintrittskarte({
             ))}
         </div>
         <div className="mx-auto max-w-(--container-inhalt) px-4 pt-16 pb-10 md:px-8 md:pt-20 md:pb-14">
-          <div className="grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+          <div className="detail-karte grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
             <div className="karte-haupt flex min-w-0 flex-col gap-6 bg-weiss p-6 pb-10 text-tinte md:gap-8 md:p-12 lg:min-h-108">
               {kennung}
               <h1

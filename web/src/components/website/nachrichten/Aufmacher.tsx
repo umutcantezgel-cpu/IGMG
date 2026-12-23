@@ -42,21 +42,16 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
       data-morph-karte={`n-${n.slug}`}
       className="group relative grid overflow-clip bg-gruen-950 text-weiss md:grid-cols-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wand:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]"
     >
-      <div className="overflow-hidden">
+      {/* Die Höhe trägt die Hülle: `Dingbild` rechnet in Containerhöhen, aus einer Mindesthöhe allein würde null */}
+      <div className="relative aspect-16/10 overflow-hidden md:aspect-auto md:min-h-130 wand:min-h-170">
         {n.bild ? (
-          <MedienBild
-            bild={n.bild}
-            sprache={sprache}
-            morph="bild"
-            sizes={SIZES_AUFMACHER}
-            className="aspect-16/10 size-full md:aspect-auto md:min-h-130 wand:min-h-170"
-          />
+          <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className="absolute inset-0 size-full" />
         ) : (
           <NachrichtBild
             morph="bild"
             beschriftung={a.foto}
             n={n}
-            className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105 md:aspect-auto md:min-h-130 wand:min-h-170"
+            className="absolute inset-0 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105"
           />
         )}
       </div>
@@ -236,7 +231,7 @@ export async function Nachrichtenwand({
   sprache: Sprache;
   reihe?: boolean;
 }) {
-  const bildform = reihe ? 'size-full md:aspect-3/2' : 'aspect-3/2 size-full sm:aspect-auto sm:min-h-72';
+  const bildform = reihe ? 'size-full md:aspect-3/2' : 'absolute inset-0 size-full';
   const daten = await Promise.all(liste.slice(0, 3).map(async (n) => ({ n, a: await angaben(n, sprache) })));
   const wand = (
     <ul
@@ -260,7 +255,9 @@ export async function Nachrichtenwand({
                   : 'sm:grid-cols-2',
             )}
           >
-            <div className={cn('overflow-clip', i > 0 && !reihe && 'sm:order-2')}>
+            <div
+              className={cn('overflow-clip', !reihe && 'relative aspect-3/2 sm:aspect-auto sm:min-h-72', i > 0 && !reihe && 'sm:order-2')}
+            >
               <div className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-105">
                 {n.bild ? (
                   <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className={bildform} />

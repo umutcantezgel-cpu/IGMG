@@ -103,7 +103,7 @@ export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'f
                 <span lang={frage.lang}>{frage.text}</span>
                 <span
                   aria-hidden
-                  className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-open:rotate-45"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current ease-eintritt group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:group-open:rotate-45"
                 >
                   <Plus className="size-6" />
                 </span>

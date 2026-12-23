@@ -113,7 +113,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
   const { jahr } = await heuteBerlin();
   return (
     // Schlussbild (ADR 0055): Jede Seite endet unter demselben Himmel, unter dem sie begonnen hat – der Name steht am Horizont
-    <footer className="relative isolate overflow-clip text-licht-text buehne-himmel max-md:pt-14 md:pt-28">
+    <footer data-geht="fuss" className="relative isolate overflow-clip text-licht-text buehne-himmel max-md:pt-14 md:pt-28">
       <Himmel
         id="fuss-oben"
         reihen={[1, 1]}

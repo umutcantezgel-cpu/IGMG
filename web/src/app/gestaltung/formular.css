@@ -115,6 +115,10 @@ main:has([data-formular-fertig]) {
 .saf-feld {
   background-image: repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--color-tinte) / 10%) 3px 4px);
 }
+/* Der Stufenbogen nimmt oben 42 % der Feldbreite: So lang hängt die Ampel, der Text beginnt immer darunter */
+.saf-lampe {
+  block-size: max(6rem, 42cqi - 1.5rem);
+}
 .saf-schein {
   fill: var(--color-gold);
   opacity: 0.35;

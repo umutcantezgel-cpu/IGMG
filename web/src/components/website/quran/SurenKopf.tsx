@@ -3,8 +3,11 @@ import type { SureKurz } from '@/server/queries/quran';
 import { SternNummer } from './Sternwand';
 import { SurenSkylineKlein } from './SurenSkyline';
 
+/** Breite der 114 Surennamen in der Kufi-Schrift, in Zehnteln der Schriftgröße (gemessen; die Buchstabenzahl sagt darüber zu wenig) */
+// prettier-ignore
+const BREITEN = [31, 28, 39, 28, 35, 31, 36, 28, 27, 26, 22, 32, 26, 34, 23, 24, 31, 39, 24, 19, 29, 19, 44, 22, 34, 36, 24, 40, 52, 26, 27, 37, 37, 17, 28, 16, 44, 15, 25, 22, 35, 35, 37, 32, 29, 39, 29, 25, 38, 8, 41, 31, 25, 26, 33, 36, 31, 42, 26, 42, 31, 32, 47, 31, 35, 34, 31, 25, 28, 36, 18, 18, 32, 31, 34, 32, 48, 19, 40, 22, 39, 40, 50, 40, 30, 35, 27, 37, 26, 23, 35, 20, 34, 29, 21, 25, 26, 25, 31, 43, 34, 36, 31, 33, 23, 27, 36, 35, 47, 29, 32, 39, 25, 26];
 /** Schriftgröße des arabischen Namens in der Randspalte: kurze Namen riesig, lange füllen genau die Breite. */
-const plakat = (name: string) => `min(10rem, ${(168 / Math.max(3, Array.from(name).length)).toFixed(1)}cqi)`;
+const plakat = (nr: number) => `min(10rem, ${(970 / (BREITEN[nr - 1] ?? 50)).toFixed(1)}cqi)`;
 
 /**
  * Kopf der Koran-Leseseiten (Sure, Cüz) auf dem Einband in Kobalt: Nummer im goldenen Stern (Morph-Ziel aus dem Register),
@@ -65,7 +68,7 @@ export function SurenKopf({
             <p
               lang="ar"
               dir="rtl"
-              style={{ '--plakat': plakat(nameAr) } as CSSProperties}
+              style={{ '--plakat': plakat(nr) } as CSSProperties}
               className="mushaf-name font-kufi text-24 leading-tight font-semibold md:row-span-2 md:text-display-1 md:leading-tight"
             >
               {nameAr}

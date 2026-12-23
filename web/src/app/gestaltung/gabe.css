@@ -614,6 +614,8 @@
   @supports selector(::details-content) {
     .fuss-klappe::details-content {
       content-visibility: visible;
+      block-size: auto;
+      opacity: 1;
     }
     .fuss-griff {
       display: none;
@@ -630,22 +632,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .fuss-pfeil {
-      transition: rotate var(--dauer-rueckmeldung);
-    }
-    @supports (interpolate-size: allow-keywords) {
-      .fuss-klappe {
-        interpolate-size: allow-keywords;
-        &::details-content {
-          block-size: 0;
-          overflow: clip;
-          transition:
-            block-size var(--dauer-moment) var(--ease-eintritt),
-            content-visibility var(--dauer-moment) allow-discrete;
-        }
-        &[open]::details-content {
-          block-size: auto;
-        }
-      }
+      transition: rotate var(--dauer-wechsel) var(--ease-eintritt);
     }
   }
 }

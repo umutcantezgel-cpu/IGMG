@@ -82,6 +82,24 @@ function benenneKarte(link: Element): HTMLElement[] {
 }
 
 /**
+ * Was außerhalb des Seiteninhalts im Fenster steht und mit der alten Seite geht (`data-geht`): die Tür am Seitenende, Fuß und
+ * Daumenleiste. Der Name gilt nur für den alten Schnappschuss; `loese` nimmt ihn weg, bevor die neue Seite aufgenommen wird, und
+ * hält fest, was unter dem neuen Seitenkopf (`oben`) wegbleibt.
+ */
+function benenneBegleiter() {
+  const begleiter = [...document.querySelectorAll<HTMLElement>('[data-geht]')]
+    .map((el) => ({ el, name: `${el.dataset.geht}-alt`, lage: el.getBoundingClientRect() }))
+    .filter(({ lage }) => lage.height > 0 && lage.top < innerHeight && lage.bottom > 0);
+  for (const { el, name } of begleiter) el.style.setProperty('view-transition-name', name);
+  return (oben?: number) => {
+    for (const { el, name, lage } of begleiter) {
+      el.style.removeProperty('view-transition-name');
+      if (oben !== undefined) document.documentElement.style.setProperty(`--${name}`, `${Math.max(0, Math.round(oben - lage.top))}px`);
+    }
+  };
+}
+
+/**
  * Der Weg durch eine Tür (`data-tor`, `tor.css`): Lage der Tür im Fenster und das Stück der neuen Seite, das zuerst darin
  * steht – das Element zum Auswahlausdruck in `data-tor`, sonst der Anfang der Seite.
  */
@@ -153,12 +171,14 @@ export function SeitenUebergang() {
       const altOben = alt?.getBoundingClientRect().top ?? 0;
       const getrennt = !tor && !markiert.length && alt instanceof HTMLElement ? alt : null;
       getrennt?.style.setProperty('view-transition-name', 'seite-alt');
+      const loese = benenneBegleiter();
       const uebergang = document.startViewTransition(async () => {
         router.push(ziel + url.hash);
         await warteAufSeite(ziel, alt);
         // Beginn der neuen Seite im Fenster und was von der alten darüber hinausragt (B-26)
         const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
         const stil = document.documentElement.style;
+        loese(neuOben);
         stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
         stil.setProperty('--seite-ueber', `${Math.max(0, Math.round(neuOben - altOben))}px`);
         if (tor) setzeTor(stil, tor, link.dataset.tor);
@@ -166,6 +186,7 @@ export function SeitenUebergang() {
       letzter = uebergang;
       // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)
       void uebergang.finished.finally(() => {
+        loese();
         for (const el of markiert) {
           el.style.removeProperty('view-transition-name');
           el.style.removeProperty('view-transition-class');

@@ -59,7 +59,7 @@ export function DaumenleisteLive({
   const zeit = naechstes ? (naechstes.morgen ? morgen : heute)?.[naechstes.gebet] : undefined;
   if (!naechstes || !zeit) return null;
   return (
-    <nav aria-label={texte.name} data-da={sichtbar ? '' : undefined} className="daumenleiste md:hidden print:hidden">
+    <nav aria-label={texte.name} data-geht="daumen" data-da={sichtbar ? '' : undefined} className="daumenleiste md:hidden print:hidden">
       <ul className="grid grid-cols-5 gap-0.5">
         <li>
           <Link

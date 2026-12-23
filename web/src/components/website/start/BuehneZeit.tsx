@@ -108,7 +108,7 @@ export function BuehneZeit({
   const rest = ziel ? restzeit(ziel.restMs) : null;
   const restText = rest ? `${rest.stunden ? `${rest.stunden}${texte.dauer.std} ` : ''}${rest.minuten}${texte.dauer.min}` : '–';
   return (
-    <div className="flex flex-col gap-3 max-md:gap-5">
+    <div id="buehne-gebet" className="flex flex-col gap-3 max-md:gap-5">
       <p className="flex flex-wrap items-baseline gap-x-3 text-18 text-licht-text-2">
         <span>{ziel?.kopf ?? texte.naechstes}</span>
         <span className="min-h-7">{texte.tageszeilen[datum] ?? ''}</span>

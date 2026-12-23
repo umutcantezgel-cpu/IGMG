@@ -171,10 +171,10 @@ export function AnzeigeLive({
     jetzt && heute
       ? naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true)
       : null;
-  const aktuell =
-    jetzt && heute
-      ? ([...GEBETE].reverse().find((g) => g !== 'gunes' && zeitpunkt(heute.datum, heute[g]).getTime() <= jetzt.getTime()) ?? null)
-      : null;
+  // Mit dem Sonnenaufgang endet die Zeit des Morgengebets: Bis zum Mittag läuft keine, dann nennt die Anzeige das nächste Gebet
+  const begonnen =
+    jetzt && heute ? [...GEBETE].reverse().find((g) => zeitpunkt(heute.datum, heute[g]).getTime() <= jetzt.getTime()) : undefined;
+  const aktuell = begonnen && begonnen !== 'gunes' ? begonnen : null;
   const rest = naechstes ? restzeit(naechstes.restMs) : null;
   const restText = rest ? `${rest.stunden ? `${rest.stunden}${t.einheitStd} ` : ''}${rest.minuten}${t.einheitMin}` : '';
   const fmt = (o: Intl.DateTimeFormatOptions) =>

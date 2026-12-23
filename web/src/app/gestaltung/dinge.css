@@ -52,7 +52,11 @@
   isolation: isolate;
   overflow: clip;
   padding-block: 1.5rem 2.5rem;
-  padding-inline: max(1rem, (100% - var(--container-inhalt)) / 2 + 2rem);
+  --rand: 1rem;
+  @media (width >= 48rem) {
+    --rand: 2rem;
+  }
+  padding-inline: max(var(--rand), (100% - var(--container-inhalt)) / 2 + 2rem);
   background: var(--wandfarbe);
   color: var(--color-weiss);
   --schnur: var(--color-minze);
@@ -91,11 +95,11 @@
     grid-auto-columns: auto;
     --bogen: 7.5rem;
     gap: 1.5rem 0.875rem;
-    margin-inline: -1rem;
-    padding: 0.375rem 1rem 0.75rem;
+    margin-inline: calc(-1 * var(--rand));
+    padding: 0.375rem var(--rand) 0.75rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-padding-inline: 1rem;
+    scroll-padding-inline: var(--rand);
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
     scrollbar-color: var(--color-gold) transparent;

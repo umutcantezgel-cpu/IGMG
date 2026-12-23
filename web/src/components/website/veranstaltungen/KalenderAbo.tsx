@@ -59,7 +59,7 @@ export async function KalenderAbo({ sprache }: { sprache: Locale }) {
           <summary className={`${TEXTLINK} cursor-pointer list-none gap-3`}>
             <ChevronDown
               aria-hidden
-              className="size-6 shrink-0 group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-geste)"
+              className="size-6 shrink-0 ease-eintritt group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-wechsel)"
             />
             {t('aboHilfe')}
           </summary>
