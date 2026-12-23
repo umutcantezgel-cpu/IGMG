@@ -4,7 +4,7 @@ import ar from '../../../messages/lernapp/ar.json';
 import de from '../../../messages/lernapp/de.json';
 import tr from '../../../messages/lernapp/tr.json';
 import { INHALT_LIZENZ, PAKET_FORMAT } from '../../../src/lib/lernapp/paket/kennungen';
-import { DATEN, ORT_DRITTLIZENZEN } from '../../../src/lib/lernapp/quellen';
+import { DATEN, lesbareNamensnennung, ORT_DRITTLIZENZEN } from '../../../src/lib/lernapp/quellen';
 import { swSteuert } from './hilfen';
 
 /**
@@ -45,7 +45,7 @@ for (const ui of ['de', 'tr', 'ar'] as const) {
     for (const d of DATEN) {
       const karte = page.locator(`#quelle-${d.id}`);
       await expect(karte.getByRole('heading', { level: 3 })).toHaveText(d.name);
-      await expect(karte.getByText(d.namensnennung, { exact: true })).toBeVisible();
+      await expect(karte.getByText(lesbareNamensnennung(d.namensnennung), { exact: true })).toBeVisible();
       await expect(karte.getByText(t.lizenzverzeichnis.verwendungen[d.id], { exact: true })).toBeVisible();
     }
     await expect(page.locator('main')).toContainText('ONNX Runtime Web');
@@ -132,7 +132,8 @@ test('Lern-App offline: Quellen mit allen Namensnennungen aus dem Vorrat', async
   await page.route('**/*', abklemmen);
   await page.goto('/lern-app/de/quellen');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.quellen.titel);
-  for (const d of DATEN) await expect(page.locator(`#quelle-${d.id}`).getByText(d.namensnennung, { exact: true })).toBeVisible();
+  for (const d of DATEN)
+    await expect(page.locator(`#quelle-${d.id}`).getByText(lesbareNamensnennung(d.namensnennung), { exact: true })).toBeVisible();
   await expect(page.locator('main')).toContainText('Apache License');
   // Namensnennung je Satz aus dem Paket im Vorrat, ohne Netz
   const einheit = page.locator('section[aria-labelledby="eintraege"] details');

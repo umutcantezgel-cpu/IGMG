@@ -244,8 +244,8 @@ async function spiele(page: Page, art: Bedienung) {
   await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
   const imErsten = art === 'tastatur' ? 4 : 5;
   await expect(page.getByText(formatiere(t.spieler.fertigText, { richtig: imErsten, gesamt: 5 }, 'de'), { exact: true })).toBeVisible();
-  // B-30: der Ring des Abschlusses zeichnet sich (reduziert: Endzustand)
-  await expect(page.locator('main svg path.linie-zeichnet')).toHaveCount(1);
+  // B-30: Zeichen des Abschlusses ist die neue Fliese im Teppich des Kurses (`Knuepfmoment`), genau eine kommt dazu
+  await expect(page.locator('main .feld-nah .fliese-neu')).toHaveCount(1);
 }
 
 test.describe('Übungstypen aus L2-03 (Wissenskurs, Koran-Arabisch)', () => {

@@ -52,8 +52,12 @@ async function ohneBefund(page: Page) {
 async function buecher(page: Page, sprache: Sprache): Promise<number> {
   const antwort = await page.goto(PFAD[sprache].bukhari);
   expect(antwort?.status()).toBe(200);
-  // Ohne die Griffleiste des Regals, die zu den Zehnerreihen springt (`#…`)
-  return page.getByRole('navigation', { name: T[sprache].bukhari.liste, exact: true }).locator('a[href*="/bukhari/"]').count();
+  return kacheln(page, sprache).count();
+}
+
+/** Bücher des Regals, ohne die Griffleiste, die zu den Zehnerreihen springt (`#…`) */
+function kacheln(page: Page, sprache: Sprache) {
+  return page.getByRole('navigation', { name: T[sprache].bukhari.liste, exact: true }).locator(`a[href^="${PFAD[sprache].bukhari}/"]`);
 }
 
 for (const s of SPRACHEN) {
@@ -99,7 +103,7 @@ test('Bücherseite und Buch 1 folgen dem Schalter hadith_gesamt', async ({ page 
   expect(anzahl).toBe(97);
   await ohneBefund(page);
   // Kachel → Buchseite (Morph-Paar Buch → Kopf): Titel der Kachel ist die h1
-  const kachel = page.getByRole('navigation', { name: T.de.bukhari.liste, exact: true }).getByRole('link').first();
+  const kachel = kacheln(page, 'de').first();
   const titel = (await kachel.locator('[data-morph="titel"]').textContent())?.trim() ?? '';
   await kachel.click();
   await expect(page).toHaveURL(/\/hadith\/bukhari\/1$/);

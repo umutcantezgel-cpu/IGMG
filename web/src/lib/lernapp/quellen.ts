@@ -345,3 +345,8 @@ export const ORT_DRITTLIZENZEN = {
   sha256: ORT_HINWEISE.sha256,
   eigen: { name: 'Eigen', lizenz: 'MPL-2.0', adresse: 'https://gitlab.com/libeigen/eigen' },
 } as const;
+
+/** Leerstellen der Namensnennung (Wortlaut wie in `web/daten/<ordner>/QUELLE.md`) als Wörter statt als `{id}`. Die Texte stehen deutsch da. */
+const LEERSTELLEN: Record<string, string> = { id: 'Nummer', benutzer: 'Benutzername', w: 'Wort', q: 'Sprache' };
+export const lesbareNamensnennung = (text: string) =>
+  text.replace(/\{(\w+)\}/g, (ganz, name: string) => (name in LEERSTELLEN ? `‹${LEERSTELLEN[name]}›` : ganz));

@@ -51,7 +51,7 @@ test('Kalender: zwölf Monate mit Hidschri-Tagen, vorläufige besondere Tage, Ac
   // Vor der Freigabe sind alle besonderen Tage vorläufig (berechnet)
   const besondere = page.getByRole('region', { name: k.besondereTitel });
   await expect(besondere.getByText(k.vorlaeufigLang).first()).toBeVisible();
-  await expect(page.getByText(k.hinweis)).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="kalender-hinweis"]').getByText(k.hinweis)).toBeVisible();
   await axe(page);
   // iCal: ganztägige Termine mit Hinweis „vorläufig“
   const ics = await request.get('/api/ical/de/kalender');

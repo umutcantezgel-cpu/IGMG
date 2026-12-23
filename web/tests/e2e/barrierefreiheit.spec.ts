@@ -127,9 +127,18 @@ const BREITE: Record<string, number> = { telefon: 390, desktop: 1440 };
 /** Regelsätze für WCAG 2.2 Stufe AA. Best-Practice-Regeln gehören nicht zu diesem Test. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/**
+ * Die Fahrt auf „Über uns“ (`.arkade`): Himmel und Stationen ziehen beim Rollen zusammen vorbei. Am Seitenanfang liegen die späteren
+ * Stationen neben dem Bild und ohne ihren Himmel; gemessen wird deshalb jede dort, wo man sie liest (`pruefeFahrt`).
+ */
+const FAHRT = '.arkade';
+
 /** Befunde als lesbare Zeilen: Regel-id, impact und die ersten drei Ziel-Selektoren (kein JSON). */
-async function axeBefunde(page: Page, kennzeichen: string): Promise<string[]> {
-  const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+async function axeBefunde(page: Page, kennzeichen: string, nur?: string): Promise<string[]> {
+  const axe = new AxeBuilder({ page }).withTags(WCAG_TAGS);
+  if (nur) axe.include(nur);
+  else axe.exclude(FAHRT);
+  const ergebnis = await axe.analyze();
   return ergebnis.violations.map((verstoss) => {
     const ziele = verstoss.nodes
       .slice(0, 3)
@@ -152,7 +161,53 @@ async function pruefeSeite(page: Page): Promise<string[]> {
     await hinweis.getByRole('button').click();
     await expect(hinweis, 'Hinweis „Konzept-Website“ schließt sich nicht').toBeHidden();
   }
+  await auftritteFertig(page);
   befunde.push(...(await axeBefunde(page, '')));
+  if ((await page.locator(FAHRT).count()) > 0) befunde.push(...(await pruefeFahrt(page)));
+  return befunde;
+}
+
+/** Wartet, bis die einmaligen Auftritte zu Ende sind (halb eingeblendeter Text hat keinen Kontrast); an das Rollen gebundene zählen nicht. */
+async function auftritteFertig(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) => a.playState !== 'running' || !(a.timeline instanceof DocumentTimeline) || a.effect?.getTiming().iterations === Infinity,
+      ),
+  );
+}
+
+/** Rollt durch die Fahrt und prüft jede Station, sobald ihr Text ganz im Bild steht. Jede muss dabei einmal gelesen werden können. */
+async function pruefeFahrt(page: Page): Promise<string[]> {
+  const befunde: string[] = [];
+  const stationen = await page.locator(`${FAHRT} .arkade-joch`).count();
+  const offen = new Set(Array.from({ length: stationen }, (_, i) => i + 1));
+  const lage = await page.locator(FAHRT).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { von: r.top + scrollY, bis: r.bottom + scrollY - innerHeight, schritt: innerHeight / 40 };
+  });
+  for (let y = lage.von; y <= lage.bis + lage.schritt && offen.size > 0; y += lage.schritt) {
+    // Zwei Bilder später stehen die Stationen dort, wo sie zu dieser Rollstellung gehören
+    await page.evaluate(
+      async (ziel) => {
+        window.scrollTo({ top: ziel, behavior: 'instant' });
+        await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+      },
+      Math.min(y, lage.bis),
+    );
+    const lesbar = await page.locator(`${FAHRT} .arkade-joch`).evaluateAll((liste) =>
+      liste.flatMap((joch, i) => {
+        const r = joch.querySelector('.arkade-text')?.getBoundingClientRect();
+        return r && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight ? [i + 1] : [];
+      }),
+    );
+    for (const nr of lesbar.filter((n) => offen.has(n))) {
+      offen.delete(nr);
+      befunde.push(...(await axeBefunde(page, `[Fahrt, Station ${nr}] `, `${FAHRT} .arkade-joch:nth-child(${nr})`)));
+    }
+  }
+  expect([...offen], 'Stationen der Fahrt, deren Text nie ganz im Bild stand').toEqual([]);
   return befunde;
 }
 

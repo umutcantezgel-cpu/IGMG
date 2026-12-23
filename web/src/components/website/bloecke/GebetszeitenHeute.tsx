@@ -8,7 +8,7 @@ import { useJetzt } from '@/lib/zeit/useJetzt';
  * Gebetszeiten des Tages (Baustein „Gebetszeiten heute“): sechs Bögen, jeder mit dem Himmel seiner Zeit (`data-licht`); der des
  * nächsten Gebets ist im Browser höher und goldgefasst. Der Server rendert den Referenztag (statisch);
  * im Browser springt die Anzeige auf das heutige Datum in Europe/Berlin, falls der Cache älter ist. Gleiche Struktur vorher
- * und nachher – kein Verschieben des Layouts (CLS).
+ * und nachher – kein Verschieben des Layouts (CLS). Aufzählung statt `dl`: Dort dürfte zwischen Gruppe und Begriff kein Rahmen stehen.
  */
 export function GebetszeitenHeute({
   tage,
@@ -35,24 +35,24 @@ export function GebetszeitenHeute({
   return (
     <>
       <p className="text-20 font-bold tabular-nums">{datumszeilen[tag.datum] ?? tag.datum}</p>
-      <dl className="zeitbogen-reihe mt-4 lg:mt-0">
+      <ul className="zeitbogen-reihe mt-4 lg:mt-0">
         {GEBETE.map((g) => (
-          <div key={g} data-licht={g} data-naechstes={g === folge ? '' : undefined} className="zeitbogen">
+          <li key={g} data-licht={g} data-naechstes={g === folge ? '' : undefined} className="zeitbogen">
             <div className="zeitbogen-rahmen tor-kiel">
               <div className="zeitbogen-himmel tor-kiel">
-                <dt className="text-16 leading-tight font-bold md:text-20">
+                <span className="text-16 leading-tight font-bold md:text-20">
                   {namen[g]}
                   {g === folge ? <span className="sr-only"> ({naechstes})</span> : null}
-                </dt>
-                <dd className="zeit text-30 leading-none md:text-48">
+                </span>
+                <span className="zeit text-30 leading-none md:text-48">
                   {tag[g]}
                   {uhrSuffix ? <span className="sr-only"> {uhrSuffix}</span> : null}
-                </dd>
+                </span>
               </div>
             </div>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </>
   );
 }
