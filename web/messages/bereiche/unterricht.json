@@ -10,6 +10,7 @@
         "lernapp": "Lern-App"
       },
       "titel": "Unterricht",
+      "stunde": "Unterricht",
       "untertitel": "Ihre Gruppen und der Unterricht von heute.",
       "rolle": {
         "lehrkraft": "Lehrkraft",
@@ -351,9 +352,10 @@
         "anwesenheit": "Yoklama",
         "fortschritt": "İlerleme",
         "moderation": "Moderasyon",
-        "lernapp": "Öğrenme Uygulaması"
+        "lernapp": "Öğrenme uygulaması"
       },
       "titel": "Derslerim",
+      "stunde": "Ders",
       "untertitel": "Gruplarınız ve bugünkü dersler.",
       "rolle": {
         "lehrkraft": "Öğretmen",
@@ -416,7 +418,7 @@
           "nur_lehrkraft": "Sohbet: yalnızca öğretmenler yazar",
           "offen": "Sohbet açık ({von}–{bis})"
         },
-        "lernapp": "Öğrenme Uygulaması",
+        "lernapp": "Öğrenme uygulaması",
         "lernappText": "Ünite ver, grup hedefi, haftanın durumu."
       },
       "anwesenheit": {
@@ -447,7 +449,7 @@
         "kursartLabel": "Müfredat",
         "kursart": {
           "elifbe": "Elifba",
-          "kuran": "Kur'an",
+          "kuran": "Kur’an",
           "tecvid": "Tecvid",
           "ilmihal": "İlmihal",
           "hifz": "Hıfz"
@@ -557,7 +559,7 @@
         }
       },
       "lernapp": {
-        "titel": "Öğrenme Uygulaması",
+        "titel": "Öğrenme uygulaması",
         "zurueck": "Gruba dön",
         "ok": {
           "zugewiesen": "Görev verildi.",
@@ -604,7 +606,7 @@
           "faellig": "son tarih {datum}",
           "entfernen": "Kaldır",
           "entfernenAria": "Görevi kaldır: {titel}",
-          "hinweis": "Tamamlananlar yalnızca „Öğrenme Uygulaması“ onayı geçerli olan ve uygulaması hesapla eşitlenen öğrencilerde sayılır."
+          "hinweis": "Tamamlananlar yalnızca “Öğrenme uygulaması” onayı geçerli olan ve uygulaması hesapla eşitlenen öğrencilerde sayılır."
         },
         "ziel": {
           "titel": "Grup hedefi",
@@ -613,13 +615,13 @@
           "keins": "Grup hedefi yok",
           "xp": "{n} XP",
           "speichern": "Kaydet",
-          "stand": "Bu hafta: {ziel} XP hedefin {summe} XP'si",
+          "stand": "Bu hafta: {ziel} XP hedefin {summe} XP’si",
           "erreicht": "Hedefe ulaşıldı.",
           "zuWenige": "Toplam için onayı olan öğrenci henüz çok az."
         },
         "bestenliste": {
           "titel": "Başarı listesi",
-          "text": "İsteğe bağlı ve yalnızca kendisi onay vermiş 16 yaş ve üzeri öğrenciler için: adın baş harfiyle birlikte ad ve dil kurslarından bu haftanın XP'leri, sıra ve madalya olmadan. 16 yaş altındaki çocuklar asla görünmez ve listeyi görmez.",
+          "text": "İsteğe bağlı ve yalnızca kendisi onay vermiş 16 yaş ve üzeri öğrenciler için: adın baş harfiyle birlikte ad ve dil kurslarından bu haftanın XP’leri, sıra ve madalya olmadan. 16 yaş altındaki çocuklar asla görünmez ve listeyi görmez.",
           "an": "açık",
           "aus": "kapalı",
           "einschalten": "Başarı listesini aç",
@@ -627,7 +629,7 @@
         },
         "stand": {
           "titel": "Bu haftanın durumu",
-          "text": "Rakamlar yalnızca „Öğrenme Uygulaması“ onayı geçerli olan öğrencilerden ve yalnızca bu gruba atanmış kurslardan. Hafta: {von} – {bis}.",
+          "text": "Rakamlar yalnızca “Öğrenme uygulaması” onayı geçerli olan öğrencilerden ve yalnızca bu gruba atanmış kurslardan. Hafta: {von} – {bis}.",
           "tabelle": "Öğrencilerin bu haftaki durumu",
           "name": "Ad",
           "lerntage": "Öğrenme günleri",
@@ -640,7 +642,7 @@
         },
         "abgaben": {
           "titel": "Yazma gönderileri",
-          "text": "Grubunuzdaki öğrencilerin verilen yazma görevlerine gönderdikleri metinler. Yalnızca grupta oldukları ve „Öğrenme Uygulaması“ onayları geçerli olduğu sürece görünür. Gönderimden 12 ay sonra silinir.",
+          "text": "Grubunuzdaki öğrencilerin verilen yazma görevlerine gönderdikleri metinler. Yalnızca grupta oldukları ve “Öğrenme uygulaması” onayları geçerli olduğu sürece görünür. Gönderimden 12 ay sonra silinir.",
           "leer": "Henüz gönderi yok.",
           "offen": "Geri bildirim bekliyor",
           "zurueckgegeben": "geri verildi",
@@ -698,7 +700,8 @@
         "lernapp": "Learning app"
       },
       "titel": "Teaching",
-      "untertitel": "Your groups and today's lessons.",
+      "stunde": "Lesson",
+      "untertitel": "Your groups and today’s lessons.",
       "rolle": {
         "lehrkraft": "Teacher",
         "aufsicht": "Supervisor"
@@ -753,15 +756,15 @@
         "moderationText": "Handle reports from the chat, pause channels.",
         "chatGruppe": "Group chat",
         "chatGruppeText": "Write with the learners.",
-        "chatEltern": "Parents' channel",
-        "chatElternText": "Write with the group's parents.",
+        "chatEltern": "Parents’ channel",
+        "chatElternText": "Write with the group’s parents.",
         "chatModus": {
           "aus": "Chat off",
           "nur_lehrkraft": "Chat: teachers only",
           "offen": "Chat open ({von}–{bis})"
         },
         "lernapp": "Learning app",
-        "lernappText": "Assign units, group goal, this week's progress."
+        "lernappText": "Assign units, group goal, this week’s progress."
       },
       "anwesenheit": {
         "titel": "Attendance",
@@ -792,7 +795,7 @@
         "kursart": {
           "elifbe": "Elifba",
           "kuran": "Quran",
-          "tecvid": "Tajwid",
+          "tecvid": "Tajweed",
           "ilmihal": "Ilmihal",
           "hifz": "Hifz"
         },
@@ -835,20 +838,20 @@
       "moderation": {
         "titel": "Moderation",
         "zurueck": "Back to group",
-        "einleitung": "Here you handle reports from the group chat and the parents' channel. Every action needs a short reason and is written to the tamper-proof moderation log.",
-        "eigene": "You will not see reports about messages from the group's teachers or supervisors – including your own – here. They go straight to the child protection contact.",
+        "einleitung": "Here you handle reports from the group chat and the parents’ channel. Every action needs a short reason and is written to the tamper-proof moderation log.",
+        "eigene": "You will not see reports about messages from the group’s teachers or supervisors – including your own – here. They go straight to the child protection contact.",
         "kinderschutz": "If a child may be in danger, inform the child protection contact immediately: [contact – from the community].",
         "kanaeleTitel": "Channels",
         "kanal": {
           "gruppe": "Group chat",
-          "eltern": "Parents' channel"
+          "eltern": "Parents’ channel"
         },
         "kanalStatus": {
           "aktiv": "open",
           "pausiert": "paused",
           "archiviert": "archived"
         },
-        "keineKanaele": "The channels are created when someone opens the group's chat for the first time.",
+        "keineKanaele": "The channels are created when someone opens the group’s chat for the first time.",
         "pausieren": "Pause channel",
         "fortsetzen": "Resume channel",
         "kinderschutzPause": "Paused by the child protection officers. Only they can resume it.",
@@ -963,7 +966,7 @@
         },
         "bestenliste": {
           "titel": "Leaderboard",
-          "text": "Voluntary and only for learners aged 16 and over who have agreed themselves: first name with initial and this week's XP from the language courses, without ranks or medals. Children under 16 never appear and never see it.",
+          "text": "Voluntary and only for learners aged 16 and over who have agreed themselves: first name with initial and this week’s XP from the language courses, without ranks or medals. Children under 16 never appear and never see it.",
           "an": "on",
           "aus": "off",
           "einschalten": "Turn leaderboard on",
@@ -972,7 +975,7 @@
         "stand": {
           "titel": "This week",
           "text": "Figures only from learners whose “Learning app” consent applies, and only from the courses assigned to this group. Week from {von} to {bis}.",
-          "tabelle": "Learners' progress this week",
+          "tabelle": "Learners’ progress this week",
           "name": "Name",
           "lerntage": "Learning days",
           "lektionen": "Lessons",

@@ -408,7 +408,7 @@
         "widerrufenAm": "{datum} tarihinde geri alındı",
         "zugangWarnung": "Geri aldığınızda çocuğunuzun erişimi hemen silinir. Devam durumu ve ilerleme kayıtları kalır.",
         "zugangBestaetigen": "Çocuğumun erişiminin silineceğini anlıyorum.",
-        "datenschutz": "Ayrıntılar gizlilik politikasında",
+        "datenschutz": "Ayrıntılar gizlilik bildiriminde",
         "ok": {
           "erteilt": "Onay verildi.",
           "widerrufen": "Onay geri alındı. Bu, hemen geçerlidir."
@@ -422,8 +422,8 @@
         },
         "zugangTitel": "Çocuğunuzun erişimi",
         "zugangText": "Kendi erişimiyle çocuğunuz öğrenme yolunu, grubunu ve – sizin onayınızla – grup sohbetini görür. E-posta adresi olmadan bir kullanıcı adıyla giriş yapar ve en fazla 12 saat oturumu açık kalır.",
-        "zugangErst": "Kendi erişimi için önce „Çocuğunuz için kendi erişimi“ onayınız gerekiyor.",
-        "eigenesKonto": "Çocuğunuzun kendi e-posta adresiyle kendi hesabı var. Şifresini ve girişini kendisi yönetir – „Çocuğunuz için kendi erişimi“ onayı bu hesap için geçerli değildir.",
+        "zugangErst": "Kendi erişimi için önce “Çocuğunuz için kendi erişimi” onayınız gerekiyor.",
+        "eigenesKonto": "Çocuğunuzun kendi e-posta adresiyle kendi hesabı var. Şifresini ve girişini kendisi yönetir – “Çocuğunuz için kendi erişimi” onayı bu hesap için geçerli değildir.",
         "zugang": {
           "benutzername": "Kullanıcı adı",
           "benutzernameHilfe": "4 ile 32 karakter arası: küçük harf, rakam, nokta veya alt çizgi. Lütfen tam adı kullanmayın.",
@@ -446,7 +446,7 @@
             "passwort": "Şifre en az 12 karakter olmalı.",
             "keinElternteil": "Bu çocuk için erişim oluşturamazsınız.",
             "unbestaetigt": "Bu çocukla bağlantınız henüz onaylanmadı. Lütfen cemaate başvurun.",
-            "keineEinwilligung": "Lütfen önce „Çocuğunuz için kendi erişimi“ onayını verin.",
+            "keineEinwilligung": "Lütfen önce “Çocuğunuz için kendi erişimi” onayını verin.",
             "bereitsKonto": "Çocuğunuzun zaten bir erişimi var.",
             "keinZugang": "Çocuğunuzun henüz erişimi yok.",
             "zuViele": "Çok fazla deneme. Lütfen birkaç dakika bekleyin.",
@@ -489,22 +489,22 @@
         "fortschrittJetzt": "Şu anki seviye",
         "wortlautUndWiderruf": "Onay metni ve geri alma",
         "lernapp": {
-          "titel": "Öğrenme Uygulaması: öğrenme haftası",
-          "text": "Bu haftanın XP'leri, dersleri ve öğrenme günleri – tek tek sonuçlar ve başkalarıyla karşılaştırma olmadan.",
-          "tabelle": "Öğrenme Uygulamasında öğrenme haftası",
+          "titel": "Öğrenme uygulaması: öğrenme haftası",
+          "text": "Bu haftanın XP’leri, dersleri ve öğrenme günleri – tek tek sonuçlar ve başkalarıyla karşılaştırma olmadan.",
+          "tabelle": "Öğrenme uygulamasında öğrenme haftası",
           "tag": "Gün",
           "xp": "XP",
           "lektionen": "Dersler",
           "pause": "Ara günü",
           "summe": "Bu hafta: {xp} XP, {lektionen} ders, {lerntage} öğrenme günü",
-          "keinKonto": "Çocuğunuzun henüz kendi erişimi yok. Öğrenme Uygulaması hesapsız da çalışır; öğrenme durumu o zaman cihazda kalır.",
-          "einwilligung": "„Öğrenme Uygulaması“ onayınız geçerli olduğunda ve çocuğunuzun uygulaması kendi erişimiyle eşitlendiğinde öğrenme haftası burada görünür.",
+          "keinKonto": "Çocuğunuzun henüz kendi erişimi yok. Öğrenme uygulaması hesapsız da çalışır; öğrenme durumu o zaman cihazda kalır.",
+          "einwilligung": "“Öğrenme uygulaması” onayınız geçerli olduğunda ve çocuğunuzun uygulaması kendi erişimiyle eşitlendiğinde öğrenme haftası burada görünür.",
           "selbst": "Çocuğunuz 16 yaşında ve artık öğrenme verilerine kendisi karar veriyor."
         }
       },
       "familie": {
-        "titel": "Öğrenme Uygulamasında ailenin başarı listesi",
-        "text": "İsteğe bağlı: Yalnızca kendisi onay vermiş 16 yaş ve üzeri aile üyeleri görünür – ad, soyadın baş harfi ve bu haftanın XP'leriyle. 16 yaş altındaki çocuklar asla görünmez ve listeyi görmez.",
+        "titel": "Öğrenme uygulamasında ailenin başarı listesi",
+        "text": "İsteğe bağlı: Yalnızca kendisi onay vermiş 16 yaş ve üzeri aile üyeleri görünür – ad, soyadın baş harfi ve bu haftanın XP’leriyle. 16 yaş altındaki çocuklar asla görünmez ve listeyi görmez.",
         "an": "açık",
         "aus": "kapalı",
         "einschalten": "Başarı listesini aç",
@@ -519,7 +519,7 @@
       "titel": "Öğrenme yolum",
       "kursart": {
         "elifbe": "Elifba",
-        "kuran": "Kur'an",
+        "kuran": "Kur’an",
         "tecvid": "Tecvid",
         "ilmihal": "İlmihal",
         "hifz": "Hıfz"
@@ -573,17 +573,17 @@
         }
       },
       "lernapp": {
-        "titel": "Öğrenme Uygulamasındaki görevler",
+        "titel": "Öğrenme uygulamasındaki görevler",
         "text": "Öğretmeninin sana verdikleri.",
         "ganze": "Ünitenin tamamı",
         "lektion": "Ders {nr}",
         "faellig": "son gün {datum}",
         "erledigt": "tamamlandı",
         "offen": "açık",
-        "oeffnen": "Öğrenme Uygulamasında aç",
-        "oeffnenAria": "Öğrenme Uygulamasında aç: {titel}",
-        "gruppe": "Öğrenme Uygulamasında grubunla ilgili her şey",
-        "hinweis": "Öğrenme Uygulaması hesabınla eşitlendiğinde tamamlananlar kaydedilir."
+        "oeffnen": "Öğrenme uygulamasında aç",
+        "oeffnenAria": "Öğrenme uygulamasında aç: {titel}",
+        "gruppe": "Öğrenme uygulamasında grubunla ilgili her şey",
+        "hinweis": "Öğrenme uygulaması hesabınla eşitlendiğinde tamamlananlar kaydedilir."
       }
     }
   },
@@ -594,10 +594,10 @@
         "kind": "Child"
       },
       "titel": "My children",
-      "untertitel": "Your children's lessons, attendance and progress.",
+      "untertitel": "Your children’s lessons, attendance and progress.",
       "leer": {
         "titel": "No child linked yet",
-        "text": "As soon as the education department has accepted your child's registration, your child will appear here."
+        "text": "As soon as the education department has accepted your child’s registration, your child will appear here."
       },
       "karte": {
         "naechster": "Next lesson",
@@ -700,8 +700,8 @@
         "durchSie": "by you",
         "durchAndere": "by the other person with parental responsibility",
         "widerrufenAm": "Withdrawn on {datum}",
-        "zugangWarnung": "Withdrawing deletes your child's access immediately. Attendance and progress are kept.",
-        "zugangBestaetigen": "I understand that my child's access will be deleted.",
+        "zugangWarnung": "Withdrawing deletes your child’s access immediately. Attendance and progress are kept.",
+        "zugangBestaetigen": "I understand that my child’s access will be deleted.",
         "datenschutz": "More in the privacy policy",
         "ok": {
           "erteilt": "The consent has been given.",
@@ -709,7 +709,7 @@
         },
         "fehler": {
           "einvernehmen": "Please confirm that you have parental responsibility and are acting in agreement.",
-          "bestaetigen": "Please confirm that your child's access will be deleted.",
+          "bestaetigen": "Please confirm that your child’s access will be deleted.",
           "sorgerecht": "You are not registered as having parental responsibility for this child. Please contact the education department.",
           "allgemein": "That did not work. Please try again.",
           "unbestaetigt": "Your link to this child has not been confirmed yet. Only then can you give consent for the learning app."
@@ -727,7 +727,7 @@
           "anlegen": "Create access",
           "neuesPasswort": "New password",
           "zuruecksetzenTitel": "Password forgotten?",
-          "zuruecksetzenText": "Set a new password. All of your child's sign-ins will then end.",
+          "zuruecksetzenText": "Set a new password. All of your child’s sign-ins will then end.",
           "zuruecksetzen": "Set new password",
           "gesperrt": "This access is locked. Please contact the education department.",
           "angelegt": "The access has been created.",
@@ -758,10 +758,10 @@
           "passwortLeer": "(write it on the card)",
           "drucken": "Print access card"
         },
-        "chatTitel": "Parents' channel",
-        "chatText": "In the parents' channel you write with the teachers and the other parents of the group.",
-        "chatOeffnen": "Open parents' channel",
-        "chatOeffnenAria": "Open parents' channel: {gruppe}",
+        "chatTitel": "Parents’ channel",
+        "chatText": "In the parents’ channel you write with the teachers and the other parents of the group.",
+        "chatOeffnen": "Open parents’ channel",
+        "chatOeffnenAria": "Open parents’ channel: {gruppe}",
         "gruppeOeffnen": "View group",
         "gruppeOeffnenAria": "View group: {gruppe}",
         "sechzehn": {
@@ -778,13 +778,13 @@
           "fortschritt": "Progress",
           "einwilligungen": "Consents",
           "zugang": "Access",
-          "kanal": "Parents' channel"
+          "kanal": "Parents’ channel"
         },
         "fortschrittJetzt": "Current level",
         "wortlautUndWiderruf": "Wording and withdrawal",
         "lernapp": {
           "titel": "Learning app: learning week",
-          "text": "This week's XP, lessons and learning days – without individual results and without comparison with others.",
+          "text": "This week’s XP, lessons and learning days – without individual results and without comparison with others.",
           "tabelle": "Learning week in the learning app",
           "tag": "Day",
           "xp": "XP",
@@ -792,13 +792,13 @@
           "pause": "Rest day",
           "summe": "This week: {xp} XP, {lektionen} lessons, {lerntage} learning days",
           "keinKonto": "Your child does not have their own access yet. The learning app also works without an account; progress then stays on the device.",
-          "einwilligung": "The learning week appears here once your “Learning app” consent applies and your child's app syncs with their access.",
+          "einwilligung": "The learning week appears here once your “Learning app” consent applies and your child’s app syncs with their access.",
           "selbst": "Your child is 16 and now decides about their learning data themselves."
         }
       },
       "familie": {
         "titel": "Family leaderboard in the learning app",
-        "text": "Voluntary: only family members aged 16 and over who have agreed themselves appear – with first name, initial and this week's XP. Children under 16 never appear and never see it.",
+        "text": "Voluntary: only family members aged 16 and over who have agreed themselves appear – with first name, initial and this week’s XP. Children under 16 never appear and never see it.",
         "an": "on",
         "aus": "off",
         "einschalten": "Turn leaderboard on",
@@ -814,7 +814,7 @@
       "kursart": {
         "elifbe": "Elifba",
         "kuran": "Quran",
-        "tecvid": "Tajwid",
+        "tecvid": "Tajweed",
         "ilmihal": "Ilmihal",
         "hifz": "Hifz"
       },

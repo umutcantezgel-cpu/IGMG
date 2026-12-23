@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
+import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { verschluessele } from '@/lib/krypto';
 import { darfInGruppe, type GruppenKontext } from '@/lib/rechte/gruppen';
@@ -38,6 +39,8 @@ export type TerminKurz = {
   id: string;
   gruppeId: string;
   gruppe: string;
+  /** Name der Gruppe in allen gepflegten Sprachen (Anzeige in der Seitensprache) */
+  name: Mehrsprachig;
   datum: string;
   beginn: string | null;
   ende: string | null;

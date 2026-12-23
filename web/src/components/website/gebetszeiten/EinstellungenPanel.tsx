@@ -55,10 +55,13 @@ export async function EinstellungenPanel({
   quellenzeile,
 }: EinstellungenPanelProps) {
   const t = await getTranslations('gebetszeitenEinstellungen');
+  // Türkisch mit Dezimalkomma wie die Koordinaten der Kaaba (gebetszeitenQibla); de und en wie im Bestand mit Punkt
+  const grad = (wert: number) =>
+    new Intl.NumberFormat(sprache === 'tr' ? 'tr' : 'en', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(Math.abs(wert));
   const koordinatenText = t('koordinaten', {
-    breite: Math.abs(breite).toFixed(4),
+    breite: grad(breite),
     breitenRichtung: breite >= 0 ? t('richtung_nord') : t('richtung_sued'),
-    laenge: Math.abs(laenge).toFixed(4),
+    laenge: grad(laenge),
     laengenRichtung: laenge >= 0 ? t('richtung_ost') : t('richtung_west'),
   });
 

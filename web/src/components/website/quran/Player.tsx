@@ -4,7 +4,7 @@ import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import type { ZeitenDaten } from '@/server/queries/quran';
 import { ladeZeitenJson } from './daten';
-import { adresse, fuelle, type LeserRezitation, type LeserTexte } from './leser-typen';
+import { adresse, fuelle, type LeserRezitation, type LeserTexte, seitenSprache } from './leser-typen';
 
 type Stelle = { sure: number; vers: number; li: HTMLElement };
 const WIEDERHOLUNG = [1, 3, 5, 0] as const; // 0 = endlos
@@ -273,7 +273,7 @@ export default function Player({
           <select value={tempo} onChange={(e) => setTempo(Number(e.target.value))} className={feld}>
             {TEMPO.map((n) => (
               <option key={n} value={n}>
-                {`${n.toLocaleString()}×`}
+                {`${n.toLocaleString(seitenSprache())}×`}
               </option>
             ))}
           </select>

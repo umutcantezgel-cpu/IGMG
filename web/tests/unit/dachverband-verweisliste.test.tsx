@@ -41,7 +41,7 @@ describe('Verweisliste', () => {
     const html = await zeige({ eintraege: ['reisen'], mitBeschreibung: false });
     expect(html).toContain('href="https://www.igmgreisen.com/de/"');
     expect(html).toContain('hrefLang="de"');
-    expect(html).toContain('>(in German)</span>');
+    expect(html).toMatch(/>\(in German\)<svg|>\(in German\)<\/span>/);
     expect(html).toContain('aria-label="IGMG Hajj and Umrah travel (in German): external site"');
     expect(html).not.toMatch(/<p[ >]/);
   });

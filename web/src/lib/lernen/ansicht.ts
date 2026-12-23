@@ -45,7 +45,10 @@ export function datumText(datum: string, sprache: string, art: 'kurz' | 'lang' |
       ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }
       : art === 'tag'
         ? { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }
-        : { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' };
+        : sprache === 'tr'
+          ? // Türkisch mit Monatsnamen („17 Eki Cmt“) statt „17/10 Cmt“
+            { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }
+          : { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' };
   return new Intl.DateTimeFormat(localeFuer(sprache), optionen).format(d);
 }
 

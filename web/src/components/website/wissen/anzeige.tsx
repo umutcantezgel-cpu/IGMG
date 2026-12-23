@@ -7,6 +7,12 @@ import type { WissenInhalt } from './inhalt';
 import type { Anzeige, ArtikelAnzeige, ExpertenAnzeige, VideoAnzeige } from './typen';
 import { VideoLink } from './VideoLink';
 
+/** Dauer aus den Daten („5 min“) mit der Abkürzung der Sprache (tr „5 dk.“); jede andere Angabe bleibt wörtlich. */
+function minuten(dauer: string, sprache: Sprache): string {
+  const zahl = sprache === 'de' ? undefined : /^(\d+) min$/.exec(dauer)?.[1];
+  return zahl ? new Intl.NumberFormat(sprache, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(Number(zahl)) : dauer;
+}
+
 /**
  * Artikel, Videos und Experten des Seiteninhalts „wissen“ für die Inseln der Übersicht und der Themenseiten – ohne
  * Platzhalter der Gemeinde „[…]“ (`src/lib/inhalt/platzhalter.ts`, nichts wird erfunden): Ein Autorenname als Platzhalter
@@ -30,7 +36,7 @@ export function wissenAnzeige(
         thema: a.thema,
         titel: textMitSprache(a.titel, sprache),
         autor: autor ? deutsch(autor) : null,
-        lesezeit: a.lesezeit,
+        lesezeit: minuten(a.lesezeit, sprache),
         datum: a.datum ? datumAnzeige(a.datum, sprache) : '',
         text: a.text ? textMitSprache(a.text, sprache) : null,
       };

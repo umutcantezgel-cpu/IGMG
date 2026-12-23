@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { Titeltext } from '../Titeltext';
 
 /**
  * Kopf der Formularseiten (Musterkatalog 11, „Zeile“): Titel und ein Satz auf der Farbe des Seitenkopfs, ohne Himmel und
@@ -31,8 +32,10 @@ export function FormularKopf({
             {oben ? <div className="max-md:order-first max-md:w-full">{oben}</div> : null}
           </div>
         ) : null}
-        <div className={cn('flex flex-col gap-3 pt-1', zierde && 'md:min-h-44 md:pr-72 lg:pr-88')}>
-          <h1 className="text-display-1 font-bold text-balance">{titel}</h1>
+        <div className={cn('flex flex-col gap-3 pt-1', /[ÖÜĞİ]/.test(titel) && 'md:pt-3', zierde && 'md:min-h-44 md:pr-72 lg:pr-88')}>
+          <h1 className="text-display-1 font-bold text-balance">
+            <Titeltext>{titel}</Titeltext>
+          </h1>
           {untertitel ? <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p> : null}
           {weiter ? <div className="pt-3">{weiter}</div> : null}
         </div>

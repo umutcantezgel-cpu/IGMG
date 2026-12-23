@@ -2,6 +2,7 @@ import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Ranke } from '@/components/website/ornament/Ranke';
 import { MitPlatzhaltern } from '@/components/website/Platzhalter';
+import { Titeltext } from '@/components/website/Titeltext';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { type Sprache, waehle } from '@/lib/i18n/inhalt';
 import type { Baustein } from '@/lib/validierung/seiteninhalte/impressum';
@@ -75,7 +76,7 @@ export function Abschnitt({ id, titel, children }: { id: string; titel: string; 
       className="flex scroll-mt-28 flex-col gap-6 border-t-2 border-tinte pt-6 text-20 leading-einleitung md:pt-8"
     >
       <h2 id={`${id}-titel`} className="text-display-2 font-bold text-balance">
-        {titel}
+        <Titeltext>{titel}</Titeltext>
       </h2>
       {children}
     </section>

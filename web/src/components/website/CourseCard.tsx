@@ -114,7 +114,8 @@ export async function CourseCard({
         </span>
         <Text feld={kurs.titel} sprache={sprache} als="h3" className="text-display-2 text-balance" />
         {kurs.zielgruppe ? (
-          <dl>
+          // Unter dem Lesezeichen ist die ganze Breite frei, damit „(6-16 …)“ nicht am Strich umbricht
+          <dl className="max-lg:-mr-14">
             <dt className="sr-only">{t('zielgruppe')}</dt>
             <dd className="font-display text-24 leading-tight font-bold text-pretty text-tuerkis">
               <Text feld={kurs.zielgruppe} sprache={sprache} />

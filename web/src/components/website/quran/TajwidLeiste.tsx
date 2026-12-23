@@ -6,7 +6,7 @@ import { Fragment, useEffect, useEffectEvent, useId, useRef, useState, type Reac
 import { abschnitte } from '@/lib/quran/tajwid';
 import type { WortDaten } from '@/server/queries/quran';
 import { ladeWoerter } from './daten';
-import { adresse, fuelle, type LeserTexte } from './leser-typen';
+import { adresse, fuelle, type LeserTexte, regelName } from './leser-typen';
 import type { WortZiel } from './QuranLeser';
 
 /** Farbfeld einer Tajwid-Familie: vier geschützte Leerzeichen, die Familienklasse zeichnet Farbe und Muster. */
@@ -169,7 +169,7 @@ export default function TajwidLeiste({
   }, [daten, schluessel, wort]);
 
   const regel = daten?.regeln.find((r) => r.schluessel === schluessel);
-  const name = regel ? (regel.name[sprache as 'de'] ?? regel.name.de) : '';
+  const { name, lang } = regel ? regelName(texte, regel, sprache) : { name: '', lang: undefined };
   const kurz = regel?.kurz ? (regel.kurz[sprache as 'de'] ?? regel.kurz.de) : null;
   const erklaerung = regel?.erklaerung ? (regel.erklaerung[sprache as 'de'] ?? regel.erklaerung.de) : null;
   const beispiel = abschnitte(wort.el.textContent ?? '', segmente, versatz);
@@ -181,7 +181,7 @@ export default function TajwidLeiste({
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <span className="text-18 font-bold text-kobalt">{l.kennung}</span>
-            <h2 id={titelId} lang={regel && !regel.name[sprache as 'de'] ? 'de' : undefined} className="text-30">
+            <h2 id={titelId} lang={lang} className="text-30">
               {name || '…'}
             </h2>
           </div>

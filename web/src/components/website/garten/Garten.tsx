@@ -105,7 +105,12 @@ export function Beettitel({ children, id, klein }: { children: ReactNode; id: st
   return (
     <h2
       id={id}
-      className={klassen('pb-4 font-bold', klein ? 'text-24' : 'font-display text-48 leading-none tracking-titel lg:text-30 2xl:text-36')}
+      className={klassen(
+        'pb-4 font-bold',
+        klein ? 'text-24' : 'font-display leading-none tracking-titel lg:text-30 2xl:text-36',
+        // Ein langes Wort (tr „Organizasyonlar“) ragte am Telefon über das Beet hinaus
+        !klein && (typeof children === 'string' && children.length > 14 ? 'text-36 md:text-48' : 'text-48'),
+      )}
     >
       {children}
     </h2>

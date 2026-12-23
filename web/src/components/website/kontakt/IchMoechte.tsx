@@ -42,7 +42,11 @@ export async function IchMoechte({ mitWeg }: { mitWeg: boolean }) {
       <div className="wegweiser relative mx-auto max-w-(--container-inhalt) px-4 pb-24 md:px-8 md:pb-36">
         <span aria-hidden className="wegweiser-pfahl" />
         <span aria-hidden className="wegweiser-stern bg-gold sternform" />
-        <h2 id="kontakt-moechte" className="wegweiser-titel text-display-1 font-bold text-balance">
+        <h2
+          id="kontakt-moechte"
+          // Ein langer Titel (tr, en) bleibt am Rechner links vom Stern
+          className={cn('wegweiser-titel text-display-1 font-bold text-balance', t('titel').length > 14 && 'lg:max-w-[40%] lg:text-48')}
+        >
           {t('titel')}
         </h2>
         <ul className="wegweiser-schilder">

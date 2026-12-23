@@ -84,11 +84,14 @@ export function monatsRaster(monat: string): MonatsRaster {
   return { monat, wochen, hijriMonate };
 }
 
-/** Hidschri-Monat (lang) mit Jahr in der Sprache der Seite, z. B. „Rabiʻ II 1448 AH“ (Intl, Kalender umalqura). */
+/**
+ * Hidschri-Monat (lang) mit Jahr in der Sprache der Seite, z. B. „Rabiʻ II 1448 AH“, türkisch „Recep 1448“ (Intl, Kalender
+ * umalqura). Das türkische „Hicri“ davor entfällt: Es steht schon in der Beschriftung.
+ */
 export function hijriMonatText(datum: string, locale: string): string {
-  return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    utc(datum),
-  );
+  return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(utc(datum))
+    .replace(/^Hicri /, '');
 }
 
 /** Gregorianischer Monat mit Jahr, z. B. „Oktober 2026“. */

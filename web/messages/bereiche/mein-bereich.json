@@ -513,10 +513,10 @@
           "email": "E-posta adresi",
           "benutzername": "Kullanıcı adı",
           "seit": "Hesap tarihi",
-          "kindHinweis": "Adını, anne baban cemaat üzerinden değiştirir.",
+          "kindHinweis": "Adını anne baban cemaat üzerinden değiştirir.",
           "name": "Ad ve soyad",
           "anzeigename": "Görünen ad",
-          "anzeigenameHinweis": "Diğerleri sizi böyle görür, örn. „Ayşe Y.“ – ad ve soyadın ilk harfi.",
+          "anzeigenameHinweis": "Diğerleri sizi böyle görür, örn. “Ayşe Y.” – ad ve soyadın ilk harfi.",
           "sprache": "Dil",
           "spracheHinweis": "E-postaları size bu dilde göndeririz.",
           "speichern": "Profili kaydet",
@@ -607,8 +607,8 @@
           "fertig": "Dosya indirildi."
         },
         "abgaben": {
-          "titel": "Öğrenme Uygulaması yazma gönderileri",
-          "text": "{anzahl, plural, =0 {Kayıtlı yazma gönderisi kalmadı.} one {Bir öğretmene bir metin gönderdiniz.} other {Öğretmenlere # metin gönderdiniz.}} Yazma gönderilerinizi burada istediğiniz zaman kalıcı olarak silebilirsiniz – Öğrenme Uygulaması grupları şu anda kapalı olsa bile. Sonrasında hiçbir öğretmen de onları göremez.",
+          "titel": "Öğrenme uygulaması yazma gönderileri",
+          "text": "{anzahl, plural, =0 {Kayıtlı yazma gönderisi kalmadı.} one {Bir öğretmene bir metin gönderdiniz.} other {Öğretmenlere # metin gönderdiniz.}} Yazma gönderilerinizi burada istediğiniz zaman kalıcı olarak silebilirsiniz – Öğrenme uygulaması grupları şu anda kapalı olsa bile. Sonrasında hiçbir öğretmen de onları göremez.",
           "bestaetigt": "Evet, tüm yazma gönderilerimi geri bildirimleriyle birlikte kalıcı olarak sil.",
           "knopf": "Yazma gönderilerini sil",
           "geloescht": "Yazma gönderileriniz silindi.",
@@ -632,7 +632,7 @@
         "lernapp": {
           "titel": "Öğrenme uygulaması",
           "text": "Onayınızla öğrenme uygulaması öğrenme durumunuzu bu hesapla eşitler. Onay olmadan her şey cihazınızda kalır.",
-          "einwilligungTitel": "„Öğrenme uygulaması“ onayı",
+          "einwilligungTitel": "“Öğrenme uygulaması” onayı",
           "haken": "Metni okudum ve onay veriyorum.",
           "erteilen": "Onay ver",
           "widerrufen": "Geri al",
@@ -642,7 +642,7 @@
           "erteiltAm": "{datum} tarihinde verildi.",
           "widerrufenAm": "{datum} tarihinde geri alındı.",
           "durchEltern": "Aileniz onay verdi. 16. doğum gününüzden itibaren kendiniz karar verirsiniz; ailenizin onayı yalnızca 30 günlük geçiş süresinin sonuna kadar geçerlidir.",
-          "eltern": "16. doğum gününe kadar hesapla öğrenme uygulaması hakkında aileniz karar verir – „Hesabım“ bölümünde „Çocuklarım“ altında.",
+          "eltern": "16. doğum gününe kadar hesapla öğrenme uygulaması hakkında aileniz karar verir – “Hesabım” bölümünde “Çocuklarım” altında.",
           "elternGilt": "Aileniz onay verdi.",
           "bestenliste": {
             "titel": "Sıralama listesi",
@@ -675,8 +675,8 @@
           "einleitungKind": "Cihazının seni hangi konularda bilgilendireceğini seç. Bildirimlerde isim ve mesaj bulunmaz.",
           "knopf": "Bildirimleri ayarla",
           "nichtEingerichtet": "Cihaza bildirimler bu sitede henüz kurulmadı. Yine de hiçbir şeyi kaçırmazsınız: Yenilikleri burada, Hesabım alanında görürsünüz.",
-          "ios": "iPhone ve iPad için ipucu: Bildirimler ancak sayfayı „Paylaş“ → „Ana Ekrana Ekle“ ile ekleyip yeni simgeden açtığınızda çalışır.",
-          "iosKind": "iPhone ve iPad için ipucu: Bildirimler ancak sayfayı „Paylaş“ → „Ana Ekrana Ekle“ ile ekleyip yeni simgeden açtığında çalışır."
+          "ios": "iPhone ve iPad için ipucu: Bildirimler ancak sayfayı “Paylaş” → “Ana Ekrana Ekle” ile ekleyip yeni simgeden açtığınızda çalışır.",
+          "iosKind": "iPhone ve iPad için ipucu: Bildirimler ancak sayfayı “Paylaş” → “Ana Ekrana Ekle” ile ekleyip yeni simgeden açtığında çalışır."
         },
         "rueckfall": {
           "titel": "Bildirim gelmezse",
@@ -685,8 +685,8 @@
         },
         "kindOhneFreigabe": {
           "titel": "Henüz açılmadı",
-          "text": "Annen veya baban izin verdiğinde bildirimleri açabilirsin. Bunu kendi alanlarında „Çocuklarım“ bölümünden yapabilirler.",
-          "textSelbst": "16 yaşından itibaren kendin karar veriyorsun: Başlangıç sayfanda „Onaylarım“ bölümünden bildirimlere onay ver.",
+          "text": "Annen veya baban izin verdiğinde bildirimleri açabilirsin. Bunu kendi alanlarında “Çocuklarım” bölümünden yapabilirler.",
+          "textSelbst": "16 yaşından itibaren kendin karar veriyorsun: Başlangıç sayfanda “Onaylarım” bölümünden bildirimlere onay ver.",
           "link": "Onaylarıma git"
         },
         "newsletter": {
@@ -695,7 +695,7 @@
         },
         "zusammenfassung": {
           "titel": "E-posta ile özet",
-          "text": "Yeni bir şey olduğunda günde bir kez kısa bir e-posta – cihaza bildirim olmadan da. E-posta yalnızca alanı ve sayıyı belirtir, örneğin „2 grubunuzda yeni mesajlar var“: isim, başlık veya içerik yoktur.",
+          "text": "Yeni bir şey olduğunda günde bir kez kısa bir e-posta – cihaza bildirim olmadan da. E-posta yalnızca alanı ve sayıyı belirtir, örneğin “2 grubunuzda yeni mesajlar var”: isim, başlık veya içerik yoktur.",
           "legende": "E-posta ile özet (günlük, içeriksiz)",
           "themen": {
             "ankuendigung": "Camiden önemli duyurular",
@@ -712,7 +712,7 @@
           },
           "nichtMoeglich": {
             "adresse": "E-posta ile özet yalnızca onaylanmış bir e-posta adresiyle mümkündür. Hesabınızın onaylanmış bir adresi yok.",
-            "einwilligung": "E-posta ile özet, bildirimlere onay verdikten sonra mümkündür (Genel bakış, „Onaylarım“)."
+            "einwilligung": "E-posta ile özet, bildirimlere onay verdikten sonra mümkündür (Genel bakış, “Onaylarım”)."
           }
         },
         "imBrowser": {

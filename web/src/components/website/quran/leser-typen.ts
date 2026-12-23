@@ -10,6 +10,7 @@ type Seite = (typeof quran)['de']['quranSeite'];
 export type LeserTexte = {
   leser: Seite['leser'];
   familien: Seite['familien'];
+  regelnamen: Record<string, string>;
   muster: Seite['muster'];
   wortkarte: Seite['wortkarte'];
   tajwidLeiste: Seite['tajwidLeiste'];
@@ -69,6 +70,18 @@ export function adresse(muster: string, werte: { s?: number; a?: string; r?: str
     .replace('__a__', encodeURIComponent(werte.a ?? ''))
     .replace('__r__', encodeURIComponent(werte.r ?? ''));
 }
+
+/** Name einer Tajwid-Regel: eigener Name der Lehrkraft, sonst der Fachbegriff in der Sprache der Seite, sonst deutsch. */
+export function regelName(texte: LeserTexte, regel: { schluessel: string; name: Record<string, string | undefined> }, sprache: string) {
+  const name = regel.name[sprache] || texte.regelnamen[regel.schluessel];
+  return { name: name || regel.name.de || '', lang: name ? undefined : 'de' };
+}
+
+/** Zahlen und Daten in der Sprache der Seite statt des Geräts (nur im Browser aufrufen). */
+export const seitenSprache = (): string => {
+  const s = document.documentElement.lang;
+  return s === 'en' ? 'en-GB' : s === 'tr' ? 'tr-TR' : 'de-DE';
+};
 
 /** Gespeicherten JSON-Wert lesen; ohne Speicher (privates Fenster, gesperrt) null. */
 export function lies<T>(schluessel: string): T | null {

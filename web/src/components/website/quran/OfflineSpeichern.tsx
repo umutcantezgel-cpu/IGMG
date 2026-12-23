@@ -2,11 +2,11 @@
 
 import { CircleCheck, Download, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { fuelle, type LeserPfade, type LeserRezitation, type LeserTexte } from './leser-typen';
+import { fuelle, type LeserPfade, type LeserRezitation, type LeserTexte, seitenSprache } from './leser-typen';
 import { entferne, type Fortschritt, liesVerzeichnis, offlineMoeglich, type OfflineEintrag, sammleAdressen, speichere } from './offline';
 
 const UMFANG = 2 * Math.PI * 20;
-const mb = (bytes: number) => (bytes / 1e6).toLocaleString(undefined, { maximumFractionDigits: bytes < 1e7 ? 1 : 0 });
+const mb = (bytes: number) => (bytes / 1e6).toLocaleString(seitenSprache(), { maximumFractionDigits: bytes < 1e7 ? 1 : 0 });
 
 /** B-27: Ring nach echten Bytes (oder Dateien, wenn die Größe offen ist); reduziert ohne Übergang. */
 function Ring({ anteil, beschriftung }: { anteil: number; beschriftung: string }) {
@@ -126,7 +126,9 @@ export default function OfflineSpeichern({
       ) : eintrag ? (
         <div className="flex flex-wrap items-center gap-3">
           <CircleCheck aria-hidden className="size-6 shrink-0 text-gruen-700" />
-          <span>{fuelle(texte.gespeichert, { datum: new Date(eintrag.zeit).toLocaleDateString(), mb: mb(eintrag.bytes) })}</span>
+          <span>
+            {fuelle(texte.gespeichert, { datum: new Date(eintrag.zeit).toLocaleDateString(seitenSprache()), mb: mb(eintrag.bytes) })}
+          </span>
           <button type="button" onClick={() => void weg()} className={`${knopf} border-tinte bg-weiss text-tinte hover:border-fehler`}>
             <Trash2 aria-hidden className="size-5" />
             {texte.entfernen}

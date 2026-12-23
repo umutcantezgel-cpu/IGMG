@@ -117,8 +117,6 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
       gemeldet: gemeldeteTage.has(x.datum),
     }));
   const zaehlung = anwesenheitsZaehlung(uebersicht.anwesenheit.map((a) => a.status));
-  const datumZeit = (d: string, b: string | null, e: string | null) =>
-    [datumText(d, sprache, 'tag'), zeitspanne(b, e)].filter(Boolean).join(', ');
   const kinderkontoAktiv = einwilligungen.find((e) => e.art === 'kinderkonto')?.aktiv ?? false;
   const datumLang = new Intl.DateTimeFormat(localeFuer(sprache), { dateStyle: 'long', timeZone: 'Europe/Berlin' });
   const rueckmeldungArt = typeof sp.art === 'string' ? sp.art : null;
@@ -269,7 +267,14 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                 <ul className="flex flex-col gap-0.5 text-16">
                   {danach.map((x) => (
                     <li key={x.id} className={cn('tabular-nums', x.ausgefallen && 'text-gruen-100 line-through')}>
-                      {datumZeit(x.datum, x.beginn, x.ende)}
+                      {datumText(x.datum, sprache, 'tag')}
+                      {/* Die Zeitspanne bricht nicht am Strich um */}
+                      {x.beginn ? (
+                        <>
+                          {', '}
+                          <span className="whitespace-nowrap">{zeitspanne(x.beginn, x.ende)}</span>
+                        </>
+                      ) : null}
                       {x.ausgefallen ? <span className="ms-2 no-underline">({t('ausgefallen')})</span> : null}
                     </li>
                   ))}

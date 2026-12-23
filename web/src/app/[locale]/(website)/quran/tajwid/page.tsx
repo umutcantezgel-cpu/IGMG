@@ -79,7 +79,8 @@ export default async function TajwidSeite() {
                 </div>
                 <ul className="flex flex-col border-t-2 border-tinte">
                   {inFamilie.map((r) => {
-                    const name = r.name[sprache] ?? r.name.de;
+                    const begriff = r.name[sprache] || (t.has(`regelnamen.${r.schluessel}`) ? t(`regelnamen.${r.schluessel}`) : null);
+                    const name = begriff ?? r.name.de;
                     const kurz = r.kurz ? (r.kurz[sprache] ?? r.kurz.de) : null;
                     const erklaerung = r.erklaerung ? (r.erklaerung[sprache] ?? r.erklaerung.de) : null;
                     const b = beispielJe.get(r.schluessel);
@@ -89,7 +90,7 @@ export default async function TajwidSeite() {
                         id={`regel-${r.schluessel}`}
                         className="flex scroll-mt-8 flex-col gap-4 border-b border-linie py-8 md:py-10"
                       >
-                        <h3 lang={r.name[sprache] ? undefined : 'de'} className="text-24 font-bold md:text-30">
+                        <h3 lang={begriff ? undefined : 'de'} className="text-24 font-bold md:text-30">
                           {name}
                         </h3>
                         {kurz || erklaerung ? (

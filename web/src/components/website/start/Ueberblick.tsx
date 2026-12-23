@@ -35,6 +35,7 @@ type Feld = {
 export async function Ueberblick({ sprache }: { sprache: Locale }) {
   const [t, lernApp] = await Promise.all([getTranslations('start.ueberblick'), funktionAn('lernapp')]);
   const ziel = (z: Ziel) => pfadFuer(z, sprache);
+  const langerTitel = (schluessel: string) => t(`${schluessel}.titel`).length > 16;
   const felder: Feld[] = [
     {
       schluessel: 'quran',
@@ -128,7 +129,13 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                     {wort}
                   </span>
                 ) : neu ? (
-                  <span className="rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss max-md:absolute max-md:top-3.5 max-md:right-17">
+                  <span
+                    className={cn(
+                      'rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss',
+                      // Neben einem langen Titel (tr „Öğrenme uygulaması“) ist im Streifen kein Platz: Dann steht das Schild unten
+                      langerTitel(schluessel) ? 'max-md:mr-auto' : 'max-md:absolute max-md:top-3.5 max-md:right-17',
+                    )}
+                  >
                     {t('neu')}
                   </span>
                 ) : (
@@ -150,7 +157,8 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                   className={cn(
                     'leading-none font-bold wrap-break-word hyphens-auto',
                     schluessel === 'quran' ? 'md:text-display-1' : 'md:text-[clamp(1.75rem,2.9vw,3.25rem)]',
-                    'max-md:flex max-md:min-h-14 max-md:items-center max-md:text-30',
+                    'max-md:flex max-md:min-h-14 max-md:items-center max-md:pr-14',
+                    langerTitel(schluessel) ? 'max-md:text-24' : 'max-md:text-30',
                   )}
                 >
                   <NextLink

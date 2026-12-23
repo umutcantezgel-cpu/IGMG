@@ -11,6 +11,7 @@
       "keine": "Keine Treffer für „{begriff}“. Versuchen Sie ein anderes oder kürzeres Wort.",
       "gruppe": "{anzahl, plural, one {# Treffer} other {# Treffer}}",
       "kopfLink": "Suche",
+      "direkt": "Direkt dorthin",
       "art": {
         "nachricht": "Neuigkeit",
         "veranstaltung": "Veranstaltung",
@@ -43,11 +44,12 @@
       "feld": "Arama terimi",
       "absenden": "Ara",
       "hinweis": "En az iki karakter. Tırnak içindeki kelimeler kelime grubu olarak aranır.",
-      "ergebnisse": "„{begriff}“ için {anzahl, plural, one {# sonuç} other {# sonuç}}",
+      "ergebnisse": "“{begriff}” için {anzahl, plural, one {# sonuç} other {# sonuç}}",
       "leer": "Lütfen yukarıya bir arama terimi girin.",
-      "keine": "„{begriff}“ için sonuç bulunamadı. Başka veya daha kısa bir kelime deneyin.",
+      "keine": "“{begriff}” için sonuç bulunamadı. Başka veya daha kısa bir kelime deneyin.",
       "gruppe": "{anzahl, plural, one {# sonuç} other {# sonuç}}",
       "kopfLink": "Arama",
+      "direkt": "Doğrudan git",
       "art": {
         "nachricht": "Haber",
         "veranstaltung": "Etkinlik",
@@ -63,8 +65,8 @@
       },
       "statisch": {
         "hinweis": "Şu anda sayfaların, surelerin, hadis kitaplarının, İslami bilgi konularının, haberlerin ve etkinliklerin başlıkları aranır. Tam metin araması, cemaatin veri tabanı bağlandığında eklenecektir.",
-        "keine": "„{begriff}“ hiçbir başlıkta geçmiyor. Tam metin araması, cemaatin veri tabanı bağlandığında eklenecektir.",
-        "keineHadith": "„{begriff}“ için burada hadis yok. Hadisleri burada numarasıyla bulabilirsiniz, örneğin „Buhari 1“ ya da „402.2“.",
+        "keine": "“{begriff}” hiçbir başlıkta geçmiyor. Tam metin araması, cemaatin veri tabanı bağlandığında eklenecektir.",
+        "keineHadith": "“{begriff}” için burada hadis yok. Hadisleri burada numarasıyla bulabilirsiniz, örneğin “Buhari 1” ya da “402.2”.",
         "nichtVerfuegbar": "Arama burada henüz kullanılamıyor. Cemaatin veri tabanı bağlandığında eklenecektir."
       },
       "moechte": {
@@ -85,6 +87,7 @@
       "keine": "No results for “{begriff}”. Try a different or shorter word.",
       "gruppe": "{anzahl, plural, one {# result} other {# results}}",
       "kopfLink": "Search",
+      "direkt": "Go straight there",
       "art": {
         "nachricht": "News",
         "veranstaltung": "Event",

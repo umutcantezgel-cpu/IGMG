@@ -7,6 +7,7 @@ import { funktionAn } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 import { baueMenues, type Bereich } from './navigation';
 import { Fliese, type FliesenTon } from './ornament/Fliese';
+import { Titeltext } from './Titeltext';
 
 const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
   moschee: { flaeche: 'bg-gruen-950', ton: 'gruen' },
@@ -48,7 +49,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
           <p className="text-20 font-bold">{t('titel')}</p>
           <p className="font-display text-display-1 font-bold tracking-titel text-balance">
             <NextLink href={ziel.href} className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss">
-              {ziel.label}
+              <Titeltext>{ziel.label}</Titeltext>
             </NextLink>
           </p>
           <p className="flex items-center gap-3 text-20">

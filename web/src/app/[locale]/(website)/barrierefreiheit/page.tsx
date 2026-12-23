@@ -87,7 +87,9 @@ export default async function BarrierefreiheitSeite() {
           <Absatz text={t('feedback.text')} />
           <p className="flex items-center gap-2.5">
             <Mail aria-hidden className="size-5 shrink-0 text-gruen-700" />
-            <MitPlatzhaltern text={t('feedback.email')} />
+            <span>
+              <MitPlatzhaltern text={t('feedback.email')} />
+            </span>
           </p>
           <Link
             href="/kontakt"

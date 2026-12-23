@@ -136,6 +136,26 @@
         "madd": "Madd",
         "stumm": "Nicht gesprochen"
       },
+      "regelnamen": {
+        "ghunnah": "Ghunna",
+        "idghaam_ghunnah": "Idgham mit Ghunna",
+        "idghaam_shafawi": "Idgham schafawi",
+        "ikhfa": "Ikhfa",
+        "ikhfa_shafawi": "Ikhfa schafawi",
+        "iqlab": "Iqlab",
+        "qalqalah": "Qalqala",
+        "madd_2": "Madd (2)",
+        "madd_246": "Madd (2, 4 oder 6)",
+        "madd_6": "Madd (6)",
+        "madd_munfasil": "Madd munfasil",
+        "madd_muttasil": "Madd muttasil",
+        "silent": "Nicht gesprochen",
+        "hamzat_wasl": "Hamzat al-Wasl",
+        "lam_shamsiyyah": "Lam schamsiyya",
+        "idghaam_no_ghunnah": "Idgham ohne Ghunna",
+        "idghaam_mutajanisayn": "Idgham mutadschanisain",
+        "idghaam_mutaqaribayn": "Idgham mutaqaribain"
+      },
       "muster": {
         "ghunna": "Wellenlinie",
         "ikhfa": "gepunktet",
@@ -200,7 +220,7 @@
       "breadcrumb": "Kuran",
       "eyebrow": "İslam",
       "titel": "Kuran",
-      "untertitel": "Kur'an-ı Kerim'i okuyun: Arapça metin, meal, tecvid renkleri ve kelime kartları.",
+      "untertitel": "Kur’an-ı Kerim’i okuyun: Arapça metin, meal, tecvid renkleri ve kelime kartları.",
       "titelSure": "{name} · {nr}. sure · Kuran",
       "titelCuz": "{nr}. cüz · Kuran",
       "titelTajwid": "Tecvid kuralları · Kuran",
@@ -212,11 +232,11 @@
       },
       "quelle": {
         "text": "Arapça metin: {bezeichnung}, lisans CC BY 3.0",
-        "tajwid": "Tecvid işaretleri: quran-tajweed (C. Pfair), CC BY 4.0, Tanzil 1.1'e uyarlandı",
+        "tajwid": "Tecvid işaretleri: quran-tajweed (C. Pfair), CC BY 4.0, Tanzil 1.1’e uyarlandı",
         "uebersetzung": "Meal: {titel} ({uebersetzer}), Tanzil.net üzerinden",
         "link": "Kaynaklar ve lisanslar"
       },
-      "keineSuren": "Kuran metni henüz yüklenmedi.",
+      "keineSuren": "Kur’an metni henüz yüklenmedi.",
       "keineSurenText": "Metin kaynaktan aktarıldığında 114 surenin tamamı burada yer alacak.",
       "uebersicht": {
         "sucheLabel": "Sure ara",
@@ -226,7 +246,7 @@
         "surenTitel": "Bütün sureler",
         "surenText": "Bir sure seçin. Adı Arap harfleriyle ve Latin harfleriyle, ayet sayısı ve indiği yer ile birlikte.",
         "cuzTitel": "Cüz cüz okuyun",
-        "cuzText": "Kur'an otuz cüze ayrılır. Her cüz sure sınırlarını aşar; günlük okuma ve hatim için uygundur.",
+        "cuzText": "Kur’an otuz cüze ayrılır. Her cüz sure sınırlarını aşar; günlük okuma ve hatim için uygundur.",
         "cuzLink": "{nr}. cüz",
         "cuzLabel": "{nr}. cüz, {sure}. surenin {vers}. ayetiyle başlar",
         "cuzListe": "30 cüzün tamamı",
@@ -235,7 +255,7 @@
         "weiterlesenStelle": "{sure}. sure · {vers}. ayet",
         "weiterlesenCuz": "{cuz}. cüz · {sure}. sure · {vers}. ayet",
         "weiterlesenLink": "Devam et",
-        "lesezeichenTitel": "Ayraç",
+        "lesezeichenTitel": "Yer imi",
         "lesezeichenLink": "Ayraca git",
         "weiterlesenLeer": "Okudukça bu cihaz kaldığınız yeri hatırlar. Buradan devam edebilirsiniz.",
         "weiterlesenBeginn": "{name} ile başlayın",
@@ -247,7 +267,7 @@
         "sprungLabel": "Bu sayfanın devamında",
         "nachOben": "Yukarı",
         "bestand": "{suren} sure · {verse} ayet · {cuz} cüz",
-        "skylineText": "Her sütun bir suredir, yüksekliği ayet sayısına göredir. Sıra, basılı Kur'an'da olduğu gibi sağdan sola gider."
+        "skylineText": "Her sütun bir suredir, yüksekliği ayet sayısına göredir. Sıra, basılı Kur’an’da olduğu gibi sağdan sola gider."
       },
       "sure": {
         "blaettern": "Sureler arasında gezinme",
@@ -294,14 +314,14 @@
         "rezitationFolgt": "İmamımızın tilaveti yakında",
         "tastatur": "Ok tuşlarıyla kelimeden kelimeye geçilir, Enter tuşu kelime kartını açar.",
         "vers": "{nr}. ayet",
-        "lesezeichen": "{nr}. ayete ayraç koy",
-        "lesezeichenGesetzt": "{nr}. ayete ayraç kondu"
+        "lesezeichen": "{nr}. ayete yer imi ekle",
+        "lesezeichenGesetzt": "{nr}. ayete yer imi eklendi"
       },
       "wortkarte": {
         "titel": "{vers}. ayetin {pos}. kelimesi",
         "stelle": "{sure}. sure, {vers}. ayet, {pos}. kelime",
-        "vorkommen": "Bu kelime şekli Kur'an'da {anzahl} kez geçer.",
-        "vorkommenEinmal": "Bu kelime şekli Kur'an'da yalnızca burada geçer.",
+        "vorkommen": "Bu kelime şekli Kur’an’da {anzahl} kez geçer.",
+        "vorkommenEinmal": "Bu kelime şekli Kur’an’da yalnızca burada geçer.",
         "bedeutung": "Anlam",
         "wurzel": "Kök",
         "keineBedeutung": "Anlam henüz girilmedi – öğreticilerimiz üzerinde çalışıyor.",
@@ -331,6 +351,26 @@
         "qalqala": "Kalkale",
         "madd": "Med",
         "stumm": "Okunmayan"
+      },
+      "regelnamen": {
+        "ghunnah": "Gunne",
+        "idghaam_ghunnah": "İdgam-ı mea’l-gunne",
+        "idghaam_shafawi": "İdgam-ı şefevî",
+        "ikhfa": "İhfa",
+        "ikhfa_shafawi": "İhfa-i şefevî",
+        "iqlab": "İklab",
+        "qalqalah": "Kalkale",
+        "madd_2": "Med (2)",
+        "madd_246": "Med (2, 4 veya 6)",
+        "madd_6": "Med (6)",
+        "madd_munfasil": "Medd-i munfasıl",
+        "madd_muttasil": "Medd-i muttasıl",
+        "silent": "Okunmayan",
+        "hamzat_wasl": "Hemze-i vasl",
+        "lam_shamsiyyah": "Lâm-ı şemsiyye",
+        "idghaam_no_ghunnah": "İdgam-ı bilâ gunne",
+        "idghaam_mutajanisayn": "İdgam-ı mütecâniseyn",
+        "idghaam_mutaqaribayn": "İdgam-ı mütekâribeyn"
       },
       "muster": {
         "ghunna": "dalgalı çizgi",
@@ -366,7 +406,7 @@
         "legendeTitel": "Renkler ve desenler",
         "legendeText": "Renk tek başına anlam taşımaz: Her grup, harflerin altındaki çizgisinden de tanınır.",
         "regeln": "{anzahl} kural",
-        "beispiel": "Kur'an'daki ilk geçtiği yer",
+        "beispiel": "Kur’an’daki ilk geçtiği yer",
         "zumVers": "Okuyucuda aç: {sure}. sure, {vers}. ayet",
         "keinBeispiel": "Metinde işaretli bir yer yok.",
         "hinweis": "Açıklamalar, öğreticimiz yazıp onayladıktan sonra burada görünür."
@@ -527,6 +567,26 @@
         "qalqala": "Qalqalah",
         "madd": "Madd",
         "stumm": "Silent"
+      },
+      "regelnamen": {
+        "ghunnah": "Ghunnah",
+        "idghaam_ghunnah": "Idgham with ghunnah",
+        "idghaam_shafawi": "Idgham shafawi",
+        "ikhfa": "Ikhfa",
+        "ikhfa_shafawi": "Ikhfa shafawi",
+        "iqlab": "Iqlab",
+        "qalqalah": "Qalqalah",
+        "madd_2": "Madd (2)",
+        "madd_246": "Madd (2, 4 or 6)",
+        "madd_6": "Madd (6)",
+        "madd_munfasil": "Madd munfasil",
+        "madd_muttasil": "Madd muttasil",
+        "silent": "Silent",
+        "hamzat_wasl": "Hamzat al-wasl",
+        "lam_shamsiyyah": "Lam shamsiyyah",
+        "idghaam_no_ghunnah": "Idgham without ghunnah",
+        "idghaam_mutajanisayn": "Idgham mutajanisayn",
+        "idghaam_mutaqaribayn": "Idgham mutaqaribayn"
       },
       "muster": {
         "ghunna": "wavy line",

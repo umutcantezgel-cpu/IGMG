@@ -46,6 +46,8 @@ export function KonzeptHinweis({ texte }: { texte: Texte }) {
         role="alertdialog"
         aria-labelledby="hinweis-titel"
         aria-describedby="hinweis-text"
+        // Grundsprache Deutsch auch auf /tr und /en; die türkischen Teile tragen ihr eigenes lang
+        lang="de"
         className="ohne-auftritt m-auto breite-dialog max-w-dialog overflow-x-clip rounded-lg bg-gruen-950 p-0 text-weiss shadow-s3 backdrop:bg-tinte/70"
       >
         <div className="relative isolate flex flex-col gap-6 p-6 md:p-8">

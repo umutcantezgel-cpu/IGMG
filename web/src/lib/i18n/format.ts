@@ -51,6 +51,21 @@ export function zeitspanne(von: Date, bis: Date | null | undefined, sprache: Spr
   return sprache === 'de' ? `${t} Uhr` : t;
 }
 
+const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+/**
+ * Deutsch gepflegte Öffnungszeit („Samstag: 10:00–13:00 Uhr“) in der Sprache der Seite: Wochentage aus Intl, ohne „Uhr“.
+ * Steht mehr darin als Tage und Zeiten, kommt null zurück (dann gilt der Rückfall auf Deutsch, K-02).
+ */
+export function oeffnungszeit(text: string, sprache: Sprache): string | null {
+  if (sprache === 'de') return text;
+  const ohneUhr = text.replace(/\s*\bUhr\b/g, '');
+  const tage = new RegExp(WOCHENTAGE.join('|'), 'g');
+  if (/\p{L}/u.test(ohneUhr.replace(tage, ''))) return null;
+  // 5. Januar 2026 ist ein Montag
+  return ohneUhr.replace(tage, (tag) => fmt(sprache, { weekday: 'long' }).format(Date.UTC(2026, 0, 5 + WOCHENTAGE.indexOf(tag), 12)));
+}
+
 /** ISO-Datum für <time dateTime> */
 export function isoZeit(d: Date): string {
   return d.toISOString();

@@ -4,7 +4,7 @@ import { Bookmark, ChevronRight, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { WortDaten } from '@/server/queries/quran';
 import { ladeWoerter } from './daten';
-import { adresse, fuelle, type LeserTexte } from './leser-typen';
+import { adresse, fuelle, type LeserTexte, regelName } from './leser-typen';
 import type { WortZiel } from './QuranLeser';
 
 /** Farbfeld einer Tajwid-Familie: vier geschützte Leerzeichen, die Familienklasse zeichnet Farbe und Muster. */
@@ -219,7 +219,7 @@ export default function Wortkarte({
                 {regeln.length ? (
                   <ul className="flex flex-wrap gap-2">
                     {regeln.map((r) => {
-                      const name = r.name[sprache as 'de'] ?? r.name.de;
+                      const { name, lang } = regelName(texte, r, sprache);
                       return (
                         <li key={r.schluessel}>
                           {/* Text in Akzentgrün ohne Unterstreichung, die Familie als Farbfeld davor (Sichtabnahme W-1) */}
@@ -232,7 +232,7 @@ export default function Wortkarte({
                             <span aria-hidden className={`tj tj-${r.familie} tj-probe`}>
                               {FARBFELD}
                             </span>
-                            <span lang={r.name[sprache as 'de'] ? undefined : 'de'}>{name}</span>
+                            <span lang={lang}>{name}</span>
                             <ChevronRight aria-hidden className="size-5" />
                           </button>
                         </li>

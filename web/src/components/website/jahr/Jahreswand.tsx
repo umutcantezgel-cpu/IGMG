@@ -79,8 +79,8 @@ export function WandMuster() {
 export type WandEintrag = {
   datum: string;
   kennung: string;
-  ton: FliesenTon;
-  link: (kinder: ReactNode, klasse: string) => ReactNode;
+  art: 'termin' | 'nachricht';
+  link?: (kinder: ReactNode, klasse: string) => ReactNode;
   titel: ReactNode;
 };
 
@@ -127,7 +127,8 @@ export function Jahreswand({
                   <li
                     key={m.monat}
                     style={{ gridColumnStart: (m.spalte % STUECK) + 1 }}
-                    data-ende={m.spalte % STUECK === STUECK - 1 ? '' : undefined}
+                    // Kleine Wand: Ein Name wie „Tem“ braucht mehr als die letzten zwei Spalten und ragte aus der Seite
+                    data-ende={m.spalte % STUECK >= STUECK - (klein ? 2 : 1) ? '' : undefined}
                   >
                     {monate[m.monat - 1]}
                   </li>

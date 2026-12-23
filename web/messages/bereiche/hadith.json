@@ -118,10 +118,10 @@
       "sammlung": {
         "titel": "Eser hakkında",
         "textAn": "Burada Sahîh-i Buhârî hadis külliyatı, kaynaktaki Arapça metniyle yer alıyor: {buecher} kitapta {hadithe} hadis. Numaralar, kitaplar ve sıralama kaynağın numaralandırmasını izler.",
-        "textAus": "Sahîh-i Buhârî'nin tamamını ({buecher} kitap, {hadithe} hadis), Arapça metnin hakları netleşince yayına açacağız. O zamana kadar burada bir seçki bulabilirsiniz.",
+        "textAus": "Sahîh-i Buhârî’nin tamamını ({buecher} kitap, {hadithe} hadis), Arapça metnin hakları netleşince yayına açacağız. O zamana kadar burada bir seçki bulabilirsiniz.",
         "textLeer": "Eser henüz sisteme aktarılmadı.",
         "bezugTitel": "Künye nasıl okunur?",
-        "bezugText": "Her hadisin „{beispiel}“ gibi bir künyesi vardır: önce eserdeki sıra numarası, ardından kitap ve kitaptaki yeri.",
+        "bezugText": "Her hadisin “{beispiel}” gibi bir künyesi vardır: önce eserdeki sıra numarası, ardından kitap ve kitaptaki yeri.",
         "fakten": "Kısaca",
         "buecher": "Kitap",
         "hadithe": "Hadis",
@@ -202,7 +202,7 @@
       },
       "auswahl": {
         "titel": "Seçme hadisler",
-        "untertitel": "Sahîh-i Buhârî'den seçilmiş hadisler; çevirisi incelendikten sonra yayımlanır.",
+        "untertitel": "Sahîh-i Buhârî’den seçilmiş hadisler; çevirisi incelendikten sonra yayımlanır.",
         "liste": "Seçilmiş hadisler",
         "leerTitel": "Seçki hazırlanıyor.",
         "leerText": "İmamımız ilk hadisleri seçip onayladığında burada yer alacak.",
@@ -214,8 +214,8 @@
         "alle": "Tüm alanlar",
         "hadith": "Hadis",
         "gruppe": "Hadis (Sahîh-i Buhârî)",
-        "hinweis": "Hadisleri Arapça kelimelerle (harekeli ya da harekesiz) veya numarasıyla bulabilirsiniz, örneğin „Buhari 1“ ya da „402.2“.",
-        "hinweisNummer": "Hadisleri burada numarasıyla bulabilirsiniz, örneğin „Buhari 1“ ya da „402.2“. Arapça kelimelerle arama, cemaatin veri tabanı bağlandığında eklenecektir."
+        "hinweis": "Hadisleri Arapça kelimelerle (harekeli ya da harekesiz) veya numarasıyla bulabilirsiniz, örneğin “Buhari 1” ya da “402.2”.",
+        "hinweisNummer": "Hadisleri burada numarasıyla bulabilirsiniz, örneğin “Buhari 1” ya da “402.2”. Arapça kelimelerle arama, cemaatin veri tabanı bağlandığında eklenecektir."
       }
     }
   },

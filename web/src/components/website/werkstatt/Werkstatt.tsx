@@ -428,7 +428,7 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
             <Printer aria-hidden className="size-5" />
             {texte.ausmalen}
           </button>
-          <button type="button" onClick={() => void teilen()} className={KNOPF}>
+          <button type="button" onClick={() => void teilen()} className={klassen(KNOPF, 'max-md:col-span-2')}>
             <Link2 aria-hidden className="size-5" />
             {texte.link}
           </button>

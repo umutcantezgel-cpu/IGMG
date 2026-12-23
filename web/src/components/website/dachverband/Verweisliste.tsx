@@ -88,6 +88,12 @@ export async function Verweisliste({
         const sprachHinweis = z.zielSprache !== sprache ? hinweis[z.zielSprache] : undefined;
         const sichtbar = sprachHinweis ? `${z.titel.text} ${sprachHinweis}` : z.titel.text;
         const Pfeil = mitBeschreibung ? ArrowUpRight : ExternalLink;
+        const pfeil = (
+          <Pfeil
+            aria-hidden
+            className={mitBeschreibung ? cn('absolute top-6 right-1 size-6', !flaeche && 'text-koralle') : 'size-4 shrink-0'}
+          />
+        );
         return (
           <li
             key={z.schluessel}
@@ -115,11 +121,14 @@ export async function Verweisliste({
               )}
             >
               <span lang={z.titel.lang}>{z.titel.text}</span>
-              {sprachHinweis ? <span className={cn('text-16 font-normal', !flaeche && 'text-tinte-2')}>{sprachHinweis}</span> : null}
-              <Pfeil
-                aria-hidden
-                className={mitBeschreibung ? cn('absolute top-6 right-1 size-6', !flaeche && 'text-koralle') : 'size-4 shrink-0'}
-              />
+              {/* Hinweis und Pfeil brechen nur zusammen um */}
+              {sprachHinweis ? (
+                <span className={cn('inline-flex items-center gap-2 text-16 font-normal', !flaeche && 'text-tinte-2')}>
+                  {sprachHinweis}
+                  {mitBeschreibung ? null : pfeil}
+                </span>
+              ) : null}
+              {sprachHinweis && !mitBeschreibung ? null : pfeil}
             </a>
             {mitBeschreibung && z.beschreibung ? (
               <p lang={z.beschreibung.lang} className={cn('max-w-text text-18 leading-snug text-pretty', !flaeche && 'text-tinte-2')}>

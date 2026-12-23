@@ -9,6 +9,8 @@
 /* ---------- Leser: Einstellungen als data-Attribute am Container ---------- */
 .leser {
   --lese-faktor: 1;
+  /* Überstand der Verse für die Randrosen (`--ueberstand`): kein Querlauf, wenn das Buch das Fenster füllt */
+  overflow-x: clip;
 }
 .leser[data-groesse='1'] {
   --lese-faktor: 0.85;
@@ -340,10 +342,10 @@
   color: var(--color-tinte);
   font-size: calc(var(--text-24) * (1 + (var(--lese-faktor) - 1) * 0.5));
 }
-/* Randrose (Muster 16): Stern mit Nummer des Cüz bzw. leerer Stern für die Secde, immer mit Wort, in einer Zeile über dem
+/* Randrose (Muster 16; eigene Klasse, `.randrose` ist der gleitende Stern der Register): Stern mit Nummer des Cüz bzw. leerer Stern für die Secde, immer mit Wort, in einer Zeile über dem
    Vers. Ab md sitzt der Stern auf dem Schnitt des Buchs – innerhalb der Verszeile, weil content-visibility an ihrer Box
    abschneidet (dafür `--ueberstand`). */
-.randrose {
+.randrose-vers {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
@@ -352,7 +354,7 @@
   font: 600 var(--text-18) / 1.3 var(--font-display);
   color: var(--color-tinte);
 }
-.randrose b {
+.randrose-vers b {
   display: grid;
   flex-shrink: 0;
   place-items: center;
@@ -363,10 +365,10 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.randrose:has(a) b {
+.randrose-vers:has(a) b {
   background: var(--color-tuerkis-hell);
 }
-.randrose a {
+.randrose-vers a {
   display: inline-flex;
   align-items: center;
   min-block-size: calc(var(--spacing) * 12);
@@ -458,10 +460,10 @@
     color: var(--color-tinte);
     clip-path: var(--achtstern);
   }
-  .vers:has(.randrose)::after {
+  .vers:has(.randrose-vers)::after {
     margin-block-start: calc(var(--spacing) * 15);
   }
-  .randrose b {
+  .randrose-vers b {
     margin-inline-end: calc(var(--aussen) * -1 - 1.625rem);
   }
 }
@@ -561,7 +563,7 @@
       padding-block: calc(var(--spacing) * 5);
       padding-inline-start: var(--aussen);
     }
-    & :is(.vers-ar, .randrose) {
+    & :is(.vers-ar, .randrose-vers) {
       grid-column: 2;
     }
     & .vers-ar {

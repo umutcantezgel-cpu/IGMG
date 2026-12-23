@@ -50,6 +50,7 @@ export async function LeserRahmen({
   const texte: LeserTexte = {
     leser: q.leser,
     familien: q.familien,
+    regelnamen: q.regelnamen,
     muster: q.muster,
     wortkarte: q.wortkarte,
     tajwidLeiste: q.tajwidLeiste,

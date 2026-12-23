@@ -2,7 +2,7 @@
 
 import { CloudOff, Trash2 } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
-import { fuelle, SPEICHER } from './leser-typen';
+import { fuelle, seitenSprache, SPEICHER } from './leser-typen';
 
 type Eintrag = { titel: string; bytes: number; zeit: number };
 type Texte = { liste: string; listeGroesse: string; listeEntfernen: string };
@@ -51,7 +51,7 @@ export function OfflineListe({ texte }: { texte: Texte }) {
             >
               {e.titel}
               <span className="block text-18 font-normal text-tinte-2 tabular-nums">
-                {fuelle(texte.listeGroesse, { mb: (e.bytes / 1e6).toLocaleString(undefined, { maximumFractionDigits: 1 }) })}
+                {fuelle(texte.listeGroesse, { mb: (e.bytes / 1e6).toLocaleString(seitenSprache(), { maximumFractionDigits: 1 }) })}
               </span>
             </a>
             <button

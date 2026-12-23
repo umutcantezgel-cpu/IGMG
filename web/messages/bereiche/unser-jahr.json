@@ -48,14 +48,14 @@
       "lesart": "Her sütun bir hafta: üstte pazartesi, altta pazar.",
       "heute": "Bugün",
       "zahl": {
-        "tag": "gün geçti",
-        "freitag": "cuma",
-        "ramadan": "gün ramazan",
+        "tag": "{anzahl, plural, other {gün}} geçti",
+        "freitag": "{anzahl, plural, other {cuma}}",
+        "ramadan": "ramazan günü",
         "fest": "özel gün",
-        "treffen": "gün buluşma",
-        "roh": "gün önümüzde",
-        "termin": "etkinlik",
-        "nachricht": "haber"
+        "treffen": "buluşma {anzahl, plural, other {günü}}",
+        "roh": "{anzahl, plural, other {gün}} önümüzde",
+        "termin": "{anzahl, plural, other {etkinlik}}",
+        "nachricht": "{anzahl, plural, other {haber}}"
       },
       "hinweis": "Ramazan ve özel günler, imam onaylayana kadar hesaplanmış tarihlerdir.",
       "liste": "Yılın içinden",

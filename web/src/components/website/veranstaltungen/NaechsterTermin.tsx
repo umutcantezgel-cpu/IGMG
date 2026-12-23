@@ -35,7 +35,8 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
       <div className="mx-auto w-full max-w-(--container-inhalt) px-4 py-10 md:px-8 md:py-14">
         <div className="flex flex-col gap-7 lg:w-7/12 lg:pr-14">
           <p className="zeit text-24 leading-tight text-balance text-koralle md:text-30">
-            {tv('naechster', { datum: datumLang(beginn, sprache) })}
+            {/* Das Datum bleibt in einer Zeile */}
+            {tv('naechster', { datum: datumLang(beginn, sprache).replace(/ /g, '\u00a0') })}
           </p>
           <div className="@container">
             {v.ganztaegig ? (

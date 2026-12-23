@@ -26,15 +26,17 @@ export function istRamadan(datum: string): boolean {
   return hijriDatum(datum).monat === 9;
 }
 
-/** Hidschri-Datum als Text in der Sprache der Seite, z. B. „28. Rabiʻ II 1448 AH“. */
+/** Hidschri-Datum als Text in der Sprache der Seite, z. B. „28. Rabiʻ II 1448 AH“, türkisch „Hicrî 1 Recep 1448“. */
 export function hijriText(datum: string, locale: string): string {
   const [j, m, t] = datum.split('-').map(Number);
-  return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, {
+  const text = new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura-nu-latn`, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(j, m - 1, t, 12)));
+  // Türkisch liefert Intl „Hicri 01 Recep 1448“: Tag ohne führende Null, Schreibweise wie in den Nachrichten
+  return text.replace(/^Hicri 0?/, 'Hicrî ');
 }
 
 /**

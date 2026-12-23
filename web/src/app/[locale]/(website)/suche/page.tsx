@@ -4,15 +4,18 @@ import { HadithTrefferliste } from '@/components/website/hadith/HadithTrefferlis
 import { baueMenues } from '@/components/website/navigation';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Direktziele } from '@/components/website/suche/Direktziele';
 import { SucheFormular, SucheHinweis } from '@/components/website/suche/SucheFormular';
 import { SucheLeer } from '@/components/website/suche/SucheLeer';
 import { TitelTrefferliste } from '@/components/website/suche/TitelTrefferliste';
 import { Trefferliste } from '@/components/website/suche/Trefferliste';
-import { pfadFuer } from '@/i18n/navigation';
+import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { entscheide, funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
+import { direktZiele } from '@/lib/suche/direkt';
 import { TITEL_ARTEN } from '@/lib/suche/titelindex';
+import { ladeQuranStand } from '@/server/queries/quran';
 import { bereinigeSuche, sucheFuerSeite } from '@/server/queries/suche';
 
 // Die Suche rendert je Anfrage und blockierend, ohne Suspense: Gestreamte Treffer setzt React erst per Skript an ihren
@@ -39,34 +42,65 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/suche'>) {
   const sprache = (await getLocale()) as Locale;
-  const [sp, t, th, tk, hadithAn] = await Promise.all([
+  const [sp, t, th, tk, ta, tm, tg, hadithAn] = await Promise.all([
     searchParams,
     getTranslations('suche'),
     getTranslations('hadith.suche'),
     getTranslations('kopf'),
+    getTranslations('alleSeiten'),
+    getTranslations('meldung'),
+    getTranslations('mitglied'),
     funktionAn('hadith_gesamt'),
   ]);
   const begriff = bereinigeSuche(Array.isArray(sp.q) ? sp.q[0] : sp.q);
   const bereich = Array.isArray(sp.bereich) ? sp.bereich[0] : sp.bereich;
+  // Feste Seiten wie im Kopfmenü (Schalter aus der Umgebung wie Header.tsx, öffentliche Seiten lesen keine Einstellung)
+  const weg = (ziel: Ziel) => pfadFuer(ziel, sprache);
+  const menues = baueMenues((k) => tk(k), weg, {
+    hatim: entscheide('hatim', process.env, null),
+    newsletter: entscheide('newsletter', process.env, null),
+    lernApp: entscheide('lernapp', process.env, null) ? `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}` : undefined,
+  });
   const ergebnis = await sucheFuerSeite({
     begriff,
     sprache,
     hadithAn,
     nurHadith: bereich === 'hadith',
-    // Feste Seiten wie im Kopfmenü (Schalter aus der Umgebung wie Header.tsx, öffentliche Seiten lesen keine Einstellung)
-    feste: () =>
-      baueMenues(
-        (k) => tk(k),
-        (ziel) => pfadFuer(ziel, sprache),
-        { hatim: entscheide('hatim', process.env, null), newsletter: entscheide('newsletter', process.env, null) },
-      ).flatMap((m) => m.punkte.map((p) => ({ titel: p.label, href: p.href }))),
+    feste: () => menues.flatMap((m) => m.punkte.map((p) => ({ titel: p.label, href: p.href }))),
   });
   const nurHadith = ergebnis.hadithFilter && bereich === 'hadith';
   const titelModus = ergebnis.modus === 'titel';
   const treffer = ergebnis.modus === 'datenbank' ? ergebnis.treffer : [];
   const titel = ergebnis.modus === 'titel' ? ergebnis.titel : [];
   const hadithTreffer = ergebnis.modus === 'ohne' ? [] : ergebnis.hadith;
-  const anzahl = treffer.length + titel.length + hadithTreffer.length;
+  // Der Volltext kennt keine Seiten und Suren: Benennt der Begriff eine, steht sie als Platte über den Treffern
+  const direkt =
+    ergebnis.modus === 'datenbank' && !nurHadith
+      ? direktZiele(
+          begriff,
+          [
+            ...menues.flatMap((m) =>
+              m.punkte.map((p) => ({
+                schluessel: p.schluessel,
+                titel: p.label,
+                text: p.beschreibung,
+                href: p.href,
+                bereich: m.schluessel,
+              })),
+            ),
+            {
+              schluessel: 'mitglied-werden',
+              titel: ta('mitglied'),
+              text: tg('kennung'),
+              href: weg('/mitglied-werden'),
+              bereich: 'moschee',
+            },
+            { schluessel: 'meldung', titel: tm('titel'), text: ta('meldung'), href: weg('/meldung'), bereich: 'moschee' },
+          ],
+          (await ladeQuranStand()).suren,
+        )
+      : [];
+  const anzahl = direkt.length + treffer.length + titel.length + hadithTreffer.length;
   // Sprungziele zu den Bereichen der Trefferliste, in deren Reihenfolge (`TrefferGruppe`)
   const bereiche = [
     ...(['nachricht', 'veranstaltung', 'wissen'] as const).map((art) => ({
@@ -110,6 +144,7 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
           />
         </div>
       </section>
+      <Direktziele ziele={direkt} />
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
         {ergebnis.modus === 'ohne' ? (
           <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} />
