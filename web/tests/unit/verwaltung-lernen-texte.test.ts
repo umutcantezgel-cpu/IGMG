@@ -31,7 +31,18 @@ function gibtEs(pfad: string): boolean {
  * Alle `t('…')` mit dem Namensraum der letzten Vereinbarung desselben Namens davor (`useTranslations` und
  * `getTranslations`), auch beide Zweige von `t(bedingung ? '…' : '…')`.
  */
-function schluesselIn(quelle: string): string[] {
+function schluesselIn(original: string): string[] {
+  // `const [t, u] = await Promise.all([getTranslations('a'), getTranslations('b')])` wie zwei einzelne Vereinbarungen lesen
+  const quelle = original.replace(
+    /const \[([\w, ]+)\] = await Promise\.all\(\[((?:\s*getTranslations\('[\w.]+'\),?)+)/g,
+    (_, namen: string, rufe: string) => {
+      const raeume = [...rufe.matchAll(/'([\w.]+)'/g)].map((m) => m[1]);
+      return namen
+        .split(',')
+        .map((n, i) => (raeume[i] ? `const ${n.trim()} = getTranslations('${raeume[i]}')` : ''))
+        .join(';');
+    },
+  );
   const raum = new Map<string, string>();
   const gefunden: string[] = [];
   const muster =
