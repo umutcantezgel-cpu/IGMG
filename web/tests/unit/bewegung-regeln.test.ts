@@ -182,6 +182,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     ],
     'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
     'kompass.css': ['kompass-schwingt'],
+    'tesbih.css': ['tesbih-schlag', 'tesbih-runde'],
     'tor.css': ['tor-oeffnet', 'tor-naeher', 'tor-waechst', 'tor-kommt'],
     'werkstatt.css': [
       'lupe-wandert',

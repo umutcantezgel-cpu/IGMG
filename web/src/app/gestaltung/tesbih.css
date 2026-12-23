@@ -1,0 +1,36 @@
+/*
+ * Tesbih (ADR 0055, `/tesbih`): Jede Perle liegt mit `translate rotate translate` auf der Schlinge; der Übergang läuft über
+ * dieselben Schritte und folgt darum dem Bogen, statt ihn abzukürzen. Beim Anschlagen federt sie leicht nach.
+ */
+.tesbih {
+  overflow: visible;
+}
+.tesbih-teil {
+  transition: transform 420ms linear(0, 0.32 12%, 0.86 30%, 1.02 40%, 0.985 52%, 1.004 68%, 1);
+  will-change: transform;
+}
+.tesbih-ring {
+  transition: stroke-dasharray 420ms var(--ease-standard);
+}
+.tesbih-zahl {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tesbih-zahl {
+    animation: tesbih-schlag var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+  .tesbih-voll {
+    animation: tesbih-runde var(--dauer-moment) var(--ease-standard) both;
+  }
+}
+@keyframes tesbih-schlag {
+  from {
+    scale: 0.88;
+  }
+}
+@keyframes tesbih-runde {
+  25% {
+    scale: 1.28;
+  }
+}

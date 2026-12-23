@@ -1,0 +1,122 @@
+{
+  "de": {
+    "tesbih": {
+      "titel": "Tesbih",
+      "untertitel": "Eine Gebetskette zum Antippen. Jeder Druck zieht eine Perle weiter, und Ihr Gerät merkt sich die Zahl.",
+      "metaBeschreibung": "Ein Tesbih für das Handy: Perle für Perle antippen, in Runden zu 33 oder 99, in vier Farben. Ohne Konto, der Stand bleibt auf dem Gerät.",
+      "weiter": "Nächste Perle",
+      "tippen": "Antippen zieht die erste Perle",
+      "ansage": "{zahl} von {ziel}, Runde {runde}",
+      "von": "von {ziel}",
+      "runde": "Runde {runde}",
+      "ziel": "Perlen in einer Runde",
+      "farbe": "Farbe",
+      "farben": {
+        "tuerkis": "Türkis",
+        "koralle": "Koralle",
+        "bernstein": "Bernstein",
+        "kobalt": "Kobalt"
+      },
+      "zurueck": "Zurück",
+      "neu": "Von vorn",
+      "ton": "Klang",
+      "aufbau": {
+        "titel": "So ist die Kette gebaut",
+        "perlen": {
+          "name": "Perlen",
+          "text": "Eine Kette hat meist 33 oder 99 Perlen. Mit 33 Perlen geht man die Runde dreimal."
+        },
+        "pul": {
+          "name": "Pul",
+          "text": "Flache Scheiben teilen die Runde in drei gleiche Teile: bei 33 Perlen nach der 11. und der 22., bei 99 nach der 33. und der 66. Sie werden nicht mitgezählt."
+        },
+        "imame": {
+          "name": "Imame",
+          "text": "Das längliche Stück, in dem beide Enden des Fadens zusammenkommen. Hier ist eine Runde zu Ende."
+        }
+      },
+      "frage": "Was gezählt wird, steht hier bewusst nicht. <a>Fragen Sie in der Moschee nach</a>, oder sehen Sie, <m>wo der Tesbih im Gebetsraum liegt</m>.",
+      "quelle": "Aufbau der Kette nach:"
+    }
+  },
+  "tr": {
+    "tesbih": {
+      "titel": "Tesbih",
+      "untertitel": "Dokunarak çekilen bir tesbih. Her dokunuş bir taneyi ilerletir, sayıyı cihazınız aklında tutar.",
+      "metaBeschreibung": "Telefon için tesbih: 33’lük veya 99’luk turlarla, dört renkte, tane tane. Hesap gerekmez, sayı cihazınızda kalır.",
+      "weiter": "Sonraki tane",
+      "tippen": "İlk tane için dokunun",
+      "ansage": "{ziel} taneden {zahl}, {runde}. tur",
+      "von": "/ {ziel}",
+      "runde": "{runde}. tur",
+      "ziel": "Bir turdaki tane sayısı",
+      "farbe": "Renk",
+      "farben": {
+        "tuerkis": "Turkuaz",
+        "koralle": "Mercan",
+        "bernstein": "Kehribar",
+        "kobalt": "Kobalt"
+      },
+      "zurueck": "Geri",
+      "neu": "Baştan",
+      "ton": "Ses",
+      "aufbau": {
+        "titel": "Tesbih nasıl kurulur?",
+        "perlen": {
+          "name": "Tane",
+          "text": "Bir tesbihte çoğunlukla 33 veya 99 tane bulunur. 33’lük tesbih üç kez çevrilir."
+        },
+        "pul": {
+          "name": "Pul",
+          "text": "Yassı pullar turu üç eşit bölüme ayırır: 33 tanelide 11. ve 22., 99 tanelide 33. ve 66. taneden sonra gelir. Sayarken pullar sayılmaz."
+        },
+        "imame": {
+          "name": "İmame",
+          "text": "İpin iki ucunun birleştiği uzunca parça. Tur burada tamamlanır."
+        }
+      },
+      "frage": "Neyin sayılacağı burada bilerek yazmıyor. <a>Camide sorabilirsiniz</a> ya da <m>tesbihin mescitteki yerine</m> bakabilirsiniz.",
+      "quelle": "Tesbihin parçaları için kaynak:"
+    }
+  },
+  "en": {
+    "tesbih": {
+      "titel": "Tesbih",
+      "untertitel": "Prayer beads to tap. Each press pulls one bead along, and your device remembers the count.",
+      "metaBeschreibung": "A tesbih for your phone: tap bead by bead, in rounds of 33 or 99, in four colours. No account, the count stays on your device.",
+      "weiter": "Next bead",
+      "tippen": "Tap to pull the first bead",
+      "ansage": "{zahl} of {ziel}, round {runde}",
+      "von": "of {ziel}",
+      "runde": "Round {runde}",
+      "ziel": "Beads in a round",
+      "farbe": "Colour",
+      "farben": {
+        "tuerkis": "Turquoise",
+        "koralle": "Coral",
+        "bernstein": "Amber",
+        "kobalt": "Cobalt"
+      },
+      "zurueck": "Back",
+      "neu": "Restart",
+      "ton": "Sound",
+      "aufbau": {
+        "titel": "How the string is made",
+        "perlen": {
+          "name": "Beads",
+          "text": "A string usually has 33 or 99 beads. With 33, you go round three times."
+        },
+        "pul": {
+          "name": "Pul",
+          "text": "Flat discs divide the round into three equal parts: after the 11th and 22nd bead on a string of 33, after the 33rd and 66th on a string of 99. They are not counted."
+        },
+        "imame": {
+          "name": "İmame",
+          "text": "The long piece where both ends of the thread meet. This is where a round ends."
+        }
+      },
+      "frage": "We deliberately do not say what to count. <a>Ask at the mosque</a>, or see <m>where the tesbih lies in the prayer room</m>.",
+      "quelle": "Parts of the string according to:"
+    }
+  }
+}

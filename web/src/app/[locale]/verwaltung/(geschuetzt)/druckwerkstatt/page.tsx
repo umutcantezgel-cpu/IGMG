@@ -58,9 +58,7 @@ export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/
   const falttexte = (z: Zunge, zeiten: { zeiten: string }): Falttexte => ({
     ...t.faltblatt[z],
     erst: t.faltblatt[z].erst.join('\n'),
-    mitteTitel: '',
-    mitte: '',
-    ...faltmitte[0]?.[z],
+    ...(faltmitte.length ? faltmitte[0]![z] : { mitteTitel: '', mitte: '' }),
     ...zeiten,
   });
   const start: Zustand = {

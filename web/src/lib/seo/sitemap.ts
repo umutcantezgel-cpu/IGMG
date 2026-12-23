@@ -46,6 +46,7 @@ export const FESTE_ZIELE = [
   // Marktstart P4
   '/hadsch-umra',
   '/fliesenwerkstatt',
+  '/tesbih',
   '/muster',
   '/gestaltung',
   '/moschee-entdecken',
