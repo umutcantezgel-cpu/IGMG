@@ -1216,6 +1216,23 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 }
 
 /*
+ * Kartusche (ADR 0055, Musterkatalog 2 Nr. 19): Knöpfe und Marken mit Text laufen an den Seiten in eine Spitze aus wie die
+ * Schriftfelder osmanischer Bauinschriften und Teppichborten – dieselbe Spitze wie am Achtstern. Rahmen und Fokusring
+ * folgen der Form. Wo der Browser `corner-shape` nicht kennt, bleibt die Pille; runde Symbolknöpfe bleiben rund.
+ */
+@layer utilities {
+  @supports (corner-shape: superellipse(-0.6)) {
+    .rounded-pill:is(.px-4, .px-5, .px-6, .px-7, .px-8) {
+      border-radius: 1.1rem / 50%;
+      corner-shape: superellipse(-0.6);
+    }
+    .rounded-pill.px-4 {
+      border-radius: 0.8rem / 50%;
+    }
+  }
+}
+
+/*
  * B-01 Druck-Rückmeldung (Kern K-007): gedrückt auf 98 %, weich über `transition` am Element. Nur ohne Wunsch nach
  * reduzierter Bewegung – reduziert bleibt allein die Farbe. Ersetzt die Skalierung über die active-Variante, deren
  * Rücknahme für reduzierte Bewegung an 115 von 146 Stellen fehlte (Stufe C, Z-05); tests/unit/bewegung-regeln verbietet sie.

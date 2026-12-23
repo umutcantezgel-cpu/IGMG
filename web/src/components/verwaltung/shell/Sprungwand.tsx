@@ -132,7 +132,7 @@ export function Sprungwand({
         onClick={oeffnen}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex min-h-12 druck cursor-pointer items-center gap-3 rounded-pill border border-licht-text/40 bg-licht-1 px-3 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 verwaltung:pr-2 verwaltung:pl-4"
+        className="inline-flex min-h-12 druck cursor-pointer items-center gap-3 rounded-pill border border-licht-text/40 bg-licht-1 px-4 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 verwaltung:pr-3"
       >
         <Search aria-hidden className="size-5" />
         <span className="max-verwaltung:sr-only">{texte.oeffnen}</span>

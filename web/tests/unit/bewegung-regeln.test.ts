@@ -139,6 +139,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
 
   /** Bewegungen je Bereich (ADR 0055, Welle 6): eigene Dateien in `app/gestaltung/`, gleiche Regeln */
   const BEREICHE: Record<string, string[]> = {
+    'astrolab.css': ['as-heben'],
+    'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'formular.css': ['stein-setzt'],
     'start.css': ['licht-wandert', 'sonne-zieht'],
   };
