@@ -46,6 +46,11 @@ Verwaltung → **„Lernende“** → **„Schülertabelle öffnen“** (oder Um
 - **Abmelden:** „Abmelden …“ in der Zeile. Gruppen enden heute, die Daten werden 12 Monate später gelöscht.
   „Wieder aufnehmen …“ hebt das auf.
 - **Papierformular abtippen:** **„Schüler/in hinzufügen“** – Name und Klasse genügen, den Rest direkt in der Zeile.
+- **Gitter zu:** Bevor du die Tabelle am Beamer oder im Videogespräch zeigst, drück **„Gitter zu“**. Gesundheit, SEPA, Notizen und die
+  Telefonnummern der Eltern liegen dann hinter einem Gitter und lassen sich nicht bearbeiten. Der Stand bleibt auf deinem Gerät. Suche und
+  Filter bleiben sichtbar: Such dann nicht nach einer Krankheit.
+- **Angabe anzeigen:** Auf der Seite eines Kindes stehen die Gesundheitsangabe und die volle IBAN hinter einem Gitter. Beim Öffnen läuft eine
+  Uhr von 30 Sekunden, danach geht es von selbst zu; **„Länger zeigen“** und **„Offen halten“** stehen daneben. Jedes Öffnen steht im Protokoll.
 - **Export:** **„Als CSV exportieren“** speichert die angezeigte Ansicht für Excel – ohne Gesundheit, ohne IBAN, ohne
   Notizen. Suche und Filter über Gesundheit oder Notizen gelten für den Export nicht (sonst wäre schon die Liste eine
   Gesundheitsangabe); die Tabelle sagt es dann und nennt die Zahl der Zeilen in der Datei.

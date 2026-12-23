@@ -313,6 +313,11 @@ Die öffentlichen Seiten setzen **keine Cookies**. Zur Bedienung speichert die W
 | `igmg-quran-weiterlesen` | zuletzt gelesene Stelle (Sure, Vers) | beim Lesen | „Weiterlesen“ |
 | `igmg-elifbe-fortschritt` | gelöste Übungen je Buchstabe | beim Üben | Fortschritt im Elifbe |
 | `igmg-quran-offline` | Liste der offline gespeicherten Koranseiten (Adresse, Titel, Größe, Datum) | nur nach „Offline speichern“ | Übersicht und Entfernen der gespeicherten Seiten |
+| `igmg-nacht` | `an`, `aus` oder `himmel` | wenn Sie die Nachtfassung umschalten | Helligkeit wie zuletzt gewählt |
+| `igmg-tesbih` | Zählerstand, Länge der Kette, Farbe, Ton an/aus | beim Zählen oder Einstellen auf `/tesbih` | Stand bleibt beim nächsten Besuch |
+| `igmg-ramadankalender` | Jahr und geöffnete Fenster | beim Öffnen eines Fensters | geöffnete Fenster bleiben offen |
+| `igmg-schuelertabelle-gitter` | `zu` | wenn Mitarbeitende die Schülertabelle verdecken (nur Verwaltung) | Tabelle bleibt beim nächsten Öffnen verdeckt |
+| `igmg-raum-besucht` | besuchte Stationen im gezeichneten Gebetsraum | beim Besuch einer Station auf `/moschee-entdecken` | besuchte Stationen bleiben farbig; „Neu beginnen“ löscht den Eintrag |
 | `igmg-mitteilung-mein-bereich` | `an` | nur nach „Auch als Mitteilung des Browsers zeigen“ und Erlaubnis des Browsers | Hinweis in Mein Bereich zusätzlich als Mitteilung des Browsers |
 | Browser-Vorrat `igmg-koran-v1` (Cache Storage) | Koranseite, Wort- und Übersetzungsdaten, Programmteile, auf Wunsch Rezitation – keine Personendaten | nur nach „Offline speichern“ | Lesen ohne Netz; „Vom Gerät entfernen“ löscht ihn |
 | Leser-Einstellungen | Lesemodus, Schriftgröße, Tajwid an/aus, gewählte Ausgabe, zuletzt gelesene Stelle | wenn Sie sie ändern bzw. lesen | Einstellungen und „Weiterlesen“ |

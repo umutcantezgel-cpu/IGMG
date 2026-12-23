@@ -404,3 +404,31 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 - **Rezitationen zeigen ihren Weg:** Vereinbarung, Aufnahmen, Abgleich, Freigabe, und immer den nächsten Schritt.
 - **Leerstände der Lern-App** zeigen, was hier einmal steht, und genau einen goldenen Weg weiter. „Wiederholen“ räumt den Rahmen nur weg, solange eine
   Runde läuft, und nennt sonst den nächsten Tag aus den gespeicherten Karten.
+
+### Die Website antwortet (Welle 19)
+
+Grundsatz: Eine Bewegung beantwortet, was jemand gerade getan hat, und bleibt danach stehen. Herkunft der Muster: `_lauf/redesign/MUSTERKATALOG-3.md`.
+
+- **Sprachwechsel am selben Ort** (`website/sprachwechsel.ts`, `sprachwechsel.css`, `data-uebergang="sprache"`): Bilder und Himmel bleiben, Überschriften
+  rollen um, die Leseposition bleibt auf den Absatz genau. Der Code lädt erst beim Druck auf eine Sprache. Korantext wird nie überblendet.
+- **Ordnen statt neu laden** (`quran/SurenSkyline.tsx`): Die 114 Pfeiler stehen nach Koran, Länge oder Offenbarung, ohne JavaScript. Die Folge der Offenbarung
+  kommt aus den Tanzil-Daten; der Satz darunter nennt die Quelle.
+- **Der Tag lässt sich drehen** (`gebetszeiten/Tageslauf.tsx`): Ein Regler mit echtem `input type="range"`; Himmel und Bahnen folgen den sechs Zeiten des Tages.
+  Die Seite sagt „Vorschau“, die Gebetszeiten selbst ändern sich nie. „Jetzt“ führt zurück.
+- **Der Stern von heute wird zur Jahreswand** (`jahr/Tagesstern.tsx`, `jahresblick.css`): nur `view-timeline`, ohne Bewegung steht die Wand gleich da.
+- **Wer den Raum besucht, macht ihn farbig** (`moschee/Glasurstand.tsx`): Umriss, dann Farbe je Station. Der Stand liegt nur auf dem Gerät. Ohne JavaScript und
+  überall sonst (Startseite, Kontakt, Film) ist der Raum farbig.
+- **Buchstaben verbinden sich** (`elifbe/Verbinden.tsx`): Formen nur aus `lib/elifbe/alphabet.ts`; das Bild ist eine Übung für Formen, kein Wort.
+- **Klassenwand** (`werkstatt/Klassenwand.tsx`): ein Bild auf 12, 24 oder 48 Blättern mit Schnittmarken und Kleberand, gerechnet in `lib/ornament/ausmalbuch.ts`.
+- **Programm als Zeltwand** (`zelt.css`): ab drei Punkten, sonst die Liste. „läuft gerade“ kommt aus der Uhr des Geräts in Wetzlarer Zeit.
+- **Termin aus einem Satz** (`lib/termine/lesen.ts`, `verwaltung/veranstaltungen/Zeitzeile.tsx`): Regeln im Browser, kein Netz, kein Sprachmodell. Was mehrdeutig ist,
+  wird gefragt, nie geraten. „Übernehmen“ füllt nur das Formular. Eine eingefügte Nachricht wird zum Entwurf; Telefon, E-Mail und IBAN fallen weg.
+- **Gitter vor Schützenswertem** (`verwaltung/lernen/Kafes.tsx`): Gesundheitsangabe und volle IBAN stehen erst nach dem Öffnen im Dokument, jedes Öffnen steht im
+  Protokoll, nach 30 Sekunden geht es zu. „Gitter zu“ in der Schülertabelle gilt für das Gerät und kommt vom Server immer geschlossen.
+- **Stimmt alles?** (`formulare/Angabenblatt.tsx`): Vor dem Absenden liegt die Voranmeldung als ausgefülltes Blatt da. „Ändern“ führt in genau diesen Schritt und
+  gleich wieder zurück, die geänderte Gruppe trägt eine goldene Marke. Gesundheit ist zugeklappt, die IBAN gekürzt, gedruckt wird nur das Blatt.
+- **Der Tag rückt vor** (`mein-bereich/TagesZeile.tsx`, `tagesfolge.ts`): „Was ansteht“ sagt, was beginnt und was läuft; Vorbeies rückt nach unten, der Rest steht nach
+  Datum. Zeiten und Erlaubtes liefert der Server, die Uhr im Browser wählt nur aus. „… fehlt heute“ und „Anwesenheit öffnen“ stehen genau dann da, wenn man sie braucht.
+- **Stell es hin** (`website/lernen/`, `hinstellen.css`): Drei Dinge kommen so ins Regal, wie der Satz es sagt, auf Deutsch oder Türkisch. Stimmt es, geht die Lampe an. Ein
+  Buch liegt absichtlich nicht dabei: Das vorhandene liegt auf einem Rahle und wäre als Koran zu lesen.
+- **Ladeglas** (Lern-App): Der Stand steigt mit den Bytes, die Streifen laufen nur, solange Daten ankommen. Stockt es, stehen sie still und ein Satz sagt es.

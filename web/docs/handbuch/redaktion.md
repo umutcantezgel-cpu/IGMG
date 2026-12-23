@@ -2,7 +2,7 @@
 
 Für alle, die auf der Website der Gemeinde Nachrichten, Seiten, Menüs und die Anzeige im Gebetsraum pflegen. Du brauchst kein Technikwissen. Die Schritte sind kurz.
 
-**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1), Vorschau beim Schreiben, Newsletter und Medien (3, 3.1, 4, 9) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
+**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1), Vorschau beim Schreiben, Termin aus einem Satz, Newsletter und Medien (3, 3.1, 4, 9) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
 
 ## 1. Das Wichtigste vorab
 
@@ -45,6 +45,17 @@ Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltung
 **Papierkorb:** „In den Papierkorb“ nimmt eine Nachricht aus der Website. Nach **30 Tagen** wird sie endgültig gelöscht. Bis dahin kannst du sie **wiederherstellen**.
 
 **Veranstaltungen** und **Ankündigungen** funktionieren ähnlich (Verwaltung → „Veranstaltungen“, „Ankündigungen“). Bei Ankündigungen zeigt die Vorschau auch, **von wann bis wann** sie zu sehen ist, und warnt, wenn das Ende schon vorbei ist.
+
+**Termin aus einem Satz.** Über dem Formular einer Veranstaltung steht **„Wann ist es?“**. Schreib den Termin so, wie du ihn jemandem sagen
+würdest, auf Deutsch oder Türkisch: „Fr nach Asr“, „Sa 10–12“, „jeden Freitag 20:30“, „her cuma 20:30“. Das Kalenderblatt daneben zeigt sofort,
+was verstanden wurde. Ist etwas unklar (zwei Tage, „8 Uhr“ morgens oder abends), kommt eine **Frage mit Antwortknöpfen**; geraten wird nicht.
+**„Übernehmen“** trägt Datum, Uhrzeit und Wiederholung ins Formular ein, gespeichert ist damit noch nichts. Zeiten „nach dem Gebet“ rechnen mit
+den Gebetszeiten der Website; bei Serien gilt die Uhrzeit des ersten Termins, sie wandert nicht mit der Jahreszeit.
+Steht im Formular schon eine wöchentliche Wiederholung und der neue Tag passt nicht dazu, fragt die Zeile: **verlegen** oder **nur einmal**?
+
+**Nachricht einfügen.** Bei einer neuen Veranstaltung kannst du eine Chatnachricht einfügen. Das Formular füllt daraus die leeren Felder und legt
+den Eintrag als **Entwurf** an. Bei jedem gefüllten Feld steht **„Bitte prüfen“**, bis du **„Stimmt“** drückst. Telefonnummern, E-Mail-Adressen und
+IBANs werden weggelassen. Die Nachricht wird nur auf deinem Gerät gelesen.
 
 **Benachrichtigung bei Ankündigungen:** Ist Web Push in der Gemeinde eingeschaltet, geht beim **ersten Veröffentlichen** einer Ankündigung ein Hinweis **ohne Inhalt** („Neue Ankündigung der Moschee“) an alle, die Ankündigungen abonniert haben. Hat die Ankündigung einen späteren Beginn („Sichtbar ab“), geht der Hinweis erst dann hinaus, und zwar ein bis zwei Minuten danach: Zuerst wird die Nachrichtenseite aufgefrischt, damit die Ankündigung dort schon steht, wenn jemand den Hinweis antippt. Dafür muss der Takt des lokalen Servers laufen. Auslösen können **Redaktion** und **Administration**; die Organisationsredaktion veröffentlicht ohne Hinweis. Erneutes Veröffentlichen derselben Ankündigung innerhalb von drei Tagen sendet nicht noch einmal.
 

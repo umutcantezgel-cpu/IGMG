@@ -168,10 +168,19 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
     'formular.css': ['stein-setzt', 'saf-rolle'],
-    'raum.css': ['raum-fahrt'],
+    'raum.css': ['raum-leuchtet', 'raum-fahrt'],
     'werte.css': ['werte-steigt', 'werte-setzt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
-    'lernapp.css': ['vorlage-kommt', 'teppich-waechst', 'lade-gleitet', 'fliese-setzt-sich', 'feld-glanz', 'reihe-knuepft', 'tor-geht'],
+    'lernapp.css': [
+      'vorlage-kommt',
+      'teppich-waechst',
+      'lade-gleitet',
+      'fliese-setzt-sich',
+      'feld-glanz',
+      'reihe-knuepft',
+      'tor-geht',
+      'ladeglas-laeuft',
+    ],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
     'gabe.css': ['gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'gabe-muenze', 'ziel-oeffnet', 'ziel-schatten', 'kopf-sinkt'],
     'haus.css': [
@@ -246,6 +255,19 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'ziegel.css': ['ziegel-setzt'],
     'wissen.css': ['aufschlag-blaettert', 'aufschlag-schatten', 'nische-kommt', 'nische-geht'],
     'vorstand.css': ['amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
+    'hinstellen.css': ['hinstellen-wackelt'],
+    'jahresblick.css': [
+      'jahr-stern-quert',
+      'jahr-stern-sinkt',
+      'jahr-stern-schrumpft',
+      'jahr-woche-schrumpft',
+      'jahr-tag-tritt-hervor',
+      'jahr-woche-geht',
+      'jahr-wort-kommt',
+    ],
+    'sprachwechsel.css': ['wort-geht', 'wort-kommt'],
+    'verbinden.css': ['verbinden-weg', 'verbinden-wird', 'verbinden-war'],
+    'zelt.css': ['zelt-oeffnet'],
   };
 
   it('@keyframes der Bereiche nur aus dem Register, jede Datei mit einer Regel für reduzierte Bewegung', () => {

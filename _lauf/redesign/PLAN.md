@@ -45,7 +45,7 @@ Nachbauten einzelner Seiten.
 | 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Nischenwand, Koransatz, Kalenderleiste, Verwaltung | fertig |
 | 17 | Flüssig bis zur letzten Seite, Dinge mit eigenem Handwerk: Seitenwechsel, Brunnen, Kandil, Cüz-Kasten, Werkstücke, Lektionsende (`WELLE-17.md`) | fertig |
 | 18 | Schreiben mit echter Vorschau (Ankündigungen, Newsletter, freie Seiten), Kapitel in langen Formularen, Medienwand, Leerstände der Lern-App | fertig |
-| 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | läuft |
+| 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -95,3 +95,6 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Fünfte Lieferung live (`b08e4f90`): Welle 18, Film in Grün, Funde des E2E-Laufs, Rundgang mit 65 neu aufgenommenen Bildschirmen.
   Volle Unit-Suite auf diesem Stand: 4.784 Fälle, ein echter Fund (Nachtname im Rundenkalender der Lern-App, behoben), zwei Fälle brauchen nur
   ein Git-Verzeichnis und laufen im Arbeitsbaum grün. Layoutsprung auf zwölf öffentlichen Seiten gemessen: 0,000 bis 0,002.
+- 23.12.2026: Welle 19 fertig: vierzehn Muster aus Katalog 3 umgedeutet und gebaut (ADR 0055, „Die Website antwortet“), von drei Lesern
+  gegengelesen: 24 Funde, 23 davon behoben, darunter drei ernste (IBAN blieb nach dem Zurückgehen offen, Telefonnummern aus
+  eingefügten Nachrichten, hängengebliebene Wiederholung). Volle Unit-Suite: 4.937 grün.
