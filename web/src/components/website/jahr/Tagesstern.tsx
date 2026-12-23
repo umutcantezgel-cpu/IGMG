@@ -30,7 +30,7 @@ function Naehe({ datum }: { datum: string }) {
  */
 export function Tagesstern({ tag, ziel, name }: { tag: WandTag; /** `id` des Felds in der Wand */ ziel: string; name: string }) {
   return (
-    <a href={`#${ziel}`} className="jahresblick-ort" aria-label={name}>
+    <a href={`#${ziel}`} className="jahresblick-ort" aria-label={`${tagZahl(tag.datum)} – ${name}`}>
       <span aria-hidden className="jahresblick-ruhe" data-art={tag.art}>
         <WandStern art={tag.art} className="size-full" />
         <Naehe datum={tag.datum} />
