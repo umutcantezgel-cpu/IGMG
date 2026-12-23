@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import eingaenge from '../../messages/verwaltung/eingaenge.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C08/C16 (Z-04, Z-06, G-07): Eine Kontaktanfrage kommt in der Verwaltung an – Liste ohne Personendaten, Detail
@@ -14,6 +15,7 @@ const t = eingaenge.eingaenge;
 const fo = formulare.de.formulare;
 
 async function barrierefrei(page: Page) {
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

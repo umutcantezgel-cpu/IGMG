@@ -6,6 +6,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { inTagen } from './hilfen/datum';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * B04 (Z-05, K-07, ADR 0005): Anmeldung zu einer Veranstaltung über die öffentliche Detailseite – ALTCHA im Browser
@@ -91,6 +92,7 @@ test('Anmeldung mit ALTCHA: Bestätigung und Benachrichtigung in Mailpit, Plätz
   await zusammenfassung.getByRole('link', { name: /^E-Mail-Adresse/ }).click();
   await expect(formular.getByLabel(/^E-Mail-Adresse/)).toBeFocused();
   // Barrierefreiheit des Formulars im Fehlerzustand (kein Beispieltermin zeigt das Formular, T5)
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
     .include('#anmeldung')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

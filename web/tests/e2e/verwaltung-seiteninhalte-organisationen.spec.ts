@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Öffentliche Seite neu laden, bis die Erwartung erfüllt ist (höchstens 12 s): Eine Änderung ist sofort sichtbar;
@@ -81,6 +82,7 @@ test('Kontaktdaten: Fehler am Feld mit Sprungverweis, dann speichern; die Kontak
   await expect(page.getByLabel('Facebook', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('Bitte eine Adresse eingeben, die mit https:// beginnt.').first()).toBeVisible();
 
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).include('form').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

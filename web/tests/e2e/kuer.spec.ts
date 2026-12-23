@@ -9,6 +9,7 @@ import ramadan from '../../messages/bereiche/ramadan.json';
 import spenden from '../../messages/bereiche/spenden.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Kür A der Gemeinde-Plattform (AUFTRAG 3.10, H-K01–H-K04): Kalender mit Hidschri-Tagen und vorläufigen besonderen
@@ -33,6 +34,7 @@ async function oeffentlichBis(page: Page, pfad: string, pruefe: () => Promise<vo
 }
 
 async function axe(page: Page) {
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).include('main').withTags(WCAG).analyze();
   expect(ergebnis.violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target.join(' ')).join(', ')}`)).toEqual([]);
 }

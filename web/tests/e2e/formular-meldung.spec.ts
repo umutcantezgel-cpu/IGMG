@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import meldung from '../../messages/bereiche/meldung.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C10b (E-034, E-037, Z-05, K-07, ADR 0005): öffentliche Meldung auf /meldung – ALTCHA im Browser unter der öffentlichen
@@ -77,6 +78,7 @@ test('Meldung: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, Ticket i
   await zusammenfassung.getByRole('link', { name: /^Meldungstyp/ }).click();
   await expect(meldungstyp).toBeFocused();
   // Barrierefreiheit des Formulars im Fehlerzustand
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
     .include('#meldung')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

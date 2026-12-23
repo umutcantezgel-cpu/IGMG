@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import bereich from '../../messages/bereiche/mitglied.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * B06 (Z-05, Z-08, K-07, K-11): Mitgliedsantrag im FormWizard in drei Schritten – Schritte vom Server (E-028):
@@ -54,6 +55,7 @@ test('Mitgliedsantrag in drei Schritten bis zur Bestätigung', async ({ page }) 
   await expect(zusammenfassung.getByRole('link')).toHaveCount(3);
   await zusammenfassung.getByRole('link', { name: feld(m.feld.vorname) }).click();
   await expect(form.getByLabel(feld(m.feld.vorname))).toBeFocused();
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 
@@ -85,6 +87,7 @@ test('Mitgliedsantrag in drei Schritten bis zur Bestätigung', async ({ page }) 
   const fehlerAntwort = page.getByRole('alert').filter({ hasText: fw.fehler.pruefen });
   await expect(fehlerAntwort).toBeFocused();
   await expect(fehlerAntwort.getByRole('link')).toHaveCount(2);
+  await auftritteFertig(page);
   const axeFehler = await new AxeBuilder({ page })
     .include('main')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import quran from '../../messages/bereiche/quran.json';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * E2E Quran-Seiten (O-Q01): Übersicht, Surenseite, Cüz und Tajwid in allen drei Sprachen – Status, Sprache, genau
@@ -48,6 +49,7 @@ for (const s of SEITEN) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.h1);
     const ueberlauf = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(ueberlauf).toBeLessThanOrEqual(0);
+    await auftritteFertig(page);
     const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(ergebnis.violations.map((v) => `${v.id} (${v.nodes.length} Knoten)`)).toEqual([]);
   });

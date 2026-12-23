@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
 import { bereichImFach } from './hilfen/leiste';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * V14 Verwaltung › Styleguide: Aufruf über die Seitenleiste, Sprungnavigation, Token-Namen aus der Liste,
@@ -46,6 +47,7 @@ test('Styleguide: Aufruf, Abschnitte, Tokens, Felder und Barrierefreiheit', asyn
   await expect(page.locator('#pillen').getByText('Veröffentlicht', { exact: true })).toBeVisible();
 
   // Barrierefreiheit: axe mit den WCAG-Regelsätzen aus tests/e2e/barrierefreiheit.spec.ts
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   const befunde = ergebnis.violations.map(
     (v) =>

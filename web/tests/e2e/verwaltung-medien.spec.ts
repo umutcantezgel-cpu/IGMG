@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import medien from '../../messages/verwaltung/medien.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /** C11 (ADR 0007, K-10): Bild hochladen (Alt-Text Pflicht), ausliefern, in den Papierkorb, endgültig löschen. */
 const t = medien.medien;
@@ -49,6 +50,7 @@ test('Medien: hochladen mit Alt-Text, ausliefern, Papierkorb, endgültig lösche
   const antwort = await page.request.get(adresse);
   expect(antwort.status()).toBe(200);
   expect(antwort.headers()['content-type']).toBe('image/png');
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

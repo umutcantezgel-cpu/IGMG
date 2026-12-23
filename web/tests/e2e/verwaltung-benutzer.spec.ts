@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import benutzer from '../../messages/verwaltung/benutzer.json';
 import { TESTPASSWORT } from './hilfen/einladung';
 import { angemeldetesKonto, eigeneAbsenderAdresse } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C12 (K-06, Z-06): Administration lädt eine Person ein (Mail in Mailpit, Link einmalig sichtbar), die Person nimmt
@@ -14,6 +15,7 @@ const t = benutzer.benutzer;
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:8025';
 
 async function barrierefrei(page: Page) {
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

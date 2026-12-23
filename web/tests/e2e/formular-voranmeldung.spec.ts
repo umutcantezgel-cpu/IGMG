@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import bereich from '../../messages/bereiche/voranmeldung.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * B01/B05 (Z-05, Z-08, K-07, K-11): Schüler-Voranmeldung im FormWizard – Schritte vom Server (E-028):
@@ -57,6 +58,7 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   await expect(zusammenfassung.getByRole('link')).toHaveCount(5);
   await zusammenfassung.getByRole('link', { name: new RegExp(`^${v.feld.vorname}`) }).click();
   await expect(form.getByLabel(new RegExp(`^${v.feld.vorname}`))).toBeFocused();
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

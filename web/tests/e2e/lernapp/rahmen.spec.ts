@@ -8,6 +8,7 @@ import de from '../../../messages/lernapp/de.json';
 import tr from '../../../messages/lernapp/tr.json';
 import { beispielkonten, passwort } from '../hilfen/gemeinde';
 import { eigeneAbsenderAdresse } from '../hilfen/konto';
+import { auftritteFertig } from '../hilfen/ruhe';
 
 /**
  * Rahmen der Lern-App (L1-03; ADR 0037 mit Fortschreibung S1, ADR 0044, KERN 4.0 §7–§8), Projekte „telefon“ (390 px) und
@@ -47,6 +48,7 @@ async function oberflaeche(page: Page) {
 
 /** axe (WCAG 2.2 AA); gezählt werden ernste und kritische Befunde, als lesbare Zeilen. */
 async function ernsteBefunde(page: Page, kennzeichen: string): Promise<string[]> {
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   return ergebnis.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')

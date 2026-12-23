@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C13: Verwaltung › Audit-Log (G-07, K-06). Nur Administration sieht das Log (Recht `audit.lesen`); andere Rollen
@@ -55,6 +56,7 @@ test('Administration liest das Audit-Log, filtert nach Aktion und sieht keine Pe
 
   // Barrierefreiheit (axe, WCAG 2.2 AA) auf Filter und Tabelle
   await page.goto('/verwaltung/audit');
+  await auftritteFertig(page);
   const befunde = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(befunde.violations.map((v) => `${v.id}: ${v.nodes.length} Knoten`)).toEqual([]);
 });

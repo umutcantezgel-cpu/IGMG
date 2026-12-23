@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test as basis, expect as basisExpect, type Page } from '@playwright/test';
 import texte from '../../messages/verwaltung/rezitationen.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Rezitations-Werkstatt (O-Q02, H-Q05, ADR 0029, Z-16): Rezitation anlegen, Testton hochladen, Versgrenzen aus Stille
@@ -188,6 +189,7 @@ test('Werkstatt: Testton hochladen, Grenzen vorschlagen und speichern, mitklopfe
   await expect(pruefen.getByText(fuelle(w.pruefen.bestaetigt, { nr: 1 }))).toBeVisible();
   await expect(vers1.getByText(w.pruefen.standGeprueft)).toBeVisible();
 
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import gz from '../../messages/verwaltung/gebetszeiten.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C07 (K-08, ADR 0008): Tabelle hochladen → prüfen (Vorschau) → übernehmen → die öffentliche Seite zeigt die
@@ -27,6 +28,7 @@ test('Gebetszeiten: Import prüfen, übernehmen, öffentlich sehen, wieder entfe
   await angemeldetesKonto(page);
   await page.goto('/verwaltung/gebetszeiten');
   await expect(page.getByRole('heading', { level: 1, name: t.titel })).toBeVisible();
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

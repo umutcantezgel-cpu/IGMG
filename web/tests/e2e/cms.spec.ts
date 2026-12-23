@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import seitenTexte from '../../messages/verwaltung/seiten.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * CMS (ADR 0032): Seite im Editor anlegen und veröffentlichen → öffentlich unter ihrer Adresse; zweite Fassung
@@ -18,6 +19,7 @@ const mehrzahl = (text: string, n: number) => (/other \{([^}]*)\}/.exec(text)?.[
 
 /** axe (WCAG 2.2 AA) auf der geladenen Seite: Regel und erste Ziele je Befund, erwartet keiner. */
 async function axeBefunde(page: Page): Promise<string[]> {
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   return ergebnis.violations.map(
     (v) =>

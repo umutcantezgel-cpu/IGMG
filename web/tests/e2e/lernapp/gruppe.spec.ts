@@ -12,6 +12,7 @@ import de from '../../../messages/lernapp/de.json';
 import { beispielkonten, emailAnmelden, kindAnmelden, leitungAnmelden, passwort } from '../hilfen/gemeinde';
 import { eigeneAbsenderAdresse } from '../hilfen/konto';
 import { ernsteBefunde, KURS, LEKTION_1, liveRegion, spieleLektion1 } from './hilfen';
+import { auftritteFertig } from '../hilfen/ruhe';
 
 /**
  * Lehrkraft → Schüler*in → Lehrkraft (Tor L7; L7-02; PLAN §3.1; ADR 0043 Nr. 7/8; KERN 4.0 §5): Die Lehrkraft weist in
@@ -137,6 +138,7 @@ async function axeBeideBreiten(page: Page, kennzeichen: string): Promise<string[
   const vorher = page.viewportSize();
   for (const breite of [390, 1440]) {
     await page.setViewportSize({ width: breite, height: 900 });
+    await auftritteFertig(page);
     const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     for (const v of ergebnis.violations)
       if (v.impact === 'serious' || v.impact === 'critical')
@@ -451,7 +453,7 @@ test('Kind sendet einen Text an die Lehrkraft, die Lehrkraft gibt ihn mit Rückm
     befunde.push(...(await ernsteBefunde(k, 'Konto mit Schreibabgaben')));
     await konto.getByLabel(kontoAbgaben.bestaetigt, { exact: true }).check();
     await konto.getByRole('button', { name: kontoAbgaben.knopf, exact: true }).click();
-    await expect(k.getByText(kontoAbgaben.geloescht, { exact: true })).toBeVisible();
+    await expect(k.getByText(kontoTexte.de.konto.bund.kind.konto.abgaben.geloescht, { exact: true })).toBeVisible();
     await k.goto('/lern-app/de/gruppe');
     await k.getByRole('button', { name: de.gruppe.laden, exact: true }).click();
     await expect(k.getByRole('region', { name: sa.liste.titel, exact: true })).toContainText(sa.liste.leer);

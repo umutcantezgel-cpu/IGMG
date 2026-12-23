@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import medien from '../../messages/verwaltung/medien.json';
 import medienwahl from '../../messages/verwaltung/medienwahl.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C11b (ADR 0007): Bild hochladen, in einer Neuigkeit als Titelbild und im Text wählen, veröffentlichen – öffentlich
@@ -46,6 +47,7 @@ test('Neuigkeit mit Titelbild und Bild im Text: Auswahl in der Verwaltung, Anzei
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel(tw.filter)).toBeFocused();
   await dialog.getByLabel(tw.filter).fill(kennung);
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
     .include('dialog[open]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

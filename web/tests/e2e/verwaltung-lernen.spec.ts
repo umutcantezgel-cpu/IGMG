@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import texte from '../../messages/verwaltung/lernen.json';
 import { angemeldetesKonto } from './hilfen/konto';
 import { bereichImFach } from './hilfen/leiste';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Verwaltung „Lernen und Aufnahme“ (O-L01, H-L01…L05) im Browser als Rolle Bildung: Gruppe anlegen (Fehler am Feld,
@@ -57,6 +58,7 @@ test('Gruppe anlegen, Chat-Lage (S-02), Termine; Lehrplan; Lehrkraft einladen un
   await expect(page).toHaveURL(/meldung=termine&anzahl=\d+#termine$/);
   await expect(page.getByRole('status').filter({ hasText: /künftige Termine|künftiger Termin/ })).toBeVisible();
 
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

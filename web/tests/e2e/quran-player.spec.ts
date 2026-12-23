@@ -3,6 +3,7 @@ import { test as basis, expect, type Page } from '@playwright/test';
 import quran from '../../messages/bereiche/quran.json';
 import { TAG } from '../../src/lib/cache/tags';
 import { entferneTestRezitation, erneuereCaches, legeTestRezitationAn, type TestRezitation } from './hilfen/rezitation';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Player des Koran-Lesers mit aktiver Rezitation (Z-16, F-28; Endprüfung Stufe C: „Eine E2E für den Player mit aktiver
@@ -219,6 +220,7 @@ test('390 px: Player ohne Überlauf, Bedienelemente mindestens 44 px; axe ohne B
     expect(box?.height ?? 0, `Höhe von ${await ziel.evaluate((e) => e.outerHTML.slice(0, 80))}`).toBeGreaterThanOrEqual(44);
   }
   await p.getByRole('button', { name: P.pause, exact: true }).click();
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
     .include('section.player')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

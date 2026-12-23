@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import kontakt from '../../messages/bereiche/kontaktformular.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * B03 (Z-05, K-07, ADR 0005): Kontaktformular auf /kontakt – ALTCHA im Browser unter der öffentlichen CSP,
@@ -60,6 +61,7 @@ test('Kontaktformular: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, 
   await zusammenfassung.getByRole('link', { name: /^E-Mail/ }).click();
   await expect(formular.getByLabel(/^E-Mail/)).toBeFocused();
   // Barrierefreiheit des Formulars im Fehlerzustand
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
     .include('#nachricht')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

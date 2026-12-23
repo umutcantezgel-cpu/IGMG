@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import wissen from '../../messages/bereiche/wissen.json';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * Religiöse Erklärtexte als gekennzeichneter Entwurf (Plan Marktstart P5, ADR 0047): Mit dem Schalter
@@ -75,6 +76,7 @@ for (const s of SPRACHEN) {
 
 test('axe: Themenseite mit Entwurfshinweis ohne Befund (WCAG 2.2 AA)', async ({ page }) => {
   await oeffne(page, '/islamisches-wissen/zakat-fitra-qurban');
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(ergebnis.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 });

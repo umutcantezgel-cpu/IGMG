@@ -5,6 +5,7 @@ import formulare from '../../messages/bereiche/formulare.json';
 import bereich from '../../messages/bereiche/moschee-anfrage.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * B07 (Z-05, Z-08, K-07, K-11, G-07): Webseite für Moscheen im FormWizard – drei Schritte vom Server (E-028):
@@ -57,6 +58,7 @@ test('Webseite-Anfrage in drei Schritten bis zur Bestätigung', async ({ page },
   await expect(feld(m.feld.mosqueName)).toHaveAttribute('aria-invalid', 'true');
   await zusammenfassung.getByRole('link', { name: beschriftung(m.feld.mosqueName) }).click();
   await expect(feld(m.feld.mosqueName)).toBeFocused();
+  await auftritteFertig(page);
   const axe = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

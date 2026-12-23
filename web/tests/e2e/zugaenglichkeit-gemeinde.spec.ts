@@ -9,6 +9,7 @@ import lernenTexte from '../../messages/verwaltung/lernen.json';
 import { beispielkonten, kindAnmelden, leitungAnmelden, type Zugaenge } from './hilfen/gemeinde';
 import { angemeldetesKonto, eigeneAbsenderAdresse } from './hilfen/konto';
 import { schutzrolleWirksam } from './hilfen/schutzrolle';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /** Gegen den Entwicklungsserver kompiliert jede Seite beim ersten Aufruf noch – großzügiger warten. */
 const expect = basisExpect.configure({ timeout: 15_000 });
@@ -40,14 +41,7 @@ const zugaenge = () => (vorhanden ??= beispielkonten());
  * laufenden Auftritten: Mitten im Einblenden einer neuen Nachricht (`tritt-auf`) ist jeder Kontrast noch zu gering.
  */
 async function pruefeAxe(page: Page, ort: string) {
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
-        .map((a) => a.finished),
-    ),
-  );
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const zeile = (v: (typeof ergebnis.violations)[number]) =>
     `${v.id} (${v.impact ?? 'unbekannt'}, ${v.nodes.length} Knoten): ${v.nodes

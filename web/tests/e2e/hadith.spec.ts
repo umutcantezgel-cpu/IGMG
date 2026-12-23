@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import barriere from '../../messages/bereiche/barrierefreiheit.json';
 import hadith from '../../messages/bereiche/hadith.json';
 import quellen from '../../messages/bereiche/quellen.json';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * E2E Hadith (AUFTRAG 3.3, H-D01) mit /quellen und /barrierefreiheit (H-R01). Ob die Gesamtsammlung sichtbar ist, hängt
@@ -42,6 +43,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 async function ohneBefund(page: Page) {
+  await auftritteFertig(page);
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(ergebnis.violations.map((v) => `${v.id} (${v.nodes.length} Knoten)`)).toEqual([]);
   const ueberlauf = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import quran from '../../messages/bereiche/quran.json';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * E2E Koran-Leser (O-Q01, H-Q01, H-Q02): Wortkarte per Tastatur (ein Tab-Halt je Vers, Pfeiltasten, Eingabe),
@@ -54,6 +55,7 @@ test('Wortkarte per Tastatur: ein Tab-Halt je Vers, Pfeiltasten durch die Wörte
   await expect(karte.getByText(/\d+/).first()).toBeVisible();
   await expect(page.locator('#v1 [data-w="2"]')).toHaveAttribute('aria-expanded', 'true');
 
+  await auftritteFertig(page);
   const befunde = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(befunde.violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
 
@@ -84,6 +86,7 @@ test('Wortkarte → Tajwid-Seitenleiste: Regel mit Familie, Platzhalter statt un
   await expect(leiste.locator('.regel-markiert')).not.toHaveCount(0);
   await expect(leiste.getByRole('link', { name: T.tajwidLeiste.alleRegeln })).toHaveAttribute('href', /\/quran\/tajwid#regel-/);
 
+  await auftritteFertig(page);
   const befunde = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(befunde.violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
 

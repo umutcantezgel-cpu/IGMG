@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * T5: Barrierefreiheit der öffentlichen Routen (K-11, WCAG 2.2 AA).
@@ -165,17 +166,6 @@ async function pruefeSeite(page: Page): Promise<string[]> {
   befunde.push(...(await axeBefunde(page, '')));
   if ((await page.locator(FAHRT).count()) > 0) befunde.push(...(await pruefeFahrt(page)));
   return befunde;
-}
-
-/** Wartet, bis die einmaligen Auftritte zu Ende sind (halb eingeblendeter Text hat keinen Kontrast); an das Rollen gebundene zählen nicht. */
-async function auftritteFertig(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) => a.playState !== 'running' || !(a.timeline instanceof DocumentTimeline) || a.effect?.getTiming().iterations === Infinity,
-      ),
-  );
 }
 
 /** Rollt durch die Fahrt und prüft jede Station, sobald ihr Text ganz im Bild steht. Jede muss dabei einmal gelesen werden können. */
