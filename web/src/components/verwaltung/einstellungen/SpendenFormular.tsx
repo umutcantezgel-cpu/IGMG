@@ -85,9 +85,9 @@ export function SpendenFormular({ startwerte }: { startwerte: Record<string, str
             Boolean(w[`zweck${i}TitelDe`] || w[`zweck${i}Verwendungszweck`]) ||
             fehlerListe.some((k) => k.startsWith(`zweck${i}`));
           return (
-            <details key={i} open={offen} className="rounded-md border border-linie p-4">
-              <summary className="min-h-11 cursor-pointer font-bold">{t('zweck', { nr: i + 1 })}</summary>
-              <div className="mt-3 grid gap-4 md:grid-cols-2">
+            <details key={i} open={offen} className="klapp">
+              <summary className="font-display text-20 font-bold">{t('zweck', { nr: i + 1 })}</summary>
+              <div className="grid gap-4 pt-2 pb-6 md:grid-cols-2">
                 {feld(`zweck${i}TitelDe`, t('titelFeld'), { max: 80 })}
                 {feld(`zweck${i}Verwendungszweck`, t('verwendungszweck'), { hinweis: t('verwendungszweckHinweis'), max: 140 })}
                 {feld(`zweck${i}BeschreibungDe`, t('beschreibung'), { max: 300, bereich: true, breit: true })}

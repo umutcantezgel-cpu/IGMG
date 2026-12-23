@@ -267,8 +267,8 @@ export function MehrsprachigFeld({
         hinweis={hinweis}
         zeilen={zeilen}
       />
-      <details ref={details} open={anfangsOffen} className="rounded-md border border-linie bg-sand px-4 py-3">
-        <summary className="inline-flex min-h-12 cursor-pointer items-center font-bold">{t('uebersetzungen')}</summary>
+      <details ref={details} open={anfangsOffen} className="klapp">
+        <summary>{t('uebersetzungen')}</summary>
         <div className="mt-3 flex flex-col gap-4">
           <p className="text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p>
           <TextFeld
@@ -362,9 +362,9 @@ export function Liste<T>({
         {eintraege.map((eintrag, index) => {
           const nr = t('eintrag', { nr: index + 1 });
           return (
-            <li key={index} id={`${id}-${index}`} tabIndex={-1} className="flex flex-col gap-4 rounded-md border border-linie bg-weiss p-4">
+            <li key={index} id={`${id}-${index}`} tabIndex={-1} className="flex flex-col gap-4 border-t-2 border-tinte bg-weiss p-4 md:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold">{nr}</span>
+                <span className="font-display text-24 font-bold">{nr}</span>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"

@@ -92,7 +92,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
         </ul>
         {!abgleich.feed && !abgleich.datei ? <Meldung art="info">{t('abgleich.nichtEingerichtet')}</Meldung> : null}
         {abgleich.ausstehend ? (
-          <section aria-labelledby="gz-ausstehend" className="flex flex-col gap-3 rounded-md border border-linie p-4">
+          <section aria-labelledby="gz-ausstehend" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
             <h3 id="gz-ausstehend" className="text-20 font-bold">
               {t('abgleich.ausstehendTitel')}
             </h3>
@@ -110,7 +110,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
           </section>
         ) : null}
         {abgleich.konflikte.length ? (
-          <section aria-labelledby="gz-konflikte" className="flex flex-col gap-3 rounded-md border border-linie p-4">
+          <section aria-labelledby="gz-konflikte" className="flex flex-col gap-3 border-t-2 border-tinte pt-4">
             <h3 id="gz-konflikte" className="text-20 font-bold">
               {t('abgleich.konflikteTitel')}
             </h3>

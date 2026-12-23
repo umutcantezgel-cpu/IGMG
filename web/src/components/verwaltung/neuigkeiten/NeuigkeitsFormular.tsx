@@ -168,7 +168,7 @@ export function NeuigkeitsFormular({
       {nurLesen ? (
         <>
           <p className="font-bold">{label}</p>
-          <div className="rounded-md border border-linie bg-sand p-4">
+          <div className="bg-sand p-4 md:p-6">
             {startwert ? <RichText doc={startwert} /> : <p className="text-tinte-2">{t('formular.keinInhalt')}</p>}
           </div>
         </>
@@ -300,8 +300,8 @@ export function NeuigkeitsFormular({
           }
         />
 
-        <details className="border-t-2 border-tinte py-5" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
-          <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
+        <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+          <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
           <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
           <div className="mt-4 grid gap-6 lg:grid-cols-2">
             <fieldset className="flex flex-col gap-4">

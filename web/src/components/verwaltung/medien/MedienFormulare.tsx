@@ -34,8 +34,8 @@ function TextFelder({ z, start, tv }: { z: MedienZustand; start: Start; tv: stri
         defaultValue={wert('altDe')}
         fehler={fehler('altDe')}
       />
-      <details className="rounded-md border border-linie px-4 py-2" open={Boolean(start.altTr || start.altEn)}>
-        <summary className="min-h-11 cursor-pointer content-center font-bold">{t('hochladen.uebersetzungen')}</summary>
+      <details className="klapp" open={Boolean(start.altTr || start.altEn)}>
+        <summary>{t('hochladen.uebersetzungen')}</summary>
         <div className="flex flex-col gap-4 py-3">
           <Feld
             id="medium-alt-tr"

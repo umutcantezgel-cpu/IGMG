@@ -198,7 +198,7 @@ function Abgleich({ daten, darfBearbeiten }: { daten: WerkstattDaten; darfBearbe
               role="region"
               aria-label={t('wellenform.tabelle')}
               tabIndex={0}
-              className="relative overflow-x-auto rounded-md border border-linie"
+              className="relative overflow-x-auto border-y-2 border-tinte"
             >
               <table className="w-full text-start tabular-nums">
                 <thead className="tabellenkopf">
@@ -383,7 +383,7 @@ function Pruefwiedergabe({
               key={v.nr}
               data-v={v.nr}
               data-aktiv={aktiv === v.nr ? '' : undefined}
-              className="werkstatt-vers flex flex-col gap-2 rounded-md border border-linie p-3 md:p-4"
+              className="werkstatt-vers flex flex-col gap-2 border-t-2 border-tinte px-3 py-4 md:px-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex flex-wrap items-center gap-2 font-bold">

@@ -74,7 +74,7 @@ export function NotizVerlauf({ id, start, darfSchreiben }: { id: string; start: 
           {notizen.map((n, i) => (
             <li
               key={n.id}
-              className={cn('flex flex-col gap-1 rounded-md border border-linie bg-papier p-4', i === 0 && gespeichert && 'tritt-auf')}
+              className={cn('flex flex-col gap-1 border-l-8 border-gold bg-papier px-4 py-2', i === 0 && gespeichert && 'tritt-auf')}
             >
               <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
                 <StickyNote aria-hidden className="size-4 shrink-0" />

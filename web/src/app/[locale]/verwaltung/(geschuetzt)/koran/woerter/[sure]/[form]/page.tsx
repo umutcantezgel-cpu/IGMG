@@ -127,8 +127,8 @@ export default async function WortformSeite({ params }: PageProps<'/[locale]/ver
                   />
                 ) : null}
                 {b ? (
-                  <details className="text-16">
-                    <summary className="flex min-h-12 cursor-pointer items-center font-bold">{t('verlauf.titel')}</summary>
+                  <details className="klapp">
+                    <summary>{t('verlauf.titel')}</summary>
                     <VerlaufListe eintraege={verlaeufe[i]} />
                   </details>
                 ) : null}

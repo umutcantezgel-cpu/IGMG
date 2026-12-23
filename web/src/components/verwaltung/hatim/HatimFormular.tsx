@@ -116,8 +116,8 @@ export function HatimFormular({
           </>
         }
       />
-      <details className="border-t-2 border-tinte py-5" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
-        <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
+      <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+        <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           {SPRACHEN.map((s) => (
             <fieldset key={s} className="flex flex-col gap-4">

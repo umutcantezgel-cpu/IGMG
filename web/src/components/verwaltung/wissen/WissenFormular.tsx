@@ -159,10 +159,10 @@ export function WissenFormular({
         }
       />
       <details
-        className="border-t-2 border-tinte py-5"
+        className="klapp klapp-gross"
         open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En || w.titelTr || w.titelEn)}
       >
-        <summary className="flex min-h-12 cursor-pointer items-center font-display text-24 font-semibold">
+        <summary className="font-display text-24 font-semibold">
           {t('formular.abschnittUebersetzung')}
         </summary>
         <p className="mt-1 text-16 text-tinte-2">{t('formular.uebersetzungHinweis')}</p>
@@ -199,7 +199,7 @@ export function WissenFormular({
           </div>
         </div>
       </fieldset>
-      <div className="flex flex-col gap-3 rounded-lg border border-linie bg-papier p-5">
+      <div className="flex flex-col gap-3 border-y-2 border-tinte py-5">
         <p className="max-w-einleitung text-16 text-tinte-2">
           {stand === 'geprueft'
             ? t('formular.hinweisGeprueft')

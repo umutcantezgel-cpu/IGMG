@@ -157,8 +157,8 @@ export function BesondererTagFormular({
           </>
         }
       />
-      <details className="border-t-2 border-tinte py-5" open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}>
-        <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
+      <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}>
+        <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <div className="mt-4 grid gap-6">
           {SPRACHEN.map((s) => (
             <fieldset key={s} className="grid gap-4 md:grid-cols-2">

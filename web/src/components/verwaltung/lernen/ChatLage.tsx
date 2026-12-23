@@ -29,10 +29,10 @@ export async function ChatLage({
     <section
       aria-labelledby="gruppe-chat"
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-lg border p-5 md:flex-row md:items-start md:gap-4 md:p-6',
+        'flex min-w-0 flex-col gap-3 border-l-8 p-5 md:flex-row md:items-start md:gap-4 md:p-6',
         lage === 'bereit' && 'border-gruen-700 bg-gruen-50',
         lage === 'zuWenigeErwachsene' && 'border-warnung bg-warnung-toenung',
-        lage === 'aus' && 'border-linie bg-weiss',
+        lage === 'aus' && 'border-rand bg-weiss',
       )}
     >
       <Icon

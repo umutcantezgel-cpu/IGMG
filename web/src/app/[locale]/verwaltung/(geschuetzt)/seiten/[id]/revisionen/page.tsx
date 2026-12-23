@@ -128,7 +128,7 @@ export default async function SeitenRevisionen({ params, searchParams }: PagePro
             {t('revision.ansichtTitel', { zeit: zeit(ansicht.erstelltAm) })}
           </h2>
           <p className="text-16 text-tinte-2">{t('revision.ansichtHinweis')}</p>
-          <div className="overflow-hidden rounded-lg border border-linie bg-papier">
+          <div className="overflow-clip border-2 border-tinte bg-papier shadow-s2 max-md:-mx-4 max-md:border-x-0">
             <FreieSeiteInhalt
               eingebettet
               sprache="de"

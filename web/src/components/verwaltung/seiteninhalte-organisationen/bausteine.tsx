@@ -203,9 +203,9 @@ export function MehrsprachigFeld({
         zeilen={zeilen}
         max={max}
       />
-      <details className="rounded-md border border-linie p-4" open={offen}>
-        <summary className="flex min-h-12 cursor-pointer items-center font-bold">{t('uebersetzungen.aufklappen')}</summary>
-        <div className="mt-3 flex flex-col gap-4">
+      <details className="klapp" open={offen}>
+        <summary>{t('uebersetzungen.aufklappen')}</summary>
+        <div className="flex flex-col gap-4 pt-2 pb-5">
           <p className="text-16 text-tinte-2">{t('uebersetzungen.hinweis')}</p>
           <TextFeld
             pfad={`${pfad}.tr`}
@@ -276,9 +276,14 @@ export function Reihe<T>({
           {liste.eintraege.map((e, i) => {
             const name = `${gruppe} ${i + 1}`;
             return (
-              <li key={e.k} data-k={e.k} tabIndex={-1} className="flex min-w-0 flex-col gap-4 rounded-md border border-linie p-4">
+              <li
+                key={e.k}
+                data-k={e.k}
+                tabIndex={-1}
+                className="flex min-w-0 flex-col gap-4 border-t border-rand pt-4 first:border-t-0 first:pt-0"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold">{name}</p>
+                  <p className="font-display text-20 font-bold">{name}</p>
                   <div className="flex gap-2">
                     <Button
                       type="button"

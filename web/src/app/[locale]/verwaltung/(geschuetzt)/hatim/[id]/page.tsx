@@ -128,7 +128,7 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
         {namen ? (
           <>
             <Meldung art="info">{t('stand.namenHinweis')}</Meldung>
-            <div className="relative overflow-x-auto rounded-md border border-linie">
+            <div className="relative overflow-x-auto border-y-2 border-tinte">
               <table className="w-full min-w-xl border-collapse text-left">
                 <caption className="sr-only">{t('stand.tabelle')}</caption>
                 <thead className="tabellenkopf">
@@ -167,7 +167,7 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
         ) : (
           <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
             {h.teile.map((stand, i) => (
-              <li key={i} className="flex items-center gap-2 rounded-md border border-linie px-3 py-2 text-16">
+              <li key={i} className="flex items-center gap-2 border-b border-rand py-2 text-18">
                 <StandZeichen stand={stand} kennung={`v-${i}`} />
                 <span>
                   <span className="font-bold">{t('stand.cuz', { nr: i + 1 })}</span> · {t(`stand.${stand}`)}

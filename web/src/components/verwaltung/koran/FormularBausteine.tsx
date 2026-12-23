@@ -258,9 +258,9 @@ export function AktionsFormular({
   );
   if (!aufklappen) return inhalt;
   return (
-    <details className="group rounded-md border border-linie bg-papier">
-      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-bold text-tinte marker:text-tinte-2">{aufklappen}</summary>
-      <div className="border-t border-linie p-4">{inhalt}</div>
+    <details className="klapp">
+      <summary>{aufklappen}</summary>
+      <div className="pt-2 pb-5">{inhalt}</div>
     </details>
   );
 }
@@ -316,11 +316,9 @@ export function FreigabeSchritte({
         </div>
       ) : null}
       {status !== 'entwurf' && darfFreigeben ? (
-        <details className="rounded-md border border-linie bg-papier">
-          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-bold text-tinte marker:text-tinte-2">
-            {status === 'geprueft' ? t('aktion.aufhebenOeffnen') : t('aktion.zurueckweisenOeffnen')}
-          </summary>
-          <form action={absenden} className="flex flex-col gap-3 border-t border-linie p-4" noValidate>
+        <details className="klapp">
+          <summary>{status === 'geprueft' ? t('aktion.aufhebenOeffnen') : t('aktion.zurueckweisenOeffnen')}</summary>
+          <form action={absenden} className="flex flex-col gap-3 pt-2 pb-5" noValidate>
             {versteckt('entwurf')}
             <TextBereich
               id={id('grund')}

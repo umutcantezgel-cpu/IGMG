@@ -68,16 +68,19 @@ export default async function WissenRevisionen({ params, searchParams }: PagePro
       {liste.length === 0 ? (
         <ListenLeer text={t('revision.leer')} />
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="border-t-2 border-tinte">
           {liste.map((r, i) => (
             <li
               key={r.id}
               className={cn(
-                'flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-linie p-4 md:p-5',
-                ansicht?.id === r.id ? 'bg-gruen-50' : 'bg-weiss',
+                'flex flex-wrap items-center gap-x-5 gap-y-3 border-b-2 border-tinte py-4 md:gap-x-8 md:py-5',
+                ansicht?.id === r.id && 'bg-gruen-50',
               )}
             >
-              <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
+              <span aria-hidden className="w-16 text-right font-display text-48 leading-none font-bold text-gruen-800 tabular-nums">
+                {liste.length - i}
+              </span>
+              <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
                 <p className="flex flex-wrap items-center gap-2 font-bold tabular-nums">
                   {zeit(r.erstelltAm)}
                   {i === 0 ? <span className={cn(PILLE, 'bg-gruen-50 text-gruen-800')}>{t('revision.aktuell')}</span> : null}
@@ -124,11 +127,7 @@ export default async function WissenRevisionen({ params, searchParams }: PagePro
             const kurztext = textIn(fassung.kurztext, s);
             const doc = dokumentIn(fassung.inhalt, s);
             return (
-              <section
-                key={s}
-                aria-labelledby={`ansicht-${s}`}
-                className="flex flex-col gap-3 rounded-lg border border-linie bg-papier p-5 md:p-6"
-              >
+              <section key={s} aria-labelledby={`ansicht-${s}`} className="flex flex-col gap-3 border-t-2 border-tinte py-5">
                 <h3 id={`ansicht-${s}`} className="text-16 font-bold tracking-normal text-tinte-2">
                   {t(`revision.sprache.${s}`)}
                 </h3>

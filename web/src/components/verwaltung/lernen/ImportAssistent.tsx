@@ -466,7 +466,7 @@ function ZeilenTabelle({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className="text-16 text-tinte-2 md:hidden">{ts('wischen')}</p>
-      <div role="region" aria-label={beschriftung} tabIndex={0} className="relative min-w-0 overflow-x-auto rounded-md border border-linie">
+      <div role="region" aria-label={beschriftung} tabIndex={0} className="relative min-w-0 overflow-x-auto border-y-2 border-tinte">
         <table className="w-full min-w-176 border-separate border-spacing-0 text-left text-16">
           <caption className="sr-only">{beschriftung}</caption>
           <thead>

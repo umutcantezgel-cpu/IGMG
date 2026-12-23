@@ -179,7 +179,7 @@ export function AufnahmeStudio({ eintrag, sprecher }: { eintrag: string; spreche
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-linie p-3">
+    <div className="flex flex-col gap-3 border-l-8 border-tuerkis bg-weiss p-3">
       <div ref={meldungRef} tabIndex={-1} className="outline-none empty:hidden">
         {meldung ? <Meldung art={meldung.art}>{meldung.text}</Meldung> : null}
       </div>

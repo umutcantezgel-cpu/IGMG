@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { prozent, vierAugenErfuellt, type FreigabeStatus, type ReligioeseArt } from '@/lib/religioes/freigabe';
 import { cn } from '@/lib/utils';
@@ -45,27 +46,15 @@ export type KoranBereich = (typeof BEREICHE)[number]['schluessel'];
 export async function KoranNavigation({ aktiv }: { aktiv: KoranBereich }) {
   const t = await getTranslations('verwaltung.koran');
   return (
-    <nav aria-label={t('navName')} className="relative -mx-1 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 border-b border-linie px-1">
-        {BEREICHE.map((b) => {
-          const ist = b.schluessel === aktiv;
-          return (
-            <li key={b.schluessel}>
-              <NextLink
-                href={b.pfad}
-                aria-current={ist ? 'page' : undefined}
-                className={cn(
-                  '-mb-px inline-flex min-h-12 items-center border-b-4 px-4 font-bold no-underline',
-                  ist ? 'border-gruen-700 text-gruen-800' : 'border-transparent text-tinte-2 hover:text-tinte',
-                )}
-              >
-                {t(`bereich.${b.schluessel}`)}
-              </NextLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <StandReiter
+      titel={t('navName')}
+      reiter={BEREICHE.map((b) => ({
+        schluessel: b.schluessel,
+        label: t(`bereich.${b.schluessel}`),
+        href: b.pfad,
+        aktiv: b.schluessel === aktiv,
+      }))}
+    />
   );
 }
 

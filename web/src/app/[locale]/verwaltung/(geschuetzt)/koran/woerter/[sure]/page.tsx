@@ -68,7 +68,7 @@ export default async function SureWerkstattSeite({ params, searchParams }: PageP
         titel={t('woerter.sureTitel', { nr: sure.nr, name: sure.umschrift || sure.nr })}
         einleitung={t('woerter.sureEinleitung', { formen: zahlen.alle, verse: sure.verse })}
         aktion={
-          <span lang="ar" dir="rtl" className="font-quran text-arabisch-2">
+          <span lang="ar" dir="rtl" className="font-quran text-display-2 leading-normal">
             {sure.nameAr}
           </span>
         }

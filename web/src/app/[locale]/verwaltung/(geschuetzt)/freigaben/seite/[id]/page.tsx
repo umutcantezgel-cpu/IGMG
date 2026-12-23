@@ -43,7 +43,7 @@ export default async function SeitePruefen({ params }: PageProps<'/[locale]/verw
         {t('zurueck')}
       </NextLink>
       <VerwaltungsKopf titel={t('vorschauTitel')} kennung={tg('gruppe.inhalte')} einleitung={t('vorschauHinweis')} />
-      <div className="overflow-hidden rounded-lg border border-linie bg-papier">
+      <div className="overflow-clip border-2 border-tinte bg-papier shadow-s2 max-md:-mx-4 max-md:border-x-0">
         <FreieSeiteInhalt eingebettet seite={seite} sprache="de" />
       </div>
       {offen ? (

@@ -48,17 +48,14 @@ export function KontextAnsicht({ meldungId, darfBearbeiten }: { meldungId: strin
   return (
     <div ref={listeRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {ergebnis.freitext ? (
-        <div className="rounded-md border border-linie bg-sand p-4">
+        <div className="border-l-8 border-gold bg-sand p-4">
           <p className="text-16 font-bold">{t('kontext.freitext')}</p>
           <p className="wrap-anywhere">{ergebnis.freitext}</p>
         </div>
       ) : null}
       <ol aria-label={t('kontext.liste')} className="flex flex-col gap-2">
         {ergebnis.kontext.map((n) => (
-          <li
-            key={n.id}
-            className={n.gemeldet ? 'rounded-md border-2 border-fehler bg-weiss p-4' : 'rounded-md border border-linie bg-weiss p-4'}
-          >
+          <li key={n.id} className={n.gemeldet ? 'border-l-8 border-fehler bg-weiss p-4 shadow-s2' : 'border-l-8 border-linie p-4'}>
             <p className="flex flex-wrap gap-x-3 text-16 text-tinte-2">
               <span className="font-bold text-tinte">{n.name || t('kontext.unbekannt')}</span>
               <span className="tabular-nums">{zeitFormat.format(new Date(n.zeit))}</span>

@@ -174,7 +174,7 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
           {g.termine.length ? (
             <ul className="grid gap-2 sm:grid-cols-2">
               {g.termine.map((tm) => (
-                <li key={tm.id} className="flex flex-wrap items-center gap-2 rounded-md border border-linie bg-papier px-3 py-2">
+                <li key={tm.id} className="flex flex-wrap items-center gap-2 border-b border-rand py-2">
                   <span className="font-bold">{datumKurz(alsTag(tm.datum), 'de')}</span>
                   {tm.beginn ? (
                     <span className="text-tinte-2 tabular-nums">{t('uhr', { zeit: tm.ende ? `${tm.beginn}–${tm.ende}` : tm.beginn })}</span>

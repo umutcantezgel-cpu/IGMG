@@ -216,7 +216,7 @@ export function AudioQuelle({
         <>
           {datei ? <p className="max-w-text text-16 text-tinte-2">{t('ersetzen')}</p> : null}
           <div className="grid gap-6 lg:grid-cols-2">
-            <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border border-linie p-4">
+            <fieldset className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
               <legend className="px-1 font-bold">{t('aufnahme')}</legend>
               {laeuft ? (
                 <>
@@ -257,7 +257,7 @@ export function AudioQuelle({
                 </Button>
               )}
             </fieldset>
-            <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border border-linie p-4">
+            <fieldset className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
               <legend className="px-1 font-bold">{t('datei')}</legend>
               <label htmlFor={`${id}-datei`} className="sr-only">
                 {t('datei')}
