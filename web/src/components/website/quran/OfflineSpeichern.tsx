@@ -151,7 +151,7 @@ export default function OfflineSpeichern({
           <button
             type="button"
             onClick={() => void starte()}
-            className={`${knopf} border-kobalt bg-weiss text-gruen-700 hover:bg-zypresse hover:text-weiss`}
+            className={`${knopf} border-gruen-700 bg-weiss text-gruen-700 hover:bg-zypresse hover:text-weiss`}
           >
             <Download aria-hidden className="size-5" />
             {texte.speichern}

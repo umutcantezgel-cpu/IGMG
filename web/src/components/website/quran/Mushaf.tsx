@@ -6,7 +6,7 @@ import type { SureKurz } from '@/server/queries/quran';
 const FELDER = ['var(--color-gold)', 'var(--color-tuerkis)', 'var(--color-koralle)'];
 
 /**
- * Zierband über dem Text (Unwan der osmanischen Handschriften): Sternmuster in Kobalt, Türkis und Gold. Steht nur im Kopf der
+ * Zierband über dem Text (Unwan der osmanischen Handschriften): Sternmuster in Grün und Gold. Steht nur im Kopf der
  * Seite und an Surenköpfen, nie hinter Verstext. `id` eindeutig je Seite. Dekorativ.
  */
 export function Unwan({ id, className }: { id: string; className?: string }) {
@@ -35,7 +35,7 @@ export function gelesenerAnteil(suren: readonly SureKurz[], sure: number, vers =
 }
 
 /**
- * Aufgeschlagenes Buch (ADR 0055, Welle 6): Der Text steht auf Papierseiten im Rahmen (cetvel) auf dem Einband in Kobalt.
+ * Aufgeschlagenes Buch (ADR 0055, Welle 6): Der Text steht auf Papierseiten im Rahmen (cetvel) auf dem Einband in Grün.
  * Breit liegt eine Doppelseite da – rechts Arabisch, links die Übersetzung, Vers neben Vers, dazwischen der Bund. Im Bund
  * läuft der Heftfaden bis zur Mitte des Fensters mit: So weit ist gelesen (nur CSS, `position: sticky`). Die Kanten
  * rechts und links zeigen den Blattstapel: Das arabische Buch wächst beim Lesen rechts.

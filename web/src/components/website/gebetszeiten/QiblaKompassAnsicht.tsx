@@ -116,7 +116,7 @@ export function QiblaZifferblatt({
 /**
  * Darstellung des Qibla-Kompasses ohne eigenen Zustand: Zifferblatt mit fester Richtung, Knopf, Hinweis und Status.
  * Der Server zeigt sie als Vorschau im Zustand „aus“ (ohne Browser-Code), der Kompass im Browser mit Zustand
- * (QiblaKompass), auf der Kobaltplatte des Tabs. Beide nutzen dieselbe Darstellung, deshalb springt beim Wechsel nichts.
+ * (QiblaKompass), auf der grünen Platte des Tabs. Beide nutzen dieselbe Darstellung, deshalb springt beim Wechsel nichts.
  */
 export function QiblaKompassAnsicht({
   winkel,

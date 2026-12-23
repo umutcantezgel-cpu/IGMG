@@ -89,7 +89,7 @@ const MARKE_SCHATTEN =
 const ENDE_KNOPF =
   'inline-flex min-h-16 druck items-center gap-3 rounded-pill border-2 border-licht-text px-8 text-20 font-bold text-licht-text outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1';
 
-/** Die beiden Sprachen als glasierte Platten (ADR 0055): Kobalt und Türkis. */
+/** Die beiden Sprachen als glasierte Platten (ADR 0055). */
 const PLATTE: Record<Sprache, { flaeche: string; stern: string }> = {
   de: { flaeche: 'bg-zypresse text-weiss', stern: 'bg-gold text-tinte' },
   tr: { flaeche: 'bg-salbei text-weiss', stern: 'bg-weiss text-gruen-700' },

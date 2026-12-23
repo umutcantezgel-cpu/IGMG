@@ -4,7 +4,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import type { IgmgInhalt } from '@/lib/validierung/seiteninhalte/igmg';
 
 /**
- * Reiter „Bedeutung“: was der Name Millî Görüş bedeutet. Die Frage groß, die Antwort als Lesetext auf Kobalt – ohne
+ * Reiter „Bedeutung“: was der Name Millî Görüş bedeutet. Die Frage groß, die Antwort als Lesetext auf Grün – ohne
  * Muster, denn der Text nennt Koranstellen (ADR 0055).
  */
 export async function Bedeutung({ inhalt, sprache }: { inhalt: IgmgInhalt; sprache: Sprache }) {

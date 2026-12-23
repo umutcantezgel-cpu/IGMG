@@ -5,7 +5,7 @@ import type { Anzeige, ArtikelAnzeige, ExpertenAnzeige, VideoAnzeige, WissenText
 
 /**
  * Inhalte des nativen Dialogs. Der Rahmen mit Schaltfläche „Schließen“ steht in der Insel; hier nur die drei Fassungen:
- * Kopf als Platte in Kobalt, darunter der Text. Videos bleiben ohne Einbettung (K-14): Es steht ein reiner Link „Auf
+ * Kopf als Platte in Zypresse, darunter der Text. Videos bleiben ohne Einbettung (K-14): Es steht ein reiner Link „Auf
  * YouTube ansehen“ (keine Anfrage beim Aufruf), fertig vom Server (`VideoLink`). Angaben, die noch Platzhalter der
  * Gemeinde sind, kommen leer bzw. als `null` an und entfallen samt ihrer Zeile.
  */

@@ -45,7 +45,7 @@
   }
 }
 
-/* ---------- Mushaf (ADR 0055, Welle 6): aufgeschlagenes Buch auf dem Einband in Kobalt ----------
+/* ---------- Mushaf (ADR 0055, Welle 6): aufgeschlagenes Buch auf dem Einband in Grün ----------
    Vorbild: osmanische Koranhandschrift – Rahmenlinien (cetvel), Zierband über dem Text (unwan), Rosen am Seitenrand für Cüz
    und Zehnergruppen (aşer gülü), Heftung im Bund. Hinter dem Verstext liegt nur Papier. */
 .mushaf {
@@ -145,7 +145,7 @@
   inset-inline-end: 100%;
   inline-size: calc(3px + (1 - var(--gelesen)) * 5px);
 }
-/* Rahmenlinien: Gold, dahinter ein Haar Kobalt; oben das Zierband */
+/* Rahmenlinien: Gold, dahinter ein Haar Grün; oben das Zierband */
 .buch-rahmen {
   position: absolute;
   inset: calc(var(--spacing) * 2);
@@ -246,7 +246,7 @@
 .buch-weg {
   margin-inline: var(--aussen);
 }
-/* Surenkopf im Cüz: Kartuschen in Kobalt mit Goldrand auf dem Zierband */
+/* Surenkopf im Cüz: Kartuschen in Grün mit Goldrand auf dem Zierband */
 .buch-surenkopf {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

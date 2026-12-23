@@ -31,7 +31,7 @@ function zahl(wert: number, sprache: Sprache, nachkommastellen: number): string 
 }
 
 /**
- * Tab „Qibla“: links die Kıblenümâ auf einer Kobaltplatte (`QiblaScheibe`), rechts die Angaben als Zeilen. Die Richtung zur Kaaba wird fest mit qiblaRichtung()
+ * Tab „Qibla“: links die Kıblenümâ auf einer grünen Platte (`QiblaScheibe`), rechts die Angaben als Zeilen. Die Richtung zur Kaaba wird fest mit qiblaRichtung()
  * berechnet (K-08). Der Kompass hört erst nach einem Klick auf die Lagesensoren.
  */
 export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelProps) {

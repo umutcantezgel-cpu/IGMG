@@ -46,10 +46,10 @@ export type GebetszeitenSeiteTexte = {
 };
 
 /**
- * Tagesbogen ohne Karte auf der Kobaltplatte: Seine Linien und Punkte nehmen die Farben aus den Tokens, hier werden sie
+ * Tagesbogen ohne Karte auf der grünen Platte: Seine Linien und Punkte nehmen die Farben aus den Tokens, hier werden sie
  * für die dunkle Glasur umgestellt (Gold = verstrichener Tag und nächstes Gebet, Weiß = Beschriftung).
  */
-const BOGEN_AUF_KOBALT =
+const BOGEN_AUF_GRUEN =
   'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--color-kobalt)] [--background-color-gruen-100:var(--color-gold)] [--background-color-weiss:var(--color-kobalt)] [--border-color-gruen-700:var(--color-gold)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--tag-papier)] [--text-color-gruen-700:var(--color-gold)] [--text-color-gruen-800:var(--tag-papier)] [--color-linie:color-mix(in_oklab,var(--tag-papier)_45%,transparent)] [--color-rand:var(--tag-papier)] [--color-sand:color-mix(in_oklab,var(--color-kobalt)_60%,black)] [--color-tinte-2:var(--tag-papier)] [--color-tinte:var(--tag-papier)] [--color-weiss:var(--color-kobalt)]';
 
 export type GebetszeitenSeiteProps = {
@@ -181,14 +181,14 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
                   {stand}
                   <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
                 </div>
-                {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Kobalt (Farben über die Tokens) */}
+                {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Grün (Farben über die Tokens) */}
                 <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-zypresse px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
                   {blattMuster}
                   <p className="flex min-h-[5.5rem] flex-col gap-2">
                     <span className="text-20 font-bold md:text-24">{datumText}</span>
                     <span className="font-display text-display-2 font-bold text-balance text-gold">{hijriText}</span>
                   </p>
-                  <TagesbogenBeiBedarf ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_KOBALT} />
+                  <TagesbogenBeiBedarf ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_GRUEN} />
                 </div>
               </div>
             ),

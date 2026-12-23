@@ -29,7 +29,7 @@ const ARABISCH = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { m
 /**
  * Ein Monat des Gemeindekalenders: Raster (Tabelle Mo–So mit gregorianischem und Hidschri-Tag, Achtstern-Marken,
  * Ramadan-Tönung, „heute“) und dazu die Einträge des Monats als Liste. `gross` ist das Monatsblatt des laufenden Monats
- * auf Kobalt (ADR 0055): riesiger Monatsname, die Hidschri-Monate im arabischen Schriftbild, heute als goldenes Feld; die
+ * auf Zypresse (ADR 0055): riesiger Monatsname, die Hidschri-Monate im arabischen Schriftbild, heute als goldenes Feld; die
  * übrigen Monate stehen ruhig ohne Kasten, Kopf, Raster und Einträge auf gemeinsamen Linien (subgrid, `KalenderJahr`). Die Tabelle trägt alles auch als Text (sr-only), damit sie ohne Bild
  * verständlich bleibt. Reine Server-Komponente, druckbar.
  */
