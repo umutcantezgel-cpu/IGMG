@@ -57,7 +57,7 @@ export const DINGE: Record<string, ReactNode> = {
   bildschirm: (
     <>
       <path d="M4 14h112v76H4z" className="fill-tinte" />
-      <path d="M11 21h98v62H11z" className="fill-tuerkis" />
+      <path d="M11 21h98v62H11z" className="fill-salbei" />
       <path d={S(22)} transform="translate(60 52)" className="fill-gold" />
       <path d="M60 41v12l8 5" className="fill-none stroke-tinte" strokeWidth="5" />
       <path d="M54 90h12v18H54zM32 108h56v12H32z" className="fill-tinte" />
@@ -71,7 +71,7 @@ export const DINGE: Record<string, ReactNode> = {
       <path d={S(20)} transform="translate(43 71)" className="fill-weiss" />
       <path d={S(9)} transform="translate(43 71)" className="fill-koralle" />
       <path d="M62 58h54v62H62z" className="fill-gruen-950" />
-      <path d="M69 65h40v48H69z" className="fill-tuerkis-hell" />
+      <path d="M69 65h40v48H69z" className="fill-minze" />
       <path d="M69 113V96l14-13 12 12 6-5 8 8v15z" className="fill-gruen-700" />
     </>
   ),
@@ -104,7 +104,7 @@ export const DINGE: Record<string, ReactNode> = {
       <path d="M16 26h62v94H16z" className="fill-lampe" />
       <path d="M26 42h40M26 58h40M26 74h26M26 90h34" className="fill-none stroke-tinte/40" strokeWidth="4" />
       <path d="m88 84 24 28-9 8-24-29z" className="fill-gold" />
-      <circle cx="73" cy="67" r="27" className="fill-tuerkis-hell stroke-gruen-950" strokeWidth="8" />
+      <circle cx="73" cy="67" r="27" className="fill-minze stroke-gruen-950" strokeWidth="8" />
     </>
   ),
 };

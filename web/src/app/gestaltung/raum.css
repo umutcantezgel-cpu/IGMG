@@ -115,7 +115,7 @@
   stop-color: oklch(from var(--color-gold) 0.68 0.09 h);
 }
 .raum-dunkel-rand {
-  stop-color: oklch(from var(--color-kobalt) 0.36 0.1 h);
+  stop-color: oklch(from var(--color-gruen-950) 0.33 0.05 h);
 }
 html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-nacht]) .raum-buehne {
   .raum-lichthof,

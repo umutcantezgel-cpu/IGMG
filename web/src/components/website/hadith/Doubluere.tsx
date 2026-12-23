@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { kachel, stern } from '@/lib/ornament/geometrie';
 import { mandel } from './BuchDeckel';
 
-/** Die Lagen von hinten nach vorn: Papier in Türkis und Kobalt, außen das Leder. Jede Öffnung ist etwas größer. */
+/** Die Lagen von hinten nach vorn: Papier in Salbei und Tannengrün, außen das Leder in Zypresse. Jede Öffnung ist etwas größer. */
 const LAGEN = [
-  { name: 'papier', b: 168, h: 262, n: 12, flaeche: 'fill-tuerkis', linie: 'text-tuerkis-hell', muster: 120, winkel: 56 },
-  { name: 'spiegel', b: 194, h: 298, n: 14, flaeche: 'fill-kobalt', linie: 'text-tuerkis-hell', muster: 170, winkel: 67.5 },
-  { name: 'leder', b: 222, h: 336, n: 16, flaeche: 'fill-koralle', linie: 'text-gold', muster: 160, winkel: 60 },
+  { name: 'papier', b: 168, h: 262, n: 12, flaeche: 'fill-salbei', linie: 'text-minze', muster: 120, winkel: 56 },
+  { name: 'spiegel', b: 194, h: 298, n: 14, flaeche: 'fill-gruen-950', linie: 'text-minze', muster: 170, winkel: 67.5 },
+  { name: 'leder', b: 222, h: 336, n: 16, flaeche: 'fill-zypresse', linie: 'text-gold', muster: 160, winkel: 60 },
 ] as const;
 
 /** Schattenkante der Öffnung auf die Lage dahinter: viele breite, zarte Striche statt eines Filters (bleibt beim Wachsen billig). */

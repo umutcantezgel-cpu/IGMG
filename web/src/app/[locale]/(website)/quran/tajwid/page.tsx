@@ -127,7 +127,7 @@ export default async function TajwidSeite() {
                               <Link
                                 href={{ pathname: '/quran/[sure]', params: { sure: String(b.sure) }, hash: `v${b.vers}` }}
                                 prefetch={false}
-                                className="inline-flex min-h-12 items-center font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt"
+                                className="inline-flex min-h-12 items-center font-bold text-gruen-700 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-700"
                               >
                                 {ts('zumVers', { sure: b.sure, vers: b.vers })}
                               </Link>

@@ -82,7 +82,7 @@ export default async function BukhariSeite() {
                 <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('ausText')}</p>
                 <Link
                   href="/hadith/auswahl"
-                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-zypresse px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
                 >
                   {t('zurAuswahl')}
                   <ArrowRight aria-hidden className="size-5" />

@@ -4,12 +4,12 @@ import type { HadithBuchKurz } from '@/server/queries/hadith';
 
 /** Lederfarben der Einbände auf Tiefgrün: Fläche, Schrift darauf (≥ 4,5:1), Farbe der Bünde und Prägung */
 const GLASUREN = [
-  ['kobalt', 'weiss', 'gold'],
+  ['zypresse', 'weiss', 'gold'],
   ['papier', 'tinte', 'kobalt'],
   ['koralle', 'weiss', 'gold'],
-  ['tuerkis', 'weiss', 'gold'],
+  ['salbei', 'weiss', 'gold'],
   ['gold', 'tinte', 'kobalt'],
-  ['tuerkis-hell', 'tinte', 'kobalt'],
+  ['minze', 'tinte', 'kobalt'],
 ] as const;
 
 export type Einband = { glasur: string; schrift: string; bund: string; hoehe: number };

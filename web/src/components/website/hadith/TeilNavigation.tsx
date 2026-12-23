@@ -3,8 +3,8 @@ import { Link } from '@/i18n/link';
 import { buchTeilZiel, teilBereich } from '@/lib/hadith/anzeige';
 
 const FELD = 'flex min-h-16 min-w-0 flex-col justify-center rounded-md px-4 py-2';
-const LINK = `${FELD} bg-sand text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss`;
-const AKTUELL = `${FELD} bg-kobalt text-weiss`;
+const LINK = `${FELD} bg-sand text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss`;
+const AKTUELL = `${FELD} bg-zypresse text-weiss`;
 
 /**
  * Teile eines langen Buchs (je bis zu 100 Hadithe): ein Link je Teil mit dem Bereich der Positionen, der aktuelle Teil

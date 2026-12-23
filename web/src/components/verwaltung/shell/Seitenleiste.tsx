@@ -14,8 +14,8 @@ const GRUPPEN: readonly ModulGruppe[] = ['inhalte', 'kommunikation', 'betrieb'];
 
 /** Symbolfarbe nach Familie (`symbole.ts`), alle ≥ 4,5:1 auf Papier */
 const SYMBOLFARBE: Record<Familie, string> = {
-  website: 'text-kobalt',
-  unterricht: 'text-tuerkis',
+  website: 'text-gruen-700',
+  unterricht: 'text-gruen-700',
   religion: 'text-gruen-700',
   kommunikation: 'text-koralle',
   betrieb: 'text-gold-tief',

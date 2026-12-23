@@ -4,7 +4,7 @@ import { stern } from '@/lib/ornament/stern';
 
 const FARBSTERN = stern(8, 20, 15.3);
 /** Glasuren, die auf hellem Grund eine dunkle Kante brauchen */
-const HELL: readonly Glasur[] = ['papier', 'gold', 'tuerkis-hell'];
+const HELL: readonly Glasur[] = ['papier', 'gold', 'minze'];
 
 /** Farbe als Stern in einem Auswahlfeld (`group` am Label, davor ein `peer`-Feld); die gewählte liegt auf `grund`. */
 export function Farbstern({ glasur, grund = 'group-has-checked:bg-tinte' }: { glasur: Glasur; grund?: string }) {

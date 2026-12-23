@@ -14,7 +14,7 @@ const ACHT = Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8);
  * SVG 512×512. `rand` = Sicherheitsabstand für „maskable“ (Inhalt in der inneren 80-%-Zone); `klein`: ohne Ringlinien (16 und
  * 32 px). `zeichen(r)` liefert das Zeichen im Stern (Mitte 256/256, `r` = Halbmesser des Sterns).
  */
-export function fliese({ kreuz, linie, flaeche, ring, fuge = '#f7fbfb', zeichen, rand = 0, klein = false }) {
+export function fliese({ kreuz, linie, flaeche, ring, fuge = '#f8fbf9', zeichen, rand = 0, klein = false }) {
   const r = 256 - rand;
   const umriss = (weite) => stern(8, weite, weite * ACHT);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">

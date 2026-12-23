@@ -80,7 +80,7 @@ export function Zustandsgrafik({ art, groesse = 96, className }: { art: Zustand;
 }
 
 /** Trenner (ADR 0055): kräftige Linie, darauf fünf kleine Fliesen in den Glasuren; dekorativ zwischen Abschnitten. */
-const GLASUREN = ['bg-kobalt', 'bg-gold', 'bg-tuerkis', 'bg-koralle', 'bg-gruen-700'];
+const GLASUREN = ['bg-zypresse', 'bg-gold', 'bg-salbei', 'bg-koralle', 'bg-gruen-700'];
 export function Trenner({ className }: { className?: string }) {
   return (
     <div aria-hidden className={klassen('flex items-center gap-4', className)}>

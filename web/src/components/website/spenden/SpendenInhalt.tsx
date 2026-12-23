@@ -41,7 +41,7 @@ export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | nul
             <ol className="grid gap-x-10 gap-y-8 md:grid-cols-3">
               {(['eins', 'zwei', 'drei'] as const).map((s, i) => (
                 <li key={s} className="flex items-start gap-6 border-t-2 border-tinte pt-5 text-20 leading-normal md:flex-col md:gap-4">
-                  <span aria-hidden="true" className="w-14 shrink-0 zeit text-ziffer leading-none font-bold text-tuerkis md:w-auto">
+                  <span aria-hidden="true" className="w-14 shrink-0 zeit text-ziffer leading-none font-bold text-gruen-700 md:w-auto">
                     {i + 1}
                   </span>
                   {t(`schritte.${s}`)}
@@ -70,7 +70,7 @@ export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | nul
               aria-hidden
               className="relative -mr-4 min-h-48 overflow-clip rounded-l-lg max-md:ml-16 md:-mr-8 lg:-mr-[max(2rem,(100vw-var(--container-inhalt))/2+2rem)]"
             >
-              <Fliese kennung={THEMA} ton="kobalt" className="absolute inset-0 size-full" />
+              <Fliese kennung={THEMA} ton="zypresse" className="absolute inset-0 size-full" />
             </div>
           </div>
         </div>

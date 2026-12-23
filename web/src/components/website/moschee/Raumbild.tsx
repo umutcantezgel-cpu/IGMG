@@ -180,9 +180,9 @@ function Tuer() {
       {/* Schuhe vor der Schwelle */}
       {(
         [
-          [520, 'fill-kobalt', 1],
+          [520, 'fill-zypresse', 1],
           [596, 'fill-koralle', 0.8],
-          [664, 'fill-tuerkis', 1],
+          [664, 'fill-salbei', 1],
         ] as const
       ).map(([x, f, m]) => (
         <g key={x} transform={`translate(${x} 912) scale(${m})`}>
@@ -217,7 +217,7 @@ function Wand() {
 }
 
 function Buecher() {
-  const farben = ['fill-koralle', 'fill-kobalt', 'fill-gold', 'fill-gruen-700', 'fill-tuerkis', 'fill-lampe', 'fill-tuerkis-hell'];
+  const farben = ['fill-koralle', 'fill-kobalt', 'fill-gold', 'fill-gruen-700', 'fill-salbei', 'fill-lampe', 'fill-minze'];
   return (
     <g data-ding="buecher">
       <path d={kiel(846, 404, 228, 352)} className="fill-gold" />
@@ -278,7 +278,7 @@ function Mihrab() {
       <path d="M1312 212H1648V770H1312Z" className="fill-gold" />
       <path d="M1318 218H1642V770H1318Z" fill="url(#raum-borte)" />
       <path d="M1362 262H1598V770H1362Z" className="fill-gold" />
-      <path d="M1368 268H1592V770H1368Z" className="fill-kobalt" />
+      <path d="M1368 268H1592V770H1368Z" className="fill-zypresse" />
       <path d={stern(8, 24, 17)} transform="translate(1398 300)" className="fill-gold" />
       <path d={stern(8, 24, 17)} transform="translate(1562 300)" className="fill-gold" />
       <path d={kiel(1386, 286, 188, 484)} className="fill-gold" />
@@ -293,7 +293,7 @@ function Mihrab() {
           const b = 172 / n;
           const y = 474 - r * 34;
           return (
-            <g key={r} className={r % 2 ? 'fill-tuerkis' : 'fill-tuerkis-hell'}>
+            <g key={r} className={r % 2 ? 'fill-salbei' : 'fill-minze'}>
               <path id={`raum-zelle-${r}`} d={kiel(1395.5, y - 30, b - 3, 36)} className="stroke-gold" strokeWidth="2.5" />
               <Reihe n={n - 1}>{(i) => <use key={i} href={`#raum-zelle-${r}`} x={((i + 1) * b).toFixed(1)} />}</Reihe>
             </g>
@@ -421,9 +421,9 @@ function Teppich() {
       <path d="M770 770H2400V1000H770Z" className="fill-koralle" />
       <path d="M770 770H2400V778H770ZM770 884H2400V892H770Z" className="fill-gold" />
       <defs>
-        {(['kobalt', 'gruen-950'] as const).map((f) => (
+        {(['zypresse', 'gruen-950'] as const).map((f) => (
           <g key={f} id={`raum-platz-${f}`}>
-            <path d={nische} className={f === 'kobalt' ? 'fill-kobalt' : 'fill-gruen-950'} />
+            <path d={nische} className={f === 'zypresse' ? 'fill-zypresse' : 'fill-gruen-950'} />
             <path d="M20 100V52H28V42H38V30H46V20H54V30H62V42H72V52H80V100Z" fill="none" strokeWidth="2.5" className="stroke-gold" />
             <path d={stern(8, 11, 7)} transform="translate(50 66)" className="fill-gold" />
           </g>
@@ -435,7 +435,7 @@ function Teppich() {
             {(i) => (
               <use
                 key={i}
-                href={`#raum-platz-${(i + r) % 2 ? 'kobalt' : 'gruen-950'}`}
+                href={`#raum-platz-${(i + r) % 2 ? 'zypresse' : 'gruen-950'}`}
                 x={i * 100}
                 className="raum-platz"
                 style={{ '--nr': i } as React.CSSProperties}
@@ -472,7 +472,7 @@ function Rahle() {
         <path d="M1130 840V854" strokeWidth="3" className="stroke-gold" />
       </g>
       {/* Tesbih neben dem Ständer */}
-      <g className="fill-tuerkis-hell">
+      <g className="fill-minze">
         <Reihe n={22}>
           {(i) => {
             const w = (i / 22) * Math.PI * 2;
@@ -545,8 +545,8 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}` }: 
           id="raum-cini"
           art="acht"
           breite={54}
-          grund="fill-tuerkis"
-          farben={['fill-tuerkis-hell', 'fill-koralle', 'fill-weiss']}
+          grund="fill-salbei"
+          farben={['fill-minze', 'fill-koralle', 'fill-weiss']}
           linie="stroke-weiss"
           staerke={2.2}
           versatz={[797, 529]}
@@ -555,8 +555,8 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}` }: 
           id="raum-borte"
           art="acht"
           breite={44}
-          grund="fill-kobalt"
-          farben={['fill-tuerkis-hell', 'fill-koralle', 'fill-weiss']}
+          grund="fill-zypresse"
+          farben={['fill-minze', 'fill-koralle', 'fill-weiss']}
           linie="stroke-weiss"
           staerke={2}
           versatz={[1340, 240]}
@@ -565,8 +565,8 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}` }: 
           id="raum-nischenwand"
           art="acht"
           breite={58}
-          grund="fill-kobalt"
-          farben={['fill-tuerkis', 'fill-weiss', 'fill-gold']}
+          grund="fill-zypresse"
+          farben={['fill-salbei', 'fill-weiss', 'fill-gold']}
           linie="stroke-weiss"
           staerke={2}
           versatz={[1480, 500]}
@@ -586,7 +586,7 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}` }: 
           art="tuer72"
           breite={92}
           grund="fill-gruen-800"
-          farben={['fill-koralle', 'fill-tuerkis', 'fill-gruen-700']}
+          farben={['fill-koralle', 'fill-salbei', 'fill-gruen-700']}
           linie="stroke-gold"
           staerke={2.6}
           versatz={[620, 470]}

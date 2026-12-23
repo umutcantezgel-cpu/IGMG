@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 const HERKUNFT: Zeitquelle[] = ['import', 'igmg', 'berechnet'];
 const FARBE: Record<Zeitquelle, string> = {
-  import: 'bg-tuerkis-hell',
+  import: 'bg-minze',
   igmg: 'bg-gold',
   berechnet: 'border border-gruen-100/60',
 };

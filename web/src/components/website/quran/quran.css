@@ -49,7 +49,7 @@
    Vorbild: osmanische Koranhandschrift – Rahmenlinien (cetvel), Zierband über dem Text (unwan), Rosen am Seitenrand für Cüz
    und Zehnergruppen (aşer gülü), Heftung im Bund. Hinter dem Verstext liegt nur Papier. */
 .mushaf {
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
 }
 @media (width >= 80rem) {
   .mushaf {
@@ -94,8 +94,8 @@
 /* Werkzeugleiste: deckt beim Rollen auch die Schnittkanten zu */
 .leser-leiste {
   box-shadow:
-    1.25rem 0 var(--color-kobalt),
-    -1.25rem 0 var(--color-kobalt);
+    1.25rem 0 var(--color-zypresse),
+    -1.25rem 0 var(--color-zypresse);
 }
 /* Kolumnentitel am Telefon: Beim Lesen steht rechts in der Leiste der Stern mit der Nummer aus dem Kopf (nur Zierde) */
 .leiste-ort {
@@ -112,7 +112,7 @@
     margin-inline-start: auto;
     background: var(--background-color-weiss);
     clip-path: var(--achtstern);
-    color: var(--text-color-kobalt);
+    color: var(--text-color-gruen-700);
     font: 700 var(--text-18) / 1 var(--font-display);
     font-variant-numeric: tabular-nums;
   }
@@ -150,7 +150,7 @@
   position: absolute;
   inset: calc(var(--spacing) * 2);
   border: 2px solid var(--color-gold);
-  outline: 1px solid var(--color-kobalt);
+  outline: 1px solid var(--color-zypresse);
   outline-offset: 2px;
   pointer-events: none;
 }
@@ -261,7 +261,7 @@
   align-items: center;
   gap: calc(var(--spacing) * 4);
   padding: calc(var(--spacing) * 3) calc(var(--aussen) - var(--spacing) * 2);
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
 }
 .buch-kartusche:last-child {
@@ -296,7 +296,7 @@
 .verse .vers-ar::after {
   content: '\a0\06DD' counter(vers, arabic-indic);
   white-space: nowrap;
-  color: var(--text-color-tuerkis);
+  color: var(--text-color-gruen-700);
 }
 .vers-ar {
   margin: 0;
@@ -316,7 +316,7 @@
 }
 .versende {
   white-space: nowrap;
-  color: var(--text-color-tuerkis);
+  color: var(--text-color-gruen-700);
 }
 .vers-ue {
   display: grid;
@@ -335,7 +335,7 @@
   content: counter(vers);
   padding-top: 0.15em;
   font: 600 var(--text-18) / 1.4 var(--font-display);
-  color: var(--text-color-kobalt);
+  color: var(--text-color-gruen-700);
   font-variant-numeric: tabular-nums;
 }
 .leser[data-modus='uebersetzung'] .vers-ue {
@@ -446,7 +446,7 @@
     background: var(--color-papier);
     font: 600 var(--text-20) / 1 var(--font-display);
     font-variant-numeric: tabular-nums;
-    color: var(--text-color-kobalt);
+    color: var(--text-color-gruen-700);
   }
   .leser[data-modus='uebersetzung'] .vers::after {
     inset-block-start: calc(var(--spacing) * 6.5);
@@ -1000,7 +1000,7 @@ dialog.regel-leiste::backdrop {
     background: none;
     clip-path: none;
     font: 700 13pt / 1 var(--font-display);
-    color: var(--text-color-kobalt);
+    color: var(--text-color-gruen-700);
   }
   .leser .nur-mit-skript,
   .player,

@@ -36,7 +36,7 @@ export async function MurakkaLeer({ buecher }: { buecher: HadithBuchKurz[] }) {
           {ersteBuecher.length ? <p className="max-w-text text-20 leading-einleitung text-pretty">{t('bisDahin')}</p> : null}
           <Link
             href="/hadith"
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-zypresse px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueck')}

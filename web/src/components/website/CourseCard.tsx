@@ -64,7 +64,7 @@ function KursZeiten({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache })
 }
 
 /** Einbände in der Reihenfolge der Rahlen (`korankurse/Rahle.tsx`) */
-const EINBAND = ['bg-koralle', 'bg-kobalt', 'bg-gruen-700', 'bg-tuerkis'] as const;
+const EINBAND = ['bg-koralle', 'bg-zypresse', 'bg-gruen-700', 'bg-salbei'] as const;
 
 /**
  * Kurs als aufgeschlagenes Buch (ADR 0055): auf der linken Seite Tage und Uhrzeit riesig, darunter die eine Handlung; auf der
@@ -93,7 +93,7 @@ export async function CourseCard({
     zustand === 'closed'
       ? { text: t('statusGeschlossen'), klasse: 'border-2 border-dashed border-rand text-tinte-2', Icon: CircleX }
       : zustand === 'register'
-        ? { text: t('statusVoranmeldung'), klasse: 'border-2 border-tuerkis bg-tuerkis text-weiss', Icon: Stern8 }
+        ? { text: t('statusVoranmeldung'), klasse: 'border-2 border-salbei bg-salbei text-weiss', Icon: Stern8 }
         : { text: t('statusKeineAnmeldung'), klasse: 'border-2 border-tinte text-tinte', Icon: CircleCheck };
   // F-44: Die Voranmeldung aus dem Eintrag übergibt den Kurs („Für diesen Kurs voranmelden“)
   const aktionText = zustand === 'register' ? t('aktionKursVoranmeldung') : zustand === 'join' ? t('aktionTeilnahme') : t('aktionGesperrt');
@@ -117,7 +117,7 @@ export async function CourseCard({
           // Unter dem Lesezeichen ist die ganze Breite frei, damit „(6-16 …)“ nicht am Strich umbricht
           <dl className="max-lg:-mr-14">
             <dt className="sr-only">{t('zielgruppe')}</dt>
-            <dd className="font-display text-24 leading-tight font-bold text-pretty text-tuerkis">
+            <dd className="font-display text-24 leading-tight font-bold text-pretty text-gruen-700">
               <Text feld={kurs.zielgruppe} sprache={sprache} />
             </dd>
           </dl>
@@ -181,7 +181,7 @@ export async function CourseCard({
             className={cn(
               'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill px-5 py-2 text-center text-18 leading-tight font-bold text-balance no-underline transition duration-(--dauer-rueckmeldung) max-sm:w-full sm:px-7 sm:text-20',
               zustand === 'register'
-                ? 'bg-tinte text-weiss hover:bg-tuerkis hover:text-weiss'
+                ? 'bg-tinte text-weiss hover:bg-salbei hover:text-weiss'
                 : 'border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss',
             )}
           >

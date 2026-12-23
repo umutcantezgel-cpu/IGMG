@@ -17,12 +17,12 @@ export async function Klassenraum({ kurse }: { kurse: Kurs[] }) {
     <section
       aria-labelledby="klassenraum"
       data-taglicht=""
-      className="mektep relative isolate overflow-clip rounded-lg bg-tuerkis text-weiss"
+      className="mektep relative isolate overflow-clip rounded-lg bg-salbei text-weiss"
     >
       <div aria-hidden className="mektep-licht left-[62%]!">
         {[0, 1, 2].map((i) => (
           <span key={i}>
-            <Gitter art="acht" groesse={96} strich={7} className="size-full text-tuerkis" />
+            <Gitter art="acht" groesse={96} strich={7} className="size-full text-zypresse" />
           </span>
         ))}
       </div>

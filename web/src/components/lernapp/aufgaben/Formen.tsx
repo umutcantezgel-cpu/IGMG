@@ -141,7 +141,7 @@ export default function Formen({
           </caption>
           <thead>
             <tr>
-              <td className="bg-kobalt p-2" />
+              <td className="bg-zypresse p-2" />
               {aufgabe.spalten.map((s, j) => (
                 <th
                   key={j}
@@ -149,7 +149,7 @@ export default function Formen({
                   scope="col"
                   lang={kopfSprache}
                   dir={richtung(kopfSprache)}
-                  className="border border-kobalt bg-kobalt px-3 py-2 text-start text-weiss md:text-18"
+                  className="border border-kobalt bg-zypresse px-3 py-2 text-start text-weiss md:text-18"
                 >
                   {s}
                 </th>

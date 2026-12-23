@@ -35,7 +35,7 @@ export default async function BuchstabenSeite() {
       pfad={[{ label: t('pfadLernen'), ziel: '/lernen' }, { label: t('titel'), ziel: '/elifbe' }, { label: t('pfadBuchstaben') }]}
     >
       <Buehne kennung={t('kennung')} titel={t('liste.titel')} text={t('liste.untertitel')} anschluss />
-      <section aria-labelledby="alle-buchstaben" className="bg-tuerkis">
+      <section aria-labelledby="alle-buchstaben" className="bg-salbei">
         <h2 id="alle-buchstaben" className="sr-only">
           {t('raster.titel')}
         </h2>
@@ -47,7 +47,7 @@ export default async function BuchstabenSeite() {
           />
         </div>
       </section>
-      <Sternkante className="text-tuerkis" />
+      <Sternkante className="text-salbei" />
 
       <section
         aria-labelledby="formen-titel"

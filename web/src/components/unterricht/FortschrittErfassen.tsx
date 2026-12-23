@@ -29,8 +29,8 @@ const STERN = 'M12 0L15.51 3.51H20.49V8.49L24 12L20.49 15.51V20.49H15.51L12 24L8
 const FLIESE: Record<'offen' | FortschrittStatus, { grund: string; fuellung: string; umriss: string }> = {
   offen: { grund: 'bg-weiss', fuellung: '', umriss: 'stroke-rand' },
   begonnen: { grund: 'bg-gruen-100', fuellung: 'fill-gruen-700', umriss: 'stroke-gruen-700' },
-  sicher: { grund: 'bg-tuerkis-hell', fuellung: 'fill-kobalt', umriss: 'stroke-kobalt' },
-  abgeschlossen: { grund: 'bg-kobalt', fuellung: 'fill-gold', umriss: 'stroke-gold' },
+  sicher: { grund: 'bg-minze', fuellung: 'fill-kobalt', umriss: 'stroke-kobalt' },
+  abgeschlossen: { grund: 'bg-zypresse', fuellung: 'fill-gold', umriss: 'stroke-gold' },
 };
 
 /** Füllstand als Achtstern (nicht nur Farbe, WCAG 1.4.1): leer, ein Drittel, zwei Drittel, voll mit Häkchen. */

@@ -8,8 +8,8 @@ import { lernTexte } from '@/lib/lernapp/texte';
 /** Fächer je Zielsprache: ihr Alphabet; `auf` ist die offene Schublade (dieselben Buchstaben wie auf den Kurstafeln). */
 const SCHRANK: Record<Oberflaeche, { flaeche: string; buchstaben: readonly string[]; auf: string }> = {
   de: { flaeche: 'bg-koralle', buchstaben: [...'AÄBCDEFGHIJKLMNOÖPQRSßTUÜVWXYZ'], auf: 'ß' },
-  tr: { flaeche: 'bg-kobalt', buchstaben: [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'], auf: 'Ğ' },
-  ar: { flaeche: 'bg-tuerkis', buchstaben: BUCHSTABEN.map(zeichen), auf: zeichen(BUCHSTABEN.find((b) => b.slug === 'dad')!) },
+  tr: { flaeche: 'bg-zypresse', buchstaben: [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'], auf: 'Ğ' },
+  ar: { flaeche: 'bg-salbei', buchstaben: BUCHSTABEN.map(zeichen), auf: zeichen(BUCHSTABEN.find((b) => b.slug === 'dad')!) },
 };
 
 /**

@@ -8,7 +8,7 @@ const HOEHE = 160;
 const STRICH: Record<SurenStufe, string> = {
   leer: 'stroke-gruen-700',
   audio: 'stroke-gold',
-  verse: 'stroke-tuerkis-hell',
+  verse: 'stroke-minze',
   fertig: 'stroke-weiss',
 };
 

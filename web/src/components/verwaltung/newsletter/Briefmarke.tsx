@@ -4,7 +4,7 @@ import type { THEMEN } from '@/lib/validierung/formulare/newsletter';
 
 type Thema = (typeof THEMEN)[number];
 
-const TON = { allgemein: 'kobalt', veranstaltungen: 'koralle', bildung: 'tuerkis', ramadan: 'nacht' } as const satisfies Record<
+const TON = { allgemein: 'zypresse', veranstaltungen: 'koralle', bildung: 'salbei', ramadan: 'nacht' } as const satisfies Record<
   Thema,
   string
 >;

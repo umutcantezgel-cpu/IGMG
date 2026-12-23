@@ -45,7 +45,7 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
       weiss: '--color-weiss',
       kobalt: '--color-kobalt',
       gold: '--color-gold',
-      tuerkis: '--color-tuerkis',
+      salbei: '--color-salbei',
       koralle: '--color-koralle',
     };
     for (const [schluessel, name] of Object.entries(zuordnung)) {
@@ -97,6 +97,9 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
       gruen950: '--color-gruen-950',
       gruen700: '--color-gruen-700',
       gruen100: '--color-gruen-100',
+      zypresse: '--color-zypresse',
+      salbei: '--color-salbei',
+      minze: '--color-minze',
       tuerkis: '--color-tuerkis',
       tuerkisHell: '--color-tuerkis-hell',
       kobalt: '--color-kobalt',

@@ -20,7 +20,7 @@ export function Amtszeiten({ liste, heuteJahr, heute }: { liste: readonly Amtsze
             className="absolute inset-y-0 px-px md:px-0.5"
             style={{ ...lage(a.anfang), width: `${a.laenge * 100}%` }}
           >
-            <span className={cn('block h-full rounded-pill', a.aktuell ? 'bg-koralle' : 'bg-kobalt')} />
+            <span className={cn('block h-full rounded-pill', a.aktuell ? 'bg-koralle' : 'bg-zypresse')} />
           </span>
         ))}
       </div>

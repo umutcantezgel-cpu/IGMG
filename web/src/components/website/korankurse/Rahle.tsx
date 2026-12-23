@@ -3,9 +3,9 @@ import { stern } from '@/lib/ornament/stern';
 /** Einband und Einlagen je Kurs, der Reihe nach */
 const FARBEN = [
   { band: 'fill-koralle', einlage: 'fill-papier' },
-  { band: 'fill-kobalt', einlage: 'fill-tuerkis-hell' },
+  { band: 'fill-kobalt', einlage: 'fill-minze' },
   { band: 'fill-gruen-700', einlage: 'fill-papier' },
-  { band: 'fill-tuerkis', einlage: 'fill-gold' },
+  { band: 'fill-salbei', einlage: 'fill-gold' },
 ] as const;
 const HOLZ = 'color-mix(in oklab, var(--color-gold) 38%, var(--color-tinte))';
 const HOLZ_HELL = 'color-mix(in oklab, var(--color-gold) 62%, var(--color-koralle))';

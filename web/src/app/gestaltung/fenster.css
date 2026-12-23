@@ -15,12 +15,12 @@
   & > li {
     flex: none;
     inline-size: calc((100% - (var(--spalten) - 1) * var(--luft)) / var(--spalten) - 0.1px);
-    --glasur: var(--color-kobalt);
+    --glasur: var(--color-zypresse);
     &:nth-child(5n + 2) {
       --glasur: var(--color-koralle);
     }
     &:nth-child(5n + 3) {
-      --glasur: var(--color-tuerkis);
+      --glasur: var(--color-salbei);
     }
     &:nth-child(5n + 4) {
       --glasur: var(--color-gruen-700);

@@ -5,13 +5,13 @@
  */
 @media screen {
   html[data-nacht] .mushaf:has(> .leser) {
-    background: var(--indigo-tief);
+    background: var(--nachtgruen-tief);
   }
   html[data-nacht] .leser > .leser-leiste {
-    background: var(--indigo-tief);
+    background: var(--nachtgruen-tief);
     box-shadow:
-      1.25rem 0 var(--indigo-tief),
-      -1.25rem 0 var(--indigo-tief);
+      1.25rem 0 var(--nachtgruen-tief),
+      -1.25rem 0 var(--nachtgruen-tief);
   }
   /* Goldtinte: nur das Arabische und die Basmala */
   html[data-nacht] .leser :is(.vers-ar, .basmala, .wortkarte-wort, .beispiel-wort) {

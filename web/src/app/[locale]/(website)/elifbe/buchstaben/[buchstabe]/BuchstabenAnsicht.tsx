@@ -60,7 +60,7 @@ const ZELLE = [
 const INNEN = 'mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 md:px-8';
 
 const BLAETTERN =
-  'flex min-h-24 druck items-center gap-5 px-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss md:px-6';
+  'flex min-h-24 druck items-center gap-5 px-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-salbei hover:text-weiss md:px-6';
 
 export async function BuchstabenAnsicht({ b }: { b: Buchstabe }) {
   const sprache = (await getLocale()) as Locale;
@@ -231,7 +231,7 @@ export async function BuchstabenAnsicht({ b }: { b: Buchstabe }) {
 
       {/* Leicht zu verwechseln: dieselben Sterne wie in der Buchstabenwand, dieser Buchstabe in Gold */}
       {aehnlich.length ? (
-        <section aria-labelledby="aehnlich-titel" className="bg-kobalt text-weiss">
+        <section aria-labelledby="aehnlich-titel" className="bg-zypresse text-weiss">
           <div className={`${INNEN} py-abschnitt`}>
             <Einleitung id="aehnlich-titel" titel={t('buchstabe.aehnlichTitel')} ton="dunkel">
               {t('buchstabe.aehnlichText')}

@@ -139,12 +139,12 @@ export default async function UeberUnsSeite() {
       ) : null}
 
       {werte.length > 0 ? (
-        <section aria-labelledby="ueber-werte" className="relative isolate overflow-clip bg-kobalt text-weiss">
+        <section aria-labelledby="ueber-werte" className="relative isolate overflow-clip bg-zypresse text-weiss">
           <Gitter
             art="acht"
             groesse={180}
             winkel={67.5}
-            className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
+            className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-25"
           />
           <div className="haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt max-md:grid-cols-1 max-md:gap-y-6 md:px-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <div className="flex flex-col gap-3">

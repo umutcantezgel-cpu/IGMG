@@ -49,13 +49,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Glasur der Griffmarke je Abschnitt (Kontoblatt und Abschnitt) */
 const MARKE = {
   profil: 'bg-gruen-700 text-weiss',
-  passwort: 'bg-kobalt text-weiss',
+  passwort: 'bg-zypresse text-weiss',
   'zwei-faktor': 'bg-koralle text-weiss',
-  passkeys: 'bg-tuerkis text-weiss',
+  passkeys: 'bg-salbei text-weiss',
   sitzungen: 'bg-gold text-tinte',
   daten: 'bg-gruen-950 text-weiss',
-  'lern-app': 'bg-kobalt text-weiss',
-  schreibabgaben: 'bg-tuerkis text-weiss',
+  'lern-app': 'bg-zypresse text-weiss',
+  schreibabgaben: 'bg-salbei text-weiss',
   loeschen: 'bg-koralle text-weiss',
 } as const;
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };

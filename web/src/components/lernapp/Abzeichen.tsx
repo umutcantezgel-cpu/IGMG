@@ -56,18 +56,18 @@ const symbolVon = (art: Pick<AbzeichenArt, 'gruppe' | 'wert'>): LucideIcon =>
 /** Glasur je Gruppe (ADR 0055); die Form nach Rang bleibt das Kennzeichen, nie die Farbe allein. */
 const GLASUR: Record<AbzeichenGruppe, string> = {
   stufe: '[--siegel:var(--color-koralle)]',
-  lerntage: '[--siegel:var(--color-kobalt)]',
-  woerter: '[--siegel:var(--color-tuerkis)]',
+  lerntage: '[--siegel:var(--color-zypresse)]',
+  woerter: '[--siegel:var(--color-salbei)]',
   schrift: '[--siegel:var(--color-koralle)]',
   lektionen: '[--siegel:var(--color-gruen-700)]',
-  geschichten: '[--siegel:var(--color-kobalt)]',
-  wiederholungen: '[--siegel:var(--color-tuerkis)]',
+  geschichten: '[--siegel:var(--color-zypresse)]',
+  wiederholungen: '[--siegel:var(--color-salbei)]',
   pruefsteine: '[--siegel:var(--color-koralle)]',
   tagesziel: '[--siegel:var(--color-gruen-700)]',
-  erstes: '[--siegel:var(--color-kobalt)]',
-  einstufung: '[--siegel:var(--color-tuerkis)]',
+  erstes: '[--siegel:var(--color-zypresse)]',
+  einstufung: '[--siegel:var(--color-salbei)]',
   wissen: '[--siegel:var(--color-gruen-700)]',
-  gruppe: '[--siegel:var(--color-kobalt)]',
+  gruppe: '[--siegel:var(--color-zypresse)]',
 };
 
 /** Name und Bedingung eines Abzeichens in der Oberflächensprache (Zahlen über `{n, number}` bzw. `#`). */

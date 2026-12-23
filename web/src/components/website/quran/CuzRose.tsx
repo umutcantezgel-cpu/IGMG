@@ -16,7 +16,7 @@ export function CuzRose({ nr, className = 'block h-auto w-full' }: { nr: number;
     <svg viewBox="-104 -104 208 208" aria-hidden="true" className={className}>
       {Array.from({ length: 30 }, (_, i) => {
         const n = i + 1;
-        const art = n === nr ? 'fill-weiss' : n < nr ? 'fill-gold' : 'fill-tuerkis stroke-tuerkis-hell';
+        const art = n === nr ? 'fill-weiss' : n < nr ? 'fill-gold' : 'fill-salbei stroke-minze';
         return (
           <path
             key={n}

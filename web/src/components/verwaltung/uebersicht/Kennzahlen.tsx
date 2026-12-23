@@ -11,7 +11,7 @@ export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: s
 export const istVorgang = (k: { schluessel: KennzahlModul }) => (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel);
 
 const FACH: Partial<Record<KennzahlModul, { fuellung: string; zettel: boolean }>> = {
-  eingaenge: { fuellung: 'fill-tuerkis', zettel: false },
+  eingaenge: { fuellung: 'fill-salbei', zettel: false },
   postfach: { fuellung: 'fill-kobalt', zettel: false },
   tickets: { fuellung: 'fill-koralle', zettel: true },
 };

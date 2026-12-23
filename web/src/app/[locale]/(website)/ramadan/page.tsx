@@ -37,7 +37,7 @@ import { ladeBesondereTage } from '@/server/queries/kalender';
 export const ensureStatic = 'navigation';
 
 /** Nachtblau zwischen Morgen und Abend: Farbe der Fliesenkante, aus der beide Hälften des Fastenbogens herauswachsen */
-const NACHTKANTE = 'color-mix(in oklab, var(--color-kobalt) 46%, black)';
+const NACHTKANTE = 'var(--color-gruen-950)';
 const MUSTER = 'top-auto h-24 md:h-36 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden';
 /** Spaltennamen stehen am Telefon senkrecht, damit alle Spalten ins Bild passen. */
 const SENKRECHT = 'inline-block max-md:rotate-180 max-md:leading-none max-md:[writing-mode:vertical-rl]';
@@ -205,7 +205,7 @@ export default async function RamadanSeite() {
               titel="Ramadan"
               jahr={jahr}
               zeile="IGMG Wetzlar"
-              ton="kobalt"
+              ton="zypresse"
               zierde={<Ramadanrosette tage={anzahl} heute={0} kadir={kadirNr} className="h-full w-auto" />}
             />
             <div className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 print:gap-2">
@@ -213,7 +213,7 @@ export default async function RamadanSeite() {
                 <h2 id="ramadan-imsakiye" className="text-display-2 font-bold text-balance">
                   {t('imsakiye.titel', { jahr })}
                 </h2>
-                {laeuft ? null : <p className="font-display text-24 leading-tight font-bold text-kobalt">{t('imsakiye.vorschau')}</p>}
+                {laeuft ? null : <p className="font-display text-24 leading-tight font-bold text-gruen-700">{t('imsakiye.vorschau')}</p>}
               </div>
               <p className="text-20 leading-einleitung text-tinte-2 print:text-16 print:leading-tight">{t('imsakiye.untertitel')}</p>
               {berechnet ? (
@@ -254,7 +254,7 @@ export default async function RamadanSeite() {
                           scope="col"
                           className={cn(
                             'relative px-0.5 pt-6 pb-3 text-end md:px-2 lg:px-3',
-                            (g === 'imsak' || g === 'aksam') && 'text-kobalt',
+                            (g === 'imsak' || g === 'aksam') && 'text-gruen-700',
                           )}
                         >
                           <Zeitglasur gebet={g} />
@@ -270,7 +270,7 @@ export default async function RamadanSeite() {
                     const istKadir = kadir?.datum === d.datum;
                     const wochentag = datumVon(d.datum).getUTCDay();
                     const zeit = 'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-2 lg:px-3 md:py-3 md:text-20 print:py-1 print:text-16';
-                    const betont = cn(zeit, 'font-bold', !istHeute && 'bg-kobalt/10 text-kobalt');
+                    const betont = cn(zeit, 'font-bold', !istHeute && 'bg-zypresse/10 text-gruen-700');
                     return (
                       <tr
                         key={d.datum}
@@ -279,7 +279,7 @@ export default async function RamadanSeite() {
                         className={cn(
                           wochentag === 0 ? 'border-b-2 border-tinte' : 'border-b border-linie',
                           istKadir && !istHeute && 'bg-gold/35',
-                          istHeute && 'bg-kobalt font-bold text-weiss',
+                          istHeute && 'bg-zypresse font-bold text-weiss',
                         )}
                       >
                         <th
@@ -346,7 +346,7 @@ export default async function RamadanSeite() {
                 className="grid items-start gap-x-5 border-weiss/40 max-md:content-start max-md:gap-y-5 max-md:bg-gruen-800 max-md:pb-6 md:border-t-2 md:py-6 md:last:border-b-2 md:max-lg:grid-cols-[minmax(0,1fr)_14rem] lg:flex lg:flex-col lg:gap-6 lg:border-0! lg:py-0"
               >
                 <div className="aspect-square overflow-hidden md:col-start-2 md:row-start-1 md:rounded-lg md:max-lg:aspect-video lg:w-full">
-                  <Fliese kennung={`kalender-${b.schluessel ?? b.id}`} ton="kobalt" className="size-full" />
+                  <Fliese kennung={`kalender-${b.schluessel ?? b.id}`} ton="zypresse" className="size-full" />
                 </div>
                 <div className="flex min-w-0 flex-col gap-2 max-md:px-4 md:col-start-1 md:row-start-1">
                   <time
@@ -378,7 +378,7 @@ export default async function RamadanSeite() {
       <KalenderVerweis />
 
       {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
-      <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-koralle text-weiss print:hidden">
+      <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-zypresse text-weiss print:hidden">
         <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:grid-cols-2 md:gap-x-10 md:px-8 lg:gap-x-14">
           <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-md:-mt-52 max-md:mb-2 max-md:w-[150%] max-md:-translate-x-[7%] md:order-2 md:-my-32 md:w-[172%] md:translate-x-0 lg:w-[128%]" />
           <div className="flex flex-col gap-8">

@@ -16,7 +16,7 @@ export const FLIESE = 100;
 export const WAND = REIHEN * FLIESE;
 
 /** Glasuren in der Reihenfolge der Farbwahl; der Platz in der Liste ist die Ziffer im geteilten Link. */
-export const GLASUREN = ['papier', 'tuerkis-hell', 'tuerkis', 'kobalt', 'gruen-700', 'gruen-950', 'gold', 'koralle'] as const;
+export const GLASUREN = ['papier', 'minze', 'salbei', 'kobalt', 'gruen-700', 'gruen-950', 'gold', 'koralle'] as const;
 export type Glasur = (typeof GLASUREN)[number];
 
 export type Art = 'stern' | 'kern' | 'feld';
@@ -126,13 +126,13 @@ function feld(innen: number): Punkt[] {
  * nie der Grund: Rote Zwischenfelder läsen sich als Kreuze.
  */
 const KLAENGE = [
-  [3, 1, 0, 6, 3, 6],
+  [5, 1, 0, 6, 3, 6],
   [5, 2, 0, 6, 2, 6],
-  [0, 3, 1, 1, 3, 7],
-  [2, 0, 1, 3, 7, 6],
+  [0, 5, 1, 1, 3, 7],
+  [2, 0, 1, 3, 4, 6],
   [5, 6, 4, 5, 0, 7],
-  [3, 0, 2, 7, 1, 6],
-  [4, 0, 1, 7, 3, 6],
+  [4, 0, 2, 5, 1, 6],
+  [4, 0, 1, 5, 3, 6],
   [0, 2, 4, 6, 1, 3],
   [5, 1, 3, 7, 6, 0],
   [2, 6, 0, 2, 3, 7],

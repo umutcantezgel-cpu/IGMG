@@ -2,10 +2,10 @@ import type { EingangArt } from '@/lib/eingaenge/arten';
 
 /** Farbe je Eingangsart: Fach, Umschlag und Briefbogen derselben Art gehören zusammen. */
 export const ART_FARBE: Record<EingangArt, { fuellung: string; flaeche: string }> = {
-  voranmeldung: { fuellung: 'fill-tuerkis', flaeche: 'bg-tuerkis text-weiss' },
+  voranmeldung: { fuellung: 'fill-salbei', flaeche: 'bg-salbei text-weiss' },
   veranstaltungsanmeldung: { fuellung: 'fill-koralle', flaeche: 'bg-koralle text-weiss' },
   mitgliedsantrag: { fuellung: 'fill-gruen-700', flaeche: 'bg-gruen-700 text-weiss' },
-  kontakt: { fuellung: 'fill-kobalt', flaeche: 'bg-kobalt text-weiss' },
+  kontakt: { fuellung: 'fill-kobalt', flaeche: 'bg-zypresse text-weiss' },
   moschee_anfrage: { fuellung: 'fill-gold', flaeche: 'bg-gold text-tinte' },
 };
 

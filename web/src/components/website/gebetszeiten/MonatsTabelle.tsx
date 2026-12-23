@@ -58,9 +58,9 @@ export function MonatsTabelle({
   const [name, jahr] = monatsname(monat.monat, sprache).split(/\s+(?=\d{4}$)/);
   return (
     <section className="druckblatt grid break-inside-avoid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] print:gap-y-2">
-      <DruckBand titel={name ?? ''} jahr={jahr} zeile={`IGMG Wetzlar · ${texte.titel.split(' – ').at(-1)}`} ton="kobalt" />
+      <DruckBand titel={name ?? ''} jahr={jahr} zeile={`IGMG Wetzlar · ${texte.titel.split(' – ').at(-1)}`} ton="zypresse" />
       <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6 print:gap-2">
-        <div className="@container relative isolate overflow-clip rounded-lg bg-kobalt p-6 text-weiss md:p-8 lg:min-h-[22rem] print:hidden">
+        <div className="@container relative isolate overflow-clip rounded-lg bg-zypresse p-6 text-weiss md:p-8 lg:min-h-[22rem] print:hidden">
           <Gitter
             art="acht"
             winkel={67.5}
@@ -114,7 +114,7 @@ export function MonatsTabelle({
                   className={cn(
                     wochentag === 0 ? 'border-b-2 border-tinte' : 'border-b border-linie',
                     freitag && 'bg-sand',
-                    istHeute && 'bg-kobalt text-weiss',
+                    istHeute && 'bg-zypresse text-weiss',
                   )}
                 >
                   <th scope="row" className="py-2.5 pr-1 pl-2 text-left font-normal md:px-3 md:py-3 print:py-0.5">
@@ -127,7 +127,7 @@ export function MonatsTabelle({
                         <Achtstern size={16} className={cn('self-center max-md:hidden', istHeute ? 'text-gold' : 'text-kobalt')} />
                       ) : null}
                       {istHeute ? <span className="text-16 font-bold max-md:sr-only">{texte.heute}</span> : null}
-                      {tag.ramadan ? <span className={cn('text-16 font-bold', !istHeute && 'text-kobalt')}>{texte.ramadan}</span> : null}
+                      {tag.ramadan ? <span className={cn('text-16 font-bold', !istHeute && 'text-gruen-700')}>{texte.ramadan}</span> : null}
                       {jeTag && tag.quelle === 'berechnet' ? (
                         <span className={cn('text-16', !istHeute && 'text-tinte-2')}>{texte.vorlaeufig}</span>
                       ) : null}

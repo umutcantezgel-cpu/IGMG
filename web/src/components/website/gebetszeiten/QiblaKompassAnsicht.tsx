@@ -165,7 +165,7 @@ export function QiblaKompassAnsicht({
           type="button"
           onClick={onKnopf}
           disabled={knopfGesperrt || !onKnopf}
-          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill bg-weiss px-6 text-18 font-bold text-kobalt outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill bg-weiss px-6 text-18 font-bold text-gruen-700 outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte disabled:cursor-wait disabled:opacity-60"
         >
           {symbol}
           <span>{knopfText}</span>

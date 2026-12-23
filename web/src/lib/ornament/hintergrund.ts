@@ -30,8 +30,7 @@ export function gruende(raster: Raster, farben: readonly number[]): number[] {
 }
 
 /** Auf hellem Grund steht die Uhr dunkel. */
-export const istHell = (glasur: number) =>
-  (['papier', 'tuerkis-hell', 'gold'] as readonly (Glasur | undefined)[]).includes(GLASUREN[glasur]);
+export const istHell = (glasur: number) => (['papier', 'minze', 'gold'] as readonly (Glasur | undefined)[]).includes(GLASUREN[glasur]);
 
 export function hintergrund(raster: Raster, innen: number, farben: readonly number[], grund: number, mass: Mass): Hintergrund {
   const breite = raster === 'zwoelf' ? (mass.gross * WAND) / 3 : mass.fliesen * 100;

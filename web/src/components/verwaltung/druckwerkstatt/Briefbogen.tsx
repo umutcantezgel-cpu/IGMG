@@ -137,7 +137,14 @@ export function Briefseite({
     </div>
   );
 }
-const KOPF = { kobalt: 'kobalt', tuerkis: 'tuerkis', koralle: 'koralle', nacht: 'gruen-950', gold: 'gold-tief', himmel: 'kobalt' } as const;
+const KOPF = {
+  zypresse: 'zypresse',
+  salbei: 'salbei',
+  koralle: 'koralle',
+  nacht: 'gruen-950',
+  gold: 'gold-tief',
+  minze: 'zypresse',
+} as const;
 
 export function briefbogenSeiten(a: Zustand['briefbogen'], seiten: number, absender: Absender, texte: BriefTexte) {
   const n = a.mitText ? seiten : 1;

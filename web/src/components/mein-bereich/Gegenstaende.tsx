@@ -20,7 +20,7 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d="M34 44h38v38H34z" className="fill-gruen-700" />
       <path d="M43 73l10-20 10 20z" className="fill-weiss" />
       <path d="M98 74h4v12h-4z" className="fill-tinte" />
-      <path d="M86 86h28c2 12-6 22-14 34-8-12-16-22-14-34z" className="fill-tuerkis" />
+      <path d="M86 86h28c2 12-6 22-14 34-8-12-16-22-14-34z" className="fill-salbei" />
       <path d="M86.500 94h27l-2 7h-23z" className="fill-weiss" />
     </>
   ),
@@ -76,7 +76,7 @@ export const GEGENSTAND: Record<string, ReactNode> = {
     <>
       <path d="M10 94h94v26H10z" className="fill-koralle" />
       <path d="M16 99h88v16H16z" className="fill-weiss" />
-      <path d="M22 66h88v28H22z" className="fill-tuerkis-hell" />
+      <path d="M22 66h88v28H22z" className="fill-minze" />
       <path d="M22 71h82v18H22z" className="fill-weiss" />
       <path d="M14 36h84v30H14z" className="fill-gold" />
       <path d="M20 41h78v20H20z" className="fill-weiss" />
@@ -130,7 +130,7 @@ export const GEGENSTAND: Record<string, ReactNode> = {
     <>
       <path d="m20 44 74-20 14 56-74 20z" className="fill-gold" />
       <path d="M10 54h92v66H10z" className="fill-weiss" />
-      <path d="M10 54l46 38 46-38" className="fill-none stroke-tuerkis" strokeWidth="4" />
+      <path d="M10 54l46 38 46-38" className="fill-none stroke-salbei" strokeWidth="4" />
       <path d={S(15)} transform="translate(56 92)" className="fill-koralle" />
     </>
   ),
@@ -149,7 +149,7 @@ export const GEGENSTAND: Record<string, ReactNode> = {
   verwaltung: (
     <>
       <path d="M10 20h26v100H10z" className="fill-gold" />
-      <path d="M40 30h24v90H40z" className="fill-tuerkis-hell" />
+      <path d="M40 30h24v90H40z" className="fill-minze" />
       <path d="m70 32 24-6 22 88-24 6z" className="fill-koralle" />
       <path d="M15 34h16v28H15zM44 44h16v24H44z" className="fill-weiss" />
       <circle cx="23" cy="100" r="7" className="fill-gruen-950" />
@@ -163,13 +163,13 @@ export const NISCHENGLASUR: Record<string, string> = {
   kinder: 'bg-gold text-gold-tief',
   unterricht: 'bg-gold text-gold-tief',
   lernweg: 'bg-gold text-gold-tief',
-  anwesenheit: 'bg-tuerkis text-weiss',
-  gruppe: 'bg-tuerkis text-weiss',
-  lesezeichen: 'bg-kobalt text-tuerkis-hell',
+  anwesenheit: 'bg-salbei text-weiss',
+  gruppe: 'bg-salbei text-weiss',
+  lesezeichen: 'bg-zypresse text-minze',
   quran: 'bg-gruen-700 text-gold',
-  gebetszeiten: 'bg-tuerkis-hell text-gruen-800',
+  gebetszeiten: 'bg-minze text-gruen-800',
   veranstaltungen: 'bg-koralle text-gold',
   benachrichtigungen: 'bg-gruen-950 text-gold',
-  konto: 'bg-kobalt text-tuerkis-hell',
+  konto: 'bg-zypresse text-minze',
   verwaltung: 'bg-gruen-950 text-gold',
 };

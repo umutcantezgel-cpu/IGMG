@@ -25,7 +25,7 @@ const DINGE: ReactNode[] = [
     <g transform="translate(164 98) rotate(12)">
       <path d="M-9-72H9V54L0 78L-9 54Z" className="packliste-schatten fill-tinte/30" />
       <path d="M-9-62H9V54H-9Z" className="fill-koralle" />
-      <path d="M-9-76H9V-62H-9Z" className="fill-tuerkis-hell" />
+      <path d="M-9-76H9V-62H-9Z" className="fill-minze" />
       <path d="M-9 54H9L0 78Z" className="fill-papier" />
       <path d="M-3.4 69H3.4L0 78Z" className="fill-tinte" />
     </g>
@@ -36,10 +36,10 @@ const DINGE: ReactNode[] = [
     <path
       d="M62 36L30 58L20 142L48 148L54 100V168H146V100L152 148L180 142L170 58L138 36C130 54 70 54 62 36Z"
       strokeLinejoin="round"
-      className="fill-tuerkis"
+      className="fill-salbei"
     />
-    <path d="M62 36C70 54 130 54 138 36L128 30C120 42 80 42 72 30Z" className="fill-tuerkis-hell" />
-    <path d="M54 158H146V170H54ZM19 134L49 140L48 150L18 144ZM181 134L151 140L152 150L182 144Z" className="fill-tuerkis-hell" />
+    <path d="M62 36C70 54 130 54 138 36L128 30C120 42 80 42 72 30Z" className="fill-minze" />
+    <path d="M54 158H146V170H54ZM19 134L49 140L48 150L18 144ZM181 134L151 140L152 150L182 144Z" className="fill-minze" />
     <path d="M58 96L69 85L80 96L91 85L102 96L113 85L124 96L135 85L142 92" fill="none" strokeWidth="5" className="stroke-papier" />
     <path d="M58 112L69 101L80 112L91 101L102 112L113 101L124 112L135 101L142 108" fill="none" strokeWidth="5" className="stroke-gold" />
   </g>,
@@ -55,7 +55,7 @@ const DINGE: ReactNode[] = [
     />
     <path
       d="M58 104C76 96 92 112 112 104C124 99 134 100 142 104V168C142 178 136 184 126 184H74C64 184 58 178 58 168Z"
-      className="fill-tuerkis-hell"
+      className="fill-minze"
     />
     <rect x="76" y="18" width="48" height="28" rx="6" className="fill-koralle" />
     <path d="M86 20V44M96 20V44M106 20V44M116 20V44" strokeWidth="2.5" className="stroke-weiss/60" />

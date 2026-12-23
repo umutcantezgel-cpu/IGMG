@@ -91,7 +91,7 @@ export function Abspieler({
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(true)}
-          className={`${KNOPF} min-h-12 border-2 border-weiss bg-kobalt px-3 hover:bg-weiss hover:text-tinte`}
+          className={`${KNOPF} min-h-12 border-2 border-weiss bg-zypresse px-3 hover:bg-weiss hover:text-tinte`}
         >
           {texte.langsam}
         </button>
@@ -107,7 +107,7 @@ export function Abspieler({
           <button
             type="button"
             onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
-            className="min-h-12 bg-kobalt text-start font-bold underline underline-offset-4 outline-weiss"
+            className="min-h-12 bg-zypresse text-start font-bold underline underline-offset-4 outline-weiss"
           >
             {texte.nichtHoeren}
           </button>
@@ -115,7 +115,7 @@ export function Abspieler({
             <button
               type="button"
               onClick={() => ueberspringe()}
-              className="min-h-12 bg-kobalt text-start font-bold underline underline-offset-4 outline-weiss"
+              className="min-h-12 bg-zypresse text-start font-bold underline underline-offset-4 outline-weiss"
             >
               {texte.ueberspringen}
             </button>

@@ -18,7 +18,7 @@ const MED: Record<string, HarakaSchluessel> = { 'med-fatha': 'fatha', 'med-kasra
 const INNEN = 'mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 md:px-8';
 
 const BLAETTERN =
-  'flex min-h-24 druck items-center gap-5 px-2 py-4 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss md:px-6';
+  'flex min-h-24 druck items-center gap-5 px-2 py-4 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-salbei hover:text-weiss md:px-6';
 
 /**
  * Lektion: Erklärung nur nach Freigabe (sonst entfällt der Abschnitt), Silbentafel Buchstabe × Lesezeichen (aus Codepunkten,
@@ -59,7 +59,7 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
               className={`relative flex items-baseline justify-around ${beispiele.length > 1 ? 'text-[length:28cqw] leading-[1.9]' : 'text-[length:56cqw] leading-[1.45]'}`}
             >
               <span
-                className="absolute inset-x-0 top-1/2 -z-10 border-t-4 border-dashed border-tuerkis-hell/70"
+                className="absolute inset-x-0 top-1/2 -z-10 border-t-4 border-dashed border-minze/70"
                 style={{ translate: `0 ${SCHRIFTLINIE}` }}
               />
               {beispiele.map((x) => (
@@ -107,7 +107,7 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
                     <span className="relative isolate block w-full text-48 leading-loose sm:buchstabe-form lg:buchstabe-gross lg:leading-loose">
                       <span
                         aria-hidden
-                        className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-tuerkis-hell"
+                        className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-minze"
                         style={{ translate: `0 ${SCHRIFTLINIE}` }}
                       />
                       <span lang="ar" dir="rtl" className="block leading-[inherit]">

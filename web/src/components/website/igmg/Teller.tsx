@@ -106,7 +106,7 @@ export function Teller({
           key={i}
           href="#teller-blatt"
           transform={`rotate(${r1((i * 360) / 66)}) translate(361 -8) rotate(${i % 2 ? 62 : 118}) scale(1.7)`}
-          className={i % 2 ? 'fill-papier' : 'fill-tuerkis-hell'}
+          className={i % 2 ? 'fill-papier' : 'fill-minze'}
         />
       ))}
       <circle r={343} className="fill-papier" />
@@ -119,7 +119,7 @@ export function Teller({
           return (
             <g key={j} transform={`rotate(${r1((i * 360) / n)}) translate(0 ${r1(-radius)})`}>
               <g
-                className={`teller-spirale ${j === wir ? 'text-koralle' : j >= regionen - aufbau ? 'text-tuerkis-hell' : 'text-kobalt'}`}
+                className={`teller-spirale ${j === wir ? 'text-koralle' : j >= regionen - aufbau ? 'text-minze' : 'text-kobalt'}`}
                 style={{ '--i': j } as CSSProperties}
               >
                 {j === wir ? <circle r={S - 1} className="fill-gold/45" /> : null}
@@ -132,7 +132,7 @@ export function Teller({
       {/* Mitte: die Zentrale */}
       <path d={stern(16, 58, 46)} className="fill-kobalt" />
       <path d={stern(8, 44, 31)} className="fill-papier" />
-      <path d={stern(8, 33, 23)} className="fill-tuerkis" />
+      <path d={stern(8, 33, 23)} className="fill-salbei" />
       <path d={stern(8, 14, 9)} className="fill-gold" />
     </svg>
   );

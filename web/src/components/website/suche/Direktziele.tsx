@@ -8,9 +8,9 @@ import type { DirektZiel } from '@/lib/suche/direkt';
 import { cn } from '@/lib/utils';
 
 const GLASUR: Record<string, { flaeche: string; ton: FliesenTon }> = {
-  islam: { flaeche: 'bg-kobalt', ton: 'kobalt' },
-  bildung: { flaeche: 'bg-tuerkis', ton: 'tuerkis' },
-  organisationen: { flaeche: 'bg-koralle', ton: 'koralle' },
+  islam: { flaeche: 'bg-zypresse', ton: 'zypresse' },
+  bildung: { flaeche: 'bg-salbei', ton: 'salbei' },
+  organisationen: { flaeche: 'bg-gruen-800', ton: 'koralle' },
 };
 const MOSCHEE = { flaeche: 'bg-gruen-950', ton: 'gruen' } as const;
 

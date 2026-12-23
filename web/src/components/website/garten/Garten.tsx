@@ -33,7 +33,7 @@ function GartenVorrat() {
 /** Wasserlauf: ab lg längs oder quer, auf dem Telefon immer quer. Beim Rollen fließt er (`garten-fliesst`, werkstatt.css). */
 function Wasser({ laengs, className }: { laengs?: boolean; className?: string }) {
   return (
-    <div aria-hidden className={klassen('relative h-14 overflow-clip bg-tuerkis-hell', laengs && 'lg:h-auto lg:w-14', className)}>
+    <div aria-hidden className={klassen('relative h-14 overflow-clip bg-minze', laengs && 'lg:h-auto lg:w-14', className)}>
       <Geknuepft
         bild="wasser"
         className={klassen('garten-wasser absolute -inset-x-24 inset-y-1 h-full w-[calc(100%+12rem)]', laengs && 'lg:hidden')}
@@ -54,7 +54,7 @@ function Becken({ className }: { className: string }) {
     <div aria-hidden className={klassen('relative z-10 max-lg:hidden', className)}>
       <span className="absolute top-1/2 left-1/2 size-36 -translate-1/2 bg-gold sternform" />
       <span className="absolute top-1/2 left-1/2 size-30 -translate-1/2 bg-gruen-950 sternform" />
-      <span className="absolute top-1/2 left-1/2 size-26 -translate-1/2 bg-tuerkis-hell sternform" />
+      <span className="absolute top-1/2 left-1/2 size-26 -translate-1/2 bg-minze sternform" />
       <span className="absolute top-1/2 left-1/2 size-10 -translate-1/2 bg-papier sternform" />
     </div>
   );
@@ -155,7 +155,7 @@ export function Garten({
           <Geknuepft bild="ufer-gedreht" className="absolute inset-y-0 right-0 h-full w-18 max-lg:hidden" />
         </div>
         <Wasser laengs className="lg:col-start-2 lg:row-span-3 lg:row-start-1" />
-        <div className={klassen(BEET, 'bg-kobalt py-10 pb-28 max-lg:pt-28 lg:col-start-3 lg:row-start-1')}>
+        <div className={klassen(BEET, 'bg-zypresse py-10 pb-28 max-lg:pt-28 lg:col-start-3 lg:row-start-1')}>
           <Geknuepft bild="ufer-unten" className={klassen(UFER, 'top-0 lg:hidden')} />
           {islam}
           <Geknuepft bild="ufer" className={klassen(UFER, 'bottom-0')} />
@@ -163,13 +163,13 @@ export function Garten({
         <Wasser className="lg:col-start-3 lg:row-start-2" />
         <Becken className="lg:col-start-2 lg:row-start-2" />
         <Becken className="lg:col-start-4 lg:row-start-2" />
-        <div className={klassen(BEET, 'bg-tuerkis pt-28 pb-10 max-lg:pb-28 lg:col-start-3 lg:row-start-3')}>
+        <div className={klassen(BEET, 'bg-salbei pt-28 pb-10 max-lg:pb-28 lg:col-start-3 lg:row-start-3')}>
           <Geknuepft bild="ufer-unten" className={klassen(UFER, 'top-0')} />
           {bildung}
           <Geknuepft bild="ufer" className={klassen(UFER, 'bottom-0 lg:hidden')} />
         </div>
         <Wasser laengs className="lg:col-start-4 lg:row-span-3 lg:row-start-1" />
-        <div className={klassen(BEET, 'bg-koralle py-10 max-lg:pt-28 lg:col-start-5 lg:row-span-3 lg:row-start-1 lg:pl-24')}>
+        <div className={klassen(BEET, 'bg-gruen-800 py-10 max-lg:pt-28 lg:col-start-5 lg:row-span-3 lg:row-start-1 lg:pl-24')}>
           <Geknuepft bild="ufer-unten" className={klassen(UFER, 'top-0 lg:hidden')} />
           <Geknuepft bild="ufer-links" className="absolute inset-y-0 left-0 h-full w-18 max-lg:hidden" />
           {organisationen}

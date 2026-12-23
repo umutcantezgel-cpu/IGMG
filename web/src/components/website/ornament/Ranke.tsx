@@ -4,8 +4,8 @@ import { BLATT, HATAYI, kranz, ranke, type Bluetenart } from '@/lib/ornament/ran
 
 /** Farben der Ranke: Stängel, zwei Blattfarben, drei Blütenschichten */
 const TOENE = {
-  /** Blau-Weiß wie frühe İznik-Keramik, auf Kobalt */
-  kobalt: ['papier', 'papier', 'tuerkis-hell', 'papier', 'tuerkis-hell', 'gold'],
+  /** Weiß und Minze auf Dunkelgrün */
+  hell: ['papier', 'papier', 'minze', 'papier', 'minze', 'gold'],
   /** Vier Farben der Blütezeit, auf Papier */
   papier: ['gruen-800', 'gruen-700', 'kobalt', 'koralle', 'papier', 'kobalt'],
   /** Gold auf Tiefgrün wie ein Buchkopf (Tezhip) */
@@ -41,7 +41,7 @@ export function Ranke({
   anzahl = 8,
   r = 100,
   neigung,
-  ton = 'kobalt',
+  ton = 'hell',
   senkrecht = false,
   ohneBluete = false,
   anpassung = 'xMinYMid slice',

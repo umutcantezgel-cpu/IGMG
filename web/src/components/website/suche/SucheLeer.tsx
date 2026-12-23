@@ -17,7 +17,7 @@ type Weg = keyof typeof WEGE;
 /** Eine Seite im Register */
 export type Registerseite = { titel: string; href: string };
 
-const REITER = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-tuerkis text-weiss'];
+const REITER = ['bg-zypresse text-weiss', 'bg-gold text-tinte', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-salbei text-weiss'];
 
 /** Seiten nach dem Anfangsbuchstaben in der Ordnung der Sprache (tr: Ç nach C, İ nach I); Ziele nur einmal */
 function register(seiten: Registerseite[], sprache: string): [string, Registerseite[]][] {
@@ -76,7 +76,7 @@ export async function SucheLeer({
             <li key={w}>
               <Link
                 href={WEGE[w]}
-                className="group flex min-h-14 druck items-center justify-between gap-6 border-t-2 border-tinte px-1 py-2 text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss md:min-h-18 md:px-3 md:text-24"
+                className="group flex min-h-14 druck items-center justify-between gap-6 border-t-2 border-tinte px-1 py-2 text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:min-h-18 md:px-3 md:text-24"
               >
                 {satz(w)}
                 <ArrowRight
@@ -106,7 +106,7 @@ export async function SucheLeer({
                   <li key={s.href}>
                     <a
                       href={s.href}
-                      className="inline-flex min-h-11 items-center text-20 leading-tight font-bold text-tinte no-underline hover:text-kobalt hover:underline"
+                      className="inline-flex min-h-11 items-center text-20 leading-tight font-bold text-tinte no-underline hover:text-gruen-700 hover:underline"
                     >
                       {s.titel}
                     </a>

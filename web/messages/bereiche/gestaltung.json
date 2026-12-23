@@ -5,36 +5,40 @@
       "kennung": "Zum Mitnehmen",
       "untertitel": "Farben, Schriften und Muster der Fatih-Moschee Wetzlar, für Druckerei, Presse und alle, die einen Flyer machen.",
       "farben": {
-        "titel": "Sieben Glasuren",
-        "text": "Die Farben kommen aus der Fliesenkunst. Ein Klick markiert den Wert zum Kopieren.",
+        "titel": "Viel Grün, wenig Blau",
+        "text": "Vier verwandte Grüntöne und Weiß tragen die Fläche, Gold und Rot setzen Akzente, Blau bleibt klein. Ein Klick markiert den Wert zum Kopieren.",
         "laden": "Farbfelder für Grafikprogramme (ASE)",
-        "kobalt": {
-          "name": "Kobalt",
-          "text": "Das Blau der Fliesen. Für große Flächen und Zahlen."
+        "tiefgruen": {
+          "name": "Tannengrün",
+          "text": "Der ruhigste Grund. Für Schrift auf Hell und für dunkle Flächen."
         },
-        "tuerkis": {
-          "name": "Türkis",
-          "text": "Firuze, wie es auf Türkisch heißt. Für Bildung und Lernen."
+        "zypresse": {
+          "name": "Zypresse",
+          "text": "Nah am Grün des IGMG-Logos. Für große Flächen, mit weißer Schrift."
         },
-        "tuerkis-hell": {
-          "name": "Helltürkis",
-          "text": "Licht auf der Glasur. Für Linien auf dunklem Grund."
+        "salbei": {
+          "name": "Salbei",
+          "text": "Eine Stufe heller. Neben Zypresse, wenn zwei Flächen aneinanderstoßen."
         },
-        "bolus": {
-          "name": "Bolusrot",
-          "text": "Das Rot der İznik-Fliesen, aus Tonerde. Für wenige, wichtige Stellen."
+        "minze": {
+          "name": "Minze",
+          "text": "Die helle Fläche. Darauf steht dunkle Schrift."
+        },
+        "papier": {
+          "name": "Papier",
+          "text": "Fast weiß. Hier steht alles, was gelesen werden soll."
         },
         "gold": {
           "name": "Gold",
           "text": "Tezhip, die Vergoldung alter Handschriften. Für Linien, Sterne und Schilder."
         },
-        "tiefgruen": {
-          "name": "Tiefgrün",
-          "text": "Der ruhige Grund. Für Schrift auf Hell und für dunkle Flächen."
+        "bolus": {
+          "name": "Bolusrot",
+          "text": "Das Rot der İznik-Fliesen, aus Tonerde. Für wenige, wichtige Stellen."
         },
-        "papier": {
-          "name": "Papier",
-          "text": "Fast weiß. Hier steht alles, was gelesen werden soll."
+        "kobalt": {
+          "name": "Kobalt",
+          "text": "Das Blau der Fliesen. Nur klein: ein Stern, ein Zeichen, ein Stück im Muster."
         }
       },
       "schriften": {
@@ -95,7 +99,7 @@
         },
         "gold": {
           "titel": "Gold trägt keine Schrift",
-          "text": "Auf hellem Grund ist es zu blass zum Lesen. Dort zieht Gold Linien, die Buchstaben sind Tiefgrün."
+          "text": "Auf hellem Grund ist es zu blass zum Lesen. Dort zieht Gold Linien, die Buchstaben sind Tannengrün."
         }
       },
       "machen": {
@@ -115,36 +119,40 @@
       "kennung": "Alıp kullanın",
       "untertitel": "Wetzlar Fatih Camii’nin renkleri, yazıları ve desenleri; matbaa, basın ve el ilanı hazırlayan herkes için.",
       "farben": {
-        "titel": "Yedi sır",
-        "text": "Renkler çini sanatından geliyor. Bir tıklama değeri kopyalamak için seçer.",
+        "titel": "Çok yeşil, az mavi",
+        "text": "Yüzeyi birbirine yakın dört yeşil ve beyaz taşır; altın ve kırmızı vurgu yapar, mavi küçük kalır. Bir tıklama değeri kopyalamak için seçer.",
         "laden": "Grafik programları için renkler (ASE)",
-        "kobalt": {
-          "name": "Kobalt",
-          "text": "Çinilerin mavisi. Büyük yüzeyler ve sayılar için."
+        "tiefgruen": {
+          "name": "Koyu yeşil",
+          "text": "En sakin zemin. Açık renk üstünde yazı ve koyu yüzeyler için."
         },
-        "tuerkis": {
-          "name": "Firuze",
-          "text": "Eğitim ve öğrenme bölümlerinin rengi."
+        "zypresse": {
+          "name": "Selvi yeşili",
+          "text": "IGMG logosunun yeşiline yakın. Büyük yüzeyler için, üzerine beyaz yazı."
         },
-        "tuerkis-hell": {
-          "name": "Açık firuze",
-          "text": "Sırın üzerindeki ışık. Koyu zemindeki çizgiler için."
+        "salbei": {
+          "name": "Adaçayı yeşili",
+          "text": "Bir ton açığı. İki yüzey yan yana geldiğinde selvi yeşilinin yanında durur."
         },
-        "bolus": {
-          "name": "Mercan kırmızısı",
-          "text": "İznik çinilerinin kil topraktan gelen kırmızısı. Az ve önemli yerler için."
+        "minze": {
+          "name": "Nane yeşili",
+          "text": "Açık yüzey. Üzerine koyu yazı gelir."
+        },
+        "papier": {
+          "name": "Kâğıt",
+          "text": "Beyaza yakın. Okunacak her şey burada durur."
         },
         "gold": {
           "name": "Altın",
           "text": "Tezhibin altını. Çizgiler, yıldızlar ve levhalar için."
         },
-        "tiefgruen": {
-          "name": "Koyu yeşil",
-          "text": "Sakin zemin. Açık renk üstünde yazı ve koyu yüzeyler için."
+        "bolus": {
+          "name": "Mercan kırmızısı",
+          "text": "İznik çinilerinin kil topraktan gelen kırmızısı. Az ve önemli yerler için."
         },
-        "papier": {
-          "name": "Kâğıt",
-          "text": "Beyaza yakın. Okunacak her şey burada durur."
+        "kobalt": {
+          "name": "Kobalt",
+          "text": "Çinilerin mavisi. Yalnızca küçük yerlerde: bir yıldız, bir işaret, desende bir parça."
         }
       },
       "schriften": {
@@ -225,36 +233,40 @@
       "kennung": "Take it with you",
       "untertitel": "The colours, typefaces and patterns of the Fatih Mosque Wetzlar, for printers, the press and anyone making a flyer.",
       "farben": {
-        "titel": "Seven glazes",
-        "text": "The colours come from the art of tiles. One click selects a value so you can copy it.",
+        "titel": "Plenty of green, little blue",
+        "text": "Four related greens and white carry the area, gold and red add accents, and blue stays small. One click selects a value so you can copy it.",
         "laden": "Swatches for design software (ASE)",
-        "kobalt": {
-          "name": "Cobalt",
-          "text": "The blue of the tiles. For large areas and figures."
+        "tiefgruen": {
+          "name": "Fir green",
+          "text": "The calmest ground. For type on light areas and for dark areas."
         },
-        "tuerkis": {
-          "name": "Turquoise",
-          "text": "Firuze, as it is called in Turkish. For education and learning."
+        "zypresse": {
+          "name": "Cypress",
+          "text": "Close to the green of the IGMG logo. For large areas with white type."
         },
-        "tuerkis-hell": {
-          "name": "Light turquoise",
-          "text": "Light on the glaze. For lines on a dark ground."
+        "salbei": {
+          "name": "Sage",
+          "text": "One step lighter. Goes next to cypress where two areas meet."
         },
-        "bolus": {
-          "name": "Bole red",
-          "text": "The red of İznik tiles, made from clay. For a few important spots."
+        "minze": {
+          "name": "Mint",
+          "text": "The light area. Dark type goes on it."
+        },
+        "papier": {
+          "name": "Paper",
+          "text": "Almost white. Everything meant to be read goes here."
         },
         "gold": {
           "name": "Gold",
           "text": "Tezhip, the gilding of old manuscripts. For lines, stars and signs."
         },
-        "tiefgruen": {
-          "name": "Deep green",
-          "text": "The calm ground. For type on light areas and for dark areas."
+        "bolus": {
+          "name": "Bole red",
+          "text": "The red of İznik tiles, made from clay. For a few important spots."
         },
-        "papier": {
-          "name": "Paper",
-          "text": "Almost white. Everything meant to be read goes here."
+        "kobalt": {
+          "name": "Cobalt",
+          "text": "The blue of the tiles. Small only: a star, a sign, one piece of a pattern."
         }
       },
       "schriften": {
@@ -315,7 +327,7 @@
         },
         "gold": {
           "titel": "Gold does not carry text",
-          "text": "On a light ground it is too pale to read. Gold draws the lines there, and the letters are deep green."
+          "text": "On a light ground it is too pale to read. Gold draws the lines there, and the letters are fir green."
         }
       },
       "machen": {

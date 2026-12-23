@@ -63,7 +63,7 @@ export function Abschnittskopf({
                 'group inline-flex min-h-12 items-center gap-2 text-20 font-bold underline decoration-2 underline-offset-6',
                 dunkel
                   ? 'text-weiss decoration-gold outline-weiss hover:text-gold'
-                  : 'text-gruen-800 decoration-tuerkis-hell hover:decoration-gruen-700',
+                  : 'text-gruen-800 decoration-minze hover:decoration-gruen-700',
               )}
             >
               {zielText}

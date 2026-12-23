@@ -51,7 +51,7 @@ export async function Takvim({ tage }: { tage: readonly KalenderTag[] }) {
     };
   });
   return (
-    <section aria-labelledby="takvim" className="relative isolate overflow-clip bg-koralle text-weiss print:hidden">
+    <section aria-labelledby="takvim" className="relative isolate overflow-clip bg-salbei text-weiss print:hidden">
       <Gitter
         art="acht"
         winkel={67.5}

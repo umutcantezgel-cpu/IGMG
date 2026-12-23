@@ -72,7 +72,7 @@ function klammert(wertText: string, min: string, max: string): boolean {
   return wertText.startsWith(`clamp(${min}, `) && wertText.endsWith(`, ${max})`);
 }
 
-/** Relative Leuchtdichte nach WCAG 2.x aus einem Hex-Wert wie `#047857`. */
+/** Relative Leuchtdichte nach WCAG 2.x aus einem Hex-Wert wie `#227355`. */
 function leuchtdichte(hex: string): number {
   const kanal = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const [r, g, b] = [1, 3, 5].map((i) => kanal(Number.parseInt(hex.slice(i, i + 2), 16) / 255));

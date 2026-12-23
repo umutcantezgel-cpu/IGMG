@@ -49,7 +49,7 @@ export async function Zwecke({
               </p>
               {zwecke.length > 1 ? (
                 <details className="group">
-                  <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-tuerkis-hell decoration-2 underline-offset-6">
+                  <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6">
                     <ChevronDown aria-hidden className="size-5 shrink-0 group-open:rotate-180" />
                     {t('girocode.zeigen')}
                   </summary>

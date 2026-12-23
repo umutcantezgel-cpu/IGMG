@@ -5,15 +5,15 @@ import { drehungen, KRAENZE, nische } from '@/lib/ornament/muqarnas';
 const NISCHEN = KRAENZE.map((_, nr) => nische(nr));
 /** Glasur der Kränze von innen nach außen, zwei im Wechsel */
 const GLASUR = [
-  ['tuerkis-hell', 'tuerkis'],
-  ['kobalt', 'kobalt'],
-  ['tuerkis', 'tuerkis'],
+  ['minze', 'salbei'],
+  ['zypresse', 'zypresse'],
+  ['salbei', 'salbei'],
   ['papier', 'gold'],
-  ['kobalt', 'kobalt'],
-  ['tuerkis-hell', 'tuerkis-hell'],
-  ['tuerkis', 'tuerkis'],
+  ['kobalt', 'zypresse'],
+  ['minze', 'minze'],
+  ['salbei', 'salbei'],
   ['papier', 'papier'],
-  ['kobalt', 'gruen-700'],
+  ['zypresse', 'gruen-700'],
 ] as const;
 /** Zusammen gebaute Kränze: innen zuerst, damit die unteren (äußeren) darüber liegen */
 const STUFEN = [

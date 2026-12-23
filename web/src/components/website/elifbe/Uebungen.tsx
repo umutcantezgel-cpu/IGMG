@@ -49,7 +49,7 @@ function speichere(slug: string) {
 
 /** Fläche des gefragten Zeichens, dieselbe Glasur wie die Platte der Übungsart. */
 const FLAECHE: Record<Exclude<UebungsArt, 'nachspuren'>, string> = {
-  erkennen: 'bg-kobalt text-weiss',
+  erkennen: 'bg-zypresse text-weiss',
   zuordnen: 'bg-koralle text-weiss',
   lesen: 'bg-gruen-950 text-weiss',
 };
@@ -334,7 +334,7 @@ function Nachspuren({
         viewBox={glyphe.viewBox}
         role="img"
         aria-label={fuelle(texte.zeichenfeld, { name: glyphe.name })}
-        className="mx-auto aspect-square w-full max-w-140 touch-none rounded-lg bg-tuerkis-hell select-none lg:col-start-1 lg:row-span-4 lg:row-start-2"
+        className="mx-auto aspect-square w-full max-w-140 touch-none rounded-lg bg-minze select-none lg:col-start-1 lg:row-span-4 lg:row-start-2"
         onPointerDown={los}
         onPointerMove={bewege}
         onPointerUp={ende}

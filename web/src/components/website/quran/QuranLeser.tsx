@@ -230,7 +230,7 @@ export function QuranLeser(props: LeserProps) {
           leiste.current?.querySelector<HTMLElement>('[aria-controls]')?.focus();
         }
       }}
-      className="leser-leiste nur-mit-skript sticky top-0 z-(--ebene-kopf) bg-kobalt text-weiss"
+      className="leser-leiste nur-mit-skript sticky top-0 z-(--ebene-kopf) bg-zypresse text-weiss"
     >
       <div
         role="group"
@@ -305,7 +305,7 @@ export function QuranLeser(props: LeserProps) {
               {MODI.map((m) => (
                 <label
                   key={m}
-                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-kobalt has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
+                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-zypresse has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
                 >
                   <input
                     type="radio"
@@ -358,7 +358,7 @@ export function QuranLeser(props: LeserProps) {
               </button>
               <span aria-hidden className="flex shrink-0 gap-1">
                 {[1, 2, 3, 4, 5].map((g) => (
-                  <span key={g} className={`size-3 rounded-pill ${g <= groesse ? 'bg-kobalt' : 'bg-linie'}`} />
+                  <span key={g} className={`size-3 rounded-pill ${g <= groesse ? 'bg-zypresse' : 'bg-linie'}`} />
                 ))}
               </span>
               <button

@@ -206,7 +206,7 @@ export function Kinderzugang({
         role="group"
         className="grid max-w-(--container-inhalt) border-2 border-tinte bg-weiss outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
       >
-        <div aria-hidden className="overflow-clip bg-kobalt max-md:h-40 md:min-h-full [&>svg]:size-full">
+        <div aria-hidden className="overflow-clip bg-zypresse max-md:h-40 md:min-h-full [&>svg]:size-full">
           {bild}
         </div>
         <div className="flex min-w-0 flex-col gap-5 p-5 md:p-8">

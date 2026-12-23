@@ -12,7 +12,7 @@ export function VideoLink({ href, text, titel }: { href: string; text: string; t
       href={href}
       rel="noopener noreferrer"
       aria-label={`${text}: ${titel}`}
-      className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+      className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-zypresse px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
     >
       {text}
       <ExternalLink aria-hidden className="size-5" />

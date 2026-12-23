@@ -18,7 +18,7 @@ const FARBEN = {
     marke: 'fill-gruen-800 stroke-weiss',
   },
   dunkel: {
-    linie: 'stroke-tuerkis-hell',
+    linie: 'stroke-minze',
     blass: 'fill-weiss/25',
     tinte: 'fill-weiss',
     zug: 'stroke-tinte',

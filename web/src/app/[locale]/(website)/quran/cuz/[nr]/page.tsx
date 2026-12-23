@@ -147,7 +147,7 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
                   href={{ pathname: '/quran/[sure]', params: { sure: String(sure.nr) } }}
                   prefetch={false}
                   aria-label={`${t('cuz.ganzeSure')}: ${sure.umschrift}`}
-                  className="buch-weg inline-flex min-h-12 items-center justify-self-start text-18 font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt"
+                  className="buch-weg inline-flex min-h-12 items-center justify-self-start text-18 font-bold text-gruen-700 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-700"
                 >
                   {t('cuz.ganzeSure')}
                 </Link>

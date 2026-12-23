@@ -375,7 +375,7 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
                 {RASTER.map((r) => (
                   <label
                     key={r}
-                    className="group flex min-h-14 cursor-pointer flex-col items-center gap-1 rounded-md py-2 text-center text-16 leading-tight transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-50 has-checked:bg-kobalt has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+                    className="group flex min-h-14 cursor-pointer flex-col items-center gap-1 rounded-md py-2 text-center text-16 leading-tight transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-50 has-checked:bg-zypresse has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
                   >
                     <input type="radio" name={`${id}-raster`} checked={raster === r} onChange={() => void wechsle(r)} className="sr-only" />
                     <svg
@@ -487,7 +487,7 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
 
       {/* Schweres lädt erst, wenn man in die Nähe rollt; die Köpfe stehen schon im HTML */}
       <div ref={unten}>
-        <section id="handy" aria-labelledby="werkstatt-handy" className="scroll-mt-4 overflow-clip bg-kobalt text-weiss">
+        <section id="handy" aria-labelledby="werkstatt-handy" className="scroll-mt-4 overflow-clip bg-zypresse text-weiss">
           <div className="handy-buehne mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
             <div className="handy-kopf">{kopfHandy}</div>
             {nah ? (

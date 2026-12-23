@@ -101,8 +101,8 @@ export function Teppich({ children }: { children: ReactNode }) {
           knoten={6}
           className="absolute inset-x-0 bottom-0 -z-10 h-21 w-full text-gold max-md:w-[167%] max-md:origin-bottom-left max-md:scale-60"
         />
-        <div className="relative isolate overflow-clip bg-kobalt p-4 md:p-12">
-          <Knotenflaeche art="feld" id="teppich-feld" knoten={5} className="absolute inset-0 -z-10 size-full text-tuerkis" />
+        <div className="relative isolate overflow-clip bg-zypresse p-4 md:p-12">
+          <Knotenflaeche art="feld" id="teppich-feld" knoten={5} className="absolute inset-0 -z-10 size-full text-zypresse" />
           <div className="bg-papier px-5 py-8 md:max-w-2xl md:px-12 md:py-14">{children}</div>
         </div>
       </div>

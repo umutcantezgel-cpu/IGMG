@@ -70,7 +70,7 @@ export async function Reise({
     }),
   ) as CSSProperties;
   return (
-    <section aria-labelledby="hu-weg" className="reise relative bg-kobalt text-weiss" style={wege}>
+    <section aria-labelledby="hu-weg" className="reise relative bg-zypresse text-weiss" style={wege}>
       <div aria-hidden className="reise-buehne overflow-clip">
         <div className="reise-karte bg-size-[100%_100%]" style={{ backgroundImage: `url(${seekarte.src})` }}>
           <svg viewBox={`0 0 ${KARTE.breite} ${KARTE.hoehe}`} className="size-full overflow-visible">

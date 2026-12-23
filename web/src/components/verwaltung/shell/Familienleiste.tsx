@@ -15,16 +15,16 @@ import { FAMILIEN, type Familie, familieVon, MODUL_SYMBOLE } from './symbole';
 const WAND: Record<Familie, { Icon: LucideIcon; glasur: string; zeichen: string; art: OrnamentArt; winkel: number; gitter: string }> = {
   website: {
     Icon: PanelsTopLeft,
-    glasur: 'bg-kobalt text-weiss',
-    zeichen: 'text-tuerkis-hell',
+    glasur: 'bg-zypresse text-weiss',
+    zeichen: 'text-minze',
     art: 'acht',
     winkel: 65,
-    gitter: 'text-tuerkis-hell',
+    gitter: 'text-minze',
   },
   unterricht: {
     Icon: GraduationCap,
-    glasur: 'bg-tuerkis text-weiss',
-    zeichen: 'text-tuerkis-hell',
+    glasur: 'bg-salbei text-weiss',
+    zeichen: 'text-minze',
     art: 'quadrat10',
     winkel: 54,
     gitter: 'text-weiss',

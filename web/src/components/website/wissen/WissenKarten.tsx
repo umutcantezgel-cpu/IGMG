@@ -44,7 +44,7 @@ export function ArtikelKarte({
       <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={a.titel} gross={gross} />
         <Angaben>
-          <span lang={thema.lang} className="font-bold text-kobalt">
+          <span lang={thema.lang} className="font-bold text-gruen-700">
             {thema.text}
           </span>
           {a.autor ? <span lang={a.autor.lang}>{a.autor.text}</span> : null}
@@ -78,7 +78,7 @@ export function VideoKarte({
       <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={v.titel} />
         <Angaben>
-          {v.dauer ? <span className="font-bold text-kobalt">{v.dauer}</span> : null}
+          {v.dauer ? <span className="font-bold text-gruen-700">{v.dauer}</span> : null}
           <span>{texte.videoHinweis}</span>
         </Angaben>
       </div>
@@ -109,7 +109,7 @@ export function ExpertenKarte({
         <Titel titel={e.name} />
         <Angaben>
           {e.fachgebiet.text ? (
-            <span lang={e.fachgebiet.lang} className="font-bold text-kobalt">
+            <span lang={e.fachgebiet.lang} className="font-bold text-gruen-700">
               {e.fachgebiet.text}
             </span>
           ) : null}

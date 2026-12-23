@@ -25,9 +25,9 @@ const GRIFFE = [
 
 const PLATTEN: { glasur: string; art: OrnamentArt; groesse: number; winkel: number; gitter: string }[] = [
   { glasur: 'bg-koralle text-weiss', art: 'acht', groesse: 131, winkel: 67.5, gitter: 'text-gold opacity-40' },
-  { glasur: 'bg-kobalt text-weiss', art: 'acht', groesse: 151, winkel: 67.5, gitter: 'text-tuerkis-hell opacity-35' },
+  { glasur: 'bg-zypresse text-weiss', art: 'acht', groesse: 151, winkel: 67.5, gitter: 'text-minze opacity-35' },
   { glasur: 'bg-gold text-tinte', art: 'feld36', groesse: 200, winkel: 63, gitter: 'text-gold-tief opacity-40' },
-  { glasur: 'bg-tuerkis text-weiss', art: 'quadrat10', groesse: 210, winkel: 54, gitter: 'text-weiss opacity-30' },
+  { glasur: 'bg-salbei text-weiss', art: 'quadrat10', groesse: 210, winkel: 54, gitter: 'text-weiss opacity-30' },
 ];
 
 /** Handgriffe, die diese Rollen dürfen (höchstens vier); rein, damit prüfbar. */

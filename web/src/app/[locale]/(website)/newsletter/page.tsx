@@ -59,7 +59,7 @@ export default async function NewsletterSeite() {
         </Formularblatt>
       </section>
       {/* Ein Band über die ganze Breite; darunter bleibt Papier für die Zacken des Fußes */}
-      <div className="mb-abschnitt-klein bg-kobalt text-weiss">
+      <div className="mb-abschnitt-klein bg-zypresse text-weiss">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-10 md:grid-cols-2 md:px-8 md:py-20">
           {(
             [

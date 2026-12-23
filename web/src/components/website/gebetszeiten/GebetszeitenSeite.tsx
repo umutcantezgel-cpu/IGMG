@@ -182,7 +182,7 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
                   <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
                 </div>
                 {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Kobalt (Farben über die Tokens) */}
-                <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-kobalt px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
+                <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-zypresse px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
                   {blattMuster}
                   <p className="flex min-h-[5.5rem] flex-col gap-2">
                     <span className="text-20 font-bold md:text-24">{datumText}</span>

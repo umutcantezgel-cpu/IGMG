@@ -127,7 +127,7 @@ export default async function QuranEinstieg() {
                       <a
                         key={s.ziel}
                         href={s.ziel}
-                        className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt hover:decoration-kobalt"
+                        className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-700 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-700 hover:decoration-kobalt"
                       >
                         {s.text}
                         <ArrowDown aria-hidden className="size-5" />
@@ -144,7 +144,7 @@ export default async function QuranEinstieg() {
                         art="acht"
                         groesse={200}
                         winkel={56}
-                        className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-35"
+                        className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-35"
                       />
                     }
                     namen={suren.map((s) => s.umschrift)}
@@ -185,7 +185,7 @@ export default async function QuranEinstieg() {
           </section>
 
           {/* Die letzte Sternreihe endet auf der Kante: Ihre Spitzen gehen in das Papier darunter über */}
-          <section id="cuz" aria-labelledby="cuz-titel" className="overflow-clip bg-kobalt text-weiss">
+          <section id="cuz" aria-labelledby="cuz-titel" className="overflow-clip bg-zypresse text-weiss">
             <Abschnittskopf
               id="cuz-titel"
               titel={tu('cuzTitel')}
@@ -204,7 +204,7 @@ export default async function QuranEinstieg() {
                       aria-label={tu('cuzLabel', { nr: b.nr, sure: b.von.sure, vers: b.von.vers })}
                       className={klassen(
                         STERN_LINK,
-                        'bg-papier text-kobalt hover:bg-gold hover:text-tinte focus-visible:bg-gold focus-visible:text-tinte',
+                        'bg-papier text-gruen-700 hover:bg-gold hover:text-tinte focus-visible:bg-gold focus-visible:text-tinte',
                       )}
                     >
                       <SternZiffer className="group-focus-visible:outline-3 group-focus-visible:outline-tinte">{b.nr}</SternZiffer>

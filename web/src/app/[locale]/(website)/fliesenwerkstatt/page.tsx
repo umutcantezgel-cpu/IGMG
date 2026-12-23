@@ -103,8 +103,8 @@ export default async function FliesenwerkstattSeite() {
               winkel={54}
               breite={300}
               bild={[520, 440]}
-              grund="tuerkis"
-              farben={['kobalt', 'papier', 'gold']}
+              grund="minze"
+              farben={['zypresse', 'papier', 'gold']}
               className="aspect-5/2 rounded-lg md:aspect-13/11"
             />
             <figcaption className="text-16 leading-snug font-bold text-balance md:text-18">{t('lupe')}</figcaption>

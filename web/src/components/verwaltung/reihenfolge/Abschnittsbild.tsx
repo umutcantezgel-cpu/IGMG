@@ -9,7 +9,7 @@ const BILD: Record<StartseitenAbschnitt, React.ReactNode> = {
   moschee: (
     <>
       <path d="M0 0h200v110H0z" className="fill-papier" />
-      <path d="M0 0h104v110H0z" className="fill-tuerkis" />
+      <path d="M0 0h104v110H0z" className="fill-salbei" />
       <path d="M22 110V58C22 38 40 28 52 14c12 14 30 24 30 44v52z" className="fill-gruen-950" />
       <path d="M32 110V60c0-14 12-22 20-32 8 10 20 18 20 32v50z" className="fill-gold" />
       <path d={zeile(116, 24, 62, 9) + zeile(116, 38, 44, 9)} className="fill-gruen-950" />
@@ -21,7 +21,7 @@ const BILD: Record<StartseitenAbschnitt, React.ReactNode> = {
     <>
       <path d="M0 0h200v110H0z" className="fill-gruen-100" />
       <path d={zeile(12, 10, 74, 9)} className="fill-gruen-950" />
-      {['fill-koralle', 'fill-kobalt', 'fill-tuerkis'].map((f, i) => (
+      {['fill-koralle', 'fill-kobalt', 'fill-salbei'].map((f, i) => (
         <g key={f} transform={`translate(${12 + i * 60} 30)`}>
           <path d="M0 0h56v68H0z" className="fill-weiss" />
           <path d="M0 0h56v7H0z" className="fill-gruen-950" />
@@ -35,12 +35,12 @@ const BILD: Record<StartseitenAbschnitt, React.ReactNode> = {
   neuigkeiten: (
     <>
       <path d="M0 0h200v110H0z" className="fill-weiss" />
-      <path d="M0 0h112v110H0z" className="fill-kobalt" />
-      <path d={stern(12, 40, 28)} transform="translate(74 38)" className="fill-none stroke-tuerkis-hell" strokeWidth="2" />
+      <path d="M0 0h112v110H0z" className="fill-zypresse" />
+      <path d={stern(12, 40, 28)} transform="translate(74 38)" className="fill-none stroke-minze" strokeWidth="2" />
       <path d={zeile(12, 76, 72, 9) + zeile(12, 90, 48, 9)} className="fill-weiss" />
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(122 ${10 + i * 32})`}>
-          <path d="M0 0h20v22H0z" className={['fill-koralle', 'fill-gold', 'fill-tuerkis'][i]} />
+          <path d="M0 0h20v22H0z" className={['fill-koralle', 'fill-gold', 'fill-salbei'][i]} />
           <path d={zeile(26, 3, 42) + zeile(26, 12, 30)} className="fill-rand" />
         </g>
       ))}

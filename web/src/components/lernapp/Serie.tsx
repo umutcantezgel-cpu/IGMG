@@ -31,7 +31,7 @@ function schonGefuellt(tag: string): boolean {
 }
 
 /** Glas je Tag: Die Woche ist eine Reihe verschiedenfarbiger Ampeln (ADR 0055). */
-const GLASUR = ['fill-kobalt', 'fill-gold', 'fill-tuerkis', 'fill-koralle', 'fill-gruen-700'];
+const GLASUR = ['fill-kobalt', 'fill-gold', 'fill-salbei', 'fill-koralle', 'fill-gruen-700'];
 
 /**
  * Serie „Lerntage in Folge“ als Wochenband (ADR 0043 Nr. 3, B-33; Muster `Wochenband.tsx` der Website): sieben Ampeln

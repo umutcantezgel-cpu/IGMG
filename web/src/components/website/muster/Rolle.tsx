@@ -8,7 +8,7 @@ const WINKEL = 54;
 /** Breite eines Blattes der Rolle = eine Kachel, darum läuft das Muster über alle vier Blätter durch */
 const BREITE = 400;
 const HOEHE = 420;
-const GLASUR = ['fill-kobalt', 'fill-papier', 'fill-gold'] as const;
+const GLASUR = ['fill-zypresse', 'fill-papier', 'fill-gold'] as const;
 
 /**
  * „Unter der Glasur“: eine Papierrolle in vier Blättern, auf jedem kommt ein Schritt der Rechnung aus `geometrie.ts` dazu –
@@ -45,7 +45,7 @@ export async function Rolle() {
             <path d={k.linien} fill="none" strokeWidth={5} strokeLinejoin="round" className="stroke-tinte" />
           </pattern>
           <pattern id="rolle-glasur" {...kachelung}>
-            <rect width={k.breite} height={k.hoehe} className="fill-tuerkis" />
+            <rect width={k.breite} height={k.hoehe} className="fill-salbei" />
             {k.flaechen.map((d, i) => (
               <path key={i} d={d} strokeWidth={5} strokeLinejoin="round" className={`${GLASUR[i]} stroke-gruen-950`} />
             ))}

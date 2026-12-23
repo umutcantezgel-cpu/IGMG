@@ -46,14 +46,14 @@ function Moschee() {
         feld={[0, 0, 640, 40]}
         mitte={[20, 20]}
         grund="kobalt"
-        farben={['tuerkis-hell', 'koralle']}
+        farben={['minze', 'koralle']}
         linien={[['weiss', 2]]}
       />
       {boegen.map(({ x, b, y, lampe, k }) => (
         <g key={x}>
           <path d={kiel(x, y, b, 480 - y)} fill="none" stroke={f('koralle')} strokeWidth="40" strokeMiterlimit="1" />
           <path d={kiel(x, y, b, 480 - y)} fill="none" stroke={f('weiss')} strokeWidth="40" strokeMiterlimit="1" strokeDasharray="19 19" />
-          <path d={kiel(x, y, b, 480 - y)} fill={f('kobalt')} stroke={f('gold')} strokeWidth="5" />
+          <path d={kiel(x, y, b, 480 - y)} fill={f('zypresse')} stroke={f('gold')} strokeWidth="5" />
           <clipPath id={`b${x}`}>
             <path d={kiel(x, y, b, 480 - y)} />
           </clipPath>
@@ -65,7 +65,7 @@ function Moschee() {
               feld={[x, 402, b, 78]}
               mitte={[x + b / 2, 428]}
               grund="tuerkis"
-              farben={['tuerkis-hell', 'gold']}
+              farben={['minze', 'gold']}
               linien={[['weiss', 2]]}
             />
             <path d={`M${x} 396h${b}v8h${-b}Z`} fill={f('gold')} />
@@ -104,7 +104,7 @@ function Islam() {
           feld={[128, 48, 384, 432]}
           mitte={[320, 210]}
           grund="tuerkis"
-          farben={['tuerkis-hell', 'koralle']}
+          farben={['minze', 'koralle']}
           linien={[['weiss', 3.5]]}
         />
         <path d="M128 424H512V480H128Z" fill={f('koralle')} />
@@ -122,10 +122,10 @@ function Islam() {
 function Organisationen() {
   const s = 214;
   const glasuren = [
-    ['kobalt', 'tuerkis-hell'],
-    ['tuerkis', 'lampe'],
+    ['zypresse', 'minze'],
+    ['salbei', 'lampe'],
     ['gruen-950', 'gold'],
-    ['gold', 'kobalt'],
+    ['gold', 'zypresse'],
   ] as const;
   return (
     <g transform="translate(320 226)">
@@ -155,7 +155,7 @@ function Organisationen() {
   );
 }
 
-const FARBEN = ['koralle', 'lampe', 'gold', 'gruen-700', 'weiss', 'tuerkis-hell', 'gruen-950'];
+const FARBEN = ['koralle', 'lampe', 'gold', 'gruen-700', 'weiss', 'minze', 'gruen-950'];
 const Buecher = ({ x, boden, n, von }: { x: number; boden: number; n: number; von: number }) => {
   const zufall = (i: number) => ((i + von) * 7) % 11;
   const dicke = (i: number) => 15 + (zufall(i) % 4) * 4;
@@ -190,7 +190,7 @@ function Bildung() {
         <g key={x}>
           <path d={kiel(x - 12, y - 16, b + 24, 496 - y)} fill={f('gold')} />
           <path d={kiel(x, y, b, 480 - y)} fill={f('gruen-950')} />
-          <path d={kiel(x, y, b, 480 - y)} fill={f(i === 1 ? 'koralle' : 'kobalt')} />
+          <path d={kiel(x, y, b, 480 - y)} fill={f(i === 1 ? 'koralle' : 'zypresse')} />
           <path d={`M${x} 296h${b}v12h${-b}ZM${x} 452h${b}v28h${-b}Z`} fill={f('gold')} />
         </g>
       ))}
@@ -200,14 +200,14 @@ function Bildung() {
       {/* Rohrfedern im Köcher, daneben das Tintenfass */}
       <path d="M66 206 82 250M88 194 88 250M112 204 98 250" stroke={f('lampe')} strokeWidth="8" strokeLinecap="round" />
       <path d="M66 236H112L106 296H72Z" fill={f('koralle')} stroke={f('gold')} strokeWidth="4" />
-      <path d="M130 262H176L184 296H122Z" fill={f('tuerkis-hell')} stroke={f('gold')} strokeWidth="4" />
+      <path d="M130 262H176L184 296H122Z" fill={f('minze')} stroke={f('gold')} strokeWidth="4" />
       <path d="M140 250H166V262H140Z" fill={f('gold')} />
       {/* Drei Sternfliesen lehnen in der Mitte */}
       <g transform="translate(320 380)">
-        <path d="M-84-72H-4V8H-84Z" transform="rotate(-6)" fill={f('kobalt')} stroke={f('gold')} strokeWidth="4" />
-        <path d={stern(8, 32, 24)} transform="rotate(-6) translate(-44 -32)" fill={f('tuerkis-hell')} />
+        <path d="M-84-72H-4V8H-84Z" transform="rotate(-6)" fill={f('zypresse')} stroke={f('gold')} strokeWidth="4" />
+        <path d={stern(8, 32, 24)} transform="rotate(-6) translate(-44 -32)" fill={f('minze')} />
         <path d="M-14-60H76V72H-14Z" fill={f('weiss')} stroke={f('gold')} strokeWidth="4" />
-        <path d={stern(8, 38, 29)} transform="translate(31 6)" fill={f('tuerkis')} />
+        <path d={stern(8, 38, 29)} transform="translate(31 6)" fill={f('salbei')} />
         <path d={stern(8, 17, 13)} transform="translate(31 6)" fill={f('gold')} />
         <path d="M-86-2H-20V72H-86Z" fill={f('lampe')} stroke={f('gold')} strokeWidth="4" />
         <path d={stern(8, 27, 20.7)} transform="translate(-53 35)" fill={f('koralle')} />

@@ -19,12 +19,12 @@ type Anliegen = keyof typeof ZIELE;
 /** Glasur je Schild; links die Wege auf dieser Seite, rechts die auf eine eigene */
 const GLASUR: Record<Anliegen, string> = {
   nachricht: 'bg-koralle text-weiss outline-weiss hover:text-weiss',
-  besuch: 'bg-tuerkis text-weiss outline-weiss hover:text-weiss',
+  besuch: 'bg-salbei text-weiss outline-weiss hover:text-weiss',
   weg: 'bg-gruen-800 text-weiss outline-weiss hover:text-weiss',
   gebetszeiten: 'bg-gruen-950 text-weiss outline-weiss hover:text-weiss',
   kind: 'bg-gold text-tinte outline-tinte hover:text-tinte',
-  mitglied: 'bg-kobalt text-weiss outline-weiss hover:text-weiss',
-  spenden: 'bg-tuerkis text-weiss outline-weiss hover:text-weiss',
+  mitglied: 'bg-zypresse text-weiss outline-weiss hover:text-weiss',
+  spenden: 'bg-salbei text-weiss outline-weiss hover:text-weiss',
 };
 const NEIGUNG = [-1.6, 1.2, -0.8, 1.4, -1.1, 0.9, -1.5];
 

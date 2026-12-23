@@ -91,8 +91,8 @@ const ENDE_KNOPF =
 
 /** Die beiden Sprachen als glasierte Platten (ADR 0055): Kobalt und Türkis. */
 const PLATTE: Record<Sprache, { flaeche: string; stern: string }> = {
-  de: { flaeche: 'bg-kobalt text-weiss', stern: 'bg-gold text-tinte' },
-  tr: { flaeche: 'bg-tuerkis text-weiss', stern: 'bg-weiss text-tuerkis' },
+  de: { flaeche: 'bg-zypresse text-weiss', stern: 'bg-gold text-tinte' },
+  tr: { flaeche: 'bg-salbei text-weiss', stern: 'bg-weiss text-gruen-700' },
 };
 
 /** Kapitel mit ihrem ersten Satz und der Zahl ihrer Sätze, in der Reihenfolge des Ablaufs. */
@@ -477,7 +477,7 @@ export function Praesentation({
             className="absolute left-1/2 grid aspect-square -translate-1/2 place-items-center bg-gold sternform"
             style={{ top: `calc((100% - ${leisteHoehe}px) / 2)`, height: `calc((100% - ${leisteHoehe}px) * 1.02)` }}
           >
-            <div className="size-[93%] bg-kobalt sternform" />
+            <div className="size-[93%] bg-zypresse sternform" />
           </div>
         </div>
       ) : null}

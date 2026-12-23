@@ -27,8 +27,8 @@ function Wand({ id }: { id: string }) {
         breite={99}
         feld={[LINKS, 684, GANZ, TEPPICH - 684]}
         mitte={[0, 733.5]}
-        grund="tuerkis"
-        farben={['tuerkis-hell', 'gold']}
+        grund="salbei"
+        farben={['minze', 'gold']}
         linien={[['weiss', 4]]}
       />
       <path d={`M${LINKS} 660h${GANZ}v24H${LINKS}Z`} fill={f('papier')} />
@@ -51,7 +51,7 @@ function Fenster({ id, x, y, b, h }: { id: string; x: number; y: number; b: numb
         form={kiel(x, y, b, h)}
         mitte={[x + b / 2, y + b / 2]}
         grund="gold"
-        farben={['kobalt', 'koralle']}
+        farben={['zypresse', 'koralle']}
         linien={[['gruen-950', 7]]}
       />
       <path d={kiel(x, y, b, h)} fill="none" stroke={f('gruen-950')} strokeWidth="9" />
@@ -72,12 +72,12 @@ function Mihrab({ id }: { id: string }) {
         feld={[1316, 216, 328, 554]}
         loch={[1362, 262, 236, 520]}
         mitte={[1336.5, 236.5]}
-        grund="kobalt"
-        farben={['tuerkis-hell', 'koralle']}
+        grund="zypresse"
+        farben={['minze', 'koralle']}
         linien={[['weiss', 2]]}
       />
       <path d="M1358 258H1602V770H1358Z" fill={f('gold')} />
-      <path d="M1364 264H1596V770H1364Z" fill={f('kobalt')} />
+      <path d="M1364 264H1596V770H1364Z" fill={f('zypresse')} />
       {[1396, 1564].map((x) => (
         <path key={x} d={stern(8, 24, 17)} transform={`translate(${x} 300)`} fill={f('gold')} />
       ))}
@@ -93,13 +93,13 @@ function Mihrab({ id }: { id: string }) {
           breite={57.4}
           feld={[1394, 480, 172, 290]}
           mitte={[1480, 508]}
-          grund="kobalt"
-          farben={['tuerkis', 'gold']}
+          grund="zypresse"
+          farben={['salbei', 'gold']}
           linien={[['weiss', 2]]}
         />
         <path d="M1394 480H1422V770H1394ZM1538 480H1566V770H1538Z" fill={f('gruen-950')} fillOpacity=".35" />
         {/* Gewölbe aus Zellen: von Reihe zu Reihe eine weniger */}
-        {(['tuerkis-hell', 'tuerkis', 'gold', 'koralle', 'tuerkis-hell'] as const).map((farbe, r) => {
+        {(['minze', 'salbei', 'gold', 'koralle', 'minze'] as const).map((farbe, r) => {
           const anzahl = 7 - r;
           const b = 172 / anzahl;
           const y = 444 - r * 34;
@@ -180,14 +180,14 @@ function Stuhl({ id }: { id: string }) {
         stroke={f('gold')}
         strokeWidth="4"
       />
-      <path d="M1140 492C1140 478 1240 478 1240 492V508H1140Z" fill={f('kobalt')} />
+      <path d="M1140 492C1140 478 1240 478 1240 492V508H1140Z" fill={f('zypresse')} />
       <path d="M1062 712H1118V770H1062ZM1082 654H1118V712H1082ZM1098 596H1118V654H1098Z" fill={f('gruen-950')} />
       <path d="M1056 706H1118V716H1056ZM1076 648H1118V658H1076ZM1092 590H1118V600H1092Z" fill={f('gold')} />
     </g>
   );
 }
 function Buecher() {
-  const farben = ['koralle', 'kobalt', 'gold', 'gruen-700', 'tuerkis', 'lampe', 'tuerkis-hell'];
+  const farben = ['koralle', 'zypresse', 'gold', 'gruen-700', 'salbei', 'lampe', 'minze'];
   return (
     <g>
       <path d={kiel(846, 404, 228, 352)} fill={f('gold')} />

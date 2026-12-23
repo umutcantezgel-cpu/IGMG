@@ -24,7 +24,7 @@ describe('Aushang-Werkstatt: Angaben', () => {
   it('fehlt der Titel, gibt es kein Bild; Unbekanntes fällt auf die Vorgabe zurück', () => {
     expect(ausSuche(new URLSearchParams('zeit=10'))).toBeNull();
     const a = ausSuche(new URLSearchParams('titel=X&format=a0&glasur=neon&pfad=https://boese.example&datum=gestern'));
-    expect(a).toMatchObject({ format: 'beitrag', glasur: 'kobalt', pfad: '', datum: '' });
+    expect(a).toMatchObject({ format: 'beitrag', glasur: 'zypresse', pfad: '', datum: '' });
   });
   it('kürzt zu lange Texte', () => {
     expect(ausSuche(new URLSearchParams({ titel: 'ä'.repeat(500) }))?.titel).toHaveLength(90);

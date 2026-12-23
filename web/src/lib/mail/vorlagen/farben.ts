@@ -5,16 +5,16 @@
  */
 export const MAILFARBE = {
   tiefgruen: '#0e3929',
-  gruen: '#047857',
+  gruen: '#227355',
   tinte: '#10231c',
   tinte2: '#3d5048',
-  sand: '#ecf6f5',
-  papier: '#f7fbfb',
-  linie: '#c4d5d4',
+  sand: '#edf4f0',
+  papier: '#f8fbf9',
+  linie: '#c7d4cd',
   weiss: '#ffffff',
   kobalt: '#19479a',
   gold: '#d7ae58',
-  tuerkis: '#08707f',
+  salbei: '#366f5a',
   koralle: '#b23a1c',
 } as const;
 

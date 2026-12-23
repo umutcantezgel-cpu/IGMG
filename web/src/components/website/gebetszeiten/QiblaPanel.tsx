@@ -68,7 +68,7 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
   const symbol = <Compass aria-hidden className="size-5" />;
   return (
     <div className="grid items-stretch gap-x-14 gap-y-10 lg:grid-cols-2">
-      <section className="relative isolate -mx-4 flex flex-col items-center gap-6 overflow-clip bg-kobalt px-6 pt-10 pb-2 text-center text-weiss md:mx-0 md:rounded-lg md:px-10">
+      <section className="relative isolate -mx-4 flex flex-col items-center gap-6 overflow-clip bg-zypresse px-6 pt-10 pb-2 text-center text-weiss md:mx-0 md:rounded-lg md:px-10">
         <Gitter art="acht" winkel={67.5} groesse={132} strich={2} className="absolute inset-0 -z-10 size-full text-weiss/12" />
         <div className="flex w-full flex-col gap-1 text-left">
           <h3 className="text-30 leading-tight font-bold text-weiss md:text-display-2">{t('titel')}</h3>

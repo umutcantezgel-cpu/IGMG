@@ -10,10 +10,10 @@ import type { HadschUmraInhalt } from '@/lib/validierung/seiteninhalte/hadsch-um
 
 /** Platten der Videoflächen: je Video eine eigene Glasur mit eigenem Gitter. */
 const PLATTEN = [
-  { flaeche: 'bg-kobalt', art: 'acht', groesse: 210, winkel: 56 },
+  { flaeche: 'bg-zypresse', art: 'acht', groesse: 210, winkel: 56 },
   { flaeche: 'bg-koralle', art: 'acht', groesse: 130, winkel: 67.5 },
   { flaeche: 'bg-gruen-950', art: 'feld54', groesse: 200, winkel: 60 },
-  { flaeche: 'bg-tuerkis', art: 'quadrat10', groesse: 240, winkel: 54 },
+  { flaeche: 'bg-salbei', art: 'quadrat10', groesse: 240, winkel: 54 },
 ] as const;
 
 /**

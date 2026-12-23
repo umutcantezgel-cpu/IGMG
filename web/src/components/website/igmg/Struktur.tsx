@@ -20,8 +20,8 @@ export async function Struktur({ inhalt, sprache }: { inhalt: IgmgInhalt; sprach
   const [t, td] = await Promise.all([getTranslations('igmg'), getTranslations('dachverband')]);
   const stufen = [
     { titel: t('stufe1Titel'), text: t('stufe1Text'), klasse: 'bg-gold text-tinte lg:min-h-64' },
-    { titel: t('stufe2Titel'), text: t('stufe2Text'), klasse: 'bg-tuerkis text-weiss lg:min-h-88' },
-    { titel: t('stufe3Titel'), text: t('stufe3Text'), klasse: 'bg-kobalt text-weiss lg:min-h-112' },
+    { titel: t('stufe2Titel'), text: t('stufe2Text'), klasse: 'bg-salbei text-weiss lg:min-h-88' },
+    { titel: t('stufe3Titel'), text: t('stufe3Text'), klasse: 'bg-zypresse text-weiss lg:min-h-112' },
   ];
   const sprachHinweis: Partial<Record<Sprache, string>> = { de: td('aufDeutsch'), tr: td('aufTuerkisch'), en: td('aufEnglisch') };
   const { gremien, fachvereine } = inhalt.struktur;

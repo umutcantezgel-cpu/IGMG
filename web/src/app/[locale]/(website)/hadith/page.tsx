@@ -105,7 +105,7 @@ export default async function HadithSeite() {
               {zahlen.map((z) => (
                 <div key={z.name} className="flex flex-col-reverse items-center">
                   <dt className="text-24 font-bold md:text-30">{z.name}</dt>
-                  <dd className="zeit text-[length:min(17svh,23vw,11rem)] leading-none text-kobalt">{z.wert}</dd>
+                  <dd className="zeit text-[length:min(17svh,23vw,11rem)] leading-none text-gruen-700">{z.wert}</dd>
                 </div>
               ))}
               <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-18 md:text-20">
@@ -187,7 +187,7 @@ export default async function HadithSeite() {
                   {u.geprueft[s] > 0 ? (
                     <span aria-hidden className="block h-2 overflow-hidden rounded-pill bg-linie">
                       <span
-                        className="block h-full min-w-2 rounded-pill bg-kobalt"
+                        className="block h-full min-w-2 rounded-pill bg-zypresse"
                         style={{ width: `${(u.geprueft[s] / u.gesamt) * 100}%` }}
                       />
                     </span>

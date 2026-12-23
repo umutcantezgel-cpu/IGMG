@@ -29,14 +29,14 @@ const BILDER: Record<'tuer' | 'nische' | 'kanzel', ReactNode> = {
       <path d="M0 84H120V94H0Z" fill={f('papier')} />
       <path d="M0 84H120" stroke={f('gold')} strokeWidth="3" />
       <Schuhe x={24} y={121} farbe="gold" dreh={-3} />
-      <Schuhe x={60} y={121} farbe="tuerkis-hell" />
+      <Schuhe x={60} y={121} farbe="minze" />
       <Schuhe x={96} y={121} farbe="papier" dreh={4} />
     </>
   ),
   nische: (
     <>
       <path d="M20 34H100V150H20Z" fill={f('gold')} />
-      <path d="M25 39H95V150H25Z" fill={f('tuerkis')} />
+      <path d="M25 39H95V150H25Z" fill={f('salbei')} />
       <path d={kiel(33, 48, 54, 102)} fill={f('gold')} />
       <path d={kiel(38, 56, 44, 94)} fill={f('gruen-950')} />
       <path d="M60 56V92" stroke={f('gold')} strokeWidth="2" />
@@ -49,7 +49,7 @@ const BILDER: Record<'tuer' | 'nische' | 'kanzel', ReactNode> = {
       <path d="M16 138V124L66 74H92V138Z" fill={f('koralle')} />
       <path d="M12 118 66 62V74L12 130Z" fill={f('gold')} />
       <path d="M66 86V50H70V86ZM88 86V50H92V86Z" fill={f('gold')} />
-      <path d="M62 52H96L79 28Z" fill={f('tuerkis-hell')} />
+      <path d="M62 52H96L79 28Z" fill={f('minze')} />
       <path d="M62 50H96V55H62Z" fill={f('gold')} />
       <path d={kiel(71, 94, 17, 44)} fill={f('gruen-950')} />
       <path d={stern(8, 9, 6)} transform="translate(48 118)" fill={f('gold')} />

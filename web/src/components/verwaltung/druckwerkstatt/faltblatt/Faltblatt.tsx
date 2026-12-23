@@ -138,7 +138,7 @@ function Klappe({ a, id }: Angaben) {
             .filter((s) => alle.some((z) => s.text(z)))
             .map((s) => (
               <li key={s.was}>
-                <Zeichen id={`${id}-${s.was}`} was={s.was} grund="kobalt" rahmen={g === 'gold' ? 'gruen-950' : 'gold'} />
+                <Zeichen id={`${id}-${s.was}`} was={s.was} grund="zypresse" rahmen={g === 'gold' ? 'gruen-950' : 'gold'} />
                 <div>
                   <Doppelt a={a} von={s.text} />
                 </div>

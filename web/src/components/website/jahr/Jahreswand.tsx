@@ -7,7 +7,7 @@ const STERN =
   '0-50 14.6-35.4 35.4-35.4 35.4-14.6 50 0 35.4 14.6 35.4 35.4 14.6 35.4 0 50-14.6 35.4-35.4 35.4-35.4 14.6-50 0-35.4-14.6-35.4-35.4-14.6-35.4';
 
 const GLASUR: Record<TagesArt, readonly [stern: string, kern: string]> = {
-  tag: ['fill-papier', 'fill-tuerkis-hell'],
+  tag: ['fill-papier', 'fill-minze'],
   freitag: ['fill-kobalt', 'fill-papier'],
   ramadan: ['fill-gold', 'fill-gruen-950'],
   fest: ['fill-koralle', 'fill-gold'],
@@ -33,7 +33,7 @@ export function WandStern({ art, className }: { art: TagesArt | 'treffen' | 'roh
   const roh = art === 'roh';
   return (
     <svg aria-hidden="true" viewBox="0 0 100 100" className={cn('leere-wand block shrink-0', className)}>
-      <rect width="100" height="100" className={roh ? 'fill-(--ton-grund)' : 'fill-tuerkis'} />
+      <rect width="100" height="100" className={roh ? 'fill-(--ton-grund)' : 'fill-salbei'} />
       <polygon points={STERN} transform="translate(50 50)" className={roh ? 'fill-(--ton-stern)' : stern} />
       <polygon
         points={STERN}
@@ -142,7 +142,7 @@ export function Jahreswand({
                 <path d={pfad(() => true)} fill="url(#jw-roh)" />
               </svg>
               <svg aria-hidden="true" viewBox="0 0 1400 700" className="jahreswand-glasur">
-                <path d={pfad((t) => t.vergangen)} className="fill-tuerkis" />
+                <path d={pfad((t) => t.vergangen)} className="fill-salbei" />
                 <path d={pfad((t) => t.vergangen && t.monat % 2 === 0)} className="fill-gruen-700" />
                 {ARTEN.map((art) => (
                   <path key={art} d={pfad((t) => t.vergangen && t.art === art)} fill={`url(#jw-${art})`} />

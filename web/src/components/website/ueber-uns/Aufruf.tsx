@@ -27,7 +27,7 @@ export function Aufruf({ titel, text, kontakt, mehr }: { titel: string; text: st
           <Link
             href="/vorstand"
             aria-label={mehr.label}
-            className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-tuerkis-hell decoration-2 underline-offset-6"
+            className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
           >
             {mehr.text}
             <ArrowRight aria-hidden className="size-5" />

@@ -14,10 +14,10 @@ function kiel(x: number, y: number, b: number, h: number): string {
 const FELD = { b: 480, h: 760 } as const;
 const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
 const REIHEN = [
-  { n: 8, y: 372, glasur: 'tuerkis' },
+  { n: 8, y: 372, glasur: 'salbei' },
   { n: 7, y: 334, glasur: 'papier' },
   { n: 6, y: 296, glasur: 'kobalt' },
-  { n: 5, y: 256, glasur: 'tuerkis-hell' },
+  { n: 5, y: 256, glasur: 'minze' },
   { n: 4, y: 214, glasur: 'gold' },
   { n: 3, y: 168, glasur: 'kobalt' },
 ] as const;
@@ -45,9 +45,9 @@ export async function Portal() {
             <path d={borte.linien} fill="none" strokeWidth={1.8} className="stroke-weiss" />
           </pattern>
           <pattern id="portal-wand" width={wand.breite} height={wand.hoehe} patternUnits="userSpaceOnUse" x={6}>
-            <rect width={wand.breite} height={wand.hoehe} className="fill-tuerkis" />
+            <rect width={wand.breite} height={wand.hoehe} className="fill-salbei" />
             {wand.flaechen.map((d, i) => (
-              <path key={i} d={d} className={['fill-tuerkis-hell', 'fill-gold', 'fill-weiss'][i % 3]} />
+              <path key={i} d={d} className={['fill-minze', 'fill-gold', 'fill-weiss'][i % 3]} />
             ))}
             <path d={wand.linien} fill="none" strokeWidth={2} className="stroke-weiss" />
           </pattern>
@@ -113,7 +113,7 @@ export async function Portal() {
         {/* Säulchen am Rand der Nische */}
         {[72, 408].map((x) => (
           <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M-7 300H7V704H-7Z" className="fill-tuerkis" />
+            <path d="M-7 300H7V704H-7Z" className="fill-salbei" />
             <path d="M-11 284H11L7 304H-7ZM-7 700H7L11 720H-11Z" className="fill-gold" />
           </g>
         ))}

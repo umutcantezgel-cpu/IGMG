@@ -19,7 +19,7 @@ export function Tafel({
   glasur?: 'tuerkis' | 'kobalt' | 'gruen' | 'koralle';
   className?: string;
 }) {
-  const flaeche = { tuerkis: 'bg-tuerkis', kobalt: 'bg-kobalt', gruen: 'bg-gruen-950', koralle: 'bg-koralle' }[glasur];
+  const flaeche = { tuerkis: 'bg-salbei', kobalt: 'bg-zypresse', gruen: 'bg-gruen-950', koralle: 'bg-koralle' }[glasur];
   return (
     <figure className={cn('relative isolate overflow-clip rounded-lg p-3 md:p-5', flaeche, className)}>
       <Gitter art="acht" groesse={56} winkel={67.5} strich={1.2} className="absolute inset-0 -z-10 size-full text-gold opacity-55" />

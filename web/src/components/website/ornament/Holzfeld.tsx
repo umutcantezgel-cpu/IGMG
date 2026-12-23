@@ -1,7 +1,7 @@
 import { kachel } from '@/lib/ornament/geometrie';
 
 /** Töne der Holzstücke: Hauptstern, zweite und dritte Form */
-const STUECKE = ['var(--color-koralle)', 'var(--color-tuerkis)', 'var(--color-gruen-700)'];
+const STUECKE = ['var(--color-koralle)', 'var(--color-salbei)', 'var(--color-gruen-700)'];
 
 /**
  * Türfeld nach Kündekâri (ADR 0055): farbige Holzstücke, dazwischen Leisten mit dunkler Nut und goldenem Steg. Licht und Schatten der Leisten kommen

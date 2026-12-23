@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { LernwegStationAnsicht } from './Lernweg';
 
 /** Feste Plätze der freien Fliesen, damit die Wand immer rechteckig ist */
-const FUELLUNG = ['bg-kobalt text-tuerkis-hell', 'bg-koralle text-gold', 'bg-tuerkis text-weiss'];
+const FUELLUNG = ['bg-zypresse text-minze', 'bg-koralle text-gold', 'bg-salbei text-weiss'];
 
 /**
  * Lernweg eines Kindes als eigene Fliesenwand (ADR 0055, B-24): Jede Station ist eine Stern-und-Kreuz-Fliese. Geschaffte

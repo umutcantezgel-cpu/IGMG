@@ -28,7 +28,7 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
               href={{ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }}
               prefetch={false}
               data-morph-karte={`s-${s.nr}`}
-              className="group grid min-h-15 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 py-1.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss md:-mx-4 md:min-h-22 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-x-3 md:px-4 md:py-3 lg:grid-cols-[3.5rem_minmax(0,1fr)_auto] lg:gap-x-2 xl:min-h-20"
+              className="group grid min-h-15 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 py-1.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:-mx-4 md:min-h-22 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-x-3 md:px-4 md:py-3 lg:grid-cols-[3.5rem_minmax(0,1fr)_auto] lg:gap-x-2 xl:min-h-20"
             >
               <span data-morph="bild" className="randrose-ort text-center zeit text-20 leading-none text-tinte-3 md:text-30">
                 {s.nr}
@@ -45,13 +45,13 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
               <span
                 lang="ar"
                 dir="rtl"
-                className="shrink-0 font-kufi text-24 leading-tight font-semibold text-kobalt group-hover:text-weiss lg:text-30 lg:leading-tight"
+                className="shrink-0 font-kufi text-24 leading-tight font-semibold text-gruen-700 group-hover:text-weiss lg:text-30 lg:leading-tight"
               >
                 {s.nameAr}
               </span>
             </Link>
             <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-linie">
-              <span className="block h-full bg-kobalt" style={{ width: `${(Math.sqrt(s.verseAnzahl / laengste) * 100).toFixed(1)}%` }} />
+              <span className="block h-full bg-zypresse" style={{ width: `${(Math.sqrt(s.verseAnzahl / laengste) * 100).toFixed(1)}%` }} />
             </span>
           </li>
         ))}

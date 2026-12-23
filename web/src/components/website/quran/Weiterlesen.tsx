@@ -76,7 +76,7 @@ export function Weiterlesen({
   return (
     <section
       aria-labelledby="weiterlesen-titel"
-      className="relative isolate flex flex-1 flex-col gap-3 overflow-clip bg-kobalt p-4 pt-5 text-weiss max-md:-mx-4 md:min-h-72 md:gap-5 md:rounded-lg md:p-9"
+      className="relative isolate flex flex-1 flex-col gap-3 overflow-clip bg-zypresse p-4 pt-5 text-weiss max-md:-mx-4 md:min-h-72 md:gap-5 md:rounded-lg md:p-9"
     >
       {zierde}
       <h2 id="weiterlesen-titel" className="text-20 font-bold md:text-24">

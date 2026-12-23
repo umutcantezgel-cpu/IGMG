@@ -76,12 +76,12 @@ export type FaltblattAngaben = {
 /** Farben der Außenseiten und des Teppichs innen je Wahl; benachbarte Seiten nie gleich, damit man den Falz sieht */
 export type Farbwelt = { titel: Glasur; klappe: Glasur; ruecken: Glasur; teppich: Glasur; nischen: readonly [Glasur, Glasur, Glasur] };
 export const FARBWELT: Record<Glasur, Farbwelt> = {
-  kobalt: { titel: 'kobalt', klappe: 'gold', ruecken: 'koralle', teppich: 'koralle', nischen: ['kobalt', 'nacht', 'kobalt'] },
-  koralle: { titel: 'koralle', klappe: 'himmel', ruecken: 'kobalt', teppich: 'koralle', nischen: ['kobalt', 'nacht', 'kobalt'] },
-  tuerkis: { titel: 'tuerkis', klappe: 'gold', ruecken: 'nacht', teppich: 'koralle', nischen: ['tuerkis', 'nacht', 'tuerkis'] },
-  nacht: { titel: 'nacht', klappe: 'gold', ruecken: 'koralle', teppich: 'koralle', nischen: ['nacht', 'kobalt', 'nacht'] },
-  gold: { titel: 'gold', klappe: 'koralle', ruecken: 'kobalt', teppich: 'gold', nischen: ['kobalt', 'koralle', 'kobalt'] },
-  himmel: { titel: 'himmel', klappe: 'koralle', ruecken: 'kobalt', teppich: 'kobalt', nischen: ['koralle', 'nacht', 'koralle'] },
+  zypresse: { titel: 'zypresse', klappe: 'gold', ruecken: 'koralle', teppich: 'koralle', nischen: ['zypresse', 'nacht', 'zypresse'] },
+  koralle: { titel: 'koralle', klappe: 'minze', ruecken: 'zypresse', teppich: 'koralle', nischen: ['zypresse', 'nacht', 'zypresse'] },
+  salbei: { titel: 'salbei', klappe: 'gold', ruecken: 'nacht', teppich: 'koralle', nischen: ['salbei', 'nacht', 'salbei'] },
+  nacht: { titel: 'nacht', klappe: 'gold', ruecken: 'koralle', teppich: 'koralle', nischen: ['nacht', 'zypresse', 'nacht'] },
+  gold: { titel: 'gold', klappe: 'koralle', ruecken: 'zypresse', teppich: 'gold', nischen: ['zypresse', 'koralle', 'zypresse'] },
+  minze: { titel: 'minze', klappe: 'koralle', ruecken: 'zypresse', teppich: 'zypresse', nischen: ['koralle', 'nacht', 'koralle'] },
 };
 
 /** Farbe der zweiten Sprache im Text: Gold wäre auf Kobalt zu schwach (4,2:1), das warme Licht der Lampen trägt überall */

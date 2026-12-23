@@ -88,9 +88,12 @@
         "tajwidQalqala": "Tajwid Qalqala: gestrichelte Linie",
         "tajwidMadd": "Tajwid Madd: kräftige Linie",
         "tajwidStumm": "Tajwid nicht gesprochen: feine Linie",
-        "tuerkis": "Glasur Türkis: Fliesen und Text auf Papier",
-        "tuerkisHell": "Glasur Hellblau: nur Fläche und Linie",
-        "kobalt": "Glasur Kobalt: Fliesen, Platten und Text",
+        "zypresse": "Zypresse: große Flächen mit weißer Schrift",
+        "salbei": "Salbei: zweite Fläche neben Zypresse",
+        "minze": "Minze: helle Fläche mit dunkler Schrift, Schrift auf Dunkelgrün",
+        "tuerkis": "Glasur Türkis: kleine Fliesenteile und Text auf Papier",
+        "tuerkisHell": "Glasur Helltürkis: kleine Fliesenteile und Linien",
+        "kobalt": "Glasur Kobalt: kleine Sterne, Zeichen und Text, nie eine große Fläche",
         "koralle": "Glasur Koralle: Akzent in Fliesen",
         "gold": "Vergoldung: Linie, Sonne und Knopf auf dunklem Grund",
         "lampe": "Öllicht: Kern der Lampen in der Lichterschrift",
@@ -390,11 +393,11 @@
       },
       "stimmung": {
         "imsak": "Erstes Licht über Petrol",
-        "gunes": "Hellblau mit warmem Rand",
-        "ogle": "Türkis, fast weiß am Horizont",
+        "gunes": "Minze mit warmem Rand",
+        "ogle": "Helle Minze, fast weiß am Horizont",
         "ikindi": "Grün, das ins Gold kippt",
-        "aksam": "Kobalt über Koralle",
-        "yatsi": "Tiefes Blau, unten Grün"
+        "aksam": "Tannengrün über Bernstein",
+        "yatsi": "Sehr dunkles Grün, unten heller"
       },
       "knopf": "Knopf im Licht",
       "regel": "Text steht in den Reihen 1 bis 7, die unterste Reihe bleibt frei. Die Farben setzt data-licht; Schrift, Linie und Knopf holen sich ihre Werte aus --licht-text, --licht-linie und --licht-knopf."

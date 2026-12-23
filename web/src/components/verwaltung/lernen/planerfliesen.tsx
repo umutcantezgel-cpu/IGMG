@@ -2,7 +2,7 @@ import { stern } from '@/lib/ornament/geometrie';
 import { cn } from '@/lib/utils';
 
 /** Glasur einer Lehrplan-Stufe, dieselbe Reihenfolge wie im `StufenStern`: Karte, eingeplante Fliese und Stern gehören zusammen. */
-const GLASUR = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-tuerkis text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
+const GLASUR = ['bg-zypresse text-weiss', 'bg-gold text-tinte', 'bg-salbei text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
 export const stufenGlasur = (nr: number) => GLASUR[(nr - 1 + GLASUR.length) % GLASUR.length] ?? '';
 
 /** Leere Fassung in einem Kalenderblatt: Hier rastet eine Stufe ein. `ziel`: Die gezogene Stufe schwebt gerade darüber. */

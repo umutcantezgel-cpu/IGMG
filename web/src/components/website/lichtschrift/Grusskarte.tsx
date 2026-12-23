@@ -52,7 +52,7 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
   const [eigen, setEigen] = useState('');
   const [von, setVon] = useState('');
   const [vorlage, setVorlage] = useState<Vorlage>('licht');
-  const [tisch, setTisch] = useState<Tisch>('kobalt');
+  const [tisch, setTisch] = useState<Tisch>('zypresse');
   const [himmel, setHimmel] = useState<Himmelszeit>('yatsi');
   const [format, setFormat] = useState<Format>('beitrag');
   const [wand, setWand] = useState(() => musterAus('Lale'));

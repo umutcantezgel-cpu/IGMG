@@ -77,10 +77,7 @@ export function DatumsMarke({ tag, datum, hervor = false }: { tag: string; datum
   return (
     <span
       aria-hidden
-      className={cn(
-        'flex size-18 shrink-0 flex-col items-center justify-center gap-0.5 text-tinte',
-        hervor ? 'bg-gold' : 'bg-tuerkis-hell',
-      )}
+      className={cn('flex size-18 shrink-0 flex-col items-center justify-center gap-0.5 text-tinte', hervor ? 'bg-gold' : 'bg-minze')}
     >
       <span className="text-16 leading-none font-bold">{tag}</span>
       <span className="zeit text-30 leading-none">{datum}</span>

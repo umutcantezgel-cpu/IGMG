@@ -73,7 +73,7 @@ export function MeinOrt({
         <button
           type="button"
           onClick={() => setStart({ art: 'gps' })}
-          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill bg-tinte px-6 text-start text-18 leading-tight font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-kobalt md:gap-4 md:px-8 md:text-20"
+          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill bg-tinte px-6 text-start text-18 leading-tight font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-zypresse md:gap-4 md:px-8 md:text-20"
         >
           {symbole.gps}
           <span>{texte.standortVerwenden}</span>

@@ -15,7 +15,7 @@ import {
 
 const GOLD = 'bg-gold';
 /** Seide der Lesebänder: dieselbe Sure hat immer dieselbe Farbe */
-const SEIDE = ['bg-koralle', 'bg-kobalt', GOLD, 'bg-gruen-700', 'bg-tuerkis'];
+const SEIDE = ['bg-koralle', 'bg-zypresse', GOLD, 'bg-gruen-700', 'bg-salbei'];
 
 /**
  * Lesezeichen als seidene Lesebänder, die wie an gebundenen Handschriften unter dem Kapitalband (Şiraze) hängen; am Telefon

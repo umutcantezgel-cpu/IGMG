@@ -26,11 +26,11 @@ export type FolienInhalt =
   | { art: 'hadith'; sammlungId: string; nummer: string };
 
 /** Glasur einer Textfolie: aus der Kennung, damit jede Folie ihr eigenes, immer gleiches Aussehen hat */
-export const TEXT_GLASUREN = ['kobalt', 'tuerkis', 'koralle', 'nacht'] as const;
+export const TEXT_GLASUREN = ['zypresse', 'salbei', 'koralle', 'nacht'] as const;
 export function glasurFuer(id: string): (typeof TEXT_GLASUREN)[number] {
   let n = 0;
   for (const z of id) n = (n * 31 + (z.codePointAt(0) ?? 0)) % 9973;
-  return TEXT_GLASUREN[n % TEXT_GLASUREN.length] ?? 'kobalt';
+  return TEXT_GLASUREN[n % TEXT_GLASUREN.length] ?? 'zypresse';
 }
 
 /** Folien aus der Verwaltung. `fliese`: fertige Zeichnung (SVG) vom Server, damit der Browser keine Muster rechnet. */

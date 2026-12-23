@@ -46,7 +46,7 @@ export function Buehne({
 }) {
   return (
     <>
-      <section className="overflow-clip bg-tuerkis text-weiss">
+      <section className="overflow-clip bg-salbei text-weiss">
         <div
           className={cn(
             'mx-auto grid max-w-(--container-inhalt) items-center gap-x-12 gap-y-6 px-4 pt-8 md:px-8 md:pt-12',
@@ -72,7 +72,7 @@ export function Buehne({
           {unten ? <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">{unten}</div> : null}
         </div>
       </section>
-      {anschluss ? null : <Sternkante className="text-tuerkis" />}
+      {anschluss ? null : <Sternkante className="text-salbei" />}
     </>
   );
 }

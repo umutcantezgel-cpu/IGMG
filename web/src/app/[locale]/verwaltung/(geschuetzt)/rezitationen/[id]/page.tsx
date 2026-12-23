@@ -52,7 +52,7 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
   const zaehle = (f: (s: (typeof suren)[number]) => boolean) => suren.filter(f).length;
   const stand = [
     { label: t('stand.audio'), wert: zaehle((s) => s.stufe !== 'leer'), farbe: 'border-gold' },
-    { label: t('stand.verse'), wert: zaehle((s) => s.stufe === 'verse' || s.stufe === 'fertig'), farbe: 'border-tuerkis-hell' },
+    { label: t('stand.verse'), wert: zaehle((s) => s.stufe === 'verse' || s.stufe === 'fertig'), farbe: 'border-minze' },
     { label: t('stand.woerter'), wert: zaehle((s) => s.stufe === 'fertig'), farbe: 'border-weiss' },
   ];
 

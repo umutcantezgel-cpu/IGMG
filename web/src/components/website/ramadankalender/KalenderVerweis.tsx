@@ -21,7 +21,7 @@ export async function KalenderVerweis() {
   const t = await getTranslations('ramadankalender');
   const tage = fensterTage(30, 0);
   return (
-    <section aria-labelledby="kinder-kalender" className="relative isolate overflow-clip bg-kobalt text-weiss print:hidden">
+    <section aria-labelledby="kinder-kalender" className="relative isolate overflow-clip bg-zypresse text-weiss print:hidden">
       <Gitter art="acht" groesse={112} className="absolute inset-0 -z-10 size-full text-weiss/8" />
       <LadenMuster />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-14 gap-y-6 px-4 pt-14 pb-10 md:px-8 md:pt-20 md:pb-14">

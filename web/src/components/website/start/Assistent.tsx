@@ -126,7 +126,7 @@ export function Assistent({ texte }: { texte: AssistentTexte }) {
                   // egal
                 }
               }}
-              className={`flex druck items-center justify-between gap-2 rounded-md ${klein ? 'min-h-11 px-3 py-1' : 'min-h-16 px-4 py-2'} text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte ${s.sprache === 'tr' ? 'bg-tuerkis' : 'bg-kobalt'}`}
+              className={`flex druck items-center justify-between gap-2 rounded-md ${klein ? 'min-h-11 px-3 py-1' : 'min-h-16 px-4 py-2'} text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte ${s.sprache === 'tr' ? 'bg-salbei' : 'bg-zypresse'}`}
             >
               <span className="flex flex-col">
                 <span lang={s.sprache} className="text-20 font-bold">

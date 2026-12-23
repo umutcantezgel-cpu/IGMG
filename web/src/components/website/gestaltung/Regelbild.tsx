@@ -34,7 +34,7 @@ const BILDER: Record<Regel, { ja: ReactNode; nein: ReactNode }> = {
       </span>
     ),
     nein: (
-      <span className="flex size-full flex-col justify-between bg-kobalt py-3">
+      <span className="flex size-full flex-col justify-between bg-zypresse py-3">
         {[0, 1, 2, 3].map((n) => (
           <span key={n} className="flex gap-3 overflow-hidden">
             {[0, 1, 2, 3, 4].map((m) => (
@@ -49,7 +49,7 @@ const BILDER: Record<Regel, { ja: ReactNode; nein: ReactNode }> = {
     ja: (
       <span className="grid size-full grid-cols-2">
         <span className="bg-size-[9rem]" style={muster('sternwand')} />
-        <span className="flex items-center bg-tuerkis p-4">{zeilen('bg-weiss', ['w-full', 'w-4/5'])}</span>
+        <span className="flex items-center bg-salbei p-4">{zeilen('bg-weiss', ['w-full', 'w-4/5'])}</span>
       </span>
     ),
     nein: (
@@ -79,7 +79,7 @@ export function Regelbild({ regel, ja, nein }: { regel: Regel; ja: string; nein:
         <div key={art} className="flex flex-col gap-2">
           <div className="aspect-4/3 overflow-clip rounded-lg">{BILDER[regel][art]}</div>
           <span className="flex items-center gap-2 text-18 font-bold text-weiss">
-            {art === 'ja' ? <Check className="size-6 text-tuerkis-hell" /> : <X className="size-6 text-gold" />}
+            {art === 'ja' ? <Check className="size-6 text-minze" /> : <X className="size-6 text-gold" />}
             {art === 'ja' ? ja : nein}
           </span>
         </div>

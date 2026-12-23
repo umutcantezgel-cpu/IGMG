@@ -31,7 +31,7 @@ export async function ThemaWeiter({
         <Link
           href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: vorher.schluessel } }}
           rel="prev"
-          className="flex min-h-16 min-w-0 items-center gap-4 text-20 leading-tight font-bold text-tinte no-underline hover:text-kobalt md:max-w-96 md:shrink-0 md:text-24"
+          className="flex min-h-16 min-w-0 items-center gap-4 text-20 leading-tight font-bold text-tinte no-underline hover:text-gruen-700 md:max-w-96 md:shrink-0 md:text-24"
         >
           <ArrowLeft aria-hidden className="size-7 shrink-0 text-kobalt" />
           <ThemaFliese slug={vorher.schluessel} ausschnitt={220} className="size-16" />
@@ -48,7 +48,7 @@ export async function ThemaWeiter({
           href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: naechster.schluessel } }}
           rel="next"
           className={klassen(
-            'group flex flex-col text-kobalt no-underline hover:text-koralle',
+            'group flex flex-col text-gruen-700 no-underline hover:text-koralle',
             spalte ? 'gap-0' : 'flex-1 md:flex-row-reverse md:items-stretch md:justify-between',
           )}
         >

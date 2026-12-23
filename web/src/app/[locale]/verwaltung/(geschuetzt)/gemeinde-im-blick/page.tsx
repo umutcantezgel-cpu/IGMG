@@ -13,7 +13,7 @@ const ZEITRAEUME = [30, 90, 365] as const;
 const ARTEN = ['kontakt', 'veranstaltungsanmeldung', 'voranmeldung', 'mitgliedsantrag', 'moschee_anfrage'] as const;
 const UNTERRICHT = [
   { schluessel: 'lernende', farbe: 'fill-kobalt' },
-  { schluessel: 'gruppen', farbe: 'fill-tuerkis' },
+  { schluessel: 'gruppen', farbe: 'fill-salbei' },
   { schluessel: 'unterrichtstermine', farbe: 'fill-koralle' },
 ] as const;
 const GEMEINSCHAFT = ['konten', 'pushAbos', 'newsletter', 'hatimGelesen'] as const;

@@ -6,7 +6,7 @@ import { MIN_ERWACHSENE, WOCHENTAGE_REIHE } from '@/lib/lernen/verwaltung';
 import { cn } from '@/lib/utils';
 import type { GruppenZeile } from '@/server/queries/verwaltung/gruppen';
 
-const GLASUR = ['bg-kobalt', 'bg-koralle', 'bg-tuerkis', 'bg-gruen-700'] as const;
+const GLASUR = ['bg-zypresse', 'bg-koralle', 'bg-salbei', 'bg-gruen-700'] as const;
 
 /**
  * Die Woche als Arkade (ADR 0055): der Säulengang um den Hof (Revak), je Wochentag ein Bogen. Hinter Tagen mit Unterricht brennt

@@ -3,7 +3,7 @@ import { type Format, FORMATE, KARTE_BREITE } from './Kartenbild';
 import { Schale } from './Schale';
 
 /** Farben des Tischs unter der Schale */
-export const TISCHE = ['gruen-950', 'kobalt', 'tuerkis', 'koralle'] as const;
+export const TISCHE = ['zypresse', 'salbei', 'gruen-950', 'koralle', 'kobalt'] as const;
 export type Tisch = (typeof TISCHE)[number];
 
 const R = 462;

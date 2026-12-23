@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const UUID = /^[0-9a-f-]{36}$/i;
 const STATUS_STERN = {
   anwesend: 'bg-gold',
-  verspaetet: 'bg-tuerkis',
+  verspaetet: 'bg-salbei',
   entschuldigt: 'bg-rand',
   fehlt: 'bg-fehler',
 } as const;

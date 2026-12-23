@@ -15,11 +15,11 @@ export function Fragen({ fragen, sprache }: { fragen: HadschUmraInhalt['faq']; s
         const antwort = waehle(f.antwort, sprache);
         return (
           <details key={i} className="group border-t-2 border-tinte">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-20 leading-tight font-bold transition-colors duration-(--dauer-rueckmeldung) hover:text-kobalt md:py-5 md:text-24">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-20 leading-tight font-bold transition-colors duration-(--dauer-rueckmeldung) hover:text-gruen-700 md:py-5 md:text-24">
               <span lang={frage.rueckfall ? 'de' : undefined}>{frage.text}</span>
               <span
                 aria-hidden
-                className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current group-open:bg-kobalt group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-open:rotate-45"
+                className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-open:rotate-45"
               >
                 <Plus className="size-6" />
               </span>

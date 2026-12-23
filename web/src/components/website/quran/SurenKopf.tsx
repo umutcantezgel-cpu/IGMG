@@ -77,7 +77,7 @@ export function SurenKopf({
           </p>
           {bild ? <div className="max-xl:hidden xl:row-start-4 xl:pt-6">{bild}</div> : null}
         </div>
-        <SurenSkylineKlein suren={suren} von={von} bis={bis} className="h-6 w-full text-tuerkis-hell md:h-12" />
+        <SurenSkylineKlein suren={suren} von={von} bis={bis} className="h-6 w-full text-minze md:h-12" />
       </div>
     </section>
   );

@@ -52,11 +52,11 @@ const BILDER: Record<string, ReactNode> = {
     <>
       <path d="M8 92H112L104 132H16Z" className="fill-papier" />
       <path d="M8 92H112L110 102H10Z" className="fill-koralle" />
-      <path d="M24 102V132M42 102V132M60 102V132M78 102V132M96 102V132" strokeWidth="3" className="stroke-tuerkis" />
+      <path d="M24 102V132M42 102V132M60 102V132M78 102V132M96 102V132" strokeWidth="3" className="stroke-salbei" />
       <ellipse cx="60" cy="88" rx="24" ry="6" className="fill-weiss" />
       <path d="M44 86Q60 62 76 86Z" style={{ fill: KRUSTE }} />
-      <path d="M20 66H34L32 91H22Z" className="fill-tuerkis-hell" />
-      <path d="M86 66H100L98 91H88Z" className="fill-tuerkis-hell" />
+      <path d="M20 66H34L32 91H22Z" className="fill-minze" />
+      <path d="M86 66H100L98 91H88Z" className="fill-minze" />
     </>
   ),
   datteln: (
@@ -92,7 +92,7 @@ const BILDER: Record<string, ReactNode> = {
       {[36, 84].map((x) => [68, 116].map((y) => <Sternform key={`${x}${y}`} x={x} y={y} r={23} farbe="fill-papier" />))}
       <Sternform x={36} y={68} r={12} farbe="fill-koralle" />
       <Sternform x={84} y={68} r={12} farbe="fill-gold" />
-      <Sternform x={36} y={116} r={12} farbe="fill-tuerkis" />
+      <Sternform x={36} y={116} r={12} farbe="fill-salbei" />
     </>
   ),
   nachbarn: (
@@ -107,7 +107,7 @@ const BILDER: Record<string, ReactNode> = {
     <>
       <circle cx="60" cy="86" r="45" className="fill-gold" />
       <circle cx="60" cy="86" r="37" className="fill-gruen-950" />
-      <circle cx="60" cy="76" r="22" fill="none" strokeWidth="3" className="stroke-tuerkis-hell" />
+      <circle cx="60" cy="76" r="22" fill="none" strokeWidth="3" className="stroke-minze" />
       <circle cx="60" cy="86" r="30" fill="none" strokeWidth="1.6" className="stroke-papier/60" />
       <path d="M22 86H98M60 49V123" strokeWidth="1.6" className="stroke-papier/60" />
       <path d="M36 114L86 56" strokeWidth="6" strokeLinecap="round" className="stroke-koralle" />
@@ -119,7 +119,7 @@ const BILDER: Record<string, ReactNode> = {
     <>
       <Dampf x={60} y={76} />
       <ellipse cx="60" cy="88" rx="42" ry="9" style={{ fill: SUPPE }} />
-      <Schale x={60} y={88} b={43} farbe="fill-tuerkis" />
+      <Schale x={60} y={88} b={43} farbe="fill-salbei" />
     </>
   ),
   besen: (
@@ -182,7 +182,7 @@ const BILDER: Record<string, ReactNode> = {
   geschenk: (
     <>
       <path d="M22 78H98V132H22Z" className="fill-kobalt" />
-      <path d="M16 62H104V80H16Z" className="fill-tuerkis" />
+      <path d="M16 62H104V80H16Z" className="fill-salbei" />
       <path d="M53 62H67V132H53Z" className="fill-gold" />
       <path
         d="M60 62C38 62 34 40 46 38C56 37 60 52 60 62C60 52 64 37 74 38C86 40 82 62 60 62Z"
@@ -229,7 +229,7 @@ const BILDER: Record<string, ReactNode> = {
       <circle cx="60" cy="58" r="6" className="fill-gold" />
       <circle cx="34" cy="72" r="5" className="fill-gold" />
       <circle cx="86" cy="72" r="5" className="fill-gold" />
-      <path d="M40 104H80L74 132H46Z" className="fill-tuerkis" />
+      <path d="M40 104H80L74 132H46Z" className="fill-salbei" />
       <path d="M38 100H82V108H38Z" className="fill-gruen-950" />
     </>
   ),
@@ -269,7 +269,7 @@ const BILDER: Record<string, ReactNode> = {
       <path d="M2 50Q60 78 118 50" fill="none" strokeWidth="3" className="stroke-tinte" />
       <path d="M14 57H40L27 98Z" className="fill-koralle" />
       <path d="M47 65H73L60 108Z" className="fill-kobalt" />
-      <path d="M80 57H106L93 98Z" className="fill-tuerkis" />
+      <path d="M80 57H106L93 98Z" className="fill-salbei" />
       <Sternform x={27} y={70} r={7} farbe="fill-gold" />
       <Sternform x={60} y={78} r={7} farbe="fill-gold" />
       <Sternform x={93} y={70} r={7} farbe="fill-gold" />

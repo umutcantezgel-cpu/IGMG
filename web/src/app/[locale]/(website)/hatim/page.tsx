@@ -79,7 +79,7 @@ export default async function HatimSeite() {
               key={s}
               className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 border-t-2 border-tinte pt-5 md:grid-cols-1 md:content-start"
             >
-              <span aria-hidden className="zeit text-anzeige-96 leading-none text-kobalt lg:text-anzeige-144">
+              <span aria-hidden className="zeit text-anzeige-96 leading-none text-gruen-700 lg:text-anzeige-144">
                 {i + 1}
               </span>
               <span className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t(`soGehts.${s}`)}</span>
@@ -90,7 +90,7 @@ export default async function HatimSeite() {
           <NextLink
             href={anmeldenHref}
             prefetch={false}
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-zypresse px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             {tk('anmelden')}
             <ArrowRight aria-hidden className="size-5" />

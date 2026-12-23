@@ -160,3 +160,23 @@ Attribut setzt ein kleines Skript vor dem ersten Zeichnen, damit nichts springt.
 - Vercel baut nur `main`: Die Vorschau für den Arbeitszweig ist in beiden `vercel.json` abgeschaltet
   (`git.deploymentEnabled`), weil das Tageslimit sonst vor dem Livegang verbraucht ist.
 - Umrisse der Seekarte zur Hadsch: Natural Earth (gemeinfrei), genannt auf `/quellen`.
+
+## Fortschreibung 23.12.2026: Grün trägt, Blau zeichnet
+
+Rückmeldung des Nutzers: Grün in mehreren Abstufungen und Weiß sind das Markenzeichen der IGMG. Blau ist als Zeichen schön,
+aber nicht als Farbe, die den ganzen Bildschirm füllt.
+
+1. **Flächen sind grün, weiß oder hellgrau.** Drei neue Stufen aus dem Grün des Logos: `--color-zypresse`, `--color-salbei`,
+   `--color-minze`, dazu das Tannengrün `--color-gruen-950`. `--color-gruen-700` und `-800` sind an das Logo angeglichen, die
+   Neutraltöne haben keinen Blaustich mehr.
+2. **Kobalt und Türkis nur klein:** Sternkerne, Fliesenstücke, Symbole, Tagesmarken. Nie als Bühne, Kopf, Karte oder Fließtext.
+3. **Bolusrot und Gold** ebenso nicht über die ganze Breite, sondern auf Karten, Schildern und Stücken. Ausnahme: Gold als
+   einzelne Bühne (Urkunde, Ausmalbuch).
+4. **Licht der Tageszeit** läuft von Minze (Tag) über Gold und Bolus (Abend) bis Tannengrün (Nacht). Die Nachtfassung
+   (ADR 0056) leitet ihre Flächen aus `--color-gruen-950` ab statt aus Indigo.
+5. **Kennfarben der Gruppen** KT (Violett) und KGT (Magenta) bleiben als Wiedererkennung; GT liegt jetzt nahe am Grün.
+6. Astrolabium: Der Dämmerungsring bleibt blau, der Text daneben erklärt ihn so.
+
+Gespiegelt in `src/lib/gestaltung/marke.ts`, `src/lib/seo/og-bild.tsx`, `src/lib/mail/vorlagen/farben.ts`, den Symbolen
+(`scripts/pwa-symbole.mjs`, `scripts/lernapp-symbole.mjs`) und den Dateien unter `public/gestaltung/`
+(`scripts/gestaltung/ausgeben.mts`, `menuebilder.tsx`).

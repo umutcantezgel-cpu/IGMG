@@ -2,7 +2,7 @@
 window.baueFilm = ({ himmel, licht, raum, hoch, texte }) => {
   const [B, H] = hoch ? [1080, 1920] : [1920, 1080];
   const farbe = (n) => `var(--color-${n})`;
-  const NACHT = '#07122c';
+  const NACHT = '#081f17';
   // Zeitrechnung
   const klemme = (x) => Math.min(1, Math.max(0, x));
   const von = (t, a, b) => klemme((t - a) / (b - a));

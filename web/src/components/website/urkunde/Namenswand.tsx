@@ -20,7 +20,7 @@ export async function Namenswand() {
           <li key={name} className="group relative overflow-clip">
             <Fliese
               kennung={`urkunde-elifbe-${name}`}
-              ton="tuerkis"
+              ton="salbei"
               className="aspect-square size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-108"
             />
             <span className="absolute bottom-0 left-0 bg-papier px-4 pt-2 pb-1 font-display text-30 leading-tight font-bold md:px-6 md:text-48">

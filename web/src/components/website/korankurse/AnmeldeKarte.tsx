@@ -34,7 +34,7 @@ export async function AnmeldeKarte({
   const telefonZiel = telefonHref(telefon);
 
   return (
-    <section aria-labelledby="reg" className="bg-kobalt text-weiss">
+    <section aria-labelledby="reg" className="bg-zypresse text-weiss">
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:gap-y-12 md:px-8 lg:gap-x-16">
         <div className="flex flex-col gap-4">
           <h2 id="reg" className="text-display-1">

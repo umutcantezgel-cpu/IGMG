@@ -28,8 +28,8 @@
 @theme {
   /* Marke */
   --color-gruen-950: #0e3929; /* Tiefgrün: PrayerTimesBar, Footer, Fokusring */
-  --color-gruen-800: #065f46; /* Hover, Text auf Grün-Tönung */
-  --color-gruen-700: #047857; /* Marke: Primär-Button, Link, Icon */
+  --color-gruen-800: #1b5d45; /* Hover, Text auf Grün-Tönung */
+  --color-gruen-700: #227355; /* Marke: Primär-Button, Link, Icon */
   --color-gruen-100: #d3f0e2; /* Ausgewählt, Sekundärtext auf Tiefgrün */
   --color-gruen-50: #ebf9f2; /* Hover-Fläche, Erfolg */
   /* Neutral: Fayence statt Creme (Redesign, ADR 0055) – grünschwarze Tinte auf kühlem Glasurweiß */
@@ -37,11 +37,15 @@
   --color-tinte-2: #3d5048;
   --color-tinte-3: #55685f;
   --color-rand: #6f8479; /* Bedienelement-Ränder ≥ 3:1 */
-  --color-linie: #c4d5d4; /* nur dekorativ */
-  --color-sand: #ecf6f5;
-  --color-papier: #f7fbfb;
+  --color-linie: #c7d4cd; /* nur dekorativ */
+  --color-sand: #edf4f0;
+  --color-papier: #f8fbf9;
   --color-weiss: #ffffff;
   /* Glasuren (İznik und Seldschuken, ADR 0055): für Fliesen, Bühnen und Akzente – nie allein als Bedeutung */
+  /* Flächen: das Grün des Logos in drei Stufen (ADR 0055, Fortschreibung 23.12.2026). Blau bleibt kleinen Zeichen vorbehalten */
+  --color-zypresse: #1b5440; /* Weiß darauf 8,8:1 */
+  --color-salbei: #366f5a; /* Weiß darauf 5,9:1 */
+  --color-minze: #a5c9b8; /* helle Fläche mit dunkler Schrift, Schrift auf Dunkelgrün */
   --color-tuerkis: #08707f; /* Text auf Papier 5,54:1 */
   --color-tuerkis-hell: #5fcbd6;
   --color-kobalt: #19479a;
@@ -57,8 +61,8 @@
   --color-info: #225899;
   --color-info-toenung: #e9f3ff;
   /* Organisationen (Akzent · Text · Tönung) */
-  --color-org-at: #047857;
-  --color-org-at-text: #065f46;
+  --color-org-at: #227355;
+  --color-org-at-text: #1b5d45;
   --color-org-at-toenung: #e7f8f0;
   --color-org-kt: #592e81;
   --color-org-kt-text: #592e81;
@@ -66,22 +70,22 @@
   --color-org-kgt: #9b255a;
   --color-org-kgt-text: #9b255a;
   --color-org-kgt-toenung: #ffeef3;
-  --color-org-gt: #008c98; /* nur Fläche/Band (4,03:1) */
-  --color-org-gt-text: #006177;
-  --color-org-gt-toenung: #e6f7fd;
+  --color-org-gt: #2f8980; /* nur Fläche/Band (4,02:1) */
+  --color-org-gt-text: #1b6059;
+  --color-org-gt-toenung: #e6f7f4;
   /* Kategorie-Tags (Text auf Tönung) */
   --color-tag-bildung: #225899;
   --color-tag-bildung-bg: #e9f3ff;
   --color-tag-veranstaltung: #81520a;
   --color-tag-veranstaltung-bg: #fef2d9;
-  --color-tag-jugend: #006177;
-  --color-tag-jugend-bg: #e6f7fd;
+  --color-tag-jugend: #1b6059;
+  --color-tag-jugend-bg: #e6f7f4;
   --color-tag-wichtig: #af2b25;
   --color-tag-wichtig-bg: #ffedea;
-  --color-tag-neuigkeiten: #065f46;
+  --color-tag-neuigkeiten: #1b5d45;
   --color-tag-neuigkeiten-bg: #ebf9f2;
   --color-tag-gemeinde: #3d5048;
-  --color-tag-gemeinde-bg: #ecf6f5;
+  --color-tag-gemeinde-bg: #edf4f0;
   /* Tajwid-Familien (Koran-Leser): Schriftfarbe auf Papier und Weiß, je Familie zusätzlich ein eigenes Unterstreichungsmuster (.tj-…) */
   --color-tajwid-ghunna: #94430a; /* Ghunna: 6,57:1 auf Papier */
   --color-tajwid-ikhfa: #2e6a1e; /* Ikhfa: 6,30:1 auf Papier */
@@ -214,232 +218,232 @@ html {
 }
 :root,
 [data-licht='ogle'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #85dae7 0%, #c3eef1 42%, #f6fbfb 78%, #f6fbfb 100%);
-  --licht-1: #85dae7;
-  --licht-2: #f6fbfb;
+  --licht-himmel: linear-gradient(in oklab to bottom, #a9d6be 0%, #dbefe3 42%, #f8fbf9 78%, #f8fbf9 100%);
+  --licht-1: #a9d6be;
+  --licht-2: #f8fbf9;
   --licht-3: #ffffff;
   --licht-text: #0b2b22;
-  --licht-text-2: #26443d;
-  --licht-linie: #036a79;
+  --licht-text-2: #26443a;
+  --licht-linie: #1b5d45;
   --licht-glanz: #ffffff;
   --licht-knopf: #0b2b22;
   --licht-knopf-text: #ffffff;
-  --licht-hauch: #eaf9fa;
+  --licht-hauch: #ecf6f0;
   --licht-hof: 75%;
-  --reihe-1: #92e0ec;
-  --kreuz-1: #85dae7;
-  --kern-1: #7dd9e7;
-  --reihe-2: #a5e6ef;
-  --kreuz-2: #99e0ea;
-  --kern-2: #93dfe9;
-  --reihe-3: #b7ecf1;
-  --kreuz-3: #abe6ed;
-  --kern-3: #a7e5ea;
-  --reihe-4: #c9f2f4;
-  --kreuz-4: #bdecf0;
-  --kern-4: #bbeaed;
-  --reihe-5: #dbf6f8;
-  --kreuz-5: #cff1f3;
-  --kern-5: #cfeef0;
-  --reihe-6: #ecfbfb;
-  --kreuz-6: #e0f5f7;
-  --kern-6: #e1f3f3;
-  --reihe-7: #f9fefe;
-  --kreuz-7: #f2fafa;
-  --kern-7: #eff5f5;
-  --reihe-8: #f9fefe;
-  --kreuz-8: #f6fbfb;
-  --kern-8: #eff5f5;
+  --reihe-1: #b4dcc6;
+  --kreuz-1: #a9d6be;
+  --kern-1: #9ed7b9;
+  --reihe-2: #c2e3d1;
+  --kreuz-2: #b8dec9;
+  --kern-2: #afdec5;
+  --reihe-3: #d0ebdc;
+  --kreuz-3: #c7e5d4;
+  --kern-3: #bfe5d0;
+  --reihe-4: #dff3e7;
+  --kreuz-4: #d6ecdf;
+  --kern-4: #d0ecdb;
+  --reihe-5: #eaf8ef;
+  --kreuz-5: #e2f2e8;
+  --kern-5: #dcf1e4;
+  --reihe-6: #f3fdf7;
+  --kreuz-6: #ebf6ef;
+  --kern-6: #e8f5ed;
+  --reihe-7: #fbfffc;
+  --kreuz-7: #f6faf7;
+  --kern-7: #f0f6f2;
+  --reihe-8: #fbfefc;
+  --kreuz-8: #f8fbf9;
+  --kern-8: #f1f5f2;
 }
 [data-licht='imsak'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #07122c 0%, #002846 42%, #014553 78%, #358189 94%, #e5d6b6 100%);
-  --licht-1: #07122c;
-  --licht-2: #014553;
-  --licht-3: #e5d6b6;
-  --licht-text: #f1f7f8;
-  --licht-text-2: #bdd5db;
-  --licht-linie: #569faa;
+  --licht-himmel: linear-gradient(in oklab to bottom, #061c15 0%, #0b3526 42%, #1a5240 78%, #6f9d86 94%, #e6dcbb 100%);
+  --licht-1: #061c15;
+  --licht-2: #1a5240;
+  --licht-3: #e6dcbb;
+  --licht-text: #f1f8f4;
+  --licht-text-2: #c0d8cb;
+  --licht-linie: #6fae90;
   --licht-glanz: #fdf6e6;
-  --licht-knopf: #e5d6b6;
-  --licht-knopf-text: #07122c;
-  --licht-hauch: #ebf7fa;
+  --licht-knopf: #e6dcbb;
+  --licht-knopf-text: #061c15;
+  --licht-hauch: #ecf6f1;
   --licht-hof: 18%;
-  --reihe-1: #0b1935;
-  --kreuz-1: #07122c;
-  --kern-1: #020f2e;
-  --reihe-2: #09203c;
-  --kreuz-2: #061834;
-  --kern-2: #001736;
-  --reihe-3: #072744;
-  --kreuz-3: #041f3b;
-  --kern-3: #001d3a;
-  --reihe-4: #042e4c;
-  --kreuz-4: #012643;
-  --kern-4: #002440;
-  --reihe-5: #053850;
-  --kreuz-5: #002e49;
-  --kern-5: #002e44;
-  --reihe-6: #074355;
-  --kreuz-6: #00384e;
-  --kern-6: #013849;
-  --reihe-7: #155663;
-  --kreuz-7: #014352;
-  --kern-7: #034b58;
-  --reihe-8: #3a858d;
-  --kreuz-8: #216873;
-  --kern-8: #177c85;
+  --reihe-1: #10221c;
+  --kreuz-1: #061c15;
+  --kern-1: #001b12;
+  --reihe-2: #132a21;
+  --kreuz-2: #07231a;
+  --kern-2: #002318;
+  --reihe-3: #163227;
+  --kreuz-3: #092b1f;
+  --kern-3: #002a1c;
+  --reihe-4: #19392c;
+  --kreuz-4: #0b3324;
+  --kern-4: #003221;
+  --reihe-5: #1f4335;
+  --kreuz-5: #0e3b2b;
+  --kern-5: #003c29;
+  --reihe-6: #254e3e;
+  --kreuz-6: #134534;
+  --kern-6: #004632;
+  --reihe-7: #346151;
+  --kreuz-7: #19503e;
+  --kern-7: #075a43;
+  --reihe-8: #6e9985;
+  --kreuz-8: #4d7e69;
+  --kern-8: #529277;
 }
 [data-licht='gunes'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #8ec5ec 0%, #c1e4f7 38%, #ebf6f7 70%, #fee7d1 86%, #fca171 100%);
-  --licht-1: #8ec5ec;
-  --licht-2: #f0f3ee;
-  --licht-3: #fca171;
-  --licht-text: #10233f;
-  --licht-text-2: #2a3b56;
+  --licht-himmel: linear-gradient(in oklab to bottom, #b4d8c3 0%, #d8ebde 38%, #f3f6ec 70%, #fcebd2 86%, #f3bd7c 100%);
+  --licht-1: #b4d8c3;
+  --licht-2: #f8f1df;
+  --licht-3: #f3bd7c;
+  --licht-text: #10291f;
+  --licht-text-2: #2b4438;
   --licht-linie: #9f2c12;
   --licht-glanz: #ffffff;
-  --licht-knopf: #10233f;
+  --licht-knopf: #10291f;
   --licht-knopf-text: #ffffff;
-  --licht-hauch: #ecf7fd;
+  --licht-hauch: #eff7f1;
   --licht-hof: 75%;
-  --reihe-1: #99cdf1;
-  --kreuz-1: #8ec5ec;
-  --kern-1: #89c5ee;
-  --reihe-2: #aad7f5;
-  --kreuz-2: #9fcff0;
-  --kern-2: #9bcff1;
-  --reihe-3: #bbe2f8;
-  --kreuz-3: #b0d9f3;
-  --kern-3: #addaf3;
-  --reihe-4: #cceafa;
-  --kreuz-4: #c0e4f7;
-  --kern-4: #bfe2f4;
-  --reihe-5: #dcf1fa;
-  --kreuz-5: #d1ebf7;
-  --kern-5: #d1e9f3;
-  --reihe-6: #ecf8fa;
-  --kreuz-6: #e1f2f7;
-  --kern-6: #e2eff2;
-  --reihe-7: #fcefdf;
-  --kreuz-7: #f1f1eb;
-  --kern-7: #f5e6d3;
-  --reihe-8: #fec5a4;
-  --kreuz-8: #fee0c7;
-  --kern-8: #feb98f;
+  --reihe-1: #bfdfcc;
+  --kreuz-1: #b4d8c3;
+  --kern-1: #acdac0;
+  --reihe-2: #cbe5d5;
+  --kreuz-2: #c0decc;
+  --kern-2: #b9e0c9;
+  --reihe-3: #d7eddf;
+  --kreuz-3: #cce4d5;
+  --kern-3: #c7e6d3;
+  --reihe-4: #e0f1e6;
+  --kreuz-4: #d8ebde;
+  --kern-4: #d2eada;
+  --reihe-5: #eaf6eb;
+  --kreuz-5: #e2efe3;
+  --kern-5: #deeee0;
+  --reihe-6: #f4faf1;
+  --kreuz-6: #edf3e9;
+  --kern-6: #eaf2e4;
+  --reihe-7: #f6f3e6;
+  --kreuz-7: #f6f3e4;
+  --kern-7: #efead8;
+  --reihe-8: #e6d3ba;
+  --kreuz-8: #fbe6c9;
+  --kern-8: #e3caa6;
 }
 [data-licht='ikindi'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #7fcac7 0%, #b3e5c9 40%, #e7e6a0 76%, #edbc51 100%);
-  --licht-1: #7fcac7;
-  --licht-2: #e7e6a0;
-  --licht-3: #edbc51;
+  --licht-himmel: linear-gradient(in oklab to bottom, #9bcaaa 0%, #c5dfba 40%, #e8e6b1 76%, #e8be60 100%);
+  --licht-1: #9bcaaa;
+  --licht-2: #e8e3ab;
+  --licht-3: #e8be60;
   --licht-text: #15291b;
   --licht-text-2: #2f3d22;
   --licht-linie: #664b11;
   --licht-glanz: #ffffff;
   --licht-knopf: #15291b;
   --licht-knopf-text: #ffffff;
-  --licht-hauch: #f1f9ea;
+  --licht-hauch: #f1f8ec;
   --licht-hof: 75%;
-  --reihe-1: #8ad1ca;
-  --kreuz-1: #7fcac7;
-  --kern-1: #76cac3;
-  --reihe-2: #9bdacb;
-  --kreuz-2: #90d2c8;
-  --kern-2: #8ad3c2;
-  --reihe-3: #abe2cc;
-  --kreuz-3: #a0dbc8;
-  --kern-3: #9bdbc2;
-  --reihe-4: #bce8c8;
-  --kreuz-4: #b0e3c9;
-  --kern-4: #aee1bc;
-  --reihe-5: #cee9ba;
-  --kreuz-5: #c2e6be;
-  --kern-5: #c3e1ab;
-  --reihe-6: #e0e9ac;
-  --kreuz-6: #d4e6b0;
-  --kern-6: #d7e19a;
-  --reihe-7: #ece093;
-  --kreuz-7: #e6e6a1;
-  --kern-7: #e5d77d;
-  --reihe-8: #efca6b;
-  --kreuz-8: #ebd27d;
-  --kern-8: #ebc04c;
+  --reihe-1: #a6d0b3;
+  --kreuz-1: #9bcaaa;
+  --kern-1: #90cba3;
+  --reihe-2: #b3d7b9;
+  --kreuz-2: #a8d0af;
+  --kern-2: #9fd2a8;
+  --reihe-3: #c0ddbe;
+  --kreuz-3: #b6d7b4;
+  --kern-3: #aed8ac;
+  --reihe-4: #cae2c2;
+  --kreuz-4: #c2deb9;
+  --kern-4: #bbddaf;
+  --reihe-5: #d5e5c0;
+  --kreuz-5: #cfe1b8;
+  --kern-5: #c8deaa;
+  --reihe-6: #e0e8be;
+  --kreuz-6: #dbe3b5;
+  --kern-6: #d7e1a6;
+  --reihe-7: #e3e2b4;
+  --kreuz-7: #e7e6b1;
+  --kern-7: #dcda98;
+  --reihe-8: #e1cf91;
+  --kreuz-8: #e9d38c;
+  --kern-8: #e0c569;
 }
 [data-licht='aksam'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #071a4b 0%, #1b2c6a 40%, #522a5c 60%, #87251a 78%, #d45d23 92%, #f4c358 100%);
-  --licht-1: #071a4b;
-  --licht-2: #87251a;
-  --licht-3: #f4c358;
-  --licht-text: #fff5ec;
-  --licht-text-2: #f3d3c4;
+  --licht-himmel: linear-gradient(in oklab to bottom, #0a2a1f 0%, #1a4632 40%, #3d4a28 60%, #6c401a 78%, #c47a30 92%, #f0c566 100%);
+  --licht-1: #0a2a1f;
+  --licht-2: #6c401a;
+  --licht-3: #f0c566;
+  --licht-text: #fff8ec;
+  --licht-text-2: #ecdcc0;
   --licht-linie: #daa75d;
-  --licht-glanz: #fff5ec;
-  --licht-knopf: #f4c358;
-  --licht-knopf-text: #071a4b;
-  --licht-hauch: #f6f3fc;
+  --licht-glanz: #fff5e0;
+  --licht-knopf: #f0c566;
+  --licht-knopf-text: #0a2a1f;
+  --licht-hauch: #f3f7ef;
   --licht-hof: 16%;
-  --reihe-1: #0e2255;
-  --kreuz-1: #071a4b;
-  --kern-1: #041551;
-  --reihe-2: #14275e;
-  --kreuz-2: #0d2054;
-  --kern-2: #091a5a;
-  --reihe-3: #1b2d68;
-  --kreuz-3: #13255e;
-  --kern-3: #102065;
-  --reihe-4: #2c326c;
-  --kreuz-4: #1a2b68;
-  --kern-4: #222568;
-  --reihe-5: #4e3064;
-  --kreuz-5: #3a2d63;
-  --kern-5: #46225e;
-  --reihe-6: #713147;
-  --kreuz-6: #592b55;
-  --kern-6: #6a213c;
-  --reihe-7: #9e3823;
-  --kreuz-7: #7e282a;
-  --kern-7: #991f01;
-  --reihe-8: #e27a36;
-  --kreuz-8: #bb4b21;
-  --kern-8: #dc6804;
+  --reihe-1: #173127;
+  --kreuz-1: #0a2a1f;
+  --kern-1: #002a1c;
+  --reihe-2: #1b392d;
+  --kreuz-2: #0f3325;
+  --kern-2: #003221;
+  --reihe-3: #214233;
+  --kreuz-3: #143b2b;
+  --kern-3: #013b27;
+  --reihe-4: #274c3a;
+  --kreuz-4: #194431;
+  --kern-4: #03442c;
+  --reihe-5: #384f37;
+  --kreuz-5: #2e482d;
+  --kern-5: #264726;
+  --reihe-6: #505436;
+  --kreuz-6: #454927;
+  --kern-6: #454b1d;
+  --reihe-7: #7b5b3a;
+  --kreuz-7: #68451e;
+  --kern-7: #794c17;
+  --reihe-8: #cd915e;
+  --kreuz-8: #a8682a;
+  --kern-8: #d17d27;
 }
 [data-licht='yatsi'] {
-  --licht-himmel: linear-gradient(in oklab to bottom, #080e21 0%, #011e30 45%, #012d2d 78%, #0e3929 100%);
-  --licht-1: #080e21;
-  --licht-2: #012d2d;
+  --licht-himmel: linear-gradient(in oklab to bottom, #04150f 0%, #08261b 45%, #0b3023 78%, #0e3929 100%);
+  --licht-1: #04150f;
+  --licht-2: #0b3023;
   --licht-3: #0e3929;
   --licht-text: #eef6f1;
   --licht-text-2: #b7d2c6;
   --licht-linie: #c0a05c;
   --licht-glanz: #d7ae58;
   --licht-knopf: #d7ae58;
-  --licht-knopf-text: #080e21;
-  --licht-hauch: #eaf6f1;
+  --licht-knopf-text: #04150f;
+  --licht-hauch: #ecf6f1;
   --licht-hof: 24%;
-  --reihe-1: #0c1427;
-  --kreuz-1: #080e21;
-  --kern-1: #040b21;
-  --reihe-2: #0a192c;
-  --kreuz-2: #071225;
-  --kern-2: #011025;
-  --reihe-3: #071d30;
-  --kreuz-3: #051729;
-  --kern-3: #001429;
-  --reihe-4: #042235;
-  --kreuz-4: #031b2d;
-  --kern-4: #00192b;
-  --reihe-5: #052734;
-  --kreuz-5: #012030;
-  --kern-5: #001e2a;
-  --reihe-6: #052e33;
-  --kreuz-6: #01262f;
-  --kern-6: #002429;
-  --reihe-7: #073432;
-  --kreuz-7: #012c2d;
-  --kern-7: #002a28;
-  --reihe-8: #103b2e;
-  --kreuz-8: #06322c;
-  --kern-8: #003125;
+  --reihe-1: #0b1a15;
+  --kreuz-1: #04150f;
+  --kern-1: #00130c;
+  --reihe-2: #0d1f19;
+  --kreuz-2: #051912;
+  --kern-2: #00180f;
+  --reihe-3: #0f241c;
+  --kreuz-3: #061e16;
+  --kern-3: #001d12;
+  --reihe-4: #122920;
+  --kreuz-4: #072319;
+  --kern-4: #002215;
+  --reihe-5: #132d23;
+  --kreuz-5: #08271c;
+  --kern-5: #002618;
+  --reihe-6: #163227;
+  --kreuz-6: #0a2b1f;
+  --kern-6: #002a1b;
+  --reihe-7: #18362a;
+  --kreuz-7: #0b2f22;
+  --kern-7: #002f1f;
+  --reihe-8: #1b3b2e;
+  --kreuz-8: #0c3425;
+  --kern-8: #003322;
 }
 
 /* Raster (Kern K-005, statt grid-cols-[repeat(…)]): Karten ab 340 px, Kacheln ab 260 px, je so viele Spalten wie passen */
@@ -657,12 +661,12 @@ html {
 }
 
 /*
- * Fliesenleiste: eine Reihe glasierter Achtsterne als farbiger Abschluss oben an Dialogen (28 px). Kobalt, helles Türkis,
- * Papier als Fuge, Gold (#19479a, #5fcbd6, #f7fbfb, #d7ae58; Daten-URI kennt keine CSS-Variablen). Nie hinter Text.
+ * Fliesenleiste: eine Reihe glasierter Achtsterne als farbiger Abschluss oben an Dialogen (28 px). Zypresse, Minze,
+ * Papier als Fuge, Gold (#1b5440, #a5c9b8, #f8fbf9, #d7ae58; Daten-URI kennt keine CSS-Variablen). Nie hinter Text.
  */
 @utility fliesenleiste {
-  background: var(--color-kobalt)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath fill='%2319479a' d='M0 0H28V28H0Z'/%3E%3Cpath fill='%235fcbd6' stroke='%23f7fbfb' stroke-width='1.4' d='M14.00 1.00L17.81 4.81L23.19 4.81L23.19 10.19L27.00 14.00L23.19 17.81L23.19 23.19L17.81 23.19L14.00 27.00L10.19 23.19L4.81 23.19L4.81 17.81L1.00 14.00L4.81 10.19L4.81 4.81L10.19 4.81Z'/%3E%3Cpath fill='%23d7ae58' d='M14.00 8.60L15.58 10.18L17.82 10.18L17.82 12.42L19.40 14.00L17.82 15.58L17.82 17.82L15.58 17.82L14.00 19.40L12.42 17.82L10.18 17.82L10.18 15.58L8.60 14.00L10.18 12.42L10.18 10.18L12.42 10.18Z'/%3E%3C/svg%3E")
+  background: var(--color-zypresse)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath fill='%231b5440' d='M0 0H28V28H0Z'/%3E%3Cpath fill='%23a5c9b8' stroke='%23f8fbf9' stroke-width='1.4' d='M14.00 1.00L17.81 4.81L23.19 4.81L23.19 10.19L27.00 14.00L23.19 17.81L23.19 23.19L17.81 23.19L14.00 27.00L10.19 23.19L4.81 23.19L4.81 17.81L1.00 14.00L4.81 10.19L4.81 4.81L10.19 4.81Z'/%3E%3Cpath fill='%23d7ae58' d='M14.00 8.60L15.58 10.18L17.82 10.18L17.82 12.42L19.40 14.00L17.82 15.58L17.82 17.82L15.58 17.82L14.00 19.40L12.42 17.82L10.18 17.82L10.18 15.58L8.60 14.00L10.18 12.42L10.18 10.18L12.42 10.18Z'/%3E%3C/svg%3E")
     center / 28px 28px repeat-x;
 }
 
@@ -892,13 +896,13 @@ main:has(> [data-weiter='moschee']) + footer {
   --vor-fuss: var(--color-gruen-950);
 }
 main:has(> [data-weiter='islam']) + footer {
-  --vor-fuss: var(--color-kobalt);
+  --vor-fuss: var(--color-zypresse);
 }
 main:has(> [data-weiter='bildung']) + footer {
-  --vor-fuss: var(--color-tuerkis);
+  --vor-fuss: var(--color-salbei);
 }
 main:has(> [data-weiter='organisationen']) + footer {
-  --vor-fuss: var(--color-koralle);
+  --vor-fuss: var(--color-gruen-800);
 }
 /* Endet eine Seite mit einem dunklen Abschnitt, wächst dessen Farbe in den Fuß statt des Papiers */
 main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer {
@@ -1861,6 +1865,8 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
   }
   main
     :is(
+      [class~='bg-zypresse'],
+      [class~='bg-salbei'],
       [class~='bg-kobalt'],
       [class~='bg-tuerkis'],
       [class~='bg-koralle'],
@@ -1871,11 +1877,14 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     background: none;
   }
   main
-    :is([class*='text-weiss'], [class*='text-papier'], [class*='text-gruen-'], [class*='text-tuerkis-hell'], [class*='text-licht-']):not(
-      [class~='rounded-pill'],
-      [class~='sternform'],
-      [data-druckbild] *
-    ) {
+    :is(
+      [class*='text-weiss'],
+      [class*='text-papier'],
+      [class*='text-gruen-'],
+      [class*='text-tuerkis-hell'],
+      [class*='text-minze'],
+      [class*='text-licht-']
+    ):not([class~='rounded-pill'], [class~='sternform'], [data-druckbild] *) {
     color: var(--color-tinte);
   }
   /* Schmuck kostet nur Tinte: Himmel, Gitter und Verläufe entfallen; Fliesen mit Zahl und Druckbilder (`data-druckbild`) bleiben */

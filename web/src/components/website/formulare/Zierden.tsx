@@ -23,7 +23,7 @@ export function Schultasche() {
       <g transform="rotate(16 214 70)">
         <path d="M202 34L211 14L220 34V120H202Z" className="fill-papier" />
         <path d="M207.5 22L211 14L214.5 22Z" className="fill-tinte" />
-        <path d="M202 34H220V120H202Z" className="fill-tuerkis-hell" />
+        <path d="M202 34H220V120H202Z" className="fill-minze" />
       </g>
       <rect x="44" y="84" width="192" height="150" rx="22" className="fill-koralle" />
       <path d="M44 106C44 94 54 84 66 84H214C226 84 236 94 236 106V146C200 168 80 168 44 146Z" className="fill-gruen-700" />

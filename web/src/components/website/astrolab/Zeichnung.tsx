@@ -91,8 +91,8 @@ export function Platte({
         <circle {...linie(hoehenkreis(-18, breite))} className="fill-kobalt" fillOpacity="0.55" />
         <circle {...linie(hoehenkreis(-12, breite))} className="fill-kobalt" />
         <circle {...linie(hoehenkreis(-6, breite))} className="fill-koralle" />
-        <circle {...linie(tag)} className="fill-tuerkis" />
-        <g clipPath={`url(#${id}-tag)`} className="stroke-tuerkis-hell">
+        <circle {...linie(tag)} className="fill-salbei" />
+        <g clipPath={`url(#${id}-tag)`} className="stroke-minze">
           {Array.from({ length: 11 }, (_, i) => (
             <circle key={i} {...linie(richtungskreis(90 + (i - 5) * 15, breite))} strokeWidth="1.4" strokeOpacity="0.55" />
           ))}

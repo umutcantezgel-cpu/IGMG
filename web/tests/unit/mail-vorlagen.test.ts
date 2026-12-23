@@ -121,7 +121,7 @@ describe('Rahmen gemeinsam', () => {
     expect(html).toMatch(new RegExp(`<h1 data-skip-in-text="true"[^>]*>${BENACHRICHTIGUNG.betreff}</h1>`));
     expect(text).not.toContain(BENACHRICHTIGUNG.betreff);
     const band = /<table[^>]*class="igmg-band"[\s\S]*?<\/table>/.exec(html)?.[0] ?? '';
-    for (const farbe of [MAILFARBE.kobalt, MAILFARBE.gold, MAILFARBE.tuerkis, MAILFARBE.koralle, MAILFARBE.gruen]) {
+    for (const farbe of [MAILFARBE.kobalt, MAILFARBE.gold, MAILFARBE.salbei, MAILFARBE.koralle, MAILFARBE.gruen]) {
       expect(band).toContain(`bgcolor="${farbe}"`);
     }
     // Jede Reihe füllt alle 48 Spalten; die ganze Mail bleibt weit unter der Kürzungsgrenze von Gmail (102 kB)

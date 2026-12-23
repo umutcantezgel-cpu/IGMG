@@ -143,4 +143,4 @@ export default async function MitgliedWerdenSeite() {
 }
 
 const KONTAKT =
-  'inline-flex min-h-12 min-w-0 items-center font-bold wrap-anywhere text-tinte underline decoration-gold decoration-2 underline-offset-6 hover:text-tuerkis';
+  'inline-flex min-h-12 min-w-0 items-center font-bold wrap-anywhere text-tinte underline decoration-gold decoration-2 underline-offset-6 hover:text-gruen-700';

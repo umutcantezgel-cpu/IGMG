@@ -50,15 +50,15 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
         ? { schluessel: 'lernApp', href: `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}`, neu: true }
         : { schluessel: 'kontakt', href: ziel('/kontakt') }),
       platz: 'md:col-span-3 lg:col-span-5 min-h-60 md:min-h-72',
-      glasur: 'bg-tuerkis-hell text-tinte',
+      glasur: 'bg-minze text-tinte',
       gitter: { art: 'feld36', groesse: 230, winkel: 63, klasse: 'text-gruen-800 opacity-25' },
     },
     {
       schluessel: 'elifbe',
       href: ziel('/elifbe'),
       platz: 'md:col-span-3 lg:col-span-5 min-h-60 md:min-h-72',
-      glasur: 'bg-kobalt text-weiss',
-      gitter: { art: 'acht', groesse: 96, winkel: 67.5, klasse: 'text-tuerkis-hell opacity-30' },
+      glasur: 'bg-zypresse text-weiss',
+      gitter: { art: 'acht', groesse: 96, winkel: 67.5, klasse: 'text-minze opacity-30' },
       wort: 'ا ب ت',
     },
     {

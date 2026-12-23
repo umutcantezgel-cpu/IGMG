@@ -215,7 +215,7 @@
     position: absolute;
     inset: auto 0 -4px;
     block-size: 8px;
-    background: var(--color-kobalt);
+    background: var(--color-zypresse);
   }
 }
 @supports (top: anchor(--a top)) {
@@ -260,7 +260,7 @@
     left: anchor(--reiter left);
     right: anchor(--reiter right);
     block-size: 8px;
-    background: var(--color-kobalt);
+    background: var(--color-zypresse);
   }
   .reiter-stern {
     --stern: 1.625rem;

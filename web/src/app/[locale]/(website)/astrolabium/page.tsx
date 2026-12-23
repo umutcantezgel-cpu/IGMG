@@ -29,15 +29,15 @@ const TEILE = [
 ] as const;
 /** arabischer Name je Stern, Bedeutung in den Texten (nach Kunitzsch/Smart über die All Skies Encyclopaedia) */
 const NAMEN = [
-  { id: 'aldebaran', arabisch: 'الدبران', flaeche: 'bg-kobalt' },
+  { id: 'aldebaran', arabisch: 'الدبران', flaeche: 'bg-zypresse' },
   { id: 'wega', arabisch: 'النسر الواقع', flaeche: 'bg-licht-1' },
-  { id: 'atair', arabisch: 'النسر الطائر', flaeche: 'bg-tuerkis' },
+  { id: 'atair', arabisch: 'النسر الطائر', flaeche: 'bg-salbei' },
   { id: 'deneb', arabisch: 'ذنب الدجاجة', flaeche: 'bg-gruen-950' },
   { id: 'rigel', arabisch: 'رجل الجوزاء', flaeche: 'bg-licht-1' },
   { id: 'beteigeuze', arabisch: 'يد الجوزاء', flaeche: 'bg-koralle' },
   { id: 'algol', arabisch: 'رأس الغول', flaeche: 'bg-gruen-950' },
-  { id: 'denebola', arabisch: 'ذنب الأسد', flaeche: 'bg-kobalt' },
-  { id: 'alphard', arabisch: 'الفرد', flaeche: 'bg-tuerkis' },
+  { id: 'denebola', arabisch: 'ذنب الأسد', flaeche: 'bg-zypresse' },
+  { id: 'alphard', arabisch: 'الفرد', flaeche: 'bg-salbei' },
 ] as const;
 const QUELLEN = [
   {

@@ -40,7 +40,7 @@ export default async function RezitationenSeite() {
     );
   const spuren = (z: RezitationZeile) => [
     { titel: t('spalte.audio'), wert: z.mitAudio, farbe: 'stroke-gold' },
-    { titel: t('spalte.verse'), wert: z.mitVerszeiten, farbe: 'stroke-tuerkis' },
+    { titel: t('spalte.verse'), wert: z.mitVerszeiten, farbe: 'stroke-salbei' },
     { titel: t('spalte.woerter'), wert: z.mitWortzeiten, farbe: 'stroke-gruen-950' },
   ];
   const neu = (

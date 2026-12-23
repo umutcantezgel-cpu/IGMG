@@ -145,7 +145,7 @@ async function ladeProgramm(e: AnzeigeEinstellungen['programm']): Promise<Anzeig
       adresse: adresse.replace(/^https?:\/\//, ''),
       pfad: data.flatMap((zeile, y) => zeile.flatMap((voll, x) => (voll ? [`M${x} ${y}h1v1h-1z`] : []))).join(''),
       groesse: size,
-      fliese: kachelzeichnung('telefon', 'tuerkis'),
+      fliese: kachelzeichnung('telefon', 'salbei'),
     };
   }
   return programm;

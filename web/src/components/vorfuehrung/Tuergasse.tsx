@@ -20,13 +20,13 @@ import { VORFUEHRUNG_KONTEN, type VorfuehrungsSchluessel } from '@/lib/vorfuehru
 const TUER: Record<VorfuehrungsSchluessel, { holz: string; Zeichen: LucideIcon }> = {
   admin: { holz: 'gruen-950', Zeichen: ShieldCheck },
   redaktion: { holz: 'koralle', Zeichen: Newspaper },
-  bildung: { holz: 'tuerkis', Zeichen: GraduationCap },
-  vorstand: { holz: 'kobalt', Zeichen: Landmark },
+  bildung: { holz: 'salbei', Zeichen: GraduationCap },
+  vorstand: { holz: 'zypresse', Zeichen: Landmark },
   imam: { holz: 'gruen-700', Zeichen: BookOpenCheck },
   mitglieder: { holz: 'koralle', Zeichen: Users },
-  lehrkraft: { holz: 'kobalt', Zeichen: Presentation },
+  lehrkraft: { holz: 'zypresse', Zeichen: Presentation },
   eltern: { holz: 'gruen-700', Zeichen: House },
-  kind: { holz: 'tuerkis', Zeichen: Smile },
+  kind: { holz: 'salbei', Zeichen: Smile },
 };
 
 const GASSEN = [

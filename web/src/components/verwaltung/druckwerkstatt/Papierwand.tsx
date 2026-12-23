@@ -5,35 +5,35 @@ const f = (name: string) => `var(--color-${name})`;
 /** Brand je Glasur: Grund, zwei Sterne im Wechsel (nie in Papierweiß, sonst verliert die Kante ihre Zacken), Zwischenfeld, Kern */
 type Brand = readonly [grund: string, stern: string, wechsel: string, feld: string, kern: string];
 const BRAND: Record<Glasur, readonly Brand[]> = {
-  kobalt: [
-    ['kobalt', 'tuerkis-hell', 'tuerkis-hell', 'gold', 'koralle'],
-    ['kobalt', 'gold', 'tuerkis-hell', 'papier', 'kobalt'],
-    ['kobalt', 'tuerkis', 'tuerkis', 'gold', 'papier'],
+  zypresse: [
+    ['zypresse', 'minze', 'minze', 'gold', 'kobalt'],
+    ['zypresse', 'gold', 'minze', 'papier', 'zypresse'],
+    ['zypresse', 'salbei', 'salbei', 'gold', 'papier'],
   ],
-  tuerkis: [
-    ['tuerkis', 'kobalt', 'kobalt', 'tuerkis-hell', 'gold'],
-    ['tuerkis', 'tuerkis-hell', 'kobalt', 'gold', 'papier'],
-    ['tuerkis', 'gold', 'gold', 'papier', 'tuerkis'],
+  salbei: [
+    ['salbei', 'zypresse', 'zypresse', 'minze', 'gold'],
+    ['salbei', 'minze', 'papier', 'gold', 'kobalt'],
+    ['salbei', 'gold', 'gold', 'papier', 'salbei'],
   ],
   koralle: [
-    ['koralle', 'gold', 'gold', 'papier', 'kobalt'],
-    ['koralle', 'kobalt', 'gold', 'tuerkis-hell', 'papier'],
-    ['koralle', 'tuerkis-hell', 'tuerkis-hell', 'gold', 'koralle'],
+    ['koralle', 'gold', 'gold', 'papier', 'zypresse'],
+    ['koralle', 'zypresse', 'gold', 'minze', 'papier'],
+    ['koralle', 'minze', 'minze', 'gold', 'koralle'],
   ],
   nacht: [
-    ['gruen-950', 'gold', 'gold', 'tuerkis', 'papier'],
-    ['gruen-950', 'gruen-700', 'gold', 'tuerkis-hell', 'papier'],
-    ['gruen-950', 'tuerkis', 'tuerkis', 'gold', 'gruen-950'],
+    ['gruen-950', 'gold', 'gold', 'salbei', 'papier'],
+    ['gruen-950', 'gruen-700', 'gold', 'minze', 'papier'],
+    ['gruen-950', 'salbei', 'salbei', 'gold', 'gruen-950'],
   ],
   gold: [
-    ['gold', 'kobalt', 'kobalt', 'papier', 'gold'],
-    ['gold', 'koralle', 'kobalt', 'papier', 'gold'],
-    ['gold', 'tuerkis', 'tuerkis', 'papier', 'koralle'],
+    ['gold', 'zypresse', 'zypresse', 'papier', 'gold'],
+    ['gold', 'koralle', 'zypresse', 'papier', 'gold'],
+    ['gold', 'salbei', 'salbei', 'papier', 'koralle'],
   ],
-  himmel: [
-    ['tuerkis-hell', 'kobalt', 'kobalt', 'papier', 'gold'],
-    ['tuerkis-hell', 'tuerkis', 'kobalt', 'gold', 'papier'],
-    ['tuerkis-hell', 'koralle', 'koralle', 'papier', 'gold'],
+  minze: [
+    ['minze', 'zypresse', 'zypresse', 'papier', 'gold'],
+    ['minze', 'salbei', 'zypresse', 'papier', 'kobalt'],
+    ['minze', 'koralle', 'koralle', 'papier', 'gold'],
   ],
 };
 

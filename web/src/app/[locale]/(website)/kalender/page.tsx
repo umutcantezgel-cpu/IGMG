@@ -73,7 +73,7 @@ export default async function KalenderSeite() {
           kennung={t('kennung')}
           titel={t('titel')}
           untertitel={t('untertitel')}
-          kante="var(--color-kobalt)"
+          kante="var(--color-zypresse)"
           kinder={
             <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
               <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
@@ -83,7 +83,7 @@ export default async function KalenderSeite() {
         />
 
         {/* Das Blatt des laufenden Monats: die eine große Fläche der Seite */}
-        <div className="relative isolate -mt-px overflow-clip bg-kobalt text-weiss">
+        <div className="relative isolate -mt-px overflow-clip bg-zypresse text-weiss">
           <Gitter
             art="acht"
             winkel={67.5}
@@ -152,7 +152,7 @@ export default async function KalenderSeite() {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
                 <a
                   href={webcalAdresse(icalPfad)}
-                  className="inline-flex min-h-14 druck items-center gap-2.5 rounded-pill bg-tinte px-7 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
+                  className="inline-flex min-h-14 druck items-center gap-2.5 rounded-pill bg-tinte px-7 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
                 >
                   <CalendarPlus aria-hidden className="size-5" />
                   {t('abo.abonnieren')}
@@ -213,7 +213,7 @@ export default async function KalenderSeite() {
                         ) : null}
                       </>
                     }
-                    fliese={{ kennung: `kalender-${b.schluessel ?? b.id}`, ton: 'kobalt' }}
+                    fliese={{ kennung: `kalender-${b.schluessel ?? b.id}`, ton: 'zypresse' }}
                   />
                 ))}
               </Register>
@@ -256,7 +256,7 @@ export default async function KalenderSeite() {
                   {t('legende.veranstaltung')}
                 </li>
                 <li>
-                  <span aria-hidden="true" className="size-8 shrink-0 bg-kobalt/20 [print-color-adjust:exact]" />
+                  <span aria-hidden="true" className="size-8 shrink-0 bg-zypresse/20 [print-color-adjust:exact]" />
                   {t('legende.ramadan')}
                 </li>
                 <li>

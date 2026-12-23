@@ -75,7 +75,7 @@ export function Weg({ stationen, beschriftung }: { stationen: WegStation[]; besc
             <span
               aria-hidden
               className={cn(
-                'lernweg-station relative grid shrink-0 place-items-center text-tinte transition-colors duration-(--dauer-rueckmeldung) sternform group-hover:bg-tuerkis-hell',
+                'lernweg-station relative grid shrink-0 place-items-center text-tinte transition-colors duration-(--dauer-rueckmeldung) sternform group-hover:bg-minze',
                 letzte ? 'size-16 bg-gold md:size-20 lg:-mt-8 lg:size-40' : 'size-16 bg-papier md:size-20 lg:size-24',
               )}
             >

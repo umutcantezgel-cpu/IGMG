@@ -421,13 +421,13 @@
   background: repeating-linear-gradient(
     to right,
     var(--color-koralle) 0 calc(2 * var(--knoten)),
-    var(--color-kobalt) 0 calc(3 * var(--knoten)),
+    var(--color-zypresse) 0 calc(3 * var(--knoten)),
     var(--color-gold) 0 calc(4 * var(--knoten)),
-    var(--color-kobalt) 0 calc(5 * var(--knoten)),
+    var(--color-zypresse) 0 calc(5 * var(--knoten)),
     var(--color-weiss) 0 calc(6 * var(--knoten)),
-    var(--color-kobalt) 0 calc(7 * var(--knoten)),
+    var(--color-zypresse) 0 calc(7 * var(--knoten)),
     var(--color-gold) 0 calc(8 * var(--knoten)),
-    var(--color-kobalt) 0 calc(9 * var(--knoten))
+    var(--color-zypresse) 0 calc(9 * var(--knoten))
   );
   border-inline-end: var(--knoten) solid var(--color-gold);
 }
@@ -439,7 +439,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--color-tuerkis-hell);
+    background: var(--color-minze);
     mask: var(--muster);
     opacity: 0.42;
   }
@@ -596,7 +596,7 @@
   }
 }
 .glasur-feld-0 {
-  --glasur: var(--color-kobalt);
+  --glasur: var(--color-zypresse);
   --glasur-schrift: var(--color-weiss);
   --stern-aussen: var(--color-gold);
   --stern-innen: var(--color-tuerkis-hell);
@@ -608,7 +608,7 @@
   --stern-innen: var(--color-weiss);
 }
 .glasur-feld-2 {
-  --glasur: var(--color-tuerkis);
+  --glasur: var(--color-salbei);
   --glasur-schrift: var(--color-weiss);
   --stern-aussen: var(--color-weiss);
   --stern-innen: var(--color-gold);
@@ -1513,7 +1513,7 @@ form[data-aufgabe='wahr_falsch'] {
   place-items: center;
   isolation: isolate;
   overflow: clip;
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--tag-gruen-950);
   & > *,
   &::before,
@@ -1531,7 +1531,7 @@ form[data-aufgabe='wahr_falsch'] {
   }
   &::after {
     scale: 0.94;
-    background: var(--color-tuerkis-hell);
+    background: var(--color-minze);
   }
   & svg {
     inline-size: calc(var(--vorgabe) * 0.48);
@@ -1562,7 +1562,7 @@ form[data-aufgabe='wahr_falsch'] {
   gap: 0.25rem 1.25rem;
   overflow: clip;
   padding: 1.25rem;
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
   &::before {
     content: '';
@@ -1586,19 +1586,19 @@ form[data-aufgabe='wahr_falsch'] {
     inline-size: 7.5rem;
     block-size: 7.5rem;
     box-shadow:
-      0 0 0 0.375rem var(--color-kobalt),
+      0 0 0 0.375rem var(--color-zypresse),
       0 0 0 0.5rem var(--color-gold);
   }
   & .spielt {
     position: absolute;
     inset-block-end: 0;
     inset-inline-end: 0;
-    background: var(--color-kobalt);
+    background: var(--color-zypresse);
     padding: 0.125rem 0.75rem;
   }
   & > p {
     grid-column: 1 / -1;
-    background: var(--color-kobalt);
+    background: var(--color-zypresse);
   }
   & > .abschrift {
     grid-column: 2;
@@ -1720,13 +1720,13 @@ form[data-aufgabe='satzbau'] {
     }
   }
   & li:nth-child(4n + 2) .gelegt {
-    background: var(--color-kobalt);
+    background: var(--color-zypresse);
   }
   & li:nth-child(4n + 3) .gelegt {
     background: var(--color-gruen-700);
   }
   & li:nth-child(4n + 4) .gelegt {
-    background: var(--color-tuerkis);
+    background: var(--color-salbei);
   }
 }
 
@@ -1749,7 +1749,7 @@ form[data-aufgabe='satzbau'] {
 .glasur-3,
 .glasur-4 {
   border-color: transparent;
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
 }
 .glasur-1 {
@@ -1757,10 +1757,10 @@ form[data-aufgabe='satzbau'] {
   color: var(--tag-tinte);
 }
 .glasur-2 {
-  background: var(--color-tuerkis);
+  background: var(--color-salbei);
 }
 .glasur-3 {
-  background: var(--color-tuerkis-hell);
+  background: var(--color-minze);
   color: var(--tag-tinte);
 }
 .glasur-4 {
@@ -1850,7 +1850,7 @@ form[data-aufgabe='dialog'] .option {
   }
 }
 .unvan {
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
   border-block-end: 0.25rem solid var(--color-gold);
   padding: 0.75rem 1rem;
@@ -2059,13 +2059,13 @@ form[data-aufgabe='dialog'] .option {
 }
 .perle {
   position: relative;
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
 }
 
 /* Fallfrage: ein Blatt aus der Akte mit Reiter */
 .akte {
-  border-block-start: 0.375rem solid var(--color-kobalt);
+  border-block-start: 0.375rem solid var(--color-zypresse);
   background: var(--background-color-weiss);
   padding: 0 1rem 1rem;
   @media (width >= 48rem) {
@@ -2075,7 +2075,7 @@ form[data-aufgabe='dialog'] .option {
 .akte-reiter {
   align-self: start;
   margin-inline-start: -1rem;
-  background: var(--color-kobalt);
+  background: var(--color-zypresse);
   color: var(--color-weiss);
   padding: 0.25rem 1rem;
   @media (width >= 48rem) {

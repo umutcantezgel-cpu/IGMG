@@ -24,9 +24,9 @@ export type Vorlage = (typeof VORLAGEN)[number];
 
 /** Eine Farbe für alles oder je Stück eine andere */
 export type Farbwahl = Glasur | 'bunt';
-export const BUNT: readonly Glasur[] = ['kobalt', 'koralle', 'tuerkis', 'gold', 'nacht', 'himmel'];
+export const BUNT: readonly Glasur[] = ['zypresse', 'koralle', 'salbei', 'gold', 'nacht', 'minze'];
 /** Farbe des Stücks Nr. `i` */
-export const farbeVon = (wahl: Farbwahl, i: number): Glasur => (wahl === 'bunt' ? (BUNT[i % BUNT.length] ?? 'kobalt') : wahl);
+export const farbeVon = (wahl: Farbwahl, i: number): Glasur => (wahl === 'bunt' ? (BUNT[i % BUNT.length] ?? 'zypresse') : wahl);
 
 export const PFEILE = ['keiner', 'links', 'rechts', 'gerade', 'runter'] as const;
 export type Pfeil = (typeof PFEILE)[number];

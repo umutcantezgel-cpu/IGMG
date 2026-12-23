@@ -33,7 +33,7 @@ export function Blatt({
   const mitte = a.vorlage === 'bogen';
   const grund = mitte ? farbe('papier') : farbe(g.grund);
   const text = mitte ? farbe('tinte') : farbe(g.schrift);
-  const akzent = mitte ? farbe(['gold', 'himmel'].includes(a.glasur) ? 'gruen-700' : g.grund) : farbe(g.akzent);
+  const akzent = mitte ? farbe(['gold', 'minze'].includes(a.glasur) ? 'gruen-700' : g.grund) : farbe(g.akzent);
 
   const kasten = (x: number, y: number, b: number, h: number): CSSProperties => ({
     position: 'absolute',

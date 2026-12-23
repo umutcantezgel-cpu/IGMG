@@ -45,7 +45,7 @@ export async function Jahresblatt({
       <header className="flex flex-col gap-2">
         <div className="flex items-end justify-between">
           <p className="font-display text-[3.25rem] leading-none font-extrabold">
-            {t('titel')} <span className="zeit text-kobalt">{jahre}</span>
+            {t('titel')} <span className="zeit text-gruen-700">{jahre}</span>
           </p>
           <p className="text-18 font-bold">
             {t('hijriSpanne', { monate: jahrVon === jahrBis ? `${jahrVon}` : `${jahrVon} – ${jahrBis}` })}
@@ -80,7 +80,7 @@ export async function Jahresblatt({
                       key={tag.datum}
                       className={klassen(
                         'relative isolate flex h-6 items-center justify-center tabular-nums',
-                        tag.hijri.monat === 9 && 'bg-kobalt/12',
+                        tag.hijri.monat === 9 && 'bg-zypresse/12',
                         besondere.length > 0 && 'font-bold',
                         besondere.length > 0 && !vorlaeufig && 'text-papier',
                       )}

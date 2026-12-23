@@ -7,8 +7,8 @@ export type Anlass = (typeof ANLAESSE)[number];
 
 /** Glasur und Wort im Stern je Anlass; die Wörter sind gewöhnliche Wörter („Koran“, „Hatim“, „gut gemacht“), kein Vers. */
 const BILD: Record<Anlass, { flaeche: string; ton: FliesenTon; wort: string; mass: string }> = {
-  elifbe: { flaeche: 'bg-tuerkis', ton: 'tuerkis', wort: 'ا ب ت', mass: 'text-[length:6cqi]' },
-  koran: { flaeche: 'bg-kobalt', ton: 'kobalt', wort: 'قرآن', mass: 'text-[length:8cqi]' },
+  elifbe: { flaeche: 'bg-salbei', ton: 'salbei', wort: 'ا ب ت', mass: 'text-[length:6cqi]' },
+  koran: { flaeche: 'bg-zypresse', ton: 'zypresse', wort: 'قرآن', mass: 'text-[length:8cqi]' },
   hatim: { flaeche: 'bg-gruen-950', ton: 'nacht', wort: 'ختم', mass: 'text-[length:9cqi]' },
   eigen: { flaeche: 'bg-koralle', ton: 'koralle', wort: 'أحسنت', mass: 'text-[length:6.5cqi]' },
 };

@@ -48,7 +48,7 @@ const wochentag = (iso: string, sprache: AnzeigeSprache, weekday: 'short' | 'lon
 const mass = (n: number, weiteres?: CSSProperties) => ({ '--gr': n.toFixed(1), ...weiteres }) as CSSProperties;
 
 /** Glasur je Farbfamilie: Eine Gruppe erkennt man am Bildschirm an derselben Farbe wie im Kalender der Website. */
-const GRUND: Record<TerminTon, string> = { gruen: 'gruen', kt: 'kt', gt: 'gt', kgt: 'kgt', bunt: 'kobalt' };
+const GRUND: Record<TerminTon, string> = { gruen: 'gruen', kt: 'kt', gt: 'gt', kgt: 'kgt', bunt: 'zypresse' };
 
 /** Fertige Zeichnung vom Server; aus Kennungen gerechnet, ohne Text von außen (`lib/anzeige/kachelzeichnung.ts`) */
 const Zeichnung = ({ svg, className }: { svg: string | undefined; className: string }) =>
@@ -70,7 +70,7 @@ export function FolienAnsicht({ folie, sprache, texte }: { folie: Folie; sprache
       return <TagPlakat tag={folie.tag} abstand={folie.abstand} netz={folie.fliese} sprache={sprache} texte={texte} />;
     case 'code':
       return (
-        <article className="az-plakat az-tuerkis az-mit-tafel">
+        <article className="az-plakat az-salbei az-mit-tafel">
           <div className="az-text">
             <p className="az-titel" style={mass(titelGroesse(texte.codeTitel, 320, [108, 98, 88, 76, 64], 590))}>
               {texte.codeTitel}
@@ -281,7 +281,7 @@ function TagPlakat({
     : '';
   const wort = abstand === 0 ? texte.heute : abstand === 1 ? texte.tagMorgen : null;
   return (
-    <article className="az-plakat az-kobalt az-tag">
+    <article className="az-plakat az-zypresse az-tag">
       {abstand > WAND ? <Zeichnung svg={netz} className="az-netz" /> : null}
       <div className="az-text">
         <div className="az-kopf">

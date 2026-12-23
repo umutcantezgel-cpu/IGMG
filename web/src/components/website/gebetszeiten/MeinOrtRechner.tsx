@@ -328,7 +328,7 @@ export function MeinOrtRechner({
                 {GEBETE.map((g) => {
                   const ist = ergebnis.naechstes === g;
                   return (
-                    <tr key={g} className={klassen('border-b-2 border-tinte', ist && 'bg-kobalt text-weiss')}>
+                    <tr key={g} className={klassen('border-b-2 border-tinte', ist && 'bg-zypresse text-weiss')}>
                       <th scope="row" className={`${ZELLE} py-3 text-start text-18 font-bold md:text-20`}>
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           {texte.namen[g]}
@@ -368,7 +368,7 @@ export function MeinOrtRechner({
             <p className="max-w-text text-18 leading-normal text-tinte-2">{texte.hinweisBerechnet}</p>
           </div>
 
-          <div className="flex flex-col items-center gap-5 self-start rounded-lg bg-kobalt p-6 text-weiss md:p-8">
+          <div className="flex flex-col items-center gap-5 self-start rounded-lg bg-zypresse p-6 text-weiss md:p-8">
             <h3 className="self-start text-24 font-bold text-weiss md:text-30">{texte.qiblaTitel}</h3>
             <QiblaZifferblatt
               klein

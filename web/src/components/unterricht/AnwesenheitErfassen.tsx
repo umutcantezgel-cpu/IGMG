@@ -70,7 +70,7 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
           </p>
         </div>
         {/* Ein Stern je Kind: Wer da ist, leuchtet gold */}
-        <div aria-hidden className="flex flex-wrap content-center gap-3 bg-kobalt p-5 md:p-7">
+        <div aria-hidden className="flex flex-wrap content-center gap-3 bg-zypresse p-5 md:p-7">
           {zeilen.map((z) => {
             const s = stand[z.lernendeId];
             return (
@@ -78,7 +78,7 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
                 key={z.lernendeId}
                 className={klassen(
                   'size-12 transition duration-(--dauer-wechsel) ease-eintritt sternform md:size-16',
-                  s === 'anwesend' ? 'bg-gold' : s === 'verspaetet' ? 'bg-tuerkis-hell' : 'scale-50 bg-weiss/40',
+                  s === 'anwesend' ? 'bg-gold' : s === 'verspaetet' ? 'bg-minze' : 'scale-50 bg-weiss/40',
                 )}
               />
             );

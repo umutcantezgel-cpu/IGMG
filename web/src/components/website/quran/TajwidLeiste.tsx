@@ -180,7 +180,7 @@ export default function TajwidLeiste({
         <span aria-hidden className="blatt-griff -mb-4" />
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-18 font-bold text-kobalt">{l.kennung}</span>
+            <span className="text-18 font-bold text-gruen-700">{l.kennung}</span>
             <h2 id={titelId} lang={lang} className="text-30">
               {name || '…'}
             </h2>

@@ -141,12 +141,12 @@ export async function Spendenstein({ children }: { children?: ReactNode }) {
   );
   return (
     <div className="stein overflow-clip text-weiss">
-      <div className="bg-tuerkis">
+      <div className="bg-salbei">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-8 md:px-8 lg:gap-x-16">
           <div className="flex flex-col items-start justify-center gap-6 py-abschnitt">{children ?? satz}</div>
           {/* Nische im Hof; der Fuß des Steins steht schon auf dem Boden */}
           <div className="stein-nische relative z-10 mx-auto w-full max-w-md self-end md:mt-20 lg:mt-24 wand:max-w-xl">
-            <span aria-hidden className="absolute inset-x-0 top-0 bottom-0 bg-tuerkis-hell tor-kiel" />
+            <span aria-hidden className="absolute inset-x-0 top-0 bottom-0 bg-minze tor-kiel" />
             <div className="relative mx-auto -mb-16 w-7/12 pt-28 lg:-mb-20 lg:pt-36">
               <Stein />
             </div>

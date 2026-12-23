@@ -225,7 +225,7 @@
   block-size: 100%;
 }
 .az-plakat {
-  --grund: var(--color-kobalt);
+  --grund: var(--color-zypresse);
   --schrift: var(--color-weiss);
   --akzent: var(--color-gold);
   position: relative;
@@ -243,8 +243,8 @@
 .az-nacht {
   --grund: var(--color-gruen-950);
 }
-.az-tuerkis {
-  --grund: var(--color-tuerkis);
+.az-salbei {
+  --grund: var(--color-salbei);
   --akzent: var(--color-lampe);
 }
 .az-koralle {
@@ -512,12 +512,12 @@
 
 /* Schrifttafel für Koranvers und Hadith: Muster nur im Rahmen, das Papier bleibt leer */
 .az-tafel {
-  --grund: var(--color-kobalt);
+  --grund: var(--color-zypresse);
   &::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--color-tuerkis);
+    background: var(--color-salbei);
     mask: var(--stern) calc(var(--k) / 2) 0 / calc(var(--k) / 2) calc(var(--k) / 2);
   }
 }

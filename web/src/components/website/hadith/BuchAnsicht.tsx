@@ -95,7 +95,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
           {/* Bis lg: Umfang, Nummern und der Weg weiter gleich unter dem Kopf (die Spalte folgt erst nach der Liste) */}
           {hadithe.length ? (
             <div className="flex flex-col gap-4 lg:hidden">
-              <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-2 rounded-md bg-kobalt py-1 ps-4 pe-1 text-weiss">
+              <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-2 rounded-md bg-zypresse py-1 ps-4 pe-1 text-weiss">
                 <p className="text-18">
                   <span className="font-bold">{th('bukhari.anzahl', { anzahl: b.anzahl })}</span>
                   <span aria-hidden>{' · '}</span>
@@ -106,7 +106,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
                 {weiter ? (
                   <Link
                     href={weiter.href}
-                    className="ms-auto inline-flex min-h-12 druck items-center gap-2 rounded-pill px-3 text-18 font-bold whitespace-nowrap text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-kobalt"
+                    className="ms-auto inline-flex min-h-12 druck items-center gap-2 rounded-pill px-3 text-18 font-bold whitespace-nowrap text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-gruen-700"
                   >
                     {weiter.text}
                     <ArrowRight aria-hidden className="size-5" />
@@ -128,7 +128,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
             <Link
               href={buchTeilZiel(b.nr, teil + 1)}
               rel="next"
-              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-pill bg-kobalt px-7 py-3 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-pill bg-zypresse px-7 py-3 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
             >
               {t('weiter', { teil: teil + 1 })}
               <ArrowRight aria-hidden className="size-5" />
@@ -187,7 +187,7 @@ function Sprungleiste({
             <a
               href={`#${a.anker}`}
               aria-label={linkText(a)}
-              className="inline-flex min-h-12 w-full druck items-center justify-center rounded-pill bg-sand px-1 text-16 font-bold whitespace-nowrap text-tinte tabular-nums no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
+              className="inline-flex min-h-12 w-full druck items-center justify-center rounded-pill bg-sand px-1 text-16 font-bold whitespace-nowrap text-tinte tabular-nums no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
             >
               {a.von}–{a.bis}
             </a>

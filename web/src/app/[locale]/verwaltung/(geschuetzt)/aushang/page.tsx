@@ -13,7 +13,7 @@ import { ladeVeranstaltungFuerVerwaltung, ladeVerwaltungsListe } from '@/server/
 const LEER: Angaben = {
   format: 'aushang',
   vorlage: 'kante',
-  glasur: 'kobalt',
+  glasur: 'zypresse',
   sprache: 'de',
   kennung: 'igmg-wetzlar',
   datum: '',
@@ -25,7 +25,7 @@ const LEER: Angaben = {
   ort: '',
   zusatz: '',
 };
-const GLASUR_JE_ORGANISATION: Record<string, Glasur> = { gt: 'tuerkis', kgt: 'koralle', kt: 'nacht', at: 'nacht' };
+const GLASUR_JE_ORGANISATION: Record<string, Glasur> = { gt: 'salbei', kgt: 'koralle', kt: 'nacht', at: 'nacht' };
 
 /**
  * Verwaltung › Aushänge & Bilder (ADR 0055): Aus einem Termin wird ein A4-Aushang, ein Beitrag oder ein Story-Bild in der
@@ -67,7 +67,7 @@ export default async function AushangSeite({ searchParams }: PageProps<'/[locale
       ...LEER,
       ...jeSprache.de,
       kennung: z.slug,
-      glasur: GLASUR_JE_ORGANISATION[z.organisation ?? ''] ?? 'kobalt',
+      glasur: GLASUR_JE_ORGANISATION[z.organisation ?? ''] ?? 'zypresse',
       datum: woechentlich ? '' : datum,
       pfad: `/veranstaltungen/${z.slug}`,
     };

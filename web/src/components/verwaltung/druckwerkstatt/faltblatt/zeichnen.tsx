@@ -131,7 +131,7 @@ export function Holz({
       art="tuer72"
       breite={groesse}
       grund="gruen-800"
-      farben={['koralle', 'tuerkis', 'gruen-700']}
+      farben={['koralle', 'salbei', 'gruen-700']}
       linien={[
         ['gruen-950', nut * 0.9],
         ['gold', nut * 0.45],

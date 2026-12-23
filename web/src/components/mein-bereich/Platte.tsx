@@ -9,11 +9,11 @@ import { cn } from '@/lib/utils';
 
 /** Glasur und Muster der Platten, der Reihe nach */
 export const PLATTEN: { glasur: string; gitter: { art: OrnamentArt; groesse: number; winkel: number; klasse: string } }[] = [
-  { glasur: 'bg-kobalt text-weiss', gitter: { art: 'acht', groesse: 180, winkel: 67.5, klasse: 'text-tuerkis-hell opacity-35' } },
+  { glasur: 'bg-zypresse text-weiss', gitter: { art: 'acht', groesse: 180, winkel: 67.5, klasse: 'text-minze opacity-35' } },
   { glasur: 'bg-gruen-950 text-weiss', gitter: { art: 'acht', groesse: 131, winkel: 67.5, klasse: 'text-gold opacity-40' } },
   { glasur: 'bg-gold text-tinte', gitter: { art: 'feld36', groesse: 230, winkel: 63, klasse: 'text-gold-tief opacity-40' } },
-  { glasur: 'bg-tuerkis text-weiss', gitter: { art: 'quadrat10', groesse: 240, winkel: 54, klasse: 'text-weiss opacity-30' } },
-  { glasur: 'bg-tuerkis-hell text-tinte', gitter: { art: 'zwoelf3', groesse: 170, winkel: 67.5, klasse: 'text-gruen-800 opacity-25' } },
+  { glasur: 'bg-salbei text-weiss', gitter: { art: 'quadrat10', groesse: 240, winkel: 54, klasse: 'text-weiss opacity-30' } },
+  { glasur: 'bg-minze text-tinte', gitter: { art: 'zwoelf3', groesse: 170, winkel: 67.5, klasse: 'text-gruen-800 opacity-25' } },
   { glasur: 'bg-koralle text-weiss', gitter: { art: 'acht', groesse: 151, winkel: 67.5, klasse: 'text-gold opacity-40' } },
 ];
 

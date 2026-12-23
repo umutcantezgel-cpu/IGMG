@@ -109,7 +109,7 @@ export default async function HadschUmraSeite() {
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className="flex min-h-14 items-center gap-5 border-t-2 border-tinte py-2.5 font-display text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss md:text-24"
+                    className="flex min-h-14 items-center gap-5 border-t-2 border-tinte py-2.5 font-display text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:text-24"
                   >
                     <span aria-hidden className="w-10 shrink-0 text-center zeit text-30 md:text-36">
                       {i + 1}
@@ -179,7 +179,7 @@ export default async function HadschUmraSeite() {
                     key={i}
                     className="group relative grid gap-x-10 gap-y-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss max-md:grid-rows-[auto_1fr] max-md:bg-weiss max-md:p-5 max-md:pb-3 md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)] md:border-t-2 md:py-7"
                   >
-                    <span className="text-20 font-bold text-kobalt md:pt-1.5">{t(`arten.${p.art}`)}</span>
+                    <span className="text-20 font-bold text-gruen-700 md:pt-1.5">{t(`arten.${p.art}`)}</span>
                     <div className="flex min-w-0 flex-col gap-2">
                       <h3 lang={titel.lang} className="text-24 leading-tight font-bold text-balance md:text-36">
                         {titel.text}
@@ -207,7 +207,7 @@ export default async function HadschUmraSeite() {
       ) : null}
 
       {/* Die eine große Fläche der Seite: die Abflugtafel in Kobalt */}
-      <div className="bg-kobalt text-weiss">
+      <div className="bg-zypresse text-weiss">
         <Schritt id="hu-abfluege" nr={nr('hu-abfluege')} titel={t('abfluege.titel')} text={t('abfluege.text')} ton="dunkel">
           <Abfluege abfluege={inhalt.abfluege} heute={heute.datum} sprache={sprache} />
         </Schritt>
@@ -228,11 +228,11 @@ export default async function HadschUmraSeite() {
                 ziel={inhalt.anmeldung.stelle}
                 sprache={sprache}
                 text={t('anmeldung.stelle')}
-                className="min-h-14 druck rounded-pill bg-kobalt px-7 py-3 text-20 leading-tight text-weiss no-underline outline-kobalt hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-4 max-md:text-18"
+                className="min-h-14 druck rounded-pill bg-zypresse px-7 py-3 text-20 leading-tight text-weiss no-underline outline-kobalt hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-4 max-md:text-18"
               />
             ) : null}
           </div>
-          <div className="relative isolate flex flex-col gap-4 overflow-clip rounded-lg bg-tuerkis p-6 text-20 text-weiss md:p-10">
+          <div className="relative isolate flex flex-col gap-4 overflow-clip rounded-lg bg-salbei p-6 text-20 text-weiss md:p-10">
             <Gitter
               art="acht"
               groesse={130}
@@ -346,7 +346,7 @@ function Schritt({
         className={cn(
           // Telefon: die Ziffer steht rechts neben der Frage statt in einer eigenen Zeile
           'zeit text-anzeige-96 leading-none max-md:absolute max-md:right-4 max-md:-mt-3 max-md:py-abschnitt lg:sticky lg:top-8 lg:text-anzeige-144',
-          ton === 'dunkel' ? 'text-gold' : 'text-kobalt',
+          ton === 'dunkel' ? 'text-gold' : 'text-gruen-700',
         )}
       >
         {nr}

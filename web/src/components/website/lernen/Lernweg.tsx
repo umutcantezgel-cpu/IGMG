@@ -82,7 +82,7 @@ export function Lernweg({ titel, stationen }: { titel: string; stationen: readon
                 <Link
                   href={s.ziel}
                   aria-label={`${s.linkText}: ${s.titel}`}
-                  className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-kobalt no-underline underline-offset-6 group-hover:underline after:absolute after:inset-0 hover:text-kobalt focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-0.25rem]"
+                  className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-700 no-underline underline-offset-6 group-hover:underline after:absolute after:inset-0 hover:text-gruen-700 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-0.25rem]"
                 >
                   {s.linkText}
                   <ArrowRight aria-hidden className="size-6" />

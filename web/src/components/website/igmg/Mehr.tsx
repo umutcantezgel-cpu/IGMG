@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils';
 
 /** Jedes Fach hat seine Glasur; ab `lg` gehen die vier Felder zu einer Wand auf. */
 const FLAECHE: Record<Fach, string> = {
-  verband: 'bg-kobalt text-weiss [--linie:var(--color-gold)] lg:row-span-2',
-  alltag: 'bg-tuerkis text-weiss [--linie:var(--color-gold)]',
+  verband: 'bg-zypresse text-weiss [--linie:var(--color-gold)] lg:row-span-2',
+  alltag: 'bg-salbei text-weiss [--linie:var(--color-gold)]',
   dabei: 'bg-gold text-gruen-950 [--linie:var(--color-gruen-950)]',
   lesen: 'bg-gruen-950 text-weiss [--linie:var(--color-gold)] lg:col-span-2',
 };

@@ -29,7 +29,7 @@ export function ElifbeBild({ className }: { className?: string }) {
         x2={breite + rand}
         y1={0}
         y2={0}
-        className="stroke-tuerkis-hell"
+        className="stroke-minze"
         strokeWidth={5}
         strokeDasharray="22 18"
         strokeLinecap="round"
@@ -81,7 +81,7 @@ function Zeichen({ b, x, start, dauer }: { b: Buchstabe; x: number; start: numbe
         y={b.slug === 'elif' ? y1 + 60 : y1 - 70}
         textAnchor={b.slug === 'elif' ? 'end' : 'middle'}
         fontSize={92}
-        className="fill-tuerkis-hell font-display font-bold"
+        className="fill-minze font-display font-bold"
       >
         {b.elifbe}
       </text>

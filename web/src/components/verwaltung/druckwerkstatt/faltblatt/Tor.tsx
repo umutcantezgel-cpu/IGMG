@@ -7,12 +7,12 @@ export const TOR = { b: 480, h: 760, stufe: 44 } as const;
 const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
 const TUER = { x: 142, y: 444, b: 196, h: 276 } as const;
 const REIHEN = [
-  { n: 8, y: 372, glasur: 'tuerkis' },
+  { n: 8, y: 372, glasur: 'salbei' },
   { n: 7, y: 334, glasur: 'papier' },
-  { n: 6, y: 296, glasur: 'kobalt' },
-  { n: 5, y: 256, glasur: 'tuerkis-hell' },
+  { n: 6, y: 296, glasur: 'zypresse' },
+  { n: 5, y: 256, glasur: 'minze' },
   { n: 4, y: 214, glasur: 'gold' },
-  { n: 3, y: 168, glasur: 'kobalt' },
+  { n: 3, y: 168, glasur: 'zypresse' },
 ] as const;
 const FLUEGEL = TUER.b / 2;
 
@@ -97,8 +97,8 @@ export const Tor = memo(function Tor({ id, offen = false }: { id: string; offen?
         feld={[20, 44, 440, 676]}
         loch={[62, 86, 356, 640]}
         mitte={[40, 64]}
-        grund="kobalt"
-        farben={['tuerkis-hell', 'koralle']}
+        grund="zypresse"
+        farben={['minze', 'koralle']}
         linien={[['weiss', 1.8]]}
       />
       <path d="M60 84H420V720H60Z" fill={fuge} />
@@ -108,7 +108,7 @@ export const Tor = memo(function Tor({ id, offen = false }: { id: string; offen?
       {[106, 374].map((x) => (
         <g key={x} transform={`translate(${x} 130)`}>
           <path d={stern(8, 27, 19)} fill={fuge} />
-          <path d={stern(8, 14, 9.6)} fill={f('kobalt')} />
+          <path d={stern(8, 14, 9.6)} fill={f('zypresse')} />
         </g>
       ))}
 
@@ -139,8 +139,8 @@ export const Tor = memo(function Tor({ id, offen = false }: { id: string; offen?
           feld={[NISCHE.x, 424, NISCHE.b, 300]}
           loch={[150, 470, 180, 260]}
           mitte={[240, 450]}
-          grund="tuerkis"
-          farben={['tuerkis-hell', 'gold']}
+          grund="salbei"
+          farben={['minze', 'gold']}
           linien={[['weiss', 2]]}
         />
         <path d={`M${NISCHE.x} 420h${NISCHE.b}v6h${-NISCHE.b}Z`} fill={fuge} />
@@ -174,7 +174,7 @@ export const Tor = memo(function Tor({ id, offen = false }: { id: string; offen?
       {/* Säulchen am Rand der Nische */}
       {[72, 408].map((x) => (
         <g key={x} transform={`translate(${x} 0)`}>
-          <path d="M-7 300H7V704H-7Z" fill={f('tuerkis')} />
+          <path d="M-7 300H7V704H-7Z" fill={f('salbei')} />
           <path d="M-11 284H11L7 304H-7ZM-7 700H7L11 720H-11Z" fill={fuge} />
         </g>
       ))}

@@ -35,8 +35,8 @@ const FEHLER = [
 const SCHLUESSELFELD = {
   gemeinde: 'has-checked:bg-gruen-700 has-checked:text-weiss',
   eltern: 'has-checked:bg-koralle has-checked:text-weiss',
-  lehrkraft: 'has-checked:bg-kobalt has-checked:text-weiss',
-  schueler: 'has-checked:bg-tuerkis has-checked:text-weiss',
+  lehrkraft: 'has-checked:bg-zypresse has-checked:text-weiss',
+  schueler: 'has-checked:bg-salbei has-checked:text-weiss',
 } as const satisfies Record<(typeof GEMEINDE_ROLLEN)[number], string>;
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 

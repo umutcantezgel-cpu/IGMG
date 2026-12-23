@@ -6,7 +6,9 @@ const G = {
   tiefgruen: 'var(--color-gruen-950)',
   gruen: 'var(--color-gruen-700)',
   mint: 'var(--color-gruen-100)',
-  tuerkis: 'var(--color-tuerkis)',
+  zypresse: 'var(--color-zypresse)',
+  salbei: 'var(--color-salbei)',
+  minze: 'var(--color-minze)',
   himmel: 'var(--color-tuerkis-hell)',
   kobalt: 'var(--color-kobalt)',
   koralle: 'var(--color-koralle)',
@@ -22,34 +24,34 @@ const TOENE = {
   gruen: [
     [G.gruen, G.tiefgruen, G.himmel, G.gold],
     [G.tiefgruen, G.gruen, G.gold, G.glasur],
-    [G.mint, G.gruen, G.tuerkis, G.gold],
+    [G.mint, G.gruen, G.salbei, G.gold],
   ],
-  tuerkis: [
-    [G.tuerkis, G.kobalt, G.himmel, G.gold],
-    [G.himmel, G.tuerkis, G.kobalt, G.glasur],
-    [G.kobalt, G.tuerkis, G.himmel, G.glasur],
+  salbei: [
+    [G.salbei, G.zypresse, G.minze, G.gold],
+    [G.minze, G.salbei, G.kobalt, G.glasur],
+    [G.zypresse, G.salbei, G.minze, G.glasur],
   ],
-  kobalt: [
-    [G.kobalt, G.himmel, G.glasur, G.koralle],
-    [G.himmel, G.kobalt, G.glasur, G.koralle],
-    [G.kobalt, G.tuerkis, G.gold, G.glasur],
+  zypresse: [
+    [G.zypresse, G.minze, G.glasur, G.kobalt],
+    [G.minze, G.zypresse, G.glasur, G.gold],
+    [G.zypresse, G.salbei, G.gold, G.himmel],
   ],
   koralle: [
-    [G.koralle, G.gold, G.glasur, G.kobalt],
-    [G.gold, G.koralle, G.glasur, G.kobalt],
-    [G.kobalt, G.koralle, G.himmel, G.glasur],
+    [G.koralle, G.gold, G.glasur, G.tiefgruen],
+    [G.gold, G.koralle, G.glasur, G.zypresse],
+    [G.zypresse, G.koralle, G.minze, G.glasur],
   ],
   nacht: [
-    [G.tiefgruen, G.gold, G.tuerkis, G.glasur],
-    [G.kobalt, G.gold, G.himmel, G.glasur],
+    [G.tiefgruen, G.gold, G.salbei, G.glasur],
+    [G.tiefgruen, G.salbei, G.gold, G.himmel],
   ],
   kt: [
     ['var(--color-org-kt)', G.himmel, G.gold, G.glasur],
-    ['var(--color-org-kt-toenung)', 'var(--color-org-kt)', G.tuerkis, G.gold],
+    ['var(--color-org-kt-toenung)', 'var(--color-org-kt)', G.salbei, G.gold],
   ],
   kgt: [
     ['var(--color-org-kgt)', G.gold, G.glasur, G.himmel],
-    ['var(--color-org-kgt-toenung)', 'var(--color-org-kgt)', G.gold, G.tuerkis],
+    ['var(--color-org-kgt-toenung)', 'var(--color-org-kgt)', G.gold, G.salbei],
   ],
   gt: [
     ['var(--color-org-gt-text)', G.himmel, G.gold, G.glasur],
@@ -68,7 +70,7 @@ const ARTEN = [
   'zwoelf3',
   'zwoelf34',
 ] as const satisfies readonly OrnamentArt[];
-const FREI = ['gruen', 'tuerkis', 'kobalt', 'koralle', 'nacht'] as const;
+const FREI = ['gruen', 'salbei', 'zypresse', 'koralle', 'nacht'] as const;
 /** Blickpunkt: Hier liegt immer die Mitte eines Hauptsterns (Anteil der Bildfläche). */
 const BLICK = [
   [0.5, 0.5],

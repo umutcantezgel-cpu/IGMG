@@ -21,7 +21,7 @@ export function Unwan({ id, className }: { id: string; className?: string }) {
           <path d={k.linien} fill="none" strokeWidth={1.6} strokeLinejoin="round" className="stroke-papier" />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" className="fill-kobalt" />
+      <rect width="100%" height="100%" className="fill-zypresse" />
       <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   );

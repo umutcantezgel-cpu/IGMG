@@ -167,7 +167,7 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
             {f(texte.ziel.stand, { summe: z.summe, ziel: z.ziel })}
           </p>
           <div aria-hidden className="kettfaden h-10">
-            <div className="webband h-full bg-kobalt text-gold" style={{ inlineSize: `${Math.min(1, z.anteil) * 100}%` }} />
+            <div className="webband h-full bg-zypresse text-gold" style={{ inlineSize: `${Math.min(1, z.anteil) * 100}%` }} />
           </div>
           {z.erreicht ? <p className="text-18 font-bold">{texte.ziel.erreicht}</p> : null}
         </>

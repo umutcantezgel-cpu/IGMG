@@ -17,12 +17,12 @@ export type Vorlage = (typeof VORLAGEN)[number];
 
 /** Glasuren der Textfläche mit passender Fliesenfamilie; Schrift ≥ 4,5 : 1, Akzent nur groß */
 export const GLASUREN = {
-  kobalt: { grund: 'kobalt', schrift: 'weiss', akzent: 'gold', fliese: 'kobalt' },
-  tuerkis: { grund: 'tuerkis', schrift: 'weiss', akzent: 'gruen-100', fliese: 'tuerkis' },
+  zypresse: { grund: 'zypresse', schrift: 'weiss', akzent: 'gold', fliese: 'zypresse' },
+  salbei: { grund: 'salbei', schrift: 'weiss', akzent: 'gruen-100', fliese: 'salbei' },
   koralle: { grund: 'koralle', schrift: 'weiss', akzent: 'papier', fliese: 'koralle' },
   nacht: { grund: 'gruen-950', schrift: 'weiss', akzent: 'gold', fliese: 'nacht' },
   gold: { grund: 'gold', schrift: 'tinte', akzent: 'tinte', fliese: 'koralle' },
-  himmel: { grund: 'tuerkis-hell', schrift: 'tinte', akzent: 'tinte', fliese: 'tuerkis' },
+  minze: { grund: 'minze', schrift: 'tinte', akzent: 'tinte', fliese: 'salbei' },
 } as const;
 export type Glasur = keyof typeof GLASUREN;
 
@@ -67,7 +67,7 @@ export function ausSuche(s: URLSearchParams): Angaben | null {
     ...texte,
     format: eins(Object.keys(FORMATE) as Format[], s.get('format'), 'beitrag'),
     vorlage: eins(VORLAGEN, s.get('vorlage'), 'kante'),
-    glasur: eins(Object.keys(GLASUREN) as Glasur[], s.get('glasur'), 'kobalt'),
+    glasur: eins(Object.keys(GLASUREN) as Glasur[], s.get('glasur'), 'zypresse'),
     sprache: eins(SPRACHEN, s.get('sprache'), 'de'),
     kennung: passt('kennung', KENNUNG) || 'igmg-wetzlar',
     datum: passt('datum', DATUM),

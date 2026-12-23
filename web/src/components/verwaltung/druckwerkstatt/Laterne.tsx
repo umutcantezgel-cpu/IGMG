@@ -18,12 +18,12 @@ const HENKEL = { y: Y + LATERNE.h + 6, h: 20 };
 
 /** Streifen im Wechsel aus den Farben der Glasur, damit die Laterne beim Aufstellen leuchtet */
 const ZWEITE: Record<Glasur, string> = {
-  kobalt: 'tuerkis-hell',
-  tuerkis: 'gold',
+  zypresse: 'minze',
+  salbei: 'gold',
   koralle: 'gold',
   nacht: 'gold',
   gold: 'koralle',
-  himmel: 'kobalt',
+  minze: 'zypresse',
 };
 
 /** Das Blatt der Laterne: oben und unten ein Saum aus Sternen, dazwischen die Streifen mit Schnittlinien */

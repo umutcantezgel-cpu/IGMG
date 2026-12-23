@@ -19,19 +19,19 @@ import { Urkunde } from './Urkunde';
 
 /** Glasur der Platte; das Stück darauf liegt immer in einer anderen Farbe */
 const PLATTE: Record<Vorlage, Glasur> = {
-  faltblatt: 'tuerkis',
-  tuerschild: 'kobalt',
+  faltblatt: 'salbei',
+  tuerschild: 'zypresse',
   namensschild: 'gold',
   regalnummer: 'nacht',
   tischkarte: 'koralle',
-  briefbogen: 'himmel',
-  liste: 'tuerkis',
-  girlande: 'kobalt',
+  briefbogen: 'minze',
+  liste: 'salbei',
+  girlande: 'zypresse',
   qrschild: 'gold',
-  urkunde: 'tuerkis',
+  urkunde: 'salbei',
   lesezeichen: 'koralle',
   umschlag: 'nacht',
-  laterne: 'himmel',
+  laterne: 'minze',
 };
 
 /** Ein Stück Papier auf der Platte: Lage in Hundertsteln der Plattenbreite, `breite` in Millimetern des Entwurfs */
@@ -108,7 +108,7 @@ const Bild = memo(function Bild({
       return (
         <>
           <Papier x={34} y={5} w={60} b={297} h={210} dreh={5}>
-            <Tuerschild schild={{ ...raum[5]!, pfeil: 'keiner' }} glasur="tuerkis" leer="" />
+            <Tuerschild schild={{ ...raum[5]!, pfeil: 'keiner' }} glasur="salbei" leer="" />
           </Papier>
           <Papier x={6} y={14} w={70} b={297} h={210} dreh={-4}>
             <Tuerschild schild={{ ...raum[4]!, pfeil: 'rechts' }} glasur="koralle" leer="" />
@@ -121,20 +121,25 @@ const Bild = memo(function Bild({
         { x: 8, y: 21, dreh: -5, nr: 0 },
       ].map((p) => (
         <Papier key={p.nr} {...p} w={62} b={85} h={54}>
-          <Namensschild person={person} farbe={p.nr ? 'koralle' : 'kobalt'} nr={p.nr} marke={t.marke} />
+          <Namensschild person={person} farbe={p.nr ? 'koralle' : 'zypresse'} nr={p.nr} marke={t.marke} />
         </Papier>
       ));
     case 'regalnummer':
       return [7, 8, 9, 10, 11, 12].map((nr, i) => (
         <Papier key={nr} x={4 + (i % 3) * 31} y={-5 + Math.floor(i / 3) * 31} w={30} b={60} h={60} dreh={i === 4 ? 7 : 0}>
-          <Regalnummer nr={nr} wort="" farbe={i % 2 ? 'tuerkis' : 'gold'} />
+          <Regalnummer nr={nr} wort="" farbe={i % 2 ? 'salbei' : 'gold'} />
         </Papier>
       ));
     case 'tischkarte':
       return (
         <>
           <Papier x={30} y={4} w={62} b={105} h={74.25} dreh={4}>
-            <Kartenseite karte={{ zeichen: '8', text: t.tischkarte.tisch }} gruss={t.tischkarte.gruesse[1]!} breite={105} glasur="kobalt" />
+            <Kartenseite
+              karte={{ zeichen: '8', text: t.tischkarte.tisch }}
+              gruss={t.tischkarte.gruesse[1]!}
+              breite={105}
+              glasur="zypresse"
+            />
           </Papier>
           <Papier x={7} y={16} w={66} b={105} h={74.25} dreh={-3}>
             <Kartenseite karte={{ zeichen: '7', text: t.tischkarte.tisch }} gruss={t.tischkarte.gruesse[0]!} breite={105} glasur="nacht" />
@@ -161,7 +166,7 @@ const Bild = memo(function Bild({
           </svg>
           {['H', 'O', 'Ş'].map((z, i) => (
             <Papier key={z} leer x={3 + i * 31} y={i === 1 ? 8.5 : 5.5} w={32} b={105} h={148.5} dreh={(i - 1) * -5}>
-              <Wimpel zeichen={z} nr={i} farbe={(['koralle', 'gold', 'tuerkis'] as const)[i]!} />
+              <Wimpel zeichen={z} nr={i} farbe={(['koralle', 'gold', 'salbei'] as const)[i]!} />
             </Papier>
           ))}
         </>
@@ -179,7 +184,7 @@ const Bild = memo(function Bild({
         </Papier>
       );
     case 'lesezeichen':
-      return (['tuerkis', 'gold', 'kobalt'] as const).map((farbe, i) => (
+      return (['salbei', 'gold', 'zypresse'] as const).map((farbe, i) => (
         <Papier key={farbe} x={9 + i * 29} y={i === 1 ? 4 : 9} w={25} b={LESE_B} h={LESE_H} dreh={(i - 1) * 6}>
           <Lesezeichen name="" spruch={start.lesezeichen.spruch} nr={i} farbe={farbe} />
         </Papier>
@@ -194,7 +199,7 @@ const Bild = memo(function Bild({
       return (
         <>
           <Papier x={24} y={8} w={72} b={UMSCHLAG.b} h={UMSCHLAG.h} dreh={5}>
-            <Umschlagseite a={{ gruss: t.umschlag.gruesse[1]!, von: '', glasur: 'tuerkis' }} name="" fuer={t.umschlag.fuer} />
+            <Umschlagseite a={{ gruss: t.umschlag.gruesse[1]!, von: '', glasur: 'salbei' }} name="" fuer={t.umschlag.fuer} />
           </Papier>
           <Papier x={5} y={25} w={78} b={UMSCHLAG.b} h={UMSCHLAG.h} dreh={-4}>
             <Umschlagseite a={{ gruss: t.umschlag.gruesse[0]!, von: '', glasur: 'koralle' }} name="" fuer={t.umschlag.fuer} />

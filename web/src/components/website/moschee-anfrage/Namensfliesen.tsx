@@ -28,7 +28,7 @@ function zuege(farben: readonly number[]): { d: string; farbe: string }[] {
 export async function Namensfliesen() {
   const t = await getTranslations('moscheeAnfrage.schau');
   return (
-    <section aria-labelledby="schau-fliesen" className="bg-tuerkis text-weiss">
+    <section aria-labelledby="schau-fliesen" className="bg-salbei text-weiss">
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div className="flex flex-col items-start gap-5 lg:sticky lg:top-10 lg:self-start">
           <h2 id="schau-fliesen" className="text-display-2 font-bold text-balance">

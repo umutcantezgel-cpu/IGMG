@@ -28,11 +28,7 @@ export function HatimRose({
             <path
               d={BLATT}
               className={
-                s === 'gelesen'
-                  ? 'fill-gold stroke-gold'
-                  : s === 'vergeben'
-                    ? 'fill-gruen-800 stroke-gold'
-                    : 'fill-gruen-800 stroke-tuerkis-hell'
+                s === 'gelesen' ? 'fill-gold stroke-gold' : s === 'vergeben' ? 'fill-gruen-800 stroke-gold' : 'fill-gruen-800 stroke-minze'
               }
               strokeWidth={1.4}
             />

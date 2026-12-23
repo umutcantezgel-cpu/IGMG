@@ -35,7 +35,7 @@ function Stelle({ nr }: { nr: number }) {
   );
 }
 
-const LEDER = ['bg-kobalt text-weiss', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-tuerkis text-weiss', 'bg-gold text-tinte'];
+const LEDER = ['bg-zypresse text-weiss', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-salbei text-weiss', 'bg-gold text-tinte'];
 
 /** Buchrücken mit Bandnummer: Die Farbe gehört zum Thema und wandert beim Verschieben mit; nicht Öffentliches ist ungefärbt */
 function Buchruecken({ nr, farbe, blass }: { nr: number; farbe: number; blass?: boolean }) {

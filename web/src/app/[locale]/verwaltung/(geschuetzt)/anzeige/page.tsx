@@ -226,7 +226,7 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
                 <tr key={f.id} className="border-t border-linie align-middle">
                   <td className="px-4 py-3">
                     {/* Die Folie als kleiner Bildschirm mit ihrem Platz in der Reihe */}
-                    <span className="grid h-12 w-20 place-items-center rounded-sm border-4 border-tinte bg-tuerkis zeit text-24 leading-none text-weiss">
+                    <span className="grid h-12 w-20 place-items-center rounded-sm border-4 border-tinte bg-salbei zeit text-24 leading-none text-weiss">
                       {i + 1}
                     </span>
                   </td>

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 export type BandTermin = { id: string; gruppeId: string; gruppe: string; datum: string; zeit: string; ausgefallen: boolean };
 
-const GLASUR = ['bg-kobalt text-weiss', 'bg-tuerkis text-weiss', 'bg-gruen-950 text-weiss'];
+const GLASUR = ['bg-zypresse text-weiss', 'bg-salbei text-weiss', 'bg-gruen-950 text-weiss'];
 
 /**
  * Die nächsten Tage als Band (ADR 0055): sechs Felder nebeneinander, Tage mit Unterricht sind breit und glasiert, freie Tage

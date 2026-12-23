@@ -140,7 +140,7 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
             ))}
           </dl>
           {b.aussage ? (
-            <div className="flex flex-col gap-1 border-l-8 border-tuerkis bg-tuerkis-hell/20 p-4">
+            <div className="flex flex-col gap-1 border-l-8 border-salbei bg-minze/20 p-4">
               <p className="text-16 font-bold text-tinte-2">
                 {t('aussageBezug', { schluessel: b.aussage.schluessel, stand: b.aussage.stand })}
               </p>

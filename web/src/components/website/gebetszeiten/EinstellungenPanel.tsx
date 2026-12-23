@@ -97,7 +97,7 @@ export async function EinstellungenPanel({
                 aria-current={aktiv ? 'true' : undefined}
                 className={cn(
                   'flex min-h-18 flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-tinte py-3.5',
-                  aktiv && '-mx-4 bg-kobalt px-4 text-weiss md:-mx-6 md:px-6',
+                  aktiv && '-mx-4 bg-zypresse px-4 text-weiss md:-mx-6 md:px-6',
                 )}
               >
                 <span className="flex min-w-0 flex-1 basis-60 flex-col leading-snug">

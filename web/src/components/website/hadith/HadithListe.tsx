@@ -105,7 +105,7 @@ export async function HadithListe({
                 <Link
                   href={buchTeilZiel(h.buchNr, h.teil, anker)}
                   aria-label={`${ta('imBuch')}: ${bezug}`}
-                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-700 hover:text-gruen-700"
                 >
                   <BookOpen aria-hidden className="size-4" />
                   {ta('imBuch')}
@@ -115,7 +115,7 @@ export async function HadithListe({
                 href={`#${anker}`}
                 data-hadith-link={bezug}
                 aria-label={`${t('linkKopieren')}: ${bezug}`}
-                className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
+                className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-700 hover:text-gruen-700"
               >
                 <Link2 aria-hidden className="size-4" />
                 {t('linkKopieren')}
@@ -158,7 +158,7 @@ export async function HadithListe({
           {abschnitte.map((a) => (
             <div key={a.anker} id={a.anker} className="flex scroll-mt-4 flex-col gap-3">
               {/* Zwischenmarke: der Nummernbereich als große Überschrift */}
-              <h2 id={`${a.anker}-t`} className="zeit text-30 leading-tight text-kobalt md:text-36">
+              <h2 id={`${a.anker}-t`} className="zeit text-30 leading-tight text-gruen-700 md:text-36">
                 {t('abschnitt', { von: a.von, bis: a.bis })}
               </h2>
               <ol aria-labelledby={`${a.anker}-t`} className={LISTE}>

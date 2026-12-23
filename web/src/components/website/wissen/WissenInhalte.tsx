@@ -192,12 +192,12 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
                 onKeyDown={(e) => reiterTaste(e, i)}
                 className={klassen(
                   'relative inline-flex min-h-14 cursor-pointer items-center gap-2.5 text-24 font-bold transition-colors duration-(--dauer-rueckmeldung)',
-                  ist ? 'text-kobalt' : 'text-tinte-2 hover:text-kobalt',
+                  ist ? 'text-gruen-700' : 'text-tinte-2 hover:text-gruen-700',
                 )}
               >
                 <Icon aria-hidden className="size-6" />
                 {reiterText[r]}
-                {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-kobalt" /> : null}
+                {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-zypresse" /> : null}
               </button>
             );
           })}

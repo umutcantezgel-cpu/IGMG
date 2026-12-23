@@ -117,13 +117,13 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
   return (
     <Seitenrahmen bereich="keiner" seite="suche" sprachZiel="/suche" pfad={[{ label: t('titel') }]}>
       {/* Befehlszeile (ADR 0055, Welle 6): Das Feld ist die Überschrift – eine Goldlinie über die ganze Breite, der Begriff riesig */}
-      <section className="suche-zeile relative isolate overflow-clip bg-kobalt text-weiss">
+      <section className="suche-zeile relative isolate overflow-clip bg-zypresse text-weiss">
         <Gitter
           art="quadrat10"
           groesse={360}
           winkel={54}
           strich={2}
-          className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-25"
         />
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-2 px-4 pt-10 pb-12 md:px-8 md:pt-12 md:pb-14">
           <h1 className="text-30 font-bold md:text-36">{t('titel')}</h1>
@@ -164,7 +164,7 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
                     <a
                       key={g.art}
                       href={`#suche-gruppe-${g.art}`}
-                      className="inline-flex min-h-12 druck items-center gap-3 rounded-pill bg-sand ps-5 pe-2 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
+                      className="inline-flex min-h-12 druck items-center gap-3 rounded-pill bg-sand ps-5 pe-2 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
                     >
                       {g.name} <span className="grid size-9 place-items-center bg-gold text-16 text-tinte sternform">{g.zahl}</span>
                     </a>

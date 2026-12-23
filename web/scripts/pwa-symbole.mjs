@@ -1,4 +1,4 @@
-// PWA-Symbole (D-P1): eine Fliese aus der Wand der Website (ADR 0055) – goldener Achtstern in türkisen Kreuzfliesen, darin das
+// PWA-Symbole (D-P1): eine Fliese aus der Wand der Website (ADR 0055) – goldener Achtstern in grünen Kreuzfliesen, darin das
 // „W“ der Titelschrift (Kufam, OFL; Umriss mit fontTools aus `src/fonts/igmg-wetzlar-kufi-latin-wght.woff2`, Strichstärke 800).
 // Neutral, ohne das IGMG-Logo nachzuzeichnen. Farben aus den Tokens. Ausgabe: public/symbole/*.png und src/app/favicon.ico
 // (einmal erzeugen, mit einchecken). Aufruf: node scripts/pwa-symbole.mjs
@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { fliese, GROESSEN } from './symbol-fliese.mjs';
 
 const TIEFGRUEN = '#0e3929';
-const FARBEN = { kreuz: '#08707f', linie: '#5fcbd6', flaeche: '#d7ae58', ring: '#ffefc6' };
+const FARBEN = { kreuz: '#1b5440', linie: '#a5c9b8', flaeche: '#d7ae58', ring: '#ffefc6' };
 
 /** „W“ der Titelschrift in Schrifteinheiten (Grundlinie 0, Versalhöhe 720, y nach oben) */
 const W =

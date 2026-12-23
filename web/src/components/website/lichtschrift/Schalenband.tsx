@@ -22,7 +22,7 @@ const STUECKE = [
 export async function Schalenband() {
   const t = await getTranslations('grusskarte.schale');
   return (
-    <section aria-labelledby="schalenband-titel" className="overflow-clip bg-koralle text-weiss print:hidden">
+    <section aria-labelledby="schalenband-titel" className="overflow-clip bg-zypresse text-weiss print:hidden">
       <div className="schalenband mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 md:px-8 lg:grid-cols-2">
         <svg aria-hidden="true" viewBox="-540 -540 1080 1080" className="schalenband-bild overflow-visible">
           <Schale id="sb" text="KANDİLİNİZ MÜBAREK OLSUN" r={500} />
@@ -85,13 +85,13 @@ export async function Freitagsband({ heute, fest, kontakt }: { heute: string; fe
   const zeit = kontakt.oeffnungszeiten.find((z) => z.von.includes(5));
   return (
     <NurZwischen von={freitag} bis={freitag} heute={heute}>
-      <section aria-labelledby="freitag-titel" className="relative isolate overflow-clip bg-tuerkis text-weiss print:hidden">
+      <section aria-labelledby="freitag-titel" className="relative isolate overflow-clip bg-salbei text-weiss print:hidden">
         <Gitter
           art="acht"
           groesse={150}
           winkel={67.5}
           strich={1.6}
-          className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell/45"
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-minze/45"
         />
         <div className="schalenband mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="flex flex-col items-start gap-5 pb-abschnitt-klein max-md:order-2 md:py-abschnitt">

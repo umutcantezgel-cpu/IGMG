@@ -6,8 +6,8 @@ import { Gitter } from '@/components/website/ornament/Gitter';
 export type KursGlasur = 'koralle' | 'kobalt' | 'tuerkis' | 'gruen';
 export const GLASUR: Record<KursGlasur, { flaeche: string; art: 'acht' | 'quadrat10' | 'feld54'; groesse: number; winkel: number }> = {
   koralle: { flaeche: 'bg-koralle', art: 'quadrat10', groesse: 220, winkel: 54 },
-  kobalt: { flaeche: 'bg-kobalt', art: 'acht', groesse: 96, winkel: 67.5 },
-  tuerkis: { flaeche: 'bg-tuerkis', art: 'acht', groesse: 132, winkel: 56 },
+  kobalt: { flaeche: 'bg-zypresse', art: 'acht', groesse: 96, winkel: 67.5 },
+  tuerkis: { flaeche: 'bg-salbei', art: 'acht', groesse: 132, winkel: 56 },
   gruen: { flaeche: 'bg-gruen-950', art: 'feld54', groesse: 180, winkel: 60 },
 };
 

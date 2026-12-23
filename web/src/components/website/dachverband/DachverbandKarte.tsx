@@ -79,7 +79,7 @@ export async function DachverbandKarte({
     >
       {vorn ? (
         <p aria-hidden className="absolute top-6 left-0 w-32 max-lg:hidden">
-          <span className={cn('block font-display text-display-2 leading-none! font-bold', dunkel ? 'text-gold' : 'text-kobalt')}>
+          <span className={cn('block font-display text-display-2 leading-none! font-bold', dunkel ? 'text-gold' : 'text-gruen-700')}>
             {gross}
           </span>
           <span className={cn('mt-2 block text-16 leading-snug', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{klein}</span>

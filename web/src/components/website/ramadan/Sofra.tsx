@@ -48,8 +48,8 @@ export function Sofra({ className }: { className?: string }) {
       <defs>
         <pattern id="sofra-tuch" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="56" height="56" className="fill-papier" />
-          <rect width="28" height="56" className="fill-tuerkis/55" />
-          <rect width="56" height="28" className="fill-tuerkis/55" />
+          <rect width="28" height="56" className="fill-salbei/55" />
+          <rect width="56" height="28" className="fill-salbei/55" />
           <path d="M42 0V56M0 42H56" className="stroke-koralle" strokeWidth="2.5" />
         </pattern>
         <pattern id="sofra-pide" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -112,7 +112,7 @@ export function Sofra({ className }: { className?: string }) {
       </Ding>
       {/* Linsensuppe mit Zitrone und Minze */}
       <Ding x={232} y={112} r={114} nr={2}>
-        <circle r="114" className="fill-tuerkis" />
+        <circle r="114" className="fill-salbei" />
         <circle r="102" className="fill-papier" />
         <circle r="88" style={{ fill: SUPPE }} />
         <path d="M-52-30Q-16-62 24-50T60-8" fill="none" strokeWidth="9" strokeLinecap="round" className="stroke-koralle" />
@@ -160,7 +160,7 @@ export function Sofra({ className }: { className?: string }) {
       ).map(([x, y], i) => (
         <Ding key={`${x}/${y}`} x={x} y={y} r={46} nr={5 + i}>
           <circle r="46" className="fill-weiss/75" />
-          <circle r="38" className="fill-tuerkis-hell" />
+          <circle r="38" className="fill-minze" />
           <circle r="38" className="fill-none stroke-weiss" strokeWidth="4" />
           <path d="M-22-10A24 24 0 0 1 0-24" fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-weiss" />
         </Ding>

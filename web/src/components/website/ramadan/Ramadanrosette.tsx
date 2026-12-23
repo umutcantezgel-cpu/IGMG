@@ -30,7 +30,7 @@ const FELDER = Array.from({ length: 30 }, (_, i) => {
     mitte: [zahl((a[0] + c[0]) / 2), zahl((a[1] + c[1]) / 2)] as const,
   };
 });
-const GLASUR = ['fill-kobalt', 'fill-tuerkis', 'fill-tuerkis-hell'] as const;
+const GLASUR = ['fill-kobalt', 'fill-salbei', 'fill-minze'] as const;
 const ZIFFER = ['fill-weiss', 'fill-weiss', 'fill-tinte'] as const;
 
 /**

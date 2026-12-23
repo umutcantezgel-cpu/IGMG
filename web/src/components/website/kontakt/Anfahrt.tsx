@@ -59,7 +59,7 @@ export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> })
           <div className="border-b-2 border-tinte">
             {wege.map(({ schluessel, Icon, text, lang }) => (
               <div key={schluessel} className="flex flex-col gap-2 border-t-2 border-tinte py-6 max-md:gap-1 max-md:py-4 md:py-8">
-                <div className="flex items-center gap-3 text-kobalt">
+                <div className="flex items-center gap-3 text-gruen-700">
                   <Icon aria-hidden className="size-7 shrink-0" />
                   <h3 className="text-20 leading-tight font-bold md:text-24">{t(`anfahrt.${schluessel}`)}</h3>
                 </div>

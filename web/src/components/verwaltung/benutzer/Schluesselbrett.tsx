@@ -4,7 +4,7 @@ import { stern } from '@/lib/ornament/geometrie';
 import { ROLLEN, type Rolle } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
 
-const FARBE = ['fill-koralle', 'fill-kobalt', 'fill-tuerkis', 'fill-gruen-700', 'fill-gold'];
+const FARBE = ['fill-koralle', 'fill-kobalt', 'fill-salbei', 'fill-gruen-700', 'fill-gold'];
 
 /** Schlüssel am Haken: Der Griff ist ein Stern in der Farbe der Rolle. Ohne Person hängt nur der leere Haken. */
 function Schluessel({ farbe, haengt }: { farbe: string; haengt: boolean }) {

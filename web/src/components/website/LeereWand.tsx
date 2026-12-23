@@ -8,7 +8,7 @@ type Glasur = readonly [spalte: number, reihe: number, stern: string, kern: stri
 /** Felder der großen Wand, die schon glasiert sind */
 const GLASIERT: readonly Glasur[] = [
   [2, 1, 'fill-kobalt', 'fill-gold'],
-  [3, 2, 'fill-tuerkis', 'fill-tuerkis-hell'],
+  [3, 2, 'fill-salbei', 'fill-minze'],
 ];
 
 /** Ausschnitt der Wand; die Farben des Tons stehen in `.leere-wand` (haus.css). */
@@ -54,7 +54,7 @@ function Wandbild({
 export function LeereFliesen({ className }: { className?: string }) {
   return (
     <span aria-hidden className={klassen('leere-wand block size-20 shrink-0', className)}>
-      <Wandbild spalten={2} reihen={2} glasiert={[[1, 0, 'fill-tuerkis', 'fill-gold']]} className="size-full" />
+      <Wandbild spalten={2} reihen={2} glasiert={[[1, 0, 'fill-salbei', 'fill-gold']]} className="size-full" />
     </span>
   );
 }

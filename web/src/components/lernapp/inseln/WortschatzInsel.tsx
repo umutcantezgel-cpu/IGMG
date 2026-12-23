@@ -15,8 +15,8 @@ type Texte = (typeof de)['wortschatz'];
 
 /** Sterne je Stufe: Linie, Glasur, Gold – der Name der Stufe steht für Screenreader und in der Legende. */
 const STERN = {
-  1: { linie: true, klasse: 'text-tuerkis' },
-  2: { linie: false, klasse: 'text-tuerkis-hell' },
+  1: { linie: true, klasse: 'text-gruen-700' },
+  2: { linie: false, klasse: 'text-minze' },
   3: { linie: false, klasse: 'text-gold' },
 } as const;
 
@@ -120,7 +120,7 @@ export function WortschatzInsel({
             </div>
           ))}
         </dl>
-        <div className="flex flex-col justify-between gap-5 bg-tuerkis-hell p-5 text-tinte md:p-8">
+        <div className="flex flex-col justify-between gap-5 bg-minze p-5 text-tinte md:p-8">
           <p className="font-display text-24 leading-tight font-bold text-pretty">
             {formatiere(t.faellig, { n: kurs.faellig }, ui, ziffern)}
           </p>
@@ -190,7 +190,7 @@ export function WortschatzInsel({
         <details open={begriff ? true : undefined} className="border-y-2 border-tinte">
           <summary className="flex min-h-16 cursor-pointer items-center gap-3 text-24 font-bold">
             {t.saetze}
-            <span className="zeit text-tuerkis">{zahl(saetze.length, ui, ziffern)}</span>
+            <span className="zeit text-gruen-700">{zahl(saetze.length, ui, ziffern)}</span>
           </summary>
           <ul key={String(verdeckt)} className="grid gap-x-8 pb-4 lg:grid-cols-2">
             {zeilen(saetze, true)}
@@ -259,7 +259,7 @@ function Zeile({
       <span className="flex shrink-0 flex-col items-end gap-1 pt-1">
         <LernStern linie={stern.linie} className={klassen('size-8', stern.klasse)} />
         <span className="sr-only">{t.stufe[w.stufe]}</span>
-        {w.faellig ? <span className="rounded-pill bg-tuerkis-hell px-2.5 py-0.5 text-16 font-bold text-tinte">{t.dran}</span> : null}
+        {w.faellig ? <span className="rounded-pill bg-minze px-2.5 py-0.5 text-16 font-bold text-tinte">{t.dran}</span> : null}
       </span>
     </li>
   );

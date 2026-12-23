@@ -5,9 +5,9 @@ import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
 
 const FELDER = [
-  { schluessel: 'gemeinschaft', feld: 'bg-kobalt' },
+  { schluessel: 'gemeinschaft', feld: 'bg-zypresse' },
   { schluessel: 'bildung', feld: 'bg-gruen-950' },
-  { schluessel: 'programme', feld: 'bg-tuerkis' },
+  { schluessel: 'programme', feld: 'bg-salbei' },
   { schluessel: 'wachstum', feld: 'bg-gruen-950' },
 ] as const;
 
@@ -87,7 +87,7 @@ export function Teppichrolle() {
       <path d="M48 44H232V232H48Z" className="fill-koralle" />
       <path d="M58 44H222V222H58Z" fill="none" strokeWidth="3" className="stroke-gold" />
       {/* Nische in Stufen, darin die Ampel */}
-      <path d="M82 214V122H94V108H106V94H118V80H130V66H150V80H162V94H174V108H186V122H198V214Z" className="fill-kobalt" />
+      <path d="M82 214V122H94V108H106V94H118V80H130V66H150V80H162V94H174V108H186V122H198V214Z" className="fill-zypresse" />
       <path
         d="M82 214V122H94V108H106V94H118V80H130V66H150V80H162V94H174V108H186V122H198V214"
         fill="none"

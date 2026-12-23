@@ -6,12 +6,12 @@ import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 
 /** Glasuren der Wand: Grund mit Schrift, Farbe der Eckzwickel */
 const GLASUR = [
-  ['bg-kobalt text-weiss', 'bg-tuerkis-hell'],
+  ['bg-zypresse text-weiss', 'bg-minze'],
   ['bg-gold text-tinte', 'bg-koralle'],
   ['bg-gruen-700 text-weiss', 'bg-gold'],
   ['bg-koralle text-weiss', 'bg-gold'],
-  ['bg-tuerkis-hell text-tinte', 'bg-kobalt'],
-  ['bg-tuerkis text-weiss', 'bg-tuerkis-hell'],
+  ['bg-minze text-tinte', 'bg-zypresse'],
+  ['bg-salbei text-weiss', 'bg-minze'],
   ['bg-gruen-100 text-tinte', 'bg-gruen-700'],
 ] as const;
 const ECKEN = ['-top-7 -left-7', '-top-7 -right-7', '-bottom-7 -left-7', '-bottom-7 -right-7'];

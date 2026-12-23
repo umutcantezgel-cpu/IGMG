@@ -20,8 +20,8 @@ export type Sprung = {
 };
 
 const GLASUR: Record<Familie, string> = {
-  website: 'bg-kobalt text-weiss',
-  unterricht: 'bg-tuerkis text-weiss',
+  website: 'bg-zypresse text-weiss',
+  unterricht: 'bg-salbei text-weiss',
   religion: 'bg-gruen-950 text-weiss',
   kommunikation: 'bg-koralle text-weiss',
   betrieb: 'bg-gold text-tinte',

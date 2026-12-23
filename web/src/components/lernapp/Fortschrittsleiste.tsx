@@ -1,5 +1,5 @@
 /** Wolle der gelösten Aufgaben, der Reihe nach: Grund und Muster wie im Teppich des Kurses */
-const WOLLE = ['bg-kobalt text-gold', 'bg-gold text-koralle', 'bg-tuerkis text-weiss', 'bg-koralle text-gold', 'bg-gruen-700 text-weiss'];
+const WOLLE = ['bg-zypresse text-gold', 'bg-gold text-koralle', 'bg-salbei text-weiss', 'bg-koralle text-gold', 'bg-gruen-700 text-weiss'];
 
 /**
  * Lektionsleiste (B-28): füllt sich je abgeschlossener Aufgabe vom Zeilenanfang aus (`scale` auf der Füllung, Ursprung

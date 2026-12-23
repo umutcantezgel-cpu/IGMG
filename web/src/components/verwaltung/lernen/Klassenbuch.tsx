@@ -11,8 +11,8 @@ type KlasseOderOhne = KlasseVerwaltung | 'ohne';
 /** Farbe je Klasse: Griffmarke am Buch, Kante der Zeile und Marke in der Zelle. Der Name steht immer dabei. */
 export const KLASSEN_FARBE: Record<KlasseOderOhne, { flaeche: string; kante: string }> = {
   kindergarten: { flaeche: 'bg-koralle text-weiss', kante: 'border-l-koralle' },
-  vorbereitung: { flaeche: 'bg-kobalt text-weiss', kante: 'border-l-kobalt' },
-  grundkurs: { flaeche: 'bg-tuerkis text-weiss', kante: 'border-l-tuerkis' },
+  vorbereitung: { flaeche: 'bg-zypresse text-weiss', kante: 'border-l-kobalt' },
+  grundkurs: { flaeche: 'bg-salbei text-weiss', kante: 'border-l-tuerkis' },
   oo: { flaeche: 'bg-gold text-tinte', kante: 'border-l-gold' },
   ohne: { flaeche: 'bg-gruen-100 text-tinte', kante: 'border-l-gruen-100' },
 };

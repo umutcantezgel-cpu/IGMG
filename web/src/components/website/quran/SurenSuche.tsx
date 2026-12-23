@@ -77,7 +77,7 @@ export function SurenSuche({
             <p id={`${id}-hilfe`} className="text-16 text-tinte-2">
               {texte.hilfe}
             </p>
-            <p role="status" className="min-h-6 text-18 font-bold text-kobalt empty:min-h-0">
+            <p role="status" className="min-h-6 text-18 font-bold text-gruen-700 empty:min-h-0">
               {anzahl === null ? '' : anzahl === 0 ? texte.keine : texte.treffer.replace('{anzahl}', String(anzahl))}
             </p>
           </div>

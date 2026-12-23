@@ -12,7 +12,7 @@ const HALB_RECHTS = 'translate(100 0) scale(-1 1)';
 const AUGE = 104;
 /** Jedes Tor steht ein gutes Drittel weiter hinten */
 const TIEFE = 0.62;
-const WAND = ['fill-gruen-800', 'fill-kobalt', 'fill-tuerkis', 'fill-koralle', 'fill-gruen-700'] as const;
+const WAND = ['fill-gruen-800', 'fill-kobalt', 'fill-salbei', 'fill-koralle', 'fill-gruen-700'] as const;
 const STEIN = [
   'fill-koralle stroke-koralle',
   'fill-gold stroke-gold',

@@ -34,10 +34,10 @@
     linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 22%, rgb(255 255 255 / 0.14) 48%, transparent 74%, rgb(0 0 0 / 0.28)),
     var(--color-koralle);
   .hatim-regal > li:nth-child(3n + 2) & {
-    background-color: var(--color-kobalt);
+    background-color: var(--color-zypresse);
   }
   .hatim-regal > li:nth-child(3n) & {
-    background-color: var(--color-tuerkis);
+    background-color: var(--color-salbei);
   }
   & .hatim-nummer {
     color: var(--color-weiss);
@@ -53,7 +53,7 @@
 .hatim-luecke {
   color: var(--color-weiss);
   background: linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.3));
-  outline: 2px dashed var(--color-tuerkis-hell);
+  outline: 2px dashed var(--color-minze);
   outline-offset: -5px;
 }
 .hatim-probe {

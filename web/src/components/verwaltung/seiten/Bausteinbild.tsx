@@ -25,15 +25,15 @@ const BILD: Record<BlockTyp, ReactNode> = {
       <path d={balken([12, 23, 96], [12, 32, 90], [12, 41, 96], [12, 50, 48])} className="fill-rand" />
     </>
   ),
-  bild: foto(0, 0, 120, 60, 'fill-tuerkis-hell'),
+  bild: foto(0, 0, 120, 60, 'fill-minze'),
   galerie: (
     <>
-      {foto(6, 5, 34, 23, 'fill-tuerkis-hell')}
+      {foto(6, 5, 34, 23, 'fill-minze')}
       {foto(43, 5, 34, 23, 'fill-gold')}
       {foto(80, 5, 34, 23, 'fill-koralle')}
       {foto(6, 32, 34, 23, 'fill-gold')}
       {foto(43, 32, 34, 23, 'fill-koralle')}
-      {foto(80, 32, 34, 23, 'fill-tuerkis-hell')}
+      {foto(80, 32, 34, 23, 'fill-minze')}
     </>
   ),
   aufruf: (
@@ -80,7 +80,7 @@ const BILD: Record<BlockTyp, ReactNode> = {
   ),
   nachrichten: (
     <>
-      {foto(8, 8, 48, 26, 'fill-tuerkis-hell')}
+      {foto(8, 8, 48, 26, 'fill-minze')}
       {foto(64, 8, 48, 26, 'fill-gold')}
       <path d={balken([8, 40, 40], [64, 40, 44])} className="fill-gruen-950" />
       <path d={balken([8, 49, 30], [64, 49, 26])} className="fill-rand" />
@@ -90,7 +90,7 @@ const BILD: Record<BlockTyp, ReactNode> = {
     <>
       <path d={balken([12, 10, 44, 6])} className="fill-gruen-950" />
       <path d={balken([22, 24, 40], [22, 35, 34], [22, 46, 44])} className="fill-rand" />
-      <path d="M12 23h6v6h-6zM12 34h6v6h-6zM12 45h6v6h-6z" className="fill-tuerkis" />
+      <path d="M12 23h6v6h-6zM12 34h6v6h-6zM12 45h6v6h-6z" className="fill-salbei" />
       <path d="M76 8h36v44H76z" className="fill-gruen-100" />
       <path d="M94 46c-8-9-11-13-11-19a11 11 0 0 1 22 0c0 6-3 10-11 19z" className="fill-koralle" />
     </>
@@ -107,7 +107,7 @@ const BILD: Record<BlockTyp, ReactNode> = {
   gebetszeiten: (
     <>
       <path d="M0 0h120v60H0z" className="fill-gruen-950" />
-      <path d="M10 44C28 14 92 14 110 44" className="fill-none stroke-tuerkis-hell" strokeWidth={2} />
+      <path d="M10 44C28 14 92 14 110 44" className="fill-none stroke-minze" strokeWidth={2} />
       {[
         [18, 34],
         [36, 25],

@@ -91,8 +91,8 @@ export async function MonatsKalender({
                     className={cn(
                       'relative flex flex-col items-start',
                       gross ? 'min-h-15 px-1.5 pt-1.5 pb-1 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
-                      ramadan && (gross ? 'bg-weiss/12' : 'bg-kobalt/10 [print-color-adjust:exact]'),
-                      istHeute && (gross ? 'bg-gold text-tinte' : 'bg-kobalt text-weiss'),
+                      ramadan && (gross ? 'bg-weiss/12' : 'bg-zypresse/10 [print-color-adjust:exact]'),
+                      istHeute && (gross ? 'bg-gold text-tinte' : 'bg-zypresse text-weiss'),
                     )}
                   >
                     <span className={cn('zeit leading-none', gross ? 'text-24 md:text-[clamp(2.25rem,3.2vw,3rem)]' : 'text-24')}>

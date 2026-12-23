@@ -69,9 +69,9 @@ export function Bogenbau({
           patternUnits="userSpaceOnUse"
           patternTransform={`translate(${ACHSE} ${RAHMEN_O})`}
         >
-          <rect width={fliese.breite} height={fliese.hoehe} className="fill-kobalt" />
+          <rect width={fliese.breite} height={fliese.hoehe} className="fill-zypresse" />
           {fliese.flaechen.map((d, i) => (
-            <path key={i} d={d} className={i === 0 ? 'fill-tuerkis-hell' : 'fill-papier'} />
+            <path key={i} d={d} className={i === 0 ? 'fill-minze' : 'fill-papier'} />
           ))}
           <path d={fliese.linien} fill="none" strokeWidth="3" className="stroke-papier" />
         </pattern>

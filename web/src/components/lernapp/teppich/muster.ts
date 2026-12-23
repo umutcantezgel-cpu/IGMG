@@ -35,7 +35,7 @@ const MOTIVE = [
 ].map((m) => m.split(' '));
 
 /** Wolle in den Glasuren der Website (Token ohne `--color-`) */
-export const WOLLE = ['papier', 'gruen-950', 'kobalt', 'gold', 'tuerkis', 'koralle', 'gruen-700', 'tuerkis-hell'] as const;
+export const WOLLE = ['papier', 'gruen-950', 'zypresse', 'gold', 'salbei', 'koralle', 'gruen-700', 'tuerkis-hell'] as const;
 const [W, K, KO, G, T, R, GR, TH] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 /** Je Einheit Grund, a, b, k, w – der Reihe nach wie die Glasur ihrer Station (`GLASUR` im Lernpfad) */

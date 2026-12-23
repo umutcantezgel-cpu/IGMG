@@ -14,14 +14,20 @@ const ECKEN = [
 ] as const;
 
 /**
- * Farben wie an einer Palastwand der Seldschuken: weiße Sterne, dazwischen einfarbige Felder in Türkis; Kerne in
- * Kobalt, einzelne in Gold und Ziegelrot. Aus der Lage berechnet, damit Server und Browser dieselbe Wand zeichnen.
+ * Farben wie an einer Palastwand der Seldschuken: weiße Sterne, dazwischen einfarbige Felder, hier in Salbei; Kerne in
+ * Tannengrün, einzelne in Kobalt, Gold und Ziegelrot. Aus der Lage berechnet, damit Server und Browser dieselbe Wand zeichnen.
  */
 function glasur(nr: number): Glasur {
   const { art, zeile, spalte } = flaeche(nr);
-  if (art === 'feld') return 'tuerkis';
+  if (art === 'feld') return 'salbei';
   if (art === 'stern') return 'papier';
-  return (zeile * 3 + spalte * 5) % 7 === 0 ? 'gold' : (zeile + spalte * 3) % 8 === 2 ? 'koralle' : 'kobalt';
+  return (zeile * 3 + spalte * 5) % 7 === 0
+    ? 'gold'
+    : (zeile + spalte * 3) % 8 === 2
+      ? 'koralle'
+      : (zeile + spalte) % 3 === 1
+        ? 'kobalt'
+        : 'gruen-950';
 }
 
 /** Bildausschnitt der Wand: `reihen` Fliesen im Quadrat ab der ersten Fliesenmitte */

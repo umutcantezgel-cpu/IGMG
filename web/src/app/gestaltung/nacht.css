@@ -1,11 +1,11 @@
 /*
- * Die Nachtfassung (ADR 0056): dieselbe Website bei Nacht – helle Tinte auf Indigo, Links in Gold, die Fliesen leuchten weiter.
- * Vorbild ist der „Blaue Koran“ (Goldschrift auf indigoblauem Pergament). `data-nacht` am <html> setzt das Skript aus
+ * Die Nachtfassung (ADR 0056): dieselbe Website bei Nacht – helle Tinte auf Tannengrün, Links in Gold, die Fliesen leuchten weiter.
+ * Vorbild ist der „Blaue Koran“ (Goldschrift auf dunklem Pergament), der Grund ist seit dem 23.12.2026 Grün statt Indigo. `data-nacht` am <html> setzt das Skript aus
  * `LichtDerZeit` vor dem ersten Zeichnen (lib/gestaltung/nachtskript.ts); ohne Wahl gilt der Tag. Es wechseln nur Farbtokens:
  *
  * 1. Grund und Tinte (`--color-papier`, `--color-tinte` …) tauschen die Plätze. Glasuren (Kobalt, Türkis, Gold …) bleiben.
  * 2. Farben, die mal Fläche und mal Schrift sind, haben unten je einen eigenen Namen (`--background-color-…`, `--text-color-…`):
- *    So bleibt `text-weiss` auf Kobalt weiß, während die Fläche `bg-weiss` zu Indigo wird.
+ *    So bleibt `text-weiss` auf Zypresse weiß, während die Fläche `bg-weiss` zu Nachtgrün wird.
  * 3. Auf hellen Glasuren (Gold, helles Türkis, Lampenlicht) und in `data-taglicht` gilt der Tag weiter, samt dunkler Schrift.
  *
  * Gedruckt wird immer der Tag.
@@ -61,33 +61,33 @@
   --tag-fehler-toenung: var(--color-fehler-toenung);
   --tag-warnung-toenung: var(--color-warnung-toenung);
   --tag-info-toenung: var(--color-info-toenung);
-  /* Indigo: aus Kobalt, nur dunkler */
-  --indigo: oklch(from var(--color-kobalt) 0.235 0.072 h);
-  --indigo-tief: oklch(from var(--color-kobalt) 0.165 0.045 h);
-  --indigo-hell: oklch(from var(--color-kobalt) 0.29 0.08 h);
+  /* Nachtgrün: das Grün des Logos, nur dunkler */
+  --nachtgruen: oklch(from var(--color-gruen-950) 0.225 0.037 h);
+  --nachtgruen-tief: oklch(from var(--color-gruen-950) 0.165 0.027 h);
+  --nachtgruen-hell: oklch(from var(--color-gruen-950) 0.29 0.047 h);
   --goldtinte: oklch(from var(--color-gold) 0.86 0.1 h);
   /* Gewähltes (Antwort, Auswahlkarte), Häkchen mit seinem Zeichen, Stern der Aufzählungen (bedienung.css) */
   --wahl: var(--color-gruen-950);
-  --haken-grund: var(--color-kobalt);
+  --haken-grund: var(--color-zypresse);
   --haken-zeichen: var(--color-weiss);
   --listenstern: var(--tag-listenstern);
 }
 
 @media screen {
   html[data-nacht] {
-    background: var(--indigo);
+    background: var(--nachtgruen);
     color-scheme: dark;
-    scrollbar-color: oklch(from var(--color-kobalt) 0.55 0.1 h) var(--indigo-tief);
+    scrollbar-color: oklch(from var(--color-gruen-950) 0.55 0.07 h) var(--nachtgruen-tief);
   }
 
   html[data-nacht] body {
-    --color-papier: var(--indigo);
-    --color-sand: oklch(from var(--color-kobalt) 0.265 0.076 h);
+    --color-papier: var(--nachtgruen);
+    --color-sand: oklch(from var(--color-gruen-950) 0.255 0.042 h);
     --color-tinte: oklch(from var(--color-lampe) 0.94 0.025 h);
     --color-tinte-2: oklch(from var(--color-lampe) 0.86 0.025 h);
     --color-tinte-3: oklch(from var(--color-lampe) 0.76 0.025 h);
-    --color-linie: oklch(from var(--color-kobalt) 0.42 0.08 h);
-    --color-rand: oklch(from var(--color-kobalt) 0.68 0.08 h);
+    --color-linie: oklch(from var(--color-gruen-950) 0.42 0.05 h);
+    --color-rand: oklch(from var(--color-gruen-950) 0.68 0.05 h);
     --color-fehler-toenung: oklch(from var(--color-fehler) 0.32 0.08 h);
     --color-warnung-toenung: oklch(from var(--color-gold) 0.34 0.05 h);
     --color-info-toenung: oklch(from var(--color-info) 0.34 0.08 h);
@@ -108,12 +108,12 @@
     --color-tag-neuigkeiten: oklch(from var(--color-gruen-700) 0.85 0.1 h);
     --color-tag-neuigkeiten-bg: oklch(from var(--color-gruen-700) 0.33 0.05 h);
     --color-tag-gemeinde: var(--color-tinte-2);
-    --color-tag-gemeinde-bg: var(--indigo-hell);
+    --color-tag-gemeinde-bg: var(--nachtgruen-hell);
 
-    --background-color-weiss: var(--indigo-hell);
-    --background-color-tinte: var(--color-kobalt);
-    --background-color-gruen-50: oklch(from var(--color-tuerkis) 0.33 0.055 h);
-    --background-color-gruen-100: oklch(from var(--color-tuerkis) 0.4 0.075 h);
+    --background-color-weiss: var(--nachtgruen-hell);
+    --background-color-tinte: var(--color-salbei);
+    --background-color-gruen-50: oklch(from var(--color-gruen-700) 0.33 0.05 h);
+    --background-color-gruen-100: oklch(from var(--color-gruen-700) 0.4 0.065 h);
     --text-color-papier: var(--tag-papier);
     --text-color-gruen-700: var(--goldtinte);
     --text-color-gruen-800: var(--color-lampe);
@@ -141,12 +141,12 @@
     --fill-tinte: var(--tag-tinte);
     --stroke-tinte: var(--tag-tinte);
     --accent-color-gruen-700: var(--color-gold);
-    --wahl: var(--color-kobalt);
+    --wahl: var(--color-salbei);
     --haken-grund: var(--color-gold);
     --haken-zeichen: var(--tag-tinte);
     --listenstern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 100 100'%3E%3Cpath fill='%23d7ae58' d='M50 0 64.6 14.6H85.4V35.4L100 50 85.4 64.6V85.4H64.6L50 100 35.4 85.4H14.6V64.6L0 50 14.6 35.4V14.6H35.4Z'/%3E%3C/svg%3E");
 
-    /* Tajwid-Familien als Schrift (`.tj-…`), alle ≥ 8:1 auf dem Indigo der Seite */
+    /* Tajwid-Familien als Schrift (`.tj-…`), alle ≥ 8:1 auf dem Nachtgrün der Seite */
     --tj-ghunna: #ffb37d;
     --tj-ikhfa: #a5e08d;
     --tj-iqlab: #d9b8ff;
@@ -154,15 +154,15 @@
     --tj-madd: #ff9d92;
     --tj-stumm: #aeb4c6;
 
-    /* Der Hauch der Tageszeit hinter leisen Abschnitten ist nachts Indigo */
-    --licht-hauch: oklch(from var(--color-kobalt) 0.275 0.078 h);
+    /* Der Hauch der Tageszeit hinter leisen Abschnitten ist nachts Nachtgrün */
+    --licht-hauch: oklch(from var(--color-gruen-950) 0.265 0.044 h);
 
     /* shadcn/ui-Aliase stehen am :root und kennen den Tausch nicht */
     --background: var(--color-papier);
     --foreground: var(--color-tinte);
-    --card: var(--indigo-hell);
+    --card: var(--nachtgruen-hell);
     --card-foreground: var(--color-tinte);
-    --popover: var(--indigo-hell);
+    --popover: var(--nachtgruen-hell);
     --popover-foreground: var(--color-tinte);
     --secondary: var(--color-sand);
     --secondary-foreground: var(--color-tinte);
@@ -176,7 +176,7 @@
     --ring: var(--color-tinte);
   }
 
-  /* Tinte als Linie und Punkt: hell; als Knopf mit weißer Schrift: Kobalt (oben) */
+  /* Tinte als Linie und Punkt: hell; als Knopf mit weißer Schrift: Salbei (oben) */
   html[data-nacht]
     body
     :is(
@@ -186,13 +186,13 @@
     --background-color-tinte: var(--color-tinte);
   }
 
-  /* Tinte als dunkle Fläche (`data-dunkel`) und hinter Dialogen: tiefes Indigo */
+  /* Tinte als dunkle Fläche (`data-dunkel`) und hinter Dialogen: tiefes Nachtgrün */
   html[data-nacht] body [data-dunkel],
   html[data-nacht] body dialog::backdrop {
-    --background-color-tinte: var(--indigo-tief);
+    --background-color-tinte: var(--nachtgruen-tief);
   }
 
-  /* Knöpfe in Nachtgrün gingen im Indigo unter: nachts eine Stufe heller, beim Zeigen noch eine */
+  /* Knöpfe in Tannengrün gingen im Nachtgrün unter: nachts eine Stufe heller, beim Zeigen noch eine */
   html[data-nacht] body :is(a, button).bg-gruen-950:is(.rounded-pill, [data-slot='button']) {
     background-color: var(--color-gruen-700);
     &:hover {
@@ -200,7 +200,7 @@
     }
   }
 
-  /* Gewähltes in Nachtgrün ginge auf den Karten unter: nachts Kobalt mit heller Kante */
+  /* Gewähltes in Tannengrün ginge auf den Karten unter: nachts Salbei mit heller Kante */
   html[data-nacht]
     body
     :is(.option.bg-gruen-950, [aria-pressed='true'].bg-gruen-950:not(.rounded-pill), [class*='has-checked:bg-gruen-950']:has(:checked)) {
@@ -228,9 +228,11 @@
       [data-taglicht],
       .bg-gold,
       .bg-tuerkis-hell,
+      .bg-minze,
       .bg-lampe,
       [class*='hover:bg-gold']:hover,
       [class*='hover:bg-tuerkis-hell']:hover,
+      [class*='hover:bg-minze']:hover,
       [class*='has-checked:bg-gold']:has(:checked)
     ) {
     --color-papier: var(--tag-papier);
@@ -267,7 +269,7 @@
     --border-color-info: var(--color-info);
     --outline-color-gruen-950: var(--color-gruen-950);
     --wahl: var(--color-gruen-950);
-    --haken-grund: var(--color-kobalt);
+    --haken-grund: var(--color-zypresse);
     --haken-zeichen: var(--color-weiss);
     --listenstern: var(--tag-listenstern);
     color-scheme: light;
@@ -284,7 +286,7 @@
 
   @layer base {
     /* Ohne eigene Textfarbe erbten sie sonst die helle Tinte der Nacht */
-    html[data-nacht] body :is([data-taglicht], .bg-gold, .bg-tuerkis-hell, .bg-lampe) {
+    html[data-nacht] body :is([data-taglicht], .bg-gold, .bg-tuerkis-hell, .bg-minze, .bg-lampe) {
       color: var(--color-tinte);
     }
     html[data-nacht] body :is(input, progress) {
@@ -310,15 +312,15 @@ html[data-nacht] .nur-tags {
   outline: none;
 }
 .lichtwahl [data-nachtwahl='aus'] {
-  --fenster: linear-gradient(#7cc4ee, #f7fbfb);
+  --fenster: linear-gradient(#a9d6be, #f8fbf9);
 }
 .lichtwahl [data-nachtwahl='an'] {
   --fenster:
     radial-gradient(circle at 50% 42%, var(--color-gold) 0.1875rem, transparent 0.21875rem),
-    linear-gradient(var(--color-kobalt), var(--indigo));
+    linear-gradient(var(--color-zypresse), var(--nachtgruen));
 }
 .lichtwahl [data-nachtwahl='himmel'] {
-  --fenster: linear-gradient(105deg, #7cc4ee 48%, var(--color-kobalt) 52%);
+  --fenster: linear-gradient(105deg, #a9d6be 48%, var(--color-zypresse) 52%);
 }
 .lichtwahl-an {
   display: none;
@@ -341,7 +343,7 @@ html[data-nachtwahl='himmel'] .lichtwahl [data-nachtwahl='himmel'] {
 }
 
 /*
- * B-37 Es wird Nacht: Der Indigohimmel rollt hinter der Fliesenkante von oben über die Seite, der Tag geht von unten auf.
+ * B-37 Es wird Nacht: Der Nachthimmel rollt hinter der Fliesenkante von oben über die Seite, der Tag geht von unten auf.
  * Gleiche Kante wie B-26 und B-36; Seite und Kopf wandern als ein Bild.
  */
 /* Kopf, Seiteninhalt und Karten tragen eigene Namen für Seitenwechsel; hier zählt nur das ganze Bild */

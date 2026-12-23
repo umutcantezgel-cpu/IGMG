@@ -20,7 +20,7 @@ export async function HaseneKasten() {
     <section
       aria-labelledby="spenden-hasene"
       data-spenden="hasene"
-      className="relative isolate overflow-clip border-t-8 border-papier bg-koralle text-weiss"
+      className="relative isolate overflow-clip border-t-8 border-papier bg-zypresse text-weiss"
     >
       <Gitter
         art="acht"

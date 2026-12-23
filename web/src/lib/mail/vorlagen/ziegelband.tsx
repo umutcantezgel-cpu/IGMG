@@ -20,7 +20,7 @@ function ziegel(x: number, y: number): string {
   if (d === 2) return F.gold;
   if (d === 3) return F.kobalt;
   if (d === 4) return F.weiss;
-  if (d === 5) return F.tuerkis;
+  if (d === 5) return F.salbei;
   if (d === 6) return F.tiefgruen;
   if (d === 7) return F.gold;
   return F.gruen;

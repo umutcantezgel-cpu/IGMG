@@ -12,9 +12,9 @@ import { Titeltext } from './Titeltext';
 
 const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
   moschee: { flaeche: 'bg-gruen-950', ton: 'gruen' },
-  islam: { flaeche: 'bg-kobalt', ton: 'kobalt' },
-  bildung: { flaeche: 'bg-tuerkis', ton: 'tuerkis' },
-  organisationen: { flaeche: 'bg-koralle', ton: 'koralle' },
+  islam: { flaeche: 'bg-zypresse', ton: 'zypresse' },
+  bildung: { flaeche: 'bg-salbei', ton: 'salbei' },
+  organisationen: { flaeche: 'bg-gruen-800', ton: 'koralle' },
 };
 /** Seiten mit Formular oder Vorgang: dort lenkt nichts vom Abschluss ab */
 const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);

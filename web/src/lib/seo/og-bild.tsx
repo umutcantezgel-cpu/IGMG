@@ -67,7 +67,7 @@ export const OG_GROESSE = { width: 1200, height: 630 } as const;
  */
 export const OG_FARBEN = {
   /** Spiegel von --color-papier: Fuge und Schrift auf Glasur. */
-  papier: '#f7fbfb',
+  papier: '#f8fbf9',
   /** Spiegel von --color-weiss: Titel auf Glasur. */
   weiss: '#ffffff',
   /** Spiegel von --color-tinte: dunkle Schrift. */
@@ -77,9 +77,15 @@ export const OG_FARBEN = {
   /** Spiegel von --color-gruen-950: Fläche. */
   gruen950: '#0e3929',
   /** Spiegel von --color-gruen-700: Fliese. */
-  gruen700: '#047857',
+  gruen700: '#227355',
   /** Spiegel von --color-gruen-100: Zeile unter dem Titel, Fliese. */
   gruen100: '#d3f0e2',
+  /** Spiegel von --color-zypresse: Fläche und Fliese. */
+  zypresse: '#1b5440',
+  /** Spiegel von --color-salbei: Fläche und Fliese. */
+  salbei: '#366f5a',
+  /** Spiegel von --color-minze: Fliese. */
+  minze: '#a5c9b8',
   /** Spiegel von --color-tuerkis: Fliese. */
   tuerkis: '#08707f',
   /** Spiegel von --color-tuerkis-hell: Fliese. */
@@ -97,7 +103,7 @@ export const OG_FARBEN = {
   /** Spiegel von --color-org-kgt-toenung: Fliese. */
   orgKgtToenung: '#ffeef3',
   /** Spiegel von --color-org-gt-text: Fliese. */
-  orgGtText: '#006177',
+  orgGtText: '#1b6059',
 } as const;
 
 /**
@@ -488,9 +494,9 @@ export function ogGestaltung({
 /** Glasur und Fliesenton je Bereich (wie „Weiter mit“ und die Menüfelder); Organisationen in ihrer eigenen Farbe. */
 const GLASUR: Partial<Record<Bereich, { grund: string; ton: FliesenTon }>> = {
   moschee: { grund: OG_FARBEN.gruen950, ton: 'gruen' },
-  islam: { grund: OG_FARBEN.kobalt, ton: 'kobalt' },
-  organisationen: { grund: OG_FARBEN.koralle, ton: 'koralle' },
-  bildung: { grund: OG_FARBEN.tuerkis, ton: 'tuerkis' },
+  islam: { grund: OG_FARBEN.zypresse, ton: 'zypresse' },
+  organisationen: { grund: OG_FARBEN.gruen700, ton: 'koralle' },
+  bildung: { grund: OG_FARBEN.salbei, ton: 'salbei' },
 };
 
 /**

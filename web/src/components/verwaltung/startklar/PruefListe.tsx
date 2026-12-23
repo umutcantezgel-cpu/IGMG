@@ -59,8 +59,8 @@ export type PruefTexte = {
 const STERN_FARBE: Record<PruefStatus, string> = {
   fehler: 'bg-fehler',
   warnung: 'bg-gold',
-  manuell: 'bg-kobalt',
-  hinweis: 'bg-tuerkis-hell',
+  manuell: 'bg-zypresse',
+  hinweis: 'bg-minze',
   ok: 'bg-gruen-700',
 };
 

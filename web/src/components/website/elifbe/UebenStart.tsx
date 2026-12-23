@@ -9,10 +9,10 @@ const Uebungen = lazy(() => import('./Uebungen').then((m) => ({ default: m.Uebun
 /** Glasur je Übungsart; `alle` ist die große goldene Platte. Alle Paare tragen Text (≥ 4,5:1). */
 const PLATTE: Record<UebungsArt | 'alle', string> = {
   alle: 'bg-gold text-tinte hover:bg-tinte hover:text-gold',
-  erkennen: 'bg-kobalt text-weiss hover:bg-tinte',
+  erkennen: 'bg-zypresse text-weiss hover:bg-tinte',
   zuordnen: 'bg-koralle text-weiss hover:bg-tinte',
   lesen: 'bg-gruen-950 text-weiss hover:bg-tinte',
-  nachspuren: 'bg-tuerkis-hell text-tinte hover:bg-tinte hover:text-weiss',
+  nachspuren: 'bg-minze text-tinte hover:bg-tinte hover:text-weiss',
 };
 
 /** Bild jeder Platte aus den Übungsdaten: Buchstabe, verbundene Form, Silbe, Buchstabe zum Nachfahren. */

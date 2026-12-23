@@ -2,7 +2,7 @@ import { blindlinien } from '@/lib/ornament/blindlinien';
 import { kachel, type OrnamentArt } from '@/lib/ornament/geometrie';
 import { Lupe } from './Lupe';
 
-type Farbe = 'papier' | 'tuerkis' | 'tuerkis-hell' | 'kobalt' | 'gold' | 'koralle' | 'gruen-950';
+type Farbe = 'papier' | 'zypresse' | 'salbei' | 'minze' | 'kobalt' | 'gold' | 'koralle' | 'gruen-950';
 
 /**
  * Fliesenbild mit Lupe: farbige Glasur und darunter die Zeichnung, beide aus derselben Rechnung (`kachel`, `blindlinien`).

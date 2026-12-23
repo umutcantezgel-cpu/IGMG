@@ -220,7 +220,7 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
   );
 }
 
-const GLASUREN = ['bg-kobalt', 'bg-koralle', 'bg-tuerkis'] as const;
+const GLASUREN = ['bg-zypresse', 'bg-koralle', 'bg-salbei'] as const;
 
 /**
  * Drei Beiträge als Fliesenwand von Fensterrand zu Fensterrand. Nachrichtenseite: der erste groß, die zwei anderen daneben

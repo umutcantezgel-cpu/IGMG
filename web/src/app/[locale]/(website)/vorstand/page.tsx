@@ -30,7 +30,7 @@ function zeitraum(v: { von: string; bis: string; aktuell: boolean }, heute: stri
 }
 
 /** Glasur der Kissen in der Reihenfolge der Ämter; der Vorsitz auf Koralle */
-const KISSEN = ['bg-koralle', 'bg-kobalt', 'bg-tuerkis', 'bg-gruen-800', 'bg-gruen-800', 'bg-tuerkis', 'bg-kobalt'];
+const KISSEN = ['bg-koralle', 'bg-zypresse', 'bg-salbei', 'bg-gruen-800', 'bg-gruen-800', 'bg-salbei', 'bg-zypresse'];
 
 /** Leerzustand (REFERENZ §2): ein Satz, nächster Schritt als Knopf (nur wenn der Schlüssel steht). */
 function Leerzustand({ text, schritt }: { text: string; schritt: string | null }) {
@@ -122,19 +122,13 @@ export default async function VorstandSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="vorstand-vorsitz" className="silsile relative isolate overflow-clip bg-tuerkis pt-abschnitt">
-        <Gitter
-          art="acht"
-          groesse={170}
-          winkel={67.5}
-          strich={1}
-          className="absolute inset-0 -z-10 size-full text-tuerkis-hell opacity-25"
-        />
+      <section aria-labelledby="vorstand-vorsitz" className="silsile relative isolate overflow-clip bg-salbei pt-abschnitt">
+        <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-10 size-full text-minze opacity-25" />
         <span aria-hidden className="silsile-stab" />
         <div data-taglicht className="silsile-rolle">
           <div className="mx-auto flex max-w-seitenkopf flex-col gap-10">
             <div className="flex flex-col items-center gap-3 text-center">
-              {fuehrungSeit ? <p className="text-20 font-bold text-kobalt">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}
+              {fuehrungSeit ? <p className="text-20 font-bold text-gruen-700">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}
               <h2 id="vorstand-vorsitz" className="scroll-mt-24 text-display-1 font-bold text-balance">
                 {t('vorsitzTitel')}
               </h2>
@@ -171,7 +165,7 @@ export default async function VorstandSeite() {
         <span aria-hidden className="silsile-wulst" />
       </section>
 
-      <section aria-labelledby="vorstand-dank" className="relative isolate overflow-clip bg-koralle text-weiss">
+      <section aria-labelledby="vorstand-dank" className="relative isolate overflow-clip bg-zypresse text-weiss">
         <Gitter art="acht" groesse={151} winkel={67.5} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
         <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-6 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <h2 id="vorstand-dank" className="text-display-1 font-bold text-balance">

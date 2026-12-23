@@ -48,10 +48,10 @@ function Zeichnung({ schritt }: { schritt: (typeof SCHRITTE)[number] }) {
         : null}
       {schritt === 'wand' ? (
         <>
-          <rect x="-100" y="-100" width="200" height="200" className="fill-kobalt" />
+          <rect x="-100" y="-100" width="200" height="200" className="fill-zypresse" />
           {nachbarn.map(([x, y]) => (
             <g key={`${x}${y}`} transform={`translate(${x} ${y})`} className="stroke-gruen-950">
-              <path d={stern(8, 50, 50 * INNEN)} className="fill-tuerkis-hell" />
+              <path d={stern(8, 50, 50 * INNEN)} className="fill-minze" />
               <path d={stern(8, 28, 28 * INNEN, -67.5)} className="fill-gold" />
             </g>
           ))}

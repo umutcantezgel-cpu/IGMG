@@ -34,12 +34,12 @@ const ZIELE: Record<Teil, Ziel> = {
   teppich: '/veranstaltungen',
 };
 const BOEGEN: Record<Teil, { flaeche: string; gitter: 'acht' | 'tuer72' | 'quadrat10' | 'vier' }> = {
-  fliese: { flaeche: 'bg-tuerkis', gitter: 'acht' },
+  fliese: { flaeche: 'bg-salbei', gitter: 'acht' },
   tuer: { flaeche: 'bg-gruen-700', gitter: 'tuer72' },
-  gewoelbe: { flaeche: 'bg-koralle', gitter: 'acht' },
-  schrift: { flaeche: 'bg-kobalt', gitter: 'vier' },
+  gewoelbe: { flaeche: 'bg-gruen-800', gitter: 'acht' },
+  schrift: { flaeche: 'bg-zypresse', gitter: 'vier' },
   licht: { flaeche: 'bg-gruen-950', gitter: 'acht' },
-  teppich: { flaeche: 'bg-tuerkis', gitter: 'quadrat10' },
+  teppich: { flaeche: 'bg-salbei', gitter: 'quadrat10' },
 };
 const QUELLEN = [
   { name: 'Kubadabad Palace', haus: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Kubadabad_Palace' },
@@ -210,7 +210,7 @@ export default async function MusterSeite() {
               key={art}
               className={cn(
                 'relative isolate flex flex-col justify-between gap-4 overflow-clip px-4 pt-10 pb-6 md:px-8',
-                art === 'kufi' ? 'bg-kobalt text-weiss' : 'bg-tuerkis-hell text-tinte',
+                art === 'kufi' ? 'bg-zypresse text-weiss' : 'bg-minze text-tinte',
               )}
             >
               <span
@@ -284,7 +284,7 @@ export default async function MusterSeite() {
             <p className="text-18 text-tinte-2">{t('quellen.text')}</p>
             <Link
               href="/gestaltung"
-              className="group mt-4 flex max-w-text druck flex-col gap-1 self-start bg-kobalt p-5 text-weiss no-underline hover:text-weiss md:p-7"
+              className="group mt-4 flex max-w-text druck flex-col gap-1 self-start bg-zypresse p-5 text-weiss no-underline hover:text-weiss md:p-7"
             >
               <span className="flex items-center gap-3 font-display text-24 leading-tight font-bold md:text-30">
                 {tg('titel')}

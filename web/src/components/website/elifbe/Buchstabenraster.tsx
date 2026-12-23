@@ -34,7 +34,7 @@ export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { clas
           <Link
             href={ziel(b)}
             data-morph-karte={`b-${b.slug}`}
-            className="group flex druck flex-col items-center pb-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss focus-visible:relative focus-visible:z-10"
+            className="group flex druck flex-col items-center pb-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-salbei hover:text-weiss focus-visible:relative focus-visible:z-10"
           >
             <span className="sr-only">{label(b)}</span>
             <span
@@ -42,7 +42,7 @@ export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { clas
               className="relative isolate block w-full text-center text-[3.25rem] leading-[1.9] md:text-ziffer md:leading-loose"
             >
               <span
-                className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-tuerkis-hell group-hover:bg-weiss/50"
+                className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-minze group-hover:bg-weiss/50"
                 style={{ translate: `0 ${SCHRIFTLINIE}` }}
               />
               <span lang="ar" dir="rtl" data-morph="glyphe" className="block leading-[inherit]">
@@ -70,7 +70,7 @@ const GLASUR: ReadonlyMap<string, string> = (() => {
   for (const b of BUCHSTABEN) {
     if (b.familie !== vorige) i++;
     vorige = b.familie;
-    karte.set(b.slug, i % 2 === 0 ? 'bg-papier' : 'bg-tuerkis-hell');
+    karte.set(b.slug, i % 2 === 0 ? 'bg-papier' : 'bg-minze');
   }
   return karte;
 })();

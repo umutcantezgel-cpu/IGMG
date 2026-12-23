@@ -28,12 +28,9 @@ export async function NaechsterTag({
   // Unter acht Tagen bleibt die Größe stehen, die Reihe wird kürzer
   const felder = Math.max(anzahl + 1, 8);
   return (
-    <section
-      aria-labelledby="kalender-naechster"
-      className="relative isolate overflow-clip border-t-8 border-papier bg-tuerkis-hell text-tinte"
-    >
+    <section aria-labelledby="kalender-naechster" className="relative isolate overflow-clip border-t-8 border-papier bg-minze text-tinte">
       <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-8 px-4 pt-8 pb-6 md:gap-x-14 md:px-8 md:pt-abschnitt-klein md:pb-8">
-        <p className="-ml-8 grid size-40 place-content-center justify-items-center bg-kobalt text-center font-display text-18 leading-tight font-bold text-weiss sternform md:ml-0 md:size-[max(18rem,var(--text-buehne)*1.94)] md:text-24 wand:text-30">
+        <p className="-ml-8 grid size-40 place-content-center justify-items-center bg-zypresse text-center font-display text-18 leading-tight font-bold text-weiss sternform md:ml-0 md:size-[max(18rem,var(--text-buehne)*1.94)] md:text-24 wand:text-30">
           {anzahl > 0
             ? t.rich('naechster.noch', {
                 anzahl,

@@ -10,7 +10,7 @@ const ICON: Record<SurenStufe, LucideIcon> = { leer: Circle, audio: AudioLines, 
 const TON: Record<SurenStufe, string> = {
   leer: 'bg-gruen-100 text-tinte',
   audio: 'bg-gold text-gruen-950',
-  verse: 'bg-tuerkis-hell text-gruen-950',
+  verse: 'bg-minze text-gruen-950',
   fertig: 'bg-gruen-950 text-weiss',
 };
 

@@ -33,7 +33,7 @@ const BUEHNE: Record<Farbe, { flaeche: string; perle: string; schatten: string; 
     dunkel: true,
   },
   koralle: {
-    flaeche: 'bg-tuerkis-hell text-tinte',
+    flaeche: 'bg-minze text-tinte',
     perle: 'fill-koralle',
     schatten: 'fill-tinte',
     stern: 'fill-lampe',
@@ -41,7 +41,7 @@ const BUEHNE: Record<Farbe, { flaeche: string; perle: string; schatten: string; 
     dunkel: false,
   },
   bernstein: {
-    flaeche: 'bg-kobalt text-weiss',
+    flaeche: 'bg-zypresse text-weiss',
     perle: 'fill-gold',
     schatten: 'fill-gold-tief',
     stern: 'fill-lampe',
@@ -57,7 +57,7 @@ const BUEHNE: Record<Farbe, { flaeche: string; perle: string; schatten: string; 
     dunkel: false,
   },
 };
-const PROBE: Record<Farbe, string> = { tuerkis: 'bg-tuerkis-hell', koralle: 'bg-koralle', bernstein: 'bg-gold', kobalt: 'bg-kobalt' };
+const PROBE: Record<Farbe, string> = { tuerkis: 'bg-minze', koralle: 'bg-koralle', bernstein: 'bg-gold', kobalt: 'bg-zypresse' };
 
 /** Mitte des Sterns mit der Zahl */
 const STERN_Y = 236;

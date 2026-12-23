@@ -23,7 +23,7 @@ const RAND = { x: (210 - 2 * SCHILD.b) / 2, y: (297 - 5 * SCHILD.h) / 2 };
  */
 export function Namensschild({ person: p, farbe, nr = 0, marke }: { person: Person; farbe: Farbwahl; nr?: number; marke: string }) {
   const kennung = `namensschild-${p.name || nr}`;
-  const glasur = p.name && farbe === 'bunt' ? (BUNT[Math.floor(zufall(kennung)() * BUNT.length)] ?? 'kobalt') : farbeVon(farbe, nr);
+  const glasur = p.name && farbe === 'bunt' ? (BUNT[Math.floor(zufall(kennung)() * BUNT.length)] ?? 'zypresse') : farbeVon(farbe, nr);
   const breit = SCHILD.b - 9;
   const { mass, zeilen } = schriftImKasten(p.name, breit, 22, 16, 4);
   return (

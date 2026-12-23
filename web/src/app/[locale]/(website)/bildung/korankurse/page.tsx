@@ -42,11 +42,11 @@ export default async function KorankurseSeite() {
       <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
       <section aria-labelledby="kurse">
         {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
-        <div className="mektep relative isolate overflow-clip bg-tuerkis text-weiss">
+        <div className="mektep relative isolate overflow-clip bg-salbei text-weiss">
           <div aria-hidden className="mektep-licht max-md:left-[76%]! md:left-[64%]!">
             {[0, 1, 2].map((i) => (
               <span key={i}>
-                <Gitter art="acht" groesse={110} strich={7} className="size-full text-tuerkis" />
+                <Gitter art="acht" groesse={110} strich={7} className="size-full text-zypresse" />
               </span>
             ))}
           </div>
@@ -73,7 +73,7 @@ export default async function KorankurseSeite() {
                 <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
                 <Link
                   href="/kontakt"
-                  className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss"
+                  className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-salbei hover:text-weiss"
                 >
                   {t('kontaktKnopf')}
                 </Link>

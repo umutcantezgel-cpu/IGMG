@@ -362,7 +362,7 @@ export function ChatFenster({
                     className={klassen(
                       'schriftfeld w-fit px-6 py-4 text-18 wrap-anywhere whitespace-pre-wrap md:text-20',
                       n.eigen ? 'schriftfeld-eigen' : 'max-md:col-span-2 md:col-start-2',
-                      n.text === null ? 'bg-gruen-100 text-tinte-2 italic' : n.eigen ? 'bg-kobalt text-weiss' : 'bg-weiss text-tinte',
+                      n.text === null ? 'bg-gruen-100 text-tinte-2 italic' : n.eigen ? 'bg-zypresse text-weiss' : 'bg-weiss text-tinte',
                     )}
                   >
                     {n.text ?? texte.entfernt}
@@ -644,7 +644,7 @@ function Leerlauf({ text, laedt = false }: { text: string; laedt?: boolean }) {
   return (
     <li className="flex flex-col gap-3">
       <span aria-hidden className={klassen('schriftfeld h-14 w-3/5 bg-weiss', laedt && 'opacity-50')} />
-      <span aria-hidden className={klassen('schriftfeld schriftfeld-eigen h-14 w-2/5 self-end bg-tuerkis', laedt && 'opacity-50')} />
+      <span aria-hidden className={klassen('schriftfeld schriftfeld-eigen h-14 w-2/5 self-end bg-salbei', laedt && 'opacity-50')} />
       <span aria-hidden className={klassen('schriftfeld h-14 w-1/2 bg-weiss', laedt && 'opacity-50')} />
       <span className="mt-3 max-w-text font-display text-24 font-bold text-balance">{text}</span>
     </li>

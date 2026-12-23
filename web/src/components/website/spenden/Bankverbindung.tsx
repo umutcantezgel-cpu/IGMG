@@ -12,13 +12,13 @@ import { KopierKnopf } from './KopierKnopf';
 export async function Bankverbindung({ ansicht, zweckTitel }: { ansicht: SpendenAnsicht; zweckTitel: string }) {
   const t = await getTranslations('spenden');
   return (
-    <section aria-labelledby="spenden-bank" className="relative isolate overflow-clip bg-tuerkis text-weiss">
+    <section aria-labelledby="spenden-bank" className="relative isolate overflow-clip bg-salbei text-weiss">
       <Gitter
         art="acht"
         groesse={260}
         winkel={67.5}
         strich={1}
-        className="absolute inset-y-0 right-0 -z-10 h-full w-full text-tuerkis-hell opacity-20 lg:w-1/2"
+        className="absolute inset-y-0 right-0 -z-10 h-full w-full text-minze opacity-20 lg:w-1/2"
       />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8 lg:gap-16">
         <div className="@container flex flex-col gap-5">

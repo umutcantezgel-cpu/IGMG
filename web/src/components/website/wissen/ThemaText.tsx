@@ -39,7 +39,7 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
   return (
     <section aria-labelledby="thema-einfuehrung">
       {vorspann ? (
-        <div className="relative isolate overflow-clip bg-tuerkis text-weiss">
+        <div className="relative isolate overflow-clip bg-salbei text-weiss">
           <Gitter
             art="acht"
             groesse={150}

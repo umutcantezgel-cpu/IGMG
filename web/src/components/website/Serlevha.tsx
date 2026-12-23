@@ -41,7 +41,7 @@ export function SerlevhaBlatt({
   link: ReactNode;
 }) {
   return (
-    <article aria-labelledby={id} className={klassen('serlevha-blatt', koran ? 'bg-kobalt' : 'bg-gruen-950')}>
+    <article aria-labelledby={id} className={klassen('serlevha-blatt', koran ? 'bg-zypresse' : 'bg-gruen-950')}>
       <Gitter art="acht" groesse={84} winkel={67.5} strich={1.6} className="absolute inset-0 size-full text-gold/55" />
       <h3 id={id} className="serlevha-schild font-display text-20 leading-tight font-bold md:text-24">
         {titel}

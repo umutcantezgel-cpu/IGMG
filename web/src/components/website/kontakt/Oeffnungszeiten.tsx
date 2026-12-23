@@ -39,7 +39,7 @@ export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kont
       ];
   const zeitraeume = kontakt.oeffnungszeiten.filter((z) => z.start && z.ende).map((z) => ({ tage: z.von, start: z.start, ende: z.ende }));
   return (
-    <section aria-labelledby="kontakt-oeffnungszeiten" className="zeittuer relative isolate overflow-clip bg-kobalt text-weiss">
+    <section aria-labelledby="kontakt-oeffnungszeiten" className="zeittuer relative isolate overflow-clip bg-zypresse text-weiss">
       <span aria-hidden className="zeittuer-boden" />
       <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex flex-col gap-5 self-center md:col-start-2 md:row-start-1 md:pb-28 lg:pb-36">

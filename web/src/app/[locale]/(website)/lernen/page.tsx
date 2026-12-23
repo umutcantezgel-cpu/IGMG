@@ -31,7 +31,7 @@ const ANLIEGEN = [
 
 /** Satzteil als Weg: goldene Linie darunter, bündig mit der Überschrift; im Zeiger wird die Linie blau und der Pfeil rückt vor. */
 const SATZTEIL =
-  'flex min-h-13 druck items-center justify-between gap-3 border-b-3 border-gold py-1 font-display leading-tight font-bold text-kobalt no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt hover:text-kobalt md:inline-flex md:min-h-14 md:border-b-4';
+  'flex min-h-13 druck items-center justify-between gap-3 border-b-3 border-gold py-1 font-display leading-tight font-bold text-gruen-700 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt hover:text-gruen-700 md:inline-flex md:min-h-14 md:border-b-4';
 
 /** Fliesen am Rand der beiden Lern-App-Zeilen: am Telefon als Band über dem Titel, am Rechner so hoch wie die Zeile */
 const FLIESEN = 'h-24 max-md:order-first md:h-full md:min-h-48 md:w-72';
@@ -104,7 +104,7 @@ export default async function LernenSeite() {
                 linkText: t('elifbeLink'),
                 stern: 'bg-tuerkis text-weiss',
                 bild: (
-                  <span lang="ar" dir="rtl" className="text-48 leading-[1.5] text-tuerkis">
+                  <span lang="ar" dir="rtl" className="text-48 leading-[1.5] text-gruen-700">
                     {buchstaben}
                   </span>
                 ),

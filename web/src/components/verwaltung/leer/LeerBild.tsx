@@ -8,32 +8,32 @@ import { DINGE } from './dinge';
 
 type Bild = { ding: string; glasur: string };
 const KORB: Bild = { ding: 'korb', glasur: 'bg-gruen-950 text-gold' };
-const LUPE: Bild = { ding: 'lupe', glasur: 'bg-tuerkis text-weiss' };
+const LUPE: Bild = { ding: 'lupe', glasur: 'bg-salbei text-weiss' };
 
 /** Je Bereich der Gegenstand, mit dem dort gearbeitet wird; der längste passende Pfad gewinnt. */
 const BILDER: readonly (readonly [pfad: string, bild: Bild])[] = [
-  ['eingaenge', { ding: 'faecher', glasur: 'bg-kobalt text-tuerkis-hell' }],
+  ['eingaenge', { ding: 'faecher', glasur: 'bg-zypresse text-minze' }],
   ['postfach', { ding: 'benachrichtigungen', glasur: 'bg-gruen-950 text-gold' }],
-  ['tickets', { ding: 'werkzeug', glasur: 'bg-tuerkis-hell text-tuerkis' }],
-  ['newsletter', { ding: 'benachrichtigungen', glasur: 'bg-kobalt text-tuerkis-hell' }],
+  ['tickets', { ding: 'werkzeug', glasur: 'bg-minze text-gruen-700' }],
+  ['newsletter', { ding: 'benachrichtigungen', glasur: 'bg-zypresse text-minze' }],
   ['neuigkeiten', { ding: 'unterricht', glasur: 'bg-gold text-gold-tief' }],
   ['seiten', { ding: 'unterricht', glasur: 'bg-gold text-gold-tief' }],
   ['veranstaltungen', { ding: 'veranstaltungen', glasur: 'bg-koralle text-gold' }],
-  ['besondere-tage', { ding: 'veranstaltungen', glasur: 'bg-tuerkis text-weiss' }],
-  ['ankuendigungen', { ding: 'trommel', glasur: 'bg-kobalt text-tuerkis-hell' }],
-  ['wissen', { ding: 'lesezeichen', glasur: 'bg-kobalt text-tuerkis-hell' }],
+  ['besondere-tage', { ding: 'veranstaltungen', glasur: 'bg-salbei text-weiss' }],
+  ['ankuendigungen', { ding: 'trommel', glasur: 'bg-zypresse text-minze' }],
+  ['wissen', { ding: 'lesezeichen', glasur: 'bg-zypresse text-minze' }],
   ['weiterleitungen', { ding: 'lernweg', glasur: 'bg-gold text-gold-tief' }],
   ['freigaben', { ding: 'siegel', glasur: 'bg-gruen-950 text-gold' }],
-  ['kurse', { ding: 'lesezeichen', glasur: 'bg-kobalt text-tuerkis-hell' }],
-  ['gruppen', { ding: 'gruppe', glasur: 'bg-tuerkis text-weiss' }],
+  ['kurse', { ding: 'lesezeichen', glasur: 'bg-zypresse text-minze' }],
+  ['gruppen', { ding: 'gruppe', glasur: 'bg-salbei text-weiss' }],
   ['lernende', { ding: 'kinder', glasur: 'bg-gold text-gold-tief' }],
   ['koran', { ding: 'quran', glasur: 'bg-gruen-700 text-gold' }],
   ['hatim', { ding: 'quran', glasur: 'bg-gruen-700 text-gold' }],
   ['medien', { ding: 'rahmen', glasur: 'bg-koralle text-gold' }],
   ['rezitationen', { ding: 'mikrofon', glasur: 'bg-gruen-950 text-gold' }],
   ['anzeige', { ding: 'bildschirm', glasur: 'bg-gold text-gold-tief' }],
-  ['gemeinde-konten', { ding: 'konto', glasur: 'bg-kobalt text-tuerkis-hell' }],
-  ['benutzer', { ding: 'konto', glasur: 'bg-kobalt text-tuerkis-hell' }],
+  ['gemeinde-konten', { ding: 'konto', glasur: 'bg-zypresse text-minze' }],
+  ['benutzer', { ding: 'konto', glasur: 'bg-zypresse text-minze' }],
   ['audit', { ding: 'verwaltung', glasur: 'bg-gruen-950 text-gold' }],
   ['lernapp', { ding: 'lernweg', glasur: 'bg-gold text-gold-tief' }],
 ];
@@ -54,7 +54,7 @@ export function LeerBild({ klein = false, bereich: fest }: { klein?: boolean; /*
       ? KORB
       : gefiltert
         ? LUPE
-        : (BILDER.find(([p]) => bereich === p || bereich.startsWith(`${p}/`))?.[1] ?? { ding: 'gruppe', glasur: 'bg-tuerkis text-weiss' });
+        : (BILDER.find(([p]) => bereich === p || bereich.startsWith(`${p}/`))?.[1] ?? { ding: 'gruppe', glasur: 'bg-salbei text-weiss' });
   return (
     <span aria-hidden className={cn('block shrink-0', klein ? 'w-28' : 'w-40 md:w-52')}>
       <span className={cn('nische bogenform', glasur)}>

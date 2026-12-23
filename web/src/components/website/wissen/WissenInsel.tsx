@@ -46,7 +46,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
       <div className="mx-auto grid max-w-(--container-inhalt) px-4 md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:gap-x-16">
         <section
           aria-labelledby={`${id}-themen`}
-          className="relative flex flex-col gap-4 pt-4 pb-10 text-weiss before:absolute before:inset-y-0 before:right-0 before:-left-[50vw] before:-z-10 before:bg-kobalt max-lg:before:-right-[50vw] md:gap-8 md:py-16 lg:pe-10"
+          className="relative flex flex-col gap-4 pt-4 pb-10 text-weiss before:absolute before:inset-y-0 before:right-0 before:-left-[50vw] before:-z-10 before:bg-zypresse max-lg:before:-right-[50vw] md:gap-8 md:py-16 lg:pe-10"
         >
           <h2 id={`${id}-themen`} className="text-display-2 font-bold text-balance">
             {texte.themenTitel}
@@ -110,7 +110,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
                         href={gewaehlt.href}
                         prefetch={false}
                         aria-label={`${texte.mehrErfahren}: ${gewaehlt.label.text}`}
-                        className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-kobalt px-6 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                        className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-zypresse px-6 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
                       >
                         {texte.mehrErfahren}
                         <ArrowRight aria-hidden className="size-5" />

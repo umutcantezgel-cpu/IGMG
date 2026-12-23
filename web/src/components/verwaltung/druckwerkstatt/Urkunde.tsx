@@ -31,7 +31,7 @@ const TIG = Array.from({ length: 48 }, (_, i) => ({ dreh: i * 7.5, lang: i % 3 =
  */
 function Semse({ glasur, zeichen }: { glasur: Zustand['urkunde']['glasur']; zeichen: string }) {
   const grund = GLASUREN[glasur].grund;
-  const zweite = grund === 'koralle' || grund === 'gold' ? 'kobalt' : 'koralle';
+  const zweite = grund === 'koralle' || grund === 'gold' ? 'zypresse' : 'koralle';
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true" className="absolute inset-0 size-full" strokeLinejoin="round">
       {TIG.map(({ dreh, lang }) => (
@@ -46,7 +46,7 @@ function Semse({ glasur, zeichen }: { glasur: Zustand['urkunde']['glasur']; zeic
       <path d={bogensaum(24, 34)} fill={f('gold')} />
       <path d={bogensaum(24, 32.6)} fill={f(grund)} />
       <path d={stern(16, 32, 25.5)} fill="none" stroke={f('gold')} strokeWidth={0.8} />
-      <path d={stern(16, 27.5, 21, -78.75)} fill={f('tuerkis-hell')} stroke={f('papier')} strokeWidth={0.6} />
+      <path d={stern(16, 27.5, 21, -78.75)} fill={f('minze')} stroke={f('papier')} strokeWidth={0.6} />
       <path d={stern(16, 23, 18.6)} fill={f(zweite)} stroke={f('papier')} strokeWidth={0.6} />
       <path d={stern(8, 19.4, 14.85)} fill={f('gold')} />
       <path d={stern(8, 17.4, 13.3)} fill={f('papier')} />
