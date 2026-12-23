@@ -475,3 +475,42 @@ button.klassenbuch-blick {
     opacity: 1;
   }
 }
+
+/*
+ * Kartei der Lernenden (`verwaltung/lernen/LernendeKartei.tsx`): je Kind eine Karte mit seiner Fliese, unten die Farbe der Gruppe.
+ * Unter dem Zeiger kommt die Fliese näher.
+ */
+.kinderwand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: 1rem;
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1.25rem;
+  }
+}
+.kinderkarte {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  box-shadow: inset 0 0 0 1px var(--color-linie);
+}
+.kinderkarte-fliese {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 4;
+  overflow: clip;
+}
+.kinderkarte-reiter {
+  display: block;
+  block-size: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kinderkarte-fliese > svg {
+    transition: scale var(--dauer-auftritt) var(--ease-eintritt);
+  }
+  .kinderkarte:is(:hover, :focus-within) .kinderkarte-fliese > svg {
+    scale: 1.12;
+  }
+}

@@ -18,7 +18,9 @@ import {
   pilleWarnung,
 } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { Karteikopf } from '@/components/verwaltung/konten/Karteikopf';
+import { gruppenTon } from '@/components/verwaltung/lernen/gruppenton';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { pfadFuer } from '@/i18n/navigation';
 import { alterAus } from '@/lib/chat/regeln';
 import { funktionAn } from '@/lib/funktionen';
@@ -53,12 +55,11 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
   // Schülertabelle (ADR 0054): Gesundheit und SEPA nur mit dem Schalter, volle IBAN nur mit eigenem Recht (Audit)
   const mitBeitrag = await funktionAn('anmeldung_beitrag');
   const bankdaten = mitBeitrag && darf(a.rollen, 'lernende.bankdaten.lesen');
-  const [t, tg, tk, ts, gruppen] = await Promise.all([
+  const [t, tk, ts, gruppen] = await Promise.all([
     getTranslations('verwaltung.lernende'),
-    getTranslations('verwaltung.shell'),
     getTranslations('verwaltung.gemeindeKonten'),
     getTranslations('verwaltung.schuelertabelle'),
-    gruppeBearbeiten ? ladeGruppenAuswahl() : Promise.resolve([]),
+    ladeGruppenAuswahl(),
   ]);
   const heute = berlinerDatum(new Date());
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
@@ -142,10 +143,21 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
           {ts('urkunde')}
         </a>
       </div>
-      <VerwaltungsKopf
-        titel={l.anzeigename}
-        kennung={tg('gruppe.inhalte')}
-        einleitung={t('detail.einleitung', { datum: datumLang(l.aufgenommenAm, 'de'), status: t(`status.${l.status}`) })}
+      <Karteikopf
+        id={l.id}
+        name={l.anzeigename}
+        kennung={alter === null ? t('alterUnbekannt') : t('alter', { alter })}
+        reiter={
+          l.gruppen.length
+            ? l.gruppen.map((g) => ({ label: g.name, ton: gruppenTon(gruppen, g.id) }))
+            : [{ label: t('keineGruppe'), ton: gruppenTon(gruppen, undefined) }]
+        }
+        angaben={[
+          <Statusstern key="status" ton={l.status === 'aktiv' ? 'gut' : l.status === 'pausiert' ? 'warnung' : 'offen'}>
+            {t(`status.${l.status}`)}
+          </Statusstern>,
+          t('detail.aufgenommen', { datum: datumLang(l.aufgenommenAm, 'de') }),
+        ]}
       />
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}`)}</Meldung> : null}
       <Meldung art="info">{t('detail.protokolliert')}</Meldung>

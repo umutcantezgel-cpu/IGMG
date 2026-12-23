@@ -30,7 +30,7 @@ folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführun
 
 ## 3. Die Schülertabelle
 
-Verwaltung → **„Lernende“** → **„Schülertabelle öffnen“** (oder Umschalter „Tabelle“). [Bildschirmfoto folgt]
+Verwaltung → **„Lernende“** → Umschalter **„Tabelle“**. Ohne Umschalten zeigt „Lernende“ den Karteikasten: oben je Gruppe ein Reiter, daneben die Suche nach dem Vornamen, darunter je Kind eine Karte. [Bildschirmfoto folgt]
 
 - **Reiter** wie bisher: Alle, Kindergarten (Anasınıfı), Jungen (Erkek), Mädchen (Kızlar), Abgemeldet, Lehrkräfte.
 - **Kacheln** oben zählen je Klasse (Vorbereitung/Hazırlık, Grundkurs/TE, OÖ, Kindergarten, Gesamt). Antippen filtert.

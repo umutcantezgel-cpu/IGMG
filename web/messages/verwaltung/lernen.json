@@ -206,25 +206,17 @@
     },
     "gruppeFilter": "Gruppe",
     "alleGruppen": "Alle Gruppen",
-    "filtern": "Anzeigen",
+    "suche": "Vorname suchen",
+    "sucheLeeren": "Suche leeren",
+    "sucheLeer": "Kein Kind mit diesem Namen in dieser Ansicht.",
+    "elternVerbunden": "Elternkonto verbunden",
     "anzahl": "{anzahl, plural, =0 {Keine Lernenden} one {# Person} other {# Personen}}",
     "leer": "Keine Lernenden gefunden. Lernende entstehen über „Aufnehmen“ bei einer Voranmeldung.",
     "zuVoranmeldungen": "Zu den Voranmeldungen",
     "alter": "{alter} Jahre",
     "alterUnbekannt": "Alter unbekannt",
     "keineGruppe": "Keiner Gruppe zugeordnet",
-    "elternKonten": "{anzahl, plural, =0 {Kein Elternkonto} one {# Elternkonto} other {# Elternkonten}}",
     "kinderzugangJa": "Eigener Zugang",
-    "kinderzugangNein": "Kein eigener Zugang",
-    "aktionAnsehen": "Ansehen: {name}",
-    "spalte": {
-      "name": "Name",
-      "alter": "Alter",
-      "gruppen": "Gruppen",
-      "konten": "Konten",
-      "status": "Status",
-      "aktion": "Aktion"
-    },
     "meldung": {
       "status": "Der Status ist gespeichert.",
       "mitglied": "Die Gruppe ist zugeordnet.",
@@ -245,7 +237,7 @@
       "konto": "Datenschutz beim Konto"
     },
     "detail": {
-      "einleitung": "Aufgenommen am {datum} · {status}",
+      "aufgenommen": "Aufgenommen am {datum}",
       "protokolliert": "Diese Ansicht zeigt Personendaten. Der Abruf steht im Protokoll.",
       "leer": "–",
       "angaben": "Angaben",
