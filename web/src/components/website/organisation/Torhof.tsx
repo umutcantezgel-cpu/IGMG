@@ -17,7 +17,7 @@ export async function Torhof() {
     <ul aria-label={t('orgs.title')} className="torhof">
       {KUERZEL_ALLE.map((k) => (
         <li key={k} className={cn('torhof-wand group relative isolate overflow-clip', STIL[k].voll)}>
-          <div className="torhof-text flex flex-col items-start gap-2 md:gap-3">
+          <div className="torhof-text relative flex flex-col items-start gap-2 md:gap-2.5">
             <p className="text-18 font-bold md:text-20">{tk(`org_${k}`)}</p>
             <h2 lang="tr" className="text-36 leading-none font-bold text-balance md:text-24 lg:text-36 xl:text-48">
               <Link
@@ -30,7 +30,7 @@ export async function Torhof() {
             <p className="text-18 leading-snug text-pretty lg:text-20">{t(`${KENNUNG[k]}.subtitle`)}</p>
             <ArrowRight
               aria-hidden
-              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3"
+              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3 md:absolute md:top-[clamp(1rem,1.6vw,2.75rem)] md:right-4"
             />
           </div>
           <span aria-hidden className={cn('torhof-tor relative block', TORFORM[k])} style={{ viewTransitionName: `tor-${k}` }}>
