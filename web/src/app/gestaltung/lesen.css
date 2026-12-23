@@ -298,20 +298,32 @@
       animation-timeline: --ranke;
       animation-range: cover calc(8% + var(--i) * 6%) cover calc(24% + var(--i) * 6%);
     }
-    /* Ranke am Rand eines langen Textes: wächst mit dem ganzen Text statt mit sich selbst */
+    /* Ranke an einem langen Inhalt: wächst mit ihm statt mit sich selbst. `kurz`: Inhalt kaum höher als der Bildschirm,
+       die Spitze läuft dann etwa auf zwei Dritteln der Bildschirmhöhe mit. */
     .ranke-lauf {
+      --start: 0%;
+      --weite: 100%;
+      --schub: 7%;
+
       view-timeline: --ranke block;
+      &.ranke-kurz {
+        --start: -150%;
+        --weite: 285%;
+        --schub: 45%;
+      }
       & .ranke {
         view-timeline: none;
       }
       & .ranke-stamm {
-        animation-range: contain -8% contain 96%;
+        animation-range: contain calc(var(--start) - var(--schub)) contain calc(var(--start) + var(--weite) - 3%);
       }
       & .ranke-zweig {
-        animation-range: contain calc(var(--i) / var(--n) * 100% - 8%) contain calc(var(--i) / var(--n) * 100% - 1%);
+        animation-range: contain calc(var(--start) + var(--i) / var(--n) * var(--weite) - var(--schub)) contain
+          calc(var(--start) + var(--i) / var(--n) * var(--weite));
       }
       & .ranke-glied {
-        animation-range: contain calc(var(--i) / var(--n) * 100% - 7%) contain calc(var(--i) / var(--n) * 100%);
+        animation-range: contain calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite) - var(--schub)) contain
+          calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite));
       }
     }
   }

@@ -43,6 +43,7 @@ export function Ranke({
   neigung,
   ton = 'kobalt',
   senkrecht = false,
+  ohneBluete = false,
   anpassung = 'xMinYMid slice',
   className,
 }: {
@@ -53,6 +54,8 @@ export function Ranke({
   ton?: keyof typeof TOENE;
   /** Wächst von oben nach unten statt von links nach rechts */
   senkrecht?: boolean;
+  /** Das Herz der Kreise bleibt frei, z. B. für Nummern */
+  ohneBluete?: boolean;
   /** `preserveAspectRatio`: Der Fries füllt seine Fläche und wird am Ende beschnitten */
   anpassung?: string;
   className?: string;
@@ -92,12 +95,11 @@ export function Ranke({
                 fill={farbe(j % 3 === 1 ? blatt2 : blatt)}
               />
             ))}
-            <g
-              className="ranke-bluete"
-              transform={`translate(${g.mitte.join(' ')}) rotate(${g.bluete.winkel}) scale(${(g.bluete.groesse / 100).toFixed(3)})`}
-            >
-              <Bluete art={g.bluete.art} farben={bluete} />
-            </g>
+            {ohneBluete ? null : (
+              <g transform={`translate(${g.mitte.join(' ')}) rotate(${g.bluete.winkel}) scale(${(g.bluete.groesse / 100).toFixed(3)})`}>
+                <Bluete art={g.bluete.art} farben={bluete} />
+              </g>
+            )}
           </g>
         ))}
       </g>
