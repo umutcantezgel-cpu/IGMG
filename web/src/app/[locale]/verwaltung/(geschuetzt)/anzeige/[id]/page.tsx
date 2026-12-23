@@ -6,13 +6,14 @@ import { Button } from '@/components/ui/button';
 import { FolieLoeschen } from '@/components/verwaltung/anzeige/FolieLoeschen';
 import { FolienFormular } from '@/components/verwaltung/anzeige/FolienFormular';
 import { FreigabeFormular } from '@/components/verwaltung/anzeige/FreigabeFormular';
+import { Plakat } from '@/components/verwaltung/anzeige/Plakat';
 import { KARTE } from '@/components/verwaltung/anzeige/stil';
 import { folienName, FolienStand, zeitplanText } from '@/components/verwaltung/anzeige/Teile';
 import { verlangeAnzeigeZugang } from '@/components/verwaltung/anzeige/zugang';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
-import { FolienAnsicht } from '@/components/website/anzeige/FolienAnsicht';
+import { anzeigeTexte } from '@/components/website/anzeige/texte';
 import { istReligioes } from '@/lib/anzeige/folien';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { folienWerte } from '@/lib/validierung/anzeige';
@@ -32,10 +33,10 @@ export default async function FolieBearbeiten({ params, searchParams }: PageProp
   const f = /^[0-9a-f-]{36}$/i.test(id) ? await ladeFolie(id) : null;
   if (!f) notFound();
   const religioes = istReligioes(f.art);
-  const [t, tg, tz, bilder, verlauf, [vorschau]] = await Promise.all([
+  const [t, tg, texte, bilder, verlauf, [vorschau]] = await Promise.all([
     getTranslations('verwaltung.anzeige'),
     getTranslations('verwaltung.shell'),
-    getTranslations('anzeige'),
+    anzeigeTexte('de'),
     bearbeiten ? ladeBildAuswahl() : Promise.resolve([]),
     religioes ? ladeFolienVerlauf(f.id) : Promise.resolve([]),
     loeseFolien([f]),
@@ -144,18 +145,7 @@ export default async function FolieBearbeiten({ params, searchParams }: PageProp
         <p className="max-w-einleitung text-16 text-tinte-2">{t('detail.vorschauHinweis')}</p>
         {vorschau ? (
           <>
-            <div className="@container flex min-h-60 flex-col rounded-lg bg-gruen-950 p-6 text-weiss md:min-h-80">
-              <FolienAnsicht
-                folie={vorschau}
-                sprache="de"
-                // Vorlagen mit Platzhaltern roh übergeben (die Ansicht füllt sie selbst, wie auf der Anzeige)
-                texte={{
-                  versQuelle: tz.raw('versQuelle') as string,
-                  hadithQuelle: tz.raw('hadithQuelle') as string,
-                  uebersetzung: tz.raw('uebersetzung') as string,
-                }}
-              />
-            </div>
+            <Plakat folie={vorschau} texte={texte} />
             {(vorschau.art === 'vers' || vorschau.art === 'hadith') && !vorschau.uebersetzung.de ? (
               <p className="text-16 text-tinte-2">{t('detail.keineUebersetzung')}</p>
             ) : null}

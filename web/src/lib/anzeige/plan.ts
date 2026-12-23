@@ -14,6 +14,8 @@ export type AnzeigeEinstellungen = {
   ruheOhneIqamaMin: number;
   freitag: { aktiv: boolean; vorMin: number; nachMin: number };
   folienDauerSek: number;
+  /** Folien, die ohne Handarbeit aus den Daten der Website entstehen (`programm.ts`) */
+  programm: { termine: boolean; besondereTage: boolean; code: boolean };
 };
 
 export const STANDARD_ANZEIGE: AnzeigeEinstellungen = {
@@ -22,6 +24,7 @@ export const STANDARD_ANZEIGE: AnzeigeEinstellungen = {
   ruheOhneIqamaMin: 20,
   freitag: { aktiv: true, vorMin: 45, nachMin: 60 },
   folienDauerSek: 12,
+  programm: { termine: true, besondereTage: true, code: true },
 };
 
 export type FolieZeitplan = { id: string; von: string | null; bis: string | null; wochentage: readonly number[]; reihenfolge: number };
@@ -76,6 +79,24 @@ export function ruheFenster(datum: string, zeiten: Tageszeiten, e: AnzeigeEinste
   });
 }
 
+/** Länge eines Takts in Millisekunden (Anzeigedauer einer Folie, mindestens fünf Sekunden). */
+const taktMs = (e: Pick<AnzeigeEinstellungen, 'folienDauerSek'>) => Math.max(5, e.folienDauerSek) * 1000;
+
+/** Laufender Takt: Nummer seit 1970 und Beginn. Alle Bildschirme zählen gleich, weil sie an der Uhrzeit zählen. */
+export function takt(jetzt: Date, e: Pick<AnzeigeEinstellungen, 'folienDauerSek'>): { nummer: number; beginn: Date } {
+  const nummer = Math.floor(jetzt.getTime() / taktMs(e));
+  return { nummer, beginn: new Date(nummer * taktMs(e)) };
+}
+
+/**
+ * Sprache im Takt: Sie wechselt nur mit der Folie, damit auf der Bühne nichts mitten im Lesen umspringt. Eine Folie, die in
+ * dieser Runde deutsch erscheint, steht in der nächsten türkisch da – auch bei gerader Folienzahl.
+ */
+export function sprachIndex(nummer: number, folien: number, sprachen: number): number {
+  const n = Math.max(1, folien);
+  return sprachen > 1 ? ((nummer % n) + Math.floor(nummer / n)) % sprachen : 0;
+}
+
 export function anzeigeZustand(
   datum: string,
   zeiten: Tageszeiten,
@@ -95,7 +116,10 @@ export function anzeigeZustand(
       return { modus: 'freitag', bisMs: mittag + e.freitag.nachMin * 60_000 };
   }
   const aktiv = aktiveFolien(folien, jetzt);
-  const dauer = Math.max(5, e.folienDauerSek) * 1000;
-  const takt = Math.floor(t / dauer);
-  return { modus: 'folien', folieId: aktiv.length ? aktiv[takt % aktiv.length].id : null, naechsterWechselMs: (takt + 1) * dauer };
+  const { nummer } = takt(jetzt, e);
+  return {
+    modus: 'folien',
+    folieId: aktiv.length ? aktiv[nummer % aktiv.length].id : null,
+    naechsterWechselMs: (nummer + 1) * taktMs(e),
+  };
 }

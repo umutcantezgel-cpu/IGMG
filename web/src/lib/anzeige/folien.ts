@@ -1,5 +1,6 @@
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import type { AnzeigeEinstellungen, FolieZeitplan } from './plan';
+import type { AnzeigeProgramm } from './programm';
 
 /**
  * Folien der Bildschirm-Anzeige, wie sie die öffentliche Anzeige bekommt (AUFTRAG 3.10, B-25). Vers- und Hadith-Folien
@@ -24,8 +25,16 @@ export type FolienInhalt =
   | { art: 'vers'; sure: number; von: number; bis: number }
   | { art: 'hadith'; sammlungId: string; nummer: string };
 
-export type AnzeigeFolie = FolieZeitplan &
-  (
+/** Glasur einer Textfolie: aus der Kennung, damit jede Folie ihr eigenes, immer gleiches Aussehen hat */
+export const TEXT_GLASUREN = ['kobalt', 'tuerkis', 'koralle', 'nacht'] as const;
+export function glasurFuer(id: string): (typeof TEXT_GLASUREN)[number] {
+  let n = 0;
+  for (const z of id) n = (n * 31 + (z.codePointAt(0) ?? 0)) % 9973;
+  return TEXT_GLASUREN[n % TEXT_GLASUREN.length] ?? 'kobalt';
+}
+
+/** Folien aus der Verwaltung. `fliese`: fertige Zeichnung (SVG) vom Server, damit der Browser keine Muster rechnet. */
+export type AnzeigeFolie = FolieZeitplan & { fliese?: string } & (
     | { art: 'text'; titel: Mehrsprachig; text: Mehrsprachig | null }
     | { art: 'bild'; titel: Mehrsprachig | null; bild: { url: string; breite: number; hoehe: number; alt: Mehrsprachig } }
     | {
@@ -45,7 +54,13 @@ export type AnzeigeFolie = FolieZeitplan &
   );
 
 /** `gebetszeitenStand`: Kennung der Gebetszeiten (ADR 0048) – ändert sie sich, lädt die Anzeige neu (Korrektur am selben Tag). */
-export type AnzeigeDaten = { folien: AnzeigeFolie[]; einstellung: AnzeigeEinstellungen; gebetszeitenStand?: string };
+export type AnzeigeDaten = {
+  folien: AnzeigeFolie[];
+  einstellung: AnzeigeEinstellungen;
+  /** Stoff der automatischen Folien für die nächsten Wochen; daraus rechnet `programm.ts` je nach Uhrzeit die Folien */
+  programm?: AnzeigeProgramm;
+  gebetszeitenStand?: string;
+};
 
 /** Mehrsprachiger Text in der Anzeigesprache, sonst Deutsch (sichtbarer Rückfall, `lang` setzt der Aufrufer). */
 export function textIn(m: Mehrsprachig | null | undefined, sprache: AnzeigeSprache): { text: string; sprache: AnzeigeSprache } | null {

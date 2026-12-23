@@ -244,6 +244,8 @@ describe('Reihenfolge, Löschen, Einstellung', () => {
       freitagVorMin: '45',
       freitagNachMin: '60',
       folienDauerSek: '12',
+      programmTermine: 'on',
+      programmBesondereTage: 'on',
     };
     expect(await aktionen.speichereAnzeigeEinstellung({}, formular({ ...felder, ruheNachIqamaMin: '99' }))).toMatchObject({
       fehler: 'pruefen',
@@ -253,7 +255,12 @@ describe('Reihenfolge, Löschen, Einstellung', () => {
     expect(aufrufe.updateTag).toContain('anzeige');
     expect((await ladeAnzeige()).einstellung).toMatchObject({ iqama: { ogle: 10, aksam: 5 }, freitag: { aktiv: true } });
     const antwort = await route.GET();
-    expect(await antwort.json()).toMatchObject({ einstellung: { iqama: { ogle: 10 } }, folien: expect.any(Array) });
+    // Ohne Häkchen bleibt der QR-Code weg; was abgeschaltet ist, verlässt den Server nicht
+    expect(await antwort.json()).toMatchObject({
+      einstellung: { iqama: { ogle: 10 }, programm: { termine: true, besondereTage: true, code: false } },
+      folien: expect.any(Array),
+      programm: { code: null, vorkommen: expect.any(Array) },
+    });
   });
 
   it('Beispielmodus ohne Datenbank: leere Folien und Standard, nie ein Absturz', async () => {
@@ -269,7 +276,13 @@ describe('Reihenfolge, Löschen, Einstellung', () => {
           ruheOhneIqamaMin: 20,
           freitag: { aktiv: true, vorMin: 45, nachMin: 60 },
           folienDauerSek: 12,
+          programm: { termine: true, besondereTage: true, code: true },
         },
+        // Auch ohne Datenbank läuft das Programm: berechnete besondere Tage und der QR-Code
+        programm: expect.objectContaining({
+          code: expect.objectContaining({ pfad: expect.stringMatching(/^M/) }),
+          tage: expect.any(Array),
+        }),
         // Kennung der Gebetszeiten (ADR 0048): die Anzeige lädt neu, sobald sie sich ändert
         gebetszeitenStand: expect.stringMatching(/^[0-9a-f]{16}$/),
       });

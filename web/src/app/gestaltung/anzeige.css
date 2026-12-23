@@ -1,0 +1,972 @@
+/*
+ * Bildschirm im Foyer (/gebetszeiten/anzeige, ADR 0055 Welle 11). Alles hängt an zwei Maßen: `--u` ist ein Bildpunkt eines
+ * 1920 × 1080-Schirms (hochkant 1080 × 1920), `--p` eine Einheit des Plakats (1259 × 661). So zeigt ein 4K-Schirm dasselbe
+ * Bild, nur schärfer. Der Himmel hat acht Fliesenreihen; das Plakat folgt ihrem Raster, seine Kante sind die Sterne.
+ */
+.az,
+.az-vorschau {
+  --u: calc(1rem / 16);
+  --stern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 64.64 14.64H85.36V35.36L100 50 85.36 64.64V85.36H64.64L50 100 35.36 85.36H14.64V64.64L0 50 14.64 35.36V14.64H35.36Z'/%3E%3C/svg%3E");
+  /* derselbe Stern, rundum etwas kleiner: Zwischen beiden bleibt eine Fuge in der Akzentfarbe */
+  --stern-innen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 110 110'%3E%3Cpath d='M50 0 64.64 14.64H85.36V35.36L100 50 85.36 64.64V85.36H64.64L50 100 35.36 85.36H14.64V64.64L0 50 14.64 35.36V14.64H35.36Z'/%3E%3C/svg%3E");
+}
+.az {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+.az-himmel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* ---------- Uhr und nächstes Gebet: immer da ---------- */
+.az-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 32);
+  padding: calc(var(--u) * 16) calc(var(--u) * 16) calc(var(--u) * 32);
+}
+.az-kopfzeile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  line-height: 1.25;
+  & h1 {
+    font-family: var(--font-text);
+    font-size: calc(var(--u) * 24);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  & h1 + span {
+    color: var(--licht-text-2);
+    font-size: calc(var(--u) * 18);
+    white-space: nowrap;
+  }
+}
+.az-logo {
+  display: flex;
+  flex-shrink: 0;
+  padding: calc(var(--u) * 4);
+  border-radius: var(--radius-md);
+  background: var(--color-weiss) content-box;
+  background-clip: border-box;
+  & img {
+    inline-size: calc(var(--u) * 40);
+    block-size: calc(var(--u) * 40);
+  }
+}
+.az-hinweise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 8) calc(var(--u) * 16);
+  margin-inline-start: auto;
+  & > span {
+    padding: calc(var(--u) * 3) calc(var(--u) * 12);
+    border-radius: var(--radius-pill);
+    font-size: calc(var(--u) * 18);
+    font-weight: 700;
+  }
+}
+.az-schliessen {
+  display: grid;
+  place-items: center;
+  inline-size: max(3rem, var(--u) * 48);
+  block-size: max(3rem, var(--u) * 48);
+  border-radius: var(--radius-pill);
+  color: var(--licht-text);
+  outline-color: var(--licht-text);
+  &:hover {
+    background: var(--licht-knopf);
+    color: var(--licht-knopf-text);
+  }
+  & svg {
+    inline-size: 55%;
+    block-size: 55%;
+  }
+}
+.az-uhr {
+  container-type: inline-size;
+}
+.az-datum {
+  margin-block-end: calc(var(--u) * 20);
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.az-minute {
+  display: block;
+  block-size: calc(var(--u) * 6);
+  margin-block-start: calc(var(--u) * 24);
+  background: color-mix(in oklab, var(--licht-text) 20%, transparent);
+  & > span {
+    display: block;
+    block-size: 100%;
+    background: var(--licht-text);
+    transform-origin: 0 50%;
+  }
+}
+.az-naechstes {
+  display: flex;
+  flex-direction: column;
+  & > .az-marke {
+    color: var(--licht-text-2);
+    font-size: calc(var(--u) * 20);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  & > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    margin-block-start: 0.12em;
+    column-gap: calc(var(--u) * 20);
+    font-size: calc(var(--u) * 44);
+    line-height: 1.12;
+  }
+  & strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  & .az-rest {
+    grid-column: 1 / -1;
+    font-size: calc(var(--u) * 22);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Fensterreihe ---------- */
+.az-wand {
+  position: relative;
+  margin-block-start: -1px;
+  background: var(--color-gruen-950);
+}
+.az-fenster {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(to right, var(--licht-1), var(--licht-2));
+  color: var(--licht-text);
+}
+.az-rahmen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+  & > * + * {
+    inset: calc(var(--u) * 7);
+  }
+}
+.az-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  & > [lang='ar'] {
+    block-size: 1lh;
+    overflow: visible;
+    color: var(--licht-text-2);
+    font-family: var(--font-kufi);
+    font-weight: 400;
+  }
+}
+.az-zeit {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.az-rolle {
+  display: flex;
+  grid-column: span 2;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  &[data-leer] {
+    display: none;
+  }
+}
+
+/* ---------- Bühne: das Plakat in der Wand ---------- */
+.az-buehne {
+  /* Reihen des Rasters, die das Plakat einnimmt; daraus die Größe eines Sterns */
+  --reihen: 7;
+  position: relative;
+  container-type: size;
+  aspect-ratio: 1;
+}
+.az-lage {
+  --p: min(100cqi / 1259, 100cqh / 661);
+  --k: calc(100cqh / var(--reihen));
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.az-innen {
+  block-size: 100%;
+}
+.az-plakat {
+  --grund: var(--color-kobalt);
+  --schrift: var(--color-weiss);
+  --akzent: var(--color-gold);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100%;
+  background: var(--grund);
+  color: var(--schrift);
+  font-size: calc(var(--p) * 44);
+  line-height: 1.25;
+}
+.az-gruen {
+  --grund: var(--color-gruen-800);
+}
+.az-nacht {
+  --grund: var(--color-gruen-950);
+}
+.az-tuerkis {
+  --grund: var(--color-tuerkis);
+  --akzent: var(--color-lampe);
+}
+.az-koralle {
+  --grund: var(--color-koralle);
+  --akzent: var(--color-lampe);
+}
+.az-kt {
+  --grund: var(--color-org-kt);
+}
+.az-gt {
+  --grund: var(--color-org-gt-text);
+  --akzent: var(--color-lampe);
+}
+.az-kgt {
+  --grund: var(--color-org-kgt);
+  --akzent: var(--color-lampe);
+}
+.az-papier {
+  --grund: var(--color-papier);
+  --schrift: var(--color-tinte);
+}
+
+/* Textfeld links, Fliese randlos rechts; der Text beginnt hinter der Sternkante */
+.az-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(var(--p) * 872);
+  min-block-size: 0;
+  padding: calc(var(--p) * 54) calc(var(--p) * 20) calc(var(--p) * 84) calc(var(--p) * 112);
+}
+.az-mitte {
+  justify-content: center;
+}
+.az-unten {
+  margin-block-start: auto;
+}
+.az-kopf {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--p) * 34);
+  margin-block-end: calc(var(--p) * 40);
+}
+.az-zahl {
+  color: var(--akzent);
+  font: 800 calc(var(--p) * var(--gr)) / 1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+}
+.az-daneben {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--p) * 46);
+  font-weight: 700;
+  line-height: 1.14;
+  & strong {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  & .zeit {
+    font-size: 1.6em;
+    font-weight: 800;
+    line-height: 1;
+    margin-block-start: 0.08em;
+  }
+}
+.az-titel {
+  font: 800 calc(var(--p) * var(--gr)) / 1.08 var(--font-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.az-fliesstext {
+  margin-block-start: calc(var(--p) * 30);
+  font-size: calc(var(--p) * var(--gr));
+  line-height: 1.28;
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.az-zeile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--p) * 14);
+  font-weight: 700;
+  text-wrap: balance;
+  & svg {
+    flex-shrink: 0;
+    inline-size: 1em;
+    block-size: 1em;
+    color: var(--akzent);
+  }
+  & small {
+    font-size: 0.72em;
+    font-weight: 400;
+  }
+}
+.az-akzent {
+  color: var(--akzent);
+}
+.az-text > .az-titel + .az-zeile {
+  padding-block-start: calc(var(--p) * 22);
+}
+.az-seite {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(var(--k) * 4, var(--p) * 378);
+  background: var(--akzent);
+  mask:
+    var(--stern) 0 0 / var(--k) var(--k) repeat-y,
+    linear-gradient(black 0 0) 100% 0 / calc(100% - var(--k) / 2) 100% no-repeat;
+  & > * {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    mask:
+      var(--stern-innen) 0 0 / var(--k) var(--k) repeat-y,
+      linear-gradient(black 0 0) 100% 0 / calc(100% - var(--k) * 0.55) 100% no-repeat;
+  }
+}
+.az-netz {
+  position: absolute;
+  inset: 0;
+  color: var(--akzent);
+  opacity: 0.3;
+  mask-image: linear-gradient(to right, transparent 55%, black);
+  & > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+/* Liste: ein Stern je Tag, daneben Uhrzeit und Titel */
+.az-liste {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--p) * 18);
+  padding: calc(var(--p) * 36) calc(var(--p) * 44) 0 calc(var(--p) * 112);
+  & ol {
+    /* Höhe einer Zeile: bis fünf passen, bei wenigen bleibt Luft */
+    --h: calc(var(--p) * min(150, 416 / var(--zeilen)));
+    --zeit: calc(var(--p) * 52);
+    &[data-gross] {
+      --zeit: calc(var(--p) * 72);
+    }
+  }
+  & li {
+    /* `--grund` kommt aus der Farbfamilie der Gruppe */
+    display: flex;
+    align-items: center;
+    gap: calc(var(--p) * 22);
+    block-size: var(--h);
+    border-block-start: calc(var(--p) * 3) solid var(--color-linie);
+  }
+}
+.az-stern {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: calc(var(--h) * 0.9);
+  block-size: calc(var(--h) * 0.9);
+  mask: var(--stern) 0 0 / 100% 100%;
+  background: var(--grund);
+  color: var(--color-weiss);
+  font-size: calc(var(--h) * 0.42);
+  font-weight: 800;
+}
+.az-wochentag {
+  inline-size: 1.9em;
+  font-weight: 700;
+}
+.az-uhrzeit {
+  font-size: var(--zeit);
+  font-weight: 800;
+}
+.az-was {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--p) * var(--gr));
+  font-weight: 700;
+  line-height: 1.1;
+  & small {
+    color: var(--color-tinte-2);
+    font-size: calc(var(--p) * 36);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+}
+.az-weitere {
+  color: var(--color-tinte-2);
+  font-size: calc(var(--p) * 34);
+}
+
+/* Besonderer Tag: 5 × 6 Sterne, jeden Tag einer mehr */
+.az-sternwand {
+  position: absolute;
+  inset-block-start: calc(var(--p) * 54);
+  inset-inline-end: calc(var(--p) * 48);
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--p) * 70));
+  & > span {
+    aspect-ratio: 1;
+    display: grid;
+    mask: var(--stern) 0 0 / 100% 100%;
+    background: color-mix(in oklab, var(--akzent) 26%, var(--grund));
+    &::after {
+      content: '';
+      margin: 5%;
+      mask: var(--stern) 0 0 / 100% 100%;
+      background: var(--grund);
+    }
+    &[data-voll]::after {
+      background: var(--akzent);
+    }
+  }
+}
+
+/* QR-Code: weiße Tafel, die Ruhezone gehört zur Zeichnung */
+.az-code {
+  position: absolute;
+  inset-block-start: calc(var(--p) * 96);
+  inset-inline-end: calc(var(--p) * 54);
+  inline-size: calc(var(--p) * 410);
+  block-size: calc(var(--p) * 410);
+  background-color: var(--tafel, var(--color-weiss));
+  fill: var(--color-tinte);
+}
+.az-mit-tafel .az-text {
+  inline-size: calc(var(--p) * 730);
+}
+.az-mit-tafel .az-seite {
+  inline-size: min(var(--k) * 5.5, var(--p) * 519);
+}
+
+/* Bild: ganz zu sehen, nie beschnitten */
+.az-bild,
+.az-bild-hoch {
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: calc(var(--p) * 18);
+  padding: calc(var(--p) * 28) calc(var(--p) * 28) calc(var(--p) * 74) calc(var(--p) * 100);
+  & > img {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+}
+.az-bild-hoch {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: calc(var(--p) * 48);
+  & > img {
+    inline-size: auto;
+    max-inline-size: calc(var(--p) * 560);
+  }
+}
+
+/* Schrifttafel für Koranvers und Hadith: Muster nur im Rahmen, das Papier bleibt leer */
+.az-tafel {
+  --grund: var(--color-kobalt);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-tuerkis);
+    mask: var(--stern) calc(var(--k) / 2) 0 / calc(var(--k) / 2) calc(var(--k) / 2);
+  }
+}
+.az-papierfeld {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--p) * 24);
+  margin: calc(var(--k) / 2) calc(var(--k) / 2) var(--k) var(--k);
+  padding: calc(var(--p) * 18) calc(var(--p) * 34);
+  background: var(--papier, var(--color-papier));
+  outline: calc(var(--p) * 5) solid var(--color-gold);
+  color: var(--color-tinte);
+  text-align: center;
+  & > blockquote {
+    font-size: calc(var(--p) * var(--gr));
+    line-height: 2;
+    text-wrap: balance;
+  }
+  & > p {
+    font-size: calc(var(--p) * var(--gr));
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+  & > figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 calc(var(--p) * 24);
+    font-size: calc(var(--p) * 30);
+    & cite {
+      font-style: normal;
+      font-weight: 700;
+    }
+    & span {
+      color: var(--color-tinte-2);
+    }
+  }
+}
+
+/* Ruhe zum Gebet */
+.az-nische {
+  position: absolute;
+  inset-block: calc(var(--p) * 44) calc(var(--p) * 84);
+  inset-inline-end: calc(var(--p) * 64);
+  aspect-ratio: 100 / 145;
+  & > span {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-gold);
+  }
+  & > span + span {
+    inset: calc(var(--p) * 9);
+  }
+  & > b {
+    position: absolute;
+    inset-block-start: 40%;
+    inset-inline: 0;
+    color: var(--licht-text);
+    font: 700 calc(var(--p) * 92) / 1.4 var(--font-kufi);
+    text-align: center;
+  }
+}
+.az-still .az-titel {
+  padding-block-start: 0.1em;
+}
+.az-iqama {
+  margin-block-start: calc(var(--p) * 18);
+  color: var(--akzent);
+  font-size: calc(var(--p) * 92);
+  line-height: 1.15;
+}
+
+/* Hochkant und Telefon: Fliese als Band oben, Text darunter. `--fuss` hält den Text über der Sternkante. */
+@container (aspect-ratio < 1.5) {
+  .az-lage {
+    --p: min(100cqi / 860, 100cqh / 840);
+    --k: calc(100cqi / 7);
+    --fuss: calc(var(--p) * 40);
+    --textfeld: calc(var(--p) * 540 + var(--fuss));
+  }
+  .az-text {
+    align-self: end;
+    inline-size: auto;
+    block-size: var(--textfeld);
+    padding: calc(var(--p) * 30) calc(var(--p) * 44) calc(var(--fuss) + var(--p) * 14) var(--rand, calc(var(--p) * 44));
+  }
+  .az-seite,
+  .az-mit-tafel .az-seite {
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: calc(100% - var(--textfeld) + var(--p) * 10);
+    mask:
+      var(--stern) 0 100% / var(--k) var(--k) repeat-x,
+      linear-gradient(black 0 0) 0 0 / 100% calc(100% - var(--k) / 2) no-repeat;
+    & > * {
+      mask:
+        var(--stern-innen) 0 100% / var(--k) var(--k) repeat-x,
+        linear-gradient(black 0 0) 0 0 / 100% calc(100% - var(--k) * 0.55) no-repeat;
+    }
+  }
+  .az-liste {
+    padding: calc(var(--kopf, 0px) + var(--p) * 34) calc(var(--p) * 44) 0 var(--rand, calc(var(--p) * 44));
+    & ol {
+      --h: min(var(--p) * 128, (100cqh - var(--kopf, 0px) - var(--fuss) - var(--p) * 142) / var(--zeilen));
+      --zeit: calc(var(--p) * 52);
+    }
+  }
+  .az-was {
+    font-size: calc(var(--p) * min(var(--gr), 46));
+  }
+  .az-tag .az-kopf {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--p) * 26);
+    margin-block-end: calc(var(--p) * 14);
+  }
+  .az-sternwand {
+    inset-block-start: calc(var(--kopf, 0px) + var(--p) * 40);
+    grid-template-columns: repeat(5, calc(var(--p) * 62));
+  }
+  .az-mit-tafel {
+    & .az-text {
+      padding-inline-end: calc(var(--p) * 436);
+    }
+    & .az-titel {
+      font-size: calc(var(--p) * 58);
+    }
+    & .az-zeile {
+      font-size: calc(var(--p) * 36);
+    }
+  }
+  .az-code {
+    inset-block: auto calc(var(--fuss) + var(--p) * 24);
+    inset-inline-end: calc(var(--p) * 44);
+    inline-size: calc(var(--p) * 380);
+    block-size: calc(var(--p) * 380);
+  }
+  .az-bild,
+  .az-bild-hoch {
+    padding: calc(var(--kopf, 0px) + var(--p) * 28) calc(var(--p) * 28) var(--fuss) var(--rand, calc(var(--p) * 28));
+  }
+  .az-bild-hoch .az-titel {
+    font-size: calc(var(--p) * min(var(--gr), 64));
+  }
+  .az-papierfeld {
+    margin: calc(var(--kopf, 0px) + var(--p) * 40) calc(var(--p) * 48) calc(var(--fuss) + var(--p) * 10);
+  }
+  .az-still .az-text {
+    align-self: stretch;
+    block-size: auto;
+    inline-size: 62%;
+    padding-inline-end: 0;
+  }
+  .az-still .az-titel {
+    font-size: calc(var(--p) * min(var(--gr), 112));
+  }
+  .az-nische {
+    inset-block: auto calc(var(--fuss) + var(--p) * 40);
+    block-size: calc(var(--p) * 440);
+    inset-inline-end: calc(var(--p) * 44);
+  }
+}
+@container (width < 40rem) and (aspect-ratio < 1.5) {
+  .az-wochentag {
+    display: none;
+  }
+}
+
+/* ---------- Großbild ---------- */
+@media (width >= 48rem) {
+  .az-wand ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    padding: 0 2rem 1.5rem;
+  }
+  .az-rahmen {
+    display: block;
+  }
+  .az-fenster {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 5rem 0.5rem 2.5rem;
+    background: none;
+    text-align: center;
+  }
+  .az-name {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+  .az-zeit {
+    margin-block-start: 0.5rem;
+    font-size: 3rem;
+  }
+  .az-rolle {
+    justify-content: center;
+    min-block-size: 1lh;
+    margin-block-start: 0.25rem;
+    &[data-leer] {
+      display: flex;
+    }
+  }
+}
+
+@media (width >= 64rem) {
+  .az {
+    --u: min(100vw / 1920, 100dvh / 1080);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100dvh;
+    overflow: clip;
+  }
+  .az-himmel {
+    display: block;
+    container-type: size;
+  }
+  .az-himmel > * {
+    /* Sterne des Himmels; `--links`: so viele ganze Spalten bleiben für die Uhr */
+    --k: calc(100cqh / 8);
+    --links: round(nearest, 35cqw, var(--k));
+  }
+  .az-spalte {
+    block-size: 100%;
+    gap: calc(var(--u) * 38);
+    padding: calc(var(--u) * 36) calc(var(--u) * 56) 0;
+  }
+  [data-belegt] .az-spalte {
+    inline-size: var(--links);
+    padding-inline-end: calc(var(--u) * 28);
+  }
+  .az-kopfzeile h1 {
+    font-size: calc(var(--u) * 32);
+  }
+  .az-datum {
+    margin-block-end: calc(var(--u) * 26);
+    font-size: calc(var(--u) * 32);
+  }
+  .az-naechstes {
+    & > .az-marke {
+      font-size: calc(var(--u) * 28);
+    }
+    & > div {
+      font-size: calc(var(--u) * 78);
+    }
+    & .az-rest {
+      font-size: calc(var(--u) * 40);
+    }
+  }
+  .az-buehne {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    aspect-ratio: auto;
+    inline-size: calc(100% - var(--links));
+    block-size: calc(var(--k) * 7);
+  }
+  .az-lage {
+    mask:
+      var(--stern) 0 0 / var(--k) var(--k) repeat-y,
+      var(--stern) 0 100% / var(--k) var(--k) repeat-x,
+      linear-gradient(black 0 0) 100% 0 / calc(100% - var(--k) / 2) calc(100% - var(--k) / 2) no-repeat;
+  }
+
+  .az-buehne > .az-lage {
+    --k: calc(100cqh / var(--reihen));
+    --fuss: calc(var(--k) / 2 + var(--p) * 24);
+    --rand: calc(var(--k) / 2 + var(--p) * 48);
+  }
+  /* Ohne Folien: Uhr und nächstes Gebet füllen die Wand */
+  .az:not([data-belegt]) .az-spalte {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 7fr 4fr;
+    align-items: center;
+    gap: 0 calc(var(--u) * 90);
+    padding-block-end: calc(var(--u) * 110);
+    & .az-kopfzeile {
+      grid-column: 1 / -1;
+    }
+    & .az-datum {
+      font-size: calc(var(--u) * 36);
+    }
+    & .az-marke {
+      font-size: calc(var(--u) * 32);
+    }
+    & .az-naechstes > div {
+      grid-template-columns: 1fr;
+      font-size: calc(var(--u) * 120);
+      line-height: 1.05;
+    }
+  }
+
+  .az-wand ul {
+    grid-template-columns: repeat(6, 1fr);
+    align-items: end;
+    gap: calc(var(--u) * 18);
+    padding: 0 calc(var(--u) * 28) calc(var(--u) * 24);
+  }
+  .az-fenster {
+    block-size: calc(var(--u) * 318);
+    padding: 0 0 calc(var(--u) * 24);
+    &[aria-current] {
+      block-size: calc(var(--u) * 358);
+      margin-block-start: calc(var(--u) * -40);
+      padding-block-end: calc(var(--u) * 44);
+    }
+  }
+  .az-name {
+    font-size: calc(var(--u) * 36);
+    line-height: 1.18;
+  }
+  .az-zeit {
+    margin-block-start: calc(var(--u) * 8);
+    font-size: calc(var(--u) * 92);
+  }
+  .az-rolle {
+    margin-block-start: calc(var(--u) * 6);
+    font-size: calc(var(--u) * 27);
+  }
+}
+
+@media (width >= 64rem) and (orientation: portrait) {
+  .az {
+    --u: min(100vw / 1080, 100dvh / 1920);
+  }
+  .az-himmel > * {
+    --links: 0px;
+  }
+  .az-spalte,
+  [data-belegt] .az-spalte {
+    inline-size: 100%;
+    padding-inline: calc(var(--u) * 48);
+  }
+  .az:not([data-belegt]) .az-spalte {
+    grid-template: auto auto minmax(0, 1fr) / 1fr;
+    align-items: start;
+    row-gap: calc(var(--u) * 60);
+  }
+  /* Neben dem Plakat ist nur in der Höhe Platz: Uhr links, nächstes Gebet rechts, darunter der Bogen aus Sternen */
+  [data-belegt] .az-spalte {
+    display: grid;
+    grid-template-columns: calc(var(--u) * 570) minmax(0, 1fr);
+    align-content: start;
+    gap: calc(var(--u) * 14) calc(var(--u) * 60);
+    padding-block-start: calc(var(--u) * 24);
+    & .az-kopfzeile {
+      grid-column: 1 / -1;
+    }
+    & .az-datum {
+      margin-block-end: calc(var(--u) * 18);
+      font-size: calc(var(--u) * 29);
+      white-space: nowrap;
+    }
+    & .az-minute {
+      margin-block-start: calc(var(--u) * 18);
+    }
+    & .az-naechstes > .az-marke {
+      line-height: 1.25;
+    }
+    & .az-naechstes > div {
+      grid-template-columns: 1fr;
+      margin-block-start: calc(var(--u) * 6);
+      font-size: calc(var(--u) * 70);
+      line-height: 1.02;
+    }
+    & .az-rest {
+      font-size: calc(var(--u) * 28);
+      white-space: nowrap;
+    }
+  }
+  .az-buehne {
+    --reihen: 5;
+    inset-block-start: calc(var(--k) * 2);
+    inline-size: 100%;
+    block-size: calc(var(--k) * 5);
+  }
+  .az-buehne > .az-lage {
+    --kopf: calc(var(--k) / 2);
+    --rand: calc(var(--p) * 44);
+    mask:
+      var(--stern) 0 0 / var(--k) var(--k) repeat-x,
+      var(--stern) 0 100% / var(--k) var(--k) repeat-x,
+      linear-gradient(black 0 0) 0 50% / 100% calc(100% - var(--k)) no-repeat;
+  }
+  /* Für ein großes Muster ist das Band hochkant zu flach: Dort steht eine Reihe Sterne in der Akzentfarbe */
+  .az-seite:not(:has(img)) > * {
+    display: none;
+  }
+  .az-wand ul {
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: calc(var(--u) * 48);
+  }
+  .az-fenster,
+  .az-fenster[aria-current] {
+    block-size: calc(var(--u) * 284);
+    margin-block-start: 0;
+    padding-block-end: calc(var(--u) * 14);
+  }
+}
+
+/* ---------- Vorschau in der Verwaltung: dieselbe Bühne im Querformat, im Rahmen statt in der Wand ---------- */
+.az-vorschau {
+  overflow: clip;
+  background: var(--color-gruen-950);
+  & > .az-buehne {
+    --reihen: 7;
+    position: relative;
+    inset: auto;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1259 / 661;
+    & > .az-lage {
+      --k: calc(100cqh / var(--reihen));
+      mask:
+        var(--stern) 0 0 / var(--k) var(--k) repeat-y,
+        var(--stern) 0 100% / var(--k) var(--k) repeat-x,
+        linear-gradient(black 0 0) 100% 0 / calc(100% - var(--k) / 2) calc(100% - var(--k) / 2) no-repeat;
+    }
+  }
+}
+
+/* ---------- Bewegung: die Fliesenblende (B-25) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .az-minute > span {
+    transition: transform 1s linear;
+  }
+  /* Das Fenster fährt herein, das Plakat darin bleibt stehen: Sichtbar wandert nur die Sternkante */
+  .az-lage[data-kommt] {
+    animation: plakat-kommt 1.1s var(--ease-standard) both;
+    & > .az-innen {
+      animation: plakat-steht 1.1s var(--ease-standard) both;
+    }
+  }
+  @keyframes plakat-kommt {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes plakat-steht {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .az-lage[aria-hidden] {
+    display: none;
+  }
+}

@@ -3,12 +3,15 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Bildschirm } from '@/components/verwaltung/anzeige/Bildschirm';
+import { Plakat } from '@/components/verwaltung/anzeige/Plakat';
 import { folienName, FolienStand, zeitplanText } from '@/components/verwaltung/anzeige/Teile';
 import { verlangeAnzeigeZugang } from '@/components/verwaltung/anzeige/zugang';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
-import { aktiveFolien, anzeigeZustand } from '@/lib/anzeige/plan';
+import { anzeigeTexte } from '@/components/website/anzeige/texte';
+import { anzeigeZustand } from '@/lib/anzeige/plan';
+import { runde, type Folie } from '@/lib/anzeige/programm';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { uhrzeitNackt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
@@ -24,10 +27,10 @@ import { ladeFolienListe, type FolieVerwaltung } from '@/server/queries/verwaltu
  */
 export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/anzeige'>) {
   const { bearbeiten } = await verlangeAnzeigeZugang();
-  const [t, tg, tz, liste, suche, oeffentlich, fenster] = await Promise.all([
+  const [t, tg, texte, liste, suche, oeffentlich, fenster] = await Promise.all([
     getTranslations('verwaltung.anzeige'),
     getTranslations('verwaltung.shell'),
-    getTranslations('anzeige'),
+    anzeigeTexte('de'),
     ladeFolienListe(),
     searchParams,
     ladeAnzeige(),
@@ -35,18 +38,20 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
   ]);
   const jetzt = new Date();
   const heute = fenster.tage.find((d) => d.datum === berlinerDatum(jetzt));
-  const cmsAktiv = oeffentlich.folien.length > 0 || Object.keys(oeffentlich.einstellung.iqama).length > 0;
-  const plan = heute && cmsAktiv ? anzeigeZustand(heute.datum, heute, oeffentlich.folien, oeffentlich.einstellung, jetzt) : null;
+  // Dieselbe Runde wie auf dem Bildschirm: eigene Folien und die von selbst entstehenden
+  const folien = runde(oeffentlich.folien, oeffentlich.programm, jetzt);
+  const cmsAktiv = folien.length > 0 || Object.keys(oeffentlich.einstellung.iqama).length > 0;
+  const plan = heute && cmsAktiv ? anzeigeZustand(heute.datum, heute, folien, oeffentlich.einstellung, jetzt) : null;
   const uhr = (ms: number) => uhrzeitNackt(new Date(ms), 'de');
   const stand =
     plan?.modus === 'ruhe'
       ? plan.iqama
-        ? t('jetzt.ruheIqama', { gebet: tz(`namen.${plan.gebet}`), iqama: plan.iqama, bis: uhr(plan.bisMs) })
-        : t('jetzt.ruhe', { gebet: tz(`namen.${plan.gebet}`), bis: uhr(plan.bisMs) })
+        ? t('jetzt.ruheIqama', { gebet: texte.namen[plan.gebet], iqama: plan.iqama, bis: uhr(plan.bisMs) })
+        : t('jetzt.ruhe', { gebet: texte.namen[plan.gebet], bis: uhr(plan.bisMs) })
       : plan?.modus === 'freitag'
         ? t('jetzt.freitag', { bis: uhr(plan.bisMs) })
-        : aktiveFolien(oeffentlich.folien, jetzt).length
-          ? t('jetzt.folien', { anzahl: aktiveFolien(oeffentlich.folien, jetzt).length })
+        : folien.length
+          ? t('jetzt.folien', { anzahl: folien.length })
           : t('jetzt.keineFolien');
 
   const anlegen = (
@@ -58,6 +63,12 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
     </Button>
   );
   const name = (f: FolieVerwaltung) => folienName(f, t);
+  const rundenName = (f: Folie) => {
+    const eigene = liste.find((z) => z.id === f.id);
+    if (eigene) return name(eigene);
+    if (f.art === 'termin') return t('runde.folie.termin', { titel: f.termin.titel.de });
+    return t(`runde.folie.${f.art === 'termine' ? f.spanne : f.art === 'tag' ? 'tag' : 'code'}`);
+  };
   // „Bearbeiten“ mit sichtbarem Text (SL-1); die Pfeile als Symbole mit Tooltip und vollem Namen
   const aktionen = (f: FolieVerwaltung, i: number) => (
     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -141,6 +152,40 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
             ) : null}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="anzeige-runde" className="flex flex-col gap-4">
+        <h2 id="anzeige-runde" className="text-24 font-bold">
+          {t('runde.titel')}
+        </h2>
+        <p className="max-w-einleitung text-16 text-tinte-2">{t(folien.length ? 'runde.text' : 'runde.leer')}</p>
+        {folien.length ? (
+          <ol className={cn('grid gap-x-6 gap-y-8 sm:grid-cols-2', folien.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
+            {folien.map((f, i) => {
+              const eigene = liste.some((z) => z.id === f.id);
+              return (
+                <li key={f.id} className="flex flex-col gap-2">
+                  <div inert>
+                    <Plakat folie={f} texte={texte} />
+                  </div>
+                  <p className="flex items-baseline gap-2 text-16">
+                    <span className="zeit text-20 font-bold">{i + 1}</span>
+                    <span className="flex flex-col">
+                      {eigene ? (
+                        <NextLink href={`/verwaltung/anzeige/${f.id}`} className="font-bold underline underline-offset-4">
+                          {rundenName(f)}
+                        </NextLink>
+                      ) : (
+                        <span className="font-bold">{rundenName(f)}</span>
+                      )}
+                      <span className="text-tinte-2">{t(eigene ? 'runde.gepflegt' : 'runde.vonSelbst')}</span>
+                    </span>
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
       </section>
 
       {liste.length === 0 ? (

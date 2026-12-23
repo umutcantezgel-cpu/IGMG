@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { AnzeigeLive, type AnzeigeTexte } from '@/components/website/anzeige/AnzeigeLive';
+import { AnzeigeLive } from '@/components/website/anzeige/AnzeigeLive';
+import { anzeigeTexte } from '@/components/website/anzeige/texte';
 import { Bild } from '@/components/website/Bild';
 import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import { Himmel } from '@/components/website/ornament/Himmel';
@@ -20,54 +21,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...meta, robots: { index: false, follow: true } };
 }
 
-async function texte(locale: Locale): Promise<AnzeigeTexte> {
-  const t = await getTranslations({ locale, namespace: 'anzeige' });
-  const schluessel = [
-    'ort',
-    'schliessen',
-    'aktuell',
-    'naechstes',
-    'ueberschrift',
-    'aktuelleZeit',
-    'naechsteZeit',
-    'restzeit',
-    'morgen',
-    'hinweis',
-    'berechnet',
-    'offline',
-    'einheitStd',
-    'einheitMin',
-    'folien',
-    'iqama',
-    'ruheTitel',
-    'ruheText',
-    'freitagTitel',
-    'freitagText',
-    'versQuelle',
-    'hadithQuelle',
-    'uebersetzung',
-  ] as const;
-  return {
-    ...(Object.fromEntries(schluessel.map((k) => [k, t.raw(k) as string])) as Omit<AnzeigeTexte, 'namen' | 'arabisch'>),
-    namen: t.raw('namen') as AnzeigeTexte['namen'],
-    arabisch: t.raw('arabisch') as AnzeigeTexte['arabisch'],
-  };
-}
-
 /**
  * Gebetszeiten-Anzeige für den Bildschirm in der Moschee (Blatt S03, K-08, Laufbuch D-12): eigene Vollbild-Ansicht
  * ohne Website-Rahmen. Deutsch und Türkisch wechseln sich wie im Design ab; Englisch bleibt englisch.
- * Folien, Iqama und Freitagsmodus aus der Verwaltung › Anzeige (AUFTRAG 3.10) stecken statisch in der Seite
- * (Tag `anzeige`); die Anzeige holt danach alle fünf Minuten `/api/anzeige` und läuft ohne Netz weiter.
+ * Folien, Iqama und Freitagsmodus aus der Verwaltung › Anzeige (AUFTRAG 3.10) und das Programm aus Terminen und besonderen
+ * Tagen stecken statisch in der Seite (Tag `anzeige`); die Anzeige holt danach alle fünf Minuten `/api/anzeige` und läuft
+ * ohne Netz weiter.
  */
 export default async function AnzeigeSeite() {
   const sprache = (await getLocale()) as Locale;
   const [fenster, anzeige, de, tr, en] = await Promise.all([
     ladeGebetszeitenFenster(),
     ladeAnzeige(),
-    texte('de'),
-    texte('tr'),
-    texte('en'),
+    anzeigeTexte('de'),
+    anzeigeTexte('tr'),
+    anzeigeTexte('en'),
   ]);
   return (
     <>

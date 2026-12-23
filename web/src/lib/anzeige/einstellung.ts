@@ -4,7 +4,8 @@ import type { AnzeigeEinstellungen } from './plan';
 /**
  * Einstellung der Bildschirm-Anzeige (AUFTRAG 3.10, MN-14): Iqama-Abstand je Gebet, Ruhephase und Freitagsmodus.
  * Gespeichert in `einstellung` unter dem Schlüssel `anzeige`. Bis der Imam die Iqama- und Freitagszeiten nennt (MN-14),
- * bleiben die Iqama-Felder leer – die Anzeige zeigt dann keine Iqama und ruht 20 Minuten ab dem Ezan.
+ * bleiben die Iqama-Felder leer – die Anzeige zeigt dann keine Iqama und ruht 20 Minuten ab dem Ezan. Dazu die Schalter der
+ * automatischen Folien (Termine, besondere Tage, QR-Code).
  * Reine Funktionen ohne Datenbank (Unit-Test `anzeige-folien.test.ts`).
  */
 export const ANZEIGE_EINSTELLUNG = 'anzeige';
@@ -27,6 +28,10 @@ export const anzeigeEinstellungSchema = z.object({
     })
     .default({ aktiv: true, vorMin: 45, nachMin: 60 }),
   folienDauerSek: z.number().int().min(5).max(60).default(12),
+  /** Automatische Folien; ältere gespeicherte Werte kennen das Feld nicht und bekommen „an“. */
+  programm: z
+    .object({ termine: z.boolean().default(true), besondereTage: z.boolean().default(true), code: z.boolean().default(true) })
+    .default({ termine: true, besondereTage: true, code: true }),
 });
 
 /** Gespeicherten Wert lesen; ungültig oder fehlend → Standard (nie ein Absturz der Anzeige). */
@@ -44,9 +49,13 @@ export const EINSTELLUNG_FELDER = [
   'freitagVorMin',
   'freitagNachMin',
   'folienDauerSek',
+  'programmTermine',
+  'programmBesondereTage',
+  'programmCode',
 ] as const;
 
 const ZAHL = /^\d{1,3}$/;
+const haken = (wert: string | undefined) => wert === 'on' || wert === '1';
 
 /**
  * Formular → Einstellung. Leere Iqama-Felder bedeuten „keine Iqama-Anzeige“ (MN-14). Fehler je Feld als Schlüssel
@@ -80,11 +89,12 @@ export function anzeigeEinstellungAusFormular(
     ruheNachIqamaMin: zahl('ruheNachIqamaMin', 5, 30, false),
     ruheOhneIqamaMin: zahl('ruheOhneIqamaMin', 5, 45, false),
     freitag: {
-      aktiv: roh.freitagAktiv === 'on' || roh.freitagAktiv === '1',
+      aktiv: haken(roh.freitagAktiv),
       vorMin: zahl('freitagVorMin', 0, 120, false),
       nachMin: zahl('freitagNachMin', 0, 120, false),
     },
     folienDauerSek: zahl('folienDauerSek', 5, 60, false),
+    programm: { termine: haken(roh.programmTermine), besondereTage: haken(roh.programmBesondereTage), code: haken(roh.programmCode) },
   };
   if (Object.keys(fehler).length) return { ok: false, feldFehler: fehler };
   return { ok: true, wert: anzeigeEinstellungSchema.parse(wert) };
@@ -99,6 +109,9 @@ export function anzeigeEinstellungWerte(e: AnzeigeEinstellungen): Record<string,
     freitagVorMin: String(e.freitag.vorMin),
     freitagNachMin: String(e.freitag.nachMin),
     folienDauerSek: String(e.folienDauerSek),
+    programmTermine: e.programm.termine ? 'on' : '',
+    programmBesondereTage: e.programm.besondereTage ? 'on' : '',
+    programmCode: e.programm.code ? 'on' : '',
   };
   for (const g of IQAMA_GEBETE) werte[`iqama_${g}`] = e.iqama[g] === undefined ? '' : String(e.iqama[g]);
   return werte;

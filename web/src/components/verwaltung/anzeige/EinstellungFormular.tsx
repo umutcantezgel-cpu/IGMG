@@ -23,7 +23,7 @@ function Abschnitt({ titel, text, kinder, drei = false }: { titel: string; text?
 
 /**
  * Einstellungen der Anzeige (AUFTRAG 3.10, MN-14): Iqama-Minuten je Gebet (leer = keine Iqama-Anzeige), Ruhe nach der
- * Iqama bzw. ab dem Ezan, Freitagsmodus und Foliendauer. Ganze Zahlen; Prüfung auf dem Server.
+ * Iqama bzw. ab dem Ezan, Freitagsmodus, automatische Folien und Foliendauer. Ganze Zahlen; Prüfung auf dem Server.
  */
 export function EinstellungFormular({
   aktion,
@@ -66,6 +66,26 @@ export function EinstellungFormular({
     />
   );
 
+  const schalter = (name: string, label: string, hinweis?: string) => (
+    <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2">
+      <input
+        type="checkbox"
+        name={name}
+        defaultChecked={w[name] === 'on'}
+        aria-describedby={hinweis ? `${id(name)}-hinweis` : undefined}
+        className="mt-0.5 size-5 shrink-0 accent-gruen-700"
+      />
+      <span className="flex flex-col">
+        <span className="font-bold">{label}</span>
+        {hinweis ? (
+          <span id={`${id(name)}-hinweis`} className="text-16 text-tinte-2">
+            {hinweis}
+          </span>
+        ) : null}
+      </span>
+    </label>
+  );
+
   return (
     <form action={absenden} className="flex flex-col gap-6" noValidate>
       <div ref={meldung} tabIndex={-1} className="outline-none">
@@ -106,6 +126,18 @@ export function EinstellungFormular({
             </label>
             {zahl('freitagVorMin', t('einstellung.freitagVor'), t('einstellung.minutenHinweis'))}
             {zahl('freitagNachMin', t('einstellung.freitagNach'), t('einstellung.minutenHinweis'))}
+          </>
+        }
+      />
+      <Abschnitt
+        titel={t('einstellung.programmTitel')}
+        text={t('einstellung.programmText')}
+        drei
+        kinder={
+          <>
+            {schalter('programmTermine', t('einstellung.programmTermine'), t('einstellung.programmTermineHinweis'))}
+            {schalter('programmBesondereTage', t('einstellung.programmBesondereTage'), t('einstellung.programmBesondereTageHinweis'))}
+            {schalter('programmCode', t('einstellung.programmCode'), t('einstellung.programmCodeHinweis'))}
           </>
         }
       />

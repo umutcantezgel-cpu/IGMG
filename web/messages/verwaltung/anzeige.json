@@ -11,7 +11,7 @@
     "geloescht": "Die Folie wurde gelöscht.",
     "gespeichert": "Gespeichert.",
     "gespeichertStatus": "Gespeichert. Stand der Freigabe: {status}.",
-    "leerText": "Noch keine Folien. Ohne Folien zeigt die Anzeige Uhr und Gebetszeiten.",
+    "leerText": "Noch keine eigenen Folien. Was oben steht, läuft auch ohne sie.",
     "tabelle": "Folien in der Reihenfolge der Anzeige",
     "nurLesen": "Sie dürfen Folien ansehen und Vers- und Hadith-Folien religiös prüfen. Anlegen und ändern darf die Redaktion.",
     "spalte": {
@@ -102,6 +102,21 @@
       "freitag": "Freitagsmodus bis {bis} Uhr",
       "hinweis": "Zeitplan und Wochentage gelten in Wetzlarer Zeit. Die Anzeige holt neue Folien alle fünf Minuten und läuft ohne Netz mit dem letzten Stand weiter."
     },
+    "runde": {
+      "titel": "Diese Runde läuft gerade",
+      "text": "In dieser Reihenfolge wechseln die Folien, danach beginnt die Runde von vorn. Folien mit dem Zusatz „von selbst“ entstehen aus den Terminen und den besonderen Tagen der Website.",
+      "leer": "Gerade läuft keine Folie. Der Bildschirm zeigt groß die Uhr und das nächste Gebet.",
+      "vonSelbst": "von selbst",
+      "gepflegt": "eigene Folie",
+      "folie": {
+        "termin": "Termin: {titel}",
+        "heute": "Heute in der Moschee",
+        "woche": "Diese Woche",
+        "tage": "Die nächsten Tage",
+        "tag": "Besonderer Tag",
+        "code": "QR-Code zur Website"
+      }
+    },
     "detail": {
       "zustandTitel": "Sichtbarkeit",
       "sichtbarText": "Die Folie läuft auf der Anzeige, sobald ihr Zeitplan passt.",
@@ -185,6 +200,14 @@
       "folienTitel": "Folienwechsel",
       "folienDauer": "Anzeigedauer je Folie (Sekunden)",
       "folienDauerHinweis": "5 bis 60. Alle Bildschirme wechseln gleichzeitig.",
+      "programmTitel": "Folien von selbst",
+      "programmText": "Diese Folien baut der Bildschirm aus den Daten der Website, ohne dass jemand sie anlegt. Sie laufen zwischen Ihren eigenen Folien.",
+      "programmTermine": "Termine",
+      "programmTermineHinweis": "Der nächste Termin groß, dazu „Heute“ und „Diese Woche“. Es erscheinen nur veröffentlichte Termine.",
+      "programmBesondereTage": "Besondere Tage",
+      "programmBesondereTageHinweis": "Der nächste Kandil, Ramadan oder das nächste Fest mit den Tagen bis dahin.",
+      "programmCode": "QR-Code zur Website",
+      "programmCodeHinweis": "Einmal je Runde, zum Abfotografieren mit dem Telefon.",
       "speichern": "Einstellungen speichern",
       "gespeichert": "Die Einstellungen sind gespeichert."
     },
