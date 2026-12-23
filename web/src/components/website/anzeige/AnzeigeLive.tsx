@@ -60,8 +60,8 @@ function gueltigeDaten(d: unknown): d is AnzeigeDaten {
  * Moschee-Bildschirm (K-08, ADR 0055): Uhr und Tageswechsel in Europe/Berlin, Sprache wechselt alle 10 s (de/tr), Restzeit
  * bis zum nächsten Gebet. Die Daten reichen 45 Tage – ohne Netz läuft die Anzeige weiter; mit Netz lädt sie nach Mitternacht
  * neu (frische Zeiten).
- * Bild: oben der Fliesenhimmel im Licht der laufenden Gebetszeit mit der großen Uhr und dem nächsten Gebet, unten auf ruhigem
- * Grund die sechs Zeiten. Beim Gebetswechsel färbt sich die ganze Wand langsam um (`himmel-wandert`), die Hervorhebung wandert
+ * Bild: oben der Fliesenhimmel im Licht der laufenden Gebetszeit mit der großen Uhr und dem nächsten Gebet, unten die
+ * Fensterreihe mit den sechs Zeiten. Beim Gebetswechsel färbt sich die ganze Wand langsam um (`himmel-wandert`), die Hervorhebung wandert
  * eine Spalte weiter (B-10); beim ersten Laden steht alles sofort da, der Countdown tickt ohne Bewegung. Folien stehen auf
  * einer weißen Tafel, nie auf dem Muster; die Uhr rückt dann links daneben.
  */
@@ -200,15 +200,20 @@ export function AnzeigeLive({
         <strong
           className={klassen(
             'leading-titel font-display font-bold',
-            klein ? 'text-36 @7xl:text-anzeige-64' : 'text-48 @5xl:text-anzeige-64 @7xl:text-anzeige-96',
+            klein ? 'text-36 @7xl:text-anzeige-64' : 'text-48 @5xl:text-anzeige-64 @7xl:text-anzeige-96 @5xl:portrait:text-anzeige-96',
           )}
         >
           {naechstes ? t.namen[naechstes.gebet] : '\u00a0'}
         </strong>
-        <span className={klassen('zeit', klein ? 'text-30 @7xl:text-48' : 'text-36 @5xl:text-48 @7xl:text-anzeige-64')}>
+        <span
+          className={klassen(
+            'zeit',
+            klein ? 'text-30 @7xl:text-48' : 'text-36 @5xl:text-48 @7xl:text-anzeige-64 @5xl:portrait:text-anzeige-64',
+          )}
+        >
           {naechstesZeit ?? '––:––'}
         </span>
-        <span className={klassen('mt-2 text-20 tabular-nums @5xl:text-24', klein ? '@7xl:text-30' : '@7xl:text-36')}>
+        <span className={klassen('mt-2 text-20 tabular-nums @5xl:text-24', klein ? '@7xl:text-30' : '@7xl:text-36 @5xl:portrait:text-36')}>
           {naechstes ? `${t.restzeit.replace('{zeit}', restText)}${naechstes.morgen ? ` (${t.morgen})` : ''}` : '\u00a0'}
         </span>
       </div>
@@ -221,7 +226,7 @@ export function AnzeigeLive({
       lang={sprache}
       data-belegt={belegt || undefined}
       style={{ '--tag-x': `${(ortImTag(heute, jetzt) * 100).toFixed(1)}%` } as CSSProperties}
-      className="@container flex min-h-dvh flex-col bg-papier text-tinte"
+      className="@container flex min-h-dvh flex-col bg-gruen-950 text-tinte"
     >
       <div className="relative isolate flex flex-1 flex-col overflow-clip bg-licht-1 text-licht-text">
         <div aria-hidden className="absolute inset-0 -z-10 buehne-himmel" />
@@ -253,8 +258,8 @@ export function AnzeigeLive({
 
         <div
           className={klassen(
-            'grid flex-1 items-center gap-x-12 gap-y-8 px-4 pt-4 pb-16 @3xl:px-8 @5xl:pb-[8cqi] @7xl:gap-x-20 @7xl:px-12',
-            belegt ? '@5xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : '@5xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]',
+            'grid flex-1 items-center gap-x-12 gap-y-8 px-4 pt-4 pb-28 @3xl:px-8 @3xl:pb-16 @5xl:pb-[8cqi] @7xl:gap-x-20 @7xl:px-12',
+            belegt ? '@5xl:landscape:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : '@5xl:landscape:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]',
           )}
         >
           <div className="flex flex-col gap-8 @5xl:gap-10">
@@ -303,63 +308,63 @@ export function AnzeigeLive({
         </div>
       </div>
 
-      <main className="relative px-4 @3xl:px-8 @7xl:px-12">
+      {/* Fensterreihe (ADR 0055): In der dunklen Wand stehen sechs Bogenfenster, jedes zeigt den Himmel seiner Gebetszeit.
+          Das laufende Gebet hat das höchste Fenster mit goldenem Rahmen, das nächste einen goldenen Rahmen ohne Überhöhe. */}
+      <main className="relative -mt-px bg-gruen-950 @3xl:px-8 @3xl:pb-6 @5xl:landscape:px-[1.5cqi] @5xl:landscape:pb-[1.2cqi]">
         <h2 className="sr-only">{t.ueberschrift}</h2>
-        <ul className="grid @3xl:grid-cols-3 @5xl:grid-cols-6">
+        <ul className="grid @3xl:grid-cols-3 @3xl:gap-6 @5xl:landscape:grid-cols-6 @5xl:landscape:items-end @5xl:landscape:gap-[1cqi]">
           {GEBETE.map((g) => {
             const istAktuell = aktuell === g;
             const istNaechstes = !istAktuell && naechstes?.gebet === g && !naechstes.morgen;
+            const zeigtIqama = g !== 'gunes' && Boolean(iqama[g]);
             return (
               <li
                 key={g}
+                data-licht={g}
                 aria-current={istAktuell ? 'time' : undefined}
                 className={klassen(
-                  // Telefon: Zeile (Name links, Zeit rechts); ab 768 px Spalten mit Strich dazwischen
-                  'relative grid grid-cols-[1fr_auto] items-center gap-x-6 border-t-2 px-3 py-3 @3xl:flex @3xl:flex-col @3xl:items-start @3xl:gap-3 @3xl:border-t-0 @3xl:border-l-2 @3xl:py-6 @5xl:py-[1.5cqi] @7xl:px-6',
-                  istAktuell ? 'border-gruen-950 bg-gruen-950 text-weiss' : 'border-tinte first:border-transparent @5xl:first:pl-0',
-                  wechsel,
+                  // Telefon: Zeile (Name links, Zeit rechts) im Licht ihrer Zeit; ab 768 px Fenster
+                  'relative isolate grid grid-cols-[1fr_auto] items-center gap-x-6 bg-linear-to-r from-licht-1 to-licht-2 px-4 py-3 text-licht-text @3xl:flex @3xl:flex-col @3xl:justify-end @3xl:bg-none @3xl:px-2 @3xl:pt-20 @3xl:pb-10 @3xl:text-center @5xl:portrait:pt-[9cqi] @5xl:portrait:pb-[5cqi] @5xl:landscape:pt-[4.6cqi] @5xl:landscape:pb-[2.6cqi]',
+                  istAktuell && '@5xl:landscape:-mt-[4cqi] @5xl:landscape:pb-[4.6cqi]',
                 )}
               >
-                {/* Die laufende Zeit wächst als Zunge in den Himmel hinein */}
-                {istAktuell ? (
+                <span aria-hidden className="absolute inset-0 -z-10 hidden @3xl:block">
                   <span
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-full -ml-0.5 hidden h-8 rounded-t-lg bg-gruen-950 @5xl:block @7xl:h-12"
+                    className={klassen('absolute inset-0 bogenform', wechsel, istAktuell || istNaechstes ? 'bg-gold' : 'bg-gruen-800')}
                   />
-                ) : null}
-                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-2">
-                  <span className="text-24 leading-tight font-bold wrap-anywhere @5xl:text-[1.75cqi]">{t.namen[g]}</span>
+                  <span className="absolute inset-1.5 bogenform bg-size-[100%_112%] buehne-himmel @5xl:landscape:inset-[0.4cqi]" />
+                </span>
+                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-2 @3xl:flex-col-reverse @3xl:items-center">
+                  <span className="text-24 leading-tight font-bold wrap-anywhere @5xl:portrait:text-[3.6cqi] @5xl:landscape:text-[1.9cqi]">
+                    {t.namen[g]}
+                  </span>
                   <span
                     dir="rtl"
                     lang="ar"
-                    className={klassen(
-                      // feste Höhe (eine Zeile): der spätere Tausch auf Amiri verschiebt nichts (CLS)
-                      'block h-lh overflow-visible font-arabic text-24 leading-tight @5xl:text-[1.75cqi]',
-                      istAktuell ? 'text-gold' : 'text-tinte-2',
-                      wechsel,
-                    )}
+                    // feste Höhe (eine Zeile): der spätere Tausch der Schrift verschiebt nichts (CLS)
+                    className="block h-lh overflow-visible font-kufi text-24 leading-tight text-licht-text-2 @5xl:portrait:text-[3.6cqi] @5xl:landscape:text-[1.9cqi]"
                   >
                     {t.arabisch[g]}
                   </span>
                 </span>
-                <span className="zeit text-36 leading-none @3xl:text-48 @5xl:text-[4.4cqi]">{zeiten?.[g]}</span>
+                <span className="zeit text-36 leading-none @3xl:mt-2 @3xl:text-48 @5xl:portrait:text-[9cqi] @5xl:landscape:mt-[0.5cqi] @5xl:landscape:text-[4.7cqi]">
+                  {zeiten?.[g]}
+                </span>
                 {/* Unter der Zeit: Iqama, falls angegeben (MN-14: sonst ausgeblendet), und die Rolle (Aktuell, Nächstes) */}
                 <span
                   key={istAktuell ? 'aktuell' : istNaechstes ? 'naechstes' : 'ruht'}
                   style={DAUER_WECHSEL}
                   className={klassen(
-                    'col-span-2 min-h-[2lh] flex-col text-18 leading-snug font-bold @5xl:text-[max(1.125rem,1.25cqi)]',
-                    istAktuell || istNaechstes || (g !== 'gunes' && iqama[g]) ? 'flex @max-3xl:min-h-0' : 'hidden @3xl:flex',
+                    'col-span-2 flex-wrap items-baseline gap-x-3 text-18 leading-snug font-bold @3xl:mt-1 @3xl:min-h-lh @3xl:justify-center @5xl:portrait:text-[2.4cqi] @5xl:landscape:text-[max(1.125rem,1.3cqi)]',
+                    istAktuell || istNaechstes || zeigtIqama ? 'flex' : 'hidden @3xl:flex',
                     gewechselt && 'blendet-ein',
                   )}
                 >
-                  {g !== 'gunes' && iqama[g] ? (
+                  {istAktuell || istNaechstes ? <span>{istAktuell ? t.aktuell : t.naechstes}</span> : null}
+                  {zeigtIqama ? (
                     <span className="tabular-nums">
                       {t.iqama} {iqama[g]}
                     </span>
-                  ) : null}
-                  {istAktuell || istNaechstes ? (
-                    <span className={istAktuell ? 'text-gold' : 'text-gruen-700'}>{istAktuell ? t.aktuell : t.naechstes}</span>
                   ) : null}
                 </span>
               </li>

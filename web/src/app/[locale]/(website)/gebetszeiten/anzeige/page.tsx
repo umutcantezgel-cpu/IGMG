@@ -81,7 +81,7 @@ export default async function AnzeigeSeite() {
         anzeige={anzeige}
         logo={<Bild src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10" preload />}
         himmel={
-          <Himmel id="anzeige" sonne="breit" kante="var(--color-papier)" auslauf="himmel-auslauf-links" className="himmel-wandert -z-10" />
+          <Himmel id="anzeige" sonne="breit" kante="var(--color-gruen-950)" auslauf="himmel-auslauf-horizont" className="himmel-wandert -z-10" />
         }
       />
     </>

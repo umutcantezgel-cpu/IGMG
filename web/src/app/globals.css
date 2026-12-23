@@ -905,13 +905,34 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
  * Moschee-Anzeige: Beim Gebetswechsel färbt sich die Wand langsam um. Die Sonne zieht am Horizont über die sechs Zeiten
  * (`--tag-x`, Ort im Tag); neben einer Folie bleibt sie weg.
  */
+@utility himmel-auslauf-horizont {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.3) 35%, black 82%);
+  @media (width < 48rem) {
+    mask-image: linear-gradient(to bottom, transparent 84%, black 88%);
+  }
+  @media (width >= 48rem) and (orientation: portrait) {
+    mask-image: linear-gradient(to bottom, transparent 70%, black 90%);
+  }
+}
 @utility himmel-wandert {
+  /* Schein und Liniennetz gehen mit der Sonne am Horizont; hinter Uhr und nächstem Gebet bleibt die Wand ruhig */
+  --buehne-x: var(--tag-x, 50%);
+  --sonne-y: 88%;
+  & .buehne-lichtkegel {
+    mask-image: radial-gradient(48rem 24rem at var(--buehne-x) 92%, black 25%, rgb(0 0 0 / 0.4) 62%, transparent);
+  }
   & .himmel-sonne {
     left: min(100cqw - var(--kachel), round(down, var(--tag-x, 50%), var(--kachel)));
     top: calc((var(--reihen) - 2) * var(--kachel));
   }
   [data-belegt] & .himmel-sonne {
     display: none;
+  }
+  /* Hochkant stehen Uhr und nächstes Gebet untereinander: Dort liefe die Sonne durch den Text */
+  @media (orientation: portrait) {
+    & .himmel-sonne {
+      display: none;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     & rect {
