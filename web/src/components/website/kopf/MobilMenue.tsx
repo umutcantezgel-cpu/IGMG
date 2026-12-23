@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronUp, House, LogIn, Menu, X } from 'lucide-rea
 import NextLink from 'next/link';
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 import type { Bereich, Menue } from '../navigation';
+import { menueGlasur } from './glasur';
 import type { SprachEintrag } from './Sprachwahl';
 
 type Texte = {
@@ -275,7 +276,11 @@ export function MobilMenue({
                           {auf ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
                         </button>
                       </h3>
-                      <ul id={`mobil-${m.schluessel}`} hidden={!auf} className="tritt-auf flex flex-col py-3">
+                      <ul
+                        id={`mobil-${m.schluessel}`}
+                        hidden={!auf}
+                        className={`tritt-auf relative isolate -mx-6 flex flex-col px-3 pt-3 pb-34 outline-weiss ${menueGlasur(m.schluessel)}`}
+                      >
                         {m.punkte.map((p) => {
                           const istAktuell = aktuell === p.schluessel;
                           return (
@@ -285,7 +290,7 @@ export function MobilMenue({
                                 prefetch={prefetch}
                                 onClick={schliessen}
                                 aria-current={istAktuell ? 'page' : undefined}
-                                className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-2 text-20 text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text/15 hover:text-licht-text ${istAktuell ? 'bg-licht-text/15 font-bold' : ''}`}
+                                className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-2 text-20 text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss/15 hover:text-weiss ${istAktuell ? 'bg-weiss/15 font-bold' : ''}`}
                               >
                                 {p.logoBild ? (
                                   // Attribute wie next/image, auf dem Server berechnet (Header.tsx): kein Bild-JavaScript
@@ -298,6 +303,18 @@ export function MobilMenue({
                             </li>
                           );
                         })}
+                        {/* Szene des Bereichs wie im Klappfeld am Desktop; lazy, erst mit der geöffneten Gruppe geholt */}
+                        <li aria-hidden className="absolute right-0 bottom-0 -z-10 w-48">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`/gestaltung/menue-${m.schluessel}.svg`}
+                            alt=""
+                            width={640}
+                            height={480}
+                            loading="lazy"
+                            className="h-auto w-full"
+                          />
+                        </li>
                       </ul>
                     </li>
                   );

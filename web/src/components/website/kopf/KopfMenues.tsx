@@ -4,14 +4,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Bereich, Menue } from '../navigation';
+import { menueGlasur } from './glasur';
 import { useAussenKlick } from './useAussenKlick';
-
-/** Glasuren der Bereiche wie in „Weiter mit“ */
-const GLASUR: Partial<Record<Bereich, string>> = {
-  islam: 'bg-kobalt text-weiss',
-  bildung: 'bg-tuerkis text-weiss',
-  organisationen: 'bg-koralle text-weiss',
-};
 
 /**
  * Hauptnavigation am Desktop (ab 1240 px, Laufbuch D-04): Klappfelder unter dem Kopf über die ganze Breite (ADR 0055),
@@ -91,7 +85,7 @@ export function KopfMenues({
                 className="klappfeld absolute inset-x-0 top-full z-(--ebene-dialog) overflow-clip bg-papier text-tinte shadow-s3"
               >
                 <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[20rem_minmax(0,1fr)] gap-x-12 px-8">
-                  <div className={`relative isolate min-h-[27rem] py-8 pr-8 ${GLASUR[m.schluessel] ?? 'bg-gruen-950 text-weiss'}`}>
+                  <div className={`relative isolate min-h-[27rem] py-8 pr-8 ${menueGlasur(m.schluessel)}`}>
                     {/* Die Glasur reicht bis zum linken Fensterrand */}
                     <div aria-hidden className="absolute inset-y-0 right-full -z-20 w-screen bg-inherit" />
                     <p className="font-display text-48 leading-none font-bold tracking-titel wrap-break-word hyphens-auto">{m.label}</p>

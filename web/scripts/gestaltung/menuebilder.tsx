@@ -155,29 +155,30 @@ function Organisationen() {
   );
 }
 
+const FARBEN = ['koralle', 'lampe', 'gold', 'gruen-700', 'weiss', 'tuerkis-hell', 'gruen-950'];
+const Buecher = ({ x, boden, n, von }: { x: number; boden: number; n: number; von: number }) => {
+  const zufall = (i: number) => ((i + von) * 7) % 11;
+  const dicke = (i: number) => 15 + (zufall(i) % 4) * 4;
+  return (
+    <>
+      {reihe(n).map((i) => {
+        const s = zufall(i);
+        const b = dicke(i);
+        const h = 78 + ((s * 5) % 34);
+        const hier = reihe(i).reduce((summe, k) => summe + dicke(k) + 2, x);
+        return (
+          <g key={i}>
+            <path d={`M${hier} ${boden}v${-h}h${b}v${h}Z`} fill={f(FARBEN[(s + von) % FARBEN.length]!)} />
+            <path d={`M${hier} ${boden - h + 13}h${b}m${-b} 7h${b}M${hier} ${boden - 14}h${b}`} stroke={f('gold-tief')} strokeWidth="3" />
+          </g>
+        );
+      })}
+    </>
+  );
+};
+
 /** Wandnischen einer Schule: Bücher, Schreibzeug, Fliesen */
 function Bildung() {
-  const farben = ['koralle', 'lampe', 'gold', 'gruen-700', 'weiss', 'tuerkis-hell', 'gruen-950'];
-  const Buecher = ({ x, boden, n, von }: { x: number; boden: number; n: number; von: number }) => {
-    let links = x;
-    return (
-      <>
-        {reihe(n).map((i) => {
-          const s = ((i + von) * 7) % 11;
-          const b = 15 + (s % 4) * 4;
-          const h = 78 + ((s * 5) % 34);
-          const hier = links;
-          links += b + 2;
-          return (
-            <g key={i}>
-              <path d={`M${hier} ${boden}v${-h}h${b}v${h}Z`} fill={f(farben[(s + von) % farben.length]!)} />
-              <path d={`M${hier} ${boden - h + 13}h${b}m${-b} 7h${b}M${hier} ${boden - 14}h${b}`} stroke={f('gold-tief')} strokeWidth="3" />
-            </g>
-          );
-        })}
-      </>
-    );
-  };
   const nischen = [
     { x: 22, y: 118, b: 176 },
     { x: 218, y: 56, b: 204 },
