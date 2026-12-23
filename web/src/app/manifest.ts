@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 /**
  * Web-App-Manifest (D-P1, PWA): installierbar, startet auf der Startseite; Symbole = neutrales Monogramm
- * (scripts/pwa-symbole.mjs, nicht das IGMG-Logo). Farben aus den Tokens (gruen-800, papier).
+ * (scripts/pwa-symbole.mjs, nicht das IGMG-Logo). Farben aus den Tokens (gruen-950, papier).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     background_color: '#f7fbfb',
-    theme_color: '#065f46',
+    theme_color: '#0e3929',
     icons: [
       { src: '/symbole/symbol-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/symbole/symbol-512.png', sizes: '512x512', type: 'image/png' },
