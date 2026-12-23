@@ -1651,7 +1651,12 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
   }
 
   /* Flächen ohne Hintergrunddruck */
-  main :is([class~='bg-gruen-950'], [class~='bg-gruen-900'], [class~='bg-gruen-800']):not([class~='rounded-pill'], [class~='sternform']) {
+  main
+    :is([class~='bg-gruen-950'], [class~='bg-gruen-900'], [class~='bg-gruen-800']):not(
+      [class~='rounded-pill'],
+      [class~='sternform'],
+      [data-druckbild] *
+    ) {
     background: none;
     border: 1px solid var(--color-linie);
   }
@@ -1663,24 +1668,44 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
       [class~='bg-gold'],
       [class~='bg-gruen-700'],
       [class~='bg-licht-1']
-    ):not([class~='rounded-pill'], [class~='sternform']) {
+    ):not([class~='rounded-pill'], [class~='sternform'], [data-druckbild] *) {
     background: none;
   }
   main
     :is([class~='text-weiss'], [class~='text-gruen-50'], [class~='text-gruen-100'], [class*='text-licht-']):not(
       [class~='rounded-pill'],
-      [class~='sternform']
+      [class~='sternform'],
+      [data-druckbild] *
     ) {
     color: var(--color-tinte);
   }
-  /* Schmuck kostet nur Tinte: Himmel, Gitter und Verläufe entfallen; Fliesen mit Zahl und die Bordüre des Jahresblatts bleiben */
-  main :is(.himmel-raster, svg[aria-hidden='true']:has(> defs > pattern):not([data-jahresblatt] *), [class*='bg-linear-to-']) {
+  /* Schmuck kostet nur Tinte: Himmel, Gitter und Verläufe entfallen; Fliesen mit Zahl und Druckbilder (`data-druckbild`) bleiben */
+  main :is(.himmel-raster, svg[aria-hidden='true']:has(> defs > pattern):not([data-druckbild] *), [class*='bg-linear-to-']) {
     display: none !important;
   }
   /* Pillen und die Zeichen der Momente (Wegpunkte, Linien) sind klein und tragen Bedeutung: in Farbe drucken */
   main :is([class~='rounded-pill'], [class~='sternform'], .weg-linie, [class*='meilenstein']) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  /* Druckbild: ein Blatt, das genau so gedruckt wird, wie es auf dem Bildschirm steht (Jahresblatt, Urkunde) */
+  [data-druckbild],
+  [data-druckbild] * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Urkunde: randlos auf einem Blatt, ohne Kopf der Website */
+  @page urkunde {
+    size: A4 portrait;
+    margin: 0;
+  }
+  [data-druckbild='urkunde'] {
+    page: urkunde;
+    width: 210mm;
+  }
+  *:has(> main#inhalt [data-druckbild='urkunde']) > header {
+    display: none !important;
   }
 
   /* Umbrüche: Überschriften bleiben bei ihrem Text, Karten, Zeilen und Bilder werden nicht zerteilt */

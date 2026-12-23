@@ -56,6 +56,7 @@ import hadschUmra from './hadsch-umra.json';
 // Selbstpräsentation (ADR 0053): Start, Steuerung und Ende von /praesentation
 import praesentation from './praesentation.json';
 import grusskarte from './grusskarte.json';
+import urkunde from './urkunde.json';
 import werkstatt from './werkstatt.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
@@ -109,5 +110,6 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   'hadsch-umra': hadschUmra,
   praesentation,
   grusskarte,
+  urkunde,
   werkstatt,
 };

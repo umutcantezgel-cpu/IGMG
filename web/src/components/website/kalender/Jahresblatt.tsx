@@ -41,7 +41,7 @@ export async function Jahresblatt({
   const [jahrVon, jahrBis] = [hijriDatum(`${erster}-01`).jahr, hijriDatum(`${letzter}-28`).jahr];
   const jahre = erster.slice(0, 4) === letzter.slice(0, 4) ? erster.slice(0, 4) : `${erster.slice(0, 4)}/${letzter.slice(2, 4)}`;
   return (
-    <div data-jahresblatt className="hidden flex-col gap-4 print:flex">
+    <div data-druckbild="jahresblatt" className="hidden flex-col gap-4 print:flex">
       <header className="flex flex-col gap-2">
         <div className="flex items-end justify-between">
           <p className="font-display text-[3.25rem] leading-none font-extrabold">
@@ -80,7 +80,7 @@ export async function Jahresblatt({
                       key={tag.datum}
                       className={klassen(
                         'relative isolate flex h-6 items-center justify-center tabular-nums',
-                        tag.hijri.monat === 9 && 'bg-kobalt/12 [print-color-adjust:exact]',
+                        tag.hijri.monat === 9 && 'bg-kobalt/12',
                         besondere.length > 0 && 'font-bold',
                         besondere.length > 0 && !vorlaeufig && 'text-papier',
                       )}

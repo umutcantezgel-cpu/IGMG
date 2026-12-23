@@ -59,7 +59,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
             />
           </p>
         </div>
-        <div aria-hidden className="relative overflow-clip max-md:h-40">
+        <div aria-hidden className="relative max-md:h-40 max-md:overflow-clip">
           <div className="absolute inset-0 gleitet-herein md:-right-[50vw]">
             <Fliese
               kennung={ziel.schluessel}

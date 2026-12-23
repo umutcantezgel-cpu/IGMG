@@ -27,6 +27,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/bildung/voranmeldung',
   '/fliesenwerkstatt',
   '/grusskarte',
+  '/urkunde',
   '/mitglied-werden',
   '/webseite-fuer-moscheen',
   '/meldung',

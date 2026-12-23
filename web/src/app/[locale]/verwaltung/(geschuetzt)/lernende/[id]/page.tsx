@@ -1,4 +1,4 @@
-import { ArrowLeft, CreditCard, Sheet, StickyNote, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, Award, CreditCard, Sheet, StickyNote, UserMinus, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -18,6 +18,7 @@ import {
 } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { pfadFuer } from '@/i18n/navigation';
 import { alterAus } from '@/lib/chat/regeln';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
@@ -126,6 +127,16 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
           <Sheet aria-hidden className="size-5" />
           {ts('zurTabelle')}
         </NextLink>
+        {/* Der Name steht nur hinter „#“: Er geht nicht an den Server, die Seite entfernt ihn sofort aus der Adresse */}
+        <a
+          href={`${pfadFuer('/urkunde', 'de')}#${new URLSearchParams({ anlass: 'elifbe', name: l.anzeigename }).toString()}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+        >
+          <Award aria-hidden className="size-5" />
+          {ts('urkunde')}
+        </a>
       </div>
       <VerwaltungsKopf
         titel={l.anzeigename}

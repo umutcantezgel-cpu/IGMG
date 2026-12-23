@@ -107,6 +107,7 @@ const ROUTEN: Route[] = [
   { name: 'Passwort vergessen', pfad: { de: '/passwort-vergessen', tr: '/tr/sifremi-unuttum', en: '/en/forgot-password' } },
   // Kür A (H-K01–H-K04); Hatim und Newsletter antworten mit 404, wenn ihr Funktionsschalter zur Bauzeit aus ist
   { name: 'Kalender', pfad: { de: '/kalender', tr: '/tr/takvim', en: '/en/calendar' } },
+  { name: 'Urkunde', pfad: { de: '/urkunde', tr: '/tr/basari-belgesi', en: '/en/certificate' } },
   { name: 'Ramadan', pfad: { de: '/ramadan', tr: '/tr/ramazan', en: '/en/ramadan' } },
   // Marktstart P4 (E-045)
   { name: 'Hadsch & Umra', pfad: { de: '/hadsch-umra', tr: '/tr/hac-umre', en: '/en/hajj-umrah' } },

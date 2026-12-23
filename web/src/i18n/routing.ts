@@ -69,6 +69,7 @@ export const routing = defineRouting({
     '/elifbe/ueben': { de: '/elifbe/ueben', tr: '/elifba/alistirma', en: '/arabic-alphabet/practice' },
     '/fliesenwerkstatt': { de: '/fliesenwerkstatt', tr: '/cini-atolyesi', en: '/tile-workshop' },
     '/grusskarte': { de: '/grusskarte', tr: '/tebrik-karti', en: '/greeting-card' },
+    '/urkunde': { de: '/urkunde', tr: '/basari-belgesi', en: '/certificate' },
     '/kalender': { de: '/kalender', tr: '/takvim', en: '/calendar' },
     '/ramadan': { de: '/ramadan', tr: '/ramazan', en: '/ramadan' },
     // Marktstart P4 (KERN 1.2, K-03, E-045): Pilgerfahrt mit IGMG Reisen

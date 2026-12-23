@@ -6,6 +6,7 @@ import { Buehne } from '@/components/website/elifbe/Buehne';
 import { ElifbeBild } from '@/components/website/elifbe/ElifbeBild';
 import { elifbeStationen } from '@/components/website/elifbe/stationen';
 import { Weg } from '@/components/website/elifbe/Weg';
+import { UrkundenBand } from '@/components/website/urkunde/UrkundenBand';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -88,6 +89,7 @@ export default async function ElifbeSeite() {
           <Weg stationen={elifbeStationen(t)} beschriftung={t('weg.titel')} />
         </div>
       </section>
+      <UrkundenBand />
     </Seitenrahmen>
   );
 }

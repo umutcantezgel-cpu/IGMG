@@ -7,6 +7,7 @@ import { glypheVon } from '@/components/website/elifbe/Schreibweg';
 import { UebenStart } from '@/components/website/elifbe/UebenStart';
 import { RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from '@/components/website/elifbe/uebenTypen';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { UrkundenBand } from '@/components/website/urkunde/UrkundenBand';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, buchstabeFuer, formen, zeichen } from '@/lib/elifbe/alphabet';
 import { buchstabenDer, LEKTIONEN } from '@/lib/elifbe/lektionen';
@@ -121,6 +122,7 @@ export default async function UebenSeite() {
         <UebenStart daten={daten} texte={texte} />
         <p className="text-16 text-tinte-2">{t('ueben.datenschutz')}</p>
       </div>
+      <UrkundenBand />
     </Seitenrahmen>
   );
 }
