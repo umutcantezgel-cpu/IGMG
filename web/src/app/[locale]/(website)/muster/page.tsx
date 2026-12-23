@@ -82,7 +82,7 @@ async function Handwerk({ teil, ton, klasse, kinder }: { teil: Teil; ton: 'hell'
   const t = await getTranslations('muster');
   const dunkel = ton === 'dunkel';
   return (
-    <div className={cn('flex flex-col items-start gap-5', klasse)}>
+    <div className={cn('flex flex-col items-start gap-4 md:gap-5', klasse)}>
       <h2 id={`${teil}-titel`} className="flex flex-col gap-2 text-24 leading-tight font-bold md:text-30">
         <span lang={teil === 'schrift' ? undefined : 'tr'} className="font-display text-buehne font-bold tracking-titel">
           {t(`${teil}.wort`)}
@@ -90,7 +90,7 @@ async function Handwerk({ teil, ton, klasse, kinder }: { teil: Teil; ton: 'hell'
         <span className="sr-only">: </span>
         {t(`${teil}.titel`)}
       </h2>
-      <p className="max-w-text text-20 leading-normal text-pretty">{t(`${teil}.text`)}</p>
+      <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t(`${teil}.text`)}</p>
       {kinder}
       <p className={cn('max-w-text border-l-4 pl-4 text-18 leading-snug font-bold', dunkel ? 'border-gold' : 'border-tinte')}>
         {t(`${teil}.hier`)}
@@ -121,18 +121,20 @@ export default async function MusterSeite() {
   const licht = lesbar(t('licht.schrift'));
   return (
     <Seitenrahmen bereich="islam" seite="muster" sprachZiel="/muster" pfad={[{ label: tk('islam') }, { label: tk('muster') }]}>
-      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      </div>
 
-      <nav aria-label={t('uebersicht')} className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt md:px-8">
-        <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+      <nav aria-label={t('uebersicht')} className="mx-auto max-w-(--container-inhalt) px-4 pt-3 md:px-8 md:pt-abschnitt">
+        <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
           {TEILE.map((teil) => (
-            <li key={teil} className="max-sm:last:col-span-2">
+            <li key={teil} className="max-sm:col-span-2 max-sm:nth-[n+4]:col-span-3">
               <a
                 href={`#${teil}`}
                 className={cn(
-                  'group relative isolate flex druck flex-col items-center justify-end overflow-clip bogenform px-3 pb-5 text-center text-weiss no-underline outline-weiss hover:text-weiss focus-visible:-outline-offset-8',
+                  'group relative isolate flex druck flex-col items-center justify-end overflow-clip bogenform px-1 pb-3 text-center text-weiss no-underline outline-weiss hover:text-weiss focus-visible:-outline-offset-8 sm:px-3 sm:pb-5',
                   BOEGEN[teil].flaeche,
-                  teil === 'teppich' ? 'aspect-8/5 sm:aspect-4/5' : 'aspect-4/5',
+                  'aspect-4/5 max-sm:in-[li:nth-child(n+4)]:aspect-8/6',
                 )}
               >
                 <Gitter
@@ -140,18 +142,21 @@ export default async function MusterSeite() {
                   groesse={110}
                   className="absolute inset-0 -z-10 size-full opacity-45 transition-opacity duration-(--dauer-wechsel) group-hover:opacity-90"
                 />
-                <span lang={teil === 'schrift' ? undefined : 'tr'} className="font-display text-24 leading-tight font-bold md:text-30">
+                <span
+                  lang={teil === 'schrift' ? undefined : 'tr'}
+                  className="font-display text-20 leading-tight font-bold sm:text-24 md:text-30"
+                >
                   {t(`${teil}.wort`)}
                 </span>
-                <span className="text-18 leading-snug">{t(`${teil}.titel`)}</span>
-                <ArrowDown aria-hidden className="mt-2 size-6" />
+                <span className="text-16 leading-snug sm:text-18">{t(`${teil}.titel`)}</span>
+                <ArrowDown aria-hidden className="size-5 sm:mt-2 sm:size-6" />
               </a>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+      <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8 md:py-abschnitt">
         <Leitsatz>{t('leitsatz')}</Leitsatz>
       </div>
 
@@ -161,7 +166,7 @@ export default async function MusterSeite() {
             teil="fliese"
             ton="dunkel"
             klasse="lg:max-w-xl"
-            kinder={<p className="max-w-text text-20 leading-normal text-pretty text-gruen-100">{t('fliese.lupe')}</p>}
+            kinder={<p className="max-w-text text-18 leading-normal text-pretty text-gruen-100 md:text-20">{t('fliese.lupe')}</p>}
           />
         </div>
         <Lupe className="aspect-square max-h-[120svh] lg:aspect-auto lg:min-h-184" unten={<SternwandZeichnung />}>
@@ -228,7 +233,7 @@ export default async function MusterSeite() {
             <Lichtschrift text={licht} kasten={{ x: 60, y: 20, breite: f.breite - 120, hoehe: f.hoehe - 30 }} rand={70} />
           </svg>
         ))}
-        <div className="mx-auto max-w-(--container-inhalt) px-4 pt-8 pb-56 md:px-8 md:pt-14 md:pb-80">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-36 md:px-8 md:pt-14 md:pb-80">
           <Handwerk teil="licht" ton="dunkel" klasse="max-w-3xl" />
         </div>
         <Himmel
@@ -236,7 +241,7 @@ export default async function MusterSeite() {
           reihen={[6, 7, 8]}
           kante="var(--color-papier)"
           auslauf="himmel-auslauf"
-          className="top-auto -z-10 h-56 md:h-80 [&_.buehne-schein]:hidden"
+          className="top-auto -z-10 h-36 md:h-80 [&_.buehne-schein]:hidden"
         />
       </section>
 
@@ -264,13 +269,13 @@ export default async function MusterSeite() {
                 <a
                   href={q.url}
                   rel="noopener noreferrer"
-                  className="group flex items-start justify-between gap-6 py-4 text-tinte no-underline hover:text-gruen-700"
+                  className="group flex items-start justify-between gap-6 py-2.5 text-tinte no-underline hover:text-gruen-700 md:py-4"
                 >
                   <span className="flex flex-col">
-                    <span lang="en" className="text-20 leading-snug font-bold">
+                    <span lang="en" className="text-18 leading-snug font-bold md:text-20">
                       {q.name}
                     </span>
-                    <span className="text-18 text-tinte-2">
+                    <span className="text-16 text-tinte-2 md:text-18">
                       {q.haus} · {t('quellen.sprache')}
                       <span className="sr-only">, {t('quellen.extern')}</span>
                     </span>

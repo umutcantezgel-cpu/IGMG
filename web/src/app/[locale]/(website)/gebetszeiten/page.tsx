@@ -263,7 +263,7 @@ export default async function GebetszeitenSeitePage() {
     <Seitenrahmen bereich="islam" seite="gebetszeiten" sprachZiel="/gebetszeiten" leiste={null} pfad={[{ label: tk('gebetszeiten') }]}>
       {faqDaten ? <JsonLd daten={faqDaten} /> : null}
       <div className="bg-licht-1 text-licht-text print:bg-transparent">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-4 px-4 pt-6 pb-4 md:px-8 lg:pb-7">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-1 px-4 pt-3 pb-3 md:gap-y-4 md:px-8 md:pt-6 md:pb-4 lg:pb-7">
           <h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>
           <div className="flex flex-1 flex-wrap items-center justify-between gap-x-8 gap-y-2 md:flex-none">
             <p className="flex flex-col text-18 leading-snug md:text-20">
@@ -327,7 +327,7 @@ export default async function GebetszeitenSeitePage() {
                 reihen={[5, 6, 7, 8]}
                 kante="var(--color-papier)"
                 auslauf="himmel-auslauf"
-                className="top-auto -z-10 h-full lg:h-2/5 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden"
+                className="-z-10 max-md:bottom-auto max-md:h-56 md:top-auto md:h-full lg:h-2/5 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden max-md:[&>div]:mask-[linear-gradient(to_right,transparent_55%,black_95%),linear-gradient(to_bottom,black_35%,transparent_92%)] max-md:[&>div]:mask-intersect max-md:[&>svg]:hidden"
               />,
             ]),
           ) as Record<Gebet, ReactNode>

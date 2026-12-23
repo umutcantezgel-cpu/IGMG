@@ -49,20 +49,23 @@ export default async function BukhariSeite() {
       sprachZiel="/hadith/bukhari"
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: name }]}
     >
-      <PageHeader
-        wand="islam"
-        kennung={th('breadcrumb')}
-        titel={name}
-        untertitel={schalter && u.buecher.length ? t('untertitel', { anzahl: zahl(u.buecher.length) }) : undefined}
-      />
+      <div className="kopf-knapp [--regalkante:var(--color-gruen-950)] md:[--regalkante:var(--color-papier)]">
+        <PageHeader
+          wand="islam"
+          kennung={th('breadcrumb')}
+          titel={name}
+          untertitel={schalter && u.buecher.length ? t('untertitel', { anzahl: zahl(u.buecher.length) }) : undefined}
+          kante={schalter && u.buecher.length ? 'var(--regalkante)' : undefined}
+        />
+      </div>
       {schalter && u.buecher.length ? (
         <nav aria-labelledby="hadith-buecher" className="overflow-x-clip bg-gruen-950 text-weiss">
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-14 md:px-8">
-            <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-6 pb-abschnitt md:gap-14 md:px-8 md:pt-abschnitt">
+            <div className="grid items-end gap-x-16 gap-y-3 md:gap-y-4 lg:grid-cols-2">
               <h2 id="hadith-buecher" className="text-display-1 font-bold">
                 {t('liste')}
               </h2>
-              <p className="max-w-text text-18 text-pretty md:text-20">{t('regalText')}</p>
+              <p className="max-w-text text-18 leading-snug text-pretty md:text-20 md:leading-normal">{t('regalText')}</p>
             </div>
             <Buecherregal buecher={u.buecher} />
           </div>

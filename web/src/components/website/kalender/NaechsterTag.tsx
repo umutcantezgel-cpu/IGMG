@@ -32,21 +32,23 @@ export async function NaechsterTag({
       aria-labelledby="kalender-naechster"
       className="relative isolate overflow-clip border-t-8 border-papier bg-tuerkis-hell text-tinte"
     >
-      <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-14 gap-y-8 px-4 pt-abschnitt-klein pb-8 md:grid-cols-[auto_minmax(0,1fr)] md:px-8">
-        <p className="grid size-52 place-content-center justify-items-center bg-kobalt text-center font-display text-20 leading-tight font-bold text-weiss sternform md:size-72 md:text-24">
+      <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-8 px-4 pt-8 pb-6 md:gap-x-14 md:px-8 md:pt-abschnitt-klein md:pb-8">
+        <p className="-ml-8 grid size-40 place-content-center justify-items-center bg-kobalt text-center font-display text-18 leading-tight font-bold text-weiss sternform md:ml-0 md:size-72 md:text-24">
           {anzahl > 0
             ? t.rich('naechster.noch', {
                 anzahl,
-                z: (zahl) => <span className="relative top-1.5 block text-buehne leading-[0.95] text-gold tabular-nums">{zahl}</span>,
+                z: (zahl) => (
+                  <span className="relative top-1.5 block text-[3.5rem] leading-[0.95] text-gold tabular-nums md:text-buehne">{zahl}</span>
+                ),
               })
             : t('naechster.heute')}
         </p>
-        <div className="flex min-w-0 flex-col items-start gap-4">
-          <p className="text-20 font-bold">{t('naechster.kennung')}</p>
-          <h2 id="kalender-naechster" className="text-display-1 font-bold text-balance wrap-break-word">
+        <div className="flex min-w-0 flex-col items-start gap-1.5 md:gap-4">
+          <p className="text-18 font-bold md:text-20">{t('naechster.kennung')}</p>
+          <h2 id="kalender-naechster" className="text-display-2 leading-[1.1] font-bold text-balance wrap-break-word md:text-display-1">
             {titel}
           </h2>
-          <p className="max-w-text text-20 text-pretty md:text-24 md:leading-snug">{angaben}</p>
+          <p className="max-w-text text-18 leading-snug text-pretty md:text-24 md:leading-snug">{angaben}</p>
           <p className="flex items-center gap-2 text-18 font-bold">
             <SternMarke vorlaeufig={vorlaeufig} className="size-6 text-kobalt" />
             {vorlaeufig ? t('vorlaeufig') : t('bestaetigt')}

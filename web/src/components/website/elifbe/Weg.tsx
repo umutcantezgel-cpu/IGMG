@@ -40,7 +40,7 @@ export function Weg({ stationen, beschriftung }: { stationen: WegStation[]; besc
           <li
             key={s.kennung}
             className={cn(
-              'group relative flex gap-5 pb-8 lg:flex-col lg:gap-4 lg:pr-8 lg:pb-14',
+              'group relative flex gap-4 pb-5 md:gap-5 md:pb-8 lg:flex-col lg:gap-4 lg:pr-8 lg:pb-14',
               SPALTE[spalte],
               REIHE[reihe],
               letzte && 'pb-0 lg:col-span-2 lg:flex-row lg:items-start lg:gap-8',
@@ -50,7 +50,7 @@ export function Weg({ stationen, beschriftung }: { stationen: WegStation[]; besc
             {letzte ? null : (
               <>
                 {/* Telefon: senkrecht zum nächsten Stern */}
-                <span aria-hidden className="lernweg-abschnitt absolute top-10 left-9 h-full w-2 bg-gold lg:hidden" />
+                <span aria-hidden className="lernweg-abschnitt absolute top-10 left-7 h-full w-2 bg-gold md:left-9 lg:hidden" />
                 {/* ab lg: waagerecht bzw. als Kehre in die nächste Reihe */}
                 {kehre ? (
                   <span
@@ -76,19 +76,19 @@ export function Weg({ stationen, beschriftung }: { stationen: WegStation[]; besc
               aria-hidden
               className={cn(
                 'lernweg-station relative grid shrink-0 place-items-center text-tinte transition-colors duration-(--dauer-rueckmeldung) sternform group-hover:bg-tuerkis-hell',
-                letzte ? 'size-20 bg-gold lg:-mt-8 lg:size-40' : 'size-20 bg-papier lg:size-24',
+                letzte ? 'size-16 bg-gold md:size-20 lg:-mt-8 lg:size-40' : 'size-16 bg-papier md:size-20 lg:size-24',
               )}
             >
               <span
                 lang="ar"
                 dir="rtl"
                 style={s.lage}
-                className={cn('leading-none', letzte ? 'text-30 lg:text-ziffer' : 'text-36 lg:text-48')}
+                className={cn('leading-none', letzte ? 'text-24 md:text-30 lg:text-ziffer' : 'text-30 md:text-36 lg:text-48')}
               >
                 {s.zeichen}
               </span>
             </span>
-            <div className={cn('flex min-w-0 flex-col gap-1 pt-1', letzte && 'lg:gap-3 lg:pt-4')}>
+            <div className={cn('flex min-w-0 flex-col pt-0.5 md:gap-1 md:pt-1', letzte && 'lg:gap-3 lg:pt-4')}>
               <span className="text-16 font-bold text-gold">{s.kennung}</span>
               <h3 className={cn('leading-tight', letzte ? 'text-30 lg:text-display-2' : 'text-24')}>
                 <Link

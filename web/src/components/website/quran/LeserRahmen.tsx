@@ -1,5 +1,5 @@
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { schriftQuran } from '@/app/schriften-quran';
 import { ERSTER_TAB } from '@/components/website/erster-tab';
 import { pfadFuer } from '@/i18n/navigation';
@@ -29,6 +29,7 @@ export async function LeserRahmen({
   ausgaben,
   ausgabe,
   gelesen,
+  ort,
   children,
 }: {
   sure: number | null;
@@ -37,6 +38,8 @@ export async function LeserRahmen({
   ausgabe: SichtbareAusgabe | null;
   /** Anteil des Korans vor dieser Stelle (0 … 1), siehe `gelesenerAnteil` */
   gelesen: number;
+  /** Nummer der Sure bzw. des Cüz für den Stern in der Leiste (Telefon) */
+  ort?: string;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -67,6 +70,7 @@ export async function LeserRahmen({
       data-tajwid="an"
       data-groesse="2"
       data-seiten={ausgabe ? '2' : '1'}
+      style={ort ? ({ '--ort': JSON.stringify(ort) } as CSSProperties) : undefined}
       suppressHydrationWarning
     >
       {/* feste Skripte ohne Nutzereingaben: gespeicherte Ansicht vor dem ersten Zeichnen, erster Tab ohne Dokumentsuche (Z-08) */}

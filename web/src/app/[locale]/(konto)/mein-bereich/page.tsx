@@ -156,17 +156,17 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           leer={k.istKind ? t('start.untertitelKind') : t('start.untertitel')}
           fenster={
             <section aria-labelledby="gebet-titel" className="flex flex-col">
-              <h2 id="gebet-titel" className="font-text text-18 font-bold">
+              <h2 id="gebet-titel" className="font-text text-16 leading-tight font-bold md:text-18 md:leading-normal">
                 {t('start.gebet.titel')}
               </h2>
               {gebet && uhrzeit ? (
-                <p className="mt-2 flex flex-col">
-                  <span className="zeit text-ziffer">
+                <p className="mt-1 flex flex-col md:mt-2">
+                  <span className="zeit text-36 md:text-ziffer">
                     <span className="sr-only">{tl(gebet.gebet)} </span>
                     <span aria-hidden>{uhrzeit}</span>
                     <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
                   </span>
-                  <span aria-hidden className="mt-1 font-display text-36 leading-tight font-bold">
+                  <span aria-hidden className="font-display text-24 leading-tight font-bold md:mt-1 md:text-36">
                     {tl(gebet.gebet)}
                   </span>
                   {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
@@ -176,9 +176,10 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
               )}
               <a
                 href={p('/gebetszeiten')}
-                className="mt-2 inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current"
+                className="mt-2 inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current max-md:absolute max-md:inset-0 max-md:mt-0 max-md:-outline-offset-4"
               >
-                {t('start.gebet.alle')}
+                {/* Telefon: Das ganze Fenster ist der Link */}
+                <span className="max-md:sr-only">{t('start.gebet.alle')}</span>
               </a>
             </section>
           }

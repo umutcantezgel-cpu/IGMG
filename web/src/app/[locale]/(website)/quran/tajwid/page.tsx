@@ -42,15 +42,17 @@ export default async function TajwidSeite() {
       sprachZiel="/quran/tajwid"
       pfad={[{ label: t('breadcrumb'), ziel: '/quran' }, { label: ts('titel') }]}
     >
-      <PageHeader wand="islam" kennung={ts('kennung')} titel={ts('titel')} untertitel={ts('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader wand="islam" kennung={ts('kennung')} titel={ts('titel')} untertitel={ts('untertitel')} />
+      </div>
       <div className={`leser ${schriftQuran.variable}`}>
         <section aria-labelledby="legende-titel">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-5 px-4 pt-8 pb-10 md:px-8 md:pt-12 md:pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-3 px-4 pt-1 pb-8 md:gap-y-5 md:px-8 md:pt-12 md:pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <h2 id="legende-titel" className="text-display-2 font-bold text-balance">
               {ts('legendeTitel')}
             </h2>
             <div className="flex flex-col gap-4">
-              <p className="max-w-lesen text-20 leading-einleitung text-pretty">{ts('legendeText')}</p>
+              <p className="max-w-lesen text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{ts('legendeText')}</p>
               <p className="max-w-lesen text-18 text-tinte-2">{ts('hinweis')}</p>
             </div>
           </div>

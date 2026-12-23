@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
@@ -25,21 +26,25 @@ const KOPF: Record<Gebet, string> = {
     'lg:in-[html[data-licht=yatsi]]:flex-row lg:in-[html[data-licht=yatsi]]:[&>[lang=ar]]:ml-auto lg:in-[html[data-licht=yatsi]]:px-(--innen)',
 };
 const BAHN: Record<Gebet, string> = {
-  imsak: 'lg:col-start-1',
-  gunes: 'lg:col-start-2',
-  ogle: 'lg:col-start-3',
-  ikindi: 'lg:col-start-4',
-  aksam: 'lg:col-start-5',
-  yatsi: 'lg:col-start-6',
+  imsak: 'max-md:row-start-1 lg:col-start-1',
+  gunes: 'max-md:row-start-3 lg:col-start-2',
+  ogle: 'max-md:row-start-5 lg:col-start-3',
+  ikindi: 'max-md:row-start-7 lg:col-start-4',
+  aksam: 'max-md:row-start-9 lg:col-start-5',
+  yatsi: 'max-md:row-start-11 lg:col-start-6',
 };
+/** Telefon: Der Tag läuft von oben nach unten; das nächste Gebet steht in der laufenden Bahn, unter ihrer Kopfzeile. */
+const ZEILE =
+  'max-md:row-start-6 max-md:in-data-[licht=imsak]:row-start-2 max-md:in-data-[licht=gunes]:row-start-4 max-md:in-data-[licht=ogle]:row-start-6 max-md:in-data-[licht=ikindi]:row-start-8 max-md:in-data-[licht=aksam]:row-start-10 max-md:in-data-[licht=yatsi]:row-start-12';
 
 /**
  * Tagesbahnen (ADR 0055, Muster 13), das Kopfbild der Gebetszeiten: Der Tag als sechs Flächen, jede im Licht ihrer Zeit
  * (`data-licht` an der Bahn), so breit wie sie wirklich dauert – im Dezember ist die Nacht riesig, im Juni schmal. Die
  * laufende Bahn öffnet sich auf mindestens die halbe Breite und trägt das nächste Gebet (`children`); welche das ist, sagt
- * `data-licht` am <html>, deshalb springt beim Laden nichts. Unter lg steht das nächste Gebet zuerst, darunter schließt der
- * Tag als niedriges Band aus denselben Bahnen ab: am Telefon ohne Schrift, weil dort die Zeilen im Reiter „Heute“ dieselben
- * Farben mit Namen und Zeiten tragen. Die Bahnen selbst sind ein Bild (`aria-hidden`).
+ * `data-licht` am <html>, deshalb springt beim Laden nichts. Am Telefon liegen die Bahnen quer und tragen selbst Zeit, Name
+ * und Bedeutung: alle sechs Zeiten auf dem ersten Bildschirm, die laufende Bahn offen, die Tageslinie senkrecht am Rand.
+ * Zwischen md und lg steht das nächste Gebet zuerst, darunter der Tag als niedriges Band. Die Bahnen selbst sind ein Bild
+ * (`aria-hidden`); die Liste für Hilfstechnik steht im Reiter „Heute“.
  */
 export function Tagesbahnen({
   bemessung,
@@ -47,6 +52,7 @@ export function Tagesbahnen({
   minute,
   namen,
   arabisch,
+  beschreibungen,
   muster,
   children,
 }: {
@@ -57,6 +63,8 @@ export function Tagesbahnen({
   minute: number | null;
   namen: Record<Gebet, string>;
   arabisch: Record<Gebet, string>;
+  /** „Nachmittagsgebet“ … unter dem Namen, nur am Telefon */
+  beschreibungen: Record<Gebet, string>;
   /** Fliesen je Bahn, auf dem Server gerechnet */
   muster?: Record<Gebet, ReactNode>;
   children: ReactNode;
@@ -69,7 +77,7 @@ export function Tagesbahnen({
   return (
     <div
       className={klassen(
-        'relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden',
+        'relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden',
         OFFEN,
       )}
       style={
@@ -81,28 +89,46 @@ export function Tagesbahnen({
     >
       <div
         className={klassen(
-          'relative row-start-1 flex min-w-0 flex-col justify-end max-lg:bg-licht-1 lg:pointer-events-none lg:z-10',
+          'relative flex min-w-0 flex-col justify-end max-md:z-10 max-md:col-start-1 md:row-start-1 md:max-lg:bg-licht-1 lg:pointer-events-none lg:z-10',
           SPALTE,
+          ZEILE,
         )}
       >
         {children}
       </div>
-      <div aria-hidden="true" className="max-lg:grid max-lg:h-32 max-lg:grid-cols-(--band) md:max-lg:h-56 lg:contents">
+      <div aria-hidden="true" className="max-md:contents md:max-lg:grid md:max-lg:h-56 md:max-lg:grid-cols-(--band) lg:contents">
         {GEBETE.map((g, i) => {
           const von = seitImsak(minutenAus(zeiten[g]));
           const vergangen = jetzt !== null && jetzt >= von;
           const laeuft = vergangen && jetzt < von + dauern[i];
+          // Häkchen am Telefon nach der Uhr des Tages: Vor Imsak ist von heute noch nichts vorbei
+          const vorbei = minute !== null && minute >= minutenAus(zeiten[g]);
           const anteil = laeuft ? (jetzt - von) / dauern[i] : vergangen ? 1 : 0;
           return (
             <div
               key={g}
               data-licht={g}
-              className={klassen('relative isolate min-w-0 text-licht-text buehne-himmel lg:row-span-full', laeuft && 'z-1', BAHN[g])}
+              className={klassen(
+                'relative isolate min-w-0 text-licht-text buehne-himmel max-md:col-start-1 max-md:row-span-2 max-md:bg-linear-to-r max-md:from-licht-1 max-md:to-licht-2 lg:row-span-full',
+                laeuft && 'z-1',
+                BAHN[g],
+              )}
+              style={{ '--a': anteil.toFixed(4), '--da': `${(anteil * 100).toFixed(2)}%` } as CSSProperties}
             >
-              {muster?.[g]}
+              <div className="max-md:absolute max-md:inset-0 max-md:-z-10 max-md:overflow-clip md:contents">{muster?.[g]}</div>
               {/* Tageslinie über alle Bahnen: verstrichene Zeit kräftig, der Achtstern steht bei „jetzt“ */}
-              <span className="absolute inset-x-0 top-0 h-1 bg-licht-text/25" />
-              <span className="absolute inset-x-0 top-0 h-1 origin-top-left bg-licht-text" style={{ scale: `${anteil.toFixed(4)} 1` }} />
+              <span className="absolute inset-0 right-auto w-1.5 bg-licht-text/25 md:inset-x-0 md:bottom-auto md:h-1 md:w-auto" />
+              <span className="absolute inset-0 right-auto w-1.5 origin-top-left scale-y-(--a) bg-licht-text md:inset-x-0 md:bottom-auto md:h-1 md:w-auto md:scale-x-(--a) md:scale-y-100" />
+              <span className="grid h-14 grid-cols-[5.25rem_minmax(0,1fr)_auto] items-center gap-x-3 pr-4 pl-5 md:hidden">
+                <span className={klassen('zeit text-30 leading-none', vorbei && !laeuft && 'font-normal')}>{zeiten[g]}</span>
+                <span className="flex min-w-0 flex-col">
+                  <span className={klassen('font-display text-20 leading-tight', vorbei && !laeuft ? 'font-medium' : 'font-bold')}>
+                    {namen[g]}
+                  </span>
+                  <span className="text-16 leading-tight text-licht-text-2">{beschreibungen[g]}</span>
+                </span>
+                {vorbei && !laeuft ? <Check className="size-6" /> : null}
+              </span>
               <span
                 className={klassen(
                   'flex flex-col items-baseline gap-x-4 px-3 pt-4 max-md:hidden lg:px-[clamp(0.75rem,1.1vw,1.25rem)] lg:pt-6',
@@ -122,8 +148,7 @@ export function Tagesbahnen({
               {laeuft ? (
                 <Achtstern
                   size={28}
-                  className="absolute top-0.5 left-(--da) -mt-3.5 -ml-3.5 text-licht-knopf"
-                  style={{ '--da': `${(anteil * 100).toFixed(2)}%` } as CSSProperties}
+                  className="absolute top-(--da) left-2 -mt-2.5 -ml-2.5 size-5 text-licht-knopf md:top-0.5 md:left-(--da) md:-mt-3.5 md:-ml-3.5 md:size-7"
                 />
               ) : null}
             </div>

@@ -167,7 +167,7 @@ export function WissenInhalte({
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4 md:gap-8">
       {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
         <div className="relative">
           <label htmlFor={`${id}-suche`} className="sr-only">
@@ -180,7 +180,7 @@ export function WissenInhalte({
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             placeholder={texte.suchPlatzhalter}
-            className="min-h-16 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3"
+            className="min-h-14 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3 md:min-h-16"
           />
         </div>
       ) : null}
@@ -220,7 +220,7 @@ export function WissenInhalte({
         </div>
 
         <div id={`${id}-feld-artikel`} role="tabpanel" aria-labelledby={`${id}-reiter-artikel`} hidden={reiter !== 'artikel'}>
-          <h3 className="pt-6 text-20 font-bold text-tinte-2">{texte.artikelTitel}</h3>
+          <h3 className="pt-4 text-18 font-bold text-tinte-2 md:pt-6 md:text-20">{texte.artikelTitel}</h3>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
             {gefArtikel.map((a, i) => (

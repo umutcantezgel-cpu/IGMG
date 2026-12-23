@@ -58,50 +58,46 @@ export default async function QuranEinstieg() {
         </>
       ) : (
         <>
-          <Seitenkopf
-            kennung={t('eyebrow')}
-            titel={t('titel')}
-            titelZeichen={
-              <span
-                aria-hidden
-                lang="ar"
-                dir="rtl"
-                className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
-              >
-                القرآن
-              </span>
-            }
-            kinder={
-              <div className="flex max-w-text flex-col gap-4 md:max-w-120 lg:max-w-136">
-                <p className="text-20 leading-einleitung text-pretty text-licht-text-2 lg:text-24 lg:leading-snug">{t('untertitel')}</p>
-                <p className="zeit text-18 md:text-20">
-                  {tu('bestand', {
-                    suren: suren.length,
-                    verse: format.number(suren.reduce((n, s) => n + s.verseAnzahl, 0)),
-                    cuz: bereiche.length,
-                  })}
-                </p>
-              </div>
-            }
-            hinten={<SurenSkyline suren={suren} sprache={sprache} />}
-            himmel={
-              <Bereichswand
-                wand="islam"
-                id="seitenkopf"
-                sonne
-                auslauf="himmel-auslauf-links"
-                className="-z-10 seitenkopf-sonne"
-              />
-            }
-          />
+          <div className="kopf-knapp">
+            <Seitenkopf
+              kennung={t('eyebrow')}
+              titel={t('titel')}
+              titelZeichen={
+                <span
+                  aria-hidden
+                  lang="ar"
+                  dir="rtl"
+                  className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
+                >
+                  القرآن
+                </span>
+              }
+              kinder={
+                <div className="flex max-w-text flex-col gap-2 md:max-w-120 md:gap-4 lg:max-w-136">
+                  <p className="text-18 leading-normal text-pretty text-licht-text-2 md:text-20 md:leading-einleitung lg:text-24 lg:leading-snug">
+                    {t('untertitel')}
+                  </p>
+                  <p className="zeit text-18 md:text-20">
+                    {tu('bestand', {
+                      suren: suren.length,
+                      verse: format.number(suren.reduce((n, s) => n + s.verseAnzahl, 0)),
+                      cuz: bereiche.length,
+                    })}
+                  </p>
+                </div>
+              }
+              hinten={<SurenSkyline suren={suren} sprache={sprache} />}
+              himmel={<Bereichswand wand="islam" id="seitenkopf" sonne auslauf="himmel-auslauf-links" className="-z-10 seitenkopf-sonne" />}
+            />
+          </div>
 
           <section
             aria-labelledby="suren-titel"
             className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-4 pb-abschnitt md:gap-14 md:px-8 md:pt-6"
           >
-            <div className="flex flex-col gap-x-16 gap-y-3 text-18 md:flex-row md:items-start md:justify-between">
-              <p className="max-w-einleitung text-pretty text-tinte-2">{tu('skylineText')}</p>
-              <ul className="flex shrink-0 flex-wrap gap-x-7 gap-y-1">
+            <div className="flex flex-col gap-x-16 gap-y-2 text-18 md:flex-row md:items-start md:justify-between">
+              <p className="max-w-einleitung text-pretty text-tinte-2 max-md:text-16 max-md:leading-snug">{tu('skylineText')}</p>
+              <ul className="flex shrink-0 flex-wrap gap-x-7 gap-y-1 max-md:text-16">
                 {(['mekki', 'medeni'] as const).map((ort) => (
                   <li key={ort} className="inline-flex items-center gap-2.5 font-bold">
                     <span aria-hidden data-ort={ort} className="skyline-probe" />
@@ -113,11 +109,13 @@ export default async function QuranEinstieg() {
             <SurenSuche
               kopf={
                 <>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2 md:gap-3">
                     <h2 id="suren-titel" className="text-display-2 font-bold">
                       {tu('surenTitel')}
                     </h2>
-                    <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{tu('surenText')}</p>
+                    <p className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
+                      {tu('surenText')}
+                    </p>
                   </div>
                   {/* Sprungmarken: Cüz und Tajwid stehen nach dem langen Register */}
                   <nav aria-label={tu('sprungLabel')} className="flex flex-wrap gap-x-6">
@@ -192,7 +190,7 @@ export default async function QuranEinstieg() {
               titel={tu('cuzTitel')}
               text={<span className="text-weiss">{tu('cuzText')}</span>}
               ton="dunkel"
-              className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt pb-10 md:px-8 md:pb-14"
+              className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt-klein pb-6 md:px-8 md:pt-abschnitt md:pb-14"
             />
             <nav aria-label={tu('cuzListe')} className="mx-auto max-w-[110rem]">
               {/* Sechs Gruppen zu fünf Cüz treten nacheinander hervor (K-007: höchstens acht Schritte) */}

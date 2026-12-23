@@ -43,7 +43,7 @@ export async function Jahresbild() {
   const { kurz, lang } = wendetage(minuten);
   return (
     <section aria-labelledby="gz-jahr" className="bg-gruen-950 text-weiss print:hidden">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt-klein md:gap-10 md:px-8 md:py-abschnitt">
         <Abschnittskopf id="gz-jahr" titel={t('titel')} text={t('text')} ton="dunkel" />
         <Jahresregler
           kurven={kurven}

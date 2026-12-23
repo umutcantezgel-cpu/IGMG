@@ -69,42 +69,44 @@ export default async function HadithSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="hadith" sprachZiel="/hadith" pfad={[{ label: t('breadcrumb') }]}>
-      <PageHeader
-        wand="islam"
-        kennung={t('kennung')}
-        titel={t('titel')}
-        untertitel={t('untertitel')}
-        titelZeichen={
-          <span
-            aria-hidden
-            lang="ar"
-            dir="rtl"
-            className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
-          >
-            الحديث
-          </span>
-        }
-        kinder={tafel ? <span aria-hidden className="block h-10 md:h-20" /> : undefined}
-      />
+      <div className="kopf-knapp">
+        <PageHeader
+          wand="islam"
+          kennung={t('kennung')}
+          titel={t('titel')}
+          untertitel={t('untertitel')}
+          titelZeichen={
+            <span
+              aria-hidden
+              lang="ar"
+              dir="rtl"
+              className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
+            >
+              الحديث
+            </span>
+          }
+          kinder={tafel ? <span aria-hidden className="block h-5 md:h-20" /> : undefined}
+        />
+      </div>
       {tafel ? (
-        <div className="relative mx-auto -mt-20 max-w-(--container-inhalt) px-4 md:-mt-36 md:px-8">
+        <div className="relative mx-auto -mt-14 max-w-(--container-inhalt) px-4 md:-mt-36 md:px-8">
           <HadithTafel hadith={tafel} sammlungName={name} />
         </div>
       ) : null}
 
       <section
         aria-labelledby="hadith-sammlung"
-        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
       >
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-4 md:gap-6">
           <h2 id="hadith-sammlung" className="text-display-2 font-bold">
             {t('sammlung.titel')}
           </h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
+          <p className="max-w-text text-18 leading-normal text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
           {u.sammlung ? (
             <div className="flex max-w-text flex-col gap-2 border-t-2 border-tinte pt-5">
               <h3 className="text-24 font-bold">{t('sammlung.bezugTitel')}</h3>
-              <p className="text-20 leading-einleitung text-pretty text-tinte-2">
+              <p className="text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
                 {t('sammlung.bezugText', { beispiel: `${name} 1 · ${t('buch.stelle', { buch: 1, hadith: 1 })}` })}
               </p>
             </div>
@@ -115,14 +117,15 @@ export default async function HadithSeite() {
             <h2 id="hadith-fakten" className="sr-only">
               {t('sammlung.fakten')}
             </h2>
-            <dl className="flex flex-col">
+            {/* Telefon: beide Zahlen nebeneinander, darunter die Schrift */}
+            <dl className="grid grid-cols-[auto_1fr] md:flex md:flex-col">
               {zahlen.map((z) => (
-                <div key={z.name} className="flex flex-col-reverse gap-1 border-t-2 border-tinte pt-4 pb-6">
+                <div key={z.name} className="flex flex-col-reverse gap-1 border-t-2 border-tinte pt-4 pb-6 max-md:justify-end max-md:pr-8">
                   <dt className="text-20 text-tinte-2">{z.name}</dt>
-                  <dd className="zeit text-ziffer text-kobalt">{z.wert}</dd>
+                  <dd className="zeit text-[3.25rem] leading-none text-kobalt md:text-ziffer">{z.wert}</dd>
                 </div>
               ))}
-              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-20">
+              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-md:col-span-2 md:text-20">
                 <dt className="text-tinte-2">{t('sammlung.text')}</dt>
                 <dd className="font-bold">{t('sammlung.textWert')}</dd>
               </div>
@@ -132,7 +135,7 @@ export default async function HadithSeite() {
       </section>
 
       <section aria-labelledby="hadith-wege" className="bg-gruen-950 text-weiss">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:px-8">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 py-abschnitt-klein md:gap-8 md:px-8 md:py-abschnitt">
           <h2 id="hadith-wege" className="text-display-2 font-bold">
             {t('wege.titel')}
           </h2>
@@ -210,7 +213,7 @@ function Weg({ ziel, titel, text: inhalt, stand }: { ziel: Ziel | null; titel: s
       ) : null}
     </>
   );
-  const zeile = 'flex min-h-32 items-center gap-6 py-7 md:py-9';
+  const zeile = 'flex min-h-28 items-center gap-6 py-5 md:min-h-32 md:py-9';
   return (
     <li className="border-b border-weiss/40">
       {ziel ? (

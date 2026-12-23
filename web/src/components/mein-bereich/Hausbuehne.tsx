@@ -9,7 +9,8 @@ export type Anstehend = { schluessel: string; wann: string; titel: string; detai
 /**
  * Bühne von „Mein Bereich“ (ADR 0055): das Zimmer im eigenen Haus. An der hellen Wand stehen die Begrüßung und was
  * ansteht, rechts geht ein Kielbogen-Fenster in den Himmel der laufenden Gebetszeit, unten läuft ein Fliesensockel wie in
- * osmanischen Wohnräumen – jede Fliese die persönliche des Kontos.
+ * osmanischen Wohnräumen – jede Fliese die persönliche des Kontos. Am Telefon stehen Begrüßung und Fenster nebeneinander
+ * auf dem Sockel, darunter was ansteht.
  */
 export function Hausbuehne({
   kennung,
@@ -35,15 +36,20 @@ export function Hausbuehne({
   fenster: ReactNode;
 }) {
   return (
-    <div className="relative isolate overflow-clip bg-papier">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
-        <div className="flex min-w-0 flex-col pt-8 pb-10 md:pt-12 lg:pb-14">
-          <p className="text-18 font-bold text-tinte-2">
-            <span className="sr-only">{kennung}, </span>
-            {datum}
-          </p>
-          <h1 className="mt-2 text-display-1 font-bold text-balance hyphens-auto">{titel}</h1>
-          <section aria-labelledby="ansteht-titel" className="mt-8 lg:mt-auto lg:pt-12">
+    <div className="relative isolate overflow-clip bg-papier max-md:grid max-md:grid-cols-[minmax(0,1fr)_10rem]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-4 max-md:contents md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+        <div className="flex min-w-0 flex-col pt-8 pb-10 max-md:contents md:pt-12 lg:pb-14">
+          <div className="max-md:self-end max-md:ps-4 max-md:pe-1 max-md:pt-5 max-md:pb-6">
+            <p className="text-18 leading-snug font-bold text-tinte-2 md:leading-normal">
+              <span className="sr-only">{kennung}, </span>
+              {datum}
+            </p>
+            <h1 className="mt-2 text-30 leading-ueberschrift font-bold text-balance hyphens-auto md:text-display-1">{titel}</h1>
+          </div>
+          <section
+            aria-labelledby="ansteht-titel"
+            className="mt-8 max-md:order-1 max-md:col-span-2 max-md:mt-5 max-md:px-4 lg:mt-auto lg:pt-12"
+          >
             <h2 id="ansteht-titel" className="font-text text-20 font-bold">
               {anstehendTitel}
             </h2>
@@ -53,12 +59,12 @@ export function Hausbuehne({
                   <li key={a.schluessel} className="border-t-2 border-tinte">
                     <a
                       href={a.href}
-                      className="group grid min-h-20 grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-3 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte md:grid-cols-[9rem_minmax(0,1fr)_auto]"
+                      className="group grid min-h-18 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:grid-cols-[9rem_minmax(0,1fr)_auto] md:py-3"
                     >
-                      <span className="zeit text-36 leading-none md:text-48">{a.wann}</span>
+                      <span className="zeit text-30 leading-none md:text-48">{a.wann}</span>
                       <span className="flex min-w-0 flex-col">
-                        <span className="font-display text-24 leading-tight font-bold">{a.titel}</span>
-                        <span className="text-18 leading-snug text-tinte-2">{a.detail}</span>
+                        <span className="font-display text-20 leading-tight font-bold md:text-24">{a.titel}</span>
+                        <span className="text-16 leading-snug text-tinte-2 md:text-18">{a.detail}</span>
                       </span>
                       <ArrowRight
                         aria-hidden
@@ -76,14 +82,21 @@ export function Hausbuehne({
         <div className="hausfenster">
           <span aria-hidden className="haustuer-rahmen bogenform" />
           <div className="hausfenster-blick bogenform">
-            <Himmel id="hausfenster" reihen={[1, 2, 3, 4, 5, 6]} auslauf="hausfenster-auslauf" />
-            <div className="relative flex h-full flex-col justify-end px-6 pb-7 text-licht-text md:px-9 md:pb-9">{fenster}</div>
+            <Himmel
+              id="hausfenster"
+              reihen={[1, 2, 3, 4, 5, 6]}
+              auslauf="hausfenster-auslauf"
+              className="max-md:bottom-auto max-md:h-[34rem]"
+            />
+            <div className="relative flex h-full flex-col justify-end px-6 pb-7 text-licht-text max-md:px-3 max-md:pb-3 md:px-9 md:pb-9">
+              {fenster}
+            </div>
           </div>
         </div>
       </div>
       {/* Fensterbank und Fliesensockel */}
-      <figure className="relative border-t-12 border-weiss bg-weiss shadow-s2">
-        <div aria-hidden className="h-24 border-y-6 border-gold md:h-34">
+      <figure className="relative border-t-12 border-weiss bg-weiss shadow-s2 max-md:col-span-2 max-md:border-t-8 max-md:shadow-none">
+        <div aria-hidden className="h-20 border-y-6 border-gold md:h-34">
           <svg className="size-full">
             <defs>
               <pattern id="fliesensockel" width="164" height="123" patternUnits="userSpaceOnUse" viewBox="0 0 400 300">
@@ -96,7 +109,7 @@ export function Hausbuehne({
             <rect width="100%" height="100%" fill="url(#fliesensockel)" />
           </svg>
         </div>
-        <figcaption className="mx-auto max-w-(--container-inhalt) px-4 py-3 text-16 text-tinte-2 md:px-8">
+        <figcaption className="mx-auto max-w-(--container-inhalt) px-4 py-2.5 text-16 leading-snug text-tinte-2 md:px-8 md:py-3 md:leading-normal">
           <span className="font-bold text-tinte">{fliese.titel}.</span> {fliese.text}
         </figcaption>
       </figure>

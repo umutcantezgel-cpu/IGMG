@@ -9,11 +9,11 @@ export async function Namenswand() {
   const t = await getTranslations('urkunde.wand');
   return (
     <section aria-labelledby="urkunde-wand" className="bg-sand print:hidden">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-4 px-4 pt-abschnitt pb-10 md:px-8 lg:grid-cols-2 lg:items-end">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-4 px-4 pt-abschnitt-klein pb-6 md:px-8 md:pt-abschnitt md:pb-10 lg:grid-cols-2 lg:items-end">
         <h2 id="urkunde-wand" className="text-display-2 font-bold text-balance">
           {t('titel')}
         </h2>
-        <p className="max-w-text text-20 text-pretty text-tinte-2">{t('text')}</p>
+        <p className="max-w-text text-18 text-pretty text-tinte-2 md:text-20">{t('text')}</p>
       </div>
       <ul className="grid grid-cols-2 lg:grid-cols-4">
         {NAMEN.map((name) => (

@@ -16,7 +16,7 @@ export function SurenSkyline({ suren, sprache }: { suren: SureKurz[]; sprache: L
   const laengste = Math.max(...suren.map((s) => s.verseAnzahl));
   const muster = pfadFuer({ pathname: '/quran/[sure]', params: { sure: '__s__' } }, sprache);
   return (
-    <div className="pointer-events-none relative max-md:-mt-4 md:-mt-64">
+    <div className="pointer-events-none relative max-md:-mt-10 md:-mt-64">
       {/* Boden: deckt die Sternkante des Himmels ab, damit die Pfeiler in jedem Licht frei stehen */}
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-licht-1 from-45% to-transparent" />
       <div aria-hidden dir="rtl" className="skyline relative mx-auto max-w-(--container-inhalt) px-4 md:px-8">

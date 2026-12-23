@@ -47,7 +47,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
       <div className="mx-auto grid max-w-(--container-inhalt) px-4 md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:gap-x-16">
         <section
           aria-labelledby={`${id}-themen`}
-          className="relative flex flex-col gap-8 py-12 text-weiss before:absolute before:inset-y-0 before:right-0 before:-left-[50vw] before:-z-10 before:bg-kobalt max-lg:before:-right-[50vw] md:py-16 lg:pe-10"
+          className="relative flex flex-col gap-4 pt-4 pb-10 text-weiss before:absolute before:inset-y-0 before:right-0 before:-left-[50vw] before:-z-10 before:bg-kobalt max-lg:before:-right-[50vw] md:gap-8 md:py-16 lg:pe-10"
         >
           <h2 id={`${id}-themen`} className="text-display-2 font-bold text-balance">
             {texte.themenTitel}
@@ -66,7 +66,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
                   aria-pressed={an}
                   onClick={() => waehleThema(an ? null : th.schluessel)}
                   className={klassen(
-                    'group flex min-h-14 cursor-pointer items-center gap-x-3 gap-y-1.5 border-t-2 px-3 py-2.5 text-left font-display text-20 leading-tight font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung) lg:min-h-16 lg:px-5 lg:py-3 lg:text-30',
+                    'group flex min-h-13 cursor-pointer items-center gap-x-3 gap-y-1.5 border-t-2 px-3 py-2 text-left font-display text-18 leading-tight font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:min-h-14 md:py-2.5 md:text-20 lg:min-h-16 lg:px-5 lg:py-3 lg:text-30',
                     th.marke && 'max-lg:col-span-2',
                     an ? 'border-gold bg-gold text-tinte' : 'border-weiss/30 hover:bg-weiss hover:text-tinte',
                   )}
@@ -81,7 +81,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
           </div>
         </section>
 
-        <div ref={ergebnis} className="scroll-mt-2 py-12 md:py-16 lg:sticky lg:top-0 lg:self-start">
+        <div ref={ergebnis} className="scroll-mt-2 pt-6 pb-10 md:py-16 lg:sticky lg:top-0 lg:self-start">
           <WissenInhalte
             sprache={sprache}
             texte={texte}

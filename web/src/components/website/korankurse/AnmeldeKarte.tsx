@@ -35,12 +35,12 @@ export async function AnmeldeKarte({
 
   return (
     <section aria-labelledby="reg" className="bg-kobalt text-weiss">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:gap-y-12 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col gap-4">
           <h2 id="reg" className="text-display-1">
             {t('anmeldungUeberschrift')}
           </h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('anmeldungText')}</p>
+          <p className="max-w-text text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('anmeldungText')}</p>
           <h3 className="mt-4 text-24">{t('verfuegbar')}</h3>
           {offen.length ? (
             <ul className="border-b-2 border-weiss">
@@ -77,7 +77,7 @@ export async function AnmeldeKarte({
         </div>
         <div className="flex flex-col items-start gap-4 lg:pt-6">
           <h3 className="text-30">{t('kontaktUeberschrift')}</h3>
-          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('kontaktText')}</p>
+          <p className="max-w-text text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('kontaktText')}</p>
           <div className="flex flex-col text-20">
             {telefon ? (
               <p className="flex min-h-12 flex-wrap items-center gap-x-3">

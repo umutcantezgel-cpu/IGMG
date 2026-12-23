@@ -154,7 +154,7 @@ export async function SchuelerStart({
           <ul className="flex flex-col gap-5">
             {gruppen.map((g) => (
               // Schultafel: dunkler Grund, Rahmen aus Holz, der nächste Tag groß angeschrieben
-              <li key={g.id} className="relative isolate overflow-clip border-8 border-gold bg-gruen-950 p-5 text-weiss md:p-8">
+              <li key={g.id} className="relative isolate overflow-clip border-8 border-gold bg-gruen-950 p-4 text-weiss md:p-8">
                 <Gitter
                   art="acht"
                   groesse={131}
@@ -163,7 +163,7 @@ export async function SchuelerStart({
                   className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 text-gold opacity-25 max-md:hidden"
                 />
                 <p className="font-display text-24 font-bold md:text-30">{text(g.name, sprache)}</p>
-                <p className="mt-6 text-18 font-bold text-gruen-100">{t('naechster')}</p>
+                <p className="mt-4 text-18 font-bold text-gruen-100 md:mt-6">{t('naechster')}</p>
                 {g.naechster ? (
                   <p className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
                     <span className="font-display text-display-2 font-bold">{datumText(g.naechster.datum, sprache, 'tag')}</span>
@@ -172,7 +172,7 @@ export async function SchuelerStart({
                 ) : (
                   <p className="mt-1 text-20">{t('keinTermin')}</p>
                 )}
-                <div className="mt-7 flex flex-wrap gap-3">
+                <div className="mt-5 flex flex-wrap gap-3 max-md:*:w-full max-md:*:justify-center md:mt-7">
                   {chatAn && g.chatModus !== 'aus' ? (
                     <Link
                       href={{ pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id } }}

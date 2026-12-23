@@ -94,6 +94,7 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
           ausgaben={ausgaben}
           ausgabe={ausgabe}
           gelesen={gelesenerAnteil(suren, bereich.von.sure, bereich.von.vers)}
+          ort={String(nr)}
         >
           {cuz.abschnitte.map(({ sure, verse }) => {
             const ganz = verse[0]?.nr === 1;

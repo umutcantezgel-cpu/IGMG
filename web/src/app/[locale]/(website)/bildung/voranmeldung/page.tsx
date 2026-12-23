@@ -39,7 +39,7 @@ export default async function VoranmeldungSeite() {
       pfad={[{ label: tp('bildung') }, { label: tp('voranmeldung') }]}
     >
       <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Schultasche />} />
-      <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-abschnitt md:px-8 md:pt-abschnitt">
         <FormularInsel
           aktion={sendeVoranmeldung}
           ohneSkript={tf('ohneSkript')}

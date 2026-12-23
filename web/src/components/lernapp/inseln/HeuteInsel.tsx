@@ -86,12 +86,12 @@ export function HeuteInsel({
   return (
     <section
       aria-labelledby="heute-titel"
-      className={`grid gap-x-12 gap-y-8 ${stand.serie ? 'lg:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}
+      className={`grid gap-x-12 gap-y-2 md:gap-y-8 ${stand.serie ? 'lg:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}
     >
       <h2 id="heute-titel" className={`text-display-2 font-bold ${stand.serie ? 'lg:col-span-2' : ''}`}>
         {texte.titel}
       </h2>
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-4 md:gap-6">
         {stand.weiter && adressen.kurs[stand.weiter.kurs] ? (
           <a
             href={`${adressen.kurs[stand.weiter.kurs]}/ueben?l=${encodeURIComponent(stand.weiter.lektion)}`}
@@ -105,7 +105,7 @@ export function HeuteInsel({
           </a>
         ) : null}
         {!stand.begonnen ? <p className="text-16 text-tinte-2">{texte.nochNichts}</p> : null}
-        <div className="flex flex-col gap-4 border-t-2 border-tinte pt-3">
+        <div className="flex flex-col gap-2 border-t-2 border-tinte pt-1 md:gap-4 md:pt-3">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span className="flex items-center gap-2 font-bold">
               <CalendarCheck aria-hidden className="size-5 shrink-0" />

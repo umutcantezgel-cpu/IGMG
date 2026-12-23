@@ -2,7 +2,7 @@
 
 /** Eine Zeile im Register der Inhalte: kräftige Linie statt Karte, die ganze Zeile öffnet den Dialog. */
 export const ZEILE =
-  'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-b-2 border-linie py-5 transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt md:py-6';
+  'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-b-2 border-linie py-3.5 transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt md:py-6';
 
 /** Pfeilkreis der Zeile wie auf der Startseite; der Text steht als Name am Knopf, Klickfläche ist die ganze Zeile. */
 export const ZEILEN_KNOPF =

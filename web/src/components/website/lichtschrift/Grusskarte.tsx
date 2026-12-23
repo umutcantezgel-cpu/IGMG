@@ -138,14 +138,14 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
   }
 
   return (
-    <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="lg:sticky lg:top-24">
+    <div className="gap-x-16 gap-y-5 max-lg:flex max-lg:flex-col md:gap-y-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+      <div className="max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2 lg:sticky lg:top-24">
         <div
           data-licht={himmel}
           data-druckbild="karte"
           className={klassen(
             'mx-auto w-full overflow-clip rounded-lg bg-licht-1',
-            format === 'status' ? 'max-w-[min(100%,45svh)]' : 'max-w-[min(100%,62svh)]',
+            format === 'status' ? 'max-w-[min(100%,45svh)] max-md:max-w-[17svh]' : 'max-w-[min(100%,62svh)] max-md:max-w-[27svh]',
           )}
         >
           {vorlage === 'licht' ? (
@@ -164,7 +164,7 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
         </div>
       </div>
 
-      <div className="flex flex-col gap-9 print:hidden">
+      <div className="flex flex-col gap-6 md:gap-9 print:hidden">
         <Gruppe titel={texte.vorlage}>
           <div className="grid grid-cols-2 gap-2">
             {VORLAGEN.map((v) => (
@@ -199,7 +199,7 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
             {[...gruesse, { id: '', text: texte.eigener, sprache: '' }].map((g) => (
               <label
                 key={g.id}
-                className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-linie py-1.5 text-20 leading-tight font-bold last:border-0 has-focus-visible:outline-3"
+                className="flex min-h-12 cursor-pointer items-center gap-4 border-b border-linie py-1 text-18 leading-tight font-bold last:border-0 has-focus-visible:outline-3 md:min-h-14 md:py-1.5 md:text-20"
               >
                 <input
                   type="radio"
@@ -290,7 +290,7 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
           </div>
         </Gruppe>
 
-        <div className="flex flex-wrap gap-2 border-t-2 border-tinte pt-5">
+        <div className="grid grid-cols-2 gap-2 border-t-2 border-tinte pt-5 max-md:*:px-3 max-md:*:leading-tight max-md:*:first:col-span-2 md:flex md:flex-wrap">
           <button
             type="button"
             onClick={() => void gib(true)}

@@ -250,7 +250,7 @@ export function QuranLeser(props: LeserProps) {
           {/* Zustand nicht nur über die Farbe (WCAG 1.4.1): an = Häkchen */}
           {tajwid ? <Check aria-hidden className="size-4" /> : null}
         </button>
-        <span className="ml-auto" />
+        <span aria-hidden className="leiste-ort" />
         {rezitationen.length ? (
           // Unter sm nur das Symbol (Name bleibt „Abspielen“): mit Ansicht und Tajwid passte die Leiste bei 390 px sonst
           // nicht in die Breite (Player-E2E, Z-16)

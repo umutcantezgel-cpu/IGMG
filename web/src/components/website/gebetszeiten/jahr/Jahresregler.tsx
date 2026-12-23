@@ -48,8 +48,8 @@ export function Jahresregler({
   const dauer = texte.dauer.replace('{std}', String(Math.floor(licht / 60))).replace('{min}', String(licht % 60));
   const links = `${((tag + 0.5) / kurven.tage) * 100}%`;
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+    <div className="flex flex-col gap-6 md:gap-8">
+      <div className="grid items-end gap-x-12 gap-y-4 md:gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <p className="flex flex-col gap-1">
           <span className="font-display text-36 leading-tight font-bold text-balance md:text-48">{datum}</span>
           <span className="text-18 text-gruen-100">{dauer}</span>
@@ -60,7 +60,7 @@ export function Jahresregler({
             </span>
           ) : null}
         </p>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-4 sm:grid-cols-6">
+        <dl className="grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-6 md:gap-y-4">
           {zeiten.map(({ g, m }) => (
             <div key={g} className="flex flex-col border-t-2 border-gruen-100/50 pt-2">
               <dt className="flex items-center gap-1.5 text-16 text-gruen-100">
@@ -106,7 +106,11 @@ export function Jahresregler({
             {monate}
           </div>
         </div>
-        <div role="group" aria-label={texte.marken} className="flex flex-wrap gap-2 pl-9">
+        <div
+          role="group"
+          aria-label={texte.marken}
+          className="-mx-4 flex snap-x scroll-px-4 scrollbar-none gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:py-0 md:pl-9"
+        >
           {marken.map((m) => (
             <button
               key={m.name}
@@ -114,7 +118,7 @@ export function Jahresregler({
               aria-pressed={tag === m.tag}
               onClick={() => setTag(m.tag)}
               className={klassen(
-                'inline-flex min-h-12 druck cursor-pointer items-center rounded-pill border-2 px-5 text-18 font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung)',
+                'inline-flex min-h-12 shrink-0 druck cursor-pointer snap-start items-center rounded-pill border-2 px-5 text-18 font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung)',
                 tag === m.tag
                   ? 'border-gold bg-gold text-tinte'
                   : 'border-gruen-100/60 text-weiss hover:border-weiss hover:bg-weiss hover:text-gruen-950',

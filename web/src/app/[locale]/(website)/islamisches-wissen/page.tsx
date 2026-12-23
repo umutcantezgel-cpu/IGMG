@@ -75,10 +75,12 @@ export default async function IslamischesWissenSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
-      <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-kobalt)" />
+      <div className="kopf-knapp">
+        <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-kobalt)" />
+      </div>
       {/* „Wissen wächst“: Ranke in Blau und Weiß wie auf früher İznik-Keramik, sie geht unten in die Themenwand über */}
-      <div className="bg-kobalt pt-8 md:pt-12">
-        <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-52 w-full md:h-72 xl:h-80" />
+      <div className="bg-kobalt md:pt-12">
+        <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-36 w-full md:h-72 xl:h-80" />
       </div>
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
@@ -98,7 +100,7 @@ export default async function IslamischesWissenSeite() {
       />
       {/* Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06); daneben die Erklärung dazu */}
       <div className="bg-gruen-950 text-weiss">
-        <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-10 px-4 py-abschnitt-klein md:gap-y-12 md:px-8 md:py-abschnitt lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <AktuelleHutba sprache={sprache} />
           <WissenErklaerung slug="friday-prayer" />
         </div>
@@ -107,15 +109,17 @@ export default async function IslamischesWissenSeite() {
       <section
         aria-labelledby="wissen-dachverband"
         data-wissen="dachverband"
-        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-5 px-4 py-abschnitt md:gap-y-8 md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
       >
-        <div className="flex flex-col gap-5 self-start lg:sticky lg:top-10">
+        <div className="flex flex-col gap-3 self-start md:gap-5 lg:sticky lg:top-10">
           <h2 id="wissen-dachverband" className="text-display-2 font-bold text-balance">
             {t('dachverband.titel')}
           </h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('dachverband.text')}</p>
+          <p className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
+            {t('dachverband.text')}
+          </p>
         </div>
-        <Verweisliste eintraege={WISSEN_DACHVERBAND} />
+        <Verweisliste eintraege={WISSEN_DACHVERBAND} className="wischreihe [--wischbreite:70vw] max-md:gap-5 max-md:border-b-0" />
       </section>
     </Seitenrahmen>
   );

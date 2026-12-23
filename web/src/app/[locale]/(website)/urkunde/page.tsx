@@ -37,12 +37,12 @@ export default async function UrkundeSeite() {
       sprachZiel="/urkunde"
       pfad={[{ label: tk('bildung') }, { label: te('titel'), ziel: '/elifbe' }, { label: t('titel') }]}
     >
-      <div className="print:hidden">
+      <div className="kopf-knapp print:hidden">
         <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       </div>
       <section
         aria-label={t('titel')}
-        className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 print:m-0 print:max-w-none print:p-0"
+        className="mx-auto max-w-(--container-inhalt) px-4 pt-3 pb-abschnitt md:px-8 md:pt-14 print:m-0 print:max-w-none print:p-0"
       >
         <Urkunde
           locale={LOCALE[sprache as Locale]}

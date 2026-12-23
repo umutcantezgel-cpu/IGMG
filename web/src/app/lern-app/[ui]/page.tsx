@@ -47,19 +47,19 @@ export default async function LernAppStart() {
           }}
         />
 
-        <section aria-labelledby="sprachen" className="flex flex-col gap-6">
-          <div className="flex max-w-einleitung flex-col gap-2">
+        <section aria-labelledby="sprachen" className="flex flex-col gap-4 md:gap-6">
+          <div className="flex max-w-einleitung flex-col gap-1 md:gap-2">
             <h2 id="sprachen" className="text-display-2 font-bold">
               {t('kurse.sprachenTitel')}
             </h2>
-            <p className="text-20 text-pretty text-tinte-2">{t('kurse.sprachenText')}</p>
+            <p className="text-18 text-pretty text-tinte-2 md:text-20">{t('kurse.sprachenText')}</p>
           </div>
           <Sprachkurse ui={ui} richtungen={richtungenAus(ui)} />
-          <div className="flex flex-col pt-4">
-            <h3 className="pb-4 text-24 font-bold">{t('kurse.andere')}</h3>
+          <div className="flex flex-col pt-2 md:pt-4">
+            <h3 className="pb-3 text-24 font-bold">{t('kurse.andere')}</h3>
             {andere.map((ausgang) => (
               <details key={ausgang} id={`kurse-aus-${ausgang}`} className="group border-t-2 border-tinte last:border-b-2">
-                <summary className="flex min-h-16 cursor-pointer items-center gap-3 py-3 text-20 font-bold">
+                <summary className="flex min-h-14 cursor-pointer items-center gap-3 py-2 text-18 font-bold md:min-h-16 md:py-3 md:text-20">
                   <ChevronDown aria-hidden className="size-6 shrink-0 group-open:rotate-180 motion-safe:transition-transform" />
                   <span lang={ausgang} dir={richtung(ausgang)}>
                     {lernTexte(ausgang)('sprache.eigenname')}
@@ -75,13 +75,13 @@ export default async function LernAppStart() {
           <AusgangInsel ui={ui} />
         </section>
 
-        <section aria-labelledby="weitere" className="flex flex-col gap-6">
-          <div className="flex max-w-einleitung flex-col gap-2">
+        <section aria-labelledby="weitere" className="flex flex-col gap-4 md:gap-6">
+          <div className="flex max-w-einleitung flex-col gap-1 md:gap-2">
             <h2 id="weitere" className="text-display-2 font-bold">
               {t('kurse.wissenTitel')}
             </h2>
             {/* Vorschau des Wissenskurses (L3-E22): nicht „erst nach zwei Prüfungen“, sondern ungeprüfter Entwurf */}
-            <p className="text-20 text-pretty text-tinte-2">
+            <p className="text-18 text-pretty text-tinte-2 md:text-20">
               {t((await funktionAn('lernapp_wissen_vorschau')) ? 'kurse.wissenTextVorschau' : 'kurse.wissenText')}
             </p>
           </div>

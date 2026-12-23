@@ -8,7 +8,7 @@ import { passt } from '@/lib/quran/suche';
  * Surensuche der Übersicht (O-Q01): filtert das Register im Browser nach Name (Umschrift oder arabisch) oder Nummer.
  * Die Zeilen stehen vollständig im HTML (ohne JavaScript alle sichtbar); das Suchfeld erscheint nur mit Skript.
  * Kurzer Platzhalter, das ausführliche Beispiel als Hilfetext unter dem Feld (Sichtabnahme K-2). `kopf` steht über dem
- * Feld, `neben` rechts daneben (Telefon: darunter), das Register über die ganze Breite.
+ * Feld, `neben` rechts daneben (Telefon: zuerst), das Register über die ganze Breite. Am Telefon haftet das Feld oben.
  */
 export function SurenSuche({
   texte,
@@ -47,16 +47,21 @@ export function SurenSuche({
   }, [filtere]);
 
   return (
-    <div ref={huelle} className="flex flex-col gap-10 md:gap-14">
-      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
-        <div className="flex flex-col justify-between gap-6">
+    <div ref={huelle} className="flex flex-col gap-3 md:gap-14">
+      {/* Am Telefon lösen sich die Hüllen auf (`contents`): Das Suchfeld haftet dann über dem ganzen Register */}
+      <div className="gap-x-16 gap-y-10 max-md:contents md:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
+        <div className="max-md:mb-5 lg:order-last lg:flex lg:flex-col">{neben}</div>
+        <div className="flex flex-col justify-between gap-6 max-md:contents">
           {kopf}
-          <div className="nur-mit-skript flex flex-col gap-2">
-            <label htmlFor={id} className="text-18 font-bold">
+          <div className="nur-mit-skript flex flex-col gap-2 max-md:contents">
+            <label htmlFor={id} className="text-18 font-bold max-md:sr-only">
               {texte.label}
             </label>
-            <div className="relative">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt" />
+            <div className="relative max-md:sticky max-md:top-0 max-md:z-2 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt max-md:left-9"
+              />
               <input
                 ref={feld}
                 id={id}
@@ -66,7 +71,7 @@ export function SurenSuche({
                 placeholder={texte.platzhalter}
                 aria-describedby={`${id}-hilfe`}
                 autoComplete="off"
-                className="min-h-16 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20"
+                className="min-h-14 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 md:min-h-16"
               />
             </div>
             <p id={`${id}-hilfe`} className="text-16 text-tinte-2">
@@ -77,7 +82,6 @@ export function SurenSuche({
             </p>
           </div>
         </div>
-        {neben}
       </div>
       {children}
     </div>

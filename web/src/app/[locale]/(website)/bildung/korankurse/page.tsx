@@ -39,26 +39,31 @@ export default async function KorankurseSeite() {
       sprachZiel="/bildung/korankurse"
       pfad={[{ label: tp('bildung') }, { label: tp('korankurse') }]}
     >
-      <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
+      </div>
       <section aria-labelledby="kurse">
         {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
         <div className="mektep relative isolate overflow-clip bg-tuerkis text-weiss">
-          <div aria-hidden className="mektep-licht">
+          <div aria-hidden className="mektep-licht max-md:left-[76%]!">
             {[0, 1, 2].map((i) => (
               <span key={i}>
                 <Gitter art="acht" groesse={110} strich={7} className="size-full text-tuerkis" />
               </span>
             ))}
           </div>
-          <h2 id="kurse" className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt-klein pb-8 text-display-1 font-bold md:px-8">
+          <h2
+            id="kurse"
+            className="mx-auto max-w-(--container-inhalt) px-4 pt-5 pb-5 text-display-1 font-bold max-md:text-24 md:px-8 md:pt-abschnitt-klein md:pb-8"
+          >
             {t('kursangebote')}
           </h2>
           <KursWeg kurse={kurse} sprache={sprache} />
         </div>
         <div className="bg-sand">
-          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8 md:py-abschnitt">
             {kurse.length ? (
-              <ul className="flex flex-col gap-14 md:gap-24">
+              <ul className="wischreihe items-start gap-4 py-2 pb-8 md:flex md:flex-col md:items-stretch md:gap-24 md:p-0">
                 {kurse.map((kurs, i) => (
                   <li key={kurs.id} id={`kurs-${kurs.slug}`} className="scroll-mt-10">
                     <CourseCard kurs={kurs} sprache={sprache} bild={kurs.bild} nr={i + 1} />

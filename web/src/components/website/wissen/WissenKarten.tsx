@@ -12,14 +12,17 @@ import type { Anzeige, ArtikelAnzeige, ExpertenAnzeige, VideoAnzeige, WissenText
 
 function Titel({ titel, gross }: { titel: Anzeige; gross?: boolean }) {
   return (
-    <h4 lang={titel.lang} className={klassen('leading-tight font-bold text-balance', gross ? 'text-display-2' : 'text-24 md:text-30')}>
+    <h4
+      lang={titel.lang}
+      className={klassen('leading-tight font-bold text-balance', gross ? 'text-30 md:text-display-2' : 'text-20 md:text-30')}
+    >
       {titel.text}
     </h4>
   );
 }
 
 function Angaben({ children }: { children: ReactNode }) {
-  return <p className="flex flex-wrap gap-x-5 text-18 text-tinte-2">{children}</p>;
+  return <p className="flex flex-wrap gap-x-4 text-16 text-tinte-2 md:gap-x-5 md:text-18">{children}</p>;
 }
 
 export function ArtikelKarte({
@@ -38,7 +41,7 @@ export function ArtikelKarte({
 }) {
   return (
     <article className={ZEILE}>
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={a.titel} gross={gross} />
         <Angaben>
           <span lang={thema.lang} className="font-bold text-kobalt">
@@ -72,7 +75,7 @@ export function VideoKarte({
 }) {
   return (
     <article className={ZEILE}>
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={v.titel} />
         <Angaben>
           {v.dauer ? <span className="font-bold text-kobalt">{v.dauer}</span> : null}
@@ -102,7 +105,7 @@ export function ExpertenKarte({
 }) {
   return (
     <article className={ZEILE}>
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={e.name} />
         <Angaben>
           {e.fachgebiet.text ? (

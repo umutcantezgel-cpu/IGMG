@@ -140,19 +140,20 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
         minute={jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null}
         namen={texte.namen}
         arabisch={texte.arabisch}
+        beschreibungen={texte.beschreibungen}
         muster={muster}
       >
-        <section aria-labelledby="gz-naechstes" className="px-4 pt-6 pb-8 md:px-8 lg:px-(--innen) lg:pt-0 lg:pb-0">
+        <section aria-labelledby="gz-naechstes" className="px-5 pt-2 pb-6 md:px-8 md:pt-6 md:pb-8 lg:px-(--innen) lg:pt-0 lg:pb-0">
           {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
               Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
           <div
             key={naechstesSchluessel(wechsel, gewechselt)}
-            className={klassen('@container flex min-w-0 flex-col gap-4 max-lg:max-w-[34rem]', gewechselt && 'blendet-ein')}
+            className={klassen('@container flex min-w-0 flex-col gap-3 max-lg:max-w-[34rem] md:gap-4', gewechselt && 'blendet-ein')}
             style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
           >
-            <h2 id="gz-naechstes" className="flex flex-col items-start gap-1">
+            <h2 id="gz-naechstes" className="flex flex-wrap items-baseline justify-between gap-x-4 md:flex-col md:items-start md:gap-1">
               <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
-              <span className="block text-display-2 leading-none font-bold">{naechstesName}</span>
+              <span className="block text-30 leading-none font-bold md:text-display-2">{naechstesName}</span>
             </h2>
             {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
@@ -161,21 +162,22 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
                 <span>{naechsteZeit}</span>
               </span>
             </p>
-            <p className="flex flex-col gap-x-6 gap-y-1 xl:flex-row xl:items-baseline xl:justify-between">
+            <p className="flex flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:max-xl:flex-col xl:flex-nowrap">
               <span className="zeit text-24 leading-tight md:text-30">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
               {stand}
             </p>
           </div>
         </section>
       </Tagesbahnen>
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt-klein md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-abschnitt-klein">
         <GebetszeitenTabs
           ansichtAria={texte.ansichtAria}
           labels={texte.tabs}
           panels={{
             heute: (
               <div className="grid items-stretch gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-                <div className="flex min-w-0 flex-col gap-4">
+                {/* Am Telefon stehen die sechs Zeiten schon in den Tagesbahnen; die Liste bleibt dort für Hilfstechnik */}
+                <div className="flex min-w-0 flex-col gap-4 max-md:sr-only">
                   {stand}
                   <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
                 </div>

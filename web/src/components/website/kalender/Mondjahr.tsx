@@ -92,16 +92,17 @@ export async function Mondjahr({ heute }: { heute: string }) {
   const kurz = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   return (
     <section aria-labelledby="mondjahr" data-licht="yatsi" className="relative isolate overflow-clip bg-licht-1 text-licht-text">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-14 px-4 py-abschnitt md:gap-20 md:px-8">
-        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="mx-auto w-full max-w-80 lg:max-w-none lg:pe-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt max-md:pt-0 md:gap-20 md:px-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-6 md:gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* Am Telefon geht der Mond groß hinter dem oberen Rand auf */}
+          <div className="mx-auto w-full max-md:-mx-8 max-md:-mt-[42vw] max-md:w-[108vw] max-md:self-start max-md:justify-self-center md:max-w-80 lg:max-w-none lg:pe-8">
             <Mond phase={phase} />
           </div>
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 md:gap-6">
             <h2 id="mondjahr" className="text-display-1 font-bold text-balance">
               {t('mond.titel')}
             </h2>
-            <p className="max-w-text text-20 leading-einleitung text-pretty">{t('mond.text')}</p>
+            <p className="max-w-text text-18 leading-einleitung text-pretty md:text-20">{t('mond.text')}</p>
             <div className="border-t-2 border-licht-text pt-5">
               <p className="text-18">{t('mond.heute')}</p>
               <p className="font-display text-30 leading-tight font-bold text-gold md:text-48">{hijriText(heute, locale)}</p>
@@ -111,8 +112,13 @@ export async function Mondjahr({ heute }: { heute: string }) {
             </div>
           </div>
         </div>
-        <ol className="flex flex-col border-b border-licht-text/30">
-          {monate.map((m) => {
+        {/* Am Telefon ein Monat je Blatt zum Wischen: die Monde groß, sechs in einer Reihe */}
+        <ol
+          tabIndex={0}
+          aria-labelledby="mondjahr"
+          className="wischreihe gap-3 outline-licht-text [--wischbreite:76vw] md:flex md:flex-col md:gap-0 md:border-b md:border-licht-text/30"
+        >
+          {monate.map((m, nr) => {
             const besondere = tage.filter((b) => m.includes(b.datum));
             const ramadan = hijriDatum(m[0]!).monat === 9;
             const monde = m.map((d, i) => ({ d, i, p: mondAmAbend(d), gold: tage.some((b) => deckt(b, d)) }));
@@ -120,8 +126,8 @@ export async function Mondjahr({ heute }: { heute: string }) {
               <li
                 key={m[0]}
                 className={klassen(
-                  'mondmonat grid items-center gap-x-8 gap-y-2 border-t border-licht-text/30 py-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,11fr)]',
-                  ramadan && '-mx-4 bg-licht-text/10 px-4 md:-mx-8 md:px-8',
+                  'mondmonat grid items-center gap-x-8 gap-y-2 border-licht-text/30 max-md:grid-rows-[auto_1fr] max-md:items-start max-md:gap-y-4 max-md:border-t-4 max-md:p-4 md:border-t md:py-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,11fr)]',
+                  ramadan ? 'bg-licht-text/14 md:-mx-8 md:bg-licht-text/10 md:px-8' : 'max-md:bg-licht-text/6',
                 )}
               >
                 <h3 className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -135,35 +141,44 @@ export async function Mondjahr({ heute }: { heute: string }) {
                     {kurz.format(mittag(m[0]!))} – {kurz.format(mittag(m.at(-1)!))}
                   </span>
                 </h3>
-                <div className="flex flex-col gap-1.5">
-                  <svg aria-hidden="true" viewBox="0 0 300 11" className="block w-full overflow-visible">
-                    <path d={m.map((_, i) => `M${i * 10 + 1} 5.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0`).join('')} className="fill-licht-text/12" />
-                    {[false, true].map((gold) => (
-                      <path
-                        key={String(gold)}
-                        d={monde
-                          .filter((x) => x.gold === gold)
-                          .map((x) => mondUmriss(x.p, x.i * 10 + 5, 5.5, 4))
-                          .join('')}
-                        className={gold ? 'fill-gold' : 'fill-lampe'}
-                      />
+                <div className="flex flex-col gap-3 md:gap-1.5">
+                  <div aria-hidden="true" className="flex flex-col gap-1 md:hidden">
+                    {[0, 60, 120, 180, 240].map((x) => (
+                      <svg key={x} viewBox={`${x} 0 60 11`} className="block w-full">
+                        <use href={`#mondreihe-${nr}`} />
+                      </svg>
                     ))}
-                    {monde.map(({ d, i, gold }) =>
-                      d === heute || gold ? (
-                        <circle
-                          key={d}
-                          cx={i * 10 + 5}
-                          cy={5.5}
-                          r={4.9}
-                          fill="none"
-                          strokeWidth={d === heute ? 0.9 : 0.4}
-                          className={d === heute ? 'stroke-weiss' : 'stroke-gold'}
+                  </div>
+                  <svg aria-hidden="true" viewBox="0 0 300 11" className="block w-full overflow-visible max-md:hidden">
+                    <g id={`mondreihe-${nr}`}>
+                      <path d={m.map((_, i) => `M${i * 10 + 1} 5.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0`).join('')} className="fill-licht-text/12" />
+                      {[false, true].map((gold) => (
+                        <path
+                          key={String(gold)}
+                          d={monde
+                            .filter((x) => x.gold === gold)
+                            .map((x) => mondUmriss(x.p, x.i * 10 + 5, 5.5, 4))
+                            .join('')}
+                          className={gold ? 'fill-gold' : 'fill-lampe'}
                         />
-                      ) : null,
-                    )}
+                      ))}
+                      {monde.map(({ d, i, gold }) =>
+                        d === heute || gold ? (
+                          <circle
+                            key={d}
+                            cx={i * 10 + 5}
+                            cy={5.5}
+                            r={4.9}
+                            fill="none"
+                            strokeWidth={d === heute ? 0.9 : 0.4}
+                            className={d === heute ? 'stroke-weiss' : 'stroke-gold'}
+                          />
+                        ) : null,
+                      )}
+                    </g>
                   </svg>
                   {besondere.length ? (
-                    <ul className="flex flex-wrap gap-x-6 gap-y-1 text-16">
+                    <ul className="flex flex-col gap-x-6 gap-y-1 text-18 md:flex-row md:flex-wrap md:text-16">
                       {besondere.map((b) => (
                         <li key={b.id}>
                           <strong className="zeit text-gold">{hijriDatum(b.datum).tag}.</strong>{' '}

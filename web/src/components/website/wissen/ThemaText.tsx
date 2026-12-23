@@ -36,8 +36,8 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
             strich={2}
             className="absolute inset-0 -z-10 size-full platte-auslauf opacity-20"
           />
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 py-abschnitt md:gap-7 md:px-8">
-            <h2 id="thema-einfuehrung" className="text-24 font-bold md:text-30">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 py-abschnitt-klein md:gap-7 md:px-8 md:py-abschnitt">
+            <h2 id="thema-einfuehrung" className="text-20 font-bold md:text-30">
               {titel}
             </h2>
             <RichText

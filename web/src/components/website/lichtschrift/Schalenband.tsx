@@ -20,11 +20,11 @@ export async function Schalenband() {
         <svg aria-hidden="true" viewBox="-540 -540 1080 1080" className="schalenband-bild overflow-visible">
           <Schale id="sb" text="KANDİLİNİZ MÜBAREK OLSUN" r={500} />
         </svg>
-        <div className="flex flex-col items-start gap-6 pt-6 pb-abschnitt lg:py-abschnitt">
+        <div className="flex flex-col items-start gap-5 pt-4 pb-abschnitt-klein md:gap-6 md:pt-6 md:pb-abschnitt lg:py-abschnitt">
           <h2 id="schalenband-titel" className="text-display-1 font-bold text-balance">
             {t('titel')}
           </h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('text')}</p>
+          <p className="max-w-text text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('text')}</p>
           <a
             href="#schale"
             className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"

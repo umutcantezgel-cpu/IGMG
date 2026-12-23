@@ -115,10 +115,11 @@ export function Abreissblock({
   const [x, y] = zug ?? [0, 0];
   const seite = x < 0 ? -1 : 1;
   return (
-    <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-14 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,1fr)_27rem]">
-      <div className="flex flex-col items-start gap-5">
+    <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-14 gap-y-5 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,1fr)_27rem]">
+      {/* Am Telefon erst Titel und Block, der Knopf liegt unter dem Daumen, die Erklärung folgt */}
+      <div className="contents lg:flex lg:flex-col lg:items-start lg:gap-5">
         {children}
-        <div className="flex flex-wrap items-center gap-3 pt-3">
+        <div className="flex flex-wrap items-center gap-3 pt-5 max-lg:order-2 max-lg:mx-auto max-lg:w-full max-lg:max-w-108 lg:pt-3 max-lg:[&>button]:grow max-lg:[&>button]:justify-center">
           <button
             type="button"
             onClick={abreissen}
@@ -146,9 +147,9 @@ export function Abreissblock({
             </button>
           ) : null}
         </div>
-        {stand ? <p className="text-16">{stand}</p> : null}
+        {stand ? <p className="text-16 max-lg:order-3">{stand}</p> : null}
       </div>
-      <div className="relative mx-auto w-full max-w-108">
+      <div className="relative mx-auto w-full max-w-108 max-lg:order-1">
         <div aria-hidden className="flex h-12 items-center justify-between bg-gruen-950 px-10 sm:px-16">
           <span className="size-6 bg-koralle sternform" />
           <span className="size-6 bg-koralle sternform" />

@@ -265,8 +265,8 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
   const zeigerForm = zeigerNr === null ? null : form(zeigerNr, innen);
 
   return (
-    <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_26rem]">
-      <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+    <div className="gap-x-14 gap-y-5 max-lg:flex max-lg:flex-col md:gap-y-10 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+      <div className="flex flex-col gap-4 max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2 lg:sticky lg:top-24">
         <div
           role="application"
           tabIndex={0}
@@ -274,7 +274,7 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
           aria-describedby={`${id}-hilfe`}
           onKeyDown={taste}
           onBlur={() => setZeiger(null)}
-          className="mx-auto w-full max-w-[min(100%,82svh)] rounded-lg bg-gruen-950 p-1.5 md:p-3"
+          className="mx-auto w-full max-w-[min(100%,82svh)] rounded-lg bg-gruen-950 p-1.5 max-md:max-w-[min(100%,42svh)] md:p-3"
         >
           <svg
             viewBox={`0 0 ${WAND} ${WAND}`}
@@ -306,7 +306,7 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
             ) : null}
           </svg>
         </div>
-        <p id={`${id}-hilfe`} className="mx-auto max-w-text text-16 text-tinte-2 pointer-coarse:sr-only">
+        <p id={`${id}-hilfe`} className="mx-auto max-w-text text-16 text-tinte-2 max-md:sr-only pointer-coarse:sr-only">
           {texte.bedienung}
         </p>
         <p role="status" className="sr-only">
@@ -314,16 +314,16 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-5 md:gap-8">
         <Gruppe titel={texte.farbe}>
-          <div className="grid grid-cols-4 gap-x-2 gap-y-4">
+          <div className="grid grid-cols-4 gap-x-2 gap-y-2 md:gap-y-4">
             {GLASUREN.map((g, i) => (
               <label key={g} className="group flex cursor-pointer flex-col items-center gap-1 text-center text-16 leading-tight">
                 <input type="radio" name={`${id}-glasur`} checked={glasur === i} onChange={() => setGlasur(i)} className="peer sr-only" />
                 <svg
                   viewBox="-24 -24 48 48"
                   aria-hidden="true"
-                  className="size-16 rounded-pill p-1 outline-offset-2 transition-transform duration-(--dauer-geste) ease-eintritt group-has-checked:bg-tinte peer-focus-visible:outline-3 motion-safe:group-hover:rotate-45"
+                  className="size-14 rounded-pill p-1 outline-offset-2 transition-transform duration-(--dauer-geste) ease-eintritt group-has-checked:bg-tinte peer-focus-visible:outline-3 motion-safe:group-hover:rotate-45 md:size-16"
                 >
                   <path
                     d={FARBSTERN}
@@ -395,7 +395,7 @@ export function Werkstatt({ texte }: { texte: WerkstattTexte }) {
           </p>
         </Gruppe>
 
-        <div className="flex flex-wrap gap-2 border-t-2 border-tinte pt-5">
+        <div className="grid grid-cols-2 gap-2 border-t-2 border-tinte pt-5 max-md:*:px-3 max-md:*:text-16 max-md:*:leading-tight max-md:*:first:col-span-2 md:flex md:flex-wrap">
           <button
             type="button"
             onClick={() => neuesMuster(String(Math.random()))}

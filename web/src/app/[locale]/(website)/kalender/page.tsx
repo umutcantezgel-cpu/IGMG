@@ -68,19 +68,21 @@ export default async function KalenderSeite() {
       {/* Gedruckt wird nur das Jahresblatt: ein Blatt A4 zum Aufhängen */}
       <Jahresblatt monate={monate} sprache={sprache} tage={tage} termine={termine} />
       <div className="print:hidden">
-        <PageHeader
-          wand="islam"
-          kennung={t('kennung')}
-          titel={t('titel')}
-          untertitel={t('untertitel')}
-          kante="var(--color-kobalt)"
-          kinder={
-            <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
-              <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
-              <span>{hijriText(heute.datum, locale)}</span>
-            </p>
-          }
-        />
+        <div className="kopf-knapp">
+          <PageHeader
+            wand="islam"
+            kennung={t('kennung')}
+            titel={t('titel')}
+            untertitel={t('untertitel')}
+            kante="var(--color-kobalt)"
+            kinder={
+              <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
+                <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
+                <span>{hijriText(heute.datum, locale)}</span>
+              </p>
+            }
+          />
+        </div>
 
         {/* Das Blatt des laufenden Monats: die eine große Fläche der Seite */}
         <div className="relative isolate -mt-px overflow-clip bg-kobalt text-weiss">
@@ -91,10 +93,10 @@ export default async function KalenderSeite() {
             strich={2}
             className="absolute inset-0 -z-10 size-full mask-r-from-10% mask-r-to-45% text-weiss/12"
           />
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 pt-6 pb-8 md:gap-10 md:px-8 md:py-abschnitt-klein">
             <MonatsKalender gross monat={monate[0]} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
             <nav aria-label={t('inhalt')}>
-              <ul className="grid grid-cols-4 gap-x-2 border-t-2 border-weiss sm:grid-cols-6 lg:grid-cols-12">
+              <ul className="wischreihe border-t-2 border-weiss [--wischbreite:4rem] md:grid md:grid-cols-6 md:gap-x-2 lg:grid-cols-12">
                 {monate.map((m, i) => (
                   <li key={m}>
                     {/* Der Name beginnt mit dem sichtbaren Text (Sprachsteuerung, WCAG 2.5.3) */}
@@ -125,7 +127,7 @@ export default async function KalenderSeite() {
 
         <section
           aria-labelledby="kalender-besondere"
-          className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-14 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
+          className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-14 gap-y-6 px-4 py-abschnitt md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
         >
           <div className="contents lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-10">
             <div className="flex flex-col gap-4">
@@ -179,14 +181,13 @@ export default async function KalenderSeite() {
                 {kommend.map((b) => (
                   <Registerzeile
                     key={b.id}
-                    className="randrose-zeile"
+                    className="randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2 max-md:[&>div:nth-child(3)]:hidden"
                     vorn={
-                      <time
-                        dateTime={b.datum}
-                        className="randrose-ort flex w-fit items-baseline gap-2 md:flex-col md:items-center md:gap-0.5"
-                      >
-                        <span className="text-[2.75rem] leading-none md:text-[4rem]">{Number(b.datum.slice(8))}</span>
-                        <span className="font-normal text-tinte-2">{monatKurz(b.datum.slice(0, 7), locale)}</span>
+                      <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-fit">
+                        <span className="text-[2.75rem] leading-[0.9] md:text-[4rem] md:leading-none">{Number(b.datum.slice(8))}</span>
+                        <span className="text-18 leading-tight font-normal text-tinte-2 md:text-24">
+                          {monatKurz(b.datum.slice(0, 7), locale)}
+                        </span>
                         <span className="sr-only">{b.datum.slice(0, 4)}</span>
                       </time>
                     }
@@ -230,7 +231,7 @@ export default async function KalenderSeite() {
         <div className="bg-sand">
           <section
             aria-labelledby="kalender-hinweis"
-            className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 py-abschnitt-klein md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]"
+            className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-8 px-4 py-abschnitt-klein md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]"
           >
             <div className="flex max-w-text flex-col gap-4 text-18">
               <h2 id="kalender-hinweis" className="text-display-2 font-bold">
@@ -243,7 +244,7 @@ export default async function KalenderSeite() {
             </div>
             <div className="flex flex-col gap-5">
               <h3 className="text-24 leading-tight font-bold">{t('legende.titel')}</h3>
-              <ul className="border-b-2 border-tinte text-18 [&>li]:flex [&>li]:min-h-14 [&>li]:items-center [&>li]:gap-4 [&>li]:border-t-2 [&>li]:border-tinte [&>li]:py-2">
+              <ul className="border-b-2 border-tinte text-18 [&>li]:flex [&>li]:min-h-12 [&>li]:items-center [&>li]:gap-4 [&>li]:border-t-2 [&>li]:border-tinte [&>li]:py-1 [&>li]:leading-snug md:[&>li]:min-h-14 md:[&>li]:py-2">
                 <li>
                   <SternMarke vorlaeufig={false} className="size-8 text-kobalt" />
                   {t('legende.besonders')} ({t('bestaetigt')})
@@ -276,7 +277,13 @@ export default async function KalenderSeite() {
         </div>
 
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
-          <div className="grid grid-cols-1 gap-x-12 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+          {/* Am Telefon liegen die Monate nebeneinander zum Wischen, die Sprungmarken oben führen auch dort hin */}
+          <div
+            role="group"
+            aria-label={t('inhalt')}
+            tabIndex={0}
+            className="wischreihe gap-x-8 gap-y-5 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3"
+          >
             {monate.slice(1).map((m) => (
               <Fragment key={m}>
                 {m.endsWith('-01') ? <KalenderJahr jahr={m.slice(0, 4)} /> : null}

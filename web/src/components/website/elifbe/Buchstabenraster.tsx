@@ -28,7 +28,7 @@ export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { clas
   return (
     // dir="rtl" ordnet wie im Elifbe-Heft; font-text/leading-normal heben die arabische Schrift der [dir=rtl]-Grundregel für
     // die lateinischen Namen wieder auf (das Zeichen selbst trägt lang="ar")
-    <ol dir="rtl" className={cn('grid grid-cols-5 gap-y-4 font-text leading-normal lg:grid-cols-10 lg:gap-y-6', className)}>
+    <ol dir="rtl" className={cn('grid grid-cols-5 gap-y-0 font-text leading-normal md:gap-y-4 lg:grid-cols-10 lg:gap-y-6', className)}>
       {BUCHSTABEN.map((b) => (
         <li key={b.slug} dir="ltr">
           <Link
@@ -37,7 +37,10 @@ export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { clas
             className="group flex druck flex-col items-center pb-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss focus-visible:relative focus-visible:z-10"
           >
             <span className="sr-only">{label(b)}</span>
-            <span aria-hidden className="relative isolate block w-full text-center text-ziffer leading-loose">
+            <span
+              aria-hidden
+              className="relative isolate block w-full text-center text-[3.25rem] leading-[1.9] md:text-ziffer md:leading-loose"
+            >
               <span
                 className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-tuerkis-hell group-hover:bg-weiss/50"
                 style={{ translate: `0 ${SCHRIFTLINIE}` }}

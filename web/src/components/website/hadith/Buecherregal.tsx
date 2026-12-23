@@ -18,39 +18,57 @@ export async function Buecherregal({ buecher }: { buecher: HadithBuchKurz[] }) {
   const t = await getTranslations('hadith.bukhari');
   const baende = einbaende(buecher);
   return (
-    <ul className="regal">
-      {buecher.map((b, i) => (
-        <li
-          key={b.nr}
-          style={
-            {
-              ...einbandStil(baende[i]),
-              '--hoch': `${baende[i].hoehe}%`,
-              '--zeilen': zeilen(b.titelEn, baende[i].hoehe),
-              '--dick': `${(Math.sqrt(b.anzahl) * 0.055).toFixed(2)}rem`,
-            } as CSSProperties
-          }
-        >
-          <Link
-            href={{ pathname: '/hadith/bukhari/[buch]', params: { buch: String(b.nr) } }}
-            prefetch={false}
-            data-morph-karte={`hb-${b.nr}`}
+    <>
+      {/* Telefon: haftende Zählleiste, jeder Stapel hat zehn Bücher */}
+      <ol className="wischreihe sticky top-0 z-2 bg-gruen-950 py-1 [--wischbreite:4.75rem] md:hidden">
+        {buecher
+          .filter((_, i) => i % 10 === 0)
+          .map((b, i) => (
+            <li key={b.nr}>
+              <a
+                href={`#regal-${b.nr}`}
+                className="flex min-h-12 items-center border-b-4 border-gold zeit text-18 text-weiss no-underline -outline-offset-4 outline-weiss hover:text-gold"
+              >
+                {b.nr}–{buecher[Math.min(i * 10 + 9, buecher.length - 1)].nr}
+              </a>
+            </li>
+          ))}
+      </ol>
+      <ul className="regal">
+        {buecher.map((b, i) => (
+          <li
+            key={b.nr}
+            id={i % 10 === 0 ? `regal-${b.nr}` : undefined}
+            style={
+              {
+                ...einbandStil(baende[i]),
+                '--hoch': `${baende[i].hoehe}%`,
+                '--zeilen': zeilen(b.titelEn, baende[i].hoehe),
+                '--dick': `${(Math.sqrt(b.anzahl) * 0.055).toFixed(2)}rem`,
+              } as CSSProperties
+            }
           >
-            <b aria-hidden data-morph="bild" className="sternform">
-              {b.nr}
-            </b>
-            <span className="sr-only">{t('buch', { nr: b.nr })}: </span>
-            <span lang="en" data-morph="titel" className="regal-titel">
-              {b.titelEn}
-            </span>
-            <span className="regal-zahl">
-              <span aria-hidden>{b.anzahl}</span>
-              <span className="sr-only">, {t('anzahl', { anzahl: b.anzahl })}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+            <Link
+              href={{ pathname: '/hadith/bukhari/[buch]', params: { buch: String(b.nr) } }}
+              prefetch={false}
+              data-morph-karte={`hb-${b.nr}`}
+            >
+              <b aria-hidden data-morph="bild" className="sternform">
+                {b.nr}
+              </b>
+              <span className="sr-only">{t('buch', { nr: b.nr })}: </span>
+              <span lang="en" data-morph="titel" className="regal-titel">
+                {b.titelEn}
+              </span>
+              <span className="regal-zahl">
+                <span aria-hidden>{b.anzahl}</span>
+                <span className="sr-only">, {t('anzahl', { anzahl: b.anzahl })}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

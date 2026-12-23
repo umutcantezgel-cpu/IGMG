@@ -111,7 +111,9 @@ export default async function AstrolabiumSeite() {
       sprachZiel="/astrolabium"
       pfad={[{ label: tk('islam') }, { label: tk('astrolabium') }]}
     >
-      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      </div>
 
       <AstrolabInsel
         breite={einst.breite}
@@ -164,7 +166,7 @@ export default async function AstrolabiumSeite() {
         <h2 id="as-lesen" className="max-w-4xl text-display-2 font-bold">
           {t('lesen.titel')}
         </h2>
-        <dl className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 md:mt-8 md:gap-8 lg:grid-cols-4">
           {(
             [
               ['horizont', <path key="h" d="M4 34C30 6 90 6 116 34" strokeWidth="6" className="stroke-tinte" />],
@@ -183,29 +185,33 @@ export default async function AstrolabiumSeite() {
               ['mittag', <path key="m" d="M60 2V38" strokeWidth="6" className="stroke-gold" />],
             ] as const
           ).map(([k, bild]) => (
-            <div key={k} className="flex flex-col gap-2 border-t-2 border-tinte pt-4">
-              <dt className="flex flex-col gap-4">
+            <div key={k} className="flex flex-col gap-1 border-t-2 border-tinte pt-3 md:gap-2 md:pt-4">
+              <dt className="flex flex-col gap-2 md:gap-4">
                 {bild ? (
-                  <svg viewBox="0 0 120 40" fill="none" aria-hidden className="h-12 w-36">
+                  <svg viewBox="0 0 120 40" fill="none" aria-hidden className="h-10 w-30 md:h-12 md:w-36">
                     {bild}
                   </svg>
                 ) : (
-                  <span aria-hidden className="flex h-12 w-36 flex-col">
+                  <span aria-hidden className="flex h-10 w-30 flex-col md:h-12 md:w-36">
                     <span className="flex-1 bg-koralle" />
                     <span className="flex-1 bg-kobalt" />
                     <span className="flex-1 bg-gruen-950" />
                   </span>
                 )}
-                <span className="font-display text-24 leading-tight font-bold">{t(`lesen.${k}`)}</span>
+                <span className="font-display text-20 leading-tight font-bold md:text-24">{t(`lesen.${k}`)}</span>
               </dt>
-              <dd className="text-18 leading-normal text-pretty">{t(`lesen.${k}Text`)}</dd>
+              <dd className="text-16 leading-snug text-pretty md:text-18 md:leading-normal">{t(`lesen.${k}Text`)}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section aria-labelledby="as-teile" data-licht="yatsi" className="as-teile bg-(image:--licht-himmel) text-licht-text">
-        <div className="mx-auto grid max-w-(--container-inhalt) px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16">
+      <section
+        aria-labelledby="as-teile"
+        data-licht="yatsi"
+        className="as-teile bg-(image:--licht-himmel) text-licht-text max-lg:overflow-x-clip"
+      >
+        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16">
           <div className="lg:order-2">
             <div className="as-stapel sticky top-24 mx-auto aspect-square w-full max-w-xl max-lg:static lg:top-28" aria-hidden>
               <div className="relative size-full">
@@ -229,22 +235,26 @@ export default async function AstrolabiumSeite() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-4 max-lg:mt-16">
+          <div className="flex flex-col gap-4 max-lg:mt-10">
             <h2 id="as-teile" className="text-display-2 font-bold">
               {t('teile.titel')}
             </h2>
-            <p className="max-w-text text-20 leading-normal">{t('teile.text')}</p>
-            <ol className="mt-6 flex flex-col">
+            <p className="max-w-text text-18 leading-normal md:text-20">{t('teile.text')}</p>
+            <ol
+              tabIndex={0}
+              aria-labelledby="as-teile"
+              className="wischreihe mt-3 gap-5 outline-licht-text [--wischbreite:72vw] md:mt-6 md:flex md:flex-col md:gap-0"
+            >
               {TEILE.map((p) => (
-                <li key={p.id} className="flex flex-col gap-3 border-t-2 border-licht-glanz py-8 lg:py-14">
+                <li key={p.id} className="flex flex-col gap-3 border-t-2 border-licht-glanz pt-3 md:py-8 lg:py-14">
                   <h3 className="flex flex-wrap items-baseline justify-between gap-x-6">
-                    <span className="font-display text-display-1 leading-none font-bold">{t(`teile.${p.id}.wort`)}</span>
+                    <span className="font-display text-36 leading-none font-bold md:text-display-1">{t(`teile.${p.id}.wort`)}</span>
                     <span lang="ar" dir="rtl" className="font-arabic text-[clamp(2.5rem,4vw,4rem)] leading-normal text-licht-glanz">
                       {p.arabisch}
                     </span>
                     <span className="basis-full pt-1 text-20 text-licht-text-2">„{t(`teile.${p.id}.sinn`)}“</span>
                   </h3>
-                  <p className="max-w-text text-20 leading-normal text-pretty">{t(`teile.${p.id}.text`)}</p>
+                  <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t(`teile.${p.id}.text`)}</p>
                 </li>
               ))}
             </ol>
@@ -263,8 +273,8 @@ export default async function AstrolabiumSeite() {
             {t('muvakkit.titel')}
           </h2>
           <div className="grid gap-x-16 gap-y-6 lg:grid-cols-2">
-            <p className="max-w-text text-20 leading-normal text-pretty">{t('muvakkit.text')}</p>
-            <p className="max-w-text text-20 leading-normal text-pretty">{t('muvakkit.hier')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('muvakkit.text')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('muvakkit.hier')}</p>
           </div>
           <Link
             href="/gebetszeiten"
@@ -283,22 +293,22 @@ export default async function AstrolabiumSeite() {
           </h2>
           <p className="max-w-text text-20 leading-normal">{t('sterne.text')}</p>
         </div>
-        <ul className="grid gap-1.5 border-t-6 border-papier bg-papier sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-1.5 border-t-6 border-papier bg-papier lg:grid-cols-3">
           {NAMEN.map((n, i) => (
             <li
               key={n.id}
               className={cn(
-                'relative isolate flex min-h-56 flex-col justify-between gap-6 overflow-clip p-5 md:min-h-72 md:p-8',
+                'relative isolate flex min-h-40 flex-col justify-between gap-1 overflow-clip p-3.5 md:min-h-72 md:gap-6 md:p-8',
                 n.flaeche,
-                i === 8 && 'sm:max-lg:col-span-2',
+                i === 8 && 'max-lg:col-span-2',
               )}
             >
-              <span lang="ar" dir="rtl" className="font-arabic text-[clamp(3.25rem,5vw,5rem)] leading-[1.5]">
+              <span lang="ar" dir="rtl" className="font-arabic text-[clamp(2.25rem,5vw,5rem)] leading-[1.5]">
                 {n.arabisch}
               </span>
               <span className="flex flex-col">
-                <span className="font-display text-30 leading-tight font-bold md:text-36">{t(`sterne.${n.id}.name`)}</span>
-                <span className="text-20 leading-snug">„{t(`sterne.${n.id}.sinn`)}“</span>
+                <span className="font-display text-24 leading-tight font-bold md:text-36">{t(`sterne.${n.id}.name`)}</span>
+                <span className="text-16 leading-snug md:text-20">„{t(`sterne.${n.id}.sinn`)}“</span>
               </span>
             </li>
           ))}
@@ -306,16 +316,16 @@ export default async function AstrolabiumSeite() {
       </section>
 
       <section aria-labelledby="as-herkunft" className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <div className="grid gap-x-16 gap-y-8 md:gap-y-12 lg:grid-cols-2">
           <div className="flex flex-col gap-4">
             <h2 id="as-herkunft" className="text-display-2 font-bold text-balance">
               {t('werkstatt.herkunft')}
             </h2>
-            <p className="max-w-text text-20 leading-normal text-pretty">{t('werkstatt.herkunftText')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('werkstatt.herkunftText')}</p>
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-display-2 font-bold text-balance">{t('werkstatt.titel')}</h2>
-            <p className="max-w-text text-20 leading-normal text-pretty">{t('werkstatt.text')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('werkstatt.text')}</p>
           </div>
         </div>
       </section>
@@ -334,13 +344,13 @@ export default async function AstrolabiumSeite() {
                 <a
                   href={q.url}
                   rel="noopener noreferrer"
-                  className="group flex items-start justify-between gap-6 py-4 text-tinte no-underline hover:text-gruen-700"
+                  className="group flex items-start justify-between gap-6 py-2.5 text-tinte no-underline hover:text-gruen-700 md:py-4"
                 >
                   <span className="flex flex-col">
-                    <span lang={q.sprache} className="text-20 leading-snug font-bold">
+                    <span lang={q.sprache} className="text-18 leading-snug font-bold md:text-20">
                       {q.name}
                     </span>
-                    <span className="text-18 text-tinte-2">
+                    <span className="text-16 text-tinte-2 md:text-18">
                       {q.haus}
                       {q.sprache === 'en' && sprache !== 'en' ? ` · ${t('quellen.englisch')}` : ''}
                       <span className="sr-only">, {t('quellen.extern')}</span>

@@ -32,7 +32,7 @@ type Texte = {
 };
 
 const KNOPF =
-  'inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gold px-7 text-20 leading-tight font-bold text-tinte no-underline outline-weiss max-md:px-5 max-md:text-18 transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte';
+  'inline-flex min-h-14 druck items-center gap-3 justify-between self-stretch rounded-pill bg-gold px-7 text-20 leading-tight font-bold text-tinte no-underline outline-weiss transition md:justify-start md:self-start duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte';
 
 /**
  * „Weiterlesen“ der Übersicht (O-Q01): letzte Lesestelle und Lesezeichen aus dem Gerät (localStorage). Vom Server
@@ -76,14 +76,14 @@ export function Weiterlesen({
   return (
     <section
       aria-labelledby="weiterlesen-titel"
-      className="relative isolate flex min-h-56 flex-1 flex-col gap-5 overflow-clip rounded-lg bg-kobalt p-6 text-weiss md:min-h-72 md:p-9"
+      className="relative isolate flex flex-1 flex-col gap-3 overflow-clip bg-kobalt p-4 pt-5 text-weiss max-md:-mx-4 md:min-h-72 md:gap-5 md:rounded-lg md:p-9"
     >
       {zierde}
-      <h2 id="weiterlesen-titel" className="text-24 font-bold">
+      <h2 id="weiterlesen-titel" className="text-20 font-bold md:text-24">
         {texte.titel}
       </h2>
       {stellen?.weiter ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3 md:gap-5">
           <p className="flex flex-col gap-1">
             <span className="font-display text-display-2 font-bold tracking-titel">{namen[stellen.weiter.sure - 1]}</span>
             <span className="zeit text-20">{zeile(stellen.weiter)}</span>
@@ -94,7 +94,7 @@ export function Weiterlesen({
           </Link>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col gap-5">
+        <div className="flex flex-1 flex-col gap-3 md:gap-5">
           <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
             <span className="font-display text-display-2 font-bold tracking-titel">{namen[anfang.nr - 1]}</span>
             <span lang="ar" dir="rtl" className="font-kufi text-display-2 leading-tight font-semibold text-gold">
@@ -105,7 +105,7 @@ export function Weiterlesen({
             {texte.beginn}
             <ArrowRight aria-hidden className="size-5" />
           </Link>
-          <p className="mt-auto max-w-text text-18 text-pretty md:text-20">{texte.leer}</p>
+          <p className="mt-auto max-w-text text-16 leading-snug text-pretty max-md:pt-1 md:text-20">{texte.leer}</p>
         </div>
       )}
       {stellen?.zeichen ? (
@@ -121,7 +121,7 @@ export function Weiterlesen({
           </Link>
         </p>
       ) : null}
-      <p className="text-16">{texte.geraet}</p>
+      <p className="text-16 max-md:leading-snug">{texte.geraet}</p>
     </section>
   );
 }

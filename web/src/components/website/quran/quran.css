@@ -95,6 +95,39 @@
     1.25rem 0 var(--color-kobalt),
     -1.25rem 0 var(--color-kobalt);
 }
+/* Kolumnentitel am Telefon: Beim Lesen steht rechts in der Leiste der Stern mit der Nummer aus dem Kopf (nur Zierde) */
+.leiste-ort {
+  flex: 1 1 0;
+}
+@media (width < 48rem) {
+  .leiste-ort::before {
+    content: var(--ort, '') / '';
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block: calc(var(--spacing) * -1);
+    margin-inline-start: auto;
+    background: var(--color-weiss);
+    clip-path: var(--achtstern);
+    color: var(--color-kobalt);
+    font: 700 var(--text-18) / 1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Mit „Abspielen“ ist die Leiste voll */
+  .leiste-ort:has(+ button)::before {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .leiste-ort {
+        animation: einblenden linear both;
+        animation-timeline: scroll();
+        animation-range: 14rem 20rem;
+      }
+    }
+  }
+}
 /* Blattstapel: feine Schnittkanten, rechts wächst das Gelesene, links steht der Rest */
 .buch-stapel {
   position: absolute;
@@ -127,8 +160,23 @@
 .buch-rahmen[data-seite='links'] {
   display: none;
 }
-/* Telefon: dasselbe Band, die Sterne kleiner, damit ganze Sterne in der Höhe Platz haben */
+/* Telefon: dasselbe Band, die Sterne kleiner, damit ganze Sterne in der Höhe Platz haben; schmaler Rand, mehr Zeile */
 @media (width < 48rem) {
+  .buch {
+    --aussen: 1.5rem;
+    --faden: 0.75rem;
+    margin-inline: calc(var(--spacing) * 1.25);
+    padding-block-start: calc(var(--band) + var(--spacing) * 7);
+  }
+  .buch-rahmen {
+    inset: calc(var(--spacing) * 1.5);
+  }
+  .buch .vers {
+    padding-block: calc(var(--spacing) * 5);
+  }
+  .buch .vers-ue {
+    grid-template-columns: 2.125rem minmax(0, 1fr);
+  }
   .buch-rahmen {
     --klein: 0.5;
     overflow: clip;
@@ -803,7 +851,7 @@ dialog.regel-leiste::backdrop {
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  block-size: 9rem;
+  block-size: 7rem;
 }
 .skyline a {
   position: relative;
@@ -912,10 +960,45 @@ dialog.regel-leiste::backdrop {
   border-radius: var(--radius-sm);
 }
 
-/* ---------- Druck: nur Text ---------- */
+/* ---------- Druck: nur Text, dichter Satz (Arabisch über der Übersetzung, kein Vers über zwei Seiten) ---------- */
 @media print {
   .vers {
     content-visibility: visible;
+    gap: 1mm;
+    margin: 0;
+    padding: 2.5mm 0 2.5mm 11mm;
+    border-bottom: 0.25mm solid var(--color-linie);
+    break-inside: avoid;
+  }
+  .leser .vers .vers-ar {
+    padding: 0;
+    font-size: calc(17pt * var(--lese-faktor));
+    line-height: 1.95;
+  }
+  .leser .vers .vers-ue {
+    display: block;
+    max-width: none;
+    font-size: calc(10.5pt * (1 + (var(--lese-faktor) - 1) * 0.5));
+    line-height: 1.4;
+  }
+  .vers-ue::before {
+    content: none;
+  }
+  .leser .vers::after,
+  .leser .vers[data-v$='0']::after {
+    content: counter(vers);
+    position: absolute;
+    inset: 4mm auto auto 0;
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    translate: none;
+    background: none;
+    clip-path: none;
+    font: 700 13pt / 1 var(--font-display);
+    color: var(--color-kobalt);
   }
   .leser .nur-mit-skript,
   .player,
@@ -931,9 +1014,19 @@ dialog.regel-leiste::backdrop {
   }
   .mushaf-deckel {
     position: static;
+    min-height: 0;
+    padding: 0;
     color: var(--color-tinte);
   }
   .buch {
-    padding-block: 0;
+    padding: 0;
+  }
+  main article:has(.verse),
+  main :is(li, article):has(.vers) {
+    break-inside: auto;
+  }
+  .leser,
+  .leser :not(.rounded-pill, .sternform) {
+    background: none;
   }
 }

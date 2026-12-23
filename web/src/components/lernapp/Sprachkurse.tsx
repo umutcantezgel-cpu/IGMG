@@ -15,7 +15,7 @@ const ZIEL: Record<Oberflaeche, { glasur: KursGlasur; zeichen: string }> = {
 export function Sprachkurse({ ui, richtungen }: { ui: Oberflaeche; richtungen: RichtungId[] }) {
   const t = lernTexte(ui);
   return (
-    <ul className="grid gap-1.5 md:grid-cols-2">
+    <ul className="wischreihe gap-1.5 [--wischbreite:68vw] md:grid md:grid-cols-2">
       {richtungen.map((r) => {
         const { ziel, ausgang } = zerlegeRichtung(r);
         return (

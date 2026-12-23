@@ -24,7 +24,7 @@ export type ThemaNavigationProps = {
 export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNavigationProps) {
   return (
     <section aria-labelledby="thema-themen" className="bg-gruen-950 text-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt md:gap-10 md:px-8">
         <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <h2 id="thema-themen" className="text-display-2 font-bold text-balance">
             {titel}
@@ -37,16 +37,16 @@ export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNav
             <ArrowRight aria-hidden className="size-5" />
           </Link>
         </div>
-        <ul aria-labelledby="thema-themen" className="grid gap-x-12 md:grid-cols-2">
+        <ul aria-labelledby="thema-themen" className="grid grid-cols-2 gap-x-4 md:gap-x-12">
           {themen.map((th) => {
             const ist = th.schluessel === aktuell.schluessel;
             return (
-              <li key={th.schluessel} className="flex border-t-2 border-weiss/30">
+              <li key={th.schluessel} className={cn('flex border-t-2 border-weiss/30', th.marke && 'max-md:col-span-2')}>
                 <Link
                   href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: th.schluessel } }}
                   aria-current={ist ? 'page' : undefined}
                   className={cn(
-                    '-mx-4 flex min-h-14 w-full flex-1 items-center justify-between gap-4 px-4 py-2.5 font-display text-20 leading-tight font-bold no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-24',
+                    '-mx-2 flex min-h-13 w-full flex-1 items-center justify-between gap-4 px-2 py-2 font-display text-18 leading-tight font-bold no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:-mx-4 md:min-h-16 md:px-4 md:py-2.5 md:text-24',
                     ist ? 'bg-gold text-tinte hover:text-tinte' : 'text-weiss hover:bg-weiss hover:text-tinte',
                   )}
                 >

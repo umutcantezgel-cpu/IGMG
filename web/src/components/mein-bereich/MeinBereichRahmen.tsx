@@ -102,8 +102,12 @@ export async function MeinBereichRahmen({
 
   return (
     <KontoHuelle seite="mein-bereich" sprachZiel={sprachZiel} pfad={pfad} konto={konto}>
-      {kopf ?? <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />}
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-6 pb-abschnitt md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
+      {kopf ?? (
+        <div className="kopf-knapp">
+          <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />
+        </div>
+      )}
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-6 px-4 pt-5 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">
             <Sternmarke name={konto.anzeigename} className="size-16 text-24" />
@@ -160,9 +164,9 @@ export async function MeinBereichRahmen({
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} variante="zeile" />
           </div>
         </aside>
-        <div className="flex min-w-0 flex-col gap-12">
+        <div className="flex min-w-0 flex-col gap-10 md:gap-12">
           {children}
-          <div className="border-t-2 border-tinte pt-6 lg:hidden print:hidden">
+          <div className="lg:hidden print:hidden">
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} />
           </div>
         </div>

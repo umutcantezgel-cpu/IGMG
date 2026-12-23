@@ -72,8 +72,8 @@ export async function Takvim({ tage }: { tage: readonly KalenderTag[] }) {
         <h2 id="takvim" className="text-display-1 font-bold text-balance">
           {t('takvim.titel')}
         </h2>
-        <p className="max-w-text text-20 leading-einleitung">{t('takvim.text')}</p>
-        <p className="max-w-text text-18">{t('takvim.zaehlung')}</p>
+        <p className="max-w-text text-18 leading-snug max-lg:order-3 md:text-20 md:leading-einleitung">{t('takvim.text')}</p>
+        <p className="max-w-text text-18 max-lg:order-3">{t('takvim.zaehlung')}</p>
       </Abreissblock>
     </section>
   );

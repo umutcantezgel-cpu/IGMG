@@ -24,6 +24,7 @@ const LISTE = 'flex flex-col border-t-2 border-tinte';
  * der Link zum Anker, die Adresse steht dann in der Adresszeile).
  * „Übersetzung in Arbeit“ (Sichtabnahme Runde 2, H-7): Hat kein Hadith der Liste eine geprüfte Übersetzung, steht der
  * Hinweis einmal über der Liste (`role="note"`); nur in gemischten Listen steht er im Fuß der Karten ohne Übersetzung.
+ * Am Telefon haftet der Bezug beim Lesen oben, viele Hadithe sind länger als ein Bildschirm.
  * `gegliedert` (Buchseite, H-6): Abschnitte zu je 10 (`hadithAbschnitte`) mit einer Zwischenmarke „Hadith 8–17“ als
  * Sprungziel `#ab-<nummer>`; die Karten-Überschriften stehen dann eine Ebene tiefer (h3 unter der Marke als h2).
  * `imBuch`: In der Auswahl führt jede Karte zusätzlich zur Stelle im Buch (nur mit freigeschalteter Gesamtsammlung).
@@ -57,8 +58,15 @@ export async function HadithListe({
       const ue = uebersetzungen[start + j];
       return (
         <li key={h.nummer} style={KARTE_STIL} className="border-t border-linie first:border-t-0">
-          <article id={anker} aria-labelledby={`${anker}-t`} className="flex scroll-mt-4 flex-col gap-5 py-8 target:bg-sand md:py-12">
-            <Titel id={`${anker}-t`} className="flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold">
+          <article
+            id={anker}
+            aria-labelledby={`${anker}-t`}
+            className="flex scroll-mt-4 flex-col gap-4 py-6 target:bg-sand md:gap-5 md:py-12"
+          >
+            <Titel
+              id={`${anker}-t`}
+              className="flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:justify-between max-md:bg-papier max-md:px-4 max-md:py-2.5 max-md:text-20"
+            >
               {bezug}{' '}
               <span className="font-text text-18 font-normal tracking-normal text-tinte-2">
                 <span className="max-md:sr-only">· </span>
@@ -68,7 +76,7 @@ export async function HadithListe({
             <p
               lang="ar"
               dir="rtl"
-              className="border-s-6 border-double border-gold ps-4 text-24 leading-loose text-pretty md:ps-8 md:text-36 md:leading-loose"
+              className="border-s-6 border-double border-gold ps-3.5 text-24 leading-loose text-pretty md:ps-8 md:text-36 md:leading-loose"
             >
               {h.textAr}
             </p>

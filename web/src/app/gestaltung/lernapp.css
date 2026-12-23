@@ -328,3 +328,26 @@ main:has(.vorhof, .fertig) {
     scale: 1;
   }
 }
+
+/* Zeichen der Kurstafel am Telefon: angeschnitten in der unteren Ecke, in der Wischreihe so groß wie die halbe Tafel */
+@media (width < 48rem) {
+  .kurs-zeichen {
+    position: absolute;
+    inset-inline-end: -1rem;
+    inset-block-end: -1.5rem;
+    color: color-mix(in oklab, var(--color-gold) 55%, transparent);
+    & svg {
+      inline-size: 9rem;
+      block-size: 9rem;
+    }
+  }
+  .wischreihe .kurs-zeichen {
+    inset: 1.25rem auto auto 1.25rem;
+    color: var(--color-gold);
+    font-size: 9rem;
+    line-height: 0.9;
+    &:dir(rtl) {
+      inset: 1.25rem 1.25rem auto auto;
+    }
+  }
+}

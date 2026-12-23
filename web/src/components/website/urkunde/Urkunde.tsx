@@ -47,9 +47,9 @@ export function Urkunde({ texte, locale, symbol }: { texte: UrkundenTexte; local
 
   const datum = tag ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${tag}T12:00:00Z`)) : '';
   return (
-    <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] print:block">
+    <div className="grid items-start gap-x-16 gap-y-7 md:gap-y-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] print:block">
       <div className="lg:sticky lg:top-24">
-        <div className="mx-auto max-w-[min(100%,62svh)] outline-2 outline-linie print:max-w-none print:outline-0">
+        <div className="mx-auto max-w-[min(100%,62svh)] outline-2 outline-linie max-md:max-w-68 max-md:shadow-s2 print:max-w-none print:outline-0">
           <Urkundenblatt
             druck
             anlass={anlass}
@@ -61,14 +61,14 @@ export function Urkunde({ texte, locale, symbol }: { texte: UrkundenTexte; local
           />
         </div>
       </div>
-      <div className="flex flex-col gap-9 print:hidden">
+      <div className="flex flex-col gap-6 md:gap-9 print:hidden">
         <fieldset className="border-t-2 border-tinte">
           <legend className="float-left mb-3 w-full pt-3 font-display text-24 leading-tight font-bold">{texte.anlass}</legend>
           <div className="clear-both flex flex-col">
             {ANLAESSE.map((a) => (
               <label
                 key={a}
-                className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-linie py-1.5 text-20 leading-tight font-bold last:border-0 has-focus-visible:outline-3"
+                className="flex min-h-12 cursor-pointer items-center gap-4 border-b border-linie py-1 text-18 leading-tight font-bold last:border-0 has-focus-visible:outline-3 md:min-h-14 md:py-1.5 md:text-20"
               >
                 <input
                   type="radio"
@@ -106,7 +106,7 @@ export function Urkunde({ texte, locale, symbol }: { texte: UrkundenTexte; local
             className={FELD}
           />
         </Feld>
-        <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 md:gap-y-9">
           <Feld id={`${id}-datum`} titel={texte.datum}>
             <input id={`${id}-datum`} type="date" value={tag} onChange={(e) => setTag(e.target.value)} className={FELD} />
           </Feld>
@@ -127,7 +127,7 @@ export function Urkunde({ texte, locale, symbol }: { texte: UrkundenTexte; local
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-2.5 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+            className="inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-2.5 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 max-md:w-full max-md:text-18"
           >
             {symbol}
             {texte.drucken}

@@ -66,14 +66,15 @@ export async function Entstehung() {
   const t = await getTranslations('werkstatt.entstehung');
   return (
     <section aria-labelledby="werkstatt-entstehung" className="bg-gruen-950 text-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt md:gap-12 md:px-8">
         <Abschnittskopf id="werkstatt-entstehung" titel={t('titel')} text={t('text')} ton="dunkel" />
-        <ol className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-5">
+        <ol
+          tabIndex={0}
+          aria-labelledby="werkstatt-entstehung"
+          className="wischreihe gap-x-5 outline-weiss [--wischbreite:62vw] md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-12 lg:grid-cols-5"
+        >
           {SCHRITTE.map((s, i) => (
-            <li
-              key={s}
-              className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-5 gap-y-5 border-t-2 border-gruen-100/50 pt-5 sm:flex sm:flex-col"
-            >
+            <li key={s} className="flex flex-col items-start gap-5 border-t-2 border-gruen-100/50 pt-5">
               <Zeichnung schritt={s} />
               <div className="flex flex-col gap-2">
                 <h3 className="flex items-baseline gap-3 text-24 leading-tight font-bold">

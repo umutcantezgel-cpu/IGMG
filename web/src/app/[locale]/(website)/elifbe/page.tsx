@@ -55,14 +55,16 @@ export default async function ElifbeSeite() {
 
       <section
         aria-labelledby="elifbe-raster"
-        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8"
+        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 px-4 pt-4 pb-abschnitt md:gap-8 md:px-8 md:pt-abschnitt-klein"
       >
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1 md:gap-3">
             <h2 id="elifbe-raster" className="text-display-2">
               {t('raster.titel')}
             </h2>
-            <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('raster.einleitung')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
+              {t('raster.einleitung')}
+            </p>
           </div>
           <Link
             href={{ pathname: '/elifbe/buchstaben', hash: 'formen' }}
@@ -76,13 +78,13 @@ export default async function ElifbeSeite() {
       </section>
 
       <section aria-labelledby="elifbe-weg" className="overflow-clip bg-gruen-950 text-weiss">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8 lg:gap-16">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8 lg:gap-16">
           <div className="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:items-end">
             <h2 id="elifbe-weg" className="scroll-mt-8 text-display-1 text-balance">
               {t('weg.titel')}
             </h2>
             <div className="flex max-w-text flex-col gap-2">
-              <p className="text-20 leading-einleitung text-pretty">{t('weg.einleitung')}</p>
+              <p className="text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('weg.einleitung')}</p>
               <p className="text-16 text-pretty text-gruen-100">{t('weg.hinweis')}</p>
             </div>
           </div>

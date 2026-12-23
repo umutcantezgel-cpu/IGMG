@@ -29,7 +29,7 @@ const ANLIEGEN = [
 
 /** Satzteil als Weg: goldene Linie darunter, bündig mit der Überschrift; im Zeiger wird die Linie blau und der Pfeil rückt vor. */
 const SATZTEIL =
-  'flex min-h-14 druck items-center justify-between gap-3 border-b-4 border-gold py-1 font-display leading-tight font-bold text-kobalt no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt hover:text-kobalt md:inline-flex';
+  'flex min-h-13 druck items-center justify-between gap-3 border-b-3 border-gold py-1 font-display leading-tight font-bold text-kobalt no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt hover:text-kobalt md:inline-flex md:min-h-14 md:border-b-4';
 
 /**
  * Lern-Hub /lernen (Erzählansicht, B-24): zuerst das eigene Anliegen in einem Satz („Ich möchte …“, Musterkatalog 6), dann
@@ -49,13 +49,18 @@ export default async function LernenSeite() {
   const buchstaben = BUCHSTABEN.slice(0, 3).map(zeichen).join(' ');
   return (
     <Seitenrahmen bereich="bildung" seite="lernen" sprachZiel="/lernen" pfad={[{ label: tk('bildung') }, { label: t('titel') }]}>
-      <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      </div>
 
-      <nav aria-labelledby="lernen-moechte" className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt-klein pb-abschnitt md:px-8">
-        <h2 id="lernen-moechte" className="mb-4 text-display-1 font-bold text-balance md:mb-6">
+      <nav
+        aria-labelledby="lernen-moechte"
+        className="mx-auto max-w-(--container-inhalt) px-4 pt-1 pb-abschnitt md:px-8 md:pt-abschnitt-klein"
+      >
+        <h2 id="lernen-moechte" className="mb-1 text-36 font-bold text-balance md:mb-6 md:text-display-1">
           {t('moechte.titel')}
         </h2>
-        <ul className="flex flex-col gap-x-8 gap-y-3 text-24 md:flex-row md:flex-wrap md:gap-y-6 md:text-36">
+        <ul className="flex flex-col gap-x-8 text-20 md:flex-row md:flex-wrap md:gap-y-6 md:text-36">
           {ANLIEGEN.filter(([, ziel]) => ziel !== '#lern-app' || lernApp).map(([schluessel, ziel]) => (
             <li key={schluessel}>
               {ziel === '#lern-app' ? (
@@ -78,12 +83,12 @@ export default async function LernenSeite() {
       </nav>
 
       <section aria-labelledby="lernweg">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pb-abschnitt md:gap-10 md:px-8">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 pb-abschnitt md:gap-10 md:px-8">
           <div className="grid gap-x-12 gap-y-3 lg:grid-cols-2 lg:items-end">
             <h2 id="lernweg" className="text-display-2 font-bold">
               {t('wegTitel')}
             </h2>
-            <p className="max-w-text text-20 leading-einleitung text-pretty">{t('wegEinleitung')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('wegEinleitung')}</p>
           </div>
           <Lernweg
             titel={t('wegTitel')}
@@ -147,7 +152,7 @@ export default async function LernenSeite() {
           <h2 id="begleitung" className="text-display-1 font-bold text-balance">
             {t('begleitungTitel')}
           </h2>
-          <div className="flex flex-col items-start gap-6">
+          <div className="flex flex-col items-start gap-6 max-md:*:last:w-full max-md:*:last:justify-center">
             <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('begleitungText')}</p>
             <Link
               href="/bildung/voranmeldung"
@@ -169,7 +174,9 @@ export default async function LernenSeite() {
             <h2 id="lern-app" className="scroll-mt-8 text-display-2 font-bold text-balance">
               {t('lernApp.titel')}
             </h2>
-            <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('lernApp.text')}</p>
+            <p className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
+              {t('lernApp.text')}
+            </p>
           </div>
           <ul aria-labelledby="lern-app" className="border-b-2 border-tinte">
             {[
@@ -186,9 +193,9 @@ export default async function LernenSeite() {
                 linkText: t('lernApp.wissenLink'),
               },
             ].map((s) => (
-              <li key={s.adresse} className="group relative flex flex-col gap-3 border-t-2 border-tinte py-6 md:py-8">
+              <li key={s.adresse} className="group relative flex flex-col gap-2 border-t-2 border-tinte py-4 md:gap-3 md:py-8">
                 <h3 className="text-30 leading-tight font-bold md:text-48">{s.titel}</h3>
-                <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{s.text}</p>
+                <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{s.text}</p>
                 <a
                   href={s.adresse}
                   aria-label={`${s.linkText}: ${s.titel}`}

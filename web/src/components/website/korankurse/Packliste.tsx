@@ -66,17 +66,19 @@ const DINGE: ReactNode[] = [
 /** „Was Sie mitbringen sollten“ als Dinge, die bereitliegen – die Texte stehen darunter. */
 export function Packliste({ eintraege }: { eintraege: string[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:gap-x-10">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-4 md:gap-x-10 md:gap-y-10">
       {eintraege.map((eintrag, i) => (
-        <li key={eintrag} className="packliste-ding group flex flex-col gap-4">
+        <li key={eintrag} className="packliste-ding group flex flex-col gap-1.5 md:gap-4">
           <svg
             aria-hidden="true"
             viewBox="0 0 200 200"
-            className="h-auto w-full max-w-64 overflow-visible motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-hover:-translate-y-2"
+            className="h-auto w-24 overflow-visible motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-hover:-translate-y-2 md:w-full md:max-w-64"
           >
             {DINGE[i]}
           </svg>
-          <span className="font-display text-20 leading-tight font-bold text-pretty md:text-24">{eintrag}</span>
+          <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty hyphens-auto md:text-24 md:hyphens-manual">
+            {eintrag}
+          </span>
         </li>
       ))}
     </ul>

@@ -79,9 +79,13 @@ async function Eintrag({ e }: { e: QuellenEintrag }) {
       : []),
   ];
   return (
-    <article id={e.id} aria-labelledby={`${e.id}-titel`} className="flex scroll-mt-28 flex-col gap-3 border-t border-rand pt-6">
+    <article
+      id={e.id}
+      aria-labelledby={`${e.id}-titel`}
+      className="flex scroll-mt-28 flex-col gap-2 border-t-2 border-rand pt-3 md:gap-3 md:border-t md:pt-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 id={`${e.id}-titel`} className="text-24 font-bold">
+        <h3 id={`${e.id}-titel`} className="text-20 font-bold md:text-24">
           {e.name}
         </h3>
         <a href={e.url} aria-label={`${t('felder.projekt')}: ${e.name}`} className={`${LINK} text-16`}>
@@ -130,7 +134,9 @@ export default async function QuellenSeite() {
   const punkte = [...ABSCHNITTE.map((a) => a.id), 'bibliotheken'].map((id) => ({ id, titel: t(`abschnitte.${id}`) }));
   return (
     <Seitenrahmen bereich="keiner" seite="quellen" sprachZiel="/quellen" pfad={[{ label: t('titel') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <div className="kopf-knapp">
+        <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      </div>
       <Rechtsgliederung
         titel={t('inhaltsverzeichnis')}
         punkte={punkte}
@@ -168,9 +174,12 @@ export default async function QuellenSeite() {
                 {t('stimmen.ohneFreigabe', { sprachen: aufzaehlung.format(ohneStimme.map((x) => t(`stimmen.sprachen.${x}`))) })}
               </p>
             ) : null}
-            {a.eintraege.map((e) => (
-              <Eintrag key={e.id} e={e} />
-            ))}
+            {/* Telefon: die Einträge eines Abschnitts liegen nebeneinander, sonst wäre die Seite über 40 Bildschirme lang */}
+            <div className="wischreihe items-start gap-5 max-md:text-18 max-md:leading-normal md:contents">
+              {a.eintraege.map((e) => (
+                <Eintrag key={e.id} e={e} />
+              ))}
+            </div>
             {a.zusatz === 'ofl' ? (
               <details className="rounded-md border border-linie bg-weiss">
                 <summary className="flex min-h-12 cursor-pointer items-center px-4 py-3 font-bold">{t('ofl.titel')}</summary>

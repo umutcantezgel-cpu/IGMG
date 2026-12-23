@@ -50,7 +50,7 @@ export function Lernweg({ titel, stationen }: { titel: string; stationen: readon
         {stationen.map((s, i) => (
           <li
             key={s.kennung}
-            className="group relative grid min-h-44 content-center gap-x-6 py-6 ps-26 max-lg:border-t-2 max-lg:border-linie max-lg:first:border-t-0 lg:h-68 lg:grid-cols-2 lg:p-0"
+            className="group relative grid min-h-40 content-center gap-x-6 py-4 ps-26 max-lg:border-t-2 max-lg:border-linie max-lg:first:border-t-0 lg:h-68 lg:grid-cols-2 lg:p-0"
           >
             <span
               aria-hidden
@@ -77,7 +77,7 @@ export function Lernweg({ titel, stationen }: { titel: string; stationen: readon
                 </span>
               ) : null}
               <h3 className="text-display-2 leading-none font-bold">{s.titel}</h3>
-              <p className="max-w-96 text-20 leading-snug text-pretty text-tinte-2">{s.text}</p>
+              <p className="max-w-96 text-18 leading-snug text-pretty text-tinte-2 md:text-20">{s.text}</p>
               {s.ziel && s.linkText ? (
                 <Link
                   href={s.ziel}

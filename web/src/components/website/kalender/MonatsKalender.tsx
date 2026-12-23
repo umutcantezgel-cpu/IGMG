@@ -90,7 +90,7 @@ export async function MonatsKalender({
                     data-datum={tag.datum}
                     className={cn(
                       'relative flex flex-col items-start',
-                      gross ? 'min-h-18 px-1.5 pt-2 pb-1.5 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
+                      gross ? 'min-h-15 px-1.5 pt-1.5 pb-1 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
                       ramadan && (gross ? 'bg-weiss/12' : 'bg-kobalt/10 [print-color-adjust:exact]'),
                       istHeute && (gross ? 'bg-gold text-tinte' : 'bg-kobalt text-weiss'),
                     )}
@@ -99,7 +99,7 @@ export async function MonatsKalender({
                       {tag.tag}
                     </span>
                     <span
-                      className={cn('leading-tight', gross ? 'mt-1 text-16 md:mt-1.5 md:text-18' : 'mt-0.5 text-16', !istHeute && leise)}
+                      className={cn('leading-tight', gross ? 'mt-0.5 text-16 md:mt-1.5 md:text-18' : 'mt-0.5 text-16', !istHeute && leise)}
                       aria-hidden="true"
                     >
                       {tag.hijri.tag}
@@ -182,10 +182,13 @@ export async function MonatsKalender({
       <section
         id={id}
         aria-labelledby={`${id}-titel`}
-        className="grid scroll-mt-6 break-inside-avoid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr]"
+        className="grid scroll-mt-6 break-inside-avoid gap-x-14 gap-y-5 md:gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr]"
       >
-        <div className="@container flex min-w-0 flex-col gap-6">
-          <h2 id={`${id}-titel`} className="flex flex-col text-[clamp(3rem,19cqi,6rem)] leading-[0.95] font-bold text-weiss">
+        <div className="@container flex min-w-0 flex-col gap-2 md:gap-6">
+          <h2
+            id={`${id}-titel`}
+            className="flex flex-wrap gap-x-[0.3em] text-[clamp(2rem,12cqi,3rem)] leading-[0.95] font-bold text-weiss md:flex-col md:text-[clamp(3rem,19cqi,6rem)]"
+          >
             <span>{monatsname}</span> <span className="zeit text-gold">{jahr}</span>
           </h2>
           <div className="flex flex-col gap-2">
@@ -194,7 +197,7 @@ export async function MonatsKalender({
               lang="ar"
               dir="rtl"
               aria-hidden="true"
-              className="flex flex-wrap justify-end gap-x-6 font-kufi text-[clamp(2.25rem,13cqi,4.25rem)] leading-normal"
+              className="flex flex-wrap justify-end gap-x-5 font-kufi text-[1.625rem] leading-normal md:gap-x-6 md:text-[clamp(2.25rem,13cqi,4.25rem)]"
             >
               {raster.hijriMonate.map((h) => (
                 <span key={h.ab}>{ARABISCH.format(datumVon(h.ab))}</span>
@@ -230,7 +233,7 @@ export async function KalenderJahr({ jahr }: { jahr: string }) {
   const t = await getTranslations('kalender');
   const [von, bis] = [`${jahr}-01-01`, `${jahr}-12-31`].map((d) => hijriDatum(d).jahr);
   return (
-    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-6 text-tinte md:p-8">
+    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-4 text-tinte max-md:[--wischbreite:10.5rem] md:p-8">
       <Gitter
         art="acht"
         winkel={67.5}
@@ -239,7 +242,7 @@ export async function KalenderJahr({ jahr }: { jahr: string }) {
         className="absolute inset-0 -z-10 size-full mask-t-from-55% mask-t-to-80% text-gold-tief/60"
       />
       <p className="-ml-[0.04em] font-display text-[36cqi] leading-none font-extrabold tracking-tight tabular-nums">{jahr}</p>
-      <p className="w-fit rounded-pill bg-tinte px-5 py-2 text-18 font-bold text-weiss">
+      <p className="w-fit bg-tinte px-3 py-2 text-18 leading-snug font-bold text-weiss md:rounded-pill md:px-5 md:leading-normal">
         {t('hijriSpanne', { monate: von === bis ? `${von}` : `${von} – ${bis}` })}
       </p>
     </div>

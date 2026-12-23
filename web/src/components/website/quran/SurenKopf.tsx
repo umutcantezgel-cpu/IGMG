@@ -43,7 +43,7 @@ export function SurenKopf({
   const lang = titel.length > 11;
   return (
     <section className="mushaf-deckel text-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 px-4 pt-5 md:gap-6 md:px-8 md:pt-9 xl:gap-8 xl:px-0 xl:pt-0">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 pt-4 md:gap-6 md:px-8 md:pt-9 xl:gap-8 xl:px-0 xl:pt-0">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 md:gap-x-7 xl:@container xl:grid-cols-1 xl:gap-y-3">
           <SternNummer
             nr={nr}
@@ -71,7 +71,7 @@ export function SurenKopf({
               {nameAr}
             </p>
           ) : null}
-          <p className="flex flex-wrap items-center gap-x-2 self-start text-18 max-md:col-span-2 md:text-20 max-xl:md:col-start-2 xl:row-start-3 xl:text-18">
+          <p className="flex flex-wrap items-center gap-x-2 self-start text-16 max-md:col-span-2 md:text-20 max-xl:md:col-start-2 xl:row-start-3 xl:text-18">
             <span className="font-bold">{kennung}</span>
             {angaben}
           </p>
