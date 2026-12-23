@@ -35,7 +35,7 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
               <NextLink
                 href={k.pfad}
                 className={cn(
-                  'group grid h-full min-h-14 druck grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-3 no-underline -outline-offset-4 transition duration-(--dauer-rueckmeldung) md:flex md:min-h-52 md:flex-col md:items-start md:gap-1 md:p-5',
+                  'group grid h-full min-h-14 druck grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-3 no-underline -outline-offset-4 transition duration-(--dauer-rueckmeldung) md:flex md:min-h-44 md:flex-col md:items-start md:gap-1 md:p-5',
                   offen ? 'bg-gruen-950 text-weiss outline-weiss hover:text-weiss' : 'text-tinte hover:bg-weiss hover:text-tinte',
                 )}
               >
@@ -46,7 +46,7 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
                 <strong
                   className={cn(
                     'zeit max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 md:mt-auto',
-                    k.wert > 0 ? 'text-48 leading-none md:text-anzeige-96' : 'text-24 leading-none text-tinte-3 md:text-36',
+                    k.wert > 0 ? 'text-48 leading-none md:text-anzeige-64' : 'text-24 leading-none text-tinte-3 md:text-36',
                     offen && 'text-gold',
                   )}
                 >
