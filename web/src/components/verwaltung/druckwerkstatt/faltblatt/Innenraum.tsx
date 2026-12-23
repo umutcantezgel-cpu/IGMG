@@ -218,7 +218,7 @@ function Buecher() {
     </g>
   );
 }
-function Buchstaender() {
+export function Buchstaender() {
   return (
     <g>
       <path d="M1062 934L1080 916 1196 836 1214 852 1098 934Z" fill={f('gold-tief')} />

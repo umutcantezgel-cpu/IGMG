@@ -1679,6 +1679,9 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
   .klappfeld {
     animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
   }
+  .klappbild {
+    animation: auftritt var(--dauer-auftritt) var(--ease-eintritt) 120ms both;
+  }
   /* B-04/B-10: Überblendung */
   .blendet-ein {
     animation: einblenden var(--dauer, 400ms) var(--ease-standard) var(--verzoegerung, 0ms) both;
