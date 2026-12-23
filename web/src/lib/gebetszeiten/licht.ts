@@ -40,6 +40,19 @@ export function sonneZu(zeiten: Tageszeiten, minute: number): { x: number; y: nu
 }
 
 /**
+ * Richtung und Höhe des Lichts aus dem Ort auf der Bühne (ADR 0055, „Eine Sonne für alles“): `--sonne-r` von −1 (Licht von
+ * links) bis 1 (von rechts), `--sonne-h` von 0 (am Horizont) bis 1 (Mittag). Daraus rechnet CSS Kanten und Schatten.
+ */
+export function lichtWerte({ x, y }: { x: number; y: number }): Record<string, string> {
+  return {
+    '--sonne-x': `${x}%`,
+    '--sonne-y': `${y}%`,
+    '--sonne-r': ((x - 50) / 44).toFixed(2),
+    '--sonne-h': Math.max(0, Math.min(1, (66 - y) / 50)).toFixed(2),
+  };
+}
+
+/**
  * Setzt `data-licht` noch vor dem ersten Zeichnen (öffentliche Seiten sind statisch, die Uhrzeit kennt nur der Browser).
  * Die Zeiten der nächsten Tage stehen als Zahlen im Skript; ist die Seite älter, gilt der letzte bekannte Tag – die Zeiten
  * wandern nur ein bis zwei Minuten am Tag. Danach hält `LeisteLive` den Wert aktuell. `?licht=aksam` zeigt eine andere
@@ -47,5 +60,5 @@ export function sonneZu(zeiten: Tageszeiten, minute: number): { x: number; y: nu
  */
 export function lichtSkript(tage: readonly GebetszeitTag[]): string {
   const daten = Object.fromEntries(tage.map((t) => [t.datum, GEBETE.map((g) => minutenAus(t[g]))]));
-  return `(function(){try{var d=${JSON.stringify(daten)},n=${JSON.stringify(GEBETE)},s=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Berlin'}),k=Object.keys(d).sort(),z=d[s.slice(0,10)]||d[k[k.length-1]],m=+s.slice(11,13)*60+ +s.slice(14,16),b=z[0],l=5,w=n.indexOf(new URLSearchParams(location.search).get('licht'));if(w>=0)m=z[w]+20;if(m<b)m+=1440;z.forEach(function(x,i){if(m>=(x<b?x+1440:x))l=i});document.documentElement.dataset.licht=n[l];var e=document.documentElement.style,q=function(v){return v<b?v+1440:v},a=q(z[1]),u=q(z[4]),y=q(z[5]),X,Y;if(m<b)m+=1440;if(m>=y){var r=(m-y)/Math.max(1,b+1440-y);X=14+72*r;Y=44-20*Math.sin(Math.PI*r)}else{X=6+88*(m-b)/(y-b);Y=66-50*Math.max(-.3,Math.cos(Math.PI*(m-(a+u)/2)/Math.max(1,u-a)))}e.setProperty('--sonne-x',X.toFixed(1)+'%');e.setProperty('--sonne-y',Y.toFixed(1)+'%')}catch(e){}})()`;
+  return `(function(){try{var d=${JSON.stringify(daten)},n=${JSON.stringify(GEBETE)},s=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Berlin'}),k=Object.keys(d).sort(),z=d[s.slice(0,10)]||d[k[k.length-1]],m=+s.slice(11,13)*60+ +s.slice(14,16),b=z[0],l=5,w=n.indexOf(new URLSearchParams(location.search).get('licht'));if(w>=0)m=z[w]+20;if(m<b)m+=1440;z.forEach(function(x,i){if(m>=(x<b?x+1440:x))l=i});document.documentElement.dataset.licht=n[l];var e=document.documentElement.style,q=function(v){return v<b?v+1440:v},a=q(z[1]),u=q(z[4]),y=q(z[5]),X,Y;if(m<b)m+=1440;if(m>=y){var r=(m-y)/Math.max(1,b+1440-y);X=14+72*r;Y=44-20*Math.sin(Math.PI*r)}else{X=6+88*(m-b)/(y-b);Y=66-50*Math.max(-.3,Math.cos(Math.PI*(m-(a+u)/2)/Math.max(1,u-a)))}e.setProperty('--sonne-x',X.toFixed(1)+'%');e.setProperty('--sonne-y',Y.toFixed(1)+'%');e.setProperty('--sonne-r',((X-50)/44).toFixed(2));e.setProperty('--sonne-h',Math.max(0,Math.min(1,(66-Y)/50)).toFixed(2))}catch(e){}})()`;
 }

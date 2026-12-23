@@ -202,10 +202,12 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
           </ul>
         </div>
       </div>
-      {/* Der Name über die ganze Breite: Schriftbild, für Hilfstechnik steht er schon oben im Fuß */}
+      {/* Der Name über die ganze Breite: Schriftbild, für Hilfstechnik steht er schon oben im Fuß. Er steht wie am Boden und
+          wirft den Schatten, den die Sonne gerade macht (`fuss-name`). */}
       <p
         aria-hidden
-        className="mx-auto -mb-[0.16em] max-w-(--container-inhalt) px-4 pt-10 -indent-[0.05em] font-display fuss-name leading-none font-bold tracking-titel whitespace-nowrap md:px-8"
+        data-name="IGMG Wetzlar"
+        className="fuss-name relative mx-auto max-w-(--container-inhalt) px-4 pt-10 -indent-[0.05em] font-display leading-none font-bold tracking-titel whitespace-nowrap md:px-8"
       >
         IGMG Wetzlar
       </p>

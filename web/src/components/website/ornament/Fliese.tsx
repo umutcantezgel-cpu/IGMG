@@ -79,7 +79,8 @@ const BLICK = [
 /**
  * Fliese statt Foto (ADR 0055): aus einer Kennung (Adresse des Beitrags, Name der Station) entsteht immer dieselbe Fliese.
  * Ausführungen wie im Handwerk: „cini“ (glasierte Stücke mit weißer Fuge), „gecme“ (Flechtband) und „tezhip“ (feine
- * Goldlinie). So hat jeder Inhalt ohne Foto ein eigenes, wiedererkennbares Bild, ohne etwas vorzutäuschen. Dekorativ.
+ * Goldlinie). Erhabene Fugen und Bänder werfen ihren Schatten
+ * dorthin, wo die Sonne gerade nicht steht (`relief-schatten`). So hat jeder Inhalt ohne Foto ein eigenes, wiedererkennbares Bild, ohne etwas vorzutäuschen. Dekorativ.
  */
 export function Fliese({
   kennung,
@@ -118,6 +119,7 @@ export function Fliese({
       className={className}
     >
       <defs>
+        <path id={`${id}l`} d={k.linien} />
         <pattern
           id={id}
           width={k.breite}
@@ -126,19 +128,25 @@ export function Fliese({
           patternTransform={`translate(${fx.toFixed(0)} ${fy.toFixed(0)})`}
         >
           {ausfuehrung === 'cini' ? (
-            <g stroke={G.glasur} strokeWidth={2.4} strokeLinejoin="round">
+            <>
               {k.flaechen.map((d, i) => (
                 <path key={i} d={d} fill={[haupt, zweit, akzent][Math.min(i, 2)]} />
               ))}
-            </g>
+              <g fill="none" strokeLinejoin="round">
+                <use href={`#${id}l`} strokeWidth={5} className="relief-schatten stroke-gruen-950/35" />
+                <use href={`#${id}l`} strokeWidth={2.4} stroke={G.glasur} />
+              </g>
+            </>
           ) : ausfuehrung === 'gecme' ? (
             <g fill="none" strokeLinejoin="round">
-              <path d={k.linien} stroke={grund === G.tiefgruen ? G.gruen : G.tiefgruen} strokeWidth={band} />
-              <path d={k.linien} stroke={grund === G.gold || grund === G.mint ? haupt : G.gold} strokeWidth={band * 0.56} />
+              <use href={`#${id}l`} strokeWidth={band} className="relief-schatten stroke-gruen-950/40" />
+              <use href={`#${id}l`} strokeWidth={band} stroke={grund === G.tiefgruen ? G.gruen : G.tiefgruen} />
+              <use href={`#${id}l`} strokeWidth={band * 0.56} stroke={grund === G.gold || grund === G.mint ? haupt : G.gold} />
+              <use href={`#${id}l`} strokeWidth={band * 0.12} className="relief-glanz stroke-weiss/70" />
             </g>
           ) : (
-            <path
-              d={k.linien}
+            <use
+              href={`#${id}l`}
               fill="none"
               stroke={grund === G.gold || grund === G.mint ? haupt : G.gold}
               strokeWidth={1.8}

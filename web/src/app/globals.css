@@ -121,8 +121,9 @@
   --radius-lg: 14px;
   --radius-pill: 999px;
   --shadow-s1: 0 1px 2px rgba(14, 57, 41, 0.06);
-  --shadow-s2: 0 6px 20px rgba(14, 57, 41, 0.1);
-  --shadow-s3: 0 24px 64px rgba(14, 57, 41, 0.22);
+  /* Schatten fallen von der Sonne weg (`--sonne-r`, ADR 0055) */
+  --shadow-s2: calc(var(--sonne-r, 0) * -8px) 6px 20px rgba(14, 57, 41, 0.1);
+  --shadow-s3: calc(var(--sonne-r, 0) * -28px) 24px 64px rgba(14, 57, 41, 0.22);
   /* Raster */
   --container-inhalt: 84rem; /* 1344 px außen = 1280 px Inhalt + 2 × 32 px Rand (Artboards) */
   --container-text: 52ch; /* ≈ 70 Zeichen je Zeile in der Textschrift (gemessen: 68ch ergab 93, Sichtabnahme E3) */
@@ -988,6 +989,21 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 /* Name im Fuß: füllt die Inhaltsbreite (12 Zeichen Kufam fett ≈ 6,7 em) */
 @utility fuss-name {
   font-size: min(13.6vw, 11.9rem);
+  padding-bottom: 0.3em;
+  /* Schlagschatten am Boden: an der Grundlinie gespiegelt, von der Sonne weg geneigt, bei tiefer Sonne länger */
+  &::after {
+    content: attr(data-name) / '';
+    position: absolute;
+    inset-inline: 0;
+    top: 2.5rem;
+    padding-inline: inherit;
+    color: color-mix(in oklab, currentColor 55%, transparent);
+    transform-origin: 50% 0.775em;
+    transform: skewX(calc(var(--sonne-r, -0.5) * -48deg)) scaleY(calc(-0.72 + var(--sonne-h, 0.5) * 0.42));
+    mask-image: linear-gradient(to top, black 18%, transparent 78%);
+    filter: blur(0.6px);
+    pointer-events: none;
+  }
 }
 /* Bogenform (osmanischer Kielbogen) als Ausschnitt einer Bildfläche; streckt sich auf jedes Format */
 @utility bogenform {
@@ -1213,6 +1229,21 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     --font-display: var(--schrift-titel), Georgia, serif;
     font-family: var(--font-text);
   }
+}
+
+/*
+ * Eine Sonne für alles (ADR 0055, Musterkatalog 2 A): `--sonne-r` (−1 Licht von links … 1 von rechts) und `--sonne-h`
+ * (0 Horizont … 1 Mittag) stehen am <html> (lib/gebetszeiten/licht.ts). `relief-licht` und `relief-glanz` rücken auf die Sonnenseite,
+ * `relief-schatten` auf die andere: je tiefer die Sonne, desto länger. Nur in Ornamenten, nie an Text oder Bedienelementen.
+ */
+@utility relief-licht {
+  transform: translate(calc(var(--sonne-r, -0.5) * 0.8px), calc((0.4 + var(--sonne-h, 0.5)) * -0.8px));
+}
+@utility relief-glanz {
+  transform: translate(calc(var(--sonne-r, -0.5) * 2.6px), calc((0.5 + var(--sonne-h, 0.5)) * -1.6px));
+}
+@utility relief-schatten {
+  transform: translate(calc(var(--sonne-r, -0.5) * (var(--sonne-h, 0.5) - 1.8) * 7px), calc((1.6 - var(--sonne-h, 0.5)) * 4px));
 }
 
 /*
