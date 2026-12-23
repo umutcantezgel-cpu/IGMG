@@ -256,8 +256,21 @@
   position: relative;
   overflow: clip;
   container-type: size;
-  background: var(--color-zypresse);
+  --wand: var(--color-zypresse);
+  background: var(--wand);
   color: var(--color-salbei);
+  &[data-org='kt'] {
+    --wand: var(--color-org-kt);
+    color: color-mix(in oklab, var(--color-org-kt) 70%, var(--color-weiss));
+  }
+  &[data-org='kgt'] {
+    --wand: var(--color-org-kgt);
+    color: color-mix(in oklab, var(--color-org-kgt) 70%, var(--color-weiss));
+  }
+  &[data-org='gt'] {
+    --wand: var(--color-org-gt-text);
+    color: var(--color-org-gt);
+  }
 }
 .dingbild-wand {
   --mitte: 50cqw;
@@ -297,7 +310,7 @@
   position: absolute;
   inset: auto 0 var(--sockel);
   block-size: calc(94cqh - var(--sockel));
-  background: color-mix(in oklab, var(--color-zypresse), var(--color-gruen-950) 62%);
+  background: color-mix(in oklab, var(--wand), var(--color-gruen-950) 62%);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 0 120 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E")
     calc(var(--mitte) - var(--takt) / 2) 0 / var(--takt) 100% repeat-x;
 }
@@ -338,5 +351,9 @@
   }
   .dingbild-wand .dingnische-ding {
     inline-size: min(98cqw, 80cqh);
+  }
+  /* Termine einer Gruppe behalten auch klein deren Farbe */
+  .dingbild:is([data-org='kt'], [data-org='kgt'], [data-org='gt']) .dingbild-wand > .dingnische {
+    background: var(--wand);
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dingFuerNachricht } from '@/components/website/nachrichten/bildwahl';
+import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { DINGNAMEN } from '@/components/website/ornament/Dinge';
 import { dingFuerThema } from '@/components/website/wissen/themenbild';
 
@@ -49,5 +50,27 @@ describe('Zeichnung eines Themas', () => {
     expect(DINGNAMEN).toContain(dingFuerThema('hajj-umrah'));
     expect(dingFuerThema('allah')).toBeNull();
     expect(dingFuerThema('neues-thema')).toBeNull();
+  });
+});
+
+describe('Zeichnung für Termine ohne Foto (ADR 0055, Welle 16)', () => {
+  const termin = (titel: string, kategorie = 'gemeinde') => dingFuerTermin({ titel, kategorie });
+
+  it.each([
+    ['Arabisch Sprachkurs', 'handschrift'],
+    ["Wöchentlicher Qur'an Kurs", 'buch'],
+    ['Frauenkreis - Islamische Erziehung', 'regal'],
+    ['Junge Schwestern Kreis', 'laterne'],
+    ['Islamisches Familienfest', 'zelt'],
+    ['Freitagsgebet mit Khutba', 'kanzel'],
+    ['Frauen-Kochkurs', 'kessel'],
+  ])('Stichwort im Titel: %s', (titel, erwartet) => {
+    expect(termin(titel)).toBe(erwartet);
+  });
+
+  it('nimmt sonst die Rubrik; Trauer und unbekannte Rubriken behalten die Fliese', () => {
+    expect(termin('Offene Runde', 'gebet')).toBe('gebetsraum');
+    expect(termin('Offene Runde', 'unbekannt')).toBeNull();
+    expect(termin('Trauerfeier', 'gemeinde')).toBeNull();
   });
 });

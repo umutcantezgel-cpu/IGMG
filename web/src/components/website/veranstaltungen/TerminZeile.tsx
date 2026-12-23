@@ -1,8 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { terminDatum, terminRhythmus, uhrzeitText } from '@/components/website/veranstaltungen/terminText';
-import { MedienBild } from '@/components/website/MedienBild';
-import { Fliese } from '@/components/website/ornament/Fliese';
+import { TerminBild } from '@/components/website/veranstaltungen/TerminBild';
 import { textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -132,15 +131,8 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           register ? 'max-md:col-start-1 max-md:row-start-2' : 'row-span-2 size-24 max-md:col-start-2 max-md:row-start-1 max-md:rounded-lg',
         )}
       >
-        <div
-          data-morph="bild"
-          className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-115"
-        >
-          {v.bild ? (
-            <MedienBild bild={v.bild} sprache={sprache} sizes="(min-width: 768px) 192px, 96px" className="size-full" />
-          ) : (
-            <Fliese kennung={v.slug} ton={v.organisation === 'at' ? 'gruen' : (v.organisation ?? 'bunt')} className="size-full" />
-          )}
+        <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-115">
+          <TerminBild v={v} sprache={sprache} sizes="(min-width: 768px) 192px, 96px" className="size-full" />
         </div>
         <span
           aria-hidden

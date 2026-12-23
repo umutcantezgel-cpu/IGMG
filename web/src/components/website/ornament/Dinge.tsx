@@ -71,6 +71,7 @@ export function Dingbild({
   className,
   morph,
   kopf = false,
+  org,
 }: {
   name: DingName;
   className?: string;
@@ -78,9 +79,11 @@ export function Dingbild({
   morph?: string;
   /** Im Seitenkopf, wo ein Titelfeld den unteren Rand überdeckt */
   kopf?: boolean;
+  /** Termine: Die Wand trägt die Farbe der Organisation */
+  org?: string | null;
 }) {
   return (
-    <div aria-hidden="true" data-morph={morph} data-bildflaeche className={cn('dingbild', className)}>
+    <div aria-hidden="true" data-morph={morph} data-bildflaeche data-org={org ?? undefined} className={cn('dingbild', className)}>
       <div className="dingbild-wand" data-kopf={kopf || undefined}>
         <Gitter art="acht" groesse={132} winkel={67.5} strich={1.6} className="dingbild-gitter" />
         <span className="dingbild-bogen" />

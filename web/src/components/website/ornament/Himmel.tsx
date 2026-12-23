@@ -49,7 +49,7 @@ export function Himmel({
         <svg {...kasten} className="absolute inset-0 size-full">
           <defs>
             {/* Je Reihe eine Kachel mit Stern und Kern in ihren Farben: ohne Masken, das Zeichnen kostet sonst beim Rollen Bilder */}
-            {reihen.map((r) => (
+            {[...new Set(reihen)].map((r) => (
               <pattern key={r} id={`${id}-${r}`} width="100" height="100" patternUnits="userSpaceOnUse">
                 <g transform="translate(50 50)">
                   <path d={stern(8, 50, 50 * INNEN)} style={{ fill: `var(--reihe-${r})` }} />

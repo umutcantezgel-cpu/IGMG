@@ -1,8 +1,7 @@
 import { ArrowRight, MapPin, Repeat2, Users } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { terminRhythmus } from '@/components/website/veranstaltungen/terminText';
-import { MedienBild } from '@/components/website/MedienBild';
+import { TerminBild } from '@/components/website/veranstaltungen/TerminBild';
 import { textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import { datumLang, uhrzeitNackt } from '@/lib/i18n/format';
@@ -94,17 +93,7 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
       </div>
       <div className="relative overflow-clip max-lg:order-first max-lg:h-56 max-md:h-44 lg:absolute lg:inset-y-0 lg:right-0 lg:w-5/12">
         <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105">
-          {v.bild ? (
-            <MedienBild bild={v.bild} sprache={sprache} sizes={SIZES} className="size-full" morph="bild" />
-          ) : (
-            <Bildplatzhalter
-              beschriftung={titel.text}
-              kennung={v.slug}
-              ton={v.organisation === 'at' ? 'gruen' : (v.organisation ?? 'bunt')}
-              morph="bild"
-              className="size-full"
-            />
-          )}
+          <TerminBild v={v} sprache={sprache} sizes={SIZES} className="size-full" />
         </div>
       </div>
     </article>
