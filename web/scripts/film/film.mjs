@@ -1,7 +1,7 @@
 // Kurzer Film aus der Gestaltung selbst (ohne Ton): Ein Stern wird eine Wand, die Wand wird die Website. Alles kommt aus dem
 // Bestand der laufenden Website: Farben und Schriften, die sechs Himmel, der Gebetsraum, die Lichterschrift; dazu Bildschirme
 // aus `aufnehmen.mjs`. Jedes Bild wird aus der Zeit gerechnet (`buehne.js`), nichts läuft in Echtzeit.
-// Aufruf: node scripts/film/film.mjs <schirme-ordner> <ziel.mp4> [--hoch] [--sprache=de|tr] [--basis=http://localhost:3000]
+// Aufruf: node scripts/film/film.mjs <schirme-ordner> <ziel.mp4> [--hoch] [--sprache=de|tr|en] [--basis=http://localhost:3000]
 //         … --bogen=1,4,8    nur Standbilder dieser Sekunden (JPEG neben dem Ziel)
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -24,6 +24,7 @@ const BILDRATE = 30;
 
 const TEXTE = {
   de: {
+    moschee: ['Fatih-Moschee', 'Fatih-Moschee Wetzlar'],
     stern: ['Ein Stern.'],
     schilder: [
       ['Eine Wand.'],
@@ -35,18 +36,35 @@ const TEXTE = {
     ],
   },
   tr: {
+    moschee: ['Fatih Camii', 'Wetzlar Fatih Camii'],
     stern: ['Bir yıldız.'],
     schilder: [
       ['Bir duvar.'],
       ['Bir web sitesi.'],
       ['Namaz vakitlerinin', 'ışığını izler.'],
       ['İçinde gezilen', 'bir mescit.'],
-      ['Kuran, Elifbe,', 'kurslar, etkinlikler.'],
+      ['Kur’an, Elifbe,', 'kurslar, etkinlikler.'],
       ['Türkçe, Almanca,', 'İngilizce.'],
     ],
   },
+  en: {
+    moschee: ['Fatih Mosque', 'Fatih Mosque Wetzlar'],
+    stern: ['One star.'],
+    schilder: [
+      ['One wall.'],
+      ['One website.'],
+      ['It follows the light', 'of the prayer times.'],
+      ['A prayer hall', 'to explore.'],
+      ['Quran, alphabet,', 'courses, events.'],
+      ['German, Turkish,', 'English.'],
+    ],
+  },
 };
-const PFADE = { de: ['/webseite-fuer-moscheen', '/moschee-entdecken'], tr: ['/tr/webseite-fuer-moscheen', '/tr/moschee-entdecken'] };
+const PFADE = {
+  de: ['/webseite-fuer-moscheen', '/moschee-entdecken'],
+  tr: ['/tr/webseite-fuer-moscheen', '/tr/moschee-entdecken'],
+  en: ['/en/webseite-fuer-moscheen', '/en/moschee-entdecken'],
+};
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const seite = await browser.newPage({ viewport: MASS, reducedMotion: 'reduce' });

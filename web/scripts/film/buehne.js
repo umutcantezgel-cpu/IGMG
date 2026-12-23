@@ -251,9 +251,9 @@ window.baueFilm = ({ himmel, licht, raum, hoch, texte }) => {
   birnen.forEach(({ g }) => (g.style.animation = 'none'));
   const letzte = Math.max(...birnen.map((b) => b.nr), 1);
   const zeile = (text, groesse, stil = '') =>
-    `<div style="overflow:hidden;padding:.06em 0 .14em"><div data-zeile style="font-family:var(--font-display);font-weight:800;font-size:${groesse}px;line-height:1;white-space:nowrap;${stil}">${text}</div></div>`;
+    `<div style="overflow:hidden;font-size:${groesse}px;padding:.24em 0 .14em;margin-top:-.18em"><div data-zeile style="font-family:var(--font-display);font-weight:800;font-size:${groesse}px;line-height:1;white-space:nowrap;${stil}">${text}</div></div>`;
   const name = baue(
-    `<div style="position:absolute;left:${hoch ? 64 : 110}px;bottom:${hoch ? 560 : 210}px;color:var(--color-weiss)">${hoch ? zeile('IGMG', 222) + zeile('Wetzlar', 222) : zeile('IGMG Wetzlar', 236)}${zeile(hoch ? 'Fatih-Moschee' : 'Fatih-Moschee Wetzlar', hoch ? 76 : 64, 'color:var(--color-gold)')}</div>`,
+    `<div style="position:absolute;left:${hoch ? 64 : 110}px;bottom:${hoch ? 560 : 210}px;color:var(--color-weiss)">${hoch ? zeile('IGMG', 222) + zeile('Wetzlar', 222) : zeile('IGMG Wetzlar', 236)}${zeile(texte.moschee[hoch ? 0 : 1], hoch ? 76 : 64, 'color:var(--color-gold)')}</div>`,
     ende,
   );
   const namenszeilen = [...name.querySelectorAll('[data-zeile]')];
@@ -272,7 +272,7 @@ window.baueFilm = ({ himmel, licht, raum, hoch, texte }) => {
     `<div style="position:absolute;left:0;bottom:0;padding:${hoch ? '44px 56px 50px 64px' : '44px 64px 48px 110px'};color:${farbton}">${zeilen
       .map(
         (z) =>
-          `<div style="overflow:hidden;padding:.04em 0 .16em;margin-bottom:-.06em"><div data-zeile style="font-family:var(--font-display);font-weight:800;font-size:${G}px;line-height:1;white-space:nowrap">${z}</div></div>`,
+          `<div style="overflow:hidden;font-size:${G}px;padding:.24em 0 .16em;margin:-.2em 0 -.06em"><div data-zeile style="font-family:var(--font-display);font-weight:800;font-size:${G}px;line-height:1;white-space:nowrap">${z}</div></div>`,
       )
       .join('')}</div>`;
   const ersatz = baue(`<div style="position:absolute;left:0;bottom:${hoch ? 330 : 90}px">${satz(texte.stern, farbe('weiss'))}</div>`, film);

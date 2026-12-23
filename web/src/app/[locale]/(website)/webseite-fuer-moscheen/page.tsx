@@ -6,6 +6,7 @@ import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
+import { Film } from '@/components/website/moschee-anfrage/Film';
 import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
 import { Namensfliesen } from '@/components/website/moschee-anfrage/Namensfliesen';
 import { Schaufenster } from '@/components/website/moschee-anfrage/Schaufenster';
@@ -66,6 +67,7 @@ export default async function WebseiteFuerMoscheenSeite() {
           </a>
         }
       />
+      <Film />
       <SechsHimmel />
       <Namensfliesen />
       <Lichtgruss />
