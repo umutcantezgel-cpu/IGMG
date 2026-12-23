@@ -42,7 +42,7 @@ Nachbauten einzelner Seiten.
 | 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | fertig |
 | 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
 | 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | läuft |
-| 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Rest der Jury-Liste | läuft |
+| 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Nischenwand, Koransatz, Kalenderleiste, Verwaltung | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -70,3 +70,5 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Zweite Runde Bewegung: Seitenköpfe mit eigenem Bogen, Aufgabenwechsel und Teppich der Lern-App, Jahresrad auf `/vorstand`,
   Bauinschrift aus Ziegeln auf `/projekte`, Licht unter dem Zeiger auf glasierten Flächen (ADR 0055 „Flüssig“ Nr. 16–19, „Kopfbogen“,
   „Jahresrad“, „Bauinschrift“). 16 ungenutzte Bausteine entfernt.
+- 23.12.2026: Welle 16 fertig: Nischenwand je Thema, Artikel als Buch, Karteischrank auf `/igmg`, „Nur Arabisch“ als Satzspiegel, Zeitreise
+  mit Tiefe, Jahresleiste im Kalender; Verwaltung mit Weiche der Gebetszeiten und Surenwand (ADR 0055, Fortschreibung Welle 16).

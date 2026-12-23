@@ -297,3 +297,33 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   Zentralasien). Jede Lage ist eine eigene Ebene und setzt sich beim Rollen von unten auf. Die Ziegel sind Verläufe, nur die Schrift ist
   Markup (`projekte/Ziegelwand.tsx`, `ziegel.css`); das Raster kommt aus der Lichtschrift. Nachts ist die Mauer dunkel, die Schrift golden.
 - Nur mit eingetragenem Jahr. Das Jahr steht zusätzlich als Text.
+
+### Nischenwand (Welle 16, `/islamisches-wissen/<thema>`)
+
+- Der Kopf einer Themenseite ist eine Wand: in der Mitte die erleuchtete Nische des Themas, daneben gedämpft die Nachbarn als Wege zum
+  vorigen und nächsten Thema (`wissen/Nischenwand.tsx`). Beim Wechsel wandert die ganze Wand samt Muster in dieselbe Richtung.
+- Der erste Artikel ist ein aufgeschlagenes Buch. Ohne gepflegten Text steht auf der linierten Seite nur der Satz dazu: keine Lesezeit
+  und kein Knopf, der ins Leere führt. Das gilt auch für die Zeilen der Übersicht.
+- Auf `/igmg` liegen die weiterführenden Verweise in den Laden eines Karteischranks (`igmg/Mehr.tsx`, natives `details`).
+- Beiträge haben einen eigenen Satzspiegel (`beitragstext`): erster Satz groß in der Feder, Zwischenüberschrift mit kurzer Linie, Zitate nach
+  links herausgezogen, ein Stern als Schluss.
+
+### Koran ohne Übersetzung (Welle 16, `/quran/[sure]`)
+
+- „Nur Arabisch“ zeigt den Text als fortlaufenden, mittigen Satzspiegel (`quran-satz.css`): goldene Achtsterne tragen die Versnummer, alle
+  zehn Verse sitzt ein Stern am Heftfaden, Cüz und Secde stehen am Rand. Text, Reihenfolge und Tajwid-Farben kommen unverändert aus dem Import.
+- Lange Suren stehen in Lagen zu zehn Versen, sonst rechnet der Browser den Umbruch sekundenlang.
+
+### Zeitreise und Kalender (Welle 16)
+
+- `/ueber-uns`: Himmel als rundes Morgenrot statt senkrechter Streifen; Pflaster, Hecke und Stauden sind eigene Ebenen mit eigener
+  Geschwindigkeit. Ab 1792 px wachsen Häuser und Titel mit.
+- `/kalender`: Eine Linie über zwölf Monate trägt die besonderen Tage und das Ramadan-Band (`Monatsleiste.tsx`); eine goldene Stufe zeigt im
+  Monatsblatt, wo ein neuer Hidschri-Monat beginnt. Alles aus den vorhandenen Daten.
+
+### Verwaltung: Weiche und Surenwand (Welle 16)
+
+- Lange Einstellungsseiten beginnen mit der Frage, die sie beantworten. `/verwaltung/gebetszeiten` fragt „Woher kommen die Zeiten?“: drei
+  Nischen, darunter nur der Weg der gewählten Quelle. Die anderen Wege bleiben eingehängt, damit halbe Eingaben nicht verloren gehen. Was auf eine
+  Entscheidung wartet (Freigabe, Konflikte), steht davor, gleich welche Quelle offen ist.
+- `/verwaltung/koran/woerter`: 114 Fliesen statt 114 Zeilen. Die Glasur steigt mit dem geprüften Anteil, ein goldener Stern zählt, was wartet.
