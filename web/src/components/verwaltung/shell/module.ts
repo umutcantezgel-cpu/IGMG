@@ -16,6 +16,8 @@ export type ModulSchluessel =
   | 'ankuendigungen'
   // Aushänge, Beiträge und Story-Bilder aus Terminen (ADR 0055)
   | 'aushang'
+  // Türschilder, Namensschilder, Briefbogen … zum Drucken (ADR 0055)
+  | 'druckwerkstatt'
   | 'seiteninhalte'
   | 'seiten'
   | 'menues'
@@ -61,6 +63,8 @@ export type Modul = {
   gebaut: boolean;
   gruppe?: ModulGruppe;
   funktion?: ModulFunktion;
+  /** Schlüssel des Namens unter `verwaltung`; sonst `module.<schluessel>` */
+  name?: string;
 };
 
 /**
@@ -110,6 +114,15 @@ export const MODULE: readonly Modul[] = [
     icon: 'aushang',
     gebaut: true,
     gruppe: 'inhalte',
+  },
+  {
+    schluessel: 'druckwerkstatt',
+    pfad: '/verwaltung/druckwerkstatt',
+    recht: 'veranstaltung.lesen',
+    icon: 'druckwerkstatt',
+    gebaut: true,
+    gruppe: 'inhalte',
+    name: 'druckwerkstatt.modul',
   },
   {
     schluessel: 'seiteninhalte',

@@ -77,7 +77,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
     const anzahl = zaehler[m.schluessel];
     return {
       schluessel: m.schluessel,
-      label: t(`module.${m.schluessel}`),
+      label: t(m.name ?? `module.${m.schluessel}`),
       pfad: m.pfad,
       icon: m.icon,
       gruppe: m.gruppe,

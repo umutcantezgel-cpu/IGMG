@@ -1,0 +1,614 @@
+/* Druckwerkstatt der Verwaltung (ADR 0055): Blätter in echten Maßen. `--mm` ist ein Millimeter des Blattes – auf Papier echt,
+   in der Vorschau ein Anteil der Blattbreite; `--e` ist ein Millimeter des Entwurfs (Stücke lassen sich vergrößern). */
+@property --mm {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1mm;
+}
+
+/* ---------- Blatt und Stücke ---------- */
+.dw-blaetter {
+  container-type: inline-size;
+}
+.dw-seite {
+  --mm: calc(100cqi / var(--b));
+  --e: var(--mm);
+  position: relative;
+  inline-size: calc(var(--mm) * var(--b));
+  block-size: calc(var(--mm) * var(--h));
+  overflow: clip;
+  background: var(--color-weiss);
+  color: var(--color-tinte);
+  line-height: 1.1;
+  hyphens: manual;
+}
+.dw-stueck {
+  --e: calc(var(--mm) * var(--f));
+  position: absolute;
+  inset: 0;
+}
+.dw-marken {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: var(--color-tinte-3);
+  stroke-width: 0.2;
+}
+/* Schnitt- und Falzlinie quer über das Blatt: fein gestrichelt */
+.dw-schnitt,
+.dw-falz {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: calc(var(--mm) * 0.2) dashed var(--color-tinte-3);
+}
+.dw-falz {
+  border-block-start-style: dotted;
+}
+.dw-schnitt-senkrecht {
+  inset-inline: auto;
+  inset-block: 0;
+  border-block: 0;
+  border-inline-start: calc(var(--mm) * 0.2) dashed var(--color-tinte-3);
+}
+/* Weißer Stern vor der Wand: trägt Pfeil, Nummer oder Buchstaben; der Hof trennt ihn von den Sternen dahinter */
+.dw-hof {
+  background: var(--grund);
+  clip-path: var(--achtstern);
+  & > .dw-stern {
+    position: absolute;
+    inset: 6.5%;
+  }
+}
+.dw-stern {
+  display: grid;
+  place-content: center;
+  place-items: center;
+  background: var(--color-papier);
+  color: var(--color-tinte);
+  clip-path: var(--achtstern);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ---------- Türschild ---------- */
+.dw-tuerschild {
+  background: var(--grund);
+  color: var(--schrift);
+}
+.dw-tuerschild-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  & > p {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  & > .dw-zweit {
+    margin-block-start: calc(var(--e) * 5);
+    font-weight: 700;
+    color: var(--akzent);
+  }
+  & > .dw-arabisch {
+    margin-block-start: calc(var(--e) * 7);
+    font-family: var(--font-kufi);
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: start;
+  }
+}
+.dw-linien.dw-tuerschild {
+  background: var(--color-weiss);
+  outline: calc(var(--e) * 1.2) solid var(--color-tinte);
+  outline-offset: calc(var(--e) * -1.2);
+  & .dw-hof {
+    background: var(--color-weiss);
+  }
+  & .dw-stern {
+    background: var(--color-tinte);
+    color: var(--color-weiss);
+  }
+}
+
+/* ---------- Namensschild ---------- */
+.dw-namensschild {
+  overflow: clip;
+  background: var(--color-weiss);
+}
+.dw-name {
+  display: grid;
+  align-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.dw-schreiblinie {
+  border-block-start: calc(var(--e) * 0.35) solid var(--color-tinte);
+}
+.dw-namensschild-fuss {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--e) * 3);
+  font-size: calc(var(--e) * 4.2);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  & > :last-child {
+    font-family: var(--font-display);
+    font-size: calc(var(--e) * 2.9);
+  }
+}
+
+/* ---------- Regalnummer ---------- */
+.dw-regalnummer {
+  gap: calc(var(--e) * 0.5);
+  letter-spacing: -0.02em;
+  & > small {
+    font-family: var(--font-text);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- Tischkarte ---------- */
+.dw-karte {
+  overflow: clip;
+  background: var(--grund);
+  color: var(--schrift);
+}
+.dw-karte-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--e) * 3);
+  & > p {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  & > p:first-child:not(:only-child) {
+    font-family: var(--font-feder);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: var(--akzent);
+  }
+}
+
+/* ---------- Briefbogen ---------- */
+.dw-brief {
+  font-size: calc(var(--e) * 3.88);
+  line-height: 1.35;
+}
+.dw-briefband {
+  position: absolute;
+  inset-block-start: calc(var(--e) * 8);
+  inset-inline-start: calc(var(--e) * 25);
+  inline-size: calc(var(--e) * 165);
+}
+.dw-briefname {
+  font-family: var(--font-display);
+  font-size: calc(var(--e) * 7.4);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--grund);
+}
+.dw-ruecksendung {
+  block-size: calc(var(--e) * 5);
+  font-size: calc(var(--e) * 2.5);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dw-anschrift {
+  margin-block-start: calc(var(--e) * 4);
+  white-space: pre-line;
+}
+.dw-info {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--e) * 1);
+  font-size: calc(var(--e) * 3.2);
+  line-height: 1.3;
+  & > div {
+    display: grid;
+    grid-template-columns: calc(var(--e) * 17) minmax(0, 1fr);
+  }
+  & dt {
+    color: var(--color-tinte-2);
+  }
+  & dd {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+}
+/* Fließt in Spalten von genau einer Seite; jedes Blatt zeigt seine Spalte */
+.dw-brieftext {
+  columns: 1;
+  column-fill: auto;
+  font-size: calc(var(--e) * 3.88);
+  line-height: 1.35;
+  hyphens: auto;
+  & > p {
+    white-space: pre-line;
+    orphans: 2;
+    widows: 2;
+  }
+  & > .dw-betreff {
+    margin-block-end: calc(var(--e) * 8);
+    font-weight: 700;
+  }
+}
+.dw-messen {
+  --mm: 1mm;
+  --e: 1mm;
+  position: absolute;
+  inline-size: 165mm;
+  block-size: 212mm;
+  overflow: clip;
+  visibility: hidden;
+  contain: strict;
+}
+.dw-seitenzahl {
+  font-size: calc(var(--e) * 3);
+  text-align: end;
+}
+.dw-brieffuss {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--e) * 6);
+  padding-block-start: calc(var(--e) * 2.5);
+  border-block-start: calc(var(--e) * 0.6) solid var(--grund);
+  font-size: calc(var(--e) * 2.6);
+  line-height: 1.45;
+  & > p > span {
+    display: block;
+    &:first-child {
+      font-weight: 700;
+    }
+  }
+}
+
+/* ---------- Liste ---------- */
+.dw-listenkopf {
+  background: var(--grund);
+  color: var(--schrift);
+  & > p {
+    display: grid;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+}
+.dw-listenhinweis {
+  font-size: calc(var(--e) * 5);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.dw-tabelle {
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+  & :is(th, td) {
+    padding: 0 calc(var(--e) * 2.5);
+    border: calc(var(--e) * 0.35) solid var(--color-tinte);
+    vertical-align: middle;
+    text-align: start;
+    line-height: 1.05;
+  }
+  & th {
+    font-family: var(--font-display);
+    font-size: calc(var(--e) * 5);
+    font-weight: 700;
+    border-block-width: calc(var(--e) * 0.8);
+  }
+  & td {
+    font-size: var(--schrift-zeile);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* Außen offen wie die Listen der Website */
+  & :is(th, td):first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  & :is(th, td):last-child {
+    border-inline-end: 0;
+  }
+}
+
+/* ---------- Girlande ---------- */
+.dw-wimpel-tuch {
+  position: absolute;
+  inset: 0;
+  background: var(--grund);
+  color: var(--schrift);
+  & > p {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1;
+  }
+}
+.dw-loch {
+  fill: var(--color-weiss);
+  stroke: var(--color-tinte);
+  stroke-width: 0.4;
+}
+.dw-umriss {
+  fill: none;
+  stroke: var(--color-tinte);
+  stroke-width: 0.8;
+}
+.dw-linien .dw-wimpel-tuch {
+  background: var(--color-weiss);
+  & > p {
+    color: var(--color-weiss);
+    -webkit-text-stroke: calc(var(--e) * 1.4) var(--color-tinte);
+    paint-order: stroke fill;
+  }
+}
+
+/* ---------- QR-Schild ---------- */
+.dw-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--e) * 7);
+  padding: calc(var(--e) * 58) calc(var(--e) * 12) calc(var(--e) * 12);
+  background: var(--color-weiss);
+  text-align: center;
+  & > .dw-qr-titel {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  & > dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--e) * 2) calc(var(--e) * 10);
+    & dt {
+      font-size: calc(var(--e) * 5);
+    }
+    & dd {
+      font-size: calc(var(--e) * 8);
+      font-weight: 700;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+.dw-qr-code {
+  inline-size: calc(var(--e) * 104);
+  block-size: calc(var(--e) * 104);
+  flex-shrink: 0;
+  fill: var(--color-tinte);
+}
+.dw-qr-fehlt {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--e) * 104);
+  block-size: calc(var(--e) * 104);
+  flex-shrink: 0;
+  padding: calc(var(--e) * 14);
+  border: calc(var(--e) * 1) dashed var(--color-rand);
+  font-size: calc(var(--e) * 7);
+  line-height: 1.25;
+}
+.dw-qr-adresse {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dw-qr-zusatz {
+  font-size: calc(var(--e) * 6);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* ---------- Bildschirm: Auswahl als Glasurplatten, darauf das Stück selbst ---------- */
+.dw-wand {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 4);
+}
+@media (width < 72rem) {
+  .dw-wand {
+    grid: auto / auto-flow clamp(11.5rem, 46vw, 15rem);
+    gap: calc(var(--spacing) * 3);
+    margin-inline: calc(var(--spacing) * -4);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: calc(var(--spacing) * 4);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    & > * {
+      scroll-snap-align: start;
+    }
+  }
+}
+.dw-platte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  outline-offset: 3px;
+  &:has(:focus-visible) {
+    outline: 3px solid var(--color-tinte);
+  }
+}
+.dw-platte-bild {
+  position: relative;
+  display: block;
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+}
+.dw-papier {
+  --e: var(--mm);
+  position: absolute;
+  display: block;
+  background: var(--color-weiss);
+  color: var(--color-tinte);
+  box-shadow: var(--shadow-s2);
+  line-height: 1.1;
+  text-align: start;
+  &[data-leer] {
+    background: none;
+    box-shadow: none;
+  }
+}
+.dw-schnur {
+  position: absolute;
+  inset: 5cqi 0 auto;
+  inline-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+.dw-platte-name {
+  position: relative;
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+/* Gewählt: ein Balken unter der Platte, wie bei jeder Wahl der Werkstätten */
+.dw-platte::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(var(--spacing) * -2.5);
+  block-size: calc(var(--spacing) * 1.5);
+  background: var(--color-koralle);
+  opacity: 0;
+}
+.dw-platte:has(:checked)::after {
+  opacity: 1;
+}
+
+/* Werkbank: dunkle Platte, darauf das Papier */
+.dw-bank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+  justify-content: center;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-gruen-950);
+  & > .dw-bank-gitter {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--color-gruen-700);
+    opacity: 0.45;
+  }
+}
+@media (width >= 80rem) {
+  .dw-bank {
+    position: sticky;
+    inset-block-start: calc(var(--spacing) * 6);
+    min-block-size: min(46rem, 100svh - 11rem);
+  }
+}
+.dw-stapel {
+  position: relative;
+  inline-size: min(100%, (100svh - 17rem) * var(--v));
+  min-inline-size: min(100%, 14rem);
+  margin-inline: auto;
+  &[data-mehr]::before,
+  &[data-mehr]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-gruen-100);
+    rotate: 1.4deg;
+  }
+  &[data-mehr]::after {
+    background: var(--color-sand);
+    rotate: -0.8deg;
+  }
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Vorschau: nur das gewählte Blatt */
+@media screen {
+  .dw-blaetter > :not([data-aktiv]) {
+    display: none;
+  }
+}
+
+/* ---------- Papier: nur die Blätter, randlos auf A4 ---------- */
+@page druckwerkstatt {
+  size: A4 portrait;
+  margin: 0;
+}
+@page druckwerkstatt-quer {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  body:has(main .dw-blaetter) :not(:has(.dw-blaetter), .dw-blaetter, .dw-blaetter *) {
+    display: none !important;
+  }
+  body:has(main .dw-blaetter),
+  body:has(main .dw-blaetter) :has(.dw-blaetter),
+  .dw-blaetter {
+    display: block !important;
+    position: static !important;
+    container-type: normal;
+    inline-size: auto !important;
+    max-inline-size: none !important;
+    min-block-size: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+  }
+  .dw-stapel::before,
+  .dw-stapel::after {
+    content: none !important;
+  }
+  .dw-blaetter > * {
+    break-after: page;
+    &:last-child {
+      break-after: auto;
+    }
+  }
+  .dw-seite {
+    --mm: 1mm;
+    page: druckwerkstatt;
+    break-inside: avoid;
+    &[data-lage='quer'] {
+      page: druckwerkstatt-quer;
+    }
+  }
+}

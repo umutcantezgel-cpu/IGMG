@@ -1,0 +1,228 @@
+{
+  "druckwerkstatt": {
+    "modul": "Druckwerkstatt",
+    "titel": "Druckwerkstatt",
+    "einleitung": "Türschilder, Namensschilder, Listen: Vorlage wählen, Text eintippen, drucken.",
+    "privat": "Alles bleibt in diesem Fenster. Nichts wird gespeichert oder übertragen; beim Schließen ist der Text weg.",
+    "vorlage": "Was möchten Sie drucken?",
+    "vorlagen": {
+      "tuerschild": "Türschild",
+      "namensschild": "Namensschilder",
+      "regalnummer": "Regalnummern",
+      "tischkarte": "Tischkarten",
+      "briefbogen": "Briefbogen",
+      "liste": "Liste zum Aushängen",
+      "girlande": "Girlande",
+      "qrschild": "QR-Schild"
+    },
+    "mass": {
+      "tuerschild": "A4 oder A5 quer",
+      "namensschild": "85 × 54 mm, zehn auf einem Blatt",
+      "regalnummer": "3 bis 9 cm, zum Ausschneiden",
+      "tischkarte": "Falten und hinstellen, von beiden Seiten lesbar",
+      "briefbogen": "A4 nach DIN 5008, passt in Fensterumschläge",
+      "liste": "A4 zum Eintragen von Hand",
+      "girlande": "Ein Buchstabe je Wimpel, zum Aufhängen",
+      "qrschild": "Für Seiten der Website oder das WLAN"
+    },
+    "drucken": "Drucken",
+    "blaetter": "{anzahl, plural, one {# Blatt A4} other {# Blätter A4}}",
+    "massstab": "Im Druckfenster „Tatsächliche Größe“ oder 100 % wählen, dann stimmen die Maße.",
+    "vorschau": "Vorschau {vorlage}, Blatt {nr} von {anzahl}",
+    "blattZurueck": "Vorheriges Blatt",
+    "blattVor": "Nächstes Blatt",
+    "blattVon": "Blatt {nr} von {anzahl}",
+    "farbe": "Farbe",
+    "glasuren": {
+      "bunt": "Bunt",
+      "kobalt": "Kobalt",
+      "tuerkis": "Türkis",
+      "koralle": "Koralle",
+      "nacht": "Nachtgrün",
+      "gold": "Gold",
+      "himmel": "Himmel"
+    },
+    "format": "Format",
+    "aussehen": "Aussehen",
+    "text": "Text",
+    "vorschlaege": "Zum Antippen",
+    "linien": "Nur Linien, spart Tinte",
+    "leer": {
+      "tuerschild": "Raumname",
+      "liste": "Titel",
+      "girlande": "HALLO"
+    },
+    "marke": "IGMG Wetzlar",
+    "tuerschild": {
+      "schilder": "Schilder",
+      "noch": "Noch ein Schild",
+      "weg": "Schild entfernen",
+      "schildNr": "Schild {nr}",
+      "raum": "Raum",
+      "zweit": "Zweite Zeile, z. B. auf Türkisch",
+      "arabisch": "Arabisch (freiwillig)",
+      "pfeil": "Pfeil",
+      "pfeile": {
+        "keiner": "Ohne",
+        "links": "Links",
+        "rechts": "Rechts",
+        "gerade": "Geradeaus",
+        "runter": "Nach unten"
+      },
+      "formate": {
+        "a4": "A4 quer",
+        "a5": "A5 quer, zwei je Blatt"
+      },
+      "raeume": [
+        { "titel": "Gebetsraum", "zweit": "Mescit", "arabisch": "المصلى" },
+        { "titel": "Gebetsraum Frauen", "zweit": "Kadınlar Mescidi", "arabisch": "مصلى النساء" },
+        { "titel": "Waschraum", "zweit": "Abdesthane", "arabisch": "مكان الوضوء" },
+        { "titel": "Toiletten", "zweit": "Tuvaletler", "arabisch": "دورات المياه" },
+        { "titel": "Küche", "zweit": "Mutfak", "arabisch": "المطبخ" },
+        { "titel": "Büro", "zweit": "Ofis", "arabisch": "المكتب" },
+        { "titel": "Klassenzimmer 1", "zweit": "1. Derslik", "arabisch": "الفصل الأول" },
+        { "titel": "Bücherei", "zweit": "Kütüphane", "arabisch": "المكتبة" },
+        { "titel": "Schuhe bitte hier", "zweit": "Ayakkabılar buraya", "arabisch": "الأحذية هنا" },
+        { "titel": "Bitte leise", "zweit": "Lütfen sessiz olun", "arabisch": "الرجاء الهدوء" }
+      ]
+    },
+    "namensschild": {
+      "namen": "Namen, eine Person je Zeile",
+      "beispiel": "Vorname Nachname; Aufgabe",
+      "hinweis": "Die Aufgabe steht hinter einem Strichpunkt. Aus Excel kopierte Zeilen gehen auch. Die Fliesen entstehen aus dem Namen.",
+      "auffuellen": "Restliche Schilder leer mitdrucken, zum Beschriften",
+      "anzahl": "{anzahl, plural, =0 {Noch kein Name: zehn leere Schilder} one {# Schild} other {# Schilder}}"
+    },
+    "regalnummer": {
+      "von": "Von",
+      "bis": "Bis",
+      "wort": "Wort unter der Nummer (freiwillig)",
+      "groesse": "Größe",
+      "groessen": {
+        "s": "3 cm",
+        "m": "4,5 cm",
+        "l": "6 cm",
+        "xl": "9 cm"
+      },
+      "bunt": "Bunt wechselt die Farbe mit jedem Zehner. So findet man seine Nummer schneller."
+    },
+    "tischkarte": {
+      "gruss": "Gruß",
+      "gruesse": ["Hoş geldiniz", "Herzlich willkommen", "Hayırlı iftarlar", "Afiyet olsun", "Guten Appetit"],
+      "art": "Karten",
+      "arten": {
+        "nummern": "Tischnummern",
+        "namen": "Eigene Namen"
+      },
+      "anzahl": "Wie viele Tische?",
+      "namen": "Ein Tisch oder Name je Zeile",
+      "tisch": "Tisch",
+      "formate": {
+        "klein": "Klein, vier je Blatt",
+        "gross": "Breit, zwei je Blatt"
+      }
+    },
+    "briefbogen": {
+      "art": "Inhalt",
+      "arten": {
+        "leer": "Leerer Bogen",
+        "text": "Mit Brieftext"
+      },
+      "empfaenger": "Empfänger",
+      "datum": "Datum",
+      "betreff": "Betreff",
+      "brief": "Brief",
+      "marken": "Falz- und Lochmarken",
+      "herkunft": "Absender und Fuß kommen aus den Kontaktdaten, dem Impressum und den Einstellungen. Was dort fehlt, fehlt auch hier.",
+      "zuLang": "Der Brief ist zu lang. Mehr als sechs Seiten druckt die Werkstatt nicht.",
+      "felder": {
+        "telefon": "Telefon",
+        "email": "E-Mail",
+        "website": "Internet",
+        "datum": "Datum",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "vertretung": "Vertreten durch"
+      }
+    },
+    "liste": {
+      "titel": "Titel",
+      "hinweis": "Satz darunter (freiwillig)",
+      "spalten": "Spalten",
+      "spalte": "Spalte {nr}",
+      "spalteNoch": "Spalte dazu",
+      "spalteWeg": "Spalte {nr} entfernen",
+      "zeilen": "Zeilen",
+      "erste": "Vorgedruckte erste Spalte",
+      "ersten": {
+        "leer": "Keine",
+        "nummern": "Nummern",
+        "tage": "Wochentage",
+        "wochen": "Jede Woche"
+      },
+      "ersteTitel": {
+        "nummern": "Nr.",
+        "tage": "Tag",
+        "wochen": "Datum"
+      },
+      "ab": "Ab wann?",
+      "lagen": {
+        "hoch": "Hochformat",
+        "quer": "Querformat"
+      },
+      "datenschutz": "Einen Aushang liest jeder. Telefonnummern gehören nicht darauf.",
+      "muster": [
+        { "titel": "Küchendienst", "spalten": ["Vormittag", "Nachmittag"], "erste": "wochen", "zeilen": "12" },
+        { "titel": "Putzplan", "spalten": ["Gebetsraum", "Waschraum", "Küche"], "erste": "wochen", "zeilen": "12" },
+        { "titel": "Wer bringt was?", "spalten": ["Name", "Was?", "Für wie viele?"], "erste": "leer", "zeilen": "18" },
+        { "titel": "Ausgeliehen", "spalten": ["Was?", "Name", "Seit", "Zurück am"], "erste": "leer", "zeilen": "20" },
+        { "titel": "Teilnehmerliste", "spalten": ["Name", "Unterschrift"], "erste": "nummern", "zeilen": "20" }
+      ]
+    },
+    "girlande": {
+      "text": "Wort oder Gruß",
+      "hinweis": "Entlang der Farbe ausschneiden, an den zwei Löchern auf eine Schnur ziehen. Bitte keine Verse und keine Gottesnamen: Eine Girlande landet nach dem Fest im Papierkorb.",
+      "worte": ["HOŞ GELDİNİZ", "WILLKOMMEN", "HAYIRLI BAYRAMLAR", "TEBRİKLER", "SOMMERFEST"],
+      "formate": {
+        "klein": "A6, vier je Blatt",
+        "gross": "A5, zwei je Blatt"
+      },
+      "linien": "Nur Linien, zum Ausmalen"
+    },
+    "qrschild": {
+      "ziel": "Wohin führt der Code?",
+      "ziele": {
+        "website": "Website",
+        "gebetszeiten": "Gebetszeiten",
+        "veranstaltungen": "Veranstaltungen",
+        "korankurse": "Korankurse",
+        "spenden": "Spenden",
+        "mitglied": "Mitglied werden",
+        "eigen": "Eigene Adresse",
+        "wlan": "WLAN"
+      },
+      "titel": "Titel",
+      "titelLeer": {
+        "website": "Unsere Website",
+        "gebetszeiten": "Gebetszeiten",
+        "veranstaltungen": "Veranstaltungen",
+        "korankurse": "Korankurse",
+        "spenden": "Spenden",
+        "mitglied": "Mitglied werden",
+        "eigen": "Mehr erfahren",
+        "wlan": "WLAN für Gäste"
+      },
+      "zusatz": "Satz unten",
+      "hinweis": "Handykamera auf den Code richten",
+      "adresse": "Adresse im Internet",
+      "netz": "Name des WLANs",
+      "passwort": "Passwort",
+      "passwortHinweis": "Das Passwort steht lesbar auf dem Schild. Nehmen Sie das Gäste-WLAN.",
+      "fehlt": "Hier erscheint der QR-Code, sobald die Angaben vollständig sind.",
+      "formate": {
+        "a4": "A4 hoch",
+        "a5": "A5, zwei je Blatt"
+      }
+    }
+  }
+}

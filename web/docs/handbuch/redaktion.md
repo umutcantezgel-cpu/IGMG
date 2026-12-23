@@ -175,6 +175,16 @@ Aus jedem Termin macht die Verwaltung ein fertiges Bild im Aussehen der Website 
 
 Das Bild wird für dich gezeichnet und nicht auf der Website abgelegt; speichere es selbst, wenn du es behalten willst. Koranverse und Hadithe gehören nicht auf den Aushang (siehe 1).
 
+### 9.2 Druckwerkstatt: Schilder, Listen, Briefbogen
+
+Unter **„Inhalte › Druckwerkstatt“** entstehen Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden und QR-Schilder.
+
+1. Vorlage antippen, Text schreiben, Farbe wählen.
+2. **„Drucken“**. Im Druckfenster **„Tatsächliche Größe“** oder 100 % wählen, sonst stimmen die Maße nicht.
+3. Viele Namen auf einmal: als Liste einfügen, eine Person je Zeile, die Aufgabe hinter einem Strichpunkt. Zeilen aus Excel gehen auch.
+
+Alles bleibt in deinem Browser: Nichts wird gespeichert, und beim Schließen der Seite ist der Text weg. Schreibe keine Telefonnummern auf Listen, die offen aushängen, und nimm für das WLAN-Schild nur das Gäste-WLAN. Notausgänge und Fluchtwege brauchen genormte Schilder; dafür ist die Druckwerkstatt nicht gedacht.
+
 ## 10. Checkliste vor dem Veröffentlichen
 
 - ☐ Keine religiösen Texte von mir; Vers/Hadith nur als Verweis.
