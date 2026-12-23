@@ -2,7 +2,7 @@
 
 Für alle, die mit der Lern-App der Gemeinde lernen. Kurze Sätze, kurze Schritte. Du brauchst kein Konto.
 
-**Stand:** 22.10.2026. Die Lern-App ist gebaut; dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+**Stand:** 23.12.2026. Die Lern-App ist gebaut; dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
 
 **Wichtig vorab:** Was in der Lern-App **noch nicht eingeschaltet** ist, steht in diesem Handbuch mit dem Zeichen **(noch aus)**. Das betrifft alles, wofür die Gemeinde Daten über dich speichern müsste: Abgleich mit dem Konto, Gruppe, Bestenliste. Die Gemeinde schaltet es erst ein, wenn Datenschutz und Einwilligung geklärt sind.
 
@@ -22,7 +22,7 @@ Für alle, die mit der Lern-App der Gemeinde lernen. Kurze Sätze, kurze Schritt
    - **Sprachen lernen:** Deutsch, Türkisch oder Arabisch, Stufen A1 bis C1.
    - **Islamisches Wissen:** auf Deutsch. Eine Lektion erscheint erst, wenn zwei Gelehrte der Gemeinde sie geprüft haben.
    - **Koran-Arabisch verstehen:** häufige Wörter. Bedeutungen erscheinen erst nach Prüfung.
-4. Tippe auf **„Kurs öffnen“**. Du siehst den **Lernpfad**: Einheiten mit Lektionen.
+4. Tippe auf **„Kurs öffnen“**. Du siehst den **Lernpfad**: Jede Einheit ist ein Feld aus Fliesen, jede Fliese eine Lektion. Was geschafft ist, bekommt einen Haken; ist ein Feld voll, schließt sich sein Rahmen.
 
 **Als App auf dem Telefon:** Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ (auf dem iPhone: Teilen-Symbol → „Zum Home-Bildschirm“). Dann startet die Lern-App wie eine App.
 
@@ -30,7 +30,7 @@ Für alle, die mit der Lern-App der Gemeinde lernen. Kurze Sätze, kurze Schritt
 
 ## 3. Eine Lektion
 
-1. Tippe im Lernpfad auf eine Lektion. Eine Lektion hat nur wenige Aufgaben. [Bildschirmfoto folgt]
+1. Tippe im Lernpfad auf eine Lektion. Eine Lektion hat nur wenige Aufgaben. Solange sie läuft, ist der Bildschirm leer bis auf die Aufgabe, das gewebte Band oben (es zeigt, wie weit du bist) und den Weg zurück. [Bildschirmfoto folgt]
 2. Lies die Aufgabe. Wähle oder schreibe deine Antwort.
 3. Tippe auf **„Prüfen“**. Du siehst sofort, ob es stimmt.
 4. Tippe auf **„Weiter“**.

@@ -38,7 +38,7 @@ Nachbauten einzelner Seiten.
 | 9 | Nachtfassung (ADR 0056), Jahreswand, Kinderkalender, Druckwerkstatt, Muqarnas | fertig |
 | 10 | Moschee entdecken, Kinderatelier, Schaufenster für andere Gemeinden | fertig |
 | 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film (de/tr/en), Gestaltungsseite, Murakka | fertig |
-| 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde | in Arbeit |
+| 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde, Kıblenümâ, Tesbih, Menübilder | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -53,3 +53,5 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Wellen 6 bis 10 auf dem Arbeitszweig (Aufträge `WELLE-6.md` bis `WELLE-10.md`). Tagesgrenze der Deployments bei
   Vercel erreicht; `main` geht deshalb nur noch je Meilenstein hoch, der Arbeitszweig baut dort nicht.
 - 23.12.2026: Welle 11 fertig, Welle 12 begonnen (`WELLE-12.md`).
+- 23.12.2026: Welle 12 fertig. Die Vorführung bringt jetzt Beispiel-Eingänge, Tickets, eine Unterhaltung und einen Hatim mit
+  (`web/scripts/beispielbetrieb.ts`), damit die Verwaltung beim Zeigen nicht leer steht.
