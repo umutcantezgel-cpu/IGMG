@@ -32,7 +32,7 @@ export function QuranWeiter({
   // Lange Wörter (Buchtitel der Quelle) stehen am Telefon eine Stufe kleiner, statt mitten im Wort zu brechen
   const langesWort = naechste?.name.split(/\s/).some((w) => w.length > 11);
   return (
-    <nav aria-label={label} className={naechste ? 'bg-zypresse text-weiss' : 'bg-gruen-950 text-weiss'}>
+    <nav aria-label={label} className={klassen('text-weiss print:hidden', naechste ? 'bg-zypresse' : 'bg-gruen-950')}>
       {naechste ? (
         <Link
           href={naechste.ziel}

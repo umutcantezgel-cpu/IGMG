@@ -1007,6 +1007,13 @@ dialog.regel-leiste::backdrop {
   .vers-ue::before {
     content: none;
   }
+  .randrose-vers {
+    justify-content: flex-start;
+    font-size: 10pt;
+    & b {
+      display: none;
+    }
+  }
   .leser .vers::after,
   .leser .vers[data-v$='0']::after {
     content: counter(vers);

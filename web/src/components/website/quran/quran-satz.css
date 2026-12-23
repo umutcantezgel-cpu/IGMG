@@ -2,7 +2,7 @@
  * Satz ohne Übersetzung (ADR 0055, Welle 16): Steht nur das Arabische da, gehört die Seite dem Text. Die Verse laufen
  * fort wie im gedruckten Mushaf, in einem Satzspiegel in der Mitte; am Ende jedes Verses sitzt eine Rose mit seiner
  * Nummer (âyet gülü), am Rand steht bei jedem zehnten die Zahl zum Wiederfinden (aşer gülü). Hinter dem Text liegt nur
- * Papier. Gedruckt gilt weiter der dichte Satz aus quran.css. Die Verse selbst und ihre Reihenfolge bleiben, wie sie sind.
+ * Papier. Auf Papier gilt dasselbe in Punkt statt Bildschirmmaßen. Die Verse selbst und ihre Reihenfolge bleiben, wie sie sind.
  */
 @media screen {
   .leser:is([data-seiten='1'], [data-modus='arabisch']):not([data-modus='uebersetzung']) {
@@ -165,6 +165,58 @@
           inset: 0;
         }
       }
+    }
+  }
+}
+/* Gedruckt: derselbe fortlaufende Satz, die Rosen im Text tragen die Nummer (sonst druckt quran.css Vers für Vers) */
+@media print {
+  .leser:is([data-seiten='1'], [data-modus='arabisch']):not([data-modus='uebersetzung']) {
+    & .verse {
+      direction: rtl;
+      content-visibility: visible;
+      font-family: var(--font-quran);
+      font-size: calc(19pt * var(--lese-faktor));
+      line-height: 2.2;
+      text-align: justify;
+      text-align-last: center;
+    }
+    & .vers {
+      display: inline;
+      padding: 0;
+      border: 0;
+    }
+    & .vers .vers-ar {
+      display: inline;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    & .vers .vers-ue {
+      display: none;
+    }
+    & .vers-ar::after {
+      content: '\a0';
+      font-size: 0.5em;
+    }
+    & .vers::after,
+    & .vers[data-v$='0']::after {
+      content: counter(vers, arabic-indic);
+      position: static;
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.7em;
+      block-size: 1.7em;
+      margin: 0 0 0 0.5em;
+      background: var(--color-gold);
+      clip-path: var(--achtstern);
+      font: 400 0.55em / 1 var(--font-quran);
+      color: var(--tag-tinte, var(--color-tinte));
+      print-color-adjust: exact;
+    }
+    & .vers::before {
+      content: none;
+    }
+    & .randrose-vers {
+      display: none;
     }
   }
 }
