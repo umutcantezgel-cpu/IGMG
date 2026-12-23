@@ -425,6 +425,71 @@ button.klassenbuch-blick {
   }
 }
 
+/*
+ * Aufgeschlagen (`aufschlagen.ts`): Navigation und Buchkopf treten zurück, Werkzeuge und Tabelle füllen den Schirm. Die Tabelle
+ * endet eine Handbreit über dem Rand, damit die Rückmeldung nicht auf der letzten Zeile liegt.
+ */
+.schuelerwerkzeug {
+  scroll-margin-block-start: 1rem;
+}
+html[data-buch='auf'] {
+  & :is(.verwaltungsleiste, .familienleiste) {
+    display: none;
+  }
+  & .schuelerraster {
+    block-size: calc(100svh - 9.5rem);
+  }
+}
+html[data-uebergang='buch'] {
+  & :is(.verwaltungsleiste, .familienleiste) {
+    view-transition-name: verwaltungsleiste;
+  }
+  & .schuelerwerkzeug {
+    view-transition-name: buchwerkzeug;
+  }
+  & .schuelerregister {
+    view-transition-name: buchregister;
+  }
+  & .schuelerraster {
+    view-transition-name: buchseite;
+  }
+  &::view-transition-group(*) {
+    animation-duration: var(--dauer-moment);
+    animation-timing-function: var(--ease-eintritt);
+  }
+  /* Text wird nicht gedehnt: Beide Bilder liegen oben links an, frei wird nur mehr oder weniger Fläche */
+  &::view-transition-old(buchseite),
+  &::view-transition-new(buchseite),
+  &::view-transition-new(buchwerkzeug),
+  &::view-transition-new(buchregister) {
+    block-size: 100%;
+    object-fit: none;
+    object-position: 0 0;
+    overflow: clip;
+  }
+  /* In den Leisten rücken die Knöpfe: gleich das neue Bild, sonst stünden zwei Beschriftungen übereinander */
+  &::view-transition-old(buchwerkzeug),
+  &::view-transition-old(buchregister) {
+    display: none;
+  }
+  &::view-transition-new(buchwerkzeug),
+  &::view-transition-new(buchregister) {
+    animation: none;
+  }
+  /* Die Navigation macht Platz und kommt auf demselben Weg zurück */
+  &::view-transition-old(verwaltungsleiste):only-child {
+    animation: leiste-weicht var(--dauer-wechsel) var(--ease-austritt) both;
+  }
+  &::view-transition-new(verwaltungsleiste):only-child {
+    animation: leiste-weicht var(--dauer-moment) var(--ease-eintritt) both reverse;
+  }
+}
+@keyframes leiste-weicht {
+  to {
+    translate: calc(-100% - 4rem);
+  }
+}
+
 /* Rückmeldung nach dem Speichern: schwebt unten über der Tabelle und lässt Tippen durch */
 .tabellenmeldung {
   position: sticky;

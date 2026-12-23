@@ -46,6 +46,8 @@ Verwaltung → **„Lernende“** → Umschalter **„Tabelle“**. Ohne Umschal
 - **Abmelden:** „Abmelden …“ in der Zeile. Gruppen enden heute, die Daten werden 12 Monate später gelöscht.
   „Wieder aufnehmen …“ hebt das auf.
 - **Papierformular abtippen:** **„Schüler/in hinzufügen“** – Name und Klasse genügen, den Rest direkt in der Zeile.
+- **Ganzer Schirm:** rechts über der Tabelle (am Telefon im Menü mit den drei Punkten). Navigation und Kopf treten zurück, die
+  Tabelle füllt den Schirm; noch einmal drücken bringt alles zurück.
 - **Gitter zu:** Bevor du die Tabelle am Beamer oder im Videogespräch zeigst, drück **„Gitter zu“**. Gesundheit, SEPA, Notizen und die
   Telefonnummern der Eltern liegen dann hinter einem Gitter und lassen sich nicht bearbeiten. Der Stand bleibt auf deinem Gerät. Suche und
   Filter bleiben sichtbar: Such dann nicht nach einer Krankheit.

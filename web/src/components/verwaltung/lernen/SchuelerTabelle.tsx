@@ -13,6 +13,8 @@ import {
   Filter,
   FilterX,
   Keyboard,
+  Maximize2,
+  Minimize2,
   Search,
   UserPlus,
   UsersRound,
@@ -22,6 +24,7 @@ import { useTranslations } from 'next-intl';
 import {
   Suspense,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -33,6 +36,7 @@ import {
 } from 'react';
 import { Button } from '@/components/ui/button';
 import { AbmeldenDialog, ElternDialog, NeuDialog, NotizDialog, type DialogErgebnis } from '@/components/verwaltung/lernen/SchuelerDialoge';
+import { schlageAuf, zieheGitter } from '@/components/verwaltung/lernen/aufschlagen';
 import { GitterZeichen, useGitter } from '@/components/verwaltung/lernen/Kafes';
 import { Klassenbuch, Klassenregister, type Blick, type Griffmarke } from '@/components/verwaltung/lernen/Klassenbuch';
 import {
@@ -195,6 +199,18 @@ export function SchuelerTabelle({
   /** „Gitter zu“: Vertrauliche Spalten sind verdeckt (Beamer, Videogespräch) */
   const { verdeckt: gitter, an: gitterAn, setze: setzeGitter } = useGitter();
 
+  /** Aufgeschlagen: ohne Navigation, die Tabelle füllt den Schirm. Das Zeichen steht am `html` und geht mit der Seite. */
+  const [aufgeschlagen, setAufgeschlagen] = useState(false);
+  useLayoutEffect(() => {
+    if (!aufgeschlagen) return;
+    document.documentElement.dataset.buch = 'auf';
+    return () => {
+      delete document.documentElement.dataset.buch;
+    };
+  }, [aufgeschlagen]);
+
+  const werkzeuge = useRef<HTMLDivElement>(null);
+  const schalteBuch = () => schlageAuf(() => setAufgeschlagen(!aufgeschlagen), werkzeuge.current);
   const tabelle = useRef<HTMLTableElement>(null);
   /** Scrollbarer Rahmen um die Tabelle */
   const rahmen = useRef<HTMLDivElement>(null);
@@ -771,7 +787,12 @@ export function SchuelerTabelle({
 
             {/* Werkzeuge in einer Zeile: Suche, hinzufügen, importieren, exportieren (bis 1024 px
                 alles nach dem Hinzufügen im Menü, bis 1280 px in zweiter Reihe) */}
-            <div role="group" aria-label={t('werkzeuge.beschriftung')} className="mt-4 flex items-center gap-2 lg:max-xl:flex-wrap">
+            <div
+              ref={werkzeuge}
+              role="group"
+              aria-label={t('werkzeuge.beschriftung')}
+              className="schuelerwerkzeug mt-4 flex items-center gap-2 lg:max-xl:flex-wrap"
+            >
               <label className="relative flex min-w-0 flex-1 lg:max-xl:min-w-80">
                 <span className="sr-only">{t('suche.label')}</span>
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-tinte-2" />
@@ -832,13 +853,27 @@ export function SchuelerTabelle({
                         variant="outline"
                         aria-pressed={gitterAn}
                         className="lg:aria-pressed:bg-gruen-950 lg:aria-pressed:text-weiss lg:aria-pressed:hover:bg-gruen-800"
-                        onClick={() => setzeGitter(!gitterAn)}
+                        onClick={() => zieheGitter(rahmen.current, !gitterAn, () => setzeGitter(!gitterAn))}
                       >
                         <GitterZeichen />
                         {t('gitter.knopf')}
                         <span className="sr-only">: {t('gitter.zweck')}</span>
                         {gitterAn ? <Check aria-hidden className="ml-auto lg:hidden" strokeWidth={3} /> : null}
                       </Button>
+                    ) : null}
+                    {daten.length > 0 ? (
+                      <button
+                        type="button"
+                        aria-pressed={aufgeschlagen}
+                        popoverTarget={werkzeugId}
+                        popoverTargetAction="hide"
+                        onClick={schalteBuch}
+                        className={cn(menueZeile, 'lg:hidden')}
+                      >
+                        {aufgeschlagen ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+                        {t('werkzeuge.aufschlagen')}
+                        {aufgeschlagen ? <Check aria-hidden className="ml-auto" strokeWidth={3} /> : null}
+                      </button>
                     ) : null}
                     {rechte.aufnehmen ? (
                       <Button asChild variant="outline">
@@ -875,7 +910,7 @@ export function SchuelerTabelle({
               </p>
             )}
 
-            {gitterAn && daten.length > 0 ? (
+            {gitterAn && daten.length > 0 && !aufgeschlagen ? (
               <p className="mt-3 flex items-start gap-2 text-16 text-tinte-2">
                 <GitterZeichen className="mt-0.5 size-5 shrink-0" />
                 {t(mitBeitrag ? 'gitter.hinweis' : 'gitter.hinweisOhneBeitrag')}
@@ -895,8 +930,8 @@ export function SchuelerTabelle({
             ) : (
               <>
                 {/* Register auf der Tabellenkante, daneben die Treffer */}
-                <div className="mt-3 flex min-w-0 flex-col gap-x-6 gap-y-2 max-md:-mx-4 lg:flex-row-reverse lg:items-end lg:justify-between">
-                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 max-md:px-4 lg:max-w-56 lg:justify-end lg:pb-1 lg:text-right">
+                <div className="schuelerregister mt-3 flex min-w-0 flex-col gap-x-6 gap-y-2 max-md:-mx-4 lg:flex-row-reverse lg:items-end lg:justify-between">
+                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 max-md:px-4 lg:justify-end lg:text-right">
                     <p role="status" className={cn('text-16 leading-tight text-tinte-2', !filterAktiv && 'max-md:sr-only')}>
                       {t('suche.treffer', { anzahl: sichtbar.length, gesamt: imReiterAlle.length, reiter: reiterName(ansicht.reiter) })}
                     </p>
@@ -910,6 +945,15 @@ export function SchuelerTabelle({
                         {t('werkzeuge.zuruecksetzen')}
                       </button>
                     ) : null}
+                    <button
+                      type="button"
+                      aria-pressed={aufgeschlagen}
+                      onClick={schalteBuch}
+                      className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-t-md px-4 font-bold text-tinte hover:bg-gruen-100 aria-pressed:bg-gruen-950 aria-pressed:text-weiss max-lg:hidden"
+                    >
+                      {aufgeschlagen ? <Minimize2 aria-hidden className="size-5" /> : <Maximize2 aria-hidden className="size-5" />}
+                      {t('werkzeuge.aufschlagen')}
+                    </button>
                   </div>
                   <Klassenregister marken={marken} gewaehlt={ansicht.filter.klasse ?? ''} onKlasse={(w) => setzeFilter('klasse', w)} />
                 </div>

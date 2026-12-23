@@ -66,7 +66,7 @@ export function Familienleiste({
     <nav
       ref={leiste}
       aria-label={texte.navName}
-      className="relative z-(--ebene-kopf) hidden shrink-0 md:max-menu:block verwaltung:w-24 print:hidden"
+      className="familienleiste relative z-(--ebene-kopf) hidden shrink-0 md:max-menu:block verwaltung:w-24 print:hidden"
     >
       <ul className="flex gap-1.5 verwaltung:sticky verwaltung:top-4 verwaltung:flex-col">
         {uebersicht ? (

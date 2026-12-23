@@ -161,7 +161,7 @@ export function Seitenleiste({
   return (
     <aside
       className={cn(
-        'flex w-full flex-col self-start max-md:mb-4 menu:sticky menu:top-0 menu:-mt-4 menu:max-h-svh menu:w-64 menu:shrink-0 menu:py-4 print:hidden',
+        'verwaltungsleiste flex w-full flex-col self-start max-md:mb-4 menu:sticky menu:top-0 menu:-mt-4 menu:max-h-svh menu:w-64 menu:shrink-0 menu:py-4 print:hidden',
         sichtbar ? 'tritt-auf' : 'max-md:hidden',
         'md:max-menu:hidden',
       )}

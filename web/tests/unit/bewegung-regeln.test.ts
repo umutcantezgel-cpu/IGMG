@@ -183,6 +183,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'tor-geht',
       'ladeglas-laeuft',
     ],
+    'listen.css': ['leiste-weicht'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
     'gabe.css': ['gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'gabe-muenze', 'ziel-oeffnet', 'ziel-schatten', 'kopf-sinkt'],
     'haus.css': [
