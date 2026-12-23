@@ -8,8 +8,8 @@ import { type GeraetBefund, type LadeAusgang, pruefeGeraet, standNachLaden } fro
 import { ABTASTRATE, GESAMT_MB } from '@/lib/lernapp/sprechen/modell';
 import { formatiere } from '@/lib/lernapp/format';
 import { Anhoeren } from '../Anhoeren';
-import { Fortschrittsleiste } from '../Fortschrittsleiste';
 import { InhaltText } from '../InhaltText';
+import { Ladeglas } from '../Ladeglas';
 import { richtung } from '../typen';
 import type { AufgabenProps } from '../typen';
 import type { LaufendeAufnahme } from './aufnahme';
@@ -62,7 +62,8 @@ const ladeAufnahme = () => import('./aufnahme');
  *   Größe (kein stilles Nachladen, ADR 0042 Fortschreibung Nr. 13).
  * - Keine Sackgasse (Mängelrunde 1 zu L3-E23): Dauerhaft gemerkt wird der Rückfall nur nach dem Probelauf. Wer die Übung
  *   während des Ladens verlässt, hinterlässt nichts (keine Ansage, kein Stand); ein Ladefehler (Netz, 429 der Ratenregel,
- *   Zeitgrenze) gilt nur für diese Übung, die nächste bietet das Laden wieder an (`standNachLaden`).
+ *   Zeitgrenze) gilt nur für diese Übung, die nächste bietet das Laden wieder an (`standNachLaden`). Beim Laden steht
+ *   „Ohne Sprachprüfung üben“ neben dem Streifenglas: Es bricht das Laden ab und hinterlässt ebenfalls nichts.
  * - Immer möglich: eigene Aufnahme anhören, vergleichen, selbst bewerten; „Ich kann gerade nicht sprechen“ überspringt
  *   diese und die übrigen Sprechübungen der Lektion ohne Wertung (wie „Ich kann gerade nicht hören“).
  */
@@ -182,10 +183,12 @@ export default function Sprechen({
     const e = erkennung.current ?? new Erkennung();
     erkennung.current = e;
     setModus({ art: 'laedt', anteil: 0 });
+    // weder Übung verlassen noch „Ohne Sprachprüfung üben“ gewählt
+    const gewollt = () => eingehaengt.current && erkennung.current === e;
     let ausgang: LadeAusgang;
     try {
       await e.laden((anteil) => setModus({ art: 'laedt', anteil }));
-      if (eingehaengt.current) {
+      if (gewollt()) {
         setModus({ art: 'probe' });
         sage(t.probe);
       }
@@ -195,11 +198,11 @@ export default function Sprechen({
       } catch {
         ms = null;
       }
-      ausgang = eingehaengt.current ? { art: 'probe', ms } : { art: 'abgebrochen' };
+      ausgang = gewollt() ? { art: 'probe', ms } : { art: 'abgebrochen' };
     } catch {
-      ausgang = eingehaengt.current ? { art: 'ladefehler' } : { art: 'abgebrochen' };
+      ausgang = gewollt() ? { art: 'ladefehler' } : { art: 'abgebrochen' };
     }
-    // Übung verlassen: nichts merken, nichts ansagen (der Worker ist schon beendet)
+    // Übung verlassen oder Laden abgebrochen: nichts merken, nichts ansagen (der Worker ist schon beendet)
     if (ausgang.art === 'abgebrochen') return;
     const stand = standNachLaden(liesStand(), ausgang);
     merkeStand(stand);
@@ -214,6 +217,15 @@ export default function Sprechen({
       setModus({ art: 'bereit', langsamS: urteil === 'langsam' && ms ? Math.round(ms / 1000) : null });
       sage(t.bereit);
     }
+    fokusAufAufnehmen();
+  }
+
+  /** „Ohne Sprachprüfung üben“, vor dem Laden oder mittendrin */
+  function uebeOhne() {
+    const e = erkennung.current;
+    erkennung.current = null;
+    e?.beende();
+    setModus({ art: 'ohne', grund: 'gewaehlt' });
     fokusAufAufnehmen();
   }
 
@@ -295,6 +307,7 @@ export default function Sprechen({
 
   const bewerte = (selbst: Note) => gibAb({ typ: 'sprechen', selbst });
 
+  const anteil = modus.art === 'laedt' ? modus.anteil : 1;
   const mitErkennung = modus.art === 'bereit';
   const ohneText =
     modus.art === 'ohne'
@@ -340,29 +353,30 @@ export default function Sprechen({
             <button type="button" onClick={() => void ladeModell()} className={KNOPF}>
               {f(t.laden, { mb: GESAMT_MB })}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setModus({ art: 'ohne', grund: 'gewaehlt' });
-                fokusAufAufnehmen();
-              }}
-              className={KNOPF}
-            >
+            <button type="button" onClick={uebeOhne} className={KNOPF}>
               {t.ohne}
             </button>
           </div>
         </div>
-      ) : modus.art === 'laedt' ? (
-        <div className="flex flex-col gap-2">
-          <Fortschrittsleiste
-            anteil={modus.anteil}
-            beschriftung={t.erkennen}
-            wertText={f(t.laedt, { prozent: Math.round(modus.anteil * 100) })}
-          />
-          <p className="text-16">{f(t.laedt, { prozent: Math.round(modus.anteil * 100) })}</p>
-        </div>
-      ) : modus.art === 'probe' ? (
-        <p className="text-16">{t.probe}</p>
+      ) : modus.art === 'laedt' || modus.art === 'probe' ? (
+        <Ladeglas
+          anteil={anteil}
+          beschriftung={t.erkennen}
+          wertText={modus.art === 'probe' ? t.probe : f(t.laedt, { prozent: Math.round(anteil * 100) })}
+          stockt={t.stockt}
+        >
+          {modus.art === 'probe' ? (
+            <p className="text-18 font-bold">{t.probe}</p>
+          ) : (
+            <>
+              <p className="text-18 font-bold tabular-nums">{f(t.laedt, { prozent: Math.round(anteil * 100) })}</p>
+              <p className="text-tinte-2 tabular-nums">{f(t.geladen, { mb: Math.round(anteil * GESAMT_MB), gesamt: GESAMT_MB })}</p>
+              <button type="button" onClick={uebeOhne} className={LEISE}>
+                {t.ohne}
+              </button>
+            </>
+          )}
+        </Ladeglas>
       ) : modus.art === 'bereit' && modus.langsamS ? (
         <p className="text-16 text-tinte-2">{f(t.langsam, { s: modus.langsamS })}</p>
       ) : ohneText ? (
@@ -413,7 +427,7 @@ export default function Sprechen({
               {f(t.grenze, { s: SEKUNDEN })}
             </p>
           ) : null}
-          {meldung && phase !== 'aufnahme' ? (
+          {meldung && phase !== 'aufnahme' && modus.art !== 'probe' ? (
             <p aria-hidden className="text-16 text-tinte-2">
               {meldung}
             </p>

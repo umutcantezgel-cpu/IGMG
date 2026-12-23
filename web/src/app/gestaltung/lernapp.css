@@ -2371,3 +2371,114 @@ form[data-aufgabe='satzbau'] {
     }
   }
 }
+
+/*
+ * Streifenglas beim Laden (`Ladeglas`, Welle 19, F14): ein Gefäß mit weißen und grünen Bändern, die sich um den Bauch winden. Leer sind
+ * sie blass, im geladenen Teil kräftig. Der Stand ist ein Fenster, das steigt; sein Inhalt läuft um genau so viel zurück, damit die
+ * Bänder ihre Form behalten. Bewegt wird nur `translate`.
+ */
+.ladeglas {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+}
+.ladeglas-gefaess,
+.ladeglas-innen {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 120' preserveAspectRatio='none'%3E%3Cpath d='M25 0H65C68 0 68 5 65 7C59 11 57 16 58 22C60 32 90 42 90 71C90 93 74 106 62 110C62 113 68 114 68 117V120H22V117C22 114 28 113 28 110C16 106 0 93 0 71C0 42 30 32 32 22C33 16 31 11 25 7C22 5 22 0 25 0Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.ladeglas-gefaess {
+  position: relative;
+  block-size: 6rem;
+  aspect-ratio: 3 / 4;
+  background: var(--ladeglas-rand, var(--color-salbei));
+  @media (width >= 48rem) {
+    block-size: 8rem;
+  }
+}
+.ladeglas-innen,
+.ladeglas-stand,
+.ladeglas-gegen {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.ladeglas-innen {
+  inset: 2px;
+  background: var(--ladeglas-leer, var(--tag-weiss));
+}
+.ladeglas-streifen {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: 120%;
+  fill: var(--color-minze);
+  opacity: 0.45;
+}
+.ladeglas-stand {
+  translate: 0 calc((1 - var(--stand)) * 100%);
+}
+.ladeglas-gegen {
+  translate: 0 calc((var(--stand) - 1) * 100%);
+  background: var(--tag-weiss);
+  & .ladeglas-streifen {
+    fill: var(--color-zypresse);
+    opacity: 1;
+  }
+}
+/* Licht auf dem Bauch; ist das Glas voll, läuft es einmal quer darüber */
+.ladeglas-glanz {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 12%, rgb(255 255 255 / 0.5) 20% 27%, transparent 36%);
+}
+.ladeglas-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.25rem;
+  font-size: var(--text-16);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+/* Leer nimmt die Meldung keinen Platz, bleibt aber für Vorlesegeräte da: Sonst sagen sie „Gerade kommt nichts an“ nicht an */
+.ladeglas-stockt {
+  font-weight: 700;
+  &:empty {
+    position: absolute;
+  }
+}
+html[data-nacht] .ladeglas {
+  --ladeglas-rand: var(--color-minze);
+  --ladeglas-leer: var(--nachtgruen-tief);
+  & .ladeglas-streifen {
+    opacity: 0.2;
+  }
+  & .ladeglas-gegen .ladeglas-streifen {
+    fill: var(--color-salbei);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ladeglas-stand,
+  .ladeglas-gegen {
+    transition: translate var(--dauer-moment) linear;
+  }
+  .ladeglas-gegen .ladeglas-streifen {
+    animation: ladeglas-laeuft 2.4s linear infinite;
+  }
+  .ladeglas:is([data-still], [data-voll]) .ladeglas-streifen {
+    animation-play-state: paused;
+  }
+  .ladeglas[data-voll] .ladeglas-glanz {
+    background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.85) 50%, transparent 75%);
+    animation: feld-glanz var(--dauer-moment) var(--ease-standard) calc(var(--dauer-moment) * 0.6) both;
+  }
+}
+/* Ein Band und sein Zwischenraum: 24 von 144 */
+@keyframes ladeglas-laeuft {
+  to {
+    translate: 0 calc(-100% / 6);
+  }
+}

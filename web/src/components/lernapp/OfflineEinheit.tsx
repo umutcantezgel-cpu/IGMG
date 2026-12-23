@@ -8,6 +8,7 @@ import type { PaketEintrag } from '@/lib/lernapp/lokal/db';
 import { offlineBedarf, speichereOffline } from '@/lib/lernapp/lokal/vorrat';
 import { meldeStand, speicher } from '@/lib/lernapp/oberflaeche/geraet';
 import type { VerzeichnisEinheit } from '@/lib/lernapp/paket/typen';
+import { Ladeglas } from './Ladeglas';
 
 export type OfflineTexte = {
   offline: string;
@@ -15,6 +16,8 @@ export type OfflineTexte = {
   offlineGroesse: string;
   offlineLaeuft: string;
   offlineFortschritt: string;
+  /** seit einer Weile ist keine Datei mehr angekommen */
+  offlineStockt: string;
   offlineFertig: string;
   offlineFehler: string;
   offlineNichtMoeglich: string;
@@ -99,6 +102,11 @@ export const istOfflineGespeichert = (e: Pick<VerzeichnisEinheit, 'schluessel' |
   return Boolean(x?.offline && x.hash === e.hash);
 };
 
+type Lauf = { geladen: number; gesamt: number };
+const anteilVon = (l: Lauf): number => (l.gesamt ? Math.min(1, l.geladen / l.gesamt) : 0);
+/** Gemeldet wird hier je fertiger Datei: So lange darf eine einzelne dauern, bevor das Glas „stockt“ sagt (ms) */
+const GEDULD = 12_000;
+
 const KNOPF =
   'inline-flex min-h-12 druck items-center gap-2 rounded-pill border border-rand bg-weiss px-4 text-16 font-bold text-tinte hover:border-gruen-700';
 
@@ -134,7 +142,8 @@ function useFokusRahmen(laeuft: boolean) {
  * markiert; erst hier bittet die App um dauerhaften Speicher (`navigator.storage.persist()`). Danach die Seiten des Kurses
  * samt Programmteilen für den Start ohne Netz (`seitenVorhalten`, Kursvorrat des Service Workers). „Offline gespeichert“
  * steht erst, wenn auch die Seiten im Vorrat dieses Baus vollständig sind (Stufe C N9a, G-1); sonst „wird aktualisiert“ bzw.
- * „Erneut speichern“. Fortschritt als Ring nach Bytes, Ergebnis in einer Live-Region.
+ * „Erneut speichern“. Fortschritt nach Bytes: bei der laufenden Einheit als Streifenglas, in der Liste als Ring; Ergebnis in
+ * einer Live-Region.
  */
 export function OfflineEinheit({
   ui,
@@ -167,7 +176,7 @@ export function OfflineEinheit({
   knapp?: boolean;
   texte: OfflineTexte;
 }) {
-  const [laeuft, setLaeuft] = useState<{ geladen: number; gesamt: number } | null>(null);
+  const [laeuft, setLaeuft] = useState<Lauf | null>(null);
   const [meldung, setMeldung] = useState('');
   // hier gespeichert, bevor der Lernpfad den Speicher neu gelesen hat
   const [hier, setHier] = useState(false);
@@ -209,10 +218,16 @@ export function OfflineEinheit({
   return (
     <div ref={rahmen} tabIndex={-1} className="flex flex-col gap-2">
       {laeuft ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Ring anteil={laeuft.gesamt ? Math.min(1, laeuft.geladen / laeuft.gesamt) : 0} beschriftung={texte.offlineFortschritt} />
-          <span className="tabular-nums">{f(texte.offlineLaeuft, laeuft.geladen)}</span>
-        </div>
+        knapp ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Ring anteil={anteilVon(laeuft)} beschriftung={texte.offlineFortschritt} />
+            <span className="tabular-nums">{f(texte.offlineLaeuft, laeuft.geladen)}</span>
+          </div>
+        ) : (
+          <Ladeglas anteil={anteilVon(laeuft)} beschriftung={texte.offlineFortschritt} stockt={texte.offlineStockt} geduld={GEDULD}>
+            <p className="text-18 font-bold tabular-nums">{f(texte.offlineLaeuft, laeuft.geladen)}</p>
+          </Ladeglas>
+        )
       ) : fertig && seiten === 'vollstaendig' ? (
         <p className="flex items-center gap-2 text-16 font-bold text-gruen-800">
           <CircleCheck aria-hidden className="size-6 shrink-0" />
@@ -249,7 +264,7 @@ export function OfflineEinheit({
 
 /**
  * „Stufe offline speichern“ (ADR 0039 Nr. 12, PLAN §3.5, ABNAHME Z-L04): alle Einheiten einer Stufe samt Tönen, die noch nicht
- * gespeichert sind – der Speicherbedarf steht vorher da (jedes Bündel einmal, `offlineBedarf`). Ring nach echten Bytes (B-27),
+ * gespeichert sind – der Speicherbedarf steht vorher da (jedes Bündel einmal, `offlineBedarf`). Streifenglas nach echten Bytes,
  * abbrechbar (Gespeichertes bleibt), dauerhafter Speicher erst hier (`speichereOffline`), danach die Seiten des Kurses.
  * In Häppchen wie „Einheit offline speichern“ (Stufe C N8, INP): `speichereOffline` gibt vor jedem Paket und Bündel nach.
  * Ergebnis in einer Live-Region (Abbruch und Fehler auch sichtbar); der Fokus springt beim Start auf „abbrechen“ und danach
@@ -284,7 +299,7 @@ export function OfflineStufe({
   onGespeichert: () => Promise<void>;
   texte: StufeOfflineTexte;
 }) {
-  const [laeuft, setLaeuft] = useState<{ geladen: number; gesamt: number } | null>(null);
+  const [laeuft, setLaeuft] = useState<Lauf | null>(null);
   const [meldung, setMeldung] = useState('');
   // Abbruch und Fehler stehen auch sichtbar da (nicht nur in der Live-Region); „fertig“ sagt schon der Stand der Stufe
   const [hinweis, setHinweis] = useState(false);
@@ -348,17 +363,20 @@ export function OfflineStufe({
   return (
     <div ref={rahmen} tabIndex={-1} data-stufe-offline className="flex flex-col gap-2">
       {laeuft ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Ring
-            anteil={laeuft.gesamt ? Math.min(1, laeuft.geladen / laeuft.gesamt) : 0}
-            beschriftung={f(texte.stufeOfflineFortschritt, { stufe })}
-          />
-          <span className="tabular-nums">{f(texte.stufeOfflineLaeuft, { mb: mb(laeuft.geladen), gesamt: mb(laeuft.gesamt) })}</span>
+        <Ladeglas
+          anteil={anteilVon(laeuft)}
+          beschriftung={f(texte.stufeOfflineFortschritt, { stufe })}
+          stockt={texte.offlineStockt}
+          geduld={GEDULD}
+        >
+          <p className="text-18 font-bold tabular-nums">
+            {f(texte.stufeOfflineLaeuft, { mb: mb(laeuft.geladen), gesamt: mb(laeuft.gesamt) })}
+          </p>
           <button ref={abbrechenKnopf} type="button" onClick={() => abbruch.current?.abort()} className={KNOPF}>
             <X aria-hidden className="size-5" />
             {texte.stufeOfflineAbbrechen}
           </button>
-        </div>
+        </Ladeglas>
       ) : !fehlend.length && seiten === 'vollstaendig' ? (
         <p className="flex items-center gap-2 text-16 font-bold text-gruen-800">
           <CircleCheck aria-hidden className="size-6 shrink-0" />

@@ -39,8 +39,11 @@ export const VORRAT_DATEIEN: readonly VorratDatei[] = [
   { datei: 'onnxruntime-ThirdPartyNotices.txt', pfad: ORT_HINWEISE.adresse, bytes: ORT_HINWEISE.bytes, lizenz: true },
 ];
 
-/** Fortschritt höchstens je Megabyte melden (sonst eine Nachricht je Netzstück, ≈ 1500 für den ganzen Download). */
-const MELDESCHRITT = 1_000_000;
+/**
+ * Fortschritt höchstens je Viertelmegabyte melden (sonst eine Nachricht je Netzstück, ≈ 1500 für den ganzen Download): fein genug,
+ * dass der Stand im `Ladeglas` auch bei schwachem Netz gleichmäßig steigt und nicht als stockend gilt.
+ */
+const MELDESCHRITT = 250_000;
 
 /** Kopfzeilen der Antwort ohne Länge und Kodierung: Der Körper im Vorrat ist schon entpackt, die Länge stand nicht immer dabei. */
 function kopfzeilen(antwort: Response): Headers {
