@@ -28,13 +28,13 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
   const a = await verlangeSeitenRecht('nachricht.lesen');
   const papierkorb = (await searchParams).ansicht === 'papierkorb';
   // Organisationsredaktion sieht nur die eigene Organisation (K-06)
-  const filter = organisationsFilter(a.rollen, 'nachricht.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'nachricht.lesen');
   const [t, tk, liste] = await Promise.all([
     getTranslations('verwaltung.neuigkeiten'),
     getTranslations('karten'),
     ladeVerwaltungsListe(papierkorb, filter),
   ]);
-  const darfAnlegen = filter === null || filter.length > 0;
+  const darfAnlegen = organisationsFilter(a.rollen, 'nachricht.bearbeiten')?.length !== 0;
   const ansichten = [
     { schluessel: 'aktiv', label: t('ansichtAktiv'), href: '/verwaltung/neuigkeiten', aktiv: !papierkorb },
     { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/neuigkeiten?ansicht=papierkorb', aktiv: papierkorb },

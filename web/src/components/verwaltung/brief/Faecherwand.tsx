@@ -5,9 +5,11 @@ import { FachInhalt } from './Umschlag';
 export type Fach = {
   schluessel: string;
   label: string;
-  /** Vorgelesene Ergänzung zur Zahl, z. B. „offen“ */
+  /** Wort zur Zahl, z. B. „offen“ */
   zusatz: string;
   anzahl: number;
+  /** Zweite, leise Zahl als Wort („1 in Arbeit“) */
+  leise?: string;
   href: string;
   aktiv: boolean;
   fuellung: string;
@@ -39,11 +41,17 @@ export function Faecherwand({ titel, faecher, zettel = false }: { titel: string;
                   f.aktiv ? 'bg-gruen-950 text-weiss' : 'bg-weiss text-tinte group-hover:bg-lampe',
                 )}
               >
-                <span className="zeit text-48 leading-none">
-                  {f.anzahl}
-                  <span className="sr-only"> {f.zusatz} – </span>
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="zeit text-48 leading-none">{f.anzahl}</span>
+                  <span className="text-16">
+                    {f.zusatz}
+                    <span className="sr-only"> – </span>
+                  </span>
                 </span>
-                <span className="text-16 leading-tight font-bold break-words hyphens-auto">{f.label}</span>
+                <span className="flex flex-col text-16 leading-tight">
+                  <span className="font-bold break-words hyphens-auto">{f.label}</span>
+                  {f.leise ? <span className={f.aktiv ? undefined : 'text-tinte-2'}>{f.leise}</span> : null}
+                </span>
               </span>
             </NextLink>
           </li>

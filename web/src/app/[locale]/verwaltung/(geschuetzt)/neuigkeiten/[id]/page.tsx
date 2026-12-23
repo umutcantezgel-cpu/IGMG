@@ -19,7 +19,7 @@ import { formularOptionen } from '../formular-optionen';
 export default async function NachrichtBearbeiten({ params, searchParams }: PageProps<'/[locale]/verwaltung/neuigkeiten/[id]'>) {
   const a = await verlangeSeitenRecht('nachricht.lesen');
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const filter = organisationsFilter(a.rollen, 'nachricht.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'nachricht.lesen');
   const z = await ladeNachrichtFuerVerwaltung(id, filter);
   if (!z) notFound();
   const [t, optionen] = await Promise.all([getTranslations('verwaltung.neuigkeiten'), formularOptionen(a)]);

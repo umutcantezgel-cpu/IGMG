@@ -235,6 +235,13 @@ describe('Kennzahlen je Rolle und Organisation', () => {
     expect(u.kennzahlen).toEqual({ eingaenge: 1, postfach: 0, tickets: 3 });
   });
 
+  it('Vorstand: liest dieselben Termine, Neuigkeiten und Ankündigungen wie die Redaktion, auch ohne Schreibrecht', async () => {
+    const u = await ladeUebersicht(await als([{ rolle: 'leitung' }]), alleModule);
+    expect(u.kennzahlen).toMatchObject({ neuigkeiten: 3, veranstaltungen: 6, ankuendigungen: 3 });
+    expect(u.kommend).toHaveLength(5);
+    expect(u.neuigkeiten?.length).toBeGreaterThan(0);
+  });
+
   it('Mitgliederverwaltung: nur Mitgliedsanträge bei den Eingängen', async () => {
     const u = await ladeUebersicht(await als([{ rolle: 'mitgliederverwaltung' }]), alleModule);
     expect(u.kennzahlen).toEqual({ eingaenge: 1, postfach: 0, tickets: 3 });

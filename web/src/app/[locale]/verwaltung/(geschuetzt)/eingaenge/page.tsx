@@ -11,6 +11,7 @@ import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/componen
 import { Faecherwand, StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { ART_FARBE, Umschlag } from '@/components/verwaltung/brief/Umschlag';
 import { EINGANG_STATUS } from '@/lib/eingaenge/arten';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { lokaleTeile } from '@/lib/termine';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -40,11 +41,16 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
   if (!arten.length) redirect('/verwaltung/kein-zugriff');
   const sp = await searchParams;
   const filter = listenFilterSchema.parse(sp);
-  // Die Wand zählt offene Eingänge je Art – dieselbe Abfrage wie die Liste, also mit denselben Rechten und ohne Personendaten
-  const [t, { zeilen, gesamt }, offen] = await Promise.all([
+  const jetzt = new Date();
+  // Die Wand zählt neue Eingänge je Art, wie die Zahl in der Seitenleiste; was schon in Arbeit ist, steht als Wort dabei. Dieselbe
+  // Abfrage wie die Liste, also mit denselben Rechten und ohne Personendaten
+  const zaehle = (status: 'neu' | 'in_bearbeitung') =>
+    Promise.all(arten.map(async (art) => (await ladeEingangsListe({ art, status, seite: 1 }, a)).gesamt));
+  const [t, { zeilen, gesamt }, neu, inArbeit] = await Promise.all([
     getTranslations('verwaltung.eingaenge'),
     ladeEingangsListe(filter, a),
-    Promise.all(arten.map(async (art) => (await ladeEingangsListe({ art, status: 'offen', seite: 1 }, a)).gesamt)),
+    zaehle('neu'),
+    zaehle('in_bearbeitung'),
   ]);
   const seiten = Math.max(1, Math.ceil(gesamt / SEITENGROESSE));
   const abfrage = (zusatz: Record<string, string | number | undefined>) => {
@@ -54,10 +60,19 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
     const s = p.toString();
     return s ? `?${s}` : '';
   };
+  const summe = (zahlen: number[]) => zahlen.reduce((s, n) => s + n, 0);
   const tg = await getTranslations('verwaltung.shell');
 
   /** Eine Eingangszeile: datum als Überschrift, Art, Bezug, Status, Sprache, Löschfrist, Ansehen (K-16). */
   const datumVon = (z: Zeile) => `${datumKurz(z.erstelltAm, 'de')} ${lokaleTeile(z.erstelltAm).jahr}, ${uhrzeit(z.erstelltAm, 'de')}`;
+  /** „heute, 17:00 Uhr“ sagt mehr als ein Datum; ab vorgestern steht es da */
+  const heute = berlinerDatum(jetzt);
+  const gestern = berlinerDatum(new Date(jetzt.getTime() - 86_400_000));
+  const wann = (z: Zeile) => {
+    const tag = berlinerDatum(z.erstelltAm);
+    if (tag !== heute && tag !== gestern) return datumVon(z);
+    return t(tag === heute ? 'heute' : 'gestern', { uhrzeit: uhrzeit(z.erstelltAm, 'de') });
+  };
   const ansehen = (z: Zeile) => (
     <Button asChild variant="outline" size="icon">
       <NextLink href={`/verwaltung/eingaenge/${z.id}`}>
@@ -73,7 +88,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
       {zeilen.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={<span className="tabular-nums">{datumVon(z)}</span>}
+          titel={t(`art.${z.art}`)}
           href={`/verwaltung/eingaenge/${z.id}`}
           oeffnen={t('ansehen', { datum: datumVon(z) })}
           bild={
@@ -82,7 +97,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
             </span>
           }
           angaben={[
-            { label: t('spalte.art'), wert: t(`art.${z.art}`) },
+            { label: t('spalte.eingegangen'), wert: <span className="tabular-nums">{wann(z)}</span> },
             {
               label: t('spalte.status'),
               wert: <Statusstern ton={STATUS_STERN[z.status] ?? 'offen'}>{t(`status.${z.status}`)}</Statusstern>,
@@ -113,8 +128,9 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
           {
             schluessel: 'alle',
             label: t('alleArten'),
-            zusatz: t('fachOffen'),
-            anzahl: offen.reduce((summe, n) => summe + n, 0),
+            zusatz: t('fachNeu'),
+            anzahl: summe(neu),
+            leise: summe(inArbeit) ? t('fachInArbeit', { anzahl: summe(inArbeit) }) : undefined,
             href: `/verwaltung/eingaenge${abfrage({ art: undefined })}`,
             aktiv: !filter.art,
             fuellung: 'fill-gold',
@@ -122,8 +138,9 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
           ...arten.map((art, i) => ({
             schluessel: art,
             label: t(`art.${art}`),
-            zusatz: t('fachOffen'),
-            anzahl: offen[i] ?? 0,
+            zusatz: t('fachNeu'),
+            anzahl: neu[i] ?? 0,
+            leise: inArbeit[i] ? t('fachInArbeit', { anzahl: inArbeit[i] }) : undefined,
             href: `/verwaltung/eingaenge${abfrage({ art })}`,
             aktiv: filter.art === art,
             fuellung: ART_FARBE[art].fuellung,
@@ -165,7 +182,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
                   <th scope="row" className={cn('px-3 py-3 whitespace-nowrap', z.status === 'neu' ? 'font-bold' : 'font-normal')}>
                     <span className="flex items-center gap-4">
                       <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />
-                      {datumVon(z)}
+                      {wann(z)}
                     </span>
                   </th>
                   <td className="px-3 py-3">{t(`art.${z.art}`)}</td>
@@ -179,7 +196,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
                     <span className={cn(pille, STATUS_TOENUNG[z.status])}>{t(`status.${z.status}`)}</span>
                   </td>
                   <td className="px-3 py-3">{t(`sprachen.${z.sprache}`)}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">{z.loeschenAb ? datumKurz(z.loeschenAb, 'de') : '–'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{z.loeschenAb ? datumKnapp(z.loeschenAb) : '–'}</td>
                   <td className="px-3 py-3">{ansehen(z)}</td>
                 </tr>
               ))}

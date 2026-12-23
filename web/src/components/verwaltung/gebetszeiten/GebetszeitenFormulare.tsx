@@ -160,6 +160,8 @@ export function QuelleFormular({
   );
 }
 
+const NUR_METHODE = 'group-has-[[value=naeherung]:checked]/weg:hidden';
+
 /** Berechnungseinstellungen mit Vorschau der nächsten 7 Tage (C07, ADR 0008). */
 export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstellung; darf: boolean }) {
   const t = useTranslations('verwaltung.gebetszeiten');
@@ -167,7 +169,7 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
   const ref = useFokus(z);
   const fehler = (f: string) => (z.feldFehler?.[f] ? t('fehler.ungueltig') : undefined);
   return (
-    <form action={absenden} className="flex flex-col gap-4" noValidate>
+    <form action={absenden} className="group/weg flex flex-col gap-4" noValidate>
       <div ref={ref}>
         {z.ok ? (
           <Meldung art="erfolg" fokus>
@@ -199,7 +201,8 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
           </label>
         ))}
       </fieldset>
-      <fieldset disabled={!darf} className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+      {/* Methode, Rechtsschule und Ausgleich gelten nur ohne die Näherung; ihre Werte bleiben im Formular und damit erhalten */}
+      <fieldset disabled={!darf} className={cn(NUR_METHODE, 'grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4')}>
         <label className="flex flex-col gap-1 font-bold">
           {t('berechnung.methode')}
           <select name="methode" defaultValue={start.methode} className={feld}>
@@ -226,7 +229,7 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
           </select>
         </label>
       </fieldset>
-      <fieldset disabled={!darf} className="flex flex-col gap-2" aria-describedby="berechnung-anpassungen-hinweis">
+      <fieldset disabled={!darf} className={cn(NUR_METHODE, 'flex flex-col gap-2')} aria-describedby="berechnung-anpassungen-hinweis">
         <legend className="font-bold">{t('berechnung.anpassungen')}</legend>
         <p id="berechnung-anpassungen-hinweis" className="text-16 text-tinte-2">
           {t('berechnung.anpassungenHinweis')}

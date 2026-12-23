@@ -34,7 +34,7 @@ function mehrsprachig<T extends { de: string }>(wert: unknown): T | null {
 export default async function SeitenRevisionen({ params, searchParams }: PageProps<'/[locale]/verwaltung/seiten/[id]/revisionen'>) {
   const a = await verlangeSeitenRecht('seite.lesen');
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const z = await ladeSeiteFuerVerwaltung(id, organisationsFilter(a.rollen, 'seite.bearbeiten'));
+  const z = await ladeSeiteFuerVerwaltung(id, organisationsFilter(a.rollen, 'seite.lesen'));
   if (!z) notFound();
   const [t, tg, liste] = await Promise.all([
     getTranslations('verwaltung.seiten'),

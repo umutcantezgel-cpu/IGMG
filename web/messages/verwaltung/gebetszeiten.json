@@ -229,7 +229,7 @@
     "naeherung": {
       "titel": "Näherung „IGMG (angenähert)“",
       "text": "Für Tage ohne Tabelle rechnet die Website mit Winkeln und Zuschlägen, die auf den IGMG-Kalender abgestimmt sind. Mit IGMG-Tagen in der Datenbank lässt sich die Näherung neu kalibrieren; gespeichert wird erst nach Ihrer Übernahme.",
-      "werte": "İmsak {fajr}°, Yatsı {isha}°; Zuschläge in Sekunden: {temkin}",
+      "werte": "İmsak {fajr}°, Yatsı {isha}°; Zuschläge in Minuten: {temkin}",
       "kalibriert": "Kalibriert am {am} an: {basis} ({tage} Tage, höchstens {fehler} Min. Abweichung).",
       "vorschlagen": "Vorschlag berechnen",
       "zuWenigeTage": "Für einen Vorschlag braucht es mindestens 14 Tage aus dem IGMG-Kalender in der Datenbank.",

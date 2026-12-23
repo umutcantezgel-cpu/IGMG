@@ -21,7 +21,7 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
   const z = await ladeVeranstaltungFuerVerwaltung(id);
   if (!z) notFound();
   // Organisationsredaktion: fremde Organisationen weder bearbeiten noch lesen (K-06, Befund SP-P3 M1)
-  const filter = organisationsFilter(a.rollen, 'veranstaltung.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'veranstaltung.lesen');
   if (filter !== null && !(z.organisation && filter.includes(z.organisation))) redirect('/verwaltung/kein-zugriff');
   const [t, optionen] = await Promise.all([getTranslations('verwaltung.veranstaltungen'), formularOptionen(a)]);
   const nurLesen = !darf(a.rollen, 'veranstaltung.bearbeiten', { organisation: z.organisation }) || z.imPapierkorbSeit !== null;

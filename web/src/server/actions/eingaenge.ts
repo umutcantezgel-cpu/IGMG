@@ -10,7 +10,7 @@ import { TAG } from '@/lib/cache/tags';
 import { db, schema } from '@/lib/db';
 import { ABGESCHLOSSEN, bearbeitungsRecht, EINGANG_STATUS } from '@/lib/eingaenge/arten';
 import { hoechstfristOffen, ladeLoeschfristen, loeschenNachAbschluss } from '@/lib/eingaenge/fristen';
-import { verschluessele } from '@/lib/krypto';
+import { entschluessele, verschluessele } from '@/lib/krypto';
 import { darf, KeinRecht, verlangeRecht, type Angemeldet } from '@/lib/rechte/pruefe';
 import { ladeEingangKopf, type EingangZeile } from '@/server/queries/verwaltung/eingaenge';
 
@@ -27,6 +27,27 @@ async function mitEingang(id: unknown): Promise<{ a: Angemeldet; kopf: EingangZe
   if (!kopf) throw new KeinRecht();
   if (!darf(a.rollen, bearbeitungsRecht(kopf.art), { organisation: kopf.organisation })) throw new KeinRecht();
   return { a, kopf };
+}
+
+/**
+ * Gesundheitsangabe einer Voranmeldung auf Knopfdruck (Art. 9 DSGVO): Sie steht hinter dem Gitter (`Kafes.tsx`), nicht im Dokument.
+ * Leserecht der Art wie die Seite; jeder Abruf steht als `eingang.gelesen` mit dem Feld im Audit-Log (ohne die Angabe).
+ */
+export async function zeigeEingangGesundheit(id: string): Promise<string | null> {
+  const a = await verlangeRecht('verwaltung.betreten');
+  const kopf = await ladeEingangKopf(String(id ?? ''), a);
+  if (kopf?.art !== 'voranmeldung') return null;
+  const [roh] = await db.select({ daten: e.datenVerschluesselt, schluesselId: e.schluesselId }).from(e).where(eq(e.id, kopf.id));
+  const gesundheit = roh ? entschluessele<Record<string, unknown>>(roh.daten, roh.schluesselId).gesundheit : null;
+  if (typeof gesundheit !== 'string' || !gesundheit.trim()) return null;
+  await protokolliere({
+    benutzerId: a.benutzerId,
+    aktion: 'eingang.gelesen',
+    zielTyp: 'eingang',
+    zielId: kopf.id,
+    details: { art: kopf.art, feld: 'gesundheit' },
+  });
+  return gesundheit.trim();
 }
 
 /** Status ändern. Abschluss (erledigt/abgelehnt) startet die Löschfrist, Wiederöffnen setzt die Höchstfrist (außer der Terminfrist). */

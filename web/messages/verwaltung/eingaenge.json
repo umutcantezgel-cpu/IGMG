@@ -6,7 +6,10 @@
     "alleArten": "Alle Arten",
     "alleStatus": "Alle",
     "offen": "Offen (neu oder in Bearbeitung)",
-    "fachOffen": "offen",
+    "fachNeu": "neu",
+    "fachInArbeit": "{anzahl} in Arbeit",
+    "heute": "heute, {uhrzeit}",
+    "gestern": "gestern, {uhrzeit}",
     "reiterOffen": "Offen",
     "exportCsv": "Als CSV exportieren",
     "exportJson": "Als JSON exportieren",
@@ -45,6 +48,28 @@
       "tr": "Türkisch",
       "en": "Englisch"
     },
+    "blatt": {
+      "jahre": "{alter, plural, one {# Jahr} other {# Jahre}}",
+      "geboren": "Geboren am {datum}",
+      "eltern": "Eltern",
+      "familie": "Zu Hause",
+      "adresse": "Adresse",
+      "beitrag": "Beitrag",
+      "gesundheitLeer": "Nichts eingetragen.",
+      "anrufen": "Anrufen",
+      "schreiben": "Schreiben"
+    },
+    "zustimmung": {
+      "voranmeldung_einwilligung_kontakt": "Wir dürfen Kontakt aufnehmen",
+      "voranmeldung_einwilligung_datenschutz": "Datenschutz zugestimmt",
+      "voranmeldung_einwilligung_anmeldung": "Mit der Anmeldung einverstanden",
+      "voranmeldung_einwilligung_sepa": "SEPA-Lastschriftmandat erteilt",
+      "voranmeldung_einwilligung_gesundheit": "Gesundheitsangaben dürfen gespeichert werden",
+      "mitgliedsantrag_einwilligung_datenschutz": "Datenschutz zugestimmt",
+      "kontaktformular_einwilligung": "Nachricht darf bearbeitet werden",
+      "veranstaltung_formular_einwilligung": "Anmeldung darf bearbeitet werden",
+      "moscheeAnfrage_feld_einwilligung": "Anfrage darf bearbeitet werden"
+    },
     "detail": {
       "titel": "{art}{bezug, select, keiner {} other { · {titel}}}",
       "titelArt": {
@@ -59,6 +84,8 @@
       "angaben": "Angaben",
       "einwilligungen": "Einwilligungen",
       "einwilligungZeile": "{text} – erteilt am {datum}, Textfassung {version}",
+      "erteiltAm": "Erteilt am {datum} – Nachweis zeigen",
+      "nachweis": "Nachweis zeigen",
       "keineEinwilligung": "Keine Einwilligung gespeichert.",
       "status": "Status ändern",
       "statusSpeichern": "Status speichern",

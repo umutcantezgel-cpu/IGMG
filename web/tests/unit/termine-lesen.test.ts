@@ -268,6 +268,13 @@ describe('Nachricht aus dem Chat', () => {
     expect(ohne.zeit).toMatchObject({ datum: null, fragen: [{ art: 'tag', grund: 'relativ', antworten: ['2026-12-23', '2026-12-24'] }] });
   });
 
+  it('mit der Nummer geht der Name dazu, der Gruß am Ende steht nicht im Text', () => {
+    const r = n('Elternabend am Samstag, 9. Januar um 15 Uhr im Gemeindesaal.\nAnmeldung bei Mustername 0176 00000000\nVesselam');
+    expect(r.beschreibung.de).toBe('Elternabend am Samstag, 9. Januar um 15 Uhr im Gemeindesaal.');
+    const kueche = n('Kermes am Samstag, 9. Januar um 15 Uhr.\nMeldet euch bei der Küche, Tel. 0176 00000000.');
+    expect(kueche.beschreibung.de).toContain('Meldet euch bei der Küche.');
+  });
+
   it('Nummern, Adressen und Konten kommen nirgends an; Datum und Uhrzeit bleiben stehen', () => {
     const r = n(
       'Turnier der Jugend, Sa 16.01.2027, Einlass 9:30, Beginn 10:00 Uhr. Fragen an kontakt@beispiel.example oder +49 176 0000000. Spenden: DE02 1203 0000 0000 2020 51. Anmeldung bei der Jugend (0641 000000).',

@@ -1342,6 +1342,9 @@
   .fachgriff-zahl + & {
     inset-inline-start: 3.25rem;
   }
+  .fachgriff-zahl[data-viele] + & {
+    inset-inline-start: 5.25rem;
+  }
 }
 @media (width >= 77.5rem) {
   .fachgriff {
@@ -1589,7 +1592,7 @@
       text-underline-offset: 0.25em;
     }
   }
-  & > li:not([data-null]) {
+  & > li {
     grid-column: 1 / -1;
   }
 }
@@ -1597,18 +1600,31 @@
   font-size: var(--text-18);
   font-weight: 700;
   line-height: 1.25;
-  [data-null] & {
-    font-size: var(--text-16);
-  }
 }
 .bestand-zahl {
   min-inline-size: 1.25rem;
   font-size: var(--text-36);
   line-height: 1;
   color: var(--text-color-gruen-700);
-  [data-null] & {
-    font-size: var(--text-20);
-    color: var(--color-tinte-3);
+}
+.bestand-ruhe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  font-size: var(--text-16);
+  color: var(--color-tinte-2);
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-linie);
+    text-underline-offset: 0.25em;
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
   }
 }
 @media (width >= 48rem) {
@@ -1666,7 +1682,20 @@
     padding: 1rem 0 0;
   }
 }
-/* Mehrere Umschläge neben dem Kalenderblatt: Der Satz rückt darüber, die Umschläge teilen sich die Breite */
+/* Mehrere Umschläge neben dem Kalenderblatt: Der Satz rückt darüber, die Umschläge teilen sich die Breite. Zwei passen am großen
+   Rechner noch neben den Satz, ab drei steht er immer darüber */
+@media (width >= 48rem) {
+  .pult-brett:has(.pult-post > :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    & > .pult-satz {
+      padding-block-end: 0;
+    }
+    & .pult-post > li {
+      flex: 0 1 11.5rem;
+    }
+  }
+}
 @media (48rem <= width < 85rem) {
   .pult-brett:has(.pult-post > :nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);

@@ -36,8 +36,8 @@ test('Nachricht anlegen, veröffentlichen, öffentlich sehen, in den Papierkorb 
 
   await page.goto('/verwaltung/neuigkeiten');
   await expect(page.getByRole('heading', { level: 1, name: 'Neuigkeiten verwalten' })).toBeVisible();
-  await page.getByRole('link', { name: 'Neue Nachricht', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Neue Nachricht' })).toBeVisible();
+  await page.getByRole('link', { name: 'Neuigkeit schreiben', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Neuigkeit schreiben' })).toBeVisible();
 
   // Pflichtfeld leer → Fehler-Zusammenfassung und Fehler am Feld
   await page.getByRole('button', { name: 'Erstellen', exact: true }).click();
@@ -53,7 +53,7 @@ test('Nachricht anlegen, veröffentlichen, öffentlich sehen, in den Papierkorb 
   await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
   await page.getByRole('button', { name: 'Erstellen', exact: true }).click();
   await expect(page).toHaveURL(/\/verwaltung\/neuigkeiten\/[0-9a-f-]{36}\?angelegt=1$/);
-  await expect(page.getByText('Die Nachricht wurde angelegt.')).toBeVisible();
+  await expect(page.getByText('Die Neuigkeit wurde angelegt.')).toBeVisible();
 
   // Sofort öffentlich unter /nachrichten/<slug> (updateTag), mit dem Text aus dem Editor
   await oeffentlichBis(page, `/nachrichten/${slug}`, async () => {

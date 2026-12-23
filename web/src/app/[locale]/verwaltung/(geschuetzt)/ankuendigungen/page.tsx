@@ -28,9 +28,9 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
   const a = await verlangeSeitenRecht('ankuendigung.lesen');
   const papierkorb = (await searchParams).ansicht === 'papierkorb';
   // Organisationsredaktion sieht nur die eigene Organisation (K-06)
-  const filter = organisationsFilter(a.rollen, 'ankuendigung.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'ankuendigung.lesen');
   const [t, liste] = await Promise.all([getTranslations('verwaltung.ankuendigungen'), ladeVerwaltungsListe(papierkorb, filter)]);
-  const darfAnlegen = filter === null || filter.length > 0;
+  const darfAnlegen = organisationsFilter(a.rollen, 'ankuendigung.bearbeiten')?.length !== 0;
   const ansichten = [
     { schluessel: 'aktiv', label: t('ansichtAktiv'), href: '/verwaltung/ankuendigungen', aktiv: !papierkorb },
     { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/ankuendigungen?ansicht=papierkorb', aktiv: papierkorb },

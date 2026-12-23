@@ -10,7 +10,7 @@ import { Wandern } from '@/components/verwaltung/bewegung/Wandern';
 import type { Orte } from '@/components/verwaltung/bewegung/useWandern';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
-import { type Fach, HANDLUNGS_MODULE, type ModulIcon, type ModulSchluessel, modulZu, zaehlerText } from './module';
+import { type Fach, HANDLUNGS_MODULE, type ModulIcon, type ModulSchluessel, modulZu, VIELE, zaehlerText } from './module';
 import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
 const EINTRAG = 'leistenlink flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline druck';
@@ -201,6 +201,7 @@ export function Seitenleiste({
                   const auf = offenesFach === f;
                   const platte = FACHPLATTE[f];
                   const wartet = wartende(eintraege);
+                  const warten = wartet.reduce((n, e) => n + (e.zaehler ?? 0), 0);
                   return (
                     <Fragment key={f}>
                       <button
@@ -231,8 +232,8 @@ export function Seitenleiste({
                         </span>
                         <span className="fachgriff-name">{name}</span>
                         {wartet.length ? (
-                          <span className="fachgriff-zahl">
-                            <span aria-hidden>{zaehlerText(wartet.reduce((n, e) => n + (e.zaehler ?? 0), 0))}</span>
+                          <span className="fachgriff-zahl" data-viele={warten > VIELE ? '' : undefined}>
+                            <span aria-hidden>{zaehlerText(warten)}</span>
                             <span className="sr-only">{wartet.map((e) => `${e.label}: ${e.zaehlerLabel}`).join(', ')}</span>
                           </span>
                         ) : null}

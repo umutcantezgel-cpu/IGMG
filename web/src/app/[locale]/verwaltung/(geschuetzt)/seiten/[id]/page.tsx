@@ -24,7 +24,7 @@ const HINWEISE = ['religioesePruefung', 'zurPruefung', 'geplant', 'veroeffentlic
 export default async function SeiteBearbeiten({ params, searchParams }: PageProps<'/[locale]/verwaltung/seiten/[id]'>) {
   const a = await verlangeSeitenRecht('seite.lesen');
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const z = await ladeSeiteFuerVerwaltung(id, organisationsFilter(a.rollen, 'seite.bearbeiten'));
+  const z = await ladeSeiteFuerVerwaltung(id, organisationsFilter(a.rollen, 'seite.lesen'));
   if (!z) notFound();
   const jetzt = new Date();
   const nurLesen = !darf(a.rollen, 'seite.bearbeiten', { organisation: z.organisation }) || z.imPapierkorbSeit !== null;

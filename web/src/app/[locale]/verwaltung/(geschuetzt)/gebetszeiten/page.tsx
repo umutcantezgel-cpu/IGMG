@@ -136,6 +136,8 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
       <ImportFormular />
     </section>
   ) : null;
+  // „+7“ und „−7,5“ Minuten statt −447 Sekunden
+  const minuten = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
   const wegBerechnung = (
     <div className="grid min-w-0 grid-cols-1 gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-labelledby="gz-berechnung" className={karte}>
@@ -155,7 +157,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
             {t('naeherung.werte', {
               fajr: n.fajrWinkel,
               isha: n.ishaWinkel,
-              temkin: GEBETE.map((g) => `${t(`gebet.${g}`)} ${n.temkinSek[g]}`).join(', '),
+              temkin: GEBETE.map((g) => `${t(`gebet.${g}`)} ${minuten.format(n.temkinSek[g] / 60)}`).join(', '),
             })}
           </li>
           <li>

@@ -101,14 +101,14 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
   const a = await verlangeSeitenRecht('veranstaltung.lesen');
   const papierkorb = (await searchParams).ansicht === 'papierkorb';
   // Organisationsredaktion sieht nur die eigene Organisation (K-06, Befund SP-P3 M1)
-  const filter = organisationsFilter(a.rollen, 'veranstaltung.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'veranstaltung.lesen');
   const [t, tk, tg, liste] = await Promise.all([
     getTranslations('verwaltung.veranstaltungen'),
     getTranslations('karten'),
     getTranslations('verwaltung.shell'),
     ladeVerwaltungsListe(papierkorb, filter),
   ]);
-  const darfAnlegen = filter === null || filter.length > 0;
+  const darfAnlegen = organisationsFilter(a.rollen, 'veranstaltung.bearbeiten')?.length !== 0;
   const ansichten = [
     { schluessel: 'aktiv', label: t('ansichtAktiv'), href: '/verwaltung/veranstaltungen', aktiv: !papierkorb },
     { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/veranstaltungen?ansicht=papierkorb', aktiv: papierkorb },

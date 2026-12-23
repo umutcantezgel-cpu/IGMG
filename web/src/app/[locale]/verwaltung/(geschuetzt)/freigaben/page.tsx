@@ -139,7 +139,14 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
               ) : null
             }
           />
-          <Pruefblatt eintrag={eintrag} nr={nr} anzahl={offen.length} zurueck={offen[nr - 1]} weiter={offen[nr + 1]}>
+          <Pruefblatt
+            eintrag={eintrag}
+            nr={nr}
+            anzahl={offen.length}
+            zurueck={offen[nr - 1]}
+            weiter={offen[nr + 1]}
+            darfEntscheiden={darfEs}
+          >
             {eintrag.zweiPruefer ? (
               darfEs ? (
                 <NextLink

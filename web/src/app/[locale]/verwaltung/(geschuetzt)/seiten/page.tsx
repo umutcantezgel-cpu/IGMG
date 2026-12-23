@@ -41,14 +41,14 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
   const a = await verlangeSeitenRecht('seite.lesen');
   const papierkorb = (await searchParams).ansicht === 'papierkorb';
   // Organisationsredaktion sieht nur die eigene Organisation (K-06)
-  const filter = organisationsFilter(a.rollen, 'seite.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'seite.lesen');
   const jetzt = new Date();
   const [t, tg, liste] = await Promise.all([
     getTranslations('verwaltung.seiten'),
     getTranslations('verwaltung.shell'),
     ladeSeitenListe(papierkorb, filter, jetzt),
   ]);
-  const darfAnlegen = filter === null || filter.length > 0;
+  const darfAnlegen = organisationsFilter(a.rollen, 'seite.bearbeiten')?.length !== 0;
   const leer = liste.length === 0;
   const anlegen = (
     <Button asChild>

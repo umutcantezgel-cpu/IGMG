@@ -11,6 +11,14 @@ export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: s
 /** Bereiche, in denen Arbeit liegen bleibt: Ihre Zahl ist eine Aufgabe, nicht nur eine Auskunft */
 export const istVorgang = (k: { schluessel: KennzahlModul }) => (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel);
 
+/**
+ * Freigaben in dieser Menge sind ein Dauerauftrag (Bausteine der Lern-App), keine Post von heute: Sie liegen als Zahl unter dem
+ * Brett. Sonst stünde jeden Tag derselbe Umschlag vor dem, was wirklich neu ist.
+ */
+const istDauerauftrag = (k: KennzahlKachel) => k.schluessel === 'freigaben' && k.wert > VIELE;
+/** Was nicht warten kann, liegt vorn */
+const eilig = (k: KennzahlKachel) => (k.schluessel === 'kinderschutz' ? 0 : 1);
+
 /** Der Umschlag unter dem Brief: vorn die Laschen, die Naht läuft auf das Siegel zu. */
 function Umschlagfront() {
   return (
@@ -25,15 +33,16 @@ function Umschlagfront() {
 /**
  * Was wartet und was da ist (Blatt V01, ADR 0055, Welle 14). Auf dem Brett der Startbühne steht die wartende Post: je Bereich ein
  * Umschlag, der Brief darin nennt ihn, das Siegel trägt die Zahl, dahinter schauen weitere Briefe hervor – jeder führt hin.
- * Wartet nichts, ist das Pult aufgeräumt und der Tee steht bereit. Unter dem Brett liegt klein der Bestand; Nullen sind leise.
+ * Wartet nichts, ist das Pult aufgeräumt und der Tee steht bereit. Unter dem Brett liegt klein der Bestand; was nichts hat, steht in einer
+ * leisen Zeile.
  */
 export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]; titel: string }) {
   const t = await getTranslations('verwaltung.uebersicht.tag');
-  const vorgaenge = kacheln.filter(istVorgang);
-  const post = vorgaenge.filter((k) => k.wert > 0);
+  const vorgaenge = kacheln.filter((k) => istVorgang(k) && !istDauerauftrag(k));
+  const post = vorgaenge.filter((k) => k.wert > 0).sort((a, b) => eilig(a) - eilig(b));
   const summe = vorgaenge.reduce((n, k) => n + k.wert, 0);
-  // Was eine Zahl hat, steht vorn; die Nullen folgen in der Reihenfolge der Seitenleiste
-  const bestand = [...kacheln.filter((k) => !istVorgang(k) && k.wert > 0), ...kacheln.filter((k) => k.wert === 0)];
+  const bestand = kacheln.filter((k) => k.wert > 0 && !post.includes(k));
+  const nullen = kacheln.filter((k) => k.wert === 0);
   return (
     <section aria-label={titel} className="pult-ablage">
       <div className="pult-brett">
@@ -69,10 +78,10 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
           <Ding name="tee" className="pult-tee" />
         ) : null}
       </div>
-      {bestand.length ? (
+      {bestand.length || nullen.length ? (
         <ul className="pult-bestand">
           {bestand.map((k) => (
-            <li key={k.schluessel} data-null={k.wert === 0 ? '' : undefined}>
+            <li key={k.schluessel}>
               <NextLink href={k.pfad} className="druck text-tinte no-underline hover:text-tinte">
                 <span className="flex min-w-0 flex-col">
                   <span className="bestand-name">{k.label} </span>
@@ -82,6 +91,16 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
               </NextLink>
             </li>
           ))}
+          {nullen.length ? (
+            <li className="bestand-ruhe">
+              <span>{t('ruhe')}</span>
+              {nullen.map((k) => (
+                <NextLink key={k.schluessel} href={k.pfad}>
+                  {k.label}
+                </NextLink>
+              ))}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </section>

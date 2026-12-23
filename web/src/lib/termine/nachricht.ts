@@ -36,6 +36,8 @@ const TELEFON = new RegExp(
 );
 const VOR_KONTAKT =
   /(?:\b(?:tel(?:efon)?|handy|mobil|whats\s?app|iletişim|irtibat|kontakt|e-?mail|mail|iban|konto)\b\.?\s*(?:nr\.?|no\.?|nummer)?\s*[:.]?|📞|☎️?|📱|✉️?|📧)\s*(?=\u0003)/giu;
+/** „Anmeldung bei Ahmet 0176 …“: Mit der Nummer geht auch der Name dazu; „bei der Küche“ bleibt stehen */
+const NAME_VOR_NUMMER = /,?\s*\b(?:[Bb]ei|[Aa]n)\s+\p{Lu}[\p{L}'-]+(?:\s+\p{Lu}[\p{L}'-]+)?(?=\s*[,:(–-]?\s*\u0003)/gu;
 /** Kopfzeilen aus WhatsApp: „[23.12.26, 14:05] Name:“ oder „23.12.26, 14:05 - Name:“ */
 const KOPF = /^\s*\u200e?\[?(\d{1,2})[./](\d{1,2})[./](\d{2}|\d{4}),?\s+\d{1,2}:\d\d(?::\d\d)?\]?\s*(?:-\s*)?(?:~\s*)?[^:\n]{1,40}:\s?/;
 
@@ -44,7 +46,7 @@ const ORT_ZEICHEN = /^\s*(?:📍|🕌|🏠|🗺️?)\s*(?:(?:ort|wo|yer|adres)\s
 const TITEL_LABEL = /^\s*(?:titel|thema|veranstaltung|konu|başlık|etkinlik|program)\s*:\s*(.+)$/iu;
 const ZEIT_LABEL = /^\s*(?:datum|tag|wann|uhrzeit|zeit|beginn|ende|tarih|gün|saat|ne\szaman)\s*:/iu;
 const GRUSS =
-  /^(?:es-?\s?)?(?:selam[üu]n?\s?ale[yi]k[üu]m|esselam[üu]n?\s?ale[yi]k[üu]m|ve\s?ale[yi]k[üu]m|as-?salam|assalam|salam|selam|hallo|liebe[rs]?|sehr\sgeehrte|guten\s(?:morgen|tag|abend)|merhaba|de[ğg]erli|sevgili|k[ıi]ymetli|hay[ıi]rl[ıi]|bismillah|hi\b|hey\b)/iu;
+  /^(?:es-?\s?)?(?:selam[üu]n?\s?ale[yi]k[üu]m|esselam[üu]n?\s?ale[yi]k[üu]m|ve\s?ale[yi]k[üu]m|as-?salam|assalam|salam|selam|hallo|liebe[rs]?|sehr\sgeehrte|guten\s(?:morgen|tag|abend)|merhaba|de[ğg]erli|sevgili|k[ıi]ymetli|hay[ıi]rl[ıi]|ves?selam|bismillah|hi\b|hey\b)/iu;
 const SATZANFANG =
   /^(?:wir|ich|bitte|am|an|um|es|ihr|sie|kommt|bringt|meldet|denkt|anmeld|heute|morgen|diese[nrs]?|n[äa]chste[nr]?|biz|bu|l[üu]tfen|yar[ıi]n|bug[üu]n|t[üu]m|hepiniz|kay[ıi]t)\b/iu;
 
@@ -219,6 +221,7 @@ export function liesNachricht(eingabe: string, k: Kontext, wahl: Wahl = {}): Nac
       if (!zeile.includes('\u0003')) return zeile;
       const ohne = zeile
         .replace(VOR_KONTAKT, '')
+        .replace(NAME_VOR_NUMMER, '')
         .replace(/(?:,?\s*(?:unter|bei|an|auf|per|über|oder|und|veya|ve))?\s*\(?\u0003\)?/giu, '\u0003')
         .replace(/(?:(?<=^|[.!?]\s*)\p{L}+\s*:)?\s*\u0003+/gu, '')
         .replace(/[,;:]\s*(?=[.!?]|$)/g, '');

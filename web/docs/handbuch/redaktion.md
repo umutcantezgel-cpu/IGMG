@@ -27,7 +27,7 @@ Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltung
 
 ## 3. Nachrichten schreiben (Neuigkeiten)
 
-1. Verwaltung → **„Neuigkeiten“** → **„Neue Nachricht“**. [Bildschirmfoto folgt]
+1. Verwaltung → **„Neuigkeiten“** → **„Neuigkeit schreiben“**. [Bildschirmfoto folgt]
 2. Fülle aus:
    - **Titel** und **Kurztext** (höchstens 400 Zeichen; erscheint auf den Karten),
    - **Text** (Enter macht einen neuen Absatz; Links nur mit https://, mailto:, tel: oder als Seite dieser Website, zum Beispiel /kontakt),

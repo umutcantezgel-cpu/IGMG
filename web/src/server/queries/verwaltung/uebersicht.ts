@@ -75,7 +75,7 @@ export async function ladeKommendeVeranstaltungen(a: Angemeldet, jetzt: Date): P
       and(
         eq(v.status, 'veroeffentlicht'),
         isNull(v.imPapierkorbSeit),
-        nurOrganisation(v.organisation, organisationsFilter(a.rollen, 'veranstaltung.bearbeiten')),
+        nurOrganisation(v.organisation, organisationsFilter(a.rollen, 'veranstaltung.lesen')),
         // Vorauswahl: Serien immer prüfen, Einzeltermine nur, solange sie noch laufen oder bevorstehen
         or(isNotNull(v.wiederholung), gte(sql`coalesce(${v.ende}, ${v.beginn})`, jetzt)),
       ),
@@ -109,7 +109,7 @@ export async function zaehleEntwuerfe(a: Angemeldet): Promise<number> {
       and(
         eq(n.status, 'entwurf'),
         isNull(n.imPapierkorbSeit),
-        nurOrganisation(n.organisation, organisationsFilter(a.rollen, 'nachricht.bearbeiten')),
+        nurOrganisation(n.organisation, organisationsFilter(a.rollen, 'nachricht.lesen')),
       ),
     );
   return anzahl;
@@ -123,7 +123,7 @@ export async function ladeLetzteNeuigkeiten(a: Angemeldet, grenze = LISTEN_GROES
   const zeilen = await db
     .select({ id: n.id, titel: n.titel, status: n.status, datum })
     .from(n)
-    .where(and(isNull(n.imPapierkorbSeit), nurOrganisation(n.organisation, organisationsFilter(a.rollen, 'nachricht.bearbeiten'))))
+    .where(and(isNull(n.imPapierkorbSeit), nurOrganisation(n.organisation, organisationsFilter(a.rollen, 'nachricht.lesen'))))
     .orderBy(desc(datum))
     .limit(grenze);
   return zeilen.map((z) => ({ id: z.id, titel: z.titel.de, status: z.status, datum: z.datum }));
@@ -144,7 +144,7 @@ export async function zaehleAktiveAnkuendigungen(a: Angemeldet, jetzt: Date): Pr
         isNull(an.imPapierkorbSeit),
         or(isNull(an.sichtbarAb), lte(an.sichtbarAb, jetzt)),
         or(isNull(an.laeuftAb), gt(an.laeuftAb, jetzt)),
-        nurOrganisation(an.organisation, organisationsFilter(a.rollen, 'ankuendigung.bearbeiten')),
+        nurOrganisation(an.organisation, organisationsFilter(a.rollen, 'ankuendigung.lesen')),
       ),
     );
   return anzahl;

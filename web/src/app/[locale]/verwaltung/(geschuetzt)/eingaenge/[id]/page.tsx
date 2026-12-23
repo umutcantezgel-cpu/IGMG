@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Stamp, UserCheck } from 'lucide-react';
+import { ArrowLeft, Download, UserCheck } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { Briefbogen, BriefZeile } from '@/components/verwaltung/brief/Briefbogen';
 import { ART_FARBE } from '@/components/verwaltung/brief/Umschlag';
+import { istZustimmung, Kontaktgriffe, Voranmeldeblatt } from '@/components/verwaltung/eingaenge/Voranmeldeblatt';
+import { Zustimmungen } from '@/components/verwaltung/eingaenge/Zustimmungen';
 import { Statusbalken } from '@/components/verwaltung/freigaben/Statusbalken';
 import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
 import { funktionAn } from '@/lib/funktionen';
@@ -28,7 +30,8 @@ const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${
  * Verwaltung › Eingang (C08, Blatt V08): entschlüsselte Angaben – jeder Abruf steht im Audit-Log (G-07) –,
  * Einwilligungen mit Zeitpunkt und Textfassung, interne Notizen, Export und endgültiges Löschen. Der Status steht im Balken am
  * unteren Rand, bei offenen Voranmeldungen mit dem Sprung zur Karte „Aufnehmen“ (Welle 17).
- * Anmeldung mit Beitrag (ADR 0054): IBAN nur gekürzt, Gesundheitsangaben sichtbar (sie stehen nur mit Einwilligung da).
+ * Eine Voranmeldung liegt als ausgefülltes Blatt da (`Voranmeldeblatt`, Welle 20). Anmeldung mit Beitrag (ADR 0054): IBAN nur
+ * gekürzt, Gesundheitsangaben hinter dem Gitter (sie stehen nur mit Einwilligung da).
  */
 export default async function EingangDetail({ params, searchParams }: PageProps<'/[locale]/verwaltung/eingaenge/[id]'>) {
   const a = await verlangeSeitenRecht('verwaltung.betreten');
@@ -48,7 +51,14 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
     if (typeof w === 'string' && t.has(`werte.${k}.${w}`)) return t(`werte.${k}.${w}` as never);
     return String(w);
   };
-  const angaben = Object.entries(d.daten).filter(([k]) => k !== 'sprache');
+  const angaben = Object.entries(d.daten).filter(([k]) => k !== 'sprache' && !istZustimmung(k));
+  const zeile = ([k, w]: [string, unknown]) => (
+    <BriefZeile key={k} frage={beschriftung(k)}>
+      {anzeige(k, w)}
+    </BriefZeile>
+  );
+  /** Der erste belegte Wert unter diesen Feldnamen (die Formulare heißen nicht alle gleich) */
+  const text = (...namen: string[]) => namen.map((n) => d.daten[n]).find((w): w is string => typeof w === 'string' && w.trim() !== '');
   const tg = await getTranslations('verwaltung.shell');
   // Aufnahme aus der Voranmeldung (O-L01): nur mit Bearbeitungsrecht, Recht „lernende.aufnehmen“ und Schalter
   const aufnahme = d.art === 'voranmeldung' && bearbeiten && darf(a.rollen, 'lernende.aufnehmen') && (await funktionAn('lernplattform'));
@@ -80,43 +90,28 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
             datum={d.erstelltAm}
             flaeche={ART_FARBE[d.art].flaeche}
           >
-            <section aria-labelledby="eingang-angaben" className="flex flex-col gap-2">
-              <h2 id="eingang-angaben" className="text-24">
-                {t('detail.angaben')}
-              </h2>
-              <dl className="flex flex-col">
-                {/* Voranmeldung über „Für diesen Kurs voranmelden“ (F-44): der Kurs steht als Bezug, nicht in den Formulardaten */}
-                {d.kursId && d.bezugTitel ? <BriefZeile frage={t('detail.kurs')}>{d.bezugTitel}</BriefZeile> : null}
-                {angaben.map(([k, w]) => (
-                  <BriefZeile key={k} frage={beschriftung(k)}>
-                    {anzeige(k, w)}
-                  </BriefZeile>
-                ))}
-              </dl>
-              {'iban' in d.daten ? <p className="text-16 text-tinte-2">{t('detail.ibanGekuerzt')}</p> : null}
-            </section>
-            <section aria-labelledby="eingang-einwilligungen" className="flex flex-col gap-3">
+            {d.art === 'voranmeldung' ? (
+              <Voranmeldeblatt
+                id={d.id}
+                daten={d.daten}
+                kurs={d.kursId ? d.bezugTitel : null}
+                jetzt={new Date()}
+                rest={(unbekannt) => <dl className="flex flex-col">{unbekannt.map(zeile)}</dl>}
+              />
+            ) : (
+              <section aria-labelledby="eingang-angaben" className="flex flex-col gap-4">
+                <h2 id="eingang-angaben" className="text-24">
+                  {t('detail.angaben')}
+                </h2>
+                <Kontaktgriffe name={text('name', 'contactPerson')} telefon={text('telefon', 'phone')} email={text('email')} />
+                <dl className="flex flex-col">{angaben.map(zeile)}</dl>
+              </section>
+            )}
+            <section aria-labelledby="eingang-einwilligungen" className="flex flex-col gap-4 border-t-2 border-tinte pt-4">
               <h2 id="eingang-einwilligungen" className="text-24">
                 {t('detail.einwilligungen')}
               </h2>
-              {d.einwilligungen.length ? (
-                <ul className="flex flex-col gap-3">
-                  {d.einwilligungen.map((e) => (
-                    <li key={e.textSchluessel} className="flex items-start gap-3 text-16">
-                      <Stamp aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
-                      <span className="min-w-0 break-words">
-                        {t('detail.einwilligungZeile', {
-                          text: e.textSchluessel,
-                          datum: zeitpunkt(e.erteiltAm),
-                          version: e.textVersion.slice(0, 12),
-                        })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-tinte-2">{t('detail.keineEinwilligung')}</p>
-              )}
+              <Zustimmungen liste={d.einwilligungen} zeitpunkt={zeitpunkt} />
             </section>
             <p id="eingang-frist" className="text-16 text-tinte-2">
               {/* Offene Eingänge tragen die Höchstfrist (Tor B/C SP-B B4), abgeschlossene die Frist der Art */}

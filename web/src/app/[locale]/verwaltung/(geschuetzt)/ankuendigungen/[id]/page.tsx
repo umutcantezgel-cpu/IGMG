@@ -18,7 +18,7 @@ export default async function AnkuendigungBearbeiten({ params, searchParams }: P
   const z = await ladeAnkuendigungFuerVerwaltung(id);
   if (!z) notFound();
   // Organisationsredaktion: fremde Organisationen weder bearbeiten noch lesen (K-06)
-  const filter = organisationsFilter(a.rollen, 'ankuendigung.bearbeiten');
+  const filter = organisationsFilter(a.rollen, 'ankuendigung.lesen');
   if (filter !== null && !(z.organisation && filter.includes(z.organisation))) redirect('/verwaltung/kein-zugriff');
   const [t, optionen] = await Promise.all([getTranslations('verwaltung.ankuendigungen'), formularOptionen(a)]);
   const nurLesen = !darf(a.rollen, 'ankuendigung.bearbeiten', { organisation: z.organisation }) || z.imPapierkorbSeit !== null;
