@@ -95,7 +95,9 @@ async function loesche() {
     );
   // Lernende und Beispielgruppe dieses Präfixes (Termine, Kanäle, Nachrichten hängen per Kaskade daran)
   await db.delete(schema.lernende).where(inArray(schema.lernende.anzeigename, Object.values(NAMEN)));
-  await db.delete(schema.gruppe).where(sql`${schema.gruppe.name}->>'de' = ${GRUPPE.de}`);
+  await db
+    .delete(schema.gruppe)
+    .where(inArray(sql`${schema.gruppe.name}->>'de'`, praefix ? [GRUPPE.de] : [GRUPPE.de, ...WEITERE_GRUPPEN.map((w) => w.de)]));
 }
 
 async function erwachsen(art: string, name: string, rollen: Rolle[]) {
@@ -646,6 +648,79 @@ async function schuelertabelle(autorId: string) {
   return BEISPIELSCHUELER.length;
 }
 
+/** Weitere Gruppen der Vorführung: füllen die Woche (Verwaltung › Gruppen) und nehmen die Beispielschüler auf. */
+const WEITERE_GRUPPEN = [
+  {
+    de: '[Beispielgruppe] Koran lesen',
+    tr: '[Örnek grup] Kur’an okuma',
+    en: '[Sample group] Reading the Quran',
+    kursart: 'kuran',
+    tage: [3],
+    von: '16:30',
+    bis: '18:00',
+  },
+  {
+    de: '[Beispielgruppe] Tajwid',
+    tr: '[Örnek grup] Tecvid',
+    en: '[Sample group] Tajweed',
+    kursart: 'tecvid',
+    tage: [5],
+    von: '17:00',
+    bis: '18:30',
+  },
+  {
+    de: '[Beispielgruppe] Nachmittag',
+    tr: '[Örnek grup] Öğleden sonra',
+    en: '[Sample group] Afternoon',
+    kursart: 'elifbe',
+    tage: [6],
+    von: '14:00',
+    bis: '16:00',
+  },
+] as const;
+
+/** Nur ohne --praefix, je Gruppe einmal: Leitung zu zweit, Termine für drei Wochen, Mitglieder reihum aus der Schülertabelle. */
+async function weitereGruppen(lehrkraft: string, aufsicht: string) {
+  const kinder = await db
+    .select({ id: schema.lernende.id })
+    .from(schema.lernende)
+    .where(and(sql`${schema.lernende.mitgliedsnummer} like 'BSP-%'`, eq(schema.lernende.status, 'aktiv')))
+    .orderBy(asc(schema.lernende.mitgliedsnummer));
+  let neu = 0;
+  for (const [i, w] of WEITERE_GRUPPEN.entries()) {
+    const [schon] = await db
+      .select({ id: schema.gruppe.id })
+      .from(schema.gruppe)
+      .where(sql`${schema.gruppe.name}->>'de' = ${w.de}`);
+    if (schon) continue;
+    const [g] = await db
+      .insert(schema.gruppe)
+      .values({
+        name: { de: w.de, tr: w.tr, en: w.en },
+        kursart: w.kursart,
+        schuljahr: `${jahr}/${jahr + 1}`,
+        beginn: tagPlus(heute, -35),
+        ort: '[Unterrichtsraum – Beispiel]',
+        wochentage: [...w.tage],
+        uhrzeitVon: w.von,
+        uhrzeitBis: w.bis,
+        chatModus: 'aus',
+        erstelltVon: 'beispielkonten',
+      })
+      .returning({ id: schema.gruppe.id });
+    await db.insert(schema.gruppenLeitung).values([
+      { gruppeId: g.id, benutzerId: lehrkraft, rolle: 'lehrkraft' },
+      { gruppeId: g.id, benutzerId: aufsicht, rolle: 'aufsicht' },
+    ]);
+    const dabei = kinder.filter((_, k) => k % WEITERE_GRUPPEN.length === i);
+    if (dabei.length)
+      await db.insert(schema.gruppenMitglied).values(dabei.map((k) => ({ gruppeId: g.id, lernendeId: k.id, seit: tagPlus(heute, -35) })));
+    await erzeugeTermine(g.id, tagPlus(heute, 1), tagPlus(heute, 21));
+    neu += 1;
+  }
+  return neu;
+}
+
 /**
  * Lehrplan-Planer (ADR 0054): die nächsten Termine der Beispielgruppe bekommen die Elifbe-Stufen ab 3 (Stufen 1–2 sind
  * laut Beispiel-Fortschritt geschafft), der erste zusätzlich ein freies Thema. Nur ohne --praefix und nur, solange die
@@ -729,6 +804,7 @@ async function main() {
   });
   // Schülertabelle und Planer nur ohne Präfix (Vorführung, lokal) – E2E-Läufe mit eigenem Präfix bleiben schlank
   const schueler = praefix ? 0 : await schuelertabelle(lehrkraft.id);
+  if (!praefix) await weitereGruppen(lehrkraft.id, aufsicht.id);
   const geplant = praefix ? 0 : await beispielplan(gruppeId);
 
   const ergebnis = {

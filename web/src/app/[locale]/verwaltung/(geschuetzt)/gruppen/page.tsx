@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Button } from '@/components/ui/button';
+import { Arkade } from '@/components/verwaltung/lernen/Arkade';
 import { alsTag, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { funktionAn } from '@/lib/funktionen';
 import { datumKurz } from '@/lib/i18n/format';
 import { MIN_ERWACHSENE, WOCHENTAGE_REIHE } from '@/lib/lernen/verwaltung';
@@ -78,6 +80,7 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
         einleitung={t('einleitung')}
         aktion={bearbeiten && liste.length ? anlegen : null}
       />
+      {archiv ? null : <Arkade gruppen={liste} heute={alsTag(berlinerDatum(new Date())).getUTCDay()} />}
       <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {liste.length === 0 ? (
         <ListenLeer text={archiv ? t('leerArchiv') : t('leer')} aktion={bearbeiten && !archiv ? anlegen : undefined} />

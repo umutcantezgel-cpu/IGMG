@@ -118,8 +118,16 @@ export default async function LernappUebersicht() {
                   <div className="flex min-w-0 flex-col divide-y divide-rand">
                     {k.stufen.map((s) => (
                       <details key={s.stufe}>
-                        <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2">
-                          <span className="font-display text-20 leading-tight font-bold">
+                        {/* Stufen mit ausgeschriebenem Namen (Wissenskurs) brauchen mehr Platz als „A1“; am Telefon stehen sie darüber */}
+                        <summary
+                          className={cn(
+                            'grid min-h-14 cursor-pointer list-none items-center gap-x-3 py-2',
+                            s.stufe.length > 2
+                              ? 'grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[8.5rem_minmax(0,1fr)_auto]'
+                              : 'grid-cols-[4.5rem_minmax(0,1fr)_auto]',
+                          )}
+                        >
+                          <span className={cn('font-display text-20 leading-tight font-bold', s.stufe.length > 2 && 'max-sm:col-span-2')}>
                             <span className="sr-only">{t('stufe', { stufe: '' })}</span>
                             {tl(`stufe.${s.stufe}` as never)}
                           </span>

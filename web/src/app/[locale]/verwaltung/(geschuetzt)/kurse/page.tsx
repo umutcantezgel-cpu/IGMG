@@ -5,6 +5,7 @@ import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Klassenraum } from '@/components/verwaltung/kurse/Klassenraum';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumLang } from '@/lib/i18n/format';
@@ -139,6 +140,7 @@ export default async function KurseVerwalten({ searchParams }: PageProps<'/[loca
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={darfBearbeiten && !leer ? anlegen : null} />
+      {papierkorb || leer ? null : <Klassenraum kurse={liste} />}
       <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {papierkorb ? <Meldung art="info">{t('papierkorbHinweis')}</Meldung> : null}
       {leer ? (
