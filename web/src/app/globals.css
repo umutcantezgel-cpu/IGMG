@@ -1673,8 +1673,8 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     ) {
     color: var(--color-tinte);
   }
-  /* Schmuck kostet nur Tinte: Himmel, Gitter und Verläufe entfallen, Fliesen mit Zahl bleiben in Farbe */
-  main :is(.himmel-raster, svg[aria-hidden='true']:has(> defs > pattern), [class*='bg-linear-to-']) {
+  /* Schmuck kostet nur Tinte: Himmel, Gitter und Verläufe entfallen; Fliesen mit Zahl und die Bordüre des Jahresblatts bleiben */
+  main :is(.himmel-raster, svg[aria-hidden='true']:has(> defs > pattern):not([data-jahresblatt] *), [class*='bg-linear-to-']) {
     display: none !important;
   }
   /* Pillen und die Zeichen der Momente (Wegpunkte, Linien) sind klein und tragen Bedeutung: in Farbe drucken */

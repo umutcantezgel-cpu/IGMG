@@ -90,7 +90,7 @@ export async function MonatsKalender({
                     data-datum={tag.datum}
                     className={cn(
                       'relative flex flex-col items-start',
-                      gross ? 'min-h-18 px-1.5 pt-2 pb-1.5 md:min-h-28 md:px-3 md:pt-3 print:min-h-17' : 'min-h-16 px-1.5 pt-1.5 pb-1',
+                      gross ? 'min-h-18 px-1.5 pt-2 pb-1.5 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
                       ramadan && (gross ? 'bg-weiss/12' : 'bg-kobalt/10 [print-color-adjust:exact]'),
                       istHeute && (gross ? 'bg-gold text-tinte' : 'bg-kobalt text-weiss'),
                     )}
@@ -174,7 +174,7 @@ export async function MonatsKalender({
       </ul>
     ) : (
       // Leere Monate bleiben im Bild still; vorgelesen und gedruckt steht der Satz da
-      <p className={cn('text-18', leise, !gross && 'sr-only print:not-sr-only')}>{t('imMonat.keine')}</p>
+      <p className={cn('text-18', leise, !gross && 'sr-only')}>{t('imMonat.keine')}</p>
     );
 
   if (gross) {
@@ -182,14 +182,11 @@ export async function MonatsKalender({
       <section
         id={id}
         aria-labelledby={`${id}-titel`}
-        className="grid scroll-mt-6 break-inside-avoid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr] print:gap-y-5"
+        className="grid scroll-mt-6 break-inside-avoid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr]"
       >
         <div className="@container flex min-w-0 flex-col gap-6">
-          <h2
-            id={`${id}-titel`}
-            className="flex flex-col text-[clamp(3rem,19cqi,6rem)] leading-[0.95] font-bold text-weiss print:flex-row print:gap-x-4 print:text-[3.5rem]"
-          >
-            <span>{monatsname}</span> <span className="zeit text-gold print:text-tinte">{jahr}</span>
+          <h2 id={`${id}-titel`} className="flex flex-col text-[clamp(3rem,19cqi,6rem)] leading-[0.95] font-bold text-weiss">
+            <span>{monatsname}</span> <span className="zeit text-gold">{jahr}</span>
           </h2>
           <div className="flex flex-col gap-2">
             {/* Hidschri-Monate als Schriftbild; dieselben Namen stehen darunter lesbar */}
@@ -197,7 +194,7 @@ export async function MonatsKalender({
               lang="ar"
               dir="rtl"
               aria-hidden="true"
-              className="flex flex-wrap justify-end gap-x-6 font-kufi text-[clamp(2.25rem,13cqi,4.25rem)] leading-normal print:text-36"
+              className="flex flex-wrap justify-end gap-x-6 font-kufi text-[clamp(2.25rem,13cqi,4.25rem)] leading-normal"
             >
               {raster.hijriMonate.map((h) => (
                 <span key={h.ab}>{ARABISCH.format(datumVon(h.ab))}</span>
@@ -212,11 +209,7 @@ export async function MonatsKalender({
     );
   }
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titel`}
-      className="row-span-3 grid scroll-mt-6 break-inside-avoid grid-rows-subgrid gap-y-5 print:mb-8 print:block"
-    >
+    <section id={id} aria-labelledby={`${id}-titel`} className="row-span-3 grid scroll-mt-6 break-inside-avoid grid-rows-subgrid gap-y-5">
       <header className="flex flex-col gap-1 border-t-4 border-tinte pt-4">
         <h2 id={`${id}-titel`} className="text-36 leading-tight font-bold">
           {monatsname} <span className="zeit font-medium text-tinte-3">{jahr}</span>
@@ -237,7 +230,7 @@ export async function KalenderJahr({ jahr }: { jahr: string }) {
   const t = await getTranslations('kalender');
   const [von, bis] = [`${jahr}-01-01`, `${jahr}-12-31`].map((d) => hijriDatum(d).jahr);
   return (
-    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-6 text-tinte md:p-8 print:hidden">
+    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-6 text-tinte md:p-8">
       <Gitter
         art="acht"
         winkel={67.5}
