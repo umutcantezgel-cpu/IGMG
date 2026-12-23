@@ -115,3 +115,254 @@
     transform: translateY(-0.5rem) rotate(-2deg);
   }
 }
+
+/*
+ * Karteischrank auf /igmg (Welle 16): „Mehr bei der IGMG“ als Schrank mit Laden wie in einer Bibliothek. Gesims und Rahmen in Zypresse,
+ * die Laden aus Holz mit Papierschild und Messinggriff. Eine offene Lade kommt nach vorn: Ihr Kasten gleitet unter dem Schild hervor,
+ * die Blende mit dem Griff voran, darin stehen die Verweise als Karteikarten.
+ */
+.igmg-schrankraum {
+  /* Nussbaum: aus Gold tief, mit etwas Bolus erwärmt */
+  --holz: color-mix(in oklab, color-mix(in oklab, var(--color-gold-tief), var(--color-koralle) 24%), var(--color-gold) 10%);
+  --holz-dunkel: color-mix(in oklab, var(--holz), black 46%);
+  --stollen: 0.625rem;
+  padding: var(--spacing-abschnitt) 0.75rem 0;
+  /* Boden, auf dem der Schrank steht */
+  --boden: color-mix(in oklab, var(--licht-hauch), var(--color-salbei) 42%);
+  background: linear-gradient(0deg, var(--boden) 3.5rem, var(--licht-hauch) 0);
+  @media (width >= 48rem) {
+    --stollen: 1.25rem;
+    padding-inline: 2rem;
+    background: linear-gradient(0deg, var(--boden) 5rem, var(--licht-hauch) 0);
+  }
+}
+.igmg-schrank {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--stollen);
+  max-inline-size: calc(var(--container-inhalt) - 4rem);
+  margin-inline: auto;
+  padding: 0 var(--stollen);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent var(--stollen) calc(100% - var(--stollen)), rgb(0 0 0 / 0.4))
+    var(--color-zypresse);
+}
+.igmg-schrank-gesims {
+  margin-inline: calc(-1 * var(--stollen) - 0.375rem);
+  padding: 1.5rem calc(var(--stollen) + 1rem) 1.25rem;
+  border-block: 0.375rem solid var(--color-gold);
+  border-block-end-width: 0.1875rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(var(--color-zypresse), var(--color-gruen-950));
+  color: var(--color-weiss);
+  font-size: var(--text-display-2);
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    margin-inline: calc(-1 * var(--stollen) - 1rem);
+    padding-block: 2rem 1.75rem;
+    font-size: calc(var(--text-display-2) * 1.2);
+  }
+}
+.igmg-schrank-sockel {
+  block-size: 1.5rem;
+  margin-inline: calc(-1 * var(--stollen) - 0.375rem);
+  border-block-start: 0.1875rem solid var(--color-gold);
+  background: var(--color-gruen-950);
+  @media (width >= 48rem) {
+    block-size: 2.5rem;
+    margin-inline: calc(-1 * var(--stollen) - 1rem);
+  }
+}
+
+.igmg-lade {
+  position: relative;
+}
+.igmg-lade-front {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 5.25rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  list-style: none;
+  outline-color: var(--color-weiss);
+  outline-offset: -0.375rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.16) 0.125rem, transparent 0), linear-gradient(0deg, rgb(0 0 0 / 0.3) 0.25rem, transparent 0),
+    repeating-linear-gradient(
+      178.6deg,
+      transparent 0 0.6875rem,
+      rgb(0 0 0 / 0.07) 0 0.75rem,
+      transparent 0 1.1875rem,
+      rgb(0 0 0 / 0.05) 0 1.25rem
+    ),
+    var(--holz);
+  box-shadow: 0 0 0 0.125rem rgb(0 0 0 / 0.34);
+  &::-webkit-details-marker {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    min-block-size: 7rem;
+    padding: 1rem 2rem 1rem 1.5rem;
+  }
+}
+/* Papierschild im Messingrahmen */
+.igmg-lade-schild {
+  justify-self: start;
+  padding: 0.5rem 0.875rem;
+  border: 0.1875rem solid var(--color-gold);
+  border-radius: var(--radius-sm);
+  background: var(--color-lampe);
+  color: var(--tag-tinte, var(--color-tinte));
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+  box-shadow: 0 0.125rem 0 rgb(0 0 0 / 0.3);
+  @media (width >= 48rem) {
+    padding: 0.625rem 1.5rem;
+    font-size: var(--text-30);
+  }
+}
+/* Muschelgriff: oben Messing, darunter der Schatten, in den die Finger greifen */
+.igmg-griff {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 1.625rem;
+  border-radius: 1.75rem 1.75rem 0.25rem 0.25rem;
+  background: linear-gradient(var(--color-lampe), var(--color-gold) 26%, var(--color-gold) 76%, rgb(0 0 0 / 0.55) 0);
+  box-shadow: 0 0.1875rem 0 rgb(0 0 0 / 0.28);
+  @media (width >= 48rem) {
+    inline-size: 5.5rem;
+    block-size: 2.25rem;
+    border-radius: 2.75rem 2.75rem 0.25rem 0.25rem;
+  }
+}
+.igmg-lade-pfeil {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  color: var(--color-lampe);
+  justify-self: end;
+}
+.igmg-lade[open] {
+  z-index: 1;
+  & .igmg-lade-pfeil {
+    rotate: 180deg;
+  }
+  & .igmg-lade-front .igmg-griff {
+    visibility: hidden;
+  }
+}
+/* Der Kasten: ein Stück breiter als der Schrank, weil er näher steht; seine Unterkante ist die Blende mit dem Griff */
+.igmg-lade::details-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  margin-inline: calc(-1 * var(--stollen) + 0.125rem);
+}
+.igmg-lade-kasten {
+  background: var(--holz-dunkel);
+  box-shadow: 0 1rem 1.5rem -0.5rem rgb(0 0 0 / 0.5);
+}
+.igmg-lade-blende {
+  display: grid;
+  place-items: center;
+  min-block-size: 3.25rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.2) 0.125rem, transparent 0), linear-gradient(0deg, rgb(0 0 0 / 0.34) 0.25rem, transparent 0),
+    color-mix(in oklab, var(--holz), var(--color-gold) 10%);
+  @media (width >= 48rem) {
+    min-block-size: 4.25rem;
+  }
+}
+/* Karteikarten mit roter Kopflinie; am Telefon blättert man sie in der Lade zur Seite */
+.igmg-kartei {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(17.5rem, 80%);
+  gap: 0.625rem;
+  padding: 0.875rem 0.75rem 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.75rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  border: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.45), transparent 2.5rem);
+  @media (width >= 48rem) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 1rem;
+    padding: 1.75rem 1.75rem 0;
+    overflow: visible;
+    /* Vier Karten stehen zu zweit, sonst bliebe eine allein */
+    &:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  & > li {
+    padding: 1.125rem 3rem 1.25rem 1.125rem;
+    border: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    scroll-snap-align: start;
+    background:
+      linear-gradient(var(--color-koralle) 0 0) 0 0.5rem / 100% 0.125rem no-repeat,
+      var(--background-color-weiss);
+    box-shadow: 0 -0.125rem 0 rgb(0 0 0 / 0.16);
+    & svg {
+      inset-block-start: 1.75rem;
+      inset-inline-end: 1rem;
+    }
+    @media (width >= 48rem) {
+      padding: 1.5rem 3.5rem 1.75rem 1.5rem;
+      background-position:
+        0 0.75rem,
+        0 0;
+      & svg {
+        inset-block-start: 2.25rem;
+        inset-inline-end: 1.25rem;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igmg-griff {
+    transition: translate var(--dauer-geste) var(--ease-feder);
+  }
+  .igmg-lade-front:is(:hover, :focus-visible) .igmg-griff {
+    translate: 0 0.25rem;
+  }
+  .igmg-kartei > li {
+    transition: translate var(--dauer-geste) var(--ease-feder);
+    @media (width >= 48rem) {
+      &:is(:hover, :focus-within) {
+        translate: 0 -0.5rem;
+        /* Unten steckt die Karte weiter in der Lade */
+        box-shadow: 0 0.5rem 0 var(--background-color-weiss);
+      }
+    }
+  }
+  /* Ziehen dauert länger als ein Aufklapper und bleibt die ganze Zeit deckend: Holz blendet nicht ein */
+  .igmg-lade::details-content {
+    opacity: 1;
+    transition:
+      block-size var(--dauer-wechsel) var(--ease-austritt),
+      content-visibility var(--dauer-wechsel) allow-discrete;
+  }
+  .igmg-lade[open]::details-content {
+    overflow: clip;
+    overflow-clip-margin: 1.5rem;
+    transition:
+      block-size var(--dauer-auftritt) var(--ease-standard),
+      content-visibility var(--dauer-auftritt) allow-discrete;
+  }
+}

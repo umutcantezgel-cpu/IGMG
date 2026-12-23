@@ -178,6 +178,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-strecke',
       'haus-reise',
       'haus-fern',
+      'haus-ebene',
       'haus-arkade',
       'haus-abriss',
       'haus-auf',
@@ -225,6 +226,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'verwaltung.css': ['modul-kommt', 'dialog-oeffnet'],
     'woche.css': ['kachel-waechst'],
     'ziegel.css': ['ziegel-setzt'],
+    'wissen.css': ['aufschlag-blaettert', 'nische-kommt', 'nische-geht'],
     'vorstand.css': ['amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
   };
 

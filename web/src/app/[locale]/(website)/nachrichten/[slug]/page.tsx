@@ -182,7 +182,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
       <div className="siraze-rahmen">
         <span aria-hidden className="siraze print:hidden" />
         <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
-          <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
+          <article className="beitragstext">
             {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
             {kurzEroeffnet ? (
               <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
@@ -190,7 +190,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
               <ErsterAbsatz absatz={erster} lang={inhaltLang} />
             ) : null}
             {rumpf ? (
-              <RichText doc={rumpf} lang={inhaltLang} className="gap-6 text-pretty" bilder={n.textBilder} sprache={sprache} />
+              <RichText doc={rumpf} lang={inhaltLang} bilder={n.textBilder} sprache={sprache} />
             ) : inhalt ? null : (
               // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
               <div className="flex flex-col items-start gap-4">

@@ -19,20 +19,9 @@ export function ThemaFliese({ slug, ausschnitt = 220, className }: { slug: strin
   );
 }
 
-/** Dasselbe Bild als große Fläche: Kopf der Themenseite, Weg zum nächsten Thema */
-export function ThemaBild({
-  slug,
-  beschriftung,
-  className,
-  kopf,
-}: {
-  slug: string;
-  beschriftung: string;
-  className?: string;
-  /** Kopf der Themenseite */
-  kopf?: boolean;
-}) {
+/** Dasselbe Bild als große Fläche: Weg zum nächsten Thema */
+export function ThemaBild({ slug, beschriftung, className }: { slug: string; beschriftung: string; className?: string }) {
   const ding = dingFuerThema(slug);
-  if (ding) return <Dingbild name={ding} className={className} kopf={kopf} />;
+  if (ding) return <Dingbild name={ding} className={className} />;
   return <Bildplatzhalter beschriftung={beschriftung} kennung={`wissen-${slug}`} className={className} />;
 }

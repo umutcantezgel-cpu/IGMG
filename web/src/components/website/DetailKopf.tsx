@@ -50,9 +50,10 @@ export function DetailKopf({
         oben ? 'lg:[--bild:--spacing(100)] lg:[--deckt:--spacing(26)]' : 'lg:[--bild:--spacing(104)] lg:[--deckt:--spacing(20)]',
       )}
     >
+      {/* Unter 64rem führt schon die Kopfzeile zurück zur Liste: Der Rückweg steht nur am Großbild */}
       {oben ? (
-        <div className="bg-licht-1 px-4 py-2 text-licht-text md:px-8 lg:absolute lg:inset-x-0 lg:top-0 lg:-z-10 lg:h-(--bild) lg:bg-linear-to-b lg:from-licht-1 lg:to-licht-2 lg:px-0 lg:py-6">
-          <div className="mx-auto flex max-w-(--container-inhalt) lg:px-8">{oben}</div>
+        <div className="absolute inset-x-0 top-0 -z-10 h-(--bild) bg-linear-to-b from-licht-1 to-licht-2 py-6 text-licht-text max-lg:hidden">
+          <div className="mx-auto flex max-w-(--container-inhalt) px-8">{oben}</div>
         </div>
       ) : null}
       <div

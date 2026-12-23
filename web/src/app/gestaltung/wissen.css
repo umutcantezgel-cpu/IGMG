@@ -1,1 +1,673 @@
-/* Themenseiten „Islamisches Wissen“ (ADR 0055, Welle 16) */
+/*
+ * Themenseiten „Islamisches Wissen“ (ADR 0055, Welle 16): Der Kopf ist die Wand mit den Nischen aller Themen. Man steht vor einer, sie
+ * ist groß und erleuchtet; die Nachbarn stehen im Halbdunkel und sind die Wege zum vorigen und nächsten Thema.
+ *
+ * Maß der Wand ist die Breite der mittleren Nische (`--b`). `--k` zählt die Plätze von der Mitte aus, `--lage` ist ihr Abstand in
+ * Nischenbreiten, `--mass` ihre Größe. Alle stehen auf demselben Brett (`--hoehe`).
+ */
+.nischenwand {
+  --wandfarbe: var(--color-zypresse);
+  --b: clamp(13rem, min(56vw, 34svh), 24rem);
+  --oben: 1.5rem;
+  --brett: 0.875rem;
+  --hoehe: calc(var(--oben) + 1.25 * var(--b));
+  --schritt: calc(0.94 * var(--b));
+  --rand: 1rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: calc(var(--hoehe) + var(--brett)) repeat(4, auto);
+  overflow: clip;
+  padding: 0 var(--rand) 2.5rem;
+  background: linear-gradient(var(--wandfarbe) 0 var(--hoehe), var(--color-gruen-950) 0);
+  color: var(--color-weiss);
+  @media (width >= 48rem) {
+    --rand: 2rem;
+  }
+  @media (width >= 64rem) {
+    --b: clamp(14rem, min(26vw, 42svh), 36rem);
+    --oben: clamp(1.5rem, 5svh, 3.5rem);
+    --brett: 1.125rem;
+    --schritt: calc(1.08 * var(--b));
+    grid-template-columns: minmax(0, 1fr) calc(1.24 * var(--b)) minmax(0, 1fr);
+    grid-template-rows: calc(var(--hoehe) + var(--brett)) repeat(3, auto);
+    padding-block-end: 3.5rem;
+  }
+}
+/* Die Wand ist gefliest; das Muster steht links und rechts einen Schritt über, damit es beim Wechsel mitlaufen kann */
+.nischenwand-muster {
+  --lauf: calc(1.5 * var(--schritt));
+  position: absolute;
+  z-index: -3;
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--lauf));
+  inline-size: calc(100% + 2 * var(--lauf));
+  block-size: var(--hoehe);
+  color: var(--color-salbei);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.nischenwand-anlauf {
+  visibility: hidden;
+  inset-inline-start: calc(var(--k) * var(--schritt) - var(--lauf));
+}
+/* Licht aus der mittleren Nische; zu den Seiten hin wird der Gang dunkel */
+.nischenwand-licht {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  block-size: var(--hoehe);
+  background:
+    radial-gradient(
+      circle at 50% calc(100% - 0.6 * var(--b)),
+      color-mix(in oklab, var(--color-lampe) 40%, transparent) 0.3em,
+      color-mix(in oklab, var(--color-lampe) 14%, transparent) calc(0.72 * var(--b)),
+      transparent calc(1.15 * var(--b))
+    ),
+    linear-gradient(
+      90deg,
+      var(--color-gruen-950),
+      transparent calc(50% - 0.6 * var(--b)) calc(50% + 0.6 * var(--b)),
+      var(--color-gruen-950)
+    );
+}
+.nischenwand-brett {
+  position: absolute;
+  z-index: -1;
+  inset: var(--hoehe) 0 auto;
+  block-size: var(--brett);
+  background:
+    radial-gradient(calc(1.1 * var(--b)) 100% at 50% 0, color-mix(in oklab, var(--color-lampe) 60%, transparent), transparent) 0 0 / 100%
+      0.3125rem no-repeat,
+    linear-gradient(var(--color-gold) 0.3125rem, color-mix(in oklab, var(--color-gruen-950), black 34%) 0);
+}
+
+/* Themen ohne eigenen Inhalt: Die Themenwand schließt gleich an und bekommt eine eigene Farbe */
+.nischenwand + .themenwand.bg-gruen-950 {
+  --wandfarbe: var(--color-zypresse);
+  background: var(--wandfarbe);
+}
+
+/* Ein Platz an der Wand */
+.nischenplatz {
+  --seite: 0;
+  --mass: 1;
+  --lage: 0;
+  --dunkel: 0;
+  position: absolute;
+  inset-block-end: calc(100% - var(--hoehe));
+  inset-inline-start: calc(50% + var(--seite) * var(--lage) * var(--b));
+  inline-size: calc(var(--mass) * var(--b));
+  translate: -50%;
+  transform-origin: 50% 100%;
+  &[data-k='1'] {
+    --seite: var(--k);
+    --mass: 0.62;
+    --lage: 0.94;
+    --dunkel: 0.36;
+  }
+  &[data-k='2'] {
+    --seite: calc(var(--k) / 2);
+    --mass: 0.5;
+    --lage: 1.62;
+    --dunkel: 0.6;
+  }
+  &[data-k='3'] {
+    --seite: calc(var(--k) / 3);
+    --mass: 0.5;
+    --lage: 2.3;
+  }
+  &[data-k='4'] {
+    --seite: calc(var(--k) / 4);
+    --mass: 0.5;
+    --lage: 2.98;
+  }
+  @media (width >= 64rem) {
+    &[data-k='1'] {
+      --lage: 1.08;
+    }
+    &[data-k='2'] {
+      --lage: 1.86;
+    }
+    &[data-k='3'] {
+      --lage: 2.58;
+    }
+    &[data-k='4'] {
+      --lage: 3.3;
+    }
+  }
+}
+.nischenplatz-leer {
+  aspect-ratio: 4 / 5;
+  /* Leere Bögen bleiben auch am dunklen Ende des Gangs zu ahnen */
+  background: linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.2));
+}
+.nischenplatz-laibung {
+  position: relative;
+  display: block;
+  padding: 0.3125rem 0.3125rem 0;
+  background: color-mix(in oklab, var(--wandfarbe), var(--color-minze) 30%);
+  .nischenplatz[data-k='0'] & {
+    padding: 0.5rem 0.5rem 0;
+    background: linear-gradient(var(--color-lampe), var(--color-gold) 30%);
+  }
+  .nischenplatz[data-k='0'] & .dingnische-licht {
+    opacity: 0.85;
+  }
+  /* Halbdunkel: liegt mit in der Bogenform und geht unter dem Zeiger zurück */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--color-gruen-950);
+    opacity: var(--dunkel);
+  }
+}
+
+/* Schilder der Nachbarn auf der Stirn des Bretts, genau unter ihren Nischen */
+.nischenwand-wege {
+  grid-area: 2 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: 1rem;
+  pointer-events: none;
+}
+.nischenweg {
+  grid-row: 1;
+  display: flex;
+  min-block-size: 3rem;
+  color: var(--color-weiss);
+  text-decoration: none;
+  outline-color: var(--color-weiss);
+  outline-offset: -0.125rem;
+  pointer-events: auto;
+  &:hover {
+    color: var(--color-weiss);
+  }
+  &[data-k='-1'] {
+    grid-column: 1;
+  }
+  &[data-k='1'] {
+    grid-column: -2;
+    text-align: end;
+  }
+}
+.nischenweg-schild {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.125rem;
+  padding-block: 0.875rem 0.5rem;
+  .nischenweg[data-k='1'] & {
+    align-items: end;
+  }
+}
+.nischenweg-richtung {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-minze);
+  font-size: var(--text-16);
+  .nischenweg[data-k='1'] & {
+    flex-direction: row-reverse;
+  }
+}
+.nischenweg-name {
+  font-family: var(--font-display);
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  .nischenweg:is(:hover, :focus-visible) & {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.2em;
+  }
+}
+.nischenweg:is(:hover, :focus-visible) {
+  & .nischenplatz-laibung {
+    background: var(--color-gold);
+    &::after {
+      opacity: 0;
+    }
+  }
+  & .dingnische-licht {
+    opacity: 0.7;
+  }
+}
+@media (width >= 64rem) {
+  .nischenweg-schild {
+    align-items: center;
+    padding-block-start: 1.125rem;
+    text-align: center;
+    .nischenweg[data-k='1'] & {
+      align-items: center;
+    }
+  }
+  /* Breiter als die Nische, damit lange Namen in zwei Zeilen passen; die Mitte bleibt unter der Nische */
+  .nischenweg {
+    inline-size: calc(0.92 * var(--b));
+    &[data-k='-1'] {
+      justify-self: end;
+    }
+  }
+  .nischenweg-name:not(.nischenweg-lang) {
+    font-size: var(--text-24);
+  }
+  /* „Entwurf“ hängt wie an der Themenwand als Schild im Bogen */
+  .nischenweg [data-wissen-entwurf-marke] {
+    position: absolute;
+    inset-block-start: calc(var(--hoehe) - 0.585 * var(--b));
+    inset-inline-start: calc(50% + var(--k) * 1.08 * var(--b));
+    translate: -50%;
+    padding: 0.125rem 0.625rem;
+    white-space: nowrap;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: calc(-0.13 * var(--b)) 100%;
+      inset-inline-start: calc(50% - 1px);
+      inline-size: 2px;
+      background: var(--color-gold);
+    }
+  }
+}
+@media (width < 64rem) {
+  .nischenweg-lang {
+    font-size: var(--text-18);
+  }
+}
+
+/* Die Inschrift: Name des Themas unter seiner Nische */
+.nischenwand-text {
+  grid-area: 3 / 1 / span 3 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  text-align: center;
+  @media (width >= 64rem) {
+    grid-row: 2 / span 3;
+  }
+}
+.nischenwand-kennung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  align-self: start;
+  min-block-size: 2.75rem;
+  padding-block-start: 1rem;
+  font-size: var(--text-18);
+  font-weight: 700;
+  @media (width >= 64rem) {
+    padding-block-start: 1.125rem;
+  }
+}
+.nischenwand-titel {
+  max-inline-size: 62rem;
+  margin-block-start: 0.5rem;
+  font-size: var(--text-display-1);
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  &.nischenwand-lang {
+    font-size: var(--text-display-2);
+  }
+}
+.nischenwand-kurz {
+  max-inline-size: 46rem;
+  margin-block-start: 1.25rem;
+  color: var(--color-minze);
+  font-size: var(--text-20);
+  line-height: 1.5;
+  text-wrap: pretty;
+  @media (width < 48rem) {
+    text-align: start;
+  }
+  @media (width >= 64rem) {
+    font-size: var(--text-24);
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nischenplatz {
+    transition: scale var(--dauer-geste) var(--ease-feder);
+  }
+  .nischenplatz-laibung::after {
+    transition: opacity var(--dauer-geste) var(--ease-standard);
+  }
+  .nischenweg:is(:hover, :focus-visible) .nischenplatz {
+    scale: 1.04;
+  }
+  /* Beim Ankommen geht in der Mitte das Licht an */
+  .nischenplatz[data-k='0'] .dingnische-licht {
+    animation: einblenden var(--dauer-moment) var(--ease-standard) backwards;
+  }
+}
+
+/*
+ * Der erste Artikel als aufgeschlagenes Buch: links Titel und Weg hinein, rechts die Lesezeit, je Minute eine Zeile. Am Telefon eine
+ * einzelne Seite mit ihrem Rücken links.
+ */
+.aufschlag {
+  --papier: var(--background-color-weiss);
+  position: relative;
+  display: grid;
+  margin-block: 1.25rem 2.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--color-gruen-950) 0.75rem, var(--color-gold) 0 0.875rem, var(--color-zypresse) 0);
+  color: var(--text-color-tinte, var(--color-tinte));
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 1.5rem 4rem;
+    padding: 0.875rem;
+    background: linear-gradient(
+      90deg,
+      var(--color-zypresse) calc(50% - 1.5rem),
+      var(--color-gruen-950) 50%,
+      var(--color-zypresse) calc(50% + 1.5rem)
+    );
+    perspective: 130rem;
+  }
+}
+.aufschlag-seite {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: start;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  background: var(--papier);
+  @media (width >= 48rem) {
+    padding: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    min-block-size: 25rem;
+    padding: 3.5rem 3.5rem 3rem;
+    border-radius: 0.25rem 0 0 0.25rem;
+    /* Falz: Zur Mitte hin wölbt sich die Seite weg */
+    background: linear-gradient(270deg, color-mix(in oklab, var(--papier), var(--color-gruen-950) 22%), var(--papier) 3.5rem);
+  }
+}
+.aufschlag-titel {
+  font-family: var(--font-feder);
+  font-size: var(--text-display-2);
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  @media (width >= 64rem) {
+    font-size: calc(var(--text-display-2) * 1.2);
+  }
+}
+.aufschlag-rechts {
+  gap: 1.5rem;
+  @media (width < 64rem) {
+    order: -1;
+    flex-direction: row;
+    align-items: end;
+    padding-block-end: 0;
+  }
+  @media (width >= 64rem) {
+    padding-inline-start: 5rem;
+    border-radius: 0 0.25rem 0.25rem 0;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--papier), var(--color-gruen-950) 26%), var(--papier) 4.5rem);
+  }
+}
+.aufschlag-zeit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-color-gruen-700);
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  font-weight: 700;
+}
+/* Der Text folgt noch: Der Satz steht auf der sonst leeren, linierten Seite */
+.aufschlag-folgt {
+  max-inline-size: 18ch;
+  color: var(--text-color-gruen-700);
+  font-family: var(--font-feder);
+  font-size: var(--text-24);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.aufschlag-rechts[data-leer] {
+  @media (width < 64rem) {
+    order: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 0 1.5rem;
+  }
+}
+/* Zeilen des Satzspiegels, der letzte Absatz läuft aus */
+.aufschlag-zeilen {
+  display: grid;
+  align-self: stretch;
+  flex: 1;
+  align-content: end;
+  gap: 0.375rem;
+  & > i {
+    block-size: 0.1875rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--text-color-gruen-700) 34%, transparent);
+    transform-origin: 0 50%;
+    &:last-child {
+      inline-size: 58%;
+    }
+  }
+  @media (width >= 64rem) {
+    align-content: start;
+    gap: 1rem;
+    & > i {
+      block-size: 0.5rem;
+      &:nth-child(5n + 4) {
+        inline-size: 82%;
+      }
+      &:last-child {
+        inline-size: 46%;
+      }
+    }
+  }
+}
+.aufschlag-anfang {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--color-tinte-2);
+  font-size: var(--text-16);
+  line-height: 1.5;
+  @media (width >= 64rem) {
+    -webkit-line-clamp: 7;
+    font-size: var(--text-20);
+    line-height: 1.6;
+  }
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
+    .aufschlag {
+      view-timeline: --aufschlag block;
+    }
+    .aufschlag-rechts {
+      animation: aufschlag-blaettert linear both;
+      animation-timeline: --aufschlag;
+      animation-range: entry 15% entry 95%;
+    }
+  }
+}
+@keyframes aufschlag-blaettert {
+  from {
+    transform: rotateY(-78deg);
+  }
+}
+
+/*
+ * Zum Nachbarn: Die Wand wandert (gemeinsame Elemente wie Karte → Detail, `SeitenUebergang` setzt `morph`). Jede Nische trägt den Namen
+ * ihres Themas, darum gleitet sie von ihrem alten an ihren neuen Platz; was neu an den Rand kommt, kommt von dort herein. Das Muster
+ * startet an der Stelle, die der angeklickte Verweis vorgibt (`nischenwand-anlauf`), einen Schritt weiter: So läuft die ganze Wand in
+ * dieselbe Richtung. Auf der alten Seite trägt deshalb nur der Verweis diesen Namen.
+ */
+html[data-uebergang='morph'] {
+  & .nischenwand {
+    view-transition-name: nischenwand;
+    view-transition-class: wand;
+  }
+  & .nischenwand:not(:has([style*='nische-muster'])) .nischenwand-muster:not(.nischenwand-anlauf) {
+    view-transition-name: nische-muster;
+    view-transition-class: wand;
+  }
+  & .nischenwand-text {
+    view-transition-name: nischen-text;
+    view-transition-class: text;
+  }
+  & .nischenweg-schild {
+    view-transition-name: nischen-schild-vor;
+    view-transition-class: text;
+  }
+  & .nischenweg[data-k='1'] .nischenweg-schild {
+    view-transition-name: nischen-schild-nach;
+  }
+  & .nischenplatz:not(.nischenplatz-leer) {
+    view-transition-name: var(--nische);
+    view-transition-class: nische;
+  }
+  & .nischenweg[data-k='1'] .nischenplatz {
+    view-transition-class: nische nische-rechts;
+  }
+  & .nischenweg[data-k='-1'] .nischenplatz {
+    view-transition-class: nische nische-links;
+  }
+}
+::view-transition-group(.wand),
+::view-transition-group(.nische) {
+  animation-duration: var(--dauer-auftritt);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-group(.wand) {
+  z-index: 0;
+}
+::view-transition-group(.nische) {
+  z-index: 1;
+}
+::view-transition-group(nischenwand) {
+  overflow: clip;
+}
+/* Erst wenn die neue Wand steht, geht die alte: Bis dahin bleibt sie zu sehen */
+::view-transition-old(.wand):not(:only-child) {
+  display: none;
+}
+::view-transition-new(.wand) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Von der Übersicht her gibt es keine alte Wand: Sie dämmert herauf, während die gewählte Nische an ihren Platz wächst */
+::view-transition-new(nischenwand):only-child {
+  animation: einblenden var(--dauer-geste) var(--ease-standard) both;
+}
+::view-transition-new(nischenwand) {
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+::view-transition-new(.nische-rechts):only-child {
+  --woher: 40vw;
+  animation: nische-kommt var(--dauer-auftritt) var(--ease-standard) both;
+}
+::view-transition-new(.nische-links):only-child {
+  --woher: -40vw;
+  animation: nische-kommt var(--dauer-auftritt) var(--ease-standard) both;
+}
+::view-transition-old(.nische-rechts):only-child {
+  --woher: 40vw;
+  animation: nische-geht var(--dauer-auftritt) var(--ease-standard) both;
+}
+::view-transition-old(.nische-links):only-child {
+  --woher: -40vw;
+  animation: nische-geht var(--dauer-auftritt) var(--ease-standard) both;
+}
+@keyframes nische-kommt {
+  from {
+    translate: var(--woher) 0;
+  }
+}
+@keyframes nische-geht {
+  to {
+    translate: var(--woher) 0;
+  }
+}
+
+/*
+ * Beitrag in den Nachrichten: der erste Satz groß in der Feder, darunter eine ruhige Spalte, am Großbild unter ihm eingerückt.
+ * Zwischenüberschriften beginnen mit der Fuge, Zitate treten in der Feder nach links heraus, ein Stern schließt den Text.
+ */
+.beitragstext {
+  --einzug: 0rem;
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 2rem;
+  font-size: var(--text-20);
+  line-height: var(--leading-einleitung);
+  @media (width >= 80rem) {
+    --einzug: 6rem;
+    gap: 3rem;
+  }
+  & > .leitsatz {
+    font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem);
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+  & > .fliesstext:not(:first-child) {
+    margin-inline-start: var(--einzug);
+  }
+  & > .fliesstext:last-child::after {
+    content: '';
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block-start: 1rem;
+    background: var(--color-gold);
+    clip-path: var(--achtstern);
+  }
+  & .fliesstext {
+    gap: 1.5rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+    hanging-punctuation: first last;
+  }
+  & h2 {
+    margin-block-start: 2.5rem;
+    &::before {
+      content: '';
+      display: block;
+      inline-size: 6rem;
+      block-size: 0.25rem;
+      margin-block-end: 1rem;
+      background: currentColor;
+    }
+  }
+  & h3 {
+    margin-block-start: 1rem;
+  }
+  & blockquote {
+    margin-block: 1.5rem;
+    margin-inline-start: calc(-1 * var(--einzug));
+    padding-block: 2rem;
+    color: var(--text-color-gruen-950);
+    font: 600 clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) / 1.3 var(--font-feder);
+  }
+}

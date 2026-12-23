@@ -2,17 +2,15 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { DetailKopf } from '@/components/website/DetailKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
-import { ThemaBild } from '@/components/website/wissen/ThemaFliese';
 import { ThemaNavigation } from '@/components/website/wissen/ThemaNavigation';
 import { ThemaText } from '@/components/website/wissen/ThemaText';
 import { ThemaWeiter } from '@/components/website/wissen/ThemaWeiter';
 import { EntwurfHinweis } from '@/components/website/wissen/EntwurfHinweis';
-import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
+import { Nischenwand } from '@/components/website/wissen/Nischenwand';
 import { WissenInhalte } from '@/components/website/wissen/WissenInhalte';
 import type { WissenTexte } from '@/components/website/wissen/typen';
 import type { Locale } from '@/i18n/routing';
@@ -50,8 +48,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/islamisc
  * in der Adresse. Themen, Artikel und Videos kommen aus der Wissens-Query (A11); Experten gelten für alle Themen.
  * URL-Daten nur innerhalb von Suspense lesen (MUSTER 1). Ein Thema „zur Prüfung“ (Schalter `website_wissen_vorschau`,
  * ADR 0047) trägt im Kopf die Marke „Entwurf“ und oben im Inhalt den Hinweis „Entwurf zur Prüfung – noch nicht vom Imam
- * geprüft“; es ist `noindex` und steht nicht in der Sitemap. Aufbau (ADR 0055): Text mit mitlaufender Kapitelleiste, Artikel und
- * Videos des Themas, voriges und nächstes Thema, alle Themen auf Tiefgrün.
+ * geprüft“; es ist `noindex` und steht nicht in der Sitemap. Aufbau (ADR 0055): die Wand mit der Nische des Themas und den Nachbarn,
+ * Text mit mitlaufender Kapitelleiste, Artikel und Videos des Themas, alle Themen auf Tiefgrün.
  */
 export default function IslamischesWissenThemaSeite({ params }: PageProps<'/[locale]/islamisches-wissen/[thema]'>) {
   return (
@@ -79,10 +77,8 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
   const marke = (entwurf: boolean) => (entwurf ? t('entwurf.marke') : undefined);
   const aktuell = { schluessel: thema.slug, label: titel, marke: marke(thema.entwurf) };
   const themenAnzeige = themen.map((th) => ({ schluessel: th.slug, label: textMitSprache(th.titel, sprache), marke: marke(th.entwurf) }));
-  // Vorheriges und nächstes Thema in derselben Reihenfolge wie die Übersicht; am Anfang und Ende fehlt eine Seite.
   const reihe = themenAnzeige.findIndex((th) => th.schluessel === thema.slug);
-  const vorher = reihe > 0 ? themenAnzeige[reihe - 1] : null;
-  const naechster = reihe >= 0 && reihe < themenAnzeige.length - 1 ? themenAnzeige[reihe + 1] : null;
+  const naechster = reihe < 0 ? undefined : themenAnzeige[reihe + 1];
 
   // Artikel und Videos dieses Themas, Experten für alle Themen – ohne Platzhalter der Gemeinde (`wissenAnzeige`)
   const anzeige = wissenAnzeige(inhalt, sprache, {
@@ -132,24 +128,13 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       sprachZiel={{ pathname: '/islamisches-wissen/[thema]', params: { thema: thema.slug } }}
       pfad={[{ label: tk('wissen'), ziel: '/islamisches-wissen' }, { label: titel.text }]}
     >
-      {/* Der Kopf trägt das Bild des Themas aus der Themenwand */}
-      <DetailKopf
-        bild={<ThemaBild kopf slug={thema.slug} beschriftung={titel.text} className="size-full" />}
-        kennung={
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
-            {t('eyebrow')}
-            {aktuell.marke ? <EntwurfMarke text={aktuell.marke} /> : null}
-          </p>
-        }
-        titel={titel.text}
-        titelLang={titel.lang}
-        kinder={
-          untertitel?.text ? (
-            <p lang={untertitel.lang} className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2 md:text-24 md:leading-snug">
-              {untertitel.text}
-            </p>
-          ) : null
-        }
+      {/* Der Kopf ist die Themenwand: Man steht vor der Nische dieses Themas, die Nachbarn sind die Wege weiter */}
+      <Nischenwand
+        themen={themenAnzeige}
+        aktuell={aktuell}
+        kennung={t('eyebrow')}
+        untertitel={untertitel}
+        texte={{ vorher: tw('vorher'), naechster: tw('naechster'), weitere: tw('weitereThemen') }}
       />
       {thema.entwurf ? (
         <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">
@@ -159,24 +144,24 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       {einfuehrung ? (
         <ThemaText doc={einfuehrung} lang={einfuehrungSprache !== sprache ? 'de' : undefined} titel={tw('einfuehrung')} />
       ) : null}
-      <div
-        className={`mx-auto max-w-(--container-inhalt) px-4 md:px-8 ${einfuehrung ? 'flex flex-col gap-abschnitt py-abschnitt' : 'grid gap-x-16 gap-y-14 py-abschnitt-klein lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]'}`}
-      >
-        {/* Ohne Artikel, Videos und Experten zum Thema gibt es nichts zu durchsuchen: Der Erklärtext trägt die Seite */}
-        {artikel.length || videos.length || experten.length ? (
-          <WissenInhalte
-            sprache={SPRACH_KENNUNG[sprache]}
-            texte={texte}
-            themen={[aktuell]}
-            artikel={artikel}
-            videos={videos}
-            experten={experten}
-            start={artikel.length ? 'artikel' : videos.length ? 'videos' : 'experten'}
-          />
-        ) : null}
-        {/* Kurze Themen ohne Erklärtext: Das nächste Thema steht daneben statt darunter */}
-        <ThemaWeiter vorher={vorher} naechster={naechster} spalte={!einfuehrung} />
-      </div>
+      {/* Ohne Artikel, Videos und Experten zum Thema gibt es nichts zu durchsuchen: Wand oder Erklärtext tragen die Seite */}
+      {artikel.length || videos.length || experten.length ? (
+        <div className="bg-licht-hauch">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8 md:py-abschnitt">
+            <WissenInhalte
+              sprache={SPRACH_KENNUNG[sprache]}
+              texte={texte}
+              themen={[aktuell]}
+              artikel={artikel}
+              videos={videos}
+              experten={experten}
+              start={artikel.length ? 'artikel' : videos.length ? 'videos' : 'experten'}
+            />
+          </div>
+        </div>
+      ) : null}
+      {/* Nach einem langen Text führt das nächste Thema weiter, ohne zur Wand zurückzurollen */}
+      {einfuehrung && naechster ? <ThemaWeiter naechster={naechster} text={tw('naechster')} /> : null}
       <ThemaNavigation titel={texte.themenTitel} uebersicht={t('breadcrumb')} themen={themenAnzeige} aktuell={aktuell} />
     </Seitenrahmen>
   );

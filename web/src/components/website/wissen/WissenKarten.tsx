@@ -1,7 +1,7 @@
 import { ArrowRight, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
-import { ZEILE, ZEILEN_KNOPF } from './stil';
+import { VOLL, ZEILE, ZEILEN_KNOPF } from './stil';
 import type { Anzeige, ArtikelAnzeige, ExpertenAnzeige, VideoAnzeige, WissenTexte } from './typen';
 
 /**
@@ -51,18 +51,85 @@ export function ArtikelKarte({
             {thema.text}
           </span>
           {a.autor ? <span lang={a.autor.lang}>{a.autor.text}</span> : null}
-          <span>{a.lesezeit}</span>
+          {a.text ? <span>{a.lesezeit}</span> : null}
           {a.datum ? <span>{a.datum}</span> : null}
+          {a.text ? null : <span>{texte.artikelBeispiel}</span>}
         </Angaben>
       </div>
-      <button
-        type="button"
-        aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
-        onClick={(e) => onOeffnen(e.currentTarget)}
-        className={ZEILEN_KNOPF}
-      >
-        <ArrowRight aria-hidden className="size-6" />
-      </button>
+      {a.text ? (
+        <button
+          type="button"
+          aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
+          onClick={(e) => onOeffnen(e.currentTarget)}
+          className={ZEILEN_KNOPF}
+        >
+          <ArrowRight aria-hidden className="size-6" />
+        </button>
+      ) : null}
+    </article>
+  );
+}
+
+/**
+ * Aufmacher der Themenseite (ADR 0055, Welle 16): der erste Artikel als aufgeschlagenes Buch. Links Titel und Weg hinein, rechts die
+ * Lesezeit und der Anfang des Texts. Beim Heranrollen schlägt sich die Seite auf.
+ */
+export function ArtikelAufmacher({
+  artikel: a,
+  texte,
+  onOeffnen,
+}: {
+  artikel: ArtikelAnzeige;
+  texte: WissenTexte;
+  onOeffnen: (ausloesend: HTMLElement) => void;
+}) {
+  const minuten = Number.parseInt(a.lesezeit, 10) || 0;
+  return (
+    <article className="aufschlag group">
+      <div className="aufschlag-seite">
+        <h3 lang={a.titel.lang} className="aufschlag-titel">
+          {a.titel.text}
+        </h3>
+        {a.autor || a.datum ? (
+          <Angaben>
+            {a.autor ? <span lang={a.autor.lang}>{a.autor.text}</span> : null}
+            {a.datum ? <span>{a.datum}</span> : null}
+          </Angaben>
+        ) : null}
+        {a.text ? (
+          <button
+            type="button"
+            aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
+            onClick={(e) => onOeffnen(e.currentTarget)}
+            className={klassen(VOLL, 'mt-auto after:absolute after:inset-0 max-md:w-full max-md:justify-center')}
+          >
+            {texte.weiterlesen}
+            <ArrowRight aria-hidden className="size-6" />
+          </button>
+        ) : null}
+      </div>
+      {a.text ? (
+        <div className="aufschlag-seite aufschlag-rechts">
+          {a.lesezeit ? (
+            <p className="aufschlag-zeit">
+              {minuten ? <span className="zeit text-ziffer leading-none!">{minuten}</span> : null} {a.lesezeit.replace(/^\d+\s*/u, '')}
+            </p>
+          ) : null}
+          <p lang={a.text.lang} className="aufschlag-anfang">
+            {a.text.text}
+          </p>
+        </div>
+      ) : (
+        // Noch kein Text: leere, linierte Seite mit dem Satz darauf, kein Knopf ins Leere und keine Lesezeit
+        <div className="aufschlag-seite aufschlag-rechts" data-leer="">
+          <p className="aufschlag-folgt">{texte.artikelBeispiel}</p>
+          <span aria-hidden className="aufschlag-zeilen">
+            {Array.from({ length: 7 }, (_, k) => (
+              <i key={k} />
+            ))}
+          </span>
+        </div>
+      )}
     </article>
   );
 }

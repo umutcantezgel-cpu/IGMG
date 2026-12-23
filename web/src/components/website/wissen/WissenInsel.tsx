@@ -79,8 +79,9 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
           mitSuche
           kopf={
             gewaehlt ? (
-              <div className="themenwahl">
-                {gewaehlt.fliese}
+              // Auf dem Weg zur Themenseite wächst die Nische an ihren Platz in der Wand (`Nischenwand`, wissen.css)
+              <div className="themenwahl" data-morph-karte="nische">
+                <span data-morph={gewaehlt.schluessel}>{gewaehlt.fliese}</span>
                 <div className="flex min-w-0 flex-col items-start gap-3 md:gap-4">
                   <p role="status" className="text-20">
                     {texte.gefiltertNach}{' '}

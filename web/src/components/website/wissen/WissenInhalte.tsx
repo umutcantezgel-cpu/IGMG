@@ -5,7 +5,7 @@ import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode
 import { klassen } from '@/lib/klassen';
 import { LeereWand } from '../LeereWand';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
-import { ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
+import { ArtikelAufmacher, ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
 import {
   type Anzeige,
   type ArtikelAnzeige,
@@ -83,8 +83,15 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     ? gefArtikel.filter((a) => a.thema === artikelOffen.thema && a.schluessel !== artikelOffen.schluessel).slice(0, 2)
     : [];
 
-  // Ohne Experten (solange ihre Namen Platzhalter der Gemeinde sind) entfällt der Reiter samt Feld
-  const reiterListe = experten.length ? REITER : REITER.filter((r) => r !== 'experten');
+  // Ohne Experten (solange ihre Namen Platzhalter der Gemeinde sind) entfällt der Reiter samt Feld; auf der Themenseite jeder leere.
+  // Bleibt dort nur einer, steht sein Feld ohne Reiter da.
+  // Zu Experten gehört der Reiter „Artikel“, weil ihr Dialog dorthin führt.
+  const reiterListe = REITER.filter((r) =>
+    r === 'experten' ? experten.length : mitSuche || (r === 'videos' ? videos.length : artikel.length || experten.length),
+  );
+  const nurEiner = reiterListe.length < 2;
+  // Auf der Übersicht steht die Themenwand mit ihrer Überschrift darüber, auf der Themenseite gleich der Seitentitel
+  const Ebene = mitSuche ? 'h3' : 'h2';
   const reiterText: Record<Reiter, string> = {
     artikel: texte.reiterArtikel,
     videos: texte.reiterVideos,
@@ -100,8 +107,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
   const feld = (r: Reiter) => ({
     id: `${id}-feld-${r}`,
-    role: 'tabpanel',
-    'aria-labelledby': `${id}-reiter-${r}`,
+    ...(nurEiner ? {} : { role: 'tabpanel', 'aria-labelledby': `${id}-reiter-${r}` }),
     hidden: reiter !== r,
     className: reiter === r && seite ? 'reiterfeld' : undefined,
     style: { '--seite': seite || 1 } as CSSProperties,
@@ -190,60 +196,63 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
       </div>
 
       <div className="-mx-1 flex min-w-0 flex-col overflow-x-clip px-1">
-        <div className="relative">
-          <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
-          <div
-            role="tablist"
-            aria-label={texte.reiterGruppe}
-            className="relative -mx-1 flex max-w-full scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 md:gap-x-10"
-          >
-            {reiterListe.map((r, i) => {
-              const ist = reiter === r;
-              const Icon = REITER_ICON[r];
-              return (
-                <button
-                  key={r}
-                  ref={(el) => {
-                    reiterKnoepfe.current[r] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`${id}-reiter-${r}`}
-                  aria-selected={ist}
-                  aria-controls={`${id}-feld-${r}`}
-                  tabIndex={ist ? 0 : -1}
-                  onClick={() => zeige(r)}
-                  onKeyDown={(e) => reiterTaste(e, i)}
-                  className={klassen(
-                    'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer items-center gap-2.5 font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
-                    ist ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
-                  )}
-                >
-                  <Icon aria-hidden className="size-6" />
-                  {reiterText[r]}
-                </button>
-              );
-            })}
-            <span aria-hidden className="reiter-strich" />
-            <span aria-hidden className="reiter-stern" />
+        {nurEiner ? null : (
+          <div className="relative">
+            <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
+            <div
+              role="tablist"
+              aria-label={texte.reiterGruppe}
+              className="relative -mx-1 flex max-w-full scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 md:gap-x-10"
+            >
+              {reiterListe.map((r, i) => {
+                const ist = reiter === r;
+                const Icon = REITER_ICON[r];
+                return (
+                  <button
+                    key={r}
+                    ref={(el) => {
+                      reiterKnoepfe.current[r] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`${id}-reiter-${r}`}
+                    aria-selected={ist}
+                    aria-controls={`${id}-feld-${r}`}
+                    tabIndex={ist ? 0 : -1}
+                    onClick={() => zeige(r)}
+                    onKeyDown={(e) => reiterTaste(e, i)}
+                    className={klassen(
+                      'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer items-center gap-2.5 font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
+                      ist ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
+                    )}
+                  >
+                    <Icon aria-hidden className="size-6" />
+                    {reiterText[r]}
+                  </button>
+                );
+              })}
+              <span aria-hidden className="reiter-strich" />
+              <span aria-hidden className="reiter-stern" />
+            </div>
           </div>
-        </div>
+        )}
 
         <div {...feld('artikel')}>
-          <h3 className="pt-4 text-18 font-bold text-tinte-2 md:pt-6 md:text-20">{texte.artikelTitel}</h3>
+          <Ebene className={klassen('text-18 font-bold text-tinte-2 md:text-20', !nurEiner && 'pt-4 md:pt-6')}>{texte.artikelTitel}</Ebene>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
-            {gefArtikel.map((a, i) => (
-              <li key={a.schluessel}>
-                <ArtikelKarte
-                  artikel={a}
-                  thema={themaVon(a.thema)}
-                  texte={texte}
-                  gross={i === 0}
-                  onOeffnen={(ausloesend) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend)}
-                />
-              </li>
-            ))}
+            {gefArtikel.map((a, i) => {
+              const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
+              return (
+                <li key={a.schluessel}>
+                  {!mitSuche && i === 0 ? (
+                    <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
+                  ) : (
+                    <ArtikelKarte artikel={a} thema={themaVon(a.thema)} texte={texte} gross={i === 0} onOeffnen={auf} />
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -265,7 +274,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         {experten.length ? (
           <div {...feld('experten')}>
             <div className="flex flex-wrap items-center gap-3 pt-6">
-              <h3 className="text-20 font-bold text-tinte-2">{texte.expertenTitel}</h3>
+              <Ebene className="text-20 font-bold text-tinte-2">{texte.expertenTitel}</Ebene>
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-warnung-toenung px-3 py-1 text-16 font-bold text-warnung">
                 <Info aria-hidden className="size-4" />
                 {texte.expertenBadge}
