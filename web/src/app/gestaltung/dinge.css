@@ -27,7 +27,11 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, rgb(0 0 0 / 0.26), transparent 13%), linear-gradient(rgb(0 0 0 / 0.28), transparent 42%);
+    /* Die Laibung auf der Seite der Sonne liegt im Schatten (`--sonne-r`, negativ = links) */
+    background:
+      linear-gradient(to right, rgb(0 0 0 / calc(var(--sonne-r, -0.5) * -0.52)), transparent 13%),
+      linear-gradient(to left, rgb(0 0 0 / calc(var(--sonne-r, -0.5) * 0.52)), transparent 13%),
+      linear-gradient(rgb(0 0 0 / 0.28), transparent 42%);
   }
 }
 .dingnische-licht {
@@ -42,7 +46,7 @@
   inline-size: 80%;
   overflow: visible;
   /* Schlagschatten auf der Rückwand */
-  filter: drop-shadow(0.3125rem 0.1875rem 0 rgb(0 0 0 / 0.2));
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -0.625rem) 0.1875rem 0 rgb(0 0 0 / 0.2));
 }
 
 /* Themenwand */

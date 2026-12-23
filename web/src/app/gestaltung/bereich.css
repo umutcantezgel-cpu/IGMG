@@ -321,12 +321,15 @@
   justify-items: center;
   overflow: clip;
   aspect-ratio: 4 / 5;
-  /* Tiefe: oben und links liegt die Laibung im Schatten */
+  /* Tiefe: oben und auf der Seite der Sonne liegt die Laibung im Schatten (`--sonne-r`) */
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, rgb(0 0 0 / 0.28), transparent 14%), linear-gradient(rgb(0 0 0 / 0.3), transparent 46%);
+    background:
+      linear-gradient(to right, rgb(0 0 0 / calc(var(--sonne-r, -0.5) * -0.56)), transparent 14%),
+      linear-gradient(to left, rgb(0 0 0 / calc(var(--sonne-r, -0.5) * 0.56)), transparent 14%),
+      linear-gradient(rgb(0 0 0 / 0.3), transparent 46%);
   }
 }
 .nische-licht {
@@ -340,7 +343,7 @@
   z-index: 1;
   inline-size: 74%;
   overflow: visible;
-  filter: drop-shadow(0.375rem 0.25rem 0 rgb(0 0 0 / 0.2));
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -0.75rem) 0.25rem 0 rgb(0 0 0 / 0.2));
 }
 .nische-brett {
   position: relative;
@@ -747,7 +750,7 @@
   }
   @media (width < 48rem) {
     & > .nische-ding {
-      filter: drop-shadow(0.1875rem 0.125rem 0 rgb(0 0 0 / 0.2));
+      filter: drop-shadow(calc(var(--sonne-r, -0.5) * -0.375rem) 0.125rem 0 rgb(0 0 0 / 0.2));
     }
   }
 }
