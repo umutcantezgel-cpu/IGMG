@@ -1,6 +1,7 @@
+import { globSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { kontenSicherAus, nichtGefundenZiel } from '@/lib/konto/ohne-konten';
+import { kontenSicherAus, kontoPfadBekannt, nichtGefundenZiel } from '@/lib/konto/ohne-konten';
 import { cspOeffentlich } from '@/lib/sicherheit/header';
 import proxy from '@/proxy';
 
@@ -96,5 +97,28 @@ describe('Proxy: Konto-Seiten ohne Konten', () => {
     ohneDatenbank();
     expect(proxy(anfrage('/gebetszeiten')).headers.get('x-middleware-rewrite')).toBe('https://igmg.test/de/gebetszeiten');
     expect(proxy(anfrage('/verwaltung')).headers.get('x-middleware-rewrite')).toBe('https://igmg.test/de/verwaltung');
+  });
+});
+
+describe('kontoPfadBekannt: vertippte Adressen bekommen die 404-Seite statt eines leeren Fensters', () => {
+  it('kennt jede Seite unter (konto)', () => {
+    const seiten = globSync('**/page.tsx', { cwd: 'src/app/[locale]/(konto)' }).map(
+      (d) => `/${d.replace(/\/?page\.tsx$/, '').replace(/\[[^\]]+\]/g, 'x1')}`,
+    );
+    expect(seiten.length).toBeGreaterThan(10);
+    expect(seiten.filter((s) => !kontoPfadBekannt(s))).toEqual([]);
+  });
+
+  it('kennt die Schreibweisen aller Sprachen, erfundene nicht', () => {
+    expect(['/tr/hesabim/cocuklarim/abc', '/en/my-account/', '/de/mein-bereich'].every(kontoPfadBekannt)).toBe(true);
+    expect(['/mein-bereich/gibt-es-nicht', '/tr/hesabim/yok', '/konto'].some(kontoPfadBekannt)).toBe(false);
+  });
+
+  it('der Proxy schreibt sie auf die fertige 404-Seite um, mit deren CSP', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('DATABASE_URL', 'postgres://test.invalid/igmg');
+    const antwort = proxy(new NextRequest('http://localhost:3000/tr/hesabim/yok'));
+    expect(antwort.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/tr/_');
+    expect(antwort.headers.get('Content-Security-Policy')).toBe(cspOeffentlich());
   });
 });

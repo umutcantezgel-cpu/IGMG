@@ -17,5 +17,7 @@ export async function LichtDerZeit({ nonce }: { nonce?: string } = {}) {
     tage.findIndex((t) => t.datum >= referenz),
   );
   const licht = tage.length ? `${lichtSkript(tage.slice(ab, ab + TAGE))};` : '';
-  return <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `${licht}${nachtSkript()}` }} />;
+  return (
+    <script id="licht-der-zeit" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `${licht}${nachtSkript()}` }} />
+  );
 }

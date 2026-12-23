@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 import { echtzeitUrsprung } from './lib/echtzeit/konfig';
 import { umgebungsSchalter } from './lib/funktionen-regeln';
-import { kontenSicherAus, nichtGefundenZiel } from './lib/konto/ohne-konten';
+import { kontenSicherAus, kontoPfadBekannt, nichtGefundenZiel } from './lib/konto/ohne-konten';
 import { istOberflaeche, type Oberflaeche, STANDARD_OBERFLAECHE } from './lib/lernapp/kurse';
 import { cspLernApp, cspOeffentlich, cspVerwaltung, istKontoPfad, istLernappVerwaltung } from './lib/sicherheit/header';
 
@@ -103,7 +103,8 @@ export default function proxy(request: NextRequest) {
   // Konto-Seiten ohne Konten: echtes 404 (statt Status 200 mit Nicht-gefunden-Inhalt), öffentliche CSP wie jede 404-Seite.
   // Nur, was die Umgebung entscheidet (keine Datenbank, `FUNKTION_KONTEN=aus`); aus per Einstellung oder Standard der
   // Produktion bleibt es beim Soft-404 des Layouts (200 + noindex) – Grenze und Betriebsweg in `ohne-konten.ts`.
-  if (istKontoPfad(pathname) && kontenSicherAus()) {
+  // Ebenso Adressen, die es unter den Konto-Seiten nicht gibt.
+  if (istKontoPfad(pathname) && (kontenSicherAus() || !kontoPfadBekannt(pathname))) {
     return dynamischeKopfzeilen(NextResponse.rewrite(new URL(nichtGefundenZiel(pathname), request.url)), cspOeffentlich());
   }
 

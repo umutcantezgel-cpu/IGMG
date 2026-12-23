@@ -27,3 +27,18 @@ export function nichtGefundenZiel(pfad: string): string {
   const sprache = /^\/(tr|en)(?:\/|$)/.exec(pfad)?.[1] ?? routing.defaultLocale;
   return `/${sprache}/_`;
 }
+
+/** Alle Muster der Website in allen Sprachen als Ausdruck („/hesabim/cocuklarim/[id]“ → `[id]` steht für einen Pfadteil). */
+const MUSTER = Object.values(routing.pathnames)
+  .flatMap((m) => (typeof m === 'string' ? [m] : Object.values(m)))
+  .map((m) => new RegExp(`^${m.replace(/\[[^\]]+\]/g, '[^/]+')}$`));
+
+/**
+ * Gibt es diese Konto-Adresse (gleich in welcher Sprache geschrieben)? Unbekannte landen in der statischen Fangroute. Ihre
+ * Skripte tragen keine Nonce, die CSP der Konto-Seiten sperrte sie, und das Fenster bliebe leer: Dann antwortet der Proxy
+ * mit der fertigen 404-Seite und deren CSP.
+ */
+export function kontoPfadBekannt(pfad: string): boolean {
+  const ohneSprache = pfad.replace(/^\/(?:de|tr|en)(?=\/|$)/, '').replace(/\/$/, '') || '/';
+  return MUSTER.some((m) => m.test(ohneSprache));
+}

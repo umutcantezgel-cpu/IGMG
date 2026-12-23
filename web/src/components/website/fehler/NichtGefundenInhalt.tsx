@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/routing';
 import { Register, Registerzeile } from '../Registerzeile';
 import { Seitenrahmen } from '../Seitenrahmen';
 import { knopfBuehne } from './knopf';
+import { LichtNachholen } from './LichtNachholen';
 import { Zustandsbuehne } from './Zustandsbuehne';
 
 /**
@@ -31,6 +32,7 @@ export async function NichtGefundenInhalt() {
   ] as const;
   return (
     <Seitenrahmen bereich="keiner" seite="nicht-gefunden" sprachZiel="/" pfad={[{ label: t('nichtGefunden.titel') }]}>
+      <LichtNachholen />
       <Zustandsbuehne kennung={t('nichtGefunden.kennung')} titel={t('nichtGefunden.titel')} text={t('nichtGefunden.text')} luecke>
         <Link href="/" className={knopfBuehne}>
           {t('aktion.startseite')}
