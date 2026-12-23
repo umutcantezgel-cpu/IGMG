@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, ZurueckLink } from '@/components/mein-bereich/Bausteine';
+import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
@@ -93,7 +93,6 @@ export default async function ModerationSeite({
       // Ein kurzes Zwischenglied: Brotkrumen stehen auf dem Telefon in einer Zeile, nur das Endglied kürzt sich
       zwischen={[{ label: t('meta.gruppe'), ziel: { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } }]}
     >
-      <ZurueckLink ziel={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } }} text={tm('zurueck')} />
       {ok ? <Meldung art="erfolg">{tm(`ok.${ok}`)}</Meldung> : null}
       {fehler ? <Meldung art="fehler">{tm(`fehler.${fehler}`)}</Meldung> : null}
       <div className="flex max-w-text flex-col gap-2 text-pretty text-tinte-2">

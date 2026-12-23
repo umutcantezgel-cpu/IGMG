@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { LeerHinweis, ZurueckLink } from '@/components/mein-bereich/Bausteine';
+import { LeerHinweis } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { FortschrittErfassen, type FortschrittTexte } from '@/components/unterricht/FortschrittErfassen';
 import { HifzEintragen, type HifzTexte } from '@/components/unterricht/HifzEintragen';
@@ -106,7 +106,6 @@ export default async function FortschrittSeite({
       // Ein kurzes Zwischenglied: Brotkrumen stehen auf dem Telefon in einer Zeile, nur das Endglied kürzt sich
       zwischen={[{ label: t('meta.gruppe'), ziel: { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } }]}
     >
-      <ZurueckLink ziel={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } }} text={tf('zurueck')} />
 
       <nav aria-label={tf('kursartLabel')} className="relative -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <ul className="flex gap-2 pb-1">

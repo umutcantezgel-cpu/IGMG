@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
-import { LeerHinweis, ZurueckLink } from '@/components/mein-bereich/Bausteine';
+import { LeerHinweis } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { AnwesenheitErfassen, type AnwesenheitsTexte } from '@/components/unterricht/AnwesenheitErfassen';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -81,7 +81,6 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
       // Ein kurzes Zwischenglied: Brotkrumen stehen auf dem Telefon in einer Zeile, nur das Endglied kürzt sich
       zwischen={[{ label: t('meta.gruppe'), ziel: { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } }]}
     >
-      <ZurueckLink ziel={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } }} text={t('anwesenheit.zurueck')} />
       {termin.ausgefallen ? <Meldung art="info">{t('anwesenheit.ausgefallen')}</Meldung> : null}
       {liste.zeilen.length ? (
         <AnwesenheitErfassen

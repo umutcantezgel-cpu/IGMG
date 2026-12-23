@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { LeereFliesen } from '@/components/website/LeereWand';
 import { Zustandsgrafik, type Zustand } from '@/components/website/Zustandsgrafik';
-import type { Ziel } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 /**
@@ -15,14 +14,6 @@ export const KNOPF_SEKUNDAER =
 export const KNOPF_LEISE =
   'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-gruen-800 druck';
 export const FELD = 'min-h-12 w-full rounded-md border-2 border-rand bg-weiss px-3 text-18';
-
-/**
- * Rückweg im Inhalt – leer, seit der Bereichskopf ihn auf jeder Seite trägt (`MeinBereichRahmen`, letzter Eintrag in `zwischen`):
- * „Zurück“ steht nur einmal. Neue Seiten brauchen ihn nicht.
- */
-export function ZurueckLink(_: { ziel: Ziel; text: string }): null {
-  return null;
-}
 
 /** Ruhiger Leerzustand (K-008): ungebrannte Fliesen (wie `LeereWand` der Website) und Text; ohne Rahmen, wenn er in einem Abschnitt steht. */
 export function LeerHinweis({
