@@ -8,6 +8,7 @@ import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -76,12 +77,17 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
   );
 
   const titel = (z: SeitenZeile) => (
-    <span className="flex flex-col gap-1">
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span>{z.titel}</span>
-        {z.istBeispiel ? <span className={cn(PILLE, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
+    <span className="flex items-center gap-3">
+      <span aria-hidden className="relative block size-14 shrink-0 overflow-clip">
+        <Fliese kennung={`seite-${z.slugDe}`} ausschnitt={220} className="absolute inset-0 size-full" />
       </span>
-      <span className="text-16 font-normal text-tinte-2">/{z.slugDe}</span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{z.titel}</span>
+          {z.istBeispiel ? <span className={cn(PILLE, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
+        </span>
+        <span className="text-16 font-normal wrap-anywhere text-tinte-2">/{z.slugDe}</span>
+      </span>
     </span>
   );
 

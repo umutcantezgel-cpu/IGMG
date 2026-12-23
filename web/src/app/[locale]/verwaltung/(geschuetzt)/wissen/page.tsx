@@ -9,6 +9,7 @@ import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
 import { datumLang } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -80,9 +81,12 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
     </span>
   );
   const titel = (z: WissenListenZeile) => (
-    <span className="flex flex-col gap-1">
-      <span>{z.titel}</span>
-      <span className="text-16 font-normal text-tinte-2">/islamisches-wissen/{z.slug}</span>
+    <span className="flex items-center gap-3">
+      <ThemaFliese slug={z.slug} ausschnitt={220} className="size-14" />
+      <span className="flex min-w-0 flex-col">
+        <span>{z.titel}</span>
+        <span className="text-16 font-normal wrap-anywhere text-tinte-2">/islamisches-wissen/{z.slug}</span>
+      </span>
     </span>
   );
   const aktionen = (z: WissenListenZeile) =>
