@@ -331,3 +331,25 @@
     rotate: -14deg;
   }
 }
+
+/* Mondjahr (Kalender): Der große Mond leuchtet, jede Monatszeile zieht beim Rollen auf wie der Mond am Himmel */
+.mond-schein {
+  filter: drop-shadow(0 0 3rem rgb(255 241 201 / 0.28));
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .mondmonat svg {
+      animation: mond-zieht linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+  }
+}
+@keyframes mond-zieht {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% 0);
+  }
+}

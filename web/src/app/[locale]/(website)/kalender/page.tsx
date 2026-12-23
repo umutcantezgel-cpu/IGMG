@@ -6,6 +6,7 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahresblatt } from '@/components/website/kalender/Jahresblatt';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
+import { Mondjahr } from '@/components/website/kalender/Mondjahr';
 import { datumVon, KalenderJahr, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
 import { Takvim } from '@/components/website/kalender/takvim/Takvim';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -44,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
  * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, dann das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
  * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
- * Datum (`heuteBerlin`). Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
+ * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
  * Kalender (Plan Marktstart P7).
  */
@@ -265,7 +266,9 @@ export default async function KalenderSeite() {
               </Fragment>
             ))}
           </div>
-
+        </div>
+        <Mondjahr heute={heute.datum} />
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
           <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-2">
             {regelmaessig.length ? (
               <section aria-labelledby="kalender-regelmaessig" className="flex flex-col gap-4 border-t-2 border-tinte pt-6">
