@@ -24,3 +24,17 @@ test('Korankurse: alle drei Klassentüren stehen offen, jeder Verweis ist zu gre
   // `trial` prüft wie ein Klick, ob etwas darüberliegt, und bleibt auf der Seite
   for (const weg of await wege.all()) await weg.click({ trial: true });
 });
+
+for (const [liste, pfad] of [
+  ['/veranstaltungen', 'veranstaltungen'],
+  ['/nachrichten', 'nachrichten'],
+  ['/organisationen', 'organisationen'],
+  ['/elifbe', 'elifbe/lektion'],
+] as const)
+  test(`${liste}: die Einzelseite steht auch ohne JavaScript da`, async ({ page }) => {
+    await page.goto(liste);
+    const ziel = await page.locator(`main a[href^="/${pfad}/"]`).first().getAttribute('href');
+    await page.goto(ziel!);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('[hidden][id^="S:"]')).toHaveCount(0);
+  });
