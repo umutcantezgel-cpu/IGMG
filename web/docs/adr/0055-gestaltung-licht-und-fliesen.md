@@ -287,3 +287,10 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   leuchtet golden, die Mitte nennt die Jahre, ein Stern wandert durch sie. Jede Zeile trägt eine `view-timeline` auf der Fenstermitte, das Rad liest
   sie über `timeline-scope`. Die Drehungen liegen je Amtszeit ineinander, damit kein Skript und keine erzeugten Keyframes nötig sind.
 - Unter 64rem bleiben die Medaillons. Ohne Rollzeitachsen und bei reduzierter Bewegung steht das Rad auf der laufenden Amtszeit.
+
+### Bauinschrift im Ziegelverband (Welle 16, `/projekte`)
+
+- Das Jahr der Fertigstellung steht als Mauer quer über die Seite: rohe Ziegel als Läufer, die Ziffern aus glasierten Köpfen (Bannâ'î, Iran und
+  Zentralasien). Jede Lage ist eine eigene Ebene und setzt sich beim Rollen von unten auf. Die Ziegel sind Verläufe, nur die Schrift ist
+  Markup (`projekte/Ziegelwand.tsx`, `ziegel.css`); das Raster kommt aus der Lichtschrift. Nachts ist die Mauer dunkel, die Schrift golden.
+- Nur mit eingetragenem Jahr. Das Jahr steht zusätzlich als Text.

@@ -1,0 +1,89 @@
+/*
+ * Ziegelwand (/projekte): Jede Lage ist eine Ebene. Rohe Läufer und das Rautennetz aus glasierten Köpfen sind Hintergründe,
+ * nur die Schrift liegt als Fläche darauf. Alle Maße in Köpfen (`--z`), gezählt ab der Mitte der Wand.
+ */
+.ziegelwand {
+  --z: min(100vw / 48, 1.5rem);
+  --fuge: max(1px, var(--z) * 0.075);
+  --moertel: color-mix(in oklab, var(--color-lampe) 55%, var(--color-weiss));
+  --roh: color-mix(in oklab, var(--color-gold) 58%, var(--color-lampe));
+  --glasur: var(--color-zypresse);
+  --schrift: var(--color-gruen-950);
+  --dunkel: var(--color-gold-tief);
+  position: relative;
+  overflow: clip;
+  background: var(--color-gruen-950);
+  @media (width >= 112rem) {
+    --z: 2.25rem;
+  }
+}
+.ziegel-lage {
+  --stoss: linear-gradient(90deg, var(--moertel) var(--fuge), transparent var(--fuge));
+  --kopf: linear-gradient(
+    90deg,
+    transparent calc(50% - var(--z) / 2 + var(--fuge)),
+    var(--glasur) calc(50% - var(--z) / 2 + var(--fuge)) calc(50% + var(--z) / 2),
+    var(--moertel) calc(50% + var(--z) / 2) calc(50% + var(--z) / 2 + var(--fuge)),
+    transparent calc(50% + var(--z) / 2 + var(--fuge))
+  );
+  --dunkler: linear-gradient(90deg, color-mix(in oklab, var(--dunkel) 17%, transparent) calc(var(--z) * 2), transparent calc(var(--z) * 2));
+  position: relative;
+  block-size: calc(var(--z) * 0.9);
+  background:
+    linear-gradient(var(--moertel), var(--moertel)) top / 100% var(--fuge) no-repeat,
+    var(--kopf) calc(50% + (var(--r) - 10.5) * var(--z)) / calc(var(--z) * 18) 100% repeat-x,
+    var(--kopf) calc(50% - (var(--r) - 10.5) * var(--z)) / calc(var(--z) * 18) 100% repeat-x,
+    var(--stoss) calc(50% + (var(--p) + 1) * var(--z)) / calc(var(--z) * 2) 100% repeat-x,
+    var(--dunkler) calc(50% + (var(--p) + var(--r) * 6) * var(--z)) / calc(var(--z) * 14) 100% repeat-x,
+    var(--dunkler) calc(50% + (var(--p) - var(--r) * 4) * var(--z)) / calc(var(--z) * 22) 100% repeat-x,
+    var(--roh);
+}
+/* Um die Schrift ruhiges Mauerwerk ohne Rauten */
+.ziegel-ruhe,
+.ziegel-glasur {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% + var(--x) * var(--z));
+  inline-size: calc(var(--n) * var(--z));
+}
+.ziegel-ruhe {
+  background:
+    linear-gradient(var(--moertel), var(--moertel)) top / 100% var(--fuge) no-repeat,
+    var(--stoss) calc(50% + (var(--p) + 1) * var(--z)) / calc(var(--z) * 2) 100% repeat-x,
+    var(--dunkler) calc(50% + (var(--p) + var(--r) * 6) * var(--z)) / calc(var(--z) * 14) 100% repeat-x,
+    var(--roh);
+}
+.ziegel-glasur {
+  --naht: color-mix(in oklab, var(--color-minze) 34%, var(--schrift));
+  background:
+    linear-gradient(var(--naht), var(--naht)) top / 100% var(--fuge) no-repeat,
+    linear-gradient(90deg, var(--naht) var(--fuge), transparent var(--fuge)) left / var(--z) 100% repeat-x,
+    linear-gradient(transparent 20%, color-mix(in oklab, var(--color-minze) 45%, transparent) 20% 32%, transparent 32%),
+    var(--schrift);
+}
+/* Nachts bleibt die Mauer dunkel, und die Schrift fängt das Licht */
+html[data-nacht] .ziegelwand {
+  --moertel: color-mix(in oklab, var(--nachtgruen) 80%, var(--color-gruen-800));
+  --roh: color-mix(in oklab, var(--nachtgruen) 42%, var(--color-gruen-800));
+  --glasur: var(--color-salbei);
+  --schrift: var(--color-gold);
+  --dunkel: var(--color-salbei);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .ziegelwand {
+      view-timeline: --mauer block;
+    }
+    .ziegel-lage {
+      animation: ziegel-setzt var(--ease-eintritt) both;
+      animation-timeline: --mauer;
+      animation-range: cover calc(12% + var(--r) * 1.5%) cover calc(21% + var(--r) * 1.5%);
+    }
+  }
+}
+@keyframes ziegel-setzt {
+  from {
+    opacity: 0;
+    translate: calc(var(--s) * 2.5rem) -1.25rem;
+  }
+}
