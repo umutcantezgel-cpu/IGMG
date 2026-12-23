@@ -63,7 +63,7 @@ export async function OrgTermine({
               </div>
               <span
                 aria-hidden
-                className="flex size-12 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:rotate-45 max-md:hidden"
+                className="flex size-12 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:rotate-45 max-md:hidden"
               >
                 <ArrowUpRight className="size-5" />
               </span>

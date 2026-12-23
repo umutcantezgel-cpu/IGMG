@@ -16,7 +16,7 @@ const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
 const REIHEN = [
   { n: 8, y: 372, glasur: 'salbei' },
   { n: 7, y: 334, glasur: 'weiss' },
-  { n: 6, y: 296, glasur: 'kobalt' },
+  { n: 6, y: 296, glasur: 'gruen-700' },
   { n: 5, y: 256, glasur: 'minze' },
   { n: 4, y: 214, glasur: 'gold' },
   { n: 3, y: 168, glasur: 'zypresse' },

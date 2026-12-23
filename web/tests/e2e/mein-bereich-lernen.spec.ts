@@ -206,6 +206,8 @@ test('Eltern: Kind fehlt melden → erscheint als abgemeldet; fremde Kinder und 
 
   const fehlen = page.getByRole('region', { name: d.detail.fehlenTitel });
   // EK-1: die nächsten Termine als Radiogruppe (deutsches Datum vom Server, kein natives Datumsfeld mehr)
+  // Das Formular liegt hinter der Taste „{name} fehlt am {tag}“
+  await fehlen.locator('summary').click();
   const termine = fehlen.getByRole('group', { name: d.detail.fehlen.datum });
   await expect(fehlen.locator('input[type=date]')).toHaveCount(0);
   const kurz = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });

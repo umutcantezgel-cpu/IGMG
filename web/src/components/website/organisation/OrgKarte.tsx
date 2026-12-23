@@ -66,7 +66,7 @@ export function OrgKarte({
         ) : (
           <ArrowRight
             aria-hidden
-            className="mt-auto size-9 self-start stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3 md:size-12"
+            className="mt-auto size-9 self-start stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-3 md:size-12"
           />
         )}
       </div>

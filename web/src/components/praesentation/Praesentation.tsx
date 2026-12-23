@@ -790,13 +790,13 @@ function Startbild({
                 </span>
                 <span
                   className={cn(
-                    'inline-flex size-24 shrink-0 items-center justify-center transition-transform duration-(--dauer-geste) ease-eintritt sternform motion-safe:group-hover:rotate-45',
+                    'inline-flex size-24 shrink-0 items-center justify-center transition-transform duration-(--dauer-geste) ease-feder sternform motion-safe:group-hover:rotate-45',
                     PLATTE[spr].stern,
                   )}
                 >
                   <Play
                     aria-hidden
-                    className="size-9 translate-x-0.5 fill-current transition-transform duration-(--dauer-geste) ease-eintritt motion-safe:group-hover:-rotate-45"
+                    className="size-9 translate-x-0.5 fill-current transition-transform duration-(--dauer-geste) ease-feder motion-safe:group-hover:-rotate-45"
                   />
                   <span className="sr-only">{texte.starten}</span>
                 </span>

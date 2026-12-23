@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { expect as erwarte, type Page } from '@playwright/test';
 import { langesDatum, novemberSamstage } from './hilfen/datum';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach } from './hilfen/leiste';
 
 /**
  * Öffentliche Seite neu laden, bis die Erwartung erfüllt ist (höchstens 12 s): Eine Änderung ist sofort sichtbar;
@@ -34,10 +35,7 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
   const titel = `Testtermin ${randomBytes(3).toString('hex')}`;
   const [erster, ausfall, dritter] = novemberSamstage();
 
-  await page
-    .getByRole('navigation', { name: 'Dashboard-Bereiche' })
-    .getByRole('link', { name: /Veranstaltungen/ })
-    .click();
+  await (await bereichImFach(page, 'Website', /Veranstaltungen/)).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Veranstaltungen verwalten' })).toBeVisible();
   await page.getByRole('link', { name: 'Neue Veranstaltung' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Neue Veranstaltung' })).toBeVisible();

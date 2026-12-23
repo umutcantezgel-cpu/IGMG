@@ -381,7 +381,7 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
                     <svg
                       viewBox="-24 -24 48 48"
                       aria-hidden="true"
-                      className="size-14 stroke-current text-tinte transition-transform duration-(--dauer-geste) ease-eintritt group-has-checked:text-gold motion-safe:group-hover:rotate-[22.5deg]"
+                      className="size-14 stroke-current text-tinte transition-transform duration-(--dauer-geste) ease-feder group-has-checked:text-gold motion-safe:group-hover:rotate-[22.5deg]"
                     >
                       <path d={RASTERSTERN[r]} fill="none" strokeWidth={2.5} strokeLinejoin="round" />
                       <path d={RASTERSTERN[r]} transform="scale(0.45)" fill="currentColor" stroke="none" />

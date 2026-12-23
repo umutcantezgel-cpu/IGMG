@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EINTRITT } from '@/lib/gebetszeiten/bogen';
+import { eintritt } from '@/lib/gebetszeiten/bogen';
 import { MAILFARBE, MAILMASS } from '@/lib/mail/vorlagen/farben';
 import { OG_FARBEN } from '@/lib/seo/og-bild';
 
@@ -121,7 +121,11 @@ describe('Token-Spiegel für Medien ohne CSS-Variablen', () => {
     expect(m?.[1]?.toLowerCase()).toBe(wert('--color-gruen-950'));
   });
 
-  it('EINTRITT (Tagesbogen, Färbung im Takt) entspricht --ease-eintritt', () => {
-    expect(wert('--ease-eintritt')).toBe(`cubic-bezier(${EINTRITT.join(', ')})`);
+  it('eintritt() (Tagesbogen, Färbung im Takt) entspricht --ease-eintritt an jeder Stützstelle', () => {
+    const stellen = [...wert('--ease-eintritt').matchAll(/([\d.]+) (\d+)%/g)].map(
+      ([, weg, zeit]) => [Number(weg), Number(zeit) / 100] as const,
+    );
+    expect(stellen.length).toBeGreaterThan(10);
+    for (const [weg, zeit] of stellen) expect(eintritt(zeit)).toBeCloseTo(weg, 2);
   });
 });

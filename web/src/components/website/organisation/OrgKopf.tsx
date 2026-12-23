@@ -75,7 +75,7 @@ export async function OrgKopf({
               >
                 <span
                   className={cn(
-                    'absolute inset-0 block motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:-translate-y-6',
+                    'absolute inset-0 block motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:-translate-y-6',
                     TORFORM[k],
                   )}
                 >

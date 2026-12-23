@@ -116,7 +116,8 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefi
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
  * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`tor.css`).
  * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
- * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten.
+ * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten. Die alte Seite heißt dafür so lange `seite-alt`: Alte und neue
+ * Seite sind dann zwei Ebenen, und der Browser verschiebt sie nur, statt eine Maske bei jedem Bild neu zu malen.
  */
 export function SeitenUebergang() {
   const router = useRouter();
@@ -150,13 +151,16 @@ export function SeitenUebergang() {
       }
       const alt = sichtbareSeite();
       const altOben = alt?.getBoundingClientRect().top ?? 0;
+      const getrennt = !tor && !markiert.length && alt instanceof HTMLElement ? alt : null;
+      getrennt?.style.setProperty('view-transition-name', 'seite-alt');
       const uebergang = document.startViewTransition(async () => {
         router.push(ziel + url.hash);
         await warteAufSeite(ziel, alt);
-        // Der alte Schnappschuss hängt an der Lage der neuen Seite; der Versatz hält ihn dort, wo er stand (B-26)
+        // Beginn der neuen Seite im Fenster und was von der alten darüber hinausragt (B-26)
         const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
         const stil = document.documentElement.style;
-        stil.setProperty('--seite-versatz', `${Math.round(altOben - neuOben)}px`);
+        stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
+        stil.setProperty('--seite-ueber', `${Math.max(0, Math.round(neuOben - altOben))}px`);
         if (tor) setzeTor(stil, tor, link.dataset.tor);
       });
       letzter = uebergang;
@@ -166,10 +170,12 @@ export function SeitenUebergang() {
           el.style.removeProperty('view-transition-name');
           el.style.removeProperty('view-transition-class');
         }
+        getrennt?.style.setProperty('view-transition-name', 'seite');
         if (letzter === uebergang) {
           delete document.documentElement.dataset.uebergang;
           delete document.documentElement.dataset.richtung;
-          document.documentElement.style.removeProperty('--seite-versatz');
+          document.documentElement.style.removeProperty('--seite-oben');
+          document.documentElement.style.removeProperty('--seite-ueber');
           letzter = null;
         }
       });

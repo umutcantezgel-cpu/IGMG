@@ -55,7 +55,7 @@ export function QuranWeiter({
                 </span>
                 <ArrowRight
                   aria-hidden
-                  className="size-9 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-2 md:size-14"
+                  className="size-9 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-2 md:size-14"
                 />
               </span>
             </span>

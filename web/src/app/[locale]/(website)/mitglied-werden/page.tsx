@@ -80,7 +80,7 @@ export default async function MitgliedWerdenSeite() {
             <p className="text-18 text-pretty text-tinte-2">{t('fragen.text')}</p>
             {nummer ? (
               <span className="flex min-h-12 items-center gap-3 text-20">
-                <Phone aria-hidden="true" className="size-6 shrink-0 text-tuerkis" />
+                <Phone aria-hidden="true" className="size-6 shrink-0 text-gruen-700" />
                 {telefon ? (
                   <a href={telefon} className={KONTAKT}>
                     {nummer}
@@ -91,14 +91,14 @@ export default async function MitgliedWerdenSeite() {
               </span>
             ) : null}
             <span className="flex min-h-12 max-w-full items-center gap-3 text-20">
-              <Mail aria-hidden="true" className="size-6 shrink-0 text-tuerkis" />
+              <Mail aria-hidden="true" className="size-6 shrink-0 text-gruen-700" />
               <a href={`mailto:${kontakt.email}`} className={KONTAKT}>
                 {kontakt.email}
               </a>
             </span>
             {t.has('fragen.zeiten') ? (
               <span className="flex items-start gap-3 text-18">
-                <Clock aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-tuerkis" />
+                <Clock aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-gruen-700" />
                 <span>{t('fragen.zeiten')}</span>
               </span>
             ) : null}

@@ -1,10 +1,14 @@
 /*
  * Torweg auf der Startseite (`start/Buehne.tsx`, ADR 0055 Welle 13): Das Tor steht, während man rollt. Erst gehen die Flügel
- * auf, dann kommt es näher, und der Türbogen wächst über das ganze Bild: Man steht im Gebetsraum. Danach rollt die Seite weiter.
+ * auf, noch im Schwung kommt es näher, und durch den Türbogen steht man im Gebetsraum. Danach rollt die Seite weiter.
  *
- * Nur CSS (`view-timeline`). `--tor-e` ist die Einheit der Torzeichnung (480 × 760), `--tx/--ty/--tb/--th` ist der Kasten der
- * Türöffnung im stehenden Fenster (Zahlen wie `.portal-tuer` in `start.css`). Ohne `animation-timeline`, auf flachen
- * Bildschirmen und bei reduzierter Bewegung folgt der Raum als breites Bild unter dem Tor.
+ * Nur CSS (`view-timeline`), und bewegt werden nur Lage, Größe und Deckkraft: Der Browser schiebt fertige Ebenen und malt beim
+ * Rollen nichts neu. Tor und Türbogen (`.tor-fenster`) wachsen zusammen, das Bild darin wächst um genau so viel zurück; die
+ * Stützstellen rechnet `scripts/gestaltung/torweg.mjs`. Nichts hier animiert `clip-path` oder eine eigene Eigenschaft.
+ *
+ * `--tor-e` ist die Einheit der Torzeichnung (480 × 760), `--tx/--ty/--tb/--th` ist der Kasten der Türöffnung im stehenden
+ * Fenster (Zahlen wie `.portal-tuer` in `start.css`), `--ox/--oy` seine Mitte. Ohne `animation-timeline`, auf flachen Bildschirmen
+ * und bei reduzierter Bewegung folgt der Raum als breites Bild unter dem Tor.
  */
 .tor-halt {
   display: contents;
@@ -117,45 +121,73 @@
       --tb: calc(196 * var(--tor-e));
       --th: calc(276 * var(--tor-e));
     }
+    .tor-halt > :is(.portal, .tor-raum) {
+      --ox: calc(var(--tx) + var(--tb) / 2);
+      --oy: calc(var(--ty) + var(--th) / 2);
+    }
     .tor-halt > .portal {
       transform-origin: 50% 76.6%;
-      animation-name: torweg-tor;
+      animation: torweg-tor linear both;
+    }
+    .tor-halt .haustuer-fluegel {
+      transition: rotate var(--dauer-moment) var(--ease-eintritt);
+      animation: torweg-fluegel linear both;
+      &::after {
+        animation: torweg-fluegelschatten linear both;
+      }
+    }
+    /* Wer auf die Tür zeigt, dem geht sie weiter auf (`rotate` kommt zum Rollstand dazu) */
+    .portal:has(.portal-weg:is(:hover, :focus-visible)) .haustuer-fluegel {
+      rotate: y calc(var(--schwung) * 0.28);
+    }
+    .tor-halt .portal-schein {
+      animation: torweg-schein linear both;
     }
     .tor-halt > .tor-raum {
-      --ax: -0.75rem;
-      --ay: -62cqh;
-      --ab: calc(100cqw + 1.5rem);
-      --ah: 164cqh;
       position: absolute;
       inset: 0;
       z-index: 3;
       width: auto;
       height: auto;
       margin: 0;
-      animation: torweg-raum linear both;
+      background: none;
+      pointer-events: none;
     }
-    .tor-raum > .raum-band-welt {
+    .tor-halt .tor-fenster {
+      transform-origin: var(--ox) var(--oy);
+      clip-path: var(--bogen);
+      animation:
+        torweg-tor linear both,
+        torweg-da linear both;
+      /* Goldene Laibung am Bogen */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--color-gold);
+        clip-path: var(--laibung);
+      }
+    }
+    .tor-halt .raum-band-welt {
+      --px: calc(0.6167 * var(--breit));
       --mitte: calc(max(100cqw - var(--breit), min(0px, 50cqw - 0.6167 * var(--breit))));
       transform-origin: 61.67% 61%;
       animation: torweg-welt linear both;
     }
     .tor-karte {
-      animation: torweg-karte linear both;
-    }
-    /* Goldene Laibung am wachsenden Bogen */
-    .tor-raum::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--color-gold);
-      animation: torweg-laibung linear both;
+      pointer-events: auto;
+      animation:
+        torweg-karte linear both,
+        torweg-karte-da linear both;
     }
     /* Zuletzt: Die Kurzform `animation` setzt die Zeitleiste zurück */
     .torweg-text,
     .tor-halt > .portal,
-    .tor-halt > .tor-raum,
-    .tor-raum::after,
-    .tor-raum > .raum-band-welt,
+    .tor-halt .haustuer-fluegel,
+    .tor-halt .haustuer-fluegel::after,
+    .tor-halt .portal-schein,
+    .tor-halt .tor-fenster,
+    .tor-halt .raum-band-welt,
     .tor-karte {
       animation-timeline: --torweg;
       animation-range: contain calc(100% - 125svh) contain 100%;
@@ -164,76 +196,124 @@
 }
 
 @keyframes torweg-text {
-  6% {
+  4% {
     translate: 0;
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
   }
-  30%,
+  28%,
   to {
     translate: -4rem 0;
     opacity: 0;
   }
 }
-@keyframes torweg-tor {
+@keyframes torweg-fluegel {
   from {
-    --auf: 0.34;
+    transform: rotateY(calc(var(--schwung) * 0.34));
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.4, 1);
   }
-  30% {
-    --auf: 1;
-    translate: 0;
-    scale: 1;
-    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.7);
-  }
-  76%,
+  36%,
   to {
-    --auf: 1;
-    translate: calc(50cqw - var(--tx) - var(--tb) / 2);
-    scale: 3;
+    transform: rotateY(var(--schwung));
   }
 }
-/* Der Bogen der Tür als Vieleck: wächst von der Öffnung über das ganze Fenster */
-@keyframes torweg-welt {
-  from,
-  30% {
-    translate: calc(var(--tx) + var(--tb) / 2 - 0.6167 * var(--breit)) calc(var(--ty) + var(--th) / 2 - 61cqh);
-    scale: 0.55;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.6, 0.9);
+@keyframes torweg-fluegelschatten {
+  from {
+    opacity: 0.27;
   }
-  86%,
+  36%,
   to {
-    translate: var(--mitte);
-    scale: 1;
+    opacity: 0.8;
+  }
+}
+@keyframes torweg-schein {
+  from {
+    opacity: calc(var(--lichtstaerke) * 0.34);
+  }
+  36%,
+  to {
+    opacity: var(--lichtstaerke);
+  }
+}
+/* Der Raum tritt an die Stelle des Bildes hinter der Tür, während sie aufgeht */
+@keyframes torweg-da {
+  from,
+  25% {
+    opacity: 0;
+  }
+  36%,
+  to {
+    opacity: 1;
   }
 }
 @keyframes torweg-karte {
   from,
-  78% {
-    visibility: hidden;
+  80% {
     translate: 0 3rem;
     opacity: 0;
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.4, 1);
   }
-  92%,
+  94%,
   to {
-    visibility: visible;
     translate: 0;
     opacity: 1;
   }
 }
-/*
- * Der Türbogen als Vieleck, von der Öffnung über das ganze Fenster (27 Punkte auf dem Kielbogen aus `Portal.tsx`), dazu die
- * goldene Laibung als Band zwischen zwei Bögen.
- */
+/* Eigene Bewegung, damit die Karte vorher nicht im Tastaturweg liegt und die andere auf der Grafikkarte bleibt */
+@keyframes torweg-karte-da {
+  from,
+  80% {
+    visibility: hidden;
+  }
+  80.1%,
+  to {
+    visibility: visible;
+  }
+}
+/* erzeugt: scripts/gestaltung/torweg.mjs */
 /* prettier-ignore */
-@keyframes torweg-raum {
-  from, 24% { visibility: hidden; opacity: 0; clip-path: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.01037 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.03963 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th))); }
-  30% { visibility: visible; opacity: 1; clip-path: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.01037 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.03963 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th))); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.7); }
-  76%, to { visibility: visible; opacity: 1; clip-path: polygon(calc(var(--ax) + 0 * var(--ab)) calc(var(--ay) + 1 * var(--ah)), calc(var(--ax) + 0 * var(--ab)) calc(var(--ay) + 0.368 * var(--ah)), calc(var(--ax) + 0.01037 * var(--ab)) calc(var(--ay) + 0.3074 * var(--ah)), calc(var(--ax) + 0.03963 * var(--ab)) calc(var(--ay) + 0.2535 * var(--ah)), calc(var(--ax) + 0.085 * var(--ab)) calc(var(--ay) + 0.2065 * var(--ah)), calc(var(--ax) + 0.1437 * var(--ab)) calc(var(--ay) + 0.1665 * var(--ah)), calc(var(--ax) + 0.213 * var(--ab)) calc(var(--ay) + 0.1336 * var(--ah)), calc(var(--ax) + 0.29 * var(--ab)) calc(var(--ay) + 0.108 * var(--ah)), calc(var(--ax) + 0.3417 * var(--ab)) calc(var(--ay) + 0.09278 * var(--ah)), calc(var(--ax) + 0.3867 * var(--ab)) calc(var(--ay) + 0.07716 * var(--ah)), calc(var(--ax) + 0.425 * var(--ab)) calc(var(--ay) + 0.0606 * var(--ah)), calc(var(--ax) + 0.4567 * var(--ab)) calc(var(--ay) + 0.04258 * var(--ah)), calc(var(--ax) + 0.4817 * var(--ab)) calc(var(--ay) + 0.02256 * var(--ah)), calc(var(--ax) + 0.5 * var(--ab)) calc(var(--ay) + 0 * var(--ah)), calc(var(--ax) + 0.5183 * var(--ab)) calc(var(--ay) + 0.02256 * var(--ah)), calc(var(--ax) + 0.5433 * var(--ab)) calc(var(--ay) + 0.04258 * var(--ah)), calc(var(--ax) + 0.575 * var(--ab)) calc(var(--ay) + 0.0606 * var(--ah)), calc(var(--ax) + 0.6133 * var(--ab)) calc(var(--ay) + 0.07716 * var(--ah)), calc(var(--ax) + 0.6583 * var(--ab)) calc(var(--ay) + 0.09278 * var(--ah)), calc(var(--ax) + 0.71 * var(--ab)) calc(var(--ay) + 0.108 * var(--ah)), calc(var(--ax) + 0.787 * var(--ab)) calc(var(--ay) + 0.1336 * var(--ah)), calc(var(--ax) + 0.8563 * var(--ab)) calc(var(--ay) + 0.1665 * var(--ah)), calc(var(--ax) + 0.915 * var(--ab)) calc(var(--ay) + 0.2065 * var(--ah)), calc(var(--ax) + 0.9604 * var(--ab)) calc(var(--ay) + 0.2535 * var(--ah)), calc(var(--ax) + 0.9896 * var(--ab)) calc(var(--ay) + 0.3074 * var(--ah)), calc(var(--ax) + 1 * var(--ab)) calc(var(--ay) + 0.368 * var(--ah)), calc(var(--ax) + 1 * var(--ab)) calc(var(--ay) + 1 * var(--ah))); }
+.tor-fenster { --bogen: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.0104 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.0396 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th))); --laibung: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.0104 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.0396 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) + -2.6px) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) + -2.6px) calc(var(--ty) + 0.368 * var(--th) + 1.95px), calc(var(--tx) + 0.9896 * var(--tb) + -2.55px) calc(var(--ty) + 0.3074 * var(--th) + 1.97px), calc(var(--tx) + 0.9604 * var(--tb) + -2.39px) calc(var(--ty) + 0.2535 * var(--th) + 2.04px), calc(var(--tx) + 0.915 * var(--tb) + -2.16px) calc(var(--ty) + 0.2065 * var(--th) + 2.15px), calc(var(--tx) + 0.8563 * var(--tb) + -1.85px) calc(var(--ty) + 0.1665 * var(--th) + 2.29px), calc(var(--tx) + 0.787 * var(--tb) + -1.49px) calc(var(--ty) + 0.1336 * var(--th) + 2.45px), calc(var(--tx) + 0.71 * var(--tb) + -1.09px) calc(var(--ty) + 0.108 * var(--th) + 2.63px), calc(var(--tx) + 0.6583 * var(--tb) + -0.82px) calc(var(--ty) + 0.0928 * var(--th) + 2.75px), calc(var(--tx) + 0.6133 * var(--tb) + -0.59px) calc(var(--ty) + 0.0772 * var(--th) + 2.85px), calc(var(--tx) + 0.575 * var(--tb) + -0.39px) calc(var(--ty) + 0.0606 * var(--th) + 2.94px), calc(var(--tx) + 0.5433 * var(--tb) + -0.23px) calc(var(--ty) + 0.0426 * var(--th) + 3.02px), calc(var(--tx) + 0.5183 * var(--tb) + -0.1px) calc(var(--ty) + 0.0226 * var(--th) + 3.08px), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th) + 3.12px), calc(var(--tx) + 0.4817 * var(--tb) + 0.1px) calc(var(--ty) + 0.0226 * var(--th) + 3.08px), calc(var(--tx) + 0.4567 * var(--tb) + 0.23px) calc(var(--ty) + 0.0426 * var(--th) + 3.02px), calc(var(--tx) + 0.425 * var(--tb) + 0.39px) calc(var(--ty) + 0.0606 * var(--th) + 2.94px), calc(var(--tx) + 0.3867 * var(--tb) + 0.59px) calc(var(--ty) + 0.0772 * var(--th) + 2.85px), calc(var(--tx) + 0.3417 * var(--tb) + 0.82px) calc(var(--ty) + 0.0928 * var(--th) + 2.75px), calc(var(--tx) + 0.29 * var(--tb) + 1.09px) calc(var(--ty) + 0.108 * var(--th) + 2.63px), calc(var(--tx) + 0.213 * var(--tb) + 1.49px) calc(var(--ty) + 0.1336 * var(--th) + 2.45px), calc(var(--tx) + 0.1437 * var(--tb) + 1.85px) calc(var(--ty) + 0.1665 * var(--th) + 2.29px), calc(var(--tx) + 0.085 * var(--tb) + 2.16px) calc(var(--ty) + 0.2065 * var(--th) + 2.15px), calc(var(--tx) + 0.0396 * var(--tb) + 2.39px) calc(var(--ty) + 0.2535 * var(--th) + 2.04px), calc(var(--tx) + 0.0104 * var(--tb) + 2.55px) calc(var(--ty) + 0.3074 * var(--th) + 1.97px), calc(var(--tx) + 0 * var(--tb) + 2.6px) calc(var(--ty) + 0.368 * var(--th) + 1.95px), calc(var(--tx) + 0 * var(--tb) + 2.6px) calc(var(--ty) + 1 * var(--th))); }
+/* prettier-ignore */
+@keyframes torweg-tor {
+  from, 18% { translate: calc(0 * (50cqw - var(--ox))) calc(0 * (52cqh - var(--oy))); scale: 1; }
+  22.38% { translate: calc(0.0112 * (50cqw - var(--ox))) calc(0.0112 * (52cqh - var(--oy))); scale: 1.0432; }
+  26.75% { translate: calc(0.043 * (50cqw - var(--ox))) calc(0.043 * (52cqh - var(--oy))); scale: 1.1271; }
+  31.13% { translate: calc(0.0923 * (50cqw - var(--ox))) calc(0.0923 * (52cqh - var(--oy))); scale: 1.2459; }
+  35.5% { translate: calc(0.1563 * (50cqw - var(--ox))) calc(0.1563 * (52cqh - var(--oy))); scale: 1.4029; }
+  39.88% { translate: calc(0.2319 * (50cqw - var(--ox))) calc(0.2319 * (52cqh - var(--oy))); scale: 1.6049; }
+  44.25% { translate: calc(0.3164 * (50cqw - var(--ox))) calc(0.3164 * (52cqh - var(--oy))); scale: 1.8624; }
+  48.63% { translate: calc(0.4067 * (50cqw - var(--ox))) calc(0.4067 * (52cqh - var(--oy))); scale: 2.1895; }
+  53% { translate: calc(0.5 * (50cqw - var(--ox))) calc(0.5 * (52cqh - var(--oy))); scale: 2.605; }
+  57.38% { translate: calc(0.5933 * (50cqw - var(--ox))) calc(0.5933 * (52cqh - var(--oy))); scale: 3.1345; }
+  61.75% { translate: calc(0.6836 * (50cqw - var(--ox))) calc(0.6836 * (52cqh - var(--oy))); scale: 3.8117; }
+  66.13% { translate: calc(0.7681 * (50cqw - var(--ox))) calc(0.7681 * (52cqh - var(--oy))); scale: 4.6819; }
+  70.5% { translate: calc(0.8438 * (50cqw - var(--ox))) calc(0.8438 * (52cqh - var(--oy))); scale: 5.8062; }
+  74.88% { translate: calc(0.9077 * (50cqw - var(--ox))) calc(0.9077 * (52cqh - var(--oy))); scale: 7.2668; }
+  79.25% { translate: calc(0.957 * (50cqw - var(--ox))) calc(0.957 * (52cqh - var(--oy))); scale: 9.1752; }
+  83.63% { translate: calc(0.9888 * (50cqw - var(--ox))) calc(0.9888 * (52cqh - var(--oy))); scale: 11.6835; }
+  88%, to { translate: calc(1 * (50cqw - var(--ox))) calc(1 * (52cqh - var(--oy))); scale: 15; }
 }
 /* prettier-ignore */
-@keyframes torweg-laibung {
-  from, 30% { clip-path: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.01037 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.03963 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.02256 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.04258 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.07716 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.09278 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) - 7px) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) - 7px) calc(var(--ty) + 0.368 * var(--th) + 5.31px), calc(var(--tx) + 0.9896 * var(--tb) - 6.85px) calc(var(--ty) + 0.3074 * var(--th) + 5.82px), calc(var(--tx) + 0.9604 * var(--tb) - 6.45px) calc(var(--ty) + 0.2535 * var(--th) + 6.27px), calc(var(--tx) + 0.915 * var(--tb) - 5.81px) calc(var(--ty) + 0.2065 * var(--th) + 6.67px), calc(var(--tx) + 0.8563 * var(--tb) - 4.99px) calc(var(--ty) + 0.1665 * var(--th) + 7px), calc(var(--tx) + 0.787 * var(--tb) - 4.02px) calc(var(--ty) + 0.1336 * var(--th) + 7.28px), calc(var(--tx) + 0.71 * var(--tb) - 2.94px) calc(var(--ty) + 0.108 * var(--th) + 7.49px), calc(var(--tx) + 0.6583 * var(--tb) - 2.22px) calc(var(--ty) + 0.09278 * var(--th) + 7.62px), calc(var(--tx) + 0.6133 * var(--tb) - 1.59px) calc(var(--ty) + 0.07716 * var(--th) + 7.75px), calc(var(--tx) + 0.575 * var(--tb) - 1.05px) calc(var(--ty) + 0.0606 * var(--th) + 7.89px), calc(var(--tx) + 0.5433 * var(--tb) - 0.61px) calc(var(--ty) + 0.04258 * var(--th) + 8.04px), calc(var(--tx) + 0.5183 * var(--tb) - 0.26px) calc(var(--ty) + 0.02256 * var(--th) + 8.21px), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th) + 8.4px), calc(var(--tx) + 0.4817 * var(--tb) + 0.26px) calc(var(--ty) + 0.02256 * var(--th) + 8.21px), calc(var(--tx) + 0.4567 * var(--tb) + 0.61px) calc(var(--ty) + 0.04258 * var(--th) + 8.04px), calc(var(--tx) + 0.425 * var(--tb) + 1.05px) calc(var(--ty) + 0.0606 * var(--th) + 7.89px), calc(var(--tx) + 0.3867 * var(--tb) + 1.59px) calc(var(--ty) + 0.07716 * var(--th) + 7.75px), calc(var(--tx) + 0.3417 * var(--tb) + 2.22px) calc(var(--ty) + 0.09278 * var(--th) + 7.62px), calc(var(--tx) + 0.29 * var(--tb) + 2.94px) calc(var(--ty) + 0.108 * var(--th) + 7.49px), calc(var(--tx) + 0.213 * var(--tb) + 4.02px) calc(var(--ty) + 0.1336 * var(--th) + 7.28px), calc(var(--tx) + 0.1437 * var(--tb) + 4.99px) calc(var(--ty) + 0.1665 * var(--th) + 7px), calc(var(--tx) + 0.085 * var(--tb) + 5.81px) calc(var(--ty) + 0.2065 * var(--th) + 6.67px), calc(var(--tx) + 0.03963 * var(--tb) + 6.45px) calc(var(--ty) + 0.2535 * var(--th) + 6.27px), calc(var(--tx) + 0.01037 * var(--tb) + 6.85px) calc(var(--ty) + 0.3074 * var(--th) + 5.82px), calc(var(--tx) + 0 * var(--tb) + 7px) calc(var(--ty) + 0.368 * var(--th) + 5.31px), calc(var(--tx) + 0 * var(--tb) + 7px) calc(var(--ty) + 1 * var(--th))); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.7); }
-  76%, to { clip-path: polygon(calc(var(--ax) + 0 * var(--ab)) calc(var(--ay) + 1 * var(--ah)), calc(var(--ax) + 0 * var(--ab)) calc(var(--ay) + 0.368 * var(--ah)), calc(var(--ax) + 0.01037 * var(--ab)) calc(var(--ay) + 0.3074 * var(--ah)), calc(var(--ax) + 0.03963 * var(--ab)) calc(var(--ay) + 0.2535 * var(--ah)), calc(var(--ax) + 0.085 * var(--ab)) calc(var(--ay) + 0.2065 * var(--ah)), calc(var(--ax) + 0.1437 * var(--ab)) calc(var(--ay) + 0.1665 * var(--ah)), calc(var(--ax) + 0.213 * var(--ab)) calc(var(--ay) + 0.1336 * var(--ah)), calc(var(--ax) + 0.29 * var(--ab)) calc(var(--ay) + 0.108 * var(--ah)), calc(var(--ax) + 0.3417 * var(--ab)) calc(var(--ay) + 0.09278 * var(--ah)), calc(var(--ax) + 0.3867 * var(--ab)) calc(var(--ay) + 0.07716 * var(--ah)), calc(var(--ax) + 0.425 * var(--ab)) calc(var(--ay) + 0.0606 * var(--ah)), calc(var(--ax) + 0.4567 * var(--ab)) calc(var(--ay) + 0.04258 * var(--ah)), calc(var(--ax) + 0.4817 * var(--ab)) calc(var(--ay) + 0.02256 * var(--ah)), calc(var(--ax) + 0.5 * var(--ab)) calc(var(--ay) + 0 * var(--ah)), calc(var(--ax) + 0.5183 * var(--ab)) calc(var(--ay) + 0.02256 * var(--ah)), calc(var(--ax) + 0.5433 * var(--ab)) calc(var(--ay) + 0.04258 * var(--ah)), calc(var(--ax) + 0.575 * var(--ab)) calc(var(--ay) + 0.0606 * var(--ah)), calc(var(--ax) + 0.6133 * var(--ab)) calc(var(--ay) + 0.07716 * var(--ah)), calc(var(--ax) + 0.6583 * var(--ab)) calc(var(--ay) + 0.09278 * var(--ah)), calc(var(--ax) + 0.71 * var(--ab)) calc(var(--ay) + 0.108 * var(--ah)), calc(var(--ax) + 0.787 * var(--ab)) calc(var(--ay) + 0.1336 * var(--ah)), calc(var(--ax) + 0.8563 * var(--ab)) calc(var(--ay) + 0.1665 * var(--ah)), calc(var(--ax) + 0.915 * var(--ab)) calc(var(--ay) + 0.2065 * var(--ah)), calc(var(--ax) + 0.9604 * var(--ab)) calc(var(--ay) + 0.2535 * var(--ah)), calc(var(--ax) + 0.9896 * var(--ab)) calc(var(--ay) + 0.3074 * var(--ah)), calc(var(--ax) + 1 * var(--ab)) calc(var(--ay) + 0.368 * var(--ah)), calc(var(--ax) + 1 * var(--ab)) calc(var(--ay) + 1 * var(--ah)), calc(var(--ax) + 1 * var(--ab) - 7px) calc(var(--ay) + 1 * var(--ah)), calc(var(--ax) + 1 * var(--ab) - 7px) calc(var(--ay) + 0.368 * var(--ah) + 5.31px), calc(var(--ax) + 0.9896 * var(--ab) - 6.85px) calc(var(--ay) + 0.3074 * var(--ah) + 5.82px), calc(var(--ax) + 0.9604 * var(--ab) - 6.45px) calc(var(--ay) + 0.2535 * var(--ah) + 6.27px), calc(var(--ax) + 0.915 * var(--ab) - 5.81px) calc(var(--ay) + 0.2065 * var(--ah) + 6.67px), calc(var(--ax) + 0.8563 * var(--ab) - 4.99px) calc(var(--ay) + 0.1665 * var(--ah) + 7px), calc(var(--ax) + 0.787 * var(--ab) - 4.02px) calc(var(--ay) + 0.1336 * var(--ah) + 7.28px), calc(var(--ax) + 0.71 * var(--ab) - 2.94px) calc(var(--ay) + 0.108 * var(--ah) + 7.49px), calc(var(--ax) + 0.6583 * var(--ab) - 2.22px) calc(var(--ay) + 0.09278 * var(--ah) + 7.62px), calc(var(--ax) + 0.6133 * var(--ab) - 1.59px) calc(var(--ay) + 0.07716 * var(--ah) + 7.75px), calc(var(--ax) + 0.575 * var(--ab) - 1.05px) calc(var(--ay) + 0.0606 * var(--ah) + 7.89px), calc(var(--ax) + 0.5433 * var(--ab) - 0.61px) calc(var(--ay) + 0.04258 * var(--ah) + 8.04px), calc(var(--ax) + 0.5183 * var(--ab) - 0.26px) calc(var(--ay) + 0.02256 * var(--ah) + 8.21px), calc(var(--ax) + 0.5 * var(--ab)) calc(var(--ay) + 0 * var(--ah) + 8.4px), calc(var(--ax) + 0.4817 * var(--ab) + 0.26px) calc(var(--ay) + 0.02256 * var(--ah) + 8.21px), calc(var(--ax) + 0.4567 * var(--ab) + 0.61px) calc(var(--ay) + 0.04258 * var(--ah) + 8.04px), calc(var(--ax) + 0.425 * var(--ab) + 1.05px) calc(var(--ay) + 0.0606 * var(--ah) + 7.89px), calc(var(--ax) + 0.3867 * var(--ab) + 1.59px) calc(var(--ay) + 0.07716 * var(--ah) + 7.75px), calc(var(--ax) + 0.3417 * var(--ab) + 2.22px) calc(var(--ay) + 0.09278 * var(--ah) + 7.62px), calc(var(--ax) + 0.29 * var(--ab) + 2.94px) calc(var(--ay) + 0.108 * var(--ah) + 7.49px), calc(var(--ax) + 0.213 * var(--ab) + 4.02px) calc(var(--ay) + 0.1336 * var(--ah) + 7.28px), calc(var(--ax) + 0.1437 * var(--ab) + 4.99px) calc(var(--ay) + 0.1665 * var(--ah) + 7px), calc(var(--ax) + 0.085 * var(--ab) + 5.81px) calc(var(--ay) + 0.2065 * var(--ah) + 6.67px), calc(var(--ax) + 0.03963 * var(--ab) + 6.45px) calc(var(--ay) + 0.2535 * var(--ah) + 6.27px), calc(var(--ax) + 0.01037 * var(--ab) + 6.85px) calc(var(--ay) + 0.3074 * var(--ah) + 5.82px), calc(var(--ax) + 0 * var(--ab) + 7px) calc(var(--ay) + 0.368 * var(--ah) + 5.31px), calc(var(--ax) + 0 * var(--ab) + 7px) calc(var(--ay) + 1 * var(--ah))); }
+@keyframes torweg-welt {
+  from, 18% { translate: calc(var(--ox) - var(--px) + (0 * (var(--px) + var(--mitte) - var(--ox)) - 0 * (50cqw - var(--ox))) / 1) calc(var(--oy) - 61cqh + (0 * (61cqh - var(--oy)) - 0 * (52cqh - var(--oy))) / 1); scale: 0.55; animation-timing-function: cubic-bezier(0.3333, 0.3477, 0.6667, 0.6805); }
+  22.38% { translate: calc(var(--ox) - var(--px) + (0.0112 * (var(--px) + var(--mitte) - var(--ox)) - 0.0112 * (50cqw - var(--ox))) / 1.0432) calc(var(--oy) - 61cqh + (0.0112 * (61cqh - var(--oy)) - 0.0112 * (52cqh - var(--oy))) / 1.0432); scale: 0.53206; animation-timing-function: cubic-bezier(0.3333, 0.3601, 0.6667, 0.6915); }
+  26.75% { translate: calc(var(--ox) - var(--px) + (0.043 * (var(--px) + var(--mitte) - var(--ox)) - 0.043 * (50cqw - var(--ox))) / 1.1271) calc(var(--oy) - 61cqh + (0.043 * (61cqh - var(--oy)) - 0.043 * (52cqh - var(--oy))) / 1.1271); scale: 0.50512; animation-timing-function: cubic-bezier(0.3333, 0.3685, 0.6667, 0.6984); }
+  31.13% { translate: calc(var(--ox) - var(--px) + (0.0923 * (var(--px) + var(--mitte) - var(--ox)) - 0.0923 * (50cqw - var(--ox))) / 1.2459) calc(var(--oy) - 61cqh + (0.0923 * (61cqh - var(--oy)) - 0.0923 * (52cqh - var(--oy))) / 1.2459); scale: 0.47478; animation-timing-function: cubic-bezier(0.3333, 0.3753, 0.6667, 0.704); }
+  35.5% { translate: calc(var(--ox) - var(--px) + (0.1563 * (var(--px) + var(--mitte) - var(--ox)) - 0.1563 * (50cqw - var(--ox))) / 1.4029) calc(var(--oy) - 61cqh + (0.1563 * (61cqh - var(--oy)) - 0.1563 * (52cqh - var(--oy))) / 1.4029); scale: 0.44218; animation-timing-function: cubic-bezier(0.3333, 0.3813, 0.6667, 0.7086); }
+  39.88% { translate: calc(var(--ox) - var(--px) + (0.2319 * (var(--px) + var(--mitte) - var(--ox)) - 0.2319 * (50cqw - var(--ox))) / 1.6049) calc(var(--oy) - 61cqh + (0.2319 * (61cqh - var(--oy)) - 0.2319 * (52cqh - var(--oy))) / 1.6049); scale: 0.40773; animation-timing-function: cubic-bezier(0.3333, 0.3868, 0.6667, 0.7128); }
+  44.25% { translate: calc(var(--ox) - var(--px) + (0.3164 * (var(--px) + var(--mitte) - var(--ox)) - 0.3164 * (50cqw - var(--ox))) / 1.8624) calc(var(--oy) - 61cqh + (0.3164 * (61cqh - var(--oy)) - 0.3164 * (52cqh - var(--oy))) / 1.8624); scale: 0.37177; animation-timing-function: cubic-bezier(0.3333, 0.3919, 0.6667, 0.7165); }
+  48.63% { translate: calc(var(--ox) - var(--px) + (0.4067 * (var(--px) + var(--mitte) - var(--ox)) - 0.4067 * (50cqw - var(--ox))) / 2.1895) calc(var(--oy) - 61cqh + (0.4067 * (61cqh - var(--oy)) - 0.4067 * (52cqh - var(--oy))) / 2.1895); scale: 0.3348; animation-timing-function: cubic-bezier(0.3333, 0.3966, 0.6667, 0.7198); }
+  53% { translate: calc(var(--ox) - var(--px) + (0.5 * (var(--px) + var(--mitte) - var(--ox)) - 0.5 * (50cqw - var(--ox))) / 2.605) calc(var(--oy) - 61cqh + (0.5 * (61cqh - var(--oy)) - 0.5 * (52cqh - var(--oy))) / 2.605); scale: 0.2975; animation-timing-function: cubic-bezier(0.3333, 0.4011, 0.6667, 0.723); }
+  57.38% { translate: calc(var(--ox) - var(--px) + (0.5933 * (var(--px) + var(--mitte) - var(--ox)) - 0.5933 * (50cqw - var(--ox))) / 3.1345) calc(var(--oy) - 61cqh + (0.5933 * (61cqh - var(--oy)) - 0.5933 * (52cqh - var(--oy))) / 3.1345); scale: 0.26064; animation-timing-function: cubic-bezier(0.3333, 0.4053, 0.6667, 0.7259); }
+  61.75% { translate: calc(var(--ox) - var(--px) + (0.6836 * (var(--px) + var(--mitte) - var(--ox)) - 0.6836 * (50cqw - var(--ox))) / 3.8117) calc(var(--oy) - 61cqh + (0.6836 * (61cqh - var(--oy)) - 0.6836 * (52cqh - var(--oy))) / 3.8117); scale: 0.225; animation-timing-function: cubic-bezier(0.3333, 0.4094, 0.6667, 0.7286); }
+  66.13% { translate: calc(var(--ox) - var(--px) + (0.7681 * (var(--px) + var(--mitte) - var(--ox)) - 0.7681 * (50cqw - var(--ox))) / 4.6819) calc(var(--oy) - 61cqh + (0.7681 * (61cqh - var(--oy)) - 0.7681 * (52cqh - var(--oy))) / 4.6819); scale: 0.1913; animation-timing-function: cubic-bezier(0.3333, 0.4134, 0.6667, 0.7312); }
+  70.5% { translate: calc(var(--ox) - var(--px) + (0.8438 * (var(--px) + var(--mitte) - var(--ox)) - 0.8438 * (50cqw - var(--ox))) / 5.8062) calc(var(--oy) - 61cqh + (0.8438 * (61cqh - var(--oy)) - 0.8438 * (52cqh - var(--oy))) / 5.8062); scale: 0.16012; animation-timing-function: cubic-bezier(0.3333, 0.4172, 0.6667, 0.7337); }
+  74.88% { translate: calc(var(--ox) - var(--px) + (0.9077 * (var(--px) + var(--mitte) - var(--ox)) - 0.9077 * (50cqw - var(--ox))) / 7.2668) calc(var(--oy) - 61cqh + (0.9077 * (61cqh - var(--oy)) - 0.9077 * (52cqh - var(--oy))) / 7.2668); scale: 0.1319; animation-timing-function: cubic-bezier(0.3333, 0.4209, 0.6667, 0.736); }
+  79.25% { translate: calc(var(--ox) - var(--px) + (0.957 * (var(--px) + var(--mitte) - var(--ox)) - 0.957 * (50cqw - var(--ox))) / 9.1752) calc(var(--oy) - 61cqh + (0.957 * (61cqh - var(--oy)) - 0.957 * (52cqh - var(--oy))) / 9.1752); scale: 0.10688; animation-timing-function: cubic-bezier(0.3333, 0.4245, 0.6667, 0.7382); }
+  83.63% { translate: calc(var(--ox) - var(--px) + (0.9888 * (var(--px) + var(--mitte) - var(--ox)) - 0.9888 * (50cqw - var(--ox))) / 11.6835) calc(var(--oy) - 61cqh + (0.9888 * (61cqh - var(--oy)) - 0.9888 * (52cqh - var(--oy))) / 11.6835); scale: 0.08516; animation-timing-function: cubic-bezier(0.3333, 0.428, 0.6667, 0.7404); }
+  88%, to { translate: calc(var(--ox) - var(--px) + (1 * (var(--px) + var(--mitte) - var(--ox)) - 1 * (50cqw - var(--ox))) / 15) calc(var(--oy) - 61cqh + (1 * (61cqh - var(--oy)) - 1 * (52cqh - var(--oy))) / 15); scale: 0.06667; }
 }
+/* Ende erzeugt */
 
 /* Assistent der Startseite: Tafel über dem Knopf (Anker ist der Knopf, der sie öffnet); am Telefon am unteren Rand */
 .assistent-tafel {

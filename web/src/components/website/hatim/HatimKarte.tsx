@@ -112,7 +112,7 @@ export async function HatimZeile({ h, sprache }: { h: HatimOeffentlich; sprache:
           {t('beginn', { datum: tagText(h.beginn, sprache) })}
         </p>
       </div>
-      <ArrowRight aria-hidden className="size-7 shrink-0 text-kobalt" />
+      <ArrowRight aria-hidden className="size-7 shrink-0 text-gruen-700" />
     </article>
   );
 }

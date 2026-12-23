@@ -75,7 +75,7 @@ describe('Tagesbogen', () => {
     expect(zeitAnteilEintritt(1)).toBe(1);
     const werte = Array.from({ length: 21 }, (_, i) => zeitAnteilEintritt(i / 20));
     for (let i = 1; i < werte.length; i++) expect(werte[i]).toBeGreaterThanOrEqual(werte[i - 1] ?? 0);
-    expect(zeitAnteilEintritt(0.5)).toBeCloseTo(0.062, 2);
-    expect(zeitAnteilEintritt(0.9)).toBeCloseTo(0.359, 2);
+    expect(zeitAnteilEintritt(0.5)).toBeCloseTo(0.168, 2);
+    expect(zeitAnteilEintritt(0.9)).toBeCloseTo(0.389, 2);
   });
 });

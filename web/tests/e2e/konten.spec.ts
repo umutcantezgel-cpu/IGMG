@@ -129,8 +129,12 @@ test('Gemeinde: registrieren → Adresse bestätigen (Mail) → anmelden → Mei
   // Passwort ändern, zweiten Faktor einrichten und abschalten: Better Auth ersetzt jedes Mal die Sitzung – die Person
   // bleibt angemeldet und sieht die Meldung (vorher führte das Neurendern mit dem alten Cookie zur Anmeldung)
   const feld = (id: string) => page.locator(`#${id}`).filter({ visible: true });
+  // Schlüsselbund: Jedes Thema ist eine Zeile, das Formular steht erst nach dem Aufklappen da
+  const fach = (id: string) => page.locator(`[data-fach="${id}"] > summary`);
   const p = m.konto.passwort;
   const neuesPasswort = `${PASSWORT}-neu`;
+  await expect(page.locator('#passwort-aktuell')).toBeHidden();
+  await fach('passwort').click();
   await feld('passwort-aktuell').fill(PASSWORT);
   await feld('passwort-neu').fill(neuesPasswort);
   await feld('passwort-wiederholung').fill(neuesPasswort);
@@ -139,6 +143,7 @@ test('Gemeinde: registrieren → Adresse bestätigen (Mail) → anmelden → Mei
   await expect(page.getByRole('status').filter({ hasText: p.gespeichert })).toBeVisible();
 
   const z = m.konto.zweiFaktor;
+  await fach('zwei-faktor').click();
   await feld('zwei-faktor-passwort').fill(neuesPasswort);
   await page.getByRole('button', { name: z.weiter, exact: true }).click();
   const geheimnis = (await page.getByTestId('totp-geheimnis').innerText()).trim();
@@ -148,7 +153,7 @@ test('Gemeinde: registrieren → Adresse bestätigen (Mail) → anmelden → Mei
   await expect(page).toHaveURL(/\/mein-bereich\/konto\?faktor=eingerichtet$/);
   await expect(page.getByRole('status').filter({ hasText: z.eingerichtet })).toBeVisible();
 
-  await page.getByRole('button', { name: z.abschalten, exact: true }).click();
+  await fach('zwei-faktor').click();
   await feld('abschalten-passwort').fill(neuesPasswort);
   await page.getByRole('button', { name: z.abschaltenKnopf, exact: true }).click();
   await expect(page).toHaveURL(/\/mein-bereich\/konto\?faktor=abgeschaltet$/);
@@ -187,6 +192,8 @@ test('Kinderzugang: Anmeldung mit Benutzername, Mein Bereich mit Lernweg (mit Fu
   }
   // Kinder: keine Benachrichtigungen, kein zweiter Faktor, keine Passkeys
   await expect(page.getByRole('navigation', { name: m.nav.label }).getByRole('link', { name: m.nav.benachrichtigungen })).toHaveCount(0);
+  // Am Telefon heißt der Eintrag kürzer – deshalb auch über die Adresse
+  await expect(page.getByRole('navigation', { name: m.nav.label }).locator('a[href$="/mein-bereich/benachrichtigungen"]')).toHaveCount(0);
   await page.goto('/mein-bereich/konto');
   await expect(page.getByRole('heading', { level: 2, name: m.konto.zweiFaktor.titel })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: m.konto.passkeys.titel })).toHaveCount(0);
@@ -215,8 +222,10 @@ test('Lehrkraft: zweiter Faktor ist Pflicht (Einrichtung), danach Anmeldung nur 
   await page.getByRole('button', { name: m.konto.zweiFaktor.bestaetigen }).click();
   await expect(page).toHaveURL(/\/mein-bereich\/konto\?faktor=eingerichtet$/);
   await expect(page.getByText(m.konto.zweiFaktor.eingerichtet)).toBeVisible();
-  // Pflicht: kein Abschalten
+  // Pflicht: kein Abschalten (steht im aufgeklappten Fach)
+  await page.locator('[data-fach="zwei-faktor"] > summary').click();
   await expect(page.getByText(m.konto.zweiFaktor.pflicht)).toBeVisible();
+  await expect(page.locator('#abschalten-passwort')).toHaveCount(0);
   await page.goto('/mein-bereich');
   // Kachel „Unterricht“ nur mit Funktion „lernplattform“ (ADR 0035), sonst die Konto-Kachel
   const unterricht = await page.getByRole('navigation', { name: m.nav.label }).getByRole('link', { name: m.nav.unterricht }).count();

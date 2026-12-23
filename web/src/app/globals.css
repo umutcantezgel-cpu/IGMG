@@ -24,6 +24,7 @@
 @import './gestaltung/gabe.css';
 @import './gestaltung/dinge.css';
 @import './gestaltung/bord.css';
+@import './gestaltung/bausteine.css';
 @import './gestaltung/aufgabe.css';
 @import './gestaltung/unterricht.css';
 @import './gestaltung/listen.css';
@@ -190,9 +191,14 @@
   /* Lesespalte des Koran-Lesers (736 px): arabischer Vers und Übersetzung untereinander */
   --container-lesen: 46rem;
 
-  /* Bewegung (Kern K-007): drei Kurven. Dauern und Ebenen stehen in :root (Tailwind kennt dafür keinen Namensraum). */
+  /* Bewegung (Kern K-007): vier Kurven. Dauern und Ebenen stehen in :root (Tailwind kennt dafür keinen Namensraum).
+     `eintritt` und `feder` sind Federn (Antwort einer Feder mit Dämpfung 1 und 0,72, ADR 0055 „Flüssig“): Sie laufen aus dem
+     Stand an, statt zu springen. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* Zustandswechsel an Ort und Stelle */
-  --ease-eintritt: cubic-bezier(0.05, 0.7, 0.1, 1); /* Erscheinen: schnell da, weich zur Ruhe */
+  /* prettier-ignore */
+  --ease-eintritt: linear(0, 0.018 2%, 0.09 5%, 0.475 16%, 0.566 19%, 0.645 22%, 0.713 25%, 0.785 29%, 0.829 32%, 0.874 36%, 0.908 40%, 0.939 45%, 0.978 57%, 0.994 72%, 1); /* Erscheinen: läuft an, weich zur Ruhe */
+  /* prettier-ignore */
+  --ease-feder: linear(0, 0.02 2%, 0.043 3%, 0.106 5%, 0.232 8%, 0.466 13%, 0.598 16%, 0.714 19%, 0.78 21%, 0.837 23%, 0.907 26%, 0.958 29%, 0.995 32%, 1.028 37%, 1.038 43%, 1.003 70%, 1); /* Antwort auf Zeiger und Druck: federt einen Hauch nach */
   --ease-austritt: cubic-bezier(0.3, 0, 0.8, 0.15); /* Verschwinden: ruhig los, zügig weg */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
@@ -1505,44 +1511,76 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   animation: var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
 }
 /* B-26 Seitenwechsel als Fliesenkante (ADR 0055): Die neue Seite schiebt sich hinter einer Reihe Achtsterne über die alte –
-   dieselbe Kante, mit der jeder Seitenkopf endet. Tiefer und seitlich von oben nach unten, höher von unten nach oben. Die
-   alte Seite bleibt so lange stehen, wo sie war (`--seite-versatz` aus SeitenUebergang). Karte → Detail behält die
-   Überblendung, weil dort Titel und Bild wandern. Browser ohne registrierte Eigenschaft wechseln sofort. */
+   dieselbe Kante, mit der jeder Seitenkopf endet. Tiefer und seitlich von oben nach unten, höher von unten nach oben. Karte →
+   Detail behält die Überblendung, weil dort Titel und Bild wandern.
+   Bewegt werden nur Ebenen: Das Fenster (`image-pair`) trägt die stehende Kante und fährt herein, die Seite darin fährt um genau
+   so viel zurück und steht deshalb still. Die alte Seite (`seite-alt` aus SeitenUebergang) weicht darunter ein Stück. */
+html:not([data-uebergang])::view-transition-group(seite-alt) {
+  animation: none;
+  /* Was von der alten Seite über den Kopf hinausragt, bleibt weg: sonst stehen dort beide Seiten übereinander */
+  clip-path: inset(var(--seite-ueber, 0px) 0 0);
+}
+html:not([data-uebergang])::view-transition-old(seite-alt) {
+  animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;
+  mix-blend-mode: normal;
+}
+html:not([data-uebergang])::view-transition-group(seite) {
+  --kante: 5rem;
+  /* So viel der neuen Seite liegt schon über dem Fenster (Sprungmarken) */
+  --ueber: max(0px, calc(-1 * var(--seite-oben, 0px)));
+  --hub: calc(100vh - var(--ueber) + var(--kante));
+  height: calc(100vh - var(--seite-oben, 0px));
+  overflow: clip;
+}
+html:not([data-uebergang])::view-transition-image-pair(seite) {
+  --stern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 -0.6L64.8 14.2L85.8 14.2L85.8 35.2L100.6 50.0L85.8 64.8L85.8 85.8L64.8 85.8L50.0 100.6L35.2 85.8L14.2 85.8L14.2 64.8L-0.6 50.0L14.2 35.2L14.2 14.2L35.2 14.2z'/%3E%3C/svg%3E");
+  inset: var(--ueber) 0 calc(-1 * var(--kante));
+  background: var(--color-papier);
+  mask:
+    linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--kante) / 2) no-repeat,
+    var(--stern) 0 100% / var(--kante) var(--kante) repeat-x;
+  animation: seite-fenster var(--dauer-auftritt) var(--ease-standard) both;
+}
+html:not([data-uebergang])::view-transition-new(seite) {
+  animation: seite-steht var(--dauer-auftritt) var(--ease-standard) both;
+  mix-blend-mode: normal;
+  inset-block-start: calc(-1 * var(--ueber));
+}
+html[data-richtung='hoeher']:not([data-uebergang])::view-transition-group(seite) {
+  --hub: calc(-1 * (100vh - var(--ueber) + var(--kante)));
+}
+html[data-richtung='hoeher']:not([data-uebergang])::view-transition-image-pair(seite) {
+  inset: calc(var(--ueber) - var(--kante)) 0 0;
+  mask-position:
+    0 100%,
+    0 0;
+}
+html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(seite) {
+  inset-block-start: calc(var(--kante) - var(--ueber));
+}
+@keyframes seite-fenster {
+  from {
+    translate: 0 calc(-1 * var(--hub));
+  }
+}
+@keyframes seite-steht {
+  from {
+    translate: 0 var(--hub);
+  }
+}
+@keyframes seite-weicht {
+  to {
+    translate: 0 calc(var(--weichen, 1) * 4rem);
+  }
+}
+html[data-richtung='hoeher'] {
+  --weichen: -1;
+}
+/* B-36/B-37: Himmel und Nacht wechseln als ein Bild, dort wandert die Kante über eine Eigenschaft */
 @property --wisch {
   syntax: '<length-percentage>';
   inherits: false;
   initial-value: 0px;
-}
-html:not([data-uebergang])::view-transition-old(.seite) {
-  animation: var(--dauer-auftritt) linear both seite-bleibt;
-  mix-blend-mode: normal;
-  translate: 0 var(--seite-versatz, 0px);
-  /* Was von der alten Seite über den Kopf hinausragt, bleibt weg: sonst stehen dort beide Seiten übereinander */
-  clip-path: inset(max(0px, calc(-1 * var(--seite-versatz, 0px))) 0 0);
-}
-html:not([data-uebergang])::view-transition-new(.seite) {
-  --kante: 5rem;
-  animation: seite-fliesen var(--dauer-auftritt) var(--ease-standard) both;
-  mix-blend-mode: normal;
-  background: var(--color-papier);
-  mask-image:
-    linear-gradient(#000, #000),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 -0.6L64.8 14.2L85.8 14.2L85.8 35.2L100.6 50.0L85.8 64.8L85.8 85.8L64.8 85.8L50.0 100.6L35.2 85.8L14.2 85.8L14.2 64.8L-0.6 50.0L14.2 35.2L14.2 14.2L35.2 14.2z'/%3E%3C/svg%3E");
-  mask-size:
-    100% var(--wisch),
-    var(--kante) var(--kante);
-  mask-position:
-    0 0,
-    0 calc(var(--wisch) - var(--kante) / 2);
-  mask-repeat: no-repeat, repeat-x;
-}
-html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(.seite) {
-  mask-size:
-    100% 200vh,
-    var(--kante) var(--kante);
-  mask-position:
-    0 calc(100vh - var(--wisch)),
-    0 calc(100vh - var(--wisch) - var(--kante) / 2);
 }
 @keyframes seite-bleibt {
   to {

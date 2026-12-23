@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import v from '../../messages/verwaltung/anzeige.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach, eintragIrgendwo } from './hilfen/leiste';
 
 /**
  * O-K05 (AUFTRAG 3.10, B-25): Verwaltung › Anzeige. Textfolie anlegen, sichtbar schalten → steht in `/api/anzeige`;
@@ -16,12 +17,10 @@ test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => window.localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
 });
 
-const modul = (page: Page) => page.getByRole('navigation', { name: 'Dashboard-Bereiche' }).getByRole('link', { name: /^Anzeige/ });
-
 test('Textfolie anlegen, sichtbar schalten, öffentlich über /api/anzeige; Einstellungen mit Fehlern am Feld', async ({ page }) => {
   test.setTimeout(150_000);
   await angemeldetesKonto(page, 'redaktion');
-  await modul(page).click();
+  await (await bereichImFach(page, 'Aushang', /^Anzeige/)).click();
   await expect(page.getByRole('heading', { level: 1, name: t.titel })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: t.jetzt.titel })).toBeVisible();
 
@@ -82,7 +81,7 @@ test('Versfolie: einreichen, Vier-Augen-Freigabe durch die religiöse Prüfung',
   const seite2 = await zweite.newPage();
   await seite2.addInitScript(() => window.localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
   await angemeldetesKonto(seite2, 'religioese_pruefung');
-  await expect(modul(seite2)).toBeVisible();
+  await expect(await bereichImFach(seite2, 'Aushang', /^Anzeige/)).toBeVisible();
   await seite2.goto(adresse);
   // Prüfung sieht kein Bearbeitungsformular, nur Vorschau und Freigabe
   await expect(seite2.getByRole('button', { name: t.formular.speichern })).toHaveCount(0);
@@ -94,7 +93,7 @@ test('Versfolie: einreichen, Vier-Augen-Freigabe durch die religiöse Prüfung',
 test('Leitung: kein Modul in der Seitenleiste, direkte Adresse führt zu „Kein Zugriff“', async ({ page }) => {
   test.setTimeout(120_000);
   await angemeldetesKonto(page, 'leitung');
-  await expect(modul(page)).toHaveCount(0);
+  await expect(eintragIrgendwo(page, /^Anzeige/)).toHaveCount(0);
   await page.goto('/verwaltung/anzeige');
   await expect(page).toHaveURL(/\/verwaltung\/kein-zugriff$/);
 });

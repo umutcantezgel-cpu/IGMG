@@ -14,8 +14,10 @@ export async function RaumBand() {
       aria-labelledby="raum-band"
       className="raum-buehne raum-band-buehne tor-raum relative isolate overflow-clip bg-gruen-950 print:hidden"
     >
-      <div className="raum-band-welt">
-        <Raumbild className="block size-full" />
+      <div className="tor-fenster absolute inset-0 bg-gruen-950">
+        <div className="raum-band-welt">
+          <Raumbild className="block size-full" />
+        </div>
       </div>
       <div className="tor-karte absolute inset-x-0 bottom-0 mx-auto max-w-(--container-inhalt) md:px-8 md:pb-8">
         <div data-taglicht="" className="flex flex-col items-start gap-3 bg-gold p-6 text-tinte md:max-w-112 md:p-8">

@@ -9,12 +9,13 @@ import { GEBETE, type Gebet, type Tageszeiten } from './typen';
  */
 export const BOGEN = { breite: 640, hoehe: 280, rand: 32, horizont: 188, hoch: 148, tief: 64 } as const;
 
-/** Spiegel von --ease-eintritt (globals.css): Stützpunkte P1 und P2 der kubischen Bézierkurve von (0, 0) nach (1, 1). */
-export const EINTRITT = [0.05, 0.7, 0.1, 1] as const;
-
-/** Koordinate der Bézierkurve am Kurvenparameter s (0 … 1) mit den Stützwerten a und b (Anfang 0, Ende 1). */
-function bezier(s: number, a: number, b: number): number {
-  return 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s;
+/**
+ * Spiegel von --ease-eintritt (globals.css): eine Feder mit Dämpfung 1, Weg zur Zeit t (0 … 1) = 1 − e^(−ω·t)·(1 + ω·t).
+ * `tests/unit/token-spiegel.test.ts` vergleicht sie mit den Stützstellen des Tokens.
+ */
+export const EINTRITT_OMEGA = 10;
+export function eintritt(t: number): number {
+  return t >= 1 ? 1 : 1 - Math.exp(-EINTRITT_OMEGA * t) * (1 + EINTRITT_OMEGA * t);
 }
 
 /**
@@ -24,15 +25,14 @@ function bezier(s: number, a: number, b: number): number {
 export function zeitAnteilEintritt(anteil: number): number {
   if (anteil <= 0) return 0;
   if (anteil >= 1) return 1;
-  const [x1, y1, x2, y2] = EINTRITT;
   let links = 0;
   let rechts = 1;
   for (let i = 0; i < 40; i++) {
     const mitte = (links + rechts) / 2;
-    if (bezier(mitte, y1, y2) < anteil) links = mitte;
+    if (eintritt(mitte) < anteil) links = mitte;
     else rechts = mitte;
   }
-  return bezier((links + rechts) / 2, x1, x2);
+  return (links + rechts) / 2;
 }
 
 export type BogenPunkt = { gebet: Gebet; x: number; y: number; minuten: number };

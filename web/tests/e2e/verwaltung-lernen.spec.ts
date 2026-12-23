@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import texte from '../../messages/verwaltung/lernen.json';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach } from './hilfen/leiste';
 
 /**
  * Verwaltung „Lernen und Aufnahme“ (O-L01, H-L01…L05) im Browser als Rolle Bildung: Gruppe anlegen (Fehler am Feld,
@@ -27,7 +28,7 @@ test('Gruppe anlegen, Chat-Lage (S-02), Termine; Lehrplan; Lehrkraft einladen un
   const name = `Elifbe Test ${randomBytes(3).toString('hex')}`;
 
   // Gruppe anlegen
-  await page.getByRole('navigation', { name: 'Dashboard-Bereiche' }).getByRole('link', { name: 'Gruppen', exact: true }).click();
+  await (await bereichImFach(page, 'Unterricht', 'Gruppen')).click();
   await expect(page.getByRole('heading', { level: 1, name: g.titel })).toBeVisible();
   await page.getByRole('link', { name: g.neu }).filter({ visible: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: g.neu })).toBeVisible();

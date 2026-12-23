@@ -109,7 +109,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .bord-ding {
-    transition: transform var(--dauer-geste) var(--ease-eintritt);
+    transition: transform var(--dauer-geste) var(--ease-feder);
   }
   .bord-platz:hover .bord-ding {
     transform: translateY(-0.5rem) rotate(-2deg);

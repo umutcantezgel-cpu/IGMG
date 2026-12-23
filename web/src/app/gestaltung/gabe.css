@@ -353,14 +353,13 @@
 }
 
 /*
- * Tür von „Weiter mit“: Steinbogen in der Fliesenwand, zwei Blätter, dahinter der Raum mit dem Gegenstand. `--auf` 0 bis 1; beim
+ * Tür von „Weiter mit“: Steinbogen in der Fliesenwand, zwei Blätter, dahinter der Raum mit dem Gegenstand. Beim
  * Heranrollen geht sie auf, unter dem Zeiger ganz. Alle Maße hängen an `--e` (ein Hundertstel der Türbreite).
  */
 .ziel-wand {
   container-type: size;
 }
 .ziel-tor {
-  --auf: 0.88;
   --breit: min(76cqh, 74cqw);
   --e: calc(var(--breit) / 100);
   --stufe: 5cqh;
@@ -450,14 +449,14 @@
   gap: calc(var(--e) * 2.6);
   padding: calc(var(--e) * 2.6);
   background: linear-gradient(90deg, color-mix(in oklab, var(--holz), black 30%), var(--holz) 30%);
-  transform: rotateY(calc(var(--auf) * var(--schwung)));
+  transform: rotateY(calc(var(--schwung) * 0.88));
   /* Schatten im Blatt, wenn es sich aus dem Licht dreht */
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg, black, transparent 90%);
-    opacity: calc(var(--auf) * 0.42);
+    opacity: 0.37;
   }
   &[data-seite='links'] {
     --schwung: 82deg;
@@ -554,12 +553,13 @@
     --feld: color-mix(in oklab, var(--color-org-kgt), black 34%);
   }
 }
-[data-weiter]:is(:hover, :focus-within) .ziel-tor {
-  --auf: 1 !important;
+/* Unter dem Zeiger geht sie ganz auf (`rotate` kommt zum Rollstand dazu) */
+[data-weiter]:is(:hover, :focus-within) .ziel-blatt {
+  rotate: y calc(var(--schwung) * 0.12);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ziel-tor {
-    transition: --auf var(--dauer-moment) var(--ease-eintritt);
+  .ziel-blatt {
+    transition: rotate var(--dauer-moment) var(--ease-eintritt);
   }
   .ziel-ding {
     transition: scale var(--dauer-moment) var(--ease-eintritt);
@@ -569,18 +569,27 @@
   }
   @supports (animation-timeline: view()) {
     .ziel-tor {
+      view-timeline: --ziel block;
+    }
+    .ziel-blatt,
+    .ziel-blatt::after {
       animation: ziel-oeffnet linear both;
-      animation-timeline: view();
+      animation-timeline: --ziel;
       animation-range: entry 25% cover 46%;
+    }
+    .ziel-blatt::after {
+      animation-name: ziel-schatten;
     }
   }
 }
 @keyframes ziel-oeffnet {
   from {
-    --auf: 0;
+    transform: rotateY(0deg);
   }
-  to {
-    --auf: 0.88;
+}
+@keyframes ziel-schatten {
+  from {
+    opacity: 0;
   }
 }
 

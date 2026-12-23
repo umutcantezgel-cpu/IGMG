@@ -212,7 +212,7 @@
     transition: opacity var(--dauer-geste) var(--ease-standard);
   }
   .dingnische-ding {
-    transition: translate var(--dauer-geste) var(--ease-eintritt);
+    transition: translate var(--dauer-geste) var(--ease-feder);
   }
   .themennische:is(:hover, :focus-visible) .dingnische-ding {
     translate: 0 -0.375rem;

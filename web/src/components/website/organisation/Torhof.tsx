@@ -38,7 +38,7 @@ export async function Torhof() {
             <p className="text-18 leading-snug text-pretty lg:text-20">{t(`${KENNUNG[k]}.subtitle`)}</p>
             <ArrowRight
               aria-hidden
-              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3 md:absolute md:top-[clamp(1rem,1.6vw,2.75rem)] md:right-4"
+              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-3 md:absolute md:top-[clamp(1rem,1.6vw,2.75rem)] md:right-4"
             />
           </div>
           <span aria-hidden className={cn('torhof-tor relative block', TORFORM[k])} style={{ viewTransitionName: `tor-${k}` }}>

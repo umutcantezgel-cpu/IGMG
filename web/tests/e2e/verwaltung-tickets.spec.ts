@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach } from './hilfen/leiste';
 
 /**
  * V10 (K-06, G-07): Verwaltung › Tickets. Anlegen mit Kategorie und Priorität → Kommentar (intern vorbelegt) → Status und
@@ -21,10 +22,7 @@ test('Ticket anlegen, kommentieren, Status ändern und in der Liste filtern', as
   await angemeldetesKonto(page);
   const titel = `Testticket ${randomBytes(3).toString('hex')}`;
 
-  await page
-    .getByRole('navigation', { name: 'Dashboard-Bereiche' })
-    .getByRole('link', { name: /Tickets/ })
-    .click();
+  await (await bereichImFach(page, 'Post', /Tickets/)).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tickets verwalten' })).toBeVisible();
   await page.getByRole('link', { name: 'Neues Ticket' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Neues Ticket' })).toBeVisible();
@@ -66,10 +64,7 @@ test('Ticket anlegen, kommentieren, Status ändern und in der Liste filtern', as
   ).toBeVisible();
 
   // Liste: Filter nach Status und Priorität mit Knopf „Filtern“
-  await page
-    .getByRole('navigation', { name: 'Dashboard-Bereiche' })
-    .getByRole('link', { name: /Tickets/ })
-    .click();
+  await (await bereichImFach(page, 'Post', /Tickets/)).click();
   // erst die Listenseite abwarten, sonst greift die Auswahl noch auf der alten Seite
   await expect(page).toHaveURL(/\/verwaltung\/tickets$/);
   await page.getByRole('combobox', { name: 'Status', exact: true }).filter({ visible: true }).selectOption('in_bearbeitung');

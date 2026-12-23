@@ -90,7 +90,7 @@ export function Registerzeile({
           <Fliese
             kennung={fliese.kennung}
             ton={fliese.ton}
-            className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:scale-115"
+            className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:scale-115"
           />
         </div>
       ) : rechts != null ? (
@@ -98,7 +98,7 @@ export function Registerzeile({
       ) : href ? (
         <span
           aria-hidden
-          className="flex size-11 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:rotate-45 max-md:col-start-2 max-md:row-start-1"
+          className="flex size-11 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:rotate-45 max-md:col-start-2 max-md:row-start-1"
         >
           <ArrowUpRight className="size-5" />
         </span>

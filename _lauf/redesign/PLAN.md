@@ -39,7 +39,8 @@ Nachbauten einzelner Seiten.
 | 10 | Moschee entdecken, Kinderatelier, Schaufenster für andere Gemeinden | fertig |
 | 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film (de/tr/en), Gestaltungsseite, Murakka | fertig |
 | 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde, Kıblenümâ, Tesbih, Menübilder | fertig |
-| 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | in Arbeit |
+| 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | fertig |
+| 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -58,3 +59,7 @@ Nachbauten einzelner Seiten.
   (`web/scripts/beispielbetrieb.ts`), damit die Verwaltung beim Zeigen nicht leer steht.
 - 23.12.2026: Auf Rückmeldung des Nutzers tragen Grün-Stufen, Weiß und Grau die Flächen, Blau bleibt kleinen Zeichen vorbehalten
   (ADR 0055, Fortschreibung). Welle 13 (`WELLE-13.md`) setzt um, was die Design-Jury vermisst hat.
+- 23.12.2026: Welle 13 fertig und auf `main` (`a939bf85`). Welle 14 (`WELLE-14.md`): Lern-App, Mein Bereich und Verwaltung nach der
+  Jury umgebaut; dazu Wandbord, Bausteine freier Seiten, Tablet-Breiten.
+- 23.12.2026: `a939bf85` live. Bewegung flüssiger: Torweg, Seitenwechsel und Türen am Seitenende laufen als reine Ebenen,
+  Federkurven als Token (ADR 0055, Fortschreibung „Flüssig“).

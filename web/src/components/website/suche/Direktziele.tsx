@@ -61,7 +61,7 @@ export async function Direktziele({ ziele }: { ziele: readonly DirektZiel[] }) {
                 {z.art === 'seite' ? z.text : tq('sureNr', { nr: z.nr })}
                 <ArrowRight
                   aria-hidden
-                  className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-2"
+                  className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-2"
                 />
               </p>
             </div>

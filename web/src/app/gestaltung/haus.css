@@ -1062,7 +1062,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wegweiser-schild {
-    transition: rotate var(--dauer-geste) var(--ease-eintritt);
+    transition: rotate var(--dauer-geste) var(--ease-feder);
     &:is(:hover, :focus-visible) {
       rotate: 0deg;
     }
@@ -1751,7 +1751,7 @@
       conic-gradient(from 135deg at 50% 0, var(--color-gold) 90deg, transparent 0) 50% calc(100% - 0.375rem) / 2rem 2rem repeat-x,
       linear-gradient(var(--color-gruen-950) 0 0) 0 0 / 100% 2.5rem no-repeat,
       linear-gradient(var(--color-gruen-950) 0 0) 0 100% / 100% 2.5rem no-repeat,
-      var(--color-koralle);
+      var(--teppich-grund, var(--color-koralle));
   }
   &::after {
     content: '';

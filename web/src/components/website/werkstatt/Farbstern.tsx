@@ -13,7 +13,7 @@ export function Farbstern({ glasur, grund = 'group-has-checked:bg-tinte' }: { gl
       viewBox="-24 -24 48 48"
       aria-hidden="true"
       className={klassen(
-        'size-14 rounded-pill p-1 outline-offset-2 transition-transform duration-(--dauer-geste) ease-eintritt peer-focus-visible:outline-3 motion-safe:group-hover:rotate-45 md:size-16',
+        'size-14 rounded-pill p-1 outline-offset-2 transition-transform duration-(--dauer-geste) ease-feder peer-focus-visible:outline-3 motion-safe:group-hover:rotate-45 md:size-16',
         grund,
       )}
     >

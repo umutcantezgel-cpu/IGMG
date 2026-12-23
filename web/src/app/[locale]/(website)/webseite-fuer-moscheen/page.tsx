@@ -88,7 +88,7 @@ export default async function WebseiteFuerMoscheenSeite() {
                   href={ziel}
                   className="group flex min-h-20 druck items-center gap-5 py-4 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss md:-mx-4 md:px-4 md:text-36"
                 >
-                  <Icon aria-hidden className="size-9 shrink-0 text-tuerkis group-hover:text-gold" />
+                  <Icon aria-hidden className="size-9 shrink-0 text-gruen-700 group-hover:text-gold" />
                   <span className="min-w-0 flex-1 text-balance">{t(`anforderung.${schluessel}`)}</span>
                   <ArrowRight aria-hidden className="size-7 shrink-0" />
                 </Link>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach, eintragIrgendwo } from './hilfen/leiste';
 
 /**
  * H-Q03/Q04 (ADR 0030): Verwaltung › Koran & Hadith. Bereiche erreichbar; Tajwid-Kurztext erfassen und einreichen →
@@ -12,14 +13,13 @@ test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => window.localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
 });
 
-const modul = (page: Page) => page.getByRole('navigation', { name: 'Dashboard-Bereiche' }).getByRole('link', { name: /Koran & Hadith/ });
 const bereich = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Bereiche von Koran & Hadith' }).getByRole('link', { name, exact: true });
 
 test('Bereiche, Tajwid-Text einreichen, Vier-Augen-Freigabe durch eine zweite Person', async ({ page, browser }) => {
   test.setTimeout(180_000);
   await angemeldetesKonto(page, 'religioese_pruefung');
-  await modul(page).click();
+  await (await bereichImFach(page, 'Gebet & Koran', /Koran & Hadith/)).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Koran & Hadith' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Freigaben religiös' })).toBeVisible();
 
@@ -58,7 +58,7 @@ test('Bereiche, Tajwid-Text einreichen, Vier-Augen-Freigabe durch eine zweite Pe
 test('Redaktion: kein Modul in der Seitenleiste, direkte Adresse führt zu „Kein Zugriff“', async ({ page }) => {
   test.setTimeout(120_000);
   await angemeldetesKonto(page, 'redaktion');
-  await expect(modul(page)).toHaveCount(0);
+  await expect(eintragIrgendwo(page, /Koran & Hadith/)).toHaveCount(0);
   await page.goto('/verwaltung/koran/ausgaben');
   await expect(page).toHaveURL(/\/verwaltung\/kein-zugriff$/);
 });

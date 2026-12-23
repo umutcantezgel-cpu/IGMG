@@ -60,7 +60,7 @@ export async function HofTermine({ veranstaltungen, sprache }: { veranstaltungen
                   {KENNUNG[org]}
                   <ArrowRight
                     aria-hidden
-                    className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-2"
+                    className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-2"
                   />
                 </span>
               </li>

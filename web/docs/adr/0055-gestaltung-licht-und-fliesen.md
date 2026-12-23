@@ -195,3 +195,37 @@ Gespiegelt in `src/lib/gestaltung/marke.ts`, `src/lib/seo/og-bild.tsx`, `src/lib
    Nachrichten ohne Foto, Türen am Seitenende).
 6. **Wochenteppich** mit wahren Uhrzeiten, **Sadaka-Stein** als Kopf der Spendenseite, lebende Kacheln auf der Startseite.
 7. Seitenwechsel: Vom alten Bild bleibt nur, was unter dem Kopf liegt; vorher standen dort kurz beide Seiten übereinander.
+
+## Fortschreibung 23.12.2026: Dieselbe Hand in allen Bereichen (Welle 14)
+
+1. **Lern-App** (`gestaltung/lernapp.css`, `aufgabe.css`): Die Kurswahl ist ein Setzkasten mit zwei Laden und goldenem Griff. Jede
+   Aufgabe steht auf derselben tannengrünen Tafel mit Flechtband, die Antworten sind Platten. Nach dem Prüfen setzt sich die
+   Lösung in Gold in die Lücke, ein Knoten wandert ins Fortschrittsband. Der Lernpfad kommt fertig vom Server.
+2. **Mein Bereich** (`bereich.css`, `unterricht.css`): flacher Kopf, am Telefon eine Leiste am unteren Rand mit höchstens fünf
+   Zielen, Kinder als Karten mit eigener Fliese, Anwesenheit als Sternreihe.
+3. **Verwaltung** (`verwaltung.css`, `listen.css`): Die Seitenleiste ordnet alle Punkte in sechs Fächer (Website, Unterricht,
+   Gebet & Koran, Aushang & Druck, Post, Betrieb); das ersetzt die Gruppen aus H-B05. „Springen“ (Strg K) findet jede Seite.
+   Die Übersicht ist ein Pult: Was wartet, liegt als Umschlag obenauf.
+4. **Bausteine freier Seiten** (`bausteine.css`, ADR 0032): Seiten, die der Vorstand selbst baut, stehen auf denselben Flächen wie
+   der Rest. Gebetszeiten sind sechs Bögen mit dem Himmel ihrer Zeit (`data-licht`), Kontakt und Aufruf Bänder über die ganze
+   Breite, der Aufruf mit der Tür zu seinem Ziel.
+5. **Wandbord** (`bord.css`, `weiter/Bord.tsx`): Seiten zum Entdecken verweisen mit den Gegenständen der Türen aufeinander.
+6. **Tag und Nacht** heißt im Kopf ein halb gefüllter Achtstern (`TagNacht`), nie eine Mondsichel (MN-27).
+
+## Fortschreibung 23.12.2026: Flüssig (Bewegung nur mit Ebenen)
+
+Rückmeldung des Nutzers: Die Bewegung soll flüssiger laufen. Gemessen mit Wischgesten am Telefon (390 px, Rechner auf ein Viertel
+gedrosselt) fiel auf der Startseite fast jedes vierte Bild aus, auf allen anderen Seiten kaum eines. Ursache war der Torweg:
+Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild neu gemalt.
+
+1. **Beim Rollen und beim Seitenwechsel bewegen sich nur `translate`, `scale`, `rotate`, `transform` und `opacity`.** Das sind fertige
+   Ebenen, die die Grafikkarte verschiebt. `clip-path`, `mask-*`, `filter` und eigene Eigenschaften (`--auf`, `--wisch`) nur bei
+   kleinen Stücken oder einmaligen Auftritten.
+2. **Fenster und Gegenbewegung:** Soll ein Ausschnitt wachsen oder wandern, steht die Form (Bogen, Fliesenkante) fest auf einem
+   Fenster, das sich bewegt; der Inhalt darin läuft um genau so viel zurück. So gebaut sind der Torweg (Stützstellen aus
+   `scripts/gestaltung/torweg.mjs`) und der Seitenwechsel (`seite-fenster`, `seite-steht`; die alte Seite heißt dabei `seite-alt`).
+3. **Türen drehen ihre Flügel selbst** statt über eine Eigenschaft am Rahmen; unter dem Zeiger kommt `rotate` dazu.
+4. **Federn als Kurven:** `--ease-eintritt` ist die Antwort einer Feder mit Dämpfung 1 und läuft aus dem Stand an (vorher sprang sie
+   im ersten Zwanzigstel). Neu `--ease-feder` (Dämpfung 0,72) für Zeichen, die auf Zeiger und Druck antworten.
+5. Sichtbarkeit (`visibility`) steht in einer eigenen Animation, sonst zieht sie Lage und Deckkraft vom Grafikprozess ab.
+6. Kein Skript für weiches Rollen: Das Rollen des Geräts ist am weichsten.

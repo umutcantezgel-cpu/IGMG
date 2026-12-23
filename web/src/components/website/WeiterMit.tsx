@@ -65,7 +65,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
             {ziel.beschreibung}
             <ArrowRight
               aria-hidden
-              className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-2"
+              className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-2"
             />
           </p>
         </div>

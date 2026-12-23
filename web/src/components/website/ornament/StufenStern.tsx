@@ -3,11 +3,11 @@ import { cn } from '@/lib/utils';
 
 /** Glasuren der Stufen in fester Reihenfolge: dieselbe Stufe hat im Planer der Lehrkraft und auf dem Lernweg des Kindes dieselbe Farbe. */
 const GLASUREN = [
-  'bg-kobalt text-weiss',
-  'bg-gold text-tinte',
-  'bg-tuerkis text-weiss',
-  'bg-koralle text-weiss',
   'bg-gruen-700 text-weiss',
+  'bg-gold text-tinte',
+  'bg-minze text-gruen-950',
+  'bg-koralle text-weiss',
+  'bg-salbei text-weiss',
 ];
 
 /**

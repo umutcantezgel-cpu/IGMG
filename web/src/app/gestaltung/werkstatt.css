@@ -71,7 +71,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .lupe {
-    transition: --lupe-r var(--dauer-geste) var(--ease-eintritt);
+    transition: --lupe-r var(--dauer-geste) var(--ease-feder);
   }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .lupe {
@@ -936,9 +936,9 @@
   .malblatt-haken,
   .malstapel > span {
     transition:
-      rotate var(--dauer-geste) var(--ease-eintritt),
-      scale var(--dauer-geste) var(--ease-eintritt),
-      translate var(--dauer-geste) var(--ease-eintritt),
+      rotate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder),
+      translate var(--dauer-geste) var(--ease-feder),
       opacity var(--dauer-wechsel) var(--ease-standard);
   }
   .malfeld,

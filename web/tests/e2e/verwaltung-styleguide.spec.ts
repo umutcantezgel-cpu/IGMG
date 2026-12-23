@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { angemeldetesKonto } from './hilfen/konto';
+import { bereichImFach } from './hilfen/leiste';
 
 /**
  * V14 Verwaltung › Styleguide: Aufruf über die Seitenleiste, Sprungnavigation, Token-Namen aus der Liste,
@@ -20,7 +21,7 @@ test('Styleguide: Aufruf, Abschnitte, Tokens, Felder und Barrierefreiheit', asyn
   page.on('console', (m) => m.type() === 'error' && konsole.push(m.text()));
   await angemeldetesKonto(page);
 
-  await page.getByRole('navigation', { name: 'Dashboard-Bereiche' }).getByRole('link', { name: 'Styleguide', exact: true }).click();
+  await (await bereichImFach(page, 'Betrieb', 'Styleguide')).click();
   await expect(page).toHaveURL(/\/verwaltung\/styleguide$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Styleguide & Design System' })).toBeVisible();
 

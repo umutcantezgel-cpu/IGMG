@@ -90,7 +90,7 @@ export default async function VorstandSeite() {
               <p className="text-18 leading-einleitung text-pretty md:text-20">{t('aktuellText')}</p>
               <svg aria-hidden="true" viewBox="-100 -100 200 200" className="diwan-stern">
                 <path d={stern(12, 96, 74)} className="fill-gold" />
-                <path d={stern(12, 80, 60)} className="fill-kobalt" />
+                <path d={stern(12, 80, 60)} className="fill-gruen-950" />
                 <path d={stern(12, 52, 34)} className="fill-papier" />
                 <path d={stern(12, 24, 16)} className="fill-koralle" />
               </svg>

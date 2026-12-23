@@ -73,7 +73,7 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   /* Der Band kommt ein Stück aus dem Regal */
   .hatim-regal a .hatim-band {
-    transition: translate var(--dauer-geste) var(--ease-eintritt);
+    transition: translate var(--dauer-geste) var(--ease-feder);
   }
   .hatim-regal a:hover .hatim-band:not(.hatim-luecke) {
     translate: 0 -0.75rem;
