@@ -47,7 +47,7 @@ test('Kurs anlegen, auf den Korankursen sehen, ändern, Papierkorb und endgülti
   await page.getByLabel('Leitung', { exact: true }).fill('[Name der Lehrkraft]');
   await page.getByLabel('Kursinhalte', { exact: true }).fill('Tajwid\nHifz');
   await page.getByLabel('Verfügbarkeit', { exact: true }).selectOption('voranmeldung');
-  await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
+  await page.getByRole('radio', { name: 'Auf der Website' }).check();
   await page.getByRole('button', { name: 'Erstellen' }).click();
   await expect(page).toHaveURL(/\/verwaltung\/kurse\/[0-9a-f-]{36}\?angelegt=1$/);
   await expect(page.getByText('Der Kurs wurde angelegt.')).toBeVisible();

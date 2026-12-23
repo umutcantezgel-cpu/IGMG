@@ -5,6 +5,7 @@ import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import type { Sprache } from '@/lib/i18n/inhalt';
+import { zerlegeKurszeiten } from '@/lib/kurse/zeiten';
 import type { BildDaten } from '@/lib/medien/bild';
 import { cn } from '@/lib/utils';
 import type { Anmeldeweg, KursDaten } from '@/server/queries/kurse';
@@ -27,9 +28,6 @@ export function zielFuer(anmeldeweg: Anmeldeweg, slug?: string): Ziel | null {
   return null;
 }
 
-/** Uhrzeitspanne im freien Text der Kurszeiten („Samstag & Sonntag - 13:00–15:00 Uhr“); „Uhr“ steht als eigene Gruppe. */
-const ZEITSPANNE = /(\d{1,2}:\d{2}\s?(?:[–-]|bis)\s?\d{1,2}:\d{2})(\s?Uhr)?/g;
-
 /**
  * Kurszeiten groß (ADR 0055: Uhrzeiten sind Bilder): die Tage in der Titelschrift, jede Zeitspanne so breit wie ihre
  * Spalte (cqi) und nie umbrochen. Steht keine Uhrzeit im Text, erscheint er ganz in Titelgröße. Nur Darstellung, Daten unverändert.
@@ -37,27 +35,19 @@ const ZEITSPANNE = /(\d{1,2}:\d{2}\s?(?:[–-]|bis)\s?\d{1,2}:\d{2})(\s?Uhr)?/g;
 function KursZeiten({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache }) {
   const { text, lang } = textMitSprache(feld, sprache);
   if (!text) return null;
-  const teile: { text: string; uhr?: string; gross: boolean }[] = [];
-  let ende = 0;
-  for (const m of text.matchAll(ZEITSPANNE)) {
-    teile.push({ text: text.slice(ende, m.index), gross: false }, { text: m[1] ?? '', uhr: m[2]?.trim(), gross: true });
-    ende = m.index + m[0].length;
-  }
-  teile.push({ text: text.slice(ende), gross: false });
   return (
     <span lang={lang} className="@container flex flex-col gap-1">
-      {teile.map((teil, i) =>
+      {zerlegeKurszeiten(text).map((teil, i) =>
         teil.gross ? (
           <span key={i} className="flex items-baseline gap-x-[1.5cqi] whitespace-nowrap">
             <span className="zeit text-[length:15cqi] leading-none tracking-titel">{teil.text}</span>
             {teil.uhr ? <span className="font-display text-[length:max(1rem,4.5cqi)] font-bold">{teil.uhr}</span> : null}
           </span>
-        ) : // Trennstriche zwischen Tagen und Uhrzeit ersetzt der Zeilenwechsel
-        teil.text.replace(/^[\s–-]+|[\s–-]+$/g, '') ? (
+        ) : (
           <span key={i} className="font-display text-24 leading-tight font-bold md:text-30">
-            {teil.text.replace(/^[\s–-]+|[\s–-]+$/g, '')}
+            {teil.text}
           </span>
-        ) : null,
+        ),
       )}
     </span>
   );

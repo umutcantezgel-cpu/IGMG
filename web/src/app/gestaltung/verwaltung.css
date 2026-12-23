@@ -633,6 +633,33 @@
     }
   }
 }
+/* Vorschau eines Kurses: kleines Kursbuch mit Einband, Papierkanten und goldenem Lesezeichen (`KursVorschau`) */
+.kursheft {
+  position: relative;
+  padding: 0.625rem 0.625rem 0.875rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-zypresse);
+  box-shadow: var(--shadow-s2);
+}
+.kursheft-seite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-tinte) 12%, var(--color-papier)), var(--color-papier) 1.75rem);
+  padding: 1.25rem 1rem 1.25rem 1.5rem;
+  box-shadow:
+    0 3px 0 -1px var(--color-papier),
+    0 4px 0 -1px var(--color-rand);
+}
+.kursheft-band {
+  position: absolute;
+  inset: -0.375rem 1.5rem auto auto;
+  inline-size: 2.25rem;
+  block-size: 3.5rem;
+  background: var(--color-gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
 /* Speicherleiste mit Stand (`SpeicherBalken`): links Stern und Wort, daneben der Schalter, rechts der Knopf. Am Telefon steht der
    Schalter in eigener Reihe darüber */
 .speicherbalken {

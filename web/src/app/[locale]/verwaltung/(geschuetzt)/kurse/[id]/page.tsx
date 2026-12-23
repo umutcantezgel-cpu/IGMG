@@ -57,6 +57,7 @@ export default async function KursBearbeiten({ params, searchParams }: PageProps
         verfuegbarkeit={optionen.verfuegbarkeit}
         bilder={bilder}
         nurLesen={nurLesen}
+        zuletzt={k.aktualisiertAm.toISOString()}
       />
     </>
   );
