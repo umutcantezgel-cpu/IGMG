@@ -440,10 +440,14 @@
       "text": "The new Fatih Mosque is complete – a place for prayer, learning and encounter, open to everyone."
     },
     "fasten": {
-      "vorschauTitel": "Fasting arc – preview",
-      "vorschauHinweis": "Preview for demonstrations: this is how the arc appears on the home page during Ramadan, shown here with today’s times.",
-      "zeigen": "Show fasting arc (Ramadan preview)",
-      "zurueck": "Show daily arc",
+      "bisIftar": "Until iftar",
+      "bisImsak": "Until imsak",
+      "iftar": "Iftar",
+      "tag": "Day {tag} of Ramadan",
+      "reihe": "Day {tag} of {anzahl} in Ramadan",
+      "vorschauHinweis": "Preview: this is how the opening looks in Ramadan, here with today’s times.",
+      "zeigen": "Ramadan preview",
+      "zurueck": "Back to today",
       "ramadan": "Imsakiye and Ramadan"
     },
     "ueberblick": {

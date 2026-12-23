@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bogenArt } from '@/components/website/start/bogenwahl';
+import { bogenArt, fastenZiel } from '@/components/website/start/bogenwahl';
 import { ramadanImFenster } from '@/components/website/start/ramadan-fenster';
 import { tagPlus } from '@/lib/kalender/raster';
 
@@ -36,12 +36,12 @@ describe('ramadanImFenster (Server, Hidschri-Logik)', () => {
 describe('bogenArt (Browser, ohne Kalender)', () => {
   const ramadan = ['2027-02-08', '2027-02-09', '2027-02-10'];
 
-  it('im Ramadan: Fastenbogen, mit und ohne Vorschau-Schalter', () => {
+  it('im Ramadan: Fastentag, mit und ohne Vorschau-Schalter', () => {
     expect(bogenArt({ heute: '2027-02-09', ramadan, vorschau: false, gewaehlt: false })).toBe('fasten');
     expect(bogenArt({ heute: '2027-02-09', ramadan, vorschau: true, gewaehlt: true })).toBe('fasten');
   });
 
-  it('außerhalb: Tagesbogen; Vorschau nur mit Schalter UND Wahl der Vorführung', () => {
+  it('außerhalb: nächstes Gebet; Vorschau nur mit Schalter UND Wahl', () => {
     expect(bogenArt({ heute: '2027-02-07', ramadan, vorschau: false, gewaehlt: false })).toBe('tag');
     expect(bogenArt({ heute: '2027-02-07', ramadan, vorschau: false, gewaehlt: true })).toBe('tag');
     expect(bogenArt({ heute: '2027-02-07', ramadan, vorschau: true, gewaehlt: false })).toBe('tag');
@@ -54,17 +54,33 @@ describe('bogenArt (Browser, ohne Kalender)', () => {
   });
 });
 
+describe('fastenZiel (Browser)', () => {
+  const heute = { datum: '2027-02-09', imsak: '06:02', aksam: '17:36' };
+  const morgen = { datum: '2027-02-10', imsak: '06:00' };
+  const um = (zeit: string) => new Date(`2027-02-09T${zeit}:00+01:00`);
+
+  it('vor Imsak bis Imsak, am Fastentag bis zum Iftar, danach bis zum nächsten Imsak', () => {
+    expect(fastenZiel(heute, morgen, um('05:02'), true)).toEqual({ art: 'imsak', zeit: '06:02', restMs: 3_600_000 });
+    expect(fastenZiel(heute, morgen, um('16:36'), true)).toEqual({ art: 'iftar', zeit: '17:36', restMs: 3_600_000 });
+    expect(fastenZiel(heute, morgen, um('18:00'), true)).toEqual({ art: 'imsak', zeit: '06:00', restMs: 12 * 3_600_000 });
+  });
+
+  it('nach dem letzten Iftar steht wieder das nächste Gebet', () => {
+    expect(fastenZiel(heute, morgen, um('18:00'), false)).toBeNull();
+  });
+});
+
 describe('Bauweise der Startseite', () => {
   const quelle = (p: string) => readFileSync(join(import.meta.dirname, '..', '..', 'src', p), 'utf8');
 
-  it('StartBogen ist eine Client-Insel ohne islamischen Kalender, Cookies oder Header', () => {
-    const s = quelle('components/website/start/StartBogen.tsx');
+  it('BuehneZeit ist eine Client-Insel ohne islamischen Kalender, Cookies oder Header', () => {
+    const s = quelle('components/website/start/BuehneZeit.tsx');
     expect(s.startsWith("'use client'")).toBe(true);
     expect(s).not.toMatch(/gebetszeiten\/hijri|ramadan-fenster|next\/headers|document\.cookie/);
   });
 
-  it('Tagesbogen (Server) liest den Schalter ramadan_vorschau und rechnet die Ramadan-Tage', () => {
-    const s = quelle('components/website/start/Tagesbogen.tsx');
+  it('Buehne (Server) liest den Schalter ramadan_vorschau und rechnet die Ramadan-Tage', () => {
+    const s = quelle('components/website/start/Buehne.tsx');
     expect(s).toMatch(/funktionAn\('ramadan_vorschau'\)/);
     expect(s).toMatch(/ramadanImFenster\(/);
     expect(s).not.toMatch(/next\/headers|cookies\(|headers\(/);

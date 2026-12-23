@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
 import de from '../../messages/de.json';
 import projekte from '../../messages/bereiche/projekte.json';
-import ramadan from '../../messages/bereiche/ramadan.json';
 import { istRamadan } from '../../src/lib/gebetszeiten/hijri';
 import { berlinerDatum } from '../../src/lib/gebetszeiten/naechstes';
 
 /**
  * E2E Erzählansichten (Paket H-B09, Vorführpfad Station 1): Startseite mit „Unsere neue Moschee – eröffnet“ und
- * Tages- bzw. Fastenbogen (B-06/B-20), Über uns mit der Eröffnung als letzter Station (B-07), Cüz-Ring mit Staffel
+ * Bühne mit nächstem Gebet bzw. Fastentag (B-06/B-20), Über uns mit der Eröffnung als letzter Station (B-07), Cüz-Ring mit Staffel
  * ≤ 8 (K-007), keine Mondsichel in Leiste und Gebetszeiten (MN-27). Texte aus messages, Inhalte aus den Seeds.
  * Die E2E-Umgebung läuft als Produktion: Der Schalter `ramadan_vorschau` ist aus, es gibt keinen Vorschau-Knopf.
  */
 const START = de.start;
+const LEISTE = de.leiste;
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
@@ -42,29 +42,28 @@ test.describe('Startseite', () => {
     await expect(abschnitt.getByRole('link', { name: START.moschee.geschichte })).toHaveAttribute('href', '/ueber-uns');
   });
 
-  test('Bogen nach dem Datum: im Ramadan der Fastenbogen, sonst der Tagesbogen', async ({ page }) => {
+  test('Bühne nach dem Datum: im Ramadan zählt sie bis Iftar oder Imsak, sonst bis zum nächsten Gebet', async ({ page }) => {
     await page.goto('/');
-    const imRamadan = istRamadan(berlinerDatum(new Date()));
-    const titel = imRamadan ? ramadan.de.ramadan.bogen.titel : START.bogenTitel;
-    await expect(page.locator('figure figcaption').filter({ hasText: titel }).first()).toBeVisible();
+    const buehne = page.getByRole('region', { name: START.titel });
+    if (istRamadan(berlinerDatum(new Date()))) {
+      await expect(buehne.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
+    } else {
+      await expect(buehne.getByText(LEISTE.naechstes, { exact: true })).toBeVisible();
+      await expect(buehne.getByRole('link', { name: LEISTE.alle })).toHaveAttribute('href', '/gebetszeiten');
+    }
   });
 
-  test('Ramadan-Vorschau nur mit Schalter: der Knopf zeigt den Fastenbogen als Vorschau und führt zurück', async ({ page }) => {
+  test('Ramadan-Vorschau nur mit Schalter: der Knopf zeigt den Fastentag und führt zurück', async ({ page }) => {
     await page.goto('/');
-    const knopf = page.getByRole('button', { name: START.fasten.zeigen });
-    // Produktion (E2E-Lauf): Schalter aus → kein Knopf, der Tagesbogen bleibt. Entwicklung/Vorschau: Schalter an.
-    if ((await knopf.count()) === 0 || istRamadan(berlinerDatum(new Date()))) {
-      await expect(knopf).toHaveCount(0);
-      return;
-    }
+    const buehne = page.getByRole('region', { name: START.titel });
+    const knopf = buehne.getByRole('button', { name: START.fasten.zeigen });
+    // Produktion ohne `ramadan_vorschau` oder echter Ramadan: kein Knopf (die Regel selbst prüft tests/unit/startbogen.test.ts)
+    if ((await knopf.count()) === 0 || istRamadan(berlinerDatum(new Date()))) return;
     await knopf.click();
-    await expect(page.locator('figure figcaption').filter({ hasText: START.fasten.vorschauTitel })).toBeVisible();
-    await expect(page.getByText(START.fasten.vorschauHinweis)).toBeVisible();
-    await expect(page.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
-    const zurueck = page.getByRole('button', { name: START.fasten.zurueck });
-    await expect(zurueck).toBeFocused();
-    await zurueck.click();
-    await expect(page.locator('figure figcaption').filter({ hasText: START.bogenTitel })).toBeVisible();
+    await expect(buehne.getByText(START.fasten.vorschauHinweis)).toBeVisible();
+    await expect(buehne.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
+    await buehne.getByRole('button', { name: START.fasten.zurueck }).click();
+    await expect(buehne.getByText(LEISTE.naechstes, { exact: true })).toBeVisible();
   });
 });
 

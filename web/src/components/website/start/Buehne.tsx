@@ -4,10 +4,13 @@ import { Himmel } from '@/components/website/ornament/Himmel';
 import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { tageszeilen } from '@/lib/gebetszeiten/hijri';
+import { funktionAn } from '@/lib/funktionen';
+import { hijriDatum, tageszeilen } from '@/lib/gebetszeiten/hijri';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
-import { BuehneZeit } from './BuehneZeit';
+import { ramadanUm, tageVonBis } from '@/lib/kalender/ramadan';
+import { BuehneZeit, type BuehneFasten } from './BuehneZeit';
+import { ramadanImFenster } from './ramadan-fenster';
 
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 
@@ -28,12 +31,36 @@ const ARABISCH: Record<Gebet, string> = {
  */
 export async function Buehne() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tk, tl, fenster] = await Promise.all([
+  const [t, tk, tl, fenster, vorschau] = await Promise.all([
     getTranslations('start'),
     getTranslations('kopf'),
     getTranslations('leiste'),
     ladeGebetszeitenFenster(),
+    funktionAn('ramadan_vorschau'),
   ]);
+  const ramadan = ramadanImFenster(fenster.tage.map((d) => d.datum));
+  // Nur, wenn der Ramadan im Fenster liegt oder die Vorschau an ist: sonst bleibt die Seite leicht
+  const monat = ramadan.length ? ramadanUm(ramadan[0]) : null;
+  const fasten: BuehneFasten | undefined =
+    ramadan.length || vorschau
+      ? {
+          tage: Object.fromEntries(ramadan.map((d) => [d, hijriDatum(d).tag])),
+          anzahl: monat ? tageVonBis(monat.von, monat.bis).length : 30,
+          vorschau,
+          href: pfadFuer('/ramadan', sprache),
+          texte: {
+            bisIftar: t('fasten.bisIftar'),
+            bisImsak: t('fasten.bisImsak'),
+            iftar: t('fasten.iftar'),
+            tag: t('fasten.tag', { tag: '{tag}' }),
+            reihe: t('fasten.reihe', { tag: '{tag}', anzahl: '{anzahl}' }),
+            vorschauHinweis: t('fasten.vorschauHinweis'),
+            zeigen: t('fasten.zeigen'),
+            zurueck: t('fasten.zurueck'),
+            ramadan: t('fasten.ramadan'),
+          },
+        }
+      : undefined;
   return (
     <section aria-labelledby="hero-titel" className="relative -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
       <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="max-md:top-auto max-md:h-[34rem]" />
@@ -50,6 +77,7 @@ export async function Buehne() {
             tage={fenster.tage}
             referenz={fenster.referenz}
             alleHref={pfadFuer('/gebetszeiten', sprache)}
+            fasten={fasten}
             texte={{
               naechstes: tl('naechstes'),
               namen: Object.fromEntries(GEBETE.map((g) => [g, tl(g)])) as Record<Gebet, string>,

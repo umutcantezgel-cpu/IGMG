@@ -1,12 +1,14 @@
+import { zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+
 /**
- * Welcher Bogen steht auf der Startseite (Vorführpfad Station 1, B-06/B-20)? Reine Funktion ohne Kalenderrechnung, damit
+ * Zeigt die Bühne der Startseite den Fastentag oder das nächste Gebet (Vorführpfad Station 1, B-06/B-20)? Reine Funktion ohne Kalenderrechnung, damit
  * sie im Browser läuft, ohne den islamischen Kalender zu laden (H-L01): Die Ramadan-Tage des Fensters rechnet der Server
  * (`ramadanImFenster`), der Browser vergleicht nur das heutige Datum (Europe/Berlin) mit der Liste.
  *
- * - `fasten`: heute ist ein Ramadan-Tag → Fastenbogen statt Tagesbogen.
- * - `fasten-vorschau`: außerhalb des Ramadan nur, wenn der Schalter `ramadan_vorschau` an ist **und** die Vorführung den
- *   Fastenbogen gewählt hat (Knopf unter dem Bogen); sonst bleibt der Tagesbogen der große Moment der Startseite.
- * - `tag`: Tagesbogen.
+ * - `fasten`: heute ist ein Ramadan-Tag → bis zum Iftar bzw. bis Imsak, dazu die Sternreihe der Fastentage.
+ * - `fasten-vorschau`: außerhalb des Ramadan nur, wenn der Schalter `ramadan_vorschau` an ist **und** jemand die Vorschau
+ *   gewählt hat (Knopf neben „Alle Gebetszeiten“).
+ * - `tag`: nächstes Gebet.
  */
 export type BogenArt = 'tag' | 'fasten' | 'fasten-vorschau';
 
@@ -22,11 +24,32 @@ export function bogenArt({
   ramadan: readonly string[];
   /** Funktionsschalter `ramadan_vorschau` */
   vorschau: boolean;
-  /** Vorführung hat den Fastenbogen gewählt */
+  /** Vorschau gewählt */
   gewaehlt: boolean;
 }): BogenArt {
   if (ramadan.includes(heute)) return 'fasten';
   return vorschau && gewaehlt ? 'fasten-vorschau' : 'tag';
+}
+
+/** Ziel der Bühne im Ramadan: tagsüber das Iftar (Akşam), davor und danach das nächste Imsak. */
+export type FastenZiel = { art: 'iftar' | 'imsak'; zeit: string; restMs: number };
+
+/**
+ * Worauf die Bühne im Ramadan zählt. Nach dem letzten Iftar des Monats (`morgenRamadan` = false) `null` – dann steht dort
+ * wieder das nächste Gebet.
+ */
+export function fastenZiel(
+  heute: { datum: string; imsak: string; aksam: string },
+  morgen: { datum: string; imsak: string } | null,
+  jetzt: Date,
+  morgenRamadan: boolean,
+): FastenZiel | null {
+  const bis = (datum: string, zeit: string) => zeitpunkt(datum, zeit).getTime() - jetzt.getTime();
+  const imsak = bis(heute.datum, heute.imsak);
+  if (imsak > 0) return { art: 'imsak', zeit: heute.imsak, restMs: imsak };
+  const iftar = bis(heute.datum, heute.aksam);
+  if (iftar > 0) return { art: 'iftar', zeit: heute.aksam, restMs: iftar };
+  return morgen && morgenRamadan ? { art: 'imsak', zeit: morgen.imsak, restMs: bis(morgen.datum, morgen.imsak) } : null;
 }
 
 /**
