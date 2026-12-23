@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -73,13 +73,13 @@ export default async function LehrplanPlanerSeite({ searchParams }: PageProps<'/
   return (
     <>
       <NextLink
-        href="/verwaltung/lehrplan"
+        href={daten?.gruppe.kursart ? `/verwaltung/lehrplan#kursart-${daten.gruppe.kursart}` : '/verwaltung/lehrplan'}
         className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
       >
         <ArrowLeft aria-hidden className="size-5" />
         {t('kopf.zumLehrplan')}
       </NextLink>
-      <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('einleitung')} />
+      <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={daten ? undefined : t('einleitung')} />
       {!bearbeiten ? <Meldung art="info">{t('nurLesen')}</Meldung> : null}
       {gewuenscht && !daten ? <Meldung art="fehler">{t('gruppen.unbekannt')}</Meldung> : null}
 
@@ -99,9 +99,10 @@ export default async function LehrplanPlanerSeite({ searchParams }: PageProps<'/
       ) : daten ? (
         gruppen.length > 1 ? (
           <nav aria-label={t('gruppen.navigation')}>
-            <ul className="flex flex-wrap gap-2">
+            {/* Am Telefon eine Wischreihe, die gewählte Gruppe steht gleich im Bild */}
+            <ul className="flex gap-2 max-md:-mx-4 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-4 md:flex-wrap">
               {gruppen.map((g) => (
-                <li key={g.id}>
+                <li key={g.id} className={cn('max-md:shrink-0', g.id === daten.gruppe.id && '[scroll-initial-target:nearest]')}>
                   <NextLink
                     href={`/verwaltung/lehrplan/planer?gruppe=${g.id}`}
                     aria-current={g.id === daten.gruppe.id ? 'page' : undefined}
@@ -196,7 +197,7 @@ async function Plan({
   return (
     <section aria-labelledby="planer-gruppe" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           <h2 id="planer-gruppe" lang="de" className="text-30">
             {g.name.de}
           </h2>
@@ -210,12 +211,6 @@ async function Plan({
             <Users aria-hidden className="size-5" />
             {t('kopf.zurGruppe')}
           </NextLink>
-          {g.kursart ? (
-            <NextLink href={`/verwaltung/lehrplan#kursart-${g.kursart}`} className={cn(ansichtLink, ansichtInaktiv, 'gap-2')}>
-              <BookOpen aria-hidden className="size-5" />
-              {t('kopf.zumLehrplan')}
-            </NextLink>
-          ) : null}
         </p>
       </div>
 

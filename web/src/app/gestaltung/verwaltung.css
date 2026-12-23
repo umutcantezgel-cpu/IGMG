@@ -22,6 +22,178 @@
       var(--color-gruen-950);
   }
 }
+/*
+ * Planer: Schuljahresband (`lernen/Schuljahresband.tsx`). Jeder Termin ist ein Stern auf einem Faden; bis heute ist der Faden golden. Das
+ * Band klebt oben, solange der Planer im Bild ist, und rollt quer, wenn die Termine nicht nebeneinander passen.
+ */
+[data-planer] {
+  --bandhoehe: 6.75rem;
+}
+.schuljahresband {
+  position: sticky;
+  z-index: var(--ebene-kopf);
+  top: 0;
+  margin-block-start: -1.5rem;
+  background: var(--background-color-weiss);
+  border-block-end: 2px solid var(--color-tinte);
+  @media (width < 48rem) {
+    margin-inline: -1rem;
+  }
+}
+.schuljahresband-rolle {
+  position: relative;
+  display: flex;
+  min-block-size: var(--bandhoehe);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.schuljahresband-monat {
+  flex-basis: auto;
+  flex-shrink: 0;
+  &:not(:first-child) {
+    border-inline-start: 1px solid var(--color-linie);
+  }
+  & > ol > li {
+    flex: 1 0 3rem;
+  }
+}
+/* Der Name bleibt links stehen, solange sein Monat durchläuft */
+.schuljahresband-name {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  padding: 0.375rem 0.625rem 0;
+  font-size: var(--text-16);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-tinte-2);
+  [data-sichtbar] > & {
+    color: var(--color-tinte);
+    text-decoration: underline 0.1875rem var(--color-gold);
+    text-underline-offset: 0.25rem;
+  }
+}
+.schuljahresband-termin {
+  position: relative;
+  /* Der Faden: ein Stück je Termin, auf Höhe der Sternmitte */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1.5rem 0 auto;
+    block-size: 2px;
+    background: var(--color-linie);
+  }
+  &[data-vorbei]::before {
+    background: var(--color-gold);
+  }
+}
+.schuljahresband-knopf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: 100%;
+  min-inline-size: 3rem;
+  padding-block: 0.375rem 0.625rem;
+  cursor: pointer;
+  outline-offset: -3px;
+  [data-vorbei] > & {
+    color: var(--color-tinte-2);
+  }
+  /* Der nächste Termin: goldener Strich unter seinem Tag */
+  &[data-naechster]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: 1.75rem;
+    block-size: 0.25rem;
+    background: var(--color-gold);
+  }
+}
+.schuljahresband-stern {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 2.25rem;
+  inline-size: 2.25rem;
+  transition: scale var(--dauer-wechsel) var(--ease-feder);
+  /* Noch frei: eine kleine Öffnung im Faden, sie wächst, sobald gezogen wird */
+  &[data-leer]::before {
+    content: '';
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    rotate: 45deg;
+    background: var(--background-color-weiss);
+    border: 2px solid var(--color-salbei);
+    transition:
+      scale var(--dauer-wechsel) var(--ease-feder),
+      background-color var(--dauer-rueckmeldung);
+  }
+  [data-vorbei] &[data-leer]::before {
+    border-color: var(--color-gold);
+  }
+  &[data-aus]::before {
+    border-color: var(--color-rand);
+    border-style: dashed;
+  }
+  .schuljahresband-knopf:is(:hover, :focus-visible) & {
+    scale: 1.12;
+  }
+  [data-zieht] [data-ablage] &[data-leer]::before {
+    scale: 1.35;
+    background: var(--color-minze);
+  }
+  [data-zieht] [data-ziel] & {
+    scale: 1.35;
+    &[data-leer]::before {
+      background: var(--color-gruen-700);
+    }
+  }
+}
+.schuljahresband-mehr {
+  position: absolute;
+  inset: -0.375rem -0.75rem auto auto;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .schuljahresband-stern,
+  .schuljahresband-stern::before {
+    transition: none;
+  }
+}
+/* Vergangene Termine liegen zugeklappt über den kommenden */
+.planer-vergangen {
+  & > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 3rem;
+    inline-size: fit-content;
+    padding-inline-end: 0.75rem;
+    font-size: var(--text-18);
+    font-weight: 700;
+    color: var(--color-tinte-2);
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    & > svg {
+      transition: rotate var(--dauer-wechsel) var(--ease-standard);
+    }
+  }
+  &[open] > summary > svg {
+    rotate: 180deg;
+  }
+}
 /* Eine Stufe rastet in ihrem Blatt ein (nutzt `stein-setzt` aus formular.css) */
 @media (prefers-reduced-motion: no-preference) {
   .plan-rastet {

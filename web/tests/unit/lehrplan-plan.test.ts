@@ -309,12 +309,11 @@ describe('Eingabe für planSpeichern', () => {
     expect(fehlerTexte.ausgefallen).toContain('neu');
   });
 
-  it('Knöpfe an eingeplanten Stufen: sichtbarer Kurztext steht am Anfang des zugänglichen Namens (WCAG 2.5.3)', () => {
+  it('Menü an eingeplanten Stufen: jeder Eintrag hat einen Text, der Knopf nennt Nummer und Titel der Stufe', () => {
     const chip: Record<string, string> = texte.planer.chip;
-    for (const k of ['frueher', 'spaeter', 'entfernen']) {
-      expect(chip[`${k}Kurz`], k).toBeTruthy();
-      expect(chip[k].startsWith(`${chip[`${k}Kurz`]}:`), k).toBe(true);
-    }
+    for (const k of ['frueher', 'spaeter', 'entfernen']) expect(chip[`${k}Kurz`], k).toBeTruthy();
+    expect(chip.menue).toContain('{nr}');
+    expect(chip.menue).toContain('{titel}');
     // Hinweis und Handbuch nennen die Knöpfe beim sichtbaren Namen
     expect(texte.planer.hinweis.ausgefallen).toContain(`„${chip.spaeterKurz}“`);
   });

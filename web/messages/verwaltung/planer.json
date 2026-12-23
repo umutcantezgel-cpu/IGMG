@@ -51,7 +51,6 @@
       "titel": "Werkzeuge",
       "verteilen": "Automatisch verteilen",
       "verteilenHinweis": "Verteilt die noch offenen Stufen in Lehrplan-Reihenfolge gleichmäßig auf die freien künftigen Termine. Sie passen danach in Ruhe an.",
-      "nichtsOffen": "Alle Stufen sind schon eingeplant.",
       "keinFreierTermin": "Es gibt keinen freien künftigen Termin.",
       "rueckgaengig": "Rückgängig",
       "leeren": "Alles leeren",
@@ -93,12 +92,14 @@
       "themaName": " am {termin}",
       "themaPlatzhalter": "frei, z. B. Wiederholung",
       "uhr": "{zeit} Uhr",
-      "zumNaechsten": "Zum nächsten Termin: {termin}"
+      "vergangene": "{anzahl, plural, one {# vergangener Termin} other {# vergangene Termine}}"
+    },
+    "band": {
+      "titel": "Schuljahresband",
+      "frei": "noch frei"
     },
     "chip": {
-      "frueher": "Früher: Stufe {nr}, {titel}",
-      "spaeter": "Später: Stufe {nr}, {titel}",
-      "entfernen": "Herausnehmen: Stufe {nr}, {titel}",
+      "menue": "Verschieben oder herausnehmen: Stufe {nr}, {titel}",
       "frueherKurz": "Früher",
       "spaeterKurz": "Später",
       "entfernenKurz": "Herausnehmen"

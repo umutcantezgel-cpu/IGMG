@@ -1,6 +1,19 @@
 'use client';
 
-import { ArrowDown, CalendarCheck, ChevronLeft, ChevronRight, Eraser, GripVertical, Save, Sparkles, Trash2, Undo2, X } from 'lucide-react';
+import {
+  CalendarCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  Eraser,
+  GripVertical,
+  Save,
+  Sparkles,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +27,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import {
   aufAusgefallenen,
@@ -36,10 +50,10 @@ import {
   type Themen,
 } from '@/lib/lernen/plan';
 import { Gitter } from '@/components/website/ornament/Gitter';
-import { StufenStern } from '@/components/website/ornament/StufenStern';
 import { cn } from '@/lib/utils';
 import type { PlanZustand } from '@/server/actions/lehrplan-planer';
 import { blattTeile, Fassung, stufenGlasur } from './planerfliesen';
+import { Schuljahresband } from './Schuljahresband';
 import { feldKlein, pilleGut, pilleNeutral, pilleWarnung } from './stil';
 import { useZiehen, type ZugQuelle } from './ziehen';
 
@@ -59,13 +73,18 @@ export type PlanerTerminAnsicht = {
 type Aktion = (vorher: PlanZustand, fd: FormData) => Promise<PlanZustand>;
 /** `gesichert`: zuletzt gespeicherter Plan (JSON wie das Feld `plan`); `stand`: Stand der Datenbank, auf dem er beruht. */
 type Zustand = Omit<PlanZustand, 'stand'> & { gesichert: string; stand: string };
-type Knopf = 'frueher' | 'spaeter' | 'entfernen';
 type Markierung = { stufeId: string; terminId: string | null; n: number };
 
-const KNOPF_ANDERS: Record<Knopf, Knopf> = { frueher: 'spaeter', spaeter: 'frueher', entfernen: 'frueher' };
-
-/** „Früher“, „Später“, „Herausnehmen“ an einer eingeplanten Stufe: 48 px hoch, kompakt, wachsen in die freie Breite. */
-const chipKnopf = 'grow gap-1.5 px-3 text-16';
+/** Vergangene Termine liegen in einem `details`: Was darin gebraucht wird, klappt es auf; `dann` läuft, sobald es sichtbar ist. */
+function sichtbarDann(el: HTMLElement, dann: () => void) {
+  const klappe = el.closest('details');
+  if (!klappe || klappe.open) {
+    dann();
+    return;
+  }
+  klappe.open = true;
+  requestAnimationFrame(() => requestAnimationFrame(dann));
+}
 
 /**
  * Lehrplan-Planer (ADR 0054): links die Stufen der Kursart als Karten, rechts die Unterrichtstermine der Gruppe nach
@@ -73,13 +92,14 @@ const chipKnopf = 'grow gap-1.5 px-3 text-16';
  * zurück in die Liste oder auf „Herausnehmen“ = ausplanen (`ziehen.ts`, Pointer Events für Maus, Finger und Stift).
  *
  * Ohne Ziehen geht alles ebenso (WCAG 2.5.7, 2.1.1): je Karte „Einplanen in …“ (nächster freier Termin vorgewählt), je
- * eingeplanter Stufe „Früher“, „Später“ (über ausgefallene Termine hinweg) und „Herausnehmen“; Alt + Pfeil und Entf an
- * der Stufe. Der Fokus bleibt bei der verschobenen Stufe, jede Änderung sagt eine Live-Region an. Spielerisch, ohne Druck
+ * eingeplanter Stufe ein Menü mit „Früher“, „Später“ (samt Datum, über ausgefallene Termine hinweg) und „Herausnehmen“; Alt + Pfeil
+ * und Entf an der Stufe. Der Fokus bleibt bei der verschobenen Stufe, jede Änderung sagt eine Live-Region an. Spielerisch, ohne Druck
  * (ADR 0043): Fortschrittsbalken, kurzer Auftritt beim Ablegen (nur ohne reduzierte Bewegung, `tritt-auf`),
  * „Automatisch verteilen“ und „Alles leeren“ mit „Rückgängig“.
  *
- * Telefon und Tablet (ADR 0055): Stufen und Kalenderblätter liegen als Wischreihen, je Monat zeigt ein Band aus Sternen alle
- * Termine auf einen Blick; ein Stern holt sein Blatt heran und nimmt auch eine gezogene Stufe an.
+ * Schuljahresband (ADR 0055): Alle Termine liegen als Sterne auf einem Band, das oben klebt; ein Stern holt sein Blatt heran und nimmt
+ * eine gezogene Stufe an. Vergangene Termine liegen zugeklappt darunter. Am Telefon und Tablet liegen Stufen und Kalenderblätter als
+ * Wischreihen.
  *
  * Gespeichert wird gesammelt über die klebende Leiste (`speicherleiste.ts`); beim Verlassen mit ungespeicherten Änderungen
  * fragt der Browser nach. Ohne `aktion` (kein Recht `lehrplan.bearbeiten`, archivierte Gruppe) nur lesen, ohne Ziehen.
@@ -127,6 +147,7 @@ export function LehrplanPlaner({
   const [fokus, setFokus] = useState<{ ziele: string[]; n: number } | null>(null);
   const leisteRef = useRef<HTMLFormElement>(null);
   const bestaetigt = useRef<'leeren' | 'verwerfen' | null>(null);
+  const gewandert = useRef(false);
 
   const [zustand, absenden, laeuft] = useActionState<Zustand, FormData>(
     async (vorher, fd) => {
@@ -151,6 +172,8 @@ export function LehrplanPlaner({
   const stufeNach = useMemo(() => new Map(stufen.map((s) => [s.id, s])), [stufen]);
   const terminNach = useMemo(() => new Map(termine.map((x) => [x.id, x])), [termine]);
   const monateListe = useMemo(() => nachMonaten(termine), [termine]);
+  const vergangen = useMemo(() => nachMonaten(termine.filter((x) => x.datum < heute)), [termine, heute]);
+  const kommend = useMemo(() => nachMonaten(termine.filter((x) => x.datum >= heute)), [termine, heute]);
   const stufenIds = useMemo(() => stufen.map((s) => s.id), [stufen]);
   const belegt = termineJeStufe(termine, belegung);
   const zaehler = fortschritt(stufenIds, termine, belegung);
@@ -161,7 +184,7 @@ export function LehrplanPlaner({
 
   const id = {
     tile: (terminId: string) => `${basis}-t-${terminId}`,
-    chip: (terminId: string, stufeId: string, knopf: Knopf) => `${basis}-c-${terminId}-${stufeId}-${knopf}`,
+    chip: (terminId: string, stufeId: string) => `${basis}-c-${terminId}-${stufeId}`,
     karte: (stufeId: string) => `${basis}-k-${stufeId}`,
     wahl: (stufeId: string) => `${basis}-w-${stufeId}`,
     verteilen: `${basis}-verteilen`,
@@ -180,7 +203,10 @@ export function LehrplanPlaner({
     if (!fokus) return;
     for (const ziel of fokus.ziele) {
       const el = document.getElementById(ziel) as HTMLButtonElement | null;
-      if (el && !el.disabled && fokussiereSichtbar(el)) return;
+      if (el && !el.disabled) {
+        sichtbarDann(el, () => fokussiereSichtbar(el));
+        return;
+      }
     }
   }, [fokus]);
 
@@ -242,15 +268,13 @@ export function LehrplanPlaner({
       terminId: nach,
     });
 
-  const bewege = (stufeId: string, von: string, richtung: -1 | 1, knopf?: Knopf) => {
+  const bewege = (stufeId: string, von: string, richtung: -1 | 1) => {
     const nach = nachbarTermin(termine, belegung, stufeId, von, richtung);
     if (!nach) {
       sage(t(richtung < 0 ? 'ansage.keinFrueher' : 'ansage.keinSpaeter', { nr: nr(stufeId) }));
       return;
     }
-    const k = knopf ?? (richtung < 0 ? 'frueher' : 'spaeter');
-    if (verschiebeNach(stufeId, von, nach))
-      fokussiere(id.chip(nach, stufeId, k), id.chip(nach, stufeId, KNOPF_ANDERS[k]), id.chip(nach, stufeId, 'entfernen'));
+    if (verschiebeNach(stufeId, von, nach)) fokussiere(id.chip(nach, stufeId));
   };
 
   const nimmHeraus = (stufeId: string, terminId: string, mitFokus: boolean) => {
@@ -264,7 +288,7 @@ export function LehrplanPlaner({
       }) &&
       mitFokus
     )
-      fokussiere(...(nachbar ? [id.chip(terminId, nachbar, 'entfernen')] : []), id.tile(terminId));
+      fokussiere(...(nachbar ? [id.chip(terminId, nachbar)] : []), id.tile(terminId));
   };
 
   const verteile = () => {
@@ -304,6 +328,17 @@ export function LehrplanPlaner({
     sage(t('ansage.verworfen'));
   };
 
+  /** Kalenderblatt ins Bild holen (und anwählen); liegt es bei den vergangenen Terminen, klappen sie auf */
+  const zeigeBlatt = (terminId: string, anwaehlen: boolean) => {
+    const blatt = document.getElementById(id.tile(terminId));
+    if (!blatt) return;
+    sichtbarDann(blatt, () => {
+      const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (anwaehlen) blatt.focus({ preventScroll: true });
+      blatt.scrollIntoView({ block: 'center', inline: 'start', behavior: ruhig ? 'auto' : 'smooth' });
+    });
+  };
+
   const { zug, geistRef, griff } = useZiehen({
     darfAblegen: (q, ziel) => {
       if (ziel === 'liste' || ziel === 'entfernen') return q.art === 'chip';
@@ -319,6 +354,8 @@ export function LehrplanPlaner({
       const terminId = ziel.slice('termin:'.length);
       if (q.art === 'chip' && q.von) verschiebeNach(q.stufeId, q.von, terminId);
       else planeEin(q.stufeId, terminId);
+      // Am Rechner stehen die Stufen fest daneben: Die Seite gleitet zum Blatt, in dem die Stufe jetzt liegt
+      if (window.matchMedia('(width >= 80rem)').matches) zeigeBlatt(terminId, false);
     },
     abgebrochen: () => sage(t('ansage.abgebrochen')),
   });
@@ -326,11 +363,10 @@ export function LehrplanPlaner({
 
   const tasteChip = (e: KeyboardEvent<HTMLLIElement>, stufeId: string, terminId: string) => {
     if (!bearbeiten || e.ctrlKey || e.metaKey) return;
-    const knopf = e.target instanceof HTMLElement ? (e.target.dataset.knopf as Knopf | undefined) : undefined;
     if (e.altKey && ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'].includes(e.key)) {
       e.preventDefault();
       const richtung = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-      bewege(stufeId, terminId, richtung, knopf === 'entfernen' ? undefined : knopf);
+      bewege(stufeId, terminId, richtung);
     } else if (e.key === 'Delete' && !e.altKey) {
       e.preventDefault();
       nimmHeraus(stufeId, terminId, true);
@@ -345,6 +381,13 @@ export function LehrplanPlaner({
   };
 
   const geist = zug ? stufeNach.get(zug.stufeId) : undefined;
+  const bandTermine = termine.map((x) => ({
+    id: x.id,
+    datum: x.datum,
+    lang: x.lang,
+    ausgefallen: x.ausgefallen,
+    stufen: stufenIn(belegung, x.id).map(nr),
+  }));
   const naechster = termine.find((x) => !x.ausgefallen && x.datum >= heute);
   const naechsterId = naechster ? id.tile(naechster.id) : null;
 
@@ -356,21 +399,217 @@ export function LehrplanPlaner({
       reihe.scrollLeft += blatt.getBoundingClientRect().left - reihe.getBoundingClientRect().left - 16;
   }, [naechsterId]);
 
-  /** Kalenderblatt heranholen und anwählen (Monatsband, „Zum nächsten Termin“) */
-  const holeBlatt = (terminId: string) => {
-    const blatt = document.getElementById(id.tile(terminId));
-    if (!blatt) return;
-    blatt.focus({ preventScroll: true });
-    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    blatt.scrollIntoView({ block: 'nearest', inline: 'start', behavior: ruhig ? 'auto' : 'smooth' });
+  /** Menü einer eingeplanten Stufe: Es nennt die Tage, auf die „Früher“ und „Später“ führen. */
+  const chipMenue = (stufeId: string, terminId: string) => {
+    const name = { nr: nr(stufeId), titel: stufeNach.get(stufeId)?.titel ?? '' };
+    const frueher = nachbarTermin(termine, belegung, stufeId, terminId, -1);
+    const spaeter = nachbarTermin(termine, belegung, stufeId, terminId, 1);
+    return (
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button
+            id={id.chip(terminId, stufeId)}
+            type="button"
+            aria-label={t('chip.menue', name)}
+            className="grid size-12 shrink-0 cursor-pointer place-items-center outline-current transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte/15 aria-expanded:bg-tinte/15"
+          >
+            <Ellipsis aria-hidden className="size-6" />
+          </button>
+        </DropdownMenuTrigger>
+        {/* Nach der Wahl liegt die Stufe woanders: Den Fokus setzt `fokussiere`, nicht das Menü */}
+        <DropdownMenuContent
+          align="end"
+          className="min-w-64"
+          onCloseAutoFocus={(e) => {
+            if (gewandert.current) e.preventDefault();
+            gewandert.current = false;
+          }}
+        >
+          {(
+            [
+              ['frueher', -1, frueher, ChevronLeft],
+              ['spaeter', 1, spaeter, ChevronRight],
+            ] as const
+          ).map(([k, richtung, nach, Zeichen]) => (
+            <DropdownMenuItem
+              key={k}
+              disabled={!nach}
+              className="min-h-12 cursor-pointer gap-3 text-18"
+              onSelect={() => {
+                gewandert.current = true;
+                bewege(stufeId, terminId, richtung);
+              }}
+            >
+              <Zeichen aria-hidden className="size-5" />
+              <span className="font-bold">{t(`chip.${k}Kurz`)}</span>
+              {nach ? <span className="ml-auto text-16 tabular-nums">{kurz(nach)}</span> : null}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem
+            className="min-h-12 cursor-pointer gap-3 text-18 font-bold"
+            onSelect={() => {
+              gewandert.current = true;
+              nimmHeraus(stufeId, terminId, true);
+            }}
+          >
+            <X aria-hidden className="size-5" />
+            {t('chip.entfernenKurz')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   };
 
+  const monatsAbschnitt = (m: (typeof monateListe)[number], teil: 'alt' | 'neu') => (
+    <section key={m.monat} data-planmonat={m.monat} aria-labelledby={`${basis}-m-${teil}-${m.monat}`} className="flex flex-col gap-4">
+      <h3 id={`${basis}-m-${teil}-${m.monat}`} className="border-b-2 border-tinte pb-2 text-24 font-bold md:text-36">
+        {monate[m.monat] ?? m.monat}
+      </h3>
+      <div
+        data-blattreihe
+        className="planer-wochen relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-3 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col"
+      >
+        {m.wochen.map((w) => (
+          <div key={w.schluessel} className="flex flex-col gap-x-4 gap-y-2 max-xl:shrink-0 xl:grid xl:grid-cols-[4rem_minmax(0,1fr)]">
+            <p className="self-start text-18 font-bold text-tinte-2 tabular-nums max-xl:sticky max-xl:left-0 xl:pt-7">
+              {t('termine.kw', { woche: w.woche })}
+            </p>
+            <ul className="flex flex-1 gap-x-4 gap-y-5 max-xl:gap-x-3 xl:grid xl:grid-cols-2">
+              {w.termine.map((tm) => {
+                const chips = stufenIn(belegung, tm.id);
+                const vorbei = tm.datum < heute;
+                const istHeute = tm.datum === heute;
+                const moeglich =
+                  Boolean(zug) && !tm.ausgefallen && zug?.von !== tm.id && darfHinein(termine, belegung, zug?.stufeId ?? '', tm.id);
+                const istZiel = zug?.ziel === `termin:${tm.id}`;
+                const blatt = blattTeile(tm.lang, tm.datum);
+                return (
+                  <li
+                    key={tm.id}
+                    id={id.tile(tm.id)}
+                    tabIndex={-1}
+                    aria-labelledby={`${id.tile(tm.id)}-k`}
+                    data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
+                    className={cn(
+                      'kalenderblatt flex min-w-0 flex-col gap-2 p-4 pt-6 outline-offset-0 transition-colors max-xl:w-72 max-xl:snap-start md:gap-3 md:pt-7',
+                      tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
+                      moeglich && 'outline-2 outline-gruen-700 outline-dashed',
+                      istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
+                    )}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'zeit text-48 leading-none md:text-anzeige-64',
+                          tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
+                          tm.ausgefallen && 'line-through decoration-4',
+                        )}
+                      >
+                        {blatt.tag}
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <h4 id={`${id.tile(tm.id)}-k`} className="text-20 leading-tight font-bold">
+                          <span className="sr-only">{tm.lang}</span>
+                          <span aria-hidden>{blatt.wochentag}</span>
+                        </h4>
+                        <span className="text-16 text-tinte-2 tabular-nums">
+                          <span aria-hidden>{blatt.monat}</span>
+                          {tm.zeit ? <span className="block">{t('termine.uhr', { zeit: tm.zeit })}</span> : null}
+                        </span>
+                      </div>
+                      {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
+                      {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
+                      {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
+                    </div>
+                    {chips.length ? (
+                      <ol aria-label={t('termine.stufenIm', { termin: tm.kurz })} className="flex flex-col gap-2">
+                        {chips.map((sid) => {
+                          const s = stufeNach.get(sid);
+                          const name = { nr: s?.nr ?? 0, titel: s?.titel ?? '' };
+                          return (
+                            <li
+                              key={sid}
+                              onKeyDown={(e) => tasteChip(e, sid, tm.id)}
+                              className={cn(
+                                'flex flex-col gap-1',
+                                zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'plan-rastet',
+                                zug?.art === 'chip' && zug.stufeId === sid && zug.von === tm.id && 'opacity-50',
+                              )}
+                            >
+                              <div
+                                className={cn(
+                                  'flex min-w-0 items-center gap-2 p-2 pr-1',
+                                  stufenGlasur(name.nr),
+                                  bearbeiten && 'cursor-grab',
+                                )}
+                                {...griffFuer({ art: 'chip', stufeId: sid, von: tm.id })}
+                              >
+                                <span
+                                  data-griff
+                                  aria-hidden
+                                  className={cn('flex min-h-12 shrink-0 items-center gap-0.5 select-none', bearbeiten && 'touch-none')}
+                                >
+                                  {bearbeiten ? <GripVertical className="size-5" /> : null}
+                                  <span className="grid size-11 place-items-center bg-weiss font-display text-18 font-bold text-tinte sternform">
+                                    {name.nr}
+                                  </span>
+                                </span>
+                                <span className="min-w-0 flex-1 font-display text-18 leading-tight font-bold text-pretty">
+                                  <span className="sr-only">{t('stufen.nummer', { nr: name.nr })}: </span>
+                                  {name.titel}
+                                </span>
+                                {bearbeiten ? chipMenue(sid, tm.id) : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    ) : (
+                      <p className="flex items-center gap-3 text-18 text-tinte-2">
+                        {tm.ausgefallen ? null : <Fassung ziel={istZiel} bereit={moeglich} />}
+                        {tm.ausgefallen ? t('termine.nichtBelegbar') : istZiel ? t('termine.hierAblegen') : t('termine.frei')}
+                      </p>
+                    )}
+                    {bearbeiten ? (
+                      <label className="flex flex-col gap-1 text-16 font-bold">
+                        <span>
+                          {t('termine.thema')}
+                          <span className="sr-only">{t('termine.themaName', { termin: tm.lang })}</span>
+                        </span>
+                        <input
+                          value={themen[tm.id] ?? ''}
+                          maxLength={PLAN_GRENZEN.thema}
+                          placeholder={t('termine.themaPlatzhalter')}
+                          onChange={(e) => {
+                            const wert = e.target.value;
+                            setThemen((alt) => ({ ...alt, [tm.id]: wert }));
+                            setRueck(null);
+                          }}
+                          className="min-h-12 w-full min-w-0 border-b-2 border-rand bg-transparent text-18 font-normal placeholder:text-tinte-3"
+                        />
+                      </label>
+                    ) : themen[tm.id] ? (
+                      <p className="text-16">
+                        <span className="font-bold">{t('termine.thema')}:</span> {themen[tm.id]}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div data-planer className="flex flex-col gap-6">
       {/* Fortschritt und Werkzeuge */}
       <section
         aria-labelledby={`${basis}-stand`}
-        className="relative isolate flex flex-col gap-6 overflow-clip bg-gruen-950 p-5 text-weiss max-md:-mx-4 md:p-8"
+        className="relative isolate flex flex-wrap items-center justify-between gap-x-8 gap-y-4 overflow-clip bg-gruen-950 p-5 text-weiss max-md:-mx-4 md:px-6"
       >
         <Gitter
           art="quadrat10"
@@ -379,104 +618,89 @@ export function LehrplanPlaner({
           strich={1.6}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
         />
-        <div className="flex flex-col gap-4">
-          <h2 id={`${basis}-stand`} className="text-24 font-bold md:text-36">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id={`${basis}-stand`} className="text-24 font-bold md:text-30">
             {stufen.length
               ? t('fortschritt.text', { eingeplant: zaehler.eingeplant, gesamt: zaehler.gesamt })
               : t('fortschritt.ohneStufen')}
           </h2>
           {stufen.length ? (
-            <>
-              {/* Die Wand füllt sich: je Stufe eine Fliese, eingeplante sind glasiert */}
-              <div aria-hidden className="flex flex-wrap gap-1">
-                {stufen.map((s) => {
-                  const liegt = Boolean(belegt.get(s.id)?.length);
-                  return (
-                    <StufenStern
-                      key={`${s.id}-${liegt}`}
-                      nr={s.nr}
-                      offen={!liegt}
-                      className={cn('size-10 text-18 md:size-16 md:text-24', liegt ? 'plan-rastet' : 'bg-gruen-800 text-gruen-100')}
-                    />
-                  );
-                })}
-              </div>
-              <p className="text-18 text-gruen-100 empty:hidden">
-                {zaehler.eingeplant === zaehler.gesamt ? t('fortschritt.alle') : zaehler.eingeplant ? null : t('fortschritt.keine')}
-              </p>
-            </>
+            <p id={`${basis}-verteilen-hinweis`} className="max-w-text text-16 text-gruen-100">
+              {!offen
+                ? t('fortschritt.alle')
+                : !zaehler.eingeplant
+                  ? t('fortschritt.keine')
+                  : bearbeiten
+                    ? !frei
+                      ? t('werkzeug.keinFreierTermin')
+                      : t('werkzeug.verteilenHinweis')
+                    : null}
+            </p>
           ) : null}
         </div>
         {bearbeiten ? (
-          <div role="group" aria-label={t('werkzeug.titel')} className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              {stufen.length ? (
-                <Button
-                  id={id.verteilen}
-                  type="button"
-                  variant="aufDunkel"
-                  onClick={verteile}
-                  disabled={!offen || !frei}
-                  aria-describedby={`${basis}-verteilen-hinweis`}
-                >
-                  <Sparkles aria-hidden />
-                  {t('werkzeug.verteilen')}
-                </Button>
-              ) : null}
-              {rueck ? (
-                <Button id={id.rueck} type="button" variant="outline" onClick={zurueck}>
-                  <Undo2 aria-hidden />
-                  {t('werkzeug.rueckgaengig')}
-                </Button>
-              ) : null}
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button id={id.leeren} type="button" variant="outline" disabled={leer}>
-                    <Eraser aria-hidden />
-                    {t('werkzeug.leeren')}
-                  </Button>
-                </DialogTrigger>
-                <DialogContent
-                  showCloseButton={false}
-                  onCloseAutoFocus={(e) => {
-                    if (bestaetigt.current !== 'leeren') return;
-                    bestaetigt.current = null;
-                    e.preventDefault();
-                    document.getElementById(id.rueck)?.focus();
-                  }}
-                >
-                  <DialogHeader>
-                    <DialogTitle className="text-24">{t('werkzeug.leerenTitel')}</DialogTitle>
-                    <DialogDescription className="text-18 text-tinte-2">{t('werkzeug.leerenText')}</DialogDescription>
-                  </DialogHeader>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button type="button" variant="outline">
-                        {t('werkzeug.abbrechen')}
-                      </Button>
-                    </DialogClose>
-                    <DialogClose asChild>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => {
-                          bestaetigt.current = 'leeren';
-                          leere();
-                        }}
-                      >
-                        <Eraser aria-hidden />
-                        {t('werkzeug.leerenJa')}
-                      </Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
+          <div role="group" aria-label={t('werkzeug.titel')} className="flex flex-wrap gap-2">
             {stufen.length ? (
-              <p id={`${basis}-verteilen-hinweis`} className="max-w-text text-16 text-gruen-100">
-                {!offen ? t('werkzeug.nichtsOffen') : !frei ? t('werkzeug.keinFreierTermin') : t('werkzeug.verteilenHinweis')}
-              </p>
+              <Button
+                id={id.verteilen}
+                type="button"
+                variant="aufDunkel"
+                onClick={verteile}
+                disabled={!offen || !frei}
+                aria-describedby={`${basis}-verteilen-hinweis`}
+              >
+                <Sparkles aria-hidden />
+                {t('werkzeug.verteilen')}
+              </Button>
             ) : null}
+            {rueck ? (
+              <Button id={id.rueck} type="button" variant="outline" onClick={zurueck}>
+                <Undo2 aria-hidden />
+                {t('werkzeug.rueckgaengig')}
+              </Button>
+            ) : null}
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button id={id.leeren} type="button" variant="outline" disabled={leer}>
+                  <Eraser aria-hidden />
+                  {t('werkzeug.leeren')}
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                showCloseButton={false}
+                onCloseAutoFocus={(e) => {
+                  if (bestaetigt.current !== 'leeren') return;
+                  bestaetigt.current = null;
+                  e.preventDefault();
+                  document.getElementById(id.rueck)?.focus();
+                }}
+              >
+                <DialogHeader>
+                  <DialogTitle className="text-24">{t('werkzeug.leerenTitel')}</DialogTitle>
+                  <DialogDescription className="text-18 text-tinte-2">{t('werkzeug.leerenText')}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                      {t('werkzeug.abbrechen')}
+                    </Button>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => {
+                        bestaetigt.current = 'leeren';
+                        leere();
+                      }}
+                    >
+                      <Eraser aria-hidden />
+                      {t('werkzeug.leerenJa')}
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         ) : null}
         {ausgefallenBelegt ? (
@@ -485,6 +709,17 @@ export function LehrplanPlaner({
           </p>
         ) : null}
       </section>
+      <Schuljahresband
+        termine={bandTermine}
+        monate={monate}
+        heute={heute}
+        naechster={naechster?.id ?? null}
+        ablage={bearbeiten}
+        ziel={zug?.ziel?.startsWith('termin:') ? zug.ziel.slice('termin:'.length) : null}
+        zieht={Boolean(zug)}
+        rastet={zuletzt?.terminId ? { terminId: zuletzt.terminId, n: zuletzt.n } : null}
+        hole={(terminId) => zeigeBlatt(terminId, true)}
+      />
       <p role="status" className="-mt-3 min-h-6 text-18 font-bold text-gruen-800">
         <span key={ansage.n}>{ansage.text}</span>
       </p>
@@ -497,7 +732,7 @@ export function LehrplanPlaner({
           className={cn(
             'flex min-w-0 flex-col gap-4',
             // Klebt neben den Terminen; endet über der Speicherleiste (`--leiste-hoehe`), damit nichts Fokussiertes darunter liegt
-            'relative transition-colors xl:sticky xl:top-0 xl:max-h-[calc(100svh-var(--leiste-hoehe,0px))] xl:overflow-y-auto',
+            'relative transition-colors xl:sticky xl:top-(--bandhoehe) xl:max-h-[calc(100svh-var(--bandhoehe)-var(--leiste-hoehe,0px))] xl:overflow-y-auto xl:pt-3',
             zug?.ziel === 'liste' && 'bg-fehler-toenung',
           )}
         >
@@ -650,255 +885,21 @@ export function LehrplanPlaner({
         {/* Termine */}
         <section aria-labelledby={`${basis}-termine`} className="flex min-w-0 flex-col gap-5 xl:col-span-2">
           <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-              <h2 id={`${basis}-termine`} className="text-30 font-bold">
-                {t('termine.titel')}
-              </h2>
-              {/* Vergangene Termine stehen oben: ein Sprung führt gleich zum nächsten */}
-              {naechster && naechster !== termine[0] ? (
-                <a
-                  href={`#${id.tile(naechster.id)}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    holeBlatt(naechster.id);
-                  }}
-                  className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline underline-offset-4"
-                >
-                  <ArrowDown aria-hidden className="size-5" />
-                  {t('termine.zumNaechsten', { termin: naechster.kurz })}
-                </a>
-              ) : null}
-            </div>
+            <h2 id={`${basis}-termine`} className="text-30 font-bold">
+              {t('termine.titel')}
+            </h2>
             {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2 pointer-coarse:hidden">{t('termine.hinweis')}</p> : null}
           </div>
-          {monateListe.map((m) => (
-            <section key={m.monat} aria-labelledby={`${basis}-m-${m.monat}`} className="flex flex-col gap-4">
-              <h3 id={`${basis}-m-${m.monat}`} className="border-b-2 border-tinte pb-2 text-24 font-bold md:text-36">
-                {monate[m.monat] ?? m.monat}
-              </h3>
-              {/* Monatsband (Telefon, Tablet): je Termin ein Stern mit seinem Tag, eingeplante in der Glasur ihrer Stufe.
-                  Antippen holt das Blatt heran; eine Karte lässt sich auch gleich auf den Stern ziehen */}
-              <ol aria-labelledby={`${basis}-m-${m.monat}`} className="flex flex-wrap gap-1 xl:hidden">
-                {m.wochen
-                  .flatMap((w) => w.termine)
-                  .map((tm) => {
-                    const erste = stufenIn(belegung, tm.id)[0];
-                    const istZiel = zug?.ziel === `termin:${tm.id}`;
-                    return (
-                      <li key={tm.id}>
-                        <button
-                          type="button"
-                          aria-label={tm.kurz}
-                          data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
-                          onClick={() => holeBlatt(tm.id)}
-                          className={cn(
-                            'grid size-12 cursor-pointer place-items-center zeit text-20 font-bold sternform md:size-14 md:text-24',
-                            istZiel
-                              ? 'bg-gruen-950 text-weiss'
-                              : erste
-                                ? stufenGlasur(nr(erste))
-                                : tm.ausgefallen || tm.datum < heute
-                                  ? 'bg-linie text-tinte-2'
-                                  : 'bg-gruen-100 text-gruen-800',
-                            tm.ausgefallen && 'line-through',
-                            zuletzt?.terminId === tm.id && 'plan-rastet',
-                          )}
-                        >
-                          {Number(tm.datum.slice(8))}
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ol>
-              <div
-                data-blattreihe
-                className="planer-wochen relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-3 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col"
-              >
-                {m.wochen.map((w) => (
-                  <div
-                    key={w.schluessel}
-                    className="flex flex-col gap-x-4 gap-y-2 max-xl:shrink-0 xl:grid xl:grid-cols-[4rem_minmax(0,1fr)]"
-                  >
-                    <p className="self-start text-18 font-bold text-tinte-2 tabular-nums max-xl:sticky max-xl:left-0 xl:pt-7">
-                      {t('termine.kw', { woche: w.woche })}
-                    </p>
-                    <ul className="flex flex-1 gap-x-4 gap-y-5 max-xl:gap-x-3 xl:grid xl:grid-cols-2">
-                      {w.termine.map((tm) => {
-                        const chips = stufenIn(belegung, tm.id);
-                        const vorbei = tm.datum < heute;
-                        const istHeute = tm.datum === heute;
-                        const moeglich =
-                          Boolean(zug) && !tm.ausgefallen && zug?.von !== tm.id && darfHinein(termine, belegung, zug?.stufeId ?? '', tm.id);
-                        const istZiel = zug?.ziel === `termin:${tm.id}`;
-                        const blatt = blattTeile(tm.lang, tm.datum);
-                        return (
-                          <li
-                            key={tm.id}
-                            id={id.tile(tm.id)}
-                            tabIndex={-1}
-                            aria-labelledby={`${id.tile(tm.id)}-k`}
-                            data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
-                            className={cn(
-                              'kalenderblatt flex min-w-0 flex-col gap-2 p-4 pt-6 outline-offset-0 transition-colors max-xl:w-72 max-xl:snap-start md:gap-3 md:pt-7',
-                              tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
-                              moeglich && 'outline-2 outline-gruen-700 outline-dashed',
-                              istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
-                            )}
-                          >
-                            <div className="flex items-center gap-4">
-                              <span
-                                aria-hidden
-                                className={cn(
-                                  'zeit text-48 leading-none md:text-anzeige-64',
-                                  tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
-                                  tm.ausgefallen && 'line-through decoration-4',
-                                )}
-                              >
-                                {blatt.tag}
-                              </span>
-                              <div className="flex min-w-0 flex-1 flex-col">
-                                <h4 id={`${id.tile(tm.id)}-k`} className="text-20 leading-tight font-bold">
-                                  <span className="sr-only">{tm.lang}</span>
-                                  <span aria-hidden>{blatt.wochentag}</span>
-                                </h4>
-                                <span className="text-16 text-tinte-2 tabular-nums">
-                                  <span aria-hidden>{blatt.monat}</span>
-                                  {tm.zeit ? <span className="block">{t('termine.uhr', { zeit: tm.zeit })}</span> : null}
-                                </span>
-                              </div>
-                              {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
-                              {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
-                              {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
-                            </div>
-                            {chips.length ? (
-                              <ol aria-label={t('termine.stufenIm', { termin: tm.kurz })} className="flex flex-col gap-2">
-                                {chips.map((sid) => {
-                                  const s = stufeNach.get(sid);
-                                  const name = { nr: s?.nr ?? 0, titel: s?.titel ?? '' };
-                                  const frueher = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, -1) : null;
-                                  const spaeter = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, 1) : null;
-                                  return (
-                                    <li
-                                      key={sid}
-                                      onKeyDown={(e) => tasteChip(e, sid, tm.id)}
-                                      className={cn(
-                                        'flex flex-col gap-1',
-                                        zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'plan-rastet',
-                                        zug?.art === 'chip' && zug.stufeId === sid && zug.von === tm.id && 'opacity-50',
-                                      )}
-                                    >
-                                      <div
-                                        className={cn(
-                                          'flex min-w-0 items-center gap-2 p-2 pr-3',
-                                          stufenGlasur(name.nr),
-                                          bearbeiten && 'cursor-grab',
-                                        )}
-                                        {...griffFuer({ art: 'chip', stufeId: sid, von: tm.id })}
-                                      >
-                                        <span
-                                          data-griff
-                                          aria-hidden
-                                          className={cn(
-                                            'flex min-h-12 shrink-0 items-center gap-0.5 select-none',
-                                            bearbeiten && 'touch-none',
-                                          )}
-                                        >
-                                          {bearbeiten ? <GripVertical className="size-5" /> : null}
-                                          <span className="grid size-11 place-items-center bg-weiss font-display text-18 font-bold text-tinte sternform">
-                                            {name.nr}
-                                          </span>
-                                        </span>
-                                        <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty">
-                                          <span className="sr-only">{t('stufen.nummer', { nr: name.nr })}: </span>
-                                          {name.titel}
-                                        </span>
-                                      </div>
-                                      {bearbeiten ? (
-                                        // Eigene Zeile unter dem Namen; Knöpfe mit sichtbarem Kurztext wachsen und brechen um
-                                        // (schmale Kachel: „Herausnehmen“ in einer zweiten Zeile) – nie breiter als die Kachel
-                                        <span className="flex w-full flex-wrap gap-1">
-                                          <Button
-                                            id={id.chip(tm.id, sid, 'frueher')}
-                                            data-knopf="frueher"
-                                            type="button"
-                                            variant="outline"
-                                            disabled={!frueher}
-                                            aria-label={t('chip.frueher', name)}
-                                            onClick={() => bewege(sid, tm.id, -1, 'frueher')}
-                                            className={chipKnopf}
-                                          >
-                                            <ChevronLeft aria-hidden />
-                                            {t('chip.frueherKurz')}
-                                          </Button>
-                                          <Button
-                                            id={id.chip(tm.id, sid, 'spaeter')}
-                                            data-knopf="spaeter"
-                                            type="button"
-                                            variant="outline"
-                                            disabled={!spaeter}
-                                            aria-label={t('chip.spaeter', name)}
-                                            onClick={() => bewege(sid, tm.id, 1, 'spaeter')}
-                                            className={chipKnopf}
-                                          >
-                                            {t('chip.spaeterKurz')}
-                                            <ChevronRight aria-hidden />
-                                          </Button>
-                                          <Button
-                                            id={id.chip(tm.id, sid, 'entfernen')}
-                                            data-knopf="entfernen"
-                                            type="button"
-                                            variant="outline"
-                                            aria-label={t('chip.entfernen', name)}
-                                            onClick={() => nimmHeraus(sid, tm.id, true)}
-                                            className={chipKnopf}
-                                          >
-                                            <X aria-hidden />
-                                            {t('chip.entfernenKurz')}
-                                          </Button>
-                                        </span>
-                                      ) : null}
-                                    </li>
-                                  );
-                                })}
-                              </ol>
-                            ) : (
-                              <p className="flex items-center gap-3 text-18 text-tinte-2">
-                                {tm.ausgefallen ? null : <Fassung ziel={istZiel} bereit={moeglich} />}
-                                {tm.ausgefallen ? t('termine.nichtBelegbar') : istZiel ? t('termine.hierAblegen') : t('termine.frei')}
-                              </p>
-                            )}
-                            {bearbeiten ? (
-                              <label className="flex flex-col gap-1 text-16 font-bold">
-                                <span>
-                                  {t('termine.thema')}
-                                  <span className="sr-only">{t('termine.themaName', { termin: tm.lang })}</span>
-                                </span>
-                                <input
-                                  value={themen[tm.id] ?? ''}
-                                  maxLength={PLAN_GRENZEN.thema}
-                                  placeholder={t('termine.themaPlatzhalter')}
-                                  onChange={(e) => {
-                                    const wert = e.target.value;
-                                    setThemen((alt) => ({ ...alt, [tm.id]: wert }));
-                                    setRueck(null);
-                                  }}
-                                  className="min-h-12 w-full min-w-0 border-b-2 border-rand bg-transparent text-18 font-normal placeholder:text-tinte-3"
-                                />
-                              </label>
-                            ) : themen[tm.id] ? (
-                              <p className="text-16">
-                                <span className="font-bold">{t('termine.thema')}:</span> {themen[tm.id]}
-                              </p>
-                            ) : null}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
+          {vergangen.length ? (
+            <details open={!kommend.length} className="planer-vergangen">
+              <summary>
+                <ChevronDown aria-hidden className="size-5" />
+                {t('termine.vergangene', { anzahl: termine.filter((x) => x.datum < heute).length })}
+              </summary>
+              <div className="flex flex-col gap-5 pt-5">{vergangen.map((m) => monatsAbschnitt(m, 'alt'))}</div>
+            </details>
+          ) : null}
+          {kommend.map((m) => monatsAbschnitt(m, 'neu'))}
         </section>
       </div>
 
@@ -911,15 +912,15 @@ export function LehrplanPlaner({
         >
           <input type="hidden" name="plan" value={entwurf} />
           <input type="hidden" name="stand" value={zustand.stand} />
-          <Button id={id.speichern} type="submit" size="lg" disabled={laeuft} className="max-md:grow">
+          <Button id={id.speichern} type="submit" size="lg" disabled={laeuft} className="max-md:flex-1">
             <Save aria-hidden />
             {laeuft ? t('speichert') : t('speichern')}
           </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button type="button" variant="outline" disabled={!geaendert || laeuft} className="max-md:grow max-md:disabled:hidden">
+              <Button type="button" variant="outline" disabled={!geaendert || laeuft} className="max-md:px-4 max-md:disabled:hidden">
                 <Undo2 aria-hidden />
-                {t('verwerfen')}
+                <span className="max-md:sr-only">{t('verwerfen')}</span>
               </Button>
             </DialogTrigger>
             <DialogContent

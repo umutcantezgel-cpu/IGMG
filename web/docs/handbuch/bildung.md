@@ -78,11 +78,14 @@ Verwaltung → **„Lehrplan“** → **„Planer öffnen“** (oder in der Grup
 Die Reihenfolge der Stufen legst du vorher auf der Seite „Lehrplan“ fest: Zeile am Griff an ihren Platz ziehen oder mit den
 Pfeilen verschieben. Beides ist sofort gespeichert.
 
-1. Gruppe wählen. Links stehen die Stufen der Kursart, rechts die Termine nach Woche.
-2. **Ziehen:** Karte am Griff festhalten und auf einen Termin ziehen. Eine eingeplante Stufe ziehst du auf einen anderen
-   Termin oder zurück in die Liste.
-3. **Ohne Ziehen:** an der Karte „Einplanen in“ den Termin wählen und „Einplanen“ tippen. An einer eingeplanten Stufe
-   **„‹ Früher“**, **„Später ›“** oder **„× Herausnehmen“**. Mit der Tastatur: Alt + Pfeil verschiebt, Entf nimmt heraus.
+1. Gruppe wählen. Oben klebt das **Schuljahresband**: Jeder Termin ist ein Stern, eingeplante tragen die Nummer ihrer Stufe, bis heute
+   ist der Faden golden. Ein Tipp auf einen Stern holt den Termin ins Bild. Links stehen die Stufen der Kursart, rechts die
+   kommenden Termine nach Woche; vergangene liegen zugeklappt darüber.
+2. **Ziehen:** Karte am Griff festhalten und auf einen Termin ziehen – oder gleich auf einen Stern im Band, egal wie weit unten der
+   Termin steht. Eine eingeplante Stufe ziehst du auf einen anderen Termin oder zurück in die Liste.
+3. **Ohne Ziehen:** an der Karte „Einplanen in“ den Termin wählen und „Einplanen“ tippen. An einer eingeplanten Stufe auf **„…“**
+   tippen: **„Früher“** und **„Später“** nennen den Tag, auf den es geht, **„Herausnehmen“** nimmt sie aus dem Plan. Mit der
+   Tastatur: Alt + Pfeil verschiebt, Entf nimmt heraus.
 4. **„Automatisch verteilen“** legt die offenen Stufen gleichmäßig auf die freien Termine; „Rückgängig“ holt den alten
    Stand zurück.
 5. Je Termin kannst du ein freies **Thema** eintragen (z. B. „Wiederholung“).

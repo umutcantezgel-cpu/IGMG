@@ -34,6 +34,8 @@ type Lauf<Q> = {
   bild: number;
   /** Höhe der klebenden Speicherleiste unten (`--leiste-hoehe`, `useLeistenAbstand`): Dort beginnt die untere Randzone. */
   leiste: number;
+  /** Klebendes Band oben (`data-zugband`, Schuljahresband): Darüber rollt es quer mit, die obere Randzone beginnt erst darunter. */
+  band: HTMLElement | null;
 };
 
 /** Weg in Pixeln, ab dem aus einem Druck ein Zug wird (Finger etwas großzügiger). */
@@ -48,12 +50,23 @@ const VERSATZ = { x: 14, y: 14 };
 function mitscrollen<Q>(lauf: RefObject<Lauf<Q> | null>, pruefeZiel: () => void): void {
   const l = lauf.current;
   if (!l?.aktiv) return;
-  const oben = RAND - l.y;
-  const unten = l.y - (window.innerHeight - l.leiste - RAND);
-  const schritt = oben > 0 ? -Math.min(SCHRITT, oben / 3) : unten > 0 ? Math.min(SCHRITT, unten / 3) : 0;
-  if (schritt) {
-    window.scrollBy(0, schritt);
-    pruefeZiel();
+  const band = l.band?.getBoundingClientRect();
+  if (band && l.y >= band.top && l.y <= band.bottom) {
+    const links = band.left + RAND - l.x;
+    const rechts = l.x - (band.right - RAND);
+    const quer = links > 0 ? -Math.min(SCHRITT, links / 4) : rechts > 0 ? Math.min(SCHRITT, rechts / 4) : 0;
+    if (quer) {
+      l.band?.firstElementChild?.scrollBy(quer, 0);
+      pruefeZiel();
+    }
+  } else {
+    const oben = RAND + (band && band.top < 1 ? band.bottom : 0) - l.y;
+    const unten = l.y - (window.innerHeight - l.leiste - RAND);
+    const schritt = oben > 0 ? -Math.min(SCHRITT, oben / 3) : unten > 0 ? Math.min(SCHRITT, unten / 3) : 0;
+    if (schritt) {
+      window.scrollBy(0, schritt);
+      pruefeZiel();
+    }
   }
   l.bild = requestAnimationFrame(() => mitscrollen(lauf, pruefeZiel));
 }
@@ -85,7 +98,12 @@ export function useZiehen<Q extends object = ZugQuelle>(
   const setzeGeist = useCallback(() => {
     const l = lauf.current;
     const g = geistRef.current;
-    if (l && g) g.style.transform = `translate3d(${l.x + VERSATZ.x}px, ${l.y + VERSATZ.y}px, 0)`;
+    if (!l || !g) return;
+    // Am rechten Rand bleibt das Geisterbild ganz im Fenster; über dem Band hängt es darunter und verdeckt keinen Stern
+    const band = l.band?.getBoundingClientRect();
+    const ueberBand = band && l.y >= band.top && l.y <= band.bottom;
+    const x = Math.min(l.x + VERSATZ.x, window.innerWidth - g.offsetWidth - 8);
+    g.style.transform = `translate3d(${x}px, ${ueberBand ? band.bottom + 8 : l.y + VERSATZ.y}px, 0)`;
   }, []);
 
   /** Ziel unter dem Zeiger (nur erlaubte Ziele, sonst null); bei Wechsel neu rendern (Hervorhebung). */
@@ -139,7 +157,8 @@ export function useZiehen<Q extends object = ZugQuelle>(
     (quelle: Q) => ({
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
         if (lauf.current || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-        if ((e.target as Element).closest(BEDIENUNG)) return;
+        // Menüs liegen im Portal, ihre Ereignisse kommen trotzdem hier vorbei: Nur was im Element selbst liegt, wird gezogen
+        if (!e.currentTarget.contains(e.target as Element) || (e.target as Element).closest(BEDIENUNG)) return;
         // Finger und Stift nur am Griff (sonst bliebe die Seite auf dem Telefon nicht scrollbar)
         if (e.pointerType !== 'mouse' && !(e.target as Element).closest('[data-griff]')) return;
         e.preventDefault();
@@ -156,6 +175,7 @@ export function useZiehen<Q extends object = ZugQuelle>(
           ziel: null,
           bild: 0,
           leiste: Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--leiste-hoehe')) || 0,
+          band: e.currentTarget.closest('[data-planer]')?.querySelector<HTMLElement>('[data-zugband]') ?? null,
         };
       },
       onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
