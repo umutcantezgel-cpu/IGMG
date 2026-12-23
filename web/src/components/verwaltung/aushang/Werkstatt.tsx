@@ -1,6 +1,7 @@
 'use client';
 
-import { Download, LoaderCircle, Printer, Share2, Shuffle } from 'lucide-react';
+import { Download, Printer, Share2, Shuffle } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { type ReactNode, useId, useState } from 'react';
 import {
   alsSuche,
@@ -227,11 +228,7 @@ export function Werkstatt({
             onClick={() => gib(false)}
             className={cn(KNOPF, 'border-2 border-tinte hover:bg-tinte hover:text-weiss')}
           >
-            {laeuft ? (
-              <LoaderCircle aria-hidden className="size-5 animate-spin motion-reduce:animate-none" />
-            ) : (
-              <Download aria-hidden className="size-5" />
-            )}
+            {laeuft ? <LadeStern className="size-5" /> : <Download aria-hidden className="size-5" />}
             {t.speichern}
           </button>
           <p role="status" className="basis-full text-16">

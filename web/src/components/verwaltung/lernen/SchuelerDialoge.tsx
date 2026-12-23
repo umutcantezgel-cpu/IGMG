@@ -1,6 +1,7 @@
 'use client';
 
-import { LoaderCircle, UserMinus, UserPlus, UserRoundCheck } from 'lucide-react';
+import { UserMinus, UserPlus, UserRoundCheck } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
@@ -163,7 +164,7 @@ function Fuss({
         {abbrechen}
       </Button>
       <Button type="submit" disabled={laufend}>
-        {laufend ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : icon}
+        {laufend ? <LadeStern /> : icon}
         {laufend ? t('tabelle.speichert') : speichern}
       </Button>
     </DialogFooter>
@@ -544,13 +545,7 @@ export function AbmeldenDialog({
             {t('abmelden.abbrechen')}
           </Button>
           <Button type="submit" variant={abmelden ? 'destructive' : 'default'} disabled={laufend}>
-            {laufend ? (
-              <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
-            ) : abmelden ? (
-              <UserMinus aria-hidden />
-            ) : (
-              <UserRoundCheck aria-hidden />
-            )}
+            {laufend ? <LadeStern /> : abmelden ? <UserMinus aria-hidden /> : <UserRoundCheck aria-hidden />}
             {laufend ? t('tabelle.speichert') : abmelden ? t('abmelden.bestaetigenAb') : t('abmelden.bestaetigenWieder')}
           </Button>
         </DialogFooter>

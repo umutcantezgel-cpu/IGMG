@@ -1,0 +1,191 @@
+/*
+ * Bedienelemente (ADR 0055): Häkchen, Radioknöpfe, Auswahllisten und Dateiknöpfe tragen dieselbe Figur wie die Wände.
+ * Ein leeres Kästchen ist ein Quadrat. Wer es ankreuzt, dreht ein zweites Quadrat hinein, und aus beiden wird der
+ * achtzackige Stern: die Konstruktion, mit der jedes dieser Muster auf dem Papier beginnt. Alles bleiben native
+ * Elemente (Tastatur, Vorlesehilfen, Formulare); im Kontrastmodus des Betriebssystems gilt dessen Darstellung.
+ */
+@layer base {
+  @media not (forced-colors: active) {
+    input:is([type='checkbox'], [type='radio']):not([role='switch'], .altcha *) {
+      --haken: var(--color-kobalt);
+      appearance: none;
+      position: relative;
+      display: inline-grid;
+      place-content: center;
+      width: 1.375rem;
+      height: 1.375rem;
+      margin: 0;
+      flex: none;
+      border: 2px solid var(--color-tinte);
+      background: var(--color-weiss);
+      color: var(--color-weiss);
+      cursor: pointer;
+      transition:
+        background-color var(--dauer-rueckmeldung) var(--ease-standard),
+        border-color var(--dauer-rueckmeldung) var(--ease-standard);
+      &::before,
+      &::after {
+        content: '';
+        grid-area: 1 / 1;
+        place-self: center;
+      }
+      &:hover:not(:disabled) {
+        border-color: var(--haken);
+      }
+      &:is(:checked, :indeterminate:not([type='radio'])) {
+        border-color: var(--haken);
+      }
+      &[type='checkbox']:is(:checked, :indeterminate) {
+        background: var(--haken);
+      }
+      &[aria-invalid='true'] {
+        border-color: var(--color-fehler);
+      }
+      &:disabled {
+        border-color: var(--color-rand);
+        cursor: not-allowed;
+        &:checked {
+          --haken: var(--color-rand);
+        }
+      }
+    }
+    /* Kästchen: das zweite Quadrat liegt deckungsgleich unter dem ersten und dreht sich beim Ankreuzen um 45° heraus */
+    input[type='checkbox']:not([role='switch'], .altcha *) {
+      &::before {
+        position: absolute;
+        inset: -2px;
+        grid-area: auto;
+        place-self: stretch;
+        background: var(--haken);
+        opacity: 0;
+      }
+      &::after {
+        position: relative;
+        width: 0.95rem;
+        aspect-ratio: 1;
+        background: currentColor;
+        clip-path: polygon(6% 54%, 20% 40%, 40% 60%, 80% 16%, 94% 30%, 40% 88%);
+        opacity: 0;
+      }
+      &:checked::before {
+        rotate: 45deg;
+        opacity: 1;
+      }
+      &:checked::after {
+        opacity: 1;
+      }
+      &:indeterminate::after {
+        opacity: 1;
+        clip-path: inset(40% 10%);
+      }
+    }
+    /* Radioknopf: im Ring geht ein Stern auf */
+    input[type='radio'] {
+      border-radius: var(--radius-pill);
+      &::before {
+        width: 0.95rem;
+        aspect-ratio: 1;
+        background: var(--haken);
+        clip-path: var(--achtstern);
+        scale: 0;
+      }
+      &:checked::before {
+        scale: 1;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      input:is([type='checkbox'], [type='radio']):not([role='switch'], .altcha *)::before {
+        transition:
+          rotate var(--dauer-wechsel) var(--ease-eintritt),
+          scale var(--dauer-wechsel) var(--ease-eintritt);
+      }
+    }
+  }
+
+  /* Dateiauswahl: der Knopf als Kartusche wie alle anderen */
+  input[type='file']::file-selector-button {
+    margin-inline-end: 1rem;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 2px solid var(--color-tinte);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-tinte);
+    font: 700 var(--text-16) / 1 var(--font-text);
+    cursor: pointer;
+  }
+  input[type='file']:hover::file-selector-button {
+    background: var(--color-tinte);
+    color: var(--color-weiss);
+  }
+
+  /*
+   * Auswahllisten: am Computer eine eigene Liste mit Stern vor der gewählten Zeile, wo der Browser es kennt
+   * (`base-select`). Am Telefon bleibt die Liste des Geräts: Sie ist für den Daumen gebaut.
+   */
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) and (not (forced-colors: active)) {
+      select:not([multiple], [size]),
+      select:not([multiple], [size])::picker(select) {
+        appearance: base-select;
+      }
+      select:not([multiple], [size]) {
+        align-items: center;
+        cursor: pointer;
+        &::picker-icon {
+          content: '';
+          flex: none;
+          width: 0.75rem;
+          height: 0.75rem;
+          margin-inline-start: auto;
+          background: currentColor;
+          clip-path: polygon(0 28%, 12% 16%, 50% 56%, 88% 16%, 100% 28%, 50% 80%);
+        }
+        &:open::picker-icon {
+          rotate: 180deg;
+        }
+      }
+      select::picker(select) {
+        margin-block: 0.375rem;
+        padding: 0;
+        max-height: min(24rem, 60vh);
+        border: 2px solid var(--color-tinte);
+        border-radius: var(--radius-md);
+        background: var(--color-weiss);
+        color: var(--color-tinte);
+        scrollbar-width: thin;
+      }
+      select option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0.375rem 1rem;
+        border-bottom: 1px solid var(--color-linie);
+        &:last-of-type {
+          border-bottom: 0;
+        }
+        &::checkmark {
+          content: '';
+          flex: none;
+          width: 1rem;
+          height: 1rem;
+          background: var(--color-kobalt);
+          clip-path: var(--achtstern);
+        }
+        &:checked {
+          font-weight: 700;
+        }
+        &:is(:hover, :focus-visible) {
+          background: var(--color-gruen-50);
+          outline-offset: -2px;
+        }
+      }
+      select optgroup {
+        padding-top: 0.5rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+      }
+    }
+  }
+}

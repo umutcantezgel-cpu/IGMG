@@ -1,6 +1,7 @@
 'use client';
 
-import { LoaderCircle, StickyNote } from 'lucide-react';
+import { StickyNote } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -115,7 +116,7 @@ export function NotizVerlauf({ id, start, darfSchreiben }: { id: string; start: 
             </p>
           ) : null}
           <Button type="submit" variant="secondary" className="self-start" disabled={laeuft}>
-            {laeuft ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <StickyNote aria-hidden />}
+            {laeuft ? <LadeStern /> : <StickyNote aria-hidden />}
             {t('notiz.speichern')}
           </Button>
         </form>

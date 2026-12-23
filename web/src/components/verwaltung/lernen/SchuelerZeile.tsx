@@ -1,6 +1,7 @@
 'use client';
 
-import { Check, CreditCard, Eye, LoaderCircle, Plus, StickyNote } from 'lucide-react';
+import { Check, CreditCard, Eye, Plus, StickyNote } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
@@ -483,7 +484,7 @@ export function SchuelerZeile({
               <ZellenInhalt z={zeile} s={s} heute={heute} offen={aktivSi === si} bearbeitbar={darf} />
             )}
             {speichert ? (
-              <LoaderCircle aria-hidden className="absolute top-1 right-1 size-4 animate-spin text-tinte-3 motion-reduce:animate-none" />
+              <LadeStern className="absolute top-1 right-1 size-4 text-tinte-3" />
             ) : gespeichert === s ? (
               <Check aria-hidden className="blendet-ein absolute top-1 right-1 size-4 text-gruen-700" strokeWidth={3} />
             ) : null}

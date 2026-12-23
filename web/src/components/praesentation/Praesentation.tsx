@@ -6,7 +6,6 @@ import {
   Captions,
   CaptionsOff,
   Languages,
-  LoaderCircle,
   Maximize,
   Minimize,
   Pause,
@@ -16,6 +15,7 @@ import {
   SkipForward,
   X,
 } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { type ReactNode, type RefObject, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { AblaufSchritt, Ansicht, PraesentationsSprache } from '@/lib/praesentation/drehbuch';
 import { sichtbarerKasten } from './geometrie';
@@ -526,7 +526,7 @@ export function Praesentation({
       <div role="status" className="absolute top-4 left-1/2 z-10 -translate-x-1/2">
         {phase === 'laeuft' && laedt && (
           <span className="flex items-center gap-2 rounded-pill bg-gruen-950/90 px-4 py-2 text-16 text-weiss shadow-s2">
-            <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+            <LadeStern className="size-4" />
             <span lang={sprache}>{texte.laedt}</span>
           </span>
         )}

@@ -1,6 +1,7 @@
 'use client';
 
-import { CircleAlert, FileSearch, FileUp, HeartPulse, LoaderCircle, RotateCcw, Upload } from 'lucide-react';
+import { CircleAlert, FileSearch, FileUp, HeartPulse, RotateCcw, Upload } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
@@ -196,7 +197,7 @@ function DateiWaehlen({
       </p>
       <Optionen geschlecht="" klasse="" />
       <Button type="submit" className="druck self-start" disabled={laeuft}>
-        {laeuft ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <FileSearch aria-hidden />}
+        {laeuft ? <LadeStern /> : <FileSearch aria-hidden />}
         {laeuft ? t('prueft') : t('pruefen')}
       </Button>
     </form>
@@ -344,7 +345,7 @@ function Vorschau({
         </div>
         <Optionen geschlecht={v.geschlecht} klasse={v.klasseWennLeer} />
         <Button ref={neuPruefenKnopf} type="submit" variant="outline" formAction={pruefen} disabled={laeuft} className="druck self-start">
-          {prueft ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <RotateCcw aria-hidden />}
+          {prueft ? <LadeStern /> : <RotateCcw aria-hidden />}
           {prueft ? t('import.prueft') : t('import.neuPruefen')}
         </Button>
       </section>
@@ -409,7 +410,7 @@ function Vorschau({
           aria-describedby={erstNeuPruefen ? 'import-erst-pruefen' : undefined}
           className="druck"
         >
-          {uebernimmt ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Upload aria-hidden />}
+          {uebernimmt ? <LadeStern /> : <Upload aria-hidden />}
           {uebernimmt ? t('import.uebernimmt') : t('import.uebernehmen', { anzahl: a.uebernehmbar })}
         </Button>
         <Button type="button" variant="ghost" onClick={vonVorn} disabled={laeuft}>

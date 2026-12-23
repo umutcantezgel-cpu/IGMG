@@ -1,6 +1,7 @@
 'use client';
 
-import { Eye, LoaderCircle } from 'lucide-react';
+import { Eye } from 'lucide-react';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export function IbanAnzeigen({ id, maskiert }: { id: string; maskiert: string })
         </p>
       ) : (
         <Button type="button" variant="outline" onClick={zeigen} disabled={laeuft} aria-label={t('ibanAnzeigenLabel')}>
-          {laeuft ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Eye aria-hidden />}
+          {laeuft ? <LadeStern /> : <Eye aria-hidden />}
           {t('ibanAnzeigen')}
         </Button>
       )}
