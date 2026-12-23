@@ -88,7 +88,7 @@ export function Serie({
 
   return (
     <div className="flex h-full flex-col-reverse justify-end gap-6 bg-gruen-950 text-weiss md:gap-8">
-      <div className="flex flex-col gap-2 px-5 pb-6 md:px-8 md:pb-10">
+      <div className="serie-stand flex flex-col gap-2 px-5 pb-6 md:px-8 md:pb-10">
         <p className="text-18 font-bold text-gruen-100">{texte.titel}</p>
         {wiedereinstieg ? <p className="text-18 font-bold text-gold">{texte.wiedereinstieg}</p> : null}
         <p className="font-display text-36 leading-tight font-bold md:text-48">{formatiere(texte.laenge, { n: laenge }, ui, ziffern)}</p>

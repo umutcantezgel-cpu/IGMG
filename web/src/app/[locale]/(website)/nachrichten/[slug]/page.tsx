@@ -179,53 +179,55 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
       />
 
       {/* Heftband oben am Fenster: so weit gewebt, wie der Beitrag gelesen ist */}
-      <span aria-hidden className="siraze print:hidden" />
-      <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
-        <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
-          {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
-          {kurzEroeffnet ? (
-            <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
-          ) : erster ? (
-            <ErsterAbsatz absatz={erster} lang={inhaltLang} />
-          ) : null}
-          {rumpf ? (
-            <RichText doc={rumpf} lang={inhaltLang} className="gap-6 text-pretty" bilder={n.textBilder} sprache={sprache} />
-          ) : inhalt ? null : (
-            // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
-            <div className="flex flex-col items-start gap-4">
-              <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
-              <Link
-                href="/kontakt"
-                className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
-              >
-                {t('ohneInhaltKontakt')}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
-            </div>
-          )}
-        </article>
-        <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 md:sticky md:top-28">
-          {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
-          <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
-          <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
-          {n.schlagwoerter.length ? (
-            <section aria-labelledby="nachricht-schlagwoerter" className="flex flex-col gap-3">
-              <h2 id="nachricht-schlagwoerter" className="text-24 leading-tight font-bold">
-                {t('schlagwoerter')}
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {n.schlagwoerter.map((s, i) => {
-                  const w = textMitSprache(s, sprache);
-                  return (
-                    <li key={i} lang={w.lang} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
-                      #{w.text}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-        </aside>
+      <div className="siraze-rahmen">
+        <span aria-hidden className="siraze print:hidden" />
+        <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
+          <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
+            {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
+            {kurzEroeffnet ? (
+              <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
+            ) : erster ? (
+              <ErsterAbsatz absatz={erster} lang={inhaltLang} />
+            ) : null}
+            {rumpf ? (
+              <RichText doc={rumpf} lang={inhaltLang} className="gap-6 text-pretty" bilder={n.textBilder} sprache={sprache} />
+            ) : inhalt ? null : (
+              // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
+              <div className="flex flex-col items-start gap-4">
+                <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
+                <Link
+                  href="/kontakt"
+                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
+                >
+                  {t('ohneInhaltKontakt')}
+                  <ArrowRight aria-hidden className="size-5" />
+                </Link>
+              </div>
+            )}
+          </article>
+          <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 md:sticky md:top-28">
+            {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
+            <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
+            <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
+            {n.schlagwoerter.length ? (
+              <section aria-labelledby="nachricht-schlagwoerter" className="flex flex-col gap-3">
+                <h2 id="nachricht-schlagwoerter" className="text-24 leading-tight font-bold">
+                  {t('schlagwoerter')}
+                </h2>
+                <ul className="flex flex-wrap gap-2">
+                  {n.schlagwoerter.map((s, i) => {
+                    const w = textMitSprache(s, sprache);
+                    return (
+                      <li key={i} lang={w.lang} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
+                        #{w.text}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+          </aside>
+        </div>
       </div>
       {aehnliche.length ? <AehnlicheArtikel titel={t('aehnlich')} artikel={aehnliche} sprache={sprache} /> : null}
     </Seitenrahmen>

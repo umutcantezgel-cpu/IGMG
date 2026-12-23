@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet, GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
+import { beobachteRollstand } from '@/lib/rollstand';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 
 const ZEICHEN = { termine: CalendarDays, koran: BookOpen, lernen: GraduationCap };
@@ -26,22 +27,8 @@ function useSichtbar() {
   useEffect(() => {
     // In der Selbstvorstellung steckt die Seite in einem Rahmen: Dort gehört der untere Rand dem Vortrag
     if (window.self !== window.top) return;
-    let rahmen = 0;
-    const pruefe = () => {
-      cancelAnimationFrame(rahmen);
-      rahmen = requestAnimationFrame(() => {
-        const rest = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-        setSichtbar(window.scrollY > 260 && rest > 220);
-      });
-    };
-    pruefe();
-    window.addEventListener('scroll', pruefe, { passive: true });
-    window.addEventListener('resize', pruefe);
-    return () => {
-      cancelAnimationFrame(rahmen);
-      window.removeEventListener('scroll', pruefe);
-      window.removeEventListener('resize', pruefe);
-    };
+    const fuss = [...document.querySelectorAll('footer')].find((f) => f.checkVisibility());
+    return beobachteRollstand('260px', setSichtbar, fuss && { von: fuss, abstand: '220px' });
   }, []);
   return sichtbar;
 }

@@ -991,7 +991,7 @@ form[data-aufgabe='dialog'] .hand {
  * das gewebte Band und die Aufgabe. Ist die Lektion geschafft, kommt der Rahmen zurück.
  */
 @media (width >= 48rem) {
-  :is(html[data-lektion], html:has(#einstufung-test .spieler)) body:not(:has(.fertig)) {
+  :is(html[data-lektion] body, body:has(#einstufung-test .spieler)):not(:has(.fertig)) {
     & > [data-website-rahmen]:not(main ~ *) {
       display: none;
     }

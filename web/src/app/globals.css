@@ -220,7 +220,7 @@ html {
  * (`data-wand`); Lern-App und Verwaltung behalten ihr Maß.
  */
 @media (width >= 102.5rem) {
-  html:has(main > [data-seite], main[data-wand]) {
+  body:has(> main > [data-seite], > main[data-wand]) {
     --mehr: calc(100vw - 102.5rem);
     --container-inhalt: min(84rem + var(--mehr) * 0.8, 132rem);
     --text-display-1: calc(5rem + var(--mehr) * 0.035);
@@ -1195,6 +1195,10 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     @media (width < 48rem) {
       scroll-padding-bottom: 6rem;
     }
+    /* … und nicht hinter der Leiste von „Mein Bereich“, die auch am Tablet unten schwebt */
+    @media (width < 64rem) and (height >= 26.01rem) {
+      scroll-padding-bottom: 6.5rem;
+    }
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -1245,6 +1249,22 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
+  /* B-03 Schließen: Dialog und Hintergrund blenden kurz aus, die Schublade gleitet dabei zur Seite */
+  dialog,
+  dialog::backdrop {
+    transition:
+      opacity var(--dauer-rueckmeldung) var(--ease-austritt),
+      translate var(--dauer-rueckmeldung) var(--ease-austritt),
+      display var(--dauer-rueckmeldung) allow-discrete,
+      overlay var(--dauer-rueckmeldung) allow-discrete;
+  }
+  dialog:not([open]),
+  dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  dialog.schublade:not([open]) {
+    translate: 3rem 0;
+  }
   /* B-03 Öffnen: modale Dialoge treten mit 8 px Weg auf, der Hintergrund blendet ein */
   dialog[open] {
     animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) both;
@@ -1283,7 +1303,9 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     }
   }
   dialog[open] > .tuerfluegel > [data-seite] {
-    animation: fluegel-auf var(--dauer-geste) var(--ease-standard) calc(var(--dauer-rueckmeldung) / 2) both;
+    animation:
+      fluegel-auf var(--dauer-geste) var(--ease-standard) calc(var(--dauer-rueckmeldung) / 2) both,
+      fluegel-weg 1ms linear calc(var(--dauer-geste) + var(--dauer-rueckmeldung) / 2) both;
   }
   dialog.schublade[open] .schublade-gruppe {
     animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--dauer-rueckmeldung) + var(--i, 0) * var(--staffel)) both;
@@ -1369,6 +1391,24 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   @media (prefers-reduced-motion: no-preference) {
     &:active {
       scale: 98%;
+    }
+  }
+  /* Farbe sofort, die Form federt nach dem Loslassen zurück (ADR 0055 „Flüssig“) */
+  @media (prefers-reduced-motion: no-preference) {
+    &.transition {
+      transition:
+        color var(--dauer-rueckmeldung) var(--ease-standard),
+        background-color var(--dauer-rueckmeldung) var(--ease-standard),
+        border-color var(--dauer-rueckmeldung) var(--ease-standard),
+        text-decoration-color var(--dauer-rueckmeldung) var(--ease-standard),
+        fill var(--dauer-rueckmeldung) var(--ease-standard),
+        opacity var(--dauer-rueckmeldung) var(--ease-standard),
+        box-shadow var(--dauer-rueckmeldung) var(--ease-standard),
+        translate var(--dauer-geste) var(--ease-feder),
+        scale var(--dauer-geste) var(--ease-feder);
+    }
+    &.transition:active {
+      transition-duration: 90ms;
     }
   }
 }
@@ -1488,6 +1528,11 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 @keyframes fluegel-auf {
   to {
     translate: var(--fort) 0;
+  }
+}
+/* Eigene Bewegung: Sichtbarkeit zöge die Flügel sonst vom Grafikprozess ab */
+@keyframes fluegel-weg {
+  to {
     visibility: hidden;
   }
 }

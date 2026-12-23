@@ -110,8 +110,8 @@ function Hof() {
       {/* Wasser: aus der Schale in der Mitte und aus den Hähnen */}
       <path d="M200 540C200 514 264 514 264 540Z" className="fill-gold" />
       <g fill="none" strokeWidth="5" strokeLinecap="round" className="raum-wasser stroke-tuerkis-hell">
-        <path d="M232 520C232 488 196 488 186 538M232 520C232 488 268 488 278 538M232 520V486" />
-        <path d="M120 640V716M196 640V716M268 640V716M344 640V716" />
+        <path className="raum-strahl" d="M232 520C232 488 196 488 186 538M232 520C232 488 268 488 278 538M232 520V486" />
+        <path className="raum-strahl" d="M120 640V716M196 640V716M268 640V716M344 640V716" />
       </g>
       {[120, 196, 268, 344].map((x) => (
         <path
@@ -337,7 +337,7 @@ function Minbar() {
             <path
               key={i}
               d={`M${1764 + i * 16.4} ${716 - i * 28.9}h20v-9h-20Z`}
-              className="fill-gold"
+              className="raum-stufe fill-gold"
               style={{ '--nr': i } as React.CSSProperties}
             />
           )}

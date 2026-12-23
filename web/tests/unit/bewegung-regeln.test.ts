@@ -131,6 +131,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'aufziehen',
       'hervortreten',
       'fluegel-auf',
+      'fluegel-weg',
       'seite-fenster',
       'seite-steht',
       'seite-weicht',
@@ -261,5 +262,52 @@ describe('Lern-App: keine hochzählenden Zahlen', () => {
     const zaehlt = 'useEffect(() => { const id = setInterval(() => setN((n) => n + 1), 16); }, []);';
     expect(/\b(?:setInterval|setTimeout|requestAnimationFrame|requestIdleCallback)\s*\(/.test(zaehlt)).toBe(true);
     expect(/@property[^{]*\{[^}]*syntax:\s*['"]<(?:integer|number)>/.test("@property --n { syntax: '<integer>'; }")).toBe(true);
+  });
+});
+
+/**
+ * ADR 0055 „Flüssig“: `:has()` nie am Wurzelelement und nie ohne eigenes Merkmal davor. Beim Rollen hängt Next.js ständig
+ * `<link>` und `<script>` in den Kopf der Seite; mit `html:has(…)` rechnet der Browser danach jedes Mal alle Zeichnungen neu
+ * (gemessen: 1.300 Elemente, 100 ms am gedrosselten Telefon). Im Druck darf es bleiben.
+ */
+describe('ADR 0055 „Flüssig“: teure Selektoren und Zuhörer', () => {
+  const css = (ordner: string): string[] =>
+    readdirSync(ordner).flatMap((n) => {
+      const p = join(ordner, n);
+      return statSync(p).isDirectory() ? css(p) : p.endsWith('.css') ? [p] : [];
+    });
+  /** Selektoren außerhalb von `@media print`, die das Wurzelelement oder jedes beliebige Element mit `:has()` befragen */
+  function teuer(text: string): string[] {
+    const stapel: string[] = [];
+    const fund: string[] = [];
+    let anfang = 0;
+    const roh = text.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of roh.matchAll(/[{};]/g)) {
+      const kopf = roh.slice(anfang, m.index).trim();
+      anfang = m.index + 1;
+      if (m[0] === '{') {
+        if (
+          !kopf.startsWith('@') &&
+          !stapel.some((s) => s.startsWith('@media print')) &&
+          /(?:html|:root)\S*:has\(|(?:^|[\s>+~,])\*?:has\(/.test(kopf)
+        )
+          fund.push(kopf);
+        stapel.push(kopf);
+      } else if (m[0] === '}') stapel.pop();
+    }
+    return fund;
+  }
+
+  it('kein `html:has(…)` und kein nacktes `:has(…)` außerhalb des Drucks', () => {
+    expect(css(WURZEL).flatMap((p) => teuer(readFileSync(p, 'utf8')).map((s) => `${p.slice(WURZEL.length + 1)}: ${s}`))).toEqual([]);
+    expect(teuer('html:has(.x) { a: b } *:has(> .y) { a: b } .z > :has(ol) { a: b } .gut:not(:has(.b)) { a: b }')).toHaveLength(3);
+  });
+
+  it('niemand hört am Fenster auf jedes Rollbild; Auskunft gibt `beobachteRollstand` (lib/rollstand.ts)', () => {
+    const erlaubt = ['components/website/quran/Wortkarte.tsx'];
+    const funde = quellen
+      .filter(({ name, text }) => /(?:window|document)\.addEventListener\('scroll'/.test(text) && !erlaubt.includes(name))
+      .map((q) => q.name);
+    expect(funde).toEqual([]);
   });
 });

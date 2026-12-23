@@ -69,4 +69,4 @@ Schluss einmal axe, Typen, eslint, betroffene Unit-Tests.
 
 **Flüssig (ADR 0055):** Beim Rollen bewegen sich nur `translate`, `scale`, `rotate`, `transform` und `opacity`. Wächst ein
 Ausschnitt, steht die Form fest auf einem bewegten Fenster, und der Inhalt läuft gegen. Erscheinen mit `--ease-eintritt`, Antwort
-auf Zeiger und Druck mit `--ease-feder`.
+auf Zeiger und Druck mit `--ease-feder`. Kein `html:has(…)` und kein nacktes `:has(…)`; Rollstand nur über `lib/rollstand.ts`.

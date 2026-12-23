@@ -767,14 +767,11 @@
       var(--shadow-s3);
     view-transition-name: meine-leiste;
   }
-  html:has(.meine-leiste) {
-    scroll-padding-bottom: 6.5rem;
-    /* `main` ist wegen des Seitenwechsels eine eigene Ebene; so liegt die Leiste auch über dem Fuß */
-    & main {
-      position: relative;
-      z-index: 1;
-    }
-    & footer {
+  /* `main` ist wegen des Seitenwechsels eine eigene Ebene; so liegt die Leiste auch über dem Fuß */
+  main:has(.meine-leiste) {
+    position: relative;
+    z-index: 1;
+    & ~ footer {
       padding-block-end: calc(5.5rem + env(safe-area-inset-bottom));
     }
   }

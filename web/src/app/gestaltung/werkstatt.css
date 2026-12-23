@@ -364,7 +364,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    *:has(> .siraze-text) {
+    .siraze-rahmen {
       timeline-scope: --siraze;
     }
     .siraze-text {

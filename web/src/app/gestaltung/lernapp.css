@@ -513,7 +513,7 @@ html[data-lernstand] .lernpfad-geruest :is(.teppich-kopf, .teppich-feld, .teppic
 }
 /* am Telefon steht die Serie in der Flucht der Seite, nicht eingerückt */
 @media (width < 48rem) {
-  .heute-raster > :has(> ol) > div {
+  .heute-raster .serie-stand {
     padding-inline: 0;
   }
 }
@@ -1223,7 +1223,7 @@ html[data-lernstand] .heute + section {
  * Aufgabe; am Telefon weicht auch der Kopf der Website. Ist die Lektion geschafft, kommt der Rahmen zurück. Wiederholen
  * setzt `data-lektion` immer, die Einstufung wird mit „Test beginnen“ ruhig.
  */
-:is(html[data-lektion], html:has(#einstufung-test .spieler)) body:not(:has(.fertig)) {
+:is(html[data-lektion] body, body:has(#einstufung-test .spieler)):not(:has(.fertig)) {
   & [data-lernleiste] {
     display: none;
   }

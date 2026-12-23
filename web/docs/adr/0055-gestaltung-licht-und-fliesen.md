@@ -229,3 +229,11 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
    im ersten Zwanzigstel). Neu `--ease-feder` (Dämpfung 0,72) für Zeichen, die auf Zeiger und Druck antworten.
 5. Sichtbarkeit (`visibility`) steht in einer eigenen Animation, sonst zieht sie Lage und Deckkraft vom Grafikprozess ab.
 6. Kein Skript für weiches Rollen: Das Rollen des Geräts ist am weichsten.
+7. **`:has()` nie am Wurzelelement, nie ohne Merkmal davor** (`html:has(…)`, `* > :has(…)`), außer im Druck. Next.js hängt beim
+   Rollen laufend `<link>` und `<script>` in den Kopf der Seite; der Browser rechnete deshalb jedes Mal 1.300 Zeichnungen neu.
+   Ohne diese Regeln: Startseite am gedrosselten Telefon 3,5 bis 4 statt 12 bis 15 % verlorene Bilder, keine Blockade über 50 ms.
+   Prüfung: `tests/unit/bewegung-regeln.test.ts`.
+8. Wer wissen will, wie weit gerollt ist, nimmt `beobachteRollstand` (`lib/rollstand.ts`, zwei Marken und ein
+   IntersectionObserver) statt eines Zuhörers für `scroll`.
+9. **Druck:** Knöpfe gehen in 90 ms auf 98 % und federn beim Loslassen zurück (`druck` mit `--ease-feder`). Dialoge und Schublade
+   blenden auch beim Schließen aus (`display … allow-discrete`).

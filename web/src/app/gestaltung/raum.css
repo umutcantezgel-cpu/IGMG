@@ -81,7 +81,7 @@
 .raum-lichtfleck {
   opacity: 0.16;
 }
-.raum-wasser path {
+.raum-strahl {
   transform-box: fill-box;
   transform-origin: top;
   scale: 1 0.3;
@@ -142,7 +142,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 }
 
 /* Was auf der eigenen Station geschieht */
-.raum:has([value='brunnen']:checked) .raum-wasser path {
+.raum:has([value='brunnen']:checked) .raum-strahl {
   scale: 1;
 }
 .raum:has([value='tuer']:checked) {
@@ -176,7 +176,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     fill: var(--color-lampe);
   }
 }
-.raum:has([value='minbar']:checked) .raum-treppe path {
+.raum:has([value='minbar']:checked) .raum-stufe {
   fill: var(--color-lampe);
 }
 .raum:has([value='uhr']:checked) .raum-zeiger {
@@ -327,7 +327,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   .raum-nischenlampe {
     transition: fill 0.6s 0.7s;
   }
-  .raum-wasser path {
+  .raum-strahl {
     transition: scale 0.9s 0.9s var(--ease-eintritt);
   }
   .raum-fluegel,
@@ -342,7 +342,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
       translate 0.6s 1s var(--ease-eintritt),
       rotate 0.6s 1s var(--ease-eintritt);
   }
-  .raum-treppe path {
+  .raum-stufe {
     transition: fill 0.3s;
     transition-delay: calc(0.9s + var(--nr) * 110ms);
   }

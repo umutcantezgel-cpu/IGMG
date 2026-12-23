@@ -3,6 +3,7 @@
 import { ArrowUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { klassen } from '@/lib/klassen';
+import { beobachteRollstand } from '@/lib/rollstand';
 
 /**
  * Schwebender Knopf „Nach oben“ für lange Seiten (Sichtabnahme K-3, H-2): erscheint erst, wenn die Seite mehr als eine
@@ -14,21 +15,7 @@ import { klassen } from '@/lib/klassen';
  */
 export function NachOben({ text }: { text: string }) {
   const [sichtbar, setSichtbar] = useState(false);
-  useEffect(() => {
-    let rahmen = 0;
-    const pruefe = () => {
-      cancelAnimationFrame(rahmen);
-      rahmen = requestAnimationFrame(() => setSichtbar(window.scrollY > window.innerHeight));
-    };
-    pruefe();
-    window.addEventListener('scroll', pruefe, { passive: true });
-    window.addEventListener('resize', pruefe);
-    return () => {
-      cancelAnimationFrame(rahmen);
-      window.removeEventListener('scroll', pruefe);
-      window.removeEventListener('resize', pruefe);
-    };
-  }, []);
+  useEffect(() => beobachteRollstand('100vh', setSichtbar), []);
   return (
     <a
       href="#inhalt"
