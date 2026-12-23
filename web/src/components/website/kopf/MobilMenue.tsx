@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, House, LogIn, Menu, Search, X } from 'lucide-react';
 import NextLink from 'next/link';
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import type { Bereich, Menue } from '../navigation';
 import { menueGlasur } from './glasur';
@@ -32,6 +32,10 @@ type MobilKonto = {
   meinBereich: string;
   abmelden: ReactNode;
 };
+
+const MENUE = 'mobil-menue';
+/** Der Browser öffnet und schließt die Schublade selbst, solange dieses Programm noch unterwegs ist (React kennt die Attribute noch nicht) */
+const befehl = (command: 'show-modal' | 'close') => ({ command, commandfor: MENUE });
 
 /**
  * Telefonmenü (unter 1240 px) nach design/Header.dc.html: Schublade von rechts als natives <dialog>.
@@ -110,13 +114,15 @@ export function MobilMenue({
    * berechnet dafür die Stile des ganzen Dokuments synchron neu (≈ 100 ms bei 4× gedrosselter CPU, Spur in
    * protokolle/C3-menue-inp.md). Das Menü steht ein Bild später; Modalität, Fokus und Escape bleiben beim Browser.
    */
-  const oeffnen = () =>
+  const oeffnen = (e: MouseEvent) => {
+    e.preventDefault();
     requestAnimationFrame(() =>
       setTimeout(() => {
         const d = dialog.current;
         if (d && !d.open) d.showModal();
       }, 0),
     );
+  };
   /** F-18: Fokus bleibt im Menü – vom letzten sichtbaren Ziel zurück zum ersten und umgekehrt. */
   const fokusImKreis = (e: KeyboardEvent<HTMLDialogElement>) => {
     if (e.key !== 'Tab' || !dialog.current) return;
@@ -150,6 +156,7 @@ export function MobilMenue({
       <button
         id="menue-knopf"
         type="button"
+        {...befehl('show-modal')}
         aria-haspopup="dialog"
         aria-label={texte.menueOeffnen}
         onClick={oeffnen}
@@ -163,6 +170,7 @@ export function MobilMenue({
       </button>
       <dialog
         ref={dialog}
+        id={MENUE}
         aria-labelledby="mobil-menue-titel"
         onKeyDown={fokusImKreis}
         onClick={(e) => {
@@ -211,6 +219,7 @@ export function MobilMenue({
             {nacht}
             <button
               type="button"
+              {...befehl('close')}
               aria-label={texte.menueSchliessen}
               onClick={schliessen}
               className="flex size-12 shrink-0 druck cursor-pointer items-center justify-center rounded-pill border border-licht-text/40 outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"

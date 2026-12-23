@@ -1,44 +1,41 @@
 'use client';
 
-import { type ComponentProps, lazy, Suspense } from 'react';
+import { type ComponentProps, lazy, useEffect, useRef, useState } from 'react';
 import type { Jahresregler as Regler } from './Jahresregler';
 
-/** Kennung des Abschnitts (`Jahresbild`), auf den der Regler wartet */
-const ORT = 'gz-jahr';
-
-/** Löst sich, sobald der Abschnitt näher kommt; nach einem Seitenwechsel steht er erst kurz nach dem Zeichnen im Dokument */
-const inSicht = () =>
-  new Promise<void>((fertig) => {
-    const suche = () => {
-      const ziel = document.getElementById(ORT);
-      if (!ziel) return void setTimeout(suche, 200);
-      if (typeof IntersectionObserver === 'undefined') return fertig();
-      const beobachter = new IntersectionObserver(
-        (eintraege) => {
-          if (!eintraege.some((e) => e.isIntersecting)) return;
-          beobachter.disconnect();
-          fertig();
-        },
-        { rootMargin: '600px' },
-      );
-      beobachter.observe(ziel);
-    };
-    suche();
-  });
-
-const Spaeter = lazy(async () => {
-  if (typeof window !== 'undefined') await inSicht();
-  return { default: (await import('./Jahresregler')).Jahresregler };
-});
+/** Nur für den Server: Dort wartet das Zeichnen auf den Teil */
+const VomServer = lazy(() => import('./Jahresregler').then((m) => ({ default: m.Jahresregler })));
+const aufDemServer = typeof window === 'undefined';
 
 /**
- * Der Server zeichnet das ganze Jahresbild; das Programm dazu lädt erst, wenn jemand hinrollt (JS ≤ 180 kB). Bis dahin lässt React
- * das fertige HTML an der Grenze stehen. Den Platzhalter sieht nur, wer innerhalb der Website hierher wechselt.
+ * Der Server zeichnet das ganze Jahresbild; das Programm dazu lädt erst, wenn jemand hinrollt (JS ≤ 180 kB). Bis dahin rührt React
+ * das fertige HTML nicht an (leeres `dangerouslySetInnerHTML`). Eine Suspense-Grenze täte hier nicht dasselbe: So große Teile
+ * lagert React aus und setzt sie erst per Skript ein, ohne JavaScript fehlte das Bild ganz.
  */
 export function JahresreglerBeiSicht(props: ComponentProps<typeof Regler>) {
-  return (
-    <Suspense fallback={<div className="min-h-[46rem]" />}>
-      <Spaeter {...props} />
-    </Suspense>
-  );
+  const huelle = useRef<HTMLDivElement>(null);
+  const [Geladen, setGeladen] = useState<typeof Regler | null>(null);
+  useEffect(() => {
+    const ziel = huelle.current;
+    if (!ziel || Geladen) return;
+    // Nach einem Wechsel innerhalb der Website kommt kein HTML vom Server: Dann gleich laden
+    const sofort = !ziel.firstChild;
+    const beobachter = new IntersectionObserver(
+      (eintraege) => {
+        // Erst laden, dann tauschen: So bleibt keine Lücke
+        if (eintraege.some((e) => e.isIntersecting)) void import('./Jahresregler').then((m) => setGeladen(() => m.Jahresregler));
+      },
+      { rootMargin: sofort ? '3000px' : '600px' },
+    );
+    beobachter.observe(ziel);
+    return () => beobachter.disconnect();
+  }, [Geladen]);
+  const Teil = aufDemServer ? VomServer : Geladen;
+  if (Teil)
+    return (
+      <div ref={huelle}>
+        <Teil {...props} />
+      </div>
+    );
+  return <div ref={huelle} className="empty:min-h-[46rem]" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />;
 }
