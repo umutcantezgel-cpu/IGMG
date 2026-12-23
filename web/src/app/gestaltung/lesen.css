@@ -271,3 +271,63 @@
     min-block-size: calc(var(--spacing) * 16);
   }
 }
+
+/*
+ * Ranke (components/website/ornament/Ranke): wächst mit dem Rollen – erst zieht der Stängel, dann öffnen sich je Kreis
+ * Blätter und Blüte. Ohne Rollsteuerung oder bei reduzierter Bewegung steht sie fertig da.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .ranke {
+      view-timeline: --ranke block;
+    }
+    .ranke-stamm,
+    .ranke-zweig {
+      stroke-dasharray: 1;
+      animation: ranke-zieht linear both;
+      animation-timeline: --ranke;
+      animation-range: cover 0% cover 62%;
+    }
+    .ranke-zweig {
+      animation-range: cover calc(4% + var(--i) * 6%) cover calc(22% + var(--i) * 6%);
+    }
+    .ranke-glied {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ranke-oeffnet linear both;
+      animation-timeline: --ranke;
+      animation-range: cover calc(8% + var(--i) * 6%) cover calc(24% + var(--i) * 6%);
+    }
+    /* Ranke am Rand eines langen Textes: wächst mit dem ganzen Text statt mit sich selbst */
+    .ranke-lauf {
+      view-timeline: --ranke block;
+      & .ranke {
+        view-timeline: none;
+      }
+      & .ranke-stamm {
+        animation-range: contain -8% contain 96%;
+      }
+      & .ranke-zweig {
+        animation-range: contain calc(var(--i) / var(--n) * 100% - 8%) contain calc(var(--i) / var(--n) * 100% - 1%);
+      }
+      & .ranke-glied {
+        animation-range: contain calc(var(--i) / var(--n) * 100% - 7%) contain calc(var(--i) / var(--n) * 100%);
+      }
+    }
+  }
+}
+@keyframes ranke-zieht {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ranke-oeffnet {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    rotate: -14deg;
+  }
+}

@@ -1,5 +1,6 @@
 import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Ranke } from '@/components/website/ornament/Ranke';
 import { MitPlatzhaltern } from '@/components/website/Platzhalter';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { type Sprache, waehle } from '@/lib/i18n/inhalt';
@@ -33,7 +34,8 @@ export function Entwurfshinweis({ titel, text }: { titel: string; text: string }
 /**
  * Gliederung einer Rechtsseite: Entwurfshinweis oben, danach Inhaltsverzeichnis und Abschnitte. Mobil untereinander
  * (Verzeichnis oben). Ab lg ein einziges Raster: Hinweis und Textspalte teilen dieselbe Spalte (gleiche Kanten), das
- * Verzeichnis steht als Seitenleiste links daneben (Textbreite ≤ max-w-seitenkopf).
+ * Verzeichnis steht als Seitenleiste links daneben (Textbreite ≤ max-w-seitenkopf). Am rechten Rand breiter Bildschirme
+ * wächst eine Ranke mit dem Lesen mit wie am Rand einer Handschrift; sie zeigt, wie weit man ist.
  */
 export function Rechtsgliederung({
   punkte,
@@ -47,7 +49,10 @@ export function Rechtsgliederung({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-10 pb-abschnitt md:px-8 md:pt-16">
+    <div className="ranke-lauf relative mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-10 pb-abschnitt md:px-8 md:pt-16">
+      <div aria-hidden className="absolute inset-y-16 -right-20 w-28 max-2xl:hidden print:hidden">
+        <Ranke saat="blatt" anzahl={16} r={60} ton="papier" senkrecht className="sticky top-8 block h-[calc(100svh-4rem)] w-full" />
+      </div>
       <div className="grid gap-x-8 gap-y-12 lg:grid-cols-4 lg:items-start">
         <div className="max-w-seitenkopf lg:col-span-3 lg:col-start-2">{entwurf}</div>
         <Inhaltsverzeichnis punkte={punkte} titel={titel} className="lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1" />

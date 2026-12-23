@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Ranke } from '@/components/website/ornament/Ranke';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { AktuelleHutba } from '@/components/website/dachverband/HutbaKarte';
@@ -75,6 +76,10 @@ export default async function IslamischesWissenSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
       <PageHeader kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} />
+      {/* „Wissen wächst“: Ranke in Blau und Weiß wie auf früher İznik-Keramik, sie geht unten in die Themenwand über */}
+      <div className="bg-kobalt pt-8 md:pt-12">
+        <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-52 w-full md:h-72 xl:h-80" />
+      </div>
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
         texte={texte}
