@@ -202,12 +202,12 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                     <li
                       key={i}
                       style={werkzeit(i)}
-                      className="grid grid-cols-[4rem_minmax(0,1fr)] content-start gap-x-4 gap-y-2 border-t-2 border-tinte pt-5 pb-8 md:grid-cols-[5rem_minmax(0,1fr)] md:gap-x-6 md:pt-7"
+                      className="grid grid-cols-[4rem_minmax(0,1fr)] content-start gap-x-4 gap-y-2 border-t-2 border-tinte pt-5 pb-8 md:pt-7 lg:grid-cols-[5rem_minmax(0,1fr)] lg:gap-x-6"
                     >
-                      <span aria-hidden className={cn('row-span-2 flex size-16 items-center justify-center sternform md:size-20', s.voll)}>
-                        <Icon className="size-6 md:size-8" />
+                      <span aria-hidden className={cn('row-span-2 flex size-16 items-center justify-center sternform lg:size-20', s.voll)}>
+                        <Icon className="size-6 lg:size-8" />
                       </span>
-                      <h3 className="self-center text-30 leading-tight font-bold text-balance md:min-h-20 md:content-center md:text-36 xl:text-48">
+                      <h3 className="min-w-0 self-center text-30 leading-tight font-bold text-balance wrap-anywhere hyphens-auto md:text-24 lg:min-h-20 lg:content-center lg:text-36 xl:text-48">
                         <Text feld={a.titel} sprache={sprache} als="span" />
                       </h3>
                       <Text
