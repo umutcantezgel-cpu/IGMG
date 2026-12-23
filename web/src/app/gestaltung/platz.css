@@ -1,0 +1,91 @@
+/*
+ * „Ihr Platz“ auf dem Webstuhl (`formulare/Platzteppich.tsx`): `--gewebt` läuft von 0 bis 1. Den Grund legt der Schritt des Formulars,
+ * jede Angabe darin webt ein Stück dazu; die Feldmarken `--f-…` stehen in formular.css.
+ */
+main:has([name='interessen']:checked) {
+  --f-interessen: 1;
+}
+main:has([name='motivation']:required:valid) {
+  --f-motivation: 1;
+}
+main:has([name='datenschutz']:required:checked) {
+  --f-datenschutz: 1;
+}
+.platzteppich {
+  --hoehe: 464px;
+  --angaben: calc(
+    var(--f-name, 0) + var(--f-nachname, 0) + var(--f-email, 0) + 2 * var(--f-interessen, 0) + var(--f-motivation, 0) +
+      var(--f-datenschutz, 0)
+  );
+  /* 9 = abgesendet */
+  --da: clamp(0, calc(var(--schritt, 0) - 8), 1);
+  --gewebt: min(1, calc(0.1 + 0.28 * var(--schritt, 0) + 0.08 * var(--angaben)));
+  &[data-mosaik='fertig'] {
+    --da: 1;
+    --gewebt: 1;
+  }
+}
+.platz-gewebe {
+  clip-path: inset(calc((1 - var(--gewebt)) * 100%) 0 0);
+}
+.platz-kante {
+  translate: 0 calc(var(--gewebt) * -1 * var(--hoehe));
+  opacity: calc(1 - var(--da));
+}
+/* Eine Reihe hin, eine Reihe zurück: Mit jeder Angabe liegt das Schiffchen auf der anderen Seite */
+.platz-schiffchen {
+  translate: calc(mod(var(--angaben) + var(--schritt, 0), 2) * 260px);
+}
+.platz-webstuhl {
+  opacity: calc(1 - var(--da));
+}
+.platz-schein {
+  opacity: var(--da);
+}
+/* Auf der grünen Tafel liegt der Teppich ohne weißen Rahmen */
+.erfolg-wand:has(> .platzteppich) {
+  inline-size: 12.5rem;
+  padding: 0;
+  background: none;
+}
+html[data-nacht] .platz-webstuhl {
+  --color-gruen-950: var(--color-salbei);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .platzteppich {
+    --reihen: steps(9);
+  }
+  .platz-gewebe {
+    transition: clip-path var(--dauer-auftritt) var(--reihen);
+  }
+  .platz-kante {
+    transition:
+      translate var(--dauer-auftritt) var(--reihen),
+      opacity var(--dauer-wechsel) linear var(--dauer-auftritt);
+  }
+  .platz-schiffchen {
+    transition: translate var(--dauer-auftritt) var(--ease-standard);
+  }
+  .platz-webstuhl {
+    transition: opacity var(--dauer-wechsel) linear var(--dauer-auftritt);
+  }
+  .platz-schein {
+    transition: opacity var(--dauer-moment) var(--ease-standard) var(--dauer-moment);
+  }
+  /* Rückmeldung am Telefon: Der Teppich webt sich einmal ganz */
+  [data-mosaik='fertig'] {
+    & .platz-gewebe {
+      transition: clip-path 1200ms steps(29) var(--dauer-rueckmeldung);
+      @starting-style {
+        clip-path: inset(100% 0 0);
+      }
+    }
+    & .platz-schein {
+      transition: opacity var(--dauer-moment) var(--ease-standard) 1300ms;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+}

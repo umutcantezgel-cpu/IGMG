@@ -5,9 +5,9 @@ import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FoerdermitgliedKasten } from '@/components/website/formulare/FoerdermitgliedKasten';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
+import { Platzteppich } from '@/components/website/formulare/Platzteppich';
 import { Safteppich } from '@/components/website/formulare/Safteppich';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): Unter dem Titel rollt sich der Reihenteppich aus, in dem ein Platz
- * frei ist; er führt zum Formular in drei Schritten mit dem Kontakt für Fragen daneben (am Telefon danach). Zuletzt
+ * frei ist; er führt zum Formular in drei Schritten, neben dem dieser Platz gewebt wird, mit dem Kontakt für Fragen daneben (am Telefon danach). Zuletzt
  * „Fördermitglied der IGMG“ (Plan Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
  *
  * Gemeindekontakt ist nicht mehrsprachig (LB:226, 227, 242). Angaben, die die Gemeinde noch nicht bestätigt hat,
@@ -73,8 +73,8 @@ export default async function MitgliedWerdenSeite() {
               {t('formularTitel')}
             </h2>
             {/* erst am Rechner: Am Telefon liegt der Teppich gleich darüber */}
-            <div className="mt-4 max-lg:hidden">
-              <FormularMosaik kennung="meldung" schritte={3} />
+            <div className="mt-2 max-w-88 max-lg:hidden">
+              <Platzteppich />
             </div>
           </>
         }
