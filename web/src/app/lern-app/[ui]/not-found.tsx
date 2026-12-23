@@ -20,7 +20,7 @@ export default async function LernAppNichtGefunden() {
         zusatz={
           <a
             href={lernAdresse(ui)}
-            className="mt-2 inline-flex min-h-12 items-center rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
+            className="mt-2 inline-flex min-h-12 items-center rounded-pill bg-gruen-700 px-6 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
           >
             {t('nichtGefunden.zurueck')}
           </a>

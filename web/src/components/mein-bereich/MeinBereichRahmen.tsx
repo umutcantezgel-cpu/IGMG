@@ -122,7 +122,7 @@ export async function MeinBereichRahmen({
                 if (!e.gebaut || !e.ziel) {
                   return (
                     <li key={e.schluessel} className="max-lg:hidden">
-                      <span className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 text-tinte-3">
+                      <span className="flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 text-tinte-3">
                         <Icon aria-hidden className="size-5 shrink-0" />
                         <span className="flex-1">{t(`nav.${e.schluessel}`)}</span>
                         <span className="rounded-pill bg-sand px-2 py-0.5 text-16 text-tinte-2">{t('nav.bald')}</span>
@@ -136,7 +136,7 @@ export async function MeinBereichRahmen({
                       href={pfadFuer(e.ziel, sprache)}
                       prefetch={false}
                       aria-current={hier ? 'page' : undefined}
-                      className={`flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) max-lg:rounded-pill max-lg:px-4 ${hier ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100'}`}
+                      className={`flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) ${hier ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100'}`}
                     >
                       <Icon aria-hidden className="size-5 shrink-0" />
                       {t(`nav.${e.schluessel}`)}
@@ -149,7 +149,7 @@ export async function MeinBereichRahmen({
                   <NextLink
                     href="/verwaltung"
                     prefetch={false}
-                    className="flex min-h-12 items-center gap-3 rounded-md px-3 text-18 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte max-lg:rounded-pill max-lg:bg-gruen-100 max-lg:px-4"
+                    className="flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100"
                   >
                     <ExternalLink aria-hidden className="size-5 shrink-0" />
                     {t('nav.verwaltung')}

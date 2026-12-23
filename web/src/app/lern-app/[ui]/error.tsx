@@ -18,13 +18,13 @@ export default function LernAppFehler({ retry }: { error: Error & { digest?: str
         <button
           type="button"
           onClick={() => retry()}
-          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-md bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800"
+          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800"
         >
           {t.nochmal}
         </button>
         <a
           href={t.startAdresse}
-          className="inline-flex min-h-12 items-center rounded-md border border-rand bg-weiss px-6 font-bold no-underline"
+          className="inline-flex min-h-12 items-center rounded-pill border border-rand bg-weiss px-6 font-bold no-underline"
         >
           {t.start}
         </a>

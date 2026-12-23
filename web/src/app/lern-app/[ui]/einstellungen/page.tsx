@@ -51,7 +51,7 @@ export default async function Einstellungen() {
                   lang={s}
                   dir={richtung(s)}
                   aria-current={s === ui ? 'page' : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-md border px-4 font-bold no-underline ${s === ui ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-rand bg-weiss text-tinte hover:bg-gruen-50'}`}
+                  className={`inline-flex min-h-11 items-center rounded-pill border px-4 font-bold no-underline ${s === ui ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-rand bg-weiss text-tinte hover:bg-gruen-50'}`}
                 >
                   {lernTexte(s)('sprache.eigenname')}
                 </a>

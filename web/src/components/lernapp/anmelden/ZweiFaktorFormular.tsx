@@ -53,7 +53,7 @@ export function ZweiFaktorFormular({ weiter, neuAnmelden, texte }: { weiter: str
       <button
         type="submit"
         disabled={laeuft}
-        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80"
+        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80"
       >
         <ShieldCheck aria-hidden className="size-5 shrink-0" />
         {laeuft ? texte.laeuft : texte.bestaetigen}

@@ -492,7 +492,7 @@ export function SchuelerZeile({
           data-zelle={`${zi}:${spalten.length}`}
           tabIndex={aktivSi === spalten.length ? 0 : -1}
           aria-label={t('tabelle.oeffnenLabel', { name })}
-          className="inline-flex min-h-12 items-center gap-1.5 rounded-md px-3 font-bold whitespace-nowrap text-gruen-700 no-underline hover:bg-gruen-100 hover:text-gruen-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950"
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-pill px-3 font-bold whitespace-nowrap text-gruen-700 no-underline hover:bg-gruen-100 hover:text-gruen-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950"
         >
           <Eye aria-hidden className="size-5" />
           {t('tabelle.oeffnen')}

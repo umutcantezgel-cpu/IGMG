@@ -138,7 +138,7 @@ export default async function KoranSeite() {
                           <NextLink
                             href={e.pfad}
                             aria-label={t('uebersicht.pruefenAria', { titel: e.titel })}
-                            className="inline-flex min-h-12 items-center gap-2 rounded-md border border-rand bg-weiss px-4 font-bold text-tinte no-underline hover:bg-gruen-50 hover:text-tinte"
+                            className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-tinte no-underline hover:bg-gruen-50 hover:text-tinte"
                           >
                             {t('uebersicht.pruefen')}
                             <ArrowRight aria-hidden className="size-5" />

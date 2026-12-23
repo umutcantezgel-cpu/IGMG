@@ -119,7 +119,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
                   href={{ pathname: '/mein-bereich/kinder/[id]', params: { id: kind.id } }}
                   prefetch={false}
                   aria-label={t('karte.oeffnenAria', { name: kind.name })}
-                  className="group mt-auto inline-flex min-h-12 druck items-center gap-2 self-start rounded-md bg-gruen-700 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+                  className="group mt-auto inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-gruen-700 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
                 >
                   {t('karte.oeffnen')}
                   <ArrowRight

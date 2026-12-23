@@ -55,7 +55,13 @@
         },
         "kontoTitel": "Ihr Konto",
         "kontoText": "Ihr Konto ist mit einem zweiten Faktor geschützt.",
-        "kontoTextKind": "Du bleibst bis zu 12 Stunden angemeldet. Danach meldest du dich einfach neu an."
+        "kontoTextKind": "Du bleibst bis zu 12 Stunden angemeldet. Danach meldest du dich einfach neu an.",
+        "fliese": {
+          "titel": "Ihre Fliese",
+          "text": "Sie entsteht aus Ihrem Konto und begleitet Sie hier.",
+          "titelKind": "Deine Fliese",
+          "textKind": "Sie entsteht aus deinem Konto und begleitet dich hier."
+        }
       },
       "kachel": {
         "kinder": {
@@ -432,7 +438,13 @@
         },
         "kontoTitel": "Hesabınız",
         "kontoText": "Hesabınız ikinci bir faktörle korunuyor.",
-        "kontoTextKind": "En fazla 12 saat giriş yapmış kalırsın. Sonra yeniden giriş yapman yeterli."
+        "kontoTextKind": "En fazla 12 saat giriş yapmış kalırsın. Sonra yeniden giriş yapman yeterli.",
+        "fliese": {
+          "titel": "Sizin çininiz",
+          "text": "Hesabınızdan oluşur ve burada size eşlik eder.",
+          "titelKind": "Senin çinin",
+          "textKind": "Hesabından oluşur ve burada sana eşlik eder."
+        }
       },
       "kachel": {
         "kinder": {
@@ -809,7 +821,13 @@
         },
         "kontoTitel": "Your account",
         "kontoText": "Your account is protected by a second factor.",
-        "kontoTextKind": "You stay signed in for up to 12 hours. After that, just sign in again."
+        "kontoTextKind": "You stay signed in for up to 12 hours. After that, just sign in again.",
+        "fliese": {
+          "titel": "Your tile",
+          "text": "It is made from your account and stays with you here.",
+          "titelKind": "Your tile",
+          "textKind": "It is made from your account and stays with you here."
+        }
       },
       "kachel": {
         "kinder": {

@@ -118,7 +118,7 @@ export function HifzEintragen({
           {['', '1', '2', '3', '4', '5'].map((w) => (
             <label
               key={w || 'ohne'}
-              className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-md border-2 border-linie bg-weiss px-3 font-bold has-checked:border-gruen-700 has-checked:bg-gruen-50 has-checked:text-gruen-800 has-focus-visible:outline-2 has-focus-visible:outline-gruen-950"
+              className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-pill border-2 border-linie bg-weiss px-3 font-bold has-checked:border-gruen-700 has-checked:bg-gruen-50 has-checked:text-gruen-800 has-focus-visible:outline-2 has-focus-visible:outline-gruen-950"
             >
               <input type="radio" name="bewertung" value={w} defaultChecked={w === ''} className="sr-only" />
               {w || texte.ohne}
@@ -130,7 +130,7 @@ export function HifzEintragen({
         <button
           type="submit"
           disabled={sendet}
-          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-md bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
         >
           {texte.speichern}
         </button>

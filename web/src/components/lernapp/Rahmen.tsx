@@ -130,7 +130,7 @@ export async function Rahmen({
                       lang={s}
                       dir={richtung(s)}
                       aria-current={s === ui ? 'page' : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold no-underline hover:bg-gruen-100 ${s === ui ? 'bg-gruen-950 text-weiss hover:bg-gruen-950 hover:text-weiss' : ''}`}
+                      className={`inline-flex min-h-11 items-center rounded-pill px-3 font-bold no-underline hover:bg-gruen-100 ${s === ui ? 'bg-gruen-950 text-weiss hover:bg-gruen-950 hover:text-weiss' : ''}`}
                     >
                       {lernTexte(s)('sprache.eigenname')}
                     </a>

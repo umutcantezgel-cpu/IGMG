@@ -56,7 +56,7 @@ export function fehlerText(fehler: AnmeldeFehler, schluessel: string): string {
 type Reiter = 'email' | 'kind';
 const nieAendern = () => () => undefined;
 const KNOPF =
-  'inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80';
+  'inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80';
 
 function useFokusBeiFehler(zustand: KontoZustand, id: string) {
   useEffect(() => {
@@ -214,7 +214,7 @@ function PasskeyAnmeldung({ weiter, texte }: { weiter: string; texte: AnmeldeTex
         type="button"
         onClick={anmelden}
         disabled={laeuft}
-        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-6 text-18 font-bold text-gruen-800 hover:bg-gruen-50 disabled:cursor-wait disabled:opacity-80"
+        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-pill border-2 border-gruen-700 bg-weiss px-6 text-18 font-bold text-gruen-800 hover:bg-gruen-50 disabled:cursor-wait disabled:opacity-80"
       >
         <Fingerprint aria-hidden className="size-5 shrink-0" />
         {laeuft ? texte.laeuft : texte.passkey}

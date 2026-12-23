@@ -312,7 +312,7 @@ export function PruefOberflaeche({
                       <label
                         key={u}
                         className={cn(
-                          'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border px-4 font-bold',
+                          'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border px-4 font-bold',
                           urteil === u ? 'border-gruen-700 bg-gruen-50' : 'border-rand bg-weiss',
                         )}
                         {...ui$}
@@ -355,7 +355,7 @@ export function PruefOberflaeche({
                               <label
                                 key={f}
                                 className={cn(
-                                  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border px-3',
+                                  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border px-3',
                                   kategorie === f ? 'border-gruen-700 bg-gruen-50' : 'border-rand bg-weiss',
                                 )}
                                 {...ui$}

@@ -180,7 +180,7 @@ function KoranEinheit({
                   <li key={l.schluessel}>
                     <a
                       href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gruen-700 px-4 font-bold text-gruen-800 no-underline hover:bg-gruen-50"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-gruen-700 px-4 font-bold text-gruen-800 no-underline hover:bg-gruen-50"
                     >
                       <BookOpen aria-hidden className="size-5" />
                       {f(texte.lektion, { n: i + 1 })}
@@ -211,7 +211,7 @@ function Anhoeren({ zeit, text }: { zeit: KoranWortZeit; text: string }) {
     <button
       type="button"
       onClick={spiele}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-gruen-800 hover:bg-gruen-50 focus-visible:outline-2 focus-visible:outline-gruen-950"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pill px-3 text-gruen-800 hover:bg-gruen-50 focus-visible:outline-2 focus-visible:outline-gruen-950"
     >
       <Volume2 aria-hidden className="size-5" />
       <span className="sr-only">{text}</span>

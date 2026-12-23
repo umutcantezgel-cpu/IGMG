@@ -119,7 +119,7 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
                   type="button"
                   onClick={() => entfernen(z)}
                   aria-label={t('entfernenLabel', { eintrag: titel })}
-                  className="inline-flex min-h-12 min-w-12 shrink-0 druck cursor-pointer items-center justify-center gap-2 rounded-md font-bold text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte sm:px-3"
+                  className="inline-flex min-h-12 min-w-12 shrink-0 druck cursor-pointer items-center justify-center gap-2 rounded-pill font-bold text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte sm:px-3"
                 >
                   <X aria-hidden className="size-5" />
                   <span className="max-sm:sr-only">{t('entfernen')}</span>

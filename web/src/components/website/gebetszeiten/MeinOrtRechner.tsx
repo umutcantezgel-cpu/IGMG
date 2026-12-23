@@ -403,7 +403,7 @@ export function MeinOrtRechner({
                 setOrt(null);
                 zurueck();
               }}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md px-3 font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill px-3 font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
             >
               {symbole.liste}
               <span>{gemerkt ? texte.vergessen : texte.andererOrt}</span>

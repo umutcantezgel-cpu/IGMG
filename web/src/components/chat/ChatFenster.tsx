@@ -337,7 +337,7 @@ export function ChatFenster({
                     type="button"
                     onClick={() => setMelden(n)}
                     aria-label={texte.meldenAria.replace('{name}', n.name)}
-                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-rand px-3 text-16 whitespace-nowrap text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:border-tinte-2 hover:text-tinte"
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-rand px-3 text-16 whitespace-nowrap text-tinte-2 transition duration-(--dauer-rueckmeldung) hover:border-tinte-2 hover:text-tinte"
                   >
                     <Flag aria-hidden className="size-4 shrink-0" />
                     {texte.melden}

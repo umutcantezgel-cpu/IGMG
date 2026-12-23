@@ -72,7 +72,7 @@ export default async function SeitenVorschau({ params, searchParams }: PageProps
                     href={`/verwaltung/vorschau/${token}${s === 'de' ? '' : `?sprache=${s}`}`}
                     aria-current={s === sprache ? 'true' : undefined}
                     className={cn(
-                      'inline-flex min-h-12 min-w-12 items-center justify-center rounded-md px-3 font-bold no-underline',
+                      'inline-flex min-h-12 min-w-12 items-center justify-center rounded-pill px-3 font-bold no-underline',
                       s === sprache ? 'bg-info text-weiss hover:text-weiss' : 'text-info hover:bg-weiss',
                     )}
                   >

@@ -186,7 +186,7 @@ export function GruppenFormular({
                   {WOCHE.map((tag) => (
                     <label
                       key={tag}
-                      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-rand bg-weiss px-3.5 font-bold has-checked:border-gruen-700 has-checked:bg-gruen-50"
+                      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-rand bg-weiss px-3.5 font-bold has-checked:border-gruen-700 has-checked:bg-gruen-50"
                     >
                       <input
                         type="checkbox"
