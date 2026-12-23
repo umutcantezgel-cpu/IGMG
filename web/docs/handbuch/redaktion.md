@@ -173,7 +173,7 @@ Aus jedem Termin macht die Verwaltung ein fertiges Bild im Aussehen der Website 
 5. **Text** prüfen: Tag, Uhrzeit und Ort müssen stimmen. Eine zweite Zeile, zum Beispiel auf Türkisch, ist möglich. Der **QR-Code** führt zur Seite des Termins.
 6. **„Drucken“**, **„Als Bild speichern“** oder am Telefon **„Teilen“**.
 
-Das Bild entsteht in deinem Browser und wird nirgends gespeichert. Koranverse und Hadithe gehören nicht auf den Aushang (siehe 1).
+Das Bild wird für dich gezeichnet und nicht auf der Website abgelegt; speichere es selbst, wenn du es behalten willst. Koranverse und Hadithe gehören nicht auf den Aushang (siehe 1).
 
 ## 10. Checkliste vor dem Veröffentlichen
 
