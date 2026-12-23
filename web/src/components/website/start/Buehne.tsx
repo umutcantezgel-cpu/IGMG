@@ -62,8 +62,7 @@ export async function Buehne() {
         }
       : undefined;
   return (
-    <section aria-labelledby="hero-titel" className="relative -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
-      <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="max-md:top-auto max-md:h-[34rem]" />
+    <section aria-labelledby="hero-titel" className="relative isolate -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
       <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-28 pb-24 md:px-8 md:pt-32 md:pb-40">
         <div className="flex max-w-[60rem] flex-col gap-6 self-start">
           <p className="text-20 font-bold text-licht-text-2">{t('willkommen')}</p>
@@ -110,6 +109,9 @@ export async function Buehne() {
           </div>
         </div>
       </div>
+      {/* Hinter dem Inhalt, im Quelltext zuletzt: Am Telefon hängt der Himmel am unteren Rand – stünde er vorn, spränge er mit
+          jedem Stück HTML, das der Browser nachlädt (Layoutsprung). */}
+      <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="-z-1 max-md:top-auto max-md:h-[34rem]" />
     </section>
   );
 }
