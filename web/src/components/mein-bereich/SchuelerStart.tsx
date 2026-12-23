@@ -5,7 +5,7 @@ import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { waehle, text } from '@/lib/i18n/inhalt';
+import { text } from '@/lib/i18n/inhalt';
 import { datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
 import { meineZuweisungen, zuweisungsDetails } from '@/lib/lernapp/gruppe/dienst';
 import { lernAdresse } from '@/lib/lernapp/adressen';
@@ -13,12 +13,11 @@ import type { Konto } from '@/lib/rechte/gemeinde';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { cn } from '@/lib/utils';
 import { eigeneEinwilligungAendern } from '@/server/actions/schueler';
-import { eigeneEinwilligungen, lernwegVon, meineGruppen } from '@/server/queries/mein-bereich/gruppe';
-import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from './Bausteine';
-import { Stationenwand } from './Stationenwand';
+import { eigeneEinwilligungen, meineGruppen } from '@/server/queries/mein-bereich/gruppe';
+import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, Pille } from './Bausteine';
 
 /**
- * Schüler-Start (AUFTRAG 3.5, B-24): Lernweg als eigene Fliesenwand, „Meine Gruppe“ als Schultafel mit nächstem Termin
+ * Schüler-Start (AUFTRAG 3.5) unter der Bühne mit dem Lernweg (`Kinderbuehne`): „Meine Gruppe“ als Schultafel mit nächstem Termin
  * und Weg in den Gruppenchat, ab 16 „Meine Einwilligungen“ (DSFA D-11: eigene Zustimmung für Chat und Push).
  * Mit dem Schalter `lernapp_gruppen` zusätzlich die Aufgaben der Lehrkraft in der Lern-App (L7-02) mit Link in die
  * Lektion und Erledigt-Vermerk aus dem Abgleich. Kinder werden geduzt. Daten nur aus dem eigenen Lerndatensatz und den
@@ -38,8 +37,7 @@ export async function SchuelerStart({
   rueckmeldung?: 'erteilt' | 'widerrufen';
 }) {
   const kontext = await ladeGruppenKontext(konto.benutzerId);
-  const [weg, gruppen, eigene, t, tk, zuweisungen] = await Promise.all([
-    kontext.eigeneLernendeId ? lernwegVon(kontext.eigeneLernendeId, kontext) : null,
+  const [gruppen, eigene, t, tk, zuweisungen] = await Promise.all([
     meineGruppen(kontext, heute),
     eigeneEinwilligungen(kontext, heute),
     getTranslations('lernweg'),
@@ -49,57 +47,10 @@ export async function SchuelerStart({
   const details = await zuweisungsDetails(zuweisungen);
   // Lern-App-Oberfläche passend zur Seite: tr bleibt tr, de und en führen auf die deutsche Oberfläche
   const ui = sprache === 'tr' ? 'tr' : 'de';
-  const ohneFortschritt = weg ? weg.stationen.every((s) => s.status === null) : true;
   const datumLang = new Intl.DateTimeFormat(localeFuer(sprache), { dateStyle: 'long', timeZone: 'Europe/Berlin' });
 
   return (
     <>
-      <section id="lernweg" aria-labelledby="lernweg-titel" className="scroll-mt-6">
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="lernweg-titel" className="text-display-2 font-bold">
-            {t('titel')}
-          </h2>
-          {weg ? (
-            <p className="text-20 font-bold md:text-24">
-              {t('stand', { kursart: t(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
-            </p>
-          ) : null}
-        </div>
-        {weg ? (
-          <div className="flex flex-col gap-5">
-            <Stationenwand
-              stationen={weg.stationen.map((s) => {
-                const w = waehle(s.titel, sprache);
-                return {
-                  schluessel: s.id,
-                  nr: s.reihenfolge,
-                  titel: w.text,
-                  titelLang: w.rueckfall ? 'de' : undefined,
-                  status: s.status,
-                  statusText: t(`status.${s.status ?? 'offen'}`),
-                };
-              })}
-              aktuell={weg.aktuell}
-              listenLabel={t('stationenLabel')}
-              jetztText={t('jetzt')}
-              stationText={(nr) => t('station', { nr })}
-              kennungKonto={`konto-${konto.benutzerId}`}
-            />
-            {weg.geschafft ? <p className="text-20 font-bold text-gruen-800">{t('geschafft')}</p> : null}
-            {ohneFortschritt ? <p className="text-16 text-tinte-2">{t('leer')}</p> : null}
-            {weg.weitere.length ? (
-              <ul className="flex flex-col gap-1 text-16 text-tinte-2">
-                {weg.weitere.map((w) => (
-                  <li key={w.kursart}>{t('weitere', { kursart: t(`kursart.${w.kursart}`), erreicht: w.erreicht, gesamt: w.gesamt })}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : (
-          <LeerHinweis text={t('keinLernweg')} />
-        )}
-      </section>
-
       {zuweisungen.length ? (
         <section id="lern-app" aria-labelledby="lernapp-titel" className="flex scroll-mt-6 flex-col gap-4 border-t-2 border-tinte pt-5">
           <h2 id="lernapp-titel" className="text-display-2 font-bold">

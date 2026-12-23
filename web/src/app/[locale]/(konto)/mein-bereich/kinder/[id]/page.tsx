@@ -7,6 +7,8 @@ import {
   KeyRound,
   Languages,
   MessagesSquare,
+  Minus,
+  ScrollText,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
@@ -18,16 +20,19 @@ import { Haken } from '@/components/konto/Haken';
 import { FehlmeldungFormular, type FehlmeldungTexte, type FehlTermin } from '@/components/kinder/FehlmeldungFormular';
 import { Kinderzugang, type KinderzugangTexte } from '@/components/kinder/Kinderzugang';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, ZurueckLink } from '@/components/mein-bereich/Bausteine';
-import { Lernweg } from '@/components/mein-bereich/Lernweg';
+import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Sternreihe } from '@/components/mein-bereich/Sternreihe';
+import { Stufenband } from '@/components/mein-bereich/Stufenband';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text, waehle } from '@/lib/i18n/inhalt';
+import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { anwesenheitsZaehlung, datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
 import { absaetze, lernappMitKontoAn } from '@/lib/lernapp/einwilligung';
@@ -50,17 +55,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const STATUS_STERN = {
-  anwesend: 'bg-gold',
-  verspaetet: 'bg-salbei',
-  entschuldigt: 'bg-rand',
-  fehlt: 'bg-fehler',
-} as const;
-
 /**
- * Eltern › Kind (AUFTRAG 3.5, ADR 0026): nächster Termin, „Kind fehlt“ melden, Anwesenheitsverlauf, Fortschritt je Stufe
- * (Lernweg wie beim Kind), Einwilligungen einzeln erteilen/widerrufen (Formulare ohne JavaScript, Widerruf wirkt sofort),
- * Kinderzugang mit druckbarer Zugangskarte und der Elternkanal. Fremde Kinder → 404.
+ * Eltern › Kind (AUFTRAG 3.5, ADR 0026, ADR 0055): der nächste Termin als Bühne mit der Taste „… fehlt am …“, Anwesenheit als
+ * Sternreihe, Fortschritt als kleine Stationenwand, Einwilligungen einzeln erteilen/widerrufen (Formulare ohne JavaScript,
+ * Widerruf wirkt sofort; offene zuerst und mit ganzem Wortlaut), Kinderzugang mit druckbarer Zugangskarte und der
+ * Elternkanal. Fremde Kinder → 404.
  */
 export default async function KindSeite({ params, searchParams }: PageProps<'/[locale]/mein-bereich/kinder/[id]'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
@@ -149,17 +148,34 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
     schonGemeldet: t('fehlen.schonGemeldet'),
     keinTermin: t('fehlen.keinTermin'),
   };
-  // EK-4: Sprungmarken auf die Abschnitte (die Seite ist auf dem Telefon lang)
-  const sprung = [
-    { id: 'termin', text: t('sprung.termin') },
-    { id: 'kind-fehlt', text: t('sprung.fehlen') },
-    { id: 'anwesenheit', text: t('sprung.anwesenheit') },
-    { id: 'fortschritt', text: t('sprung.fortschritt') },
-    ...(lernwoche ? [{ id: 'lern-app', text: t('lernapp.titel') }] : []),
-    { id: 'einwilligungen', text: t('sprung.einwilligungen') },
-    { id: 'zugang', text: t('sprung.zugang') },
-    ...(chatAn && uebersicht.gruppen.length ? [{ id: 'elternkanal', text: t('sprung.kanal') }] : []),
-  ];
+  const vorname = vornameAus(kopf.name);
+  const wochentag = (datum: string) =>
+    new Intl.DateTimeFormat(localeFuer(sprache), { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${datum}T12:00:00Z`));
+  const monat = (datum: string) =>
+    new Intl.DateTimeFormat(localeFuer(sprache), { month: 'long', timeZone: 'UTC' }).format(new Date(`${datum}T12:00:00Z`));
+  // Der nächste Tag, an dem das Kind noch abgemeldet werden kann, gibt der Taste ihren Text
+  const naechsterFrei = fehlTermine.find((x) => !x.gemeldet);
+  // Offene Einwilligungen zuerst; wer nicht (mehr) entscheiden kann, steht bei den erledigten
+  const nurKind = (e: (typeof einwilligungen)[number]) => {
+    // D-11: ab 16 erteilen Eltern für Chat und Push nichts Neues mehr (im Übergang nur noch widerrufen, S2/S3); ein eigenes
+    // Konto der/des Jugendlichen ist kein Kinderzugang
+    const selbstbestimmt = e.art === 'gruppenchat' || e.art === 'push_kind' || e.art === 'lernapp';
+    return (
+      (e.art === 'kinderkonto' && kopf.eigenesKonto) ||
+      (selbstbestimmt && (sechzehn.lage === 'eigene' || (sechzehn.lage === 'uebergang' && !e.aktiv)))
+    );
+  };
+  const offene = einwilligungen.filter((e) => !e.aktiv && !nurKind(e));
+  const erledigte = einwilligungen.filter((e) => e.aktiv || nurKind(e));
+  const sterne = uebersicht.anwesenheit
+    .slice(0, 10)
+    .reverse()
+    .map((a, i) => ({
+      schluessel: `${a.datum}-${i}`,
+      datum: datumText(a.datum, sprache),
+      status: a.status,
+      statusText: t(`status.${a.status}`),
+    }));
   const zt = (s: string) => t(`zugang.${s}`);
   const zugangTexte: KinderzugangTexte = {
     benutzername: zt('benutzername'),
@@ -202,7 +218,48 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
     passwortZeile: zt('passwortZeile'),
     passwortLeer: zt('passwortLeer'),
     drucken: zt('drucken'),
+    karteUndPasswort: zt('karteUndPasswort'),
   };
+
+  /** Meldung nach dem Absenden eines Einwilligungs-Formulars (`?art=…&ok=…|fehler=…`) */
+  const rueckmeldung = (art: string) => {
+    if (rueckmeldungArt !== art) return null;
+    const ok = typeof sp.ok === 'string' && ['erteilt', 'widerrufen'].includes(sp.ok) ? sp.ok : null;
+    const fehler =
+      typeof sp.fehler === 'string' &&
+      ['einvernehmen', 'bestaetigen', 'sorgerecht', 'nurKind', 'eigenesKonto', 'unbestaetigt', 'allgemein'].includes(sp.fehler)
+        ? sp.fehler
+        : null;
+    if (ok) return <Meldung art="erfolg">{t(`ok.${ok}`)}</Meldung>;
+    if (!fehler) return null;
+    return (
+      <Meldung art="fehler">
+        {fehler === 'nurKind' ? t('sechzehn.nurKind') : fehler === 'eigenesKonto' ? t('eigenesKonto') : t(`fehler.${fehler}`)}
+      </Meldung>
+    );
+  };
+  const formularFelder = (art: string, aktion: 'erteilen' | 'widerrufen') => (
+    <>
+      <input type="hidden" name="sprache" value={sprache} />
+      <input type="hidden" name="lernendeId" value={id} />
+      <input type="hidden" name="art" value={art} />
+      <input type="hidden" name="aktion" value={aktion} />
+    </>
+  );
+
+  /** Wortlaut und Formular gehören zusammen: Ohne den ganzen Text darüber ist die Schaltfläche nie zu sehen */
+  const erteilen = (art: (typeof einwilligungen)[number]['art'], titel: string, kurz = true) => (
+    <div className={cn('grid gap-4', kurz && 'xl:grid-cols-2 xl:items-start xl:gap-10')}>
+      <div className="flex flex-col gap-3">{wortlautTeile(art, 'max-w-text text-16 text-pretty')}</div>
+      <form action={einwilligungAendern} className="flex max-w-text flex-col gap-3">
+        {formularFelder(art, 'erteilen')}
+        <Haken id={`einvernehmen-${art}`} name="einvernehmen" label={t('einvernehmen')} />
+        <button type="submit" aria-label={t('erteilenAria', { titel })} className={cn(KNOPF_PRIMAER, 'self-start max-sm:w-full')}>
+          {t('erteilen')}
+        </button>
+      </form>
+    </div>
+  );
 
   return (
     <MeinBereichRahmen
@@ -212,96 +269,88 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
       untertitel={uebersicht.gruppen.map((g) => text(g.name, sprache)).join(', ') || undefined}
       sprachZiel={{ pathname: '/mein-bereich/kinder/[id]', params: { id } }}
       zwischen={[{ label: t('zurueck'), ziel: '/mein-bereich/kinder' }]}
+      marke={<Sternmarke name={kopf.name} className="mb-3 size-18 text-36 md:mb-8 md:size-40 md:text-anzeige-64" />}
     >
-      <ZurueckLink ziel="/mein-bereich/kinder" text={t('zurueck')} />
-
-      {/* Telefon: eine Reihe zum Wischen (Verlauf rechts, Endabstand, damit der letzte Eintrag ganz frei wird), ab md umbrechend */}
-      <nav
-        aria-label={t('sprung.label')}
-        className="relative -mx-4 -mt-4 overflow-x-auto auslauf-rechts px-4 md:mx-0 md:overflow-visible md:mask-none md:px-0 print:hidden"
-      >
-        <ul className="flex gap-2 pe-12 md:flex-wrap md:pe-0">
-          {sprung.map((z) => (
-            <li key={z.id} className="shrink-0">
-              <a
-                href={`#${z.id}`}
-                className="inline-flex min-h-12 items-center rounded-pill bg-gruen-100 px-5 text-16 font-bold whitespace-nowrap text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
-              >
-                {z.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {/* EK-2: Karten nur so hoch wie ihr Inhalt (keine gestreckte Leerfläche neben der längeren Nachbarkarte) */}
-      <div className="grid items-start gap-6 xl:grid-cols-2 print:hidden">
+      {/* Nächster Termin als Bühne (am Telefon randlos unter dem Kopf); die goldene Taste darunter meldet das Kind ab */}
+      <div className="-mx-4 -mt-6 md:mx-0 md:mt-0 print:hidden">
         <section
           id="termin"
           aria-labelledby="naechster-titel"
-          className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-1.5 text-weiss xl:grid-cols-1"
+          className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_4.5rem] bg-gruen-950 text-weiss md:grid-cols-[minmax(0,1fr)_14rem]"
         >
-          {/* Dieselbe Fliese wie in der Übersicht der Kinder */}
-          <div className="overflow-clip xl:h-48">
-            <Fliese kennung={id} className="size-full object-cover" />
-          </div>
-          <div className="flex flex-col gap-4 bg-gruen-950 p-5 md:p-7">
-            <h2 id="naechster-titel" className="text-18 font-bold text-gruen-100">
+          <div className="flex flex-col gap-4 px-4 pt-6 pb-5 md:p-8">
+            <h2 id="naechster-titel" className="text-18 font-bold text-minze">
               {t('naechsterTitel')}
             </h2>
             {naechster ? (
-              <div className="flex flex-col gap-1">
-                <p className="font-display text-30 leading-tight font-bold md:text-36">{datumText(naechster.datum, sprache, 'tag')}</p>
-                <p className="zeit text-30 leading-tight text-gold">{zeitspanne(naechster.beginn, naechster.ende)}</p>
-                <p className="text-gruen-100">
+              <div className="flex flex-col gap-3">
+                <p className="flex items-center gap-4 md:gap-6">
+                  <span className="sr-only">{datumText(naechster.datum, sprache, 'tag')}</span>
+                  <span aria-hidden className="zeit text-anzeige-96 leading-none text-gold md:text-anzeige-144">
+                    {Number(naechster.datum.slice(8))}
+                  </span>
+                  <span aria-hidden className="flex min-w-0 flex-col font-display text-24 leading-tight font-bold md:text-36">
+                    <span>{wochentag(naechster.datum)}</span>
+                    <span>{monat(naechster.datum)}</span>
+                    <span className="zeit whitespace-nowrap text-minze">{zeitspanne(naechster.beginn, naechster.ende)}</span>
+                  </span>
+                </p>
+                <p className="text-18 text-pretty">
                   {text(gruppenName.get(naechster.gruppeId), sprache)}
                   {ortVon.get(naechster.gruppeId) ? ` · ${t('ort', { ort: ortVon.get(naechster.gruppeId)! })}` : ''}
                 </p>
               </div>
             ) : (
-              <p>{t('keinTermin')}</p>
+              <p className="text-20">{t('keinTermin')}</p>
             )}
             {danach.length ? (
-              <div className="flex flex-col gap-1 border-t border-gruen-800 pt-3">
-                <p className="text-16 font-bold text-gruen-100">{t('danach')}</p>
-                <ul className="flex flex-col gap-0.5 text-16">
-                  {danach.map((x) => (
-                    <li key={x.id} className={cn('tabular-nums', x.ausgefallen && 'text-gruen-100 line-through')}>
-                      {datumText(x.datum, sprache, 'tag')}
-                      {/* Die Zeitspanne bricht nicht am Strich um */}
-                      {x.beginn ? (
-                        <>
-                          {', '}
-                          <span className="whitespace-nowrap">{zeitspanne(x.beginn, x.ende)}</span>
-                        </>
-                      ) : null}
-                      {x.ausgefallen ? <span className="ms-2 no-underline">({t('ausgefallen')})</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-gruen-700 pt-3 text-16">
+                <span className="font-bold text-minze">{t('danach')}</span>
+                {danach.map((x) => (
+                  <span key={x.id} className="whitespace-nowrap tabular-nums">
+                    <span className={cn(x.ausgefallen && 'line-through')}>{datumText(x.datum, sprache)}</span>
+                    {x.ausgefallen ? ` (${t('ausgefallen')})` : null}
+                  </span>
+                ))}
+              </p>
             ) : null}
+          </div>
+          {/* Dieselbe Fliese wie in der Übersicht der Kinder */}
+          <div aria-hidden className="relative overflow-clip border-s-4 border-gold">
+            <Fliese kennung={id} className="absolute inset-0 size-full object-cover" />
           </div>
         </section>
 
-        <section id="kind-fehlt" aria-labelledby="fehlen-titel" className="flex scroll-mt-6 flex-col gap-4 p-5 flaeche md:p-6">
-          <div className="flex items-start gap-3">
-            <CalendarX2 aria-hidden className="mt-1 size-7 shrink-0 max-md:hidden" />
-            <div className="flex flex-col gap-1">
-              <h2 id="fehlen-titel" className="text-30 font-bold">
-                {t('fehlenTitel')}
-              </h2>
-              <p className="text-16 text-pretty text-tinte-2">{t('fehlenText')}</p>
-            </div>
-          </div>
-          <FehlmeldungFormular lernendeId={id} termine={fehlTermine} texte={fehlTexte} />
+        <section id="kind-fehlt" aria-labelledby="fehlen-titel" className="scroll-mt-6">
+          <h2 id="fehlen-titel" className="sr-only">
+            {t('fehlenTitel')}
+          </h2>
+          {naechsterFrei ? (
+            <details className="klappblatt">
+              <summary className="klappzeile bg-gold px-4 text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-lampe md:px-8">
+                <CalendarX2 aria-hidden className="size-7" />
+                <span className="font-display text-20 leading-tight font-bold text-pretty md:text-24">
+                  {gemeldet.length ? t('fehltWeiter') : t('fehltAmTag', { name: vorname, tag: wochentag(naechsterFrei.datum) })}
+                </span>
+                <ChevronDown aria-hidden className="klapppfeil" />
+              </summary>
+              <div className="flex flex-col gap-5 bg-weiss px-4 pt-5 pb-6 md:p-8">
+                <p className="max-w-text text-16 text-pretty text-tinte-2">{t('fehlenText')}</p>
+                <FehlmeldungFormular lernendeId={id} termine={fehlTermine} texte={fehlTexte} />
+              </div>
+            </details>
+          ) : (
+            <p className="bg-gruen-100 px-4 py-4 text-tinte md:px-8">{t('fehlen.keinTermin')}</p>
+          )}
           {gemeldet.length ? (
-            <div className="flex flex-col gap-1.5 border-t-2 border-tinte pt-3">
-              <p className="text-16 font-bold">{t('fehlen.gemeldetTitel')}</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-2 border-tinte bg-weiss px-4 py-4 md:px-8">
+              <p className="font-bold">{t('fehlen.gemeldetTitel')}</p>
               <ul className="flex flex-wrap gap-2">
                 {gemeldet.map((f) => (
                   <li key={f.datum}>
-                    <Pille>{t('fehlen.gemeldet', { datum: datumText(f.datum, sprache), grund: t(`fehlen.gruende.${f.grund}`) })}</Pille>
+                    <Pille ton="gruen">
+                      {t('fehlen.gemeldet', { datum: datumText(f.datum, sprache), grund: t(`fehlen.gruende.${f.grund}`) })}
+                    </Pille>
                   </li>
                 ))}
               </ul>
@@ -310,87 +359,83 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         </section>
       </div>
 
-      <div className="flex flex-col gap-8 print:hidden">
-        <Abschnitt id="anwesenheit" Icon={ClipboardList} titel={t('anwesenheitTitel')}>
-          {uebersicht.anwesenheit.length ? (
-            <div className="flex flex-col gap-4">
-              <p className="max-w-text text-pretty">{t('anwesenheitSatz', { gesamt: uebersicht.anwesenheit.length, ...zaehlung })}</p>
-              {/* Ein Stern je Termin, der neueste zuerst: Gold = da, Türkis = später, Sand = entschuldigt, Rot = gefehlt */}
-              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6">
-                {uebersicht.anwesenheit.slice(0, 12).map((a, i) => (
-                  <li key={`${a.datum}-${i}`} className="flex flex-col items-center gap-2 bg-weiss px-1 py-4 text-center">
-                    <span aria-hidden className={cn('size-12 sternform', STATUS_STERN[a.status])} />
-                    <span className="text-16 leading-tight">
-                      <span className="block font-bold tabular-nums">{datumText(a.datum, sprache)}</span>
-                      {t(`status.${a.status}`)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-tinte-2">{t('anwesenheitLeer')}</p>
-          )}
-        </Abschnitt>
+      <div className="flex flex-col gap-9 md:gap-10 print:hidden">
+        <div className="grid gap-9 xl:grid-cols-2 xl:gap-12">
+          <Abschnitt id="anwesenheit" Icon={ClipboardList} titel={t('anwesenheitTitel')}>
+            {sterne.length ? (
+              <div className="flex flex-col gap-4">
+                <Sternreihe sterne={sterne} label={t('anwesenheitReihe')} legende />
+                <p className="max-w-text text-16 text-pretty text-tinte-2">
+                  {t('anwesenheitSatz', { gesamt: uebersicht.anwesenheit.length, ...zaehlung })}
+                </p>
+              </div>
+            ) : (
+              <p className="text-tinte-2">{t('anwesenheitLeer')}</p>
+            )}
+          </Abschnitt>
 
-        <Abschnitt id="fortschritt" Icon={TrendingUp} titel={t('fortschrittTitel')}>
-          {weg && uebersicht.fortschritt.length ? (
-            <div className="flex flex-col gap-5">
-              <p className="font-bold text-gruen-800">
-                {t('fortschrittStand', { kursart: tu(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
-              </p>
-              <Lernweg
-                stationen={weg.stationen.map((s) => {
-                  const w = waehle(s.titel, sprache);
-                  return {
-                    schluessel: s.id,
-                    nr: s.reihenfolge,
-                    titel: w.text,
-                    titelLang: w.rueckfall ? 'de' : undefined,
-                    status: s.status,
-                    statusText: t(`fortschrittStatus.${s.status ?? 'offen'}`),
-                  };
-                })}
-                aktuell={weg.aktuell}
-                listenLabel={t('fortschrittTitel')}
-                jetztText={t('fortschrittJetzt')}
-                stationText={(nr) => tu('stufe', { nr })}
-                zusatz={
-                  weg.weitere.length ? (
-                    <ul className="flex flex-col gap-1 text-16 text-tinte-2">
-                      {weg.weitere.map((w) => (
-                        <li key={w.kursart}>
-                          {t('fortschrittWeitere', { kursart: tu(`kursart.${w.kursart}`), erreicht: w.erreicht, gesamt: w.gesamt })}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null
-                }
-              />
-            </div>
-          ) : (
-            <p className="text-tinte-2">{t('fortschrittLeer')}</p>
-          )}
-          {uebersicht.hifz.length ? (
-            <div className="mt-6 flex flex-col gap-2 border-t-2 border-tinte pt-5">
-              <h3 className="flex items-center gap-2 text-20">
-                <BookOpenCheck aria-hidden className="size-5 text-gruen-700" />
-                {t('hifzTitel')}
-              </h3>
-              <ul className="flex flex-col gap-1">
-                {uebersicht.hifz.slice(0, 8).map((h) => (
-                  <li key={h.id} className="flex flex-wrap justify-between gap-x-4">
-                    <span>{t('hifzEintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}</span>
-                    <span className="text-16 text-tinte-2">{datumText(h.datum, sprache)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Abschnitt>
+          <Abschnitt id="fortschritt" Icon={TrendingUp} titel={t('fortschrittTitel')}>
+            {weg && uebersicht.fortschritt.length ? (
+              <div className="flex flex-col gap-4">
+                <p className="text-18 font-bold">
+                  {t('fortschrittStand', { kursart: tu(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
+                </p>
+                <Stufenband
+                  stationen={weg.stationen.map((s) => {
+                    const w = waehle(s.titel, sprache);
+                    return {
+                      schluessel: s.id,
+                      nr: s.reihenfolge,
+                      titel: w.text,
+                      titelLang: w.rueckfall ? 'de' : undefined,
+                      status: s.status,
+                      statusText: t(`fortschrittStatus.${s.status ?? 'offen'}`),
+                    };
+                  })}
+                  aktuell={weg.aktuell}
+                  listenLabel={t('fortschrittTitel')}
+                  jetztText={t('fortschrittJetzt')}
+                  stationText={(nr) => tu('stufe', { nr })}
+                />
+                {weg.weitere.length ? (
+                  <ul className="flex flex-col gap-1 text-16 text-tinte-2">
+                    {weg.weitere.map((w) => (
+                      <li key={w.kursart}>
+                        {t('fortschrittWeitere', { kursart: tu(`kursart.${w.kursart}`), erreicht: w.erreicht, gesamt: w.gesamt })}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-tinte-2">{t('fortschrittLeer')}</p>
+            )}
+            {uebersicht.hifz.length ? (
+              <div className="mt-6 flex flex-col gap-2 border-t-2 border-tinte pt-5">
+                <h3 className="flex items-center gap-2 text-20">
+                  <BookOpenCheck aria-hidden className="size-5 text-gruen-700" />
+                  {t('hifzTitel')}
+                </h3>
+                <ul className="flex flex-col gap-1">
+                  {uebersicht.hifz.slice(0, 8).map((h) => (
+                    <li key={h.id} className="flex flex-wrap justify-between gap-x-4">
+                      <span>{t('hifzEintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}</span>
+                      <span className="text-16 text-tinte-2">{datumText(h.datum, sprache)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </Abschnitt>
+        </div>
 
         {lernwoche ? (
-          <Abschnitt id="lern-app" Icon={Languages} titel={t('lernapp.titel')} text={t('lernapp.text')}>
+          <Abschnitt
+            id="lern-app"
+            Icon={Languages}
+            titel={t('lernapp.titel')}
+            text={lernwoche.art === 'woche' ? t('lernapp.text') : undefined}
+          >
             {lernwoche.art === 'woche' ? (
               <div className="flex flex-col gap-4">
                 <p className="font-bold tabular-nums">{t('lernapp.summe', lernwoche.summe)}</p>
@@ -439,136 +484,129 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
               </Meldung>
             </div>
           ) : null}
-          {/* EK-2/EK-4/EK-5, X-4: eine Urkunde je Zeile, links das Siegel (Mühür): gesetzt, wenn die Einwilligung gilt, sonst die
-              leere Stelle; der Status steht als Wort oben rechts. Erteilte Einwilligungen
-              stehen kompakt da, Wortlaut und Widerruf klappen auf (Chevron); noch nicht erteilte stehen offen mit dem Text. */}
-          <ul className="border-b-2 border-tinte">
-            {einwilligungen.map((e) => {
-              const titel = t(`einwilligung.${e.art}.titel`);
-              const hier = rueckmeldungArt === e.art;
-              const zugangLoeschen = e.art === 'kinderkonto' && zugang !== null;
-              // D-11: ab 16 erteilen Eltern für Chat und Push nichts Neues mehr (im Übergang nur noch widerrufen, S2/S3);
-              // ein eigenes Konto der/des Jugendlichen ist kein Kinderzugang
-              const selbstbestimmt = e.art === 'gruppenchat' || e.art === 'push_kind' || e.art === 'lernapp';
-              const eigenesKonto = e.art === 'kinderkonto' && kopf.eigenesKonto;
-              const nurKind =
-                eigenesKonto || (selbstbestimmt && (sechzehn.lage === 'eigene' || (sechzehn.lage === 'uebergang' && !e.aktiv)));
-              const fehler =
-                hier &&
-                typeof sp.fehler === 'string' &&
-                ['einvernehmen', 'bestaetigen', 'sorgerecht', 'nurKind', 'eigenesKonto', 'unbestaetigt', 'allgemein'].includes(sp.fehler)
-                  ? sp.fehler
-                  : null;
-              const ok = hier && typeof sp.ok === 'string' && ['erteilt', 'widerrufen'].includes(sp.ok) ? sp.ok : null;
-              const zugeklappt = e.aktiv || nurKind;
-              const stand = eigenesKonto
-                ? t('eigenesKonto')
-                : nurKind
-                  ? t('sechzehn.nurKind')
-                  : e.aktiv && e.erteiltAm
-                    ? t('erteiltAm', { datum: datumLang.format(e.erteiltAm), von: t(e.durchMich ? 'durchSie' : 'durchAndere') })
-                    : e.widerrufenAm
-                      ? t('widerrufenAm', { datum: datumLang.format(e.widerrufenAm) })
-                      : null;
-              const formular = nurKind ? null : (
-                <form action={einwilligungAendern} className="flex max-w-text flex-col gap-3">
-                  <input type="hidden" name="sprache" value={sprache} />
-                  <input type="hidden" name="lernendeId" value={id} />
-                  <input type="hidden" name="art" value={e.art} />
-                  <input type="hidden" name="aktion" value={e.aktiv ? 'widerrufen' : 'erteilen'} />
-                  {e.aktiv ? (
-                    zugangLoeschen ? (
-                      <>
-                        <p className="text-16 font-bold text-warnung">{t('zugangWarnung')}</p>
-                        <Haken id={`bestaetigt-${e.art}`} name="bestaetigt" label={t('zugangBestaetigen')} />
-                      </>
-                    ) : e.art === 'lernapp' ? (
-                      <p className="text-16 font-bold text-warnung">{t('einwilligung.lernapp.widerrufHinweis')}</p>
-                    ) : null
-                  ) : (
-                    <Haken id={`einvernehmen-${e.art}`} name="einvernehmen" label={t('einvernehmen')} />
-                  )}
-                  <button
-                    type="submit"
-                    aria-label={t(e.aktiv ? 'widerrufenAria' : 'erteilenAria', { titel })}
-                    className={cn(e.aktiv ? KNOPF_SEKUNDAER : KNOPF_PRIMAER, 'self-start')}
-                  >
-                    {t(e.aktiv ? 'widerrufen' : 'erteilen')}
-                  </button>
-                </form>
-              );
-              return (
-                <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6">
-                  <article
-                    aria-labelledby={`einwilligung-${e.art}-titel`}
-                    className={cn('grid raster-symbol gap-x-4 border-t-2 border-tinte pt-5 md:gap-x-6', zugeklappt ? 'pb-2' : 'pb-6')}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'grid size-12 place-items-center sternform md:size-18',
-                        e.aktiv ? 'bg-gruen-700 text-weiss' : 'bg-gruen-100 text-gruen-100',
-                      )}
-                    >
-                      {e.aktiv ? <Check className="size-6 md:size-9" strokeWidth={3} /> : null}
-                    </span>
-                    <div className="flex min-w-0 flex-col gap-3">
-                      {/* Plakette oben rechts; passt das längste Wort des Titels nicht daneben (Telefon), rückt sie in eine eigene
-                        Zeile über dem Titel (wrap-reverse) – nie über den Text */}
-                      <div className="flex flex-wrap-reverse items-end justify-between gap-x-3 gap-y-2">
-                        <div className="flex grow basis-36 flex-col gap-0.5">
-                          <h3 id={`einwilligung-${e.art}-titel`} className="text-24 font-bold">
-                            {titel}
-                          </h3>
-                          {stand ? <p className="text-16 text-tinte-2">{stand}</p> : null}
+          {/* Offene zuerst, als Urkunde mit dem ganzen Wortlaut; der lange Text der Lern-App klappt samt seinem Formular auf. Darunter
+              die erledigten in einer Zeile mit Siegel (Mühür), Wortlaut und Widerruf klappen auf */}
+          {offene.length ? (
+            <div className="flex flex-col gap-4">
+              <p id="einwilligungen-offen" className="text-18 font-bold">
+                {t('einwilligungenOffen')} ({offene.length})
+              </p>
+              <ul aria-labelledby="einwilligungen-offen" className="grid gap-5">
+                {offene.map((e) => {
+                  const titel = t(`einwilligung.${e.art}.titel`);
+                  return (
+                    <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6">
+                      <article aria-labelledby={`einwilligung-${e.art}-titel`} className="urkunde flex flex-col gap-4 bg-weiss p-5 md:p-8">
+                        <div className="flex items-start gap-4">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                            <h3 id={`einwilligung-${e.art}-titel`} className="text-24 leading-tight font-bold">
+                              {titel}
+                            </h3>
+                            <p className="text-16 text-tinte-2">
+                              {e.widerrufenAm ? t('widerrufenAm', { datum: datumLang.format(e.widerrufenAm) }) : t('inaktiv')}
+                            </p>
+                          </div>
+                          {/* Leere Stelle für das Siegel */}
+                          <span aria-hidden className="size-12 shrink-0 bg-gruen-100 sternform" />
                         </div>
-                        {nurKind ? null : e.aktiv ? (
-                          <Pille ton="gruen" className="mt-1 ml-auto shrink-0 bg-gruen-700 text-weiss">
-                            <Check aria-hidden className="size-4" strokeWidth={2.5} />
-                            {t('aktiv')}
-                          </Pille>
+                        {rueckmeldung(e.art)}
+                        {absaetze(t(`einwilligung.${e.art}.text`)).length > 3 ? (
+                          <details open={rueckmeldungArt === e.art} className="klappblatt">
+                            <summary className="klappzeile border-t border-linie">
+                              <ScrollText aria-hidden className="size-6" />
+                              <span className="text-18 leading-tight font-bold">{t('einwilligungLesen')}</span>
+                              <ChevronDown aria-hidden className="klapppfeil" />
+                            </summary>
+                            <div className="pt-2">{erteilen(e.art, titel, false)}</div>
+                          </details>
                         ) : (
-                          <Pille className="mt-1 ml-auto shrink-0">{t('inaktiv')}</Pille>
+                          erteilen(e.art, titel)
                         )}
-                      </div>
-                      {ok ? <Meldung art="erfolg">{t(`ok.${ok}`)}</Meldung> : null}
-                      {fehler ? (
-                        <Meldung art="fehler">
-                          {fehler === 'nurKind'
-                            ? t('sechzehn.nurKind')
-                            : fehler === 'eigenesKonto'
-                              ? t('eigenesKonto')
-                              : t(`fehler.${fehler}`)}
-                        </Meldung>
-                      ) : null}
-                      {zugeklappt ? (
-                        <details open={fehler ? true : undefined} className="group text-16">
-                          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-18 font-bold underline decoration-gold decoration-2 underline-offset-4">
-                            {nurKind ? t('wortlaut') : t('wortlautUndWiderruf')}
-                            <ChevronDown
+                      </article>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+          {erledigte.length ? (
+            <div className={cn('flex flex-col gap-3', offene.length > 0 && 'mt-8')}>
+              <p id="einwilligungen-erteilt" className="text-18 font-bold">
+                {t('einwilligungenErteilt')}
+              </p>
+              <ul aria-labelledby="einwilligungen-erteilt" className="border-b-2 border-tinte">
+                {erledigte.map((e) => {
+                  const titel = t(`einwilligung.${e.art}.titel`);
+                  const kindEntscheidet = nurKind(e);
+                  const meldung = rueckmeldung(e.art);
+                  return (
+                    <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6 border-t-2 border-tinte">
+                      <article aria-labelledby={`einwilligung-${e.art}-titel`}>
+                        <details open={rueckmeldungArt === e.art && typeof sp.fehler === 'string'} className="klappblatt">
+                          <summary className="klappzeile">
+                            <span
                               aria-hidden
-                              className="size-5 shrink-0 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
-                            />
+                              className={cn(
+                                'grid size-10 place-items-center sternform',
+                                e.aktiv ? 'bg-gruen-700 text-weiss' : 'bg-gruen-100 text-tinte-2',
+                              )}
+                            >
+                              {e.aktiv ? <Check className="size-5" strokeWidth={3} /> : <Minus className="size-5" strokeWidth={3} />}
+                            </span>
+                            <span>
+                              <h3 id={`einwilligung-${e.art}-titel`} className="font-text text-18 leading-tight font-bold text-pretty">
+                                {titel}
+                              </h3>
+                              <span className="sr-only">{t(kindEntscheidet ? 'wortlaut' : 'wortlautUndWiderruf')}</span>
+                            </span>
+                            <ChevronDown aria-hidden className="klapppfeil" />
                           </summary>
-                          <div className="flex flex-col gap-4 pt-1 pb-4">
-                            {wortlautTeile(e.art, 'max-w-text text-pretty')}
-                            {formular}
+                          <div className="flex flex-col gap-4 pt-1 pb-6 md:ps-13">
+                            <p className="text-16 font-bold">
+                              {e.art === 'kinderkonto' && kopf.eigenesKonto
+                                ? t('eigenesKonto')
+                                : kindEntscheidet
+                                  ? t('sechzehn.nurKind')
+                                  : e.erteiltAm
+                                    ? t('erteiltAm', {
+                                        datum: datumLang.format(e.erteiltAm),
+                                        von: t(e.durchMich ? 'durchSie' : 'durchAndere'),
+                                      })
+                                    : t('aktiv')}
+                            </p>
+                            {wortlautTeile(e.art, 'max-w-text text-16 text-pretty')}
+                            {kindEntscheidet ? null : (
+                              <form action={einwilligungAendern} className="flex max-w-text flex-col gap-3">
+                                {formularFelder(e.art, 'widerrufen')}
+                                {e.art === 'kinderkonto' && zugang !== null ? (
+                                  <>
+                                    <p className="text-16 font-bold text-warnung">{t('zugangWarnung')}</p>
+                                    <Haken id={`bestaetigt-${e.art}`} name="bestaetigt" label={t('zugangBestaetigen')} />
+                                  </>
+                                ) : e.art === 'lernapp' ? (
+                                  <p className="text-16 font-bold text-warnung">{t('einwilligung.lernapp.widerrufHinweis')}</p>
+                                ) : null}
+                                <button
+                                  type="submit"
+                                  aria-label={t('widerrufenAria', { titel })}
+                                  className={cn(KNOPF_SEKUNDAER, 'self-start')}
+                                >
+                                  {t('widerrufen')}
+                                </button>
+                              </form>
+                            )}
                           </div>
                         </details>
-                      ) : (
-                        <>
-                          <div className="flex flex-col gap-3">{wortlautTeile(e.art, 'max-w-text text-16 text-pretty')}</div>
-                          <div className="mt-3">{formular}</div>
-                        </>
-                      )}
-                    </div>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-4 text-16">
-            <Link href="/datenschutz" prefetch={false} className="font-bold underline-offset-4">
+                        {meldung ? <div className="pb-4">{meldung}</div> : null}
+                      </article>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+          <p className="mt-2 text-16">
+            <Link href="/datenschutz" prefetch={false} className="inline-flex min-h-12 items-center font-bold underline-offset-4">
               {t('datenschutz')}
             </Link>
           </p>

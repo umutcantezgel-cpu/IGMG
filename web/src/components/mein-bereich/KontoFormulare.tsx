@@ -2,7 +2,7 @@
 
 import { ArrowRight, Download, Save, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useActionState, useEffect, useState, useTransition } from 'react';
+import { type ReactNode, useActionState, useEffect, useState, useTransition } from 'react';
 import { Haken } from '@/components/konto/Haken';
 import { PasswortFeld } from '@/components/konto/PasswortFeld';
 import { Button } from '@/components/ui/button';
@@ -20,12 +20,24 @@ import {
   profilSpeichern,
   type MeinZustand,
 } from '@/server/actions/mein-bereich';
+import { Fach, type FachAngaben } from './Fach';
 
 /**
- * Formulare in „Mein Bereich › Konto“ (ADR 0026). Fehler als Schlüssel unter `meinBereich`, Erfolg als Meldung mit
- * Fokus. Knöpfe ≥ 48 px, Rückmeldung über Farbe und Druck (B-01).
+ * Formulare in „Mein Bereich › Konto“ (ADR 0026), jedes in seinem `Fach`: Nach Fehlern und Rückmeldungen steht es offen – auch
+ * ohne JavaScript, denn den Zustand der Action kennt schon der Server. Fehler als Schlüssel unter `meinBereich`, Erfolg als
+ * Meldung mit Fokus. Knöpfe ≥ 48 px, Rückmeldung über Farbe und Druck (B-01).
  */
 const KNOPF = 'transition duration-(--dauer-rueckmeldung) druck disabled:cursor-wait';
+
+/** Texte unter `meinBereich`; Kinder bekommen, wo es sie gibt, die Du-Form unter `konto.bund.kind` (gleicher Schlüssel) */
+function useAnrede(istKind: boolean) {
+  const t = useTranslations('meinBereich');
+  const du = useTranslations('konto.bund.kind');
+  return (s: string) => (istKind && du.has(s) ? du(s) : t(s));
+}
+
+/** Fehler (auch nur an einem Feld) oder Erfolg: Das Fach steht offen */
+const meldet = (z: MeinZustand) => Boolean(z.fehler || z.ok || z.feldFehler);
 
 function useMeldungsFokus(zustand: MeinZustand, id: string) {
   useEffect(() => {
@@ -33,8 +45,7 @@ function useMeldungsFokus(zustand: MeinZustand, id: string) {
   }, [zustand, id]);
 }
 
-function Rueckmeldung({ zustand, id, erfolg }: { zustand: MeinZustand; id: string; erfolg: string }) {
-  const t = useTranslations('meinBereich');
+function Rueckmeldung({ zustand, id, erfolg, t }: { zustand: MeinZustand; id: string; erfolg: string; t: (s: string) => string }) {
   if (zustand.fehler)
     return (
       <Meldung art="fehler" id={id} fokus>
@@ -53,122 +64,131 @@ function Rueckmeldung({ zustand, id, erfolg }: { zustand: MeinZustand; id: strin
 // ───────────────────────────── Profil ─────────────────────────────
 
 export function ProfilFormular({
+  fach,
   name,
   anzeigename,
   sprache,
   istKind,
 }: {
+  fach: FachAngaben;
   name: string;
   anzeigename: string;
   sprache: string;
   istKind: boolean;
 }) {
-  const t = useTranslations('meinBereich');
+  const t = useAnrede(istKind);
   const ort = useLocale();
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(profilSpeichern, {});
   useMeldungsFokus(zustand, 'profil-meldung');
   const ff = (f: string) => (zustand.feldFehler?.[f] ? t(zustand.feldFehler[f]) : undefined);
   return (
-    <form action={aktion} className="flex flex-col gap-5" noValidate>
-      <input type="hidden" name="sprache" value={ort} />
-      <Rueckmeldung zustand={zustand} id="profil-meldung" erfolg={t('konto.profil.gespeichert')} />
-      {istKind ? null : (
-        <div className="grid gap-5 md:grid-cols-2">
-          <Feld
-            id="profil-name"
-            name="name"
-            autoComplete="name"
-            required
-            maxLength={80}
-            label={t('konto.profil.name')}
-            defaultValue={name}
-            fehler={ff('name')}
-          />
-          <Feld
-            id="profil-anzeigename"
-            name="anzeigename"
-            required
-            maxLength={40}
-            label={t('konto.profil.anzeigename')}
-            hinweis={t('konto.profil.anzeigenameHinweis')}
-            defaultValue={anzeigename}
-            fehler={ff('anzeigename')}
-          />
+    <Fach {...fach} offen={meldet(zustand)}>
+      <form action={aktion} className="flex flex-col gap-5" noValidate>
+        <input type="hidden" name="sprache" value={ort} />
+        <Rueckmeldung zustand={zustand} id="profil-meldung" erfolg={t('konto.profil.gespeichert')} t={t} />
+        {istKind ? null : (
+          <div className="grid gap-5 md:grid-cols-2">
+            <Feld
+              id="profil-name"
+              name="name"
+              autoComplete="name"
+              required
+              maxLength={80}
+              label={t('konto.profil.name')}
+              defaultValue={name}
+              fehler={ff('name')}
+            />
+            <Feld
+              id="profil-anzeigename"
+              name="anzeigename"
+              required
+              maxLength={40}
+              label={t('konto.profil.anzeigename')}
+              hinweis={t('konto.profil.anzeigenameHinweis')}
+              defaultValue={anzeigename}
+              fehler={ff('anzeigename')}
+            />
+          </div>
+        )}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="profil-sprache" className="font-bold">
+            {t('konto.profil.sprache')}
+          </label>
+          <select
+            id="profil-sprache"
+            name="profilSprache"
+            defaultValue={sprache}
+            aria-describedby="profil-sprache-hinweis"
+            className="min-h-12 w-full max-w-80 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte"
+          >
+            <option value="de" lang="de">
+              Deutsch
+            </option>
+            <option value="tr" lang="tr">
+              Türkçe
+            </option>
+            <option value="en" lang="en">
+              English
+            </option>
+          </select>
+          <p id="profil-sprache-hinweis" className="text-16 text-tinte-2">
+            {t('konto.profil.spracheHinweis')}
+          </p>
         </div>
-      )}
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="profil-sprache" className="font-bold">
-          {t('konto.profil.sprache')}
-        </label>
-        <select
-          id="profil-sprache"
-          name="profilSprache"
-          defaultValue={sprache}
-          aria-describedby="profil-sprache-hinweis"
-          className="min-h-12 w-full max-w-80 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte"
-        >
-          <option value="de" lang="de">
-            Deutsch
-          </option>
-          <option value="tr" lang="tr">
-            Türkçe
-          </option>
-          <option value="en" lang="en">
-            English
-          </option>
-        </select>
-        <p id="profil-sprache-hinweis" className="text-16 text-tinte-2">
-          {t('konto.profil.spracheHinweis')}
-        </p>
-      </div>
-      <Button type="submit" disabled={laeuft} className={`self-start ${KNOPF}`}>
-        {laeuft ? <LadeStern /> : <Save aria-hidden />}
-        {t('konto.profil.speichern')}
-      </Button>
-    </form>
+        <Button type="submit" disabled={laeuft} className={`self-start ${KNOPF}`}>
+          {laeuft ? <LadeStern /> : <Save aria-hidden />}
+          {t('konto.profil.speichern')}
+        </Button>
+      </form>
+    </Fach>
   );
 }
 
 // ───────────────────────────── Passwort ─────────────────────────────
 
-export function PasswortAendernFormular() {
-  const t = useTranslations('meinBereich');
+export function PasswortAendernFormular({ fach, istKind }: { fach: FachAngaben; istKind: boolean }) {
+  const t = useAnrede(istKind);
   const ort = useLocale();
   // Bei Erfolg leitet die Action um (neue Sitzung); die Meldung zeigt dann die Seite (`?passwort=geaendert`)
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(kontoPasswortAendern, {});
   useMeldungsFokus(zustand, 'passwort-meldung');
   const ff = (f: string) => (zustand.feldFehler?.[f] ? t(zustand.feldFehler[f]) : undefined);
   return (
-    <form action={aktion} className="flex max-w-120 flex-col gap-5" noValidate>
-      <input type="hidden" name="sprache" value={ort} />
-      <Rueckmeldung zustand={zustand} id="passwort-meldung" erfolg={t('konto.passwort.gespeichert')} />
-      <PasswortFeld
-        id="passwort-aktuell"
-        name="aktuell"
-        label={t('konto.passwort.aktuell')}
-        autoComplete="current-password"
-        fehler={ff('aktuell')}
-      />
-      <PasswortFeld id="passwort-neu" name="neu" label={t('konto.passwort.neu')} autoComplete="new-password" staerke fehler={ff('neu')} />
-      <PasswortFeld
-        id="passwort-wiederholung"
-        name="wiederholung"
-        label={t('konto.passwort.wiederholung')}
-        autoComplete="new-password"
-        fehler={ff('wiederholung')}
-      />
-      <Button type="submit" disabled={laeuft} className={`self-start ${KNOPF}`}>
-        {laeuft ? <LadeStern /> : <Save aria-hidden />}
-        {t('konto.passwort.speichern')}
-      </Button>
-    </form>
+    <Fach {...fach} offen={meldet(zustand)}>
+      <form action={aktion} className="flex max-w-120 flex-col gap-5" noValidate>
+        <input type="hidden" name="sprache" value={ort} />
+        <Rueckmeldung zustand={zustand} id="passwort-meldung" erfolg={t('konto.passwort.gespeichert')} t={t} />
+        <PasswortFeld
+          id="passwort-aktuell"
+          name="aktuell"
+          label={t('konto.passwort.aktuell')}
+          autoComplete="current-password"
+          fehler={ff('aktuell')}
+        />
+        <PasswortFeld id="passwort-neu" name="neu" label={t('konto.passwort.neu')} autoComplete="new-password" staerke fehler={ff('neu')} />
+        <PasswortFeld
+          id="passwort-wiederholung"
+          name="wiederholung"
+          label={t('konto.passwort.wiederholung')}
+          autoComplete="new-password"
+          fehler={ff('wiederholung')}
+        />
+        <Button type="submit" disabled={laeuft} className={`self-start ${KNOPF}`}>
+          {laeuft ? <LadeStern /> : <Save aria-hidden />}
+          {t('konto.passwort.speichern')}
+        </Button>
+      </form>
+    </Fach>
   );
 }
 
 // ───────────────────────────── Zwei-Faktor ─────────────────────────────
 
-/** Einrichtung: Passwort bestätigen → QR (lokal als SVG) + Schlüssel + Ersatzcodes → Code bestätigen. */
-export function ZweiFaktorEinrichten() {
+/**
+ * Einrichtung: Passwort bestätigen → QR (lokal als SVG) + Schlüssel + Ersatzcodes → Code bestätigen. Ohne `fach` auf der
+ * Pflichtseite der Lehrkräfte.
+ */
+export function ZweiFaktorEinrichten({ fach }: { fach?: FachAngaben }) {
   const t = useTranslations('meinBereich');
   const ort = useLocale();
   const [start, startAktion, startLaeuft] = useActionState<MeinZustand, FormData>(kontoZweiFaktorStarten, {});
@@ -177,8 +197,16 @@ export function ZweiFaktorEinrichten() {
   useEffect(() => {
     if (totp) document.getElementById('zwei-faktor-schritt2')?.focus();
   }, [totp]);
+  const imFach = (inhalt: ReactNode) =>
+    fach ? (
+      <Fach {...fach} offen={meldet(start) || Boolean(totp)}>
+        {inhalt}
+      </Fach>
+    ) : (
+      inhalt
+    );
   if (!totp) {
-    return (
+    return imFach(
       <form action={startAktion} className="flex max-w-120 flex-col gap-5" noValidate>
         {start.fehler ? <Meldung art="fehler">{t(start.fehler)}</Meldung> : null}
         <PasswortFeld
@@ -192,10 +220,10 @@ export function ZweiFaktorEinrichten() {
           {t('konto.zweiFaktor.weiter')}
           {startLaeuft ? <LadeStern /> : <ArrowRight aria-hidden />}
         </Button>
-      </form>
+      </form>,
     );
   }
-  return (
+  return imFach(
     <div className="flex flex-col gap-8">
       <div className="grid gap-6 md:raster-symbol md:items-start">
         <div className="self-start border-8 border-gold bg-weiss p-3">
@@ -245,52 +273,42 @@ export function ZweiFaktorEinrichten() {
           {t('konto.zweiFaktor.bestaetigen')}
         </Button>
       </form>
-    </div>
+    </div>,
   );
 }
 
-export function ZweiFaktorAbschalten() {
+/** Abschalten: Das Fach selbst ist die Rückfrage – wer es öffnet, liest zuerst, was dann nicht mehr schützt. */
+export function ZweiFaktorAbschalten({ fach }: { fach: FachAngaben }) {
   const t = useTranslations('meinBereich');
   const ort = useLocale();
-  const [offen, setOffen] = useState(false);
   // Bei Erfolg leitet die Action um (neue Sitzung); die Meldung zeigt dann die Seite (`?faktor=abgeschaltet`)
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(kontoZweiFaktorAbschalten, {});
-  if (!offen)
-    return (
-      <Button type="button" variant="outline" onClick={() => setOffen(true)} className={KNOPF} aria-expanded={false}>
-        <ShieldOff aria-hidden />
-        {t('konto.zweiFaktor.abschalten')}
-      </Button>
-    );
   return (
-    <form action={aktion} className="tritt-auf flex max-w-120 flex-col gap-5 border-l-6 border-warnung pl-5" noValidate>
-      <input type="hidden" name="sprache" value={ort} />
-      <p className="text-pretty">{t('konto.zweiFaktor.abschaltenText')}</p>
-      {zustand.fehler ? <Meldung art="fehler">{t(zustand.fehler)}</Meldung> : null}
-      <PasswortFeld
-        id="abschalten-passwort"
-        name="passwort"
-        label={t('konto.zweiFaktor.passwort')}
-        autoComplete="current-password"
-        fehler={zustand.feldFehler?.passwort ? t(zustand.feldFehler.passwort) : undefined}
-      />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="destructive" disabled={laeuft} className={KNOPF}>
+    <Fach {...fach} offen={meldet(zustand)}>
+      <form action={aktion} className="flex max-w-120 flex-col gap-5 border-s-6 border-warnung ps-5" noValidate>
+        <input type="hidden" name="sprache" value={ort} />
+        <p className="text-pretty">{t('konto.zweiFaktor.abschaltenText')}</p>
+        {zustand.fehler ? <Meldung art="fehler">{t(zustand.fehler)}</Meldung> : null}
+        <PasswortFeld
+          id="abschalten-passwort"
+          name="passwort"
+          label={t('konto.zweiFaktor.passwort')}
+          autoComplete="current-password"
+          fehler={zustand.feldFehler?.passwort ? t(zustand.feldFehler.passwort) : undefined}
+        />
+        <Button type="submit" variant="destructive" disabled={laeuft} className={`self-start ${KNOPF}`}>
           {laeuft ? <LadeStern /> : <ShieldOff aria-hidden />}
           {t('konto.zweiFaktor.abschaltenKnopf')}
         </Button>
-        <Button type="button" variant="ghost" onClick={() => setOffen(false)} className={KNOPF}>
-          {t('abbrechen')}
-        </Button>
-      </div>
-    </form>
+      </form>
+    </Fach>
   );
 }
 
 // ───────────────────────────── Datenexport ─────────────────────────────
 
-export function DatenExport() {
-  const t = useTranslations('meinBereich');
+export function DatenExport({ istKind }: { istKind: boolean }) {
+  const t = useAnrede(istKind);
   const [laeuft, starte] = useTransition();
   const [meldung, setMeldung] = useState<{ art: 'erfolg' | 'fehler'; text: string } | null>(null);
   const exportieren = () =>
@@ -321,54 +339,38 @@ export function DatenExport() {
 
 // ───────────────────────────── Löschantrag ─────────────────────────────
 
-export function LoeschAntrag() {
+export function LoeschAntrag({ fach }: { fach: FachAngaben }) {
   const t = useTranslations('meinBereich');
-  const [offen, setOffen] = useState(false);
   const [zustand, aktion, laeuft] = useActionState<MeinZustand, FormData>(loeschAntragStellen, {});
   useMeldungsFokus(zustand, 'loeschen-meldung');
-  if (zustand.ok)
-    return (
-      <Meldung art="erfolg" id="loeschen-meldung" fokus>
-        {t('konto.loeschen.eingegangen')}
-      </Meldung>
-    );
-  if (!offen)
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => setOffen(true)}
-        className={`border-fehler text-fehler hover:text-fehler ${KNOPF}`}
-      >
-        <Trash2 aria-hidden />
-        {t('konto.loeschen.oeffnen')}
-      </Button>
-    );
   const ff = (f: string) => (zustand.feldFehler?.[f] ? t(zustand.feldFehler[f]) : undefined);
   return (
-    <form action={aktion} className="tritt-auf flex max-w-140 flex-col gap-5 border-l-6 border-fehler pl-5" noValidate>
-      {zustand.fehler ? (
-        <Meldung art="fehler" id="loeschen-meldung" fokus>
-          {t(zustand.fehler)}
+    <Fach {...fach} offen={meldet(zustand)}>
+      {zustand.ok ? (
+        <Meldung art="erfolg" id="loeschen-meldung" fokus>
+          {t('konto.loeschen.eingegangen')}
         </Meldung>
-      ) : null}
-      <PasswortFeld
-        id="loeschen-passwort"
-        name="passwort"
-        label={t('konto.loeschen.passwort')}
-        autoComplete="current-password"
-        fehler={ff('passwort')}
-      />
-      <Haken id="loeschen-bestaetigt" name="bestaetigt" label={t('konto.loeschen.bestaetigt')} fehler={ff('bestaetigt')} />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="destructive" disabled={laeuft} className={KNOPF}>
-          {laeuft ? <LadeStern /> : <Trash2 aria-hidden />}
-          {t('konto.loeschen.knopf')}
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => setOffen(false)} className={KNOPF}>
-          {t('abbrechen')}
-        </Button>
-      </div>
-    </form>
+      ) : (
+        <form action={aktion} className="flex max-w-140 flex-col gap-5 border-s-6 border-fehler ps-5" noValidate>
+          {zustand.fehler ? (
+            <Meldung art="fehler" id="loeschen-meldung" fokus>
+              {t(zustand.fehler)}
+            </Meldung>
+          ) : null}
+          <PasswortFeld
+            id="loeschen-passwort"
+            name="passwort"
+            label={t('konto.loeschen.passwort')}
+            autoComplete="current-password"
+            fehler={ff('passwort')}
+          />
+          <Haken id="loeschen-bestaetigt" name="bestaetigt" label={t('konto.loeschen.bestaetigt')} fehler={ff('bestaetigt')} />
+          <Button type="submit" variant="destructive" disabled={laeuft} className={`self-start ${KNOPF}`}>
+            {laeuft ? <LadeStern /> : <Trash2 aria-hidden />}
+            {t('konto.loeschen.knopf')}
+          </Button>
+        </form>
+      )}
+    </Fach>
   );
 }

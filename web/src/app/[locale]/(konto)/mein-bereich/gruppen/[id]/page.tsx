@@ -56,7 +56,9 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
   const anrede = duzen ? 'du' : 'sie';
   const aktuell: BereichSchluessel = leitung && k.gemeindeRollen.includes('lehrkraft') ? 'unterricht' : schueler ? 'gruppe' : 'kinder';
   const kanaele = chatAn ? kanaeleFuer(kontext, g.id) : [];
-  const zeiten = [wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ');
+  const tage = wochentageText(g.wochentage, sprache);
+  const uhrzeit = zeitspanne(g.uhrzeitVon, g.uhrzeitBis);
+  const zeiten = [tage, uhrzeit].filter(Boolean).join(' · ');
 
   return (
     <MeinBereichRahmen
@@ -82,7 +84,11 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
                     <Clock aria-hidden className="size-4" />
                     {t('wann')}
                   </dt>
-                  <dd className="text-24 leading-tight font-bold">{zeiten}</dd>
+                  <dd className="text-24 leading-tight font-bold">
+                    {tage}
+                    {tage && uhrzeit ? ' · ' : null}
+                    <span className="whitespace-nowrap">{uhrzeit}</span>
+                  </dd>
                 </div>
               ) : null}
               {g.ort ? (
@@ -122,27 +128,6 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
         </div>
       </div>
 
-      <Abschnitt id="termine" Icon={CalendarDays} titel={t('termineTitel')}>
-        {g.termine.length ? (
-          <ul className="flex flex-col divide-y-2 divide-tinte">
-            {g.termine.map((x) => (
-              <li key={x.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-                <DatumsMarke tag={wochentagKurz(x.datum, sprache)} datum={x.datum.slice(8, 10)} hervor={x.datum === heute} />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className={x.ausgefallen ? 'font-bold text-tinte-2 line-through' : 'font-bold'}>
-                    {datumText(x.datum, sprache, 'tag')}
-                  </span>
-                  <span className="text-16 text-tinte-2 tabular-nums">{zeitspanne(x.beginn, x.ende)}</span>
-                </div>
-                {x.ausgefallen ? <Pille ton="warnung">{t('ausgefallen')}</Pille> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-tinte-2">{t(`${anrede}.termineLeer`)}</p>
-        )}
-      </Abschnitt>
-
       {chatAn && kanaele.length ? (
         <Abschnitt
           id="chat"
@@ -175,6 +160,27 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
           </div>
         </Abschnitt>
       ) : null}
+
+      <Abschnitt id="termine" Icon={CalendarDays} titel={t('termineTitel')}>
+        {g.termine.length ? (
+          <ul className="grid gap-x-10 md:grid-cols-2">
+            {g.termine.map((x) => (
+              <li key={x.id} className="flex items-center gap-4 border-b-2 border-tinte py-3">
+                <DatumsMarke tag={wochentagKurz(x.datum, sprache)} datum={x.datum.slice(8, 10)} hervor={x.datum === heute} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className={x.ausgefallen ? 'font-bold text-tinte-2 line-through' : 'font-bold'}>
+                    {datumText(x.datum, sprache, 'tag')}
+                  </span>
+                  <span className="text-16 text-tinte-2 tabular-nums">{zeitspanne(x.beginn, x.ende)}</span>
+                </div>
+                {x.ausgefallen ? <Pille ton="warnung">{t('ausgefallen')}</Pille> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-tinte-2">{t(`${anrede}.termineLeer`)}</p>
+        )}
+      </Abschnitt>
     </MeinBereichRahmen>
   );
 }

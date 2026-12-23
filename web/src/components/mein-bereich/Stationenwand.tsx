@@ -7,13 +7,13 @@ import { cn } from '@/lib/utils';
 import type { LernwegStationAnsicht } from './Lernweg';
 
 /** Feste Plätze der freien Fliesen, damit die Wand immer rechteckig ist */
-const FUELLUNG = ['bg-zypresse text-minze', 'bg-koralle text-gold', 'bg-salbei text-weiss'];
+const FUELLUNG = ['bg-gruen-800 text-gold', 'bg-gruen-700 text-minze', 'bg-salbei text-weiss'];
 
 /**
- * Lernweg eines Kindes als eigene Fliesenwand (ADR 0055, B-24): Jede Station ist eine Stern-und-Kreuz-Fliese. Geschaffte
- * sind bunt glasiert, die nächste liegt groß und golden in der Wand, die übrigen warten noch ungebrannt – mit jedem
- * Schritt wird die Wand bunter. Freie Plätze füllt die persönliche Fliese. Vier Spalten auf jedem Gerät; am Telefon steht
- * die Beschreibung der nächsten Station unter der Wand.
+ * Lernweg eines Kindes als eigene Fliesenwand (ADR 0055, B-24) auf Tannengrün: Jede Station ist eine Stern-und-Kreuz-Fliese.
+ * Geschaffte sind bunt glasiert, die laufende ist eine große offene Tür, aus der Licht fällt, die übrigen schlafen noch im
+ * Dunkeln – mit jedem Schritt wird die Wand heller. Freie Plätze füllt die persönliche Fliese. Vier Spalten auf jedem Gerät;
+ * Name und Stand der laufenden Station stehen unter der Wand.
  */
 export function Stationenwand({
   stationen,
@@ -34,21 +34,9 @@ export function Stationenwand({
   // Sehr breite Bildschirme: sechs Spalten, wenn die Wand damit rechteckig bleibt
   const sechs = (stationen.length + 3 + frei) % 6 === 0;
   const hier = stationen[aktuell];
-  const beschreibung = hier ? (
-    <>
-      <span className="rounded-pill bg-gruen-950 px-4 py-1 text-16 font-bold text-weiss md:text-18 lg:max-xl:text-16">{jetztText}</span>
-      <span
-        lang={hier.titelLang}
-        className="font-display text-24 leading-tight font-bold text-balance hyphens-auto text-tinte md:max-xl:text-20 lg:max-xl:text-18"
-      >
-        {hier.titel}
-      </span>
-      <span className="text-18 text-tinte lg:max-xl:text-16">{hier.statusText}</span>
-    </>
-  ) : null;
   return (
-    <div className="flex flex-col gap-5">
-      <ol aria-label={listenLabel} className={cn('grid grid-cols-4 gap-1 bg-weiss p-1', sechs && 'min-[140rem]:grid-cols-6')}>
+    <div className="flex flex-col gap-4">
+      <ol aria-label={listenLabel} className={cn('grid grid-cols-4 gap-1', sechs && 'min-[140rem]:grid-cols-6')}>
         {stationen.map((s, i) => {
           const geschafft = i < aktuell || (i === aktuell && s.status === 'abgeschlossen');
           const jetzt = i === aktuell;
@@ -60,52 +48,35 @@ export function Stationenwand({
               style={{ '--i': i } as CSSProperties}
               className={cn(
                 'relative isolate aspect-square min-w-0',
-                jetzt ? 'col-span-2 col-start-3 row-span-2 row-start-1 bg-koralle' : geschafft ? 'bg-gruen-950' : 'bg-gruen-50',
+                jetzt ? 'lichtwand col-span-2 col-start-3 row-span-2 row-start-1' : geschafft ? 'bg-gruen-800' : 'bg-zypresse',
                 (jetzt || geschafft) && 'wandfliese',
               )}
             >
-              <StufenStern nr={jetzt ? 2 : s.nr} offen={!jetzt && !geschafft} className="absolute inset-0 -z-10 size-full">
-                {jetzt || geschafft ? (
-                  <span className={cn('absolute sternform', jetzt ? 'inset-[7%] bg-lampe' : 'inset-[13%] bg-weiss')} />
-                ) : (
-                  <span className="sr-only" />
-                )}
-              </StufenStern>
+              <span className="sr-only">{stationText(s.nr)}: </span>
+              <span className="sr-only" lang={s.titelLang}>
+                {s.titel}
+              </span>
+              <span className="sr-only">{s.statusText}</span>
               {jetzt ? (
-                <span className="flex size-full flex-col items-center justify-center px-[19%] text-center">
-                  <span className="sr-only">{stationText(s.nr)}</span>
-                  <span
-                    aria-hidden
-                    className="zeit text-anzeige-96 leading-none md:max-xl:text-anzeige-64 lg:max-xl:text-48 xl:text-anzeige-144"
-                  >
-                    {s.nr}
-                  </span>
-                  <span className="flex flex-col items-center gap-2 max-md:hidden lg:max-xl:gap-1">{beschreibung}</span>
+                <span aria-hidden className="lichttuer bogenform zeit text-anzeige-96 text-tinte md:text-anzeige-144">
+                  {s.nr}
                 </span>
-              ) : (
-                <span className="flex size-full flex-col items-center justify-center text-center">
-                  <span className="sr-only">{stationText(s.nr)}</span>
+              ) : geschafft ? (
+                <StufenStern nr={s.nr} className="absolute inset-0 size-full">
                   <span
                     aria-hidden
-                    className={cn(
-                      'zeit text-30 leading-none md:text-anzeige-64 lg:max-xl:text-48',
-                      geschafft ? 'text-tinte' : 'text-tinte-2',
-                    )}
+                    className="absolute inset-[13%] flex flex-col items-center justify-center bg-weiss zeit text-30 leading-none text-tinte sternform md:text-anzeige-64 md:max-xl:text-48"
                   >
                     {s.nr}
+                    <Check className="size-5 text-gruen-700 md:size-7" strokeWidth={3.5} />
                   </span>
-                  {geschafft ? <Check aria-hidden className="size-5 text-gruen-700 md:size-7" strokeWidth={3.5} /> : null}
-                  <span
-                    className={cn(
-                      'text-16 leading-tight max-md:sr-only',
-                      geschafft ? 'font-bold text-tinte max-xl:sr-only' : 'text-tinte-2',
-                    )}
-                  >
-                    {s.statusText}
-                  </span>
-                  <span className="sr-only" lang={s.titelLang}>
-                    {s.titel}
-                  </span>
+                </StufenStern>
+              ) : (
+                <span
+                  aria-hidden
+                  className="absolute inset-[9%] grid place-items-center bg-gruen-800 zeit text-24 leading-none text-minze sternform md:text-48"
+                >
+                  {s.nr}
                 </span>
               )}
             </li>
@@ -121,7 +92,18 @@ export function Stationenwand({
           </li>
         ))}
       </ol>
-      <p className="flex flex-col items-start gap-2 md:hidden">{beschreibung}</p>
+      {hier ? (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <span className="rounded-pill bg-gold px-4 py-1 text-16 font-bold text-tinte md:text-18">{jetztText}</span>
+          <span className="text-18 text-minze md:text-20">{hier.statusText}</span>
+          <span
+            lang={hier.titelLang}
+            className="basis-full font-display text-24 leading-tight font-bold text-balance hyphens-auto md:text-30"
+          >
+            {hier.titel}
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }

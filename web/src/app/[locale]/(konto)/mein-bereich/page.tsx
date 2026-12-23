@@ -6,7 +6,6 @@ import {
   Clock,
   ExternalLink,
   Presentation,
-  Route,
   ShieldAlert,
   Users,
   UsersRound,
@@ -22,6 +21,8 @@ import { Hausfluegel } from '@/components/konto/Tuerszene';
 import { TuerAuf } from '@/components/konto/TuerAuf';
 import { ladeAnstehendes } from '@/components/mein-bereich/anstehend';
 import { Hausbuehne } from '@/components/mein-bereich/Hausbuehne';
+import { Kinderbuehne } from '@/components/mein-bereich/Kinderbuehne';
+import { Lernwegbuehne } from '@/components/mein-bereich/Lernwegbuehne';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -114,14 +115,8 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           kachel('anwesenheit', ClipboardCheck, p({ pathname: '/mein-bereich/unterricht', hash: 'heute' })),
         ]
       : []),
-    ...(istSchueler
-      ? [
-          kachel('lernweg', Route, p({ pathname: '/mein-bereich', hash: 'lernweg' })),
-          ...(eigeneGruppe
-            ? [kachel('gruppe', UsersRound, p({ pathname: '/mein-bereich/gruppen/[id]', params: { id: eigeneGruppe } }))]
-            : []),
-        ]
-      : []),
+    // Der Lernweg steht bei Schülern schon auf der Bühne darüber
+    ...(eigeneGruppe ? [kachel('gruppe', UsersRound, p({ pathname: '/mein-bereich/gruppen/[id]', params: { id: eigeneGruppe } }))] : []),
     kachel('lesezeichen', BookMarked, p('/mein-bereich/lesezeichen')),
     kachel('quran', BookOpen, p('/quran')),
     kachel('gebetszeiten', Clock, p('/gebetszeiten')),
@@ -134,6 +129,19 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
 
   const [anstehend, kopfzeilen] = await Promise.all([ladeAnstehendes(k, sprache, heute, lernplattform), headers()]);
   const titel = t('start.titel', { vorname: vornameAus(k.anzeigename) });
+  const buehne = {
+    kennung: t('kennung'),
+    datum: `${datumText(heute, sprache, 'tag')} · ${hijriText(heute, localeFuer(sprache))}`,
+    titel,
+    kennungKonto: `konto-${k.benutzerId}`,
+    fliese: {
+      titel: k.istKind ? t('start.fliese.titelKind') : t('start.fliese.titel'),
+      text: k.istKind ? t('start.fliese.textKind') : t('start.fliese.text'),
+    },
+    anstehendTitel: t('start.ansteht'),
+    anstehend,
+    leer: k.istKind ? t('start.untertitelKind') : t('start.untertitel'),
+  };
 
   return (
     <MeinBereichRahmen
@@ -142,48 +150,59 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
       titel={titel}
       sprachZiel="/mein-bereich"
       kopf={
-        <Hausbuehne
-          kennung={t('kennung')}
-          datum={`${datumText(heute, sprache, 'tag')} · ${hijriText(heute, localeFuer(sprache))}`}
-          titel={titel}
-          kennungKonto={`konto-${k.benutzerId}`}
-          fliese={{
-            titel: k.istKind ? t('start.fliese.titelKind') : t('start.fliese.titel'),
-            text: k.istKind ? t('start.fliese.textKind') : t('start.fliese.text'),
-          }}
-          anstehendTitel={t('start.ansteht')}
-          anstehend={anstehend}
-          leer={k.istKind ? t('start.untertitelKind') : t('start.untertitel')}
-          fenster={
-            <section aria-labelledby="gebet-titel" className="flex flex-col">
-              <h2 id="gebet-titel" className="font-text text-16 leading-tight font-bold md:text-18 md:leading-normal">
-                {t('start.gebet.titel')}
-              </h2>
-              {gebet && uhrzeit ? (
-                <p className="mt-1 flex flex-col md:mt-2">
-                  <span className="zeit text-36 md:text-48 lg:text-ziffer">
-                    <span className="sr-only">{tl(gebet.gebet)} </span>
-                    <span aria-hidden>{uhrzeit}</span>
-                    <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
-                  </span>
-                  <span aria-hidden className="font-display text-24 leading-tight font-bold md:mt-1 md:text-36">
-                    {tl(gebet.gebet)}
-                  </span>
-                  {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
-                </p>
-              ) : (
-                <p className="mt-2">{t('start.gebet.keine')}</p>
-              )}
-              <a
-                href={p('/gebetszeiten')}
-                className="mt-2 inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current max-md:absolute max-md:inset-0 max-md:mt-0 max-md:-outline-offset-4"
-              >
-                {/* Telefon: Das ganze Fenster ist der Link */}
-                <span className="max-md:sr-only">{t('start.gebet.alle')}</span>
-              </a>
-            </section>
-          }
-        />
+        istSchueler ? (
+          <Kinderbuehne
+            {...buehne}
+            gebetTitel={t('start.gebet.titel')}
+            gebet={
+              gebet && uhrzeit
+                ? {
+                    name: tl(gebet.gebet),
+                    uhrzeit,
+                    um: t('start.gebet.um', { zeit: uhrzeit }),
+                    morgen: gebet.morgen ? t('start.gebet.morgen') : null,
+                  }
+                : null
+            }
+            gebetKeine={t('start.gebet.keine')}
+            gebetAlle={t('start.gebet.alle')}
+            gebetHref={p('/gebetszeiten')}
+            lernweg={<Lernwegbuehne konto={k} sprache={sprache} />}
+          />
+        ) : (
+          <Hausbuehne
+            {...buehne}
+            fenster={
+              <section aria-labelledby="gebet-titel" className="flex flex-col">
+                <h2 id="gebet-titel" className="font-text text-16 leading-tight font-bold md:text-18 md:leading-normal">
+                  {t('start.gebet.titel')}
+                </h2>
+                {gebet && uhrzeit ? (
+                  <p className="mt-1 flex flex-col md:mt-2">
+                    <span className="zeit text-36 md:text-48 lg:text-ziffer">
+                      <span className="sr-only">{tl(gebet.gebet)} </span>
+                      <span aria-hidden>{uhrzeit}</span>
+                      <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>
+                    </span>
+                    <span aria-hidden className="font-display text-24 leading-tight font-bold md:mt-1 md:text-36">
+                      {tl(gebet.gebet)}
+                    </span>
+                    {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
+                  </p>
+                ) : (
+                  <p className="mt-2">{t('start.gebet.keine')}</p>
+                )}
+                <a
+                  href={p('/gebetszeiten')}
+                  className="mt-2 inline-flex min-h-12 items-center self-start font-bold text-current outline-licht-text hover:text-current max-md:absolute max-md:inset-0 max-md:mt-0 max-md:-outline-offset-4"
+                >
+                  {/* Telefon: Das ganze Fenster ist der Link */}
+                  <span className="max-md:sr-only">{t('start.gebet.alle')}</span>
+                </a>
+              </section>
+            }
+          />
+        )
       }
     >
       {kommtVonDerTuer(kopfzeilen.get('referer')) ? (

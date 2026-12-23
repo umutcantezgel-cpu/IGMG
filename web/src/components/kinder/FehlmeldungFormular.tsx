@@ -1,5 +1,6 @@
 'use client';
 
+import { Ellipsis, House, type LucideIcon, School, Thermometer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { klassen } from '@/lib/klassen';
@@ -22,14 +23,19 @@ export type FehlmeldungTexte = {
 /** Ein wählbarer Termin; Datum und Uhrzeit sind auf dem Server fertig formatiert (nie die Browsersprache). */
 export type FehlTermin = { datum: string; tag: string; zeit: string; gemeldet: boolean };
 
-const GRUENDE: Grund[] = ['krank', 'familie', 'schule', 'sonstiges'];
-const WAHL =
-  'flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-rand bg-weiss px-4 py-2 has-checked:border-gruen-950 has-checked:bg-gruen-950 has-checked:text-weiss has-disabled:cursor-not-allowed has-disabled:bg-sand has-disabled:text-tinte-2';
+const GRUENDE: { grund: Grund; Icon: LucideIcon }[] = [
+  { grund: 'krank', Icon: Thermometer },
+  { grund: 'familie', Icon: House },
+  { grund: 'schule', Icon: School },
+  { grund: 'sonstiges', Icon: Ellipsis },
+];
+const TASTE =
+  'relative isolate flex cursor-pointer flex-col rounded-md border-2 border-rand bg-weiss text-center transition-colors duration-(--dauer-rueckmeldung) hover:border-gruen-700 has-checked:border-gruen-950 has-checked:bg-gruen-950 has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950 has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:bg-sand has-disabled:text-tinte-2';
 
 /**
  * „Kind fehlt“ (AUFTRAG 3.5): einen der nächsten Termine und den Grund wählen (Sichtabnahme EK-1: Radiogruppe statt
- * Datumsfeld – das native Feld formatiert nach der Browsersprache, nicht nach der Seite). Schon abgemeldete Termine
- * stehen gesperrt da. Die Abmeldung belegt die Anwesenheit der Lehrkraft mit „entschuldigt“ vor (B-23). Danach lädt die
+ * Datumsfeld – das native Feld formatiert nach der Browsersprache, nicht nach der Seite). Tage und Gründe sind große Tasten;
+ * das Radiofeld liegt unsichtbar über der ganzen Fläche. Schon abgemeldete Termine stehen gesperrt da. Die Abmeldung belegt die Anwesenheit der Lehrkraft mit „entschuldigt“ vor (B-23). Danach lädt die
  * Seite die Liste neu.
  */
 export function FehlmeldungFormular({
@@ -80,12 +86,12 @@ export function FehlmeldungFormular({
   }
 
   return (
-    <form action={senden} className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-bold">{texte.datum}</legend>
-        <div className="grid gap-2">
+    <form action={senden} className="flex flex-col gap-6">
+      <fieldset>
+        <legend className="mb-2 text-18 font-bold">{texte.datum}</legend>
+        <div className="grid grid-cols-3 gap-2">
           {termine.map((x) => (
-            <label key={x.datum} className={WAHL}>
+            <label key={x.datum} className={klassen(TASTE, 'min-h-20 items-center justify-center gap-1 px-1 py-3')}>
               <input
                 type="radio"
                 name="datum"
@@ -94,21 +100,34 @@ export function FehlmeldungFormular({
                 disabled={x.gemeldet}
                 checked={wahl === x.datum}
                 onChange={() => setGewaehlt(x.datum)}
-                className="size-5 shrink-0 accent-gold"
+                className="absolute inset-0 z-1 size-full cursor-[inherit] opacity-0"
               />
-              <span className="font-bold whitespace-nowrap tabular-nums">{x.tag}</span>
-              <span className="text-16 whitespace-nowrap tabular-nums">{x.gemeldet ? texte.schonGemeldet : x.zeit}</span>
+              <span className="zeit text-20 leading-tight whitespace-nowrap max-[23rem]:text-16">{x.tag}</span>
+              <span className="text-16 leading-tight tabular-nums">{x.gemeldet ? texte.schonGemeldet : x.zeit}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-bold">{texte.grund}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {GRUENDE.map((g, i) => (
-            <label key={g} className={WAHL}>
-              <input type="radio" name="grund" value={g} defaultChecked={i === 0} className="size-5 shrink-0 accent-gold" />
-              <span>{texte.gruende[g]}</span>
+      <fieldset>
+        <legend className="mb-2 text-18 font-bold">{texte.grund}</legend>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {GRUENDE.map(({ grund, Icon }, i) => (
+            <label key={grund} className={klassen(TASTE, 'group/grund min-h-24 items-center justify-center gap-2 px-2 py-3')}>
+              {/* Unter Zeichen und Wort: Ein Tipp irgendwo auf die Taste wählt sie */}
+              <input
+                type="radio"
+                name="grund"
+                value={grund}
+                defaultChecked={i === 0}
+                className="absolute inset-0 -z-1 size-full cursor-pointer opacity-0"
+              />
+              <span
+                aria-hidden
+                className="grid size-11 place-items-center bg-minze text-tinte transition-colors duration-(--dauer-rueckmeldung) sternform group-has-checked/grund:bg-gold"
+              >
+                <Icon className="size-5" strokeWidth={2.25} />
+              </span>
+              <span className="text-18 leading-tight font-bold">{texte.gruende[grund]}</span>
             </label>
           ))}
         </div>
@@ -117,7 +136,7 @@ export function FehlmeldungFormular({
         <button
           type="submit"
           disabled={sendet}
-          className="inline-flex min-h-12 druck cursor-pointer items-center rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-14 druck cursor-pointer items-center justify-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60 max-sm:w-full"
         >
           {texte.senden}
         </button>

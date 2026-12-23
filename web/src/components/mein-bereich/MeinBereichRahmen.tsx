@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { AbmeldenKnopf } from '@/components/konto/AbmeldenKnopf';
-import { PageHeader } from '@/components/website/PageHeader';
 import { KontoHuelle } from '@/components/konto/KontoHuelle';
 import type { PfadEintrag } from '@/components/website/Breadcrumbs';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
@@ -11,8 +10,16 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { kindDarfPush } from '@/lib/push/abo';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
-import { bereicheFuer, type BereichEintrag, type BereichFunktion, type BereichLage, type BereichSchluessel } from './eintraege';
+import {
+  bereicheFuer,
+  leistenFaecher,
+  type BereichEintrag,
+  type BereichFunktion,
+  type BereichLage,
+  type BereichSchluessel,
+} from './eintraege';
 import { BereichLeiste } from './BereichLeiste';
+import { Bereichskopf, Kopfnische } from './Bereichskopf';
 import { Sternmarke } from './Sternmarke';
 import { NeuesHinweis } from './NeuesHinweis';
 
@@ -56,10 +63,10 @@ function gruppenZiel(eintraege: BereichEintrag[], sprache: Locale): string {
 }
 
 /**
- * Hülle von „Mein Bereich“ (ADR 0026): Kopf und Fuß der Website, Seitenkopf mit Kennung, darunter die Navigation je
- * Kontoart (ab 1024 px als Seitenleiste mit Kontokarte, darunter als waagerechte Reihe mit Randverlauf, Scroll-Snap und
- * aktivem Eintrag im Blick – `BereichLeiste`) und der Inhalt. Noch nicht gebaute Bereiche stehen in der Seitenleiste als
- * „bald verfügbar“ (ohne Link). Der Kopf zeigt das angemeldete Konto statt „Anmelden“ (X-1).
+ * Hülle von „Mein Bereich“ (ADR 0026): Kopf und Fuß der Website, Bereichskopf mit dem einen Rückweg und dem Gegenstand des
+ * Bereichs, die Navigation je Kontoart (`BereichLeiste`: ab 1024 px Seitenleiste mit Kontokarte, darunter feste Leiste am unteren
+ * Rand mit höchstens fünf Fächern) und der Inhalt. Brotkrumen gibt es hier nicht: Der Rückweg genügt. Noch nicht gebaute
+ * Bereiche stehen in der Seitenleiste als „bald verfügbar“ (ohne Link). Der Kopf zeigt das angemeldete Konto statt „Anmelden“.
  */
 export async function MeinBereichRahmen({
   konto,
@@ -70,6 +77,7 @@ export async function MeinBereichRahmen({
   zwischen = [],
   ohneKanal,
   kopf,
+  marke,
   children,
 }: {
   konto: Konto;
@@ -77,21 +85,21 @@ export async function MeinBereichRahmen({
   titel: string;
   untertitel?: string;
   sprachZiel: Ziel;
-  /** Brotkrumen zwischen „Mein Bereich“ und dieser Seite (tiefere Seiten, z. B. Unterricht › Gruppe). */
+  /** Seiten zwischen „Mein Bereich“ und dieser (z. B. Unterricht › Gruppe): Die letzte ist der Rückweg im Bereichskopf. */
   zwischen?: PfadEintrag[];
   /** Chat-Seite: Kanal, den die Person gerade liest – der Hinweis „Neues“ zählt ihn nicht mit (F-38). */
   ohneKanal?: string;
-  /** Eigene Bühne mit der h1 (`titel`) statt des Seitenkopfs. */
+  /** Eigene Bühne mit der h1 (`titel`) statt des Bereichskopfs. */
   kopf?: ReactNode;
+  /** Zeichen im Bereichskopf statt der Nische, z. B. die Sternmarke eines Kindes. */
+  marke?: ReactNode;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
   const [t, lage] = await Promise.all([getTranslations('meinBereich'), bereichLage(konto)]);
   const eintraege = bereicheFuer(konto.gemeindeRollen, konto.istKind, lage);
-  const pfad: PfadEintrag[] =
-    aktuell === 'start' && !zwischen.length
-      ? [{ label: t('kennung') }]
-      : [{ label: t('kennung'), ziel: '/mein-bereich' }, ...zwischen, { label: titel }];
+  const zurueck = zwischen.findLast((z) => z.ziel);
+  const inLeiste = leistenFaecher(eintraege, aktuell);
   const kontoarten = [
     ...konto.gemeindeRollen.map((r) => t(`kontoart.${r}`)),
     ...(konto.verwaltungsRollen.length ? [t('kontoart.verwaltung')] : []),
@@ -101,10 +109,17 @@ export async function MeinBereichRahmen({
   const zeile = (thema: 'chat' | 'unterricht' | 'ankuendigung') => ({ eins: tn(`${thema}.eins`), mehr: tn.raw(`${thema}.mehr`) as string });
 
   return (
-    <KontoHuelle seite="mein-bereich" sprachZiel={sprachZiel} pfad={pfad} konto={konto}>
-      {kopf ?? <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />}
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-6 px-4 pt-5 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
+    <KontoHuelle seite="mein-bereich" sprachZiel={sprachZiel} konto={konto}>
+      {kopf ?? (
+        <Bereichskopf
+          titel={titel}
+          untertitel={untertitel}
+          zurueck={{ label: zurueck?.label ?? t('kennung'), ziel: zurueck?.ziel ?? '/mein-bereich' }}
+          marke={marke ?? <Kopfnische schluessel={aktuell} />}
+        />
+      )}
+      <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
+        <aside className="max-lg:contents lg:sticky lg:top-6 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">
             <Sternmarke name={konto.anzeigename} className="size-16 text-24" />
             <span className="flex min-w-0 flex-col">
@@ -113,7 +128,7 @@ export async function MeinBereichRahmen({
             </span>
           </div>
           <BereichLeiste label={t('nav.label')}>
-            <ul className="flex gap-2 pb-1 lg:flex-col lg:gap-1 lg:pb-0">
+            <ul>
               {eintraege.map((e) => {
                 const Icon = BEREICH_ICON[e.schluessel];
                 const hier = e.schluessel === aktuell;
@@ -128,28 +143,30 @@ export async function MeinBereichRahmen({
                     </li>
                   );
                 }
+                const kurz = t(`nav.kurz.${e.schluessel}`);
                 return (
-                  <li key={e.schluessel} className="shrink-0 snap-start">
+                  <li key={e.schluessel} className={inLeiste.has(e.schluessel) ? undefined : 'max-lg:hidden'}>
                     <NextLink
                       href={pfadFuer(e.ziel, sprache)}
                       prefetch={false}
                       aria-current={hier ? 'page' : undefined}
-                      className={`flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 font-bold whitespace-nowrap no-underline transition duration-(--dauer-rueckmeldung) ${hier ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100'}`}
+                      className="leistenfach druck"
                     >
-                      <Icon aria-hidden className="size-5 shrink-0" />
-                      {t(`nav.${e.schluessel}`)}
+                      <span aria-hidden className="leistenzeichen max-lg:sternform">
+                        <Icon />
+                      </span>
+                      <span className="max-lg:hidden">{t(`nav.${e.schluessel}`)}</span>
+                      <span className="lg:hidden">{kurz}</span>
                     </NextLink>
                   </li>
                 );
               })}
               {konto.verwaltungsRollen.length ? (
-                <li className="shrink-0 snap-start lg:mt-2 lg:border-t-2 lg:border-tinte lg:pt-2">
-                  <NextLink
-                    href="/verwaltung"
-                    prefetch={false}
-                    className="flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 font-bold whitespace-nowrap text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte max-lg:bg-gruen-100"
-                  >
-                    <ExternalLink aria-hidden className="size-5 shrink-0" />
+                <li className="mt-2 border-t-2 border-tinte pt-2 max-lg:hidden">
+                  <NextLink href="/verwaltung" prefetch={false} className="leistenfach druck">
+                    <span aria-hidden className="leistenzeichen max-lg:sternform">
+                      <ExternalLink />
+                    </span>
                     {t('nav.verwaltung')}
                   </NextLink>
                 </li>
@@ -160,7 +177,7 @@ export async function MeinBereichRahmen({
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} variante="zeile" />
           </div>
         </aside>
-        <div className="flex min-w-0 flex-col gap-10 md:gap-12">
+        <div data-mein-inhalt="" className="flex min-w-0 flex-col gap-10 md:gap-12">
           {children}
           <div className="lg:hidden print:hidden">
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} />

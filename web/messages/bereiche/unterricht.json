@@ -74,7 +74,10 @@
           "offen": "Chat offen ({von}–{bis} Uhr)"
         },
         "lernapp": "Lern-App",
-        "lernappText": "Einheiten zuweisen, Gruppenziel, Stand der Woche."
+        "lernappText": "Einheiten zuweisen, Gruppenziel, Stand der Woche.",
+        "laeuft": "Läuft gerade",
+        "abgemeldet": "Abgemeldet: {namen}",
+        "schliessen": "Schließen"
       },
       "anwesenheit": {
         "titel": "Anwesenheit",
@@ -419,7 +422,10 @@
           "offen": "Sohbet açık ({von}–{bis})"
         },
         "lernapp": "Öğrenme uygulaması",
-        "lernappText": "Ünite ver, grup hedefi, haftanın durumu."
+        "lernappText": "Ünite ver, grup hedefi, haftanın durumu.",
+        "laeuft": "Şu an sürüyor",
+        "abgemeldet": "Gelemeyeceği bildirildi: {namen}",
+        "schliessen": "Kapat"
       },
       "anwesenheit": {
         "titel": "Yoklama",
@@ -764,7 +770,10 @@
           "offen": "Chat open ({von}–{bis})"
         },
         "lernapp": "Learning app",
-        "lernappText": "Assign units, group goal, this week’s progress."
+        "lernappText": "Assign units, group goal, this week’s progress.",
+        "laeuft": "In progress",
+        "abgemeldet": "Excused: {namen}",
+        "schliessen": "Close"
       },
       "anwesenheit": {
         "titel": "Attendance",

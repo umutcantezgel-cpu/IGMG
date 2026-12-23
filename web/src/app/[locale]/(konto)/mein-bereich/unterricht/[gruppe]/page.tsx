@@ -1,33 +1,24 @@
-import {
-  CalendarDays,
-  ClipboardCheck,
-  History,
-  Languages,
-  type LucideIcon,
-  MessagesSquare,
-  ShieldCheck,
-  TrendingUp,
-  UserRound,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, CalendarDays, CalendarX, ClipboardCheck, History, UserRound, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { DatumsMarke, KNOPF_LEISE, KNOPF_SEKUNDAER, Pille, ZurueckLink } from '@/components/mein-bereich/Bausteine';
+import { DatumsMarke, KNOPF_SEKUNDAER, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
-import { Platte } from '@/components/mein-bereich/Platte';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
-import { Fliese } from '@/components/website/ornament/Fliese';
+import { KNOPF_BLATT, Tagesblatt } from '@/components/unterricht/Tagesblatt';
+import { Terminwochen } from '@/components/unterricht/Terminwochen';
+import { Werkzeugwand, type Werkzeug } from '@/components/unterricht/Werkzeugwand';
 import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text, waehle } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText, wochentagKurz, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
+import { fortschrittDerGruppe } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { terminAusfallSetzen } from '@/server/actions/lehrkraft';
 import { gruppeFuerLeitung, type TerminZeile } from '@/server/queries/mein-bereich/unterricht';
@@ -43,9 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /**
- * Lehrkraft › Gruppe (AUFTRAG 3.5): Kopf mit Zeiten und Chat-Stand, Werkzeuge (Fortschritt nur Lehrkraft, Moderation und
- * Kanäle nur mit Funktion `chat`), nächste Termine mit „ausfallen lassen“, letzte Termine, Lernende (Vorname + Initial,
- * S-14) und Leitung. Fremde Gruppe → 404 (kein Unterschied zu „gibt es nicht“).
+ * Lehrkraft › Gruppe (AUFTRAG 3.5): oben das Tagesblatt der laufenden oder nächsten Stunde mit „Anwesenheit erfassen“ und den
+ * Terminen, die noch warten; Werkzeuge (Fortschritt nur Lehrkraft, Moderation und Kanäle nur mit Funktion `chat`), Termine als
+ * Wochenband („Ausfallen lassen“ auf dem Blatt des Tages), letzte Termine, Lernende (Vorname + Initial, S-14) und Leitung.
+ * Fremde Gruppe → 404 (kein Unterschied zu „gibt es nicht“).
  */
 export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-bereich/unterricht/[gruppe]'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
@@ -55,7 +47,9 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
   const k = await verlangeMeinBereich(sprache, ['lehrkraft']);
   const { gruppe: gruppeId } = await params;
   if (!UUID.test(gruppeId)) notFound();
-  const heute = berlinerDatum(new Date());
+  const jetzt = new Date();
+  const heute = berlinerDatum(jetzt);
+  const uhr = uhrzeitBerlin(jetzt);
   const kontext = await ladeGruppenKontext(k.benutzerId);
   const [g, chatAn, lernappAn, t] = await Promise.all([
     gruppeFuerLeitung(gruppeId, kontext, heute),
@@ -64,188 +58,251 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
     getTranslations('unterricht'),
   ]);
   if (!g) notFound();
+  const lehrt = g.rolle === 'lehrkraft';
+  const mosaik = lehrt ? await fortschrittDerGruppe(g.id, g.kursart ?? 'elifbe', kontext) : null;
   const name = text(g.name, sprache);
   const tg = (s: string, w?: Record<string, string | number>) => t(`gruppe.${s}`, w);
+  const tagText = (datum: string) => datumText(datum, sprache, 'tag');
 
-  const werkzeuge: { schluessel: string; Icon: LucideIcon; titel: string; text: string; ziel: Ziel; zusatz?: string }[] = [
-    ...(g.rolle === 'lehrkraft'
+  // Das Blatt: die Stunde von heute bleibt den ganzen Tag hängen (die Anwesenheit kommt oft danach), sonst die nächste
+  const heutige = g.kommende.filter((x) => x.datum === heute && !x.ausgefallen);
+  const stunde =
+    heutige.find((x) => !x.ende || x.ende.slice(0, 5) > uhr) ?? heutige.at(-1) ?? g.kommende.find((x) => x.datum > heute && !x.ausgefallen);
+  const istHeute = stunde?.datum === heute;
+  const laeuft = Boolean(istHeute && stunde?.beginn && stunde.beginn.slice(0, 5) <= uhr && stunde.ende && uhr < stunde.ende.slice(0, 5));
+  const abgemeldet = stunde ? g.lernende.filter((l) => l.fehltAm.includes(stunde.datum)) : [];
+  const wartend = [...heutige.toReversed(), ...g.vergangene].filter((x) => !x.ausgefallen && !x.erfasst && x.id !== stunde?.id);
+  const anwesenheit = (termin: TerminZeile): Ziel => ({
+    pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]',
+    params: { gruppe: g.id, termin: termin.id },
+  });
+
+  const stufenListe = (termin: TerminZeile) =>
+    termin.stufen.map((s) => {
+      const titel = waehle(s.titel, sprache);
+      return { id: s.id, titel: titel.text, lang: titel.rueckfall ? 'de' : undefined };
+    });
+  /** Im Lehrplan-Planer der Verwaltung eingeplant (ADR 0054); nur ansehen */
+  const planung = (termin: TerminZeile) => (
+    <>
+      {termin.stufen.length ? (
+        <div className="flex flex-col gap-1">
+          <span className="text-16 text-tinte-2">{tg('geplant')}</span>
+          <ul className="flex flex-col gap-1">
+            {stufenListe(termin).map((s) => (
+              <li key={s.id} lang={s.lang} className="flex gap-2.5 text-18 leading-snug font-bold text-pretty">
+                <span aria-hidden className="mt-1.5 size-3 shrink-0 bg-salbei sternform" />
+                {s.titel}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {termin.thema ? <p className="text-18 text-pretty text-tinte-2">{tg('thema', { thema: termin.thema })}</p> : null}
+    </>
+  );
+
+  const pfad = { gruppe: g.id };
+  const werkzeuge: Werkzeug[] = [
+    // Lern-App der Gruppe (L7-02): nur mit dem Schalter `lernapp_gruppen`
+    ...(lehrt && lernappAn
       ? [
           {
-            schluessel: 'fortschritt',
-            Icon: TrendingUp,
-            titel: tg('fortschritt'),
-            text: tg('fortschrittText'),
-            ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params: { gruppe: g.id } } as Ziel,
-          },
-          // Lern-App der Gruppe (L7-02): nur mit dem Schalter `lernapp_gruppen`
-          ...(lernappAn
-            ? [
-                {
-                  schluessel: 'lernapp',
-                  Icon: Languages,
-                  titel: tg('lernapp'),
-                  text: tg('lernappText'),
-                  ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params: { gruppe: g.id } } as Ziel,
-                },
-              ]
-            : []),
+            schluessel: 'lernapp',
+            ding: 'tafel',
+            titel: tg('lernapp'),
+            text: tg('lernappText'),
+            ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params: pfad },
+          } satisfies Werkzeug,
         ]
       : []),
     ...(chatAn
-      ? [
-          {
-            schluessel: 'moderation',
-            Icon: ShieldCheck,
-            titel: tg('moderation'),
-            text: tg('moderationText'),
-            ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/moderation', params: { gruppe: g.id } } as Ziel,
-            zusatz: g.offeneMeldungen ? t('gruppen.meldungen', { anzahl: g.offeneMeldungen }) : undefined,
-          },
+      ? ([
           {
             schluessel: 'chatGruppe',
-            Icon: MessagesSquare,
+            ding: 'tee',
             titel: tg('chatGruppe'),
             text: tg('chatGruppeText'),
-            ziel: { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id } } as Ziel,
+            ziel: { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id } },
           },
           {
             schluessel: 'chatEltern',
-            Icon: Users,
+            ding: 'brief',
             titel: tg('chatEltern'),
             text: tg('chatElternText'),
-            ziel: { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id }, query: { kanal: 'eltern' } } as Ziel,
+            ziel: { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id }, query: { kanal: 'eltern' } },
           },
-        ]
+          {
+            schluessel: 'moderation',
+            ding: 'laterne',
+            titel: tg('moderation'),
+            text: tg('moderationText'),
+            ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/moderation', params: pfad },
+            zusatz: g.offeneMeldungen ? t('gruppen.meldungen', { anzahl: g.offeneMeldungen }) : undefined,
+          },
+        ] satisfies Werkzeug[])
       : []),
   ];
 
-  const anwesenheitsLink = (termin: TerminZeile) => (
-    <Link
-      href={{ pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]', params: { gruppe: g.id, termin: termin.id } }}
-      prefetch={false}
-      aria-label={tg('anwesenheitAria', { datum: datumText(termin.datum, sprache, 'tag') })}
-      className={KNOPF_SEKUNDAER}
-    >
-      <ClipboardCheck aria-hidden className="size-5" />
-      {tg('anwesenheit')}
-    </Link>
-  );
-
-  const terminZeile = (termin: TerminZeile, vergangen: boolean) => (
-    <li key={termin.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-4">
-        <DatumsMarke tag={wochentagKurz(termin.datum, sprache)} datum={termin.datum.slice(8, 10)} hervor={termin.datum === heute} />
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-20 leading-tight font-bold">{datumText(termin.datum, sprache, 'tag')}</span>
-          <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2 tabular-nums">
-            {zeitspanne(termin.beginn, termin.ende)}
-            {termin.ausgefallen ? <Pille ton="warnung">{tg('ausgefallen')}</Pille> : null}
-            {termin.datum <= heute ? (
-              termin.erfasst ? (
-                <Pille ton="gruen">{tg('erfasst', { anzahl: termin.erfasst })}</Pille>
-              ) : (
-                <Pille>{tg('nichtErfasst')}</Pille>
-              )
-            ) : null}
-          </span>
-          {/* Im Lehrplan-Planer der Verwaltung eingeplant (ADR 0054); nur ansehen */}
-          {termin.stufen.length ? (
-            <div className="flex flex-wrap items-center gap-2 text-16">
-              <span className="text-tinte-2">{tg('geplant')}</span>
-              <ul className="flex flex-wrap gap-2">
-                {termin.stufen.map((s) => {
-                  const titel = waehle(s.titel, sprache);
-                  return (
-                    <li key={s.id} className="flex min-w-0">
-                      <Pille ton="info" className="text-pretty whitespace-normal">
-                        <span lang={titel.rueckfall ? 'de' : undefined}>{titel.text}</span>
-                      </Pille>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
-          {termin.thema ? <p className="text-16 text-pretty text-tinte-2">{tg('thema', { thema: termin.thema })}</p> : null}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2 sm:justify-end">
-        {termin.datum <= heute ? anwesenheitsLink(termin) : null}
-        {!vergangen ? (
-          <form action={terminAusfallSetzen}>
-            <input type="hidden" name="terminId" value={termin.id} />
-            <input type="hidden" name="ausgefallen" value={termin.ausgefallen ? '0' : '1'} />
-            <button
-              type="submit"
-              aria-label={tg(termin.ausgefallen ? 'findetStattAria' : 'ausfallAria', { datum: datumText(termin.datum, sprache, 'tag') })}
-              className={KNOPF_LEISE}
-            >
-              {tg(termin.ausgefallen ? 'findetStatt' : 'ausfall')}
-            </button>
-          </form>
-        ) : null}
-      </div>
-    </li>
-  );
-
   const zeiten = [wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ');
+  const chatStand = chatAn ? tg(`chatModus.${g.chatModus}`, { von: g.chatVon, bis: g.chatBis }) : null;
 
   return (
     <MeinBereichRahmen
       konto={k}
       aktuell="unterricht"
       titel={name}
-      untertitel={[zeiten, g.ort].filter(Boolean).join(' · ') || undefined}
       sprachZiel={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
       zwischen={[{ label: t('titel'), ziel: '/mein-bereich/unterricht' }]}
+      kopf={
+        <Tagesblatt
+          id="stunde"
+          zurueck={{ label: t('titel'), ziel: '/mein-bereich/unterricht' }}
+          titel={name}
+          untertitel={[zeiten, g.ort].filter(Boolean).join(' · ') || undefined}
+          untertitelImmer
+          neben={
+            g.lernende.length ? (
+              <p className="flex items-baseline gap-5">
+                <span className="zeit text-anzeige-144 leading-[0.8] text-gold">{g.lernende.length}</span>
+                <span className="font-display text-30 leading-none font-bold">{tg('lernendeTitel')}</span>
+              </p>
+            ) : null
+          }
+          blattTitel={laeuft ? tg('laeuft') : t(stunde && !istHeute ? 'heute.naechster' : 'heute.titel')}
+          datum={stunde?.datum ?? heute}
+          sprache={sprache}
+          fuss={
+            wartend.length ? (
+              <div className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <p className="flex items-center gap-2.5 text-18 font-bold">
+                  <span
+                    aria-hidden
+                    className="grid size-8 shrink-0 place-items-center rounded-pill bg-koralle text-16 text-weiss tabular-nums"
+                  >
+                    {wartend.length}
+                  </span>
+                  <span className="sr-only">{wartend.length} </span>
+                  {tg('nichtErfasst')}
+                </p>
+                <ul className="flex flex-wrap gap-2 max-sm:flex-col">
+                  {wartend.map((x, i) => (
+                    <li key={x.id} className="flex">
+                      <Link
+                        href={anwesenheit(x)}
+                        prefetch={false}
+                        aria-label={`${t('heute.anwesenheit')}: ${tagText(x.datum)}`}
+                        className={i === 0 && !istHeute ? KNOPF_BLATT : `${KNOPF_SEKUNDAER} max-sm:w-full`}
+                      >
+                        <ClipboardCheck aria-hidden className="size-5 shrink-0" />
+                        {i === 0 && !istHeute ? t('heute.anwesenheit') : tagText(x.datum)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null
+          }
+        >
+          {stunde ? (
+            <div className="flex flex-col gap-4 max-md:pt-5">
+              <p className="zeit text-36 leading-none md:text-48">{zeitspanne(stunde.beginn, stunde.ende)}</p>
+              {planung(stunde)}
+              {abgemeldet.length ? (
+                <p className="text-18 text-pretty">{tg('abgemeldet', { namen: abgemeldet.map((l) => l.name).join(', ') })}</p>
+              ) : null}
+              {istHeute ? (
+                <>
+                  {stunde.erfasst ? (
+                    <p>
+                      <Pille ton="gruen">{tg('erfasst', { anzahl: stunde.erfasst })}</Pille>
+                    </p>
+                  ) : null}
+                  <Link
+                    href={anwesenheit(stunde)}
+                    prefetch={false}
+                    aria-label={`${t(stunde.erfasst ? 'heute.korrigieren' : 'heute.anwesenheit')}: ${tagText(stunde.datum)}`}
+                    className={stunde.erfasst ? `${KNOPF_SEKUNDAER} min-h-14 sm:self-start` : KNOPF_BLATT}
+                  >
+                    <ClipboardCheck aria-hidden className="size-6 shrink-0" />
+                    {t(stunde.erfasst ? 'heute.korrigieren' : 'heute.anwesenheit')}
+                  </Link>
+                </>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-18 text-pretty text-tinte-2 max-md:pt-5">{tg('termineLeer')}</p>
+          )}
+        </Tagesblatt>
+      }
     >
-      <ZurueckLink ziel="/mein-bereich/unterricht" text={tg('zurueck')} />
-      {/* Kopfwand: die Fliese der Gruppe (dieselbe wie in der Übersicht) und die Zahl der Lernenden */}
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-1.5">
-        <div className="min-h-44 overflow-clip md:min-h-60">
-          <Fliese kennung={g.id} className="size-full object-cover" />
-        </div>
-        <div className="flex flex-col justify-between gap-6 bg-gruen-950 p-5 text-weiss md:p-7">
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="zeit text-ziffer leading-[0.8] text-gold">{g.lernende.length}</span>
-            <span className="font-display text-24 leading-none font-bold">{tg('lernendeTitel')}</span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Pille ton="gruen">{t(`rolle.${g.rolle}`)}</Pille>
-            {chatAn ? (
-              <Pille ton={g.chatModus === 'offen' ? 'info' : 'sand'} className="whitespace-normal">
-                {tg(`chatModus.${g.chatModus}`, { von: g.chatVon, bis: g.chatBis })}
-              </Pille>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      {werkzeuge.length ? (
-        <section aria-labelledby="werkzeuge-titel">
-          <h2 id="werkzeuge-titel" className="sr-only">
-            {tg('werkzeuge')}
-          </h2>
-          <ul className="grid gap-1.5 sm:grid-cols-2">
-            {werkzeuge.map((w, i) => (
-              <Platte
-                key={w.schluessel}
-                nr={i}
-                Icon={w.Icon}
-                titel={w.titel}
-                text={w.text}
-                ziel={w.ziel}
-                zusatz={w.zusatz}
-                breit={i === 0 && werkzeuge.length % 2 === 1}
-              />
-            ))}
-          </ul>
-        </section>
+      {mosaik || werkzeuge.length ? (
+        <Werkzeugwand
+          titel={tg('werkzeuge')}
+          fortschritt={
+            mosaik
+              ? {
+                  titel: tg('fortschritt'),
+                  text: tg('fortschrittText'),
+                  ziel: { pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params: pfad },
+                  mosaik: { stufen: mosaik.stufen.map((s) => s.id), lernende: mosaik.lernende },
+                }
+              : undefined
+          }
+          werkzeuge={werkzeuge}
+        />
       ) : null}
 
       <Abschnitt id="termine" Icon={CalendarDays} titel={tg('termineTitel')}>
         {g.kommende.length ? (
-          <ul className="flex flex-col divide-y-2 divide-tinte">{g.kommende.map((x) => terminZeile(x, false))}</ul>
+          <Terminwochen
+            heute={heute}
+            sprache={sprache}
+            texte={{ ausgefallen: tg('ausgefallen'), schliessen: tg('schliessen') }}
+            termine={g.kommende.map((x) => ({
+              id: x.id,
+              datum: x.datum,
+              beginn: x.beginn?.slice(0, 5) ?? null,
+              zeit: zeitspanne(x.beginn, x.ende),
+              ausgefallen: x.ausgefallen,
+              geplant: stufenListe(x),
+              blatt: (
+                <>
+                  {x.ausgefallen ? (
+                    <p>
+                      <Pille ton="warnung">{tg('ausgefallen')}</Pille>
+                    </p>
+                  ) : null}
+                  {planung(x)}
+                  <div className="mt-2 flex flex-col gap-2">
+                    {x.datum === heute ? (
+                      <Link
+                        href={anwesenheit(x)}
+                        prefetch={false}
+                        aria-label={tg('anwesenheitAria', { datum: tagText(x.datum) })}
+                        className={KNOPF_SEKUNDAER}
+                      >
+                        <ClipboardCheck aria-hidden className="size-5" />
+                        {tg('anwesenheit')}
+                      </Link>
+                    ) : null}
+                    <form action={terminAusfallSetzen} className="flex">
+                      <input type="hidden" name="terminId" value={x.id} />
+                      <input type="hidden" name="ausgefallen" value={x.ausgefallen ? '0' : '1'} />
+                      <button
+                        type="submit"
+                        aria-label={tg(x.ausgefallen ? 'findetStattAria' : 'ausfallAria', { datum: tagText(x.datum) })}
+                        className={`${KNOPF_SEKUNDAER} flex-1`}
+                      >
+                        {x.ausgefallen ? <CalendarDays aria-hidden className="size-5" /> : <CalendarX aria-hidden className="size-5" />}
+                        {tg(x.ausgefallen ? 'findetStatt' : 'ausfall')}
+                      </button>
+                    </form>
+                  </div>
+                </>
+              ),
+            }))}
+          />
         ) : (
           <p className="text-tinte-2">{tg('termineLeer')}</p>
         )}
@@ -253,7 +310,48 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
 
       {g.vergangene.length ? (
         <Abschnitt id="vergangen" Icon={History} titel={tg('vergangeneTitel')}>
-          <ul className="flex flex-col divide-y-2 divide-tinte">{g.vergangene.map((x) => terminZeile(x, true))}</ul>
+          <ul className="flex flex-col divide-y-2 divide-tinte border-b-2 border-tinte">
+            {g.vergangene.map((x) => (
+              <li key={x.id} className="group relative flex items-center gap-4 py-3">
+                <DatumsMarke tag={wochentagKurz(x.datum, sprache)} datum={x.datum.slice(8, 10)} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Link
+                    href={anwesenheit(x)}
+                    prefetch={false}
+                    aria-label={tg('anwesenheitAria', { datum: tagText(x.datum) })}
+                    className="text-20 leading-tight font-bold text-tinte no-underline after:absolute after:inset-0 hover:text-tinte hover:underline"
+                  >
+                    {tagText(x.datum)}
+                  </Link>
+                  <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2 tabular-nums">
+                    {zeitspanne(x.beginn, x.ende)}
+                    {x.ausgefallen ? <Pille ton="warnung">{tg('ausgefallen')}</Pille> : null}
+                    {x.erfasst ? (
+                      <Pille ton="gruen">{tg('erfasst', { anzahl: x.erfasst })}</Pille>
+                    ) : x.ausgefallen ? null : (
+                      <Pille>{tg('nichtErfasst')}</Pille>
+                    )}
+                  </span>
+                  {x.thema || x.stufen.length ? (
+                    <span className="text-16 text-pretty text-tinte-2">
+                      {x.thema ? tg('thema', { thema: x.thema }) : null}
+                      {x.thema && x.stufen.length ? ' · ' : null}
+                      {stufenListe(x).map((s, i) => (
+                        <span key={s.id} lang={s.lang}>
+                          {i ? ', ' : ''}
+                          {s.titel}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1"
+                />
+              </li>
+            ))}
+          </ul>
         </Abschnitt>
       ) : null}
 
@@ -261,12 +359,12 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         <div className="min-w-0 xl:col-span-3">
           <Abschnitt id="lernende" Icon={UserRound} titel={tg('lernendeTitel')}>
             {g.lernende.length ? (
-              <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-8">
                 {g.lernende.map((l) => (
-                  <li key={l.id} className="flex items-center gap-4">
+                  <li key={l.id} className="flex min-w-0 items-center gap-2.5 sm:gap-4">
                     <Sternmarke name={l.name} />
                     <span className="flex min-w-0 flex-col">
-                      <span className="text-20 font-bold">{l.name}</span>
+                      <span className="text-18 leading-tight font-bold sm:text-20">{l.name}</span>
                       {l.fehltAm.length ? (
                         <span className="text-16 text-tinte-2">
                           {tg('fehltAm', { daten: l.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
@@ -292,6 +390,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                 </li>
               ))}
             </ul>
+            {chatStand ? <p className="mt-5 border-t border-linie pt-4 text-18 text-tinte-2">{chatStand}</p> : null}
           </Abschnitt>
         </div>
       </div>

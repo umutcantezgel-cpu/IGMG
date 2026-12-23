@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown, KeyRound } from 'lucide-react';
 import { Fragment, useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 import { passwortVorschlag } from '@/lib/lernen/ansicht';
@@ -30,6 +31,8 @@ export type KinderzugangTexte = {
   passwortZeile: string;
   passwortLeer: string;
   drucken: string;
+  /** Zeile, hinter der Karte und Passwortformular liegen */
+  karteUndPasswort: string;
 };
 
 type Ergebnis = ZugangZustand & { passwort?: string };
@@ -108,7 +111,8 @@ function PasswortFeld({ id, label, hilfe, knopf }: { id: string; label: string; 
 /**
  * Kinderzugang (ADR 0026): anlegen (Benutzername + Passwort) bzw. Passwort neu setzen, dazu die druckbare Zugangskarte
  * mit Benutzername und Anmeldeadresse. Das Passwort erscheint nur einmal direkt nach dem Setzen (es stammt aus dem
- * Formular, der Server schickt es nie zurück); nach dem Neuladen steht dort wieder der Hinweis.
+ * Formular, der Server schickt es nie zurück); nach dem Neuladen steht dort wieder der Hinweis. Ein bestehender Zugang ist eine
+ * Zeile mit dem Benutzernamen; Karte und neues Passwort klappen auf, nach dem Anlegen oder Setzen stehen sie offen.
  */
 export function Kinderzugang({
   lernendeId,
@@ -192,78 +196,95 @@ export function Kinderzugang({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {ergebnis.ok ? (
         <p role="status" className="border-l-6 border-gruen-700 bg-gruen-100 px-5 py-4 text-18 font-bold print:hidden">
           {ergebnis.ok === 'angelegt' ? texte.angelegt : texte.gesetzt}
         </p>
       ) : null}
-      <div
-        ref={karte}
-        tabIndex={-1}
-        id="zugangskarte"
-        aria-labelledby="zugangskarte-titel"
-        role="group"
-        className="grid max-w-(--container-inhalt) border-2 border-tinte bg-weiss outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
-      >
-        <div aria-hidden className="overflow-clip bg-zypresse max-md:h-40 md:min-h-full [&>svg]:size-full">
-          {bild}
-        </div>
-        <div className="flex min-w-0 flex-col gap-5 p-5 md:p-8">
-          <div className="flex flex-col">
-            <p id="zugangskarte-titel" className="font-display text-30 leading-tight font-bold md:text-36">
-              {texte.karteKopf}
-            </p>
-            <p className="text-18">{texte.karteFuer.replace('{name}', kindName)}</p>
-          </div>
-          <dl className="grid gap-x-6 border-y-2 border-tinte py-4 sm:grid-cols-3 sm:gap-y-3">
-            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.anmeldung}</dt>
-            <dd className="text-18 font-bold wrap-break-word sm:col-span-2">{adresseZeile(adresse)}</dd>
-            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.benutzername}</dt>
-            <dd className="font-mono text-24 font-bold sm:col-span-2">{name}</dd>
-            <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.passwortZeile}</dt>
-            <dd
-              className={klassen('font-mono sm:col-span-2', ergebnis.passwort ? 'text-24 font-bold tracking-wide' : 'text-16 text-tinte-2')}
-            >
-              {ergebnis.passwort ?? texte.passwortLeer}
-            </dd>
-          </dl>
-          <p className="text-16 text-tinte-2 print:hidden">{ergebnis.passwort ? texte.karteEinmal : texte.karteOhnePasswort}</p>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss print:hidden')}
+      <details open={Boolean(ergebnis.ok)} className="klappblatt border-y-2 border-tinte">
+        <summary className="klappzeile">
+          <span aria-hidden className="grid size-10 place-items-center bg-gold text-tinte sternform">
+            <KeyRound className="size-5" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="font-mono text-18 font-bold wrap-break-word">{name}</span>
+            <span className="text-16 leading-snug text-tinte-2">{texte.karteUndPasswort}</span>
+          </span>
+          <ChevronDown aria-hidden className="klapppfeil" />
+        </summary>
+        <div className="flex flex-col gap-6 pt-2 pb-6">
+          <div
+            ref={karte}
+            tabIndex={-1}
+            id="zugangskarte"
+            aria-labelledby="zugangskarte-titel"
+            role="group"
+            className="grid max-w-(--container-inhalt) border-2 border-tinte bg-weiss outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
           >
-            {texte.drucken}
-          </button>
-        </div>
-      </div>
-      {gesperrt ? (
-        <p className="text-16 font-bold text-warnung print:hidden">{texte.gesperrt}</p>
-      ) : (
-        <form action={setzen} className="flex flex-col gap-4 pt-2 print:hidden">
-          <input type="hidden" name="lernendeId" value={lernendeId} />
-          <div className="flex flex-col gap-1">
-            <h3 className="text-24 font-bold">{texte.zuruecksetzenTitel}</h3>
-            <p className="text-16 text-tinte-2">{texte.zuruecksetzenText}</p>
+            <div aria-hidden className="overflow-clip bg-zypresse max-md:h-24 md:min-h-full [&>svg]:size-full">
+              {bild}
+            </div>
+            <div className="flex min-w-0 flex-col gap-5 p-5 md:p-8">
+              <div className="flex flex-col">
+                <p id="zugangskarte-titel" className="font-display text-30 leading-tight font-bold md:text-36">
+                  {texte.karteKopf}
+                </p>
+                <p className="text-18">{texte.karteFuer.replace('{name}', kindName)}</p>
+              </div>
+              <dl className="grid gap-x-6 border-y-2 border-tinte py-4 sm:grid-cols-3 sm:gap-y-3">
+                <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.anmeldung}</dt>
+                <dd className="text-18 font-bold wrap-break-word sm:col-span-2">{adresseZeile(adresse)}</dd>
+                <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.benutzername}</dt>
+                <dd className="font-mono text-24 font-bold sm:col-span-2">{name}</dd>
+                <dt className="text-16 text-tinte-2 max-sm:not-first:mt-3">{texte.passwortZeile}</dt>
+                <dd
+                  className={klassen(
+                    'font-mono sm:col-span-2',
+                    ergebnis.passwort ? 'text-24 font-bold tracking-wide' : 'text-16 text-tinte-2',
+                  )}
+                >
+                  {ergebnis.passwort ?? texte.passwortLeer}
+                </dd>
+              </dl>
+              <p className="text-16 text-tinte-2 print:hidden">{ergebnis.passwort ? texte.karteEinmal : texte.karteOhnePasswort}</p>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss print:hidden')}
+              >
+                {texte.drucken}
+              </button>
+            </div>
           </div>
-          {fehler(neu)}
-          <PasswortFeld
-            key={neu.zeit ?? 0}
-            id="kind-passwort-neu"
-            label={texte.neuesPasswort}
-            hilfe={texte.passwortHilfe}
-            knopf={texte.vorschlag}
-          />
-          <button
-            type="submit"
-            disabled={setzt}
-            className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss')}
-          >
-            {texte.zuruecksetzen}
-          </button>
-        </form>
-      )}
+          {gesperrt ? (
+            <p className="text-16 font-bold text-warnung print:hidden">{texte.gesperrt}</p>
+          ) : (
+            <form action={setzen} className="flex flex-col gap-4 pt-2 print:hidden">
+              <input type="hidden" name="lernendeId" value={lernendeId} />
+              <div className="flex flex-col gap-1">
+                <h3 className="text-24 font-bold">{texte.zuruecksetzenTitel}</h3>
+                <p className="text-16 text-tinte-2">{texte.zuruecksetzenText}</p>
+              </div>
+              {fehler(neu)}
+              <PasswortFeld
+                key={neu.zeit ?? 0}
+                id="kind-passwort-neu"
+                label={texte.neuesPasswort}
+                hilfe={texte.passwortHilfe}
+                knopf={texte.vorschlag}
+              />
+              <button
+                type="submit"
+                disabled={setzt}
+                className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss')}
+              >
+                {texte.zuruecksetzen}
+              </button>
+            </form>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

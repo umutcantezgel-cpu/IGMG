@@ -1,13 +1,11 @@
-import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LeereFliesen } from '@/components/website/LeereWand';
 import { Zustandsgrafik, type Zustand } from '@/components/website/Zustandsgrafik';
-import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 /**
- * Kleine Bausteine der Lernplattform-Seiten in „Mein Bereich“ (Lehrkraft, Eltern, Schüler): Zurück-Link, Leerzustand mit
+ * Kleine Bausteine der Lernplattform-Seiten in „Mein Bereich“ (Lehrkraft, Eltern, Schüler): Leerzustand mit
  * Achtstern-Zustandsgrafik, Pillen und die Klassen der Knöpfe (≥ 48 px, Druck-Rückmeldung B-01, reduziert ohne).
  */
 export const KNOPF_PRIMAER =
@@ -18,17 +16,12 @@ export const KNOPF_LEISE =
   'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-gruen-800 druck';
 export const FELD = 'min-h-12 w-full rounded-md border-2 border-rand bg-weiss px-3 text-18';
 
-export function ZurueckLink({ ziel, text }: { ziel: Ziel; text: string }) {
-  return (
-    <Link
-      href={ziel}
-      prefetch={false}
-      className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline-offset-4 hover:underline print:hidden"
-    >
-      <ArrowLeft aria-hidden className="size-5" />
-      {text}
-    </Link>
-  );
+/**
+ * Rückweg im Inhalt – leer, seit der Bereichskopf ihn auf jeder Seite trägt (`MeinBereichRahmen`, letzter Eintrag in `zwischen`):
+ * „Zurück“ steht nur einmal. Neue Seiten brauchen ihn nicht.
+ */
+export function ZurueckLink(_: { ziel: Ziel; text: string }): null {
+  return null;
 }
 
 /** Ruhiger Leerzustand (K-008): ungebrannte Fliesen (wie `LeereWand` der Website) und Text; ohne Rahmen, wenn er in einem Abschnitt steht. */

@@ -5,19 +5,26 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
-import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
+import { terminbuendel } from '@/components/mein-bereich/buendel';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Sternreihe } from '@/components/mein-bereich/Sternreihe';
+import { Teppichstreifen } from '@/components/mein-bereich/Teppichstreifen';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
-import { datumText, zeitspanne } from '@/lib/lernen/ansicht';
+import { vornameAus } from '@/lib/konto/regeln';
+import { datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
+import { lernendenUebersicht } from '@/lib/lernen/dienst';
 import { familienBestenlisteAn, hatBestaetigtesKind } from '@/lib/lernapp/gruppe/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { lernappFamilienBestenlisteSetzen } from '@/server/actions/lernapp-gruppe';
+import { lernwegVon } from '@/server/queries/mein-bereich/gruppe';
 import { kinderDerEltern } from '@/server/queries/mein-bereich/kinder';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
@@ -29,8 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Eltern › Meine Kinder (AUFTRAG 3.5): je Kind eine Karte mit Gruppe, nächstem Termin, gemeldeten Fehltagen und dem
- * Stand des eigenen Zugangs. Nur eigene Kinder (Eltern-Kind-Bezug, ADR 0026). Funktion `lernplattform` aus → 404.
+ * Eltern › Meine Kinder (AUFTRAG 3.5): oben die nächsten Termine (gleiche gebündelt), darunter je Kind ein Blatt mit Gruppe,
+ * gemeldeten Fehltagen, Fortschritt als Teppichstreifen und den letzten Terminen als Sternreihe. Nur eigene Kinder (Eltern-Kind-Bezug, ADR 0026). Funktion `lernplattform` aus → 404.
  * Mit `lernapp_rangliste` und bestätigtem, sorgeberechtigtem Bezug zusätzlich der Schalter „Bestenliste der Familie“ in der
  * Lern-App (L7-02, ADR 0043 Nr. 8): Er gilt nur für Familienmitglieder ab 16 mit eigener Zustimmung; Kinder unter 16
  * erscheinen nie (Sperre im Code).
@@ -42,9 +49,11 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
   const sprache = (await getLocale()) as Locale;
   const k = await verlangeMeinBereich(sprache, ['eltern']);
   const heute = berlinerDatum(new Date());
-  const [kinder, t, rangliste, sp] = await Promise.all([
-    kinderDerEltern(await ladeGruppenKontext(k.benutzerId), heute),
+  const kontext = await ladeGruppenKontext(k.benutzerId);
+  const [kinder, t, tu, rangliste, sp] = await Promise.all([
+    kinderDerEltern(kontext, heute),
     getTranslations('kinder'),
+    getTranslations('unterricht.fortschritt'),
     funktionAn('lernapp_rangliste'),
     searchParams,
   ]);
@@ -54,71 +63,148 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
     : [false, false];
   const familieOk = sp.familie === 'an' || sp.familie === 'aus' ? sp.familie : null;
 
+  // Fortschritt und letzte Termine je Kind; beide Abfragen prüfen den Eltern-Kind-Bezug selbst
+  const blaetter = await Promise.all(
+    kinder.map(async (kind) => {
+      const [weg, uebersicht] = await Promise.all([lernwegVon(kind.id, kontext), lernendenUebersicht(kind.id, kontext)]);
+      return {
+        kind,
+        weg: uebersicht.fortschritt.length ? weg : null,
+        sterne: uebersicht.anwesenheit
+          .slice(0, 6)
+          .reverse()
+          .map((a, i) => ({
+            schluessel: `${a.datum}-${i}`,
+            datum: datumText(a.datum, sprache),
+            status: a.status,
+            statusText: t(`detail.status.${a.status}`),
+          })),
+      };
+    }),
+  );
+  const buendel = terminbuendel(kinder, (n) => text(n, sprache));
+  const teil = (datum: string, art: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(localeFuer(sprache), { ...art, timeZone: 'UTC' }).format(new Date(`${datum}T12:00:00Z`));
+
   return (
     <MeinBereichRahmen konto={k} aktuell="kinder" titel={t('titel')} untertitel={t('untertitel')} sprachZiel="/mein-bereich/kinder">
       {kinder.length ? (
-        <ul className="border-b-2 border-tinte">
-          {kinder.map((kind) => (
-            <li key={kind.id}>
-              <article aria-labelledby={`kind-${kind.id}`}>
-                <FliesenZeile kennung={kind.id}>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <h2 id={`kind-${kind.id}`} className="text-display-2 leading-none font-bold">
+        <div className="flex flex-col gap-8 md:gap-12">
+          {/* Was als Nächstes ansteht: gleiche Termine in einer Zeile, darunter die Kinder, für die sie gelten */}
+          <section aria-labelledby="termine-titel" className="-mx-4 -mt-6 bg-gruen-950 px-4 pt-5 pb-6 text-weiss md:mx-0 md:mt-0 md:p-8">
+            <h2 id="termine-titel" className="text-18 font-bold text-minze">
+              {t('karte.naechster')}
+            </h2>
+            {buendel.length ? (
+              <ul className="mt-3 flex flex-col divide-y-2 divide-gruen-700">
+                {buendel.map((b) => (
+                  <li key={b.schluessel} className="flex flex-wrap items-center gap-x-10 gap-y-4 py-5 first:pt-0 last:pb-0">
+                    <p className="flex items-center gap-4 md:gap-6">
+                      <span className="sr-only">{datumText(b.termin.datum, sprache, 'tag')}</span>
+                      <span aria-hidden className="zeit text-anzeige-64 leading-none text-gold md:text-anzeige-96">
+                        {Number(b.termin.datum.slice(8))}
+                      </span>
+                      <span aria-hidden className="flex flex-col font-display text-20 leading-tight font-bold md:text-24">
+                        <span>{teil(b.termin.datum, { weekday: 'long' })}</span>
+                        <span>{teil(b.termin.datum, { month: 'long' })}</span>
+                      </span>
+                    </p>
+                    <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
+                      {b.termin.beginn ? (
+                        <p className="zeit text-24 leading-none whitespace-nowrap md:text-30">
+                          {zeitspanne(b.termin.beginn, b.termin.ende)}
+                        </p>
+                      ) : null}
+                      <p className="text-18 leading-snug text-pretty">{text(b.termin.gruppe, sprache)}</p>
+                    </div>
+                    <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                      {b.kinder.map((kind) => (
+                        <li key={kind.id} className="flex items-center gap-2 text-18 font-bold">
+                          <Sternmarke name={kind.name} className="size-10 text-18" />
+                          {vornameAus(kind.name)}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-20">{t('karte.keinTermin')}</p>
+            )}
+          </section>
+
+          <ul className="flex flex-col gap-6 md:gap-8">
+            {blaetter.map(({ kind, weg, sterne }) => (
+              <li key={kind.id}>
+                <article aria-labelledby={`kind-${kind.id}`} className="kinderblatt group">
+                  {/* Dieselbe Fliese und derselbe Stern wie auf dem Blatt des Kindes */}
+                  <div aria-hidden className="kinderblatt-bild">
+                    <Fliese
+                      kennung={kind.id}
+                      ausschnitt={200}
+                      className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110"
+                    />
+                    <span className="relative grid size-22 place-items-center bg-weiss sternform md:size-38">
+                      <Sternmarke name={kind.name} className="size-19 text-36 md:size-34 md:text-anzeige-64" />
+                    </span>
+                  </div>
+                  <div className="kinderblatt-name">
+                    <h2 id={`kind-${kind.id}`} className="text-30 leading-tight font-bold hyphens-auto md:text-display-2">
                       {kind.name}
                     </h2>
-                    {kind.status !== 'aktiv' ? <Pille ton="warnung">{t(`karte.status.${kind.status}`)}</Pille> : null}
+                    <p className="text-16 leading-snug text-pretty text-tinte-2 md:text-18">
+                      {kind.gruppen.length ? kind.gruppen.map((g) => text(g.name, sprache)).join(', ') : t('karte.keineGruppe')}
+                    </p>
+                    {kind.status !== 'aktiv' ? (
+                      <Pille ton="warnung" className="self-start">
+                        {t(`karte.status.${kind.status}`)}
+                      </Pille>
+                    ) : null}
                   </div>
-                  <dl className="grid gap-x-8 gap-y-4 text-20 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1">
-                      <dt className="text-16 font-bold text-tinte-2">{t('karte.naechster')}</dt>
-                      <dd className="leading-tight font-bold">
-                        {kind.naechster ? (
-                          <>
-                            {datumText(kind.naechster.datum, sprache, 'tag')}
-                            {kind.naechster.beginn ? (
-                              <span className="block zeit text-30 leading-tight whitespace-nowrap lg:max-xl:text-24">
-                                {zeitspanne(kind.naechster.beginn, kind.naechster.ende)}
-                              </span>
-                            ) : null}
-                          </>
-                        ) : (
-                          <span className="font-normal">{t('karte.keinTermin')}</span>
-                        )}
-                      </dd>
+                  <div className="kinderblatt-stand">
+                    {kind.fehltAm.length ? (
+                      <Pille ton="info" className="self-start whitespace-normal">
+                        {t('karte.fehltAm', { daten: kind.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
+                      </Pille>
+                    ) : null}
+                    <div className="grid gap-x-10 gap-y-5 xl:grid-cols-2">
+                      {weg ? (
+                        <div className="flex flex-col gap-2">
+                          <p className="text-18 leading-snug font-bold">
+                            {t('detail.fortschrittStand', {
+                              kursart: tu(`kursart.${weg.kursart}`),
+                              aktuell: weg.aktuell + 1,
+                              gesamt: weg.stationen.length,
+                            })}
+                          </p>
+                          <Teppichstreifen gesamt={weg.stationen.length} fertig={weg.geschafft ? weg.stationen.length : weg.aktuell} />
+                        </div>
+                      ) : null}
+                      {sterne.length ? (
+                        <div className="flex flex-col gap-2">
+                          <p className="text-18 leading-snug font-bold">{t('detail.anwesenheitTitel')}</p>
+                          <Sternreihe sterne={sterne} label={t('detail.anwesenheitReihe')} />
+                        </div>
+                      ) : null}
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <dt className="text-16 font-bold text-tinte-2">{t('karte.gruppe')}</dt>
-                      <dd className="leading-tight">
-                        {kind.gruppen.length ? kind.gruppen.map((g) => text(g.name, sprache)).join(', ') : t('karte.keineGruppe')}
-                      </dd>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <dt className="text-16 font-bold text-tinte-2">{t('karte.zugang')}</dt>
-                      <dd className="leading-tight">{t(kind.zugang ? 'karte.zugangJa' : 'karte.zugangNein')}</dd>
-                    </div>
-                  </dl>
-                  {kind.fehltAm.length ? (
-                    <Pille ton="info" className="self-start whitespace-normal">
-                      {t('karte.fehltAm', { daten: kind.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
-                    </Pille>
-                  ) : null}
-                  <Link
-                    href={{ pathname: '/mein-bereich/kinder/[id]', params: { id: kind.id } }}
-                    prefetch={false}
-                    aria-label={t('karte.oeffnenAria', { name: kind.name })}
-                    className="mt-1 inline-flex min-h-12 druck items-center gap-3 self-start rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 after:absolute after:inset-0 hover:text-weiss"
-                  >
-                    {t('karte.oeffnen')}
-                    <ArrowRight
-                      aria-hidden
-                      className="size-5 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                    />
-                  </Link>
-                </FliesenZeile>
-              </article>
-            </li>
-          ))}
-        </ul>
+                    <Link
+                      href={{ pathname: '/mein-bereich/kinder/[id]', params: { id: kind.id } }}
+                      prefetch={false}
+                      aria-label={t('karte.oeffnenAria', { name: kind.name })}
+                      className="inline-flex min-h-12 druck items-center justify-center gap-3 rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 after:absolute after:inset-0 hover:text-weiss md:self-start"
+                    >
+                      {t('karte.oeffnen')}
+                      <ArrowRight
+                        aria-hidden
+                        className="size-5 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                      />
+                    </Link>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <LeerHinweis titel={t('leer.titel')} text={t('leer.text')} rahmen />
       )}

@@ -50,12 +50,12 @@ export function Wochenband({
             {voll ? (
               <ul className="flex min-w-0 flex-col gap-3">
                 {tag.termine.map((x) => (
-                  <li key={x.id} className="flex flex-col gap-0.5">
+                  <li key={x.id} className="relative flex min-h-12 flex-col gap-0.5">
                     {x.zeit ? <span className="zeit text-20">{x.zeit}</span> : null}
                     <Link
                       href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: x.gruppeId } }}
                       prefetch={false}
-                      className="inline-block py-1 leading-snug font-bold wrap-break-word text-current underline decoration-current/50 decoration-2 underline-offset-4 outline-current hover:text-current hover:decoration-current"
+                      className="inline-block py-1 leading-snug font-bold wrap-break-word text-current underline decoration-current/50 decoration-2 underline-offset-4 outline-current after:absolute after:inset-0 hover:text-current hover:decoration-current"
                     >
                       <span className="sr-only">{datumText(tag.datum, sprache, 'tag')}: </span>
                       {x.gruppe}

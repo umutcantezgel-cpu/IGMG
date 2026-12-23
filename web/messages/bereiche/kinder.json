@@ -14,12 +14,8 @@
       "karte": {
         "naechster": "Nächster Termin",
         "keinTermin": "Kein Termin geplant",
-        "gruppe": "Gruppe",
         "keineGruppe": "Noch keiner Gruppe zugeordnet",
         "fehltAm": "Abgemeldet für {daten}",
-        "zugang": "Eigener Zugang",
-        "zugangJa": "eingerichtet",
-        "zugangNein": "noch nicht eingerichtet",
         "oeffnen": "Ansehen",
         "oeffnenAria": "Ansehen: {name}",
         "status": {
@@ -168,7 +164,8 @@
           "anmeldung": "Hier anmelden",
           "passwortZeile": "Passwort",
           "passwortLeer": "(auf der Karte notieren)",
-          "drucken": "Zugangskarte drucken"
+          "drucken": "Zugangskarte drucken",
+          "karteUndPasswort": "Zugangskarte und Passwort"
         },
         "chatTitel": "Elternkanal",
         "chatText": "Im Elternkanal schreiben Sie mit den Lehrkräften und den anderen Eltern der Gruppe.",
@@ -182,16 +179,6 @@
           "nurKind": "Darüber entscheidet Ihr Kind jetzt selbst."
         },
         "wortlaut": "Wortlaut der Einwilligung",
-        "sprung": {
-          "label": "Auf dieser Seite",
-          "termin": "Nächster Termin",
-          "fehlen": "Kind fehlt",
-          "anwesenheit": "Anwesenheit",
-          "fortschritt": "Fortschritt",
-          "einwilligungen": "Einwilligungen",
-          "zugang": "Zugang",
-          "kanal": "Elternkanal"
-        },
         "fortschrittJetzt": "Aktuelle Stufe",
         "wortlautUndWiderruf": "Wortlaut und Widerruf",
         "lernapp": {
@@ -206,7 +193,13 @@
           "keinKonto": "Ihr Kind hat noch keinen eigenen Zugang. Die Lern-App funktioniert auch ohne Konto; der Lernstand bleibt dann auf dem Gerät.",
           "einwilligung": "Die Lernwoche erscheint hier, sobald Ihre Einwilligung „Lern-App“ gilt und die App Ihres Kindes mit seinem Zugang abgleicht.",
           "selbst": "Ihr Kind ist 16 Jahre alt und entscheidet nun selbst über seine Lerndaten."
-        }
+        },
+        "fehltAmTag": "{name} fehlt am {tag}",
+        "fehltWeiter": "Weiteren Termin abmelden",
+        "anwesenheitReihe": "Letzte Termine, der neueste zuletzt",
+        "einwilligungenOffen": "Noch offen",
+        "einwilligungenErteilt": "Erteilt",
+        "einwilligungLesen": "Ganzen Text lesen und einwilligen"
       },
       "familie": {
         "titel": "Bestenliste der Familie in der Lern-App",
@@ -308,12 +301,8 @@
       "karte": {
         "naechster": "Sıradaki ders",
         "keinTermin": "Planlanmış ders yok",
-        "gruppe": "Grup",
         "keineGruppe": "Henüz bir gruba atanmadı",
         "fehltAm": "Gelemeyeceği bildirildi: {daten}",
-        "zugang": "Kendi erişimi",
-        "zugangJa": "kurulu",
-        "zugangNein": "henüz kurulmadı",
         "oeffnen": "Görüntüle",
         "oeffnenAria": "Görüntüle: {name}",
         "status": {
@@ -462,7 +451,8 @@
           "anmeldung": "Giriş adresi",
           "passwortZeile": "Şifre",
           "passwortLeer": "(karta not edin)",
-          "drucken": "Erişim kartını yazdır"
+          "drucken": "Erişim kartını yazdır",
+          "karteUndPasswort": "Erişim kartı ve şifre"
         },
         "chatTitel": "Veli kanalı",
         "chatText": "Veli kanalında grubun öğretmenleri ve diğer velilerle yazışırsınız.",
@@ -476,16 +466,6 @@
           "nurKind": "Buna artık çocuğunuz kendisi karar veriyor."
         },
         "wortlaut": "Onay metni",
-        "sprung": {
-          "label": "Bu sayfada",
-          "termin": "Sıradaki ders",
-          "fehlen": "Devamsızlık bildir",
-          "anwesenheit": "Devam durumu",
-          "fortschritt": "İlerleme",
-          "einwilligungen": "Onaylar",
-          "zugang": "Erişim",
-          "kanal": "Veli kanalı"
-        },
         "fortschrittJetzt": "Şu anki seviye",
         "wortlautUndWiderruf": "Onay metni ve geri alma",
         "lernapp": {
@@ -500,7 +480,13 @@
           "keinKonto": "Çocuğunuzun henüz kendi erişimi yok. Öğrenme uygulaması hesapsız da çalışır; öğrenme durumu o zaman cihazda kalır.",
           "einwilligung": "“Öğrenme uygulaması” onayınız geçerli olduğunda ve çocuğunuzun uygulaması kendi erişimiyle eşitlendiğinde öğrenme haftası burada görünür.",
           "selbst": "Çocuğunuz 16 yaşında ve artık öğrenme verilerine kendisi karar veriyor."
-        }
+        },
+        "fehltAmTag": "{name} {tag} günü gelemiyor",
+        "fehltWeiter": "Başka bir ders için bildir",
+        "anwesenheitReihe": "Son dersler, en yenisi sonda",
+        "einwilligungenOffen": "Henüz verilmedi",
+        "einwilligungenErteilt": "Verildi",
+        "einwilligungLesen": "Metnin tamamını oku ve onay ver"
       },
       "familie": {
         "titel": "Öğrenme uygulamasında ailenin başarı listesi",
@@ -602,12 +588,8 @@
       "karte": {
         "naechster": "Next lesson",
         "keinTermin": "No lesson planned",
-        "gruppe": "Group",
         "keineGruppe": "Not assigned to a group yet",
         "fehltAm": "Excused for {daten}",
-        "zugang": "Own access",
-        "zugangJa": "set up",
-        "zugangNein": "not set up yet",
         "oeffnen": "View",
         "oeffnenAria": "View: {name}",
         "status": {
@@ -756,7 +738,8 @@
           "anmeldung": "Sign in at",
           "passwortZeile": "Password",
           "passwortLeer": "(write it on the card)",
-          "drucken": "Print access card"
+          "drucken": "Print access card",
+          "karteUndPasswort": "Access card and password"
         },
         "chatTitel": "Parents’ channel",
         "chatText": "In the parents’ channel you write with the teachers and the other parents of the group.",
@@ -770,16 +753,6 @@
           "nurKind": "Your child now decides this themselves."
         },
         "wortlaut": "Wording of the consent",
-        "sprung": {
-          "label": "On this page",
-          "termin": "Next lesson",
-          "fehlen": "Child absent",
-          "anwesenheit": "Attendance",
-          "fortschritt": "Progress",
-          "einwilligungen": "Consents",
-          "zugang": "Access",
-          "kanal": "Parents’ channel"
-        },
         "fortschrittJetzt": "Current level",
         "wortlautUndWiderruf": "Wording and withdrawal",
         "lernapp": {
@@ -794,7 +767,13 @@
           "keinKonto": "Your child does not have their own access yet. The learning app also works without an account; progress then stays on the device.",
           "einwilligung": "The learning week appears here once your “Learning app” consent applies and your child’s app syncs with their access.",
           "selbst": "Your child is 16 and now decides about their learning data themselves."
-        }
+        },
+        "fehltAmTag": "{name} can’t come on {tag}",
+        "fehltWeiter": "Report another lesson",
+        "anwesenheitReihe": "Latest lessons, newest last",
+        "einwilligungenOffen": "Still open",
+        "einwilligungenErteilt": "Given",
+        "einwilligungLesen": "Read the full text and give consent"
       },
       "familie": {
         "titel": "Family leaderboard in the learning app",

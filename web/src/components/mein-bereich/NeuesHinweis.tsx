@@ -152,7 +152,7 @@ export function NeuesHinweis({
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-(--ebene-toast) flex justify-end md:inset-x-8 md:bottom-8 print:hidden"
+      className="neues-platz pointer-events-none fixed inset-x-4 z-(--ebene-toast) flex justify-end md:inset-x-8 print:hidden"
     >
       {zeilen.length ? (
         <div className="tritt-auf pointer-events-auto flex w-full max-w-text items-start gap-3 border-t-6 border-gold bg-gruen-950 p-4 text-weiss shadow-s3">

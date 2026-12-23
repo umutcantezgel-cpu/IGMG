@@ -7,17 +7,17 @@ import { LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Wochenband } from '@/components/mein-bereich/Wochenband';
-import { Tagesblatt } from '@/components/unterricht/Tagesblatt';
+import { KNOPF_BLATT, Tagesblatt } from '@/components/unterricht/Tagesblatt';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
-import { datumText, localeFuer, wochenFenster, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
+import { datumText, wochenFenster, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
 import { termineDerLeitung } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
+import { cn } from '@/lib/utils';
 import { erfassteAnwesenheiten, gruppenDerLeitung } from '@/server/queries/mein-bereich/unterricht';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
@@ -53,9 +53,6 @@ export default async function UnterrichtSeite() {
   const erfasst = await erfassteAnwesenheiten(heuteTermine.map((x) => x.id));
   const name = new Map(gruppen.map((g) => [g.id, text(g.name, sprache)]));
   const ort = new Map(gruppen.map((g) => [g.id, g.ort]));
-  const teil = (o: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(localeFuer(sprache), { ...o, timeZone: 'UTC' }).format(new Date(`${heute}T12:00:00Z`));
-
   const naechster = spaeter.find((x) => !x.ausgefallen);
 
   return (
@@ -66,15 +63,13 @@ export default async function UnterrichtSeite() {
       sprachZiel="/mein-bereich/unterricht"
       kopf={
         <Tagesblatt
-          kennung={tm('kennung')}
+          id="heute"
+          zurueck={{ label: tm('kennung'), ziel: '/mein-bereich' }}
           titel={t('titel')}
           untertitel={t('untertitel')}
-          heuteTitel={t('heute.titel')}
+          blattTitel={t('heute.titel')}
           datum={heute}
-          tag={Number(heute.slice(8, 10))}
-          wochentag={teil({ weekday: 'long' })}
-          monat={teil({ month: 'long', year: 'numeric' })}
-          hijri={hijriText(heute, sprache)}
+          sprache={sprache}
         >
           {heuteTermine.length ? (
             <ul className="divide-y-2 divide-tinte">
@@ -103,7 +98,7 @@ export default async function UnterrichtSeite() {
                       }}
                       prefetch={false}
                       aria-label={t(anzahl ? 'heute.korrigierenAria' : 'heute.anwesenheitAria', { gruppe, zeit })}
-                      className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gruen-950 px-6 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+                      className={cn(KNOPF_BLATT, 'mt-2')}
                     >
                       <ClipboardCheck aria-hidden className="size-6" />
                       {t(anzahl ? 'heute.korrigieren' : 'heute.anwesenheit')}
@@ -177,7 +172,7 @@ export default async function UnterrichtSeite() {
                     <Link
                       href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
                       prefetch={false}
-                      className="font-display text-30 leading-tight font-bold text-balance text-tinte no-underline decoration-gold decoration-3 underline-offset-6 group-hover:underline after:absolute after:inset-0 hover:text-tinte md:text-36"
+                      className="font-display text-24 leading-tight font-bold text-balance hyphens-auto text-tinte no-underline decoration-gold decoration-3 underline-offset-6 group-hover:underline after:absolute after:inset-0 hover:text-tinte sm:text-30 md:text-36"
                     >
                       <span className="sr-only">{t('gruppen.oeffnen')}: </span>
                       {text(g.name, sprache)}
@@ -189,7 +184,7 @@ export default async function UnterrichtSeite() {
                       <ArrowUpRight className="size-5" />
                     </span>
                   </div>
-                  <p className="text-20 text-tinte-2">
+                  <p className="text-18 text-tinte-2 md:text-20">
                     {[wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="flex flex-wrap gap-2">

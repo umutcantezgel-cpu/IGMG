@@ -279,6 +279,69 @@
           "hinweis": "Diese E-Mail nennt nur Bereiche und Anzahl – keine Namen und keine Inhalte. Sie kommt höchstens einmal am Tag, weil Sie die Zusammenfassung in Mein Bereich bestellt haben.",
           "abbestellen": "Abbestellen oder Themen ändern"
         }
+      },
+      "bund": {
+        "stand": {
+          "geraete": "{anzahl, plural, one {# Gerät angemeldet} other {# Geräte angemeldet}}",
+          "daten": "Als Datei herunterladen",
+          "lernappAn": "Einwilligung erteilt",
+          "lernappAus": "Einwilligung nicht erteilt",
+          "abgaben": "{anzahl, plural, =0 {Nichts gespeichert} one {# Text gespeichert} other {# Texte gespeichert}}",
+          "antrag": "Antrag eingegangen",
+          "nichtFreigegeben": "Noch nicht freigegeben"
+        },
+        "kind": {
+          "zuViele": "Zu viele Versuche. Bitte warte ein paar Minuten.",
+          "fehler": {
+            "allgemein": "Das hat leider nicht geklappt. Bitte versuch es noch einmal."
+          },
+          "mehr": "Mehr zu deinem Konto",
+          "eltern": {
+            "titel": "Das machen deine Eltern",
+            "name": "Deinen Namen ändern",
+            "zugang": "Deinen Zugang löschen",
+            "lernapp": "Über die Lern-App mit Konto entscheiden, bis du 16 bist"
+          },
+          "konto": {
+            "untertitel": "Deine Sprache und dein Passwort.",
+            "profil": {
+              "titel": "Sprache",
+              "spracheHinweis": "In dieser Sprache schreiben wir dir.",
+              "speichern": "Sprache speichern",
+              "gespeichert": "Deine Sprache ist gespeichert.",
+              "fehler": {
+                "pruefen": "Bitte wähle eine Sprache.",
+                "sprache": "Bitte wähle eine Sprache."
+              }
+            },
+            "passwort": {
+              "titel": "Passwort",
+              "gespeichert": "Dein neues Passwort ist gespeichert."
+            },
+            "sitzungen": {
+              "text": "Hier bist du gerade angemeldet. Kennst du ein Gerät nicht? Melde es ab und ändere dein Passwort."
+            },
+            "export": {
+              "text": "Lade alle Daten herunter, die wir zu deinem Konto speichern (Art. 15 und 20 DSGVO) – als JSON-Datei."
+            },
+            "lernapp": {
+              "text": "Mit deiner Einwilligung gleicht die Lern-App deinen Lernstand mit diesem Konto ab. Ohne Einwilligung bleibt alles auf deinem Gerät.",
+              "eltern": "Bis zu deinem 16. Geburtstag entscheiden deine Eltern über die Lern-App mit Konto – in „Mein Bereich“ unter „Meine Kinder“.",
+              "elternGilt": "Deine Eltern haben eingewilligt.",
+              "bestenliste": {
+                "text": "Du hast am {datum} zugestimmt, in den Bestenlisten deiner Lerngruppe oder Familie zu erscheinen. Du kannst die Zustimmung hier jederzeit zurücknehmen; dann verschwindest du sofort aus der Liste."
+              }
+            },
+            "abgaben": {
+              "text": "{anzahl, plural, =0 {Es sind keine Schreibabgaben mehr gespeichert.} one {Du hast einen Text an eine Lehrkraft gesendet.} other {Du hast # Texte an Lehrkräfte gesendet.}} Du kannst deine Schreibabgaben hier jederzeit endgültig löschen – auch wenn die Gruppen der Lern-App gerade ausgeschaltet sind. Danach sieht sie auch keine Lehrkraft mehr.",
+              "geloescht": "Deine Schreibabgaben sind gelöscht.",
+              "bestaetigen": "Bitte bestätige, dass du deine Schreibabgaben löschen möchtest."
+            },
+            "loeschen": {
+              "gestellt": "Der Antrag, dein Konto zu löschen, ist eingegangen ({seit}). Es wird spätestens am {datum} gelöscht. Möchtest du es behalten, sprich mit deinen Eltern."
+            }
+          }
+        }
       }
     }
   },
@@ -562,6 +625,69 @@
           "hinweis": "Bu e-posta yalnızca alanları ve sayıyı belirtir – isim ve içerik yoktur. Özete Hesabım alanında abone olduğunuz için günde en fazla bir kez gelir.",
           "abbestellen": "Aboneliği bitir veya konuları değiştir"
         }
+      },
+      "bund": {
+        "stand": {
+          "geraete": "{anzahl, plural, one {# cihazda oturum açık} other {# cihazda oturum açık}}",
+          "daten": "Dosya olarak indir",
+          "lernappAn": "Onay verildi",
+          "lernappAus": "Onay verilmedi",
+          "abgaben": "{anzahl, plural, =0 {Kayıtlı metin yok} one {# metin kayıtlı} other {# metin kayıtlı}}",
+          "antrag": "Talep alındı",
+          "nichtFreigegeben": "Henüz kullanıma açılmadı"
+        },
+        "kind": {
+          "zuViele": "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekle.",
+          "fehler": {
+            "allgemein": "Ne yazık ki olmadı. Lütfen tekrar dene."
+          },
+          "mehr": "Hesabın hakkında daha fazlası",
+          "eltern": {
+            "titel": "Bunları ailen yapar",
+            "name": "Adını değiştirmek",
+            "zugang": "Hesabını silmek",
+            "lernapp": "16 yaşına kadar hesapla öğrenme uygulamasına karar vermek"
+          },
+          "konto": {
+            "untertitel": "Dilin ve şifren.",
+            "profil": {
+              "titel": "Dil",
+              "spracheHinweis": "Sana bu dilde yazarız.",
+              "speichern": "Dili kaydet",
+              "gespeichert": "Dilin kaydedildi.",
+              "fehler": {
+                "pruefen": "Lütfen bir dil seç.",
+                "sprache": "Lütfen bir dil seç."
+              }
+            },
+            "passwort": {
+              "titel": "Şifre",
+              "gespeichert": "Yeni şifren kaydedildi."
+            },
+            "sitzungen": {
+              "text": "Şu anda bu cihazlarda oturumun açık. Tanımadığın bir cihaz mı var? Oturumunu kapat ve şifreni değiştir."
+            },
+            "export": {
+              "text": "Hesabın için sakladığımız tüm verileri indir (GVKT/DSGVO madde 15 ve 20) – JSON dosyası olarak."
+            },
+            "lernapp": {
+              "text": "Onay verirsen öğrenme uygulaması ilerlemeni bu hesapla eşitler. Onay vermezsen her şey cihazında kalır.",
+              "eltern": "16. doğum gününe kadar hesapla öğrenme uygulaması hakkında ailen karar verir – “Hesabım” bölümünde “Çocuklarım” altında.",
+              "elternGilt": "Ailen onay verdi.",
+              "bestenliste": {
+                "text": "{datum} tarihinde öğrenme grubunun veya ailenin sıralama listelerinde görünmeyi kabul ettin. Bu onayı burada her zaman geri alabilirsin; o zaman listeden hemen çıkarsın."
+              }
+            },
+            "abgaben": {
+              "text": "{anzahl, plural, =0 {Kayıtlı yazma gönderisi kalmadı.} one {Bir öğretmene bir metin gönderdin.} other {Öğretmenlere # metin gönderdin.}} Yazma gönderilerini burada istediğin zaman kalıcı olarak silebilirsin – öğrenme uygulaması grupları şu anda kapalı olsa bile. Sonrasında hiçbir öğretmen de onları göremez.",
+              "geloescht": "Yazma gönderilerin silindi.",
+              "bestaetigen": "Lütfen yazma gönderilerini silmek istediğini onayla."
+            },
+            "loeschen": {
+              "gestellt": "Hesabını silme talebi alındı ({seit}). Hesabın en geç {datum} tarihinde silinecek. Kalmasını istiyorsan ailenle konuş."
+            }
+          }
+        }
       }
     }
   },
@@ -844,6 +970,69 @@
           "knopf": "Open My account",
           "hinweis": "This email only names areas and numbers – no names and no content. It arrives at most once a day because you subscribed to the summary in My account.",
           "abbestellen": "Unsubscribe or change topics"
+        }
+      },
+      "bund": {
+        "stand": {
+          "geraete": "{anzahl, plural, one {# device signed in} other {# devices signed in}}",
+          "daten": "Download as a file",
+          "lernappAn": "Consent given",
+          "lernappAus": "Consent not given",
+          "abgaben": "{anzahl, plural, =0 {Nothing stored} one {# text stored} other {# texts stored}}",
+          "antrag": "Request received",
+          "nichtFreigegeben": "Not enabled yet"
+        },
+        "kind": {
+          "zuViele": "Too many attempts. Please wait a few minutes.",
+          "fehler": {
+            "allgemein": "Sorry, that did not work. Please try again."
+          },
+          "mehr": "More about your account",
+          "eltern": {
+            "titel": "Your parents take care of this",
+            "name": "Changing your name",
+            "zugang": "Deleting your account",
+            "lernapp": "Deciding about the learning app with an account until you are 16"
+          },
+          "konto": {
+            "untertitel": "Your language and your password.",
+            "profil": {
+              "titel": "Language",
+              "spracheHinweis": "We write to you in this language.",
+              "speichern": "Save language",
+              "gespeichert": "Your language is saved.",
+              "fehler": {
+                "pruefen": "Please choose a language.",
+                "sprache": "Please choose a language."
+              }
+            },
+            "passwort": {
+              "titel": "Password",
+              "gespeichert": "Your new password is saved."
+            },
+            "sitzungen": {
+              "text": "You are signed in on these devices. Is there one you do not know? Sign it out and change your password."
+            },
+            "export": {
+              "text": "Download all data we store for your account (Art. 15 and 20 GDPR) – as a JSON file."
+            },
+            "lernapp": {
+              "text": "With your consent, the learning app syncs your progress with this account. Without it, everything stays on your device.",
+              "eltern": "Until your 16th birthday, your parents decide about the learning app with account – in “My account” under “My children”.",
+              "elternGilt": "Your parents have given their consent.",
+              "bestenliste": {
+                "text": "On {datum} you agreed to appear in the leaderboards of your learning group or family. You can take back this consent here at any time; you will then disappear from the list immediately."
+              }
+            },
+            "abgaben": {
+              "text": "{anzahl, plural, =0 {No writing submissions are stored any more.} one {You have sent one text to a teacher.} other {You have sent # texts to teachers.}} You can delete your writing submissions here permanently at any time – even while the learning app groups are switched off. After that, no teacher can see them either.",
+              "geloescht": "Your writing submissions have been deleted.",
+              "bestaetigen": "Please confirm that you want to delete your writing submissions."
+            },
+            "loeschen": {
+              "gestellt": "The request to delete your account was received ({seit}). It will be deleted by {datum} at the latest. If you want to keep it, talk to your parents."
+            }
+          }
         }
       }
     }

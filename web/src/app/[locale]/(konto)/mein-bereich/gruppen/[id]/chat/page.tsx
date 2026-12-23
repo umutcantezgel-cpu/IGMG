@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { ChatFenster, type ChatTexte } from '@/components/chat/ChatFenster';
-import { KNOPF_SEKUNDAER, ZurueckLink } from '@/components/mein-bereich/Bausteine';
+import { KNOPF_SEKUNDAER } from '@/components/mein-bereich/Bausteine';
 import type { BereichSchluessel } from '@/components/mein-bereich/eintraege';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { LeereFliesen } from '@/components/website/LeereWand';
@@ -148,7 +148,6 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
       zwischen={[{ label: tu('meta.gruppe'), ziel: { pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } } }]}
       ohneKanal={kanal.kanalId}
     >
-      <ZurueckLink ziel={{ pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } }} text={ts('zurGruppe')} />
       {erlaubt.length > 1 ? (
         <nav aria-label={ts('kanaeleLabel')}>
           <ul className="flex gap-6 border-b-2 border-tinte">

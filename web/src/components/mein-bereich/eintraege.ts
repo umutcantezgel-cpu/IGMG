@@ -72,3 +72,23 @@ export function bereicheFuer(rollen: readonly GemeindeRolle[], istKind = false, 
       !(b.schluessel === 'gruppe' && lage.gruppe === null),
   ).map((b) => (b.schluessel === 'gruppe' ? { ...b, ziel: lage.gruppe ?? null, gebaut: Boolean(lage.gruppe) } : b));
 }
+
+/** Die feste Leiste am Telefon hat höchstens fünf Fächer; wer mehr Bereiche hat, findet die übrigen auf der Übersicht. */
+const FAECHER = 5;
+const VORRANG: readonly BereichSchluessel[] = [
+  'start',
+  'kinder',
+  'unterricht',
+  'lernweg',
+  'gruppe',
+  'konto',
+  'benachrichtigungen',
+  'lesezeichen',
+];
+
+/** Bereiche in der festen Leiste: der offene ist immer dabei, sonst nach Vorrang. */
+export function leistenFaecher(eintraege: readonly BereichEintrag[], aktuell: BereichSchluessel): Set<BereichSchluessel> {
+  const da = eintraege.filter((e) => e.gebaut && e.ziel).map((e) => e.schluessel);
+  const nachVorrang = VORRANG.filter((s) => da.includes(s) && s !== aktuell);
+  return new Set([...(da.includes(aktuell) ? [aktuell] : []), ...nachVorrang].slice(0, FAECHER));
+}

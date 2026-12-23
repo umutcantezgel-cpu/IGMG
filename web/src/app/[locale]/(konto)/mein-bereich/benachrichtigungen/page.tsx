@@ -1,10 +1,10 @@
-import { BellOff, BellRing, LifeBuoy, Mail, MonitorSmartphone, Newspaper, Smartphone } from 'lucide-react';
+import { BellOff, BellRing, ChevronDown, LifeBuoy, Mail, MonitorSmartphone, Newspaper, Smartphone } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
-import { Abschnitt, Status } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER } from '@/components/mein-bereich/Bausteine';
+import { Briefkasten, Kastenfach, SCHALTERZEILE } from '@/components/mein-bereich/Briefkasten';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { MitteilungImBrowser } from '@/components/mein-bereich/MitteilungImBrowser';
 import type { PushTexte, PushThemaSchluessel } from '@/components/website/push/PushEinstellungen';
@@ -58,7 +58,8 @@ const SCHLUESSEL = [
 const ZUSAMMENFASSUNG_MELDUNGEN = ['gespeichert', 'aus', 'adresse', 'einwilligung'] as const;
 
 /**
- * Benachrichtigungen (H-P01, ADR 0034): Mitteilungen aufs Gerät mit allen Themen (Gebet, Ankündigung, Chat und
+ * Benachrichtigungen (H-P01, ADR 0034) als Briefkasten: im Kasten, was geht, als Schalter; darunter, was später kommt oder noch
+ * etwas braucht. Mitteilungen aufs Gerät mit allen Themen (Gebet, Ankündigung, Chat und
  * Elternkanal, Unterricht – die beiden letzten nur mit Gruppe), Hinweis für iPhone/iPad und Rückfall (Nr. 6, F-38):
  * Zusammenfassung per E-Mail ohne Inhalte (täglich, je Thema, nie für Kinderkonten, nur mit bestätigter Adresse) und der
  * Hinweis in Mein Bereich, auf Wunsch auch als Mitteilung des Browsers. Kinder nur mit Freigabe „Push für das Kind“
@@ -71,8 +72,9 @@ export default async function BenachrichtigungenSeite({ searchParams }: PageProp
   if (!(await funktionAn('push'))) notFound();
   const sprache = (await getLocale()) as Locale;
   const k = await verlangeMeinBereich(sprache);
-  const [t, tp, tl, lernplattform, chatAn] = await Promise.all([
+  const [t, tk, tp, tl, lernplattform, chatAn] = await Promise.all([
     getTranslations('meinBereich.benachrichtigungen'),
+    getTranslations('briefkasten'),
     getTranslations('push'),
     getTranslations('leiste'),
     funktionAn('lernplattform'),
@@ -108,6 +110,22 @@ export default async function BenachrichtigungenSeite({ searchParams }: PageProp
     themen: Object.fromEntries((['gebet', 'ankuendigung', 'chat', 'unterricht'] as const).map((x) => [x, w(`themen.${x}`)])),
   } as PushTexte;
 
+  const gesperrt = kind && !freigabe;
+  const mail = lage?.moeglich ? lage : null;
+  const meldungText = meldung
+    ? meldung === 'gespeichert' || meldung === 'aus'
+      ? t(`zusammenfassung.meldung.${meldung}`)
+      : t(`zusammenfassung.nichtMoeglich.${meldung}`)
+    : null;
+  /** Noch nicht möglich: steht als ruhige Liste unter dem Kasten */
+  const spaeter = [
+    ...(!gesperrt && !vapid ? [{ id: 'push', Icon: BellRing, titel: t('push.titel'), text: t('push.nichtEingerichtet') }] : []),
+    ...(lage && !lage.moeglich && (lage.grund === 'adresse' || lage.grund === 'einwilligung')
+      ? [{ id: 'zusammenfassung', Icon: Mail, titel: t('zusammenfassung.titel'), text: t(`zusammenfassung.nichtMoeglich.${lage.grund}`) }]
+      : []),
+    ...(kind ? [] : [{ id: 'newsletter', Icon: Newspaper, titel: t('newsletter.titel'), text: t('newsletter.text') }]),
+  ];
+
   return (
     <MeinBereichRahmen
       konto={k}
@@ -116,131 +134,137 @@ export default async function BenachrichtigungenSeite({ searchParams }: PageProp
       untertitel={kind ? t('untertitelKind') : t('untertitel')}
       sprachZiel="/mein-bereich/benachrichtigungen"
     >
-      {kind && !freigabe ? (
-        <Abschnitt
-          id="push"
-          Icon={BellOff}
-          titel={t('kindOhneFreigabe.titel')}
-          text={selbst ? t('kindOhneFreigabe.textSelbst') : t('kindOhneFreigabe.text')}
-        >
-          {selbst ? (
-            <Link href={{ pathname: '/mein-bereich', hash: 'einwilligungen' }} prefetch={false} className={KNOPF_SEKUNDAER}>
-              {t('kindOhneFreigabe.link')}
-            </Link>
-          ) : null}
-        </Abschnitt>
-      ) : vapid ? (
-        <PushStart
-          titel={t('push.titel')}
-          einleitung={kind ? t('push.einleitungKind') : t('push.einleitung')}
-          knopf={t('push.knopf')}
-          symbol={<BellRing aria-hidden className="size-6 shrink-0 text-gruen-700" />}
-          texte={texte}
-          oeffentlich={vapid.oeffentlich}
-          themen={themen}
-          gebete={Object.fromEntries(GEBETE.filter((g) => g !== 'gunes').map((g) => [g, tl(g)]))}
-          sprache={sprache}
-        />
-      ) : (
-        <Abschnitt
-          id="push"
-          Icon={BellRing}
-          titel={t('push.titel')}
-          rechts={<Status an={false} text={t('bald')} />}
-          text={t('push.nichtEingerichtet')}
-        />
-      )}
+      <Briefkasten
+        name={k.anzeigename}
+        wege={gesperrt ? [] : [...(mail ? (['mail'] as const) : []), 'browser' as const, ...(vapid ? (['push'] as const) : [])]}
+      >
+        {gesperrt ? (
+          <Kastenfach
+            id="push"
+            Icon={BellOff}
+            titel={t('kindOhneFreigabe.titel')}
+            text={selbst ? t('kindOhneFreigabe.textSelbst') : t('kindOhneFreigabe.text')}
+          >
+            {selbst ? (
+              <Link
+                href={{ pathname: '/mein-bereich', hash: 'einwilligungen' }}
+                prefetch={false}
+                className={`${KNOPF_SEKUNDAER} self-start`}
+              >
+                {t('kindOhneFreigabe.link')}
+              </Link>
+            ) : null}
+          </Kastenfach>
+        ) : null}
 
-      {lage ? (
-        <Abschnitt
-          id="zusammenfassung"
-          Icon={Mail}
-          titel={t('zusammenfassung.titel')}
-          rechts={
-            <Status an={bestellt.length > 0} text={bestellt.length ? t('zusammenfassung.bestellt') : t('zusammenfassung.nichtBestellt')} />
-          }
-          text={t('zusammenfassung.text')}
-        >
-          <div className="flex flex-col gap-4">
-            {meldung ? (
+        {mail ? (
+          <Kastenfach id="zusammenfassung" Icon={Mail} titel={t('zusammenfassung.titel')} text={t('zusammenfassung.text')}>
+            {meldungText ? (
               <p role="status" className="max-w-text rounded-md bg-gruen-50 px-4 py-3 font-bold text-gruen-800">
-                {meldung === 'gespeichert' || meldung === 'aus'
-                  ? t(`zusammenfassung.meldung.${meldung}`)
-                  : t(`zusammenfassung.nichtMoeglich.${meldung}`)}
+                {meldungText}
               </p>
             ) : null}
-            {lage.moeglich ? (
-              <form action={speichereZusammenfassung} className="flex flex-col gap-4">
-                <input type="hidden" name="sprache" value={sprache} />
-                <fieldset className="flex flex-col gap-3">
-                  <legend className="mb-2 font-bold">{t('zusammenfassung.legende')}</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {waehlbar.map((thema) => (
-                      <label
-                        key={thema}
-                        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-linie bg-weiss px-3 py-2 has-checked:border-gruen-700 has-checked:bg-gruen-50"
-                      >
-                        <input
-                          type="checkbox"
-                          name="thema"
-                          value={thema}
-                          defaultChecked={bestellt.includes(thema)}
-                          className="size-5 shrink-0 accent-gruen-700"
-                        />
-                        <span>{t(`zusammenfassung.themen.${thema}`)}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <p className="max-w-text text-16 text-tinte-2">{t('zusammenfassung.adresse')}</p>
-                <button type="submit" className={`${KNOPF_PRIMAER} self-start`}>
-                  {t('zusammenfassung.speichern')}
-                </button>
-              </form>
-            ) : lage.grund === 'adresse' || lage.grund === 'einwilligung' ? (
-              <p className="max-w-text text-tinte-2">{t(`zusammenfassung.nichtMoeglich.${lage.grund}`)}</p>
-            ) : null}
+            <form action={speichereZusammenfassung} className="flex flex-col gap-4">
+              <input type="hidden" name="sprache" value={sprache} />
+              <fieldset>
+                <legend className="sr-only">{t('zusammenfassung.legende')}</legend>
+                {waehlbar.map((thema) => (
+                  <label key={thema} className={SCHALTERZEILE}>
+                    {t(`zusammenfassung.themen.${thema}`)}
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      name="thema"
+                      value={thema}
+                      defaultChecked={bestellt.includes(thema)}
+                      className="schalter"
+                    />
+                  </label>
+                ))}
+              </fieldset>
+              <button type="submit" className={`${KNOPF_PRIMAER} self-start`}>
+                {t('zusammenfassung.speichern')}
+              </button>
+              <p className="max-w-text text-16 text-pretty text-tinte-2">{tk('adresse')}</p>
+            </form>
+          </Kastenfach>
+        ) : null}
+
+        {!gesperrt && vapid ? (
+          <div className="bg-weiss p-5 text-tinte md:p-8">
+            <PushStart
+              titel={t('push.titel')}
+              einleitung={kind ? t('push.einleitungKind') : t('push.einleitung')}
+              knopf={t('push.knopf')}
+              symbol={<BellRing aria-hidden className="size-6 shrink-0 text-gruen-700" />}
+              texte={texte}
+              oeffentlich={vapid.oeffentlich}
+              themen={themen}
+              gebete={Object.fromEntries(GEBETE.filter((g) => g !== 'gunes').map((g) => [g, tl(g)]))}
+              sprache={sprache}
+            />
           </div>
-        </Abschnitt>
+        ) : null}
+
+        {gesperrt ? null : (
+          <Kastenfach id="hinweis-im-browser" Icon={MonitorSmartphone} titel={t('imBrowser.titel')}>
+            <MitteilungImBrowser
+              zeile={SCHALTERZEILE}
+              texte={{
+                schalter: t('imBrowser.einschalten'),
+                an: t('imBrowser.an'),
+                aus: t('imBrowser.aus'),
+                verweigert: t('imBrowser.verweigert'),
+                nicht: t('imBrowser.nicht'),
+              }}
+            />
+            <p className="max-w-text text-16 text-pretty text-tinte-2">{kind ? t('imBrowser.textKind') : t('imBrowser.text')}</p>
+          </Kastenfach>
+        )}
+      </Briefkasten>
+
+      {spaeter.length ? (
+        <section aria-labelledby="spaeter-titel">
+          <h2 id="spaeter-titel" className="text-30 font-bold">
+            {tk('spaeter')}
+          </h2>
+          {meldungText && !mail ? (
+            <p role="status" className="mt-4 max-w-text rounded-md bg-gruen-50 px-4 py-3 font-bold text-gruen-800">
+              {meldungText}
+            </p>
+          ) : null}
+          <ul className="mt-4 border-y-2 border-tinte">
+            {spaeter.map(({ id, Icon, titel, text }) => (
+              <li
+                key={id}
+                id={id}
+                className="grid scroll-mt-6 grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-linie py-4 last:border-b-0 md:gap-x-6"
+              >
+                <span aria-hidden className="row-span-2 grid size-14 place-items-center bg-sand text-tinte-2 sternform">
+                  <Icon className="size-6" />
+                </span>
+                <h3 className="self-end text-20 leading-tight font-bold">{titel}</h3>
+                <p className="max-w-text text-16 text-pretty text-tinte-2">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
-      {kind && !freigabe ? null : (
-        <Abschnitt
-          id="hinweis-im-browser"
-          Icon={MonitorSmartphone}
-          titel={t('imBrowser.titel')}
-          text={kind ? t('imBrowser.textKind') : t('imBrowser.text')}
-        >
-          <MitteilungImBrowser
-            knopf={KNOPF_SEKUNDAER}
-            texte={{
-              einschalten: t('imBrowser.einschalten'),
-              ausschalten: t('imBrowser.ausschalten'),
-              an: t('imBrowser.an'),
-              aus: t('imBrowser.aus'),
-              verweigert: t('imBrowser.verweigert'),
-              nicht: t('imBrowser.nicht'),
-            }}
-          />
-        </Abschnitt>
-      )}
-
-      <Abschnitt id="rueckfall" Icon={LifeBuoy} titel={t('rueckfall.titel')} text={kind ? t('rueckfall.textKind') : t('rueckfall.text')}>
-        <p className="flex max-w-text items-start gap-3 rounded-md bg-sand px-4 py-3 text-16 text-pretty text-tinte-2">
-          <Smartphone aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
-          {kind ? t('push.iosKind') : t('push.ios')}
-        </p>
-      </Abschnitt>
-
-      {kind ? null : (
-        <Abschnitt
-          id="newsletter"
-          Icon={Newspaper}
-          titel={t('newsletter.titel')}
-          rechts={<Status an={false} text={t('bald')} />}
-          text={t('newsletter.text')}
-        />
-      )}
+      <details className="klappblatt border-y-2 border-tinte">
+        <summary className="klappzeile">
+          <LifeBuoy aria-hidden className="size-6" />
+          <span className="text-20 leading-tight font-bold">{t('rueckfall.titel')}</span>
+          <ChevronDown aria-hidden className="klapppfeil" />
+        </summary>
+        <div id="rueckfall" className="flex max-w-text scroll-mt-28 flex-col gap-4 pb-6 text-18 text-pretty text-tinte-2">
+          <p>{kind ? t('rueckfall.textKind') : t('rueckfall.text')}</p>
+          <p className="flex items-start gap-3">
+            <Smartphone aria-hidden className="mt-1 size-5 shrink-0 text-gruen-700" />
+            {kind ? t('push.iosKind') : t('push.ios')}
+          </p>
+        </div>
+      </details>
     </MeinBereichRahmen>
   );
 }
