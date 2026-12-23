@@ -67,3 +67,6 @@ Nachbauten einzelner Seiten.
   Federkurven als Token (ADR 0055, Fortschreibung „Flüssig“).
 - 23.12.2026: Kopfmenüs, Pfeile, Zurück-Weg und Fuß flüssig gemacht; Termine tragen ihre Zeichnung in Liste, Eintrittskarte und
   Vorschaubild; „Unsere Werte“ als Säulengang (ADR 0055, Fortschreibungen „Flüssig“ Nr. 11–15 und „Bilder, die etwas sagen“).
+- 23.12.2026: Zweite Runde Bewegung: Seitenköpfe mit eigenem Bogen, Aufgabenwechsel und Teppich der Lern-App, Jahresrad auf `/vorstand`,
+  Bauinschrift aus Ziegeln auf `/projekte`, Licht unter dem Zeiger auf glasierten Flächen (ADR 0055 „Flüssig“ Nr. 16–19, „Kopfbogen“,
+  „Jahresrad“, „Bauinschrift“). 16 ungenutzte Bausteine entfernt.
