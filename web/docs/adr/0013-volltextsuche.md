@@ -24,3 +24,15 @@ Falsch, wenn Tippfehlertoleranz gefordert wird – dann `pg_trgm` ergänzen (in 
 
 ## Folgen zweiter Ordnung
 - Migrationen enthalten generierte Spalten (Drizzle `generatedAlwaysAs` mit `sql`).
+
+## Fortschreibung 23.12.2026: Suchfenster und Vorschläge beim Tippen
+
+Bis hierher war die Lupe ein Verweis auf /suche. Jetzt öffnet sie ein Suchfenster, und beide Suchfelder schlagen beim Tippen Ziele vor.
+
+- **Fenster** (`suche/Suchfenster.tsx`): ein `popover`, also ohne JavaScript nutzbar; das Formular darin führt auf /suche. Strg K und
+  ⌘ K öffnen es auf jeder Seite. Unter 640 px bleibt der Weg über das Telefonmenü auf /suche.
+- **Vorschläge** (`suche/Sofortliste.tsx`, `lib/suche/sofort.ts`): Seiten, Suren, kommende Veranstaltungen, Neuigkeiten und
+  Wissensthemen über Titel, Beschreibung und Stichworte (`suche.stichworte`). Die Suche im ganzen Text bleibt auf /suche.
+- **Verzeichnis** (`/suchindex/{de,tr,en}.json`): entsteht beim Bau und nach Änderungen in der Verwaltung, wird erst mit dem Fokus ins
+  Feld geladen und enthält nur, was öffentlich ist. Entwürfe „zur Prüfung“ stehen nicht darin. Getippt wird im Browser, es
+  geht kein Suchwort an den Server, solange niemand das Formular abschickt.

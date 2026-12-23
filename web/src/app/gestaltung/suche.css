@@ -1,0 +1,76 @@
+/*
+ * Suche aus dem Kopf (ADR 0055, Muster 6): Das Fenster rollt unter dem oberen Rand hervor, der Inhalt läuft ihm entgegen und
+ * bleibt so fast stehen. Beim Schließen fährt die Bahn schneller hoch, als sie kam. Bewegt werden nur `translate` und `opacity`.
+ */
+.suchfenster {
+  position: fixed;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.suchfenster::backdrop {
+  background: color-mix(in srgb, var(--color-gruen-950) 55%, transparent);
+}
+/* Vorschläge und Anliegen teilen sich denselben Raum: Beim Tippen ändert das Fenster seine Höhe nicht */
+.suchraum {
+  min-block-size: calc(var(--spacing) * 104);
+}
+.suchzeile::-webkit-search-cancel-button {
+  display: none;
+}
+/* Das Feld zeigt den Fokus an der Goldlinie über die ganze Breite; ein Rahmen um die Riesenschrift stünde im Weg */
+.suchfenster form:focus-within {
+  border-color: var(--color-lampe);
+  box-shadow: 0 4px 0 var(--color-gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suchfenster,
+  .suchfenster::backdrop {
+    transition:
+      opacity var(--dauer-rueckmeldung) var(--ease-austritt),
+      display var(--dauer-wechsel) allow-discrete,
+      overlay var(--dauer-wechsel) allow-discrete;
+  }
+  .suchfenster::backdrop {
+    opacity: 0;
+  }
+  .suchfenster:popover-open::backdrop {
+    opacity: 1;
+    transition-duration: var(--dauer-geste);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .suchbahn {
+    translate: 0 -100%;
+    transition: translate var(--dauer-wechsel) var(--ease-austritt);
+  }
+  .suchinhalt {
+    translate: 0 60%;
+    transition: translate var(--dauer-wechsel) var(--ease-austritt);
+  }
+  .suchfenster:popover-open > .suchbahn,
+  .suchfenster:popover-open .suchinhalt {
+    translate: none;
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  .suchfenster:popover-open > .suchbahn {
+    @starting-style {
+      translate: 0 -100%;
+    }
+  }
+  .suchfenster:popover-open .suchinhalt {
+    @starting-style {
+      translate: 0 60%;
+    }
+  }
+}

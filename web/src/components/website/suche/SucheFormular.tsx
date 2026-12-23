@@ -1,19 +1,25 @@
 import { Search } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Sofortliste } from './Sofortliste';
 
 /** Bereichsfilter der Suche (Feld `bereich`), z. B. „Allen Bereichen“ | „Hadith“; ohne JavaScript Teil des GET-Formulars. */
 export type SuchFilter = { legende: string; aktiv: string; optionen: { wert: string; label: string }[] };
+
+/** Texte der Vorschläge; `raw`, weil die Insel Zahl und Begriff selbst einsetzt */
+export function sofortTexte(t: { (k: 'sofort.liste' | 'sofort.keine'): string; raw: (k: string) => unknown }) {
+  return { liste: t('sofort.liste'), keine: t('sofort.keine'), anzahl: String(t.raw('sofort.anzahl')), alle: String(t.raw('sofort.alle')) };
+}
 
 /**
  * Suchformular (GET, Feld `q`): lädt die Seite mit dem Begriff in der Adresse neu, ohne JavaScript nutzbar. Das Feld ist das
  * Bild der Seite (ADR 0055): so groß wie eine Überschrift, mit dem Knopf im Feld; am Telefon steht der Knopf darunter. Mit
  * `filter` folgt eine Auswahl der Bereiche als Optionsfelder (Klickziel 48 px, Zustand nicht nur über Farbe: der Punkt).
- * Der Hinweis zum Feld (`SucheHinweis`) steht außerhalb des Himmels auf Papier, damit er in jedem Licht gut lesbar ist.
+ * Beim Tippen erscheinen darunter Vorschläge (`Sofortliste`). Der Hinweis zum Feld (`SucheHinweis`) steht außerhalb des Himmels auf Papier, damit er in jedem Licht gut lesbar ist.
  */
 export async function SucheFormular({ begriff, filter }: { begriff: string; filter?: SuchFilter }) {
-  const t = await getTranslations('suche');
+  const [t, sprache] = await Promise.all([getTranslations('suche'), getLocale()]);
   return (
-    <form method="get" role="search" className="mt-4 flex w-full flex-col gap-4">
+    <form id="suche-feld-formular" method="get" role="search" className="mt-4 flex w-full flex-col gap-4">
       <label htmlFor="suche-feld" className="text-20 font-bold">
         {t('feld')}
       </label>
@@ -36,6 +42,7 @@ export async function SucheFormular({ begriff, filter }: { begriff: string; filt
           {t('absenden')}
         </button>
       </div>
+      <Sofortliste feld="suche-feld" quelle={`/suchindex/${sprache}.json`} texte={{ ...sofortTexte(t), alle: undefined }} />
       {filter ? (
         <fieldset className="flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-x-3">
           {/* Am Telefon steht die Legende über der Auswahl, ab md davor */}

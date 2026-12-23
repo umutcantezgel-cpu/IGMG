@@ -1,4 +1,4 @@
-import { Search, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import NextLink from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -16,6 +16,7 @@ import { Himmel } from './ornament/Himmel';
 import { Tuerfluegel } from './ornament/Tuerfluegel';
 import { MobilMenue } from './kopf/MobilMenue';
 import { Sprachwahl, type SprachEintrag } from './kopf/Sprachwahl';
+import { Suchfenster } from './suche/Suchfenster';
 import { ladeKopfMenue } from '@/server/queries/menues';
 import { baueMenues, menuesAusDb, sprachAdresse, type Bereich, type SprachZiel } from './navigation';
 
@@ -146,16 +147,9 @@ export async function Header({
           vorabladen={vorabladen}
         />
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {/* Suche (ADR 0013): Link zur Suchseite, kein Client-JS; Design ohne Suchfeld → A-C01c. Unter 640 px im
-              Telefonmenü – Logo, Suche und Menüknopf passen nicht in 358 px (Tor B/C R-BC-D1, Frage 2) */}
-          <Link
-            href="/suche"
-            prefetch={false}
-            className="hidden size-12 druck items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:inline-flex"
-          >
-            <Search aria-hidden className="size-6" />
-            <span className="sr-only">{tsu('kopfLink')}</span>
-          </Link>
+          {/* Suche (ADR 0013): Die Lupe öffnet das Suchfenster. Unter 640 px steht sie im Telefonmenü und führt auf /suche –
+              Logo, Suche und Menüknopf passen nicht in 358 px (Tor B/C R-BC-D1, Frage 2) */}
+          <Suchfenster />
           <Nachtschalter
             texte={nachtTexte}
             className="hidden size-12 druck cursor-pointer items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:inline-flex"
@@ -173,7 +167,7 @@ export async function Header({
             <NextLink
               href={anmeldenHref}
               prefetch={false}
-              className="hidden min-h-12 druck items-center gap-2 rounded-pill bg-licht-knopf px-5 text-18 font-bold whitespace-nowrap text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text knopf-licht menu:inline-flex"
+              className="hidden min-h-12 druck items-center gap-2 rounded-pill bg-licht-knopf knopf-licht px-5 text-18 font-bold whitespace-nowrap text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text menu:inline-flex"
             >
               <User aria-hidden className="size-5" />
               <span>{t('anmelden')}</span>

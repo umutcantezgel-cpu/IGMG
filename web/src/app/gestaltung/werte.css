@@ -1,0 +1,98 @@
+/*
+ * „Unsere Werte“ auf /ueber-uns als Säulengang (Welle 16): `werte` ist die Reihe der Joche, jedes Joch zeigt seine Säule und je eine
+ * Hälfte der Bögen links und rechts davon. `--i` = Stelle in der Reihe, sie versetzt das Aufbauen.
+ */
+.werte {
+  display: grid;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(auto-fit, minmax(max(24%, 15rem), 1fr));
+  }
+  @media (width < 48rem) {
+    column-gap: 0;
+  }
+  & > li {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+}
+.werte-joch {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 240 / 332;
+  /* Durch die Bögen sieht man den Himmel der laufenden Gebetszeit, unten den Boden des Hofs */
+  background: linear-gradient(to top, var(--color-minze) 11%, #0000 11%), var(--licht-himmel);
+  & svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+.werte-ferne {
+  fill: color-mix(in oklab, var(--color-minze) 62%, var(--licht-2));
+}
+.werte-mauer {
+  position: absolute;
+  inset: 0;
+}
+.werte-joch .werte-zeichen {
+  inset: auto;
+  inset-block-start: calc(70% / 3.32);
+  inset-inline-start: 50%;
+  inline-size: 13%;
+  block-size: auto;
+  translate: -50% -50%;
+  color: var(--color-weiss);
+  stroke-width: 1.5;
+}
+/* Sockelsteine: eine Lage heller Quader, auf der die Säulen stehen */
+.werte-stein {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.75rem 1.25rem 2.5rem;
+  border-block-start: 0.5rem solid var(--color-gold);
+  background: var(--color-sand);
+  color: var(--color-tinte);
+  box-shadow: inset -2px 0 var(--color-linie);
+  @media (width >= 64rem) {
+    padding: 2rem 2rem 3.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: cover) {
+    /* Am Telefon ist die Reihe selbst ein Rollfeld: Dort zählt ihre Lage im Fenster, sonst die des Jochs */
+    .werte {
+      view-timeline: --werte block;
+    }
+    @media (width >= 48rem) {
+      .werte > li {
+        view-timeline: --werte block;
+      }
+    }
+    .werte-saeule,
+    .werte-mauer {
+      animation: werte-steigt linear both;
+      animation-timeline: --werte;
+      animation-range: cover calc(20% + var(--i) * 3%) cover calc(35% + var(--i) * 3%);
+    }
+    .werte-mauer {
+      animation-name: werte-setzt;
+      /* Die Mauer kommt als ein Stück, sonst rissen die Bögen am Rand der Joche */
+      animation-range: cover 33% cover 50%;
+    }
+  }
+}
+@keyframes werte-steigt {
+  from {
+    translate: 0 48%;
+  }
+}
+@keyframes werte-setzt {
+  from {
+    translate: 0 -54%;
+  }
+}

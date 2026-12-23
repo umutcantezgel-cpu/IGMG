@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
+import { cn } from '@/lib/utils';
 
 const WEGE = {
   gebetszeiten: '/gebetszeiten',
@@ -33,8 +34,41 @@ function register(seiten: Registerseite[], sprache: string): [string, Registerse
 }
 
 /**
+ * Die häufigsten Anliegen als Zeilen; die Sätze stehen wie auf der Kontaktseite (`kontakt.moechte`), zwei eigene in
+ * `suche.moechte`. `dunkel`: auf der grünen Fläche des Suchfensters.
+ */
+export async function SuchWege({ dunkel = false }: { dunkel?: boolean }) {
+  const [t, tk] = await Promise.all([getTranslations('suche.moechte'), getTranslations('kontakt.moechte')]);
+  const satz = (w: Weg) => (w === 'quran' || w === 'veranstaltungen' ? t(w) : tk(w));
+  return (
+    <ul className={cn('md:grid md:grid-cols-2 md:gap-x-10', dunkel ? 'xl:grid-cols-3' : 'border-b-2 border-tinte')}>
+      {(Object.keys(WEGE) as Weg[]).map((w) => (
+        <li key={w}>
+          <Link
+            href={WEGE[w]}
+            prefetch={dunkel ? false : undefined}
+            className={cn(
+              'group flex min-h-14 druck items-center justify-between gap-6 border-t-2 px-1 py-2 text-20 leading-tight font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) md:min-h-18 md:px-3 md:text-24',
+              dunkel
+                ? 'border-weiss/30 text-weiss outline-weiss hover:bg-weiss hover:text-zypresse'
+                : 'border-tinte text-tinte hover:bg-zypresse hover:text-weiss',
+            )}
+          >
+            {satz(w)}
+            <ArrowRight
+              aria-hidden="true"
+              className="size-6 shrink-0 motion-safe:transition motion-safe:group-hover:translate-x-1 md:size-7"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
  * Suche ohne Begriff oder ohne Treffer (ADR 0055, Muster 6): ein Satz, darunter die häufigsten Anliegen
- * „Ich möchte …“ und das Griffregister (Welle 9): alle Seiten von A bis Z wie am Rand eines Nachschlagewerks. Die Anliegen sind dieselben Sätze wie auf der Kontaktseite (`kontakt.moechte`), zwei eigene in `suche.moechte`.
+ * „Ich möchte …“ und das Griffregister (Welle 9): alle Seiten von A bis Z wie am Rand eines Nachschlagewerks.
  * `hinweis` ist die Hilfe zum Feld. `status` macht den Satz zur Ansage (aria-live an der Überschrift, nicht am Block – sonst würden die Wege mit angesagt).
  * Der Satz ist die einzige Überschrift Ebene 2 (tests/e2e/suche.spec.ts).
  */
@@ -49,13 +83,7 @@ export async function SucheLeer({
   status?: boolean;
   seiten: Registerseite[];
 }) {
-  const [t, tk, ts, sprache] = await Promise.all([
-    getTranslations('suche.moechte'),
-    getTranslations('kontakt.moechte'),
-    getTranslations('suche'),
-    getLocale(),
-  ]);
-  const satz = (w: Weg) => (w === 'quran' || w === 'veranstaltungen' ? t(w) : tk(w));
+  const [tk, ts, sprache] = await Promise.all([getTranslations('kontakt.moechte'), getTranslations('suche'), getLocale()]);
   return (
     <div className="flex flex-col gap-8 md:gap-20">
       <div className="flex flex-col gap-2 md:gap-4">
@@ -71,22 +99,7 @@ export async function SucheLeer({
         <h3 id="suche-moechte" className="text-36 font-bold text-balance md:text-display-2">
           {tk('titel')}
         </h3>
-        <ul className="border-b-2 border-tinte md:grid md:grid-cols-2 md:gap-x-10">
-          {(Object.keys(WEGE) as Weg[]).map((w) => (
-            <li key={w}>
-              <Link
-                href={WEGE[w]}
-                className="group flex min-h-14 druck items-center justify-between gap-6 border-t-2 border-tinte px-1 py-2 text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:min-h-18 md:px-3 md:text-24"
-              >
-                {satz(w)}
-                <ArrowRight
-                  aria-hidden="true"
-                  className="size-6 shrink-0 motion-safe:transition motion-safe:group-hover:translate-x-1 md:size-7"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SuchWege />
       </nav>
       <nav aria-labelledby="suche-register" className="flex flex-col gap-4 md:gap-8">
         <h3 id="suche-register" className="text-36 font-bold text-balance md:text-display-2">
