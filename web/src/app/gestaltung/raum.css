@@ -260,6 +260,8 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     grid-area: 2 / 1;
   }
   .raum .raum-buehne {
+    /* feste Breite: sonst rechnet das Seitenverhältnis die Mindesthöhe in die Breite zurück */
+    inline-size: 100%;
     height: auto;
     aspect-ratio: 2.4;
     max-height: calc(100svh - 9rem);

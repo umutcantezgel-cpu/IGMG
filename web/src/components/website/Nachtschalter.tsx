@@ -1,6 +1,6 @@
 import { Sun } from 'lucide-react';
 import { klassen } from '@/lib/klassen';
-import { Nachtzeichen } from './Icons';
+import { TagNacht } from './Icons';
 
 /**
  * Schalter der Nachtfassung (ADR 0056), ohne eigenen Browser-Code: Das Skript aus `LichtDerZeit` hört auf
@@ -20,7 +20,7 @@ export function Nachtschalter({
   const text = beschriftet ? undefined : 'sr-only';
   return (
     <button type="button" data-nachtwahl="um" className={className}>
-      <Nachtzeichen aria-hidden className="nur-tags size-6" />
+      <TagNacht aria-hidden className="nur-tags size-6" />
       <span className={klassen(text, 'nur-tags')}>{texte.nacht}</span>
       <Sun aria-hidden className="nur-nachts size-6" />
       <span className={klassen(text, 'nur-nachts')}>{texte.tag}</span>

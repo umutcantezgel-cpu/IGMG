@@ -63,6 +63,19 @@ export function Nachtzeichen(props: IconProps) {
   );
 }
 
+/**
+ * Tag und Nacht (Schalter der Nachtfassung): Achtstern, halb Umriss, halb Fläche. Keine Mondsichel (MN-27), und kein
+ * `Nachtzeichen`: Allein in der Kopfzeile, ohne Gebetsname, läse sich dessen Stern als „Funkeln“.
+ */
+export function TagNacht(props: IconProps) {
+  return (
+    <Basis {...props}>
+      <path d="M12 2.5 14.8 5.3H18.7V9.2L21.5 12 18.7 14.8V18.7H14.8L12 21.5 9.2 18.7H5.3V14.8L2.5 12 5.3 9.2V5.3H9.2z" />
+      <path d="M12 2.5V21.5L9.2 18.7H5.3V14.8L2.5 12 5.3 9.2V5.3H9.2z" fill="currentColor" stroke="none" />
+    </Basis>
+  );
+}
+
 export function Facebook(props: IconProps) {
   return (
     <Basis {...props}>

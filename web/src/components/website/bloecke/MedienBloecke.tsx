@@ -79,7 +79,7 @@ export async function DownloadAnsicht({ b, sprache, dateien }: { b: BlockVon<'do
   return (
     <BlockRahmen>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-y-2 border-tinte py-6">
-        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center bg-kobalt text-weiss sternform">
+        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center bg-zypresse text-weiss sternform">
           <FileText className="size-8" />
         </span>
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">

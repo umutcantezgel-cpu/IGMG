@@ -19,7 +19,7 @@ export async function KontoKopfMenue({ initiale, vorname, abmelden }: { initiale
       <div className="flex items-center gap-3 border-b-2 border-tinte px-3 pt-2 pb-4">
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center bg-kobalt font-display text-20 leading-none font-bold text-weiss sternform"
+          className="flex size-12 shrink-0 items-center justify-center bg-zypresse font-display text-20 leading-none font-bold text-weiss sternform"
         >
           {initiale}
         </span>

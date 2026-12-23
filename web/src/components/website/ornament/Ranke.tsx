@@ -6,8 +6,8 @@ import { BLATT, HATAYI, kranz, ranke, type Bluetenart } from '@/lib/ornament/ran
 const TOENE = {
   /** Weiß und Minze auf Dunkelgrün */
   hell: ['papier', 'papier', 'minze', 'papier', 'minze', 'gold'],
-  /** Vier Farben der Blütezeit, auf Papier */
-  papier: ['gruen-800', 'gruen-700', 'kobalt', 'koralle', 'papier', 'kobalt'],
+  /** Grün in zwei Stufen, Blüten in Koralle und Gold, auf Papier */
+  papier: ['gruen-800', 'gruen-700', 'salbei', 'koralle', 'papier', 'gold'],
   /** Gold auf Tiefgrün wie ein Buchkopf (Tezhip) */
   gold: ['gold', 'gold', 'gruen-100', 'gold', 'gruen-950', 'gold'],
 } as const;

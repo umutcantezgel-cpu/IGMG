@@ -76,7 +76,7 @@ export function Packliste({ eintraege }: { eintraege: string[] }) {
           >
             {DINGE[i]}
           </svg>
-          <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty hyphens-auto md:text-24 md:hyphens-manual">
+          <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty hyphens-auto md:text-20 lg:text-24 lg:hyphens-manual">
             {eintrag}
           </span>
         </li>

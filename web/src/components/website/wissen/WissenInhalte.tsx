@@ -151,7 +151,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   );
 
   return (
-    <div className={mitSuche ? 'themeninhalt' : 'flex flex-col gap-4 md:gap-8'}>
+    <div className={mitSuche ? 'themeninhalt' : 'flex min-w-0 flex-col gap-4 md:gap-8'}>
       <div className="flex flex-col gap-4 empty:hidden md:gap-8">
         {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
           <div className="relative">

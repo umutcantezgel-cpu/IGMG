@@ -14,7 +14,10 @@ function Titel({ titel, gross }: { titel: Anzeige; gross?: boolean }) {
   return (
     <h4
       lang={titel.lang}
-      className={klassen('leading-tight font-bold text-balance', gross ? 'text-30 md:text-display-2' : 'text-20 md:text-30')}
+      className={klassen(
+        'leading-tight font-bold text-balance wrap-break-word hyphens-auto',
+        gross ? 'text-30 md:text-display-2' : 'text-20 md:text-30',
+      )}
     >
       {titel.text}
     </h4>
