@@ -89,6 +89,7 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('hadsch-umra', 'hadschUmra', 'bHadschUmra', '/hadsch-umra'),
         ...(schalter.hatim ? [p('hatim', 'hatim', 'bHatim', '/hatim')] : []),
         p('islamisches-wissen', 'wissen', 'bWissen', '/islamisches-wissen'),
+        p('muster', 'muster', 'bMuster', '/muster'),
       ],
     },
     {

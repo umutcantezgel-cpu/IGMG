@@ -67,6 +67,7 @@ export const routing = defineRouting({
     },
     '/elifbe/lektion/[lektion]': { de: '/elifbe/lektion/[lektion]', tr: '/elifba/ders/[lektion]', en: '/arabic-alphabet/lesson/[lektion]' },
     '/elifbe/ueben': { de: '/elifbe/ueben', tr: '/elifba/alistirma', en: '/arabic-alphabet/practice' },
+    '/muster': { de: '/muster', tr: '/desenler', en: '/patterns' },
     '/fliesenwerkstatt': { de: '/fliesenwerkstatt', tr: '/cini-atolyesi', en: '/tile-workshop' },
     '/grusskarte': { de: '/grusskarte', tr: '/tebrik-karti', en: '/greeting-card' },
     '/urkunde': { de: '/urkunde', tr: '/basari-belgesi', en: '/certificate' },

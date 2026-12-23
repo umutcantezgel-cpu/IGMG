@@ -115,6 +115,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'tinte-fliesst',
       'fuge-waechst',
       'hereingleiten',
+      'holztuer-auf',
+      'teppich-rollt',
       'einblenden',
       'ausblenden',
       'drehen',

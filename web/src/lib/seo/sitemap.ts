@@ -46,6 +46,7 @@ export const FESTE_ZIELE = [
   // Marktstart P4
   '/hadsch-umra',
   '/fliesenwerkstatt',
+  '/muster',
   '/grusskarte',
   '/urkunde',
 ] as const satisfies readonly Ziel[];

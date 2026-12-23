@@ -769,6 +769,70 @@ html {
     }
   }
 }
+/* „Woher die Muster kommen“ (ADR 0055): Fliesen leuchten unter der Maus auf und klingen nach; die Holztür geht beim Rollen
+   auf, bei Tastaturfokus und ohne Rollsteuerung steht sie offen; der Teppich rollt sich aus */
+.glasurspur > path {
+  transition: fill 900ms var(--ease-standard);
+}
+.glasurspur > path:hover {
+  fill: var(--color-gold) !important;
+  transition-duration: 0ms;
+}
+.holztuer-buehne {
+  min-height: 100svh;
+}
+.holztuer .holztuer-fluegel {
+  display: block;
+}
+.holztuer .holztuer-fluegel > [data-seite] {
+  translate: var(--fort) 0;
+  @media (width >= 48rem) {
+    translate: calc(var(--fort) * 0.9) 0;
+  }
+}
+@keyframes holztuer-auf {
+  from {
+    translate: 0 0;
+  }
+}
+@keyframes teppich-rollt {
+  from {
+    clip-path: inset(-1rem 92% -1rem 0);
+  }
+  to {
+    clip-path: inset(-1rem 0 -1rem 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .holztuer {
+      height: 190svh;
+      view-timeline: --holztuer block;
+    }
+    .holztuer-buehne {
+      position: sticky;
+      top: 0;
+    }
+    .holztuer:not(:focus-within) .holztuer-fluegel > [data-seite] {
+      animation: holztuer-auf 1ms linear both;
+      animation-timeline: --holztuer;
+      animation-range: entry 70% contain 75%;
+    }
+    .teppich-rollt {
+      animation: teppich-rollt 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+  }
+}
+@media print {
+  .holztuer {
+    height: auto;
+  }
+  .teppich-rollt {
+    animation: none;
+  }
+}
 /* „Weiter mit“ am Seitenende: Die Kante zum Fuß trägt die Glasur des Bereichs */
 main:has(> [data-weiter='moschee']) + footer {
   --vor-fuss: var(--color-gruen-950);
