@@ -62,13 +62,17 @@ function Becken({ className }: { className: string }) {
 
 export type Beetlink = { titel: string; text?: string; href: string };
 
-/** Verzeichnis eines Beets */
+/** Verzeichnis eines Beets. Ohne Vorabladen: Die Seite zeigt über hundert Ziele auf einmal. */
 export function Beetliste({ links, spalten }: { links: readonly Beetlink[]; spalten?: boolean }) {
   return (
     <ul className={klassen('grid gap-x-8', spalten && 'sm:grid-cols-2')}>
       {links.map((l) => (
         <li key={l.href} className="border-t-2 border-weiss/30">
-          <NextLink href={l.href} className="group flex min-h-12 flex-col py-2.5 text-weiss no-underline outline-weiss hover:text-weiss">
+          <NextLink
+            href={l.href}
+            prefetch={false}
+            className="group flex min-h-12 flex-col py-2.5 text-weiss no-underline outline-weiss hover:text-weiss"
+          >
             <span className="text-24 leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline">{l.titel}</span>
             {l.text ? <span className="text-18 leading-snug">{l.text}</span> : null}
           </NextLink>
@@ -86,6 +90,7 @@ export function Beetwege({ links }: { links: readonly Beetlink[] }) {
         <li key={l.href}>
           <NextLink
             href={l.href}
+            prefetch={false}
             className="flex min-h-12 items-center text-18 font-bold text-weiss underline decoration-weiss/50 underline-offset-4 outline-weiss hover:text-weiss hover:decoration-weiss hover:decoration-2"
           >
             {l.titel}
