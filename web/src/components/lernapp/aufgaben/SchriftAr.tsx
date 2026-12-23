@@ -85,7 +85,7 @@ export default function SchriftAr({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="flex justify-center px-4 py-2 flaeche">
+      <p className="webplatte-hell flex justify-center px-4 py-10">
         <span role="img" aria-label={beschriftung} lang="ar" dir="rtl" className={`${ARABISCH} buchstabe-riesig`}>
           {vorgabe}
         </span>

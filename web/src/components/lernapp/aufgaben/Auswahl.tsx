@@ -5,6 +5,7 @@ import { auswahlReihenfolge } from '@/lib/lernapp/aufgaben/auswahl';
 import { formatiere, zahl } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import type { AufgabenProps } from '../typen';
+import { NEBENEINANDER, OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteAuswahl as bewerte } from '@/lib/lernapp/aufgaben/auswahl';
@@ -44,54 +45,47 @@ export default function Auswahl({
   return (
     <fieldset className="flex flex-col gap-5" disabled={gesperrt} aria-describedby={`${id}-tasten`}>
       <legend className="sr-only">{texte.auswahl.optionen}</legend>
-      {aufgabe.vorgabe ? (
-        <p className="rounded-md bg-gruen-950 px-4 py-10 text-center text-36 font-bold text-balance text-weiss md:py-14 md:text-48">
-          <InhaltText inhalt={aufgabe.vorgabe} gross />
+      <div className={aufgabe.vorgabe ? NEBENEINANDER : 'contents'}>
+        {aufgabe.vorgabe ? (
+          <p
+            className={`webplatte flex items-center justify-center px-5 py-14 text-center font-bold text-balance lg:min-h-80 ${aufgabe.vorgabe.text.length < 16 ? 'text-display-1' : 'text-30 md:text-36'}`}
+          >
+            <InhaltText inhalt={aufgabe.vorgabe} gross />
+          </p>
+        ) : null}
+        <p id={`${id}-tasten`} className="sr-only">
+          {formatiere(texte.auswahl.tasten, { n: reihe.length }, sprache, ziffern)}
         </p>
-      ) : null}
-      <p id={`${id}-tasten`} className="sr-only">
-        {formatiere(texte.auswahl.tasten, { n: reihe.length }, sprache, ziffern)}
-      </p>
-      <div ref={gruppe} className="grid gap-3 sm:grid-cols-2" onKeyDown={taste}>
-        {reihe.map((i, pos) => {
-          const option = aufgabe.optionen[i];
-          if (!option) return null;
-          const gewaehlt = antwort?.wahl === i;
-          const loest = auswertung !== null && i === aufgabe.richtig;
-          const daneben = auswertung !== null && gewaehlt && !loest;
-          const zustand = loest
-            ? 'border-gruen-700 bg-gruen-50 text-gruen-800'
-            : daneben
-              ? 'border-fehler bg-fehler-toenung text-fehler'
-              : auswertung
-                ? 'border-linie bg-weiss text-tinte-3'
-                : gewaehlt
-                  ? 'border-gruen-700 bg-gruen-50'
-                  : 'border-rand bg-weiss hover:border-gruen-700';
-          return (
-            <label key={i} className="block cursor-pointer">
-              <input
-                type="radio"
-                name={`${id}-wahl`}
-                value={i}
-                checked={gewaehlt}
-                onChange={() => setzeAntwort({ typ: 'auswahl', wahl: i })}
-                className="peer sr-only"
-              />
-              <span
-                className={`flex min-h-14 items-center gap-3 rounded-lg border-2 px-4 py-2 text-20 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 ${zustand}`}
-              >
-                <span
-                  aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
-                >
-                  {zahl(pos + 1, sprache, ziffern)}
+        <div
+          ref={gruppe}
+          className={`grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : 'sm:grid-cols-2'}`}
+          onKeyDown={taste}
+        >
+          {reihe.map((i, pos) => {
+            const option = aufgabe.optionen[i];
+            if (!option) return null;
+            const gewaehlt = antwort?.wahl === i;
+            const [platte, ziffer] = optionsfarben(gewaehlt, auswertung ? i === aufgabe.richtig : null);
+            return (
+              <label key={i} className="block cursor-pointer">
+                <input
+                  type="radio"
+                  name={`${id}-wahl`}
+                  value={i}
+                  checked={gewaehlt}
+                  onChange={() => setzeAntwort({ typ: 'auswahl', wahl: i })}
+                  className="peer sr-only"
+                />
+                <span className={`${OPTION} ${platte}`}>
+                  <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
+                    {zahl(pos + 1, sprache, ziffern)}
+                  </span>
+                  <InhaltText inhalt={option} />
                 </span>
-                <InhaltText inhalt={option} />
-              </span>
-            </label>
-          );
-        })}
+              </label>
+            );
+          })}
+        </div>
       </div>
     </fieldset>
   );

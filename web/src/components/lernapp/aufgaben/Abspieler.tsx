@@ -10,8 +10,7 @@ import type { AufgabenProps } from '../typen';
 type Hoertexte = AufgabenProps<'hoeren_waehlen'>['texte']['hoeren'];
 type Lage = 'bereit' | 'spielt' | 'kein_netz' | 'ohne_audio' | 'unmoeglich';
 
-const KNOPF =
-  'druck inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-gruen-700 px-5 font-bold disabled:border-linie disabled:text-tinte-3';
+const KNOPF = 'druck inline-flex items-center gap-3 rounded-pill font-bold outline-weiss disabled:opacity-70';
 
 /**
  * Wiedergabe der Hörübungen (PLAN §4, ADR 0039 Fortschreibung Nr. 3–4, KERN 4.0 §4/§8): „Anhören“ und „Langsam anhören“
@@ -62,13 +61,13 @@ export function Abspieler({
 
   if (lage === 'ohne_audio' || lage === 'unmoeglich')
     return (
-      <div className="flex flex-col items-start gap-3 rounded-lg border-2 border-linie bg-sand p-4">
+      <div className="flex flex-col items-start gap-3 border-y-2 border-tinte bg-sand px-5 py-8 md:px-8">
         {lage === 'ohne_audio' ? <p className="text-20 font-bold">{texte.audioFolgt}</p> : null}
         <p className="text-18">{lage === 'ohne_audio' ? texte.audioFolgtText : texte.nichtMoeglich}</p>
         <button
           type="button"
           onClick={() => ueberspringe(lage === 'unmoeglich' ? { hoeren: true, meldung: texte.uebersprungen } : {})}
-          className="min-h-12 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800"
+          className="min-h-14 druck rounded-pill bg-gruen-700 px-10 text-18 font-bold text-weiss hover:bg-gruen-800"
         >
           {texte.ueberspringen}
         </button>
@@ -77,30 +76,30 @@ export function Abspieler({
 
   const spielt = lage === 'spielt';
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="webplatte flex flex-col items-center justify-center gap-4 px-5 py-14 text-center lg:min-h-80">
+      <div className="flex flex-wrap items-center justify-center gap-4">
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(false)}
-          className={`${KNOPF} bg-gruen-700 text-weiss hover:bg-gruen-800`}
+          className={`${KNOPF} min-h-20 bg-gold px-10 text-24 text-tinte hover:bg-weiss`}
         >
-          <Volume2 aria-hidden className="size-6" strokeWidth={2} />
+          <Volume2 aria-hidden className="size-10" strokeWidth={2} />
           {texte.anhoeren}
         </button>
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(true)}
-          className={`${KNOPF} bg-weiss text-gruen-800 hover:bg-gruen-50`}
+          className={`${KNOPF} min-h-14 border-2 border-gruen-100 px-7 text-18 hover:border-weiss hover:bg-gruen-800`}
         >
           {texte.langsam}
         </button>
-        {spielt ? <span className="text-16 text-tinte-2">{texte.spielt}</span> : null}
+        {spielt ? <span className="text-18 text-gruen-100">{texte.spielt}</span> : null}
       </div>
-      {lage === 'kein_netz' ? <p className="text-16 text-fehler">{texte.keinNetz}</p> : null}
+      {lage === 'kein_netz' ? <p className="text-18 font-bold text-gold">{texte.keinNetz}</p> : null}
       {ausgewertet ? (
-        <p className="text-18">
+        <p className="text-24">
           {texte.abschrift} <InhaltText inhalt={hoeren} />
         </p>
       ) : !gesperrt ? (
@@ -108,7 +107,7 @@ export function Abspieler({
           <button
             type="button"
             onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
-            className="min-h-11 font-bold text-gruen-800 underline underline-offset-4 hover:text-gruen-950"
+            className="min-h-12 font-bold text-gruen-100 underline underline-offset-4 outline-weiss hover:text-weiss"
           >
             {texte.nichtHoeren}
           </button>
@@ -116,7 +115,7 @@ export function Abspieler({
             <button
               type="button"
               onClick={() => ueberspringe()}
-              className="min-h-11 font-bold text-gruen-800 underline underline-offset-4 hover:text-gruen-950"
+              className="min-h-12 font-bold text-gruen-100 underline underline-offset-4 outline-weiss hover:text-weiss"
             >
               {texte.ueberspringen}
             </button>

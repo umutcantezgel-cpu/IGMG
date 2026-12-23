@@ -1,5 +1,5 @@
-/** Glasuren der gelösten Aufgaben, der Reihe nach */
-const GLASUR = ['bg-kobalt', 'bg-gold', 'bg-tuerkis', 'bg-koralle', 'bg-gruen-700'];
+/** Wolle der gelösten Aufgaben, der Reihe nach: Grund und Muster wie im Teppich des Kurses */
+const WOLLE = ['bg-kobalt text-gold', 'bg-gold text-koralle', 'bg-tuerkis text-weiss', 'bg-koralle text-gold', 'bg-gruen-700 text-weiss'];
 
 /**
  * Lektionsleiste (B-28): füllt sich je abgeschlossener Aufgabe vom Zeilenanfang aus (`scale` auf der Füllung, Ursprung
@@ -15,7 +15,7 @@ export function Fortschrittsleiste({
   anteil: number;
   beschriftung: string;
   wertText?: string;
-  /** Je Aufgabe eine Fliese: gelöst = glasiert (ADR 0055); `hier` ist die laufende. Bis 24 Aufgaben, sonst die Leiste. */
+  /** Gewebtes Band (ADR 0055): je Aufgabe ein Stück, gelöst = gewebt, davor die Kettfäden; `hier` ist die laufende. Bis 24 Aufgaben, sonst die Leiste. */
   fliesen?: { gesetzt: readonly boolean[]; hier: number };
 }) {
   const a = Math.max(0, Math.min(1, Number.isFinite(anteil) ? anteil : 0));
@@ -28,12 +28,13 @@ export function Fortschrittsleiste({
         aria-valuemax={100}
         aria-valuenow={Math.round(a * 100)}
         aria-valuetext={wertText}
-        className="flex w-full items-center gap-0.5 md:gap-1.5"
+        className="flex h-6 w-full gap-px md:h-8"
       >
         {fliesen.gesetzt.map((da, i) => (
-          <span key={i} className="flex min-w-0 flex-1 basis-0 items-center md:max-w-14">
+          <span key={i} className={`kettfaden flex-1 rtl:-scale-x-100 ${i === fliesen.hier ? 'border-b-4 border-tinte' : ''}`}>
             <span
-              className={`aspect-square w-full transition duration-(--dauer-wechsel) ease-standard sternform motion-reduce:transition-none ${da ? GLASUR[i % GLASUR.length] : i === fliesen.hier ? 'scale-90 bg-tinte' : 'scale-75 bg-gruen-100'}`}
+              className={`webband block h-full transition-transform duration-(--dauer-wechsel) ease-standard motion-reduce:transition-none ${WOLLE[i % WOLLE.length]}`}
+              style={{ scale: da ? '1 1' : '0 1', transformOrigin: '0 50%' }}
             />
           </span>
         ))}

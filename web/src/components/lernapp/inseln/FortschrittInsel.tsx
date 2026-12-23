@@ -84,7 +84,7 @@ export function FortschrittInsel({ ui, texte, leer }: { ui: Oberflaeche; texte: 
           {kennzahlen.map(([name, wert]) => (
             <div key={name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-4">
               <dt className="text-18 font-bold">{name}</dt>
-              <dd className="zeit text-anzeige-96 leading-none">{zahl(wert, ui, ziffern)}</dd>
+              <dd className="zeit text-display-1 leading-none sm:text-anzeige-96">{zahl(wert, ui, ziffern)}</dd>
             </div>
           ))}
         </dl>

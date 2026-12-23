@@ -1,7 +1,7 @@
 'use client';
 
-import { Check, ChevronDown, Lightbulb } from 'lucide-react';
-import { type CSSProperties, startTransition, useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronDown, Lightbulb } from 'lucide-react';
+import { type CSSProperties, type ReactNode, startTransition, useEffect, useRef, useState } from 'react';
 import { abgeschlosseneStufen } from '@/lib/lernapp/ereignisse/stufen';
 import { formatiere, intlSprache, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { richtung, type KursSlug, type Oberflaeche, type Sprache, type Stufe } from '@/lib/lernapp/kurse';
@@ -23,6 +23,9 @@ import type de from '../../../../messages/lernapp/de.json';
 import { LektionsArtMarke } from '../LektionsArtMarke';
 import { istOfflineGespeichert, OfflineEinheit, OfflineStufe, type SeitenZustand, type StufeOfflineTexte } from '../OfflineEinheit';
 import { bereiteOfflineVor, seitenStand } from '../offline';
+import { Knuepfbild, Teppich } from '../teppich/Knuepfbild';
+import { KursTeppich } from '../teppich/KursTeppich';
+import { geknuepft, RAPPORT } from '../teppich/muster';
 import { LernStern } from '../Zeichen';
 
 export type LernpfadTexte = StufeOfflineTexte & {
@@ -219,8 +222,12 @@ export function LernpfadInsel({
     };
   }, [kurs, ui]);
 
-  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
-  if (z.art === 'leer') return <p className="text-18 text-tinte-2">{texte.leer}</p>;
+  if (z.art !== 'bereit')
+    return (
+      <div className="min-h-[28rem] bg-gruen-950 pt-10 text-weiss">
+        <p className={`${BREIT} text-20`}>{z.art === 'laedt' ? texte.laedt : texte.leer}</p>
+      </div>
+    );
 
   const v = z.v;
   const liste = z.abschnitte;
@@ -328,67 +335,96 @@ export function LernpfadStufen({
   const { texte, stufenTexte, ui, ziffern } = k;
   const aktuelleStufe = aufgeklappteStufe(liste);
   return (
-    <div className="flex flex-col gap-12">
-      {liste.map((a) => (
-        <section key={a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col gap-6 border-t-2 border-tinte pt-5">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h3 id={`stufe-${a.stufe}`} className="text-36 font-bold">
-              {texte.stufe[a.stufe]}
-            </h3>
-            {fertig.has(a.stufe) ? (
-              <p
-                data-stufe-abgeschlossen={a.stufe}
-                className="inline-flex items-center gap-2 rounded-pill bg-gruen-100 px-4 py-1 text-16 font-bold text-tinte"
-              >
-                <LernStern className="size-5 shrink-0 text-gruen-700" />
-                {stufenTexte.abgeschlossen}
-              </p>
-            ) : null}
-          </div>
-          {a.stufe === aktuelleStufe ? (
-            <Stationen abschnitt={a} k={k} />
-          ) : (
-            <details
-              data-stufe-zu={a.stufe}
-              className="group"
-              onToggle={(e) => {
-                if (e.currentTarget.open) onAufklappen(a.stufe);
-              }}
-            >
-              <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-bold">
-                <ChevronDown
-                  aria-hidden
-                  className="size-5 shrink-0 text-gruen-700 group-open:rotate-180 motion-safe:transition-transform"
+    <div className="flex flex-col">
+      {liste.map((a) => {
+        const offenHier = a.stufe === aktuelleStufe;
+        const marke = fertig.has(a.stufe) ? (
+          <p
+            data-stufe-abgeschlossen={a.stufe}
+            className="inline-flex items-center gap-2 rounded-pill bg-gold px-4 py-1 text-16 font-bold text-tinte"
+          >
+            <LernStern className="size-5 shrink-0" />
+            {stufenTexte.abgeschlossen}
+          </p>
+        ) : null;
+        return (
+          <section key={a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col">
+            <div className={`bg-gruen-950 text-weiss ${offenHier ? 'pt-6' : 'py-8 md:py-10'}`}>
+              {offenHier ? (
+                <KursTeppich
+                  felder={a.stationen.map((s) => ({
+                    station: s,
+                    kennung: formatiere(texte.einheit, { n: s.nummer }, ui, ziffern),
+                    thema: themaVon(s.einheit, ui, k.ausgang),
+                    stand: formatiere(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen }, ui, ziffern),
+                  }))}
+                  name={texte.stufe[a.stufe]}
+                  ueberschriftId={`stufe-${a.stufe}`}
+                  marke={marke}
+                  aktuell={texte.aktuell}
+                  ui={ui}
+                  ziffern={ziffern}
                 />
-                {formatiere(texte.stufeZeigen, { stufe: texte.stufe[a.stufe], anzahl: a.stationen.length }, ui, ziffern)}
-              </summary>
-              {offen.has(a.stufe) ? (
-                <div className="pt-4">
-                  <Stationen abschnitt={a} k={k} />
+              ) : (
+                // Eine andere Stufe: ihr Teppich als schmale Bahn, bis sie an der Reihe ist
+                <div className={`${BREIT} grid items-center gap-x-10 gap-y-4 md:grid-cols-[minmax(12rem,auto)_minmax(0,1fr)]`}>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <h3 id={`stufe-${a.stufe}`} className="text-display-1 leading-none font-bold">
+                      {texte.stufe[a.stufe]}
+                    </h3>
+                    {marke}
+                  </div>
+                  <div aria-hidden className="teppich-bahn">
+                    <Teppich baender={a.stationen.map(bandVon)} fein={4} />
+                  </div>
                 </div>
-              ) : null}
-            </details>
-          )}
-          {/* „Stufe offline speichern“ am Ende der Stufe, nicht unter ihrer Überschrift: Der Block zeichnet sich erst nach dem
-              Verzeichnis und war im ersten Bildschirm das größte Element (LCP live 5,7 s, Stufe C Schluss) */}
-          <OfflineStufe
-            ui={ui}
-            ziffern={ziffern}
-            kurs={k.kurs}
-            stufe={texte.stufe[a.stufe]}
-            einheiten={a.stationen.map((s) => s.einheit)}
-            offline={k.offline}
-            seiten={k.seiten}
-            seitenVorhalten={k.seitenVorhalten}
-            seitenPruefen={k.seitenPruefen}
-            onGespeichert={() => k.stufeGespeichert(a.stufe)}
-            texte={texte}
-          />
-        </section>
-      ))}
+              )}
+            </div>
+            {offenHier ? (
+              <Stationen abschnitt={a} k={k} klasse={`${BREIT} pt-abschnitt-klein`} />
+            ) : (
+              <details
+                data-stufe-zu={a.stufe}
+                className={`${BREIT} group`}
+                onToggle={(e) => {
+                  if (e.currentTarget.open) onAufklappen(a.stufe);
+                }}
+              >
+                <summary className="flex min-h-16 cursor-pointer items-center gap-3 border-b-2 border-tinte py-3 text-20 font-bold">
+                  <ChevronDown aria-hidden className="size-6 shrink-0 group-open:rotate-180 motion-safe:transition-transform" />
+                  {formatiere(texte.stufeZeigen, { stufe: texte.stufe[a.stufe], anzahl: a.stationen.length }, ui, ziffern)}
+                </summary>
+                {offen.has(a.stufe) ? <Stationen abschnitt={a} k={k} klasse="pt-abschnitt-klein" /> : null}
+              </details>
+            )}
+            {/* „Stufe offline speichern“ am Ende der Stufe, nicht unter ihrer Überschrift: Der Block zeichnet sich erst nach dem
+                Verzeichnis und war im ersten Bildschirm das größte Element (LCP live 5,7 s, Stufe C Schluss) */}
+            <div className={`${BREIT} pt-5 pb-abschnitt-klein`}>
+              <OfflineStufe
+                ui={ui}
+                ziffern={ziffern}
+                kurs={k.kurs}
+                stufe={texte.stufe[a.stufe]}
+                einheiten={a.stationen.map((s) => s.einheit)}
+                offline={k.offline}
+                seiten={k.seiten}
+                seitenVorhalten={k.seitenVorhalten}
+                seitenPruefen={k.seitenPruefen}
+                onGespeichert={() => k.stufeGespeichert(a.stufe)}
+                texte={texte}
+              />
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
+
+/** Satzspiegel innerhalb der vollen Breite (wie der Kopf der Seite) */
+const BREIT = 'mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8';
+
+const bandVon = (s: Station) => ({ nr: s.nummer, gesamt: s.einheit.lektionen, fertig: s.erledigt });
 
 /** Was jede Station braucht (gleich für alle Stationen eines Lernpfads). */
 export type StationsKontext = {
@@ -459,7 +495,7 @@ export function nachEingabeOderRuhe(): Promise<void> {
  * Stationen einer Stufe an der Linie (B-24): Die Linie zeichnet sich je Stufe von Station zu Station (`--i` Station in der
  * Stufe, `--n` Abschnitte der Stufe), auch beim späteren Aufklappen ohne Wartezeit.
  */
-function Stationen({ abschnitt, k }: { abschnitt: Abschnitt; k: StationsKontext }) {
+function Stationen({ abschnitt, k, klasse }: { abschnitt: Abschnitt; k: StationsKontext; klasse: string }) {
   const n = abschnitt.stationen.length;
   // In Häppchen (Stufe C N8): zuerst die ersten Stationen, dann je Takt weitere – Rendern, Stil und Layout einer ganzen Stufe
   // (bis 16 Einheiten) liefen sonst in einem langen Block auf dem Hauptfaden (TBT, INP); die Takte erst nach der ersten Eingabe
@@ -478,7 +514,7 @@ function Stationen({ abschnitt, k }: { abschnitt: Abschnitt; k: StationsKontext 
     };
   }, [gezeigt, n]);
   return (
-    <ol className="relative flex flex-col" style={{ '--n': Math.max(1, n - 1) } as CSSProperties}>
+    <ol className={`flex flex-col ${klasse}`} style={{ '--n': Math.max(1, n - 1) } as CSSProperties}>
       {abschnitt.stationen.slice(0, gezeigt).map((s, i) => (
         <StationEintrag key={s.einheit.schluessel} s={s} i={i} letzte={i === n - 1} k={k} />
       ))}
@@ -490,7 +526,37 @@ function Stationen({ abschnitt, k }: { abschnitt: Abschnitt; k: StationsKontext 
 const GLASUR = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-tuerkis text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
 
 /**
- * Eine Station: Nummer am Weg als glasierte Fliese, daneben Thema, Fortschritt, Lektionen (falls das Paket auf dem Gerät liegt, sonst
+ * Läufer neben den Stationen (ADR 0055): Der Weg selbst ist geknüpft. Jede Einheit setzt ihn mit ihrem Motiv fort; so weit
+ * wie ihre Lektionen geschafft sind, ist er fertig, darunter liegen die Kettfäden mit der Vorlage.
+ */
+function Laeufer({ s, letzte, children }: { s: Station; letzte: boolean; children: ReactNode }) {
+  const band = bandVon(s);
+  const anteil = geknuepft(band) / 16;
+  return (
+    <div aria-hidden className={`laeufer ${letzte ? 'laeufer-ende' : ''}`}>
+      {anteil < 1 ? (
+        <span className="absolute inset-0 overflow-clip">
+          <Knuepfbild baender={[band]} rapporte={LAEUFER} vorlage="laengs" />
+        </span>
+      ) : null}
+      {anteil > 0 ? (
+        <span className="absolute inset-x-0 top-0 overflow-clip" style={{ height: `${anteil * 100}%` }}>
+          <Knuepfbild baender={[{ ...band, fertig: band.gesamt }]} rapporte={LAEUFER} fein={4} />
+        </span>
+      ) : null}
+      <span
+        className={`lernweg-station relative mt-3 flex size-12 items-center justify-center bg-papier font-display text-18 font-bold text-tinte sternform md:mt-4 md:size-16 md:text-24`}
+      >
+        {children}
+      </span>
+    </div>
+  );
+}
+/** Motive übereinander: genug für die höchste Station, der Rest ist abgeschnitten */
+const LAEUFER = Math.ceil(1400 / (RAPPORT * 3.5));
+
+/**
+ * Eine Station: Nummer auf dem Läufer, daneben Thema, Fortschritt, Lektionen (falls das Paket auf dem Gerät liegt, sonst
  * „Lektionen zeigen“), Grammatik-Tipps und „Einheit offline speichern“. Die Karte zeichnet sich erst in Sichtweite
  * (`zeichnen-bei-sicht`).
  */
@@ -504,143 +570,153 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
     new Intl.DateTimeFormat(intlSprache(ui, ziffern), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
       new Date(`${iso}T00:00:00Z`),
     );
+  // die erste offene Lektion der laufenden Einheit ist der große Knopf
+  const dran = s.aktuell ? s.lektionen?.find((l) => !l.erledigt)?.schluessel : undefined;
   return (
-    <li className="flex gap-4 md:gap-8" style={{ '--i': i } as CSSProperties}>
-      <div aria-hidden className="flex shrink-0 flex-col items-center">
-        <span
-          className={`lernweg-station flex size-14 items-center justify-center font-display text-20 font-bold sternform md:size-20 md:text-30 ${GLASUR[(s.nummer - 1) % GLASUR.length]}`}
-        >
-          {zahl(s.nummer, ui, ziffern)}
-        </span>
-        {letzte ? null : <span className="lernweg-abschnitt min-h-6 w-1 flex-1 bg-tinte" style={{ '--i': i } as CSSProperties} />}
-      </div>
-      <div className="min-w-0 flex-1 pb-10">
+    <li className="flex gap-4 md:gap-10" style={{ '--i': i } as CSSProperties}>
+      <Laeufer s={s} letzte={letzte}>
+        {zahl(s.nummer, ui, ziffern)}
+      </Laeufer>
+      <div className={`min-w-0 flex-1 ${letzte ? '' : 'pb-10 md:pb-14'}`}>
         <section
           aria-labelledby={`einheit-${s.nummer}`}
-          className={`flex flex-col gap-3 zeichnen-bei-sicht ${s.aktuell ? 'p-5 flaeche md:p-7' : 'pt-1 md:pt-3'}`}
+          className={`grid content-start gap-x-12 gap-y-4 zeichnen-bei-sicht lg:grid-cols-[minmax(0,1fr)_18rem] ${s.aktuell ? 'border-tinte bg-weiss max-md:-mx-4 max-md:border-t-2 max-md:px-4 max-md:pt-4 max-md:pb-6 md:border-2 md:p-10' : 'border-t-2 border-tinte pt-4'}`}
           style={{ '--lektionen': s.lektionen?.length ?? 0 } as CSSProperties}
         >
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-18 font-bold">
-            <span>{kennung}</span>
-            {s.aktuell ? <span className="rounded-pill bg-gruen-950 px-3 py-0.5 text-16 text-weiss">{texte.aktuell}</span> : null}
-          </p>
-          <h4 id={`einheit-${s.nummer}`} className="text-30 leading-ueberschrift font-bold text-balance">
-            {thema ? (
-              <span lang={thema.sprache} dir={richtung(thema.sprache)}>
-                {thema.text}
-              </span>
-            ) : (
-              kennung
-            )}
-          </h4>
-          <p className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen })}</p>
-          {s.einheit.hinweis ? <p className="text-16 text-tinte-2">{texte.ungeprueft}</p> : null}
-          {s.einheit.vorschau ? (
-            // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
-            <p
-              data-einheit-entwurf={s.einheit.schluessel}
-              className="self-start rounded-pill border border-warnung bg-warnung-toenung px-3 py-0.5 text-16 font-bold text-tinte"
-            >
-              {texte.einheitEntwurf}
+          <div className="flex min-w-0 flex-col gap-3">
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">
+              <span className="font-bold">{kennung}</span>
+              <span className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen })}</span>
+              {s.aktuell ? <span className="bg-gold px-3 py-0.5 text-16 font-bold text-tinte">{texte.aktuell}</span> : null}
             </p>
-          ) : null}
-          {s.lektionen ? (
-            <ul className="flex flex-col gap-1">
-              {s.lektionen.map((l, n) => (
-                <li key={l.schluessel}>
-                  <a
-                    href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
-                    className="inline-flex min-h-11 items-center gap-3 text-18 font-bold text-tinte underline-offset-4 hover:text-tinte hover:underline"
-                  >
-                    {l.erledigt ? (
-                      <span
-                        aria-hidden
-                        className={`flex size-9 shrink-0 items-center justify-center sternform ${GLASUR[(s.nummer - 1) % GLASUR.length]}`}
-                      >
-                        <Check className="size-4" strokeWidth={3} />
-                      </span>
-                    ) : (
-                      <span aria-hidden className="size-9 shrink-0 bg-gruen-100 sternform" />
-                    )}
-                    {l.titel ? (
-                      <span lang={titelSprache} dir={richtung(titelSprache)}>
-                        {l.titel}
-                      </span>
-                    ) : (
-                      f(texte.lektion, { n: n + 1 })
-                    )}
-                    <LektionsArtMarke art={l.art} texte={stufenTexte.art} />
-                    {l.erledigt ? <span className="sr-only">({texte.geschafft})</span> : null}
-                  </a>
-                  {l.vermerk?.entwurf ? (
-                    // Vorschau (L3-E22): ungeprüfter Entwurf statt Prüfvermerk, mit derselben Kennzeichnung je Lektion
-                    <p data-entwurf={l.schluessel} className="ps-12 text-16 text-tinte-2">
-                      <strong className="font-bold text-warnung">{texte.entwurfVermerk}</strong>
-                      {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
-                      {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
-                    </p>
-                  ) : l.vermerk?.geprueftAm ? (
-                    // Wissenskurs: Prüfvermerk ohne Namen und Kennzeichnung je Lektion (KERN 4.0 §2.3, PLAN §6.7 Nr. 7)
-                    <p data-pruefvermerk={l.schluessel} className="ps-12 text-16 text-tinte-2">
-                      {formatiere(texte.pruefvermerk, { datum: datum(l.vermerk.geprueftAm) }, ui, ziffern)}
-                      {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
-                      {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
-                    </p>
-                  ) : null}
-                  {l.vermerk?.aussagen.length ? (
-                    // Wissenskurs: alle Aussagen der Lektion mit Quellenzeile, auch die ohne Quizfrage (KERN 4.0 §2.3)
-                    <details data-lektionsinhalt={l.schluessel} className="ps-12 text-16">
-                      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-bold">
-                        <ChevronDown aria-hidden className="size-5 shrink-0" />
-                        {formatiere(texte.inhalt, { anzahl: l.vermerk.aussagen.length }, ui, ziffern)}
-                      </summary>
-                      <ul className="flex flex-col gap-3 pb-2">
-                        {l.vermerk.aussagen.map((x) => (
-                          <li key={x.schluessel} className="flex flex-col gap-1">
-                            <p lang="de" dir="ltr" className="text-18">
-                              {x.text}
-                            </p>
-                            <p className="text-tinte-2">
-                              {texte.quelle}:{' '}
-                              <bdi lang="de" dir="ltr">
-                                {x.quelle}
-                              </bdi>
-                            </p>
-                            {x.strittig ? <p className="font-bold">{texte.strittigesThema}</p> : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-start gap-1">
-              <button
-                type="button"
-                onClick={() => k.zeigeLektionen(s)}
-                className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
-              >
-                <ChevronDown aria-hidden className="size-5" />
-                {texte.lektionenZeigen}
-              </button>
-              {k.fehlt.has(s.einheit.schluessel) ? (
-                <p role="status" className="text-16 text-tinte-2">
-                  {texte.nichtGeladen}
-                </p>
-              ) : null}
-            </div>
-          )}
-          {s.tipps ? (
-            <a
-              href={`${adresse}/tipps?e=${encodeURIComponent(s.einheit.schluessel)}`}
-              className="inline-flex min-h-11 items-center gap-2 self-start font-bold underline-offset-4 hover:underline"
+            <h4
+              id={`einheit-${s.nummer}`}
+              className={`leading-ueberschrift font-bold text-balance ${s.aktuell ? 'text-30 md:text-48' : 'text-24 md:text-30'}`}
             >
-              <Lightbulb aria-hidden className="size-5 text-gruen-700" />
-              {texte.tipps}
-            </a>
-          ) : null}
+              {thema ? (
+                <span lang={thema.sprache} dir={richtung(thema.sprache)}>
+                  {thema.text}
+                </span>
+              ) : (
+                kennung
+              )}
+            </h4>
+            {s.einheit.hinweis ? <p className="text-16 text-tinte-2">{texte.ungeprueft}</p> : null}
+            {s.einheit.vorschau ? (
+              // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
+              <p
+                data-einheit-entwurf={s.einheit.schluessel}
+                className="self-start rounded-pill border border-warnung bg-warnung-toenung px-3 py-0.5 text-16 font-bold text-tinte"
+              >
+                {texte.einheitEntwurf}
+              </p>
+            ) : null}
+            {s.lektionen ? (
+              <ul className="flex flex-col gap-1">
+                {s.lektionen.map((l, n) => (
+                  <li key={l.schluessel}>
+                    <a
+                      href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
+                      className={
+                        l.schluessel === dran
+                          ? 'my-2 flex min-h-20 druck items-center gap-4 bg-gruen-700 px-5 py-4 text-20 leading-snug font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss md:px-7 md:text-24'
+                          : 'inline-flex min-h-12 items-center gap-3 text-18 font-bold text-tinte underline-offset-4 hover:text-tinte hover:underline'
+                      }
+                    >
+                      {l.erledigt ? (
+                        <span
+                          aria-hidden
+                          className={`flex size-7 shrink-0 items-center justify-center sternform md:size-9 ${GLASUR[(s.nummer - 1) % GLASUR.length]}`}
+                        >
+                          <Check className="size-4" strokeWidth={3} />
+                        </span>
+                      ) : l.schluessel === dran ? (
+                        <ArrowRight aria-hidden className="size-8 shrink-0 rtl:rotate-180" />
+                      ) : (
+                        <span aria-hidden className="size-7 shrink-0 bg-gruen-100 sternform md:size-9" />
+                      )}
+                      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        {l.titel ? (
+                          <span lang={titelSprache} dir={richtung(titelSprache)}>
+                            {l.titel}
+                          </span>
+                        ) : (
+                          f(texte.lektion, { n: n + 1 })
+                        )}
+                        <LektionsArtMarke art={l.art} texte={stufenTexte.art} />
+                      </span>
+                      {l.erledigt ? <span className="sr-only">({texte.geschafft})</span> : null}
+                    </a>
+                    {l.vermerk?.entwurf ? (
+                      // Vorschau (L3-E22): ungeprüfter Entwurf statt Prüfvermerk, mit derselben Kennzeichnung je Lektion
+                      <p data-entwurf={l.schluessel} className="ps-12 text-16 text-tinte-2">
+                        <strong className="font-bold text-warnung">{texte.entwurfVermerk}</strong>
+                        {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
+                        {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
+                      </p>
+                    ) : l.vermerk?.geprueftAm ? (
+                      // Wissenskurs: Prüfvermerk ohne Namen und Kennzeichnung je Lektion (KERN 4.0 §2.3, PLAN §6.7 Nr. 7)
+                      <p data-pruefvermerk={l.schluessel} className="ps-12 text-16 text-tinte-2">
+                        {formatiere(texte.pruefvermerk, { datum: datum(l.vermerk.geprueftAm) }, ui, ziffern)}
+                        {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
+                        {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
+                      </p>
+                    ) : null}
+                    {l.vermerk?.aussagen.length ? (
+                      // Wissenskurs: alle Aussagen der Lektion mit Quellenzeile, auch die ohne Quizfrage (KERN 4.0 §2.3)
+                      <details data-lektionsinhalt={l.schluessel} className="ps-12 text-16">
+                        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-bold">
+                          <ChevronDown aria-hidden className="size-5 shrink-0" />
+                          {formatiere(texte.inhalt, { anzahl: l.vermerk.aussagen.length }, ui, ziffern)}
+                        </summary>
+                        <ul className="flex flex-col gap-3 pb-2">
+                          {l.vermerk.aussagen.map((x) => (
+                            <li key={x.schluessel} className="flex flex-col gap-1">
+                              <p lang="de" dir="ltr" className="text-18">
+                                {x.text}
+                              </p>
+                              <p className="text-tinte-2">
+                                {texte.quelle}:{' '}
+                                <bdi lang="de" dir="ltr">
+                                  {x.quelle}
+                                </bdi>
+                              </p>
+                              {x.strittig ? <p className="font-bold">{texte.strittigesThema}</p> : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex flex-col items-start gap-1">
+                <button
+                  type="button"
+                  onClick={() => k.zeigeLektionen(s)}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                >
+                  <ChevronDown aria-hidden className="size-5" />
+                  {texte.lektionenZeigen}
+                </button>
+                {k.fehlt.has(s.einheit.schluessel) ? (
+                  <p role="status" className="text-16 text-tinte-2">
+                    {texte.nichtGeladen}
+                  </p>
+                ) : null}
+              </div>
+            )}
+            {s.tipps ? (
+              <a
+                href={`${adresse}/tipps?e=${encodeURIComponent(s.einheit.schluessel)}`}
+                className="inline-flex min-h-11 items-center gap-2 self-start font-bold underline-offset-4 hover:underline"
+              >
+                <Lightbulb aria-hidden className="size-5 text-gruen-700" />
+                {texte.tipps}
+              </a>
+            ) : null}
+          </div>
           <OfflineEinheit
             ui={ui}
             ziffern={ziffern}

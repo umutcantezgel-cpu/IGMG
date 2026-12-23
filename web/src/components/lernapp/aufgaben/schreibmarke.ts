@@ -40,6 +40,7 @@ export function useSchreibmarke(id: string, wert: string, setze: (wert: string) 
 /** Klassen eines Antwortfelds (Rand nach dem Prüfen: grün angenommen, Fehlerfarbe sonst; Text steht im Blatt). */
 export function feldKlasse(sprache: Sprache, status: 'angenommen' | 'nicht' | null, breit = true): string {
   const rand = status === 'angenommen' ? 'border-gruen-700' : status === 'nicht' ? 'border-fehler' : 'border-rand';
-  const schrift = sprache === 'ar' ? 'font-arabic text-arabisch-3' : 'text-20';
-  return `${breit ? 'w-full' : ''} min-h-12 rounded-md border-2 bg-weiss px-3 py-1 ${rand} ${schrift} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gruen-950 disabled:bg-sand`;
+  const schrift =
+    sprache === 'ar' ? 'font-arabic text-arabisch-3 [--text-arabisch-3:var(--text-arabisch-2)]' : breit ? 'text-24' : 'text-20';
+  return `${breit ? 'min-h-16 w-full px-5' : 'min-h-12 px-3'} border-2 bg-weiss py-1 ${rand} ${schrift} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gruen-950 disabled:bg-sand`;
 }

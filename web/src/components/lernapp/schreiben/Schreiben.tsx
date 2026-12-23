@@ -51,11 +51,11 @@ export default function Schreiben({ aufgabe, weitere, sprache, ziffern, gesperrt
 
   return (
     <div className="flex flex-col gap-5">
-      <section aria-labelledby={`${id}-aufgabe`} className="flex flex-col gap-2 p-4 flaeche md:p-6">
+      <section aria-labelledby={`${id}-aufgabe`} className="flex flex-col gap-3 p-5 flaeche md:p-10">
         <h3 id={`${id}-aufgabe`} className="text-16 font-bold text-tinte-2">
           {t.aufgabe}
         </h3>
-        <p className="text-20">
+        <p className="text-24 leading-snug font-bold md:text-30">
           <InhaltText inhalt={aufgabe.aufgabe} />
         </p>
         {aufgabe.uebersetzung ? (
@@ -105,7 +105,7 @@ export default function Schreiben({ aufgabe, weitere, sprache, ziffern, gesperrt
           spellCheck
           rows={8}
           aria-describedby={`${id}-zaehler ${id}-lokal`}
-          className={`w-full rounded-lg border-2 border-rand bg-weiss p-3 text-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gruen-950 ${ziel === 'ar' ? 'font-arabic' : ''}`}
+          className={`w-full border-2 border-rand bg-weiss p-5 text-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gruen-950 md:text-24 ${ziel === 'ar' ? 'font-arabic' : ''}`}
         />
         <p
           id={`${id}-zaehler`}

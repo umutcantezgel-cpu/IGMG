@@ -42,7 +42,7 @@ export default function Harakat({
       beschreibung={(i) => beschreibe(aufgabe.optionen[i]?.text ?? '', t.zeichen)}
       kopf={
         v ? (
-          <p className="px-4 py-4 text-20 flaeche">
+          <p className="webplatte flex flex-wrap items-center justify-center gap-x-3 px-5 py-12 text-24 md:text-30 lg:min-h-80">
             {t.bedeutung}{' '}
             <bdi lang={v.sprache} dir={richtung(v.sprache)} className="font-bold">
               {v.text}

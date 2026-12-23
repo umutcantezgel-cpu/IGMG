@@ -12,6 +12,7 @@ import { themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
 import type { EinstufungTexte, KandidatenQuelle } from '../Einstufung';
 import { type SpielerTexte, STANDARD_OPTIONEN } from '../typen';
+import { Stufentor } from '../Stufentor';
 import { SpielerGrenze } from './UebenInsel';
 
 /** Der Test als eigener Chunk (KERN 4.0 §9): erst nach „Test beginnen“. */
@@ -26,6 +27,10 @@ type Zustand =
   | { art: 'bald' }
   | { art: 'bereit'; v: Verzeichnis; ziffern: Ziffern; hoeren: boolean }
   | { art: 'laeuft'; v: Verzeichnis; ziffern: Ziffern; hoeren: boolean };
+
+/** Der eine Weg nach vorn, auf dunklem Grund */
+const GOLD =
+  'inline-flex min-h-14 druck items-center justify-center rounded-pill bg-gold px-12 text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte max-sm:w-full';
 
 type Einstieg = { lektion: string | null; einheitNr: number; thema: { text: string; sprache: Sprache } | null };
 
@@ -126,35 +131,46 @@ export function EinstufungInsel({
     [v, kurs, ui],
   );
 
-  const zurueck = (
-    <a href={lernpfad.adresse} className="inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline">
+  const zurueck = (farbe = '') => (
+    <a href={lernpfad.adresse} className={`${farbe} inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline`}>
       {lernpfad.text}
     </a>
   );
   const kasten = (inhalt: ReactNode) => <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">{inhalt}</div>;
-  if (z.art === 'laedt') return kasten(<p className="text-18 text-tinte-2">{texte.laedt}</p>);
+  // gleiche Fläche wie der Anfang des Tests: nichts springt, nichts blitzt hell auf
+  if (z.art === 'laedt')
+    return (
+      <div className="vorhof">
+        <p className="text-18">{texte.laedt}</p>
+      </div>
+    );
   if (z.art === 'bald')
     return kasten(
       <>
         <p className="text-18 text-tinte-2">{texte.bald}</p>
-        {zurueck}
+        {zurueck()}
       </>,
     );
   if (z.art === 'bereit')
-    return kasten(
-      <>
-        <p className="text-18">{texte.hinweis}</p>
-        <button
-          type="button"
-          onClick={() => {
-            void ladeTest().catch(() => undefined);
-            setZ({ ...z, art: 'laeuft' });
-          }}
-          className="min-h-12 druck self-start rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800"
-        >
-          {texte.start}
-        </button>
-      </>,
+    return (
+      <div className="vorhof">
+        <div className="flex flex-col items-start gap-8">
+          <p className="text-24 leading-ueberschrift font-bold text-balance md:text-36">{texte.hinweis}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void ladeTest().catch(() => undefined);
+              setZ({ ...z, art: 'laeuft' });
+            }}
+            className={GOLD}
+          >
+            {texte.start}
+          </button>
+        </div>
+        <div className="mx-auto w-full max-w-md">
+          <Stufentor stufen={stufenAus(z.v.einheiten)} namen={stufenNamen} />
+        </div>
+      </div>
     );
 
   const f = (vorlage: string, werte: Record<string, string | number>) => formatiere(vorlage, werte, ui, z.ziffern);
@@ -162,7 +178,7 @@ export function EinstufungInsel({
     <>
       {e ? (
         <>
-          <p className="text-20">{f(texte.ergebnisStufe, { stufe: stufenNamen[e.stufe] })}</p>
+          <p className="text-24 font-bold text-gold">{f(texte.ergebnisStufe, { stufe: stufenNamen[e.stufe] })}</p>
           {einstieg && einstieg.einheitNr > 0 ? (
             <p className="text-18">
               {f(einheitText, { n: einstieg.einheitNr })}
@@ -176,23 +192,20 @@ export function EinstufungInsel({
               ) : null}
             </p>
           ) : null}
-          <p className="text-18 text-tinte-2">{f(texte.ergebnisText, { richtig: e.richtig, gesamt: e.gesamt })}</p>
-          {gesichert ? <p className="text-16 text-tinte-2">{texte.gespeichert}</p> : null}
+          <p className="text-18 text-gruen-100">{f(texte.ergebnisText, { richtig: e.richtig, gesamt: e.gesamt })}</p>
+          {gesichert ? <p className="text-16 text-gruen-100">{texte.gespeichert}</p> : null}
         </>
       ) : (
-        <p className="text-18 text-tinte-2">{texte.bald}</p>
+        <p className="text-18 text-gruen-100">{texte.bald}</p>
       )}
       {gesichert ? (
         <div className="flex flex-wrap items-center gap-4">
           {einstieg?.lektion ? (
-            <a
-              href={`${adresse}/ueben?l=${encodeURIComponent(einstieg.lektion)}`}
-              className="inline-flex min-h-12 druck items-center rounded-pill bg-gruen-700 px-8 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
-            >
+            <a href={`${adresse}/ueben?l=${encodeURIComponent(einstieg.lektion)}`} className={GOLD}>
               {texte.einsteigen}
             </a>
           ) : null}
-          {zurueck}
+          {zurueck('px-4 text-weiss hover:text-weiss')}
         </div>
       ) : null}
     </>
@@ -214,6 +227,7 @@ export function EinstufungInsel({
           optionen={{ ...STANDARD_OPTIONEN, hoeren: z.hoeren }}
           onFertig={(e) => void fertig(e).catch(() => setGesichert(true))}
           ergebnisAnsicht={ergebnisAnsicht}
+          stufenNamen={stufenNamen}
         />
       </Suspense>
     </SpielerGrenze>

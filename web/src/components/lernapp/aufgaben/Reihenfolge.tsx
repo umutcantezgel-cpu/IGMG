@@ -73,7 +73,7 @@ export default function Reihenfolge({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.frage ? (
-        <p id={`${id}-frage`} lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="px-4 py-5 text-20 font-bold flaeche">
+        <p id={`${id}-frage`} lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="webplatte px-5 py-12 text-24 font-bold">
           {aufgabe.frage}
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export default function Reihenfolge({
             <li
               key={schritt}
               onKeyDown={(e) => taste(e, pos)}
-              className={`flex items-center gap-3 rounded-lg border-2 bg-weiss p-3 ${zustand}`}
+              className={`flex items-center gap-3 border-2 bg-weiss p-3 md:p-4 ${zustand}`}
             >
               <span
                 aria-hidden

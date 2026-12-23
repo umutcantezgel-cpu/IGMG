@@ -37,30 +37,33 @@ export default async function Einstufung({ params }: PageProps<'/lern-app/[ui]/[
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/einstufung`}>
       <Seitenkopf
         klein
+        kante="var(--lern-kante, var(--color-papier))"
         zurueck={{ adresse: lernAdresse(ui, kurs), text: kursTitel(ui, kurs) }}
         titel={t('einstufung.titel')}
         einleitung={t('einstufung.text', { anzahl: AUFGABEN })}
       />
       {/* Platz für den Test (eine Bildschirmhöhe), damit der Fuß beim Laden nicht springt (CLS) */}
-      <section id="einstufung-test" aria-label={t('einstufung.titel')} className="min-h-svh">
-        <EinstufungInsel
-          ui={ui}
-          kurs={kurs}
-          adresse={lernAdresse(ui, kurs)}
-          texte={rohTexte(ui, 'einstufung')}
-          spielerTexte={{
-            spieler: rohTexte(ui, 'spieler'),
-            aufgaben: rohTexte(ui, 'aufgaben'),
-            tastatur: rohTexte(ui, 'tastatur'),
-            aufgaben2: rohTexte(ui, 'aufgaben2'),
-            sprechen: rohTexte(ui, 'sprechen'),
-            schreiben: rohTexte(ui, 'schreiben'),
-            ansichten: rohTexte(ui, 'ansichten'),
-          }}
-          stufenNamen={rohTexte(ui, 'lernpfad').stufe}
-          einheitText={rohTexte(ui, 'lernpfad').einheit}
-          lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
-        />
+      <section data-voll id="einstufung-test" aria-label={t('einstufung.titel')} className="uebung-buehne min-h-svh">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+          <EinstufungInsel
+            ui={ui}
+            kurs={kurs}
+            adresse={lernAdresse(ui, kurs)}
+            texte={rohTexte(ui, 'einstufung')}
+            spielerTexte={{
+              spieler: rohTexte(ui, 'spieler'),
+              aufgaben: rohTexte(ui, 'aufgaben'),
+              tastatur: rohTexte(ui, 'tastatur'),
+              aufgaben2: rohTexte(ui, 'aufgaben2'),
+              sprechen: rohTexte(ui, 'sprechen'),
+              schreiben: rohTexte(ui, 'schreiben'),
+              ansichten: rohTexte(ui, 'ansichten'),
+            }}
+            stufenNamen={rohTexte(ui, 'lernpfad').stufe}
+            einheitText={rohTexte(ui, 'lernpfad').einheit}
+            lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
+          />
+        </div>
       </section>
     </Rahmen>
   );

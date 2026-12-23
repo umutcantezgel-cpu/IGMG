@@ -42,15 +42,15 @@ export default function Fallfrage({
         ui={sprache}
         ziffern={ziffern}
         kopf={
-          <div className="flex min-w-0 flex-col gap-3 px-4 py-5 flaeche">
-            <p className="text-16 font-bold text-tinte-2">{t.fall}</p>
+          <div className="webplatte flex min-w-0 flex-col gap-3 px-5 py-12 md:px-8">
+            <p className="text-16 font-bold text-gruen-100">{t.fall}</p>
             <p {...inhalt} className="text-20">
               {aufgabe.fall}
             </p>
             <p {...inhalt} className="text-20 font-bold">
               {aufgabe.frage}
             </p>
-            <p className="text-16 text-tinte-2">{t.hinweis}</p>
+            <p className="text-16 text-gruen-100">{t.hinweis}</p>
           </div>
         }
       />

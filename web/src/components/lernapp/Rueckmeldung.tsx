@@ -10,9 +10,9 @@ const STERN = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3
 /** Achtstern, der sich von unten füllt (B-18; reduziert: sofort gefüllt). */
 function Stern() {
   return (
-    <svg aria-hidden viewBox="2.5 2.5 19 19" className="size-8 shrink-0 overflow-visible">
-      <path d={STERN} className="fill-weiss stroke-gruen-700" strokeWidth={1.5} strokeLinejoin="round" />
-      <path d={STERN} className="stern-fuellt fill-gruen-700" />
+    <svg aria-hidden viewBox="2.5 2.5 19 19" className="size-11 shrink-0 overflow-visible">
+      <path d={STERN} className="fill-none stroke-weiss" strokeWidth={1} strokeLinejoin="round" />
+      <path d={STERN} className="stern-fuellt fill-gold" />
     </svg>
   );
 }
@@ -71,14 +71,14 @@ function Blatt({
   }, []);
   const angenommen = auswertung.urteil !== 'falsch';
   const hinweise = sichtbareHinweise(auswertung);
-  const farbe = angenommen ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-fehler bg-fehler-toenung text-fehler';
+  const farbe = angenommen ? 'blatt-richtig bg-gruen-700 text-weiss' : 'blatt-nochnicht bg-gold text-tinte';
   const lage = da ? 'translate-y-0 opacity-100' : angenommen ? 'translate-y-6 opacity-0 motion-reduce:translate-y-0' : 'opacity-0';
   return (
     <div
-      className={`flex flex-col gap-4 rounded-lg border-2 p-4 transition duration-(--dauer-wechsel) ease-eintritt md:p-6 ${farbe} ${lage}`}
+      className={`blatt flex flex-wrap items-end justify-between gap-x-8 gap-y-4 py-5 transition duration-(--dauer-wechsel) ease-eintritt md:py-7 ${farbe} ${lage}`}
     >
-      <div className="flex flex-col gap-2">
-        <p className="flex items-center gap-3 font-display text-30 font-bold">
+      <div className="flex min-w-0 flex-1 basis-72 flex-col gap-2">
+        <p className="flex items-center gap-3 font-display text-36 leading-ueberschrift font-bold">
           {angenommen ? <Stern /> : null}
           {texte[auswertung.urteil]}
         </p>
@@ -90,7 +90,7 @@ function Blatt({
           </ul>
         ) : null}
         {zeigeLoesung(auswertung) ? (
-          <p className="text-18">
+          <p className="text-20">
             {texte.loesung}{' '}
             <bdi lang={loesungSprache ?? undefined} dir={loesungSprache ? richtung(loesungSprache) : undefined} className="font-bold">
               {auswertung.loesung}
@@ -99,13 +99,13 @@ function Blatt({
         ) : null}
         {wirdWiederholt ? <p className="text-16">{texte.spaeter}</p> : null}
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-3 max-sm:w-full">
         {melden ? (
           <button
             ref={meldenRef}
             type="button"
             onClick={melden.onMelden}
-            className="me-auto min-h-11 font-bold text-tinte-2 underline underline-offset-4 hover:text-tinte"
+            className="min-h-12 font-bold underline underline-offset-4 outline-current"
           >
             {melden.knopf}
           </button>
@@ -114,13 +114,13 @@ function Blatt({
           ref={weiterRef}
           type="button"
           onClick={onWeiter}
-          className="min-h-12 shrink-0 druck rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800"
+          className={`min-h-14 shrink-0 druck rounded-pill px-12 text-20 font-bold max-sm:flex-1 ${angenommen ? 'bg-weiss text-tinte outline-weiss hover:bg-gold' : 'bg-gruen-950 text-weiss hover:bg-gruen-800'}`}
         >
           {texte.weiter}
         </button>
       </div>
       {melden?.hinweis ? (
-        <p aria-hidden className="text-16 font-bold text-fehler">
+        <p aria-hidden className="w-full text-16 font-bold">
           {melden.hinweis}
         </p>
       ) : null}
@@ -134,14 +134,14 @@ function Blatt({
  */
 export function Rueckmeldung({ auswertung, meldung, ...rest }: RueckmeldungProps) {
   return (
-    <div className="sticky bottom-0 flex flex-col gap-3 bg-papier pb-4">
+    <div className="sticky bottom-0 z-10 flex flex-col gap-3">
       <p role="status" className="sr-only">
         {auswertung ? rest.melden?.hinweis || ansage(auswertung, rest.texte, rest.wirdWiederholt) : meldung}
       </p>
       {auswertung ? (
         <Blatt key={`${auswertung.urteil}:${auswertung.loesung}:${auswertung.hinweise.join()}`} auswertung={auswertung} {...rest} />
       ) : meldung ? (
-        <p aria-hidden className="text-18 text-tinte-2">
+        <p aria-hidden className="border-t-2 border-tinte bg-papier py-4 text-18 font-bold">
           {meldung}
         </p>
       ) : null}

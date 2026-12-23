@@ -92,6 +92,8 @@ export type SpielerProps = {
    * mit `texte.abschluss` steht sie unter Ergebnis und XP (B-30, B-33, B-34).
    */
   abschluss?: AbschlussAnzeige | null;
+  /** Am Ende zeigt der Abschluss den Teppich des Kurses: Platz dafür gleich freihalten (kein Sprung) */
+  teppich?: boolean;
 };
 
 type Komponenten = { [T in ImplementierterTyp]: ComponentType<AufgabenProps<T>> };
@@ -140,7 +142,7 @@ function useErsteEingabe(): boolean {
   return da;
 }
 
-const KNOPF = 'min-h-12 druck rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800';
+const KNOPF = 'min-h-14 druck rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800';
 
 export function Spieler({
   lektion,
@@ -154,6 +156,7 @@ export function Spieler({
   melden,
   abgabe,
   abschluss,
+  teppich,
 }: SpielerProps) {
   const id = useId();
   const [s, setS] = useState<Sitzung>(() => starte(spielbar(lektion, optionen), { ohne: optionen.hoeren ? [] : HOER_TYPEN }));
@@ -270,22 +273,27 @@ export function Spieler({
   if (s.phase === 'fertig' || !a) {
     const z = zusammenfassung(s);
     return (
-      <section aria-labelledby={`${id}-fertig`} className="mx-auto flex w-full max-w-4xl flex-col items-start gap-6">
-        {z.gesamt ? <AbschlussRing /> : null}
-        <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-2 font-bold outline-none">
-          {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
-        </h2>
-        {z.gesamt ? (
-          <>
-            <p className="text-20">{f(texte.spieler.fertigText, { richtig: z.richtig, gesamt: z.gesamt })}</p>
-            <p className="zeit text-48">{f(texte.spieler.xp, { n: z.xp })}</p>
-          </>
-        ) : null}
+      <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
+        <div className="flex flex-col items-start gap-5 pt-8 text-weiss [grid-area:titel] md:pt-12">
+          {z.gesamt ? <AbschlussRing /> : null}
+          <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-1 leading-none font-bold text-balance outline-none">
+            {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
+          </h2>
+          {z.gesamt ? (
+            <>
+              <p className="text-20">{f(texte.spieler.fertigText, { richtig: z.richtig, gesamt: z.gesamt })}</p>
+              <p className="zeit text-display-2 text-gold">{f(texte.spieler.xp, { n: z.xp })}</p>
+            </>
+          ) : null}
+        </div>
         {z.gesamt && abschluss && texte.abschluss ? (
-          <abschluss.Anzeige stand={abschluss.stand} texte={texte.abschluss} ui={sprache} ziffern={ziffern} />
+          <abschluss.Anzeige stand={abschluss.stand} kurs={abschluss.kurs} texte={texte.abschluss} ui={sprache} ziffern={ziffern} />
         ) : null}
         {zurueckHref ? (
-          <a href={zurueckHref} className={`${KNOPF} inline-flex items-center no-underline hover:text-weiss`}>
+          <a
+            href={zurueckHref}
+            className="mt-6 mb-10 inline-flex min-h-14 druck items-center self-start justify-self-start rounded-pill bg-gold px-12 text-20 font-bold text-tinte no-underline outline-weiss [grid-area:link] hover:bg-weiss hover:text-tinte max-sm:w-full max-sm:justify-center"
+          >
             {texte.spieler.zurueck}
           </a>
         ) : null}
@@ -302,16 +310,21 @@ export function Spieler({
   const nurWeiter = ohneAudio || nurWeiterBei === s.pos;
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+    <section aria-labelledby={`${id}-titel`} className="mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
       <Fortschrittsleiste
         anteil={fortschritt(s)}
         beschriftung={texte.spieler.fortschritt}
         wertText={stand}
         fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
       />
-      <p className="text-18 font-bold text-tinte-2">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
-      <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-col gap-5">
-        <h2 id={`${id}-titel`} ref={titel} tabIndex={-1} className="text-30 font-bold text-balance outline-none">
+      <p className="-mb-4 text-18 font-bold text-tinte-2">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
+      <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-1 flex-col gap-6">
+        <h2
+          id={`${id}-titel`}
+          ref={titel}
+          tabIndex={-1}
+          className="text-30 leading-ueberschrift font-bold text-balance outline-none md:text-48"
+        >
           {anweisung(aufgabe, texte)}
         </h2>
         <Ladegrenze
@@ -348,7 +361,7 @@ export function Spieler({
           </Suspense>
         </Ladegrenze>
         {mitPruefen(aufgabe) && s.phase === 'frage' && !nurWeiter ? (
-          <button type="submit" disabled={!antwort} className={`${KNOPF} self-end disabled:bg-linie disabled:text-tinte-2`}>
+          <button type="submit" disabled={!antwort} className={`${KNOPF} self-end disabled:bg-linie disabled:text-tinte-2 max-sm:w-full`}>
             {texte.spieler.pruefen}
           </button>
         ) : null}

@@ -42,7 +42,7 @@ export default function Zuordnen({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.frage ? (
-        <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="px-4 py-5 text-20 font-bold flaeche">
+        <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="webplatte px-5 py-12 text-24 font-bold">
           {aufgabe.frage}
         </p>
       ) : null}
@@ -52,7 +52,7 @@ export default function Zuordnen({
           if (!e) return null;
           const ok = geprueft?.[i];
           return (
-            <li key={i} className="flex min-w-0 flex-col gap-3 rounded-lg border-2 border-linie bg-weiss p-4">
+            <li key={i} className="flex min-w-0 flex-col gap-3 border-2 border-rand bg-weiss p-4 md:p-6">
               <Optionsgruppe
                 legende={e.text}
                 legendeSprache={aufgabe.sprache}
@@ -65,6 +65,7 @@ export default function Zuordnen({
                 richtig={auswertung ? e.kategorie : null}
                 ui={sprache}
                 ziffern={ziffern}
+                untereinander
                 kopf={
                   <p aria-hidden lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-20 font-bold">
                     {e.text}

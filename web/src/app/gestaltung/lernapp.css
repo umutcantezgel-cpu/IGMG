@@ -1,1 +1,330 @@
 /* Gestaltung „lernapp“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/* Geknüpftes Bild (Knuepfbild.tsx): `--b` × `--h` Knoten, ein Knoten `--k` breit; von rechts nach links gelesen gespiegelt */
+.knuepfbild {
+  display: block;
+  inline-size: calc(var(--b) * var(--k, 5px));
+  block-size: calc(var(--h) * var(--k, 5px));
+  max-inline-size: none;
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+/* Die Wolle setzt sich beim ersten Anblick Reihe um Reihe bis zur Arbeitskante (`--reihen` Knotenreihen) */
+@media (prefers-reduced-motion: no-preference) {
+  .teppich-waechst {
+    animation: teppich-waechst calc(var(--dauer-moment) * 1.5) steps(var(--reihen), jump-start) both;
+  }
+}
+@keyframes teppich-waechst {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 calc((1 - var(--reihen) / var(--b)) * 100%) 0 0);
+  }
+}
+
+/*
+ * Kursteppich (KursTeppich.tsx): Bühne über die ganze Breite. Der Teppich beginnt am Satzspiegel und läuft bis zum
+ * Fensterrand; passt er nicht, wischt man ihn. `--k` füllt genau diese Breite, zwischen 4,5 und 8 px je Knoten.
+ */
+.teppich-buehne {
+  --rand: 1rem;
+  container-type: inline-size;
+  @media (width >= 48rem) {
+    --rand: max(2rem, calc((100cqi - 80rem) / 2));
+  }
+}
+.teppich-kopf {
+  padding-inline: max(1rem, calc((100cqi - 80rem) / 2));
+  @media (width >= 48rem) {
+    padding-inline: max(2rem, calc((100cqi - 80rem) / 2));
+  }
+}
+.teppich-lauf {
+  --anfang: 1rem;
+  @media (width >= 48rem) {
+    --anfang: max(2rem, calc((100cqi - 80rem) / 2));
+  }
+  --k: clamp(4.5px, calc((100cqi - var(--anfang)) / var(--b)), 8px);
+  overflow-x: auto;
+  overflow-y: clip;
+  padding-inline-start: var(--anfang);
+  scrollbar-width: none;
+}
+.teppich-feld {
+  position: absolute;
+  inset-block: 0 4.5rem;
+  inset-inline-start: calc(var(--ab) * var(--k));
+  inline-size: calc(17 * var(--k));
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  color: var(--color-weiss);
+  font: 600 1rem / 1.5rem var(--font-display);
+  text-decoration: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 1.5rem;
+    background: var(--color-gruen-950);
+    opacity: 0;
+    transition: opacity var(--dauer-wechsel) var(--ease-standard);
+  }
+  .teppich-lauf:has(.teppich-feld:hover) &:not(:hover)::before {
+    opacity: 0.62;
+  }
+}
+/* Arbeitskante: eine goldene Schnur am letzten Knoten, darunter der Weg zur laufenden Einheit */
+.teppich-kante {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: calc(var(--ab) * var(--k));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  padding-inline: 1.25rem;
+  background: var(--color-gold);
+  color: var(--color-tinte);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  &:hover {
+    background: var(--color-weiss);
+    color: var(--color-tinte);
+  }
+}
+.teppich-kante-vor {
+  translate: -100% 0;
+  &:dir(rtl) {
+    translate: 100% 0;
+  }
+}
+/* Schmale Bahn einer Stufe, die noch nicht an der Reihe ist */
+.teppich-bahn {
+  container-type: inline-size;
+  block-size: clamp(3.5rem, 6vw, 5rem);
+  overflow: clip;
+  & .knuepfbild {
+    --k: max(3px, calc(100cqi / var(--b)));
+  }
+}
+/* Läufer am Lernpfad: 16 Knoten breit, so lang wie die Station; Fransen am Ende */
+.laeufer {
+  --k: 3.5px;
+  position: relative;
+  flex: none;
+  inline-size: calc(16 * var(--k));
+  @media (width >= 48rem) {
+    --k: 6px;
+  }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.laeufer-ende {
+  margin-block-end: 1.25rem;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: 1.25rem;
+    background: repeating-linear-gradient(to right, var(--color-gold) 0 2px, transparent 2px 6px);
+  }
+}
+
+/*
+ * Gewebtes in den Übungen, Vorbild Bordüre und Kelim des Kursteppichs. `webplatte` ist die Tafel der Vorgabe mit Hakenbordüre
+ * oben und unten (nie um Korantext), `webband` ein Stück des Fortschrittsbands, `kettfaden` das noch Ungewebte.
+ */
+:root {
+  --web-haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M1 .5h4M0 1.5h2m2 0h2M0 2.5h2m3 0h1M2 3.5h1m3 0h2M2 4.5h2m2 0h2M3 5.5h4' stroke='%23000' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  --web-raute: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M4 .5h2M3 1.5h4M2 2.5h2m2 0h2M1 3.5h2m1 0h2m1 0h2M1 4.5h2m1 0h2m1 0h2M2 5.5h2m2 0h2M3 6.5h4M4 7.5h2' stroke='%23000' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+}
+.webplatte,
+.webplatte-hell {
+  position: relative;
+  background-color: var(--color-gruen-950);
+  color: var(--color-weiss);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    block-size: 1.125rem;
+    background-color: var(--color-gold);
+    mask: var(--web-haken) 50% 0 / auto 100% repeat-x;
+  }
+  &::before {
+    inset-block-start: 0.5rem;
+  }
+  &::after {
+    inset-block-end: 0.5rem;
+    scale: 1 -1;
+  }
+}
+.webplatte-hell {
+  background-color: var(--color-weiss);
+  color: var(--color-tinte);
+  &::before,
+  &::after {
+    background-color: var(--color-gruen-700);
+  }
+}
+.webband {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: currentcolor;
+    mask: var(--web-raute) 50% 50% / auto 75% repeat-x;
+  }
+}
+.kettfaden {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, var(--color-linie) 3px 5px);
+}
+/* Rückmeldeblatt über die ganze Breite: Der Schatten trägt die Farbe bis zum Rand, beschnitten auf die eigene Höhe */
+.blatt {
+  clip-path: inset(0 -100vmax);
+}
+.blatt-richtig {
+  box-shadow: 0 0 0 100vmax var(--color-gruen-700);
+}
+.blatt-nochnicht {
+  box-shadow: 0 0 0 100vmax var(--color-gold);
+}
+
+/* Üben über die ganze Breite: Maß für den Teppich am Ende, nichts ragt über den Bildschirm */
+.uebung-buehne {
+  container-type: inline-size;
+  overflow-x: clip;
+  &:not(:has(.vorhof, .fertig)) {
+    padding-block-start: clamp(1.5rem, 3cqi, 2.5rem);
+  }
+}
+/*
+ * Lektion geschafft: dunkle Werkstatt bis zum Rand. Oben der Teppich an der Arbeitskante, darunter Ergebnis und Weg zurück,
+ * daneben hängen die Ampeln der Woche am Knüpfstuhl; Tagesziel und Abzeichen folgen auf Papier.
+ */
+.fertig {
+  --k: clamp(9px, 1cqi, 16px);
+  display: grid;
+  isolation: isolate;
+  grid-template: 'teppich' auto 'titel' auto 'link' auto 'serie' auto 'ziel' auto 'abzeichen' auto / minmax(0, 1fr);
+  row-gap: 0;
+  &::before {
+    content: '';
+    grid-area: teppich / teppich / serie / teppich;
+    z-index: -1;
+    background: var(--color-gruen-950);
+    box-shadow: 0 0 0 100vmax var(--color-gruen-950);
+    clip-path: inset(0 -100vmax);
+  }
+  @media (width >= 64rem) {
+    grid-template:
+      'teppich teppich' auto
+      'titel serie' auto
+      'link serie' 1fr
+      'ziel ziel' auto
+      'abzeichen abzeichen' auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 4rem;
+    &::before {
+      grid-column: 1 / -1;
+    }
+  }
+}
+/* Farbe auch an den Texten selbst, damit der Kontrast ohne die Hintergrundfläche stimmt */
+.fertig > :first-child,
+.teppich-nah {
+  background-color: var(--color-gruen-950);
+}
+/* Beim Springen auf die Überschrift bleibt der Teppich darüber im Bild */
+.fertig-teppich h2 {
+  scroll-margin-block-start: calc(24 * var(--k) + 15rem);
+}
+.fertig-teppich {
+  grid-template-rows: calc(24 * var(--k) + 4.5rem);
+}
+/* Nahaufnahme: ein Rapport hoch; die Arbeitskante (`--ab` Reihen vom Anfang) liegt bei zwei Dritteln der Breite */
+.teppich-nah {
+  grid-area: teppich;
+  min-inline-size: 0;
+}
+.teppich-nah-bild {
+  position: relative;
+  inline-size: max-content;
+  margin-inline-start: min(0px, calc(66cqi - (100cqi - min(100cqi, 80rem)) / 2 - var(--ab) * var(--k)));
+}
+.arbeitskante {
+  position: absolute;
+  inset-block: -0.5rem;
+  inset-inline-start: calc(var(--ab) * var(--k));
+  inline-size: 4px;
+  background: var(--color-gold);
+}
+.reihe-knuepft {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--x) * var(--k));
+}
+/* Neue Reihen setzen sich Knoten für Knoten, eine nach der anderen */
+@media (prefers-reduced-motion: no-preference) {
+  .reihe-knuepft {
+    animation: reihe-knuepft calc(var(--dauer-moment) / var(--n)) steps(24) calc(300ms + var(--i) * var(--dauer-moment) / var(--n)) both;
+  }
+}
+@keyframes reihe-knuepft {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* Licht der Ampel: ruhiger Schein auf dunklem Grund, ohne Flackern */
+.ampel-licht {
+  filter: drop-shadow(0 0 5px var(--color-lampe));
+}
+
+/* Zinnen des Kopfs in der Farbe der Fläche darunter: auf Papier hell, vor Vorhof und Werkstatt dunkel */
+main:has(.vorhof, .fertig) {
+  --lern-kante: var(--color-gruen-950);
+}
+/* Einstufung: dunkler Vorhof über die ganze Breite, daneben die Tore der Stufen (`Stufentor`) */
+.vorhof {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem 4rem;
+  padding-block: 2.5rem 3rem;
+  color: var(--color-weiss);
+  background: var(--color-gruen-950);
+  box-shadow: 0 0 0 100vmax var(--color-gruen-950);
+  clip-path: inset(0 -100vmax);
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    min-block-size: max(44rem, 100svh - 9rem);
+    padding-block: 0;
+    & > :last-child {
+      align-self: end;
+      padding-block-start: 3rem;
+    }
+  }
+}
+.stufentor {
+  transform-origin: 50px 104px;
+  scale: var(--nah);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stufentor-geht {
+    animation: tor-geht calc(var(--dauer-moment) * 1.25) var(--ease-standard) both;
+  }
+}
+@keyframes tor-geht {
+  from {
+    scale: 1;
+  }
+}

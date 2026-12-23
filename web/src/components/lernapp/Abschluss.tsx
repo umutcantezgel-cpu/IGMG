@@ -14,7 +14,13 @@ const STERN = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3
 const KREIS = 'M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20';
 
 /** Texte des Abschlussbildschirms (Namensräume `abschluss`, `serie`, `abzeichen`). */
-export type AbschlussTexte = { abschluss: (typeof de)['abschluss']; serie: SerieTexte; abzeichen: AbzeichenTexte };
+export type AbschlussTexte = {
+  abschluss: (typeof de)['abschluss'];
+  serie: SerieTexte;
+  abzeichen: AbzeichenTexte;
+  /** Unterschrift am Teppich (Namensraum `lernpfad`), nur nach einer Lektion eines Kurses */
+  teppich?: Pick<(typeof de)['lernpfad'], 'einheit' | 'fortschritt'>;
+};
 
 /**
  * Lektion abgeschlossen (B-30, großer Moment, KERN 4.0 §10): Der Achtstern-Ring zeichnet sich einmal (`linie-zeichnet`
@@ -23,7 +29,7 @@ export type AbschlussTexte = { abschluss: (typeof de)['abschluss']; serie: Serie
  */
 export function AbschlussRing() {
   return (
-    <svg aria-hidden viewBox="2 2 20 20" fill="none" strokeLinejoin="round" className="size-16 shrink-0 text-gruen-700">
+    <svg aria-hidden viewBox="2 2 20 20" fill="none" strokeLinejoin="round" className="size-16 shrink-0 text-gold md:size-24">
       <path d={STERN} stroke="currentColor" strokeWidth={0.75} className="opacity-25" />
       <path d={STERN} stroke="currentColor" strokeWidth={1.5} pathLength={1} className="linie-zeichnet" />
     </svg>
@@ -34,8 +40,8 @@ export function AbschlussRing() {
 export function ZielRing({ anteil }: { anteil: number }) {
   const a = Math.max(0, Math.min(1, anteil));
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-12 shrink-0 rtl:-scale-x-100">
-      <path d={KREIS} strokeWidth={3} className="stroke-gruen-50" />
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-20 shrink-0 md:size-28 rtl:-scale-x-100">
+      <path d={KREIS} strokeWidth={3} className="stroke-gruen-100" />
       {a > 0 ? (
         <path d={KREIS} pathLength={1} strokeDasharray={`${a} 1`} strokeWidth={3} strokeLinecap="round" className="stroke-gruen-700" />
       ) : null}

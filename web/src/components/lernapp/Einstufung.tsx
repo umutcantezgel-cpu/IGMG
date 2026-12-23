@@ -34,6 +34,7 @@ import { anweisung, loesungSprache, mitPruefen } from './uebungskopf';
 import { AUFGABEN_LADER, bewerterFuer, ladeTyp } from './aufgaben/lader';
 import { Fortschrittsleiste } from './Fortschrittsleiste';
 import { Rueckmeldung } from './Rueckmeldung';
+import { Stufentor } from './Stufentor';
 import { type AufgabenProps, type SpielerOptionen, type SpielerTexte, STANDARD_OPTIONEN, type UiSprache } from './typen';
 
 export type EinstufungTexte = {
@@ -73,6 +74,8 @@ export type EinstufungProps = {
   onFertig: (e: EinstufungsErgebnis | null) => void;
   /** Ergebnisansicht (Vorschlag, Links) */
   ergebnisAnsicht: (e: EinstufungsErgebnis | null) => ReactNode;
+  /** Aufschrift der Tore */
+  stufenNamen: Record<Stufe, string>;
 };
 
 type Komponenten = { [T in ImplementierterTyp]: ComponentType<AufgabenProps<T>> };
@@ -96,7 +99,7 @@ class Grenze extends Component<{ ersatz: ReactNode; children: ReactNode }, { feh
 }
 
 const PRUEFEN =
-  'min-h-12 druck self-end rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2';
+  'min-h-14 druck self-end rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2 max-sm:w-full';
 
 type Phase = 'laedt' | 'frage' | 'rueckmeldung' | 'fertig' | 'fehlt';
 
@@ -119,6 +122,7 @@ export function Einstufung({
   optionen = STANDARD_OPTIONEN,
   onFertig,
   ergebnisAnsicht,
+  stufenNamen,
 }: EinstufungProps) {
   const id = useId();
   const [st, setSt] = useState<EinstufungsStand>(() => starteEinstufung(kurs, stufen));
@@ -232,11 +236,21 @@ export function Einstufung({
     );
   if (fertig) {
     return (
-      <section aria-labelledby={`${id}-fertig`} className="flex flex-col items-start gap-5">
-        <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-2 outline-none">
-          {texte.ergebnisTitel}
-        </h2>
-        {ergebnisAnsicht(e)}
+      <section aria-labelledby={`${id}-fertig`} className="vorhof">
+        <div className="flex flex-col items-start gap-5">
+          <h2
+            id={`${id}-fertig`}
+            ref={titel}
+            tabIndex={-1}
+            className="scroll-mt-28 text-display-1 leading-none font-bold text-balance outline-none"
+          >
+            {texte.ergebnisTitel}
+          </h2>
+          {ergebnisAnsicht(e)}
+        </div>
+        <div className="mx-auto w-full max-w-md">
+          <Stufentor stufen={stufen} namen={stufenNamen} ziel={e?.stufe} />
+        </div>
       </section>
     );
   }
@@ -245,16 +259,26 @@ export function Einstufung({
   const aufgabe = phase === 'laedt' ? null : aktuell?.aufgabe;
   const Uebung = aufgabe ? (komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>) : null;
   return (
-    <section aria-labelledby={`${id}-titel`} className="flex flex-col gap-5">
-      <Fortschrittsleiste anteil={st.verlauf.length / st.anzahl} beschriftung={texte.fortschritt} wertText={stand} />
-      <p className="text-16 font-bold text-gruen-800">{stand}</p>
+    <section aria-labelledby={`${id}-titel`} className="mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
+      <Fortschrittsleiste
+        anteil={st.verlauf.length / st.anzahl}
+        beschriftung={texte.fortschritt}
+        wertText={stand}
+        fliesen={{ gesetzt: Array.from({ length: st.anzahl }, (_, i) => i < st.verlauf.length), hier: st.verlauf.length }}
+      />
+      <p className="-mb-4 text-18 font-bold text-tinte-2">{stand}</p>
       {!aufgabe || !Uebung ? (
         <p id={`${id}-titel`} className="text-18 text-tinte-2">
           {texte.laedt}
         </p>
       ) : (
-        <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-col gap-5">
-          <h2 id={`${id}-titel`} ref={titel} tabIndex={-1} className="text-24 font-bold outline-none">
+        <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-1 flex-col gap-6">
+          <h2
+            id={`${id}-titel`}
+            ref={titel}
+            tabIndex={-1}
+            className="text-30 leading-ueberschrift font-bold text-balance outline-none md:text-48"
+          >
             {anweisung(aufgabe, spielerTexte)}
           </h2>
           <Grenze ersatz={<p className="text-18 text-fehler">{spielerTexte.spieler.ladefehler}</p>}>

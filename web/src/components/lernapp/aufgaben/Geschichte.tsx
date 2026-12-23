@@ -11,6 +11,8 @@ import { Wahlgruppe } from './Wahlgruppe';
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteGeschichte as bewerte } from '@/lib/lernapp/aufgaben/auswertung/geschichte';
 
+/** der eine Schritt voran */
+const VORAN = 'min-h-14 druck self-start rounded-pill bg-gruen-700 px-10 text-20 font-bold text-weiss hover:bg-gruen-800';
 const KNOPF = 'min-h-12 druck self-start rounded-pill border-2 border-gruen-700 bg-weiss px-6 font-bold text-gruen-800 hover:bg-gruen-50';
 
 /**
@@ -83,21 +85,26 @@ export default function Geschichte({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.titel ? (
-        <p className="text-24 font-bold">
+        <p className="webplatte px-5 py-12 text-30 font-bold md:px-8 md:text-48">
           <InhaltText inhalt={aufgabe.titel} />
         </p>
       ) : null}
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-8">
         {schritte.slice(0, pos + 1).map((s, i) => {
           const letzte = i === pos;
           const ziel = i === fokus ? neu : undefined;
           if (s.art === 'zeile') {
             const z = aufgabe.zeilen[s.index]!;
             return (
-              <li key={`z${s.index}`} ref={ziel} tabIndex={-1} className="flex flex-col gap-2 outline-none">
+              <li
+                key={`z${s.index}`}
+                ref={ziel}
+                tabIndex={-1}
+                className={`flex flex-col gap-2 border-s-4 ps-5 outline-none md:ps-8 ${letzte ? 'border-gold' : 'border-linie'}`}
+              >
                 {z.sprecher ? <span className="text-16 font-bold text-tinte-2">{t.gemeinsam.person[z.sprecher]}</span> : null}
-                <span className="text-20">
-                  <InhaltText inhalt={z.zeile} />
+                <span className={`text-24 leading-snug md:text-36 ${letzte ? 'font-bold' : ''}`}>
+                  <InhaltText inhalt={z.zeile} gross />
                 </span>
                 <Anhoeren audio={z.zeile.audio} texte={t.gemeinsam} aus={!optionen.hoeren} />
                 {z.uebersetzung ? (
@@ -113,13 +120,8 @@ export default function Geschichte({
           const beantwortet = wahlen[s.index];
           const reihe = frageReihenfolge(aufgabe, s.index);
           return (
-            <li
-              key={`f${s.index}`}
-              ref={ziel}
-              tabIndex={-1}
-              className="flex flex-col gap-3 rounded-lg border-2 border-linie bg-weiss p-4 outline-none"
-            >
-              <p className="text-18 font-bold">
+            <li key={`f${s.index}`} ref={ziel} tabIndex={-1} className="flex flex-col gap-4 border-y-2 border-tinte py-6 outline-none">
+              <p className="text-24 font-bold md:text-30">
                 {t.geschichte.frage}: <InhaltText inhalt={f.frage} />
               </p>
               <Wahlgruppe
@@ -143,7 +145,12 @@ export default function Geschichte({
                     : formatiere(t.geschichte.falsch, { loesung: isoliert(f.optionen[f.richtig]?.text ?? '') }, sprache, ziffern)}
                 </p>
               ) : letzte && !gesperrt ? (
-                <button type="button" onClick={pruefeFrage} disabled={wahl === null} className={`${KNOPF} disabled:opacity-60`}>
+                <button
+                  type="button"
+                  onClick={pruefeFrage}
+                  disabled={wahl === null}
+                  className={`${VORAN} disabled:bg-linie disabled:text-tinte-2`}
+                >
                   {t.geschichte.fragePruefen}
                 </button>
               ) : null}
@@ -154,13 +161,13 @@ export default function Geschichte({
       {gesperrt || auswertung ? null : offeneFrage ? null : amEnde ? (
         <div className="flex flex-col gap-3">
           <p className="text-18">{t.geschichte.fertig}</p>
-          <button type="button" onClick={abschliessen} className={KNOPF}>
+          <button type="button" onClick={abschliessen} className={VORAN}>
             {t.geschichte.abschliessen}
           </button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => weiter()} className={KNOPF}>
+          <button type="button" onClick={() => weiter()} className={VORAN}>
             {t.geschichte.weiterLesen}
           </button>
           {sprung > pos + 1 ? (

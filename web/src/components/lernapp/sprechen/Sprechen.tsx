@@ -311,11 +311,14 @@ export default function Sprechen({
 
   return (
     <div className="flex flex-col gap-5">
-      <section aria-labelledby={`${id}-ziel`} className="flex flex-col gap-3 px-4 py-5 flaeche">
+      <section
+        aria-labelledby={`${id}-ziel`}
+        className="webplatte-hell flex flex-col items-center gap-4 px-5 py-14 text-center [&>span]:justify-center"
+      >
         <h3 id={`${id}-ziel`} className="text-16 font-bold text-tinte-2">
           {t.ziel}
         </h3>
-        <p className="text-30 font-bold">
+        <p className="text-36 leading-ueberschrift font-bold text-balance md:text-display-2">
           <InhaltText inhalt={ziel} gross />
         </p>
         <Anhoeren audio={ziel.audio} texte={{ ...g, anhoeren: t.vorlage }} aus={!optionen.hoeren} />

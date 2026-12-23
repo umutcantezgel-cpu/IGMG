@@ -6,7 +6,7 @@ import type { Lektion } from '@/lib/lernapp/aufgaben/schema';
 import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import type { Ziffern } from '@/lib/lernapp/format';
 import { istRichtung, type KursSlug, type Oberflaeche } from '@/lib/lernapp/kurse';
-import type { Profil, Speicher } from '@/lib/lernapp/lokal/db';
+import { type Profil, profilBereich, type Speicher } from '@/lib/lernapp/lokal/db';
 import { ladePaketKopf, ladeVerzeichnis, nachgeben, paketKopfImVorrat } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
@@ -14,6 +14,7 @@ import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaech
 import { einheitDerLektion, naechsteEinheit, naechsteLektion } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { EntwurfHinweis } from '../EntwurfHinweis';
+import type { KursStand } from '../teppich/Knuepfmoment';
 import type { MeldenTexte, SchreibabgabeTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
 
@@ -79,6 +80,8 @@ type Bereit = {
   vorladen?: () => Promise<unknown>;
   /** Wissenskurs: Die Lektion ist ein ungeprüfter Entwurf (Vorschau, L3-E22) – Hinweis über dem Spieler */
   entwurf?: boolean;
+  /** Kursverzeichnis und Einheit der Lektion für den Teppich am Ende (nicht im Koran-Kurs) */
+  kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit'>;
 };
 type Zustand = { art: 'laedt' } | { art: 'ohne' } | { art: 'fehlt' } | Bereit;
 
@@ -172,6 +175,7 @@ export function UebenInsel({
         },
         ziffern: e.ziffern,
         optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
+        kursstand: { verzeichnis: v, einheit: einheit.schluessel },
         entwurf: Boolean(vermerk && 'entwurf' in vermerk && vermerk.entwurf),
         // die nächste Einheit automatisch speichern (ADR 0039 Nr. 12): nur im Kopf geprüft, voll erst beim Spielen
         ...(naechste ? { vorladen: () => ladePaketKopf(sp, kurs, naechste) } : {}),
@@ -212,11 +216,15 @@ export function UebenInsel({
     );
   }
 
-  const { sp, profil, lektion, folge } = z;
+  const { sp, profil, lektion, folge, kursstand } = z;
   const meldeEreignis = (e: EreignisEntwurf) => melde(kette.current, sp, profil, e);
   const fertig = async () => {
     await allesGeschrieben(kette.current, sp, profil);
+    // geschaffte Lektionen vor und nach der Ableitung: Was dazukommt, knüpft der Abschluss am Teppich des Kurses an
+    const geschafft = async () => new Set((await sp.alle('lektionen', profilBereich(profil.id))).map((x) => x.lektion));
+    const vorher = await geschafft();
     const ende = await nachDerLektion(sp, profil.id);
+    if (ende && kursstand) ende.kurs = { ...kursstand, vorher, nachher: await geschafft() };
     const weiter = await folge();
     await merkeWeiter(
       sp,
@@ -252,6 +260,7 @@ export function UebenInsel({
           melden={melden ? { kurs, texte: melden } : undefined}
           abgabe={schreibabgabe && istRichtung(kurs) ? { kurs, texte: schreibabgabe } : undefined}
           abschluss={abschluss}
+          teppich={Boolean(kursstand)}
         />
       </Suspense>
     </SpielerGrenze>
@@ -259,7 +268,7 @@ export function UebenInsel({
   if (!z.entwurf) return spieler;
   // Vorschau des Wissenskurses (L3-E22): deutlich als ungeprüfter Entwurf gekennzeichnet, vor der ersten Aufgabe
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       <EntwurfHinweis titel={texte.entwurfTitel} text={texte.entwurfText} kennung="lektion" />
       {spieler}
     </div>

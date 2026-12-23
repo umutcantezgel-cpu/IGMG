@@ -64,74 +64,89 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         ]
       : []),
   ];
+  const koranpfad = kurs === 'koran' && ui !== 'ar';
+  const vorab = vorschau || hinweise.length > 0;
   return (
     <Rahmen ui={ui} bereich={null} pfad={kurs}>
       <Seitenkopf
         zurueck={{ adresse: lernAdresse(ui), text: t('lernpfad.alleKurse') }}
         titel={kursTitel(ui, kurs)}
         einleitung={kursUntertitel(ui, kurs)}
+        kante={vorab ? undefined : 'var(--color-gruen-950)'}
         zusatz={
-          ziel ? (
+          // Name der Sprache in der Sprache selbst – entfällt, wenn der Titel schon so heißt
+          ziel && ziel !== ui ? (
             <p lang={ziel} dir={richtung(ziel)} className="text-30 font-bold">
               {lernTexte(ziel)('sprache.eigenname')}
             </p>
           ) : null
         }
       />
-      <div className="flex flex-col gap-abschnitt-klein">
-        {vorschau ? <EntwurfHinweis titel={t('lernpfad.vorschauTitel')} text={t('lernpfad.vorschauText')} kennung="kurs" /> : null}
-        {hinweise.length ? (
-          <ul className="flex max-w-einleitung flex-col gap-2 border-y-2 border-tinte py-5">
-            {hinweise.map((h) => (
-              <li key={h.text} className="flex gap-3 text-18">
-                <LernStern className="mt-1 size-5 shrink-0 text-gruen-700" />
-                {h.text}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {wege.length ? (
-          <ul className="grid border-b-2 border-tinte sm:grid-cols-2 sm:gap-x-8">
-            {wege.map(({ adresse, titel, text, Zeichen }) => (
-              <li key={adresse} className="group relative flex gap-4 border-t-2 border-tinte py-5 hover:bg-weiss sm:px-2">
-                <Zeichen aria-hidden className="mt-1 size-7 shrink-0" />
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-24 leading-ueberschrift font-bold">
-                    <a href={adresse} className="text-tinte no-underline after:absolute after:inset-0 hover:text-tinte">
-                      {titel}
-                    </a>
-                  </h2>
-                  <p className="text-pretty text-tinte-2">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {/* Platz für die Stationen (eine Bildschirmhöhe), damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */}
+      {vorab ? (
+        <div className="flex flex-col gap-6 pb-abschnitt-klein">
+          {vorschau ? <EntwurfHinweis titel={t('lernpfad.vorschauTitel')} text={t('lernpfad.vorschauText')} kennung="kurs" /> : null}
+          {hinweise.length ? (
+            <ul className="flex max-w-einleitung flex-col gap-2 border-y-2 border-tinte py-5">
+              {hinweise.map((h) => (
+                <li key={h.text} className="flex gap-3 text-18">
+                  <LernStern className="mt-1 size-5 shrink-0 text-gruen-700" />
+                  {h.text}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {koranpfad ? (
         <section aria-labelledby="lernpfad" className="flex min-h-svh flex-col gap-4">
           <h2 id="lernpfad" className="text-display-2 font-bold">
             {t('lernpfad.einheiten')}
           </h2>
-          {kurs === 'koran' && ui !== 'ar' ? (
-            // Koran-Arabisch: eigener Pfad je Sprache der Bedeutungen (L6-05); nur freigegebene Bedeutungen, sonst „Bedeutung folgt“
-            <KoranPfadInsel
-              ui={ui}
-              sprache={ui}
-              adresse={lernAdresse(ui, kurs)}
-              stufen={rohTexte(ui, 'lernpfad').stufe}
-              texte={rohTexte(ui, 'koranpfad')}
-            />
-          ) : (
-            <LernpfadInsel
-              ui={ui}
-              kurs={kurs}
-              adresse={lernAdresse(ui, kurs)}
-              texte={rohTexte(ui, 'lernpfad')}
-              stufenTexte={rohTexte(ui, 'ansichten').stufen}
-            />
-          )}
+          {/* Koran-Arabisch: eigener Pfad je Sprache der Bedeutungen (L6-05); nur freigegebene Bedeutungen, sonst „Bedeutung folgt“ */}
+          <KoranPfadInsel
+            ui={ui}
+            sprache={ui}
+            adresse={lernAdresse(ui, kurs)}
+            stufen={rohTexte(ui, 'lernpfad').stufe}
+            texte={rohTexte(ui, 'koranpfad')}
+          />
         </section>
-      </div>
+      ) : (
+        /* Werkstatt: dunkler Grund über die ganze Breite, auf dem der Teppich des Kurses liegt (ADR 0055). Eine Bildschirmhöhe
+           Platz, damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */
+        <section data-voll aria-labelledby="lernpfad" className="flex min-h-svh flex-col">
+          <div className="bg-gruen-950 pt-4 text-weiss">
+            <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-10 gap-y-4 px-4 md:px-8">
+              <h2 id="lernpfad" className="text-30 font-bold md:text-36">
+                {t('lernpfad.einheiten')}
+              </h2>
+              {wege.length ? (
+                <ul className="flex flex-wrap gap-2 sm:gap-3">
+                  {wege.map(({ adresse, titel, text, Zeichen }) => (
+                    <li key={adresse}>
+                      <a
+                        href={adresse}
+                        title={text}
+                        className="inline-flex min-h-12 druck items-center gap-2 border-2 border-weiss px-3 text-16 font-bold text-weiss no-underline outline-weiss hover:bg-weiss hover:text-tinte sm:gap-3 sm:px-5 sm:text-18"
+                      >
+                        <Zeichen aria-hidden className="size-5 shrink-0" />
+                        {titel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+          <LernpfadInsel
+            ui={ui}
+            kurs={kurs}
+            adresse={lernAdresse(ui, kurs)}
+            texte={rohTexte(ui, 'lernpfad')}
+            stufenTexte={rohTexte(ui, 'ansichten').stufen}
+          />
+        </section>
+      )}
     </Rahmen>
   );
 }

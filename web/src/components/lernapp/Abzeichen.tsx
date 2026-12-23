@@ -84,23 +84,23 @@ export function abzeichenText(
 
 /**
  * Form eines Abzeichens aus der Achtstern-Geometrie (ADR 0043 Nr. 5): Der Rang in der Gruppe ändert die Form, nicht nur
- * die Farbe – Rang 1 eine Linie, 2 eine zweite Linie innen, 3 getönte Fläche, 4 kräftige Fläche mit hellem Kern, 5 dazu
- * ein Kranz aus acht Punkten. Noch offene Abzeichen stehen als blasse Linie da. Dekorativ (`aria-hidden`).
+ * die Farbe – ein Siegel aus Glasur: Rang 1 der volle Stern, 2 eine Linie innen, 3 ein getönter Kern, 4 ein heller Kern in
+ * Gold gefasst, 5 dazu ein Kranz aus acht Punkten. Noch offene Abzeichen stehen als blasse Linie da. Dekorativ (`aria-hidden`).
  */
 function Form({ rang, offen }: { rang: number; offen: boolean }) {
-  const aussen = offen
-    ? 'fill-weiss stroke-tinte-3'
+  const aussen = offen ? 'fill-none stroke-tinte-3' : 'fill-current stroke-current';
+  const innen = offen
+    ? 'fill-none stroke-tinte-3'
     : rang >= 4
-      ? 'fill-current stroke-current'
+      ? 'fill-weiss stroke-gold'
       : rang === 3
-        ? 'fill-current/25 stroke-current'
-        : 'fill-weiss stroke-current';
-  const innen = offen ? 'fill-none stroke-tinte-3' : rang >= 3 ? 'fill-weiss stroke-current' : 'fill-none stroke-current';
+        ? 'fill-weiss/20 stroke-weiss'
+        : 'fill-none stroke-weiss';
   return (
     <svg aria-hidden viewBox="1 1 22 22" className="absolute inset-0 size-full overflow-visible">
-      {rang >= 5 && !offen ? KRANZ.map((p) => <circle key={`${p.x},${p.y}`} cx={p.x} cy={p.y} r={0.9} className="fill-current" />) : null}
+      {rang >= 5 && !offen ? KRANZ.map((p) => <circle key={`${p.x},${p.y}`} cx={p.x} cy={p.y} r={0.9} className="fill-gold" />) : null}
       <path d={STERN} className={aussen} strokeWidth={1.25} strokeLinejoin="round" />
-      {rang >= 2 ? <path d={STERN} transform={INNEN} className={innen} strokeWidth={1.25} strokeLinejoin="round" /> : null}
+      {rang >= 2 ? <path d={STERN} transform={INNEN} className={innen} strokeWidth={0.75} strokeLinejoin="round" /> : null}
     </svg>
   );
 }
@@ -139,14 +139,14 @@ export function Abzeichen({
       data-abzeichen={art ? `${art.gruppe}-${art.wert}` : undefined}
     >
       <span
-        className={`relative inline-flex size-28 shrink-0 items-center justify-center ${offen || !art ? 'text-gruen-700' : GLASUR[art.gruppe]}`}
+        className={`relative inline-flex size-32 shrink-0 items-center justify-center ${offen || !art ? 'text-gruen-700' : GLASUR[art.gruppe]}`}
       >
         <Form rang={art?.rang ?? 1} offen={offen} />
         {art
           ? createElement(symbolVon(art), {
               'aria-hidden': true,
               strokeWidth: 2,
-              className: `relative size-9 ${offen ? 'text-tinte-2' : ''}`,
+              className: `relative size-10 ${offen ? 'text-tinte-2' : art.rang < 4 ? 'text-weiss' : ''}`,
             })
           : null}
       </span>

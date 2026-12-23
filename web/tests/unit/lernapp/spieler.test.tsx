@@ -161,7 +161,7 @@ describe('Auswahl', () => {
     );
     expect(html).toContain('<fieldset class="flex flex-col gap-5" disabled=""');
     expect(html).toContain('border-fehler bg-fehler-toenung');
-    expect(html).toContain('border-gruen-700 bg-gruen-50 text-gruen-800');
+    expect(html).toContain('border-gruen-700 bg-gruen-700 text-weiss');
   });
 
   it('arabische Oberfläche: Ziffern östlich; arabischer Inhalt mit lang/dir und Kursschrift', () => {

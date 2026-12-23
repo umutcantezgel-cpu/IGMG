@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCheck, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, RotateCcw } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { formatiere } from '@/lib/lernapp/format';
 import type { KursSlug, Oberflaeche } from '@/lib/lernapp/kurse';
@@ -84,11 +84,27 @@ export function HeuteInsel({
   const faellig = stand.faellig.filter((f) => f.anzahl > 0 && adressen.kurs[f.kurs]);
 
   return (
-    <section aria-labelledby="heute-titel" className="grid gap-x-12 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <h2 id="heute-titel" className="text-display-2 font-bold">
+    <section
+      aria-labelledby="heute-titel"
+      className={`grid gap-x-12 gap-y-8 ${stand.serie ? 'lg:grid-cols-2' : 'md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}
+    >
+      <h2 id="heute-titel" className={`text-display-2 font-bold ${stand.serie ? 'lg:col-span-2' : ''}`}>
         {texte.titel}
       </h2>
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-6">
+        {stand.weiter && adressen.kurs[stand.weiter.kurs] ? (
+          <a
+            href={`${adressen.kurs[stand.weiter.kurs]}/ueben?l=${encodeURIComponent(stand.weiter.lektion)}`}
+            className="webplatte flex druck items-center justify-between gap-6 px-5 py-12 no-underline hover:bg-gruen-800 hover:text-weiss md:px-8"
+          >
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="font-display text-36 leading-ueberschrift font-bold md:text-48">{texte.weiter}</span>
+              <span className="text-18 text-gruen-100">{stand.weiter.titel ?? kurse[stand.weiter.kurs] ?? texte.weiterText}</span>
+            </span>
+            <ArrowRight aria-hidden className="size-10 shrink-0 text-gold md:size-14 rtl:rotate-180" />
+          </a>
+        ) : null}
+        {!stand.begonnen ? <p className="text-16 text-tinte-2">{texte.nochNichts}</p> : null}
         <div className="flex flex-col gap-4 border-t-2 border-tinte pt-3">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span className="flex items-center gap-2 font-bold">
@@ -116,31 +132,6 @@ export function HeuteInsel({
             </>
           )}
         </div>
-        {stand.serie ? (
-          <Serie
-            laenge={stand.serie.laenge}
-            woche={stand.serie.woche}
-            heute={stand.serie.heute}
-            texte={serieTexte}
-            ui={ui}
-            ziffern={einstellungen.ziffern}
-            wiedereinstieg={stand.serie.wiedereinstieg}
-            pausetage={stand.serie.pausetage}
-          />
-        ) : null}
-        {stand.weiter && adressen.kurs[stand.weiter.kurs] ? (
-          <a
-            href={`${adressen.kurs[stand.weiter.kurs]}/ueben?l=${encodeURIComponent(stand.weiter.lektion)}`}
-            className="flex min-h-14 items-center gap-4 rounded-pill bg-gruen-700 px-6 py-4 text-20 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
-          >
-            <Sparkles aria-hidden className="size-5 shrink-0" />
-            <span className="flex flex-col">
-              <span>{texte.weiter}</span>
-              <span className="text-16 font-normal">{stand.weiter.titel ?? kurse[stand.weiter.kurs] ?? texte.weiterText}</span>
-            </span>
-          </a>
-        ) : null}
-        {!stand.begonnen ? <p className="text-16 text-tinte-2">{texte.nochNichts}</p> : null}
         {faellig.length ? (
           <ul className="flex flex-col">
             {faellig.map((k) => (
@@ -161,6 +152,18 @@ export function HeuteInsel({
           </ul>
         ) : null}
       </div>
+      {stand.serie ? (
+        <Serie
+          laenge={stand.serie.laenge}
+          woche={stand.serie.woche}
+          heute={stand.serie.heute}
+          texte={serieTexte}
+          ui={ui}
+          ziffern={einstellungen.ziffern}
+          wiedereinstieg={stand.serie.wiedereinstieg}
+          pausetage={stand.serie.pausetage}
+        />
+      ) : null}
     </section>
   );
 }

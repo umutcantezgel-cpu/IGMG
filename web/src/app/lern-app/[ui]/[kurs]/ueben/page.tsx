@@ -35,35 +35,43 @@ export default async function Ueben({ params }: PageProps<'/lern-app/[ui]/[kurs]
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/ueben`}>
       <Seitenkopf
         klein
+        kante="var(--lern-kante, var(--color-papier))"
         zurueck={{ adresse: lernpfad.adresse, text: kursTitel(ui, kurs) }}
         titel={t('ueben.titel')}
         einleitung={t('ueben.text')}
       />
       {/* Platz für den Spieler (eine Bildschirmhöhe), damit der Fuß beim Laden nicht springt (CLS) */}
-      <div className="min-h-svh">
-        <Suspense fallback={<p className="text-18 text-tinte-2">{t('ueben.laedt')}</p>}>
-          <UebenInsel
-            ui={ui}
-            kurs={kurs}
-            texte={rohTexte(ui, 'ueben')}
-            spielerTexte={{
-              spieler: rohTexte(ui, 'spieler'),
-              aufgaben: rohTexte(ui, 'aufgaben'),
-              tastatur: rohTexte(ui, 'tastatur'),
-              aufgaben2: rohTexte(ui, 'aufgaben2'),
-              sprechen: rohTexte(ui, 'sprechen'),
-              schreiben: rohTexte(ui, 'schreiben'),
-              ansichten: rohTexte(ui, 'ansichten'),
-              abschluss: { abschluss: rohTexte(ui, 'abschluss'), serie: rohTexte(ui, 'serie'), abzeichen: rohTexte(ui, 'abzeichen') },
-            }}
-            spracherkennung={await funktionAn('lernapp_sprechen')}
-            // „Fehler melden“ braucht eine Aufgabe in `lernapp_aufgabe`; der Koran-Pfad hat seine Aufgaben nur im Paket (L6-05)
-            melden={kurs !== 'koran' && (await funktionAn('lernapp_meldungen')) ? rohTexte(ui, 'melden') : undefined}
-            // Schreibabgabe an die Lehrkraft (L5-03): nur Sprachkurse, nur mit `lernapp_gruppen` (Personendaten); den Rest prüft der Server
-            schreibabgabe={istRichtung(kurs) && (await funktionAn('lernapp_gruppen')) ? rohTexte(ui, 'schreibabgabe') : undefined}
-            lernpfad={lernpfad}
-          />
-        </Suspense>
+      <div data-voll className="uebung-buehne min-h-svh">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+          <Suspense fallback={<p className="text-18 text-tinte-2">{t('ueben.laedt')}</p>}>
+            <UebenInsel
+              ui={ui}
+              kurs={kurs}
+              texte={rohTexte(ui, 'ueben')}
+              spielerTexte={{
+                spieler: rohTexte(ui, 'spieler'),
+                aufgaben: rohTexte(ui, 'aufgaben'),
+                tastatur: rohTexte(ui, 'tastatur'),
+                aufgaben2: rohTexte(ui, 'aufgaben2'),
+                sprechen: rohTexte(ui, 'sprechen'),
+                schreiben: rohTexte(ui, 'schreiben'),
+                ansichten: rohTexte(ui, 'ansichten'),
+                abschluss: {
+                  abschluss: rohTexte(ui, 'abschluss'),
+                  serie: rohTexte(ui, 'serie'),
+                  abzeichen: rohTexte(ui, 'abzeichen'),
+                  teppich: { einheit: rohTexte(ui, 'lernpfad').einheit, fortschritt: rohTexte(ui, 'lernpfad').fortschritt },
+                },
+              }}
+              spracherkennung={await funktionAn('lernapp_sprechen')}
+              // „Fehler melden“ braucht eine Aufgabe in `lernapp_aufgabe`; der Koran-Pfad hat seine Aufgaben nur im Paket (L6-05)
+              melden={kurs !== 'koran' && (await funktionAn('lernapp_meldungen')) ? rohTexte(ui, 'melden') : undefined}
+              // Schreibabgabe an die Lehrkraft (L5-03): nur Sprachkurse, nur mit `lernapp_gruppen` (Personendaten); den Rest prüft der Server
+              schreibabgabe={istRichtung(kurs) && (await funktionAn('lernapp_gruppen')) ? rohTexte(ui, 'schreibabgabe') : undefined}
+              lernpfad={lernpfad}
+            />
+          </Suspense>
+        </div>
       </div>
     </Rahmen>
   );

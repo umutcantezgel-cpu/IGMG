@@ -1,27 +1,27 @@
 {
   "spieler": {
     "datei": "src/components/lernapp/Spieler.tsx",
-    "text": "min-h-12 druck rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800"
+    "text": "min-h-14 druck rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800"
   },
   "auswahl": {
     "datei": "src/components/lernapp/aufgaben/Auswahl.tsx",
-    "text": "rounded-md bg-gruen-950 px-4 py-10 text-center text-36 font-bold text-balance text-weiss md:py-14 md:text-48"
+    "text": "webplatte flex items-center justify-center px-5 py-14 text-center font-bold text-balance lg:min-h-80 "
   },
   "paare": {
     "datei": "src/components/lernapp/aufgaben/Paare.tsx",
-    "text": "flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border-2 px-4 py-2 text-start text-20"
+    "text": "flex min-h-16 w-full items-center justify-between gap-3 border-2 px-4 py-3 text-start text-20"
   },
   "wortbank": {
     "datei": "src/components/lernapp/aufgaben/Wortbank.tsx",
-    "text": "min-h-11 min-w-11 rounded-md border-2 px-3 py-1 text-20"
+    "text": "min-h-12 min-w-12 border-2 px-4 py-2 text-20 font-bold md:min-h-14"
   },
   "bild_wort": {
     "datei": "src/components/lernapp/aufgaben/BildWort.tsx",
-    "text": "flex flex-col items-center gap-3 px-4 py-6 flaeche"
+    "text": "webplatte-hell flex flex-col items-center gap-3 px-4 py-12 lg:min-h-80 lg:justify-center"
   },
   "frei": {
     "datei": "src/components/lernapp/aufgaben/Frei.tsx",
-    "text": "px-4 py-5 text-24 flaeche"
+    "text": "webplatte px-5 py-14 text-center text-30 font-bold text-balance md:text-48"
   },
   "luecke": {
     "datei": "src/components/lernapp/aufgaben/Luecke.tsx",
@@ -37,15 +37,15 @@
   },
   "harakat": {
     "datei": "src/components/lernapp/aufgaben/Harakat.tsx",
-    "text": "px-4 py-4 text-20 flaeche"
+    "text": "webplatte flex flex-wrap items-center justify-center gap-x-3 px-5 py-12 text-24 md:text-30 lg:min-h-80"
   },
   "wahr_falsch": {
     "datei": "src/components/lernapp/aufgaben/WahrFalsch.tsx",
-    "text": "flex flex-col gap-2 px-4 py-5 flaeche"
+    "text": "webplatte flex flex-col justify-center gap-3 px-5 py-12 text-pretty"
   },
   "zuordnen": {
     "datei": "src/components/lernapp/aufgaben/Zuordnen.tsx",
-    "text": "flex min-w-0 flex-col gap-3 rounded-lg border-2 border-linie bg-weiss p-4"
+    "text": "flex min-w-0 flex-col gap-3 border-2 border-rand bg-weiss p-4 md:p-6"
   },
   "reihenfolge": {
     "datei": "src/components/lernapp/aufgaben/Reihenfolge.tsx",
@@ -53,7 +53,7 @@
   },
   "fallfrage": {
     "datei": "src/components/lernapp/aufgaben/Fallfrage.tsx",
-    "text": "flex min-w-0 flex-col gap-3 px-4 py-5 flaeche"
+    "text": "webplatte flex min-w-0 flex-col gap-3 px-5 py-12 md:px-8"
   },
   "koran_wort": {
     "datei": "src/components/lernapp/aufgaben/KoranWort.tsx",
@@ -61,15 +61,15 @@
   },
   "optionsgruppe": {
     "datei": "src/components/lernapp/aufgaben/Optionsgruppe.tsx",
-    "text": "flex min-h-16 items-center gap-4 rounded-md border-2 px-4 py-3 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 "
+    "text": "grid auto-rows-min content-start gap-3 "
   },
   "abspieler": {
     "datei": "src/components/lernapp/aufgaben/Abspieler.tsx",
-    "text": "druck inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-gruen-700 px-5 font-bold disabled:border-linie disabled:text-tinte-3"
+    "text": "druck inline-flex items-center gap-3 rounded-pill font-bold outline-weiss disabled:opacity-70"
   },
   "texteingabe": {
     "datei": "src/components/lernapp/aufgaben/schreibmarke.ts",
-    "text": "min-h-12 rounded-md border-2 bg-weiss px-3 py-1 "
+    "text": "min-h-16 w-full px-5"
   },
   "zeichenhilfe": {
     "datei": "src/components/lernapp/aufgaben/Zeichenhilfe.tsx",
@@ -93,7 +93,7 @@
   },
   "geschichte": {
     "datei": "src/components/lernapp/aufgaben/Geschichte.tsx",
-    "text": "flex flex-col gap-3 rounded-lg border-2 border-linie bg-weiss p-4 outline-none"
+    "text": "webplatte px-5 py-12 text-30 font-bold md:px-8 md:text-48"
   },
   "lesen_fragen": {
     "datei": "src/components/lernapp/aufgaben/LesenFragen.tsx",
@@ -101,15 +101,15 @@
   },
   "grammatik_tipp": {
     "datei": "src/components/lernapp/aufgaben/GrammatikTipp.tsx",
-    "text": "flex flex-col gap-5 rounded-lg border-2 border-gruen-700 bg-weiss p-5 md:p-8"
+    "text": "webplatte px-5 py-12 text-30 leading-ueberschrift font-bold text-balance md:px-8 md:py-14 md:text-48"
   },
   "schrift_ar": {
     "datei": "src/components/lernapp/aufgaben/SchriftAr.tsx",
-    "text": "flex justify-center px-4 py-2 flaeche"
+    "text": "webplatte-hell flex justify-center px-4 py-10"
   },
   "schrift_wahl": {
     "datei": "src/components/lernapp/aufgaben/SchriftWahl.tsx",
-    "text": "flex flex-col items-center justify-center gap-3 px-4 py-6 flaeche"
+    "text": "webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12"
   },
   "sprechen": {
     "datei": "src/components/lernapp/sprechen/Sprechen.tsx",
@@ -121,7 +121,7 @@
   },
   "wahlgruppe": {
     "datei": "src/components/lernapp/aufgaben/Wahlgruppe.tsx",
-    "text": "inline-flex size-9 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
+    "text": "grid auto-rows-fr gap-3 "
   },
   "anhoeren": {
     "datei": "src/components/lernapp/Anhoeren.tsx",

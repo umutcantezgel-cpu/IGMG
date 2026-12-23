@@ -3,6 +3,7 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
 import type { UiSprache } from '../typen';
+import { OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
 
 export type WahlOption = { index: number; inhalt: ReactNode };
 
@@ -72,30 +73,17 @@ export function Wahlgruppe({
       <p id={`${id}-tasten`} className="sr-only">
         {formatiere(tasten, { n: optionen.length }, sprache, ziffern)}
       </p>
-      <div ref={gruppe} className={`grid gap-3 ${zweispaltig ? 'sm:grid-cols-2' : ''}`} onKeyDown={taste}>
+      <div ref={gruppe} className={`grid auto-rows-fr gap-3 ${zweispaltig ? 'sm:grid-cols-2' : ''}`} onKeyDown={taste}>
         {optionen.map(({ index, inhalt }, pos) => {
           const ist = gewaehlt === index;
           const loest = richtig !== null && index === richtig;
           const daneben = richtig !== null && ist && !loest;
-          const zustand = loest
-            ? 'border-gruen-700 bg-gruen-50 text-gruen-800'
-            : daneben
-              ? 'border-fehler bg-fehler-toenung text-fehler'
-              : richtig !== null
-                ? 'border-linie bg-weiss text-tinte-3'
-                : ist
-                  ? 'border-gruen-700 bg-gruen-50'
-                  : 'border-rand bg-weiss hover:border-gruen-700';
+          const [platte, ziffer] = optionsfarben(ist, richtig === null ? null : loest);
           return (
             <label key={index} className="block cursor-pointer">
               <input type="radio" name={`${id}-wahl`} value={index} checked={ist} onChange={() => setze(index)} className="peer sr-only" />
-              <span
-                className={`flex min-h-14 items-center gap-3 rounded-lg border-2 px-4 py-2 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 ${gross ? 'text-30' : 'text-20'} ${zustand}`}
-              >
-                <span
-                  aria-hidden
-                  className="inline-flex size-9 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
-                >
+              <span className={`${OPTION} ${gross ? 'font-bold md:text-36' : ''} ${platte}`}>
+                <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
                   {zahl(pos + 1, sprache, ziffern)}
                 </span>
                 <span className="min-w-0 flex-1">{inhalt}</span>

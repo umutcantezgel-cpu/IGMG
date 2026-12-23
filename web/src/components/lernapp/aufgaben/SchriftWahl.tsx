@@ -43,20 +43,18 @@ export default function SchriftWahl({
   return (
     <div className="flex flex-col gap-5">
       {hoeruebung ? (
-        <div className="px-4 py-6 flaeche">
-          <Abspieler
-            hoeren={hoeruebung}
-            texte={texte.hoeren}
-            gesperrt={gesperrt}
-            ausgewertet={auswertung !== null}
-            ueberspringe={ueberspringe}
-            nurUeberspringen={nurUeberspringen}
-            melde={melde}
-          />
-        </div>
+        <Abspieler
+          hoeren={hoeruebung}
+          texte={texte.hoeren}
+          gesperrt={gesperrt}
+          ausgewertet={auswertung !== null}
+          ueberspringe={ueberspringe}
+          nurUeberspringen={nurUeberspringen}
+          melde={melde}
+        />
       ) : aufgabe.vorgabe ? (
-        <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 flaeche">
-          <p className="text-48 font-bold">
+        <div className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12">
+          <p className="text-display-1 leading-none font-bold">
             <InhaltText inhalt={aufgabe.vorgabe} />
           </p>
           <Anhoeren audio={aufgabe.hoeren?.audio} texte={g} aus={!optionen.hoeren} />

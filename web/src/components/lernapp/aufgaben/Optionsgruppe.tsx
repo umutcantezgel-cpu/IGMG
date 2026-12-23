@@ -5,6 +5,7 @@ import type { Inhalt } from '@/lib/lernapp/aufgaben/grundlagen';
 import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import { richtung, type UiSprache } from '../typen';
+import { NEBENEINANDER, OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
 
 /**
  * Radiogruppe der Übungstypen mit Wahl (PLAN §4: `bild_wort`, `hoeren_waehlen`, `minimalpaare`, `luecke`, `harakat`; L2-03:
@@ -30,6 +31,7 @@ export function Optionsgruppe({
   legendeSprache,
   alsText = false,
   beschriebenVon,
+  untereinander = false,
 }: {
   legende: string;
   /** Tastenhinweis mit `{n}` */
@@ -55,6 +57,8 @@ export function Optionsgruppe({
   alsText?: boolean;
   /** Kennung eines Elements, das die Gruppe zusätzlich beschreibt (z. B. der Satz mit „…“ beim Lückentext) – vor dem Tastenhinweis */
   beschriebenVon?: string;
+  /** mehrere Gruppen in einer Aufgabe: Kopf über den Optionen statt daneben */
+  untereinander?: boolean;
 }) {
   const id = useId();
   const gruppe = useRef<HTMLDivElement>(null);
@@ -81,60 +85,51 @@ export function Optionsgruppe({
       <legend className="sr-only" lang={legendeSprache} dir={legendeSprache ? richtung(legendeSprache) : undefined}>
         {legende}
       </legend>
-      {kopf}
-      <p id={`${id}-tasten`} className="sr-only">
-        {formatiere(tasten, { n: reihe.length }, ui, ziffern)}
-      </p>
-      <div ref={gruppe} className={`grid gap-3 ${gross ? '' : 'sm:grid-cols-2'}`} onKeyDown={taste}>
-        {reihe.map((i, pos) => {
-          const option = optionen[i];
-          if (!option) return null;
-          const gewaehlt = wahl === i;
-          const loest = richtig !== null && i === richtig;
-          const daneben = richtig !== null && gewaehlt && !loest;
-          const zustand = loest
-            ? 'border-gruen-700 bg-gruen-50 text-gruen-800'
-            : daneben
-              ? 'border-fehler bg-fehler-toenung text-fehler'
-              : richtig !== null
-                ? 'border-linie bg-weiss text-tinte-3'
-                : gewaehlt
-                  ? 'border-gruen-700 bg-gruen-50'
-                  : 'border-rand bg-weiss hover:border-gruen-700';
-          const text = beschreibung?.(i);
-          return (
-            <Fragment key={i}>
-              <label className="block cursor-pointer">
-                <input
-                  type="radio"
-                  name={`${id}-wahl`}
-                  value={i}
-                  checked={gewaehlt}
-                  aria-describedby={text ? `${id}-b${i}` : undefined}
-                  onChange={() => setzeWahl(i)}
-                  className="peer sr-only"
-                />
-                <span
-                  className={`flex min-h-16 items-center gap-4 rounded-md border-2 px-4 py-3 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 ${gross ? 'text-30' : 'text-20'} ${zustand}`}
-                >
-                  <span
-                    aria-hidden
-                    className="inline-flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
-                  >
-                    {zahl(pos + 1, ui, ziffern)}
+      <div className={kopf && !untereinander ? NEBENEINANDER : 'contents'}>
+        {kopf}
+        <p id={`${id}-tasten`} className="sr-only">
+          {formatiere(tasten, { n: reihe.length }, ui, ziffern)}
+        </p>
+        <div
+          ref={gruppe}
+          className={`grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : 'sm:grid-cols-2'}`}
+          onKeyDown={taste}
+        >
+          {reihe.map((i, pos) => {
+            const option = optionen[i];
+            if (!option) return null;
+            const gewaehlt = wahl === i;
+            const [platte, ziffer] = optionsfarben(gewaehlt, richtig === null ? null : i === richtig);
+            const text = beschreibung?.(i);
+            return (
+              <Fragment key={i}>
+                <label className="block cursor-pointer">
+                  <input
+                    type="radio"
+                    name={`${id}-wahl`}
+                    value={i}
+                    checked={gewaehlt}
+                    aria-describedby={text ? `${id}-b${i}` : undefined}
+                    onChange={() => setzeWahl(i)}
+                    className="peer sr-only"
+                  />
+                  <span className={`${OPTION} ${gross ? 'text-30' : ''} ${platte}`}>
+                    <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
+                      {zahl(pos + 1, ui, ziffern)}
+                    </span>
+                    {alsText ? <span>{option.text}</span> : <InhaltText inhalt={option} gross={gross} />}
                   </span>
-                  {alsText ? <span>{option.text}</span> : <InhaltText inhalt={option} gross={gross} />}
-                </span>
-              </label>
-              {/* außerhalb des Labels: Beschreibung, nicht Teil des Namens */}
-              {text ? (
-                <span id={`${id}-b${i}`} className="sr-only">
-                  {text}
-                </span>
-              ) : null}
-            </Fragment>
-          );
-        })}
+                </label>
+                {/* außerhalb des Labels: Beschreibung, nicht Teil des Namens */}
+                {text ? (
+                  <span id={`${id}-b${i}`} className="sr-only">
+                    {text}
+                  </span>
+                ) : null}
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
     </fieldset>
   );

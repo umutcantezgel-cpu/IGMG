@@ -36,6 +36,7 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/wiederholen`}>
       <Seitenkopf
         klein
+        kante="var(--lern-kante, var(--color-papier))"
         zurueck={{ adresse: lernAdresse(ui, kurs), text: kursTitel(ui, kurs) }}
         titel={t('wiederholen.titel')}
         einleitung={t('wiederholen.text')}
@@ -44,25 +45,27 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
         <EntwurfHinweis titel={t('lernpfad.vorschauTitel')} text={t('lernpfad.vorschauText')} kennung="wiederholen" />
       ) : null}
       {/* Platz für den Spieler (eine Bildschirmhöhe), damit der Fuß beim Laden nicht springt (CLS) */}
-      <section id="wiederholen-sitzung" aria-label={t('wiederholen.titel')} className="min-h-svh">
-        <WiederholenInsel
-          ui={ui}
-          kurs={kurs}
-          texte={rohTexte(ui, 'wiederholen')}
-          spielerTexte={{
-            spieler: rohTexte(ui, 'spieler'),
-            aufgaben: rohTexte(ui, 'aufgaben'),
-            tastatur: rohTexte(ui, 'tastatur'),
-            aufgaben2: rohTexte(ui, 'aufgaben2'),
-            sprechen: rohTexte(ui, 'sprechen'),
-            schreiben: rohTexte(ui, 'schreiben'),
-            ansichten: rohTexte(ui, 'ansichten'),
-            abschluss: { abschluss: rohTexte(ui, 'abschluss'), serie: rohTexte(ui, 'serie'), abzeichen: rohTexte(ui, 'abzeichen') },
-          }}
-          spracherkennung={await funktionAn('lernapp_sprechen')}
-          melden={(await funktionAn('lernapp_meldungen')) ? rohTexte(ui, 'melden') : undefined}
-          lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
-        />
+      <section data-voll id="wiederholen-sitzung" aria-label={t('wiederholen.titel')} className="uebung-buehne min-h-svh">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+          <WiederholenInsel
+            ui={ui}
+            kurs={kurs}
+            texte={rohTexte(ui, 'wiederholen')}
+            spielerTexte={{
+              spieler: rohTexte(ui, 'spieler'),
+              aufgaben: rohTexte(ui, 'aufgaben'),
+              tastatur: rohTexte(ui, 'tastatur'),
+              aufgaben2: rohTexte(ui, 'aufgaben2'),
+              sprechen: rohTexte(ui, 'sprechen'),
+              schreiben: rohTexte(ui, 'schreiben'),
+              ansichten: rohTexte(ui, 'ansichten'),
+              abschluss: { abschluss: rohTexte(ui, 'abschluss'), serie: rohTexte(ui, 'serie'), abzeichen: rohTexte(ui, 'abzeichen') },
+            }}
+            spracherkennung={await funktionAn('lernapp_sprechen')}
+            melden={(await funktionAn('lernapp_meldungen')) ? rohTexte(ui, 'melden') : undefined}
+            lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
+          />
+        </div>
       </section>
     </Rahmen>
   );

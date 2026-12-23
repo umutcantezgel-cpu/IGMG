@@ -69,12 +69,12 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
           const gewaehlt = z.gewaehlt?.seite === seite && z.gewaehlt.index === i;
           const fehler = z.fehler !== null && z.fehler[seite === 'links' ? 0 : 1] === i;
           const zustand = gefunden
-            ? 'border-linie bg-sand text-tinte-2 opacity-60'
+            ? 'border-transparent bg-gruen-100 text-gruen-800'
             : fehler
               ? 'border-fehler bg-fehler-toenung text-fehler'
               : gewaehlt
-                ? 'border-gruen-700 bg-gruen-50 text-gruen-800'
-                : 'border-rand bg-weiss hover:border-gruen-700';
+                ? 'border-gruen-950 bg-gruen-950 text-weiss'
+                : 'border-rand bg-weiss hover:border-tinte';
           const partner = gefunden ? inhalt(seite === 'links' ? 'rechts' : 'links', i).text : '';
           return (
             <li key={i}>
@@ -84,7 +84,7 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
                 aria-disabled={gefunden || gesperrt}
                 onClick={() => waehle(seite, i)}
                 onKeyDown={(e) => taste(e, liste, pos)}
-                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border-2 px-4 py-2 text-start text-20 transition-colors duration-(--dauer-rueckmeldung) ${zustand}`}
+                className={`flex min-h-16 w-full items-center justify-between gap-3 border-2 px-4 py-3 text-start text-20 transition-colors duration-(--dauer-rueckmeldung) md:min-h-20 md:px-6 md:text-24 ${zustand}`}
               >
                 <InhaltText inhalt={inhalt(seite, i)} />
                 {gefunden ? (
@@ -113,7 +113,7 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:gap-8">
         <div className="flex flex-col gap-2">
           <h3 id={`${id}-links`} className="text-16 font-bold text-tinte-2">
             {t.links}

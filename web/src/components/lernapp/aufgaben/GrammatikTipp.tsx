@@ -20,33 +20,39 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
   const id = useId();
   const erklaerung = aufgabe.sprache === sprache ? {} : { lang: aufgabe.sprache, dir: richtung(aufgabe.sprache) };
   return (
-    <article aria-labelledby={`${id}-titel`} className="flex flex-col gap-5 rounded-lg border-2 border-gruen-700 bg-weiss p-5 md:p-8">
-      <h3 id={`${id}-titel`} {...erklaerung} className="text-24 font-bold">
+    <article aria-labelledby={`${id}-titel`} className="flex flex-col gap-10">
+      <h3
+        id={`${id}-titel`}
+        {...erklaerung}
+        className="webplatte px-5 py-12 text-30 leading-ueberschrift font-bold text-balance md:px-8 md:py-14 md:text-48"
+      >
         {aufgabe.titel}
       </h3>
       {aufgabe.abschnitte.map((a, i) => (
-        <section key={i} className="flex flex-col gap-3">
-          {a.ueberschrift ? (
-            <h4 {...erklaerung} className="text-20 font-bold">
-              {a.ueberschrift}
-            </h4>
-          ) : null}
-          {a.absaetze.map((p, k) => (
-            <p key={k} {...erklaerung} className="text-18">
-              {p}
-            </p>
-          ))}
+        <section key={i} className={a.beispiele ? 'grid gap-5 lg:grid-cols-2 lg:gap-12' : 'max-w-einleitung'}>
+          <div className="flex flex-col gap-4 text-pretty [--text-18:var(--text-20)]">
+            {a.ueberschrift ? (
+              <h4 {...erklaerung} className="text-24 font-bold md:text-30">
+                {a.ueberschrift}
+              </h4>
+            ) : null}
+            {a.absaetze.map((p, k) => (
+              <p key={k} {...erklaerung} className="text-18">
+                {p}
+              </p>
+            ))}
+          </div>
           {a.beispiele ? (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-4 bg-weiss p-5 md:p-8">
               <p className="text-16 font-bold text-tinte-2">{t.beispiele}</p>
-              <ul className="flex flex-col gap-2 border-s-4 border-gruen-700 ps-4">
+              <ul className="flex flex-col gap-5 border-s-4 border-gold ps-5">
                 {a.beispiele.map((b, k) => (
                   <li key={k} className="flex flex-col">
-                    <span className="text-20">
-                      <InhaltText inhalt={b.ziel} />
+                    <span className="text-24 leading-snug font-bold md:text-30">
+                      <InhaltText inhalt={b.ziel} gross />
                     </span>
                     {b.uebersetzung ? (
-                      <span className="text-16 text-tinte-2">
+                      <span className="text-18 text-tinte-2">
                         <InhaltText inhalt={b.uebersetzung} />
                       </span>
                     ) : null}
@@ -61,7 +67,7 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
         <button
           type="button"
           onClick={() => ueberspringe()}
-          className="min-h-12 druck self-end rounded-pill bg-gruen-700 px-8 font-bold text-weiss hover:bg-gruen-800"
+          className="min-h-14 druck self-end rounded-pill bg-gruen-700 px-10 text-20 font-bold text-weiss hover:bg-gruen-800 max-sm:w-full"
         >
           {t.verstanden}
         </button>

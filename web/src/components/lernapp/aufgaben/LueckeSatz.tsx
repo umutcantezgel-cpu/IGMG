@@ -25,7 +25,7 @@ export function LueckeSatz({
       <p
         lang={aufgabe.sprache}
         dir={dir}
-        className={`px-4 py-5 flaeche ${aufgabe.sprache === 'ar' ? 'font-arabic text-arabisch-2' : 'text-24'}`}
+        className={`webplatte-hell px-5 py-12 md:px-8 md:py-14 ${aufgabe.sprache === 'ar' ? 'font-arabic text-arabisch-2 [--text-arabisch-2:var(--text-arabisch-1)]' : 'text-24 leading-relaxed font-bold md:text-36'}`}
       >
         {aufgabe.vor}
         {luecke}

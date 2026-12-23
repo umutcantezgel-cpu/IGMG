@@ -31,8 +31,8 @@ export default function Frei({
   };
   return (
     <div className="flex flex-col gap-5">
-      <p className="px-4 py-5 text-24 flaeche">
-        <InhaltText inhalt={aufgabe.vorgabe} />
+      <p className="webplatte px-5 py-14 text-center text-30 font-bold text-balance md:text-48">
+        <InhaltText inhalt={aufgabe.vorgabe} gross />
       </p>
       <Texteingabe
         id={`${id}-antwort`}

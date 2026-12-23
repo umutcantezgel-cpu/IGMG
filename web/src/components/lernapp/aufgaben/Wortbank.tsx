@@ -10,7 +10,7 @@ import { type AufgabenProps, richtung } from '../typen';
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteWortbank as bewerte } from '@/lib/lernapp/aufgaben/wortbank';
 
-const KACHEL = 'min-h-11 min-w-11 rounded-md border-2 px-3 py-1 text-20';
+const KACHEL = 'min-h-12 min-w-12 border-2 px-4 py-2 text-20 font-bold md:min-h-14 md:px-5 md:text-24';
 
 /**
  * Übungstyp `wortbank` (PLAN §4): Kacheln aus der Bank in die Antwortzeile legen. Ziehen ist nie nötig (WCAG 2.5.7).
@@ -116,14 +116,14 @@ export default function Wortbank({
     <div className="flex flex-col gap-5">
       {/* ohne Vorgabe nur bei `satzbau` (Satzbau.tsx nutzt diese Bedienung) */}
       {aufgabe.vorgabe ? (
-        <p className="px-4 py-4 text-24 flaeche">
-          <InhaltText inhalt={aufgabe.vorgabe} />
+        <p className="webplatte px-5 py-12 text-center text-30 font-bold text-balance md:text-36">
+          <InhaltText inhalt={aufgabe.vorgabe} gross />
         </p>
       ) : null}
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <div className={`flex min-h-16 flex-col justify-end border-b-2 pb-2 ${zeile}`}>
+      <div className={`kettfaden flex min-h-24 flex-col justify-center border-y-2 py-4 md:min-h-32 ${zeile}`}>
         <h3 id={`${id}-antwort`} className="sr-only">
           {t.antwort}
         </h3>
@@ -148,7 +148,7 @@ export default function Wortbank({
                   aria-label={f(t.entfernen, text(k))}
                   onClick={() => nimm(pos)}
                   onKeyDown={(e) => antwortTaste(e, pos)}
-                  className={`${KACHEL} druck border-gruen-700 bg-weiss font-bold ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+                  className={`${KACHEL} druck border-gruen-950 bg-gruen-950 text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
                 >
                   {text(k)}
                 </button>
@@ -156,7 +156,7 @@ export default function Wortbank({
             ))}
           </ol>
         ) : (
-          <p className="text-18 text-tinte-3">{t.antwortLeer}</p>
+          <p className="self-start bg-papier pe-3 text-18 text-tinte-2">{t.antwortLeer}</p>
         )}
       </div>
       <div
@@ -188,7 +188,7 @@ export default function Wortbank({
               aria-label={f(t.hinzufuegen, text(k))}
               onClick={() => lege(k)}
               onKeyDown={(e) => bankTaste(e, pos)}
-              className={`${KACHEL} druck border-rand bg-weiss hover:border-gruen-700 disabled:text-tinte-3 ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+              className={`${KACHEL} druck border-rand bg-weiss hover:border-tinte disabled:text-tinte-2 ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
             >
               {text(k)}
             </button>
