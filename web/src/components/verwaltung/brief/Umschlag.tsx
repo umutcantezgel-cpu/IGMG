@@ -12,7 +12,7 @@ export const ART_FARBE: Record<EingangArt, { fuellung: string; flaeche: string }
 /** Kleiner Umschlag vor einer Zeile: neu = zu und farbig, sonst geöffnet mit dem Blatt darin. */
 export function Umschlag({ neu, fuellung }: { neu: boolean; fuellung: string }) {
   return (
-    <svg viewBox="0 0 48 40" aria-hidden className="h-10 w-12 shrink-0">
+    <svg viewBox="0 0 48 40" aria-hidden className="glasur-auf-grund h-10 w-12 shrink-0">
       {neu ? (
         <>
           <path d="M2 8h44v30H2z" className={fuellung} />

@@ -357,8 +357,15 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
             ) : (
               <article
                 aria-labelledby="lern-app-einwilligung"
-                className={cn('flex flex-col gap-3 border-l-6 pl-5 md:pl-7', lernapp.eigene ? 'border-gruen-700' : 'border-gold')}
+                className="@container relative isolate flex flex-col gap-4 border-2 border-tinte bg-weiss p-6 md:p-9"
               >
+                {/* Urkunde mit doppelter Rahmenlinie (Cetvel); ein Sternsiegel oben, sobald die Einwilligung steht */}
+                <span aria-hidden className="pointer-events-none absolute inset-1.5 -z-10 border-2 border-gold" />
+                {lernapp.eigene || lernapp.gilt ? (
+                  <span aria-hidden className="absolute -top-7 right-8 grid size-14 place-items-center bg-gruen-700 text-weiss sternform">
+                    <ShieldCheck className="size-6" />
+                  </span>
+                ) : null}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 id="lern-app-einwilligung" className="text-20">
                     {t('konto.lernapp.einwilligungTitel')}
@@ -374,12 +381,14 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
                 ) : null}
                 {lernapp.eigene || lernapp.gilt || lernappAn ? (
                   <>
-                    <p className="max-w-text text-16 font-bold text-tinte-2">{t('konto.lernapp.entwurf')}</p>
-                    {absaetze(t(`konto.lernapp.einwilligung.${lernapp.textArt}`)).map((a) => (
-                      <p key={a} className="max-w-text text-16 text-pretty">
-                        {a}
-                      </p>
-                    ))}
+                    <p className="text-16 font-bold text-tinte-2">{t('konto.lernapp.entwurf')}</p>
+                    <div className="gap-8 border-y-2 border-linie py-4 @xl:columns-2">
+                      {absaetze(t(`konto.lernapp.einwilligung.${lernapp.textArt}`)).map((a) => (
+                        <p key={a} className="mb-3 text-16 text-pretty last:mb-0">
+                          {a}
+                        </p>
+                      ))}
+                    </div>
                   </>
                 ) : null}
                 {lernapp.eigene || lernapp.gilt ? (

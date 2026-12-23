@@ -92,7 +92,8 @@ export async function DachverbandAbschnitt(props: Variante) {
                 eintrag={e}
                 sprache={sprache}
                 rahmen={false}
-                className="px-5 pt-6 pb-4 md:px-0 md:py-6 max-md:[&>a]:mt-auto"
+                vorn
+                className="px-5 pt-6 pb-4 md:px-0 md:py-6 lg:pl-40 max-md:[&>a]:mt-auto"
               />
             </li>
           ))}

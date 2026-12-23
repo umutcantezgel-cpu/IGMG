@@ -113,9 +113,9 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
       {/* Die große Geste der Seite: Zahlen auf tiefer Glasur */}
       <section aria-labelledby="igmg-zahlen" className="relative isolate overflow-clip bg-gruen-950 text-weiss">
         <Gitter
-          art="zwoelf"
-          groesse={320}
-          winkel={60}
+          art="acht"
+          groesse={180}
+          winkel={67.5}
           strich={1.5}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
         />

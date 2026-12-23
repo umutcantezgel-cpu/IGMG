@@ -21,7 +21,7 @@ const bogenkante = (p: readonly Punkt[], voll = 0.58) =>
     .join('');
 
 /** Mandel (şemse): zwei Kreisbögen treffen sich oben und unten in einer Spitze, der Rand ist in Bögen gegliedert. */
-function mandel(b: number, h: number, n: number, y0 = 0): string {
+export function mandel(b: number, h: number, n: number, y0 = 0): string {
   const r = (h * h + b * b) / (2 * b);
   const w = Math.asin(h / r);
   const seite = (s: 1 | -1) =>
@@ -123,7 +123,7 @@ export function BuchDeckel({
   zeichenStil?: CSSProperties;
 }) {
   return (
-    <section className="deckel" style={einbandStil(einband)}>
+    <section className="deckel" data-taglicht style={einbandStil(einband)}>
       <div className="deckel-rahmen">
         <Eckstuecke />
         <div className="flex min-w-0 flex-col gap-3 md:gap-4">

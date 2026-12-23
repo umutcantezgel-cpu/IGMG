@@ -33,9 +33,9 @@ export async function KalenderAbo({ sprache }: { sprache: Locale }) {
   return (
     <section aria-labelledby="kalender-abo" className="relative isolate overflow-clip bg-gold text-tinte">
       <Gitter
-        art="zwoelf"
-        groesse={280}
-        winkel={65}
+        art="acht"
+        groesse={161}
+        winkel={67.5}
         strich={1.8}
         className="absolute inset-0 -z-10 size-full platte-auslauf text-gold-tief opacity-45"
       />

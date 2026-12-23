@@ -72,7 +72,7 @@ const BILD: Record<StartseitenAbschnitt, React.ReactNode> = {
 /** Schema eines Abschnitts der Startseite, in seinen echten Farben und seinem echten Aufbau. Dekorativ, der Name steht daneben. */
 export function Abschnittsbild({ abschnitt }: { abschnitt: StartseitenAbschnitt }) {
   return (
-    <svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice" aria-hidden className="size-full">
+    <svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice" aria-hidden data-taglicht className="size-full">
       {BILD[abschnitt]}
     </svg>
   );

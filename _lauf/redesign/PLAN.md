@@ -32,7 +32,13 @@ Nachbauten einzelner Seiten.
 | 2 | Moschee-Seiten: Gebetszeiten, Veranstaltungen, Nachrichten, Über uns, Vorstand, Projekte, Kontakt, Spenden, Kalender | fertig |
 | 3 | Islam, Bildung, Organisationen: Koran, Hadith, Wissen, Elifbe, Hatim, Korankurse, Lernen, IGMG | fertig |
 | 4 | Formulare, Konto, Mein Bereich, Verwaltung, Lern-App | fertig |
-| 5 | Übergänge, 404 und Offline, Moschee-Anzeige, Vorschaubilder, Druck, Präsentation, Leistung, Bericht | in Arbeit: Übergänge, 404, Anzeige, Vorschaubilder, Mails, Präsentation, Druck, Rundgang-Aufnahmen fertig; Leistung, Zugänglichkeit, Bericht offen |
+| 5 | Übergänge, 404 und Offline, Moschee-Anzeige, Vorschaubilder, Druck, Präsentation | fertig |
+| 6–7 | Große Momente (Sonne, Ranke, Astrolabium, Mushaf, Bücherregal, Haustür …), Telefon zuerst | fertig |
+| 8 | Verwaltung zweite Runde, leere Wand, Serlevha, Freitagsgruß, Bedienelemente, Druckblätter | fertig |
+| 9 | Nachtfassung (ADR 0056), Jahreswand, Kinderkalender, Druckwerkstatt, Muqarnas | fertig |
+| 10 | Moschee entdecken, Kinderatelier, Schaufenster für andere Gemeinden | fertig |
+| 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film | in Arbeit |
+| Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
 
@@ -43,3 +49,5 @@ Nachbauten einzelner Seiten.
   und Festband, Fliesenwerkstatt (Bausteine: ADR 0055).
 - 23.12.2026: Islam, Bildung und Organisationen umgebaut; Wochenteppich, Ramadan-Bühne, Jahresblatt, Urkunde; Unterricht,
   Kinder und Chat in „Mein Bereich“; „Gemeinde im Blick“ als Zahlenwand. Startseite ohne Layoutsprung am Telefon.
+- 23.12.2026: Wellen 6 bis 10 auf dem Arbeitszweig (Aufträge `WELLE-6.md` bis `WELLE-10.md`). Tagesgrenze der Deployments bei
+  Vercel erreicht; `main` geht deshalb nur noch je Meilenstein hoch, der Arbeitszweig baut dort nicht.

@@ -56,6 +56,7 @@ export function Stationenwand({
             <li
               key={s.schluessel}
               aria-current={jetzt ? 'step' : undefined}
+              data-taglicht={jetzt || geschafft || undefined}
               style={{ '--i': i } as CSSProperties}
               className={cn(
                 'relative isolate aspect-square min-w-0',

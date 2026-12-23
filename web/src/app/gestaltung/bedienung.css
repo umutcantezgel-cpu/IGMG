@@ -4,10 +4,13 @@
  * achtzackige Stern: die Konstruktion, mit der jedes dieser Muster auf dem Papier beginnt. Alles bleiben native
  * Elemente (Tastatur, Vorlesehilfen, Formulare); im Kontrastmodus des Betriebssystems gilt dessen Darstellung.
  */
+:root {
+  --tag-listenstern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 100 100'%3E%3Cpath fill='%2319479a' d='M50 0 64.6 14.6H85.4V35.4L100 50 85.4 64.6V85.4H64.6L50 100 35.4 85.4H14.6V64.6L0 50 14.6 35.4V14.6H35.4Z'/%3E%3C/svg%3E");
+}
 @layer base {
   @media not (forced-colors: active) {
     input:is([type='checkbox'], [type='radio']):not([role='switch'], .altcha *) {
-      --haken: var(--color-kobalt);
+      --haken: var(--haken-grund);
       appearance: none;
       position: relative;
       display: inline-grid;
@@ -18,7 +21,7 @@
       flex: none;
       border: 2px solid var(--color-tinte);
       background: var(--background-color-weiss);
-      color: var(--color-weiss);
+      color: var(--haken-zeichen);
       cursor: pointer;
       transition:
         background-color var(--dauer-rueckmeldung) var(--ease-standard),
@@ -39,7 +42,7 @@
         background: var(--haken);
       }
       &[aria-invalid='true'] {
-        border-color: var(--color-fehler);
+        border-color: var(--border-color-fehler);
       }
       &:disabled {
         border-color: var(--color-rand);
@@ -104,7 +107,7 @@
 
   /* Aufzählungen: achtzackiger Stern statt Punkt (Kobalt, Bild statt Zeichen: keine Schrift nötig, Vorlesehilfen bleiben bei „Punkt“) */
   :is(.list-disc, .fliesstext ul) {
-    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 100 100'%3E%3Cpath fill='%2319479a' d='M50 0 64.6 14.6H85.4V35.4L100 50 85.4 64.6V85.4H64.6L50 100 35.4 85.4H14.6V64.6L0 50 14.6 35.4V14.6H35.4Z'/%3E%3C/svg%3E");
+    list-style-image: var(--listenstern);
   }
 
   /* Markierter Text und Rollbalken in den Farben der Fliesen */
@@ -187,7 +190,7 @@
           flex: none;
           width: 1rem;
           height: 1rem;
-          background: var(--color-kobalt);
+          background: var(--text-color-kobalt);
           clip-path: var(--achtstern);
         }
         &:checked {

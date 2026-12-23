@@ -371,7 +371,7 @@
   color: var(--color-tinte);
   &::before,
   &::after {
-    background-color: var(--color-gruen-700);
+    background-color: var(--text-color-gruen-700);
   }
 }
 .webband {
@@ -859,7 +859,7 @@ form[data-aufgabe='wahr_falsch'] {
   isolation: isolate;
   overflow: clip;
   background: var(--color-kobalt);
-  color: var(--text-color-gruen-950);
+  color: var(--tag-gruen-950);
   & > *,
   &::before,
   &::after {
@@ -871,7 +871,7 @@ form[data-aufgabe='wahr_falsch'] {
     z-index: -1;
     inline-size: var(--stern);
     aspect-ratio: 1;
-    background: var(--background-color-weiss);
+    background: var(--tag-weiss);
     clip-path: var(--stern-form);
   }
   &::after {
@@ -1163,14 +1163,14 @@ form[data-aufgabe='satzbau'] {
     content: '';
     inline-size: 1rem;
     aspect-ratio: 1;
-    background: var(--color-kobalt);
+    background: var(--text-color-kobalt);
     clip-path: var(--stern-form);
   }
   &.person-b::before {
-    background: var(--color-koralle);
+    background: var(--text-color-koralle);
   }
   &.person-c::before {
-    background: var(--color-tuerkis);
+    background: var(--text-color-tuerkis);
   }
 }
 form[data-aufgabe='dialog'] .option {
@@ -1180,12 +1180,12 @@ form[data-aufgabe='dialog'] .option {
 
 /* Geschichte: eine Handschriftseite mit goldener Rahmenlinie; oben das Titelfeld, unten der Stand */
 .handschrift {
-  --knopf-grund: var(--color-weiss);
+  --knopf-grund: var(--background-color-weiss);
   display: flex;
   flex-direction: column;
   gap: 1rem;
   border: 2px solid var(--color-gold);
-  outline: 1px solid var(--color-kobalt);
+  outline: 1px solid var(--border-color-kobalt);
   outline-offset: -0.4375rem;
   background: var(--background-color-weiss);
   padding: 1.25rem;
@@ -1566,7 +1566,7 @@ form[data-aufgabe='fallfrage'] {
   inline-size: 100%;
   background:
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--zeile) - 1px), var(--color-linie) 0 var(--zeile)) 0 0.375rem local,
-    var(--color-weiss);
+    var(--background-color-weiss);
   padding: 0.375rem 1rem;
   font-size: var(--text-18);
   line-height: var(--zeile);
@@ -1638,8 +1638,8 @@ form[data-aufgabe='fallfrage'] {
       border-color: var(--color-tinte);
     }
     &:has(:checked) {
-      border-color: var(--color-gruen-950);
-      background: var(--color-gruen-950);
+      border-color: var(--border-color-gruen-950);
+      background: var(--wahl);
       color: var(--color-weiss);
       & input {
         --haken: var(--color-gold);

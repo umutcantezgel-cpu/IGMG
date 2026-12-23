@@ -34,7 +34,7 @@ export async function Buecherregal({ buecher }: { buecher: HadithBuchKurz[] }) {
             </li>
           ))}
       </ol>
-      <ul className="regal">
+      <ul className="regal" data-taglicht>
         {buecher.map((b, i) => (
           <li
             key={b.nr}
@@ -83,7 +83,7 @@ export function BuecherregalKlein({ buecher, nr, className }: { buecher: HadithB
   // Rechts beginnt Buch 1: linke Kante je Rücken aus der Summe bis dahin
   const links = buecher.map((_, i) => 1000 - (buecher.slice(0, i + 1).reduce((n, b) => n + mass(b), 0) / ganz) * 1000);
   return (
-    <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true" data-taglicht className={className}>
       {buecher.map((b, i) => {
         const w = (mass(b) / ganz) * 1000;
         const eigen = b.nr === nr;
@@ -112,7 +112,7 @@ export function BuecherregalKlein({ buecher, nr, className }: { buecher: HadithB
 export function Regalreihe({ buecher, nr }: { buecher: HadithBuchKurz[]; nr?: number }) {
   const baende = einbaende(buecher);
   return (
-    <div aria-hidden className="regalreihe">
+    <div aria-hidden className="regalreihe" data-taglicht>
       {buecher.map((b, i) => (
         <i
           key={b.nr}

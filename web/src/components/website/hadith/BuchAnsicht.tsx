@@ -138,7 +138,11 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
         {/* Begleitspalte: ab lg mitlaufend neben dem Lesetext, auf dem Telefon nach der Liste */}
         <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-8">
           {hadithe.length ? (
-            <dl className="deckel-schild grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 p-8" style={einbandStil(einband)}>
+            <dl
+              data-taglicht
+              className="deckel-schild grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 p-8"
+              style={einbandStil(einband)}
+            >
               <dt className="text-18">{t('umfang')}</dt>
               <dd className="zeit text-24">{th('bukhari.anzahl', { anzahl: b.anzahl })}</dd>
               <dt className="text-18">{t('nummern')}</dt>

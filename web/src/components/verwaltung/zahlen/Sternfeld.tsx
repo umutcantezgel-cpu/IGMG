@@ -38,7 +38,7 @@ export function Sternfeld({
   if (n === 0) return null;
   const reihen = Math.ceil(n / spalten);
   return (
-    <svg viewBox={`0 0 ${spalten * FELD} ${reihen * FELD}`} aria-hidden className={cn('w-full', className)}>
+    <svg viewBox={`0 0 ${spalten * FELD} ${reihen * FELD}`} aria-hidden className={cn('glasur-auf-grund w-full', className)}>
       {Array.from({ length: n }, (_, i) => (
         <path
           key={i}

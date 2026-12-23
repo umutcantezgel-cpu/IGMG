@@ -88,7 +88,7 @@ export async function Rundgang() {
             <Meldung art="info">{t(testzugang ? 'hinweisTestzugang' : 'hinweis')}</Meldung>
           </div>
         </div>
-        <nav aria-label={t('bereiche')} className="sticky top-0 z-(--ebene-kopf) bg-tinte">
+        <nav aria-label={t('bereiche')} data-dunkel className="sticky top-0 z-(--ebene-kopf) bg-tinte text-weiss">
           <ul className="flex overflow-x-auto">
             {RUNDGANG_GRUPPEN.map((g) => (
               <li key={g.id} className="shrink-0 grow">
@@ -111,6 +111,7 @@ export async function Rundgang() {
               key={g.id}
               id={g.id}
               aria-labelledby={`${g.id}-titel`}
+              data-taglicht={glasur.text === 'tinte' || undefined}
               className="rundgang-kapitel"
               style={
                 {

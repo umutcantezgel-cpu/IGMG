@@ -124,9 +124,9 @@ export default async function VorstandSeite() {
 
       <section aria-labelledby="vorstand-vorsitz" className="silsile relative isolate overflow-clip bg-tuerkis pt-abschnitt">
         <Gitter
-          art="zwoelf"
-          groesse={300}
-          winkel={60}
+          art="acht"
+          groesse={170}
+          winkel={67.5}
           strich={1}
           className="absolute inset-0 -z-10 size-full text-tuerkis-hell opacity-25"
         />
@@ -172,7 +172,7 @@ export default async function VorstandSeite() {
       </section>
 
       <section aria-labelledby="vorstand-dank" className="relative isolate overflow-clip bg-koralle text-weiss">
-        <Gitter art="zwoelf" groesse={260} winkel={60} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
+        <Gitter art="acht" groesse={151} winkel={67.5} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
         <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-6 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <h2 id="vorstand-dank" className="text-display-1 font-bold text-balance">
             {t('dankTitel')}

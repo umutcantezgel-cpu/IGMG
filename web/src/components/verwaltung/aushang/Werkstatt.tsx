@@ -192,6 +192,7 @@ export function Werkstatt({
             zeichen: (g) => (
               <span
                 aria-hidden
+                data-taglicht
                 className="relative block h-14 w-full overflow-clip"
                 style={{ backgroundColor: `var(--color-${GLASUREN[g].grund})` }}
               >

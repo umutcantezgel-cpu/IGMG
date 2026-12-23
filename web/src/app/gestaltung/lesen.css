@@ -1,17 +1,93 @@
 /* Gestaltung „lesen“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
-/* ---------- Kapitelleiste: das Kapitel im Blick ist kobalt, wo der Browser es kennt (`:target-current`) ---------- */
+/*
+ * Akkâse-Rand (Welle 10, Muster 22): Um das Papier färbt jedes Kapitel den Rand; wo zwei Glasuren aneinanderstoßen, liegt eine
+ * goldene Fuge. Der Text liegt immer auf Papier; es bewegt sich nichts, das Rollen genügt. Am Telefon ein 12-px-Rand links.
+ */
+.akkase {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.akkase-blatt {
+  min-inline-size: 0;
+  margin-inline-start: 0.75rem;
+  background: var(--color-papier);
+}
+.akkase-feld {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: -100vmax;
+    border-block-start: 4px solid var(--color-gold);
+    background: var(--eigen);
+  }
+}
+.akkase-rand {
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 4) 0;
+  background: var(--color-papier);
+}
+.akkase-schluss {
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 14);
+}
+@media (width >= 64rem) {
+  .akkase-raster {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+    align-items: start;
+    max-inline-size: var(--container-inhalt);
+    margin-inline: auto;
+    padding-inline: calc(var(--spacing) * 8);
+  }
+  .akkase-blatt {
+    margin: 0;
+  }
+  .akkase-rand {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 24) 0 calc(var(--spacing) * 8);
+    background: none;
+    color: var(--color-weiss);
+    & > h2 {
+      padding-inline-end: calc(var(--spacing) * 6);
+    }
+  }
+  .akkase-schluss {
+    padding: calc(var(--spacing) * 12) calc(var(--spacing) * 12) calc(var(--spacing) * 28);
+  }
+}
+@media print {
+  .akkase-feld::before,
+  .kapitel-leiste {
+    display: none;
+  }
+  .akkase-rand {
+    color: var(--color-tinte);
+  }
+}
+
+/* ---------- Kapitelleiste auf dem Rand: das Kapitel im Blick wird zum Reiter des Blatts, wo der Browser es kennt ---------- */
 .kapitel-leiste {
-  border-block-end: 2px solid var(--color-tinte);
+  --naht: 2px solid color-mix(in oklab, var(--color-weiss) 55%, transparent);
+
+  border-block-end: var(--naht);
 }
 .kapitel-leiste a {
   display: flex;
   align-items: baseline;
   gap: calc(var(--spacing) * 3);
   min-block-size: calc(var(--spacing) * 12);
-  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3) calc(var(--spacing) * 2.5) 0;
-  border-block-start: 2px solid var(--color-tinte);
-  color: var(--color-tinte);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 6) calc(var(--spacing) * 2.5) calc(var(--spacing) * 2);
+  border-block-start: var(--naht);
+  color: var(--color-weiss);
+  outline-color: currentColor;
+  outline-offset: -4px;
   font-size: var(--text-20);
   font-weight: 700;
   line-height: 1.375;
@@ -20,7 +96,7 @@
   transition-property: background-color, color;
 }
 .kapitel-leiste a:hover {
-  background: var(--color-kobalt);
+  background: color-mix(in oklab, var(--tag-tinte) 35%, transparent);
   color: var(--color-weiss);
 }
 @supports (scroll-target-group: auto) {
@@ -28,8 +104,8 @@
     scroll-target-group: auto;
   }
   .kapitel-leiste a:target-current {
-    background: var(--color-kobalt);
-    color: var(--color-weiss);
+    background: var(--color-papier);
+    color: var(--color-tinte);
   }
 }
 
@@ -40,7 +116,6 @@
   display: flex;
   min-inline-size: 0;
   flex-direction: column;
-  gap: calc(var(--spacing) * 16);
 }
 .kapitel-faden {
   display: none;
@@ -49,14 +124,14 @@
   position: relative;
   display: grid;
   gap: calc(var(--spacing) * 4);
-  scroll-margin-block-start: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 4) calc(var(--spacing) * 6);
 }
 .kapitel-stern {
   display: grid;
   place-items: center;
   inline-size: var(--stern);
   block-size: var(--stern);
-  background: var(--color-kobalt);
+  background: var(--eigen, var(--color-kobalt));
   color: var(--color-weiss);
   font: 700 var(--text-24) / 1 var(--font-display);
 }
@@ -86,15 +161,25 @@
 }
 @media (width >= 64rem) {
   .kapitel-seite {
-    --stern: calc(var(--spacing) * 20);
-    gap: calc(var(--spacing) * 28);
+    --stern: calc(var(--spacing) * 16);
+    --innen: calc(var(--spacing) * 8);
   }
   .kapitel {
     grid-template-columns: var(--stern) minmax(0, 1fr);
-    column-gap: calc(var(--spacing) * 10);
+    column-gap: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 24) var(--innen) calc(var(--spacing) * 16);
   }
-  .kapitel-stern {
-    font-size: var(--text-36);
+  @media (width >= 80rem) {
+    .kapitel-seite {
+      --stern: calc(var(--spacing) * 20);
+      --innen: calc(var(--spacing) * 12);
+    }
+    .kapitel {
+      column-gap: calc(var(--spacing) * 10);
+    }
+    .kapitel-stern {
+      font-size: var(--text-36);
+    }
   }
   .kapitel-text > :is(h2, h3) + p {
     font-size: var(--text-30);
@@ -115,7 +200,7 @@
     position: absolute;
     display: block;
     inset-block: 0;
-    inset-inline-start: 0;
+    inset-inline-start: var(--innen);
     inline-size: var(--stern);
     overflow: clip;
     background: linear-gradient(var(--color-linie) 0 0) 50% 0 / 2px 100% no-repeat;

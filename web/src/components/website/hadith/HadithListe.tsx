@@ -3,10 +3,12 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
+import { klassen } from '@/lib/klassen';
 import { buchTeilZiel, gepruefteUebersetzung, hadithAnker, stelle } from '@/lib/hadith/anzeige';
 import type { HadithEintrag } from '@/server/queries/hadith';
 import { hadithAbschnitte } from './abschnitte';
 import { LinkKopieren } from './LinkKopieren';
+import { blattRand } from './Murakka';
 
 /**
  * Lange Bücher (bis über 500 Hadithe) rendern nur, was in Sichtnähe ist: Der Browser überspringt Layout und Malen der
@@ -27,6 +29,7 @@ const LISTE = 'flex flex-col border-t-2 border-tinte';
  * Am Telefon haftet der Bezug beim Lesen oben, viele Hadithe sind länger als ein Bildschirm.
  * `gegliedert` (Buchseite, H-6): Abschnitte zu je 10 (`hadithAbschnitte`) mit einer Zwischenmarke „Hadith 8–17“ als
  * Sprungziel `#ab-<nummer>`; die Karten-Überschriften stehen dann eine Ebene tiefer (h3 unter der Marke als h2).
+ * `album` (Auswahl, Welle 10): je Hadith ein Blatt der Murakka mit glasiertem Rand, abwechselnd zwei Papiertöne.
  * `imBuch`: In der Auswahl führt jede Karte zusätzlich zur Stelle im Buch (nur mit freigeschalteter Gesamtsammlung).
  */
 export async function HadithListe({
@@ -35,6 +38,7 @@ export async function HadithListe({
   beschriftung,
   imBuch = false,
   gegliedert = false,
+  album = false,
 }: {
   hadithe: HadithEintrag[];
   sammlungName: string;
@@ -42,6 +46,8 @@ export async function HadithListe({
   imBuch?: boolean;
   /** In Abschnitte zu je 10 gliedern (Buchseite mit Sprungleiste) */
   gegliedert?: boolean;
+  /** Als Blätter eines Albums (Auswahl) statt als durchgehende Leseliste */
+  album?: boolean;
 }) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('hadith.buch');
@@ -56,67 +62,82 @@ export async function HadithListe({
       const s = stelle(h.buchNr, h.imBuchNr);
       const bezug = `${sammlungName} ${h.nummer}`;
       const ue = uebersetzungen[start + j];
-      return (
+      const inhalt = (
+        <>
+          <Titel
+            id={`${anker}-t`}
+            className={klassen(
+              'flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold',
+              !album &&
+                'max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:justify-between max-md:bg-papier max-md:px-4 max-md:py-2.5 max-md:text-20',
+            )}
+          >
+            {bezug}{' '}
+            <span className="font-text text-18 font-normal tracking-normal text-tinte-2">
+              <span className="max-md:sr-only">· </span>
+              {s.hadith === null ? t('stelleBuch', { buch: s.buch }) : t('stelle', { buch: s.buch, hadith: s.hadith })}
+            </span>
+          </Titel>
+          <p
+            lang="ar"
+            dir="rtl"
+            className="border-s-6 border-double border-gold ps-3.5 text-24 leading-loose text-pretty md:ps-8 md:text-36 md:leading-loose"
+          >
+            {h.textAr}
+          </p>
+          {ue ? (
+            <div className="flex max-w-text flex-col gap-2 border-s-4 border-gold ps-5">
+              <p lang={sprache} className="font-feder text-20 leading-einleitung text-pretty md:text-24 md:leading-relaxed">
+                {ue.text}
+              </p>
+              <p className="text-16 text-tinte-2">{t('uebersetzungVon', { uebersetzer: ue.uebersetzer })}</p>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p className="flex flex-wrap gap-x-3 text-16 text-tinte-2">
+              {ue || keineUebersetzung ? null : <span>{t('uebersetzungInArbeit')}</span>}
+              {h.bewertung ? (
+                <span>{t('bewertung', { bewertung: h.bewertetVon ? `${h.bewertung} (${h.bewertetVon})` : h.bewertung })}</span>
+              ) : null}
+            </p>
+            <span className="flex flex-wrap gap-x-4">
+              {imBuch ? (
+                <Link
+                  href={buchTeilZiel(h.buchNr, h.teil, anker)}
+                  aria-label={`${ta('imBuch')}: ${bezug}`}
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
+                >
+                  <BookOpen aria-hidden className="size-4" />
+                  {ta('imBuch')}
+                </Link>
+              ) : null}
+              <a
+                href={`#${anker}`}
+                data-hadith-link={bezug}
+                aria-label={`${t('linkKopieren')}: ${bezug}`}
+                className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
+              >
+                <Link2 aria-hidden className="size-4" />
+                {t('linkKopieren')}
+              </a>
+            </span>
+          </div>
+        </>
+      );
+      return album ? (
+        <li key={h.nummer}>
+          <article id={anker} aria-labelledby={`${anker}-t`} style={blattRand(start + j)} className="murakka-blatt">
+            <div className={klassen('murakka-papier', j % 2 === 1 && 'murakka-dunkler')}>{inhalt}</div>
+          </article>
+        </li>
+      ) : (
         <li key={h.nummer} style={KARTE_STIL} className="border-t border-linie first:border-t-0">
           <article
             id={anker}
             aria-labelledby={`${anker}-t`}
             className="flex scroll-mt-4 flex-col gap-4 py-6 target:bg-sand md:gap-5 md:py-12"
           >
-            <Titel
-              id={`${anker}-t`}
-              className="flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:justify-between max-md:bg-papier max-md:px-4 max-md:py-2.5 max-md:text-20"
-            >
-              {bezug}{' '}
-              <span className="font-text text-18 font-normal tracking-normal text-tinte-2">
-                <span className="max-md:sr-only">· </span>
-                {s.hadith === null ? t('stelleBuch', { buch: s.buch }) : t('stelle', { buch: s.buch, hadith: s.hadith })}
-              </span>
-            </Titel>
-            <p
-              lang="ar"
-              dir="rtl"
-              className="border-s-6 border-double border-gold ps-3.5 text-24 leading-loose text-pretty md:ps-8 md:text-36 md:leading-loose"
-            >
-              {h.textAr}
-            </p>
-            {ue ? (
-              <div className="flex max-w-text flex-col gap-2 border-s-4 border-gold ps-5">
-                <p lang={sprache} className="font-feder text-20 leading-einleitung text-pretty md:text-24 md:leading-relaxed">
-                  {ue.text}
-                </p>
-                <p className="text-16 text-tinte-2">{t('uebersetzungVon', { uebersetzer: ue.uebersetzer })}</p>
-              </div>
-            ) : null}
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <p className="flex flex-wrap gap-x-3 text-16 text-tinte-2">
-                {ue || keineUebersetzung ? null : <span>{t('uebersetzungInArbeit')}</span>}
-                {h.bewertung ? (
-                  <span>{t('bewertung', { bewertung: h.bewertetVon ? `${h.bewertung} (${h.bewertetVon})` : h.bewertung })}</span>
-                ) : null}
-              </p>
-              <span className="flex flex-wrap gap-x-4">
-                {imBuch ? (
-                  <Link
-                    href={buchTeilZiel(h.buchNr, h.teil, anker)}
-                    aria-label={`${ta('imBuch')}: ${bezug}`}
-                    className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
-                  >
-                    <BookOpen aria-hidden className="size-4" />
-                    {ta('imBuch')}
-                  </Link>
-                ) : null}
-                <a
-                  href={`#${anker}`}
-                  data-hadith-link={bezug}
-                  aria-label={`${t('linkKopieren')}: ${bezug}`}
-                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
-                >
-                  <Link2 aria-hidden className="size-4" />
-                  {t('linkKopieren')}
-                </a>
-              </span>
-            </div>
+            {inhalt}
           </article>
         </li>
       );
@@ -147,7 +168,7 @@ export async function HadithListe({
           ))}
         </div>
       ) : (
-        <ol aria-label={beschriftung} className={LISTE}>
+        <ol aria-label={beschriftung} className={album ? 'murakka-liste' : LISTE}>
           {karten(0, hadithe.length)}
         </ol>
       )}

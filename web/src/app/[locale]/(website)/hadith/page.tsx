@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Regalreihe } from '@/components/website/hadith/Buecherregal';
+import { Doubluere } from '@/components/website/hadith/Doubluere';
 import { HadithTafel } from '@/components/website/hadith/HadithTafel';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -93,6 +94,29 @@ export default async function HadithSeite() {
         </div>
       ) : null}
 
+      {/* Durch den Buchdeckel: Die Lagen öffnen sich auf die beiden Zahlen der Sammlung */}
+      {u.sammlung ? (
+        <aside aria-labelledby="hadith-fakten" className={tafel ? 'pt-abschnitt' : undefined}>
+          <h2 id="hadith-fakten" className="sr-only">
+            {t('sammlung.fakten')}
+          </h2>
+          <Doubluere>
+            <dl className="mx-auto flex max-w-(--container-inhalt) flex-col items-center gap-6 px-4 text-center md:gap-8 md:px-8">
+              {zahlen.map((z) => (
+                <div key={z.name} className="flex flex-col-reverse items-center">
+                  <dt className="text-24 font-bold md:text-30">{z.name}</dt>
+                  <dd className="zeit text-[length:min(17svh,23vw,11rem)] leading-none text-kobalt">{z.wert}</dd>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-18 md:text-20">
+                <dt className="text-tinte-2">{t('sammlung.text')}</dt>
+                <dd className="font-bold">{t('sammlung.textWert')}</dd>
+              </div>
+            </dl>
+          </Doubluere>
+        </aside>
+      ) : null}
+
       <section
         aria-labelledby="hadith-sammlung"
         className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-16 md:px-8"
@@ -113,25 +137,6 @@ export default async function HadithSeite() {
             </div>
           ) : null}
         </div>
-        {u.sammlung ? (
-          <aside aria-labelledby="hadith-fakten">
-            <h2 id="hadith-fakten" className="sr-only">
-              {t('sammlung.fakten')}
-            </h2>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 md:gap-x-16 lg:grid-cols-[auto_auto_minmax(0,1fr)]">
-              {zahlen.map((z) => (
-                <div key={z.name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-4">
-                  <dt className="text-20 text-tinte-2 md:text-24">{z.name}</dt>
-                  <dd className="zeit text-buehne leading-none text-kobalt md:text-ziffer">{z.wert}</dd>
-                </div>
-              ))}
-              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-lg:col-span-2 max-lg:mt-6 md:text-20 lg:flex-col lg:justify-end lg:gap-1">
-                <dt className="text-tinte-2">{t('sammlung.text')}</dt>
-                <dd className="font-bold md:text-24">{t('sammlung.textWert')}</dd>
-              </div>
-            </dl>
-          </aside>
-        ) : null}
       </section>
 
       <section aria-labelledby="hadith-wege" className="bg-gruen-950 text-weiss">

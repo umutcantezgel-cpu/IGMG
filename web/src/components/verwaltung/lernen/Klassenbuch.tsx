@@ -46,9 +46,9 @@ export function Klassenbuch({
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="relative isolate flex flex-col gap-3 overflow-clip bg-gruen-950 p-5 text-weiss max-md:-mx-4 md:flex-row md:items-center md:gap-10 md:p-9">
         <Gitter
-          art="zwoelf"
-          groesse={260}
-          winkel={60}
+          art="acht"
+          groesse={151}
+          winkel={67.5}
           strich={1.6}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
         />

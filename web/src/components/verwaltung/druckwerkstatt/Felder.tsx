@@ -138,7 +138,7 @@ export function Farbe<W extends Farbwahl>({
       waehle={waehle}
       raster={bunt ? 'grid-cols-4 sm:grid-cols-7 xl:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}
       zeichen={(g) => (
-        <span aria-hidden className="relative flex h-12 w-full overflow-clip">
+        <span aria-hidden data-taglicht className="relative flex h-12 w-full overflow-clip">
           {(g === 'bunt' ? BUNT : [g as keyof typeof GLASUREN]).map((f) => (
             <span key={f} className="grow" style={{ backgroundColor: `var(--color-${GLASUREN[f].grund})` }} />
           ))}

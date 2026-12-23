@@ -1,18 +1,16 @@
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { HadithListe } from '@/components/website/hadith/HadithListe';
+import { MurakkaLeer, WegInDieSammlung } from '@/components/website/hadith/Murakka';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { LeereWand } from '@/components/website/LeereWand';
-import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { hadithSicht } from '@/lib/hadith/anzeige';
 import { text } from '@/lib/i18n/inhalt';
 import { metadatenFuer } from '@/lib/seo/metadaten';
-import { ladeHadithAuswahl } from '@/server/queries/hadith';
+import { ladeHadithAuswahl, ladeHadithUebersicht } from '@/server/queries/hadith';
 
 export const ensureStatic = 'navigation';
 
@@ -22,18 +20,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Auswahl (AUFTRAG 3.3): kuratierte Liste `hadith_auswahl` („auswahl“) in fester Reihenfolge, als Karten wie im Buch.
- * Leer → ehrlicher Zustand. Der Weg „Im Buch lesen“ erscheint nur mit freigeschalteter Gesamtsammlung.
+ * Auswahl (AUFTRAG 3.3): kuratierte Liste `hadith_auswahl` („auswahl“) in fester Reihenfolge, je Hadith ein Blatt des Albums
+ * (Murakka, Welle 10). Leer → ehrlicher Zustand im selben Album mit den ersten Büchern der Sammlung. Wege zu den Büchern
+ * erscheinen nur mit freigeschalteter Gesamtsammlung.
  */
 export default async function HadithAuswahlSeite() {
   const sprache = (await getLocale()) as Locale;
-  const [t, th, auswahl, schalter] = await Promise.all([
+  const [t, th, auswahl, uebersicht, schalter] = await Promise.all([
     getTranslations('hadith.auswahl'),
     getTranslations('hadith'),
     ladeHadithAuswahl(),
+    ladeHadithUebersicht(),
     funktionAn('hadith_gesamt'),
   ]);
   const name = text(auswahl.sammlung?.name, sprache) || th('bukhari.titel');
+  const sicht = hadithSicht(schalter, uebersicht.buecher.length);
+  // Nur mit freigeschalteter Gesamtsammlung führen Wege zu den Büchern
+  const buecher = sicht.buecherVerlinken ? uebersicht.buecher : [];
   return (
     <Seitenrahmen
       bereich="islam"
@@ -42,31 +45,21 @@ export default async function HadithAuswahlSeite() {
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: t('titel') }]}
     >
       <PageHeader wand="islam" kennung={th('breadcrumb')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 pt-2 pb-abschnitt md:px-8 md:pt-abschnitt">
+      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-2 pb-abschnitt md:px-8 md:pt-abschnitt">
         {auswahl.hadithe.length ? (
-          <div className="max-w-seitenkopf">
-            <HadithListe
-              hadithe={auswahl.hadithe}
-              sammlungName={name}
-              beschriftung={t('liste')}
-              imBuch={hadithSicht(schalter, 1).buecherVerlinken}
-            />
+          <div className="flex max-w-seitenkopf flex-col gap-abschnitt-klein">
+            <HadithListe hadithe={auswahl.hadithe} sammlungName={name} beschriftung={t('liste')} imBuch={sicht.buecherVerlinken} album />
           </div>
         ) : (
-          <LeereWand status>
-            <h2 className="text-display-2 font-bold">{t('leerTitel')}</h2>
-            <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('leerText')}</p>
-            <Link
-              href="/hadith"
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
-            >
-              <ArrowLeft aria-hidden className="size-5" />
-              {t('zurueck')}
-            </Link>
-          </LeereWand>
+          <MurakkaLeer buecher={buecher} />
         )}
-        {auswahl.sammlung ? <QuellenZeile /> : null}
       </div>
+      {buecher.length ? <WegInDieSammlung buecher={buecher} anzahl={new Intl.NumberFormat(sprache).format(buecher.length)} /> : null}
+      {auswahl.sammlung ? (
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8">
+          <QuellenZeile />
+        </div>
+      ) : null}
     </Seitenrahmen>
   );
 }

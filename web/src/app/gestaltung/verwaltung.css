@@ -160,8 +160,8 @@
       inline-size: 1.25rem;
       block-size: 1.25rem;
       background:
-        linear-gradient(var(--color-gruen-700) 0 0) center / 100% 3px no-repeat,
-        linear-gradient(var(--color-gruen-700) 0 0) center / 3px var(--plus, 100%) no-repeat;
+        linear-gradient(var(--text-color-gruen-700) 0 0) center / 100% 3px no-repeat,
+        linear-gradient(var(--text-color-gruen-700) 0 0) center / 3px var(--plus, 100%) no-repeat;
       transition: background-size var(--dauer-wechsel);
     }
     &:hover {

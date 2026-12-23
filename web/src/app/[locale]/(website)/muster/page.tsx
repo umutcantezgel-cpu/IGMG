@@ -33,12 +33,12 @@ const ZIELE: Record<Teil, Ziel> = {
   licht: '/grusskarte',
   teppich: '/veranstaltungen',
 };
-const BOEGEN: Record<Teil, { flaeche: string; gitter: 'acht' | 'tuer72' | 'zwoelf' | 'quadrat10' | 'vier' }> = {
+const BOEGEN: Record<Teil, { flaeche: string; gitter: 'acht' | 'tuer72' | 'quadrat10' | 'vier' }> = {
   fliese: { flaeche: 'bg-tuerkis', gitter: 'acht' },
   tuer: { flaeche: 'bg-gruen-700', gitter: 'tuer72' },
   gewoelbe: { flaeche: 'bg-koralle', gitter: 'acht' },
   schrift: { flaeche: 'bg-kobalt', gitter: 'vier' },
-  licht: { flaeche: 'bg-gruen-950', gitter: 'zwoelf' },
+  licht: { flaeche: 'bg-gruen-950', gitter: 'acht' },
   teppich: { flaeche: 'bg-tuerkis', gitter: 'quadrat10' },
 };
 const QUELLEN = [

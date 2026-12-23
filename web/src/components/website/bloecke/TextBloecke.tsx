@@ -40,9 +40,9 @@ export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; spr
     <BlockRahmen breit beschriftung={id}>
       <div className="relative isolate flex flex-wrap items-end justify-between gap-8 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss md:p-14">
         <Gitter
-          art="zwoelf"
-          groesse={260}
-          winkel={60}
+          art="acht"
+          groesse={151}
+          winkel={67.5}
           strich={1.4}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-70"
         />

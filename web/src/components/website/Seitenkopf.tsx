@@ -5,11 +5,11 @@ import { Himmel } from './ornament/Himmel';
 import { mitStrich } from './umbruch';
 
 const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] = [
-  { art: 'zwoelf', groesse: 280, winkel: 60 },
+  { art: 'acht', groesse: 170, winkel: 67.5 },
   { art: 'acht', groesse: 128, winkel: 67.5 },
   { art: 'feld54', groesse: 220, winkel: 60 },
   { art: 'quadrat10', groesse: 280, winkel: 54 },
-  { art: 'zwoelf', groesse: 230, winkel: 70 },
+  { art: 'acht', groesse: 220, winkel: 67.5 },
 ];
 
 /**

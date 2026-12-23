@@ -1,0 +1,155 @@
+/* Murakka (Welle 10, Muster 32): das ziehharmonikaförmige Album osmanischer Schriftblätter. Glasierter Rand, Goldlinie,
+   abwechselnd zwei Papiertöne. `--rand` je Blatt aus Murakka.tsx; unter dem Text liegt nie ein Muster. */
+.murakka-blatt {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  padding: calc(var(--spacing) * 2.5);
+  background: var(--rand);
+}
+.murakka-papier {
+  --papier: var(--background-color-weiss);
+
+  min-inline-size: 0;
+  border: 2px solid var(--color-gold);
+  background: var(--papier);
+  color: var(--color-tinte);
+}
+.murakka-dunkler {
+  --papier: var(--color-sand);
+}
+
+/* ---------- Leporello: Das breite Blatt liegt flach, die schmalen stehen im Zickzack; die Kanten treffen sich genau ---------- */
+.murakka {
+  display: grid;
+  box-shadow: var(--shadow-s2);
+}
+.murakka-falten {
+  display: grid;
+  min-inline-size: 0;
+}
+.murakka-falte {
+  display: grid;
+  min-inline-size: 0;
+  & > * {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  /* Falz: Licht auf der einen, Schatten auf der anderen Seite */
+  & > ::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--falz, to bottom), rgb(0 0 0 / 0.16), transparent 30%);
+    pointer-events: none;
+  }
+}
+.murakka-kante {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
+}
+.murakka-stern {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--spacing) * 13);
+  block-size: calc(var(--spacing) * 13);
+  background: var(--rand);
+  color: var(--color-weiss);
+  font: 700 var(--text-20) / 1 var(--font-display);
+}
+@media (width >= 48rem) {
+  .murakka {
+    box-shadow: none;
+  }
+  .murakka-falten {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .murakka-falte > * {
+    --falz: to left;
+
+    min-block-size: 24rem;
+    transform: skewY(3deg);
+    transform-origin: 0 0;
+  }
+  .murakka-falte:nth-child(even) > * {
+    --falz: to right;
+
+    transform: skewY(-3deg);
+    transform-origin: 100% 0;
+  }
+  .murakka-kante {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+  }
+  .murakka-stern {
+    inline-size: calc(var(--spacing) * 18);
+    block-size: calc(var(--spacing) * 18);
+    margin-block-end: auto;
+    font-size: var(--text-30);
+  }
+}
+@media (width >= 80rem) {
+  .murakka {
+    grid-template-columns: minmax(0, 23fr) minmax(0, 29fr);
+  }
+  .murakka-falte > * {
+    min-block-size: 32rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .murakka-falte > a:is(:hover, :focus-visible) {
+    translate: 0 calc(var(--spacing) * -2);
+  }
+}
+
+/* ---------- Mit Inhalt: je Hadith ein Blatt, das beim Rollen aufklappt und flach liegt, bevor man es liest ---------- */
+.murakka-liste {
+  display: flex;
+  flex-direction: column;
+}
+.murakka-liste > li {
+  perspective: 1100px;
+  perspective-origin: 50% 0;
+}
+.murakka-liste .murakka-blatt {
+  scroll-margin-block-start: calc(var(--spacing) * 4);
+  transform-origin: 50% 0;
+}
+.murakka-liste .murakka-papier {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  background: linear-gradient(rgb(0 0 0 / 0.1), transparent 1.5rem) var(--papier);
+}
+.murakka-liste .murakka-blatt:target {
+  outline: 4px solid var(--color-gold);
+  outline-offset: -4px;
+}
+@media (width >= 48rem) {
+  .murakka-liste .murakka-blatt {
+    padding: calc(var(--spacing) * 4);
+  }
+  .murakka-liste .murakka-papier {
+    padding: calc(var(--spacing) * 12) calc(var(--spacing) * 14) calc(var(--spacing) * 8);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: cover)) {
+    .murakka-liste .murakka-blatt {
+      animation: murakka-klappt linear both;
+      animation-timeline: view();
+      animation-range: cover 0 cover 45vh;
+    }
+  }
+}
+@keyframes murakka-klappt {
+  from {
+    rotate: x -62deg;
+  }
+}

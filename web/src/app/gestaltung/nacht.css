@@ -33,6 +33,11 @@
   --border-color-gruen-700: var(--color-gruen-700);
   --border-color-gruen-950: var(--color-gruen-950);
   --border-color-kobalt: var(--color-kobalt);
+  --border-color-tuerkis: var(--color-tuerkis);
+  --border-color-koralle: var(--color-koralle);
+  --border-color-fehler: var(--color-fehler);
+  --border-color-warnung: var(--color-warnung);
+  --border-color-info: var(--color-info);
   --outline-color-gruen-950: var(--color-gruen-950);
   /* Gezeichnetes (SVG): Tinte liegt dort auf Farbe und bleibt auch nachts dunkel */
   --fill-tinte: var(--color-tinte);
@@ -42,6 +47,8 @@
 
 /* Die Werte des Tages, damit helle Inseln in der Nacht sie wiederfinden (Regel 3) */
 :root {
+  --tag-weiss: var(--color-weiss);
+  --tag-gruen-950: var(--color-gruen-950);
   --tag-tinte: var(--color-tinte);
   --tag-tinte-2: var(--color-tinte-2);
   --tag-tinte-3: var(--color-tinte-3);
@@ -51,17 +58,26 @@
   --tag-papier: var(--color-papier);
   --tag-gruen-50: var(--color-gruen-50);
   --tag-gruen-100: var(--color-gruen-100);
+  --tag-fehler-toenung: var(--color-fehler-toenung);
+  --tag-warnung-toenung: var(--color-warnung-toenung);
+  --tag-info-toenung: var(--color-info-toenung);
   /* Indigo: aus Kobalt, nur dunkler */
   --indigo: oklch(from var(--color-kobalt) 0.235 0.072 h);
   --indigo-tief: oklch(from var(--color-kobalt) 0.165 0.045 h);
   --indigo-hell: oklch(from var(--color-kobalt) 0.29 0.08 h);
   --goldtinte: oklch(from var(--color-gold) 0.86 0.1 h);
+  /* Gewähltes (Antwort, Auswahlkarte), Häkchen mit seinem Zeichen, Stern der Aufzählungen (bedienung.css) */
+  --wahl: var(--color-gruen-950);
+  --haken-grund: var(--color-kobalt);
+  --haken-zeichen: var(--color-weiss);
+  --listenstern: var(--tag-listenstern);
 }
 
 @media screen {
   html[data-nacht] {
     background: var(--indigo);
     color-scheme: dark;
+    scrollbar-color: oklch(from var(--color-kobalt) 0.55 0.1 h) var(--indigo-tief);
   }
 
   html[data-nacht] body {
@@ -116,10 +132,19 @@
     --border-color-gruen-700: var(--goldtinte);
     --border-color-gruen-950: var(--color-tinte);
     --border-color-kobalt: oklch(from var(--color-kobalt) 0.68 0.12 h);
+    --border-color-tuerkis: var(--color-tuerkis-hell);
+    --border-color-koralle: oklch(from var(--color-koralle) 0.7 0.15 h);
+    --border-color-fehler: oklch(from var(--color-fehler) 0.7 0.16 h);
+    --border-color-warnung: var(--color-gold);
+    --border-color-info: oklch(from var(--color-info) 0.7 0.1 h);
     --outline-color-gruen-950: var(--color-tinte);
     --fill-tinte: var(--tag-tinte);
     --stroke-tinte: var(--tag-tinte);
     --accent-color-gruen-700: var(--color-gold);
+    --wahl: var(--color-kobalt);
+    --haken-grund: var(--color-gold);
+    --haken-zeichen: var(--tag-tinte);
+    --listenstern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 100 100'%3E%3Cpath fill='%23d7ae58' d='M50 0 64.6 14.6H85.4V35.4L100 50 85.4 64.6V85.4H64.6L50 100 35.4 85.4H14.6V64.6L0 50 14.6 35.4V14.6H35.4Z'/%3E%3C/svg%3E");
 
     /* Tajwid-Familien als Schrift (`.tj-…`), alle ≥ 8:1 auf dem Indigo der Seite */
     --tj-ghunna: #ffb37d;
@@ -175,6 +200,22 @@
     }
   }
 
+  /* Gewähltes in Nachtgrün ginge auf den Karten unter: nachts Kobalt mit heller Kante */
+  html[data-nacht]
+    body
+    :is(.option.bg-gruen-950, [aria-pressed='true'].bg-gruen-950:not(.rounded-pill), [class*='has-checked:bg-gruen-950']:has(:checked)) {
+    border-color: var(--color-tinte);
+    background-color: var(--wahl);
+  }
+
+  /* Gezeichnetes in Glasur, das ohne eigene Fläche auf dem Grund liegt (Zählsterne, Umschläge, Füllsterne): hellere Töne */
+  html[data-nacht] body :is(.glasur-auf-grund, :is(.bg-gruen-50, .bg-gruen-100) > svg) {
+    --color-kobalt: var(--text-color-kobalt);
+    --color-tuerkis: var(--text-color-tuerkis);
+    --color-koralle: var(--border-color-koralle);
+    --color-gruen-700: oklch(from var(--color-gruen-100) 0.78 0.13 h);
+  }
+
   /* Weiße Plättchen hinter Logos bleiben weiß, durchscheinendes Weiß auf Glasuren auch */
   html[data-nacht] body :is(img.bg-weiss, [class*='bg-weiss/']) {
     --background-color-weiss: var(--color-weiss);
@@ -199,6 +240,9 @@
     --color-tinte-3: var(--tag-tinte-3);
     --color-linie: var(--tag-linie);
     --color-rand: var(--tag-rand);
+    --color-fehler-toenung: var(--tag-fehler-toenung);
+    --color-warnung-toenung: var(--tag-warnung-toenung);
+    --color-info-toenung: var(--tag-info-toenung);
     --background-color-weiss: var(--color-weiss);
     --background-color-tinte: var(--tag-tinte);
     --background-color-gruen-50: var(--tag-gruen-50);
@@ -216,7 +260,16 @@
     --border-color-gruen-700: var(--color-gruen-700);
     --border-color-gruen-950: var(--color-gruen-950);
     --border-color-kobalt: var(--color-kobalt);
+    --border-color-tuerkis: var(--color-tuerkis);
+    --border-color-koralle: var(--color-koralle);
+    --border-color-fehler: var(--color-fehler);
+    --border-color-warnung: var(--color-warnung);
+    --border-color-info: var(--color-info);
     --outline-color-gruen-950: var(--color-gruen-950);
+    --wahl: var(--color-gruen-950);
+    --haken-grund: var(--color-kobalt);
+    --haken-zeichen: var(--color-weiss);
+    --listenstern: var(--tag-listenstern);
     color-scheme: light;
   }
   /* Der gleitende Stern (Randrose) liegt in Gold unter Zahl und Tag: dort dunkle Schrift */

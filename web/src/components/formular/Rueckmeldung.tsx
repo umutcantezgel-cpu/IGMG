@@ -97,9 +97,9 @@ export function ErfolgsAnsicht({
       {wand ? <div className="erfolg-wand w-60 max-w-full rounded-md bg-papier p-1.5 md:w-80">{wand}</div> : null}
       <div className={cn(wand && 'erfolg-gitter')}>
         <Gitter
-          art="zwoelf"
-          groesse={260}
-          winkel={60}
+          art="acht"
+          groesse={151}
+          winkel={67.5}
           strich={1.4}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-80"
         />

@@ -52,7 +52,7 @@ export async function PostfachRahmen({
             aria-labelledby="postfach-unterhaltungen"
             className="relative isolate flex min-w-0 flex-col gap-4 overflow-clip border-t-8 border-koralle bg-gruen-950 p-4 text-weiss md:p-5 verwaltung:col-span-2"
           >
-            <Gitter art="zwoelf" groesse={190} winkel={60} strich={1.6} className="absolute inset-0 -z-10 size-full text-gold opacity-20" />
+            <Gitter art="acht" groesse={110} winkel={67.5} strich={1.6} className="absolute inset-0 -z-10 size-full text-gold opacity-20" />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="postfach-unterhaltungen" className="text-24">
                 {t('unterhaltungen')}

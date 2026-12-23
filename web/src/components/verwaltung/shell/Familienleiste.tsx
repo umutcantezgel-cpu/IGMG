@@ -17,8 +17,8 @@ const WAND: Record<Familie, { Icon: LucideIcon; glasur: string; zeichen: string;
     Icon: PanelsTopLeft,
     glasur: 'bg-kobalt text-weiss',
     zeichen: 'text-tuerkis-hell',
-    art: 'zwoelf',
-    winkel: 60,
+    art: 'acht',
+    winkel: 65,
     gitter: 'text-tuerkis-hell',
   },
   unterricht: {
@@ -30,7 +30,7 @@ const WAND: Record<Familie, { Icon: LucideIcon; glasur: string; zeichen: string;
     gitter: 'text-weiss',
   },
   religion: { Icon: BookText, glasur: 'bg-gruen-700 text-weiss', zeichen: 'text-gold', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
-  kommunikation: { Icon: Mail, glasur: 'bg-koralle text-weiss', zeichen: 'text-gold', art: 'acht', winkel: 72, gitter: 'text-gold' },
+  kommunikation: { Icon: Mail, glasur: 'bg-koralle text-weiss', zeichen: 'text-gold', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
   betrieb: { Icon: Settings2, glasur: 'bg-gold text-tinte', zeichen: 'text-gold', art: 'feld36', winkel: 63, gitter: 'text-gold-tief' },
 };
 

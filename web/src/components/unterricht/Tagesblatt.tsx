@@ -32,9 +32,9 @@ export function Tagesblatt({
   return (
     <div className="relative isolate overflow-clip bg-gruen-950 text-weiss">
       <Gitter
-        art="zwoelf"
-        groesse={300}
-        winkel={60}
+        art="acht"
+        groesse={170}
+        winkel={67.5}
         strich={1.6}
         className="absolute inset-0 -z-10 size-full mask-l-from-40% mask-l-to-90% text-gold opacity-40"
       />

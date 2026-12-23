@@ -141,7 +141,7 @@ const BILD: Record<BlockTyp, ReactNode> = {
 /** Schema eines Bausteins: So ungefähr sieht er später auf der Seite aus. Dekorativ, der Name steht immer daneben. */
 export function Bausteinbild({ typ, className }: { typ: BlockTyp; className?: string }) {
   return (
-    <svg viewBox="0 0 120 60" preserveAspectRatio="xMidYMid slice" aria-hidden className={cn('block bg-weiss', className)}>
+    <svg viewBox="0 0 120 60" preserveAspectRatio="xMidYMid slice" aria-hidden data-taglicht className={cn('block bg-weiss', className)}>
       {BILD[typ]}
     </svg>
   );

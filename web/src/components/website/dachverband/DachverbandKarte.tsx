@@ -36,6 +36,7 @@ export async function DachverbandKarte({
   stufe = 'h3',
   rahmen = true,
   ton = 'hell',
+  vorn = ton === 'dunkel',
   className,
 }: {
   eintrag: DachverbandEintrag;
@@ -44,6 +45,8 @@ export async function DachverbandKarte({
   rahmen?: boolean;
   /** `dunkel`: auf tiefer Glasur (Startseite); am Telefon liegt der Eintrag dort als helles Blatt in der Wischreihe */
   ton?: 'hell' | 'dunkel';
+  /** Ab lg steht der Monat groß vor der Zeile */
+  vorn?: boolean;
   className?: string;
 }) {
   const t = await getTranslations('dachverband');
@@ -56,38 +59,44 @@ export async function DachverbandKarte({
   const sichtbar = zielHinweis ? `${lesen} ${zielHinweis}` : lesen;
   const Ueberschrift = stufe;
   const dunkel = ton === 'dunkel';
-  // Der Monat groß vor der Zeile (Startseite ab lg); der Tag bleibt klein, er ist der Tag der Meldung und nicht der Aktion
-  const monat = new Intl.DateTimeFormat(sprache, { month: 'short', timeZone: 'UTC' })
-    .format(new Date(`${eintrag.datum.slice(0, 7)}-15T00:00:00Z`))
-    .replace('.', '')
-    .slice(0, 3);
+  // Groß vor der Zeile (ab lg): auf der Startseite der Monat (der Tag ist der Tag der Meldung und nicht der Aktion), in der
+  // Liste der Nachrichten der Tag wie auf dem Abreißkalender. Manche Einträge nennen nur den Monat („2026-04“).
+  const nurMonat = eintrag.datum.length < 10;
+  const tag = new Date(`${nurMonat ? `${eintrag.datum.slice(0, 7)}-15` : eintrag.datum.slice(0, 10)}T00:00:00Z`);
+  const form = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(sprache, { ...o, timeZone: 'UTC' }).format(tag);
+  const [gross, klein] =
+    dunkel || nurMonat
+      ? [form({ month: 'short' }).replace('.', '').slice(0, 3), datumAnzeige(eintrag.datum, sprache)]
+      : [String(tag.getUTCDate()), form({ month: 'long', year: 'numeric' })];
   return (
     <article
       className={cn(
         'flex h-full flex-col gap-3',
         rahmen ? 'rounded-lg bg-sand p-5 md:p-6' : 'px-5 py-4 md:px-6',
-        dunkel && 'lg:relative lg:pl-40',
+        vorn && 'lg:relative lg:pl-40',
         className,
       )}
     >
-      {dunkel ? (
+      {vorn ? (
         <p aria-hidden className="absolute top-6 left-0 w-32 max-lg:hidden">
-          <span className="block text-display-2 leading-none! font-bold text-gold">{monat}</span>
-          <span className="mt-2 block text-16 leading-snug text-gruen-100">{datumAnzeige(eintrag.datum, sprache)}</span>
+          <span className={cn('block font-display text-display-2 leading-none! font-bold', dunkel ? 'text-gold' : 'text-kobalt')}>
+            {gross}
+          </span>
+          <span className={cn('mt-2 block text-16 leading-snug', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{klein}</span>
         </p>
       ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
         <span className={cn('inline-flex font-bold', dunkel ? 'text-gruen-800 md:text-gold' : 'text-gruen-800')}>
           {t(`arten.${eintrag.art}`)}
         </span>
-        <time dateTime={eintrag.datum} className={cn('text-tinte-2', dunkel && 'md:text-gruen-100 lg:sr-only')}>
+        <time dateTime={eintrag.datum} className={cn('text-tinte-2', dunkel && 'md:text-gruen-100', vorn && 'lg:sr-only')}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
       </p>
       <div className="flex flex-col gap-1">
         <Ueberschrift
           lang={titel.rueckfall ? 'de' : undefined}
-          className={cn('font-bold text-balance', 'text-24 leading-tight', dunkel && 'md:text-30 md:leading-tight')}
+          className={cn('font-bold text-balance', 'text-24 leading-tight', vorn && 'md:text-30 md:leading-tight')}
         >
           {titel.text}
         </Ueberschrift>
