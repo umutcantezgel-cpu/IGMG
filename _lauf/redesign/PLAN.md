@@ -43,7 +43,9 @@ Nachbauten einzelner Seiten.
 | 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
 | 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | fertig |
 | 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Nischenwand, Koransatz, Kalenderleiste, Verwaltung | fertig |
-| 17 | Flüssig bis zur letzten Seite, Dinge mit eigenem Handwerk: Seitenwechsel, Brunnen, Kandil, Cüz-Kasten, Werkstücke, Lektionsende (`WELLE-17.md`) | läuft |
+| 17 | Flüssig bis zur letzten Seite, Dinge mit eigenem Handwerk: Seitenwechsel, Brunnen, Kandil, Cüz-Kasten, Werkstücke, Lektionsende (`WELLE-17.md`) | fertig |
+| 18 | Schreiben mit echter Vorschau (Ankündigungen, Newsletter, freie Seiten), Kapitel in langen Formularen, Medienwand, Leerstände der Lern-App | fertig |
+| 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | läuft |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -86,3 +88,7 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Vierte Lieferung live (`81ab35d6`, Welle 17). Film in Grün neu gerendert. Welle 18 gebaut: Vorschau für Ankündigungen, Newsletter und
   freie Seiten, Kapitel in langen Formularen, Medienwand, Weg der Rezitationen, Leerstände der Lern-App (ADR 0055, „Schreiben, Medien, Leerstände“).
   Danach: voller E2E-Lauf, Gegenlesen, Rundgang neu aufnehmen.
+- 23.12.2026: Voller E2E-Lauf (1.472 Fälle, Telefon und Rechner) auf dem Stand von Welle 18: 1.247 grün, 69 rot, 155 übersprungen, 1 nicht gestartet.
+  Echte Fehler daraus behoben: Spamschutz im Kontaktformular lud nicht, wenn jemand vor dem Programm tippte; Fokusringe der Kartenlinks; Zeile unter der
+  Speicherleiste beim Verschieben; „jetzt“ nach Isha; Seitenschub auf `/gebetszeiten` und in der Übersicht der Verwaltung am Telefon; Sprung im arabischen
+  Kopf der Lern-App. Der Rest waren Erwartungen an ältere Fassungen und Messungen mitten im Auftritt. Musterkatalog 3 gelesen und Welle 19 begonnen.
