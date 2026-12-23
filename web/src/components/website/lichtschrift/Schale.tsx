@@ -9,7 +9,7 @@ export function Schale({ id, text, r }: { id: string; /** schon durch `lesbar` g
   const grund = r * 0.665;
   const s = schalenschrift(text, grund, r * 0.23);
   return (
-    <>
+    <g data-taglicht>
       <defs>
         <radialGradient id={`${id}-schatten`}>
           <stop offset="0.8" stopOpacity="0.42" />
@@ -52,6 +52,6 @@ export function Schale({ id, text, r }: { id: string; /** schon durch `lesbar` g
           </text>
         ))}
       </g>
-    </>
+    </g>
   );
 }

@@ -131,7 +131,7 @@ export default async function VorstandSeite() {
           className="absolute inset-0 -z-10 size-full text-tuerkis-hell opacity-25"
         />
         <span aria-hidden className="silsile-stab" />
-        <div className="silsile-rolle">
+        <div data-taglicht className="silsile-rolle">
           <div className="mx-auto flex max-w-seitenkopf flex-col gap-10">
             <div className="flex flex-col items-center gap-3 text-center">
               {fuehrungSeit ? <p className="text-20 font-bold text-kobalt">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}

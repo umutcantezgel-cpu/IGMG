@@ -6,10 +6,10 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { AusgabeBlatt } from '@/components/verwaltung/newsletter/AusgabeBlatt';
 import { AusgabeFormular, VersandFormular } from '@/components/verwaltung/newsletter/AusgabeFormular';
-import { Briefmarke, Markenbild } from '@/components/verwaltung/newsletter/Briefmarke';
+import { Markenbild } from '@/components/verwaltung/newsletter/Briefmarke';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
-import { RichText } from '@/components/website/RichText';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { THEMEN } from '@/lib/validierung/formulare/newsletter';
@@ -116,24 +116,12 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
           </form>
         </>
       ) : (
-        <section aria-labelledby="newsletter-vorschau" className="schreibblatt flex flex-col gap-5 max-md:-mx-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <h2 id="newsletter-vorschau" className="text-18 font-bold text-tinte-2">
-              {t('vorschau')}
-            </h2>
-            <ul className="flex flex-wrap gap-3">
-              {THEMEN.filter((thema) => x.themen.includes(thema)).map((thema) => (
-                <li key={thema} className="w-32 drop-shadow-[0_2px_3px_rgb(0_0_0/0.25)]">
-                  <Briefmarke thema={thema}>
-                    <span className="text-16 leading-tight font-bold">{t(`themen.${thema}`)}</span>
-                  </Briefmarke>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <RichText doc={texte.De} />
-          {!darfSenden && !x.versendetAm ? <p className="text-16 text-tinte-2">{t('versand.keinRecht')}</p> : null}
-        </section>
+        <AusgabeBlatt
+          themen={x.themen}
+          doc={texte.De}
+          versendetAm={x.versendetAm}
+          hinweis={!darfSenden && !x.versendetAm ? t('versand.keinRecht') : undefined}
+        />
       )}
     </>
   );

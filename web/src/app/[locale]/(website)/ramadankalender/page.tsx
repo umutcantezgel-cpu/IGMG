@@ -217,7 +217,7 @@ export default async function Ramadankalender() {
             <span>{t('eltern.drucken')}</span>
           </DruckKnopf>
         </div>
-        <div aria-hidden="true" className="druckblatt fk-papier" style={{ '--tage': tage.length } as CSSProperties}>
+        <div data-taglicht aria-hidden="true" className="druckblatt fk-papier" style={{ '--tage': tage.length } as CSSProperties}>
           <Sternenblatt tage={tage.length} jahr={jahr} texte={blatt} className="block h-auto w-full" />
         </div>
       </section>

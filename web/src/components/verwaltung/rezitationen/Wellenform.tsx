@@ -22,6 +22,7 @@ const ZOOM = [1, 2, 4, 8, 16, 32, 64] as const;
  * Wellenform der Sure-Datei (Canvas, nur der sichtbare Ausschnitt) mit Versgrenzen als Schieberegler: Ziehen mit Maus
  * oder Finger, Tastatur ±50 ms (Umschalt/Bild ±500 ms). Zoom über Knöpfe, seitlich scrollen mit Pfeiltasten im
  * Bereich, Abspielposition über einen eigenen Regler. Farben aus den Tokens (CSS-Variablen am Element).
+ * Gestaltung (ADR 0055): Die Stimme steht als Licht im Dunkeln; jeder Vers hat sein Feld, die Grenzen sind weiße Fäden mit Stern.
  */
 export function Wellenform({
   analyse,
@@ -120,15 +121,15 @@ export function Wellenform({
         const a = x(punkte[i]);
         const b = x(punkte[i + 1]);
         if (b < 0 || a > breite) continue;
-        g.fillStyle = farbe(i + 1 === aktiverVers ? '--color-gruen-100' : i % 2 ? '--color-papier' : '--color-sand');
+        g.fillStyle = farbe(i + 1 === aktiverVers ? '--color-kobalt' : i % 2 ? '--color-gruen-800' : '--color-gruen-950');
         g.fillRect(a, 0, b - a, hoehe);
       }
     }
     const mitteY = hoehe / 2;
-    g.fillStyle = farbe('--color-linie');
+    g.fillStyle = farbe('--color-gruen-700');
     g.fillRect(0, mitteY, breite, 1);
     const sp = spalten(analyse.spitzen, von, bis, Math.floor(breite));
-    g.fillStyle = farbe('--color-gruen-800');
+    g.fillStyle = farbe('--color-lampe');
     for (let s = 0; s < sp.max.length; s++) {
       const oben = mitteY - sp.max[s] * skala * mitteY;
       const unten = mitteY - sp.min[s] * skala * mitteY;
@@ -206,7 +207,7 @@ export function Wellenform({
           {t('zoom', { faktor: zoom })}
         </span>
       </div>
-      <div className="relative h-48 overflow-hidden rounded-md border border-rand bg-weiss">
+      <div className="relative h-56 overflow-hidden bg-gruen-950 max-md:-mx-4 md:h-64">
         <canvas ref={leinwand} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         <div
           ref={bereich}
@@ -217,7 +218,7 @@ export function Wellenform({
         >
           <div
             ref={flaeche}
-            className="relative h-full cursor-text"
+            className="relative h-full cursor-text overflow-x-clip"
             style={{ width: `${zoom * 100}%` }}
             onPointerDown={(e) => {
               if (e.target === e.currentTarget) onSuche(msAus(e.clientX));
@@ -227,13 +228,13 @@ export function Wellenform({
               <span
                 key={`v${i + 1}`}
                 aria-hidden
-                className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-sm bg-weiss px-1 text-16 font-bold text-gruen-800"
+                className="pointer-events-none absolute top-2 -translate-x-1/2 zeit text-24 leading-none font-bold text-weiss"
                 style={{ left: prozent((p + punkte[i + 1]) / 2) }}
               >
                 {i + 1}
               </span>
             ))}
-            <div aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-tinte" style={{ left: prozent(positionMs) }} />
+            <div aria-hidden className="pointer-events-none absolute inset-y-0 w-1 bg-gold" style={{ left: prozent(positionMs) }} />
             {punkte?.map((p, i) => (
               <div
                 key={`g${i}`}
@@ -250,20 +251,17 @@ export function Wellenform({
                 onPointerMove={ziehe}
                 onPointerUp={lasse}
                 onPointerCancel={lasse}
-                className="group absolute inset-y-0 flex w-12 -translate-x-1/2 cursor-ew-resize touch-none justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-gruen-950"
+                className="group absolute inset-y-0 flex w-12 -translate-x-1/2 cursor-ew-resize touch-none justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-weiss"
                 style={{ left: prozent(p) }}
               >
-                <span aria-hidden className="h-full w-0.5 bg-gruen-950" />
-                <span
-                  aria-hidden
-                  className="absolute bottom-1 size-6 rounded-sm border-2 border-weiss bg-gruen-950 group-hover:bg-gruen-800 group-focus-visible:bg-gruen-700"
-                />
+                <span aria-hidden className="h-full w-0.5 bg-weiss" />
+                <span aria-hidden className="absolute bottom-3 size-8 bg-weiss sternform group-hover:bg-gold group-focus-visible:bg-gold" />
               </div>
             ))}
           </div>
         </div>
       </div>
-      <div aria-hidden className="relative h-6 overflow-hidden text-16 text-tinte-2 tabular-nums">
+      <div aria-hidden className="relative h-6 overflow-hidden text-16 text-tinte-2 tabular-nums max-md:-mx-4">
         {raster.striche.filter(randfrei).map((ms) => (
           <span key={ms} className="absolute top-0 border-l border-linie ps-1" style={{ left: imAusschnitt(ms) }}>
             {formatZeit(ms, raster.schrittMs < 1000 ? 1 : 0)}

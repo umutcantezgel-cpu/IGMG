@@ -71,7 +71,7 @@ export function WortschatzInsel({
   if (!stand || !kurs)
     return (
       <div className="flex flex-col gap-10">
-        <p className="max-w-einleitung text-24 text-pretty">{t.leer}</p>
+        <p className="max-w-[26em] font-display text-24 leading-snug font-bold text-pretty md:text-36">{t.leer}</p>
         {stand ? leer : null}
       </div>
     );

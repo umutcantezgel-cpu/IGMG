@@ -1,78 +1,28 @@
 /*
- * Lesen bei Nacht (ADR 0055): helle Tinte auf Indigo, das Arabische in Gold. Vorbild ist der „Blaue Koran“, eine Handschrift
- * in Goldschrift auf indigoblauem Pergament. Es wechseln nur Farbtokens an den Flächen des Lesers – Satz, Maße und Muster
- * bleiben. Kontraste auf dem Indigo der Seite: Schrift ≥ 7:1, Tajwid-Familien ≥ 4,5:1 (Muster der Unterstreichung bleiben).
+ * Lesen bei Nacht (ADR 0056): In der Nachtfassung der Website steht das Arabische in Gold auf Indigo, wie im „Blauen Koran“.
+ * Grund und Tinte kommen aus `gestaltung/nacht.css`; hier nur, was der Leser eigen hat. Kontraste auf dem Indigo der Seite:
+ * Schrift ≥ 7:1; die Tajwid-Familien haben dort eigene helle Farben (≥ 8:1), die Muster der Unterstreichung bleiben.
  */
-.leser[data-nacht='an'] {
-  --indigo: oklch(from var(--color-kobalt) 0.235 0.072 h);
-  --indigo-tief: oklch(from var(--color-kobalt) 0.165 0.045 h);
-  --indigo-hell: oklch(from var(--color-kobalt) 0.31 0.085 h);
-  --goldtinte: oklch(from var(--color-gold) 0.86 0.1 h);
-  --tag-kobalt: var(--color-kobalt);
-  --tag-papier: var(--color-papier);
-  --dunkeltinte: var(--color-gruen-950);
-}
-.mushaf:has(> .leser[data-nacht='an']) {
-  background: oklch(from var(--color-kobalt) 0.165 0.045 h);
-}
-.leser[data-nacht='an'] > .leser-leiste {
-  background: var(--indigo-tief);
-  box-shadow:
-    1.25rem 0 var(--indigo-tief),
-    -1.25rem 0 var(--indigo-tief);
-}
-.leser[data-nacht='an'] :is(.buch, .leser-tafel, .wortkarte, dialog.regel-leiste) {
-  --color-papier: var(--indigo);
-  --color-weiss: var(--indigo-hell);
-  --color-sand: var(--indigo-hell);
-  --color-tinte: oklch(from var(--color-lampe) 0.93 0.03 h);
-  --color-tinte-2: oklch(from var(--color-lampe) 0.85 0.03 h);
-  --color-tinte-3: oklch(from var(--color-lampe) 0.76 0.03 h);
-  --color-linie: oklch(from var(--tag-kobalt) 0.42 0.08 h);
-  --color-rand: oklch(from var(--tag-kobalt) 0.68 0.08 h);
-  --color-kobalt: oklch(from var(--tag-kobalt) 0.8 0.09 h);
-  --color-tuerkis: var(--color-tuerkis-hell);
-  --color-gruen-50: oklch(from var(--tag-kobalt) 0.33 0.1 h);
-  --color-gruen-100: oklch(from var(--tag-kobalt) 0.42 0.12 h);
-  --color-gruen-700: var(--goldtinte);
-  --color-gruen-800: var(--color-lampe);
-  --color-gruen-950: var(--color-lampe);
-  --color-warnung: var(--goldtinte);
-  --color-warnung-toenung: oklch(from var(--color-gold) 0.33 0.05 h);
-  --color-tajwid-ghunna: #ffb37d;
-  --color-tajwid-ikhfa: #a5e08d;
-  --color-tajwid-iqlab: #d9b8ff;
-  --color-tajwid-qalqala: #93cdff;
-  --color-tajwid-madd: #ff9d92;
-  --color-tajwid-stumm: #aeb4c6;
-  color-scheme: dark;
-  color: var(--color-tinte);
-}
-/* Goldtinte: nur das Arabische und die Basmala */
-.leser[data-nacht='an'] :is(.vers-ar, .basmala, .wortkarte-wort, .beispiel-wort) {
-  color: var(--goldtinte);
-}
-/* Dunkle Schrift auf Gold und Türkis bleibt dunkel */
-.leser[data-nacht='an'] :is(.vers[data-v$='0']::after, .randrose-vers:has(a) b) {
-  color: var(--dunkeltinte);
-}
-/* Zierband und Surenköpfe behalten die Farben des Tages */
-.leser[data-nacht='an'] :is(.buch-rahmen, .buch-surenkopf) {
-  --color-kobalt: var(--tag-kobalt);
-}
-.leser[data-nacht='an'] :is(.buch-rahmen, .buch-surenkopf) > svg {
-  --color-papier: var(--tag-papier);
-}
-/* Verdunkelung hinter Karte und Seitenleiste: dunkel statt der umgekehrten Schriftfarbe */
-.leser[data-nacht='an'] dialog.regel-leiste::backdrop {
-  background: rgb(from var(--indigo-tief) r g b / 0.6);
-}
-@media (max-width: 47.99rem) {
-  .leser[data-nacht='an'] .wortkarte::backdrop {
-    background: rgb(from var(--indigo-tief) r g b / 0.6);
+@media screen {
+  html[data-nacht] .mushaf:has(> .leser) {
+    background: var(--indigo-tief);
   }
-}
-.leser[data-nacht='an'] .leser-tafel input:checked {
-  accent-color: var(--indigo-tief);
-  color-scheme: light;
+  html[data-nacht] .leser > .leser-leiste {
+    background: var(--indigo-tief);
+    box-shadow:
+      1.25rem 0 var(--indigo-tief),
+      -1.25rem 0 var(--indigo-tief);
+  }
+  /* Goldtinte: nur das Arabische und die Basmala */
+  html[data-nacht] .leser :is(.vers-ar, .basmala, .wortkarte-wort, .beispiel-wort) {
+    color: var(--goldtinte);
+  }
+  /* Dunkle Schrift auf Gold und Türkis bleibt dunkel */
+  html[data-nacht] .leser :is(.vers[data-v$='0']::after, .randrose-vers:has(a) b) {
+    color: var(--tag-tinte);
+  }
+  /* Zierband und Surenköpfe behalten die Farben des Tages */
+  html[data-nacht] .leser :is(.buch-rahmen, .buch-surenkopf) > svg {
+    --color-papier: var(--tag-papier);
+  }
 }

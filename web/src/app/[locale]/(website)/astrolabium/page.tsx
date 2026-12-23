@@ -167,7 +167,7 @@ export default async function AstrolabiumSeite() {
         <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 md:mt-8 md:gap-8 lg:grid-cols-4">
           {(
             [
-              ['horizont', <path key="h" d="M4 34C30 6 90 6 116 34" strokeWidth="6" className="stroke-tinte" />],
+              ['horizont', <path key="h" d="M4 34C30 6 90 6 116 34" strokeWidth="6" className="stroke-current text-tinte" />],
               ['daemmerung', null],
               [
                 'schatten',
@@ -177,7 +177,7 @@ export default async function AstrolabiumSeite() {
                   strokeWidth="6"
                   strokeDasharray="1 11"
                   strokeLinecap="round"
-                  className="stroke-tinte"
+                  className="stroke-current text-tinte"
                 />,
               ],
               ['mittag', <path key="m" d="M60 2V38" strokeWidth="6" className="stroke-gold" />],
@@ -260,7 +260,7 @@ export default async function AstrolabiumSeite() {
       </section>
 
       <section aria-labelledby="as-muvakkit" className="relative isolate overflow-clip bg-gold text-tinte">
-        <Gitter art="zwoelf" groesse={260} className="absolute inset-0 -z-10 size-full text-gold-tief opacity-20" />
+        <Gitter art="acht" groesse={200} winkel={56} className="absolute inset-0 -z-10 size-full text-gold-tief opacity-20" />
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col items-start gap-6 px-4 py-abschnitt md:px-8">
           <h2 id="as-muvakkit" className="flex flex-col gap-3 text-24 leading-tight font-bold md:text-30">
             <span lang="tr" className="font-display text-buehne font-bold tracking-titel">

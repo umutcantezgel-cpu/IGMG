@@ -195,7 +195,7 @@ export async function BuchstabenAnsicht({ b }: { b: Buchstabe }) {
                       role="cell"
                       lang="ar"
                       dir="rtl"
-                      className={`px-0.5 pb-8 text-center text-[length:31cqw] leading-[1.45] text-gruen-950 md:pb-0 md:text-[length:15cqw] md:leading-[1.5] ${ZELLE[i]?.zeichen}`}
+                      className={`px-0.5 pb-6 text-center text-[length:31cqw] leading-[1.2] text-gruen-950 md:pb-0 md:text-[length:17cqw] md:leading-none ${ZELLE[i]?.zeichen}`}
                     >
                       {formMitAnschluss(b, f)}
                     </td>

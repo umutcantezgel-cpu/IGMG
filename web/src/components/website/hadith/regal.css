@@ -141,6 +141,48 @@
   }
 }
 
+/* ---------- Die ganze Sammlung auf einem Brett (Einstieg) ---------- */
+.regalreihe {
+  display: flex;
+  direction: rtl;
+  align-items: flex-end;
+  gap: 1px;
+  block-size: 11rem;
+  overflow: clip;
+  padding-block-start: calc(var(--spacing) * 8);
+  border-block-end: calc(var(--spacing) * 3) solid var(--color-gold);
+}
+.regalreihe i {
+  flex: var(--dick) 0 0;
+  block-size: var(--hoch);
+  border-radius: 2px 2px 0 0;
+  background:
+    linear-gradient(var(--bund) 0 0) 0 14% / 100% 2px no-repeat,
+    linear-gradient(var(--bund) 0 0) 0 calc(14% + 4px) / 100% 2px no-repeat,
+    linear-gradient(var(--bund) 0 0) 0 92% / 100% 2px no-repeat,
+    linear-gradient(to right, rgb(0 0 0 / 0.22), transparent 30%, rgb(255 255 255 / 0.12) 50%, transparent 70%, rgb(0 0 0 / 0.22)),
+    var(--glasur);
+}
+/* Das Buch der Tafel: aus der Reihe gezogen, nie zu schmal, um es zu sehen */
+.regalreihe .regalreihe-auf {
+  flex-basis: 1.5rem;
+  block-size: 118%;
+}
+@media (width < 48rem) {
+  .regalreihe i:nth-child(n + 41) {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .regalreihe {
+    block-size: 20rem;
+    padding-block-start: calc(var(--spacing) * 16);
+  }
+  .regalreihe .regalreihe-auf {
+    flex-basis: 2.5rem;
+  }
+}
+
 /* ---------- Buchdeckel der Buchseite ---------- */
 .deckel {
   padding: calc(var(--spacing) * 3);

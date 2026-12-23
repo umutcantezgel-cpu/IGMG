@@ -68,7 +68,7 @@ export async function Tagesbuehne({
         </div>
       </div>
       {zeiten ? (
-        <section aria-label={t('tag.gebete')} className="bg-gruen-950 text-weiss">
+        <section aria-label={t('tag.gebete')} className="@container bg-gruen-950 text-weiss">
           <ol className="grid grid-cols-5 md:grid-cols-6">
             {GEBETE.map((g) => {
               const dran = g === naechstes;
@@ -76,7 +76,7 @@ export async function Tagesbuehne({
                 <li
                   key={g}
                   className={cn(
-                    'flex min-w-0 flex-col items-center gap-0.5 py-2.5 md:flex-row md:items-baseline md:justify-center md:gap-2.5 md:py-3.5',
+                    'flex min-w-0 flex-col items-center gap-0.5 py-2.5 @4xl:flex-row @4xl:items-baseline @4xl:justify-center @4xl:gap-2.5 @4xl:py-3.5',
                     g === 'gunes' && 'max-md:hidden',
                     dran ? 'bg-gold text-gruen-950' : vorbei.includes(g) && 'text-gruen-100',
                   )}

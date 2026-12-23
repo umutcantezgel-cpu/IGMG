@@ -3,14 +3,16 @@ import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { Karteikopf } from '@/components/verwaltung/konten/Karteikopf';
+import { KONTOART_TON } from '@/components/verwaltung/konten/ton';
 import { Rueckfrage } from '@/components/verwaltung/lernen/Rueckfrage';
 import { karte, pilleFehlerLang, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { funktionAn } from '@/lib/funktionen';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { GEMEINDE_ROLLEN, loeschZustand } from '@/lib/lernen/verwaltung';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { cn } from '@/lib/utils';
 import {
   gemeindeKontoEntsperren,
   gemeindeKontoJetztLoeschen,
@@ -30,6 +32,12 @@ const FEHLER = [
   'nichtGefunden',
   'elternBezug',
 ] as const;
+const SCHLUESSELFELD = {
+  gemeinde: 'has-checked:bg-gruen-700 has-checked:text-weiss',
+  eltern: 'has-checked:bg-koralle has-checked:text-weiss',
+  lehrkraft: 'has-checked:bg-kobalt has-checked:text-weiss',
+  schueler: 'has-checked:bg-tuerkis has-checked:text-weiss',
+} as const satisfies Record<(typeof GEMEINDE_ROLLEN)[number], string>;
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 
 /**
@@ -42,7 +50,7 @@ export default async function GemeindeKonto({ params, searchParams }: PageProps<
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const k = await ladeGemeindeKontoAnsicht(id, a);
   if (!k) notFound();
-  const [t, tg] = await Promise.all([getTranslations('verwaltung.gemeindeKonten'), getTranslations('verwaltung.shell')]);
+  const t = await getTranslations('verwaltung.gemeindeKonten');
   const bearbeiten = darf(a.rollen, 'gemeindekonto.bearbeiten');
   const selbst = k.id === a.benutzerId;
   const lernendeSehen = darf(a.rollen, 'lernende.lesen');
@@ -60,18 +68,37 @@ export default async function GemeindeKonto({ params, searchParams }: PageProps<
         <ArrowLeft aria-hidden className="size-5" />
         {t('zurueck')}
       </NextLink>
-      <VerwaltungsKopf titel={k.name} kennung={tg('gruppe.betrieb')} einleitung={<span className="break-all">{k.kennung}</span>} />
-      <p className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
-        <span>{t('detail.seit', { datum: datumLang(k.erstelltAm, 'de') })}</span>
-        <span aria-hidden>·</span>
-        <span>{t('detail.sitzungen', { anzahl: k.sitzungen })}</span>
-        <span aria-hidden>·</span>
-        <span className={k.zweiFaktor ? pilleGut : k.rollen.includes('lehrkraft') ? pilleWarnung : pilleNeutral}>
-          {k.zweiFaktor ? t('detail.zweiFaktorJa') : t('detail.zweiFaktorNein')}
-        </span>
-        {k.istKind ? <span className={pilleNeutral}>{t('kinderkonto')}</span> : null}
-        {k.gesperrtAm ? <span className={pilleFehlerLang}>{t('detail.gesperrtSeit', { datum: zeitpunkt(k.gesperrtAm) })}</span> : null}
-      </p>
+      <Karteikopf
+        id={k.id}
+        name={k.name}
+        kennung={k.kennung}
+        reiter={
+          k.rollen.length
+            ? k.rollen.map((r) => ({ label: t(`rolle.${r}`), ton: KONTOART_TON[r] }))
+            : [{ label: t('keineRolle'), ton: KONTOART_TON.alle }]
+        }
+        angaben={[
+          t('detail.seit', { datum: datumLang(k.erstelltAm, 'de') }),
+          t('detail.sitzungen', { anzahl: k.sitzungen }),
+          <span key="2fa" className={k.zweiFaktor ? pilleGut : k.rollen.includes('lehrkraft') ? pilleWarnung : pilleNeutral}>
+            {k.zweiFaktor ? t('detail.zweiFaktorJa') : t('detail.zweiFaktorNein')}
+          </span>,
+          ...(k.istKind
+            ? [
+                <span key="kind" className={pilleNeutral}>
+                  {t('kinderkonto')}
+                </span>,
+              ]
+            : []),
+          ...(k.gesperrtAm
+            ? [
+                <span key="gesperrt" className={pilleFehlerLang}>
+                  {t('detail.gesperrtSeit', { datum: zeitpunkt(k.gesperrtAm) })}
+                </span>,
+              ]
+            : []),
+        ]}
+      />
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}`)}</Meldung> : null}
       {fehler ? <Meldung art="fehler">{t(`fehler.${fehler}`)}</Meldung> : null}
       {k.verwaltung ? (
@@ -86,22 +113,26 @@ export default async function GemeindeKonto({ params, searchParams }: PageProps<
       ) : null}
       {selbst ? <Meldung art="info">{t('detail.selbstHinweis')}</Meldung> : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="konto-rollen" className={karte}>
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-3">
+        <section aria-labelledby="konto-rollen" className={cn(karte, 'lg:col-span-3')}>
           <h2 id="konto-rollen" className="text-24">
             {t('detail.rollenTitel')}
           </h2>
           {bearbeiten && !selbst ? (
             <form action={gemeindeRollenSpeichern} className="flex flex-col gap-3">
               <input type="hidden" name="id" value={k.id} />
-              <fieldset className="flex flex-col gap-2">
+              <fieldset className="grid gap-1.5 sm:grid-cols-2 menu:grid-cols-4">
                 <legend className="sr-only">{t('detail.rollenTitel')}</legend>
                 {GEMEINDE_ROLLEN.map((r) => {
                   const gesperrt = k.istKind && r !== 'schueler';
                   return (
                     <label
                       key={r}
-                      className="grid min-h-12 cursor-pointer raster-symbol content-start gap-x-3 has-disabled:cursor-not-allowed has-disabled:text-tinte-2"
+                      className={cn(
+                        'schluesselfeld grid min-h-12 cursor-pointer raster-symbol content-start gap-x-3 bg-weiss p-4 shadow-s1 transition-colors duration-(--dauer-rueckmeldung) has-disabled:cursor-not-allowed has-disabled:bg-transparent has-disabled:shadow-none',
+                        // Angekreuzt leuchtet das Feld in der Farbe des Reiters oben
+                        SCHLUESSELFELD[r],
+                      )}
                     >
                       <input
                         type="checkbox"
@@ -111,14 +142,14 @@ export default async function GemeindeKonto({ params, searchParams }: PageProps<
                         disabled={gesperrt}
                         className="row-span-2 mt-1 size-5 accent-gruen-700"
                       />
-                      <span className="font-bold">{t(`rolle.${r}`)}</span>
-                      <span className="text-16 text-tinte-2">{t(`rolleHinweis.${r}`)}</span>
+                      <span className="text-20 leading-tight font-bold">{t(`rolle.${r}`)}</span>
+                      <span className="text-16 leading-snug">{t(`rolleHinweis.${r}`)}</span>
                     </label>
                   );
                 })}
               </fieldset>
-              {k.istKind ? <p className="text-16 text-tinte-2">{t('detail.kindRollen')}</p> : null}
-              <p className="text-16 text-tinte-2">{t('detail.rollenHinweis')}</p>
+              {k.istKind ? <p className="max-w-text text-16 text-tinte-2">{t('detail.kindRollen')}</p> : null}
+              <p className="max-w-text text-16 text-tinte-2">{t('detail.rollenHinweis')}</p>
               <Button type="submit" variant="secondary" className="self-start">
                 <Save aria-hidden />
                 {t('detail.rollenSpeichern')}

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/website/PageHeader';
 import { RichText } from '@/components/website/RichText';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { TajwidBaender } from '@/components/website/quran/TajwidBaender';
+import { FLAECHE, TajwidBaender, TajwidLinie } from '@/components/website/quran/TajwidBaender';
 import { schriftQuran } from '@/app/schriften-quran';
 import { Link } from '@/i18n/link';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -65,19 +65,26 @@ export default async function TajwidSeite() {
               key={f}
               id={`familie-${f}`}
               aria-labelledby={`familie-${f}-titel`}
-              className={`scroll-mt-8 ${i % 2 === 0 ? 'bg-weiss' : ''}`}
+              className={`overflow-clip ${i % 2 === 0 ? 'bg-weiss' : ''}`}
             >
-              <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                {/* Name der Familie bleibt neben ihren Regeln stehen */}
-                <div className="flex flex-col gap-3 lg:sticky lg:top-8 lg:self-start">
-                  <h2 id={`familie-${f}-titel`} className="text-display-2 font-bold">
-                    <span className={`tj tj-${f} pb-4`}>{t(`familien.${f}`)}</span>
-                  </h2>
-                  <p className="mt-3 text-18 text-tinte-2">
-                    {t(`muster.${f}`)} · {ts('regeln', { anzahl: inFamilie.length })}
-                  </p>
+              <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:px-8">
+                {/* Das Band der Familie knickt nach unten ab: Farbe und Linie laufen neben ihren Regeln mit, der Name bleibt stehen.
+                    Am Telefon haftet es als Zeile über den Regeln */}
+                <div
+                  className={`relative text-weiss max-lg:sticky max-lg:top-0 max-lg:z-1 lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-screen lg:before:bg-inherit ${FLAECHE[f]}`}
+                >
+                  <div className="flex items-center gap-x-6 px-4 py-3 md:px-8 lg:sticky lg:top-0 lg:flex-col lg:items-start lg:gap-3 lg:px-0 lg:py-10 lg:pe-20">
+                    <h2 id={`familie-${f}-titel`} className="text-30 leading-none font-bold md:text-display-2 lg:leading-ueberschrift">
+                      {t(`familien.${f}`)}
+                    </h2>
+                    <p className="text-18 max-lg:order-last max-lg:whitespace-nowrap max-sm:hidden">
+                      {t(`muster.${f}`)} · {ts('regeln', { anzahl: inFamilie.length })}
+                    </p>
+                    <TajwidLinie familie={f} className="h-8 w-0 flex-1 lg:hidden" />
+                  </div>
+                  <TajwidLinie familie={f} senkrecht className="absolute inset-y-0 end-4 h-full w-8 max-lg:hidden" />
                 </div>
-                <ul className="flex flex-col border-t-2 border-tinte">
+                <ul className="flex flex-col px-4 md:px-8 lg:ps-14 lg:pe-0">
                   {inFamilie.map((r) => {
                     const begriff = r.name[sprache] || (t.has(`regelnamen.${r.schluessel}`) ? t(`regelnamen.${r.schluessel}`) : null);
                     const name = begriff ?? r.name.de;
@@ -88,7 +95,7 @@ export default async function TajwidSeite() {
                       <li
                         key={r.schluessel}
                         id={`regel-${r.schluessel}`}
-                        className="flex scroll-mt-8 flex-col gap-4 border-b border-linie py-8 md:py-10"
+                        className="flex scroll-mt-24 flex-col gap-4 border-t border-linie py-8 first:border-t-0 md:py-10 lg:scroll-mt-0"
                       >
                         <h3 lang={begriff ? undefined : 'de'} className="text-24 font-bold md:text-30">
                           {name}

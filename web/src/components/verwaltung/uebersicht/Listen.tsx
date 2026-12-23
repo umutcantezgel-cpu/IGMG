@@ -49,7 +49,7 @@ const tageBis = (von: string, bis: string) => Math.max(0, Math.round((Date.parse
 
 /**
  * Kurzlisten der Übersicht (Blatt V01, ADR 0055). „Kommende Veranstaltungen“ hängen als Kalenderblätter an einer Leiste,
- * das nächste zuerst; am Telefon wischt man sie, das folgende Blatt ragt herein. „Aktuelle Neuigkeiten“ sind eine dichte
+ * das nächste zuerst; bis zur Laptopbreite wischt man sie, das folgende Blatt ragt herein. „Aktuelle Neuigkeiten“ sind eine dichte
  * Liste. Eine Liste erscheint nur mit dem Leserecht ihres Bereichs (`null` = kein Recht); jeder Eintrag
  * führt in sein Formular. Nur Titel, Datum und Status, keine Personendaten.
  */
@@ -71,7 +71,7 @@ export async function Listen({
   return (
     <>
       {kommend !== null ? (
-        <section aria-labelledby="uebersicht-veranstaltungen" className="flex flex-col gap-4">
+        <section aria-labelledby="uebersicht-veranstaltungen" className="@container flex flex-col gap-4">
           <h2 id="uebersicht-veranstaltungen" className="text-30 font-bold">
             {texte.veranstaltungen}
           </h2>
@@ -81,14 +81,14 @@ export async function Listen({
             <ul
               tabIndex={0}
               aria-labelledby="uebersicht-veranstaltungen"
-              className="relative flex gap-1.5 max-lg:-mx-4 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-4"
+              className="relative flex gap-1.5 @max-5xl:-mx-4 @max-5xl:snap-x @max-5xl:snap-mandatory @max-5xl:scroll-px-4 @max-5xl:overflow-x-auto @max-5xl:px-4 @max-5xl:pb-4"
             >
               {kommend.map((z) => {
                 const { tag } = lokaleTeile(z.beginn);
                 return (
                   <li
                     key={z.id}
-                    className="group kalenderblatt relative flex max-w-80 min-w-0 flex-1 flex-col bg-weiss px-4 pt-7 pb-4 shadow-s2 max-lg:w-60 max-lg:flex-none max-lg:snap-start"
+                    className="group kalenderblatt relative flex max-w-80 min-w-0 flex-1 flex-col bg-weiss px-4 pt-7 pb-4 shadow-s2 @max-5xl:w-60 @max-5xl:flex-none @max-5xl:snap-start"
                   >
                     <p className="flex items-start justify-between gap-2 text-16 leading-tight">
                       <span className="flex flex-col">

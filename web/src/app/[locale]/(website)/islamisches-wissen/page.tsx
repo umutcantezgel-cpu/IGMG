@@ -9,6 +9,7 @@ import { textMitSprache } from '@/components/website/Text';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
 import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
+import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
 import type { WissenTexte } from '@/components/website/wissen/typen';
@@ -76,7 +77,7 @@ export default async function IslamischesWissenSeite() {
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
       <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-kobalt)" />
       {/* „Wissen wächst“: Ranke in Blau und Weiß wie auf früher İznik-Keramik, sie geht unten in die Themenwand über */}
-      <div className="bg-kobalt md:pt-12">
+      <div className="bg-kobalt">
         <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-36 w-full md:h-72 xl:h-80" />
       </div>
       <WissenInsel
@@ -88,6 +89,7 @@ export default async function IslamischesWissenSeite() {
           href: pfadFuer({ pathname: '/islamisches-wissen/[thema]', params: { thema: th.slug } }, sprache),
           // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
           marke: th.entwurf ? t('entwurf.marke') : undefined,
+          fliese: <ThemaFliese slug={th.slug} ausschnitt={220} className="w-10 md:w-16 lg:w-18" />,
         }))}
         entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} className="lg:text-20" />}
         artikel={anzeige.artikel}

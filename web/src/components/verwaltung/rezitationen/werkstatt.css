@@ -2,8 +2,8 @@
 .werkstatt-vers-ar {
   margin: 0;
   font-family: var(--font-quran);
-  font-size: var(--text-arabisch-2);
-  line-height: var(--text-arabisch-2--line-height);
+  font-size: var(--text-arabisch-1);
+  line-height: var(--text-arabisch-1--line-height);
   color: var(--color-tinte);
   overflow: visible;
   padding-block: 0.15em;
@@ -17,8 +17,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-gruen-50);
+  background: var(--background-color-gruen-50);
   opacity: 0;
   transition: opacity var(--dauer-wechsel) var(--ease-standard);
   pointer-events: none;
@@ -28,17 +27,25 @@
   opacity: 1;
 }
 ::highlight(werkstatt-wort) {
-  background-color: var(--color-gruen-100);
-  color: var(--color-gruen-950);
+  background-color: var(--background-color-gruen-100);
+  color: var(--text-color-gruen-950);
 }
 .werkstatt-wort-aktiv {
-  background: var(--color-gruen-100);
+  background: var(--background-color-gruen-100);
   border-radius: var(--radius-sm);
 }
-/* Mitklopfen: geklopfte Wörter getönt, das nächste unterstrichen (Farbe nie allein) */
+/* Mitklopfen: der Vers steht groß auf dem weißen Blatt über der Klopffläche */
+.werkstatt-klopf-vers {
+  background: var(--background-color-weiss);
+  box-shadow: var(--shadow-s2);
+  padding: 0.5em 1rem;
+  text-align: center;
+  font-size: clamp(var(--text-30), 6vw, var(--text-48));
+}
+/*  geklopfte Wörter getönt, das nächste unterstrichen (Farbe nie allein) */
 .werkstatt-klopf-wort[data-stand='getippt'] {
-  background: var(--color-gruen-50);
-  color: var(--color-gruen-950);
+  background: var(--background-color-gruen-50);
+  color: var(--text-color-gruen-950);
   border-radius: var(--radius-sm);
 }
 .werkstatt-klopf-wort[data-stand='naechstes'] {

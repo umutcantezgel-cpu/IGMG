@@ -1,28 +1,40 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
+import { klassen } from '@/lib/klassen';
+import { ThemaFliese } from './ThemaFliese';
 import type { ThemaAnzeige } from './typen';
 
 /**
- * Blättern am Ende der Themenseite: rechts groß das nächste Thema als Reddâde (ADR 0055, Welle 6) – in Handschriften steht
- * das erste Wort der nächsten Seite schräg am unteren Rand –, links klein das vorige. Reihenfolge wie in der Übersicht; am
- * Anfang und Ende fehlt eine Seite. Server-Komponente.
+ * Blättern am Ende der Themenseite: groß das nächste Thema als Reddâde (ADR 0055, Welle 6) – in Handschriften steht das
+ * erste Wort der nächsten Seite schräg am unteren Rand –, darüber bzw. daneben seine Fliese, die dort den Kopf bildet;
+ * klein das vorige. Reihenfolge wie in der Übersicht; am Anfang und Ende fehlt eine Seite. `spalte`: als schmale Spalte
+ * neben kurzen Themen ohne Erklärtext. Server-Komponente.
  */
-export async function ThemaWeiter({ vorher, naechster }: { vorher: ThemaAnzeige | null; naechster: ThemaAnzeige | null }) {
+export async function ThemaWeiter({
+  vorher,
+  naechster,
+  spalte = false,
+}: {
+  vorher: ThemaAnzeige | null;
+  naechster: ThemaAnzeige | null;
+  spalte?: boolean;
+}) {
   if (!vorher && !naechster) return null;
   const t = await getTranslations('wissenThema');
   return (
     <nav
       aria-label={t('weitereThemen')}
-      className="flex flex-col-reverse gap-x-12 gap-y-10 border-t-6 border-double border-gold pt-8 md:flex-row md:items-end md:justify-between"
+      className={klassen('flex flex-col-reverse gap-x-12 gap-y-10', !spalte && 'md:flex-row md:items-end md:justify-between')}
     >
       {vorher ? (
         <Link
           href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: vorher.schluessel } }}
           rel="prev"
-          className="flex min-h-14 min-w-0 items-center gap-4 text-20 leading-tight font-bold text-tinte no-underline hover:text-kobalt md:max-w-80 md:shrink-0 md:text-24"
+          className="flex min-h-16 min-w-0 items-center gap-4 text-20 leading-tight font-bold text-tinte no-underline hover:text-kobalt md:max-w-96 md:shrink-0 md:text-24"
         >
           <ArrowLeft aria-hidden className="size-7 shrink-0 text-kobalt" />
+          <ThemaFliese slug={vorher.schluessel} ausschnitt={220} className="size-16" />
           <span className="flex min-w-0 flex-col">
             <span className="text-18 leading-normal font-normal text-tinte-2">{t('vorher')}</span>
             <span lang={vorher.label.lang} className="break-words">
@@ -35,14 +47,22 @@ export async function ThemaWeiter({ vorher, naechster }: { vorher: ThemaAnzeige 
         <Link
           href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: naechster.schluessel } }}
           rel="next"
-          className="reddade group"
+          className={klassen(
+            'group flex flex-col text-kobalt no-underline hover:text-koralle',
+            spalte ? 'gap-0' : 'flex-1 md:flex-row-reverse md:items-stretch md:justify-between',
+          )}
         >
-          <span className="text-18 font-bold">{t('naechster')}</span>
-          <span className="flex items-center gap-4 md:gap-6">
-            <span lang={naechster.label.lang} className="reddade-wort">
-              {naechster.label.text}
+          <ThemaFliese slug={naechster.schluessel} className={klassen('h-44', spalte ? 'md:h-72' : 'md:h-auto md:min-h-72 md:w-2/5')} />
+          <span className="reddade-feld">
+            <span className="reddade">
+              <span className="text-18 font-bold">{t('naechster')}</span>
+              <span className="flex items-center gap-4 md:gap-6">
+                <span lang={naechster.label.lang} className={klassen('reddade-wort', naechster.label.text.length > 18 && 'reddade-lang')}>
+                  {naechster.label.text}
+                </span>
+                <ArrowRight aria-hidden className="size-9 shrink-0 md:size-14" />
+              </span>
             </span>
-            <ArrowRight aria-hidden className="size-9 shrink-0 md:size-14" />
           </span>
         </Link>
       ) : null}

@@ -21,6 +21,7 @@ import { ClipAnhoeren, type ClipQuelle } from './ClipAnhoeren';
  * N/P = nächster bzw. vorheriger Eintrag. Sie wirken nur, solange der Fokus im Prüfbereich liegt und nicht in einem
  * Eingabefeld, und lassen sich ausschalten (WCAG 2.1.4, KERN 4.0 §8); gehaltene Tasten und Eingaben während des Speicherns
  * zählen nicht.
+ * Gestaltung (ADR 0055): Die Stichprobe ist eine Tesbih. Jeder Eintrag ist eine Perle auf der Schnur, jedes Urteil färbt eine.
  */
 
 /** Schalter „Tastenkürzel“ je Gerät (Bequemlichkeit, `localStorage`; ohne Speicher gilt er für diese Sitzung). */
@@ -53,6 +54,18 @@ function kuerzelAbo(f: () => void) {
 
 type Texte = Record<string, string>;
 type Urteil = 'ok' | 'korrektur' | 'abgelehnt';
+
+/** Farbe je Urteil: Taste und Perle gehören zusammen */
+const GLASUR: Record<Urteil, string> = {
+  ok: 'bg-gruen-700 text-weiss',
+  korrektur: 'bg-gold text-tinte',
+  abgelehnt: 'bg-koralle text-weiss',
+};
+const URTEILSFELD: Record<Urteil, string> = {
+  ok: 'has-checked:bg-gruen-700 has-checked:text-weiss',
+  korrektur: 'has-checked:bg-gold has-checked:text-tinte',
+  abgelehnt: 'has-checked:bg-koralle has-checked:text-weiss',
+};
 
 const sprachAttr = (s: Sprache) => ({ lang: s, dir: richtung(s) });
 const arabisch = (s: Sprache) => (s === 'ar' ? 'font-arabic text-arabisch-3' : undefined);
@@ -222,17 +235,59 @@ export function PruefOberflaeche({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-3">
+      <section aria-labelledby={`${id}-liste`} className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4 lg:col-span-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id={`${id}-liste`} className="text-20 font-bold" {...ui$}>
+            {texte.s.liste}
+          </h2>
+          <p className="text-16 font-bold text-tinte-2" {...ui$}>
+            {formatiere(texte.s.fortschritt!, { geprueft, groesse: eintraege.filter((x) => !x.fehlt).length }, ui, 'westlich')}
+          </p>
+        </div>
+        <ol className="flex flex-wrap gap-y-2">
+          {eintraege.map((x, i) => (
+            <li
+              key={x.schluessel}
+              className="relative isolate before:absolute before:inset-x-0 before:top-1/2 before:-z-20 before:h-0.5 before:bg-gold"
+            >
+              <button
+                type="button"
+                onClick={() => zeige(i)}
+                aria-current={i === nr ? 'step' : undefined}
+                className="relative grid size-13 place-items-center text-16 font-bold aria-[current=step]:after:absolute aria-[current=step]:after:inset-x-2 aria-[current=step]:after:-bottom-1 aria-[current=step]:after:h-1 aria-[current=step]:after:bg-koralle"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-0.5 -z-10 grid place-items-center sternform',
+                    x.fehlt
+                      ? 'bg-linie text-tinte-2'
+                      : x.urteil
+                        ? GLASUR[x.urteil.urteil]
+                        : i === nr
+                          ? 'bg-gruen-950 text-weiss'
+                          : 'bg-gruen-100 text-tinte',
+                  )}
+                >
+                  {x.fehlt ? '–' : i + 1}
+                </span>
+                <span className="sr-only">{x.schluessel}</span>
+                <span className="sr-only" {...ui$}>
+                  {x.fehlt ? '–' : x.urteil ? texte.urteile[x.urteil.urteil] : texte.s.offen}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section aria-labelledby={`${id}-kopf`} onKeyDown={taste} className="schreibblatt flex min-w-0 flex-col gap-5 md:gap-6 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id={`${id}-kopf`} ref={kopf} tabIndex={-1} className="text-24 outline-none" {...ui$}>
             {formatiere(texte.s.eintrag!, { nr: nr + 1, anzahl: eintraege.length }, ui, 'westlich')}
           </h2>
-          <p className="text-16 text-tinte-2" {...ui$}>
-            {formatiere(texte.s.fortschritt!, { geprueft, groesse: eintraege.filter((x) => !x.fehlt).length }, ui, 'westlich')}
-          </p>
+          <p className="font-mono text-16 wrap-anywhere text-tinte-2">{e.schluessel}</p>
         </div>
-        <p className="font-mono text-16 text-tinte-2">{e.schluessel}</p>
         <div aria-live="polite" className="empty:hidden">
           {meldung ? <Meldung art={meldung.art}>{<span {...ui$}>{meldung.text}</span>}</Meldung> : null}
         </div>
@@ -310,13 +365,13 @@ export function PruefOberflaeche({
                   <legend className="font-bold" {...ui$}>
                     {texte.s.urteil}
                   </legend>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid gap-1.5 sm:grid-cols-3">
                     {(['ok', 'korrektur', 'abgelehnt'] as const).map((u, i) => (
                       <label
                         key={u}
                         className={cn(
-                          'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border px-4 font-bold',
-                          urteil === u ? 'border-gruen-700 bg-gruen-50' : 'border-rand bg-weiss',
+                          'schluesselfeld flex min-h-14 cursor-pointer items-center gap-3 border-2 border-tinte bg-weiss px-4 font-bold transition-colors duration-(--dauer-rueckmeldung) has-checked:border-transparent',
+                          URTEILSFELD[u],
                         )}
                         {...ui$}
                       >
@@ -330,6 +385,11 @@ export function PruefOberflaeche({
                           className="size-5"
                         />
                         {texte.urteile[u]}
+                        {kuerzel ? (
+                          <kbd aria-hidden className="ms-auto font-sans text-16 max-md:hidden">
+                            {i + 1}
+                          </kbd>
+                        ) : null}
                       </label>
                     ))}
                   </div>
@@ -358,8 +418,8 @@ export function PruefOberflaeche({
                               <label
                                 key={f}
                                 className={cn(
-                                  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border px-3',
-                                  kategorie === f ? 'border-gruen-700 bg-gruen-50' : 'border-rand bg-weiss',
+                                  'schluesselfeld inline-flex min-h-12 cursor-pointer items-center gap-2 border border-rand bg-weiss px-3 transition-colors duration-(--dauer-rueckmeldung)',
+                                  'has-checked:border-transparent has-checked:bg-gruen-950 has-checked:text-weiss',
                                 )}
                                 {...ui$}
                               >
@@ -465,31 +525,6 @@ export function PruefOberflaeche({
         </div>
       </section>
       <aside className="flex flex-col gap-4">
-        <section aria-labelledby={`${id}-liste`} className="flex flex-col gap-2 border-t-2 border-tinte pt-4">
-          <h2 id={`${id}-liste`} className="text-20" {...ui$}>
-            {texte.s.liste}
-          </h2>
-          <ol className="flex flex-col gap-1">
-            {eintraege.map((x, i) => (
-              <li key={x.schluessel}>
-                <button
-                  type="button"
-                  onClick={() => zeige(i)}
-                  aria-current={i === nr ? 'step' : undefined}
-                  className={cn(
-                    'flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-start text-16',
-                    i === nr ? 'bg-gruen-50 font-bold' : 'hover:bg-sand',
-                  )}
-                >
-                  <span className="min-w-0 truncate font-mono">{x.schluessel}</span>
-                  <span className="shrink-0" {...ui$}>
-                    {x.fehlt ? '–' : x.urteil ? texte.urteile[x.urteil.urteil] : texte.s.offen}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
         <section aria-labelledby={`${id}-tasten`} className="flex flex-col gap-2 border-t-2 border-tinte pt-4" {...ui$}>
           <h2 id={`${id}-tasten`} className="text-20">
             {texte.tasten.titel}

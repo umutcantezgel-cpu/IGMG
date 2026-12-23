@@ -4,10 +4,10 @@ import { Gitter } from '@/components/website/ornament/Gitter';
 
 /** Glasur der Kurstafel: eine Farbe je Zielsprache bzw. Kurs, überall dieselbe. */
 export type KursGlasur = 'koralle' | 'kobalt' | 'tuerkis' | 'gruen';
-const GLASUR: Record<KursGlasur, { flaeche: string; art: 'acht' | 'zwoelf' | 'quadrat10' | 'feld54'; groesse: number; winkel: number }> = {
+export const GLASUR: Record<KursGlasur, { flaeche: string; art: 'acht' | 'quadrat10' | 'feld54'; groesse: number; winkel: number }> = {
   koralle: { flaeche: 'bg-koralle', art: 'quadrat10', groesse: 220, winkel: 54 },
   kobalt: { flaeche: 'bg-kobalt', art: 'acht', groesse: 96, winkel: 67.5 },
-  tuerkis: { flaeche: 'bg-tuerkis', art: 'zwoelf', groesse: 220, winkel: 60 },
+  tuerkis: { flaeche: 'bg-tuerkis', art: 'acht', groesse: 132, winkel: 56 },
   gruen: { flaeche: 'bg-gruen-950', art: 'feld54', groesse: 180, winkel: 60 },
 };
 

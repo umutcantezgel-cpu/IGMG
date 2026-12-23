@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { Bild, bildAttribute } from './Bild';
 import { Klappglasur } from './kopf/Klappglasur';
+import { Nachtschalter } from './Nachtschalter';
 import { KopfMenues } from './kopf/KopfMenues';
 import { Himmel } from './ornament/Himmel';
 import { Tuerfluegel } from './ornament/Tuerfluegel';
@@ -76,6 +77,7 @@ export async function Header({
   const t = await getTranslations('kopf');
   const ts = await getTranslations('sprachwahl');
   const tsu = await getTranslations('suche');
+  const nachtTexte = { nacht: t('nacht'), tag: t('tag') };
   const bestand = baueMenues(
     (k) => t(k),
     (ziel) => pfadFuer(ziel, sprache),
@@ -154,6 +156,10 @@ export async function Header({
             <Search aria-hidden className="size-6" />
             <span className="sr-only">{tsu('kopfLink')}</span>
           </Link>
+          <Nachtschalter
+            texte={nachtTexte}
+            className="hidden size-12 druck cursor-pointer items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:inline-flex"
+          />
           <div className="hidden menu:block">
             <Sprachwahl
               aktuell={sprachAktuell}
@@ -196,6 +202,12 @@ export async function Header({
             sprache={sprachAktuell}
             sprachen={sprachen}
             vorabladen={vorabladen}
+            nacht={
+              <Nachtschalter
+                texte={nachtTexte}
+                className="flex size-12 druck cursor-pointer items-center justify-center rounded-pill border border-licht-text/40 outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
+              />
+            }
             schmuck={
               <>
                 <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-72" />

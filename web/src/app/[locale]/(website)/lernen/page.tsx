@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { AMPEL, FLAMME } from '@/components/lernapp/ampel';
+import { Kursfliesen } from '@/components/lernapp/Sprachkurse';
 import { Lernweg } from '@/components/website/lernen/Lernweg';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -30,6 +32,9 @@ const ANLIEGEN = [
 /** Satzteil als Weg: goldene Linie darunter, bündig mit der Überschrift; im Zeiger wird die Linie blau und der Pfeil rückt vor. */
 const SATZTEIL =
   'flex min-h-13 druck items-center justify-between gap-3 border-b-3 border-gold py-1 font-display leading-tight font-bold text-kobalt no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt hover:text-kobalt md:inline-flex md:min-h-14 md:border-b-4';
+
+/** Fliesen am Rand der beiden Lern-App-Zeilen: am Telefon als Band über dem Titel, am Rechner so hoch wie die Zeile */
+const FLIESEN = 'h-24 max-md:order-first md:h-full md:min-h-48 md:w-72';
 
 /**
  * Lern-Hub /lernen (Erzählansicht, B-24): zuerst das eigene Anliegen in einem Satz („Ich möchte …“, Musterkatalog 6), dann
@@ -166,7 +171,7 @@ export default async function LernenSeite() {
       {lernApp ? (
         <section
           aria-labelledby="lern-app"
-          className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+          className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
         >
           <div className="flex flex-col gap-3 lg:sticky lg:top-10 lg:self-start">
             <h2 id="lern-app" className="scroll-mt-8 text-display-2 font-bold text-balance">
@@ -183,25 +188,37 @@ export default async function LernenSeite() {
                 text: t('lernApp.sprachenText'),
                 adresse: lernApp,
                 linkText: t('lernApp.sprachenLink'),
+                bild: <Kursfliesen className={FLIESEN} />,
               },
               {
                 titel: t('lernApp.wissenTitel'),
                 text: t(wissenVorschau ? 'lernApp.wissenTextVorschau' : 'lernApp.wissenText'),
                 adresse: `${lernApp}/islam`,
                 linkText: t('lernApp.wissenLink'),
+                bild: (
+                  <span aria-hidden className={`flex items-center justify-center bg-gruen-950 text-gold ${FLIESEN}`}>
+                    <svg viewBox="4 18 32 45" className="h-16 w-auto md:h-28">
+                      <path d={AMPEL} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
+                      <path d={FLAMME} className="fill-lampe" />
+                    </svg>
+                  </span>
+                ),
               },
             ].map((s) => (
-              <li key={s.adresse} className="group relative flex flex-col gap-2 border-t-2 border-tinte py-4 md:gap-3 md:py-8">
-                <h3 className="text-30 leading-tight font-bold md:text-48">{s.titel}</h3>
-                <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{s.text}</p>
-                <a
-                  href={s.adresse}
-                  aria-label={`${s.linkText}: ${s.titel}`}
-                  className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold underline-offset-6 group-hover:underline after:absolute after:inset-0"
-                >
-                  {s.linkText}
-                  <ArrowRight aria-hidden className="size-5" />
-                </a>
+              <li key={s.adresse} className="group relative grid gap-x-10 border-t-2 border-tinte md:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="flex flex-col gap-2 py-4 md:gap-3 md:py-8">
+                  <h3 className="text-30 leading-tight font-bold md:text-48">{s.titel}</h3>
+                  <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{s.text}</p>
+                  <a
+                    href={s.adresse}
+                    aria-label={`${s.linkText}: ${s.titel}`}
+                    className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold underline-offset-6 group-hover:underline after:absolute after:inset-0"
+                  >
+                    {s.linkText}
+                    <ArrowRight aria-hidden className="size-5" />
+                  </a>
+                </div>
+                {s.bild}
               </li>
             ))}
           </ul>

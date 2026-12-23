@@ -124,7 +124,13 @@ export function Lernweg({
           >
             <path d={`M50 12H${breite - 50}`} className="stroke-gruen-100" strokeWidth={4} vectorEffect="non-scaling-stroke" fill="none" />
             {aktuell > 0 ? (
-              <path d={`M50 12H${aktuell * 100 + 50}`} pathLength={1} className="lernweg-welle stroke-tinte" strokeWidth={4} fill="none" />
+              <path
+                d={`M50 12H${aktuell * 100 + 50}`}
+                pathLength={1}
+                className="lernweg-welle stroke-current text-tinte"
+                strokeWidth={4}
+                fill="none"
+              />
             ) : null}
           </svg>
           <ol aria-label={listenLabel} className="relative grid" style={{ gridTemplateColumns: `repeat(${anzahl}, minmax(0, 1fr))` }}>

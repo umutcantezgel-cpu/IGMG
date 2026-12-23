@@ -78,6 +78,9 @@ const chipKnopf = 'grow gap-1.5 px-3 text-16';
  * (ADR 0043): Fortschrittsbalken, kurzer Auftritt beim Ablegen (nur ohne reduzierte Bewegung, `tritt-auf`),
  * „Automatisch verteilen“ und „Alles leeren“ mit „Rückgängig“.
  *
+ * Telefon und Tablet (ADR 0055): Stufen und Kalenderblätter liegen als Wischreihen, je Monat zeigt ein Band aus Sternen alle
+ * Termine auf einen Blick; ein Stern holt sein Blatt heran und nimmt auch eine gezogene Stufe an.
+ *
  * Gespeichert wird gesammelt über die klebende Leiste (`speicherleiste.ts`); beim Verlassen mit ungespeicherten Änderungen
  * fragt der Browser nach. Ohne `aktion` (kein Recht `lehrplan.bearbeiten`, archivierte Gruppe) nur lesen, ohne Ziehen.
  *
@@ -343,6 +346,24 @@ export function LehrplanPlaner({
 
   const geist = zug ? stufeNach.get(zug.stufeId) : undefined;
   const naechster = termine.find((x) => !x.ausgefallen && x.datum >= heute);
+  const naechsterId = naechster ? id.tile(naechster.id) : null;
+
+  // In der Wischreihe des laufenden Monats liegt beim Öffnen gleich das nächste Blatt vorn, nicht ein vergangenes
+  useEffect(() => {
+    const blatt = naechsterId ? document.getElementById(naechsterId) : null;
+    const reihe = blatt?.closest<HTMLElement>('[data-blattreihe]');
+    if (blatt && reihe && reihe.scrollWidth > reihe.clientWidth)
+      reihe.scrollLeft += blatt.getBoundingClientRect().left - reihe.getBoundingClientRect().left - 16;
+  }, [naechsterId]);
+
+  /** Kalenderblatt heranholen und anwählen (Monatsband, „Zum nächsten Termin“) */
+  const holeBlatt = (terminId: string) => {
+    const blatt = document.getElementById(id.tile(terminId));
+    if (!blatt) return;
+    blatt.focus({ preventScroll: true });
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    blatt.scrollIntoView({ block: 'nearest', inline: 'start', behavior: ruhig ? 'auto' : 'smooth' });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -485,7 +506,7 @@ export function LehrplanPlaner({
           </h2>
           {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2">{t('stufen.hinweis')}</p> : null}
           {stufen.length ? (
-            <ol className="relative flex gap-4 max-md:-mx-4 max-md:snap-x max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-3 md:grid md:grid-cols-2 xl:grid-cols-1 xl:pr-2 xl:pb-2">
+            <ol className="relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-1.5 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col xl:pr-2 xl:pb-2">
               {stufen.map((s) => {
                 const st = status(s.id);
                 const gewuenscht = wahl[s.id];
@@ -497,7 +518,7 @@ export function LehrplanPlaner({
                   <li
                     key={s.id}
                     className={cn(
-                      'flex min-w-0 flex-col bg-weiss shadow-s1 max-md:w-[86%] max-md:shrink-0 max-md:snap-start',
+                      'flex min-w-0 flex-col bg-weiss shadow-s1 max-xl:w-[86%] max-xl:max-w-86 max-xl:shrink-0 max-xl:snap-start',
                       zug?.art === 'karte' && zug.stufeId === s.id && 'opacity-60',
                     )}
                   >
@@ -637,6 +658,10 @@ export function LehrplanPlaner({
               {naechster && naechster !== termine[0] ? (
                 <a
                   href={`#${id.tile(naechster.id)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    holeBlatt(naechster.id);
+                  }}
                   className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline underline-offset-4"
                 >
                   <ArrowDown aria-hidden className="size-5" />
@@ -651,183 +676,227 @@ export function LehrplanPlaner({
               <h3 id={`${basis}-m-${m.monat}`} className="border-b-2 border-tinte pb-2 text-24 font-bold md:text-36">
                 {monate[m.monat] ?? m.monat}
               </h3>
-              {m.wochen.map((w) => (
-                <div key={w.schluessel} className="grid gap-x-4 gap-y-2 md:grid-cols-[4rem_minmax(0,1fr)]">
-                  <p className="text-18 font-bold text-tinte-2 tabular-nums md:pt-7">{t('termine.kw', { woche: w.woche })}</p>
-                  <ul className="grid gap-x-4 gap-y-5 md:grid-cols-2">
-                    {w.termine.map((tm) => {
-                      const chips = stufenIn(belegung, tm.id);
-                      const vorbei = tm.datum < heute;
-                      const istHeute = tm.datum === heute;
-                      const moeglich =
-                        Boolean(zug) && !tm.ausgefallen && zug?.von !== tm.id && darfHinein(termine, belegung, zug?.stufeId ?? '', tm.id);
-                      const istZiel = zug?.ziel === `termin:${tm.id}`;
-                      const blatt = blattTeile(tm.lang, tm.datum);
-                      return (
-                        <li
-                          key={tm.id}
-                          id={id.tile(tm.id)}
-                          tabIndex={-1}
-                          aria-labelledby={`${id.tile(tm.id)}-k`}
+              {/* Monatsband (Telefon, Tablet): je Termin ein Stern mit seinem Tag, eingeplante in der Glasur ihrer Stufe.
+                  Antippen holt das Blatt heran; eine Karte lässt sich auch gleich auf den Stern ziehen */}
+              <ol aria-labelledby={`${basis}-m-${m.monat}`} className="flex flex-wrap gap-1 xl:hidden">
+                {m.wochen
+                  .flatMap((w) => w.termine)
+                  .map((tm) => {
+                    const erste = stufenIn(belegung, tm.id)[0];
+                    const istZiel = zug?.ziel === `termin:${tm.id}`;
+                    return (
+                      <li key={tm.id}>
+                        <button
+                          type="button"
+                          aria-label={tm.kurz}
                           data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
+                          onClick={() => holeBlatt(tm.id)}
                           className={cn(
-                            'kalenderblatt flex min-w-0 flex-col gap-2 p-4 pt-6 outline-offset-0 transition-colors md:gap-3 md:pt-7',
-                            tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
-                            moeglich && 'outline-2 outline-gruen-700 outline-dashed',
-                            istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
+                            'grid size-12 cursor-pointer place-items-center zeit text-20 font-bold sternform md:size-14 md:text-24',
+                            istZiel
+                              ? 'bg-gruen-950 text-weiss'
+                              : erste
+                                ? stufenGlasur(nr(erste))
+                                : tm.ausgefallen || tm.datum < heute
+                                  ? 'bg-linie text-tinte-2'
+                                  : 'bg-gruen-100 text-gruen-800',
+                            tm.ausgefallen && 'line-through',
+                            zuletzt?.terminId === tm.id && 'plan-rastet',
                           )}
                         >
-                          <div className="flex items-center gap-4">
-                            <span
-                              aria-hidden
-                              className={cn(
-                                'zeit text-48 leading-none md:text-anzeige-64',
-                                tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
-                                tm.ausgefallen && 'line-through decoration-4',
-                              )}
-                            >
-                              {blatt.tag}
-                            </span>
-                            <div className="flex min-w-0 flex-1 flex-col">
-                              <h4 id={`${id.tile(tm.id)}-k`} className="text-20 leading-tight font-bold">
-                                <span className="sr-only">{tm.lang}</span>
-                                <span aria-hidden>{blatt.wochentag}</span>
-                              </h4>
-                              <span className="text-16 text-tinte-2 tabular-nums">
-                                <span aria-hidden>{blatt.monat}</span>
-                                {tm.zeit ? <span className="block">{t('termine.uhr', { zeit: tm.zeit })}</span> : null}
+                          {Number(tm.datum.slice(8))}
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ol>
+              <div
+                data-blattreihe
+                className="relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-3 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col"
+              >
+                {m.wochen.map((w) => (
+                  <div
+                    key={w.schluessel}
+                    className="flex flex-col gap-x-4 gap-y-2 max-xl:shrink-0 xl:grid xl:grid-cols-[4rem_minmax(0,1fr)]"
+                  >
+                    <p className="self-start text-18 font-bold text-tinte-2 tabular-nums max-xl:sticky max-xl:left-0 xl:pt-7">
+                      {t('termine.kw', { woche: w.woche })}
+                    </p>
+                    <ul className="flex flex-1 gap-x-4 gap-y-5 max-xl:gap-x-3 xl:grid xl:grid-cols-2">
+                      {w.termine.map((tm) => {
+                        const chips = stufenIn(belegung, tm.id);
+                        const vorbei = tm.datum < heute;
+                        const istHeute = tm.datum === heute;
+                        const moeglich =
+                          Boolean(zug) && !tm.ausgefallen && zug?.von !== tm.id && darfHinein(termine, belegung, zug?.stufeId ?? '', tm.id);
+                        const istZiel = zug?.ziel === `termin:${tm.id}`;
+                        const blatt = blattTeile(tm.lang, tm.datum);
+                        return (
+                          <li
+                            key={tm.id}
+                            id={id.tile(tm.id)}
+                            tabIndex={-1}
+                            aria-labelledby={`${id.tile(tm.id)}-k`}
+                            data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
+                            className={cn(
+                              'kalenderblatt flex min-w-0 flex-col gap-2 p-4 pt-6 outline-offset-0 transition-colors max-xl:w-72 max-xl:snap-start md:gap-3 md:pt-7',
+                              tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
+                              moeglich && 'outline-2 outline-gruen-700 outline-dashed',
+                              istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
+                            )}
+                          >
+                            <div className="flex items-center gap-4">
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  'zeit text-48 leading-none md:text-anzeige-64',
+                                  tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
+                                  tm.ausgefallen && 'line-through decoration-4',
+                                )}
+                              >
+                                {blatt.tag}
                               </span>
+                              <div className="flex min-w-0 flex-1 flex-col">
+                                <h4 id={`${id.tile(tm.id)}-k`} className="text-20 leading-tight font-bold">
+                                  <span className="sr-only">{tm.lang}</span>
+                                  <span aria-hidden>{blatt.wochentag}</span>
+                                </h4>
+                                <span className="text-16 text-tinte-2 tabular-nums">
+                                  <span aria-hidden>{blatt.monat}</span>
+                                  {tm.zeit ? <span className="block">{t('termine.uhr', { zeit: tm.zeit })}</span> : null}
+                                </span>
+                              </div>
+                              {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
+                              {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
+                              {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
                             </div>
-                            {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
-                            {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
-                            {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
-                          </div>
-                          {chips.length ? (
-                            <ol aria-label={t('termine.stufenIm', { termin: tm.kurz })} className="flex flex-col gap-2">
-                              {chips.map((sid) => {
-                                const s = stufeNach.get(sid);
-                                const name = { nr: s?.nr ?? 0, titel: s?.titel ?? '' };
-                                const frueher = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, -1) : null;
-                                const spaeter = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, 1) : null;
-                                return (
-                                  <li
-                                    key={sid}
-                                    onKeyDown={(e) => tasteChip(e, sid, tm.id)}
-                                    className={cn(
-                                      'flex flex-col gap-1',
-                                      zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'plan-rastet',
-                                      zug?.art === 'chip' && zug.stufeId === sid && zug.von === tm.id && 'opacity-50',
-                                    )}
-                                  >
-                                    <div
+                            {chips.length ? (
+                              <ol aria-label={t('termine.stufenIm', { termin: tm.kurz })} className="flex flex-col gap-2">
+                                {chips.map((sid) => {
+                                  const s = stufeNach.get(sid);
+                                  const name = { nr: s?.nr ?? 0, titel: s?.titel ?? '' };
+                                  const frueher = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, -1) : null;
+                                  const spaeter = bearbeiten ? nachbarTermin(termine, belegung, sid, tm.id, 1) : null;
+                                  return (
+                                    <li
+                                      key={sid}
+                                      onKeyDown={(e) => tasteChip(e, sid, tm.id)}
                                       className={cn(
-                                        'flex min-w-0 items-center gap-2 p-2 pr-3',
-                                        stufenGlasur(name.nr),
-                                        bearbeiten && 'cursor-grab',
+                                        'flex flex-col gap-1',
+                                        zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'plan-rastet',
+                                        zug?.art === 'chip' && zug.stufeId === sid && zug.von === tm.id && 'opacity-50',
                                       )}
-                                      {...griffFuer({ art: 'chip', stufeId: sid, von: tm.id })}
                                     >
-                                      <span
-                                        data-griff
-                                        aria-hidden
+                                      <div
                                         className={cn(
-                                          'flex min-h-12 shrink-0 items-center gap-0.5 select-none',
-                                          bearbeiten && 'touch-none',
+                                          'flex min-w-0 items-center gap-2 p-2 pr-3',
+                                          stufenGlasur(name.nr),
+                                          bearbeiten && 'cursor-grab',
                                         )}
+                                        {...griffFuer({ art: 'chip', stufeId: sid, von: tm.id })}
                                       >
-                                        {bearbeiten ? <GripVertical className="size-5" /> : null}
-                                        <span className="grid size-11 place-items-center bg-weiss font-display text-18 font-bold text-tinte sternform">
-                                          {name.nr}
+                                        <span
+                                          data-griff
+                                          aria-hidden
+                                          className={cn(
+                                            'flex min-h-12 shrink-0 items-center gap-0.5 select-none',
+                                            bearbeiten && 'touch-none',
+                                          )}
+                                        >
+                                          {bearbeiten ? <GripVertical className="size-5" /> : null}
+                                          <span className="grid size-11 place-items-center bg-weiss font-display text-18 font-bold text-tinte sternform">
+                                            {name.nr}
+                                          </span>
                                         </span>
-                                      </span>
-                                      <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty">
-                                        <span className="sr-only">{t('stufen.nummer', { nr: name.nr })}: </span>
-                                        {name.titel}
-                                      </span>
-                                    </div>
-                                    {bearbeiten ? (
-                                      // Eigene Zeile unter dem Namen; Knöpfe mit sichtbarem Kurztext wachsen und brechen um
-                                      // (schmale Kachel: „Herausnehmen“ in einer zweiten Zeile) – nie breiter als die Kachel
-                                      <span className="flex w-full flex-wrap gap-1">
-                                        <Button
-                                          id={id.chip(tm.id, sid, 'frueher')}
-                                          data-knopf="frueher"
-                                          type="button"
-                                          variant="outline"
-                                          disabled={!frueher}
-                                          aria-label={t('chip.frueher', name)}
-                                          onClick={() => bewege(sid, tm.id, -1, 'frueher')}
-                                          className={chipKnopf}
-                                        >
-                                          <ChevronLeft aria-hidden />
-                                          {t('chip.frueherKurz')}
-                                        </Button>
-                                        <Button
-                                          id={id.chip(tm.id, sid, 'spaeter')}
-                                          data-knopf="spaeter"
-                                          type="button"
-                                          variant="outline"
-                                          disabled={!spaeter}
-                                          aria-label={t('chip.spaeter', name)}
-                                          onClick={() => bewege(sid, tm.id, 1, 'spaeter')}
-                                          className={chipKnopf}
-                                        >
-                                          {t('chip.spaeterKurz')}
-                                          <ChevronRight aria-hidden />
-                                        </Button>
-                                        <Button
-                                          id={id.chip(tm.id, sid, 'entfernen')}
-                                          data-knopf="entfernen"
-                                          type="button"
-                                          variant="outline"
-                                          aria-label={t('chip.entfernen', name)}
-                                          onClick={() => nimmHeraus(sid, tm.id, true)}
-                                          className={chipKnopf}
-                                        >
-                                          <X aria-hidden />
-                                          {t('chip.entfernenKurz')}
-                                        </Button>
-                                      </span>
-                                    ) : null}
-                                  </li>
-                                );
-                              })}
-                            </ol>
-                          ) : (
-                            <p className="flex items-center gap-3 text-18 text-tinte-2">
-                              {tm.ausgefallen ? null : <Fassung ziel={istZiel} bereit={moeglich} />}
-                              {tm.ausgefallen ? t('termine.nichtBelegbar') : istZiel ? t('termine.hierAblegen') : t('termine.frei')}
-                            </p>
-                          )}
-                          {bearbeiten ? (
-                            <label className="flex flex-col gap-1 text-16 font-bold">
-                              <span>
-                                {t('termine.thema')}
-                                <span className="sr-only">{t('termine.themaName', { termin: tm.lang })}</span>
-                              </span>
-                              <input
-                                value={themen[tm.id] ?? ''}
-                                maxLength={PLAN_GRENZEN.thema}
-                                placeholder={t('termine.themaPlatzhalter')}
-                                onChange={(e) => {
-                                  const wert = e.target.value;
-                                  setThemen((alt) => ({ ...alt, [tm.id]: wert }));
-                                  setRueck(null);
-                                }}
-                                className="min-h-12 w-full min-w-0 border-b-2 border-rand bg-transparent text-18 font-normal placeholder:text-tinte-3"
-                              />
-                            </label>
-                          ) : themen[tm.id] ? (
-                            <p className="text-16">
-                              <span className="font-bold">{t('termine.thema')}:</span> {themen[tm.id]}
-                            </p>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
+                                        <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty">
+                                          <span className="sr-only">{t('stufen.nummer', { nr: name.nr })}: </span>
+                                          {name.titel}
+                                        </span>
+                                      </div>
+                                      {bearbeiten ? (
+                                        // Eigene Zeile unter dem Namen; Knöpfe mit sichtbarem Kurztext wachsen und brechen um
+                                        // (schmale Kachel: „Herausnehmen“ in einer zweiten Zeile) – nie breiter als die Kachel
+                                        <span className="flex w-full flex-wrap gap-1">
+                                          <Button
+                                            id={id.chip(tm.id, sid, 'frueher')}
+                                            data-knopf="frueher"
+                                            type="button"
+                                            variant="outline"
+                                            disabled={!frueher}
+                                            aria-label={t('chip.frueher', name)}
+                                            onClick={() => bewege(sid, tm.id, -1, 'frueher')}
+                                            className={chipKnopf}
+                                          >
+                                            <ChevronLeft aria-hidden />
+                                            {t('chip.frueherKurz')}
+                                          </Button>
+                                          <Button
+                                            id={id.chip(tm.id, sid, 'spaeter')}
+                                            data-knopf="spaeter"
+                                            type="button"
+                                            variant="outline"
+                                            disabled={!spaeter}
+                                            aria-label={t('chip.spaeter', name)}
+                                            onClick={() => bewege(sid, tm.id, 1, 'spaeter')}
+                                            className={chipKnopf}
+                                          >
+                                            {t('chip.spaeterKurz')}
+                                            <ChevronRight aria-hidden />
+                                          </Button>
+                                          <Button
+                                            id={id.chip(tm.id, sid, 'entfernen')}
+                                            data-knopf="entfernen"
+                                            type="button"
+                                            variant="outline"
+                                            aria-label={t('chip.entfernen', name)}
+                                            onClick={() => nimmHeraus(sid, tm.id, true)}
+                                            className={chipKnopf}
+                                          >
+                                            <X aria-hidden />
+                                            {t('chip.entfernenKurz')}
+                                          </Button>
+                                        </span>
+                                      ) : null}
+                                    </li>
+                                  );
+                                })}
+                              </ol>
+                            ) : (
+                              <p className="flex items-center gap-3 text-18 text-tinte-2">
+                                {tm.ausgefallen ? null : <Fassung ziel={istZiel} bereit={moeglich} />}
+                                {tm.ausgefallen ? t('termine.nichtBelegbar') : istZiel ? t('termine.hierAblegen') : t('termine.frei')}
+                              </p>
+                            )}
+                            {bearbeiten ? (
+                              <label className="flex flex-col gap-1 text-16 font-bold">
+                                <span>
+                                  {t('termine.thema')}
+                                  <span className="sr-only">{t('termine.themaName', { termin: tm.lang })}</span>
+                                </span>
+                                <input
+                                  value={themen[tm.id] ?? ''}
+                                  maxLength={PLAN_GRENZEN.thema}
+                                  placeholder={t('termine.themaPlatzhalter')}
+                                  onChange={(e) => {
+                                    const wert = e.target.value;
+                                    setThemen((alt) => ({ ...alt, [tm.id]: wert }));
+                                    setRueck(null);
+                                  }}
+                                  className="min-h-12 w-full min-w-0 border-b-2 border-rand bg-transparent text-18 font-normal placeholder:text-tinte-3"
+                                />
+                              </label>
+                            ) : themen[tm.id] ? (
+                              <p className="text-16">
+                                <span className="font-bold">{t('termine.thema')}:</span> {themen[tm.id]}
+                              </p>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </section>
           ))}
         </section>

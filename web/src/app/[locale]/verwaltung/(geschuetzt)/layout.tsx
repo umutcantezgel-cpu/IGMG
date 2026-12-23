@@ -3,7 +3,9 @@ import Image from 'next/image';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { KontoMenue } from '@/components/verwaltung/shell/KontoMenue';
+import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
+import { Familienleiste } from '@/components/verwaltung/shell/Familienleiste';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
 import { HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
 import { Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
@@ -26,7 +28,8 @@ import { ladeKommendeVeranstaltungen, zaehleAktiveAnkuendigungen, zaehleEntwuerf
 /**
  * Geschützter Bereich mit Verwaltungs-Hülle (D05, V01): Sitzung + zweiter Faktor + Rolle (K-06).
  * Eigene Kopfzeile mit Kontomenü statt öffentlichem Kopf, Gebetszeitenleiste und Fußzeile (ADR 0016, ABWEICHUNGEN A-V01).
- * Kopfzeile und Seitenleiste teilen den Menüzustand (H-B05): unter 900 px öffnet der Knopf in der Kopfzeile die Navigation.
+ * Kopfzeile und Seitenleiste teilen den Menüzustand (H-B05): am Telefon öffnet der Knopf in der Kopfzeile die Navigation,
+ * auf dem Tablet (bis 1239 px) führt die `Familienleiste`, ab 1240 px steht die ganze Seitenleiste.
  */
 export default async function GeschuetzterBereich({ children }: LayoutProps<'/[locale]/verwaltung'>) {
   const a = await verlangeSitzung();
@@ -120,6 +123,13 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
   const rollen = t('shell.rollen', {
     rollen: a.rollen.map((r) => t(`rollen.${r.rolle}`) + (r.organisation ? ` (${r.organisation.toUpperCase()})` : '')).join(', '),
   });
+  const familienNamen = {
+    website: t('sprungwand.familie.website'),
+    unterricht: t('sprungwand.familie.unterricht'),
+    religion: t('sprungwand.familie.religion'),
+    kommunikation: t('sprungwand.familie.kommunikation'),
+    betrieb: t('sprungwand.familie.betrieb'),
+  };
   return (
     <div className="verwaltung-huelle">
       <TestBand />
@@ -133,7 +143,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
         {/* Der Himmel der laufenden Gebetszeit als schmales Band: dieselbe Wand wie auf der Website, darunter ruhiger Grund */}
         <header className="relative isolate bg-licht-1 text-licht-text print:hidden">
           <Himmel id="verwaltung" reihen={[1, 2]} kante="var(--color-papier)" auslauf="himmel-auslauf-links" className="-z-10" />
-          <div className="mx-auto flex max-w-400 flex-nowrap items-center justify-between gap-3 px-4 pt-4 pb-12 md:px-8 md:pt-5 md:pb-14">
+          <div className="mx-auto flex max-w-400 flex-nowrap items-center justify-between gap-3 px-4 pt-4 pb-12 md:px-6 md:pt-5 md:pb-14 menu:px-8">
             <NextLink
               href="/verwaltung"
               className="flex items-center gap-3 text-licht-text no-underline outline-licht-text hover:text-licht-text md:gap-4"
@@ -149,7 +159,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               <NextLink
                 href="/"
                 prefetch={false}
-                className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-licht-1 px-4 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-4 outline-licht-text hover:text-licht-text max-verwaltung:hidden"
+                className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-licht-1 px-4 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-4 outline-licht-text hover:text-licht-text max-md:hidden"
               >
                 {t('shell.zurWebsite')}
                 <ExternalLink aria-hidden className="size-4" />
@@ -165,14 +175,12 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                   griffe: t('sprungwand.griffeTitel'),
                   leer: t('sprungwand.leer'),
                   treffer: t('sprungwand.treffer'),
-                  familie: {
-                    website: t('sprungwand.familie.website'),
-                    unterricht: t('sprungwand.familie.unterricht'),
-                    religion: t('sprungwand.familie.religion'),
-                    kommunikation: t('sprungwand.familie.kommunikation'),
-                    betrieb: t('sprungwand.familie.betrieb'),
-                  },
+                  familie: familienNamen,
                 }}
+              />
+              <Nachtschalter
+                texte={{ nacht: t('shell.nacht'), tag: t('shell.tag') }}
+                className="inline-flex size-12 druck cursor-pointer items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 max-md:hidden"
               />
               <KontoMenue
                 name={a.name}
@@ -184,12 +192,28 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
             </div>
           </div>
         </header>
-        <div className="mx-auto flex max-w-400 flex-col gap-6 px-4 pt-4 pb-16 md:px-8 verwaltung:flex-row verwaltung:gap-12">
+        <div className="mx-auto flex max-w-400 flex-col gap-6 px-4 pt-4 pb-16 md:gap-8 md:px-6 verwaltung:flex-row verwaltung:gap-6 menu:gap-10 menu:px-8 2xl:gap-12">
+          <Familienleiste
+            eintraege={eintraege}
+            texte={{
+              navName: t('shell.navName'),
+              kurz: {
+                website: t('sprungwand.kurzname.website'),
+                unterricht: t('sprungwand.kurzname.unterricht'),
+                religion: t('sprungwand.kurzname.religion'),
+                kommunikation: t('sprungwand.kurzname.kommunikation'),
+                betrieb: t('sprungwand.kurzname.betrieb'),
+              },
+              lang: familienNamen,
+            }}
+          />
           <Seitenleiste
             eintraege={eintraege}
             texte={{
               navName: t('shell.navName'),
               zurWebsite: t('shell.zurWebsite'),
+              nacht: t('shell.nacht'),
+              tag: t('shell.tag'),
               gruppe: {
                 inhalte: t('shell.gruppe.inhalte'),
                 kommunikation: t('shell.gruppe.kommunikation'),

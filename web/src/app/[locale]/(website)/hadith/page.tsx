@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Regalreihe } from '@/components/website/hadith/Buecherregal';
 import { HadithTafel } from '@/components/website/hadith/HadithTafel';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -94,15 +95,17 @@ export default async function HadithSeite() {
 
       <section
         aria-labelledby="hadith-sammlung"
-        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-16 md:px-8"
       >
-        <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-          <h2 id="hadith-sammlung" className="text-display-2 font-bold">
-            {t('sammlung.titel')}
-          </h2>
-          <p className="max-w-text text-18 leading-normal text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+            <h2 id="hadith-sammlung" className="text-display-2 font-bold">
+              {t('sammlung.titel')}
+            </h2>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
+          </div>
           {u.sammlung ? (
-            <div className="flex max-w-text flex-col gap-2 border-t-2 border-tinte pt-5">
+            <div className="flex max-w-text flex-col gap-2 self-end border-t-2 border-tinte pt-5">
               <h3 className="text-24 font-bold">{t('sammlung.bezugTitel')}</h3>
               <p className="text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
                 {t('sammlung.bezugText', { beispiel: `${name} 1 · ${t('buch.stelle', { buch: 1, hadith: 1 })}` })}
@@ -111,21 +114,20 @@ export default async function HadithSeite() {
           ) : null}
         </div>
         {u.sammlung ? (
-          <aside aria-labelledby="hadith-fakten" className="flex flex-col gap-2">
+          <aside aria-labelledby="hadith-fakten">
             <h2 id="hadith-fakten" className="sr-only">
               {t('sammlung.fakten')}
             </h2>
-            {/* Telefon: beide Zahlen nebeneinander, darunter die Schrift */}
-            <dl className="grid grid-cols-[auto_1fr] md:max-lg:grid-cols-2 md:max-lg:gap-x-10 lg:flex lg:flex-col">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 md:gap-x-16 lg:grid-cols-[auto_auto_minmax(0,1fr)]">
               {zahlen.map((z) => (
-                <div key={z.name} className="flex flex-col-reverse gap-1 border-t-2 border-tinte pt-4 pb-6 max-lg:justify-end max-md:pr-8">
-                  <dt className="text-20 text-tinte-2">{z.name}</dt>
-                  <dd className="zeit text-[3.25rem] leading-none text-kobalt md:text-ziffer">{z.wert}</dd>
+                <div key={z.name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-4">
+                  <dt className="text-20 text-tinte-2 md:text-24">{z.name}</dt>
+                  <dd className="zeit text-buehne leading-none text-kobalt md:text-ziffer">{z.wert}</dd>
                 </div>
               ))}
-              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-lg:col-span-2 md:text-20">
+              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-lg:col-span-2 max-lg:mt-6 md:text-20 lg:flex-col lg:justify-end lg:gap-1">
                 <dt className="text-tinte-2">{t('sammlung.text')}</dt>
-                <dd className="font-bold">{t('sammlung.textWert')}</dd>
+                <dd className="font-bold md:text-24">{t('sammlung.textWert')}</dd>
               </div>
             </dl>
           </aside>
@@ -133,6 +135,8 @@ export default async function HadithSeite() {
       </section>
 
       <section aria-labelledby="hadith-wege" className="bg-gruen-950 text-weiss">
+        {/* Alle Bücher der Sammlung auf einem Brett; das Buch der Tafel oben ist herausgezogen */}
+        {u.buecher.length ? <Regalreihe buecher={u.buecher} nr={tafel?.buchNr} /> : null}
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 py-abschnitt-klein md:gap-8 md:px-8 md:py-abschnitt">
           <h2 id="hadith-wege" className="text-display-2 font-bold">
             {t('wege.titel')}

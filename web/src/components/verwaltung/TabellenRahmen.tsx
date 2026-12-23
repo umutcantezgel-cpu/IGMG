@@ -60,13 +60,13 @@ export type KartenAngabe = { label: string; wert: ReactNode; zahl?: boolean };
 
 /**
  * Zeile einer Verwaltungsliste am Telefon (H-B06, K-16, ADR 0055): Titel links, Aktionen mit 48-px-Knöpfen rechts, die
- * Angaben laufen darunter nebeneinander – dicht statt als Karte. Die Seite liefert Aktionen und Rechte je Zeile wie in der Tabelle.
+ * Angaben laufen darunter nebeneinander – dicht statt als Karte. Auf dem Tablet stehen Titel, Angaben und Aktionen in einer Reihe. Die Seite liefert Aktionen und Rechte je Zeile wie in der Tabelle.
  */
 export function ListenKarte({ titel, angaben, aktionen }: { titel: ReactNode; angaben: KartenAngabe[]; aktionen: ReactNode }) {
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-t-2 border-tinte pt-3 pb-1">
+    <li className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-t-2 border-tinte pt-3 pb-1 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] md:items-center md:gap-x-6">
       <h2 className="min-w-0 flex-1 basis-48 text-20 leading-tight font-bold break-words">{titel}</h2>
-      <div className="flex gap-2">{aktionen}</div>
+      <div className="flex gap-2 md:order-last">{aktionen}</div>
       <dl className="flex basis-full flex-wrap gap-x-5 gap-y-1 text-16">
         {angaben.map((a) => (
           <div key={a.label} className="flex min-w-0 flex-wrap items-baseline gap-x-2">

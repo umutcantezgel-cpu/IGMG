@@ -16,17 +16,37 @@ export type ReihenfolgeEintrag = {
   beschreibung?: string;
   sichtbar?: boolean;
   marke?: string;
+  /** Als Band im Bücherstapel zeigen (Wissen): Farbe des Rückens, `blass` = nicht öffentlich */
+  band?: { farbe: number; blass: boolean };
   /** Schema des Abschnitts: Die Liste wird damit zur Seite im Kleinen */
   bild?: ReactNode;
 };
 type Aktion = (vorher: ReihenfolgeZustand, fd: FormData) => Promise<ReihenfolgeZustand>;
 
+const STAPELZEILE = 'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 bg-weiss pr-3 shadow-s1 max-sm:py-0 md:gap-x-6 md:pr-5';
 const ZEILE = 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 md:gap-x-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]';
 
 /** Stelle in der Reihenfolge als große Ziffer */
 function Stelle({ nr }: { nr: number }) {
   return (
     <span aria-hidden className="w-12 text-center zeit text-36 leading-none text-gruen-800 md:text-48">
+      {nr}
+    </span>
+  );
+}
+
+const LEDER = ['bg-kobalt text-weiss', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-tuerkis text-weiss', 'bg-gold text-tinte'];
+
+/** Buchrücken mit Bandnummer: Die Farbe gehört zum Thema und wandert beim Verschieben mit; nicht Öffentliches ist ungefärbt */
+function Buchruecken({ nr, farbe, blass }: { nr: number; farbe: number; blass?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'buchruecken grid w-16 place-items-center self-stretch zeit text-24 leading-none font-bold md:w-28 md:text-48',
+        blass ? 'bg-linie text-tinte-2' : LEDER[farbe % LEDER.length],
+      )}
+    >
       {nr}
     </span>
   );
@@ -55,7 +75,7 @@ function Bild({ children, blass = false }: { children: ReactNode; blass?: boolea
  * nötig. Optional je Eintrag „anzeigen“ (Startseite). Gespeichert wird erst mit „Speichern“: Die Liste geht als JSON
  * (Feld `ordnung`) an die Action, die sie erneut prüft. Texte aus dem Namensraum des Moduls.
  * Mit Bildern (Startseite) liegen die Einträge wie auf der echten Seite untereinander: Beim Verschieben wandert der Abschnitt
- * samt Bild, ausgeblendet wird er blass (ADR 0055).
+ * samt Bild, ausgeblendet wird er blass (ADR 0055). Die Themen des Wissens liegen als Bücherstapel (`band`).
  * Überschriften: Die Seite trägt die h1, der Editor eine h2 (nur für Screenreader) über der Liste, die Einträge h3 – so
  * springt die Folge nicht von h1 auf h3 (axe „heading-order“).
  */
@@ -89,6 +109,7 @@ export function ReihenfolgeEditor({
   const versatz = fest ? 1 : 0;
   const anzahl = liste.length + versatz;
   const alsSeite = eintraege.some((e) => e.bild);
+  const alsStapel = eintraege.some((e) => e.band);
   const kid = (schluessel: string, knopf: 'oben' | 'unten') => `${basis}-${schluessel}-${knopf}`;
 
   useEffect(() => {
@@ -150,7 +171,9 @@ export function ReihenfolgeEditor({
         aria-labelledby={`${basis}-titel`}
         className={cn(
           'flex flex-col',
-          alsSeite ? 'border-2 border-tinte bg-weiss shadow-s2 max-md:-mx-4 max-md:border-x-0' : 'border-b-2 border-tinte',
+          alsSeite && 'border-2 border-tinte bg-weiss shadow-s2 max-md:-mx-4 max-md:border-x-0',
+          alsStapel && 'gap-1.5 max-md:-mx-4',
+          !alsSeite && !alsStapel && 'border-b-2 border-tinte',
         )}
       >
         {fest ? (
@@ -175,15 +198,19 @@ export function ReihenfolgeEditor({
           return (
             <li
               key={e.schluessel}
-              className={cn(ZEILE, 'border-t-2 border-tinte', alsSeite && 'max-md:px-4 md:pr-5', !sichtbar && 'bg-papier')}
+              className={cn(
+                alsStapel ? STAPELZEILE : cn(ZEILE, 'border-t-2 border-tinte'),
+                alsSeite && 'max-md:px-4 md:pr-5',
+                !sichtbar && 'bg-papier',
+              )}
             >
-              {e.bild ? <Bild blass={!sichtbar}>{e.bild}</Bild> : <Stelle nr={nr} />}
-              <div className="flex min-w-0 flex-col gap-1">
-                <h3 className={cn('text-20 font-bold md:text-24', !sichtbar && 'text-tinte-2')}>
+              {e.bild ? <Bild blass={!sichtbar}>{e.bild}</Bild> : e.band ? <Buchruecken nr={nr} {...e.band} /> : <Stelle nr={nr} />}
+              <div className={cn('flex min-w-0 flex-col gap-1', alsStapel && 'py-3')}>
+                <h3 className={cn('text-20 leading-tight font-bold md:text-24', !sichtbar && 'text-tinte-2')}>
                   <span className="sr-only">{t('stelle', { nr, anzahl })}: </span>
                   {e.titel}
                 </h3>
-                {e.beschreibung ? <p className="text-16 leading-snug text-tinte-2">{e.beschreibung}</p> : null}
+                {e.beschreibung ? <p className="text-16 leading-snug wrap-anywhere text-tinte-2">{e.beschreibung}</p> : null}
                 {e.marke || (mitSichtbarkeit && !sichtbar) ? (
                   <span className="mt-1 flex flex-wrap gap-2">
                     {e.marke ? <span className={cn(PILLE, 'bg-sand text-tinte-2')}>{e.marke}</span> : null}
@@ -193,7 +220,7 @@ export function ReihenfolgeEditor({
                   </span>
                 ) : null}
               </div>
-              <div className="flex items-center justify-between gap-5 max-lg:col-span-2 lg:justify-end">
+              <div className={cn('flex items-center justify-between gap-5 lg:justify-end', !alsStapel && 'max-lg:col-span-2')}>
                 {mitSichtbarkeit ? (
                   <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
                     <input
@@ -206,7 +233,7 @@ export function ReihenfolgeEditor({
                     <span>{t('sichtbar')}</span>
                   </label>
                 ) : null}
-                <div className="ml-auto flex gap-2">
+                <div className={cn('ml-auto flex gap-2', alsStapel && 'max-sm:flex-col max-sm:gap-1')}>
                   <Button
                     id={kid(e.schluessel, 'oben')}
                     type="button"
@@ -237,7 +264,7 @@ export function ReihenfolgeEditor({
       </ol>
       <div
         ref={leisteRef}
-        className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t border-linie bg-papier px-4 py-3 shadow-s2 md:mx-0 md:rounded-lg md:border"
+        className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-3 md:mx-0 md:px-0"
       >
         <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
           <Save aria-hidden />

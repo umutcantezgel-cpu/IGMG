@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Calendar, Clock, Heart, Mail, MessageSquare, Phone, Users } from 'lucide-react';
+import { ArrowLeft, Clock, Mail, MessageSquare, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
@@ -8,6 +8,7 @@ import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
+import { Safteppich, Teppichrolle } from '@/components/website/formulare/Safteppich';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -25,23 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
+ * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): knapper Kopf, dann sofort das Formular in drei Schritten mit
+ * dem Kontakt für Fragen daneben (am Telefon danach). Vorteile als Reihenteppich, in dem ein Platz frei ist, zuletzt
+ * „Fördermitglied der IGMG“ (Plan Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
+ *
  * Gemeindekontakt ist nicht mehrsprachig (LB:226, 227, 242). Angaben, die die Gemeinde noch nicht bestätigt hat,
  * erscheinen nicht (MENSCHEN M-011, M-012, M-019): Die Telefonzeile entfällt, solange die Nummer ein Platzhalter „[…]“
  * ist; Bürozeiten und die Karte „Unsere Gemeinde“ (Zahl der Familien) waren Beispielinhalte aus dem Design und
  * erscheinen wieder, sobald `mitglied.fragen.zeiten` bzw. `mitglied.bild.text` mit bestätigtem Text in den
  * Sprachdateien stehen.
- */
-const VORTEILE = [
-  { Icon: Users, schluessel: 'gemeinschaft' },
-  { Icon: BookOpen, schluessel: 'bildung' },
-  { Icon: Calendar, schluessel: 'programme' },
-  { Icon: Heart, schluessel: 'wachstum' },
-] as const;
-
-/**
- * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): knapper Kopf, dann sofort das Formular in drei Schritten mit
- * dem Kontakt für Fragen daneben (am Telefon danach). Vorteile als ganze Fläche, zuletzt „Fördermitglied der IGMG“ (Plan
- * Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
  */
 export default async function MitgliedWerdenSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -55,6 +48,7 @@ export default async function MitgliedWerdenSeite() {
         kennung={t('kennung')}
         titel={t('titel')}
         untertitel={t('untertitel')}
+        zierde={<Teppichrolle />}
         oben={
           <Link href="/" className={RUECKWEG}>
             <ArrowLeft aria-hidden="true" className="size-5" />
@@ -65,7 +59,9 @@ export default async function MitgliedWerdenSeite() {
       <Formularblatt
         links={
           <>
-            <h2 className="text-display-2 text-balance">{t('formularTitel')}</h2>
+            <h2 id="mitglied-anmeldung" className="scroll-mt-10 text-display-2 text-balance">
+              {t('formularTitel')}
+            </h2>
             {/* Telefon: die Wand als Band zwischen Kopf und Formular */}
             <div className="mt-4 max-md:order-first max-md:-mx-4 max-md:-mt-abschnitt max-md:mb-4 max-md:h-40 max-md:overflow-clip md:max-lg:hidden">
               <FormularMosaik
@@ -122,22 +118,13 @@ export default async function MitgliedWerdenSeite() {
       </Formularblatt>
 
       {/* Was die Gemeinde bietet: die eine laute Fläche der Seite, erst nach dem Formular */}
-      <section aria-labelledby="mitglied-vorteile" className="bg-gold text-tinte">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
-          <h2 id="mitglied-vorteile" className="text-display-1">
+      <section aria-labelledby="mitglied-vorteile" className="overflow-clip bg-gruen-950 text-weiss">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 py-abschnitt md:gap-10 md:px-8">
+          <h2 id="mitglied-vorteile" className="text-display-1 max-md:px-4">
             {t('vorteile.titel')}
           </h2>
-          <ul className="grid gap-x-16 border-b-2 border-tinte md:grid-cols-2">
-            {VORTEILE.map(({ Icon, schluessel }) => (
-              <li key={schluessel} className="flex items-start gap-5 border-t-2 border-tinte py-6 md:py-8">
-                <Icon aria-hidden="true" strokeWidth={1.75} className="mt-1 size-10 shrink-0 md:size-12" />
-                <div className="flex min-w-0 flex-col gap-2">
-                  <h3 className="text-24 md:text-36">{t(`vorteile.${schluessel}.titel`)}</h3>
-                  <p className="max-w-text text-20 leading-snug text-pretty">{t(`vorteile.${schluessel}.text`)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <Safteppich titelId="mitglied-vorteile" ziel="#mitglied-anmeldung" />
+          <p className="max-w-text text-18 text-pretty text-gruen-100 max-md:px-4">{t('vorteile.saf')}</p>
         </div>
       </section>
 

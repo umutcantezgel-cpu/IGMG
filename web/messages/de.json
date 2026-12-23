@@ -271,6 +271,8 @@
       "menueOeffnen": "Menü öffnen",
       "menueSchliessen": "Menü schließen",
       "zurWebsite": "Zur Website",
+      "nacht": "Nachtfassung einschalten",
+      "tag": "Tagfassung einschalten",
       "konto": "Konto",
       "kontoMenue": "Kontomenü öffnen",
       "rollen": "Aufgaben: {rollen}",
@@ -590,6 +592,8 @@
     }
   },
   "kopf": {
+    "nacht": "Nachtfassung einschalten",
+    "tag": "Tagfassung einschalten",
     "startseite": "Startseite",
     "logoLabel": "IGMG Wetzlar – Startseite",
     "hauptnavigation": "Hauptnavigation",
@@ -716,6 +720,13 @@
     "label": "Brotkrumen-Navigation"
   },
   "fuss": {
+    "ansicht": {
+      "titel": "Ansicht",
+      "aus": "Tag",
+      "an": "Nacht",
+      "himmel": "Nacht ab Isha",
+      "gewaehlt": "(ausgewählt)"
+    },
     "beschreibung": "Eine Gemeinde, die auf Glauben, Bildung und Gemeinschaft basiert. Wir stehen allen Menschen offen und fördern das Verständnis und die Praxis des Islam.",
     "logoAlt": "IGMG Wetzlar Logo",
     "kontakt": "Kontakt",

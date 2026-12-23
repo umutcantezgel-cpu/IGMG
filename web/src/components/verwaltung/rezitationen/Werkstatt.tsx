@@ -212,7 +212,7 @@ function Abgleich({ daten, darfBearbeiten }: { daten: WerkstattDaten; darfBearbe
                     <th scope="col" className="px-3 py-2 text-start">
                       {t('wellenform.spalteEnde')}
                     </th>
-                    <th scope="col" className="px-3 py-2 text-start">
+                    <th scope="col" className="px-3 py-2 text-start max-sm:hidden">
                       {t('wellenform.spalteDauer')}
                     </th>
                     <th scope="col" className="px-3 py-2 text-end">
@@ -231,7 +231,7 @@ function Abgleich({ daten, darfBearbeiten }: { daten: WerkstattDaten; darfBearbe
                         </th>
                         <td className="px-3 py-1">{formatZeit(start)}</td>
                         <td className="px-3 py-1">{formatZeit(ende)}</td>
-                        <td className="px-3 py-1">{formatZeit(ende - start)}</td>
+                        <td className="px-3 py-1 max-sm:hidden">{formatZeit(ende - start)}</td>
                         <td className="px-3 py-1 text-end">
                           <Button type="button" variant="ghost" size="icon" onClick={() => spieleVers(i + 1)}>
                             {spielt ? <Pause aria-hidden /> : <Play aria-hidden />}

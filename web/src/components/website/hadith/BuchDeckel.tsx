@@ -39,7 +39,7 @@ const arabisch = (nr: number) => String(nr).replace(/\d/g, (z) => '٠١٢٣٤٥�
 
 /** Mittelstück des Einbands mit den beiden Anhängern (salbek), darin Sternmuster und die Buchnummer in arabischen Ziffern. */
 function Schemse({ nr, className }: { nr: number; className?: string }) {
-  const k = kachel('zwoelf', 118);
+  const k = kachel('acht', 62, 56);
   return (
     <svg aria-hidden="true" viewBox="-160 -290 320 580" className={className}>
       <defs>

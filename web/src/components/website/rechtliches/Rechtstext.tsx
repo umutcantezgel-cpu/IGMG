@@ -1,10 +1,10 @@
-import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Ranke } from '@/components/website/ornament/Ranke';
 import { MitPlatzhaltern } from '@/components/website/Platzhalter';
 import { Titeltext } from '@/components/website/Titeltext';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { type Sprache, waehle } from '@/lib/i18n/inhalt';
+import { stern } from '@/lib/ornament/stern';
 import type { Baustein } from '@/lib/validierung/seiteninhalte/impressum';
 import { Inhaltsverzeichnis, type InhaltsPunkt } from './Inhaltsverzeichnis';
 
@@ -19,14 +19,35 @@ function NurDeutsch({ text }: { text: string }) {
   return <p className="self-start rounded-pill border border-linie bg-sand px-3 py-0.5 text-16 font-bold text-tinte-2">{text}</p>;
 }
 
+/**
+ * Abdruck eines Siegels (ADR 0055, Welle 9): Urkunden trugen den Stempel dessen, der sie freigibt. Hier steht darauf das erste Wort
+ * des Hinweises („Entwurf“), solange die Freigabe fehlt. Dekorativ, der Hinweis steht daneben als Text.
+ */
+function Siegel({ wort }: { wort: string }) {
+  return (
+    <svg aria-hidden viewBox="-62 -62 124 124" className="size-28 shrink-0 -rotate-12 text-koralle md:size-36 print:hidden">
+      <g fill="none" stroke="currentColor" strokeLinejoin="round">
+        <path d={stern(8, 60, 46)} strokeWidth="4" />
+        <path d={stern(8, 52, 40)} strokeWidth="1.5" />
+        <path d={stern(8, 19, 14)} transform="translate(0 -26) scale(0.42)" strokeWidth="4" fill="currentColor" />
+        <path d={stern(8, 19, 14)} transform="translate(0 26) scale(0.42)" strokeWidth="4" fill="currentColor" />
+      </g>
+      <path d="M-44-13H44M-44 13H44" stroke="currentColor" strokeWidth="1.5" />
+      <text textAnchor="middle" y="6.5" fontSize="18" fontWeight="700" fill="currentColor" className="font-display">
+        {wort}
+      </text>
+    </svg>
+  );
+}
+
 /** Entwurfskennzeichnung oben auf jeder Rechtsseite (G-08, role="note"). */
 export function Entwurfshinweis({ titel, text }: { titel: string; text: string }) {
   return (
-    <div role="note" className="flex gap-3 rounded-lg bg-warnung-toenung p-5 text-tinte md:p-6">
-      <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-warnung" />
+    <div role="note" className="flex items-start gap-5 border-t-2 border-tinte pt-6 md:items-center md:gap-9">
+      <Siegel wort={titel.split(' – ')[0]} />
       <div className="flex flex-col gap-1">
-        <p className="font-bold text-warnung">{titel}</p>
-        <p>{text}</p>
+        <p className="text-20 leading-tight font-bold text-koralle md:text-24">{titel}</p>
+        <p className="max-w-text text-pretty">{text}</p>
       </div>
     </div>
   );
@@ -61,19 +82,21 @@ export function Rechtsgliederung({
           titel={titel}
           className="max-md:sticky max-md:top-0 max-md:z-10 lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
         />
-        <div className="flex max-w-seitenkopf min-w-0 flex-col gap-14 md:gap-20 lg:col-span-3 lg:col-start-2">{children}</div>
+        <div className="rechts-abschnitte flex max-w-seitenkopf min-w-0 flex-col gap-14 md:gap-20 lg:col-span-3 lg:col-start-2">
+          {children}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Abschnitt unter kräftiger Linie mit großer Überschrift (ADR 0055; vorher Karte). */
+/** Abschnitt unter kräftiger Linie: große Kufi-Ziffer am Rand (`rechts-abschnitt`, dieselbe wie im Verzeichnis), Überschrift, Text. */
 export function Abschnitt({ id, titel, children }: { id: string; titel: string; children: ReactNode }) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-titel`}
-      className="flex scroll-mt-28 flex-col gap-6 border-t-2 border-tinte pt-6 text-20 leading-einleitung md:pt-8"
+      className="rechts-abschnitt flex scroll-mt-28 flex-col gap-6 border-t-2 border-tinte pt-6 text-20 leading-einleitung md:pt-8"
     >
       <h2 id={`${id}-titel`} className="text-display-2 font-bold text-balance">
         <Titeltext>{titel}</Titeltext>

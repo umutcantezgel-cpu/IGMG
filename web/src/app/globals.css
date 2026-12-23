@@ -12,6 +12,7 @@
 @import './gestaltung/bedienung.css';
 @import './gestaltung/druckwerkstatt.css';
 @import './gestaltung/fenster.css';
+@import './gestaltung/nacht.css';
 
 /*
  * Design-Tokens IGMG Wetzlar als Tailwind-4-Theme (K-04).
@@ -627,10 +628,10 @@ html {
  * Halbmondgrafik (M-018).
  */
 @utility achtstern-flaeche {
-  background-color: var(--color-gruen-50);
+  background-color: var(--background-color-gruen-50);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath fill='%230e3929' fill-opacity='.05' d='M22 12 24.93 14.93H29.07V19.07L32 22 29.07 24.93V29.07H24.93L22 32 19.07 29.07H14.93V24.93L12 22 14.93 19.07V14.93H19.07Z'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--color-gruen-50), var(--color-sand));
+    linear-gradient(135deg, var(--background-color-gruen-50), var(--color-sand));
   background-size:
     44px 44px,
     100% 100%;
@@ -724,7 +725,7 @@ html {
   text-wrap: pretty;
   & > span {
     background:
-      linear-gradient(var(--leitsatz-tinte, var(--color-gruen-950)) 0 0) no-repeat 0 0 / var(--tinte) 100%,
+      linear-gradient(var(--leitsatz-tinte, var(--text-color-gruen-950)) 0 0) no-repeat 0 0 / var(--tinte) 100%,
       var(--leitsatz-blass, var(--color-tinte-3));
     background-clip: text;
     color: transparent;
@@ -1011,7 +1012,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 }
 @utility flaeche {
   border-top: 2px solid var(--color-tinte);
-  background: var(--color-weiss);
+  background: var(--background-color-weiss);
 }
 @utility tabellenkopf {
   border-bottom: 2px solid var(--color-tinte);
@@ -1194,11 +1195,11 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     }
   }
   a {
-    color: var(--color-gruen-700);
+    color: var(--text-color-gruen-700);
     text-underline-offset: 0.15em;
   }
   a:hover {
-    color: var(--color-gruen-800);
+    color: var(--text-color-gruen-800);
   }
   /* Fokus 2 px Tiefgrün mit 2 px Abstand (design/tokens/spacing.css) */
   :focus-visible {
@@ -1798,7 +1799,7 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     font-size: 75%;
   }
   body {
-    background: var(--color-weiss);
+    background: var(--background-color-weiss);
     color: var(--color-tinte);
   }
   *,
@@ -1997,30 +1998,30 @@ html[data-uebergang='morph']::view-transition-new(.seite) {
     text-decoration-skip-ink: none;
   }
   .tj-ghunna {
-    color: var(--color-tajwid-ghunna);
+    color: var(--tj-ghunna, var(--color-tajwid-ghunna));
     text-decoration-style: wavy;
   }
   .tj-ikhfa {
-    color: var(--color-tajwid-ikhfa);
+    color: var(--tj-ikhfa, var(--color-tajwid-ikhfa));
     text-decoration-style: dotted;
   }
   .tj-iqlab {
-    color: var(--color-tajwid-iqlab);
+    color: var(--tj-iqlab, var(--color-tajwid-iqlab));
     text-decoration-style: double;
   }
   .tj-qalqala {
-    color: var(--color-tajwid-qalqala);
+    color: var(--tj-qalqala, var(--color-tajwid-qalqala));
     text-decoration-style: dashed;
   }
   .tj-madd {
-    color: var(--color-tajwid-madd);
+    color: var(--tj-madd, var(--color-tajwid-madd));
     text-decoration-style: solid;
     text-decoration-thickness: 0.12em;
   }
   /* Nicht gesprochen: eigenes Muster statt Unterstreichung (Sichtabnahme S-2) – ein kurzer Strich mittig unter der
      Glyphe (currentColor, 5,12:1 auf Papier); die fünf Linienstile der übrigen Familien bleiben eindeutig */
   .tj-stumm {
-    color: var(--color-tajwid-stumm);
+    color: var(--tj-stumm, var(--color-tajwid-stumm));
     text-decoration-line: none;
     background-image: linear-gradient(currentColor, currentColor);
     background-repeat: no-repeat;

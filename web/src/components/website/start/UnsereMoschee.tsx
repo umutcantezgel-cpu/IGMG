@@ -29,6 +29,7 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
       {/* Boden: beginnt unter dem Fenster; das farbige Licht liegt unter der Fensterspalte */}
       <div
         aria-hidden
+        data-dunkel
         className="absolute inset-x-0 bottom-0 -z-10 h-(--boden) bg-tinte [--boden:14rem] lg:[--boden:20.5rem] wand:[--boden:26rem]"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gold/60" />

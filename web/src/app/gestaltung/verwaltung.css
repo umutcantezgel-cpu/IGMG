@@ -77,7 +77,7 @@
 }
 /* Schreibblatt: das weiße Blatt für Titel, Kurztext und Text; der Titel steht so groß da wie später auf der Website */
 .schreibblatt {
-  background: var(--color-weiss);
+  background: var(--background-color-weiss);
   box-shadow: var(--shadow-s2);
   padding: clamp(1.25rem, 3vw, 3rem);
   & > legend {
@@ -165,7 +165,7 @@
       transition: background-size var(--dauer-wechsel);
     }
     &:hover {
-      color: var(--color-gruen-700);
+      color: var(--text-color-gruen-700);
     }
   }
   &[open] > summary {
@@ -177,4 +177,32 @@
 }
 .klapp-gross[open] {
   padding-block-end: 1.25rem;
+}
+
+/* Familienleiste (Tablet): die Platte einer Familie rollt sich vom Stein aus auf */
+@media (prefers-reduced-motion: no-preference) {
+  .familienplatte {
+    animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+}
+
+/* Schlüsselfeld (Kontoarten, Urteile): Auf der farbigen Fläche ist der Haken-Stern weiß mit dunklem Haken, der Radio-Stern hat die Schriftfarbe */
+.schluesselfeld:has(:checked) input {
+  --haken: var(--color-weiss);
+  color: var(--tag-tinte);
+  &[type='radio'] {
+    --haken: currentColor;
+    color: inherit;
+    background: transparent;
+  }
+}
+
+/* Bücherstapel (Reihenfolge im Wissen): Jedes Thema liegt als Band im Stapel; links der Rücken mit Bünden und Bandnummer */
+.buchruecken {
+  background-image: linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0);
+  background-size: 2px 100%;
+  background-repeat: no-repeat;
+  background-position:
+    0.5rem 0,
+    calc(100% - 0.5rem) 0;
 }

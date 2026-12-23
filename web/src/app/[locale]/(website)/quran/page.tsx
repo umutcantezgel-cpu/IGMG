@@ -141,9 +141,9 @@ export default async function QuranEinstieg() {
                   <Weiterlesen
                     zierde={
                       <Gitter
-                        art="zwoelf"
-                        groesse={260}
-                        winkel={60}
+                        art="acht"
+                        groesse={200}
+                        winkel={56}
                         className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-35"
                       />
                     }

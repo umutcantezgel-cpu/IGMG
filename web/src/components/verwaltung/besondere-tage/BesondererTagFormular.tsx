@@ -3,11 +3,12 @@
 import type { JSONContent } from '@tiptap/core';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
+import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { RichTextEditor } from '@/components/verwaltung/RichTextEditor';
+import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { BESONDERE_ARTEN } from '@/lib/validierung/besonderer-tag';
 import type { TagZustand } from '@/server/actions/besondere-tage';
 
@@ -24,6 +25,37 @@ function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   );
 }
 
+const teil = (optionen: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { ...optionen, timeZone: 'UTC' });
+const MONAT = teil({ month: 'long', year: 'numeric' });
+const WOCHENTAG = teil({ weekday: 'long' });
+
+/** Das Blatt des gewählten Tags, wie es im Kalender steht; blättert mit dem Datumsfeld um. Dekorativ, das Feld sagt dasselbe. */
+function Tagesblatt({ datum }: { datum: string }) {
+  const tag = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? new Date(`${datum}T12:00:00Z`) : null;
+  const gueltig = tag !== null && !Number.isNaN(tag.getTime()) && tag.getUTCFullYear() > 1900;
+  return (
+    <div
+      aria-hidden
+      className="kalenderblatt flex w-full flex-col items-center gap-1 self-start bg-weiss px-4 pt-7 pb-5 text-center shadow-s2 sm:w-56"
+    >
+      {gueltig ? (
+        <>
+          <span className="text-16 font-bold text-tinte-2">{MONAT.format(tag)}</span>
+          <span key={datum} className="plan-rastet font-display text-anzeige-96 leading-none font-bold tabular-nums">
+            {tag.getUTCDate()}
+          </span>
+          <span className="text-20 leading-tight font-bold">{WOCHENTAG.format(tag)}</span>
+          <span suppressHydrationWarning className="text-16 text-tinte-2">
+            {hijriText(datum, 'de-DE')}
+          </span>
+        </>
+      ) : (
+        <span className="py-14 font-display text-48 leading-none text-tinte-3">–</span>
+      )}
+    </div>
+  );
+}
+
 /** JSON-Text aus dem Formular (nach einem Fehler) oder das gespeicherte Dokument als Startwert des Editors. */
 function dokument(roh: string | undefined, gespeichert: JSONContent | null): JSONContent | null {
   if (roh === undefined) return gespeichert;
@@ -37,7 +69,7 @@ function dokument(roh: string | undefined, gespeichert: JSONContent | null): JSO
 /**
  * Formular „Besonderer Tag“ (AUFTRAG 3.10, ADR 0030): Art und Datum, Titel, Beschreibung (Tiptap des Bestands),
  * Übersetzungen, religiöse Freigabe. Den Haken „bestätigt“ sieht nur, wer `religioes.freigeben` hat; der Server
- * prüft es erneut.
+ * prüft es erneut. Neben dem Datum liegt das Kalenderblatt des Tags (ADR 0055).
  */
 export function BesondererTagFormular({
   aktion,
@@ -56,6 +88,7 @@ export function BesondererTagFormular({
   const tv = useTranslations('verwaltung');
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const w = zustand.werte ?? startwerte;
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const f = (feld: string) => (zustand.feldFehler?.[feld] ? t(`fehler.${zustand.feldFehler[feld]}`) : undefined);
   const basis = useId();
   const id = (feld: string) => `${basis}-${feld}`;
@@ -126,10 +159,17 @@ export function BesondererTagFormular({
         ) : null}
       </div>
       {startwerte.id ? <input type="hidden" name="id" value={startwerte.id} /> : null}
-      <Abschnitt
-        titel={t('formular.abschnittTag')}
-        kinder={
-          <>
+      <fieldset className="formabschnitt">
+        <legend>{t('formular.abschnittTag')}</legend>
+        <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
+          <Tagesblatt datum={gewaehlt ?? w.datum ?? ''} />
+          <div
+            className="flex min-w-0 flex-col gap-4"
+            onInput={(e) => {
+              const feld = e.target;
+              if (feld instanceof HTMLInputElement && feld.name === 'datum') setGewaehlt(feld.value);
+            }}
+          >
             <Rahmen
               id={id('art')}
               label={t('formular.art')}
@@ -145,9 +185,9 @@ export function BesondererTagFormular({
               )}
             />
             {text('datum', { pflicht: true, typ: 'date', hinweis: t('formular.datumHinweis') })}
-          </>
-        }
-      />
+          </div>
+        </div>
+      </fieldset>
       <Abschnitt
         titel={t('formular.abschnittText')}
         kinder={
@@ -169,10 +209,10 @@ export function BesondererTagFormular({
           ))}
         </div>
       </details>
-      <fieldset className="flex flex-col gap-3 border-t-2 border-tinte py-5">
-        <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{t('formular.abschnittFreigabe')}</legend>
+      <fieldset className="formabschnitt">
+        <legend>{t('formular.abschnittFreigabe')}</legend>
         {darfFreigeben ? (
-          <div className="clear-both flex items-start gap-3">
+          <div className="flex items-start gap-3">
             <input
               id={id('bestaetigen')}
               type="checkbox"
@@ -192,7 +232,7 @@ export function BesondererTagFormular({
             </div>
           </div>
         ) : (
-          <p className="clear-both text-16 text-tinte-2">{t('formular.ohneFreigaberecht')}</p>
+          <div className="text-16 text-tinte-2">{t('formular.ohneFreigaberecht')}</div>
         )}
       </fieldset>
       <div className="flex flex-wrap gap-3">

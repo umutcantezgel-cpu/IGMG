@@ -159,7 +159,9 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       {einfuehrung ? (
         <ThemaText doc={einfuehrung} lang={einfuehrungSprache !== sprache ? 'de' : undefined} titel={tw('einfuehrung')} />
       ) : null}
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+      <div
+        className={`mx-auto max-w-(--container-inhalt) px-4 md:px-8 ${einfuehrung ? 'flex flex-col gap-abschnitt py-abschnitt' : 'grid gap-x-16 gap-y-14 py-abschnitt-klein lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]'}`}
+      >
         {/* Ohne Artikel, Videos und Experten zum Thema gibt es nichts zu durchsuchen: Der Erklärtext trägt die Seite */}
         {artikel.length || videos.length || experten.length ? (
           <WissenInhalte
@@ -172,7 +174,8 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
             start={artikel.length ? 'artikel' : videos.length ? 'videos' : 'experten'}
           />
         ) : null}
-        <ThemaWeiter vorher={vorher} naechster={naechster} />
+        {/* Kurze Themen ohne Erklärtext: Das nächste Thema steht daneben statt darunter */}
+        <ThemaWeiter vorher={vorher} naechster={naechster} spalte={!einfuehrung} />
       </div>
       <ThemaNavigation titel={texte.themenTitel} uebersicht={t('breadcrumb')} themen={themenAnzeige} aktuell={aktuell} />
     </Seitenrahmen>

@@ -49,7 +49,7 @@ export function Stueck({
 }) {
   return (
     <div className="dw-platz" style={{ ...kasten(x, y, b * faktor, h * faktor), '--f': faktor } as CSSProperties}>
-      <div className={klassen('dw-stueck', className)} style={style}>
+      <div data-taglicht className={klassen('dw-stueck', className)} style={style}>
         {children}
       </div>
     </div>

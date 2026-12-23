@@ -103,3 +103,30 @@ export function BuecherregalKlein({ buecher, nr, className }: { buecher: HadithB
     </svg>
   );
 }
+
+/**
+ * Die ganze Sammlung auf einem Brett (Einstieg `/hadith`): alle Rücken über die volle Breite, Farbe, Höhe und Dicke wie im
+ * Regal, Buch 1 rechts. Das Buch, aus dem die Tafel darüber stammt, ist halb herausgezogen. Am Telefon die ersten vierzig,
+ * der Rest läuft aus dem Bild. Dekorativ; der Weg zu den Büchern steht als Link darunter.
+ */
+export function Regalreihe({ buecher, nr }: { buecher: HadithBuchKurz[]; nr?: number }) {
+  const baende = einbaende(buecher);
+  return (
+    <div aria-hidden className="regalreihe">
+      {buecher.map((b, i) => (
+        <i
+          key={b.nr}
+          className={b.nr === nr ? 'regalreihe-auf' : undefined}
+          style={
+            {
+              '--glasur': `var(--color-${baende[i].glasur})`,
+              '--bund': `var(--color-${baende[i].bund})`,
+              '--hoch': `${baende[i].hoehe}%`,
+              '--dick': (Math.sqrt(b.anzahl) + 4).toFixed(1),
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}

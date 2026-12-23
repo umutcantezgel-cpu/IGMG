@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { WochenTag } from '@/lib/lernapp/ereignisse/serie';
 import { formatiere, intlSprache, type Ziffern } from '@/lib/lernapp/format';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
+import { AMPEL, FLAMME, HAENGT, KETTEN } from './ampel';
 
 export type SerieTexte = {
   titel: string;
@@ -18,13 +19,6 @@ export type SerieTexte = {
   pausetage: string;
 };
 
-/** Moscheeampel: ausgestellter Hals, bauchiger Körper, Fuß (Vorbild: emaillierte Glasampeln der Mamluken) */
-const AMPEL = 'M7 20c1.5 6 6 9 6 12-5 2-8 6-8 11 0 6 5 10 10 11l-3 6h16l-3-6c5-1 10-5 10-11 0-5-3-9-8-11 0-3 4.5-6 6-12z';
-/** Drei Ketten zum Aufhänger */
-const KETTEN = 'M20 0v20M20 6 9 20M20 6l11 14';
-/** Flamme: der Achtstern der Website */
-const FLAMME = 'M20 35.5 22.5 38h3.5v3.5l2.5 2.5-2.5 2.5V50h-3.5L20 52.5 17.5 50H14v-3.5L11.5 44l2.5-2.5V38h3.5z';
-
 /** Gerät merkt sich, an welchem Lerntag sich der heutige Stern schon gefüllt hat (B-33: einmal am Tag). */
 export const SERIE_GEFUELLT = 'igmg-lernapp-serie-gefuellt';
 
@@ -38,9 +32,6 @@ function schonGefuellt(tag: string): boolean {
 
 /** Glas je Tag: Die Woche ist eine Reihe verschiedenfarbiger Ampeln (ADR 0055). */
 const GLASUR = ['fill-kobalt', 'fill-gold', 'fill-tuerkis', 'fill-koralle', 'fill-gruen-700'];
-
-/** Länge der Schnur je Tag (rem): in der Mitte der Woche hängen die Ampeln am tiefsten */
-const HAENGT = [0.5, 1.5, 2.25, 2.75, 2.25, 1.5, 0.5];
 
 /**
  * Serie „Lerntage in Folge“ als Wochenband (ADR 0043 Nr. 3, B-33; Muster `Wochenband.tsx` der Website): sieben Ampeln

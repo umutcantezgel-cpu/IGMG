@@ -29,13 +29,7 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
     <section aria-labelledby="thema-einfuehrung">
       {vorspann ? (
         <div className="relative isolate overflow-clip bg-tuerkis text-weiss">
-          <Gitter
-            art="zwoelf"
-            groesse={300}
-            winkel={60}
-            strich={2}
-            className="absolute inset-0 -z-10 size-full platte-auslauf opacity-20"
-          />
+          <Gitter art="acht" groesse={220} winkel={56} strich={2} className="absolute inset-0 -z-10 size-full platte-auslauf opacity-20" />
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 py-abschnitt-klein md:gap-7 md:px-8 md:py-abschnitt">
             <h2 id="thema-einfuehrung" className="text-20 font-bold md:text-30">
               {titel}

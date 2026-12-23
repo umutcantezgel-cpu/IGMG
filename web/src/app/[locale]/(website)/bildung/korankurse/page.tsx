@@ -43,7 +43,7 @@ export default async function KorankurseSeite() {
       <section aria-labelledby="kurse">
         {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
         <div className="mektep relative isolate overflow-clip bg-tuerkis text-weiss">
-          <div aria-hidden className="mektep-licht max-md:left-[76%]!">
+          <div aria-hidden className="mektep-licht max-md:left-[76%]! md:left-[64%]!">
             {[0, 1, 2].map((i) => (
               <span key={i}>
                 <Gitter art="acht" groesse={110} strich={7} className="size-full text-tuerkis" />

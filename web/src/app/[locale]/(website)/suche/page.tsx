@@ -35,8 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Suche (ADR 0013, D-S1; Gestaltung ADR 0055): je Anfrage gerendert, ohne JavaScript nutzbar (GET-Formular, Treffer im HTML).
- * Das Suchfeld ist als Befehlszeile der Seitenkopf, darunter die Sprungziele und die Treffer als Register je Bereich oder die Wege „Ich möchte …“ (kein
- * Begriff / keine Treffer). Mit Schalter `hadith_gesamt` kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“
+ * Das Suchfeld ist als Befehlszeile der Seitenkopf, darunter die Sprungziele und die Treffer als Register je Bereich oder die Wege „Ich möchte …“ mit dem Register
+ * aller Seiten (kein Begriff / keine Treffer). Mit Schalter `hadith_gesamt` kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“
  * dazu (AUFTRAG 3.3); „Hadith“ sucht nur dort. Ohne Laufzeit-Datenbank (Beispielmodus) sucht die Seite in den Titeln aus dem
  * Bau-Index und nach Hadith-Nummern und sagt das; ohne Index steht statt „Keine Treffer“ ein Hinweis (`sucheFuerSeite`). Den
  * Filter „Hadith“ gibt es nur, wenn er Ergebnisse liefern kann.
@@ -62,12 +62,13 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
     newsletter: entscheide('newsletter', process.env, null),
     lernApp: entscheide('lernapp', process.env, null) ? `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}` : undefined,
   });
+  const seiten = menues.flatMap((m) => m.punkte.map((p) => ({ titel: p.label, href: p.href })));
   const ergebnis = await sucheFuerSeite({
     begriff,
     sprache,
     hadithAn,
     nurHadith: bereich === 'hadith',
-    feste: () => menues.flatMap((m) => m.punkte.map((p) => ({ titel: p.label, href: p.href }))),
+    feste: () => seiten,
   });
   const nurHadith = ergebnis.hadithFilter && bereich === 'hadith';
   const titelModus = ergebnis.modus === 'titel';
@@ -148,9 +149,9 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
       <Direktziele ziele={direkt} />
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
         {ergebnis.modus === 'ohne' ? (
-          <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} />
+          <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} seiten={seiten} />
         ) : begriff.length < 2 ? (
-          <SucheLeer text={t('leer')} hinweis={hinweis} />
+          <SucheLeer text={t('leer')} hinweis={hinweis} seiten={seiten} />
         ) : anzahl ? (
           <section aria-labelledby="suche-ergebnisse" className="flex flex-col gap-12 md:gap-16">
             <div className="flex flex-col gap-4">
@@ -180,6 +181,7 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
         ) : (
           <SucheLeer
             status
+            seiten={seiten}
             hinweis={hinweis}
             text={titelModus ? t(nurHadith ? 'statisch.keineHadith' : 'statisch.keine', { begriff }) : t('keine', { begriff })}
           />

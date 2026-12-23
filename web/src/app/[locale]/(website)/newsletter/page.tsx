@@ -58,9 +58,9 @@ export default async function NewsletterSeite() {
           </FormularInsel>
         </Formularblatt>
       </section>
-      {/* Eine Platte im Papier: Die Zacken des Fußes brauchen Papier über sich */}
-      <div className="mx-auto max-w-(--container-inhalt) pb-abschnitt md:px-8">
-        <div className="grid gap-x-16 gap-y-12 bg-kobalt px-4 py-10 text-weiss md:grid-cols-2 md:rounded-lg md:p-12">
+      {/* Ein Band über die ganze Breite; darunter bleibt Papier für die Zacken des Fußes */}
+      <div className="mb-abschnitt-klein bg-kobalt text-weiss">
+        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-10 md:grid-cols-2 md:px-8 md:py-20">
           {(
             [
               ['info', Check],

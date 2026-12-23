@@ -56,7 +56,7 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
   const adresse = angabe(kontakt.adresse);
   return (
     <div className="relative z-10 mx-auto -mt-12 max-w-(--container-inhalt) px-4 md:-mt-10 md:px-8">
-      <div className="umschlag">
+      <div data-taglicht className="umschlag">
         <div className="umschlag-papier @container relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-5 px-5 pt-5 pb-8 md:gap-x-10 md:gap-y-6 md:px-10 md:pt-8 md:pb-14">
           <section aria-labelledby="kontakt-daten" className="contents">
             <h2 id="kontakt-daten" className="text-20 font-bold md:text-24">

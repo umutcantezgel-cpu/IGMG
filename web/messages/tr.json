@@ -193,6 +193,8 @@
     "moscheeName": "Wetzlar Fatih Camii"
   },
   "kopf": {
+    "nacht": "Gece görünümünü aç",
+    "tag": "Gündüz görünümünü aç",
     "startseite": "Ana Sayfa",
     "logoLabel": "IGMG Wetzlar – Ana Sayfa",
     "hauptnavigation": "Ana navigasyon",
@@ -319,6 +321,13 @@
     "label": "Sayfa yolu"
   },
   "fuss": {
+    "ansicht": {
+      "titel": "Görünüm",
+      "aus": "Gündüz",
+      "an": "Gece",
+      "himmel": "Yatsıdan sonra gece",
+      "gewaehlt": "(seçili)"
+    },
     "beschreibung": "İman, eğitim ve topluluk üzerine kurulu bir cemaat. Herkese açığız ve İslam’ın anlaşılmasını ve yaşanmasını destekliyoruz.",
     "logoAlt": "IGMG Wetzlar logosu",
     "kontakt": "İletişim",

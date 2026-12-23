@@ -206,7 +206,7 @@ export function Mitklopfen({
             {TEMPI.map((wert) => (
               <label
                 key={wert}
-                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-rand px-3 has-checked:border-gruen-700 has-checked:bg-gruen-50"
+                className="schluesselfeld flex min-h-12 cursor-pointer items-center gap-2 border border-rand bg-weiss px-3 has-checked:border-gruen-950 has-checked:bg-gruen-950 has-checked:text-weiss"
               >
                 <input
                   type="radio"
@@ -223,7 +223,7 @@ export function Mitklopfen({
           </div>
         </fieldset>
       </div>
-      <p lang="ar" dir="rtl" className="werkstatt-vers-ar">
+      <p lang="ar" dir="rtl" className="werkstatt-vers-ar werkstatt-klopf-vers">
         {woerter.map((w, i) => (
           <span key={w.pos}>
             {i ? ' ' : null}
@@ -247,7 +247,7 @@ export function Mitklopfen({
                 tippe();
               }}
               onKeyDown={taste}
-              className="flex min-h-32 w-full touch-manipulation flex-col items-center justify-center gap-1 rounded-lg border-2 border-gruen-700 bg-gruen-50 px-4 text-20 font-bold text-gruen-950 select-none active:bg-gruen-100"
+              className="flex min-h-48 w-full touch-manipulation flex-col items-center justify-center gap-1 bg-gruen-950 px-4 text-24 font-bold text-weiss select-none active:bg-gruen-700"
             >
               {t('flaeche')}
               <span className="text-16 font-normal tabular-nums" aria-live="polite">

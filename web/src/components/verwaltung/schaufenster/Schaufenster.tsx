@@ -55,10 +55,10 @@ export async function TerminFenster({ termine }: { termine: FensterTermin[] }) {
       </h2>
       <ul className="grid gap-4 md:grid-cols-3">
         {termine.map((v) => (
-          <li key={v.id} className="kalenderblatt flex bg-weiss pt-3.5 shadow-s2 md:flex-col">
+          <li key={v.id} className="kalenderblatt @container flex bg-weiss pt-3.5 shadow-s2 md:flex-col">
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
               <p className="flex items-center gap-3">
-                <span aria-hidden className="zeit text-anzeige-64 leading-none md:text-anzeige-96">
+                <span aria-hidden className="zeit text-anzeige-64 leading-none md:@2xs:text-anzeige-96">
                   {lokaleTeile(v.beginn).tag}
                 </span>
                 <span className="flex flex-col text-16">

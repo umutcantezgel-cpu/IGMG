@@ -12,6 +12,7 @@ import type { VerzeichnisEinheit } from '@/lib/lernapp/paket/typen';
 export type OfflineTexte = {
   offline: string;
   offlineText: string;
+  offlineGroesse: string;
   offlineLaeuft: string;
   offlineFortschritt: string;
   offlineFertig: string;
@@ -144,6 +145,7 @@ export function OfflineEinheit({
   seiten,
   seitenVorhalten,
   onGespeichert,
+  knapp = false,
   texte,
 }: {
   ui: Oberflaeche;
@@ -161,6 +163,8 @@ export function OfflineEinheit({
    * meldet die Einheit `STAND_GEAENDERT` an alle Inseln der Seite.
    */
   onGespeichert?: () => Promise<void>;
+  /** Lernpfad: neben dem Knopf nur die Größe; die Erklärung steht einmal bei der laufenden Einheit, hier nur für Vorlesegeräte */
+  knapp?: boolean;
   texte: OfflineTexte;
 }) {
   const [laeuft, setLaeuft] = useState<{ geladen: number; gesamt: number } | null>(null);
@@ -220,12 +224,19 @@ export function OfflineEinheit({
           {texte.offlineAktualisieren}
         </p>
       ) : (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-16 text-tinte-2">{fertig ? texte.offlineUnvollstaendig : f(texte.offlineText, gesamt)}</p>
+        <div className={knapp && !fertig ? 'flex flex-wrap items-center gap-x-3 gap-y-1' : 'flex flex-col items-start gap-2'}>
+          <p className={knapp && !fertig ? 'sr-only' : 'text-16 text-tinte-2'}>
+            {fertig ? texte.offlineUnvollstaendig : f(texte.offlineText, gesamt)}
+          </p>
           <button type="button" onClick={() => void speichern()} className={KNOPF}>
             <Download aria-hidden className="size-5" />
             {fertig ? texte.offlineErneut : texte.offline}
           </button>
+          {knapp && !fertig ? (
+            <span aria-hidden className="text-16 text-tinte-2">
+              {f(texte.offlineGroesse, gesamt)}
+            </span>
+          ) : null}
         </div>
       )}
       <p role="status" className="sr-only">

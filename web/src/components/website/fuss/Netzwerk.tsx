@@ -33,9 +33,9 @@ export async function FussNetzwerk({
   const texte = { aufDeutsch: t('aufDeutsch'), aufTuerkisch: t('aufTuerkisch') };
   const titel = t('netzwerk.titel');
   return (
-    <nav aria-label={titel} data-fuss="netzwerk" className="flex flex-col gap-1">
+    <nav aria-label={titel} data-fuss="netzwerk" className="flex flex-col md:flex-row md:items-baseline md:gap-x-7">
       {ueberschrift(titel)}
-      <ul className="flex flex-wrap gap-x-7">
+      <ul className="flex flex-wrap gap-x-6">
         {FUSS_NETZWERK.map((schluessel) => {
           const ziel = netzwerkZiel(schluessel, sprache);
           const label = t(`netzwerk.links.${schluessel}`);

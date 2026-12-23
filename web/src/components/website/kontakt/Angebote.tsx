@@ -1,11 +1,27 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Stern8 } from '@/components/website/Icons';
 import { textMitSprache } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';
+import { cn } from '@/lib/utils';
 import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 
+/** Glasuren der Wand: Grund mit Schrift, Farbe der Eckzwickel */
+const GLASUR = [
+  ['bg-kobalt text-weiss', 'bg-tuerkis-hell'],
+  ['bg-gold text-tinte', 'bg-koralle'],
+  ['bg-gruen-700 text-weiss', 'bg-gold'],
+  ['bg-koralle text-weiss', 'bg-gold'],
+  ['bg-tuerkis-hell text-tinte', 'bg-kobalt'],
+  ['bg-tuerkis text-weiss', 'bg-tuerkis-hell'],
+  ['bg-gruen-100 text-tinte', 'bg-gruen-700'],
+] as const;
+const ECKEN = ['-top-7 -left-7', '-top-7 -right-7', '-bottom-7 -left-7', '-bottom-7 -right-7'];
+/** Der Titel füllt die erste Reihe auf, damit die Wand bei jeder Zahl von Angeboten ohne Lücke endet */
+const BREITE_2 = ['col-span-2', 'col-span-1'];
+const BREITE_4 = ['lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'];
+
 /**
- * Angebote (Liste aus dem Seiteninhalt) als großer laufender Satz mit Achtsternen dazwischen statt einer Tabelle. Einträge mit Platzhaltern der
+ * Angebote (Liste aus dem Seiteninhalt) als glasierte Wand: eine Fliese je Angebot, Kante an Kante, die Überschrift ist die
+ * erste. Jede Fliese trägt nur Viertelsterne in den Ecken; erst in der Wand werden daraus ganze. Einträge mit Platzhaltern der
  * Gemeinde „[…]“ erscheinen nicht; ohne Angebote entfällt der Abschnitt.
  */
 export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
@@ -13,18 +29,37 @@ export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
   const t = await getTranslations('kontakt');
   const angebote = kontakt.angebote.map((angebot) => textMitSprache(angebot, sprache, { platzhalter: true })).filter((a) => a.text);
   if (angebote.length === 0) return null;
+  const n = angebote.length;
+  const ecken = (farbe: string) =>
+    ECKEN.map((ort) => <span key={ort} aria-hidden className={cn('absolute size-14 sternform', ort, farbe)} />);
   return (
-    <section aria-labelledby="kontakt-angebote" className="flex flex-col gap-8 max-md:gap-5">
-      <h2 id="kontakt-angebote" className="text-display-2 font-bold text-balance">
-        {t('angebote.titel')}
-      </h2>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2.5 font-display text-20 leading-tight font-medium md:gap-x-10 md:gap-y-5 md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:text-24 xl:text-36">
-        {angebote.map((angebot, nummer) => (
-          <li key={nummer} lang={angebot.lang} className="flex items-start gap-2 md:gap-4">
-            <Stern8 aria-hidden className="size-4 shrink-0 translate-y-1 text-koralle md:max-xl:size-5 xl:size-7 xl:translate-y-2" />
-            {angebot.text}
-          </li>
-        ))}
+    <section aria-labelledby="kontakt-angebote" className="grid grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
+      <div
+        className={cn(
+          'relative flex min-h-28 items-center overflow-clip bg-gruen-950 p-5 text-weiss md:min-h-56 md:p-10',
+          BREITE_2[n % 2],
+          BREITE_4[n % 4],
+        )}
+      >
+        {ecken('bg-gruen-700')}
+        <h2 id="kontakt-angebote" className="text-30 leading-none font-bold text-balance md:text-48">
+          {t('angebote.titel')}
+        </h2>
+      </div>
+      <ul className="contents">
+        {angebote.map((angebot, i) => {
+          const [grund, zwickel] = GLASUR[i % GLASUR.length];
+          return (
+            <li
+              key={i}
+              lang={angebot.lang}
+              className={cn('relative flex min-h-28 items-center overflow-clip p-5 md:min-h-56 md:p-10', grund)}
+            >
+              {ecken(zwickel)}
+              <span className="min-w-0 font-display text-18 leading-tight font-bold hyphens-auto md:text-24">{angebot.text}</span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

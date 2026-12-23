@@ -27,7 +27,18 @@ export type FortschrittTexte = {
  * ihrer Bedingung und ohne Druck; das Gruppenziel erscheint nur, wenn es erreicht ist (Gruppen: L7-02). Darunter die
  * abgeschlossenen Stufen je Sprachkurs (L4-03), sobald es eine gibt.
  */
-export function FortschrittInsel({ ui, texte, leer }: { ui: Oberflaeche; texte: FortschrittTexte; leer?: ReactNode }) {
+export function FortschrittInsel({
+  ui,
+  texte,
+  woche,
+  leer,
+}: {
+  ui: Oberflaeche;
+  texte: FortschrittTexte;
+  /** die sieben Ampeln ohne Licht (LeereWoche.tsx, vom Server) */
+  woche?: ReactNode;
+  leer?: ReactNode;
+}) {
   const [stand, setStand] = useState<FortschrittStand>(LEERER_FORTSCHRITT);
   // Einladung mit den Kursen erst, wenn feststeht, dass es noch nichts gibt (sonst blitzt sie bei Wiederkehrenden auf)
   const [geladen, setGeladen] = useState(false);
@@ -57,8 +68,13 @@ export function FortschrittInsel({ ui, texte, leer }: { ui: Oberflaeche; texte: 
   const t = texte.fortschritt;
   if (!stand.begonnen)
     return (
-      <div className="flex flex-col gap-10">
-        <p className="max-w-einleitung text-24 text-pretty">{t.leer}</p>
+      <div className="flex flex-col gap-10 md:gap-16">
+        <div className="flex flex-col gap-8 bg-gruen-950 text-weiss max-md:-mx-4 md:gap-12">
+          {woche}
+          <p className="max-w-[26em] px-4 pb-8 font-display text-24 leading-snug font-bold text-pretty md:px-8 md:pb-12 md:text-36">
+            {t.leer}
+          </p>
+        </div>
         {geladen ? leer : null}
       </div>
     );

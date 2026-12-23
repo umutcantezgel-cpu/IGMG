@@ -1,7 +1,8 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowDown, ArrowLeft } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
 import { FreigabeEntscheidung } from '@/components/verwaltung/freigaben/FreigabeEntscheidung';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -42,13 +43,32 @@ export default async function SeitePruefen({ params }: PageProps<'/[locale]/verw
         <ArrowLeft aria-hidden className="size-5" />
         {t('zurueck')}
       </NextLink>
-      <VerwaltungsKopf titel={t('vorschauTitel')} kennung={tg('gruppe.inhalte')} einleitung={t('vorschauHinweis')} />
-      <div className="overflow-clip border-2 border-tinte bg-papier shadow-s2 max-md:-mx-4 max-md:border-x-0">
-        <FreieSeiteInhalt eingebettet seite={seite} sprache="de" />
+      <VerwaltungsKopf
+        titel={t('vorschauTitel')}
+        kennung={tg('gruppe.inhalte')}
+        einleitung={offen ? t('vorschauHinweis') : undefined}
+        aktion={
+          offen ? (
+            <Button asChild variant="outline">
+              <a href="#entscheidung">
+                <ArrowDown aria-hidden />
+                {t('zurEntscheidung')}
+              </a>
+            </Button>
+          ) : undefined
+        }
+      />
+      {offen ? null : <Meldung art="info">{t('fehler.nichtMehrOffen')}</Meldung>}
+      {/* Der Andruck auf dem Pult: die ganze Seite als Bogen auf dunklem Grund, darüber ihre Adresse */}
+      <div className="bg-gruen-950 pb-4 max-md:-mx-4 md:px-6 md:pb-6">
+        <p className="flex min-h-12 items-center px-4 text-16 font-bold wrap-anywhere text-weiss md:min-h-14 md:px-0">/{z.slugDe}</p>
+        <div className="overflow-clip bg-papier">
+          <FreieSeiteInhalt eingebettet seite={seite} sprache="de" />
+        </div>
       </div>
       {offen ? (
-        <section aria-labelledby="entscheidung" className="flex flex-col gap-3 border-t-2 border-tinte py-5">
-          <h2 id="entscheidung" className="font-display text-24 font-semibold">
+        <section aria-labelledby="entscheidung" className="flex flex-col gap-4 border-t-2 border-tinte py-5">
+          <h2 id="entscheidung" className="scroll-mt-6 text-30 font-bold">
             {t(`gruppe.${stand.art}`)}
           </h2>
           {darfEs ? (
@@ -57,9 +77,7 @@ export default async function SeitePruefen({ params }: PageProps<'/[locale]/verw
             <Meldung art="info">{stand.art === 'religioes' ? t('nurReligioes') : t('nurVeroeffentlichen')}</Meldung>
           )}
         </section>
-      ) : (
-        <Meldung art="info">{t('fehler.nichtMehrOffen')}</Meldung>
-      )}
+      ) : null}
     </>
   );
 }

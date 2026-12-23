@@ -16,7 +16,7 @@ import './quran-nacht.css';
  * Gespeicherte Ansicht vor dem ersten Zeichnen anwenden (kein Springen nach der Hydrierung): liest die Einstellungen
  * aus dem Gerät und setzt nur bekannte Werte an den Leser. Ohne Speicher bleibt die Vorgabe.
  */
-const EINSTELLUNGEN_VORAB = `(function(){try{var c=document.currentScript.parentElement,s=JSON.parse(localStorage.getItem('igmg-quran-einstellungen')||'{}');if(/^(beide|arabisch|uebersetzung)$/.test(s.modus))c.dataset.modus=s.modus;if(/^(an|aus)$/.test(s.tajwid))c.dataset.tajwid=s.tajwid;if(s.nacht==='an')c.dataset.nacht='an';if(/^[1-5]$/.test(String(s.groesse)))c.dataset.groesse=String(s.groesse)}catch(e){}})()`;
+const EINSTELLUNGEN_VORAB = `(function(){try{var c=document.currentScript.parentElement,s=JSON.parse(localStorage.getItem('igmg-quran-einstellungen')||'{}');if(/^(beide|arabisch|uebersetzung)$/.test(s.modus))c.dataset.modus=s.modus;if(/^(an|aus)$/.test(s.tajwid))c.dataset.tajwid=s.tajwid;if(/^[1-5]$/.test(String(s.groesse)))c.dataset.groesse=String(s.groesse)}catch(e){}})()`;
 
 /**
  * Rahmen der Leseansichten (Sure, Cüz): Leser-Container mit Einstellungen als data-Attributen, Koranschrift (nur hier
@@ -70,7 +70,6 @@ export async function LeserRahmen({
       className={`leser ${schriftQuran.variable}`}
       data-modus="beide"
       data-tajwid="an"
-      data-nacht="aus"
       data-groesse="2"
       data-seiten={ausgabe ? '2' : '1'}
       style={ort ? ({ '--ort': JSON.stringify(ort) } as CSSProperties) : undefined}

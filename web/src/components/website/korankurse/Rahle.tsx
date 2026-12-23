@@ -38,7 +38,7 @@ export function Rahle({ nr, geschlossen = false, className }: { nr: number; gesc
   const { band, einlage } = FARBEN[(nr - 1) % FARBEN.length]!;
   const zeile = (y: number) => `M54 ${y}C92 ${y - 12} 122 ${y - 4} 146 ${y + 14}`;
   return (
-    <svg aria-hidden="true" viewBox="0 0 320 320" className={className}>
+    <svg data-taglicht aria-hidden="true" viewBox="0 0 320 320" className={className}>
       <ellipse cx="160" cy="306" rx="150" ry="11" className="mektep-schatten fill-tinte/45" />
       <Brett gespiegelt einlage={einlage} />
       <Brett einlage={einlage} />

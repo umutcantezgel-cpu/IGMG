@@ -101,7 +101,7 @@ describe('Lern-App: nur logische Richtungen', () => {
       text
         .split('\n')
         .flatMap((zeile, i) =>
-          /<(?:ArrowLeft|ArrowRight|ChevronLeft|ChevronRight)\b/.test(zeile) && !/rtl:/.test(zeile) ? [`${name}:${i + 1}`] : [],
+          /<(?:ArrowLeft|ArrowRight|ChevronLeft|ChevronRight)\b/.test(zeile) && !/rtl:|:dir\(rtl\)/.test(zeile) ? [`${name}:${i + 1}`] : [],
         ),
     );
     expect(funde).toEqual([]);

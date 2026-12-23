@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { FortschrittInsel } from '@/components/lernapp/inseln/FortschrittInsel';
+import { LeereWoche } from '@/components/lernapp/LeereWoche';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
-import { Sprachkurse } from '@/components/lernapp/Sprachkurse';
+import { Kurszeilen } from '@/components/lernapp/Sprachkurse';
 import { richtungenAus } from '@/lib/lernapp/kurse';
 import { lernMetadaten, oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
@@ -30,7 +31,8 @@ export default async function Fortschritt() {
       <section id="fortschritt-stand" aria-label={t('fortschritt.titel')}>
         <FortschrittInsel
           ui={ui}
-          leer={<Sprachkurse ui={ui} richtungen={richtungenAus(ui)} />}
+          woche={<LeereWoche ui={ui} />}
+          leer={<Kurszeilen ui={ui} richtungen={richtungenAus(ui)} />}
           texte={{
             fortschritt: rohTexte(ui, 'fortschritt'),
             serie: rohTexte(ui, 'serie'),

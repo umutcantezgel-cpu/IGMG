@@ -53,6 +53,7 @@ export function MobilMenue({
   texte,
   vorabladen = true,
   schmuck,
+  nacht,
 }: {
   menues: Menue[];
   startHref: string;
@@ -71,6 +72,8 @@ export function MobilMenue({
   vorabladen?: boolean;
   /** Fliesenhimmel am unteren Rand und Türflügel, vom Server gerendert (kein Client-Code) */
   schmuck?: ReactNode;
+  /** Schalter der Nachtfassung (`Nachtschalter`), vom Server gerendert */
+  nacht?: ReactNode;
 }) {
   const prefetch = vorabladen ? undefined : false;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -150,6 +153,7 @@ export function MobilMenue({
               </h2>
               <p className="text-16 text-licht-text-2">{texte.entdecken}</p>
             </div>
+            <span className="ml-auto">{nacht}</span>
             <button
               type="button"
               aria-label={texte.menueSchliessen}

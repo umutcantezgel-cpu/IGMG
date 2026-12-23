@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { AMPEL, FLAMME } from '@/components/lernapp/ampel';
 import { KursKarte } from '@/components/lernapp/KursKarte';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { Sprachkurse } from '@/components/lernapp/Sprachkurse';
 import { AusgangInsel } from '@/components/lernapp/inseln/AusgangInsel';
 import { HeuteInsel } from '@/components/lernapp/inseln/HeuteInsel';
-import { BookOpenText, ChevronDown, Lightbulb } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
 import { KURS_SLUGS, kursInOberflaeche, OBERFLAECHEN, richtung, richtungenAus } from '@/lib/lernapp/kurse';
@@ -34,19 +36,18 @@ export default async function LernAppStart() {
   const andere = OBERFLAECHEN.filter((s) => s !== ui);
   return (
     <Rahmen ui={ui} bereich="start" pfad="">
-      <Seitenkopf titel={t('start.titel')} einleitung={t('start.einleitung')} />
-      <div className="flex flex-col gap-abschnitt-klein">
-        <HeuteInsel
-          ui={ui}
-          texte={rohTexte(ui, 'heute')}
-          serieTexte={rohTexte(ui, 'serie')}
-          kurse={Object.fromEntries(kurse.map((k) => [k, kursTitel(ui, k)]))}
-          adressen={{
-            einstellungen: lernAdresse(ui, 'einstellungen'),
-            kurs: Object.fromEntries(kurse.map((k) => [k, lernAdresse(ui, k)])),
-          }}
-        />
-
+      <Seitenkopf titel={t('start.titel')} einleitung={t('start.einleitung')} kante="var(--color-gruen-950)" />
+      <HeuteInsel
+        ui={ui}
+        texte={rohTexte(ui, 'heute')}
+        serieTexte={rohTexte(ui, 'serie')}
+        kurse={Object.fromEntries(kurse.map((k) => [k, kursTitel(ui, k)]))}
+        adressen={{
+          einstellungen: lernAdresse(ui, 'einstellungen'),
+          kurs: Object.fromEntries(kurse.map((k) => [k, lernAdresse(ui, k)])),
+        }}
+      />
+      <div className="flex flex-col gap-abschnitt-klein pt-abschnitt-klein">
         <section aria-labelledby="sprachen" className="flex flex-col gap-4 md:gap-6">
           <div className="flex max-w-einleitung flex-col gap-1 md:gap-2">
             <h2 id="sprachen" className="text-display-2 font-bold">
@@ -88,7 +89,12 @@ export default async function LernAppStart() {
           <ul className="grid gap-1.5 md:grid-cols-2">
             <KursKarte
               adresse={lernAdresse(ui, 'islam')}
-              zeichen={<Lightbulb className="size-20 md:size-28" strokeWidth={1.5} />}
+              zeichen={
+                <svg viewBox="4 18 32 45" className="h-28 w-auto md:h-36">
+                  <path d={AMPEL} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
+                  <path d={FLAMME} className="fill-lampe" />
+                </svg>
+              }
               titel={t('kurse.islamTitel')}
               text={t('kurse.islamText')}
               stufen={t('kurse.eigeneStufen')}
@@ -97,7 +103,11 @@ export default async function LernAppStart() {
             {kursInOberflaeche('koran', ui) ? (
               <KursKarte
                 adresse={lernAdresse(ui, 'koran')}
-                zeichen={<BookOpenText className="size-20 md:size-28" strokeWidth={1.5} />}
+                zeichen={
+                  <span lang="ar" className="font-arabic font-bold">
+                    {zeichen(BUCHSTABEN.find((b) => b.slug === 'kaf')!)}
+                  </span>
+                }
                 glasur="tuerkis"
                 titel={t('kurse.koranTitel')}
                 text={t('kurse.koranText')}

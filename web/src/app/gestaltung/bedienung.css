@@ -17,7 +17,7 @@
       margin: 0;
       flex: none;
       border: 2px solid var(--color-tinte);
-      background: var(--color-weiss);
+      background: var(--background-color-weiss);
       color: var(--color-weiss);
       cursor: pointer;
       transition:
@@ -110,7 +110,7 @@
   /* Markierter Text und Rollbalken in den Farben der Fliesen */
   ::selection {
     background: var(--color-gold);
-    color: var(--color-tinte);
+    color: var(--tag-tinte);
   }
   html {
     scrollbar-color: var(--color-gruen-800) var(--color-papier);
@@ -129,7 +129,7 @@
     cursor: pointer;
   }
   input[type='file']:hover::file-selector-button {
-    background: var(--color-tinte);
+    background: var(--background-color-tinte);
     color: var(--color-weiss);
   }
 
@@ -168,7 +168,7 @@
         max-height: min(24rem, 60vh);
         border: 2px solid var(--color-tinte);
         border-radius: var(--radius-md);
-        background: var(--color-weiss);
+        background: var(--background-color-weiss);
         color: var(--color-tinte);
         scrollbar-width: thin;
       }
@@ -194,7 +194,7 @@
           font-weight: 700;
         }
         &:is(:hover, :focus-visible) {
-          background: var(--color-gruen-50);
+          background: var(--background-color-gruen-50);
           outline-offset: -2px;
         }
       }

@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Umschlag } from '@/components/verwaltung/brief/Umschlag';
+import { KONTOART_TON } from '@/components/verwaltung/konten/ton';
 import { Kartei } from '@/components/verwaltung/konten/Kartei';
 import { pille, pilleFehler, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -25,13 +26,6 @@ import {
 } from '@/server/queries/verwaltung/gemeinde-konten';
 
 const MELDUNGEN = ['geloescht', 'widerrufen'] as const;
-const TON: Record<'alle' | (typeof GEMEINDE_ROLLEN)[number], string> = {
-  alle: 'bg-gruen-950 text-weiss hover:text-weiss',
-  gemeinde: 'bg-gruen-700 text-weiss hover:text-weiss',
-  eltern: 'bg-koralle text-weiss hover:text-weiss',
-  lehrkraft: 'bg-kobalt text-weiss hover:text-weiss',
-  schueler: 'bg-tuerkis text-weiss hover:text-weiss',
-};
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 
 /**
@@ -61,7 +55,7 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
   const angaben = (k: KontoZeile) => (
     <>
       {k.rollen.map((r) => (
-        <span key={r} className={cn(pille, TON[r])}>
+        <span key={r} className={cn(pille, KONTOART_TON[r])}>
           {t(`rolle.${r}`)}
         </span>
       ))}
@@ -144,7 +138,7 @@ export default async function GemeindeKonten({ searchParams }: PageProps<'/[loca
             label: r === 'alle' ? t('filter.alle') : t(`rolle.${r}`),
             href: adresse(r, filter.zustand),
             aktiv: r === filter.rolle,
-            ton: TON[r],
+            ton: KONTOART_TON[r],
           }))}
           kopf={
             <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">

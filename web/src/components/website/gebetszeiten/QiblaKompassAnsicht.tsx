@@ -50,6 +50,7 @@ export function QiblaZifferblatt({
   return (
     <div
       role="img"
+      data-taglicht
       aria-label={aria}
       className={klassen(
         'relative aspect-square w-full shrink-0 overflow-hidden rounded-full bg-weiss text-tinte',

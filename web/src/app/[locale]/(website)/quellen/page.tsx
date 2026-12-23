@@ -139,10 +139,10 @@ export default async function QuellenSeite() {
         titel={t('inhaltsverzeichnis')}
         punkte={punkte}
         entwurf={
-          <div role="note" className="flex gap-3 rounded-lg bg-info-toenung p-5 md:p-6">
+          <div role="note" className="flex gap-4 border-t-2 border-tinte pt-6">
             <Info aria-hidden className="mt-0.5 size-6 shrink-0 text-gruen-700" />
             <div className="flex flex-col gap-1">
-              <p className="font-bold">{t('standTitel')}</p>
+              <p className="text-20 leading-tight font-bold md:text-24">{t('standTitel')}</p>
               <p className="text-pretty text-tinte-2">
                 {t('standText')}
                 {wissenVorschau ? <span data-wissen-vorschau="quellen"> {t('standVorschau')}</span> : null}

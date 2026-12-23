@@ -146,6 +146,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
             titel: z.titel,
             beschreibung: `/islamisches-wissen/${z.slug}`,
             marke: z.oeffentlich ? t('website.oeffentlich') : t('website.nichtOeffentlich'),
+            band: { farbe: [...z.slug].reduce((n, c) => n + c.charCodeAt(0), 0), blass: !z.oeffentlich },
           }))}
         />
       ) : (

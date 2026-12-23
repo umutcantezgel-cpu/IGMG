@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
 import { HANDLUNGS_MODULE, type ModulGruppe, type ModulIcon, type ModulSchluessel } from './module';
@@ -21,7 +22,7 @@ const SYMBOLFARBE: Record<Familie, string> = {
 };
 
 const EINTRAG =
-  'flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
+  'flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck menu:min-h-11';
 
 export type SeitenleistenEintrag = {
   schluessel: ModulSchluessel;
@@ -35,15 +36,15 @@ export type SeitenleistenEintrag = {
 
 /**
  * Seitenleiste der Verwaltung: Übersicht zuerst, dann die Gruppen Inhalte, Kommunikation und Betrieb (H-B05).
- * Unter 900 px ist sie nur sichtbar, wenn der Menüknopf der Kopfzeile sie geöffnet hat (aria-expanded am Knopf).
- * Aktiver Eintrag mit aria-current="page". Zähler nur mit Bedeutung: ab 1 und nie bei 0.
+ * Am Telefon ist sie nur sichtbar, wenn der Menüknopf der Kopfzeile sie geöffnet hat (aria-expanded am Knopf).
+ * Dazwischen führt die `Familienleiste`. Aktiver Eintrag mit aria-current="page". Zähler nur mit Bedeutung: ab 1 und nie bei 0.
  */
 export function Seitenleiste({
   eintraege,
   texte,
 }: {
   eintraege: SeitenleistenEintrag[];
-  texte: { navName: string; zurWebsite: string; gruppe: Record<ModulGruppe, string> };
+  texte: { navName: string; zurWebsite: string; nacht: string; tag: string; gruppe: Record<ModulGruppe, string> };
 }) {
   const pfad = usePathname();
   const { offen, setOffen } = useMenue();
@@ -70,14 +71,15 @@ export function Seitenleiste({
     };
   }, []);
   const aktiv = (p: string) => (p === '/verwaltung' ? pfad === p : pfad === p || pfad.startsWith(`${p}/`));
-  // Ab 900 px scrollt die Leiste bei kurzen Fenstern. Liegt der aktive Eintrag außerhalb, rückt er ohne Bewegung in die Mitte.
+  // Ab 1240 px scrollt die Leiste bei kurzen Fenstern. Liegt der aktive Eintrag außerhalb, rückt er ohne Bewegung in die Mitte.
   useEffect(() => {
     const k = navRef.current;
     const a = k?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!k || !a || k.scrollHeight <= k.clientHeight) return;
     const kasten = k.getBoundingClientRect();
     const eintrag = a.getBoundingClientRect();
-    if (eintrag.top >= kasten.top && eintrag.bottom <= kasten.bottom) return;
+    // 72 px Abstand: Unter dem Randverlauf gilt der Eintrag nicht als sichtbar
+    if (eintrag.top >= kasten.top && eintrag.bottom <= kasten.bottom - 72) return;
     const oben = eintrag.top - kasten.top + k.scrollTop;
     k.scrollTop = oben - (k.clientHeight - a.offsetHeight) / 2;
   }, [pfad]);
@@ -118,24 +120,30 @@ export function Seitenleiste({
     );
   };
 
-  // Letzter Eintrag, nur auf dem Telefon: die Rückkehr zur Website steht im Menü, weil die Kopfzeile dafür zu schmal ist
+  // Letzte Einträge, nur auf dem Telefon: die Rückkehr zur Website und Tag/Nacht stehen im Menü, weil die Kopfzeile dafür zu schmal ist
   const zurWebsite = (
-    <li className="verwaltung:hidden">
+    <li className="menu:hidden">
       <NextLink href="/" prefetch={false} onClick={schliessen} className={cn(EINTRAG, 'text-tinte hover:bg-gruen-100 hover:text-tinte')}>
         <ExternalLink aria-hidden className="size-5 shrink-0" />
         <span className="min-w-0 flex-1 hyphens-none">{texte.zurWebsite}</span>
       </NextLink>
+      <Nachtschalter
+        texte={texte}
+        beschriftet
+        className={cn(EINTRAG, 'w-full cursor-pointer text-tinte hover:bg-gruen-100 hover:text-tinte')}
+      />
     </li>
   );
 
   return (
     <aside
       className={cn(
-        'flex w-full flex-col self-start verwaltung:sticky verwaltung:top-0 verwaltung:-mt-4 verwaltung:max-h-svh verwaltung:w-64 verwaltung:shrink-0 verwaltung:py-4 print:hidden',
-        sichtbar ? 'tritt-auf' : 'max-verwaltung:hidden',
+        'flex w-full flex-col self-start menu:sticky menu:top-0 menu:-mt-4 menu:max-h-svh menu:w-64 menu:shrink-0 menu:py-4 print:hidden',
+        sichtbar ? 'tritt-auf' : 'max-md:hidden',
+        'md:max-menu:hidden',
       )}
     >
-      <div className="relative flex flex-col verwaltung:min-h-0">
+      <div className="relative flex flex-col menu:min-h-0">
         <div
           aria-hidden
           className={cn(
@@ -152,20 +160,20 @@ export function Seitenleiste({
         />
         <div
           ref={navRef}
-          className="flex flex-col gap-4 max-verwaltung:border-y-2 max-verwaltung:border-tinte max-verwaltung:py-4 verwaltung:min-h-0 verwaltung:overflow-y-auto verwaltung:overscroll-contain"
+          className="flex flex-col gap-4 max-md:border-y-2 max-md:border-tinte max-md:py-4 menu:min-h-0 menu:overflow-y-auto menu:overscroll-contain"
         >
-          {/* Geöffnet tritt die Navigation mit B-03 auf (nur unter 900 px sichtbar); geschlossen bleibt sie ohne Bewegung. */}
+          {/* Geöffnet tritt die Navigation mit B-03 auf (nur am Telefon); geschlossen bleibt sie ohne Bewegung. */}
           <nav id="verwaltung-navigation" aria-label={texte.navName}>
-            <ul className="flex flex-col gap-1 verwaltung:gap-0">
+            <ul className="flex flex-col gap-1 menu:gap-0">
               {uebersicht.map(zeile)}
               {gruppen.length === 0 ? zurWebsite : null}
             </ul>
             {gruppen.map(({ gruppe, liste }, index) => (
-              <div key={gruppe} className="mt-3 border-t-2 border-tinte pt-3 verwaltung:mt-3">
+              <div key={gruppe} className="mt-3 border-t-2 border-tinte pt-3 menu:mt-3">
                 <span id={`nav-gruppe-${gruppe}`} className="block px-3 pb-1 text-16 text-tinte-2">
                   {texte.gruppe[gruppe]}
                 </span>
-                <ul aria-labelledby={`nav-gruppe-${gruppe}`} className="flex flex-col gap-1 verwaltung:gap-0">
+                <ul aria-labelledby={`nav-gruppe-${gruppe}`} className="flex flex-col gap-1 menu:gap-0">
                   {liste.map(zeile)}
                   {index === letzteGruppe ? zurWebsite : null}
                 </ul>

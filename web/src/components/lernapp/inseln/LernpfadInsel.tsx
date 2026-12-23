@@ -577,10 +577,10 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
       <Laeufer s={s} letzte={letzte}>
         {zahl(s.nummer, ui, ziffern)}
       </Laeufer>
-      <div className={`min-w-0 flex-1 ${letzte ? '' : 'pb-10 md:pb-14'}`}>
+      <div className={`min-w-0 flex-1 ${letzte ? '' : s.aktuell ? 'pb-10 md:pb-14' : 'pb-8 md:pb-10'}`}>
         <section
           aria-labelledby={`einheit-${s.nummer}`}
-          className={`grid content-start gap-x-12 gap-y-4 zeichnen-bei-sicht lg:grid-cols-[minmax(0,1fr)_18rem] ${s.aktuell ? 'border-tinte bg-weiss max-md:-mx-4 max-md:border-t-2 max-md:px-4 max-md:pt-4 max-md:pb-6 md:border-2 md:p-10' : 'border-t-2 border-tinte pt-4'}`}
+          className={`grid content-start gap-x-12 gap-y-4 zeichnen-bei-sicht ${s.aktuell ? 'border-tinte bg-weiss max-md:-mx-4 max-md:border-t-2 max-md:px-4 max-md:pt-4 max-md:pb-6 md:border-2 md:p-10 lg:grid-cols-[minmax(0,1fr)_18rem]' : 'station-knapp items-end border-t-2 border-tinte pt-4 lg:grid-cols-[minmax(0,1fr)_auto]'}`}
           style={{ '--lektionen': s.lektionen?.length ?? 0 } as CSSProperties}
         >
           <div className="flex min-w-0 flex-col gap-3">
@@ -588,10 +588,11 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
               <span className="font-bold">{kennung}</span>
               <span className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen })}</span>
               {s.aktuell ? <span className="bg-gold px-3 py-0.5 text-16 font-bold text-tinte">{texte.aktuell}</span> : null}
+              {s.einheit.hinweis ? <span className="text-16 text-tinte-2">{texte.ungeprueft}</span> : null}
             </p>
             <h4
               id={`einheit-${s.nummer}`}
-              className={`leading-ueberschrift font-bold text-balance ${s.aktuell ? 'text-30 md:text-48' : 'text-24 md:text-30'}`}
+              className={`leading-ueberschrift font-bold text-balance ${s.aktuell ? 'text-30 md:text-48' : 'text-24 md:text-36'}`}
             >
               {thema ? (
                 <span lang={thema.sprache} dir={richtung(thema.sprache)}>
@@ -601,7 +602,6 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                 kennung
               )}
             </h4>
-            {s.einheit.hinweis ? <p className="text-16 text-tinte-2">{texte.ungeprueft}</p> : null}
             {s.einheit.vorschau ? (
               // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
               <p
@@ -726,6 +726,7 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
             seiten={k.seiten}
             seitenVorhalten={k.seitenVorhalten}
             onGespeichert={() => k.gespeichert(s.einheit)}
+            knapp={!s.aktuell}
             texte={texte}
           />
         </section>

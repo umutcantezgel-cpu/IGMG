@@ -228,6 +228,7 @@ export function Musterwand({
                 // Pfeiltasten klicken das Feld selbst an, Finger und Maus die Platte
                 if (!(e.target instanceof HTMLInputElement)) angetippt();
               }}
+              data-taglicht={g.schrift === 'weiss' ? undefined : true}
               className={cn('dw-platte group', g.schrift === 'weiss' ? 'text-weiss' : 'text-tinte')}
               style={{ backgroundColor: `var(--color-${g.grund})` }}
             >

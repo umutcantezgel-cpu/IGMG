@@ -50,7 +50,7 @@ export type GebetszeitenSeiteTexte = {
  * für die dunkle Glasur umgestellt (Gold = verstrichener Tag und nächstes Gebet, Weiß = Beschriftung).
  */
 const BOGEN_AUF_KOBALT =
-  'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--color-kobalt)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--color-papier)] [--color-linie:color-mix(in_oklab,var(--color-papier)_45%,transparent)] [--color-rand:var(--color-papier)] [--color-sand:color-mix(in_oklab,var(--color-kobalt)_60%,black)] [--color-tinte-2:var(--color-papier)] [--color-tinte:var(--color-papier)] [--color-weiss:var(--color-kobalt)]';
+  'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--color-kobalt)] [--background-color-gruen-100:var(--color-gold)] [--background-color-weiss:var(--color-kobalt)] [--border-color-gruen-700:var(--color-gold)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--tag-papier)] [--text-color-gruen-700:var(--color-gold)] [--text-color-gruen-800:var(--tag-papier)] [--color-linie:color-mix(in_oklab,var(--tag-papier)_45%,transparent)] [--color-rand:var(--tag-papier)] [--color-sand:color-mix(in_oklab,var(--color-kobalt)_60%,black)] [--color-tinte-2:var(--tag-papier)] [--color-tinte:var(--tag-papier)] [--color-weiss:var(--color-kobalt)]';
 
 export type GebetszeitenSeiteProps = {
   /** Tageszeiten von gestern bis 45 Tage voraus (Abfrage ladeGebetszeitenFenster). */

@@ -44,7 +44,7 @@
   }
 }
 .hatim-gelesen {
-  color: var(--color-gruen-950);
+  color: var(--text-color-gruen-950);
   background:
     linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 20%, rgb(255 255 255 / 0.35) 48%, transparent 76%, rgb(0 0 0 / 0.2)),
     var(--color-gold);

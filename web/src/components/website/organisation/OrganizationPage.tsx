@@ -1,7 +1,6 @@
 import { ArrowRight, Mail } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { z } from 'zod';
-import { Achtstern } from '@/components/website/Icons';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
@@ -202,21 +201,29 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                   <li
                     key={i}
                     className={cn(
-                      'grid content-start gap-x-5 gap-y-1.5 border-t-2 border-tinte py-6 max-md:gap-y-3 max-md:border-0 max-md:p-5 max-md:pb-7 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-x-8 md:py-8 lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)] lg:items-center',
+                      'grid content-start gap-x-5 gap-y-1.5 border-t-2 border-tinte max-md:gap-y-3 max-md:border-0 max-md:p-5 max-md:pb-7 md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-x-10 md:py-4 lg:grid-cols-[8.5rem_minmax(0,6fr)_minmax(0,5fr)] lg:items-center',
                       MAX_TINT[org],
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'relative flex size-24 items-center justify-center max-md:mb-2 md:row-span-2 md:size-16 lg:row-span-1',
-                        s.ink,
-                      )}
-                    >
-                      <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
-                      <Icon className="relative size-10 stroke-weiss md:size-7" />
+                    {/* Ein Stern, aus dem Handwerk der Organisation geschnitten – jeder an einer anderen Stelle */}
+                    <span aria-hidden className="relative block size-32 max-md:mb-2 md:row-span-2 md:size-34 lg:row-span-1">
+                      <span className={cn('absolute inset-0 block sternform', s.voll)} />
+                      <span className="absolute inset-[5%] block overflow-clip sternform">
+                        <span
+                          className={cn('absolute block', org === 'gt' ? 'size-52' : 'size-80')}
+                          style={{
+                            left: `${org === 'gt' ? i * -1.75 : i * -3.5 - 3}rem`,
+                            top: `${(i % 2) * 5 - (org === 'gt' ? 5 : 9)}rem`,
+                          }}
+                        >
+                          <Handwerk org={org} id={`aktiv-${org}-${i}`} />
+                        </span>
+                      </span>
+                      <span className={cn('absolute inset-[27%] flex items-center justify-center sternform', s.voll)}>
+                        <Icon className="size-7" />
+                      </span>
                     </span>
-                    <h3 className="text-24 leading-tight font-bold text-balance md:text-36">
+                    <h3 className="text-24 leading-tight font-bold text-balance md:text-36 md:max-lg:self-end lg:text-48">
                       <Text feld={a.titel} sprache={sprache} als="span" />
                     </h3>
                     <Text
@@ -256,15 +263,22 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
       </section>
 
       <div className="bg-papier">
+        {/* Ohne eigene Meldung nur eine leise Zeile, sonst Überschrift und Zeilen nebeneinander */}
         <section
           aria-labelledby={`${org}-news`}
-          className={cn(SPIEGEL, 'py-abschnitt', meldungen.length > 0 && 'lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]')}
+          className={cn(SPIEGEL, meldungen.length ? 'py-abschnitt lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]' : 'py-abschnitt-klein')}
         >
-          <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
-            <h2 id={`${org}-news`} className="text-display-2 font-bold text-balance">
+          <div
+            className={
+              meldungen.length
+                ? 'flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start'
+                : 'flex flex-wrap items-baseline gap-x-10 gap-y-1 border-y-2 border-tinte py-4'
+            }
+          >
+            <h2 id={`${org}-news`} className={cn('font-bold text-balance', meldungen.length ? 'text-display-2' : 'text-30')}>
               {t('news.title')}
             </h2>
-            {meldungen.length ? null : <p className="max-w-text text-20 leading-einleitung text-tinte-2">{t('news.leer')}</p>}
+            {meldungen.length ? null : <p className="mr-auto max-w-text text-18 text-tinte-2">{t('news.leer')}</p>}
             <Link href="/nachrichten" className={MEHR_LINK}>
               {tStart('alleNeuigkeiten')}
               <ArrowRight aria-hidden className="size-5" />

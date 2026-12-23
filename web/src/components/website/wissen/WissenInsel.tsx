@@ -23,7 +23,8 @@ export type WissenInselProps = {
 };
 
 /**
- * Übersicht Islamisches Wissen (ADR 0055): links die Themen als große Zeilen auf einer Wand in Kobalt, rechts – ab lg
+ * Übersicht Islamisches Wissen (ADR 0055): links die Themen als große Zeilen auf einer Wand in Kobalt, jedes mit
+ * seiner Fliese wie in einem Musterbuch, rechts – ab lg
  * mitlaufend – Suche und Inhalte. Ein Thema ist ein Schalter: Die Wahl wirkt sofort rechts und zeigt dort den Weg zur
  * Themenseite. Am Telefon stehen die Themen in zwei Spalten, damit die Inhalte nah bleiben; die Wahl rollt zu ihnen.
  */
@@ -53,7 +54,7 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
           <div
             role="group"
             aria-labelledby={`${id}-themen`}
-            className="-mx-3 grid grid-cols-2 gap-x-3 border-b-2 border-weiss/30 lg:-mx-5 lg:grid-cols-1"
+            className="grid grid-cols-2 gap-x-3 border-b-2 border-weiss/30 max-md:-mx-2 lg:grid-cols-1"
           >
             {themen.map((th) => {
               const an = thema === th.schluessel;
@@ -64,15 +65,21 @@ export function WissenInsel({ sprache, texte, themen, artikel, videos, experten,
                   aria-pressed={an}
                   onClick={() => waehleThema(an ? null : th.schluessel)}
                   className={klassen(
-                    'group flex min-h-13 cursor-pointer items-center gap-x-3 gap-y-1.5 border-t-2 px-3 py-2 text-left font-display text-18 leading-tight font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:min-h-14 md:py-2.5 md:text-20 lg:min-h-16 lg:px-5 lg:py-3 lg:text-30',
+                    'group relative flex min-h-14 cursor-pointer items-stretch gap-x-2 border-t-2 text-left font-display text-18 leading-tight font-bold outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:gap-x-3 md:pe-2 md:text-20 lg:min-h-18 lg:gap-x-6 lg:pe-5 lg:text-30',
                     th.marke && 'max-lg:col-span-2',
                     an ? 'border-gold bg-gold text-tinte' : 'border-weiss/30 hover:bg-weiss hover:text-tinte',
                   )}
                 >
-                  <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                  {th.fliese}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 lg:py-3">
                     <span lang={th.label.lang}>{th.label.text}</span> {th.marke ? entwurfMarke : null}
                   </span>
-                  {an ? <Check aria-hidden className="size-6 shrink-0 lg:size-8" /> : null}
+                  {an ? (
+                    <Check
+                      aria-hidden
+                      className="size-6 shrink-0 self-center max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:h-full max-md:w-10 max-md:bg-gold max-md:p-2 lg:size-8"
+                    />
+                  ) : null}
                 </button>
               );
             })}

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { WortschatzInsel } from '@/components/lernapp/inseln/WortschatzInsel';
+import { Buchstabenschrank } from '@/components/lernapp/Buchstabenschrank';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
-import { Sprachkurse } from '@/components/lernapp/Sprachkurse';
 import { lernAdresse } from '@/lib/lernapp/adressen';
 import { RICHTUNGEN, richtungenAus } from '@/lib/lernapp/kurse';
 import { kursTitel, kursUntertitel } from '@/lib/lernapp/kurstitel';
@@ -37,7 +37,7 @@ export default async function Wortschatz() {
               { titel: kursTitel(ui, r), text: kursUntertitel(ui, r), wiederholen: lernAdresse(ui, r, 'wiederholen') },
             ]),
           )}
-          leer={<Sprachkurse ui={ui} richtungen={richtungenAus(ui)} />}
+          leer={<Buchstabenschrank ui={ui} richtungen={richtungenAus(ui)} />}
         />
       </section>
     </Rahmen>

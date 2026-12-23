@@ -102,6 +102,7 @@ export default function Nachspuren({
       </p>
       <svg
         ref={svg}
+        data-taglicht
         viewBox={`${vx} ${vy} ${vb} ${vh}`}
         role="img"
         aria-label={formatiere(texte.zeichenfeld, { name }, sprache, ziffern)}

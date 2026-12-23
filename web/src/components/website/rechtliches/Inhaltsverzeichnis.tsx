@@ -54,7 +54,7 @@ export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: Inhal
       <ul
         ref={liste}
         data-art="knoepfe"
-        className="haus-wisch relative flex flex-col divide-rand border-y-2 border-tinte max-md:gap-6! md:divide-y md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-8"
+        className="rechts-inhalt haus-wisch relative flex flex-col divide-rand border-y-2 border-tinte max-md:gap-6! md:divide-y md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-8"
       >
         {punkte.map((p) => {
           const ist = p.id === aktiv;
