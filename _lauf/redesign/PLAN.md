@@ -92,3 +92,6 @@ Nachbauten einzelner Seiten.
   Echte Fehler daraus behoben: Spamschutz im Kontaktformular lud nicht, wenn jemand vor dem Programm tippte; Fokusringe der Kartenlinks; Zeile unter der
   Speicherleiste beim Verschieben; „jetzt“ nach Isha; Seitenschub auf `/gebetszeiten` und in der Übersicht der Verwaltung am Telefon; Sprung im arabischen
   Kopf der Lern-App. Der Rest waren Erwartungen an ältere Fassungen und Messungen mitten im Auftritt. Musterkatalog 3 gelesen und Welle 19 begonnen.
+- 23.12.2026: Fünfte Lieferung live (`b08e4f90`): Welle 18, Film in Grün, Funde des E2E-Laufs, Rundgang mit 65 neu aufgenommenen Bildschirmen.
+  Volle Unit-Suite auf diesem Stand: 4.784 Fälle, ein echter Fund (Nachtname im Rundenkalender der Lern-App, behoben), zwei Fälle brauchen nur
+  ein Git-Verzeichnis und laufen im Arbeitsbaum grün. Layoutsprung auf zwölf öffentlichen Seiten gemessen: 0,000 bis 0,002.
