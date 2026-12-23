@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import type { AnzeigeDaten } from '@/lib/anzeige/folien';
 import { anzeigeZustand, iqamaZeiten, sprachIndex, takt } from '@/lib/anzeige/plan';
 import { type Folie, runde } from '@/lib/anzeige/programm';
@@ -10,7 +10,13 @@ import { berlinerDatum, naechstesGebet, restzeit, zeitpunkt } from '@/lib/gebets
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
 import { useLicht } from '../leiste/useLicht';
-import { FolienAnsicht, type FolienTexte, StilleTafel } from './FolienAnsicht';
+import type { FolienTexte } from './FolienAnsicht';
+
+// Die Plakate stehen erst nach dem ersten Takt in der Wand: ihr Code kommt gleich nach dem Einhängen, nicht mit der Seite. Der
+// Abruf wartet nicht auf die erste Folie, damit die Anzeige danach ohne Netz weiterläuft.
+const plakate = () => import('./FolienAnsicht');
+const FolienAnsicht = lazy(() => plakate().then((m) => ({ default: m.FolienAnsicht })));
+const StilleTafel = lazy(() => plakate().then((m) => ({ default: m.StilleTafel })));
 
 export type AnzeigeTexte = FolienTexte & {
   ort: string;
@@ -111,6 +117,10 @@ export function AnzeigeLive({
       window.clearInterval(uhrwerk);
     };
   }, [anzeige.gebetszeitenStand]);
+
+  useEffect(() => {
+    void plakate().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const geladenAm = berlinerDatum(new Date());
@@ -247,48 +257,50 @@ export function AnzeigeLive({
         </div>
         {belegt ? (
           <section aria-label={t.folien} aria-live="off" className="az-buehne">
-            {still ? (
-              // Ruhe zum Gebet bzw. Freitagsmodus: ein stiller Hinweis, ohne Bewegung (B-25)
-              <div className="az-lage" data-taglicht>
-                <StilleTafel
-                  licht={still.modus === 'ruhe' ? still.gebet : 'ogle'}
-                  wort={still.modus === 'ruhe' ? t.ruheTitel : ''}
-                  titel={still.modus === 'ruhe' ? t.namen[still.gebet] : t.freitagTitel}
-                  arabisch={still.modus === 'ruhe' ? t.arabisch[still.gebet] : null}
-                  iqama={still.modus === 'ruhe' && still.iqama ? `${t.iqama} ${still.iqama}` : null}
-                  text={still.modus === 'ruhe' ? t.ruheText : t.freitagText}
-                />
-              </div>
-            ) : (
-              <>
-                {lage.hinten ? (
-                  <div key={lage.hinten.schluessel} aria-hidden lang={lage.hinten.sprache} className="az-lage" data-taglicht>
-                    <div className="az-innen">
-                      <FolienAnsicht folie={lage.hinten.folie} sprache={lage.hinten.sprache} texte={texte[lage.hinten.sprache]} />
+            <Suspense fallback={null}>
+              {still ? (
+                // Ruhe zum Gebet bzw. Freitagsmodus: ein stiller Hinweis, ohne Bewegung (B-25)
+                <div className="az-lage" data-taglicht>
+                  <StilleTafel
+                    licht={still.modus === 'ruhe' ? still.gebet : 'ogle'}
+                    wort={still.modus === 'ruhe' ? t.ruheTitel : ''}
+                    titel={still.modus === 'ruhe' ? t.namen[still.gebet] : t.freitagTitel}
+                    arabisch={still.modus === 'ruhe' ? t.arabisch[still.gebet] : null}
+                    iqama={still.modus === 'ruhe' && still.iqama ? `${t.iqama} ${still.iqama}` : null}
+                    text={still.modus === 'ruhe' ? t.ruheText : t.freitagText}
+                  />
+                </div>
+              ) : (
+                <>
+                  {lage.hinten ? (
+                    <div key={lage.hinten.schluessel} aria-hidden lang={lage.hinten.sprache} className="az-lage" data-taglicht>
+                      <div className="az-innen">
+                        <FolienAnsicht folie={lage.hinten.folie} sprache={lage.hinten.sprache} texte={texte[lage.hinten.sprache]} />
+                      </div>
                     </div>
-                  </div>
-                ) : null}
-                {lage.vorn ? (
-                  <div
-                    key={lage.vorn.schluessel}
-                    lang={lage.vorn.sprache}
-                    data-kommt={lage.hinten ? '' : undefined}
-                    className="az-lage"
-                    data-taglicht
-                    onAnimationEnd={() => setLage((l) => ({ ...l, hinten: null }))}
-                  >
-                    <div className="az-innen">
-                      <FolienAnsicht folie={lage.vorn.folie} sprache={lage.vorn.sprache} texte={texte[lage.vorn.sprache]} />
+                  ) : null}
+                  {lage.vorn ? (
+                    <div
+                      key={lage.vorn.schluessel}
+                      lang={lage.vorn.sprache}
+                      data-kommt={lage.hinten ? '' : undefined}
+                      className="az-lage"
+                      data-taglicht
+                      onAnimationEnd={() => setLage((l) => ({ ...l, hinten: null }))}
+                    >
+                      <div className="az-innen">
+                        <FolienAnsicht folie={lage.vorn.folie} sprache={lage.vorn.sprache} texte={texte[lage.vorn.sprache]} />
+                      </div>
                     </div>
-                  </div>
-                ) : null}
-                {/* Das nächste Bild lädt schon jetzt, damit es beim Wechsel da ist */}
-                {danach?.art === 'bild' ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img hidden src={danach.bild.url} alt="" />
-                ) : null}
-              </>
-            )}
+                  ) : null}
+                  {/* Das nächste Bild lädt schon jetzt, damit es beim Wechsel da ist */}
+                  {danach?.art === 'bild' ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img hidden src={danach.bild.url} alt="" />
+                  ) : null}
+                </>
+              )}
+            </Suspense>
           </section>
         ) : null}
       </div>

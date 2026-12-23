@@ -52,9 +52,9 @@ Die Warteschlange finden Sie unter Verwaltung → **„Freigaben“**. [Bildschi
 
 **So geben Sie einen Eintrag frei:**
 
-1. Öffnen Sie **„Freigaben“** und tippen Sie auf den Eintrag. [Bildschirmfoto folgt]
+1. Öffnen Sie **„Freigaben“**. Ein Eintrag liegt offen vor Ihnen, die übrigen stehen daneben im Stapel (am Telefon darunter). Mit **„Nächstes“** und **„Voriges“** blättern Sie, im Stapel springen Sie direkt zu einem Eintrag. [Bildschirmfoto folgt]
 2. Lesen Sie ihn **ganz**. Bei importierten Ausgaben sehen Sie die Quelle und die Prüfsumme.
-3. Sind Sie einverstanden: **„Freigeben“**. Der Stand wechselt auf „geprüft“.
+3. Sind Sie einverstanden: das Siegel **„Freigeben“**. Der Stand wechselt auf „geprüft“, und der nächste Eintrag liegt oben.
 4. Sind Sie nicht einverstanden: **„Zurückweisen“** und schreiben Sie, was geändert werden soll (Pflicht). Der Eintrag geht zurück in den Entwurf; Ihr Kommentar steht im Verlauf.
 5. Sie können Einträge auch **selbst verfassen** (Rolle „religiöse Prüfung“ darf verfassen). Freigeben muss sie eine **zweite Person** (Vier-Augen-Prinzip, MENSCHEN MN-24). Die Plattform verhindert, dass Sie Ihren eigenen Eintrag freigeben – im Modul „Koran & Hadith“, bei Anzeige-Folien und auch in der Warteschlange „Freigaben“: Wer einen Inhalt zuletzt verfasst oder geändert hat, erhält dort beim „Freigeben“ den Hinweis „Eigene Inhalte gibt eine zweite Person frei (Vier-Augen-Prinzip)“. Zurückweisen dürfen Sie auch eigene Einträge.
 
