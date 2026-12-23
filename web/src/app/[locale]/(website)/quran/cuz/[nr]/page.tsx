@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { CuzRose } from '@/components/website/quran/CuzRose';
 import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
+import { morphStil } from '@/components/website/morph';
 import { gelesenerAnteil } from '@/components/website/quran/Mushaf';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
@@ -76,6 +77,8 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
           nr={nr}
           bild={<CuzRose nr={nr} />}
           titel={t('cuz.titel', { nr })}
+          sternStil={morphStil(`c-${nr}-bild`)}
+          titelStil={morphStil(`c-${nr}-titel`, 'text')}
           suren={suren}
           von={bereich.von.sure}
           bis={bereich.bis.sure}
@@ -160,6 +163,7 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
                 ziel: ziel(nr + 1),
                 text: t('cuz.navNaechste'),
                 name: t('cuz.titel', { nr: nr + 1 }),
+                morph: `c-${nr + 1}`,
                 zeichen: <SternNummer nr={nr + 1} className="bg-gold text-tinte md:size-56! md:text-anzeige-96" />,
               }
             : null

@@ -175,8 +175,8 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefi
  * Ohne Unterstützung im Browser, bei reduzierter Bewegung, Zusatztasten, neuen Fenstern, Downloads, fremden Zielen,
  * Sprungmarken auf derselben Seite und Zielen in der Verwaltung (`ohneUebergang`) bleibt der normale Link-Klick
  * unverändert.
- * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Der Inhalt
- * blendet dann erst nach `dauer-wechsel` ein, Titel und Bild kommen zuerst an (K-007, B-05; gesamt 640 ms, C3, H-F08).
+ * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Titel und Bild fliegen
+ * an ihren Platz, während sich die neue Seite über die stehende alte legt (B-05).
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
  * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`tor.css`).
  * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
@@ -217,7 +217,7 @@ export function SeitenUebergang() {
       }
       const alt = sichtbareSeite();
       const altOben = alt?.getBoundingClientRect().top ?? 0;
-      const getrennt = !tor && !markiert.length && alt instanceof HTMLElement ? alt : null;
+      const getrennt = !tor && alt instanceof HTMLElement ? alt : null;
       getrennt?.style.setProperty('view-transition-name', 'seite-alt');
       const loese = benenneBegleiter();
       const uebergang = document.startViewTransition(async () => {

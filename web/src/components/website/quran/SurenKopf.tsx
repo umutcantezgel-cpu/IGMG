@@ -10,7 +10,7 @@ const BREITEN = [31, 28, 39, 28, 35, 31, 36, 28, 27, 26, 22, 32, 26, 34, 23, 24,
 const plakat = (nr: number) => `min(10rem, ${(970 / (BREITEN[nr - 1] ?? 50)).toFixed(1)}cqi)`;
 
 /**
- * Kopf der Koran-Leseseiten (Sure, Cüz) auf dem Einband in Kobalt: Nummer im goldenen Stern (Morph-Ziel aus dem Register),
+ * Kopf der Koran-Leseseiten (Sure, Cüz) auf dem Einband in Grün: Nummer im goldenen Stern (Morph-Ziel aus dem Register),
  * Umschrift als h1, der arabische Name aus der Datenbank und die kleine Suren-Skyline mit dem eigenen Pfeiler in Gold – so
  * steht die Sure an ihrem Platz im Koran. Bis xl ein niedriges Band über dem Buch (Vers 1 steht auch am Telefon im ersten
  * Bild), ab xl die Randspalte neben dem Buch: Sie bleibt beim Lesen stehen, der Name wird zum Plakat.
@@ -27,6 +27,7 @@ export function SurenKopf({
   bis = von,
   sternStil,
   titelStil,
+  nameStil,
 }: {
   kennung: string;
   nr: number;
@@ -42,6 +43,7 @@ export function SurenKopf({
   bis?: number;
   sternStil?: CSSProperties;
   titelStil?: CSSProperties;
+  nameStil?: CSSProperties;
 }) {
   const lang = titel.length > 11;
   return (
@@ -68,7 +70,7 @@ export function SurenKopf({
             <p
               lang="ar"
               dir="rtl"
-              style={{ '--plakat': plakat(nr) } as CSSProperties}
+              style={{ '--plakat': plakat(nr), ...nameStil } as CSSProperties}
               className="mushaf-name font-kufi text-24 leading-tight font-semibold md:row-span-2 md:text-display-1 md:leading-tight"
             >
               {nameAr}

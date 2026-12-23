@@ -101,6 +101,7 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
           von={nr}
           sternStil={morphStil(`s-${nr}-bild`)}
           titelStil={morphStil(`s-${nr}-titel`, 'text')}
+          nameStil={morphStil(`s-${nr}-name`)}
           angaben={
             <>
               {sure.ort ? <span aria-hidden>·</span> : null}
@@ -147,6 +148,8 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
                 ziel: { pathname: '/quran/[sure]', params: { sure: String(naechste.nr) } },
                 text: `${t('sure.navNaechste')} · ${naechste.nr}`,
                 name: naechste.umschrift,
+                morph: `s-${naechste.nr}`,
+                zeichenArt: 'name',
                 zeichen: (
                   <span lang="ar" dir="rtl" className="font-kufi text-ziffer leading-tight font-semibold text-gold">
                     {naechste.nameAr}

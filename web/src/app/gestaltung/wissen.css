@@ -559,10 +559,10 @@ html[data-uebergang='morph'] {
   animation-timing-function: var(--ease-standard);
 }
 ::view-transition-group(.wand) {
-  z-index: 0;
+  z-index: 1;
 }
 ::view-transition-group(.nische) {
-  z-index: 1;
+  z-index: 2;
 }
 ::view-transition-group(nischenwand) {
   overflow: clip;

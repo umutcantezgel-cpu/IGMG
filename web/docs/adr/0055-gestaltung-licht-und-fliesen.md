@@ -264,6 +264,11 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 19. **Licht auf der Glasur:** Klasse `glanz` auf glasierten Flächen mit `isolate`: Ein weicher Schein folgt dem Zeiger, über dem Muster und unter
     dem Text. Ein Lauscher je Seite (`lib/gestaltung/glanz.ts`, gestartet in `SeitenUebergang`), bewegt wird nur `translate`. Höchstens 13 %
     Deckung, damit weißer Text auf Salbei und Koralle lesbar bleibt. Nur mit Maus, nie bei reduzierter Bewegung.
+20. **Karte → Detail ohne leeres Papier:** Die alte Seite bleibt stehen, wo sie war (`seite-alt`), die neue legt sich darüber, während Titel und
+    Bild schon fliegen. Vorher ging erst die alte, dann kam die neue, und dazwischen blitzte Weiß auf. Fliegende Teile tragen einen
+    `z-index`, weil die neue Seite im Schnappschuss zuletzt kommt.
+21. **Blättern trägt den Namen mit:** Am Ende einer Sure, eines Cüz und eines Hadith-Buchs wandern Titel und Zeichen in den Kopf der nächsten
+    Seite (`QuranWeiter`, `morph`), aus dem Surenregister ebenso der arabische Name.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

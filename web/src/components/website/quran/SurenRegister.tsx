@@ -45,6 +45,7 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
               <span
                 lang="ar"
                 dir="rtl"
+                data-morph="name"
                 className="shrink-0 font-kufi text-24 leading-tight font-semibold text-gruen-700 group-hover:text-weiss lg:text-30 lg:leading-tight"
               >
                 {s.nameAr}

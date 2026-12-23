@@ -25,6 +25,7 @@ export async function BuchBlaettern({ vorher, naechstes }: { vorher: HadithBuchK
               text: `${t('buch.naechstes')} · ${t('bukhari.buch', { nr: naechstes.nr })}`,
               name: naechstes.titelEn,
               lang: 'en',
+              morph: `hb-${naechstes.nr}`,
               zeichen: <BuchStern nr={naechstes.nr} />,
             }
           : null

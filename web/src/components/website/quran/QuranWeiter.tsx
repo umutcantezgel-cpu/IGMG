@@ -13,10 +13,10 @@ type Nachbar = {
 };
 
 /**
- * Blättern am Ende der Leseseiten (Sure, Cüz, Hadith-Buch; ADR 0055, Reddâde wie `WeiterMit`): die ganze Breite in Kobalt
+ * Blättern am Ende der Leseseiten (Sure, Cüz, Hadith-Buch; ADR 0055, Reddâde wie `WeiterMit`): die ganze Breite in Zypresse
  * gehört dem nächsten Abschnitt, rechts sein Zeichen (arabischer Name oder Stern mit Nummer, reine Zierde), darunter eine
  * Zeile zurück. Fehlt der nächste (letzter Abschnitt), bleibt nur die Zeile auf Tiefgrün, darunter
- * übernimmt `WeiterMit`. Ohne Vorabruf:
+ * übernimmt `WeiterMit`. Beim Blättern wandern Name und Zeichen in den Kopf der nächsten Seite (`morph`). Ohne Vorabruf:
  * Suren sind groß.
  */
 export function QuranWeiter({
@@ -26,7 +26,8 @@ export function QuranWeiter({
 }: {
   label: string;
   vorher: Nachbar | null;
-  naechste: (Nachbar & { zeichen?: ReactNode }) | null;
+  /** `morph`: Name der Morph-Paare auf der Zielseite (`<morph>-titel`, `<morph>-<zeichenArt>`; morph.ts) */
+  naechste: (Nachbar & { zeichen?: ReactNode; zeichenArt?: 'bild' | 'name'; morph?: string }) | null;
 }) {
   if (!vorher && !naechste) return null;
   // Lange Wörter (Buchtitel der Quelle) stehen am Telefon eine Stufe kleiner, statt mitten im Wort zu brechen
@@ -38,6 +39,7 @@ export function QuranWeiter({
           href={naechste.ziel}
           rel="next"
           prefetch={false}
+          data-morph-karte={naechste.morph}
           className="group block text-weiss no-underline -outline-offset-6 outline-weiss hover:text-weiss"
         >
           <span className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-10 gap-y-8 px-4 py-14 md:min-h-[min(44svh,26rem)] md:px-8 md:py-16">
@@ -46,6 +48,7 @@ export function QuranWeiter({
               <span className="flex items-center gap-5">
                 <span
                   lang={naechste.lang}
+                  data-morph="titel"
                   className={klassen(
                     'min-w-0 font-display text-display-1 font-bold tracking-titel text-balance break-words',
                     langesWort && 'max-md:text-display-2',
@@ -60,7 +63,7 @@ export function QuranWeiter({
               </span>
             </span>
             {naechste.zeichen ? (
-              <span aria-hidden className="max-md:ms-auto">
+              <span aria-hidden data-morph={naechste.zeichenArt ?? 'bild'} className="max-md:ms-auto">
                 {naechste.zeichen}
               </span>
             ) : null}

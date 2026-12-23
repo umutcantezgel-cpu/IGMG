@@ -1609,8 +1609,6 @@ html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(seite) {
   animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;
   mix-blend-mode: normal;
 }
-html[data-uebergang='morph']::view-transition-old(weiter-alt),
-html[data-uebergang='morph']::view-transition-old(fuss-alt),
 ::view-transition-old(daumen-alt) {
   animation: var(--dauer-rueckmeldung) var(--ease-austritt) both ausblenden;
 }
@@ -1685,10 +1683,27 @@ html[data-uebergang='himmel']::view-transition-old(.seite) {
     0 calc(var(--strecke) - var(--wisch) - var(--kante) / 2);
   mask-repeat: no-repeat, repeat-x;
 }
-/* B-05 Karte → Detail: Inhalt erst, wenn Titel und Bild stehen; gesamt dauer-auftritt (C3, H-F08). SeitenUebergang setzt
-   data-uebergang='morph' nur, wenn gemeinsame Elemente benannt sind. */
-html[data-uebergang='morph']::view-transition-new(.seite) {
-  animation-delay: var(--dauer-wechsel);
+/* B-05 Karte → Detail: Die alte Seite bleibt stehen, wo sie war, und die neue legt sich darüber, während Titel und Bild schon
+   fliegen. Dazwischen ist nie leeres Papier zu sehen. SeitenUebergang setzt data-uebergang='morph' nur, wenn gemeinsame Elemente
+   benannt sind; die neue Seite kommt im Schnappschuss zuletzt, darum tragen die fliegenden Teile einen z-index. */
+html[data-uebergang='morph'] {
+  &::view-transition-group(seite-alt) {
+    animation: none;
+    clip-path: inset(var(--seite-ueber, 0px) 0 0);
+  }
+  &::view-transition-old(seite-alt),
+  &::view-transition-old(weiter-alt),
+  &::view-transition-old(fuss-alt) {
+    animation: var(--dauer-geste) linear both seite-bleibt;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(seite) {
+    animation: var(--dauer-wechsel) var(--ease-standard) 80ms both einblenden;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-group(.morph) {
+    z-index: 1;
+  }
 }
 /* B-05 gemeinsame Elemente (Karte → Detail): Morph 400 ms mit ease-eintritt – der Titel kommt vor dem Inhalt an
    (Sichtabnahme C2, H-E14; vorher ease-standard) */
@@ -1703,7 +1718,7 @@ html[data-uebergang='morph'] {
   }
   &::view-transition-group(detail-karte) {
     animation: none;
-    z-index: 1;
+    z-index: 2;
   }
   &::view-transition-old(detail-karte) {
     animation: var(--dauer-rueckmeldung) var(--ease-austritt) both ausblenden;
@@ -1712,7 +1727,7 @@ html[data-uebergang='morph'] {
     animation: var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
   }
   &::view-transition-group(.text) {
-    z-index: 2;
+    z-index: 3;
   }
 }
 /* Titel brechen auf Karte und Detailseite verschieden um: Schnappschüsse in natürlicher Größe oben links statt auf die
