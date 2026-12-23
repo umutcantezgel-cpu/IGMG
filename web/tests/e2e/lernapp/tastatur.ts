@@ -67,8 +67,12 @@ export function fokus(page: Page): Promise<FokusSchritt | null> {
     const ring =
       nativ ||
       kandidaten.some((k) => {
-        const s = getComputedStyle(k);
-        return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && !durchsichtig(s.outlineColor);
+        // Kartenlink: `::after` spannt den Link über die ganze Karte, der Ring liegt dann auf dieser Fläche
+        const flaeche = getComputedStyle(k, '::after');
+        const gespannt = flaeche.content !== 'none' && flaeche.position === 'absolute' && flaeche.inset === '0px';
+        return [getComputedStyle(k), ...(gespannt ? [flaeche] : [])].some(
+          (s) => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && !durchsichtig(s.outlineColor),
+        );
       });
     const r = ziel.getBoundingClientRect();
     const sichtbar =

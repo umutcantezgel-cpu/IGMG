@@ -10,6 +10,7 @@ import { StatusSchalter } from '@/components/verwaltung/formularstand/StatusScha
 import { TerminVorschau } from '@/components/verwaltung/formularstand/TerminVorschau';
 import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
 import { useFormstand, type Feldwerte } from '@/components/verwaltung/formularstand/useFormstand';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
 import { Wochentage } from '@/components/verwaltung/formularstand/Wochentage';
 import { Klappe } from '@/components/verwaltung/Klappe';
@@ -280,6 +281,14 @@ export function VeranstaltungsFormular({
   const mitSprache = (feld: string, s: 'Tr' | 'En') => t('formular.feldSprache', { feld: t(`formular.${feld}`), sprache: sprache(s) });
 
   const fehlerListe = Object.keys(fehler ?? {});
+  const weiteres = useOffen(
+    fehlerListe.some((k) => !IM_SCHRITT.test(k) && !/(Tr|En)$/.test(k)),
+    zustand,
+  );
+  const uebersetzung = useOffen(
+    fehlerListe.some((k) => /(Tr|En)$/.test(k)),
+    zustand,
+  );
   const naechster = Array.isArray(vorschau) ? (vorschau[0]?.beginn ?? null) : null;
   const veroeffentlicht = alsText(w, 'status') === 'veroeffentlicht';
 
@@ -613,7 +622,7 @@ export function VeranstaltungsFormular({
             stand={anmeldung ? ts('mitAnmeldung') : ts('ohneAnmeldung')}
             kopfKlasse="min-h-18 font-display text-24"
             className="klappblock"
-            open={fehlerListe.some((k) => !IM_SCHRITT.test(k) && !/(Tr|En)$/.test(k))}
+            {...weiteres}
           >
             <Abschnitt
               titel={t('formular.abschnittAnmeldung')}
@@ -670,7 +679,7 @@ export function VeranstaltungsFormular({
             titel={t('formular.abschnittUebersetzungen')}
             kopfKlasse="min-h-18 font-display text-24"
             className="klappblock"
-            open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}
+            {...uebersetzung}
           >
             <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
             <div className="mt-4 grid gap-6 lg:grid-cols-2">

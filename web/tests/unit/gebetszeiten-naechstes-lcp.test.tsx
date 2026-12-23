@@ -34,6 +34,7 @@ const texte: GebetszeitenSeiteTexte = {
   listeHeute: 'Heute',
   bogenTitel: 'Tagesbogen',
   bogenBeschreibung: 'Beschreibung',
+  bogenJetzt: 'jetzt',
   bogenLocale: 'de-DE',
   namen,
   arabisch: namen,

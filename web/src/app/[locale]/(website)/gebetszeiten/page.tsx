@@ -301,6 +301,7 @@ export default async function GebetszeitenSeitePage() {
           listeHeute: tl('listeHeute'),
           bogenTitel: ts('bogenTitel'),
           bogenBeschreibung: ts('bogenBeschreibung'),
+          bogenJetzt: ts('bogenJetzt'),
           bogenLocale: BOGEN_LOCALE[sprache],
           tageszeilen: tageszeilen(
             fenster.tage.map((t) => t.datum),

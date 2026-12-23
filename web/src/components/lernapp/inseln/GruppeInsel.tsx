@@ -86,30 +86,36 @@ export function GruppeInsel({
   const datum = (iso: string) =>
     new Intl.DateTimeFormat(intlSprache(ui, ziffern), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 
-  const laden = useCallback(async () => {
-    setLage({ art: 'laedt' });
-    setMeldung(texte.laedt);
-    try {
-      const r = await fetch(`${ADRESSE}?ui=${ui}`, { headers: { accept: 'application/json' }, cache: 'no-store' });
-      if (r.status === 401) {
-        setMeldung('');
-        return setLage({ art: 'anmelden' });
+  /** `still`: Die geladene Gruppe bleibt stehen (samt Fokus und Meldung), bis die neuen Daten da sind */
+  const laden = useCallback(
+    async (still = false) => {
+      if (!still) {
+        setLage({ art: 'laedt' });
+        setMeldung(texte.laedt);
       }
-      if (r.status === 429) {
-        setMeldung(texte.bremse);
-        return setLage({ art: 'frei' });
-      }
-      if (!r.ok) {
+      try {
+        const r = await fetch(`${ADRESSE}?ui=${ui}`, { headers: { accept: 'application/json' }, cache: 'no-store' });
+        if (r.status === 401) {
+          setMeldung('');
+          return setLage({ art: 'anmelden' });
+        }
+        if (r.status === 429) {
+          setMeldung(texte.bremse);
+          return setLage({ art: 'frei' });
+        }
+        if (!r.ok) {
+          setMeldung(texte.fehler);
+          return setLage({ art: 'frei' });
+        }
+        setLage({ art: 'daten', daten: (await r.json()) as GruppeAntwort });
+        if (!still) setMeldung('');
+      } catch {
         setMeldung(texte.fehler);
-        return setLage({ art: 'frei' });
+        setLage({ art: 'frei' });
       }
-      setLage({ art: 'daten', daten: (await r.json()) as GruppeAntwort });
-      setMeldung('');
-    } catch {
-      setMeldung(texte.fehler);
-      setLage({ art: 'frei' });
-    }
-  }, [texte, ui]);
+    },
+    [texte, ui],
+  );
 
   useEffect(() => {
     let aktiv = true;
@@ -126,7 +132,7 @@ export function GruppeInsel({
   }, [laden, ui]);
 
   const zustimmung = async (aktion: 'zustimmen' | 'ausblenden') => {
-    if (lage.art !== 'daten') return;
+    if (lage.art !== 'daten' || sendet) return;
     setSendet(true);
     try {
       const r = await fetch(ADRESSE, {
@@ -138,7 +144,7 @@ export function GruppeInsel({
       const a = (await r.json()) as ZustimmungAntwort;
       setMeldung(a.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht);
       // Die Listen neu holen: Die eigene Zeile erscheint bzw. verschwindet sofort
-      await laden();
+      await laden(true);
       setMeldung(a.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht);
     } catch {
       setMeldung(texte.fehler);
@@ -147,7 +153,8 @@ export function GruppeInsel({
     }
   };
 
-  const knopf = 'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-6 text-18 font-bold disabled:bg-linie disabled:text-tinte-2';
+  const knopf =
+    'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-6 text-18 font-bold aria-disabled:cursor-wait aria-disabled:bg-linie aria-disabled:text-tinte-2';
   const haupt = `${knopf} bg-gruen-700 text-weiss hover:bg-gruen-800`;
   const neben = `${knopf} border-2 border-tinte bg-weiss text-tinte hover:bg-gruen-100`;
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/gruppe`)}`;
@@ -324,7 +331,8 @@ export function GruppeInsel({
               {lage.daten.zustimmung.erteilt || lage.daten.einwilligung === 'erteilt' ? (
                 <button
                   type="button"
-                  disabled={sendet}
+                  // nicht `disabled`: Der gedrückte Knopf behält den Fokus
+                  aria-disabled={sendet || undefined}
                   onClick={() => void zustimmung(lage.daten.zustimmung?.erteilt ? 'ausblenden' : 'zustimmen')}
                   className={lage.daten.zustimmung.erteilt ? neben : haupt}
                 >

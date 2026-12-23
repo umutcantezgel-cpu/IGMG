@@ -42,6 +42,10 @@ function raeume(el: HTMLElement) {
   el.style.removeProperty('transition');
   el.style.removeProperty('translate');
   el.style.removeProperty('scale');
+  // Ohne das Attribut liefe der Weg weiter (`transition: all 0s` bricht nichts ab, das Ziel ist ja dasselbe): Der Browser hielte die
+  // Reihe noch für unterwegs, und `fokussiereSichtbar` scrollte bei schnellen Klicks nicht mit
+  for (const weg of el.getAnimations())
+    if (weg instanceof CSSTransition && /^(translate|scale)$/.test(weg.transitionProperty)) weg.cancel();
 }
 function fertig(e: TransitionEvent) {
   if (e.target === e.currentTarget && e.propertyName === 'translate') raeume(e.currentTarget as HTMLElement);

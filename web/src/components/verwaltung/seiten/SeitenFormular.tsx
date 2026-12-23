@@ -6,6 +6,7 @@ import { Fragment, useActionState, useCallback, useEffect, useId, useRef, useSta
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
 import { useFormstand, useUngespeichert, type Formstand } from '@/components/verwaltung/formularstand/useFormstand';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -285,6 +286,10 @@ export function SeitenFormular({
     return sprache ? `${name} (${tf(`sprache.${sprache.toLowerCase()}`)})` : name;
   };
   const fehlerListe = Object.keys(fehler ?? {});
+  const uebersetzung = useOffen(
+    fehlerListe.some((k) => /^(titel|beschreibung)(Tr|En)$/.test(k)),
+    zustand,
+  );
   const blockFehler = (blockId: string, nurUebersetzung = false) =>
     fehlerListe.some((k) => k.startsWith(`block:${blockId}:`) && (!nurUebersetzung || /\.(tr|en)$/.test(k)));
   const statusHinweis = {
@@ -361,7 +366,7 @@ export function SeitenFormular({
                   titel={tf('abschnittUebersetzungen')}
                   stand={tb('uebersetzungStand', { anzahl: grunddatenUebersetzt })}
                   className="border-t border-rand pt-1 md:col-span-2"
-                  open={fehlerListe.some((k) => /^(titel|beschreibung)(Tr|En)$/.test(k)) || undefined}
+                  {...uebersetzung}
                 >
                   <p className="text-16 text-tinte-2">{tf('uebersetzungenHinweis')}</p>
                   <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">

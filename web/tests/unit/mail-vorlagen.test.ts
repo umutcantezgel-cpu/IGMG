@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { benachrichtigungMail, bestaetigungMail } from '@/lib/mail/vorlagen';
 import { MAILFARBE } from '@/lib/mail/vorlagen/farben';
+import { vorschau } from '@/lib/mail/vorlagen/vorschautext';
 
 /**
  * Mailvorlagen (H-W01): Bestätigung an die absendende Person, Benachrichtigung an die zuständige Rolle.
@@ -110,6 +111,18 @@ describe('Mailvorlage Benachrichtigung', () => {
     expect(vorschau.length).toBeLessThanOrEqual(140);
     expect(langerText.startsWith(vorschau)).toBe(true);
     expect(vorschau.endsWith(' ')).toBe(false);
+  });
+});
+
+describe('Vorschautext', () => {
+  it.each([
+    ['Am 27. Dezember laden wir zum Familientag ein. Kommt alle!', 'Am 27. Dezember laden wir zum Familientag ein.'],
+    ['Unser Gast ist Prof. Dr. Yilmaz aus Köln. Beginn ist um 19 Uhr.', 'Unser Gast ist Prof. Dr. Yilmaz aus Köln.'],
+    ['Liebe Gemeinde,\nam 3. Oktober ist die Tür offen.\nBringt Freunde mit.', 'Liebe Gemeinde,\nam 3. Oktober ist die Tür offen.'],
+    ['Kommt ihr?! Wir freuen uns.', 'Kommt ihr?!'],
+    ['Familientag am Sonntag', 'Familientag am Sonntag'],
+  ])('nimmt den ersten ganzen Satz: %j', (text, satz) => {
+    expect(vorschau(text)).toBe(satz);
   });
 });
 

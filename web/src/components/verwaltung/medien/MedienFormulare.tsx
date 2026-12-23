@@ -93,6 +93,9 @@ async function verkleinere(datei: File, grenze: number): Promise<File | null> {
   return null;
 }
 
+/** Was der Server annimmt (`MedienTyp`). `accept` gilt nur im Auswahldialog, nicht für hineingezogene Dateien. */
+const ARTEN: readonly string[] = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'application/pdf'];
+
 type Wahl = { name: string; groesse: number; typ: string; url?: string; antwort: MedienZustand };
 
 const alsListe = (datei: File) => {
@@ -101,8 +104,11 @@ const alsListe = (datei: File) => {
   return liste.files;
 };
 
-/** Ziehen über das Fenster: Die Ablage leuchtet, und auch eine Datei, die daneben fällt, landet im Dateifeld. */
-function useDateiZiehen(feld: RefObject<HTMLInputElement | null>) {
+/**
+ * Ziehen über das Fenster: Die Ablage leuchtet, und wo die Datei auch fällt, sie landet im Dateifeld. Das Feld nimmt eine Datei;
+ * `mehrere` meldet, ob es mehr waren.
+ */
+function useDateiZiehen(feld: RefObject<HTMLInputElement | null>, mehrere: (ja: boolean) => void) {
   const [schwebt, setSchwebt] = useState(false);
   useEffect(() => {
     const ende = new AbortController();
@@ -110,25 +116,26 @@ function useDateiZiehen(feld: RefObject<HTMLInputElement | null>) {
     const drueber = (e: DragEvent) => {
       if (!mitDatei(e)) return;
       setSchwebt(true);
-      if (e.target !== feld.current) e.preventDefault();
+      e.preventDefault();
     };
     const weg = (e: DragEvent) => {
       if (!e.relatedTarget) setSchwebt(false);
     };
     const faellt = (e: DragEvent) => {
       setSchwebt(false);
-      const [datei] = e.dataTransfer?.files ?? [];
-      if (!mitDatei(e) || e.target === feld.current) return;
+      const dateien = e.dataTransfer?.files;
+      if (!dateien || !mitDatei(e)) return;
       e.preventDefault();
-      if (!datei || !feld.current || feld.current.disabled) return;
-      feld.current.files = alsListe(datei);
+      if (!dateien.length || !feld.current || feld.current.disabled) return;
+      feld.current.files = alsListe(dateien[0]);
       feld.current.dispatchEvent(new Event('change', { bubbles: true }));
+      mehrere(dateien.length > 1);
     };
     window.addEventListener('dragover', drueber, { signal: ende.signal });
     window.addEventListener('dragleave', weg, { signal: ende.signal });
     window.addEventListener('drop', faellt, { signal: ende.signal });
     return () => ende.abort();
-  }, [feld]);
+  }, [feld, mehrere]);
   return schwebt;
 }
 
@@ -145,26 +152,21 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
   const [z, absenden, laeuft] = useActionState<MedienZustand, FormData>(hochladen, {});
   const ref = useFokus(z);
   const feld = useRef<HTMLInputElement>(null);
-  const datei = useRef<File | null>(null);
   const [wahl, setWahl] = useState<Wahl | null>(null);
   const [vorab, setVorab] = useState<{ fehler?: string; hinweis?: string }>({});
   const [eingang, setEingang] = useState<{ schluessel: string; name: string } | null>(null);
-  const [laedtDirekt, setLaedtDirekt] = useState(false);
+  const [beschaeftigt, setBeschaeftigt] = useState(false);
+  const [mehrere, setMehrere] = useState(false);
   const [ohneVorschau, setOhneVorschau] = useState<string>();
-  const schwebt = useDateiZiehen(feld);
+  const schwebt = useDateiZiehen(feld, setMehrere);
   const mb = Math.floor(grenzeBytes / 1_000_000);
   // Eine neue Auswahl löscht die Antwort des Servers zur vorigen Datei
   const dateiFehler = vorab.fehler ?? (z.feldFehler?.datei && wahl?.antwort !== z ? t(`fehler.${z.feldFehler.datei}` as never) : undefined);
 
-  // React leert das Formular nach jeder Antwort; die gewählte Datei bleibt trotzdem liegen
-  useEffect(() => {
-    if (feld.current && datei.current && !feld.current.files?.length) feld.current.files = alsListe(datei.current);
-  }, [z]);
   const vorschau = wahl?.url;
   useEffect(() => () => void (vorschau && URL.revokeObjectURL(vorschau)), [vorschau]);
 
   function zeige(neu: File | null) {
-    datei.current = neu;
     setWahl(
       neu && {
         name: neu.name,
@@ -184,12 +186,14 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
     const eingabe = e.currentTarget;
     const neu = eingabe.files?.[0] ?? null;
     setVorab({});
+    setMehrere(false);
     setEingang(null);
+    if (neu && !ARTEN.includes(neu.type)) return ablehnen(eingabe, t('fehler.datei_typ'));
     zeige(neu);
     if (!neu || neu.size <= grenzeBytes) return;
     if (direkt && neu.type === 'application/pdf') {
       if (neu.size > DIREKT_MAX_BYTES) return ablehnen(eingabe, t('fehler.datei_zuGross'));
-      setLaedtDirekt(true);
+      setBeschaeftigt(true);
       setVorab({ hinweis: t('hochladen.direktLaeuft', { mb }) });
       try {
         const { upload } = await import('@vercel/blob/client');
@@ -200,17 +204,18 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
         });
         // Die große Datei geht nicht mehr über die Server Action, nur ihr Eingangsschlüssel
         eingabe.value = '';
-        datei.current = null;
         setEingang({ schluessel: ergebnis.pathname, name: neu.name });
         setVorab({ hinweis: t('hochladen.direktFertig', { name: neu.name }) });
       } catch {
         ablehnen(eingabe, t('fehler.direktFehlgeschlagen'));
       } finally {
-        setLaedtDirekt(false);
+        setBeschaeftigt(false);
       }
       return;
     }
+    setBeschaeftigt(true);
     const kleiner = neu.type.startsWith('image/') ? await verkleinere(neu, grenzeBytes).catch(() => null) : null;
+    setBeschaeftigt(false);
     if (!kleiner) return ablehnen(eingabe, t('fehler.datei_zuGrossServer', { mb }));
     eingabe.files = alsListe(kleiner);
     zeige(kleiner);
@@ -235,6 +240,11 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
           {vorab.hinweis}
         </p>
       ) : null}
+      {mehrere ? (
+        <p role="status" className="text-16 text-lampe">
+          {t('hochladen.nurEine')}
+        </p>
+      ) : null}
     </>
   );
   const titel = (
@@ -244,7 +254,8 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
   );
   const offen = Boolean(wahl || eingang || z.fehler);
   return (
-    <form action={absenden} className="ablage" data-offen={offen || undefined} noValidate>
+    // React leert ein Formular nach jeder Antwort. Hier bliebe dann „Personen erkennbar“ offen, aber ohne Haken; darum bleibt alles stehen
+    <form action={absenden} onReset={(e) => e.preventDefault()} className="ablage" data-offen={offen || undefined} noValidate>
       <div className="ablage-feld" data-schwebt={schwebt || undefined}>
         <Gitter art="acht" groesse={96} strich={1} className="ablage-muster" />
         {offen ? (
@@ -302,10 +313,10 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
           type="file"
           name="datei"
           required
-          accept="image/jpeg,image/png,image/webp,image/avif,application/pdf"
+          accept={ARTEN.join(',')}
           onChange={gewaehlt}
-          // Während des Direkt-Uploads gesperrt: sonst überschriebe das Ergebnis eine neue Auswahl
-          disabled={laedtDirekt}
+          // Beim Verkleinern und beim Direkt-Upload gesperrt: sonst überschriebe das Ergebnis eine neue Auswahl
+          disabled={beschaeftigt}
           aria-invalid={dateiFehler ? true : undefined}
           aria-describedby={['medium-datei-hinweis', dateiFehler ? 'medium-datei-fehler' : ''].filter(Boolean).join(' ')}
         />
@@ -327,8 +338,8 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
         ) : null}
         <TextFelder z={z} start={{ altDe: '', altTr: '', altEn: '', bildrechte: '' }} tv={tv('pflichtfeld')} />
         <PersonenFelder z={z} />
-        <Button type="submit" size="lg" className="self-start max-sm:w-full" disabled={laeuft || laedtDirekt}>
-          {laeuft || laedtDirekt ? <LadeStern /> : <Upload aria-hidden />}
+        <Button type="submit" size="lg" className="self-start max-sm:w-full" disabled={laeuft || beschaeftigt}>
+          {laeuft || beschaeftigt ? <LadeStern /> : <Upload aria-hidden />}
           {laeuft ? t('hochladen.sendet') : t('hochladen.senden')}
         </Button>
       </div>
@@ -338,7 +349,8 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
 
 /**
  * K-29: Sind Personen erkennbar, bestätigt die hochladende Person die Einwilligung der Abgebildeten (bei Kindern die der
- * Eltern). Ohne Bestätigung lehnt der Server den Upload ab; die Angabe steht im Audit-Log.
+ * Eltern). Ohne Bestätigung lehnt der Server den Upload ab; die Angabe steht im Audit-Log. Das versteckte Feld sagt immer „ja“
+ * oder „nein“: Ein verlorener Haken fällt dem Server auf, statt als „keine Personen“ zu gelten.
  */
 function PersonenFelder({ z }: { z: MedienZustand }) {
   const t = useTranslations('verwaltung.medien');
@@ -347,6 +359,7 @@ function PersonenFelder({ z }: { z: MedienZustand }) {
   return (
     <fieldset className="flex flex-col gap-1 border-t border-linie pt-4">
       <legend className="float-left w-full font-bold">{t('hochladen.personenTitel')}</legend>
+      <input type="hidden" name="personen" value={personen ? 'ja' : 'nein'} />
       <label className="flex min-h-12 cursor-pointer items-center gap-3">
         <input
           type="checkbox"

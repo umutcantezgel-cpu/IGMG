@@ -31,6 +31,8 @@ export type GebetszeitenSeiteTexte = {
   /** Titel und Beschreibung des Tagesbogens (start.bogenTitel, start.bogenBeschreibung). */
   bogenTitel: string;
   bogenBeschreibung: string;
+  /** Marke nach Isha rechts im Bogen (start.bogenJetzt, ST-4) */
+  bogenJetzt: string;
   /** Locale für Datum und Hidschri im Tagesbogen. */
   bogenLocale: string;
   /** Kopfzeilen des Tagesbogens je Kalendertag, auf dem Server berechnet (H-L01) */
@@ -50,7 +52,7 @@ export type GebetszeitenSeiteTexte = {
  * für die dunkle Glasur umgestellt (Gold = verstrichener Tag und nächstes Gebet, Weiß = Beschriftung).
  */
 const BOGEN_AUF_GRUEN =
-  'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--color-kobalt)] [--background-color-gruen-100:var(--color-gold)] [--background-color-weiss:var(--color-kobalt)] [--border-color-gruen-700:var(--color-gold)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--tag-papier)] [--text-color-gruen-700:var(--color-gold)] [--text-color-gruen-800:var(--tag-papier)] [--color-linie:color-mix(in_oklab,var(--tag-papier)_45%,transparent)] [--color-rand:var(--tag-papier)] [--color-sand:color-mix(in_oklab,var(--color-kobalt)_60%,black)] [--color-tinte-2:var(--tag-papier)] [--color-tinte:var(--tag-papier)] [--color-weiss:var(--color-kobalt)]';
+  'rounded-none! border-0! bg-transparent! p-0! shadow-none! [--color-gruen-100:var(--color-gold)] [--color-gruen-50:var(--tag-gruen-950)] [--background-color-gruen-100:var(--color-gold)] [--background-color-weiss:var(--tag-gruen-950)] [--border-color-gruen-700:var(--color-gold)] [--color-gruen-700:var(--color-gold)] [--color-gruen-800:var(--tag-papier)] [--text-color-gruen-700:var(--color-gold)] [--text-color-gruen-800:var(--tag-papier)] [--color-linie:color-mix(in_oklab,var(--tag-papier)_45%,transparent)] [--color-rand:var(--tag-papier)] [--color-sand:var(--tag-gruen-950)] [--color-tinte-2:var(--tag-papier)] [--color-tinte:var(--tag-papier)] [--color-weiss:var(--tag-gruen-950)]';
 
 export type GebetszeitenSeiteProps = {
   /** Tageszeiten von gestern bis 45 Tage voraus (Abfrage ladeGebetszeitenFenster). */
@@ -128,6 +130,7 @@ export function GebetszeitenSeite({
   const bogenTexte: TagesbogenTexte = {
     titel: texte.bogenTitel,
     beschreibung: texte.bogenBeschreibung,
+    jetzt: texte.bogenJetzt,
     namen: texte.namen,
     listeHeute: texte.listeHeute,
     alle: '',
@@ -181,36 +184,39 @@ export function GebetszeitenSeite({
         </section>
       </Tagesbahnen>
       {unterZeiten ? <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8 lg:pt-4">{unterZeiten}</div> : null}
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-abschnitt-klein">
-        <GebetszeitenTabs
-          ansichtAria={texte.ansichtAria}
-          labels={texte.tabs}
-          panels={{
-            heute: (
-              <div className="grid items-stretch gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-                {/* Am Telefon stehen die sechs Zeiten schon in den Tagesbahnen; die Liste bleibt dort für Hilfstechnik */}
-                <div className="flex min-w-0 flex-col gap-4 max-md:sr-only">
-                  {stand}
-                  <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
+      {/* Das neue Feld gleitet seitlich herein (`reiterfeld`); ohne Rand davor schöbe es die Seite am Telefon kurz auf */}
+      <div className="overflow-x-clip">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-abschnitt-klein">
+          <GebetszeitenTabs
+            ansichtAria={texte.ansichtAria}
+            labels={texte.tabs}
+            panels={{
+              heute: (
+                <div className="grid items-stretch gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+                  {/* Am Telefon stehen die sechs Zeiten schon in den Tagesbahnen; die Liste bleibt dort für Hilfstechnik */}
+                  <div className="flex min-w-0 flex-col gap-4 max-md:sr-only">
+                    {stand}
+                    <HeuteTafel heute={heute} naechstes={naechstes} jetzt={jetzt} texte={texte} gewechselt={gewechselt} />
+                  </div>
+                  {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Grün (Farben über die Tokens) */}
+                  <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-zypresse px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
+                    {blattMuster}
+                    <p className="flex min-h-[5.5rem] flex-col gap-2">
+                      <span className="text-20 font-bold md:text-24">{datumText}</span>
+                      <span className="font-display text-display-2 font-bold text-balance text-gold">{hijriText}</span>
+                    </p>
+                    <TagesbogenBeiBedarf ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_GRUEN} />
+                  </div>
                 </div>
-                {/* Kalenderblatt: Tag in beiden Zählungen, darunter der Tagesbogen in Gold auf Grün (Farben über die Tokens) */}
-                <div className="relative isolate -mx-4 flex min-w-0 flex-col justify-between gap-10 overflow-clip bg-zypresse px-4 py-10 text-weiss md:mx-0 md:rounded-lg md:p-8">
-                  {blattMuster}
-                  <p className="flex min-h-[5.5rem] flex-col gap-2">
-                    <span className="text-20 font-bold md:text-24">{datumText}</span>
-                    <span className="font-display text-display-2 font-bold text-balance text-gold">{hijriText}</span>
-                  </p>
-                  <TagesbogenBeiBedarf ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_GRUEN} />
-                </div>
-              </div>
-            ),
-            ort: panels.ort,
-            monat: panels.monat,
-            qibla: panels.qibla,
-            einstellungen: panels.einstellungen,
-          }}
-        />
-        {nachReitern}
+              ),
+              ort: panels.ort,
+              monat: panels.monat,
+              qibla: panels.qibla,
+              einstellungen: panels.einstellungen,
+            }}
+          />
+          {nachReitern}
+        </div>
       </div>
     </>
   );

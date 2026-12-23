@@ -30,8 +30,13 @@ const jpegMitExif = (breite = 40, hoehe = 30) =>
     .jpeg()
     .withExif({ IFD0: { Artist: 'Testperson Eins', Copyright: 'Test' } })
     .toBuffer();
-const upload = (datei: Buffer | string, name: string, felder: Record<string, string> = { altDe: 'Testbild mit grüner Fläche' }) => {
-  const fd = formular(felder);
+const upload = (
+  datei: Buffer | string,
+  name: string,
+  felder: Record<string, string | string[]> = { altDe: 'Testbild mit grüner Fläche' },
+) => {
+  // Das Formular sagt immer, ob Personen erkennbar sind (verstecktes Feld neben dem Haken)
+  const fd = formular({ personen: 'nein', ...felder });
   fd.append('datei', new File([typeof datei === 'string' ? datei : new Uint8Array(datei)], name));
   return fd;
 };
@@ -106,8 +111,34 @@ describe('Hochladen, Ändern, Ausliefern', () => {
     const ohne = await actions.hochladen({}, upload(await jpegMitExif(41, 31), 'p.jpg', { altDe: 'Gruppenbild Test', personen: 'ja' }));
     expect(ohne.feldFehler).toMatchObject({ einwilligung: 'einwilligungFehlt' });
     const id = await hochladenId(
-      upload(await jpegMitExif(42, 32), 'p2.jpg', { altDe: 'Gruppenbild Test', personen: 'ja', einwilligung: 'ja' }),
+      upload(await jpegMitExif(42, 32), 'p2.jpg', { altDe: 'Gruppenbild Test', personen: ['ja', 'ja'], einwilligung: 'ja' }),
     );
+    const [audit] = await db.select().from(schema.auditEintrag).where(eq(schema.auditEintrag.zielId, id));
+    expect(audit.details).toMatchObject({ personen: true, einwilligungBestaetigt: true });
+  });
+
+  it('K-29: Die Angabe zu Personen geht nie still verloren', async () => {
+    await angemeldetAls([{ rolle: 'redaktion' }]);
+    const bild = await jpegMitExif(43, 33);
+    // Ganz ohne Angabe wird nichts angenommen
+    const ohneAngabe = formular({ altDe: 'Gruppenbild Test' });
+    ohneAngabe.append('datei', new File([new Uint8Array(bild)], 'p3.jpg'));
+    expect(await actions.hochladen({}, ohneAngabe)).toMatchObject({ fehler: 'personenFehlt' });
+    // Verstecktes Feld und Haken widersprechen sich: Das „ja“ gilt
+    for (const personen of [
+      ['ja', 'nein'],
+      ['nein', 'ja'],
+    ])
+      expect((await actions.hochladen({}, upload(bild, 'p3.jpg', { altDe: 'Gruppenbild Test', personen }))).feldFehler).toEqual({
+        einwilligung: 'einwilligungFehlt',
+      });
+    // Bei jedem anderen Fehler kommt die Angabe zurück, die Einwilligung nie vorausgefüllt
+    const kurz = await actions.hochladen({}, upload(bild, 'p3.jpg', { altDe: '', personen: ['ja', 'ja'], einwilligung: 'ja' }));
+    expect(kurz.feldFehler).toEqual({ altDe: 'altKurz' });
+    expect(kurz.werte).toMatchObject({ personen: 'ja' });
+    expect(kurz.werte?.einwilligung).toBeUndefined();
+    // Nur der Haken der Einwilligung ist da: Personen sind erkennbar, so steht es im Audit
+    const id = await hochladenId(upload(bild, 'p3.jpg', { altDe: 'Gruppenbild Test', einwilligung: 'ja' }));
     const [audit] = await db.select().from(schema.auditEintrag).where(eq(schema.auditEintrag.zielId, id));
     expect(audit.details).toMatchObject({ personen: true, einwilligungBestaetigt: true });
   });
@@ -280,7 +311,7 @@ describe('Direkt-Upload großer PDF-Dateien (ADR 0020, V-05)', () => {
     try {
       await angemeldetAls([{ rolle: 'redaktion' }]);
       const id = await hochladenId(
-        formular({ altDe: 'Aushang Gemeindefest groß', eingang: schluessel, eingangName: 'Aushang Gemeindefest.pdf' }),
+        formular({ altDe: 'Aushang Gemeindefest groß', personen: 'nein', eingang: schluessel, eingangName: 'Aushang Gemeindefest.pdf' }),
       );
       const [zeile] = await db.select().from(schema.medium).where(eq(schema.medium.id, id));
       expect(zeile).toMatchObject({ typ: 'application/pdf', dateiname: 'Aushang Gemeindefest.pdf' });
@@ -298,7 +329,7 @@ describe('Direkt-Upload großer PDF-Dateien (ADR 0020, V-05)', () => {
     await angemeldetAls([{ rolle: 'redaktion' }]);
     const schluessel = `eingang/${randomUUID()}.pdf`;
     await s.schreibe(schluessel, pdf(10), 'application/pdf');
-    const felder = (eingang: string) => formular({ altDe: 'Aushang ohne Datei', eingang, eingangName: 'x.pdf' });
+    const felder = (eingang: string) => formular({ altDe: 'Aushang ohne Datei', personen: 'nein', eingang, eingangName: 'x.pdf' });
     expect(fehlerVon(await actions.hochladen({}, felder(schluessel)))).toBe('dateiFehlt');
     vi.stubEnv('SPEICHER', 'blob');
     try {
@@ -321,7 +352,7 @@ describe('Direkt-Upload großer PDF-Dateien (ADR 0020, V-05)', () => {
       await angemeldetAls([{ rolle: 'redaktion' }]);
       const z = await actions.hochladen(
         {},
-        formular({ altDe: 'Aushang mit falschem Inhalt', eingang: schluessel, eingangName: 'falsch.pdf' }),
+        formular({ altDe: 'Aushang mit falschem Inhalt', personen: 'nein', eingang: schluessel, eingangName: 'falsch.pdf' }),
       );
       expect(fehlerVon(z)).toMatch(/^datei_/);
       expect(await s.existiert(schluessel)).toBe(false);

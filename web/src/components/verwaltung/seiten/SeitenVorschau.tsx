@@ -15,18 +15,21 @@ const SPRACHEN = ['de', 'tr', 'en'] as const satisfies readonly Sprache[];
 const ATEMPAUSE_MS = 450;
 
 type Bild = { fassung: string; blick: ReactNode };
+const fassungVon = (b: Block, sprache: Sprache) => `${sprache}:${JSON.stringify(b)}`;
 
 /**
  * Gezeichnete Bausteine nach Kennung. Zum Server geht nur, was sich geändert hat; Reihenfolge und Entfernen brauchen ihn nicht.
- * Bis die neue Fassung da ist, bleibt die alte stehen.
+ * Bis die neue Fassung da ist, bleibt die alte stehen. Kommt keine Antwort, bleibt der Baustein offen: Er geht beim nächsten
+ * Tippen wieder mit und sobald das Netz zurück ist.
  */
 function useBausteinbilder(bloecke: readonly Block[], sprache: Sprache) {
   const [bilder, setBilder] = useState<Readonly<Record<string, Bild>>>({});
   const [gestoert, setGestoert] = useState(false);
+  const [versuch, setVersuch] = useState(0);
   const begonnen = useRef(false);
   useEffect(() => {
     const offen = bloecke
-      .map((b) => ({ b, fassung: `${sprache}:${JSON.stringify(b)}` }))
+      .map((b) => ({ b, fassung: fassungVon(b, sprache) }))
       .filter(({ b, fassung }) => bilder[b.id]?.fassung !== fassung);
     if (!offen.length) return;
     let gilt = true;
@@ -38,15 +41,13 @@ function useBausteinbilder(bloecke: readonly Block[], sprache: Sprache) {
           sprache,
         ).catch(() => null);
         if (!gilt) return;
+        if (!antwort) return setGestoert(true);
         startTransition(() => {
-          setGestoert(!antwort);
+          setGestoert(false);
           setBilder((alt) => ({
             ...alt,
             ...Object.fromEntries(
-              offen.map(({ b, fassung }) => [
-                b.id,
-                { fassung, blick: antwort ? (antwort.find((x) => x.id === b.id)?.blick ?? null) : alt[b.id]?.blick },
-              ]),
+              offen.map(({ b, fassung }) => [b.id, { fassung, blick: antwort.find((x) => x.id === b.id)?.blick ?? null }]),
             ),
           }));
         });
@@ -57,8 +58,33 @@ function useBausteinbilder(bloecke: readonly Block[], sprache: Sprache) {
       gilt = false;
       clearTimeout(uhr);
     };
-  }, [bloecke, sprache, bilder]);
-  return { bilder, gestoert };
+  }, [bloecke, sprache, bilder, versuch]);
+  useEffect(() => {
+    if (!gestoert) return;
+    const nochmal = () => setVersuch((v) => v + 1);
+    window.addEventListener('online', nochmal);
+    return () => window.removeEventListener('online', nochmal);
+  }, [gestoert]);
+  // Zurück in einer schon gezeichneten Sprache fehlt nichts mehr, auch wenn der letzte Abruf scheiterte
+  return { bilder, gestoert: gestoert && bloecke.some((b) => bilder[b.id]?.fassung !== fassungVon(b, sprache)) };
+}
+
+/** Rollt nur das Fenster, nie die Seite darum herum; ist der Baustein schon ganz zu sehen, bleibt es stehen */
+function rolleZu(rumpf: HTMLElement | null, aktiv: string | null, sofort = false) {
+  const fenster = rumpf?.ownerDocument.defaultView;
+  // Im geschlossenen Vorschaublatt hat das Fenster keine Höhe
+  if (!fenster?.innerHeight || !aktiv) return;
+  const ruhig = fenster.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior = sofort ? 'instant' : ruhig ? 'auto' : 'smooth';
+  const ziel = aktiv === 'kopf' ? null : rumpf?.querySelector(`[data-blickteil="${CSS.escape(aktiv)}"]`);
+  if (!ziel) {
+    if (aktiv === 'kopf') fenster.scrollTo({ top: 0, behavior });
+    return;
+  }
+  const { top, bottom, height } = ziel.getBoundingClientRect();
+  const hoch = fenster.innerHeight;
+  if (top >= 0 && (bottom <= hoch || (height > hoch && top < hoch / 3))) return;
+  fenster.scrollBy({ top: top - Math.max(24, (hoch - height) / 3), behavior });
 }
 
 /**
@@ -90,25 +116,20 @@ export function SeitenVorschau({
   const tf = useTranslations('verwaltung.seiten.formular.sprache');
   const [sprache, setSprache] = useState<Sprache>('de');
   const { bilder, gestoert } = useBausteinbilder(bloecke, sprache);
+  const huelle = useRef<HTMLDivElement>(null);
   const rumpf = useRef<HTMLElement>(null);
   const aktivBild = aktiv ? bilder[aktiv]?.fassung : undefined;
 
-  // Nur das Fenster rollt, nie die Seite darum herum; ist der Baustein schon ganz zu sehen, bleibt es stehen
+  useEffect(() => rolleZu(rumpf.current, aktiv), [aktiv, aktivBild]);
+  // Auf dem Telefon ist die Vorschau ein Popover (`Vorschaublatt`): beim Öffnen gleich zum Baustein, an dem geschrieben wird
   useEffect(() => {
-    const fenster = rumpf.current?.ownerDocument.defaultView;
-    if (!fenster || !aktiv) return;
-    const ruhig = fenster.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior = ruhig ? 'auto' : 'smooth';
-    const ziel = aktiv === 'kopf' ? null : rumpf.current?.querySelector(`[data-blickteil="${CSS.escape(aktiv)}"]`);
-    if (!ziel) {
-      if (aktiv === 'kopf') fenster.scrollTo({ top: 0, behavior });
-      return;
-    }
-    const { top, bottom, height } = ziel.getBoundingClientRect();
-    const hoch = fenster.innerHeight;
-    if (top >= 0 && (bottom <= hoch || (height > hoch && top < hoch / 3))) return;
-    fenster.scrollBy({ top: top - Math.max(24, (hoch - height) / 3), behavior });
-  }, [aktiv, aktivBild]);
+    const blatt = huelle.current?.closest('[popover]');
+    const auf = (e: Event) => {
+      if ((e as ToggleEvent).newState === 'open') rolleZu(rumpf.current, aktiv, true);
+    };
+    blatt?.addEventListener('toggle', auf);
+    return () => blatt?.removeEventListener('toggle', auf);
+  }, [aktiv]);
 
   const wort = (w: Readonly<Record<Sprache, string>>) => {
     const eigen = w[sprache].trim();
@@ -118,7 +139,7 @@ export function SeitenVorschau({
   const einleitung = wort(beschreibung);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={huelle} className="flex flex-col gap-3">
       <div role="group" aria-label={t('sprache')} className="sprachwahl" style={{ '--stelle': SPRACHEN.indexOf(sprache) } as CSSProperties}>
         {SPRACHEN.map((s) => (
           <button key={s} type="button" aria-pressed={s === sprache} onClick={() => setSprache(s)}>

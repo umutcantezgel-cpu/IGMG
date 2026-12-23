@@ -4,6 +4,7 @@ import { ChevronDown, Save } from 'lucide-react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef } from 'react';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -29,6 +30,7 @@ export function WeiterleitungsFormular({
   const basis = useId();
   const meldung = useRef<HTMLDivElement>(null);
   const f = (feld: string) => (zustand.feldFehler?.[feld] ? t(`fehler.${zustand.feldFehler[feld]}`) : undefined);
+  const mehr = useOffen(Boolean(zustand.feldFehler?.code), zustand);
 
   useEffect(() => {
     if (zustand.fehler || zustand.gespeichert) meldung.current?.focus();
@@ -88,7 +90,7 @@ export function WeiterleitungsFormular({
           />
         </Schild>
       </div>
-      <details className="max-w-xl" open={f('code') ? true : undefined}>
+      <details className="max-w-xl" {...mehr}>
         <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-16 font-bold text-tinte-2">
           <ChevronDown aria-hidden className="size-5 in-open:rotate-180" />
           {t('codeMehr')}

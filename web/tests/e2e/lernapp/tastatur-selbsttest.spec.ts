@@ -15,10 +15,15 @@ const seite = (mitRing: boolean) => `<!doctype html><html lang="de"><head><style
   .karte { display: flex; min-height: 56px; border: 2px solid #999; box-shadow: 0 1px 3px #0004; }
   ${mitRing ? '.peer:focus-visible + .karte { outline: 2px solid #0a3d2a; outline-offset: 2px; }' : ''}
   .ohne:focus-visible { outline: none; }
+  .flaeche { position: relative; }
+  .flaeche a { outline: none; }
+  .flaeche a::after { content: ''; position: absolute; inset: 0; }
+  ${mitRing ? '.flaeche a:focus-visible::after { outline: 3px solid #0a3d2a; }' : ''}
 </style></head><body><main><fieldset><legend>Wähle</legend>
   <label><input type="radio" name="a" class="peer sr-only"><span class="karte">Option A</span></label>
   <label><input type="radio" name="a" class="peer sr-only"><span class="karte">Option B</span></label>
-</fieldset><button type="button">Prüfen</button><button type="button" class="ohne">Ohne Ring</button></main></body></html>`;
+</fieldset><button type="button">Prüfen</button><button type="button" class="ohne">Ohne Ring</button>
+<div class="flaeche"><a href="#karte">Ganze Karte</a></div></main></body></html>`;
 
 test.describe('Tastatur-Helfer fokus()', () => {
   test('sr-only-Optionsfeld: zählt nur der Ring der sichtbaren Karte', async ({ page }) => {
@@ -38,6 +43,17 @@ test.describe('Tastatur-Helfer fokus()', () => {
     expect(mit?.ring).toBe(true);
     expect(mit?.b).toBeGreaterThan(2);
     expect(pruefeSchritte([mit!], { kennung: 'mit' })).toEqual([]);
+  });
+
+  test('Kartenlink: zählt der Ring auf der gespannten Fläche, ohne ihn ein Mangel', async ({ page }) => {
+    for (const mitRing of [true, false]) {
+      await page.setContent(seite(mitRing));
+      await page.getByRole('button', { name: 'Ohne Ring' }).focus();
+      await page.keyboard.press('Tab');
+      const karte = await fokus(page);
+      expect(karte?.was).toContain('Ganze Karte');
+      expect(karte?.ring).toBe(mitRing);
+    }
   });
 
   test('sichtbarer Knopf: Ring der globalen Regel zählt, ein unterdrückter nicht', async ({ page }) => {

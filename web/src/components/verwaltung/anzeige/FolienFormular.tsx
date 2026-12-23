@@ -3,6 +3,7 @@
 import { BookOpen, Image as BildSymbol, ScrollText, Send, Save, Type, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Klappe } from '@/components/verwaltung/Klappe';
@@ -59,6 +60,10 @@ export function FolienFormular({
     if (zustand.fehler || zustand.gespeichert) meldung.current?.focus();
   }, [zustand]);
   const fehlerListe = Object.keys(zustand.feldFehler ?? {});
+  const uebersetzung = useOffen(
+    fehlerListe.some((k) => /(Tr|En)$/.test(k)),
+    zustand,
+  );
   const religioes = istReligioes(art);
   const titelLabel = art === 'bild' ? t('formular.bildtitel') : t('formular.titel');
   const beschriftung = (k: string) => {
@@ -206,7 +211,7 @@ export function FolienFormular({
           stand={t('formular.uebersetzungStand')}
           kopfKlasse="font-display text-24 font-semibold"
           className="border-t-2 border-tinte py-5"
-          open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || undefined}
+          {...uebersetzung}
         >
           <div className="mt-4 grid gap-6 lg:grid-cols-2">
             {SPRACHEN.map((s) => (

@@ -51,7 +51,7 @@ function Buchruecken({ nr, farbe, blass, rastet, griff }: { nr: number; farbe: n
       aria-hidden
       {...griff}
       className={cn(
-        'buchruecken flex w-16 cursor-grab touch-none items-center justify-center self-stretch zeit text-24 leading-none font-bold select-none md:w-28 md:text-48',
+        'buchruecken flex w-16 cursor-grab touch-none flex-col items-center justify-center gap-1 self-stretch zeit text-24 leading-none font-bold select-none md:w-28 md:flex-row md:gap-0 md:text-48',
         blass ? 'bg-linie text-tinte-2' : LEDER[farbe % LEDER.length],
       )}
     >

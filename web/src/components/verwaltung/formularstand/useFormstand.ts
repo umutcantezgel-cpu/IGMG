@@ -19,6 +19,11 @@ export type Formstand = {
 };
 
 const LEER: Stand = { offen: false, werte: null };
+/**
+ * Woran eine Eingabe zu erkennen ist. Der Texteditor setzt Einfügen, Ausschneiden, Ablegen und das Rückgängig aus dem Browsermenü
+ * (`beforeinput`) selbst um und hält das `input` dazu zurück.
+ */
+const EINGABEN = ['input', 'change', 'paste', 'cut', 'drop', 'beforeinput'] as const;
 
 function lies(form: HTMLFormElement): Feldwerte {
   const werte: Record<string, string> = {};
@@ -30,10 +35,10 @@ function lies(form: HTMLFormElement): Feldwerte {
 }
 
 /**
- * Beobachtet ein Formular von außen: Eingaben, Klicks auf Knöpfe und – für die versteckten Felder von Texteditor und Bild – die
- * Knoten selbst. Solange niemand etwas angefasst hat, gilt jeder Stand als Ausgangsstand; ein nachgeladener Editor meldet so
- * keine Änderung. Wer den Stand braucht, liest ihn mit `useFormwerte` oder `useUngespeichert`; das Formular selbst wird beim
- * Tippen nicht neu gerechnet.
+ * Beobachtet ein Formular von außen: Eingaben, Klicks auf Knöpfe, Ziehen am Griff und – für die versteckten Felder von Texteditor
+ * und Bild – die Knoten selbst. Solange niemand etwas angefasst hat, gilt jeder Stand als Ausgangsstand; ein nachgeladener Editor
+ * meldet so keine Änderung. Wer den Stand braucht, liest ihn mit `useFormwerte` oder `useUngespeichert`; das Formular selbst wird
+ * beim Tippen nicht neu gerechnet.
  *
  * React setzt ein Formular nach seiner Action zurück (`form.reset()`). Auswahlfelder springen dabei auf den Wert vom ersten Laden,
  * auch gesteuerte: Nach „Einmalig → Wöchentlich“ und Speichern stand wieder „Einmalig“ da, und das nächste Speichern hätte es
@@ -74,6 +79,10 @@ function baueFormstand(): Formstand {
   const klick = (e: Event) => {
     if (e.target instanceof Element && e.target.closest('button:not([type=submit])')) beruehre();
   };
+  // Eine Reihe am Griff ziehen (`Zuggriff`) endet weder mit einem Klick noch mit einem `input`
+  const greife = (e: Event) => {
+    if (e.target instanceof Element && e.target.closest('[data-griff]')) beruehre();
+  };
   const taste = (e: Event) => {
     if (e.target instanceof HTMLElement && e.target.isContentEditable) beruehre();
   };
@@ -93,18 +102,18 @@ function baueFormstand(): Formstand {
       form = neu;
       const waechter = new MutationObserver(bald);
       waechter.observe(neu, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'checked'] });
-      neu.addEventListener('input', beruehre);
-      neu.addEventListener('change', beruehre);
+      for (const art of EINGABEN) neu.addEventListener(art, beruehre);
       neu.addEventListener('click', klick);
+      neu.addEventListener('pointerdown', greife);
       neu.addEventListener('keydown', taste);
       neu.addEventListener('submit', sende);
       neu.addEventListener('reset', behalte);
       bald();
       return () => {
         waechter.disconnect();
-        neu.removeEventListener('input', beruehre);
-        neu.removeEventListener('change', beruehre);
+        for (const art of EINGABEN) neu.removeEventListener(art, beruehre);
         neu.removeEventListener('click', klick);
+        neu.removeEventListener('pointerdown', greife);
         neu.removeEventListener('keydown', taste);
         neu.removeEventListener('submit', sende);
         neu.removeEventListener('reset', behalte);

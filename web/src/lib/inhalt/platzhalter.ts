@@ -65,8 +65,8 @@ const ABKUERZUNGEN = new Set([
   'approx',
 ]);
 
-/** Endet an dieser Stelle (Index des Satzzeichens) ein Satz? */
-function satzende(text: string, i: number): boolean {
+/** Endet an dieser Stelle (Index des Satzzeichens) ein Satz? Gilt auch für den Vorschautext der Mails (`vorschautext.ts`). */
+export function satzende(text: string, i: number): boolean {
   const danach = text.slice(i + 1);
   // Satzzeichen-Folgen („…“, „?!“) zusammen behandeln: Ende erst beim letzten Zeichen der Folge
   if (/^[.!?…]/.test(danach)) return false;

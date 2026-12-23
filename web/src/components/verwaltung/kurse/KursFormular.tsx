@@ -8,6 +8,7 @@ import { KursVorschau } from '@/components/verwaltung/formularstand/KursVorschau
 import { StatusSchalter } from '@/components/verwaltung/formularstand/StatusSchalter';
 import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
 import { useFormstand } from '@/components/verwaltung/formularstand/useFormstand';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Statusstern } from '@/components/verwaltung/register/Statusstern';
@@ -112,6 +113,10 @@ export function KursFormular({
     return `${t(`formular.${basis}`)}${zusatz}`;
   };
   const fehlerListe = Object.keys(fehler ?? {}).filter((k) => beschriftungVon(k) !== null);
+  const uebersetzung = useOffen(
+    fehlerListe.some((k) => /(Tr|En)$/.test(k)),
+    zustand,
+  );
 
   const text = (feld: string, label: string, opt: Optionen = {}) => (
     <Rahmen
@@ -301,7 +306,7 @@ export function KursFormular({
             }
           />
 
-          <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+          <details className="klapp klapp-gross" {...uebersetzung}>
             <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
             <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
             <div className="mt-4 grid gap-6 lg:grid-cols-2">

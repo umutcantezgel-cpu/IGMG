@@ -80,7 +80,7 @@ export function FortschrittInsel({
           setStand(s);
           setGeladen(true);
         })
-        .catch(() => undefined);
+        .catch(() => aktiv && setGeladen(true));
     laden();
     window.addEventListener(STAND_GEAENDERT, laden);
     window.addEventListener(EINSTELLUNGEN_SCHLUESSEL, laden);

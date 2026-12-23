@@ -23,7 +23,7 @@ export type TagesbogenTexte = {
   tageszeilen?: Record<string, string>;
   /**
    * Beschriftung der Jetzt-Marke nach Yatsı („jetzt“, ST-4). Mit Text steht die Marke nach Yatsı rechts im Nachtbereich
-   * und der Achtstern am Imsak-Punkt entfällt; ohne Text (Gebetszeiten) bleibt es beim Stern am Imsak-Punkt.
+   * und der Achtstern am Imsak-Punkt entfällt; ohne Text bleibt es beim Stern am Imsak-Punkt.
    */
   jetzt?: string;
 };

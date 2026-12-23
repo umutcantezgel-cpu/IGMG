@@ -58,10 +58,13 @@ test('Telefonmenü: Das Suchfeld öffnet dasselbe Fenster; ohne Fenster führt /
 test('Vorschläge beim Tippen: Sure über die Nummer, Pfeiltaste in die Liste, Escape schließt', async ({ page }) => {
   const t = suche.de.suche;
   await page.goto('/kontakt');
-  await page.keyboard.press('Control+k');
   const fenster = page.getByRole('dialog', { name: t.fenster });
   const feld = fenster.getByRole('searchbox', { name: t.feld });
-  await expect(feld).toBeFocused();
+  // Das Tastenkürzel wirkt, sobald die Seite ihr Programm geladen hat; vorher noch einmal drücken
+  await expect(async () => {
+    if (!(await fenster.isVisible())) await page.keyboard.press('Control+k');
+    await expect(feld).toBeFocused({ timeout: 1000 });
+  }).toPass();
   await page.keyboard.type('36');
   const vorschlag = fenster.getByRole('list', { name: t.sofort.liste }).getByRole('link');
   await expect(vorschlag).toHaveCount(1);

@@ -673,7 +673,8 @@ html[data-lernstand] .heute + section {
   border-radius: 4px;
   --fach: rgb(from var(--tag-tinte) r g b / 0.5);
   box-shadow: 0 0.5rem 0 rgb(from var(--tag-tinte) r g b / 0.55);
-  &:has(h3 a:focus-visible) {
+  /* Der Fokusring liegt auf der gespannten Fläche des Links: um die ganze Lade und nur bei der Tastatur */
+  h3 a:focus-visible::after {
     outline: 3px solid var(--color-weiss);
     outline-offset: 3px;
   }
@@ -826,7 +827,7 @@ html[data-lernstand] .heute + section {
   grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
   align-items: center;
   gap: 1.25rem;
-  &:focus-within {
+  h3 a:focus-visible::after {
     outline: 3px solid var(--color-gruen-950);
     outline-offset: 3px;
   }

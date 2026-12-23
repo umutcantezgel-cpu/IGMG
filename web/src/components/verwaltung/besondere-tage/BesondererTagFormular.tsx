@@ -4,6 +4,7 @@ import type { JSONContent } from '@tiptap/core';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -97,6 +98,7 @@ export function BesondererTagFormular({
     if (zustand.fehler || zustand.gespeichert) meldung.current?.focus();
   }, [zustand]);
   const fehlerListe = Object.keys(zustand.feldFehler ?? {});
+  const uebersetzung = useOffen(fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En), zustand);
   const name = (k: string) => {
     const b = k.replace(/(De|Tr|En)$/, '');
     const s = k.slice(b.length);
@@ -197,7 +199,7 @@ export function BesondererTagFormular({
           </>
         }
       />
-      <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En)}>
+      <details className="klapp klapp-gross" {...uebersetzung}>
         <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <div className="mt-4 grid gap-6">
           {SPRACHEN.map((s) => (

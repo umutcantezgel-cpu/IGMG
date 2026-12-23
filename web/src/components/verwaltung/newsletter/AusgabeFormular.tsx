@@ -13,6 +13,7 @@ import { StandKontext, useNebenanOffen } from '@/components/verwaltung/formulars
 import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
 import { useFormstand, type Feldwerte } from '@/components/verwaltung/formularstand/useFormstand';
 import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { RichTextEditor } from '@/components/verwaltung/RichTextEditor';
@@ -86,6 +87,7 @@ export function AusgabeFormular({
     if (zustand.fehler) meldung.current?.focus();
   }, [zustand]);
   const fehlerListe = Object.keys(zustand.feldFehler ?? {});
+  const uebersetzung = useOffen(fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En), zustand);
   const name = (k: string) => {
     const b = k.replace(/(De|Tr|En)$/, '');
     const s = k.slice(b.length);
@@ -124,7 +126,9 @@ export function AusgabeFormular({
         action={absenden}
         onFocus={(e) => {
           blick.beiFokus(e);
-          setStelle(e.target instanceof HTMLElement && e.target.isContentEditable ? 'text' : 'kopf');
+          // Knöpfe (Werkzeugleiste, Sprachwahl der Vorschau) lassen die Vorschau stehen, wo sie ist
+          if (e.target.isContentEditable) setStelle('text');
+          else if (e.target.matches('input[name], textarea[name]')) setStelle('kopf');
         }}
         className="schreibtisch flex flex-col gap-6"
         noValidate
@@ -190,7 +194,7 @@ export function AusgabeFormular({
               titel={t('formular.abschnittUebersetzung')}
               kopfKlasse="min-h-14 font-display text-24"
               className="border-y-2 border-tinte py-1"
-              open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En) || undefined}
+              {...uebersetzung}
             >
               <p className="text-16 text-tinte-2">{t('formular.uebersetzungHinweis')}</p>
               <div className="mt-4 mb-5 grid gap-8">

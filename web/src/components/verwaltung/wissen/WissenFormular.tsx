@@ -4,6 +4,7 @@ import type { JSONContent } from '@tiptap/core';
 import { Save, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
+import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
 import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -65,6 +66,10 @@ export function WissenFormular({
     if (zustand.fehler || zustand.gespeichert) meldung.current?.focus();
   }, [zustand]);
   const fehlerListe = Object.keys(zustand.feldFehler ?? {});
+  const uebersetzung = useOffen(
+    fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En || w.titelTr || w.titelEn),
+    zustand,
+  );
   const stand = zustand.freigabe ?? freigabe;
   const neu = freigabe === null;
   const name = (k: string) => {
@@ -158,10 +163,7 @@ export function WissenFormular({
           </>
         }
       />
-      <details
-        className="klapp klapp-gross"
-        open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En || w.titelTr || w.titelEn)}
-      >
+      <details className="klapp klapp-gross" {...uebersetzung}>
         <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <p className="mt-1 text-16 text-tinte-2">{t('formular.uebersetzungHinweis')}</p>
         <div className="mt-4 grid gap-8">

@@ -53,7 +53,11 @@ const oeffentlichNeu = () => inhaltGeaendert(TAG.medien, TAG.nachrichten, TAG.ve
 
 export async function hochladen(_vorher: MedienZustand, fd: FormData): Promise<MedienZustand> {
   const a = await verlangeRecht('medium.hochladen');
-  const werte = texte(fd);
+  // K-29: Das Formular sagt immer „ja“ oder „nein“, zusätzlich zum Haken. Ein „ja“ genügt, auch die Einwilligung allein ist eins
+  const einwilligung = fd.get('einwilligung') === 'ja';
+  const personen = einwilligung || fd.getAll('personen').includes('ja');
+  // Die Einwilligung kommt nie vorausgefüllt zurück
+  const werte = { ...texte(fd), personen: personen ? 'ja' : '' };
   const p = textFelder.safeParse(werte);
   const datei = fd.get('datei');
   // Große PDF-Datei schon direkt im Speicher (ADR 0020, V-05): Eingangsschlüssel statt Datei
@@ -62,15 +66,9 @@ export async function hochladen(_vorher: MedienZustand, fd: FormData): Promise<M
   if (!direkt && (!(datei instanceof File) || datei.size === 0))
     return { fehler: 'pruefen', feldFehler: { datei: 'dateiFehlt', ...(p.success ? {} : feldFehler(p.error)) }, werte };
   if (!p.success) return { fehler: 'pruefen', feldFehler: feldFehler(p.error), werte };
-  // K-29: Personen erkennbar → Einwilligung der Abgebildeten (bei Kindern der Eltern) bestätigen
-  const personen = fd.get('personen') === 'ja';
-  const einwilligung = fd.get('einwilligung') === 'ja';
-  if (personen && !einwilligung)
-    return {
-      fehler: 'pruefen',
-      feldFehler: { einwilligung: 'einwilligungFehlt' },
-      werte: { ...werte, personen: 'ja', einwilligung: '' },
-    };
+  // Ohne Angabe wird nichts angenommen; sind Personen erkennbar, nur mit Einwilligung der Abgebildeten (bei Kindern der Eltern)
+  if (!personen && !fd.has('personen')) return { fehler: 'personenFehlt', werte };
+  if (personen && !einwilligung) return { fehler: 'pruefen', feldFehler: { einwilligung: 'einwilligungFehlt' }, werte };
   const dateiname = direkt ? String(fd.get('eingangName') ?? '').trim() || 'dokument.pdf' : (datei as File).name;
   let roh: Buffer;
   if (direkt) {
@@ -132,7 +130,7 @@ export async function hochladen(_vorher: MedienZustand, fd: FormData): Promise<M
           aktion: 'medium.hochgeladen',
           zielTyp: 'medium',
           zielId: zeilen[0].id,
-          details: { typ: v.typ, groesse: v.daten.length, personen, einwilligungBestaetigt: personen && einwilligung },
+          details: { typ: v.typ, groesse: v.daten.length, personen, einwilligungBestaetigt: einwilligung },
         },
         tx,
       );

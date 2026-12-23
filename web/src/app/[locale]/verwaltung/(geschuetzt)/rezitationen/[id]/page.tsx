@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, CircleCheck, CircleOff, ExternalLink, Star } fro
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { AktionsKnopf, VereinbarungFormular } from '@/components/verwaltung/rezitationen/FreigabeFormulare';
 import { Freigabeweg } from '@/components/verwaltung/rezitationen/Freigabeweg';
@@ -55,14 +54,6 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
   const suren = r.suren;
   const zaehle = (f: (s: (typeof suren)[number]) => boolean) => suren.filter(f).length;
   const weg = wegstand(r);
-  const formular = (
-    <VereinbarungFormular
-      aktion={vereinbarungSetzen}
-      id={r.id}
-      darfHochladen={darfHochladen}
-      auswahl={auswahl.map((m) => ({ id: m.id, titel: m.dateiname ? `${m.dateiname} – ${m.alt}` : m.alt }))}
-    />
-  );
   const stand = [
     { label: t('stand.audio'), wert: zaehle((s) => s.stufe !== 'leer'), farbe: 'border-gold' },
     { label: t('stand.verse'), wert: zaehle((s) => s.stufe === 'verse' || s.stufe === 'fertig'), farbe: 'border-minze' },
@@ -112,13 +103,13 @@ export default async function RezitationSeite({ params, searchParams }: PageProp
           ) : (
             <p className="font-bold text-fehler">{t('vereinbarung.fehlt')}</p>
           )}
-          {vereinbarung ? (
-            <Klappe titel={t('vereinbarung.andere')} className="border-y border-linie">
-              <div className="pt-1 pb-4">{formular}</div>
-            </Klappe>
-          ) : (
-            formular
-          )}
+          <VereinbarungFormular
+            aktion={vereinbarungSetzen}
+            id={r.id}
+            darfHochladen={darfHochladen}
+            auswahl={auswahl.map((m) => ({ id: m.id, titel: m.dateiname ? `${m.dateiname} – ${m.alt}` : m.alt }))}
+            klappe={vereinbarung ? t('vereinbarung.andere') : undefined}
+          />
           {r.vereinbarung && !r.aktiv ? (
             <div className="flex flex-col gap-1">
               <AktionsKnopf

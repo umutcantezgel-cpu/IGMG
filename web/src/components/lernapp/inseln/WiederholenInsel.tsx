@@ -10,7 +10,7 @@ import { type Profil, profilBereich, type Speicher } from '@/lib/lernapp/lokal/d
 import { ladeVerzeichnis } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
-import { frischAbgeleitet, liesWeiter, meldeStand, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { frischAbgeleitet, liesWeiter, meldeStand, STAND_GEAENDERT, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
 import { baueWiederholung, einheitDerKarte } from '@/lib/lernapp/oberflaeche/wiederholung';
 import type { Paket } from '@/lib/lernapp/paket/typen';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
@@ -51,11 +51,19 @@ type Zustand =
     };
 
 /**
+ * Was nach dem Lesen dasteht: Eine Runde und ihr Ergebnis bleiben immer; scheitert erst das Nachlesen (`null`), bleibt auch der
+ * Leerstand.
+ */
+export const nachDemLesen = (alt: Zustand, neu: Zustand | null): Zustand =>
+  alt.art === 'bereit' ? alt : (neu ?? (alt.art === 'laedt' ? { art: 'fehlt' } : alt));
+
+/**
  * Wiederholen (PLAN §3.1, §4; ADR 0038 Nr. 3): Kartenwahl aus dem lokalen Stand des Kurses (fällige zuerst, dann schwache;
  * `waehleKarten`), Aufgaben dazu aus den Einheitenpaketen (`baueWiederholung`), gespielt mit dem Spieler als Lektion der Art
  * `wiederholung` (XP: 1 je 2 Karten). Ohne Karten steht der ganze Rahmen der Seite (`useRuhe`) und darin, wann wieder etwas
- * dran ist (früheste `faellig` der Karten auf dem Gerät), dazu die nächste Lektion und der Wortschatz – ohne Druck. Zod, Ausgang und Spieler
- * kommen erst, wenn Karten gewählt sind (eigene Chunks).
+ * dran ist (früheste `faellig` der Karten auf dem Gerät), dazu die nächste Lektion und der Wortschatz – ohne Druck. Bis eine
+ * Runde läuft, liest die Insel neu, wenn der Abgleich etwas gebracht hat oder die App wieder in den Vordergrund kommt. Zod,
+ * Ausgang und Spieler kommen erst, wenn Karten gewählt sind (eigene Chunks).
  */
 export function WiederholenInsel({
   ui,
@@ -74,7 +82,7 @@ export function WiederholenInsel({
   texte: WiederholenTexte;
   spielerTexte: SpielerTexte;
   lernpfad: { adresse: string; text: string };
-  /** zweiter Weg, wenn gerade nichts dran ist */
+  /** zweiter Weg, wenn gerade nichts dran ist; nur in Sprachkursen, andere Kurse haben dort keine Wörter */
   wortschatz: { adresse: string; text: string };
   /** „{n} Wiederholungen fällig“ (`heute.faellig`) */
   faelligText: string;
@@ -90,9 +98,12 @@ export function WiederholenInsel({
   // „Zum Lernpfad“ erst, wenn Ereignisse und Ableitung gespeichert sind (sonst ginge ein sofortiger Wechsel verloren)
   const [gesichert, setGesichert] = useState(false);
   const [abschluss, setAbschluss] = useState<AbschlussAnzeige | null>(null);
+  const laeuft = z.art === 'bereit';
 
   useEffect(() => {
+    if (laeuft) return;
     let aktiv = true;
+    let zuletzt = 0;
     async function laden(): Promise<Zustand> {
       const { sp, profil } = await vorhandenesProfil();
       if (!profil) return { art: 'leer', tage: [], weiter: null, ziffern: 'oestlich' };
@@ -124,17 +135,33 @@ export function WiederholenInsel({
         optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
       };
     }
-    void laden()
-      .catch((): Zustand => ({ art: 'fehlt' }))
-      // Spieler und erste Aufgabe in Zeitscheiben zeichnen (Übergang): kein langer Block auf dem Hauptfaden (TBT, KERN 4.0 §9)
-      .then((neu) => aktiv && startTransition(() => setZ(neu)));
+    const lesen = () => {
+      const lauf = ++zuletzt;
+      void laden()
+        .catch(() => null)
+        .then((neu) => {
+          // Überholt: Ein späteres Lesen kennt den neueren Stand
+          if (!aktiv || lauf !== zuletzt) return;
+          // Spieler und erste Aufgabe in Zeitscheiben zeichnen (Übergang): kein langer Block auf dem Hauptfaden (TBT, KERN 4.0 §9)
+          startTransition(() => setZ((alt) => nachDemLesen(alt, neu)));
+        });
+    };
+    // Im Hintergrund ist Zeit vergangen: „heute, 18:30“ kann inzwischen dran sein
+    const sichtbar = () => {
+      if (!document.hidden) lesen();
+    };
+    lesen();
     void beimOeffnen().catch(() => undefined);
+    window.addEventListener(STAND_GEAENDERT, lesen);
+    document.addEventListener('visibilitychange', sichtbar);
     return () => {
       aktiv = false;
+      window.removeEventListener(STAND_GEAENDERT, lesen);
+      document.removeEventListener('visibilitychange', sichtbar);
     };
-  }, [kurs, ui]);
-  useAusgangVorladen(z.art === 'bereit');
-  useRuhe(z.art === 'laedt' ? null : z.art === 'bereit');
+  }, [kurs, laeuft, ui]);
+  useAusgangVorladen(laeuft);
+  useRuhe(z.art === 'laedt' ? null : laeuft);
 
   const fehlt = <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
   if (z.art === 'laedt') return <LadeTafel text={texte.laedt} />;
@@ -165,7 +192,7 @@ export function WiederholenInsel({
               }
             : lernpfad
         }
-        neben={tage.length ? wortschatz : undefined}
+        neben={tage.length && istRichtung(kurs) ? wortschatz : undefined}
         bild={tage.length ? <Rundenkalender tage={tage} ui={ui} ziffern={ziffern} /> : undefined}
       >
         {tage.length ? (

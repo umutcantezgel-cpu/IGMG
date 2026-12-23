@@ -1,8 +1,15 @@
 import { z } from 'zod';
 import type { Mehrsprachig, MehrsprachigRich } from '@/lib/db/schema/typen';
 import { bereinige } from '@/lib/i18n/inhalt';
+import { klartext } from '@/lib/inhalt/tiptap';
 import { THEMEN } from './formulare/newsletter';
 import { richtextFeld } from './richtext';
+
+/**
+ * Ohne ein Wort (nur eine leere Überschrift oder Liste) gilt der Inhalt als leer, wie in `BriefVorschau`: Sonst ginge eine leere
+ * Mail hinaus.
+ */
+const inhaltFeld = richtextFeld.transform((doc) => (klartext(doc) ? doc : null));
 
 /**
  * Newsletter-Ausgabe der Verwaltung (AUFTRAG 3.10, K-B): Betreff und Inhalt (Rich-Text, Tiptap des Bestands) in
@@ -14,9 +21,9 @@ export const ausgabeSchema = z
     betreffDe: z.string('pflicht').trim().min(1, 'pflicht').max(150, 'zuLang'),
     betreffTr: z.string().trim().max(150, 'zuLang').default(''),
     betreffEn: z.string().trim().max(150, 'zuLang').default(''),
-    inhaltDe: richtextFeld,
-    inhaltTr: richtextFeld,
-    inhaltEn: richtextFeld,
+    inhaltDe: inhaltFeld,
+    inhaltTr: inhaltFeld,
+    inhaltEn: inhaltFeld,
     themen: z.array(z.enum(THEMEN, 'ungueltig')).max(THEMEN.length).default([]),
   })
   .superRefine((w, ctx) => {
