@@ -2,7 +2,6 @@ import { ArrowRight, Mail } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import { Achtstern } from '@/components/website/Icons';
-import { Fliese } from '@/components/website/ornament/Fliese';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
@@ -15,11 +14,12 @@ import { cn } from '@/lib/utils';
 import type { OrganisationInhalt } from '@/lib/validierung/seiteninhalte/organisation';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
+import { Handwerk } from './handwerk/Handwerk';
 import { OrgKarte } from './OrgKarte';
 import { OrgKopf } from './OrgKopf';
 import { OrgMeldungen } from './OrgMeldungen';
 import { OrgTermine } from './OrgTermine';
-import { KENNUNG, KUERZEL_ALLE, type Kuerzel, MEHR_LINK, SLUG, STIL, SYMBOL } from './stil';
+import { KENNUNG, KUERZEL_ALLE, type Kuerzel, MEHR_LINK, STIL, SYMBOL } from './stil';
 
 /** Termine und Meldungen je Organisation (Blatt C11: drei Meldungen; vom Programm die nächsten sechs). */
 const ANZAHL = 3;
@@ -59,8 +59,8 @@ function brauchtRueckfall(sprache: Sprache, felder: (Mehrsprachig | null | undef
 }
 
 /**
- * Organisationsseite (Blatt C11, ADR 0055): Die Seite trägt die Farbe der Organisation – der Kopf und das Programm stehen
- * ganz in ihr, Mission und Vision als große Sätze in ihrer Tönung; dazwischen ruhiges Papier. Reihenfolge: Über, Mission und Vision,
+ * Organisationsseite (Blatt C11, ADR 0055): Die Seite trägt Farbe und Handwerk der Organisation (`handwerk/Handwerk.tsx`:
+ * Holztür, Papierschnitt, Kilim, Ebru) – der Kopf und das Programm stehen ganz darin, Mission und Vision als große Sätze in ihrer Tönung; dazwischen ruhiges Papier. Reihenfolge: Über, Mission und Vision,
  * Aktivitäten, Programm mit großen Uhrzeiten, Nachrichten, Kontakt, die übrigen Organisationen.
  * Reine Server-Komponente ohne Interaktion; Farben nur über Tokens, alle Texte aus messages/Seiteninhalt.
  * Marktstart (E-044): Unter Mission und Vision die Zeile „Teil der IGMG“ mit der Seite beim Dachverband (Seiteninhalt
@@ -103,25 +103,19 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
 
       <section aria-labelledby={`${org}-ueber`} className="bg-papier">
         <div className={cn(SPIEGEL, 'py-abschnitt lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
-          <div
-            aria-hidden
-            className="relative aspect-3/2 overflow-hidden rounded-r-lg max-lg:-ml-4 max-lg:md:-ml-8 lg:-ml-[max(2rem,(100vw-80rem)/2)] lg:aspect-auto lg:h-full lg:min-h-112"
-          >
-            <Fliese kennung={SLUG[org]} ton={s.ton} className="absolute inset-0 size-full" />
+          <div className="flex flex-col gap-2">
+            <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
+            <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
+              {t(`${kennung}.aboutTitle`)}
+            </h2>
           </div>
           <div className="flex min-w-0 flex-col gap-6">
-            <div className="flex flex-col gap-2">
-              <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
-              <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
-                {t(`${kennung}.aboutTitle`)}
-              </h2>
-            </div>
             <Text
               feld={inhalt.beschreibung}
               sprache={sprache}
               als="p"
               platzhalter
-              className="max-w-text text-20 leading-einleitung text-pretty md:text-24"
+              className="max-w-text text-24 leading-snug font-medium text-pretty md:text-30"
             />
             {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
             {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
@@ -205,8 +199,11 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
         </section>
       ) : null}
 
-      {/* Programm: der Bruch der Seite, wieder ganz in der Farbe der Organisation */}
+      {/* Programm: der Bruch der Seite, wieder ganz in der Farbe der Organisation; ihr Handwerk läuft als Borte darüber */}
       <section aria-labelledby={`${org}-termine`} className={s.voll}>
+        <div aria-hidden className="relative h-28 border-y-8 border-papier md:h-44 md:border-y-12">
+          <Handwerk org={org} id={`borte-${org}`} wand />
+        </div>
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
           <h2 id={`${org}-termine`} className="text-display-1 font-bold text-balance">
             {t('events.title')}
@@ -329,7 +326,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
               {t('orgs.title')}
             </h2>
           </div>
-          <ul className="grid gap-1.5 sm:grid-cols-2 sm:gap-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-6 md:gap-x-4 lg:grid-cols-4">
             {KUERZEL_ALLE.map((k) => (
               <li key={k}>
                 <OrgKarte

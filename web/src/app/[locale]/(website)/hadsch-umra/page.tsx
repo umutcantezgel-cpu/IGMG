@@ -7,6 +7,7 @@ import { faqOhnePlatzhalter } from '@/components/website/bloecke/oeffentlich';
 import { Quellenzeile } from '@/components/website/dachverband/Quellenzeile';
 import { Abfluege } from '@/components/website/hadsch-umra/Abfluege';
 import { Fragen } from '@/components/website/hadsch-umra/Fragen';
+import { Reise } from '@/components/website/hadsch-umra/Reise';
 import { Unterlagen } from '@/components/website/hadsch-umra/Unterlagen';
 import { Videos } from '@/components/website/hadsch-umra/Videos';
 import { ZielLink } from '@/components/website/hadsch-umra/ZielLink';
@@ -44,7 +45,8 @@ const tag = (datum: string) => new Date(`${datum}T12:00:00Z`);
 
 /**
  * Hadsch & Umra (Plan Marktstart P4, K-03 mit E-045): Pilgerfahrt mit IGMG Reisen ab Wetzlar und Hessen. Die Fragen der
- * Seite sind Schritte mit riesiger Ziffer (ADR 0055), oben als Wegweiser gesammelt; die Abflüge stehen als Tafel in Kobalt.
+ * Seite sind Schritte mit riesiger Ziffer (ADR 0055), oben als Wegweiser gesammelt; davor zieht die Reise von Wetzlar nach
+ * Mekka beim Rollen über eine Seekarte (`Reise`). Die Abflüge stehen als Tafel in Kobalt.
  * Reihenfolge nach dem Grundsatz „Antwort zuerst“: Einleitung, aktuelle Fristen (nach ihrem Tag ausgeblendet), die religiöse Erklärung aus
  * „Islamisches Wissen“ (Entwurf zur Prüfung, nur sichtbar mit `website_wissen_vorschau` oder nach der Freigabe),
  * Programme, Abflüge (vergangene ausgeblendet), Anmeldung mit Ansprechperson der Gemeinde, Unterlagen, Videos erst nach
@@ -147,8 +149,19 @@ export default async function HadschUmraSeite() {
         ) : null}
       </div>
 
+      <Reise
+        abfluege={inhalt.abfluege}
+        heute={heute.datum}
+        sprache={sprache}
+        ziele={{
+          wetzlar: { id: 'hu-anmeldung', titel: t('anmeldung.titel') },
+          frankfurt: { id: 'hu-abfluege', titel: t('abfluege.titel') },
+          ...(thema ? { mekka: { id: 'hu-wissen', titel: t('wissen.titel') } } : {}),
+        }}
+      />
+
       {thema ? (
-        <Schritt id="hu-wissen" nr={nr('hu-wissen')} titel={t('wissen.titel')} className="pt-0">
+        <Schritt id="hu-wissen" nr={nr('hu-wissen')} titel={t('wissen.titel')}>
           <WissenErklaerung slug={WISSEN_SLUG} sprache={sprache} ebene={3} />
         </Schritt>
       ) : null}

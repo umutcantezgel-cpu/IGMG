@@ -1,14 +1,16 @@
 import { Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ErstesSichtbarwerden } from '@/components/website/ErstesSichtbarwerden';
 import { Achtstern } from '@/components/website/Icons';
 import { Text, textMitSprache } from '@/components/website/Text';
-import { Gitter } from '@/components/website/ornament/Gitter';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { ProjekteInhalt } from '@/lib/validierung/seiteninhalte/projekte';
+import { Bogenbau } from './Bogenbau';
 import { brauchtRueckfall, sichtbareMeilensteine } from './hilfen';
+
+/** Bauschritte des Bogens (`Bogenbau`) */
+const BAUSCHRITTE = 6;
 
 /** Jahreszahl aus einer Datumsangabe wie „März 2024“; ohne Jahr leer */
 function jahrAus(datum: string): string {
@@ -16,11 +18,11 @@ function jahrAus(datum: string): string {
 }
 
 /**
- * Projektmeilensteine (ADR 0055, Sprungziel #meilensteine): die Erzählung des Baus auf tiefer Glasur über die ganze Breite.
- * Links haftet der Stand groß („6 von 6 …“), rechts läuft die goldene Linie durch alle Meilensteine; wo ein neues Jahr
- * beginnt, steht es riesig an der Linie, am Ende das Jahr der Fertigstellung (nur bei fertiggestelltem Projekt und gepflegtem
- * Jahr). Die Linie zieht sich beim ersten Sichtbarwerden (B-07/B-08, `ErstesSichtbarwerden`); hinter dem letzten erledigten
- * Meilenstein ist sie gestrichelt. Ohne Einträge entfällt der Abschnitt.
+ * Projektmeilensteine (ADR 0055, Sprungziel #meilensteine): Beim Rollen entsteht ein Bogen, Stein für Stein – jeder Meilenstein
+ * ist ein Bauschritt (`Bogenbau`). Die Bühne haftet, daneben (am Telefon darunter) zieht die goldene Linie durch alle
+ * Meilensteine; wo ein neues Jahr beginnt, steht es riesig, am Ende das Jahr der Fertigstellung (nur bei fertiggestelltem
+ * Projekt und gepflegtem Jahr). Hinter dem letzten erledigten Meilenstein ist die Linie gestrichelt, und vom Bogen bleibt dort
+ * nur der Riss. Ohne Einträge entfällt der Abschnitt.
  * Sind alle erledigt, sagt der Stand „6 von 6“ schon alles – „Abgeschlossen“ steht dann nur für Screenreader (PR-5).
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht: Ein Datum wie „[Datum]“ entfällt, ein Meilenstein ohne Titel ebenso.
  */
@@ -42,43 +44,38 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
   // Ein Jahr steht nur dort, wo es gegenüber dem zuletzt genannten wechselt
   const jahrNeu = jahre.map((j, i) => (j && j !== jahre.slice(0, i).findLast(Boolean) ? j : ''));
   const stationen = liste.length + (ende === null ? 0 : 1);
+  // Jeder Bauschritt hängt an einem Meilenstein; bei mehr oder weniger als sechs verteilen sie sich gleichmäßig
+  const zuordnung = Array.from({ length: BAUSCHRITTE }, (_, i) => Math.round((i * (liste.length - 1)) / (BAUSCHRITTE - 1)));
   return (
-    <section
-      id="meilensteine"
-      aria-labelledby="meilensteine-titel"
-      className="relative isolate scroll-mt-24 overflow-clip bg-gruen-950 text-weiss"
-    >
-      <Gitter
-        art="acht"
-        groesse={220}
-        winkel={67.5}
-        strich={1.5}
-        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-20"
-      />
-      <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-5 self-start lg:sticky lg:top-28">
-          <h2 id="meilensteine-titel" className="text-24 leading-tight font-bold text-balance hyphens-auto md:text-30 md:hyphens-manual">
-            {t('bezeichnungen.meilensteine')}
-          </h2>
-          <p className="font-display text-36 leading-none font-bold text-balance text-gold md:text-display-2">
-            {t('meilenstein.stand', { erledigt: liste.filter((m) => m.erledigt).length, gesamt: liste.length })}
-          </p>
-          {rueckfall ? <p className="text-18 text-gruen-100">{tAllg('nurDeutsch')}</p> : null}
+    <section id="meilensteine" aria-labelledby="meilensteine-titel" className="scroll-mt-24 bg-gruen-950 text-weiss">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-abschnitt md:px-8">
+        <h2 id="meilensteine-titel" className="text-24 leading-tight font-bold text-balance hyphens-auto md:text-30 md:hyphens-manual">
+          {t('bezeichnungen.meilensteine')}
+        </h2>
+        <p className="max-w-[16ch] font-display text-display-1 leading-none font-bold text-balance text-gold">
+          {t('meilenstein.stand', { erledigt: liste.filter((m) => m.erledigt).length, gesamt: liste.length })}
+        </p>
+        <p className="text-18 text-gruen-100">{t('meilenstein.sinnbild')}</p>
+        {rueckfall ? <p className="text-18 text-gruen-100">{tAllg('nurDeutsch')}</p> : null}
+      </div>
+      <div className="bau mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 px-4 md:px-8 lg:grid-cols-2">
+        <div className="bau-buehne sticky top-0 z-10 flex h-[46svh] items-end justify-center self-start bg-gruen-950 max-lg:-mx-4 max-lg:border-b-4 max-lg:border-gold max-md:-mx-4 md:max-lg:-mx-8 lg:h-svh lg:items-center">
+          <Bogenbau zuordnung={zuordnung} erledigt={liste.map((m) => m.erledigt)} className="h-full max-h-200 w-full lg:h-[92svh]" />
         </div>
-        <ErstesSichtbarwerden>
+        <div className="pt-12 pb-abschnitt lg:pt-[28svh] lg:pb-[24svh]">
           <ol>
             {liste.map((m, i) => {
               const datum = daten[i]!;
               const letzte = i === stationen - 1;
               return (
-                <li key={i} className={REIHE} style={{ '--i': i, '--n': stationen } as CSSProperties}>
+                <li key={i} className={cn('bau-schritt', REIHE)} style={{ viewTimelineName: `--bau-${i}` } as CSSProperties}>
                   <Marke
                     stand={m.erledigt ? 'erledigt' : i === zuletzt + 1 ? 'naechster' : 'offen'}
                     nummer={i + 1}
                     linie={letzte ? null : i < zuletzt || (i === zuletzt && ende !== null) ? 'voll' : 'offen'}
                     tief={jahrNeu[i] !== ''}
                   />
-                  <div className={cn('flex min-w-0 flex-col gap-2', letzte ? null : 'pb-10 md:pb-14')}>
+                  <div className={cn('flex min-w-0 flex-col gap-2', letzte ? null : 'min-h-[34svh] pb-10 md:pb-14 lg:min-h-[58svh]')}>
                     {/* Das Jahr steht groß, das ganze Datum darunter in der Zeile */}
                     {jahrNeu[i] ? (
                       <p aria-hidden className="mb-3 zeit text-buehne leading-none! font-bold text-gold">
@@ -89,18 +86,18 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
                       feld={m.titel}
                       sprache={sprache}
                       als="h3"
-                      className="text-30 leading-tight font-bold text-balance md:text-36"
+                      className="text-30 leading-tight font-bold text-balance break-words md:text-display-2"
                       platzhalter
                     />
                     <Text
                       feld={m.beschreibung}
                       sprache={sprache}
                       als="p"
-                      className="max-w-text text-20 text-pretty text-gruen-100"
+                      className="max-w-text text-20 text-pretty text-gruen-100 md:text-24"
                       platzhalter
                     />
                     {datum.text ? (
-                      <p lang={datum.lang} className="zeit text-20 text-gold">
+                      <p lang={datum.lang} className="zeit text-20 font-bold text-gold md:text-24">
                         {datum.text}
                       </p>
                     ) : null}
@@ -122,7 +119,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
             })}
           </ol>
           {ende === null ? null : (
-            <div className={REIHE} style={{ '--i': stationen - 1, '--n': stationen } as CSSProperties}>
+            <div className={REIHE}>
               <Marke stand="ziel" nummer={0} linie={null} tief />
               <p className="flex min-w-0 flex-col gap-3">
                 <span className="zeit text-buehne leading-none! font-bold text-gold">{ende}</span>
@@ -130,7 +127,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
               </p>
             </div>
           )}
-        </ErstesSichtbarwerden>
+        </div>
       </div>
     </section>
   );
@@ -157,7 +154,7 @@ function Marke({
     <div aria-hidden className="flex flex-col items-center">
       <span
         className={cn(
-          'weg-punkt relative flex size-10 shrink-0 items-center justify-center md:size-12',
+          'relative flex size-10 shrink-0 items-center justify-center md:size-12',
           tief && 'mt-1.5 md:mt-6 lg:mt-11',
           offen ? 'rounded-pill border-2 border-dashed border-weiss' : stand === 'ziel' ? 'text-weiss' : 'text-gold',
         )}
@@ -170,7 +167,7 @@ function Marke({
         )}
       </span>
       {linie === null ? null : linie === 'voll' ? (
-        <span className="weg-linie -mb-12 w-1 flex-1 bg-gold" />
+        <span className="bau-linie -mb-12 w-1 flex-1 bg-gold" />
       ) : (
         <span className="-mb-12 w-0 flex-1 border-l-4 border-dashed border-weiss/50" />
       )}

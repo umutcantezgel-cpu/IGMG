@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { ErstesSichtbarwerden } from '@/components/website/ErstesSichtbarwerden';
 import { Achtstern } from '@/components/website/Icons';
+import { Holzfeld } from '@/components/website/ornament/Holzfeld';
 import { Text, textMitSprache } from '@/components/website/Text';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
@@ -44,110 +44,127 @@ function zusammen(titel: string) {
   );
 }
 
-/** Abstand vom Inhaltsrand bis an die Fensterkante: Die Fliesen stehen am Rand der Seite. */
-const RAND = '[--rand:max(2rem,(100vw-80rem)/2)]';
+/** Höhe des Bogens je Station (Anteil der größten): vom kleinen Fenster bis zum Tor */
+const HOEHE = { von: 0.46, bis: 0.86 };
 
 /**
- * „Weg der Gemeinde“ (Muster 17, ADR 0055): ohne Kästen. Links die Jahreszahl so groß wie ein Bild, sie bleibt stehen,
- * solange man die Station liest; daneben Titel und Ort. Die Fliesen wachsen von der rechten Fensterkante herein, von
- * Station zu Station breiter (`--b`): Aus dem Keller wird ein Haus. Die letzte Station hat hier kein Bild – ihre Linie
- * läuft weiter in die Wand darunter (`Zielwand`).
- * Die Linie zieht sich beim ersten Sichtbarwerden durch die Stationen (B-07, `ErstesSichtbarwerden`), jede Marke tritt
- * hervor, wenn die Linie sie erreicht (`--i` + 0,5). Telefon: Jahr über dem Titel, die Linie links, die Fliese darunter am
- * rechten Rand. Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
+ * „Weg der Gemeinde“ (ADR 0055): eine Arkade, an der man beim Rollen entlanggeht – jede Station ein Bogen auf derselben
+ * Bodenlinie, von Station zu Station höher. Die Geschichte „begann im Keller eines Hauses“: Darum liegt die erste Öffnung
+ * unter dem Boden, als kleines erleuchtetes Fenster; am Ende steht das offene Tor (Vorbild: Hofarkaden, revak). Fliesen oder
+ * Foto füllen die Bögen dazwischen. Ohne Rollsteuerung oder mit reduzierter Bewegung stehen die Stationen untereinander
+ * (`haus.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
  * entfallen; Stationen ohne Titel gibt die Seite nicht herein (`stationsTitel`).
  */
 export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprache: Sprache }) {
+  const letzte = eintraege.length - 1;
   return (
-    <ErstesSichtbarwerden als="ol" className={cn('flex flex-col', RAND)}>
-      {eintraege.map((e, i) => {
-        const Icon = SYMBOL[e.symbol];
-        const bild = textMitSprache(e.bildbeschreibung, sprache);
-        const marke = textMitSprache(e.kennzeichnung, sprache, { platzhalter: true });
-        const station = stationsTitel(e, sprache);
-        const titel = teileTitel(station.text, marke.text);
-        const ort = textMitSprache(e.ort, sprache, { platzhalter: true });
-        const ziel = i === eintraege.length - 1;
-        const jahr = /^\d{4}$/.test(marke.text);
-        return (
-          <li
-            key={i}
-            className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 pb-12 md:gap-x-8 md:pb-16 lg:grid-cols-[18rem_3.5rem_minmax(0,1fr)_auto] lg:pb-20 xl:grid-cols-[24rem_3.5rem_minmax(0,1fr)_auto]"
-            style={{ '--i': i, '--n': eintraege.length, '--b': 0.42 + (0.58 * i) / Math.max(1, eintraege.length - 2) } as CSSProperties}
-          >
-            {/* Jahr: haftet neben seiner Station; der Titel nennt es für Hilfstechnik noch einmal */}
-            {marke.text ? (
-              <p
-                aria-hidden={titel.vorne ? true : undefined}
-                lang={marke.lang}
-                className={cn(
-                  'zeit max-lg:col-start-2 lg:sticky lg:top-10 lg:col-start-1 lg:self-start',
-                  jahr ? 'text-buehne leading-none! font-bold' : 'text-30 leading-tight text-balance text-tinte-3 lg:pt-5 xl:text-36',
-                )}
+    <div className="arkade" style={{ '--n': eintraege.length } as CSSProperties}>
+      <div className="arkade-buehne">
+        <span aria-hidden className="arkade-fern bg-gruen-100" />
+        <span aria-hidden className="arkade-boden bg-gruen-950" />
+        <ol className="arkade-weg">
+          {eintraege.map((e, i) => {
+            const Icon = SYMBOL[e.symbol];
+            const marke = textMitSprache(e.kennzeichnung, sprache, { platzhalter: true });
+            const station = stationsTitel(e, sprache);
+            const titel = teileTitel(station.text, marke.text);
+            const ort = textMitSprache(e.ort, sprache, { platzhalter: true });
+            const ziel = i === letzte;
+            const keller = i === 0 && !ziel;
+            const jahr = /^\d{4}$/.test(marke.text);
+            const b = ziel ? 1 : keller ? 0.24 : HOEHE.von + ((HOEHE.bis - HOEHE.von) * (i - 1)) / Math.max(1, letzte - 2);
+            return (
+              <li
+                key={i}
+                data-art={ziel ? 'ziel' : keller ? 'keller' : undefined}
+                className="arkade-joch relative"
+                style={{ '--b': b.toFixed(3) } as CSSProperties}
               >
-                {marke.text}
-              </p>
-            ) : null}
-            {/* Linie und Marke */}
-            <div aria-hidden className="col-start-1 row-span-3 row-start-1 flex flex-col items-center lg:col-start-2 lg:row-span-1">
-              <span
-                className={cn(
-                  'weg-punkt relative flex shrink-0 items-center justify-center',
-                  'size-9 lg:size-14',
-                  ziel ? 'text-koralle lg:mt-6' : cn('text-gruen-700', jahr ? 'mt-2 md:mt-4 lg:mt-8 xl:mt-10' : 'lg:mt-3'),
-                )}
-                style={{ '--i': i + 0.5 } as CSSProperties}
-              >
-                <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
-                <Icon aria-hidden className="relative size-4 stroke-weiss lg:size-6" />
-              </span>
-              <span
-                className={cn(
-                  'weg-linie w-1 flex-1',
-                  ziel ? '-mb-12 bg-koralle md:-mb-16 lg:-mb-20' : '-mb-16 bg-gruen-700 md:-mb-22 lg:-mb-28',
-                )}
-              />
-            </div>
-            <div
-              className={cn(
-                'flex min-w-0 flex-col gap-2 max-lg:col-start-2 lg:col-start-3 lg:row-start-1 lg:pt-5',
-                ziel && 'lg:-col-end-1 lg:pb-10',
-              )}
-            >
-              <h3
-                lang={station.lang}
-                className={cn('font-bold text-balance', ziel ? 'text-display-1' : 'text-30 leading-tight lg:text-36 xl:text-48')}
-              >
-                {titel.vorne ? (
-                  <span className="inline-block h-0 w-0 overflow-hidden align-bottom whitespace-pre">{titel.vorne}</span>
-                ) : null}
-                {ziel ? zusammen(titel.titel) : titel.titel}
-              </h3>
-              {ort.text ? (
-                <p className="inline-flex items-center gap-2 text-18 text-tinte-2 md:text-20">
-                  <MapPin aria-hidden className="size-5 shrink-0" />
-                  <Text feld={e.ort} sprache={sprache} platzhalter />
-                </p>
-              ) : null}
-            </div>
-            {ziel ? null : (
-              <div className="relative mt-6 -mr-4 aspect-3/2 w-[calc(var(--b)*100%+1rem)] overflow-hidden rounded-l-lg max-lg:col-start-2 max-lg:justify-self-end md:-mr-8 md:w-[calc(var(--b)*100%+2rem)] lg:col-start-4 lg:row-start-1 lg:mt-5 lg:mr-[calc(-1*var(--rand))] lg:w-[calc(var(--b)*13rem+var(--rand))] xl:w-[calc(var(--b)*22rem+var(--rand))]">
-                {e.bild ? (
-                  <Bild
-                    src={e.bild}
-                    alt={ohneFotoVermerk(bild.text)}
-                    fill
-                    sizes="(min-width: 1024px) 40vw, 100vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <Bildflaeche beschriftung={e.bildbeschreibung.de} ton="gruen" className="absolute inset-0 size-full" />
-                )}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ErstesSichtbarwerden>
+                <div className="arkade-text flex min-w-0 flex-col gap-2 md:gap-3">
+                  {/* Das Jahr steht groß im Boden unter der Station; der Titel nennt es für Hilfstechnik noch einmal */}
+                  {marke.text ? (
+                    <p
+                      aria-hidden={titel.vorne ? true : undefined}
+                      lang={marke.lang}
+                      className={cn('arkade-marke zeit leading-none! font-bold', jahr ? 'text-buehne' : 'text-36 md:text-48')}
+                    >
+                      {marke.text}
+                    </p>
+                  ) : null}
+                  <h3
+                    lang={station.lang}
+                    className={cn('font-bold text-balance', ziel ? 'text-display-1' : 'text-30 leading-tight md:text-36')}
+                  >
+                    {titel.vorne ? (
+                      <span className="inline-block h-0 w-0 overflow-hidden align-bottom whitespace-pre">{titel.vorne}</span>
+                    ) : null}
+                    {ziel ? zusammen(titel.titel) : titel.titel}
+                  </h3>
+                  {ort.text ? (
+                    <p className="inline-flex items-center gap-2 text-18 text-tinte-2 md:text-20">
+                      <MapPin aria-hidden className="size-5 shrink-0" />
+                      <Text feld={e.ort} sprache={sprache} platzhalter />
+                    </p>
+                  ) : null}
+                </div>
+                <div className="arkade-platz relative shrink-0">
+                  <div className="arkade-bogen relative bg-gruen-950 tor-kiel">
+                    {keller ? (
+                      <Kellerfenster />
+                    ) : ziel ? (
+                      <OffenesTor />
+                    ) : e.bild ? (
+                      <Bild
+                        src={e.bild}
+                        alt={ohneFotoVermerk(textMitSprache(e.bildbeschreibung, sprache).text)}
+                        fill
+                        sizes="(min-width: 1024px) 24rem, 60vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <Bildflaeche beschriftung={e.bildbeschreibung.de} ton="gruen" className="absolute inset-0 size-full" />
+                    )}
+                  </div>
+                  {/* Licht fällt über die Schwelle */}
+                  {ziel ? <span aria-hidden className="arkade-schein bg-lampe" /> : null}
+                </div>
+                {/* Stern auf der Bodenlinie, am Fuß der Station */}
+                <span
+                  aria-hidden
+                  className={cn('arkade-stern flex size-12 items-center justify-center md:size-16', ziel ? 'text-koralle' : 'text-gold')}
+                >
+                  <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
+                  <Icon className={cn('relative size-5 md:size-7', ziel ? 'stroke-weiss' : 'stroke-tinte')} />
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+/** Kellerfenster: warmes Licht hinter einem Gitter aus Stäben */
+function Kellerfenster() {
+  return (
+    <span aria-hidden className="absolute inset-0 block bg-lampe">
+      <svg viewBox="0 0 100 160" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <path d="M25 0V160M50 0V160M75 0V160M0 52H100M0 104H100" fill="none" strokeWidth="5" className="stroke-gruen-950" />
+      </svg>
+    </span>
+  );
+}
+
+/** Offenes Tor: zwei aufgeschlagene Holzflügel, dahinter Licht */
+function OffenesTor() {
+  return (
+    <span aria-hidden className="absolute inset-0 block bg-lampe">
+      {(['links', 'rechts'] as const).map((seite) => (
+        <span key={seite} data-seite={seite} className="arkade-fluegel absolute inset-y-0 block w-1/2 bg-gruen-950">
+          <Holzfeld id={`arkade-${seite}`} groesse={190} className="size-full" />
+        </span>
+      ))}
+    </span>
   );
 }

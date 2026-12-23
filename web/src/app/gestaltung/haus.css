@@ -1,1 +1,778 @@
 /* Gestaltung „haus“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Vier Tore der Organisationen: Kielbogen (osmanische Tür), Fächerbogen (seldschukisches Portal), Stufennische (Gebetsteppich)
+ * und Rundbogen. Der Bogen behält seine Form, nur die Seiten werden länger (`slice` auf einer sehr hohen Zeichenfläche).
+ */
+@utility tor-kiel {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='xMidYMin slice'%3E%3Cpath d='M0 1000V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v954z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+@utility tor-faecher {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='xMidYMin slice'%3E%3Cpath d='M0 1000V56A11 11 0 0 1 4 39A11 11 0 0 1 13 23A11 11 0 0 1 28 11.500A11 11 0 0 1 43 5Q48 4 50 0Q52 4 57 5A11 11 0 0 1 72 11.500A11 11 0 0 1 87 23A11 11 0 0 1 96 39A11 11 0 0 1 100 56V1000z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+@utility tor-stufen {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='xMidYMin slice'%3E%3Cpath d='M0 1000V42H8V34H16V26H24V18H32V10H41V0H59V10H68V18H76V26H84V34H92V42H100V1000z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+@utility tor-rund {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='xMidYMin slice'%3E%3Cpath d='M0 1000V50A50 50 0 0 1 100 50V1000z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+
+/* Türflügel im eigenen Tor: links und rechts der Mitte, dazwischen Licht */
+.handwerk-fluegel[data-seite='links'] {
+  left: 0;
+  transform-origin: left;
+}
+.handwerk-fluegel[data-seite='rechts'] {
+  right: 0;
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Nur im Kopf einer Organisation: Die Tür öffnet einen Spalt, das Papier legt sich Bogen für Bogen, der Teppich rollt
+     herab, das Wasser dreht sich – jedes Handwerk bewegt sich, wie es gemacht wird. */
+  .tor-offen .handwerk-fluegel {
+    animation: haus-fluegel var(--dauer-moment) var(--ease-eintritt) 200ms both;
+  }
+  .tor-offen .handwerk-bogen {
+    animation: haus-bogen var(--dauer-moment) var(--ease-eintritt) calc(var(--tiefe) * 160ms) both;
+  }
+  .tor-offen .handwerk-gewebe {
+    animation: haus-weben var(--dauer-moment) var(--ease-eintritt) both;
+  }
+  .tor-offen .handwerk-wasser {
+    animation: haus-wasser var(--dauer-moment) var(--ease-eintritt) both;
+  }
+}
+@keyframes haus-fluegel {
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@keyframes haus-bogen {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+@keyframes haus-weben {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes haus-wasser {
+  from {
+    opacity: 0.4;
+    transform: scale(1.7) rotate(24deg);
+  }
+}
+
+/*
+ * Bogenbau (Projekte): Jeder Meilenstein der Liste gibt seinen Rollweg als Zeitleiste `--bau-<Nr.>` weiter, jedes Teil des
+ * Bogens hängt an seinem (`--zeit`), gestaffelt über `--k`. Ohne Rollsteuerung, bei reduzierter Bewegung und im Druck steht
+ * der fertige Bogen mit offener Tür.
+ */
+.bau-fluegel {
+  transform-box: fill-box;
+  transform: scaleX(0.16);
+}
+.bau-fluegel[data-seite='links'] {
+  transform-origin: left;
+}
+.bau-fluegel[data-seite='rechts'] {
+  transform-origin: right;
+}
+.bau-riss {
+  stroke-dasharray: 1 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (timeline-scope: --a)) {
+    .bau {
+      timeline-scope: --bau-0, --bau-1, --bau-2, --bau-3, --bau-4, --bau-5, --bau-6, --bau-7, --bau-8, --bau-9, --bau-10, --bau-11;
+    }
+    .bau-schritt {
+      view-timeline-axis: block;
+      view-timeline-inset: 0px;
+    }
+    .bau :is(.bau-riss, .bau-stein, .bau-raster, .bau-waechst, .bau-tuer, .bau-licht, .bau-fluegel, .bau-schein) {
+      /* Einzeln statt als Kurzform: Ohne Namen verliert die Kurzform beim Bau das „both“ */
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: var(--zeit);
+      animation-range: cover calc(12% + var(--k) * 34%) cover calc(24% + var(--k) * 34%);
+    }
+    .bau .bau-riss {
+      animation-name: haus-riss;
+    }
+    .bau .bau-stein {
+      animation-name: haus-stein;
+    }
+    .bau :is(.bau-raster, .bau-tuer) {
+      animation-name: einblenden;
+    }
+    .bau .bau-waechst {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation-name: haus-waechst;
+      animation-range: cover 12% cover 46%;
+    }
+    .bau .bau-licht {
+      animation-name: einblenden;
+      animation-range: cover 10% cover 16%;
+    }
+    .bau .bau-fluegel {
+      animation-name: haus-tuer;
+      animation-range: cover 14% cover 36%;
+    }
+    .bau .bau-schein {
+      transform-box: fill-box;
+      transform-origin: top;
+      animation-name: haus-schein;
+      animation-range: cover 20% cover 40%;
+    }
+    .bau .bau-linie {
+      transform-origin: top;
+      animation: haus-linie 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 0%;
+    }
+  }
+}
+@keyframes haus-riss {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes haus-stein {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes haus-waechst {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes haus-linie {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes haus-tuer {
+  from {
+    transform: scaleX(1);
+  }
+}
+@keyframes haus-schein {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+@media print {
+  .bau-buehne {
+    position: static;
+  }
+}
+
+/*
+ * Reise (Hadsch & Umra): Grundform ist die ganze Karte mit den Stationen darunter. Mit Rollsteuerung haftet die Bühne, und die
+ * vergrößerte Karte zieht so unter einem festen Punkt (`--zx`, `--zy`) hindurch, dass dort immer die Reise steht.
+ * `--x0 … --y3` = Lage der vier Stationen auf der Karte (0 … 1).
+ */
+.reise-buehne {
+  position: relative;
+  height: min(100svh, 78vw);
+  @media (width < 48rem) {
+    height: 118vw;
+  }
+}
+.reise-karte {
+  --karte: 100vw;
+  position: absolute;
+  top: -8vw;
+  left: 0;
+  width: var(--karte);
+  aspect-ratio: 1571 / 1357;
+  @media (width < 48rem) {
+    --karte: 178vw;
+    left: -52vw;
+    top: -34vw;
+  }
+}
+.reise-meer {
+  font-size: 24px;
+}
+.reise-ort {
+  scale: 1.7;
+}
+.reise-ort text {
+  font-size: 15px;
+}
+.reise-hier {
+  display: none;
+}
+.reise-stationen {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.reise-station > * {
+  height: 100%;
+  max-width: none;
+}
+.reise-strecke {
+  stroke-dasharray: 1 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .reise {
+      view-timeline: --reise block 0px;
+      --zx: 68vw;
+      --zy: 46svh;
+      @media (width < 64rem) {
+        --zx: 46vw;
+        --zy: 24svh;
+      }
+    }
+    .reise-buehne {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    .reise-karte {
+      --karte: 347svh;
+      --hoch: 300svh;
+      top: 0;
+      left: 0;
+      animation: haus-reise linear both;
+      animation-timeline: --reise;
+      animation-range: contain 0% contain 100%;
+    }
+    .reise-meer {
+      font-size: 17px;
+    }
+    .reise-ort {
+      scale: 1;
+    }
+    .reise-hier {
+      display: block;
+      left: var(--zx);
+      top: var(--zy);
+    }
+    .reise-text {
+      margin-top: -100svh;
+    }
+    .reise-stationen {
+      display: block;
+      padding: 0;
+    }
+    .reise-station {
+      display: flex;
+      height: 130svh;
+      align-items: center;
+      @media (width < 64rem) {
+        align-items: end;
+        padding-bottom: 32svh;
+      }
+    }
+    .reise-station > * {
+      height: auto;
+      max-width: 30rem;
+    }
+    .reise-strecke {
+      animation: haus-strecke ease-in-out both;
+      animation-timeline: --reise;
+      animation-range: contain 10% contain 28%;
+    }
+    .reise-strecke[data-teil='2'] {
+      animation-range: contain 40% contain 59%;
+    }
+    .reise-strecke[data-teil='3'] {
+      animation-range: contain 72% contain 90%;
+    }
+  }
+}
+@keyframes haus-strecke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes haus-reise {
+  0%,
+  10% {
+    translate: calc(var(--zx) - var(--x0) * var(--karte)) calc(var(--zy) - var(--y0) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  28%,
+  40% {
+    translate: calc(var(--zx) - var(--x1) * var(--karte)) calc(var(--zy) - var(--y1) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  59%,
+  72% {
+    translate: calc(var(--zx) - var(--x2) * var(--karte)) calc(var(--zy) - var(--y2) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  90%,
+  100% {
+    translate: calc(var(--zx) - var(--x3) * var(--karte)) calc(var(--zy) - var(--y3) * var(--hoch));
+  }
+}
+
+/*
+ * Arkade (Über uns): Grundform sind Stationen untereinander, jede mit ihrem Bogen auf einer eigenen Bodenlinie. Mit
+ * Rollsteuerung haftet die Bühne, und die Arkade zieht waagerecht vorbei – so schnell, wie man rollt. `--b` = Bogenhöhe.
+ */
+.arkade {
+  --hoch: 34rem;
+  --boden: 0px;
+  @media (width < 48rem) {
+    --hoch: 22rem;
+  }
+}
+.arkade-boden,
+.arkade-fern {
+  display: none;
+}
+.arkade-marke {
+  color: var(--color-gruen-800);
+}
+.arkade-weg {
+  display: flex;
+  flex-direction: column;
+}
+.arkade-joch {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 4rem max(1rem, calc((100vw - 76rem) / 2)) 0;
+  border-bottom: 0.5rem solid var(--color-gruen-950);
+  @media (width < 48rem) {
+    flex-direction: column;
+  }
+}
+.arkade-text {
+  padding-bottom: 3rem;
+  @media (width < 48rem) {
+    align-self: stretch;
+    padding-bottom: 0;
+  }
+}
+.arkade-bogen {
+  height: calc(var(--b) * var(--hoch));
+  width: calc(var(--b) * var(--hoch) * 0.68);
+}
+.arkade-stern,
+.arkade-schein {
+  display: none;
+}
+.arkade-fluegel[data-seite='links'] {
+  left: 0;
+  transform-origin: left;
+  transform: scaleX(0.22);
+}
+.arkade-fluegel[data-seite='rechts'] {
+  right: 0;
+  transform-origin: right;
+  transform: scaleX(0.22);
+}
+@media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .arkade {
+      --hoch: 66svh;
+      --boden: 27svh;
+      --joch: clamp(42rem, 54vw, 64rem);
+      height: calc(100svh + (var(--n) - 1) * var(--joch));
+      /* Ohne Angabe zählt der Rollabstand der Telefonleiste mit, und der Weg endet vor dem Ziel */
+      view-timeline: --arkade block 0px;
+      @media (width < 48rem) {
+        --hoch: 42svh;
+        --boden: 30svh;
+        --joch: 88vw;
+      }
+    }
+    .arkade-buehne {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    .arkade-boden {
+      position: absolute;
+      inset: auto 0 0;
+      display: block;
+      height: var(--boden);
+      border-top: 0.375rem solid var(--color-gold);
+    }
+    /* Ferne Bogenreihe: zieht langsamer vorbei als die Stationen */
+    .arkade-fern {
+      position: absolute;
+      bottom: var(--boden);
+      left: 0;
+      display: block;
+      width: 190vw;
+      height: 58svh;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 560' width='260' height='560'%3E%3Cpath fill-rule='evenodd' d='M0 0H260V560H232V244C232 176 184 130 130 88C76 130 28 176 28 244V560H0zM0 14V20H260V14z'/%3E%3C/svg%3E")
+        repeat-x left bottom / auto 100%;
+      opacity: 0.55;
+      animation: haus-fern linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    .arkade-weg {
+      position: relative;
+      flex-direction: row;
+      width: max-content;
+      animation: haus-arkade linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    .arkade-joch {
+      flex: none;
+      width: var(--joch);
+      height: 100svh;
+      justify-content: flex-start;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      padding: 0 0 calc(var(--boden) - 0.375rem) max(1rem, 4vw);
+      border: 0;
+      @media (width < 48rem) {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+      }
+    }
+    .arkade-joch[data-art='ziel'] {
+      width: 100vw;
+      justify-content: center;
+      @media (width < 48rem) {
+        align-items: center;
+        justify-content: flex-end;
+        padding-inline: 1rem;
+      }
+    }
+    .arkade-text {
+      max-width: 54%;
+      padding-bottom: 4.5rem;
+      @media (width < 48rem) {
+        max-width: 92%;
+        padding-bottom: 0.5rem;
+      }
+    }
+    .arkade-joch[data-art='keller'] .arkade-text {
+      padding-bottom: 4.5rem;
+    }
+    /* Das Jahr liegt im Boden, darunter die Leiste des Telefons */
+    .arkade-marke {
+      position: absolute;
+      top: calc(100svh - var(--boden) + 3.5rem);
+      color: var(--color-gold);
+    }
+    .arkade-joch[data-art='ziel'] .arkade-text {
+      max-width: 44rem;
+      flex: 0 1 44rem;
+      @media (width < 48rem) {
+        flex: none;
+        align-self: flex-start;
+      }
+    }
+    /* Die erste Öffnung liegt im Keller, unter der Bodenlinie */
+    .arkade-joch[data-art='keller'] .arkade-platz {
+      margin-bottom: calc(-1 * var(--b) * var(--hoch) - 3.5svh);
+      @media (width < 48rem) {
+        --b: 0.3 !important;
+        margin-left: 58%;
+      }
+    }
+    .arkade-stern {
+      position: absolute;
+      left: max(1rem, 4vw);
+      bottom: var(--boden);
+      display: flex;
+      translate: 0 50%;
+    }
+    .arkade-schein {
+      position: absolute;
+      top: calc(100% - 1px);
+      left: -40%;
+      display: block;
+      width: 180%;
+      height: var(--boden);
+      clip-path: polygon(22.2% 0, 77.8% 0, 100% 100%, 0 100%);
+      transform-origin: top;
+      animation: haus-schein linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 88% contain 100%;
+    }
+    .arkade-fluegel {
+      animation: haus-tuer linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 82% contain 100%;
+    }
+  }
+}
+@keyframes haus-fern {
+  to {
+    translate: -60vw 0;
+  }
+}
+@keyframes haus-arkade {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc((1 - var(--n)) * var(--joch)) 0;
+  }
+}
+
+/*
+ * Eintrittskarte (Termin): An der Naht sind beide Teile rund ausgestanzt und gelocht. Der Abriss hängt schon ein wenig schief,
+ * als hätte jemand angefangen, ihn abzureißen. Telefon: Die Naht liegt waagerecht.
+ */
+.karte-haupt,
+.karte-abriss {
+  --loch: 1.25rem;
+  --a: 0% 100%;
+  --z: 100% 100%;
+  mask: radial-gradient(circle var(--loch) at var(--a), #0000 97%, #000), radial-gradient(circle var(--loch) at var(--z), #0000 97%, #000);
+  mask-composite: intersect;
+  background-repeat: no-repeat;
+}
+.karte-haupt {
+  background-image: repeating-linear-gradient(to right, var(--color-tinte) 0 0.5rem, #0000 0.5rem 1.125rem);
+  background-position: 50% 100%;
+  background-size: calc(100% - 4rem) 3px;
+}
+.karte-abriss {
+  --a: 0% 0%;
+  --z: 100% 0%;
+}
+@media (width >= 64rem) {
+  .karte-haupt,
+  .karte-abriss {
+    --loch: 1.75rem;
+  }
+  .karte-haupt {
+    --a: 100% 0%;
+    --z: 100% 100%;
+    background-image: repeating-linear-gradient(to bottom, var(--color-tinte) 0 0.5rem, #0000 0.5rem 1.125rem);
+    background-position: 100% 50%;
+    background-size: 3px calc(100% - 5rem);
+  }
+  .karte-abriss {
+    --a: 0% 0%;
+    --z: 0% 100%;
+    transform-origin: 0 0;
+    rotate: 1.6deg;
+  }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .karte-abriss {
+    animation: haus-abriss var(--dauer-moment) var(--ease-eintritt) 300ms backwards;
+  }
+}
+@keyframes haus-abriss {
+  from {
+    rotate: 0deg;
+  }
+}
+
+/*
+ * Spendenstein: Kalkstein aus Papier und Gold gemischt, links hell, rechts im Schatten. Grundform: Mulde gefüllt, Muster und
+ * Rinnen golden. Mit Rollsteuerung fallen die Gaben hinein, und das Gold läuft durch Stein und Boden.
+ */
+.stein {
+  --kalk: color-mix(in oklab, var(--color-papier) 82%, var(--color-gold));
+}
+.stein-seite {
+  fill: var(--kalk);
+}
+.stein-seite[data-seite='0'] {
+  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
+}
+.stein-seite[data-seite='2'] {
+  fill: color-mix(in oklab, var(--kalk) 80%, var(--color-gold-tief));
+}
+.stein-kante {
+  fill: var(--color-weiss);
+}
+.stein-tief {
+  fill: color-mix(in oklab, var(--kalk) 84%, var(--color-gold-tief));
+}
+.stein-rille {
+  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+}
+.stein-gabe {
+  display: none;
+}
+.stein-rinne::before,
+.stein-ziel::before,
+.stein-ziel::after {
+  position: absolute;
+  background: var(--color-gold);
+  content: '';
+}
+/* Mitte der rechten Spalte (5 von 12 Teilen, Spaltenabstand 4 rem) bis zur Oberkante der Rinne */
+.stein-lauf {
+  position: absolute;
+  top: 0;
+  right: calc(2rem + (100% - 8rem) * 5 / 24 - 0.1875rem);
+  bottom: calc(var(--spacing-abschnitt) + 7.8rem);
+  width: 0.375rem;
+  transform-origin: top;
+}
+/* Telefon: eine Rinne senkrecht mit vier Sternen; breit: waagerecht vom Fuß des Steins, vier Arme hinab */
+.stein-rinne::before {
+  inset-block: 0.5rem 1.25rem;
+  inset-inline-start: 0.6875rem;
+  width: 0.375rem;
+  transform-origin: top;
+}
+.stein-ziel::after {
+  top: 0.35em;
+  left: -2.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  clip-path: polygon(
+    50% 0,
+    63% 19%,
+    85% 15%,
+    81% 37%,
+    100% 50%,
+    81% 63%,
+    85% 85%,
+    63% 81%,
+    50% 100%,
+    37% 81%,
+    15% 85%,
+    19% 63%,
+    0 50%,
+    19% 37%,
+    15% 15%,
+    37% 19%
+  );
+}
+@media (width >= 64rem) {
+  .stein-rinne::before {
+    inset: 0 calc((100% - 4rem) * 5 / 24 - 0.1875rem) auto 0;
+    width: auto;
+    height: 0.375rem;
+    transform-origin: right;
+  }
+  .stein-ziel::before {
+    top: -5rem;
+    left: 0.6875rem;
+    width: 0.375rem;
+    height: 3.5rem;
+    transform-origin: top;
+  }
+  .stein-ziel::after {
+    top: -2.25rem;
+    left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .stein {
+      timeline-scope: --stein, --rinne;
+    }
+    .stein-bild {
+      view-timeline: --stein block 0px;
+    }
+    .stein-rinne {
+      view-timeline: --rinne block 0px;
+    }
+    .stein-gabe {
+      display: block;
+      animation: haus-gabe linear both;
+      animation-timeline: --stein;
+      animation-range: cover calc(22% + var(--i) * 7%) cover calc(36% + var(--i) * 7%);
+    }
+    .stein-licht {
+      animation: haus-auf linear both;
+      animation-timeline: --stein;
+      animation-range: cover 34% cover 48%;
+    }
+    .stein-gold {
+      animation: haus-fuellt linear both;
+      animation-timeline: --stein;
+      animation-range: cover 38% cover 60%;
+    }
+    .stein-lauf {
+      animation: haus-linie linear both;
+      animation-timeline: view();
+      animation-range: cover 22% cover 46%;
+    }
+    .stein-rinne::before,
+    .stein-ziel::before {
+      animation: haus-linie linear both;
+      animation-timeline: --rinne;
+      animation-range: entry 60% cover 40%;
+    }
+    .stein-ziel::after {
+      animation: haus-stern linear both;
+      animation-timeline: --rinne;
+      animation-range: cover calc(24% + var(--i) * 5%) cover calc(32% + var(--i) * 5%);
+    }
+    @media (width >= 64rem) {
+      .stein-rinne::before {
+        animation-name: haus-strom;
+        animation-range: cover 14% cover 26%;
+      }
+      .stein-ziel::before {
+        animation-range: cover 24% cover 33%;
+      }
+      .stein-ziel::after {
+        animation-range: cover 31% cover 38%;
+      }
+    }
+  }
+}
+@keyframes haus-gabe {
+  from {
+    opacity: 0;
+    translate: 0 -16rem;
+  }
+  20%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+@keyframes haus-auf {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes haus-fuellt {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes haus-stern {
+  from {
+    transform: scale(0) rotate(-45deg);
+  }
+}
+@keyframes haus-strom {
+  from {
+    transform: scaleX(0);
+  }
+}

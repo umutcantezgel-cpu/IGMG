@@ -1,15 +1,17 @@
-import { Gitter } from '@/components/website/ornament/Gitter';
+import { ArrowRight } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/link';
 import { cn } from '@/lib/utils';
 import { Bild } from '../Bild';
-import { FamilieDerVier } from './FamilieDerVier';
-import { type Kuerzel, STIL } from './stil';
+import { Handwerk, TORFORM } from './handwerk/Handwerk';
+import { KENNUNG, KUERZEL_ALLE, type Kuerzel, SLUG, STIL } from './stil';
 
 /**
- * Kopf einer Organisationsseite (ADR 0055): die ganze Fläche in der Farbe der Organisation, weiße Schrift, der Name
- * riesig, daneben der Achtstern „Familie der vier“ mit dem eigenen Segment in Gold. Eigener Kopf statt `PageHeader`: Dort
- * ist der Untertitel auf farbiger Fläche fest dunkel (`text-tinte-2`).
+ * Kopf einer Organisationsseite (ADR 0055): vier Tore in einer Reihe, jedes mit eigener Bogenform und eigenem Handwerk. Das
+ * eigene steht weit offen, die drei anderen sind schmal und führen hinüber – beim Wechsel öffnet sich das nächste. Links
+ * der Name riesig auf der vollen Farbe der Organisation. Vorbild: Hofarkaden, deren Tore jede Werkstatt anders schmückte.
  */
-export function OrgKopf({
+export async function OrgKopf({
   org,
   kennung,
   titel,
@@ -23,30 +25,75 @@ export function OrgKopf({
   logoAlt: string;
 }) {
   const s = STIL[org];
+  const [t, tm] = await Promise.all([getTranslations('organisation'), getTranslations('muster')]);
   return (
     <section className={cn('relative isolate overflow-clip', s.voll)}>
-      <Gitter
-        art="acht"
-        groesse={180}
-        winkel={67.5}
-        strich={1.5}
-        className="absolute inset-0 -z-10 size-full platte-auslauf text-weiss opacity-20"
-      />
-      <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-6 px-4 py-12 md:px-8 md:py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="flex min-w-0 flex-col items-start gap-5">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 pt-12 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
+        <div className="flex min-w-0 flex-col items-start gap-5 lg:justify-center lg:pb-16">
           <p className="flex items-center gap-4 font-display text-30 leading-none font-bold">
             <span className="rounded-md bg-weiss p-2">
               <Bild src={s.logo} alt={logoAlt} width={56} height={56} className="size-14" preload />
             </span>
             {kennung}
           </p>
-          <h1 className="text-[clamp(2.75rem,1.5rem+5.6vw,7rem)] leading-none font-bold text-balance break-words">{titel}</h1>
+          <h1 className="text-[clamp(2.75rem,1.5rem+5.2vw,6.5rem)] leading-none font-bold text-balance break-words">{titel}</h1>
           <p className="max-w-text text-24 leading-snug font-medium text-pretty md:text-30">{untertitel}</p>
+          {/* Legende zum Tor: Name des Handwerks in der Heimatsprache, ein Satz dazu, Weg zu allen Mustern */}
+          <div className="mt-4 flex max-w-text flex-col gap-1 border-l-4 border-gold pl-5 text-18 md:mt-8">
+            <p className="font-bold">
+              <span lang="tr">{t(`handwerk.${org}.name`)}</span>, {t(`handwerk.${org}.art`)}
+            </p>
+            <p className="leading-normal text-pretty">{t(`handwerk.${org}.text`)}</p>
+            <Link
+              href="/muster"
+              className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-weiss underline decoration-2 underline-offset-6 outline-weiss hover:text-weiss hover:decoration-4"
+            >
+              {tm('titel')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
         </div>
-        <div className="flex justify-center lg:justify-end">
-          <FamilieDerVier org={org} />
-        </div>
+        <nav aria-label={t('orgs.title')} className="tore flex h-80 items-end gap-2 md:h-120 md:gap-3 lg:h-168">
+          {KUERZEL_ALLE.map((k) =>
+            k === org ? (
+              <span
+                key={k}
+                aria-hidden
+                style={{ viewTransitionName: `tor-${k}` }}
+                className={cn('tor-offen relative block h-full min-w-0 flex-1', TORFORM[k])}
+              >
+                <Handwerk org={k} id={`kopf-${k}`} sofort />
+              </span>
+            ) : (
+              <Link
+                key={k}
+                href={{ pathname: '/organisationen/[organisation]', params: { organisation: SLUG[k] } }}
+                aria-label={`${KENNUNG[k]}: ${t(`${KENNUNG[k]}.title`)}`}
+                style={{ viewTransitionName: `tor-${k}` }}
+                className="group relative block h-3/5 w-12 shrink-0 font-display text-weiss no-underline outline-weiss hover:text-weiss focus-visible:-outline-offset-4 md:w-20 lg:w-22"
+              >
+                <span
+                  className={cn(
+                    'absolute inset-0 block motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:-translate-y-6',
+                    TORFORM[k],
+                  )}
+                >
+                  <Handwerk org={k} id={`kopf-${k}`} sofort />
+                </span>
+                <span
+                  className={cn(
+                    'absolute inset-x-0 bottom-0 flex min-h-12 items-center justify-center text-18 leading-none font-bold md:min-h-16 md:text-24',
+                    STIL[k].voll,
+                  )}
+                >
+                  {KENNUNG[k]}
+                </span>
+              </Link>
+            ),
+          )}
+        </nav>
       </div>
+      <span aria-hidden className="block h-3 bg-papier md:h-4" />
     </section>
   );
 }

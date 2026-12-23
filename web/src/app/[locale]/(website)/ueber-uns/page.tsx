@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Über uns (ADR 0055, Muster 8 und 17): Leitsatz in der Federschrift, darunter die Geschichte in zwei Spalten; dann der
- * „Weg der Gemeinde“ als große Zeitleiste – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die
+ * „Weg der Gemeinde“ als Arkade vom Kellerfenster zum Tor – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die
  * ganze Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Danach die Werte auf Kobalt und der Aufruf.
  * Redaktionelle Texte kommen aus dem Seiteninhalt „ueber-uns“, feste Überschriften und Schaltflächen aus messages. Der
  * Leitsatz ist der erste Satz aus „Gebet, Gemeinschaft, Einheit“ (`ersterSatz`); dort steht der Rest des Absatzes.
@@ -96,13 +96,13 @@ export default async function UeberUnsSeite() {
         </div>
       </section>
 
-      {/* Weg der Gemeinde (B-07) */}
+      {/* Weg der Gemeinde: Arkade, die beim Rollen vorbeizieht */}
       {zeitleiste.length > 0 ? (
-        <section aria-labelledby="ueber-reise" className="overflow-clip bg-licht-hauch">
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-14 px-4 pt-[clamp(5rem,10vw,9rem)] md:gap-24 md:px-8">
+        <section aria-labelledby="ueber-reise" className="bg-licht-hauch">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 pt-[clamp(5rem,10vw,9rem)] md:px-8">
             <Abschnittskopf id="ueber-reise" titel={t('reiseTitel')} text={t('reiseUntertitel')} laut="laut" />
-            <Zeitleiste eintraege={zeitleiste} sprache={sprache} />
           </div>
+          <Zeitleiste eintraege={zeitleiste} sprache={sprache} />
         </section>
       ) : null}
 
