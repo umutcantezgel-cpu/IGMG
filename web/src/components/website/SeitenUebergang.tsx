@@ -218,15 +218,30 @@ function kennzeichne(link: Element): () => void {
   };
 }
 
+/**
+ * Führt der Klick im selben Fenster auf eine andere Seite, die der Browser oder next/link selbst öffnet (Verwaltung, fremde
+ * Adresse)? Dann ist ein noch wartender Wechsel überholt.
+ */
+function verlaesstSeite(e: Event): boolean {
+  const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self') || link.hasAttribute('download')) return false;
+  const url = new URL(link.href, location.href);
+  return (
+    url.protocol.startsWith('http') && url.origin + url.pathname + url.search !== location.origin + location.pathname + location.search
+  );
+}
+
 /** Der goldene Faden unter dem Kopf (ohne sichtbaren Kopf am oberen Rand), solange geladen wird. */
-function zeigeFaden(alt: Element | undefined): () => void {
+function zeigeFaden(alt: Element | undefined) {
   const wurzel = document.documentElement;
   wurzel.style.setProperty('--faden-oben', `${Math.max(0, Math.round(kopfVon(alt)?.getBoundingClientRect().bottom ?? 0))}px`);
   wurzel.dataset.laedt = '';
-  return () => {
-    delete wurzel.dataset.laedt;
-    wurzel.style.removeProperty('--faden-oben');
-  };
+}
+
+/** Gleich, welcher Klick den Faden gezeigt hat: Nach einem zweiten Tipp räumt der erste nicht mehr auf. */
+function loeseFaden() {
+  delete document.documentElement.dataset.laedt;
+  document.documentElement.style.removeProperty('--faden-oben');
 }
 
 /** Der Kopf zur Seite: der `header` vor ihrem `main` (verlassene Seiten stehen versteckt daneben) */
@@ -335,9 +350,8 @@ export function SeitenUebergang() {
       const alt = sichtbareSeite();
       const von = location.href;
       const loeseLink = kennzeichne(link);
-      let loeseFaden = () => {};
       const uhr = setTimeout(() => {
-        loeseFaden = zeigeFaden(alt);
+        if (nummer === klicks) zeigeFaden(alt);
       }, FADEN_MS);
       try {
         router.prefetch(ziel);
@@ -350,7 +364,7 @@ export function SeitenUebergang() {
           await starteUebergang(link, url, ziel).updateCallbackDone;
         } else {
           router.push(ziel + url.hash);
-          loeseFaden = zeigeFaden(alt);
+          zeigeFaden(alt);
           await warteAufSeite(ziel, alt, 15_000);
         }
       } finally {
@@ -363,7 +377,13 @@ export function SeitenUebergang() {
     function klick(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const weg = internesZiel(e);
-      if (!weg) return;
+      if (!weg) {
+        if (verlaesstSeite(e)) {
+          klicks += 1;
+          loeseFaden();
+        }
+        return;
+      }
       if (typeof document.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // Der normale Klick; nur das Kennzeichen bleibt, bis die neue Seite steht
         const loeseLink = kennzeichne(weg.link);

@@ -55,6 +55,8 @@ describe('Wortschatz aus Karten und Paketeinträgen', () => {
     expect([unsicher.faellig, unsicher.bereit]).toEqual([0, 2]);
     const fest = k([karte('ad', { stabilitaet: 12 })]);
     expect([fest.faellig, fest.bereit]).toEqual([0, 0]);
+    // Der Satz nennt alle, nicht nur die 15 der nächsten Runde
+    expect(k(Array.from({ length: 40 }, (_, i) => karte(`wort${i}`))).bereit).toBe(40);
   });
 
   it('zählt als fehlend nur Karten, deren Paket nicht zu haben ist', () => {

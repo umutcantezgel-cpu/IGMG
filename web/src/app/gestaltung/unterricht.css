@@ -526,6 +526,7 @@
     align-self: end;
     font-size: var(--text-18);
     line-height: 1.15;
+    overflow-wrap: anywhere;
   }
   .anwesenheit-wort {
     display: block;
@@ -578,6 +579,12 @@
       grid-template-columns: repeat(4, minmax(3rem, 1fr));
     }
   }
+  /* Eine Zeile je Kind, aber wenig Platz: Lieber der ganze Name als der schmückende Stern */
+  @media (23rem <= width < 26rem) {
+    .anwesenheit-zeile .sternform {
+      display: none;
+    }
+  }
   .anwesenheit-balken {
     position: sticky;
     z-index: 1;
@@ -597,6 +604,15 @@
       }
       /* Ein Fehler braucht die ganze Zeile */
       &.text-fehler {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  /* Der Zähler bekommt eine eigene Zeile, sonst ragt „Yoklamayı kaydet“ über den Rand */
+  @media (width < 25rem) {
+    .anwesenheit-balken {
+      grid-template-columns: auto minmax(0, 1fr);
+      & > p {
         grid-column: 1 / -1;
       }
     }

@@ -27,7 +27,7 @@ export type WortschatzKurs = {
   woerter: Wort[];
   saetze: Wort[];
   faellig: number;
-  /** Einträge, die „Wiederholen“ gleich zeigt: fällige und noch unsichere (dieselbe Wahl, `waehleKarten`) */
+  /** Alle fälligen und noch unsicheren Einträge (dieselbe Wahl wie „Wiederholen“, das je Runde nur einen Teil davon zeigt) */
   bereit: number;
   /** Karten, deren Paket gerade weder auf dem Gerät noch im Netz zu haben ist */
   fehlt: number;
@@ -58,7 +58,7 @@ export function ordneWoerter(
     woerter: [],
     saetze: [],
     faellig: 0,
-    bereit: waehleKarten(karten, { jetzt }).length,
+    bereit: waehleKarten(karten, { jetzt, anzahl: karten.length }).length,
     fehlt: 0,
   };
   const sortiert = [...karten].sort(
