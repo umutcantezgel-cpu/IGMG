@@ -11,8 +11,10 @@
 @import './gestaltung/vorfuehrung.css';
 @import './gestaltung/bedienung.css';
 @import './gestaltung/druckwerkstatt.css';
+@import './gestaltung/einband.css';
 @import './gestaltung/fenster.css';
 @import './gestaltung/raum.css';
+@import './gestaltung/anzeige.css';
 @import './gestaltung/nacht.css';
 
 /*
@@ -1210,7 +1212,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   /* Tastaturprobe (Z-07): Während ALTCHA prüft, ist das native Kästchen unsichtbar (Ladekreis an seiner Stelle). Der
      Fokusring liegt dann am Rahmen des Kästchens, damit der Tastaturfokus sichtbar bleibt – nur Darstellung. */
   .altcha-checkbox[data-loading='true']:has(input:focus-visible) {
-    outline: 2px solid var(--color-gruen-950);
+    outline: 2px solid var(--outline-color-gruen-950);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }

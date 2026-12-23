@@ -141,8 +141,10 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
   const BEREICHE: Record<string, string[]> = {
     'astrolab.css': ['as-heben'],
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
+    'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
     'formular.css': ['stein-setzt'],
     'raum.css': ['raum-fahrt'],
+    'anzeige.css': ['plakat-kommt', 'plakat-steht'],
     'lernapp.css': ['teppich-waechst', 'reihe-knuepft', 'tor-geht', 'saite-schwingt'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
     'haus.css': [
@@ -178,7 +180,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-zettel',
       'haus-perle',
     ],
-    'start.css': ['licht-wandert', 'sonne-zieht'],
+    'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
     'werkstatt.css': [
       'lupe-wandert',
       'schale-dreht',

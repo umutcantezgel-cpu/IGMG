@@ -49,7 +49,12 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('fuss');
   // Rechtslinks der neuen Seiten: Texte aus deren Bereichsdateien (messages/bereiche/barrierefreiheit.json, quellen.json)
-  const [tb, tq, ta] = await Promise.all([getTranslations('barrierefreiheit'), getTranslations('quellen'), getTranslations('alleSeiten')]);
+  const [tb, tq, ta, tg] = await Promise.all([
+    getTranslations('barrierefreiheit'),
+    getTranslations('quellen'),
+    getTranslations('alleSeiten'),
+    getTranslations('gestaltung'),
+  ]);
   const kontakt = await ladeSeiteninhalt('kontakt');
   const adresse = angabe(kontakt.adresse);
   const telefonText = angabe(kontakt.telefon);
@@ -80,6 +85,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
     { href: '/impressum', name: t('impressum') },
     { href: '/barrierefreiheit', name: tb('fussLink') },
     { href: '/quellen', name: tq('fussLink') },
+    { href: '/gestaltung', name: tg('kurz') },
   ] as const;
   const ueberschrift = (titel: string) => <h2 className="shrink-0 text-16 font-bold text-licht-text-2 md:text-18">{titel}</h2>;
   const { jahr } = await heuteBerlin();
@@ -191,7 +197,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
       </div>
       <div className="border-t-2 border-licht-text/25">
         <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap-reverse items-center justify-between gap-x-6 px-4 py-1 text-16 md:px-8">
-          <p className="text-licht-text-2">{t('rechte', { jahr })}</p>
+          <p>{t('rechte', { jahr })}</p>
           <Lichtwahl />
           <ul aria-label={t('rechtliches')} className="flex flex-wrap gap-x-5">
             {rechtslinks.map(({ href, name }) => (

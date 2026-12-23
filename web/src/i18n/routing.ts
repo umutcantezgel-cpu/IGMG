@@ -70,6 +70,7 @@ export const routing = defineRouting({
     '/astrolabium': { de: '/astrolabium', tr: '/usturlap', en: '/astrolabe' },
     '/moschee-entdecken': { de: '/moschee-entdecken', tr: '/camiyi-kesfet', en: '/explore-the-mosque' },
     '/alle-seiten': { de: '/alle-seiten', tr: '/tum-sayfalar', en: '/all-pages' },
+    '/gestaltung': { de: '/gestaltung', tr: '/tasarimimiz', en: '/our-design' },
     '/muster': { de: '/muster', tr: '/desenler', en: '/patterns' },
     '/fliesenwerkstatt': { de: '/fliesenwerkstatt', tr: '/cini-atolyesi', en: '/tile-workshop' },
     '/grusskarte': { de: '/grusskarte', tr: '/tebrik-karti', en: '/greeting-card' },

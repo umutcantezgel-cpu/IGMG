@@ -1,0 +1,120 @@
+/* Gestaltung „einband“ (Welle 11, ADR 0055): durch den Buchdeckel auf /hadith. Bewegung immer mit reduzierter Variante. */
+
+/* Ohne Bewegung steht der Deckel offen: Die Lagen rahmen die Seite, und der Abschnitt ist nur so hoch wie nötig. */
+.doubluere-buehne {
+  position: relative;
+  display: grid;
+  min-height: 44rem;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--color-papier);
+}
+.doubluere-buehne > * {
+  grid-area: 1 / 1;
+}
+.doubluere-seite {
+  place-self: center;
+  z-index: 0;
+  width: 100%;
+}
+.doubluere-stempel {
+  place-self: center;
+  width: min(24rem, 60vw);
+  opacity: 0;
+}
+.doubluere-lage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: scale(var(--weit));
+}
+.doubluere-papier {
+  --weit: 3.1;
+}
+.doubluere-spiegel {
+  --weit: 3.5;
+}
+.doubluere-leder {
+  --weit: 3.9;
+}
+/* Hochformat: Die Öffnung bleibt so klein, dass ihr Bogen oben und unten im Bild ist. */
+@media (orientation: portrait) {
+  .doubluere-papier {
+    --weit: 1.7;
+  }
+  .doubluere-spiegel {
+    --weit: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .doubluere {
+      height: 260svh;
+      view-timeline: --doubluere block;
+    }
+    .doubluere-buehne {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 0;
+    }
+    .doubluere-lage {
+      animation: lage-weicht var(--ease-austritt) both;
+      animation-timeline: --doubluere;
+    }
+    .doubluere-leder {
+      --weit: 5.4;
+      animation-range: contain 4% contain 62%;
+    }
+    .doubluere-spiegel {
+      --weit: 4.6;
+      animation-range: contain 14% contain 76%;
+    }
+    .doubluere-papier {
+      animation-range: contain 24% contain 92%;
+    }
+    .doubluere-stempel {
+      animation: stempel-verblasst linear both;
+      animation-timeline: --doubluere;
+      animation-range: contain 30% contain 58%;
+    }
+    .doubluere-seite {
+      animation: seite-erscheint linear both;
+      animation-timeline: --doubluere;
+      animation-range: contain 54% contain 80%;
+    }
+  }
+}
+@keyframes lage-weicht {
+  from {
+    transform: scale(1);
+  }
+}
+@keyframes stempel-verblasst {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes seite-erscheint {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@media print {
+  .doubluere-buehne {
+    min-height: 0;
+  }
+  .doubluere-lage,
+  .doubluere-stempel {
+    display: none;
+  }
+}
