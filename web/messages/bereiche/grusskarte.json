@@ -39,6 +39,11 @@
       "dateiname": "grusskarte",
       "bild": "Grußkarte: {text}",
       "fehler": "Das Bild ließ sich nicht erstellen. Bitte versuchen Sie es noch einmal.",
+      "freitag": {
+        "titel": "Gesegneten Freitag",
+        "offen": "Heute ist die Moschee für Sie offen",
+        "knopf": "Freitagsgruß verschicken"
+      },
       "schale": {
         "titel": "Der Gruß am Rand",
         "text": "Im 10. Jahrhundert schrieben Töpfer im Iran und im heutigen Usbekistan gute Wünsche an den Rand weißer Schalen: Segen und Wohlergehen für den, dem die Schale gehört. Eine davon gehört heute dem Museum für Islamische Kunst in Katar, in ihrer Mitte sitzt nur ein kleiner Punkt.",
@@ -90,10 +95,15 @@
       },
       "fliesen": "Başka çiniler",
       "teilen": "Kartı paylaş",
-      "speichern": "Resim olarak kaydet",
+      "speichern": "Resmi kaydet",
       "dateiname": "tebrik-karti",
       "bild": "Tebrik kartı: {text}",
       "fehler": "Resim oluşturulamadı. Lütfen tekrar deneyin.",
+      "freitag": {
+        "titel": "Hayırlı Cumalar",
+        "offen": "Camimiz bugün sizin için açık",
+        "knopf": "Cuma tebriği gönder"
+      },
       "schale": {
         "titel": "Kenardaki selam",
         "text": "10. yüzyılda İran’da ve bugünkü Özbekistan’da çömlekçiler beyaz kâselerin kenarına iyi dilekler yazardı: kâsenin sahibine bereket ve esenlik. Bunlardan biri Katar’dadır, ortasında yalnızca küçük bir nokta durur.",
@@ -149,6 +159,11 @@
       "dateiname": "greeting-card",
       "bild": "Greeting card: {text}",
       "fehler": "The picture could not be created. Please try again.",
+      "freitag": {
+        "titel": "Have a blessed Friday",
+        "offen": "The mosque is open for you today",
+        "knopf": "Send a Friday greeting"
+      },
       "schale": {
         "titel": "The greeting on the rim",
         "text": "In the 10th century, potters in Iran and in what is now Uzbekistan wrote good wishes around the rim of white bowls: blessing and well-being to the owner. One of them is in Qatar, and at its centre there is only a small dot.",

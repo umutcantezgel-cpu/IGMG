@@ -5,10 +5,8 @@ import { Himmel } from '@/components/website/ornament/Himmel';
 import { textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { festgruss } from '@/lib/kalender/festgruss';
-import { tagPlus } from '@/lib/kalender/raster';
+import type { Festgruss } from '@/lib/kalender/festgruss';
 import { lesbar } from '@/lib/ornament/lichtschrift';
-import { ladeBesondereTage } from '@/server/queries/kalender';
 import { Lichtschrift } from './Lichtschrift';
 import { NurZwischen } from './NurZwischen';
 
@@ -99,8 +97,7 @@ export async function Lichterband({ kante }: { kante: string }) {
  * Startseite: An Kandil, zum Ramadan und an Bayram hängt der Gruß der Gemeinde über den Einstiegen; an allen anderen Tagen
  * steht hier nichts. Tage aus dem Kalender, unbestätigte mit „vorläufig“.
  */
-export async function Festband({ heute, kante }: { heute: string; kante: string }) {
-  const fest = festgruss(await ladeBesondereTage(tagPlus(heute, -5), tagPlus(heute, 5)), heute);
+export async function Festband({ heute, fest, kante }: { heute: string; fest: Festgruss | null; kante: string }) {
   if (!fest) return null;
   const [t, sprache] = await Promise.all([getTranslations('kalender'), getLocale() as Promise<Locale>]);
   const { tag } = fest;

@@ -139,9 +139,14 @@
     padding: calc(var(--spacing) * 8) calc(var(--spacing) * 8) 0;
   }
 }
+/* Tablet: zwei mal zwei Blätter, sonst drängen sich die Titel */
 @media (width >= 48rem) and (width < 64rem) {
-  .rolle-text {
-    padding-inline: calc(var(--spacing) * 4);
+  .rolle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(var(--spacing) * 10);
+  }
+  .rolle-bild {
+    aspect-ratio: 16 / 11;
   }
 }
 
@@ -297,6 +302,17 @@
     max-inline-size: none;
     inline-size: 118%;
     margin: calc(var(--spacing) * -10) 0 calc(var(--spacing) * -10) -22%;
+  }
+}
+/* Freitag auf der Startseite: am Telefon ragt die Schale oben in das Band, am Rechner steht sie rechts über beide Kanten */
+.schale-freitag {
+  inline-size: min(100%, 22rem);
+  margin: -1.5rem auto 0;
+}
+@media (width >= 48rem) {
+  .schale-freitag {
+    inline-size: 122%;
+    margin: -5rem 0 -5rem -4%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

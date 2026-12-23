@@ -40,3 +40,14 @@ export function festgruss(tage: readonly KalenderTag[], heute: string): Festgrus
   }
   return null;
 }
+
+/**
+ * Der Freitag, dessen Gruß am Tag `heute` hängt oder morgen aufgehängt wird (statische Seite, siehe `festgruss`). Hängt an
+ * diesem Freitag schon ein Festgruß, bleibt es bei einem.
+ */
+export function freitagsgruss(heute: string, fest: Pick<Festgruss, 'von' | 'bis'> | null): string | null {
+  const tag = new Date(`${heute}T00:00:00Z`).getUTCDay();
+  if (tag !== 4 && tag !== 5) return null;
+  const freitag = tag === 5 ? heute : tagPlus(heute, 1);
+  return fest && freitag >= fest.von && freitag <= fest.bis ? null : freitag;
+}

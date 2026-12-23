@@ -1,5 +1,12 @@
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
+import { Gitter } from '@/components/website/ornament/Gitter';
+import { Link } from '@/i18n/link';
+import type { Locale } from '@/i18n/routing';
+import { freitagsgruss, type Festgruss } from '@/lib/kalender/festgruss';
+import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
+import { NurZwischen } from './NurZwischen';
 import { Schale } from './Schale';
 
 const STUECKE = [
@@ -60,5 +67,56 @@ export async function Schalenband() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Startseite am Freitag: „Hayırlı Cumalar“ am Rand einer Schale, daneben die Öffnungszeit und der Weg zur eigenen Karte –
+ * der Gruß, der freitags ohnehin von Telefon zu Telefon geht. An Kandil und Bayram hat das Festband Vorrang.
+ */
+export async function Freitagsband({ heute, fest, kontakt }: { heute: string; fest: Festgruss | null; kontakt: SeitenInhalt<'kontakt'> }) {
+  const freitag = freitagsgruss(heute, fest);
+  if (!freitag) return null;
+  const [t, tk, sprache] = await Promise.all([
+    getTranslations('grusskarte.freitag'),
+    getTranslations('kontakt.oeffnungszeiten'),
+    getLocale() as Promise<Locale>,
+  ]);
+  const zeit = kontakt.oeffnungszeiten.find((z) => z.von.includes(5));
+  return (
+    <NurZwischen von={freitag} bis={freitag} heute={heute}>
+      <section aria-labelledby="freitag-titel" className="relative isolate overflow-clip bg-tuerkis text-weiss print:hidden">
+        <Gitter
+          art="acht"
+          groesse={150}
+          winkel={67.5}
+          strich={1.6}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell/45"
+        />
+        <div className="schalenband mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="flex flex-col items-start gap-5 pb-abschnitt-klein max-md:order-2 md:py-abschnitt">
+            <h2 id="freitag-titel" className="text-display-1 font-bold text-balance">
+              {t('titel')}
+            </h2>
+            <p className="flex flex-col gap-1">
+              <span className="text-20">{t('offen')}</span>
+              <span className="font-display text-30 leading-tight font-bold tabular-nums md:text-48">
+                {zeit ? oeffnungszeitText(zeit, sprache) : tk('freitagZeit')}
+              </span>
+            </p>
+            <Link
+              href={{ pathname: '/grusskarte', hash: sprache === 'de' ? 'freitag' : 'cuma' }}
+              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
+            >
+              {t('knopf')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
+          <svg aria-hidden="true" viewBox="-540 -540 1080 1080" className="schale-freitag overflow-visible">
+            <Schale id="fr" text="HAYIRLI CUMALAR" r={500} />
+          </svg>
+        </div>
+      </section>
+    </NurZwischen>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KalenderTag } from '@/lib/kalender/abgleich';
-import { festgruss } from '@/lib/kalender/festgruss';
+import { festgruss, freitagsgruss } from '@/lib/kalender/festgruss';
 
 /** Lichtschrift der Startseite: hängt nur rund um Kandil, Ramadan und Bayram. */
 describe('Festgruß der Startseite', () => {
@@ -27,5 +27,15 @@ describe('Festgruß der Startseite', () => {
     expect(festgruss(jahr, '2027-03-11')).toMatchObject({ bis: '2027-03-11', karte: 'bayram' });
     expect(festgruss(jahr, '2027-03-12')).toBeNull();
     expect(festgruss(jahr, '2027-06-15')).toBeNull();
+  });
+
+  it('Freitag: am Tag selbst und einen Tag früher im HTML, nicht neben einem Festgruß', () => {
+    expect(freitagsgruss('2026-12-23', null)).toBeNull();
+    expect(freitagsgruss('2026-12-24', null)).toBe('2026-12-25');
+    expect(freitagsgruss('2026-12-25', null)).toBe('2026-12-25');
+    expect(freitagsgruss('2026-12-26', null)).toBeNull();
+    // Miraç am 4. Januar 2027: Der Festgruß hängt ab dem 2., am Freitag davor steht noch der Freitagsgruß
+    expect(freitagsgruss('2027-01-01', festgruss(jahr, '2027-01-01'))).toBe('2027-01-01');
+    expect(freitagsgruss('2027-03-12', { von: '2027-03-08', bis: '2027-03-12' })).toBeNull();
   });
 });

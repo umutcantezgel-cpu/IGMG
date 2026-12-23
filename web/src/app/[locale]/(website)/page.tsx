@@ -11,6 +11,7 @@ import { DesTages } from '@/components/website/start/DesTages';
 import { StartAssistent } from '@/components/website/start/StartAssistent';
 import { Buehne } from '@/components/website/start/Buehne';
 import { Festband } from '@/components/website/lichtschrift/Lichterband';
+import { Freitagsband } from '@/components/website/lichtschrift/Schalenband';
 import { PrayerTimesBar } from '@/components/website/PrayerTimesBar';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
@@ -21,9 +22,11 @@ import { gemeindeGraph } from '@/lib/seo/jsonld';
 import { basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { sichtbareAbschnitte, type StartseitenAbschnitt } from '@/lib/startseite/abschnitte';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { festgruss } from '@/lib/kalender/festgruss';
 import { tagPlus } from '@/lib/kalender/raster';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeDesTages } from '@/server/queries/des-tages';
+import { ladeBesondereTage } from '@/server/queries/kalender';
 import { ladeNachrichten, waehleAufmacher } from '@/server/queries/nachrichten';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { ladeStartseitenOrdnung } from '@/server/queries/startseite';
@@ -63,6 +66,8 @@ export default async function Startseite() {
   const aufmacher = waehleAufmacher(nachrichten, heute);
   const weitere = nachrichten.filter((n) => n !== aufmacher).slice(0, 3);
   const kontakt = await ladeSeiteninhalt('kontakt');
+  // Gruß an Kandil, Ramadan und Bayram; an gewöhnlichen Freitagen steht dort der Freitagsgruß
+  const fest = festgruss(await ladeBesondereTage(tagPlus(heute, -5), tagPlus(heute, 5)), heute);
   // Vers und Hadith des Tages (Kür K-A): nur mit mindestens einem freigegebenen Eintrag in den Listen „des Tages“
   const desTages = await ladeDesTages(heute);
   const ordnung = await ladeStartseitenOrdnung();
@@ -134,7 +139,8 @@ export default async function Startseite() {
       <Buehne />
       <PrayerTimesBar />
       {/* An Kandil, Ramadan und Bayram: der Gruß als Lichtschrift (ADR 0055) */}
-      <Festband heute={heute} kante="var(--color-papier)" />
+      <Festband heute={heute} fest={fest} kante="var(--color-papier)" />
+      <Freitagsband heute={heute} fest={fest} kontakt={kontakt} />
       <Ueberblick sprache={sprache} />
       {sichtbareAbschnitte(ordnung).map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
