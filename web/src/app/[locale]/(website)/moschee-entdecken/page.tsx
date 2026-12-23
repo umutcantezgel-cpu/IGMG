@@ -74,7 +74,10 @@ export default async function MoscheeEntdecken() {
         wort: t(`stationen.${id}.wort`),
         text: t(`stationen.${id}.text`),
         schau: t(`stationen.${id}.schau`),
-        mehr: id in MEHR ? { text: t(`stationen.${id as MitZiel}.mehr`), ziel: MEHR[id as MitZiel] } : undefined,
+        mehr: [
+          ...(id in MEHR ? [{ text: t(`stationen.${id as MitZiel}.mehr`), ziel: MEHR[id as MitZiel] }] : []),
+          ...(id === 'rahle' ? [{ text: t('stationen.rahle.tesbih'), ziel: '/tesbih' as const }] : []),
+        ],
       },
     ]),
   ) as Record<Station, Stationstext>;

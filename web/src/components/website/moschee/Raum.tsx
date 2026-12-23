@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { Raumbild } from './Raumbild';
 import { RAUM, STATIONEN, type Station } from './stationen';
 
-export type Stationstext = { name: string; wort: string; text: string; schau: string; mehr?: { text: string; ziel: Ziel } };
+export type Stationstext = { name: string; wort: string; text: string; schau: string; mehr: { text: string; ziel: Ziel }[] };
 export type Raumtexte = {
   auswahl: string;
   uebersicht: string;
@@ -107,12 +107,12 @@ export function Raum({ texte, oben, unten }: { texte: Raumtexte; oben?: ReactNod
               <p className="mt-4 border-t-2 border-tinte pt-3 text-18 leading-relaxed text-pretty">
                 <strong className="font-bold">{texte.schau}</strong> {t.schau}
               </p>
-              {t.mehr ? (
-                <Link href={t.mehr.ziel} className="mt-2 inline-flex min-h-12 items-center gap-2 text-18 font-bold">
-                  {t.mehr.text}
+              {t.mehr.map((m) => (
+                <Link key={m.text} href={m.ziel} className="mt-2 flex min-h-12 w-fit items-center gap-2 text-18 font-bold">
+                  {m.text}
                   <ArrowRight aria-hidden className="size-5" />
                 </Link>
-              ) : null}
+              ))}
               <div aria-hidden className="mt-4 flex justify-between gap-2 print:hidden">
                 <label htmlFor={id(i - 1)} title={`${texte.zurueck}: ${name(i - 1)}`} className={cn(PFEIL, 'w-14 justify-center')}>
                   <ArrowLeft className="size-5" />

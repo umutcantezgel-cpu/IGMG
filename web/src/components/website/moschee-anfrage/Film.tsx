@@ -1,5 +1,6 @@
-import { Download } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/link';
 import { cn } from '@/lib/utils';
 
 /** Fassungen aus `scripts/film`: quer für große Bildschirme, hoch fürs Telefon (und zum Weiterschicken). */
@@ -7,6 +8,9 @@ const FASSUNGEN = [
   { art: 'quer', breite: 1280, hoehe: 720, klasse: 'aspect-video max-md:hidden' },
   { art: 'hoch', breite: 720, hoehe: 1280, klasse: 'mx-auto aspect-9/16 max-h-[80svh] max-w-full md:hidden' },
 ] as const;
+
+const VERWEIS =
+  'inline-flex min-h-12 items-center gap-3 text-20 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold';
 
 /**
  * Der Film zur Website: dreißig Sekunden ohne Ton, ganz aus ihrer eigenen Gestaltung gerechnet. Er lädt erst beim Abspielen
@@ -40,14 +44,16 @@ export async function Film() {
             className={cn('block h-auto rounded-lg outline-weiss', art === 'quer' && 'w-full', klasse)}
           />
         ))}
-        <a
-          href={`/film/hoch-${sprache}.mp4`}
-          download={`igmg-wetzlar-film-${sprache}.mp4`}
-          className="inline-flex min-h-12 items-center gap-3 self-start text-20 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
-        >
-          <Download aria-hidden className="size-5" />
-          {t('filmLaden')}
-        </a>
+        <div className="flex flex-wrap gap-x-10 gap-y-2">
+          <a href={`/film/hoch-${sprache}.mp4`} download={`igmg-wetzlar-film-${sprache}.mp4`} className={VERWEIS}>
+            <Download aria-hidden className="size-5" />
+            {t('filmLaden')}
+          </a>
+          <Link href="/gestaltung" className={VERWEIS}>
+            {t('filmGestaltung')}
+            <ArrowRight aria-hidden className="size-5" />
+          </Link>
+        </div>
       </div>
     </section>
   );
