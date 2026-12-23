@@ -110,7 +110,7 @@ export function Tesbih({
     klick(klang.current, schluss);
   };
   const waehle = (z: Ziel) => setze({ ziel: z, gezaehlt: 0 });
-  const kachel = 'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill px-4 text-18 md:px-5 font-bold outline-current';
+  const kachel = 'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill px-4 text-18 font-bold outline-current max-sm:[&>svg]:hidden md:px-5';
 
   return (
     <section
