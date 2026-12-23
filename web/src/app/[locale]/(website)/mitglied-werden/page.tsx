@@ -8,7 +8,7 @@ import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
-import { Safteppich, Teppichrolle } from '@/components/website/formulare/Safteppich';
+import { Safteppich } from '@/components/website/formulare/Safteppich';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): knapper Kopf, dann sofort das Formular in drei Schritten mit
- * dem Kontakt für Fragen daneben (am Telefon danach). Vorteile als Reihenteppich, in dem ein Platz frei ist, zuletzt
+ * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): Unter dem Titel rollt sich der Reihenteppich aus, in dem ein Platz
+ * frei ist; er führt zum Formular in drei Schritten mit dem Kontakt für Fragen daneben (am Telefon danach). Zuletzt
  * „Fördermitglied der IGMG“ (Plan Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
  *
  * Gemeindekontakt ist nicht mehrsprachig (LB:226, 227, 242). Angaben, die die Gemeinde noch nicht bestätigt hat,
@@ -48,12 +48,22 @@ export default async function MitgliedWerdenSeite() {
         kennung={t('kennung')}
         titel={t('titel')}
         untertitel={t('untertitel')}
-        zierde={<Teppichrolle />}
         oben={
           <Link href="/" className={RUECKWEG}>
             <ArrowLeft aria-hidden="true" className="size-5" />
             {t('zurueck')}
           </Link>
+        }
+        darunter={
+          <section aria-labelledby="mitglied-vorteile" className="overflow-x-clip">
+            <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 md:px-8">
+              <h2 id="mitglied-vorteile" className="text-30 leading-tight max-md:px-4">
+                {t('vorteile.titel')}
+              </h2>
+              <Safteppich titelId="mitglied-vorteile" ziel="#mitglied-anmeldung" />
+              <p className="max-w-text pt-1 text-18 text-pretty text-tinte-2 max-md:px-4">{t('vorteile.saf')}</p>
+            </div>
+          </section>
         }
       />
       <Formularblatt
@@ -62,13 +72,9 @@ export default async function MitgliedWerdenSeite() {
             <h2 id="mitglied-anmeldung" className="scroll-mt-10 text-display-2 text-balance">
               {t('formularTitel')}
             </h2>
-            {/* Telefon: die Wand als Band zwischen Kopf und Formular */}
-            <div className="mt-4 max-md:order-first max-md:-mx-4 max-md:-mt-abschnitt max-md:mb-4 max-md:h-40 max-md:overflow-clip md:max-lg:hidden">
-              <FormularMosaik
-                kennung="meldung"
-                schritte={3}
-                className="max-md:-mt-[69vw] max-md:-ml-[40%] max-md:w-[180%] max-md:max-w-none max-md:rounded-none"
-              />
+            {/* erst am Rechner: Am Telefon liegt der Teppich gleich darüber */}
+            <div className="mt-4 max-lg:hidden">
+              <FormularMosaik kennung="meldung" schritte={3} />
             </div>
           </>
         }
@@ -117,18 +123,7 @@ export default async function MitgliedWerdenSeite() {
         </FormularInsel>
       </Formularblatt>
 
-      {/* Was die Gemeinde bietet: die eine laute Fläche der Seite, erst nach dem Formular */}
-      <section aria-labelledby="mitglied-vorteile" className="overflow-clip bg-gruen-950 text-weiss">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 py-abschnitt md:gap-10 md:px-8">
-          <h2 id="mitglied-vorteile" className="text-display-1 max-md:px-4">
-            {t('vorteile.titel')}
-          </h2>
-          <Safteppich titelId="mitglied-vorteile" ziel="#mitglied-anmeldung" />
-          <p className="max-w-text text-18 text-pretty text-gruen-100 max-md:px-4">{t('vorteile.saf')}</p>
-        </div>
-      </section>
-
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 pb-abschnitt md:px-8">
         <FoerdermitgliedKasten />
         {t.has('bild.text') ? (
           <section className="flex max-w-text flex-col gap-4">

@@ -339,7 +339,6 @@ export async function VoranmeldungFormular({
         zierde={<FormularMosaik kennung="mitglied-werden" schritte={beitrag ? 6 : 4} />}
         aktuell={schritt}
         ergebnis={ergebnis}
-        gewechselt={!ergebnis && Object.keys(werte).length > 0}
         sendenText={t('absenden')}
         felder={{
           klasse: t('feld.klasse'),

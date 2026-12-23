@@ -75,7 +75,7 @@ describe('Spieler', () => {
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-valuenow="0"');
     expect(html).toContain('Aufgabe 1 von 4');
-    expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>Wähle die richtige Übersetzung\.<\/h2>/);
+    expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*><span>Wähle die richtige Übersetzung\.<\/span><\/h2>/);
     expect(html).toContain('<span lang="de" dir="ltr">Wasser</span>');
     expect(anzahl(html, /type="radio"/g)).toBe(3);
     expect(anzahl(html, /<span lang="tr" dir="ltr">/g)).toBe(3);

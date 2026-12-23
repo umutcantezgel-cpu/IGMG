@@ -26,7 +26,7 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
         {...erklaerung}
         className="lerntafel tafel-titel text-30 leading-ueberschrift font-bold text-balance md:text-48"
       >
-        {aufgabe.titel}
+        <span>{aufgabe.titel}</span>
       </h3>
       {aufgabe.abschnitte.map((a, i) => (
         <section key={i} className={a.beispiele ? 'grid gap-5 lg:grid-cols-2 lg:gap-12' : 'max-w-einleitung'}>

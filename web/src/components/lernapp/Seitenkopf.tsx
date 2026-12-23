@@ -63,7 +63,7 @@ export function Seitenkopf({
         <h1 className={`font-bold text-balance lg:max-w-[74%] ${titelKlasse}`}>{titel}</h1>
         {einleitung ? (
           <p
-            className={`max-w-text text-pretty text-licht-text-2 ${klein ? 'text-18 leading-einleitung max-lg:sr-only lg:max-w-[42ch]' : `text-18 ${knapp ? 'leading-snug' : 'leading-normal'} md:text-24 md:leading-snug`}`}
+            className={`max-w-text text-pretty text-licht-text-2 ${klein ? 'text-18 leading-einleitung max-lg:sr-only lg:max-w-[42ch]' : `text-18 ${knapp ? 'leading-snug' : 'leading-normal'} md:max-w-[62%] md:text-24 md:leading-snug`}`}
           >
             {einleitung}
           </p>

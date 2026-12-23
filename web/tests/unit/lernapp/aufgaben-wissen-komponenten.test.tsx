@@ -188,7 +188,7 @@ describe('zuordnen', () => {
 
   it('inhaltliche Frage (Wissenskurs) vor den Einträgen in der Sprache des Inhalts, auch in der arabischen Oberfläche', () => {
     const mitFrage = { ...ZO, frage: '[Ordne nach dem Maßstab – Platzhalter]' };
-    const frage = /<p lang="de" dir="ltr" class="[^"]*">\[Ordne nach dem Maßstab – Platzhalter\]<\/p>/;
+    const frage = /<p lang="de" dir="ltr" class="[^"]*"><span>\[Ordne nach dem Maßstab – Platzhalter\]<\/span><\/p>/;
     expect(html(<Zuordnen {...props(mitFrage)} />)).toMatch(frage);
     expect(html(<Zuordnen {...props(mitFrage, { sprache: 'ar', texte: TEXTE_AR.aufgaben })} />)).toMatch(frage);
     expect(html(<Zuordnen {...props(ZO)} />)).not.toContain('Maßstab');
@@ -219,7 +219,9 @@ describe('reihenfolge', () => {
 
   it('inhaltliche Frage (Wissenskurs) vor der Liste, beschreibt sie (aria-describedby)', () => {
     const h = html(<Reihenfolge {...props({ ...RF, frage: '[Ordne nach dem Maßstab – Platzhalter]' })} />);
-    const id = h.match(/<p id="([^"]+)" lang="de" dir="ltr" class="[^"]*">\[Ordne nach dem Maßstab – Platzhalter\]<\/p>/)?.[1];
+    const id = h.match(
+      /<p id="([^"]+)" lang="de" dir="ltr" class="[^"]*"><span>\[Ordne nach dem Maßstab – Platzhalter\]<\/span><\/p>/,
+    )?.[1];
     expect(id).toBeTruthy();
     expect(h).toContain(`aria-describedby="${id} `);
   });

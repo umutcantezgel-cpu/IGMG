@@ -39,12 +39,12 @@ export async function Setzkasten({ ui, richtungen }: { ui: Oberflaeche; richtung
                 {ZEICHEN[ziel]}
               </span>
               <div className="kurslade-schild">
-                <h3 className="text-30 leading-none font-bold md:text-48">
+                <h3 className="kurslade-titel">
                   <a href={adresse} className="text-weiss no-underline outline-none after:absolute after:inset-0 hover:text-weiss">
                     {kursTitel(ui, r)}
                   </a>
                 </h3>
-                <p className="text-16 leading-tight md:text-20">
+                <p className="text-16 leading-tight md:text-18 xl:text-20">
                   {t(`kurse.fuer.${ausgang}`)}
                   <span className="max-md:sr-only md:block"> {t('kurse.stufen')}</span>
                 </p>

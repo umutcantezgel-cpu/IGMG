@@ -47,7 +47,7 @@ export default function Zuordnen({
           dir={richtung(aufgabe.sprache)}
           className="lerntafel tafel-titel text-20 leading-snug font-bold md:text-30"
         >
-          {aufgabe.frage}
+          <span>{aufgabe.frage}</span>
         </p>
       ) : null}
       <ol className="schubladen">

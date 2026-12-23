@@ -633,7 +633,9 @@ html[data-lernstand] .heute + section {
 
 /*
  * Setzkasten der Kurswahl (Setzkasten.tsx): zwei Laden aus einem Schrank. Im großen Fach liegt der Buchstabe der Sprache als
- * Messingletter, in den kleinen die Lettern, die es nur dort gibt, eine Lücke bleibt; vorn der goldene Griff.
+ * Messingletter, in den kleinen die Lettern, die es nur dort gibt, eine Lücke bleibt; vorn der goldene Griff. Am Tablet stehen
+ * die Laden schmal nebeneinander: Dort nimmt das Schild die ganze Höhe des großen Fachs, die Lettern liegen in eigener Zeile.
+ * Beim ersten Erscheinen gleiten die Laden unter der Schrankkante hervor, am Telefon die zweite unter der ersten.
  */
 .kursladen {
   display: grid;
@@ -642,10 +644,27 @@ html[data-lernstand] .heute + section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Schrankkante oben; Schatten und Fokusrahmen behalten ringsum Platz */
+    clip-path: inset(-0.375rem -1rem -1rem);
+  }
+}
+@keyframes lade-gleitet {
+  from {
+    translate: 0 -3.5rem;
+  }
 }
 .kurslade {
   container-type: inline-size;
   position: relative;
+  z-index: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: lade-gleitet var(--dauer-auftritt) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+    & + & {
+      z-index: 0;
+      animation-delay: calc(var(--dauer-rueckmeldung) * 2);
+    }
+  }
   color: var(--color-weiss);
   border-radius: 4px;
   --fach: rgb(from var(--tag-tinte) r g b / 0.5);
@@ -708,6 +727,19 @@ html[data-lernstand] .heute + section {
     gap: 0.625rem;
     padding-inline: 1.25rem;
   }
+  @media (width >= 48rem) {
+    @container (width < 32rem) {
+      grid-row: 1 / 4;
+    }
+  }
+}
+.kurslade-titel {
+  font-size: clamp(var(--text-24), 8.4cqi, var(--text-36));
+  font-weight: 700;
+  line-height: 1;
+  @media (width >= 48rem) {
+    font-size: clamp(var(--text-36), 11.5cqi, var(--text-48));
+  }
 }
 .kurslade-fach {
   display: grid;
@@ -719,6 +751,14 @@ html[data-lernstand] .heute + section {
   display: none;
   @container (width >= 32rem) {
     display: grid;
+  }
+  /* Tablet: die Zeile aus acht Fächern füllen (davor stehen großes Fach und Schild) */
+  @media (width >= 48rem) {
+    @container (width < 32rem) {
+      &:nth-child(-n + 10) {
+        display: grid;
+      }
+    }
   }
 }
 .kurslade-letter {

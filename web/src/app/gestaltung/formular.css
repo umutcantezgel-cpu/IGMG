@@ -95,12 +95,107 @@ main:has([data-formular-fertig]) {
 }
 
 /*
+ * Schrittwechsel im FormWizard: `--wizard-schritt` am Formular läuft vom alten zum neuen Schritt, und alles rechnet daraus
+ * seinen Platz – der neue Schritt kommt aus der Laufrichtung, die Linie füllt sich zur nächsten Marke (oder zurück), die
+ * erledigte Marke setzt sich. Beim ersten Laden steht der Wert schon, also bewegt sich nichts; bei reduzierter Bewegung springt er.
+ */
+@property --wizard-schritt {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.wizard-schritt {
+  --weg: clamp(-1, var(--i) - var(--wizard-schritt), 1);
+  translate: calc(var(--weg) * 1rem) 0;
+  opacity: calc(1 - 0.6 * max(var(--weg), -1 * var(--weg)));
+  @media (width >= 48rem) {
+    translate: calc(var(--weg) * 2rem) 0;
+  }
+}
+/* Die Füllung schiebt sich in die Linie. `contain` schneidet sie ab; mit `overflow: clip` verlöre Chrome beim Zurückgehen die
+   Sternform der Marke daneben */
+.wizard-linie {
+  --voll: clamp(0, var(--wizard-schritt) - var(--i) + 1, 1);
+  position: relative;
+  contain: paint;
+  background: var(--background-color-gruen-100);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentcolor;
+    translate: calc((var(--voll) - 1) * 100%) 0;
+  }
+}
+.wizard-linie-ab {
+  position: absolute;
+  &::after {
+    translate: 0 calc((var(--voll) - 1) * 100%);
+  }
+}
+.wizard-gesetzt {
+  --fehlt: clamp(0, var(--i) + 1 - var(--wizard-schritt), 1);
+  opacity: calc(1 - 0.6 * var(--fehlt));
+  scale: calc(1 + 0.35 * var(--fehlt));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wizard {
+    transition: --wizard-schritt var(--dauer-geste) var(--ease-eintritt);
+  }
+}
+
+/* Kopf, aus dem etwas auf das Blatt ragt: Die Farbe endet auf halber Höhe des Teppichs */
+.kopf-ueber-kante {
+  background: linear-gradient(to bottom, var(--color-licht-1) calc(100% - 17rem), var(--color-papier) 0);
+}
+
+/*
  * Reihenteppich (Saf, /mitglied-werden): Nischen Seite an Seite auf rotem Grund, oben und unten eine Borte, an den Enden Fransen.
  * Der Faden liegt quer über Grund und Feldern; in der freien Nische brennt die Ampel.
  */
+.saf-boden {
+  position: relative;
+}
+/* Fenster des Ausrollens: fährt von links auf, der Teppich darin fährt gleich weit zurück und steht deshalb still */
+.saf-fenster {
+  overflow: clip;
+  padding-block-end: 0.75rem;
+}
+/* Die Rolle läuft an der Kante des Fensters mit, wird dünner und ist am Ende abgewickelt */
+.saf-bahn {
+  display: none;
+  position: absolute;
+  inset-block: -0.5rem 0.25rem;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.saf-rolle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2rem;
+  inline-size: 4rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-tinte) 45%, transparent),
+      transparent 30%,
+      color-mix(in oklab, var(--color-weiss) 22%, transparent) 46%,
+      transparent 62%,
+      color-mix(in oklab, var(--color-tinte) 55%, transparent)
+    ),
+    linear-gradient(var(--color-gold), var(--color-gold)) 0 0.5rem / 100% 0.25rem no-repeat,
+    linear-gradient(var(--color-gold), var(--color-gold)) 0 2rem / 100% 0.25rem no-repeat,
+    linear-gradient(var(--color-gold), var(--color-gold)) 0 calc(100% - 0.5rem) / 100% 0.25rem no-repeat,
+    linear-gradient(var(--color-gold), var(--color-gold)) 0 calc(100% - 2rem) / 100% 0.25rem no-repeat,
+    var(--color-koralle);
+}
 .saf {
   position: relative;
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--color-tinte) / 14%) 3px 4px), var(--color-koralle);
+  box-shadow: 0 0.625rem 0 color-mix(in oklab, var(--color-tinte) 16%, transparent);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in oklab, var(--color-tinte) 14%, transparent) 3px 4px),
+    var(--color-koralle);
 }
 .saf-reihe {
   margin-inline: 0;
@@ -113,7 +208,11 @@ main:has([data-formular-fertig]) {
   border-block: 4px solid var(--color-gold);
 }
 .saf-feld {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--color-tinte) / 10%) 3px 4px);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    color-mix(in oklab, var(--color-tinte) 10%, transparent) 3px 4px
+  );
 }
 /* Der Stufenbogen nimmt oben 42 % der Feldbreite: So lang hängt die Ampel, der Text beginnt immer darunter */
 .saf-lampe {
@@ -122,6 +221,21 @@ main:has([data-formular-fertig]) {
 .saf-schein {
   fill: var(--color-gold);
   opacity: 0.35;
+}
+/* Tablet: Die Reihe bleibt eine Reihe und läuft nach rechts weiter */
+@media (48rem <= width < 64rem) {
+  .saf-reihe {
+    grid-auto-flow: column;
+    grid-auto-columns: 15rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    & > * {
+      scroll-snap-align: start;
+    }
+  }
 }
 @media (width >= 48rem) {
   .saf {
@@ -143,5 +257,33 @@ main:has([data-formular-fertig]) {
   }
   .saf-reihe {
     padding: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saf-fenster {
+    animation: schiebefenster var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+  }
+  .saf-liegt {
+    animation: schiebefenster-gegen var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+  }
+  .saf-bahn {
+    display: block;
+    animation: schiebefenster var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+  }
+  .saf-rolle {
+    animation: saf-rolle var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) both;
+  }
+}
+
+@keyframes saf-rolle {
+  from {
+    scale: 1.2 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    scale: 0.35 1;
+    opacity: 0;
   }
 }

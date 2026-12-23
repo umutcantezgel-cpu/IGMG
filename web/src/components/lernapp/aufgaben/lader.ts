@@ -47,13 +47,24 @@ export const AUFGABEN_LADER: { [T in ImplementierterTyp]: () => Promise<Aufgaben
 };
 
 const BEWERTER: Partial<Record<AufgabenTyp, Bewerter>> = {};
+const GELADEN: Partial<Record<AufgabenTyp, { default: ComponentType }>> = {};
 
 /** Chunk eines Übungstyps laden und seine Bewertung merken. */
 export function ladeTyp<T extends ImplementierterTyp>(typ: T): Promise<AufgabenModul<T>> {
   return AUFGABEN_LADER[typ]().then((m) => {
     BEWERTER[typ] = m.bewerte as unknown as Bewerter;
+    GELADEN[typ] = m as unknown as { default: ComponentType };
     return m;
   });
+}
+
+/**
+ * Lader für `lazy()`: Ein vorab geholter Chunk antwortet im selben Zug. Mit einem Promise stünde nach „Weiter“ sonst für ein
+ * Bild „Aufgabe wird geladen …“ da, obwohl alles da ist.
+ */
+export function fuerLazy(typ: ImplementierterTyp): Promise<{ default: ComponentType }> {
+  const da = GELADEN[typ];
+  return (da ? { then: (fertig: (m: typeof da) => void) => fertig(da) } : ladeTyp(typ)) as unknown as Promise<{ default: ComponentType }>;
 }
 
 /** Bewertung eines geladenen Übungstyps (sonst `undefined`). */

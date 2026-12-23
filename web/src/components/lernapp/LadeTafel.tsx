@@ -29,19 +29,20 @@ export function LadeTafel({ text }: { text: string }) {
   );
 }
 
-/** Seite mit Text, während sie lädt: leere Zeilen in der Gliederung der Grammatik-Tipps */
+/** Grammatik-Tipps, während sie laden: leere Zeilen, daneben die leere Tafel der Beispiele */
 export function LadeZeilen({ text }: { text: string }) {
   return (
     <div className="flex flex-col">
       <p className="sr-only">{text}</p>
       {[0, 1].map((i) => (
-        <div key={i} aria-hidden className="einstellung">
-          <span className="lade-strich h-9 w-56 max-w-full" />
-          <span className="flex max-w-text flex-col gap-4">
+        <div key={i} aria-hidden className="tipp tipp-schritt">
+          <span className="flex flex-col gap-4">
+            <span className="lade-strich h-9 w-56 max-w-full md:h-11" />
             <span className="lade-strich h-5 w-full" />
             <span className="lade-strich h-5 w-11/12" />
             <span className="lade-strich h-5 w-3/4" />
           </span>
+          <span className="lerntafel tipptafel min-h-44" />
         </div>
       ))}
     </div>

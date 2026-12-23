@@ -687,6 +687,19 @@
   ::view-transition-group(meine-leiste) {
     z-index: 2;
   }
+  /* Der Stern ist eine eigene Ebene: Er wandert zur neuen Marke, unterwegs wechselt nur das Symbol darin */
+  .leistenfach[aria-current] > .leistenzeichen {
+    view-transition-name: leistenstern;
+  }
+  ::view-transition-group(leistenstern) {
+    z-index: 3;
+    animation-duration: var(--dauer-geste);
+    animation-timing-function: var(--ease-feder);
+  }
+  ::view-transition-old(leistenstern),
+  ::view-transition-new(leistenstern) {
+    animation-duration: var(--dauer-wechsel);
+  }
   /* `main` ist wegen des Seitenwechsels eine eigene Ebene; so liegt die Leiste auch über dem Fuß */
   main:has(.meine-leiste) {
     position: relative;

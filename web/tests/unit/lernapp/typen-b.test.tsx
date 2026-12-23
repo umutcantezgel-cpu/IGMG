@@ -369,7 +369,7 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     // Oberfläche de, Erklärung tr: Titel, Überschriften und Absätze tragen lang="tr"; Karte, „Beispiele“ und Knopf nicht
     const fremd = await vorrendern(<GrammatikTipp {...props<'grammatik_tipp'>(TIPP as Aufgabe)} />);
     expect(fremd).toMatch(/<article(?![^>]*\slang=)(?![^>]*\sdir=)[^>]*>/);
-    expect(fremd).toMatch(/<h3[^>]*lang="tr" dir="ltr"[^>]*>Almancada isimler/);
+    expect(fremd).toMatch(/<h3[^>]*lang="tr" dir="ltr"[^>]*><span>Almancada isimler/);
     expect(fremd).toMatch(/<h4[^>]*lang="tr" dir="ltr"[^>]*>Kural<\/h4>/);
     expect(fremd).toMatch(/<p lang="tr" dir="ltr"[^>]*>Almancada her isim/);
     expect(fremd).toContain('<span lang="de" dir="ltr">das Haus</span>');
@@ -377,7 +377,7 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     expect(fremd).toMatch(/<button type="button" class="[^"]*">Verstanden – weiter<\/button>/);
     // Oberfläche tr = Sprache der Erklärung: der Erklärtext erbt die Sprache der Seite, nur die Beispiele tragen lang
     const gleich = await vorrendern(<GrammatikTipp {...props<'grammatik_tipp'>(TIPP as Aufgabe, { sprache: 'tr' })} />);
-    expect(gleich).toMatch(/<h3 id="[^"]*" class="[^"]*">Almancada isimler/);
+    expect(gleich).toMatch(/<h3 id="[^"]*" class="[^"]*"><span>Almancada isimler/);
     expect(gleich).toMatch(/<p class="text-18">Almancada her isim/);
     expect(anzahl(gleich, /\slang="/g)).toBe(2);
   });
@@ -519,7 +519,7 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
       <Spieler lektion={{ ...LEKTION_B, aufgaben: [TIPP as Aufgabe] }} texte={TEXTE} sprache="de" onEreignis={nichts} />,
     );
     expect(tipp).not.toContain('type="submit"');
-    expect(tipp).toMatch(/<h2[^>]*>Tipp<\/h2>/);
+    expect(tipp).toMatch(/<h2[^>]*><span>Tipp<\/span><\/h2>/);
     const ohne = await vorrendern(
       <Spieler
         lektion={{ ...LEKTION_B, aufgaben: [SPRECHEN as Aufgabe, DIALOG as Aufgabe] }}
@@ -530,6 +530,6 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
       />,
     );
     expect(ohne).toContain('Aufgabe 1 von 1');
-    expect(ohne).toMatch(/<h2[^>]*>Wähle die passende Antwort\.<\/h2>/);
+    expect(ohne).toMatch(/<h2[^>]*><span>Wähle die passende Antwort\.<\/span><\/h2>/);
   });
 });

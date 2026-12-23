@@ -31,7 +31,7 @@ import {
 import { formatiere, type Werte, type Ziffern } from '@/lib/lernapp/format';
 import type { Sprache, Stufe } from '@/lib/lernapp/kurse';
 import { anweisung, loesungSprache, mitPruefen } from './uebungskopf';
-import { AUFGABEN_LADER, bewerterFuer, ladeTyp } from './aufgaben/lader';
+import { AUFGABEN_LADER, bewerterFuer, fuerLazy, ladeTyp } from './aufgaben/lader';
 import { Fortschrittsleiste } from './Fortschrittsleiste';
 import { Rueckmeldung } from './Rueckmeldung';
 import { Stufentor } from './Stufentor';
@@ -81,10 +81,7 @@ export type EinstufungProps = {
 type Komponenten = { [T in ImplementierterTyp]: ComponentType<AufgabenProps<T>> };
 const erzeugeKomponenten = (): Komponenten =>
   Object.fromEntries(
-    (Object.keys(AUFGABEN_LADER) as ImplementierterTyp[]).map((t) => [
-      t,
-      lazy(() => ladeTyp(t) as unknown as Promise<{ default: ComponentType }>),
-    ]),
+    (Object.keys(AUFGABEN_LADER) as ImplementierterTyp[]).map((t) => [t, lazy(() => fuerLazy(t))]),
   ) as unknown as Komponenten;
 
 /** Fängt einen fehlgeschlagenen Chunk-Abruf (ohne Netz) ab. */
@@ -127,6 +124,8 @@ export function Einstufung({
   const id = useId();
   const [st, setSt] = useState<EinstufungsStand>(() => starteEinstufung(kurs, stufen));
   const [phase, setPhase] = useState<Phase>('laedt');
+  /** Wievielte gezeigte Aufgabe: ab der zweiten kommt nur der neue Inhalt (`aufgabe-folgt`) */
+  const [folge, setFolge] = useState(0);
   const [aktuell, setAktuell] = useState<Kandidat | null>(null);
   const [antwort, setAntwort] = useState<Antwort | null>(null);
   const [auswertung, setAuswertung] = useState<Auswertung | null>(null);
@@ -172,6 +171,7 @@ export function Einstufung({
       setAntwort(null);
       setAuswertung(null);
       setNurWeiter(false);
+      setFolge((n) => n + 1);
       setPhase('frage');
     }
     naechste().catch(() => aktiv && setPhase('fehlt'));
@@ -259,8 +259,11 @@ export function Einstufung({
     );
   }
 
-  const stand = f(texte.aufgabeVon, { nr: st.verlauf.length + (phase === 'rueckmeldung' ? 0 : 1), anzahl: st.anzahl });
-  const aufgabe = phase === 'laedt' ? null : aktuell?.aufgabe;
+  // Bis die nächste Aufgabe geladen ist, bleibt die gelöste (gesperrt) stehen: kein leeres Bild zwischen zwei Aufgaben
+  const hier = st.verlauf.length - (auswertung ? 1 : 0);
+  const stand = f(texte.aufgabeVon, { nr: hier + 1, anzahl: st.anzahl });
+  const aufgabe = aktuell?.aufgabe;
+  const kopf = aufgabe ? anweisung(aufgabe, spielerTexte) : '';
   const Uebung = aufgabe ? (komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>) : null;
   return (
     <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6">
@@ -268,7 +271,7 @@ export function Einstufung({
         anteil={st.verlauf.length / st.anzahl}
         beschriftung={texte.fortschritt}
         wertText={stand}
-        fliesen={{ gesetzt: Array.from({ length: st.anzahl }, (_, i) => i < st.verlauf.length), hier: st.verlauf.length }}
+        fliesen={{ gesetzt: Array.from({ length: st.anzahl }, (_, i) => i < st.verlauf.length), hier }}
       />
       <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{stand}</p>
       {!aufgabe || !Uebung ? (
@@ -276,14 +279,22 @@ export function Einstufung({
           {texte.laedt}
         </p>
       ) : (
-        <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-1 flex-col gap-6">
+        <form
+          onSubmit={absenden}
+          noValidate
+          data-aufgabe={aufgabe.typ}
+          aria-busy={phase === 'laedt' || undefined}
+          className={`flex flex-1 flex-col gap-6 ${folge > 1 ? 'aufgabe-folgt' : ''}`}
+        >
           <h2
             id={`${id}-titel`}
             ref={titel}
             tabIndex={-1}
             className="text-24 leading-ueberschrift font-bold text-balance outline-none md:text-36"
           >
-            {anweisung(aufgabe, spielerTexte)}
+            <span key={kopf} className={folge > 1 ? 'kopf-folgt' : undefined}>
+              {kopf}
+            </span>
           </h2>
           <Grenze ersatz={<p className="text-18 text-fehler">{spielerTexte.spieler.ladefehler}</p>}>
             <Suspense fallback={<p className="text-18 text-tinte-2">{spielerTexte.spieler.laedt}</p>}>
@@ -312,6 +323,7 @@ export function Einstufung({
               {spielerTexte.spieler.pruefen}
             </button>
           ) : null}
+          {phase === 'laedt' ? <p className="aufgabe-wartet">{texte.laedt}</p> : null}
         </form>
       )}
       <Rueckmeldung

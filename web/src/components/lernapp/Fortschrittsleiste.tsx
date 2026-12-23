@@ -9,7 +9,8 @@ const KNOTEN_WEG = '520ms';
 /**
  * Lektionsleiste (B-28): füllt sich je abgeschlossener Aufgabe vom Zeilenanfang aus (`scale` auf der Füllung, Ursprung
  * am Anfang; in Rechts-nach-links wird die Leiste über `rtl:` gespiegelt). Bei reduzierter Bewegung ohne Übergang.
- * Ist die laufende Aufgabe gelöst, wandert der Knoten von der Tafel an seine Stelle im Band und webt das Stück.
+ * Ist die laufende Aufgabe gelöst, wandert der Knoten von der Tafel an seine Stelle im Band und webt das Stück. Mit „Weiter“
+ * gleitet die Marke darunter zur nächsten Aufgabe.
  * `role="progressbar"` mit Wert in Prozent und lesbarem Text.
  */
 export function Fortschrittsleiste({
@@ -34,14 +35,15 @@ export function Fortschrittsleiste({
         aria-valuemax={100}
         aria-valuenow={Math.round(a * 100)}
         aria-valuetext={wertText}
-        className="webleiste flex h-6 w-full gap-px md:h-8"
+        className="webleiste relative flex h-6 w-full gap-px md:h-8"
+        style={{ '--hier': fliesen.hier, '--n': fliesen.gesetzt.length } as CSSProperties}
       >
         {fliesen.gesetzt.map((da, i) => {
           const eben = da && i === fliesen.hier;
           return (
             <span
               key={i}
-              className={`kettfaden relative flex-1 rtl:-scale-x-100 ${i === fliesen.hier ? 'border-b-4 border-tinte' : ''}`}
+              className="kettfaden relative flex-1 rtl:-scale-x-100"
               style={{ '--ort': (i + 0.5) / fliesen.gesetzt.length } as CSSProperties}
             >
               <span
@@ -52,6 +54,7 @@ export function Fortschrittsleiste({
             </span>
           );
         })}
+        <span aria-hidden className="webmarke" />
       </div>
     );
   }

@@ -58,8 +58,15 @@
   }
 }
 .tafel-laedt {
-  min-block-size: clamp(12rem, 40svh, 24rem);
+  min-block-size: clamp(9rem, calc(100svh - 38rem), 22rem);
   color: var(--color-minze);
+  @media (width >= 48rem) {
+    min-block-size: clamp(13rem, 30svh, 24rem);
+  }
+  @media (width >= 64rem) {
+    inline-size: calc(50% - 1rem);
+    min-block-size: clamp(18rem, 48svh, 32rem);
+  }
 }
 .tafelmarke {
   color: var(--color-minze);
@@ -88,6 +95,83 @@
 .lerntafel .tafelknopf-fehler {
   color: var(--color-weiss);
   font-weight: 700;
+}
+
+/*
+ * Grammatik-Tipps (TippsInsel.tsx): links die Erklärung, rechts haftend die Tafel mit den Beispielen in der Zielsprache; am
+ * Telefon untereinander. Jeder Satz steht auf einer goldenen Linie. Die Tafel rückt beim Heranrollen an ihren Platz, die Linien
+ * ziehen sich darunter – der Text ist dabei immer lesbar.
+ */
+.tipp {
+  padding-block: 2rem 2.5rem;
+  border-block-start: 2px solid var(--color-tinte);
+  @media (width >= 64rem) {
+    padding-block: 2.5rem 4rem;
+  }
+}
+.tipp-schritt {
+  display: grid;
+  gap: 1.5rem;
+  & + & {
+    margin-block-start: 2rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 4rem;
+  }
+}
+.tipptafel {
+  align-items: stretch;
+  gap: 0;
+  padding: calc(var(--band) + 1rem) 1rem;
+  font-weight: 700;
+  text-align: start;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  & > p {
+    position: relative;
+    padding-block: 0.625rem 0.75rem;
+    text-wrap: balance;
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      block-size: 2px;
+      background: var(--color-gold);
+      transform-origin: 0 50%;
+    }
+    &:dir(rtl)::after {
+      transform-origin: 100% 50%;
+    }
+  }
+  & strong {
+    color: var(--color-gold);
+  }
+  @media (width >= 64rem) {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    align-self: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .tipptafel {
+      animation: tafel-rueckt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+      & > p::after {
+        animation: fuge-waechst linear both;
+        animation-timeline: view();
+        animation-range: entry 100% cover 35%;
+      }
+    }
+  }
+}
+@keyframes tafel-rueckt {
+  from {
+    translate: 0 3.5rem;
+  }
 }
 
 /* Das leere Fach auf der Tafel: weiß liegt die eigene Wahl darin, in Gold setzt sich die Lösung hinein */
@@ -921,6 +1005,39 @@ form[data-aufgabe='dialog'] .hand {
   }
 }
 
+/* Marke unter der laufenden Aufgabe im Band: Mit „Weiter“ gleitet sie ein Stück weiter */
+.webmarke {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: calc((100% + 1px) / var(--n) - 1px);
+  block-size: 0.25rem;
+  background: currentcolor;
+  translate: calc(var(--hier) * (100% + 1px) * var(--seite, 1)) 0;
+  &:dir(rtl) {
+    --seite: -1;
+  }
+}
+
+/* Nach „Weiter“ sinkt das Rückmeldeblatt weg: eine leere Fläche in seiner Farbe, darunter steht schon die nächste Aufgabe */
+.blatt-geht {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: none;
+  block-size: var(--hoehe);
+  clip-path: inset(0 -100vmax);
+  pointer-events: none;
+  @media (width < 48rem) {
+    inset-block-end: -0.75rem;
+  }
+}
+/* Einstufung: Die nächste Aufgabe braucht länger; der Satz kommt erst dann */
+.aufgabe-wartet {
+  margin-block-start: auto;
+  color: var(--color-tinte-2);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .loesungsfach-geloest::before,
   .antwortblase-geloest .antwortwort::before {
@@ -941,6 +1058,84 @@ form[data-aufgabe='dialog'] .hand {
   }
   .paarnaht {
     animation: naht-setzt var(--dauer-auftritt) var(--ease-eintritt) both;
+  }
+  .webmarke {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  .blatt-geht {
+    display: block;
+    animation: blatt-geht var(--dauer-rueckmeldung) var(--ease-austritt) both;
+  }
+  .aufgabe-wartet {
+    animation: einblenden var(--dauer-wechsel) var(--ease-standard) 0.9s backwards;
+  }
+
+  /*
+   * „Weiter“ (`aufgabe-folgt` ab der zweiten Aufgabe): Tafel, Kopf und Band stehen. Das neue Wort kommt auf die Tafel, die
+   * Antworten folgen der Reihe nach, „Prüfen“ blendet ein. Tippen und Tasten gelten ab dem ersten Bild. Bewegt wird nur, was
+   * mit der Aufgabe neu entsteht; das Fach und umsortierte Schritte (neu eingehängt bei jeder Wahl) stehen.
+   */
+  .aufgabe-folgt {
+    --takt: 40ms;
+    & .lerntafel > :not(.gespraech, .loesungsfach, .sr-only),
+    & .gespraech > li {
+      animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--stufe, 0) * var(--takt)) backwards;
+    }
+    /* Platten sind vom ersten Bild an da, erst blass: Unter der Tafel klafft keine leere Fläche */
+    & :is(.tafelpaar, fieldset, .hand) > .antwortreihe > label,
+    & .paarreihe .paarkachel,
+    & .schubladen > li,
+    & .formenblatt tbody > tr,
+    & .leseblatt > :not(.lerntafel),
+    & .hand > :not(fieldset),
+    & :is(.perlen, .plattenkasten, .antwortzeile, .spurfeld),
+    & .lesepult > section + section,
+    & .schreibpult > :not(.lerntafel) {
+      animation: platte-kommt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--stufe, 0) * var(--takt)) backwards;
+    }
+    & :is(.antwortreihe > label, .paarreihe > li, .schubladen > li, tbody > tr) {
+      --stufe: 1;
+      &:nth-of-type(2) {
+        --stufe: 2;
+      }
+      &:nth-of-type(3) {
+        --stufe: 3;
+      }
+      &:nth-of-type(4) {
+        --stufe: 4;
+      }
+      &:nth-of-type(5) {
+        --stufe: 5;
+      }
+      &:nth-of-type(n + 6) {
+        --stufe: 6;
+      }
+    }
+    & :is(.perlen, .hand > *, .plattenkasten, .spurfeld, .lerntafel > :nth-child(2), .gespraech > li:nth-child(2)) {
+      --stufe: 2;
+    }
+    & > .uebung-knopf {
+      animation: einblenden var(--dauer-rueckmeldung) var(--ease-standard) backwards;
+    }
+    /* kam die Aufgabe davor ohne Tafel aus, erscheint sie wie die Platten */
+    &[data-vorige='paare'] .lerntafel {
+      animation: platte-kommt var(--dauer-wechsel) var(--ease-eintritt) backwards;
+    }
+  }
+  .kopf-folgt {
+    display: block;
+    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) backwards;
+  }
+}
+@keyframes platte-kommt {
+  from {
+    translate: 0 0.75rem;
+    opacity: 0.35;
+  }
+}
+@keyframes blatt-geht {
+  to {
+    translate: 0 100%;
   }
 }
 @keyframes loesung-setzt {

@@ -33,7 +33,7 @@ import type { KursSlug } from '@/lib/lernapp/kurse';
 import { AbschlussRing } from './Abschluss';
 import type { AbschlussAnzeige } from './AbschlussInhalt';
 import { anweisung, loesungSprache, mitPruefen } from './uebungskopf';
-import { AUFGABEN_LADER, bewerterFuer, ladeTyp } from './aufgaben/lader';
+import { AUFGABEN_LADER, bewerterFuer, fuerLazy, ladeTyp } from './aufgaben/lader';
 import { Fortschrittsleiste } from './Fortschrittsleiste';
 import type { MeldenDialogProps } from './MeldenDialog';
 import { Rueckmeldung } from './Rueckmeldung';
@@ -99,10 +99,7 @@ export type SpielerProps = {
 type Komponenten = { [T in ImplementierterTyp]: ComponentType<AufgabenProps<T>> };
 const erzeugeKomponenten = (): Komponenten =>
   Object.fromEntries(
-    (Object.keys(AUFGABEN_LADER) as ImplementierterTyp[]).map((t) => [
-      t,
-      lazy(() => ladeTyp(t) as unknown as Promise<{ default: ComponentType }>),
-    ]),
+    (Object.keys(AUFGABEN_LADER) as ImplementierterTyp[]).map((t) => [t, lazy(() => fuerLazy(t))]),
   ) as unknown as Komponenten;
 
 /** Aufgaben, die mit den Einstellungen nicht spielbar sind, fallen vor dem Start weg (keine Sackgasse, KERN 4.0 §8). */
@@ -307,6 +304,9 @@ export function Spieler({
   }
 
   const aufgabe = a.aufgabe;
+  const kopf = anweisung(aufgabe, texte);
+  // „Weiter“ (`aufgabe-folgt` in aufgabe.css): Band und Tafel stehen, nur der neue Inhalt kommt; die erste Aufgabe bleibt ruhig
+  const vorige = s.pos > 0 ? s.aufgaben[s.reihe[s.pos - 1] ?? -1] : undefined;
   const Uebung = komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>;
   const stand = f(texte.spieler.aufgabeVon, { nr: a.index + 1, anzahl: s.aufgaben.length });
   const auswertung = s.phase === 'rueckmeldung' ? s.letzte : null;
@@ -323,14 +323,22 @@ export function Spieler({
         fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
       />
       <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
-      <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-1 flex-col gap-6">
+      <form
+        onSubmit={absenden}
+        noValidate
+        data-aufgabe={aufgabe.typ}
+        data-vorige={vorige?.typ}
+        className={`flex flex-1 flex-col gap-6 ${vorige ? 'aufgabe-folgt' : ''}`}
+      >
         <h2
           id={`${id}-titel`}
           ref={titel}
           tabIndex={-1}
           className="text-24 leading-ueberschrift font-bold text-balance outline-none md:text-36"
         >
-          {anweisung(aufgabe, texte)}
+          <span key={kopf} className={vorige && anweisung(vorige, texte) !== kopf ? 'kopf-folgt' : undefined}>
+            {kopf}
+          </span>
         </h2>
         <Ladegrenze
           key={ladeVersuch}

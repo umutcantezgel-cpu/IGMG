@@ -6,7 +6,7 @@ import { Titeltext } from '../Titeltext';
  * Kopf der Formularseiten (Musterkatalog 11, „Zeile“): Titel und ein Satz auf der Farbe des Seitenkopfs, ohne Himmel und
  * ohne Muster – neben Feldern bleibt es ruhig. `oben` steht in der Zeile der Kennung (Rückweg), `weiter` unter dem Satz.
  * `zierde` (`Zierden.tsx`): ab md rechts ein einzelner Gegenstand, der auf der Unterkante des Kopfs steht; am Telefon unter dem Satz,
- * rechts.
+ * rechts. `darunter`: was über die Unterkante auf das Blatt ragt (der Reihenteppich); der Kopf endet dann hinter ihm.
  */
 export function FormularKopf({
   titel,
@@ -15,6 +15,7 @@ export function FormularKopf({
   oben,
   weiter,
   zierde,
+  darunter,
 }: {
   titel: string;
   untertitel?: string;
@@ -22,17 +23,25 @@ export function FormularKopf({
   oben?: ReactNode;
   weiter?: ReactNode;
   zierde?: ReactNode;
+  darunter?: ReactNode;
 }) {
   return (
-    <div className="bg-licht-1 text-licht-text">
-      <div className="relative mx-auto max-w-(--container-inhalt) px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-12">
+    <div className={cn('text-licht-text', darunter ? 'kopf-ueber-kante' : 'bg-licht-1')}>
+      <div className={cn('relative mx-auto max-w-(--container-inhalt) px-4 pt-4 md:px-8 md:pt-6', darunter ? 'pb-6' : 'pb-8 md:pb-12')}>
         {kennung || oben ? (
           <div className="flex flex-wrap items-center justify-between gap-x-8">
             {kennung ? <p className="text-18 font-bold text-licht-text-2">{kennung}</p> : null}
             {oben ? <div className="max-md:order-first max-md:w-full">{oben}</div> : null}
           </div>
         ) : null}
-        <div className={cn('flex flex-col gap-3 pt-1', /[ÖÜĞİ]/.test(titel) && 'md:pt-3', zierde && 'md:min-h-44 md:pr-72 lg:pr-88')}>
+        <div
+          className={cn(
+            'flex flex-col gap-3 pt-1',
+            /[ÖÜĞİ]/.test(titel) && 'md:pt-3',
+            zierde && 'md:min-h-44 md:pr-72 lg:pr-88',
+            darunter && 'xl:flex-row xl:items-end xl:gap-12 xl:*:flex-1 xl:*:first:w-[11.8em] xl:*:first:flex-none xl:*:last:pb-1',
+          )}
+        >
           <h1 className="text-display-1 font-bold text-balance">
             <Titeltext>{titel}</Titeltext>
           </h1>
@@ -45,6 +54,7 @@ export function FormularKopf({
           </div>
         ) : null}
       </div>
+      {darunter}
     </div>
   );
 }

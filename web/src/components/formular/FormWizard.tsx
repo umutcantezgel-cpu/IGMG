@@ -15,8 +15,10 @@ import { SendenKnopf } from './SendenKnopf';
 const SPALTEN_LG: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
 /** Glasur der erledigten Schritte, der Reihe nach (ADR 0055): Das Formular ist ein Weg aus Fliesen (Koralle bleibt Fehlern und Festen vorbehalten). */
 const GLASUR = ['bg-zypresse text-weiss', 'bg-gold text-tinte', 'bg-salbei text-weiss', 'bg-minze text-tinte', 'bg-gruen-700 text-weiss'];
-/** Blendet den neuen Schritt in der Überblendung `dauer-wechsel` ein (B-04). */
-const BLENDET_EIN: CSSProperties = { '--dauer': 'var(--dauer-wechsel)' } as CSSProperties;
+/** Platz eines Schritts auf dem Weg: `--wizard-schritt` am Formular läuft zum neuen Schritt, alles andere folgt (formular.css, B-04). */
+const platz = (i: number) => ({ '--i': i }) as CSSProperties;
+
+type Schrittstand = 'erledigt' | 'aktuell' | 'kommend';
 
 export type WizardGruppe = { titel: string; hinweis?: string; inhalt: ReactNode };
 export type WizardSchritt = { titel: string; gruppen: WizardGruppe[] };
@@ -25,14 +27,15 @@ export type WizardSchritt = { titel: string; gruppen: WizardGruppe[] };
  * Schrittmarke (K-008): Fliese in Achtsternform; erledigt glasiert mit Häkchen, aktuell in Tiefgrün mit Ziffer, kommend
  * als blasse, noch nicht gesetzte Fliese.
  */
-function Schrittmarke({ nr, stand }: { nr: number; stand: 'erledigt' | 'aktuell' | 'kommend' }) {
+function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
   return (
     <span
       aria-hidden
+      style={platz(nr - 1)}
       className={cn(
         'grid size-12 shrink-0 place-items-center font-display text-20 font-bold sternform',
-        stand === 'erledigt' && GLASUR[(nr - 1) % GLASUR.length],
-        stand === 'aktuell' && 'bg-gruen-950 text-weiss',
+        stand === 'erledigt' && `wizard-gesetzt ${GLASUR[(nr - 1) % GLASUR.length]}`,
+        stand === 'aktuell' && 'bg-tinte text-weiss',
         stand === 'kommend' && 'bg-gruen-100 text-tinte',
       )}
     >
@@ -46,6 +49,8 @@ function Schrittmarke({ nr, stand }: { nr: number; stand: 'erledigt' | 'aktuell'
  * Alle Schritte stehen im Formular, nur der aktuelle ist sichtbar (`hidden`) – so bleiben Eingaben erhalten.
  * „Weiter“ und „Zurück“ senden das Formular (`richtung`), `wizardSchritt()` prüft auf dem Server den Schritt
  * und die Action rendert den nächsten. Funktioniert auch ohne JavaScript. ALTCHA nur im letzten Schritt.
+ * Beim Schrittwechsel setzt sich die Marke des erledigten Schritts, die Linie wächst zur nächsten, und der neue Schritt kommt
+ * aus der Laufrichtung („Zurück“ von links) – nur in CSS, deshalb nie beim ersten Laden.
  * Erster Absende-Knopf im Formular ist ein unsichtbares „Weiter“: Die Eingabetaste geht vor, nicht zurück.
  */
 export async function FormWizard({
@@ -57,7 +62,6 @@ export async function FormWizard({
   fehlerTexte = {},
   sendenText,
   altcha,
-  gewechselt = false,
   anordnung = 'oben',
   zierde,
 }: {
@@ -74,8 +78,6 @@ export async function FormWizard({
   sendenText: string;
   /** `<AltchaFeld key=… />` – wird nur im letzten Schritt gerendert */
   altcha: ReactNode;
-  /** true nach einem Schrittwechsel ohne Fehler: der sichtbare Schritt blendet ein (B-04); beim ersten Laden nicht */
-  gewechselt?: boolean;
   /** `seitenleiste`: Schrittliste links neben dem Formular ab 1024 px; `oben` (Standard): darüber */
   anordnung?: 'oben' | 'seitenleiste';
   /** Schmuck unter der Schrittliste ab 1024 px (nur `seitenleiste`), z. B. `FormularMosaik` */
@@ -86,11 +88,13 @@ export async function FormWizard({
   const schritt = Math.min(Math.max(aktuell, 0), letzter);
   const fehler = { ...(t.raw('fehler') as Record<string, string>), ...fehlerTexte };
   const seitenleiste = anordnung === 'seitenleiste';
+  const stand = (i: number): Schrittstand => (i < schritt ? 'erledigt' : i === schritt ? 'aktuell' : 'kommend');
   return (
     <div
       data-schritt={schritt}
+      style={{ '--wizard-schritt': schritt } as CSSProperties}
       className={cn(
-        'flex flex-col gap-10',
+        'wizard flex flex-col gap-10',
         seitenleiste && 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-start lg:gap-16',
       )}
     >
@@ -107,8 +111,8 @@ export async function FormWizard({
         <div aria-hidden className="flex items-center lg:hidden">
           {schritte.map((s, i) => (
             <Fragment key={s.titel}>
-              {i > 0 ? <span className={cn('h-1 flex-1', i <= schritt ? 'bg-tinte' : 'bg-gruen-100')} /> : null}
-              <Schrittmarke nr={i + 1} stand={i < schritt ? 'erledigt' : i === schritt ? 'aktuell' : 'kommend'} />
+              {i > 0 ? <span className="wizard-linie h-1 flex-1" style={platz(i)} /> : null}
+              <Schrittmarke nr={i + 1} stand={stand(i)} />
             </Fragment>
           ))}
         </div>
@@ -121,9 +125,7 @@ export async function FormWizard({
           {schritte.map((s, i) => (
             <li key={s.titel} aria-current={i === schritt ? 'step' : undefined} className="relative flex min-w-0 flex-col gap-1.5">
               {/* Linie über dem Titel ab 1024 px (in der Seitenleiste entfällt sie: die Marke zeigt den Stand) */}
-              {seitenleiste ? null : (
-                <span aria-hidden className={cn('hidden h-1 lg:mb-3 lg:block', i <= schritt ? 'bg-tinte' : 'bg-gruen-100')} />
-              )}
+              {seitenleiste ? null : <span aria-hidden className="wizard-linie hidden h-1 lg:mb-3 lg:block" style={platz(i)} />}
               <span
                 className={cn(
                   'flex min-w-0 flex-row items-center gap-4 text-20 leading-tight font-bold',
@@ -131,15 +133,16 @@ export async function FormWizard({
                   i === schritt ? 'text-tinte' : 'text-tinte-2',
                 )}
               >
-                <Schrittmarke nr={i + 1} stand={i < schritt ? 'erledigt' : i === schritt ? 'aktuell' : 'kommend'} />
+                <Schrittmarke nr={i + 1} stand={stand(i)} />
                 <span className="min-w-0">{s.titel}</span>
                 {i < schritt ? <span className="sr-only">{t('wizard.erledigt')}</span> : null}
               </span>
-              {/* Seitenleiste ab 1024 px: Linie Spitze an Spitze zur nächsten Marke, grün bis zur aktuellen; statisch, ohne Bewegung */}
+              {/* Seitenleiste ab 1024 px: Linie Spitze an Spitze zur nächsten Marke, gefüllt bis zur aktuellen */}
               {seitenleiste && i < letzter ? (
                 <span
                   aria-hidden
-                  className={cn('absolute top-12 -bottom-6 left-5.5 hidden w-1 lg:block', i < schritt ? 'bg-tinte' : 'bg-gruen-100')}
+                  className="wizard-linie wizard-linie-ab absolute top-12 -bottom-6 left-5.5 hidden w-1 lg:block"
+                  style={platz(i + 1)}
                 />
               ) : null}
             </li>
@@ -160,12 +163,7 @@ export async function FormWizard({
         <input type="hidden" name="schritt" value={schritt} />
         <input type="hidden" name="sprache" value={sprache} />
         {schritte.map((s, i) => (
-          <div
-            key={s.titel}
-            hidden={i !== schritt}
-            className={cn('flex flex-col gap-12', gewechselt && i === schritt && 'blendet-ein')}
-            style={gewechselt && i === schritt ? BLENDET_EIN : undefined}
-          >
+          <div key={s.titel} hidden={i !== schritt} className="wizard-schritt flex flex-col gap-12" style={platz(i)}>
             {s.gruppen.map((g) => (
               <fieldset key={g.titel} className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
                 {/* `float`: Die Legende steht dadurch unter der Linie statt auf ihr */}

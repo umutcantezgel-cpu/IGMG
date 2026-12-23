@@ -7,7 +7,7 @@ import { feldId } from './Felder';
 
 /**
  * Rückmeldung nach dem Absenden (K-07, FormWizard.dc.html), auf dem Server gerendert (E-028): Fehler-Zusammenfassung
- * mit Sprungverweisen bzw. Erfolg. `data-fokus` – `FormularInsel` setzt den Fokus nach jeder Antwort dorthin.
+ * mit Sprungverweisen bzw. Erfolg, beide treten auf (`tritt-auf`). `data-fokus` – `FormularInsel` setzt den Fokus nach jeder Antwort dorthin.
  * `felder` ordnet Feldnamen ihre Beschriftung zu, `texte.fehler` übersetzt Fehlerschlüssel.
  */
 export function FehlerZusammenfassung({
@@ -27,7 +27,7 @@ export function FehlerZusammenfassung({
       data-fokus
       tabIndex={-1}
       role="alert"
-      className="flex items-start gap-4 rounded-md border-2 border-fehler bg-fehler-toenung p-5 outline-none"
+      className="tritt-auf flex items-start gap-4 rounded-md border-2 border-fehler bg-fehler-toenung p-5 outline-none"
     >
       <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-fehler" />
       <div className="flex min-w-0 flex-col gap-1">
@@ -69,7 +69,7 @@ export function Erfolg({ text }: { text: string }) {
 /**
  * Erfolgsansicht mehrstufiger Formulare (FormWizard.dc.html:16–24): tiefgrüne Tafel mit goldenem Gitter, Zustandsgrafik „erfolg“ (B-11,
  * tritt mit `tritt-auf` auf), Überschrift, Text, optional „So geht es weiter“ und Verweise (erster gefüllt, weitere
- * umrandet). Die Fehlerzusammenfassung dagegen bewegt sich nicht.
+ * umrandet).
  */
 export function ErfolgsAnsicht({
   titel,

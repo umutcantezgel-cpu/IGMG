@@ -12,12 +12,12 @@ const HALB_RECHTS = 'translate(100 0) scale(-1 1)';
 const AUGE = 104;
 /** Jedes Tor steht ein gutes Drittel weiter hinten */
 const TIEFE = 0.62;
-const WAND = ['fill-gruen-800', 'fill-kobalt', 'fill-salbei', 'fill-koralle', 'fill-gruen-700'] as const;
+const WAND = ['fill-gruen-800', 'fill-gruen-950', 'fill-salbei', 'fill-koralle', 'fill-gruen-700'] as const;
 const STEIN = [
   'fill-koralle stroke-koralle',
   'fill-gold stroke-gold',
   'fill-gruen-950 stroke-gruen-950',
-  'fill-kobalt stroke-kobalt',
+  'fill-gruen-950 stroke-gruen-950',
   'fill-gold stroke-gold',
 ] as const;
 /** Schlussstein über der Naht der beiden Bogenhälften */
