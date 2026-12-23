@@ -4,7 +4,8 @@ import { Check, Info } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { useLicht } from '@/components/website/leiste/useLicht';
-import { TagesbogenLive, type TagesbogenTexte } from '@/components/website/start/TagesbogenLive';
+import { TagesbogenBeiBedarf } from '@/components/website/start/TagesbogenBeiBedarf';
+import type { TagesbogenTexte } from '@/components/website/start/TagesbogenLive';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { berlinerDatum, naechstesGebet, type NaechstesGebet, uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
@@ -185,7 +186,7 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
                     <span className="text-20 font-bold md:text-24">{datumText}</span>
                     <span className="font-display text-display-2 font-bold text-balance text-gold">{hijriText}</span>
                   </p>
-                  <TagesbogenLive ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_KOBALT} />
+                  <TagesbogenBeiBedarf ruhig tage={tage} referenz={referenz} texte={bogenTexte} className={BOGEN_AUF_KOBALT} />
                 </div>
               </div>
             ),

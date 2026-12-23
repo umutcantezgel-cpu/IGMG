@@ -78,6 +78,7 @@ test.describe('Tagesbogen auf /gebetszeiten', () => {
   test('Desktop: die sechs Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'die einzeilige Reihe gilt ab 36 rem Bogenbreite');
     await page.goto('/gebetszeiten');
+    await page.locator('[data-bogen]').scrollIntoViewIfNeeded(); // lädt erst in Sicht
     const namen = page.locator('figure').filter({ hasText: START.bogenTitel }).first().locator('ol > li > span:first-child');
     await expect(namen).toHaveCount(6);
     const oben = await namen.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
@@ -90,6 +91,7 @@ test.describe('Tagesbogen auf /gebetszeiten', () => {
   test('nach Isha steht rechts die Marke „jetzt“ (ST-4)', async ({ page }) => {
     // Isha der Seite lesen, dann mit der Uhr 10 Minuten nach Isha (heute, Europe/Berlin) neu laden
     await page.goto('/gebetszeiten');
+    await page.locator('[data-bogen]').scrollIntoViewIfNeeded(); // lädt erst in Sicht
     const figur = page.locator('figure').filter({ hasText: START.bogenTitel }).first();
     const isha = (await figur.locator('ol > li').last().locator('span').last().textContent())!.trim();
     const [h, m] = isha.split(':').map(Number);
@@ -102,6 +104,7 @@ test.describe('Tagesbogen auf /gebetszeiten', () => {
       .split('GMT')[1];
     await page.clock.install({ time: new Date(`${heute}T${zeit}:00${versatz}`) });
     await page.reload();
+    await page.locator('[data-bogen]').scrollIntoViewIfNeeded();
     const bogen = page.locator('figure').filter({ hasText: START.bogenTitel }).first();
     const marke = bogen.getByText(START.bogenJetzt, { exact: true });
     await expect(marke).toBeVisible();
