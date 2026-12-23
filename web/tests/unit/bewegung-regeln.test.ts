@@ -165,9 +165,19 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-fuellt',
       'haus-stern',
       'haus-strom',
+      'haus-post',
+      'haus-klappe',
+      'haus-tasche',
+      'haus-medaillon',
+      'haus-linie-quer',
+      'haus-spirale',
+      'haus-fastentag',
+      'haus-deckt',
+      'haus-buch',
+      'haus-zettel',
     ],
     'start.css': ['licht-wandert', 'sonne-zieht'],
-    'werkstatt.css': ['lupe-wandert', 'schale-dreht', 'schale-rollt', 'siraze-webt'],
+    'werkstatt.css': ['lupe-wandert', 'schale-dreht', 'schale-rollt', 'siraze-webt', 'garten-quer', 'garten-laengs'],
   };
 
   it('@keyframes der Bereiche nur aus dem Register, jede Datei mit einer Regel für reduzierte Bewegung', () => {

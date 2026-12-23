@@ -3,6 +3,7 @@
  * `{ de, tr, en }` und eigenen Namensräumen. `src/i18n/request.ts` führt sie über die Hauptdateien zusammen;
  * `pnpm sprachen:pruefen` prüft Vollständigkeit und meldet Überschneidungen. Neue Bereiche nur hier eintragen.
  */
+import alleSeiten from './alle-seiten.json';
 import anzeige from './anzeige.json';
 import fehlergrenze from './fehlergrenze.json';
 import fehlerseiten from './fehlerseiten.json';
@@ -64,6 +65,7 @@ type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
 export const BEREICHE: Record<string, BereichsDatei> = {
+  alleSeiten,
   anzeige,
   fehlergrenze,
   fehlerseiten,

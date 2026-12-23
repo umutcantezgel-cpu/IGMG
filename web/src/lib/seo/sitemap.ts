@@ -50,6 +50,7 @@ export const FESTE_ZIELE = [
   '/astrolabium',
   '/grusskarte',
   '/urkunde',
+  '/alle-seiten',
 ] as const satisfies readonly Ziel[];
 
 /** Ein Ziel mit optionalem Änderungszeitpunkt (ISO, aus `aktualisiertAm`). */

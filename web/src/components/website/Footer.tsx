@@ -49,7 +49,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('fuss');
   // Rechtslinks der neuen Seiten: Texte aus deren Bereichsdateien (messages/bereiche/barrierefreiheit.json, quellen.json)
-  const [tb, tq] = await Promise.all([getTranslations('barrierefreiheit'), getTranslations('quellen')]);
+  const [tb, tq, ta] = await Promise.all([getTranslations('barrierefreiheit'), getTranslations('quellen'), getTranslations('alleSeiten')]);
   const kontakt = await ladeSeiteninhalt('kontakt');
   const adresse = angabe(kontakt.adresse);
   const telefonText = angabe(kontakt.telefon);
@@ -179,6 +179,11 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-16 md:px-8">
           <p className="text-licht-text-2">{t('rechte', { jahr })}</p>
           <ul aria-label={t('rechtliches')} className="flex flex-wrap gap-x-4 gap-y-1">
+            <li>
+              <Link href="/alle-seiten" prefetch={prefetch} className={TEXTLINK}>
+                {ta('titel')}
+              </Link>
+            </li>
             <li>
               <Link href="/datenschutz" prefetch={prefetch} className={TEXTLINK}>
                 {t('datenschutz')}

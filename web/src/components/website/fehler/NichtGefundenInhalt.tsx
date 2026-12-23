@@ -10,18 +10,24 @@ import { Zustandsbuehne } from './Zustandsbuehne';
 /**
  * Inhalt „Seite nicht gefunden“ (Blatt S24, Variante 404) für die Adressen unter [locale] (Datei [...rest]/page.tsx)
  * und die Datei not-found.tsx des Abschnitts. Server-Komponente ohne Parameter: statisch (K-01), ohne Anfrage an Dritte.
- * Bühne (ADR 0055): In der Fliesenwand fehlt eine Fliese, sie liegt daneben. Darunter fünf Wege als Register (Namen aus
+ * Bühne (ADR 0055): In der Fliesenwand fehlt eine Fliese, sie liegt daneben. Darunter sechs Wege als Register (Namen aus
  * den bestehenden Schlüsseln).
  */
 export async function NichtGefundenInhalt() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tk, ts] = await Promise.all([getTranslations('fehlerseiten'), getTranslations('kopf'), getTranslations('suche')]);
+  const [t, tk, ts, ta] = await Promise.all([
+    getTranslations('fehlerseiten'),
+    getTranslations('kopf'),
+    getTranslations('suche'),
+    getTranslations('alleSeiten'),
+  ]);
   const wege = [
     { ziel: '/gebetszeiten', text: tk('gebetszeiten'), dazu: tk('bGebetszeiten') },
     { ziel: '/veranstaltungen', text: tk('veranstaltungen'), dazu: tk('bVeranstaltungen') },
     { ziel: '/bildung/korankurse', text: tk('korankurse'), dazu: tk('bKorankurse') },
     { ziel: '/kontakt', text: tk('kontakt'), dazu: tk('bKontakt') },
     { ziel: '/suche', text: ts('titel') },
+    { ziel: '/alle-seiten', text: ta('titel'), dazu: ta('untertitel') },
   ] as const;
   return (
     <Seitenrahmen bereich="keiner" seite="nicht-gefunden" sprachZiel="/" pfad={[{ label: t('nichtGefunden.titel') }]}>

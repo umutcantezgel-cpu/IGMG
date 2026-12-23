@@ -413,3 +413,33 @@
 :root[data-licht='yatsi'] [data-spalte='yatsi']::before {
   visibility: visible;
 }
+
+/* Gartenteppich (/alle-seiten): Das Wasser fließt, solange man rollt; sonst steht es */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .garten-wasser,
+    .garten-wasser-laengs {
+      animation: garten-quer linear both;
+      animation-timeline: view();
+    }
+    .garten-wasser-laengs {
+      animation-name: garten-laengs;
+    }
+  }
+}
+@keyframes garten-quer {
+  from {
+    transform: translateX(-6rem);
+  }
+  to {
+    transform: translateX(6rem);
+  }
+}
+@keyframes garten-laengs {
+  from {
+    transform: translateY(-6rem);
+  }
+  to {
+    transform: translateY(6rem);
+  }
+}

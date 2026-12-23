@@ -30,6 +30,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/astrolabium',
   '/grusskarte',
   '/urkunde',
+  '/alle-seiten',
   '/mitglied-werden',
   '/webseite-fuer-moscheen',
   '/meldung',
