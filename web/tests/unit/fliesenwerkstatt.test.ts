@@ -8,6 +8,7 @@ import {
   FORM,
   GLASUREN,
   musterAus,
+  netzAcht,
   nummer,
   REIHEN,
   spiegelungen,
@@ -46,16 +47,22 @@ describe('Fliesenwerkstatt', () => {
 
   it('geteilter Link: hin und zurück gleich, Fremdes wird abgelehnt', () => {
     const farben = alle.map((i) => (i * 5) % 8);
-    expect(ausText(alsText(farben, 0.7))).toEqual({ farben, innen: 0.7 });
+    expect(ausText(alsText(farben, 0.7))).toEqual({ raster: 'acht', farben, innen: 0.7 });
     for (const text of ['', '70.', 'x', '70.<script>', `99.${'A'.repeat(FLAECHEN / 2)}`]) expect(ausText(text)).toBeNull();
   });
 
-  it('Ausmalbild ohne Farben, Bild mit aufgelösten Farben', () => {
-    const wand = musterAus('Wetzlar');
-    const malen = alsSvg(wand, FORM.start, null, '#000');
-    expect(malen.match(/fill="none"/g)?.length).toBe(FLAECHEN + 1);
-    const bild = alsSvg(wand, FORM.start, (g) => `farbe-${g}`, '#000');
+  it('Ziegelrot ist nie der Grund einer Wand: rote Zwischenfelder läsen sich als Kreuze', () => {
+    const rot = GLASUREN.indexOf('koralle');
+    for (let i = 0; i < 200; i++) {
+      const wand = musterAus(`Wort ${i}`);
+      expect(alle.filter((nr) => flaeche(nr).art === 'feld' && wand[nr] === rot)).toEqual([]);
+    }
+  });
+
+  it('Bild mit aufgelösten Farben, jede Fläche einmal', () => {
+    const bild = alsSvg(netzAcht(), musterAus('Wetzlar'), FORM.start, (g) => `farbe-${g}`, 'linie');
     expect(bild).not.toContain('var(');
-    expect(bild).toContain('farbe-');
+    expect(bild.match(/fill="farbe-/g)?.length).toBe(FLAECHEN);
+    expect(bild).toContain('stroke="linie"');
   });
 });

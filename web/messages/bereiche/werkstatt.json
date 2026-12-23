@@ -3,8 +3,8 @@
     "werkstatt": {
       "kennung": "Zum Mitmachen",
       "titel": "Fliesenwerkstatt",
-      "untertitel": "Legen Sie Ihre eigene Wand aus Achtsternen: Farbe wählen, tippen, fertig. Als Bild zum Behalten oder als Ausmalbild zum Drucken.",
-      "metaBeschreibung": "Sternmuster selbst legen: Farben wählen, spiegeln, als Bild speichern oder als Ausmalbild drucken. Mit einer Anleitung, wie das Muster aus einem Kreis entsteht.",
+      "untertitel": "Legen Sie Ihre eigene Wand aus Sternen: Farbe wählen, tippen, fertig. Dann kommt sie aufs Handy oder als Ausmalbuch aufs Papier.",
+      "metaBeschreibung": "Sternmuster selbst legen: Farben wählen, spiegeln, als Hintergrundbild fürs Handy speichern oder als Ausmalbuch drucken. Mit einer Anleitung, wie das Muster aus einem Kreis entsteht.",
       "lupe": "Unter der Glasur liegt die Zeichnung: Fahren Sie mit Maus oder Finger über die Fliesen.",
       "wand": "Ihre Fliesenwand",
       "bedienung": "Mit der Maus malen Sie auch in einem Zug. Mit der Tastatur: Pfeiltasten bewegen, Eingabetaste glasiert, mit Umschalttaste den kleinen Stern, die Ziffern 1 bis 8 wechseln die Farbe.",
@@ -36,7 +36,7 @@
         "einzeln": "Nur die Fläche, die Sie antippen.",
         "tauschen": "Alle Flächen derselben Farbe und Form auf einmal."
       },
-      "form": "Zacken",
+      "form": "Form der Zacken",
       "spitz": "spitz",
       "weit": "weit",
       "wort": "Muster aus einem Wort",
@@ -44,13 +44,67 @@
       "neu": "Neues Muster",
       "zurueck": "Zurück",
       "leeren": "Leeren",
-      "bild": "Als Bild speichern",
-      "ausmalen": "Ausmalbild drucken",
+      "bild": "Bild speichern",
       "link": "Link kopieren",
       "linkKopiert": "Link kopiert. Wer ihn öffnet, sieht Ihre Wand.",
       "linkFehler": "Der Link steht jetzt oben in der Adresszeile.",
       "dateiname": "fliesenwand",
-      "ausmalTitel": "Fliesenwerkstatt · IGMG Wetzlar",
+      "raster": "Sterne",
+      "zacken": "{zahl} Zacken",
+      "fertig": "Und jetzt?",
+      "aufsHandy": "Aufs Handy",
+      "zumAusmalbuch": "Zum Ausmalbuch",
+      "ladeFehler": "Das hat nicht geklappt. Sind Sie mit dem Internet verbunden?",
+      "handy": {
+        "titel": "Ihre Wand fürs Handy",
+        "text": "Oben bleibt es ruhig für die Uhr, unten steht Ihre Wand. Legen Sie weiter, das Bild geht mit.",
+        "geraet": "Gerät",
+        "geraete": {
+          "telefon": "Handy",
+          "tablet": "Tablet",
+          "rechner": "Computer"
+        },
+        "grund": "Grundfarbe",
+        "speichern": "Hintergrundbild speichern",
+        "hinweis": "Das Bild entsteht auf Ihrem Gerät, nichts wird übertragen. Danach öffnen Sie es in Ihren Fotos und legen es als Hintergrund fest.",
+        "fehler": "Das Bild ließ sich nicht speichern.",
+        "vorschau": "Vorschau Ihrer Wand als Hintergrundbild: {geraet}"
+      },
+      "ausmalbuch": {
+        "titel": "Ihr Ausmalbuch",
+        "text": "Blätter antippen, drucken, losmalen. Was Sie auswählen, zeigt sich hier in Farbe. Gedruckt werden nur die Linien.",
+        "stufe": "Linien",
+        "stufen": {
+          "grob": "Grob",
+          "mittel": "Mittel",
+          "fein": "Fein"
+        },
+        "alter": {
+          "grob": "ab 3 Jahren",
+          "mittel": "ab 6 Jahren",
+          "fein": "ab 10 Jahren"
+        },
+        "blaetter": "Blätter",
+        "motive": {
+          "wand": "Ihre Wand",
+          "zahlen": "Malen nach Zahlen",
+          "rosette": "Große Rosette",
+          "laterne": "Laterne",
+          "teppich": "Teppich"
+        },
+        "buchstabe": "Buchstabe {name}",
+        "buchstaben": "Arabische Buchstaben",
+        "buchstabenText": "Jeder Buchstabe wird ein eigenes Blatt: groß zum Ausmalen, darunter klein zum Nachspuren.",
+        "alle": "Alle {zahl} auswählen",
+        "keine": "Alle abwählen",
+        "weg": "Buchstaben hören und schreiben",
+        "gewaehltEins": "1 Blatt",
+        "gewaehlt": "{zahl} Blätter",
+        "leer": "Blatt antippen",
+        "drucken": "Drucken",
+        "name": "Ausgemalt von",
+        "marke": "Fliesenwerkstatt · IGMG Wetzlar"
+      },
       "entstehung": {
         "titel": "Wie das Muster entsteht",
         "text": "Zirkel und Lineal genügen. Wände aus Achtsternen und den Feldern dazwischen schmückten schon im 13. Jahrhundert die Paläste der Seldschuken in Anatolien.",
@@ -81,8 +135,8 @@
     "werkstatt": {
       "kennung": "Siz de yapın",
       "titel": "Çini atölyesi",
-      "untertitel": "Sekiz köşeli yıldızlardan kendi duvarınızı kurun: Rengi seçin, dokunun, hazır. Resim olarak saklayın ya da boyama sayfası olarak yazdırın.",
-      "metaBeschreibung": "Yıldız desenini kendiniz kurun: Renk seçin, yansıtın, resim olarak kaydedin ya da boyama sayfası olarak yazdırın. Desenin bir daireden nasıl doğduğunu da görün.",
+      "untertitel": "Yıldızlardan kendi duvarınızı kurun: Rengi seçin, dokunun, hazır. Sonra telefonunuza duvar kâğıdı ya da kâğıda boyama kitabı olsun.",
+      "metaBeschreibung": "Yıldız desenini kendiniz kurun: Renk seçin, yansıtın, telefonunuza duvar kâğıdı olarak kaydedin ya da boyama kitabı olarak yazdırın. Desenin bir daireden nasıl doğduğunu da görün.",
       "lupe": "Sırın altında çizim durur: Fareyle ya da parmağınızla çinilerin üzerinde gezinin.",
       "wand": "Sizin çini duvarınız",
       "bedienung": "Fareyle tek seferde sürükleyerek de boyayabilirsiniz. Klavyeyle: ok tuşları gezdirir, Enter boyar, Shift ile küçük yıldız boyanır, 1–8 rakamları rengi değiştirir.",
@@ -114,7 +168,7 @@
         "einzeln": "Yalnızca dokunduğunuz parça.",
         "tauschen": "Aynı renkteki ve biçimdeki bütün parçalar birden."
       },
-      "form": "Köşeler",
+      "form": "Köşelerin biçimi",
       "spitz": "sivri",
       "weit": "geniş",
       "wort": "Bir kelimeden desen",
@@ -123,12 +177,66 @@
       "zurueck": "Geri al",
       "leeren": "Temizle",
       "bild": "Resmi kaydet",
-      "ausmalen": "Boyama sayfası",
       "link": "Bağlantıyı kopyala",
       "linkKopiert": "Bağlantı kopyalandı. Açan kişi sizin duvarınızı görür.",
       "linkFehler": "Bağlantı şimdi yukarıdaki adres satırında.",
       "dateiname": "cini-duvari",
-      "ausmalTitel": "Çini atölyesi · IGMG Wetzlar",
+      "raster": "Yıldızlar",
+      "zacken": "{zahl} köşe",
+      "fertig": "Şimdi ne yapalım?",
+      "aufsHandy": "Telefona",
+      "zumAusmalbuch": "Boyama kitabına",
+      "ladeFehler": "Olmadı. İnternete bağlı mısınız?",
+      "handy": {
+        "titel": "Duvarınız telefonunuzda",
+        "text": "Üst taraf saat için sakin kalır, altta sizin duvarınız durur. Siz boyadıkça resim de değişir.",
+        "geraet": "Cihaz",
+        "geraete": {
+          "telefon": "Telefon",
+          "tablet": "Tablet",
+          "rechner": "Bilgisayar"
+        },
+        "grund": "Zemin rengi",
+        "speichern": "Duvar kâğıdını kaydet",
+        "hinweis": "Resim cihazınızda oluşur, hiçbir şey gönderilmez. Sonra fotoğraflarınızda açıp duvar kâğıdı olarak ayarlayın.",
+        "fehler": "Resim kaydedilemedi.",
+        "vorschau": "Duvarınızın duvar kâğıdı olarak önizlemesi: {geraet}"
+      },
+      "ausmalbuch": {
+        "titel": "Boyama kitabınız",
+        "text": "Sayfalara dokunun, yazdırın, boyamaya başlayın. Seçtikleriniz burada renkli görünür. Kâğıda yalnızca çizgiler basılır.",
+        "stufe": "Çizgiler",
+        "stufen": {
+          "grob": "Kalın",
+          "mittel": "Orta",
+          "fein": "İnce"
+        },
+        "alter": {
+          "grob": "3 yaş ve üzeri",
+          "mittel": "6 yaş ve üzeri",
+          "fein": "10 yaş ve üzeri"
+        },
+        "blaetter": "Sayfalar",
+        "motive": {
+          "wand": "Sizin duvarınız",
+          "zahlen": "Sayılarla boyama",
+          "rosette": "Büyük gülbezek",
+          "laterne": "Fener",
+          "teppich": "Halı"
+        },
+        "buchstabe": "{name} harfi",
+        "buchstaben": "Arap harfleri",
+        "buchstabenText": "Her harf ayrı bir sayfa olur: büyüğü boyamak, altındaki küçükler üzerinden geçmek için.",
+        "alle": "{zahl} harfin hepsini seç",
+        "keine": "Seçimi kaldır",
+        "weg": "Harfleri dinle ve yaz",
+        "gewaehltEins": "1 sayfa",
+        "gewaehlt": "{zahl} sayfa",
+        "leer": "Bir sayfaya dokunun",
+        "drucken": "Yazdır",
+        "name": "Boyayan",
+        "marke": "Çini atölyesi · IGMG Wetzlar"
+      },
       "entstehung": {
         "titel": "Desen nasıl doğar?",
         "text": "Pergel ve cetvel yeter. Sekiz köşeli yıldızlardan ve aralarındaki parçalardan kurulan duvarlar, daha 13. yüzyılda Anadolu’daki Selçuklu saraylarını süslüyordu.",
@@ -159,8 +267,8 @@
     "werkstatt": {
       "kennung": "Try it yourself",
       "titel": "Tile workshop",
-      "untertitel": "Build your own wall of eight-pointed stars: choose a colour, tap, done. Keep it as a picture or print it as a colouring page.",
-      "metaBeschreibung": "Create your own star pattern: choose colours, mirror them, save the wall as a picture or print it as a colouring page. See how the pattern grows from a single circle.",
+      "untertitel": "Build your own wall of stars: choose a colour, tap, done. Then take it with you on your phone or print it as a colouring book.",
+      "metaBeschreibung": "Create your own star pattern: choose colours, mirror them, save the wall as a phone wallpaper or print it as a colouring book. See how the pattern grows from a single circle.",
       "lupe": "The drawing lies beneath the glaze: move your mouse or finger across the tiles.",
       "wand": "Your tile wall",
       "bedienung": "With the mouse you can also paint in one stroke. With the keyboard: arrow keys move, Enter paints, Shift paints the small star, the digits 1 to 8 change the colour.",
@@ -192,7 +300,7 @@
         "einzeln": "Only the shape you tap.",
         "tauschen": "All shapes of the same colour and form at once."
       },
-      "form": "Points",
+      "form": "Shape of the points",
       "spitz": "sharp",
       "weit": "wide",
       "wort": "Pattern from a word",
@@ -200,13 +308,67 @@
       "neu": "New pattern",
       "zurueck": "Undo",
       "leeren": "Clear",
-      "bild": "Save as picture",
-      "ausmalen": "Print colouring page",
+      "bild": "Save picture",
       "link": "Copy link",
       "linkKopiert": "Link copied. Whoever opens it sees your wall.",
       "linkFehler": "The link is now in the address bar above.",
       "dateiname": "tile-wall",
-      "ausmalTitel": "Tile workshop · IGMG Wetzlar",
+      "raster": "Stars",
+      "zacken": "{zahl} points",
+      "fertig": "What next?",
+      "aufsHandy": "To your phone",
+      "zumAusmalbuch": "To the colouring book",
+      "ladeFehler": "That did not work. Are you connected to the internet?",
+      "handy": {
+        "titel": "Your wall on your phone",
+        "text": "The top stays calm for the clock, your wall stands below. Keep building, the picture follows.",
+        "geraet": "Device",
+        "geraete": {
+          "telefon": "Phone",
+          "tablet": "Tablet",
+          "rechner": "Computer"
+        },
+        "grund": "Background colour",
+        "speichern": "Save wallpaper",
+        "hinweis": "The picture is made on your device, nothing is sent. Then open it in your photos and set it as your wallpaper.",
+        "fehler": "The picture could not be saved.",
+        "vorschau": "Preview of your wall as a wallpaper: {geraet}"
+      },
+      "ausmalbuch": {
+        "titel": "Your colouring book",
+        "text": "Tap the sheets, print them, start colouring. What you choose appears here in colour. Only the lines are printed.",
+        "stufe": "Lines",
+        "stufen": {
+          "grob": "Bold",
+          "mittel": "Medium",
+          "fein": "Fine"
+        },
+        "alter": {
+          "grob": "from age 3",
+          "mittel": "from age 6",
+          "fein": "from age 10"
+        },
+        "blaetter": "Sheets",
+        "motive": {
+          "wand": "Your wall",
+          "zahlen": "Colour by numbers",
+          "rosette": "Large rosette",
+          "laterne": "Lantern",
+          "teppich": "Carpet"
+        },
+        "buchstabe": "Letter {name}",
+        "buchstaben": "Arabic letters",
+        "buchstabenText": "Each letter becomes its own sheet: a large one to colour, small ones below to trace.",
+        "alle": "Select all {zahl}",
+        "keine": "Clear selection",
+        "weg": "Hear and write the letters",
+        "gewaehltEins": "1 sheet",
+        "gewaehlt": "{zahl} sheets",
+        "leer": "Tap a sheet",
+        "drucken": "Print",
+        "name": "Coloured by",
+        "marke": "Tile workshop · IGMG Wetzlar"
+      },
       "entstehung": {
         "titel": "How the pattern grows",
         "text": "A compass and a ruler are enough. Walls of eight-pointed stars and the shapes between them already adorned the palaces of the Seljuks in Anatolia in the 13th century.",

@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Musterblatt } from '@/components/website/muster/Musterblatt';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Entstehung } from '@/components/website/werkstatt/Entstehung';
 import { Werkstatt, type WerkstattTexte } from '@/components/website/werkstatt/Werkstatt';
+import { Link } from '@/i18n/link';
+import { BUCHSTABEN, type Sprache } from '@/lib/elifbe/alphabet';
+import { MOTIVE, type Motiv } from '@/lib/ornament/ausmalbuch';
 import { GLASUREN, type Glasur } from '@/lib/ornament/werkstatt';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -17,13 +20,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Fliesenwerkstatt (ADR 0055): das Sternmuster der Website zum Selberlegen – für Kinder, Unterricht und alle, die Muster
- * mögen. Statisch, ohne Konto; alles geschieht im Browser.
+ * mögen. Die eigene Wand geht weiter aufs Handy und ins Ausmalbuch. Statisch, ohne Konto; alles geschieht im Browser.
  */
 export default async function FliesenwerkstattSeite() {
-  const [t, tk] = await Promise.all([getTranslations('werkstatt'), getTranslations('kopf')]);
+  const [t, tk, sprache] = await Promise.all([getTranslations('werkstatt'), getTranslations('kopf'), getLocale()]);
   const texte: WerkstattTexte = {
     wand: t('wand'),
     bedienung: t('bedienung'),
+    raster: t('raster'),
+    zacken: t('zacken', { zahl: '{zahl}' }),
     farbe: t('farbe'),
     glasuren: Object.fromEntries(GLASUREN.map((g) => [g, t(`glasuren.${g}`)])) as Record<Glasur, string>,
     arten: { stern: t('arten.stern'), kern: t('arten.kern'), feld: t('arten.feld') },
@@ -39,13 +44,44 @@ export default async function FliesenwerkstattSeite() {
     neu: t('neu'),
     zurueck: t('zurueck'),
     leeren: t('leeren'),
+    fertig: t('fertig'),
     bild: t('bild'),
-    ausmalen: t('ausmalen'),
+    aufsHandy: t('aufsHandy'),
+    zumAusmalbuch: t('zumAusmalbuch'),
     link: t('link'),
     linkKopiert: t('linkKopiert'),
     linkFehler: t('linkFehler'),
+    ladeFehler: t('ladeFehler'),
     dateiname: t('dateiname'),
-    ausmalTitel: t('ausmalTitel'),
+    handy: {
+      geraet: t('handy.geraet'),
+      geraete: { telefon: t('handy.geraete.telefon'), tablet: t('handy.geraete.tablet'), rechner: t('handy.geraete.rechner') },
+      grund: t('handy.grund'),
+      speichern: t('handy.speichern'),
+      hinweis: t('handy.hinweis'),
+      fehler: t('handy.fehler'),
+      vorschau: t('handy.vorschau', { geraet: '{geraet}' }),
+      dateiname: t('dateiname'),
+    },
+    ausmalbuch: {
+      stufe: t('ausmalbuch.stufe'),
+      stufen: { grob: t('ausmalbuch.stufen.grob'), mittel: t('ausmalbuch.stufen.mittel'), fein: t('ausmalbuch.stufen.fein') },
+      alter: { grob: t('ausmalbuch.alter.grob'), mittel: t('ausmalbuch.alter.mittel'), fein: t('ausmalbuch.alter.fein') },
+      blaetter: t('ausmalbuch.blaetter'),
+      motive: Object.fromEntries(MOTIVE.map((m) => [m, t(`ausmalbuch.motive.${m}`)])) as Record<Motiv, string>,
+      buchstabe: t('ausmalbuch.buchstabe', { name: '{name}' }),
+      buchstaben: t('ausmalbuch.buchstaben'),
+      buchstabenText: t('ausmalbuch.buchstabenText'),
+      alle: t('ausmalbuch.alle', { zahl: '{zahl}' }),
+      keine: t('ausmalbuch.keine'),
+      namen: BUCHSTABEN.map((b) => ({ slug: b.slug, name: b.name[sprache as Sprache] })),
+      gewaehltEins: t('ausmalbuch.gewaehltEins'),
+      gewaehlt: t('ausmalbuch.gewaehlt', { zahl: '{zahl}' }),
+      leer: t('ausmalbuch.leer'),
+      drucken: t('ausmalbuch.drucken'),
+      name: t('ausmalbuch.name'),
+      marke: t('ausmalbuch.marke'),
+    },
   };
   return (
     <Seitenrahmen
@@ -75,9 +111,33 @@ export default async function FliesenwerkstattSeite() {
           </figure>
         }
       />
-      <section aria-label={t('wand')} className="mx-auto max-w-(--container-inhalt) px-4 pt-2 pb-abschnitt md:px-8 md:pt-14">
-        <Werkstatt texte={texte} />
-      </section>
+      <Werkstatt
+        texte={texte}
+        kopfHandy={
+          <div className="flex flex-col gap-5">
+            <h2 id="werkstatt-handy" className="text-display-2 font-bold text-balance">
+              {t('handy.titel')}
+            </h2>
+            <p className="max-w-text text-20 leading-einleitung text-pretty text-gruen-100">{t('handy.text')}</p>
+          </div>
+        }
+        kopfAusmalbuch={
+          <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <h2 id="werkstatt-ausmalbuch" className="text-display-1 font-bold text-balance">
+              {t('ausmalbuch.titel')}
+            </h2>
+            <p className="max-w-text text-20 leading-einleitung text-pretty">{t('ausmalbuch.text')}</p>
+          </div>
+        }
+        wegBuchstaben={
+          <Link
+            href="/elifbe"
+            className="inline-flex min-h-12 items-center text-18 font-bold text-tinte underline decoration-2 underline-offset-6"
+          >
+            {t('ausmalbuch.weg')}
+          </Link>
+        }
+      />
       <Entstehung />
     </Seitenrahmen>
   );
