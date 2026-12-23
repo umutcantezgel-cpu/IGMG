@@ -1,9 +1,13 @@
 /*
  * Service Worker (D-P1, PWA, K-08): Gebetszeiten und die Moschee-Anzeige laufen offline weiter, sonst die Offline-Seite.
- * - Seiten: Netz zuerst; gelungene Antworten der Gebetszeiten-Seiten (alle Sprachen, Anzeige) werden vorgehalten;
- *   ohne Netz die vorgehaltene Fassung, sonst /offline bzw. /<sprache>/offline.
+ * - Seiten: Netz zuerst; gelungene Antworten der Gebetszeiten-Seiten (alle Sprachen, Anzeige), von Tesbih und Kalender werden
+ *   vorgehalten; ohne Netz die vorgehaltene Fassung, sonst /offline bzw. /<sprache>/offline.
+ * - Die Moschee in der Tasche (Welle 20): Schon der erste Besuch legt Gebetszeiten, Tesbih und Kalender in der Sprache des
+ *   Besuchs samt Programmteilen ab (`TASCHE`, nicht im Datensparmodus), ohne Cookies geholt. Bei Besuchen mit Netz kommen sie
+ *   höchstens zweimal am Tag neu. Jede Seite trägt Zeiten für 45 Tage: Ist sie älter, kommt statt ihrer die Offline-Seite.
  * - /_next/static/** (unveränderlich, Inhalts-Hash): Vorrat zuerst.
- * - Nie vorgehalten: Verwaltung, API, Medien-Uploads, Server Actions (POST) – keine Personendaten im Speicher.
+ * - Nie vorgehalten: Verwaltung, Mein Bereich, Formulare, API, Medien-Uploads, Server Actions (POST) – keine Personendaten im
+ *   Speicher.
  * - Offline-Koran (H-O01, B-27): Was die Person im Leser ausdrücklich speichert, liegt im Vorrat `igmg-koran-v1`
  *   (Seite, Wort- und Übersetzungsdaten, Schriften und Programmteile, auf Wunsch Rezitation). Er überlebt neue
  *   Versionen dieses Workers; nur die Person entfernt ihn. Koran-Daten und Audio: Netz zuerst, ohne Netz der Vorrat –
@@ -16,37 +20,90 @@ const VERSION = 'igmg-v1';
 const SEITEN = `${VERSION}-seiten`;
 const DATEIEN = `${VERSION}-dateien`;
 const OFFLINE = ['/offline', '/tr/offline', '/en/offline'];
+/** Liegt schon nach dem ersten Besuch da, in jeder Sprache */
+const FEST = [...OFFLINE, '/gebetszeiten', '/gebetszeiten/anzeige'];
 const KORAN = 'igmg-koran-v1';
 const LERNAPP = 'igmg-lernapp-';
-const VORHALTEN = [/^\/(tr\/|en\/)?(gebetszeiten|namaz-vakitleri|prayer-times)(\/(anzeige|ekran|display))?\/?$/, /^\/(tr|en)?\/?$/];
+const TASCHE = {
+  de: ['/gebetszeiten', '/tesbih', '/kalender'],
+  tr: ['/tr/namaz-vakitleri', '/tr/tesbih', '/tr/takvim'],
+  en: ['/en/prayer-times', '/en/tesbih', '/en/calendar'],
+};
+const VORHALTEN = [
+  /^\/(tr\/|en\/)?(gebetszeiten|namaz-vakitleri|prayer-times)(\/(anzeige|ekran|display))?\/?$/,
+  /^\/(tr|en)?\/?$/,
+  ...Object.values(TASCHE)
+    .flat()
+    .map((pfad) => new RegExp(`^${pfad}/?$`)),
+];
+const TAG = 86_400_000;
+/** Das Logo im Kopf gehört zur vollständigen Seite, andere Bilder nicht */
+const LOGO = /image\?url=%2Fbilder%2Flogos%2F[\w%.-]+&amp;w=\d+&amp;q=\d+/g;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(SEITEN)
-      .then((c) => c.addAll([...OFFLINE, '/gebetszeiten', '/gebetszeiten/anzeige']).then(() => programmteile(c)))
+      .then((c) => c.addAll(FEST).then(() => Promise.all(FEST.map((pfad) => c.match(pfad).then((r) => (r ? r.text() : ''))))))
+      .then((html) => programmteile(html.join(' ')).catch(() => undefined))
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .then((fenster) => Promise.all([...new Set(fenster.map((f) => sprache(new URL(f.url).pathname)))].map(packe)))
       .then(() => self.skipWaiting()),
   );
 });
 
+function sprache(pfad) {
+  return /^\/tr(\/|$)/.test(pfad) ? 'tr' : /^\/en(\/|$)/.test(pfad) ? 'en' : 'de';
+}
+
+/** Wie lange die vorgehaltene Antwort her ist */
+function alter(antwort) {
+  return Date.now() - (Date.parse(antwort.headers.get('date') || '') || Date.now());
+}
+
 /**
- * Die Offline-Seiten kommen vollständig: Stile, Schriften und Programmteile, auch die nur ihrer eigenen Knöpfe. Fehlte ein
+ * Vorgehaltene Seiten kommen vollständig: Stile, Schriften, Logo und Programmteile, auch die nur ihrer eigenen Knöpfe. Fehlte ein
  * Teil, bliebe das Menü ohne Netz tot, oder statt der Seite stünde die Fehleransicht da.
  */
-function programmteile(seiten) {
-  return Promise.all(OFFLINE.map((pfad) => seiten.match(pfad).then((r) => (r ? r.text() : ''))))
-    .then((html) => {
-      const teile = new Set(html.join(' ').match(/static\/(?:chunks|css|media)\/[\w./~%-]+\.(?:js|css|woff2)/g) || []);
-      return caches.open(DATEIEN).then((c) =>
-        Promise.all(
-          [...teile].map((t) => {
-            const adresse = `/_next/${t}`;
-            return c.match(adresse).then((da) => da || c.add(adresse).catch(() => undefined));
-          }),
-        ),
-      );
-    })
-    .catch(() => undefined);
+function programmteile(html) {
+  const teile = new Set([
+    ...(html.match(/static\/(?:chunks|css|media)\/[\w./~%-]+\.(?:js|css|woff2)/g) || []),
+    ...(html.match(LOGO) || []).map((t) => t.replaceAll('&amp;', '&')),
+  ]);
+  return caches.open(DATEIEN).then((c) =>
+    Promise.all(
+      [...teile].map((t) => {
+        const adresse = `/_next/${t}`;
+        return c.match(adresse).then((da) => da || fetch(adresse).then((r) => (r.ok ? c.put(adresse, r) : undefined)));
+      }),
+    ),
+  );
+}
+
+/** Erst die Programmteile, dann die Seite: Reißt das Netz dazwischen ab, bleibt die alte, ganze Fassung im Vorrat */
+function lege(pfad, antwort) {
+  if (!antwort.ok || antwort.redirected) return undefined;
+  const seite = antwort.clone();
+  return antwort
+    .text()
+    .then(programmteile)
+    .then(() => caches.open(SEITEN))
+    .then((c) => c.put(pfad, seite));
+}
+
+/** Offline-Seite und Tasche einer Sprache auf den Stand von heute bringen; was nicht gelingt, bleibt, wie es war */
+function packe(s) {
+  const sparen = self.navigator.connection && self.navigator.connection.saveData;
+  return caches.open(SEITEN).then((c) =>
+    Promise.all(
+      [s === 'de' ? '/offline' : `/${s}/offline`, ...(sparen ? [] : TASCHE[s])].map((pfad) =>
+        c
+          .match(pfad)
+          .then((da) => (da && alter(da) < TAG / 2 ? undefined : fetch(pfad, { credentials: 'omit' }).then((r) => lege(pfad, r))))
+          .catch(() => undefined),
+      ),
+    ),
+  );
 }
 
 self.addEventListener('activate', (e) => {
@@ -61,8 +118,8 @@ self.addEventListener('activate', (e) => {
 });
 
 function offlineSeite(pfad) {
-  const sprache = pfad.startsWith('/tr/') || pfad === '/tr' ? '/tr' : pfad.startsWith('/en/') || pfad === '/en' ? '/en' : '';
-  return caches.match(`${sprache}/offline`).then((r) => r || caches.match('/offline'));
+  const s = sprache(pfad);
+  return caches.match(s === 'de' ? '/offline' : `/${s}/offline`).then((r) => r || caches.match('/offline'));
 }
 
 self.addEventListener('fetch', (e) => {
@@ -95,6 +152,22 @@ self.addEventListener('fetch', (e) => {
   if (pfad.startsWith('/verwaltung') || pfad.startsWith('/api/') || pfad.startsWith('/medien/') || /^\/(tr|en)\/verwaltung/.test(pfad))
     return;
 
+  // Logo im Kopf: Netz zuerst (die Adresse trägt keinen Inhalts-Hash), ohne Netz der Vorrat
+  if (pfad === '/_next/image' && (url.searchParams.get('url') || '').startsWith('/bilder/logos/')) {
+    e.respondWith(
+      fetch(anfrage)
+        .then((antwort) => {
+          if (antwort.ok) {
+            const kopie = antwort.clone();
+            caches.open(DATEIEN).then((c) => c.put(anfrage, kopie));
+          }
+          return antwort;
+        })
+        .catch(() => caches.match(anfrage, { ignoreVary: true }).then((vorrat) => vorrat || Response.error())),
+    );
+    return;
+  }
+
   if (pfad.startsWith('/_next/static/')) {
     // Vorrat zuerst – auch der Offline-Koran, der die Programmteile einer gespeicherten Seite mitnimmt
     e.respondWith(
@@ -115,21 +188,26 @@ self.addEventListener('fetch', (e) => {
 
   if (anfrage.mode === 'navigate') {
     const vorhalten = VORHALTEN.some((r) => r.test(pfad)) || OFFLINE.includes(pfad);
-    e.respondWith(
-      fetch(anfrage)
-        .then((antwort) => {
-          if (vorhalten && antwort.ok) {
-            const kopie = antwort.clone();
-            caches.open(SEITEN).then((c) => c.put(pfad, kopie));
-          }
-          // Offline gespeicherte Koranseite: bei jedem Besuch mit Netz auffrischen
-          if (antwort.ok && /^\/(tr\/|en\/)?(quran|kuran)\//.test(pfad)) {
-            const frisch = antwort.clone();
-            caches.open(KORAN).then((c) => c.match(pfad).then((alt) => (alt ? c.put(pfad, frisch) : undefined)));
-          }
-          return antwort;
+    // Offline gespeicherte Koranseite: bei jedem Besuch mit Netz auffrischen
+    const koran = /^\/(tr\/|en\/)?(quran|kuran)\//.test(pfad);
+    const netz = fetch(anfrage).then((antwort) => ({ antwort, kopie: antwort.ok && (vorhalten || koran) ? antwort.clone() : null }));
+    e.waitUntil(
+      netz
+        .then(({ kopie }) => {
+          if (!kopie) return undefined;
+          return koran
+            ? caches.open(KORAN).then((c) => c.match(pfad).then((alt) => (alt ? c.put(pfad, kopie) : undefined)))
+            : lege(pfad, kopie);
         })
-        .catch(() => caches.match(pfad).then((vorrat) => vorrat || offlineSeite(pfad))),
+        .then(() => packe(sprache(pfad)))
+        .catch(() => undefined),
+    );
+    e.respondWith(
+      netz
+        .then(({ antwort }) => antwort)
+        .catch(() =>
+          caches.match(pfad).then((vorrat) => (vorrat && !(vorhalten && alter(vorrat) > 45 * TAG) ? vorrat : offlineSeite(pfad))),
+        ),
     );
   }
 });

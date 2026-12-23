@@ -1,4 +1,16 @@
-import { Bell, BookMarked, ExternalLink, House, type LucideIcon, Presentation, Route, UserCog, Users, UsersRound } from 'lucide-react';
+import {
+  Bell,
+  BookMarked,
+  ExternalLink,
+  House,
+  type LucideIcon,
+  Mail,
+  Presentation,
+  Route,
+  UserCog,
+  Users,
+  UsersRound,
+} from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
@@ -7,6 +19,7 @@ import { KontoHuelle } from '@/components/konto/KontoHuelle';
 import type { PfadEintrag } from '@/components/website/Breadcrumbs';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { elternpost } from '@/lib/chat/dienst';
 import { funktionAn } from '@/lib/funktionen';
 import { kindDarfPush } from '@/lib/push/abo';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
@@ -26,6 +39,7 @@ import { NeuesHinweis } from './NeuesHinweis';
 export const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
   start: House,
   kinder: Users,
+  nachrichten: Mail,
   unterricht: Presentation,
   lernweg: Route,
   gruppe: UsersRound,
@@ -35,22 +49,26 @@ export const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
 };
 
 /**
- * Lage für die Navigation: ausgeschaltete Funktionen (ADR 0035), Push-Freigabe eines Kinderkontos (ADR 0034) und die
- * eigene Gruppe eines Schülers (Ziel „Meine Gruppe“). Der Gruppenkontext ist je Anfrage zwischengespeichert.
+ * Lage für die Navigation: ausgeschaltete Funktionen (ADR 0035), Push-Freigabe eines Kinderkontos (ADR 0034), die eigene
+ * Gruppe eines Schülers (Ziel „Meine Gruppe“) und der Elternkanal (Ziel „Nachrichten“). Der Gruppenkontext und die Kanäle
+ * sind je Anfrage zwischengespeichert.
  */
 async function bereichLage(konto: Konto): Promise<BereichLage> {
   const funktionen: BereichFunktion[] = ['lernplattform', 'push'];
   const an = await Promise.all(funktionen.map((f) => funktionAn(f)));
   const aus = funktionen.filter((_, i) => !an[i]);
-  const [kindPush, kontext] = await Promise.all([
+  const hat = (r: Konto['gemeindeRollen'][number]) => konto.gemeindeRollen.includes(r) && !aus.includes('lernplattform');
+  const [kindPush, kontext, kanal] = await Promise.all([
     konto.istKind ? kindDarfPush(konto.benutzerId) : Promise.resolve(false),
-    konto.gemeindeRollen.includes('schueler') && !aus.includes('lernplattform') ? ladeGruppenKontext(konto.benutzerId) : null,
+    hat('schueler') ? ladeGruppenKontext(konto.benutzerId) : null,
+    hat('eltern') && (await funktionAn('chat')) ? ladeGruppenKontext(konto.benutzerId).then(elternpost) : [],
   ]);
   const eigene = kontext ? [...kontext.eigeneGruppen][0] : undefined;
   return {
     aus,
     kindPush,
     gruppe: kontext ? (eigene ? { pathname: '/mein-bereich/gruppen/[id]', params: { id: eigene } } : null) : undefined,
+    post: kanal[0] && { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: kanal[0].gruppeId }, query: { kanal: 'eltern' } },
   };
 }
 
@@ -106,6 +124,8 @@ export async function MeinBereichRahmen({
   ];
   const tn = await getTranslations('meinBereich.neues');
   const gruppen = gruppenZiel(eintraege, sprache);
+  // Neues im Chat führt Eltern gleich in den Kanal
+  const chat = !konto.gemeindeRollen.includes('lehrkraft') && lage.post ? pfadFuer(lage.post, sprache) : gruppen;
   const zeile = (thema: 'chat' | 'unterricht' | 'ankuendigung') => ({ eins: tn(`${thema}.eins`), mehr: tn.raw(`${thema}.mehr`) as string });
 
   return (
@@ -193,7 +213,7 @@ export async function MeinBereichRahmen({
           unterricht: zeile('unterricht'),
           ankuendigung: zeile('ankuendigung'),
         }}
-        ziele={{ chat: gruppen, unterricht: gruppen, ankuendigung: pfadFuer('/nachrichten', sprache) }}
+        ziele={{ chat, unterricht: gruppen, ankuendigung: pfadFuer('/nachrichten', sprache) }}
         sprache={sprache}
         ohneKanal={ohneKanal}
       />

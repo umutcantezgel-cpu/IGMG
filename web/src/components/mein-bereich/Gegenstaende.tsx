@@ -24,6 +24,16 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d="M86.500 94h27l-2 7h-23z" className="fill-weiss" />
     </>
   ),
+  // Umschlag in der Leiste neben der Haustür, wie im Samstagsbrett
+  nachrichten: (
+    <>
+      <path d="M18 34h84v76H18z" className="fill-lampe" />
+      <path d="M18 34h84L60 74z" className="fill-gold" />
+      <path d={S(15)} transform="translate(60 72)" className="fill-koralle" />
+      <path d="M2 94h116v26H2z" className="fill-gruen-950" />
+      <path d="M2 94h116v5H2z" className="fill-gold" />
+    </>
+  ),
   // Tintenfass (hokka) mit Schreibrohren
   unterricht: (
     <>
@@ -56,6 +66,19 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d={S(8)} transform="translate(60 76)" className="fill-weiss" />
       <path d="M34 44 28 106M86 44l6 62" className="fill-none stroke-gruen-950" strokeWidth="6" />
       <path d="M22 106h76v14H22z" className="fill-gruen-950" />
+    </>
+  ),
+  // Schreibtafel im Holzrahmen: drei Sterne einer Übungsrunde, zwei schon golden, davor das Schreibrohr
+  ueben: (
+    <>
+      <path d="M12 14h84v106H12z" className="fill-gruen-950" />
+      <path d="M20 22h68v84H20z" className="fill-weiss" />
+      <path d="M28 88h36" className="fill-none stroke-salbei" strokeWidth="5" strokeLinecap="round" />
+      <path d={S(13)} transform="translate(38 44)" className="fill-gold" />
+      <path d={S(13)} transform="translate(70 44)" className="fill-gold" />
+      <path d={S(11)} transform="translate(54 69)" className="fill-none stroke-tinte" strokeWidth="3" />
+      <path d="m66 88 40-52 8 6-40 52z" className="fill-koralle" />
+      <path d="m66 88 8 6-11 5z" className="fill-tinte" />
     </>
   ),
   // Teegläser (ince belli) auf dem Tablett
@@ -161,9 +184,11 @@ export const GEGENSTAND: Record<string, ReactNode> = {
 /** Glasur der Nische je Gegenstand – so gewählt, dass alle seine Farben darauf stehen */
 export const NISCHENGLASUR: Record<string, string> = {
   kinder: 'bg-gold text-gold-tief',
+  nachrichten: 'bg-salbei text-weiss',
   unterricht: 'bg-gold text-gold-tief',
   lernweg: 'bg-gold text-gold-tief',
   anwesenheit: 'bg-salbei text-weiss',
+  ueben: 'bg-gold text-gold-tief',
   gruppe: 'bg-salbei text-weiss',
   lesezeichen: 'bg-zypresse text-minze',
   quran: 'bg-gruen-700 text-gold',

@@ -1233,7 +1233,7 @@ html[data-lernstand] .heute + section {
 .uebung-buehne {
   container-type: inline-size;
   overflow-x: clip;
-  &:not(:has(.vorhof, .fertig)) {
+  &:not(:has(.vorhof, .fertig, .zwischenhalt)) {
     padding-block-start: clamp(1.5rem, 3cqi, 2.5rem);
   }
 }
@@ -1325,6 +1325,159 @@ html[data-lernstand] .heute + section {
       block-size: 1.25rem;
       margin-inline: calc(50% - 50cqi);
     }
+  }
+}
+/*
+ * Zwischenhalt (Zwischenhalt.tsx, Welle 20): Das schmale Band am oberen Rand wächst zum Webstuhl über die ganze Bühne, Streifen
+ * für Streifen in seiner Wolle, daneben die Kettfäden. Der Weberkamm schlägt das Gewebte einmal an. Text und Wege stehen fest.
+ */
+.zwischenhalt {
+  --streif: calc(100cqi / var(--n));
+  display: grid;
+  grid-template-rows: minmax(9rem, 1fr) auto auto;
+  @media (width >= 64rem) {
+    grid-template: minmax(12rem, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+}
+.haltband {
+  position: relative;
+  grid-column: 1 / -1;
+  inline-size: 100cqi;
+  margin-inline: calc(50% - 50cqi);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 6px, rgb(from var(--color-minze) r g b / 0.36) 6px 8px), var(--color-gruen-950);
+  overflow: clip;
+}
+.haltband-gewebt {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  gap: 1px;
+  inline-size: calc(var(--ab) * var(--streif));
+  transform-origin: 0 50%;
+  &:dir(rtl) {
+    transform-origin: 100% 50%;
+  }
+  & > .webband {
+    flex: 1;
+    &::before {
+      mask: var(--web-raute) 50% 50% / min(80%, 4.5rem) auto repeat-y;
+    }
+  }
+}
+/* Diese Aufgabe kommt noch einmal: Der Streifen ist erst vorgezeichnet */
+.webband-vorlage {
+  opacity: 0.3;
+}
+/* Weberkamm: goldener Steg, die Zinken greifen zwischen die Kettfäden */
+.haltkamm {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--ab) * var(--streif));
+  inline-size: 1.75rem;
+  border-inline-end: 0.5rem solid var(--color-gold);
+  background: repeating-linear-gradient(to bottom, var(--color-gold) 0 3px, transparent 3px 8px);
+}
+.halt-titel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: 1.5rem;
+  @media (width >= 48rem) {
+    gap: 0.75rem;
+    padding-block-start: 2.5rem;
+  }
+}
+.halt-stand {
+  font-size: var(--text-ziffer);
+  line-height: 0.9;
+}
+/* Weiter und Später: gleich breit, gleich hoch */
+.halt-wege {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-self: end;
+  padding-block: 0.75rem 0.25rem;
+  & > :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 1.75rem;
+    font-size: var(--text-20);
+    font-weight: 700;
+  }
+  & > button:last-child {
+    grid-column: 1 / -1;
+  }
+  & > p {
+    grid-column: 1 / -1;
+    order: -1;
+    padding-block-end: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    padding-block-end: 0;
+    & > p {
+      padding-block-end: 0.25rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haltband {
+    transform-origin: 50% 0;
+    animation: band-wird-gross var(--dauer-auftritt) var(--ease-eintritt) both;
+  }
+  .haltkamm {
+    animation: kamm-schlaegt var(--dauer-moment) linear 380ms both;
+    &:dir(rtl) {
+      --seite: -1;
+    }
+  }
+  .haltband-gewebt {
+    animation: gewebe-gibt-nach var(--dauer-moment) linear 380ms both;
+  }
+  .halt-titel > *,
+  .halt-wege > * {
+    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) 200ms backwards;
+  }
+}
+@keyframes band-wird-gross {
+  from {
+    scale: 1 0.05;
+  }
+}
+@keyframes kamm-schlaegt {
+  from {
+    translate: calc(var(--seite, 1) * 11rem) 0;
+    opacity: 0;
+    animation-timing-function: var(--ease-austritt);
+  }
+  45% {
+    translate: calc(var(--seite, 1) * -0.5rem) 0;
+    opacity: 1;
+    animation-timing-function: var(--ease-eintritt);
+  }
+  68% {
+    translate: calc(var(--seite, 1) * 0.75rem) 0;
+    animation-timing-function: var(--ease-standard);
+  }
+}
+@keyframes gewebe-gibt-nach {
+  0%,
+  43% {
+    scale: 1;
+  }
+  46% {
+    scale: 0.965 1;
+    animation-timing-function: var(--ease-eintritt);
+  }
+  75%,
+  to {
+    scale: 1;
   }
 }
 /*
@@ -1583,6 +1736,58 @@ html[data-lernstand] .heute + section {
     & h2 {
       scroll-margin-block-start: calc(24 * var(--k) + 14rem);
     }
+  }
+}
+/* Kurze Einheit (Vorkurs): statt Band und Fliesen ihr ganzer Teppich, 44 Knoten hoch, höchstens zwei Fünftel des Bildschirms */
+.fertig-kurz {
+  @media (width < 48rem) {
+    --k: min(6px, 0.65svh);
+  }
+  @media (width >= 48rem) {
+    --k: min(clamp(7.8px, 0.75cqi, 14px), 0.867svh);
+    & .fertig-kopf,
+    & .feld-nah {
+      padding-block-start: 1.75rem;
+    }
+    & .fertig-wege {
+      padding-block-start: 1.25rem;
+    }
+  }
+  grid-template-rows: calc(44 * var(--k) + 1.25rem) minmax(5rem, auto);
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: calc(44 * var(--k)) auto 1fr;
+  }
+  & h2 {
+    scroll-margin-block-start: calc(44 * var(--k) + 20rem);
+  }
+}
+.teppich-ganz {
+  inline-size: 100cqi;
+  margin-inline: calc(50% - 50cqi);
+  overflow: clip;
+}
+.mittelteppich {
+  position: relative;
+  display: block;
+  inline-size: max-content;
+  margin-inline: 50%;
+  translate: -50% 0;
+  &:dir(rtl) {
+    translate: 50% 0;
+  }
+  /* Fransen: die Enden der Kettfäden */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    inline-size: 1.75rem;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--color-minze) 2px 4px, transparent 4px 7px);
+  }
+  &::after {
+    inset-inline: 100% auto;
   }
 }
 /* Das Feld der Einheit: am Telefon eine Reihe kleiner Fliesen, am Rechner groß neben dem Ergebnis */

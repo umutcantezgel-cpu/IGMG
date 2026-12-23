@@ -36,6 +36,7 @@ export function zwischen(licht: Gebet, namen: Record<Gebet, string>, vorlage: st
 export function Tageslauf({
   zeiten,
   minute,
+  davor = false,
   namen,
   texte,
   vorschau,
@@ -46,6 +47,8 @@ export function Tageslauf({
   zeiten: Tageszeiten;
   /** Minute des Tages in Wetzlar; null bis zur Hydrierung */
   minute: number | null;
+  /** Der gezeigte Tag kommt erst noch: Der Stern wartet am Anfang der Linie, daneben steht weiter die echte Uhrzeit */
+  davor?: boolean;
   namen: Record<Gebet, string>;
   texte: TageslaufTexte;
   /** Licht der Vorschau; null: Der Stern steht bei „jetzt“ */
@@ -97,10 +100,11 @@ export function Tageslauf({
   const ortZu = (m: number) => strecke(von, kanten, m);
   const minuteZu = (x: number) => Math.min(TAG - 1, Math.floor(strecke(kanten, von, x) + 0.001));
 
-  const echt = minute === null ? null : (minute - beginn + TAG) % TAG;
+  const echt = minute === null ? null : davor ? 0 : (minute - beginn + TAG) % TAG;
   const x = vorschau ? ort : echt === null ? null : ortZu(echt);
   const tagMinute = vorschau ? minuteZu(ort) : (echt ?? 0);
-  const zeit = uhr(beginn + tagMinute);
+  const wartet = davor && !vorschau;
+  const zeit = uhr(wartet && minute !== null ? minute : beginn + tagMinute);
   const zieheZu = (neu: number) => {
     setOrt(neu);
     onLicht(GEBETE[lage(von, minuteZu(neu))]!);
@@ -167,7 +171,7 @@ export function Tageslauf({
               max={TAG}
               value={haelt ?? Math.round(x * TAG)}
               aria-label={texte.regler}
-              aria-valuetext={`${vorschau ? texte.vorschau : texte.jetzt}: ${zeit}, ${zwischen(GEBETE[lage(von, tagMinute)]!, namen, texte.zwischen)}`}
+              aria-valuetext={`${vorschau ? texte.vorschau : texte.jetzt}: ${zeit}${wartet ? '' : `, ${zwischen(GEBETE[lage(von, tagMinute)]!, namen, texte.zwischen)}`}`}
               onChange={(e) => zieheZu(Number(e.target.value) / TAG)}
               onKeyDown={taste}
               className="tageslauf-regler"

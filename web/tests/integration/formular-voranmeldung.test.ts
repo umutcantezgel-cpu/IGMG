@@ -249,6 +249,57 @@ describe('Schüler-Voranmeldung – Kurs (F-44)', () => {
   });
 });
 
+describe('Schüler-Voranmeldung – Geschwisterkind (Welle 20)', () => {
+  it('nach dem Absenden: nur die Angaben der Eltern, dann eine eigene Voranmeldung mit eigenen Einwilligungen', async () => {
+    const erste = await sendeVoranmeldung(null, formular({ ...alle(), schritt: LETZTER, altcha: await altcha() }));
+    expect(erste).toMatchObject({ status: 'erfolg', geschwister: true });
+    const { werte } = (erste.ansicht as Ansicht).props;
+    expect(werte).toMatchObject({ ...ADRESSE, eltern1Name: ELTERN.eltern1Name, iban: BEITRAG.iban });
+    for (const feld of [...Object.keys(KIND), 'gesundheit', 'kurs']) expect(werte).not.toHaveProperty(feld);
+    expect(Object.keys(werte).filter((k) => k.startsWith('einwilligung'))).toEqual([]);
+
+    // Der Knopf führt an Schritt 1; mitgeschickte Einwilligungen werden auch dann nicht übernommen, wenn jemand sie einträgt
+    const neu = await sendeVoranmeldung(
+      null,
+      formular({
+        ...(werte as Record<string, string>),
+        sprache: 'tr',
+        richtung: 'geschwister',
+        einwilligungSepa: 'ja',
+        vorname: 'Testkind',
+      }),
+    );
+    expect(neu).toMatchObject({ status: 'schritt' });
+    const start = (neu.ansicht as Ansicht).props.werte as Record<string, string>;
+    expect(start).toEqual({ ...werte, weiteresKind: 'ja' });
+
+    const zweites = { ...start, ...KIND, vorname: 'Testkind Zwei', sprache: 'tr' };
+    const gesundheit = await sendeVoranmeldung(null, formular({ ...zweites, schritt: '0', richtung: 'weiter' }));
+    expect((gesundheit.ansicht as Ansicht).props.schritt).toBe(3);
+    const haken = { einwilligungKontakt: 'ja', einwilligungDatenschutz: 'ja', einwilligungAnmeldung: 'ja' };
+    const ohneMandat = await sendeVoranmeldung(null, formular({ ...zweites, ...haken, schritt: LETZTER, altcha: await altcha() }));
+    expect(ohneMandat).toMatchObject({ status: 'fehler', feldFehler: { einwilligungSepa: 'einwilligung' } });
+    // Der fehlende Haken setzt das Formular zurück: ALTCHA braucht eine neue Aufgabe
+    expect((ohneMandat.ansicht as Ansicht).props.altchaSchluessel).toMatch(/^[0-9a-f-]{36}$/);
+    const ohneAltcha = await sendeVoranmeldung(null, formular({ ...zweites, ...haken, einwilligungSepa: 'ja', schritt: LETZTER }));
+    expect(ohneAltcha).toMatchObject({ status: 'fehler', fehler: 'altcha' });
+    const zweite = await sendeVoranmeldung(
+      null,
+      formular({ ...zweites, ...haken, einwilligungSepa: 'ja', schritt: LETZTER, altcha: await altcha() }),
+    );
+    expect(zweite.status).toBe('erfolg');
+
+    const eingaenge = await db.select().from(schema.eingang).where(eq(schema.eingang.art, 'voranmeldung'));
+    expect(eingaenge).toHaveLength(2);
+    const daten = eingaenge.map((e) => entschluessele<Record<string, string>>(e.datenVerschluesselt, e.schluesselId));
+    expect(daten.map((d) => d.vorname).sort()).toEqual(['Testkind', 'Testkind Zwei']);
+    expect(daten.every((d) => !('weiteresKind' in d))).toBe(true);
+    for (const e of eingaenge)
+      expect((await einwilligungenZu(e.id)).map((x) => x.textSchluessel)).toContain('voranmeldung.einwilligung.sepa');
+    await db.delete(schema.eingang);
+  });
+});
+
 describe('Schüler-Voranmeldung – Speichern', () => {
   it('Erfolg mit Beitrag: verschlüsselt, IBAN normalisiert, ohne Gesundheit; vier Einwilligungen mit Textfassung; zwei Mails', async () => {
     const r = await sendeVoranmeldung(null, formular({ ...alle(), schritt: LETZTER, altcha: await altcha() }));

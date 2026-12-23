@@ -1,1 +1,156 @@
-/* Gestaltung „torerwacht“ (Welle 20, C3): einmaliger Auftritt des Tors auf der Startseite. Bewegung immer mit reduzierter Variante. */
+/*
+ * Gestaltung „torerwacht“ (Welle 20, C3): einmaliger Auftritt des Tors auf der Startseite. Bewegung immer mit reduzierter Variante.
+ *
+ * Beim ersten Aufruf eines Besuchs trägt `<html>` das Merkmal `data-torwacht` (`start/tor-merker.ts`), solange der Auftritt läuft:
+ * Der Stern steigt an seinen Platz, um ihn gehen in drei Ringen die Fugen an, die Zellen der Nische bekommen Reihe für Reihe Licht,
+ * zuletzt gehen die Flügel vom geschlossenen Zustand auf den Spalt, und Licht fällt auf die Stufe. Ohne das Merkmal ist nichts davon
+ * da. Der Text bewegt sich nicht. Die Flügel tragen den Rollstand in `transform`, der Auftritt dreht in `rotate`: Wer gleich losrollt,
+ * bekommt beides zusammen, nichts springt.
+ */
+.torwacht-schleier,
+.torwacht-ringe {
+  display: none;
+}
+
+/* Beim Sprachwechsel ist das Tor eine eigene Ebene: Im Bild der ganzen Seite verlöre Chrome für den Augenblick den Ausschnitt der Nische */
+html[data-uebergang='sprache'] .portal {
+  view-transition-name: portal;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-torwacht] {
+    /* Beginn der Zellen; am Rechner geht der Stern voraus */
+    --torwacht-ab: 60ms;
+    @media (width >= 80rem) {
+      --torwacht-ab: 380ms;
+    }
+    /* Je Reihe ein Schleier in der Form der Nische; geht der unterste, steht seine Reihe im Licht */
+    & .torwacht-schleier {
+      display: block;
+      position: absolute;
+      left: calc(var(--e) * 84);
+      top: calc(var(--e) * 116);
+      inline-size: calc(var(--e) * 312);
+      block-size: calc(var(--e) * 304);
+      fill: color-mix(in oklab, var(--color-gruen-950), black 45%);
+    }
+    & .portal .haustuer-fluegel {
+      transition: none;
+    }
+    & .portal-schein {
+      transform-origin: 50% 0;
+    }
+  }
+
+  /* Hinter dem Hinweisfenster ist das Tor noch zu und dunkel. Ohne Animation: Der Sprachwechsel beendet alles, was läuft oder ruht */
+  html[data-torwacht='wartet'] {
+    & .portal .haustuer-fluegel {
+      rotate: y calc(var(--schwung) * -0.34);
+    }
+    & .portal-schein {
+      scale: 0.6 0;
+    }
+    @media (width >= 80rem) {
+      & .torweg .himmel-sonne {
+        opacity: 0;
+      }
+      & .torweg .buehne-lichtkegel {
+        opacity: 0.18;
+      }
+    }
+  }
+
+  html[data-torwacht='los'] {
+    & .torwacht-schleier {
+      animation: ausblenden 460ms var(--ease-standard) calc(var(--torwacht-ab) + var(--i) * 110ms) both;
+    }
+    & .portal .haustuer-fluegel {
+      animation: torwacht-fluegel 760ms var(--ease-eintritt) calc(var(--torwacht-ab) + 460ms) both;
+    }
+    & .portal-schein {
+      animation: torwacht-licht 760ms var(--ease-eintritt) calc(var(--torwacht-ab) + 460ms) both;
+    }
+    /* Im Torweg kommt der Auftritt zur Bewegung beim Rollen dazu (`torweg.css`, gleiche Bedingung und Strecke) */
+    @media (width < 48rem) or ((width >= 64rem) and (height >= 40rem)) or (height >= 60rem) {
+      @supports (animation-timeline: view()) and (animation-range: contain) {
+        & .tor-halt .portal {
+          & .haustuer-fluegel,
+          & .portal-schein {
+            animation-duration: auto, 760ms;
+            animation-timing-function: linear, var(--ease-eintritt);
+            animation-delay: 0s, calc(var(--torwacht-ab) + 460ms);
+            animation-timeline: --torweg, auto;
+            animation-range:
+              contain calc(100% - 125svh) contain 100%,
+              normal;
+          }
+          & .haustuer-fluegel {
+            animation-name: torweg-fluegel, torwacht-fluegel;
+          }
+          & .portal-schein {
+            animation-name: torweg-schein, torwacht-licht;
+          }
+        }
+      }
+    }
+    @media (width >= 80rem) {
+      & .torweg .himmel-sonne {
+        animation: torwacht-stern 760ms var(--ease-eintritt) both;
+      }
+      /* Vorher ruhen die Fugen, mit den Ringen kommt ihr Licht und bleibt */
+      & .torweg .buehne-lichtkegel {
+        animation: torwacht-fugen 800ms var(--ease-standard) 380ms both;
+      }
+      /* Drei Ringe aus Fliesen um den Stern, im Raster des Himmels */
+      & .torwacht-ringe {
+        display: block;
+        & > svg {
+          --kachel: calc(100cqh / 8);
+          position: absolute;
+          left: calc(round(down, var(--buehne-x), var(--kachel)) - 3 * var(--kachel));
+          top: calc(round(down, var(--sonne-y, 24%), var(--kachel)) - 3 * var(--kachel));
+          inline-size: calc(7 * var(--kachel));
+          block-size: calc(7 * var(--kachel));
+          overflow: visible;
+          animation: torwacht-ring 700ms var(--ease-standard) calc(300ms + var(--i) * 130ms) both;
+        }
+      }
+    }
+  }
+}
+
+@keyframes torwacht-stern {
+  from {
+    translate: 0 170%;
+    rotate: -45deg;
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes torwacht-fugen {
+  from {
+    opacity: 0.18;
+  }
+}
+@keyframes torwacht-ring {
+  from {
+    opacity: 0;
+  }
+  35% {
+    opacity: calc(1 - var(--i) * 0.28);
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* Der Spalt beim Rollstand 0 ist 0,34 (`torweg-fluegel`, `portal-auf`): um genau so viel zurückgedreht ist die Tür zu */
+@keyframes torwacht-fluegel {
+  from {
+    rotate: y calc(var(--schwung) * -0.34);
+  }
+}
+@keyframes torwacht-licht {
+  from {
+    scale: 0.6 0;
+  }
+}

@@ -1,10 +1,11 @@
 'use client';
 
-import { RotateCcw, Undo2, Volume2, VolumeX } from 'lucide-react';
-import { type ReactNode, useRef } from 'react';
+import { History, RotateCcw, Undo2, Volume2, VolumeX } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { stern } from '@/lib/ornament/stern';
 import { BILD, MITTE, stelle, teile, ZIELE, type Ziel } from './kette';
+import { BUEHNE, Perle, Stein } from './Perle';
 import { type Farbe, FARBEN, setze, useStand } from './stand';
 
 export type TesbihTexte = {
@@ -19,50 +20,21 @@ export type TesbihTexte = {
   farben: Record<Farbe, string>;
   zurueck: string;
   neu: string;
+  /** Steht nach „Von vorn“ an dessen Platz */
+  zurueckholen: string;
+  /** Ansage nach „Von vorn“ */
+  geleert: string;
   ton: string;
 };
 
-/** Perle und Bühne gehören zusammen wie Glasur und Grund: jede Farbe leuchtet auf ihrer Gegenfarbe. */
-const BUEHNE: Record<Farbe, { flaeche: string; perle: string; schatten: string; stern: string; faden: string; dunkel: boolean }> = {
-  tuerkis: {
-    flaeche: 'bg-gruen-950 text-weiss',
-    perle: 'fill-tuerkis-hell',
-    schatten: 'fill-tuerkis',
-    stern: 'fill-weiss',
-    faden: 'stroke-gold',
-    dunkel: true,
-  },
-  koralle: {
-    flaeche: 'bg-minze text-tinte',
-    perle: 'fill-koralle',
-    schatten: 'fill-tinte',
-    stern: 'fill-lampe',
-    faden: 'stroke-tinte',
-    dunkel: false,
-  },
-  bernstein: {
-    flaeche: 'bg-zypresse text-weiss',
-    perle: 'fill-gold',
-    schatten: 'fill-gold-tief',
-    stern: 'fill-lampe',
-    faden: 'stroke-weiss',
-    dunkel: true,
-  },
-  kobalt: {
-    flaeche: 'bg-gold text-tinte',
-    perle: 'fill-kobalt',
-    schatten: 'fill-tinte',
-    stern: 'fill-tuerkis-hell',
-    faden: 'stroke-tinte',
-    dunkel: false,
-  },
-};
-const PROBE: Record<Farbe, string> = { tuerkis: 'bg-minze', koralle: 'bg-koralle', bernstein: 'bg-gold', kobalt: 'bg-zypresse' };
-
 /** Mitte des Sterns mit der Zahl */
 const STERN_Y = 236;
-const KERBE = stern(8, 19, 14.5);
 const RING = stern(8, 158, 121);
+
+/** So lange lässt sich „Von vorn“ mindestens zurücknehmen; danach, bis die erste neue Perle gezogen ist */
+const FRIST = 10_000;
+/** Ein versehentlicher Doppeltipp soll „Von vorn“ nicht gleich wieder aufheben */
+const DOPPELT = 500;
 
 /** Kurzer Holzklang, im Browser erzeugt */
 function klick(ctx: AudioContext, hell: boolean) {
@@ -81,7 +53,7 @@ function klick(ctx: AudioContext, hell: boolean) {
 /**
  * Tesbih zum Antippen (ADR 0055): Die ganze Schlinge ist ein Knopf, jeder Druck zieht eine Perle durch die Lücke nach links.
  * Die Zahl steht in einem Achtstern, dessen goldener Umriss sich mit der Runde schließt. Farbe, Rundenlänge und Stand merkt
- * sich das Gerät; es geht nichts ins Netz.
+ * sich das Gerät; es geht nichts ins Netz. „Von vorn“ steht abseits und lässt sich an derselben Stelle zurücknehmen.
  */
 export function Tesbih({
   texte,
@@ -98,10 +70,33 @@ export function Tesbih({
   const { gezaehlt, ziel, farbe, ton } = stand;
   const { zahl, runde } = stelle(gezaehlt, ziel);
   const klang = useRef<AudioContext>(null);
+  const geleertUm = useRef(0);
+  const [weg, setWeg] = useState<{ gezaehlt: number; abgelaufen: boolean } | null>(null);
   const b = BUEHNE[farbe];
   const voll = zahl === ziel;
+  const holbar = weg !== null && (!weg.abgelaufen || !gezaehlt);
 
+  useEffect(() => {
+    if (!weg || weg.abgelaufen) return;
+    const uhr = setTimeout(() => setWeg({ ...weg, abgelaufen: true }), FRIST);
+    return () => clearTimeout(uhr);
+  }, [weg]);
+
+  /** „Von vorn“ und „Zurückholen“ sind ein Knopf: So bleibt der Fokus, wo er war. Neu gezählte Perlen kommen dazu. */
+  const vonVorn = () => {
+    const jetzt = performance.now();
+    if (holbar) {
+      if (jetzt - geleertUm.current < DOPPELT) return;
+      setWeg(null);
+      setze({ gezaehlt: weg.gezaehlt + gezaehlt });
+    } else if (gezaehlt) {
+      geleertUm.current = jetzt;
+      setWeg({ gezaehlt, abgelaufen: false });
+      setze({ gezaehlt: 0 });
+    }
+  };
   const weiter = () => {
+    if (weg?.abgelaufen) setWeg(null);
     const neu = setze({ gezaehlt: gezaehlt + 1 });
     const schluss = stelle(neu.gezaehlt, ziel).zahl === ziel;
     navigator.vibrate?.(schluss ? [18, 60, 40] : 8);
@@ -109,9 +104,10 @@ export function Tesbih({
     klang.current ??= new AudioContext();
     klick(klang.current, schluss);
   };
-  const waehle = (z: Ziel) => setze({ ziel: z, gezaehlt: 0 });
   const kachel =
     'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill px-4 text-18 font-bold outline-current max-sm:[&>svg]:hidden md:px-5';
+  const rahmen = 'border-2 border-current aria-disabled:cursor-default aria-disabled:opacity-50';
+  const gefuellt = b.dunkel ? 'bg-weiss text-tinte' : 'bg-tinte text-weiss';
 
   return (
     <section
@@ -122,7 +118,10 @@ export function Tesbih({
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 px-4 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:grid-rows-[1fr_1.4fr_auto]">
         {titel}
         <div className="relative mx-auto w-full max-w-130 touch-manipulation select-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <svg viewBox={`0 ${BILD.oben} ${BILD.b} ${BILD.h}`} aria-hidden="true" className="tesbih block w-full">
+          <svg viewBox={`0 ${BILD.oben} ${BILD.b} ${BILD.h}`} aria-hidden="true" className={klassen('tesbih block w-full', b.stein)}>
+            <defs>
+              <Stein id="tesbih-stein" />
+            </defs>
             <path
               d={`M${MITTE.x - MITTE.r} -220V${MITTE.y}A${MITTE.r} ${MITTE.r} 0 0 0 ${MITTE.x + MITTE.r} ${MITTE.y}V-220`}
               fill="none"
@@ -150,7 +149,7 @@ export function Tesbih({
             >
               {zahl}
             </text>
-            <g textAnchor="middle" className="fill-current font-bold">
+            <g textAnchor="middle" className="tesbih-zeilen fill-current font-bold">
               <text x={MITTE.x} y={STERN_Y + 66} fontSize="25" className="font-display">
                 {texte.von.replace('{ziel}', String(ziel))}
               </text>
@@ -161,26 +160,31 @@ export function Tesbih({
             {teile(gezaehlt, ziel).map((t) => (
               <g key={t.schluessel} className="tesbih-teil" style={{ transform: t.transform }}>
                 {t.art === 'perle' ? (
-                  <>
-                    <circle r="33.5" className={b.schatten} />
-                    <g className="tesbih-teil" style={{ transform: t.gegen }}>
-                      <circle cx="-3" cy="-4" r="28.5" className={b.perle} />
-                    </g>
-                    <path d={KERBE} className={b.stern} />
-                    <circle r="5.5" className={b.schatten} />
-                  </>
+                  <Perle farbe={farbe} stein="tesbih-stein" gegen={t.gegen} />
                 ) : t.art === 'pul' ? (
                   <>
                     <rect x="-9" y="-37" width="18" height="74" rx="9" className={b.schatten} />
                     <rect x="-9" y="-37" width="12" height="70" rx="6" className={b.stern} />
                   </>
                 ) : (
-                  <g strokeWidth="4" className={klassen(b.perle, b.dunkel ? 'stroke-weiss' : 'stroke-tinte')}>
-                    <path d="M-17-24H17L13 0C27 22 25 62 9 88H-9C-25 62-27 22-13 0Z" />
-                    <path d="M-13 88H13L9 106H-9Z" />
-                    <path d="M0 106V122" />
-                    <circle cy="132" r="11" />
-                  </g>
+                  <>
+                    <path
+                      d="M-30 0C-12 1 0 12 2 42"
+                      fill="none"
+                      strokeWidth="4"
+                      className={klassen('tesbih-teil', b.faden)}
+                      style={{ transform: t.faden }}
+                    />
+                    <g className="tesbih-lot" style={{ transform: t.lot }}>
+                      <path d="M-8 78H8L16 138Q0 147-16 138Z" className={b.quaste} />
+                      <path d="M-4 84L-8 138M0 84V140M4 84L8 138" strokeWidth="1.5" className={klassen('opacity-60', b.rille)} />
+                      <path d="M-15-26H15L12-5C27 16 24 54 10 72H-10C-24 54-27 16-12-5Z" className={b.schatten} />
+                      <path d="M-13-24H10L8-5C21 16 18 50 6 68H-9C-22 50-24 16-11-5Z" fill="url(#tesbih-stein)" />
+                      <rect x="-13" y="68" width="26" height="11" rx="5.5" className={b.schatten} />
+                      <rect x="-12" y="67.5" width="22" height="8.5" rx="4" className={b.stern} />
+                      <path d="M-12 14C-15 26-14 38-10 50" fill="none" strokeWidth="5" strokeLinecap="round" className="stroke-weiss" />
+                    </g>
+                  </>
                 )}
               </g>
             ))}
@@ -192,57 +196,62 @@ export function Tesbih({
             className="absolute inset-0 z-10 cursor-pointer rounded-lg outline-current focus-visible:outline-4 focus-visible:-outline-offset-8"
           />
           <p aria-live="polite" className="sr-only">
-            {gezaehlt ? texte.ansage.replace('{zahl}', String(zahl)).replace('{ziel}', String(ziel)).replace('{runde}', String(runde)) : ''}
+            {gezaehlt
+              ? texte.ansage.replace('{zahl}', String(zahl)).replace('{ziel}', String(ziel)).replace('{runde}', String(runde))
+              : weg
+                ? texte.geleert
+                : ''}
           </p>
           <p
             aria-hidden
             className={klassen(
-              'pointer-events-none absolute inset-x-0 bottom-[12%] text-center text-20 font-bold transition-opacity duration-(--dauer-wechsel)',
+              'pointer-events-none absolute inset-x-0 bottom-[12%] text-center text-20 font-bold transition-opacity duration-(--dauer-wechsel) gross:static gross:mt-4',
               gezaehlt > 0 && 'opacity-0',
             )}
           >
             {texte.tippen}
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-2 md:gap-3 lg:col-start-2 lg:row-start-3 lg:pb-12">
+        <div className="mx-auto flex w-full max-w-130 flex-wrap gap-2 md:gap-3 lg:col-start-2 lg:row-start-3 lg:pb-12">
           <button
             type="button"
-            disabled={!gezaehlt}
-            onClick={() => setze({ gezaehlt: gezaehlt - 1 })}
-            className={klassen(kachel, 'border-2 border-current disabled:cursor-default disabled:opacity-50')}
+            aria-disabled={!gezaehlt}
+            onClick={() => gezaehlt && setze({ gezaehlt: gezaehlt - 1 })}
+            className={klassen(kachel, rahmen)}
           >
             <Undo2 aria-hidden className="size-5" />
             {texte.zurueck}
           </button>
           <button
             type="button"
-            disabled={!gezaehlt}
-            onClick={() => setze({ gezaehlt: 0 })}
-            className={klassen(kachel, 'border-2 border-current disabled:cursor-default disabled:opacity-50')}
-          >
-            <RotateCcw aria-hidden className="size-5" />
-            {texte.neu}
-          </button>
-          <button
-            type="button"
             aria-pressed={ton}
             onClick={() => setze({ ton: !ton })}
-            className={klassen(kachel, 'border-2 border-current', ton && (b.dunkel ? 'bg-weiss text-tinte' : 'bg-tinte text-weiss'))}
+            className={klassen(kachel, 'border-2 border-current', ton && gefuellt)}
           >
             {ton ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
             {texte.ton}
           </button>
+          <button
+            type="button"
+            aria-disabled={!gezaehlt && !holbar}
+            onClick={vonVorn}
+            className={klassen(kachel, rahmen, 'ml-auto', holbar && gefuellt)}
+          >
+            {holbar ? <History aria-hidden className="size-5" /> : <RotateCcw aria-hidden className="size-5" />}
+            {holbar ? texte.zurueckholen : texte.neu}
+          </button>
         </div>
-        <div className="flex flex-col gap-10 pt-10 pb-12 lg:col-start-1 lg:row-start-2 lg:pt-8">
+        <div className="flex flex-col gap-10 pt-10 pb-12 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:pt-8">
           {einleitung}
-          <Einstellungen texte={texte} ziel={ziel} farbe={farbe} waehle={waehle} />
+          <Einstellungen texte={texte} ziel={ziel} farbe={farbe} />
         </div>
       </div>
     </section>
   );
 }
 
-function Einstellungen({ texte, ziel, farbe, waehle }: { texte: TesbihTexte; ziel: Ziel; farbe: Farbe; waehle: (z: Ziel) => void }) {
+/** Länge der Runde und Farbe. Wer die Länge wechselt, verliert nichts: Dieselbe Zahl wird nur anders eingeteilt. */
+function Einstellungen({ texte, ziel, farbe }: { texte: TesbihTexte; ziel: Ziel; farbe: Farbe }) {
   return (
     <>
       <div role="group" aria-label={texte.ziel} className="flex flex-col gap-3">
@@ -253,7 +262,7 @@ function Einstellungen({ texte, ziel, farbe, waehle }: { texte: TesbihTexte; zie
               key={z}
               type="button"
               aria-pressed={ziel === z}
-              onClick={() => ziel !== z && waehle(z)}
+              onClick={() => setze({ ziel: z })}
               className={klassen(
                 'min-h-14 druck cursor-pointer border-b-6 px-1 font-display text-48 leading-none font-bold outline-current transition-opacity duration-(--dauer-rueckmeldung)',
                 ziel === z ? 'border-current' : 'border-transparent opacity-60 hover:opacity-100',
@@ -277,11 +286,17 @@ function Einstellungen({ texte, ziel, farbe, waehle }: { texte: TesbihTexte; zie
               aria-label={texte.farben[f]}
               onClick={() => setze({ farbe: f })}
               className={klassen(
-                'size-14 druck cursor-pointer rounded-full border-4 outline-current',
-                PROBE[f],
-                farbe === f ? 'border-current ring-4 ring-current/30' : 'border-weiss/70',
+                'size-16 druck cursor-pointer rounded-full border-4 p-1 outline-current',
+                farbe === f ? 'border-current' : 'border-transparent',
               )}
-            />
+            >
+              <svg viewBox="-34 -34 68 68" aria-hidden="true" className={klassen('size-full overflow-visible', BUEHNE[f].stein)}>
+                <defs>
+                  <Stein id={`tesbih-stein-${f}`} />
+                </defs>
+                <Perle farbe={f} stein={`tesbih-stein-${f}`} />
+              </svg>
+            </button>
           ))}
         </div>
       </div>

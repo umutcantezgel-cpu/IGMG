@@ -36,9 +36,16 @@ describe('Schnellzugriff der Verwaltung', () => {
     const s = (r: Rolle) => sichtbareGriffe(rolle(r), true).map((g) => g.schluessel);
     expect(s('redaktion')).toEqual(['veranstaltung', 'neuigkeit', 'ankuendigung', 'anzeige']);
     expect(s('bildung')).toEqual(['schuelertabelle', 'planer', 'nachricht']);
-    expect(s('leitung')).toEqual(['planer', 'nachricht']);
+    expect(s('leitung')).toEqual(['gemeindeImBlick', 'planer', 'nachricht']);
     expect(s('mitgliederverwaltung')).toEqual(['nachricht']);
     expect(s('sprachpruefung')).toEqual([]);
+  });
+
+  it('der Bericht liegt dem Vorstand zuerst, auch mit weiteren Rollen; die Administration behält ihre vier', () => {
+    const beide = sichtbareGriffe([{ rolle: 'redaktion' }, { rolle: 'leitung' }], true).map((g) => g.schluessel);
+    expect(beide[0]).toBe('gemeindeImBlick');
+    expect(beide).toHaveLength(4);
+    expect(sichtbareGriffe(rolle('administration'), true).map((g) => g.schluessel)).not.toContain('gemeindeImBlick');
   });
 
   it('jeder Griff verlangt das Recht seiner Zielseite', () => {

@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import { ZIELE, type Ziel } from './kette';
 
-export const FARBEN = ['tuerkis', 'koralle', 'bernstein', 'kobalt'] as const;
+export const FARBEN = ['bernstein', 'koralle', 'tuerkis', 'kobalt'] as const;
 export type Farbe = (typeof FARBEN)[number];
 export type Stand = { gezaehlt: number; ziel: Ziel; farbe: Farbe; ton: boolean };
 
 const SCHLUESSEL = 'igmg-tesbih';
-const ANFANG: Stand = { gezaehlt: 0, ziel: 33, farbe: 'tuerkis', ton: false };
+const ANFANG: Stand = { gezaehlt: 0, ziel: 33, farbe: 'bernstein', ton: false };
 
 let stand: Stand | null = null;
 const hoerer = new Set<() => void>();

@@ -46,7 +46,7 @@ export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: 
               <span aria-hidden className="nische-brett" />
               <span
                 className={cn(
-                  'mt-3.5 font-display leading-tight font-bold hyphens-auto md:mt-4 md:max-xl:text-20 xl:text-24',
+                  'nischenname mt-3.5 font-display leading-tight font-bold wrap-break-word hyphens-auto md:mt-4 md:max-xl:text-20 xl:text-24',
                   breit ? 'text-24' : 'text-16',
                 )}
               >

@@ -92,6 +92,7 @@ export async function MonatsKalender({
                 <td key={tag.datum} className="p-0 align-top">
                   <div
                     data-datum={tag.datum}
+                    data-heute={istHeute ? '' : undefined}
                     className={cn(
                       'relative flex flex-col items-start',
                       gross ? 'min-h-15 px-1.5 pt-1.5 pb-1 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
@@ -121,7 +122,7 @@ export async function MonatsKalender({
                     <span className="sr-only">
                       {`, ${t('hijriTag', { tag: tag.hijri.tag })}`}
                       {ramadan ? `, ${t('ramadan')}` : ''}
-                      {istHeute ? `, ${t('heute')}` : ''}
+                      {istHeute ? <span data-nur-heute>{`, ${t('heute')}`}</span> : null}
                       {besondere.map((b) => `, ${tagTitel(b, sprache, tv)}${b.vorlaeufig ? ` (${t('vorlaeufig')})` : ''}`).join('')}
                     </span>
                     {besondere.length || hatTermin ? (

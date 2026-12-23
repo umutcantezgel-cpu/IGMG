@@ -6,7 +6,8 @@ import type { GemeindeRolle } from '@/lib/rechte/gemeinde';
  * „bald verfügbar“ (ohne Link, nie kaputt). Bereiche hinter einem Funktionsschalter (ADR 0035) verschwinden ganz,
  * wenn er aus ist; ihre Seiten antworten dann mit 404.
  */
-export type BereichSchluessel = 'start' | 'kinder' | 'unterricht' | 'lernweg' | 'gruppe' | 'lesezeichen' | 'benachrichtigungen' | 'konto';
+export type BereichSchluessel =
+  'start' | 'kinder' | 'nachrichten' | 'unterricht' | 'lernweg' | 'gruppe' | 'lesezeichen' | 'benachrichtigungen' | 'konto';
 
 /** Funktionsschalter, von denen ein Bereich abhängt (Teilmenge von `FUNKTIONEN` in `src/lib/funktionen.ts`). */
 export type BereichFunktion = 'lernplattform' | 'push';
@@ -28,6 +29,8 @@ export type BereichEintrag = {
 export const BEREICHE: readonly BereichEintrag[] = [
   { schluessel: 'start', ziel: '/mein-bereich', rollen: [], gebaut: true },
   { schluessel: 'kinder', ziel: '/mein-bereich/kinder', rollen: ['eltern'], gebaut: true, funktion: 'lernplattform' },
+  // Elternkanal (Welle 20): nur, wenn das Konto einen lesen darf; Ziel siehe `bereicheFuer`
+  { schluessel: 'nachrichten', ziel: null, rollen: ['eltern'], gebaut: true, ohneKind: true, funktion: 'lernplattform' },
   { schluessel: 'unterricht', ziel: '/mein-bereich/unterricht', rollen: ['lehrkraft'], gebaut: true, funktion: 'lernplattform' },
   // Lernweg (B-24) steht auf der Startseite der Schüler
   {
@@ -59,6 +62,8 @@ export type BereichLage = {
   kindPush?: boolean;
   /** Ziel „Meine Gruppe“ (Schüler); null = keine Gruppe (Eintrag entfällt), undefined = unbekannt (bald verfügbar). */
   gruppe?: Ziel | null;
+  /** Ziel „Nachrichten“ (Eltern): der Elternkanal mit der jüngsten Nachricht; ohne lesbaren Kanal entfällt der Eintrag. */
+  post?: Ziel;
 };
 
 /** Einträge, die ein Konto mit diesen Kontoarten sieht (Reihenfolge wie oben). */
@@ -69,8 +74,12 @@ export function bereicheFuer(rollen: readonly GemeindeRolle[], istKind = false, 
       !(istKind && b.ohneKind) &&
       !(istKind && b.kindNurMitFreigabe && !lage.kindPush) &&
       !(b.funktion && lage.aus?.includes(b.funktion)) &&
-      !(b.schluessel === 'gruppe' && lage.gruppe === null),
-  ).map((b) => (b.schluessel === 'gruppe' ? { ...b, ziel: lage.gruppe ?? null, gebaut: Boolean(lage.gruppe) } : b));
+      !(b.schluessel === 'gruppe' && lage.gruppe === null) &&
+      !(b.schluessel === 'nachrichten' && !lage.post),
+  ).map((b) => {
+    if (b.schluessel === 'gruppe') return { ...b, ziel: lage.gruppe ?? null, gebaut: Boolean(lage.gruppe) };
+    return b.schluessel === 'nachrichten' ? { ...b, ziel: lage.post ?? null } : b;
+  });
 }
 
 /** Die feste Leiste am Telefon hat höchstens fünf Fächer; wer mehr Bereiche hat, findet die übrigen auf der Übersicht. */
@@ -78,6 +87,7 @@ const FAECHER = 5;
 const VORRANG: readonly BereichSchluessel[] = [
   'start',
   'kinder',
+  'nachrichten',
   'unterricht',
   'lernweg',
   'gruppe',

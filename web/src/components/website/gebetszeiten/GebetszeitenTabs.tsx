@@ -23,8 +23,11 @@ export function GebetszeitenTabs({
   ansichtAria,
   labels,
   panels,
+  tag,
 }: {
   ansichtAria: string;
+  /** Der laufende Tag (JJJJ-MM-TT) */
+  tag: string;
   labels: Record<TabSchluessel, string>;
   panels: Record<TabSchluessel, ReactNode>;
 }) {
@@ -76,6 +79,26 @@ export function GebetszeitenTabs({
     const ruhig = erster || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollTo({ left: ziel, behavior: ruhig ? 'instant' : 'smooth' });
   }, [aktiv]);
+
+  // Die Seite kann Tage alt sein (Vorrat ohne Netz, Mitternacht): Die Marke „Heute“ der Monatstabellen steht am laufenden Tag
+  useEffect(() => {
+    const marke = document.querySelector('#gz-panel-monat tr[aria-current="date"]');
+    if (marke?.getAttribute('data-tag') === tag) return;
+    marke?.removeAttribute('aria-current');
+    document.querySelector(`#gz-panel-monat tr[data-tag="${tag}"]`)?.setAttribute('aria-current', 'date');
+  }, [tag]);
+
+  // Getippt öffnet „Monatlich“ beim heutigen Tag: Die Seite rollt zu seiner Zeile, sobald die Tabelle dasteht. Mit den Pfeiltasten
+  // bleibt sie stehen, dort wandert der Fokus noch durch die Reiter.
+  const zuHeute = useRef(false);
+  useEffect(() => {
+    if (sichtbar !== 'monat' || !zuHeute.current) return;
+    zuHeute.current = false;
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .querySelector('#gz-panel-monat tr[aria-current="date"]')
+      ?.scrollIntoView({ block: 'center', behavior: ruhig ? 'instant' : 'smooth' });
+  }, [sichtbar]);
 
   function zeige(ziel: TabSchluessel) {
     if (ziel === aktiv) return;
@@ -131,7 +154,10 @@ export function GebetszeitenTabs({
                 aria-selected={on}
                 aria-controls={`gz-panel-${s}`}
                 tabIndex={on ? 0 : -1}
-                onClick={() => zeige(s)}
+                onClick={() => {
+                  zuHeute.current = s === 'monat' && aktiv !== s;
+                  zeige(s);
+                }}
                 className={klassen(
                   'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
                   on ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',

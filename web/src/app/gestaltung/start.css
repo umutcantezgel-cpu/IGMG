@@ -356,6 +356,10 @@ html[data-nacht] .portal,
   overflow: clip;
   background: linear-gradient(var(--color-gold), var(--color-lampe));
   perspective: calc(var(--e) * 620);
+  /* Solange der Stein noch lädt, steht auch die Tür noch nicht da */
+  .portal:not(:has(> .portal-bild)) > & {
+    visibility: hidden;
+  }
   & .haustuer-fluegel {
     gap: calc(var(--e) * 5);
     padding: calc(var(--e) * 5);

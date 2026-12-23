@@ -74,6 +74,10 @@ export type SpielerTexte = WeitereTexte & {
     hoerenSpaeter: string;
     weiterMit: string;
     weiterNaechste: string;
+    halt: string;
+    haltFrage: string;
+    haltText: string;
+    haltSpaeter: string;
   };
   aufgaben: {
     auswahl: {

@@ -212,6 +212,21 @@
           "an": "Die Bestenliste der Familie ist eingeschaltet.",
           "aus": "Die Bestenliste der Familie ist ausgeschaltet."
         }
+      },
+      "abmelden": {
+        "hinweis": "Kommt ein Kind nicht? Stern antippen.",
+        "abgemeldet": "abgemeldet",
+        "warum": "Warum?",
+        "senden": "{namen} für {tag} abmelden",
+        "laeuft": "Wird gesendet …",
+        "eins": "{namen} ist für {tag} abgemeldet.",
+        "mehrere": "{namen} sind für {tag} abgemeldet.",
+        "nicht": "Für {namen} hat es nicht geklappt. Bitte versuchen Sie es noch einmal.",
+        "doch": "Kommt doch jemand?",
+        "schreiben": "Der Lehrkraft schreiben",
+        "sagen": "Bitte sagen Sie es der Lehrkraft.",
+        "heute": "heute",
+        "morgen": "morgen"
       }
     },
     "lernweg": {
@@ -283,6 +298,10 @@
         "oeffnenAria": "In der Lern-App öffnen: {titel}",
         "gruppe": "Alles zu deiner Gruppe in der Lern-App",
         "hinweis": "Erledigt wird vermerkt, sobald die Lern-App mit deinem Konto abgeglichen hat."
+      },
+      "tor": {
+        "ueben": "Üben",
+        "lesen": "Lesen"
       }
     }
   },
@@ -499,6 +518,21 @@
           "an": "Ailenin başarı listesi açık.",
           "aus": "Ailenin başarı listesi kapalı."
         }
+      },
+      "abmelden": {
+        "hinweis": "Çocuğunuz gelemiyor mu? Yıldızına dokunun.",
+        "abgemeldet": "bildirildi",
+        "warum": "Neden?",
+        "senden": "{namen}: {tag} için bildir",
+        "laeuft": "Gönderiliyor …",
+        "eins": "{namen}: {tag} için gelemeyeceği bildirildi.",
+        "mehrere": "{namen}: {tag} için gelemeyecekleri bildirildi.",
+        "nicht": "{namen} için olmadı. Lütfen tekrar deneyin.",
+        "doch": "Yine de geliyor mu?",
+        "schreiben": "Öğretmene yazın",
+        "sagen": "Lütfen öğretmene söyleyin.",
+        "heute": "bugün",
+        "morgen": "yarın"
       }
     },
     "lernweg": {
@@ -570,6 +604,10 @@
         "oeffnenAria": "Öğrenme uygulamasında aç: {titel}",
         "gruppe": "Öğrenme uygulamasında grubunla ilgili her şey",
         "hinweis": "Öğrenme uygulaması hesabınla eşitlendiğinde tamamlananlar kaydedilir."
+      },
+      "tor": {
+        "ueben": "Çalış",
+        "lesen": "Oku"
       }
     }
   },
@@ -786,6 +824,21 @@
           "an": "The family leaderboard is on.",
           "aus": "The family leaderboard is off."
         }
+      },
+      "abmelden": {
+        "hinweis": "Is a child not coming? Tap their star.",
+        "abgemeldet": "excused",
+        "warum": "Why?",
+        "senden": "Excuse {namen} for {tag}",
+        "laeuft": "Sending …",
+        "eins": "{namen} is excused for {tag}.",
+        "mehrere": "{namen} are excused for {tag}.",
+        "nicht": "It did not work for {namen}. Please try again.",
+        "doch": "Coming after all?",
+        "schreiben": "Write to the teacher",
+        "sagen": "Please tell the teacher.",
+        "heute": "today",
+        "morgen": "tomorrow"
       }
     },
     "lernweg": {
@@ -857,6 +910,10 @@
         "oeffnenAria": "Open in the learning app: {titel}",
         "gruppe": "Everything about your group in the learning app",
         "hinweis": "Done is noted as soon as the learning app has synced with your account."
+      },
+      "tor": {
+        "ueben": "Learn",
+        "lesen": "Read"
       }
     }
   }

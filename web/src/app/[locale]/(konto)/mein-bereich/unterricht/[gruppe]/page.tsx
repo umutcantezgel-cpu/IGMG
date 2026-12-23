@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, CalendarX, ClipboardCheck, History, UserRound, Users } from 'lucide-react';
+import { ArrowRight, BookMarked, CalendarDays, CalendarX, ClipboardCheck, History, UserRound, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -101,6 +101,21 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
       {termin.thema ? <p className="text-18 text-pretty text-tinte-2">{tg('thema', { thema: termin.thema })}</p> : null}
     </>
   );
+
+  // Aufgabe geben: hängt am Blatt der nächsten Stunde, die Frist steht dort schon auf dem nächsten Unterricht
+  const danach = g.kommende.find((x) => x.datum > heute && !x.ausgefallen);
+  const aufgabeGeben = (klasse: string) =>
+    lehrt && lernappAn ? (
+      <Link
+        href={{ pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params: { gruppe: g.id }, hash: 'zuweisen' }}
+        prefetch={false}
+        aria-label={danach ? tg('aufgabeAria', { datum: tagText(danach.datum) }) : undefined}
+        className={klasse}
+      >
+        <BookMarked aria-hidden className="size-5 shrink-0" />
+        {tg('aufgabe')}
+      </Link>
+    ) : null;
 
   const pfad = { gruppe: g.id };
   const werkzeuge: Werkzeug[] = [
@@ -211,24 +226,26 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
               {abgemeldet.length ? (
                 <p className="text-18 text-pretty">{tg('abgemeldet', { namen: abgemeldet.map((l) => l.name).join(', ') })}</p>
               ) : null}
-              {istHeute ? (
-                <>
-                  {stunde.erfasst ? (
-                    <p>
-                      <Pille ton="gruen">{tg('erfasst', { anzahl: stunde.erfasst })}</Pille>
-                    </p>
-                  ) : null}
+              {istHeute && stunde.erfasst ? (
+                <p>
+                  <Pille ton="gruen">{tg('erfasst', { anzahl: stunde.erfasst })}</Pille>
+                </p>
+              ) : null}
+              {/* Leer entfällt die Zeile (Aufsicht vor dem Unterrichtstag) */}
+              <div className="flex flex-wrap gap-3 empty:hidden">
+                {istHeute ? (
                   <Link
                     href={anwesenheit(stunde)}
                     prefetch={false}
                     aria-label={`${t(stunde.erfasst ? 'heute.korrigieren' : 'heute.anwesenheit')}: ${tagText(stunde.datum)}`}
-                    className={stunde.erfasst ? `${KNOPF_SEKUNDAER} min-h-14 sm:self-start` : KNOPF_BLATT}
+                    className={stunde.erfasst ? `${KNOPF_SEKUNDAER} min-h-14` : KNOPF_BLATT}
                   >
                     <ClipboardCheck aria-hidden className="size-6 shrink-0" />
                     {t(stunde.erfasst ? 'heute.korrigieren' : 'heute.anwesenheit')}
                   </Link>
-                </>
-              ) : null}
+                ) : null}
+                {aufgabeGeben(`${KNOPF_SEKUNDAER} min-h-14 max-sm:flex-1`)}
+              </div>
             </div>
           ) : (
             <p className="text-18 text-pretty text-tinte-2 max-md:pt-5">{tg('termineLeer')}</p>
@@ -286,6 +303,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                         {tg('anwesenheit')}
                       </Link>
                     ) : null}
+                    {x.id === danach?.id ? aufgabeGeben(KNOPF_SEKUNDAER) : null}
                     <form action={terminAusfallSetzen} className="flex">
                       <input type="hidden" name="terminId" value={x.id} />
                       <input type="hidden" name="ausgefallen" value={x.ausgefallen ? '0' : '1'} />

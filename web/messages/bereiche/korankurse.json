@@ -27,7 +27,29 @@
       "telefon": "Telefon:",
       "email": "E-Mail:",
       "kontaktKnopf": "Kontakt",
-      "wegLabel": "Unsere Kurse im Überblick"
+      "wegLabel": "Unsere Kurse im Überblick",
+      "alter": {
+        "frage": "Wie alt ist Ihr Kind?",
+        "text": "Schieben Sie den Stern auf das Alter – die Tür der passenden Klasse geht auf.",
+        "jahre": "Jahre",
+        "wert": "{alter} Jahre: {klasse}, {schild}",
+        "schild": {
+          "kindergarten": "4½–5 Jahre",
+          "vorbereitung": "6–9 Jahre",
+          "grundkurs": "ab 10 Jahren"
+        },
+        "abHalb": "ab 4½ Jahren",
+        "voranmelden": "Für diese Klasse voranmelden"
+      },
+      "platte": {
+        "titel": "Unterricht für Kinder",
+        "text": "Wie alt ist Ihr Kind? Drei Klassen, ab 4½ Jahren.",
+        "schild": {
+          "kindergarten": "4½–5",
+          "vorbereitung": "6–9",
+          "grundkurs": "10+"
+        }
+      }
     },
     "kurskarte": {
       "foto": "Foto: {titel}",
@@ -71,7 +93,29 @@
       "telefon": "Telefon:",
       "email": "E-posta:",
       "kontaktKnopf": "İletişim",
-      "wegLabel": "Kurslarımıza genel bakış"
+      "wegLabel": "Kurslarımıza genel bakış",
+      "alter": {
+        "frage": "Çocuğunuz kaç yaşında?",
+        "text": "Yıldızı çocuğunuzun yaşına getirin, uygun sınıfın kapısı açılsın.",
+        "jahre": "yaşında",
+        "wert": "{alter} yaşında: {klasse}, {schild}",
+        "schild": {
+          "kindergarten": "4,5–5 yaş",
+          "vorbereitung": "6–9 yaş",
+          "grundkurs": "10 yaş ve üzeri"
+        },
+        "abHalb": "4,5 yaşından itibaren",
+        "voranmelden": "Bu sınıfa ön kayıt yaptırın"
+      },
+      "platte": {
+        "titel": "Çocuklar için dersler",
+        "text": "Çocuğunuz kaç yaşında? 4,5 yaşından itibaren üç sınıf.",
+        "schild": {
+          "kindergarten": "4,5–5",
+          "vorbereitung": "6–9",
+          "grundkurs": "10+"
+        }
+      }
     },
     "kurskarte": {
       "foto": "Fotoğraf: {titel}",
@@ -115,7 +159,29 @@
       "telefon": "Phone:",
       "email": "Email:",
       "kontaktKnopf": "Contact",
-      "wegLabel": "Our courses at a glance"
+      "wegLabel": "Our courses at a glance",
+      "alter": {
+        "frage": "How old is your child?",
+        "text": "Slide the star to your child’s age and the door of the right class opens.",
+        "jahre": "years old",
+        "wert": "{alter} years old: {klasse}, {schild}",
+        "schild": {
+          "kindergarten": "4½–5 years",
+          "vorbereitung": "6–9 years",
+          "grundkurs": "10 years and over"
+        },
+        "abHalb": "from 4½ years",
+        "voranmelden": "Pre-register for this class"
+      },
+      "platte": {
+        "titel": "Classes for children",
+        "text": "How old is your child? Three classes, from 4½ years.",
+        "schild": {
+          "kindergarten": "4½–5",
+          "vorbereitung": "6–9",
+          "grundkurs": "10+"
+        }
+      }
     },
     "kurskarte": {
       "foto": "Photo: {titel}",

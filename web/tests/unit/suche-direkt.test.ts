@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { direktZiele, type VerzeichnisEintrag } from '@/lib/suche/direkt';
 import { SOFORT_MAX, sofortEintrag } from '@/lib/suche/sofort';
+import { baueMenues } from '@/components/website/navigation';
 import suche from '../../messages/bereiche/suche.json';
+import de from '../../messages/de.json';
+import en from '../../messages/en.json';
+import tr from '../../messages/tr.json';
 
 const seite = (schluessel: string, titel: string, text: string, stichworte = '') =>
   sofortEintrag({ art: 'seite', titel, text, href: `/${schluessel}`, stichworte, schluessel, bereich: 'islam' });
@@ -87,5 +91,39 @@ describe('Stichworte der Seiten', () => {
           direktZiele(seiten, wort).map((z) => z.schluessel),
           wort,
         ).toContain(ziel);
+    });
+});
+
+/** Dieselben Seiten in derselben Reihenfolge wie im Verzeichnis (`verzeichnis.ts`): Die richtige steht oben, nicht irgendwo */
+describe('Kosten, Trauerfall und Nikah: ein Wort, die richtige Seite zuerst', () => {
+  const KOPF = { de: de.kopf, tr: tr.kopf, en: en.kopf } as Record<'de' | 'tr' | 'en', unknown>;
+  const ZIEL = {
+    korankurse: ['Kosten', 'Beitrag', 'Aidat', 'Kindergarten', 'Anasınıfı', 'anasinifi'],
+    todesfall: ['Todesfall', 'Trauer', 'cenaze', 'vefat', 'taziye'],
+    kontakt: ['Nikah', 'nikâh'],
+  };
+  const NUR_HIER = {
+    de: { korankurse: ['was kostet der Kurs', 'Kursbeitrag'], todesfall: ['Beerdigung', 'gestorben'], kontakt: ['Hochzeit'] },
+    tr: { korankurse: ['ücret', 'aidat ne kadar'], todesfall: ['cenaze için', 'başsağlığı'], kontakt: ['düğün'] },
+    en: { korankurse: ['how much do the courses cost', 'fees'], todesfall: ['funeral', 'death'], kontakt: ['wedding'] },
+  };
+  /** Deutsche Wörter, die im englischen Verzeichnis nichts verloren haben („tod“ träfe „today“) */
+  const NICHT_EN = new Set(['Kosten', 'Beitrag', 'Todesfall', 'Trauer']);
+  for (const sprache of ['de', 'tr', 'en'] as const)
+    it(sprache, () => {
+      const kopf = KOPF[sprache] as Record<string, string>;
+      const worte = suche[sprache].suche.stichworte as Record<string, string>;
+      const verzeichnis = [
+        seite('todesfall', suche[sprache].suche.todesfall, 'UKBA', worte.todesfall),
+        ...baueMenues(
+          (k) => kopf[k] ?? k,
+          () => '/',
+          { newsletter: true, hatim: true, lernApp: '/lern-app/de' },
+        ).flatMap((m) => m.punkte.map((p) => seite(p.schluessel, p.label, p.beschreibung, worte[p.schluessel]))),
+        seite('mitglied-werden', 'Mitglied', '', worte['mitglied-werden']),
+      ];
+      for (const [ziel, liste] of Object.entries(ZIEL))
+        for (const wort of [...liste, ...NUR_HIER[sprache][ziel as keyof typeof ZIEL]])
+          if (sprache !== 'en' || !NICHT_EN.has(wort)) expect(direktZiele(verzeichnis, wort)[0]?.schluessel, wort).toBe(ziel);
     });
 });

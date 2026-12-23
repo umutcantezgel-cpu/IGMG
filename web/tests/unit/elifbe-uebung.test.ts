@@ -112,4 +112,12 @@ describe('Übungen (H-E03)', () => {
     expect(f.buchstaben.be).toBe(2);
     expect(leseFortschritt(JSON.stringify(f))).toEqual(f);
   });
+
+  it('Fortschritt merkt sich die zuletzt geübte Art für das Tor in „Mein Bereich“', () => {
+    const f = trageEin(leseFortschritt(null), 'be', 'lesen');
+    expect(leseFortschritt(JSON.stringify(f)).zuletzt).toBe('lesen');
+    expect(trageEin(f, 'ra').zuletzt).toBe('lesen');
+    expect(trageEin(f, 'ra', 'alle').zuletzt).toBe('alle');
+    expect(leseFortschritt('{"version":1,"buchstaben":{},"zuletzt":"<x>"}')).toEqual({ version: 1, buchstaben: {} });
+  });
 });

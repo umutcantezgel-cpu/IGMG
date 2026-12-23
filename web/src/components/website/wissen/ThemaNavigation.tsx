@@ -1,8 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/link';
-import { EntwurfMarke } from './EntwurfMarke';
-import { ThemaFliese } from './ThemaFliese';
-import { THEMENNISCHE, Themennische } from './Themennische';
+import { Themenregal } from './Themennische';
 import type { ThemaAnzeige } from './typen';
 
 export type ThemaNavigationProps = {
@@ -17,8 +15,7 @@ export type ThemaNavigationProps = {
 };
 
 /**
- * Alle Themen am Ende der Themenseite (Blatt S14, ADR 0055): dieselbe Nischenwand wie auf der Übersicht, hier als Links, weil jedes
- * Thema eine eigene Adresse hat. Das aktuelle Thema trägt `aria-current`, Licht und Häkchen; daneben der Weg zur Übersicht.
+ * Alle Themen am Ende der Themenseite (Blatt S14, ADR 0055): dieselbe Wand wie auf der Übersicht. Das aktuelle Thema trägt `aria-current`, Licht und Häkchen; daneben der Weg zur Übersicht.
  * Themen „zur Prüfung“ tragen die Marke „Entwurf“ (ADR 0047). Server-Komponente ohne Client-Code (K-12).
  */
 export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNavigationProps) {
@@ -36,27 +33,7 @@ export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNav
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      <ul aria-labelledby="thema-themen" className="themenwand-regal">
-        {themen.map((th) => {
-          const ist = th.schluessel === aktuell.schluessel;
-          return (
-            <li key={th.schluessel} className="contents">
-              <Link
-                href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: th.schluessel } }}
-                aria-current={ist ? 'page' : undefined}
-                className={THEMENNISCHE}
-              >
-                <Themennische
-                  bild={<ThemaFliese slug={th.schluessel} />}
-                  label={th.label}
-                  marke={th.marke ? <EntwurfMarke text={th.marke} /> : null}
-                  an={ist}
-                />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <Themenregal themen={themen} titelId="thema-themen" aktuell={aktuell.schluessel} />
       <span aria-hidden className="wisch-schnur" />
     </section>
   );

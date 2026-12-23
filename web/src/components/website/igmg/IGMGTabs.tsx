@@ -6,10 +6,18 @@ import { klassen } from '@/lib/klassen';
 /** Reiter mit fertig gerendertem Inhalt (serverseitig, damit alle Felder schon im HTML stehen). */
 export type Reiter = { schluessel: string; label: string; inhalt: ReactNode };
 
-/** Anker der Adresse ohne „#“ (Reiter per Link wählbar, z. B. /igmg#geschichte). */
+/**
+ * Anker der Adresse ohne „#“ (Reiter per Link wählbar, z. B. /igmg#geschichte). Der Router meldet einen neuen Anker auf derselben
+ * Seite nicht als `hashchange` (Treffer im Suchfenster) und setzt ihn mitten im Einbau: gemeldet wird deshalb gleich danach.
+ */
 function abonniereAnker(melden: () => void) {
+  const gleichDanach = () => queueMicrotask(melden);
   window.addEventListener('hashchange', melden);
-  return () => window.removeEventListener('hashchange', melden);
+  window.navigation?.addEventListener('currententrychange', gleichDanach);
+  return () => {
+    window.removeEventListener('hashchange', melden);
+    window.navigation?.removeEventListener('currententrychange', gleichDanach);
+  };
 }
 const liesAnker = () => window.location.hash.slice(1);
 /** Auf dem Server und beim Hydrieren gibt es keinen Anker: das HTML zeigt immer den Standardreiter. */
@@ -31,9 +39,10 @@ function holeInBlick(knopf: HTMLElement | null) {
  * tab und tabpanel, aria-selected und aria-controls; Pfeiltasten sowie Pos1 und Ende verschieben den Fokus und
  * wählen den Reiter aus (automatische Aktivierung). Inaktive Felder tragen nur das hidden-Attribut.
  * Abweichung von Blatt INTERAKTIONEN 1 (Plan Marktstart P1, docs/ABWEICHUNGEN.md): Jeder Reiter ist per Anker
- * verlinkbar (#ueberblick, #bedeutung, …). Ein neuer gültiger Anker in der Adresse (beim Laden, Link auf der Seite) wählt
- * den Reiter; fremde Anker wie der Sprunglink #inhalt lassen die Auswahl stehen. Ein Wechsel ersetzt den Anker per
- * `history.replaceState` (kein neuer Verlaufseintrag, kein Sprung). Die Client-Insel bekommt nur Texte und Inhalte als
+ * verlinkbar (#ueberblick, #bedeutung, …), ebenso eine Zeile darin (#struktur-ukba, Treffer der Suche). Ein neuer gültiger
+ * Anker in der Adresse (beim Laden, Link auf der Seite) wählt den Reiter; fremde Anker wie der Sprunglink #inhalt lassen die
+ * Auswahl stehen. Ein Wechsel ersetzt den Anker per `history.replaceState` (kein neuer Verlaufseintrag, kein Sprung). Die
+ * Client-Insel bekommt nur Texte und Inhalte als
  * Props (K-12). Darstellung: die Themen als große Wörter auf einer Linie, Strich und Stern gleiten zum gewählten (`reiter-…` in
  * werkstatt.css, wie bei den Gebetszeiten); die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Das neue
  * Feld kommt nach einem Wechsel aus der Richtung seines Reiters (B-04).
@@ -46,7 +55,8 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   const [letzterAnker, setLetzterAnker] = useState('');
   if (anker !== letzterAnker) {
     setLetzterAnker(anker);
-    if (reiter.some((r) => r.schluessel === anker)) setGewaehlt(anker);
+    const nennt = reiter.find((r) => anker === r.schluessel || anker.startsWith(`${r.schluessel}-`));
+    if (nennt) setGewaehlt(nennt.schluessel);
   }
   const aktiv = gewaehlt;
   /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da. */
@@ -55,6 +65,11 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   const knoepfe = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => holeInBlick(knoepfe.current[reiter.findIndex((r) => r.schluessel === aktiv)]), [aktiv, reiter]);
+
+  // Zeigt der Anker auf eine Zeile im Reiter, holt die Seite sie heran, sobald das Feld sichtbar ist
+  useEffect(() => {
+    if (anker.startsWith(`${aktiv}-`)) document.getElementById(anker)?.scrollIntoView({ block: 'center' });
+  }, [anker, aktiv]);
 
   function zeige(ziel: string) {
     if (ziel === aktiv) return;

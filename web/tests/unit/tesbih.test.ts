@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stelle, teile } from '@/components/website/tesbih/kette';
+import { BILD, MITTE, stelle, teile } from '@/components/website/tesbih/kette';
 
 const nummern = (gezaehlt: number, ziel: 33 | 99, art: string) =>
   teile(gezaehlt, ziel)
@@ -26,5 +26,23 @@ describe('Tesbih', () => {
   it('lässt unten eine Lücke: gezählte Perlen links, die anderen rechts', () => {
     const drehung = (t: { transform: string }) => Number(/rotate\((-?[\d.]+)deg\)/.exec(t.transform)?.[1]);
     for (const t of teile(40, 33).filter((x) => x.art === 'perle')) expect(drehung(t) > 0, String(t.nr)).toBe(t.nr < 40);
+  });
+
+  it('die Imame bleibt ganz im Bild, wo immer sie hängt, und liegt obenauf', () => {
+    const zahl = (muster: RegExp, text: string) => Number(muster.exec(text)?.[1]);
+    // Rand der Seite neben der Kette: 16 px bei 390 px Breite sind gut 21 Einheiten des Bildes
+    const RAND = 21;
+    for (const ziel of [33, 99] as const)
+      for (let n = ziel - 10; n <= ziel + 11; n++) {
+        const alle = teile(n, ziel);
+        const imame = alle.at(-1)!;
+        expect(imame.art, `${n} von ${ziel}`).toBe('imame');
+        const drehung = (zahl(/rotate\((-?[\d.]+)deg/, imame.transform) * Math.PI) / 180;
+        const x = MITTE.x - Math.sin(drehung) * (MITTE.r + zahl(/^translate\(0, (-?[\d.]+)px/, imame.lot));
+        expect(x - 24, `${n} von ${ziel} links`).toBeGreaterThan(-RAND);
+        expect(x + 24, `${n} von ${ziel} rechts`).toBeLessThan(BILD.b + RAND);
+        // Im Lot: Die Drehung des Strangs ist aufgehoben
+        expect(zahl(/rotate\((-?[\d.]+)deg/, imame.lot)).toBeCloseTo((-drehung * 180) / Math.PI, 1);
+      }
   });
 });

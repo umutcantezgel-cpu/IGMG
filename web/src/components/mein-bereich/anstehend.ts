@@ -4,7 +4,9 @@ import { getTranslations } from 'next-intl/server';
 import { uhrzeitText } from '@/components/website/veranstaltungen/terminText';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { elternpost, type Elternpost, geraeteKennung } from '@/lib/chat/dienst';
 import { db, schema } from '@/lib/db';
+import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum, uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
@@ -14,9 +16,17 @@ import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { darfInGruppe } from '@/lib/rechte/gruppen';
 import type { Zeitraum } from '@/lib/termine/stand';
 import { kinderDerEltern } from '@/server/queries/mein-bereich/kinder';
-import { erfassteAnwesenheiten } from '@/server/queries/mein-bereich/unterricht';
+import { erfassteAnwesenheiten, geplanteStufen } from '@/server/queries/mein-bereich/unterricht';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
-import { type Anstehend, type Anstehendes, ausschnitt, type Zeilenworte } from './tagesfolge';
+import {
+  type Abmeldeworte,
+  type Anstehend,
+  type Anstehendes,
+  ausschnitt,
+  type Brett,
+  type Stundenkind,
+  type Zeilenworte,
+} from './tagesfolge';
 
 const ZEILEN = 4;
 
@@ -31,6 +41,7 @@ async function unterrichtAb(gruppen: string[], heute: string) {
       id: schema.unterrichtstermin.id,
       gruppeId: schema.unterrichtstermin.gruppeId,
       gruppe: schema.gruppe.name,
+      kursart: schema.gruppe.kursart,
       ort: schema.gruppe.ort,
       datum: schema.unterrichtstermin.datum,
       beginn: schema.unterrichtstermin.beginn,
@@ -76,6 +87,74 @@ async function anwesenheitDerKinder(termine: string[], kinder: string[]) {
   return new Map(zeilen.map((z) => [`${z.termin} ${z.kind}`, z.status]));
 }
 
+/** „Stufe 4 [Bezeichnung …]“: Was die Lehrkraft noch nicht benannt hat, steht Eltern nicht im Weg */
+const ohneOffenes = (titel: string) => titel.replace(/\s*\[[^\]]*\]/g, '').trim();
+
+/** Eingeplante Stufen dieser Stunden, je Stunde nur die Titel */
+async function stufenDer(stunden: Stunde[], sprache: Locale) {
+  const jeKursart = Map.groupBy(stunden, (s) => s.kursart);
+  const plaene = await Promise.all(
+    [...jeKursart].map(([kursart, termine]) =>
+      geplanteStufen(
+        termine.map((s) => s.id),
+        kursart,
+      ),
+    ),
+  );
+  return new Map(
+    plaene.flatMap((plan) => [...plan].map(([id, stufen]) => [id, stufen.map((x) => ohneOffenes(text(x.titel, sprache))).filter(Boolean)])),
+  );
+}
+
+const kanalPfad = (id: string, sprache: Locale) =>
+  pfadFuer({ pathname: '/mein-bereich/gruppen/[id]/chat', params: { id }, query: { kanal: 'eltern' } }, sprache);
+
+/** Umschläge der Elternkanäle: je Gruppe höchstens einer, nur mit der Uhrzeit der letzten fremden Nachricht */
+async function brettAus(post: Elternpost[], benutzerId: string, sprache: Locale): Promise<Brett> {
+  const t = await getTranslations('meinBereich.start.brett');
+  const tag = new Intl.DateTimeFormat(localeFuer(sprache), { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' });
+  return {
+    briefe: post.flatMap(({ gruppeId, gruppe, letzte }) =>
+      letzte === null
+        ? []
+        : [
+            {
+              kennung: geraeteKennung(benutzerId, gruppeId),
+              href: kanalPfad(gruppeId, sprache),
+              gruppe: post.length > 1 ? text(gruppe, sprache) : undefined,
+              letzte,
+              uhr: uhrzeitBerlin(new Date(letzte)),
+              tag: tag.format(letzte),
+            },
+          ],
+    ),
+    worte: { dran: t('dran'), neu: t('neu'), kanal: t('kanal'), zuletzt: t('zuletzt'), heute: t('heute'), gestern: t('gestern') },
+  };
+}
+
+async function abmeldeworte(sprache: Locale): Promise<Abmeldeworte> {
+  const [t, tg] = await Promise.all([getTranslations('kinder.abmelden'), getTranslations('kinder.detail.fehlen.gruende')]);
+  // {namen} und {tag} setzt der Browser ein
+  const roh = (s: 'senden' | 'eins' | 'mehrere' | 'nicht') => t(s, { namen: '{namen}', tag: '{tag}' });
+  return {
+    gebiet: localeFuer(sprache),
+    hinweis: t('hinweis'),
+    abgemeldet: t('abgemeldet'),
+    warum: t('warum'),
+    gruende: { krank: tg('krank'), familie: tg('familie'), schule: tg('schule'), sonstiges: tg('sonstiges') },
+    senden: roh('senden'),
+    laeuft: t('laeuft'),
+    eins: roh('eins'),
+    mehrere: roh('mehrere'),
+    nicht: roh('nicht'),
+    doch: t('doch'),
+    schreiben: t('schreiben'),
+    sagen: t('sagen'),
+    heute: t('heute'),
+    morgen: t('morgen'),
+  };
+}
+
 /**
  * Was für dieses Konto ansteht: der Unterricht der eigenen Kinder, der geleiteten oder der eigenen Gruppe, dazu (außer bei Kindern)
  * die nächsten Veranstaltungen der Gemeinde. Jede Zeile bringt Beginn, Ende, Ort und die Handlungen mit, die dieses Konto darf
@@ -98,40 +177,65 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
     k.istKind ? [] : ladeVeranstaltungen(),
   ]);
   const heutige = stunden.filter((s) => s.datum === heute).map((s) => s.id);
-  const [erfasst, dabei] = await Promise.all([
+  const [erfasst, dabei, post] = await Promise.all([
     geleitet.length ? erfassteAnwesenheiten(heutige) : new Map<string, number>(),
     anwesenheitDerKinder(
       heutige,
       kinder.map((x) => x.id),
     ),
+    hat('eltern') && (await funktionAn('chat')) ? elternpost(kontext) : [],
   ]);
 
-  // Kinder in derselben Stunde stehen in einer Zeile; bei mehreren führt sie zu „Meine Kinder“. Abgemeldete Tage zählen nicht.
-  const jeStunde = new Map<Stunde, typeof kinder>();
+  // Kinder in derselben Stunde stehen in einer Zeile; bei mehreren führt sie zu „Meine Kinder“. Wer abgemeldet ist, steht als solches
+  // dabei; für das Kind zählt dann die nächste Stunde danach.
+  const jetzt = Date.now();
+  const jeStunde = new Map<Stunde, { da: typeof kinder; weg: typeof kinder }>();
+  const merke = (s: Stunde, wo: 'da' | 'weg', kind: (typeof kinder)[number]) => {
+    const wer = jeStunde.get(s) ?? { da: [], weg: [] };
+    jeStunde.set(s, { ...wer, [wo]: [...wer[wo], kind] });
+  };
   for (const kind of kinder) {
-    const eigene = stunden.filter((s) => kontext.kinder.get(kind.id)?.has(s.gruppeId) && !kind.fehltAm.includes(s.datum));
-    for (const s of heuteUndNaechste(eigene, heute)) jeStunde.set(s, [...(jeStunde.get(s) ?? []), kind]);
+    const eigene = stunden.filter((s) => kontext.kinder.get(kind.id)?.has(s.gruppeId));
+    const fehlt = (s: Stunde) => kind.fehltAm.includes(s.datum);
+    for (const s of heuteUndNaechste(
+      eigene.filter((x) => !fehlt(x)),
+      heute,
+    ))
+      merke(s, 'da', kind);
+    for (const s of heuteUndNaechste(eigene, heute).filter(fehlt)) merke(s, 'weg', kind);
   }
+  // Eine vorbeie Stunde, in der keines der Kinder war, sagt niemandem mehr etwas
+  for (const [s, { da }] of jeStunde) {
+    const zeit = stundenzeit(s).zeitraum;
+    if (!da.length && zeit && (zeit.bis ?? zeit.von) <= jetzt) jeStunde.delete(s);
+  }
+  const dran = await stufenDer([...jeStunde.keys()], sprache);
+  const stundenkind = ({ name }: (typeof kinder)[number]): Stundenkind => ({ name, vorname: vornameAus(name) });
   const kindPfad = (id: string) => pfadFuer({ pathname: '/mein-bereich/kinder/[id]', params: { id } }, sprache);
   const roh = (s: Stunde) => ({ datum: s.datum, zeit: zeitspanne(s.beginn, s.ende), ort: s.ort?.trim() || undefined, ...stundenzeit(s) });
   const alleEigenen: Roh[] = [
-    ...[...jeStunde].map(([s, dieKinder]) => ({
+    ...[...jeStunde].map(([s, { da: dieKinder, weg }]) => ({
       ...roh(s),
       schluessel: `kinder-${s.id}`,
       titel: text(s.gruppe, sprache),
       kinder: dieKinder.map((x) => {
         const status = dabei.get(`${s.id} ${x.id}`);
-        return { name: x.name, vorname: vornameAus(x.name), eingetragen: status && td(`status.${status}`) };
+        return { ...stundenkind(x), eingetragen: status && td(`status.${status}`) };
       }),
+      abgemeldet: weg.length ? weg.map(stundenkind) : undefined,
+      dran: dran.get(s.id),
+      termin: s.id,
+      kanal: post.some((x) => x.gruppeId === s.gruppeId) ? kanalPfad(s.gruppeId, sprache) : undefined,
       handlungen: dieKinder
         .filter((x) => darfInGruppe(kontext, 'fehlmeldung.anlegen', s.gruppeId, { lernendeId: x.id }) && !dabei.has(`${s.id} ${x.id}`))
         .map((x) => ({
           art: 'abmelden' as const,
           href: `${kindPfad(x.id)}#kind-fehlt-heute`,
-          text: ts('fehltHeute', { name: vornameAus(x.name) }),
+          text: ts('fehlt', { name: vornameAus(x.name) }),
           kind: x.name,
+          kindId: x.id,
         })),
-      href: dieKinder.length === 1 ? kindPfad(dieKinder[0]!.id) : pfadFuer('/mein-bereich/kinder', sprache),
+      href: dieKinder.length + weg.length === 1 ? kindPfad([...dieKinder, ...weg][0]!.id) : pfadFuer('/mein-bereich/kinder', sprache),
     })),
     ...stunden
       .filter((s) => geleitet.includes(s.gruppeId))
@@ -171,7 +275,6 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
       })),
     ),
   ].sort((a, b) => (a.datum + a.zeit).localeCompare(b.datum + b.zeit));
-  const jetzt = Date.now();
   const eigene = ausschnitt(alleEigenen, jetzt, ZEILEN - 1);
   const termine: Roh[] = veranstaltungen
     .filter((v) => !v.vergangen)
@@ -194,6 +297,7 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
   const worte: Zeilenworte = {
     heute: ts('heute'),
     ort: ts('ort'),
+    abgemeldet: ts('abgemeldet'),
     stand: { heute: ts('stand.heute'), laeuft: ts('stand.laeuft'), begonnen: ts('stand.begonnen'), vorbei: ts('stand.vorbei') },
     kurz: { laeuft: ts('kurz.laeuft'), begonnen: ts('kurz.begonnen'), vorbei: ts('kurz.vorbei') },
   };
@@ -210,5 +314,7 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
     }),
     worte,
     jetzt,
+    brett: hat('eltern') ? await brettAus(post, k.benutzerId, sprache) : undefined,
+    abmelden: jeStunde.size ? await abmeldeworte(sprache) : undefined,
   };
 }

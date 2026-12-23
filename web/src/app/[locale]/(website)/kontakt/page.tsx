@@ -30,9 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Kontakt & Anfahrt (ADR 0055) als Briefwechsel: Der Umschlag im Kopf trägt die Anschrift der Gemeinde, ein Wegweiser führt zum
- * eigenen Anliegen („Ich möchte …“), die Öffnungszeiten sind eine Tür, die gerade offen oder zu ist, und das Formular liegt
- * auf einem Briefbogen, der unten im Umschlag steckt. Die Karte lädt erst nach Klick. Angaben, die die Gemeinde noch nicht
- * geliefert hat (Platzhalter „[…]“), erscheinen nicht.
+ * eigenen Anliegen („Ich möchte …“). Darunter steht zuerst, wie ein Besuch geht (vier Stationen auf einem Boden, Welle 20), dann
+ * die Öffnungszeiten als Tür, die gerade offen oder zu ist, und das Formular auf einem Briefbogen, der unten im Umschlag steckt.
+ * Die Karte lädt erst nach Klick. Angaben, die die Gemeinde noch nicht geliefert hat (Platzhalter „[…]“), erscheinen nicht.
  */
 export default async function KontaktSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -49,6 +49,7 @@ export default async function KontaktSeite() {
       <PageHeader seite="kontakt" kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
       <Umschlag kontakt={kontakt} />
       <IchMoechte mitWeg={hatAnfahrt(kontakt, sprache)} />
+      <Besuch kontakt={kontakt} />
       <Oeffnungszeiten kontakt={kontakt} />
       <Brief
         titelId="kontakt-nachricht"
@@ -72,7 +73,6 @@ export default async function KontaktSeite() {
           <KontaktFormular sprache={sprache} />
         </FormularInsel>
       </Brief>
-      <Besuch kontakt={kontakt} />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
         <Anfahrt kontakt={kontakt} />
         <Angebote kontakt={kontakt} />

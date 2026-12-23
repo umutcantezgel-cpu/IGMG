@@ -311,7 +311,7 @@ Die öffentlichen Seiten setzen **keine Cookies**. Zur Bedienung speichert die W
 | `igmg-quran-lesezeichen` | Lesezeichen (Sure, Vers) | wenn Sie ein Lesezeichen setzen | Lesezeichen im Koran-Leser |
 | `igmg-quran-einstellungen` | Lesemodus, Ausgabe, Schriftgröße, Tajwid an/aus | beim Ändern der Ansicht | Leser wie zuletzt eingestellt |
 | `igmg-quran-weiterlesen` | zuletzt gelesene Stelle (Sure, Vers) | beim Lesen | „Weiterlesen“ |
-| `igmg-elifbe-fortschritt` | gelöste Übungen je Buchstabe | beim Üben | Fortschritt im Elifbe |
+| `igmg-elifbe-fortschritt` | gelöste Übungen je Buchstabe, zuletzt geübte Übungsart | beim Üben | Fortschritt im Elifbe; „Üben“ beginnt dort, wo man war |
 | `igmg-hadith-weiterlesen` | zuletzt gelesene Stelle der Hadith-Sammlung (Buch, Teil, Nummer) | beim Lesen | Leseband im Bücherregal |
 | `igmg-quran-offline` | Liste der offline gespeicherten Koranseiten (Adresse, Titel, Größe, Datum) | nur nach „Offline speichern“ | Übersicht und Entfernen der gespeicherten Seiten |
 | `igmg-nacht` | `an`, `aus` oder `himmel` | wenn Sie die Nachtfassung umschalten | Helligkeit wie zuletzt gewählt |
@@ -320,6 +320,11 @@ Die öffentlichen Seiten setzen **keine Cookies**. Zur Bedienung speichert die W
 | `igmg-schuelertabelle-gitter` | `zu` | wenn Mitarbeitende die Schülertabelle verdecken (nur Verwaltung) | Tabelle bleibt beim nächsten Öffnen verdeckt |
 | `igmg-raum-besucht` | besuchte Stationen im gezeichneten Gebetsraum | beim Besuch einer Station auf `/moschee-entdecken` | besuchte Stationen bleiben farbig; „Neu beginnen“ löscht den Eintrag |
 | `igmg-mitteilung-mein-bereich` | `an` | nur nach „Auch als Mitteilung des Browsers zeigen“ und Erlaubnis des Browsers | Hinweis in Mein Bereich zusätzlich als Mitteilung des Browsers |
+| `igmg-elternkanal-gesehen` | je Elternkanal eine nicht lesbare Kennung und der Zeitpunkt der letzten gesehenen Nachricht, höchstens 90 Tage | wenn Eltern oder Lehrkräfte einen Kanal öffnen (nur „Mein Bereich“) | Umschlag „Neues im Elternkanal“; keine Lesebestätigung |
+| `igmg-elternkanal-entwurf` | vorgeschriebene Nachricht, Kennung des Kanals, Zeitpunkt – höchstens zwei Tage | wenn Eltern außerhalb der Sendezeiten schreiben | Nachricht wartet bis zum Senden; gelöscht beim Senden und beim Abmelden |
+| `igmg-tor-erwacht` (nur bis zum Schließen des Tabs) | `1` | beim ersten Aufruf der Startseite | der Auftritt des Tors läuft einmal je Besuch |
+| `igmg-lernapp-lektion` | Kennung des Geräteprofils, angefangene Lektion, Zeitpunkt, Reihenfolge und Stand der Aufgaben, ob der erste Versuch richtig war – keine Antworten | beim Üben einer Lektion in der Lern-App, höchstens 7 Tage | angefangene Lektion an derselben Stelle fortsetzen; gelöscht am Ende der Lektion |
+| Browser-Vorrat `igmg-v1-seiten` (Cache Storage) | Gebetszeiten, Tesbih und Kalender in Ihrer Sprache – keine Personendaten, ohne Cookies geholt | nach dem ersten Besuch | diese Seiten öffnen auch ohne Netz |
 | Browser-Vorrat `igmg-koran-v1` (Cache Storage) | Koranseite, Wort- und Übersetzungsdaten, Programmteile, auf Wunsch Rezitation – keine Personendaten | nur nach „Offline speichern“ | Lesen ohne Netz; „Vom Gerät entfernen“ löscht ihn |
 | Leser-Einstellungen | Lesemodus, Schriftgröße, Tajwid an/aus, gewählte Ausgabe, zuletzt gelesene Stelle | wenn Sie sie ändern bzw. lesen | Einstellungen und „Weiterlesen“ |
 | Übungsstand (Elifbe) | geübte Buchstaben | beim Üben | Fortschritt auf diesem Gerät |

@@ -86,6 +86,10 @@ Nur wenn Sie „Eigener Zugang für Ihr Kind“ eingewilligt haben.
 
 ## 6. Abmeldung: Ihr Kind kann nicht kommen
 
+**Der kurze Weg:** Auf der Startseite von „Mein Bereich“ steht der nächste Unterricht mit einem Stern je Kind. Tippen Sie auf den Stern des Kindes, das nicht kommt (auch auf mehrere), wählen Sie einen Grund und schicken Sie die Abmeldung ab. Der Stern ist danach leer, daneben steht „abgemeldet“.
+
+**Für spätere Termine:**
+
 1. „Meine Kinder“ → Ihr Kind → Abschnitt „Kind fehlt“. [Bildschirmfoto folgt]
 2. Wählen Sie den **Termin**. Möglich sind die anstehenden Termine der Gruppe, heute und bis zu **60 Tage im Voraus**.
 3. Wählen Sie einen **Grund**: krank, familiäre Gründe, Schule oder anderer Grund. Ein Freitext ist nicht vorgesehen; schreiben Sie keine Krankheiten oder Diagnosen auf.
@@ -98,11 +102,13 @@ Die Lehrkraft sieht dann am Unterrichtstag Ihr Kind schon als **„entschuldigt�
 Der **Elternkanal** ist ein moderierter Chat für die Eltern der Gruppe und die Lehrkräfte. [Bildschirmfoto folgt]
 
 - Nur Text bis 500 Zeichen, keine Bilder, keine Dateien.
-- Offen standardmäßig 08 bis 20 Uhr; außerhalb nur lesen.
+- Offen standardmäßig 08 bis 20 Uhr. Außerhalb können Sie **vorschreiben**: Der Text bleibt höchstens zwei Tage auf diesem Gerät und geht erst hinaus, wenn Sie zur Öffnungszeit auf Senden tippen. Beim Abmelden vom Konto wird er gelöscht.
 - Sie erscheinen mit Vorname und dem ersten Buchstaben des Nachnamens („Ayşe K.“).
 - Bitte schreiben Sie **keine Daten anderer Kinder oder Familien** und keine Telefonnummern.
 - Nachrichten werden nach 90 Tagen gelöscht.
 - Etwas Unpassendes? Tippen Sie auf „Melden“. Die Lehrkräfte und die Ansprechperson Kinderschutz kümmern sich darum.
+
+Auf der Startseite von „Mein Bereich“ liegt ein **Umschlag** mit rotem Siegel, wenn es im Elternkanal etwas gibt, das Sie auf diesem Gerät noch nicht gesehen haben. Die anderen erfahren nicht, ob Sie gelesen haben.
 
 **Benachrichtigung:** Haben Sie unter „Mein Bereich“ → „Benachrichtigungen“ das Thema „Neue Nachrichten in meiner Gruppe oder im Elternkanal“ gewählt, kommt bei neuen Nachrichten eine Push-Nachricht – **nie** mit dem Inhalt, höchstens eine je 10 Minuten. Statt oder zusätzlich dazu können Sie dort eine **Zusammenfassung per E-Mail** bestellen (einmal am Tag, nur wenn es Neues gibt, ohne Inhalte – siehe 9). Ist „Mein Bereich“ gerade offen, erscheint unten ein kurzer Hinweis.
 

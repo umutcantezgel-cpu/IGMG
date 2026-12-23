@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { FELD_WEITERES_KIND, geschwisterWeg, werteFuerGeschwister } from '@/lib/formulare/geschwister';
+import { voranmeldungSchemaFuer, voranmeldungSchritte } from '@/lib/validierung/formulare/voranmeldung';
 import { schrittMitFehler, wennGueltig, wizardSchritt } from '@/lib/formulare/wizard';
 
 /** B01: Schrittlogik des FormWizard (C12 INTERAKTIONEN: Weiter prüft nur den aktuellen Schritt, Zurück behält Eingaben). */
@@ -137,6 +139,85 @@ describe('wizardSchritt: Angabenblatt', () => {
       });
     // Nur vom letzten Schritt aus: kein Überspringen von vorn
     expect(wizardSchritt(fd({ schritt: '0', richtung: 'zu-1' }), schema, SCHRITTE)).toEqual({ art: 'schritt', schritt: 0, werte: {} });
+  });
+});
+
+/** Welle 20: „Geschwisterkind anmelden“ übernimmt Adresse, Eltern und Bankverbindung – nie das Kind oder eine Erklärung. */
+describe('Geschwisterkind', () => {
+  const eltern = {
+    strasse: 'Teststraße 1',
+    plz: '12345',
+    ort: 'Testort',
+    eltern1Rolle: 'mutter',
+    eltern1Name: 'Testperson Eins',
+    eltern1Telefon: '+49 000 000000',
+    eltern1Email: 'testperson@example.test',
+    eltern2Rolle: 'vater',
+    kontoinhaber: 'Testperson Eins',
+    bank: 'Testbank',
+    iban: 'DE02 1203 0000 0000 2020 51',
+    ausgefuelltVon: 'Testperson Eins',
+  };
+  const kind = { klasse: 'vorbereitung', geschlecht: 'weiblich', vorname: 'Testkind', nachname: 'Zwei', geburtsdatum: '2018-05-04' };
+  const erklaerungen = {
+    einwilligungGesundheit: 'ja',
+    einwilligungSepa: 'ja',
+    einwilligungKontakt: 'ja',
+    einwilligungDatenschutz: 'ja',
+    einwilligungAnmeldung: 'ja',
+  };
+
+  it('übernimmt nur die Angaben der Eltern; Kind, Wunschkurs, Gesundheit, Einwilligungen und Mandat fallen weg', () => {
+    const alles = {
+      ...eltern,
+      ...kind,
+      ...erklaerungen,
+      eltern2Name: '',
+      gesundheit: 'Testangabe',
+      geschwister: 'x',
+      kurs: 'elifbe',
+      altcha: 'x',
+    };
+    expect(werteFuerGeschwister(fd({ ...alles, sprache: 'de', schritt: '5', richtung: 'geschwister', erfunden: 'x' }))).toEqual(eltern);
+  });
+
+  it.each([
+    [true, [1, 2, 4], [0, 3, 5]],
+    [false, [1, 2], [0, 3]],
+  ])('mit Beitrag %s: Weiter und Zurück gehen an den bekannten Schritten vorbei', (beitrag, bekannt, weg) => {
+    const schemaKind = voranmeldungSchemaFuer({ beitrag });
+    const g = geschwisterWeg(voranmeldungSchritte(beitrag));
+    expect(g.bekannt).toEqual(bekannt);
+    const werte = { sprache: 'de', [FELD_WEITERES_KIND]: 'ja', ...eltern, ...kind };
+    const gehe = (schritt: number, richtung: string, zusatz = {}) =>
+      wizardSchritt(fd({ ...werte, ...zusatz, schritt: String(schritt), richtung }), schemaKind, g.schritte, [], g.bekannt);
+    for (let i = 0; i < weg.length - 1; i++) {
+      expect(gehe(weg[i], 'weiter')).toMatchObject({ art: 'schritt', schritt: weg[i + 1] });
+      expect(gehe(weg[i + 1], 'zurueck')).toMatchObject({ art: 'schritt', schritt: weg[i] });
+    }
+    // Stimmt in einem bekannten Schritt etwas nicht, bleibt „Weiter“ dort stehen
+    expect(gehe(0, 'weiter', { plz: '1' })).toMatchObject({ art: 'schritt', schritt: 1 });
+  });
+
+  it('das SEPA-Mandat steht im letzten Schritt und ist dort Pflicht: ohne neuen Haken wird nichts abgesendet', () => {
+    const g = geschwisterWeg(voranmeldungSchritte(true));
+    expect(g.schritte[4]).toEqual(['kontoinhaber', 'bank', 'iban']);
+    const { einwilligungSepa: _, ...ohneMandat } = erklaerungen;
+    const absenden = (haken: Record<string, string>) =>
+      wizardSchritt(
+        fd({ sprache: 'de', ...eltern, ...kind, ...haken, schritt: '5', richtung: 'weiter' }),
+        voranmeldungSchemaFuer({ beitrag: true }),
+        g.schritte,
+        [],
+        g.bekannt,
+      );
+    expect(absenden(ohneMandat)).toMatchObject({
+      art: 'schritt',
+      schritt: 5,
+      ergebnis: { feldFehler: { einwilligungSepa: 'einwilligung' } },
+    });
+    expect(absenden(erklaerungen)).toEqual({ art: 'absenden', schritt: 5 });
+    expect(schrittMitFehler({ einwilligungSepa: 'einwilligung' }, g.schritte)).toBe(5);
   });
 });
 

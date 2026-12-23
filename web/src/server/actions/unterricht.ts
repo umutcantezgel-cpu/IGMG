@@ -1,7 +1,15 @@
 'use server';
 
 import { z } from 'zod';
-import { aendereTermin, erfasseAnwesenheit, KeinGruppenRecht, meldeFehlen, setzeFortschritt, trageHifzEin } from '@/lib/lernen/dienst';
+import {
+  aendereTermin,
+  erfasseAnwesenheit,
+  KeinGruppenRecht,
+  meldeFehlen,
+  meldeStundeAb,
+  setzeFortschritt,
+  trageHifzEin,
+} from '@/lib/lernen/dienst';
 import { funktionAn } from '@/lib/funktionen';
 import { ladeGruppenKontext, verlangeKontoRecht } from '@/lib/rechte/gemeinde';
 
@@ -83,4 +91,17 @@ export async function meldeKindFehlend(eingabe: z.input<typeof fehlEingabe>) {
   const p = fehlEingabe.safeParse(eingabe);
   if (!p.success) return { ok: false as const };
   return sicher(async () => meldeFehlen(p.data.lernendeId, p.data.datum, p.data.grund, await kontext()));
+}
+
+const stundeEingabe = z.object({
+  terminId: uuid,
+  kinder: z.array(uuid).min(1).max(12),
+  grund: fehlEingabe.shape.grund,
+});
+
+/** Mehrere eigene Kinder für eine Stunde abmelden (Welle 20, B3): Die Antwort nennt je Kind, ob es geklappt hat. */
+export async function meldeKinderAb(eingabe: z.input<typeof stundeEingabe>) {
+  const p = stundeEingabe.safeParse(eingabe);
+  if (!p.success) return { ok: false as const };
+  return sicher(async () => meldeStundeAb(p.data.terminId, p.data.kinder, p.data.grund, await kontext()));
 }

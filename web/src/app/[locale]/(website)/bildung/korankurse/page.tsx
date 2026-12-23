@@ -7,6 +7,7 @@ import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { LeereWand } from '@/components/website/LeereWand';
 import { AllgemeineInformationen } from '@/components/website/korankurse/AllgemeineInformationen';
 import { AnmeldeKarte } from '@/components/website/korankurse/AnmeldeKarte';
+import { Klassentueren } from '@/components/website/korankurse/Klassentueren';
 import { KursWeg } from '@/components/website/korankurse/KursWeg';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -22,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Korankurse (design/QuranCourses.dc.html, Blatt S19): Kursangebote aus der Tabelle kurs als Register mit großen
+ * Korankurse (design/QuranCourses.dc.html, Blatt S19): zuerst die Frage der Eltern „Wie alt ist Ihr Kind?“ mit den drei
+ * Klassentüren (Welle 20, die eine große Geste der Seite), dann die Kursangebote aus der Tabelle kurs als Register mit großen
  * Uhrzeiten, jeder Kurs ein aufgeschlagenes Buch – darüber der Kurs-Lernweg (AUFTRAG 4, B-24) als Klassenzimmer mit Rahlen,
  * danach die Anmeldung als ganze Fläche und zum Schluss, was man mitbringt.
  * Vollständig statisch (K-01): keine Cookies, keine Header, kein Datum im Render.
@@ -39,7 +41,15 @@ export default async function KorankurseSeite() {
       sprachZiel="/bildung/korankurse"
       pfad={[{ label: tp('bildung') }, { label: tp('korankurse') }]}
     >
-      <PageHeader seite="korankurse" wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader
+        seite="korankurse"
+        wand="bildung"
+        kennung={tp('bildung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        kante="var(--minzgrund)"
+      />
+      <Klassentueren />
       <section aria-labelledby="kurse">
         {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
         <div className="mektep relative isolate overflow-clip bg-salbei text-weiss">

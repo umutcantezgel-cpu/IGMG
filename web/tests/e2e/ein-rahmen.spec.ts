@@ -8,7 +8,7 @@ import { entscheide } from '../../src/lib/funktionen-regeln';
 
 /**
  * E2E „Ein Rahmen für Website und Lernbereich“ (ADR 0050), Projekte „telefon“ (390 px) und „desktop“ (1440 px):
- * - Startseite: Abschnitt „Was Sie hier finden“ mit sechs Einstiegen; die Lern-App führt in den Lernbereich der Sprache
+ * - Startseite: Abschnitt „Was Sie hier finden“ mit sieben Einstiegen; die Lern-App führt in den Lernbereich der Sprache
  *   (tr → tr, de und en → de).
  * - Lernbereich: derselbe Kopf und Fuß wie die Website (Logo, Hauptmenü bzw. Telefonmenü, Fuß), darunter die Leiste
  *   „Lern-App“; Logo und Menü führen zurück auf die Website, das Menü „Bildung“ wieder hinein.
@@ -47,7 +47,7 @@ async function oeffneBildung(page: Page, texte: typeof de) {
   return page.locator('#menue-bildung');
 }
 
-test('Startseite: „Was Sie hier finden“ mit sechs Einstiegen, die Lern-App führt in den Lernbereich (de, tr, en)', async ({ page }) => {
+test('Startseite: „Was Sie hier finden“ mit sieben Einstiegen, die Lern-App führt in den Lernbereich (de, tr, en)', async ({ page }) => {
   for (const [sprache, pfad, ui] of [
     ['de', '/', 'de'],
     ['tr', '/tr', 'tr'],
@@ -57,7 +57,7 @@ test('Startseite: „Was Sie hier finden“ mit sechs Einstiegen, die Lern-App f
     await page.goto(pfad);
     const abschnitt = page.locator('section[aria-labelledby="ueberblick-titel"]');
     await expect(abschnitt.getByRole('heading', { level: 2 })).toHaveText(t.titel);
-    await expect(abschnitt.getByRole('listitem')).toHaveCount(6);
+    await expect(abschnitt.getByRole('listitem')).toHaveCount(7);
     await expect(abschnitt.getByRole('link', { name: t.lernApp.titel, exact: true })).toHaveAttribute('href', `/lern-app/${ui}`);
     for (const k of ['gebetszeiten', 'quran', 'lernApp', 'elifbe', 'veranstaltungen', 'mitglied'] as const)
       await expect(abschnitt.getByRole('heading', { level: 3, name: t[k].titel })).toBeVisible();

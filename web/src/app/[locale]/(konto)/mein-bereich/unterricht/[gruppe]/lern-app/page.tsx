@@ -1,4 +1,4 @@
-import { ClipboardList, ListPlus, MessageSquareText, PenLine, Target, TrendingUp, UsersRound } from 'lucide-react';
+import { ClipboardList, LibraryBig, MessageSquareText, PenLine } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/link';
 import { notFound } from 'next/navigation';
@@ -7,6 +7,8 @@ import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Aufgabenregal, buchStil, Einheitenplatten, Klappteil } from '@/components/unterricht/Aufgabenregal';
+import { Lektionswahl } from '@/components/unterricht/Lektionswahl';
 import { wochenText } from '@/components/unterricht/Terminwochen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import type { Locale } from '@/i18n/routing';
@@ -15,9 +17,16 @@ import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText } from '@/lib/lernen/ansicht';
-import { einheitenVon, KeinGruppenZugang, lektionenVon, standDerGruppe, zuweisungsDetails } from '@/lib/lernapp/gruppe/dienst';
+import {
+  einheitenVon,
+  KeinGruppenZugang,
+  lektionsblaetter,
+  naechsterUnterricht,
+  standDerGruppe,
+  zuweisungsDetails,
+} from '@/lib/lernapp/gruppe/dienst';
 import { WOCHENZIELE } from '@/lib/lernapp/gruppe/regeln';
-import { RICHTUNGEN, istRichtung, richtung } from '@/lib/lernapp/kurse';
+import { RICHTUNGEN, istRichtung, richtung, zerlegeRichtung } from '@/lib/lernapp/kurse';
 import type { AufgabenText, Stufen } from '@/lib/lernapp/schreiben/abgabe';
 import { abgabeFuerLehrkraft, abgabenDerGruppe, KeinZugang } from '@/lib/lernapp/schreiben/dienst';
 import { EINSTUFUNGEN, KOMMENTAR_MAX_ZEICHEN, STUFEN } from '@/lib/lernapp/schreiben/regeln';
@@ -56,15 +65,19 @@ const OK = [
   'abgabeWeg',
   'kommentarKind',
 ] as const;
+/** Rückmeldungen, die über der Liste der Zuweisungen stehen: Dorthin springt die Seite nach dem Geben und Entfernen */
+const BEI_ZUWEISUNGEN: ReadonlySet<string> = new Set(['zugewiesen', 'entfernt', 'doppelt', 'grenze', 'ungueltig']);
+/** Arten einer Lektion, die ihr Schild nennt; gewöhnliche Lektionen tragen nur ihre Nummer */
+const BENANNT = ['schrift', 'geschichte', 'wiederholung', 'pruefstein'] as const;
 /** Zahlen je Person im „Stand dieser Woche“ */
 const STANDSPALTEN = ['lerntage', 'lektionen', 'xp', 'erledigt'] as const;
 const FEHLER_OK: ReadonlySet<string> = new Set(['doppelt', 'grenze', 'ungueltig', 'abgabeLeer', 'abgabeWeg', 'kommentarKind']);
 
 /**
- * Lehrkraft › Lern-App der Gruppe (L7-02; PLAN §3.1 Konto-Seite; ADR 0043 Nr. 7/8; KERN 4.0 §5): Einheit oder Lektion
- * zuweisen (zweistufig ohne JavaScript: Einheit wählen, dann ganze Einheit oder eine Lektion), Zuweisungen mit Stand,
- * Gruppenziel, Bestenliste (nur mit `lernapp_rangliste`) und der Stand der Woche – Zahlen nur von Lernenden mit
- * Einwilligung `lernapp`. Nur die Lehrkraft der Gruppe (`aufgabe.bearbeiten`, nicht die Aufsicht) und nur mit
+ * Lehrkraft › Lern-App der Gruppe (L7-02; PLAN §3.1 Konto-Seite; ADR 0043 Nr. 7/8; KERN 4.0 §5; Welle 20): Aufgabe geben als
+ * Regal – Buch des Kurses (`?kurs=`), Einheit (`?einheit=`), dann ganze Einheit oder eine Lektion; alles Verweise, auch ohne
+ * JavaScript. Die Frist steht schon auf dem nächsten Unterricht. Darunter Zuweisungen mit Stand; eingeklappt Gruppenziel,
+ * Bestenliste (nur mit `lernapp_rangliste`) und der Stand der Woche – Zahlen nur von Lernenden mit Einwilligung `lernapp`. Nur die Lehrkraft der Gruppe (`aufgabe.bearbeiten`, nicht die Aufsicht) und nur mit
  * `lernapp_gruppen`; sonst 404 wie „gibt es nicht“.
  *
  * Korrekturweg (L5-03, ADR 0042 Nr. 11): Liste der Schreibabgaben der Gruppe ohne Texte; mit `?abgabe=<id>` die eine Abgabe
@@ -84,7 +97,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
   if (!darfInGruppe(kontext, 'aufgabe.bearbeiten', gruppeId)) notFound();
   const heute = berlinerDatum(new Date());
   const abgabeId = typeof sp.abgabe === 'string' && UUID.test(sp.abgabe) ? sp.abgabe : null;
-  const [stand, rangliste, t, einheiten, abgaben, abgabe] = await Promise.all([
+  const [stand, rangliste, t, einheiten, unterricht, abgaben, abgabe] = await Promise.all([
     standDerGruppe(kontext, gruppeId, heute).catch((e: unknown) => {
       if (e instanceof KeinGruppenZugang) return null;
       throw e;
@@ -92,6 +105,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
     funktionAn('lernapp_rangliste'),
     getTranslations('unterricht'),
     Promise.all(RICHTUNGEN.map(async (kurs) => ({ kurs, einheiten: await einheitenVon(kurs) }))),
+    naechsterUnterricht(gruppeId, heute),
     abgabenDerGruppe(kontext, gruppeId),
     abgabeId
       ? abgabeFuerLehrkraft(kontext, gruppeId, abgabeId).catch((e: unknown) => {
@@ -134,30 +148,32 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
       ...(hash ? { hash } : {}),
     }) as const;
 
-  // Schritt 2: gewählte Einheit (`?einheit=<kurs>|<einheit>`) mit ihren Lektionen
-  const wahl = typeof sp.einheit === 'string' ? sp.einheit.split('|') : [];
-  const gewaehlt = (() => {
-    const [kurs, einheit] = wahl;
-    if (!istRichtung(kurs) || !einheit) return null;
-    const e = einheiten.find((x) => x.kurs === kurs)?.einheiten.find((x) => x.schluessel === einheit);
-    return e ? { kurs, einheit: e } : null;
-  })();
+  // Aufgeschlagen ist das Buch aus der Adresse, sonst das der zuletzt gegebenen Aufgabe
+  const buecher = einheiten.filter((e) => e.einheiten.length);
+  const zuletzt = stand.zuweisungen[0];
+  const buch =
+    buecher.find((e) => e.kurs === sp.kurs) ?? (sp.kurs === undefined ? buecher.find((e) => e.kurs === zuletzt?.kurs) : undefined);
+  const platz = buch && typeof sp.einheit === 'string' ? buch.einheiten.findIndex((e) => e.schluessel === sp.einheit) : -1;
+  const gewaehlt = buch?.einheiten[platz];
   const [lektionen, details] = await Promise.all([
-    gewaehlt ? lektionenVon(gewaehlt.kurs, gewaehlt.einheit.schluessel) : Promise.resolve([]),
+    buch && gewaehlt ? lektionsblaetter(buch.kurs, gewaehlt.schluessel) : [],
     zuweisungsDetails(stand.zuweisungen),
   ]);
+  const zuletztHier = buch && zuletzt?.kurs === buch.kurs ? buch.einheiten.find((e) => e.schluessel === zuletzt.einheit) : undefined;
+  const stufen = [...new Set(buch?.einheiten.map((e) => e.stufe))];
+  const themaLang = sprache === 'en' ? 'de' : undefined;
   const mitEinwilligung = stand.zeilen.filter((z) => z.einwilligung).length;
-  const hatEinheiten = einheiten.some((e) => e.einheiten.length);
+  /** Thema und Lektion; der Kurs steht als eigene Zeile darüber */
   const zuweisungsTitel = (z: (typeof stand.zuweisungen)[number]) => {
     const d = details.get(z.id);
-    return [
-      kursName(z.kurs),
-      themaIn(d?.thema) || z.einheit,
-      d?.nr ? tl('zuweisungen.lektion', { nr: d.nr }) : z.lektion ? null : tl('zuweisungen.ganze'),
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    const teil = d?.nr ? tl('zuweisungen.lektion', { nr: d.nr }).replaceAll(' ', '\u00a0') : z.lektion ? null : tl('zuweisungen.ganze');
+    return [themaIn(d?.thema) || z.einheit, teil].filter(Boolean).join(' · ');
   };
+  const meldung = ok ? (
+    <Meldung art={FEHLER_OK.has(ok) ? 'fehler' : 'erfolg'} fokus>
+      {tl(`ok.${ok}`)}
+    </Meldung>
+  ) : null;
   const gruppeZiel = { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } as const;
 
   return (
@@ -169,84 +185,82 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
       sprachZiel={{ pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params: { gruppe: gruppeId } }}
       zwischen={[{ label: t('meta.gruppe'), ziel: gruppeZiel }]}
     >
-      {ok ? (
-        <Meldung art={FEHLER_OK.has(ok) ? 'fehler' : 'erfolg'} fokus>
-          {tl(`ok.${ok}`)}
-        </Meldung>
-      ) : null}
+      {ok && !BEI_ZUWEISUNGEN.has(ok) ? meldung : null}
 
-      <Abschnitt id="zuweisen" Icon={ListPlus} titel={tl('zuweisen.titel')} text={tl('zuweisen.text')}>
-        {hatEinheiten ? (
-          <div className="flex flex-col gap-6">
-            {/* Schritt 1: Einheit wählen (GET auf dieselbe Seite, ohne JavaScript) */}
-            <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <label htmlFor="lernapp-einheit" className="font-bold">
-                  {tl('zuweisen.einheit')}
-                </label>
-                <select
-                  id="lernapp-einheit"
-                  name="einheit"
-                  required
-                  defaultValue={gewaehlt ? `${gewaehlt.kurs}|${gewaehlt.einheit.schluessel}` : ''}
-                  className={FELD}
-                >
-                  <option value="" disabled>
-                    {tl('zuweisen.einheitWahl')}
-                  </option>
-                  {einheiten
-                    .filter((e) => e.einheiten.length)
-                    .map((e) => (
-                      <optgroup key={e.kurs} label={kursName(e.kurs)}>
-                        {e.einheiten.map((x) => (
-                          <option key={x.schluessel} value={`${e.kurs}|${x.schluessel}`}>
-                            {tl('zuweisen.einheitText', { stufe: x.stufe.toUpperCase(), thema: themaIn(x.thema) || x.schluessel })}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                </select>
-              </div>
-              <button type="submit" className={KNOPF_SEKUNDAER}>
-                {tl('zuweisen.waehlen')}
-              </button>
-            </form>
-
-            {gewaehlt && lektionen.length ? (
-              <form action={lernappZuweisen} className="flex flex-col gap-4 bg-gruen-50 p-5 md:p-7">
-                <input type="hidden" name="sprache" value={sprache} />
-                <input type="hidden" name="gruppe" value={gruppeId} />
-                <input type="hidden" name="kurs" value={gewaehlt.kurs} />
-                <input type="hidden" name="einheit" value={gewaehlt.einheit.schluessel} />
-                <p className="font-bold">
-                  {tl('zuweisen.gewaehlt', {
-                    kurs: kursName(gewaehlt.kurs),
-                    thema: themaIn(gewaehlt.einheit.thema) || gewaehlt.einheit.schluessel,
-                  })}
-                </p>
-                <fieldset className="flex flex-col gap-1">
-                  <legend className="mb-2 font-bold">{tl('zuweisen.lektionWahl')}</legend>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                    <input type="radio" name="lektion" value="" defaultChecked className="size-5 accent-gruen-700" />
-                    {tl('zuweisen.ganze')}
-                  </label>
-                  {lektionen.map((l) => (
-                    <label key={l.schluessel} className="flex min-h-11 cursor-pointer items-center gap-3">
-                      <input type="radio" name="lektion" value={l.schluessel} className="size-5 accent-gruen-700" />
-                      {tl('zuweisen.lektion', { nr: l.nr })}
-                    </label>
-                  ))}
-                </fieldset>
-                <div className="flex max-w-80 flex-col gap-1.5">
-                  <label htmlFor="lernapp-faellig" className="font-bold">
-                    {tl('zuweisen.faellig')}
-                  </label>
-                  <input id="lernapp-faellig" type="date" name="faellig" min={heute} className={FELD} />
-                </div>
-                <button type="submit" className={`self-start ${KNOPF_PRIMAER}`}>
-                  {tl('zuweisen.knopf')}
-                </button>
-              </form>
+      <Abschnitt id="zuweisen" Icon={LibraryBig} titel={tl('zuweisen.titel')}>
+        {buecher.length ? (
+          <div className="aufgabenplatz">
+            <p className="aufgabenfrage" data-buch-offen={buch ? '' : undefined}>
+              {tl('zuweisen.text')}
+            </p>
+            <Aufgabenregal
+              titel={tl('zuweisen.titel')}
+              offen={buch?.kurs ?? null}
+              buecher={buecher.map((e) => ({
+                kurs: e.kurs,
+                ziel: zerlegeRichtung(e.kurs).ziel,
+                name: kursName(e.kurs),
+                adresse: seitenZiel({ kurs: e.kurs }, 'zuweisen'),
+              }))}
+            />
+            {buch && gewaehlt && lektionen.length ? (
+              <Lektionswahl
+                id="lektionen"
+                kurs={buch.kurs}
+                einheit={gewaehlt.schluessel}
+                thema={themaIn(gewaehlt.thema) || gewaehlt.schluessel}
+                themaLang={themaLang}
+                zeile={[kursName(buch.kurs), gewaehlt.stufe.toUpperCase(), tl('zuweisen.einheitNr', { nr: platz + 1 })].join(' · ')}
+                zurueck={seitenZiel({ kurs: buch.kurs }, 'zuweisen')}
+                lektionen={lektionen.map((l) => ({
+                  ...l,
+                  name: tl('zuweisen.lektion', { nr: l.nr }),
+                  art: (BENANNT as readonly string[]).includes(l.art) ? tl(`zuweisen.art.${l.art}`) : undefined,
+                  ansehenAria: tl('zuweisen.ansehenAria', { nr: l.nr }),
+                }))}
+                umfang={tl('zuweisen.lektionen', { anzahl: lektionen.length })}
+                faellig={unterricht}
+                heute={heute}
+                hinweisFrist={unterricht ? tl('zuweisen.unterricht', { datum: datumText(unterricht, sprache, 'tag') }) : undefined}
+                aktion={lernappZuweisen}
+                verborgen={{ sprache, gruppe: gruppeId }}
+                quellen={`/lern-app/${sprache === 'tr' ? 'tr' : 'de'}/quellen`}
+                texte={{
+                  andere: tl('zuweisen.andere'),
+                  wahl: tl('zuweisen.lektionWahl'),
+                  ganze: tl('zuweisen.ganze'),
+                  faellig: tl('zuweisen.faellig'),
+                  knopf: tl('zuweisen.knopf'),
+                  ansehen: tl('zuweisen.ansehen'),
+                  inhalt: tl('zuweisen.inhalt'),
+                  quellen: tl('zuweisen.quellen'),
+                  schliessen: tl('zuweisen.schliessen'),
+                }}
+              />
+            ) : buch ? (
+              <Einheitenplatten
+                key={buch.kurs}
+                id="einheiten"
+                kurs={buch.kurs}
+                name={kursName(buch.kurs)}
+                zuletzt={tl('zuweisen.zuletzt')}
+                stufen={stufen.map((stufe) => {
+                  const inStufe = buch.einheiten.filter((e) => e.stufe === stufe);
+                  return {
+                    stufe: stufe.toUpperCase(),
+                    anzahl: tl('zuweisen.einheiten', { anzahl: inStufe.length }),
+                    offen: stufe === (zuletztHier?.stufe ?? stufen[0]),
+                    einheiten: inStufe.map((e) => ({
+                      schluessel: e.schluessel,
+                      nr: String(buch.einheiten.indexOf(e) + 1),
+                      thema: themaIn(e.thema) || e.schluessel,
+                      lang: themaLang,
+                      adresse: seitenZiel({ kurs: buch.kurs, einheit: e.schluessel }, 'lektionen'),
+                      zuletzt: e === zuletztHier,
+                    })),
+                  };
+                })}
+              />
             ) : null}
           </div>
         ) : (
@@ -255,14 +269,17 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
       </Abschnitt>
 
       <Abschnitt id="zuweisungen" Icon={ClipboardList} titel={tl('zuweisungen.titel')} text={tl('zuweisungen.hinweis')}>
+        {ok && BEI_ZUWEISUNGEN.has(ok) ? <div className="mb-5">{meldung}</div> : null}
         {stand.zuweisungen.length ? (
           <ul className="flex flex-col divide-y-2 divide-tinte">
             {stand.zuweisungen.map((z) => {
               const titel = zuweisungsTitel(z);
               return (
                 <li key={z.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-bold">{titel}</span>
+                  <div className="relative flex min-w-0 flex-1 flex-col gap-1 ps-9">
+                    <span aria-hidden className="buchmarke" style={buchStil(z.kurs)} />
+                    <span className="text-16 text-tinte-2">{kursName(z.kurs)}</span>
+                    <span className="font-bold text-pretty">{titel}</span>
                     <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
                       <Pille ton={z.erledigt ? 'gruen' : 'sand'}>
                         {tl('zuweisungen.erledigt', { anzahl: z.erledigt, gesamt: mitEinwilligung })}
@@ -274,7 +291,11 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
                     <input type="hidden" name="sprache" value={sprache} />
                     <input type="hidden" name="gruppe" value={gruppeId} />
                     <input type="hidden" name="aufgabe" value={z.id} />
-                    <button type="submit" aria-label={tl('zuweisungen.entfernenAria', { titel })} className={KNOPF_LEISE}>
+                    <button
+                      type="submit"
+                      aria-label={tl('zuweisungen.entfernenAria', { titel: `${kursName(z.kurs)}, ${titel}` })}
+                      className={KNOPF_LEISE}
+                    >
                       {tl('zuweisungen.entfernen')}
                     </button>
                   </form>
@@ -450,8 +471,14 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
         </Abschnitt>
       ) : null}
 
-      <Abschnitt id="gruppenziel" Icon={Target} titel={tl('ziel.titel')} text={tl('ziel.text')}>
-        <div className="flex flex-col gap-4">
+      <div className="flex flex-col">
+        <Klappteil
+          id="gruppenziel"
+          titel={tl('ziel.titel')}
+          offen={ok === 'ziel'}
+          stand={stand.einstellung.wochenzielXp ? tl('ziel.xp', { n: stand.einstellung.wochenzielXp }) : tl('ziel.keins')}
+        >
+          <p className="max-w-text text-pretty text-tinte-2">{tl('ziel.text')}</p>
           {stand.ziel ? (
             stand.ziel.zuWenige ? (
               <p className="text-tinte-2">{tl('ziel.zuWenige')}</p>
@@ -482,95 +509,87 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
               {tl('ziel.speichern')}
             </button>
           </form>
-        </div>
-      </Abschnitt>
+        </Klappteil>
 
-      {rangliste ? (
-        <Abschnitt
-          id="bestenliste"
-          Icon={UsersRound}
-          titel={tl('bestenliste.titel')}
-          text={tl('bestenliste.text')}
-          rechts={
-            <Pille ton={stand.einstellung.bestenliste ? 'gruen' : 'sand'}>
-              {tl(stand.einstellung.bestenliste ? 'bestenliste.an' : 'bestenliste.aus')}
-            </Pille>
-          }
-        >
-          <form action={lernappGruppenBestenlisteSetzen}>
-            <input type="hidden" name="sprache" value={sprache} />
-            <input type="hidden" name="gruppe" value={gruppeId} />
-            <input type="hidden" name="an" value={stand.einstellung.bestenliste ? '0' : '1'} />
-            <button type="submit" className={KNOPF_SEKUNDAER}>
-              {tl(stand.einstellung.bestenliste ? 'bestenliste.ausschalten' : 'bestenliste.einschalten')}
-            </button>
-          </form>
-        </Abschnitt>
-      ) : null}
+        {rangliste ? (
+          <Klappteil
+            id="bestenliste"
+            titel={tl('bestenliste.titel')}
+            offen={ok === 'bestenliste'}
+            stand={tl(stand.einstellung.bestenliste ? 'bestenliste.an' : 'bestenliste.aus')}
+          >
+            <p className="max-w-text text-pretty text-tinte-2">{tl('bestenliste.text')}</p>
+            <form action={lernappGruppenBestenlisteSetzen}>
+              <input type="hidden" name="sprache" value={sprache} />
+              <input type="hidden" name="gruppe" value={gruppeId} />
+              <input type="hidden" name="an" value={stand.einstellung.bestenliste ? '0' : '1'} />
+              <button type="submit" className={KNOPF_SEKUNDAER}>
+                {tl(stand.einstellung.bestenliste ? 'bestenliste.ausschalten' : 'bestenliste.einschalten')}
+              </button>
+            </form>
+          </Klappteil>
+        ) : null}
 
-      <Abschnitt
-        id="stand"
-        Icon={TrendingUp}
-        titel={tl('stand.titel')}
-        text={tl('stand.text', { woche: wochenText(stand.woche.von, sprache) })}
-      >
-        {stand.zeilen.length ? (
-          // Am Telefon steht jede Person über ihren vier Zahlen (Rollen ausdrücklich: `display` nimmt der Tabelle sonst die Semantik)
-          <table role="table" className="w-full border-collapse text-start text-16 max-md:block">
-            <caption className="sr-only">{tl('stand.tabelle')}</caption>
-            <thead className="max-md:sr-only">
-              <tr role="row" className="border-b-2 border-linie">
-                <th role="columnheader" scope="col" className="py-2 pe-4 text-start">
-                  {tl('stand.name')}
-                </th>
-                {STANDSPALTEN.map((s) => (
-                  <th key={s} role="columnheader" scope="col" className="py-2 pe-4 text-end last:pe-0">
-                    {tl(`stand.${s}`)}
+        <Klappteil id="stand" titel={tl('stand.titel')} stand={wochenText(stand.woche.von, sprache)}>
+          <p className="max-w-text text-pretty text-tinte-2">{tl('stand.text', { woche: wochenText(stand.woche.von, sprache) })}</p>
+          {stand.zeilen.length ? (
+            // Am Telefon steht jede Person über ihren vier Zahlen (Rollen ausdrücklich: `display` nimmt der Tabelle sonst die Semantik)
+            <table role="table" className="w-full border-collapse text-start text-16 max-md:block">
+              <caption className="sr-only">{tl('stand.tabelle')}</caption>
+              <thead className="max-md:sr-only">
+                <tr role="row" className="border-b-2 border-linie">
+                  <th role="columnheader" scope="col" className="py-2 pe-4 text-start">
+                    {tl('stand.name')}
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="max-md:block">
-              {stand.zeilen.map((z) => (
-                <tr
-                  key={z.lernendeId}
-                  role="row"
-                  className="border-b border-linie max-md:grid max-md:grid-cols-[4.5rem_4.75rem_4rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3 max-md:gap-y-2 max-md:py-3"
-                >
-                  <th
-                    role="rowheader"
-                    scope="row"
-                    className={cn(
-                      'text-start font-bold max-md:text-18 md:py-2 md:pe-4',
-                      z.woche ? 'max-md:col-span-full' : 'max-md:col-span-2',
-                    )}
-                  >
-                    {z.name}
-                  </th>
-                  {z.woche ? (
-                    STANDSPALTEN.map((s) => (
-                      <td
-                        key={s}
-                        role="cell"
-                        data-wort={tl(`stand.${s}`)}
-                        className="wochenzahl tabular-nums md:py-2 md:pe-4 md:text-end md:last:pe-0"
-                      >
-                        {s === 'erledigt' ? (z.erledigt ?? 0) : z.woche![s]}
-                      </td>
-                    ))
-                  ) : (
-                    <td role="cell" colSpan={STANDSPALTEN.length} className="text-end text-tinte-2 max-md:col-span-2 md:py-2">
-                      {tl(z.konto ? 'stand.keineEinwilligung' : 'stand.keinKonto')}
-                    </td>
-                  )}
+                  {STANDSPALTEN.map((s) => (
+                    <th key={s} role="columnheader" scope="col" className="py-2 pe-4 text-end last:pe-0">
+                      {tl(`stand.${s}`)}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <LeerHinweis text={tl('stand.leer')} />
-        )}
-      </Abschnitt>
+              </thead>
+              <tbody className="max-md:block">
+                {stand.zeilen.map((z) => (
+                  <tr
+                    key={z.lernendeId}
+                    role="row"
+                    className="border-b border-linie max-md:grid max-md:grid-cols-[4.5rem_4.75rem_4rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3 max-md:gap-y-2 max-md:py-3"
+                  >
+                    <th
+                      role="rowheader"
+                      scope="row"
+                      className={cn(
+                        'text-start font-bold max-md:text-18 md:py-2 md:pe-4',
+                        z.woche ? 'max-md:col-span-full' : 'max-md:col-span-2',
+                      )}
+                    >
+                      {z.name}
+                    </th>
+                    {z.woche ? (
+                      STANDSPALTEN.map((s) => (
+                        <td
+                          key={s}
+                          role="cell"
+                          data-wort={tl(`stand.${s}`)}
+                          className="wochenzahl tabular-nums md:py-2 md:pe-4 md:text-end md:last:pe-0"
+                        >
+                          {s === 'erledigt' ? (z.erledigt ?? 0) : z.woche![s]}
+                        </td>
+                      ))
+                    ) : (
+                      <td role="cell" colSpan={STANDSPALTEN.length} className="text-end text-tinte-2 max-md:col-span-2 md:py-2">
+                        {tl(z.konto ? 'stand.keineEinwilligung' : 'stand.keinKonto')}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <LeerHinweis text={tl('stand.leer')} />
+          )}
+        </Klappteil>
+      </div>
     </MeinBereichRahmen>
   );
 }

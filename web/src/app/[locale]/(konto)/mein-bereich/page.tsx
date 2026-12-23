@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Clock,
   ExternalLink,
+  PencilLine,
   Presentation,
   ShieldAlert,
   Users,
@@ -23,6 +24,7 @@ import { ladeAnstehendes } from '@/components/mein-bereich/anstehend';
 import { Hausbuehne } from '@/components/mein-bereich/Hausbuehne';
 import { Kinderbuehne } from '@/components/mein-bereich/Kinderbuehne';
 import { Lernwegbuehne } from '@/components/mein-bereich/Lernwegbuehne';
+import { UEBEN } from '@/components/mein-bereich/torziel';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -118,7 +120,8 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           kachel('anwesenheit', ClipboardCheck, p({ pathname: '/mein-bereich/unterricht', hash: 'heute' })),
         ]
       : []),
-    // Der Lernweg steht bei Schülern schon auf der Bühne darüber
+    // Der Lernweg steht bei Schülern schon auf der Bühne darüber, „Üben“ ist der erste Bogen
+    ...(istSchueler ? [kachel('ueben', PencilLine, p(UEBEN))] : []),
     ...(eigeneGruppe ? [kachel('gruppe', UsersRound, p({ pathname: '/mein-bereich/gruppen/[id]', params: { id: eigeneGruppe } }))] : []),
     kachel('lesezeichen', BookMarked, p('/mein-bereich/lesezeichen')),
     kachel('quran', BookOpen, p('/quran')),
@@ -178,7 +181,8 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
             fenster={
               <section aria-labelledby="gebet-titel" className="flex flex-col">
                 <h2 id="gebet-titel" className="font-text text-16 leading-tight font-bold md:text-18 md:leading-normal">
-                  {t('start.gebet.titel')}
+                  <span className="max-md:hidden">{t('start.gebet.titel')}</span>
+                  <span className="md:hidden">{tl('naechstes')}</span>
                 </h2>
                 {gebet && uhrzeit ? (
                   <p className="mt-1 flex flex-col md:mt-2">
@@ -190,7 +194,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
                     <span aria-hidden className="font-display text-24 leading-tight font-bold md:mt-1 md:text-36">
                       {tl(gebet.gebet)}
                     </span>
-                    {gebet.morgen ? <span className="text-18">{t('start.gebet.morgen')}</span> : null}
+                    {gebet.morgen ? <span className="text-18 max-md:leading-tight">{t('start.gebet.morgen')}</span> : null}
                   </p>
                 ) : (
                   <p className="mt-2">{t('start.gebet.keine')}</p>

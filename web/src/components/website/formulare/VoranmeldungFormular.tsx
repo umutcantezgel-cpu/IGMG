@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
 import { FeldBereich, FeldHaken, FeldOptionen, FeldText } from '@/components/formular/Felder';
@@ -5,14 +6,16 @@ import { FormWizard, type WizardSchritt } from '@/components/formular/FormWizard
 import { ErfolgsAnsicht } from '@/components/formular/Rueckmeldung';
 import { textMitSprache } from '@/components/website/Text';
 import { pfadFuer } from '@/i18n/navigation';
+import { FELD_WEITERES_KIND, geschwisterWeg, RICHTUNG_GESCHWISTER } from '@/lib/formulare/geschwister';
 import type { Fehlerstand } from '@/lib/formulare/wizard';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { BEISPIEL_IBANS, euro, ibanMaskiert, KURSBEITRAG_CENT } from '@/lib/lernen/schueler';
 import { ibanAnzeige } from '@/lib/spenden/girocode';
-import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN } from '@/lib/validierung/formulare/voranmeldung';
+import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN, voranmeldungSchritte } from '@/lib/validierung/formulare/voranmeldung';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kurseFuerVoranmeldung } from '@/server/queries/kurse';
 import { Angabenblatt, type Blattgruppe } from './Angabenblatt';
+import { KlassenWahl } from './KlassenWahl';
 import { KursWahl } from './KursWahl';
 import { Schultasche } from './Schultasche';
 import { VoranmeldungTestHinweis } from './VoranmeldungTestHinweis';
@@ -29,6 +32,8 @@ type Sprache = 'de' | 'tr' | 'en';
  * der Insel mit (`FormularTestHinweis`); die Beispiel-IBAN steht nur am Feld. Neben den Schritten packt sich die Schultasche.
  * Über den Einwilligungen liegt im letzten Schritt alles ausgefüllt auf einem Blatt (`Angabenblatt`, Welle 19): „Ändern“ öffnet den
  * Schritt dazu, „Weiter zum Blatt“ führt zurück an dieselbe Stelle.
+ * Schritt 1 fragt erst nach dem Kind, dann nach der Klasse (`KlassenWahl`, Welle 20). Beim Geschwisterkind sind Adresse, Eltern und
+ * Bankverbindung schon ausgefüllt und abgehakt; das SEPA-Mandat steht dann im letzten Schritt unter dem Blatt mit dem Konto.
  */
 export async function VoranmeldungFormular({
   sprache,
@@ -72,6 +77,7 @@ export async function VoranmeldungFormular({
     const s = ergebnis?.feldFehler?.[k];
     return s ? (fehlerTexte[s] ?? fehlerTexte.ungueltig) : undefined;
   };
+  const weiteresKind = w(FELD_WEITERES_KIND) === 'ja';
   const p = tf('pflicht');
   const freiwillig = (label: string) => (
     <>
@@ -223,47 +229,50 @@ export async function VoranmeldungFormular({
 
   const schrittKind: WizardSchritt = {
     titel: t('schritt.kind'),
+    vorab: weiteresKind ? (
+      <p className="max-w-text rounded-md bg-gruen-100 px-5 py-4 text-18 text-pretty md:text-20">
+        {t(beitrag ? 'geschwisterkind.einleitungBeitrag' : 'geschwisterkind.einleitung')}
+      </p>
+    ) : null,
     gruppen: [
       {
         titel: t('gruppe.kind'),
         inhalt: (
           <>
-            <div className="col-span-full">
-              <FeldOptionen
-                name="klasse"
-                typ="radio"
-                label={t('feld.klasse')}
-                pflicht={p}
-                wert={w('klasse')}
-                fehler={f('klasse')}
-                spaltenMin="grid-cols-1"
-                optionen={KLASSEN.map((k) =>
-                  beitrag
-                    ? {
-                        wert: k,
-                        label: t(`beitrag.klasse.${k}`),
-                        beschreibung: t(`klasse.${k}Text`),
-                        zusatz: t('beitrag.proMonat', { betrag: proMonat(k) }),
-                      }
-                    : { wert: k, label: t(`klasse.${k}`), beschreibung: t(`klasse.${k}Text`) },
-                )}
-              />
-            </div>
-            <div className="col-span-full">
-              <FeldOptionen
-                name="geschlecht"
-                typ="radio"
-                label={t('feld.geschlecht')}
-                pflicht={p}
-                wert={w('geschlecht')}
-                fehler={f('geschlecht')}
-                spaltenMin="grid-cols-2"
-                optionen={GESCHLECHTER.map((g) => ({ wert: g, label: t(`feld.${g}`) }))}
-              />
-            </div>
             {text('vorname', t('feld.vorname'), { max: 100 })}
             {text('nachname', t('feld.nachname'), { max: 100 })}
             {text('geburtsdatum', t('feld.geburtsdatum'), { typ: 'date' })}
+            <FeldOptionen
+              name="geschlecht"
+              typ="radio"
+              label={t('feld.geschlecht')}
+              pflicht={p}
+              wert={w('geschlecht')}
+              fehler={f('geschlecht')}
+              spaltenMin="grid-cols-2"
+              optionen={GESCHLECHTER.map((g) => ({ wert: g, label: t(`feld.${g}`) }))}
+            />
+            <div className="col-span-full">
+              <KlassenWahl
+                label={t('feld.klasse')}
+                pflicht={p}
+                wert={w('klasse')}
+                ausAdresse={!weiteresKind}
+                fehler={f('klasse')}
+                texte={{
+                  siegel: t.raw('passung.siegel') as string,
+                  andere: t.raw('passung.andere') as string,
+                  zuJung: t('passung.zuJung'),
+                }}
+                optionen={KLASSEN.map((k) => ({
+                  wert: k,
+                  label: beitrag ? t(`beitrag.klasse.${k}`) : t(`klasse.${k}`),
+                  kurz: t(`beitrag.klasseKurz.${k}`),
+                  beschreibung: t(`klasse.${k}Text`),
+                  zusatz: beitrag ? t('beitrag.proMonat', { betrag: proMonat(k) }) : undefined,
+                }))}
+              />
+            </div>
           </>
         ),
       },
@@ -317,6 +326,11 @@ export async function VoranmeldungFormular({
       },
     ],
   };
+  const mandat = {
+    titel: t('gruppe.mandat'),
+    hinweis: t('hinweisMandat'),
+    inhalt: <div className="col-span-full">{haken('einwilligungSepa', t('einwilligung.sepa'))}</div>,
+  };
   const schrittBeitrag: WizardSchritt = {
     titel: t('schritt.beitrag'),
     gruppen: [
@@ -359,11 +373,7 @@ export async function VoranmeldungFormular({
           </>
         ),
       },
-      {
-        titel: t('gruppe.mandat'),
-        hinweis: t('hinweisMandat'),
-        inhalt: <div className="col-span-full">{haken('einwilligungSepa', t('einwilligung.sepa'))}</div>,
-      },
+      ...(weiteresKind ? [] : [mandat]),
     ],
   };
   const letzter = beitrag ? 5 : 3;
@@ -394,6 +404,7 @@ export async function VoranmeldungFormular({
           </>
         ),
       },
+      ...(weiteresKind && beitrag ? [mandat] : []),
       {
         titel: t('gruppe.einwilligungen'),
         hinweis: beitrag ? t('hinweisEinwilligungenBeitrag') : t('hinweisEinwilligungen'),
@@ -413,50 +424,62 @@ export async function VoranmeldungFormular({
     ],
   };
 
+  /** Beschriftungen für die Fehler-Zusammenfassung, in der Reihenfolge, in der die Felder dastehen */
+  const felder: Record<string, string> = {
+    vorname: t('feld.vorname'),
+    nachname: t('feld.nachname'),
+    geburtsdatum: t('feld.geburtsdatum'),
+    geschlecht: t('feld.geschlecht'),
+    klasse: t('feld.klasse'),
+    strasse: t('feld.strasse'),
+    plz: t('feld.plz'),
+    ort: t('feld.ort'),
+    eltern1Rolle: t('zusammenfassung.eltern1Rolle'),
+    eltern1Name: t('zusammenfassung.eltern1Name'),
+    eltern1Telefon: t('zusammenfassung.eltern1Telefon'),
+    eltern1Email: t('zusammenfassung.eltern1Email'),
+    eltern2Rolle: t('zusammenfassung.eltern2Rolle'),
+    eltern2Name: t('zusammenfassung.eltern2Name'),
+    eltern2Telefon: t('zusammenfassung.eltern2Telefon'),
+    eltern2Email: t('zusammenfassung.eltern2Email'),
+    gesundheit: t('feld.gesundheit'),
+    einwilligungGesundheit: t('zusammenfassung.einwilligungGesundheit'),
+    kontoinhaber: t('feld.kontoinhaber'),
+    bank: t('feld.bank'),
+    iban: t('feld.iban'),
+    einwilligungSepa: t('zusammenfassung.einwilligungSepa'),
+    geschwister: t('feld.geschwister'),
+    ausgefuelltVon: t('feld.ausgefuelltVon'),
+    einwilligungKontakt: t('einwilligung.kontakt'),
+    einwilligungDatenschutz: t('einwilligung.datenschutz'),
+    einwilligungAnmeldung: t('zusammenfassung.einwilligungAnmeldung'),
+  };
+  const reihe = Object.keys(felder);
+  const sortiert = ergebnis?.feldFehler
+    ? {
+        ...ergebnis,
+        feldFehler: Object.fromEntries(Object.entries(ergebnis.feldFehler).sort(([a], [b]) => reihe.indexOf(a) - reihe.indexOf(b))),
+      }
+    : ergebnis;
+
   return (
     <>
-      {beitrag && schritt === 0 ? (
+      {weiteresKind ? <input type="hidden" name={FELD_WEITERES_KIND} value="ja" /> : null}
+      {beitrag && schritt === 0 && !weiteresKind ? (
         <p className="max-w-einleitung pb-8 text-20 leading-einleitung text-pretty">{t('beitrag.einleitung')}</p>
       ) : null}
-      <KursWahl kurse={kursWahl} vorlage={t.raw('kursWahl.text') as string} wert={w('kurs')} />
+      <KursWahl kurse={kursWahl} vorlage={t.raw('kursWahl.text') as string} wert={weiteresKind ? '' : w('kurs')} />
       <FormWizard
         sprache={sprache}
         anordnung="seitenleiste"
-        begleiter={<Schultasche schritte={beitrag ? 6 : 4} name={w('vorname')} />}
+        begleiter={<Schultasche schritte={beitrag ? 6 : 4} name={w('vorname')} zweite={weiteresKind} />}
         aktuell={schritt}
         aendern={aendern}
         fokusImBlatt={schritt === letzter && geaendert !== undefined}
-        ergebnis={ergebnis}
+        fertig={weiteresKind ? geschwisterWeg(voranmeldungSchritte(beitrag)).bekannt : undefined}
+        ergebnis={sortiert}
         sendenText={t('absenden')}
-        felder={{
-          klasse: t('feld.klasse'),
-          geschlecht: t('feld.geschlecht'),
-          vorname: t('feld.vorname'),
-          nachname: t('feld.nachname'),
-          geburtsdatum: t('feld.geburtsdatum'),
-          strasse: t('feld.strasse'),
-          plz: t('feld.plz'),
-          ort: t('feld.ort'),
-          eltern1Rolle: t('zusammenfassung.eltern1Rolle'),
-          eltern1Name: t('zusammenfassung.eltern1Name'),
-          eltern1Telefon: t('zusammenfassung.eltern1Telefon'),
-          eltern1Email: t('zusammenfassung.eltern1Email'),
-          eltern2Rolle: t('zusammenfassung.eltern2Rolle'),
-          eltern2Name: t('zusammenfassung.eltern2Name'),
-          eltern2Telefon: t('zusammenfassung.eltern2Telefon'),
-          eltern2Email: t('zusammenfassung.eltern2Email'),
-          gesundheit: t('feld.gesundheit'),
-          einwilligungGesundheit: t('zusammenfassung.einwilligungGesundheit'),
-          kontoinhaber: t('feld.kontoinhaber'),
-          bank: t('feld.bank'),
-          iban: t('feld.iban'),
-          einwilligungSepa: t('zusammenfassung.einwilligungSepa'),
-          geschwister: t('feld.geschwister'),
-          ausgefuelltVon: t('feld.ausgefuelltVon'),
-          einwilligungKontakt: t('einwilligung.kontakt'),
-          einwilligungDatenschutz: t('einwilligung.datenschutz'),
-          einwilligungAnmeldung: t('zusammenfassung.einwilligungAnmeldung'),
-        }}
+        felder={felder}
         altcha={
           <AltchaFeld key={altchaSchluessel} sprache={sprache} texte={{ label: tf('altcha.label'), hinweis: tf('altcha.hinweis') }} />
         }
@@ -470,12 +493,42 @@ export async function VoranmeldungFormular({
   );
 }
 
-export async function VoranmeldungErfolg({ sprache }: { sprache: Sprache }) {
+/**
+ * Dankesseite. Der erste Knopf meldet gleich das Geschwisterkind an: Adresse, Eltern und Bankverbindung (`werte`, nur die Positivliste
+ * aus `werteFuerGeschwister`) stehen dafür in versteckten Feldern dieser Ansicht; nach dem Neuladen ist nichts mehr davon da.
+ */
+export async function VoranmeldungErfolg({
+  sprache,
+  beitrag = false,
+  werte,
+}: {
+  sprache: Sprache;
+  beitrag?: boolean;
+  werte: Record<string, string>;
+}) {
   const t = await getTranslations({ locale: sprache, namespace: 'voranmeldung' });
   return (
     <ErfolgsAnsicht
       titel={t('erfolg.titel')}
       text={t('erfolg.text')}
+      aktion={
+        <div className="flex max-w-text flex-col items-start gap-3">
+          <input type="hidden" name="sprache" value={sprache} />
+          {Object.entries(werte).map(([name, wert]) => (
+            <input key={name} type="hidden" name={name} value={wert} />
+          ))}
+          <button
+            type="submit"
+            name="richtung"
+            value={RICHTUNG_GESCHWISTER}
+            className="geschwisterknopf inline-flex min-h-14 druck cursor-pointer items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-lampe"
+          >
+            <Plus aria-hidden className="size-6 shrink-0" />
+            {t('geschwisterkind.anmelden')}
+          </button>
+          <p className="text-18 text-pretty">{t(beitrag ? 'geschwisterkind.hinweisBeitrag' : 'geschwisterkind.hinweis')}</p>
+        </div>
+      }
       verweise={[
         { href: pfadFuer('/', sprache), label: t('erfolg.startseite') },
         { href: pfadFuer('/bildung/korankurse', sprache), label: t('erfolg.korankurse') },

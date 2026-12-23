@@ -36,6 +36,8 @@ export default async function TesbihSeite() {
     },
     zurueck: t('zurueck'),
     neu: t('neu'),
+    zurueckholen: t('zurueckholen'),
+    geleert: t('geleert'),
     ton: t('ton'),
   };
   return (
@@ -61,26 +63,34 @@ export default async function TesbihSeite() {
       <section className="bg-papier py-16 md:py-24">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <h2 className="text-display-2 font-bold text-balance">{t('aufbau.titel')}</h2>
-          <dl className="flex flex-col">
-            {(['perlen', 'pul', 'imame'] as const).map((k) => (
-              <div key={k} className="grid gap-x-8 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[12rem_minmax(0,1fr)]">
-                <dt className="font-display text-24 font-bold">{t(`aufbau.${k}.name`)}</dt>
-                <dd className="max-w-text text-18 leading-normal">{t(`aufbau.${k}.text`)}</dd>
-              </div>
-            ))}
+          <div className="flex flex-col">
+            <dl className="flex flex-col">
+              {(['perlen', 'pul', 'imame'] as const).map((k) => (
+                <div key={k} className="grid gap-x-8 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[12rem_minmax(0,1fr)]">
+                  <dt className="font-display text-24 font-bold">{t(`aufbau.${k}.name`)}</dt>
+                  <dd className="max-w-text text-18 leading-normal">{t(`aufbau.${k}.text`)}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="flex flex-col gap-3 border-t-2 border-tinte pt-5 text-18">
               <p className="max-w-text">
                 {t.rich('frage', { a: (k) => <Link href="/kontakt">{k}</Link>, m: (k) => <Link href="/moschee-entdecken">{k}</Link> })}
               </p>
               <p className="text-16 text-tinte-2">
                 {t('quelle')}{' '}
-                <a href="https://tr.wikipedia.org/wiki/Tespih" target="_blank" rel="noopener noreferrer" lang="tr">
+                <a
+                  href="https://tr.wikipedia.org/wiki/Tespih"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  lang="tr"
+                  className="underline underline-offset-4"
+                >
                   Vikipedi, „Tespih“
                 </a>
                 , CC BY-SA 4.0
               </p>
             </div>
-          </dl>
+          </div>
         </div>
       </section>
       <Bord seiten={['moschee-entdecken', 'gebetszeiten', 'fliesenwerkstatt', 'kalender']} />

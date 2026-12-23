@@ -153,6 +153,16 @@ async function axeBeideBreiten(page: Page, kennzeichen: string): Promise<string[
   return befunde;
 }
 
+/** Aufgabe geben am Regal: Buch des Testkurses, seine Einheit, die Lektion (die gewählte Platte nennt auch Art und Titel). */
+async function waehleLektion(page: Page, nr: string) {
+  await page.locator(`.aufgabenbuch[href*="kurs=${KURS}"]`).click();
+  await page.locator('.einheitenplatte[href*="einheit=tr.a1.test"]').click();
+  await page
+    .locator('.lektionsplatte label')
+    .filter({ hasText: u.zuweisen.lektion.replace('{nr}', nr) })
+    .click();
+}
+
 async function abgleichen(page: Page) {
   await page.goto('/lern-app/de/einstellungen');
   const knopf = page.getByRole('button', { name: de.konto.jetzt });
@@ -190,13 +200,12 @@ test('Lehrkraft weist zu, Kind lernt ohne Bestenliste, Lehrkraft sieht „erledi
     const kb = await jsKb(l);
     console.log(`Mein Bereich, Lehrkraft › Lern-App: JS ${kb.toFixed(1)} KB gzip (Budget 230 KB)`);
 
-    await l.getByLabel(u.zuweisen.einheit, { exact: true }).selectOption(`${KURS}|tr.a1.test`);
-    await l.getByRole('button', { name: u.zuweisen.waehlen }).click();
-    await l.getByRole('radio', { name: u.zuweisen.lektion.replace('{nr}', '1'), exact: true }).check();
+    await waehleLektion(l, '1');
     await l.getByRole('button', { name: u.zuweisen.knopf }).click();
     await expect(l.getByText(u.ok.zugewiesen, { exact: true })).toBeVisible();
     const zuweisungen = l.locator('#zuweisungen');
     await expect(zuweisungen).toContainText(u.zuweisungen.erledigt.replace('{anzahl}', '0').replace('{gesamt}', '1'));
+    await l.locator('#bestenliste summary').click();
     await l.getByRole('button', { name: u.bestenliste.einschalten }).click();
     await expect(l.getByText(u.ok.bestenliste, { exact: true })).toBeVisible();
     await expect(l.locator('#bestenliste')).toContainText(u.bestenliste.an);
@@ -346,9 +355,7 @@ test('Kind sendet einen Text an die Lehrkraft, die Lehrkraft gibt ihn mit Rückm
     await eigeneAbsenderAdresse(l);
     await leitungAnmelden(l, z.lehrkraft);
     await l.goto(seite);
-    await l.getByLabel(u.zuweisen.einheit, { exact: true }).selectOption(`${KURS}|tr.a1.test`);
-    await l.getByRole('button', { name: u.zuweisen.waehlen }).click();
-    await l.getByRole('radio', { name: u.zuweisen.lektion.replace('{nr}', '4'), exact: true }).check();
+    await waehleLektion(l, '4');
     await l.getByRole('button', { name: u.zuweisen.knopf }).click();
     await expect(l.getByText(u.ok.zugewiesen, { exact: true })).toBeVisible();
     await expect(l.locator('#abgaben')).toContainText(u.abgaben.leer);

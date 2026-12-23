@@ -11,6 +11,9 @@ import { feldFehler, rohwerte } from './rohwerte';
  * Formulare mit Angabenblatt im letzten Schritt (Voranmeldung) kennen zwei weitere Richtungen: `zu-<n>` („Ändern“) springt vom
  * letzten Schritt auf einen früheren, `blatt` prüft dort und führt geradewegs zurück. Eine erfundene Schrittnummer lässt das
  * Formular stehen, wo es ist – sie sendet nie ab.
+ *
+ * `bekannt` (Geschwisterkind, Welle 20): Schritte, die schon ausgefüllt mitkommen. „Weiter“ und „Zurück“ gehen an ihnen vorbei,
+ * solange darin nichts zu verbessern ist.
  */
 export type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
 
@@ -32,13 +35,13 @@ export function wizardSchritt(
   schema: z.ZodType,
   felderJeSchritt: readonly (readonly string[])[],
   mehrfach: readonly string[] = [],
+  bekannt: readonly number[] = [],
 ): WizardStand {
   const letzter = felderJeSchritt.length - 1;
   const roh = Number.parseInt(String(fd.get('schritt') ?? '0'), 10);
   const schritt = Number.isInteger(roh) ? Math.min(Math.max(roh, 0), letzter) : 0;
   const werte = rohwerte(fd, mehrfach);
   const richtung = String(fd.get('richtung') ?? '');
-  if (richtung === 'zurueck') return { art: 'schritt', schritt: Math.max(0, schritt - 1), werte };
   if (richtung.startsWith('zu-')) {
     const ziel = Number(/^zu-(\d{1,2})$/.exec(richtung)?.[1] ?? Number.NaN);
     const erlaubt = schritt === letzter && ziel < letzter;
@@ -51,6 +54,13 @@ export function wizardSchritt(
     const fehler = feldFehler(geprueft.error.issues.filter((f) => eigene.has(String(f.path[0] ?? ''))));
     return Object.keys(fehler).length ? { status: 'fehler', fehler: 'pruefen', feldFehler: fehler, werte } : undefined;
   };
+  /** Nächster Schritt in Laufrichtung, an den bekannten vorbei; der letzte Schritt wird nie übersprungen */
+  const naechster = (weg: 1 | -1): number => {
+    let nr = schritt + weg;
+    while (nr > 0 && nr < letzter && bekannt.includes(nr) && !fehlerIn(nr)) nr += weg;
+    return Math.max(0, nr);
+  };
+  if (richtung === 'zurueck') return { art: 'schritt', schritt: naechster(-1), werte };
   const aendern = richtung === 'blatt' && schritt < letzter ? true : undefined;
   const ergebnis = fehlerIn(schritt);
   if (ergebnis) return { art: 'schritt', schritt, werte, ergebnis, aendern };
@@ -62,7 +72,7 @@ export function wizardSchritt(
     }
     return { art: 'schritt', schritt: letzter, werte, geaendert: schritt };
   }
-  if (schritt < letzter) return { art: 'schritt', schritt: schritt + 1, werte };
+  if (schritt < letzter) return { art: 'schritt', schritt: naechster(1), werte };
   return { art: 'absenden', schritt };
 }
 

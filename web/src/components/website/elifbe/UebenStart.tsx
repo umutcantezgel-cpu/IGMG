@@ -1,10 +1,27 @@
 'use client';
 
-import { lazy, Suspense, useState } from 'react';
-import { UEBUNGS_ARTEN, type UebungsArt } from '@/lib/elifbe/uebung';
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
+import { FORTSCHRITT_SCHLUESSEL, leseFortschritt, UEBUNGS_ARTEN, type UebungsArt } from '@/lib/elifbe/uebung';
 import type { UebenDaten, UebenTexte } from './uebenTypen';
 
 const Uebungen = lazy(() => import('./Uebungen').then((m) => ({ default: m.Uebungen })));
+
+/**
+ * Wer durch das Tor in „Mein Bereich“ kommt (`#uebung`), steht gleich in der Übung, die auf diesem Gerät zuletzt lief, sonst in einer
+ * gemischten Runde (Welle 20). Alle anderen wählen selbst.
+ */
+function ausDemTor(): UebungsArt | 'alle' | null {
+  if (location.hash !== '#uebung') return null;
+  try {
+    return leseFortschritt(localStorage.getItem(FORTSCHRITT_SCHLUESSEL)).zuletzt ?? 'alle';
+  } catch {
+    return 'alle';
+  }
+}
+function abonniereAdresse(rueckruf: () => void) {
+  addEventListener('hashchange', rueckruf);
+  return () => removeEventListener('hashchange', rueckruf);
+}
 
 /** Glasur je Übungsart; `alle` ist die große goldene Platte. Alle Paare tragen Text (≥ 4,5:1). */
 const PLATTE: Record<UebungsArt | 'alle', string> = {
@@ -34,7 +51,15 @@ function bilder(daten: UebenDaten): Record<UebungsArt | 'alle', string> {
  * Farbe, das Bild darauf ist arabische Schrift aus den Übungsdaten (dekorativ, der Name der Übung steht zuerst im DOM).
  */
 export function UebenStart({ daten, texte }: { daten: UebenDaten; texte: UebenTexte }) {
-  const [arten, setArten] = useState<UebungsArt[] | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<{ arten: UebungsArt[] | null }>({ arten: null });
+  const tor = useSyncExternalStore(abonniereAdresse, ausDemTor, () => null);
+  const arten = gewaehlt.arten ?? (tor === 'alle' ? [...UEBUNGS_ARTEN] : tor ? [tor] : null);
+
+  function zurueck() {
+    // Zur Auswahl: Die Adresse führt nicht noch einmal in die Übung
+    if (location.hash === '#uebung') history.replaceState(null, '', location.pathname + location.search);
+    setGewaehlt({ arten: null });
+  }
 
   if (arten) {
     return (
@@ -45,7 +70,7 @@ export function UebenStart({ daten, texte }: { daten: UebenDaten; texte: UebenTe
           </p>
         }
       >
-        <Uebungen arten={arten} daten={daten} texte={texte} zurueck={() => setArten(null)} />
+        <Uebungen arten={arten} daten={daten} texte={texte} zurueck={zurueck} />
       </Suspense>
     );
   }
@@ -67,7 +92,7 @@ export function UebenStart({ daten, texte }: { daten: UebenDaten; texte: UebenTe
           <li key={w.schluessel} className={w.schluessel === 'alle' ? 'grid max-lg:col-span-2 lg:col-span-2 lg:row-span-2' : 'grid'}>
             <button
               type="button"
-              onClick={() => setArten(w.arten)}
+              onClick={() => setGewaehlt({ arten: w.arten })}
               className={`group flex druck flex-col justify-between gap-2 p-5 text-left outline-offset-[-0.5rem] outline-current transition duration-(--dauer-rueckmeldung) md:p-7 ${PLATTE[w.schluessel]}`}
             >
               <span className="order-2 flex flex-col gap-1">

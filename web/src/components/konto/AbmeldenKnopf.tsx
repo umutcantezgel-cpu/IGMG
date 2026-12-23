@@ -1,10 +1,12 @@
+'use client';
+
 import { LogOut } from 'lucide-react';
-import { kontoAbmelden } from '@/server/actions/konto';
+import { Abmeldeform } from './Abmeldeform';
 
 /** Abmelden als Formular (POST über die Server Action, CSRF-fest); funktioniert auch ohne JavaScript. */
 export function AbmeldenKnopf({ sprache, text, variante = 'rand' }: { sprache: string; text: string; variante?: 'rand' | 'zeile' }) {
   return (
-    <form action={kontoAbmelden}>
+    <Abmeldeform>
       <input type="hidden" name="sprache" value={sprache} />
       <button
         type="submit"
@@ -17,6 +19,6 @@ export function AbmeldenKnopf({ sprache, text, variante = 'rand' }: { sprache: s
         <LogOut aria-hidden className="size-5" />
         {text}
       </button>
-    </form>
+    </Abmeldeform>
   );
 }

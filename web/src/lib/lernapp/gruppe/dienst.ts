@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, between, count, desc, eq, inArray, isNotNull, isNull, sql, sum } from 'drizzle-orm';
+import { and, asc, between, count, desc, eq, gt, inArray, isNotNull, isNull, sql, sum } from 'drizzle-orm';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
@@ -11,6 +11,7 @@ import { lektionAusPaket, lektionImPaket } from '../paket/bauen';
 import type { LernText } from '@/lib/db/schema/lernapp';
 import { GRUPPEN_KURSE } from '../ereignisse/kurs';
 import { lernappEinwilligung } from '../sync/server';
+import { type BlattPaket, lektionsblatt, type Lektionsblatt } from './lektionsblatt';
 import {
   type Alterslage,
   abSechzehn,
@@ -352,6 +353,26 @@ export async function lektionenVon(kurs: RichtungId, einheit: string): Promise<L
     const db = lektionAusPaket(l.schluessel);
     return db && db.richtung === kurs ? [{ schluessel: db.schluessel, paket: l.schluessel, nr: i + 1, art: l.art }] : [];
   });
+}
+
+/** Lektionen einer Einheit mit Titel und Inhalt zum Ansehen (Lehrkraft; `lektionsblatt.ts`). */
+export async function lektionsblaetter(kurs: RichtungId, einheit: string): Promise<(LektionWahl & Lektionsblatt)[]> {
+  const paket = await ladeEinheitJson(kurs, einheit);
+  if (!paket) return [];
+  const p = JSON.parse(paket.json) as BlattPaket;
+  return (await lektionenVon(kurs, einheit)).map((l) => ({ ...l, ...lektionsblatt(p, l.paket) }));
+}
+
+/** Nächster Unterricht der Gruppe nach heute („JJJJ-MM-TT“), Vorschlag für die Frist einer Aufgabe; null ohne Termin. */
+export async function naechsterUnterricht(gruppeId: string, heute: string): Promise<string | null> {
+  const t = schema.unterrichtstermin;
+  const [z] = await db
+    .select({ datum: t.datum })
+    .from(t)
+    .where(and(eq(t.gruppeId, gruppeId), gt(t.datum, heute), eq(t.ausgefallen, false)))
+    .orderBy(asc(t.datum))
+    .limit(1);
+  return z?.datum ?? null;
 }
 
 export type ZuweisungsDetail = {

@@ -60,7 +60,7 @@ export function Jahresregler({
             </span>
           ) : null}
         </p>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-6 md:gap-y-4">
+        <dl className="grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-6 md:gap-y-4 gross:grid-cols-2">
           {zeiten.map(({ g, m }) => (
             <div key={g} className="flex flex-col border-t-2 border-gruen-100/50 pt-2">
               <dt className="flex items-center gap-1.5 text-16 text-gruen-100">

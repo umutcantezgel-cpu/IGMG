@@ -10,7 +10,13 @@
       "offline": {
         "titel": "Sie sind offline",
         "h2": "Die Verbindung zum Internet fehlt.",
-        "text": "Die Gebetszeiten des laufenden Monats sind auch ohne Verbindung verfügbar."
+        "text": "Die Gebetszeiten haben Sie trotzdem dabei.",
+        "zeiten": "Zeiten bis morgen",
+        "bis": "Die gespeicherten Zeiten reichen bis {datum}. Für heute brauchen Sie einmal eine Verbindung.",
+        "auch": "Geht auch ohne Internet",
+        "zurueck": "Wieder verbunden. Ihre Seite öffnet sich.",
+        "da": "Sie sind wieder verbunden.",
+        "gespeichert": "Auf diesem Gerät gespeichert"
       },
       "aktion": {
         "startseite": "Zur Startseite",
@@ -29,7 +35,13 @@
       "offline": {
         "titel": "Çevrimdışısınız",
         "h2": "İnternet bağlantısı yok.",
-        "text": "Bu ayın namaz vakitleri bağlantı olmadan da kullanılabilir."
+        "text": "Namaz vakitleri yine de yanınızda.",
+        "zeiten": "Yarına kadar vakitler",
+        "bis": "Kayıtlı vakitler {datum} tarihine kadar. Bugünün vakitleri için bir kez internete bağlanmanız gerekiyor.",
+        "auch": "İnternet olmadan da açılır",
+        "zurueck": "Bağlantı geri geldi. Sayfanız açılıyor.",
+        "da": "Bağlantı geri geldi.",
+        "gespeichert": "Bu cihazda kayıtlı"
       },
       "aktion": {
         "startseite": "Ana sayfaya git",
@@ -48,7 +60,13 @@
       "offline": {
         "titel": "You are offline",
         "h2": "There is no internet connection.",
-        "text": "The prayer times for the current month are also available without a connection."
+        "text": "You still have the prayer times with you.",
+        "zeiten": "Times until tomorrow",
+        "bis": "The saved times end on {datum}. For today’s times you need to connect once.",
+        "auch": "Works without internet",
+        "zurueck": "You are back online. Your page is opening.",
+        "da": "You are back online.",
+        "gespeichert": "Saved on this device"
       },
       "aktion": {
         "startseite": "Go to home page",

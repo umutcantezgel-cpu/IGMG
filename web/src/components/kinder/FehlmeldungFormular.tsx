@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { meldeKindFehlend } from '@/server/actions/unterricht';
 
-type Grund = 'krank' | 'familie' | 'schule' | 'sonstiges';
+export type Grund = 'krank' | 'familie' | 'schule' | 'sonstiges';
 export type FehlmeldungTexte = {
   datum: string;
   grund: string;
@@ -24,13 +24,14 @@ export type FehlmeldungTexte = {
 /** Ein wählbarer Termin; Datum und Uhrzeit sind auf dem Server fertig formatiert (nie die Browsersprache). */
 export type FehlTermin = { datum: string; tag: string; zeit: string; gemeldet: boolean };
 
-const GRUENDE: { grund: Grund; Icon: LucideIcon }[] = [
+export const GRUENDE: { grund: Grund; Icon: LucideIcon }[] = [
   { grund: 'krank', Icon: Thermometer },
   { grund: 'familie', Icon: House },
   { grund: 'schule', Icon: School },
   { grund: 'sonstiges', Icon: Ellipsis },
 ];
-const TASTE =
+/** Große Taste um ein unsichtbares Radiofeld */
+export const TASTE =
   'relative isolate flex cursor-pointer flex-col rounded-md border-2 border-rand bg-weiss text-center transition-colors duration-(--dauer-rueckmeldung) hover:border-gruen-700 has-checked:border-gruen-950 has-checked:bg-gruen-950 has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950 has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:bg-sand has-disabled:text-tinte-2';
 
 /**

@@ -2,7 +2,7 @@
 
 Für Lehrkräfte, die mit ihrer Gruppe die Lern-App nutzen. Ergänzt das Handbuch für Lehrkräfte (`lehrkraefte.md`); Anmeldung, Zwei-Faktor und Datenschutz stehen dort. Die Bedienung der App selbst steht im Handbuch für Lernende (`lernapp-lernende.md`).
 
-**Stand:** 22.10.2026. Die Seite „Lern-App“ der Gruppe in „Mein Bereich“ → „Unterricht“ ist gebaut, mit den Schreibabgaben (Abschnitt 8); dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+**Stand:** 23.12.2026. Die Seite „Lern-App“ der Gruppe in „Mein Bereich“ → „Unterricht“ ist gebaut, mit den Schreibabgaben (Abschnitt 8); dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
 
 **Wichtig vorab:** Die Lern-App selbst ist an und geht für alle **ohne Konto**. Die Seite „Lern-App“ der Gruppe ist in der Produktion zuerst **aus** (Schalter `lernapp_gruppen`). Die Gemeinde schaltet sie ein, wenn die Lernplattform läuft, der Datenschutz geklärt ist (DSFA-Nachtrag, Einwilligung „Lern-App“) und die Auflagen der Sicherheitsprüfung erledigt sind (`_lernapp/GO-LIVE.md`). Bis dahin kannst du die App im Unterricht trotzdem nutzen – siehe Abschnitt 7.
 
@@ -21,14 +21,15 @@ Für Lehrkräfte, die mit ihrer Gruppe die Lern-App nutzen. Ergänzt das Handbuc
 
 **Wer darf das?** Nur **Lehrkräfte** der Gruppe, nicht die Aufsicht. Andere Gruppen siehst du nicht.
 
-## 3. Zuweisen
+## 3. Aufgabe geben
 
-So geht es:
+Der kurze Weg: Auf der Seite deiner Gruppe steht **„Aufgabe geben“** am Tagesblatt und beim nächsten Termin. Oder du öffnest „Lern-App“ und beginnst oben am Regal.
 
-1. Unter **„Zuweisen“** wählst du bei **„Einheit“** einen Kurs mit Stufe und Thema, zum Beispiel „Türkisch (für Deutschsprachige)“. Tippe auf **„Lektionen zeigen“**. [Bildschirmfoto folgt]
-2. Bei **„Was soll die Gruppe lernen?“** wählst du **„Ganze Einheit“** oder eine **Lektion**.
-3. Trage freiwillig ein Datum bei **„Fällig bis (freiwillig)“** ein.
-4. Tippe auf **„Zuweisen“**. Es erscheint „Zugewiesen.“
+1. Zieh das **Buch** heraus: Jeder Buchrücken ist ein Kurs, zum Beispiel Türkisch für Deutschsprachige. [Bildschirmfoto folgt]
+2. Tippe auf die **Einheit**. Sie liegen nach Stufen (A1, A2, B1). Die zuletzt aufgegebene trägt eine goldene Marke.
+3. Wähle **„Ganze Einheit“** oder eine **Lektion**. Mit **„Ansehen“** siehst du vorher ihre Wörter und Sätze.
+4. **„Fällig bis (freiwillig)“** steht schon auf dem nächsten Unterricht. Du kannst das Datum ändern oder leeren.
+5. Tippe auf **„Aufgabe geben“**. Darunter steht die neue Aufgabe in der Liste.
 
 **Gut zu wissen:**
 
@@ -37,6 +38,8 @@ So geht es:
 - **„Erledigt“** zählt nur bei Lernenden, deren Einwilligung „Lern-App“ gilt und deren App mit dem Konto abgleicht. Wer ohne Konto lernt, lernt genauso – du siehst es nur nicht.
 - Die Lernenden sehen die Zuweisung in der Lern-App unter **„Gruppe“** und in „Mein Bereich“ unter **„Aufgaben in der Lern-App“** mit „In der Lern-App öffnen“.
 - Zeigt die Seite „Diese Gruppe hat schon sehr viele Zuweisungen“, entferne zuerst ältere.
+
+Gruppenziel, Bestenliste und Stand der Woche sind eingeklappt; die Zeile nennt schon das Wichtigste, ein Tipp öffnet sie.
 
 ## 4. Gruppenziel
 

@@ -12,6 +12,7 @@ import { surenFuer } from '@/lib/quran/surennamen';
 import { ladeKopfMenue } from '@/server/queries/menues';
 import { ladeNachrichten } from '@/server/queries/nachrichten';
 import { ladeQuranStand } from '@/server/queries/quran';
+import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 import { ladeWissensThemen } from '@/server/queries/wissen';
 import type { VerzeichnisEintrag } from './direkt';
@@ -26,11 +27,13 @@ import { sofortEintrag } from './sofort';
 export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintrag[]> {
   'use cache';
   cacheLife('hours');
-  cacheTag(TAG.nachrichten, TAG.veranstaltungen, TAG.wissen, TAG.einstellungen, TAG.menue);
-  const raum = <N extends 'kopf' | 'suche' | 'alleSeiten' | 'grusskarte' | 'urkunde' | 'meldung' | 'mitglied' | 'quranSeite'>(
+  cacheTag(TAG.nachrichten, TAG.veranstaltungen, TAG.wissen, TAG.einstellungen, TAG.menue, TAG.seiteninhalt('igmg'));
+  const raum = <
+    N extends 'kopf' | 'suche' | 'alleSeiten' | 'grusskarte' | 'urkunde' | 'meldung' | 'mitglied' | 'quranSeite' | 'dachverband',
+  >(
     namespace: N,
   ) => getTranslations({ locale: sprache, namespace });
-  const [tk, ts, ta, tg, tu, tme, tm, tq] = await Promise.all([
+  const [tk, ts, ta, tg, tu, tme, tm, tq, td] = await Promise.all([
     raum('kopf'),
     raum('suche'),
     raum('alleSeiten'),
@@ -39,13 +42,15 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
     raum('meldung'),
     raum('mitglied'),
     raum('quranSeite'),
+    raum('dachverband'),
   ]);
-  const [ausDb, { suren }, termine, nachrichten, themen] = await Promise.all([
+  const [ausDb, { suren }, termine, nachrichten, themen, igmg] = await Promise.all([
     ladeKopfMenue(sprache),
     ladeQuranStand(),
     ladeVeranstaltungen(),
     ladeNachrichten(),
     ladeWissensThemen(),
+    ladeSeiteninhalt('igmg'),
   ]);
   const weg = (ziel: Ziel) => pfadFuer(ziel, sprache);
   const bestand = baueMenues((k) => tk(k as 'moschee'), weg, {
@@ -55,7 +60,16 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
   });
   // `bereich` bestimmt die Glasur der Platte auf der Trefferseite, `schluessel` ihre Fliese
   const aus = (menues: Menue[]) => menues.flatMap((m) => m.punkte.map((p) => ({ ...p, bereich: m.schluessel as string })));
+  // Wer jemanden verloren hat, soll nicht auf der Seite des Dachverbands suchen: Der Treffer führt zur Zeile der Bestattungshilfe
+  const todesfall = {
+    schluessel: 'todesfall',
+    label: ts('todesfall'),
+    beschreibung: td('ziele.ukba.titel'),
+    href: weg({ pathname: '/igmg', hash: 'struktur-ukba' }),
+    bereich: 'moschee',
+  };
   const punkte = [
+    ...(igmg.struktur.fachvereine.some((v) => v.name === 'UKBA') ? [todesfall] : []),
     ...aus(bestand),
     ...(ausDb ? aus(menuesAusDb(ausDb, bestand)) : []),
     ...(

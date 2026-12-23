@@ -33,7 +33,6 @@ describe('baueMenues: Lern-App im Bereich Bildung', () => {
       'elifbe',
       'korankurse',
       'voranmeldung',
-      'moschee-entdecken',
       'fliesenwerkstatt',
       'ramadankalender',
     ]);

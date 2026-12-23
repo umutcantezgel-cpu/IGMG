@@ -487,3 +487,139 @@ html[data-richtung] .daumenleiste {
     translate: calc(var(--fort) / 40) 0;
   }
 }
+
+/*
+ * Große Schrift (Variante `gross:`, unter 19rem): Wer die Schrift seines Telefons auf 130 bis 200 % stellt, bekommt eine eigene
+ * Fassung statt einer aufgeblasenen. Die Schrift wächst ganz mit, Abstände und Zeichen nur halb, Titel höchstens so weit, dass das
+ * längste Wort in die Zeile passt. Bei 100 % greift nichts davon: 320 px sind dort 20rem.
+ */
+@media (width < 19rem) {
+  :root {
+    --spacing: calc(2px + 0.125rem);
+    --text-24: min(1.5rem, 11.5vw);
+    --text-30: min(1.875rem, 12.5vw);
+    --text-36: min(2.25rem, 13vw);
+    --text-48: min(3rem, 14vw);
+    --text-display-1: min(2.5rem, 12.2vw);
+    --text-display-2: min(2rem, 11.5vw);
+    --text-buehne: min(3.25rem, 15vw);
+    --text-ziffer: min(3.5rem, 22vw);
+    --spacing-abschnitt: min(3rem, 16vw);
+    --spacing-abschnitt-klein: min(2.5rem, 13vw);
+  }
+  /* Lange Wörter trennen sich, statt aus dem Bild zu laufen (auch Knöpfe und Marken) */
+  :is(main, footer) {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    & .whitespace-nowrap {
+      white-space: normal;
+    }
+    /* Was seitlich rollt, behält seine Wörter */
+    & :is(table, .leser-leiste) {
+      hyphens: manual;
+      overflow-wrap: normal;
+    }
+  }
+  footer h2 {
+    flex-shrink: 1;
+  }
+  /* Einspaltige Raster richten sich nach dem Bildschirm, nicht nach ihrem längsten Wort */
+  .grid {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  :root .haus-wisch {
+    margin-inline: calc(var(--spacing) * -4);
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  /* Nichts endet mit „…“: Lange Wörter bekommen eine zweite Zeile */
+  :root .truncate,
+  :root .weiterzeile-name {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  /* Erst das nächste Gebet über die ganze Breite, der Weg eine Zeile tiefer */
+  .kopfzeile,
+  .kopfzeile:has(> .leiste-knapp) {
+    grid-template-columns: minmax(0, 1fr);
+    reading-flow: grid-order;
+    & > :is(.leiste-voll, .leiste-knapp) {
+      grid-area: 1 / 1;
+    }
+    & > nav {
+      grid-area: 2 / 1;
+      border-top: 1px solid color-mix(in oklab, var(--licht-linie) 30%, transparent);
+    }
+    & .leiste-knopf {
+      grid-column: 1 / -1;
+      padding-inline: 1rem 0.75rem;
+    }
+    & .leiste-naechstes {
+      font-size: var(--text-20);
+      text-align: start;
+    }
+  }
+  /* Menü: Sprachen, Nacht und Schließen bleiben in einer Zeile */
+  .schublade {
+    & [role='group'] > a {
+      min-inline-size: 0;
+      padding-inline: 0.25rem;
+    }
+    & .size-12 {
+      inline-size: max(48px, calc(var(--spacing) * 9));
+      block-size: max(48px, calc(var(--spacing) * 9));
+      flex-shrink: 0;
+    }
+  }
+  /* Daumenleiste: drei Fächer mit Wort, der Rest steht im Menü */
+  .daumenfaecher {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+    & > li > * {
+      font-size: min(1rem, 7.6vw);
+    }
+    & .font-display {
+      margin-block-start: 0.125rem;
+      font-size: min(1.25rem, 6.8vw);
+    }
+  }
+  /* Seitenkopf: Der Text nimmt die ganze Breite, der Bogen daneben entfällt */
+  :root .kopf-mit-bogen {
+    --platz: 0rem;
+  }
+  :root .kopfbogen {
+    display: none;
+  }
+  /* Wand der Startseite: Neben dem Pfeil hat auch „Gebetszeiten“ in einer Zeile Platz */
+  .plattenfaecher > li {
+    padding-block-start: 0.5rem;
+    & h3 {
+      font-size: min(1.5rem, 9vw);
+    }
+  }
+  /* Wochenteppich: der Tag über seinen Terminen */
+  :root .woche-tag {
+    grid-template-columns: minmax(0, 1fr);
+    & > .woche-datum {
+      flex-direction: row;
+      align-items: baseline;
+      inline-size: max-content;
+      gap: 0.75rem;
+    }
+  }
+  /* Werkzeugleiste des Koran-Lesers: beide Knöpfe in einer Zeile, ohne Zeichen */
+  .leser-leiste [role='group'] > button {
+    padding-inline: 0.5rem;
+    font-size: min(1.125rem, 7vw);
+    & > svg:first-child {
+      display: none;
+    }
+  }
+  /* Surenregister: der arabische Name unter dem lateinischen */
+  .randrose-zeile > a {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    & > [lang='ar'] {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}

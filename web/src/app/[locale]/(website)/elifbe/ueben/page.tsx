@@ -119,7 +119,9 @@ export default async function UebenSeite() {
         <noscript>
           <p className="border-y-2 border-tinte py-5 text-20">{t('ueben.ohneSkript')}</p>
         </noscript>
-        <UebenStart daten={daten} texte={texte} />
+        <div id="uebung" className="scroll-mt-6">
+          <UebenStart daten={daten} texte={texte} />
+        </div>
         <p className="text-16 text-tinte-2">{t('ueben.datenschutz')}</p>
       </div>
       <UrkundenBand />

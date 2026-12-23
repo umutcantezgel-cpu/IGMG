@@ -21,18 +21,18 @@ export type WissenInhalteProps = {
   /** BCP-47-Kennung der Sprache, für Groß- und Kleinschreibung beim Suchen (Türkisch: İ und ı). */
   sprache: string;
   texte: WissenTexte;
-  /** Namen der Themen (Angabe an den Artikeln und im Dialog). */
+  /** Namen der Themen (Angabe an den Artikeln und im Dialog) und ihre Adressen (Weg einer Zeile ohne Text). */
   themen: ThemaAnzeige[];
-  /** Artikel und Videos, bereits nach Thema gefiltert. */
+  /** Artikel und Videos: auf der Übersicht alle, auf der Themenseite die des Themas. */
   artikel: ArtikelAnzeige[];
   videos: VideoAnzeige[];
-  /** Experten gelten für alle Themen: Der Filter wirkt nur auf Artikel und Videos. */
+  /** Experten gelten für alle Themen. */
   experten: ExpertenAnzeige[];
-  /** Übersicht: Suchfeld auch bei wenigen Einträgen (der Filter ändert die Zahl laufend), ab lg links neben den Inhalten. */
+  /** Übersicht: Suchfeld auch bei wenigen Einträgen, ab lg links neben den Inhalten. */
   mitSuche?: boolean;
   /** Reiter beim Öffnen; Vorgabe Artikel. */
   start?: Reiter;
-  /** Unter der Suche, z. B. das gewählte Thema. */
+  /** Unter der Suche: das Bild der Übersicht. */
   kopf?: ReactNode;
 };
 
@@ -44,8 +44,7 @@ type Dialog = { art: 'artikel' | 'video' | 'experte'; schluessel: string };
 const SUCHE_AB = 5;
 
 /**
- * Suche und Reiter Artikel, Videos und Experten mit Dialogen – für die Übersicht (`WissenInsel` gibt die nach Thema
- * gefilterten Listen) und für die Themenseite. Alle Felder stehen bereits im HTML; inaktive Reiter tragen nur `hidden`.
+ * Suche und Reiter Artikel, Videos und Experten mit Dialogen – für die Übersicht (`WissenInsel`) und für die Themenseite. Alle Felder stehen bereits im HTML; inaktive Reiter tragen nur `hidden`.
  * Tastatur nach WAI-ARIA: Pfeiltasten, Pos1 und Ende. Dialoge sind native `<dialog>`-Elemente mit Fokusrückgabe. Videos
  * werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
  */
@@ -240,8 +239,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         <div {...feld('artikel')}>
           <div className={klassen('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1', !nurEiner && 'pt-4 md:pt-6')}>
             <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.artikelTitel}</Ebene>
-            {/* Im Aufmacher der Themenseite steht der Satz auf der Buchseite */}
-            {gefArtikel.slice(mitSuche ? 0 : 1).some((a) => !a.text) ? <ArtikelLegende texte={texte} /> : null}
+            {gefArtikel.some((a) => !a.text) ? <ArtikelLegende texte={texte} /> : null}
           </div>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
@@ -249,10 +247,17 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
               const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
               return (
                 <li key={a.schluessel}>
-                  {!mitSuche && i === 0 ? (
+                  {!mitSuche && i === 0 && a.text ? (
                     <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
                   ) : (
-                    <ArtikelKarte artikel={a} thema={themaVon(a.thema)} texte={texte} gross={i === 0} onOeffnen={auf} />
+                    <ArtikelKarte
+                      artikel={a}
+                      thema={themaVon(a.thema)}
+                      zumThema={themen.find((t) => t.schluessel === a.thema)?.href}
+                      texte={texte}
+                      gross={i === 0}
+                      onOeffnen={auf}
+                    />
                   )}
                 </li>
               );
@@ -261,6 +266,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         </div>
 
         <div {...feld('videos')}>
+          {nurEiner ? <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.reiterVideos}</Ebene> : null}
           <div role="status">{gefVideos.length === 0 ? leer(texte.videosLeer) : null}</div>
           <ul>
             {gefVideos.map((v) => (

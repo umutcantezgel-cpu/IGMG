@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
-import { ChatFenster, type ChatTexte } from '@/components/chat/ChatFenster';
+import { ChatFenster, type ChatTexte, type Vorschreiben } from '@/components/chat/ChatFenster';
 import { KNOPF_SEKUNDAER } from '@/components/mein-bereich/Bausteine';
 import type { BereichSchluessel } from '@/components/mein-bereich/eintraege';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { LeereFliesen } from '@/components/website/LeereWand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { kanaeleDerGruppe, ladeKanal, schreibLage } from '@/lib/chat/dienst';
+import { elternpost, geraeteKennung, kanaeleDerGruppe, ladeKanal, schreibLage } from '@/lib/chat/dienst';
 import { echtzeitAusUmgebung } from '@/lib/echtzeit/konfig';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
@@ -98,10 +98,14 @@ function chatTexte(t: Uebersetzer, art: KanalArt, sie: boolean, chatVon: string)
   };
 }
 
+/** „Senden geht ab 8 Uhr“: Deutsch nennt die volle Stunde ohne Nullen. */
+const stundeKurz = (zeit: string, sprache: Locale) => (sprache === 'de' ? zeit.replace(/^0/, '').replace(/:00$/, '') : zeit);
+
 /**
  * Gruppenchat bzw. Elternkanal (H-C01, S-01…S-18): Schüler und Leitung im Gruppenkanal, Eltern und Leitung im Elternkanal
  * (`?kanal=eltern`). Nur über Gruppenrechte – nie über eine Verwaltungsrolle (ADR 0026). Kinder unter 16 ohne
- * Einwilligung der Eltern (und ab 16 ohne eigene, D-11) sehen statt des Chats nur einen freundlichen Hinweis.
+ * Einwilligung der Eltern (und ab 16 ohne eigene, D-11) sehen statt des Chats nur einen freundlichen Hinweis. Eltern kommen vom
+ * Samstagsbrett oder über „Nachrichten“ hierher; mit Kindern in mehreren Gruppen steht je Gruppe ein Reiter da.
  */
 export default async function ChatSeite({ params, searchParams }: PageProps<'/[locale]/mein-bereich/gruppen/[id]/chat'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
@@ -132,7 +136,25 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
   const schueler = wahl === 'gruppe' && !leitung && kontext.eigeneLernendeId !== null;
   const sie = !schueler;
   const name = text(g.name, sprache);
-  const aktuell: BereichSchluessel = leitung && k.gemeindeRollen.includes('lehrkraft') ? 'unterricht' : schueler ? 'gruppe' : 'kinder';
+  const aktuell: BereichSchluessel = leitung && k.gemeindeRollen.includes('lehrkraft') ? 'unterricht' : schueler ? 'gruppe' : 'nachrichten';
+  // Nur Eltern im Elternkanal: weitere Kanäle als Reiter
+  const alsEltern = wahl === 'eltern' && !leitung;
+  const kanaele = alsEltern ? await elternpost(kontext) : [];
+  // Vorschreiben, solange der Kanal zu ist. Auch wer die Gruppe leitet, hat als Elternteil einen Umschlag auf der Startseite: Erst mit der
+  // Kennung merkt sich das Gerät, bis wann gelesen ist
+  const hatKindHier = wahl === 'eltern' && [...kontext.kinder.values()].some((gruppen) => gruppen.has(g.id));
+  const vorschreiben: Vorschreiben | undefined = hatKindHier
+    ? {
+        kennung: geraeteKennung(k.benutzerId, g.id),
+        sendenAb: t('chatFenster.vorschreiben.sendenAb', { von: stundeKurz(g.chatVon, sprache) }),
+        bleibt: t('chatFenster.vorschreiben.bleibt'),
+        bereit: t('chatFenster.vorschreiben.bereit'),
+      }
+    : undefined;
+  const reiter = [
+    ...(erlaubt.length > 1 ? erlaubt.map((art) => ({ id: g.id, art, name: ts(`kanal.${art}`) })) : []),
+    ...(kanaele.length > 1 ? kanaele.map((x) => ({ id: x.gruppeId, art: 'eltern' as const, name: text(x.gruppe, sprache) })) : []),
+  ];
 
   return (
     <MeinBereichRahmen
@@ -145,33 +167,36 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
         params: { id: g.id },
         ...(wahl === 'eltern' ? { query: { kanal: wahl } } : {}),
       }}
-      zwischen={[{ label: tu('meta.gruppe'), ziel: { pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } } }]}
+      zwischen={alsEltern ? [] : [{ label: tu('meta.gruppe'), ziel: { pathname: '/mein-bereich/gruppen/[id]', params: { id: g.id } } }]}
       ohneKanal={kanal.kanalId}
     >
-      {erlaubt.length > 1 ? (
+      {reiter.length ? (
         <nav aria-label={ts('kanaeleLabel')}>
-          <ul className="flex gap-6 border-b-2 border-tinte">
-            {erlaubt.map((art) => (
-              <li key={art}>
-                <Link
-                  href={{
-                    pathname: '/mein-bereich/gruppen/[id]/chat',
-                    params: { id: g.id },
-                    ...(art === 'eltern' ? { query: { kanal: art } } : {}),
-                  }}
-                  prefetch={false}
-                  aria-current={art === wahl ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-14 items-center border-b-6 font-display text-20 font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) md:text-24',
-                    art === wahl
-                      ? 'border-gold text-tinte hover:text-tinte'
-                      : 'border-transparent text-tinte-2 hover:border-tinte hover:text-tinte',
-                  )}
-                >
-                  {ts(`kanal.${art}`)}
-                </Link>
-              </li>
-            ))}
+          <ul className="flex flex-wrap gap-x-6 border-b-2 border-tinte">
+            {reiter.map(({ id: gruppe, art, name: label }) => {
+              const hier = gruppe === g.id && art === wahl;
+              return (
+                <li key={`${gruppe}-${art}`} className="min-w-0">
+                  <Link
+                    href={{
+                      pathname: '/mein-bereich/gruppen/[id]/chat',
+                      params: { id: gruppe },
+                      ...(art === 'eltern' ? { query: { kanal: art } } : {}),
+                    }}
+                    prefetch={false}
+                    aria-current={hier ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex min-h-14 items-center border-b-6 font-display text-20 font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) md:text-24',
+                      hier
+                        ? 'border-gold text-tinte hover:text-tinte'
+                        : 'border-transparent text-tinte-2 hover:border-tinte hover:text-tinte',
+                    )}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       ) : null}
@@ -202,6 +227,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
           istLeitung={leitung}
           zeitformat={localeFuer(sprache)}
           echtzeit={echtzeitAusUmgebung() !== null && (await funktionAn('echtzeit'))}
+          vorschreiben={vorschreiben}
         />
       )}
 

@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { Hausfluegel } from '@/components/konto/Tuerszene';
 import { Link } from '@/i18n/link';
 import { kachel, stern } from '@/lib/ornament/geometrie';
+import { TOR_SKRIPT } from './tor-merker';
 
 /** Osmanischer Spitzbogen wie im Raumbild, unten gerade */
 function kiel(x: number, y: number, b: number, h: number): string {
@@ -26,6 +28,24 @@ const REIHEN = [
   { n: 3, y: 168, glasur: 'zypresse' },
 ] as const;
 
+/** Dieselben Bögen wie die Zellen einer Reihe, von rechts nach links als ein Zug */
+function zacken(n: number): string {
+  const b = NISCHE.b / n;
+  const q = (u: number, v: number) => `${(-u * b).toFixed(1)} ${(v * b).toFixed(1)}`;
+  return `c${q(0, -0.165)} ${q(0.13, -0.275)} ${q(0.29, -0.3325)}c${q(0.11, -0.0425)} ${q(0.18, -0.0775)} ${q(0.21, -0.1425)}c${q(0.03, 0.065)} ${q(0.1, 0.1)} ${q(0.21, 0.1425)}c${q(0.16, 0.0575)} ${q(0.29, 0.1675)} ${q(0.29, 0.3325)}`;
+}
+/**
+ * Schleier für den Auftritt (`gestaltung/torerwacht.css`), je Reihe einer, von unten nach oben: der obere Teil der Nische bis auf
+ * die Spitzen der Reihe darunter. Zeichenfläche 312 × 304 ab der Spitze der Nische.
+ */
+const SCHLEIER = REIHEN.map((_, i) => {
+  const oben = `V148.2C0 96.7 40.6 62.4 90.5 44.5C124.8 31.2 146.6 20.3 156 0C165.4 20.3 187.2 31.2 221.5 44.5C271.4 62.4 312 96.7 312 148.2`;
+  const darunter = REIHEN[i - 1];
+  if (!darunter) return `M0 304${oben}V304Z`;
+  const y = (darunter.y - 8 - NISCHE.y + (0.475 * NISCHE.b) / darunter.n).toFixed(1);
+  return `M0 ${y}${oben}V${y}${zacken(darunter.n).repeat(darunter.n)}Z`;
+});
+
 /**
  * Taçkapı (ADR 0055, Welle 11): das hohe Tor osmanischer und seldschukischer Moscheen als Eingang der Website. Fliesenband im
  * Steinrahmen, darin die Nische mit treppenden Muqarnas-Zellen, unten die zweiflügelige Kündekâri-Tür. Sie steht einen Spalt
@@ -36,12 +56,18 @@ const REIHEN = [
  * Der Stein hat ein echtes Loch in Bogenform, Tür und Raum liegen dahinter: So schneidet beim Gang durchs Tor nichts eine Form
  * aus (`gestaltung/torweg.css`). Masken und `clip-path` auf wachsenden Ebenen kosten den Browser bei jedem Bild ein Vielfaches.
  */
-export async function Portal() {
+export async function Portal({
+  modell = false,
+}: {
+  /** Im Entwurf für andere Moscheen: nur das Bild, ohne Auftritt und Verweis */ modell?: boolean;
+}) {
   const t = await getTranslations('raum');
   const borte = kachel('acht', 40);
   const wand = kachel('acht', 52);
   return (
     <div className="portal print:hidden">
+      {/* festes Skript ohne Nutzereingaben: Auftritt beim ersten Aufruf, vor dem ersten Zeichnen des Tors */}
+      {modell ? null : <script dangerouslySetInnerHTML={{ __html: TOR_SKRIPT }} />}
       <div aria-hidden className="portal-tuer">
         <svg viewBox="1290 236 380 640" preserveAspectRatio="xMidYMax slice" className="portal-innen">
           <use href="#raum-mihrab" />
@@ -146,6 +172,13 @@ export async function Portal() {
         <path d="M-44 740H524V760H-44Z" className="portal-stein" />
         <path d="M-20 720H500M-44 740H524" strokeWidth="2.5" className="portal-fuge" />
       </svg>
+      {modell
+        ? null
+        : SCHLEIER.map((d, i) => (
+            <svg key={i} aria-hidden viewBox="0 0 312 304" className="torwacht-schleier" style={{ '--i': i } as CSSProperties}>
+              <path d={d} />
+            </svg>
+          ))}
       {/* Licht auf den Stufen, gezeichnet statt ausgeschnitten */}
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="portal-schein">
         <linearGradient id="portal-lichtfall" x1="0" y1="0" x2="0" y2="1">
@@ -154,12 +187,14 @@ export async function Portal() {
         </linearGradient>
         <path d="M30 0H70L92 100H8Z" fill="url(#portal-lichtfall)" />
       </svg>
-      <Link
-        href={{ pathname: '/moschee-entdecken', hash: 'innen' }}
-        data-tor="#raum-mihrab"
-        aria-label={t('titel')}
-        className="portal-weg"
-      />
+      {modell ? null : (
+        <Link
+          href={{ pathname: '/moschee-entdecken', hash: 'innen' }}
+          data-tor="#raum-mihrab"
+          aria-label={t('titel')}
+          className="portal-weg"
+        />
+      )}
     </div>
   );
 }

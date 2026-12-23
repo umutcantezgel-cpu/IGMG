@@ -155,7 +155,12 @@ export function bewerteSpur(
 }
 
 /** Lokaler Fortschritt: je Buchstabe die Zahl richtiger Antworten (keine Ranglisten, keine Serien). */
-export type Fortschritt = { version: 1; buchstaben: Record<string, number> };
+export type Fortschritt = {
+  version: 1;
+  buchstaben: Record<string, number>;
+  /** Übung, die zuletzt lief (`alle` = gemischt): Dorthin führt das Tor in „Mein Bereich“ (`#uebung`) */
+  zuletzt?: UebungsArt | 'alle';
+};
 export const FORTSCHRITT_SCHLUESSEL = 'igmg-elifbe-fortschritt';
 
 export function leseFortschritt(roh: string | null): Fortschritt {
@@ -165,7 +170,8 @@ export function leseFortschritt(roh: string | null): Fortschritt {
       const buchstaben: Record<string, number> = {};
       for (const [k, v] of Object.entries(f.buchstaben))
         if (typeof v === 'number' && v > 0 && /^[a-z]+$/.test(k)) buchstaben[k] = Math.floor(v);
-      return { version: 1, buchstaben };
+      const zuletzt = [...UEBUNGS_ARTEN, 'alle' as const].find((a) => a === f.zuletzt);
+      return zuletzt ? { version: 1, buchstaben, zuletzt } : { version: 1, buchstaben };
     }
   } catch {
     // ungültig oder leer: frisch beginnen
@@ -173,6 +179,6 @@ export function leseFortschritt(roh: string | null): Fortschritt {
   return { version: 1, buchstaben: {} };
 }
 
-export function trageEin(f: Fortschritt, slug: string): Fortschritt {
-  return { version: 1, buchstaben: { ...f.buchstaben, [slug]: (f.buchstaben[slug] ?? 0) + 1 } };
+export function trageEin(f: Fortschritt, slug: string, zuletzt = f.zuletzt): Fortschritt {
+  return { version: 1, buchstaben: { ...f.buchstaben, [slug]: (f.buchstaben[slug] ?? 0) + 1 }, ...(zuletzt && { zuletzt }) };
 }

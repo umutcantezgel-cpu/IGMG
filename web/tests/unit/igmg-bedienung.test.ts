@@ -99,6 +99,29 @@ describe('Reiter der IGMG-Seite: Anker und Auswahl', () => {
     expect([aktiv(tabs), fenster.location.hash]).toEqual(['ueberblick', '#ueberblick']);
   });
 
+  it('ein Treffer im Suchfenster auf derselben Seite (Router ohne hashchange) wählt den Reiter der Zeile', () => {
+    const wechsel = new Set<() => void>();
+    vi.stubGlobal('window', {
+      ...fenster,
+      navigation: {
+        addEventListener: (_art: string, f: () => void) => wechsel.add(f),
+        removeEventListener: (_art: string, f: () => void) => wechsel.delete(f),
+      },
+    });
+    // Der Nachbau zeichnet nur, was im Ereignis selbst gemeldet wird
+    vi.stubGlobal('queueMicrotask', (f: () => void) => f());
+    const herangeholt: string[] = [];
+    vi.stubGlobal('document', { getElementById: (id: string) => ({ scrollIntoView: () => herangeholt.push(id) }) });
+    const tabs = montiere(IGMGTabs, props, { hydrieren: true });
+    tabs.nach(() => {
+      fenster.location.hash = '#geschichte-1995';
+      for (const f of wechsel) f();
+    });
+    expect([aktiv(tabs), herangeholt]).toEqual(['geschichte', ['geschichte-1995']]);
+    vi.unstubAllGlobals();
+    vi.stubGlobal('window', fenster);
+  });
+
   it('Pfeiltaste wählt den nächsten Reiter und ersetzt den Anker', () => {
     fenster.location.hash = '#geschichte';
     const tabs = montiere(IGMGTabs, props, { hydrieren: true });

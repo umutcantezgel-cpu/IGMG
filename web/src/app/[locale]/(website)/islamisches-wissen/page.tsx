@@ -8,8 +8,6 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { textMitSprache } from '@/components/website/Text';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
-import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
-import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
 import type { WissenTexte } from '@/components/website/wissen/typen';
@@ -30,11 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als Wand voller Nischen, in jeder ein Gegenstand (Welle 13), darunter Suche
+ * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als Wand voller Nischen, in jeder ein Gegenstand und der Weg zu ihm (Welle 13, 20), darunter Suche
  * und die Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
  * Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
- * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur die
- * Insel filtert und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
+ * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur
+ * `WissenInhalte` sucht und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
  * überall, wo noch ein Platzhalter der Gemeinde „[…]“ steht, entfällt der Eintrag bzw. die Angabe (`wissenAnzeige`).
  */
 export default async function IslamischesWissenSeite() {
@@ -50,8 +48,6 @@ export default async function IslamischesWissenSeite() {
     suchLabel: t('suche.label'),
     suchPlatzhalter: t('suche.platzhalter'),
     themenTitel: t('themen.titel'),
-    gefiltertNach: t('filter.gefiltert'),
-    filterEntfernen: t('filter.entfernen'),
     reiterGruppe: t('reiter.gruppe'),
     reiterArtikel: t('reiter.artikel'),
     reiterVideos: t('reiter.videos'),
@@ -78,13 +74,7 @@ export default async function IslamischesWissenSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
       {/* Ohne Kopfbogen: Gleich darunter steht die Wand mit den Nischen aller Themen */}
-      <PageHeader
-        wand="islam"
-        kennung={t('eyebrow')}
-        titel={t('titel')}
-        untertitel={t('untertitel')}
-        kante="var(--color-zypresse)"
-      />
+      <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-zypresse)" />
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
         texte={texte}
@@ -94,9 +84,7 @@ export default async function IslamischesWissenSeite() {
           href: pfadFuer({ pathname: '/islamisches-wissen/[thema]', params: { thema: th.slug } }, sprache),
           // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
           marke: th.entwurf ? t('entwurf.marke') : undefined,
-          fliese: <ThemaFliese slug={th.slug} />,
         }))}
-        entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} />}
         artikel={anzeige.artikel}
         videos={anzeige.videos}
         experten={anzeige.experten}

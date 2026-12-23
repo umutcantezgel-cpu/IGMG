@@ -51,7 +51,7 @@ export async function Monatsleiste({
                   </span>
                 ) : null}
                 {heute.startsWith(m) ? (
-                  <span className="jahresleiste-heute" style={{ left: prozent((Number(heute.slice(8)) - 0.5) / n) }} />
+                  <span data-nur-heute className="jahresleiste-heute" style={{ left: prozent((Number(heute.slice(8)) - 0.5) / n) }} />
                 ) : null}
                 {tage
                   // Vorabend und Fest liegen einen Tag auseinander: ein Stern genügt, zwei verdecken sich

@@ -1,7 +1,13 @@
 import type { CSSProperties } from 'react';
 
 /** Wolle der gelösten Aufgaben, der Reihe nach: Grund und Muster wie im Teppich des Kurses */
-const WOLLE = ['bg-zypresse text-gold', 'bg-gold text-koralle', 'bg-salbei text-weiss', 'bg-koralle text-gold', 'bg-gruen-700 text-weiss'];
+export const WOLLE = [
+  'bg-zypresse text-gold',
+  'bg-gold text-koralle',
+  'bg-salbei text-weiss',
+  'bg-koralle text-gold',
+  'bg-gruen-700 text-weiss',
+];
 
 /** Zeit, bis der Knoten von der Tafel im Band ankommt (`knoten-wandert` in `aufgabe.css`); so lange wartet das Stück */
 const KNOTEN_WEG = '520ms';

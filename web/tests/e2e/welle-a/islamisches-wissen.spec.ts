@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import wissen from '../../../messages/bereiche/wissen.json';
 
 /**
- * E2E Welle A (Kennung A23b), Ablauf 4 und 8: Islamisches Wissen. Übersicht mit Suche, Themen-Filter und „Filter
- * entfernen“, Artikel-Dialog mit Escape und Fokusrückgabe; Themenseite mit h1 als Themenname und aktuellem Thema-Link
+ * E2E Welle A (Kennung A23b), Ablauf 4 und 8: Islamisches Wissen. Übersicht mit Suche, Nischen als Wege zu
+ * den Themen (Welle 20, vorher Filter), Artikel-Dialog mit Escape und Fokusrückgabe; Themenseite mit h1 als Themenname und aktuellem Thema-Link
  * mit aria-current. Alle drei Sprachen mit den lokalisierten Pfaden aus src/i18n/routing.ts. Texte aus
  * messages/bereiche/wissen.json. Die Themennamen kommen aus dem Seed (drizzle/seeds/bereiche/wissen.ts, Thema „mosque“).
  */
@@ -83,50 +83,18 @@ for (const s of SPRACHEN) {
     await expect(artikel.getByText(w.artikel.leer, { exact: true })).toHaveCount(0);
   });
 
-  test(`${s.kuerzel}: Themen-Schalter filtert die Artikel; „${w.filter.entfernen}“ hebt den Filter auf`, async ({ page }) => {
+  test(`${s.kuerzel}: Jede Nische führt zu ihrem Thema, eine Artikelzeile ohne Text ebenso`, async ({ page }) => {
     await page.goto(s.uebersicht);
-    const themen = page.getByRole('group', { name: w.themen.titel, exact: true });
-    const karten = artikelFeld(page, w).getByRole('article');
-    const hinweis = page.getByRole('status').filter({ hasText: w.filter.gefiltert });
-    const entfernen = page.getByRole('button', { name: w.filter.entfernen, exact: true });
-    await expect(karten.first()).toBeVisible();
-    const gesamt = await karten.count();
-    // Negativ: ohne gewähltes Thema gibt es weder Filterhinweis noch „Filter entfernen“.
-    await expect(entfernen).toHaveCount(0);
-    await expect(hinweis).toHaveCount(0);
+    const themen = page.getByRole('list', { name: w.themen.titel, exact: true }).getByRole('link');
+    expect(await themen.count()).toBeGreaterThan(0);
+    for (const nische of await themen.all()) await expect(nische).toHaveAttribute('href', new RegExp(`^${s.uebersicht}/[^/]+$`));
+    // Jede Zeile hat genau einen Weg: Text im Dialog oder, solange er fehlt, das Thema
+    for (const karte of await artikelFeld(page, w).getByRole('article').all())
+      await expect(karte.getByRole('button').or(karte.getByRole('link'))).toHaveCount(1);
 
-    const namen = (await themen.getByRole('button').allTextContents()).map(normalisiere);
-    let gewaehlt: string | undefined;
-    for (const name of namen) {
-      await themen.getByRole('button', { name, exact: true }).click();
-      await expect(themen.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
-      const anzahl = await karten.count();
-      if (anzahl >= 1 && anzahl < gesamt) {
-        gewaehlt = name;
-        break;
-      }
-    }
-    if (gewaehlt === undefined) {
-      test.fixme(
-        true,
-        'Kein Thema mit Artikeln, die nicht alle Artikel umfassen: Filterwirkung mit den aktuellen Daten nicht prüfbar (offen).',
-      );
-      return;
-    }
-    const thema = gewaehlt;
-
-    await expect(themen.getByRole('button', { name: thema, exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(hinweis).toContainText(thema);
-    await expect(entfernen).toBeVisible();
-    await expect.poll(() => karten.count()).toBeLessThan(gesamt);
-    for (const karte of await karten.all()) {
-      await expect(karte.getByText(thema, { exact: true })).toBeVisible();
-    }
-
-    await entfernen.click();
-    await expect(themen.getByRole('button', { name: thema, exact: true })).toHaveAttribute('aria-pressed', 'false');
-    await expect(hinweis).toHaveCount(0);
-    await expect(karten).toHaveCount(gesamt);
+    await themen.filter({ hasText: s.themaName }).first().click();
+    await expect(page).toHaveURL(new RegExp(`${s.themenSeite}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.themaName);
   });
 
   test(`${s.kuerzel}: Artikel-Dialog öffnet sich, Escape schließt ihn, der Fokus kehrt zum Auslöser zurück`, async ({ page }) => {
@@ -153,5 +121,14 @@ for (const s of SPRACHEN) {
     await expect(themenListe.getByRole('link', { name: s.themaName, exact: true })).toHaveAttribute('aria-current', 'page');
     // Negativ: genau ein Thema ist als aktuell markiert.
     await expect(themenListe.locator('[aria-current="page"]')).toHaveCount(1);
+  });
+
+  test(`${s.kuerzel}: Themenseite ohne Text: Register mit mindestens drei Wegen; der Einband trägt das nächste Thema`, async ({ page }) => {
+    await page.goto(s.themenSeite);
+    const buch = page.locator('.themenbuch');
+    await expect(buch.getByRole('link').nth(2)).toBeVisible();
+    const weiter = page.locator('[data-weiter="islam"]').getByRole('link');
+    await expect(weiter).toHaveAttribute('rel', 'next');
+    await expect(weiter).toHaveAttribute('href', new RegExp(`^${s.uebersicht}/(?!mosque$)[^/]+$`));
   });
 }

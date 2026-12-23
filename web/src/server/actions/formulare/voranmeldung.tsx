@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { getTranslations } from 'next-intl/server';
 import { VoranmeldungErfolg, VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
 import type { FormularAntwort } from '@/lib/formulare/ergebnis';
+import { FELD_WEITERES_KIND, geschwisterWeg, RICHTUNG_GESCHWISTER, werteFuerGeschwister } from '@/lib/formulare/geschwister';
 import { zurueckOhneSkript } from '@/lib/formulare/ohne-skript';
 import { verarbeiteFormular, type Einwilligung, type GeplanteMail } from '@/lib/formulare/verarbeiten';
 import { schrittMitFehler, wizardSchritt } from '@/lib/formulare/wizard';
@@ -26,14 +27,23 @@ type Sprache = 'de' | 'tr' | 'en';
  * Schema nur die Beispiel-IBAN an; echte Bankverbindungen gehören nicht auf die Testadresse.
  * Gewünschter Kurs (F-44): das versteckte Feld `kurs` (Kurskennung aus „Für diesen Kurs voranmelden“) wird nur für
  * erlaubte Kurse übernommen und als `eingang.bezug_id` gespeichert – nicht in den verschlüsselten Formulardaten.
+ * Geschwisterkind (Welle 20, `lib/formulare/geschwister.ts`): Die Dankesseite schickt Adresse, Eltern und Bankverbindung zurück an
+ * Schritt 1. Das ist eine eigene Voranmeldung mit allen Prüfungen; Einwilligungen und SEPA-Mandat gibt es je Kind neu.
  */
 export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: FormData): Promise<FormularAntwort> {
   await zurueckOhneSkript();
   const sprache = (['de', 'tr', 'en'].includes(String(fd.get('sprache'))) ? fd.get('sprache') : 'de') as Sprache;
   const beitrag = await funktionAn('anmeldung_beitrag');
   const schema = voranmeldungSchemaFuer({ beitrag, nurIbans: vorfuehrung() ? BEISPIEL_IBANS : undefined });
-  const schritte = voranmeldungSchritte(beitrag);
-  const stand = wizardSchritt(fd, schema, schritte);
+  if (fd.get('richtung') === RICHTUNG_GESCHWISTER) {
+    const werte = { ...werteFuerGeschwister(fd), [FELD_WEITERES_KIND]: 'ja' };
+    return { status: 'schritt', ansicht: <VoranmeldungFormular sprache={sprache} beitrag={beitrag} werte={werte} /> };
+  }
+  const { schritte, bekannt } =
+    fd.get(FELD_WEITERES_KIND) === 'ja'
+      ? geschwisterWeg(voranmeldungSchritte(beitrag))
+      : { schritte: voranmeldungSchritte(beitrag), bekannt: [] };
+  const stand = wizardSchritt(fd, schema, schritte, [], bekannt);
   if (stand.art === 'schritt') {
     return {
       status: stand.ergebnis ? 'fehler' : 'schritt',
@@ -48,6 +58,8 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
           ergebnis={stand.ergebnis}
           aendern={stand.aendern}
           geaendert={stand.geaendert}
+          // Fehlt im letzten Schritt ein Haken, setzt React das Formular zurück und ALTCHA verliert seine Lösung: neue Aufgabe
+          altchaSchluessel={stand.ergebnis ? randomUUID() : undefined}
         />
       ),
     };
@@ -90,7 +102,12 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
       { an: 'rolle:voranmeldung', vorlage: 'benachrichtigung', sprache: 'de', daten: { art: 'voranmeldung' } },
     ],
   });
-  if (ergebnis.status === 'erfolg') return { status: 'erfolg', ansicht: <VoranmeldungErfolg sprache={sprache} /> };
+  if (ergebnis.status === 'erfolg')
+    return {
+      status: 'erfolg',
+      geschwister: true,
+      ansicht: <VoranmeldungErfolg sprache={sprache} beitrag={beitrag} werte={werteFuerGeschwister(fd)} />,
+    };
   const fehler = ergebnis.status === 'fehler' ? ergebnis : { status: 'fehler' as const, fehler: 'allgemein' };
   // Zurück in den ersten Schritt mit Fehler (Zod) bzw. in den letzten (ALTCHA, Rate); neue ALTCHA-Aufgabe. Von einem früheren
   // Schritt führt „Weiter“ wieder aufs Angabenblatt.

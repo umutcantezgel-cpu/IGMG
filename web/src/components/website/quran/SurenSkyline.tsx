@@ -87,7 +87,7 @@ export async function SurenSkyline({ suren, sprache }: { suren: SureKurz[]; spra
               ))}
             </div>
           </fieldset>
-          <ul className="flex shrink-0 flex-wrap gap-x-7 gap-y-1 text-18 max-md:text-16 md:min-h-12 md:items-center">
+          <ul className="flex shrink-0 flex-wrap gap-x-7 gap-y-1 text-18 max-md:text-16 md:min-h-12 md:items-center gross:shrink">
             {(['mekki', 'medeni'] as const).map((ort) => (
               <li key={ort} className="inline-flex items-center gap-2.5 font-bold">
                 <span aria-hidden data-ort={ort} className="skyline-probe" />

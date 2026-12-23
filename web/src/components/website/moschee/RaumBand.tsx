@@ -14,9 +14,10 @@ const LAIBUNG = [
 
 /**
  * Der Gebetsraum als Fenster auf anderen Seiten (Startseite): Beim Rollen zieht das Bild vom Hof bis zur Empore vorbei
- * (`raum-fahrt`, nur CSS), die ganze Fläche führt zu `/moschee-entdecken`.
+ * (`raum-fahrt`, nur CSS), die ganze Fläche führt zu `/moschee-entdecken`. `besuch` stellt daneben den Weg in die echte
+ * Moschee; auf `/webseite-fuer-moscheen` geht es nicht um einen Besuch.
  */
-export async function RaumBand() {
+export async function RaumBand({ besuch = true }: { besuch?: boolean }) {
   const t = await getTranslations('raum');
   return (
     <section
@@ -51,13 +52,23 @@ export async function RaumBand() {
             {t('titel')}
           </h2>
           <p className="text-18 leading-snug text-pretty md:text-20">{t('band')}</p>
-          <Link
-            href="/moschee-entdecken"
-            className="mt-2 inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) after:absolute after:inset-0 hover:bg-gruen-800 hover:text-weiss"
-          >
-            {t('bandZiel')}
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
+            <Link
+              href="/moschee-entdecken"
+              className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) after:absolute after:inset-0 hover:bg-gruen-800 hover:text-weiss"
+            >
+              {t('bandZiel')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+            {besuch ? (
+              <Link
+                href={{ pathname: '/kontakt', hash: 'kontakt-besuch' }}
+                className="relative z-1 inline-flex min-h-12 items-center text-18 font-bold text-current underline decoration-current decoration-2 underline-offset-6 hover:text-current hover:decoration-4"
+              >
+                {t('bandBesuch')}
+              </Link>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

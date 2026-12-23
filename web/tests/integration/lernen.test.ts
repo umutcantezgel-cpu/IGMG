@@ -150,3 +150,45 @@ describe('Fortschritt und Hifz', () => {
     await expect(lernen.lernendenUebersicht(l.b, k)).rejects.toThrow();
   });
 });
+
+describe('Mehrere Kinder für eine Stunde abmelden (Welle 20, B3)', () => {
+  it('prüft jedes Kind einzeln: zwei Meldungen, das fremde Kind bleibt, doppelt gibt es nicht', async () => {
+    const [emre, yunus, fremd] = [await kind('Kind D'), await kind('Kind E'), await kind('Kind F')];
+    await db
+      .insert(schema.gruppenMitglied)
+      .values([emre, yunus, fremd].map((lernendeId) => ({ gruppeId: gruppeA, lernendeId, seit: tagPlus(heute, -30) })));
+    const mutter = await person('Mutter D');
+    await db.insert(schema.elternKind).values([emre, yunus].map((lernendeId) => ({ elternId: mutter, lernendeId })));
+    const samstag = tagPlus(heute, 3);
+    const [stunde, gestern, abgesagt] = await db
+      .insert(schema.unterrichtstermin)
+      .values([
+        { gruppeId: gruppeA, datum: samstag, beginn: '20:00', ende: '21:00' },
+        { gruppeId: gruppeA, datum: tagPlus(heute, -1), beginn: '20:00', ende: '21:00' },
+        { gruppeId: gruppeA, datum: samstag, beginn: '21:00', ende: '22:00', ausgefallen: true },
+      ])
+      .returning({ id: schema.unterrichtstermin.id });
+    const eltern = await ladeGruppenKontext(mutter);
+    const melde = (id: string, wen: string[], wer = eltern) => lernen.meldeStundeAb(id, wen, 'krank', wer);
+
+    // Vorbei, ausgefallen oder ohne Recht: niemand wird abgemeldet
+    expect(await melde(gestern.id, [emre])).toEqual({ gemeldet: [], nicht: [emre] });
+    expect(await melde(abgesagt.id, [emre])).toEqual({ gemeldet: [], nicht: [emre] });
+    expect(await melde(stunde.id, [emre], await ladeGruppenKontext(p.eltern))).toEqual({ gemeldet: [], nicht: [emre] });
+    expect(await melde(randomUUID(), [emre])).toEqual({ gemeldet: [], nicht: [emre] });
+
+    expect(await melde(stunde.id, [emre, yunus, fremd])).toEqual({ gemeldet: [emre, yunus], nicht: [fremd] });
+    await melde(stunde.id, [emre]);
+    const meldungen = await db.select().from(schema.fehlmeldung).where(eq(schema.fehlmeldung.datum, samstag));
+    expect(meldungen.map((m) => [m.lernendeId, m.grund, m.erstelltVon]).sort()).toEqual(
+      [emre, yunus].map((id) => [id, 'krank', mutter]).sort(),
+    );
+    // Die Lehrkraft sieht beide einzeln als entschuldigt
+    const liste = (await lernen.anwesenheitsListe(stunde.id, await ladeGruppenKontext(p.hoca)))!;
+    expect(liste.zeilen.filter((z) => z.status === 'entschuldigt').map((z) => z.name)).toEqual(['Kind D', 'Kind E']);
+
+    // Ist die Anwesenheit erfasst, meldet niemand mehr ab
+    await db.insert(schema.anwesenheit).values({ terminId: stunde.id, lernendeId: yunus, status: 'anwesend' });
+    expect(await melde(stunde.id, [yunus])).toEqual({ gemeldet: [], nicht: [yunus] });
+  });
+});

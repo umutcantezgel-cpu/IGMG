@@ -61,7 +61,9 @@ export function Kinderbuehne({
                 <span className="sr-only">{kennung}, </span>
                 {datum}
               </p>
-              <h1 className="mt-1 text-30 leading-ueberschrift font-bold text-balance hyphens-auto md:mt-2 md:text-display-1">{titel}</h1>
+              <h1 className="mt-1 text-30 leading-ueberschrift font-bold text-balance hyphens-auto max-[21rem]:text-24 md:mt-2 md:text-display-1">
+                {titel}
+              </h1>
             </div>
             <section aria-labelledby="gebet-titel" className="kleinfenster bogenform">
               <h2 id="gebet-titel" className="sr-only">

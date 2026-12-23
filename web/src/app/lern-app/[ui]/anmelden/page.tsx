@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { Abmeldeform } from '@/components/konto/Abmeldeform';
 import { AnmeldeFormulare } from '@/components/lernapp/anmelden/AnmeldeFormulare';
 import { LernMeldung } from '@/components/lernapp/anmelden/Felder';
 import { ZweiFaktorFormular } from '@/components/lernapp/anmelden/ZweiFaktorFormular';
@@ -14,7 +15,6 @@ import { oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
 import { ladeKonto } from '@/lib/rechte/gemeinde';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
-import { kontoAbmelden } from '@/server/actions/konto';
 
 export const instant = false;
 
@@ -55,7 +55,7 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
           >
             {t('anmelden.weiter')}
           </a>
-          <form action={kontoAbmelden}>
+          <Abmeldeform>
             <input type="hidden" name="weiter" value={weiter} />
             <button
               type="submit"
@@ -64,7 +64,7 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
               <LogOut aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
               {t('anmelden.abmelden')}
             </button>
-          </form>
+          </Abmeldeform>
         </div>
       </Rahmen>
     );

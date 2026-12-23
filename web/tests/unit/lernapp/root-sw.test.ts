@@ -14,8 +14,10 @@ type Hoerer = (e: Record<string, unknown>) => void;
 function ladeWorker(vorraete: string[]) {
   const hoerer = new Map<string, Hoerer>();
   const geloescht: string[] = [];
+  const gelegt: string[] = [];
   const self = {
     location: { origin: 'https://igmg.test' },
+    navigator: {},
     addEventListener: (art: string, f: Hoerer) => hoerer.set(art, f),
     skipWaiting: () => Promise.resolve(),
     clients: { claim: () => Promise.resolve(), matchAll: () => Promise.resolve([]) },
@@ -27,12 +29,17 @@ function ladeWorker(vorraete: string[]) {
       geloescht.push(name);
       return Promise.resolve(true);
     },
-    open: () => Promise.resolve({ addAll: () => Promise.resolve(), put: () => Promise.resolve(), match: () => Promise.resolve(undefined) }),
+    open: () =>
+      Promise.resolve({
+        addAll: () => Promise.resolve(),
+        put: (was: string | { url: string }) => Promise.resolve(void gelegt.push(typeof was === 'string' ? was : was.url)),
+        match: () => Promise.resolve(undefined),
+      }),
     match: () => Promise.resolve(undefined),
   };
   const holen = () => Promise.resolve(new Response('netz'));
   new Function('self', 'caches', 'fetch', 'URL', 'Response', QUELLE)(self, caches, holen, URL, Response);
-  return { hoerer, geloescht };
+  return { hoerer, geloescht, gelegt };
 }
 
 describe('Root-Service-Worker neben der Lern-App', () => {
@@ -64,6 +71,7 @@ describe('Root-Service-Worker neben der Lern-App', () => {
         respondWith: () => {
           beantwortet = true;
         },
+        waitUntil: () => undefined,
       });
       return beantwortet;
     };
@@ -72,5 +80,63 @@ describe('Root-Service-Worker neben der Lern-App', () => {
     expect(ereignis('/')).toBe(true);
     expect(ereignis('/gebetszeiten')).toBe(true);
     expect(ereignis('/lern-appx')).toBe(true);
+  });
+
+  it('Vorrat: die drei Seiten der Tasche in der Sprache des Besuchs, nie Verwaltung, Mein Bereich, Konto oder Formulare', async () => {
+    for (const [pfad, tasche] of [
+      ['/verwaltung', []],
+      ['/mein-bereich', ['/offline', '/gebetszeiten', '/tesbih', '/kalender']],
+      ['/anmelden', ['/offline', '/gebetszeiten', '/tesbih', '/kalender']],
+      ['/kontakt', ['/offline', '/gebetszeiten', '/tesbih', '/kalender']],
+      ['/tr/iletisim', ['/tr/offline', '/tr/namaz-vakitleri', '/tr/tesbih', '/tr/takvim']],
+      ['/en/contact', ['/en/offline', '/en/prayer-times', '/en/tesbih', '/en/calendar']],
+    ] as const) {
+      const { hoerer, gelegt } = ladeWorker([]);
+      let warten: Promise<unknown> = Promise.resolve();
+      hoerer.get('fetch')!({
+        request: { method: 'GET', url: `https://igmg.test${pfad}`, mode: 'navigate', headers: new Headers() },
+        respondWith: () => undefined,
+        waitUntil: (p: Promise<unknown>) => (warten = p),
+      });
+      await warten;
+      expect(gelegt.sort(), pfad).toEqual([...tasche].sort());
+    }
+  });
+
+  it('nach dem Einrichten liegt jede vorgehaltene Seite samt ihren Programmteilen da, auch die Gebetszeiten auf Deutsch', async () => {
+    const kiste = new Map<string, Map<string, Response>>();
+    const antwort = (pfad: string) =>
+      new Response(pfad.startsWith('/_next/') ? '' : `<script src="/_next/static/chunks/seite${pfad.replaceAll('/', '_')}.js"></script>`);
+    const vorrat = (name: string) => {
+      const m = kiste.get(name) ?? kiste.set(name, new Map()).get(name)!;
+      return {
+        addAll: (pfade: string[]) => Promise.resolve(pfade.forEach((p) => m.set(p, antwort(p)))),
+        put: (was: string, r: Response) => Promise.resolve(void m.set(was, r)),
+        match: (was: string) => Promise.resolve(m.get(was)?.clone()),
+      };
+    };
+    const hoerer = new Map<string, Hoerer>();
+    const self = {
+      location: { origin: 'https://igmg.test' },
+      navigator: {},
+      addEventListener: (art: string, f: Hoerer) => hoerer.set(art, f),
+      skipWaiting: () => Promise.resolve(),
+      clients: { matchAll: () => Promise.resolve([{ url: 'https://igmg.test/' }]) },
+    };
+    const caches = { open: (name: string) => Promise.resolve(vorrat(name)) };
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', QUELLE)(
+      self,
+      caches,
+      (p: string) => Promise.resolve(antwort(p)),
+      URL,
+      Response,
+    );
+    let warten: Promise<unknown> = Promise.resolve();
+    hoerer.get('install')!({ waitUntil: (p: Promise<unknown>) => (warten = p) });
+    await warten;
+    const seiten = [...kiste.get('igmg-v1-seiten')!.keys()];
+    expect(seiten).toEqual(expect.arrayContaining(['/offline', '/tr/offline', '/en/offline', '/gebetszeiten', '/tesbih', '/kalender']));
+    const teile = [...kiste.get('igmg-v1-dateien')!.keys()];
+    expect(teile.sort()).toEqual(seiten.map((p) => `/_next/static/chunks/seite${p.replaceAll('/', '_')}.js`).sort());
   });
 });

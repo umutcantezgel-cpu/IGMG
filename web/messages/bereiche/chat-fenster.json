@@ -86,6 +86,11 @@
           "zuLang": "Die Nachricht ist zu lang (höchstens 500 Zeichen).",
           "rate": "Bitte warten Sie einen Moment, bevor Sie wieder schreiben."
         }
+      },
+      "vorschreiben": {
+        "sendenAb": "Senden geht ab {von} Uhr",
+        "bleibt": "Sie können schon vorschreiben. Der Text bleibt höchstens zwei Tage auf diesem Gerät; gesendet wird er erst, wenn Sie tippen.",
+        "bereit": "Vorgeschrieben auf diesem Gerät. Jetzt können Sie den Text senden."
       }
     },
     "gruppenSeite": {
@@ -213,6 +218,11 @@
           "zuLang": "Mesaj çok uzun (en fazla 500 karakter).",
           "rate": "Lütfen tekrar yazmadan önce biraz bekleyin."
         }
+      },
+      "vorschreiben": {
+        "sendenAb": "En erken gönderim: {von}",
+        "bleibt": "Mesajınızı şimdiden yazabilirsiniz. Metin en fazla iki gün bu cihazda kalır; siz dokunmadan gönderilmez.",
+        "bereit": "Bu cihazda önceden yazdınız. Artık gönderebilirsiniz."
       }
     },
     "gruppenSeite": {
@@ -340,6 +350,11 @@
           "zuLang": "The message is too long (500 characters at most).",
           "rate": "Please wait a moment before writing again."
         }
+      },
+      "vorschreiben": {
+        "sendenAb": "You can send from {von}",
+        "bleibt": "You can already write your message. It stays on this device for two days at most and is only sent when you tap.",
+        "bereit": "Written earlier on this device. You can send it now."
       }
     },
     "gruppenSeite": {

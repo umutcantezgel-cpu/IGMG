@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOFORT_MAX, sofortEintrag, sofortTreffer, type SofortEintrag } from '@/lib/suche/sofort';
+import { ohneFuellwoerter, SOFORT_MAX, sofortEintrag, sofortTreffer, type SofortEintrag } from '@/lib/suche/sofort';
 
 const seite = (titel: string, text = '', stichworte = '') =>
   sofortEintrag({ art: 'seite', titel, text, href: `/${titel.toLowerCase()}`, stichworte });
@@ -45,6 +45,23 @@ describe('Sofortsuche: Vorschläge beim Tippen', () => {
   it('mehrere Wörter in beliebiger Reihenfolge, ein fremdes Wort ergibt nichts', () => {
     expect(titel('zeiten gebets')).toEqual(['Gebetszeiten']);
     expect(titel('gebet flugzeug')).toEqual([]);
+  });
+
+  it('Füllwörter zählen nicht mit, solange etwas anderes dasteht', () => {
+    for (const q of ['yasin suresi', 'Yâsîn Suresi', 'Sure Yasin', 'yasin suresi oku', 'surah yaseen', 'wo ist yasin?', 'Sure 36'])
+      expect(titel(q)[0], q).toBe('Yasin');
+    expect(titel('wann ist Freitagsgebet')).toEqual(['Gebetszeiten']);
+    expect(titel('namaz ne zaman?')).toEqual(['Gebetszeiten']);
+    expect(ohneFuellwoerter('Sure')).toBeNull();
+    expect(ohneFuellwoerter('wann ist')).toBeNull();
+    expect(ohneFuellwoerter('yasin')).toBeNull();
+    // „Sure“ allein findet, was es vorher fand
+    expect(titel('Sure')).toEqual(['Al-Faatiha', 'Âl-i İmrân', 'Yasin']);
+  });
+
+  it('beim Tippen des Füllworts bleibt der Treffer stehen', () => {
+    for (const q of ['yasin s', 'yasin su', 'yasin sures', 'namaz ne z']) expect(titel(q), q).toHaveLength(1);
+    expect(titel('yasin flug')).toEqual([]);
   });
 
   it('unter zwei Zeichen nichts, sonst höchstens sechs', () => {

@@ -7,8 +7,6 @@ export type WissenTexte = {
   suchLabel: string;
   suchPlatzhalter: string;
   themenTitel: string;
-  gefiltertNach: string;
-  filterEntfernen: string;
   reiterGruppe: string;
   reiterArtikel: string;
   reiterVideos: string;
@@ -33,17 +31,15 @@ export type WissenTexte = {
 };
 
 /**
- * Thema in Filter und Themenleiste. `marke`: Text der Marke „Entwurf“, wenn das Thema noch nicht religiös geprüft ist
+ * Thema an den Nischenwänden und in der Artikelliste. `marke`: Text der Marke „Entwurf“, wenn das Thema noch nicht religiös geprüft ist
  * (nur mit dem Schalter `website_wissen_vorschau` sichtbar, ADR 0047).
  */
 export type ThemaAnzeige = {
   schluessel: string;
   label: Anzeige;
   marke?: string;
-  /** Fertige Adresse der Themenseite */
+  /** Fertige Adresse der Themenseite; ohne sie bleibt eine Artikelzeile ohne Text ohne Weg (auf der Themenseite selbst) */
   href?: string;
-  /** Die Nische des Themas, fertig vom Server (`ThemaFliese`) */
-  fliese?: ReactNode;
 };
 
 export type ArtikelAnzeige = {

@@ -86,6 +86,7 @@ export async function Struktur({ inhalt, sprache }: { inhalt: IgmgInhalt; sprach
               return (
                 <li
                   key={verein.name}
+                  id={`struktur-${verein.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}`}
                   className={cn(
                     'group relative grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-0.5 border-t-2 border-tinte py-4 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8',
                     href && 'transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand',

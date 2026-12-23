@@ -33,7 +33,8 @@ export function LeisteKompakt({
   );
   const heute = tage[index];
   const morgen = tage[index + 1] ?? null;
-  if (!heute) return null;
+  // Eine sehr alte Fassung aus dem Vorrat kennt heute nicht mehr: Dann steht keine Zeit da statt einer falschen
+  if (!heute || (jetzt && heute.datum !== datum)) return null;
 
   const naechstes = jetzt
     ? naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true)

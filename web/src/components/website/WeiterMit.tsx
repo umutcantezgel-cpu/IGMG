@@ -11,7 +11,7 @@ import { Gitter } from './ornament/Gitter';
 import { Titeltext } from './Titeltext';
 import { Einband } from './weiter/Einband';
 import { Zieltuer } from './weiter/Zieltuer';
-import { OHNE_ZEICHNUNG, TUERZIELE } from './weiter/ziele';
+import { OHNE_ZEICHNUNG, TUERZIELE, type Tuerziel } from './weiter/ziele';
 
 const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
   moschee: { flaeche: 'bg-gruen-950', ton: 'gruen' },
@@ -19,6 +19,9 @@ const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
   bildung: { flaeche: 'bg-salbei', ton: 'salbei' },
   organisationen: { flaeche: 'bg-gruen-800', ton: 'koralle' },
 };
+/** Eigenes Ziel einer Seite statt der nächsten im Menü, z. B. das nächste Thema (`wissen/ThemaWeiter`) */
+export type WeiterZiel = { label: string; lang?: string; beschreibung: string; href: string; rel?: 'next'; einband: Tuerziel };
+
 /** Seiten mit Formular oder Vorgang: dort lenkt nichts vom Abschluss ab */
 const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
 
@@ -29,8 +32,19 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
  * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
  * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Die Islam-Seiten enden stattdessen mit einem Buch, dessen Klappe sich öffnet
  * (`weiter/Einband`, `klappe.css`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * Mit `ziel` bestimmt die Seite selbst, wohin es geht.
  */
-export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich; seite: string; sprache: Locale }) {
+export async function WeiterMit({
+  bereich,
+  seite,
+  sprache,
+  ziel: eigenes,
+}: {
+  bereich: Bereich;
+  seite: string;
+  sprache: Locale;
+  ziel?: WeiterZiel;
+}) {
   const glasur = GLASUR[bereich];
   if (!glasur || OHNE.has(seite)) return null;
   const [tk, t, hatim, newsletter] = await Promise.all([
@@ -44,8 +58,9 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
   )?.punkte;
   const hier = punkte?.findIndex((p) => p.schluessel === seite) ?? -1;
   if (!punkte || hier < 0) return null;
-  const ziel = punkte[(hier + 1) % punkte.length];
-  const tuer = TUERZIELE[ziel.schluessel] ?? OHNE_ZEICHNUNG;
+  const naechste = punkte[(hier + 1) % punkte.length];
+  const ziel: WeiterZiel = eigenes ?? { ...naechste, einband: TUERZIELE[naechste.schluessel] ?? OHNE_ZEICHNUNG };
+  const tuer = ziel.einband;
   // Die Islam-Seiten enden mit einem Buch statt einer Tür: Der Weg führt dann nicht durch den Bogen, es gilt der normale Seitenwechsel
   const buch = bereich === 'islam';
   return (
@@ -68,9 +83,17 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
           )}
         >
           <p className="text-20 font-bold">{t('titel')}</p>
-          <p className="font-display text-display-1 font-bold tracking-titel text-balance">
+          {/* Lange Themennamen eine Stufe kleiner, sonst brechen sie in vier Zeilen */}
+          <p
+            className={cn(
+              'font-display font-bold tracking-titel text-balance',
+              ziel.label.length > 24 ? 'text-display-2' : 'text-display-1',
+            )}
+          >
             <NextLink
               href={ziel.href}
+              rel={ziel.rel}
+              lang={ziel.lang}
               data-tor={buch ? undefined : '[data-kopfbogen]'}
               className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss"
             >
@@ -97,7 +120,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
           <div aria-hidden className="ziel-wand pointer-events-none relative max-md:h-80 max-md:overflow-clip">
             {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
             <Fliese
-              kennung={ziel.schluessel}
+              kennung={naechste.schluessel}
               ton={tuer.wand ?? glasur.ton}
               className="absolute inset-0 size-full max-md:-inset-y-1/5 max-md:h-7/5 md:w-[calc(100%+max(0px,(100vw-var(--container-inhalt))/2))]"
             />

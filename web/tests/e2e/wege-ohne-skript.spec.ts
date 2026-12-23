@@ -1,0 +1,26 @@
+import { expect, test } from '@playwright/test';
+import korankurse from '../../messages/bereiche/korankurse.json';
+
+/**
+ * Wege ohne JavaScript (Welle 20): Von der Übersicht „Islamisches Wissen“ ist es ein Klick zum Thema, und das Thema steht da
+ * (nicht als `<div hidden>`, das erst ein Skript aufdeckt); von jeder Klassentür der Korankurse geht es zur Voranmeldung.
+ */
+test.use({ javaScriptEnabled: false });
+
+test('Islamisches Wissen: Nische, Themenseite und Themenbuch führen weiter', async ({ page }) => {
+  await page.goto('/islamisches-wissen');
+  await page.locator('.themenwand-regal a[href$="/mosque"]').click();
+  await expect(page).toHaveURL(/\/islamisches-wissen\/mosque$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.locator('.themenbuch').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/moschee-entdecken$/);
+});
+
+test('Korankurse: alle drei Klassentüren stehen offen, jeder Verweis ist zu greifen', async ({ page }) => {
+  await page.goto('/bildung/korankurse');
+  const wege = page.locator('.klassentuer').getByRole('link');
+  await expect(page.getByRole('heading', { name: korankurse.de.korankurse.alter.frage })).toBeVisible();
+  await expect(wege).toHaveCount(3);
+  // `trial` prüft wie ein Klick, ob etwas darüberliegt, und bleibt auf der Seite
+  for (const weg of await wege.all()) await weg.click({ trial: true });
+});

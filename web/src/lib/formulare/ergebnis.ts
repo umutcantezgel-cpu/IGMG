@@ -22,6 +22,8 @@ export type FormularAntwort = {
   fehler?: string;
   feldFehler?: Record<string, string>;
   ansicht: ReactNode;
+  /** Die Erfolgsansicht hat selbst einen Absende-Knopf („Geschwisterkind anmelden“) und steht deshalb im Formular */
+  geschwister?: boolean;
 };
 
 /** Namen der Schutzfelder – im Formular gesetzt, in der Action geprüft. */

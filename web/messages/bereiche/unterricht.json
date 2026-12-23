@@ -77,7 +77,9 @@
         "lernappText": "Einheiten zuweisen, Gruppenziel, Stand der Woche.",
         "laeuft": "Läuft gerade",
         "abgemeldet": "Abgemeldet: {namen}",
-        "schliessen": "Schließen"
+        "schliessen": "Schließen",
+        "aufgabe": "Aufgabe geben",
+        "aufgabeAria": "Aufgabe geben bis {datum}"
       },
       "anwesenheit": {
         "titel": "Anwesenheit",
@@ -234,19 +236,31 @@
           "kommentarKind": "Kommentare an Kinder sind noch nicht möglich. Bitte geben Sie die Rückmeldung mit Prüfliste und Einstufung zurück."
         },
         "zuweisen": {
-          "titel": "Zuweisen",
-          "text": "Wählen Sie eine Einheit aus einem Sprachkurs. Danach weisen Sie die ganze Einheit oder eine einzelne Lektion zu.",
-          "einheit": "Einheit",
-          "einheitWahl": "Bitte wählen",
-          "einheitText": "{stufe} · {thema}",
-          "waehlen": "Lektionen zeigen",
+          "titel": "Aufgabe geben",
+          "text": "Erst das Buch, dann die Einheit.",
           "lektionWahl": "Was soll die Gruppe lernen?",
           "ganze": "Ganze Einheit",
           "lektion": "Lektion {nr}",
           "faellig": "Fällig bis (freiwillig)",
-          "knopf": "Zuweisen",
+          "knopf": "Aufgabe geben",
           "keineEinheiten": "Noch gibt es keine veröffentlichten Einheiten.",
-          "gewaehlt": "Gewählt: {kurs}, {thema}"
+          "einheitNr": "Einheit {nr}",
+          "einheiten": "{anzahl, plural, one {# Einheit} other {# Einheiten}}",
+          "lektionen": "{anzahl, plural, one {# Lektion} other {# Lektionen}}",
+          "zuletzt": "Zuletzt aufgegeben",
+          "andere": "Andere Einheit",
+          "unterricht": "Nächster Unterricht: {datum}",
+          "ansehen": "Ansehen",
+          "ansehenAria": "Lektion {nr} ansehen",
+          "inhalt": "Wörter und Sätze",
+          "quellen": "Quellen und Lizenzen",
+          "schliessen": "Schließen",
+          "art": {
+            "schrift": "Schrift",
+            "geschichte": "Geschichte",
+            "wiederholung": "Wiederholung",
+            "pruefstein": "Prüfstein"
+          }
         },
         "kurs": {
           "tr-aus-de": "Türkisch (für Deutschsprachige)",
@@ -426,7 +440,9 @@
         "lernappText": "Ünite ver, grup hedefi, haftanın durumu.",
         "laeuft": "Şu an sürüyor",
         "abgemeldet": "Gelemeyeceği bildirildi: {namen}",
-        "schliessen": "Kapat"
+        "schliessen": "Kapat",
+        "aufgabe": "Görev ver",
+        "aufgabeAria": "{datum} gününe kadar görev ver"
       },
       "anwesenheit": {
         "titel": "Yoklama",
@@ -584,18 +600,30 @@
         },
         "zuweisen": {
           "titel": "Görev ver",
-          "text": "Bir dil kursundan bir ünite seçin. Ardından ünitenin tamamını veya tek bir dersi görev olarak verin.",
-          "einheit": "Ünite",
-          "einheitWahl": "Lütfen seçin",
-          "einheitText": "{stufe} · {thema}",
-          "waehlen": "Dersleri göster",
+          "text": "Önce kitabı, sonra üniteyi seçin.",
           "lektionWahl": "Grup neyi öğrensin?",
           "ganze": "Ünitenin tamamı",
           "lektion": "Ders {nr}",
           "faellig": "Son tarih (isteğe bağlı)",
           "knopf": "Görev ver",
           "keineEinheiten": "Henüz yayımlanmış ünite yok.",
-          "gewaehlt": "Seçilen: {kurs}, {thema}"
+          "einheitNr": "Ünite {nr}",
+          "einheiten": "{anzahl} ünite",
+          "lektionen": "{anzahl} ders",
+          "zuletzt": "Son verilen",
+          "andere": "Başka ünite",
+          "unterricht": "Sonraki ders günü: {datum}",
+          "ansehen": "Göz at",
+          "ansehenAria": "Ders {nr}: göz at",
+          "inhalt": "Kelimeler ve cümleler",
+          "quellen": "Kaynaklar ve lisanslar",
+          "schliessen": "Kapat",
+          "art": {
+            "schrift": "Yazı",
+            "geschichte": "Hikâye",
+            "wiederholung": "Tekrar",
+            "pruefstein": "Sınama"
+          }
         },
         "kurs": {
           "tr-aus-de": "Türkçe (Almanca konuşanlar için)",
@@ -775,7 +803,9 @@
         "lernappText": "Assign units, group goal, this week’s progress.",
         "laeuft": "In progress",
         "abgemeldet": "Excused: {namen}",
-        "schliessen": "Close"
+        "schliessen": "Close",
+        "aufgabe": "Set a task",
+        "aufgabeAria": "Set a task due by {datum}"
       },
       "anwesenheit": {
         "titel": "Attendance",
@@ -932,19 +962,31 @@
           "kommentarKind": "Comments to children are not possible yet. Please return the feedback with the checklist and overall assessment."
         },
         "zuweisen": {
-          "titel": "Assign",
-          "text": "Choose a unit from a language course. Then assign the whole unit or a single lesson.",
-          "einheit": "Unit",
-          "einheitWahl": "Please choose",
-          "einheitText": "{stufe} · {thema}",
-          "waehlen": "Show lessons",
+          "titel": "Set a task",
+          "text": "Choose the book first, then the unit.",
           "lektionWahl": "What should the group learn?",
           "ganze": "Whole unit",
           "lektion": "Lesson {nr}",
           "faellig": "Due by (optional)",
-          "knopf": "Assign",
+          "knopf": "Set this task",
           "keineEinheiten": "There are no published units yet.",
-          "gewaehlt": "Chosen: {kurs}, {thema}"
+          "einheitNr": "Unit {nr}",
+          "einheiten": "{anzahl, plural, one {# unit} other {# units}}",
+          "lektionen": "{anzahl, plural, one {# lesson} other {# lessons}}",
+          "zuletzt": "Set most recently",
+          "andere": "Another unit",
+          "unterricht": "Next lesson day: {datum}",
+          "ansehen": "View",
+          "ansehenAria": "View lesson {nr}",
+          "inhalt": "Words and sentences",
+          "quellen": "Sources and licences",
+          "schliessen": "Close",
+          "art": {
+            "schrift": "Script",
+            "geschichte": "Story",
+            "wiederholung": "Review",
+            "pruefstein": "Milestone"
+          }
         },
         "kurs": {
           "tr-aus-de": "Turkish (for German speakers)",

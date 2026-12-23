@@ -2,6 +2,7 @@ import { createNavigation } from 'next-intl/navigation';
 import { describe, expect, it } from 'vitest';
 import { pfadFuer } from '@/i18n/navigation';
 import { ORGANISATIONEN, routing, type Pfad } from '@/i18n/routing';
+import { baueMenues } from '@/components/website/navigation';
 
 /** Eigene Pfadberechnung (K-12) muss exakt next-intls getPathname entsprechen – für alle Pfade × Sprachen. */
 const referenz = createNavigation(routing).getPathname;
@@ -34,5 +35,19 @@ describe('pfadFuer = getPathname (next-intl)', () => {
     expect(pfadFuer({ pathname: '/veranstaltungen', query: { kategorie: 'bildung' } }, 'de')).toBe('/veranstaltungen?kategorie=bildung');
     expect(pfadFuer('/', 'de')).toBe('/');
     expect(pfadFuer('/', 'en')).toBe('/en');
+  });
+});
+
+describe('Menü: der gezeichnete Raum gehört zur Moschee', () => {
+  const menues = baueMenues(
+    (k) => k,
+    (ziel) => JSON.stringify(ziel),
+  );
+  const punkte = (bereich: string) => menues.find((m) => m.schluessel === bereich)?.punkte.map((p) => p.schluessel) ?? [];
+
+  it('„Moschee entdecken“ steht im Bereich Moschee direkt vor „Kontakt“ („Weiter mit“ führt vom Bild zum Besuch)', () => {
+    const moschee = punkte('moschee');
+    expect(moschee[moschee.indexOf('moschee-entdecken') + 1]).toBe('kontakt');
+    expect(punkte('bildung')).not.toContain('moschee-entdecken');
   });
 });

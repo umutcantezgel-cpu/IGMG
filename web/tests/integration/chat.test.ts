@@ -347,3 +347,51 @@ describe('Löschfristen (S-12)', () => {
     expect((await dienst.chatLoeschlauf()).nachrichten).toBe(vorher - 1);
   });
 });
+
+describe('Umschlag des Elternkanals (Welle 20, B1; ADR 0034)', () => {
+  it('nennt nur die Uhrzeit der letzten fremden Nachricht, nie Text oder Namen, und nur wer lesen darf', async () => {
+    const [g] = await db
+      .insert(schema.gruppe)
+      .values({ name: { de: 'Gruppe Post' }, chatModus: 'offen', chatVon: '00:00', chatBis: '23:59' })
+      .returning({ id: schema.gruppe.id });
+    const [hoca, zweite, vater] = [
+      await person('Hoca Post', 'lehrkraft'),
+      await person('Aufsicht Post', 'lehrkraft'),
+      await person('Vater Post', 'eltern'),
+    ];
+    await db.insert(schema.gruppenLeitung).values([
+      { gruppeId: g.id, benutzerId: hoca, rolle: 'lehrkraft' },
+      { gruppeId: g.id, benutzerId: zweite, rolle: 'aufsicht' },
+    ]);
+    const kindId = await lernende(null, '2033-03-01');
+    await db.insert(schema.gruppenMitglied).values({ gruppeId: g.id, lernendeId: kindId });
+    await db.insert(schema.elternKind).values({ elternId: vater, lernendeId: kindId });
+    for (const id of [hoca, vater]) await dienst.bestaetigeRegeln(id);
+    const post = async (id = vater) => dienst.elternpost(await k(id));
+
+    // Noch kein Kanal: Es gibt ihn, aber keine Post
+    expect(await post()).toEqual([{ gruppeId: g.id, gruppe: { de: 'Gruppe Post' }, letzte: null }]);
+    const { eltern } = await dienst.kanaeleDerGruppe(g.id);
+    const kanalLage = async () => (await dienst.ladeKanal(eltern))!;
+    // Eigenes zählt nicht
+    expect((await dienst.sendeNachricht(await kanalLage(), await k(vater), 'Eigene Frage')).ok).toBe(true);
+    expect((await post())[0].letzte).toBeNull();
+
+    expect((await dienst.sendeNachricht(await kanalLage(), await k(hoca), 'Geheimer Inhalt')).ok).toBe(true);
+    const antwort = await post();
+    expect(Object.keys(antwort[0]).sort()).toEqual(['gruppe', 'gruppeId', 'letzte']);
+    expect(Math.abs(Date.now() - antwort[0].letzte!)).toBeLessThan(60_000);
+    expect(JSON.stringify(antwort)).not.toMatch(/Geheim|Hoca|Frage|Vater/);
+
+    // Andere Eltern, Lehrkräfte und Kinder bekommen nichts von dieser Gruppe
+    for (const id of [ids.fremd, hoca, ids.kind]) expect((await post(id)).filter((x) => x.gruppeId === g.id)).toEqual([]);
+    // Entfernte Nachrichten zählen nicht; ist der Chat aus, gibt es keinen Umschlag
+    await db.update(schema.chatNachricht).set({ entferntAm: new Date() }).where(eq(schema.chatNachricht.absenderId, hoca));
+    expect((await post())[0].letzte).toBeNull();
+    await db.update(schema.gruppe).set({ chatModus: 'aus' }).where(eq(schema.gruppe.id, g.id));
+    expect(await post()).toEqual([]);
+    // Kennung im Gerät: je Konto eine andere, ohne Rückschluss auf Konto oder Gruppe
+    expect(dienst.geraeteKennung(vater, g.id)).toMatch(/^[0-9a-f]{16}$/);
+    expect(dienst.geraeteKennung(vater, g.id)).not.toBe(dienst.geraeteKennung(hoca, g.id));
+  });
+});

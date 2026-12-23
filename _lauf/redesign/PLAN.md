@@ -98,3 +98,6 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Welle 19 fertig: vierzehn Muster aus Katalog 3 umgedeutet und gebaut (ADR 0055, „Die Website antwortet“), von drei Lesern
   gegengelesen: 24 Funde, 23 davon behoben, darunter drei ernste (IBAN blieb nach dem Zurückgehen offen, Telefonnummern aus
   eingefügten Nachrichten, hängengebliebene Wiederholung). Volle Unit-Suite: 4.937 grün.
+- 23.12.2026: Vierte Jury: vier Menschen gehen ihre Wege (32 Funde). Daraus Welle 20: sechs Blöcke parallel, dazu von der Leitung Schuljahresband,
+  Termin am Telefon, Mauerkopf, Poststelle, Aushang, Leseband, Karteikasten, „Ganzer Schirm“, Webstuhl auf `/mitglied-werden`, „Stimmt alles so?“,
+  Modellwerkstatt auf `/webseite-fuer-moscheen` und das Werkstück der Organisationen vom ersten Satz an (ADR 0055, „Vier Menschen gehen ihre Wege“).

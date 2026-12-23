@@ -123,7 +123,7 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   const blatt = form.getByRole('region', { name: v.blatt.titel });
   await expect(blatt).toContainText('Testkind Zwei');
   if (beitrag) await expect(blatt).not.toContainText('1203');
-  await blatt.getByRole('button', { name: `${v.blatt.aendern}: ${v.schritt.adresse}` }).click();
+  await blatt.getByRole('button', { name: new RegExp(`^${v.blatt.aendern}\\s*: ${v.schritt.adresse}$`) }).click();
   await expect(zeile(2, v.schritt.adresse)).toBeFocused();
   await form.getByLabel(new RegExp(`^${v.feld.strasse}`)).fill('Teststraße 27');
   await form.getByRole('button', { name: fw.wizard.zumBlatt }).click();
@@ -141,5 +141,46 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   await expect(erfolg.getByRole('link', { name: v.erfolg.korankurse })).toHaveAttribute('href', '/bildung/korankurse');
   await mailAn(eltern, /^Ihre Voranmeldung an die IGMG Wetzlar$/);
   await mailAn(verwaltung, /^Neuer Eingang: Voranmeldung$/);
+
+  // Geschwisterkind (Welle 20): Adresse, Eltern und Konto sind da, das Kind ist leer; das Siegel folgt dem Geburtsdatum
+  await erfolg.getByRole('button', { name: v.geschwisterkind.anmelden }).click();
+  await expect(zeile(1, v.schritt.kind)).toBeFocused();
+  await expect(form.getByLabel(new RegExp(`^${v.feld.vorname}`))).toHaveValue('');
+  await form.getByLabel(new RegExp(`^${v.feld.vorname}`)).fill('Testkind');
+  await form.getByLabel(new RegExp(`^${v.feld.nachname}`)).fill('Drei');
+  const geburt = form.getByLabel(new RegExp(`^${v.feld.geburtsdatum}`));
+  await geburt.fill(`${new Date().getFullYear() - 12}-01-01`);
+  await expect(form.getByRole('radio', { name: /passt zu 1[12] Jahren/ })).toHaveValue('grundkurs');
+  await geburt.fill('');
+  await expect(form.getByRole('radio', { name: /passt zu/ })).toHaveCount(0);
+  await geburt.fill('2018-05-04');
+  await form.getByRole('radio', { name: v.feld.maennlich }).check();
+  await form.getByRole('radio', { name: new RegExp(`^${klasse.replace(/[()]/g, '.')}`) }).check();
+  await form.getByRole('button', { name: fw.wizard.weiter }).click();
+  if (beitrag) {
+    await expect(zeile(4, v.schritt.gesundheit)).toBeFocused();
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+  }
+  await expect(zeile(anzahl, v.schritt.einwilligungen)).toBeFocused();
+  await expect(blatt).toContainText('Teststraße 27');
+  await expect(form.getByRole('checkbox', { checked: true }).and(form.locator('[name^="einwilligung"]'))).toHaveCount(0);
+
+  // Dankesseite verlassen und zurück: Es liegt das leere Formular da, nicht Adresse, Eltern und Konto der Familie
+  await form.getByLabel(new RegExp(`^${v.feld.ausgefuelltVon}`)).fill('Testperson Sechs');
+  await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.kontakt}`) }).check();
+  await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.datenschutz.slice(0, 30)}`) }).check();
+  // Der Schritt „Beitrag“ entfällt beim Geschwisterkind, sein Mandat wird deshalb hier neu erteilt
+  if (beitrag)
+    for (const text of [v.einwilligung.anmeldung, v.einwilligung.sepa])
+      await form.getByRole('checkbox', { name: new RegExp(`^${text.slice(0, 30)}`) }).check();
+  await expect(form.locator('input[name="altcha"]')).not.toHaveValue('', { timeout: ALTCHA_MS });
+  await form.getByRole('button', { name: v.absenden }).click();
+  await expect(erfolg).toBeFocused();
+  await erfolg.getByRole('link', { name: v.erfolg.korankurse }).click();
+  await expect(page).toHaveURL(/\/bildung\/korankurse$/);
+  await page.goBack();
+  await expect(zeile(1, v.schritt.kind)).toBeVisible();
+  await expect(erfolg).toHaveCount(0);
+  await expect(form.locator('[name="strasse"]')).toHaveValue('');
   expect(konsole).toEqual([]);
 });

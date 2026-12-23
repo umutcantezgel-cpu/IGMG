@@ -13,15 +13,24 @@ import { MeinOrt, type MeinOrtTexte } from '@/components/website/gebetszeiten/Me
 import { MoscheeOffen } from '@/components/website/gebetszeiten/MoscheeOffen';
 import { MonatsTabelle } from '@/components/website/gebetszeiten/MonatsTabelle';
 import { QiblaPanel } from '@/components/website/gebetszeiten/QiblaPanel';
-import { datumMitJahr, folgemonat, METHODEN_ANZEIGE, monatsname } from '@/components/website/gebetszeiten/zeiten';
+import { folgemonat, METHODEN_ANZEIGE, monatsname, tagesname } from '@/components/website/gebetszeiten/zeiten';
 import { PushStart } from '@/components/website/push/PushStart';
 import type { PushTexte } from '@/components/website/push/PushEinstellungen';
 import { JsonLd } from '@/components/website/JsonLd';
+import { sprachHinweis } from '@/components/website/dachverband/DachverbandKarte';
+import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
+import { AufsTelefon } from '@/components/website/leiste/AufsTelefon';
+import { Ding } from '@/components/website/ornament/Dinge';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Bord } from '@/components/website/weiter/Bord';
+import { datumAnzeige, linkFuer, neuesteHutba, tagPlus } from '@/lib/dachverband/auswahl';
+import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { funktionAn } from '@/lib/funktionen';
+import { freitagsangabe } from '@/lib/gebetszeiten/freitag';
+import { waehle } from '@/lib/i18n/inhalt';
+import { angabe } from '@/lib/inhalt/platzhalter';
 import { vapidAusUmgebung } from '@/lib/push/vapid';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -32,6 +41,7 @@ import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeEinstellung } from '@/server/queries/einstellungen';
 import { tageszeilen } from '@/lib/gebetszeiten/hijri';
 import { ladeGebetszeitenFenster, ladeGebetszeitenMonat } from '@/server/queries/gebetszeiten';
+import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 
 export const ensureStatic = 'navigation';
 
@@ -57,6 +67,7 @@ export default async function GebetszeitenSeitePage() {
   const to = await getTranslations('meinOrt');
   const tp = await getTranslations('push');
   const ta = await getTranslations('anzeige');
+  const td = await getTranslations('dachverband');
   // Push nur mit Schalter und VAPID-Schlüssel (zur Bauzeit; die Seite ist statisch, ADR 0034/0035)
   const vapid = vapidAusUmgebung();
   const pushAn = vapid !== null && (await funktionAn('push')) && (await funktionAn('push_gebet'));
@@ -67,7 +78,13 @@ export default async function GebetszeitenSeitePage() {
   ]);
   const ort = { de: tDe('ort'), tr: tTr('ort'), en: tEn('ort') };
 
-  const [fenster, einst, heute] = await Promise.all([ladeGebetszeitenFenster(), ladeEinstellung('gebetszeiten'), heuteBerlin()]);
+  const [fenster, einst, heute, kontakt, dachverband] = await Promise.all([
+    ladeGebetszeitenFenster(),
+    ladeEinstellung('gebetszeiten'),
+    heuteBerlin(),
+    ladeSeiteninhalt('kontakt'),
+    ladeSeiteninhalt('dachverband'),
+  ]);
   const aktuellerMonat = heute.datum.slice(0, 7);
   const monate = await Promise.all([aktuellerMonat, folgemonat(aktuellerMonat)].map((m) => ladeGebetszeitenMonat(m)));
 
@@ -77,7 +94,14 @@ export default async function GebetszeitenSeitePage() {
   // Näherung „IGMG (angenähert)“ als Rückfall (ADR 0048), sonst die eingestellte Methode
   const methode = einst.rueckfall === 'naeherung' ? 'igmg' : (METHODEN_ANZEIGE[einst.methode] ?? null);
   const hinweisHeute = fenster.quelle === 'berechnet' && !fenster.bestaetigt;
-  const datumText = datumMitJahr(heute.datum, sprache);
+  // Freitag: die Zeile der Öffnungszeiten, die nur für den Freitag gepflegt ist (sonst keine), und die Predigt der letzten sieben
+  // Tage mit ihrem Datum. Ist keine so neue eingetragen, führt der Weg zu allen Predigten der IGMG.
+  const freitag = freitagsangabe(kontakt.oeffnungszeiten);
+  const freitagName = freitag ? angabe(waehle(freitag.tage, sprache).text) : null;
+  const neueste = neuesteHutba(dachverband.eintraege, heute.datum);
+  const hutba = neueste && tagPlus(neueste.datum, 7) >= heute.datum ? neueste : null;
+  const predigt = hutba ? linkFuer(hutba, sprache) : netzwerkZiel('freitagspredigt', sprache);
+  const predigtSprache = sprachHinweis({ aufDeutsch: td('aufDeutsch'), aufTuerkisch: td('aufTuerkisch') }, predigt.zielSprache, sprache);
   // Stand der IGMG-Zeiten in beiden Monaten (jüngster), für die Quellenzeile unter den Tabellen
   const monatsStand = monate.reduce<string | null>((s, m) => (m.stand && (!s || m.stand > s) ? m.stand : s), null);
   // FAQPage aus denselben Fragen wie die sichtbare Liste unten (Marktstart P7/P8); Texte stehen schon in der Seitensprache
@@ -270,12 +294,9 @@ export default async function GebetszeitenSeitePage() {
         titel={<h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>}
         kopfzeile={
           <>
-            <p className="flex flex-col text-18 leading-snug md:text-20">
-              <span className="font-bold">{datumText}</span>
-              <span className="text-licht-text-2">
-                <span className="sr-only">{t('standort')}: </span>
-                {tl('ort')}
-              </span>
+            <p className="text-18 leading-snug text-licht-text-2 md:text-20">
+              <span className="sr-only">{t('standort')}: </span>
+              {tl('ort')}
             </p>
             {/* Kein Vorabruf: Die Anzeige ist für den Moschee-Bildschirm, ihr Code (≈ 16 kB) wäre sonst Ballast (K-12) */}
             <Link
@@ -291,6 +312,25 @@ export default async function GebetszeitenSeitePage() {
         }
         texte={{
           naechstesMorgen: t.raw('naechstesMorgen'),
+          naechstesHeute: t.raw('naechstesHeute'),
+          tageswahl: {
+            aria: t('tageswahl.aria'),
+            morgen: t('tageswahl.morgen'),
+            liste: t('tageswahl.liste'),
+            tage: Object.fromEntries(fenster.tage.map((d) => [d.datum, tagesname(d.datum, sprache)])),
+          },
+          freitag: {
+            name: t('freitag.name'),
+            beschreibung: t('freitag.beschreibung'),
+            angabe:
+              freitag && freitagName ? { name: freitagName, zeit: oeffnungszeitText(freitag, sprache), ende: freitag.ende || null } : null,
+            hutba: {
+              text: td('hutba.lesen'),
+              zusatz: [hutba ? datumAnzeige(hutba.datum, sprache) : null, predigtSprache].filter(Boolean).join(' ') || null,
+              href: predigt.href,
+              sprache: predigt.zielSprache,
+            },
+          },
           verbleibt: tl.raw('verbleibt'),
           restStunden: t.raw('restStunden'),
           restMinuten: t.raw('restMinuten'),
@@ -340,6 +380,7 @@ export default async function GebetszeitenSeitePage() {
             ]),
           ) as Record<Gebet, ReactNode>
         }
+        freitagBild={<Ding name="kanzel" className="size-full" />}
         blattMuster={
           <Gitter
             art="acht"
@@ -373,6 +414,7 @@ export default async function GebetszeitenSeitePage() {
         }
       />
       <Jahresbild />
+      <AufsTelefon />
       {/* „Woher stammen die Gebetszeiten?“ (ADR 0048): Server-Text mit nativen Aufklappern, kein JavaScript (K-12) */}
       <div className="pt-12 pb-12 md:pt-24 md:pb-24">
         <GebetszeitenFaq />

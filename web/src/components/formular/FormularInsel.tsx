@@ -1,6 +1,6 @@
 'use client';
 
-import { type InputEvent, useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { type InputEvent, useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FormularAntwort } from '@/lib/formulare/ergebnis';
 
 /**
@@ -26,27 +26,31 @@ function zuruecknehmen(form: HTMLFormElement) {
  * Einzige Client-Insel öffentlicher Formulare (E-028, K-12): hält den Action-Zustand und zeigt die Ansicht, die die
  * Action auf dem Server gerendert hat – zuerst `children` (Felder vom Server), danach `antwort.ansicht`.
  * Bleibt an derselben Stelle im Baum, auch wenn die Seite nach dem Absenden neu rendert (z. B. „ausgebucht“) –
- * die Erfolgsmeldung bleibt dann sichtbar. Fokus nach jeder Antwort auf `[data-fokus]`; mehrstufige Formulare rollen dabei an den
+ * die Erfolgsmeldung bleibt dann sichtbar. Mit `geschwister` steht sie in einem Formular derselben Action (nächstes Kind anmelden). Fokus nach jeder Antwort auf `[data-fokus]`; mehrstufige Formulare rollen dabei an den
  * Anfang der Schritte (oder zu der Stelle mit `data-fokus="hier"`, der geänderten Angabe), und ab dem zweiten Schritt ist der
  * Hinweis der Vorführung nur noch eine Zeile zum Aufklappen.
  * Ohne JavaScript erscheint `ohneSkript` (Anker für `zurueckOhneSkript()`): ALTCHA läuft nur im Browser.
  * `hinweis` steht über dem Formular, solange es zu sehen ist (nicht nach dem Erfolg) – jede Seite gibt dort
  * `<FormularTestHinweis />` mit (Vorführung, ADR 0052 Nr. 9; außerhalb der Vorführung leer).
+ * Next hebt verlassene Seiten auf (`<Activity>`). Eine Dankesseite mit Angaben der Familie (`geschwister`) darf dort nicht liegen
+ * bleiben: Wer die Seite verlässt und wiederkommt, bekommt das leere Formular.
  */
-export function FormularInsel({
-  aktion,
-  ohneSkript,
-  hinweis,
-  children,
-}: {
+export function FormularInsel(props: Angaben) {
+  const [runde, setRunde] = useState(0);
+  return <Formular key={runde} {...props} beimVerlassen={() => setRunde((r) => r + 1)} />;
+}
+
+type Angaben = {
   aktion: (vorher: FormularAntwort | null, fd: FormData) => Promise<FormularAntwort>;
   /** Hinweis, wenn JavaScript fehlt (Text aus `formulare.ohneSkript`). */
   ohneSkript: string;
   /** Auf dem Server gerendert, über dem Formular (`FormularTestHinweis`). */
   hinweis?: ReactNode;
   children?: ReactNode;
-}) {
-  const [antwort, absenden] = useActionState(aktion, null);
+};
+
+function Formular({ aktion, ohneSkript, hinweis, children, beimVerlassen }: Angaben & { beimVerlassen: () => void }) {
+  const [antwort, absenden, laeuft] = useActionState(aktion, null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!antwort) return;
@@ -56,6 +60,12 @@ export function FormularInsel({
     ziel?.focus({ preventScroll: Boolean(schritte) });
     (ziel?.dataset.fokus === 'hier' ? ziel : schritte)?.scrollIntoView({ block: 'start' });
   }, [antwort]);
+  const wegwerfen = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    wegwerfen.current = antwort?.geschwister ? beimVerlassen : undefined;
+  });
+  // Räumt nur beim Verlassen auf, nicht bei der nächsten Antwort
+  useEffect(() => () => wegwerfen.current?.(), []);
   if (!antwort && !children) return null;
   return (
     <div ref={ref}>
@@ -65,7 +75,13 @@ export function FormularInsel({
         </p>
       </noscript>
       {antwort?.status === 'erfolg' ? (
-        antwort.ansicht
+        antwort.geschwister ? (
+          <form action={absenden} aria-busy={laeuft}>
+            {antwort.ansicht}
+          </form>
+        ) : (
+          antwort.ansicht
+        )
       ) : (
         <>
           {hinweis}

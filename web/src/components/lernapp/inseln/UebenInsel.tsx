@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { Component, lazy, type ReactNode, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lektion } from '@/lib/lernapp/aufgaben/schema';
+import type { SitzungsStand } from '@/lib/lernapp/engine/sitzung';
 import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import type { Ziffern } from '@/lib/lernapp/format';
 import { istRichtung, type KursSlug, type Oberflaeche } from '@/lib/lernapp/kurse';
@@ -12,6 +13,7 @@ import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
 import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaeche/geraet';
 import { einheitDerLektion, naechsteEinheit, naechsteLektion } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
+import { liesStand, merkeStand } from '@/lib/lernapp/oberflaeche/sitzungsstand';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { EntwurfHinweis } from '../EntwurfHinweis';
 import { LadeTafel } from '../LadeTafel';
@@ -89,9 +91,11 @@ type Bereit = {
   /** Wissenskurs: Die Lektion ist ein ungeprüfter Entwurf (Vorschau, L3-E22) – Hinweis über dem Spieler */
   entwurf?: boolean;
   /** Kursverzeichnis und Einheit der Lektion für den Teppich am Ende (nicht im Koran-Kurs) */
-  kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit'>;
+  kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit' | 'kurz'>;
   /** folgt ohne neues Laden der Seite auf eine andere Lektion */
   folgt?: boolean;
+  /** unterbrochen: Hier geht es weiter (Welle 20) */
+  stand: SitzungsStand | null;
 };
 type Zustand = { art: 'laedt' } | { art: 'ohne' } | { art: 'fehlt' } | Bereit;
 
@@ -112,6 +116,7 @@ type Ende = {
  * Abzeichen für den Abschlussbildschirm, L7-01), „Weiter: <Titel>“ zur nächsten Lektion ohne neues Laden der Seite (die
  * Adresse ändert sich, `useSearchParams` lädt sie), Abgleich nur mit gebundenem Konto. Die nächste Einheit wird automatisch
  * gespeichert (ADR 0039 Nr. 12).
+ * Unterbrochen und wieder geöffnet, geht die Lektion an derselben Aufgabe weiter (Welle 20, `sitzungsstand.ts`).
  * Koran-Arabisch (L6-05) lädt aus seinem eigenen Verzeichnis je Sprache der Bedeutungen (`ladeKoranLektion`): nur
  * vollständig freigegebene Lektionen `koran_wort`, ohne Audio.
  */
@@ -170,6 +175,7 @@ export function UebenInsel({
           folge: async () => (k.naechste ? { schluessel: k.naechste } : null),
           ziffern: e.ziffern,
           optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
+          stand: liesStand(profil.id, k.lektion.schluessel),
         };
       }
       const [{ sp, profil }, e, v, { ladeLektion }] = await Promise.all([
@@ -200,7 +206,8 @@ export function UebenInsel({
         },
         ziffern: e.ziffern,
         optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
-        kursstand: { verzeichnis: v, einheit: einheit.schluessel },
+        stand: liesStand(profil.id, lektion.schluessel),
+        kursstand: { verzeichnis: v, einheit: einheit.schluessel, kurz: einheit.lektionen <= 2 },
         entwurf: Boolean(vermerk && 'entwurf' in vermerk && vermerk.entwurf),
         // die nächste Einheit automatisch speichern (ADR 0039 Nr. 12): nur im Kopf geprüft, voll erst beim Spielen
         ...(naechste ? { vorladen: () => ladePaketKopf(sp, kurs, naechste) } : {}),
@@ -305,7 +312,12 @@ export function UebenInsel({
           melden={melden ? { kurs, texte: melden } : undefined}
           abgabe={schreibabgabe && istRichtung(kurs) ? { kurs, texte: schreibabgabe } : undefined}
           abschluss={jetzt?.abschluss}
-          teppich={Boolean(kursstand)}
+          teppich={kursstand?.kurz ? 'kurz' : Boolean(kursstand)}
+          merken={{
+            stand: z.stand,
+            onStand: (stand) => merkeStand(profil.id, lektion.schluessel, stand),
+            spaeterHref: lernpfad.adresse,
+          }}
         />
       </Suspense>
     </SpielerGrenze>

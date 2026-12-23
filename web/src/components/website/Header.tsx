@@ -128,7 +128,8 @@ export async function Header({
             className="size-10 rounded-sm bg-weiss p-0.5"
             preload
           />
-          <span className="font-display text-24 leading-none font-bold tracking-titel whitespace-nowrap max-[21.5rem]:text-20">
+          {/* Mit großer Schrift gehört der Platz Suche und Menü, der Name steht im Zeichen (aria-label) */}
+          <span className="font-display text-24 leading-none font-bold tracking-titel whitespace-nowrap max-[21.5rem]:text-20 gross:sr-only">
             IGMG Wetzlar
           </span>
         </Link>

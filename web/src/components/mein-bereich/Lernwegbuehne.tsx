@@ -1,14 +1,17 @@
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
+import { pfadFuer } from '@/i18n/navigation';
 import { waehle } from '@/lib/i18n/inhalt';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { lernwegVon } from '@/server/queries/mein-bereich/gruppe';
 import { Stationenwand } from './Stationenwand';
+import { torZiel } from './torziel';
 
 /** Abschnitt „Mein Lernweg“ auf der Startbühne eines Kindes; Daten nur aus dem eigenen Lerndatensatz. */
 export async function Lernwegbuehne({ konto, sprache }: { konto: Konto; sprache: Locale }) {
   const [t, kontext] = await Promise.all([getTranslations('lernweg'), ladeGruppenKontext(konto.benutzerId)]);
   const weg = kontext.eigeneLernendeId ? await lernwegVon(kontext.eigeneLernendeId, kontext) : null;
+  const ziel = weg ? torZiel(weg.kursart) : undefined;
   return (
     <section id="lernweg" aria-labelledby="lernweg-titel" className="scroll-mt-6">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 md:mb-5">
@@ -40,6 +43,7 @@ export async function Lernwegbuehne({ konto, sprache }: { konto: Konto; sprache:
             jetztText={t('jetzt')}
             stationText={(nr) => t('station', { nr })}
             kennungKonto={`konto-${konto.benutzerId}`}
+            tor={ziel && { wort: t(`tor.${ziel.wort}`), href: pfadFuer(ziel.pfad, sprache) }}
           />
           {weg.geschafft ? <p className="text-20 font-bold text-gold">{t('geschafft')}</p> : null}
           {weg.stationen.every((s) => s.status === null) ? <p className="text-18 text-minze">{t('leer')}</p> : null}

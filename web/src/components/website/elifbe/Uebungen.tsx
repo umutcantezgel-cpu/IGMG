@@ -37,9 +37,9 @@ function Stern({ voll, neu }: { voll: boolean; neu: boolean }) {
   );
 }
 
-function speichere(slug: string) {
+function speichere(slug: string, arten: UebungsArt[]) {
   try {
-    const f = trageEin(leseFortschritt(localStorage.getItem(FORTSCHRITT_SCHLUESSEL)), slug);
+    const f = trageEin(leseFortschritt(localStorage.getItem(FORTSCHRITT_SCHLUESSEL)), slug, arten.length > 1 ? 'alle' : arten[0]);
     localStorage.setItem(FORTSCHRITT_SCHLUESSEL, JSON.stringify(f));
     meldeFortschritt();
   } catch {
@@ -95,7 +95,7 @@ export function Uebungen({
     setWahl(wert);
     setPhase(ok ? 'richtig' : 'falsch');
     setErgebnisse((e) => [...e, ok]);
-    if (ok) speichere(buchstabeVon(a));
+    if (ok) speichere(buchstabeVon(a), arten);
   }
 
   function weiter() {

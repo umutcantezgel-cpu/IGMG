@@ -17,6 +17,7 @@
         "label": "Mein Bereich",
         "start": "Übersicht",
         "kinder": "Kinder",
+        "nachrichten": "Nachrichten",
         "unterricht": "Unterricht",
         "lernweg": "Lernweg",
         "gruppe": "Gruppe",
@@ -29,6 +30,7 @@
         "kurz": {
           "start": "Start",
           "kinder": "Kinder",
+          "nachrichten": "Nachrichten",
           "unterricht": "Unterricht",
           "lernweg": "Lernweg",
           "gruppe": "Gruppe",
@@ -63,9 +65,18 @@
             "begonnen": "hat begonnen",
             "vorbei": "vorbei"
           },
-          "fehltHeute": "{name} fehlt heute",
+          "fehlt": "{name} fehlt",
           "anwesenheit": "Anwesenheit öffnen",
-          "eingetragen": "Anwesenheit: {anzahl} eingetragen"
+          "eingetragen": "Anwesenheit: {anzahl} eingetragen",
+          "abgemeldet": "abgemeldet"
+        },
+        "brett": {
+          "dran": "Dran ist",
+          "neu": "Neues im Elternkanal",
+          "kanal": "Elternkanal",
+          "zuletzt": "zuletzt",
+          "heute": "heute",
+          "gestern": "gestern"
         },
         "bereiche": "Ihre Bereiche",
         "bereicheKind": "Deine Bereiche",
@@ -143,6 +154,10 @@
         "verwaltung": {
           "titel": "Verwaltung",
           "text": "Zur Verwaltung der Website."
+        },
+        "ueben": {
+          "titel": "Üben",
+          "text": "Buchstaben erkennen, lesen und nachfahren."
         }
       },
       "konto": {
@@ -426,6 +441,7 @@
         "label": "Hesabım",
         "start": "Genel bakış",
         "kinder": "Çocuklarım",
+        "nachrichten": "Mesajlar",
         "unterricht": "Derslerim",
         "lernweg": "Öğrenme yolu",
         "gruppe": "Grup",
@@ -438,6 +454,7 @@
         "kurz": {
           "start": "Özet",
           "kinder": "Çocuklar",
+          "nachrichten": "Mesajlar",
           "unterricht": "Dersler",
           "lernweg": "Yolum",
           "gruppe": "Grup",
@@ -472,9 +489,18 @@
             "begonnen": "Başladı",
             "vorbei": "Bitti"
           },
-          "fehltHeute": "{name} bugün gelemiyor",
+          "fehlt": "{name} gelemiyor",
           "anwesenheit": "Yoklamayı aç",
-          "eingetragen": "Yoklama: {anzahl} kayıtlı"
+          "eingetragen": "Yoklama: {anzahl} kayıtlı",
+          "abgemeldet": "bildirildi"
+        },
+        "brett": {
+          "dran": "Sıradaki konu",
+          "neu": "Veli kanalında yeni mesaj",
+          "kanal": "Veli kanalı",
+          "zuletzt": "son mesaj:",
+          "heute": "bugün",
+          "gestern": "dün"
         },
         "bereiche": "Alanlarınız",
         "bereicheKind": "Alanların",
@@ -552,6 +578,10 @@
         "verwaltung": {
           "titel": "Yönetim",
           "text": "Web sitesinin yönetimine git."
+        },
+        "ueben": {
+          "titel": "Alıştırma",
+          "text": "Harfleri tanı, oku ve üzerinden çiz."
         }
       },
       "konto": {
@@ -835,6 +865,7 @@
         "label": "My account",
         "start": "Overview",
         "kinder": "Children",
+        "nachrichten": "Messages",
         "unterricht": "Teaching",
         "lernweg": "Learning path",
         "gruppe": "Group",
@@ -847,6 +878,7 @@
         "kurz": {
           "start": "Start",
           "kinder": "Children",
+          "nachrichten": "Messages",
           "unterricht": "Teaching",
           "lernweg": "My path",
           "gruppe": "Group",
@@ -881,9 +913,18 @@
             "begonnen": "has started",
             "vorbei": "over"
           },
-          "fehltHeute": "{name} can’t come today",
+          "fehlt": "{name} can’t come",
           "anwesenheit": "Open attendance",
-          "eingetragen": "Attendance: {anzahl} recorded"
+          "eingetragen": "Attendance: {anzahl} recorded",
+          "abgemeldet": "excused"
+        },
+        "brett": {
+          "dran": "Up next",
+          "neu": "New in the parents’ channel",
+          "kanal": "Parents’ channel",
+          "zuletzt": "last message",
+          "heute": "today",
+          "gestern": "yesterday"
         },
         "bereiche": "Your areas",
         "bereicheKind": "Your areas",
@@ -961,6 +1002,10 @@
         "verwaltung": {
           "titel": "Administration",
           "text": "Go to the website administration."
+        },
+        "ueben": {
+          "titel": "Practise",
+          "text": "Recognise, read and trace the letters."
         }
       },
       "konto": {

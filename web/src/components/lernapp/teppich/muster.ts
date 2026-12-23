@@ -74,3 +74,17 @@ export function geknuepft(b: Band): number {
 
 /** Spalten eines Fliesenfelds auf breiter Fläche, damit die letzte Reihe möglichst voll ist: 8 → 4 × 2, 6 → 3 × 2 */
 export const feldSpalten = (lektionen: number): number => (lektionen % 4 && lektionen % 3 === 0 ? 3 : Math.min(4, lektionen));
+
+/** Felder im Teppich einer kurzen Einheit: am Telefon schneidet der Rand ihn an, am Rechner liegt er ganz da */
+export const MITTELFELDER = 9;
+/**
+ * Reihenfolge der Knoten von der Mitte nach außen (Welle 20): Stelle (`y · b + x`) und Abstand, als Raute mit unruhigem Rand, wie
+ * wenn mehrere Hände knüpfen. Immer gleich, kein Zufall.
+ */
+export function vonDerMitte(b: number, h: number): { stelle: number; abstand: number }[] {
+  return Array.from({ length: b * h }, (_, stelle) => {
+    const [x, y] = [stelle % b, Math.floor(stelle / b)];
+    const unruhe = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 5;
+    return { stelle, abstand: Math.abs(x - (b - 1) / 2) + 0.7 * Math.abs(y - (h - 1) / 2) + unruhe };
+  }).sort((p, q) => p.abstand - q.abstand);
+}

@@ -56,12 +56,5 @@ export function ibanMaskiert(roh: string | null | undefined): string {
   return `${iban.slice(0, 4)} •••• ${iban.slice(-4)}`;
 }
 
-/** Alter in ganzen Jahren am Stichtag (JJJJ-MM-TT); null ohne gültiges Geburtsdatum. */
-export function alterAm(geburtsdatum: string | null | undefined, stichtag: string): number | null {
-  if (!geburtsdatum || !/^\d{4}-\d{2}-\d{2}$/.test(geburtsdatum) || !/^\d{4}-\d{2}-\d{2}$/.test(stichtag)) return null;
-  const [gj, gm, gt] = geburtsdatum.split('-').map(Number);
-  const [sj, sm, st] = stichtag.split('-').map(Number);
-  let alter = sj - gj;
-  if (sm < gm || (sm === gm && st < gt)) alter -= 1;
-  return alter >= 0 ? alter : null;
-}
+/** Alter am Stichtag: steht in einer eigenen Datei, die auch der Browser laden kann (ohne `zod`). */
+export { alterAm } from './klassenalter';

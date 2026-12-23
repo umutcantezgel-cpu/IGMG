@@ -2,10 +2,10 @@ import 'server-only';
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { verschluessele } from '@/lib/krypto';
 import { darfInGruppe, type GruppenKontext } from '@/lib/rechte/gruppen';
-import { tagPlus, termineDerSerie, vorbelegung, type AnwesenheitsStatus } from './termine';
+import { istVorbei, tagPlus, termineDerSerie, vorbelegung, type AnwesenheitsStatus } from './termine';
 
 /**
  * Unterricht der Lernplattform (AUFTRAG 3.5, ADR 0026): Termine, Anwesenheit, Fortschritt, Hifz, Fehlmeldungen.
@@ -261,6 +261,45 @@ export async function meldeFehlen(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < heute || datum > tagPlus(heute, 60)) return false;
   await db.insert(schema.fehlmeldung).values({ lernendeId, datum, grund, erstelltVon: kontext.benutzerId });
   return true;
+}
+
+/**
+ * Mehrere eigene Kinder für eine Stunde abmelden (Welle 20, B3). Das Recht gilt je Kind einzeln: Wer nicht darf, steht in `nicht`, die
+ * übrigen werden trotzdem gemeldet – jedes mit einer eigenen Meldung. Eine vorbeie, ausgefallene oder schon erfasste Stunde meldet
+ * niemand mehr ab; doppelt gemeldet wird nicht.
+ */
+export async function meldeStundeAb(
+  terminId: string,
+  kinder: readonly string[],
+  grund: (typeof schema.fehlmeldungGrundEnum.enumValues)[number],
+  kontext: GruppenKontext,
+  jetzt = new Date(),
+): Promise<{ gemeldet: string[]; nicht: string[] }> {
+  const t = schema.unterrichtstermin;
+  const [stunde] = await db.select().from(t).where(eq(t.id, terminId));
+  const heute = berlinerDatum(jetzt);
+  const offen =
+    stunde && !stunde.ausgefallen && !istVorbei(stunde, heute, uhrzeitBerlin(jetzt)) && stunde.datum <= tagPlus(heute, 60) ? stunde : null;
+  const ids = [...new Set(kinder)];
+  const erlaubt = offen ? ids.filter((id) => darfInGruppe(kontext, 'fehlmeldung.anlegen', offen.gruppeId, { lernendeId: id })) : [];
+  if (!offen || !erlaubt.length) return { gemeldet: [], nicht: ids };
+  const [schonDa, erfasst] = await Promise.all([
+    db
+      .select({ id: schema.fehlmeldung.lernendeId })
+      .from(schema.fehlmeldung)
+      .where(and(inArray(schema.fehlmeldung.lernendeId, erlaubt), eq(schema.fehlmeldung.datum, offen.datum))),
+    db
+      .select({ id: schema.anwesenheit.lernendeId })
+      .from(schema.anwesenheit)
+      .where(and(inArray(schema.anwesenheit.lernendeId, erlaubt), eq(schema.anwesenheit.terminId, offen.id))),
+  ]);
+  const gemeldet = erlaubt.filter((id) => !erfasst.some((x) => x.id === id));
+  const neu = gemeldet.filter((id) => !schonDa.some((x) => x.id === id));
+  if (neu.length)
+    await db
+      .insert(schema.fehlmeldung)
+      .values(neu.map((lernendeId) => ({ lernendeId, datum: offen.datum, grund, erstelltVon: kontext.benutzerId })));
+  return { gemeldet, nicht: ids.filter((id) => !gemeldet.includes(id)) };
 }
 
 /** Übersicht eines Kindes für Eltern bzw. eines Schülers für sich selbst. */

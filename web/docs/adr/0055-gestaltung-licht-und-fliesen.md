@@ -377,8 +377,8 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 
 - **Je Seite trägt höchstens ein Bogen Inhalt.** Ist der Inhalt selbst das Bild (Kalender, Hatim), entfällt der Bogen im Seitenkopf.
 - **Organisationen bauen ihr Werkstück** (`organisation/handwerk/Werkstueck.tsx`, `werkstueck.css`): Holztür, Kilim, Papierschnitt und Ebru
-  entstehen neben den Aktivitäten, jede bringt den nächsten Teil. Acht Schritte verteilen sich auf eine bis acht Aktivitäten. Ohne
-  Bewegung steht das fertige Stück da.
+  entstehen neben „Über die …“, Mission, Vision und Aktivitäten (seit Welle 20 vom ersten Satz an, am Telefon neben den Aktivitäten), jede Station
+  bringt den nächsten Teil. Ohne Bewegung steht das fertige Stück da.
 - **Besondere Nächte sind Lampen aus gelochtem Messing** (`kalender/Kandil.tsx`, Formen in `kandilform.ts`), die nächste brennt hell. Die große
   Lampe auf `/kalender` zählt die Tage: Im Kranz aus 30 Löchern brennen 30 minus Resttage. Der Satz mit der Zahl bleibt Text.
 - **Hatim ist ein Kasten mit 30 Betten** (`hatim/HatimWand.tsx`, `Perle.tsx`): gelesen ein Perlmuttstern, übernommen ein gestrichelter
@@ -432,3 +432,38 @@ Grundsatz: Eine Bewegung beantwortet, was jemand gerade getan hat, und bleibt da
 - **Stell es hin** (`website/lernen/`, `hinstellen.css`): Drei Dinge kommen so ins Regal, wie der Satz es sagt, auf Deutsch oder Türkisch. Stimmt es, geht die Lampe an. Ein
   Buch liegt absichtlich nicht dabei: Das vorhandene liegt auf einem Rahle und wäre als Koran zu lesen.
 - **Ladeglas** (Lern-App): Der Stand steigt mit den Bytes, die Streifen laufen nur, solange Daten ankommen. Stockt es, stehen sie still und ein Satz sagt es.
+
+### Vier Menschen gehen ihre Wege (Welle 20)
+
+Eine Jury ging als Familie, als Gast, als Lehrkraft und als Vorstand durch die Website. Gebaut wurde, was auf diesen Wegen fehlte.
+
+- **Die Nische ist die Tür.** Auf `/islamisches-wissen` führt jede Nische direkt in ihr Thema, der Filter entfällt. Ein Thema ohne Text öffnet ein Buch
+  mit Register und Wegen zu vorhandenen Seiten, nie eine leere Seite.
+- **Das Tor der Startseite erwacht einmal je Besuch** (`torerwacht.css`): Stern, Fugen, Flügel, Licht. Danach steht es. Ohne Bewegung und beim
+  zweiten Aufruf ist es gleich offen.
+- **Wie alt ist Ihr Kind?** (`korankurse/`): Der Regler öffnet die passende Klassentür; die Voranmeldung beginnt mit dem Kind. Für Geschwister bleiben
+  Adresse und Eltern stehen, Einwilligung und SEPA-Mandat gibt es je Kind neu.
+- **Ein Freitag sieht aus wie ein Freitag** (`gebetszeiten/`): Das Blatt nennt das Freitagsgebet und die Predigt, eine Uhrzeit nur aus gepflegten Angaben.
+- **Die Moschee in der Tasche:** Offline öffnen sich Gebetszeiten, Tesbih und Kalender; die Offline-Seite zeigt die nächsten Zeiten als Nische.
+- **Stufe „große Schrift“:** Die Variante `gross:` (Fenster unter 19 rem) ordnet Leiste, Köpfe und Tafeln neu, statt sie abzuschneiden.
+- **„Ihr Platz“ wird gewebt** (`formulare/Platzteppich.tsx`, `platz.css`, Knoten in `lib/ornament/weben.ts`): Neben dem Mitgliedsantrag steht ein
+  Webstuhl. Jede Angabe webt ein Stück weiter, mit dem Absenden ist der Teppich fertig und die Ampel brennt.
+- **Mauerkopf auf `/projekte`, Poststelle auf `/newsletter`, Meldezettel auf `/meldung`:** Formulare und Köpfe tragen den Gegenstand, um den es geht.
+- **Kurze Nachrichten hängen als Aushang,** lange liegen als Artikel. Die Länge entscheidet, nicht die Redaktion.
+- **Leseband im Bücherregal** (`hadith/regal.css`): Es hängt aus dem Buch, in dem man zuletzt gelesen hat, nur aus dem Speicher des Geräts.
+- **Termin am Telefon:** Eintrittskarte und Kalenderknopf stehen im Daumenbereich.
+- **Modellwerkstatt auf `/webseite-fuer-moscheen`** (`moschee-anfrage/Modellwerkstatt.tsx`, `modell.css`, `lib/ornament/entwurf.ts`): Name eintippen,
+  Farbton ziehen, Himmel wählen, und daneben steht die Startseite der eigenen Moschee. Tor und Himmel sind die echten Bauteile; der Farbton dreht
+  nur ihre Variablen im Farbkreis (OKLCH), Helligkeit und damit Kontrast bleiben. Das Muster entsteht aus dem Namen. Der Entwurf lässt sich
+  verschicken: Er steht hinter `#` in der Adresse, der Name geht nie an den Server. „Diesen Entwurf anfragen“ trägt ihn in die Anfrage ein.
+
+Verwaltung und Mein Bereich:
+
+- **Schuljahresband im Planer:** alle Termine als Sterne auf einem Faden, bis heute golden. Ein Stern führt zu seiner Woche.
+- **Lernende als Karteikasten** (`verwaltung/lernen/LernendeKartei.tsx`): Reiter in Gruppenfarbe, Suche beim Tippen, nur Ausnahmen stehen auf der Karte.
+- **„Ganzer Schirm“** in der Schülertabelle (`data-uebergang="buch"`): Leiste und Kopf weichen, das Klassenbuch schlägt auf. Das Gitter wird sichtbar
+  Reihe um Reihe gezogen.
+- **Nachricht wird Termin** (`veranstaltungen/Pruefkarte.tsx`): Nach „Übernehmen“ steht der fertige Termin groß auf der Tafel, „Stimmt alles so?“.
+  „Alles stimmt“ löst alle Marken auf einmal; ein Titel, der noch auf Türkisch steht, bleibt offen.
+- **Gemeinde im Blick auf der Startwand** des Vorstands; **Aufgaben als Regal** für Lehrkräfte; **Samstagsbrett** und Umschlag aus dem Elternkanal für
+  Eltern; mehrere Kinder lassen sich in einem Zug abmelden.

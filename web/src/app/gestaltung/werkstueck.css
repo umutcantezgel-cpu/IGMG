@@ -16,8 +16,8 @@
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  margin: 0 -1rem;
-  padding: 0.75rem 1rem;
+  margin: 0 calc(var(--spacing) * -4);
+  padding: 0.75rem calc(var(--spacing) * 4);
   background: var(--color-papier);
   /* Der Text taucht weich unter den Rahmen */
   &::after {

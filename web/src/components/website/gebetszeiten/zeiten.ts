@@ -1,6 +1,7 @@
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
-import { restzeit, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
-import { GEBETE, type Tageszeiten } from '@/lib/gebetszeiten/typen';
+import { lichtZu } from '@/lib/gebetszeiten/licht';
+import { berlinerDatum, naechstesGebet, type NaechstesGebet, restzeit, uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+import { GEBETE, type Gebet, type GebetszeitTag, type Tageszeiten } from '@/lib/gebetszeiten/typen';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { GebetszeitenEinstellung } from '@/lib/validierung/einstellungen';
 import type { BerechnungsMethode } from './EinstellungenPanel';
@@ -44,6 +45,13 @@ export function datumMitJahr(datum: string, sprache: Sprache): string {
   }).format(zeitpunkt(datum, '12:00'));
 }
 
+/** Kalendertag „JJJJ-MM-TT“ ohne Jahr für die Tageswahl, z. B. „Do., 24. Dezember“ oder „24 Aralık Per“. */
+export function tagesname(datum: string, sprache: Sprache): string {
+  return new Intl.DateTimeFormat(LOCALE[sprache], { weekday: 'short', day: 'numeric', month: 'long', timeZone: ZONE }).format(
+    zeitpunkt(datum, '12:00'),
+  );
+}
+
 /** Monat „JJJJ-MM“ als ausgeschriebener Monatsname mit Jahr, z. B. „Januar 2024“. */
 export function monatsname(monat: string, sprache: Sprache): string {
   return new Intl.DateTimeFormat(LOCALE[sprache], { month: 'long', year: 'numeric', timeZone: ZONE }).format(
@@ -74,6 +82,54 @@ export function restzeitText(restMs: number, vorlagen: { stunden: string; minute
   return stunden > 0
     ? fuelle(vorlagen.stunden, { stunden: String(stunden), minuten: String(minuten) })
     : fuelle(vorlagen.minuten, { minuten: String(minuten) });
+}
+
+/** Von Hand gewählter Tag; er gilt nur, solange `fuer` der Schlüssel des Tagesblatts ist */
+export type Tagwahl = { fuer: string; morgen: boolean };
+
+export type Tagesblatt = {
+  heute: GebetszeitTag;
+  morgen: GebetszeitTag | undefined;
+  /** Nächstes Gebet nach der echten Uhr, unabhängig vom gezeigten Tag */
+  naechstes: NaechstesGebet | null;
+  /** Der Tag, dessen Zeiten dastehen */
+  tag: GebetszeitTag;
+  istMorgen: boolean;
+  /** Der gezeigte Tag hat noch nicht begonnen (Imsak steht bevor): kein Häkchen, keine verstrichene Zeit */
+  davor: boolean;
+  /** Offene Bahn in der Nacht: vor Imsak die erste, im Blick zurück auf heute die letzte. Am Tag sagt es `data-licht` am <html> */
+  offen: Gebet | undefined;
+  schluessel: string;
+};
+
+/**
+ * Das Tagesblatt (Welle 20, D2): Nach dem Nachtgebet ist der Tag vorbei, dann stehen die Zeiten von morgen da. Wer will, blättert
+ * jederzeit selbst; beim nächsten Umblättern der Uhr und um Mitternacht gilt wieder die Uhr. Um Mitternacht bleibt derselbe Tag
+ * stehen, nur sein Name wechselt von „Morgen“ zu „Heute“. Uhrzeiten werden nie gerechnet, nur der Tag gewechselt.
+ */
+export function tagesblatt(tage: readonly GebetszeitTag[], referenz: string, jetzt: Date | null, wahl: Tagwahl | null): Tagesblatt | null {
+  const datum = jetzt ? berlinerDatum(jetzt) : referenz;
+  const gefunden = tage.findIndex((t) => t.datum === datum);
+  const index =
+    gefunden >= 0
+      ? gefunden
+      : Math.max(
+          0,
+          tage.findIndex((t) => t.datum === referenz),
+        );
+  const heute = tage[index];
+  if (!heute) return null;
+  const morgen: GebetszeitTag | undefined = tage[index + 1];
+  const naechstes = jetzt
+    ? naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true)
+    : null;
+  const vonSelbst = naechstes?.morgen ?? false;
+  const schluessel = `${heute.datum}-${vonSelbst ? 'morgen' : 'heute'}`;
+  const istMorgen = morgen !== undefined && (wahl?.fuer === schluessel ? wahl.morgen : vonSelbst);
+  const tag = istMorgen ? morgen : heute;
+  const davor = jetzt !== null && jetzt < zeitpunkt(tag.datum, tag.imsak);
+  const nacht = jetzt !== null && lichtZu(heute, minutenAus(uhrzeitBerlin(jetzt))) === 'yatsi';
+  return { heute, morgen, naechstes, tag, istMorgen, davor, offen: nacht ? (davor ? 'imsak' : 'yatsi') : undefined, schluessel };
 }
 
 /** Dauer der sechs Abschnitte eines Gebetstages in Minuten (Imsak → Aufgang … Isha → Imsak), Summe 24 Stunden. */

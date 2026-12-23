@@ -9,7 +9,16 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import type { OrnamentArt } from '@/lib/ornament/geometrie';
 import { cn } from '@/lib/utils';
-import { FreierPlatz, KoranLeseband, Lernkarten, NaechsterTerminBlatt, NaechsteZeit, Schreibzeile, SurenPfeiler } from './Kachelbilder';
+import {
+  FreierPlatz,
+  Klassentuerchen,
+  KoranLeseband,
+  Lernkarten,
+  NaechsterTerminBlatt,
+  NaechsteZeit,
+  Schreibzeile,
+  SurenPfeiler,
+} from './Kachelbilder';
 
 type Feld = {
   schluessel: string;
@@ -29,17 +38,23 @@ type Feld = {
 };
 
 /**
- * „Was Sie hier finden“ (Startseite, direkt unter der Bühne): sechs Einstiege als Verbund glasierter Platten – wie die
+ * „Was Sie hier finden“ (Startseite, direkt unter der Bühne): sieben Einstiege als Verbund glasierter Platten – wie die
  * ineinandergreifenden Felder einer Kündekâri-Tür: verschieden groß, jede mit eigener Glasur und eigenem Gitter, zusammen
  * eine geschlossene Fläche (ADR 0055). Am Telefon steht der Titel oben und die Platten schieben sich beim Rollen übereinander
- * (`plattenfaecher`, start.css): Am Ende stehen alle sechs Wege als Register da. Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
+ * (`plattenfaecher`, start.css): Am Ende stehen alle Wege als Register da. Unten schließt „Unterricht für Kinder“ mit den drei Klassentüren die Wand über die ganze Breite ab. Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
  * Oberfläche) steht nur mit dem Schalter `lernapp` da, sonst rückt „Kontakt“ nach. Fester Teil der Seite (kein Abschnitt
  * der sortierbaren Liste, F-40), ohne Programmcode im Browser; die ganze Platte ist der Link.
  */
 export async function Ueberblick({ sprache }: { sprache: Locale }) {
-  const [t, lernApp] = await Promise.all([getTranslations('start.ueberblick'), funktionAn('lernapp')]);
+  const [t, tk, lernApp] = await Promise.all([
+    getTranslations('start.ueberblick'),
+    getTranslations('korankurse.platte'),
+    funktionAn('lernapp'),
+  ]);
   const ziel = (z: Ziel) => pfadFuer(z, sprache);
-  const langerTitel = (schluessel: string) => t(`${schluessel}.titel`).length > 16;
+  /** Die Platte „Unterricht“ hat ihre Texte beim Bereich Korankurse (`messages/bereiche/korankurse.json`) */
+  const text = (schluessel: string, teil: 'titel' | 'text') => (schluessel === 'unterricht' ? tk(teil) : t(`${schluessel}.${teil}`));
+  const langerTitel = (schluessel: string) => text(schluessel, 'titel').length > 16;
   const felder: Feld[] = [
     {
       schluessel: 'quran',
@@ -102,6 +117,14 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       gitter: { art: 'acht', groesse: 131, winkel: 67.5, klasse: 'text-gold-tief opacity-25' },
       sockel: '[--sockel:8.5rem] md:[--sockel:9.5rem]',
       bild: <FreierPlatz />,
+    },
+    {
+      schluessel: 'unterricht',
+      href: ziel('/bildung/korankurse'),
+      platz: 'kachel-links kachel-rechts kachel-unterricht md:col-span-6 lg:col-[1/-1]',
+      glasur: 'bg-salbei text-weiss',
+      gitter: { art: 'acht', groesse: 150, winkel: 67.5, klasse: 'text-minze opacity-25' },
+      bild: <Klassentuerchen />,
     },
   ];
   return (
@@ -185,10 +208,10 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                     prefetch={false}
                     className="text-current no-underline outline-current after:absolute after:inset-0 hover:text-current"
                   >
-                    {t(`${schluessel}.titel`)}
+                    {text(schluessel, 'titel')}
                   </NextLink>
                 </h3>
-                <p className="text-18 text-pretty max-md:max-w-[17.5rem] md:text-20 md:leading-snug">{t(`${schluessel}.text`)}</p>
+                <p className="text-18 text-pretty max-md:max-w-[17.5rem] md:text-20 md:leading-snug">{text(schluessel, 'text')}</p>
               </div>
               {schluessel === 'quran' ? <KoranLeseband sprache={sprache} /> : null}
             </li>

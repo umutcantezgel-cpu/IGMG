@@ -103,7 +103,7 @@ export async function Mondjahr({ heute }: { heute: string }) {
               {t('mond.titel')}
             </h2>
             <p className="max-w-text text-18 leading-einleitung text-pretty md:text-20">{t('mond.text')}</p>
-            <div className="border-t-2 border-licht-text pt-5">
+            <div data-nur-heute className="border-t-2 border-licht-text pt-5">
               <p className="text-18">{t('mond.heute')}</p>
               <p className="font-display text-30 leading-tight font-bold text-gold md:text-48">{hijriText(heute, locale)}</p>
               <p className="pt-2 zeit text-20">
@@ -166,6 +166,7 @@ export async function Mondjahr({ heute }: { heute: string }) {
                         d === heute || gold ? (
                           <circle
                             key={d}
+                            data-nur-heute={d === heute && !gold ? '' : undefined}
                             cx={i * 10 + 5}
                             cy={5.5}
                             r={4.9}

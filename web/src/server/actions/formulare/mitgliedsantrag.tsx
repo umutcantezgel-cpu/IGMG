@@ -26,7 +26,16 @@ export async function sendeMitgliedsantrag(_vorher: FormularAntwort | null, fd: 
       status: stand.ergebnis ? 'fehler' : 'schritt',
       fehler: stand.ergebnis?.fehler,
       feldFehler: stand.ergebnis?.feldFehler,
-      ansicht: <MitgliedsantragFormular sprache={sprache} schritt={stand.schritt} werte={stand.werte} ergebnis={stand.ergebnis} />,
+      ansicht: (
+        <MitgliedsantragFormular
+          sprache={sprache}
+          schritt={stand.schritt}
+          werte={stand.werte}
+          ergebnis={stand.ergebnis}
+          // Fehlt im letzten Schritt ein Haken, setzt React das Formular zurück und ALTCHA verliert seine Lösung: neue Aufgabe
+          altchaSchluessel={stand.ergebnis ? randomUUID() : undefined}
+        />
+      ),
     };
   }
   const t = await getTranslations({ locale: sprache, namespace: 'mitglied' });

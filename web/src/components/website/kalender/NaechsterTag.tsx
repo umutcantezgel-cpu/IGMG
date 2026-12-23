@@ -26,6 +26,7 @@ export async function NaechsterTag({
   const anzahl = Math.round((Date.parse(datum) - Date.parse(heute)) / TAG_MS);
   return (
     <section
+      data-nur-heute
       aria-labelledby="kalender-naechster"
       className="kandil-lauf relative isolate overflow-clip border-t-8 border-papier bg-gruen-950 text-weiss"
     >

@@ -17,6 +17,7 @@ import {
   schalteStumm,
   sendeChatNachricht,
 } from '@/server/actions/chat';
+import { ladeEntwurf, merkeEntwurf, merkeGesehen } from './entwurf';
 import { hinweisLage, istSperrGrund, nachAblehnung } from './hinweise';
 import { SperrBand } from './SperrBand';
 
@@ -62,6 +63,17 @@ export type ChatTexte = {
   moderation: { entfernen: string; stumm: string; pausieren: string; fortsetzen: string; begruendung: string };
 };
 
+/** Eltern im Elternkanal: Kennung im Gerätespeicher und die Texte zum Vorschreiben */
+export type Vorschreiben = {
+  kennung: string;
+  /** „Senden geht ab 8 Uhr“ */
+  sendenAb: string;
+  /** Wo der Text bis dahin bleibt; steht im Hinweisband statt der Uhrzeit, die der Knopf nennt */
+  bleibt: string;
+  /** Ein Entwurf ist noch da und der Kanal ist offen */
+  bereit: string;
+};
+
 type Zustand = { nachrichten: ChatNachricht[]; schreiben: SchreibGrund | null };
 
 const MAX = 500;
@@ -81,6 +93,8 @@ function abstand(letzteAktivitaet: number): number {
  * rechts oben als ruhiger Knopf; fremde Nachrichten nehmen die volle Spaltenbreite (GC-6), damit der Knopf in jeder
  * Nachricht an derselben Kante steht. Die Nachrichten stehen in Schriftfeldern nach den Kartuschen der Inschriftenfliesen
  * (eingezogene Ecken, zum Namen hin gerade). Der Titel steht nur für Hilfsmittel da (die Seite trägt ihn schon als H1).
+ * Eltern können im geschlossenen Elternkanal vorschreiben (`vorschreiben`, Welle 20): Der Text bleibt auf dem Gerät, gesendet wird nur
+ * mit einem Tipp, sobald der Kanal offen ist – die Sendesperre prüft weiter der Server. Kinder bekommen das nie.
  */
 export function ChatFenster({
   kanalId,
@@ -88,6 +102,7 @@ export function ChatFenster({
   istLeitung,
   zeitformat,
   echtzeit = true,
+  vorschreiben,
 }: {
   kanalId: string;
   texte: ChatTexte;
@@ -95,6 +110,7 @@ export function ChatFenster({
   zeitformat: string;
   /** Echtzeit-Signal versuchen (Schalter `echtzeit` und Konfiguration); sonst nur Abruf, ohne 404 im Protokoll. */
   echtzeit?: boolean;
+  vorschreiben?: Vorschreiben;
 }) {
   const [z, setZ] = useState<Zustand>({ nachrichten: [], schreiben: null });
   const [geladen, setGeladen] = useState(false);
@@ -111,6 +127,7 @@ export function ChatFenster({
   /** Verweis auf den jüngsten Abruf, damit der Zeitgeber sich selbst neu planen kann. */
   const naechsterAbruf = useRef<() => void>(() => undefined);
   const zeitgeber = useRef<number | undefined>(undefined);
+  const gesperrt = z.schreiben !== 'ok';
   const liste = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const feld = useRef<HTMLTextAreaElement>(null);
@@ -120,6 +137,9 @@ export function ChatFenster({
   const fokusNachRegeln = useRef(false);
   /** Senden abgelehnt, weil der Kanal sperrt: Fokus auf das Hinweisband, sobald es steht. */
   const fokusAufSperre = useRef(false);
+  /** Der Text im Feld liegt als Entwurf auf dem Gerät: Jede Änderung geht mit. */
+  const [entwurf, setEntwurf] = useState(false);
+  const kennung = vorschreiben?.kennung;
   const uhr = new Intl.DateTimeFormat(zeitformat, { hour: '2-digit', minute: '2-digit' });
   const tag = new Intl.DateTimeFormat(zeitformat, { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -153,9 +173,22 @@ export function ChatFenster({
             schreiben: daten.schreiben,
           };
         });
+        // „Gesehen“ weiß nur dieses Gerät (Umschlag auf der Startseite), nie der Server
+        if (kennung && daten.nachrichten.length) merkeGesehen(kennung, Date.parse(daten.nachrichten.at(-1)!.zeit));
         if (erstes) {
           setNeuAb((letzteId.current ?? 0) + 1);
           setGeladen(true);
+        }
+        // Solange der Kanal leer ist, gilt jeder Abruf als erster: Was schon im Feld steht, geht vor
+        const imFeld = feld.current?.value ?? '';
+        const da = kennung ? ladeEntwurf(kennung) : '';
+        if (da && erstes && !imFeld) {
+          setEntwurf(true);
+          setText(da);
+        } else if (kennung && imFeld.trim() && imFeld !== da && daten.schreiben === 'geschlossen') {
+          // Während des Schreibens geschlossen worden: Der Text bleibt als Entwurf, wie es das Hinweisband sagt
+          setEntwurf(true);
+          merkeEntwurf(kennung, imFeld);
         }
       }
     } catch {
@@ -163,7 +196,7 @@ export function ChatFenster({
     }
     if (!aktivitaet.current) aktivitaet.current = Date.now();
     zeitgeber.current = window.setTimeout(() => naechsterAbruf.current(), abstand(aktivitaet.current));
-  }, [kanalId, texte.fehler]);
+  }, [kanalId, texte.fehler, kennung]);
 
   useEffect(() => {
     naechsterAbruf.current = () => void abrufen();
@@ -205,9 +238,15 @@ export function ChatFenster({
     if (el) el.scrollTop = el.scrollHeight;
   }, [z.nachrichten.length]);
 
+  function halteFest(neu: string) {
+    if (!kennung) return;
+    setEntwurf(true);
+    merkeEntwurf(kennung, neu);
+  }
+
   async function senden() {
     const inhalt = text.trim();
-    if (!inhalt || sendet) return;
+    if (!inhalt || sendet || gesperrt) return;
     // Fokus halten (Z-07 F-1, WCAG 2.4.3): Der Knopf „Senden“ wird gleich gesperrt (während des Sendens, danach wegen des
     // leeren Feldes) und verlöre den Fokus an <body>. Der Fokus geht deshalb vorher ins Feld – dorthin, wo es weitergeht.
     feld.current?.focus();
@@ -224,6 +263,8 @@ export function ChatFenster({
         // Kanal sperrt (Zeitfenster, Pause …): Feld gleich sperren; den Grund nennt allein das Hinweisband, das den Fokus
         // bekommt (Effekt unten) – der nächste Abruf bestätigt den Zustand vom Server
         fokusAufSperre.current = true;
+        // Gerade geschlossen worden: Was geschrieben ist, bleibt als Entwurf
+        if (folge.grund === 'geschlossen') halteFest(text);
         setZ((alt) => ({ ...alt, schreiben: folge.grund }));
         return;
       }
@@ -233,6 +274,8 @@ export function ChatFenster({
       return;
     }
     setText('');
+    if (kennung) merkeEntwurf(kennung, '');
+    setEntwurf(false);
     aktivitaet.current = Date.now();
     void abrufen();
   }
@@ -265,9 +308,11 @@ export function ChatFenster({
     void abrufen();
   }
 
-  const gesperrt = z.schreiben !== 'ok';
   const zeichen = zaehle(text);
   const lage = hinweisLage(z.schreiben, meldung, texte);
+  // Außerhalb der Zeiten bleibt das Feld für Eltern offen, nur „Senden“ ist zu
+  const vor = z.schreiben === 'geschlossen' ? vorschreiben : undefined;
+  const feldZu = gesperrt && !vor;
 
   useEffect(() => {
     if (!fokusNachRegeln.current || z.schreiben === null || z.schreiben === 'regelnFehlen') return;
@@ -410,7 +455,7 @@ export function ChatFenster({
             </button>
           </div>
         ) : lage.band ? (
-          <SperrBand ref={sperrBand} {...lage.band} wiederAb={texte.wiederAb} />
+          <SperrBand ref={sperrBand} {...lage.band} wiederAb={vor ? vor.bleibt : texte.wiederAb} />
         ) : null}
         <form
           className="grid raster-aktion items-center gap-x-2 gap-y-1.5 sm:items-end"
@@ -424,17 +469,21 @@ export function ChatFenster({
             <textarea
               ref={feld}
               value={text}
-              onChange={(e) => setText(e.currentTarget.value)}
+              onChange={(e) => {
+                const neu = e.currentTarget.value;
+                setText(neu);
+                if (vor || entwurf) halteFest(neu);
+              }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !vor) {
                   e.preventDefault();
                   void senden();
                 }
               }}
-              disabled={gesperrt}
+              disabled={feldZu}
               rows={2}
-              placeholder={z.schreiben === 'regelnFehlen' ? texte.eingabeRegeln : gesperrt ? texte.eingabeGesperrt : texte.eingabe}
-              aria-describedby={gesperrt ? undefined : 'chat-zeichen'}
+              placeholder={z.schreiben === 'regelnFehlen' ? texte.eingabeRegeln : feldZu ? texte.eingabeGesperrt : texte.eingabe}
+              aria-describedby={feldZu ? undefined : 'chat-zeichen'}
               className="min-h-12 w-full resize-y rounded-md border-2 border-weiss bg-weiss px-4 py-3 text-18 text-tinte outline-weiss disabled:cursor-not-allowed disabled:resize-none disabled:border-dashed disabled:border-gruen-100 disabled:bg-gruen-950 disabled:text-gruen-100 disabled:placeholder:text-gruen-100"
             />
           </label>
@@ -444,9 +493,9 @@ export function ChatFenster({
             disabled={gesperrt || sendet || !text.trim() || zeichen > MAX}
             className="col-start-2 row-start-2 min-h-12 druck cursor-pointer rounded-pill border-2 border-transparent bg-gold px-7 text-18 font-bold text-tinte outline-weiss hover:bg-weiss disabled:cursor-not-allowed disabled:border-dashed disabled:border-gruen-100 disabled:bg-gruen-950 disabled:text-gruen-100 sm:row-start-1"
           >
-            {texte.senden}
+            {vor ? vor.sendenAb : texte.senden}
           </button>
-          {gesperrt ? null : (
+          {feldZu ? null : (
             <span
               id="chat-zeichen"
               className={klassen('col-start-1 row-start-2 text-16', zeichen > MAX ? 'font-bold text-lampe' : 'text-gruen-100')}
@@ -455,6 +504,7 @@ export function ChatFenster({
             </span>
           )}
         </form>
+        {vorschreiben && entwurf && text && !gesperrt ? <p className="text-16 text-gruen-100">{vorschreiben.bereit}</p> : null}
         {/* Statuszeile: Live-Region nur, solange kein Hinweisband steht (dann meldet das Band, hinweisLage) */}
         <p
           ref={meldungRef}

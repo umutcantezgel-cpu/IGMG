@@ -10,7 +10,12 @@ export type Handlung = {
   zu?: string;
   /** Name des Kindes für seinen Stern */
   kind?: string;
+  /** Abmelden: das Kind und der Termin, für die Aktion auf dem Server */
+  kindId?: string;
 };
+
+/** Ein Kind in seiner Stunde; `eingetragen`: seine Anwesenheit, wenn die Lehrkraft sie erfasst hat */
+export type Stundenkind = { name: string; vorname: string; eingetragen?: string };
 
 /**
  * Eine Zeile von „Was ansteht“, wie der Server sie liefert: alle Zeiten, der Ort, die erlaubten Handlungen und was schon eingetragen
@@ -33,15 +38,83 @@ export type Anstehend = {
   beginn?: string;
   ende?: string;
   ort?: string;
-  /** Eigene Kinder, für die der Termin gilt; `eingetragen`: ihre Anwesenheit, wenn die Lehrkraft sie erfasst hat */
-  kinder?: { name: string; vorname: string; eingetragen?: string }[];
+  /** Eigene Kinder, für die der Termin gilt */
+  kinder?: Stundenkind[];
+  /** Eigene Kinder, die für diesen Tag schon abgemeldet sind */
+  abgemeldet?: Stundenkind[];
+  /** Stunde der Kinder: Termin für die Abmeldung */
+  termin?: string;
+  /** Weg zur Lehrkraft: der Elternkanal dieser Gruppe, wenn das Konto ihn lesen darf */
+  kanal?: string;
+  /** Was die Klasse in dieser Stunde lernt: nur die Titel der eingeplanten Stufen */
+  dran?: string[];
   handlungen?: Handlung[];
   /** Erfasste Anwesenheit für die Lehrkraft („Anwesenheit: 8 eingetragen“) */
   eingetragen?: string;
 };
 
-export type Zeilenworte = { heute: string; ort: string; stand: Record<Stand, string>; kurz: Record<Exclude<Stand, 'heute'>, string> };
-export type Anstehendes = { zeilen: Anstehend[]; worte: Zeilenworte; /** Zeit des Servers beim Rendern (ms) */ jetzt: number };
+export type Zeilenworte = {
+  heute: string;
+  ort: string;
+  abgemeldet: string;
+  stand: Record<Stand, string>;
+  kurz: Record<Exclude<Stand, 'heute'>, string>;
+};
+
+/**
+ * Umschlag eines Elternkanals im Samstagsbrett: wann zuletzt jemand anderes geschrieben hat – nie was und nie wer (ADR 0034). Mit mehreren
+ * Kanälen steht die Gruppe dabei. `kennung`: Name im Gerätespeicher, der sagt, bis wann auf diesem Gerät gelesen wurde.
+ */
+export type Brief = {
+  kennung: string;
+  href: string;
+  gruppe?: string;
+  letzte: number;
+  /** „19:00“ und „23.12.“ in Berliner Zeit */
+  uhr: string;
+  tag: string;
+};
+export type Brettworte = {
+  dran: string;
+  /** „Neues im Elternkanal“ und „Elternkanal“ */
+  neu: string;
+  kanal: string;
+  zuletzt: string;
+  heute: string;
+  gestern: string;
+};
+export type Brett = { briefe: Brief[]; worte: Brettworte };
+
+/** Texte der Sternschalter, mit den Platzhaltern {namen} und {tag} */
+export type Abmeldeworte = {
+  /** Sprachgebiet für „Emre und Yunus“ */
+  gebiet: string;
+  hinweis: string;
+  abgemeldet: string;
+  warum: string;
+  gruende: Record<'krank' | 'familie' | 'schule' | 'sonstiges', string>;
+  senden: string;
+  laeuft: string;
+  eins: string;
+  mehrere: string;
+  nicht: string;
+  doch: string;
+  schreiben: string;
+  sagen: string;
+  heute: string;
+  morgen: string;
+};
+
+export type Anstehendes = {
+  zeilen: Anstehend[];
+  worte: Zeilenworte;
+  /** Zeit des Servers beim Rendern (ms) */
+  jetzt: number;
+  /** Samstagsbrett der Eltern: „Dran ist“ und die Post */
+  brett?: Brett;
+  /** Eltern: Texte, um Kinder direkt an ihrem Stern abzumelden */
+  abmelden?: Abmeldeworte;
+};
 
 /** `spaeter`: an einem anderen Tag */
 export type Zeilenstand = Stand | 'spaeter';
@@ -92,13 +165,48 @@ export function istNah({ zeile, stand }: Zeile, jetzt: number): boolean {
 }
 
 /**
- * Die Handlungen, die gerade helfen: abmelden den ganzen Tag bis zum Beginn (Kinder werden morgens krank, nicht erst kurz vorher);
+ * Die Handlungen, die gerade helfen: abmelden jederzeit bis zum Beginn (auch am Vorabend, nie für eine Stunde, die läuft oder vorbei ist);
  * Anwesenheit von kurz vor dem Beginn an, nach dem Ende nur noch, solange nichts eingetragen ist.
  */
 export function handlungenJetzt(z: Zeile, jetzt: number): Handlung[] {
   return (z.zeile.handlungen ?? []).filter(({ art }) =>
-    art === 'abmelden' ? z.stand === 'heute' : istNah(z, jetzt) || (z.stand === 'vorbei' && !z.zeile.eingetragen),
+    art === 'abmelden' ? z.stand === 'heute' || z.stand === 'spaeter' : istNah(z, jetzt) || (z.stand === 'vorbei' && !z.zeile.eingetragen),
   );
+}
+
+/**
+ * In welchen Zeilen die Sterne der Kinder Schalter sind: in jeder Stunde, die heute noch kommt, und in der nächsten. Weiter hinten bleiben
+ * sie Zeichen, sonst meldet jemand aus Versehen für die falsche Woche ab.
+ */
+export function schalterZeilen(folge: readonly Zeile[], jetzt: number): Set<string> {
+  const offen = folge.filter((z) => handlungenJetzt(z, jetzt).some((h) => h.art === 'abmelden'));
+  return new Set(offen.filter((z, i) => i === 0 || z.stand === 'heute').map((z) => z.zeile.schluessel));
+}
+
+/**
+ * Wo die Sterne in der Fassung der Abmeldung stehen: in den Schalterzeilen und überall, wo schon ein Kind abgemeldet ist. Ist das letzte
+ * Kind abgemeldet, ist die Zeile kein Schalter mehr – Bestätigung, Fokus und der Weg zur Lehrkraft müssen trotzdem stehen bleiben.
+ */
+export function mitAbmeldung({ zeile, stand }: Zeile, schalter: ReadonlySet<string>): boolean {
+  return schalter.has(zeile.schluessel) || (!!zeile.abgemeldet?.length && stand !== 'vorbei');
+}
+
+/** Kalendertag in Berlin, verschoben um Tage; mittags gerechnet, damit die Zeitumstellung keinen Tag verschluckt */
+const mittagsTag = (ms: number, tage: number) =>
+  new Date(Date.parse(`${berlinerDatum(new Date(ms))}T12:00:00Z`) + tage * 86_400_000).toISOString().slice(0, 10);
+
+/** Wie der Tag einer Stunde im Satz heißt: „heute“, „morgen“, „Samstag“ – ab einer Woche mit Datum */
+export function tagwort({ datum, wochentag, wann }: Anstehend, jetzt: number, worte: Pick<Abmeldeworte, 'heute' | 'morgen'>): string {
+  if (datum === mittagsTag(jetzt, 0)) return worte.heute;
+  if (datum === mittagsTag(jetzt, 1)) return worte.morgen;
+  return datum < mittagsTag(jetzt, 7) ? wochentag : `${wochentag}, ${wann}`;
+}
+
+/** Wann der letzte Brief kam: „heute 19:00“, „gestern 19:00“ oder „19.12.“ */
+export function briefzeit({ letzte, uhr, tag }: Brief, jetzt: number, worte: Pick<Brettworte, 'heute' | 'gestern'>): string {
+  const am = berlinerDatum(new Date(letzte));
+  if (am === mittagsTag(jetzt, 0)) return `${worte.heute} ${uhr}`;
+  return am === mittagsTag(jetzt, -1) ? `${worte.gestern} ${uhr}` : tag;
 }
 
 /** Wie viel eines laufenden Termins vergangen ist (0 … 1), in ganzen Minuten; ohne Ende null. */

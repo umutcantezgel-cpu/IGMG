@@ -15,7 +15,8 @@
   /* Der Griff des Sterns ragt an beiden Enden über die Linie hinaus */
   overflow-x: clip;
 }
-.tagesbahnen:is([data-offen='imsak'], html[data-licht='imsak'] :not([data-offen])) {
+/* Bis das Programm läuft, steht nachts die erste Bahn offen: Als Nächstes kommt Imsak, und dabei bleibt es (Welle 20, D2) */
+.tagesbahnen:is([data-offen='imsak'], html:is([data-licht='imsak'], [data-licht='yatsi']) :not([data-offen])) {
   --offen: 1;
   --b1: 50vw;
   & .tagesbahn:nth-child(1) {
@@ -54,7 +55,7 @@
     --schub: auto;
   }
 }
-.tagesbahnen:is([data-offen='yatsi'], html[data-licht='yatsi'] :not([data-offen])) {
+.tagesbahnen[data-offen='yatsi'] {
   --offen: 6;
   --b6: 50vw;
   & .tagesbahn:nth-child(6) {
@@ -65,11 +66,11 @@
 /* Telefon: Der Tag läuft von oben nach unten; das nächste Gebet steht in der offenen Bahn, unter ihrer Kopfzeile */
 @media (width < 48rem) {
   .tagesbahn-inhalt {
-    grid-row-start: calc(var(--offen) * 2);
+    grid-row-start: calc(var(--offen) * 3);
   }
   .tagesbahnen .tagesbahn {
     grid-column-start: 1;
-    grid-row: calc(var(--i) * 2 + 1) / span 2;
+    grid-row: calc(var(--i) * 3 + 1) / span 3;
   }
 }
 @media (width >= 64rem) {
@@ -102,6 +103,101 @@
     inset: 0;
     overflow: clip;
   }
+}
+
+/* ---------- Umblättern: Ein ganzer Tag zieht ab, Himmel samt Zeiten; die Kante des Blatts ist ein heller Strich ---------- */
+.tagesbahn-wende {
+  z-index: 1;
+  & > div {
+    border-inline: 2px solid var(--licht-text);
+  }
+}
+/* „Heute | Morgen“ mit einem Strich darunter; er gleitet erst, wenn schon einmal geblättert wurde */
+.tageswahl {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(9.5rem, auto));
+    column-gap: 2rem;
+  }
+  /* Ohne Skript blättert nichts: Dann steht nur „Heute“ da */
+  @media (scripting: none) {
+    & > button + button {
+      display: none;
+    }
+  }
+  &::after {
+    position: absolute;
+    inset: auto auto 0 0;
+    inline-size: calc(50% - 0.625rem);
+    block-size: 0.25rem;
+    border-radius: 1rem;
+    background: var(--licht-text);
+    translate: calc(var(--tag) * (100% + 1.25rem)) 0;
+    content: '';
+    @media (width >= 48rem) {
+      inline-size: calc(50% - 1rem);
+      translate: calc(var(--tag) * (100% + 2rem)) 0;
+    }
+  }
+}
+
+/* ---------- Freitag: eine Zeile in der Mittagsbahn, unter ihrer Uhrzeit ---------- */
+.freitagszeile {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  @media (width < 48rem) {
+    grid-area: 8 / 1;
+    padding: 0 1rem 0.75rem 1.25rem;
+  }
+  /* Unter dem niedrigen Band der sechs Bahnen */
+  @media (48rem <= width < 64rem) {
+    position: absolute;
+    inset: 100% 0 auto;
+    align-items: center;
+    min-block-size: 7.5rem;
+    padding-inline: 2rem;
+    background: var(--color-papier);
+  }
+  @media (width >= 64rem) {
+    grid-area: 1 / 3 / span 2;
+    flex-direction: column;
+    align-self: start;
+    margin-block-start: 10.5rem;
+    padding-inline: clamp(0.75rem, 1.1vw, 1.25rem);
+  }
+}
+.tagesbahnen[data-freitag] {
+  @media (48rem <= width < 64rem) {
+    margin-block-end: 7.5rem;
+  }
+  /* Der Name des Freitagsgebets braucht mehr Platz als eine schmale Bahn; ist sie selbst die offene, steht die Zeile rechts oben */
+  @media (width >= 64rem) {
+    &:is([data-offen]:not([data-offen='ogle']), html:not([data-licht='ogle']) :not([data-offen])) {
+      --b3: max(8.4vw, 8.75rem);
+    }
+    &:is([data-offen='ogle'], html[data-licht='ogle'] :not([data-offen])) > .freitagszeile {
+      flex-direction: row;
+      justify-self: end;
+      margin-block-start: 5.25rem;
+      padding-inline-end: var(--innen);
+      @media (width < 90rem) {
+        & > .freitagszeile-bild {
+          display: none;
+        }
+      }
+    }
+  }
+}
+.freitagszeile-bild {
+  flex: none;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
 }
 
 /* ---------- Linie, Stern und Uhrzeit ---------- */
@@ -280,6 +376,9 @@
       animation: blatt-steht 420ms var(--ease-austritt) calc(var(--reihe) * 45ms) reverse both;
     }
   }
+  .tageswahl[data-lebt]::after {
+    transition: translate var(--dauer-geste) var(--ease-feder);
+  }
   .tageslauf-stern {
     rotate: calc(var(--x) * 1turn);
     transition: scale var(--dauer-wechsel) var(--ease-feder);
@@ -303,6 +402,57 @@
       transition:
         rotate var(--dauer-auftritt) var(--ease-standard),
         scale var(--dauer-wechsel) var(--ease-feder);
+    }
+  }
+}
+
+/* Große Schrift (`gross:`, kopfzeile.css): Jede Bahn ist so hoch wie ihre Zeile, nichts wird abgeschnitten */
+@media (width < 19rem) {
+  .tagesbahnen {
+    grid-template-rows: repeat(6, auto auto auto);
+    & .tagesbahn {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .tagesbahn-zeile {
+    grid-area: 1 / 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: auto;
+    padding-block: 0.5rem;
+    & > :first-child {
+      font-size: var(--text-24);
+    }
+    & > .lucide {
+      justify-self: end;
+    }
+  }
+  :is(.tageslauf-hinweis, .freitagszeile-bild) {
+    display: none;
+  }
+  /*
+   * Monatstabelle: Der Tag bleibt links stehen, die sechs Zeiten rollen darunter durch. Je ein Schatten liegt an den Rändern des
+   * Fensters fest, darüber fährt am Ende der Tabelle ihr eigener Grund: So ist er nur zu sehen, solange dort noch etwas kommt.
+   */
+  .monatsrolle {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gruen-700) transparent;
+    background:
+      linear-gradient(to left, var(--color-papier) 30%, transparent) 100% 0 / 3rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in oklab, var(--color-tinte) 40%, transparent), transparent) 100% 0 / 1.25rem 100% no-repeat scroll;
+  }
+  .monatstag {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--color-papier);
+    box-shadow: 1px 0 0 var(--color-linie);
+    tr.bg-sand > & {
+      background: var(--color-sand);
+    }
+    tr[aria-current='date'] > & {
+      background: var(--color-zypresse);
     }
   }
 }

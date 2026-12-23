@@ -76,6 +76,7 @@ export function ErfolgsAnsicht({
   text,
   weiter,
   verweise = [],
+  aktion,
   wand,
   bild,
 }: {
@@ -83,6 +84,8 @@ export function ErfolgsAnsicht({
   text: string;
   weiter?: { titel: string; schritte: string[] };
   verweise?: { href: string; label: string }[];
+  /** erster Knopf vor den Verweisen, z. B. „Geschwisterkind anmelden“; die Verweise sind dann alle umrandet */
+  aktion?: ReactNode;
   /** fertige Fliesenwand (`FormularMosaik fertig`); ohne sie steht das goldene Gitter hinter dem Text */
   wand?: ReactNode;
   /** Gegenstand statt Zeichen und Wand, z. B. die geschlossene Schultasche; ab lg rechts neben dem Text */
@@ -126,6 +129,7 @@ export function ErfolgsAnsicht({
           </ol>
         </div>
       ) : null}
+      {aktion}
       {verweise.length ? (
         <div className="flex flex-wrap gap-3">
           {verweise.map((v, i) => (
@@ -133,7 +137,7 @@ export function ErfolgsAnsicht({
               key={v.href}
               href={v.href}
               className={
-                i === 0
+                i === 0 && !aktion
                   ? 'inline-flex min-h-14 druck items-center rounded-pill border-2 border-weiss bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte'
                   : 'inline-flex min-h-14 druck items-center rounded-pill border-2 border-weiss px-7 text-20 font-bold text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte'
               }

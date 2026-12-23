@@ -21,8 +21,8 @@ const FACH =
 /** Schon unter dem Finger gefärbt; `hover` gilt auch, solange der Verweis unterwegs ist (`data-geht-hin`) */
 const FARBE = 'text-weiss hover:bg-gruen-800 hover:text-weiss active:bg-gruen-800';
 
-/** Unter 352 px bleiben die Zeichen, die Wörter hört nur der Screenreader */
-const SCHMAL = 'max-[22rem]:sr-only';
+/** Unter 352 px bleiben die Zeichen, die Wörter hört nur der Screenreader; mit großer Schrift sind es nur drei Fächer, mit Wort */
+const SCHMAL = 'max-[22rem]:sr-only gross:not-sr-only';
 
 /**
  * Sichtbar, sobald der Seitenkopf vorbei ist – auf den Seiten der Leiste selbst (`gleich`) von Anfang an – und wieder fort, wenn
@@ -105,7 +105,7 @@ export function DaumenleisteLive({
         {faecher.map(({ zeichen, label, href, hier }) => {
           const Zeichen = ZEICHEN[zeichen];
           return (
-            <li key={zeichen}>
+            <li key={zeichen} className={zeichen === 'koran' ? undefined : 'gross:hidden'}>
               {hier ? kapsel : null}
               <Link href={href} aria-current={hier ? 'page' : undefined} className={klassen(FACH, FARBE)}>
                 <Zeichen aria-hidden className="size-6 shrink-0" />

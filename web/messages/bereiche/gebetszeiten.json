@@ -15,6 +15,7 @@
       "tabEinstellungen": "Einstellungen",
       "naechstesTitel": "Nächstes Gebet: {name}",
       "naechstesMorgen": "{name} (morgen)",
+      "naechstesHeute": "{name} (heute)",
       "restStunden": "{stunden} Std. {minuten} Min.",
       "restMinuten": "{minuten} Min.",
       "qibla": "Qibla: {winkel}°",
@@ -48,6 +49,15 @@
         "vorschau": "Vorschau",
         "zwischen": "zwischen {von} und {bis}"
       },
+      "tageswahl": {
+        "aria": "Tag wählen",
+        "morgen": "Morgen",
+        "liste": "Gebetszeiten morgen"
+      },
+      "freitag": {
+        "name": "Freitagsgebet",
+        "beschreibung": "Beginn der Mittagszeit"
+      },
       "jahr": {
         "titel": "Das Jahr als ein Bild",
         "text": "Jede Spalte ist ein Tag, oben und unten ist Mitternacht. Im Winter drängen sich die Zeiten um den Mittag, im Sommer rücken sie weit auseinander. Ziehen Sie über das Bild.",
@@ -58,6 +68,16 @@
         "kurz": "Kürzester Tag",
         "lang": "Längster Tag",
         "ramadan": "Beginn des Ramadan"
+      },
+      "aufsTelefon": {
+        "titel": "Auf das Telefon legen",
+        "text": "Dann öffnet ein Tipp die Seite der Moschee. Die Gebetszeiten sehen Sie auch ohne Internet.",
+        "knopf": "Jetzt ablegen",
+        "fertig": "Die Moschee liegt jetzt auf Ihrem Telefon.",
+        "iphone1": "In Safari auf „Teilen“ tippen",
+        "iphone2": "„Zum Home-Bildschirm“ wählen",
+        "android1": "In Chrome das Menü öffnen",
+        "android2": "„Zum Startbildschirm hinzufügen“ wählen"
       }
     },
     "gebetszeitenQibla": {
@@ -222,6 +242,7 @@
       "tabEinstellungen": "Ayarlar",
       "naechstesTitel": "Sıradaki namaz vakti: {name}",
       "naechstesMorgen": "{name} (yarın)",
+      "naechstesHeute": "{name} (bugün)",
       "restStunden": "{stunden} sa. {minuten} dk.",
       "restMinuten": "{minuten} dk.",
       "qibla": "Kıble: {winkel}°",
@@ -255,6 +276,15 @@
         "vorschau": "Önizleme",
         "zwischen": "{von} ile {bis} arası"
       },
+      "tageswahl": {
+        "aria": "Gün seçin",
+        "morgen": "Yarın",
+        "liste": "Yarınki namaz vakitleri"
+      },
+      "freitag": {
+        "name": "Cuma namazı",
+        "beschreibung": "Öğle vaktinin başlangıcı"
+      },
       "jahr": {
         "titel": "Bir yıl, tek resim",
         "text": "Her sütun bir gündür, üst ve alt kenar gece yarısıdır. Kışın vakitler öğle çevresinde sıkışır, yazın birbirinden uzaklaşır. Resmin üzerinde gezinin.",
@@ -265,6 +295,16 @@
         "kurz": "En kısa gün",
         "lang": "En uzun gün",
         "ramadan": "Ramazan başlangıcı"
+      },
+      "aufsTelefon": {
+        "titel": "Telefonunuza koyun",
+        "text": "Caminin sayfası tek dokunuşla açılır. Namaz vakitlerini internet olmadan da görürsünüz.",
+        "knopf": "Şimdi ekleyin",
+        "fertig": "Cami artık telefonunuzda.",
+        "iphone1": "Safari’de “Paylaş”a dokunun",
+        "iphone2": "“Ana Ekrana Ekle”yi seçin",
+        "android1": "Chrome’da menüyü açın",
+        "android2": "“Ana ekrana ekle”yi seçin"
       }
     },
     "gebetszeitenQibla": {
@@ -429,6 +469,7 @@
       "tabEinstellungen": "Settings",
       "naechstesTitel": "Next prayer: {name}",
       "naechstesMorgen": "{name} (tomorrow)",
+      "naechstesHeute": "{name} (today)",
       "restStunden": "{stunden} h {minuten} min",
       "restMinuten": "{minuten} min",
       "qibla": "Qibla: {winkel}°",
@@ -462,6 +503,15 @@
         "vorschau": "Preview",
         "zwischen": "between {von} and {bis}"
       },
+      "tageswahl": {
+        "aria": "Choose the day",
+        "morgen": "Tomorrow",
+        "liste": "Tomorrow’s prayer times"
+      },
+      "freitag": {
+        "name": "Friday prayer",
+        "beschreibung": "Start of the midday time"
+      },
       "jahr": {
         "titel": "A year in one picture",
         "text": "Each column is a day, with midnight at the top and at the bottom. In winter the times crowd around noon, in summer they move far apart. Drag across the picture.",
@@ -472,6 +522,16 @@
         "kurz": "Shortest day",
         "lang": "Longest day",
         "ramadan": "Start of Ramadan"
+      },
+      "aufsTelefon": {
+        "titel": "Put it on your phone",
+        "text": "One tap then opens the mosque’s website. You can see the prayer times even without internet.",
+        "knopf": "Add it now",
+        "fertig": "The mosque is now on your phone.",
+        "iphone1": "In Safari, tap “Share”",
+        "iphone2": "Choose “Add to Home Screen”",
+        "android1": "In Chrome, open the menu",
+        "android2": "Choose “Add to home screen”"
       }
     },
     "gebetszeitenQibla": {

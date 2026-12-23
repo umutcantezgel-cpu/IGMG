@@ -74,6 +74,8 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('unser-jahr', 'unserJahr', 'bUnserJahr', '/unser-jahr'),
         p('spenden', 'spenden', 'bSpenden', '/spenden'),
         ...(schalter.newsletter ? [p('newsletter', 'newsletter', 'bNewsletter', '/newsletter')] : []),
+        // Erst der gezeichnete Raum, dann der echte: „Weiter mit“ führt von hier zu Kontakt & Besuch (Welle 20)
+        p('moschee-entdecken', 'raum', 'bRaum', '/moschee-entdecken'),
         p('kontakt', 'kontakt', 'bKontakt', '/kontakt'),
         p('igmg', 'igmg', 'bIgmg', '/igmg'),
       ],
@@ -119,7 +121,6 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('elifbe', 'elifbe', 'bElifbe', '/elifbe'),
         p('korankurse', 'korankurse', 'bKorankurse', '/bildung/korankurse'),
         p('voranmeldung', 'voranmeldung', 'bVoranmeldung', '/bildung/voranmeldung'),
-        p('moschee-entdecken', 'raum', 'bRaum', '/moschee-entdecken'),
         p('fliesenwerkstatt', 'werkstatt', 'bWerkstatt', '/fliesenwerkstatt'),
         p('ramadankalender', 'kinderkalender', 'bKinderkalender', '/ramadankalender'),
       ],

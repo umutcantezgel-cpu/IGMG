@@ -1,4 +1,5 @@
 import { kachel } from '@/lib/ornament/geometrie';
+import { anhaenger, semse } from '@/lib/ornament/semse';
 import { stern } from '@/lib/ornament/stern';
 import { Gegenstand } from './Gegenstand';
 import type { Tuerziel } from './ziele';
@@ -27,22 +28,6 @@ function klappe(d: number): string {
   );
 }
 
-/** Medaillon (Şemse): ovaler Kranz aus Bogenzacken, oben und unten spitzer */
-function semse(cx: number, cy: number, a: number, b: number, n = 20): string {
-  const ort = (i: number) => {
-    const w = (i / n) * 2 * Math.PI - Math.PI / 2;
-    return [cx + a * Math.cos(w), cy + b * Math.sin(w)] as const;
-  };
-  let d = `M${punkt(...ort(0))}`;
-  for (let i = 1; i <= n; i++) {
-    const [x, y] = ort(i);
-    const [u, v] = ort(i - 1);
-    const r = z(Math.hypot(x - u, y - v) * 0.56);
-    d += `A${r} ${r} 0 0 1 ${punkt(x, y)}`;
-  }
-  return `${d}Z`;
-}
-
 /** Eckstück (Köşebent): Viertelkranz um die linke obere Ecke `e` */
 function ecke(e: number, a: number, b: number, n = 5): string {
   let d = `M${e} ${e}H${z(e + a)}`;
@@ -56,10 +41,6 @@ function ecke(e: number, a: number, b: number, n = 5): string {
   }
   return `${d}Z`;
 }
-/** Anhänger über und unter dem Medaillon (Salbek), Spitze nach außen */
-const anhaenger = (x: number, y: number, s: number) =>
-  `M${punkt(x, y)}C${punkt(x - 11, y + s * 9)} ${punkt(x - 9, y + s * 17)} ${punkt(x, y + s * 27)}C${punkt(x + 9, y + s * 17)} ${punkt(x + 11, y + s * 9)} ${punkt(x, y)}Z`;
-
 /** Perlen auf dem Rand der Klappe: ganze Zahl, damit die Reihe ohne Lücke schließt */
 const PERLEN = 119;
 const rahmen = (d: number) => `M${d} ${d}H${B - d}V${H - d}H${d}Z`;

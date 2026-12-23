@@ -217,7 +217,7 @@ export default async function QuranEinstieg() {
                 zielText={tu('tajwidLink')}
                 className="content-start lg:grid-cols-1"
               />
-              <ul className="grid grid-cols-2 gap-x-10 border-t-2 border-tinte">
+              <ul className="grid grid-cols-2 gap-x-10 border-t-2 border-tinte gross:grid-cols-1">
                 {TAJWID_FAMILIEN.map((f) => (
                   <li key={f} className="flex flex-col gap-1 border-b border-linie py-4 md:py-6">
                     {/* Der Name trägt Farbe und Linie seiner Familie, darunter heißt das Muster beim Namen */}

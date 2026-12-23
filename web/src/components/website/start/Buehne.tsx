@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { PrayerTimesBar } from '@/components/website/PrayerTimesBar';
 import { Link } from '@/i18n/link';
@@ -27,6 +27,13 @@ const ARABISCH: Record<Gebet, string> = {
   aksam: 'مغرب',
   yatsi: 'عشاء',
 };
+
+/** Fliesen im Abstand 1, 2 und 3 um den Stern (dessen Fliese liegt auf 0–100) */
+const RINGE = [
+  'M-100-100H200V200H-100ZM0 0H100V100H0Z',
+  'M-200-200H300V300H-200ZM-100-100H200V200H-100Z',
+  'M-300-300H400V400H-300ZM-200-200H300V300H-200Z',
+];
 
 /**
  * Bühne der Startseite (ADR 0055): ein Himmel aus Fliesen in den Farben der laufenden Gebetszeit (`Himmel`). Die Sonne
@@ -98,6 +105,14 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
                   auslauf="max-md:himmel-auslauf"
                   className="buehne-wand -z-1 max-md:top-auto max-md:h-[36rem]"
                 />
+                {/* Auftritt (`gestaltung/torerwacht.css`): drei Ringe Fugen um den Stern, das Muster ist das des Himmels */}
+                <div aria-hidden className="torwacht-ringe buehne-wand himmel-raster absolute inset-0 -z-1 overflow-clip">
+                  {RINGE.map((d, i) => (
+                    <svg key={d} viewBox="-300 -300 700 700" style={{ '--i': i } as CSSProperties}>
+                      <path d={d} fillRule="evenodd" fill="url(#buehne-l)" />
+                    </svg>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="torweg-danach">

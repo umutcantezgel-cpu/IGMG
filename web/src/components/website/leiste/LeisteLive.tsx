@@ -108,7 +108,8 @@ export function LeisteLive({
   const beginntText =
     beginnt && heute ? texte.beginnt.replace('{gebet}', texte.namen[beginnt]).replace('{zeit}', zeit(heute[beginnt])) : '';
 
-  if (!heute) return null;
+  // Eine sehr alte Fassung aus dem Vorrat kennt heute nicht mehr: Dann steht keine Zeit da statt einer falschen
+  if (!heute || (jetzt && heute.datum !== datum)) return null;
 
   // Lichtmarke: Anteil des Tages zwischen den gleich breiten Spalten (Mitte Spalte i = Zeit i)
   const minute = jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null;
@@ -136,7 +137,9 @@ export function LeisteLive({
         aria-current={ist ? 'time' : undefined}
         className={klassen(
           'flex min-w-0 flex-col gap-y-0.5 rounded-md',
-          klein ? 'items-start border border-licht-linie/40 px-3 py-2.5' : 'items-center px-1 py-1.5',
+          klein
+            ? 'items-start border border-licht-linie/40 px-3 py-2.5 gross:flex-row gross:flex-wrap gross:items-baseline gross:justify-between'
+            : 'items-center px-1 py-1.5',
           ist && 'bg-licht-text text-licht-1',
           wechsel,
         )}
@@ -240,7 +243,7 @@ export function LeisteLive({
         <span
           key={gebet ?? 'ohne'}
           style={DAUER_WECHSEL}
-          className={klassen('flex min-w-0 flex-1 items-baseline justify-between gap-x-3', gewechselt && 'blendet-ein')}
+          className={klassen('flex min-w-0 flex-1 items-baseline justify-between gap-x-3 gross:flex-wrap', gewechselt && 'blendet-ein')}
         >
           <span className="sr-only">
             {texte.naechstes}
@@ -285,7 +288,7 @@ export function LeisteLive({
           </span>
         </p>
         {hinweis}
-        <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2">
+        <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2 gross:grid-cols-1">
           {GEBETE.map((g) => spalte(g, true))}
         </ul>
         <Link

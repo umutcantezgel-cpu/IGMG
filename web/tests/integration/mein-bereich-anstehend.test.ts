@@ -105,6 +105,13 @@ describe('Was ansteht: Zeiten und Rechte vom Server', () => {
     expect(zeilen[0]?.handlungen?.[0]?.href).toMatch(new RegExp(`/${emre}#kind-fehlt-heute$`));
     expect(zeilen[0]?.kinder?.[0]?.eingetragen).toBeUndefined();
     expect(JSON.stringify(zeilen)).not.toContain('Kind Fremd');
+    // Wer abgemeldet ist, steht als Umriss da; in der nächsten Stunde ist jedes eigene Kind ein Schalter
+    expect(zeilen[0]?.abgemeldet?.map((x) => x.name)).toEqual(['Kind Zwei']);
+    expect(zeilen[0]?.termin).toBe(stunde);
+    expect(zeilen[1]?.handlungen?.map((h) => [h.art, h.kind])).toEqual([
+      ['abmelden', 'Kind Eins'],
+      ['abmelden', 'Kind Zwei'],
+    ]);
   });
 
   it('Lehrkraft: Anwesenheit nur in der eigenen Gruppe; Kinder bekommen keine Handlung', async () => {

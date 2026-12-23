@@ -169,7 +169,11 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
     'formular.css': ['stein-setzt', 'saf-rolle'],
     'post.css': ['stempel-faellt', 'zettel-faellt'],
+    'aufgabenregal.css': ['regalband-faellt'],
     'aushang.css': ['blatt-haengt'],
+    'klassentueren.css': ['klassenfluegel-zu'],
+    'offline.css': ['ablegen-steigt', 'ablegen-setzt'],
+    'torerwacht.css': ['torwacht-stern', 'torwacht-fugen', 'torwacht-ring', 'torwacht-fluegel', 'torwacht-licht'],
     'raum.css': ['raum-leuchtet', 'raum-fahrt'],
     'werte.css': ['werte-steigt', 'werte-setzt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
@@ -177,6 +181,9 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'vorlage-kommt',
       'teppich-waechst',
       'lade-gleitet',
+      'band-wird-gross',
+      'kamm-schlaegt',
+      'gewebe-gibt-nach',
       'fliese-setzt-sich',
       'feld-glanz',
       'reihe-knuepft',
@@ -279,7 +286,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       const css = readFileSync(join(ordner, datei), 'utf8');
       const namen = [...css.matchAll(/@keyframes ([a-z-]+)/g)].map((m) => m[1]);
       expect(namen, datei).toEqual(BEREICHE[datei] ?? []);
-      if (/\banimation(?:-name)?:/.test(css)) expect(css, datei).toMatch(/@media \(prefers-reduced-motion: (?:no-preference|reduce)\)/);
+      if (/\banimation(?:-name)?:/.test(css)) expect(css, datei).toMatch(/@media (?:screen and )?\(prefers-reduced-motion: (?:no-preference|reduce)\)/);
     }
   });
 });

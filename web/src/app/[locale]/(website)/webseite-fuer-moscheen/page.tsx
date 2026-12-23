@@ -1,12 +1,13 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Calendar, Clock, GraduationCap, HandCoins, Mail, Newspaper } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, GraduationCap, HandCoins, Mail, Newspaper } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
-import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
+import { Formularblatt } from '@/components/website/formulare/Formularseite';
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
 import { Film } from '@/components/website/moschee-anfrage/Film';
+import { Modell } from '@/components/website/moschee-anfrage/Modell';
 import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
 import { Namensfliesen } from '@/components/website/moschee-anfrage/Namensfliesen';
 import { Schaufenster } from '@/components/website/moschee-anfrage/Schaufenster';
@@ -39,7 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Webseite für Moscheen (design/MosqueRequest.dc.html, Blatt S22, B07). Die Seite zeigt statt zu versprechen (ADR 0055): die sechs
+ * Webseite für Moscheen (design/MosqueRequest.dc.html, Blatt S22, B07). Die Seite zeigt statt zu versprechen (ADR 0055): Oben entsteht aus
+ * dem Namen der eigenen Moschee ein Entwurf (`Modell`), der sich verschicken und gleich anfragen lässt. Darunter die sechs
  * Himmel der Gebetszeiten, Muster aus dem Namen und Schrift aus Licht sind die eingebauten Bauteile selbst, danach die Funktionen
  * mit Weg zur echten Seite und das Formular (FormWizard, drei Schritte, Erfolgsbox).
  */
@@ -48,31 +50,13 @@ export default async function WebseiteFuerMoscheenSeite() {
   const [t, tf] = await Promise.all([getTranslations('moscheeAnfrage'), getTranslations('formulare')]);
   return (
     <Seitenrahmen bereich="keiner" seite="mosque-request" sprachZiel="/webseite-fuer-moscheen" pfad={[{ label: t('seite.brotkrumen') }]}>
-      <FormularKopf
-        titel={t('seite.titel')}
-        untertitel={t('seite.untertitel')}
-        oben={
-          <Link href="/" className={RUECKWEG}>
-            <ArrowLeft aria-hidden className="size-5" />
-            {t('nav.zurueck')}
-          </Link>
-        }
-        weiter={
-          <a
-            href="#anfrage"
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center"
-          >
-            {t('schau.zumFormular')}
-            <ArrowDown aria-hidden className="size-5" />
-          </a>
-        }
-      />
+      <Modell />
       <Film />
       <SechsHimmel />
       <Namensfliesen />
       <Lichtgruss />
       <Schaufenster />
-      <RaumBand />
+      <RaumBand besuch={false} />
       <section aria-labelledby="schau-funktionen" className="bg-sand">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">

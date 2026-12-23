@@ -1,4 +1,5 @@
 import { ArrowRight, Play } from 'lucide-react';
+import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 import { VOLL, ZEILE, ZEILEN_KNOPF } from './stil';
@@ -51,12 +52,15 @@ export function ArtikelLegende({ texte }: { texte: WissenTexte }) {
 export function ArtikelKarte({
   artikel: a,
   thema,
+  zumThema,
   texte,
   gross,
   onOeffnen,
 }: {
   artikel: ArtikelAnzeige;
   thema: Anzeige;
+  /** Adresse des Themas: Fehlt der Text noch, führt die Zeile dorthin */
+  zumThema?: string;
   /** Der erste Artikel der Liste steht als Aufmacher groß */
   gross?: boolean;
   texte: WissenTexte;
@@ -88,6 +92,10 @@ export function ArtikelKarte({
         >
           <ArrowRight aria-hidden className="size-6" />
         </button>
+      ) : zumThema ? (
+        <NextLink href={zumThema} prefetch={false} aria-label={`${thema.text}: ${a.titel.text}`} className={ZEILEN_KNOPF}>
+          <ArrowRight aria-hidden className="size-6" />
+        </NextLink>
       ) : null}
     </article>
   );
@@ -95,7 +103,8 @@ export function ArtikelKarte({
 
 /**
  * Aufmacher der Themenseite (ADR 0055, Welle 16): der erste Artikel als aufgeschlagenes Buch. Links Titel und Weg hinein, rechts die
- * Lesezeit und der Anfang des Texts. Beim Heranrollen schlägt sich die Seite auf.
+ * Lesezeit und der Anfang des Texts. Beim Heranrollen schlägt sich die Seite auf. Ohne Text gibt es ihn nicht, dann liegt dort das
+ * `Themenbuch`.
  */
 export function ArtikelAufmacher({
   artikel: a,
@@ -119,40 +128,26 @@ export function ArtikelAufmacher({
             {a.datum ? <span>{a.datum}</span> : null}
           </Angaben>
         ) : null}
-        {a.text ? (
-          <button
-            type="button"
-            aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
-            onClick={(e) => onOeffnen(e.currentTarget)}
-            className={klassen(VOLL, 'mt-auto after:absolute after:inset-0 max-md:w-full max-md:justify-center')}
-          >
-            {texte.weiterlesen}
-            <ArrowRight aria-hidden className="size-6" />
-          </button>
-        ) : null}
+        <button
+          type="button"
+          aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
+          onClick={(e) => onOeffnen(e.currentTarget)}
+          className={klassen(VOLL, 'mt-auto after:absolute after:inset-0 max-md:w-full max-md:justify-center')}
+        >
+          {texte.weiterlesen}
+          <ArrowRight aria-hidden className="size-6" />
+        </button>
       </div>
-      {a.text ? (
-        <div className="aufschlag-seite aufschlag-rechts">
-          {a.lesezeit ? (
-            <p className="aufschlag-zeit">
-              {minuten ? <span className="zeit text-ziffer leading-none!">{minuten}</span> : null} {a.lesezeit.replace(/^\d+\s*/u, '')}
-            </p>
-          ) : null}
-          <p lang={a.text.lang} className="aufschlag-anfang">
-            {a.text.text}
+      <div className="aufschlag-seite aufschlag-rechts">
+        {a.lesezeit ? (
+          <p className="aufschlag-zeit">
+            {minuten ? <span className="zeit text-ziffer leading-none!">{minuten}</span> : null} {a.lesezeit.replace(/^\d+\s*/u, '')}
           </p>
-        </div>
-      ) : (
-        // Noch kein Text: leere, linierte Seite mit dem Satz darauf, kein Knopf ins Leere und keine Lesezeit
-        <div className="aufschlag-seite aufschlag-rechts" data-leer="">
-          <p className="aufschlag-folgt">{texte.artikelBeispiel}</p>
-          <span aria-hidden className="aufschlag-zeilen">
-            {Array.from({ length: 7 }, (_, k) => (
-              <i key={k} />
-            ))}
-          </span>
-        </div>
-      )}
+        ) : null}
+        <p lang={a.text?.lang} className="aufschlag-anfang">
+          {a.text?.text}
+        </p>
+      </div>
     </article>
   );
 }

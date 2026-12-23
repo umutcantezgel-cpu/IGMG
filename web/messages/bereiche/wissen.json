@@ -12,10 +12,6 @@
       "themen": {
         "titel": "Entdecken Sie diese Themen"
       },
-      "filter": {
-        "gefiltert": "Gefiltert nach:",
-        "entfernen": "Filter entfernen"
-      },
       "reiter": {
         "gruppe": "Inhalte",
         "artikel": "Artikel",
@@ -69,7 +65,13 @@
       "einfuehrung": "Zum Thema",
       "vorher": "Vorheriges Thema",
       "naechster": "Nächstes Thema",
-      "weitereThemen": "Weitere Themen"
+      "weitereThemen": "Weitere Themen",
+      "buch": {
+        "wege": "Hier geht es weiter",
+        "ohneText": "Zu diesem Thema steht hier noch kein Text.",
+        "fragen": "Fragen Sie uns",
+        "fragenText": "Schreiben Sie uns, was Sie wissen möchten."
+      }
     }
   },
   "tr": {
@@ -84,10 +86,6 @@
       },
       "themen": {
         "titel": "Bu Konuları Keşfedin"
-      },
-      "filter": {
-        "gefiltert": "Şuna göre filtrelendi:",
-        "entfernen": "Filtreyi kaldır"
       },
       "reiter": {
         "gruppe": "İçerikler",
@@ -142,7 +140,13 @@
       "einfuehrung": "Konu hakkında",
       "vorher": "Önceki konu",
       "naechster": "Sonraki konu",
-      "weitereThemen": "Diğer konular"
+      "weitereThemen": "Diğer konular",
+      "buch": {
+        "wege": "Buradan devam edin",
+        "ohneText": "Bu konuda burada henüz bir yazı yok.",
+        "fragen": "Bize sorun",
+        "fragenText": "Merak ettiklerinizi bize yazın."
+      }
     }
   },
   "en": {
@@ -157,10 +161,6 @@
       },
       "themen": {
         "titel": "Explore These Topics"
-      },
-      "filter": {
-        "gefiltert": "Filtered by:",
-        "entfernen": "Remove filter"
       },
       "reiter": {
         "gruppe": "Content",
@@ -215,7 +215,13 @@
       "einfuehrung": "About this topic",
       "vorher": "Previous topic",
       "naechster": "Next topic",
-      "weitereThemen": "More topics"
+      "weitereThemen": "More topics",
+      "buch": {
+        "wege": "Where to go from here",
+        "ohneText": "There is no text on this topic here yet.",
+        "fragen": "Ask us",
+        "fragenText": "Write and tell us what you would like to know."
+      }
     }
   }
 }

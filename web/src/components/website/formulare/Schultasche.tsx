@@ -53,10 +53,14 @@ const ab = (n: number) => ({ '--ab': n }) as CSSProperties;
 export function Schultasche({
   schritte,
   name,
+  zweite = false,
   zu = false,
 }: {
   schritte: 4 | 6;
-  /** Vorname aus Schritt 1, steht auf dem Schild */ name?: string;
+  /** Vorname aus Schritt 1, steht auf dem Schild */
+  name?: string;
+  /** Tasche des Geschwisterkinds: andere Farbe, damit man sieht, dass eine neue gepackt wird */
+  zweite?: boolean;
   zu?: boolean;
 }) {
   const schild = (name ?? '').trim();
@@ -92,7 +96,10 @@ export function Schultasche({
         </g>
       ) : null}
       {/* Vorderwand mit Saum, Verschluss und Rahmen für das Schild */}
-      <path d="M44 102C76 112 204 112 236 102V214C236 226 226 236 214 236H66C54 236 44 226 44 214Z" className="fill-koralle" />
+      <path
+        d="M44 102C76 112 204 112 236 102V214C236 226 226 236 214 236H66C54 236 44 226 44 214Z"
+        className={zweite ? 'fill-salbei' : 'fill-koralle'}
+      />
       <path d="M44 102C76 112 204 112 236 102V112C204 122 76 122 44 112Z" className="fill-gruen-700" />
       <circle cx="140" cy="160" r="10" strokeWidth="5" className="fill-gruen-950 stroke-gold" />
       <rect x="78" y="190" width="124" height="36" rx="8" className="fill-tinte/25" />

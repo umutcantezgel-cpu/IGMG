@@ -243,6 +243,80 @@ main:has([data-schritt]) [data-testversion]::details-content {
 }
 
 /*
+ * Klassenwahl der Voranmeldung (Welle 20, `formulare/KlassenWahl.tsx`): Die Klasse, die zum Geburtsdatum passt, trägt ein goldenes
+ * Siegel auf der Oberkante ihrer Karte – ein Stern mit dem Alter, daran das Band.
+ */
+.klassenwahl-passt {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.75rem;
+  &:not(:has(:checked)) {
+    border-color: var(--color-gold);
+  }
+}
+.klassensiegel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 1rem;
+  display: flex;
+  align-items: center;
+  block-size: 2.25rem;
+  padding-inline: 2.875rem 1rem;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+.klassensiegel-stern {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -0.625rem;
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  translate: 0 -50%;
+  & > * {
+    grid-area: 1 / 1;
+  }
+  /* Goldener Stern mit dunklem Rand: hebt sich vom Band ab und bleibt nachts ein goldenes Siegel */
+  & > .sternform {
+    display: grid;
+    padding: 0.3125rem;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--color-gruen-950);
+    & > .sternform {
+      background: var(--color-gold);
+    }
+  }
+  & > :last-child {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Das Siegel wird aufgedrückt, wenn die Karte oben ankommt */
+  .klassensiegel-stern {
+    transition:
+      scale var(--dauer-geste) var(--ease-feder) var(--dauer-rueckmeldung),
+      rotate var(--dauer-geste) var(--ease-feder) var(--dauer-rueckmeldung);
+    @starting-style {
+      scale: 0;
+      rotate: -90deg;
+    }
+  }
+}
+[aria-busy='true'] .geschwisterknopf {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+/*
  * Angabenblatt der Voranmeldung (Welle 19, `formulare/Angabenblatt.tsx`): das ausgefüllte Papierformular, wie es im Ordner liegt –
  * gelocht, jede Angabe auf ihrer Linie. Es gleitet einmal von unten auf den Tisch; wer eben etwas geändert hat, sieht dort eine
  * goldene Marke am Rand. Gedruckt wird nur das Blatt (`druckblatt`).

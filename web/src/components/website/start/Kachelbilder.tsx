@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { cacheLife, cacheTag } from 'next/cache';
 import type { CSSProperties } from 'react';
+import { Klassending, Klassenfluegel } from '@/components/website/korankurse/Klassenbild';
 import { Leseband } from '@/components/website/start/Leseband';
 import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
@@ -14,6 +15,7 @@ import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet } from '@/lib/gebetszeiten/typen';
 import { uhrzeit } from '@/lib/i18n/format';
+import { KLASSEN } from '@/lib/lernen/schueler';
 import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
@@ -21,7 +23,7 @@ import { ladeQuranStand } from '@/server/queries/quran';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
 /**
- * Gegenstände der sechs Kacheln „Was Sie hier finden“ (Welle 13, ADR 0055): Jede zeigt, was dahinter liegt – mit den Daten von
+ * Gegenstände der sieben Kacheln „Was Sie hier finden“ (Welle 13, ADR 0055): Jede zeigt, was dahinter liegt – mit den Daten von
  * heute, wo es welche gibt. Alles vom Server, ohne Programm im Browser; Maße und Bewegung in `gestaltung/woche.css`.
  */
 
@@ -158,6 +160,24 @@ export async function NaechsterTerminBlatt({ sprache }: { sprache: Locale }) {
           {mitStrich(titel.text)}
         </span>
       </p>
+    </div>
+  );
+}
+
+/** Unterricht: die drei Klassentüren von `/bildung/korankurse` im Kleinen. Beim Hereinrollen gehen sie nacheinander auf. */
+export async function Klassentuerchen() {
+  const t = await getTranslations('korankurse.platte.schild');
+  return (
+    <div aria-hidden className="kachel-klassen">
+      {KLASSEN.map((klasse, i) => (
+        <span key={klasse} data-klasse={klasse} data-taglicht="" className="kachel-klasse" style={{ '--i': i } as CSSProperties}>
+          <span className="kachel-klasse-schild">{t(klasse)}</span>
+          <span className="kachel-klasse-raum">
+            <Klassending klasse={klasse} />
+            <Klassenfluegel klasse={klasse} klein />
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

@@ -31,14 +31,16 @@ export type WizardSchritt = { titel: string; vorab?: ReactNode; gruppen: WizardG
  * Schrittmarke (K-008): Fliese in Achtsternform; erledigt grün mit Häkchen, aktuell golden mit Ziffer, kommend als blasse,
  * noch nicht gesetzte Fliese. Jeder erledigte Schritt sieht gleich aus: Bunte Marken wirkten wie eine Bedeutung.
  */
-function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
+function Schrittmarke({ nr, stand, setztSich }: { nr: number; stand: Schrittstand; setztSich: boolean }) {
   return (
     <span
       aria-hidden
       style={platz(nr - 1)}
       className={cn(
-        'grid size-12 shrink-0 place-items-center font-display text-20 font-bold sternform',
-        stand === 'erledigt' && 'wizard-gesetzt bg-zypresse text-weiss',
+        // Große Schrift am Telefon: Sechs Marken nebeneinander bleiben so breit wie das Bild
+        'grid size-12 shrink-0 place-items-center font-display text-20 font-bold sternform gross:size-[12vw] gross:text-[6vw]',
+        stand === 'erledigt' && 'bg-zypresse text-weiss',
+        stand === 'erledigt' && setztSich && 'wizard-gesetzt',
         stand === 'aktuell' && 'bg-gold text-tinte',
         stand === 'kommend' && 'bg-gruen-100 text-tinte',
       )}
@@ -66,6 +68,7 @@ export async function FormWizard({
   schritte,
   aktuell,
   aendern = false,
+  fertig = [],
   fokusImBlatt = false,
   ergebnis,
   felder,
@@ -82,6 +85,8 @@ export async function FormWizard({
   aktuell: number;
   /** vom Angabenblatt aus geöffnet: „Weiter“ führt dorthin zurück */
   aendern?: boolean;
+  /** Schritte, die schon ausgefüllt mitkommen (Geschwisterkind): von Anfang an mit Häkchen */
+  fertig?: readonly number[];
   /** der Fokus gehört einer Stelle in `vorab` (dort `data-fokus`), nicht der Schrittzeile */
   fokusImBlatt?: boolean;
   ergebnis?: Fehlerstand;
@@ -108,7 +113,7 @@ export async function FormWizard({
   const zumBlatt = aendern && schritt < letzter;
   /** Wie weit das Formular ausgefüllt ist: Beim Ändern bleiben die übrigen Schritte erledigt */
   const weit = zumBlatt ? letzter : schritt;
-  const stand = (i: number): Schrittstand => (i === schritt ? 'aktuell' : i < weit ? 'erledigt' : 'kommend');
+  const stand = (i: number): Schrittstand => (i === schritt ? 'aktuell' : i < weit || fertig.includes(i) ? 'erledigt' : 'kommend');
   const weiter = zumBlatt ? 'blatt' : 'weiter';
   return (
     <div
@@ -141,7 +146,7 @@ export async function FormWizard({
           {schritte.map((s, i) => (
             <Fragment key={s.titel}>
               {i > 0 ? <span className="wizard-linie h-1 flex-1" style={platz(i)} /> : null}
-              <Schrittmarke nr={i + 1} stand={stand(i)} />
+              <Schrittmarke nr={i + 1} stand={stand(i)} setztSich={!fertig.includes(i)} />
             </Fragment>
           ))}
         </div>
@@ -162,7 +167,7 @@ export async function FormWizard({
                   i === schritt ? 'text-tinte' : 'text-tinte-2',
                 )}
               >
-                <Schrittmarke nr={i + 1} stand={stand(i)} />
+                <Schrittmarke nr={i + 1} stand={stand(i)} setztSich={!fertig.includes(i)} />
                 <span className="min-w-0">{s.titel}</span>
                 {stand(i) === 'erledigt' ? <span className="sr-only">{t('wizard.erledigt')}</span> : null}
               </span>

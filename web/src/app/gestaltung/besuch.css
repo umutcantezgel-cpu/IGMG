@@ -1,1 +1,281 @@
-/* Gestaltung „besuch“ (Welle 20, C1): der Weg „Besuch in unserer Moschee“ mit vier Stationen auf /kontakt. Bewegung immer mit reduzierter Variante. */
+/* Gestaltung „besuch“ (Welle 20, C1): der Weg „Besucher willkommen“ mit vier Stationen auf /kontakt. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Ein Boden von oben, wie man ihn beim Gehen sieht: Pflaster, Schwelle, Vorraum, Teppich. Am Telefon läuft er am linken Rand nach
+ * unten (`--lauf` 180 Grad), ab 64rem quer durch die Seite. Die Zeichnungen gehen nach unten und drehen sich mit (`--richtung`).
+ */
+.besuchsweg {
+  --richtung: 0deg;
+  --lauf: 180deg;
+  --quer: 90deg;
+  --mass: 0.92;
+  --rand: 1rem;
+  /* Breite des Bodens am Telefon: 7.5rem bei 390 px, auf schmaleren Geräten weniger, damit die Wörter daneben Platz haben */
+  --streifen: min(7.5rem, 60vw - 7.125rem);
+  --stein: color-mix(in oklab, var(--color-lampe) 42%, var(--color-sand));
+  --steinfuge: color-mix(in oklab, var(--color-gold) 45%, var(--stein));
+  html[data-nacht] & {
+    --stein: color-mix(in oklab, var(--color-lampe) 58%, var(--color-gruen-950));
+  }
+  display: flow-root;
+}
+@media (width >= 48rem) {
+  .besuchsweg {
+    --rand: 2rem;
+  }
+}
+/* Große Schrift am Telefon (wie `gross` in globals.css): Der Boden bleibt als schmaler Streifen am Rand */
+@media (width < 19rem) {
+  .besuchsweg {
+    --streifen: 12vw;
+  }
+}
+.besuchsweg-station {
+  display: grid;
+  grid-template-columns: var(--streifen) minmax(0, 1fr);
+  column-gap: min(1.25rem, 5vw);
+}
+/* Die Schrift der Antworten rechnet mit dieser Breite (cqi): „Geschlossen“ und „Hauptbahnhof“ passen in eine Zeile */
+.besuchsweg-text {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block: 1.75rem 2.25rem;
+}
+.besuchsweg-boden {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  margin-inline-start: calc(-1 * var(--rand));
+}
+/* Die Schritte gehen über die Kante ihrer Station bis ins Licht der Tür */
+.besuchsweg-boden[data-boden='strasse'] {
+  z-index: 1;
+  overflow: visible;
+}
+.besuchsweg-ding {
+  position: relative;
+  overflow: visible;
+  inline-size: var(--streifen);
+  scale: var(--mass);
+  rotate: var(--richtung);
+}
+.besuchsweg-ding[data-ding='brief'] {
+  rotate: none;
+}
+
+/* Böden. Pflaster: Läuferverband; Vorraum: große Platten; Teppich: rotes Feld mit goldenen Streifen in Gebetsreihen */
+.besuchsweg-boden:is([data-boden='strasse'], [data-boden='tuer']) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='72'%3E%3Cpath d='M0 1H80M0 37H80M20 0V36M60 36V72' stroke='%231b5440' stroke-width='2'/%3E%3C/svg%3E"),
+    var(--color-salbei);
+}
+.besuchsweg-boden[data-boden='vorraum'],
+.besuchsweg-boden[data-boden='tuer']::before {
+  background:
+    linear-gradient(90deg, var(--steinfuge) 2px, transparent 2px) 0 0 / 5rem 100%,
+    linear-gradient(var(--steinfuge) 2px, transparent 2px) 0 0 / 100% 5rem,
+    var(--stein);
+}
+.besuchsweg-boden[data-boden='tuer']::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 0;
+  background-position: 0 100%;
+}
+.besuchsweg-boden[data-boden='teppich'] {
+  background:
+    linear-gradient(
+      var(--quer),
+      var(--color-gruen-950) 0.5rem,
+      var(--color-gold) 0.5rem 0.75rem,
+      transparent 0.75rem calc(100% - 0.75rem),
+      var(--color-gold) calc(100% - 0.75rem) calc(100% - 0.5rem),
+      var(--color-gruen-950) calc(100% - 0.5rem)
+    ),
+    linear-gradient(
+      var(--lauf),
+      var(--color-gruen-950) 0.5rem,
+      var(--color-gold) 0.5rem 0.75rem,
+      var(--color-koralle) 0.75rem 1.5rem,
+      var(--color-gold) 1.5rem 1.625rem,
+      transparent 1.625rem
+    ),
+    var(--color-koralle);
+}
+/* Fransen des Teppichs, noch auf dem Stein */
+.besuchsweg-boden[data-boden='vorraum']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 0.5rem;
+  background: repeating-linear-gradient(var(--quer), var(--color-weiss) 0 0.25rem, transparent 0.25rem 0.5rem);
+}
+
+/* Zeichnung */
+.besuchsweg-schatten {
+  fill: var(--color-gruen-950);
+  opacity: 0.28;
+}
+.besuchsweg-leder {
+  fill: var(--color-gruen-950);
+}
+[data-paar='kind'] .besuchsweg-leder {
+  fill: var(--color-koralle);
+}
+[data-paar='halb'] .besuchsweg-leder {
+  fill: var(--color-gruen-700);
+}
+.besuchsweg-oeffnung {
+  fill: var(--color-gold);
+  opacity: 0.9;
+}
+.besuchsweg-naht {
+  fill: none;
+  stroke: var(--color-weiss);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.besuchsweg-tritt {
+  fill: var(--color-minze);
+}
+.besuchsweg-bucht {
+  fill: none;
+  stroke: var(--color-weiss);
+  stroke-width: 4;
+}
+.besuchsweg-leuchte {
+  fill: none;
+  stroke: var(--color-lampe);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.besuchsweg-schwelle {
+  fill: var(--color-weiss);
+}
+.besuchsweg-kante {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 3;
+}
+.besuchsweg-holz {
+  fill: var(--color-koralle);
+}
+.besuchsweg-licht-nah {
+  stop-color: var(--color-lampe);
+}
+.besuchsweg-licht-fern {
+  stop-color: var(--color-lampe);
+  stop-opacity: 0;
+}
+.besuchsweg-medaillon {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 3;
+}
+.besuchsweg-umschlag {
+  fill: color-mix(in oklab, var(--color-lampe) 40%, var(--color-weiss));
+}
+.besuchsweg-falz {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* Tür: offen, zu oder (ohne Skript) angelehnt */
+.besuchsweg {
+  --oeffnung: 30deg;
+  &:has([data-offen='ja']) {
+    --oeffnung: 84deg;
+  }
+  &:has([data-offen='nein']) {
+    --oeffnung: 0deg;
+  }
+}
+.besuchsweg-fluegel {
+  transform-origin: 46px 14px;
+  rotate: calc(-1 * var(--oeffnung));
+}
+.besuchsweg-schein {
+  opacity: 0.35;
+  .besuchsweg:has([data-offen='ja']) & {
+    opacity: 0.95;
+  }
+  .besuchsweg:has([data-offen='nein']) & {
+    opacity: 0;
+  }
+}
+
+@media (width >= 64rem) {
+  .besuchsweg {
+    --richtung: -90deg;
+    --lauf: 90deg;
+    --quer: 180deg;
+    --mass: 1;
+    --rand: max(2rem, calc((100vw - var(--container-inhalt)) / 2 + 2rem));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: 18rem auto;
+  }
+  .besuchsweg-station {
+    grid-row: span 2;
+    grid-template: subgrid / minmax(0, 1fr);
+    &:first-child .besuchsweg-boden {
+      margin-inline-start: calc(-1 * var(--rand));
+      padding-inline-start: var(--rand);
+    }
+    &:last-child .besuchsweg-boden {
+      margin-inline-end: calc(-1 * var(--rand));
+      padding-inline-end: var(--rand);
+    }
+  }
+  .besuchsweg-boden {
+    margin-inline-start: 0;
+  }
+  .besuchsweg-ding {
+    inline-size: auto;
+    block-size: 11rem;
+    &[data-ding='ankunft'] {
+      block-size: 22rem;
+    }
+    &[data-ding='schuhe'] {
+      block-size: 9.5rem;
+    }
+  }
+  .besuchsweg-boden[data-boden='tuer']::before {
+    inset: 0 0 0 50%;
+    background-position: 100% 0;
+  }
+  .besuchsweg-boden[data-boden='vorraum']::after {
+    inset: 0 0 0 auto;
+    block-size: auto;
+    inline-size: 0.5rem;
+  }
+  .besuchsweg-text {
+    padding: 2rem 1.75rem 4.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .besuchsweg-fluegel {
+    transition: rotate var(--dauer-moment) var(--ease-eintritt) 300ms;
+  }
+  .besuchsweg-schein {
+    transition: opacity var(--dauer-moment) var(--ease-standard) 300ms;
+  }
+  /* Die Schritte kommen beim Heranrollen einer nach dem anderen */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .besuchsweg-tritt {
+      animation: einblenden linear both;
+      animation-timeline: --besuchsweg;
+      animation-range: entry calc(20% + var(--i) * 12%) entry calc(30% + var(--i) * 12%);
+    }
+    .besuchsweg-boden[data-boden='strasse'] {
+      view-timeline: --besuchsweg block;
+    }
+  }
+}

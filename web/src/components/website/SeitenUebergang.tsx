@@ -396,6 +396,10 @@ export function SeitenUebergang() {
         for (let bilder = 0; feld && feld.checkVisibility() && bilder < 40; bilder++) await pause(16);
         await Promise.race([new Promise(requestAnimationFrame), pause(50)]);
         const geladen = await warteAufAbrufe(url.pathname, LADEN_MS);
+        // Tür mit Flügeln: Erst gehen sie auf, dann geht es hindurch
+        if (link.dataset.fluegel !== undefined) {
+          await Promise.race([Promise.allSettled(link.getAnimations({ subtree: true }).map((a) => a.finished)), pause(420)]);
+        }
         if (nummer !== klicks || location.href !== von) return;
         clearTimeout(uhr);
         if (sprache) {

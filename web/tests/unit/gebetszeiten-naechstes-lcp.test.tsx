@@ -25,6 +25,9 @@ const tage: GebetszeitTag[] = [
 const namen = { imsak: 'Imsak', gunes: 'Güneş', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
 const texte: GebetszeitenSeiteTexte = {
   naechstesMorgen: '{name} (morgen)',
+  naechstesHeute: '{name} (heute)',
+  tageswahl: { aria: 'Tag wählen', morgen: 'Morgen', liste: 'Morgen', tage: {} },
+  freitag: { name: 'Freitag', beschreibung: 'Mittag', angabe: null, hutba: { text: 'Lesen', zusatz: null, href: '#', sprache: 'de' } },
   stand: 'berechnet (vorläufig)',
   verbleibt: 'verbleibt: {zeit}',
   restStunden: '{stunden} Std. {minuten} Min.',

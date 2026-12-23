@@ -4,6 +4,7 @@ import type { Antwort, Aufgabe, AufgabenTyp, Lektion } from '../aufgaben/schema'
 import type { EreignisEntwurf } from '../ereignisse/typen';
 import { noteAus } from '../bewertung';
 import { GEMELDETE_TYPEN, xpFuer } from './xp';
+import { saatAus } from './zufall';
 
 /**
  * Lektionssitzung als reiner Zustandsautomat (PLAN §4 „Ablauf der Lektion“, Vorbild `lib/elifbe/uebung.ts` und
@@ -26,6 +27,9 @@ import { GEMELDETE_TYPEN, xpFuer } from './xp';
  *   `GEMELDETE_TYPEN` (Sprechen, Schreiben; Abzeichen „Erstes Sprechen/Schreiben“); übersprungene zählen nicht.
  * - Die Funktionen geben neue Zustände und die zu speichernden Ereignis-Entwürfe zurück; Gerät, Nummer, Zeit und
  *   Lerntag ergänzt der Ausgang (lokal/ausgang.ts).
+ * - Unterbrechen und weitermachen (Welle 20): `standVon` gibt den Stand als kleine Zahlenlisten ohne Antworten heraus, `setzeFort`
+ *   nimmt ihn wieder auf. Eine beantwortete Aufgabe trägt darin ihren Versuch, zählt also kein zweites Mal. Etwa nach jeder
+ *   achten Aufgabe hält die Lektion an (`haelt`).
  * - Die Bewertung kommt vom Aufrufer (`pruefe(s, antwort, bewerte)`): der Spieler nimmt die des geladenen Übungs-Chunks,
  *   damit keine Bewertung eines Typs in der Route liegt (KERN 4.0 §9); Tests nehmen `aufgaben/bewerte.ts`.
  */
@@ -229,3 +233,91 @@ export const zusammenfassung = (s: Sitzung): Zusammenfassung => ({
   gesamt: gewertet(s),
   xp: xpDerSitzung(s),
 });
+
+// ——— Unterbrechen und weitermachen (Welle 20, E2) ———
+
+/** Stand einer laufenden Lektion: nur Zahlen und Urteile, keine Antworten. `kennung` steht für genau diese Aufgaben. */
+export type SitzungsStand = {
+  kennung: string;
+  reihe: number[];
+  /** nächste Aufgabe in `reihe`; ihre Länge, wenn nach der letzten Rückmeldung nur noch „Weiter“ fehlte */
+  pos: number;
+  versuche: number[];
+  urteile: (Urteil | null)[];
+  abgeschlossen: boolean[];
+  uebersprungen: boolean[];
+};
+
+const kennungen = new WeakMap<readonly Aufgabe[], string>();
+/** Fingerabdruck der gespielten Aufgaben: ändert sich mit dem Paket und mit „Hörübungen aus“ bzw. „Sprechübungen aus“. */
+function kennungVon(aufgaben: readonly Aufgabe[]): string {
+  let k = kennungen.get(aufgaben);
+  if (!k) {
+    const text = JSON.stringify(aufgaben);
+    k = `${text.length}.${saatAus(text)}`;
+    kennungen.set(aufgaben, k);
+  }
+  return k;
+}
+
+/** Was zum Weitermachen nötig ist; `null` vor der ersten Antwort und nach dem Ende. */
+export function standVon(s: Sitzung): SitzungsStand | null {
+  // Die Rückmeldung ist gelesen, bewertet wurde schon beim Prüfen: weiter geht es mit der nächsten Aufgabe
+  const pos = s.phase === 'rueckmeldung' ? s.pos + 1 : s.pos;
+  if (s.phase === 'fertig' || pos < 1) return null;
+  const { reihe, versuche, erstesUrteil: urteile, abgeschlossen, uebersprungen } = s;
+  return { kennung: kennungVon(s.aufgaben), reihe, pos, versuche, urteile, abgeschlossen, uebersprungen };
+}
+
+const liste = <T>(x: unknown, n: number, gut: (y: unknown) => y is T): x is T[] => Array.isArray(x) && x.length === n && x.every(gut);
+const istZahl =
+  (bis: number) =>
+  (y: unknown): y is number =>
+    Number.isInteger(y) && (y as number) >= 0 && (y as number) <= bis;
+const istJa = (y: unknown): y is boolean => typeof y === 'boolean';
+const istUrteil = (y: unknown): y is Urteil | null => y === null || y === 'richtig' || y === 'tippfehler' || y === 'falsch';
+
+/**
+ * Eine unterbrochene Lektion wieder aufnehmen: `frisch` ist die gerade geladene. Passt der Stand nicht ganz dazu (anderes
+ * Paket, andere Übungen, beschädigt), beginnt sie neu (`null`). Jede Aufgabe vor `pos` muss einen Versuch haben oder
+ * übersprungen sein, sonst würde sie ein zweites Mal gewertet.
+ */
+export function setzeFort(frisch: Sitzung, stand: SitzungsStand): Sitzung | null {
+  const n = frisch.aufgaben.length;
+  const { reihe, pos, versuche, urteile, abgeschlossen, uebersprungen } = stand;
+  if (
+    stand.kennung !== kennungVon(frisch.aufgaben) ||
+    !Array.isArray(reihe) ||
+    !liste(reihe, reihe.length, istZahl(n - 1)) ||
+    !istZahl(reihe.length)(pos) ||
+    pos < 1 ||
+    !liste(versuche, n, istZahl(WEITERE_VERSUCHE + 1)) ||
+    !liste(urteile, n, istUrteil) ||
+    !liste(abgeschlossen, n, istJa) ||
+    !liste(uebersprungen, n, istJa) ||
+    reihe.slice(0, pos).some((i) => !versuche[i] && !uebersprungen[i]) ||
+    urteile.some((u, i) => (u === null) !== (versuche[i] === 0))
+  )
+    return null;
+  return { ...frisch, reihe, pos, versuche, erstesUrteil: urteile, abgeschlossen, uebersprungen };
+}
+
+/** Wieder aufgenommen nach der letzten Rückmeldung: Es fehlt nur noch „Weiter“, dann entstehen `lektion` und `xp` (einmal). */
+export function beende(s: Sitzung): Schritt {
+  return s.phase === 'frage' && s.pos >= s.reihe.length ? weiterAb(s, s.pos) : { sitzung: s, ereignisse: [] };
+}
+
+/** Stellen für einen Halt: gleiche Stücke von etwa acht Aufgaben, unter vierzehn keiner. */
+export function haltepunkte(anzahl: number): number[] {
+  if (anzahl < 14) return [];
+  const stuecke = Math.max(2, Math.round(anzahl / 8));
+  return Array.from({ length: stuecke - 1 }, (_, i) => Math.round(((i + 1) * anzahl) / stuecke));
+}
+
+/** So viele Aufgaben sind durch, wenn die Lektion gerade an einem Halt steht (im ersten Durchgang), sonst `null`. */
+export function haelt(s: Sitzung): number | null {
+  const a = aktuell(s);
+  if (!a || a.wiederholung || s.phase !== 'frage') return null;
+  const vorher = s.reihe[s.pos - 1] ?? a.index;
+  return haltepunkte(s.aufgaben.length).some((h) => vorher < h && h <= a.index) ? a.index : null;
+}

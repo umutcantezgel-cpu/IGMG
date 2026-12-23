@@ -1,6 +1,9 @@
 import 'server-only';
-import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, max, ne, or, sql } from 'drizzle-orm';
+import { cache } from 'react';
 import { db, schema, type Transaktion } from '@/lib/db';
+import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { einwilligungGilt, einwilligungsLage } from '@/lib/konto/sechzehn';
 import { uhrzeitBerlin, berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { entschluessele, verschluessele } from '@/lib/krypto';
@@ -172,6 +175,48 @@ async function lageDaten(kanal: KanalLage, kontext: GruppenKontext, jetzt: Date)
     regelnBestaetigt: regeln.length > 0,
   };
 }
+
+/** Ein Elternkanal der eigenen Kinder: welche Gruppe und wann dort zuletzt jemand anderes geschrieben hat – sonst nichts (ADR 0034). */
+export type Elternpost = { gruppeId: string; gruppe: Mehrsprachig; letzte: number | null };
+
+/**
+ * Elternkanäle, die dieses Elternkonto gerade lesen darf (Welle 20, B1), der mit der jüngsten fremden Nachricht zuerst. Heraus kommt nur
+ * die Uhrzeit: kein Text, kein Name, keine Anzahl. Eigene und entfernte Nachrichten zählen nicht. Je Anfrage einmal.
+ */
+export const elternpost = cache(async (kontext: GruppenKontext): Promise<Elternpost[]> => {
+  const gruppen = [...new Set([...kontext.kinder.values()].flatMap((g) => [...g]))].filter((id) =>
+    darfInGruppe(kontext, 'chat.eltern.lesen', id),
+  );
+  if (!gruppen.length) return [];
+  const jetzt = new Date();
+  const zeilen = await db
+    .select({ gruppeId: schema.gruppe.id, gruppe: schema.gruppe.name, kanalId: schema.chatKanal.id })
+    .from(schema.gruppe)
+    .leftJoin(schema.chatKanal, and(eq(schema.chatKanal.gruppeId, schema.gruppe.id), eq(schema.chatKanal.art, 'eltern')))
+    .where(and(inArray(schema.gruppe.id, gruppen), eq(schema.gruppe.status, 'aktiv'), ne(schema.gruppe.chatModus, 'aus')));
+  // Ohne Kanalzeile hat dort noch niemand gelesen oder geschrieben; sie entsteht beim ersten Öffnen
+  const lesbar: typeof zeilen = [];
+  for (const z of zeilen) {
+    const kanal = z.kanalId ? await ladeKanal(z.kanalId) : null;
+    if (!z.kanalId || (kanal && (await leseLage(kanal, kontext, jetzt)) === 'ok')) lesbar.push(z);
+  }
+  const kanaele = lesbar.flatMap((z) => z.kanalId ?? []);
+  if (!kanaele.length) return lesbar.map(({ gruppeId, gruppe }) => ({ gruppeId, gruppe, letzte: null }));
+  const n = schema.chatNachricht;
+  const letzte = await db
+    .select({ kanalId: n.kanalId, zeit: max(n.erstelltAm) })
+    .from(n)
+    .where(and(inArray(n.kanalId, kanaele), isNull(n.entferntAm), or(isNull(n.absenderId), ne(n.absenderId, kontext.benutzerId))))
+    .groupBy(n.kanalId);
+  const zeitVon = new Map(letzte.map((l) => [l.kanalId, l.zeit?.getTime() ?? null]));
+  return lesbar
+    .map(({ gruppeId, gruppe, kanalId }) => ({ gruppeId, gruppe, letzte: (kanalId && zeitVon.get(kanalId)) || null }))
+    .sort((a, b) => (b.letzte ?? 0) - (a.letzte ?? 0));
+});
+
+/** Kennung eines Elternkanals im Gerätespeicher (gesehen, Entwurf): je Konto eine andere und ohne die Datenbank nicht zuzuordnen. */
+export const geraeteKennung = (benutzerId: string, gruppeId: string): string =>
+  createHash('sha256').update(`elternkanal ${benutzerId} ${gruppeId}`).digest('hex').slice(0, 16);
 
 export type ChatNachricht = {
   id: number;

@@ -29,7 +29,7 @@ function andereWebsite(wert: string | null): URL | null {
 /** Briefmarke mit der Fliese der Moschee, darüber der Stempel mit dem Ort. */
 function Marke({ name }: { name: string }) {
   return (
-    <div aria-hidden className="umschlag-marke relative shrink-0 justify-self-end">
+    <div aria-hidden className="umschlag-marke relative shrink-0 justify-self-end gross:col-span-full">
       <div className="briefmarke h-35 w-28 bg-weiss p-2 md:h-56 md:w-49 md:p-2.5">
         <Fliese kennung={name} ton="koralle" ausschnitt={260} className="block size-full" />
       </div>
@@ -72,7 +72,7 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
       <div data-taglicht className="umschlag">
         <div className="umschlag-papier @container relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-5 px-5 pt-5 pb-8 md:gap-x-10 md:gap-y-6 md:px-10 md:pt-8 md:pb-14">
           <section aria-labelledby="kontakt-daten" className="contents">
-            <h2 id="kontakt-daten" className="text-20 font-bold md:text-24">
+            <h2 id="kontakt-daten" className="text-20 font-bold md:text-24 gross:col-span-full">
               {t('kontaktdaten.titel')}
             </h2>
             <Marke name={tf('ort')} />

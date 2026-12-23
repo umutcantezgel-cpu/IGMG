@@ -84,7 +84,7 @@ export default async function MoscheeEntdecken() {
   ) as Record<Station, Stationstext>;
   const fragen = Object.fromEntries(STATIONEN.map(({ id }) => [id, t(`raetsel.fragen.${id}`)])) as Record<Station, string>;
   return (
-    <Seitenrahmen bereich="bildung" seite="moschee-entdecken" sprachZiel="/moschee-entdecken" pfad={[{ label: t('titel') }]}>
+    <Seitenrahmen bereich="moschee" seite="moschee-entdecken" sprachZiel="/moschee-entdecken" pfad={[{ label: t('titel') }]}>
       <PageHeader seite="moschee-entdecken" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--messing)" />
       <Raum
         texte={{

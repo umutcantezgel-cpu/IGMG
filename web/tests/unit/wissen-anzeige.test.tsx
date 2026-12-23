@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
+import { baueMenues } from '@/components/website/navigation';
+import { DINGNAMEN } from '@/components/website/ornament/Dinge';
 import { wissenInhalt } from '@/components/website/wissen/inhalt';
+import { themaWeiter } from '@/components/website/wissen/ThemaWeiter';
+import { einbandFuerThema, wegeFuerThema } from '@/components/website/wissen/themenwege';
+import { pfadFuer } from '@/i18n/navigation';
+import { NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
 
 /**
  * Islamisches Wissen ohne Platzhalter der Gemeinde (Vorstellung 23.11.2026): Autorzeile nur mit gepflegtem Namen, Videos
@@ -97,5 +103,38 @@ describe('wissenAnzeige', () => {
       );
       expect(texte).not.toMatch(/⟦[^⟧]*⟧/);
     }
+  });
+});
+
+/** Welle 20: Kein Thema endet leer, und das Buch am Seitenende führt durch die Themen statt durchs Menü */
+describe('Wege eines Themas', () => {
+  const THEMEN = [
+    ...['allah', 'fivestoesarz', 'mosque', 'jihad', 'worship', 'faith', 'islam', 'quran', 'prophet', 'sunnah', 'community', 'ummah'],
+    ...['hajj-umrah', 'islamic-calendar', 'zakat-fitra-qurban', 'friday-prayer', 'neues-thema'],
+  ];
+  const menue = baueMenues(
+    (s) => s,
+    (z) => pfadFuer(z, 'de'),
+  )
+    .flatMap((m) => m.punkte)
+    .map((p) => p.schluessel);
+
+  it.each(THEMEN)('%s: mindestens drei Wege mit „Fragen Sie uns“, jeder zu einer vorhandenen Seite, keiner doppelt', (slug) => {
+    const { haus, verband } = wegeFuerThema(slug);
+    expect(haus.length + verband.length + 1).toBeGreaterThanOrEqual(3);
+    for (const k of haus) expect(menue).toContain(k);
+    for (const k of verband) expect(NETZWERK_SCHLUESSEL).toContain(k);
+    expect(new Set([...haus, ...verband]).size).toBe(haus.length + verband.length);
+    // Ohne eigenen Gegenstand („Allah“, neue Themen) reine Geometrie
+    expect([...DINGNAMEN, 'sternfliese']).toContain(einbandFuerThema(slug).ding);
+  });
+
+  it('der Einband trägt das nächste Thema, nach dem letzten und bei einem unbekannten die Übersicht', () => {
+    const themen = ['allah', 'quran'].map((schluessel) => ({ schluessel, label: { text: schluessel } }));
+    const nach = (slug: string) =>
+      themaWeiter(themen, slug, (z) => pfadFuer(z, 'de'), { naechster: 'Nächstes Thema', uebersicht: 'Übersicht', themen: 'Themen' });
+    expect(nach('allah')).toMatchObject({ label: 'quran', href: '/islamisches-wissen/quran', rel: 'next', einband: { ding: 'buch' } });
+    for (const slug of ['quran', 'fehlt'])
+      expect(nach(slug)).toMatchObject({ label: 'Übersicht', href: '/islamisches-wissen', einband: { ding: 'regal' } });
   });
 });

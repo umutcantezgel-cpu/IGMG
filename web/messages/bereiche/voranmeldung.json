@@ -140,6 +140,18 @@
         "leer": "nicht angegeben",
         "zeigen": "Angabe ansehen",
         "eingetragen": "eingetragen"
+      },
+      "passung": {
+        "siegel": "passt zu {jahre} Jahren",
+        "andere": "Mit {jahre} Jahren passt meist „{klasse}“. Sie können trotzdem gern diese Klasse wählen.",
+        "zuJung": "Die Kindergarten-Gruppe ist für Kinder ab 4½ Jahren. Voranmelden können Sie Ihr Kind schon jetzt."
+      },
+      "geschwisterkind": {
+        "anmelden": "Geschwisterkind anmelden",
+        "hinweis": "Adresse und Eltern sind dann schon ausgefüllt.",
+        "hinweisBeitrag": "Adresse, Eltern und Bankverbindung sind dann schon ausgefüllt.",
+        "einleitung": "Für das Geschwisterkind haben wir Adresse und Eltern übernommen. Es fehlen nur noch das Kind und Ihr Einverständnis.",
+        "einleitungBeitrag": "Für das Geschwisterkind haben wir Adresse, Eltern und Bankverbindung übernommen. Es fehlen nur noch das Kind, die Gesundheit und Ihr Einverständnis."
       }
     }
   },
@@ -284,6 +296,18 @@
         "leer": "belirtilmedi",
         "zeigen": "Yazdıklarımı göster",
         "eingetragen": "belirtildi"
+      },
+      "passung": {
+        "siegel": "{jahre} yaşa uygun",
+        "andere": "{jahre} yaş için genelde “{klasse}” uygundur. İsterseniz bu sınıfı da seçebilirsiniz.",
+        "zuJung": "Anasınıfı 4,5 yaşından itibarendir. Çocuğunuzun ön kaydını şimdiden yapabilirsiniz."
+      },
+      "geschwisterkind": {
+        "anmelden": "Kardeşini de kaydet",
+        "hinweis": "Adres ve veli bilgileri hazır gelir.",
+        "hinweisBeitrag": "Adres, veli ve banka bilgileri hazır gelir.",
+        "einleitung": "Kardeşi için adres ve veli bilgilerini aktardık. Geriye yalnızca çocuğun bilgileri ve onaylarınız kaldı.",
+        "einleitungBeitrag": "Kardeşi için adres, veli ve banka bilgilerini aktardık. Geriye yalnızca çocuğun bilgileri, sağlık ve onaylarınız kaldı."
       }
     }
   },
@@ -428,6 +452,18 @@
         "leer": "not given",
         "zeigen": "Show what I wrote",
         "eingetragen": "provided"
+      },
+      "passung": {
+        "siegel": "right for age {jahre}",
+        "andere": "At age {jahre}, “{klasse}” is usually the right class. You are welcome to choose this one all the same.",
+        "zuJung": "The kindergarten group is for children from 4½ years. You can already pre-register your child now."
+      },
+      "geschwisterkind": {
+        "anmelden": "Register a brother or sister",
+        "hinweis": "The address and parents will already be filled in.",
+        "hinweisBeitrag": "The address, parents and bank details will already be filled in.",
+        "einleitung": "For the brother or sister we have carried over the address and parents. Only the child and your consent are left.",
+        "einleitungBeitrag": "For the brother or sister we have carried over the address, parents and bank details. Only the child, health and your consent are left."
       }
     }
   }

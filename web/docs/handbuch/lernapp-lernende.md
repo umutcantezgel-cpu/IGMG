@@ -36,6 +36,8 @@ Für alle, die mit der Lern-App der Gemeinde lernen. Kurze Sätze, kurze Schritt
 4. Tippe auf **„Weiter“**.
 5. Was nicht geklappt hat, kommt **am Ende noch einmal**. Ohne Strafe.
 
+**Pause:** Längere Lektionen machen unterwegs **Halt**: „Weiter oder später?“ Tippst du auf **„Später“**, geht es beim nächsten Öffnen genau dort weiter. Das gilt sieben Tage auf diesem Gerät, auch wenn du die Lektion einfach verlässt.
+
 **Tippfehler:** Ein kleiner Fehler zählt oft trotzdem („Fast richtig – das zählt“). Die App zeigt dir, worauf du achten sollst.
 
 **Mit der Tastatur:** Jede Aufgabe geht auch ohne Maus. Ziffern 1 bis 4 wählen eine Antwort, Pfeiltasten wechseln.

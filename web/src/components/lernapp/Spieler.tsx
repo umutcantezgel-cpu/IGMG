@@ -20,9 +20,15 @@ import type { Antwort, AufgabenTyp, ImplementierterTyp, Lektion } from '@/lib/le
 import { SELBSTBEWERTUNG } from '@/lib/lernapp/bewertung';
 import {
   aktuell,
+  beende,
   fortschritt,
+  haelt,
   pruefe,
+  type Schritt,
+  setzeFort,
   type Sitzung,
+  type SitzungsStand,
+  standVon,
   starte,
   ueberspringe,
   weiter,
@@ -48,6 +54,7 @@ import {
   STANDARD_OPTIONEN,
   type UiSprache,
 } from './typen';
+import { Zwischenhalt } from './Zwischenhalt';
 
 /**
  * Lektionsspieler (PLAN §4, KERN §7–§9): spielt eine Lektion als reinen Zustandsautomaten (engine/sitzung.ts) und meldet
@@ -68,6 +75,9 @@ import {
  * Übung selbst (`ueberspringe`, ohne Bewertung). `sprechen` und `schreiben` bewerten sich selbst und gehen ohne Rückmeldeblatt weiter;
  * `grammatik_tipp` und „Ich kann gerade nicht sprechen“ überspringen ohne Wertung. Texte zusätzlich aus den Namensräumen
  * `tastatur`, `aufgaben2`, `sprechen` und `schreiben`.
+ *
+ * Unterbrechen und weitermachen (`merken`, Welle 20): Nach jeder Antwort geht der Stand aufs Gerät, noch vor den Ereignissen;
+ * beim nächsten Öffnen steht dieselbe Aufgabe da. Etwa nach jeder achten Aufgabe hält die Lektion an (`Zwischenhalt`).
  *
  * „Fehler melden“ (`melden`, Schalter `lernapp_meldungen`, L3-06b): Knopf im Rückmeldeblatt; der Dialog mit ALTCHA ist ein
  * eigener Chunk und lädt erst nach dem Klick (Spieler-Budget). Ohne Netz ein ehrlicher Hinweis statt Dialog.
@@ -99,9 +109,14 @@ export type SpielerProps = {
    * mit `texte.abschluss` steht sie unter Ergebnis und XP (B-30, B-33, B-34).
    */
   abschluss?: AbschlussAnzeige | null;
-  /** Am Ende zeigt der Abschluss den Teppich des Kurses: Platz dafür gleich freihalten (kein Sprung) */
-  teppich?: boolean;
+  /** Am Ende zeigt der Abschluss den Teppich des Kurses (`kurz`: den ganzen der Einheit): Platz dafür gleich freihalten (kein Sprung) */
+  teppich?: boolean | 'kurz';
+  /** Stand der laufenden Lektion auf dem Gerät und „Später“ am Zwischenhalt; ohne (Wiederholung, Einstufung) kein Halt */
+  merken?: MerkenOption;
 };
+
+/** `onStand` läuft vor `onEreignis`: Bricht dazwischen etwas ab, fehlt höchstens eine Bewertung, doppelt zählt keine. */
+export type MerkenOption = { stand: SitzungsStand | null; onStand: (stand: SitzungsStand | null) => void; spaeterHref: string };
 
 /** Ziel des Knopfs „Weiter: <Titel>“; `oeffne` wechselt ohne neues Laden der Seite */
 export type NaechsteLektion = { adresse: string; titel?: string; titelSprache?: UiSprache; oeffne: () => void };
@@ -177,10 +192,16 @@ export function Spieler({
   abgabe,
   abschluss,
   teppich,
+  merken,
 }: SpielerProps) {
   const id = useId();
   const [{ lektion: gespielt, stumme }] = useState(() => spielbar(lektion, optionen));
-  const [s, setS] = useState<Sitzung>(() => starte(gespielt, { ohne: optionen.hoeren ? [] : HOER_TYPEN }));
+  const [s, setS] = useState<Sitzung>(() => {
+    const frisch = starte(gespielt, { ohne: optionen.hoeren ? [] : HOER_TYPEN });
+    return (merken?.stand && setzeFort(frisch, merken.stand)) || frisch;
+  });
+  /** Zwischenhalt: so viele Aufgaben sind durch */
+  const [halt, setHalt] = useState<number | null>(null);
   // Aufgabe, die sich nur überspringen lässt (Hörübung ohne Audio): kein „Prüfen“
   const [nurWeiterBei, setNurWeiterBei] = useState<number | null>(null);
   const [antwort, setAntwort] = useState<Antwort | null>(null);
@@ -208,8 +229,12 @@ export function Spieler({
     }
     // Das Blatt haftet am unteren Rand und ist schon im Bild: ohne Rollen, sonst springt die Aufgabe weg
     if (s.phase === 'rueckmeldung') weiterKnopf.current?.focus({ preventScroll: true });
-    else titel.current?.focus();
-  }, [s.phase, s.pos]);
+    else if (halt !== null) {
+      // Der Webstuhl beginnt oben, wo das schmale Band stand
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      titel.current?.focus({ preventScroll: true });
+    } else titel.current?.focus();
+  }, [s.phase, s.pos, halt]);
 
   // nächsten Übungstyp vorab laden (eigener Chunk mit Bewertung, KERN §9) – ab der ersten Eingabe, damit beim Öffnen nur
   // die erste Aufgabe lädt (Spieler-Route: zusätzlich zur Hülle ≤ 60 KB, TBT)
@@ -219,7 +244,14 @@ export function Spieler({
     if (eingabe && naechste && naechste.typ in AUFGABEN_LADER) void ladeTyp(naechste.typ as ImplementierterTyp).catch(() => undefined);
   }, [eingabe, s.aufgaben, s.reihe, s.pos]);
 
-  const sende = (ereignisse: EreignisEntwurf[]) => ereignisse.forEach((e) => onEreignis(e));
+  /** Neuer Zustand: zuerst der Stand aufs Gerät, dann die Ereignisse (`merken`) */
+  function uebernimm({ sitzung, ereignisse }: Schritt) {
+    merken?.onStand(standVon(sitzung));
+    setS(sitzung);
+    setHalt(merken ? haelt(sitzung) : null);
+    ereignisse.forEach((e) => onEreignis(e));
+    if (sitzung.phase === 'fertig') onFertig?.(zusammenfassung(sitzung));
+  }
 
   function gibAb(x: Antwort) {
     // die Bewertung kommt mit dem Chunk des Typs; ohne geladene Komponente gibt es keine Antwort
@@ -228,19 +260,16 @@ export function Spieler({
     const r = pruefe(s, x, bewerte);
     // Selbstbewertung (Sprechen, Schreiben): die Lernenden haben schon geurteilt – ohne Rückmeldeblatt weiter
     if (SELBSTBEWERTUNG.has(x.typ)) return schliesse(r.sitzung, r.ereignisse);
-    setS(r.sitzung);
+    uebernimm(r);
     setMeldung('');
-    sende(r.ereignisse);
   }
 
   /** Nach einer Zwischenstufe direkt zur nächsten Aufgabe (bzw. zum Ende). */
   function schliesse(zwischen: Sitzung, vorher: EreignisEntwurf[]) {
     const r = weiter(zwischen);
-    setS(r.sitzung);
+    uebernimm({ sitzung: r.sitzung, ereignisse: [...vorher, ...r.ereignisse] });
     setAntwort(null);
     setMeldung('');
-    sende([...vorher, ...r.ereignisse]);
-    if (r.sitzung.phase === 'fertig') onFertig?.(zusammenfassung(r.sitzung));
   }
 
   function absenden(e: FormEvent<HTMLFormElement>) {
@@ -267,13 +296,10 @@ export function Spieler({
   }
 
   function naechste() {
-    const r = weiter(s);
-    setS(r.sitzung);
+    uebernimm(weiter(s));
     setAntwort(null);
     setMeldung('');
     setMeldeHinweis('');
-    sende(r.ereignisse);
-    if (r.sitzung.phase === 'fertig') onFertig?.(zusammenfassung(r.sitzung));
   }
 
   /** „Weiter: <Titel>“ ohne neues Laden; mit Taste oder Mausrad geöffnet (neuer Tab) bleibt es ein gewöhnlicher Verweis */
@@ -290,13 +316,10 @@ export function Spieler({
   /** Ohne Wertung weiter (gelesener Tipp, Hörübung ohne Audio, „Ich kann gerade nicht hören/sprechen“). */
   function ueberspringeAufgabe({ typen, hoeren, meldung }: { typen?: readonly AufgabenTyp[]; hoeren?: boolean; meldung?: string } = {}) {
     if (s.phase !== 'frage') return;
-    const r = ueberspringe(s, { typen, hoeren });
-    setS(r.sitzung);
+    uebernimm(ueberspringe(s, { typen, hoeren }));
     setAntwort(null);
     setMeldung(meldung ?? '');
     setSprung(meldung ?? '');
-    sende(r.ereignisse);
-    if (r.sitzung.phase === 'fertig') onFertig?.(zusammenfassung(r.sitzung));
   }
 
   function erneutLaden() {
@@ -304,11 +327,32 @@ export function Spieler({
     setLadeVersuch((n) => n + 1);
   }
 
+  // Halt unterwegs; oder wieder geöffnet, als nach der letzten Rückmeldung nur noch „Weiter“ fehlte
+  const amSchluss = s.phase === 'frage' && !a;
+  if (merken && (halt !== null || amSchluss)) {
+    const nr = halt ?? s.aufgaben.length;
+    return (
+      <Zwischenhalt
+        id={`${id}-halt`}
+        titelRef={titel}
+        gewebt={s.abgeschlossen.slice(0, nr)}
+        anzahl={s.aufgaben.length}
+        stand={f(texte.spieler.halt, { nr, anzahl: s.aufgaben.length })}
+        texte={texte.spieler}
+        spaeterHref={amSchluss ? undefined : merken.spaeterHref}
+        onWeiter={() => (amSchluss ? uebernimm(beende(s)) : setHalt(null))}
+      />
+    );
+  }
+
   if (s.phase === 'fertig' || !a) {
     const z = zusammenfassung(s);
     const [vorTitel = '', nachTitel = ''] = texte.spieler.weiterMit.split('{titel}');
     return (
-      <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
+      <section
+        aria-labelledby={`${id}-fertig`}
+        className={`fertig ${teppich ? 'fertig-teppich' : ''} ${teppich === 'kurz' ? 'fertig-kurz' : ''}`}
+      >
         <div className="fertig-kopf">
           {/* Nach einer Lektion eines Kurses ist die neue Fliese das Zeichen (`Knuepfmoment`), sonst der Stern */}
           {z.gesamt && !teppich ? <AbschlussRing /> : null}

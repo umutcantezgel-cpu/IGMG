@@ -1,35 +1,34 @@
-import { ArrowRight } from 'lucide-react';
-import { Link } from '@/i18n/link';
-import { klassen } from '@/lib/klassen';
-import { ThemaBild } from './ThemaFliese';
+import type { Ziel } from '@/i18n/navigation';
+import type { WeiterZiel } from '../WeiterMit';
+import { TUERZIELE } from '../weiter/ziele';
+import { einbandFuerThema } from './themenwege';
 import type { ThemaAnzeige } from './typen';
 
 /**
- * Schluss eines langen Erklärtextes: das nächste Thema als Reddâde (ADR 0055, Welle 6) – in Handschriften steht das erste Wort der
- * nächsten Seite schräg am unteren Rand –, daneben sein Bild. Das vorige Thema steht oben an der Wand (`Nischenwand`).
- * Server-Komponente.
+ * Wohin das Buch am Ende einer Themenseite führt (Welle 20): zum nächsten Thema, nach dem letzten zur Übersicht. Ohne diese Angabe
+ * folgte es dem Menü, und jedes Thema endete beim Tesbih. Das vorige Thema steht oben an der Wand (`Nischenwand`).
  */
-export function ThemaWeiter({ naechster, text }: { naechster: ThemaAnzeige; text: string }) {
-  return (
-    <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
-      <Link
-        href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: naechster.schluessel } }}
-        rel="next"
-        className="flex flex-col text-gruen-700 no-underline hover:text-koralle md:flex-row-reverse md:items-stretch md:justify-between"
-      >
-        <ThemaBild slug={naechster.schluessel} beschriftung={naechster.label.text} className="h-56 shrink-0 md:h-80 md:w-2/5 lg:h-96" />
-        <span className="reddade-feld">
-          <span className="reddade">
-            <span className="text-18 font-bold">{text}</span>
-            <span className="flex items-center gap-4 md:gap-6">
-              <span lang={naechster.label.lang} className={klassen('reddade-wort', naechster.label.text.length > 18 && 'reddade-lang')}>
-                {naechster.label.text}
-              </span>
-              <ArrowRight aria-hidden className="size-9 shrink-0 md:size-14" />
-            </span>
-          </span>
-        </span>
-      </Link>
-    </div>
-  );
+export function themaWeiter(
+  themen: ThemaAnzeige[],
+  aktuell: string,
+  adresse: (ziel: Ziel) => string,
+  texte: { naechster: string; uebersicht: string; themen: string },
+): WeiterZiel {
+  const hier = themen.findIndex((th) => th.schluessel === aktuell);
+  const naechster = hier < 0 ? undefined : themen[hier + 1];
+  if (!naechster)
+    return {
+      label: texte.uebersicht,
+      beschreibung: texte.themen,
+      href: adresse('/islamisches-wissen'),
+      einband: TUERZIELE['islamisches-wissen'],
+    };
+  return {
+    label: naechster.label.text,
+    lang: naechster.label.lang,
+    beschreibung: texte.naechster,
+    href: adresse({ pathname: '/islamisches-wissen/[thema]', params: { thema: naechster.schluessel } }),
+    rel: 'next',
+    einband: einbandFuerThema(naechster.schluessel),
+  };
 }

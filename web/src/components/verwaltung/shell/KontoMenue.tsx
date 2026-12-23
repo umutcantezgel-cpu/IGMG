@@ -3,6 +3,7 @@
 import { ChevronDown, LogOut, UserRound, UserRoundCog } from 'lucide-react';
 import NextLink from 'next/link';
 import { useRef, useState } from 'react';
+import { loescheEntwuerfe } from '@/components/chat/entwurf';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,7 +37,7 @@ export function KontoMenue({
   const umschalten = (neu: boolean) => (neu ? requestAnimationFrame(() => setTimeout(() => setOffen(true), 0)) : setOffen(false));
   return (
     <>
-      <form ref={formular} action={abmelden} hidden />
+      <form ref={formular} action={abmelden} onSubmit={loescheEntwuerfe} hidden />
       <DropdownMenu open={offen} onOpenChange={umschalten} modal={false}>
         <DropdownMenuTrigger className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border border-licht-text/40 bg-licht-1 px-5 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 aria-expanded:bg-licht-text aria-expanded:text-licht-1 max-verwaltung:size-12 max-verwaltung:justify-center max-verwaltung:px-0">
           <UserRound aria-hidden className="size-5" />

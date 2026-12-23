@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   type Anstehend,
   ausschnitt,
+  briefzeit,
   handlungenJetzt,
   istNah,
+  mitAbmeldung,
+  schalterZeilen,
   tagesfolge,
+  tagwort,
   vergangen,
   zeilenstand,
 } from '@/components/mein-bereich/tagesfolge';
@@ -85,7 +89,8 @@ describe('Was ansteht: Tagesfolge', () => {
   it('Handlungen im richtigen Moment: abmelden bis zum Beginn, Anwesenheit ab einer Stunde vorher', () => {
     const eltern = zeile({ handlungen: [abmelden] });
     expect(['08:00', '15:59', '16:00', '18:00'].map((z) => arten(eltern, um(z)).length)).toEqual([1, 1, 0, 0]);
-    expect(arten(eltern, um('23:00', '2026-12-22'))).toEqual([]);
+    // Auch am Vorabend, aber nie für eine Stunde, die läuft oder vorbei ist
+    expect(arten(eltern, um('23:00', '2026-12-22'))).toEqual(['abmelden']);
     const lehrkraft = zeile({ handlungen: [anwesenheit] });
     expect(['14:59', '15:00', '16:45', '18:00'].map((z) => arten(lehrkraft, um(z)).length)).toEqual([0, 1, 1, 1]);
     const fertig = zeile({ handlungen: [anwesenheit], eingetragen: 'Anwesenheit: 8 eingetragen' });
@@ -101,5 +106,55 @@ describe('Was ansteht: Tagesfolge', () => {
     expect(vergangen(laeuft, um('16:45'))).toBe(0.5);
     expect(vergangen(laeuft, um('16:45') + 59_000)).toBe(0.5);
     expect(vergangen({ zeile: zeile(), stand: 'heute' }, um('15:30'))).toBeNull();
+  });
+
+  it('Sterne sind Schalter in der nächsten Stunde und in jeder, die heute noch kommt', () => {
+    const mit = (mehr: Partial<Anstehend>) => zeile({ handlungen: [abmelden], ...mehr });
+    const abends = mit({ schluessel: 'abends', beginn: '19:00', zeitraum: { von: um('19:00'), bis: um('20:00') } });
+    const samstag = { ...spaeter, handlungen: [abmelden] };
+    const schalter = (zeilen: Anstehend[], jetzt: number) => [...schalterZeilen(tagesfolge(zeilen, jetzt), jetzt)];
+    expect(schalter([mit({}), abends, samstag], um('12:00'))).toEqual(['heute', 'abends']);
+    expect(schalter([mit({}), abends, samstag], um('16:30'))).toEqual(['abends']);
+    expect(schalter([mit({}), samstag], um('18:00'))).toEqual(['samstag']);
+    // Ohne Recht liefert der Server keine Handlung
+    expect(schalter([zeile(), spaeter], um('12:00'))).toEqual([]);
+  });
+
+  it('behält die Bestätigung in jeder Zeile, in der ein Kind abgemeldet ist, auch weiter unten', () => {
+    const kind = { name: 'Beispiel', vorname: 'Beispiel' };
+    const oben = zeile({ handlungen: [abmelden] });
+    // Zweite Stunde des Tages, das einzige Kind ist gerade abgemeldet worden: keine Handlung mehr, kein Schalter
+    const unten = zeile({
+      schluessel: 'abends',
+      einzelheit: '18:00–19:00',
+      beginn: '18:00',
+      zeitraum: { von: um('18:00'), bis: um('19:00') },
+      abgemeldet: [kind],
+    });
+    const da = (jetzt: number) => {
+      const folge = tagesfolge([oben, unten, spaeter], jetzt);
+      const schalter = schalterZeilen(folge, jetzt);
+      return folge.filter((z) => mitAbmeldung(z, schalter)).map((z) => z.zeile.schluessel);
+    };
+    expect(da(um('12:00'))).toEqual(['heute', 'abends']);
+    expect(da(um('19:30'))).toEqual([]);
+  });
+
+  it('nennt den Tag im Satz und die Zeit des letzten Briefes', () => {
+    const worte = { heute: 'heute', morgen: 'morgen', gestern: 'gestern' };
+    const am = (datum: string) => tagwort(zeile({ datum, wochentag: 'Samstag', wann: '26.12.' }), um('23:30'), worte);
+    expect(['2026-12-23', '2026-12-24', '2026-12-26', '2026-12-29', '2026-12-30'].map(am)).toEqual([
+      'heute',
+      'morgen',
+      'Samstag',
+      'Samstag',
+      'Samstag, 26.12.',
+    ]);
+    const brief = (letzte: number) => briefzeit({ kennung: 'x', href: '/x', letzte, uhr: '19:00', tag: '19.12.' }, um('00:10'), worte);
+    expect([brief(um('00:05')), brief(um('19:00', '2026-12-22')), brief(um('19:00', '2026-12-19'))]).toEqual([
+      'heute 19:00',
+      'gestern 19:00',
+      '19.12.',
+    ]);
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, useEffect, useRef } from 'react';
-import { BAND, type Band, BORDUERE, borduere, geknuepft, KELIM, knoten, RAPPORT, WOLLE } from './muster';
+import { BAND, type Band, BORDUERE, borduere, geknuepft, KELIM, knoten, MITTELFELDER, RAPPORT, vonDerMitte, WOLLE } from './muster';
 
 type Auftrag = {
   baender: readonly Band[];
@@ -183,6 +183,86 @@ export function Teppich({
     <span aria-hidden className="relative block">
       <Knuepfbild {...bild} vorlage className={waechst ? 'vorlage-kommt' : ''} />
       <Knuepfbild {...bild} fein={fein} className={`absolute start-0 top-0 ${waechst ? 'teppich-waechst' : ''}`} />
+    </span>
+  );
+}
+
+/** Dauer des Knüpfens, wie `--dauer-moment`; vorher steht kurz die Vorlage */
+const MOMENT = 1200;
+const RUHE_VORHER = 300;
+
+/**
+ * Teppich einer kurzen Einheit (Welle 20): lauter Motive dieser Einheit mit Bordüre und Kelim. Er knüpft sich von der Mitte nach
+ * außen, vom Anteil `von` bis `bis`; am Rand liegen die eben gesetzten Knoten für ein Bild golden. Gezeichnet wird je Bild nur, was
+ * dazukommt. Bei reduzierter Bewegung und ohne neue Lektion steht er gleich da. Nur Schmuck, der Stand steht daneben als Text.
+ */
+export function Mittelteppich({ nr, von, bis }: { nr: number; von: number; bis: number }) {
+  const leinwand = useRef<HTMLCanvasElement>(null);
+  const [b, h, fein] = [breiteVon(MITTELFELDER, true), hoeheVon(1, true), 9];
+  useEffect(() => {
+    const ziel = leinwand.current;
+    const stift = ziel?.getContext('2d');
+    if (!ziel || !stift) return;
+    const voll = document.createElement('canvas');
+    [voll.width, voll.height] = [ziel.width, ziel.height];
+    zeichne(voll, {
+      baender: Array.from({ length: MITTELFELDER }, () => ({ nr, gesamt: 1, fertig: 1 })),
+      rapporte: 1,
+      rand: true,
+      vorlage: false,
+      fein,
+    });
+    const knotenfolge = vonDerMitte(b, h);
+    // Maß ist, was man sieht: Am Telefon ragt der Teppich über den Rand
+    const sichtbar = Math.min(b, ((ziel.closest('figure')?.clientWidth ?? 0) / Math.max(1, ziel.clientWidth)) * b) / 2;
+    const weite = (anteil: number) => (anteil >= 1 ? Infinity : anteil * sichtbar);
+    const ort = (stelle: number) => [(stelle % b) * fein, Math.floor(stelle / b) * fein] as const;
+    let naechster = 0;
+    let frisch: number[] = [];
+    const knuepfe = (bisAbstand: number, golden: boolean) => {
+      for (const stelle of frisch) {
+        const [x, y] = ort(stelle);
+        stift.drawImage(voll, x, y, fein, fein, x, y, fein, fein);
+      }
+      frisch = [];
+      const [r, g, blau] = wolle()[WOLLE.indexOf('gold')]!;
+      stift.fillStyle = `rgb(${r} ${g} ${blau})`;
+      for (; naechster < knotenfolge.length && knotenfolge[naechster]!.abstand <= bisAbstand; naechster++) {
+        const { stelle } = knotenfolge[naechster]!;
+        const [x, y] = ort(stelle);
+        if (golden) {
+          stift.fillRect(x, y, fein, fein);
+          frisch.push(stelle);
+        } else stift.drawImage(voll, x, y, fein, fein, x, y, fein, fein);
+      }
+    };
+    stift.clearRect(0, 0, ziel.width, ziel.height);
+    if (von >= bis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return knuepfe(weite(bis), false);
+    if (von > 0) knuepfe(weite(von), false);
+    // bis über die Ecken des sichtbaren Stücks hinaus, danach der Rest auf einmal
+    const [ab, ende] = [weite(von), bis >= 1 ? sichtbar + h / 2 : weite(bis)];
+    let beginn = 0;
+    let bild = requestAnimationFrame(function schritt(jetzt) {
+      beginn ||= jetzt + RUHE_VORHER;
+      const t = Math.min(1, Math.max(0, (jetzt - beginn) / MOMENT));
+      if (t < 1) {
+        knuepfe(ab + (ende - ab) * (1 - (1 - t) ** 2), true);
+        bild = requestAnimationFrame(schritt);
+      } else knuepfe(weite(bis), false);
+    });
+    return () => cancelAnimationFrame(bild);
+  }, [nr, von, bis, b, h, fein]);
+  return (
+    <span className="mittelteppich">
+      <Knuepfbild baender={Array.from({ length: MITTELFELDER }, () => ({ nr, gesamt: 1, fertig: 1 }))} rand vorlage fein={5} />
+      <canvas
+        ref={leinwand}
+        aria-hidden
+        width={b * fein}
+        height={h * fein}
+        className="knuepfbild absolute start-0 top-0"
+        style={{ '--b': b, '--h': h } as CSSProperties}
+      />
     </span>
   );
 }

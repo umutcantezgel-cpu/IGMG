@@ -27,6 +27,7 @@ import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang } from '@/lib/i18n/format';
 import { folgemonate, tageImMonat } from '@/lib/kalender/raster';
 import { metadatenFuer } from '@/lib/seo/metadaten';
+import { STAND_SKRIPT } from '@/lib/kalender/stand-skript';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeBesondereTage, ladeKalenderTermine } from '@/server/queries/kalender';
 
@@ -66,7 +67,8 @@ export default async function KalenderSeite() {
     <Seitenrahmen bereich="islam" seite="kalender" sprachZiel="/kalender" pfad={[{ label: tk('islam') }, { label: t('titel') }]}>
       {/* Gedruckt wird nur das Jahresblatt: ein Blatt A4 zum Aufhängen */}
       <Jahresblatt monate={monate} sprache={sprache} tage={tage} termine={termine} />
-      <div className="print:hidden">
+      <div className="print:hidden" data-tag={heute.datum} suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: STAND_SKRIPT }} />
         {/* Ohne Bogen im Kopf: Das Bild der Seite ist das Monatsblatt gleich darunter */}
         <PageHeader
           wand="islam"
@@ -75,10 +77,15 @@ export default async function KalenderSeite() {
           untertitel={t('untertitel')}
           kante="var(--color-zypresse)"
           kinder={
-            <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
-              <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
-              <span>{hijriText(heute.datum, locale)}</span>
-            </p>
+            <>
+              <p data-nur-heute className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
+                <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
+                <span>{hijriText(heute.datum, locale)}</span>
+              </p>
+              <p data-nur-alt className="max-w-text text-18 text-pretty">
+                {t('stand', { datum: datumLang(datumVon(heute.datum), sprache) })}
+              </p>
+            </>
           }
         />
 

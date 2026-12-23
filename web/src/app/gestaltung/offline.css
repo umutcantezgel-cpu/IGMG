@@ -1,1 +1,376 @@
-/* Gestaltung „offline“ (Welle 20, D3): Nische mit Lampe auf der Offline-Seite und der Streifen „Auf das Telefon legen“. Bewegung immer mit reduzierter Variante. */
+/*
+ * Offline (Welle 20, D3, ADR 0055): „Die Moschee in der Tasche“. Ohne Netz hängt in der Nische eine Lampe, die nur glimmt. Ist die
+ * Verbindung zurück (`data-netz='da'`), geht sie an und ihr Muster legt sich auf die Rückwand. Bewegt wird nur `opacity` und
+ * `translate`; bei reduzierter Bewegung brennt sie sofort.
+ */
+.offline-wand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.5rem 1rem 0;
+  border-block-end: 0.375rem solid var(--color-gold);
+  background-image: linear-gradient(to bottom, var(--licht-1), var(--licht-2));
+}
+.offline-kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.offline-nische {
+  position: relative;
+  inline-size: min(100%, 26rem);
+  block-size: 28rem;
+  margin-inline: auto;
+}
+/* Goldener Rand, darin die Rückwand: links im Schatten, in der Mitte rund nach hinten */
+.offline-bogen,
+.offline-rueckwand {
+  position: absolute;
+  inset: 0;
+}
+.offline-bogen {
+  overflow: clip;
+  background: var(--color-gold);
+}
+.offline-rueckwand {
+  inset: 0.6rem 0.5rem 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.42), transparent 26% 80%, rgb(0 0 0 / 0.24)),
+    linear-gradient(to bottom, var(--color-gruen-950), var(--color-gruen-800) 60%, var(--color-gruen-950));
+  .offline-lampe {
+    --hoch: 10rem;
+    --faden: 2.75rem;
+    --weit: 25rem;
+  }
+}
+/* Hinter der Schrift bleibt die Wand ruhig, auch wenn das Muster daraufliegt */
+.offline-rueckwand::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 42% 0 0;
+  background: linear-gradient(to bottom, transparent, var(--color-gruen-800) 22%, var(--color-gruen-950));
+}
+.offline-raum .kandil-hell {
+  opacity: 0.14;
+  transition: opacity var(--dauer-moment) var(--ease-standard);
+}
+.offline-raum .kandil-wand .kandil-hell {
+  opacity: 0;
+}
+.offline-raum .kandil-wand {
+  background: none;
+}
+.offline-schein {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(17rem 17rem at 50% 8rem, color-mix(in oklab, var(--color-lampe) 46%, transparent), transparent 75%);
+  opacity: 0;
+  transition: opacity var(--dauer-moment) var(--ease-standard);
+}
+.offline-raum[data-netz='da'] :is(.kandil-hell, .offline-schein) {
+  opacity: 1;
+}
+.offline-zeit {
+  position: absolute;
+  inset: auto 1.25rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.offline-ziffern {
+  font-size: min(6.25rem, 26vw);
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.offline-boden {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  max-inline-size: var(--container-inhalt);
+  margin-inline: auto;
+  padding: var(--spacing-abschnitt-klein) 1rem var(--spacing-abschnitt);
+}
+.offline-tafel {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: end;
+  tr {
+    border-block-end: 1px solid var(--color-linie);
+  }
+  thead tr {
+    border-block-end: 2px solid var(--color-tinte);
+  }
+  thead th {
+    padding-block-end: 0.625rem;
+    vertical-align: bottom;
+  }
+  tbody th {
+    padding-block: 0.625rem;
+    font-size: var(--text-20);
+    font-weight: 400;
+    text-align: start;
+  }
+  tbody td {
+    font-family: var(--font-display);
+    font-size: var(--text-24);
+    font-weight: 500;
+  }
+}
+/* Das nächste Gebet: gefüllt und mit Stern, nicht nur farbig */
+.offline-gleich {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-end: -0.625rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--color-gruen-800);
+  color: var(--color-weiss);
+  font-weight: 700;
+}
+.offline-weg {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: 6rem;
+  padding-block: 0.75rem;
+  color: var(--color-tinte);
+  text-decoration: none;
+  > svg {
+    transition: translate var(--dauer-geste) var(--ease-feder);
+  }
+  @media (hover: hover) {
+    &:hover > svg {
+      translate: 0.375rem;
+    }
+  }
+}
+.offline-ding {
+  flex: none;
+  inline-size: 4.5rem;
+}
+@media (width >= 48rem) {
+  .offline-wand {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4rem;
+    align-items: center;
+    padding: 2.5rem max(2rem, (100% - var(--container-inhalt)) / 2 + 2rem) 0;
+  }
+  .offline-nische {
+    inline-size: clamp(21rem, 40vw, 32rem);
+    block-size: 38rem;
+  }
+  .offline-rueckwand .offline-lampe {
+    --hoch: 14rem;
+    --faden: 4rem;
+    --weit: 34rem;
+  }
+  .offline-schein {
+    background: radial-gradient(24rem 24rem at 50% 11rem, color-mix(in oklab, var(--color-lampe) 46%, transparent), transparent 75%);
+  }
+  .offline-zeit {
+    inset-block-end: 2.5rem;
+  }
+  .offline-ziffern {
+    font-size: clamp(6.5rem, 12vw, 10rem);
+  }
+  .offline-boden {
+    padding-inline: 2rem;
+  }
+  .offline-tafel tbody td {
+    font-size: var(--text-30);
+  }
+}
+@media (width >= 64rem) {
+  .offline-boden {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 5rem;
+    align-items: start;
+  }
+}
+/* Große Schrift: Lampe und Ziffern messen sich am Bildschirm, die Nische wächst mit ihrer Schrift */
+@media (width < 19rem) {
+  .offline-nische {
+    block-size: auto;
+    padding: 74vw 0.75rem 1.5rem;
+  }
+  .offline-rueckwand .offline-lampe {
+    --hoch: 44vw;
+    --faden: 13vw;
+    --weit: 106vw;
+  }
+  .offline-schein {
+    background-size: 100% 74vw;
+    background-repeat: no-repeat;
+  }
+  .offline-rueckwand::after {
+    inset-block-start: 58vw;
+  }
+  .offline-zeit {
+    position: relative;
+    inset: auto;
+  }
+  .offline-ziffern {
+    font-size: 24vw;
+  }
+  .offline-tafel {
+    :is(thead span, tbody th, td) {
+      font-size: min(1.125rem, 5.4vw);
+    }
+    svg {
+      display: none;
+    }
+  }
+  .offline-gleich {
+    margin-inline-end: -0.125rem;
+    padding-inline: 0.125rem;
+  }
+  .offline-ding,
+  .offline-weg > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offline-raum .kandil-hell,
+  .offline-schein,
+  .offline-weg > svg {
+    transition: none;
+  }
+}
+
+/*
+ * Streifen „Auf das Telefon legen“ (`leiste/AufsTelefon.tsx`): das Telefon steigt aus dem unteren Rand, das Symbol setzt sich auf
+ * seinen Bildschirm, während man vorbeirollt. In der abgelegten Fassung gibt es den Streifen nicht.
+ */
+.ablegen {
+  overflow: clip;
+  @media (display-mode: standalone) {
+    display: none;
+  }
+  @media print {
+    display: none;
+  }
+}
+.ablegen-inhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-inline-size: var(--container-inhalt);
+  margin-inline: auto;
+  padding: 3rem 1rem 0;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+.ablegen-text {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+.ablegen-wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 4rem;
+  margin-block-start: 0.75rem;
+}
+.ablegen-bild {
+  block-size: 15rem;
+  padding-block-start: 0.75rem;
+}
+.ablegen-geraet {
+  inline-size: min(15rem, 66vw);
+  block-size: 30rem;
+  margin-inline: auto;
+  background: linear-gradient(to bottom, var(--color-gruen-800), var(--color-gruen-950));
+}
+.ablegen-app {
+  position: absolute;
+  inset: 3.25rem 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-weiss);
+  font-size: var(--text-16);
+  font-weight: 700;
+  img {
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+  }
+}
+@media (width >= 64rem) {
+  .ablegen-inhalt {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: end;
+    padding: 4rem 2rem 0;
+  }
+  .ablegen-text {
+    padding-block-end: 4rem;
+  }
+  .ablegen-bild {
+    block-size: 23rem;
+  }
+  .ablegen-geraet {
+    inline-size: 18rem;
+    block-size: 36rem;
+  }
+  .ablegen-app {
+    inset-block-start: 4.5rem;
+    img {
+      inline-size: 8rem;
+      block-size: 8rem;
+      border-radius: 1.875rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ablegen-geraet {
+      animation: ablegen-steigt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .ablegen-app {
+      animation: ablegen-setzt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+@keyframes ablegen-steigt {
+  from {
+    translate: 0 5rem;
+  }
+}
+@keyframes ablegen-setzt {
+  from {
+    translate: 0 -3rem;
+    scale: 1.35;
+  }
+}
+
+/*
+ * Kalender aus dem Vorrat (`lib/kalender/stand-skript.ts`): Ist inzwischen ein anderer Tag, verschwindet alles, was nur am Tag des
+ * Speicherns stimmte, und der Kopf nennt den Stand.
+ */
+[data-nur-alt] {
+  display: none;
+  [data-alt] & {
+    display: block;
+  }
+}
+[data-alt] {
+  & [data-nur-heute] {
+    display: none;
+  }
+  & [data-heute] {
+    background: none;
+    color: inherit;
+  }
+}

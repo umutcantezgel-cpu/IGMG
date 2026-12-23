@@ -47,6 +47,33 @@ export function sofortEintrag<R extends Roh>({ auch, stichworte = '', ...e }: R)
   return { ...e, formen, worte: woerter(`${e.titel} ${e.text} ${stichworte}`) };
 }
 
+/**
+ * Wörter, die nur die Frage bilden („wann ist …“, „… suresi“, „… ne zaman“, „how much is …“). Sie zählen nicht mit, solange daneben
+ * ein anderes Wort steht: „yasin suresi“ sucht Yasin, „Sure“ allein bleibt „Sure“. Alle drei Sprachen in einem Topf, wer hier
+ * sucht, mischt sie auch.
+ */
+const FUELLWOERTER = new Set(
+  (
+    'sure suresi sura surah lesen oku okumak dinle ' +
+    'wann wo was wie wer ist sind gibt es der die das den dem ein eine einen für im in am an zu zum zur von vom und mit ich mein bei viel ' +
+    'ne nerede nasıl nedir kaç kaçta zaman kadar var mı mu ve ile için bir bu olur vakti ' +
+    'when where what how is are do does the of for to at on and my much there read'
+  )
+    .split(' ')
+    .map(sucheNormal),
+);
+
+/** Der Begriff ohne Füllwörter; null, wenn nichts wegfällt oder nichts übrig bliebe. `anfang`: auch ein halb getipptes am Ende */
+export function ohneFuellwoerter(begriff: string, anfang = false): string | null {
+  const alle = begriff.split(/\s+/).filter((w) => sucheNormal(w));
+  const rest = alle.filter((w, i) => {
+    const n = sucheNormal(w);
+    if (FUELLWOERTER.has(n)) return false;
+    return !(anfang && i > 0 && i === alle.length - 1 && [...FUELLWOERTER].some((f) => f.startsWith(n)));
+  });
+  return rest.length && rest.length < alle.length ? rest.join(' ') : null;
+}
+
 /** 0 genau der Titel, 1 Titel beginnt so, 2 ein Wort beginnt so (auch Stichworte), 3 Titel enthält es, 4 jedes Wort passt */
 function rang(e: SofortEintrag, q: string, teile: readonly string[]): number | null {
   if (e.nr !== undefined && String(e.nr) === q) return 0;
@@ -68,22 +95,31 @@ function versTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff
   return { ...e, titel: `${e.titel} ${e.nr}:${s.vers}`, href: `${e.href}#v${s.vers}` };
 }
 
-/** Vorschläge zum Begriff, ab zwei Zeichen (Suren auch über eine einzelne Ziffer), höchstens `SOFORT_MAX` */
-export function sofortTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff: string): E[] {
-  const q = sucheNormal(begriff);
-  if (q.length < 2 && !/^\d$/.test(q)) return [];
-  const vers = versTreffer(verzeichnis, begriff);
-  if (vers) return [vers];
-  const teile = begriff
+/** Ein Begriff, vorbereitet für `rang` */
+const frage = (begriff: string) => ({
+  q: sucheNormal(begriff),
+  teile: begriff
     .split(/\s+/)
     .map(sucheNormal)
-    .filter((t) => t.length > 1);
-  return verzeichnis
-    .flatMap((e) => {
-      const r = rang(e, q, teile);
-      return r === null ? [] : [{ e, r }];
-    })
-    .sort((a, b) => a.r - b.r)
-    .slice(0, SOFORT_MAX)
-    .map((x) => x.e);
+    .filter((t) => t.length > 1),
+});
+
+/** Vorschläge zum Begriff, ab zwei Zeichen (Suren auch über eine einzelne Ziffer), höchstens `SOFORT_MAX` */
+export function sofortTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff: string): E[] {
+  const vers = versTreffer(verzeichnis, begriff);
+  if (vers) return [vers];
+  const suche = (...begriffe: (string | null)[]) => {
+    const fragen = begriffe.flatMap((b) => (b === null ? [] : [frage(b)])).filter((f) => f.q.length > 1 || /^\d$/.test(f.q));
+    return verzeichnis
+      .flatMap((e) => {
+        const r = fragen.map((f) => rang(e, f.q, f.teile)).filter((x) => x !== null);
+        return r.length ? [{ e, r: Math.min(...r) }] : [];
+      })
+      .sort((a, b) => a.r - b.r)
+      .slice(0, SOFORT_MAX)
+      .map((x) => x.e);
+  };
+  const treffer = suche(begriff, ohneFuellwoerter(begriff));
+  // Beim Tippen von „yasin suresi“ bleibt Yasin auch bei „yasin su“ stehen
+  return treffer.length ? treffer : suche(ohneFuellwoerter(begriff, true));
 }

@@ -68,8 +68,8 @@ for (const s of SPRACHEN) {
     const leiste = page.getByRole('link', { name: `${s.titel} ${e.marke}`, exact: true });
     await expect(leiste).toHaveAttribute('aria-current', 'page');
     await page.goto(s.uebersicht);
-    const themen = page.getByRole('group', { name: wissen[s.kuerzel].wissen.themen.titel, exact: true });
-    await expect(themen.getByRole('button', { name: `${s.titel} ${e.marke}`, exact: true })).toBeVisible();
+    const themen = page.getByRole('list', { name: wissen[s.kuerzel].wissen.themen.titel, exact: true });
+    await expect(themen.getByRole('link', { name: `${s.titel} ${e.marke}`, exact: true })).toBeVisible();
     expect(await themen.locator('[data-wissen-entwurf-marke]').count()).toBeGreaterThanOrEqual(1);
   });
 }

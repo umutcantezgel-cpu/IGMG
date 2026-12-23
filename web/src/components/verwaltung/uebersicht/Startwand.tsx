@@ -5,6 +5,7 @@ import {
   CalendarHeart,
   CalendarPlus,
   CalendarRange,
+  ChartColumn,
   Library,
   Mail,
   Megaphone,
@@ -16,14 +17,16 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import type { OrnamentArt } from '@/lib/ornament/geometrie';
-import { darf, type Aktion, type RollenZuweisung } from '@/lib/rechte/matrix';
+import { darf, type Aktion, type Rolle, type RollenZuweisung } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
 
 /**
  * Handgriffe in der Reihenfolge ihrer Häufigkeit; jede Rolle sieht die ersten vier, die sie darf. `recht` ist das Recht der
- * Zielseite; „Prüfen“ zeigt sich darüber hinaus nur, wer religiöse Texte auch freigeben darf.
+ * Zielseite; „Prüfen“ zeigt sich darüber hinaus nur, wer religiöse Texte auch freigeben darf. Dem Vorstand (Rolle `leitung`) liegt
+ * sein Bericht zuerst; die Administration, die ihn auch lesen darf, behält ihre vier Handgriffe und findet ihn in der Seitenleiste.
  */
 const GRIFFE = [
+  { schluessel: 'gemeindeImBlick', pfad: '/verwaltung/gemeinde-im-blick', recht: 'leitung.lesen', rolle: 'leitung', Icon: ChartColumn },
   { schluessel: 'veranstaltung', pfad: '/verwaltung/veranstaltungen/neu', recht: 'veranstaltung.bearbeiten', Icon: CalendarPlus },
   { schluessel: 'neuigkeit', pfad: '/verwaltung/neuigkeiten/neu', recht: 'nachricht.bearbeiten', Icon: PenLine },
   {
@@ -46,6 +49,7 @@ const GRIFFE = [
   pfad: string;
   recht: Aktion;
   dazu?: Aktion;
+  rolle?: Rolle;
   Icon: typeof Mail;
   funktion?: 'lernplattform';
 }[];
@@ -60,7 +64,11 @@ const PLATTEN: { glasur: string; art: OrnamentArt; groesse: number; winkel: numb
 /** Handgriffe, die diese Rollen dürfen (höchstens vier); rein, damit prüfbar. */
 export function sichtbareGriffe(rollen: readonly RollenZuweisung[], lernplattform: boolean) {
   return GRIFFE.filter(
-    (g) => darf(rollen, g.recht) && (!('dazu' in g) || darf(rollen, g.dazu)) && (!('funktion' in g) || lernplattform),
+    (g) =>
+      darf(rollen, g.recht) &&
+      (!('dazu' in g) || darf(rollen, g.dazu)) &&
+      (!('rolle' in g) || rollen.some((r) => r.rolle === g.rolle)) &&
+      (!('funktion' in g) || lernplattform),
   ).slice(0, 4);
 }
 

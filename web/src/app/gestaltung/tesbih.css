@@ -5,9 +5,39 @@
 .tesbih {
   overflow: visible;
 }
-.tesbih-teil {
-  transition: transform 420ms linear(0, 0.32 12%, 0.86 30%, 1.02 40%, 0.985 52%, 1.004 68%, 1);
+.tesbih-teil,
+.tesbih-lot {
   will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tesbih-teil {
+    transition: transform 420ms linear(0, 0.32 12%, 0.86 30%, 1.02 40%, 0.985 52%, 1.004 68%, 1);
+  }
+  /* Die Imame hängt im Lot und pendelt kurz aus, wenn der Faden sie weiterzieht */
+  .tesbih-lot {
+    transition: transform var(--dauer-moment) linear(0, 0.62 14%, 1.1 30%, 0.95 48%, 1.03 66%, 0.99 82%, 1);
+  }
+}
+/* Vier Steine: hell, wo das Licht hineinfällt, Körper, Tiefe (`Perle.tsx`) */
+.tesbih-bernstein {
+  --stein-hell: color-mix(in oklab, var(--color-lampe), var(--color-gold) 40%);
+  --stein: color-mix(in oklab, var(--color-gold), var(--color-koralle) 9%);
+  --stein-tief: color-mix(in oklab, var(--color-gold), var(--color-koralle) 48%);
+}
+.tesbih-koralle {
+  --stein-hell: color-mix(in oklab, var(--color-koralle), var(--color-lampe) 38%);
+  --stein: var(--color-koralle);
+  --stein-tief: color-mix(in oklab, var(--color-koralle), var(--color-tinte) 30%);
+}
+.tesbih-tuerkis {
+  --stein-hell: color-mix(in oklab, var(--color-tuerkis-hell), var(--color-weiss) 45%);
+  --stein: var(--color-tuerkis-hell);
+  --stein-tief: color-mix(in oklab, var(--color-tuerkis-hell), var(--color-tuerkis) 55%);
+}
+.tesbih-kobalt {
+  --stein-hell: color-mix(in oklab, var(--color-kobalt), var(--color-tuerkis-hell) 45%);
+  --stein: var(--color-kobalt);
+  --stein-tief: color-mix(in oklab, var(--color-kobalt), var(--color-tinte) 40%);
 }
 .tesbih-ring {
   transition: stroke-dasharray 420ms var(--ease-standard);
@@ -15,6 +45,12 @@
 .tesbih-zahl {
   transform-box: fill-box;
   transform-origin: center;
+}
+/* Große Schrift am Telefon (Stufe `gross:`): Schrift im Bild wächst nicht von selbst mit */
+@media (width < 19rem) {
+  .tesbih-zeilen > text {
+    font-size: 36px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tesbih-zahl {

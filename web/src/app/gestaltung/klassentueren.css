@@ -1,1 +1,672 @@
 /* Gestaltung „klassentueren“ (Welle 20, A1): Klassentüren mit Altersregler auf /bildung/korankurse und die Platte „Unterricht für Kinder“ der Startseite. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Flur mit drei Klassentüren (`korankurse/Klassentueren.tsx`, `Altersregler.tsx`): gerader Sturz mit dem Alter als Schild, jede Tür
+ * etwas höher als die davor. Offen ist immer genau eine: Flügel auf (`rotateY`), Licht auf Wand und Boden. Bis 64 rem ist der Flur
+ * breiter als das Bild und schiebt sich, bis die offene Tür vorn steht (`--x`), ihre Nachbarn schauen am Rand herein.
+ */
+.klassenflur {
+  --rand: 1rem;
+  --luecke: 1.25rem;
+  --tuer: min(18rem, 100cqi - 2 * var(--rand));
+  --dielen: 1.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  padding-block: 0.5rem var(--dielen);
+  /* Boden */
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    block-size: var(--dielen);
+    border-block-start: 0.25rem solid var(--color-gold);
+    background: var(--color-gruen-950);
+  }
+  @media (width >= 48rem) {
+    --rand: 2rem;
+    --luecke: 2rem;
+    --tuer: 21rem;
+    --dielen: 3rem;
+    padding-block-start: 2.5rem;
+  }
+}
+.klassenflur-gitter {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--text-color-gruen-800);
+  opacity: 0.14;
+}
+.klassenflur-kopf,
+.altersstab {
+  inline-size: min(100% - 2 * var(--rand), var(--container-inhalt) - 4rem);
+  margin-inline: auto;
+}
+.klassenflur-kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+  /* Sehr große Schrift: Frage und Zahl untereinander */
+  @media (width < 19rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Die große Zahl: ein Zählwerk, dahinter läuft die Reihe 4 … 16 senkrecht durch */
+.alterszahl {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-color-gruen-950);
+}
+.alterszahl-fenster {
+  display: block;
+  overflow: clip;
+  block-size: 0.8em;
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1em;
+  font-variant-numeric: lining-nums tabular-nums;
+  @media (width >= 48rem) {
+    font-size: 8.5rem;
+  }
+  & > span {
+    display: block;
+    text-align: end;
+    translate: 0 calc((4 - var(--alter)) * 1em);
+    & > span {
+      display: block;
+    }
+  }
+}
+
+/* Zollstock mit drei Gliedern (4–5, 6–9, 10–16), darauf der Stern; bedient wird das unsichtbare Schiebefeld darüber */
+.altersstab {
+  position: relative;
+  z-index: 1;
+  block-size: 3rem;
+  margin-block: 0.625rem 0.75rem;
+  container-type: inline-size;
+  @media (width >= 48rem) {
+    block-size: 4.5rem;
+    margin-block: 1.25rem 2rem;
+  }
+  & > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    &:active {
+      cursor: grabbing;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: calc(100cqi / 13);
+      block-size: 3.25rem;
+    }
+    &::-moz-range-thumb {
+      inline-size: calc(100cqi / 13);
+      block-size: 3.25rem;
+      border: 0;
+    }
+  }
+}
+.altersstab-glieder {
+  display: flex;
+  block-size: 100%;
+  align-items: center;
+  /* Ein Glied je Klasse; das zur offenen Tür ist hell */
+  & > span {
+    display: flex;
+    flex: var(--teile) 1 0;
+    block-size: 2.25rem;
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--color-gold), var(--color-gold-tief) 14%);
+    color: var(--tag-tinte);
+    font-family: var(--font-display);
+    /* 13 Zahlen nebeneinander: nie breiter als ihr Feld */
+    font-size: min(var(--text-18), 5.2cqi);
+    font-weight: 700;
+    line-height: 1;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--color-gold), var(--color-gold-tief) 55%),
+      0 0.1875rem 0 color-mix(in oklab, var(--color-gold), var(--color-gold-tief) 75%);
+    @media (width >= 48rem) {
+      block-size: 3.5rem;
+      font-size: var(--text-30);
+    }
+    &[data-auf] {
+      background: var(--color-lampe);
+    }
+    /* Je Jahr ein langer Teilstrich, an den Rändern des Feldes ein halber */
+    & > span {
+      display: grid;
+      flex: 1;
+      place-items: end center;
+      padding-block-end: 0.3125rem;
+      background:
+        linear-gradient(var(--tag-tinte), var(--tag-tinte)) 50% 0 / 2px 0.5rem no-repeat,
+        linear-gradient(var(--color-gold-tief), var(--color-gold-tief)) 100% 0 / 1px 0.3125rem no-repeat;
+      @media (width >= 48rem) {
+        padding-block-end: 0.5rem;
+        background-size:
+          2px 0.75rem,
+          1px 0.5rem;
+      }
+      &:last-child {
+        background-size:
+          2px 0.5rem,
+          0 0;
+        @media (width >= 48rem) {
+          background-size:
+            2px 0.75rem,
+            0 0;
+        }
+      }
+    }
+  }
+}
+.altersstab-ort {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / 13);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  translate: calc((var(--alter) - 4) * 100%) 0;
+}
+.altersstab-stern {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(3rem, 15cqi);
+  block-size: min(3rem, 15cqi);
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: min(var(--text-20), 6cqi);
+  font-weight: 700;
+  line-height: 1;
+  @media (width >= 48rem) {
+    inline-size: 5rem;
+    block-size: 5rem;
+    font-size: var(--text-30);
+  }
+  & > * {
+    grid-area: 1 / 1;
+  }
+  & > .sternform {
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--color-gruen-950);
+  }
+  & > :last-child {
+    position: relative;
+  }
+  input:focus-visible ~ .altersstab-ort > & {
+    border-radius: 50%;
+    outline: 3px solid var(--color-tinte);
+    outline-offset: 2px;
+  }
+}
+
+.klassenflur-gang {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--luecke);
+  inline-size: max-content;
+  padding-inline: var(--rand);
+  translate: var(--x, 0) 0;
+  &[data-offen='1'] {
+    --x: calc(50cqi - var(--rand) - 1.5 * var(--tuer) - var(--luecke));
+  }
+  &[data-offen='2'] {
+    --x: calc(100cqi - 2 * var(--rand) - 3 * var(--tuer) - 2 * var(--luecke));
+  }
+  /* Wer mit der Tastatur auf einer geschlossenen Tür steht, sieht sie: Der Flur schiebt sich mit */
+  &:has(> :nth-child(1) > .klassentuer-schild > :focus-visible) {
+    --x: 0px;
+  }
+  &:has(> :nth-child(2) > .klassentuer-schild > :focus-visible) {
+    --x: calc(50cqi - var(--rand) - 1.5 * var(--tuer) - var(--luecke));
+  }
+  &:has(> :nth-child(3) > .klassentuer-schild > :focus-visible) {
+    --x: calc(100cqi - 2 * var(--rand) - 3 * var(--tuer) - 2 * var(--luecke));
+  }
+  /* Ab hier passen alle drei nebeneinander */
+  @media (width >= 72rem) {
+    --tuer: calc((min(100cqi, var(--container-inhalt)) - 2 * var(--rand) - 2 * var(--luecke)) / 3);
+    margin-inline: auto;
+    translate: none;
+  }
+}
+.klassentuer {
+  --auf: 0;
+  position: relative;
+  inline-size: var(--tuer);
+  flex-shrink: 0;
+  padding: 0.5rem 0.625rem 0;
+  scale: 0.94;
+  transform-origin: 50% 100%;
+  &[data-auf] {
+    --auf: 1;
+    z-index: 1;
+    scale: 1;
+  }
+  /* Rahmen: hinter ihm der Schein, vor ihm Schild und Flügel */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--color-gruen-950);
+    box-shadow: inset 0 0 0 2px var(--color-gold);
+  }
+  &[data-klasse='kindergarten'] {
+    --hoch: 14rem;
+  }
+  &[data-klasse='vorbereitung'] {
+    --hoch: 15.5rem;
+  }
+  &[data-klasse='grundkurs'] {
+    --hoch: 17rem;
+  }
+  @media (width >= 48rem) {
+    padding: 0.875rem 0.875rem 0;
+    &[data-klasse='kindergarten'] {
+      --hoch: 20rem;
+    }
+    &[data-klasse='vorbereitung'] {
+      --hoch: 22.5rem;
+    }
+    &[data-klasse='grundkurs'] {
+      --hoch: 25rem;
+    }
+  }
+}
+/* Schein auf der Wand um die offene Tür */
+.klassentuer-hof {
+  position: absolute;
+  z-index: -2;
+  inset: -4rem -5rem -2rem;
+  background: radial-gradient(closest-side, var(--color-lampe), transparent);
+  opacity: calc(var(--auf) * 0.75);
+  /* Der Schein reicht über die Nachbartüren: Sie müssen sich trotzdem antippen lassen */
+  pointer-events: none;
+}
+/* Alter auf dem Sturz. Die ganze geschlossene Tür ist der Knopf */
+.klassentuer-schild {
+  & > button {
+    display: block;
+    inline-size: 100%;
+    padding-block-end: 0.5rem;
+    color: var(--color-gold);
+    font-family: var(--font-display);
+    font-size: var(--text-20);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    @media (width >= 48rem) {
+      padding-block-end: 0.75rem;
+      font-size: var(--text-30);
+    }
+    /* Vier Jahre: Das Schild sagt, wann es losgeht */
+    & > [data-anfang] {
+      padding: 0.125rem 0.75rem;
+      border-radius: 999px;
+      background: var(--color-koralle);
+      color: var(--color-lampe);
+    }
+    &[aria-expanded='false']::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+    }
+    &[aria-expanded='true'] {
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+.klassentuer:has(> .klassentuer-schild > :focus-visible) {
+  outline: 3px solid var(--color-tinte);
+  outline-offset: 3px;
+}
+.klassentuer-oeffnung {
+  position: relative;
+  display: grid;
+  min-block-size: var(--hoch);
+  overflow: clip;
+  background: color-mix(in oklab, var(--color-gruen-950), black 45%);
+  perspective: 140rem;
+}
+.klassentuer-raum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 0.875rem;
+  background: linear-gradient(to bottom, var(--color-lampe), var(--tag-papier) 70%);
+  color: var(--tag-tinte);
+  opacity: var(--auf);
+  visibility: hidden;
+  .klassentuer[data-auf] & {
+    visibility: visible;
+  }
+  hyphens: auto;
+  @media (width < 19rem) {
+    padding-inline: 0.75rem;
+  }
+  @media (width >= 48rem) {
+    gap: 0.75rem;
+    padding: 1.5rem 2.75rem 1.75rem;
+  }
+}
+.klassentuer-weiter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0.375rem 1.25rem;
+  border-radius: 999px;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  text-wrap: balance;
+  &:is(:hover, [data-geht-hin]) {
+    background: var(--color-gruen-700);
+    color: var(--color-weiss);
+  }
+  @media (width >= 64rem) {
+    font-size: var(--text-20);
+  }
+  @media (width < 19rem) {
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    & > svg {
+      display: none;
+    }
+  }
+}
+.klassentuer-fluegel {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inline-size: calc(50% + 0.5px);
+  padding: 0.625rem;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gruen-950), black 30%), var(--color-gruen-800) 30%);
+  pointer-events: none;
+  transform: rotateY(calc(var(--auf) * var(--schwung)));
+  &[data-seite='links'] {
+    --schwung: 88deg;
+    inset-inline-start: 0;
+    transform-origin: 0 50%;
+  }
+  &[data-seite='rechts'] {
+    --schwung: -88deg;
+    inset-inline-end: 0;
+    transform-origin: 100% 50%;
+  }
+  & > span {
+    display: grid;
+    block-size: 100%;
+    overflow: clip;
+    outline: 2px solid var(--color-gold);
+    & > * {
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+  }
+  /* Griff an der Innenkante */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inline-size: 0.875rem;
+    block-size: 2.25rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-lampe), var(--color-gold) 45%, var(--color-gold-tief));
+    translate: 0 -50%;
+  }
+  &[data-seite='links']::before {
+    inset-inline-end: 0.75rem;
+  }
+  &[data-seite='rechts']::before {
+    inset-inline-start: 0.75rem;
+  }
+  /* Schatten, wenn sich der Flügel aus dem Licht dreht */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: calc(var(--auf) * 0.55);
+  }
+}
+/* Lichtbahn auf den Dielen */
+.klassentuer-schein {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: var(--dielen);
+  overflow: visible;
+  fill: var(--color-lampe);
+  opacity: calc(var(--auf) * 0.92);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alterszahl-fenster > span {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  .altersstab-ort {
+    transition: translate var(--dauer-rueckmeldung) var(--ease-standard);
+  }
+  .klassenflur-gang {
+    transition: translate var(--dauer-auftritt) var(--ease-eintritt);
+  }
+  .klassentuer {
+    transition: scale var(--dauer-auftritt) var(--ease-eintritt);
+  }
+  .klassentuer-fluegel,
+  .klassentuer-fluegel::after,
+  .klassentuer-hof,
+  .klassentuer-schein {
+    transition:
+      transform var(--dauer-auftritt) var(--ease-eintritt),
+      opacity var(--dauer-auftritt) var(--ease-eintritt);
+  }
+  .klassentuer-raum {
+    transition:
+      opacity var(--dauer-wechsel) linear,
+      visibility 0s var(--dauer-wechsel);
+    .klassentuer[data-auf] & {
+      transition: opacity var(--dauer-wechsel) linear;
+    }
+  }
+}
+
+/* Ohne JavaScript und auf Papier: alle Türen offen, untereinander, kein Regler */
+@media print, (scripting: none) {
+  .altersstab,
+  .altersstab-text,
+  .alterszahl,
+  .klassentuer-fluegel {
+    display: none;
+  }
+  .klassenflur-gang {
+    flex-wrap: wrap;
+    inline-size: auto;
+    translate: none;
+    row-gap: 2.5rem;
+  }
+  .klassentuer {
+    --auf: 1;
+    scale: 1;
+  }
+  .klassentuer-raum {
+    visibility: visible;
+  }
+  /* Das Schild nennt das Alter, auch wenn es nichts mehr zu öffnen gibt; es liegt dann nicht über dem Weg in der Tür */
+  .klassentuer > .klassentuer-schild > button {
+    /* Im Druck entfallen sonst alle Knöpfe */
+    display: block !important;
+    cursor: default;
+    &[aria-expanded='false']::after {
+      content: none;
+    }
+  }
+}
+
+/*
+ * „Unterricht für Kinder“: siebte Platte der Startseite, über die ganze Breite (`start/Ueberblick.tsx`, `Klassentuerchen`). Dieselben
+ * drei Türen im Kleinen; beim Hereinrollen gehen sie nacheinander auf, ohne Programm im Browser. Ohne Zeitachse und bei reduzierter
+ * Bewegung stehen sie offen.
+ */
+.kachel-klassen {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.625rem;
+  inline-size: 100%;
+  /* Die Türen stehen auf der Unterkante der Platte */
+  margin-block-end: -1.5rem;
+  @media (width >= 48rem) {
+    gap: clamp(0.75rem, 1.7vw, 1.5rem);
+    inline-size: auto;
+    margin-block-end: calc(-1 * var(--unten, 2rem));
+  }
+}
+.kachel-klasse {
+  --auf: 1;
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding: 0.25rem 0.375rem 0;
+  background: var(--color-gruen-950);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+  &[data-klasse='kindergarten'] {
+    --hoch: 7rem;
+  }
+  &[data-klasse='vorbereitung'] {
+    --hoch: 8.25rem;
+  }
+  &[data-klasse='grundkurs'] {
+    --hoch: 9.5rem;
+  }
+  @media (width >= 48rem) {
+    flex: none;
+    inline-size: 8rem;
+    padding: 0.5rem 0.625rem 0;
+    &[data-klasse='kindergarten'] {
+      --hoch: 11rem;
+    }
+    &[data-klasse='vorbereitung'] {
+      --hoch: 13rem;
+    }
+    &[data-klasse='grundkurs'] {
+      --hoch: 15rem;
+    }
+  }
+  @media (width >= 64rem) {
+    inline-size: 9.5rem;
+  }
+  @media (width >= 80rem) {
+    inline-size: 12rem;
+  }
+}
+.kachel-klasse-schild {
+  display: block;
+  padding-block-end: 0.25rem;
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  @media (width >= 48rem) {
+    padding-block-end: 0.5rem;
+    font-size: var(--text-24);
+  }
+}
+.kachel-klasse-raum {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  block-size: var(--hoch);
+  overflow: clip;
+  background: linear-gradient(to bottom, var(--color-lampe), var(--tag-papier) 70%);
+  perspective: 60rem;
+  & > svg {
+    inline-size: 66%;
+    block-size: auto;
+  }
+  & > .klassentuer-fluegel {
+    padding: 0.25rem;
+    &::before {
+      inline-size: 0.375rem;
+      block-size: 1.25rem;
+      inset-inline: auto;
+    }
+    &[data-seite='links']::before {
+      inset-inline-end: 0.3125rem;
+    }
+    &[data-seite='rechts']::before {
+      inset-inline-start: 0.3125rem;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .plattenfaecher > .kachel-unterricht {
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    padding-block-start: 2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* An der Platte selbst: Sie schneidet ab und wäre sonst für die Türen das rollende Fenster */
+    .plattenfaecher > .kachel-unterricht {
+      view-timeline: --klassen block;
+    }
+    .kachel-klasse .klassentuer-fluegel,
+    .kachel-klasse .klassentuer-fluegel::after {
+      animation: klassenfluegel-zu var(--ease-standard) backwards;
+      animation-timeline: --klassen;
+      animation-range: cover calc(18% + var(--i) * 7%) cover calc(38% + var(--i) * 7%);
+    }
+    .kachel-klasse .klassentuer-fluegel::after {
+      animation-name: einblenden;
+    }
+  }
+}
+@keyframes klassenfluegel-zu {
+  from {
+    transform: rotateY(0deg);
+  }
+}

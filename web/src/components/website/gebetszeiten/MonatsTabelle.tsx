@@ -38,7 +38,7 @@ export function Zeitglasur({ gebet }: { gebet: Gebet }) {
  * dieselbe wie in den Tagesbahnen (`Zeitglasur`). Ramadan-Tage mit Textmarke, Hinweis „berechnet
  * (vorläufig)“ solange die Quelle nicht bestätigt ist. Mischt ein Monat Tabellen-Tage (IGMG oder Import) mit gerechneten
  * Tagen, trägt jeder gerechnete Tag die Marke „vorläufig“ (ADR 0048). Am Telefon passen alle sieben Spalten ins Bild,
- * die Namen stehen dort senkrecht. Gedruckt steht jeder Monat auf einem Blatt.
+ * die Namen stehen dort senkrecht; mit großer Schrift rollt die Tabelle seitlich, der Tag bleibt stehen. Gedruckt steht jeder Monat auf einem Blatt.
  */
 export function MonatsTabelle({
   monat,
@@ -49,7 +49,7 @@ export function MonatsTabelle({
 }: {
   monat: GebetszeitenMonat;
   sprache: Sprache;
-  /** Heutiges Datum (JJJJ-MM-TT, Serverdatum) */
+  /** Heutiges Datum (JJJJ-MM-TT, Serverdatum); im Browser zieht `GebetszeitenTabs` die Marke auf den laufenden Tag um */
   heute: string;
   texte: MonatsTabelleTexte;
   aktion?: ReactNode;
@@ -83,19 +83,19 @@ export function MonatsTabelle({
         </div>
         {aktion ? <div>{aktion}</div> : null}
       </div>
-      {/* Unter 23 rem (starke Vergrößerung) rollt nur die Tabelle, nicht die Seite */}
-      <div role="region" aria-label={texte.titel} tabIndex={0} className="-mx-2 min-w-0 max-[23rem]:overflow-x-auto md:mx-0">
+      {/* Unter 23 rem (starke Vergrößerung) rollt nur die Tabelle, nicht die Seite; ein Schatten am Rand zeigt, wo es weitergeht */}
+      <div role="region" aria-label={texte.titel} tabIndex={0} className="monatsrolle -mx-2 min-w-0 max-[23rem]:overflow-x-auto md:mx-0">
         <table className="w-full border-collapse text-18 md:text-20 print:[&_:is(td,th,span)]:leading-none">
           <caption className="sr-only">{texte.titel}</caption>
           <thead className="sticky top-0 z-10 bg-papier print:static">
             <tr className="border-b-4 border-tinte text-left align-bottom">
-              <th scope="col" className="py-3 pr-1 pl-2 text-16 md:px-3 md:text-18">
+              <th scope="col" className="monatstag py-3 pr-1 pl-2 text-16 md:px-3 md:text-18">
                 {texte.datum}
               </th>
               {GEBETE.map((g) => (
                 <th key={g} scope="col" className="relative px-0.5 pt-6 pb-3 text-end text-16 md:px-3 md:text-18 print:py-1">
                   <Zeitglasur gebet={g} />
-                  <span className="ml-auto inline-block max-md:rotate-180 max-md:leading-none max-md:[writing-mode:vertical-rl]">
+                  <span className="ml-auto inline-block max-md:rotate-180 max-md:leading-none max-md:[writing-mode:vertical-rl] gross:rotate-0 gross:[writing-mode:initial]">
                     {texte.namen[g]}
                   </span>
                 </th>
@@ -110,26 +110,29 @@ export function MonatsTabelle({
               return (
                 <tr
                   key={tag.datum}
+                  data-tag={tag.datum}
                   aria-current={istHeute ? 'date' : undefined}
                   className={cn(
+                    'group/tag aria-[current=date]:bg-zypresse aria-[current=date]:text-weiss',
                     wochentag === 0 ? 'border-b-2 border-tinte' : 'border-b border-linie',
                     freitag && 'bg-sand',
-                    istHeute && 'bg-zypresse text-weiss',
                   )}
                 >
-                  <th scope="row" className="py-2.5 pr-1 pl-2 text-left font-normal md:px-3 md:py-3 print:py-0.5">
+                  <th scope="row" className="monatstag py-2.5 pr-1 pl-2 text-left font-normal md:px-3 md:py-3 print:py-0.5">
                     <span className="flex flex-wrap items-baseline gap-x-1.5 md:gap-x-4">
                       <span className="w-[1.4em] text-end zeit text-20 md:text-24 print:text-18">{Number(tag.datum.slice(8))}</span>
-                      <span className={cn('text-16 md:text-18', (freitag || istHeute) && 'font-bold')}>
+                      <span className={cn('text-16 group-aria-[current=date]/tag:font-bold md:text-18', freitag && 'font-bold')}>
                         {wochentagKurz(tag.datum, sprache)}
                       </span>
                       {freitag ? (
-                        <Achtstern size={16} className={cn('self-center max-md:hidden', istHeute ? 'text-gold' : 'text-kobalt')} />
+                        <Achtstern size={16} className="self-center text-kobalt group-aria-[current=date]/tag:text-gold max-md:hidden" />
                       ) : null}
-                      {istHeute ? <span className="text-16 font-bold max-md:sr-only">{texte.heute}</span> : null}
-                      {tag.ramadan ? <span className={cn('text-16 font-bold', !istHeute && 'text-gruen-700')}>{texte.ramadan}</span> : null}
+                      <span className="hidden text-16 font-bold group-aria-[current=date]/tag:inline max-md:sr-only">{texte.heute}</span>
+                      {tag.ramadan ? (
+                        <span className="text-16 font-bold text-gruen-700 group-aria-[current=date]/tag:text-inherit">{texte.ramadan}</span>
+                      ) : null}
                       {jeTag && tag.quelle === 'berechnet' ? (
-                        <span className={cn('text-16', !istHeute && 'text-tinte-2')}>{texte.vorlaeufig}</span>
+                        <span className="text-16 text-tinte-2 group-aria-[current=date]/tag:text-inherit">{texte.vorlaeufig}</span>
                       ) : null}
                     </span>
                   </th>
@@ -137,8 +140,8 @@ export function MonatsTabelle({
                     <td
                       key={g}
                       className={cn(
-                        'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-3 md:py-3 md:text-20 print:py-0.5 print:text-16',
-                        istHeute ? 'font-bold' : g === 'gunes' && 'text-tinte-2',
+                        'px-0.5 py-2.5 text-end text-16 tabular-nums group-aria-[current=date]/tag:font-bold md:px-3 md:py-3 md:text-20 print:py-0.5 print:text-16',
+                        g === 'gunes' && 'text-tinte-2 group-aria-[current=date]/tag:text-inherit',
                       )}
                     >
                       {tag[g]}
