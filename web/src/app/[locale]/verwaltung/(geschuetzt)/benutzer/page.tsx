@@ -8,6 +8,7 @@ import { Schluesselbrett } from '@/components/verwaltung/benutzer/Schluesselbret
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { istKinderAdresse } from '@/lib/konto/regeln';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import type { RollenZuweisung } from '@/lib/rechte/matrix';
@@ -61,10 +62,10 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
           <p className="border-t-2 border-tinte py-5 text-tinte-2">{t('leer')}</p>
         ) : (
           <TabellenRahmen beschriftung={t('listeTitel')}>
-            <table className="w-full min-w-256 border-collapse text-left">
+            <table className="w-full min-w-224 border-collapse text-left">
               <thead className="tabellenkopf">
                 <tr>
-                  {(['name', 'email', 'rollen', 'zweiFaktor', 'status', 'letzteAnmeldung', 'aktion'] as const).map((s) => (
+                  {(['name', 'rollen', 'zweiFaktor', 'status', 'letzteAnmeldung', 'aktion'] as const).map((s) => (
                     <th key={s} scope="col" className="px-3 py-3 text-16 font-bold">
                       {t(`spalte.${s}`)}
                     </th>
@@ -80,12 +81,14 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
                         <span className="font-display text-20 leading-tight font-bold">
                           {k.name}
                           {k.id === a.benutzerId ? (
-                            <span className="block font-text text-16 font-normal tracking-normal text-tinte-2">{t('du')}</span>
+                            <span className="font-text text-16 font-normal tracking-normal text-tinte-2"> {t('du')}</span>
                           ) : null}
+                          <span className="block font-text text-16 font-normal tracking-normal wrap-anywhere text-tinte-2">
+                            {istKinderAdresse(k.email) ? t('kinderzugang') : k.email}
+                          </span>
                         </span>
                       </span>
                     </th>
-                    <td className="max-w-64 min-w-56 px-3 py-3 wrap-anywhere">{k.email}</td>
                     <td className="px-3 py-3">{rollenText(k.rollen) || '–'}</td>
                     <td className="px-3 py-3">
                       <span className={k.zweiFaktor ? `${pille} bg-gruen-50 text-gruen-800` : `${pille} bg-warnung-toenung text-warnung`}>

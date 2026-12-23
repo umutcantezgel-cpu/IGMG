@@ -1,4 +1,3 @@
-import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import {
@@ -11,6 +10,7 @@ import {
   NaeherungVorschlag,
   QuelleFormular,
 } from '@/components/verwaltung/gebetszeiten/GebetszeitenFormulare';
+import { Zeitenbuehne } from '@/components/verwaltung/gebetszeiten/Zeitenbuehne';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
@@ -19,6 +19,7 @@ import { GEBETE } from '@/lib/gebetszeiten/typen';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { entferneImport } from '@/server/actions/gebetszeiten';
+import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
 import { ladeAbdeckung, ladeAbgleichStand, ladeGebetszeitenEinstellung, ladeImporte } from '@/server/queries/verwaltung/gebetszeiten';
 
 const karte = 'flex min-w-0 flex-col gap-4 border-t-2 border-tinte pt-5';
@@ -26,19 +27,21 @@ const datum = (d: string) => d.split('-').reverse().join('.');
 const QUELLE_STAND = { igmg: 'stand.quelleIgmg', import: 'stand.quelleImport', berechnung: 'stand.quelleBerechnung' } as const;
 
 /**
- * Verwaltung › Gebetszeiten (C07, Blatt V07, K-08, ADR 0008, ADR 0048): Stand, Quelle, IGMG-Abgleich mit „Jetzt abgleichen“,
+ * Verwaltung › Gebetszeiten (C07, Blatt V07, K-08, ADR 0008, ADR 0048): Zeitenbühne mit dem Stand, Quelle, IGMG-Abgleich mit „Jetzt abgleichen“,
  * Freigabe und Konflikten, eingefügte Tabelle aus dem IGMG-Gebetskalender, Import mit Prüfung, Berechnung mit Vorschau und
  * Kalibrierung der Näherung.
  */
 export default async function GebetszeitenVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/gebetszeiten'>) {
   const a = await verlangeSeitenRecht('gebetszeiten.lesen');
-  const [t, sp, einstellung, abdeckung, importe] = await Promise.all([
+  const [t, sp, einstellung, abdeckung, importe, fenster] = await Promise.all([
     getTranslations('verwaltung.gebetszeiten'),
     searchParams,
     ladeGebetszeitenEinstellung(),
     ladeAbdeckung(),
     ladeImporte(),
+    ladeGebetszeitenFenster(),
   ]);
+  const jetzt = new Date();
   const abgleich = await ladeAbgleichStand(einstellung.abgleich.stadtId);
   const bearbeiten = darf(a.rollen, 'gebetszeiten.bearbeiten');
   const tg = await getTranslations('verwaltung.shell');
@@ -46,37 +49,44 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
   const n = einstellung.naeherung;
   return (
     <>
-      <VerwaltungsKopf
-        titel={t('titel')}
-        kennung={tg('gruppe.inhalte')}
-        einleitung={t('untertitel')}
-        aktion={
-          <div className="flex flex-wrap gap-4">
-            <NextLink href="/gebetszeiten" className="inline-flex min-h-11 items-center font-bold">
-              {t('oeffentlich')}
-            </NextLink>
-            <NextLink href="/gebetszeiten/anzeige" prefetch={false} className="inline-flex min-h-11 items-center font-bold">
-              {t('vollbild')}
-            </NextLink>
-          </div>
-        }
-      />
+      <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('untertitel')} />
       {sp.entfernt === '1' ? <Meldung art="erfolg">{t('importe.entfernt')}</Meldung> : null}
       {!bearbeiten ? <p className="font-bold">{t('nurLesen')}</p> : null}
-      <section aria-labelledby="gz-stand" className={karte}>
-        <h2 id="gz-stand" className="text-24">
-          {t('stand.titel')}
+      <Zeitenbuehne
+        tage={fenster.tage}
+        jetzt={jetzt}
+        fakten={[
+          t(QUELLE_STAND[einstellung.aktiveQuelle]),
+          t(einstellung.rueckfall === 'naeherung' ? 'stand.rueckfallNaeherung' : 'stand.rueckfallMethode'),
+          t(einstellung.bestaetigt ? 'stand.bestaetigt' : 'stand.unbestaetigt'),
+          abdeckung.bis ? t('stand.abdeckung', { datum: datum(abdeckung.bis) }) : t('stand.keineImporte'),
+        ]}
+      />
+      {einstellung.aktiveQuelle !== 'berechnung' && !abdeckung.naechste30 ? <Meldung art="info">{t('stand.luecke')}</Meldung> : null}
+      <section aria-labelledby="gz-quelle" className={karte}>
+        <h2 id="gz-quelle" className="text-30">
+          {t('quelle.titel')}
         </h2>
-        <ul className="flex flex-col gap-1">
-          <li className="font-bold">{t(QUELLE_STAND[einstellung.aktiveQuelle])}</li>
-          <li>{t(einstellung.rueckfall === 'naeherung' ? 'stand.rueckfallNaeherung' : 'stand.rueckfallMethode')}</li>
-          <li>{t(einstellung.bestaetigt ? 'stand.bestaetigt' : 'stand.unbestaetigt')}</li>
-          <li>{abdeckung.bis ? t('stand.abdeckung', { datum: datum(abdeckung.bis) }) : t('stand.keineImporte')}</li>
-        </ul>
-        {einstellung.aktiveQuelle !== 'berechnung' && !abdeckung.naechste30 ? <Meldung art="info">{t('stand.luecke')}</Meldung> : null}
+        <QuelleFormular start={{ aktiveQuelle: einstellung.aktiveQuelle, bestaetigt: einstellung.bestaetigt }} darf={bearbeiten} />
       </section>
+      {bearbeiten ? (
+        <div className="grid min-w-0 grid-cols-1 gap-x-12 gap-y-8 xl:grid-cols-2">
+          <section aria-labelledby="gz-einfuegen" className={karte}>
+            <h2 id="gz-einfuegen" className="text-30">
+              {t('import.einfuegen.titel')}
+            </h2>
+            <ImportFormular art="einfuegen" kalenderUrl={NETZWERK.gebetskalender.url.de} />
+          </section>
+          <section aria-labelledby="gz-import" className={karte}>
+            <h2 id="gz-import" className="text-30">
+              {t('import.titel')}
+            </h2>
+            <ImportFormular />
+          </section>
+        </div>
+      ) : null}
       <section aria-labelledby="gz-abgleich" className={karte}>
-        <h2 id="gz-abgleich" className="text-24">
+        <h2 id="gz-abgleich" className="text-30">
           {t('abgleich.titel')}
         </h2>
         <p className="text-tinte-2">{t('abgleich.text')}</p>
@@ -176,39 +186,15 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
           )}
         </section>
       </section>
-      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2">
-        <section aria-labelledby="gz-quelle" className={karte}>
-          <h2 id="gz-quelle" className="text-24">
-            {t('quelle.titel')}
-          </h2>
-          <QuelleFormular start={{ aktiveQuelle: einstellung.aktiveQuelle, bestaetigt: einstellung.bestaetigt }} darf={bearbeiten} />
-        </section>
-        {bearbeiten ? (
-          <section aria-labelledby="gz-einfuegen" className={karte}>
-            <h2 id="gz-einfuegen" className="text-24">
-              {t('import.einfuegen.titel')}
-            </h2>
-            <ImportFormular art="einfuegen" kalenderUrl={NETZWERK.gebetskalender.url.de} />
-          </section>
-        ) : null}
-        {bearbeiten ? (
-          <section aria-labelledby="gz-import" className={karte}>
-            <h2 id="gz-import" className="text-24">
-              {t('import.titel')}
-            </h2>
-            <ImportFormular />
-          </section>
-        ) : null}
-      </div>
       <section aria-labelledby="gz-berechnung" className={karte}>
-        <h2 id="gz-berechnung" className="text-24">
+        <h2 id="gz-berechnung" className="text-30">
           {t('berechnung.titel')}
         </h2>
         <p className="text-tinte-2">{t('berechnung.text')}</p>
         <BerechnungFormular start={einstellung} darf={bearbeiten} />
       </section>
       <section aria-labelledby="gz-naeherung" className={karte}>
-        <h2 id="gz-naeherung" className="text-24">
+        <h2 id="gz-naeherung" className="text-30">
           {t('naeherung.titel')}
         </h2>
         <p className="text-tinte-2">{t('naeherung.text')}</p>
@@ -232,7 +218,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
         {bearbeiten ? <NaeherungVorschlag /> : null}
       </section>
       <section aria-labelledby="gz-importe" className="flex flex-col gap-3">
-        <h2 id="gz-importe" className="text-24">
+        <h2 id="gz-importe" className="text-30">
           {t('importe.titel')}
         </h2>
         {importe.length === 0 ? (

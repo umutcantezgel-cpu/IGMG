@@ -13,6 +13,13 @@
       "aksam": "Maghrib",
       "yatsi": "Isha"
     },
+    "buehne": {
+      "heute": "Heute auf der Website",
+      "tage": "Woher die nächsten {anzahl} Tage kommen",
+      "ab": "Heute",
+      "herkunft": { "import": "Tabelle der Gemeinde", "igmg": "IGMG-Gebetskalender", "berechnet": "Berechnung" },
+      "anzahl": "{anzahl, plural, one {# Tag} other {# Tage}}"
+    },
     "stand": {
       "titel": "Aktueller Stand",
       "quelleImport": "Aktive Quelle: Tabellen-Import",

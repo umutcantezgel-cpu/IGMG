@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
+import { CalendarDays, ExternalLink, SunMedium, Table2 } from 'lucide-react';
 import { useActionState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import {
   type GebetszeitenZustand,
 } from '@/server/actions/gebetszeiten';
 
+const QUELLE_BILD = { igmg: CalendarDays, import: Table2, berechnung: SunMedium } as const;
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
 const METHODEN = [
   'Turkey',
@@ -64,23 +65,34 @@ export function QuelleFormular({ start, darf }: { start: Pick<GebetszeitenEinste
           </Meldung>
         ) : null}
       </div>
-      <fieldset className="flex flex-col gap-2" disabled={!darf}>
-        <legend className="font-bold">{t('quelle.legende')}</legend>
-        {(['igmg', 'import', 'berechnung'] as const).map((q) => (
-          <label key={q} className="flex min-h-12 min-w-0 cursor-pointer items-start gap-3 rounded-md border border-linie px-3 py-2">
-            <input
-              type="radio"
-              name="aktiveQuelle"
-              value={q}
-              defaultChecked={start.aktiveQuelle === q}
-              className="mt-1 size-5 accent-gruen-700"
-            />
-            <span className="flex min-w-0 flex-col font-bold">
-              {t(`quelle.${q}`)}
-              <span className="text-16 font-normal text-tinte-2">{t(`quelle.${q}Text`)}</span>
-            </span>
-          </label>
-        ))}
+      <fieldset className="grid gap-3 md:grid-cols-3" disabled={!darf}>
+        <legend className="mb-3 font-bold">{t('quelle.legende')}</legend>
+        {(['igmg', 'import', 'berechnung'] as const).map((q) => {
+          const Bild = QUELLE_BILD[q];
+          return (
+            <label
+              key={q}
+              className="group flex min-w-0 cursor-pointer flex-col gap-3 border-t-8 border-linie bg-weiss p-5 shadow-s1 has-checked:border-gold has-checked:bg-gruen-950 has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-gruen-700"
+            >
+              <span className="flex items-center justify-between">
+                <Bild aria-hidden strokeWidth={1.5} className="size-12 text-gruen-700 group-has-checked:text-gold" />
+                <input
+                  type="radio"
+                  name="aktiveQuelle"
+                  value={q}
+                  defaultChecked={start.aktiveQuelle === q}
+                  className="size-6 accent-gruen-700 outline-none"
+                />
+              </span>
+              <span className="flex min-w-0 flex-col gap-1.5 text-24 leading-tight font-bold">
+                {t(`quelle.${q}`)}
+                <span className="text-16 leading-normal font-normal text-tinte-2 group-has-checked:text-gruen-100">
+                  {t(`quelle.${q}Text`)}
+                </span>
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
       <label className="flex cursor-pointer items-start gap-3">
         <input
