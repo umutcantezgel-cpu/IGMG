@@ -38,6 +38,7 @@ import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { ohneLaufzeitDatenbank } from '@/lib/db/verfuegbar';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { uhrzeitNackt } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
@@ -111,10 +112,14 @@ function initialen(name: string): string | null {
     : null;
 }
 
-const knopfPrimaer =
-  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss druck';
 const knopfRahmen =
   'inline-flex min-h-14 items-center justify-center gap-2.5 rounded-pill border-2 border-tinte px-5 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte druck';
+/** „Jetzt anmelden“ unter der Karte: Tinte, denn Gold trägt der Kalenderknopf im Abriss */
+const knopfTinte =
+  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss druck';
+/** Kalenderknopf im Abriss (`karte-merken` löst die Naht, karte.css) */
+const knopfMerken =
+  'karte-merken inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-pill bg-gold px-5 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte md:max-lg:w-auto md:max-lg:self-start md:max-lg:px-8 druck';
 
 /**
  * Veranstaltungsdetails (ADR 0055). Der Kopf ist eine Eintrittskarte auf dem Handwerk der Organisation: links Titel und Ort,
@@ -137,13 +142,14 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);
   if (!v) notFound();
-  const [t, ta, tk, tp, tf, tv, kontaktSeite, alle, angemeldet] = await Promise.all([
+  const [t, ta, tk, tp, tf, tv, tWeg, kontaktSeite, alle, angemeldet] = await Promise.all([
     getTranslations('veranstaltung'),
     getTranslations('allgemein'),
     getTranslations('karten'),
     getTranslations('kopf'),
     getTranslations('formulare'),
     getTranslations('veranstaltungen'),
+    getTranslations('kontakt'),
     ladeSeiteninhalt('kontakt'),
     ladeVeranstaltungen(),
     v.anmeldungAktiv ? ladeAnmeldezahl(v.id) : Promise.resolve(0),
@@ -269,7 +275,8 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                   href={{ pathname: '/kontakt', hash: 'karte' }}
                   className="-mb-2 inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-gruen-700 underline decoration-2 underline-offset-6 hover:decoration-4"
                 >
-                  {t('routeAnzeigen')}
+                  {/* Eine Route gibt es erst mit hinterlegter Anschrift */}
+                  {anschrift ? t('routeAnzeigen') : tWeg('anfahrt.titel')}
                   <ArrowRight aria-hidden className="size-5" />
                 </Link>
               </dd>
@@ -287,56 +294,60 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           </dl>
         }
         abriss={
-          <dl className="grid gap-x-8 gap-y-6 md:max-lg:grid-cols-2 lg:gap-y-8">
-            <div className="flex min-w-0 flex-col gap-2">
-              <dt className="text-18">{t('datum')}</dt>
-              <dd className="flex min-w-0 flex-col gap-3">
-                <strong className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
-                  <span className="zeit text-anzeige-96 leading-none! lg:text-anzeige-144">{teil({ day: 'numeric' })}</span>{' '}
-                  <span className="flex flex-col text-24 leading-tight md:text-30">
-                    <span>{teil({ month: 'long' })}</span>{' '}
-                    <span className="text-20 leading-snug md:text-24">{teil({ weekday: 'long' })}</span>
-                  </span>
-                </strong>
-                {/* Bei Serien steht der nächste Tag groß, der Rhythmus darunter */}
-                <span className="text-20 leading-snug">{rhythmus ?? teil({ year: 'numeric' })}</span>
-              </dd>
-            </div>
-            {zeit ? (
-              <div className="flex min-w-0 flex-col gap-2 border-t-2 border-weiss pt-5 md:max-lg:border-t-0 md:max-lg:pt-0">
-                <dt className="text-18">{t('uhrzeit')}</dt>
-                <dd>
-                  <strong className="flex flex-wrap items-baseline zeit font-bold">
-                    {v.ganztaegig ? (
-                      <span className="text-display-2">{zeit}</span>
-                    ) : (
-                      <>
-                        <span className="text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
-                        <span className="text-24 whitespace-nowrap">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
-                      </>
-                    )}
+          <div className="flex flex-1 flex-col justify-between gap-5 md:gap-8">
+            {/* Telefon: Tag und Uhrzeit sprechen für sich, die Bezeichnungen hören nur Bildschirmleser */}
+            <dl className="grid gap-x-8 gap-y-4 md:gap-y-6 md:max-lg:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-2">
+                <dt className="text-18 max-md:sr-only">{t('datum')}</dt>
+                <dd className="flex min-w-0 flex-col md:gap-3">
+                  <strong className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
+                    <span className="zeit text-anzeige-96 leading-none! lg:text-anzeige-144">{teil({ day: 'numeric' })}</span>{' '}
+                    <span className="flex flex-col text-24 leading-tight md:text-30">
+                      <span>{teil({ month: 'long' })}</span>{' '}
+                      <span className="text-20 leading-snug md:text-24">{teil({ weekday: 'long' })}</span>
+                    </span>
                   </strong>
+                  {/* Bei Serien steht der nächste Tag groß, der Rhythmus darunter */}
+                  <span className="text-20 leading-snug">{rhythmus ?? teil({ year: 'numeric' })}</span>
                 </dd>
               </div>
-            ) : null}
-          </dl>
-        }
-        knoepfe={
-          <>
-            {anmeldbar ? (
-              <a href="#anmeldung" className={knopfPrimaer}>
-                <Check aria-hidden className="size-6" />
-                {t('jetztAnmelden')}
-              </a>
-            ) : null}
-            {/* Beispielmodus (ADR 0019): Die .ics-Route liest zur Laufzeit die Datenbank – ohne sie kein toter Knopf */}
-            {ohneLaufzeitDatenbank() ? null : (
-              <a href={`/api/ical/${sprache}/veranstaltung/${v.slug}`} download={`${v.slug}.ics`} className={knopfRahmen}>
-                <CalendarPlus aria-hidden className="size-5" />
+              {zeit ? (
+                <div className="flex min-w-0 flex-col gap-2 border-t-2 border-weiss pt-3 md:pt-5 md:max-lg:border-t-0 md:max-lg:pt-0">
+                  <dt className="text-18 max-md:sr-only">{t('uhrzeit')}</dt>
+                  <dd>
+                    <strong className="flex flex-wrap items-baseline zeit font-bold">
+                      {v.ganztaegig ? (
+                        <span className="text-display-2">{zeit}</span>
+                      ) : (
+                        <>
+                          <span className="text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
+                          <span className="text-24 whitespace-nowrap">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
+                        </>
+                      )}
+                    </strong>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {/* Die .ics-Route liest zur Laufzeit die Datenbank (ADR 0019): ohne sie kein toter Knopf. Die Vorführung hat ihren
+                Schnappschuss (ADR 0052) */}
+            {ohneLaufzeitDatenbank() && !vorfuehrung() ? null : (
+              <a href={`/api/ical/${sprache}/veranstaltung/${v.slug}`} download={`${v.slug}.ics`} className={knopfMerken}>
+                <CalendarPlus aria-hidden className="size-6" />
                 {t('merken')}
                 <span className="sr-only">: {t('merkenHinweis')}</span>
               </a>
             )}
+          </div>
+        }
+        knoepfe={
+          <>
+            {anmeldbar ? (
+              <a href="#anmeldung" className={knopfTinte}>
+                <Check aria-hidden className="size-6" />
+                {t('jetztAnmelden')}
+              </a>
+            ) : null}
             <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('kopiert'), fehler: t('teilenFehler') }} />
           </>
         }

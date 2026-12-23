@@ -4,7 +4,7 @@
  * Maß ist die Breite des Deckels (`--w`), der Deckel ist 300 × 400 Einheiten groß (`--e`). Der Steg (Sertab) hängt an der linken Kante,
  * die Klappe am Steg. Offen liegen beide links neben dem Deckel – das ist die Grundregel, ohne Rollsteuerung und bei reduzierter
  * Bewegung ist das Buch offen. Zu heißt: Der Steg steht um 90° auf, die Klappe knickt um weitere 90° und liegt auf dem Deckel.
- * `--auf` ist der Winkel, um den die offene Klappe über dem Tisch stehen bleibt.
+ * `--ruhe` ist der Winkel, um den die offene Klappe über dem Tisch stehen bleibt.
  */
 .mikleb-ende {
   @media (width >= 64rem) {
@@ -29,6 +29,18 @@
   inset-inline: 0 auto;
   inline-size: 100%;
   color: color-mix(in oklab, var(--color-salbei) 42%, transparent);
+  /* Licht von links oben */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      118deg,
+      color-mix(in oklab, var(--color-weiss) 20%, transparent),
+      transparent 42%,
+      color-mix(in oklab, var(--color-gruen-950) 13%, transparent)
+    );
+  }
   @media (width >= 64rem) {
     inline-size: calc(100% + max(0px, (100vw - var(--container-inhalt)) / 2));
   }
@@ -42,22 +54,29 @@
   position: absolute;
   inset: 0;
   container-type: size;
+  @media (width >= 64rem) {
+    inset-inline-end: calc(-0.35 * max(0px, 100vw - var(--container-inhalt)));
+  }
   &[data-futter='tanne'] {
-    --futter: var(--color-gold-tief);
+    --futter: color-mix(in oklab, var(--color-gold), var(--color-lampe) 14%);
+    --futterlinie: var(--color-zypresse);
+  }
+  &[data-futter='nuss'] {
+    --futter: color-mix(in oklab, var(--color-gold-tief), var(--color-koralle) 26%);
   }
   &[data-futter='salbei'] {
     --futter: var(--color-salbei);
     --futterlinie: var(--color-lampe);
   }
   &[data-futter='minze'] {
-    --futter: color-mix(in oklab, var(--color-gold), var(--color-lampe) 20%);
-    --futterlinie: var(--color-zypresse);
+    --futter: var(--color-lampe);
+    --futterlinie: var(--color-salbei);
   }
 }
 .mikleb-buch {
   --w: min(60cqw, 58cqh);
   --e: calc(var(--w) / 300);
-  --auf: 48deg;
+  --ruhe: 50deg;
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 50%;
@@ -66,6 +85,10 @@
   translate: calc(-50% + 0.3 * var(--w)) -50%;
   perspective: calc(var(--e) * 1500);
   perspective-origin: 30% 46%;
+  @media (width >= 64rem) {
+    --ruhe: 32deg;
+    translate: calc(-50% + 0.4 * var(--w)) -50%;
+  }
 }
 .mikleb-deckel {
   position: absolute;
@@ -96,13 +119,18 @@
 .mikleb-kern {
   fill: var(--color-koralle);
 }
-/* Blindprägung: Linien ohne Gold, nur tiefer im Leder */
-.mikleb-blind {
-  color: color-mix(in oklab, var(--leder), var(--color-minze) 34%);
-  opacity: 0.55;
-}
-.mikleb-goldnetz {
-  color: var(--color-gold);
+/* Achtsternnetz im Leder: in den Ecken vergoldet, im Feld blind geprägt, auf dem Futter in dessen Zeichenfarbe */
+.mikleb-netz {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-linejoin: round;
+  stroke-width: 1.1;
+  &[data-art='blind'] {
+    stroke: color-mix(in oklab, var(--color-salbei), var(--color-minze) 22%);
+  }
+  &[data-art='futter'] {
+    stroke: color-mix(in oklab, var(--futterlinie), var(--futter) 42%);
+  }
 }
 .mikleb-raum {
   fill: var(--raum);
@@ -123,14 +151,40 @@
 }
 .mikleb-ding {
   position: absolute;
-  inset-block-end: 32.5%;
+  inset-block-end: 29%;
   inset-inline-start: 50%;
-  inline-size: 41%;
+  inline-size: 50%;
   block-size: auto;
   overflow: visible;
   translate: -50% 0;
   transform-origin: 50% 100%;
   filter: drop-shadow(calc(var(--e) * 3) calc(var(--e) * 4) calc(var(--e) * 3) rgb(from var(--color-gruen-950) r g b / 0.35));
+}
+/*
+ * Schatten der Klappe, weich gerechnet (Filter in der Zeichnung, einmal gemalt): auf dem Deckel, solange sie zu ist und beim
+ * Abheben, danach auf dem Tisch. Bewegt werden nur Größe und Deckkraft.
+ */
+.mikleb-schatten {
+  position: absolute;
+  inline-size: calc(var(--e) * 324);
+  block-size: calc(var(--e) * 460);
+  inset-block-start: calc(var(--e) * -30);
+  fill: var(--color-gruen-950);
+  pointer-events: none;
+  &[data-auf='deckel'] {
+    inset-inline-start: calc(var(--e) * -30);
+    transform-origin: calc(var(--e) * 30) 50%;
+    translate: calc(var(--e) * 7) calc(var(--e) * 9);
+    opacity: 0;
+    scale: 0 1;
+  }
+  &[data-auf='tisch'] {
+    inset-inline-end: calc(100% - var(--e) * 14);
+    transform-origin: calc(100% - var(--e) * 30) 50%;
+    translate: calc(var(--e) * 4) calc(var(--e) * 22);
+    opacity: 0.42;
+    scale: 0.8 1;
+  }
 }
 .mikleb-steg {
   position: absolute;
@@ -145,15 +199,11 @@
   inset-block: calc(var(--e) * 2);
   inset-inline-end: 100%;
   inline-size: calc(var(--e) * 264);
-  transform: rotateY(var(--auf));
+  transform: rotateY(var(--ruhe));
   transform-origin: 100% 50%;
   transform-style: preserve-3d;
   & > .mikleb-blatt {
     backface-visibility: hidden;
-  }
-  /* Beide Seiten sind mit dem Falz links gezeichnet: innen gespiegelt, außen umgedreht */
-  & > [data-seite='innen'] {
-    transform: rotateY(180deg) scaleX(-1) rotateY(180deg);
   }
   & > [data-seite='aussen'] {
     transform: rotateY(180deg);
@@ -169,7 +219,72 @@
   color: var(--futterlinie);
   stroke: var(--futterlinie);
 }
-.mikleb-futternetz {
-  color: var(--futterlinie);
-  opacity: 0.5;
+/* Unter dem Zeiger (und angetippt) legt sich die Klappe ganz hin; `rotate` kommt zum Rollstand dazu, zugeklappt hebt sie sich also an */
+[data-weiter]:is(:hover, :focus-within, [data-geht-hin]) .mikleb-klappe {
+  rotate: y calc(var(--ruhe) * -0.62);
+}
+@media screen {
+  /* Nachts ist der Tisch selbst dunkles Salbei: Das Leder geht eine Stufe tiefer, damit der Deckel sich abhebt */
+  html[data-nacht] .mikleb-buehne {
+    --leder: color-mix(in oklab, var(--color-zypresse), var(--color-gruen-950) 62%);
+    --leder-tief: color-mix(in oklab, var(--color-gruen-950), black 34%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mikleb-klappe {
+    transition: rotate var(--dauer-moment) var(--ease-eintritt);
+  }
+  .mikleb-ding {
+    transition: scale var(--dauer-moment) var(--ease-eintritt);
+    [data-weiter]:is(:hover, :focus-within, [data-geht-hin]) & {
+      scale: 1.06;
+    }
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .mikleb-buehne {
+      view-timeline: --klappe block;
+    }
+    .mikleb-steg,
+    .mikleb-klappe,
+    .mikleb-schatten,
+    .mikleb-buch {
+      animation: mikleb-schlaegt linear both;
+      animation-timeline: --klappe;
+      animation-range: entry 80% cover 52%;
+    }
+    .mikleb-buch {
+      animation-name: mikleb-rueckt;
+    }
+    .mikleb-schatten[data-auf='deckel'] {
+      animation-name: mikleb-hebt;
+      animation-range: entry 80% cover 42%;
+    }
+    .mikleb-schatten[data-auf='tisch'] {
+      animation-name: mikleb-senkt;
+      animation-range: cover 40% cover 52%;
+    }
+  }
+}
+/* Steg und Klappe je ein Viertel: zusammen liegt die Klappe auf dem Deckel */
+@keyframes mikleb-schlaegt {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+@keyframes mikleb-rueckt {
+  from {
+    translate: -50% -50%;
+  }
+}
+@keyframes mikleb-hebt {
+  from {
+    opacity: 0.6;
+    scale: 1;
+  }
+}
+@keyframes mikleb-senkt {
+  from {
+    opacity: 0;
+    scale: 0.1 1;
+  }
 }

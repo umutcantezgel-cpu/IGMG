@@ -29,14 +29,16 @@ export async function NaechsterTag({
       aria-labelledby="kalender-naechster"
       className="kandil-lauf relative isolate overflow-clip border-t-8 border-papier bg-gruen-950 text-weiss"
     >
-      <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 pb-abschnitt-klein max-md:justify-items-center max-md:text-center md:grid-cols-[auto_minmax(0,1fr)] md:px-8 md:pb-10">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 pb-abschnitt-klein max-md:grid-cols-[minmax(0,1fr)] max-md:justify-items-center max-md:text-center md:grid-cols-[auto_minmax(0,1fr)] md:px-8 md:pb-10">
         <Kandilkranz tage={anzahl}>
-          <p className="font-display text-18 leading-tight font-bold text-weiss md:text-24">
+          <p className="font-display text-18 leading-tight font-bold text-weiss lg:text-24">
             {anzahl > 0
               ? t.rich('naechster.noch', {
                   anzahl,
                   z: (zahl) => (
-                    <span className="relative top-1 block text-[4.25rem] leading-[0.95] text-gold tabular-nums md:text-[5.5rem]">{zahl}</span>
+                    <span className="relative top-1 block text-[4.25rem] leading-[0.95] text-gold tabular-nums lg:text-[5.5rem]">
+                      {zahl}
+                    </span>
                   ),
                 })
               : t('naechster.heute')}

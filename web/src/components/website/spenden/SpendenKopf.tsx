@@ -1,22 +1,18 @@
-import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
-import { Link } from '@/i18n/link';
+import { Schlitze } from './Schlitze';
 import { Spendenstein } from './Spendenstein';
 import { Szene, ZIELE } from './Szenen';
-
-const KNOPF =
-  'inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte';
 
 /**
  * Kopf der Spendenseite (ADR 0055) nach dem Sadaka taşı, dem Spendenstein osmanischer Städte: Unter dem Himmel der Tageszeit
  * steht der Stein in seiner Nische, eine Münze fällt hinein. Ihr Gold läuft durch den Stein in den Boden und wie Wasser in den
  * Rinnen eines Hofs zu vier Bogenfenstern – dort geht das Licht an (Moschee, Unterricht, Jugend, Nachbarschaft). Alles ist CSS
- * (`gabe.css`). Der Knopf führt zur Bankverbindung oder, solange keine hinterlegt ist, zur Gemeinde.
+ * (`gabe.css`). Gleich unter der Überschrift stehen die drei Wege als Münzschlitze (`Schlitze`), der Text erklärt danach.
  */
-export async function SpendenKopf({ mitBank }: { mitBank: boolean }) {
+export async function SpendenKopf({ mitBank, mitZakat }: { mitBank: boolean; mitZakat: boolean }) {
   const t = await getTranslations('spenden');
   return (
     <div className="gabe overflow-clip">
@@ -37,18 +33,8 @@ export async function SpendenKopf({ mitBank }: { mitBank: boolean }) {
             <h2 id="spenden-stein" className="text-display-1 font-bold text-balance">
               {t('stein.titel')}
             </h2>
+            <Schlitze mitBank={mitBank} mitZakat={mitZakat} />
             <p className="max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('stein.text')}</p>
-            {mitBank ? (
-              <a href="#spenden-bank" className={`${KNOPF} mt-2`}>
-                {t('bank.titel')}
-                <ArrowDown aria-hidden className="size-5" />
-              </a>
-            ) : (
-              <Link href="/kontakt" className={`${KNOPF} mt-2`}>
-                {t('platzhalter.kontaktLink')}
-                <ArrowRight aria-hidden className="size-5" />
-              </Link>
-            )}
           </div>
           {/* Die Nische hat die Farbe des Bodens und wächst aus ihm heraus; der Fuß des Steins steht schon davor */}
           <div aria-hidden className="relative z-10 mx-auto w-full max-w-xs self-end md:mt-10 md:max-w-md">

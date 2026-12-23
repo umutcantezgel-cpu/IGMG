@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/hatim/[i
   });
 }
 
-/** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und das Regal der 30 Cüz mit Stand (ohne Namen);
- * jeder Band führt in den Koran-Leser. */
+/** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und der Kasten der 30 Cüz mit Stand (ohne Namen);
+ * jedes Bett führt in den Koran-Leser. */
 export default function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/[id]'>) {
   return (
     <Suspense fallback={null}>
@@ -64,6 +64,7 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
     >
       <PageHeader
         wand="islam"
+        kante="var(--color-gruen-950)"
         oben={
           <Link
             href="/hatim"
@@ -79,8 +80,8 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
         titelStil={morphStil(`h-${h.id}-titel`, 'text')}
         untertitel={h.anlass?.de ? `${t('anlass')}: ${text(h.anlass, sprache)}` : undefined}
       />
-      <section aria-labelledby="hatim-cuz" className="mt-10 bg-gruen-950 text-weiss md:mt-14">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+      <section aria-labelledby="hatim-cuz" className="relative -mt-px bg-gruen-950 text-weiss">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 pt-8 pb-abschnitt md:px-8 md:pt-12">
           <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
             <HatimStand gelesen={h.gelesen} />
             <div className="flex flex-col gap-5 lg:items-end">
@@ -115,10 +116,10 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
             </div>
             <div className="flex flex-col gap-4 lg:self-end">
               <h3 className="text-20 font-bold">{t('legende')}</h3>
-              <HatimLegende gelesen={h.gelesen} vergeben={h.vergeben} />
+              <HatimLegende kennung={`cuz-${h.id}`} gelesen={h.gelesen} vergeben={h.vergeben} />
             </div>
           </div>
-          <HatimWandLinks teile={h.teile} stil={morphStil(`h-${h.id}-ring`)} />
+          <HatimWandLinks kennung={`cuz-${h.id}`} teile={h.teile} stil={morphStil(`h-${h.id}-ring`)} />
         </div>
       </section>
       <p className="mx-auto w-full max-w-(--container-inhalt) px-4 py-abschnitt-klein text-18 text-tinte-2 md:px-8">{t('datenschutz')}</p>

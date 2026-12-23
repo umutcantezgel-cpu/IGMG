@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { surenFuer, surenName } from '@/lib/quran/surennamen';
 import { direktZiele } from '@/lib/suche/direkt';
+import { sofortEintrag } from '@/lib/suche/sofort';
 
 describe('Surennamen je Sprache', () => {
   it('nennt auf Türkisch den üblichen Namen, sonst die Umschrift der Quelle', () => {
@@ -11,8 +12,10 @@ describe('Surennamen je Sprache', () => {
   });
 
   it('findet eine Sure unter beiden Namen', () => {
-    const suren = surenFuer([{ nr: 9, nameAr: '', umschrift: 'At-Tawba' }], 'tr');
-    expect(direktZiele('Tevbe', [], suren)).toHaveLength(1);
-    expect(direktZiele('Tawba', [], suren)[0]).toMatchObject({ umschrift: 'Tevbe' });
+    const verzeichnis = surenFuer([{ nr: 9, nameAr: '', umschrift: 'At-Tawba' }], 'tr').map((s) =>
+      sofortEintrag({ art: 'sure', titel: s.umschrift, auch: s.quellname, text: 'Sure 9', href: '/tr/kuran/9', nr: s.nr }),
+    );
+    expect(direktZiele(verzeichnis, 'Tevbe')).toHaveLength(1);
+    expect(direktZiele(verzeichnis, 'Tawba')[0]).toMatchObject({ titel: 'Tevbe' });
   });
 });

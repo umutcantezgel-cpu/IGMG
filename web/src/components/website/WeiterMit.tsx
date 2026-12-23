@@ -27,7 +27,8 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
  * endet eine Bereichsseite mit dem Titel der nächsten im selben Bereich – die ganze Fläche ist ein Link, daneben die
  * Fliese der Zielseite mit einer Tür darin, darüber eine helle Fuge zur Fläche davor. Die Tür geht beim Heranrollen auf, dahinter
  * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
- * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Die Islam-Seiten enden stattdessen mit einem Buch, dessen Klappe sich öffnet
+ * (`weiter/Einband`, `klappe.css`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
  */
 export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich; seite: string; sprache: Locale }) {
   const glasur = GLASUR[bereich];
@@ -84,16 +85,16 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
             />
           </p>
         </div>
-        {/* Telefon: das Bild zuerst und groß, der Titel darunter auf der Glasur */}
+        {/* Telefon: das Bild zuerst und groß, der Titel darunter auf der Glasur. Es liegt über der Fläche des Verweises und lässt Klick und Tipp durch. */}
         {buch ? (
-          <div aria-hidden className="mikleb-platz">
+          <div aria-hidden className="mikleb-platz pointer-events-none">
             <span className="mikleb-tisch minzbuehne">
               <Gitter art="acht" groesse={190} winkel={67.5} strich={1.5} className="size-full" />
             </span>
             <Einband ziel={tuer} />
           </div>
         ) : (
-          <div aria-hidden className="ziel-wand relative max-md:h-80 max-md:overflow-clip">
+          <div aria-hidden className="ziel-wand pointer-events-none relative max-md:h-80 max-md:overflow-clip">
             {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
             <Fliese
               kennung={ziel.schluessel}

@@ -1,12 +1,12 @@
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { SternNummer } from '@/components/website/quran/Sternwand';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import type { HatimOeffentlich } from '@/lib/hatim/dienst';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { HatimLegende, HatimWand } from './HatimWand';
+import { Perle } from './Perle';
 
 const KNOPF =
   'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill px-7 text-20 font-bold no-underline outline-weiss transition duration-(--dauer-rueckmeldung)';
@@ -31,7 +31,7 @@ export async function HatimStand({ gelesen }: { gelesen: number }) {
 
 /**
  * Laufende Hatim in der Übersicht (B-19, ADR 0055): eine Fläche in Tiefgrün über die ganze Breite – Titel, Anlass und
- * Termine, die große Zahl, das Regal mit dem echten Stand, Zahlen und zwei Handlungen. Morph-Paar zur Detailseite.
+ * Termine, die große Zahl, der Cüz-Kasten mit dem echten Stand, Zahlen und zwei Handlungen. Morph-Paar zur Detailseite.
  */
 export async function HatimKarte({ h, sprache }: { h: HatimOeffentlich; sprache: Locale }) {
   const t = await getTranslations('hatim');
@@ -59,11 +59,12 @@ export async function HatimKarte({ h, sprache }: { h: HatimOeffentlich; sprache:
           <HatimStand gelesen={h.gelesen} />
         </div>
         <HatimWand
+          kennung={`cuz-${h.id}`}
           teile={h.teile}
           label={t('ringLabel', { titel: titel.text, gelesen: h.gelesen, vergeben: h.vergeben - h.gelesen, frei: 30 - h.vergeben })}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-8">
-          <HatimLegende gelesen={h.gelesen} vergeben={h.vergeben} />
+          <HatimLegende kennung={`cuz-${h.id}`} gelesen={h.gelesen} vergeben={h.vergeben} />
           <div className="flex flex-wrap gap-4 max-md:w-full max-md:flex-col">
             <Link href="/mein-bereich/hatim" aria-label={t('uebernehmenLabel', { titel: titel.text })} className={KNOPF_GOLD}>
               {t('uebernehmen')}
@@ -83,7 +84,7 @@ export async function HatimKarte({ h, sprache }: { h: HatimOeffentlich; sprache:
   );
 }
 
-/** Vollendete Hatim als ruhige Zeile: goldener Stern, Titel, Zeitraum; die ganze Zeile führt zum Stand. */
+/** Vollendete Hatim als ruhige Zeile: Stern aus Perlmutt, Titel, Zeitraum; die ganze Zeile führt zum Stand. */
 export async function HatimZeile({ h, sprache }: { h: HatimOeffentlich; sprache: Locale }) {
   const t = await getTranslations('hatim');
   const titel = textMitSprache(h.titel, sprache);
@@ -92,7 +93,7 @@ export async function HatimZeile({ h, sprache }: { h: HatimOeffentlich; sprache:
       data-morph-karte={`h-${h.id}`}
       className="group relative flex items-center gap-5 border-b border-linie py-5 hover:bg-sand md:gap-8"
     >
-      <SternNummer nr={h.gelesen} className="size-18! bg-gold text-24! text-tinte" />
+      <Perle className="size-18 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 lang={titel.lang} className="text-24 leading-tight font-bold md:text-36" data-morph="titel">
           <Link

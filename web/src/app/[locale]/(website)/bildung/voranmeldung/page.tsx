@@ -38,13 +38,15 @@ export default async function VoranmeldungSeite() {
       sprachZiel="/bildung/voranmeldung"
       pfad={[{ label: tp('bildung') }, { label: tp('voranmeldung') }]}
     >
-      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Schulsachen schritte={beitrag ? 6 : 4} />} zierdeAbMd />
+      <FormularKopf
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        zierde={<Schulsachen schritte={beitrag ? 6 : 4} />}
+        zierdeAbMd
+      />
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-abschnitt md:px-8 md:pt-abschnitt">
-        <FormularInsel
-          aktion={sendeVoranmeldung}
-          ohneSkript={tf('ohneSkript')}
-          hinweis={<FormularTestHinweis sprache={sprache} />}
-        >
+        <FormularInsel aktion={sendeVoranmeldung} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
           <VoranmeldungFormular sprache={sprache} beitrag={beitrag} />
         </FormularInsel>
       </div>

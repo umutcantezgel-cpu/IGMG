@@ -13,7 +13,11 @@ const GLASUR: Record<Kuerzel, string> = { at: 'bg-org-at-text', kt: 'bg-org-kt',
  * Kopf eines Termins als Eintrittskarte (ADR 0055): Links die Karte mit Titel und Ort auf Papier, rechts der Abriss in der
  * Farbe der Organisation mit Tag und Uhrzeit, riesig; dazwischen die gelochte Naht. Sie liegt auf dem Handwerk der
  * Organisation (Holztür, Papierschnitt, Kilim, Ebru) oder auf dem Foto des Termins. Ohne Foto steht die Zeichnung des Termins in
- * ihrer Nische auf der Linie der Karte, am Telefon sitzt sie auf der Oberkante. Telefon: Der Abriss hängt unten dran.
+ * ihrer Nische auf der Linie der Karte, am Telefon sitzt sie auf der Oberkante.
+ *
+ * Unter 64rem steht die Karte hochkant: Titel, darunter der Abriss mit Tag, Uhrzeit und Kalenderknopf, dann die Knöpfe; Ort und
+ * Zielgruppe folgen darunter. Ab 64rem liegen Ort und Zielgruppe mit auf der Karte. Drückt jemand den Kalenderknopf
+ * (`karte-merken`), löst sich der Abriss an der Naht und federt zurück (`gestaltung/karte.css`).
  */
 export function Eintrittskarte({
   oben,
@@ -44,7 +48,7 @@ export function Eintrittskarte({
   titelStil?: CSSProperties;
   /** Ort und Zielgruppe (`dl`) */
   angaben: ReactNode;
-  /** Tag und Uhrzeit (`dl`) */
+  /** Tag, Uhrzeit (`dl`) und der Kalenderknopf */
   abriss: ReactNode;
   knoepfe: ReactNode;
 }) {
@@ -52,7 +56,7 @@ export function Eintrittskarte({
   return (
     <section aria-labelledby="ev-titel" className="relative isolate overflow-clip bg-papier">
       <div className="bg-licht-1 text-licht-text">
-        <div className="mx-auto flex max-w-(--container-inhalt) px-4 py-2 md:px-8 md:py-3">{oben}</div>
+        <div className="mx-auto flex max-w-(--container-inhalt) px-4 py-1 md:px-8 md:py-3">{oben}</div>
       </div>
       <div className="relative">
         <div
@@ -68,48 +72,50 @@ export function Eintrittskarte({
             ))}
         </div>
         <div className={cn('mx-auto max-w-(--container-inhalt) px-4 pb-10 md:px-8 md:pt-20 md:pb-14', nische ? 'pt-32' : 'pt-16')}>
-          <div className="detail-karte relative grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+          <div className="detail-karte karte-raster relative grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:grid-rows-[1fr_auto_auto]">
             {nische ? (
               <div style={bildStil} className="absolute end-6 top-0 z-1 w-24 -translate-y-full bg-weiss bogenform p-1 pb-0 md:hidden">
                 <Dingnische name={nische} />
               </div>
             ) : null}
-            <div className="karte-haupt flex min-w-0 flex-col bg-weiss p-6 pb-10 text-tinte md:p-12 lg:min-h-108">
-              <div className="flex flex-1 items-end gap-x-8">
-                <div className="flex min-w-0 flex-1 flex-col gap-6 self-stretch pb-6 md:gap-8 md:pb-10">
-                  {kennung}
-                  <h1
-                    id="ev-titel"
-                    lang={titelLang}
-                    style={titelStil}
-                    className={cn(
-                      'min-w-0 font-bold text-balance wrap-break-word hyphens-auto',
-                      nische ? 'text-[clamp(2.5rem,1.6rem+3vw,4.75rem)]' : 'text-[clamp(2.5rem,1.6rem+4vw,5.5rem)]',
-                      'leading-none',
-                    )}
-                  >
-                    {mitStrich(titel)}
-                  </h1>
-                </div>
-                {/* Die Nische steht auf der Linie wie auf einem Brett */}
-                {nische ? (
-                  <div style={bildStil} className="w-40 shrink-0 max-md:hidden xl:w-52">
-                    <Dingnische name={nische} />
-                  </div>
-                ) : null}
+            {/* Das Papier der Karte: am Telefon unter dem Titel, ab 64rem unter Titel und Ort */}
+            <span aria-hidden className="karte-haupt col-start-1 row-start-1 block bg-weiss lg:row-end-3" />
+            <div className="relative col-start-1 row-start-1 flex min-w-0 items-end gap-x-8 px-6 pt-6 text-tinte md:px-12 md:pt-12 lg:min-h-72">
+              <div className="flex min-w-0 flex-1 flex-col gap-4 self-stretch pb-7 md:gap-8 md:pb-10">
+                {kennung}
+                <h1
+                  id="ev-titel"
+                  lang={titelLang}
+                  style={titelStil}
+                  className={cn(
+                    'min-w-0 font-bold text-balance wrap-break-word hyphens-auto',
+                    nische ? 'text-[clamp(2.5rem,1.6rem+3vw,4.75rem)]' : 'text-[clamp(2.5rem,1.6rem+4vw,5.5rem)]',
+                    'leading-none',
+                  )}
+                >
+                  {mitStrich(titel)}
+                </h1>
               </div>
-              <div className="border-t-4 border-tinte pt-5 md:pt-6">{angaben}</div>
+              {/* Die Nische steht auf der Linie wie auf einem Brett */}
+              {nische ? (
+                <div style={bildStil} className="w-40 shrink-0 max-md:hidden xl:w-52">
+                  <Dingnische name={nische} />
+                </div>
+              ) : null}
             </div>
             <div
               className={cn(
-                'karte-abriss flex min-w-0 flex-col justify-center border-10 border-t-0 border-weiss p-4 pt-9 text-weiss md:p-10 lg:border-t-10 lg:border-l-0',
+                'karte-abriss karte-naht row-start-2 flex min-w-0 flex-col justify-center border-10 border-t-0 border-(--background-color-weiss) p-4 pt-6 text-weiss md:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-t-10 lg:border-l-0',
                 org ? GLASUR[org] : 'bg-gruen-800',
               )}
             >
               {abriss}
             </div>
+            <div className="row-start-3 mt-6 flex flex-wrap items-center gap-3 md:mt-10 lg:col-span-2 lg:mt-12">{knoepfe}</div>
+            <div className="relative row-start-4 mt-8 text-tinte md:mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:px-12 lg:pb-12">
+              <div className="border-t-4 border-tinte pt-5 md:pt-6">{angaben}</div>
+            </div>
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-3 md:mt-12">{knoepfe}</div>
         </div>
       </div>
     </section>

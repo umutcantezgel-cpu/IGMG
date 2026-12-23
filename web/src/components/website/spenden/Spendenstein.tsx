@@ -32,7 +32,7 @@ const deckel = (y: number, f: number) =>
     .join('L')}Z`;
 
 /** Münze: Rand, Prägung mit Achtstern; `flach` liegt sie in der Mulde */
-function Muenze({ flach = false }: { flach?: boolean }) {
+export function Muenze({ flach = false }: { flach?: boolean }) {
   return (
     <g transform={flach ? `scale(1 ${K})` : undefined}>
       <circle r="36" cx={flach ? 0 : 5} cy={flach ? 16 : 1} className="fill-gold-tief" />

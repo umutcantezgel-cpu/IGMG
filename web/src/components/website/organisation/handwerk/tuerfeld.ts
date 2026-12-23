@@ -6,7 +6,7 @@ import { kachelFelder, pfad, type Punkt } from '@/lib/ornament/geometrie';
  */
 export const FELD = { x: -280, y: -315, breite: 560, hoehe: 630 } as const;
 
-type Art = 'stern' | 'schleife' | 'drachen' | 'fuenfeck' | 'gross';
+type Art = 'stern' | 'schleife' | 'querarm' | 'drachen' | 'fuenfeck' | 'gross';
 type Teil = { art: Art; p: Punkt[]; x: number; y: number };
 
 const NUT = 3.5;
@@ -28,6 +28,20 @@ function einruecken(p: readonly Punkt[], d: number): Punkt[] {
   });
 }
 
+/** Die vier Arme einer doppelten Schleife: zwischen zwei Kerben (den Ecken nahe der Mitte) je ein Stück */
+function arme(p: readonly Punkt[], x: number, y: number): Teil[] {
+  const weit = p.map((q) => Math.hypot(q[0] - x, q[1] - y));
+  const kerben = p.flatMap((_, i) => (weit[i]! < weit[(i + 1) % 12]! && weit[i]! < weit[(i + 11) % 12]! ? [i] : []));
+  return kerben.map((k, i) => {
+    const bis = kerben[(i + 1) % kerben.length]!;
+    const stueck: Punkt[] = [[x, y]];
+    for (let j = k; j !== (bis + 1) % 12; j = (j + 1) % 12) stueck.push(p[j]!);
+    const mx = stueck.reduce((a, q) => a + q[0], 0) / stueck.length;
+    const my = stueck.reduce((a, q) => a + q[1], 0) / stueck.length;
+    return { art: Math.abs(my - y) > Math.abs(mx - x) ? 'schleife' : 'querarm', p: stueck, x: mx, y: my };
+  });
+}
+
 function zerlege(): Teil[] {
   const k = kachelFelder('tuer72', 360);
   const teile: Teil[] = [];
@@ -37,8 +51,14 @@ function zerlege(): Teil[] {
         const p = f.p.map((q): Punkt => [q[0] + dx * k.breite, q[1] + dy * k.hoehe]);
         const [xs, ys] = [p.map((q) => q[0]), p.map((q) => q[1])];
         if (Math.max(...xs) < FELD.x || Math.min(...xs) > -FELD.x || Math.max(...ys) < FELD.y || Math.min(...ys) > -FELD.y) continue;
-        const art: Art = f.haupt ? 'stern' : p.length === 12 ? 'schleife' : p.length === 8 ? 'gross' : f.stern ? 'drachen' : 'fuenfeck';
-        teile.push({ art, p, x: xs.reduce((a, b) => a + b) / p.length, y: ys.reduce((a, b) => a + b) / p.length });
+        const [x, y] = [xs.reduce((a, b) => a + b) / p.length, ys.reduce((a, b) => a + b) / p.length];
+        // Zwei gekreuzte Schleifen läsen sich als Kreuz: vier Arme, die stehenden in Perlmutt, die liegenden in dunklem Holz
+        if (!f.haupt && p.length === 12) {
+          teile.push(...arme(p, x, y));
+          continue;
+        }
+        const art: Art = f.haupt ? 'stern' : p.length === 8 ? 'gross' : f.stern ? 'drachen' : 'fuenfeck';
+        teile.push({ art, p, x, y });
       }
   return teile;
 }
@@ -74,7 +94,7 @@ function tuerfeld() {
     gross: [holzlage(nur('gross', links)), holzlage(nur('gross', rechts))],
     fuenfeck: [holzlage(nur('fuenfeck', links)), holzlage(nur('fuenfeck', rechts))],
     schleife: { ...holzlage(nur('schleife')), facetten: facetten(nur('schleife'), 4) },
-    drachen: holzlage(nur('drachen')),
+    drachen: holzlage([...nur('drachen'), ...nur('querarm')]),
     randstern: [gold(nur('stern', (t) => !mitte(t) && t.x < 0)), gold(nur('stern', (t) => !mitte(t) && t.x > 0))],
     stern: gold(nur('stern', mitte)),
   } as const;

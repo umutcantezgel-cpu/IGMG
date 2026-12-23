@@ -20,7 +20,7 @@ export function Zielwand({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative isolate overflow-clip border-b-8 border-papier bg-gold">
+    <div className="goldbuehne relative isolate overflow-clip border-b-8 border-papier">
       <div className="relative -z-10 h-80 md:h-112 lg:absolute lg:inset-0 lg:h-full">
         {station?.bild ? (
           <Bild

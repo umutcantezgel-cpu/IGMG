@@ -44,10 +44,7 @@ export const KOPFSZENEN: Record<string, Kopfszene> = {
   // Islam
   quran: { form: 'spitz', rahmen: 'ablaq', platz: 'davor', licht: 'lampe' },
   hadith: { form: 'spitz', rahmen: 'portal', platz: 'drin', licht: 'gitter', verdeckt: [2, 4] },
-  kalender: { form: 'bursa', rahmen: 'stein', platz: 'drin', licht: 'fenster' },
-  hatim: { form: 'kiel', rahmen: 'stein', platz: 'voll', licht: 'schraeg' },
   'hadsch-umra': { form: 'hufeisen', rahmen: 'stein', platz: 'davor', licht: 'tuer' },
-  'islamisches-wissen': { form: 'kiel', rahmen: 'portal', platz: 'voll', licht: 'schraeg' },
   muster: { form: 'stern', rahmen: 'stein', platz: 'davor', licht: 'strahlen' },
   astrolabium: { form: 'rund', rahmen: 'ablaq', platz: 'davor', licht: 'sonne' },
   'hadith-auswahl': { form: 'kiel', rahmen: 'ablaq', platz: 'drin', licht: 'fenster' },

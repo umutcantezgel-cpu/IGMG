@@ -1,86 +1,407 @@
-/* Regal der Hatim: Bretter aus Holz, Bände in drei Glasuren, Lücken für übernommene Cüz; Auftritt in sechs Gruppen. */
-.hatim-regal {
-  --brett: color-mix(in oklab, var(--color-gold) 58%, var(--color-tinte));
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  row-gap: 1.25rem;
-  & > li {
-    height: clamp(7rem, 15vw, 13rem);
-    padding: 0 2px;
-    border-bottom: 0.875rem solid var(--brett);
-    box-shadow: 0 0.5rem 0 -1px color-mix(in oklab, var(--brett) 55%, black);
+/*
+ * Cüz-Kasten der Hatim (Welle 17, ADR 0055): dunkles Holz mit Goldfaden und Rauten aus Perlmutt, darin 30 Betten in Sternform. Gelesen =
+ * Stern aus Perlmutt, übernommen = gestrichelter Umriss, frei = leeres Bett mit Goldrand. Darunter der kleine Kasten von
+ * „So machen Sie mit“, der sich beim Rollen öffnet.
+ */
+.cuz-perlmutt {
+  --perle-0: var(--color-weiss);
+  --perle-1: var(--tag-gruen-50);
+  --perle-2: color-mix(in oklab, var(--color-minze) 72%, var(--color-weiss));
+  --perle-3: var(--color-lampe);
+  --holz: color-mix(in oklab, color-mix(in oklab, var(--color-gold-tief) 88%, var(--color-gruen-950)) 72%, black);
+  --holz-tief: color-mix(in oklab, var(--holz) 62%, black);
+}
+@media screen {
+  /* Nachts eine Stufe gedämpft, das Holz bleibt */
+  html[data-nacht] .cuz-perlmutt {
+    --perle-0: color-mix(in oklab, var(--color-weiss) 78%, var(--color-salbei));
+    --perle-1: color-mix(in oklab, var(--color-minze) 74%, var(--color-weiss));
+    --perle-2: color-mix(in oklab, var(--color-minze) 82%, var(--color-salbei));
+    --perle-3: color-mix(in oklab, var(--color-lampe) 78%, var(--color-gold-tief));
   }
 }
-.hatim-band {
-  position: relative;
-  display: block;
-  height: 100%;
-  overflow: clip;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+.cuz-holz {
+  fill: var(--holz);
 }
-.hatim-nummer {
+.cuz-holz-tief {
+  fill: var(--holz-tief);
+}
+
+/* ---------- Der große Kasten ---------- */
+.cuz-kasten {
+  --rahmen: 0.875rem;
+  --raute: 0.5rem;
+  position: relative;
+  padding: calc(var(--rahmen) + var(--raute) + 0.875rem);
+  border-radius: var(--radius-md);
+  /* Rahmen: Holz mit Maserung und heller Oberkante; innen das tiefere Feld */
+  background:
+    repeating-linear-gradient(
+      91deg,
+      transparent 0 11px,
+      rgb(0 0 0 / 0.1) 11px 12px,
+      transparent 12px 19px,
+      rgb(255 255 255 / 0.025) 19px 21px
+    ),
+    var(--holz);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.16),
+    inset 0 -3px 0 rgb(0 0 0 / 0.4),
+    0 1.5rem 2.5rem -0.75rem rgb(0 0 0 / 0.5);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--rahmen);
+    border: 2px solid var(--color-gold);
+    border-radius: var(--radius-sm);
+    background: var(--holz-tief);
+    box-shadow: inset 0 0.5rem 1.25rem rgb(0 0 0 / 0.55);
+  }
+}
+/* Rauten aus Perlmutt rundherum: eine schillernde Fläche, durch eine Reihe Rauten gesehen */
+.cuz-rand {
+  --form: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 .4 9.2 5 5 9.6 .8 5z'/%3E%3C/svg%3E");
   position: absolute;
-  inset: 14% 0 auto;
-  height: 33%;
+  inset: calc(var(--rahmen) + 0.3rem);
+  background: repeating-linear-gradient(
+    112deg,
+    var(--perle-0) 0 0.9rem,
+    var(--perle-2) 0 1.5rem,
+    var(--perle-1) 0 2.3rem,
+    var(--perle-3) 0 2.8rem,
+    var(--perle-2) 0 3.2rem
+  );
+  mask:
+    var(--form) 0 0 / var(--raute) var(--raute) round no-repeat,
+    var(--form) 0 100% / var(--raute) var(--raute) round no-repeat,
+    var(--form) 0 0 / var(--raute) var(--raute) no-repeat round,
+    var(--form) 100% 0 / var(--raute) var(--raute) no-repeat round;
+}
+.cuz-betten {
+  position: relative;
   display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  & > li {
+    position: relative;
+  }
+  /* Kleine Raute im Kreuzungspunkt zwischen vier Betten */
+  & > li::after {
+    content: '';
+    position: absolute;
+    inset: auto -0.3125rem -0.3125rem auto;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    rotate: 45deg;
+    background: var(--perle-2);
+  }
+}
+@media (width < 48rem) {
+  .cuz-betten > li:is(:nth-child(5n), :nth-child(n + 26))::after {
+    display: none;
+  }
+}
+.cuz-weg-zum-lesen {
+  display: block;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  outline-color: var(--color-weiss);
+  outline-offset: -2px;
+}
+.cuz-bett {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
   place-items: center;
-  font-size: clamp(1.25rem, 3.4vw, 3rem);
+  & > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+.cuz-zahl {
+  position: relative;
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
   font-weight: 700;
   line-height: 1;
 }
-.hatim-frei {
+.cuz-frei {
   color: var(--color-gold);
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 22%, rgb(255 255 255 / 0.14) 48%, transparent 74%, rgb(0 0 0 / 0.28)),
-    var(--color-koralle);
-  .hatim-regal > li:nth-child(3n + 2) & {
-    background-color: var(--color-zypresse);
-  }
-  .hatim-regal > li:nth-child(3n) & {
-    background-color: var(--color-salbei);
-  }
-  & .hatim-nummer {
-    color: var(--color-weiss);
-  }
 }
-.hatim-gelesen {
-  color: var(--text-color-gruen-950);
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 20%, rgb(255 255 255 / 0.35) 48%, transparent 76%, rgb(0 0 0 / 0.2)),
-    var(--color-gold);
+.cuz-vergeben {
+  color: var(--color-minze);
 }
-/* Lücke: dunkles Fach mit gestricheltem Umriss */
-.hatim-luecke {
-  color: var(--color-weiss);
-  background: linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.3));
-  outline: 2px dashed var(--color-minze);
-  outline-offset: -5px;
+.cuz-gelesen {
+  color: var(--tag-tinte);
 }
-.hatim-probe {
+/* Leeres Bett: ausgestochen, oben im Schatten, unten fängt die Kante Licht */
+.cuz-mulde {
+  fill: color-mix(in oklab, var(--holz-tief) 55%, black);
+  stroke: var(--color-gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.cuz-tiefe {
+  fill: var(--holz-tief);
+  transform: translateY(1.5px);
+}
+.cuz-strich {
+  fill: rgb(0 0 0 / 0.25);
+  stroke: var(--color-minze);
+  stroke-width: 2.75;
+  stroke-dasharray: 3.6 2.4;
+  stroke-linecap: round;
+}
+.cuz-fassung {
+  fill: var(--color-gold);
+  stroke: var(--color-gold);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.cuz-facette {
+  stroke: var(--perle-0);
+  stroke-width: 0.6;
+}
+.cuz-probe {
   display: block;
-  width: 1.5rem;
-  height: 3rem;
-  & .hatim-luecke {
-    outline-offset: -2px;
-  }
+  inline-size: 2.5rem;
 }
 @media (width >= 48rem) {
-  .hatim-regal {
+  .cuz-kasten {
+    --rahmen: 1.25rem;
+    --raute: 0.75rem;
+    padding: calc(var(--rahmen) + var(--raute) + 1.5rem);
+  }
+  .cuz-betten {
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    row-gap: 2rem;
+    gap: 1rem 0.75rem;
+    & > li::after {
+      inset: auto -0.625rem -0.75rem auto;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+    }
+    & > li:is(:nth-child(10n), :nth-child(n + 21))::after {
+      display: none;
+    }
   }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* Der Band kommt ein Stück aus dem Regal */
-  .hatim-regal a .hatim-band {
-    transition: translate var(--dauer-geste) var(--ease-feder);
+
+/* Antwort: Das leere Bett leuchtet golden, der Stern dreht seine Facetten ins Licht */
+.cuz-weg-zum-lesen:is(:hover, :focus-visible, [data-geht-hin]) .cuz-frei {
+  color: var(--color-weiss);
+  --holz-tief: var(--color-gold-tief);
+}
+.cuz-weg-zum-lesen:is(:hover, :focus-visible, [data-geht-hin]) .cuz-vergeben {
+  color: var(--color-weiss);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cuz-bett > svg {
+    transition:
+      rotate var(--dauer-moment) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder);
   }
-  .hatim-regal a:hover .hatim-band:not(.hatim-luecke) {
-    translate: 0 -0.75rem;
+  .cuz-weg-zum-lesen:is(:hover, :focus-visible, [data-geht-hin]) .cuz-bett > svg {
+    scale: 1.06;
+  }
+  .cuz-weg-zum-lesen:is(:hover, :focus-visible, [data-geht-hin]) .cuz-gelesen > svg {
+    rotate: 45deg;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Beim Hereinrollen setzen sich die gelesenen Sterne von links nach rechts in ihre Betten */
+    .cuz-betten > li {
+      view-timeline: --bett block;
+    }
+    .cuz-betten .cuz-gelesen {
+      animation: stein-setzt var(--ease-eintritt) both;
+      animation-timeline: --bett;
+      animation-range: entry calc(20% + var(--stelle) * 6%) entry calc(75% + var(--stelle) * 6%);
+    }
+  }
+}
+
+/* ---------- „So machen Sie mit“: der kleine Kasten ---------- */
+.cuz-buehne {
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: var(--color-salbei);
+}
+/* Maß ist die Schriftgröße: Kasten 26em breit, Rand der Öffnung 9em unter der Oberkante. Der Blick geht von oben hinein (`perspective-origin`),
+   so deckt der liegende Deckel genau den Schacht zu */
+.cuz-szene {
+  position: relative;
+  inline-size: 26em;
+  block-size: 25.5em;
+  font-size: 0.78rem;
+  perspective: 60em;
+  perspective-origin: 50% -7em;
+  /* Tiefe statt Reihenfolge: Geschlossen liegt der Deckel vor dem Fach, offen steht er dahinter */
+  transform-style: preserve-3d;
+  & > * {
+    position: absolute;
+  }
+}
+.cuz-deckel {
+  inset: 1em 1.95em auto;
+  block-size: 9em;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(9deg);
+  & > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    backface-visibility: hidden;
+  }
+  & > .cuz-aussen {
+    transform: rotateX(180deg);
+  }
+}
+.cuz-fach {
+  inset: 10em 0 auto;
+  inline-size: 100%;
+}
+.cuz-schacht {
+  fill: color-mix(in oklab, var(--holz-tief) 50%, black);
+}
+.cuz-hebt {
+  inset: 11em auto auto 9.75em;
+  inline-size: 6.5em;
+}
+.cuz-senkt {
+  display: block;
+  inline-size: 100%;
+}
+.cuz-front {
+  inset: 13em 0 auto;
+  inline-size: 100%;
+}
+.cuz-stein {
+  inset: 14.775em auto auto 8.625em;
+  inline-size: 8.75em;
+}
+.cuz-schein {
+  fill: var(--color-weiss);
+  opacity: 0;
+}
+.cuz-schritt {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+}
+@media (width < 64rem) {
+  .cuz-buehne {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    block-size: 45svh;
+    border-block-end: 4px solid var(--color-gold);
+  }
+  .cuz-schritte {
+    padding: 0 1rem 2rem;
+  }
+  .cuz-schritt {
+    min-block-size: 46svh;
+  }
+}
+@media (48rem <= width < 64rem) {
+  .cuz-szene {
+    font-size: 1rem;
+  }
+  .cuz-schritte {
+    padding-inline: 2rem;
+  }
+}
+@media (width >= 64rem) {
+  .cuz-ablauf {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(3rem, 6vw, 7rem);
+    max-inline-size: var(--container-inhalt);
+    margin-inline: auto;
+    padding-inline: 2rem;
+  }
+  .cuz-buehne {
+    position: sticky;
+    top: 6svh;
+    block-size: 88svh;
+    max-block-size: 52rem;
+    border-radius: var(--radius-lg);
+  }
+  .cuz-szene {
+    font-size: min(1.5vw, 2.7svh, 1.75rem);
+  }
+  .cuz-schritt {
+    min-block-size: 60svh;
+    &:first-child {
+      min-block-size: 70svh;
+    }
+    &:last-child {
+      min-block-size: 80svh;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuz-schritt.cuz-schritt {
+    min-block-size: 0;
+    padding-block: 2rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hatim-stern {
-    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) both;
+  @supports ((animation-timeline: view()) and (timeline-scope: --a)) {
+    .cuz-ablauf {
+      timeline-scope: --cuz-0, --cuz-1, --cuz-2;
+    }
+    .cuz-deckel {
+      animation: cuz-deckel linear both;
+      animation-timeline: --cuz-0;
+      animation-range: cover 30% cover 55%;
+    }
+    .cuz-hebt {
+      --hub: -7.5em;
+      animation: cuz-hub linear both;
+      animation-timeline: --cuz-1;
+      animation-range: cover 15% cover 48%;
+    }
+    .cuz-senkt {
+      --hub: 7.5em;
+      animation: cuz-hub linear both;
+      animation-timeline: --cuz-2;
+      animation-range: cover 10% cover 32%;
+    }
+    .cuz-stein {
+      animation: stein-setzt linear both;
+      animation-timeline: --cuz-2;
+      animation-range: cover 30% cover 38%;
+    }
+    .cuz-schein {
+      animation: cuz-schimmer linear both;
+      animation-timeline: --cuz-2;
+      animation-range: cover calc(38% + var(--nr) * 4%) cover calc(46% + var(--nr) * 4%);
+    }
+  }
+}
+@media print {
+  .cuz-buehne {
+    display: none;
+  }
+}
+@keyframes cuz-deckel {
+  from {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes cuz-hub {
+  to {
+    translate: 0 var(--hub);
+  }
+}
+@keyframes cuz-schimmer {
+  50% {
+    opacity: 0.85;
   }
 }

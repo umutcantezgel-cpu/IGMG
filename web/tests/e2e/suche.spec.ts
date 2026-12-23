@@ -75,6 +75,18 @@ test('Vorschläge beim Tippen: Sure über die Nummer, Pfeiltaste in die Liste, E
   await expect(fenster).toBeHidden();
 });
 
+test('Stichwort ohne Treffer im Text: Was die Vorschläge kennen, steht auch auf der Trefferseite', async ({ page }) => {
+  const t = suche.de.suche;
+  for (const [wort, ziel] of [
+    ['cuma', '/gebetszeiten'],
+    ['adresse', '/kontakt'],
+  ]) {
+    await page.goto(`/suche?q=${wort}`);
+    await expect(page.getByRole('navigation', { name: t.direkt }).getByRole('link').first()).toHaveAttribute('href', ziel);
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(new RegExp(`^\\d+ Treffer für „${wort}“$`));
+  }
+});
+
 test('ohne Treffer: Hinweis; Seite nicht indexiert', async ({ page }) => {
   const t = suche.de.suche;
   await page.goto('/suche?q=xyzunbekannt');

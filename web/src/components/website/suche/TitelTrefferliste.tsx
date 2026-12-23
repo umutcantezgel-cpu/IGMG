@@ -7,7 +7,7 @@ import { TITEL_ARTEN, type TitelTreffer } from '@/lib/suche/titelindex';
 import { Pfeil, TITEL, TITEL_LINK, TrefferGruppe, ZEILE } from './TrefferGruppe';
 
 /** Lokalisierte Adresse eines Treffers (feste und freie Seiten bringen sie fertig mit). */
-function adresse(z: TitelTreffer, sprache: Locale): string {
+export function titelAdresse(z: TitelTreffer, sprache: Locale): string {
   if (z.href) return z.href;
   const s = String(z.slug ?? z.nr ?? '');
   switch (z.art) {
@@ -64,7 +64,7 @@ export async function TitelTrefferliste({ treffer }: { treffer: TitelTreffer[] }
                 <article className={ZEILE}>
                   <div className="flex min-w-0 flex-col items-start gap-3">
                     <h4 className={TITEL}>
-                      <NextLink href={adresse(z, sprache)} lang={z.titelSprache} className={TITEL_LINK}>
+                      <NextLink href={titelAdresse(z, sprache)} lang={z.titelSprache} className={TITEL_LINK}>
                         {z.titel}
                       </NextLink>
                     </h4>

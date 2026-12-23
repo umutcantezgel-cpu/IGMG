@@ -384,7 +384,11 @@
       content: '';
       grid-area: 1 / 2;
       border-radius: 0 0.25rem 0.25rem 0;
-      background: linear-gradient(90deg, color-mix(in oklab, var(--papier), var(--color-gruen-950) 46%), color-mix(in oklab, var(--papier), var(--color-gruen-950) 9%));
+      background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--papier), var(--color-gruen-950) 46%),
+        color-mix(in oklab, var(--papier), var(--color-gruen-950) 9%)
+      );
     }
   }
 }
@@ -400,6 +404,8 @@
     padding: 2.5rem;
   }
   @media (width >= 64rem) {
+    /* Feste Zelle: Blatt darunter und Schatten belegen dieselben, sonst rückt die Seite in die nächste Zeile */
+    grid-area: 1 / 1;
     min-block-size: 25rem;
     padding: 3.5rem 3.5rem 3rem;
     border-radius: 0.25rem 0 0 0.25rem;

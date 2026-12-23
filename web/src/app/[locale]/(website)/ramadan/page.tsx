@@ -340,7 +340,12 @@ export default async function RamadanSeite() {
           {/* Telefon: eine Lampe je Karte zum Wischen; ohne Links darin, darum selbst mit der Tastatur erreichbar */}
           <ul tabIndex={0} aria-labelledby="ramadan-naechte" className="haus-wisch kandil-reihe kandil-lauf outline-weiss">
             {naechte.map((b, i) => (
-              <li key={b.id} data-naechste={b === naechsteNacht ? '' : undefined} className="kandil-tag" style={{ '--nr': i } as CSSProperties}>
+              <li
+                key={b.id}
+                data-naechste={b === naechsteNacht ? '' : undefined}
+                className="kandil-tag"
+                style={{ '--nr': i } as CSSProperties}
+              >
                 <Kandil kennung={b.id} lochung={lochungFuer(b)} />
                 <div className="kandil-text flex min-w-0 flex-col items-center gap-2 px-3 text-center">
                   <time
@@ -352,7 +357,7 @@ export default async function RamadanSeite() {
                     <span className="sr-only">{b.datum.slice(0, 4)}</span>
                   </time>
                   <h3 className="mt-1 text-24 leading-tight font-bold text-balance md:text-30">{tagTitel(b, sprache, tv)}</h3>
-                  <p className="text-18 text-gruen-100">
+                  <p className="text-18 text-balance text-gruen-100">
                     {datumLang(datumVon(b.datum), sprache)}
                     <span className="block">{hijriText(b.datum, locale)}</span>
                     {b.art === 'kandil' ? <span className="block">{t('naechte.nacht')}</span> : null}

@@ -44,7 +44,8 @@ const ZEILE =
  * `data-licht` am <html>, deshalb springt beim Laden nichts. Am Telefon liegen die Bahnen quer und tragen selbst Zeit, Name
  * und Bedeutung: alle sechs Zeiten auf dem ersten Bildschirm, die laufende Bahn offen, die Tageslinie senkrecht am Rand.
  * Zwischen md und lg steht das nächste Gebet zuerst, darunter der Tag als niedriges Band. Die Bahnen selbst sind ein Bild
- * (`aria-hidden`); die Liste für Hilfstechnik steht im Reiter „Heute“.
+ * (`aria-hidden`); die Liste für Hilfstechnik steht im Reiter „Heute“. In der Nachtfassung liegt vor den drei hellen Himmeln ein
+ * Schirm (`tagesbahn`, nacht.css).
  */
 export function Tagesbahnen({
   bemessung,
@@ -77,7 +78,7 @@ export function Tagesbahnen({
   return (
     <div
       className={klassen(
-        'relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-20rem),66rem)]',
+        'tagesbahnen relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-20rem),66rem)]',
         OFFEN,
       )}
       style={
@@ -109,7 +110,7 @@ export function Tagesbahnen({
               key={g}
               data-licht={g}
               className={klassen(
-                'relative isolate min-w-0 text-licht-text buehne-himmel max-md:col-start-1 max-md:row-span-2 max-md:bg-linear-to-r max-md:from-licht-1 max-md:to-licht-2 lg:row-span-full',
+                'tagesbahn relative isolate min-w-0 text-licht-text buehne-himmel max-md:col-start-1 max-md:row-span-2 max-md:bg-linear-to-r max-md:from-licht-1 max-md:to-licht-2 lg:row-span-full',
                 laeuft && 'z-1',
                 BAHN[g],
               )}

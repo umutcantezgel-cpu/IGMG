@@ -459,3 +459,54 @@ html[data-uebergang='nacht']:not([data-nacht])::view-transition-new(root) {
     mask-image: none;
   }
 }
+
+/*
+ * Gebetszeiten bei Nacht: Die drei hellen Himmel (Aufgang, Dhuhr, Asr) leuchten wie durch gefärbtes Glas, oben Salbei, am Horizont
+ * Apricot, Minze und Gold; die Schrift darauf ist hell. Imsak, Maghrib und Isha sind selbst dunkel. Die Sterne an der Unterkante
+ * behalten die Farbe der Seite. `tagesbahn` = Spalte im Kopf, `tageszeile` = Zeile im Reiter „Heute“, `licht-der-zeit` = das
+ * nächste Gebet in der offenen Bahn.
+ */
+@media screen {
+  html[data-nacht] :is(.tagesbahn, .tageszeile):is([data-licht='gunes'], [data-licht='ogle'], [data-licht='ikindi']),
+  html[data-nacht]:is([data-licht='gunes'], [data-licht='ogle'], [data-licht='ikindi']) .tagesbahnen .licht-der-zeit {
+    --glas: oklch(from var(--color-minze) 0.48 0.055 h);
+    --glas-tief: oklch(from var(--color-minze) 0.54 0.06 h);
+    --licht-text: var(--color-weiss);
+    --licht-text-2: var(--color-gruen-100);
+    --licht-knopf: var(--color-gold);
+  }
+  html[data-nacht] .tagesbahnen > * > .tagesbahn[data-licht='gunes'] {
+    --glas-tief: oklch(from var(--color-gold) 0.53 0.06 calc(h - 25));
+  }
+  html[data-nacht] .tagesbahnen > * > .tagesbahn[data-licht='ikindi'] {
+    --glas-tief: oklch(from var(--color-gold) 0.54 0.075 h);
+  }
+  html[data-nacht] .tageszeile:is([data-licht='gunes'], [data-licht='ogle'], [data-licht='ikindi']),
+  html[data-nacht]:is([data-licht='gunes'], [data-licht='ogle'], [data-licht='ikindi']) .tagesbahnen .licht-der-zeit {
+    --licht-1: color-mix(in oklab, var(--glas) 62%, var(--color-papier));
+    --licht-2: color-mix(in oklab, var(--glas-tief) 80%, var(--color-papier));
+  }
+  /* Himmel und Fliesen am Horizont mit demselben Glas, sonst stünde zwischen ihnen eine Kante */
+  html[data-nacht] .tagesbahn:is([data-licht='gunes'], [data-licht='ogle'], [data-licht='ikindi']) {
+    &::before {
+      position: absolute;
+      inset: 0;
+      z-index: -11;
+      background: linear-gradient(in oklab, var(--glas) 12%, var(--glas-tief) 72%), var(--licht-himmel);
+      background-blend-mode: multiply;
+      content: '';
+      @media (width < 48rem) {
+        background-image:
+          linear-gradient(in oklab to right, var(--glas) 20%, var(--glas-tief) 80%),
+          linear-gradient(to right, var(--licht-1), var(--licht-2));
+      }
+    }
+    .himmel-raster > div::after {
+      position: absolute;
+      inset: 0;
+      background: var(--glas-tief);
+      mix-blend-mode: multiply;
+      content: '';
+    }
+  }
+}

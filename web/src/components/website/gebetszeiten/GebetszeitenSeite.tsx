@@ -63,6 +63,8 @@ export type GebetszeitenSeiteProps = {
   muster?: Record<Gebet, ReactNode>;
   /** Gitter der Kalenderplatte im Reiter Heute, auf dem Server gerechnet */
   blattMuster?: ReactNode;
+  /** Zeile gleich unter den Tagesbahnen (die Moschee, ob sie offen ist) */
+  unterZeiten?: ReactNode;
   /** Inhalt unter den Reitern (Erinnerung einrichten) */
   nachReitern?: ReactNode;
 };
@@ -74,7 +76,16 @@ export type GebetszeitenSeiteProps = {
  * Größe), und die Zeilen stehen alle gleich kräftig, damit nichts springt (K-12, kein CLS). Danach wechseln dieselben Elemente
  * nur ihren Text (Z-08: kein neues, später gezeichnetes LCP-Element beim Wiederbesuch).
  */
-export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blattMuster, nachReitern }: GebetszeitenSeiteProps) {
+export function GebetszeitenSeite({
+  tage,
+  referenz,
+  texte,
+  panels,
+  muster,
+  blattMuster,
+  unterZeiten,
+  nachReitern,
+}: GebetszeitenSeiteProps) {
   const jetzt = useJetzt();
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
   const gefunden = tage.findIndex((t) => t.datum === datum);
@@ -126,7 +137,7 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
   const [datumText = '', hijriText = ''] = (texte.tageszeilen?.[heute.datum] ?? '').split(' · ');
 
   const stand = texte.stand ? (
-    <span className="inline-flex items-center gap-1.5 text-18 font-bold">
+    <span className="inline-flex items-center gap-1.5 text-18 font-bold md:text-20">
       <Info aria-hidden className="size-5 shrink-0" />
       {texte.stand}
     </span>
@@ -169,6 +180,7 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
           </div>
         </section>
       </Tagesbahnen>
+      {unterZeiten ? <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8 lg:pt-4">{unterZeiten}</div> : null}
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-abschnitt-klein">
         <GebetszeitenTabs
           ansichtAria={texte.ansichtAria}
@@ -206,9 +218,10 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
 
 /**
  * Die sechs Tageszeiten als große Zeilen (Reiter „Heute“): vorn die Uhrzeit, ihre Strichstärke zeigt die Nähe. Das nächste
- * Gebet liegt als Band im Licht seiner Zeit und trägt die Kennung, Vergangenes ist licht mit Häkchen. Unter lg sind die
- * Zeilen selbst die Tagesbahnen: Jede liegt im Licht ihrer Zeit und erlischt, wenn sie vorbei ist. Die Hervorhebung
- * wandert nur nach einem echten Wechsel (`gewechselt`), beim ersten Setzen sofort.
+ * Gebet liegt als Band im Licht seiner Zeit und trägt die Kennung, Vergangenes ist licht mit Häkchen. Zwischen md und lg sind
+ * die Zeilen selbst die Tagesbahnen: Jede liegt im Licht ihrer Zeit und erlischt, wenn sie vorbei ist. Am Telefon hört die Liste
+ * nur die Hilfstechnik (`sr-only`), dort steht sie in Tinte auf Papier. Die Hervorhebung wandert nur nach einem echten Wechsel
+ * (`gewechselt`), beim ersten Setzen sofort.
  */
 function HeuteTafel({
   heute,
@@ -238,11 +251,11 @@ function HeuteTafel({
             data-licht={g}
             aria-current={ist ? 'time' : undefined}
             className={klassen(
-              'relative grid min-h-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-5 border-tinte py-3 max-lg:-mx-4 max-lg:px-4 md:min-h-28 md:gap-x-8 md:max-lg:-mx-8 md:max-lg:px-8 lg:border-t-2',
+              'tageszeile relative grid min-h-24 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-5 border-tinte py-3 max-md:bg-papier max-md:text-tinte md:min-h-28 md:gap-x-8 md:max-lg:-mx-8 md:max-lg:px-8 lg:border-t-2',
               vergangen
-                ? 'text-tinte-3 max-lg:border-t-2'
-                : 'max-lg:bg-linear-to-r max-lg:from-licht-1 max-lg:to-licht-2 max-lg:text-licht-text',
-              ist && 'text-licht-text lg:-mx-6 lg:bg-licht-1 lg:px-6',
+                ? 'md:text-tinte-3 md:max-lg:border-t-2'
+                : 'md:max-lg:bg-linear-to-r md:max-lg:from-licht-1 md:max-lg:to-licht-2 md:max-lg:text-licht-text',
+              ist && 'md:text-licht-text lg:-mx-6 lg:bg-licht-1 lg:px-6',
               gewechselt && 'transition-colors duration-(--dauer-wechsel)',
             )}
           >
@@ -265,7 +278,7 @@ function HeuteTafel({
                   {texte.naechstesTag}
                 </span>
               ) : (
-                <span className={klassen('text-18 leading-snug', !vergangen && 'text-tinte-2 max-lg:text-licht-text-2')}>
+                <span className={klassen('text-18 leading-snug', !vergangen && 'text-tinte-2 md:max-lg:text-licht-text-2')}>
                   {texte.beschreibungen[g]}
                 </span>
               )}

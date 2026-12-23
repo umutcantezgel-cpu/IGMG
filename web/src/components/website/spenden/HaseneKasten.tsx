@@ -32,7 +32,7 @@ export async function HaseneKasten() {
       <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
-            <h2 id="spenden-hasene" className="text-display-1 font-bold text-balance">
+            <h2 id="spenden-hasene" className="scroll-mt-12 text-display-1 font-bold text-balance">
               {t('titel')}
             </h2>
             <p className="max-w-text text-20 leading-einleitung text-pretty">{t('text')}</p>

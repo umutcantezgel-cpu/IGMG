@@ -2,7 +2,7 @@ import { nenntSure, sucheNormal, versStelle } from '@/lib/quran/suche';
 
 /**
  * Sofortsuche (ADR 0055, Muster 6): Vorschläge beim Tippen aus einem kleinen Verzeichnis je Sprache, das beim Bau entsteht
- * (`app/suchindex/[datei]/route.ts`). Es kennt nur Titel und kurze Beschreibungen; die Suche im ganzen Text bleibt auf /suche.
+ * (`verzeichnis.ts`, ausgeliefert von `app/suchindex/[datei]/route.ts`). Es kennt nur Titel und kurze Beschreibungen; die Suche im ganzen Text bleibt auf /suche.
  * Reine Funktionen, vom Server (Verzeichnis) und vom Browser (Treffer) genutzt, ohne Datenbank und ohne zod.
  */
 export type SofortArt = 'seite' | 'sure' | 'termin' | 'nachricht' | 'wissen';
@@ -42,7 +42,7 @@ type Roh = Omit<SofortEintrag, 'formen' | 'worte'> & {
 };
 
 /** Eintrag des Verzeichnisses: Vergleichsformen einmal beim Bau rechnen, nicht bei jedem Tastendruck */
-export function sofortEintrag({ auch, stichworte = '', ...e }: Roh): SofortEintrag {
+export function sofortEintrag<R extends Roh>({ auch, stichworte = '', ...e }: R) {
   const formen = [...new Set([e.titel, auch ?? '', e.ar ?? ''].map(sucheNormal).filter(Boolean))];
   return { ...e, formen, worte: woerter(`${e.titel} ${e.text} ${stichworte}`) };
 }
@@ -58,7 +58,7 @@ function rang(e: SofortEintrag, q: string, teile: readonly string[]): number | n
 }
 
 /** „2:255“ oder „Yasin 12“: die Sure mit Sprung zum Vers; gibt es ihn nicht, null */
-function versTreffer(verzeichnis: readonly SofortEintrag[], begriff: string): SofortEintrag | null {
+function versTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff: string): E | null {
   const s = versStelle(begriff);
   if (!s) return null;
   const e = verzeichnis.find(
@@ -69,7 +69,7 @@ function versTreffer(verzeichnis: readonly SofortEintrag[], begriff: string): So
 }
 
 /** Vorschläge zum Begriff, ab zwei Zeichen (Suren auch über eine einzelne Ziffer), höchstens `SOFORT_MAX` */
-export function sofortTreffer(verzeichnis: readonly SofortEintrag[], begriff: string): SofortEintrag[] {
+export function sofortTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff: string): E[] {
   const q = sucheNormal(begriff);
   if (q.length < 2 && !/^\d$/.test(q)) return [];
   const vers = versTreffer(verzeichnis, begriff);

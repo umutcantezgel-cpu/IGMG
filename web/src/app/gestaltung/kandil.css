@@ -110,6 +110,13 @@
     & > .kandil-tag {
       scroll-snap-align: center;
     }
+    /* Die Stange läuft bis an den Rand des Bildschirms */
+    & > :first-child::before {
+      inset-inline-start: -13vw;
+    }
+    & > :last-child::before {
+      inset-inline-end: -13vw;
+    }
   }
 }
 @media (width >= 48rem) {
@@ -163,12 +170,11 @@
 .kandil-gross {
   --hoch: 23rem;
   --faden: 1.5rem;
-  --weit: 30rem;
-  --feld: 26rem;
+  --weit: 27rem;
+  --feld: 26.5rem;
   --form: calc(280 / 372);
   --mitte: 0.527;
   inline-size: calc(var(--hoch) * var(--form));
-  margin-inline: calc((var(--weit) - var(--hoch) * var(--form)) * 0.3);
 }
 .kandil-platte {
   --rund: calc(var(--hoch) * 174 / 372);
@@ -180,12 +186,31 @@
   block-size: var(--rund);
   text-align: center;
 }
-@media (width >= 48rem) {
+@media (width >= 64rem) {
   .kandil-gross {
     --hoch: 28rem;
     --faden: 2rem;
     --weit: 38rem;
     --feld: 31.5rem;
+    margin-inline: calc((var(--weit) - var(--hoch) * var(--form)) * 0.3);
+  }
+}
+
+/*
+ * /kalender, „Das Blatt von heute“ nachts am Telefon: Der Block füllt dort den halben Bildschirm, also liegt das Papier im Schatten –
+ * warmes, dunkles Papier mit cremeweißer Schrift. Am Rechner bleibt er ein kleines helles Papier (nacht.css, Regel 4).
+ */
+@media screen and (width < 64rem) {
+  html[data-nacht] body .takvim-papier[data-taglicht]:not([data-taglicht='papier']) {
+    --background-color-weiss: oklch(from var(--color-gold) 0.38 0.045 h);
+    --color-weiss: oklch(from var(--color-gold) 0.38 0.045 h);
+    --color-tinte: oklch(from var(--color-lampe) 0.94 0.03 h);
+    --color-tinte-2: oklch(from var(--color-lampe) 0.86 0.025 h);
+    --text-color-koralle: oklch(from var(--color-koralle) 0.83 0.085 h);
+    & [data-licht] {
+      background-color: oklch(from var(--color-gold) 0.31 0.04 h);
+      color: var(--color-tinte);
+    }
   }
 }
 
@@ -203,7 +228,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    /* Beim Hereinrollen gehen die Lampen nacheinander an, das Muster dreht sich über den ganzen Weg durchs Fenster */
+    /* Beim Hereinrollen gehen die Lampen nacheinander an, das Muster dreht sich über den ganzen Weg durchs Fenster. Am Telefon ist
+       das der Weg beim Wischen: So bleibt das Rollen der Seite dort frei von vier drehenden Ebenen */
     .kandil-lauf {
       view-timeline: --kandil block;
     }
@@ -227,6 +253,13 @@
       .kandil-tag .kandil-hell {
         animation: kandil-glimmt linear both;
         animation-timeline: --kandil-karte;
+      }
+      .kandil-reihe .kandil-scheibe {
+        animation-timeline: --kandil-karte;
+      }
+      /* Ab der dritten Karte sieht beim Rollen niemand zu */
+      .kandil-reihe > :nth-child(n + 3) .kandil-licht {
+        animation: none;
       }
     }
   }

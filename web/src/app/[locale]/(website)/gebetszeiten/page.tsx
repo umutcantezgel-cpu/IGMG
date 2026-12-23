@@ -10,6 +10,7 @@ import { GebetszeitenFaq, gebetszeitenFaq } from '@/components/website/gebetszei
 import { GebetszeitenQuelle } from '@/components/website/gebetszeiten/GebetszeitenQuelle';
 import { GebetszeitenSeite } from '@/components/website/gebetszeiten/GebetszeitenSeite';
 import { MeinOrt, type MeinOrtTexte } from '@/components/website/gebetszeiten/MeinOrt';
+import { MoscheeOffen } from '@/components/website/gebetszeiten/MoscheeOffen';
 import { MonatsTabelle } from '@/components/website/gebetszeiten/MonatsTabelle';
 import { QiblaPanel } from '@/components/website/gebetszeiten/QiblaPanel';
 import { datumMitJahr, folgemonat, METHODEN_ANZEIGE, monatsname } from '@/components/website/gebetszeiten/zeiten';
@@ -348,6 +349,7 @@ export default async function GebetszeitenSeitePage() {
           qibla: <QiblaPanel sprache={sprache} ort={ort} breite={einst.breite} laenge={einst.laenge} />,
           einstellungen: einstellungenPanel,
         }}
+        unterZeiten={<MoscheeOffen />}
         nachReitern={
           pushAn && vapid ? (
             <PushStart

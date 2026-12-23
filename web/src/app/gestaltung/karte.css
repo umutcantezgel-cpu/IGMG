@@ -1,1 +1,35 @@
-/* Eintrittskarte im Hochformat (Welle 17, ADR 0055) */
+/*
+ * Eintrittskarte im Hochformat (Welle 17, ADR 0055): die Bewegung ihres Abrisses und die Lesefolge des Rasters
+ * (`veranstaltungen/Eintrittskarte.tsx`). Naht, Löcher und Neigung ab 64rem stehen in `haus.css`.
+ */
+
+/* Ab 64rem stehen Ort und Zielgruppe wieder auf der Karte, im Quelltext aber hinter den Knöpfen: Die Taste folgt dem Bild */
+@media (width >= 64rem) {
+  .karte-raster {
+    reading-flow: grid-rows;
+  }
+}
+
+/*
+ * Kalenderknopf gedrückt: Die gelochte Naht gibt nach, der Abriss hängt schief und einen Finger breit tiefer (ab 64rem: weiter
+ * rechts). Losgelassen federt er zurück. Kein Wort dazu: Ob der Termin im Kalender liegt, weiß die Seite nicht.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .karte-naht {
+    transform-origin: 0 0;
+    transition:
+      rotate var(--dauer-auftritt) var(--ease-feder),
+      translate var(--dauer-auftritt) var(--ease-feder);
+  }
+  .karte-naht:has(.karte-merken:active) {
+    rotate: 2deg;
+    translate: 0 0.5rem;
+    transition-duration: 90ms;
+  }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .karte-naht:has(.karte-merken:active) {
+    rotate: 3.6deg;
+    translate: 0.5rem 0;
+  }
+}

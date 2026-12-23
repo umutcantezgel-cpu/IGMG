@@ -158,6 +158,13 @@ main:has([data-formular-fertig]) {
 }
 main:has([data-testversion]) .wizard {
   scroll-margin-top: 5.5rem;
+  @media (width >= 64rem) {
+    scroll-margin-top: 6.75rem;
+  }
+}
+/* Der Hinweis klappt beim ersten Schrittwechsel ohne Bewegung zu: Sonst rückte darunter alles nach, während schon gerollt ist */
+main:has([data-schritt]) [data-testversion]::details-content {
+  transition: none;
 }
 
 /*
@@ -351,5 +358,40 @@ main:has([data-testversion]) .wizard {
   to {
     scale: 0.35 1;
     opacity: 0;
+  }
+}
+
+/*
+ * Suche am Telefon (`SucheFormular`): Die Befehlszeile (`suche-zeile` in `lesen.css`) wird eine Zeile, in die zwanzig Zeichen
+ * passen, mit der Lupe als goldenem Knopf darin. So beginnt das erste Ergebnis auf dem ersten Bildschirm.
+ */
+@media (width < 48rem) {
+  .suche-zeile .suche-feldzeile {
+    & input[type='search'] {
+      min-block-size: 3.75rem;
+      padding-inline: 1rem 4rem;
+      font-size: var(--text-24);
+      letter-spacing: 0;
+    }
+    & button[type='submit'] {
+      inset: 0.25rem 0.25rem auto auto;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      border-radius: 999px;
+      corner-shape: round;
+    }
+    /* Filter ohne Fläche: ein Ring auf Grün, gewählt golden mit Stern */
+    & ~ fieldset {
+      --haken-grund: var(--color-gold);
+      margin-block-start: 0;
+      & input[type='radio'] {
+        border-color: var(--color-weiss);
+        background: transparent;
+        &:checked {
+          border-color: var(--color-gold);
+        }
+      }
+    }
   }
 }

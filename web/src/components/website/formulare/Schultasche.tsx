@@ -50,10 +50,24 @@ const AB: Record<4 | 6, Partial<Record<Schulding, number>>> = {
 const REIHE: Schulding[] = ['lineal', 'heft', 'stift', 'dose'];
 const ab = (n: number) => ({ '--ab': n }) as CSSProperties;
 
-export function Schultasche({ schritte, name, zu = false }: { schritte: 4 | 6; /** Vorname aus Schritt 1, steht auf dem Schild */ name?: string; zu?: boolean }) {
+export function Schultasche({
+  schritte,
+  name,
+  zu = false,
+}: {
+  schritte: 4 | 6;
+  /** Vorname aus Schritt 1, steht auf dem Schild */ name?: string;
+  zu?: boolean;
+}) {
   const schild = (name ?? '').trim();
   return (
-    <svg aria-hidden="true" viewBox="0 0 280 246" data-taglicht="" data-tasche={zu ? 'zu' : 'offen'} className="block h-auto w-full overflow-visible">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 280 246"
+      data-taglicht=""
+      data-tasche={zu ? 'zu' : 'offen'}
+      className="block h-auto w-full overflow-visible"
+    >
       <path d="M50 96H230V228C230 236 224 242 216 242H64C56 242 50 236 50 228Z" className="packliste-schatten fill-tinte/30" />
       {/* Deckel, aufgeklappt: innen dunkles Futter mit goldener Naht */}
       <g className="tasche-deckel-auf">
@@ -79,12 +93,11 @@ export function Schultasche({ schritte, name, zu = false }: { schritte: 4 | 6; /
         {schild ? (
           <text
             x="140"
-            y="215"
+            y="208.5"
             textAnchor="middle"
-            fontSize="20"
+            dominantBaseline="central"
+            fontSize={Math.min(20, 170 / Math.min(schild.length, 18))}
             fontWeight="700"
-            textLength={schild.length > 9 ? 104 : undefined}
-            lengthAdjust="spacingAndGlyphs"
             className="fill-tinte font-display"
           >
             {schild.length > 18 ? `${schild.slice(0, 17)}…` : schild}

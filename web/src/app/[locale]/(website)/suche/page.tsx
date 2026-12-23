@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { HadithTrefferliste } from '@/components/website/hadith/HadithTrefferliste';
-import { baueMenues } from '@/components/website/navigation';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Direktziele } from '@/components/website/suche/Direktziele';
 import { SucheFormular, SucheHinweis } from '@/components/website/suche/SucheFormular';
 import { SucheLeer } from '@/components/website/suche/SucheLeer';
-import { TitelTrefferliste } from '@/components/website/suche/TitelTrefferliste';
-import { Trefferliste } from '@/components/website/suche/Trefferliste';
-import { pfadFuer, type Ziel } from '@/i18n/navigation';
+import { titelAdresse, TitelTrefferliste } from '@/components/website/suche/TitelTrefferliste';
+import { TREFFER_ZIEL, Trefferliste } from '@/components/website/suche/Trefferliste';
+import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { entscheide, funktionAn } from '@/lib/funktionen';
+import { funktionAn } from '@/lib/funktionen';
+import { klassen } from '@/lib/klassen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { direktZiele } from '@/lib/suche/direkt';
 import { TITEL_ARTEN } from '@/lib/suche/titelindex';
-import { surenFuer } from '@/lib/quran/surennamen';
-import { ladeQuranStand } from '@/server/queries/quran';
+import { suchVerzeichnis } from '@/lib/suche/verzeichnis';
 import { bereinigeSuche, sucheFuerSeite } from '@/server/queries/suche';
 
 // Die Suche rendert je Anfrage und blockierend, ohne Suspense: Gestreamte Treffer setzt React erst per Skript an ihren
@@ -35,7 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Suche (ADR 0013, D-S1; Gestaltung ADR 0055): je Anfrage gerendert, ohne JavaScript nutzbar (GET-Formular, Treffer im HTML).
- * Das Suchfeld ist als Befehlszeile der Seitenkopf, darunter die Sprungziele und die Treffer als Register je Bereich oder die Wege „Ich möchte …“ mit dem Register
+ * Das Suchfeld ist als Befehlszeile der Seitenkopf, darunter Seiten und Suren als Platten (aus demselben Verzeichnis wie die Vorschläge
+ * beim Tippen, `suchVerzeichnis`), die Sprungziele und die Treffer als Register je Bereich oder die Wege „Ich möchte …“ mit dem Register
  * aller Seiten (kein Begriff / keine Treffer). Mit Schalter `hadith_gesamt` kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“
  * dazu (AUFTRAG 3.3); „Hadith“ sucht nur dort. Ohne Laufzeit-Datenbank (Beispielmodus) sucht die Seite in den Titeln aus dem
  * Bau-Index und nach Hadith-Nummern und sagt das; ohne Index steht statt „Keine Treffer“ ein Hinweis (`sucheFuerSeite`). Den
@@ -43,26 +43,17 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/suche'>) {
   const sprache = (await getLocale()) as Locale;
-  const [sp, t, th, tk, ta, tm, tg, hadithAn] = await Promise.all([
+  const [sp, t, th, hadithAn, verzeichnis] = await Promise.all([
     searchParams,
     getTranslations('suche'),
     getTranslations('hadith.suche'),
-    getTranslations('kopf'),
-    getTranslations('alleSeiten'),
-    getTranslations('meldung'),
-    getTranslations('mitglied'),
     funktionAn('hadith_gesamt'),
+    suchVerzeichnis(sprache),
   ]);
   const begriff = bereinigeSuche(Array.isArray(sp.q) ? sp.q[0] : sp.q);
+  const mitBegriff = begriff.length >= 2;
   const bereich = Array.isArray(sp.bereich) ? sp.bereich[0] : sp.bereich;
-  // Feste Seiten wie im Kopfmenü (Schalter aus der Umgebung wie Header.tsx, öffentliche Seiten lesen keine Einstellung)
-  const weg = (ziel: Ziel) => pfadFuer(ziel, sprache);
-  const menues = baueMenues((k) => tk(k), weg, {
-    hatim: entscheide('hatim', process.env, null),
-    newsletter: entscheide('newsletter', process.env, null),
-    lernApp: entscheide('lernapp', process.env, null) ? `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}` : undefined,
-  });
-  const seiten = menues.flatMap((m) => m.punkte.map((p) => ({ titel: p.label, href: p.href })));
+  const seiten = verzeichnis.filter((e) => e.art === 'seite');
   const ergebnis = await sucheFuerSeite({
     begriff,
     sprache,
@@ -72,36 +63,14 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
   });
   const nurHadith = ergebnis.hadithFilter && bereich === 'hadith';
   const titelModus = ergebnis.modus === 'titel';
-  const treffer = ergebnis.modus === 'datenbank' ? ergebnis.treffer : [];
-  const titel = ergebnis.modus === 'titel' ? ergebnis.titel : [];
   const hadithTreffer = ergebnis.modus === 'ohne' ? [] : ergebnis.hadith;
-  // Der Volltext kennt keine Seiten und Suren: Benennt der Begriff eine, steht sie als Platte über den Treffern
-  const direkt =
-    ergebnis.modus === 'datenbank' && !nurHadith
-      ? direktZiele(
-          begriff,
-          [
-            ...menues.flatMap((m) =>
-              m.punkte.map((p) => ({
-                schluessel: p.schluessel,
-                titel: p.label,
-                text: p.beschreibung,
-                href: p.href,
-                bereich: m.schluessel,
-              })),
-            ),
-            {
-              schluessel: 'mitglied-werden',
-              titel: ta('mitglied'),
-              text: tg('kennung'),
-              href: weg('/mitglied-werden'),
-              bereich: 'moschee',
-            },
-            { schluessel: 'meldung', titel: tm('titel'), text: ta('meldung'), href: weg('/meldung'), bereich: 'moschee' },
-          ],
-          surenFuer((await ladeQuranStand()).suren, sprache),
-        )
-      : [];
+  const imText = ergebnis.modus === 'datenbank' ? ergebnis.treffer : [];
+  const inTiteln = ergebnis.modus === 'titel' ? ergebnis.titel : [];
+  // Seiten und Suren aus dem Verzeichnis der Vorschläge stehen als Platten über den Treffern, jedes Ziel nur einmal
+  const direkt = ergebnis.modus === 'ohne' || nurHadith ? [] : direktZiele(verzeichnis, begriff, !imText.length && !inTiteln.length);
+  const oben = new Set(direkt.map((z) => z.href));
+  const treffer = imText.filter((z) => !oben.has(pfadFuer(TREFFER_ZIEL[z.art](z.slug), sprache)));
+  const titel = inTiteln.filter((z) => !oben.has(titelAdresse(z, sprache)));
   const anzahl = direkt.length + treffer.length + titel.length + hadithTreffer.length;
   // Sprungziele zu den Bereichen der Trefferliste, in deren Reihenfolge (`TrefferGruppe`)
   const bereiche = [
@@ -125,10 +94,15 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
           strich={2}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-25"
         />
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-2 px-4 pt-10 pb-12 md:px-8 md:pt-12 md:pb-14">
-          <h1 className="text-30 font-bold md:text-36">{t('titel')}</h1>
-          {/* Mit Begriff beginnt die Seite mit dem Ergebnis: kein Untertitel, die Treffer rücken in den ersten Bildschirm */}
-          {begriff.length >= 2 ? null : <p className="max-w-text text-20 text-pretty">{t('untertitel')}</p>}
+        {/* Mit Begriff beginnt die Seite mit dem Ergebnis: kein Untertitel, am Telefon nur das Feld (der Pfad darüber nennt die Seite) */}
+        <div
+          className={klassen(
+            'mx-auto flex max-w-(--container-inhalt) flex-col gap-2 px-4 pb-2 md:px-8 md:pt-12 md:pb-14',
+            mitBegriff ? 'pt-3' : 'pt-10',
+          )}
+        >
+          <h1 className={klassen('text-30 font-bold md:text-36', mitBegriff && 'max-md:sr-only')}>{t('titel')}</h1>
+          {mitBegriff ? null : <p className="max-w-text text-20 text-pretty">{t('untertitel')}</p>}
           <SucheFormular
             begriff={begriff}
             filter={
@@ -147,24 +121,31 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
         </div>
       </section>
       <Direktziele ziele={direkt} />
-      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
+      <div className={klassen('mx-auto max-w-(--container-inhalt) px-4 pb-abschnitt md:px-8 md:pt-14', mitBegriff ? 'pt-6' : 'pt-10')}>
         {ergebnis.modus === 'ohne' ? (
-          <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} seiten={seiten} />
-        ) : begriff.length < 2 ? (
+          <SucheLeer status={mitBegriff} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} seiten={seiten} />
+        ) : !mitBegriff ? (
           <SucheLeer text={t('leer')} hinweis={hinweis} seiten={seiten} />
         ) : anzahl ? (
-          <section aria-labelledby="suche-ergebnisse" className="flex flex-col gap-12 md:gap-16">
+          <section aria-labelledby="suche-ergebnisse" className="flex flex-col gap-7 md:gap-16">
             <div className="flex flex-col gap-4">
-              <h2 id="suche-ergebnisse" aria-live="polite" className="text-display-2 font-bold text-balance wrap-break-word">
+              <h2
+                id="suche-ergebnisse"
+                aria-live="polite"
+                className="text-24 leading-tight font-bold text-balance wrap-break-word md:text-display-2"
+              >
                 {t('ergebnisse', { anzahl, begriff })}
               </h2>
               {bereiche.length > 1 ? (
-                <nav aria-labelledby="suche-ergebnisse" className="flex flex-wrap gap-2.5">
+                <nav
+                  aria-labelledby="suche-ergebnisse"
+                  className="flex gap-2.5 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 md:flex-wrap"
+                >
                   {bereiche.map((g) => (
                     <a
                       key={g.art}
                       href={`#suche-gruppe-${g.art}`}
-                      className="inline-flex min-h-12 druck items-center gap-3 rounded-pill bg-sand ps-5 pe-2 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
+                      className="inline-flex min-h-12 shrink-0 druck items-center gap-3 rounded-pill bg-sand ps-5 pe-2 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
                     >
                       {g.name} <span className="grid size-9 place-items-center bg-gold text-16 text-tinte sternform">{g.zahl}</span>
                     </a>

@@ -4,6 +4,7 @@
  * 1. Spendenseite mit dem Sadaka-Stein (`SpendenKopf`, `Spendenstein`, `Szenen`). Grundform ist immer der gute Endzustand – die
  * Münze liegt in der Mulde, Stein und Rinnen sind golden, in den vier Bögen brennt Licht. Nur mit Rollsteuerung und ohne reduzierte
  * Bewegung läuft das Gold erst los.
+ *    Darüber die drei Wege als Münzschlitze (`Schlitze`).
  * 2. Türen von „Weiter mit“ (`weiter/Zieltuer`).
  * 3. Bogen im Seitenkopf (`weiter/Kopfbogen`), dorthin führen die Türen.
  * 4. Fuß am Telefon (`Footer`).
@@ -350,6 +351,106 @@
 @keyframes gabe-schatten {
   from {
     opacity: 0.62;
+  }
+}
+
+/*
+ * Drei Wege als Münzschlitze (`Schlitze`): eine Platte aus demselben Kalkstein, zwischen den Zeilen eine Fuge. In jedem Fenster
+ * stehen zwei Münzen übereinander, `--fach` hoch. Ruhe: beide über dem Rand. Zeiger und Fokus: Die untere steht im Schlitz.
+ * Gedrückt: Sie fällt hindurch, die obere rückt nach. Losgelassen springt die Säule zurück, und das Bild ist dasselbe.
+ * Bei reduzierter Bewegung steht die untere immer da.
+ */
+.schlitz-stein {
+  border-radius: 0.25rem;
+  background: linear-gradient(105deg, color-mix(in oklab, var(--kalk) 60%, var(--color-weiss)), var(--kalk) 55%);
+  box-shadow:
+    inset 0 3px 0 var(--color-weiss),
+    0 0.5rem 0 color-mix(in oklab, var(--kalk) 76%, var(--color-gold-tief)),
+    0 1rem 1.25rem -0.25rem rgb(from var(--color-gruen-950) r g b / 0.3);
+  & > li + li {
+    border-top: 2px solid color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+    box-shadow: inset 0 2px 0 var(--color-weiss);
+  }
+}
+.schlitz-weg {
+  min-height: 3.75rem;
+  padding: 0.25rem 1rem 0.25rem 1.25rem;
+  outline-offset: -5px;
+  @media (width >= 48rem) {
+    min-height: 4.5rem;
+    padding-inline: 1.75rem 1.5rem;
+  }
+}
+.schlitz-bild {
+  --fach: 2.75rem;
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.25rem;
+  @media (width >= 48rem) {
+    --fach: 3.25rem;
+    width: 5rem;
+    height: 3.875rem;
+  }
+}
+/* Der Schlitz: dunkle Öffnung in einer Fassung aus Messing */
+.schlitz-spalt {
+  position: absolute;
+  inset: auto 0 0.125rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-gold-tief);
+  border-radius: 999px;
+  background: linear-gradient(var(--color-gruen-950) 60%, var(--color-gold-tief));
+  box-shadow: 0 1px 0 var(--color-weiss);
+}
+/* Unterkante des Fensters = Mitte des Schlitzes: Dort verschwindet die Münze */
+.schlitz-fenster {
+  position: absolute;
+  inset: auto 0 0.5rem;
+  height: var(--fach);
+  overflow: clip;
+}
+.schlitz-muenzen {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: calc(var(--fach) * 0.2);
+  translate: 0 calc(var(--fach) * 0.16);
+}
+.schlitz-muenze {
+  display: block;
+  width: 100%;
+  height: var(--fach);
+}
+.schlitz-praegung {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  translate: 0 calc(var(--fach) * 0.16);
+  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
+  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+  stroke-width: 2.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schlitz-muenzen {
+    translate: 0 calc(var(--fach) * -1);
+    transition: translate var(--dauer-wechsel) var(--ease-austritt);
+    .schlitz-weg:is(:hover, :focus-visible) & {
+      animation: gabe-muenze var(--dauer-geste) var(--ease-feder);
+      translate: 0 calc(var(--fach) * 0.16);
+      transition: none;
+    }
+    .schlitz-weg:is(:active, [data-geht-hin]) & {
+      translate: 0 calc(var(--fach) * 1.36);
+      transition: translate var(--dauer-geste) var(--ease-standard);
+    }
+  }
+}
+@keyframes gabe-muenze {
+  from {
+    translate: 0 calc(var(--fach) * -1);
   }
 }
 

@@ -286,6 +286,14 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 26. **Der Kopf kommt mit:** Wer gerollt hat, sieht keinen Kopf; dann gleitet der neue samt der Zeile mit Weg und
     Gebetszeit von oben herein (`data-kopf`). Er liegt über allem, was fliegt.
 27. **Türen gehen gleich auf:** 800 ms statt 1,2 s, ohne Halt am Anfang; der Ausschnitt sitzt von Beginn an auf der Schwelle.
+28. **Öffnungen sind Löcher im Pfad** (`fill-rule: evenodd`), keine Ausschnitte: Eine bewegte Ebene mit `clip-path` oder Maske wird bei jedem
+    Bild neu gemalt. Der Gang durchs Tor zeichnet damit bei 1440 px rund 12 statt 40 ms je Bild (Softwarezeichner).
+29. **Himmel stehen still:** Tageszeiten blenden als wenige Flächen per `opacity` ineinander, statt mit der Bahn zu wandern. Verläufe über das
+    ganze Fenster kosten ab etwa 1800 px spürbar Bilder, einfarbige Flächen nicht.
+30. **Dauer ausschreiben:** Zwei rollgebundene Animationen mit `var()` in `animation-range` bekommen von Lightning CSS die Dauer 0 s und
+    springen dann. Deshalb steht dort immer `1s linear both`.
+31. **Die Gruppe ohne Bewegung vererbt keinen Halt:** Steht an `::view-transition-group(x)` `animation: none`, brauchen `old` und `new`
+    `animation-fill-mode: both`. Sonst steht das Ausgeblendete bis zum Ende des Übergangs noch einmal da.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 
@@ -364,3 +372,20 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   gilt auch für die Stufen im Lehrplan.
 - Das Protokoll bündelt nach Tag, Person und Vorgang; Gold mit Auge steht nur für angesehene Personendaten.
 - Volle Breite haben nur Arbeitsflächen (Schülertabelle, Planer; Liste `BREIT` in `shell/ModulUebergang.tsx`).
+
+### Dinge mit eigenem Handwerk (Welle 17)
+
+- **Je Seite trägt höchstens ein Bogen Inhalt.** Ist der Inhalt selbst das Bild (Kalender, Hatim), entfällt der Bogen im Seitenkopf.
+- **Organisationen bauen ihr Werkstück** (`organisation/handwerk/Werkstueck.tsx`, `werkstueck.css`): Holztür, Kilim, Papierschnitt und Ebru
+  entstehen neben den Aktivitäten, jede bringt den nächsten Teil. Acht Schritte verteilen sich auf eine bis acht Aktivitäten. Ohne
+  Bewegung steht das fertige Stück da.
+- **Besondere Nächte sind Lampen aus gelochtem Messing** (`kalender/Kandil.tsx`, Formen in `kandilform.ts`), die nächste brennt hell. Die große
+  Lampe auf `/kalender` zählt die Tage: Im Kranz aus 30 Löchern brennen 30 minus Resttage. Der Satz mit der Zahl bleibt Text.
+- **Hatim ist ein Kasten mit 30 Betten** (`hatim/HatimWand.tsx`, `Perle.tsx`): gelesen ein Perlmuttstern, übernommen ein gestrichelter
+  Umriss, frei ein leeres Bett. Die Legende nennt alle drei, die Beschriftung für Vorleseprogramme ist unverändert.
+- **Dachverband an der Brunnenwand** (`dachverband/Brunnen.tsx`), **Lesebändchen in der Koran-Kachel** (`start/Leseband.tsx`, nur aus dem
+  Speicher des eigenen Geräts).
+- **Islam-Seiten enden mit einem Buch im osmanischen Einband** statt mit der Tür (`weiter/Einband.tsx`, `klappe.css`): Die Klappe (Mikleb) schlägt beim
+  Heranrollen auf, im Medaillon liegt der Gegenstand der Zielseite. Ohne `data-tor`, der Wechsel ist die Fliesenkante. Alle übrigen Bereiche
+  behalten die Tür.
+- **`/quran` am Telefon** beginnt mit „Weiterlesen“ gleich unter dem Titel, auch ohne gespeicherte Stelle (dann Sure 1, Vers 1).

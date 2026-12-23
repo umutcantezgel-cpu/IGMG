@@ -60,6 +60,8 @@ function ecke(e: number, a: number, b: number, n = 5): string {
 const anhaenger = (x: number, y: number, s: number) =>
   `M${punkt(x, y)}C${punkt(x - 11, y + s * 9)} ${punkt(x - 9, y + s * 17)} ${punkt(x, y + s * 27)}C${punkt(x + 9, y + s * 17)} ${punkt(x + 11, y + s * 9)} ${punkt(x, y)}Z`;
 
+/** Perlen auf dem Rand der Klappe: ganze Zahl, damit die Reihe ohne Lücke schließt */
+const PERLEN = 119;
 const rahmen = (d: number) => `M${d} ${d}H${B - d}V${H - d}H${d}Z`;
 const NETZ = kachel('acht', 46, 67.5);
 const VIER = [
@@ -73,9 +75,11 @@ const VIER = [
 function Vorrat() {
   return (
     <defs>
-      <pattern id="mikleb-netz" width={NETZ.breite} height={NETZ.hoehe} patternUnits="userSpaceOnUse">
-        <path d={NETZ.linien} fill="none" stroke="currentColor" strokeWidth={1} strokeLinejoin="round" />
-      </pattern>
+      {(['gold', 'blind', 'futter'] as const).map((art) => (
+        <pattern key={art} id={`mikleb-netz-${art}`} width={NETZ.breite} height={NETZ.hoehe} patternUnits="userSpaceOnUse">
+          <path d={NETZ.linien} className="mikleb-netz" data-art={art} />
+        </pattern>
+      ))}
       {/* Blattgold glänzt nicht überall gleich */}
       <linearGradient id="mikleb-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={B} y2={H}>
         {[0, 0.22, 0.4, 0.62, 0.8, 1].map((o, i) => (
@@ -93,19 +97,20 @@ function Deckel() {
       <Vorrat />
       <rect width={B} height={H} rx={5} className="mikleb-leder" />
       <rect x={37} y={37} width={B - 74} height={H - 74} className="mikleb-feld" />
-      <rect x={37} y={37} width={B - 74} height={H - 74} fill="url(#mikleb-netz)" className="mikleb-blind" />
+      <rect x={37} y={37} width={B - 74} height={H - 74} fill="url(#mikleb-netz-blind)" />
       <g fill="none" stroke="url(#mikleb-gold)">
         <path d={rahmen(11)} strokeWidth={2.4} />
         <path d={rahmen(15.5)} strokeWidth={0.8} />
-        <path d={rahmen(24)} strokeWidth={5.5} strokeLinecap="round" strokeDasharray="0 8" />
-        <path d={rahmen(32.5)} strokeWidth={0.8} />
+        {/* Abstand 100/12: So sitzt an jeder Ecke genau eine Perle */}
+        <path d={rahmen(25)} strokeWidth={5.5} strokeLinecap="round" strokeDasharray={`0 ${100 / 12}`} />
+        <path d={rahmen(33)} strokeWidth={0.8} />
         <path d={rahmen(37)} strokeWidth={2.4} />
       </g>
       {VIER.map(([x, y]) => (
         <g key={`${x}${y}`} transform={`matrix(${x} 0 0 ${y} ${x < 0 ? B : 0} ${y < 0 ? H : 0})`}>
           <path d={ecke(37, 66, 84)} fill="url(#mikleb-gold)" />
           <path d={ecke(37, 60.5, 78)} className="mikleb-leder-tief" />
-          <path d={ecke(37, 60.5, 78)} fill="url(#mikleb-netz)" className="mikleb-goldnetz" />
+          <path d={ecke(37, 60.5, 78)} fill="url(#mikleb-netz-gold)" />
           <path d={stern(8, 11, 8.4)} transform="translate(56 60)" fill="url(#mikleb-gold)" />
         </g>
       ))}
@@ -116,10 +121,10 @@ function Deckel() {
         <path d={semse(150, 200, 81, 114)} />
       </clipPath>
       <g clipPath="url(#mikleb-mulde)">
-        <path d="M60 80H240V262H60Z" className="mikleb-raum" />
+        <path d="M60 80H240V275H60Z" className="mikleb-raum" />
         <ellipse cx="150" cy="186" rx="78" ry="82" className="mikleb-schein" />
-        <path d="M60 262H240V330H60Z" className="mikleb-boden" />
-        <path d="M60 260.500H240V263.500H60Z" className="fill-gold" />
+        <path d="M60 275H240V330H60Z" className="mikleb-boden" />
+        <path d="M60 273.500H240V276.500H60Z" className="fill-gold" />
         {/* Die Mulde liegt tiefer: Oben und links wirft ihr Rand Schatten */}
         <path d={semse(150, 200, 81, 114)} className="mikleb-tiefe" />
       </g>
@@ -127,30 +132,45 @@ function Deckel() {
   );
 }
 
-/** Eine Seite der Klappe. Außen Leder mit Blindprägung wie der Deckel, innen das farbige Futter. */
+/** Eine Seite der Klappe. Außen Leder mit Blindprägung wie der Deckel, innen das farbige Futter; beide mit dem Falz links gezeichnet. */
 function Blatt({ innen }: { innen?: boolean }) {
   return (
     <svg viewBox={`0 0 ${KLAPPE} ${H}`} className="mikleb-blatt" data-seite={innen ? 'innen' : 'aussen'}>
-      <path d={klappe(0)} className={innen ? 'mikleb-futter' : 'mikleb-leder'} />
-      <path d={klappe(35)} className={innen ? 'mikleb-futter-tief' : 'mikleb-feld'} />
-      <path d={klappe(35)} fill="url(#mikleb-netz)" className={innen ? 'mikleb-futternetz' : 'mikleb-blind'} />
-      <g fill="none" stroke={innen ? undefined : 'url(#mikleb-gold)'} className={innen ? 'mikleb-futterlinie' : undefined}>
-        <path d={klappe(11)} strokeWidth={2.4} />
-        <path d={klappe(15.5)} strokeWidth={0.8} />
-        <path d={klappe(23)} strokeWidth={5.5} strokeLinecap="round" strokeDasharray="0 8" />
-        <path d={klappe(30.5)} strokeWidth={0.8} />
-        <path d={klappe(35)} strokeWidth={2.4} />
+      <g transform={innen ? `matrix(-1 0 0 1 ${KLAPPE} 0)` : undefined}>
+        <path d={klappe(0)} className={innen ? 'mikleb-futter' : 'mikleb-leder'} />
+        <path d={klappe(35)} className={innen ? 'mikleb-futter-tief' : 'mikleb-feld'} />
+        <path d={klappe(35)} fill={`url(#mikleb-netz-${innen ? 'futter' : 'blind'})`} />
+        <g fill="none" stroke={innen ? undefined : 'url(#mikleb-gold)'} className={innen ? 'mikleb-futterlinie' : undefined}>
+          <path d={klappe(11)} strokeWidth={2.4} />
+          <path d={klappe(15.5)} strokeWidth={0.8} />
+          <path d={klappe(23)} pathLength={PERLEN} strokeWidth={5.5} strokeLinecap="round" strokeDasharray="0 1" />
+          <path d={klappe(30.5)} strokeWidth={0.8} />
+          <path d={klappe(35)} strokeWidth={2.4} />
+        </g>
+        {/* Eine Sonne aus Achtsternen sitzt vor der Spitze */}
+        <g transform="translate(130 200)" className={innen ? 'mikleb-futterlinie' : undefined}>
+          <path d={semse(0, 0, 56, 74, 16)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
+          <path d={semse(0, 0, 51, 69, 16)} className={innen ? 'mikleb-futter' : 'mikleb-leder-tief'} stroke="none" />
+          <path d={stern(8, 43, 33)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
+          <path d={stern(8, 38, 29)} className={innen ? 'mikleb-futter-tief' : 'mikleb-leder'} stroke="none" />
+          <path d={stern(8, 25, 19)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
+          <circle r="6.5" className={innen ? 'mikleb-futter' : 'mikleb-kern'} stroke="none" />
+          <path d={anhaenger(0, -76, -1) + anhaenger(0, 76, 1)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
+        </g>
       </g>
-      {/* Eine Sonne aus Achtsternen sitzt vor der Spitze */}
-      <g transform="translate(130 200)" className={innen ? 'mikleb-futterlinie' : undefined}>
-        <path d={semse(0, 0, 56, 74, 16)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
-        <path d={semse(0, 0, 51, 69, 16)} className={innen ? 'mikleb-futter' : 'mikleb-leder-tief'} stroke="none" />
-        <path d={stern(8, 43, 33)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
-        <path d={stern(8, 38, 29)} className={innen ? 'mikleb-futter-tief' : 'mikleb-leder'} stroke="none" />
-        <path d={stern(8, 25, 19)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
-        <circle r="6.5" className={innen ? 'mikleb-futter' : 'mikleb-kern'} stroke="none" />
-        <path d={anhaenger(0, -76, -1) + anhaenger(0, 76, 1)} fill={innen ? 'currentColor' : 'url(#mikleb-gold)'} stroke="none" />
-      </g>
+    </svg>
+  );
+}
+
+/** Weicher Umriss der Klappe; auf dem Tisch zeigt er nach links wie die offene Klappe */
+function Klappenschatten({ auf }: { auf: 'tisch' | 'deckel' }) {
+  const weich = `mikleb-weich-${auf}`;
+  return (
+    <svg viewBox={`-30 -30 ${KLAPPE + 60} ${H + 60}`} className="mikleb-schatten" data-auf={auf}>
+      <filter id={weich} filterUnits="userSpaceOnUse" x="-30" y="-30" width={KLAPPE + 60} height={H + 60}>
+        <feGaussianBlur stdDeviation={auf === 'tisch' ? 9 : 5} />
+      </filter>
+      <path d={klappe(0)} filter={`url(#${weich})`} transform={auf === 'tisch' ? `matrix(-1 0 0 1 ${KLAPPE} 0)` : undefined} />
     </svg>
   );
 }
@@ -169,15 +189,11 @@ export function Einband({ ziel }: { ziel: Tuerziel }) {
           <Deckel />
           <Gegenstand name={ziel.ding} className="mikleb-ding" />
         </div>
-        <svg viewBox={`-30 -30 ${KLAPPE + 60} ${H + 60}`} className="mikleb-schatten" data-auf="tisch">
-          <path d={klappe(0)} />
-        </svg>
-        <svg viewBox={`-30 -30 ${KLAPPE + 60} ${H + 60}`} className="mikleb-schatten" data-auf="deckel">
-          <path d={klappe(0)} />
-        </svg>
+        <Klappenschatten auf="tisch" />
+        <Klappenschatten auf="deckel" />
         <div className="mikleb-steg">
           <svg viewBox={`0 0 16 ${H}`} className="mikleb-blatt">
-            <path d={`M0 0H16V${H}H0Z`} className="mikleb-futter" />
+            <path d={`M-1 1H17V${H - 1}H-1Z`} className="mikleb-futter" />
             <path d={`M4 11V${H - 11}M12 11V${H - 11}`} fill="none" strokeWidth="1" className="mikleb-futterlinie" />
           </svg>
           <div className="mikleb-klappe">

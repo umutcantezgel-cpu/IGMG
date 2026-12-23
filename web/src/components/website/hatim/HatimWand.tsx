@@ -3,68 +3,75 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Link } from '@/i18n/link';
 import type { CuzStand } from '@/lib/hatim/dienst';
 import { klassen } from '@/lib/klassen';
-import { stern } from '@/lib/ornament/stern';
+import { ACHTSTERN, Vorrat } from './Perle';
 import './hatim.css';
 
 /**
- * Ein Band des Koran in dreißig Teilen. Der Stand ist nie nur an der Farbe erkennbar: frei = der Band steht im Regal, übernommen =
- * seine Lücke mit gestricheltem Umriss (jemand liest ihn gerade), gelesen = zurück im Regal, golden und mit Stern. Die halben
- * Sterne auf den Rücken schließen sich erst mit dem Nachbarband zu ganzen.
+ * Ein Bett im Cüz-Kasten. Der Stand ist nie nur an der Farbe erkennbar: frei = leeres Bett mit Goldrand, übernommen = gestrichelter
+ * Umriss (jemand liest ihn gerade), gelesen = der Stern aus Perlmutt liegt darin. `drehung` lässt jede Perle anders schimmern.
  */
-function Band({ stand, children }: { stand: CuzStand; children?: ReactNode }) {
+function Bett({ stand, kennung, nr }: { stand: CuzStand; kennung: string; nr?: number }) {
   return (
-    <span className={klassen('hatim-band', stand === 'vergeben' ? 'hatim-luecke' : stand === 'gelesen' ? 'hatim-gelesen' : 'hatim-frei')}>
-      {stand === 'vergeben' ? null : (
-        <svg aria-hidden="true" viewBox="0 0 60 120" preserveAspectRatio="none" className="absolute inset-0 size-full">
-          <g fill="none" strokeWidth="2" className="stroke-current">
-            <path d={stern(8, 25, 18)} transform="translate(0 92)" />
-            <path d={stern(8, 25, 18)} transform="translate(60 92)" />
-            <path d={stern(8, 12, 8.6)} transform="translate(0 92)" />
-            <path d={stern(8, 12, 8.6)} transform="translate(60 92)" />
-            <path d="M0 9H60M0 14H60M0 58H60" />
+    <span className={klassen('cuz-bett', `cuz-${stand}`)}>
+      <svg viewBox="-50 -50 100 100" aria-hidden="true">
+        {stand === 'gelesen' ? (
+          <g transform={nr ? `rotate(${(nr * 135) % 360})` : undefined}>
+            <use href={`#${kennung}-perle`} />
           </g>
-          {stand === 'gelesen' ? <path d={stern(8, 11, 8)} transform="translate(30 92)" className="fill-current" /> : null}
-        </svg>
-      )}
-      {children ? <span className="hatim-nummer zeit">{children}</span> : null}
+        ) : stand === 'vergeben' ? (
+          <path d={ACHTSTERN} pathLength="96" className="cuz-strich" />
+        ) : (
+          <use href={`#${kennung}-bett`} />
+        )}
+      </svg>
+      {nr ? <span className="cuz-zahl zeit">{nr}</span> : null}
     </span>
   );
 }
 
-/** Regal: sechs Bände je Brett am Telefon, zehn ab md */
-function Regal({ children }: { children: ReactNode }) {
-  return <ol className="hatim-regal">{children}</ol>;
+/** Kasten aus dunklem Holz mit Fadeneinlage und Perlmuttrauten: fünf mal sechs Betten am Telefon, zehn mal drei ab md */
+function Kasten({ kennung, children }: { kennung: string; children: ReactNode }) {
+  return (
+    <div className="cuz-kasten cuz-perlmutt">
+      <Vorrat kennung={kennung} />
+      <span aria-hidden className="cuz-rand" />
+      <ol className="cuz-betten">{children}</ol>
+    </div>
+  );
 }
 
-const gruppe = (i: number) => ({ '--gruppe': Math.floor(i / 5) }) as CSSProperties;
+const reihe = (i: number) => ({ '--stelle': i % 10 }) as CSSProperties;
 
 /**
- * Regal einer Hatim (B-19, ADR 0055): 30 Bände, einer je Cüz, mit dem echten Stand. Vorbild: der Koran in dreißig Bänden, aus
- * dem in der Moschee jede Person einen Cüz nimmt. Mit `label` ein Bild mit Textalternative (Übersicht), ohne reine Zierde.
+ * Cüz-Kasten einer Hatim (B-19, Welle 17): 30 Betten, eines je Cüz, mit dem echten Stand. Vorbild: der Koran in dreißig Teilen im
+ * eingelegten Kasten (cüz mahfazası), aus dem in der Moschee jede Person einen Teil nimmt. Mit `label` ein Bild mit
+ * Textalternative (Übersicht), ohne reine Zierde.
  */
-export function HatimWand({ teile, label }: { teile: readonly CuzStand[]; label?: string }) {
+export function HatimWand({ kennung, teile, label }: { kennung: string; teile: readonly CuzStand[]; label?: string }) {
   return (
     <div role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-morph="ring">
-      <Regal>
+      <Kasten kennung={kennung}>
         {teile.map((stand, i) => (
-          <li key={i} className="hatim-stern" style={gruppe(i)}>
-            <Band stand={stand}>{i + 1}</Band>
+          <li key={i} style={reihe(i)}>
+            <Bett stand={stand} kennung={kennung} nr={i + 1} />
           </li>
         ))}
-      </Regal>
+      </Kasten>
     </div>
   );
 }
 
 /**
- * Dasselbe Regal mit Wegen: Jeder Band führt zu seinem Cüz im Koran-Leser; der Stand steht als Wort dabei. Mit `ohneStand`
+ * Derselbe Kasten mit Wegen: Jedes Bett führt zu seinem Cüz im Koran-Leser; der Stand steht als Wort dabei. Mit `ohneStand`
  * (es läuft keine Hatim) nur die Wege.
  */
 export async function HatimWandLinks({
+  kennung,
   teile,
   stil,
   ohneStand = false,
 }: {
+  kennung: string;
   teile: readonly CuzStand[];
   stil?: CSSProperties;
   ohneStand?: boolean;
@@ -72,27 +79,27 @@ export async function HatimWandLinks({
   const t = await getTranslations('hatim');
   return (
     <div style={stil}>
-      <Regal>
+      <Kasten kennung={kennung}>
         {teile.map((stand, i) => (
-          <li key={i} data-stand={ohneStand ? undefined : stand} className="hatim-stern" style={gruppe(i)}>
+          <li key={i} data-stand={ohneStand ? undefined : stand} style={reihe(i)}>
             <Link
               href={{ pathname: '/quran/cuz/[nr]', params: { nr: String(i + 1) } }}
               prefetch={false}
               aria-label={t('lesenLabel', { nr: i + 1 })}
-              className="group block h-full rounded-sm no-underline outline-weiss"
+              className="cuz-weg-zum-lesen"
             >
-              <Band stand={stand}>{i + 1}</Band>
+              <Bett stand={stand} kennung={kennung} nr={i + 1} />
             </Link>
             {ohneStand ? null : <span className="sr-only">{t(`stand.${stand}`)}</span>}
           </li>
         ))}
-      </Regal>
+      </Kasten>
     </div>
   );
 }
 
-/** Zahlen einer Hatim mit dem Zeichen des Standes: Legende und Stand in einem. */
-export async function HatimLegende({ gelesen, vergeben }: { gelesen: number; vergeben: number }) {
+/** Zahlen einer Hatim mit dem Zeichen des Standes: Legende und Stand in einem. `kennung` wie am Kasten daneben */
+export async function HatimLegende({ kennung, gelesen, vergeben }: { kennung: string; gelesen: number; vergeben: number }) {
   const t = await getTranslations('hatim');
   const eintraege = [
     { stand: 'gelesen' as const, text: t('zahl.gelesen', { anzahl: gelesen }) },
@@ -103,8 +110,8 @@ export async function HatimLegende({ gelesen, vergeben }: { gelesen: number; ver
     <ul className="flex flex-wrap gap-x-8 gap-y-3">
       {eintraege.map((e) => (
         <li key={e.stand} className="inline-flex items-center gap-3 zeit text-20 md:text-24">
-          <span aria-hidden className="hatim-probe">
-            <Band stand={e.stand} />
+          <span aria-hidden className="cuz-probe cuz-perlmutt">
+            <Bett stand={e.stand} kennung={kennung} />
           </span>
           {e.text}
         </li>

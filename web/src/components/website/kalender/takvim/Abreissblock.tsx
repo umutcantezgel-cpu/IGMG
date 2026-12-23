@@ -21,7 +21,7 @@ const REISST = 90;
 function Blatt({ blatt: b, gebete }: { blatt: TakvimBlatt; gebete: Gebete }) {
   const rot = b.besonders !== null || new Date(`${b.datum}T00:00:00Z`).getUTCDay() === 5;
   return (
-    <div data-taglicht className="flex h-full flex-col bg-weiss px-5 pt-4 pb-5 text-tinte sm:px-7">
+    <div data-taglicht className="takvim-papier flex h-full flex-col bg-weiss px-5 pt-4 pb-5 text-tinte sm:px-7">
       <p className="flex items-baseline justify-between font-display text-24 leading-tight font-bold sm:text-30">
         <span>{b.monat}</span>
         <span className="text-tinte-2">{b.datum.slice(0, 4)}</span>
@@ -154,7 +154,7 @@ export function Abreissblock({
           <span className="size-6 bg-koralle sternform" />
           <span className="size-6 bg-koralle sternform" />
         </div>
-        <div data-taglicht className="relative h-150 sm:h-168">
+        <div data-taglicht className="takvim-papier relative h-150 sm:h-168">
           {/* Die Kanten der Blätter darunter */}
           <div aria-hidden className="absolute inset-x-2 top-0 -bottom-4 bg-weiss/50" />
           <div aria-hidden className="absolute inset-x-1 top-0 -bottom-2 bg-weiss/75" />

@@ -22,7 +22,7 @@ export async function Bankverbindung({ ansicht, zweckTitel }: { ansicht: Spenden
       />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8 lg:gap-16">
         <div className="@container flex flex-col gap-5">
-          <h2 id="spenden-bank" className="text-24 leading-tight font-bold md:text-30">
+          <h2 id="spenden-bank" className="scroll-mt-12 text-24 leading-tight font-bold md:text-30">
             {t('bank.titel')}
           </h2>
           <dl>

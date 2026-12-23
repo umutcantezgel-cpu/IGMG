@@ -64,6 +64,10 @@ for (const [art, ansicht, liste] of [
     timezoneId: 'Europe/Berlin',
     reducedMotion: 'reduce',
   });
+  // Immer Viertel nach drei: So stehen alle Sprachen und Seiten im selben Licht, gleich wann aufgenommen wird
+  const uhr = new Date();
+  uhr.setHours(15, 15, 0, 0);
+  await k.clock.install({ time: uhr });
   await k.addInitScript(() => {
     localStorage.setItem('igmg-konzepthinweis-gesehen', '1');
     localStorage.setItem('igmg-nacht', 'aus');

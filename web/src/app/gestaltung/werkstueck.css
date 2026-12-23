@@ -7,31 +7,44 @@
   timeline-scope: --werk-0, --werk-1, --werk-2, --werk-3, --werk-4, --werk-5, --werk-6, --werk-7;
 }
 .werkgang-liste > li {
-  min-block-size: var(--schritt-hoehe);
   view-timeline: var(--zeit) block;
+  &:not(:last-child) {
+    min-block-size: calc(var(--schritt-hoehe) * 0.88);
+  }
 }
-.werkstueck {
+.werkbank {
+  --einzeln: 0.68;
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
   margin: 0 -1rem;
   padding: 0.75rem 1rem;
   background: var(--color-papier);
+  /* Der Text taucht weich unter den Rahmen */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: 1.25rem;
+    background: linear-gradient(var(--color-papier), transparent);
+  }
 }
-.werkstueck-rahmen {
+.werkbank-rahmen {
   position: relative;
   block-size: 40svh;
   padding: var(--rahmen, 0.75rem);
   border-radius: var(--radius-sm);
 }
-.werkstueck-fenster {
+.werkbank-fenster {
   position: relative;
   block-size: 100%;
   overflow: clip;
   container-type: size;
+  contain: strict;
   isolation: isolate;
 }
-.werkstueck-legende {
+.werkbank-legende {
   display: none;
 }
 @media (width >= 48rem) {
@@ -41,21 +54,28 @@
     grid-template-rows: auto 1fr;
     column-gap: clamp(2.5rem, 6vw, 6rem);
   }
-  .werkstueck {
+  .werkbank {
     --werk-hoehe: min(72svh, 46rem);
+    --einzeln: 1;
     grid-area: 1 / 1 / 3 / 2;
     align-self: start;
     inset-block-start: calc(50svh - var(--werk-hoehe) / 2 - 1rem);
     margin: 0;
     padding: 0;
     background: none;
+    &::after {
+      content: none;
+    }
   }
-  .werkstueck-rahmen {
+  .werkgang-liste > li:not(:last-child) {
+    min-block-size: var(--schritt-hoehe);
+  }
+  .werkbank-rahmen {
     --rahmen: 1.25rem;
     block-size: var(--werk-hoehe);
     max-block-size: 42rem;
   }
-  .werkstueck-legende {
+  .werkbank-legende {
     display: block;
     padding-block-start: 0.75rem;
     font-size: var(--text-16);
@@ -71,25 +91,26 @@
 }
 
 /* AT: Holztür. Nussholz, Ahorn, Kirsche, Perlmutt, Gold */
-.werkstueck-at {
-  --nuss: color-mix(in oklab, var(--color-gold-tief) 78%, black);
-  --nuss-kante: var(--color-gold-tief);
-  --ahorn: color-mix(in oklab, var(--color-gold) 58%, var(--color-gold-tief));
-  --ahorn-kante: color-mix(in oklab, var(--color-gold) 82%, var(--color-gold-tief));
+.werkbank-at {
+  --braun: color-mix(in oklab, var(--color-gold-tief) 72%, var(--color-koralle));
+  --nuss: color-mix(in oklab, var(--braun) 72%, black);
+  --nuss-kante: color-mix(in oklab, var(--braun) 92%, var(--color-gold));
+  --ahorn: color-mix(in oklab, var(--color-gold) 58%, var(--braun));
+  --ahorn-kante: color-mix(in oklab, var(--color-gold) 82%, var(--braun));
   --kirsche: var(--color-koralle);
   --kirsche-kante: color-mix(in oklab, var(--color-koralle) 78%, var(--color-gold));
   --perlglanz: var(--color-weiss);
   --blattgold: var(--color-gold);
-  .werkstueck-rahmen {
+  .werkbank-rahmen {
     background: linear-gradient(135deg, var(--ahorn), var(--nuss-kante) 45%, var(--nuss));
     box-shadow:
       inset 0 0 0 2px var(--nuss),
       inset 0 0 0 0.3125rem var(--blattgold),
       inset 0 0 0 0.4375rem var(--nuss);
   }
-  .werkstueck-fenster {
-    background: color-mix(in oklab, var(--color-gold-tief) 42%, black);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-gold-tief) 30%, black);
+  .werkbank-fenster {
+    background: color-mix(in oklab, var(--braun) 36%, black);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--braun) 26%, black);
   }
 }
 .werk-riss {
@@ -133,7 +154,7 @@
   fill: var(--flaeche);
 }
 .werk-fuge {
-  fill: color-mix(in oklab, var(--color-gold-tief) 42%, black);
+  fill: color-mix(in oklab, var(--braun) 36%, black);
 }
 .werk-kern {
   fill: var(--kirsche);
@@ -158,14 +179,15 @@
 }
 
 /* GT: Webstuhl. Zwei runde Bäume, dazwischen die Kettfäden */
-.werkstueck-gt {
+.werkbank-gt {
   --baum: color-mix(in oklab, var(--color-gold) 55%, var(--color-gold-tief));
   --baum-dunkel: color-mix(in oklab, var(--color-gold-tief) 80%, black);
-  .werkstueck-rahmen {
+  --kette: color-mix(in oklab, var(--color-weiss) 82%, var(--color-gold));
+  .werkbank-rahmen {
     background:
       linear-gradient(90deg, var(--baum), var(--baum-dunkel)) 0 0 / 1rem 100% no-repeat,
       linear-gradient(90deg, var(--baum), var(--baum-dunkel)) 100% 0 / 1rem 100% no-repeat;
-    padding-inline: 1.25rem;
+    padding-inline: 1rem;
     &::before,
     &::after {
       content: '';
@@ -174,7 +196,12 @@
       inset-inline: -0.375rem;
       block-size: 1.75rem;
       border-radius: var(--radius-sm);
-      background: linear-gradient(var(--baum) 10%, color-mix(in oklab, var(--color-gold), var(--color-lampe) 40%) 28%, var(--baum) 50%, var(--baum-dunkel));
+      background: linear-gradient(
+        var(--baum) 10%,
+        color-mix(in oklab, var(--color-gold), var(--color-lampe) 40%) 28%,
+        var(--baum) 50%,
+        var(--baum-dunkel)
+      );
     }
     &::before {
       inset-block-start: 0;
@@ -183,9 +210,10 @@
       inset-block-end: 0;
     }
   }
-  .werkstueck-fenster {
+  .werkbank-fenster {
     background:
-      linear-gradient(90deg, color-mix(in oklab, var(--color-weiss) 72%, var(--color-org-gt-text)) 38%, transparent 38%) 0 0 / calc(100cqw / 48) 100%,
+      linear-gradient(90deg, var(--kette) 26%, color-mix(in oklab, var(--kette), black 35%) 26% 38%, transparent 38%) 0 0 /
+        max(0.3125rem, 100cqw / 96) 100%,
       var(--color-gruen-950);
   }
 }
@@ -213,17 +241,24 @@
 .werk-schiffchen {
   position: absolute;
   inset-block-start: 50%;
-  inline-size: 6rem;
+  inline-size: min(6.5rem, 26cqw);
   translate: 0 -50%;
 }
 
 /* KT: Papierschnitt auf dunklem Grund */
-.werkstueck-kt {
-  .werkstueck-rahmen {
+.werkbank-kt {
+  .werkbank-rahmen {
     background: var(--color-org-kt);
   }
-  .werkstueck-fenster {
-    background: color-mix(in oklab, var(--color-org-kt) 55%, black);
+  .werkbank-fenster {
+    /* Mittelfalz: Hier klappt jeder Bogen auf */
+    background: linear-gradient(
+        90deg,
+        transparent calc(50% - 1px),
+        color-mix(in oklab, var(--color-weiss) 30%, transparent) 0 calc(50% + 1px),
+        transparent 0
+      )
+      color-mix(in oklab, var(--color-org-kt) 70%, black);
   }
 }
 .werk-haelfte {
@@ -236,7 +271,7 @@
   }
 }
 .werk-schnitt,
-.werk-spitze {
+.werk-spitzenschatten {
   position: absolute;
   inset-block: 0;
   inline-size: 200%;
@@ -249,18 +284,32 @@
   background-repeat: repeat-x;
   background-size: auto 100%;
 }
+.werk-spitzenschatten {
+  filter: drop-shadow(0 0.1875rem 0.125rem color-mix(in oklab, black 45%, transparent));
+}
+/* Papierspitze: ein Bogenzug je Kante, von der Mitte aus gesetzt, damit beide Hälften gleich sind */
 .werk-spitze {
-  --loch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 12l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E");
-  background: var(--color-weiss);
-  mask: var(--loch) 50% 0 / 2.5rem 2.5rem repeat-x;
+  --zug: 2.25rem;
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--color-weiss), var(--color-org-kt) 6%);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 11l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E")
+      50% 0 / var(--zug) var(--zug) repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' transform='rotate(180 20 20)' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 11l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E")
+      50% 100% / var(--zug) var(--zug) repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' transform='rotate(270 20 20)' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 11l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E")
+      0 50% / var(--zug) var(--zug) repeat-y,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' transform='rotate(90 20 20)' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 11l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E")
+      100% 50% / var(--zug) var(--zug) repeat-y;
 }
 
 /* KGT: Wanne mit Wasser, Tropfen, Kamm */
-.werkstueck-kgt {
-  .werkstueck-rahmen {
+.werkbank-kgt {
+  .werkbank-rahmen {
     background: linear-gradient(135deg, var(--color-org-kgt), color-mix(in oklab, var(--color-org-kgt) 60%, black));
   }
-  .werkstueck-fenster {
+  .werkbank-fenster {
     background: radial-gradient(circle at 30% 20%, var(--color-weiss), color-mix(in oklab, var(--color-weiss) 78%, var(--color-org-kgt)));
   }
 }
@@ -272,14 +321,55 @@
   block-size: calc(var(--r) * 2cqmax);
   margin: calc(var(--r) * -1cqmax) 0 0 calc(var(--r) * -1cqmax);
 }
+.werk-marmor {
+  position: absolute;
+  inset: 0 -1.75rem 0 0;
+  display: block;
+  overflow: clip;
+  > span {
+    position: absolute;
+    inset: 0 1.75rem 0 0;
+  }
+}
+/* Kamm: Zinken in der Farbe, dahinter die Leiste; sie deckt die Kante des Fensters */
 .werk-kamm {
   position: absolute;
-  inset-block: -1px;
-  inset-inline-start: 100%;
+  inset-block: 0;
+  inset-inline-start: calc(100% + 0.375rem);
   inline-size: 3rem;
   background:
-    linear-gradient(90deg, transparent 1.25rem, var(--color-gold) 1.25rem 1.5rem, color-mix(in oklab, var(--color-gold) 55%, var(--color-gold-tief)) 1.5rem 2.75rem, transparent 2.75rem),
-    linear-gradient(transparent 40%, var(--color-tinte) 40% 60%, transparent 60%) 0 0 / 1.5rem 0.75rem repeat-y;
+    linear-gradient(
+        90deg,
+        var(--color-gold-tief) 2px,
+        color-mix(in oklab, var(--color-gold), var(--color-lampe) 45%) 2px 25%,
+        var(--color-gold) 25% 70%,
+        var(--color-gold-tief)
+      )
+      100% 0 / 1.5rem 100% no-repeat,
+    linear-gradient(transparent 0.25rem, var(--color-gold-tief) 0.25rem 0.4375rem, transparent 0.4375rem) 0 0 / 1.5rem 0.75rem repeat-y;
+}
+
+/* Nachts stehen die Stücke im Lampenlicht: Perlmutt, Gold und Papier eine Stufe gedämpft, das Wasser dunkel */
+html[data-nacht] .werkbank-at {
+  --perlglanz: color-mix(in oklab, var(--color-lampe) 84%, var(--color-gruen-950));
+  --blattgold: color-mix(in oklab, var(--color-gold) 86%, var(--braun));
+  --ahorn: color-mix(in oklab, var(--color-gold) 40%, var(--braun));
+  --ahorn-kante: color-mix(in oklab, var(--color-gold) 62%, var(--braun));
+  --kirsche: color-mix(in oklab, var(--color-koralle) 82%, black);
+}
+html[data-nacht] .werkbank-gt {
+  --kette: color-mix(in oklab, var(--color-lampe) 62%, var(--color-gruen-950));
+  --baum: color-mix(in oklab, var(--color-gold) 38%, var(--color-gold-tief));
+}
+html[data-nacht] .werk-spitze {
+  background: color-mix(in oklab, var(--color-weiss) 86%, var(--color-org-kt));
+}
+html[data-nacht] .werkbank-kgt .werkbank-fenster {
+  background: radial-gradient(
+    circle at 30% 20%,
+    color-mix(in oklab, var(--color-org-kgt) 42%, var(--color-gruen-950)),
+    color-mix(in oklab, var(--color-org-kgt) 22%, black)
+  );
 }
 
 @media (prefers-reduced-motion: no-preference) {

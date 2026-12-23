@@ -8,7 +8,8 @@ import { Pfeil, TITEL, TITEL_LINK, TrefferGruppe, ZEILE } from './TrefferGruppe'
 /** Reihenfolge der Bereiche in der Trefferliste (wie die Auswahl in der Suche). */
 const BEREICHE: SuchArt[] = ['nachricht', 'veranstaltung', 'wissen'];
 
-const ZIEL = {
+/** Ziel eines Treffers; die Seite vergleicht damit auch, ob er schon als Platte oben steht */
+export const TREFFER_ZIEL = {
   nachricht: (slug: string) => ({ pathname: '/nachrichten/[slug]' as const, params: { slug } }),
   veranstaltung: (slug: string) => ({ pathname: '/veranstaltungen/[slug]' as const, params: { slug } }),
   wissen: (slug: string) => ({ pathname: '/islamisches-wissen/[thema]' as const, params: { thema: slug } }),
@@ -89,7 +90,7 @@ export async function Trefferliste({ treffer }: { treffer: SuchTreffer[] }) {
               <article className={ZEILE}>
                 <div className="flex min-w-0 flex-col items-start gap-3">
                   <h4 className={TITEL}>
-                    <Link href={ZIEL[z.art](z.slug)} className={TITEL_LINK}>
+                    <Link href={TREFFER_ZIEL[z.art](z.slug)} className={TITEL_LINK}>
                       {z.titel}
                     </Link>
                   </h4>

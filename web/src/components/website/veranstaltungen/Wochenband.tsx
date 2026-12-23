@@ -230,6 +230,7 @@ export async function Wochenband({
                           return (
                             <li
                               key={schluessel}
+                              data-morph-karte={`v-${x.termin.slug}`}
                               className="woche-termin"
                               style={
                                 {
@@ -261,7 +262,11 @@ export async function Wochenband({
                                     </time>
                                   )}
                                 </span>
-                                <span lang={titel.lang} className="woche-titel decoration-2 underline-offset-4 group-hover/feld:underline">
+                                <span
+                                  lang={titel.lang}
+                                  data-morph="titel"
+                                  className="woche-titel decoration-2 underline-offset-4 group-hover/feld:underline"
+                                >
                                   {mitStrich(titel.text)}
                                 </span>
                                 {x.termin.ganztaegig ? null : (

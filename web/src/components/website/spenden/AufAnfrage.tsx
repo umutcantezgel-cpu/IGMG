@@ -28,7 +28,7 @@ function Briefbild() {
 }
 
 /**
- * Ohne gültige IBAN: Die Gemeinde nennt die Bankverbindung gern, der Weg dorthin ist ein Brief (Kontaktseite) – keine
+ * Ohne gültige IBAN: Die Gemeinde nennt die Bankverbindung gern, der Weg dorthin ist der Brief auf der Kontaktseite – keine
  * Bankdaten, kein QR-Code, keine Platzhalter „[…]“.
  */
 export async function AufAnfrage() {
@@ -45,7 +45,7 @@ export async function AufAnfrage() {
         </h2>
         <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('platzhalter.text')}</p>
         <Link
-          href="/kontakt"
+          href={{ pathname: '/kontakt', hash: 'nachricht' }}
           className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-700 hover:text-weiss"
         >
           {t('platzhalter.kontaktLink')}

@@ -14,14 +14,14 @@ import { Zwecke } from './Zwecke';
 /** Erklärung aus „Islamisches Wissen“; fehlt das Thema, entfällt auch die Fliese daneben. */
 const THEMA = 'zakat-fitra-qurban';
 
-/** Kopf mit dem Spendenstein, dann mit Bankverbindung IBAN, Zwecke und Schritte, sonst der Weg zur Gemeinde; darunter Hasene. */
+/** Kopf mit dem Spendenstein und den drei Wegen, dann mit Bankverbindung IBAN, Zwecke und Schritte, sonst der Weg zur Gemeinde; darunter Hasene. */
 export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | null }) {
   const sprache = (await getLocale()) as Locale;
   const [t, thema] = await Promise.all([getTranslations('spenden'), ladeWissensThema(THEMA)]);
   const zweckTitel = (z: SpendenZweckAnsicht) => (z.titel ? text(z.titel, sprache) : t('allgemeinTitel'));
   return (
     <>
-      <SpendenKopf mitBank={Boolean(ansicht)} />
+      <SpendenKopf mitBank={Boolean(ansicht)} mitZakat={Boolean(thema)} />
       {ansicht ? <Bankverbindung ansicht={ansicht} zweckTitel={zweckTitel(ansicht.zwecke[0])} /> : <AufAnfrage />}
       {ansicht ? (
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
@@ -54,7 +54,7 @@ export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | nul
       ) : null}
       <HaseneKasten />
       {thema ? (
-        <div className="overflow-x-clip">
+        <div id="spenden-zakat" className="overflow-x-clip">
           <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
             <WissenErklaerung slug={THEMA} />
             {/* Die Fliese läuft bis an die Fensterkante */}
