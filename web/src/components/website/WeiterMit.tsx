@@ -44,7 +44,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
       className={cn('group relative isolate overflow-clip border-t-8 border-papier text-weiss print:hidden', glasur.flaeche)}
     >
       <div className="mx-auto grid max-w-(--container-inhalt) md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="flex flex-col justify-center gap-3 px-4 py-14 md:px-8 md:py-20">
+        <div className="flex flex-col justify-center gap-2 px-4 pt-8 pb-12 max-md:order-2 md:gap-3 md:px-8 md:py-20">
           <p className="text-20 font-bold">{t('titel')}</p>
           <p className="font-display text-display-1 font-bold tracking-titel text-balance">
             <NextLink href={ziel.href} className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss">
@@ -59,8 +59,9 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
             />
           </p>
         </div>
-        <div aria-hidden className="relative max-md:h-40 max-md:overflow-clip">
-          <div className="absolute inset-0 gleitet-herein md:-right-[50vw]">
+        {/* Telefon: die Fliese zuerst und als großer Ausschnitt, der Titel darunter auf der Glasur */}
+        <div aria-hidden className="relative max-md:h-60 max-md:overflow-clip">
+          <div className="absolute inset-0 gleitet-herein max-md:-inset-x-1/4 max-md:-inset-y-1/5 md:-right-[50vw]">
             <Fliese
               kennung={ziel.schluessel}
               ton={glasur.ton}

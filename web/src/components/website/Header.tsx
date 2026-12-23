@@ -110,7 +110,7 @@ export async function Header({
       className={cn('group/kopf relative z-(--ebene-kopf) border-b border-licht-text/20 text-licht-text', stil === 'licht' && 'bg-licht-1')}
       style={{ viewTransitionName: 'kopf' }}
     >
-      <div className="mx-auto flex h-18 max-w-(--container-inhalt) items-center gap-3 px-4 sm:gap-4 md:px-8 menu:h-20">
+      <div className="mx-auto flex h-16 max-w-(--container-inhalt) items-center gap-3 px-4 sm:gap-4 md:h-18 md:px-8 menu:h-20">
         <Link
           href="/"
           prefetch={vorabladen ? undefined : false}

@@ -120,8 +120,8 @@ export function Seitenkopf({
       <div
         className={
           mitBild
-            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-8 pb-24 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
-            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-8 pb-24 md:px-8 md:pt-14 md:pb-20'
+            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-4 pb-24 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
+            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-4 pb-24 md:px-8 md:pt-14 md:pb-20'
         }
       >
         {vorn}

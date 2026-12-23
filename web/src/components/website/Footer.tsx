@@ -87,7 +87,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         className="inset-y-auto top-0 -z-10 h-32"
       />
       <Himmel id="fuss" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="inset-y-auto bottom-0 -z-10 h-[max(16rem,26vw)]" />
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-12 px-4 pt-4 pb-10 md:grid-cols-2 md:px-8 md:pb-14 menu:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,4fr)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-9 px-4 pt-2 pb-8 md:grid-cols-2 md:gap-y-12 md:px-8 md:pt-4 md:pb-14 menu:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,4fr)]">
         <div className="flex flex-col gap-3 md:max-menu:col-span-2">
           {ueberschrift(t('kontakt'))}
           <address className="flex flex-col items-start gap-1 not-italic">
@@ -126,14 +126,14 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         </div>
         <div className="flex flex-col gap-3">
           {ueberschrift(t('oeffnungszeiten'))}
-          <dl className="flex flex-col gap-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-1">
             {kontakt.oeffnungszeiten.map((z) => (
               <div key={z.zeiten + z.tage.de} className="flex flex-col">
                 <dt className="text-18 text-licht-text-2">{text(z.tage, sprache)}</dt>
-                <dd className="zeit text-24 leading-tight">{oeffnungszeitText(z, sprache)}</dd>
+                <dd className="zeit text-20 leading-tight md:text-24">{oeffnungszeitText(z, sprache)}</dd>
               </div>
             ))}
-            <div className="flex items-center gap-2 text-18">
+            <div className="col-span-full flex items-center gap-2 text-18">
               <dt className="text-licht-text-2">{t('jetzt')}</dt>
               <dd className="font-bold">
                 <JetztGeoeffnet
@@ -161,7 +161,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         </nav>
       </div>
       <div className="border-t-2 border-licht-text/25">
-        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-6 px-4 py-6 md:px-8 menu:grid-cols-[minmax(0,9fr)_minmax(0,4fr)]">
+        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-4 px-4 py-5 md:gap-y-6 md:px-8 md:py-6 menu:grid-cols-[minmax(0,9fr)_minmax(0,4fr)]">
           <FussNetzwerk ueberschrift={ueberschrift} linkKlasse={TEXTLINK} vorabladen={vorabladen} />
           <div className="flex flex-col gap-1">
             {ueberschrift(t('moscheeWebseite'))}

@@ -217,38 +217,48 @@ export function LeisteLive({
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      {/* Telefon: eine Zeile mit dem nächsten Gebet; Antippen öffnet alle sechs Zeiten */}
+      {/* Telefon: eine Zeile – links das nächste Gebet, rechts die Restzeit –, an ihrer Unterkante wandert die Lichtmarke
+          durch den Tag. Antippen öffnet alle sechs Zeiten, Ort, Datum und Herkunft der Zeiten. */}
       <div className="flex flex-col md:hidden">
         <button
           type="button"
           aria-expanded={aufgeklappt}
           aria-controls="leiste-alle"
           onClick={() => setAufgeklappt((a) => !a)}
-          className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left -outline-offset-4"
+          className="relative flex min-h-13 w-full cursor-pointer items-center gap-3 px-4 text-left -outline-offset-4"
         >
           <span aria-hidden className="text-licht-glanz">
-            <Achtstern className="size-7" />
+            <Achtstern className="size-6" />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-16 leading-tight text-licht-text-2">
-              {beginntText ? <strong className="text-licht-text">{beginntText}</strong> : texte.naechstes}
-              {texte.hinweis && !beginntText ? ` · ${texte.hinweis}` : ''}
+          <span
+            key={gebet ?? 'ohne'}
+            style={DAUER_WECHSEL}
+            className={klassen('flex min-w-0 flex-1 items-baseline justify-between gap-x-3', gewechselt && 'blendet-ein')}
+          >
+            <span className="sr-only">
+              {texte.naechstes}
+              {texte.hinweis ? ` · ${texte.hinweis}` : ''}:{' '}
             </span>
-            <span
-              key={gebet ?? 'ohne'}
-              style={DAUER_WECHSEL}
-              className={klassen('flex flex-wrap items-baseline gap-x-2 leading-tight', gewechselt && 'blendet-ein')}
-            >
-              <span className="font-display text-20 font-semibold tabular-nums">
-                {naechstesName} · {naechstesZeit || '–'}
-              </span>
-              <span className="text-16 text-licht-text-2 tabular-nums">{restZeile}</span>
+            <span className="font-display text-20 font-semibold whitespace-nowrap tabular-nums">
+              {beginntText || `${naechstesName} · ${(naechstes?.morgen ? morgen : heute)?.[naechstes?.gebet ?? 'imsak'] ?? '–'}`}
+            </span>
+            <span className={klassen('text-16 whitespace-nowrap text-licht-text-2 tabular-nums', beginntText && 'sr-only')}>
+              <span className="sr-only">{restZeile}</span>
+              <span aria-hidden>{restText}</span>
             </span>
           </span>
           <span className="sr-only">{aufgeklappt ? texte.ausblenden : texte.anzeigen}</span>
           {aufgeklappt ? <ChevronUp aria-hidden className="size-6 shrink-0" /> : <ChevronDown aria-hidden className="size-6 shrink-0" />}
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-licht-linie/30">
+            {marke === null ? null : (
+              <>
+                <span className="absolute inset-y-0 left-0 bg-licht-glanz" style={{ width: `${marke * 100}%` }} />
+                <Achtstern className="absolute top-1/2 z-10 size-3.5 -translate-1/2 text-licht-glanz" style={{ left: `${marke * 100}%` }} />
+              </>
+            )}
+          </span>
         </button>
-        <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3 px-4 pb-4">
+        <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3 px-4 pt-3 pb-4">
           <p className="flex items-center gap-1.5 text-16 text-licht-text-2">
             <MapPin aria-hidden className="size-4 shrink-0" />
             <span className="min-w-0 truncate">
@@ -256,6 +266,7 @@ export function LeisteLive({
               {jetzt ? ` · ${datumText} · ${uhrText}` : ''}
             </span>
           </p>
+          {hinweis}
           <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2">
             {GEBETE.map((g) => spalte(g, true))}
           </ul>

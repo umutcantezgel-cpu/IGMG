@@ -18,7 +18,7 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
   const letzte = pfad.length - 1;
   return (
     <nav aria-label={t('label')} className="border-t border-licht-linie/30 bg-licht-1 text-licht-text">
-      <ol className="mx-auto flex max-w-(--container-inhalt) flex-nowrap items-center gap-x-0.5 px-2 py-1 text-16 leading-snug md:flex-wrap md:px-6">
+      <ol className="mx-auto flex max-w-(--container-inhalt) flex-nowrap items-center gap-x-0.5 px-2 text-16 leading-snug md:flex-wrap md:px-6 md:py-1">
         <li className="flex min-w-0 shrink-0 items-center">
           <Link
             href="/"
