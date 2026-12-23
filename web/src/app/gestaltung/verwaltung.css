@@ -9,3 +9,112 @@
     animation: stein-setzt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--i) * 18ms) backwards;
   }
 }
+
+/* Planer: Kalenderblatt am Block (Takvim) – oben die gestanzte Leiste, an der das Blatt hängt */
+.kalenderblatt {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 0.875rem;
+    background: radial-gradient(circle at 50% 50%, var(--color-papier) 0.1875rem, transparent 0.21875rem) center / 1.75rem 100% repeat-x
+      var(--color-gruen-950);
+  }
+}
+/* Eine Stufe rastet in ihrem Blatt ein (nutzt `stein-setzt` aus formular.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .plan-rastet {
+    animation: stein-setzt var(--dauer-geste) var(--ease-eintritt) backwards;
+  }
+}
+/* Startklar: Die erledigten Steine setzen sich beim Öffnen von der Mitte nach außen */
+@media (prefers-reduced-motion: no-preference) {
+  .startklar-stein {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: einblenden var(--dauer-wechsel) var(--ease-eintritt) calc(var(--i) * 9ms) backwards;
+  }
+}
+
+/* Formularabschnitt der Editoren (ADR 0055): links steht, worum es geht, rechts wird geschrieben – eine Linie statt eines
+   weißen Kastens je Abschnitt. Die Überschrift bleibt beim Scrollen stehen, solange ihre Felder zu sehen sind. */
+.formabschnitt {
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  min-inline-size: 0;
+  align-content: start;
+  border-block-start: 2px solid var(--color-tinte);
+  padding-block: 1.25rem 1.5rem;
+  & > legend {
+    float: left; /* sonst wäre die Legende keine Rasterzelle */
+    inline-size: 100%;
+    font-family: var(--font-display);
+    font-size: var(--text-24);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  & > * {
+    min-inline-size: 0;
+  }
+}
+@media (min-width: 72rem) {
+  .formabschnitt {
+    grid-template: auto 1fr / minmax(0, 14rem) minmax(0, 1fr);
+    & > :is(legend, header) {
+      grid-area: 1 / 1;
+      position: sticky;
+      inset-block-start: 1.5rem;
+      align-self: start;
+    }
+    & > p {
+      grid-area: 2 / 1;
+    }
+    & > div {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+}
+/* Schreibblatt: das weiße Blatt für Titel, Kurztext und Text; der Titel steht so groß da wie später auf der Website */
+.schreibblatt {
+  background: var(--color-weiss);
+  box-shadow: var(--shadow-s2);
+  padding: clamp(1.25rem, 3vw, 3rem);
+  & > legend {
+    float: left;
+    inline-size: 100%;
+    margin-block-end: 1.5rem;
+    font-size: var(--text-18);
+    font-weight: 700;
+    color: var(--color-tinte-2);
+  }
+}
+/* Mediathek als Wand: gleich hohe Reihen, jedes Bild in seinem eigenen Seitenverhältnis (`--v`), nichts abgeschnitten */
+.medienwand {
+  --reihe: clamp(9rem, 20vw, 15rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  & > li {
+    flex: var(--v) 1 calc(var(--v) * var(--reihe));
+    max-inline-size: calc(var(--v) * var(--reihe) * 1.6);
+    & > :first-child {
+      aspect-ratio: var(--v);
+    }
+  }
+}
+
+/* Dialog: öffnet sich von der Mitte aus wie zwei Türflügel (`dialog-oeffnet`), Schließen blendet nur aus */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-tuer[data-state='open'] {
+    animation: dialog-oeffnet var(--dauer-geste) var(--ease-eintritt) backwards;
+  }
+  @keyframes dialog-oeffnet {
+    from {
+      clip-path: inset(0 50%);
+    }
+    to {
+      clip-path: inset(0 -4px);
+    }
+  }
+}

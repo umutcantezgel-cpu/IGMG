@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Eye, Pencil, Plus, Settings } from 'l
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { KARTE } from '@/components/verwaltung/anzeige/stil';
+import { Bildschirm } from '@/components/verwaltung/anzeige/Bildschirm';
 import { folienName, FolienStand, zeitplanText } from '@/components/verwaltung/anzeige/Teile';
 import { verlangeAnzeigeZugang } from '@/components/verwaltung/anzeige/zugang';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -114,16 +114,16 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
       {suche.geloescht ? <Meldung art="erfolg">{t('geloescht')}</Meldung> : null}
       {bearbeiten ? null : <p className="max-w-einleitung text-16 text-tinte-2">{t('nurLesen')}</p>}
 
-      <section aria-labelledby="anzeige-jetzt" className={KARTE}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="anzeige-jetzt" className="font-display text-24 font-semibold">
-              {t('jetzt.titel')}
-            </h2>
-            <p className="text-20 font-bold" role="status">
-              {stand}
-            </p>
-          </div>
+      <section aria-labelledby="anzeige-jetzt" className="grid items-center gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Bildschirm titel={t('jetzt.titel')} />
+        <div className="flex flex-col items-start gap-4">
+          <h2 id="anzeige-jetzt" className="text-24 font-bold md:text-36">
+            {t('jetzt.titel')}
+          </h2>
+          <p className="text-20 font-bold" role="status">
+            {stand}
+          </p>
+          <p className="max-w-text text-16 text-tinte-2">{t('jetzt.hinweis')}</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
               <NextLink href="/gebetszeiten/anzeige" target="_blank" rel="noopener">
@@ -141,7 +141,6 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
             ) : null}
           </div>
         </div>
-        <p className="max-w-einleitung text-16 text-tinte-2">{t('jetzt.hinweis')}</p>
       </section>
 
       {liste.length === 0 ? (
@@ -180,7 +179,12 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
             <tbody>
               {liste.map((f, i) => (
                 <tr key={f.id} className="border-t border-linie align-middle">
-                  <td className="px-4 py-3 font-bold tabular-nums">{i + 1}</td>
+                  <td className="px-4 py-3">
+                    {/* Die Folie als kleiner Bildschirm mit ihrem Platz in der Reihe */}
+                    <span className="grid h-12 w-20 place-items-center rounded-sm border-4 border-tinte bg-tuerkis zeit text-24 leading-none text-weiss">
+                      {i + 1}
+                    </span>
+                  </td>
                   <th scope="row" className="px-4 py-3 text-left">
                     <span className="flex flex-col">
                       <span className="font-bold">{name(f)}</span>

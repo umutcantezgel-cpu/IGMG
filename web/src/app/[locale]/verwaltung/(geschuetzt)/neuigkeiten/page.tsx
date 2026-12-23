@@ -1,8 +1,11 @@
 import { Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
+import { BeitragsTitel } from '@/components/verwaltung/schaufenster/BeitragsTitel';
+import { NachrichtFenster } from '@/components/verwaltung/schaufenster/Schaufenster';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
@@ -99,6 +102,10 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
     );
   };
 
+  const beispiel = <span className={cn(pille, 'bg-warnung-toenung font-text tracking-normal text-warnung')}>{t('status.beispiel')}</span>;
+  // Die Liste steht nach Datum, neueste zuerst: Der erste veröffentlichte Beitrag steht auf der Website vorn
+  const vorn = papierkorb ? undefined : liste.find((z) => z.status === 'veroeffentlicht');
+
   // Telefon: je Nachricht eine Karte statt der breiten Tabelle (Muster der Veranstaltungsliste, H-B06)
   const mobil = (
     <ul className="flex flex-col gap-3">
@@ -106,12 +113,10 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
         <ListenKarte
           key={z.id}
           titel={
-            <>
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span>{z.titel}</span>
-                {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
-              </span>
-            </>
+            <BeitragsTitel klein kennung={z.slug} blass={papierkorb || z.status !== 'veroeffentlicht'}>
+              <span>{z.titel}</span>
+              {z.istBeispiel ? beispiel : null}
+            </BeitragsTitel>
           }
           angaben={[
             {
@@ -146,26 +151,8 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={darfAnlegen && !leer ? anlegen : null} />
-      <nav aria-label={t('ansichten')}>
-        <ul className="flex gap-2">
-          {ansichten.map((v) => (
-            <li key={v.schluessel}>
-              <NextLink
-                href={v.href}
-                aria-current={v.aktiv ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline',
-                  v.aktiv
-                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                    : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
-                )}
-              >
-                {v.label}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {vorn ? <NachrichtFenster titel={vorn.titel} slug={vorn.slug} datum={vorn.datum} /> : null}
+      <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {papierkorb ? <Meldung art="info">{t('papierkorbHinweis')}</Meldung> : null}
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
@@ -184,11 +171,11 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
             <tbody>
               {liste.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 font-bold">
-                    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <th scope="row" className="py-2 pr-4 pl-2">
+                    <BeitragsTitel kennung={z.slug} blass={papierkorb || z.status !== 'veroeffentlicht'}>
                       <span>{z.titel}</span>
-                      {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
-                    </span>
+                      {z.istBeispiel ? beispiel : null}
+                    </BeitragsTitel>
                   </th>
                   <td className="px-4 py-3">{datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.datum, 'de')}</td>
                   <td className="px-4 py-3">

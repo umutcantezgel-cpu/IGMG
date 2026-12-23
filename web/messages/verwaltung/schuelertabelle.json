@@ -52,6 +52,16 @@
       "ohne": "Ohne Klasse",
       "aria": "{name}: {anzahl}"
     },
+    "blick": {
+      "von": "{anzahl} von {gesamt}",
+      "formular": "Formular zurück",
+      "sepa": "SEPA-Mandat",
+      "fehlt": {
+        "formular": "{anzahl, plural, one {# fehlt noch – anzeigen} other {# fehlen noch – anzeigen}}",
+        "sepa": "{anzahl, plural, one {# ohne Mandat – anzeigen} other {# ohne Mandat – anzeigen}}"
+      },
+      "vollstaendig": "Vollständig."
+    },
     "klasse": {
       "kindergarten": "Kindergarten (Anasınıfı)",
       "vorbereitung": "Vorbereitung (Hazırlık)",

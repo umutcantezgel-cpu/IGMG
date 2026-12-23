@@ -6,7 +6,8 @@
       "startklar": "Startklar",
       "nochNicht": "Noch nicht startklar",
       "fehlerText": "{anzahl, plural, one {Ein Punkt hat einen Fehler. Er muss vor dem Livegang behoben werden.} other {# Punkte haben einen Fehler. Sie müssen vor dem Livegang behoben werden.}}",
-      "startklarText": "Es gibt keinen Fehler mehr. {anzahl, plural, =0 {Es bleibt nichts offen.} one {Ein Punkt bleibt offen: eine Warnung oder eine Prüfung von Hand.} other {# Punkte bleiben offen: Warnungen oder Prüfungen von Hand.}}"
+      "startklarText": "Es gibt keinen Fehler mehr. {anzahl, plural, =0 {Es bleibt nichts offen.} one {Ein Punkt bleibt offen: eine Warnung oder eine Prüfung von Hand.} other {# Punkte bleiben offen: Warnungen oder Prüfungen von Hand.}}",
+      "von": "von {gesamt} Punkten erledigt"
     },
     "status": {
       "fehler": "Fehler",

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
 import { FristenFormular } from '@/components/verwaltung/einstellungen/FristenFormular';
 import { SpendenFormular } from '@/components/verwaltung/einstellungen/SpendenFormular';
 import { EINGANG_ARTEN } from '@/lib/eingaenge/arten';
@@ -25,30 +26,38 @@ export default async function Einstellungen() {
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} />
-      <section aria-labelledby="einstellungen-fristen" className="flex max-w-einleitung flex-col gap-4 p-5 flaeche md:p-6">
-        <h2 id="einstellungen-fristen" className="text-24">
-          {t('fristenTitel')}
-        </h2>
-        <p className="text-tinte-2">{t('fristenText')}</p>
-        <p className="text-16" role="status">
-          {t('faellig', { anzahl: faellig })} {t('lauf')}
-        </p>
+      <Registerabschnitt
+        id="einstellungen-fristen"
+        titel={t('fristenTitel')}
+        einleitung={
+          <>
+            <p className="text-16 text-tinte-2">{t('fristenText')}</p>
+            <p className="text-16" role="status">
+              {t('faellig', { anzahl: faellig })} {t('lauf')}
+            </p>
+          </>
+        }
+      >
         <FristenFormular
           arten={EINGANG_ARTEN.map((art) => ({ art, label: te(`art.${art}`) }))}
           startwerte={fristen}
           texte={{ tage: t('tage'), speichern: t('speichern'), gespeichert: t('gespeichert'), fehler: t('fehler') }}
         />
-      </section>
-      <section aria-labelledby="einstellungen-spenden" className="flex max-w-einleitung flex-col gap-4 p-5 flaeche md:p-6">
-        <h2 id="einstellungen-spenden" className="text-24">
-          {ts('titel')}
-        </h2>
-        <p className="text-tinte-2">{ts('text')}</p>
-        <p className="text-16 font-bold" role="status">
-          {spendenAnsicht(spenden, '-') ? ts('stand.gueltig') : ts('stand.leer')}
-        </p>
+      </Registerabschnitt>
+      <Registerabschnitt
+        id="einstellungen-spenden"
+        titel={ts('titel')}
+        einleitung={
+          <>
+            <p className="text-16 text-tinte-2">{ts('text')}</p>
+            <p className="text-16 font-bold" role="status">
+              {spendenAnsicht(spenden, '-') ? ts('stand.gueltig') : ts('stand.leer')}
+            </p>
+          </>
+        }
+      >
         <SpendenFormular startwerte={spendenFormularWerte(spenden)} />
-      </section>
+      </Registerabschnitt>
     </>
   );
 }

@@ -21,7 +21,7 @@ import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { entferneImport } from '@/server/actions/gebetszeiten';
 import { ladeAbdeckung, ladeAbgleichStand, ladeGebetszeitenEinstellung, ladeImporte } from '@/server/queries/verwaltung/gebetszeiten';
 
-const karte = 'flex min-w-0 flex-col gap-4 flaeche p-5 md:p-6';
+const karte = 'flex min-w-0 flex-col gap-4 border-t-2 border-tinte pt-5';
 const datum = (d: string) => d.split('-').reverse().join('.');
 const QUELLE_STAND = { igmg: 'stand.quelleIgmg', import: 'stand.quelleImport', berechnung: 'stand.quelleBerechnung' } as const;
 

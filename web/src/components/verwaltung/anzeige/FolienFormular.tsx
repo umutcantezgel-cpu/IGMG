@@ -21,9 +21,9 @@ const SYMBOL: Record<FolienArt, LucideIcon> = { text: Type, bild: BildSymbol, ve
 
 function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
-      <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
-      <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
+    <fieldset className="formabschnitt">
+      <legend>{titel}</legend>
+      <div className="grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
   );
 }
@@ -205,7 +205,7 @@ export function FolienFormular({
           titel={t('formular.abschnittUebersetzung')}
           stand={t('formular.uebersetzungStand')}
           kopfKlasse="font-display text-24 font-semibold"
-          className="p-5 flaeche md:p-6"
+          className="border-t-2 border-tinte py-5"
           open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || undefined}
         >
           <div className="mt-4 grid gap-6 lg:grid-cols-2">

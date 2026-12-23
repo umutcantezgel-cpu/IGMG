@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
+import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import type { AuditAktion } from '@/lib/audit';
 import { AuditFilter, type Auswahl } from '@/components/verwaltung/audit/AuditFilter';
@@ -93,10 +95,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} einleitung={t('einleitung')} />
-      <section aria-labelledby="audit-filter-titel" className="flex flex-col gap-4 p-4 flaeche md:p-6">
-        <h2 id="audit-filter-titel" className="text-20 font-bold">
-          {t('filterTitel')}
-        </h2>
+      <Registerabschnitt id="audit-filter-titel" titel={t('filterTitel')}>
         {mitFehler ? <Meldung art="fehler">{t('fehler.zusammenfassung')}</Meldung> : null}
         <AuditFilter
           werte={suche.werte}
@@ -115,16 +114,16 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
             zuruecksetzen: t('filter.zuruecksetzen'),
           }}
         />
-      </section>
+      </Registerabschnitt>
       <section aria-labelledby="audit-liste-titel" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="audit-liste-titel" className="text-20 font-bold">
+          <h2 id="audit-liste-titel" className="text-24 font-bold">
             {t('listeTitel')}
           </h2>
-          <p className="text-tinte-2 tabular-nums">{t('anzahl', { anzahl: ergebnis.gesamt })}</p>
+          <p className="text-18 font-bold tabular-nums">{t('anzahl', { anzahl: ergebnis.gesamt })}</p>
         </div>
         {zeilen.length === 0 ? (
-          <p className="p-6 text-tinte-2 flaeche">{filterAktiv ? t('leerMitFilter') : t('leer')}</p>
+          <ListenLeer text={filterAktiv ? t('leerMitFilter') : t('leer')} />
         ) : (
           <AuditTabelle
             zeilen={zeilen}

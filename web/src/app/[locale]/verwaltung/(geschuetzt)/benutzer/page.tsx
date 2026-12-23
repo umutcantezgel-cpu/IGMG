@@ -2,11 +2,14 @@ import { Pencil, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { Button } from '@/components/ui/button';
+import { Schluesselbrett } from '@/components/verwaltung/benutzer/Schluesselbrett';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { cn } from '@/lib/utils';
 import type { RollenZuweisung } from '@/lib/rechte/matrix';
 import { einladungWiderrufen } from '@/server/actions/benutzer';
 import { ladeBenutzerListe, ladeOffeneEinladungen } from '@/server/queries/verwaltung/benutzer';
@@ -46,8 +49,9 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
         }
       />
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}` as never)}</Meldung> : null}
+      {konten.length ? <Schluesselbrett konten={konten} /> : null}
       <section aria-labelledby="benutzer-konten" className="flex flex-col gap-3">
-        <h2 id="benutzer-konten" className="text-24">
+        <h2 id="benutzer-konten" className="text-24 font-bold md:text-36">
           {t('listeTitel')}
         </h2>
         <p className="text-16 text-tinte-2" role="status">
@@ -61,7 +65,7 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
               <thead className="tabellenkopf">
                 <tr>
                   {(['name', 'email', 'rollen', 'zweiFaktor', 'status', 'letzteAnmeldung', 'aktion'] as const).map((s) => (
-                    <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
+                    <th key={s} scope="col" className="px-3 py-3 text-16 font-bold">
                       {t(`spalte.${s}`)}
                     </th>
                   ))}
@@ -70,24 +74,31 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
               <tbody>
                 {konten.map((k) => (
                   <tr key={k.id} className="border-t border-linie align-middle">
-                    <th scope="row" className="px-4 py-3 font-bold">
-                      {k.name}
-                      {k.id === a.benutzerId ? <span className="block text-16 font-normal text-tinte-2">{t('du')}</span> : null}
+                    <th scope="row" className="px-3 py-3">
+                      <span className="flex items-center gap-3">
+                        <Sternmarke name={k.name} className={cn('size-12 text-18', k.gesperrtAm && 'grayscale')} />
+                        <span className="font-display text-20 leading-tight font-bold">
+                          {k.name}
+                          {k.id === a.benutzerId ? (
+                            <span className="block font-text text-16 font-normal tracking-normal text-tinte-2">{t('du')}</span>
+                          ) : null}
+                        </span>
+                      </span>
                     </th>
-                    <td className="px-4 py-3 break-words">{k.email}</td>
-                    <td className="px-4 py-3">{rollenText(k.rollen) || '–'}</td>
-                    <td className="px-4 py-3">
+                    <td className="max-w-64 min-w-56 px-3 py-3 wrap-anywhere">{k.email}</td>
+                    <td className="px-3 py-3">{rollenText(k.rollen) || '–'}</td>
+                    <td className="px-3 py-3">
                       <span className={k.zweiFaktor ? `${pille} bg-gruen-50 text-gruen-800` : `${pille} bg-warnung-toenung text-warnung`}>
                         {t(k.zweiFaktor ? 'zweiFaktorStatus.eingerichtet' : 'zweiFaktorStatus.ausstehend')}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <span className={k.gesperrtAm ? `${pille} bg-fehler-toenung text-fehler` : `${pille} bg-gruen-50 text-gruen-800`}>
                         {t(k.gesperrtAm ? 'status.gesperrt' : 'status.aktiv')}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">{k.letzteAnmeldung ? zeitpunkt(k.letzteAnmeldung) : t('nie')}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">{k.letzteAnmeldung ? zeitpunkt(k.letzteAnmeldung) : t('nie')}</td>
+                    <td className="px-3 py-3">
                       <Button asChild variant="outline" size="icon">
                         <NextLink href={`/verwaltung/benutzer/${k.id}`}>
                           <Pencil aria-hidden />
@@ -103,7 +114,7 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
         )}
       </section>
       <section aria-labelledby="benutzer-einladungen" className="flex flex-col gap-3">
-        <h2 id="benutzer-einladungen" className="text-24">
+        <h2 id="benutzer-einladungen" className="text-24 font-bold md:text-36">
           {t('einladungen.titel')}
         </h2>
         {einladungen.length === 0 ? (

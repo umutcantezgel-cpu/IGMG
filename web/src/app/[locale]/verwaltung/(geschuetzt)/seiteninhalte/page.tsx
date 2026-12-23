@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { uebersichtFuer, type Karte } from '@/components/verwaltung/seiteninhalte/sicht';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { verlangeSitzung } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -43,10 +44,10 @@ export default async function SeiteninhaltUebersicht() {
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('einleitung')} />
       {gruppen.map((gruppe) => (
         <section key={gruppe.schluessel} aria-labelledby={`gruppe-${gruppe.schluessel}`} className="flex flex-col gap-4">
-          <h2 id={`gruppe-${gruppe.schluessel}`} className="font-display text-24 font-semibold">
+          <h2 id={`gruppe-${gruppe.schluessel}`} className="text-30 font-bold">
             {gruppe.titel}
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-x-8 border-t-2 border-tinte lg:grid-cols-2">
             {gruppe.karten.map((karte) => {
               const name = t(`bereich.${karte.bereich}`);
               const stand = zustaende.get(karte.bereich);
@@ -54,13 +55,21 @@ export default async function SeiteninhaltUebersicht() {
               const aktion = karte.bearbeiten ? t('bearbeiten') : t('ansehen');
               const zuletzt = stand ? `${datumLang(stand.aktualisiertAm, 'de')}, ${uhrzeit(stand.aktualisiertAm, 'de')}` : null;
               return (
-                <li key={karte.bereich} className="flex flex-col gap-3 p-5 flaeche">
-                  <h3 className="font-display text-20 font-semibold">{name}</h3>
-                  <span className={cn(pille, 'self-start', beispiel ? 'bg-warnung-toenung text-warnung' : 'bg-gruen-50 text-gruen-800')}>
-                    {beispiel ? t('zustand.beispiel') : t('zustand.gepflegt')}
+                <li
+                  key={karte.bereich}
+                  className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 border-b border-linie py-4 sm:flex-nowrap"
+                >
+                  <span aria-hidden className="relative block size-20 shrink-0 overflow-hidden">
+                    <Fliese kennung={karte.bereich} ausschnitt={210} className="absolute inset-0 size-full" />
                   </span>
-                  <p className="text-16 text-tinte-2">{zuletzt ? t('zuletzt', { datum: zuletzt }) : t('nochKeinStand')}</p>
-                  <Button asChild variant="outline" className="self-start">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-3/5">
+                    <h3 className="text-20 leading-tight font-bold">{name}</h3>
+                    <span className={cn(pille, 'self-start', beispiel ? 'bg-warnung-toenung text-warnung' : 'bg-gruen-50 text-gruen-800')}>
+                      {beispiel ? t('zustand.beispiel') : t('zustand.gepflegt')}
+                    </span>
+                    <p className="text-16 text-tinte-2">{zuletzt ? t('zuletzt', { datum: zuletzt }) : t('nochKeinStand')}</p>
+                  </div>
+                  <Button asChild variant="outline" className="shrink-0 max-sm:ml-24">
                     <NextLink href={zielDerKarte(karte)} aria-label={`${aktion}: ${name}`}>
                       {aktion}
                     </NextLink>

@@ -11,7 +11,7 @@ const MUSTER = /([\w./-]+\.(?:md|json)\b|pnpm [a-z:]+|\b[A-Z][A-Z0-9]*(?:_[A-Z0-
 export function mitKennungen(text: string): ReactNode {
   return text.split(MUSTER).map((teil, i) =>
     i % 2 === 1 ? (
-      <code key={i} className="rounded-sm bg-sand px-1 font-mono">
+      <code key={i} className="rounded-sm bg-sand px-1 font-mono wrap-anywhere">
         {teil}
       </code>
     ) : (

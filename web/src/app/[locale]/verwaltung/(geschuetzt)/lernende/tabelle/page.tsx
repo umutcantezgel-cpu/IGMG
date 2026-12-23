@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -48,7 +48,6 @@ export default async function Schuelertabelle({ searchParams }: PageProps<'/[loc
         aktion={<DarstellungWahl aktiv="tabelle" />}
       />
       {Number.isFinite(importiert) && importiert > 0 ? <Meldung art="erfolg">{t('importiert', { anzahl: importiert })}</Meldung> : null}
-      <Meldung art="info">{t('protokolliert')}</Meldung>
       <SchuelerTabelle
         zeilen={zeilen}
         lehrkraefte={lehrkraefte}
@@ -57,6 +56,10 @@ export default async function Schuelertabelle({ searchParams }: PageProps<'/[loc
         mitBeitrag={mitBeitrag}
         rechte={{ bearbeiten: darf(a.rollen, 'lernende.bearbeiten'), aufnehmen: darf(a.rollen, 'lernende.aufnehmen') }}
       />
+      <p className="flex items-start gap-2 text-16 text-tinte-2">
+        <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
+        {t('protokolliert')}
+      </p>
     </>
   );
 }

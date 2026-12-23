@@ -3,7 +3,15 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
-import { PILLE, PRIORITAET_TON, STATUS_TON, ticketNummer } from '@/components/verwaltung/tickets/anzeige';
+import {
+  PILLE,
+  PRIORITAET_KANTE,
+  PRIORITAET_TON,
+  STATUS_FUELLUNG,
+  STATUS_TON,
+  ticketNummer,
+} from '@/components/verwaltung/tickets/anzeige';
+import { Faecherwand } from '@/components/verwaltung/brief/Faecherwand';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -24,8 +32,14 @@ type Zeile = Awaited<ReturnType<typeof ladeTicketListe>>[number];
 export default async function TicketsVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/tickets'>) {
   const a = await verlangeSeitenRecht('ticket.lesen');
   const filter = listenFilterSchema.parse(await searchParams);
-  const [t, zeilen] = await Promise.all([getTranslations('verwaltung.tickets'), ladeTicketListe(filter, a)]);
   const filterAktiv = Boolean(filter.status || filter.prioritaet || filter.typ);
+  // Die Fächer zählen alle sichtbaren Tickets je Stand; ohne Filter genügt die eine Abfrage
+  const [t, zeilen, alle] = await Promise.all([
+    getTranslations('verwaltung.tickets'),
+    ladeTicketListe(filter, a),
+    filterAktiv ? ladeTicketListe({}, a) : null,
+  ]);
+  const wand = alle ?? zeilen;
   const darfAnlegen = darf(a.rollen, 'ticket.anlegen');
   const leer = zeilen.length === 0;
 
@@ -58,7 +72,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
           key={z.id}
           titel={
             <>
-              <span className="block text-16 font-normal text-tinte-2">{ticketNummer(z.nummer)}</span>
+              <span className="block zeit text-24 leading-tight">{ticketNummer(z.nummer)}</span>
               {z.titel}
               {z.kategorie ? <span className="block text-16 font-normal text-tinte-2">{z.kategorie}</span> : null}
             </>
@@ -93,50 +107,69 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
         aktion={darfAnlegen && !leer ? anlegen : null}
       />
 
-      <form method="get" action="/verwaltung/tickets" aria-label={t('filter.titel')} className="flex flex-col gap-4 p-4 flaeche">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="flex min-w-0 flex-col gap-1 text-16 font-bold">
-            {t('filter.status')}
-            <select name="status" defaultValue={filter.status ?? ''} className={cn(feld, 'w-full')}>
-              <option value="">{t('filter.alle')}</option>
-              {TICKET_STATUS.map((s) => (
-                <option key={s} value={s}>
-                  {t(`status.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-16 font-bold">
-            {t('filter.prioritaet')}
-            <select name="prioritaet" defaultValue={filter.prioritaet ?? ''} className={cn(feld, 'w-full')}>
-              <option value="">{t('filter.alle')}</option>
-              {TICKET_PRIORITAETEN.map((p) => (
-                <option key={p} value={p}>
-                  {t(`prioritaet.${p}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-16 font-bold">
-            {t('filter.typ')}
-            <select name="typ" defaultValue={filter.typ ?? ''} className={cn(feld, 'w-full')}>
-              <option value="">{t('filter.alle')}</option>
-              {TICKET_TYPEN.map((y) => (
-                <option key={y} value={y}>
-                  {t(`typ.${y}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button type="submit" variant="outline">
-            {t('filter.absenden')}
-          </Button>
+      {wand.length ? (
+        <Faecherwand
+          zettel
+          titel={t('faecher')}
+          faecher={[undefined, ...TICKET_STATUS].map((f) => ({
+            schluessel: f ?? 'alle',
+            label: f ? t(`status.${f}`) : t('filter.alle'),
+            zusatz: t('fachZusatz'),
+            anzahl: f ? wand.filter((z) => z.status === f).length : wand.length,
+            href: f ? `/verwaltung/tickets?status=${f}` : '/verwaltung/tickets',
+            aktiv: filter.status === f,
+            fuellung: f ? STATUS_FUELLUNG[f] : 'fill-gold',
+          }))}
+        />
+      ) : null}
+
+      <form
+        method="get"
+        action="/verwaltung/tickets"
+        aria-label={t('filter.titel')}
+        className="grid grid-cols-2 items-end gap-x-4 gap-y-3 md:flex md:flex-wrap"
+      >
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-16 font-bold md:max-w-64">
+          {t('filter.status')}
+          <select name="status" defaultValue={filter.status ?? ''} className={cn(feld, 'w-full')}>
+            <option value="">{t('filter.alle')}</option>
+            {TICKET_STATUS.map((s) => (
+              <option key={s} value={s}>
+                {t(`status.${s}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-16 font-bold md:max-w-64">
+          {t('filter.prioritaet')}
+          <select name="prioritaet" defaultValue={filter.prioritaet ?? ''} className={cn(feld, 'w-full')}>
+            <option value="">{t('filter.alle')}</option>
+            {TICKET_PRIORITAETEN.map((p) => (
+              <option key={p} value={p}>
+                {t(`prioritaet.${p}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-16 font-bold md:max-w-64">
+          {t('filter.typ')}
+          <select name="typ" defaultValue={filter.typ ?? ''} className={cn(feld, 'w-full')}>
+            <option value="">{t('filter.alle')}</option>
+            {TICKET_TYPEN.map((y) => (
+              <option key={y} value={y}>
+                {t(`typ.${y}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" variant="outline" className="self-end">
+          {t('filter.absenden')}
+        </Button>
+        {filterAktiv ? (
           <Button asChild variant="link" className="min-h-12">
             <NextLink href="/verwaltung/tickets">{t('filter.zuruecksetzen')}</NextLink>
           </Button>
-        </div>
+        ) : null}
       </form>
 
       {/* Die Zählzeile nur bei Treffern; der Leerzustand steht darunter (DP-C1 N2) */}
@@ -164,8 +197,8 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
             <tbody>
               {zeilen.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 text-left font-bold">
-                    <span className="block text-16 font-normal text-tinte-2">{ticketNummer(z.nummer)}</span>
+                  <th scope="row" className={cn('border-l-8 px-4 py-3 text-left font-bold', PRIORITAET_KANTE[z.prioritaet])}>
+                    <span className="block zeit text-24 leading-tight">{ticketNummer(z.nummer)}</span>
                     {z.titel}
                     {z.kategorie ? <span className="block text-16 font-normal text-tinte-2">{z.kategorie}</span> : null}
                   </th>

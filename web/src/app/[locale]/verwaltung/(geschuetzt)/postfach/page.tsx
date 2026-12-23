@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { PostfachRahmen } from '@/components/verwaltung/postfach/PostfachRahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { ladeUnterhaltungen } from '@/server/queries/verwaltung/postfach';
 
@@ -14,10 +15,12 @@ export default async function PostfachStart() {
   const [t, liste] = await Promise.all([getTranslations('verwaltung.postfach'), ladeUnterhaltungen(a.benutzerId)]);
   return (
     <PostfachRahmen liste={liste} startseite>
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center max-verwaltung:hidden">
-        <Zustandsgrafik art="leer" groesse={72} />
-        <h2 className="text-24">{t('leerVerlaufTitel')}</h2>
-        <p className="text-tinte-2">{t('leerVerlaufText')}</p>
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center max-verwaltung:hidden">
+        <Suspense>
+          <LeerBild />
+        </Suspense>
+        <h2 className="text-24 md:text-30">{t('leerVerlaufTitel')}</h2>
+        <p className="text-18 text-tinte-2">{t('leerVerlaufText')}</p>
       </div>
     </PostfachRahmen>
   );

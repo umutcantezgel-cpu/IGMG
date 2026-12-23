@@ -3,9 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { ErneutPruefen } from '@/components/verwaltung/startklar/ErneutPruefen';
 import { PruefListe, type PruefGruppe, type PruefStatus, type PruefZeile } from '@/components/verwaltung/startklar/PruefListe';
 import { mitKennungen } from '@/components/verwaltung/startklar/kennung';
+import { StartklarMosaik } from '@/components/verwaltung/startklar/StartklarMosaik';
 import { STATUS_STIL } from '@/components/verwaltung/startklar/status';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { db } from '@/lib/db';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -72,6 +72,8 @@ export default async function StartklarSeite() {
   }).filter((g) => g.offen.length + g.erledigt.length > 0);
 
   const z = ergebnis.zaehler;
+  // Hinweise sind keine offenen Punkte (siehe `gesamtText`), sie zählen im Mosaik nicht mit
+  const gesamt = z.ok + z.fehler + z.warnung + z.manuell;
   const gesamtText =
     z.fehler > 0 ? t('gesamt.fehlerText', { anzahl: z.fehler }) : t('gesamt.startklarText', { anzahl: z.warnung + z.manuell });
 
@@ -80,40 +82,39 @@ export default async function StartklarSeite() {
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.betrieb')} einleitung={t('einleitung')} />
       <section
         aria-labelledby="startklar-gesamt"
-        className="flex flex-wrap items-center gap-4 p-5 flaeche md:flex-nowrap md:items-start md:gap-8 md:p-6"
+        className="grid items-center gap-x-10 gap-y-6 bg-gruen-950 p-5 text-weiss md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:p-8"
       >
-        {/* max-md:-ml-3.5: die sichtbare Sternspitze fluchtet auf dem Telefon mit Überschrift und Zählern (H-E02, Innenrand im 96er-Raster) */}
-        <Zustandsgrafik art={ergebnis.startklar ? 'erfolg' : 'fehler'} className="max-md:-ml-3.5" />
-        <div className="flex min-w-0 flex-1 flex-col gap-4 max-md:contents">
-          <div className="flex flex-col gap-1 max-md:contents">
-            <h2 id="startklar-gesamt" className="text-30 max-md:min-w-0 max-md:flex-1">
-              {ergebnis.startklar ? t('gesamt.startklar') : t('gesamt.nochNicht')}
-            </h2>
-            <p className="text-18 max-md:basis-full">{gesamtText}</p>
-          </div>
-          <dl className="flex flex-wrap gap-2 max-md:basis-full">
-            {STATUS_REIHE.map((s) => {
-              const { Icon, ziffer } = STATUS_STIL[s];
+        <StartklarMosaik erledigt={z.ok} gesamt={gesamt} />
+        <div className="flex min-w-0 flex-col items-start gap-5">
+          <h2 id="startklar-gesamt" className="text-30 font-bold text-balance md:text-48">
+            {ergebnis.startklar ? t('gesamt.startklar') : t('gesamt.nochNicht')}
+          </h2>
+          <p className="flex flex-wrap items-baseline gap-x-4 text-20">
+            <span className="zeit text-anzeige-96 leading-none text-gold">{z.ok}</span>
+            {t('gesamt.von', { gesamt })}
+          </p>
+          <p className="max-w-text text-18 text-gruen-100">{gesamtText}</p>
+          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+            {STATUS_REIHE.filter((s) => s !== 'ok').map((s) => {
+              const { Icon } = STATUS_STIL[s];
               return (
-                <div key={s} className="flex min-h-12 items-center gap-2 rounded-md border border-linie px-3 py-1">
-                  <dt className="inline-flex items-center gap-1.5 text-16 whitespace-nowrap text-tinte-2">
+                <div key={s} className="flex flex-col-reverse">
+                  <dt className="inline-flex items-center gap-1.5 text-16 whitespace-nowrap text-gruen-100">
                     <Icon aria-hidden className="size-4 shrink-0" />
                     {t(`status.${s}`)}
                   </dt>
-                  <dd className={cn('text-24 font-bold tabular-nums', z[s] > 0 ? ziffer : 'text-tinte-3')}>{z[s]}</dd>
+                  <dd className={cn('zeit text-48 leading-none', z[s] === 0 && 'text-gruen-100/70')}>{z[s]}</dd>
                 </div>
               );
             })}
           </dl>
-          <p className="text-16 text-tinte-2 max-md:basis-full">
+          <ErneutPruefen stand={ergebnis.zeitpunkt} texte={{ knopf: t('erneutPruefen'), laeuft: t('erneutLaeuft') }} />
+          <p className="text-16 text-gruen-100">
             {t('zeile', {
               art: t(`betriebsart.${ergebnis.betriebsart}`),
               zeit: `${datumLang(zeitpunkt, 'de')}, ${uhrzeit(zeitpunkt, 'de')}`,
             })}
           </p>
-          <div className="max-md:basis-full">
-            <ErneutPruefen stand={ergebnis.zeitpunkt} texte={{ knopf: t('erneutPruefen'), laeuft: t('erneutLaeuft') }} />
-          </div>
         </div>
       </section>
       <PruefListe

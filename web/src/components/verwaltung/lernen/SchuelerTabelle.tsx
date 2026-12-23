@@ -15,9 +15,20 @@ import {
 } from 'lucide-react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
+import {
+  Suspense,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import { AbmeldenDialog, ElternDialog, NeuDialog, NotizDialog, type DialogErgebnis } from '@/components/verwaltung/lernen/SchuelerDialoge';
+import { Klassenbuch, type Blick, type Griffmarke } from '@/components/verwaltung/lernen/Klassenbuch';
 import {
   editorWert,
   SchuelerZeile as Zeile,
@@ -26,6 +37,7 @@ import {
   vergleichsWert,
   type Richtung,
 } from '@/components/verwaltung/lernen/SchuelerZeile';
+import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { karte, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import type { KlasseVerwaltung } from '@/lib/lernen/schueler';
 import {
@@ -597,11 +609,7 @@ export function SchuelerTabelle({
   const zeilenImExport = lehrkraefteZeigen ? null : exportWeichtAb(daten, ansicht, heute, mitBeitrag);
 
   const kopfZelle = (s: Spalte) =>
-    cn(
-      'border-b border-linie bg-papier px-2 py-1 text-left align-bottom text-16 font-bold',
-      SPALTEN_BREITE[s],
-      s === 'vorname' && 'sticky left-0 z-1 border-r',
-    );
+    cn('px-2 py-1 text-left align-bottom text-16 font-bold', SPALTEN_BREITE[s], s === 'vorname' && 'sticky left-0 z-1');
 
   const filterOptionen = (s: Spalte): { wert: string; text: string }[] => {
     if (!istAuswahlSpalte(s)) return [];
@@ -620,13 +628,22 @@ export function SchuelerTabelle({
     }));
   };
 
-  const kacheln: { wert: KlasseVerwaltung | 'ohne' | null; name: string; anzahl: number }[] = [
+  const marken: Griffmarke[] = [
     ...kachelKlassen(ansicht.reiter).map((k) => ({ wert: k, name: t(`klasse.${k}`), anzahl: zaehler[k] })),
     ...(zaehler.ohne > 0 && ansicht.reiter !== 'kindergarten'
       ? [{ wert: 'ohne' as const, name: t('kacheln.ohne'), anzahl: zaehler.ohne }]
       : []),
-    { wert: null, name: t('kacheln.gesamt'), anzahl: zaehler.gesamt },
   ];
+  /** Formulare und Mandate auf einen Blick; antippen filtert auf die fehlenden */
+  const blicke: Blick[] = (['formular', 'sepa'] as const)
+    .filter((s) => spalten.includes(s))
+    .map((s) => ({
+      schluessel: s,
+      name: t(`blick.${s}`),
+      da: imReiterAlle.filter((z) => (s === 'formular' ? z.formularZurueckAm : z.sepa)).length,
+      gedrueckt: ansicht.filter[s] === 'nein',
+      umschalten: () => setzeFilter(s, ansicht.filter[s] === 'nein' ? '' : 'nein'),
+    }));
 
   const filterAktiv = hatFilter(ansicht);
   const panelId = `${kennung}-panel`;
@@ -634,9 +651,9 @@ export function SchuelerTabelle({
   const exportHinweisId = `${kennung}-export`;
 
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      {/* Reiter wie unten in der Google-Tabelle */}
-      <div role="tablist" aria-label={t('reiter.beschriftung')} className="flex gap-x-1 overflow-x-auto border-b-2 border-tinte">
+    <div className="flex min-w-0 flex-col">
+      {/* Reiter wie unten in der Google-Tabelle; der gewählte geht in den Deckel des Klassenbuchs über */}
+      <div role="tablist" aria-label={t('reiter.beschriftung')} className="flex gap-x-1 overflow-x-auto border-b-2 border-gruen-950">
         {reiterListe.map((r) => {
           const gewaehlt = ansicht.reiter === r;
           const anzahl = r === 'lehrkraefte' ? (lehrkraefte?.length ?? 0) : jeReiter[r];
@@ -672,32 +689,26 @@ export function SchuelerTabelle({
         })}
       </div>
 
-      <div role="tabpanel" id={panelId} aria-labelledby={`${kennung}-reiter-${ansicht.reiter}`} className="flex min-w-0 flex-col gap-5">
+      <div
+        role="tabpanel"
+        id={panelId}
+        aria-labelledby={`${kennung}-reiter-${ansicht.reiter}`}
+        className={cn('flex min-w-0 flex-col gap-5', (lehrkraefteZeigen || daten.length === 0) && 'pt-5')}
+      >
         {lehrkraefteZeigen ? (
           <Lehrkraefte zeilen={lehrkraefte} />
         ) : (
           <>
-            {/* Zähler je Klasse – antippen filtert */}
-            <div role="group" aria-label={t('kacheln.beschriftung')} className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
-              {kacheln.map((k) => {
-                const gedrueckt = k.wert === null ? !ansicht.filter.klasse : ansicht.filter.klasse === k.wert;
-                return (
-                  <button
-                    key={k.wert ?? 'gesamt'}
-                    type="button"
-                    aria-pressed={gedrueckt}
-                    onClick={() => setzeFilter('klasse', k.wert === null || gedrueckt ? '' : k.wert)}
-                    className={cn(
-                      'flex min-h-28 druck cursor-pointer flex-col items-start justify-between gap-2 border-t-2 border-tinte px-3 py-3 text-left transition-colors motion-reduce:transition-none',
-                      gedrueckt ? 'bg-gruen-100' : 'hover:bg-weiss',
-                    )}
-                  >
-                    <span className="text-16 font-bold text-tinte-2">{k.name}</span>
-                    <span className="zeit text-48 leading-none text-tinte">{k.anzahl}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Deckel des Klassenbuchs: Griffmarken je Klasse filtern */}
+            {daten.length > 0 ? (
+              <Klassenbuch
+                gesamt={{ name: t('kacheln.gesamt'), anzahl: zaehler.gesamt }}
+                marken={marken}
+                gewaehlt={ansicht.filter.klasse ?? ''}
+                onKlasse={(w) => setzeFilter('klasse', w)}
+                blicke={blicke}
+              />
+            ) : null}
 
             {/* Werkzeuge: Suche, hinzufügen, importieren, exportieren */}
             <div role="group" aria-label={t('werkzeuge.beschriftung')} className="flex flex-col gap-3 lg:flex-row lg:items-end">
@@ -812,10 +823,13 @@ export function SchuelerTabelle({
               />
             ) : (
               <>
-                <p id={hilfeId} className="text-16 text-tinte-2">
+                <p id={hilfeId} className={cn('text-16 text-tinte-2', rechte.bearbeiten && 'max-md:sr-only')}>
                   {rechte.bearbeiten ? t('tabelle.tastatur') : t('tabelle.nurLesen')}
                 </p>
-                <div ref={rahmen} className="relative max-h-svh min-w-0 scroll-pt-32 scroll-pl-40 overflow-auto flaeche">
+                <div
+                  ref={rahmen}
+                  className="relative max-h-svh min-w-0 scroll-pt-32 scroll-pl-40 overflow-auto border-b-2 border-tinte bg-weiss"
+                >
                   <table
                     ref={tabelle}
                     role="grid"
@@ -839,18 +853,21 @@ export function SchuelerTabelle({
                               key={s}
                               scope="col"
                               aria-sort={sortiert ? (sortiert.absteigend ? 'descending' : 'ascending') : undefined}
-                              className={kopfZelle(s)}
+                              className={cn(kopfZelle(s), 'bg-gruen-950 text-weiss')}
                             >
                               <button
                                 type="button"
                                 data-zelle={`-2:${si}`}
                                 tabIndex={fokusZi === -2 && fokusSi === si ? 0 : -1}
                                 onClick={() => zeigeAnsicht({ ...ansicht, sortierung: naechsteSortierung(ansicht.sortierung, s) })}
-                                className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 text-left font-bold whitespace-nowrap hover:bg-weiss"
+                                className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 text-left font-bold whitespace-nowrap outline-weiss hover:bg-gruen-800"
                               >
                                 {t(`spalte.${s}`)}
                                 <span className="sr-only">, {t('sortieren')}</span>
-                                <Pfeil aria-hidden className={cn('size-4 shrink-0', sortiert ? 'text-gruen-700' : 'text-tinte-3')} />
+                                <Pfeil
+                                  aria-hidden
+                                  className={cn('size-4 shrink-0', sortiert ? 'text-gold' : 'text-gruen-100 opacity-70')}
+                                />
                               </button>
                             </th>
                           );
@@ -859,7 +876,7 @@ export function SchuelerTabelle({
                           scope="col"
                           data-zelle={`-2:${spalten.length}`}
                           tabIndex={fokusZi === -2 && fokusSi === spalten.length ? 0 : -1}
-                          className="border-b border-linie bg-papier px-4 py-1 align-middle text-16 font-bold whitespace-nowrap"
+                          className="bg-gruen-950 px-4 py-1 align-middle text-16 font-bold whitespace-nowrap text-weiss -outline-offset-4 outline-weiss"
                         >
                           {t('tabelle.oeffnen')}
                         </th>
@@ -877,7 +894,7 @@ export function SchuelerTabelle({
                             ),
                           };
                           return (
-                            <td key={s} className={cn(kopfZelle(s), 'pb-2')}>
+                            <td key={s} className={cn(kopfZelle(s), 'border-b-2 border-b-tinte bg-gruen-100 py-2')}>
                               {istAuswahlSpalte(s) ? (
                                 <select {...gemeinsam} value={wert} onChange={(e) => setzeFilter(s, e.currentTarget.value)}>
                                   <option value="">{t('filter.alle')}</option>
@@ -904,7 +921,7 @@ export function SchuelerTabelle({
                         <td
                           data-zelle={`-1:${spalten.length}`}
                           tabIndex={fokusZi === -1 && fokusSi === spalten.length ? 0 : -1}
-                          className="border-b border-linie bg-papier px-2 pb-2"
+                          className="border-b-2 border-b-tinte bg-gruen-100 px-2 py-2"
                         />
                       </tr>
                     </thead>
@@ -988,26 +1005,28 @@ function LeererAnfang({
 }) {
   const t = useTranslations('verwaltung.schuelertabelle');
   return (
-    <section className={cn(karte, 'tritt-auf items-center py-10 text-center')}>
-      <span className="flex size-16 items-center justify-center rounded-pill bg-gruen-50 text-gruen-700">
-        <UsersRound aria-hidden className="size-8" />
-      </span>
-      <h2 className="font-display text-24 font-bold">{t('leer.titel')}</h2>
-      <p className="max-w-(--container-text) text-18 text-tinte-2">{t('leer.text')}</p>
-      {aufnehmen ? (
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button asChild className="druck">
-            <NextLink href="/verwaltung/lernende/import">
-              <FileUp aria-hidden />
-              {t('werkzeuge.importieren')}
-            </NextLink>
-          </Button>
-          <Button ref={knopfRef} type="button" variant="secondary" className="druck" onClick={onHinzufuegen}>
-            <UserPlus aria-hidden />
-            {t('werkzeuge.hinzufuegen')}
-          </Button>
-        </div>
-      ) : null}
+    <section className="tritt-auf flex items-center gap-x-14 gap-y-6 py-8 max-sm:flex-col max-sm:items-start">
+      <Suspense>
+        <LeerBild />
+      </Suspense>
+      <div className="flex min-w-0 flex-col items-start gap-5">
+        <h2 className="font-display text-24 font-bold text-balance md:text-36">{t('leer.titel')}</h2>
+        <p className="max-w-(--container-text) text-18 text-tinte-2">{t('leer.text')}</p>
+        {aufnehmen ? (
+          <div className="flex flex-wrap gap-2">
+            <Button asChild className="druck">
+              <NextLink href="/verwaltung/lernende/import">
+                <FileUp aria-hidden />
+                {t('werkzeuge.importieren')}
+              </NextLink>
+            </Button>
+            <Button ref={knopfRef} type="button" variant="secondary" className="druck" onClick={onHinzufuegen}>
+              <UserPlus aria-hidden />
+              {t('werkzeuge.hinzufuegen')}
+            </Button>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

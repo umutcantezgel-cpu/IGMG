@@ -13,10 +13,10 @@ type Aktion = (vorher: AnzeigeZustand, fd: FormData) => Promise<AnzeigeZustand>;
 
 function Abschnitt({ titel, text, kinder, drei = false }: { titel: string; text?: string; kinder: ReactNode; drei?: boolean }) {
   return (
-    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
-      <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
-      {text ? <p className="clear-both max-w-einleitung text-16 text-tinte-2">{text}</p> : null}
-      <div className={`clear-both grid items-start gap-4 sm:grid-cols-2 ${drei ? 'xl:grid-cols-3' : ''}`}>{kinder}</div>
+    <fieldset className="formabschnitt">
+      <legend>{titel}</legend>
+      {text ? <p className="max-w-einleitung text-16 text-tinte-2">{text}</p> : null}
+      <div className={`grid items-start gap-4 sm:grid-cols-2 ${drei ? 'xl:grid-cols-3' : ''}`}>{kinder}</div>
     </fieldset>
   );
 }

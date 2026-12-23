@@ -20,6 +20,22 @@ export const STATUS_TON: Record<TicketStatus, string> = {
   geschlossen: 'bg-sand text-tinte-2',
 };
 
+/** Farbe der Laufzettel im Fach, je Stand */
+export const STATUS_FUELLUNG: Record<TicketStatus, string> = {
+  offen: 'fill-kobalt',
+  in_bearbeitung: 'fill-koralle',
+  geloest: 'fill-gruen-700',
+  geschlossen: 'fill-tinte-3',
+};
+
+/** Kante der Tabellenzeile: Je dringender, desto kräftiger (das Wort steht in der Spalte) */
+export const PRIORITAET_KANTE: Record<TicketPrioritaet, string> = {
+  niedrig: 'border-l-linie',
+  mittel: 'border-l-gold',
+  hoch: 'border-l-koralle',
+  dringend: 'border-l-fehler',
+};
+
 /** Ticketnummer wie auf dem Blatt: „T-001“. */
 export function ticketNummer(nummer: number): string {
   return `T-${String(nummer).padStart(3, '0')}`;

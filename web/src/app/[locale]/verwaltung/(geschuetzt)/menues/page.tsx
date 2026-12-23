@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { MenueEditor, type MenueGruppeWerte, type MenuePunktWerte } from '@/components/verwaltung/menues/MenueEditor';
-import { Ansichten } from '@/components/verwaltung/seiten/Ansichten';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { zielGruppen } from '@/components/verwaltung/seiten/optionen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { baueMenues } from '@/components/website/navigation';
@@ -80,9 +80,9 @@ export default async function Menues({ searchParams }: PageProps<'/[locale]/verw
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} einleitung={t('einleitung')} />
-      <Ansichten
-        label={t('ansichten')}
-        eintraege={[
+      <StandReiter
+        titel={t('ansichten')}
+        reiter={[
           { schluessel: 'kopf', label: t('kopf'), href: '/verwaltung/menues', aktiv: schluessel === 'kopf' },
           { schluessel: 'fuss', label: t('fuss'), href: '/verwaltung/menues?menue=fuss', aktiv: schluessel === 'fuss' },
         ]}

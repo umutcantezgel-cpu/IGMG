@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { ReihenfolgeEditor } from '@/components/verwaltung/reihenfolge/ReihenfolgeEditor';
-import { Ansichten, PILLE } from '@/components/verwaltung/seiten/Ansichten';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -179,7 +180,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
         <thead className="tabellenkopf">
           <tr>
             {(['titel', 'freigabe', 'website', 'uebersetzung', 'geaendert', 'aktionen'] as const).map((s) => (
-              <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
+              <th key={s} scope="col" className="px-2 py-3 text-16 font-bold">
                 {s === 'geaendert' && papierkorb ? t('spalte.imPapierkorbSeit') : t(`spalte.${s}`)}
               </th>
             ))}
@@ -188,15 +189,15 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
         <tbody>
           {liste.map((z) => (
             <tr key={z.id} className="border-t border-linie align-middle">
-              <th scope="row" className="px-4 py-3 font-bold">
+              <th scope="row" className="px-2 py-3 font-bold">
                 {titel(z)}
               </th>
-              <td className="px-4 py-3">{freigabe(z)}</td>
-              <td className="px-4 py-3">{website(z)}</td>
-              <td className="px-4 py-3">{uebersetzung(z)}</td>
-              <td className="px-4 py-3 whitespace-nowrap tabular-nums">{datum(z)}</td>
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-3">{aktionen(z)}</div>
+              <td className="px-2 py-3">{freigabe(z)}</td>
+              <td className="px-2 py-3">{website(z)}</td>
+              <td className="px-2 py-3">{uebersetzung(z)}</td>
+              <td className="px-2 py-3 whitespace-nowrap tabular-nums">{datum(z)}</td>
+              <td className="px-2 py-3">
+                <div className="flex items-center gap-2">{aktionen(z)}</div>
               </td>
             </tr>
           ))}
@@ -213,9 +214,9 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
         einleitung={t('einleitung')}
         aktion={!papierkorb && liste.length ? anlegen : null}
       />
-      <Ansichten
-        label={t('ansichten')}
-        eintraege={[
+      <StandReiter
+        titel={t('ansichten')}
+        reiter={[
           { schluessel: 'themen', label: t('ansichtThemen'), href: '/verwaltung/wissen', aktiv: !papierkorb && !reihenfolge },
           { schluessel: 'reihenfolge', label: t('ansichtReihenfolge'), href: '/verwaltung/wissen?ansicht=reihenfolge', aktiv: reihenfolge },
           { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/wissen?ansicht=papierkorb', aktiv: papierkorb },

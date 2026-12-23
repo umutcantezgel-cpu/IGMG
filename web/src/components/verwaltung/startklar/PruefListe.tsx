@@ -55,6 +55,15 @@ export type PruefTexte = {
   };
 };
 
+/** Farbe des kleinen Sterns je offenem Punkt; dieselbe Bedeutung wie Symbol und Wort in der Zeile */
+const STERN_FARBE: Record<PruefStatus, string> = {
+  fehler: 'bg-fehler',
+  warnung: 'bg-gold',
+  manuell: 'bg-kobalt',
+  hinweis: 'bg-tuerkis-hell',
+  ok: 'bg-gruen-700',
+};
+
 export function PruefListe({ gruppen, texte }: { gruppen: PruefGruppe[]; texte: PruefTexte }) {
   const [zustand, absenden, laeuft] = useActionState<KonzepthinweisZustand, FormData>(setzeKonzepthinweis, {});
   const rueckmeldung = useRef<HTMLDivElement>(null);
@@ -63,7 +72,7 @@ export function PruefListe({ gruppen, texte }: { gruppen: PruefGruppe[]; texte: 
   }, [zustand]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-12">
       <div ref={rueckmeldung} className="empty:hidden">
         {zustand.gespeichert ? (
           <Meldung art="erfolg" fokus>
@@ -77,29 +86,41 @@ export function PruefListe({ gruppen, texte }: { gruppen: PruefGruppe[]; texte: 
         ) : null}
       </div>
       {gruppen.map((g) => (
-        <section key={g.schluessel} aria-labelledby={`startklar-${g.schluessel}`} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 id={`startklar-${g.schluessel}`} className="text-24">
+        <section
+          key={g.schluessel}
+          aria-labelledby={`startklar-${g.schluessel}`}
+          className="grid gap-x-10 gap-y-4 border-t-2 border-tinte pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        >
+          <div className="flex flex-col gap-2 self-start lg:sticky lg:top-6">
+            <h2 id={`startklar-${g.schluessel}`} className="text-24 font-bold md:text-36">
               {g.titel}
             </h2>
-            <p className="text-tinte-2">{g.beschreibung}</p>
+            <p className="text-18 text-tinte-2">{g.beschreibung}</p>
+            {/* Je Punkt ein Stern: gefüllt = erledigt. Die Zahlen stehen in der Liste */}
+            <div aria-hidden className="flex flex-wrap gap-1 pt-1">
+              {[...g.erledigt, ...g.offen].map((z) => (
+                <span key={z.id} className={cn('size-5 sternform', z.status === 'ok' ? 'bg-gruen-700' : STERN_FARBE[z.status])} />
+              ))}
+            </div>
           </div>
-          <div className="flaeche">
+          <div className="min-w-0 bg-weiss shadow-s1">
             {g.offen.length === 0 ? (
-              <p className="flex items-start gap-2 p-4 text-tinte-2 md:px-5">
-                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
+              <p className="flex items-center gap-4 p-5 text-18">
+                <span aria-hidden className="grid size-12 shrink-0 place-items-center bg-gruen-700 text-weiss sternform">
+                  <CircleCheck className="size-5" />
+                </span>
                 {texte.offenLeer}
               </p>
             ) : (
-              <ul className="flex flex-col divide-y divide-linie">
+              <ul className="flex flex-col divide-y divide-rand">
                 {g.offen.map((z) => (
                   <Zeile key={z.id} z={z} texte={texte} absenden={absenden} laeuft={laeuft} />
                 ))}
               </ul>
             )}
             {g.erledigt.length > 0 ? (
-              <details className="group border-t border-linie">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 font-bold md:px-5">
+              <details className="group border-t border-rand">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 bg-gruen-50 px-4 py-3 font-bold md:px-5">
                   <ChevronDown aria-hidden className="size-5 shrink-0 text-tinte-2 group-open:rotate-180" />
                   {g.erledigtText}
                 </summary>
@@ -120,11 +141,9 @@ export function PruefListe({ gruppen, texte }: { gruppen: PruefGruppe[]; texte: 
 function Zeile({ z, texte, absenden, laeuft }: { z: PruefZeile; texte: PruefTexte; absenden: (fd: FormData) => void; laeuft: boolean }) {
   const { Icon, klasse } = STATUS_STIL[z.status];
   return (
-    <li className="flex flex-col gap-3 p-4 md:p-5">
+    <li className="flex min-w-0 flex-col gap-3 p-4 wrap-anywhere md:p-5">
       <div className="flex flex-col items-start gap-2 md:flex-row md:flex-wrap md:items-center">
-        <h3 className="font-text text-20 font-bold tracking-normal">
-          {istKennung(z.titel) ? <code className="font-mono">{z.titel}</code> : z.titel}
-        </h3>
+        <h3 className="max-w-full text-20 font-bold">{istKennung(z.titel) ? <code className="font-mono">{z.titel}</code> : z.titel}</h3>
         <span className={cn('inline-flex items-center gap-1.5 rounded-pill border px-3 py-0.5 text-16 font-bold', klasse)}>
           <Icon aria-hidden className="size-4 shrink-0" />
           {z.statusText}

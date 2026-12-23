@@ -198,6 +198,11 @@
         "nichtGefunden": "Diesen Antrag gibt es nicht mehr.",
         "administration": "Das Konto hat inzwischen die Rolle Administration – beides zusammen geht nicht. Bitte lehnen Sie den Antrag ab."
       }
+    },
+    "brett": {
+      "titel": "Wer hat welchen Schlüssel?",
+      "personen": "{anzahl, plural, one {# Person} other {# Personen}}",
+      "niemand": "Noch niemand"
     }
   }
 }

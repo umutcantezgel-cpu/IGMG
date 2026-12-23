@@ -14,12 +14,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss',
-        secondary: 'border-2 border-tinte bg-transparent px-[22px] text-tinte hover:bg-tinte hover:text-weiss',
+        secondary: 'border-2 border-tinte bg-transparent px-6 text-tinte hover:bg-tinte hover:text-weiss',
         outline: 'border border-rand bg-weiss px-5 text-tinte hover:border-tinte hover:bg-gruen-50 hover:text-tinte',
-        ghost: 'bg-transparent px-[18px] text-tinte hover:bg-gruen-50 hover:text-tinte',
-        destructive: 'bg-fehler px-[22px] text-weiss hover:bg-fehler/90 hover:text-weiss',
+        ghost: 'bg-transparent px-4.5 text-tinte hover:bg-gruen-50 hover:text-tinte',
+        destructive: 'bg-fehler px-6 text-weiss hover:bg-fehler/90 hover:text-weiss',
         link: 'min-h-11 rounded-sm px-0 text-gruen-700 underline underline-offset-4 hover:text-gruen-800',
-        aufDunkel: 'bg-weiss px-[22px] text-gruen-950 hover:bg-gruen-100 hover:text-gruen-950',
+        aufDunkel: 'bg-weiss px-6 text-gruen-950 hover:bg-gruen-100 hover:text-gruen-950',
       },
       size: {
         default: '',

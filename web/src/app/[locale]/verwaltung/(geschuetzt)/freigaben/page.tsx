@@ -3,7 +3,8 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { FreigabeEntscheidung } from '@/components/verwaltung/freigaben/FreigabeEntscheidung';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { Ansichten, PILLE } from '@/components/verwaltung/seiten/Ansichten';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { RichText } from '@/components/website/RichText';
@@ -43,9 +44,9 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
   ]);
   const zeit = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
   const ansichten = (
-    <Ansichten
-      label={t('ansichten')}
-      eintraege={[
+    <StandReiter
+      titel={t('ansichten')}
+      reiter={[
         {
           schluessel: 'offen',
           label: t('offen', { anzahl: offen.length + lernappWeitere }),
@@ -114,11 +115,11 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
         eintraege.length ? (
           <section key={art} aria-labelledby={`gruppe-${art}`} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h2 id={`gruppe-${art}`} className="flex items-center gap-2 font-display text-24 font-semibold">
+              <h2 id={`gruppe-${art}`} className="flex items-center gap-3 text-24 font-bold md:text-36">
                 {art === 'religioes' ? (
-                  <BookOpenText aria-hidden className="size-6 text-gruen-700" />
+                  <BookOpenText aria-hidden className="size-8 text-koralle" />
                 ) : (
-                  <FileText aria-hidden className="size-6 text-gruen-700" />
+                  <FileText aria-hidden className="size-8 text-koralle" />
                 )}
                 {t(`gruppe.${art}`)} <span className="text-tinte-2">({eintraege.length})</span>
               </h2>
@@ -139,16 +140,19 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
                 </span>
               </Meldung>
             ) : null}
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-8">
               {eintraege.map((e) => {
                 const darfEs = darfEntscheiden(a, e);
                 return (
-                  <li key={`${e.inhaltTyp}:${e.inhaltId}`} className="flex flex-col gap-4 p-5 shadow-s1 flaeche md:p-6">
+                  <li
+                    key={`${e.inhaltTyp}:${e.inhaltId}`}
+                    className="flex flex-col gap-6 border-t-8 border-gold bg-weiss p-5 shadow-s2 md:p-8"
+                  >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-col gap-1">
                         <span className={cn(PILLE, 'self-start bg-sand text-tinte-2')}>{t(`typ.${e.inhaltTyp}`)}</span>
                         <h3
-                          className="font-text text-20 font-bold tracking-normal"
+                          className="text-24 font-bold text-balance md:text-30"
                           lang={e.inhaltTyp === 'quran_wortbedeutung' ? 'ar' : undefined}
                           dir={e.inhaltTyp === 'quran_wortbedeutung' ? 'rtl' : undefined}
                         >
@@ -192,14 +196,17 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
                       </dl>
                     ) : null}
                     {e.text ? (
-                      <div className="rounded-md border border-linie bg-papier p-4">
+                      <div className="border-l-6 border-gruen-700 bg-papier p-5 text-18 [&_a]:underline [&_a]:underline-offset-4">
                         <RichText doc={e.text} />
                       </div>
                     ) : null}
                     {e.textUebersetzungen?.map((u) => (
                       <section key={u.sprache} aria-label={t('angabe.textSprache', { sprache: t(`sprachname.${u.sprache}`) })}>
                         <p className="mb-2 font-bold text-tinte-2">{t('angabe.textSprache', { sprache: t(`sprachname.${u.sprache}`) })}</p>
-                        <div lang={u.sprache} className="rounded-md border border-linie bg-papier p-4">
+                        <div
+                          lang={u.sprache}
+                          className="border-l-6 border-gruen-700 bg-papier p-5 text-18 [&_a]:underline [&_a]:underline-offset-4"
+                        >
                           <RichText doc={u.doc} />
                         </div>
                       </section>

@@ -3,7 +3,8 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { Ansichten, PILLE } from '@/components/verwaltung/seiten/Ansichten';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -174,9 +175,9 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
         einleitung={t('einleitung')}
         aktion={darfAnlegen && !leer ? anlegen : null}
       />
-      <Ansichten
-        label={t('ansichten')}
-        eintraege={[
+      <StandReiter
+        titel={t('ansichten')}
+        reiter={[
           { schluessel: 'aktiv', label: t('ansichtAktiv'), href: '/verwaltung/seiten', aktiv: !papierkorb },
           { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/seiten?ansicht=papierkorb', aktiv: papierkorb },
         ]}

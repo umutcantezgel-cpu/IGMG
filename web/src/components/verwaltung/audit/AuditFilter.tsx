@@ -43,7 +43,7 @@ export function AuditFilter({
 }) {
   return (
     <form method="get" action="/verwaltung/audit" className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Feld id="audit-von" name="von" type="date" label={texte.von} defaultValue={werte.von} fehler={fehler.von} />
         <Feld id="audit-bis" name="bis" type="date" label={texte.bis} defaultValue={werte.bis} fehler={fehler.bis} />
         <AuswahlFeld id="audit-aktion" name="aktion" label={texte.aktion} optionen={aktionen} wert={werte.aktion} alle={texte.alle} />

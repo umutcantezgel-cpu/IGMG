@@ -1,8 +1,10 @@
 import { Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
+import { Anschlagbrett } from '@/components/verwaltung/schaufenster/Schaufenster';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
@@ -109,6 +111,8 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
     );
   };
 
+  const aktive = papierkorb ? [] : liste.filter((z) => z.zustand === 'aktiv').slice(0, 6);
+
   // Telefon: je Ankündigung eine Karte statt der breiten Tabelle (Muster der Veranstaltungsliste, H-B06)
   const mobil = (
     <ul className="flex flex-col gap-3">
@@ -164,26 +168,17 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={darfAnlegen && !leer ? anlegen : null} />
-      <nav aria-label={t('ansichten')}>
-        <ul className="flex gap-2">
-          {ansichten.map((v) => (
-            <li key={v.schluessel}>
-              <NextLink
-                href={v.href}
-                aria-current={v.aktiv ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline',
-                  v.aktiv
-                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                    : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
-                )}
-              >
-                {v.label}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {aktive.length ? (
+        <Anschlagbrett
+          zettel={aktive.map((z) => ({
+            id: z.id,
+            titel: z.titel,
+            hoch: z.prioritaet === 'hoch',
+            bis: z.laeuftAb ? t('laeuftAb', { zeit: zeit(z.laeuftAb) }) : t('laeuftNicht'),
+          }))}
+        />
+      ) : null}
+      <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {papierkorb ? <Meldung art="info">{t('papierkorbHinweis')}</Meldung> : null}
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
@@ -202,9 +197,15 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
             <tbody>
               {liste.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 font-bold">
+                  <th
+                    scope="row"
+                    className={cn(
+                      'border-l-8 px-4 py-4',
+                      z.prioritaet === 'hoch' ? 'border-l-koralle' : z.prioritaet === 'mittel' ? 'border-l-gold' : 'border-l-linie',
+                    )}
+                  >
                     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span>{z.titel}</span>
+                      <span className="font-display text-20 leading-tight font-bold">{z.titel}</span>
                       {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
                     </span>
                   </th>

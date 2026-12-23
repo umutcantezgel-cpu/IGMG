@@ -1,10 +1,11 @@
-import { Eye, Pencil, Plus, Users } from 'lucide-react';
+import { Eye, Pencil, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { pille } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -66,22 +67,21 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
         aktion={ausgaben.length ? anlegen : null}
       />
       {suche.geloescht ? <Meldung art="erfolg">{t('geloescht')}</Meldung> : null}
-      <section aria-labelledby="newsletter-empfaenger" className="flex flex-col gap-4 p-5 flaeche md:p-6">
-        <h2 id="newsletter-empfaenger" className="flex items-center gap-2 font-display text-24 font-semibold">
-          <Users aria-hidden className="size-6 text-gruen-700" />
-          {t('empfaenger.titel')}
-        </h2>
-        <p className="text-20 font-bold tabular-nums">{t('empfaenger.gesamt', { anzahl: zahlen.gesamt })}</p>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Registerabschnitt
+        id="newsletter-empfaenger"
+        titel={t('empfaenger.titel')}
+        einleitung={<p className="text-16 text-tinte-2">{t('empfaenger.hinweis')}</p>}
+      >
+        <p className="font-display text-30 leading-tight font-bold tabular-nums">{t('empfaenger.gesamt', { anzahl: zahlen.gesamt })}</p>
+        <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
           {THEMEN.map((thema) => (
-            <li key={thema} className="flex flex-col rounded-md bg-sand px-4 py-3">
-              <span className="text-16 text-tinte-2">{t(`themen.${thema}`)}</span>
-              <span className="text-24 font-bold tabular-nums">{t('empfaenger.thema', { anzahl: zahlen.je[thema] })}</span>
+            <li key={thema} className="flex flex-col gap-1 border-t-6 border-tuerkis pt-3">
+              <span className="text-18 font-bold">{t(`themen.${thema}`)}</span>
+              <span className="text-16 text-tinte-2 tabular-nums">{t('empfaenger.thema', { anzahl: zahlen.je[thema] })}</span>
             </li>
           ))}
         </ul>
-        <p className="text-16 text-tinte-2">{t('empfaenger.hinweis')}</p>
-      </section>
+      </Registerabschnitt>
       <h2 className="font-display text-24 font-semibold">{t('ausgaben')}</h2>
       {ausgaben.length === 0 ? (
         <ListenLeer text={t('leer')} aktion={anlegen ?? undefined} />

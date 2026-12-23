@@ -4,7 +4,8 @@ import { Check, CreditCard, Eye, LoaderCircle, Plus, StickyNote } from 'lucide-r
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
-import { pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
+import { KLASSEN_FARBE } from '@/components/verwaltung/lernen/Klassenbuch';
+import { pille, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { KLASSEN_VERWALTUNG } from '@/lib/lernen/schueler';
 import { alterText, datumDe, GESCHLECHTER_TABELLE, type ElternZelle, type SchuelerZeile, type Spalte } from '@/lib/lernen/tabelle';
 import { cn } from '@/lib/utils';
@@ -313,7 +314,7 @@ function ZellenInhalt({
     case 'alter':
       return <span className="tabular-nums">{alterText(z.geburtsdatum, heute)}</span>;
     case 'klasse':
-      return z.klasse ? <span className={pilleNeutral}>{t(`klasseKurz.${z.klasse}`)}</span> : null;
+      return z.klasse ? <span className={cn(pille, KLASSEN_FARBE[z.klasse].flaeche)}>{t(`klasseKurz.${z.klasse}`)}</span> : null;
     case 'geschlecht':
       return z.geschlecht ? <span>{t(`geschlecht.${z.geschlecht}`)}</span> : null;
     case 'eltern1':
@@ -462,8 +463,11 @@ export function SchuelerZeile({
               darf && 'cursor-cell',
               imEditor && 'px-1 py-1',
               speichert && 'text-tinte-2',
-              s === 'vorname' &&
-                'sticky left-0 z-1 border-r bg-weiss font-bold group-even:bg-papier group-focus-within:bg-gruen-50 group-hover:bg-gruen-50',
+              s === 'vorname' && [
+                // Kante in der Farbe der Klasse, wie die Griffmarke am Klassenbuch
+                'sticky left-0 z-1 border-r border-l-8 bg-weiss font-bold group-even:bg-papier group-focus-within:bg-gruen-50 group-hover:bg-gruen-50',
+                KLASSEN_FARBE[zeile.klasse ?? 'ohne'].kante,
+              ],
             )}
           >
             {imEditor ? (

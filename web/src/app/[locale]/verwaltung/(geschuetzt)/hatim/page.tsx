@@ -2,9 +2,10 @@ import { Pencil, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { HatimRose } from '@/components/verwaltung/hatim/HatimRose';
 import { pille, SICHTBAR_FARBE, STATUS_FARBE } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -13,7 +14,8 @@ import { ladeHatimVerwaltungsListe, type HatimVerwaltung } from '@/server/querie
 
 const tag = (d: string) => datumOhneWochentag(new Date(`${d}T12:00:00Z`), 'de');
 
-/** Verwaltung › Hatim (AUFTRAG 3.10): alle Hatims mit Sichtbarkeit, Stand und Fortschritt (nur Zahlen). */
+/** Verwaltung › Hatim (AUFTRAG 3.10): je Hatim eine Rose aus dreißig Blättern (ADR 0055), dazu Sichtbarkeit,
+ * Stand und Fortschritt (nur Zahlen). */
 export default async function HatimVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/hatim'>) {
   await verlangeSeitenRecht('hatim.bearbeiten');
   const [t, tg, liste, suche] = await Promise.all([
@@ -36,10 +38,10 @@ export default async function HatimVerwalten({ searchParams }: PageProps<'/[loca
     </Button>
   );
   const bearbeiten = (h: HatimVerwaltung) => (
-    <Button asChild variant="outline" size="icon">
-      <NextLink href={`/verwaltung/hatim/${h.id}`}>
+    <Button asChild variant="aufDunkel">
+      <NextLink href={`/verwaltung/hatim/${h.id}`} aria-label={t('aktionBearbeiten', { titel: titel(h) })}>
         <Pencil aria-hidden />
-        <span className="sr-only">{t('aktionBearbeiten', { titel: titel(h) })}</span>
+        {t('bearbeitenKurz')}
       </NextLink>
     </Button>
   );
@@ -61,51 +63,26 @@ export default async function HatimVerwalten({ searchParams }: PageProps<'/[loca
       {liste.length === 0 ? (
         <ListenLeer text={t('leerText')} aktion={anlegen} />
       ) : (
-        <TabellenRahmen
-          beschriftung={t('tabelle')}
-          mobil={
-            <ul className="flex flex-col gap-3">
-              {liste.map((h) => (
-                <ListenKarte
-                  key={h.id}
-                  titel={titel(h)}
-                  angaben={[
-                    { label: t('spalte.zeitraum'), wert: zeitraum(h) },
-                    { label: t('spalte.status'), wert: pillen(h) },
-                    { label: t('spalte.fortschritt'), wert: fortschritt(h), zahl: true },
-                  ]}
-                  aktionen={bearbeiten(h)}
-                />
-              ))}
-            </ul>
-          }
-        >
-          <table className="w-full min-w-220 border-collapse text-left">
-            <caption className="sr-only">{t('tabelle')}</caption>
-            <thead className="tabellenkopf">
-              <tr>
-                {(['titel', 'zeitraum', 'status', 'fortschritt', 'aktionen'] as const).map((s) => (
-                  <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
-                    {t(`spalte.${s}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {liste.map((h) => (
-                <tr key={h.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 font-bold">
-                    {titel(h)}
-                  </th>
-                  <td className="px-4 py-3">{zeitraum(h)}</td>
-                  <td className="px-4 py-3">{pillen(h)}</td>
-                  <td className="px-4 py-3 tabular-nums">{fortschritt(h)}</td>
-                  <td className="px-4 py-3">{bearbeiten(h)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </TabellenRahmen>
+        <ul aria-label={t('tabelle')} className="grid gap-4 xl:grid-cols-2">
+          {liste.map((h) => (
+            <li
+              key={h.id}
+              className={cn(
+                'grid items-center gap-x-8 gap-y-5 p-5 text-weiss sm:grid-cols-[13rem_minmax(0,1fr)] md:p-8 xl:only:col-span-2',
+                h.status === 'archiviert' ? 'bg-tinte-2' : 'bg-gruen-950',
+              )}
+            >
+              <HatimRose gelesen={h.gelesen} vergeben={h.vergeben} className="h-auto w-full max-w-64" />
+              <div className="flex min-w-0 flex-col items-start gap-3">
+                {pillen(h)}
+                <h2 className="text-24 font-bold text-balance break-words">{titel(h)}</h2>
+                <p className="text-18 text-gruen-100">{zeitraum(h)}</p>
+                <p className="text-18 tabular-nums">{fortschritt(h)}</p>
+                {bearbeiten(h)}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

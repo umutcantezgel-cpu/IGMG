@@ -1,10 +1,12 @@
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, Stamp } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
+import { Briefbogen, BriefZeile } from '@/components/verwaltung/brief/Briefbogen';
+import { ART_FARBE } from '@/components/verwaltung/brief/Umschlag';
 import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
 import { funktionAn } from '@/lib/funktionen';
 import { ABGESCHLOSSEN, bearbeitungsRecht, EINGANG_STATUS } from '@/lib/eingaenge/arten';
@@ -15,7 +17,8 @@ import { lokaleTeile } from '@/lib/termine';
 import { endgueltigLoeschen, notizHinzufuegen, setzeStatus } from '@/server/actions/eingaenge';
 import { ladeEingangDetail } from '@/server/queries/verwaltung/eingaenge';
 
-const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
+/** Randspalte neben dem Brief: Abschnitte unter einer kräftigen Linie statt weiterer Kästen */
+const karte = 'flex flex-col gap-4 border-t-2 border-tinte pt-4';
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
 
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
@@ -55,66 +58,69 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
         {t('detail.zurueckZurListe')}
       </NextLink>
       <VerwaltungsKopf titel={t('detail.titel', { datum: zeitpunkt(d.erstelltAm) })} kennung={tg('gruppe.kommunikation')} />
-      <div className="flex flex-col gap-2">
-        <p className="text-tinte-2">
-          {t(`art.${d.art}`)}
-          {d.bezugTitel ? ` · ${d.bezugTitel}` : ''} · {t(`status.${d.status}`)} · {t(`sprachen.${d.sprache}` as never)}
-        </p>
-        <p className="text-16 text-tinte-2">
-          {/* Offene Eingänge tragen die Höchstfrist (Tor B/C SP-B B4), abgeschlossene die Frist der Art */}
-          {!d.loeschenAb
-            ? t('detail.keineFrist')
-            : ABGESCHLOSSEN.has(d.status)
-              ? t('detail.loeschenAb', { datum: datumLang(d.loeschenAb, 'de') })
-              : t('detail.hoechstfrist', { datum: datumLang(d.loeschenAb, 'de') })}
-        </p>
-        {!bearbeiten ? <p className="text-16 font-bold">{t('detail.nurLesen')}</p> : null}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <section aria-labelledby="eingang-angaben" className={karte}>
-            <h2 id="eingang-angaben" className="text-24">
-              {t('detail.angaben')}
-            </h2>
-            <dl className="grid gap-x-6 gap-y-3 sm:raster-stammdaten">
-              {/* Voranmeldung über „Für diesen Kurs voranmelden“ (F-44): der Kurs steht als Bezug, nicht in den Formulardaten */}
-              {d.kursId && d.bezugTitel ? (
-                <div className="contents">
-                  <dt className="font-bold">{t('detail.kurs')}</dt>
-                  <dd className="break-words">{d.bezugTitel}</dd>
-                </div>
-              ) : null}
-              {angaben.map(([k, w]) => (
-                <div key={k} className="contents">
-                  <dt className="font-bold">{beschriftung(k)}</dt>
-                  <dd className="break-words whitespace-pre-line">{anzeige(k, w)}</dd>
-                </div>
-              ))}
-            </dl>
-            {'iban' in d.daten ? <p className="text-16 text-tinte-2">{t('detail.ibanGekuerzt')}</p> : null}
-          </section>
-          <section aria-labelledby="eingang-einwilligungen" className={karte}>
-            <h2 id="eingang-einwilligungen" className="text-24">
-              {t('detail.einwilligungen')}
-            </h2>
-            {d.einwilligungen.length ? (
-              <ul className="flex flex-col gap-2">
-                {d.einwilligungen.map((e) => (
-                  <li key={e.textSchluessel} className="text-16">
-                    {t('detail.einwilligungZeile', {
-                      text: e.textSchluessel,
-                      datum: zeitpunkt(e.erteiltAm),
-                      version: e.textVersion.slice(0, 12),
-                    })}
-                  </li>
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Briefbogen
+            kopf={t(`art.${d.art}`)}
+            zusatz={
+              <>
+                {d.bezugTitel ? `${d.bezugTitel} · ` : ''}
+                {t(`status.${d.status}`)} · {t(`sprachen.${d.sprache}` as never)}
+              </>
+            }
+            datum={d.erstelltAm}
+            flaeche={ART_FARBE[d.art].flaeche}
+          >
+            <section aria-labelledby="eingang-angaben" className="flex flex-col gap-2">
+              <h2 id="eingang-angaben" className="text-24">
+                {t('detail.angaben')}
+              </h2>
+              <dl className="flex flex-col">
+                {/* Voranmeldung über „Für diesen Kurs voranmelden“ (F-44): der Kurs steht als Bezug, nicht in den Formulardaten */}
+                {d.kursId && d.bezugTitel ? <BriefZeile frage={t('detail.kurs')}>{d.bezugTitel}</BriefZeile> : null}
+                {angaben.map(([k, w]) => (
+                  <BriefZeile key={k} frage={beschriftung(k)}>
+                    {anzeige(k, w)}
+                  </BriefZeile>
                 ))}
-              </ul>
-            ) : (
-              <p className="text-tinte-2">{t('detail.keineEinwilligung')}</p>
-            )}
-          </section>
+              </dl>
+              {'iban' in d.daten ? <p className="text-16 text-tinte-2">{t('detail.ibanGekuerzt')}</p> : null}
+            </section>
+            <section aria-labelledby="eingang-einwilligungen" className="flex flex-col gap-3">
+              <h2 id="eingang-einwilligungen" className="text-24">
+                {t('detail.einwilligungen')}
+              </h2>
+              {d.einwilligungen.length ? (
+                <ul className="flex flex-col gap-3">
+                  {d.einwilligungen.map((e) => (
+                    <li key={e.textSchluessel} className="flex items-start gap-3 text-16">
+                      <Stamp aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
+                      <span className="min-w-0 break-words">
+                        {t('detail.einwilligungZeile', {
+                          text: e.textSchluessel,
+                          datum: zeitpunkt(e.erteiltAm),
+                          version: e.textVersion.slice(0, 12),
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-tinte-2">{t('detail.keineEinwilligung')}</p>
+              )}
+            </section>
+            <p className="text-16 text-tinte-2">
+              {/* Offene Eingänge tragen die Höchstfrist (Tor B/C SP-B B4), abgeschlossene die Frist der Art */}
+              {!d.loeschenAb
+                ? t('detail.keineFrist')
+                : ABGESCHLOSSEN.has(d.status)
+                  ? t('detail.loeschenAb', { datum: datumLang(d.loeschenAb, 'de') })
+                  : t('detail.hoechstfrist', { datum: datumLang(d.loeschenAb, 'de') })}
+            </p>
+          </Briefbogen>
         </div>
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
+          {!bearbeiten ? <p className="text-18 font-bold">{t('detail.nurLesen')}</p> : null}
           {aufnahme ? (
             <AufnahmeKarte
               eingangId={d.id}
@@ -157,7 +163,7 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
             {d.notizen.length ? (
               <ul className="flex flex-col gap-3">
                 {d.notizen.map((n) => (
-                  <li key={n.id} className="flex flex-col gap-1 border-b border-linie pb-3 last:border-0">
+                  <li key={n.id} className="flex flex-col gap-1 border-l-6 border-gold bg-lampe p-4">
                     <span className="text-16 text-tinte-2">
                       {t('detail.notizVon', { name: n.autorName ?? t('detail.unbekannt'), datum: zeitpunkt(n.erstelltAm) })}
                     </span>

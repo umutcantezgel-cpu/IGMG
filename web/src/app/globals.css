@@ -627,6 +627,16 @@ html {
   background-position: center;
 }
 
+/*
+ * Fliesenleiste: eine Reihe glasierter Achtsterne als farbiger Abschluss oben an Dialogen (28 px). Kobalt, helles Türkis,
+ * Papier als Fuge, Gold (#19479a, #5fcbd6, #f7fbfb, #d7ae58; Daten-URI kennt keine CSS-Variablen). Nie hinter Text.
+ */
+@utility fliesenleiste {
+  background: var(--color-kobalt)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath fill='%2319479a' d='M0 0H28V28H0Z'/%3E%3Cpath fill='%235fcbd6' stroke='%23f7fbfb' stroke-width='1.4' d='M14.00 1.00L17.81 4.81L23.19 4.81L23.19 10.19L27.00 14.00L23.19 17.81L23.19 23.19L17.81 23.19L14.00 27.00L10.19 23.19L4.81 23.19L4.81 17.81L1.00 14.00L4.81 10.19L4.81 4.81L10.19 4.81Z'/%3E%3Cpath fill='%23d7ae58' d='M14.00 8.60L15.58 10.18L17.82 10.18L17.82 12.42L19.40 14.00L17.82 15.58L17.82 17.82L15.58 17.82L14.00 19.40L12.42 17.82L10.18 17.82L10.18 15.58L8.60 14.00L10.18 12.42L10.18 10.18L12.42 10.18Z'/%3E%3C/svg%3E")
+    center / 28px 28px repeat-x;
+}
+
 /* Achtstern-Band hell (Fuß auf Tiefgrün): weiße Sterne mit 8 % Deckkraft */
 @utility achtstern-band-hell {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath fill='%23ffffff' fill-opacity='.08' d='M24 0 26.93 2.93H31.07V7.07L34 10 31.07 12.93V17.07H26.93L24 20 21.07 17.07H16.93V12.93L14 10 16.93 7.07V2.93H21.07Z'/%3E%3C/svg%3E");

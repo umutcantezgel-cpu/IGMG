@@ -6,7 +6,9 @@ import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
-import { EINGANG_ARTEN, EINGANG_STATUS } from '@/lib/eingaenge/arten';
+import { Faecherwand, StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { ART_FARBE, Umschlag } from '@/components/verwaltung/brief/Umschlag';
+import { EINGANG_STATUS } from '@/lib/eingaenge/arten';
 import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
 import { lokaleTeile } from '@/lib/termine';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -20,12 +22,13 @@ const STATUS_TOENUNG: Record<string, string> = {
   erledigt: 'bg-gruen-50 text-gruen-800',
   abgelehnt: 'bg-sand text-tinte-2',
 };
-const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
+const exportLink = 'inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4';
 
 type Zeile = Awaited<ReturnType<typeof ladeEingangsListe>>['zeilen'][number];
 
 /**
- * Verwaltung › Eingänge (C08, Blatt V08): Liste ohne Personendaten (G-07), Filter nach Art und Status, Export.
+ * Verwaltung › Eingänge (C08, Blatt V08): Liste ohne Personendaten (G-07), Brieffächer je Art mit der Zahl
+ * offener Eingänge, Reiter je Stand, Export.
  * Nur Arten mit Leserecht; Organisationsredaktion nur Anmeldungen zu Veranstaltungen der eigenen Organisation.
  */
 export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/eingaenge'>) {
@@ -34,7 +37,12 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
   if (!arten.length) redirect('/verwaltung/kein-zugriff');
   const sp = await searchParams;
   const filter = listenFilterSchema.parse(sp);
-  const [t, { zeilen, gesamt }] = await Promise.all([getTranslations('verwaltung.eingaenge'), ladeEingangsListe(filter, a)]);
+  // Die Wand zählt offene Eingänge je Art – dieselbe Abfrage wie die Liste, also mit denselben Rechten und ohne Personendaten
+  const [t, { zeilen, gesamt }, offen] = await Promise.all([
+    getTranslations('verwaltung.eingaenge'),
+    ladeEingangsListe(filter, a),
+    Promise.all(arten.map(async (art) => (await ladeEingangsListe({ art, status: 'offen', seite: 1 }, a)).gesamt)),
+  ]);
   const seiten = Math.max(1, Math.ceil(gesamt / SEITENGROESSE));
   const abfrage = (zusatz: Record<string, string | number | undefined>) => {
     const p = new URLSearchParams();
@@ -62,7 +70,12 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
       {zeilen.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={<span className="tabular-nums">{datumVon(z)}</span>}
+          titel={
+            <span className="flex items-center gap-3 tabular-nums">
+              <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />
+              {datumVon(z)}
+            </span>
+          }
           angaben={[
             { label: t('spalte.art'), wert: t(`art.${z.art}`) },
             {
@@ -93,49 +106,38 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.kommunikation')} einleitung={t('untertitel')} />
       {sp.geloescht === '1' ? <Meldung art="erfolg">{t('geloescht')}</Meldung> : null}
-      <form method="get" aria-label={t('filter')} className="flex flex-wrap items-end gap-3 p-4 flaeche">
-        <label className="flex flex-col gap-1 text-16 font-bold">
-          {t('spalte.art')}
-          <select name="art" defaultValue={filter.art ?? ''} className={feld}>
-            <option value="">{t('alleArten')}</option>
-            {EINGANG_ARTEN.filter((art) => arten.includes(art)).map((art) => (
-              <option key={art} value={art}>
-                {t(`art.${art}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-16 font-bold">
-          {t('spalte.status')}
-          <select name="status" defaultValue={filter.status ?? ''} className={feld}>
-            <option value="">{t('alleStatus')}</option>
-            <option value="offen">{t('offen')}</option>
-            {EINGANG_STATUS.map((s) => (
-              <option key={s} value={s}>
-                {t(`status.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit" variant="outline">
-          {t('anwenden')}
-        </Button>
-        <span className="ml-auto flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <a href={`/verwaltung/eingaenge/export${abfrage({ format: 'csv' })}`}>
-              <Download aria-hidden />
-              {t('exportCsv')}
-            </a>
-          </Button>
-          <Button asChild variant="outline">
-            <a href={`/verwaltung/eingaenge/export${abfrage({ format: 'json' })}`}>
-              <Download aria-hidden />
-              {t('exportJson')}
-            </a>
-          </Button>
-        </span>
-        <p className="w-full text-16 text-tinte-2">{t('exportHinweis')}</p>
-      </form>
+      <Faecherwand
+        titel={t('filter')}
+        faecher={[
+          {
+            schluessel: 'alle',
+            label: t('alleArten'),
+            zusatz: t('fachOffen'),
+            anzahl: offen.reduce((summe, n) => summe + n, 0),
+            href: `/verwaltung/eingaenge${abfrage({ art: undefined })}`,
+            aktiv: !filter.art,
+            fuellung: 'fill-gold',
+          },
+          ...arten.map((art, i) => ({
+            schluessel: art,
+            label: t(`art.${art}`),
+            zusatz: t('fachOffen'),
+            anzahl: offen[i] ?? 0,
+            href: `/verwaltung/eingaenge${abfrage({ art })}`,
+            aktiv: filter.art === art,
+            fuellung: ART_FARBE[art].fuellung,
+          })),
+        ]}
+      />
+      <StandReiter
+        titel={t('spalte.status')}
+        reiter={([undefined, 'offen', ...EINGANG_STATUS] as const).map((s) => ({
+          schluessel: s ?? 'alle',
+          label: s === undefined ? t('alleStatus') : s === 'offen' ? t('reiterOffen') : t(`status.${s}`),
+          href: `/verwaltung/eingaenge${abfrage({ status: s })}`,
+          aktiv: filter.status === s,
+        }))}
+      />
       {/* Zählzeile nur bei Treffern (wie Tickets): ohne Einträge sagt der Leerzustand dasselbe */}
       {gesamt > 0 ? (
         <p className="text-16 text-tinte-2" role="status">
@@ -159,8 +161,11 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
             <tbody>
               {zeilen.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 font-bold whitespace-nowrap">
-                    {datumVon(z)}
+                  <th scope="row" className={cn('px-4 py-3 whitespace-nowrap', z.status === 'neu' ? 'font-bold' : 'font-normal')}>
+                    <span className="flex items-center gap-4">
+                      <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />
+                      {datumVon(z)}
+                    </span>
                   </th>
                   <td className="px-4 py-3">{t(`art.${z.art}`)}</td>
                   <td className="px-4 py-3">
@@ -196,6 +201,17 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
           ) : null}
         </nav>
       ) : null}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-linie pt-4 text-16">
+        <a href={`/verwaltung/eingaenge/export${abfrage({ format: 'csv' })}`} className={exportLink}>
+          <Download aria-hidden className="size-5" />
+          {t('exportCsv')}
+        </a>
+        <a href={`/verwaltung/eingaenge/export${abfrage({ format: 'json' })}`} className={exportLink}>
+          <Download aria-hidden className="size-5" />
+          {t('exportJson')}
+        </a>
+        <p className="max-w-text text-tinte-2">{t('exportHinweis')}</p>
+      </div>
     </>
   );
 }

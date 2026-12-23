@@ -48,14 +48,14 @@ export function AuditTabelle({ zeilen, texte }: { zeilen: AnzeigeZeile[]; texte:
         <tbody>
           {zeilen.map((z) => (
             <tr key={z.id} className="border-t border-linie align-top">
-              <th scope="row" className="px-4 py-3 text-left font-normal whitespace-nowrap">
+              <th scope="row" className="border-l-6 border-gruen-100 px-4 py-3 text-left font-bold whitespace-nowrap tabular-nums">
                 <time dateTime={z.iso}>{z.zeitpunkt}</time>
               </th>
               <td className="px-4 py-3">
                 <span className="block font-bold">{z.benutzer.haupt}</span>
                 {z.benutzer.zweit ? <span className="block text-16 break-words text-tinte-2">{z.benutzer.zweit}</span> : null}
               </td>
-              <td className="px-4 py-3">{z.aktion}</td>
+              <td className="px-4 py-3 font-bold">{z.aktion}</td>
               <td className="px-4 py-3">
                 {z.ziel ? (
                   <>

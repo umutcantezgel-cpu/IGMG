@@ -3,7 +3,7 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { GrundFormular } from '@/components/verwaltung/kinderschutz/GrundFormular';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenKarte, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { RollenAntraege } from '@/components/verwaltung/benutzer/RollenAntraege';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
@@ -68,12 +68,12 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
       {/* Vier-Augen-Prinzip für Schutzrollen (S2/S3) */}
       <RollenAntraege angemeldet={a} zurueck="/verwaltung/kinderschutz" meldung={sp.rollenantrag} />
 
-      <section aria-labelledby="ks-lage" className="grid gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-3 p-6 shadow-s1 flaeche">
+      <section aria-labelledby="ks-lage" className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="flex flex-col gap-3 border-t-2 border-tinte pt-5">
           <h2 id="ks-lage" className="text-24 font-bold">
             {t('lage.titel')}
           </h2>
-          <p className="text-20 font-bold">{t('lage.offen', { anzahl: lage.offen })}</p>
+          <p className="text-30 leading-tight font-bold">{t('lage.offen', { anzahl: lage.offen })}</p>
           <p className="text-tinte-2">{t('lage.inBearbeitung', { anzahl: lage.inBearbeitung })}</p>
           <p className={cn('flex items-start gap-2', lage.ketteIntakt ? 'text-gruen-800' : 'font-bold text-fehler')}>
             {lage.ketteIntakt ? (
@@ -86,8 +86,8 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
         </div>
         <div
           className={cn(
-            'flex flex-col gap-3 rounded-lg border bg-weiss p-6 shadow-s1',
-            lage.notfallpause ? 'border-2 border-fehler' : 'border-linie',
+            'flex flex-col gap-3 border-t-2 pt-5',
+            lage.notfallpause ? 'border-t-8 border-fehler bg-fehler-toenung px-5 pb-5' : 'border-tinte',
           )}
         >
           <h2 className="text-24 font-bold">{t('notfall.titel')}</h2>
@@ -131,7 +131,7 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
           </form>
         </div>
         {zeilen.length === 0 ? (
-          <ListenLeer text={t('liste.leer')} />
+          <p className="border-y border-linie py-6 text-18 text-tinte-2">{t('liste.leer')}</p>
         ) : (
           <TabellenRahmen
             beschriftung={t('liste.beschriftung')}

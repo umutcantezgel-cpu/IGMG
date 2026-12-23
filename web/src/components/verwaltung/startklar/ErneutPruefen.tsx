@@ -16,7 +16,7 @@ export function ErneutPruefen({ stand, texte }: { stand: string; texte: { knopf:
   return (
     <Button
       type="button"
-      variant="secondary"
+      variant="aufDunkel"
       onClick={() => {
         setAngestossenBei(stand);
         router.refresh();

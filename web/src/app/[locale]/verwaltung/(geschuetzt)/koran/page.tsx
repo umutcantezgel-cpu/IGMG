@@ -32,13 +32,15 @@ export default async function KoranSeite() {
     <li className="flex">
       <NextLink
         href={pfad}
-        className="group flex w-full flex-col gap-3 p-5 text-tinte no-underline shadow-s1 flaeche hover:border-gruen-700 hover:text-tinte"
+        className="group flex w-full flex-col gap-3 border-t-2 border-tinte pt-5 pb-2 text-tinte no-underline hover:text-tinte"
       >
         <span className="flex items-center gap-3">
-          <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-md bg-gruen-50 text-gruen-800">
+          <span aria-hidden className="flex size-16 shrink-0 items-center justify-center bg-gruen-950 text-gold sternform">
             {symbol}
           </span>
-          <span className="min-w-0 font-display text-24 font-semibold break-words hyphens-auto">{titel}</span>
+          <span className="min-w-0 font-display text-24 leading-tight font-bold break-words hyphens-auto group-hover:underline">
+            {titel}
+          </span>
         </span>
         {zeilen.filter(Boolean).map((z) => (
           <span key={z} className="text-16 text-tinte-2 tabular-nums">
@@ -66,7 +68,7 @@ export default async function KoranSeite() {
         <h2 id="koran-bereiche" className="sr-only">
           {t('uebersicht.kacheln')}
         </h2>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {kachel(
             t('uebersicht.ausgabenTitel'),
             '/verwaltung/koran/ausgaben',

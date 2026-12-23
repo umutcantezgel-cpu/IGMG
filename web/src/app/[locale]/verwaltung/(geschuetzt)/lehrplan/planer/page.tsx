@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Users } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { stufenGlasur } from '@/components/verwaltung/lernen/planerfliesen';
 import { LehrplanPlaner, type PlanerStufe, type PlanerTerminAnsicht } from '@/components/verwaltung/lernen/LehrplanPlaner';
 import {
   ansichtAktiv,
@@ -14,6 +15,7 @@ import {
 } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { datumText, zeitspanne } from '@/lib/lernen/ansicht';
@@ -117,30 +119,52 @@ export default async function LehrplanPlanerSeite({ searchParams }: PageProps<'/
           <h2 id="planer-gruppen" className="text-24">
             {t('gruppen.titel')}
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {gruppen.map((g) => (
-              <li key={g.id} className={cn(karte, 'justify-between')}>
-                <div className="flex flex-col gap-2">
-                  <h3 lang="de" className="font-text text-20 font-bold tracking-normal">
+          <ul className="grid gap-1.5 md:grid-cols-2 xl:grid-cols-3">
+            {gruppen.map((g, i) => (
+              <li
+                key={g.id}
+                className={cn(
+                  'group relative isolate flex min-h-64 flex-col justify-between gap-6 overflow-clip p-5 md:p-6',
+                  stufenGlasur(i + 1),
+                )}
+              >
+                <Gitter
+                  art="quadrat10"
+                  groesse={210}
+                  winkel={54}
+                  strich={1.6}
+                  className="absolute inset-0 -z-10 size-full platte-auslauf opacity-35"
+                />
+                <div className="flex flex-col gap-1">
+                  <h3 lang="de" className="text-24 leading-tight font-bold text-balance">
                     {g.name.de}
                   </h3>
-                  <p className="flex flex-wrap gap-2">
-                    <span className={g.kursart ? pilleGut : pilleWarnung}>{kursartName(g.kursart)}</span>
-                    {g.schuljahr ? <span className={pilleNeutral}>{t('kopf.schuljahr', { schuljahr: g.schuljahr })}</span> : null}
-                  </p>
-                  <p className="text-16 text-tinte-2">
-                    {t('gruppen.termine', { anzahl: g.termineKuenftig })}
-                    {g.stufen ? ` · ${t('gruppen.stand', { eingeplant: g.eingeplant, gesamt: g.stufen })}` : null}
+                  <p className="text-16">
+                    {kursartName(g.kursart)}
+                    {g.schuljahr ? ` · ${t('kopf.schuljahr', { schuljahr: g.schuljahr })}` : ''}
                   </p>
                 </div>
-                <NextLink
-                  href={`/verwaltung/lehrplan/planer?gruppe=${g.id}`}
-                  aria-label={t(bearbeiten ? 'gruppen.oeffnenAria' : 'gruppen.ansehenAria', { gruppe: g.name.de })}
-                  className={cn(ansichtLink, ansichtAktiv, 'gap-2 self-start')}
-                >
-                  {t(bearbeiten ? 'gruppen.oeffnen' : 'gruppen.ansehen')}
-                  <ArrowRight aria-hidden className="size-5" />
-                </NextLink>
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <p className="text-16">
+                    {g.stufen ? (
+                      <>
+                        <span aria-hidden className="block zeit text-48 leading-none">
+                          {g.eingeplant}/{g.stufen}
+                        </span>
+                        <span className="block">{t('gruppen.stand', { eingeplant: g.eingeplant, gesamt: g.stufen })}</span>
+                      </>
+                    ) : null}
+                    {t('gruppen.termine', { anzahl: g.termineKuenftig })}
+                  </p>
+                  <NextLink
+                    href={`/verwaltung/lehrplan/planer?gruppe=${g.id}`}
+                    aria-label={t(bearbeiten ? 'gruppen.oeffnenAria' : 'gruppen.ansehenAria', { gruppe: g.name.de })}
+                    className={cn(ansichtLink, ansichtAktiv, 'gap-2 outline-current after:absolute after:inset-0')}
+                  >
+                    {t(bearbeiten ? 'gruppen.oeffnen' : 'gruppen.ansehen')}
+                    <ArrowRight aria-hidden className="size-5" />
+                  </NextLink>
+                </div>
               </li>
             ))}
           </ul>

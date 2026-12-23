@@ -1,7 +1,10 @@
 import { Calendar, Clock, Eye, Pencil, Plus, Repeat, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Button } from '@/components/ui/button';
+import { BeitragsTitel, terminTon } from '@/components/verwaltung/schaufenster/BeitragsTitel';
+import { TerminFenster } from '@/components/verwaltung/schaufenster/Schaufenster';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { KUERZEL_TON } from '@/components/verwaltung/organisationTon';
 import { KENNUNG } from '@/components/verwaltung/seiteninhalte-organisationen/bereiche';
@@ -124,18 +127,18 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
         }
       >
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <Calendar aria-hidden className="size-4 shrink-0" />
+          {karte ? <Calendar aria-hidden className="size-4 shrink-0" /> : null}
           <span>
             {datumKurz(z.beginn, 'de')} {lokaleTeile(z.beginn).jahr}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <Clock aria-hidden className="size-4 shrink-0" />
+          {karte ? <Clock aria-hidden className="size-4 shrink-0" /> : null}
           <span>{zeitspanne(z.beginn, z.ende, 'de')}</span>
         </span>
         {z.wiederkehrend ? (
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Repeat aria-hidden className="size-4 shrink-0" />
+            {karte ? <Repeat aria-hidden className="size-4 shrink-0" /> : null}
             <span>{t('wiederkehrend')}</span>
           </span>
         ) : null}
@@ -185,19 +188,32 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
         .map((g) => ({ g, eintraege: liste.filter((z) => z.vergangen === (g === 'vergangen')) }))
         .filter((gruppe) => gruppe.eintraege.length > 0);
 
+  const beispiel = <span className={cn(pille, 'bg-warnung-toenung font-text tracking-normal text-warnung')}>{t('status.beispiel')}</span>;
+  const blass = (z: Zeile) => papierkorb || z.vergangen || z.status !== 'veroeffentlicht';
+  const naechste = papierkorb ? [] : liste.filter((z) => !z.vergangen && z.status === 'veroeffentlicht').slice(0, 3);
+
   const zeile = (z: Zeile) => (
     <tr key={z.id} className="border-t border-linie align-middle">
-      <th scope="row" className="px-3 py-3 font-bold">
-        <span className="flex flex-col items-start gap-1">
+      <th scope="row" className="py-2 pr-3 pl-2">
+        <BeitragsTitel klein kennung={z.slug} ton={terminTon(z.organisation)} blass={blass(z)}>
           <span>{z.titel}</span>
-          {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
-        </span>
+          {z.istBeispiel ? beispiel : null}
+        </BeitragsTitel>
       </th>
-      <td className="px-3 py-3 tabular-nums">{datum(z)}</td>
-      <td className="px-3 py-3">{kategorie(z)}</td>
-      <td className="px-3 py-3">{status(z)}</td>
-      <td className="px-3 py-3 tabular-nums">{teilnehmer(z)}</td>
-      <td className="px-3 py-3">
+      <td className="px-2 py-3 tabular-nums">
+        <span className="flex items-center gap-2">
+          {papierkorb ? null : (
+            <span aria-hidden className={cn('w-11 shrink-0 zeit text-36 leading-none', z.vergangen && 'text-tinte-3')}>
+              {lokaleTeile(z.beginn).tag}
+            </span>
+          )}
+          {datum(z)}
+        </span>
+      </td>
+      <td className="px-2 py-3">{kategorie(z)}</td>
+      <td className="px-2 py-3">{status(z)}</td>
+      <td className="px-2 py-3 tabular-nums">{teilnehmer(z)}</td>
+      <td className="px-2 py-3">
         <div className="flex gap-2">
           <ZeilenAktionen z={z} papierkorb={papierkorb} {...rechte(z)} />
         </div>
@@ -208,11 +224,11 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
   // Telefon: je Veranstaltung eine Karte statt der breiten Tabelle (H-B06 Muster; H-C04 Telefonkarte)
   const karte = (z: Zeile) => (
     <li key={z.id} className="flex flex-col gap-2 p-4 flaeche">
-      <h3 className="font-text text-20 font-bold tracking-normal">
-        <span className="flex flex-col items-start gap-1">
+      <h3>
+        <BeitragsTitel klein kennung={z.slug} ton={terminTon(z.organisation)} blass={blass(z)}>
           <span>{z.titel}</span>
-          {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
-        </span>
+          {z.istBeispiel ? beispiel : null}
+        </BeitragsTitel>
       </h3>
       <dl className="flex flex-col gap-2 text-16">
         <div>
@@ -256,26 +272,8 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={darfAnlegen && !papierkorb && !leer ? anlegen : null} />
-      <nav aria-label={t('ansichten')}>
-        <ul className="flex gap-2">
-          {ansichten.map((v) => (
-            <li key={v.schluessel}>
-              <NextLink
-                href={v.href}
-                aria-current={v.aktiv ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline',
-                  v.aktiv
-                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                    : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
-                )}
-              >
-                {v.label}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {naechste.length ? <TerminFenster termine={naechste} /> : null}
+      <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {papierkorb ? <Meldung art="info">{t('papierkorbHinweis')}</Meldung> : null}
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
@@ -285,7 +283,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
             <thead className="tabellenkopf">
               <tr>
                 {(['titel', 'datum', 'kategorie', 'status', 'teilnehmer', 'aktionen'] as const).map((s) => (
-                  <th key={s} scope="col" className="px-3 py-3 text-16 font-bold">
+                  <th key={s} scope="col" className="px-2 py-3 text-16 font-bold">
                     {s === 'datum' && papierkorb ? t('spalte.imPapierkorbSeit') : t(`spalte.${s}`)}
                   </th>
                 ))}
@@ -295,7 +293,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
               gruppen.map(({ g, eintraege }) => (
                 <tbody key={g}>
                   <tr className="border-t border-linie">
-                    <th scope="rowgroup" colSpan={6} className="bg-papier px-3 py-2 text-left text-16 font-bold text-tinte-2">
+                    <th scope="rowgroup" colSpan={6} className="bg-papier px-2 py-2 text-left text-16 font-bold text-tinte-2">
                       {t(`status.${g}`)}
                     </th>
                   </tr>

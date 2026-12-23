@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import { Fragment, type ReactNode } from 'react';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { Fragment, type ReactNode, Suspense } from 'react';
 import { cn } from '@/lib/utils';
+import { LeerBild } from './leer/LeerBild';
 
 /**
  * Scrollbarer Rahmen für breite Tabellen (Muster 7). Der Rahmen ist per Tastatur erreichbar, hat einen Namen
@@ -38,15 +38,19 @@ export async function TabellenRahmen({
 }
 
 /**
- * Leerzustand einer Verwaltungsliste (K-16, REFERENZ §2): Karte mit Zustandsgrafik „leer“, dem Satz der Liste und –
- * nur wenn die Rolle es darf – dem Knopf zum Anlegen. Papierkorb leer: ohne `aktion` nur Grafik und Text.
+ * Leerzustand einer Verwaltungsliste (K-16, ADR 0055): die Wandnische des Bereichs mit ihrem Gegenstand, daneben der Satz
+ * der Liste und – nur wenn die Rolle es darf – der Knopf zum Anlegen. Papierkorb und Filter haben ihr eigenes Bild (`LeerBild`).
  */
 export function ListenLeer({ text, aktion }: { text: string; aktion?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-12 text-center flaeche">
-      <Zustandsgrafik art="leer" />
-      <p className="max-w-text text-20 font-bold text-pretty">{text}</p>
-      {aktion}
+    <div className="flex items-center gap-x-10 gap-y-6 py-8 max-sm:flex-col max-sm:items-start md:gap-x-14 md:py-12">
+      <Suspense fallback={<span className="w-40 shrink-0 md:w-52" />}>
+        <LeerBild />
+      </Suspense>
+      <div className="flex min-w-0 flex-col items-start gap-6">
+        <p className="max-w-text font-display text-24 leading-tight font-bold text-balance md:text-36">{text}</p>
+        {aktion}
+      </div>
     </div>
   );
 }

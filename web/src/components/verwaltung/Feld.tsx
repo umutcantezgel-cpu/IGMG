@@ -7,6 +7,10 @@ import { Label } from '@/components/ui/label';
 export const eingabe =
   'min-h-12 w-full rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler disabled:bg-sand';
 
+/** Titelfeld auf dem Schreibblatt: so groß wie später die Überschrift auf der Website, nur mit einer Linie darunter (ADR 0055). */
+export const titelEingabe =
+  'min-h-16 w-full border-b-2 border-rand bg-transparent pb-1 font-display text-30 font-bold text-tinte placeholder:text-tinte-3 aria-invalid:border-b-4 aria-invalid:border-fehler disabled:text-tinte-2 md:text-48';
+
 /**
  * Rahmen eines Formularfelds der Verwaltung (K-07, K-11, K-16): Beschriftung, Hinweis und Fehler am Feld. Hinweis und
  * Fehler hängen über aria-describedby am Eingabefeld; der Fehler steht darunter mit Symbol und Klartext. Alle

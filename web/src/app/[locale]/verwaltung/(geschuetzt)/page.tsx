@@ -7,7 +7,7 @@ import { Startwand } from '@/components/verwaltung/uebersicht/Startwand';
 import { Listen } from '@/components/verwaltung/uebersicht/Listen';
 import { sichtbareKacheln } from '@/components/verwaltung/uebersicht/sichtbarkeit';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { funktionAn } from '@/lib/funktionen';
 import { darf, verlangeSeitenRecht, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { ladeUebersicht } from '@/server/queries/verwaltung/uebersicht';
@@ -57,9 +57,9 @@ export default async function Uebersicht() {
         }}
       />
       {leer ? (
-        <div className="flex flex-col items-center gap-4 px-6 py-12 text-center flaeche">
-          <Zustandsgrafik art="leer" />
-          <p className="text-tinte-2">{t('leer')}</p>
+        <div className="flex flex-wrap items-center gap-8 border-t-2 border-tinte pt-8">
+          <LeerBild />
+          <p className="text-20 text-tinte-2">{t('leer')}</p>
         </div>
       ) : null}
     </>

@@ -20,9 +20,9 @@ const eingabe =
 /** Abschnitt mit Legende (wie im Verwaltungsformular Veranstaltungen). */
 export function Abschnitt({ titel, kinder, spalten = true }: { titel: string; kinder: ReactNode; spalten?: boolean }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-4 p-5 flaeche md:p-6">
-      <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
-      <div className={cn('clear-both grid gap-4', spalten && 'md:grid-cols-2')}>{kinder}</div>
+    <fieldset className="formabschnitt">
+      <legend>{titel}</legend>
+      <div className={cn('grid gap-4', spalten && 'md:grid-cols-2')}>{kinder}</div>
     </fieldset>
   );
 }

@@ -4,6 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { pille } from '@/components/verwaltung/hatim/stil';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
+import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang } from '@/lib/i18n/format';
@@ -87,40 +89,36 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
           </Button>
         }
       />
-      <nav aria-label={t('jahre')}>
-        <ul className="flex flex-wrap gap-2">
-          {[heute.jahr - 1, heute.jahr, heute.jahr + 1, heute.jahr + 2].map((j) => (
-            <li key={j}>
-              <NextLink
-                href={`/verwaltung/besondere-tage?jahr=${j}`}
-                aria-current={j === jahr ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold tabular-nums no-underline',
-                  j === jahr
-                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                    : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
-                )}
-              >
-                {t('jahr', { jahr: j })}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <StandReiter
+        titel={t('jahre')}
+        reiter={[heute.jahr - 1, heute.jahr, heute.jahr + 1, heute.jahr + 2].map((j) => ({
+          schluessel: String(j),
+          label: t('jahr', { jahr: j }),
+          href: `/verwaltung/besondere-tage?jahr=${j}`,
+          aktiv: j === jahr,
+        }))}
+      />
 
-      <section aria-labelledby="vorschlaege" className="flex flex-col gap-3 p-5 flaeche md:p-6">
-        <h2 id="vorschlaege" className="font-display text-24 font-semibold">
-          {t('vorschlaege.titel', { jahr })}
-        </h2>
+      <Registerabschnitt
+        id="vorschlaege"
+        titel={t('vorschlaege.titel', { jahr })}
+        einleitung={offen.length ? <p className="text-16 text-tinte-2">{t('vorschlaege.text')}</p> : null}
+      >
         {offen.length ? (
           <>
-            <p className="max-w-einleitung text-16 text-tinte-2">{t('vorschlaege.text')}</p>
-            <ul className="grid gap-2 md:grid-cols-2">
+            <ul className="grid gap-x-8 gap-y-5 md:grid-cols-2">
               {offen.map((v) => (
-                <li key={`${v.schluessel}-${v.datum}`} className="flex flex-col rounded-md bg-sand px-4 py-2">
-                  <span className="font-bold">{tk(`tage.${v.schluessel}`)}</span>
-                  <span className="text-16 text-tinte-2">
-                    {datum(v.datum)} · {hijriText(v.datum, 'de-DE')}
+                <li key={`${v.schluessel}-${v.datum}`} className="flex items-center gap-4">
+                  <span
+                    aria-hidden
+                    className="kalenderblatt grid h-20 w-16 shrink-0 content-end justify-center bg-weiss pb-2 font-display text-36 leading-none font-bold tabular-nums shadow-s2"
+                  >
+                    {Number(v.datum.slice(8))}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-20 leading-tight font-bold">{tk(`tage.${v.schluessel}`)}</span>
+                    <span className="text-16 text-tinte-2">{datum(v.datum)}</span>
+                    <span className="text-16 text-tinte-2">{hijriText(v.datum, 'de-DE')}</span>
                   </span>
                 </li>
               ))}
@@ -136,7 +134,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
         ) : (
           <p className="text-16 text-tinte-2">{t('vorschlaege.keine', { jahr })}</p>
         )}
-      </section>
+      </Registerabschnitt>
 
       {eintraege.length === 0 ? (
         <ListenLeer text={t('leer', { jahr })} />

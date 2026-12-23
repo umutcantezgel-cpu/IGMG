@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { HatimFormular } from '@/components/verwaltung/hatim/HatimFormular';
+import { HatimRose } from '@/components/verwaltung/hatim/HatimRose';
 import { pille, SICHTBAR_FARBE, STATUS_FARBE } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -32,11 +33,15 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
     mitNamen ? ladeHatimNamen(id, a) : Promise.resolve(null),
   ]);
   const tag = (d: Date) => datumOhneWochentag(d, 'de');
-  const schritt = (s: HatimSchritt, variante: 'default' | 'outline' = 'outline') => (
+  const schritt = (s: HatimSchritt, haupt = false) => (
     <form action={setzeHatimZustand}>
       <input type="hidden" name="id" value={h.id} />
       <input type="hidden" name="schritt" value={s} />
-      <Button type="submit" variant={variante}>
+      <Button
+        type="submit"
+        variant={haupt ? 'default' : 'outline'}
+        className={haupt ? 'bg-gold text-gruen-950 hover:bg-lampe hover:text-gruen-950' : undefined}
+      >
         {t(`zustand.${s}`)}
       </Button>
     </form>
@@ -53,48 +58,59 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
       <VerwaltungsKopf titel={h.titel.de} kennung={tg('gruppe.inhalte')} />
       {suche.angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
 
-      <section aria-labelledby="hatim-zustand" className="flex flex-col gap-4 p-5 flaeche md:p-6">
-        <h2 id="hatim-zustand" className="font-display text-24 font-semibold">
-          {t('zustand.titel')}
-        </h2>
-        <p className="flex flex-wrap gap-2">
-          <span className={cn(pille, SICHTBAR_FARBE[h.oeffentlich])}>{t(`sichtbarkeit.${h.oeffentlich}`)}</span>
-          <span className={cn(pille, STATUS_FARBE[h.status])}>{t(`status.${h.status}`)}</span>
-        </p>
-        <p className="text-16 text-tinte-2">
-          {h.status === 'archiviert'
-            ? t('zustand.archivText')
-            : h.oeffentlich === 'veroeffentlicht'
-              ? t('zustand.veroeffentlichtText')
-              : t('zustand.entwurfText')}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {h.oeffentlich === 'entwurf' ? schritt('veroeffentlichen', 'default') : schritt('zurueckziehen')}
-          {h.status === 'offen' ? schritt('abschliessen') : schritt('oeffnen')}
-          {h.status !== 'archiviert' ? schritt('archivieren') : null}
-          {h.oeffentlich === 'veroeffentlicht' ? (
-            <Button asChild variant="outline">
-              <NextLink href={pfadFuer({ pathname: '/hatim/[id]', params: { id: h.id } }, 'de')}>
-                <ExternalLink aria-hidden />
-                {t('oeffentlich')}
-              </NextLink>
-            </Button>
+      <section
+        aria-labelledby="hatim-zustand"
+        className="grid items-center gap-x-10 gap-y-6 bg-gruen-950 p-5 text-weiss md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:p-8"
+      >
+        <HatimRose
+          gelesen={h.teile.filter((x) => x === 'gelesen').length}
+          vergeben={h.vergeben}
+          teile={h.teile}
+          className="mx-auto h-auto w-full max-w-96"
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <h2 id="hatim-zustand" className="text-24 font-bold md:text-36">
+            {t('zustand.titel')}
+          </h2>
+          <p className="flex flex-wrap gap-2">
+            <span className={cn(pille, SICHTBAR_FARBE[h.oeffentlich])}>{t(`sichtbarkeit.${h.oeffentlich}`)}</span>
+            <span className={cn(pille, STATUS_FARBE[h.status])}>{t(`status.${h.status}`)}</span>
+          </p>
+          <p className="text-18 text-gruen-100">
+            {h.status === 'archiviert'
+              ? t('zustand.archivText')
+              : h.oeffentlich === 'veroeffentlicht'
+                ? t('zustand.veroeffentlichtText')
+                : t('zustand.entwurfText')}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {h.oeffentlich === 'entwurf' ? schritt('veroeffentlichen', true) : schritt('zurueckziehen')}
+            {h.status === 'offen' ? schritt('abschliessen') : schritt('oeffnen')}
+            {h.status !== 'archiviert' ? schritt('archivieren') : null}
+            {h.oeffentlich === 'veroeffentlicht' ? (
+              <Button asChild variant="outline">
+                <NextLink href={pfadFuer({ pathname: '/hatim/[id]', params: { id: h.id } }, 'de')}>
+                  <ExternalLink aria-hidden />
+                  {t('oeffentlich')}
+                </NextLink>
+              </Button>
+            ) : null}
+          </div>
+          {h.oeffentlich === 'entwurf' && h.vergeben === 0 ? (
+            <form action={loescheHatim} className="flex flex-wrap items-center gap-3 border-t border-gruen-700 pt-4">
+              <input type="hidden" name="id" value={h.id} />
+              <Button type="submit" variant="outline" className="hover:border-fehler hover:bg-fehler-toenung hover:text-fehler">
+                {t('zustand.loeschen')}
+              </Button>
+              <span className="text-16 text-gruen-100">{t('zustand.loeschenText')}</span>
+            </form>
           ) : null}
         </div>
-        {h.oeffentlich === 'entwurf' && h.vergeben === 0 ? (
-          <form action={loescheHatim} className="flex flex-wrap items-center gap-3 border-t border-linie pt-4">
-            <input type="hidden" name="id" value={h.id} />
-            <Button type="submit" variant="outline" className="hover:border-fehler hover:bg-fehler-toenung hover:text-fehler">
-              {t('zustand.loeschen')}
-            </Button>
-            <span className="text-16 text-tinte-2">{t('zustand.loeschenText')}</span>
-          </form>
-        ) : null}
       </section>
 
       <HatimFormular aktion={speichereHatim} startwerte={{ ...hatimWerte(h), id: h.id }} modus="bearbeiten" />
 
-      <section aria-labelledby="hatim-stand" className="flex flex-col gap-4 p-5 flaeche md:p-6">
+      <section aria-labelledby="hatim-stand" className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="hatim-stand" className="font-display text-24 font-semibold">

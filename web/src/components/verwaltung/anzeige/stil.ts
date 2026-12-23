@@ -6,4 +6,4 @@ export const FREIGABE_FARBE = {
   zur_pruefung: 'bg-warnung-toenung text-tinte',
   geprueft: 'bg-gruen-50 text-gruen-800',
 } as const;
-export const KARTE = 'flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:p-6';
+export const KARTE = 'flex flex-col gap-4 border-t-2 border-tinte bg-weiss p-5 shadow-s1 md:p-6';

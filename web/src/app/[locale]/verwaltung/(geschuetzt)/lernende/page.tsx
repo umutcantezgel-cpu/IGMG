@@ -1,26 +1,18 @@
-import { ArrowRight, Eye, Sheet } from 'lucide-react';
+import { Eye, Sheet } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { DarstellungWahl } from '@/components/verwaltung/lernen/DarstellungWahl';
-import {
-  ansichtAktiv,
-  ansichtInaktiv,
-  ansichtLink,
-  feldKlein,
-  karte,
-  pilleGut,
-  pilleNeutral,
-  pilleWarnung,
-} from '@/components/verwaltung/lernen/stil';
+import { feldKlein, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
+import { Einstieg } from '@/components/verwaltung/register/Einstieg';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { alterAus } from '@/lib/chat/regeln';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
-import { cn } from '@/lib/utils';
 import { ladeGruppenAuswahl } from '@/server/queries/verwaltung/gruppen';
 import { ladeLernendeListe, lernendeFilterSchema, type LernendeZeile } from '@/server/queries/verwaltung/lernende';
 
@@ -80,39 +72,22 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
         aktion={<DarstellungWahl aktiv="liste" />}
       />
       {/* Schülertabelle (ADR 0054): deutlicher Einstieg in die Arbeit wie mit der bisherigen Google-Tabelle */}
-      <section aria-labelledby="lernende-tabelle" className={cn(karte, 'border-gruen-700 bg-gruen-50 md:flex-row md:items-center')}>
-        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-gruen-700 text-weiss">
-          <Sheet className="size-7" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id="lernende-tabelle" className="font-text text-20 font-bold tracking-normal">
-            {ts('titel')}
-          </h2>
-          <p className="text-16 text-tinte-2">{ts('text')}</p>
-        </div>
-        <Button asChild className="druck self-start md:self-center">
-          <NextLink href="/verwaltung/lernende/tabelle">
-            {ts('knopf')}
-            <ArrowRight aria-hidden />
-          </NextLink>
-        </Button>
-      </section>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <nav aria-label={t('ansichten')}>
-          <ul className="flex flex-wrap gap-2">
-            {STATUS.map((s) => (
-              <li key={s}>
-                <NextLink
-                  href={href(s)}
-                  aria-current={filter.status === s ? 'page' : undefined}
-                  className={cn(ansichtLink, filter.status === s ? ansichtAktiv : ansichtInaktiv)}
-                >
-                  {t(`statusFilter.${s}`)}
-                </NextLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <Einstieg
+        id="lernende-tabelle"
+        titel={ts('titel')}
+        text={ts('text')}
+        href="/verwaltung/lernende/tabelle"
+        knopf={ts('knopf')}
+        symbol={Sheet}
+      />
+      <StandReiter
+        titel={t('ansichten')}
+        reiter={STATUS.map((x) => ({ schluessel: x, label: t(`statusFilter.${x}`), href: href(x), aktiv: filter.status === x }))}
+      />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p className="font-display text-30 leading-none font-bold tabular-nums" role="status">
+          {t('anzahl', { anzahl: liste.length })}
+        </p>
         <form method="get" action="/verwaltung/lernende" className="flex flex-wrap items-end gap-2">
           {filter.status !== 'aktiv' ? <input type="hidden" name="status" value={filter.status} /> : null}
           <label className="flex min-w-0 flex-col gap-1 font-bold">
@@ -131,9 +106,6 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
           </Button>
         </form>
       </div>
-      <p className="text-16 text-tinte-2" role="status">
-        {t('anzahl', { anzahl: liste.length })}
-      </p>
       {liste.length === 0 ? (
         <ListenLeer
           text={t('leer')}

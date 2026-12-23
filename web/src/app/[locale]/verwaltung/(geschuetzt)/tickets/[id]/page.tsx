@@ -14,7 +14,7 @@ import { TICKET_PRIORITAETEN, TICKET_STATUS } from '@/lib/validierung/ticket';
 import { aendereTicket, kommentiereTicket } from '@/server/actions/tickets';
 import { darfBearbeiten, darfKommentieren, ladeTicketDetail } from '@/server/queries/verwaltung/tickets';
 
-const karte = 'flex flex-col gap-4 flaeche p-5 md:p-6';
+const karte = 'flex flex-col gap-4 border-t-2 border-tinte pt-4';
 
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
 
@@ -46,27 +46,33 @@ export default async function TicketDetail({ params, searchParams }: PageProps<'
         {t('zurueck')}
       </NextLink>
 
-      <div className="flex flex-col gap-3">
-        <p className="text-16 text-tinte-2">
-          {ticketNummer(d.nummer)} · {t(`typ.${d.typ}`)} · {organisation}
+      {/* Laufzettel: Abriss mit der Nummer, daneben worum es geht */}
+      <div className="kalenderblatt grid bg-weiss pt-3.5 shadow-s2 md:grid-cols-[auto_minmax(0,1fr)]">
+        <p className="flex items-center justify-center border-dashed border-rand p-5 zeit text-48 leading-none text-tinte max-md:justify-start max-md:border-b-2 md:border-r-2 md:p-10 md:text-anzeige-64">
+          {ticketNummer(d.nummer)}
         </p>
-        <h1 className="text-30 break-words md:text-36">{d.titel}</h1>
-        <div className="flex flex-wrap gap-2">
-          <span className={cn(PILLE, PRIORITAET_TON[d.prioritaet])}>{t(`prioritaet.${d.prioritaet}`)}</span>
-          <span className={cn(PILLE, STATUS_TON[d.status])}>{t(`status.${d.status}`)}</span>
+        <div className="flex min-w-0 flex-col justify-center gap-3 p-5 md:p-8">
+          <p className="text-18 text-tinte-2">
+            {t(`typ.${d.typ}`)} · {organisation}
+          </p>
+          <h1 className="text-30 break-words md:text-36">{d.titel}</h1>
+          <div className="flex flex-wrap gap-2">
+            <span className={cn(PILLE, PRIORITAET_TON[d.prioritaet])}>{t(`prioritaet.${d.prioritaet}`)}</span>
+            <span className={cn(PILLE, STATUS_TON[d.status])}>{t(`status.${d.status}`)}</span>
+          </div>
         </div>
       </div>
 
       {sp.angelegt === '1' ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
+        <div className="flex flex-col gap-8 lg:col-span-2">
           <section aria-labelledby="ticket-beschreibung" className={karte}>
             <h2 id="ticket-beschreibung" className="text-24">
               {t('detail.beschreibung')}
             </h2>
             {d.beschreibung ? (
-              <p className="break-words whitespace-pre-line">{d.beschreibung}</p>
+              <p className="max-w-text text-20 break-words whitespace-pre-line">{d.beschreibung}</p>
             ) : (
               <p className="text-tinte-2">
                 {t(melder.art === 'keiner' ? 'detail.keineBeschreibung' : 'detail.beschreibungVerschluesselt')}
@@ -133,11 +139,14 @@ export default async function TicketDetail({ params, searchParams }: PageProps<'
             {d.kommentare.length ? (
               <ol className="flex flex-col gap-3">
                 {d.kommentare.map((k) => (
-                  <li key={k.id} className="flex flex-col gap-1 border-b border-linie pb-3 last:border-0">
+                  <li
+                    key={k.id}
+                    className={cn('flex flex-col gap-1 border-l-6 p-4', k.intern ? 'border-gold bg-lampe' : 'border-kobalt bg-weiss')}
+                  >
                     <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
                       <span className="font-bold text-tinte">{k.autorName ?? t('verlauf.unbekannt')}</span>
                       <time dateTime={k.erstelltAm.toISOString()}>{zeitpunkt(k.erstelltAm)}</time>
-                      <span className={cn(PILLE, k.intern ? 'bg-sand text-tinte' : 'bg-info-toenung text-info')}>
+                      <span className={cn(PILLE, k.intern ? 'bg-weiss text-tinte' : 'bg-info-toenung text-info')}>
                         {k.intern ? t('verlauf.intern') : t('verlauf.nichtIntern')}
                       </span>
                     </span>
@@ -157,7 +166,7 @@ export default async function TicketDetail({ params, searchParams }: PageProps<'
           </section>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           {aendern ? (
             <section aria-labelledby="ticket-aenderung" className={karte}>
               <h2 id="ticket-aenderung" className="text-24">

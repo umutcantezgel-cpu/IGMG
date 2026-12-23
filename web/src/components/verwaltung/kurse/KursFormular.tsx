@@ -38,9 +38,9 @@ const BESCHRIFTET: readonly string[] = [
 
 function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
-      <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
-      <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
+    <fieldset className="formabschnitt">
+      <legend>{titel}</legend>
+      <div className="grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
   );
 }
@@ -278,7 +278,7 @@ export function KursFormular({
           }
         />
 
-        <details className="p-5 flaeche md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+        <details className="border-t-2 border-tinte py-5" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
           <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
           <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
           <div className="mt-4 grid gap-6 lg:grid-cols-2">

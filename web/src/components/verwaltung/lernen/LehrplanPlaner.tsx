@@ -35,10 +35,12 @@ import {
   type PlanEingabe,
   type Themen,
 } from '@/lib/lernen/plan';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { StufenStern } from '@/components/website/ornament/StufenStern';
 import { cn } from '@/lib/utils';
 import type { PlanZustand } from '@/server/actions/lehrplan-planer';
-import { feldKlein, karte, pilleGut, pilleNeutral, pilleWarnung } from './stil';
+import { blattTeile, Fassung, stufenGlasur } from './planerfliesen';
+import { feldKlein, pilleGut, pilleNeutral, pilleWarnung } from './stil';
 import { useZiehen, type ZugQuelle } from './ziehen';
 
 export type PlanerStufe = { id: string; nr: number; titel: string; titelTr: string | null };
@@ -334,9 +336,9 @@ export function LehrplanPlaner({
 
   const status = (stufeId: string) => {
     const liste = belegt.get(stufeId) ?? [];
-    if (!liste.length) return { text: t('stufen.offen'), klasse: pilleNeutral };
-    if (liste.length === 1) return { text: t('stufen.eingeplantAm', { termin: kurz(liste[0]) }), klasse: pilleGut };
-    return { text: t('stufen.eingeplantMehrfach', { anzahl: liste.length, termin: kurz(liste[0]) }), klasse: pilleGut };
+    if (!liste.length) return { text: t('stufen.offen'), liegt: false };
+    if (liste.length === 1) return { text: t('stufen.eingeplantAm', { termin: kurz(liste[0]) }), liegt: true };
+    return { text: t('stufen.eingeplantMehrfach', { anzahl: liste.length, termin: kurz(liste[0]) }), liegt: true };
   };
 
   const geist = zug ? stufeNach.get(zug.stufeId) : undefined;
@@ -344,9 +346,19 @@ export function LehrplanPlaner({
   return (
     <div className="flex flex-col gap-6">
       {/* Fortschritt und Werkzeuge */}
-      <section aria-labelledby={`${basis}-stand`} className={karte}>
-        <div className="flex flex-col gap-2">
-          <h2 id={`${basis}-stand`} className="font-text text-20 font-bold tracking-normal">
+      <section
+        aria-labelledby={`${basis}-stand`}
+        className="relative isolate flex flex-col gap-6 overflow-clip bg-gruen-950 p-5 text-weiss md:p-8"
+      >
+        <Gitter
+          art="quadrat10"
+          groesse={210}
+          winkel={54}
+          strich={1.6}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
+        />
+        <div className="flex flex-col gap-4">
+          <h2 id={`${basis}-stand`} className="text-24 font-bold md:text-36">
             {stufen.length
               ? t('fortschritt.text', { eingeplant: zaehler.eingeplant, gesamt: zaehler.gesamt })
               : t('fortschritt.ohneStufen')}
@@ -354,12 +366,20 @@ export function LehrplanPlaner({
           {stufen.length ? (
             <>
               {/* Die Wand füllt sich: je Stufe eine Fliese, eingeplante sind glasiert */}
-              <div aria-hidden className="flex flex-wrap gap-1.5">
-                {stufen.map((s) => (
-                  <StufenStern key={s.id} nr={s.nr} offen={!belegt.get(s.id)?.length} />
-                ))}
+              <div aria-hidden className="flex flex-wrap gap-1">
+                {stufen.map((s) => {
+                  const liegt = Boolean(belegt.get(s.id)?.length);
+                  return (
+                    <StufenStern
+                      key={`${s.id}-${liegt}`}
+                      nr={s.nr}
+                      offen={!liegt}
+                      className={cn('size-12 text-20 md:size-16 md:text-24', liegt ? 'plan-rastet' : 'bg-gruen-800 text-gruen-100')}
+                    />
+                  );
+                })}
               </div>
-              <p className="text-16 text-tinte-2">
+              <p className="text-18 text-gruen-100 empty:hidden">
                 {zaehler.eingeplant === zaehler.gesamt ? t('fortschritt.alle') : zaehler.eingeplant ? null : t('fortschritt.keine')}
               </p>
             </>
@@ -372,7 +392,7 @@ export function LehrplanPlaner({
                 <Button
                   id={id.verteilen}
                   type="button"
-                  variant="secondary"
+                  variant="aufDunkel"
                   onClick={verteile}
                   disabled={!offen || !frei}
                   aria-describedby={`${basis}-verteilen-hinweis`}
@@ -431,7 +451,7 @@ export function LehrplanPlaner({
               </Dialog>
             </div>
             {stufen.length ? (
-              <p id={`${basis}-verteilen-hinweis`} className="text-16 text-tinte-2">
+              <p id={`${basis}-verteilen-hinweis`} className="max-w-text text-16 text-gruen-100">
                 {!offen ? t('werkzeug.nichtsOffen') : !frei ? t('werkzeug.keinFreierTermin') : t('werkzeug.verteilenHinweis')}
               </p>
             ) : null}
@@ -442,10 +462,10 @@ export function LehrplanPlaner({
             {t('hinweis.ausgefallen', { anzahl: ausgefallenBelegt })}
           </p>
         ) : null}
-        <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
-          <span key={ansage.n}>{ansage.text}</span>
-        </p>
       </section>
+      <p role="status" className="-mt-3 min-h-6 text-18 font-bold text-gruen-800">
+        <span key={ansage.n}>{ansage.text}</span>
+      </p>
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
         {/* Stufen */}
@@ -453,10 +473,10 @@ export function LehrplanPlaner({
           aria-labelledby={`${basis}-stufen`}
           data-ablage={bearbeiten ? 'liste' : undefined}
           className={cn(
-            karte,
+            'flex min-w-0 flex-col gap-4',
             // Klebt neben den Terminen; endet über der Speicherleiste (`--leiste-hoehe`), damit nichts Fokussiertes darunter liegt
             'relative transition-colors xl:sticky xl:top-0 xl:max-h-[calc(100svh-var(--leiste-hoehe,0px))] xl:overflow-y-auto',
-            zug?.ziel === 'liste' && 'border-fehler bg-fehler-toenung',
+            zug?.ziel === 'liste' && 'bg-fehler-toenung',
           )}
         >
           <h2 id={`${basis}-stufen`} className="text-30 font-bold">
@@ -464,7 +484,7 @@ export function LehrplanPlaner({
           </h2>
           {bearbeiten && stufen.length ? <p className="text-16 text-tinte-2">{t('stufen.hinweis')}</p> : null}
           {stufen.length ? (
-            <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 xl:pr-2 xl:pb-2">
               {stufen.map((s) => {
                 const st = status(s.id);
                 const gewuenscht = wahl[s.id];
@@ -475,43 +495,58 @@ export function LehrplanPlaner({
                 return (
                   <li
                     key={s.id}
-                    className={cn(
-                      'flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-3',
-                      zug?.art === 'karte' && zug.stufeId === s.id && 'opacity-60',
-                    )}
+                    className={cn('flex min-w-0 flex-col bg-weiss shadow-s1', zug?.art === 'karte' && zug.stufeId === s.id && 'opacity-60')}
                   >
                     <div
-                      className={cn('flex items-start gap-3', bearbeiten && 'cursor-grab')}
+                      className={cn(
+                        'relative isolate flex flex-1 items-start gap-3 overflow-clip p-4',
+                        stufenGlasur(s.nr),
+                        bearbeiten && 'cursor-grab',
+                      )}
                       {...griffFuer({ art: 'karte', stufeId: s.id, von: null })}
                     >
+                      <Gitter
+                        art="acht"
+                        groesse={104}
+                        winkel={67.5}
+                        strich={1.6}
+                        className="absolute inset-0 -z-10 size-full platte-auslauf opacity-40"
+                      />
                       <span
                         data-griff
                         aria-hidden
-                        className={cn('flex min-h-12 shrink-0 items-center gap-1 text-tinte-2 select-none', bearbeiten && 'touch-none')}
+                        className={cn('flex min-h-14 shrink-0 items-center gap-1 select-none', bearbeiten && 'touch-none')}
                       >
-                        {bearbeiten ? <GripVertical className="size-5" /> : null}
-                        <StufenStern nr={s.nr} />
+                        {bearbeiten ? <GripVertical className="size-6" /> : null}
+                        <span className="grid size-14 place-items-center bg-weiss font-display text-24 font-bold text-tinte sternform">
+                          {s.nr}
+                        </span>
                       </span>
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <h3 className="font-text text-18 font-bold tracking-normal text-pretty">
+                        <h3 className="text-20 leading-tight font-bold text-pretty">
                           <span className="sr-only">{t('stufen.nummer', { nr: s.nr })}: </span>
                           {s.titel}
                         </h3>
                         {s.titelTr ? (
-                          <span lang="tr" className="text-16 text-tinte-2">
+                          <span lang="tr" className="text-16">
                             {s.titelTr}
                           </span>
                         ) : null}
                         <span
                           key={st.text}
-                          className={cn(st.klasse, 'self-start text-pretty whitespace-normal', zuletzt?.stufeId === s.id && 'tritt-auf')}
+                          className={cn(
+                            'mt-1 inline-flex items-center gap-1.5 self-start text-16 text-pretty',
+                            st.liegt && 'font-bold',
+                            zuletzt?.stufeId === s.id && 'tritt-auf',
+                          )}
                         >
+                          {st.liegt ? <CalendarCheck aria-hidden className="size-4 shrink-0" /> : null}
                           {st.text}
                         </span>
                       </div>
                     </div>
                     {bearbeiten ? (
-                      <div className="flex flex-wrap items-end gap-2">
+                      <div className="flex flex-wrap items-end gap-2 p-4">
                         <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-16 font-bold">
                           <span>
                             {t('stufen.einplanenIn')}
@@ -597,13 +632,13 @@ export function LehrplanPlaner({
           </div>
           {monateListe.map((m) => (
             <section key={m.monat} aria-labelledby={`${basis}-m-${m.monat}`} className="flex flex-col gap-4">
-              <h3 id={`${basis}-m-${m.monat}`} className="text-30 font-bold">
+              <h3 id={`${basis}-m-${m.monat}`} className="border-b-2 border-tinte pb-2 text-24 font-bold md:text-36">
                 {monate[m.monat] ?? m.monat}
               </h3>
               {m.wochen.map((w) => (
-                <div key={w.schluessel} className="flex flex-col gap-2">
-                  <p className="text-16 font-bold text-tinte-2 tabular-nums">{t('termine.kw', { woche: w.woche })}</p>
-                  <ul className="grid gap-3 md:grid-cols-2">
+                <div key={w.schluessel} className="grid gap-x-4 gap-y-2 md:grid-cols-[4rem_minmax(0,1fr)]">
+                  <p className="text-18 font-bold text-tinte-2 tabular-nums md:pt-7">{t('termine.kw', { woche: w.woche })}</p>
+                  <ul className="grid gap-x-4 gap-y-5 md:grid-cols-2">
                     {w.termine.map((tm) => {
                       const chips = stufenIn(belegung, tm.id);
                       const vorbei = tm.datum < heute;
@@ -611,6 +646,7 @@ export function LehrplanPlaner({
                       const moeglich =
                         Boolean(zug) && !tm.ausgefallen && zug?.von !== tm.id && darfHinein(termine, belegung, zug?.stufeId ?? '', tm.id);
                       const istZiel = zug?.ziel === `termin:${tm.id}`;
+                      const blatt = blattTeile(tm.lang, tm.datum);
                       return (
                         <li
                           key={tm.id}
@@ -619,26 +655,36 @@ export function LehrplanPlaner({
                           aria-labelledby={`${id.tile(tm.id)}-k`}
                           data-ablage={bearbeiten && !tm.ausgefallen ? `termin:${tm.id}` : undefined}
                           className={cn(
-                            'flex min-w-0 flex-col gap-3 border-2 p-4 transition-colors',
-                            tm.ausgefallen
-                              ? 'border-dashed border-rand bg-sand'
-                              : vorbei
-                                ? 'border-transparent border-t-rand bg-papier'
-                                : 'border-transparent border-t-tinte bg-weiss',
-                            moeglich && 'border-dashed border-gruen-700',
-                            istZiel && 'border-solid border-gruen-700 bg-gruen-50',
+                            'kalenderblatt flex min-w-0 flex-col gap-3 p-4 pt-7 outline-offset-0 transition-colors',
+                            tm.ausgefallen || vorbei ? 'bg-sand' : 'bg-weiss shadow-s1',
+                            moeglich && 'outline-2 outline-gruen-700 outline-dashed',
+                            istZiel && 'bg-gruen-100 outline-4 outline-gruen-700',
                           )}
                         >
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                            <h4 id={`${id.tile(tm.id)}-k`} className="font-text text-18 font-bold tracking-normal">
-                              {tm.lang}
-                            </h4>
-                            <span className="flex flex-wrap items-center gap-1.5 text-16 text-tinte-2 tabular-nums">
-                              {tm.zeit ? t('termine.uhr', { zeit: tm.zeit }) : null}
-                              {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
-                              {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
-                              {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
+                          <div className="flex items-center gap-4">
+                            <span
+                              aria-hidden
+                              className={cn(
+                                'zeit text-anzeige-64 leading-none',
+                                tm.ausgefallen || vorbei ? 'text-tinte-3' : istHeute ? 'text-koralle' : 'text-tinte',
+                                tm.ausgefallen && 'line-through decoration-4',
+                              )}
+                            >
+                              {blatt.tag}
                             </span>
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <h4 id={`${id.tile(tm.id)}-k`} className="text-20 leading-tight font-bold">
+                                <span className="sr-only">{tm.lang}</span>
+                                <span aria-hidden>{blatt.wochentag}</span>
+                              </h4>
+                              <span className="text-16 text-tinte-2 tabular-nums">
+                                <span aria-hidden>{blatt.monat}</span>
+                                {tm.zeit ? <span className="block">{t('termine.uhr', { zeit: tm.zeit })}</span> : null}
+                              </span>
+                            </div>
+                            {istHeute ? <span className={pilleGut}>{t('termine.heute')}</span> : null}
+                            {vorbei ? <span className={pilleNeutral}>{t('termine.vorbei')}</span> : null}
+                            {tm.ausgefallen ? <span className={pilleWarnung}>{t('termine.ausgefallen')}</span> : null}
                           </div>
                           {chips.length ? (
                             <ol aria-label={t('termine.stufenIm', { termin: tm.kurz })} className="flex flex-col gap-2">
@@ -652,27 +698,33 @@ export function LehrplanPlaner({
                                     key={sid}
                                     onKeyDown={(e) => tasteChip(e, sid, tm.id)}
                                     className={cn(
-                                      'flex flex-wrap items-center gap-2 rounded-md bg-gruen-50 p-2',
-                                      zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'tritt-auf',
+                                      'flex flex-col gap-1',
+                                      zuletzt?.stufeId === sid && zuletzt.terminId === tm.id && 'plan-rastet',
                                       zug?.art === 'chip' && zug.stufeId === sid && zug.von === tm.id && 'opacity-50',
                                     )}
                                   >
                                     <div
-                                      className={cn('flex min-w-0 flex-1 basis-40 items-center gap-2', bearbeiten && 'cursor-grab')}
+                                      className={cn(
+                                        'flex min-w-0 items-center gap-2 p-2 pr-3',
+                                        stufenGlasur(name.nr),
+                                        bearbeiten && 'cursor-grab',
+                                      )}
                                       {...griffFuer({ art: 'chip', stufeId: sid, von: tm.id })}
                                     >
                                       <span
                                         data-griff
                                         aria-hidden
                                         className={cn(
-                                          'flex min-h-12 shrink-0 items-center gap-0.5 text-tinte-2 select-none',
+                                          'flex min-h-12 shrink-0 items-center gap-0.5 select-none',
                                           bearbeiten && 'touch-none',
                                         )}
                                       >
                                         {bearbeiten ? <GripVertical className="size-5" /> : null}
-                                        <StufenStern nr={name.nr} className="size-9 text-16" />
+                                        <span className="grid size-11 place-items-center bg-weiss font-display text-18 font-bold text-tinte sternform">
+                                          {name.nr}
+                                        </span>
                                       </span>
-                                      <span className="min-w-0 font-bold text-pretty">
+                                      <span className="min-w-0 font-display text-18 leading-tight font-bold text-pretty">
                                         <span className="sr-only">{t('stufen.nummer', { nr: name.nr })}: </span>
                                         {name.titel}
                                       </span>
@@ -726,7 +778,8 @@ export function LehrplanPlaner({
                               })}
                             </ol>
                           ) : (
-                            <p className="text-16 text-tinte-2">
+                            <p className="flex items-center gap-3 text-18 text-tinte-2">
+                              {tm.ausgefallen ? null : <Fassung ziel={istZiel} bereit={moeglich} />}
                               {tm.ausgefallen ? t('termine.nichtBelegbar') : istZiel ? t('termine.hierAblegen') : t('termine.frei')}
                             </p>
                           )}
@@ -745,7 +798,7 @@ export function LehrplanPlaner({
                                   setThemen((alt) => ({ ...alt, [tm.id]: wert }));
                                   setRueck(null);
                                 }}
-                                className={cn(feldKlein, 'font-normal')}
+                                className="min-h-12 w-full min-w-0 border-b-2 border-rand bg-transparent text-18 font-normal placeholder:text-tinte-3"
                               />
                             </label>
                           ) : themen[tm.id] ? (
@@ -844,9 +897,12 @@ export function LehrplanPlaner({
         <div
           ref={geistRef}
           aria-hidden
-          className="pointer-events-none fixed top-0 left-0 z-(--ebene-overlay) flex max-w-72 items-center gap-2 rounded-md bg-weiss px-3 py-2 font-bold shadow-s3 motion-safe:-rotate-2"
+          className={cn(
+            'pointer-events-none fixed top-0 left-0 z-(--ebene-overlay) flex max-w-80 items-center gap-3 p-3 pr-5 font-display text-20 font-bold shadow-s3 motion-safe:-rotate-3',
+            stufenGlasur(geist.nr),
+          )}
         >
-          <StufenStern nr={geist.nr} />
+          <span className="grid size-12 shrink-0 place-items-center bg-weiss text-tinte sternform">{geist.nr}</span>
           <span className="min-w-0 truncate">{geist.titel}</span>
         </div>
       ) : null}

@@ -1,6 +1,7 @@
 import { Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -138,26 +139,7 @@ export default async function KurseVerwalten({ searchParams }: PageProps<'/[loca
   return (
     <>
       <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={darfBearbeiten && !leer ? anlegen : null} />
-      <nav aria-label={t('ansichten')}>
-        <ul className="flex gap-2">
-          {ansichten.map((v) => (
-            <li key={v.schluessel}>
-              <NextLink
-                href={v.href}
-                aria-current={v.aktiv ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-12 items-center rounded-pill border px-4 font-bold no-underline',
-                  v.aktiv
-                    ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss'
-                    : 'border-rand bg-weiss text-tinte hover:bg-gruen-50 hover:text-tinte',
-                )}
-              >
-                {v.label}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {papierkorb ? <Meldung art="info">{t('papierkorbHinweis')}</Meldung> : null}
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfBearbeiten && !papierkorb ? anlegen : undefined} />

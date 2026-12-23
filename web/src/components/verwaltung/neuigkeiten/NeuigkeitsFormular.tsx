@@ -5,8 +5,9 @@ import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
 import { BildFeld } from '@/components/verwaltung/medienwahl/BildFeld';
 import { MedienWahlDialog, type MedienWahlHandle } from '@/components/verwaltung/medienwahl/MedienWahlDialog';
 import { RichTextEditor } from '@/components/verwaltung/RichTextEditor';
@@ -22,10 +23,10 @@ type Sprache = 'De' | 'Tr' | 'En';
 /** Tiptap-Dokumente der drei Sprachen als Startwert der Editoren (`null` = kein Text). */
 type Texte = { de: JSONContent | null; tr: JSONContent | null; en: JSONContent | null };
 
-function Abschnitt({ titel, kinder }: { titel: string; kinder: ReactNode }) {
+function Abschnitt({ titel, kinder, blatt = false }: { titel: string; kinder: ReactNode; blatt?: boolean }) {
   return (
-    <fieldset className="flex flex-col gap-4 p-5 flaeche md:p-6">
-      <legend className="float-left mb-2 w-full font-display text-24 font-semibold">{titel}</legend>
+    <fieldset className={blatt ? 'schreibblatt' : 'formabschnitt'}>
+      <legend>{titel}</legend>
       <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
   );
@@ -109,7 +110,7 @@ export function NeuigkeitsFormular({
           required={opt.pflicht}
           maxLength={opt.max}
           placeholder={opt.platzhalter}
-          className={eingabe}
+          className={feld === 'titelDe' ? titelEingabe : eingabe}
         />
       )}
     />
@@ -212,6 +213,7 @@ export function NeuigkeitsFormular({
 
       <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
         <Abschnitt
+          blatt
           titel={t('formular.abschnittInhalt')}
           kinder={
             <>
@@ -298,7 +300,7 @@ export function NeuigkeitsFormular({
           }
         />
 
-        <details className="p-5 flaeche md:p-6" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+        <details className="border-t-2 border-tinte py-5" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
           <summary className="cursor-pointer font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
           <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
           <div className="mt-4 grid gap-6 lg:grid-cols-2">
@@ -328,12 +330,12 @@ export function NeuigkeitsFormular({
 
       {!nurLesen ? <MedienWahlDialog ref={medienWahl} bilder={bilder} /> : null}
       {!nurLesen ? (
-        <div className="flex flex-wrap gap-3">
+        <SpeicherBalken>
           <Button type="submit" disabled={laeuft}>
             <Save aria-hidden />
             {laeuft ? t('formular.speichert') : modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}
           </Button>
-        </div>
+        </SpeicherBalken>
       ) : null}
     </form>
   );

@@ -1,8 +1,8 @@
 import { Calendar, Clock } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { KUERZEL_TON } from '@/components/verwaltung/organisationTon';
 import { KENNUNG } from '@/components/verwaltung/seiteninhalte-organisationen/bereiche';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { datumLang, isoZeit, zeitspanne } from '@/lib/i18n/format';
 import { ORGANISATION_KUERZEL, type OrganisationKuerzel } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
@@ -21,14 +21,15 @@ export type ListenTexte = {
 type KommendEintrag = KommendeVeranstaltung;
 
 /**
- * Leerzustand einer Kurzliste (REFERENZ §2): Zustandsgrafik „leer“ und ein Satz. Dekorativ; der Satz trägt die Bedeutung.
+ * Leerzustand einer Kurzliste (REFERENZ §2): Nische mit dem Gegenstand des Bereichs und ein Satz. Dekorativ; der Satz
+ * trägt die Bedeutung.
  * Ohne Rahmen, die Liste steht frei. Ein Schritt weiter (Link) fehlt noch: siehe Bericht.
  */
-function Leerzustand({ text }: { text: string }) {
+function Leerzustand({ text, bereich }: { text: string; bereich: string }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
-      <Zustandsgrafik art="leer" />
-      <p className="text-tinte-2">{text}</p>
+    <div className="mt-4 flex items-center gap-6 border-t-2 border-tinte pt-6">
+      <LeerBild klein bereich={bereich} />
+      <p className="text-20 text-tinte-2">{text}</p>
     </div>
   );
 }
@@ -70,7 +71,7 @@ export async function Listen({
             {texte.neuigkeiten}
           </h2>
           {neuigkeiten.length === 0 ? (
-            <Leerzustand text={texte.neuigkeitenLeer} />
+            <Leerzustand text={texte.neuigkeitenLeer} bereich="neuigkeiten" />
           ) : (
             <ul className="mt-4 flex flex-col border-b-2 border-tinte">
               {neuigkeiten.map((z) => (
@@ -101,7 +102,7 @@ export async function Listen({
             {texte.veranstaltungen}
           </h2>
           {kommend.length === 0 ? (
-            <Leerzustand text={texte.veranstaltungenLeer} />
+            <Leerzustand text={texte.veranstaltungenLeer} bereich="veranstaltungen" />
           ) : (
             <ul className="mt-4 flex flex-col border-b-2 border-tinte">
               {kommend.map((z) => (

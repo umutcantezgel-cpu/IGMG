@@ -2,16 +2,9 @@ import { Eye, Pencil, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Button } from '@/components/ui/button';
-import {
-  ansichtAktiv,
-  ansichtInaktiv,
-  ansichtLink,
-  alsTag,
-  pilleGut,
-  pilleNeutral,
-  pilleWarnung,
-} from '@/components/verwaltung/lernen/stil';
+import { alsTag, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { funktionAn } from '@/lib/funktionen';
@@ -73,9 +66,9 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
     </Button>
   );
   const ansichten = [
-    { schluessel: 'aktiv', href: '/verwaltung/gruppen', aktiv: !archiv },
-    { schluessel: 'archiviert', href: '/verwaltung/gruppen?ansicht=archiviert', aktiv: archiv },
-  ] as const;
+    { schluessel: 'aktiv', label: t('status.aktiv'), href: '/verwaltung/gruppen', aktiv: !archiv },
+    { schluessel: 'archiviert', label: t('status.archiviert'), href: '/verwaltung/gruppen?ansicht=archiviert', aktiv: archiv },
+  ];
 
   return (
     <>
@@ -85,21 +78,7 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
         einleitung={t('einleitung')}
         aktion={bearbeiten && liste.length ? anlegen : null}
       />
-      <nav aria-label={t('ansichten')}>
-        <ul className="flex flex-wrap gap-2">
-          {ansichten.map((v) => (
-            <li key={v.schluessel}>
-              <NextLink
-                href={v.href}
-                aria-current={v.aktiv ? 'page' : undefined}
-                className={cn(ansichtLink, v.aktiv ? ansichtAktiv : ansichtInaktiv)}
-              >
-                {t(`status.${v.schluessel}`)}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <StandReiter titel={t('ansichten')} reiter={ansichten} />
       {liste.length === 0 ? (
         <ListenLeer text={archiv ? t('leerArchiv') : t('leer')} aktion={bearbeiten && !archiv ? anlegen : undefined} />
       ) : (
