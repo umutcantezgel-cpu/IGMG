@@ -9,6 +9,7 @@ import { Lupe } from '@/components/website/muster/Lupe';
 import { Rolle } from '@/components/website/muster/Rolle';
 import { Sternwand, SternwandZeichnung } from '@/components/website/muster/Sternwand';
 import { Teppich } from '@/components/website/muster/Teppich';
+import { Wandtafel } from '@/components/website/muster/Wandtafel';
 import type { Ziel } from '@/components/website/navigation';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
@@ -239,7 +240,7 @@ export default async function MusterSeite() {
         />
       </section>
 
-      <section id="teppich" aria-labelledby="teppich-titel" className="overflow-clip bg-papier py-abschnitt">
+      <section id="teppich" aria-labelledby="teppich-titel" className="overflow-clip bg-papier pt-abschnitt">
         <div className="mx-auto max-w-(--container-inhalt) md:px-8">
           <Teppich>
             <Handwerk teil="teppich" ton="hell" />
@@ -247,7 +248,9 @@ export default async function MusterSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="muster-quellen" className="mx-auto max-w-(--container-inhalt) px-4 pb-abschnitt md:px-8">
+      <Wandtafel />
+
+      <section aria-labelledby="muster-quellen" className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="flex flex-col gap-3">
             <h2 id="muster-quellen" className="text-30 leading-tight font-bold">

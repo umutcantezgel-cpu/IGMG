@@ -378,3 +378,38 @@
     clip-path: inset(0);
   }
 }
+
+/* Wandtafel (/muster): ein Stern über der Spalte der laufenden Gebetszeit */
+.wandtafel-zeit::before {
+  content: '';
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--color-gold-tief);
+  clip-path: polygon(
+    50% 0,
+    65% 15%,
+    85% 15%,
+    85% 35%,
+    100% 50%,
+    85% 65%,
+    85% 85%,
+    65% 85%,
+    50% 100%,
+    35% 85%,
+    15% 85%,
+    15% 65%,
+    0 50%,
+    15% 35%,
+    15% 15%,
+    35% 15%
+  );
+  visibility: hidden;
+}
+:root[data-licht='imsak'] [data-spalte='imsak']::before,
+:root[data-licht='gunes'] [data-spalte='gunes']::before,
+:root[data-licht='ogle'] [data-spalte='ogle']::before,
+:root[data-licht='ikindi'] [data-spalte='ikindi']::before,
+:root[data-licht='aksam'] [data-spalte='aksam']::before,
+:root[data-licht='yatsi'] [data-spalte='yatsi']::before {
+  visibility: visible;
+}

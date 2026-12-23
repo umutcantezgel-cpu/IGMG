@@ -142,6 +142,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'astrolab.css': ['as-heben'],
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'formular.css': ['stein-setzt'],
+    'lernapp.css': ['teppich-waechst', 'reihe-knuepft', 'tor-geht'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
     'haus.css': [
       'haus-fluegel',
