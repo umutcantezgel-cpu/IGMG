@@ -57,10 +57,33 @@ function vorfuehrungsVerzeichnis(): string {
   const { tmpdir } = require('node:os') as typeof import('node:os');
   const quelle = join(/*turbopackIgnore: true*/ process.cwd(), VORFUEHRUNG_ORDNER);
   if (!existsSync(/*turbopackIgnore: true*/ join(quelle, INHALT_DATEI))) throw new Error('Vorführung: Schnappschuss der Datenbank fehlt.');
+  raeumeBeendeteAuf(tmpdir(), 'igmg-vorfuehrung-');
   const ziel = join(/*turbopackIgnore: true*/ tmpdir(), `igmg-vorfuehrung-${process.pid}`);
   rmSync(/*turbopackIgnore: true*/ ziel, { recursive: true, force: true });
   entpackeSchnappschuss(quelle, ziel);
   return ziel;
+}
+
+/**
+ * Löscht Datenbank-Kopien, deren Prozess nicht mehr läuft (Ordner `<praefix><Prozess-ID>`, je etwa 200 MB). Next beendet
+ * seine Prozesse ohne „exit“-Ereignis; ohne das Aufräumen füllen die Kopien beim Entwickeln die Platte.
+ */
+function raeumeBeendeteAuf(basis: string, praefix = '') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { readdirSync, rmSync } = require('node:fs') as typeof import('node:fs');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { join } = require('node:path') as typeof import('node:path');
+  for (const eintrag of readdirSync(/*turbopackIgnore: true*/ basis)) {
+    const nummer = eintrag.startsWith(praefix) ? eintrag.slice(praefix.length) : '';
+    if (!/^\d+$/.test(nummer) || Number(nummer) === process.pid) continue;
+    try {
+      process.kill(Number(nummer), 0);
+    } catch (fehler) {
+      // Nur „gibt es nicht“ zählt; „keine Berechtigung“ heißt, dass der Prozess läuft
+      if ((fehler as NodeJS.ErrnoException).code !== 'ESRCH') continue;
+      rmSync(/*turbopackIgnore: true*/ join(basis, eintrag), { recursive: true, force: true });
+    }
+  }
 }
 
 /**
@@ -73,7 +96,7 @@ function pgliteVerzeichnis(): string {
   const quelle = process.env.PGLITE_VERZEICHNIS ?? '.pglite';
   if (process.env.BAU_PGLITE !== '1' || process.env.NEXT_PHASE !== 'phase-production-build') return quelle;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { cpSync, mkdirSync, readdirSync, rmSync } = require('node:fs') as typeof import('node:fs');
+  const { cpSync, mkdirSync, rmSync } = require('node:fs') as typeof import('node:fs');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { join } = require('node:path') as typeof import('node:path');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -82,15 +105,7 @@ function pgliteVerzeichnis(): string {
   // deshalb der nächste Start auf.
   const basis = join(/*turbopackIgnore: true*/ tmpdir(), 'igmg-pglite-bau');
   mkdirSync(/*turbopackIgnore: true*/ basis, { recursive: true });
-  for (const eintrag of readdirSync(/*turbopackIgnore: true*/ basis)) {
-    const pid = Number(eintrag);
-    if (!Number.isInteger(pid) || pid === process.pid) continue;
-    try {
-      process.kill(pid, 0);
-    } catch {
-      rmSync(/*turbopackIgnore: true*/ join(basis, eintrag), { recursive: true, force: true });
-    }
-  }
+  raeumeBeendeteAuf(basis);
   const ziel = join(/*turbopackIgnore: true*/ basis, String(process.pid));
   rmSync(/*turbopackIgnore: true*/ ziel, { recursive: true, force: true });
   cpSync(/*turbopackIgnore: true*/ quelle, ziel, { recursive: true });
