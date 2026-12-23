@@ -1,5 +1,6 @@
 import { Bild } from './Bild';
 import type { CSSProperties, ReactNode } from 'react';
+import { Bereichswand, type Wand } from './ornament/Bereichswand';
 import { Seitenkopf } from './Seitenkopf';
 
 /**
@@ -30,6 +31,7 @@ export function PageHeader({
   titelHinweis,
   titelZeichen,
   kante,
+  wand,
 }: {
   titel: string;
   untertitel?: string;
@@ -60,6 +62,8 @@ export function PageHeader({
   titelZeichen?: ReactNode;
   /** Farbe der folgenden Fläche, siehe `Seitenkopf` */
   kante?: string;
+  /** Wand des Bereichs (ADR 0055): Islam zehnzackig, Bildung zwölfzackig, Organisationen achtzackig */
+  wand?: Wand;
 }) {
   return (
     <Seitenkopf
@@ -81,6 +85,18 @@ export function PageHeader({
       titelHinweis={titelHinweis}
       titelZeichen={titelZeichen}
       kante={kante}
+      himmel={
+        wand && !flaeche ? (
+          <Bereichswand
+            wand={wand}
+            id="seitenkopf"
+            sonne={!bild && !zierde}
+            kante={kante ?? 'var(--color-papier)'}
+            auslauf="himmel-auslauf-links"
+            className="-z-10 seitenkopf-sonne"
+          />
+        ) : undefined
+      }
       vorn={
         logo ? (
           <span className={`flex shrink-0 rounded-lg border-2 bg-weiss p-2 ${akzent ?? ''}`}>

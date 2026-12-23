@@ -50,6 +50,7 @@ export default async function BukhariSeite() {
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: name }]}
     >
       <PageHeader
+        wand="islam"
         kennung={th('breadcrumb')}
         titel={name}
         untertitel={schalter && u.buecher.length ? t('untertitel', { anzahl: zahl(u.buecher.length) }) : undefined}

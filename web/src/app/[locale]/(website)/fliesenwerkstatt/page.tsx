@@ -55,6 +55,7 @@ export default async function FliesenwerkstattSeite() {
       pfad={[{ label: tk('bildung') }, { label: t('titel') }]}
     >
       <PageHeader
+        wand="bildung"
         kennung={t('kennung')}
         titel={t('titel')}
         untertitel={t('untertitel')}

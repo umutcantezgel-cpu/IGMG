@@ -38,7 +38,7 @@ export default async function UrkundeSeite() {
       pfad={[{ label: tk('bildung') }, { label: te('titel'), ziel: '/elifbe' }, { label: t('titel') }]}
     >
       <div className="print:hidden">
-        <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+        <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       </div>
       <section
         aria-label={t('titel')}

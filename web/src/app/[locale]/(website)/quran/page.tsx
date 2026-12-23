@@ -12,6 +12,7 @@ import { SurenRegister } from '@/components/website/quran/SurenRegister';
 import { SurenSkyline } from '@/components/website/quran/SurenSkyline';
 import { SurenSuche } from '@/components/website/quran/SurenSuche';
 import { Weiterlesen } from '@/components/website/quran/Weiterlesen';
+import { Bereichswand } from '@/components/website/ornament/Bereichswand';
 import { Seitenkopf } from '@/components/website/Seitenkopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
@@ -48,7 +49,7 @@ export default async function QuranEinstieg() {
     <Seitenrahmen bereich="islam" seite="quran" sprachZiel="/quran" pfad={[{ label: t('breadcrumb') }]}>
       {suren.length === 0 ? (
         <>
-          <PageHeader kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} />
+          <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} />
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col items-center gap-4 px-4 py-abschnitt text-center md:px-8">
             <Zustandsgrafik art="leer" />
             <p className="text-24 font-bold">{t('keineSuren')}</p>
@@ -83,6 +84,15 @@ export default async function QuranEinstieg() {
               </div>
             }
             hinten={<SurenSkyline suren={suren} sprache={sprache} />}
+            himmel={
+              <Bereichswand
+                wand="islam"
+                id="seitenkopf"
+                sonne
+                auslauf="himmel-auslauf-links"
+                className="-z-10 seitenkopf-sonne"
+              />
+            }
           />
 
           <section

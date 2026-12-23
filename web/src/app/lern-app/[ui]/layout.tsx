@@ -82,6 +82,7 @@ export default async function LernAppLayout({ children }: LayoutProps<'/lern-app
       data-bau={bauKennung()}
       className={`${schriftKlassen} ${schriftArabischUi.variable}`}
       style={sprache === 'ar' ? TITEL_ARABISCH : undefined}
+      suppressHydrationWarning
     >
       <body>
         <FehlerTexteAnbieter

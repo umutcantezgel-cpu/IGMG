@@ -69,6 +69,7 @@ export default async function KalenderSeite() {
       <Jahresblatt monate={monate} sprache={sprache} tage={tage} termine={termine} />
       <div className="print:hidden">
         <PageHeader
+          wand="islam"
           kennung={t('kennung')}
           titel={t('titel')}
           untertitel={t('untertitel')}

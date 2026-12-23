@@ -187,15 +187,21 @@ function paarung(poly: readonly Punkt[], theta: number, eckenZuerst: boolean): P
   return zuege;
 }
 
-/** Alle Züge einer Kachel in Einheiten der Vorlage, je Vieleck-Art. */
-function zuege(v: Vorlage, winkel: number): { art: string; z: Punkt[] }[] {
+/** Alle Züge einer Kachel in Einheiten der Vorlage, je Vieleck-Art; `rand`: so weit über die Kachel hinaus. */
+function zuege(v: Vorlage, winkel: number, rand = 0): { art: string; z: Punkt[] }[] {
   return v.polys.flatMap((q) =>
     [-1, 0, 1].flatMap((dx) =>
       [-1, 0, 1].flatMap((dy) => {
         const p = q.p.map((k): Punkt => [k[0] + dx * v.w, k[1] + dy * v.h]);
         const xs = p.map((k) => k[0]);
         const ys = p.map((k) => k[1]);
-        if (Math.max(...xs) < EPS || Math.min(...xs) > v.w - EPS || Math.max(...ys) < EPS || Math.min(...ys) > v.h - EPS) return [];
+        if (
+          Math.max(...xs) < EPS - rand ||
+          Math.min(...xs) > v.w + rand - EPS ||
+          Math.max(...ys) < EPS - rand ||
+          Math.min(...ys) > v.h + rand - EPS
+        )
+          return [];
         return hankin(p, winkel).map((z) => ({ art: q.art, z }));
       }),
     ),
@@ -210,6 +216,71 @@ export type Kachel = {
   /** Alle Linien als ein Pfad */
   linien: string;
 };
+
+/** Ein Feld der fertigen Wand: Stern in einem Vieleck (`haupt`: der größten Art) oder Zwischenfeld */
+export type Feld = { p: Punkt[]; stern: boolean; haupt: boolean };
+
+/**
+ * Alle Felder einer Kachel als geschlossene Vielecke. Die Züge zerlegen die Ebene; jede Halbkante gehört zu genau einem Feld,
+ * man umläuft es, indem man an jedem Knoten die nächste Kante im Uhrzeigersinn nimmt.
+ */
+export function kachelFelder(art: OrnamentArt, breite: number, winkel?: number): { breite: number; hoehe: number; felder: Feld[] } {
+  const v: Vorlage = VORLAGEN[art];
+  const s = breite / v.w;
+  const alle = zuege(v, winkel ?? v.winkel[Math.floor(v.winkel.length / 2)], 1.5);
+  const groesste = v.polys.reduce((a, b) => (b.p.length > a.p.length ? b : a)).art;
+  const name = (p: Punkt) => `${Math.round(p[0] * 2000)},${Math.round(p[1] * 2000)}`;
+  const knoten = new Map<string, { p: Punkt; zu: Map<string, Punkt> }>();
+  const verbinde = (a: Punkt, b: Punkt) => {
+    const k = knoten.get(name(a)) ?? { p: a, zu: new Map<string, Punkt>() };
+    k.zu.set(name(b), b);
+    knoten.set(name(a), k);
+  };
+  const sterne = new Map<string, string>();
+  for (const { art: a, z } of alle) {
+    z.forEach((p, i) => {
+      const q = z[(i + 1) % z.length];
+      if (laenge(minus(p, q)) < 1e-4) return;
+      verbinde(p, q);
+      verbinde(q, p);
+    });
+    sterne.set(z.map(name).sort().join('|'), a);
+  }
+  const besucht = new Set<string>();
+  const felder: Feld[] = [];
+  for (const [von, k] of knoten)
+    for (const nach of k.zu.keys()) {
+      if (besucht.has(`${von}>${nach}`)) continue;
+      const p: Punkt[] = [];
+      const namen: string[] = [];
+      let a = von;
+      let b = nach;
+      while (!besucht.has(`${a}>${b}`) && p.length < 200) {
+        besucht.add(`${a}>${b}`);
+        const ka = knoten.get(a)!;
+        const kb = knoten.get(b)!;
+        p.push(ka.p);
+        namen.push(a);
+        const ein = Math.atan2(ka.p[1] - kb.p[1], ka.p[0] - kb.p[0]);
+        let bestes = '';
+        let klein = Infinity;
+        for (const [n, q] of kb.zu) {
+          if (n === a && kb.zu.size > 1) continue;
+          const w = (ein - Math.atan2(q[1] - kb.p[1], q[0] - kb.p[0]) + 4 * Math.PI) % (2 * Math.PI);
+          if (w > 1e-6 && w < klein) [klein, bestes] = [w, n];
+        }
+        [a, b] = [b, bestes || a];
+      }
+      const flaeche = p.reduce((f, q, i) => f + kreuz(q, p[(i + 1) % p.length]), 0) / 2;
+      // Der äußere Rand läuft andersherum und fällt weg
+      if (flaeche <= 1e-4 || flaeche > v.w * v.h) continue;
+      const mitte = mal(p.reduce(plus), 1 / p.length);
+      if (mitte[0] < -EPS || mitte[0] >= v.w - EPS || mitte[1] < -EPS || mitte[1] >= v.h - EPS) continue;
+      const a2 = sterne.get(namen.sort().join('|'));
+      felder.push({ p: p.map((q) => mal(q, s)), stern: Boolean(a2), haupt: a2 === groesste });
+    }
+  return { breite: v.w * s, hoehe: v.h * s, felder };
+}
 
 /** Eine wiederholbare Kachel in Bildpunkten; ein Hauptstern liegt mit der Mitte auf (0,0). */
 export function kachel(art: OrnamentArt, breite: number, winkel?: number): Kachel {

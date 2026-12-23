@@ -41,6 +41,7 @@ export function Seitenkopf({
   titelHinweis,
   titelZeichen,
   kante = 'var(--color-papier)',
+  himmel,
 }: {
   titel: string;
   untertitel?: string;
@@ -77,6 +78,8 @@ export function Seitenkopf({
   titelZeichen?: ReactNode;
   /** Farbe der folgenden Fläche: Sie wächst in die Fugen der letzten Fliesenreihe (nur im Licht der Tageszeit) */
   kante?: string;
+  /** Eigene Wand des Bereichs (`Bereichswand`) statt Stern und Kreuz; nur im Licht der Tageszeit */
+  himmel?: ReactNode;
 }) {
   const h1 = (
     <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
@@ -94,14 +97,16 @@ export function Seitenkopf({
       {licht ? (
         <>
           <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-licht-1 to-licht-2" />
-          <Himmel
-            id="seitenkopf"
-            reihen={[1, 3, 5, 7]}
-            sonne={bild || zierde ? false : 'breit'}
-            kante={kante}
-            auslauf="himmel-auslauf-links"
-            className="-z-10 seitenkopf-sonne"
-          />
+          {himmel ?? (
+            <Himmel
+              id="seitenkopf"
+              reihen={[1, 3, 5, 7]}
+              sonne={bild || zierde ? false : 'breit'}
+              kante={kante}
+              auslauf="himmel-auslauf-links"
+              className="-z-10 seitenkopf-sonne"
+            />
+          )}
         </>
       ) : (
         <Gitter

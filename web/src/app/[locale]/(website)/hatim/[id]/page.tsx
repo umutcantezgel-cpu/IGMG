@@ -63,6 +63,7 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
       pfad={[{ label: tk('islam') }, { label: t('titel'), ziel: '/hatim' }, { label: titel.text }]}
     >
       <PageHeader
+        wand="islam"
         oben={
           <Link
             href="/hatim"

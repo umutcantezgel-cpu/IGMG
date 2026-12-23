@@ -41,7 +41,7 @@ export default async function HadithAuswahlSeite() {
       sprachZiel="/hadith/auswahl"
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: t('titel') }]}
     >
-      <PageHeader kennung={th('breadcrumb')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader wand="islam" kennung={th('breadcrumb')} titel={t('titel')} untertitel={t('untertitel')} />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
         {auswahl.hadithe.length ? (
           <div className="max-w-seitenkopf">
