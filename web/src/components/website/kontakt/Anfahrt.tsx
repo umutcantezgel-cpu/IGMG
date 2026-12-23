@@ -45,7 +45,13 @@ export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> })
         einbettung ? 'items-stretch lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'items-start',
       )}
     >
-      <div className={cn('flex min-w-0 flex-col gap-8', !einbettung && 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16')}>
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-8',
+          !einbettung &&
+            'md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16',
+        )}
+      >
         <h2 id="kontakt-anfahrt" className="text-display-2 font-bold text-balance">
           {t('anfahrt.titel')}
         </h2>
@@ -63,7 +69,7 @@ export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> })
                     'text-pretty',
                     // Kurze Angaben sind die Antwort selbst und stehen groß; längere Beschreibungen in Lesegröße
                     text.length <= 90
-                      ? 'font-display text-24 leading-tight font-bold md:text-48'
+                      ? 'font-display text-24 leading-tight font-bold md:text-36 xl:text-48'
                       : 'max-w-text text-20 leading-einleitung md:text-24',
                   )}
                 >

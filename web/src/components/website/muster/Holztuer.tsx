@@ -27,7 +27,7 @@ export function Holztuer({ children, titelId }: { children: ReactNode; titelId: 
   return (
     <section aria-labelledby={titelId} className="holztuer">
       <div className="holztuer-buehne relative isolate grid items-center overflow-clip bg-gold text-tinte">
-        <div className="mx-auto w-full max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">{children}</div>
+        <div className="mx-auto w-full max-w-(--container-inhalt) px-4 py-abschnitt md:px-8 md:max-lg:px-20">{children}</div>
         <div aria-hidden className="tuerfluegel holztuer-fluegel pointer-events-none absolute inset-0 z-10 print:hidden">
           <Fluegel seite="links" />
           <Fluegel seite="rechts" />

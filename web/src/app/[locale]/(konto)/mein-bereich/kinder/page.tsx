@@ -76,7 +76,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
                           <>
                             {datumText(kind.naechster.datum, sprache, 'tag')}
                             {kind.naechster.beginn ? (
-                              <span className="block zeit text-30 leading-tight">
+                              <span className="block zeit text-30 leading-tight whitespace-nowrap lg:max-xl:text-24">
                                 {zeitspanne(kind.naechster.beginn, kind.naechster.ende)}
                               </span>
                             ) : null}

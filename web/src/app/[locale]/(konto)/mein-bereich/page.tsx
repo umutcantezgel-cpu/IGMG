@@ -161,7 +161,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
               </h2>
               {gebet && uhrzeit ? (
                 <p className="mt-1 flex flex-col md:mt-2">
-                  <span className="zeit text-36 md:text-ziffer">
+                  <span className="zeit text-36 md:text-48 lg:text-ziffer">
                     <span className="sr-only">{tl(gebet.gebet)} </span>
                     <span aria-hidden>{uhrzeit}</span>
                     <span className="sr-only">{t('start.gebet.um', { zeit: uhrzeit })}</span>

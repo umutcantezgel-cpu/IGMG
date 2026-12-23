@@ -22,9 +22,9 @@ export function TerminRegister({ liste, sprache }: { liste: readonly Veranstaltu
         <section
           key={monat}
           aria-labelledby={`monat-${monat}`}
-          className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]"
+          className="grid gap-x-12 gap-y-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]"
         >
-          <h3 id={`monat-${monat}`} className="flex items-baseline gap-3 self-start lg:sticky lg:top-28 lg:flex-col lg:gap-1">
+          <h3 id={`monat-${monat}`} className="flex items-baseline gap-3 self-start xl:sticky xl:top-28 xl:flex-col xl:gap-1">
             <span className="text-display-2 font-bold">{name.format(new Date(termine[0].beginn))}</span>
             <span className="zeit text-24 text-tinte-2">{monat.slice(0, 4)}</span>
           </h3>

@@ -122,7 +122,7 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
         <div
           className={cn(
             'mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 py-abschnitt md:gap-y-14 md:px-8',
-            teller && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+            teller && 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:max-lg:gap-x-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
           )}
         >
           <div className="flex flex-col gap-4">
@@ -151,11 +151,11 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
             ) : null}
           </div>
           {teller ? (
-            <figure className="m-0 flex flex-col items-center gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <figure className="m-0 flex flex-col items-center gap-6 md:col-start-2 md:row-span-2 md:row-start-1">
               <Teller
                 {...teller}
                 eigene={Boolean(region)}
-                className="h-auto w-full max-w-184 overflow-visible lg:-mr-16 lg:w-[calc(100%+4rem)]"
+                className="h-auto w-full max-w-184 overflow-visible lg:-mr-16 lg:w-[calc(100%+4rem)] wand:max-w-none"
               />
               <figcaption className="max-w-text text-center text-18 text-pretty text-gruen-100">
                 {t('tellerText')} {region ? t('tellerRegion', { name: region }) : null}

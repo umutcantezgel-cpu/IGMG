@@ -204,14 +204,13 @@ export default async function AstrolabiumSeite() {
         </dl>
       </section>
 
-      <section
-        aria-labelledby="as-teile"
-        data-licht="yatsi"
-        className="as-teile bg-(image:--licht-himmel) text-licht-text max-lg:overflow-x-clip"
-      >
-        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16">
-          <div className="lg:order-2">
-            <div className="as-stapel sticky top-24 mx-auto aspect-square w-full max-w-xl max-lg:static lg:top-28" aria-hidden>
+      <section aria-labelledby="as-teile" data-licht="yatsi" className="as-teile overflow-x-clip bg-(image:--licht-himmel) text-licht-text">
+        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] px-4 py-abschnitt md:grid-cols-2 md:gap-8 md:px-8 lg:gap-16">
+          <div className="md:order-2">
+            <div
+              className="as-stapel sticky top-24 mx-auto aspect-square w-full max-w-xl max-md:static md:top-40 lg:top-28 wand:max-w-4xl"
+              aria-hidden
+            >
               <div className="relative size-full">
                 {(
                   [
@@ -233,7 +232,7 @@ export default async function AstrolabiumSeite() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-4 max-lg:mt-10">
+          <div className="flex flex-col gap-4 max-md:mt-10">
             <h2 id="as-teile" className="text-display-2 font-bold">
               {t('teile.titel')}
             </h2>
@@ -246,11 +245,11 @@ export default async function AstrolabiumSeite() {
               {TEILE.map((p) => (
                 <li key={p.id} className="flex flex-col gap-3 border-t-2 border-licht-glanz pt-3 md:py-8 lg:py-14">
                   <h3 className="flex flex-wrap items-baseline justify-between gap-x-6">
-                    <span className="font-display text-36 leading-none font-bold md:text-display-1">{t(`teile.${p.id}.wort`)}</span>
+                    <span className="font-display text-36 leading-none font-bold lg:text-display-1">{t(`teile.${p.id}.wort`)}</span>
                     <span lang="ar" dir="rtl" className="font-arabic text-[clamp(2.5rem,4vw,4rem)] leading-normal text-licht-glanz">
                       {p.arabisch}
                     </span>
-                    <span className="basis-full pt-1 text-20 text-licht-text-2">„{t(`teile.${p.id}.sinn`)}“</span>
+                    <span className="basis-full pt-1 text-20 text-licht-text-2">{t('zitat', { text: t(`teile.${p.id}.sinn`) })}</span>
                   </h3>
                   <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t(`teile.${p.id}.text`)}</p>
                 </li>
@@ -270,7 +269,7 @@ export default async function AstrolabiumSeite() {
             <span className="sr-only">: </span>
             {t('muvakkit.titel')}
           </h2>
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-2">
+          <div className="grid gap-x-16 gap-y-6 md:grid-cols-2 md:gap-x-10 lg:gap-x-16">
             <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('muvakkit.text')}</p>
             <p className="max-w-text text-18 leading-normal text-pretty md:text-20">{t('muvakkit.hier')}</p>
           </div>
@@ -306,7 +305,7 @@ export default async function AstrolabiumSeite() {
               </span>
               <span className="flex flex-col">
                 <span className="font-display text-24 leading-tight font-bold md:text-36">{t(`sterne.${n.id}.name`)}</span>
-                <span className="text-16 leading-snug md:text-20">„{t(`sterne.${n.id}.sinn`)}“</span>
+                <span className="text-16 leading-snug md:text-20">{t('zitat', { text: t(`sterne.${n.id}.sinn`) })}</span>
               </span>
             </li>
           ))}
@@ -314,7 +313,7 @@ export default async function AstrolabiumSeite() {
       </section>
 
       <section aria-labelledby="as-herkunft" className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
-        <div className="grid gap-x-16 gap-y-8 md:gap-y-12 lg:grid-cols-2">
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-2 md:gap-x-10 md:gap-y-12 lg:gap-x-16">
           <div className="flex flex-col gap-4">
             <h2 id="as-herkunft" className="text-display-2 font-bold text-balance">
               {t('werkstatt.herkunft')}

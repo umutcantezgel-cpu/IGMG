@@ -146,7 +146,7 @@ export default async function UeberUnsSeite() {
             winkel={67.5}
             className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
           />
-          <div className="haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt max-md:grid-cols-1 max-md:gap-y-6 md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <div className="haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt max-md:grid-cols-1 max-md:gap-y-6 md:px-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <div className="flex flex-col gap-3">
               <h2 id="ueber-werte" className="text-display-2 font-bold text-balance">
                 {t('wertTitel')}

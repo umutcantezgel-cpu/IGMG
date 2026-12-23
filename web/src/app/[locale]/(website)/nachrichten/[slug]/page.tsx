@@ -180,7 +180,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
 
       {/* Heftband oben am Fenster: so weit gewebt, wie der Beitrag gelesen ist */}
       <span aria-hidden className="siraze print:hidden" />
-      <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+      <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
         <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
           {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
           {kurzEroeffnet ? (
@@ -204,7 +204,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
             </div>
           )}
         </article>
-        <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 lg:sticky lg:top-28">
+        <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 md:sticky md:top-28">
           {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
           <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
           <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />

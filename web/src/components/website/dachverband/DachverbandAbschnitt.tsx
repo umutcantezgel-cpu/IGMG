@@ -85,7 +85,7 @@ export async function DachverbandAbschnitt(props: Variante) {
           <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('abschnitt.nachrichtenText')}</p>
         </div>
         {/* Telefon: Blätter zum Wischen */}
-        <ul className="haus-wisch flex min-w-0 flex-col border-b-2 border-tinte">
+        <ul className="haus-wisch flex min-w-0 flex-col border-b-2 border-tinte md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-10">
           {liste.map((e) => (
             <li key={e.schluessel} className="border-tinte max-md:bg-weiss md:border-t-2">
               <DachverbandKarte
@@ -152,7 +152,7 @@ export async function DachverbandAbschnitt(props: Variante) {
             <div className="haus-wisch-rahmen flex min-w-0 flex-col [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]">
               <h3 className="pb-4 text-24 font-semibold md:border-b md:border-weiss/25">{t('abschnitt.themenTitel')}</h3>
               {/* Telefon: helle Blätter nebeneinander zum Wischen statt drei langer Texte untereinander */}
-              <ul className="haus-wisch md:flex md:flex-col">
+              <ul className="haus-wisch md:grid md:grid-cols-2 md:gap-x-10 lg:flex lg:flex-col">
                 {themen.map((e) => (
                   <li key={e.schluessel} className="border-weiss/25 max-md:bg-papier max-md:text-tinte md:border-b">
                     <DachverbandKarte

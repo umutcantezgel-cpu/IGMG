@@ -149,7 +149,10 @@ export function Seitenkopf({
             h1
           )}
           {untertitel ? (
-            <p lang={untertitelLang} className={`max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug ${leise}`}>
+            <p
+              lang={untertitelLang}
+              className={`max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug md:max-lg:max-w-136 ${leise}`}
+            >
               {untertitel}
             </p>
           ) : null}

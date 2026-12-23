@@ -64,7 +64,7 @@ export default async function IGMGSeite() {
             <h2 id="igmg-mehr" className="text-display-2 font-bold text-balance">
               {td('mehrTitel')}
             </h2>
-            <Verweisliste wisch eintraege={inhalt.verweise} className="lg:grid lg:grid-cols-2 lg:gap-x-12" />
+            <Verweisliste wisch eintraege={inhalt.verweise} className="md:grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12" />
             <span aria-hidden className="wisch-schnur" />
           </div>
         </section>

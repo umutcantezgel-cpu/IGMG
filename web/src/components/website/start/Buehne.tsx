@@ -69,7 +69,7 @@ export async function Buehne() {
           <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold">
             {t('titel')}
           </h1>
-          <p className="max-w-text text-18 text-pretty md:text-24 md:leading-snug">{t('untertitel')}</p>
+          <p className="max-w-text text-18 text-pretty md:text-24 md:leading-snug md:max-lg:max-w-136">{t('untertitel')}</p>
         </div>
         <div className="grid items-end gap-x-16 gap-y-8 max-md:gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
           <BuehneZeit

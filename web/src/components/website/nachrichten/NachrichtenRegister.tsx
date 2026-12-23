@@ -17,8 +17,8 @@ export function NachrichtenRegister({ liste, sprache }: { liste: readonly Nachri
   return (
     <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-14 px-4 md:px-8 lg:gap-20">
       {[...jahre].map(([jahr, beitraege]) => (
-        <section key={jahr} aria-labelledby={`jahr-${jahr}`} className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
-          <h2 id={`jahr-${jahr}`} className="self-start zeit text-ziffer lg:sticky lg:top-28">
+        <section key={jahr} aria-labelledby={`jahr-${jahr}`} className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
+          <h2 id={`jahr-${jahr}`} className="self-start zeit text-ziffer xl:sticky xl:top-28">
             {jahr}
           </h2>
           <div className="randrose-feld randrose-fuge">

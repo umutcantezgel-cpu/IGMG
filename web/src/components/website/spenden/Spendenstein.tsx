@@ -142,10 +142,10 @@ export async function Spendenstein({ children }: { children?: ReactNode }) {
   return (
     <div className="stein overflow-clip text-weiss">
       <div className="bg-tuerkis">
-        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 px-4 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-8 md:px-8 lg:gap-x-16">
           <div className="flex flex-col items-start justify-center gap-6 py-abschnitt">{children ?? satz}</div>
           {/* Nische im Hof; der Fuß des Steins steht schon auf dem Boden */}
-          <div className="stein-nische relative z-10 mx-auto w-full max-w-md self-end lg:mt-24">
+          <div className="stein-nische relative z-10 mx-auto w-full max-w-md self-end md:mt-20 lg:mt-24 wand:max-w-xl">
             <span aria-hidden className="absolute inset-x-0 top-0 bottom-0 bg-tuerkis-hell tor-kiel" />
             <div className="relative mx-auto -mb-16 w-7/12 pt-28 lg:-mb-20 lg:pt-36">
               <Stein />
@@ -169,7 +169,7 @@ export async function Spendenstein({ children }: { children?: ReactNode }) {
               {ZIELE.map((z, i) => (
                 <li
                   key={z}
-                  className="stein-ziel relative font-display text-36 leading-tight font-bold md:text-48 lg:text-36"
+                  className="stein-ziel relative font-display text-36 leading-tight font-bold md:text-48 lg:text-30 xl:text-36"
                   style={{ '--i': i } as CSSProperties}
                 >
                   {t(`ziele.${z}`)}

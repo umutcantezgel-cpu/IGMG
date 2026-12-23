@@ -35,16 +35,14 @@ async function mitListenRecht(f: (a: Angemeldet) => Promise<KoranZustand>): Prom
 }
 
 async function protokolliereListe(tx: Transaktion, wer: Angemeldet, liste: string, stelle: string, aenderung: string) {
-  await tx
-    .insert(schema.freigabe)
-    .values({
-      inhaltTyp: ZIEL_TYP,
-      inhaltId: liste,
-      art: 'religioes',
-      status: 'geprueft',
-      von: wer.benutzerId,
-      kommentar: `${aenderung} ${stelle}`,
-    });
+  await tx.insert(schema.freigabe).values({
+    inhaltTyp: ZIEL_TYP,
+    inhaltId: liste,
+    art: 'religioes',
+    status: 'geprueft',
+    von: wer.benutzerId,
+    kommentar: `${aenderung} ${stelle}`,
+  });
   await protokolliere(
     { benutzerId: wer.benutzerId, aktion: 'inhalt.geaendert', zielTyp: ZIEL_TYP, zielId: liste, details: { stelle, aenderung } },
     tx,

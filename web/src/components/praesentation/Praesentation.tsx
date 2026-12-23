@@ -746,10 +746,13 @@ function Startbild({
 }) {
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto text-licht-text">
-      <main className="mx-auto flex min-h-full max-w-(--container-inhalt) flex-col justify-center gap-10 px-4 pt-10 pb-24 md:px-8">
+      <main
+        data-wand=""
+        className="mx-auto flex min-h-full max-w-(--container-inhalt) flex-col justify-center gap-10 px-4 pt-10 pb-24 md:px-8"
+      >
         <div className="flex flex-col gap-5">
           <p className="text-20 font-bold">{texte.kicker}</p>
-          <h1 className="max-w-5xl text-buehne leading-none font-bold text-balance">{texte.titel}</h1>
+          <h1 className="max-w-5xl text-buehne leading-none font-bold text-balance wand:max-w-none">{texte.titel}</h1>
           <p className="max-w-(--container-einleitung) text-20 leading-snug md:text-24">{texte.einleitung}</p>
         </div>
         <section aria-labelledby="praesentation-sprache" className="flex flex-col gap-4">

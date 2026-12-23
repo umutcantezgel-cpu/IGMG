@@ -136,7 +136,8 @@ export function Lernweg({
               >
                 <Marke s={s} i={i} aktuell={aktuell} anzahl={n} gross />
                 <span className={cn('text-16 font-bold', i <= aktuell ? 'text-tinte' : 'text-tinte-2')}>{stationText(s.nr)}</span>
-                <span className="text-16 leading-snug text-tinte-2">{s.statusText}</span>
+                {/* Schmale Spalten (Tablet): nur an der aktuellen Station, sonst sagt es der Haken */}
+                <span className={cn('text-16 leading-snug text-tinte-2', i !== aktuell && 'max-xl:sr-only')}>{s.statusText}</span>
                 <span className="sr-only" lang={s.titelLang}>
                   {s.titel}
                 </span>

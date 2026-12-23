@@ -41,8 +41,8 @@ export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kont
   return (
     <section aria-labelledby="kontakt-oeffnungszeiten" className="zeittuer relative isolate overflow-clip bg-kobalt text-weiss">
       <span aria-hidden className="zeittuer-boden" />
-      <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-5 self-center lg:col-start-2 lg:row-start-1 lg:pb-36">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
+        <div className="flex flex-col gap-5 self-center md:col-start-2 md:row-start-1 md:pb-28 lg:pb-36">
           <h2 id="kontakt-oeffnungszeiten" className="text-24 leading-tight font-bold">
             {t('oeffnungszeiten.titel')}
           </h2>
@@ -77,7 +77,7 @@ export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kont
             <ArrowRight aria-hidden className="size-5" />
           </Link>
         </div>
-        <div aria-hidden className="zeittuer-haus relative mx-auto w-full max-w-88 lg:col-start-1 lg:row-start-1 lg:max-w-none">
+        <div aria-hidden className="zeittuer-haus relative mx-auto w-full max-w-88 md:col-start-1 md:row-start-1 md:max-w-none">
           <span className="zeittuer-schein" />
           <div className="zeittuer-rahmen tor-kiel">
             <div className="zeittuer-raum tor-kiel">

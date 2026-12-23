@@ -92,14 +92,14 @@ export default async function AnmeldenSeite({ searchParams }: PageProps<'/[local
           weiter={weiter}
           links={{ passwortVergessen: pfadFuer('/passwort-vergessen', sprache) }}
         />
-        <div className="mt-2 grid gap-x-8 border-t-2 border-tinte sm:grid-cols-2">
+        <div className="mt-2 grid gap-x-8 border-t-2 border-tinte sm:grid-cols-2 md:max-xl:grid-cols-1">
           <div className="flex flex-col gap-1 py-5">
             <p className="text-20 font-bold">{t('anmelden.keinKonto')}</p>
             <a href={pfadFuer('/registrieren', sprache)} className="inline-flex min-h-12 items-center self-start font-bold">
               {t('anmelden.registrieren')}
             </a>
           </div>
-          <div className="flex flex-col gap-1 py-5 max-sm:border-t-2 max-sm:border-tinte">
+          <div className="flex flex-col gap-1 py-5 max-sm:border-t-2 max-sm:border-tinte md:max-xl:border-t-2 md:max-xl:border-tinte">
             <p className="text-20 font-bold">{t('anmelden.mitarbeitende')}</p>
             <p className="text-16 text-pretty text-tinte-2">{t('anmelden.mitarbeitendeText')}</p>
             <NextLink href="/verwaltung/anmelden" prefetch={false} className="inline-flex min-h-12 items-center gap-2 self-start font-bold">

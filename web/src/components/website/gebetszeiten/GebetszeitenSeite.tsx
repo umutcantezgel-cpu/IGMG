@@ -157,7 +157,7 @@ export function GebetszeitenSeite({ tage, referenz, texte, panels, muster, blatt
             </h2>
             {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
-            <p className="my-2 uhr-mass">
+            <p className="my-2 uhr-mass wand:text-[min(36.4cqi,30svh)]">
               <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
                 <span>{naechsteZeit}</span>
               </span>

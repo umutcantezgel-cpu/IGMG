@@ -280,7 +280,7 @@ export default async function KalenderSeite() {
             role="group"
             aria-label={t('inhalt')}
             tabIndex={0}
-            className="wischreihe gap-x-8 gap-y-5 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3"
+            className="wischreihe gap-x-8 gap-y-5 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3 wand:grid-cols-4"
           >
             {monate.slice(1).map((m) => (
               <Fragment key={m}>

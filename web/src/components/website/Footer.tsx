@@ -87,8 +87,8 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         className="inset-y-auto top-0 -z-10 h-32"
       />
       <Himmel id="fuss" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="inset-y-auto bottom-0 -z-10 h-[max(16rem,26vw)]" />
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-9 px-4 pt-2 pb-8 md:grid-cols-2 md:gap-y-12 md:px-8 md:pt-4 md:pb-14 menu:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,4fr)]">
-        <div className="flex flex-col gap-3 md:max-menu:col-span-2">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-9 px-4 pt-2 pb-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-y-10 md:px-8 md:pt-4 md:pb-14 menu:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,5fr)]">
+        <div className="flex flex-col gap-3">
           {ueberschrift(t('kontakt'))}
           <address className="flex flex-col items-start gap-1 not-italic">
             <span className="font-display text-30 leading-tight font-bold text-balance md:text-36">{adresse ?? t('ort')}</span>
@@ -147,9 +147,9 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
             </div>
           </dl>
         </div>
-        <nav aria-label={t('schnellzugriff')} className="flex flex-col gap-2">
+        <nav aria-label={t('schnellzugriff')} className="flex flex-col gap-2 md:max-menu:col-span-2">
           {ueberschrift(t('schnellzugriff'))}
-          <ul className="grid grid-cols-2 gap-x-6 md:max-menu:grid-cols-1">
+          <ul className="grid grid-cols-[minmax(max-content,1fr)_minmax(0,1fr)] gap-x-6 max-md:gap-x-4 md:max-menu:grid-cols-3">
             {schnell.map((s, i) => (
               <li key={`${i}-${s.href}`}>
                 <NextLink href={s.href} prefetch={prefetch} lang={s.lang} className={WEG}>
@@ -161,7 +161,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
         </nav>
       </div>
       <div className="border-t-2 border-licht-text/25">
-        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-4 px-4 py-5 md:gap-y-6 md:px-8 md:py-6 menu:grid-cols-[minmax(0,9fr)_minmax(0,4fr)]">
+        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-10 gap-y-4 px-4 py-5 md:gap-y-6 md:px-8 md:py-6 menu:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,5fr)] menu:*:first:col-span-2">
           <FussNetzwerk ueberschrift={ueberschrift} linkKlasse={TEXTLINK} vorabladen={vorabladen} />
           <div className="flex flex-col gap-1">
             {ueberschrift(t('moscheeWebseite'))}

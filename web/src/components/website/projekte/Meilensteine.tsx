@@ -58,11 +58,15 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
         <p className="text-18 text-gruen-100">{t('meilenstein.sinnbild')}</p>
         {rueckfall ? <p className="text-18 text-gruen-100">{tAllg('nurDeutsch')}</p> : null}
       </div>
-      <div className="bau mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 px-4 md:px-8 lg:grid-cols-2">
-        <div className="bau-buehne sticky top-0 z-10 flex h-[46svh] items-end justify-center self-start bg-gruen-950 max-lg:-mx-4 max-lg:border-b-4 max-lg:border-gold max-md:-mx-4 md:max-lg:-mx-8 lg:h-svh lg:items-center">
-          <Bogenbau zuordnung={zuordnung} erledigt={liste.map((m) => m.erledigt)} className="h-full max-h-200 w-full lg:h-[92svh]" />
+      <div className="bau mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 px-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-x-6 md:px-8 lg:grid-cols-2 lg:gap-x-16">
+        <div className="bau-buehne sticky top-0 z-10 flex h-[46svh] items-end justify-center self-start bg-gruen-950 max-md:-mx-4 max-md:border-b-4 max-md:border-gold md:h-svh md:items-center">
+          <Bogenbau
+            zuordnung={zuordnung}
+            erledigt={liste.map((m) => m.erledigt)}
+            className="h-full max-h-200 w-full md:h-[92svh] wand:max-h-none"
+          />
         </div>
-        <div className="pt-12 pb-abschnitt lg:pt-[28svh] lg:pb-[24svh]">
+        <div className="pt-12 pb-abschnitt md:pt-[28svh] md:pb-[24svh]">
           <ol>
             {liste.map((m, i) => {
               const datum = daten[i]!;
@@ -75,7 +79,12 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
                     linie={letzte ? null : i < zuletzt || (i === zuletzt && ende !== null) ? 'voll' : 'offen'}
                     tief={jahrNeu[i] !== ''}
                   />
-                  <div className={cn('flex min-w-0 flex-col gap-2', letzte ? null : 'min-h-[34svh] pb-10 md:pb-14 lg:min-h-[58svh]')}>
+                  <div
+                    className={cn(
+                      'flex min-w-0 flex-col gap-2',
+                      letzte ? null : 'min-h-[34svh] pb-10 md:min-h-[40svh] md:pb-14 lg:min-h-[58svh] wand:min-h-[46svh]',
+                    )}
+                  >
                     {/* Das Jahr steht groß, das ganze Datum darunter in der Zeile */}
                     {jahrNeu[i] ? (
                       <p aria-hidden className="mb-3 zeit text-buehne leading-none! font-bold text-gold">
@@ -86,18 +95,18 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
                       feld={m.titel}
                       sprache={sprache}
                       als="h3"
-                      className="text-30 leading-tight font-bold text-balance break-words md:text-display-2"
+                      className="text-30 leading-tight font-bold text-balance break-words lg:text-36 xl:text-display-2"
                       platzhalter
                     />
                     <Text
                       feld={m.beschreibung}
                       sprache={sprache}
                       als="p"
-                      className="max-w-text text-20 text-pretty text-gruen-100 md:text-24"
+                      className="max-w-text text-20 text-pretty text-gruen-100 lg:text-24"
                       platzhalter
                     />
                     {datum.text ? (
-                      <p lang={datum.lang} className="zeit text-20 font-bold text-gold md:text-24">
+                      <p lang={datum.lang} className="zeit text-20 font-bold text-gold lg:text-24">
                         {datum.text}
                       </p>
                     ) : null}
@@ -133,7 +142,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
   );
 }
 
-const REIHE = 'grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 md:grid-cols-[3.5rem_minmax(0,1fr)] md:gap-x-8';
+const REIHE = 'grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 md:grid-cols-[3.5rem_minmax(0,1fr)] md:gap-x-4 lg:gap-x-8';
 
 /** Marke auf der Linie: Stern mit Haken (erledigt), voller Stern mit Ziffer (nächster), Umriss (offen); Bild (aria-hidden) */
 function Marke({

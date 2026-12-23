@@ -63,12 +63,12 @@ export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | nul
       <HaseneKasten />
       {thema ? (
         <div className="overflow-x-clip">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
             <WissenErklaerung slug={THEMA} />
             {/* Kobalt für Religiöses; die Fliese läuft bis an die Fensterkante */}
             <div
               aria-hidden
-              className="relative -mr-4 min-h-48 overflow-clip rounded-l-lg max-lg:ml-16 md:-mr-8 lg:-mr-[max(2rem,(100vw-80rem)/2)]"
+              className="relative -mr-4 min-h-48 overflow-clip rounded-l-lg max-md:ml-16 md:-mr-8 lg:-mr-[max(2rem,(100vw-var(--container-inhalt))/2+2rem)]"
             >
               <Fliese kennung={THEMA} ton="kobalt" className="absolute inset-0 size-full" />
             </div>

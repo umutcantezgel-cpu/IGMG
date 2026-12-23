@@ -379,10 +379,10 @@ export default async function RamadanSeite() {
 
       {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
       <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-koralle text-weiss print:hidden">
-        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
-          <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-lg:mb-2 max-md:-mt-52 max-md:w-[150%] max-md:-translate-x-[7%] md:max-lg:mx-auto md:max-lg:w-2xl md:max-lg:translate-x-0 lg:order-2 lg:-my-32 lg:w-[128%] lg:translate-x-0" />
+        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:grid-cols-2 md:gap-x-10 md:px-8 lg:gap-x-14">
+          <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-md:-mt-52 max-md:mb-2 max-md:w-[150%] max-md:-translate-x-[7%] md:order-2 md:-my-32 md:w-[172%] md:translate-x-0 lg:w-[128%]" />
           <div className="flex flex-col gap-8">
-            <h2 id="ramadan-gemeinde" className="text-display-1 font-bold text-balance">
+            <h2 id="ramadan-gemeinde" className="text-display-1 font-bold text-balance md:max-lg:text-display-2">
               {t('gemeinde.titel')}
             </h2>
             <dl className="border-b-2 border-weiss">

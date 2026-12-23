@@ -30,11 +30,7 @@ export function scrollZiel({
   /** Jetzige Scrollposition: Steht das Element schon ganz im freien Bereich, bleibt die Seite, wo sie ist. */
   aktuell?: number;
 }): number {
-  if (
-    aktuell !== undefined &&
-    elementOben - aktuell >= kopf &&
-    elementOben + elementHoehe - aktuell <= fensterHoehe - unten
-  )
+  if (aktuell !== undefined && elementOben - aktuell >= kopf && elementOben + elementHoehe - aktuell <= fensterHoehe - unten)
     return aktuell;
   const frei = Math.max(120, fensterHoehe - kopf - unten);
   const ziel = elementHoehe <= frei ? elementOben - kopf - (frei - elementHoehe) / 2 : elementOben - kopf - 16;

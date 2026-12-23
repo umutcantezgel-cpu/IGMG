@@ -29,8 +29,8 @@ export function Zustandsbuehne({
         auslauf="md:himmel-auslauf-links max-md:himmel-auslauf"
         className="-z-10 max-md:top-auto max-md:h-80"
       />
-      <div className="mx-auto flex min-h-[min(40rem,78svh)] max-w-(--container-inhalt) flex-col gap-6 px-4 pt-10 pb-80 md:justify-center md:px-8 md:py-24">
-        <div className="flex max-w-[44rem] flex-col items-start gap-5 lg:max-w-[58%]">
+      <div className="mx-auto flex min-h-[min(40rem,78svh)] max-w-(--container-inhalt) flex-col gap-6 px-4 pt-10 pb-80 md:justify-center md:px-8 md:py-24 wand:min-h-[78svh]">
+        <div className="flex max-w-[44rem] flex-col items-start gap-5 md:max-w-[58%]">
           {kennung ? <p className="text-20 font-bold text-licht-text-2">{kennung}</p> : null}
           <h1 className="text-ziffer leading-none font-bold text-balance">{titel}</h1>
           <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{text}</p>

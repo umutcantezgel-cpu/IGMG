@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Abschnitt einer Seite in „Mein Bereich“: kräftiger Strich, Überschrift (h2) mit Symbol, Einleitung und Inhalt – ohne Rahmen.
- * `marke` (Glasur): Registerblatt der Konto-Einstellungen – farbige Griffmarke, ab xl Überschrift links neben dem Inhalt.
+ * `marke` (Glasur): Registerblatt der Konto-Einstellungen – farbige Griffmarke, am Tablet hochkant und ab xl Überschrift links
+ * neben dem Inhalt.
  */
 export function Abschnitt({
   id,
@@ -29,19 +30,19 @@ export function Abschnitt({
       <section
         id={id}
         aria-labelledby={`${id}-titel`}
-        className="grid scroll-mt-6 gap-x-12 gap-y-6 border-t-2 border-tinte pb-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+        className="grid scroll-mt-6 gap-x-12 gap-y-6 border-t-2 border-tinte pb-4 md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:max-lg:gap-x-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
       >
         <div className="self-start xl:sticky xl:top-6">
           <span aria-hidden className={`mb-4 grid h-12 w-16 place-items-center rounded-b-lg ${marke}`}>
             <Icon className="size-6" />
           </span>
-          <h2 id={`${id}-titel`} className="text-30 font-bold text-balance hyphens-auto">
+          <h2 id={`${id}-titel`} className="text-30 font-bold text-balance hyphens-auto md:max-lg:text-24">
             {titel}
           </h2>
           {text ? <div className="mt-3 max-w-text text-18 text-pretty text-tinte-2">{text}</div> : null}
           {rechts ? <div className="mt-4">{rechts}</div> : null}
         </div>
-        {children ? <div className="min-w-0 xl:pt-6">{children}</div> : null}
+        {children ? <div className="min-w-0 md:max-lg:pt-6 xl:pt-6">{children}</div> : null}
       </section>
     );
   return (

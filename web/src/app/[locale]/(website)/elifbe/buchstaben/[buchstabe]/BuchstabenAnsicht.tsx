@@ -242,10 +242,10 @@ export async function BuchstabenAnsicht({ b }: { b: Buchstabe }) {
               style={
                 {
                   '--spalten': `repeat(${aehnlich.length + 1}, minmax(0, 1fr))`,
-                  '--breite': `calc(${aehnlich.length + 1} * 15rem)`,
+                  '--breite': `calc(${aehnlich.length + 1} * var(--stern))`,
                 } as CSSProperties
               }
-              className="grid grid-cols-6 font-text leading-normal max-md:-mx-3 md:max-w-(--breite) md:grid-cols-(--spalten)"
+              className="grid grid-cols-6 font-text leading-normal [--stern:15rem] max-md:-mx-3 md:max-w-(--breite) md:grid-cols-(--spalten) wand:[--stern:24rem]"
             >
               <li dir="ltr" aria-hidden className={rasterzelle(0, aehnlich.length + 1)}>
                 <span className="@container grid aspect-square place-items-center bg-gold text-tinte sternform">

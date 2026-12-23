@@ -52,7 +52,7 @@ export async function KontoHuelle({
       </a>
       <Header aktiv="keiner" aktuell={seite} sprachZiel={sprachZiel} konto={kopfKonto} />
       {pfad && pfad.length > 0 ? <Breadcrumbs pfad={pfad} /> : null}
-      <main id="inhalt" tabIndex={-1} className="outline-none">
+      <main id="inhalt" data-wand="" tabIndex={-1} className="outline-none">
         {children}
       </main>
       <Footer />

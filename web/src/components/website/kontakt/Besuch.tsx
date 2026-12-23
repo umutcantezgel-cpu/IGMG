@@ -10,7 +10,7 @@ export async function Besuch({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) 
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('kontakt');
   return (
-    <section aria-labelledby="kontakt-besuch" className="grid overflow-clip bg-gold text-tinte lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <section aria-labelledby="kontakt-besuch" className="grid overflow-clip bg-gold text-tinte md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       {/* Textkante auf der Inhaltsbreite: Die Spalte misst 60 % der Seite */}
       <div className="flex flex-col items-start gap-6 px-4 py-abschnitt md:px-8 lg:pr-16 lg:pl-[max(2rem,calc((100%/0.6-var(--container-inhalt))/2+2rem))]">
         <h2 id="kontakt-besuch" className="scroll-mt-32 text-display-1 font-bold text-balance">
@@ -25,7 +25,7 @@ export async function Besuch({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) 
           <ArrowUp aria-hidden className="size-5" />
         </a>
       </div>
-      <div aria-hidden className="relative min-h-48 lg:min-h-full">
+      <div aria-hidden className="relative min-h-48 md:min-h-full">
         <Fliese kennung="kontakt-besuch" ton="koralle" className="absolute inset-0 size-full" />
       </div>
     </section>

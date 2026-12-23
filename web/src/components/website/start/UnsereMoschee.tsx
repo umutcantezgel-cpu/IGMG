@@ -27,11 +27,14 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
   return (
     <section aria-labelledby="moschee-titel" className="lichtraum relative isolate overflow-clip bg-gruen-950 text-weiss">
       {/* Boden: beginnt unter dem Fenster; das farbige Licht liegt unter der Fensterspalte */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-(--boden) bg-tinte [--boden:14rem] lg:[--boden:20.5rem]">
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-(--boden) bg-tinte [--boden:14rem] lg:[--boden:20.5rem] wand:[--boden:26rem]"
+      >
         <div className="absolute inset-x-0 top-0 h-px bg-gold/60" />
       </div>
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-6 self-center lg:order-2 lg:col-span-7">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 md:max-lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-6 self-center md:order-2 lg:col-span-7">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-20 font-bold text-gold">
             <Text feld={p.name} sprache={sprache} />
             <span className="inline-flex items-center gap-1.5 rounded-pill bg-weiss px-3 py-0.5 text-16 text-tinte">
@@ -61,13 +64,13 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
             </Link>
           </div>
         </div>
-        <div data-bildflaeche className="relative mx-auto w-full max-w-88 lg:order-1 lg:col-span-5 lg:max-w-110">
+        <div data-bildflaeche className="relative mx-auto w-full max-w-88 md:order-1 lg:col-span-5 lg:max-w-110 wand:max-w-140">
           <Revzen id="revzen" className="relative block h-auto w-full" />
           <div aria-hidden className="lichtraum-boden pointer-events-none absolute -inset-x-[14%] top-full h-60 lg:h-88">
             <Revzen id="revzen-licht" fleck className="lichtraum-fleck block h-auto w-full" />
           </div>
         </div>
-        <div aria-hidden className="h-46 lg:order-3 lg:col-span-12 lg:h-72" />
+        <div aria-hidden className="h-46 md:order-3 md:max-lg:col-span-2 lg:col-span-12 lg:h-72 wand:h-90" />
       </div>
     </section>
   );

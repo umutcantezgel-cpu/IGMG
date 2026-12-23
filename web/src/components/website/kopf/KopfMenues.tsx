@@ -101,7 +101,11 @@ export function KopfMenues({
                     {m.punkte.map((p) => {
                       const istAktuell = aktuell === p.schluessel;
                       return (
-                        <li key={p.schluessel} className="border-t-2 border-tinte">
+                        <li
+                          key={p.schluessel}
+                          // Bleibt in der letzten Reihe nur einer übrig, läuft seine Linie bis zum Rand
+                          className="border-t-2 border-tinte nth-[3n+1]:nth-last-1:col-span-full"
+                        >
                           <Link
                             href={p.href}
                             prefetch={prefetch}

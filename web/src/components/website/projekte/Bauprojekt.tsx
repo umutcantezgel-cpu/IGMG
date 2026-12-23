@@ -69,7 +69,7 @@ export async function Bauprojekt({
   return (
     <section
       aria-labelledby="projekt-beschreibung"
-      className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt md:px-8 md:pt-16 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]"
+      className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-16 lg:gap-x-16"
     >
       <div className="flex min-w-0 flex-col items-start gap-6">
         {statusImKopf && !ort.text ? null : (
@@ -107,12 +107,12 @@ export async function Bauprojekt({
         ) : null}
       </div>
       {fakten.length > 0 ? (
-        <dl className={cn('grid w-full gap-x-8 gap-y-8', fakten.length > 1 && 'grid-cols-2')}>
+        <dl className={cn('grid w-full gap-x-8 gap-y-8', fakten.length > 1 && 'grid-cols-2 md:max-lg:grid-cols-1')}>
           {fakten.map((f) => (
             <div key={f.label} className="flex min-w-0 flex-col gap-2 border-t-4 border-tinte pt-4">
               <dt className="text-18">{f.label}</dt>
               <dd className="min-w-0 font-bold wrap-anywhere hyphens-none">
-                <span className={cn('zeit', fakten.length > 1 ? 'text-display-2' : 'text-ziffer')}>{f.wert}</span>
+                <span className={cn('zeit', fakten.length > 1 ? 'text-display-2' : 'text-ziffer md:max-lg:text-display-1')}>{f.wert}</span>
                 {f.einheit ? <span className="text-20 leading-tight md:text-24"> {f.einheit}</span> : null}
               </dd>
             </div>

@@ -37,7 +37,7 @@ export function Hausbuehne({
 }) {
   return (
     <div className="relative isolate overflow-clip bg-papier max-md:grid max-md:grid-cols-[minmax(0,1fr)_10rem]">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-4 max-md:contents md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-4 max-md:contents md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:gap-x-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-x-14 wand:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] wand:gap-x-24">
         <div className="flex min-w-0 flex-col pt-8 pb-10 max-md:contents md:pt-12 lg:pb-14">
           <div className="max-md:self-end max-md:ps-4 max-md:pe-1 max-md:pt-5 max-md:pb-6">
             <p className="text-18 leading-snug font-bold text-tinte-2 md:leading-normal">
@@ -48,7 +48,7 @@ export function Hausbuehne({
           </div>
           <section
             aria-labelledby="ansteht-titel"
-            className="mt-8 max-md:order-1 max-md:col-span-2 max-md:mt-5 max-md:px-4 lg:mt-auto lg:pt-12"
+            className="mt-8 max-md:order-1 max-md:col-span-2 max-md:mt-5 max-md:px-4 md:mt-auto md:pt-12"
           >
             <h2 id="ansteht-titel" className="font-text text-20 font-bold">
               {anstehendTitel}
@@ -59,9 +59,9 @@ export function Hausbuehne({
                   <li key={a.schluessel} className="border-t-2 border-tinte">
                     <a
                       href={a.href}
-                      className="group grid min-h-18 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:grid-cols-[9rem_minmax(0,1fr)_auto] md:py-3"
+                      className="group grid min-h-18 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:py-3 lg:grid-cols-[9rem_minmax(0,1fr)_auto]"
                     >
-                      <span className="zeit text-30 leading-none md:text-48">{a.wann}</span>
+                      <span className="zeit text-30 leading-none lg:text-48">{a.wann}</span>
                       <span className="flex min-w-0 flex-col">
                         <span className="font-display text-20 leading-tight font-bold md:text-24">{a.titel}</span>
                         <span className="text-16 leading-snug text-tinte-2 md:text-18">{a.detail}</span>
@@ -88,7 +88,7 @@ export function Hausbuehne({
               auslauf="hausfenster-auslauf"
               className="max-md:bottom-auto max-md:h-[34rem]"
             />
-            <div className="relative flex h-full flex-col justify-end px-6 pb-7 text-licht-text max-md:px-3 max-md:pb-3 md:px-9 md:pb-9">
+            <div className="relative flex h-full flex-col justify-end px-6 pb-7 text-licht-text max-md:px-3 max-md:pb-3 md:pb-9 lg:px-9">
               {fenster}
             </div>
           </div>

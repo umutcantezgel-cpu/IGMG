@@ -35,7 +35,7 @@ export async function AnmeldeKarte({
 
   return (
     <section aria-labelledby="reg" className="bg-kobalt text-weiss">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:gap-y-12 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:gap-y-12 md:px-8 lg:gap-x-16">
         <div className="flex flex-col gap-4">
           <h2 id="reg" className="text-display-1">
             {t('anmeldungUeberschrift')}
@@ -57,7 +57,7 @@ export async function AnmeldeKarte({
                           feld={kurs.titel}
                           sprache={sprache}
                           als="strong"
-                          className="font-display text-24 leading-tight text-balance md:text-36"
+                          className="font-display text-24 leading-tight text-balance lg:text-36"
                         />
                         <span className="text-18">
                           {kurs.anmeldeweg === 'join' ? tk('statusKeineAnmeldung') : tk('statusVoranmeldung')}
@@ -75,7 +75,7 @@ export async function AnmeldeKarte({
             <p className="text-20">{t('keineVerfuegbar')}</p>
           )}
         </div>
-        <div className="flex flex-col items-start gap-4 lg:pt-6">
+        <div className="flex flex-col items-start gap-4 md:pt-6">
           <h3 className="text-30">{t('kontaktUeberschrift')}</h3>
           <p className="max-w-text text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{t('kontaktText')}</p>
           <div className="flex flex-col text-20">

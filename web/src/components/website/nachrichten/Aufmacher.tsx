@@ -40,7 +40,7 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative grid overflow-clip bg-gruen-950 text-weiss lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      className="group relative grid overflow-clip bg-gruen-950 text-weiss md:grid-cols-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wand:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]"
     >
       <div className="overflow-hidden">
         {n.bild ? (
@@ -49,24 +49,28 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
             sprache={sprache}
             morph="bild"
             sizes={SIZES_AUFMACHER}
-            className="aspect-16/10 size-full lg:aspect-auto lg:min-h-130"
+            className="aspect-16/10 size-full md:aspect-auto md:min-h-130 wand:min-h-170"
           />
         ) : (
           <Bildplatzhalter
             morph="bild"
             beschriftung={a.foto}
             kennung={n.slug}
-            className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105 lg:aspect-auto lg:min-h-130"
+            className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105 md:aspect-auto md:min-h-130 wand:min-h-170"
           />
         )}
       </div>
-      <div className="flex max-w-160 flex-col justify-between gap-8 px-4 py-8 md:p-10 lg:p-14">
+      <div className="flex max-w-160 flex-col justify-between gap-8 px-4 py-8 md:p-8 lg:p-14 wand:max-w-none">
         <p className="flex flex-wrap gap-x-4 text-18 text-gruen-100">
           <span className="font-bold text-gold">{a.kategorie}</span>
           <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
         </p>
         <div className="flex flex-col gap-4">
-          <h3 lang={a.titel.lang} data-morph="titel" className="text-display-1 font-bold text-balance wrap-break-word hyphens-auto">
+          <h3
+            lang={a.titel.lang}
+            data-morph="titel"
+            className="text-display-1 font-bold text-balance wrap-break-word hyphens-auto md:max-menu:text-display-2"
+          >
             <Link href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }} className={cn(LINK, 'outline-weiss')}>
               {mitStrich(a.titel.text)}
             </Link>
@@ -268,7 +272,7 @@ export async function Nachrichtenwand({
             <div
               className={cn(
                 'flex min-w-0 flex-col gap-4 px-4 md:p-8',
-                reihe ? 'gap-2 py-5 md:gap-3' : i === 0 ? 'py-8 lg:p-14' : 'justify-between py-8 lg:p-10',
+                reihe ? 'gap-2 py-5 md:gap-3' : i === 0 ? 'py-8 lg:p-14' : 'justify-between py-8 lg:p-6 xl:p-10',
               )}
             >
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">
@@ -284,7 +288,7 @@ export async function Nachrichtenwand({
                   data-morph="titel"
                   className={cn(
                     'font-bold text-balance wrap-break-word hyphens-auto',
-                    reihe ? 'text-24 leading-tight md:text-30' : i === 0 ? 'text-display-2' : 'text-30 leading-tight',
+                    reihe ? 'text-24 leading-tight md:text-30' : i === 0 ? 'text-display-2' : 'text-30 leading-tight lg:max-xl:text-24',
                   )}
                 >
                   <Link

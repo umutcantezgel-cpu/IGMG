@@ -24,6 +24,10 @@
   &:has([role='alert']):has(input:required:invalid:not([hidden] *)) {
     --auf: 0;
   }
+  /* Tablet: schmale Tür neben dem Formular */
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
   @media (width >= 64rem) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -34,7 +38,7 @@
     padding: 3.5rem 2rem 5rem;
   }
   @media (width >= 64rem) {
-    padding: 4.5rem clamp(2.5rem, 6vw, 6.5rem) 6rem max(2rem, calc((100vw - 80rem) / 2));
+    padding: 4.5rem clamp(2.5rem, 6vw, 6.5rem) 6rem max(2rem, calc((100vw - var(--container-inhalt)) / 2 + 2rem));
   }
 }
 .tuerwand {
@@ -43,20 +47,17 @@
   overflow: clip;
   background: var(--licht-1);
   block-size: 15rem;
-  @media (width < 64rem) {
+  @media (width < 48rem) {
     order: -1;
   }
-  @media (width >= 48rem) and (width < 64rem) {
-    block-size: 22rem;
-  }
-  @media (width >= 64rem) {
+  @media (width >= 48rem) {
     block-size: auto;
     min-block-size: 42rem;
   }
 }
 /* Ohne Kopf der Website darüber (Verwaltung): Die Wand füllt den Bildschirm */
 [data-voll] .tuerwand-haft {
-  @media (width >= 64rem) {
+  @media (width >= 48rem) {
     block-size: 100svh;
   }
 }
@@ -68,12 +69,15 @@
   align-items: start;
   overflow: clip;
   padding-top: 1.5rem;
-  @media (width >= 64rem) {
+  @media (width >= 48rem) {
     position: sticky;
     inset: 0 auto auto;
-    block-size: clamp(42rem, calc(100svh - 5rem), 60rem);
+    block-size: clamp(42rem, calc(100svh - 4.75rem), 80rem);
     align-items: end;
     padding-top: 0;
+  }
+  @media (width >= 64rem) {
+    block-size: clamp(42rem, calc(100svh - 5rem), 60rem);
   }
 }
 .haustuer {
@@ -83,13 +87,13 @@
   inline-size: var(--breit);
   block-size: var(--hoch);
   @media (width >= 48rem) {
-    --breit: 26rem;
-    --hoch: 38rem;
+    --breit: 13rem;
+    --hoch: 30rem;
+    margin-block-end: 4.5rem;
   }
   @media (width >= 64rem) {
     --breit: min(27rem, 36vw);
     --hoch: clamp(32rem, calc(100svh - 15.5rem), 44rem);
-    margin-block-end: 4.5rem;
   }
 }
 /* Laibung: ein heller Bogen aus Stein mit Goldkante, darin die Öffnung */
@@ -355,14 +359,16 @@
     }
   }
   @media (width >= 48rem) {
-    block-size: 31rem;
-    inline-size: 26rem;
-    margin-inline: auto;
+    block-size: 27rem;
+    margin-inline: 1.75rem;
   }
   @media (width >= 64rem) {
     block-size: 35rem;
     inline-size: auto;
     margin: 4.5rem 1.75rem 0;
+  }
+  @media (width >= 112rem) {
+    block-size: 42rem;
   }
   /* Licht, das durch das Fenster auf die Wand fällt */
   &::before {

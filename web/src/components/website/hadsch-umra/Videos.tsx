@@ -44,6 +44,7 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
               className={cn(
                 'flex min-w-0 flex-col [&_button:hover]:bg-gold',
                 // Fünf Videos: zwei große über drei kleineren (ab lg)
+                i === 0 && videos.length % 2 === 1 && 'md:max-lg:col-span-2',
                 videos.length % 3 === 2 && (i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'),
               )}
             >
@@ -71,10 +72,10 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
                       strich={1.5}
                       className="pointer-events-none absolute inset-0 -z-10 size-full opacity-20"
                     />
-                    <CirclePlay aria-hidden className={cn('size-12 max-md:hidden', i > 1 && 'lg:hidden')} />
+                    <CirclePlay aria-hidden className={cn('size-12 max-lg:hidden', i > 1 && 'lg:hidden')} />
                     <p
                       lang={titel.rueckfall ? 'de' : undefined}
-                      className={cn('font-display text-24 leading-tight font-bold text-balance', i < 2 && 'md:text-36')}
+                      className={cn('font-display text-24 leading-tight font-bold text-balance', i < 2 && 'lg:text-36')}
                     >
                       {titel.text}
                     </p>

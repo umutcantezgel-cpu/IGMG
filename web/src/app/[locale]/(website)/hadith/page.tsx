@@ -116,14 +116,14 @@ export default async function HadithSeite() {
               {t('sammlung.fakten')}
             </h2>
             {/* Telefon: beide Zahlen nebeneinander, darunter die Schrift */}
-            <dl className="grid grid-cols-[auto_1fr] md:flex md:flex-col">
+            <dl className="grid grid-cols-[auto_1fr] md:max-lg:grid-cols-2 md:max-lg:gap-x-10 lg:flex lg:flex-col">
               {zahlen.map((z) => (
-                <div key={z.name} className="flex flex-col-reverse gap-1 border-t-2 border-tinte pt-4 pb-6 max-md:justify-end max-md:pr-8">
+                <div key={z.name} className="flex flex-col-reverse gap-1 border-t-2 border-tinte pt-4 pb-6 max-lg:justify-end max-md:pr-8">
                   <dt className="text-20 text-tinte-2">{z.name}</dt>
                   <dd className="zeit text-[3.25rem] leading-none text-kobalt md:text-ziffer">{z.wert}</dd>
                 </div>
               ))}
-              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-md:col-span-2 md:text-20">
+              <div className="flex flex-wrap items-baseline gap-x-3 border-t-2 border-tinte pt-4 text-18 max-lg:col-span-2 md:text-20">
                 <dt className="text-tinte-2">{t('sammlung.text')}</dt>
                 <dd className="font-bold">{t('sammlung.textWert')}</dd>
               </div>

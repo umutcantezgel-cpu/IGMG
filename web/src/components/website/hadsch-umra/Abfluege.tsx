@@ -27,7 +27,7 @@ export async function Abfluege({ abfluege, heute, sprache }: { abfluege: HadschU
     return codes.map((c) => (t.has(`flughaefen.${c}`) ? t(`flughaefen.${c}`) : c)).join(' / ');
   };
 
-  const zelle = 'md:py-5 md:pe-6 md:last:pe-0';
+  const zelle = 'md:py-5 md:pe-4 md:last:pe-0 xl:pe-6';
   return (
     <div className="flex flex-col gap-14 max-md:gap-10">
       {gruppen.length ? (
@@ -67,7 +67,7 @@ export async function Abfluege({ abfluege, heute, sprache }: { abfluege: HadschU
                       role="rowheader"
                       scope="row"
                       lang={gruppe.rueckfall ? 'de' : undefined}
-                      className={`${zelle} text-left font-display text-24 leading-tight font-bold text-balance max-md:col-span-2 max-md:text-20`}
+                      className={`${zelle} text-left font-display text-20 leading-tight font-bold text-balance max-md:col-span-2 xl:text-24`}
                     >
                       {gruppe.text}
                     </th>
@@ -76,19 +76,13 @@ export async function Abfluege({ abfluege, heute, sprache }: { abfluege: HadschU
                         ? t('flugText', { von: flughafenText(a.abflughafen), nach: flughafenText(a.zielflughafen) })
                         : t('flugOhneStart', { nach: flughafenText(a.zielflughafen) })}
                     </td>
-                    <td
-                      role="cell"
-                      className={`${zelle} zeit text-20 font-bold max-md:text-18 min-[24rem]:max-md:whitespace-nowrap lg:text-24 lg:whitespace-nowrap`}
-                    >
+                    <td role="cell" className={`${zelle} zeit text-18 font-bold min-[24rem]:whitespace-nowrap xl:text-24`}>
                       <span aria-hidden className="block text-16 font-normal text-weiss md:hidden">
                         {t('hin')}
                       </span>
                       <time dateTime={a.hin}>{datumOhneWochentag(tag(a.hin), sprache)}</time>
                     </td>
-                    <td
-                      role="cell"
-                      className={`${zelle} zeit text-20 font-bold max-md:text-18 min-[24rem]:max-md:whitespace-nowrap lg:text-24 lg:whitespace-nowrap`}
-                    >
+                    <td role="cell" className={`${zelle} zeit text-18 font-bold min-[24rem]:whitespace-nowrap xl:text-24`}>
                       <span aria-hidden className="block text-16 font-normal text-weiss md:hidden">
                         {t('rueck')}
                       </span>

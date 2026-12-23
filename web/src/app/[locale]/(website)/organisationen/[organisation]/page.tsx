@@ -26,16 +26,16 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/organisa
   const { organisation } = await params;
   if (!istOrganisation(organisation)) return {};
   const kuerzel = ORGANISATION_KUERZEL[organisation];
-  const [tk, t] = await Promise.all([getTranslations('karten'), getTranslations('organisation')]);
+  const t = await getTranslations('organisation');
   return metadatenFuer({
     pfad: { pathname: '/organisationen/[organisation]', params: { organisation } },
-    titel: tk(`orgName_${kuerzel}`),
+    titel: t(`${KENNUNG[kuerzel]}.title`),
     beschreibung: t(`${KENNUNG[kuerzel]}.subtitle`),
   });
 }
 
 /**
- * Organisationsseite (design/OrganizationPage.dc.html, Blätter S15–S18): Rahmen und Brotkrumen, der Inhalt je
+ * Organisationsseite (design/OrganizationPage.dc.html, Blätter S15–S18): Rahmen und Brotkrumen (wie der Seitentitel), der Inhalt je
  * Organisation aus dem Seiteninhalt, Termine und Nachrichten aus der Datenbank (die Komponente filtert nach Organisation).
  */
 export default function OrganisationSeite({ params }: PageProps<'/[locale]/organisationen/[organisation]'>) {
@@ -51,9 +51,9 @@ async function Organisation({ params }: { params: Promise<{ locale: string; orga
   if (!istOrganisation(organisation)) notFound();
   const kuerzel = ORGANISATION_KUERZEL[organisation];
   const bereich = `organisation-${organisation}` as const;
-  const [tp, tk, inhalt, veranstaltungen, nachrichten] = await Promise.all([
+  const [tp, t, inhalt, veranstaltungen, nachrichten] = await Promise.all([
     getTranslations('kopf'),
-    getTranslations('karten'),
+    getTranslations('organisation'),
     ladeSeiteninhalt(bereich),
     ladeVeranstaltungen(),
     ladeNachrichten(),
@@ -63,7 +63,7 @@ async function Organisation({ params }: { params: Promise<{ locale: string; orga
       bereich="organisationen"
       seite={organisation}
       sprachZiel={{ pathname: '/organisationen/[organisation]', params: { organisation } }}
-      pfad={[{ label: tp('organisationen') }, { label: tk(`orgName_${kuerzel}`) }]}
+      pfad={[{ label: tp('organisationen') }, { label: t(`${KENNUNG[kuerzel]}.title`) }]}
     >
       <OrganizationPage org={kuerzel} inhalt={inhalt} veranstaltungen={veranstaltungen} nachrichten={nachrichten} />
     </Seitenrahmen>

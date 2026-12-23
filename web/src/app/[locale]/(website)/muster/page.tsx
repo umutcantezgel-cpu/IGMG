@@ -152,7 +152,7 @@ export default async function MusterSeite() {
                 />
                 <span
                   lang={teil === 'schrift' ? undefined : 'tr'}
-                  className="font-display text-20 leading-tight font-bold sm:text-24 md:text-30"
+                  className="font-display text-20 leading-tight font-bold sm:text-24 md:text-30 lg:max-xl:text-24"
                 >
                   {t(`${teil}.wort`)}
                 </span>

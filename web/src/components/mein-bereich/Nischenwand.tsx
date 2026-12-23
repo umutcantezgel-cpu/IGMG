@@ -18,7 +18,13 @@ export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: 
       <h2 id="kacheln-titel" className="text-display-2 font-bold">
         {titel}
       </h2>
-      <ul className="grid grid-cols-3 gap-x-4 gap-y-6 md:gap-x-6 md:gap-y-12 xl:grid-cols-4">
+      <ul
+        className={cn(
+          'grid grid-cols-3 gap-x-4 gap-y-6 md:gap-x-6 md:gap-y-12 xl:grid-cols-4 wand:grid-cols-[repeat(auto-fit,minmax(13.75rem,1fr))]',
+          // Tablet: vier in einer Reihe, wenn sonst eine Nische allein stünde
+          nischen.length % 3 === 1 && 'md:max-xl:grid-cols-4',
+        )}
+      >
         {nischen.map(({ schluessel, titel: name, text, href }, i) => {
           const breit = i === 0;
           const inhalt = (
@@ -34,11 +40,14 @@ export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: 
               </span>
               <span aria-hidden className="nische-brett" />
               <span
-                className={cn('mt-3.5 font-display leading-tight font-bold hyphens-auto md:mt-4 md:text-24', breit ? 'text-24' : 'text-16')}
+                className={cn(
+                  'mt-3.5 font-display leading-tight font-bold hyphens-auto md:mt-4 md:max-xl:text-20 xl:text-24',
+                  breit ? 'text-24' : 'text-16',
+                )}
               >
                 {name}
               </span>
-              <span className={cn('mt-1 text-16 leading-snug text-pretty text-tinte-2 md:text-18', !breit && 'max-md:sr-only')}>
+              <span className={cn('mt-1 text-16 leading-snug text-pretty text-tinte-2 xl:text-18', !breit && 'max-md:sr-only')}>
                 {text}
               </span>
               {href ? null : <span className="mt-2 self-start rounded-pill bg-sand px-3 text-16 text-tinte-2">{bald}</span>}

@@ -10,7 +10,7 @@ export async function AufAnfrage() {
   const t = await getTranslations('spenden');
   return (
     <section aria-labelledby="spenden-platzhalter" data-spenden="platzhalter" className="contents">
-      <h2 id="spenden-platzhalter" className="text-display-1 font-bold text-balance">
+      <h2 id="spenden-platzhalter" className="text-display-1 font-bold text-balance md:max-lg:text-display-2">
         {t('platzhalter.titel')}
       </h2>
       <p className="max-w-text text-24 leading-snug text-pretty">{t('platzhalter.text')}</p>

@@ -23,7 +23,7 @@ export function Kontoblatt({
   register: Registerblatt[];
 }) {
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="grid xl:grid-cols-[minmax(0,1fr)_auto]">
       <div className="relative isolate flex flex-col justify-between gap-8 border-2 border-tinte bg-weiss p-5 md:p-8">
         {/* Doppelte Rahmenlinie (Cetvel) wie auf einer Buchseite */}
         <span aria-hidden className="pointer-events-none absolute inset-1.5 -z-10 border-2 border-gold" />
@@ -61,14 +61,14 @@ export function Kontoblatt({
           </ul>
         ) : null}
       </div>
-      <nav aria-label={registerLabel} className="max-lg:mt-1.5">
-        <ul className="grid gap-1 max-lg:grid-cols-2 lg:gap-1.5 lg:py-5">
+      <nav aria-label={registerLabel} className="max-xl:mt-1.5">
+        <ul className="grid gap-1 max-xl:grid-cols-2 xl:gap-1.5 xl:py-5">
           {register.map(({ id, titel, Icon, glasur }) => (
             <li key={id} className="min-w-0">
               <a
                 href={`#${id}`}
                 className={cn(
-                  'flex h-full min-h-13 items-center gap-3 px-4 py-2 leading-tight font-bold text-current no-underline hover:text-current lg:rounded-r-lg lg:pr-6 motion-safe:lg:transition-transform motion-safe:lg:duration-(--dauer-wechsel) motion-safe:lg:hover:translate-x-1.5',
+                  'flex h-full min-h-13 items-center gap-3 px-4 py-2 leading-tight font-bold text-current no-underline hover:text-current xl:rounded-r-lg xl:pr-6 motion-safe:xl:transition-transform motion-safe:xl:duration-(--dauer-wechsel) motion-safe:xl:hover:translate-x-1.5',
                   glasur,
                 )}
               >

@@ -77,7 +77,7 @@ export function Tagesbahnen({
   return (
     <div
       className={klassen(
-        'relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden',
+        'relative text-licht-text [--innen:clamp(1.5rem,2.4vw,2.5rem)] max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-20rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-20rem),66rem)]',
         OFFEN,
       )}
       style={

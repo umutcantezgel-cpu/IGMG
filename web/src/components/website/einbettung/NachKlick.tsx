@@ -56,7 +56,7 @@ export function NachKlick({
         className={klassen(
           'relative isolate flex items-center justify-center overflow-hidden text-weiss',
           flaeche,
-          verhaeltnis === 'video' ? 'aspect-video' : 'min-h-85 flex-1',
+          verhaeltnis === 'video' ? 'aspect-video md:max-xl:min-h-72' : 'min-h-85 flex-1',
         )}
       >
         {geladen ? (

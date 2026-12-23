@@ -8,6 +8,7 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
+import { oeffnungszeit } from '@/lib/i18n/format';
 import { waehle, type Sprache } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,7 @@ const MAX_TINT: Record<Kuerzel, string> = {
   kgt: 'max-md:bg-org-kgt-toenung',
 };
 
-const KONTAKT_ZEILE = 'grid items-baseline gap-x-10 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]';
+const KONTAKT_ZEILE = 'grid items-baseline gap-x-10 gap-y-1 border-t-2 border-tinte py-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]';
 const KONTAKT_WERT = 'm-0 font-display text-24 leading-snug font-bold md:text-30';
 
 export type OrganizationPageProps = {
@@ -56,6 +57,13 @@ export type OrganizationPageProps = {
 function tagUndZeit(text: string): [tag: string, zeit: string] {
   const treffer = /^(.+?):\s+(\d.*)$/u.exec(text);
   return treffer ? [treffer[1], treffer[2]] : ['', text];
+}
+
+/** Öffnungszeit in der Sprache der Seite: gepflegte Fassung, sonst übersetzte Wochentage, sonst der deutsche Text mit `lang`. */
+function zeitInSprache(zeile: Mehrsprachig, sprache: Sprache): { text: string; lang: string | undefined } {
+  const w = textMitSprache(zeile, sprache, { platzhalter: true });
+  const eigen = w.lang ? oeffnungszeit(w.text, sprache) : null;
+  return eigen ? { text: eigen, lang: undefined } : { text: w.text, lang: w.lang };
 }
 
 /** Rückfall auf Deutsch nötig, wenn ein gezeigter Text nur auf Deutsch vorliegt (K-02); Platzhalter „[…]“ zählen nicht. */
@@ -110,7 +118,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
       <OrgKopf org={org} kennung={kennung} titel={name} untertitel={t(`${kennung}.subtitle`)} logoAlt={t('logoAlt', { name })} />
 
       <section aria-labelledby={`${org}-ueber`} className="bg-papier">
-        <div className={cn(SPIEGEL, 'py-abschnitt lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
+        <div className={cn(SPIEGEL, 'py-abschnitt md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10')}>
           <div className="flex flex-col gap-2">
             <p className={cn('text-20 font-bold', s.ink)}>{t('about.kennung')}</p>
             <h2 id={`${org}-ueber`} className="text-display-2 font-bold text-balance">
@@ -123,7 +131,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
               sprache={sprache}
               als="p"
               platzhalter
-              className="max-w-text text-24 leading-snug font-medium text-pretty max-md:text-20 max-md:leading-einleitung max-md:font-normal md:text-30"
+              className="max-w-text text-24 leading-snug font-medium text-pretty max-md:text-20 max-md:leading-einleitung max-md:font-normal lg:text-30"
             />
             {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
             {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
@@ -154,13 +162,16 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                 <div
                   key={titel}
                   className={cn(
-                    'grid gap-x-16 gap-y-3 border-t-4 pt-6 max-md:border-0 max-md:px-4 max-md:py-12 md:pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]',
+                    'grid gap-x-16 gap-y-3 border-t-4 pt-6 max-md:border-0 max-md:px-4 max-md:py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]',
                     s.akzent,
                     i ? cn('max-md:relative', s.vollTelefon) : cn('max-md:sticky max-md:top-0', s.tint),
                   )}
                 >
                   <h3 className={cn('text-24 leading-tight font-bold md:text-30', s.ink, i && 'max-md:text-weiss')}>{titel}</h3>
-                  <p lang={feld.lang} className="font-display text-24 leading-snug font-medium text-pretty md:text-36 md:leading-tight">
+                  <p
+                    lang={feld.lang}
+                    className="font-display text-24 leading-snug font-medium text-pretty md:text-30 md:leading-tight lg:text-36 lg:leading-tight"
+                  >
                     {feld.text}
                   </p>
                 </div>
@@ -266,7 +277,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
       </div>
 
       <section aria-labelledby={`${org}-kontakt`} className={s.tint}>
-        <div className={cn(SPIEGEL, 'items-start py-abschnitt lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
+        <div className={cn(SPIEGEL, 'items-start py-abschnitt md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10')}>
           <div className="flex flex-col gap-6">
             <h2 id={`${org}-kontakt`} className="text-display-2 font-bold text-balance">
               {t('contact.title')}
@@ -324,7 +335,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                     <dt className={cn('text-20 font-bold', s.ink)}>{t('contact.hours')}</dt>
                     <dd className="m-0 flex flex-col gap-4">
                       {zeiten.map((zeile, i) => {
-                        const { text, lang } = textMitSprache(zeile, sprache, { platzhalter: true });
+                        const { text, lang } = zeitInSprache(zeile, sprache);
                         const [tag, zeit] = tagUndZeit(text);
                         return (
                           <span
@@ -341,7 +352,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                   </div>
                 ) : null}
               </dl>
-              {hinweis(zeiten)}
+              {hinweis(zeiten.filter((zeile) => zeitInSprache(zeile, sprache).lang))}
             </div>
           ) : null}
         </div>

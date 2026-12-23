@@ -24,9 +24,13 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
   const rueckfall = brauchtRueckfall(sprache, [u.titel, u.text, u.dank]);
   return (
     <section aria-labelledby="unterstuetzen-titel" className="bg-gold text-tinte">
-      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex min-w-0 flex-col items-start gap-6">
-          <h2 id="unterstuetzen-titel" lang={titelFeld.text ? titelFeld.lang : undefined} className="text-display-1 font-bold text-balance">
+          <h2
+            id="unterstuetzen-titel"
+            lang={titelFeld.text ? titelFeld.lang : undefined}
+            className="text-display-1 font-bold text-balance md:max-lg:text-display-2"
+          >
             {titel}
           </h2>
           {rueckfall ? <p className="text-18">{tAllg('nurDeutsch')}</p> : null}
@@ -34,7 +38,7 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
             feld={u.text}
             sprache={sprache}
             als="p"
-            className="max-w-text text-24 leading-snug text-pretty md:text-30 md:leading-snug"
+            className="max-w-text text-24 leading-snug text-pretty lg:text-30 lg:leading-snug"
             platzhalter
           />
           <Text feld={u.dank} sprache={sprache} als="p" className="max-w-text text-20 leading-einleitung text-pretty" platzhalter />

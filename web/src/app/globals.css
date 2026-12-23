@@ -188,6 +188,23 @@ html {
   /* Sonnenstand auf der Bühne: über die rechte Hälfte gestaucht, damit der Titel links frei steht */
   --buehne-x: calc(60% + var(--sonne-x, 40%) * 0.36);
 }
+/*
+ * Großbild (ab 1640 px): Die Website füllt die Wand. Inhaltsspalte, Titel und Abschnittsabstände wachsen mit dem Fenster,
+ * Fließtext und Zeilenlänge bleiben. Seiten im Seitenrahmen (`data-seite`) und Konto-Seiten
+ * (`data-wand`); Lern-App und Verwaltung behalten ihr Maß.
+ */
+@media (width >= 102.5rem) {
+  html:has(main > [data-seite], main[data-wand]) {
+    --mehr: calc(100vw - 102.5rem);
+    --container-inhalt: min(84rem + var(--mehr) * 0.8, 132rem);
+    --text-display-1: calc(5rem + var(--mehr) * 0.035);
+    --text-display-2: calc(3.25rem + var(--mehr) * 0.022);
+    --text-buehne: calc(9.25rem + var(--mehr) * 0.06);
+    --text-ziffer: calc(6.5rem + var(--mehr) * 0.035);
+    --spacing-abschnitt: calc(5.5rem + var(--mehr) * 0.035);
+    --spacing-abschnitt-klein: calc(4.5rem + var(--mehr) * 0.025);
+  }
+}
 :root,
 [data-licht='ogle'] {
   --licht-himmel: linear-gradient(in oklab to bottom, #85dae7 0%, #c3eef1 42%, #f6fbfb 78%, #f6fbfb 100%);
@@ -529,6 +546,7 @@ html {
 
 /* Werkzeugleiste des Editors (@container): ab 336 px Breite passt „Kursiv“ noch in die Zeile –
    Absatzart 64 px + 5 × 48 px + 5 × 4 px Abstand + 8 px Rand = 332 px */
+@custom-variant wand (@media (width >= 112rem)); /* Großbild ab 1792 px */
 @custom-variant leiste-breit (@container (width >= 21rem));
 
 /* Elifbe (B-17/B-18): große arabische Einzelbuchstaben, fließend 56 → 80 px bzw. 72 → 112 px zwischen 390 und 1440 px;
@@ -667,6 +685,11 @@ html {
     radial-gradient(44rem 44rem at var(--buehne-x) var(--sonne-y, 24%), black 12%, rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0.08) 85%),
     linear-gradient(to right, rgb(0 0 0 / 0.12) 30%, black 62%);
   mask-composite: intersect;
+  @media (48rem <= width < 64rem) {
+    mask-image:
+      radial-gradient(30rem 40rem at var(--buehne-x) var(--sonne-y, 24%), black 12%, rgb(0 0 0 / 0.5) 42%, transparent 85%),
+      linear-gradient(to right, transparent 56%, black 84%);
+  }
 }
 /* Telefon: die Fliesen beginnen unter dem Titel und laufen nach oben in den reinen Verlauf aus */
 @utility himmel-auslauf {
@@ -882,6 +905,10 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   @media (min-width: 48rem) {
     mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 20%, black 62%);
   }
+  /* Tablet: Die Einleitung reicht bis über die Mitte – die Wand steht am rechten Rand und als Fries unter dem Text */
+  @media (48rem <= width < 64rem) {
+    mask-image: linear-gradient(to right, transparent 62%, black 96%), linear-gradient(to bottom, transparent 74%, black 92%);
+  }
 }
 @utility himmel-auslauf-unten {
   mask-image: linear-gradient(to bottom, black 40%, transparent);
@@ -1024,7 +1051,8 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 }
 /* Name im Fuß: füllt die Inhaltsbreite (12 Zeichen Kufam fett ≈ 6,7 em) */
 @utility fuss-name {
-  font-size: min(13.6vw, 11.9rem);
+  /* Füllt die Inhaltsspalte bis zum rechten Rand, auch wenn sie am Großbild breiter wird */
+  font-size: min(13.6vw, (var(--container-inhalt) - 4rem) * 0.14875);
   padding-bottom: 0.3em;
   /* Schlagschatten am Boden: an der Grundlinie gespiegelt, von der Sonne weg geneigt, bei tiefer Sonne länger */
   &::after {

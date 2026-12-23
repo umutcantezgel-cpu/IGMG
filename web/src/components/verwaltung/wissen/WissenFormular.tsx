@@ -162,9 +162,7 @@ export function WissenFormular({
         className="klapp klapp-gross"
         open={fehlerListe.some((k) => /(Tr|En)$/.test(k)) || Boolean(texte.Tr || texte.En || w.titelTr || w.titelEn)}
       >
-        <summary className="font-display text-24 font-semibold">
-          {t('formular.abschnittUebersetzung')}
-        </summary>
+        <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzung')}</summary>
         <p className="mt-1 text-16 text-tinte-2">{t('formular.uebersetzungHinweis')}</p>
         <div className="mt-4 grid gap-8">
           {SPRACHEN.map((s) => (

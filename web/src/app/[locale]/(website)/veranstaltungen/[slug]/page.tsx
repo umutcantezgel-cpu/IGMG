@@ -6,6 +6,7 @@ import {
   CircleAlert,
   CircleCheck,
   CircleMinus,
+  Languages,
   Mail,
   Phone,
   User,
@@ -135,8 +136,9 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);
   if (!v) notFound();
-  const [t, tk, tp, tf, tv, kontaktSeite, alle, angemeldet] = await Promise.all([
+  const [t, ta, tk, tp, tf, tv, kontaktSeite, alle, angemeldet] = await Promise.all([
     getTranslations('veranstaltung'),
+    getTranslations('allgemein'),
     getTranslations('karten'),
     getTranslations('kopf'),
     getTranslations('formulare'),
@@ -237,6 +239,13 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                 {t(status)}
               </span>
             ) : null}
+            {/* Wie bei den Nachrichten: sichtbar sagen, dass die Angaben nur auf Deutsch vorliegen (K-02) */}
+            {titel.lang === 'de' ? (
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info">
+                <Languages aria-hidden className="size-4" />
+                {ta('nurDeutsch')}
+              </span>
+            ) : null}
           </p>
         }
         titel={titel.text}
@@ -331,7 +340,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
         }
       />
 
-      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex min-w-0 flex-col gap-14 text-20 leading-einleitung">
           {beschreibung || kurz.text || schlagwoerter.length ? (
             <section aria-labelledby="ev-beschreibung" className="flex flex-col gap-6 border-t-4 border-tinte pt-5">
