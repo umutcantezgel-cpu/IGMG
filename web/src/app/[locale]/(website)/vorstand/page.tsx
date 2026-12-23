@@ -8,7 +8,6 @@ import { PersonCard } from '@/components/website/PersonCard';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Amtszeiten } from '@/components/website/vorstand/Amtszeiten';
 import { amtszeitenLinie, inReihenfolge, streckeAuf } from '@/components/website/vorstand/amtszeiten';
-import { Amtszeitenring } from '@/components/website/vorstand/Amtszeitenring';
 import { achse, Jahresrad } from '@/components/website/vorstand/Jahresrad';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -53,8 +52,7 @@ function Leerzustand({ text, schritt }: { text: string; schritt: string | null }
 }
 
 /**
- * Vorstand (ADR 0055, Muster 7): Im Kopf der Ring der Amtszeiten, gerechnet aus den Zeiträumen der Vorsitzenden. Die heutigen
- * Ämter sitzen im Rund wie im Diwan (Sedir entlang der Wände, der Ehrenplatz dem Eingang gegenüber), in der Mitte der Teppich
+ * Vorstand (ADR 0055, Muster 7): Die heutigen Ämter sitzen im Rund wie im Diwan (Sedir entlang der Wände, der Ehrenplatz dem Eingang gegenüber), in der Mitte der Teppich
  * mit der Überschrift. Die Vorsitzenden seit der Gründung stehen als Stammtafel auf einer Rolle: ab 64rem neben dem Jahresrad,
  * das beim Lesen mitgeht, darunter Medaillon an Medaillon, so groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
  * (`heuteBerlin`). Namen, die noch Platzhalter „[…]“ sind, erscheinen nicht: Das Amt steht dann in der Hauptzeile (`PersonCard`).
@@ -72,12 +70,7 @@ export default async function VorstandSeite() {
   const rad = linie && inReihenfolge(linie, inhalt.vorsitzende) ? linie : null;
   return (
     <Seitenrahmen bereich="moschee" seite="vorstand" sprachZiel="/vorstand" pfad={[{ label: tp('vorstand') }]}>
-      <PageHeader
-        kennung={t('kennung')}
-        titel={t('titel')}
-        untertitel={t('untertitel')}
-        bild={linie ? <Amtszeitenring liste={inhalt.vorsitzende} heuteJahr={heute.jahr} heute={t('heute')} /> : undefined}
-      />
+      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} seite="vorstand" kante="var(--diwanwand)" />
 
       <section aria-labelledby="vorstand-aktuell" className="diwan-raum text-tinte">
         <div className="diwan haus-wisch-rahmen mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">

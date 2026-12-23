@@ -2,6 +2,13 @@
  * Jahresrad der Vorsitzenden (/vorstand, ab 64rem): Das Rad steht, die Amtszeiten ziehen vorbei. Jede Zeile trägt eine
  * Rollzeitachse, die läuft, solange die Zeile über der Fenstermitte liegt. Es ist also immer genau eine Amtszeit an der Reihe.
  */
+/* Holzwand hinter den Kissen, auch als Kante des Seitenkopfs; nachts dunkles Nussholz */
+:root {
+  --diwanwand: var(--color-gold);
+}
+html[data-nacht] {
+  --diwanwand: color-mix(in oklab, var(--color-gold-tief) 55%, var(--nachtgruen));
+}
 .amtsrad {
   display: none;
 }

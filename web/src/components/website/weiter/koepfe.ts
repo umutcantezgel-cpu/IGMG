@@ -35,6 +35,7 @@ export const OEFFNUNG: Record<Bogenform, string> = {
 export const KOPFSZENEN: Record<string, Kopfszene> = {
   // Moschee
   'ueber-uns': { form: 'kiel', rahmen: 'stein', platz: 'drin', licht: 'tuer' },
+  vorstand: { form: 'doppel', rahmen: 'stein', platz: 'davor', licht: 'gitter' },
   veranstaltungen: { form: 'hufeisen', rahmen: 'ablaq', platz: 'davor', licht: 'sonne', verdeckt: [0, 1.5] },
   nachrichten: { form: 'bursa', rahmen: 'portal', platz: 'drin', licht: 'schraeg' },
   'unser-jahr': { form: 'rund', rahmen: 'stein', platz: 'voll', licht: 'strahlen' },

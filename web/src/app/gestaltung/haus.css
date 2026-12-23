@@ -1334,7 +1334,7 @@
  */
 .diwan-raum {
   background:
-    repeating-linear-gradient(to right, #0000 0 5.875rem, rgb(from var(--color-gold-tief) r g b / 0.35) 5.875rem 6rem), var(--color-gold);
+    repeating-linear-gradient(to right, #0000 0 5.875rem, rgb(from var(--color-gold-tief) r g b / 0.35) 5.875rem 6rem), var(--diwanwand);
 }
 .diwan {
   display: grid;
@@ -1898,7 +1898,7 @@
       pointer-events: none;
       animation: haus-buch linear both;
       animation-timeline: view();
-      animation-range: entry 12% entry 78%;
+      animation-range: entry 0% entry 40%;
       &::before {
         content: '';
         inline-size: min(15rem, 46%);
