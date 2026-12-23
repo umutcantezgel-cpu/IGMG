@@ -35,7 +35,17 @@ function kursAus(signal: Lagesignal): number | null {
  * den Kreis nach Norden und stoppt wieder mit „Kompass beenden“. Nichts geschieht beim Laden. Der Code lädt erst,
  * wenn der Tab „Qibla“ sichtbar wird (QiblaKompassBeiBedarf); bis dahin zeigt der Server dieselbe Ansicht.
  */
-export function QiblaKompass({ winkel, texte, symbol }: { winkel: number; texte: QiblaKompassTexte; symbol: ReactNode }) {
+export function QiblaKompass({
+  winkel,
+  texte,
+  symbol,
+  scheibe,
+}: {
+  winkel: number;
+  texte: QiblaKompassTexte;
+  symbol: ReactNode;
+  scheibe?: ReactNode;
+}) {
   const [phase, setPhase] = useState<Phase>('aus');
   const [kurs, setKurs] = useState<number | null>(null);
   const datenDa = useRef(false);
@@ -107,6 +117,7 @@ export function QiblaKompass({ winkel, texte, symbol }: { winkel: number; texte:
       winkel={winkel}
       texte={texte}
       symbol={symbol}
+      scheibe={scheibe}
       kurs={phase === 'aktiv' ? kurs : null}
       knopfText={phase === 'aktiv' ? texte.beenden : texte.aktivieren}
       knopfZeigen={phase !== 'fehlt'}

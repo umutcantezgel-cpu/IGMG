@@ -1,0 +1,36 @@
+/*
+ * Kıblenümâ (ADR 0055, `QiblaScheibe`): Öffnet sich der Reiter, schwingt die Scheibe ein und kommt im Norden zur Ruhe wie eine
+ * Kompassnadel. Der Ausschlag läuft am Lager (bleibt beim Nachladen des Kompasses stehen), die Scheibe folgt ihm.
+ */
+@property --ausschlag {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+.kompass-scheibe {
+  position: absolute;
+  inset: 0;
+  rotate: var(--ausschlag);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kompass-lager {
+    animation: kompass-schwingt calc(var(--dauer-moment) * 2) var(--ease-standard) both;
+  }
+}
+@keyframes kompass-schwingt {
+  from {
+    --ausschlag: -64deg;
+  }
+  30% {
+    --ausschlag: 24deg;
+  }
+  55% {
+    --ausschlag: -10deg;
+  }
+  78% {
+    --ausschlag: 4deg;
+  }
+  to {
+    --ausschlag: 0deg;
+  }
+}

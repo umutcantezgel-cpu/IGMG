@@ -145,7 +145,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'formular.css': ['stein-setzt'],
     'raum.css': ['raum-fahrt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
-    'lernapp.css': ['teppich-waechst', 'reihe-knuepft', 'tor-geht', 'saite-schwingt'],
+    'lernapp.css': ['teppich-waechst', 'fliese-setzt-sich', 'feld-glanz', 'reihe-knuepft', 'tor-geht', 'saite-schwingt'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
     'haus.css': [
       'haus-fluegel',
@@ -181,6 +181,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-perle',
     ],
     'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
+    'kompass.css': ['kompass-schwingt'],
     'tor.css': ['tor-oeffnet', 'tor-naeher', 'tor-waechst', 'tor-kommt'],
     'werkstatt.css': [
       'lupe-wandert',

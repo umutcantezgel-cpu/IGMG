@@ -1,13 +1,15 @@
-import { Compass } from 'lucide-react';
+import { ArrowUpRight, Compass } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Text } from '@/components/website/Text';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { qiblaRichtung } from '@/lib/gebetszeiten/berechnung';
+import { QIBLA_STAEDTE } from '@/lib/gebetszeiten/qibla-orte';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { QiblaInformation } from './QiblaInformation';
 import { QiblaKompassAnsicht, type QiblaKompassTexte } from './QiblaKompassAnsicht';
 import { QiblaKompassBeiBedarf } from './QiblaKompassBeiBedarf';
+import { QiblaScheibe } from './QiblaScheibe';
 
 export type QiblaPanelProps = {
   sprache: Sprache;
@@ -18,6 +20,8 @@ export type QiblaPanelProps = {
   laenge: number;
 };
 
+const HIMMEL = ['n', 'no', 'o', 'so', 's', 'sw', 'w', 'nw'] as const;
+
 /** Zahl mit festen Nachkommastellen in der Sprache der Seite (de/tr: Komma, en: Punkt). */
 function zahl(wert: number, sprache: Sprache, nachkommastellen: number): string {
   return new Intl.NumberFormat(sprache, {
@@ -27,7 +31,7 @@ function zahl(wert: number, sprache: Sprache, nachkommastellen: number): string 
 }
 
 /**
- * Tab „Qibla“: links das große Zifferblatt auf einer Kobaltplatte, rechts die Angaben als Zeilen. Die Richtung zur Kaaba wird fest mit qiblaRichtung()
+ * Tab „Qibla“: links die Kıblenümâ auf einer Kobaltplatte (`QiblaScheibe`), rechts die Angaben als Zeilen. Die Richtung zur Kaaba wird fest mit qiblaRichtung()
  * berechnet (K-08). Der Kompass hört erst nach einem Klick auf die Lagesensoren.
  */
 export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelProps) {
@@ -46,6 +50,20 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
     verweigert: t('kompass_verweigert'),
     fehlt: t('kompass_fehlt'),
   };
+  const scheibe = (
+    <QiblaScheibe
+      // Auf dem Streifen nur die Stadt („Wetzlar, Deutschland“ → „Wetzlar“)
+      ort={(ort[sprache] || ort.de).split(',')[0]}
+      winkel={winkel}
+      staedte={QIBLA_STAEDTE.map((s) => ({
+        id: s.id,
+        name: t(`staedte.${s.id}`),
+        winkel: qiblaRichtung(s.breite, s.laenge),
+        weit: 'weit' in s,
+      }))}
+      himmel={HIMMEL.map((h) => t(`himmel.${h}`))}
+    />
+  );
   /** Symbol im Knopf auf dem Server gerendert: lucide bleibt aus dem Browser-Code (H-L01, JS ≤ 180 kB gz). */
   const symbol = <Compass aria-hidden className="size-5" />;
   return (
@@ -60,11 +78,13 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
           winkel={winkel}
           texte={kompass}
           symbol={symbol}
+          scheibe={scheibe}
           vorschau={
             <QiblaKompassAnsicht
               winkel={winkel}
               texte={kompass}
               symbol={symbol}
+              scheibe={scheibe}
               knopfText={kompass.aktivieren}
               hinweisZeigen
               statusText=""
@@ -80,6 +100,19 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
           </p>
         </div>
         <QiblaInformation winkelGenau={zahl(winkel, sprache, 1)} />
+        <div className="flex max-w-text flex-col gap-2 border-l-6 border-gold pl-5">
+          <h4 className="text-24 leading-tight">{t('vorbild_titel')}</h4>
+          <p className="text-18 leading-normal">{t('vorbild_text')}</p>
+          <a
+            href="https://www.khalilicollections.org/?p=2752"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center gap-1.5 self-start text-18 font-bold"
+          >
+            {t('vorbild_quelle')}
+            <ArrowUpRight aria-hidden className="size-5 shrink-0" />
+          </a>
+        </div>
       </div>
     </div>
   );

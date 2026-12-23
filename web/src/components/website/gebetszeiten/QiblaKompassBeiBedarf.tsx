@@ -15,11 +15,13 @@ export function QiblaKompassBeiBedarf({
   texte,
   symbol,
   vorschau,
+  scheibe,
 }: {
   winkel: number;
   texte: QiblaKompassTexte;
   symbol: ReactNode;
   vorschau: ReactNode;
+  scheibe?: ReactNode;
 }) {
   const huelle = useRef<HTMLDivElement>(null);
   const [laden, setLaden] = useState(false);
@@ -39,10 +41,10 @@ export function QiblaKompassBeiBedarf({
   }, [laden]);
 
   return (
-    <div ref={huelle} className="w-full">
+    <div ref={huelle} className="kompass-lager w-full">
       {laden ? (
         <Suspense fallback={vorschau}>
-          <QiblaKompass winkel={winkel} texte={texte} symbol={symbol} />
+          <QiblaKompass winkel={winkel} texte={texte} symbol={symbol} scheibe={scheibe} />
         </Suspense>
       ) : (
         vorschau

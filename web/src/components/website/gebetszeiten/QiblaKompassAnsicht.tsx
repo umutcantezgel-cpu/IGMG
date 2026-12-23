@@ -33,6 +33,7 @@ export function QiblaZifferblatt({
   kurs = null,
   nadelDreht = false,
   klein = false,
+  scheibe,
 }: {
   nadelWinkel: number;
   /** Beschriftung oben („N“, tr „K“) */
@@ -45,6 +46,8 @@ export function QiblaZifferblatt({
   nadelDreht?: boolean;
   /** Schmaler (Mein Ort neben der Tabelle) */
   klein?: boolean;
+  /** Fertige Scheibe vom Server (Kıblenümâ, `QiblaScheibe`): ersetzt Teilstriche und Zeiger, die Zahl steht auf ihrem Stern */
+  scheibe?: ReactNode;
 }) {
   const drehung = kurs === null ? undefined : { transform: `rotate(${-kurs}deg)` };
   return (
@@ -54,43 +57,55 @@ export function QiblaZifferblatt({
       aria-label={aria}
       className={klassen(
         'relative aspect-square w-full shrink-0 overflow-hidden rounded-full bg-weiss text-tinte',
-        klein ? 'max-w-72' : 'max-w-[26rem]',
+        scheibe ? 'max-w-[36rem]' : klein ? 'max-w-72 border-6 border-gold' : 'max-w-[26rem]',
       )}
     >
       <div aria-hidden className="absolute inset-0 transition-transform duration-(--dauer-rueckmeldung)" style={drehung}>
-        <svg viewBox="0 0 240 240" className="absolute inset-0 size-full">
-          {STRICHE.map((w) => (
-            <line
-              key={w}
-              x1="120"
-              y1="8"
-              x2="120"
-              y2={w % 90 === 0 ? 24 : w % 45 === 0 ? 18 : 13}
-              transform={`rotate(${w} 120 120)`}
-              strokeWidth={w % 90 === 0 ? 4 : 1.5}
-              className={w % 90 === 0 ? 'stroke-tinte' : 'stroke-tinte-3'}
-            />
-          ))}
-          <text x="120" y="46" textAnchor="middle" fontSize="20" fontWeight="700" className="fill-tinte font-display">
-            {nord}
-          </text>
-        </svg>
-        <div
-          className={klassen(
-            'absolute inset-0',
-            nadelDreht && 'transition-transform duration-(--dauer-moment) ease-(--ease-eintritt) motion-reduce:transition-none',
-          )}
-          style={{ transform: `rotate(${nadelWinkel}deg)` }}
-        >
-          <svg viewBox="0 0 240 240" className="absolute inset-0 size-full text-kobalt">
-            <line x1="120" y1="66" x2="120" y2="44" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-            <circle cx="120" cy="25" r="23" className="fill-weiss" />
-            <Achtstern x="98" y="3" width="44" height="44" viewBox="3.5 3.5 17 17" />
+        {scheibe ? <div className="kompass-scheibe">{scheibe}</div> : null}
+        {scheibe ? null : (
+          <svg viewBox="0 0 240 240" className="absolute inset-0 size-full">
+            {STRICHE.map((w) => (
+              <line
+                key={w}
+                x1="120"
+                y1="8"
+                x2="120"
+                y2={w % 90 === 0 ? 24 : w % 45 === 0 ? 18 : 13}
+                transform={`rotate(${w} 120 120)`}
+                strokeWidth={w % 90 === 0 ? 4 : 1.5}
+                className={w % 90 === 0 ? 'stroke-tinte' : 'stroke-tinte-3'}
+              />
+            ))}
+            <text x="120" y="46" textAnchor="middle" fontSize="20" fontWeight="700" className="fill-tinte font-display">
+              {nord}
+            </text>
           </svg>
-        </div>
+        )}
+        {scheibe ? null : (
+          <div
+            className={klassen(
+              'absolute inset-0',
+              nadelDreht && 'transition-transform duration-(--dauer-moment) ease-(--ease-eintritt) motion-reduce:transition-none',
+            )}
+            style={{ transform: `rotate(${nadelWinkel}deg)` }}
+          >
+            <svg viewBox="0 0 240 240" className="absolute inset-0 size-full text-kobalt">
+              <line x1="120" y1="66" x2="120" y2="44" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+              <circle cx="120" cy="25" r="23" className="fill-weiss" />
+              <Achtstern x="98" y="3" width="44" height="44" viewBox="3.5 3.5 17 17" />
+            </svg>
+          </div>
+        )}
       </div>
       <svg aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
-        <text x="124" y="137" textAnchor="middle" fontSize={grad.length > 4 ? 34 : 46} fontWeight="800" className="fill-tinte font-display">
+        <text
+          x={scheibe ? 121.5 : 124}
+          y={scheibe ? 127 : 137}
+          textAnchor="middle"
+          fontSize={scheibe ? 20 : grad.length > 4 ? 34 : 46}
+          fontWeight="800"
+          className={klassen('font-display', scheibe ? 'fill-weiss' : 'fill-tinte')}
+        >
           {grad}
         </text>
       </svg>
@@ -115,6 +130,7 @@ export function QiblaKompassAnsicht({
   hinweisZeigen,
   statusText,
   fehler,
+  scheibe,
 }: {
   winkel: number;
   texte: QiblaKompassTexte;
@@ -130,10 +146,18 @@ export function QiblaKompassAnsicht({
   statusText: string;
   /** Zustandsgrafik im Fehlerfall. */
   fehler?: ReactNode;
+  scheibe?: ReactNode;
 }) {
   return (
     <div className="flex w-full flex-col items-center gap-6">
-      <QiblaZifferblatt nadelWinkel={winkel} kurs={kurs} nord={texte.dialNord} grad={texte.winkelKurz} aria={texte.dialAria} />
+      <QiblaZifferblatt
+        nadelWinkel={winkel}
+        kurs={kurs}
+        nord={texte.dialNord}
+        grad={texte.winkelKurz}
+        aria={texte.dialAria}
+        scheibe={scheibe}
+      />
       {knopfZeigen ? (
         // Ohne onKnopf (Vorschau vom Server, bis der Kompass geladen ist) ist der Knopf gesperrt: Ein Druck in dieser
         // Zeit ginge sonst ohne Wirkung verloren (P4, E2E „Qibla“ auf dem Telefon)
