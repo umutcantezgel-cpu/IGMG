@@ -10,6 +10,7 @@ import { holeDb, schema } from '../src/lib/db';
 import { packeSchnappschuss } from '../src/lib/vorfuehrung/entpacken';
 import { VORFUEHRUNG_KONTEN } from '../src/lib/vorfuehrung/konten';
 import { VORFUEHRUNG_ORDNER, vorfuehrung } from '../src/lib/vorfuehrung/modus';
+import { beispielbetrieb } from './beispielbetrieb';
 
 function fehler(text: string): never {
   console.error(`[vorfuehrung] ${text}`);
@@ -69,6 +70,22 @@ async function lauf() {
   }
   // Konto aus einem früheren Stand der Vorführung (ein einziger Zugang „verwaltung“) entfernen
   await db.delete(schema.user).where(eq(schema.user.email, 'verwaltung@beispiel.invalid'));
+
+  // Eingänge, Tickets, Postfach und Hatim als Beispiele, damit die Verwaltung nicht leer steht
+  const kennung = async (schluessel: string) => {
+    const [u] = await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(eq(schema.user.email, `${schluessel}@beispiel.invalid`));
+    return u.id;
+  };
+  await beispielbetrieb(db, {
+    admin: await kennung('admin'),
+    vorstand: await kennung('vorstand'),
+    bildung: await kennung('bildung'),
+    mitglieder: await kennung('mitglieder'),
+    imam: await kennung('imam'),
+  });
 
   // Sauber schließen (Prüfpunkt, keine offenen Schreibvorgänge), erst dann die Dateien packen
   const client = (

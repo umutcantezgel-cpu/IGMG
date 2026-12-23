@@ -152,7 +152,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
             <thead className="tabellenkopf">
               <tr>
                 {(['eingegangen', 'art', 'bezug', 'status', 'sprache', 'loeschenAb', 'aktion'] as const).map((s) => (
-                  <th key={s} scope="col" className="px-4 py-3 text-16 font-bold">
+                  <th key={s} scope="col" className="px-3 py-3 text-16 font-bold">
                     {t(`spalte.${s}`)}
                   </th>
                 ))}
@@ -161,25 +161,25 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
             <tbody>
               {zeilen.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th scope="row" className={cn('px-4 py-3 whitespace-nowrap', z.status === 'neu' ? 'font-bold' : 'font-normal')}>
+                  <th scope="row" className={cn('px-3 py-3 whitespace-nowrap', z.status === 'neu' ? 'font-bold' : 'font-normal')}>
                     <span className="flex items-center gap-4">
                       <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />
                       {datumVon(z)}
                     </span>
                   </th>
-                  <td className="px-4 py-3">{t(`art.${z.art}`)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">{t(`art.${z.art}`)}</td>
+                  <td className="px-3 py-3">
                     {z.bezugTitel ?? '–'}
                     {z.art === 'veranstaltungsanmeldung' && z.anzahl > 1 ? (
                       <span className="block text-16 text-tinte-2">× {z.anzahl}</span>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <span className={cn(pille, STATUS_TOENUNG[z.status])}>{t(`status.${z.status}`)}</span>
                   </td>
-                  <td className="px-4 py-3">{t(`sprachen.${z.sprache}`)}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{z.loeschenAb ? datumLang(z.loeschenAb, 'de') : '–'}</td>
-                  <td className="px-4 py-3">{ansehen(z)}</td>
+                  <td className="px-3 py-3">{t(`sprachen.${z.sprache}`)}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{z.loeschenAb ? datumKurz(z.loeschenAb, 'de') : '–'}</td>
+                  <td className="px-3 py-3">{ansehen(z)}</td>
                 </tr>
               ))}
             </tbody>

@@ -34,6 +34,7 @@ import { tagPlus } from '../src/lib/lernen/termine';
 import { type EinwilligungNachweis, type LernendeDaten, sechzehnAus } from '../src/lib/lernen/verwaltung';
 import { betriebsart } from '../src/lib/umgebung';
 import { vorfuehrung } from '../src/lib/vorfuehrung/modus';
+import { type NeuerEingang, schreibeEingaenge } from './beispielbetrieb';
 
 type Rolle = (typeof schema.gemeindeRolleEnum.enumValues)[number];
 type KindArt = 'lernplattform' | 'kinderkonto' | 'gruppenchat' | 'push_kind';
@@ -648,6 +649,112 @@ async function schuelertabelle(autorId: string) {
   return BEISPIELSCHUELER.length;
 }
 
+/** Drei Voranmeldungen im Eingang der Verwaltung (nur Vorführung): dieselben Felder wie im Formular der Website. */
+async function beispielanmeldungen() {
+  const [schon] = await db.select({ id: schema.eingang.id }).from(schema.eingang).limit(1);
+  if (schon) return;
+  const [kurs] = await db.select({ id: schema.kurs.id }).from(schema.kurs).limit(1);
+  const kursId = kurs?.id ?? null;
+  const mail = (name: string) => `${name}@beispiel.invalid`;
+  const v = voranmeldungTexte.de.voranmeldung;
+  const kind = (o: {
+    vorname: string;
+    geschlecht: string;
+    alter: number;
+    klasse: string;
+    mutter: string;
+    vater: string;
+    geschwister: string;
+  }) => ({
+    sprache: 'de',
+    klasse: o.klasse,
+    geschlecht: o.geschlecht,
+    vorname: o.vorname,
+    nachname: 'Beispiel',
+    geburtsdatum: `${jahr - o.alter}-05-12`,
+    strasse: '[Beispielstraße 1]',
+    plz: '00000',
+    ort: '[Beispielort]',
+    eltern1Rolle: 'mutter',
+    eltern1Name: `${o.mutter} Beispiel`,
+    eltern1Telefon: '0000 200101',
+    eltern1Email: mail(o.mutter.toLowerCase()),
+    eltern2Rolle: 'vater',
+    eltern2Name: `${o.vater} Beispiel`,
+    eltern2Telefon: '0000 200102',
+    eltern2Email: '',
+    geschwister: o.geschwister,
+    ausgefuelltVon: `${o.mutter} Beispiel`,
+    einwilligungKontakt: 'ja',
+    einwilligungDatenschutz: 'ja',
+    gesundheit: '',
+    kontoinhaber: `${o.mutter} Beispiel`,
+    bank: '[Beispielbank]',
+    iban: BEISPIEL_IBANS[0],
+    einwilligungSepa: 'ja',
+    einwilligungAnmeldung: 'ja',
+  });
+  const zurAnmeldung = [
+    { schluessel: 'voranmeldung.einwilligung.kontakt', text: v.einwilligung.kontakt },
+    { schluessel: 'voranmeldung.einwilligung.datenschutz', text: v.einwilligung.datenschutz },
+    { schluessel: 'voranmeldung.einwilligung.anmeldung', text: v.einwilligung.anmeldung },
+    { schluessel: 'voranmeldung.einwilligung.sepa', text: `${v.einwilligung.sepa}\n${v.hinweisMandat}` },
+  ];
+  const liste: NeuerEingang[] = [
+    {
+      art: 'voranmeldung',
+      status: 'neu',
+      vor: 3,
+      bezugId: kursId,
+      daten: kind({
+        vorname: 'Leyla',
+        geschlecht: 'weiblich',
+        alter: 8,
+        klasse: 'vorbereitung',
+        mutter: 'Songül',
+        vater: 'Ismail',
+        geschwister: 'Ein Bruder (5)',
+      }),
+      einwilligungen: zurAnmeldung,
+    },
+    {
+      art: 'voranmeldung',
+      status: 'neu',
+      vor: 27,
+      bezugId: kursId,
+      sprache: 'tr',
+      daten: kind({
+        vorname: 'Bilal',
+        geschlecht: 'maennlich',
+        alter: 6,
+        klasse: 'kindergarten',
+        mutter: 'Meryem',
+        vater: 'Kadir',
+        geschwister: '',
+      }),
+      einwilligungen: zurAnmeldung,
+    },
+    {
+      art: 'voranmeldung',
+      status: 'in_bearbeitung',
+      vor: 74,
+      bezugId: kursId,
+      daten: kind({
+        vorname: 'Sümeyye',
+        geschlecht: 'weiblich',
+        alter: 11,
+        klasse: 'grundkurs',
+        mutter: 'Rabia',
+        vater: 'Osman',
+        geschwister: '',
+      }),
+      einwilligungen: zurAnmeldung,
+      notiz: '[Beispiel] Rückruf am Freitag vereinbart.',
+    },
+  ];
+  await schreibeEingaenge(db, liste, null);
+}
+
 /** Weitere Gruppen der Vorführung: füllen die Woche (Verwaltung › Gruppen) und nehmen die Beispielschüler auf. */
 const WEITERE_GRUPPEN = [
   {
@@ -805,6 +912,7 @@ async function main() {
   // Schülertabelle und Planer nur ohne Präfix (Vorführung, lokal) – E2E-Läufe mit eigenem Präfix bleiben schlank
   const schueler = praefix ? 0 : await schuelertabelle(lehrkraft.id);
   if (!praefix) await weitereGruppen(lehrkraft.id, aufsicht.id);
+  if (!praefix && vorfuehrung()) await beispielanmeldungen();
   const geplant = praefix ? 0 : await beispielplan(gruppeId);
 
   const ergebnis = {
