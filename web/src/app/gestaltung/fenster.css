@@ -1,0 +1,236 @@
+/*
+ * Ramadankalender (ADR 0055): eine Hauswand bei Nacht. Jedes Fenster hat einen Kielbogen, zwei Läden mit Sternmuster und
+ * dahinter Licht. Zustände: `zu` (kommt noch), `frei` (darf auf), `heute` (steht einen Spalt offen), `offen`.
+ */
+.fk-wand {
+  --spalten: 4;
+  --luft: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem var(--luft);
+  max-inline-size: 78rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  & > li {
+    flex: none;
+    inline-size: calc((100% - (var(--spalten) - 1) * var(--luft)) / var(--spalten) - 0.1px);
+    --glasur: var(--color-kobalt);
+    &:nth-child(5n + 2) {
+      --glasur: var(--color-koralle);
+    }
+    &:nth-child(5n + 3) {
+      --glasur: var(--color-tuerkis);
+    }
+    &:nth-child(5n + 4) {
+      --glasur: var(--color-gruen-700);
+    }
+    &:nth-child(5n) {
+      --glasur: color-mix(in oklab, var(--color-koralle) 55%, var(--color-tinte));
+    }
+  }
+}
+/* Verweis auf der Ramadan-Seite: eine Reihe, am Telefon laufen die Fenster über den Rand */
+.fk-reihe {
+  --spalten: 3;
+  max-inline-size: none;
+  flex-wrap: nowrap;
+  cursor: default;
+  & .fk-fenster {
+    cursor: default;
+  }
+}
+.fk-fenster {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  cursor: pointer;
+  outline-color: var(--color-weiss);
+  &:disabled {
+    cursor: default;
+  }
+}
+.fk-schein {
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(from var(--color-lampe) r g b / 0.5), transparent);
+  opacity: 0;
+  transition: opacity var(--dauer-moment) var(--ease-standard);
+  pointer-events: none;
+  [data-zustand='heute'] > & {
+    opacity: 0.7;
+  }
+  [data-zustand='offen'] > & {
+    opacity: 1;
+  }
+}
+.fk-rahmen,
+.fk-innen {
+  position: absolute;
+  display: block;
+}
+.fk-rahmen {
+  inset: 0;
+  background: var(--color-gold);
+  [data-zustand='zu'] > & {
+    background: color-mix(in oklab, var(--color-gold) 45%, var(--color-gruen-950));
+  }
+}
+.fk-innen {
+  inset: clamp(3px, 0.4vw, 6px) clamp(3px, 0.4vw, 6px) 0;
+  overflow: clip;
+  perspective: 34rem;
+  background: radial-gradient(
+    90% 70% at 50% 58%,
+    var(--color-weiss),
+    var(--color-lampe) 42%,
+    color-mix(in oklab, var(--color-lampe) 35%, var(--color-gold))
+  );
+  & > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+.fk-laden {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 50%;
+  overflow: hidden;
+  background: var(--glasur);
+  transform-origin: left;
+  & > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 200%;
+    display: grid;
+    place-items: center;
+    container-type: inline-size;
+  }
+  & svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  & b {
+    position: absolute;
+    inset-block-start: 53.5%;
+    translate: 0 -50%;
+    color: var(--color-tinte);
+    font-family: var(--font-display);
+    font-size: 27cqw;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  &[data-seite='rechts'] {
+    inset-inline: auto 0;
+    transform-origin: right;
+    & > span {
+      inset-inline-start: -100%;
+    }
+  }
+  [data-zustand='zu'] & {
+    background: color-mix(in oklab, var(--glasur) 55%, var(--color-gruen-950));
+    & svg {
+      opacity: 0.6;
+    }
+  }
+  [data-zustand='heute'] & {
+    transform: rotateY(-24deg);
+    &[data-seite='rechts'] {
+      transform: rotateY(24deg);
+    }
+  }
+  [data-zustand='offen'] & {
+    transform: rotateY(-80deg);
+    &[data-seite='rechts'] {
+      transform: rotateY(80deg);
+    }
+  }
+}
+/* Das Blatt hinter dem Fenster */
+.fk-blatt {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(56rem, 100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--color-papier);
+  color: var(--color-tinte);
+  &::backdrop {
+    background: rgb(from var(--color-gruen-950) r g b / 0.82);
+  }
+}
+.fk-nische {
+  position: relative;
+  min-block-size: 15rem;
+  background: radial-gradient(closest-side, rgb(from var(--color-lampe) r g b / 0.55), transparent) var(--color-gruen-950);
+  & > .fk-rahmen {
+    inset: 1.5rem 50% 0 auto;
+    translate: 50% 0;
+    block-size: auto;
+    inline-size: auto;
+    aspect-ratio: 4 / 5;
+  }
+}
+.fk-papier {
+  box-shadow: var(--shadow-s3);
+}
+@media (min-width: 40rem) {
+  .fk-wand,
+  .fk-reihe {
+    --spalten: 5;
+    --luft: 1.5rem;
+    row-gap: 1.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .fk-nische > .fk-rahmen {
+    inset: auto 2.5rem 0;
+    translate: none;
+  }
+  .fk-papier {
+    max-inline-size: 26rem;
+    justify-self: center;
+    rotate: 2deg;
+  }
+}
+@media (min-width: 64rem) {
+  .fk-wand,
+  .fk-reihe {
+    --spalten: 6;
+    --luft: 2rem;
+    row-gap: 2.25rem;
+    padding-inline: 2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fk-laden {
+    transition: transform var(--dauer-moment) var(--ease-eintritt);
+  }
+  .fk-fenster[data-zustand='frei']:hover .fk-laden {
+    transform: rotateY(-14deg);
+    &[data-seite='rechts'] {
+      transform: rotateY(14deg);
+    }
+  }
+}
+@media print {
+  .fk-papier {
+    max-inline-size: none;
+    box-shadow: none;
+    rotate: none;
+    & > svg {
+      margin: 0 !important;
+      inline-size: 210mm;
+      block-size: 296mm;
+    }
+  }
+}

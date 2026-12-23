@@ -28,6 +28,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/fliesenwerkstatt',
   '/muster',
   '/unser-jahr',
+  '/ramadankalender',
   '/astrolabium',
   '/grusskarte',
   '/urkunde',

@@ -73,6 +73,7 @@ export const routing = defineRouting({
     '/fliesenwerkstatt': { de: '/fliesenwerkstatt', tr: '/cini-atolyesi', en: '/tile-workshop' },
     '/grusskarte': { de: '/grusskarte', tr: '/tebrik-karti', en: '/greeting-card' },
     '/urkunde': { de: '/urkunde', tr: '/basari-belgesi', en: '/certificate' },
+    '/ramadankalender': { de: '/ramadankalender', tr: '/cocuk-ramazan-takvimi', en: '/ramadan-calendar' },
     '/unser-jahr': { de: '/unser-jahr', tr: '/yilimiz', en: '/our-year' },
     '/kalender': { de: '/kalender', tr: '/takvim', en: '/calendar' },
     '/ramadan': { de: '/ramadan', tr: '/ramazan', en: '/ramadan' },

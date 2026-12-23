@@ -34,6 +34,7 @@ describe('baueMenues: Lern-App im Bereich Bildung', () => {
       'korankurse',
       'voranmeldung',
       'fliesenwerkstatt',
+      'ramadankalender',
     ]);
     // kein Ziel steht zweimal im Hauptmenü
     const ziele = menues.flatMap((m) => m.punkte.map((p) => p.href));

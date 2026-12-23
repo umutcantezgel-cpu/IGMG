@@ -48,6 +48,7 @@ export const FESTE_ZIELE = [
   '/fliesenwerkstatt',
   '/muster',
   '/unser-jahr',
+  '/ramadankalender',
   '/astrolabium',
   '/grusskarte',
   '/urkunde',

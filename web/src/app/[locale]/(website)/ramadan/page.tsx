@@ -15,6 +15,7 @@ import { Lichterband } from '@/components/website/lichtschrift/Lichterband';
 import { PageHeader } from '@/components/website/PageHeader';
 import { FastenbogenLive } from '@/components/website/ramadan/FastenbogenLive';
 import { RamadanBegleiter } from '@/components/website/ramadan/RamadanBegleiter';
+import { KalenderVerweis } from '@/components/website/ramadankalender/KalenderVerweis';
 import { Ramadanrosette } from '@/components/website/ramadan/Ramadanrosette';
 import { Sofra } from '@/components/website/ramadan/Sofra';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -373,6 +374,8 @@ export default async function RamadanSeite() {
           <span aria-hidden className="wisch-schnur -mt-4 [--perle:var(--color-gold)] [--schnur:var(--color-gruen-700)]" />
         </div>
       </section>
+
+      <KalenderVerweis />
 
       {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
       <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-koralle text-weiss print:hidden">

@@ -1,0 +1,542 @@
+{
+  "de": {
+    "ramadankalender": {
+      "kennung": "Für Kinder",
+      "titel": "Ramadankalender",
+      "untertitel": "Hinter jedem Fenster wartet etwas: ein Buchstabe, ein Wort, eine gute Tat oder ein Stern zum Ausmalen.",
+      "metaBeschreibung": "Ramadankalender für Kinder: Jeden Tag im Ramadan geht ein Fenster auf – mit Buchstaben, Wörtern, guten Taten und Sternen. Auch als Blatt zum Ausmalen.",
+      "noch": "{anzahl, plural, one {Tag} other {Tage}} bis zum ersten Fenster",
+      "probe": "Zum Ausprobieren ist Fenster 1 schon offen.",
+      "heute": "Heute geht Fenster {nr} auf",
+      "wand": "Die Fenster",
+      "vorlaeufig": "Der Beginn ist berechnet, bis der Imam ihn bestätigt.",
+      "fenster": "Fenster {nr}",
+      "gehtAuf": "geht am {datum} auf",
+      "oeffnen": "öffnen",
+      "offen": "schon offen",
+      "schliessen": "Fenster schließen",
+      "offenZahl": "{offen} von {anzahl} Fenstern leuchten",
+      "sprachen": {
+        "de": "Deutsch",
+        "tr": "Türkisch",
+        "ar": "Arabisch",
+        "en": "Englisch"
+      },
+      "eltern": {
+        "titel": "Für Eltern",
+        "text": "Welche Fenster offen sind, merkt sich nur dieses Gerät. Es gibt kein Konto, und nichts wird übertragen.",
+        "alle": "Alle Fenster ansehen",
+        "alleZu": "Wieder nach Datum",
+        "neu": "Von vorn beginnen",
+        "blattTitel": "Ein Stern für jeden Tag",
+        "blattText": "Das Blatt zum Ausdrucken: Jeden Tag malt dein Kind einen Stern aus. Am Ende ist es eine ganze Fliesenwand.",
+        "drucken": "Sternenblatt drucken"
+      },
+      "blatt": {
+        "titel": "Mein Ramadan",
+        "name": "Name",
+        "hinweis": "Male jeden Tag einen Stern aus.",
+        "bayram": "Bayram"
+      },
+      "ziel": {
+        "werkstatt": "Zur Fliesenwerkstatt",
+        "himmel": "Zum Astrolabium",
+        "licht": "Zur Grußkarte",
+        "papierstern": "Sterne ansehen",
+        "lernwort": "Zur Lern-App",
+        "bayramkarte": "Zur Grußkarte",
+        "nacht": "Zum Kalender",
+        "schluss": "Zur Urkunde",
+        "buchstabe": "Zum Buchstaben",
+        "mond": "Zum Mondkalender"
+      },
+      "verweis": {
+        "titel": "Jeden Tag ein Fenster",
+        "text": "Der Ramadankalender für Kinder: Buchstaben, Wörter, gute Taten und Sterne.",
+        "knopf": "Zum Ramadankalender"
+      },
+      "tag": {
+        "fenster": {
+          "titel": "Das erste Fenster",
+          "text": "Von jetzt an geht jeden Tag eines auf. Auf Türkisch heißt Fenster pencere."
+        },
+        "tisch": {
+          "titel": "Deck den Tisch",
+          "text": "Frag, wie viele heute Abend mitessen, und stell für jeden ein Glas dazu."
+        },
+        "elif": {
+          "titel": "Alif",
+          "text": "Der erste Buchstabe ist ein Strich von oben nach unten. Kannst du ihn mit dem Finger in die Luft schreiben?"
+        },
+        "datteln": {
+          "titel": "Datteln",
+          "text": "Wie viele Kerne hat eine Dattel? Schau beim nächsten Mal nach."
+        },
+        "sichel": {
+          "titel": "Schau nach dem Mond",
+          "text": "Er ist noch schmal. Geh nach Sonnenuntergang ans Fenster und such ihn im Westen."
+        },
+        "telefon": {
+          "titel": "Ruf jemanden an",
+          "text": "Wen hast du lange nicht gesprochen? Ein kurzer Anruf reicht."
+        },
+        "werkstatt": {
+          "titel": "Leg deinen Stern",
+          "text": "Such dir drei Farben aus und mach daraus eine ganze Wand."
+        },
+        "be": {
+          "titel": "Ba",
+          "text": "Eine flache Schale mit einem Punkt darunter. Zeichne sie auf ein Blatt."
+        },
+        "nachbarn": {
+          "titel": "Für die Nachbarn",
+          "text": "Bring mit deinen Eltern einen Teller nach nebenan. Klingeln darfst du."
+        },
+        "himmel": {
+          "titel": "Dreh den Himmel",
+          "text": "Auf dem Astrolabium wandert die Sonne über Wetzlar. Wann geht sie heute unter?"
+        },
+        "suppe": {
+          "titel": "Suppe",
+          "text": "Welche Suppe mögt ihr zu Hause am liebsten? Frag, wie man sie kocht."
+        },
+        "te": {
+          "titel": "Ta",
+          "text": "Die gleiche Schale wie bei Ba, aber mit zwei Punkten darüber."
+        },
+        "besen": {
+          "titel": "Eine Ecke wird sauber",
+          "text": "Such dir eine Ecke aus und räum sie auf, bevor dich jemand bittet."
+        },
+        "vollmond": {
+          "titel": "Rund wie ein Teller",
+          "text": "In der Mitte des Monats ist der Mond voll. Erinnerst du dich an die schmale Sichel?"
+        },
+        "licht": {
+          "titel": "Schreib mit Licht",
+          "text": "Auf der Grußkarte werden deine Buchstaben zu Lampen. Wem schickst du sie?"
+        },
+        "brot": {
+          "titel": "Brot",
+          "text": "Auf dem Ramadan-Pide ist ein Muster aus Rauten. Zähl sie, bevor ihr es teilt."
+        },
+        "cim": {
+          "titel": "Dschim",
+          "text": "Ein großer Bogen mit einem Punkt im Bauch."
+        },
+        "geschenk": {
+          "titel": "Gib etwas ab",
+          "text": "Such etwas aus, das du gern hast, und schenk es weiter."
+        },
+        "papierstern": {
+          "titel": "Ein Stern aus Papier",
+          "text": "Falte ein Blatt dreimal, schneide kleine Ecken heraus und klapp es wieder auf."
+        },
+        "laterne": {
+          "titel": "Laterne",
+          "text": "Macht heute Abend kurz das große Licht aus. Wie weit leuchtet eine kleine Lampe?"
+        },
+        "danke": {
+          "titel": "Dreimal danke",
+          "text": "Sag heute drei Menschen danke, und sag ihnen auch, wofür."
+        },
+        "sin": {
+          "titel": "Sin",
+          "text": "Drei kleine Zacken und dann ein großer Bogen."
+        },
+        "stern": {
+          "titel": "Stern",
+          "text": "Wie viele Sterne siehst du heute am Himmel? Und wie viele auf dieser Website?"
+        },
+        "lernwort": {
+          "titel": "Lern ein neues Wort",
+          "text": "In der Lern-App warten kurze Lektionen auf dich, auf Türkisch, Arabisch und Deutsch."
+        },
+        "mim": {
+          "titel": "Mim",
+          "text": "Ein kleiner runder Kopf und ein Strich, der nach unten hängt."
+        },
+        "bayramkarte": {
+          "titel": "Bald ist Bayram",
+          "text": "Schreib eine Karte für jemanden, der weit weg wohnt."
+        },
+        "girlande": {
+          "titel": "Schmück die Wohnung",
+          "text": "Häng Sterne auf, am besten deine aus Papier."
+        },
+        "kochen": {
+          "titel": "Hilf in der Küche",
+          "text": "Schälen, rühren, Teller tragen: Frag, was du tun kannst."
+        },
+        "nacht": {
+          "titel": "Eine besondere Nacht",
+          "text": "Heute Abend beginnt die Kadir-Nacht. Frag deine Eltern, was ihr zusammen macht."
+        },
+        "schluss": {
+          "titel": "Alle Fenster leuchten",
+          "text": "Das letzte Fenster ist offen. Dafür gibt es eine Urkunde zum Ausdrucken."
+        }
+      }
+    }
+  },
+  "tr": {
+    "ramadankalender": {
+      "kennung": "Çocuklar için",
+      "titel": "Çocuk Ramazan Takvimi",
+      "untertitel": "Her pencerenin ardında bir şey var: bir harf, bir kelime, güzel bir davranış ya da boyanacak bir yıldız.",
+      "metaBeschreibung": "Çocuklar için Ramazan takvimi: Ramazanda her gün bir pencere açılır – harfler, kelimeler, güzel davranışlar ve yıldızlarla. Boyama sayfası da var.",
+      "noch": "{anzahl, plural, one {gün} other {gün}} sonra ilk pencere açılıyor",
+      "probe": "Denemek için 1. pencere şimdiden açık.",
+      "heute": "Bugün {nr}. pencere açılıyor",
+      "wand": "Pencereler",
+      "vorlaeufig": "Başlangıç tarihi, imam onaylayana kadar hesaplanmış tarihtir.",
+      "fenster": "{nr}. pencere",
+      "gehtAuf": "{datum} günü açılıyor",
+      "oeffnen": "aç",
+      "offen": "açıldı",
+      "schliessen": "Pencereyi kapat",
+      "offenZahl": "{offen} / {anzahl} pencere ışıldıyor",
+      "sprachen": {
+        "de": "Almanca",
+        "tr": "Türkçe",
+        "ar": "Arapça",
+        "en": "İngilizce"
+      },
+      "eltern": {
+        "titel": "Anne babalar için",
+        "text": "Hangi pencerelerin açıldığını yalnızca bu cihaz bilir. Hesap gerekmez, hiçbir şey gönderilmez.",
+        "alle": "Tüm pencereleri gör",
+        "alleZu": "Yeniden tarihe göre",
+        "neu": "Baştan başla",
+        "blattTitel": "Her güne bir yıldız",
+        "blattText": "Yazdırılacak sayfa: Çocuğunuz her gün bir yıldız boyar. Sonunda koca bir çini duvarı olur.",
+        "drucken": "Yıldız sayfasını yazdır"
+      },
+      "blatt": {
+        "titel": "Benim Ramazanım",
+        "name": "Adım",
+        "hinweis": "Her gün bir yıldız boya.",
+        "bayram": "Bayram"
+      },
+      "ziel": {
+        "werkstatt": "Çini atölyesine git",
+        "himmel": "Usturlaba git",
+        "licht": "Tebrik kartına git",
+        "papierstern": "Yıldızlara bak",
+        "lernwort": "Öğrenme uygulamasına git",
+        "bayramkarte": "Tebrik kartına git",
+        "nacht": "Takvime git",
+        "schluss": "Belgeye git",
+        "buchstabe": "Harfe git",
+        "mond": "Ay takvimine git"
+      },
+      "verweis": {
+        "titel": "Her gün bir pencere",
+        "text": "Çocuklar için Ramazan takvimi: harfler, kelimeler, güzel davranışlar ve yıldızlar.",
+        "knopf": "Çocuk takvimine git"
+      },
+      "tag": {
+        "fenster": {
+          "titel": "İlk pencere",
+          "text": "Bundan sonra her gün bir pencere açılacak. Pencereye Almanca Fenster denir."
+        },
+        "tisch": {
+          "titel": "Sofrayı kur",
+          "text": "Bu akşam kaç kişi yiyecek, sor ve herkese bir bardak koy."
+        },
+        "elif": {
+          "titel": "Elif",
+          "text": "İlk harf, yukarıdan aşağıya bir çizgi. Parmağınla havaya yazabilir misin?"
+        },
+        "datteln": {
+          "titel": "Hurma",
+          "text": "Bir hurmanın kaç çekirdeği var? Bir dahaki sefere bak."
+        },
+        "sichel": {
+          "titel": "Aya bak",
+          "text": "Henüz incecik. Gün batınca pencereye git ve onu batıda ara."
+        },
+        "telefon": {
+          "titel": "Birini ara",
+          "text": "Kiminle uzun zamandır konuşmadın? Kısa bir telefon yeter."
+        },
+        "werkstatt": {
+          "titel": "Yıldızını döşe",
+          "text": "Üç renk seç ve onlardan koca bir duvar yap."
+        },
+        "be": {
+          "titel": "Be",
+          "text": "Yayvan bir kâse, altında bir nokta. Bir kâğıda çiz."
+        },
+        "nachbarn": {
+          "titel": "Komşulara",
+          "text": "Annen ya da babanla komşuya bir tabak götür. Zile sen basabilirsin."
+        },
+        "himmel": {
+          "titel": "Gökyüzünü çevir",
+          "text": "Usturlapta güneş Wetzlar’ın üzerinde dolaşıyor. Bugün ne zaman batıyor?"
+        },
+        "suppe": {
+          "titel": "Çorba",
+          "text": "Evde en çok hangi çorbayı seviyorsunuz? Nasıl piştiğini sor."
+        },
+        "te": {
+          "titel": "Te",
+          "text": "Be harfindeki kâsenin aynısı, ama üstünde iki nokta var."
+        },
+        "besen": {
+          "titel": "Bir köşe tertemiz",
+          "text": "Bir köşe seç ve kimse söylemeden topla."
+        },
+        "vollmond": {
+          "titel": "Tabak gibi yuvarlak",
+          "text": "Ayın ortasında dolunay var. İncecik hilali hatırlıyor musun?"
+        },
+        "licht": {
+          "titel": "Işıkla yaz",
+          "text": "Tebrik kartında harflerin lambaya dönüşür. Kime göndereceksin?"
+        },
+        "brot": {
+          "titel": "Ekmek",
+          "text": "Ramazan pidesinin üstünde baklava deseni var. Bölmeden önce say."
+        },
+        "cim": {
+          "titel": "Cim",
+          "text": "Büyük bir yay ve karnında bir nokta."
+        },
+        "geschenk": {
+          "titel": "Bir şey paylaş",
+          "text": "Sevdiğin bir şeyi seç ve birine hediye et."
+        },
+        "papierstern": {
+          "titel": "Kâğıttan bir yıldız",
+          "text": "Bir kâğıdı üç kez katla, küçük köşeler kes ve yeniden aç."
+        },
+        "laterne": {
+          "titel": "Fener",
+          "text": "Bu akşam kısa bir süre büyük ışığı kapatın. Küçük bir lamba ne kadar uzağı aydınlatıyor?"
+        },
+        "danke": {
+          "titel": "Üç kez teşekkür",
+          "text": "Bugün üç kişiye teşekkür et ve nedenini de söyle."
+        },
+        "sin": {
+          "titel": "Sin",
+          "text": "Üç küçük diş, sonra büyük bir yay."
+        },
+        "stern": {
+          "titel": "Yıldız",
+          "text": "Bugün gökyüzünde kaç yıldız görüyorsun? Peki bu sitede?"
+        },
+        "lernwort": {
+          "titel": "Yeni bir kelime öğren",
+          "text": "Öğrenme uygulamasında seni kısa dersler bekliyor: Türkçe, Arapça ve Almanca."
+        },
+        "mim": {
+          "titel": "Mim",
+          "text": "Küçük yuvarlak bir baş ve aşağı sarkan bir çizgi."
+        },
+        "bayramkarte": {
+          "titel": "Bayram yaklaşıyor",
+          "text": "Uzakta yaşayan birine bir kart yaz."
+        },
+        "girlande": {
+          "titel": "Evi süsle",
+          "text": "Yıldızlar as, en güzeli kendi yaptığın kâğıt yıldızlar."
+        },
+        "kochen": {
+          "titel": "Mutfakta yardım et",
+          "text": "Soymak, karıştırmak, tabak taşımak: Ne yapabileceğini sor."
+        },
+        "nacht": {
+          "titel": "Özel bir gece",
+          "text": "Bu akşam Kadir Gecesi başlıyor. Birlikte ne yapacağınızı annene babana sor."
+        },
+        "schluss": {
+          "titel": "Bütün pencereler ışıldıyor",
+          "text": "Son pencere de açıldı. Bunun için yazdırabileceğin bir belge var."
+        }
+      }
+    }
+  },
+  "en": {
+    "ramadankalender": {
+      "kennung": "For children",
+      "titel": "Children’s Ramadan calendar",
+      "untertitel": "Something waits behind every window: a letter, a word, a kind deed or a star to colour in.",
+      "metaBeschreibung": "A Ramadan calendar for children: every day of Ramadan a window opens – with letters, words, kind deeds and stars. Also as a sheet to colour in.",
+      "noch": "{anzahl, plural, one {day} other {days}} until the first window",
+      "probe": "Window 1 is already open so you can try it.",
+      "heute": "Window {nr} opens today",
+      "wand": "The windows",
+      "vorlaeufig": "The start date is calculated until the imam confirms it.",
+      "fenster": "Window {nr}",
+      "gehtAuf": "opens on {datum}",
+      "oeffnen": "open",
+      "offen": "already open",
+      "schliessen": "Close the window",
+      "offenZahl": "{offen} of {anzahl} windows are glowing",
+      "sprachen": {
+        "de": "German",
+        "tr": "Turkish",
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "eltern": {
+        "titel": "For parents",
+        "text": "Only this device remembers which windows are open. There is no account and nothing is sent.",
+        "alle": "See all windows",
+        "alleZu": "Back to the dates",
+        "neu": "Start again",
+        "blattTitel": "A star for every day",
+        "blattText": "A sheet to print: your child colours in one star a day. At the end it is a whole wall of tiles.",
+        "drucken": "Print the star sheet"
+      },
+      "blatt": {
+        "titel": "My Ramadan",
+        "name": "Name",
+        "hinweis": "Colour in one star every day.",
+        "bayram": "Eid"
+      },
+      "ziel": {
+        "werkstatt": "To the tile workshop",
+        "himmel": "To the astrolabe",
+        "licht": "To the greeting card",
+        "papierstern": "Look at stars",
+        "lernwort": "To the learning app",
+        "bayramkarte": "To the greeting card",
+        "nacht": "To the calendar",
+        "schluss": "To the certificate",
+        "buchstabe": "To the letter",
+        "mond": "To the moon calendar"
+      },
+      "verweis": {
+        "titel": "A window every day",
+        "text": "The Ramadan calendar for children: letters, words, kind deeds and stars.",
+        "knopf": "To the children’s calendar"
+      },
+      "tag": {
+        "fenster": {
+          "titel": "The first window",
+          "text": "From now on one opens every day. In Turkish a window is called pencere."
+        },
+        "tisch": {
+          "titel": "Set the table",
+          "text": "Ask how many people are eating tonight and put out a glass for each of them."
+        },
+        "elif": {
+          "titel": "Alif",
+          "text": "The first letter is a line from top to bottom. Can you write it in the air with your finger?"
+        },
+        "datteln": {
+          "titel": "Dates",
+          "text": "How many stones does a date have? Have a look next time."
+        },
+        "sichel": {
+          "titel": "Look for the moon",
+          "text": "It is still thin. Go to the window after sunset and look for it in the west."
+        },
+        "telefon": {
+          "titel": "Call someone",
+          "text": "Who have you not spoken to for a long time? A short call is enough."
+        },
+        "werkstatt": {
+          "titel": "Lay your star",
+          "text": "Pick three colours and turn them into a whole wall."
+        },
+        "be": {
+          "titel": "Ba",
+          "text": "A shallow bowl with one dot below. Draw it on a piece of paper."
+        },
+        "nachbarn": {
+          "titel": "For the neighbours",
+          "text": "Take a plate next door with your parents. You get to ring the bell."
+        },
+        "himmel": {
+          "titel": "Turn the sky",
+          "text": "On the astrolabe the sun travels over Wetzlar. When does it set today?"
+        },
+        "suppe": {
+          "titel": "Soup",
+          "text": "Which soup do you like best at home? Ask how it is made."
+        },
+        "te": {
+          "titel": "Ta",
+          "text": "The same bowl as Ba, but with two dots above."
+        },
+        "besen": {
+          "titel": "One corner gets tidy",
+          "text": "Pick a corner and tidy it up before anyone asks you."
+        },
+        "vollmond": {
+          "titel": "Round as a plate",
+          "text": "In the middle of the month the moon is full. Do you remember the thin crescent?"
+        },
+        "licht": {
+          "titel": "Write with light",
+          "text": "On the greeting card your letters turn into lamps. Who will you send it to?"
+        },
+        "brot": {
+          "titel": "Bread",
+          "text": "Ramadan pide has a pattern of diamonds. Count them before you share it."
+        },
+        "cim": {
+          "titel": "Jim",
+          "text": "A big curve with a dot in its tummy."
+        },
+        "geschenk": {
+          "titel": "Give something away",
+          "text": "Choose something you like and pass it on as a present."
+        },
+        "papierstern": {
+          "titel": "A paper star",
+          "text": "Fold a sheet three times, snip out small corners and open it again."
+        },
+        "laterne": {
+          "titel": "Lantern",
+          "text": "Switch off the big light for a moment tonight. How far does a small lamp shine?"
+        },
+        "danke": {
+          "titel": "Three times thank you",
+          "text": "Say thank you to three people today, and tell them what for."
+        },
+        "sin": {
+          "titel": "Sin",
+          "text": "Three little teeth and then a big curve."
+        },
+        "stern": {
+          "titel": "Star",
+          "text": "How many stars can you see in the sky today? And how many on this website?"
+        },
+        "lernwort": {
+          "titel": "Learn a new word",
+          "text": "Short lessons are waiting for you in the learning app: Turkish, Arabic and German."
+        },
+        "mim": {
+          "titel": "Mim",
+          "text": "A small round head and a line hanging down."
+        },
+        "bayramkarte": {
+          "titel": "Eid is coming",
+          "text": "Write a card to someone who lives far away."
+        },
+        "girlande": {
+          "titel": "Decorate your home",
+          "text": "Hang up stars, best of all your own paper ones."
+        },
+        "kochen": {
+          "titel": "Help in the kitchen",
+          "text": "Peeling, stirring, carrying plates: ask what you can do."
+        },
+        "nacht": {
+          "titel": "A special night",
+          "text": "The Night of Qadr begins this evening. Ask your parents what you will do together."
+        },
+        "schluss": {
+          "titel": "All windows are glowing",
+          "text": "The last window is open. There is a certificate for you to print."
+        }
+      }
+    }
+  }
+}
