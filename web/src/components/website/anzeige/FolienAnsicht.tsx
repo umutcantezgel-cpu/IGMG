@@ -8,6 +8,7 @@ import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import type { BesondererSchluessel } from '@/lib/kalender/besondere-tage';
 import { arabischeZahl, VERSENDE } from '@/lib/quran/satz';
 import { surenName } from '@/lib/quran/surennamen';
+import '@/app/gestaltung/anzeige.css';
 
 export type FolienTexte = {
   /** „Sure {sure}, Vers {vers}“ */

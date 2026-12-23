@@ -15,6 +15,7 @@ import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { VORFUEHRUNG_KONTEN, type VorfuehrungsSchluessel } from '@/lib/vorfuehrung/konten';
+import '@/app/gestaltung/vorfuehrung.css';
 
 /** Holz der Tür und das Zeichen, das im Licht dahinter steht */
 const TUER: Record<VorfuehrungsSchluessel, { holz: string; Zeichen: LucideIcon }> = {

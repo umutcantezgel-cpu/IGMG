@@ -3,6 +3,8 @@
 import { lazy, Suspense, useState } from 'react';
 import type { SpielerTexte } from '@/components/lernapp/typen';
 import type { Lektion } from '@/lib/lernapp/aufgaben/schema';
+import '@/app/gestaltung/lernapp.css';
+import '@/app/gestaltung/aufgabe.css';
 
 /** Spieler als eigener Chunk (wie in der Lern-App); Übungstypen lädt er selbst per `import()`. */
 const Spieler = lazy(() => import('@/components/lernapp/Spieler').then((m) => ({ default: m.Spieler })));

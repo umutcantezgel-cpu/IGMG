@@ -1,5 +1,11 @@
 /* Gestaltung „haus“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
+/* Öffnung einer Tür (0 zu, 1 offen): Öffnungszeiten hier, Haustür in `bereich.css` */
+@property --auf {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 /* Wand aus ungebrannten Fliesen (`LeereWand`): warmer Ton, die Linien sind nur angeritzt */
 .leere-wand {
   --ton: color-mix(in oklab, var(--color-koralle) 40%, var(--color-gold));

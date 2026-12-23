@@ -8,6 +8,10 @@ import { redirect } from 'next/navigation';
 import { Rundgang } from '@/components/verwaltung/rundgang/Rundgang';
 import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
+import '@/app/gestaltung/bereich.css';
+import '@/app/gestaltung/verwaltung.css';
+import '@/app/gestaltung/listen.css';
+import '@/app/gestaltung/druckwerkstatt.css';
 
 /**
  * Verwaltung (ADR 0016): nur Deutsch, je Anfrage gerendert (Nonce-CSP aus dem Proxy, ADR 0012),

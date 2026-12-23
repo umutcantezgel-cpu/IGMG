@@ -15,6 +15,8 @@ import { ladeEinstellung } from '@/server/queries/einstellungen';
 import { schriftKlassen } from '../../schriften';
 import { schriftArabischUi } from '../schrift';
 import '../../globals.css';
+import '@/app/gestaltung/lernapp.css';
+import '@/app/gestaltung/aufgabe.css';
 
 export function generateStaticParams() {
   return OBERFLAECHEN.map((sprache) => ({ ui: sprache }));

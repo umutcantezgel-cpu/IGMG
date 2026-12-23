@@ -11,6 +11,7 @@ import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen
 import { klassen } from '@/lib/klassen';
 import { useLicht } from '../leiste/useLicht';
 import type { FolienTexte } from './FolienAnsicht';
+import '@/app/gestaltung/anzeige.css';
 
 // Die Plakate stehen erst nach dem ersten Takt in der Wand: ihr Code kommt gleich nach dem Einhängen, nicht mit der Seite. Der
 // Abruf wartet nicht auf die erste Folie, damit die Anzeige danach ohne Netz weiterläuft.

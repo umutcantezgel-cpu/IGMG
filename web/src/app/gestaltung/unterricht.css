@@ -114,7 +114,7 @@
       var(--color-gold);
   }
   &::backdrop {
-    background: --alpha(var(--color-gruen-950) / 72%);
+    background: color-mix(in oklab, var(--color-gruen-950) 72%, transparent);
   }
   @media (width >= 40rem) {
     margin: auto;
@@ -179,11 +179,11 @@
     display: grid;
     aspect-ratio: 1;
     place-items: center;
-    background: --alpha(var(--color-weiss) / 9%);
+    background: color-mix(in oklab, var(--color-weiss) 9%, transparent);
     & > .sternform {
       inline-size: 66%;
       block-size: 66%;
-      background: --alpha(var(--color-weiss) / 16%);
+      background: color-mix(in oklab, var(--color-weiss) 16%, transparent);
     }
   }
   & > [data-stand='begonnen'] {

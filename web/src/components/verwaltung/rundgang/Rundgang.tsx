@@ -8,6 +8,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { AUFNAHMEN, RUNDGANG_GRUPPEN, aufnahmeAdresse, type GruppenId, type SchirmId } from './aufnahmen';
+import '@/app/gestaltung/vorfuehrung.css';
 
 /** Glasur des Kapitels: Grund, Schrift, Akzent */
 const GLASUR: Record<GruppenId, { grund: string; text: string; akzent: string }> = {

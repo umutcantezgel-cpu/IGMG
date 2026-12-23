@@ -237,3 +237,7 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
    IntersectionObserver) statt eines Zuhörers für `scroll`.
 9. **Druck:** Knöpfe gehen in 90 ms auf 98 % und federn beim Loslassen zurück (`druck` mit `--ease-feder`). Dialoge und Schublade
    blenden auch beim Schließen aus (`display … allow-discrete`).
+10. **CSS je Bereich:** `lernapp.css` und `aufgabe.css` lädt das Layout der Lern-App, `bereich.css` und `unterricht.css` das der
+    Konto-Seiten, `verwaltung.css`, `listen.css` und `druckwerkstatt.css` das der Verwaltung, `anzeige.css` und
+    `vorfuehrung.css` die Bausteine selbst. `globals.css` holt nur, was öffentliche Seiten brauchen. Klassennamen bleiben im ganzen
+    Projekt eindeutig, weil Seiten beim Wechsel ihr CSS behalten. In diesen Dateien keine Tailwind-Funktionen (`--alpha()`).
