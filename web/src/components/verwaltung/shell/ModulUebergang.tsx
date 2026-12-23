@@ -1,8 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { richtungZwischen } from '@/components/website/SeitenUebergang';
+import { behalteAuswahl } from '@/lib/formulare/auswahl';
+
+/** Arbeitsflächen, die auf großen Schirmen die ganze Breite nehmen (`.verwaltungsdeckel` in verwaltung.css) */
+const BREIT = ['/verwaltung/lernende/tabelle', '/verwaltung/lehrplan/planer'];
 
 /** Bewegung neu beginnen. Außerhalb der Komponente: Der React-Compiler strich das erzwungene Layout. */
 function spiele(el: HTMLElement, weg: string) {
@@ -20,13 +24,20 @@ export function ModulUebergang({ children }: { children: ReactNode }) {
   const pfad = usePathname();
   const inhalt = useRef<HTMLElement>(null);
   const zuletzt = useRef(pfad);
+  useEffect(behalteAuswahl, []);
   useLayoutEffect(() => {
     const von = zuletzt.current;
     zuletzt.current = pfad;
     if (von !== pfad && inhalt.current) spiele(inhalt.current, richtungZwischen(von, pfad));
   }, [pfad]);
   return (
-    <main ref={inhalt} id="inhalt" tabIndex={-1} className="modulweg flex min-w-0 flex-1 flex-col gap-8 outline-none">
+    <main
+      ref={inhalt}
+      id="inhalt"
+      tabIndex={-1}
+      data-breit={BREIT.includes(pfad) || undefined}
+      className="modulweg flex min-w-0 flex-1 flex-col gap-8 outline-none"
+    >
       {children}
     </main>
   );

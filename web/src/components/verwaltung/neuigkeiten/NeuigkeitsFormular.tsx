@@ -1,13 +1,17 @@
 'use client';
 
 import type { JSONContent } from '@tiptap/core';
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { NachrichtVorschau } from '@/components/verwaltung/formularstand/NachrichtVorschau';
+import { StatusSchalter } from '@/components/verwaltung/formularstand/StatusSchalter';
+import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
+import { useFormstand, type Feldwerte } from '@/components/verwaltung/formularstand/useFormstand';
+import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
 import { BildFeld } from '@/components/verwaltung/medienwahl/BildFeld';
 import { MedienWahlDialog, type MedienWahlHandle } from '@/components/verwaltung/medienwahl/MedienWahlDialog';
 import { RichTextEditor } from '@/components/verwaltung/RichTextEditor';
@@ -48,6 +52,9 @@ const FELD_LABEL: Record<string, string> = {
 
 const alsText = (w: FormularWerte, k: string) => (typeof w[k] === 'string' ? (w[k] as string) : '');
 const istAn = (w: FormularWerte, k: string) => w[k] === true || w[k] === 'on' || w[k] === 'true';
+/** Startwerte so, wie sie das Formular sendet: ausgeschaltete Kästchen fehlen */
+const alsFeldwerte = (w: FormularWerte): Feldwerte =>
+  Object.fromEntries(Object.keys(w).flatMap((k) => (typeof w[k] === 'string' ? [[k, w[k]]] : istAn(w, k) ? [[k, 'on']] : [])));
 
 /**
  * Formular „Neuigkeit“ (V03, K-07): Inhalt, Zuordnung, Veröffentlichung, Schlagwörter und Übersetzungen. Der Server
@@ -62,6 +69,7 @@ export function NeuigkeitsFormular({
   organisationen,
   bilder,
   nurLesen = false,
+  zuletzt,
 }: {
   aktion: Aktion;
   startwerte: FormularWerte;
@@ -71,6 +79,8 @@ export function NeuigkeitsFormular({
   organisationen: { wert: string; label: string }[];
   bilder: BildWahl[];
   nurLesen?: boolean;
+  /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
+  zuletzt?: string;
 }) {
   const t = useTranslations('verwaltung.neuigkeiten');
   const tv = useTranslations('verwaltung');
@@ -79,6 +89,8 @@ export function NeuigkeitsFormular({
   const w: FormularWerte = (zustand.werte as FormularWerte | undefined) ?? startwerte;
   const fehler: Fehler = zustand.feldFehler;
   const f = (feld: string) => (fehler?.[feld] ? t(`fehler.${fehler[feld]}`) : undefined);
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, zustand.gespeichert);
   const meldungRef = useRef<HTMLDivElement>(null);
   const basisId = useId();
   const id = (feld: string) => `${basisId}-${feld}`;
@@ -86,8 +98,9 @@ export function NeuigkeitsFormular({
   const medienWahl = useRef<MedienWahlHandle>(null);
   const bildAuswahl = useCallback(() => medienWahl.current?.waehle() ?? Promise.resolve(null), []);
 
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) meldungRef.current?.focus();
   }, [zustand]);
 
   const pflicht = tv('pflichtfeld');
@@ -101,18 +114,31 @@ export function NeuigkeitsFormular({
       hinweis={opt.hinweis}
       fehler={f(feld)}
       pflicht={opt.pflicht ? pflicht : undefined}
-      kinder={(aria) => (
-        <input
-          {...aria}
-          name={feld}
-          type="text"
-          defaultValue={alsText(w, feld)}
-          required={opt.pflicht}
-          maxLength={opt.max}
-          placeholder={opt.platzhalter}
-          className={feld === 'titelDe' ? titelEingabe : eingabe}
-        />
-      )}
+      kinder={(aria) =>
+        feld === 'titelDe' ? (
+          <TitelEingabe
+            {...aria}
+            name={feld}
+            defaultValue={alsText(w, feld)}
+            required={opt.pflicht}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+          />
+        ) : (
+          <input
+            // Die Adresse bildet der Server, wenn das Feld leer bleibt: Nach dem Speichern steht sie da
+            key={feld === 'slug' ? alsText(w, feld) : undefined}
+            {...aria}
+            name={feld}
+            type="text"
+            defaultValue={alsText(w, feld)}
+            required={opt.pflicht}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+            className={eingabe}
+          />
+        )
+      }
     />
   );
 
@@ -188,7 +214,7 @@ export function NeuigkeitsFormular({
   const fehlerListe = Object.keys(fehler ?? {});
 
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} action={absenden} className="schreibtisch flex flex-col gap-6" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -205,136 +231,146 @@ export function NeuigkeitsFormular({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
         ) : null}
       </div>
       <input type="hidden" name="id" value={alsText(w, 'id')} />
 
-      <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
-        <Abschnitt
-          blatt
-          titel={t('formular.abschnittInhalt')}
-          kinder={
-            <>
-              <div className="md:col-span-2">
-                {text('titelDe', t('formular.titel'), { pflicht: true, platzhalter: t('formular.titelPlatzhalter'), max: 160 })}
-              </div>
-              {bereich('kurztextDe', t('formular.kurztext'), { hinweis: t('formular.kurztextHinweis'), zeilen: 2, max: 400 })}
-              {nurLesen ? null : (
+      <div className="schreibtisch-platte">
+        <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
+          <Abschnitt
+            blatt
+            titel={t('formular.abschnittInhalt')}
+            kinder={
+              <>
                 <div className="md:col-span-2">
-                  <BildFeld id={id('bildId')} bilder={bilder} startwert={alsText(w, 'bildId')} fehler={f('bildId')} />
+                  {text('titelDe', t('formular.titel'), { pflicht: true, platzhalter: t('formular.titelPlatzhalter'), max: 160 })}
                 </div>
-              )}
-              {editor('inhaltDe', t('formular.inhalt'), texte.de, t('formular.inhaltHinweis'))}
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittZuordnung')}
-          kinder={
-            <>
-              {auswahl('kategorie', t('formular.kategorie'), kategorien)}
-              {auswahl('organisation', t('formular.organisation'), organisationen, t('formular.organisationHinweis'))}
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittVeroeffentlichung')}
-          kinder={
-            <>
-              {auswahl('status', t('formular.status'), [
-                { wert: 'entwurf', label: t('status.entwurf') },
-                { wert: 'veroeffentlicht', label: t('status.veroeffentlicht') },
-              ])}
-              <Rahmen
-                id={id('veroeffentlichtAm')}
-                label={t('formular.veroeffentlichtAm')}
-                hinweis={t('formular.veroeffentlichtAmHinweis')}
-                fehler={f('veroeffentlichtAm')}
-                kinder={(aria) => (
-                  <input
-                    {...aria}
-                    name="veroeffentlichtAm"
-                    type="datetime-local"
-                    defaultValue={alsText(w, 'veroeffentlichtAm')}
-                    className={eingabe}
-                  />
+                {bereich('kurztextDe', t('formular.kurztext'), { hinweis: t('formular.kurztextHinweis'), zeilen: 2, max: 400 })}
+                {nurLesen ? null : (
+                  <div className="md:col-span-2">
+                    <BildFeld id={id('bildId')} bilder={bilder} startwert={alsText(w, 'bildId')} fehler={f('bildId')} />
+                  </div>
                 )}
-              />
-              {text('slug', t('formular.slug'), { hinweis: t('formular.slugHinweis'), max: 120 })}
-              <Rahmen
-                id={id('lesezeit')}
-                label={t('formular.lesezeit')}
-                hinweis={t('formular.lesezeitHinweis')}
-                fehler={f('lesezeit')}
-                kinder={(aria) => (
-                  <input
-                    {...aria}
-                    name="lesezeit"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={600}
-                    defaultValue={alsText(w, 'lesezeit')}
-                    className={eingabe}
-                  />
-                )}
-              />
-              <div className="flex flex-col gap-2 md:col-span-2">
-                {schalter('empfohlen', t('formular.empfohlen'))}
-                {schalter('wichtig', t('formular.wichtig'))}
+                {editor('inhaltDe', t('formular.inhalt'), texte.de, t('formular.inhaltHinweis'))}
+              </>
+            }
+          />
+
+          <Abschnitt
+            titel={t('formular.abschnittZuordnung')}
+            kinder={
+              <>
+                {auswahl('kategorie', t('formular.kategorie'), kategorien)}
+                {auswahl('organisation', t('formular.organisation'), organisationen, t('formular.organisationHinweis'))}
+              </>
+            }
+          />
+
+          <Abschnitt
+            titel={t('formular.abschnittVeroeffentlichung')}
+            kinder={
+              <>
+                {nurLesen ? (
+                  <p className="md:col-span-2">
+                    <Statusstern ton={alsText(w, 'status') === 'veroeffentlicht' ? 'gut' : 'offen'}>
+                      {t(alsText(w, 'status') === 'veroeffentlicht' ? 'status.veroeffentlicht' : 'status.entwurf')}
+                    </Statusstern>
+                  </p>
+                ) : null}
+                <Rahmen
+                  id={id('veroeffentlichtAm')}
+                  label={t('formular.veroeffentlichtAm')}
+                  hinweis={t('formular.veroeffentlichtAmHinweis')}
+                  fehler={f('veroeffentlichtAm')}
+                  kinder={(aria) => (
+                    <input
+                      {...aria}
+                      name="veroeffentlichtAm"
+                      type="datetime-local"
+                      defaultValue={alsText(w, 'veroeffentlichtAm')}
+                      className={eingabe}
+                    />
+                  )}
+                />
+                {text('slug', t('formular.slug'), { hinweis: t('formular.slugHinweis'), max: 120 })}
+                <Rahmen
+                  id={id('lesezeit')}
+                  label={t('formular.lesezeit')}
+                  hinweis={t('formular.lesezeitHinweis')}
+                  fehler={f('lesezeit')}
+                  kinder={(aria) => (
+                    <input
+                      key={alsText(w, 'lesezeit')}
+                      {...aria}
+                      name="lesezeit"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={600}
+                      defaultValue={alsText(w, 'lesezeit')}
+                      className={eingabe}
+                    />
+                  )}
+                />
+                <div className="flex flex-col gap-2 md:col-span-2">
+                  {schalter('empfohlen', t('formular.empfohlen'))}
+                  {schalter('wichtig', t('formular.wichtig'))}
+                </div>
+              </>
+            }
+          />
+
+          <Abschnitt
+            titel={t('formular.abschnittSchlagwoerter')}
+            kinder={
+              <div className="md:col-span-2">
+                {text('schlagwoerterDe', t('formular.schlagwoerter'), { hinweis: t('formular.schlagwoerterHinweis'), max: 400 })}
               </div>
-            </>
-          }
-        />
+            }
+          />
 
-        <Abschnitt
-          titel={t('formular.abschnittSchlagwoerter')}
-          kinder={
-            <div className="md:col-span-2">
-              {text('schlagwoerterDe', t('formular.schlagwoerter'), { hinweis: t('formular.schlagwoerterHinweis'), max: 400 })}
+          <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
+            <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
+            <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
+            <div className="mt-4 grid gap-6 lg:grid-cols-2">
+              <fieldset className="flex flex-col gap-4">
+                <legend className="mb-2 font-bold">{t('formular.sprache.Tr')}</legend>
+                {text('titelTr', mitSprache('titel', 'Tr'), { max: 160 })}
+                {bereich('kurztextTr', mitSprache('kurztext', 'Tr'), { zeilen: 2, max: 400 })}
+                {editor('inhaltTr', mitSprache('inhalt', 'Tr'), texte.tr)}
+                {text('schlagwoerterTr', mitSprache('schlagwoerter', 'Tr'), {
+                  hinweis: t('formular.uebersetzungZeilenHinweis'),
+                  max: 400,
+                })}
+              </fieldset>
+              <fieldset className="flex flex-col gap-4">
+                <legend className="mb-2 font-bold">{t('formular.sprache.En')}</legend>
+                {text('titelEn', mitSprache('titel', 'En'), { max: 160 })}
+                {bereich('kurztextEn', mitSprache('kurztext', 'En'), { zeilen: 2, max: 400 })}
+                {editor('inhaltEn', mitSprache('inhalt', 'En'), texte.en)}
+                {text('schlagwoerterEn', mitSprache('schlagwoerter', 'En'), {
+                  hinweis: t('formular.uebersetzungZeilenHinweis'),
+                  max: 400,
+                })}
+              </fieldset>
             </div>
-          }
-        />
-
-        <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
-          <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
-          <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
-          <div className="mt-4 grid gap-6 lg:grid-cols-2">
-            <fieldset className="flex flex-col gap-4">
-              <legend className="mb-2 font-bold">{t('formular.sprache.Tr')}</legend>
-              {text('titelTr', mitSprache('titel', 'Tr'), { max: 160 })}
-              {bereich('kurztextTr', mitSprache('kurztext', 'Tr'), { zeilen: 2, max: 400 })}
-              {editor('inhaltTr', mitSprache('inhalt', 'Tr'), texte.tr)}
-              {text('schlagwoerterTr', mitSprache('schlagwoerter', 'Tr'), {
-                hinweis: t('formular.uebersetzungZeilenHinweis'),
-                max: 400,
-              })}
-            </fieldset>
-            <fieldset className="flex flex-col gap-4">
-              <legend className="mb-2 font-bold">{t('formular.sprache.En')}</legend>
-              {text('titelEn', mitSprache('titel', 'En'), { max: 160 })}
-              {bereich('kurztextEn', mitSprache('kurztext', 'En'), { zeilen: 2, max: 400 })}
-              {editor('inhaltEn', mitSprache('inhalt', 'En'), texte.en)}
-              {text('schlagwoerterEn', mitSprache('schlagwoerter', 'En'), {
-                hinweis: t('formular.uebersetzungZeilenHinweis'),
-                max: 400,
-              })}
-            </fieldset>
-          </div>
-        </details>
-      </fieldset>
+          </details>
+        </fieldset>
+        {nurLesen ? null : (
+          <Vorschaublatt id={id('vorschau')}>
+            <NachrichtVorschau formstand={formstand} anfang={alsFeldwerte(w)} kategorien={kategorien} bilder={bilder} />
+          </Vorschaublatt>
+        )}
+      </div>
 
       {!nurLesen ? <MedienWahlDialog ref={medienWahl} bilder={bilder} /> : null}
       {!nurLesen ? (
-        <SpeicherBalken>
-          <Button type="submit" disabled={laeuft}>
-            <Save aria-hidden />
-            {laeuft ? t('formular.speichert') : modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}
-          </Button>
+        <SpeicherBalken
+          stand={{ formstand, neu: modus === 'neu', laeuft, gespeichert: zustand.gespeichert, zuletzt, ansage: t('gespeichert') }}
+          schalter={<StatusSchalter id={id('status')} wert={alsText(w, 'status')} fehler={f('status')} />}
+          vorschau={id('vorschau')}
+        >
+          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       ) : null}
     </form>

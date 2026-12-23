@@ -6,8 +6,8 @@ import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { Button } from '@/components/ui/button';
 import { Schluesselbrett } from '@/components/verwaltung/benutzer/Schluesselbrett';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
-import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { ListenKarte, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumLang, datumOhneWochentag, uhrzeit } from '@/lib/i18n/format';
 import { istKinderAdresse } from '@/lib/konto/regeln';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,8 @@ import { einladungWiderrufen } from '@/server/actions/benutzer';
 import { ladeBenutzerListe, ladeOffeneEinladungen } from '@/server/queries/verwaltung/benutzer';
 
 const pille = 'inline-flex items-center rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap';
+/** Ohne Wochentag, damit die Angabe am Telefon in eine Zeile passt */
+const zeitpunktKurz = (d: Date) => `${datumOhneWochentag(d, 'de')}, ${uhrzeit(d, 'de')}`;
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 
 /** Verwaltung › Benutzer und Rollen (C12, Blatt V12): Konten, Zwei-Faktor-Status, offene Einladungen. */
@@ -61,7 +63,69 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
         {konten.length === 0 ? (
           <p className="border-t-2 border-tinte py-5 text-tinte-2">{t('leer')}</p>
         ) : (
-          <TabellenRahmen beschriftung={t('listeTitel')}>
+          <TabellenRahmen
+            beschriftung={t('listeTitel')}
+            mobil={
+              <Listenreihe>
+                {konten.map((k) => (
+                  <ListenKarte
+                    key={k.id}
+                    id={k.id}
+                    ebene={3}
+                    bild={
+                      <span className="grid size-full place-items-center">
+                        <Sternmarke name={k.name} className={cn('size-14 text-20 md:size-16', k.gesperrtAm && 'grayscale')} />
+                      </span>
+                    }
+                    titel={
+                      <>
+                        {k.name}
+                        {k.id === a.benutzerId ? (
+                          <span className="font-text text-16 font-normal tracking-normal text-tinte-2"> {t('du')}</span>
+                        ) : null}
+                      </>
+                    }
+                    href={`/verwaltung/benutzer/${k.id}`}
+                    oeffnen={[t('bearbeiten', { name: k.name }), k.id === a.benutzerId && t('du')].filter(Boolean).join(' ')}
+                    angaben={[
+                      {
+                        label: t('spalte.rollen'),
+                        wert: k.rollen.length ? <strong className="text-tinte">{rollenText(k.rollen)}</strong> : t('ohneRolle'),
+                      },
+                      {
+                        label: t('spalte.email'),
+                        wert: <span className="wrap-anywhere">{istKinderAdresse(k.email) ? t('kinderzugang') : k.email}</span>,
+                      },
+                      // Nur was Aufmerksamkeit braucht: Eingerichtet und aktiv ist der Normalfall
+                      ...(k.gesperrtAm
+                        ? [{ label: t('spalte.status'), wert: <strong className="text-fehler">{t('status.gesperrt')}</strong> }]
+                        : []),
+                      ...(k.zweiFaktor
+                        ? []
+                        : [
+                            {
+                              label: t('spalte.zweiFaktor'),
+                              zeigen: true,
+                              // Pflicht ist sie nur für Rollen der Verwaltung
+                              wert: (
+                                <strong className={k.rollen.length ? 'text-warnung' : 'font-normal'}>
+                                  {t('zweiFaktorStatus.ausstehend')}
+                                </strong>
+                              ),
+                            },
+                          ]),
+                      {
+                        label: t('spalte.letzteAnmeldung'),
+                        zeigen: true,
+                        zahl: true,
+                        wert: k.letzteAnmeldung ? zeitpunktKurz(k.letzteAnmeldung) : t('nie'),
+                      },
+                    ]}
+                  />
+                ))}
+              </Listenreihe>
+            }
+          >
             <table className="w-full min-w-224 border-collapse text-left">
               <thead className="tabellenkopf">
                 <tr>
@@ -123,7 +187,50 @@ export default async function BenutzerVerwalten({ searchParams }: PageProps<'/[l
         {einladungen.length === 0 ? (
           <p className="text-tinte-2">{t('einladungen.leer')}</p>
         ) : (
-          <TabellenRahmen beschriftung={t('einladungen.titel')}>
+          <TabellenRahmen
+            beschriftung={t('einladungen.titel')}
+            mobil={
+              <Listenreihe>
+                {einladungen.map((e) => (
+                  <ListenKarte
+                    key={e.id}
+                    ebene={3}
+                    bild={
+                      <span className="grid size-full place-items-center">
+                        <Sternmarke name={e.name} className={cn('size-14 text-20 md:size-16', e.abgelaufen && 'grayscale')} />
+                      </span>
+                    }
+                    titel={e.name}
+                    angaben={[
+                      { label: t('spalte.rollen'), wert: <strong className="text-tinte">{rollenText(e.rollen)}</strong> },
+                      { label: t('spalte.email'), wert: <span className="wrap-anywhere">{e.email}</span> },
+                      {
+                        label: t('spalte.gueltigBis'),
+                        zeigen: true,
+                        zahl: true,
+                        wert: (
+                          <>
+                            {zeitpunktKurz(e.laeuftAb)}
+                            {e.abgelaufen ? <strong className="text-fehler"> {t('einladungen.abgelaufen')}</strong> : null}
+                          </>
+                        ),
+                      },
+                    ]}
+                    aktionen={
+                      darf(a.rollen, 'benutzer.einladen') ? (
+                        <form action={einladungWiderrufen}>
+                          <input type="hidden" name="id" value={e.id} />
+                          <Button type="submit" variant="outline" aria-label={t('einladungen.widerrufenLabel', { name: e.name })}>
+                            {t('einladungen.widerrufen')}
+                          </Button>
+                        </form>
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </Listenreihe>
+            }
+          >
             <table className="w-full min-w-192 border-collapse text-left">
               <thead className="tabellenkopf">
                 <tr>

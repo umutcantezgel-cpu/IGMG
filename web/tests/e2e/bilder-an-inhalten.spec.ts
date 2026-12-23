@@ -64,7 +64,7 @@ test('Neuigkeit mit Titelbild und Bild im Text: Auswahl in der Verwaltung, Anzei
   await dialogText.getByRole('button', { name: tw.waehlen.replace('{alt}', alt), exact: true }).click();
   await expect(editor.locator('[data-medium-id]')).toHaveCount(1);
 
-  await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
+  await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
   await page.getByRole('button', { name: 'Erstellen', exact: true }).click();
   await expect(page).toHaveURL(/\/verwaltung\/neuigkeiten\/[0-9a-f-]{36}\?angelegt=1$/);
 

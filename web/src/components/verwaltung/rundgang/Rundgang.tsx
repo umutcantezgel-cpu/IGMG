@@ -13,12 +13,12 @@ import '@/app/gestaltung/vorfuehrung.css';
 /** Glasur des Kapitels: Grund, Schrift, Akzent */
 const GLASUR: Record<GruppenId, { grund: string; text: string; akzent: string }> = {
   einstieg: { grund: 'gruen-950', text: 'weiss', akzent: 'gold' },
-  inhalte: { grund: 'koralle', text: 'weiss', akzent: 'lampe' },
+  inhalte: { grund: 'salbei', text: 'weiss', akzent: 'lampe' },
   gebet: { grund: 'zypresse', text: 'weiss', akzent: 'gold' },
-  unterricht: { grund: 'salbei', text: 'weiss', akzent: 'lampe' },
+  unterricht: { grund: 'minze', text: 'tinte', akzent: 'gruen-950' },
   kommunikation: { grund: 'lampe', text: 'tinte', akzent: 'koralle' },
   betrieb: { grund: 'gruen-800', text: 'weiss', akzent: 'gold' },
-  mitglieder: { grund: 'minze', text: 'tinte', akzent: 'kobalt' },
+  mitglieder: { grund: 'salbei', text: 'weiss', akzent: 'lampe' },
   lehrkraft: { grund: 'gold', text: 'tinte', akzent: 'gruen-950' },
 };
 

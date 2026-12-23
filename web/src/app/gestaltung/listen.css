@@ -123,6 +123,70 @@
   color: var(--color-tinte-2);
 }
 
+/* Protokoll am Telefon (`audit/Protokolltage`): Die Zeile klappt auf, darin steht jeder Eintrag einzeln an seiner Uhrzeit */
+.protokollzeile {
+  & + & {
+    border-block-start: 1px solid var(--color-linie);
+  }
+  & summary {
+    cursor: pointer;
+    list-style: none;
+    &:hover {
+      background: var(--background-color-gruen-50);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--outline-color-gruen-950);
+      outline-offset: -3px;
+    }
+  }
+  & [open] .protokollzeile-pfeil {
+    rotate: 180deg;
+  }
+}
+.protokollzeile-pfeil {
+  flex: none;
+  align-self: center;
+  inline-size: 1.25rem;
+  margin-inline-end: 0.25rem;
+  color: var(--text-color-gruen-700);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: rotate var(--dauer-wechsel) var(--ease-standard);
+  }
+}
+.protokolleintraege {
+  border-inline-start: 4rem solid var(--background-color-gruen-100);
+  background: var(--background-color-weiss);
+  @media (width >= 48rem) {
+    border-inline-start-width: 5.5rem;
+  }
+  & > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 0.875rem;
+    font-size: var(--text-16);
+    line-height: 1.375;
+    @media (width >= 48rem) {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+    & + li {
+      border-block-start: 1px solid var(--color-linie);
+    }
+  }
+  & dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  & dt {
+    color: var(--color-tinte-2);
+  }
+  & dd {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Stand als Achtstern: voll oder hohl, das Wort steht daneben */
 .statusstern {
   --stern: polygon(

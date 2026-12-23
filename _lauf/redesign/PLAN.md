@@ -41,7 +41,7 @@ Nachbauten einzelner Seiten.
 | 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde, Kıblenümâ, Tesbih, Menübilder | fertig |
 | 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | fertig |
 | 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
-| 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | läuft |
+| 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | fertig |
 | 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Nischenwand, Koransatz, Kalenderleiste, Verwaltung | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
@@ -72,3 +72,6 @@ Nachbauten einzelner Seiten.
   „Jahresrad“, „Bauinschrift“). 16 ungenutzte Bausteine entfernt.
 - 23.12.2026: Welle 16 fertig: Nischenwand je Thema, Artikel als Buch, Karteischrank auf `/igmg`, „Nur Arabisch“ als Satzspiegel, Zeitreise
   mit Tiefe, Jahresleiste im Kalender; Verwaltung mit Weiche der Gebetszeiten und Surenwand (ADR 0055, Fortschreibung Welle 16).
+- 23.12.2026: Welle 15 fertig: Schreiben mit Vorschau und Stand, Seiteninhalte als Liste, Reihenfolgen zum Ziehen, Protokoll nach Tagen; Karte →
+  Detail ohne leeres Papier, Blättern im Koran nimmt den Namen mit (ADR 0055 „Flüssig“ Nr. 20–21, „Verwaltung: Schreiben“). Auswahlfelder behalten
+  nach dem Speichern ihre Wahl (`lib/formulare/auswahl.ts`).

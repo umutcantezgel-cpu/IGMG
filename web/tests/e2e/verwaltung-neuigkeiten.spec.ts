@@ -50,7 +50,7 @@ test('Nachricht anlegen, veröffentlichen, öffentlich sehen, in den Papierkorb 
   const editor = page.getByRole('textbox', { name: 'Text', exact: true });
   await expect(editor).toBeVisible();
   await editor.fill(absatz);
-  await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
+  await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
   await page.getByRole('button', { name: 'Erstellen', exact: true }).click();
   await expect(page).toHaveURL(/\/verwaltung\/neuigkeiten\/[0-9a-f-]{36}\?angelegt=1$/);
   await expect(page.getByText('Die Nachricht wurde angelegt.')).toBeVisible();

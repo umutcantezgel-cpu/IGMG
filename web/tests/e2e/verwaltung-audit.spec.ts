@@ -29,7 +29,15 @@ test('Administration liest das Audit-Log, filtert nach Aktion und sieht keine Pe
   // Nur lesen: keine Schaltflächen in der Tabelle
   await expect(tabelle.getByRole('button')).toHaveCount(0);
 
-  // Filter Aktion über die Auswahl und den Absendeknopf; die Adresse trägt den Filter
+  // Schnellweg: genau dieser Filter; ein zweiter Tipp nimmt ihn zurück
+  const eingaenge = page.getByRole('group', { name: 'Personendaten angesehen' }).getByRole('link', { name: 'Eingänge', exact: true });
+  await eingaenge.click();
+  await expect(page).toHaveURL(/[?&]aktion=eingang\.gelesen$/);
+  await eingaenge.click();
+  await expect(page).toHaveURL(/\/verwaltung\/audit$/);
+
+  // Filter Aktion über die Auswahl (Klappe „Weitere Filter“) und den Absendeknopf; die Adresse trägt den Filter
+  await page.locator('summary').filter({ hasText: 'Weitere Filter' }).click();
   await page.getByLabel('Aktion', { exact: true }).selectOption('anmeldung.erfolg');
   await page.getByRole('button', { name: 'Filtern', exact: true }).click();
   await expect(page).toHaveURL(/[?&]aktion=anmeldung\.erfolg/);

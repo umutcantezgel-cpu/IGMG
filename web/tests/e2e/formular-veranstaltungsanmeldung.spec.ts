@@ -60,9 +60,11 @@ test('Anmeldung mit ALTCHA: Bestätigung und Benachrichtigung in Mailpit, Plätz
   await page.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill(inTagen(30));
   await page.getByLabel('Startzeit (Pflichtfeld)', { exact: true }).fill('18:00');
   await page.getByLabel('Ort', { exact: true }).fill('Testraum');
+  // Anmeldung und Plätze liegen in der Klappe „Alles Weitere“
+  await page.locator('summary').filter({ hasText: 'Alles Weitere' }).click();
   await page.getByRole('checkbox', { name: de.verwaltung.veranstaltungen.formular.anmeldungAktiv }).check();
   await page.getByLabel(de.verwaltung.veranstaltungen.formular.plaetze).fill('2');
-  await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
+  await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
   await page.getByRole('button', { name: 'Erstellen' }).click();
   await expect(page).toHaveURL(/\/verwaltung\/veranstaltungen\/[0-9a-f-]{36}\?angelegt=1$/);
 

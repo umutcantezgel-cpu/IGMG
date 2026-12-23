@@ -42,6 +42,31 @@
     "linkAbbrechen": "Abbrechen",
     "linkFehler": "Diese Adresse ist nicht erlaubt. Beginnen Sie sie mit https://, mailto: oder tel:, oder geben Sie eine Seite dieser Website an, zum Beispiel /kontakt.",
     "bildFehler": "Dieses Bild kann nicht eingefügt werden.",
-    "ungueltig": "Dieser Text kann so nicht gespeichert werden. Kürzen Sie ihn oder entfernen Sie ungültige Links."
+    "ungueltig": "Dieser Text kann so nicht gespeichert werden. Kürzen Sie ihn oder entfernen Sie ungültige Links.",
+    "stand": {
+      "offen": "Noch nicht gespeichert",
+      "laeuft": "Wird gespeichert …",
+      "gespeichert": "Gespeichert, {zeit}",
+      "gespeichertAm": "Gespeichert am {tag}, {zeit}",
+      "unveraendert": "Nichts geändert",
+      "status": "Status",
+      "entwurf": "Entwurf",
+      "veroeffentlicht": "Auf der Website",
+      "ansehen": "Ansehen",
+      "vorschau": "Vorschau",
+      "schliessen": "Vorschau schließen",
+      "titelFehlt": "Hier steht der Titel",
+      "datumFehlt": "Datum fehlt",
+      "wichtig": "Wichtig"
+    },
+    "termin": {
+      "was": "Was",
+      "wann": "Wann",
+      "wo": "Wo",
+      "weiteres": "Alles Weitere",
+      "mitAnmeldung": "mit Anmeldung",
+      "ohneAnmeldung": "ohne Anmeldung",
+      "adresse": "Adresse der Seite"
+    }
   }
 }

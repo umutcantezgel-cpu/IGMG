@@ -489,7 +489,7 @@ export function LehrplanPlaner({
         <span key={ansage.n}>{ansage.text}</span>
       </p>
 
-      <div className="grid items-start gap-6 xl:grid-cols-3">
+      <div className="planer-spalten grid items-start gap-6 xl:grid-cols-3">
         {/* Stufen */}
         <section
           aria-labelledby={`${basis}-stufen`}
@@ -712,7 +712,7 @@ export function LehrplanPlaner({
               </ol>
               <div
                 data-blattreihe
-                className="relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-3 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col"
+                className="planer-wochen relative flex gap-4 max-xl:-mx-4 max-xl:snap-x max-xl:scroll-px-4 max-xl:gap-3 max-xl:overflow-x-auto max-xl:px-4 max-xl:pb-4 xl:flex-col"
               >
                 {m.wochen.map((w) => (
                   <div

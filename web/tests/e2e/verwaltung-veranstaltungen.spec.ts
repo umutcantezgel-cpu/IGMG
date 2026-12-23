@@ -61,7 +61,7 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
   await expect(vorschau).not.toContainText(langesDatum(ausfall));
   await expect(vorschau).toContainText(langesDatum(dritter));
   await page.getByLabel('Ort', { exact: true }).fill('Testraum');
-  await page.getByLabel('Status', { exact: true }).selectOption('veroeffentlicht');
+  await page.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
   await page.getByRole('button', { name: 'Erstellen' }).click();
   await expect(page).toHaveURL(/\/verwaltung\/veranstaltungen\/[0-9a-f-]{36}\?angelegt=1$/);
   await expect(page.getByText('Die Veranstaltung wurde angelegt.')).toBeVisible();

@@ -34,11 +34,13 @@ Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltung
    - **Kategorie**, **Organisation** (nur bei Organisationsredaktion die eigene),
    - **Bild** aus der Mediathek,
    - **Schlagwörter**, durch Kommas getrennt.
-3. **Status:** „Entwurf“ (nicht öffentlich) oder „Veröffentlicht“.
+3. **Entwurf | Auf der Website:** Der Umschalter liegt in der Leiste am unteren Rand. „Entwurf“ sieht nur die Verwaltung.
 4. **Veröffentlichen am:** leer lassen = erscheint sofort beim Speichern. Mit Datum und Uhrzeit erscheint sie später.
 5. **Empfohlen** oder **Wichtig** hebt die Nachricht hervor.
 6. **Übersetzungen (Türkisch, Englisch)** sind optional. Fehlt eine, zeigt die Website den deutschen Text mit dem Hinweis „Nur auf Deutsch verfügbar“. Die Zeilenzahl muss wie im Deutschen sein.
-7. Tippe auf **„Speichern“**. Mit **„Öffentlich ansehen“** prüfst du das Ergebnis.
+7. Die **Vorschau** neben dem Formular zeigt beim Tippen, wie die Karte aussieht (am Telefon: das Auge in der Leiste).
+8. Tippe auf **„Speichern“**. Der Stern links in der Leiste wird grün und nennt die Uhrzeit; Gold heißt: noch nicht gespeichert.
+   Mit **„Öffentlich ansehen“** prüfst du das Ergebnis.
 
 **Papierkorb:** „In den Papierkorb“ nimmt eine Nachricht aus der Website. Nach **30 Tagen** wird sie endgültig gelöscht. Bis dahin kannst du sie **wiederherstellen**.
 

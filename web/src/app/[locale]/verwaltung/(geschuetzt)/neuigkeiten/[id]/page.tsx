@@ -67,6 +67,7 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
         organisationen={organisationen}
         bilder={bilder}
         nurLesen={nurLesen}
+        zuletzt={z.aktualisiertAm.toISOString()}
       />
     </>
   );

@@ -1,17 +1,25 @@
 'use client';
 
-import { CircleAlert, Plus, Save, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { BildFeld } from '@/components/verwaltung/medienwahl/BildFeld';
-import { titelEingabe } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { StatusSchalter } from '@/components/verwaltung/formularstand/StatusSchalter';
+import { TerminVorschau } from '@/components/verwaltung/formularstand/TerminVorschau';
+import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
+import { useFormstand, type Feldwerte } from '@/components/verwaltung/formularstand/useFormstand';
+import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
+import { Wochentage } from '@/components/verwaltung/formularstand/Wochentage';
+import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
 import { datumLang, zeitspanne } from '@/lib/i18n/format';
 import { vorkommen } from '@/lib/termine';
 import { useJetzt } from '@/lib/zeit/useJetzt';
-import { baueRegel, regelGueltig, WOCHENTAGE, type Wochentag } from '@/lib/termine/regel';
+import { baueRegel, regelGueltig, type Wochentag } from '@/lib/termine/regel';
 import { zeitpunkt } from '@/lib/validierung/veranstaltung';
 import type { FormularWerte } from '@/lib/veranstaltung/formularwerte';
 import { cn } from '@/lib/utils';
@@ -21,64 +29,25 @@ import type { BildWahl } from '@/server/queries/verwaltung/medien';
 type Aktion = (vorher: SpeicherZustand, fd: FormData) => Promise<SpeicherZustand>;
 type Fehler = Record<string, string> | undefined;
 
-const eingabe =
-  'min-h-12 w-full rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-fehler aria-invalid:border-2 disabled:bg-sand';
 const SPRACHEN = ['Tr', 'En'] as const;
 
-/** Rahmen eines Felds: Beschriftung, Hinweis, Fehler am Feld (aria-describedby, aria-invalid – K-07, K-11). */
-function Rahmen({
-  id,
-  label,
-  hinweis,
-  fehler,
-  pflicht,
-  kinder,
-}: {
-  id: string;
-  label: ReactNode;
-  hinweis?: ReactNode;
-  fehler?: string;
-  pflicht?: string;
-  kinder: (aria: { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }) => ReactNode;
-}) {
-  const beschreibung = [hinweis ? `${id}-hinweis` : null, fehler ? `${id}-fehler` : null].filter(Boolean).join(' ') || undefined;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-bold">
-        {label}
-        {pflicht ? <span className="font-normal text-tinte-2"> {pflicht}</span> : null}
-      </label>
-      {kinder({ id, ...(fehler ? { 'aria-invalid': true as const } : {}), 'aria-describedby': beschreibung })}
-      {hinweis ? (
-        <p id={`${id}-hinweis`} className="text-16 text-tinte-2">
-          {hinweis}
-        </p>
-      ) : null}
-      {fehler ? (
-        <p id={`${id}-fehler`} className="flex items-start gap-1.5 text-16 font-bold text-fehler">
-          <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span>{fehler}</span>
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Abschnitt({
-  titel,
-  kinder,
-  blatt = false,
-  spalten = true,
-}: {
-  titel: string;
-  kinder: ReactNode;
-  blatt?: boolean;
-  spalten?: boolean;
-}) {
+/** Die drei Schritte Was, Wann, Wo tragen ihre Zahl im Stern; alles Weitere steht ohne Zahl in der Klappe darunter. */
+function Abschnitt({ titel, schritt, kinder, blatt = false }: { titel: string; schritt?: number; kinder: ReactNode; blatt?: boolean }) {
   return (
     <fieldset className={blatt ? 'schreibblatt' : 'formabschnitt'}>
-      <legend>{titel}</legend>
-      <div className={cn('clear-both grid gap-4', spalten && 'md:grid-cols-2')}>{kinder}</div>
+      <legend>
+        {schritt ? (
+          <span className="formschritt">
+            <span aria-hidden className="sternform">
+              {schritt}
+            </span>
+            {titel}
+          </span>
+        ) : (
+          titel
+        )}
+      </legend>
+      <div className="clear-both grid gap-4 md:grid-cols-2">{kinder}</div>
     </fieldset>
   );
 }
@@ -122,10 +91,16 @@ const alsText = (w: FormularWerte, k: string) => (typeof w[k] === 'string' ? (w[
 const alsListe = (w: FormularWerte, k: string) =>
   Array.isArray(w[k]) ? (w[k] as string[]) : typeof w[k] === 'string' && w[k] ? [w[k] as string] : [];
 const istAn = (w: FormularWerte, k: string) => w[k] === true || w[k] === 'on' || w[k] === 'true';
+const alsFeldwerte = (w: FormularWerte): Feldwerte =>
+  Object.fromEntries(Object.keys(w).flatMap((k) => (typeof w[k] === 'string' ? [[k, w[k]]] : [])));
+/** Felder der drei Schritte; ein Fehler in einem anderen öffnet „Alles Weitere“ */
+const IM_SCHRITT =
+  /^(titelDe|kurztextDe|bildId|beschreibungDe|kategorie|organisation|ortDe|zielgruppeDe|datum|beginnZeit|endeZeit|ausnahmen|status|wh.*)$/;
 
 /**
- * Formular „Veranstaltung“ (V02, K-09): Inhalt, Termin mit Wiederholung und Ausfällen, Zuordnung, Anmeldung,
- * Programm/Hinweise/Schlagwörter, Veranstalter/Kontakt, Übersetzungen, Status. Server prüft mit demselben Schema.
+ * Formular „Veranstaltung“ (V02, K-09) in drei Schritten auf einer Seite (ADR 0055): Was, Wann (mit Wiederholung und Ausfällen), Wo.
+ * Anmeldung, Programm, Veranstalter und Adresse liegen darunter in „Alles Weitere“, der Status in der Speicherleiste.
+ * Server prüft mit demselben Schema.
  */
 export function VeranstaltungsFormular({
   aktion,
@@ -135,6 +110,7 @@ export function VeranstaltungsFormular({
   organisationen,
   bilder,
   nurLesen = false,
+  zuletzt,
 }: {
   aktion: Aktion;
   startwerte: FormularWerte;
@@ -143,14 +119,19 @@ export function VeranstaltungsFormular({
   organisationen: { wert: string; label: string }[];
   bilder: BildWahl[];
   nurLesen?: boolean;
+  /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
+  zuletzt?: string;
 }) {
   const t = useTranslations('verwaltung.veranstaltungen');
   const tv = useTranslations('verwaltung');
   const tm = useTranslations('verwaltung.medienwahl');
+  const ts = useTranslations('verwaltung.editor.termin');
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const w: FormularWerte = (zustand.werte as FormularWerte | undefined) ?? startwerte;
   const fehler: Fehler = zustand.feldFehler;
   const f = (feld: string) => (fehler?.[feld] ? t(`fehler.${fehler[feld]}`) : undefined);
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, zustand.gespeichert);
   const meldungRef = useRef<HTMLDivElement>(null);
   const basisId = useId();
   const id = (feld: string) => `${basisId}-${feld}`;
@@ -171,8 +152,9 @@ export function VeranstaltungsFormular({
   const [neueAusnahme, setNeueAusnahme] = useState('');
   const [anmeldung, setAnmeldung] = useState(istAn(startwerte, 'anmeldungAktiv'));
 
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) meldungRef.current?.focus();
   }, [zustand]);
 
   const jetzt = useJetzt();
@@ -209,18 +191,31 @@ export function VeranstaltungsFormular({
       hinweis={opt.hinweis}
       fehler={f(feld)}
       pflicht={opt.pflicht ? pflicht : undefined}
-      kinder={(aria) => (
-        <input
-          {...aria}
-          name={feld}
-          type={opt.typ ?? 'text'}
-          defaultValue={alsText(w, feld)}
-          required={opt.pflicht}
-          maxLength={opt.max}
-          placeholder={opt.platzhalter}
-          className={feld === 'titelDe' ? titelEingabe : eingabe}
-        />
-      )}
+      kinder={(aria) =>
+        feld === 'titelDe' ? (
+          <TitelEingabe
+            {...aria}
+            name={feld}
+            defaultValue={alsText(w, feld)}
+            required={opt.pflicht}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+          />
+        ) : (
+          <input
+            // Die Adresse bildet der Server, wenn das Feld leer bleibt: Nach dem Speichern steht sie da
+            key={feld === 'slug' ? alsText(w, feld) : undefined}
+            {...aria}
+            name={feld}
+            type={opt.typ ?? 'text'}
+            defaultValue={alsText(w, feld)}
+            required={opt.pflicht}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+            className={eingabe}
+          />
+        )
+      }
     />
   );
   const bereich = (feld: string, label: string, opt: { hinweis?: string; zeilen?: number; platzhalter?: string } = {}) => (
@@ -285,9 +280,11 @@ export function VeranstaltungsFormular({
   const mitSprache = (feld: string, s: 'Tr' | 'En') => t('formular.feldSprache', { feld: t(`formular.${feld}`), sprache: sprache(s) });
 
   const fehlerListe = Object.keys(fehler ?? {});
+  const naechster = Array.isArray(vorschau) ? (vorschau[0]?.beginn ?? null) : null;
+  const veroeffentlicht = alsText(w, 'status') === 'veroeffentlicht';
 
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} action={absenden} className="schreibtisch flex flex-col gap-6" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -309,407 +306,415 @@ export function VeranstaltungsFormular({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
         ) : null}
       </div>
       <input type="hidden" name="id" value={alsText(w, 'id')} />
 
-      <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
-        <Abschnitt
-          blatt
-          titel={t('formular.abschnittInhalt')}
-          kinder={
-            <>
-              <div className="md:col-span-2">
-                {text('titelDe', t('formular.titel'), { pflicht: true, platzhalter: t('formular.titelPlatzhalter'), max: 160 })}
-              </div>
-              {bereich('kurztextDe', t('formular.kurztext'), { hinweis: t('formular.kurztextHinweis'), zeilen: 2 })}
-              {nurLesen ? null : (
+      <div className="schreibtisch-platte">
+        <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
+          {nurLesen ? (
+            <p>
+              <Statusstern ton={veroeffentlicht ? 'gut' : 'offen'}>
+                {t(veroeffentlicht ? 'status.veroeffentlicht' : 'status.entwurf')}
+              </Statusstern>
+            </p>
+          ) : null}
+          <Abschnitt
+            blatt
+            schritt={1}
+            titel={ts('was')}
+            kinder={
+              <>
                 <div className="md:col-span-2">
-                  <BildFeld id={id('bildId')} bilder={bilder} startwert={alsText(w, 'bildId')} fehler={f('bildId')} />
+                  {text('titelDe', t('formular.titel'), { pflicht: true, platzhalter: t('formular.titelPlatzhalter'), max: 160 })}
                 </div>
-              )}
-              {bereich('beschreibungDe', t('formular.beschreibung'), {
-                hinweis: t('formular.beschreibungHinweis'),
-                zeilen: 6,
-                platzhalter: t('formular.beschreibungPlatzhalter'),
-              })}
-              <div className="md:col-span-2">{text('slug', t('formular.slug'), { hinweis: t('formular.slugHinweis'), max: 120 })}</div>
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittTermin')}
-          kinder={
-            <>
-              <Rahmen
-                id={id('datum')}
-                label={t('formular.datum')}
-                hinweis={t('formular.datumHinweis')}
-                fehler={f('datum')}
-                pflicht={pflicht}
-                kinder={(aria) => (
-                  <input
-                    {...aria}
-                    name="datum"
-                    type="date"
-                    required
-                    value={datum}
-                    onChange={(e) => setDatum(e.target.value)}
-                    className={eingabe}
-                  />
+                {bereich('kurztextDe', t('formular.kurztext'), { hinweis: t('formular.kurztextHinweis'), zeilen: 2 })}
+                {auswahl('kategorie', t('formular.kategorie'), kategorien)}
+                {text('zielgruppeDe', t('formular.zielgruppe'), { max: 160 })}
+                {nurLesen ? null : (
+                  <div className="md:col-span-2">
+                    <BildFeld id={id('bildId')} bilder={bilder} startwert={alsText(w, 'bildId')} fehler={f('bildId')} />
+                  </div>
                 )}
-              />
-              <div className="flex items-end">
-                {schalter('ganztaegig', t('formular.ganztaegig'), { wert: ganztaegig, setze: setGanztaegig })}
-              </div>
-              {!ganztaegig ? (
-                <>
-                  <Rahmen
-                    id={id('beginnZeit')}
-                    label={t('formular.startzeit')}
-                    hinweis={t('formular.zeitHinweis')}
-                    fehler={f('beginnZeit')}
-                    pflicht={pflicht}
-                    kinder={(aria) => (
-                      <input
-                        {...aria}
-                        name="beginnZeit"
-                        type="time"
-                        required
-                        value={beginnZeit}
-                        onChange={(e) => setBeginnZeit(e.target.value)}
-                        className={eingabe}
-                      />
-                    )}
-                  />
-                  {text('endeZeit', t('formular.endzeit'), { typ: 'time' })}
-                </>
-              ) : null}
-            </>
-          }
-        />
+                {bereich('beschreibungDe', t('formular.beschreibung'), {
+                  hinweis: t('formular.beschreibungHinweis'),
+                  zeilen: 6,
+                  platzhalter: t('formular.beschreibungPlatzhalter'),
+                })}
+              </>
+            }
+          />
 
-        <Abschnitt
-          titel={t('formular.abschnittWiederholung')}
-          kinder={
-            <>
-              {auswahl(
-                'whArt',
-                t('formular.wiederholung'),
-                [
-                  ['einmalig', 'whEinmalig'],
-                  ['taeglich', 'whTaeglich'],
-                  ['woechentlich', 'whWoechentlich'],
-                  ['monatlich_tag', 'whMonatlichTag'],
-                  ['monatlich_wochentag', 'whMonatlichWochentag'],
-                  ['jaehrlich', 'whJaehrlich'],
-                  ['eigene', 'whEigene'],
-                ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
-                { wert: art, setze: setArt },
-              )}
-              {art !== 'einmalig' && art !== 'eigene' ? (
+          <Abschnitt
+            schritt={2}
+            titel={ts('wann')}
+            kinder={
+              <>
                 <Rahmen
-                  id={id('whIntervall')}
-                  label={t('formular.intervall')}
-                  hinweis={t('formular.intervallHinweis')}
-                  fehler={f('whIntervall')}
+                  id={id('datum')}
+                  label={t('formular.datum')}
+                  hinweis={t('formular.datumHinweis')}
+                  fehler={f('datum')}
+                  pflicht={pflicht}
                   kinder={(aria) => (
                     <input
                       {...aria}
-                      name="whIntervall"
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={intervall}
-                      onChange={(e) => setIntervall(e.target.value)}
+                      name="datum"
+                      type="date"
+                      required
+                      value={datum}
+                      onChange={(e) => setDatum(e.target.value)}
                       className={eingabe}
                     />
                   )}
                 />
-              ) : null}
-              {art === 'woechentlich' ? (
-                <fieldset className="md:col-span-2">
-                  <legend className="mb-1.5 font-bold">{t('formular.wochentage')}</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {WOCHENTAGE.map((tag) => (
-                      <label
-                        key={tag}
-                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-rand px-3 has-checked:border-gruen-700 has-checked:bg-gruen-50"
-                      >
+                <div className="flex items-end">
+                  {schalter('ganztaegig', t('formular.ganztaegig'), { wert: ganztaegig, setze: setGanztaegig })}
+                </div>
+                {!ganztaegig ? (
+                  <>
+                    <Rahmen
+                      id={id('beginnZeit')}
+                      label={t('formular.startzeit')}
+                      hinweis={t('formular.zeitHinweis')}
+                      fehler={f('beginnZeit')}
+                      pflicht={pflicht}
+                      kinder={(aria) => (
                         <input
-                          type="checkbox"
-                          name="whTage"
-                          value={tag}
-                          checked={tage.includes(tag)}
-                          onChange={(e) => setTage((alt) => (e.target.checked ? [...alt, tag] : alt.filter((x) => x !== tag)))}
-                          className="size-5 accent-gruen-700"
+                          {...aria}
+                          name="beginnZeit"
+                          type="time"
+                          required
+                          value={beginnZeit}
+                          onChange={(e) => setBeginnZeit(e.target.value)}
+                          className={eingabe}
                         />
-                        {t(`wochentag.${tag}`)}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              ) : null}
-              {art === 'monatlich_wochentag'
-                ? auswahl(
-                    'whPosition',
-                    t('formular.position'),
-                    [
-                      ['1', 'pos1'],
-                      ['2', 'pos2'],
-                      ['3', 'pos3'],
-                      ['4', 'pos4'],
-                      ['-1', 'posLetzter'],
-                    ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
-                    { wert: position, setze: setPosition },
-                  )
-                : null}
-              {art === 'eigene' ? (
-                <div className="md:col-span-2">
+                      )}
+                    />
+                    {text('endeZeit', t('formular.endzeit'), { typ: 'time' })}
+                  </>
+                ) : null}
+                {auswahl(
+                  'whArt',
+                  t('formular.wiederholung'),
+                  [
+                    ['einmalig', 'whEinmalig'],
+                    ['taeglich', 'whTaeglich'],
+                    ['woechentlich', 'whWoechentlich'],
+                    ['monatlich_tag', 'whMonatlichTag'],
+                    ['monatlich_wochentag', 'whMonatlichWochentag'],
+                    ['jaehrlich', 'whJaehrlich'],
+                    ['eigene', 'whEigene'],
+                  ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
+                  { wert: art, setze: setArt },
+                )}
+                {art !== 'einmalig' && art !== 'eigene' ? (
                   <Rahmen
-                    id={id('whRoh')}
-                    label={t('formular.roh')}
-                    hinweis={t('formular.rohHinweis')}
-                    fehler={f('whRoh')}
+                    id={id('whIntervall')}
+                    label={t('formular.intervall')}
+                    hinweis={t('formular.intervallHinweis')}
+                    fehler={f('whIntervall')}
                     kinder={(aria) => (
                       <input
                         {...aria}
-                        name="whRoh"
-                        value={roh}
-                        onChange={(e) => setRoh(e.target.value)}
-                        className={cn(eingabe, 'font-mono')}
+                        name="whIntervall"
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={intervall}
+                        onChange={(e) => setIntervall(e.target.value)}
+                        className={eingabe}
                       />
                     )}
                   />
-                </div>
-              ) : null}
-              {art !== 'einmalig' && art !== 'eigene' ? (
-                <>
-                  {auswahl(
-                    'whEnde',
-                    t('formular.ende'),
-                    [
-                      ['nie', 'endeNie'],
-                      ['datum', 'endeDatum'],
-                      ['anzahl', 'endeAnzahl'],
-                    ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
-                    { wert: ende, setze: setEnde },
-                  )}
-                  {ende === 'datum' ? (
+                ) : null}
+                {art === 'woechentlich' ? (
+                  <fieldset className="md:col-span-2">
+                    <legend className="mb-1.5 font-bold">{t('formular.wochentage')}</legend>
+                    <Wochentage tage={tage} setze={setTage} />
+                  </fieldset>
+                ) : null}
+                {art === 'monatlich_wochentag'
+                  ? auswahl(
+                      'whPosition',
+                      t('formular.position'),
+                      [
+                        ['1', 'pos1'],
+                        ['2', 'pos2'],
+                        ['3', 'pos3'],
+                        ['4', 'pos4'],
+                        ['-1', 'posLetzter'],
+                      ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
+                      { wert: position, setze: setPosition },
+                    )
+                  : null}
+                {art === 'eigene' ? (
+                  <div className="md:col-span-2">
                     <Rahmen
-                      id={id('whEndeDatum')}
-                      label={t('formular.endeDatumFeld')}
-                      fehler={f('whEndeDatum')}
+                      id={id('whRoh')}
+                      label={t('formular.roh')}
+                      hinweis={t('formular.rohHinweis')}
+                      fehler={f('whRoh')}
                       kinder={(aria) => (
                         <input
                           {...aria}
-                          name="whEndeDatum"
+                          name="whRoh"
+                          value={roh}
+                          onChange={(e) => setRoh(e.target.value)}
+                          className={cn(eingabe, 'font-mono')}
+                        />
+                      )}
+                    />
+                  </div>
+                ) : null}
+                {art !== 'einmalig' && art !== 'eigene' ? (
+                  <>
+                    {auswahl(
+                      'whEnde',
+                      t('formular.ende'),
+                      [
+                        ['nie', 'endeNie'],
+                        ['datum', 'endeDatum'],
+                        ['anzahl', 'endeAnzahl'],
+                      ].map(([wert, k]) => ({ wert, label: t(`formular.${k}`) })),
+                      { wert: ende, setze: setEnde },
+                    )}
+                    {ende === 'datum' ? (
+                      <Rahmen
+                        id={id('whEndeDatum')}
+                        label={t('formular.endeDatumFeld')}
+                        fehler={f('whEndeDatum')}
+                        kinder={(aria) => (
+                          <input
+                            {...aria}
+                            name="whEndeDatum"
+                            type="date"
+                            value={endeDatum}
+                            onChange={(e) => setEndeDatum(e.target.value)}
+                            className={eingabe}
+                          />
+                        )}
+                      />
+                    ) : null}
+                    {ende === 'anzahl' ? (
+                      <Rahmen
+                        id={id('whAnzahl')}
+                        label={t('formular.anzahl')}
+                        fehler={f('whAnzahl')}
+                        kinder={(aria) => (
+                          <input
+                            {...aria}
+                            name="whAnzahl"
+                            type="number"
+                            min={1}
+                            max={500}
+                            value={anzahl}
+                            onChange={(e) => setAnzahl(e.target.value)}
+                            className={eingabe}
+                          />
+                        )}
+                      />
+                    ) : null}
+                  </>
+                ) : null}
+                {art !== 'einmalig' ? (
+                  <fieldset className="flex flex-col gap-2 md:col-span-2" aria-describedby={`${id('ausnahmen')}-hinweis`}>
+                    <legend className="font-bold">{t('formular.ausnahmen')}</legend>
+                    <p id={`${id('ausnahmen')}-hinweis`} className="text-16 text-tinte-2">
+                      {t('formular.ausnahmenHinweis')}
+                    </p>
+                    {ausnahmen.length ? (
+                      <ul className="flex flex-wrap gap-2">
+                        {ausnahmen.map((d) => (
+                          <li key={d} className="inline-flex items-center gap-1 rounded-pill border border-rand bg-sand pl-3">
+                            <input type="hidden" name="ausnahmen" value={d} />
+                            <span>{datumLang(zeitpunkt(d, '12:00'), 'de')}</span>
+                            <button
+                              type="button"
+                              onClick={() => setAusnahmen((alt) => alt.filter((x) => x !== d))}
+                              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill hover:bg-gruen-50"
+                            >
+                              <X aria-hidden className="size-4" />
+                              <span className="sr-only">
+                                {t('formular.ausnahmeEntfernen', { datum: datumLang(zeitpunkt(d, '12:00'), 'de') })}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-16 text-tinte-2">{t('formular.keineAusnahmen')}</p>
+                    )}
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div className="flex flex-col gap-1.5">
+                        <label htmlFor={id('ausnahmeNeu')} className="text-16">
+                          {t('formular.ausnahmeNeu')}
+                        </label>
+                        <input
+                          id={id('ausnahmeNeu')}
                           type="date"
-                          value={endeDatum}
-                          onChange={(e) => setEndeDatum(e.target.value)}
-                          className={eingabe}
+                          value={neueAusnahme}
+                          onChange={(e) => setNeueAusnahme(e.target.value)}
+                          className={cn(eingabe, 'w-auto')}
                         />
-                      )}
-                    />
-                  ) : null}
-                  {ende === 'anzahl' ? (
-                    <Rahmen
-                      id={id('whAnzahl')}
-                      label={t('formular.anzahl')}
-                      fehler={f('whAnzahl')}
-                      kinder={(aria) => (
-                        <input
-                          {...aria}
-                          name="whAnzahl"
-                          type="number"
-                          min={1}
-                          max={500}
-                          value={anzahl}
-                          onChange={(e) => setAnzahl(e.target.value)}
-                          className={eingabe}
-                        />
-                      )}
-                    />
-                  ) : null}
-                </>
-              ) : null}
-              {art !== 'einmalig' ? (
-                <fieldset className="flex flex-col gap-2 md:col-span-2" aria-describedby={`${id('ausnahmen')}-hinweis`}>
-                  <legend className="font-bold">{t('formular.ausnahmen')}</legend>
-                  <p id={`${id('ausnahmen')}-hinweis`} className="text-16 text-tinte-2">
-                    {t('formular.ausnahmenHinweis')}
-                  </p>
-                  {ausnahmen.length ? (
-                    <ul className="flex flex-wrap gap-2">
-                      {ausnahmen.map((d) => (
-                        <li key={d} className="inline-flex items-center gap-1 rounded-pill border border-rand bg-sand pl-3">
-                          <input type="hidden" name="ausnahmen" value={d} />
-                          <span>{datumLang(zeitpunkt(d, '12:00'), 'de')}</span>
-                          <button
-                            type="button"
-                            onClick={() => setAusnahmen((alt) => alt.filter((x) => x !== d))}
-                            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill hover:bg-gruen-50"
-                          >
-                            <X aria-hidden className="size-4" />
-                            <span className="sr-only">
-                              {t('formular.ausnahmeEntfernen', { datum: datumLang(zeitpunkt(d, '12:00'), 'de') })}
-                            </span>
-                          </button>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          if (/^\d{4}-\d{2}-\d{2}$/.test(neueAusnahme) && !ausnahmen.includes(neueAusnahme))
+                            setAusnahmen((alt) => [...alt, neueAusnahme].sort());
+                          setNeueAusnahme('');
+                        }}
+                      >
+                        <Plus aria-hidden />
+                        {t('formular.ausnahmeHinzufuegen')}
+                      </Button>
+                    </div>
+                    {f('ausnahmen') ? <p className="text-16 font-bold text-fehler">{f('ausnahmen')}</p> : null}
+                  </fieldset>
+                ) : null}
+                <section aria-live="polite" className="rounded-md bg-sand p-4 md:col-span-2">
+                  <h3 className="font-text text-18 font-bold tracking-normal">{t('formular.vorschau')}</h3>
+                  {vorschau === 'ungueltig' ? (
+                    <p className="text-fehler">{t('fehler.regel')}</p>
+                  ) : vorschau && vorschau.length ? (
+                    <ul className="mt-1 list-disc pl-5">
+                      {vorschau.map((v) => (
+                        <li key={v.beginn.toISOString()}>
+                          {datumLang(v.beginn, 'de')}
+                          {ganztaegig ? '' : `, ${zeitspanne(v.beginn, null, 'de')}`}
                         </li>
                       ))}
                     </ul>
-                  ) : (
-                    <p className="text-16 text-tinte-2">{t('formular.keineAusnahmen')}</p>
-                  )}
-                  <div className="flex flex-wrap items-end gap-2">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={id('ausnahmeNeu')} className="text-16">
-                        {t('formular.ausnahmeNeu')}
-                      </label>
-                      <input
-                        id={id('ausnahmeNeu')}
-                        type="date"
-                        value={neueAusnahme}
-                        onChange={(e) => setNeueAusnahme(e.target.value)}
-                        className={cn(eingabe, 'w-auto')}
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        if (/^\d{4}-\d{2}-\d{2}$/.test(neueAusnahme) && !ausnahmen.includes(neueAusnahme))
-                          setAusnahmen((alt) => [...alt, neueAusnahme].sort());
-                        setNeueAusnahme('');
-                      }}
-                    >
-                      <Plus aria-hidden />
-                      {t('formular.ausnahmeHinzufuegen')}
-                    </Button>
+                  ) : vorschau ? (
+                    <p className="text-tinte-2">{t('formular.vorschauLeer')}</p>
+                  ) : null}
+                </section>
+              </>
+            }
+          />
+
+          <Abschnitt
+            schritt={3}
+            titel={ts('wo')}
+            kinder={
+              <>
+                {text('ortDe', t('formular.ort'), { platzhalter: t('formular.ortPlatzhalter'), max: 160 })}
+                {auswahl('organisation', t('formular.organisation'), organisationen, {
+                  hinweis: organisationen.length < 5 ? t('formular.organisationHinweis') : undefined,
+                })}
+              </>
+            }
+          />
+
+          <Klappe
+            titel={ts('weiteres')}
+            stand={anmeldung ? ts('mitAnmeldung') : ts('ohneAnmeldung')}
+            kopfKlasse="min-h-18 font-display text-24"
+            className="klappblock"
+            open={fehlerListe.some((k) => !IM_SCHRITT.test(k) && !/(Tr|En)$/.test(k))}
+          >
+            <Abschnitt
+              titel={t('formular.abschnittAnmeldung')}
+              kinder={
+                <>
+                  <div className="md:col-span-2">
+                    {schalter('anmeldungAktiv', t('formular.anmeldungAktiv'), { wert: anmeldung, setze: setAnmeldung })}
                   </div>
-                  {f('ausnahmen') ? <p className="text-16 font-bold text-fehler">{f('ausnahmen')}</p> : null}
+                  {anmeldung ? text('plaetze', t('formular.plaetze'), { typ: 'number', hinweis: t('formular.plaetzeHinweis') }) : null}
+                  {auswahl('kosten', t('formular.kosten'), [
+                    { wert: 'kostenlos', label: t('formular.kostenKostenlos') },
+                    { wert: 'kostenpflichtig', label: t('formular.kostenKostenpflichtig') },
+                  ])}
+                  <div className="md:col-span-2">{schalter('empfohlen', t('formular.empfohlen'))}</div>
+                </>
+              }
+            />
+            <Abschnitt
+              titel={t('formular.abschnittDetails')}
+              kinder={
+                <>
+                  {bereich('programmDe', t('formular.programm'), { hinweis: t('formular.programmHinweis'), zeilen: 5 })}
+                  {bereich('hinweiseDe', t('formular.hinweise'), { hinweis: t('formular.hinweiseHinweis'), zeilen: 3 })}
+                  <div className="md:col-span-2">
+                    {text('schlagwoerterDe', t('formular.schlagwoerter'), { hinweis: t('formular.schlagwoerterHinweis'), max: 400 })}
+                  </div>
+                </>
+              }
+            />
+            <Abschnitt
+              titel={t('formular.abschnittVeranstalter')}
+              kinder={
+                <>
+                  <div className="md:col-span-2">
+                    <Meldung art="info">{t('formular.kontaktHinweis')}</Meldung>
+                  </div>
+                  {text('veranstalterName', t('formular.veranstalterName'), { max: 120 })}
+                  {text('veranstalterFunktionDe', t('formular.veranstalterFunktion'), { max: 120 })}
+                  {text('kontaktName', t('formular.kontaktName'), { max: 120 })}
+                  {text('kontaktTelefon', t('formular.kontaktTelefon'), { typ: 'tel', max: 60 })}
+                  {text('kontaktEmail', t('formular.kontaktEmail'), { typ: 'email', max: 254 })}
+                </>
+              }
+            />
+            <Abschnitt
+              titel={ts('adresse')}
+              kinder={
+                <div className="md:col-span-2">{text('slug', t('formular.slug'), { hinweis: t('formular.slugHinweis'), max: 120 })}</div>
+              }
+            />
+          </Klappe>
+
+          <Klappe
+            titel={t('formular.abschnittUebersetzungen')}
+            kopfKlasse="min-h-18 font-display text-24"
+            className="klappblock"
+            open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}
+          >
+            <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
+            <div className="mt-4 grid gap-6 lg:grid-cols-2">
+              {SPRACHEN.map((s) => (
+                <fieldset key={s} className="flex flex-col gap-4">
+                  <legend className="mb-2 font-bold">{sprache(s)}</legend>
+                  {text(`titel${s}`, mitSprache('titel', s), { max: 160 })}
+                  {bereich(`kurztext${s}`, mitSprache('kurztext', s), { zeilen: 2 })}
+                  {bereich(`beschreibung${s}`, mitSprache('beschreibung', s), { zeilen: 5 })}
+                  {text(`zielgruppe${s}`, mitSprache('zielgruppe', s), { max: 160 })}
+                  {text(`ort${s}`, mitSprache('ort', s), { max: 160 })}
+                  {bereich(`programm${s}`, mitSprache('programm', s), { hinweis: t('formular.uebersetzungZeilenHinweis'), zeilen: 4 })}
+                  {bereich(`hinweise${s}`, mitSprache('hinweise', s), { hinweis: t('formular.uebersetzungZeilenHinweis'), zeilen: 3 })}
+                  {text(`schlagwoerter${s}`, mitSprache('schlagwoerter', s), {
+                    hinweis: t('formular.uebersetzungZeilenHinweis'),
+                    max: 400,
+                  })}
+                  {text(`veranstalterFunktion${s}`, mitSprache('veranstalterFunktion', s), { max: 120 })}
                 </fieldset>
-              ) : null}
-              <section aria-live="polite" className="rounded-md bg-sand p-4 md:col-span-2">
-                <h3 className="font-text text-18 font-bold tracking-normal">{t('formular.vorschau')}</h3>
-                {vorschau === 'ungueltig' ? (
-                  <p className="text-fehler">{t('fehler.regel')}</p>
-                ) : vorschau && vorschau.length ? (
-                  <ul className="mt-1 list-disc pl-5">
-                    {vorschau.map((v) => (
-                      <li key={v.beginn.toISOString()}>
-                        {datumLang(v.beginn, 'de')}
-                        {ganztaegig ? '' : `, ${zeitspanne(v.beginn, null, 'de')}`}
-                      </li>
-                    ))}
-                  </ul>
-                ) : vorschau ? (
-                  <p className="text-tinte-2">{t('formular.vorschauLeer')}</p>
-                ) : null}
-              </section>
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittZuordnung')}
-          kinder={
-            <>
-              {auswahl('kategorie', t('formular.kategorie'), kategorien)}
-              {auswahl('organisation', t('formular.organisation'), organisationen, {
-                hinweis: organisationen.length < 5 ? t('formular.organisationHinweis') : undefined,
-              })}
-              {text('zielgruppeDe', t('formular.zielgruppe'), { max: 160 })}
-              {text('ortDe', t('formular.ort'), { platzhalter: t('formular.ortPlatzhalter'), max: 160 })}
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittAnmeldung')}
-          kinder={
-            <>
-              <div className="md:col-span-2">
-                {schalter('anmeldungAktiv', t('formular.anmeldungAktiv'), { wert: anmeldung, setze: setAnmeldung })}
-              </div>
-              {anmeldung ? text('plaetze', t('formular.plaetze'), { typ: 'number', hinweis: t('formular.plaetzeHinweis') }) : null}
-              {auswahl('kosten', t('formular.kosten'), [
-                { wert: 'kostenlos', label: t('formular.kostenKostenlos') },
-                { wert: 'kostenpflichtig', label: t('formular.kostenKostenpflichtig') },
-              ])}
-              <div className="md:col-span-2">{schalter('empfohlen', t('formular.empfohlen'))}</div>
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittDetails')}
-          kinder={
-            <>
-              {bereich('programmDe', t('formular.programm'), { hinweis: t('formular.programmHinweis'), zeilen: 5 })}
-              {bereich('hinweiseDe', t('formular.hinweise'), { hinweis: t('formular.hinweiseHinweis'), zeilen: 3 })}
-              <div className="md:col-span-2">
-                {text('schlagwoerterDe', t('formular.schlagwoerter'), { hinweis: t('formular.schlagwoerterHinweis'), max: 400 })}
-              </div>
-            </>
-          }
-        />
-
-        <Abschnitt
-          titel={t('formular.abschnittVeranstalter')}
-          kinder={
-            <>
-              <div className="md:col-span-2">
-                <Meldung art="info">{t('formular.kontaktHinweis')}</Meldung>
-              </div>
-              {text('veranstalterName', t('formular.veranstalterName'), { max: 120 })}
-              {text('veranstalterFunktionDe', t('formular.veranstalterFunktion'), { max: 120 })}
-              {text('kontaktName', t('formular.kontaktName'), { max: 120 })}
-              {text('kontaktTelefon', t('formular.kontaktTelefon'), { typ: 'tel', max: 60 })}
-              {text('kontaktEmail', t('formular.kontaktEmail'), { typ: 'email', max: 254 })}
-            </>
-          }
-        />
-
-        <details className="klapp klapp-gross" open={fehlerListe.some((k) => /(Tr|En)$/.test(k))}>
-          <summary className="font-display text-24 font-semibold">{t('formular.abschnittUebersetzungen')}</summary>
-          <p className="mt-2 text-16 text-tinte-2">{t('formular.uebersetzungenHinweis')}</p>
-          <div className="mt-4 grid gap-6 lg:grid-cols-2">
-            {SPRACHEN.map((s) => (
-              <fieldset key={s} className="flex flex-col gap-4">
-                <legend className="mb-2 font-bold">{sprache(s)}</legend>
-                {text(`titel${s}`, mitSprache('titel', s), { max: 160 })}
-                {bereich(`kurztext${s}`, mitSprache('kurztext', s), { zeilen: 2 })}
-                {bereich(`beschreibung${s}`, mitSprache('beschreibung', s), { zeilen: 5 })}
-                {text(`zielgruppe${s}`, mitSprache('zielgruppe', s), { max: 160 })}
-                {text(`ort${s}`, mitSprache('ort', s), { max: 160 })}
-                {bereich(`programm${s}`, mitSprache('programm', s), { hinweis: t('formular.uebersetzungZeilenHinweis'), zeilen: 4 })}
-                {bereich(`hinweise${s}`, mitSprache('hinweise', s), { hinweis: t('formular.uebersetzungZeilenHinweis'), zeilen: 3 })}
-                {text(`schlagwoerter${s}`, mitSprache('schlagwoerter', s), { hinweis: t('formular.uebersetzungZeilenHinweis'), max: 400 })}
-                {text(`veranstalterFunktion${s}`, mitSprache('veranstalterFunktion', s), { max: 120 })}
-              </fieldset>
-            ))}
-          </div>
-        </details>
-
-        <Abschnitt
-          titel={t('formular.abschnittVeroeffentlichung')}
-          kinder={auswahl('status', t('formular.status'), [
-            { wert: 'entwurf', label: t('status.entwurf') },
-            { wert: 'veroeffentlicht', label: t('status.veroeffentlicht') },
-          ])}
-        />
-      </fieldset>
+              ))}
+            </div>
+          </Klappe>
+        </fieldset>
+        {nurLesen ? null : (
+          <Vorschaublatt id={id('vorschau')}>
+            <TerminVorschau
+              formstand={formstand}
+              anfang={alsFeldwerte(w)}
+              naechster={naechster}
+              ganztaegig={ganztaegig ? t('formular.ganztaegig') : null}
+              organisationen={organisationen}
+              bilder={bilder}
+            />
+          </Vorschaublatt>
+        )}
+      </div>
 
       {!nurLesen ? (
-        <SpeicherBalken>
-          <Button type="submit" disabled={laeuft}>
-            <Save aria-hidden />
-            {laeuft ? t('formular.speichert') : modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}
-          </Button>
+        <SpeicherBalken
+          stand={{ formstand, neu: modus === 'neu', laeuft, gespeichert: zustand.gespeichert, zuletzt, ansage: t('gespeichert') }}
+          schalter={<StatusSchalter id={id('status')} wert={alsText(w, 'status')} fehler={f('status')} />}
+          vorschau={id('vorschau')}
+        >
+          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       ) : null}
     </form>

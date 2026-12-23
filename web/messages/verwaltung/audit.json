@@ -14,6 +14,21 @@
       "absenden": "Filtern",
       "zuruecksetzen": "Filter zurücksetzen"
     },
+    "schnell": {
+      "zeit": "Zeitraum",
+      "heute": "Heute",
+      "woche": "Woche",
+      "personendaten": "Personendaten angesehen",
+      "personendatenKurz": "Personendaten",
+      "schliessen": "Schließen",
+      "konten": "Konten",
+      "eingaenge": "Eingänge",
+      "lernende": "Lernende",
+      "tabelle": "Schülertabelle",
+      "bankdaten": "Bankdaten",
+      "weitere": "Weitere Filter",
+      "aktiv": "{anzahl, plural, one {# aktiv} other {# aktiv}}"
+    },
     "fehler": {
       "zusammenfassung": "Bitte prüfen Sie die markierten Felder.",
       "datum": "Bitte geben Sie ein gültiges Datum ein.",
@@ -27,6 +42,7 @@
     "leer": "Noch keine Einträge vorhanden.",
     "leerMitFilter": "Keine Einträge zu diesen Filtern gefunden.",
     "tabelle": "Protokoll der Verwaltung, neueste Einträge zuerst",
+    "mal": "{anzahl}-mal",
     "spalte": {
       "zeitpunkt": "Zeitpunkt",
       "benutzer": "Benutzer",

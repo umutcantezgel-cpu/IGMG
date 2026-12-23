@@ -164,7 +164,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
         {/* Der Himmel der laufenden Gebetszeit als schmale Leiste: dieselbe Wand wie auf der Website, darunter ruhiger Grund */}
         <header className="relative isolate border-b-2 border-licht-linie bg-licht-1 text-licht-text print:hidden">
           <Himmel id="verwaltung" reihen={[1, 2]} auslauf="verwaltungskopf-auslauf" className="-z-10" />
-          <div className="mx-auto flex h-18 max-w-400 flex-nowrap items-center justify-between gap-3 px-4 md:h-20 md:px-6 menu:px-8">
+          <div className="verwaltungsdeckel mx-auto flex h-18 max-w-400 flex-nowrap items-center justify-between gap-3 px-4 md:h-20 md:px-6 menu:px-8">
             <NextLink
               href="/verwaltung"
               className="flex items-center gap-3 text-licht-text no-underline outline-licht-text hover:text-licht-text md:gap-4"
@@ -213,7 +213,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
             </div>
           </div>
         </header>
-        <div className="mx-auto flex max-w-400 flex-col gap-4 px-4 pt-4 pb-16 md:gap-8 md:px-6 md:pt-6 verwaltung:flex-row verwaltung:gap-6 menu:gap-10 menu:px-8 2xl:gap-12">
+        <div className="verwaltungsdeckel mx-auto flex max-w-400 flex-col gap-4 px-4 pt-4 pb-16 md:gap-8 md:px-6 md:pt-6 verwaltung:flex-row verwaltung:gap-6 menu:gap-10 menu:px-8 2xl:gap-12">
           <Familienleiste oben={oben} faecher={faecher} texte={{ navName: t('shell.navName') }} />
           <Seitenleiste
             oben={oben}

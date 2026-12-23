@@ -65,7 +65,7 @@ export function HifzEintragen({
   }
 
   return (
-    <form action={senden} className="flex flex-col gap-5">
+    <form action={senden} data-leert className="flex flex-col gap-5">
       <div className="grid gap-4 md:grid-cols-2">
         <label className="flex flex-col gap-1.5">
           <span className="font-bold">{texte.lernende}</span>

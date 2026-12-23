@@ -1,12 +1,11 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Children, isValidElement, useActionState, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Button } from '@/components/ui/button';
+import { useFormstand } from '@/components/verwaltung/formularstand/useFormstand';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
 import { fokussiereSichtbar } from '@/components/verwaltung/speicherleiste';
 import type { SpeicherZustand } from '@/server/actions/seiteninhalte';
 import type { VerwaltungBereich } from './bereiche';
@@ -80,9 +79,12 @@ export function FormularRahmen({
 }) {
   const t = useTranslations('verwaltung.seiteninhalte');
   const [ergebnis, absenden, laeuft] = useActionState(aktion, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, ergebnis.gespeichert);
   const zusammenfassung = useRef<HTMLDivElement>(null);
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man am offenen Eintrag (der Stand steht in der Leiste)
   useEffect(() => {
-    if (ergebnis.fehler || ergebnis.gespeichert) zusammenfassung.current?.focus();
+    if (ergebnis.fehler) zusammenfassung.current?.focus();
   }, [ergebnis]);
 
   const [sprache, setSprache] = useState<Sprache>('de');
@@ -95,12 +97,6 @@ export function FormularRahmen({
     const bemaengelt = fehlerListe.map(([pfad]) => spracheAus(pfad)).find(Boolean);
     if (bemaengelt) setSprache(bemaengelt);
   }
-  // Ungespeicherte Änderungen: Vergleich mit dem Stand beim Öffnen oder beim letzten erfolgreichen Speichern
-  const inhalt = JSON.stringify(wert);
-  const [anfang] = useState(inhalt);
-  const [gesendet, setGesendet] = useState(inhalt);
-  const geaendert = inhalt !== (ergebnis.gespeichert ? gesendet : anfang);
-
   const springe = (pfad: string) => {
     flushSync(() => {
       const ziel = spracheAus(pfad);
@@ -125,9 +121,9 @@ export function FormularRahmen({
       <FehlerKontext value={feldFehler}>
         <SprungKontext value={sprung}>
           <SprachKontext value={{ sprache, setze: setSprache }}>
-            <form action={absenden} onSubmit={() => setGesendet(inhalt)} className="flex flex-col gap-6" noValidate>
+            <form ref={formRef} action={absenden} className="flex flex-col gap-6" noValidate>
               <input type="hidden" name="bereich" value={bereich} />
-              <input type="hidden" name="inhalt" value={inhalt} />
+              <input type="hidden" name="inhalt" value={JSON.stringify(wert)} />
               <div ref={zusammenfassung} tabIndex={-1} className="outline-none empty:hidden">
                 {ergebnis.fehler ? (
                   <Meldung art="fehler">
@@ -151,8 +147,6 @@ export function FormularRahmen({
                       </ul>
                     ) : null}
                   </Meldung>
-                ) : ergebnis.gespeichert ? (
-                  <Meldung art="erfolg">{t('gespeichert')}</Meldung>
                 ) : null}
               </div>
               {hinweis}
@@ -161,12 +155,8 @@ export function FormularRahmen({
               {abschnitte.length > 1 ? <Sprungreihe abschnitte={abschnitte} /> : null}
               <div className="flex min-w-0 flex-col">{children}</div>
               {nurLesen ? null : (
-                <SpeicherBalken>
-                  <Button type="submit" size="lg" disabled={laeuft}>
-                    <Save aria-hidden />
-                    {laeuft ? t('speichert') : t('speichern')}
-                  </Button>
-                  {geaendert ? <p className="tritt-auf text-16 text-tinte-2">{t('ungespeichert')}</p> : null}
+                <SpeicherBalken stand={{ formstand, laeuft, gespeichert: ergebnis.gespeichert, ansage: t('gespeichert') }}>
+                  <Speicherknopf laeuft={laeuft}>{t('speichern')}</Speicherknopf>
                 </SpeicherBalken>
               )}
             </form>

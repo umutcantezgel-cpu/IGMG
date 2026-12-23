@@ -74,6 +74,7 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
         organisationen={organisationen}
         bilder={bilder}
         nurLesen={nurLesen}
+        zuletzt={z.aktualisiertAm.toISOString()}
       />
     </>
   );

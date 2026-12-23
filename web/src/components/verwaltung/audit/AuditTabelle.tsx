@@ -1,9 +1,16 @@
 import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import type { AktionsArt } from './anzeige';
+import { Protokolltage } from './Protokolltage';
+
 /** Eine Zeile der Tabelle mit fertig formatierten Texten. */
 export type AnzeigeZeile = {
   id: number;
   zeitpunkt: string;
   iso: string;
+  /** Kalendertag und Uhrzeit (Berlin) für die Fassung am Telefon */
+  tag: string;
+  uhr: string;
+  art: AktionsArt;
   benutzer: { haupt: string; zweit: string | null };
   aktion: string;
   ziel: { typ: string; kurz: string | null } | null;
@@ -13,17 +20,19 @@ export type AnzeigeZeile = {
 export type TabellenTexte = {
   beschriftung: string;
   keinWert: string;
+  /** „7-mal“ für ein Bündel gleicher Vorgänge */
+  mal: (anzahl: number) => string;
   spalten: { zeitpunkt: string; benutzer: string; aktion: string; ziel: string; details: string };
 };
 
 /**
  * Protokolltabelle nach Muster 7: Zeitpunkt als Zeilenkopf (th scope=row), Scroll-Container mit `relative`.
- * Nur lesen: keine Schaltflächen je Zeile.
+ * Unter 1240 px stattdessen nach Tagen (`Protokolltage`). Nur lesen: keine Schaltflächen je Zeile.
  */
 export function AuditTabelle({ zeilen, texte }: { zeilen: AnzeigeZeile[]; texte: TabellenTexte }) {
   const s = texte.spalten;
   return (
-    <TabellenRahmen beschriftung={texte.beschriftung}>
+    <TabellenRahmen beschriftung={texte.beschriftung} mobil={<Protokolltage zeilen={zeilen} texte={texte} />}>
       <table className="w-full min-w-3xl border-collapse text-left">
         <caption className="sr-only">{texte.beschriftung}</caption>
         <thead className="tabellenkopf">

@@ -1,15 +1,17 @@
 'use client';
 
 import type { JSONContent } from '@tiptap/core';
-import { Save, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useActionState, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
+import { useFormstand } from '@/components/verwaltung/formularstand/useFormstand';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { RichTextEditor } from '@/components/verwaltung/RichTextEditor';
-import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
 import { THEMEN } from '@/lib/validierung/formulare/newsletter';
 import type { AusgabeZustand } from '@/server/actions/newsletter';
 
@@ -51,9 +53,12 @@ export function AusgabeFormular({
   const f = (feld: string) => (zustand.feldFehler?.[feld] ? t(`fehler.${zustand.feldFehler[feld]}`) : undefined);
   const basis = useId();
   const id = (feld: string) => `${basis}-${feld}`;
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, zustand.gespeichert);
   const meldung = useRef<HTMLDivElement>(null);
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldung.current?.focus();
+    if (zustand.fehler) meldung.current?.focus();
   }, [zustand]);
   const fehlerListe = Object.keys(zustand.feldFehler ?? {});
   const name = (k: string) => {
@@ -69,15 +74,10 @@ export function AusgabeFormular({
       label={name(feld)}
       fehler={f(feld)}
       pflicht={pflicht ? tv('pflichtfeld') : undefined}
-      kinder={(aria) => (
-        <input
-          {...aria}
-          name={feld}
-          defaultValue={typeof w[feld] === 'string' ? (w[feld] as string) : ''}
-          maxLength={150}
-          className={feld === 'betreffDe' ? titelEingabe : eingabe}
-        />
-      )}
+      kinder={(aria) => {
+        const rest = { ...aria, name: feld, defaultValue: typeof w[feld] === 'string' ? w[feld] : '', maxLength: 150 };
+        return feld === 'betreffDe' ? <TitelEingabe {...rest} /> : <input {...rest} className={eingabe} />;
+      }}
     />
   );
   const editor = (feld: 'inhaltDe' | 'inhaltTr' | 'inhaltEn', hinweis?: string) => (
@@ -93,7 +93,7 @@ export function AusgabeFormular({
   );
 
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} action={absenden} className="flex flex-col gap-6" noValidate>
       <div ref={meldung} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -110,8 +110,6 @@ export function AusgabeFormular({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
         ) : null}
       </div>
       {typeof startwerte.id === 'string' ? <input type="hidden" name="id" value={startwerte.id} /> : null}
@@ -168,11 +166,8 @@ export function AusgabeFormular({
           ))}
         </div>
       </Klappe>
-      <SpeicherBalken>
-        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
-          <Save aria-hidden />
-          {modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}
-        </Button>
+      <SpeicherBalken stand={{ formstand, neu: modus === 'neu', laeuft, gespeichert: zustand.gespeichert, ansage: t('gespeichert') }}>
+        <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}</Speicherknopf>
       </SpeicherBalken>
     </form>
   );

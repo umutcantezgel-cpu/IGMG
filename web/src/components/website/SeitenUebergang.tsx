@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { behalteAuswahl } from '@/lib/formulare/auswahl';
 import { beobachteGlanz } from '@/lib/gestaltung/glanz';
 import { morphKlasse } from './morph';
 
@@ -188,6 +189,7 @@ export function SeitenUebergang() {
 
   useEffect(beobachteZurueck, []);
   useEffect(beobachteGlanz, []);
+  useEffect(behalteAuswahl, []);
   useEffect(() => {
     function klick(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

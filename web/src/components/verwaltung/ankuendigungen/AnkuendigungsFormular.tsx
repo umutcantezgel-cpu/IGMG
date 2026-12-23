@@ -1,12 +1,14 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
+import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { StatusSchalter } from '@/components/verwaltung/formularstand/StatusSchalter';
+import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
+import { useFormstand } from '@/components/verwaltung/formularstand/useFormstand';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { SpeicherBalken } from '@/components/verwaltung/SpeicherBalken';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
 import { cn } from '@/lib/utils';
 import { PRIORITAETEN } from '@/lib/validierung/ankuendigung';
 import type { SpeicherZustand } from '@/server/actions/ankuendigungen';
@@ -49,12 +51,15 @@ export function AnkuendigungsFormular({
   modus,
   organisationen,
   nurLesen = false,
+  zuletzt,
 }: {
   aktion: Aktion;
   startwerte: AnkuendigungWerte;
   modus: 'neu' | 'bearbeiten';
   organisationen: { wert: string; label: string }[];
   nurLesen?: boolean;
+  /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
+  zuletzt?: string;
 }) {
   const t = useTranslations('verwaltung.ankuendigungen');
   const tv = useTranslations('verwaltung');
@@ -62,14 +67,18 @@ export function AnkuendigungsFormular({
   const w: AnkuendigungWerte = (zustand.werte as AnkuendigungWerte | undefined) ?? startwerte;
   const fehler = zustand.feldFehler;
   const f = (feld: string) => (fehler?.[feld] ? t(`fehler.${fehler[feld]}`) : undefined);
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, zustand.gespeichert);
   const meldungRef = useRef<HTMLDivElement>(null);
   const basisId = useId();
   const id = (feld: string) => `${basisId}-${feld}`;
   const pflicht = tv('pflichtfeld');
   const fehlerListe = Object.keys(fehler ?? {});
+  const veroeffentlicht = w.status === 'veroeffentlicht';
 
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) meldungRef.current?.focus();
   }, [zustand]);
 
   /** Name eines Felds für die Fehler-Zusammenfassung; bei Übersetzungen mit Sprache. */
@@ -90,18 +99,22 @@ export function AnkuendigungsFormular({
       hinweis={opt.hinweis}
       fehler={f(feld)}
       pflicht={opt.pflicht ? pflicht : undefined}
-      kinder={(aria) => (
-        <input
-          {...aria}
-          name={feld}
-          type={opt.typ ?? 'text'}
-          defaultValue={w[feld] ?? ''}
-          required={opt.pflicht}
-          maxLength={opt.max}
-          placeholder={opt.platzhalter}
-          className={feld === 'titelDe' ? titelEingabe : eingabe}
-        />
-      )}
+      kinder={(aria) =>
+        feld === 'titelDe' ? (
+          <TitelEingabe {...aria} name={feld} defaultValue={w[feld] ?? ''} required={opt.pflicht} maxLength={opt.max} />
+        ) : (
+          <input
+            {...aria}
+            name={feld}
+            type={opt.typ ?? 'text'}
+            defaultValue={w[feld] ?? ''}
+            required={opt.pflicht}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+            className={eingabe}
+          />
+        )
+      }
     />
   );
 
@@ -150,7 +163,7 @@ export function AnkuendigungsFormular({
     t('formular.feldSprache', { feld: t(`formular.${feld}`), sprache: t(`formular.sprache.${s}`) });
 
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} action={absenden} className="flex flex-col gap-6" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -167,13 +180,18 @@ export function AnkuendigungsFormular({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
         ) : null}
       </div>
       <input type="hidden" name="id" value={w.id ?? ''} />
 
       <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-6">
+        {nurLesen ? (
+          <p>
+            <Statusstern ton={veroeffentlicht ? 'gut' : 'offen'}>
+              {t(veroeffentlicht ? 'status.veroeffentlicht' : 'status.entwurf')}
+            </Statusstern>
+          </p>
+        ) : null}
         <Abschnitt
           blatt
           titel={t('formular.abschnittInhalt')}
@@ -239,27 +257,20 @@ export function AnkuendigungsFormular({
             ))}
           </div>
         </details>
-
-        <Abschnitt
-          titel={t('formular.abschnittVeroeffentlichung')}
-          kinder={auswahl(
-            'status',
-            t('formular.status'),
-            [
-              { wert: 'entwurf', label: t('status.entwurf') },
-              { wert: 'veroeffentlicht', label: t('status.veroeffentlicht') },
-            ],
-            t('formular.statusHinweis'),
-          )}
-        />
       </fieldset>
 
+      {/* Steht direkt über dem Schalter der Leiste: Veröffentlichen kann einen Hinweis an alle Abonnierten auslösen */}
       {!nurLesen ? (
-        <SpeicherBalken>
-          <Button type="submit" disabled={laeuft}>
-            <Save aria-hidden />
-            {laeuft ? t('formular.speichert') : modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}
-          </Button>
+        <p id={id('status-hinweis')} className="max-w-text text-16 text-tinte-2">
+          {t('formular.statusHinweis')}
+        </p>
+      ) : null}
+      {!nurLesen ? (
+        <SpeicherBalken
+          stand={{ formstand, neu: modus === 'neu', laeuft, gespeichert: zustand.gespeichert, zuletzt, ansage: t('gespeichert') }}
+          schalter={<StatusSchalter id={id('status')} wert={w.status ?? 'entwurf'} fehler={f('status')} hinweisId={id('status-hinweis')} />}
+        >
+          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       ) : null}
     </form>

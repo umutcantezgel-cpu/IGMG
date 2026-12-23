@@ -41,6 +41,7 @@ export default async function AnkuendigungBearbeiten({ params, searchParams }: P
         modus="bearbeiten"
         organisationen={optionen.organisationen}
         nurLesen={nurLesen}
+        zuletzt={z.aktualisiertAm.toISOString()}
       />
     </>
   );

@@ -3,12 +3,13 @@ import { Registerabschnitt } from '@/components/verwaltung/register/Registerabsc
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import type { AuditAktion } from '@/lib/audit';
-import { AuditFilter, type Auswahl } from '@/components/verwaltung/audit/AuditFilter';
+import { AuditFilter, type Auswahl, type Schnellgruppe } from '@/components/verwaltung/audit/AuditFilter';
 import { AuditSeiten } from '@/components/verwaltung/audit/AuditSeiten';
 import { AuditTabelle, type AnzeigeZeile } from '@/components/verwaltung/audit/AuditTabelle';
-import { benutzerAnzeige, detailZeilen, zeitpunktText, zielAnzeige } from '@/components/verwaltung/audit/anzeige';
+import { aktionsArt, benutzerAnzeige, detailZeilen, wochenbeginn, zeitpunktText, zielAnzeige } from '@/components/verwaltung/audit/anzeige';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { isoZeit } from '@/lib/i18n/format';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { datumLang, isoZeit, uhrzeitNackt } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import {
   AKTION_SCHLUESSEL,
@@ -45,11 +46,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
     AuditAktion,
     string
   >;
-  const zielNamen: Record<string, string> = {
-    veranstaltung: t('ziel.veranstaltung'),
-    einladung: t('ziel.einladung'),
-    eingang: t('ziel.eingang'),
-  };
+  const zielNamen = t.raw('ziel') as Record<string, string>;
   const keinWert = t('keinWert');
   const system = t('system');
   const kontoFehlt = t('kontoFehlt');
@@ -77,6 +74,9 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
     id: z.id,
     zeitpunkt: zeitpunktText(z.zeitpunkt),
     iso: isoZeit(z.zeitpunkt),
+    tag: datumLang(z.zeitpunkt, 'de'),
+    uhr: uhrzeitNackt(z.zeitpunkt, 'de'),
+    art: aktionsArt(z.aktion),
     benutzer: benutzerAnzeige(z, { system, kontoFehlt }),
     aktion: istAktion(z.aktion) ? aktionNamen[z.aktion] : z.aktion,
     ziel: zielAnzeige(z.zielTyp, z.zielId, zielNamen, keinWert),
@@ -91,6 +91,37 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
     return q ? `/verwaltung/audit?${q}` : '/verwaltung/audit';
   };
 
+  // Schnellwege: genau dieser eine Filter ist gesetzt
+  const heute = berlinerDatum(new Date());
+  const weg = (label: string, filter: Record<string, string>) => {
+    const gesetzt = Object.entries(suche.werte).filter(([, w]) => w !== '');
+    return {
+      label,
+      href: `/verwaltung/audit?${new URLSearchParams(filter)}`,
+      aktiv: gesetzt.length === Object.keys(filter).length && gesetzt.every(([k, w]) => filter[k] === w),
+    };
+  };
+  const schnell: Schnellgruppe[] = [
+    {
+      id: 'zeit',
+      titel: t('schnell.zeit'),
+      wege: [weg(t('schnell.heute'), { von: heute }), weg(t('schnell.woche'), { von: wochenbeginn(heute) })],
+    },
+    {
+      id: 'personendaten',
+      titel: t('schnell.personendaten'),
+      blatt: { knopf: t('schnell.personendatenKurz'), schliessen: t('schnell.schliessen') },
+      wege: [
+        weg(t('schnell.konten'), { aktion: 'benutzer.gelesen' }),
+        weg(t('schnell.eingaenge'), { aktion: 'eingang.gelesen' }),
+        weg(t('schnell.lernende'), { aktion: 'lernende.gelesen' }),
+        weg(t('schnell.tabelle'), { aktion: 'lernende.tabelle_gelesen' }),
+        weg(t('schnell.bankdaten'), { aktion: 'lernende.bankdaten_gelesen' }),
+      ],
+    },
+  ];
+  const schnellAktiv = schnell.some((g) => g.wege.some((w) => w.aktiv));
+
   const tg = await getTranslations('verwaltung.shell');
   return (
     <>
@@ -103,7 +134,14 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
           aktionen={aktionen}
           ziele={ziele}
           benutzer={benutzer}
+          schnell={schnell}
+          offen={mitFehler || (filterAktiv && !schnellAktiv)}
           texte={{
+            weitere: t('schnell.weitere'),
+            aktiv:
+              filterAktiv && !schnellAktiv
+                ? t('schnell.aktiv', { anzahl: Object.values(suche.werte).filter((w) => w !== '').length })
+                : undefined,
             von: t('filter.von'),
             bis: t('filter.bis'),
             aktion: t('filter.aktion'),
@@ -130,6 +168,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
             texte={{
               beschriftung: t('tabelle'),
               keinWert,
+              mal: (anzahl) => t('mal', { anzahl }),
               spalten: {
                 zeitpunkt: t('spalte.zeitpunkt'),
                 benutzer: t('spalte.benutzer'),

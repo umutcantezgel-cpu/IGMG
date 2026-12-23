@@ -332,3 +332,14 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   Nischen, darunter nur der Weg der gewählten Quelle. Die anderen Wege bleiben eingehängt, damit halbe Eingaben nicht verloren gehen. Was auf eine
   Entscheidung wartet (Freigabe, Konflikte), steht davor, gleich welche Quelle offen ist.
 - `/verwaltung/koran/woerter`: 114 Fliesen statt 114 Zeilen. Die Glasur steigt mit dem geprüften Anteil, ein goldener Stern zählt, was wartet.
+
+### Verwaltung: Schreiben mit Stand und Vorschau (Welle 15)
+
+- Die Speicherleiste sagt links, wie es steht: Achtstern in Gold „Noch nicht gespeichert“, in Grün „Gespeichert, 13:35“. Nach dem Speichern bleibt
+  die Seite stehen, wo sie war; nur bei Fehlern geht der Fokus zur Zusammenfassung.
+- „Entwurf | Auf der Website“ steht als Umschalter in der Leiste statt als Auswahlfeld im Formular. Die Vorschau zeigt beim Tippen, was die
+  Gemeinde sieht: am Rechner neben dem Formular, am Telefon als Blatt.
+- Auswahlen, die ein Bild haben, bekommen es: Die Wochentage sind sieben Bögen, im gewählten geht das Licht an.
+- Seiteninhalte liegen als geschlossene Zeilen da, eine ist offen. Reihenfolgen lassen sich ziehen, Pfeile und Ansage bleiben.
+- Das Protokoll bündelt nach Tag, Person und Vorgang; Gold mit Auge steht nur für angesehene Personendaten.
+- Volle Breite haben nur Arbeitsflächen (Schülertabelle, Planer; Liste `BREIT` in `shell/ModulUebergang.tsx`).
