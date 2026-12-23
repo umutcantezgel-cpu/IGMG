@@ -136,6 +136,22 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'schreiben',
     ]);
   });
+
+  /** Bewegungen je Bereich (ADR 0055, Welle 6): eigene Dateien in `app/gestaltung/`, gleiche Regeln */
+  const BEREICHE: Record<string, string[]> = {
+    'formular.css': ['stein-setzt'],
+    'start.css': ['licht-wandert', 'sonne-zieht'],
+  };
+
+  it('@keyframes der Bereiche nur aus dem Register, jede Datei mit einer Regel für reduzierte Bewegung', () => {
+    const ordner = join(WURZEL, 'app', 'gestaltung');
+    for (const datei of readdirSync(ordner)) {
+      const css = readFileSync(join(ordner, datei), 'utf8');
+      const namen = [...css.matchAll(/@keyframes ([a-z-]+)/g)].map((m) => m[1]);
+      expect(namen, datei).toEqual(BEREICHE[datei] ?? []);
+      if (/\banimation(?:-name)?:/.test(css)) expect(css, datei).toMatch(/@media \(prefers-reduced-motion: (?:no-preference|reduce)\)/);
+    }
+  });
 });
 
 /**
