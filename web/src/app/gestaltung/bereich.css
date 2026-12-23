@@ -54,6 +54,12 @@
     min-block-size: 42rem;
   }
 }
+/* Ohne Kopf der Website darüber (Verwaltung): Die Wand füllt den Bildschirm */
+[data-voll] .tuerwand-haft {
+  @media (width >= 64rem) {
+    block-size: 100svh;
+  }
+}
 .tuerwand-haft {
   position: absolute;
   inset: 0;
