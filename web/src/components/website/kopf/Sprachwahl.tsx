@@ -13,7 +13,8 @@ export type SprachEintrag = { code: string; kurz: string; name: string; href: st
 
 /**
  * Sprachumschalter ohne Flaggen (Laufbuch D-09): Kürzel + Eigenname. Wechselt auf dieselbe Seite
- * in der anderen Sprache (T4: „Sprachwechsel bleibt auf derselben Seite“).
+ * in der anderen Sprache (T4: „Sprachwechsel bleibt auf derselben Seite“) und bleibt dort an derselben Stelle: `SeitenUebergang`
+ * erkennt diese Verweise an `lang` und `hrefLang` (Welle 19).
  */
 export function Sprachwahl({
   aktuell,
@@ -71,7 +72,11 @@ export function Sprachwahl({
                   lang={s.code}
                   hrefLang={s.code}
                   aria-current={an ? 'true' : undefined}
-                  onClick={() => setOffen(false)}
+                  onClick={(e) => {
+                    // Die laufende Sprache: Man bleibt, wo man ist (außer im neuen Tab)
+                    if (an && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
+                    setOffen(false);
+                  }}
                   className="group flex min-h-14 w-full items-center gap-4 text-tinte no-underline hover:text-tinte"
                 >
                   <span className="w-8 text-16 font-bold text-tinte-2">{s.kurz}</span>

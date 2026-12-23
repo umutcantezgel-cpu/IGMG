@@ -101,21 +101,7 @@ export default async function QuranEinstieg() {
             himmel={<Bereichswand wand="islam" id="seitenkopf" sonne auslauf="himmel-auslauf-links" className="-z-10 seitenkopf-sonne" />}
           />
 
-          <section
-            aria-labelledby="suren-titel"
-            className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-4 pb-abschnitt md:gap-14 md:px-8 md:pt-6"
-          >
-            <div className="flex flex-col gap-x-16 gap-y-2 text-18 md:flex-row md:items-start md:justify-between">
-              <p className="max-w-einleitung text-pretty text-tinte-2 max-md:text-16 max-md:leading-snug">{tu('skylineText')}</p>
-              <ul className="flex shrink-0 flex-wrap gap-x-7 gap-y-1 max-md:text-16">
-                {(['mekki', 'medeni'] as const).map((ort) => (
-                  <li key={ort} className="inline-flex items-center gap-2.5 font-bold">
-                    <span aria-hidden data-ort={ort} className="skyline-probe" />
-                    {t(`ort.${ort}`)}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <section aria-labelledby="suren-titel" className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-abschnitt md:px-8 md:pt-10">
             <SurenSuche
               kopf={
                 <>

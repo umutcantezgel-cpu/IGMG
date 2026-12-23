@@ -951,10 +951,16 @@ dialog.regel-leiste::backdrop {
 }
 
 /* ---------- Suren-Skyline (Kopf der Übersicht): Pfeiler nach Verszahl, Farben aus dem Licht der Tageszeit ---------- */
+/*
+ * Drei Ordnungen (`SurenSkyline`): Jeder Pfeiler steht an seinem Platz im Koran (`--i`, von rechts) und rückt von dort an den Platz
+ * der gewählten Ordnung. Ein Platz ist ein Pfeiler und eine Fuge, gemessen an der ganzen Reihe (`cqi`), damit nichts wandert.
+ */
 .skyline {
+  --fuge: 1px;
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
-  gap: 1px;
+  gap: var(--fuge);
   block-size: 7rem;
 }
 .skyline a {
@@ -963,15 +969,40 @@ dialog.regel-leiste::backdrop {
   block-size: var(--h);
   background: var(--licht-text);
   transform-origin: bottom;
+  --platz: var(--i);
+  translate: calc((var(--i) - var(--platz)) * (100cqi + var(--fuge)) / 114);
+  scale: 1 var(--stauch, 1);
+}
+.surenordnung:has([value='laenge']:checked) .skyline a {
+  --platz: var(--l);
+}
+.surenordnung:has([value='offenbarung']:checked) .skyline a {
+  --platz: var(--o);
+}
+/* Je Ordnung ein Satz, alle auf demselben Platz: Beim Wechsel rückt darunter nichts */
+.ordnung-saetze {
+  display: grid;
+  & > p {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .surenordnung:has([value='koran']:checked) & > [data-ordnung='koran'],
+  .surenordnung:has([value='laenge']:checked) & > [data-ordnung='laenge'],
+  .surenordnung:has([value='offenbarung']:checked) & > [data-ordnung='offenbarung'] {
+    visibility: visible;
+  }
 }
 .skyline a[data-ort='medeni'] {
   background: var(--licht-linie);
 }
-/* Name der Sure über dem Pfeiler unter dem Zeiger */
+/* Name der Sure über dem Pfeiler unter dem Zeiger: ganz rechts endet er am Pfeiler, ganz links beginnt er dort */
 .skyline a > span {
   position: absolute;
   bottom: 100%;
-  right: 0;
+  left: calc((113 - var(--platz)) / 113 * 100%);
+  translate: calc((var(--platz) - 113) / 113 * 100%);
+  scale: 1 calc(1 / var(--stauch, 1));
+  transform-origin: bottom;
   z-index: 1;
   margin-block-end: calc(var(--spacing) * 2);
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
@@ -982,19 +1013,19 @@ dialog.regel-leiste::backdrop {
   white-space: nowrap;
   visibility: hidden;
 }
-.skyline a:nth-child(n + 70) > span {
-  right: auto;
-  left: 0;
-}
 @media (width >= 48rem) {
   .skyline {
-    gap: 2px;
+    --fuge: 2px;
     block-size: 18rem;
+  }
+  /* Hier stehen die langen Suren links, wo der Text des Kopfs steht: Alle Pfeiler werden im selben Maß niedriger */
+  .surenordnung:has([value='offenbarung']:checked) .skyline {
+    --stauch: 0.56;
   }
 }
 @media (width >= 64rem) {
   .skyline {
-    gap: 3px;
+    --fuge: 3px;
     block-size: 21rem;
   }
 }
@@ -1003,6 +1034,7 @@ dialog.regel-leiste::backdrop {
     pointer-events: auto;
   }
   .skyline a:hover {
+    z-index: 1;
     background: var(--color-koralle);
   }
   .skyline a:hover > span {
@@ -1023,6 +1055,9 @@ dialog.regel-leiste::backdrop {
 @media (prefers-reduced-motion: no-preference) {
   .skyline a {
     animation: wachsen 480ms var(--ease-eintritt) calc(var(--i) * 4ms) backwards;
+    transition:
+      translate var(--dauer-auftritt) var(--ease-standard) calc(var(--platz) * 3ms),
+      scale var(--dauer-auftritt) var(--ease-standard) calc(var(--platz) * 3ms);
   }
   .cuz-stern {
     animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) backwards;

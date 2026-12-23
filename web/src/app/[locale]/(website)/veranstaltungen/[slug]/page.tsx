@@ -34,7 +34,9 @@ import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFor
 import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { Eintrittskarte } from '@/components/website/veranstaltungen/Eintrittskarte';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
+import { Terminstand } from '@/components/website/veranstaltungen/Terminstand';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
+import { Programmliste, ZELT_AB, Zeltwand } from '@/components/website/veranstaltungen/Zeltwand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { ohneLaufzeitDatenbank } from '@/lib/db/verfuegbar';
@@ -44,6 +46,7 @@ import { text } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 import { ohnePlatzhalterImDokument } from '@/lib/inhalt/tiptap';
 import { telefonHref } from '@/lib/telefon';
+import { programmZeiten } from '@/lib/termine/stand';
 import { ORGANISATION, veranstaltung } from '@/lib/seo/jsonld';
 import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
@@ -142,7 +145,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);
   if (!v) notFound();
-  const [t, ta, tk, tp, tf, tv, tWeg, kontaktSeite, alle, angemeldet] = await Promise.all([
+  const [t, ta, tk, tp, tf, tv, tWeg, tz, kontaktSeite, alle, angemeldet] = await Promise.all([
     getTranslations('veranstaltung'),
     getTranslations('allgemein'),
     getTranslations('karten'),
@@ -150,6 +153,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
     getTranslations('formulare'),
     getTranslations('veranstaltungen'),
     getTranslations('kontakt'),
+    getTranslations('zelt'),
     ladeSeiteninhalt('kontakt'),
     ladeVeranstaltungen(),
     v.anmeldungAktiv ? ladeAnmeldezahl(v.id) : Promise.resolve(0),
@@ -157,6 +161,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   // Zum Schluss die nächsten anderen Termine, chronologisch
   const weitere = alle.filter((a) => !a.vergangen && a.id !== v.id).slice(0, WEITERE);
   const titel = textMitSprache(v.titel, sprache);
+  const ding = dingFuerTermin({ titel: v.titel.de, kategorie: v.kategorie });
   const status = statusVon(v, angemeldet);
   const StatusIcon = status ? STATUS_STIL[status].Icon : null;
   const beginn = new Date(v.beginn);
@@ -177,7 +182,14 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   // Ohne Beschreibung trägt der Kurztext aus der Liste den Abschnitt
   const kurz = textMitSprache(v.kurztext, sprache, ohne);
   const schlagwoerter = v.schlagwoerter.map((s) => textMitSprache(s, sprache, ohne)).filter((s) => s.text);
-  const programm = v.programm.map((p) => ({ zeit: p.zeit, ...textMitSprache(p.text, sprache, ohne) })).filter((p) => p.text);
+  const zeiten = programmZeiten(
+    v.beginn,
+    v.ende,
+    v.programm.map((p) => p.zeit),
+  );
+  const programm = v.programm
+    .map((p, i) => ({ ...zeiten[i]!, zeit: p.zeit, ...textMitSprache(p.text, sprache, ohne) }))
+    .filter((p) => p.text);
   const hinweise = v.hinweise.map((h) => textMitSprache(h, sprache, ohne)).filter((h) => h.text);
   const zielgruppe = textMitSprache(v.zielgruppe ?? v.teilnehmerHinweis, sprache, ohne);
   const anschrift = angabe(kontaktSeite.adresse);
@@ -228,7 +240,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             {t('zurueckListe')}
           </Link>
         }
-        ding={dingFuerTermin({ titel: v.titel.de, kategorie: v.kategorie })}
+        ding={ding}
         // Das Bild wandert aus der Liste hierher: die Zeichnung in ihre Nische, Fliese und Foto auf die Wand
         bildStil={morphStil(`v-${v.slug}-bild`, 'auf-karte')}
         bild={v.bild ? <MedienBild bild={v.bild} sprache={sprache} sizes="100vw" vorladen className="size-full" /> : undefined}
@@ -242,7 +254,10 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             ) : null}
             <span>{tk(`kat_${v.kategorie}`)}</span>
             {status && StatusIcon ? (
-              <span className={cn('inline-flex items-center gap-1.5 rounded-pill px-4 py-1', STATUS_STIL[status].klasse)}>
+              <span
+                className={cn('inline-flex items-center gap-1.5 rounded-pill px-4 py-1', STATUS_STIL[status].klasse)}
+                data-status={status}
+              >
                 <StatusIcon aria-hidden className="size-5" />
                 {t(status)}
               </span>
@@ -308,7 +323,15 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                     </span>
                   </strong>
                   {/* Bei Serien steht der nächste Tag groß, der Rhythmus darunter */}
-                  <span className="text-20 leading-snug">{rhythmus ?? teil({ year: 'numeric' })}</span>
+                  <span className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-20 leading-snug">
+                    {rhythmus ?? teil({ year: 'numeric' })}
+                    <Terminstand
+                      von={Date.parse(v.beginn)}
+                      bis={v.ende ? Date.parse(v.ende) : null}
+                      ganztaegig={v.ganztaegig}
+                      worte={{ heute: tz('heute'), laeuft: tz('laeuft'), begonnen: tz('begonnen'), vorbei: tz('vorbei') }}
+                    />
+                  </span>
                 </dd>
               </div>
               {zeit ? (
@@ -321,7 +344,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                       ) : (
                         <>
                           <span className="text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
-                          <span className="text-24 whitespace-nowrap">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
+                          <span className="text-24 whitespace-pre">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
                         </>
                       )}
                     </strong>
@@ -380,24 +403,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             </section>
           ) : null}
 
-          {programm.length ? (
-            <section aria-labelledby="ev-programm" className="flex flex-col gap-6">
-              <h2 id="ev-programm" className="text-display-2 font-bold">
-                {t('programm')}
-              </h2>
-              <ol className="border-b-2 border-tinte">
-                {programm.map((p, i) => (
-                  <li
-                    key={i}
-                    className="grid items-baseline gap-x-8 gap-y-1 border-t-2 border-tinte py-4 md:grid-cols-[10rem_minmax(0,1fr)]"
-                  >
-                    <span className="zeit text-30 leading-tight whitespace-nowrap">{t('uhrPrefix', { zeit: p.zeit })}</span>
-                    <span lang={p.lang}>{p.text}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
+          {programm.length && programm.length < ZELT_AB ? <Programmliste punkte={programm} /> : null}
 
           {hinweise.length ? (
             <section aria-labelledby="ev-hinweise" className="flex flex-col gap-6">
@@ -556,6 +562,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           ) : null}
         </aside>
       </div>
+      {programm.length >= ZELT_AB ? <Zeltwand punkte={programm} bogen={Boolean(v.bild) || !ding} /> : null}
       {weitere.length ? (
         <section aria-labelledby="ev-weitere" className="bg-sand">
           <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8">

@@ -1,1 +1,185 @@
-/* Programm einer Veranstaltung als Zeltwand (Welle 19, A12) */
+/*
+ * Programm einer Veranstaltung als Zeltwand (Welle 19, A12; `veranstaltungen/Zeltwand.tsx`).
+ * Jedes Feld: hinten der Stern der ganzen Wand, davor das Tuch mit Bogen oder Zinnensaum, ganz vorn die glatte Außenseite. Ruhe ist
+ * „hochgerollt“: Ohne Rollachse oder mit reduzierter Bewegung steht die Wand einfach offen.
+ */
+.terminstand {
+  background: var(--color-lampe);
+  color: var(--tag-tinte);
+}
+/* Ohne Ende gilt der Termin dem Server mit dem Beginn als vergangen; am selben Abend stimmt „hat begonnen“ */
+.detail-karte:has([data-stand='begonnen']) [data-status='vergangen'] {
+  display: none;
+}
+
+.zelt-wand {
+  --spalte: 1;
+  --luecke: calc(var(--spacing) * 2);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--luecke);
+}
+.zelt-feld {
+  --stufe: var(--color-gruen-800);
+  --rolle: 2rem;
+  /* Reste der letzten Reihe teilen sich die Breite: Die Wand bleibt geschlossen */
+  flex: 1 1 calc((100% - (var(--spalte) - 1) * var(--luecke)) / var(--spalte) - 1px);
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  overflow: clip;
+  /* deckt den Stern in den Fugen: Er zeigt sich nur unter der Rolle */
+  box-shadow: 0 0 0 var(--luecke) var(--color-gruen-950);
+  &:nth-child(3n + 2) {
+    --stufe: var(--color-salbei);
+  }
+  &:nth-child(3n) {
+    --stufe: var(--color-gruen-700);
+  }
+}
+.zelt-innen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+  min-block-size: 16rem;
+  padding: calc(var(--rolle) + 6rem) calc(var(--spacing) * 6) calc(var(--spacing) * 7);
+  & > .terminstand {
+    margin-block-start: auto;
+  }
+}
+.zelt-tuch {
+  position: absolute;
+  inset: calc(var(--rolle) + 4.25rem) 0 0;
+  background: var(--stufe);
+  z-index: -1;
+}
+/* Zinnensaum in drei Stufen wie am Kilim; `round` lässt nur ganze stehen */
+[data-form='saum'] .zelt-tuch::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  block-size: 1.25rem;
+  background:
+    linear-gradient(90deg, transparent 40%, var(--stufe) 0 60%, transparent 0) 0 100% / 2rem 100% round no-repeat,
+    linear-gradient(90deg, transparent 24%, var(--stufe) 0 76%, transparent 0) 0 100% / 2rem 66.7% round no-repeat,
+    linear-gradient(90deg, transparent 8%, var(--stufe) 0 92%, transparent 0) 0 100% / 2rem 33.4% round no-repeat;
+}
+.zelt-zeit {
+  font-size: clamp(2.5rem, 21cqi, 4.5rem);
+  line-height: 0.95;
+  white-space: nowrap;
+  & > small {
+    font-size: 0.4em;
+  }
+}
+.zelt-text {
+  font-size: clamp(1.25rem, 7.5cqi, 1.5rem);
+  line-height: 1.3;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+[data-form='bogen'] .zelt-tuch {
+  inset-block-start: calc(var(--rolle) + 1.25rem);
+}
+[data-form='bogen'] .zelt-innen {
+  min-block-size: 22rem;
+  padding-block-start: calc(var(--rolle) + 8.5rem);
+  align-items: center;
+  text-align: center;
+}
+
+/* Das laufende Feld steht im Lampenlicht, am Tag wie in der Nacht */
+.zelt-feld:has(.terminstand) {
+  --stufe: var(--color-lampe);
+  color: var(--tag-tinte);
+  & .terminstand {
+    background: var(--color-gruen-950);
+    color: var(--color-lampe);
+  }
+}
+
+/* Außenseite: glattes Tuch mit zwei Nähten, unten die Rolle mit ihren Bändern */
+.zelt-plane {
+  position: absolute;
+  inset: 0;
+  translate: 0 calc(-100% + var(--rolle));
+  background: linear-gradient(
+      90deg,
+      transparent calc(33.3% - 1px),
+      var(--color-gruen-800) 0 calc(33.3% + 1px),
+      transparent 0 calc(66.6% - 1px),
+      var(--color-gruen-800) 0 calc(66.6% + 1px),
+      transparent 0
+    )
+    var(--color-zypresse);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    block-size: var(--rolle);
+    background:
+      linear-gradient(
+        90deg,
+        transparent 18%,
+        var(--color-gold) 0 calc(18% + 0.5rem),
+        transparent 0 calc(82% - 0.5rem),
+        var(--color-gold) 0 82%,
+        transparent 0
+      ),
+      linear-gradient(var(--color-zypresse), var(--color-salbei) 35%, var(--color-gruen-700) 70%, var(--color-gruen-800));
+  }
+}
+
+@media (width >= 48rem) {
+  .zelt-wand {
+    --spalte: 2;
+  }
+}
+@media (width >= 64rem) {
+  .zelt-wand {
+    --spalte: min(var(--spalten), 4);
+  }
+  .zelt-innen {
+    min-block-size: 20rem;
+  }
+}
+@media (width >= 80rem) {
+  .zelt-wand {
+    --spalte: var(--spalten);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .zelt-plane {
+      animation: zelt-oeffnet linear both;
+      animation-timeline: --zelt;
+      /* Steht ein Feld ganz im Bild, ist es offen (rechts einen Atemzug später) */
+      animation-range: entry calc(32% + var(--versatz) * 8%) cover calc(28% + var(--versatz) * 2.5%);
+    }
+    .zelt-feld {
+      --versatz: 0;
+      view-timeline: --zelt block;
+    }
+    @media (width >= 48rem) {
+      .zelt-feld:nth-child(even) {
+        --versatz: 1;
+      }
+    }
+    @media (width >= 64rem) {
+      .zelt-feld.zelt-feld {
+        --versatz: var(--n);
+      }
+    }
+  }
+}
+@keyframes zelt-oeffnet {
+  from {
+    translate: none;
+  }
+}

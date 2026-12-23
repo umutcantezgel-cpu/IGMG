@@ -21,7 +21,15 @@ import { REGEL_FACHBEGRIFF, REGEL_FAMILIE, type TajwidFamilie } from '@/lib/qura
 
 export type QuranQuelle = { bezeichnung: string; url: string; version: string; lizenz: string };
 export type Offenbarungsort = 'mekki' | 'medeni';
-export type SureKurz = { nr: number; nameAr: string; umschrift: string; ort: Offenbarungsort | null; verseAnzahl: number };
+export type SureKurz = {
+  nr: number;
+  nameAr: string;
+  umschrift: string;
+  ort: Offenbarungsort | null;
+  verseAnzahl: number;
+  /** Stelle in der Reihenfolge der Offenbarung, wie sie die Quelle angibt (Tanzil-Metadaten `order`) */
+  folge: number | null;
+};
 
 export type VersDaten = {
   nr: number;
@@ -46,6 +54,7 @@ const surenFelder = {
   umschrift: sql<string>`coalesce(${schema.quranSure.nameUmschrift}, '')`,
   ort: schema.quranSure.ort,
   verseAnzahl: schema.quranSure.verseAnzahl,
+  folge: schema.quranSure.offenbarungsfolge,
 };
 
 /** Quelle und alle Suren (Übersicht, Navigation, statische Parameter). Ohne Import: keine Quelle, keine Suren. */

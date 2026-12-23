@@ -51,7 +51,15 @@
         "sprungLabel": "Weiter unten auf dieser Seite",
         "nachOben": "Nach oben",
         "bestand": "{suren} Suren · {verse} Verse · {cuz} Cüz",
-        "skylineText": "Jeder Pfeiler ist eine Sure, seine Höhe folgt der Zahl der Verse. Gelesen wird von rechts nach links, wie im gedruckten Quran."
+        "skylineText": "Jeder Pfeiler ist eine Sure, seine Höhe folgt der Zahl der Verse. Gelesen wird von rechts nach links, wie im gedruckten Quran.",
+        "ordnung": {
+          "titel": "Reihenfolge der Suren",
+          "koran": "Quran",
+          "laenge": "Länge",
+          "offenbarung": "Offenbarung",
+          "laengeText": "Von rechts nach links nach der Zahl der Verse: {lang} hat {meiste} Verse, die kürzesten Suren haben {wenigste}.",
+          "offenbarungText": "Von rechts nach links in der Reihenfolge der Offenbarung, wie sie die Quelle Tanzil angibt."
+        }
       },
       "sure": {
         "blaettern": "Suren blättern",
@@ -270,7 +278,15 @@
         "sprungLabel": "Bu sayfanın devamında",
         "nachOben": "Yukarı",
         "bestand": "{suren} sure · {verse} ayet · {cuz} cüz",
-        "skylineText": "Her sütun bir suredir, yüksekliği ayet sayısına göredir. Sıra, basılı Kur’an’da olduğu gibi sağdan sola gider."
+        "skylineText": "Her sütun bir suredir, yüksekliği ayet sayısına göredir. Sıra, basılı Kur’an’da olduğu gibi sağdan sola gider.",
+        "ordnung": {
+          "titel": "Surelerin sırası",
+          "koran": "Kur’an sırası",
+          "laenge": "Uzunluk",
+          "offenbarung": "İniş sırası",
+          "laengeText": "Sağdan sola ayet sayısına göre: {lang} suresi {meiste}, en kısa sureler {wenigste} ayettir.",
+          "offenbarungText": "Sağdan sola iniş sırasına göre; sıra, kaynağımız Tanzil’den alınmıştır."
+        }
       },
       "sure": {
         "blaettern": "Sureler arasında gezinme",
@@ -489,7 +505,15 @@
         "sprungLabel": "Further down this page",
         "nachOben": "Back to top",
         "bestand": "{suren} surahs · {verse} verses · {cuz} juz",
-        "skylineText": "Each pillar is a surah; its height follows the number of verses. Read from right to left, as in the printed Quran."
+        "skylineText": "Each pillar is a surah; its height follows the number of verses. Read from right to left, as in the printed Quran.",
+        "ordnung": {
+          "titel": "Order of the surahs",
+          "koran": "Quran",
+          "laenge": "Length",
+          "offenbarung": "Revelation",
+          "laengeText": "From right to left by number of verses: {lang} has {meiste} verses, the shortest surahs have {wenigste}.",
+          "offenbarungText": "From right to left in the order of revelation as given by our source, Tanzil."
+        }
       },
       "sure": {
         "blaettern": "Browse surahs",

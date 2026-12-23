@@ -1,1 +1,54 @@
-/* Sprachwechsel: Der Ort bleibt, die Überschriften rollen in die neue Sprache (Welle 19, A1) */
+/*
+ * Sprachwechsel: Der Ort bleibt, die Überschriften rollen in die neue Sprache (Welle 19, A1; `wechsleSprache` in SeitenUebergang).
+ * Beide Fassungen liegen Bild auf Bild und addieren sich (`plus-lighter`): Was gleich ist – Himmel, Fotos, Flächen –, bleibt dabei
+ * vollkommen ruhig, nur der Text dazwischen blendet über. Die Überschriften sind eigene Ebenen: Jede steht in ihrem Fenster,
+ * das alte Wort rollt oben hinaus, das neue von unten herein.
+ */
+html[data-uebergang='sprache'] {
+  &::view-transition-group(*) {
+    animation: none;
+  }
+  &::view-transition-image-pair(*) {
+    isolation: isolate;
+  }
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: ausblenden var(--sprachblende, var(--dauer-wechsel)) linear both;
+    mix-blend-mode: plus-lighter;
+  }
+  &::view-transition-new(*) {
+    animation-name: einblenden;
+  }
+  /* Beide Fassungen sind verschieden lang: Die alte bleibt, wo sie im Fenster stand */
+  &::view-transition-old(seite) {
+    inset-block-start: var(--sprachweg, 0px);
+  }
+  &::view-transition-image-pair(.wort) {
+    /* Seitlich offen: Lange Wörter ragen über ihren Kasten hinaus */
+    overflow: visible clip;
+    overflow-clip-margin: 0.25rem;
+  }
+  /* Bei reduzierter Bewegung gibt es gar keinen Übergang (`wechsleSprache` wechselt dann sofort) */
+  @media (prefers-reduced-motion: no-preference) {
+    &::view-transition-old(.wort) {
+      animation: wort-geht var(--dauer-geste) var(--ease-standard) both;
+    }
+    &::view-transition-new(.wort) {
+      animation: wort-kommt var(--dauer-geste) var(--ease-standard) both;
+    }
+  }
+  /* Die Daumenleiste steht schon da */
+  & .daumenleiste {
+    transition: none;
+  }
+}
+@keyframes wort-geht {
+  to {
+    translate: 0 calc(-100% - 0.5rem);
+  }
+}
+@keyframes wort-kommt {
+  from {
+    translate: 0 calc(100% + 0.5rem);
+  }
+}

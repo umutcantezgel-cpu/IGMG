@@ -31,16 +31,17 @@ function pause(ms: number): Promise<void> {
   return new Promise((fertig) => setTimeout(fertig, ms));
 }
 
-/** Der sichtbare Seiteninhalt (Seitenrahmen, `data-seite`); verlassene Seiten versteckt Next per Activity. */
+/** Der sichtbare Seiteninhalt (Seitenrahmen, `data-seite` in `main`; auch die Türflügel des Menüs heißen so); verlassene Seiten versteckt Next per Activity. */
 function sichtbareSeite(): Element | undefined {
-  return [...document.querySelectorAll('[data-seite]')].find((el) => el.getClientRects().length > 0);
+  return [...document.querySelectorAll('main[data-seite], main > [data-seite]')].find((el) => el.getClientRects().length > 0);
 }
 
 /**
  * Wartet, bis die Adresse auf das Ziel zeigt und ein neuer Seiteninhalt sichtbar ist (gestreamte Seiten stehen erst
- * nach der Adresse), dann kurz nach. So zeigt der neue Schnappschuss die neue Seite.
+ * nach der Adresse), dann kurz nach. So zeigt der neue Schnappschuss die neue Seite. `false`: Das Ziel kam nicht (langsames Netz,
+ * oder jemand ist inzwischen woanders hingegangen).
  */
-async function warteAufSeite(ziel: string, alt: Element | undefined, hoechstens = HOECHSTENS_MS): Promise<void> {
+async function warteAufSeite(ziel: string, alt: Element | undefined, hoechstens = HOECHSTENS_MS): Promise<boolean> {
   const start = performance.now();
   const fertig = () => {
     const jetzt = sichtbareSeite();
@@ -50,6 +51,7 @@ async function warteAufSeite(ziel: string, alt: Element | undefined, hoechstens 
     await pause(16);
   }
   await pause(32);
+  return fertig();
 }
 
 /**
@@ -218,6 +220,9 @@ function kennzeichne(link: Element): () => void {
   };
 }
 
+/** Verweis auf dieselbe Seite in einer anderen Sprache (Sprachwahl, Telefonmenü, Hinweisfenster): Er nennt sie als `lang` und `hrefLang`. */
+const istSprachwahl = (link: HTMLAnchorElement) => link.lang !== '' && link.lang === link.hreflang;
+
 /**
  * Führt der Klick im selben Fenster auf eine andere Seite, die der Browser oder next/link selbst öffnet (Verwaltung, fremde
  * Adresse)? Dann ist ein noch wartender Wechsel überholt.
@@ -280,6 +285,31 @@ export function SeitenUebergang() {
   useEffect(behalteAuswahl, []);
   useEffect(beobachteAbrufe, []);
   useEffect(() => {
+    /**
+     * Zwei Sprachen, eine Seite (Welle 19): Der Ort bleibt, nur die Wörter wechseln. Der Baustein kommt erst mit dem Druck auf eine
+     * Sprache; ohne `bewegt` (reduzierte Bewegung, alter Browser) geschieht dasselbe sofort.
+     */
+    async function wechsleSprache(ziel: string, bewegt: boolean) {
+      const gehe = () => router.push(ziel, { scroll: false });
+      try {
+        const { tauscheSprache } = await import('./sprachwechsel');
+        await tauscheSprache({
+          gehe,
+          bewegt,
+          seite: sichtbareSeite,
+          warte: (alt, hoechstens) => warteAufSeite(ziel, alt, hoechstens),
+          ohnePaare: (seite) => nurPaare(seite, new Set()),
+          beginnt: (u) => {
+            letzter = u;
+            return () => letzter === u;
+          },
+        });
+      } catch {
+        // Ohne den Baustein (kein Netz) der gewöhnliche Weg
+        if (location.pathname + location.search !== ziel) router.push(ziel);
+      }
+    }
+
     function starteUebergang(link: HTMLAnchorElement, url: URL, ziel: string): ViewTransition {
       const wurzel = document.documentElement;
       const markiert = benenneKarte(link);
@@ -349,18 +379,23 @@ export function SeitenUebergang() {
       const nummer = (klicks += 1);
       const alt = sichtbareSeite();
       const von = location.href;
+      const sprache = istSprachwahl(link);
       const loeseLink = kennzeichne(link);
       const uhr = setTimeout(() => {
         if (nummer === klicks) zeigeFaden(alt);
       }, FADEN_MS);
       try {
         router.prefetch(ziel);
-        // Ein Bild lang ist nur die Antwort auf den Finger zu sehen
+        // Für die Sprache geht erst das Menü oder die Liste zu, sonst ist ein Bild lang nur die Antwort auf den Finger zu sehen
+        const feld = sprache && link.closest('dialog, .klappfeld');
+        for (let bilder = 0; feld && feld.checkVisibility() && bilder < 40; bilder++) await pause(16);
         await Promise.race([new Promise(requestAnimationFrame), pause(50)]);
         const geladen = await warteAufAbrufe(url.pathname, LADEN_MS);
         if (nummer !== klicks || location.href !== von) return;
         clearTimeout(uhr);
-        if (geladen) {
+        if (sprache) {
+          await wechsleSprache(ziel, geladen);
+        } else if (geladen) {
           await starteUebergang(link, url, ziel).updateCallbackDone;
         } else {
           router.push(ziel + url.hash);
@@ -385,6 +420,11 @@ export function SeitenUebergang() {
         return;
       }
       if (typeof document.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (istSprachwahl(weg.link)) {
+          e.preventDefault();
+          void wechsleSprache(weg.ziel, false);
+          return;
+        }
         // Der normale Klick; nur das Kennzeichen bleibt, bis die neue Seite steht
         const loeseLink = kennzeichne(weg.link);
         void warteAufSeite(weg.ziel, sichtbareSeite()).then(loeseLink);
@@ -399,7 +439,9 @@ export function SeitenUebergang() {
     function druecken(e: PointerEvent) {
       clearTimeout(gedrueckt);
       const weg = e.button === 0 ? internesZiel(e) : null;
-      if (weg) gedrueckt = setTimeout(() => router.prefetch(weg.ziel), e.pointerType === 'touch' ? 60 : 0);
+      if (!weg) return;
+      gedrueckt = setTimeout(() => router.prefetch(weg.ziel), e.pointerType === 'touch' ? 60 : 0);
+      if (istSprachwahl(weg.link)) void import('./sprachwechsel').catch(() => undefined);
     }
     const losgelassen = () => clearTimeout(gedrueckt);
 

@@ -191,6 +191,10 @@ export function MobilMenue({
                     lang={s.code}
                     hrefLang={s.code}
                     aria-current={an ? 'true' : undefined}
+                    onClick={(e) => {
+                      if (an && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
+                      schliessen();
+                    }}
                     className={klassen(
                       'grid min-h-12 min-w-13 druck place-items-center rounded-md text-18 font-bold no-underline outline-licht-text transition duration-(--dauer-rueckmeldung)',
                       an ? 'bg-licht-text text-licht-1 hover:text-licht-1' : 'text-licht-text hover:bg-licht-text/15 hover:text-licht-text',
