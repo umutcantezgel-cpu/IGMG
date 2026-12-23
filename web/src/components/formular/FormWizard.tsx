@@ -13,8 +13,8 @@ import { SendenKnopf } from './SendenKnopf';
  * darüber (Standard).
  */
 const SPALTEN_LG: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
-/** Glasur der erledigten Schritte, der Reihe nach (ADR 0055): Das Formular ist ein Weg aus Fliesen. */
-const GLASUR = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-tuerkis text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
+/** Glasur der erledigten Schritte, der Reihe nach (ADR 0055): Das Formular ist ein Weg aus Fliesen (Koralle bleibt Fehlern und Festen vorbehalten). */
+const GLASUR = ['bg-kobalt text-weiss', 'bg-gold text-tinte', 'bg-tuerkis text-weiss', 'bg-tuerkis-hell text-tinte', 'bg-gruen-700 text-weiss'];
 /** Blendet den neuen Schritt in der Überblendung `dauer-wechsel` ein (B-04). */
 const BLENDET_EIN: CSSProperties = { '--dauer': 'var(--dauer-wechsel)' } as CSSProperties;
 

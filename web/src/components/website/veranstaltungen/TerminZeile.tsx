@@ -57,7 +57,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
         'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-6 md:gap-x-10 md:py-8',
         register
           ? 'gap-y-3 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_auto]'
-          : 'border-t border-tinte/15 md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)_auto]',
+          : 'border-t-2 border-tinte md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)_auto]',
         register && (v.organisation ? TOENUNG[v.organisation] : 'hover:bg-sand'),
       )}
     >

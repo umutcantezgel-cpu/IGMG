@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Fragment, type ReactNode } from 'react';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
+import { Wochenband } from '@/components/website/veranstaltungen/Wochenband';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
 import { JsonLd } from '@/components/website/JsonLd';
 import { NachrichtAufmacher, NachrichtKachel } from '@/components/website/nachrichten/Aufmacher';
@@ -19,7 +20,8 @@ import type { Locale } from '@/i18n/routing';
 import { gemeindeGraph } from '@/lib/seo/jsonld';
 import { basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { sichtbareAbschnitte, type StartseitenAbschnitt } from '@/lib/startseite/abschnitte';
-import { cn } from '@/lib/utils';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { tagPlus } from '@/lib/kalender/raster';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeDesTages } from '@/server/queries/des-tages';
 import { ladeNachrichten, waehleAufmacher } from '@/server/queries/nachrichten';
@@ -40,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Startseite (design/Home.dc.html, Blatt S01): Hero mit Tagesbogen (großer Moment B-06, ersetzt den Foto-Platzhalter;
  * im Ramadan der Fastenbogen B-20), „Was Sie hier finden“ (sechs Einstiege mit je einem Satz Nutzen, fest unter dem
  * Kopf), „Unsere neue Moschee – eröffnet“ (Vorführpfad Station 1, ruhig, ohne Bewegung),
- * kommende Veranstaltungen (6 oder 3, volle Reihen), Neuigkeiten (1 + 3), „Aus dem Dachverband“ (Freitagspredigt vom
+ * die Woche als Teppich mit den Terminen danach, Neuigkeiten (1 + 3), „Aus dem Dachverband“ (Freitagspredigt vom
  * {Datum} und bis zu drei Gemeinschaftsthemen der IGMG, Marktstart P3); darunter Vers und Hadith des Tages, sobald
  * die religiöse Prüfung Einträge freigegeben hat. Der Kopf mit Tagesbogen steht fest oben; Reihenfolge und Sichtbarkeit
  * der übrigen Abschnitte pflegt die Redaktion unter Verwaltung › Startseite (F-40). Ohne Datenbank oder ohne gültige
@@ -50,11 +52,13 @@ export default async function Startseite() {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('start');
   const kommende = (await ladeVeranstaltungen()).filter((v) => !v.vergangen);
-  // Volle Reihen im Dreierraster: sechs, sonst drei (bei fünf Terminen bliebe am Desktop eine Lücke)
-  const veranstaltungen = kommende.slice(0, kommende.length >= 6 ? 6 : 3);
   const nachrichten = await ladeNachrichten();
   // „Heute“ aus dem gecachten Datum (statische Seite, keine laufende Uhr im Vorrendern)
   const heute = (await heuteBerlin()).datum;
+  // Die laufende Woche liegt auf dem Teppich; als Zeilen darunter stehen die nächsten drei Termine danach
+  const spaeter = tagPlus(heute, 7);
+  const dieseWoche = kommende.some((v) => berlinerDatum(new Date(v.beginn)) < spaeter);
+  const danach = kommende.filter((v) => berlinerDatum(new Date(v.beginn)) >= spaeter).slice(0, 3);
   // Aufmacher (ST-1): eine Empfehlung zählt nur innerhalb der Frist, sonst steht der neueste Beitrag oben
   const aufmacher = waehleAufmacher(nachrichten, heute);
   const weitere = nachrichten.filter((n) => n !== aufmacher).slice(0, 3);
@@ -75,15 +79,23 @@ export default async function Startseite() {
             ziel="/veranstaltungen"
             zielText={t('alleVeranstaltungen')}
           />
-          {veranstaltungen.length > 0 ? (
-            <ul className="border-b border-tinte/15">
-              {/* Telefon (H-C03): höchstens drei Termine; der Rest über „Alle Veranstaltungen anzeigen“ */}
-              {veranstaltungen.map((v, i) => (
-                <li key={v.id} className={cn(i >= 3 && 'max-md:hidden')}>
-                  <TerminZeile v={v} sprache={sprache} />
-                </li>
-              ))}
-            </ul>
+          {kommende.length > 0 ? (
+            <>
+              {dieseWoche ? (
+                <div className="md:mx-6 2xl:mx-0">
+                  <Wochenband liste={kommende} heute={heute} sprache={sprache} stufe={3} />
+                </div>
+              ) : null}
+              {danach.length ? (
+                <ul className="border-b-2 border-tinte">
+                  {danach.map((v) => (
+                    <li key={v.id}>
+                      <TerminZeile v={v} sprache={sprache} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
           ) : (
             <div className="flex flex-col items-center gap-4 rounded-lg bg-sand px-6 py-12 text-center">
               <Zustandsgrafik art="leer" />
@@ -95,18 +107,19 @@ export default async function Startseite() {
     ),
     neuigkeiten: (
       <section aria-labelledby="neuigkeiten-titel" className="bg-weiss">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+        <div className="flex flex-col gap-10 py-abschnitt md:gap-14">
           <Abschnittskopf
             id="neuigkeiten-titel"
             titel={t('neuigkeitenTitel')}
             text={t('neuigkeitenText')}
             ziel="/nachrichten"
             zielText={t('alleNeuigkeiten')}
+            className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8"
           />
           {aufmacher ? (
             <>
               <NachrichtAufmacher n={aufmacher} sprache={sprache} />
-              <ul className="grid gap-x-8 gap-y-6 md:grid-cols-3">
+              <ul className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-8 gap-y-6 px-4 md:grid-cols-3 md:px-8">
                 {weitere.map((n) => (
                   <li key={n.id}>
                     <NachrichtKachel n={n} sprache={sprache} />

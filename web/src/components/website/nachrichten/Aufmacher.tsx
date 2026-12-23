@@ -34,35 +34,41 @@ function tagUndMonat(iso: string, sprache: Sprache, mitJahr: boolean) {
 }
 const LINK = 'text-current no-underline after:absolute after:inset-0 hover:text-current';
 
-/** Aufmacher (Redesign, ADR 0055): Bild oder Fliese über die ganze Breite, darunter der Titel in Abschnittsgröße. */
+/** Aufmacher der Startseite (ADR 0055): von Fensterrand zu Fensterrand, links Bild oder Fliese, rechts der Titel auf Tiefgrün. */
 export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sprache: Sprache }) {
   const a = await angaben(n, sprache);
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative grid overflow-hidden rounded-lg bg-gruen-950 text-weiss lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      className="group relative grid overflow-clip bg-gruen-950 text-weiss lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
     >
       <div className="overflow-hidden">
         {n.bild ? (
-          <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className="aspect-16/10 size-full" />
+          <MedienBild
+            bild={n.bild}
+            sprache={sprache}
+            morph="bild"
+            sizes={SIZES_AUFMACHER}
+            className="aspect-16/10 size-full lg:aspect-auto lg:min-h-130"
+          />
         ) : (
           <Bildplatzhalter
             morph="bild"
             beschriftung={a.foto}
             kennung={n.slug}
-            className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105"
+            className="aspect-16/10 size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105 lg:aspect-auto lg:min-h-130"
           />
         )}
       </div>
-      <div className="flex flex-col justify-between gap-8 p-6 md:p-10">
+      <div className="flex max-w-160 flex-col justify-between gap-8 px-4 py-8 md:p-10 lg:p-14">
         <p className="flex flex-wrap gap-x-4 text-18 text-gruen-100">
           <span className="font-bold text-gold">{a.kategorie}</span>
           <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
         </p>
         <div className="flex flex-col gap-4">
-          <h3 lang={a.titel.lang} data-morph="titel" className="text-display-2 font-bold text-balance">
+          <h3 lang={a.titel.lang} data-morph="titel" className="text-display-1 font-bold text-balance wrap-break-word hyphens-auto">
             <Link href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }} className={cn(LINK, 'outline-weiss')}>
-              {a.titel.text}
+              {mitStrich(a.titel.text)}
             </Link>
           </h3>
           {a.kurz.text ? (

@@ -87,7 +87,7 @@ const GEWEBE =
 const SCHILD_LINKS_AB = 62;
 
 /**
- * Wochenteppich der Veranstaltungsseite (ADR 0055, Muster 18): ein Himmel über die ganze Woche, von 5 bis 24 Uhr in den
+ * Wochenteppich (Veranstaltungsseite und Startseite; ADR 0055, Muster 18): ein Himmel über die ganze Woche, von 5 bis 24 Uhr in den
  * Farben der Gebetszeiten (Zeiten des ersten Tages; bis zum siebten sind es wenige Minuten), darüber sieben Reihen, eine je
  * Tag ab heute. Ab lg liegt jeder Termin als goldenes Feld genau dort, wo er stattfindet, und so breit, wie er dauert; das
  * Schild daneben nennt Zeit und Titel. Darunter ist die Woche eine Liste: Schild über die ganze Breite, die Lage im Tag
@@ -95,7 +95,19 @@ const SCHILD_LINKS_AB = 62;
  * stündlich erneuerten Datum (`heuteBerlin`), die Termine aus `ladeVeranstaltungen`. Himmel und Achse sind Bild
  * (`aria-hidden`); Bildschirmleser hören je Tag das Datum und die Termine bzw. „kein Termin“.
  */
-export async function Wochenband({ liste, heute, sprache }: { liste: readonly Quelle[]; heute: string; sprache: Sprache }) {
+export async function Wochenband({
+  liste,
+  heute,
+  sprache,
+  stufe = 2,
+}: {
+  liste: readonly Quelle[];
+  heute: string;
+  sprache: Sprache;
+  /** Überschriftenebene: 3 unter einem eigenen Abschnittskopf (Startseite) */
+  stufe?: 2 | 3;
+}) {
+  const H = `h${stufe}` as const;
   const [t, tl, fenster] = await Promise.all([getTranslations('wochenband'), getTranslations('leiste'), ladeGebetszeitenFenster()]);
   const tage = await wocheGecacht(liste, heute);
   const quelle = new Map(liste.map((v) => [v.id, v]));
@@ -116,9 +128,12 @@ export async function Wochenband({ liste, heute, sprache }: { liste: readonly Qu
         <Borte className="absolute inset-y-8 right-0 w-8 max-md:hidden" />
         <div className="px-2 pt-4 pb-3 md:px-6 md:pt-8 md:pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-            <h2 id="wochenband-titel" className="text-display-2 font-bold text-balance">
+            <H
+              id="wochenband-titel"
+              className={cn('font-bold text-balance', stufe === 2 ? 'text-display-2' : 'text-30 leading-tight md:text-36')}
+            >
               {t('kennung')}
-            </h2>
+            </H>
             <p className="zeit text-20 md:text-24">{zeitraum}</p>
           </div>
           <div aria-hidden className="mt-6 pl-(--tag) max-xl:hidden">

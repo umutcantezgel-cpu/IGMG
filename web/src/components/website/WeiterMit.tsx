@@ -20,7 +20,7 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
 /**
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
  * endet eine Bereichsseite mit dem Titel der nächsten im selben Bereich – die ganze Fläche ist ein Link, daneben die
- * Fliese der Zielseite. Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * Fliese der Zielseite, darüber eine helle Fuge zur Fläche davor. Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
  */
 export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich; seite: string; sprache: Locale }) {
   const glasur = GLASUR[bereich];
@@ -41,7 +41,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
     <nav
       aria-label={t('label')}
       data-weiter={bereich}
-      className={cn('group relative isolate overflow-clip text-weiss print:hidden', glasur.flaeche)}
+      className={cn('group relative isolate overflow-clip border-t-8 border-papier text-weiss print:hidden', glasur.flaeche)}
     >
       <div className="mx-auto grid max-w-(--container-inhalt) md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col justify-center gap-3 px-4 py-14 md:px-8 md:py-20">
