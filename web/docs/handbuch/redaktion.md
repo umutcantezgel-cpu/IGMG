@@ -2,7 +2,7 @@
 
 Für alle, die auf der Website der Gemeinde Nachrichten, Seiten, Menüs und die Anzeige im Gebetsraum pflegen. Du brauchst kein Technikwissen. Die Schritte sind kurz.
 
-**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
+**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
 
 ## 1. Das Wichtigste vorab
 
@@ -22,6 +22,8 @@ Für alle, die auf der Website der Gemeinde Nachrichten, Seiten, Menüs und die 
 Die Sitzung dauert höchstens **8 Stunden**. Danach meldest du dich neu an.
 
 Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltungen, Ankündigungen, Seiten, Menüs, Weiterleitungen, Anzeige, Medien und mehr. **Organisationsredaktion** darf nur Inhalte der **eigenen Organisation** ändern.
+
+**Schnell dorthin:** Oben steht **„Springen“** (Tasten `Strg` + `K`, am Mac `⌘` + `K`). Tippe, was du suchst – auch „Flyer“, „Excel“ oder „Namaz“ führt zum richtigen Bereich. Darüber liegen die häufigsten Handgriffe, zum Beispiel „Neuigkeit schreiben“.
 
 ## 3. Nachrichten schreiben (Neuigkeiten)
 
@@ -159,6 +161,19 @@ Der Bildschirm im Gebetsraum zeigt die Gebetszeiten und dazwischen **Folien**. D
 6. **Papierkorb:** nach 30 Tagen endgültig gelöscht.
 
 **Widerruft jemand die Einwilligung für ein Foto?** Entferne das Foto aus allen Inhalten, lege es in den Papierkorb **und** lösche es endgültig. Sage der Technik Bescheid, damit die Kopie auf dem lokalen Server auch gelöscht wird.
+
+### 9.1 Aushang, Beitrag und Story aus einem Termin
+
+Aus jedem Termin macht die Verwaltung ein fertiges Bild im Aussehen der Website – kein Zeichenprogramm nötig.
+
+1. Verwaltung → **„Aushänge & Bilder“** (oder in der Veranstaltung auf **„Aushang & Bild“**).
+2. **Termin** wählen und **„Übernehmen“**. Ohne Termin: „Eigener Text ohne Termin“.
+3. **Wofür?** „Aushang A4“ zum Ausdrucken, „Beitrag“ für Instagram, „Status & Story“ für WhatsApp und Instagram.
+4. **Aufbau**, **Farbe** und **Sprache** aussuchen. „Andere Fliesen“ legt ein neues Muster.
+5. **Text** prüfen: Tag, Uhrzeit und Ort müssen stimmen. Eine zweite Zeile, zum Beispiel auf Türkisch, ist möglich. Der **QR-Code** führt zur Seite des Termins.
+6. **„Drucken“**, **„Als Bild speichern“** oder am Telefon **„Teilen“**.
+
+Das Bild entsteht in deinem Browser und wird nirgends gespeichert. Koranverse und Hadithe gehören nicht auf den Aushang (siehe 1).
 
 ## 10. Checkliste vor dem Veröffentlichen
 
