@@ -74,21 +74,24 @@ export async function DachverbandAbschnitt(props: Variante) {
     const liste = sichtbareEintraege(eintraege, heute.datum).slice(0, EINTRAEGE_NACHRICHTEN);
     if (!liste.length) return null;
     return (
-      <section aria-labelledby="dachverband-titel" className="mb-10 flex flex-col gap-5 md:mb-14">
-        <div className="flex flex-col gap-2">
+      <section
+        aria-labelledby="dachverband-titel"
+        className="mb-10 grid gap-x-16 gap-y-5 md:mb-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+      >
+        <div className="flex flex-col gap-2 lg:sticky lg:top-8 lg:self-start">
           <h2 id="dachverband-titel" className="text-display-2 font-bold text-balance">
             {t('abschnitt.kennung')}
           </h2>
           <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('abschnitt.nachrichtenText')}</p>
         </div>
-        <ul className="grid min-w-0 gap-x-12 border-b-2 border-tinte lg:grid-cols-2">
+        <ul className="flex min-w-0 flex-col border-b-2 border-tinte">
           {liste.map((e) => (
             <li key={e.schluessel} className="border-t-2 border-tinte">
               <DachverbandKarte eintrag={e} sprache={sprache} rahmen={false} className="px-0 py-6 md:px-0" />
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap gap-x-6 gap-y-1">
+        <div className="flex flex-wrap gap-x-6 gap-y-1 lg:col-start-2">
           <a
             href={alle.href}
             hrefLang={alle.zielSprache}

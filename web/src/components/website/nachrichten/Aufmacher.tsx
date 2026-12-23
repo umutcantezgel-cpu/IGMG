@@ -215,11 +215,8 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
   );
 }
 
-/**
- * Weiterer Beitrag in der Reihe: Fliese im Hochformat, Datum, Titel. `liste` (Nachrichtenseite): Kategorie mit
- * Marke und Linkname „Weiterlesen: …“.
- */
-export async function NachrichtKachel({ n, sprache, liste = false }: { n: NachrichtDaten; sprache: Sprache; liste?: boolean }) {
+/** Weiterer Beitrag in der Reihe (Startseite): Fliese im Hochformat, Kategorie, Datum, Titel. */
+export async function NachrichtKachel({ n, sprache }: { n: NachrichtDaten; sprache: Sprache }) {
   const a = await angaben(n, sprache);
   return (
     <article data-morph-karte={`n-${n.slug}`} className="group relative flex gap-4 md:flex-col">
@@ -237,17 +234,12 @@ export async function NachrichtKachel({ n, sprache, liste = false }: { n: Nachri
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16 text-tinte-2">
-          {liste ? (
-            <KategorieWort n={n} name={a.kategorie} />
-          ) : (
-            <span className={cn('font-bold', n.wichtig ? 'text-fehler' : 'text-gruen-800')}>{a.kategorie}</span>
-          )}
+          <span className={cn('font-bold', n.wichtig ? 'text-fehler' : 'text-gruen-800')}>{a.kategorie}</span>
           <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
         </p>
         <h3 lang={a.titel.lang} data-morph="titel" className="text-24 leading-tight font-bold text-balance wrap-break-word hyphens-auto">
           <Link
             href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }}
-            aria-label={liste ? `${a.weiterlesen}: ${a.titel.text}` : undefined}
             className="text-tinte no-underline decoration-tuerkis-hell decoration-2 underline-offset-4 group-hover:text-gruen-800 group-hover:underline after:absolute after:inset-0"
           >
             {a.titel.text}
@@ -256,5 +248,84 @@ export async function NachrichtKachel({ n, sprache, liste = false }: { n: Nachri
         {a.kurz.text ? <p className="text-18 text-pretty text-tinte-2 max-md:hidden">{a.kurz.text}</p> : null}
       </div>
     </article>
+  );
+}
+
+const GLASUREN = ['bg-kobalt', 'bg-koralle', 'bg-tuerkis'] as const;
+
+/**
+ * Drei Beiträge als Fliesenwand von Fensterrand zu Fensterrand (Nachrichtenseite): der erste groß, die zwei anderen daneben
+ * übereinander. Fliese oder Foto und Glasur stoßen mit einer hellen Fuge aneinander.
+ */
+export async function Nachrichtenwand({ liste, sprache }: { liste: readonly NachrichtDaten[]; sprache: Sprache }) {
+  const daten = await Promise.all(liste.slice(0, 3).map(async (n) => ({ n, a: await angaben(n, sprache) })));
+  return (
+    <ul className="grid gap-1 border-y-4 border-papier lg:grid-cols-2 lg:grid-rows-2">
+      {daten.map(({ n, a }, i) => (
+        <li key={n.id} className={cn('flex min-w-0', i === 0 && 'lg:row-span-2')}>
+          <article
+            data-morph-karte={`n-${n.slug}`}
+            className={cn(
+              'group relative grid min-w-0 flex-1 overflow-clip text-weiss',
+              GLASUREN[i],
+              i === 0 ? 'lg:grid-rows-[minmax(20rem,1fr)_auto]' : 'sm:grid-cols-2',
+            )}
+          >
+            <div className={cn('overflow-clip', i > 0 && 'sm:order-2')}>
+              <div className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-105">
+                {n.bild ? (
+                  <MedienBild
+                    bild={n.bild}
+                    sprache={sprache}
+                    morph="bild"
+                    sizes={SIZES_AUFMACHER}
+                    className="aspect-3/2 size-full sm:aspect-auto sm:min-h-72"
+                  />
+                ) : (
+                  <Bildplatzhalter
+                    morph="bild"
+                    beschriftung={a.foto}
+                    kennung={n.slug}
+                    className="aspect-3/2 size-full sm:aspect-auto sm:min-h-72"
+                  />
+                )}
+              </div>
+            </div>
+            <div className={cn('flex min-w-0 flex-col gap-4 px-4 py-8 md:p-8', i === 0 ? 'lg:p-14' : 'justify-between lg:p-10')}>
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">
+                <span className="inline-flex items-center gap-2 font-bold">
+                  <KategorieMarke kategorie={n.wichtig ? 'wichtig' : n.kategorie} />
+                  {a.kategorie}
+                </span>
+                <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
+              </p>
+              <div className="flex flex-col gap-3">
+                <h3
+                  lang={a.titel.lang}
+                  data-morph="titel"
+                  className={cn(
+                    'font-bold text-balance wrap-break-word hyphens-auto',
+                    i === 0 ? 'text-display-2' : 'text-30 leading-tight',
+                  )}
+                >
+                  <Link
+                    href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }}
+                    aria-label={`${a.weiterlesen}: ${a.titel.text}`}
+                    className={cn(LINK, 'decoration-2 underline-offset-6 outline-weiss group-hover:underline')}
+                  >
+                    {mitStrich(a.titel.text)}
+                  </Link>
+                </h3>
+                {a.kurz.text ? (
+                  <p lang={a.kurz.lang} className={cn('max-w-text text-pretty', i === 0 ? 'text-20 leading-einleitung' : 'text-18')}>
+                    {a.kurz.text}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
   );
 }

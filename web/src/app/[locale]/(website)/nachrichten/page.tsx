@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
 import { Ankuendigungen } from '@/components/website/nachrichten/Ankuendigungen';
-import { NachrichtBuehne, NachrichtKachel } from '@/components/website/nachrichten/Aufmacher';
+import { NachrichtBuehne, Nachrichtenwand } from '@/components/website/nachrichten/Aufmacher';
 import { NachrichtenRegister } from '@/components/website/nachrichten/NachrichtenRegister';
 import { NachrichtenFilter } from '@/components/website/nachrichten/NachrichtenFilter';
 import { Link } from '@/i18n/link';
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Nachrichten (ADR 0055): Ankündigungen, der neueste Beitrag randlos direkt unter dem Himmel, drei Kacheln; danach der
+ * Nachrichten (ADR 0055): Ankündigungen, der neueste Beitrag randlos direkt unter dem Himmel, drei weitere als Fliesenwand; danach der
  * Kategoriefilter und das Register mit haftender Jahreszahl; zum Schluss „Aus dem Dachverband“ (Marktstart P3, nur Links zur
  * IGMG).
  */
@@ -42,7 +42,7 @@ export default async function NachrichtenSeite() {
     },
   );
   const [erste, ...uebrige] = liste;
-  // Kacheln nur als volle Dreierreihe; sonst stehen alle übrigen Beiträge im Register
+  // Fliesenwand nur mit drei Beiträgen; sonst stehen alle übrigen Beiträge im Register
   const kacheln = uebrige.length >= 3 ? uebrige.slice(0, 3) : [];
   const register = uebrige.slice(kacheln.length);
   return (
@@ -52,15 +52,7 @@ export default async function NachrichtenSeite() {
       {erste ? (
         <div className="flex flex-col gap-12 md:gap-16">
           <NachrichtBuehne n={erste} sprache={sprache} />
-          {kacheln.length ? (
-            <ul className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-8 gap-y-6 px-4 md:grid-cols-3 md:px-8">
-              {kacheln.map((n) => (
-                <li key={n.id}>
-                  <NachrichtKachel n={n} sprache={sprache} liste />
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {kacheln.length ? <Nachrichtenwand liste={kacheln} sprache={sprache} /> : null}
         </div>
       ) : null}
       <div className="py-abschnitt">
