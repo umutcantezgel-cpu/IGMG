@@ -13,6 +13,7 @@ import { morphStil } from '@/components/website/morph';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { AehnlicheArtikel } from '@/components/website/nachrichten/AehnlicheArtikel';
+import { Aushang, istKurzmeldung, Nachbarblaetter } from '@/components/website/nachrichten/Aushang';
 import { AutorZeile } from '@/components/website/nachrichten/Autor';
 import { DetailKopf } from '@/components/website/DetailKopf';
 import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
@@ -27,7 +28,13 @@ import { ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 import { auszugImRumpf, lesezeitAngabe, ohnePlatzhalterImDokument } from '@/lib/inhalt/tiptap';
 import { nachricht } from '@/lib/seo/jsonld';
 import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
-import { ladeAehnlicheNachrichten, ladeNachricht, ladeNachrichtenSlugs, type NachrichtDaten } from '@/server/queries/nachrichten';
+import {
+  ladeAehnlicheNachrichten,
+  ladeNachricht,
+  ladeNachrichten,
+  ladeNachrichtenSlugs,
+  type NachrichtDaten,
+} from '@/server/queries/nachrichten';
 
 export const ensureStatic = 'navigation';
 
@@ -107,6 +114,70 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
   const minuten = inhalt ? lesezeitAngabe(inhalt.doc, n.lesezeit) : null;
   const inhaltLang = inhalt?.rueckfall ? 'de' : undefined;
 
+  const rueckweg = (
+    <Link
+      href="/nachrichten"
+      className="inline-flex min-h-12 items-center gap-2 font-bold text-licht-text underline decoration-2 underline-offset-4 hover:text-licht-text"
+    >
+      <ArrowLeft aria-hidden className="size-5" />
+      {t('zurueckListe')}
+    </Link>
+  );
+  // Gegenstück zum Kartenbild (O-13): Titel und Bild wandern von der Liste hierher
+  const bild = (
+    <div className="size-full" style={morphStil(`n-${n.slug}-bild`)}>
+      {n.bild ? (
+        <MedienBild bild={n.bild} sprache={sprache} vorladen sizes="(min-width: 1024px) 67vw, 100vw" className="size-full" />
+      ) : (
+        <NachrichtBild kopf n={n} beschriftung={tk('fotoBeitrag')} className="size-full" />
+      )}
+    </div>
+  );
+  const kennung = (
+    <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18">
+      <span className="inline-flex items-center gap-2 font-bold">
+        <KategorieMarke kategorie={n.kategorie} />
+        {tk(`nkat_${n.kategorie}`)}
+      </span>
+      {n.wichtig ? (
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-fehler px-3.5 py-1 text-16 font-bold text-weiss">
+          <KategorieMarke kategorie="wichtig" />
+          {tk('nkat_wichtig')}
+        </span>
+      ) : null}
+      {rueckfall ? (
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info">
+          <Languages aria-hidden className="size-4" />
+          {ta('nurDeutsch')}
+        </span>
+      ) : null}
+    </p>
+  );
+  const fuss = (
+    <>
+      {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
+      <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
+      <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
+    </>
+  );
+  const ohneInhalt = (
+    // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
+    <div className="flex flex-col items-start gap-4">
+      <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
+      <Link
+        href="/kontakt"
+        className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
+      >
+        {t('ohneInhaltKontakt')}
+        <ArrowRight aria-hidden className="size-5" />
+      </Link>
+    </div>
+  );
+  // Kurze Meldungen hängen als Blatt am Brett (`Aushang`), daneben die Beiträge davor und danach
+  const kurzmeldung = istKurzmeldung(kurz.text, inhalt?.doc ?? null) && !n.schlagwoerter.length;
+  const alle = kurzmeldung ? await ladeNachrichten() : [];
+  const stelle = alle.findIndex((a) => a.id === n.id);
+
   return (
     <Seitenrahmen
       bereich="moschee"
@@ -125,111 +196,94 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
           sprache: titel.lang ?? sprache,
         })}
       />
-      <DetailKopf
-        oben={
-          <Link
-            href="/nachrichten"
-            className="inline-flex min-h-12 items-center gap-2 font-bold text-licht-text underline decoration-2 underline-offset-4 hover:text-licht-text"
-          >
-            <ArrowLeft aria-hidden className="size-5" />
-            {t('zurueckListe')}
-          </Link>
-        }
-        // Gegenstück zum Kartenbild (O-13): Titel und Bild wandern von der Liste hierher
-        bild={
-          <div className="size-full" style={morphStil(`n-${n.slug}-bild`)}>
-            {n.bild ? (
-              <MedienBild bild={n.bild} sprache={sprache} vorladen sizes="(min-width: 1024px) 67vw, 100vw" className="size-full" />
-            ) : (
-              <NachrichtBild kopf n={n} beschriftung={tk('fotoBeitrag')} className="size-full" />
-            )}
-          </div>
-        }
-        kennung={
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18">
-            <span className="inline-flex items-center gap-2 font-bold">
-              <KategorieMarke kategorie={n.kategorie} />
-              {tk(`nkat_${n.kategorie}`)}
-            </span>
-            {n.wichtig ? (
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-fehler px-3.5 py-1 text-16 font-bold text-weiss">
-                <KategorieMarke kategorie="wichtig" />
-                {tk('nkat_wichtig')}
-              </span>
-            ) : null}
-            {rueckfall ? (
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info">
-                <Languages aria-hidden className="size-4" />
-                {ta('nurDeutsch')}
-              </span>
-            ) : null}
-          </p>
-        }
-        titel={titel.text}
-        titelLang={titel.lang}
-        titelStil={morphStil(`n-${n.slug}-titel`, 'text')}
-        kinder={
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-20 leading-snug">
+      {kurzmeldung ? (
+        <Aushang
+          rueckweg={rueckweg}
+          bild={bild}
+          kennung={kennung}
+          titel={titel.text}
+          titelLang={titel.lang}
+          titelStil={morphStil(`n-${n.slug}-titel`, 'text')}
+          datum={
             <time dateTime={n.veroeffentlichtAm} className="zeit">
               {t('datumZeit', { datum: datumLang(veroeffentlicht, sprache), zeit: uhrzeit(veroeffentlicht, sprache) })}
             </time>
-            {/* Kurze Meldungen und Beiträge ohne Rumpf tragen keine Lesezeit */}
-            {minuten ? <span className="text-tinte-2">{t('lesezeit', { minuten })}</span> : null}
-          </p>
-        }
-      />
+          }
+          fuss={fuss}
+          nachbarn={
+            <Nachbarblaetter
+              name={t('nachbarn')}
+              neuer={alle[stelle - 1]}
+              aelter={stelle < 0 ? undefined : alle[stelle + 1]}
+              texte={{ neuer: t('neuer'), aelter: t('aelter'), foto: tk('fotoBeitrag') }}
+              sprache={sprache}
+            />
+          }
+        >
+          {zeigeUntertitel && kurz.text ? <p lang={kurz.lang}>{kurz.text}</p> : null}
+          {inhalt ? (
+            <RichText doc={inhalt.doc} lang={inhaltLang} bilder={n.textBilder} sprache={sprache} className="aushang-rumpf" />
+          ) : (
+            ohneInhalt
+          )}
+        </Aushang>
+      ) : (
+        <>
+          <DetailKopf
+            oben={rueckweg}
+            bild={bild}
+            kennung={kennung}
+            titel={titel.text}
+            titelLang={titel.lang}
+            titelStil={morphStil(`n-${n.slug}-titel`, 'text')}
+            kinder={
+              <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-20 leading-snug">
+                <time dateTime={n.veroeffentlichtAm} className="zeit">
+                  {t('datumZeit', { datum: datumLang(veroeffentlicht, sprache), zeit: uhrzeit(veroeffentlicht, sprache) })}
+                </time>
+                {/* Kurze Meldungen und Beiträge ohne Rumpf tragen keine Lesezeit */}
+                {minuten ? <span className="text-tinte-2">{t('lesezeit', { minuten })}</span> : null}
+              </p>
+            }
+          />
 
-      {/* Heftband oben am Fenster: so weit gewebt, wie der Beitrag gelesen ist */}
-      <div className="siraze-rahmen">
-        <span aria-hidden className="siraze print:hidden" />
-        <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
-          <article className="beitragstext">
-            {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
-            {kurzEroeffnet ? (
-              <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
-            ) : erster ? (
-              <ErsterAbsatz absatz={erster} lang={inhaltLang} />
-            ) : null}
-            {rumpf ? (
-              <RichText doc={rumpf} lang={inhaltLang} bilder={n.textBilder} sprache={sprache} />
-            ) : inhalt ? null : (
-              // Kein Rumpf (nicht gepflegt oder nur Sätze mit Platzhalter): ein ruhiger Satz mit dem Weg zur Gemeinde
-              <div className="flex flex-col items-start gap-4">
-                <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
-                <Link
-                  href="/kontakt"
-                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
-                >
-                  {t('ohneInhaltKontakt')}
-                  <ArrowRight aria-hidden className="size-5" />
-                </Link>
-              </div>
-            )}
-          </article>
-          <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 md:sticky md:top-28">
-            {/* Absender ist die Gemeinde mit ihrem Logo – keine erfundene Person (G-04) */}
-            <AutorZeile name={t('autorName')} funktion={t('autorFunktion')} logo={LOGOS.at} />
-            <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('teilenKopiert'), fehler: t('teilenFehler') }} />
-            {n.schlagwoerter.length ? (
-              <section aria-labelledby="nachricht-schlagwoerter" className="flex flex-col gap-3">
-                <h2 id="nachricht-schlagwoerter" className="text-24 leading-tight font-bold">
-                  {t('schlagwoerter')}
-                </h2>
-                <ul className="flex flex-wrap gap-2">
-                  {n.schlagwoerter.map((s, i) => {
-                    const w = textMitSprache(s, sprache);
-                    return (
-                      <li key={i} lang={w.lang} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
-                        #{w.text}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ) : null}
-          </aside>
-        </div>
-      </div>
+          {/* Heftband oben am Fenster: so weit gewebt, wie der Beitrag gelesen ist */}
+          <div className="siraze-rahmen">
+            <span aria-hidden className="siraze print:hidden" />
+            <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-x-10 md:px-8 md:pt-14 lg:gap-x-16">
+              <article className="beitragstext">
+                {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
+                {kurzEroeffnet ? (
+                  <Leitsatz lang={kurz.lang}>{kurz.text}</Leitsatz>
+                ) : erster ? (
+                  <ErsterAbsatz absatz={erster} lang={inhaltLang} />
+                ) : null}
+                {rumpf ? <RichText doc={rumpf} lang={inhaltLang} bilder={n.textBilder} sprache={sprache} /> : inhalt ? null : ohneInhalt}
+              </article>
+              <aside className="flex min-w-0 flex-col items-start gap-8 border-t-4 border-tinte pt-6 md:sticky md:top-28">
+                {fuss}
+                {n.schlagwoerter.length ? (
+                  <section aria-labelledby="nachricht-schlagwoerter" className="flex flex-col gap-3">
+                    <h2 id="nachricht-schlagwoerter" className="text-24 leading-tight font-bold">
+                      {t('schlagwoerter')}
+                    </h2>
+                    <ul className="flex flex-wrap gap-2">
+                      {n.schlagwoerter.map((s, i) => {
+                        const w = textMitSprache(s, sprache);
+                        return (
+                          <li key={i} lang={w.lang} className="inline-flex rounded-pill bg-sand px-4 py-1 text-16 font-bold text-tinte">
+                            #{w.text}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ) : null}
+              </aside>
+            </div>
+          </div>
+        </>
+      )}
       {aehnliche.length ? <AehnlicheArtikel titel={t('aehnlich')} artikel={aehnliche} sprache={sprache} /> : null}
     </Seitenrahmen>
   );

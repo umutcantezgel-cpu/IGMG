@@ -88,18 +88,18 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
 }
 
 /**
- * Aufmacher der Nachrichtenseite: Fliese oder Foto randlos über die ganze Breite, der Titel liegt auf einem Papierfeld, das
- * nur den unteren Rand überdeckt – dieselbe Komposition wie im Kopf des Beitrags (`DetailKopf`), beide wandern beim Öffnen
- * dorthin.
+ * Aufmacher der Nachrichtenseite: am Rechner links der Titel, rechts Nische oder Foto bis zum Fensterrand, beides im ersten
+ * Bildschirm; am Telefon liegt der Titel auf einem Papierfeld über dem unteren Rand des Bildes. Beide wandern beim Öffnen in den
+ * Beitrag.
  */
 export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprache: Sprache }) {
   const a = await angaben(n, sprache);
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative isolate overflow-clip lg:pt-[calc(var(--bild)-(--spacing(32)))] lg:[--bild:--spacing(108)]"
+      className="group relative isolate overflow-clip lg:flex lg:min-h-124 lg:flex-col lg:justify-center"
     >
-      <div className="h-72 overflow-clip md:h-112 lg:absolute lg:inset-x-0 lg:top-0 lg:-z-10 lg:h-(--bild)">
+      <div className="h-72 overflow-clip md:h-112 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-5/12 lg:[&_.dingbild-wand]:[--sockel:9cqh]!">
         <div className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-103">
           {n.bild ? (
             <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes="100vw" vorladen className="size-full" />
@@ -108,8 +108,8 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
           )}
         </div>
       </div>
-      <div className="relative mx-auto max-w-(--container-inhalt) lg:px-8">
-        <div className="relative -mt-14 mr-6 flex flex-col gap-4 bg-papier px-4 pt-6 before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-papier md:-mt-20 md:mr-24 md:gap-5 md:px-8 md:pt-10 lg:mt-0 lg:mr-0 lg:w-8/12 lg:pr-8 lg:pb-4 lg:pl-0">
+      <div className="relative mx-auto w-full max-w-(--container-inhalt) lg:px-8">
+        <div className="relative -mt-14 mr-6 flex flex-col gap-4 bg-papier px-4 pt-6 before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-papier md:-mt-20 md:mr-24 md:gap-5 md:px-8 md:pt-10 lg:mt-0 lg:mr-0 lg:w-7/12 lg:py-14 lg:pr-12 lg:pl-0">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-18">
             <KategoriePille n={n} name={a.kategorie} />
             <time dateTime={n.veroeffentlichtAm} className="zeit text-20">
@@ -249,7 +249,7 @@ export async function Nachrichtenwand({
               'group relative grid min-w-0 flex-1 overflow-clip text-weiss',
               GLASUREN[i],
               reihe
-                ? 'grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[auto_1fr]'
+                ? 'grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[auto_1fr] gross:grid-cols-1'
                 : i === 0
                   ? 'grid-cols-1 lg:grid-rows-[minmax(20rem,1fr)_auto]'
                   : 'grid-cols-1 sm:grid-cols-2',

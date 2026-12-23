@@ -169,6 +169,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
     'formular.css': ['stein-setzt', 'saf-rolle'],
     'post.css': ['stempel-faellt', 'zettel-faellt'],
+    'aushang.css': ['blatt-haengt'],
     'raum.css': ['raum-leuchtet', 'raum-fahrt'],
     'werte.css': ['werte-steigt', 'werte-setzt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
