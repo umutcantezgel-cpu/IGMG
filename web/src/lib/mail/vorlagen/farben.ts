@@ -20,16 +20,15 @@ export const MAILFARBE = {
 
 /**
  * Maße für E-Mails, aus demselben Grund wie die Farben nur hier als px erlaubt. Jeder Wert ist ein Token der Website
- * (tests/unit/token-spiegel.test.ts prüft das gegen src/app/globals.css): Schriftstufen text-18/24/30, Radien
- * --radius-lg/-pill, Abstände als Vielfache von --spacing (4 px). Dazu sechs feste Maße des Mailrahmens, die es auf der
- * Website nicht gibt: Outlook-Breite, Grenze für schmale Bildschirme, Fliesenband, Akzentlinie, Haarlinie, unsichtbarer Vorschautext.
+ * (tests/unit/token-spiegel.test.ts prüft das gegen src/app/globals.css): Schriftstufen text-18/24/36, Radius
+ * --radius-pill, Abstände als Vielfache von --spacing (4 px). Dazu sieben feste Maße des Mailrahmens, die es auf der
+ * Website nicht gibt: Outlook-Breite, Grenze für schmale Bildschirme, Ziegel (breit, schmal), Akzentlinie, Haarlinie, unsichtbarer Vorschautext.
  */
 export const MAILMASS = {
   text: '18px', // --text-18
   zwischentitel: '24px', // --text-24
-  titel: '30px', // --text-30
+  betreff: '36px', // --text-36
   radiusKnopf: '999px', // --radius-pill
-  radius: '14px', // --radius-lg
   abstand1: '4px', // 1 × --spacing
   abstand3: '12px', // 3 × --spacing
   abstand4: '16px', // 4 × --spacing
@@ -40,7 +39,8 @@ export const MAILMASS = {
   knopfHoehe: '48px', // 12 × --spacing (min-h-12, Mindestgröße für Ziele)
   breite: '600px', // Mailrahmen: Outlook-Breite
   schmal: '480px', // Mailrahmen: schmale Bildschirme
-  band: '12px', // Mailrahmen: Fliesenband unter dem Kopf
+  ziegel: '12px', // Mailrahmen: Höhe eines Ziegels im Band
+  ziegelSchmal: '8px', // Mailrahmen: Höhe eines Ziegels auf schmalen Bildschirmen
   akzent: '2px', // Mailrahmen: Linie neben Zitaten
   haar: '1px', // Mailrahmen: Haarlinie und unsichtbarer Vorschautext
   aus: '0px', // Mailrahmen: ausgeblendeter Vorschautext

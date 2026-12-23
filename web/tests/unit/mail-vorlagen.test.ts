@@ -114,18 +114,23 @@ describe('Mailvorlage Benachrichtigung', () => {
 });
 
 describe('Rahmen gemeinsam', () => {
-  it('hat den tiefgrünen Kopf mit dem Betreff, das Fliesenband in den Glasuren, die Fußzeile auf Sand und die Mobilregel', async () => {
+  it('hat den tiefgrünen Kopf mit dem Betreff, das Ziegelband in den Glasuren, die Fußzeile auf Sand und die Mobilregel', async () => {
     const { html, text } = await benachrichtigungMail(BENACHRICHTIGUNG);
     expect(html).toContain(`bgcolor="${MAILFARBE.tiefgruen}"`);
     // Betreff groß im Kopf, in der Textfassung nicht doppelt zur Betreffzeile
     expect(html).toMatch(new RegExp(`<h1 data-skip-in-text="true"[^>]*>${BENACHRICHTIGUNG.betreff}</h1>`));
     expect(text).not.toContain(BENACHRICHTIGUNG.betreff);
+    const band = /<table[^>]*class="igmg-band"[\s\S]*?<\/table>/.exec(html)?.[0] ?? '';
     for (const farbe of [MAILFARBE.kobalt, MAILFARBE.gold, MAILFARBE.tuerkis, MAILFARBE.koralle, MAILFARBE.gruen]) {
-      expect(html).toContain(`padding:0;background:${farbe}`);
+      expect(band).toContain(`bgcolor="${farbe}"`);
     }
+    // Jede Reihe füllt alle 48 Spalten; die ganze Mail bleibt weit unter der Kürzungsgrenze von Gmail (102 kB)
+    for (const reihe of band.split('</tr>').slice(1, -1)) {
+      expect([...reihe.matchAll(/colspan="(\d+)"/gi)].reduce((summe, m) => summe + Number(m[1]), 0)).toBe(48);
+    }
+    expect(html.length).toBeLessThan(40_000);
     expect(html).toContain(`background:${MAILFARBE.sand}`);
     expect(html).toContain('max-width:600px');
-    expect(html).toContain('border-radius:14px');
     expect(html).toContain('@media (max-width: 480px)');
     expect(html).toContain('.igmg-innen { padding: 24px !important; }');
   });

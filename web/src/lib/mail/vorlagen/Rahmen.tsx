@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-head-element -- E-Mail-HTML, keine Next.js-Seite */
 import type { CSSProperties, ReactNode } from 'react';
 import { MAILFARBE as F, MAILMASS as M } from './farben';
+import { Ziegelband } from './ziegelband';
 
 /**
- * Gemeinsamer Mailrahmen in der Bauweise der Website (ADR 0055): Tiefgrün mit großem Betreff, darunter ein Band aus Fliesen
- * in den fünf Glasuren, dann ruhiger Text in 18 px auf Weiß.
+ * Gemeinsamer Mailrahmen in der Bauweise der Website (ADR 0055): Tiefgrün mit großem Betreff, darunter ein Ziegelband
+ * in den Glasuren der Website, dann ruhiger Text in 18 px auf Weiß.
  * E-Mail-Programme kennen keine CSS-Variablen und keine Webfonts: Tabellen-Layout (role=presentation), Inline-Stile,
  * Hex-Werte nur aus farben.ts (Tokens aus web/src/app/globals.css), keine Bilder, kein SVG.
  * Schmale Bildschirme regelt eine Medienregel im <head>; Programme ohne sie zeigen die Desktop-Abstände.
@@ -26,6 +27,7 @@ const MOBIL_CSS = `
 @media (max-width: ${M.schmal}) {
   .igmg-kopf, .igmg-fuss { padding-left: ${M.abstand6} !important; padding-right: ${M.abstand6} !important; }
   .igmg-innen { padding: ${M.abstand6} !important; }
+  .igmg-band td[height] { height: ${M.ziegelSchmal} !important; }
 }`;
 
 /** Outlook (Word-Darstellung) bekommt eine feste Breite von 600 px; andere Programme sehen nur Kommentare. */
@@ -63,8 +65,7 @@ const VORSCHAU: MailStil = {
 const KOPF: MailStil = {
   background: F.tiefgruen,
   color: F.weiss,
-  padding: `${M.abstand6} ${M.abstand8} ${M.abstand8}`,
-  borderRadius: `${M.radius} ${M.radius} 0 0`,
+  padding: `${M.abstand8} ${M.abstand8} ${M.abstand8}`,
   fontFamily: SCHRIFT_TITEL,
   fontSize: M.text,
   fontWeight: 700,
@@ -73,22 +74,12 @@ const KOPF: MailStil = {
 
 /** Betreff groß im Kopf; in der Textfassung entfällt er, dort steht er schon in der Betreffzeile. */
 const TITEL: MailStil = {
-  margin: `${M.abstand6} 0 0`,
+  margin: `${M.abstand5} 0 0`,
   color: F.weiss,
   fontFamily: SCHRIFT_TITEL,
-  fontSize: M.titel,
+  fontSize: M.betreff,
   fontWeight: 700,
-  lineHeight: '1.15',
-};
-
-/** Fliesenband unter dem Kopf: eine Reihe Zellen in den Glasuren der Website, ohne Text (rein dekorativ). */
-const BAND = [F.kobalt, F.gold, F.tuerkis, F.koralle, F.gruen, F.kobalt, F.gold, F.tuerkis, F.koralle, F.gruen];
-const FLIESE: MailStil = {
-  height: M.band,
-  fontSize: M.aus,
-  lineHeight: M.band,
-  msoLineHeightRule: 'exactly',
-  padding: 0,
+  lineHeight: '1.1',
 };
 
 const INNEN: MailStil = {
@@ -107,7 +98,6 @@ const FUSS: MailStil = {
   fontFamily: SCHRIFT_TEXT,
   fontSize: M.text,
   lineHeight: '1.5',
-  borderRadius: `0 0 ${M.radius} ${M.radius}`,
 };
 
 export function MailRahmen({
@@ -157,7 +147,7 @@ export function MailRahmen({
                   cellPadding={0}
                   cellSpacing={0}
                   border={0}
-                  style={{ maxWidth: M.breite, background: F.weiss, borderRadius: M.radius }}
+                  style={{ maxWidth: M.breite, background: F.weiss }}
                   {...hintergrund(F.weiss)}
                 >
                   <tbody>
@@ -171,15 +161,7 @@ export function MailRahmen({
                     </tr>
                     <tr>
                       <td style={{ padding: 0 }}>
-                        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
-                          <tbody>
-                            <tr>
-                              {BAND.map((farbe, i) => (
-                                <td key={i} width="10%" height={12} style={{ ...FLIESE, background: farbe }} {...hintergrund(farbe)} />
-                              ))}
-                            </tr>
-                          </tbody>
-                        </table>
+                        <Ziegelband />
                       </td>
                     </tr>
                     <tr>
