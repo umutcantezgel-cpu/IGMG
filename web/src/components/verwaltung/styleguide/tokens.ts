@@ -220,8 +220,8 @@ export type SchattenToken = { name: string; wert: string; klasse: string; schlue
 
 export const SCHATTEN: readonly SchattenToken[] = [
   { name: '--shadow-s1', wert: '0 1px 2px rgba(14, 57, 41, 0.06)', klasse: 'shadow-s1', schluessel: 's1' },
-  { name: '--shadow-s2', wert: '0 6px 20px rgba(14, 57, 41, 0.1)', klasse: 'shadow-s2', schluessel: 's2' },
-  { name: '--shadow-s3', wert: '0 24px 64px rgba(14, 57, 41, 0.22)', klasse: 'shadow-s3', schluessel: 's3' },
+  { name: '--shadow-s2', wert: 'calc(var(--sonne-r, 0) * -8px) 6px 20px rgba(14, 57, 41, 0.1)', klasse: 'shadow-s2', schluessel: 's2' },
+  { name: '--shadow-s3', wert: 'calc(var(--sonne-r, 0) * -28px) 24px 64px rgba(14, 57, 41, 0.22)', klasse: 'shadow-s3', schluessel: 's3' },
 ];
 
 /**

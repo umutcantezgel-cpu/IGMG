@@ -1,0 +1,380 @@
+/* Gestaltung „Werkstatt“ (Welle 6, ADR 0055): Lupe unter die Glasur, Papierrolle, gleitende Randrose, Schalenrand, Heftband.
+   Rollsteuerung nur mit Browserfähigkeit und ohne reduzierte Bewegung; sonst steht das fertige Bild. */
+
+/* ---------- Lupe (Vorbild: Topkapı-Rolle, Hilfslinien nur ins Papier geritzt) ---------- */
+@property --lupe-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lupe-licht {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+:root {
+  --achtstern: polygon(
+    50% 0,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+  --blatt: color-mix(in oklab, var(--color-gold) 24%, var(--color-papier));
+}
+.blatt-papier {
+  fill: var(--blatt);
+}
+.lupe {
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.lupe > * {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.lupe-unten,
+.lupe-rand {
+  --mehr: 0px;
+  pointer-events: none;
+  /* Grundregel: beide Zeichnungen nebeneinander, links das Blatt, rechts die Glasur */
+  clip-path: inset(0 calc(50% - var(--mehr)) 0 0);
+}
+.lupe-unten > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.lupe-rand {
+  --mehr: 5px;
+  background: var(--color-gold);
+}
+.lupe[data-zeigt] :is(.lupe-unten, .lupe-rand) {
+  clip-path: circle(calc(var(--lupe-r) + var(--mehr)) at var(--lupe-x, 50%) var(--lupe-y, 50%));
+}
+.lupe[data-zeigt] {
+  --lupe-r: clamp(5rem, 9vw, 9rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lupe {
+    transition: --lupe-r var(--dauer-geste) var(--ease-eintritt);
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .lupe {
+      animation: lupe-wandert linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 92%;
+    }
+    /* Ohne Zeiger zieht ein schräger Lichtstreifen über die Wand, wie Streiflicht über ein Blatt */
+    .lupe:not([data-zeigt]) :is(.lupe-unten, .lupe-rand) {
+      --l: calc(var(--lupe-licht) - 13% - var(--mehr));
+      --r: calc(var(--lupe-licht) + 13% + var(--mehr));
+      clip-path: polygon(calc(var(--l) + 9%) 0, calc(var(--r) + 9%) 0, calc(var(--r) - 9%) 100%, calc(var(--l) - 9%) 100%);
+    }
+  }
+}
+@keyframes lupe-wandert {
+  from {
+    --lupe-licht: -25%;
+  }
+  to {
+    --lupe-licht: 125%;
+  }
+}
+
+/* ---------- Papierrolle in vier Blättern: breit nebeneinander, am Telefon senkrecht neben dem Text ---------- */
+.rolle {
+  display: grid;
+}
+.rolle-blatt {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+}
+.rolle-bild {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 15rem;
+  background: var(--blatt);
+}
+.rolle-text {
+  display: grid;
+  align-content: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 6) calc(var(--spacing) * 5);
+}
+.rolle-blatt + .rolle-blatt > .rolle-bild {
+  border-block-start: 2px solid var(--color-tinte);
+}
+@media (width >= 48rem) {
+  .rolle {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rolle-blatt {
+    grid-template: auto 1fr / none;
+  }
+  .rolle-bild {
+    aspect-ratio: 400 / 420;
+    block-size: auto;
+    border-block: 6px double var(--color-tinte);
+  }
+  .rolle-blatt + .rolle-blatt > .rolle-bild {
+    border-block-start: 6px double var(--color-tinte);
+  }
+  .rolle-text {
+    align-content: start;
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 8) 0;
+  }
+}
+@media (width >= 48rem) and (width < 64rem) {
+  .rolle-text {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+}
+
+/* ---------- Gleitende Randrose (Vorbild: Randrosetten des Mushaf): ein Stern für das ganze Register ---------- */
+.randrose-feld {
+  position: relative;
+  isolation: isolate;
+}
+/* Fassung in der Fuge links neben den Zeilen, erst wo es eine Fuge gibt */
+.randrose-fuge > .randrose {
+  --stern: 2.25rem;
+}
+@media (width < 64rem) {
+  .randrose-fuge > .randrose {
+    visibility: hidden;
+  }
+}
+/* Hinter Tag und Monat im Kalender, erst wo beide untereinander stehen */
+.randrose-feld > .randrose-gross {
+  --stern: 8.25rem;
+}
+@media (width < 48rem) {
+  .randrose-feld > .randrose-gross {
+    visibility: hidden;
+  }
+}
+.randrose-ort {
+  position: relative;
+  z-index: 2;
+}
+.randrose-zeile:is(:hover, :focus-within) .randrose-ort,
+.randrose-zeile:is(:hover, :focus-within) .randrose-ort > * {
+  color: var(--color-tinte);
+}
+.randrose,
+.reiter-stern,
+.reiter-strich {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+}
+.randrose,
+.reiter-stern {
+  --stern: 3.25rem;
+  inline-size: var(--stern);
+  block-size: var(--stern);
+  background: var(--color-gold);
+  clip-path: var(--achtstern);
+}
+/* Rückfall ohne Anker: jede Zeile, jeder Reiter trägt sein eigenes Zeichen */
+@supports not (top: anchor(--a top)) {
+  .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within) .randrose-ort::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 50% auto auto 50%;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    translate: -50% -50%;
+    background: var(--color-gold);
+    clip-path: var(--achtstern);
+  }
+  .reiter[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -4px;
+    block-size: 8px;
+    background: var(--color-kobalt);
+  }
+}
+@supports (top: anchor(--a top)) {
+  .randrose,
+  .reiter-stern,
+  .reiter-strich {
+    display: block;
+  }
+  /* Gleicher Name mehrfach: Es zählt der letzte im Baum – die Zeile unter Zeiger oder Fokus schlägt die erste sichtbare */
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
+  .randrose-zeile:is(:hover, :focus-within) .randrose-ort {
+    anchor-name: --randrose;
+  }
+  .randrose-feld {
+    anchor-scope: --randrose;
+  }
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort > * {
+    color: var(--color-tinte);
+  }
+  .randrose {
+    top: calc(anchor(--randrose center) - var(--stern) / 2);
+    left: calc(anchor(--randrose center) - var(--stern) / 2);
+  }
+  .randrose-fuge > .randrose {
+    left: calc(var(--stern) * -1 - 0.4rem);
+  }
+  .reiter[aria-selected='true'] {
+    anchor-name: --reiter, --reiter-stern;
+  }
+  .reiter:is(:hover, :focus-visible) {
+    anchor-name: --reiter-stern;
+  }
+  .reiter[aria-selected='true']:is(:hover, :focus-visible) {
+    anchor-name: --reiter, --reiter-stern;
+  }
+  [role='tablist']:has(.reiter:is(:hover, :focus-visible)) .reiter[aria-selected='true']:not(:hover, :focus-visible) {
+    anchor-name: --reiter;
+  }
+  .reiter-strich {
+    bottom: calc(var(--spacing) * 3 - 3px);
+    left: anchor(--reiter left);
+    right: anchor(--reiter right);
+    block-size: 8px;
+    background: var(--color-kobalt);
+  }
+  .reiter-stern {
+    --stern: 1.625rem;
+    bottom: 0;
+    left: calc(anchor(--reiter-stern center) - var(--stern) / 2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .randrose,
+    .reiter-stern,
+    .reiter-strich {
+      transition: 360ms var(--ease-eintritt);
+      transition-property: top, left, right;
+    }
+    /* In den Fugen zwischen den Spalten bleibt der Stern noch stehen, bevor er heimkehrt */
+    .randrose-feld:not(:has(.randrose-zeile:is(:hover, :focus-within))) .randrose {
+      transition-delay: 900ms;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .randrose {
+    --stern: 4.25rem;
+  }
+}
+@media (width >= 80rem) {
+  .randrose {
+    --stern: 3.75rem;
+  }
+}
+
+/* ---------- Schalenrand (Vorbild: samanidische Schriftschalen): die Schrift dreht sich beim Beschriften in ihre Lage ---------- */
+.schalenband-bild {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin: calc(var(--spacing) * 6) auto 0;
+}
+@media (width >= 64rem) {
+  .schalenband-bild {
+    max-inline-size: none;
+    inline-size: 118%;
+    margin: calc(var(--spacing) * -10) 0 calc(var(--spacing) * -10) -22%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schale-schrift {
+    animation: schale-dreht var(--dauer-moment) var(--ease-eintritt) both;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .schalenband {
+      view-timeline: --schalenband block;
+    }
+    .schalenband .schale-schrift {
+      animation: schale-rollt linear both;
+      animation-timeline: --schalenband;
+      animation-range: cover;
+    }
+  }
+}
+@keyframes schale-dreht {
+  from {
+    rotate: -24deg;
+  }
+}
+@keyframes schale-rollt {
+  from {
+    rotate: -45deg;
+  }
+  to {
+    rotate: 45deg;
+  }
+}
+
+/* ---------- Şiraze (Vorbild: zweifarbig gewebtes Zackenband am Buchrücken): so weit gewebt, wie gelesen ist ---------- */
+.siraze {
+  display: block;
+  block-size: 16px;
+  margin-block-start: calc(var(--spacing) * 6);
+  /* zwei Lagen Zacken in Gegenrichtung, dazwischen der Kernfaden, außen die Kanten */
+  background:
+    linear-gradient(var(--color-koralle) 0 0) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--color-koralle) 0 0) 0 100% / 100% 2px no-repeat,
+    conic-gradient(from 135deg at 50% 0, var(--color-kobalt) 90deg, var(--color-gold) 0) 0 2px / 14px 6px repeat-x,
+    conic-gradient(from 135deg at 50% 0, var(--color-kobalt) 90deg, var(--color-gold) 0) 7px 8px / 14px 6px repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    *:has(> .siraze-text) {
+      timeline-scope: --siraze;
+    }
+    .siraze-text {
+      view-timeline: --siraze block;
+    }
+    .siraze {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--ebene-kopf);
+      margin: 0;
+      animation: siraze-webt linear both;
+      animation-timeline: --siraze;
+      animation-range: cover 40% contain 100%;
+      pointer-events: none;
+    }
+  }
+}
+/* Kalender: ein Stern je Tag bis zum nächsten besonderen Tag; die Reihe legt sich beim Hereinrollen */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .tagesreihe {
+      animation: siraze-webt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes siraze-webt {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

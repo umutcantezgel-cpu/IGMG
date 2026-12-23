@@ -66,7 +66,7 @@ function inhaltFuer(inhalt: NachrichtDaten['inhalt'], sprache: Locale): { doc: J
 
 /**
  * Beitrag (ADR 0055): die Fliese aus der Liste randlos, der Titel auf dem Papierfeld darüber, der erste Satz groß, dann eine
- * einzige ruhige Lesespalte; Absender, Teilen und Schlagwörter haften ab lg daneben. URL-Daten nur innerhalb von Suspense
+ * einzige ruhige Lesespalte; oben webt sich das Heftband mit dem Lesen (`siraze`, werkstatt.css); Absender, Teilen und Schlagwörter haften ab lg daneben. URL-Daten nur innerhalb von Suspense
  * lesen (MUSTER 1).
  */
 export default function NachrichtSeite({ params }: PageProps<'/[locale]/nachrichten/[slug]'>) {
@@ -178,7 +178,9 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
         }
       />
 
-      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+      {/* Heftband oben am Fenster: so weit gewebt, wie der Beitrag gelesen ist */}
+      <span aria-hidden className="siraze print:hidden" />
+      <div className="siraze-text mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         <article className="flex min-w-0 flex-col gap-10 text-20 leading-einleitung">
           {/* Kurztext groß, wenn er nicht schon im Rumpf steht (H-C02); sonst eröffnet der erste Absatz */}
           {kurzEroeffnet ? (

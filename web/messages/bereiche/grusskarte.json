@@ -3,8 +3,13 @@
     "grusskarte": {
       "kennung": "Zum Teilen",
       "titel": "Grußkarte",
-      "untertitel": "Ein Gruß aus Lichtern für Freitag, Kandil, Ramadan oder Fest. Aussuchen, Namen dazu und als Bild verschicken.",
-      "metaBeschreibung": "Grüße zum Freitag, zu Kandil, Ramadan und Bayram als Lichtschrift gestalten und als Bild teilen. Kostenlos und ohne Anmeldung.",
+      "untertitel": "Ein Gruß aus Lichtern oder am Rand einer Schale, für Freitag, Kandil, Ramadan oder Fest. Aussuchen, Namen dazu und als Bild verschicken.",
+      "metaBeschreibung": "Grüße zum Freitag, zu Kandil, Ramadan und Bayram als Lichtschrift oder Schriftschale gestalten und als Bild teilen. Kostenlos und ohne Anmeldung.",
+      "vorlage": "Karte",
+      "vorlagen": {
+        "licht": "Lichtschrift",
+        "schale": "Schriftschale"
+      },
       "gruss": "Gruß",
       "eigener": "Eigener Gruß",
       "eigenerHinweis": "Buchstaben und Ziffern, höchstens 48 Zeichen. Er bleibt auf Ihrem Gerät.",
@@ -15,6 +20,13 @@
         "yatsi": "Nacht",
         "imsak": "Vor der Dämmerung",
         "aksam": "Abendrot"
+      },
+      "tisch": "Farbe",
+      "tische": {
+        "gruen-950": "Tiefgrün",
+        "kobalt": "Kobalt",
+        "tuerkis": "Türkis",
+        "koralle": "Ziegelrot"
       },
       "format": "Format",
       "formate": {
@@ -27,6 +39,13 @@
       "dateiname": "grusskarte",
       "bild": "Grußkarte: {text}",
       "fehler": "Das Bild ließ sich nicht erstellen. Bitte versuchen Sie es noch einmal.",
+      "schale": {
+        "titel": "Der Gruß am Rand",
+        "text": "Im 10. Jahrhundert schrieben Töpfer im Iran und im heutigen Usbekistan gute Wünsche an den Rand weißer Schalen: Segen und Wohlergehen für den, dem die Schale gehört. Eine davon gehört heute dem Museum für Islamische Kunst in Katar, in ihrer Mitte sitzt nur ein kleiner Punkt.",
+        "knopf": "Schale beschriften",
+        "quellen": "Zum Ansehen",
+        "extern": "externe Seite, auf Englisch"
+      },
       "band": {
         "titel": "Schrift aus Licht",
         "text": "Mahya heißen die Lichterschriften, die in Istanbul im Ramadan nachts über den Moscheen hängen. Schreiben Sie Ihre eigene und verschicken Sie sie als Gruß.",
@@ -39,8 +58,13 @@
     "grusskarte": {
       "kennung": "Paylaşmak için",
       "titel": "Tebrik kartı",
-      "untertitel": "Cuma, kandil, ramazan ve bayram için ışıktan bir selam. Seçin, adınızı yazın, resim olarak gönderin.",
-      "metaBeschreibung": "Cuma, kandil, ramazan ve bayram tebriklerini mahya yazısıyla hazırlayın, resim olarak paylaşın. Ücretsiz ve üyeliksiz.",
+      "untertitel": "Cuma, kandil, ramazan ve bayram için ışıktan ya da bir kâsenin kenarına yazılmış bir selam. Seçin, adınızı yazın, resim olarak gönderin.",
+      "metaBeschreibung": "Cuma, kandil, ramazan ve bayram tebriklerini mahya ya da yazılı kâse olarak hazırlayın, resim olarak paylaşın. Ücretsiz ve üyeliksiz.",
+      "vorlage": "Kart",
+      "vorlagen": {
+        "licht": "Mahya",
+        "schale": "Yazılı kâse"
+      },
       "gruss": "Tebrik",
       "eigener": "Kendi yazınız",
       "eigenerHinweis": "Harf ve rakam, en fazla 48 karakter. Yazdığınız cihazınızda kalır.",
@@ -51,6 +75,13 @@
         "yatsi": "Gece",
         "imsak": "Şafaktan önce",
         "aksam": "Akşam kızıllığı"
+      },
+      "tisch": "Renk",
+      "tische": {
+        "gruen-950": "Koyu yeşil",
+        "kobalt": "Kobalt",
+        "tuerkis": "Turkuaz",
+        "koralle": "Kiremit"
       },
       "format": "Boyut",
       "formate": {
@@ -63,6 +94,13 @@
       "dateiname": "tebrik-karti",
       "bild": "Tebrik kartı: {text}",
       "fehler": "Resim oluşturulamadı. Lütfen tekrar deneyin.",
+      "schale": {
+        "titel": "Kenardaki selam",
+        "text": "10. yüzyılda İran’da ve bugünkü Özbekistan’da çömlekçiler beyaz kâselerin kenarına iyi dilekler yazardı: kâsenin sahibine bereket ve esenlik. Bunlardan biri Katar’dadır, ortasında yalnızca küçük bir nokta durur.",
+        "knopf": "Kâseye yaz",
+        "quellen": "Görmek için",
+        "extern": "dış bağlantı, İngilizce"
+      },
       "band": {
         "titel": "Işıktan yazı",
         "text": "Mahya, ramazan gecelerinde İstanbul’da camilerin üzerinde asılı duran ışıklı yazıdır. Kendi mahyanızı yazın, tebrik olarak gönderin.",
@@ -75,8 +113,13 @@
     "grusskarte": {
       "kennung": "To share",
       "titel": "Greeting card",
-      "untertitel": "A greeting made of lights for Friday, Kandil, Ramadan or Eid. Pick one, add your name and send it as a picture.",
-      "metaBeschreibung": "Design greetings for Friday, Kandil, Ramadan and Eid in lettering made of lights and share them as a picture. Free, no account needed.",
+      "untertitel": "A greeting in lights or around the rim of a bowl, for Friday, Kandil, Ramadan or the feast. Choose one, add your name and send it as a picture.",
+      "metaBeschreibung": "Design greetings for Friday, Kandil, Ramadan and Bayram in lights or as an inscribed bowl and share them as a picture. Free and without an account.",
+      "vorlage": "Card",
+      "vorlagen": {
+        "licht": "Lights",
+        "schale": "Inscribed bowl"
+      },
       "gruss": "Greeting",
       "eigener": "Your own greeting",
       "eigenerHinweis": "Letters and digits, up to 48 characters. It stays on your device.",
@@ -87,6 +130,13 @@
         "yatsi": "Night",
         "imsak": "Before dawn",
         "aksam": "Sunset glow"
+      },
+      "tisch": "Colour",
+      "tische": {
+        "gruen-950": "Deep green",
+        "kobalt": "Cobalt",
+        "tuerkis": "Turquoise",
+        "koralle": "Brick red"
       },
       "format": "Format",
       "formate": {
@@ -99,6 +149,13 @@
       "dateiname": "greeting-card",
       "bild": "Greeting card: {text}",
       "fehler": "The picture could not be created. Please try again.",
+      "schale": {
+        "titel": "The greeting on the rim",
+        "text": "In the 10th century, potters in Iran and in what is now Uzbekistan wrote good wishes around the rim of white bowls: blessing and well-being to the owner. One of them is in Qatar, and at its centre there is only a small dot.",
+        "knopf": "Write on a bowl",
+        "quellen": "To look at",
+        "extern": "external page"
+      },
       "band": {
         "titel": "Written in light",
         "text": "Mahya is the lettering made of lamps that hangs above the mosques of Istanbul on Ramadan nights. Write your own and send it as a greeting.",

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Urkunde } from '@/components/website/urkunde/Urkunde';
+import { Namenswand } from '@/components/website/urkunde/Namenswand';
 import { ANLAESSE } from '@/components/website/urkunde/Urkundenblatt';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -67,6 +68,7 @@ export default async function UrkundeSeite() {
           }}
         />
       </section>
+      <Namenswand />
     </Seitenrahmen>
   );
 }

@@ -12,7 +12,29 @@
         "titel": "Die Fliese",
         "text": "Am Beyşehir-See ließ Sultan Alaeddin Keykubad im 13. Jahrhundert den Palast Kubadabad bauen. An seinen Wänden wechselten sich weiße Sterne mit türkisfarbenen Feldern ab. Heute hängen viele dieser Fliesen im Karatay-Museum in Konya.",
         "hier": "Hier: Aus diesem Stern und seinem Zwischenfeld wachsen die Wände und Bilder der Website.",
-        "ziel": "Eigene Wand legen"
+        "ziel": "Eigene Wand legen",
+        "lupe": "Fahren Sie mit Maus oder Finger über die Wand: Unter der Glasur liegt die Zeichnung.",
+        "rolle": {
+          "titel": "Unter der Glasur",
+          "text": "Ein Sternmuster beginnt mit Hilfslinien, die am Ende niemand mehr sieht. In der Topkapı-Rolle, um 1500 gezeichnet und heute in Istanbul, sind sie mit einem Metallstift gezogen: kaum sichtbar neben der schwarzen Tinte.",
+          "netz": {
+            "titel": "Das Netz",
+            "text": "Vielecke liegen ohne Lücke aneinander. Kreise geben den Zehnecken ihr Maß."
+          },
+          "mitte": {
+            "titel": "Die Kantenmitte",
+            "text": "In der Mitte jeder Kante beginnen auf beiden Seiten zwei Linien, überall im gleichen Winkel."
+          },
+          "stern": {
+            "titel": "Der Stern",
+            "text": "Wo sich zwei Linien treffen, enden sie. So steht in jedem Zehneck ein Stern mit zehn Zacken, und über jede Kante laufen die Linien gerade weiter."
+          },
+          "glasur": {
+            "titel": "Die Glasur",
+            "text": "Jetzt kommt die Farbe. Das Netz verschwindet, das Muster bleibt."
+          },
+          "hier": "Hier: Genau so rechnet diese Website ihre Sternmuster."
+        }
       },
       "tuer": {
         "wort": "Kündekâri",
@@ -68,7 +90,29 @@
         "titel": "Duvardaki yıldız",
         "text": "Sultan Alaeddin Keykubad, 13. yüzyılda Beyşehir Gölü kıyısında Kubadabad Sarayı'nı yaptırdı. Duvarlarında beyaz yıldızlar turkuaz ara parçalarla sırayla diziliydi. Bu çinilerin birçoğu bugün Konya'daki Karatay Müzesi'nde.",
         "hier": "Burada: Sitenin duvarları ve resimleri bu yıldızdan ve ara parçasından doğuyor.",
-        "ziel": "Kendi duvarını kur"
+        "ziel": "Kendi duvarını kur",
+        "lupe": "Fareyle ya da parmağınızla duvarın üzerinde gezinin: Sırın altında çizim durur.",
+        "rolle": {
+          "titel": "Sırın altında",
+          "text": "Her yıldız deseni, sonunda kimsenin görmediği yardımcı çizgilerle başlar. 1500 yılı civarında çizilen ve bugün İstanbul’da bulunan Topkapı Parşömeni’nde bu çizgiler madenî bir uçla çekilmiştir: siyah mürekkebin yanında güçlükle görünürler.",
+          "netz": {
+            "titel": "Ağ",
+            "text": "Çokgenler boşluk bırakmadan yan yana gelir. Ongenlerin ölçüsünü daireler verir."
+          },
+          "mitte": {
+            "titel": "Kenarın ortası",
+            "text": "Her kenarın ortasından iki yana ikişer çizgi çıkar, hepsi aynı açıyla."
+          },
+          "stern": {
+            "titel": "Yıldız",
+            "text": "İki çizgi buluştuğu yerde biter. Böylece her ongenin içinde on köşeli bir yıldız oluşur, çizgiler de her kenardan dümdüz geçer."
+          },
+          "glasur": {
+            "titel": "Sır",
+            "text": "Şimdi renk gelir. Ağ kaybolur, desen kalır."
+          },
+          "hier": "Burada: Bu site yıldız desenlerini tam olarak böyle hesaplar."
+        }
       },
       "tuer": {
         "wort": "Kündekâri",
@@ -124,7 +168,29 @@
         "titel": "The tile",
         "text": "In the 13th century, Sultan Alaeddin Keykubad had the palace of Kubadabad built on Lake Beyşehir. On its walls, white stars alternated with turquoise fields. Many of these tiles are now in the Karatay Museum in Konya.",
         "hier": "Here: the walls and pictures of the website grow from this star and the field between.",
-        "ziel": "Lay your own wall"
+        "ziel": "Lay your own wall",
+        "lupe": "Move your mouse or finger across the wall: the drawing lies beneath the glaze.",
+        "rolle": {
+          "titel": "Beneath the glaze",
+          "text": "A star pattern begins with guide lines that nobody sees in the end. In the Topkapı Scroll, drawn around 1500 and now in Istanbul, they were made with a metal point: barely visible beside the black ink.",
+          "netz": {
+            "titel": "The net",
+            "text": "Polygons fit together without a gap. Circles give the decagons their size."
+          },
+          "mitte": {
+            "titel": "The middle of each edge",
+            "text": "In the middle of every edge, two lines start on either side, always at the same angle."
+          },
+          "stern": {
+            "titel": "The star",
+            "text": "Where two lines meet, they end. This leaves a ten-pointed star in every decagon, and the lines run straight on across each edge."
+          },
+          "glasur": {
+            "titel": "The glaze",
+            "text": "Now the colour goes on. The net disappears, the pattern remains."
+          },
+          "hier": "Here: this is exactly how this website calculates its star patterns."
+        }
       },
       "tuer": {
         "wort": "Kündekâri",

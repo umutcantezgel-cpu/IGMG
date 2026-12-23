@@ -15,6 +15,9 @@ const REIHENFOLGE: TabSchluessel[] = ['heute', 'ort', 'monat', 'qibla', 'einstel
  * Die Leiste ist immer einzeilig (Sichtabnahme Z-04, G-1; vorher brach sie auf 390 px in drei Zeilen um): Reicht der
  * Platz nicht, scrollt sie waagerecht mit Einrasten, ein Randverlauf zeigt, auf welcher Seite weitere Reiter liegen, und
  * der aktive Reiter wird in den Blick gescrollt (ohne die Seite zu bewegen).
+ *
+ * Unterstrich und Stern gleiten: der Strich zum aktiven Reiter, der Stern voraus zu dem unter Zeiger oder Fokus (CSS-Anker,
+ * `reiter-…` in werkstatt.css). Ohne Anker trägt der aktive Reiter beides selbst.
  */
 export function GebetszeitenTabs({
   ansichtAria,
@@ -102,7 +105,7 @@ export function GebetszeitenTabs({
     <div className="flex flex-col gap-10 md:gap-14">
       {/* Große Wörter auf einer durchgehenden Linie; die Linie liegt außen, damit der Randverlauf nur die Reiter erfasst */}
       <div className="relative max-w-full print:hidden">
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-tinte" />
+        <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
         <div
           ref={leiste}
           role="tablist"
@@ -110,7 +113,7 @@ export function GebetszeitenTabs({
           onKeyDown={tastatur}
           onScroll={pruefeRand}
           className={klassen(
-            'relative -mx-1 flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 md:gap-x-10',
+            'relative -mx-1 flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 md:gap-x-10',
             rand.links && rand.rechts ? 'mask-x-from-85%' : rand.rechts ? 'mask-r-from-85%' : rand.links ? 'mask-l-from-85%' : undefined,
           )}
         >
@@ -130,15 +133,16 @@ export function GebetszeitenTabs({
                 tabIndex={on ? 0 : -1}
                 onClick={() => zeige(s)}
                 className={klassen(
-                  'relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
+                  'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
                   on ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
                 )}
               >
                 {labels[s]}
-                {on ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-2 bg-kobalt" /> : null}
               </button>
             );
           })}
+          <span aria-hidden className="reiter-strich" />
+          <span aria-hidden className="reiter-stern" />
         </div>
       </div>
       {REIHENFOLGE.map((s) => (

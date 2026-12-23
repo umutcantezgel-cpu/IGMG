@@ -178,7 +178,7 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
       className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 border-t-2 border-tinte py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_auto] md:gap-x-10 md:py-7"
     >
       <p className="flex flex-col items-start gap-1.5 max-md:self-center md:pt-1.5">
-        <time dateTime={n.veroeffentlichtAm} className="zeit text-20 leading-tight md:text-24">
+        <time dateTime={n.veroeffentlichtAm} className="randrose-ort zeit text-20 leading-tight md:text-24">
           {tagUndMonat(n.veroeffentlichtAm, sprache, mitJahr)}
         </time>
         <KategorieWort n={n} name={a.kategorie} />

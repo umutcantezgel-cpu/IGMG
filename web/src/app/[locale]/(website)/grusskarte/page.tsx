@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Grusskarte, type Gruss, type KartenTexte } from '@/components/website/lichtschrift/Grusskarte';
 import { HIMMEL } from '@/components/website/lichtschrift/Kartenbild';
+import { Schalenband } from '@/components/website/lichtschrift/Schalenband';
+import { TISCHE } from '@/components/website/lichtschrift/Schalenbild';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -29,13 +31,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Grußkarte (ADR 0055): Glückwünsche zu Freitag, Kandil, Ramadan und Fest als Lichtschrift am Nachthimmel, zum Teilen als
- * Bild. Statisch, ohne Konto; alles geschieht im Browser.
+ * Grußkarte (ADR 0055): Glückwünsche zu Freitag, Kandil, Ramadan und Fest als Lichtschrift am Nachthimmel oder am Rand
+ * einer Schriftschale, zum Teilen als Bild. Statisch, ohne Konto; alles geschieht im Browser.
  */
 export default async function GrusskarteSeite() {
   const [t, tk, sprache] = await Promise.all([getTranslations('grusskarte'), getTranslations('kopf'), getLocale()]);
   const gruesse = GRUESSE.toSorted((a, b) => Number(b.sprache === sprache) - Number(a.sprache === sprache));
   const texte: KartenTexte = {
+    vorlage: t('vorlage'),
+    vorlagen: { licht: t('vorlagen.licht'), schale: t('vorlagen.schale') },
+    tisch: t('tisch'),
+    tische: Object.fromEntries(TISCHE.map((f) => [f, t(`tische.${f}`)])) as KartenTexte['tische'],
     gruss: t('gruss'),
     eigener: t('eigener'),
     eigenerHinweis: t('eigenerHinweis'),
@@ -60,9 +66,14 @@ export default async function GrusskarteSeite() {
       pfad={[{ label: tk('islam') }, { label: tk('kalender'), ziel: '/kalender' }, { label: t('titel') }]}
     >
       <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      <section aria-label={t('titel')} className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
+      <section
+        id="schale"
+        aria-label={t('titel')}
+        className="mx-auto max-w-(--container-inhalt) scroll-mt-4 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14"
+      >
         <Grusskarte gruesse={gruesse} texte={texte} sprache={sprache} />
       </section>
+      <Schalenband />
     </Seitenrahmen>
   );
 }

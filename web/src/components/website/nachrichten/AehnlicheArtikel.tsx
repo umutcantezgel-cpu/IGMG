@@ -13,13 +13,16 @@ export function AehnlicheArtikel({ titel, artikel, sprache }: { titel: string; a
         <h2 id="nd-aehnlich" className="self-start text-display-2 font-bold text-balance lg:sticky lg:top-28">
           {titel}
         </h2>
-        <ul className="border-b-2 border-tinte">
-          {artikel.map((a) => (
-            <li key={a.id}>
-              <NachrichtZeile n={a} sprache={sprache} mitJahr />
-            </li>
-          ))}
-        </ul>
+        <div className="randrose-feld randrose-fuge">
+          <ul className="border-b-2 border-tinte">
+            {artikel.map((a) => (
+              <li key={a.id} className="randrose-zeile">
+                <NachrichtZeile n={a} sprache={sprache} mitJahr />
+              </li>
+            ))}
+          </ul>
+          <span aria-hidden className="randrose" />
+        </div>
       </div>
     </section>
   );

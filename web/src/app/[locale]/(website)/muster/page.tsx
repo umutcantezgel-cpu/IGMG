@@ -5,7 +5,9 @@ import type { ReactNode } from 'react';
 import { Leitsatz } from '@/components/website/Leitsatz';
 import { Lichtschrift } from '@/components/website/lichtschrift/Lichtschrift';
 import { Holztuer } from '@/components/website/muster/Holztuer';
-import { Sternwand } from '@/components/website/muster/Sternwand';
+import { Lupe } from '@/components/website/muster/Lupe';
+import { Rolle } from '@/components/website/muster/Rolle';
+import { Sternwand, SternwandZeichnung } from '@/components/website/muster/Sternwand';
 import { Teppich } from '@/components/website/muster/Teppich';
 import type { Ziel } from '@/components/website/navigation';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -37,6 +39,11 @@ const BOEGEN: Record<Teil, { flaeche: string; gitter: 'acht' | 'tuer72' | 'zwoel
 };
 const QUELLEN = [
   { name: 'Kubadabad Palace', haus: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Kubadabad_Palace' },
+  {
+    name: 'The Topkapi Scrolls',
+    haus: 'Pattern in Islamic Art',
+    url: 'https://patterninislamicart.com/n/topkapi-scrolls',
+  },
   {
     name: 'The Kundekari Technique in Middle Age Anatolian Turkish Woodwork Art',
     haus: 'Prilozi za orijentalnu filologiju, Sarajevo',
@@ -149,9 +156,19 @@ export default async function MusterSeite() {
 
       <section id="fliese" aria-labelledby="fliese-titel" className="grid bg-gruen-950 text-weiss lg:grid-cols-2">
         <div className={cn(HAELFTE, 'flex items-center lg:justify-end')}>
-          <Handwerk teil="fliese" ton="dunkel" klasse="lg:max-w-xl" />
+          <Handwerk
+            teil="fliese"
+            ton="dunkel"
+            klasse="lg:max-w-xl"
+            kinder={<p className="max-w-text text-20 leading-normal text-pretty text-gruen-100">{t('fliese.lupe')}</p>}
+          />
         </div>
-        <Sternwand className="block aspect-square size-full max-h-[120svh] lg:aspect-auto lg:min-h-full" />
+        <Lupe className="aspect-square max-h-[120svh] lg:aspect-auto lg:min-h-184" unten={<SternwandZeichnung />}>
+          <Sternwand />
+        </Lupe>
+        <div className="lg:col-span-2">
+          <Rolle />
+        </div>
       </section>
 
       <div id="tuer">

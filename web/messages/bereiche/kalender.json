@@ -84,6 +84,11 @@
         "hinweis": "Mondphasen berechnet für 18 Uhr. Den Beginn der Monate gibt die IGMG nach Beschluss ihres Gelehrtenrats bekannt. Goldene Monde sind besondere Tage und Nächte.",
         "voll": "Vollmond",
         "neu": "Neumond"
+      },
+      "naechster": {
+        "kennung": "Als Nächstes",
+        "noch": "noch <z>{anzahl}</z> {anzahl, plural, one {Tag} other {Tage}}",
+        "heute": "heute"
       }
     },
     "wochenband": {
@@ -179,6 +184,11 @@
         "hinweis": "Ay evreleri saat 18.00 için hesaplanmıştır. Ayların başlangıcını IGMG, Din İstişare Kurulu’nun kararıyla duyurur. Altın renkli aylar özel gün ve gecelerdir.",
         "voll": "dolunay",
         "neu": "yeni ay"
+      },
+      "naechster": {
+        "kennung": "Sıradaki",
+        "noch": "<z>{anzahl}</z> gün kaldı",
+        "heute": "bugün"
       }
     },
     "wochenband": {
@@ -274,6 +284,11 @@
         "hinweis": "Moon phases calculated for 6 pm. The IGMG announces the start of each month after a decision by its council of scholars. Golden moons are special days and nights.",
         "voll": "full moon",
         "neu": "new moon"
+      },
+      "naechster": {
+        "kennung": "Coming up",
+        "noch": "<z>{anzahl}</z> {anzahl, plural, one {day} other {days}} to go",
+        "heute": "today"
       }
     },
     "wochenband": {

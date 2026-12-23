@@ -4,7 +4,8 @@ import { NachrichtZeile } from './Aufmacher';
 
 /**
  * Beiträge als Register nach Jahren (ADR 0055, Muster 14): ab lg haftet die Jahreszahl links, solange ihre Zeilen
- * vorbeiziehen. Reihenfolge wie geliefert (neueste zuerst).
+ * vorbeiziehen, und in der Fuge gleitet ein Stern zur Zeile unter Zeiger oder Fokus (`randrose`, werkstatt.css).
+ * Reihenfolge wie geliefert (neueste zuerst).
  */
 export function NachrichtenRegister({ liste, sprache }: { liste: readonly NachrichtDaten[]; sprache: Sprache }) {
   const jahrVon = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric' });
@@ -20,13 +21,16 @@ export function NachrichtenRegister({ liste, sprache }: { liste: readonly Nachri
           <h2 id={`jahr-${jahr}`} className="self-start zeit text-ziffer lg:sticky lg:top-28">
             {jahr}
           </h2>
-          <ul className="border-b-2 border-tinte">
-            {beitraege.map((n) => (
-              <li key={n.id} data-kategorie={n.kategorie}>
-                <NachrichtZeile n={n} sprache={sprache} />
-              </li>
-            ))}
-          </ul>
+          <div className="randrose-feld randrose-fuge">
+            <ul className="border-b-2 border-tinte">
+              {beitraege.map((n) => (
+                <li key={n.id} data-kategorie={n.kategorie} className="randrose-zeile">
+                  <NachrichtZeile n={n} sprache={sprache} />
+                </li>
+              ))}
+            </ul>
+            <span aria-hidden className="randrose" />
+          </div>
         </section>
       ))}
     </div>

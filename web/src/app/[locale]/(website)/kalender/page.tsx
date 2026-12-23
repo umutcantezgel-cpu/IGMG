@@ -7,6 +7,7 @@ import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahresblatt } from '@/components/website/kalender/Jahresblatt';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
 import { Mondjahr } from '@/components/website/kalender/Mondjahr';
+import { NaechsterTag } from '@/components/website/kalender/NaechsterTag';
 import { datumVon, KalenderJahr, LOCALE, MonatsKalender } from '@/components/website/kalender/MonatsKalender';
 import { Takvim } from '@/components/website/kalender/takvim/Takvim';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -43,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, dann das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats auf Kobalt, der nächste besondere Tag mit einem Stern je Tag bis dahin, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
  * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
  * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
@@ -58,6 +59,7 @@ export default async function KalenderSeite() {
   const bis = `${monate.at(-1)}-${String(tageImMonat(monate.at(-1)!)).padStart(2, '0')}`;
   const [tage, { termine, regelmaessig }] = await Promise.all([ladeBesondereTage(von, bis), ladeKalenderTermine(von, bis)]);
   const kommend = tage.filter((b) => b.datum >= heute.datum);
+  const [naechster] = kommend;
   const icalPfad = `/api/ical/${sprache}/kalender`;
   const ramadanImZeitraum = tage.some((b) => b.art === 'ramadan_beginn');
 
@@ -110,6 +112,16 @@ export default async function KalenderSeite() {
           </div>
         </div>
 
+        {naechster ? (
+          <NaechsterTag
+            heute={heute.datum}
+            datum={naechster.datum}
+            titel={naechster.schluessel ? t(`tage.${naechster.schluessel}`) : <Text feld={naechster.titel} sprache={sprache} />}
+            angaben={`${datumLang(datumVon(naechster.datum), sprache)} · ${hijriText(naechster.datum, locale)}`}
+            vorlaeufig={naechster.vorlaeufig}
+          />
+        ) : null}
+
         <section
           aria-labelledby="kalender-besondere"
           className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-14 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
@@ -160,14 +172,18 @@ export default async function KalenderSeite() {
               <ArrowRight aria-hidden className="size-5" />
             </Link>
           </div>
-          <div className="min-w-0">
+          <div className="randrose-feld min-w-0">
             {kommend.length ? (
               <Register geordnet>
                 {kommend.map((b) => (
                   <Registerzeile
                     key={b.id}
+                    className="randrose-zeile"
                     vorn={
-                      <time dateTime={b.datum} className="flex items-baseline gap-2 md:flex-col md:gap-0.5">
+                      <time
+                        dateTime={b.datum}
+                        className="randrose-ort flex w-fit items-baseline gap-2 md:flex-col md:items-center md:gap-0.5"
+                      >
                         <span className="text-[2.75rem] leading-none md:text-[4rem]">{Number(b.datum.slice(8))}</span>
                         <span className="font-normal text-tinte-2">{monatKurz(b.datum.slice(0, 7), locale)}</span>
                         <span className="sr-only">{b.datum.slice(0, 4)}</span>
@@ -204,6 +220,7 @@ export default async function KalenderSeite() {
             ) : (
               <p className="text-20 text-tinte-2">{t('besondereLeer')}</p>
             )}
+            {kommend.length ? <span aria-hidden className="randrose randrose-gross" /> : null}
           </div>
         </section>
 
