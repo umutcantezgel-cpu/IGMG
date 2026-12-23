@@ -118,11 +118,11 @@ export function Seitenkopf({
         />
       )}
       <div
-        className={
+        className={`${
           mitBild
-            ? 'mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 pt-4 pb-14 md:gap-y-8 md:px-8 md:pt-9 md:pb-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
-            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-4 pb-14 md:gap-y-6 md:px-8 md:pt-9 md:pb-16'
-        }
+            ? 'mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 pt-4 pb-14 md:gap-y-8 md:px-8 md:pt-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
+            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-4 pb-14 md:gap-y-6 md:px-8 md:pt-9'
+        } ${himmel && kante ? 'md:pb-30' : 'md:pb-20'}`}
       >
         {vorn}
         <div

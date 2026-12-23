@@ -9,7 +9,6 @@ const G = {
   zypresse: 'var(--color-zypresse)',
   salbei: 'var(--color-salbei)',
   minze: 'var(--color-minze)',
-  himmel: 'var(--color-tuerkis-hell)',
   kobalt: 'var(--color-kobalt)',
   koralle: 'var(--color-koralle)',
   gold: 'var(--color-gold)',
@@ -22,7 +21,7 @@ const G = {
  */
 const TOENE = {
   gruen: [
-    [G.gruen, G.tiefgruen, G.himmel, G.gold],
+    [G.gruen, G.tiefgruen, G.minze, G.gold],
     [G.tiefgruen, G.gruen, G.gold, G.glasur],
     [G.mint, G.gruen, G.salbei, G.gold],
   ],
@@ -34,7 +33,7 @@ const TOENE = {
   zypresse: [
     [G.zypresse, G.minze, G.glasur, G.kobalt],
     [G.minze, G.zypresse, G.glasur, G.gold],
-    [G.zypresse, G.salbei, G.gold, G.himmel],
+    [G.zypresse, G.salbei, G.gold, G.minze],
   ],
   koralle: [
     [G.koralle, G.gold, G.glasur, G.tiefgruen],
@@ -43,14 +42,14 @@ const TOENE = {
   ],
   nacht: [
     [G.tiefgruen, G.gold, G.salbei, G.glasur],
-    [G.tiefgruen, G.salbei, G.gold, G.himmel],
+    [G.tiefgruen, G.salbei, G.gold, G.minze],
   ],
   kt: [
     ['var(--color-org-kt)', G.gold, G.minze, G.glasur],
     ['var(--color-org-kt-toenung)', 'var(--color-org-kt)', G.salbei, G.gold],
   ],
   kgt: [
-    ['var(--color-org-kgt)', G.gold, G.glasur, G.himmel],
+    ['var(--color-org-kgt)', G.gold, G.glasur, G.minze],
     ['var(--color-org-kgt-toenung)', 'var(--color-org-kgt)', G.gold, G.salbei],
   ],
   gt: [

@@ -15,11 +15,11 @@ const FELD = { b: 480, h: 760 } as const;
 const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
 const REIHEN = [
   { n: 8, y: 372, glasur: 'salbei' },
-  { n: 7, y: 334, glasur: 'papier' },
+  { n: 7, y: 334, glasur: 'weiss' },
   { n: 6, y: 296, glasur: 'kobalt' },
   { n: 5, y: 256, glasur: 'minze' },
   { n: 4, y: 214, glasur: 'gold' },
-  { n: 3, y: 168, glasur: 'kobalt' },
+  { n: 3, y: 168, glasur: 'zypresse' },
 ] as const;
 
 /**
@@ -38,9 +38,9 @@ export async function Portal() {
       <svg aria-hidden viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="absolute inset-0 size-full overflow-visible">
         <defs>
           <pattern id="portal-borte" width={borte.breite} height={borte.hoehe} patternUnits="userSpaceOnUse" x={20} y={20}>
-            <rect width={borte.breite} height={borte.hoehe} className="fill-kobalt" />
+            <rect width={borte.breite} height={borte.hoehe} className="fill-gruen-700" />
             {borte.flaechen.map((d, i) => (
-              <path key={i} d={d} className={['fill-tuerkis-hell', 'fill-koralle', 'fill-weiss'][i % 3]} />
+              <path key={i} d={d} className={['fill-minze', 'fill-gold', 'fill-weiss'][i % 3]} />
             ))}
             <path d={borte.linien} fill="none" strokeWidth={1.8} className="stroke-weiss" />
           </pattern>

@@ -49,3 +49,37 @@
     }
   }
 }
+
+/*
+ * Startbühne: Das nächste Gebet mit Restzeit steht groß im Auftakt. Die Leiste darunter ist nur noch die Tageslinie über die
+ * ganze Inhaltsbreite, davor die Herkunft der Zeiten, dahinter der Pfeil zu allen Gebetszeiten.
+ */
+@media (width >= 77.5rem) {
+  .torweg .leiste-voll {
+    & .leiste-zeile {
+      width: 100%;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: 2rem;
+      padding-block: 0.625rem;
+    }
+    & .leiste-zeile > div:first-child > span:nth-child(2) {
+      display: none;
+    }
+    & li {
+      padding-block: 0.375rem;
+    }
+    & .leiste-zeile > a {
+      min-width: 3rem;
+      justify-content: center;
+      padding-inline: 0.75rem;
+    }
+    & .leiste-still {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
