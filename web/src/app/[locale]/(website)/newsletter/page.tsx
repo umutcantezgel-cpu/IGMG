@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
-import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { NewsletterFormular } from '@/components/website/newsletter/NewsletterFormular';
 import { NewsletterMeldung } from '@/components/website/newsletter/NewsletterMeldung';
+import { Postumschlag } from '@/components/website/newsletter/Post';
 import { DreiBriefe } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
@@ -41,7 +41,7 @@ export default async function NewsletterSeite() {
           texte={{ bestaetigt: t('meldung.bestaetigt'), abgemeldet: t('meldung.abgemeldet'), ungueltig: t('meldung.ungueltig') }}
         />
       </div>
-      <section id="anmelden" aria-labelledby="newsletter-formular" className="scroll-mt-6">
+      <section id="anmelden" aria-labelledby="newsletter-formular" className="post scroll-mt-6">
         <Formularblatt
           links={
             <>
@@ -49,7 +49,7 @@ export default async function NewsletterSeite() {
                 {t('formularTitel')}
               </h2>
               <p className="max-w-einleitung text-20 leading-einleitung text-pretty text-tinte-2">{t('formularEinleitung')}</p>
-              <FormularMosaik kennung="anmeldung" schritte={3} felder className="mt-4 max-lg:hidden" />
+              <Postumschlag absender={t('absender')} className="post-links mt-6 -rotate-2 max-lg:hidden" />
             </>
           }
         >

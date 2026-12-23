@@ -1,9 +1,9 @@
-import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { getTranslations } from 'next-intl/server';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
-import { FeldEinwilligung, FeldOptionen, FeldText, Honigtopf } from '@/components/formular/Felder';
+import { FeldEinwilligung, FeldText, Honigtopf } from '@/components/formular/Felder';
 import { ErfolgsAnsicht, FehlerZusammenfassung } from '@/components/formular/Rueckmeldung';
 import { SendenKnopf } from '@/components/formular/SendenKnopf';
+import { Postumschlag, SprachUmschlaege, ThemenMarken } from '@/components/website/newsletter/Post';
 import { pfadFuer } from '@/i18n/navigation';
 import type { FormularErgebnis } from '@/lib/formulare/ergebnis';
 import { THEMEN } from '@/lib/validierung/formulare/newsletter';
@@ -61,24 +61,23 @@ export async function NewsletterFormular({
           maxLaenge={254}
           fehler={f('email')}
         />
-        <FeldOptionen
-          name="mailSprache"
-          typ="radio"
+        <SprachUmschlaege
           label={t('mailSprache')}
-          spaltenMin="sm:grid-cols-3"
           wert={wert('mailSprache') ?? sprache}
           fehler={f('mailSprache')}
-          optionen={(['de', 'tr', 'en'] as const).map((s) => ({ wert: s, label: t(`sprachen.${s}`) }))}
+          namen={{ de: t('sprachen.de'), tr: t('sprachen.tr'), en: t('sprachen.en') }}
         />
-        <FeldOptionen
-          name="themen"
-          typ="checkbox"
+        <ThemenMarken
           label={t('themen')}
           hinweis={t('themenHinweis')}
-          spaltenMin="sm:grid-cols-2"
           wert={themenWert}
           fehler={f('themen')}
-          optionen={THEMEN.map((thema) => ({ wert: thema, label: t(`thema.${thema}`), beschreibung: t(`thema.${thema}Text`) }))}
+          texte={
+            Object.fromEntries(THEMEN.map((thema) => [thema, { titel: t(`thema.${thema}`), text: t(`thema.${thema}Text`) }])) as Record<
+              (typeof THEMEN)[number],
+              { titel: string; text: string }
+            >
+          }
         />
         <FeldEinwilligung
           name="einwilligung"
@@ -100,5 +99,11 @@ export async function NewsletterFormular({
 /** Erfolg (E-028): verrät nie, ob die Adresse schon angemeldet war – immer dieselbe Antwort. */
 export async function NewsletterErfolg({ sprache }: { sprache: Sprache }) {
   const t = await getTranslations({ locale: sprache, namespace: 'newsletter' });
-  return <ErfolgsAnsicht titel={t('erfolgTitel')} text={t('erfolg')} wand={<FormularMosaik kennung="anmeldung" schritte={3} fertig />} />;
+  return (
+    <ErfolgsAnsicht
+      titel={t('erfolgTitel')}
+      text={t('erfolg')}
+      bild={<Postumschlag absender={t('absender')} fertig className="-rotate-3" />}
+    />
+  );
 }

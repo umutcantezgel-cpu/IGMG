@@ -12,7 +12,7 @@ export function DreiBriefe() {
     <svg {...SVG}>
       {(
         [
-          [-15, 104, 96, 'fill-kobalt', 'EN', -72, 'fill-weiss'],
+          [-15, 104, 96, 'fill-salbei', 'EN', -72, 'fill-weiss'],
           [9, 168, 104, 'fill-gold', 'TR', 40, 'fill-tinte'],
           [-3, 138, 160, 'fill-koralle', 'DE', -16, 'fill-weiss'],
         ] as const

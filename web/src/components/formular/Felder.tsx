@@ -15,7 +15,7 @@ export const feldId = (name: string) => `feld-${name}`;
 
 type Basis = { name: string; label: ReactNode; hinweis?: ReactNode; fehler?: string; pflicht?: string; className?: string };
 
-function Fehler({ id, text }: { id: string; text: string }) {
+export function Fehler({ id, text }: { id: string; text: string }) {
   return (
     <p id={`${id}-fehler`} className="flex items-start gap-1.5 text-16 font-bold text-fehler">
       <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />

@@ -1,11 +1,11 @@
 import { getTranslations } from 'next-intl/server';
+import { Anliegenkasten } from './Zierden';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
 import { FeldAuswahl, FeldBereich, FeldEinwilligung, FeldOptionen, FeldText, Honigtopf } from '@/components/formular/Felder';
 import { ErfolgsAnsicht, FehlerZusammenfassung } from '@/components/formular/Rueckmeldung';
 import { SendenKnopf } from '@/components/formular/SendenKnopf';
 import { pfadFuer } from '@/i18n/navigation';
 import type { FormularErgebnis } from '@/lib/formulare/ergebnis';
-import { FormularMosaik } from './FormularMosaik';
 
 type Sprache = 'de' | 'tr' | 'en';
 type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
@@ -64,7 +64,7 @@ export async function MeldungFormular({
       ) : null}
       <input type="hidden" name="sprache" value={sprache} />
       <div className="flex flex-col gap-12">
-        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+        <fieldset data-teil="person" className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
           <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.person')}</legend>
           <div className="grid gap-6 sm:grid-cols-2">
             <FeldText
@@ -117,7 +117,7 @@ export async function MeldungFormular({
             />
           </div>
         </fieldset>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+        <fieldset data-teil="anliegen" className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
           <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.anliegen')}</legend>
           <div className="grid gap-6 sm:grid-cols-2">
             <FeldAuswahl
@@ -173,7 +173,10 @@ export async function MeldungFormular({
             />
           </div>
         </fieldset>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+        <fieldset
+          data-teil="rueckmeldung"
+          className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4"
+        >
           <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.rueckmeldung')}</legend>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -209,7 +212,10 @@ export async function MeldungFormular({
             </div>
           </div>
         </fieldset>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
+        <fieldset
+          data-teil="einwilligung"
+          className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4"
+        >
           <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.einwilligung')}</legend>
           <FeldEinwilligung
             name="einwilligung"
@@ -238,7 +244,11 @@ export async function MeldungErfolg({ sprache, bestaetigung }: { sprache: Sprach
       titel={t('erfolg.titel')}
       text={bestaetigung ? t('erfolg.mitBestaetigung') : t('erfolg.text')}
       verweise={[{ href: pfadFuer('/', sprache), label: t('erfolg.startseite') }]}
-      wand={<FormularMosaik kennung="kind" schritte={8} fertig />}
+      bild={
+        <div className="kasten-einwurf">
+          <Anliegenkasten />
+        </div>
+      }
     />
   );
 }

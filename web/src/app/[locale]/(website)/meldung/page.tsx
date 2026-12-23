@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
-import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { MeldungFormular } from '@/components/website/formulare/MeldungFormular';
+import { Meldezettel } from '@/components/website/formulare/Meldezettel';
 import { Anliegenkasten } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
@@ -28,14 +28,17 @@ export default async function MeldungSeite() {
   return (
     <Seitenrahmen bereich="keiner" seite="meldung" sprachZiel="/meldung" pfad={[{ label: t('titel') }]}>
       <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Anliegenkasten />} />
-      <section id="meldung" aria-labelledby="meldung-titel">
+      <section id="meldung" aria-labelledby="meldung-titel" className="zettel-rahmen">
         <Formularblatt
           links={
             <>
               <h2 id="meldung-titel" className="text-display-2 text-balance">
                 {t('titelFormular')}
               </h2>
-              <FormularMosaik kennung="kind" schritte={8} felder className="mt-4 max-lg:hidden" />
+              <Meldezettel
+                className="post-links mt-6 max-lg:hidden"
+                teile={(['person', 'anliegen', 'rueckmeldung', 'einwilligung'] as const).map((k) => ({ k, titel: t(`gruppe.${k}`) }))}
+              />
             </>
           }
         >

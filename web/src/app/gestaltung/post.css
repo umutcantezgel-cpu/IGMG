@@ -1,0 +1,213 @@
+/*
+ * Poststelle (/newsletter): Umschläge als Sprachwahl, Briefmarken als Themen, daneben ein Umschlag, der sich beim Ausfüllen
+ * füllt (`newsletter/Post.tsx`). Alles hängt an den nativen Feldern (`:checked`, `:valid`), ohne Skript. Der Endzustand steht in
+ * den Grundregeln, bewegt wird nur, was gerade gewählt wurde.
+ */
+
+/* Umschlag: Die Klappe geht zu (Grundform) oder steht offen, dahinter steigt der Brief */
+.post-klappe-zu,
+.post-klappe-offen {
+  transform-box: view-box;
+  transform-origin: 50% 40%;
+}
+.post-klappe-offen {
+  transform: scaleY(0);
+}
+.post-brief {
+  transform: translateY(6px);
+}
+.post-sprache:has(:checked) {
+  & .post-klappe-zu {
+    transform: scaleY(0);
+  }
+  & .post-klappe-offen {
+    transform: none;
+  }
+  & .post-brief {
+    transform: translateY(-36px);
+  }
+}
+
+/* Marken und Stempel */
+.post-marke {
+  filter: drop-shadow(-1px 2px 2px rgb(from var(--color-gruen-950) r g b / 0.35));
+  rotate: -3deg;
+}
+.post-thema:nth-child(even) .post-marke {
+  rotate: 2.5deg;
+}
+.post-stempel {
+  rotate: -14deg;
+  opacity: 0;
+}
+.post-thema:has(:checked) .post-stempel {
+  opacity: 1;
+}
+
+/* Der Umschlag neben dem Formular */
+.post-rand {
+  padding: 0.75rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-zypresse) 0 1rem,
+    var(--tag-weiss) 1rem 1.5rem,
+    var(--color-koralle) 1.5rem 2.5rem,
+    var(--tag-weiss) 2.5rem 3rem
+  );
+  border-radius: var(--radius-sm);
+  box-shadow: calc(var(--sonne-r, -0.5) * -1.25rem) 1rem 2rem -0.75rem rgb(from var(--color-gruen-950) r g b / 0.45);
+}
+.post-platz::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border: 2px dashed var(--color-linie);
+}
+.post-platz .post-marke {
+  opacity: 0;
+}
+.post-platz:nth-child(even) .post-marke {
+  rotate: 3deg;
+}
+.post-adresse > span {
+  block-size: 0;
+  border-block-end: 3px dotted var(--color-rand);
+  &:nth-child(2) {
+    inline-size: 82%;
+  }
+  &:nth-child(3) {
+    inline-size: 56%;
+  }
+}
+.post-poststempel {
+  rotate: -12deg;
+  opacity: 0.8;
+}
+.post-sprachzeichen {
+  opacity: 0;
+}
+.post:has([name='mailSprache'][value='de']:checked) .post-sprachzeichen[data-sprache='de'],
+.post:has([name='mailSprache'][value='tr']:checked) .post-sprachzeichen[data-sprache='tr'],
+.post:has([name='mailSprache'][value='en']:checked) .post-sprachzeichen[data-sprache='en'] {
+  opacity: 1;
+}
+.post:has([name='themen'][value='allgemein']:checked) .post-platz[data-thema='allgemein'] .post-marke,
+.post:has([name='themen'][value='veranstaltungen']:checked) .post-platz[data-thema='veranstaltungen'] .post-marke,
+.post:has([name='themen'][value='bildung']:checked) .post-platz[data-thema='bildung'] .post-marke,
+.post:has([name='themen'][value='ramadan']:checked) .post-platz[data-thema='ramadan'] .post-marke,
+.post-blatt[data-fertig] .post-platz .post-marke {
+  opacity: 1;
+}
+/* Gültige Adresse: Die Zeilen sind mit Tinte beschrieben */
+.post-adresse > span::after {
+  content: '';
+  display: block;
+  block-size: 0.75rem;
+  margin-block-start: -0.6rem;
+  background: var(--tag-tinte);
+  mask: radial-gradient(circle at 0.55rem 0.85rem, #0000 0.42rem, #000 0.45rem 0.6rem, #0000 0.63rem) 0 0 / 1.1rem 100%;
+  clip-path: inset(0 100% 0 0);
+}
+.post:has([name='email']:valid) .post-adresse > span::after,
+.post-blatt[data-fertig] .post-adresse > span::after {
+  clip-path: inset(0);
+}
+
+/* Meldung: Der Zettel neben dem Formular hakt jeden fertigen Teil ab */
+.zettel-haken {
+  opacity: 0;
+}
+.zettel-rahmen:not(:has(fieldset[data-teil='person'] :invalid)) .zettel-zeile[data-teil='person'],
+.zettel-rahmen:not(:has(fieldset[data-teil='anliegen'] :invalid)) .zettel-zeile[data-teil='anliegen'],
+.zettel-rahmen:has([name='rueckmeldung']:checked) .zettel-zeile[data-teil='rueckmeldung'],
+.zettel-rahmen:has([name='einwilligung']:checked) .zettel-zeile[data-teil='einwilligung'] {
+  & .zettel-haken {
+    opacity: 1;
+  }
+}
+
+/* Abgeschickt: Was neben dem Formular lag, ist jetzt in der Erfolgsansicht (Umschlag gestempelt, Zettel im Kasten) */
+.post:has([data-formular-fertig]) .post-links,
+.zettel-rahmen:has([data-formular-fertig]) .post-links {
+  opacity: 0;
+  translate: 8rem -3rem;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-links {
+    transition:
+      opacity var(--dauer-auftritt) linear,
+      translate var(--dauer-auftritt) var(--ease-austritt),
+      visibility 0s var(--dauer-auftritt);
+  }
+  .post-klappe-zu {
+    transition: transform var(--dauer-rueckmeldung) var(--ease-austritt) 260ms;
+  }
+  .post-klappe-offen {
+    transition: transform var(--dauer-rueckmeldung) var(--ease-standard) 120ms;
+  }
+  .post-brief {
+    transition: transform var(--dauer-wechsel) var(--ease-standard);
+  }
+  .post-sprache:has(:checked) {
+    & .post-klappe-zu {
+      transition-delay: 0ms;
+    }
+    & .post-klappe-offen {
+      transition: transform var(--dauer-wechsel) var(--ease-feder) 130ms;
+    }
+    & .post-brief {
+      transition: transform var(--dauer-auftritt) var(--ease-feder) 240ms;
+    }
+  }
+  .post-thema:has(:checked) .post-stempel {
+    animation: stempel-faellt var(--dauer-wechsel) var(--ease-austritt);
+  }
+  .post-platz .post-marke {
+    transition:
+      opacity var(--dauer-rueckmeldung) linear,
+      scale var(--dauer-wechsel) var(--ease-feder);
+    scale: 1.5;
+  }
+  .post:has([name='themen'][value='allgemein']:checked) .post-platz[data-thema='allgemein'] .post-marke,
+  .post:has([name='themen'][value='veranstaltungen']:checked) .post-platz[data-thema='veranstaltungen'] .post-marke,
+  .post:has([name='themen'][value='bildung']:checked) .post-platz[data-thema='bildung'] .post-marke,
+  .post:has([name='themen'][value='ramadan']:checked) .post-platz[data-thema='ramadan'] .post-marke,
+  .post-blatt[data-fertig] .post-platz .post-marke {
+    scale: 1;
+  }
+  .post-blatt[data-fertig] .post-poststempel {
+    animation: stempel-faellt var(--dauer-wechsel) var(--ease-austritt) 420ms backwards;
+  }
+  .post-adresse > span::after {
+    transition: clip-path var(--dauer-moment) var(--ease-standard);
+  }
+  .post-adresse > span:nth-child(2)::after {
+    transition-delay: 160ms;
+  }
+  .post-adresse > span:nth-child(3)::after {
+    transition-delay: 320ms;
+  }
+  .zettel-haken {
+    transition: opacity var(--dauer-rueckmeldung) linear;
+  }
+  .kasten-einwurf .haus-zettel {
+    animation: zettel-faellt 1100ms var(--ease-standard) 260ms both;
+  }
+}
+.kasten-einwurf .haus-zettel {
+  translate: 0 104px;
+}
+@keyframes stempel-faellt {
+  from {
+    opacity: 0;
+    scale: 1.8;
+    rotate: 4deg;
+  }
+}
+@keyframes zettel-faellt {
+  from {
+    translate: 0 -34px;
+  }
+}
