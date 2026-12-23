@@ -46,6 +46,39 @@
         "wissenText": "Islamisches Wissen nach hanefitischer Lehre, mit einer Quelle zu jeder Aussage – sichtbar erst, wenn zwei Gelehrte der Gemeinde es geprüft haben.",
         "wissenTextVorschau": "Islamisches Wissen nach hanefitischer Lehre, mit einer Quelle zu jeder Aussage – derzeit als ungeprüfter Entwurf zur Prüfung sichtbar. Was zwei Gelehrte der Gemeinde geprüft haben, trägt den Prüfvermerk.",
         "wissenLink": "Zum Wissenskurs"
+      },
+      "hinstellen": {
+        "titel": "Stell es hin",
+        "satz": "Satz {nr} von {alle}",
+        "sprachwahl": "Sprache des Satzes",
+        "deutsch": "Deutsch",
+        "tuerkisch": "Türkisch",
+        "uebersetzung": "Übersetzung",
+        "saetze": {
+          "eins": "Die Lampe steht <a>in der Mitte</a>, die Uhr steht <b>links</b>.",
+          "zwei": "Der Tee steht <a>zwischen</a> der Lampe und der Uhr.",
+          "drei": "Der Tee steht <a>ganz links</a>, die Uhr steht <b>rechts neben</b> der Lampe."
+        },
+        "dinge": {
+          "laterne": "die Lampe",
+          "uhr": "die Uhr",
+          "tee": "der Tee"
+        },
+        "plaetze": {
+          "links": "Platz links",
+          "mitte": "Platz in der Mitte",
+          "rechts": "Platz rechts"
+        },
+        "leer": "{platz}, leer",
+        "belegt": "{platz}: {ding}",
+        "anleitung": "Tippe ein Ding an und dann einen Platz auf dem Bord.",
+        "genommen": "Genommen: {ding}. Tippe jetzt auf einen Platz.",
+        "platzZuerst": "{platz}: Tippe jetzt ein Ding an.",
+        "falsch": "Noch nicht ganz. Schau noch einmal auf dieses Wort:",
+        "richtig": "Richtig, das Licht geht an.",
+        "weiter": "Nächster Satz",
+        "nochmal": "Noch einmal von vorn",
+        "app": "In der Lern-App weiterüben"
       }
     }
   },
@@ -96,6 +129,39 @@
         "wissenText": "Hanefi mezhebine göre İslami bilgi, her ifade için bir kaynakla – cemaatin iki âlimi inceledikten sonra görünür.",
         "wissenTextVorschau": "Hanefi mezhebine göre İslami bilgi, her ifade için bir kaynakla – şu anda incelenmek üzere hazırlanmış, henüz incelenmemiş bir taslak olarak görünür. Cemaatin iki âliminin incelediği dersler inceleme notunu taşır.",
         "wissenLink": "Bilgi kursuna git"
+      },
+      "hinstellen": {
+        "titel": "Yerine koy",
+        "satz": "Cümle {nr} / {alle}",
+        "sprachwahl": "Cümlenin dili",
+        "deutsch": "Almanca",
+        "tuerkisch": "Türkçe",
+        "uebersetzung": "Çeviri",
+        "saetze": {
+          "eins": "Lamba <a>ortada</a>, saat <b>solda</b>.",
+          "zwei": "Çay, lamba ile saatin <a>arasında</a>.",
+          "drei": "Çay <a>en solda</a>, saat lambanın <b>hemen sağında</b>."
+        },
+        "dinge": {
+          "laterne": "lamba",
+          "uhr": "saat",
+          "tee": "çay"
+        },
+        "plaetze": {
+          "links": "Soldaki yer",
+          "mitte": "Ortadaki yer",
+          "rechts": "Sağdaki yer"
+        },
+        "leer": "{platz}, boş",
+        "belegt": "{platz}: {ding}",
+        "anleitung": "Bir eşyaya dokun, sonra rafta bir yer seç.",
+        "genommen": "Elinde: {ding}. Şimdi rafta bir yere dokun.",
+        "platzZuerst": "{platz}: Şimdi bir eşyaya dokun.",
+        "falsch": "Az kaldı. Şu kelimeye bir daha bak:",
+        "richtig": "Doğru, ışık yandı.",
+        "weiter": "Sonraki cümle",
+        "nochmal": "Baştan başla",
+        "app": "Öğrenme uygulamasında devam et"
       }
     }
   },
@@ -146,6 +212,39 @@
         "wissenText": "Islamic knowledge according to the Hanafi school, in German, with a source for every statement – shown only after two scholars of the community have reviewed it.",
         "wissenTextVorschau": "Islamic knowledge according to the Hanafi school, in German, with a source for every statement – currently shown as an unreviewed draft for review. Lessons reviewed by two scholars of the community carry a review note.",
         "wissenLink": "Open the knowledge course"
+      },
+      "hinstellen": {
+        "titel": "Put it there",
+        "satz": "Sentence {nr} of {alle}",
+        "sprachwahl": "Language of the sentence",
+        "deutsch": "German",
+        "tuerkisch": "Turkish",
+        "uebersetzung": "Translation",
+        "saetze": {
+          "eins": "The lamp is <a>in the middle</a>, the clock is <b>on the left</b>.",
+          "zwei": "The tea is <a>between</a> the lamp and the clock.",
+          "drei": "The tea is <a>on the far left</a>, the clock is <b>just to the right of</b> the lamp."
+        },
+        "dinge": {
+          "laterne": "the lamp",
+          "uhr": "the clock",
+          "tee": "the tea"
+        },
+        "plaetze": {
+          "links": "Left place",
+          "mitte": "Middle place",
+          "rechts": "Right place"
+        },
+        "leer": "{platz}, empty",
+        "belegt": "{platz}: {ding}",
+        "anleitung": "Tap a thing, then tap a place on the shelf.",
+        "genommen": "Picked up: {ding}. Now tap a place.",
+        "platzZuerst": "{platz}: Now tap a thing.",
+        "falsch": "Not quite yet. Look at this word again:",
+        "richtig": "Correct, the light is on.",
+        "weiter": "Next sentence",
+        "nochmal": "Start again",
+        "app": "Keep practising in the learning app"
       }
     }
   }

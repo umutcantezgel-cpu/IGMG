@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { AMPEL, FLAMME } from '@/components/lernapp/ampel';
 import { Kursfliesen } from '@/components/lernapp/Sprachkurse';
+import { Hinstellen } from '@/components/website/lernen/Hinstellen';
 import { Lernweg } from '@/components/website/lernen/Lernweg';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -44,7 +45,7 @@ const FLIESEN = 'h-24 max-md:order-first md:h-full md:min-h-48 md:w-72';
  * der Lern-App „Sprachen lernen“ und „Wissen üben“ als einfache Links (ADR 0037 Nr. 9) in der passenden
  * Oberflächensprache (tr → tr, de und en → de); nur mit Schalter `lernapp` (aus: die Stationen verschwinden). Mit
  * `lernapp_wissen_vorschau` (L3-E22) sagt die Station „Wissen üben“, dass der Kurs als ungeprüfter Entwurf zur Prüfung
- * sichtbar ist – nicht „erst nach zwei Prüfungen“. Vollständig statisch.
+ * sichtbar ist – nicht „erst nach zwei Prüfungen“. Davor ein Vorgeschmack zum Mitmachen (`Hinstellen`). Vollständig statisch.
  */
 export default async function LernenSeite() {
   const t = await getTranslations('lernen');
@@ -182,47 +183,52 @@ export default async function LernenSeite() {
               {t('lernApp.text')}
             </p>
           </div>
-          <ul aria-labelledby="lern-app" className="border-b-2 border-tinte">
-            {[
-              {
-                titel: t('lernApp.sprachenTitel'),
-                text: t('lernApp.sprachenText'),
-                adresse: lernApp,
-                linkText: t('lernApp.sprachenLink'),
-                bild: <Kursfliesen className={FLIESEN} />,
-              },
-              {
-                titel: t('lernApp.wissenTitel'),
-                text: t(wissenVorschau ? 'lernApp.wissenTextVorschau' : 'lernApp.wissenText'),
-                adresse: `${lernApp}/islam`,
-                linkText: t('lernApp.wissenLink'),
-                bild: (
-                  <span aria-hidden className={`flex items-center justify-center bg-gruen-950 text-gold ${FLIESEN}`}>
-                    <svg viewBox="4 18 32 45" className="h-16 w-auto md:h-28">
-                      <path d={AMPEL} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
-                      <path d={FLAMME} className="fill-lampe" />
-                    </svg>
-                  </span>
-                ),
-              },
-            ].map((s) => (
-              <li key={s.adresse} className="group relative grid gap-x-10 border-t-2 border-tinte md:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="flex flex-col gap-2 py-4 md:gap-3 md:py-8">
-                  <h3 className="text-30 leading-tight font-bold md:text-48">{s.titel}</h3>
-                  <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{s.text}</p>
-                  <a
-                    href={s.adresse}
-                    aria-label={`${s.linkText}: ${s.titel}`}
-                    className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold underline-offset-6 group-hover:underline after:absolute after:inset-0"
-                  >
-                    {s.linkText}
-                    <ArrowRight aria-hidden className="size-5" />
-                  </a>
-                </div>
-                {s.bild}
-              </li>
-            ))}
-          </ul>
+          <div className="flex min-w-0 flex-col gap-8 md:gap-12">
+            <div className="max-md:-mx-4">
+              <Hinstellen app={lernApp} />
+            </div>
+            <ul aria-labelledby="lern-app" className="border-b-2 border-tinte">
+              {[
+                {
+                  titel: t('lernApp.sprachenTitel'),
+                  text: t('lernApp.sprachenText'),
+                  adresse: lernApp,
+                  linkText: t('lernApp.sprachenLink'),
+                  bild: <Kursfliesen className={FLIESEN} />,
+                },
+                {
+                  titel: t('lernApp.wissenTitel'),
+                  text: t(wissenVorschau ? 'lernApp.wissenTextVorschau' : 'lernApp.wissenText'),
+                  adresse: `${lernApp}/islam`,
+                  linkText: t('lernApp.wissenLink'),
+                  bild: (
+                    <span aria-hidden className={`flex items-center justify-center bg-gruen-950 text-gold ${FLIESEN}`}>
+                      <svg viewBox="4 18 32 45" className="h-16 w-auto md:h-28">
+                        <path d={AMPEL} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
+                        <path d={FLAMME} className="fill-lampe" />
+                      </svg>
+                    </span>
+                  ),
+                },
+              ].map((s) => (
+                <li key={s.adresse} className="group relative grid gap-x-10 border-t-2 border-tinte md:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="flex flex-col gap-2 py-4 md:gap-3 md:py-8">
+                    <h3 className="text-30 leading-tight font-bold md:text-48">{s.titel}</h3>
+                    <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2 md:text-20 md:leading-einleitung">{s.text}</p>
+                    <a
+                      href={s.adresse}
+                      aria-label={`${s.linkText}: ${s.titel}`}
+                      className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold underline-offset-6 group-hover:underline after:absolute after:inset-0"
+                    >
+                      {s.linkText}
+                      <ArrowRight aria-hidden className="size-5" />
+                    </a>
+                  </div>
+                  {s.bild}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       ) : null}
       <Bord seiten={['moschee-entdecken', 'fliesenwerkstatt', 'tesbih', 'ramadankalender', 'muster']} />
