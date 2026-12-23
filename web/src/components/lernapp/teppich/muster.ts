@@ -71,3 +71,6 @@ export function geknuepft(b: Band): number {
   if (b.fertig >= b.gesamt) return BAND;
   return Math.min(BAND - 1, Math.max(b.fertig > 0 ? 1 : 0, Math.round((BAND * b.fertig) / Math.max(1, b.gesamt))));
 }
+
+/** Spalten eines Fliesenfelds auf breiter Fläche, damit die letzte Reihe möglichst voll ist: 8 → 4 × 2, 6 → 3 × 2 */
+export const feldSpalten = (lektionen: number): number => (lektionen % 4 && lektionen % 3 === 0 ? 3 : Math.min(4, lektionen));

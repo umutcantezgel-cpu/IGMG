@@ -4,7 +4,9 @@ import { LeereWoche } from '@/components/lernapp/LeereWoche';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { Kurszeilen } from '@/components/lernapp/Sprachkurse';
-import { richtungenAus } from '@/lib/lernapp/kurse';
+import { lernAdresse } from '@/lib/lernapp/adressen';
+import { istRichtung, KURS_SLUGS, kursInOberflaeche, richtungenAus } from '@/lib/lernapp/kurse';
+import { kursTitel, kursUntertitel } from '@/lib/lernapp/kurstitel';
 import { lernMetadaten, oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
 
@@ -27,12 +29,21 @@ export default async function Fortschritt() {
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich="fortschritt" pfad="fortschritt">
-      <Seitenkopf titel={t('fortschritt.titel')} einleitung={t('fortschritt.einleitung')} />
-      <section id="fortschritt-stand" aria-label={t('fortschritt.titel')}>
+      <Seitenkopf titel={t('fortschritt.titel')} einleitung={t('fortschritt.einleitung')} kante="var(--color-gruen-950)" />
+      <section id="fortschritt-stand" data-voll aria-label={t('fortschritt.titel')}>
         <FortschrittInsel
           ui={ui}
           woche={<LeereWoche ui={ui} />}
           leer={<Kurszeilen ui={ui} richtungen={richtungenAus(ui)} />}
+          werkschau={{
+            kurse: Object.fromEntries(
+              KURS_SLUGS.filter((k) => kursInOberflaeche(k, ui)).map((k) => [
+                k,
+                { titel: kursTitel(ui, k), untertitel: istRichtung(k) ? kursUntertitel(ui, k) : '', adresse: lernAdresse(ui, k) },
+              ]),
+            ),
+            texte: { fortschritt: rohTexte(ui, 'lernpfad').fortschritt, stufe: rohTexte(ui, 'lernpfad').stufe },
+          }}
           texte={{
             fortschritt: rohTexte(ui, 'fortschritt'),
             serie: rohTexte(ui, 'serie'),

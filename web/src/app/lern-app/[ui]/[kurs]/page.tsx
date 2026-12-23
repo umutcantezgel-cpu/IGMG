@@ -98,8 +98,8 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         </div>
       ) : null}
       {koranpfad ? (
-        <section aria-labelledby="lernpfad" className="flex min-h-svh flex-col gap-4">
-          <h2 id="lernpfad" className="text-display-2 font-bold">
+        <section data-voll aria-labelledby="lernpfad" className="flex min-h-svh flex-col bg-gruen-950 text-weiss">
+          <h2 id="lernpfad" className="mx-auto w-full max-w-(--container-inhalt) px-4 pt-4 text-30 font-bold md:px-8 md:text-36">
             {t('lernpfad.einheiten')}
           </h2>
           {/* Koran-Arabisch: eigener Pfad je Sprache der Bedeutungen (L6-05); nur freigegebene Bedeutungen, sonst „Bedeutung folgt“ */}

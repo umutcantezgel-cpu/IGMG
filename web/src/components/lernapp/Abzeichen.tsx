@@ -55,19 +55,19 @@ const symbolVon = (art: Pick<AbzeichenArt, 'gruppe' | 'wert'>): LucideIcon =>
 
 /** Glasur je Gruppe (ADR 0055); die Form nach Rang bleibt das Kennzeichen, nie die Farbe allein. */
 const GLASUR: Record<AbzeichenGruppe, string> = {
-  stufe: 'text-koralle',
-  lerntage: 'text-kobalt',
-  woerter: 'text-tuerkis',
-  schrift: 'text-koralle',
-  lektionen: 'text-gruen-700',
-  geschichten: 'text-kobalt',
-  wiederholungen: 'text-tuerkis',
-  pruefsteine: 'text-koralle',
-  tagesziel: 'text-gruen-700',
-  erstes: 'text-kobalt',
-  einstufung: 'text-tuerkis',
-  wissen: 'text-gruen-700',
-  gruppe: 'text-kobalt',
+  stufe: '[--siegel:var(--color-koralle)]',
+  lerntage: '[--siegel:var(--color-kobalt)]',
+  woerter: '[--siegel:var(--color-tuerkis)]',
+  schrift: '[--siegel:var(--color-koralle)]',
+  lektionen: '[--siegel:var(--color-gruen-700)]',
+  geschichten: '[--siegel:var(--color-kobalt)]',
+  wiederholungen: '[--siegel:var(--color-tuerkis)]',
+  pruefsteine: '[--siegel:var(--color-koralle)]',
+  tagesziel: '[--siegel:var(--color-gruen-700)]',
+  erstes: '[--siegel:var(--color-kobalt)]',
+  einstufung: '[--siegel:var(--color-tuerkis)]',
+  wissen: '[--siegel:var(--color-gruen-700)]',
+  gruppe: '[--siegel:var(--color-kobalt)]',
 };
 
 /** Name und Bedingung eines Abzeichens in der Oberflächensprache (Zahlen über `{n, number}` bzw. `#`). */
@@ -88,7 +88,7 @@ export function abzeichenText(
  * Gold gefasst, 5 dazu ein Kranz aus acht Punkten. Noch offene Abzeichen stehen als blasse Linie da. Dekorativ (`aria-hidden`).
  */
 function Form({ rang, offen }: { rang: number; offen: boolean }) {
-  const aussen = offen ? 'fill-none stroke-tinte-3' : 'fill-current stroke-current';
+  const aussen = offen ? 'fill-none stroke-tinte-3' : 'fill-(--siegel) stroke-(--siegel)';
   const innen = offen
     ? 'fill-none stroke-tinte-3'
     : rang >= 4
@@ -139,14 +139,14 @@ export function Abzeichen({
       data-abzeichen={art ? `${art.gruppe}-${art.wert}` : undefined}
     >
       <span
-        className={`relative inline-flex size-32 shrink-0 items-center justify-center ${offen || !art ? 'text-gruen-700' : GLASUR[art.gruppe]}`}
+        className={`relative inline-flex size-32 shrink-0 items-center justify-center ${art ? GLASUR[art.gruppe] : '[--siegel:var(--color-gruen-700)]'}`}
       >
         <Form rang={art?.rang ?? 1} offen={offen} />
         {art
           ? createElement(symbolVon(art), {
               'aria-hidden': true,
               strokeWidth: 2,
-              className: `relative size-10 ${offen ? 'text-tinte-2' : art.rang < 4 ? 'text-weiss' : ''}`,
+              className: `relative size-10 ${offen ? 'text-tinte-2' : art.rang < 4 ? 'text-weiss' : 'stroke-(--siegel)'}`,
             })
           : null}
       </span>

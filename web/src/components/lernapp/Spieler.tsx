@@ -279,7 +279,8 @@ export function Spieler({
     return (
       <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
         <div className="flex flex-col items-start gap-3 pt-5 text-weiss [grid-area:titel] md:gap-5 md:pt-12">
-          {z.gesamt ? <AbschlussRing /> : null}
+          {/* Nach einer Lektion eines Kurses ist die neue Fliese das Zeichen (`Knuepfmoment`), sonst der Stern */}
+          {z.gesamt && !teppich ? <AbschlussRing /> : null}
           <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-1 leading-none font-bold text-balance outline-none">
             {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
           </h2>

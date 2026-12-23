@@ -14,6 +14,7 @@ import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaech
 import { einheitDerLektion, naechsteEinheit, naechsteLektion } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { EntwurfHinweis } from '../EntwurfHinweis';
+import { Leerfeld } from '../Leerfeld';
 import type { KursStand } from '../teppich/Knuepfmoment';
 import type { MeldenTexte, SchreibabgabeTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
@@ -201,20 +202,13 @@ export function UebenInsel({
     };
   }, [vorladen]);
 
-  const zurueck = (
-    <a href={lernpfad.adresse} className="inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline">
-      {lernpfad.text}
-    </a>
-  );
-  if (z.art !== 'bereit') {
-    const text = z.art === 'laedt' ? texte.laedt : z.art === 'ohne' ? texte.ohneLektion : texte.nichtVerfuegbar;
-    return (
-      <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
-        <p className="text-18">{text}</p>
-        {z.art === 'laedt' ? null : zurueck}
-      </div>
+  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  if (z.art !== 'bereit')
+    return z.art === 'ohne' ? (
+      <Leerfeld lage="offen" text={texte.ohneLektion} weg={lernpfad} />
+    ) : (
+      <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />
     );
-  }
 
   const { sp, profil, lektion, folge, kursstand } = z;
   const meldeEreignis = (e: EreignisEntwurf) => melde(kette.current, sp, profil, e);
@@ -238,14 +232,7 @@ export function UebenInsel({
   };
 
   const spieler = (
-    <SpielerGrenze
-      ersatz={
-        <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
-          <p className="text-18">{texte.nichtVerfuegbar}</p>
-          {zurueck}
-        </div>
-      }
-    >
+    <SpielerGrenze ersatz={<Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />}>
       <Suspense fallback={<p className="text-18 text-tinte-2">{texte.laedt}</p>}>
         <Spieler
           key={lektion.schluessel}

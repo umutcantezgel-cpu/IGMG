@@ -14,7 +14,8 @@ export type AbschlussInhaltProps = { stand: AbschlussStand; texte: AbschlussText
 export type AbschlussAnzeige = { stand: AbschlussStand; kurs?: KursStand; Anzeige: ComponentType<AbschlussInhaltProps> };
 
 /**
- * Was nach einer Lektion dazukommt (ADR 0043, PLAN §8): das neue Stück am Teppich des Kurses (`Knuepfmoment`), Tagesziel als Ring mit Text, die Serie als Wochenband (B-33: der
+ * Was nach einer Lektion dazukommt (ADR 0043, PLAN §8): das neue Stück am Teppich des Kurses und
+ * die neue Fliese im Feld der Einheit (`Knuepfmoment`), Tagesziel als Achtstern mit Text, die Serie als Wochenband (B-33: der
  * heutige Stern füllt sich einmal am Tag) und die neu erhaltenen Abzeichen (B-34). Alles aus dem Ereignisprotokoll des
  * Geräts (`leiteAbNachLektion`), ohne Konto voll nutzbar. Alle Zahlen stehen sofort mit ihrem Endwert da; ein verfehltes
  * Ziel hat keine Folge und keinen Vorwurf. Ohne Tagesziel („kein Ziel“) nur die XP des Tages.
@@ -34,11 +35,11 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern, kurs }: AbschlussIn
   return (
     <div className="contents" data-abschluss>
       {kurs && texte.teppich ? <Knuepfmoment stand={kurs} texte={texte.teppich} ui={ui} ziffern={ziffern} /> : null}
-      <div className="flex items-center gap-5 pt-10 [grid-area:ziel] md:gap-8 md:pt-14">
+      <div className="fertig-ziel flex items-center gap-5 pt-4 pb-8 text-weiss [grid-area:ziel] md:gap-8 md:pt-6 md:pb-12 lg:border-t-4 lg:border-gold lg:pt-10">
         {ziel.art === 'kein' ? null : <ZielRing anteil={anteil} />}
         <div className="flex flex-col gap-1">
-          <p className="text-18 font-bold">{t.tagesziel}</p>
-          <p className="font-display text-30 leading-ueberschrift font-bold tabular-nums md:text-48">
+          <p className="text-18 font-bold text-gruen-100">{t.tagesziel}</p>
+          <p className="font-display text-30 leading-ueberschrift font-bold text-balance tabular-nums md:text-48">
             {ziel.art === 'kein'
               ? f(t.keinZiel, { xp: tag.xp })
               : tag.erreicht
@@ -60,16 +61,14 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern, kurs }: AbschlussIn
         />
       </div>
       {abzeichen.length ? (
-        <section
-          aria-labelledby="abschluss-abzeichen"
-          className="mt-10 flex flex-col gap-6 border-t-2 border-tinte pt-6 [grid-area:abzeichen]"
-        >
-          <h3 id="abschluss-abzeichen" className="text-30 font-bold">
+        <section aria-labelledby="abschluss-abzeichen" className="flex flex-col gap-6 pt-10 [grid-area:abzeichen] md:gap-10 md:pt-16">
+          <h3 id="abschluss-abzeichen" className="text-display-2 font-bold">
             {f(t.neueAbzeichen, { n: abzeichen.length })}
           </h3>
-          <ul className="flex flex-wrap gap-x-10 gap-y-8">
+          <ul className="nischen">
             {abzeichen.map((a) => (
               <li key={a.art.id}>
+                <span aria-hidden className="wandnische bogenform" />
                 <Abzeichen art={a.art} name={a.name} text={a.text} neu />
               </li>
             ))}

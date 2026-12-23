@@ -6,6 +6,7 @@ import { richtung, type KursSlug } from '@/lib/lernapp/kurse';
 import { ladePaket, ladeVerzeichnis } from '@/lib/lernapp/lokal/pakete';
 import { speicher } from '@/lib/lernapp/oberflaeche/geraet';
 import type { Paket } from '@/lib/lernapp/paket/typen';
+import { Leerfeld } from '../Leerfeld';
 
 export type TippsTexte = { ohneEinheit: string; leer: string; laedt: string; nichtVerfuegbar: string };
 
@@ -85,16 +86,10 @@ export function TippsInsel({ kurs, texte, lernpfad }: { kurs: KursSlug; texte: T
       {lernpfad.text}
     </a>
   );
-  if (z.art !== 'bereit' || !z.paket.tipps.length) {
-    const text =
-      z.art === 'laedt' ? texte.laedt : z.art === 'ohne' ? texte.ohneEinheit : z.art === 'fehlt' ? texte.nichtVerfuegbar : texte.leer;
-    return (
-      <div className="flex flex-col items-start gap-6">
-        <p className="max-w-einleitung text-24 text-pretty">{text}</p>
-        {z.art === 'laedt' ? null : zurueck}
-      </div>
-    );
-  }
+  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  if (z.art === 'fehlt') return <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
+  if (z.art === 'ohne' || !z.paket.tipps.length)
+    return <Leerfeld lage="offen" text={z.art === 'ohne' ? texte.ohneEinheit : texte.leer} weg={lernpfad} />;
   const sprache = z.paket.ausgangssprache;
   return (
     <div className="flex flex-col items-stretch">

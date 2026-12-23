@@ -1,19 +1,22 @@
+import { Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { formatiere, type Ziffern } from '@/lib/lernapp/format';
+import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
 import { type Oberflaeche, richtung } from '@/lib/lernapp/kurse';
-import { abschnitte, themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
+import { abschnitte, einheitDerLektion, themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import { Knuepfbild } from './Knuepfbild';
-import { geknuepft } from './muster';
+import { feldSpalten, geknuepft } from './muster';
 
 /** Stand des Kurses rund um die gerade geschaffte Lektion */
 export type KursStand = { verzeichnis: Verzeichnis; einheit: string; vorher: ReadonlySet<string>; nachher: ReadonlySet<string> };
 export type KnuepfmomentTexte = { einheit: string; fortschritt: string };
 
 /**
- * Nach der Lektion ganz nah am Knüpfstuhl (ADR 0055, B-30): Der Teppich des Kurses an der Arbeitskante; was die Lektion
- * dazugibt, setzt sich Reihe für Reihe, Knoten für Knoten (`reihe-knuepft`, zusammen `--dauer-moment`). War die Lektion schon
- * geschafft, oder bei reduzierter Bewegung, steht das Stück fertig da. Das Bild ist Schmuck, der Stand steht darunter.
+ * Nach der Lektion in der Werkstatt (ADR 0055, B-30), im Großen und im Kleinen: oben der Teppich des Kurses an der
+ * Arbeitskante; was die Lektion dazugibt, setzt sich Reihe für Reihe, Knoten für Knoten (`reihe-knuepft`, zusammen
+ * `--dauer-moment`). Darunter das Feld der Einheit: Die Fliese dieser Lektion setzt sich an ihren Platz (`fliese-setzt-sich`),
+ * und mit der letzten schließt sich der Rahmen und ein Glanz läuft einmal darüber (`feld-glanz`). War die Lektion schon
+ * geschafft, oder bei reduzierter Bewegung, steht alles fertig da. Die Bilder sind Schmuck, der Stand steht als Text am Feld.
  */
 export function Knuepfmoment({
   stand: { verzeichnis: v, einheit, vorher, nachher },
@@ -41,29 +44,55 @@ export function Knuepfmoment({
   const bis = anfang + geknuepft(neu[feld]!) + (station.erledigt >= station.einheit.lektionen ? 1 : 0);
   const reihen = Array.from({ length: Math.max(0, bis - von) }, (_, i) => von + i);
   const thema = themaVon(station.einheit, ui, v.ausgangssprache);
+  // Fliesen der Einheit: Die Nummer einer Lektion steht am Ende ihres Schlüssels (`….l03`)
+  const n = station.einheit.lektionen;
+  const nummern = (menge: ReadonlySet<string>) =>
+    new Set([...menge].filter((l) => einheitDerLektion(v, l) === einheit).map((l) => Number(l.slice(-2))));
+  const [lagen, liegen] = [nummern(vorher), nummern(nachher)];
+  const gerade = station.erledigt >= n && lagen.size < n;
   return (
-    <figure className="teppich-nah" style={{ '--ab': bis } as CSSProperties}>
-      <div aria-hidden className="teppich-nah-bild">
-        <Knuepfbild baender={bisher} vorlage fein={7} />
-        <Knuepfbild baender={bisher} fein={10} className="absolute start-0 top-0" />
-        {reihen.map((x, i) => (
-          <span key={x} className="reihe-knuepft" style={{ '--x': x, '--i': i, '--n': reihen.length } as CSSProperties}>
-            <Knuepfbild baender={neu} spalte={x} fein={10} />
-          </span>
-        ))}
-        {reihen.length ? <span className="arbeitskante" /> : null}
-      </div>
-      <figcaption className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-18 text-weiss">
-        <span className="font-bold">{formatiere(texte.einheit, { n: station.nummer }, ui, ziffern)}</span>
-        <span className="text-gruen-100">
-          {formatiere(texte.fortschritt, { erledigt: station.erledigt, gesamt: station.einheit.lektionen }, ui, ziffern)}
-        </span>
-        {thema ? (
-          <span lang={thema.sprache} dir={richtung(thema.sprache)} className="font-bold">
-            {thema.text}
-          </span>
-        ) : null}
-      </figcaption>
-    </figure>
+    <>
+      <figure aria-hidden className="teppich-nah" style={{ '--ab': bis } as CSSProperties}>
+        <div className="teppich-nah-bild">
+          <Knuepfbild baender={bisher} vorlage fein={7} />
+          <Knuepfbild baender={bisher} fein={10} className="absolute start-0 top-0" />
+          {reihen.map((x, i) => (
+            <span key={x} className="reihe-knuepft" style={{ '--x': x, '--i': i, '--n': reihen.length } as CSSProperties}>
+              <Knuepfbild baender={neu} spalte={x} fein={10} />
+            </span>
+          ))}
+          {reihen.length ? <span className="arbeitskante" /> : null}
+        </div>
+      </figure>
+      <figure className={`feld-nah glasur-feld-${(station.nummer - 1) % 5}`}>
+        <div aria-hidden className="feld-rahmen">
+          <div
+            className={`feld feld-klein ${station.erledigt >= n ? 'feld-fertig' : ''} ${gerade ? 'feld-gerade' : ''}`}
+            style={{ '--spalten': feldSpalten(n), '--n': n } as CSSProperties}
+          >
+            {Array.from({ length: n }, (_, i) => (
+              <span key={i} className={`fliese ${liegen.has(i + 1) ? `fliese-gesetzt ${lagen.has(i + 1) ? '' : 'fliese-neu'}` : ''}`}>
+                <span className="fliese-zeichen sternform">
+                  {liegen.has(i + 1) ? <Check className="size-1/2" strokeWidth={3} /> : zahl(i + 1, ui, ziffern)}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+        <figcaption className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-18 text-weiss">
+          <span className="font-bold">{formatiere(texte.einheit, { n: station.nummer }, ui, ziffern)}</span>
+          <span className="text-gruen-100">{formatiere(texte.fortschritt, { erledigt: station.erledigt, gesamt: n }, ui, ziffern)}</span>
+          {thema ? (
+            <span
+              lang={thema.sprache}
+              dir={richtung(thema.sprache)}
+              className="basis-full text-20 leading-tight font-bold text-balance md:text-30"
+            >
+              {thema.text}
+            </span>
+          ) : null}
+        </figcaption>
+      </figure>
+    </>
   );
 }

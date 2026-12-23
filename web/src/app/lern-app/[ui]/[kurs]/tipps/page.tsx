@@ -28,9 +28,13 @@ export default async function Tipps({ params }: PageProps<'/lern-app/[ui]/[kurs]
   const lernpfad = { adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') };
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/tipps`}>
-      <Seitenkopf zurueck={{ adresse: lernpfad.adresse, text: kursTitel(ui, kurs) }} titel={t('tipps.titel')} />
+      <Seitenkopf
+        kante="var(--lern-kante, var(--color-papier))"
+        zurueck={{ adresse: lernpfad.adresse, text: kursTitel(ui, kurs) }}
+        titel={t('tipps.titel')}
+      />
       {/* Platz für die Tipps (eine Bildschirmhöhe), damit der Fuß beim Laden des Pakets nicht springt (CLS, L8-02) */}
-      <div className="min-h-svh">
+      <div className="min-h-svh pt-5 has-[.vorhof]:pt-0 md:pt-14">
         <Suspense fallback={<p className="text-18 text-tinte-2">{t('tipps.laedt')}</p>}>
           <TippsInsel kurs={kurs} texte={rohTexte(ui, 'tipps')} lernpfad={lernpfad} />
         </Suspense>

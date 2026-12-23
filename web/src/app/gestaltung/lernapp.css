@@ -112,6 +112,262 @@
   }
 }
 /*
+ * Werkschau (Werkschau.tsx, Seite „Fortschritt“): je Kurs der Teppich seiner laufenden Stufe über die ganze Breite, darunter sein
+ * Name groß. Ist er breiter als das Fenster, steht die Arbeitskante (`--ab`) im Bild.
+ */
+.werkschau {
+  --anfang: 1rem;
+  container-type: inline-size;
+  @media (width >= 48rem) {
+    --anfang: max(2rem, calc((100cqi - 80rem) / 2));
+  }
+}
+.werkstueck {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 1rem;
+  min-block-size: 18.5rem;
+  padding-block-end: 1.75rem;
+  & + & {
+    padding-block-start: 1.75rem;
+    border-block-start: 4px solid var(--color-gold);
+  }
+  @media (width >= 48rem) {
+    gap: 1.75rem;
+    min-block-size: 24rem;
+    padding-block-end: 2.5rem;
+    & + & {
+      padding-block-start: 2.5rem;
+    }
+  }
+}
+.werkstueck-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-inline: var(--anfang);
+}
+.werkstueck-bahn {
+  --k: clamp(3.5px, calc((100cqi - var(--anfang)) / var(--b, 283)), 8px);
+  display: block;
+  min-block-size: calc(44 * var(--k));
+  overflow: clip;
+  padding-inline-start: var(--anfang);
+  & > span {
+    inline-size: max-content;
+    margin-inline-start: min(0px, calc(70cqi - var(--anfang) - var(--ab) * var(--k)));
+  }
+}
+/* Vier Kennzahlen als glasierte Fliesen */
+.kennfeld {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  & > .fliese {
+    --ecke: 1.25rem;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 10rem;
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    @media (width >= 48rem) {
+      --ecke: 2.5rem;
+      min-block-size: 12rem;
+      padding: 1.5rem 1.25rem;
+    }
+  }
+}
+/* Abgeschlossene Stufen (AbgeschlosseneStufen.tsx): je Stufe eine gesetzte Fliese */
+.stufenfeld {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  & > .fliese {
+    --ecke: 1.25rem;
+    inline-size: 7rem;
+    min-block-size: 7rem;
+    justify-content: center;
+    padding: 0.5rem;
+    font: 700 var(--text-30) / 1 var(--font-display);
+  }
+}
+/*
+ * Abzeichen in Nischen: ein Bogen in der Wand, das Licht fällt von oben hinein, vorn eine goldene Kante. Freie Nischen und noch
+ * offene Abzeichen bleiben hell und leer.
+ */
+.nischen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  & > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    container-type: inline-size;
+  }
+  & > li > * {
+    grid-area: 1 / 1;
+  }
+  & figure {
+    gap: 1rem;
+    color: var(--color-tinte);
+  }
+  & figure > span:first-child {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    padding-block-start: 14cqi;
+    border-block-end: 4px solid var(--color-gold);
+    & > svg:first-of-type {
+      inset: 14cqi auto auto 11cqi;
+      inline-size: calc(100% - 22cqi);
+      block-size: calc(100% - 14cqi);
+    }
+  }
+}
+.wandnische {
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(50cqi 50cqi at 50% 57%, rgb(from var(--color-lampe) r g b / 0.85), transparent), var(--color-gruen-950);
+}
+.wandnische-frei {
+  background: var(--background-color-gruen-100);
+  li[aria-hidden] > &::after {
+    content: '';
+    display: block;
+    block-size: 100%;
+    background: var(--text-color-gruen-700);
+    opacity: 0.3;
+    mask: var(--fliese-ring) 50% 62% / 58% auto no-repeat;
+  }
+}
+/* Am Telefon stehen nur so viele freie Nischen, dass die letzte Reihe voll ist */
+.nischen > .wandnische-breit {
+  @media (width < 48rem) {
+    display: none;
+  }
+}
+
+/*
+ * Arkade (KoranPfadInsel.tsx): je Einheit ein Bogen in der Glasur ihrer Stufe, große Nummer, darunter das Thema. Geöffnet geht
+ * der Bogen über die ganze Breite auf: oben die Glasur, darunter Papier ohne Muster mit den Wortformen (`.wortwand`).
+ */
+.einheiten-arkade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  & > li {
+    display: grid;
+    min-inline-size: 0;
+    &:has(> details[open]) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+.tornische {
+  & > summary {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+    gap: 0.5rem;
+    block-size: 100%;
+    min-block-size: 13.5rem;
+    padding: 4rem 0.5rem 1.25rem;
+    color: var(--glasur-schrift);
+    font-size: var(--text-18);
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    list-style: none;
+    outline-color: var(--color-weiss);
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover .tornische-name > :first-child {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+  & > summary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--glasur);
+    mask: var(--tornische) center / 100% 100% no-repeat;
+  }
+  &[open] > summary {
+    flex-direction: row;
+    justify-content: start;
+    gap: 1.5rem;
+    block-size: auto;
+    min-block-size: 6rem;
+    padding: 1rem 1rem;
+    text-align: start;
+    font-size: var(--text-24);
+    @media (width >= 48rem) {
+      padding-inline: 2rem;
+    }
+    &::before {
+      mask: none;
+    }
+    & .tornische-name {
+      align-items: start;
+    }
+  }
+}
+.tornische-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  gap: 0.375rem;
+  .tornische:not([open]) & {
+    min-block-size: 5rem;
+  }
+}
+/* Wortformen einer Einheit: das Wort groß in der Koranschrift, darunter Bedeutung und Stelle */
+.wortwand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
+  gap: 0 1rem;
+  & > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0.5rem 1.25rem;
+    border-block-start: 2px solid var(--color-tinte);
+    text-align: center;
+  }
+}
+
+/*
  * Heute (HeuteInsel.tsx): ein Stück am Webstuhl. Der Anfang (Kelimstreifen) ist gewebt, dahinter sind die Kettfäden über die
  * ganze Breite gespannt; mit dem Tagesziel (`--anteil`) wächst das Gewebe. Ein Knoten ist 4 px breit, wie auf den Teppichen.
  */
@@ -305,9 +561,247 @@
 }
 /* Station, die noch nicht dran ist: niedriger als die laufende; Schätzhöhe bis zum ersten Zeichnen (`zeichnen-bei-sicht`) */
 .station-knapp {
-  contain-intrinsic-block-size: auto calc(14rem + var(--lektionen, 0) * 4.5rem);
+  contain-intrinsic-block-size: auto calc(14rem + var(--lektionen, 0) * 5.75rem);
   @media (width >= 64rem) {
-    contain-intrinsic-block-size: auto calc(9rem + var(--lektionen, 0) * 3rem);
+    contain-intrinsic-block-size: auto calc(12rem + var(--lektionen, 0) * 2.75rem);
+  }
+}
+
+/*
+ * Fliesenfeld einer Station (LernpfadInsel.tsx, `StationEintrag`): Jede Lektion ist eine Fliese in der Glasur ihrer Einheit.
+ * In ihren Ecken liegt je ein Viertel eines Sterns; wo vier gesetzte Fliesen zusammenstoßen, schließt er sich. Offene Fliesen
+ * tragen nur die Vorzeichnung, die nächste liegt angehoben über ihrem Mörtelbett und setzt sich unter dem Zeiger. Mit der
+ * letzten Lektion bekommt das Feld seinen Rahmen. Kein Muster hinter dem Text: Er steht in der Mitte, die Ecken bleiben frei.
+ */
+:root {
+  --tornische: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E");
+  --fliese-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M100 50L85.4 64.6L85.4 85.4L64.6 85.4L50 100L35.4 85.4L14.6 85.4L14.6 64.6L0 50L14.6 35.4L14.6 14.6L35.4 14.6L50 0L64.6 14.6L85.4 14.6L85.4 35.4zM92 50L79.7 62.3L79.7 79.7L62.3 79.7L50 92L37.7 79.7L20.3 79.7L20.3 62.3L8 50L20.3 37.7L20.3 20.3L37.7 20.3L50 8L62.3 20.3L79.7 20.3L79.7 37.7zM62 50L58.5 53.5L58.5 58.5L53.5 58.5L50 62L46.5 58.5L41.5 58.5L41.5 53.5L38 50L41.5 46.5L41.5 41.5L46.5 41.5L50 38L53.5 41.5L58.5 41.5L58.5 46.5z'/%3E%3C/svg%3E");
+  --fliese-kern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M86 50L75.5 60.5L75.5 75.5L60.5 75.5L50 86L39.5 75.5L24.5 75.5L24.5 60.5L14 50L24.5 39.5L24.5 24.5L39.5 24.5L50 14L60.5 24.5L75.5 24.5L75.5 39.5zM67.6 57.3L60.3 60.3L57.3 67.6L50 64.5L42.7 67.6L39.7 60.3L32.4 57.3L35.5 50L32.4 42.7L39.7 39.7L42.7 32.4L50 35.5L57.3 32.4L60.3 39.7L67.6 42.7L64.5 50z'/%3E%3C/svg%3E");
+}
+.feld-rahmen {
+  container-type: inline-size;
+}
+.feld {
+  --fuge-feld: 3px;
+  display: grid;
+  gap: var(--fuge-feld);
+  @container (width >= 28rem) {
+    grid-template-columns: repeat(min(2, var(--spalten)), minmax(0, 1fr));
+  }
+  @container (width >= 50rem) {
+    grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
+  }
+  & > li {
+    display: grid;
+  }
+}
+.glasur-feld-0 {
+  --glasur: var(--color-kobalt);
+  --glasur-schrift: var(--color-weiss);
+  --stern-aussen: var(--color-gold);
+  --stern-innen: var(--color-tuerkis-hell);
+}
+.glasur-feld-1 {
+  --glasur: var(--color-gold);
+  --glasur-schrift: var(--tag-tinte);
+  --stern-aussen: var(--color-koralle);
+  --stern-innen: var(--color-weiss);
+}
+.glasur-feld-2 {
+  --glasur: var(--color-tuerkis);
+  --glasur-schrift: var(--color-weiss);
+  --stern-aussen: var(--color-weiss);
+  --stern-innen: var(--color-gold);
+}
+.glasur-feld-3 {
+  --glasur: var(--color-koralle);
+  --glasur-schrift: var(--color-weiss);
+  --stern-aussen: var(--color-gold);
+  --stern-innen: var(--color-weiss);
+}
+.glasur-feld-4 {
+  --glasur: var(--color-gruen-700);
+  --glasur-schrift: var(--color-weiss);
+  --stern-aussen: var(--color-weiss);
+  --stern-innen: var(--color-gold);
+}
+.fliese {
+  --ecke: 1.25rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: 5.5rem;
+  padding: 1rem 1.5rem 1rem 1.25rem;
+  background: var(--color-papier);
+  color: var(--color-tinte);
+  font-size: var(--text-18);
+  line-height: 1.3;
+  font-weight: 700;
+  text-decoration: none;
+  hyphens: auto;
+  box-shadow: inset 0 0 0 1px var(--color-linie);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentcolor;
+    opacity: 0.16;
+    mask:
+      var(--fliese-ring) left calc(-1 * var(--ecke)) top calc(-1 * var(--ecke)) / calc(2 * var(--ecke)) auto no-repeat,
+      var(--fliese-ring) right calc(-1 * var(--ecke)) top calc(-1 * var(--ecke)) / calc(2 * var(--ecke)) auto no-repeat,
+      var(--fliese-ring) left calc(-1 * var(--ecke)) bottom calc(-1 * var(--ecke)) / calc(2 * var(--ecke)) auto no-repeat,
+      var(--fliese-ring) right calc(-1 * var(--ecke)) bottom calc(-1 * var(--ecke)) / calc(2 * var(--ecke)) auto no-repeat;
+  }
+  &::after {
+    display: none;
+    mask-image: var(--fliese-kern), var(--fliese-kern), var(--fliese-kern), var(--fliese-kern);
+  }
+  &:hover {
+    color: var(--color-tinte);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @container (width >= 28rem) {
+    --ecke: 2.5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    min-block-size: 11.5rem;
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+.fliese-zeichen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  background: var(--background-color-gruen-100);
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+}
+.fliese-text {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  @container (width >= 28rem) {
+    align-items: center;
+  }
+}
+/* Gesetzt: Glasur, je Fliese ein wenig anders gebrannt */
+.fliese-gesetzt {
+  background: var(--glasur);
+  color: var(--glasur-schrift);
+  box-shadow: none;
+  &:hover {
+    color: var(--glasur-schrift);
+  }
+  &::before {
+    background: var(--stern-aussen);
+    opacity: 1;
+  }
+  &::after {
+    display: block;
+    background: var(--stern-innen);
+    opacity: 1;
+  }
+  li:nth-child(3n + 2) > & {
+    background: color-mix(in oklab, var(--glasur) 94%, var(--tag-tinte));
+  }
+  li:nth-child(5n + 3) > & {
+    background: color-mix(in oklab, var(--glasur) 89%, var(--tag-tinte));
+  }
+  & .fliese-zeichen {
+    background: var(--color-lampe);
+    color: var(--tag-tinte);
+  }
+}
+/* An der Reihe: angehoben über dem Mörtelbett */
+.feld > li > .fliese,
+.feld > li:has(> .fliese-dran)::before {
+  grid-area: 1 / 1;
+}
+.feld > li:has(> .fliese-dran)::before {
+  content: '';
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-gold) 0 3px,
+    color-mix(in oklab, var(--color-gold), var(--tag-tinte) 30%) 3px 6px
+  );
+}
+.fliese-dran {
+  translate: -0.375rem -0.375rem;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  box-shadow: none;
+  &:dir(rtl) {
+    translate: 0.375rem -0.375rem;
+  }
+  &:hover {
+    translate: 0 0;
+    color: var(--color-weiss);
+  }
+  &::before {
+    background: var(--color-gold);
+    opacity: 0.55;
+  }
+  & .fliese-zeichen {
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate var(--dauer-geste) var(--ease-austritt);
+  }
+  @container (width >= 28rem) {
+    font-size: var(--text-20);
+  }
+}
+/* Fertiges Feld: ein Rahmen aus derselben Glasur */
+.feld-fertig {
+  margin: 0.625rem;
+  box-shadow:
+    0 0 0 3px var(--color-papier),
+    0 0 0 0.625rem var(--glasur);
+}
+/* Dasselbe Feld in klein, solange die Lektionen nicht auf dem Gerät liegen */
+.feldstreifen {
+  display: flex;
+  gap: 2px;
+  inline-size: 100%;
+  & > .fliese {
+    --ecke: 0.5rem;
+    flex: 1;
+    min-block-size: 0;
+    max-inline-size: 3.5rem;
+    aspect-ratio: 1;
+    padding: 0;
+    @media (width >= 48rem) {
+      --ecke: 0.875rem;
+    }
+  }
+}
+/* Wissenskurs: Fliese am Zeilenanfang, daneben Vermerk und Aussagen */
+.feld-zeilen {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.75rem;
+  & .feld-vermerk {
+    padding: 0.75rem 1.25rem;
+    font-size: var(--text-16);
+  }
+  @container (width >= 28rem) {
+    & > li {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      align-items: start;
+    }
+    & .feld-vermerk {
+      padding: 0.75rem 0 0.5rem 1.75rem;
+    }
   }
 }
 
@@ -487,11 +981,12 @@
   }
   display: grid;
   isolation: isolate;
-  grid-template: 'teppich' auto 'titel' auto 'link' auto 'serie' auto 'ziel' auto 'abzeichen' auto / minmax(0, 1fr);
+  grid-template: 'teppich' auto 'feld' auto 'titel' auto 'link' auto 'ziel' auto 'serie' auto 'abzeichen' auto / minmax(0, 1fr);
   row-gap: 0;
   &::before {
     content: '';
-    grid-area: teppich / teppich / serie / teppich;
+    grid-column: 1 / -1;
+    grid-row: 1 / abzeichen-start;
     z-index: -1;
     background: var(--color-gruen-950);
     box-shadow: 0 0 0 100vmax var(--color-gruen-950);
@@ -505,22 +1000,121 @@
       'ziel ziel' auto
       'abzeichen abzeichen' auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 4rem;
-    &::before {
-      grid-column: 1 / -1;
-    }
   }
 }
 /* Farbe auch an den Texten selbst, damit der Kontrast ohne die Hintergrundfläche stimmt */
 .fertig > :first-child,
-.teppich-nah {
+.fertig .teppich-nah,
+.fertig .feld-nah,
+.fertig-ziel {
   background-color: var(--color-gruen-950);
 }
-/* Beim Springen auf die Überschrift bleibt der Teppich darüber im Bild */
+/* Beim Springen auf die Überschrift bleiben Teppich und Feld darüber im Bild */
 .fertig-teppich h2 {
-  scroll-margin-block-start: calc(24 * var(--k) + 15rem);
+  scroll-margin-block-start: calc(24 * var(--k) + 20rem);
 }
 .fertig-teppich {
-  grid-template-rows: calc(24 * var(--k) + 4.5rem);
+  grid-template-rows: calc(24 * var(--k) + 1.25rem) minmax(8.5rem, auto);
+  @media (width >= 64rem) {
+    grid-template:
+      'teppich teppich' calc(24 * var(--k) + 1.25rem)
+      'titel feld' auto
+      'link feld' 1fr
+      'ziel serie' auto
+      'abzeichen abzeichen' auto / minmax(0, 1fr) minmax(0, 1fr);
+    & h2 {
+      scroll-margin-block-start: calc(24 * var(--k) + 14rem);
+    }
+  }
+}
+/* Das Feld der Einheit: am Telefon eine Reihe kleiner Fliesen, am Rechner groß neben dem Ergebnis */
+.feld-nah {
+  grid-area: feld;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  & .feld-rahmen {
+    overflow: clip;
+  }
+  @media (width >= 64rem) {
+    gap: 1.25rem;
+    padding-block: 3rem 2.5rem;
+  }
+}
+.feld-klein {
+  position: relative;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
+  }
+  & > .fliese {
+    --ecke: 0.5rem;
+    justify-content: center;
+    min-block-size: 0;
+    padding: 0;
+    @media (width >= 48rem) {
+      --ecke: 1rem;
+    }
+    @media (width >= 64rem) {
+      --ecke: 2rem;
+    }
+    aspect-ratio: 1;
+    &:not(.fliese-gesetzt) {
+      background: none;
+      color: var(--color-gruen-100);
+      box-shadow: inset 0 0 0 1px rgb(from var(--color-weiss) r g b / 0.28);
+    }
+  }
+  & .fliese:not(.fliese-gesetzt) .fliese-zeichen {
+    background: none;
+  }
+  & .fliese-zeichen {
+    inline-size: 56%;
+    max-inline-size: 4rem;
+    block-size: auto;
+    aspect-ratio: 1;
+    font-size: var(--text-16);
+    @media (width >= 64rem) {
+      font-size: var(--text-24);
+    }
+  }
+  &.feld-fertig {
+    box-shadow:
+      0 0 0 3px var(--color-gruen-950),
+      0 0 0 0.625rem var(--glasur);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fliese-neu {
+    z-index: 1;
+    animation: fliese-setzt-sich var(--dauer-auftritt) var(--ease-austritt) 500ms both;
+  }
+  .feld-gerade::after {
+    content: '';
+    position: absolute;
+    inset: -0.625rem;
+    z-index: 2;
+    background: linear-gradient(100deg, transparent 35%, rgb(from var(--color-weiss) r g b / 0.55) 50%, transparent 65%);
+    animation: feld-glanz var(--dauer-moment) var(--ease-standard) 1200ms both;
+  }
+}
+/* Die neue Fliese kommt von oben und legt sich in ihre Lücke */
+@keyframes fliese-setzt-sich {
+  from {
+    opacity: 0;
+    translate: 0 -2rem;
+    scale: 1.35;
+  }
+}
+/* Feld fertig: ein Glanz läuft einmal über die Glasur */
+@keyframes feld-glanz {
+  from {
+    translate: -120% 0;
+  }
+  to {
+    translate: 120% 0;
+  }
 }
 /* Nahaufnahme: ein Rapport hoch; die Arbeitskante (`--ab` Reihen vom Anfang) liegt bei zwei Dritteln der Breite */
 .teppich-nah {
@@ -584,6 +1178,67 @@ main:has(.vorhof, .fertig) {
     & > :last-child {
       align-self: end;
       padding-block-start: 3rem;
+    }
+  }
+}
+/* Leerer Zustand (Leerfeld.tsx): neben dem Satz eine Wand aus Fliesen; `lose-fliese` liegt schräg neben ihrer Lücke */
+.leerfeld {
+  align-content: start;
+  min-block-size: calc(100svh - 4rem);
+  @media (width >= 64rem) {
+    align-content: center;
+    min-block-size: max(36rem, 100svh - 9rem);
+    padding-block: 3rem;
+    & > :last-child {
+      align-self: center;
+      padding-block-start: 0;
+    }
+  }
+}
+.fliesenwand {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  inline-size: min(100%, 32rem);
+  margin-inline: auto;
+  container-type: inline-size;
+  & .fliese {
+    --ecke: 14cqi;
+    display: block;
+    min-block-size: 0;
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  & > .fliese:not(.fliese-gesetzt) {
+    background: none;
+    color: var(--color-gruen-100);
+    box-shadow: inset 0 0 0 1px rgb(from var(--color-weiss) r g b / 0.28);
+  }
+}
+.fliesenwand .lose-fliese {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  translate: 46% 38%;
+  rotate: 17deg;
+  &:dir(rtl) {
+    translate: -46% 38%;
+    rotate: -17deg;
+  }
+  box-shadow: 0 0.75rem 1.75rem rgb(from var(--tag-tinte) r g b / 0.55);
+}
+/* Über die ganze Breite: drei Reihen, am Telefon vier Fliesen nebeneinander */
+.fliesenwand-breit {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inline-size: 100%;
+  overflow: clip;
+  & .fliese {
+    --ecke: 10cqi;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    & .fliese {
+      --ecke: 5cqi;
     }
   }
 }

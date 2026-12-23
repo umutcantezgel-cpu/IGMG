@@ -14,6 +14,7 @@ import { frischAbgeleitet, meldeStand, vorhandenesProfil } from '@/lib/lernapp/o
 import { baueWiederholung, einheitDerKarte } from '@/lib/lernapp/oberflaeche/wiederholung';
 import type { Paket } from '@/lib/lernapp/paket/typen';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
+import { Leerfeld } from '../Leerfeld';
 import type { MeldenTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
 import { nachDerLektion, SpielerGrenze } from './UebenInsel';
@@ -113,27 +114,11 @@ export function WiederholenInsel({
   }, [kurs, ui]);
   useAusgangVorladen(z.art === 'bereit');
 
-  const zurueck = (
-    <a
-      href={lernpfad.adresse}
-      className="inline-flex min-h-14 druck items-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
-    >
-      {lernpfad.text}
-    </a>
-  );
-  const kasten = (text: string, mitZurueck: boolean) => (
-    <div className="flex flex-col items-start gap-8 pt-6 md:pt-10">
-      <p
-        className={mitZurueck ? 'max-w-einleitung text-30 leading-ueberschrift font-bold text-balance md:text-48' : 'text-18 text-tinte-2'}
-      >
-        {text}
-      </p>
-      {mitZurueck ? zurueck : null}
-    </div>
-  );
-  if (z.art === 'laedt') return kasten(texte.laedt, false);
-  if (z.art === 'leer') return kasten(texte.leer, true);
-  if (z.art === 'fehlt') return kasten(texte.nichtVerfuegbar, true);
+  const fehlt = <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
+  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  // nichts fällig: Die Wand ist fertig
+  if (z.art === 'leer') return <Leerfeld lage="fertig" text={texte.leer} weg={lernpfad} />;
+  if (z.art === 'fehlt') return fehlt;
 
   const { sp, profil, lektion } = z;
   const meldeEreignis = (e: EreignisEntwurf) => melde(kette.current, sp, profil, e);
@@ -146,7 +131,7 @@ export function WiederholenInsel({
     void nachHandlung().catch(() => undefined);
   };
   return (
-    <SpielerGrenze ersatz={kasten(texte.nichtVerfuegbar, true)}>
+    <SpielerGrenze ersatz={fehlt}>
       <Suspense fallback={<p className="text-18 text-tinte-2">{texte.laedt}</p>}>
         <Spieler
           lektion={lektion}

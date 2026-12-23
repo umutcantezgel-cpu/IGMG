@@ -10,8 +10,8 @@ import type { SerieTexte } from './Serie';
 
 /** Achtstern (Geometrie wie `LernStern`, 24er-Raster). */
 const STERN = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3.5L3.5 12 6 9.5V6h3.5z';
-/** Kreis, der oben beginnt und im Uhrzeigersinn läuft (in `rtl` gespiegelt). */
-const KREIS = 'M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20';
+/** Derselbe Stern, kleiner um die Mitte */
+const INNEN = 'translate(12 12) scale(0.58) translate(-12 -12)';
 
 /** Texte des Abschlussbildschirms (Namensräume `abschluss`, `serie`, `abzeichen`). */
 export type AbschlussTexte = {
@@ -36,15 +36,26 @@ export function AbschlussRing() {
   );
 }
 
-/** Tagesziel als Ring (statisch, ohne Übergang): Anteil 0–1 des Ziels; dekorativ, der Text daneben sagt dasselbe. */
+/**
+ * Tagesziel als Achtstern (statisch, ohne Übergang): Sein Umriss läuft von der oberen Spitze im Uhrzeigersinn (in `rtl`
+ * gespiegelt) bis zum Anteil 0–1 des Ziels, ist es erreicht, liegt das Gold auch in der Mitte. Dekorativ, der Text daneben
+ * sagt dasselbe.
+ */
 export function ZielRing({ anteil }: { anteil: number }) {
   const a = Math.max(0, Math.min(1, anteil));
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-20 shrink-0 md:size-28 rtl:-scale-x-100">
-      <path d={KREIS} strokeWidth={3} className="stroke-gruen-100" />
-      {a > 0 ? (
-        <path d={KREIS} pathLength={1} strokeDasharray={`${a} 1`} strokeWidth={3} strokeLinecap="round" className="stroke-gruen-700" />
-      ) : null}
+    <svg
+      aria-hidden
+      viewBox="2 2 20 20"
+      fill="none"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth={2}
+      className="size-24 shrink-0 md:size-36 rtl:-scale-x-100"
+    >
+      {a < 1 ? <path d={STERN} className="stroke-gruen-700" /> : null}
+      {a > 0 ? <path d={STERN} pathLength={1} strokeDasharray={`${a} 1`} className="stroke-gold" /> : null}
+      {a >= 1 ? <path d={STERN} transform={INNEN} className="fill-gold" /> : null}
     </svg>
   );
 }
