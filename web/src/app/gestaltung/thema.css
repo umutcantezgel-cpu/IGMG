@@ -1,3 +1,5 @@
+/* Gestaltung „thema“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
 /* Gestaltung „lesen“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
 /*
@@ -76,7 +78,6 @@
     color: var(--color-tinte);
   }
 }
-
 /* ---------- Kapitelleiste auf dem Rand: das Kapitel im Blick wird zum Reiter des Blatts, wo der Browser es kennt ---------- */
 .kapitel-leiste {
   --naht: 2px solid color-mix(in oklab, var(--color-weiss) 55%, transparent);
@@ -113,7 +114,6 @@
     color: var(--color-tinte);
   }
 }
-
 /* ---------- Kapitel am Heftfaden (Vorbild: Goldrahmen „cetvel“ und Randrosen der Handschriften) ---------- */
 .kapitel-seite {
   --stern: calc(var(--spacing) * 14);
@@ -252,7 +252,6 @@
     );
   }
 }
-
 /* ---------- Kolophon: Schlussschrift, mittig und nach unten spitz (Vorbild: ketebe am Ende der Handschrift) ---------- */
 .kolophon {
   display: flex;
@@ -303,254 +302,4 @@
   inline-size: calc(var(--spacing) * 9);
   block-size: calc(var(--spacing) * 9);
   background: var(--color-koralle);
-}
-
-/* ---------- Suche als Befehlszeile: das Feld (`SucheFormular`) wird zur Überschrift auf einer Goldlinie ---------- */
-.suche-zeile :is(input[type='search'], button[type='submit']) {
-  outline-color: var(--color-weiss);
-}
-.suche-zeile input[type='search'] {
-  min-block-size: calc(var(--spacing) * 20);
-  padding: 0 calc(var(--spacing) * 4);
-  border: 0;
-  border-block-end: 4px solid var(--color-gold);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--color-weiss) 10%, transparent);
-  color: var(--color-weiss);
-  caret-color: var(--color-gold);
-  font-size: var(--text-48);
-  letter-spacing: -0.02em;
-}
-.suche-zeile input[type='search']::-webkit-search-cancel-button {
-  display: none;
-}
-.suche-zeile button[type='submit'] {
-  background: var(--color-gold);
-  color: var(--tag-tinte);
-}
-.suche-zeile button[type='submit']:hover {
-  background: var(--background-color-weiss);
-}
-.suche-zeile fieldset {
-  margin-block-start: calc(var(--spacing) * 3);
-}
-@media (width >= 48rem) {
-  .suche-zeile input[type='search'] {
-    min-block-size: calc(var(--spacing) * 36);
-    padding-inline: calc(var(--spacing) * 6) calc(var(--spacing) * 56);
-    font-size: min(var(--text-buehne), 7rem);
-    line-height: 1;
-  }
-  .suche-zeile button[type='submit'] {
-    inset: auto calc(var(--spacing) * 6) calc(var(--spacing) * 10) auto;
-    min-block-size: calc(var(--spacing) * 16);
-  }
-}
-
-/*
- * Ranke (components/website/ornament/Ranke): wächst mit dem Rollen – erst zieht der Stängel, dann öffnen sich je Kreis
- * Blätter und Blüte. Ohne Rollsteuerung oder bei reduzierter Bewegung steht sie fertig da.
- */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .ranke {
-      view-timeline: --ranke block;
-    }
-    .ranke-stamm,
-    .ranke-zweig {
-      stroke-dasharray: 1;
-      animation: ranke-zieht linear both;
-      animation-timeline: --ranke;
-      animation-range: cover 0% cover 62%;
-    }
-    .ranke-zweig {
-      animation-range: cover calc(4% + var(--i) * 6%) cover calc(22% + var(--i) * 6%);
-    }
-    .ranke-glied {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: ranke-oeffnet linear both;
-      animation-timeline: --ranke;
-      animation-range: cover calc(8% + var(--i) * 6%) cover calc(24% + var(--i) * 6%);
-    }
-    /* Ranke an einem langen Inhalt: wächst mit ihm statt mit sich selbst. `kurz`: Inhalt kaum höher als der Bildschirm,
-       die Spitze läuft dann etwa auf zwei Dritteln der Bildschirmhöhe mit. */
-    .ranke-lauf {
-      --start: 0%;
-      --weite: 100%;
-      --schub: 7%;
-
-      view-timeline: --ranke block;
-      &.ranke-kurz {
-        --start: -150%;
-        --weite: 285%;
-        --schub: 45%;
-      }
-      & .ranke {
-        view-timeline: none;
-      }
-      & .ranke-stamm {
-        animation-range: contain calc(var(--start) - var(--schub)) contain calc(var(--start) + var(--weite) - 3%);
-      }
-      & .ranke-zweig {
-        animation-range: contain calc(var(--start) + var(--i) / var(--n) * var(--weite) - var(--schub)) contain
-          calc(var(--start) + var(--i) / var(--n) * var(--weite));
-      }
-      & .ranke-glied {
-        animation-range: contain calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite) - var(--schub)) contain
-          calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite));
-      }
-    }
-  }
-}
-@keyframes ranke-zieht {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes ranke-oeffnet {
-  from {
-    opacity: 0;
-    scale: 0.7;
-    rotate: -14deg;
-  }
-}
-
-/* Mondjahr (Kalender): Der große Mond leuchtet, jede Monatszeile zieht beim Rollen auf wie der Mond am Himmel */
-.mond-schein {
-  filter: drop-shadow(0 0 3rem rgb(255 241 201 / 0.28));
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .mondmonat svg.max-md\:hidden {
-      animation: mond-zieht linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 34%;
-    }
-  }
-}
-@keyframes mond-zieht {
-  from {
-    clip-path: inset(-20% 100% -20% 0);
-  }
-  to {
-    clip-path: inset(-20% -2% -20% 0);
-  }
-}
-
-/*
- * Serlevha (`components/website/Serlevha`): Blätter mit breitem Zierrahmen, Goldlinien („cetvel“) um das leere Schriftfeld und
- * feinen Strahlen („tığ“) nach außen. Am Rechner liegen zwei Blätter am Falz aneinander.
- */
-.serlevha {
-  display: grid;
-  gap: 4.5rem;
-}
-.serlevha-blatt {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding-inline: 1rem;
-  box-shadow:
-    inset 0 0 0 3px var(--color-gold),
-    0 0 0 4px var(--color-sand),
-    0 0 0 6px var(--color-zypresse);
-  @media (width >= 48rem) {
-    padding-inline: 2.75rem;
-  }
-}
-.serlevha-schild {
-  position: relative;
-  justify-self: center;
-  margin-block: 1.25rem;
-  padding: 0.5rem 1.75rem;
-  background: var(--background-color-tinte);
-  color: var(--color-weiss);
-  text-align: center;
-  box-shadow:
-    0 0 0 2px var(--color-gold),
-    0 0 0 6px var(--color-tinte);
-}
-.serlevha-feld {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 2.25rem 1.25rem;
-  background: var(--color-papier);
-  outline: 2px solid var(--color-tinte);
-  outline-offset: -10px;
-  box-shadow:
-    0 0 0 4px var(--color-gold),
-    0 0 0 6px var(--color-tinte);
-  @media (width >= 48rem) {
-    padding: 3.5rem 3rem;
-  }
-}
-@media (width >= 64rem) {
-  .serlevha-doppelt {
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    & > .serlevha-blatt::after {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      inline-size: 3rem;
-      pointer-events: none;
-    }
-    & > :first-child::after {
-      inset-inline-end: 0;
-      background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent);
-    }
-    & > :last-child::after {
-      inset-inline-start: 0;
-      background: linear-gradient(to right, rgb(0 0 0 / 0.42), transparent);
-    }
-  }
-}
-/* Strahlen am äußeren Rand: abwechselnd lang und kurz */
-.serlevha-blatt::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block: -1.75rem;
-  z-index: -1;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 15px, var(--color-gruen-700) 15px 17px, transparent 17px 32px),
-    repeating-linear-gradient(90deg, transparent 0 31px, var(--color-gruen-700) 31px 32px) 0 50% / 100% calc(100% - 1.25rem) no-repeat;
-}
-.serlevha {
-  isolation: isolate;
-  padding-block: 1.75rem;
-}
-
-/* ---------- Telefon zuerst (Welle 7) ---------- */
-@media (width < 48rem) {
-  /* Wischreihe: Die Kinder liegen nebeneinander, das nächste ragt herein */
-  /* Bezug für sr-only-Texte darin: sonst verbreitern sie die Seite */
-  .wischreihe:not(.sticky) {
-    position: relative;
-  }
-  .wischreihe {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    grid-template-columns: none;
-    margin-inline: calc(var(--spacing) * -4);
-    padding-inline: calc(var(--spacing) * 4);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: calc(var(--spacing) * 4);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .wischreihe > * {
-    inline-size: var(--wischbreite, 84vw);
-    scroll-snap-align: start;
-  }
 }

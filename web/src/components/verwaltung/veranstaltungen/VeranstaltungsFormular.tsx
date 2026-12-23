@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/zeitzeile.css';
 import { Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';

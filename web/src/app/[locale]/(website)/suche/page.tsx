@@ -1,3 +1,4 @@
+import '@/app/gestaltung/suchseite.css';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { HadithTrefferliste } from '@/components/website/hadith/HadithTrefferliste';

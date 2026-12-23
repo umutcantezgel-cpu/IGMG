@@ -1,6 +1,6 @@
 /*
  * Eintrittskarte im Hochformat (Welle 17, ADR 0055): die Bewegung ihres Abrisses und die Lesefolge des Rasters
- * (`veranstaltungen/Eintrittskarte.tsx`). Naht, Löcher und Neigung ab 64rem stehen in `haus.css`.
+ * (`veranstaltungen/Eintrittskarte.tsx`). Naht, Löcher und Neigung ab 64rem stehen darunter.
  */
 
 /* Ab 64rem stehen Ort und Zielgruppe wieder auf der Karte, im Quelltext aber hinter den Knöpfen: Die Taste folgt dem Bild */
@@ -31,5 +31,57 @@
   .karte-naht:has(.karte-merken:active) {
     rotate: 3.6deg;
     translate: 0.5rem 0;
+  }
+}
+
+/*
+ * Eintrittskarte (Termin): An der Naht sind beide Teile rund ausgestanzt und gelocht. Der Abriss hängt schon ein wenig schief,
+ * als hätte jemand angefangen, ihn abzureißen. Telefon: Die Naht liegt waagerecht.
+ */
+.karte-haupt,
+.karte-abriss {
+  --loch: 1.25rem;
+  --a: 0% 100%;
+  --z: 100% 100%;
+  mask: radial-gradient(circle var(--loch) at var(--a), #0000 97%, #000), radial-gradient(circle var(--loch) at var(--z), #0000 97%, #000);
+  mask-composite: intersect;
+  background-repeat: no-repeat;
+}
+.karte-haupt {
+  background-image: repeating-linear-gradient(to right, var(--color-tinte) 0 0.5rem, #0000 0.5rem 1.125rem);
+  background-position: 50% 100%;
+  background-size: calc(100% - 4rem) 3px;
+}
+.karte-abriss {
+  --a: 0% 0%;
+  --z: 100% 0%;
+}
+@media (width >= 64rem) {
+  .karte-haupt,
+  .karte-abriss {
+    --loch: 1.75rem;
+  }
+  .karte-haupt {
+    --a: 100% 0%;
+    --z: 100% 100%;
+    background-image: repeating-linear-gradient(to bottom, var(--color-tinte) 0 0.5rem, #0000 0.5rem 1.125rem);
+    background-position: 100% 50%;
+    background-size: 3px calc(100% - 5rem);
+  }
+  .karte-abriss {
+    --a: 0% 0%;
+    --z: 0% 100%;
+    transform-origin: 0 0;
+    rotate: 1.6deg;
+  }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .karte-abriss {
+    animation: haus-abriss var(--dauer-moment) var(--ease-eintritt) 300ms backwards;
+  }
+}
+@keyframes haus-abriss {
+  from {
+    rotate: 0deg;
   }
 }

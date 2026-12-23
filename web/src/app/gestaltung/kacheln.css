@@ -1,0 +1,487 @@
+/* Gestaltung „kacheln“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * „Unterricht für Kinder“: siebte Platte der Startseite, über die ganze Breite (`start/Ueberblick.tsx`, `Klassentuerchen`). Dieselben
+ * drei Türen im Kleinen; beim Hereinrollen gehen sie nacheinander auf, ohne Programm im Browser. Ohne Zeitachse und bei reduzierter
+ * Bewegung stehen sie offen.
+ */
+.kachel-klassen {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.625rem;
+  inline-size: 100%;
+  /* Die Türen stehen auf der Unterkante der Platte */
+  margin-block-end: -1.5rem;
+  @media (width >= 48rem) {
+    gap: clamp(0.75rem, 1.7vw, 1.5rem);
+    inline-size: auto;
+    margin-block-end: calc(-1 * var(--unten, 2rem));
+  }
+}
+.kachel-klasse {
+  --auf: 1;
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding: 0.25rem 0.375rem 0;
+  background: var(--color-gruen-950);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+  &[data-klasse='kindergarten'] {
+    --hoch: 7rem;
+  }
+  &[data-klasse='vorbereitung'] {
+    --hoch: 8.25rem;
+  }
+  &[data-klasse='grundkurs'] {
+    --hoch: 9.5rem;
+  }
+  @media (width >= 48rem) {
+    flex: none;
+    inline-size: 8rem;
+    padding: 0.5rem 0.625rem 0;
+    &[data-klasse='kindergarten'] {
+      --hoch: 11rem;
+    }
+    &[data-klasse='vorbereitung'] {
+      --hoch: 13rem;
+    }
+    &[data-klasse='grundkurs'] {
+      --hoch: 15rem;
+    }
+  }
+  @media (width >= 64rem) {
+    inline-size: 9.5rem;
+  }
+  @media (width >= 80rem) {
+    inline-size: 12rem;
+  }
+}
+.kachel-klasse-schild {
+  display: block;
+  padding-block-end: 0.25rem;
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  @media (width >= 48rem) {
+    padding-block-end: 0.5rem;
+    font-size: var(--text-24);
+  }
+}
+.kachel-klasse-raum {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  block-size: var(--hoch);
+  overflow: clip;
+  background: linear-gradient(to bottom, var(--color-lampe), var(--tag-papier) 70%);
+  perspective: 60rem;
+  & > svg {
+    inline-size: 66%;
+    block-size: auto;
+  }
+  & > .klassentuer-fluegel {
+    padding: 0.25rem;
+    &::before {
+      inline-size: 0.375rem;
+      block-size: 1.25rem;
+      inset-inline: auto;
+    }
+    &[data-seite='links']::before {
+      inset-inline-end: 0.3125rem;
+    }
+    &[data-seite='rechts']::before {
+      inset-inline-start: 0.3125rem;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .plattenfaecher > .kachel-unterricht {
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    padding-block-start: 2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* An der Platte selbst: Sie schneidet ab und wäre sonst für die Türen das rollende Fenster */
+    .plattenfaecher > .kachel-unterricht {
+      view-timeline: --klassen block;
+    }
+    .kachel-klasse .klassentuer-fluegel,
+    .kachel-klasse .klassentuer-fluegel::after {
+      animation: klassenfluegel-zu var(--ease-standard) backwards;
+      animation-timeline: --klassen;
+      animation-range: cover calc(18% + var(--i) * 7%) cover calc(38% + var(--i) * 7%);
+    }
+    .kachel-klasse .klassentuer-fluegel::after {
+      animation-name: einblenden;
+    }
+  }
+}
+/*
+ * Plattenfächer am Telefon („Was Sie hier finden“): Die Platten liegen wie die Füllungen einer Kündekâri-Tür in einer Nut.
+ * Beim Rollen schiebt sich jede über die vorige, von der nur der Streifen mit dem Titel stehen bleibt – am Ende steht das
+ * ganze Register da. Reines `position: sticky`, keine Bewegung aus eigener Kraft.
+ */
+@media (width < 48rem) and (height >= 38rem) {
+  .plattenfaecher > li {
+    position: sticky;
+    top: calc(var(--platz) * var(--streifen, 3.5rem));
+  }
+}
+@media (width < 48rem) {
+  /* Das Gitter sitzt am Telefon unten rechts und größer: ein Stern statt vieler */
+  .plattenfaecher .platte-gitter {
+    scale: 1.7;
+    transform-origin: 100% 100%;
+    mask-image: radial-gradient(85% 100% at 100% 100%, black 25%, transparent 74%);
+  }
+}
+/*
+ * Am Rechner laufen die Platten bis zum Fensterrand, Schrift und Bild beginnen links auf der Kante des Inhalts und enden rechts
+ * auf ihr. Dafür stehen neben den zwölf Spalten zwei Randspalten: So bleibt in den äußeren Platten so viel Platz wie in der Mitte.
+ */
+@media (width >= 48rem) {
+  .plattenfaecher {
+    --kante: max(2rem, calc((100vw - var(--container-inhalt)) / 2 + 2rem));
+    & > .kachel-links {
+      padding-inline-start: var(--kante);
+    }
+    & > .kachel-rechts {
+      padding-inline-end: var(--kante);
+    }
+  }
+}
+@media (width >= 64rem) {
+  .plattenfaecher {
+    --randspalte: max(0rem, var(--kante) - 3rem);
+    grid-template-columns: var(--randspalte) repeat(12, minmax(0, 1fr)) var(--randspalte);
+  }
+  .kachel-pfeil {
+    inset-inline-end: 2rem;
+    .kachel-rechts & {
+      inset-inline-end: var(--kante);
+    }
+  }
+}
+/* Großbild: Die Gegenstände wachsen mit ihren Kacheln */
+@media (width >= 112rem) {
+  .plattenfaecher {
+    & .kachel-wort {
+      font-size: calc(14rem + var(--mehr, 0px) * 0.06);
+    }
+    /* `li` davor: Weiter unten setzt eine Regel den Abstand mit gleichem Gewicht */
+    & > li.kachel-sockel {
+      --wuchs: 1.3;
+      padding-block-end: calc(var(--sockel) * var(--wuchs) + 1.75rem);
+    }
+    & .kachel-pfeiler,
+    & .kachel-saf,
+    & .kachel-tag {
+      block-size: calc(var(--sockel) * var(--wuchs));
+    }
+    & .kachel-schreibzeile {
+      block-size: 12rem;
+    }
+    & .kachel-karten,
+    & .kachel-termin,
+    & .kachel-zeiten {
+      zoom: 1.3;
+    }
+  }
+}
+/*
+ * Lesebändchen der Koran-Kachel (`start/Leseband.tsx`): Das Band kommt oben aus der Kante, läuft hinter dem Pfeil durch und endet
+ * neben der gemerkten Stelle. `--band` ist seine Länge, `--rand` der Abstand vom rechten Rand.
+ */
+.kachel-leseband {
+  --band: 17rem;
+  --breit: 1.75rem;
+  --rand: 1.375rem;
+  position: absolute;
+  top: 0;
+  right: var(--rand);
+  height: var(--band);
+  width: var(--breit);
+  pointer-events: none;
+  @media (width >= 48rem) {
+    --band: 17.5rem;
+    --breit: 2.25rem;
+    --rand: 2.375rem;
+  }
+  @media (width >= 64rem) {
+    --band: 21.5rem;
+    --rand: 2.875rem;
+  }
+  & > a {
+    position: absolute;
+    z-index: 1;
+    right: calc(100% + 0.75rem);
+    bottom: -2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 3rem;
+    white-space: nowrap;
+    pointer-events: auto;
+    @media (width >= 48rem) {
+      right: calc(100% + 1.25rem);
+      bottom: 0;
+      gap: 0.125rem;
+    }
+  }
+}
+.kachel-band {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(var(--color-gold) 0 0) 0 0 / 100% calc(100% - var(--breit) * 1.9) no-repeat;
+  & > svg {
+    width: 100%;
+  }
+  /* Naht an beiden Kanten, oben wie im Endstück */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 8% calc(var(--breit) * 1.9);
+    border: dashed var(--color-gold-tief);
+    border-width: 0 1.5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kachel-band {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  .kachel-leseband > a {
+    transition: opacity var(--dauer-geste) var(--ease-standard) 160ms;
+  }
+  .kachel-leseband[data-wartet] {
+    & > .kachel-band {
+      translate: 0 -100%;
+    }
+    & > a {
+      opacity: 0;
+    }
+  }
+}
+/*
+ * Gegenstände der sechs Kacheln „Was Sie hier finden“ (`start/Kachelbilder.tsx`). `--sockel` ist die Höhe dessen, was auf der
+ * Unterkante steht; der Text rückt um sie nach oben.
+ */
+.plattenfaecher > .kachel-sockel {
+  padding-block-end: calc(var(--sockel) + 1.25rem);
+}
+.kachel-pfeiler,
+.kachel-saf,
+.kachel-tag {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: var(--sockel);
+}
+.kachel-pfeiler {
+  transform-origin: 50% 100%;
+}
+.kachel-wort {
+  font-size: clamp(6rem, 12.5vw, 14rem);
+  margin-block-start: -0.1em;
+}
+.kachel-saf-schein {
+  fill: var(--color-gold);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Nächstes Gebet: Von den sechs Zeiten steht die da, die nach dem laufenden Licht kommt; ohne Skript keine */
+.kachel-zeiten > p {
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+html[data-licht='imsak'] .kachel-zeiten > [data-nach='imsak'],
+html[data-licht='gunes'] .kachel-zeiten > [data-nach='gunes'],
+html[data-licht='ogle'] .kachel-zeiten > [data-nach='ogle'],
+html[data-licht='ikindi'] .kachel-zeiten > [data-nach='ikindi'],
+html[data-licht='aksam'] .kachel-zeiten > [data-nach='aksam'],
+html[data-licht='yatsi'] .kachel-zeiten > [data-nach='yatsi'] {
+  display: flex;
+}
+/* Tagesstreifen von 0 bis 24 Uhr: Das laufende Licht steht höher und trägt den Stern */
+.kachel-tag {
+  display: flex;
+  align-items: flex-end;
+  & > span {
+    position: relative;
+    flex-basis: 0;
+    block-size: 62%;
+  }
+  & > span > .buehne-himmel {
+    position: absolute;
+    inset: 0;
+  }
+}
+.kachel-tagstern {
+  display: none;
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 0;
+  inline-size: 2rem;
+  aspect-ratio: 1;
+  translate: -50% -55%;
+  background: var(--color-koralle);
+}
+html[data-licht='imsak'] .kachel-tag > [data-licht='imsak'],
+html[data-licht='gunes'] .kachel-tag > [data-licht='gunes'],
+html[data-licht='ogle'] .kachel-tag > [data-licht='ogle'],
+html[data-licht='ikindi'] .kachel-tag > [data-licht='ikindi'],
+html[data-licht='aksam'] .kachel-tag > [data-licht='aksam'],
+html[data-licht='yatsi'] .kachel-tag > [data-licht='yatsi'] {
+  block-size: 100%;
+  z-index: 1;
+  border: 3px solid var(--color-gold);
+  border-block-end: 0;
+  & > .kachel-tagstern {
+    display: block;
+  }
+}
+/* Kalenderblatt, leicht schräg am Nagel */
+.kachel-termin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem;
+  min-inline-size: 0;
+}
+.kachel-blatt {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.5rem;
+  inline-size: 9rem;
+  background: var(--color-lampe);
+  color: var(--color-tinte);
+  text-align: center;
+  rotate: -4deg;
+  box-shadow: var(--shadow-s2);
+}
+/* Lernkarten: drei Karten im Fächer */
+.kachel-karten {
+  display: flex;
+  & > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 5.5rem;
+    block-size: 7.25rem;
+    border: 3px solid var(--color-lampe);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-s2);
+    color: var(--color-lampe);
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    rotate: -8deg;
+  }
+  & > span + span {
+    margin-inline-start: -0.5rem;
+    rotate: 1deg;
+    translate: 0 -0.375rem;
+  }
+  & > span:last-child {
+    rotate: 9deg;
+    translate: 0 0.25rem;
+    padding-block-end: 1.25rem;
+  }
+}
+/* Schreibzeile: Das Te ist zu knapp zwei Dritteln geschrieben */
+.kachel-schreibzeile {
+  block-size: 9rem;
+  inline-size: auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: visible;
+}
+.kachel-zug {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: var(--offen);
+}
+/* Antwort auf Zeiger und Tastatur: `--an` ist 1, solange die Kachel gemeint ist */
+@media (prefers-reduced-motion: no-preference) {
+  .plattenfaecher > li {
+    --an: 0;
+    &:focus-within {
+      --an: 1;
+    }
+    @media (hover: hover) {
+      &:hover {
+        --an: 1;
+      }
+    }
+  }
+  .kachel-pfeiler,
+  .kachel-saf-schein,
+  .kachel-blatt,
+  .kachel-karten > span,
+  .kachel-feder {
+    transition:
+      translate var(--dauer-geste) var(--ease-feder),
+      rotate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder);
+  }
+  .kachel-pfeiler {
+    scale: 1 calc(1 + 0.18 * var(--an));
+  }
+  .kachel-saf-schein {
+    scale: calc(1 + 0.35 * var(--an));
+  }
+  .kachel-blatt {
+    rotate: calc(-4deg * (1 - var(--an)));
+    translate: 0 calc(-0.25rem * var(--an));
+  }
+  .kachel-karten > span:first-child {
+    rotate: calc(-8deg - 6deg * var(--an));
+    translate: calc(-0.5rem * var(--an)) 0;
+  }
+  .kachel-karten > span:last-child {
+    rotate: calc(9deg + 6deg * var(--an));
+    translate: calc(0.5rem * var(--an)) 0.25rem;
+  }
+  /* Nur der Buchstabe wird geschrieben: Zug und Feder brauchen dieselbe längere Zeit */
+  .kachel-zug,
+  .kachel-feder {
+    transition:
+      stroke-dashoffset var(--dauer-auftritt) var(--ease-standard),
+      translate var(--dauer-auftritt) var(--ease-standard);
+  }
+  .kachel-zug {
+    stroke-dashoffset: calc(var(--offen) * (1 - var(--an)));
+  }
+  .kachel-feder {
+    translate: calc(var(--dx, 0px) * var(--an)) calc(var(--dy, 0px) * var(--an));
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .kachel-pfeiler {
+      animation: kachel-waechst linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+@keyframes klassenfluegel-zu {
+  from {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes kachel-waechst {
+  from {
+    transform: scaleY(0.12);
+  }
+}

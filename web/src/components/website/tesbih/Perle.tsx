@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tesbih.css';
 import { klassen } from '@/lib/klassen';
 import { stern } from '@/lib/ornament/stern';
 import type { Farbe } from './stand';

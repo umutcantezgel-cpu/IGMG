@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kacheln.css';
 import { ArrowUpRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -24,7 +25,7 @@ type Feld = {
   schluessel: string;
   href: string;
   neu?: boolean;
-  /** Platz im Verbund: 12 Spalten im Inhalt, dazu am Rechner je eine Randspalte (`.plattenfaecher`, start.css) */
+  /** Platz im Verbund: 12 Spalten im Inhalt, dazu am Rechner je eine Randspalte (`.plattenfaecher`, kacheln.css) */
   platz: string;
   /** Glasur: Fläche und Schrift */
   glasur: string;
@@ -41,7 +42,7 @@ type Feld = {
  * „Was Sie hier finden“ (Startseite, direkt unter der Bühne): sieben Einstiege als Verbund glasierter Platten – wie die
  * ineinandergreifenden Felder einer Kündekâri-Tür: verschieden groß, jede mit eigener Glasur und eigenem Gitter, zusammen
  * eine geschlossene Fläche (ADR 0055). Am Telefon steht der Titel oben und die Platten schieben sich beim Rollen übereinander
- * (`plattenfaecher`, start.css): Am Ende stehen alle Wege als Register da. Unten schließt „Unterricht für Kinder“ mit den drei Klassentüren die Wand über die ganze Breite ab. Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
+ * (`plattenfaecher`, kacheln.css): Am Ende stehen alle Wege als Register da. Unten schließt „Unterricht für Kinder“ mit den drei Klassentüren die Wand über die ganze Breite ab. Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
  * Oberfläche) steht nur mit dem Schalter `lernapp` da, sonst rückt „Kontakt“ nach. Fester Teil der Seite (kein Abschnitt
  * der sortierbaren Liste, F-40), ohne Programmcode im Browser; die ganze Platte ist der Link.
  */

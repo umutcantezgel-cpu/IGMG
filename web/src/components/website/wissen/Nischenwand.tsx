@@ -1,3 +1,4 @@
+import '@/app/gestaltung/wissen.css';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';

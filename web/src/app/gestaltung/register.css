@@ -1,0 +1,166 @@
+/* Gestaltung „register“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/* ---------- Gleitende Randrose (Vorbild: Randrosetten des Mushaf): ein Stern für das ganze Register ---------- */
+.randrose-feld {
+  position: relative;
+  isolation: isolate;
+}
+/* Fassung in der Fuge links neben den Zeilen, erst wo es eine Fuge gibt */
+.randrose-fuge > .randrose {
+  --stern: 2.25rem;
+}
+@media (width < 64rem) {
+  .randrose-fuge > .randrose {
+    visibility: hidden;
+  }
+}
+/* Schmaler Rand neben dem Inhalt: kleinerer Stern, damit er ganz zu sehen ist */
+@media (width >= 64rem) and (width < 85rem) {
+  .randrose-fuge > .randrose {
+    --stern: 1.25rem;
+  }
+}
+/* Hinter Tag und Monat im Kalender, erst wo beide untereinander stehen */
+.randrose-feld > .randrose-gross {
+  --stern: 8.25rem;
+}
+@media (width < 48rem) {
+  .randrose-feld > .randrose-gross {
+    visibility: hidden;
+  }
+}
+.randrose-ort {
+  position: relative;
+  z-index: 2;
+}
+.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort,
+.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort > * {
+  color: var(--color-tinte);
+}
+.randrose,
+.reiter-stern,
+.reiter-strich {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+}
+.randrose,
+.reiter-stern {
+  --stern: 3.25rem;
+  inline-size: var(--stern);
+  block-size: var(--stern);
+  background: var(--color-gold);
+  clip-path: var(--achtstern);
+}
+/* Rückfall ohne Anker: jede Zeile, jeder Reiter trägt sein eigenes Zeichen */
+@supports not (top: anchor(--a top)) {
+  .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 50% auto auto 50%;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    translate: -50% -50%;
+    background: var(--color-gold);
+    clip-path: var(--achtstern);
+  }
+  .reiter[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -4px;
+    block-size: 8px;
+    background: var(--color-zypresse);
+  }
+}
+@supports (top: anchor(--a top)) {
+  .randrose,
+  .reiter-stern,
+  .reiter-strich {
+    display: block;
+  }
+  /* Gleicher Name mehrfach: Es zählt der letzte im Baum – die Zeile unter Zeiger oder Fokus schlägt die erste sichtbare */
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
+  .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort {
+    anchor-name: --randrose;
+  }
+  .randrose-feld {
+    anchor-scope: --randrose;
+  }
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
+  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort > * {
+    color: var(--color-tinte);
+  }
+  .randrose {
+    top: calc(anchor(--randrose center) - var(--stern) / 2);
+    left: calc(anchor(--randrose center) - var(--stern) / 2);
+  }
+  .randrose-fuge > .randrose {
+    left: calc(var(--stern) * -1 - 0.4rem);
+  }
+  .reiter[aria-selected='true'] {
+    anchor-name: --reiter, --reiter-stern;
+  }
+  .reiter:is(:hover, :focus-visible) {
+    anchor-name: --reiter-stern;
+  }
+  .reiter[aria-selected='true']:is(:hover, :focus-visible) {
+    anchor-name: --reiter, --reiter-stern;
+  }
+  [role='tablist']:has(.reiter:is(:hover, :focus-visible)) .reiter[aria-selected='true']:not(:hover, :focus-visible) {
+    anchor-name: --reiter;
+  }
+  .reiter-strich {
+    bottom: calc(var(--spacing) * 3 - 3px);
+    left: anchor(--reiter left);
+    right: anchor(--reiter right);
+    block-size: 8px;
+    background: var(--color-zypresse);
+  }
+  .reiter-stern {
+    --stern: 1.625rem;
+    bottom: 0;
+    left: calc(anchor(--reiter-stern center) - var(--stern) / 2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .randrose,
+    .reiter-stern,
+    .reiter-strich {
+      transition: 360ms var(--ease-eintritt);
+      transition-property: top, left, right;
+    }
+    /* In den Fugen zwischen den Spalten bleibt der Stern noch stehen, bevor er heimkehrt */
+    .randrose-feld:not(:has(.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]))) .randrose {
+      transition-delay: 900ms;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .randrose {
+    --stern: 4.25rem;
+  }
+}
+@media (width >= 80rem) {
+  .randrose {
+    --stern: 3.75rem;
+  }
+}
+/* Neues Feld nach einem Wechsel: kommt aus der Richtung seines Reiters (`--seite` = 1 oder -1), von Anfang an lesbar */
+@media (prefers-reduced-motion: no-preference) {
+  .reiterfeld {
+    animation: klappe-wechselt var(--dauer-wechsel) var(--ease-eintritt) backwards;
+  }
+}
+/* /quran: Das Maß unter jeder Sure zieht sich aus, sobald ihre Zeile hereinrollt (`data-wartet` setzt SurenSuche). Am Telefon steht es
+   sofort: Beim schnellen Wischen wüchsen dort Dutzende zugleich */
+@media screen and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
+  .suren-mass {
+    transform-origin: 0 50%;
+    transition: scale var(--dauer-moment) var(--ease-eintritt) 120ms;
+    [data-wartet] & {
+      scale: 0 1;
+      transition: none;
+    }
+  }
+}

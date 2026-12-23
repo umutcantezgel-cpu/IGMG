@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/modell.css';
 import { ArrowDown, Share2 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState, useSyncExternalStore } from 'react';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';

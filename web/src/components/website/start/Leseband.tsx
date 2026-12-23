@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/kacheln.css';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useSyncExternalStore, type ReactNode } from 'react';
@@ -20,7 +21,7 @@ const abonniere = (neu: () => void) => {
 /**
  * Lesebändchen der Koran-Kachel: Hat dieses Gerät eine Lesestelle gemerkt, hängt ein goldenes Band herein, daneben der Weg zurück
  * an die Stelle – über dem Verweis der Kachel. Ohne Stelle (auch auf dem Server) steht nichts da; Band und Zeile liegen auf
- * einem freien Platz der Kachel, nichts verschiebt sich (`start.css`). Texte, Namen und Adressmuster wie in `quran/Weiterlesen`.
+ * einem freien Platz der Kachel, nichts verschiebt sich (`kacheln.css`). Texte, Namen und Adressmuster wie in `quran/Weiterlesen`.
  */
 export function Leseband({
   texte,

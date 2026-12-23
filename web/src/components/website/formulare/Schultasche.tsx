@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { stern } from '@/lib/ornament/stern';
 

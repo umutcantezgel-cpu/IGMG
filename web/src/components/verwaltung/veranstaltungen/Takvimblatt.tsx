@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/zeitzeile.css';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode, type Ref } from 'react';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';

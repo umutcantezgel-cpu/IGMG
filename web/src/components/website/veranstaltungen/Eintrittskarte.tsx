@@ -1,3 +1,4 @@
+import '@/app/gestaltung/karte.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { Handwerk } from '@/components/website/organisation/handwerk/Handwerk';
 import type { Kuerzel } from '@/components/website/organisation/stil';

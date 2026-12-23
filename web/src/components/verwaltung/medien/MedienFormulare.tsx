@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/mediathek.css';
 import { type ChangeEvent, type RefObject, useActionState, useEffect, useRef, useState } from 'react';
 import { CircleAlert, ImageUp, RefreshCw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';

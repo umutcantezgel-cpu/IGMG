@@ -14,7 +14,7 @@ export function sofortTexte(t: { (k: 'sofort.liste' | 'sofort.keine'): string; r
 /**
  * Suchformular (GET, Feld `q`): lädt die Seite mit dem Begriff in der Adresse neu, ohne JavaScript nutzbar. Das Feld ist das
  * Bild der Seite (ADR 0055): so groß wie eine Überschrift, mit dem Knopf im Feld. Am Telefon ist es eine Zeile mit der Lupe, in die
- * zwanzig Zeichen passen (`suche-feldzeile` in `formular.css`), und mit Begriff entfällt die sichtbare Beschriftung. Mit `filter` folgt
+ * zwanzig Zeichen passen (`suche-feldzeile` in `suchseite.css`), und mit Begriff entfällt die sichtbare Beschriftung. Mit `filter` folgt
  * eine Auswahl der Bereiche als Optionsfelder (Klickziel 48 px, Zustand nicht nur über Farbe: der Punkt), am Telefon klein ohne Fläche.
  * Beim Tippen erscheinen darunter Vorschläge (`Sofortliste`). Der Hinweis zum Feld (`SucheHinweis`) steht außerhalb des Himmels auf Papier, damit er in jedem Licht gut lesbar ist.
  */

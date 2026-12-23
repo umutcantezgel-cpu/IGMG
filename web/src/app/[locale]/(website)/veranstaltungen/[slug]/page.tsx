@@ -1,3 +1,4 @@
+import '@/app/gestaltung/karte.css';
 import {
   ArrowLeft,
   ArrowRight,

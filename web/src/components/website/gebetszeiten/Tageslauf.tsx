@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tageslauf.css';
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';

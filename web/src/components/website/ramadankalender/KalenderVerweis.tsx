@@ -1,3 +1,4 @@
+import '@/app/gestaltung/fenster.css';
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';

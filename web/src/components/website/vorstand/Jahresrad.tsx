@@ -1,3 +1,4 @@
+import '@/app/gestaltung/vorstand.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { stern } from '@/lib/ornament/stern';
 import type { AmtszeitenLinie } from './amtszeiten';

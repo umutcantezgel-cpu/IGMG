@@ -1,3 +1,4 @@
+import '@/app/gestaltung/spende.css';
 import { kachel, stern } from '@/lib/ornament/geometrie';
 
 /** Mitte und Halbmaß des achteckigen Schafts; `K` staucht die Oberseite, weil man von oben in die Mulde sieht */
@@ -45,7 +46,7 @@ export function Muenze({ flach = false }: { flach?: boolean }) {
 
 /**
  * Der Spendenstein (Sadaka taşı): achteckiger Schaft mit eingelegtem Achtsternmuster und einer Mulde in Sternform. Beim Rollen
- * fällt eine Münze hinein, dann läuft das Gold durch das Muster bis zum Fuß (`gabe.css`); ohne Rollsteuerung und bei
+ * fällt eine Münze hinein, dann läuft das Gold durch das Muster bis zum Fuß (`spende.css`); ohne Rollsteuerung und bei
  * reduzierter Bewegung liegt sie schon darin, und alles ist Gold.
  */
 export function Spendenstein() {

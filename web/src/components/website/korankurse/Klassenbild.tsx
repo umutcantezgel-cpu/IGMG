@@ -1,3 +1,4 @@
+import '@/app/gestaltung/klassenbild.css';
 import type { Klasse } from '@/lib/lernen/schueler';
 import { stern } from '@/lib/ornament/stern';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -6,7 +7,7 @@ import { Rahle } from './Rahle';
 
 /*
  * Bilder der drei Klassen (Welle 20, A1): Türflügel und das Ding im Raum. Eigene Datei ohne Browser-Programm, weil die Startseite sie
- * mitbenutzt (`start/Kachelbilder.tsx`). Bewegung in `gestaltung/klassentueren.css`.
+ * mitbenutzt (`start/Kachelbilder.tsx`). Bewegung in `gestaltung/klassenbild.css`.
  */
 
 /** Füllung eines Türflügels: Das Muster wächst mit den Klassen – ein Stern, ein Gitter, das ganze Kündekâri-Feld */

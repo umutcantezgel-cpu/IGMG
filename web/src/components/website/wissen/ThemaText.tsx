@@ -1,3 +1,4 @@
+import '@/app/gestaltung/thema.css';
 import type { JSONContent } from '@tiptap/core';
 import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';

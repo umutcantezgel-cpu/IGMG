@@ -1,3 +1,4 @@
+import '@/app/gestaltung/torweg.css';
 import { AudioLines, Play, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';

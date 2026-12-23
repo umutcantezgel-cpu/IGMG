@@ -1,3 +1,4 @@
+import '@/app/gestaltung/post.css';
 import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
 

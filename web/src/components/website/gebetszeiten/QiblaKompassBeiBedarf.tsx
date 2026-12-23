@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/kompass.css';
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import type { QiblaKompassTexte } from './QiblaKompassAnsicht';
 

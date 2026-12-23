@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/werkstatt.css';
 import { Download } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { klassen } from '@/lib/klassen';

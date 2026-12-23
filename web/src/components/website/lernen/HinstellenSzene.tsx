@@ -1,3 +1,4 @@
+import '@/app/gestaltung/hinstellen.css';
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { DINGE, type Ding, type HinstellenDaten, PLAETZE, type SAETZE, type Stand, type Zielsprache } from './hinstellenTypen';
 

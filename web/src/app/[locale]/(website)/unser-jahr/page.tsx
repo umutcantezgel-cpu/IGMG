@@ -1,3 +1,5 @@
+import '@/app/gestaltung/jahr.css';
+import '@/app/gestaltung/jahresblick.css';
 import { ArrowRight, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';

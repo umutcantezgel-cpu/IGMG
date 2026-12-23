@@ -1,3 +1,4 @@
+import '@/app/gestaltung/spende.css';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -10,7 +11,7 @@ import { Szene, ZIELE } from './Szenen';
  * Kopf der Spendenseite (ADR 0055) nach dem Sadaka taşı, dem Spendenstein osmanischer Städte: Unter dem Himmel der Tageszeit
  * steht der Stein in seiner Nische, eine Münze fällt hinein. Ihr Gold läuft durch den Stein in den Boden und wie Wasser in den
  * Rinnen eines Hofs zu vier Bogenfenstern – dort geht das Licht an (Moschee, Unterricht, Jugend, Nachbarschaft). Alles ist CSS
- * (`gabe.css`). Gleich unter der Überschrift stehen die drei Wege als Münzschlitze (`Schlitze`), der Text erklärt danach.
+ * (`spende.css`). Gleich unter der Überschrift stehen die drei Wege als Münzschlitze (`Schlitze`), der Text erklärt danach.
  */
 export async function SpendenKopf({ mitBank, mitZakat }: { mitBank: boolean; mitZakat: boolean }) {
   const t = await getTranslations('spenden');

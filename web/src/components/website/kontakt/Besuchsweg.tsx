@@ -1,3 +1,4 @@
+import '@/app/gestaltung/besuch.css';
 import { Bus, Car, Footprints } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';

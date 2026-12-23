@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstueck.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { pfad, type Punkt, stern, zufall } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';

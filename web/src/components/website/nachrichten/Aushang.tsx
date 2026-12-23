@@ -1,3 +1,4 @@
+import '@/app/gestaltung/aushang.css';
 import type { JSONContent } from '@tiptap/core';
 import type { CSSProperties, ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';

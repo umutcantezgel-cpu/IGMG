@@ -1,3 +1,4 @@
+import '@/app/gestaltung/wissen.css';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import NextLink from 'next/link';

@@ -1,0 +1,54 @@
+/* Gestaltung „lichtschrift“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/* ---------- Schalenrand (Vorbild: samanidische Schriftschalen): die Schrift dreht sich beim Beschriften in ihre Lage ---------- */
+.schalenband-bild {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin: calc(var(--spacing) * 6) auto 0;
+}
+@media (width >= 64rem) {
+  .schalenband-bild {
+    max-inline-size: none;
+    inline-size: 118%;
+    margin: calc(var(--spacing) * -10) 0 calc(var(--spacing) * -10) -22%;
+  }
+}
+/* Freitag auf der Startseite: am Telefon ragt die Schale oben in das Band, am Rechner steht sie rechts über beide Kanten */
+.schale-freitag {
+  inline-size: min(100%, 22rem);
+  margin: -1.5rem auto 0;
+}
+@media (width >= 48rem) {
+  .schale-freitag {
+    inline-size: 122%;
+    margin: -5rem 0 -5rem -4%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schale-schrift {
+    animation: schale-dreht var(--dauer-moment) var(--ease-eintritt) both;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .schalenband {
+      view-timeline: --schalenband block;
+    }
+    .schalenband .schale-schrift {
+      animation: schale-rollt linear both;
+      animation-timeline: --schalenband;
+      animation-range: cover;
+    }
+  }
+}
+@keyframes schale-dreht {
+  from {
+    rotate: -24deg;
+  }
+}
+@keyframes schale-rollt {
+  from {
+    rotate: -45deg;
+  }
+  to {
+    rotate: 45deg;
+  }
+}

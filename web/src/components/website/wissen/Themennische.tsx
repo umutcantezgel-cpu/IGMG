@@ -1,3 +1,4 @@
+import '@/app/gestaltung/themen.css';
 import { Check } from 'lucide-react';
 import { Link } from '@/i18n/link';
 import { klassen } from '@/lib/klassen';

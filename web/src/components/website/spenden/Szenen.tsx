@@ -1,3 +1,4 @@
+import '@/app/gestaltung/spende.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { stern } from '@/lib/ornament/stern';
 
@@ -316,7 +317,7 @@ const BILD: Record<SpendenZiel, () => ReactNode> = {
 
 /**
  * Bogenfenster der Spendenseite (ADR 0055): eine kleine Szene je Aufgabe, ohne Menschen. Solange das Gold noch unterwegs ist,
- * liegt sie im Schatten; dann läuft der Rahmen von der Spitze her golden, und drinnen gehen die Lichter an (`gabe.css`).
+ * liegt sie im Schatten; dann läuft der Rahmen von der Spitze her golden, und drinnen gehen die Lichter an (`spende.css`).
  * Ohne Rollsteuerung und bei reduzierter Bewegung ist alles schon erleuchtet. Reine Zeichnung, der Name steht darunter.
  */
 export function Szene({ ziel, nr }: { ziel: SpendenZiel; nr: number }) {

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kandil.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 import { stern } from '@/lib/ornament/stern';

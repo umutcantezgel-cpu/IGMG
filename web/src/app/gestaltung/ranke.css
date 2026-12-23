@@ -1,0 +1,73 @@
+/* Gestaltung „ranke“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Ranke (components/website/ornament/Ranke): wächst mit dem Rollen – erst zieht der Stängel, dann öffnen sich je Kreis
+ * Blätter und Blüte. Ohne Rollsteuerung oder bei reduzierter Bewegung steht sie fertig da.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .ranke {
+      view-timeline: --ranke block;
+    }
+    .ranke-stamm,
+    .ranke-zweig {
+      stroke-dasharray: 1;
+      animation: ranke-zieht linear both;
+      animation-timeline: --ranke;
+      animation-range: cover 0% cover 62%;
+    }
+    .ranke-zweig {
+      animation-range: cover calc(4% + var(--i) * 6%) cover calc(22% + var(--i) * 6%);
+    }
+    .ranke-glied {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ranke-oeffnet linear both;
+      animation-timeline: --ranke;
+      animation-range: cover calc(8% + var(--i) * 6%) cover calc(24% + var(--i) * 6%);
+    }
+    /* Ranke an einem langen Inhalt: wächst mit ihm statt mit sich selbst. `kurz`: Inhalt kaum höher als der Bildschirm,
+       die Spitze läuft dann etwa auf zwei Dritteln der Bildschirmhöhe mit. */
+    .ranke-lauf {
+      --start: 0%;
+      --weite: 100%;
+      --schub: 7%;
+
+      view-timeline: --ranke block;
+      &.ranke-kurz {
+        --start: -150%;
+        --weite: 285%;
+        --schub: 45%;
+      }
+      & .ranke {
+        view-timeline: none;
+      }
+      & .ranke-stamm {
+        animation-range: contain calc(var(--start) - var(--schub)) contain calc(var(--start) + var(--weite) - 3%);
+      }
+      & .ranke-zweig {
+        animation-range: contain calc(var(--start) + var(--i) / var(--n) * var(--weite) - var(--schub)) contain
+          calc(var(--start) + var(--i) / var(--n) * var(--weite));
+      }
+      & .ranke-glied {
+        animation-range: contain calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite) - var(--schub)) contain
+          calc(var(--start) + (var(--i) + 0.2) / var(--n) * var(--weite));
+      }
+    }
+  }
+}
+@keyframes ranke-zieht {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ranke-oeffnet {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    rotate: -14deg;
+  }
+}

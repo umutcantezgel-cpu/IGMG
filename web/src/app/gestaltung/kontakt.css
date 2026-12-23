@@ -1,0 +1,399 @@
+/* Gestaltung „kontakt“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Kontakt als Briefwechsel. Papier: Glasurweiß mit einem Hauch Lampenlicht. Umschlag: Randstreifen in Glasuren, Marke mit
+ * Zähnung; der Schatten fällt von der Sonne weg.
+ */
+.umschlag {
+  --brief-papier: color-mix(in oklab, var(--color-lampe) 42%, var(--color-weiss));
+  padding: 0.75rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-koralle) 0 1.125rem,
+    var(--color-papier) 1.125rem 1.875rem,
+    var(--color-kobalt) 1.875rem 3rem,
+    var(--color-papier) 3rem 3.75rem
+  );
+  box-shadow: calc(var(--sonne-r, -0.5) * -28px) 1.75rem 3.5rem -0.75rem rgb(from var(--color-gruen-950) r g b / 0.45);
+  @media (width >= 48rem) {
+    padding: 1rem;
+    rotate: -1deg;
+  }
+}
+.umschlag-papier {
+  background: var(--brief-papier);
+}
+/* 14-px-Zähnung: volle Fläche innen, am Rand Löcher auf der Kante */
+.briefmarke {
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 0.875rem) calc(100% - 0.875rem) no-repeat,
+    radial-gradient(circle 0.25rem, #0000 95%, #000) -0.4375rem -0.4375rem / 0.875rem 0.875rem;
+}
+.umschlag-marke {
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -4px) 3px 3px rgb(from var(--color-gruen-950) r g b / 0.3));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .umschlag {
+    animation: haus-post var(--dauer-moment) var(--ease-eintritt) backwards;
+  }
+}
+/*
+ * Wegweiser („Ich möchte …“): achteckiger Pfahl, Schilder mit Achtsternspitze. Telefon: Pfahl links, alle Schilder nach
+ * rechts. Ab 64 rem zeigen die Wege auf dieser Seite nach links, die auf eigene Seiten nach rechts.
+ */
+.wegweiser {
+  --pfahl: 1.25rem;
+  --mitte: 2.5rem;
+}
+.wegweiser-pfahl {
+  position: absolute;
+  bottom: 0;
+  top: 3rem;
+  left: calc(var(--mitte) - var(--pfahl) / 2);
+  width: var(--pfahl);
+  background: linear-gradient(to right, var(--color-gruen-700) 0 30%, var(--color-gruen-800) 30% 70%, var(--color-gruen-950) 70% 100%);
+}
+.wegweiser-stern {
+  position: absolute;
+  top: 0;
+  left: calc(var(--mitte) - 1.75rem);
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.wegweiser-titel {
+  margin-left: 4.25rem;
+  min-height: 4rem;
+}
+.wegweiser-schilder {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+.wegweiser-schilder > li {
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -6px) 0.375rem 0 rgb(from var(--color-gruen-950) r g b / 0.22));
+}
+.wegweiser-schild {
+  --spitze: 2.25rem;
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem calc(var(--spitze) + 0.5rem) 0.75rem 1.25rem;
+  clip-path: polygon(0 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, 0 100%);
+  font-family: var(--font-display);
+  font-size: var(--text-24);
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+  outline-offset: -0.5rem;
+  rotate: calc(var(--neigung) * 0.4);
+  transform-origin: 0.75rem 50%;
+}
+@media (width >= 64rem) {
+  .wegweiser {
+    --pfahl: 2.5rem;
+    --mitte: 50%;
+    padding-top: 7rem;
+  }
+  .wegweiser-pfahl {
+    top: 3rem;
+  }
+  .wegweiser-stern {
+    left: calc(50% - 3rem);
+    width: 6rem;
+    height: 6rem;
+  }
+  .wegweiser-titel {
+    position: absolute;
+    top: 0.5rem;
+    left: 2rem;
+    margin: 0;
+  }
+  .wegweiser-schilder {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 3.5rem;
+    grid-auto-flow: dense;
+    gap: 0;
+    padding-top: 1rem;
+  }
+  .wegweiser-schilder > li {
+    grid-column: 2;
+    grid-row: span 2;
+    margin-left: -1.75rem;
+  }
+  .wegweiser-schilder > li[data-seite='links'] {
+    grid-column: 1;
+    margin-left: 0;
+    margin-right: -1.75rem;
+  }
+  /* Rechts eine halbe Höhe tiefer: Die Schilder sitzen im Wechsel am Pfahl */
+  .wegweiser-schilder > li[data-seite='rechts'] {
+    translate: 0 3.5rem;
+  }
+  .wegweiser-schild {
+    --spitze: 2.875rem;
+    min-height: 5.75rem;
+    padding-left: 3.5rem;
+    font-size: var(--text-36);
+    rotate: var(--neigung);
+  }
+  [data-seite='links'] > .wegweiser-schild {
+    flex-direction: row-reverse;
+    padding: 0.75rem 3.5rem 0.75rem calc(var(--spitze) + 0.75rem);
+    clip-path: polygon(var(--spitze) 0, 100% 0, 100% 100%, var(--spitze) 100%, 0 50%);
+    transform-origin: calc(100% - 1.75rem) 50%;
+  }
+}
+/* Tablet quer: kleinere Schrift, damit auch der längste Satz auf sein Schild passt */
+@media (width >= 64rem) and (width < 80rem) {
+  .wegweiser-schild {
+    padding-left: 2.5rem;
+    font-size: var(--text-24);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wegweiser-schild {
+    transition: rotate var(--dauer-geste) var(--ease-feder);
+    &:is(:hover, :focus-visible) {
+      rotate: 0deg;
+    }
+  }
+}
+/* Öffnungszeiten: Tür mit zwei Flügeln, `--auf` 0 = zu, 1 = offen. Grundform ohne Skript: ein Spalt. */
+.zeittuer {
+  --auf: 0.3;
+  --boden: 7rem;
+  &:has([data-offen='ja']) {
+    --auf: 1;
+  }
+  &:has([data-offen='nein']) {
+    --auf: 0;
+  }
+}
+.zeittuer-boden {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--boden);
+  background: var(--color-gruen-950);
+  border-top: 0.375rem solid var(--color-gold);
+}
+.zeittuer-haus {
+  padding-bottom: calc(var(--boden) - 2.25rem);
+}
+.zeittuer-rahmen {
+  aspect-ratio: 5 / 7.6;
+  padding: 1.25rem 1.25rem 0;
+  background: var(--color-gold);
+}
+.zeittuer-raum {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: linear-gradient(var(--color-lampe), var(--color-gold) 78%);
+  perspective: 60rem;
+}
+.zeittuer-nische {
+  position: absolute;
+  inset: 26% 27% 22%;
+  background: linear-gradient(var(--color-weiss), var(--color-lampe) 60%);
+}
+.zeittuer-teppich {
+  position: absolute;
+  inset: auto -40% 0;
+  height: 22%;
+  background: repeating-linear-gradient(to bottom, var(--color-koralle) 0 24%, var(--color-gold) 24% 27%, var(--color-koralle) 27% 33.3%);
+}
+.zeittuer-fluegel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 1px);
+  overflow: clip;
+  border: 0.5rem solid var(--color-gruen-950);
+  &[data-seite='links'] {
+    left: 0;
+    transform-origin: left;
+    transform: rotateY(calc(var(--auf) * 72deg));
+  }
+  &[data-seite='rechts'] {
+    right: 0;
+    transform-origin: right;
+    transform: rotateY(calc(var(--auf) * -72deg));
+  }
+}
+.zeittuer-stufe {
+  position: absolute;
+  inset: auto -1.5rem calc(var(--boden) - 3.5rem);
+  height: 1.25rem;
+  background: var(--color-papier);
+  border-bottom: 0.375rem solid var(--color-gold-tief);
+}
+/* Licht aus der offenen Tür auf dem Boden */
+.zeittuer-schein {
+  position: absolute;
+  inset: auto -45% 0;
+  height: calc(var(--boden) - 3.5rem);
+  clip-path: polygon(26% 0, 74% 0, 100% 100%, 0 100%);
+  background: linear-gradient(var(--color-lampe), var(--color-gold));
+  opacity: calc(var(--auf) * 0.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zeittuer-fluegel {
+    transition: transform calc(var(--dauer-moment) * 1.5) var(--ease-eintritt) 300ms;
+  }
+  .zeittuer-schein {
+    transition: opacity calc(var(--dauer-moment) * 1.5) var(--ease-standard) 300ms;
+  }
+}
+/* Briefbogen: Rand mit doppelter Goldlinie, zwei Falze; unten steckt er in der Tasche des Umschlags. */
+.brief {
+  --brief-papier: color-mix(in oklab, var(--color-lampe) 22%, var(--color-weiss));
+  --huelle-papier: color-mix(in oklab, var(--color-lampe) 88%, var(--color-gold));
+}
+.brief-bogen {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2.5rem;
+  margin-inline: 0.75rem;
+  padding: 2rem 1.25rem 14rem;
+  background:
+    linear-gradient(
+      #0000 calc(100% / 3 - 0.5rem),
+      rgb(from var(--color-gruen-950) r g b / 0.07) calc(100% / 3),
+      #0000 calc(100% / 3 + 0.75rem)
+    ),
+    linear-gradient(
+      #0000 calc(200% / 3 - 0.75rem),
+      rgb(from var(--color-gruen-950) r g b / 0.07) calc(200% / 3),
+      #0000 calc(200% / 3 + 0.5rem)
+    ),
+    var(--brief-papier);
+  box-shadow: calc(var(--sonne-r, -0.5) * -20px) 1rem 2.5rem rgb(from var(--color-gruen-950) r g b / 0.35);
+  @media (width >= 48rem) {
+    width: min(62rem, 100% - 8rem);
+    margin-inline: auto;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 0;
+    padding: 4.5rem 4.5rem 18rem 2.5rem;
+  }
+  /* Tablet: schmaler Rand, damit die Felder ihre Breite behalten */
+  @media (width >= 48rem) and (width < 64rem) {
+    width: calc(100% - 4rem);
+    grid-template-columns: 12rem minmax(0, 1fr);
+    padding-inline: 2rem 3rem;
+  }
+}
+.brief-rand {
+  @media (width < 48rem) {
+    display: none;
+  }
+  position: relative;
+  padding-right: 2.5rem;
+  margin-right: 2.5rem;
+  border-right: 0.5rem double var(--color-gold);
+  margin-block: -4.5rem -18rem;
+  padding-block: 4.5rem 18rem;
+}
+.brief-rand > svg {
+  position: sticky;
+  top: 6rem;
+}
+.brief-huelle {
+  position: relative;
+  width: min(80rem, 100%);
+  margin: -11rem auto 0;
+}
+.brief-klappe {
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 24rem;
+  background: var(--color-zypresse);
+  transform-origin: bottom;
+}
+.brief-tasche {
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: 25rem;
+  background: var(--huelle-papier);
+  clip-path: polygon(0 0, 50% 8rem, 100% 0, 100% 100%, 0 100%);
+}
+/* Falze der Tasche: Seitenklappen hell, die untere Klappe legt sich darüber */
+.brief-falte {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--huelle-papier) 90%, var(--color-gold-tief));
+  clip-path: polygon(0 100%, 42% 9.5rem, 50% 8rem, 58% 9.5rem, 100% 100%);
+}
+.brief-siegel {
+  position: absolute;
+  top: 4.75rem;
+  left: 50%;
+  z-index: 3;
+  width: 8rem;
+  translate: -50% 0;
+}
+/* Pflichtfelder und Häkchen = vier Schritte: Dann sitzt das Siegel */
+.brief-lack {
+  --sitzt: clamp(0, calc(var(--schritt, 0) - 3), 1);
+  opacity: var(--sitzt);
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -5px) 4px 4px rgb(from var(--color-gruen-950) r g b / 0.4));
+}
+.brief-lack-rand {
+  fill: color-mix(in oklab, var(--color-koralle) 88%, var(--color-gruen-950));
+}
+.brief-nachsatz {
+  position: absolute;
+  inset: auto 1.25rem 2.5rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  font-size: var(--text-18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brief-lack {
+    scale: calc(1.6 - 0.6 * var(--sitzt));
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-standard),
+      scale var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .brief-huelle {
+      view-timeline: --huelle block 0px;
+    }
+    .brief-klappe {
+      animation: haus-klappe linear both;
+      animation-timeline: --huelle;
+      animation-range: entry 0% entry 90%;
+    }
+    .brief-tasche,
+    .brief-siegel,
+    .brief-nachsatz {
+      animation: haus-tasche linear both;
+      animation-timeline: --huelle;
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes haus-post {
+  from {
+    transform: translateY(3rem);
+    rotate: 2deg;
+  }
+}
+@keyframes haus-klappe {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes haus-tasche {
+  from {
+    transform: translateY(9rem);
+  }
+}

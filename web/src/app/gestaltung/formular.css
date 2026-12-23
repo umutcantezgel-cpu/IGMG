@@ -162,13 +162,6 @@ main:has([data-formular-fertig]) {
   }
 }
 
-@keyframes stein-setzt {
-  from {
-    opacity: 0;
-    scale: 1.35;
-  }
-}
-
 /* Anfang der Schritte nach „Weiter“ und „Zurück“ (`FormularInsel`): In der Vorführung bleibt die zugeklappte Hinweiszeile darüber im Bild */
 .wizard {
   scroll-margin-top: 1.25rem;
@@ -382,7 +375,7 @@ html[data-nacht] .angabenblatt {
 
 /* Kopf, aus dem etwas auf das Blatt ragt: Die Farbe endet auf halber Höhe des Teppichs */
 .kopf-ueber-kante {
-  background: linear-gradient(to bottom, var(--color-licht-1) calc(100% - 17rem), var(--color-papier) 0);
+  background: linear-gradient(to bottom, var(--licht-1) calc(100% - 17rem), var(--color-papier) 0);
 }
 
 /*
@@ -524,37 +517,18 @@ html[data-nacht] .angabenblatt {
   }
 }
 
-/*
- * Suche am Telefon (`SucheFormular`): Die Befehlszeile (`suche-zeile` in `lesen.css`) wird eine Zeile, in die zwanzig Zeichen
- * passen, mit der Lupe als goldenem Knopf darin. So beginnt das erste Ergebnis auf dem ersten Bildschirm.
- */
-@media (width < 48rem) {
-  .suche-zeile .suche-feldzeile {
-    & input[type='search'] {
-      min-block-size: 3.75rem;
-      padding-inline: 1rem 4rem;
-      font-size: var(--text-24);
-      letter-spacing: 0;
-    }
-    & button[type='submit'] {
-      inset: 0.25rem 0.25rem auto auto;
-      width: 3rem;
-      height: 3rem;
-      padding: 0;
-      border-radius: 999px;
-      corner-shape: round;
-    }
-    /* Filter ohne Fläche: ein Ring auf Grün, gewählt golden mit Stern */
-    & ~ fieldset {
-      --haken-grund: var(--color-gold);
-      margin-block-start: 0;
-      & input[type='radio'] {
-        border-color: var(--color-weiss);
-        background: transparent;
-        &:checked {
-          border-color: var(--color-gold);
-        }
-      }
-    }
+/* Packliste: Schatten der Dinge auf dem Tisch */
+.packliste-schatten {
+  translate: calc(var(--sonne-r, -0.5) * -14px) 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haus-zettel {
+    animation: haus-zettel var(--dauer-moment) var(--ease-eintritt) both;
+  }
+}
+/* Kasten für Anliegen: Der Zettel sinkt beim Öffnen der Seite in den Schlitz */
+@keyframes haus-zettel {
+  from {
+    translate: 0 -70px;
   }
 }

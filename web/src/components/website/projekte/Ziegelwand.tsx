@@ -1,3 +1,4 @@
+import '@/app/gestaltung/ziegel.css';
 import type { CSSProperties } from 'react';
 import { lampen } from '@/lib/ornament/lichtschrift';
 

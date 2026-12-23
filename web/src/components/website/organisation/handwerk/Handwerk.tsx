@@ -1,3 +1,4 @@
+import '@/app/gestaltung/handwerk.css';
 import type { CSSProperties, SVGProps } from 'react';
 import { kachel } from '@/lib/ornament/geometrie';
 import { stern } from '@/lib/ornament/stern';

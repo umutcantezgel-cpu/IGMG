@@ -1,3 +1,4 @@
+import '@/app/gestaltung/wissen.css';
 import { ArrowRight, Play } from 'lucide-react';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/lichtschrift.css';
 import { ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { oeffnungszeitText } from '@/components/website/fuss/zeiten';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bausteine.css';
 import type { ReactNode } from 'react';
 import { textMitSprache } from '@/components/website/Text';
 import type { Sprache } from '@/lib/i18n/inhalt';

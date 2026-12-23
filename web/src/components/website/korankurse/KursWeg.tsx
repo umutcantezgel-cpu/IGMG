@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kursraum.css';
 import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Text, textMitSprache } from '@/components/website/Text';

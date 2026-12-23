@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/formular.css';
 import { CircleAlert } from 'lucide-react';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';

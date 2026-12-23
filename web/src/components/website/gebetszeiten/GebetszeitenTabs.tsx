@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/register.css';
 import { useDeferredValue, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 
@@ -17,7 +18,7 @@ const REIHENFOLGE: TabSchluessel[] = ['heute', 'ort', 'monat', 'qibla', 'einstel
  * der aktive Reiter wird in den Blick gescrollt (ohne die Seite zu bewegen).
  *
  * Unterstrich und Stern gleiten: der Strich zum aktiven Reiter, der Stern voraus zu dem unter Zeiger oder Fokus (CSS-Anker,
- * `reiter-…` in werkstatt.css). Ohne Anker trägt der aktive Reiter beides selbst.
+ * `reiter-…` in register.css). Ohne Anker trägt der aktive Reiter beides selbst.
  */
 export function GebetszeitenTabs({
   ansichtAria,

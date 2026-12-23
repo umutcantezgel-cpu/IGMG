@@ -456,3 +456,19 @@
     }
   }
 }
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* /gebetszeiten: Rahmen und Gitter stehen, dahinter zieht der Himmel des Jahres an seinen Platz */
+    .gz-jahreshimmel {
+      animation: himmel-zieht linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes himmel-zieht {
+  from {
+    translate: 0 -18%;
+  }
+}

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/register.css';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
 import { surenSchluessel } from '@/lib/quran/suche';
@@ -9,7 +10,7 @@ import type { SureKurz } from '@/server/queries/quran';
  * der Zeile zieht sich beim Hereinrollen so weit aus, wie die Sure lang ist (`suren-mass`, gleiche Rechnung wie die Skyline im Kopf). Zeile → Kopf der
  * Surenseite als Morph (morph.ts). `data-suche` trägt den vereinfachten Namen für die Suche im Browser. Ohne Vorabruf
  * (114 große Seiten). Am Telefon höchstens 60 px je Zeile (Sichtabnahme K-3). Hinter der Nummer der Zeile unter Zeiger
- * oder Fokus sitzt ein Goldstern, der von Zeile zu Zeile gleitet (Randrosen des Mushaf, `randrose` in werkstatt.css).
+ * oder Fokus sitzt ein Goldstern, der von Zeile zu Zeile gleitet (Randrosen des Mushaf, `randrose` in register.css).
  */
 export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?: string })[] }) {
   const t = await getTranslations('quranSeite');

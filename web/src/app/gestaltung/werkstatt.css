@@ -1,3 +1,8 @@
+@property --lupe-licht {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
 /* Gestaltung „Werkstatt“ (Welle 6, ADR 0055): Lupe unter die Glasur, Papierrolle, gleitende Randrose, Schalenrand, Heftband.
    Rollsteuerung nur mit Browserfähigkeit und ohne reduzierte Bewegung; sonst steht das fertige Bild. */
 
@@ -6,32 +11,6 @@
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
-}
-@property --lupe-licht {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 50%;
-}
-:root {
-  --achtstern: polygon(
-    50% 0,
-    64.64% 14.64%,
-    85.36% 14.64%,
-    85.36% 35.36%,
-    100% 50%,
-    85.36% 64.64%,
-    85.36% 85.36%,
-    64.64% 85.36%,
-    50% 100%,
-    35.36% 85.36%,
-    14.64% 85.36%,
-    14.64% 64.64%,
-    0 50%,
-    14.64% 35.36%,
-    14.64% 14.64%,
-    35.36% 14.64%
-  );
-  --blatt: color-mix(in oklab, var(--color-gold) 24%, var(--color-papier));
 }
 .blatt-papier {
   fill: var(--blatt);
@@ -87,15 +66,6 @@
     }
   }
 }
-@keyframes lupe-wandert {
-  from {
-    --lupe-licht: -25%;
-  }
-  to {
-    --lupe-licht: 125%;
-  }
-}
-
 /* ---------- Papierrolle in vier Blättern: breit nebeneinander, am Telefon senkrecht neben dem Text ---------- */
 .rolle {
   display: grid;
@@ -149,361 +119,6 @@
     aspect-ratio: 16 / 11;
   }
 }
-
-/* ---------- Gleitende Randrose (Vorbild: Randrosetten des Mushaf): ein Stern für das ganze Register ---------- */
-.randrose-feld {
-  position: relative;
-  isolation: isolate;
-}
-/* Fassung in der Fuge links neben den Zeilen, erst wo es eine Fuge gibt */
-.randrose-fuge > .randrose {
-  --stern: 2.25rem;
-}
-@media (width < 64rem) {
-  .randrose-fuge > .randrose {
-    visibility: hidden;
-  }
-}
-/* Schmaler Rand neben dem Inhalt: kleinerer Stern, damit er ganz zu sehen ist */
-@media (width >= 64rem) and (width < 85rem) {
-  .randrose-fuge > .randrose {
-    --stern: 1.25rem;
-  }
-}
-/* Hinter Tag und Monat im Kalender, erst wo beide untereinander stehen */
-.randrose-feld > .randrose-gross {
-  --stern: 8.25rem;
-}
-@media (width < 48rem) {
-  .randrose-feld > .randrose-gross {
-    visibility: hidden;
-  }
-}
-.randrose-ort {
-  position: relative;
-  z-index: 2;
-}
-.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort,
-.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort > * {
-  color: var(--color-tinte);
-}
-.randrose,
-.reiter-stern,
-.reiter-strich {
-  position: absolute;
-  z-index: 1;
-  display: none;
-  pointer-events: none;
-}
-.randrose,
-.reiter-stern {
-  --stern: 3.25rem;
-  inline-size: var(--stern);
-  block-size: var(--stern);
-  background: var(--color-gold);
-  clip-path: var(--achtstern);
-}
-/* Rückfall ohne Anker: jede Zeile, jeder Reiter trägt sein eigenes Zeichen */
-@supports not (top: anchor(--a top)) {
-  .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 50% auto auto 50%;
-    inline-size: 3.25rem;
-    block-size: 3.25rem;
-    translate: -50% -50%;
-    background: var(--color-gold);
-    clip-path: var(--achtstern);
-  }
-  .reiter[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -4px;
-    block-size: 8px;
-    background: var(--color-zypresse);
-  }
-}
-@supports (top: anchor(--a top)) {
-  .randrose,
-  .reiter-stern,
-  .reiter-strich {
-    display: block;
-  }
-  /* Gleicher Name mehrfach: Es zählt der letzte im Baum – die Zeile unter Zeiger oder Fokus schlägt die erste sichtbare */
-  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
-  .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort {
-    anchor-name: --randrose;
-  }
-  .randrose-feld {
-    anchor-scope: --randrose;
-  }
-  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
-  :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort > * {
-    color: var(--color-tinte);
-  }
-  .randrose {
-    top: calc(anchor(--randrose center) - var(--stern) / 2);
-    left: calc(anchor(--randrose center) - var(--stern) / 2);
-  }
-  .randrose-fuge > .randrose {
-    left: calc(var(--stern) * -1 - 0.4rem);
-  }
-  .reiter[aria-selected='true'] {
-    anchor-name: --reiter, --reiter-stern;
-  }
-  .reiter:is(:hover, :focus-visible) {
-    anchor-name: --reiter-stern;
-  }
-  .reiter[aria-selected='true']:is(:hover, :focus-visible) {
-    anchor-name: --reiter, --reiter-stern;
-  }
-  [role='tablist']:has(.reiter:is(:hover, :focus-visible)) .reiter[aria-selected='true']:not(:hover, :focus-visible) {
-    anchor-name: --reiter;
-  }
-  .reiter-strich {
-    bottom: calc(var(--spacing) * 3 - 3px);
-    left: anchor(--reiter left);
-    right: anchor(--reiter right);
-    block-size: 8px;
-    background: var(--color-zypresse);
-  }
-  .reiter-stern {
-    --stern: 1.625rem;
-    bottom: 0;
-    left: calc(anchor(--reiter-stern center) - var(--stern) / 2);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .randrose,
-    .reiter-stern,
-    .reiter-strich {
-      transition: 360ms var(--ease-eintritt);
-      transition-property: top, left, right;
-    }
-    /* In den Fugen zwischen den Spalten bleibt der Stern noch stehen, bevor er heimkehrt */
-    .randrose-feld:not(:has(.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]))) .randrose {
-      transition-delay: 900ms;
-    }
-  }
-}
-@media (width >= 48rem) {
-  .randrose {
-    --stern: 4.25rem;
-  }
-}
-@media (width >= 80rem) {
-  .randrose {
-    --stern: 3.75rem;
-  }
-}
-
-/* Neues Feld nach einem Wechsel: kommt aus der Richtung seines Reiters (`--seite` = 1 oder -1), von Anfang an lesbar */
-@media (prefers-reduced-motion: no-preference) {
-  .reiterfeld {
-    animation: klappe-wechselt var(--dauer-wechsel) var(--ease-eintritt) backwards;
-  }
-}
-
-/* /quran: Das Maß unter jeder Sure zieht sich aus, sobald ihre Zeile hereinrollt (`data-wartet` setzt SurenSuche). Am Telefon steht es
-   sofort: Beim schnellen Wischen wüchsen dort Dutzende zugleich */
-@media screen and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
-  .suren-mass {
-    transform-origin: 0 50%;
-    transition: scale var(--dauer-moment) var(--ease-eintritt) 120ms;
-    [data-wartet] & {
-      scale: 0 1;
-      transition: none;
-    }
-  }
-}
-
-/* ---------- Vier stille Seiten (Welle 15): je eine Bewegung, die zum Gegenstand gehört; Endlage in der Grundregel ---------- */
-@supports ((animation-timeline: view()) and (animation-range: entry)) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* /gebetszeiten: Rahmen und Gitter stehen, dahinter zieht der Himmel des Jahres an seinen Platz */
-    .gz-jahreshimmel {
-      animation: himmel-zieht linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-    /* /islamisches-wissen: Das Ding gleitet hinter der Laibung an seinen Platz; danach gehört es wieder Zeiger und Fokus */
-    .themennische .dingnische-ding {
-      animation: hereingleiten var(--ease-eintritt) backwards;
-      animation-timeline: view(inline);
-      animation-range: entry 0% entry 90%;
-    }
-    @media (width >= 64rem) {
-      .themennische .dingnische-ding {
-        animation-timeline: view();
-        animation-range: entry calc(var(--spalte, 0) * 9%) cover calc(22% + var(--spalte, 0) * 2%);
-      }
-      .themennische:nth-child(8n + 2) {
-        --spalte: 1;
-      }
-      .themennische:nth-child(8n + 3) {
-        --spalte: 2;
-      }
-      .themennische:nth-child(8n + 4) {
-        --spalte: 3;
-      }
-      .themennische:nth-child(8n + 5) {
-        --spalte: 4;
-      }
-      .themennische:nth-child(8n + 6) {
-        --spalte: 5;
-      }
-      .themennische:nth-child(8n + 7) {
-        --spalte: 6;
-      }
-      .themennische:nth-child(8n) {
-        --spalte: 7;
-      }
-    }
-    /* /elifbe: Die Schriftlinie läuft von rechts nach links durch die Zeile, Feld für Feld wie ein Federzug */
-    .buchstabenheft {
-      --feld: 5.6%;
-      & > li {
-        --spalte: 0;
-      }
-      & > :nth-child(5n + 2) {
-        --spalte: 1;
-      }
-      & > :nth-child(5n + 3) {
-        --spalte: 2;
-      }
-      & > :nth-child(5n + 4) {
-        --spalte: 3;
-      }
-      & > :nth-child(5n) {
-        --spalte: 4;
-      }
-      @media (width >= 64rem) {
-        --feld: 2.8%;
-        & > :nth-child(10n + 6) {
-          --spalte: 5;
-        }
-        & > :nth-child(10n + 7) {
-          --spalte: 6;
-        }
-        & > :nth-child(10n + 8) {
-          --spalte: 7;
-        }
-        & > :nth-child(10n + 9) {
-          --spalte: 8;
-        }
-        & > :nth-child(10n) {
-          --spalte: 9;
-        }
-      }
-    }
-    .heft-linie {
-      transform-origin: 100% 50%;
-      animation: fuge-waechst linear both;
-      animation-timeline: view();
-      animation-range: cover calc(6% + var(--spalte) * var(--feld)) cover calc(6% + (var(--spalte) + 1) * var(--feld));
-    }
-  }
-}
-@keyframes himmel-zieht {
-  from {
-    translate: 0 -18%;
-  }
-}
-
-/* ---------- Schalenrand (Vorbild: samanidische Schriftschalen): die Schrift dreht sich beim Beschriften in ihre Lage ---------- */
-.schalenband-bild {
-  inline-size: 100%;
-  max-inline-size: 40rem;
-  margin: calc(var(--spacing) * 6) auto 0;
-}
-@media (width >= 64rem) {
-  .schalenband-bild {
-    max-inline-size: none;
-    inline-size: 118%;
-    margin: calc(var(--spacing) * -10) 0 calc(var(--spacing) * -10) -22%;
-  }
-}
-/* Freitag auf der Startseite: am Telefon ragt die Schale oben in das Band, am Rechner steht sie rechts über beide Kanten */
-.schale-freitag {
-  inline-size: min(100%, 22rem);
-  margin: -1.5rem auto 0;
-}
-@media (width >= 48rem) {
-  .schale-freitag {
-    inline-size: 122%;
-    margin: -5rem 0 -5rem -4%;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .schale-schrift {
-    animation: schale-dreht var(--dauer-moment) var(--ease-eintritt) both;
-  }
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .schalenband {
-      view-timeline: --schalenband block;
-    }
-    .schalenband .schale-schrift {
-      animation: schale-rollt linear both;
-      animation-timeline: --schalenband;
-      animation-range: cover;
-    }
-  }
-}
-@keyframes schale-dreht {
-  from {
-    rotate: -24deg;
-  }
-}
-@keyframes schale-rollt {
-  from {
-    rotate: -45deg;
-  }
-  to {
-    rotate: 45deg;
-  }
-}
-
-/* ---------- Şiraze (Vorbild: zweifarbig gewebtes Zackenband am Buchrücken): so weit gewebt, wie gelesen ist ---------- */
-.siraze {
-  display: block;
-  block-size: 16px;
-  margin-block-start: calc(var(--spacing) * 6);
-  /* zwei Lagen Zacken in Gegenrichtung, dazwischen der Kernfaden, außen die Kanten */
-  background:
-    linear-gradient(var(--color-koralle) 0 0) 0 0 / 100% 2px no-repeat,
-    linear-gradient(var(--color-koralle) 0 0) 0 100% / 100% 2px no-repeat,
-    conic-gradient(from 135deg at 50% 0, var(--color-kobalt) 90deg, var(--color-gold) 0) 0 2px / 14px 6px repeat-x,
-    conic-gradient(from 135deg at 50% 0, var(--color-kobalt) 90deg, var(--color-gold) 0) 7px 8px / 14px 6px repeat-x;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .siraze-rahmen {
-      timeline-scope: --siraze;
-    }
-    .siraze-text {
-      view-timeline: --siraze block;
-    }
-    .siraze {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: var(--ebene-kopf);
-      margin: 0;
-      animation: siraze-webt linear both;
-      animation-timeline: --siraze;
-      animation-range: cover 40% contain 100%;
-      pointer-events: none;
-    }
-  }
-}
-@keyframes siraze-webt {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
 /* Wandtafel (/muster): ein Stern über der Spalte der laufenden Gebetszeit */
 .wandtafel-zeit::before {
   content: '';
@@ -538,37 +153,6 @@
 :root[data-licht='yatsi'] [data-spalte='yatsi']::before {
   visibility: visible;
 }
-
-/* Gartenteppich (/alle-seiten): Das Wasser fließt, solange man rollt; sonst steht es */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .garten-wasser,
-    .garten-wasser-laengs {
-      animation: garten-quer linear both;
-      animation-timeline: view();
-    }
-    .garten-wasser-laengs {
-      animation-name: garten-laengs;
-    }
-  }
-}
-@keyframes garten-quer {
-  from {
-    transform: translateX(-6rem);
-  }
-  to {
-    transform: translateX(6rem);
-  }
-}
-@keyframes garten-laengs {
-  from {
-    transform: translateY(-6rem);
-  }
-  to {
-    transform: translateY(6rem);
-  }
-}
-
 /* ---------- Muqarnas (components/website/muster/Gewoelbe): vom geritzten Plan zum Gewölbe ---------- */
 .gewoelbe {
   /* Licht: seitlich nach der Sonne, von oben umso stärker, je höher sie steht */
@@ -649,229 +233,6 @@
     }
   }
 }
-@keyframes kranz-steigt {
-  from {
-    opacity: 0;
-    transform: scale(1.14) rotate(11.25deg);
-  }
-}
-
-/* ---------- Jahreswand (components/website/jahr): ein Jahr als Fliesenwand, jede Spalte eine Woche ---------- */
-@property --brand {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 100%;
-}
-.jahreswand {
-  display: grid;
-  background: var(--color-gruen-950);
-  color: var(--color-weiss);
-}
-.jahreswand-monate {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  padding-block: 0.75rem 0.5rem;
-  font-family: var(--font-display);
-  font-size: var(--text-20);
-  font-weight: 700;
-  line-height: 1;
-  & > li {
-    white-space: nowrap;
-    padding-inline-start: 0.375rem;
-    grid-row: 1;
-    inline-size: 0;
-  }
-  & > [data-ende] {
-    inline-size: auto;
-    justify-self: end;
-    padding-inline: 0 0.25rem;
-  }
-}
-.jahreswand-glasur {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  mask-image: linear-gradient(to right, black calc(var(--brand) - 6%), transparent var(--brand));
-}
-/* Ein Tag: `--s` Woche im Stück, `--r` Wochentag */
-.jahreswand-ort {
-  position: absolute;
-  inset-inline-start: calc(var(--s) / 14 * 100%);
-  inset-block-start: calc(var(--r) / 7 * 100%);
-  inline-size: calc(100% / 14);
-  aspect-ratio: 1;
-  &:has(:hover, :focus-visible) {
-    z-index: 2;
-  }
-}
-.jahreswand-link {
-  position: absolute;
-  inset: 0;
-  display: block;
-  outline-color: var(--color-weiss);
-}
-.jahreswand-fliese {
-  inline-size: 100%;
-  block-size: 100%;
-  outline: 2px solid var(--color-gruen-950);
-}
-.jahreswand-schild {
-  position: absolute;
-  inset-block-start: calc(100% + 0.5rem);
-  inset-inline-start: 0;
-  inline-size: max-content;
-  max-inline-size: min(20rem, 70vw);
-  padding: 0.75rem 1rem;
-  background: var(--background-color-tinte);
-  color: var(--color-weiss);
-  font-size: var(--text-18);
-  line-height: 1.3;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dauer-rueckmeldung);
-  [data-seite='rechts'] & {
-    inset-inline: auto 0;
-  }
-  [data-unten] & {
-    inset-block: auto calc(100% + 0.5rem);
-  }
-  .jahreswand-link:is(:hover, :focus-visible) & {
-    opacity: 1;
-  }
-}
-.jahreswand-heute {
-  z-index: 1;
-  outline: 4px solid var(--color-lampe);
-  box-shadow: 0 0 1.5rem 0.5rem rgb(from var(--color-lampe) r g b / 0.7);
-  & > span {
-    position: absolute;
-    inset-block-end: calc(100% + 0.5rem);
-    inset-inline-end: -4px;
-    padding: 0.25rem 0.625rem;
-    background: var(--color-lampe);
-    color: var(--tag-tinte);
-    font-family: var(--font-display);
-    font-size: var(--text-18);
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-}
-@media (min-width: 48rem) {
-  .jahreswand {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .jahreswand-monate {
-    font-size: var(--text-24);
-    padding-block: 1.25rem 0.75rem;
-  }
-}
-.jahreswand-klein {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  & .jahreswand-monate {
-    font-size: var(--text-16);
-  }
-  & .jahreswand-fliese {
-    outline: 0;
-  }
-}
-@media (min-width: 64rem) {
-  .jahreswand-klein {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    & .jahreswand-monate {
-      font-size: var(--text-18);
-    }
-  }
-}
-/* Verweis: links der Text, rechts das laufende Stück bis an den Rand */
-.jahr-verweis .jahreswand {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media print {
-  @page jahresplakat {
-    size: A4 landscape;
-    margin: 0;
-  }
-  *:has(> main .jahresplakat) > header,
-  main:has(.jahresplakat) :not(:has(.jahresplakat), .jahresplakat, .jahresplakat *) {
-    display: none !important;
-  }
-  *:has(> main .jahresplakat),
-  main:has(.jahresplakat) {
-    page: jahresplakat;
-  }
-  main:has(.jahresplakat) :has(.jahresplakat) {
-    display: block !important;
-    max-width: none;
-    margin: 0;
-    padding: 0 !important;
-  }
-  .jahresplakat {
-    block-size: 210mm;
-    display: flex !important;
-    flex-direction: column;
-    justify-content: space-between;
-    /* Kopf in einer Zeile: Jahr links, Legende rechts; zwei Wandreihen füllen die Breite */
-    & > div:first-of-type {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 10mm;
-      max-inline-size: none;
-      margin: 0;
-      padding: 5mm 8mm 2mm;
-      & > h2 {
-        font-size: 20mm;
-      }
-      & > ul {
-        flex: 1;
-        grid-template-columns: repeat(4, auto);
-        gap: 2mm 6mm;
-      }
-    }
-    & > p {
-      max-inline-size: none;
-      margin: 0;
-      padding: 2mm 8mm 4mm;
-    }
-    & .jahreswand {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    & .jahreswand-monate {
-      padding-block: 1.5mm 1mm;
-      font-size: 4.5mm;
-    }
-    & .jahreswand-glasur {
-      animation: none;
-      mask: none;
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .jahreswand-fliese {
-    transition: scale var(--dauer-wechsel) var(--ease-eintritt);
-    .jahreswand-link:is(:hover, :focus-visible) & {
-      scale: 1.35;
-    }
-  }
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .jahreswand-glasur {
-      animation: glasur-brennt linear both;
-      animation-timeline: view();
-      animation-range: entry calc(20% + var(--stueck) * 60%) cover calc(38% + var(--stueck) * 14%);
-    }
-  }
-}
-@keyframes glasur-brennt {
-  from {
-    --brand: 0%;
-  }
-  to {
-    --brand: 106%;
-  }
-}
-
 /* ---------- Fliesenwerkstatt (components/website/werkstatt): Handy-Hintergrund und Ausmalbuch ---------- */
 .handy-buehne {
   display: grid;
@@ -961,7 +322,6 @@
     font-size: 13cqi;
   }
 }
-
 /* Platzhalter so hoch wie Blätter und Klassenwand zusammen, sonst springt der Fuß beim Nachladen */
 .malbuch-platz {
   min-block-size: 200rem;
@@ -1058,7 +418,6 @@
     translate: 0 -0.4rem;
   }
 }
-
 /* Gedruckt wird nur, was ausgewählt ist: je Blatt eine Seite A4, nur Linien */
 @media print {
   @page malblatt {
@@ -1106,66 +465,6 @@
     }
   }
 }
-
-/*
- * /kalender: das Jahr auf einer Linie. Jeder Monat trägt sein Stück der Spur; Sterne, Ramadanband und „heute“ sitzen in Prozent
- * des Monats darauf. Ein Umriss (vorläufig) ist ein Stern mit ausgestanzter Mitte in der Farbe des Blatts.
- */
-.jahresleiste-monat {
-  display: flex;
-  flex-direction: column;
-}
-.jahresleiste-spur {
-  position: relative;
-  display: block;
-  height: 4.5rem;
-  border-bottom: 2px solid var(--color-weiss);
-  > span {
-    position: absolute;
-    bottom: 0;
-  }
-  /* Strich am Monatsersten */
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 2px;
-    height: 0.375rem;
-    background: currentcolor;
-  }
-}
-.jahresleiste-spur > .jahresleiste-band {
-  bottom: 0.375rem;
-  height: 1.5rem;
-  padding-left: 1.25rem;
-  background: color-mix(in oklab, var(--color-weiss) 22%, transparent);
-  color: var(--color-weiss);
-  font: 700 var(--text-16) / 1.5rem var(--font-text);
-  white-space: nowrap;
-}
-.jahresleiste-heute {
-  width: 4px;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--color-gold);
-  translate: -50% 0;
-}
-.jahresleiste-stern {
-  width: 1.75rem;
-  height: 1.75rem;
-  background: var(--color-gold);
-  clip-path: var(--achtstern);
-  translate: -50% -2.25rem;
-  &[data-offen]::after {
-    content: '';
-    position: absolute;
-    inset: 0.28rem;
-    background: var(--color-zypresse);
-    clip-path: var(--achtstern);
-  }
-}
-
 /* ---------- Klassenwand (Fliesenwerkstatt): ein Bild auf vielen Blättern ---------- */
 .klassenwand {
   --fuge: 0.25rem;
@@ -1305,5 +604,19 @@
   }
   .klassenwand-feld {
     transition: none;
+  }
+}
+@keyframes lupe-wandert {
+  from {
+    --lupe-licht: -25%;
+  }
+  to {
+    --lupe-licht: 125%;
+  }
+}
+@keyframes kranz-steigt {
+  from {
+    opacity: 0;
+    transform: scale(1.14) rotate(11.25deg);
   }
 }

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/start.css';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Revzen } from '@/components/website/ornament/Revzen';

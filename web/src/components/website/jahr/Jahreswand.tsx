@@ -1,3 +1,4 @@
+import '@/app/gestaltung/jahr.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { felderPfad, STUECK, STUECKE, type JahresWand, type TagesArt, type WandTag } from '@/lib/kalender/jahreswand';
 import { cn } from '@/lib/utils';

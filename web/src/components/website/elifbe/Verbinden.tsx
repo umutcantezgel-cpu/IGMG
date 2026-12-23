@@ -1,3 +1,4 @@
+import '@/app/gestaltung/verbinden.css';
 import type { CSSProperties } from 'react';
 import { type Buchstabe, formen } from '@/lib/elifbe/alphabet';
 import { SCHRIFTLINIE } from './lage';

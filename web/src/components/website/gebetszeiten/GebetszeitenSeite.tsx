@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/tageslauf.css';
 import { Check, Info, RotateCcw } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Achtstern } from '@/components/website/Icons';

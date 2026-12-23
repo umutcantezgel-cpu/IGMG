@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/tesbih.css';
 import { History, RotateCcw, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';

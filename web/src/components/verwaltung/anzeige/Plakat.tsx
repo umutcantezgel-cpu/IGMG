@@ -1,3 +1,4 @@
+import '@/app/gestaltung/anzeige.css';
 import { FolienAnsicht, type FolienTexte } from '@/components/website/anzeige/FolienAnsicht';
 import type { Folie } from '@/lib/anzeige/programm';
 import { cn } from '@/lib/utils';

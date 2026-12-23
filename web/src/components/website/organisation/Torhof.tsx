@@ -1,3 +1,4 @@
+import '@/app/gestaltung/handwerk.css';
 import { ArrowRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';

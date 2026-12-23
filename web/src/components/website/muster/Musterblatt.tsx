@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstatt.css';
 import { blindlinien } from '@/lib/ornament/blindlinien';
 import { kachel, type OrnamentArt } from '@/lib/ornament/geometrie';
 import { Lupe } from './Lupe';

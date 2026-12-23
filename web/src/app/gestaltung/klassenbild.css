@@ -1,0 +1,68 @@
+/* Gestaltung „klassenbild“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+.klassentuer-fluegel {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inline-size: calc(50% + 0.5px);
+  padding: 0.625rem;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gruen-950), black 30%), var(--color-gruen-800) 30%);
+  pointer-events: none;
+  transform: rotateY(calc(var(--auf) * var(--schwung)));
+  &[data-seite='links'] {
+    --schwung: 88deg;
+    inset-inline-start: 0;
+    transform-origin: 0 50%;
+  }
+  &[data-seite='rechts'] {
+    --schwung: -88deg;
+    inset-inline-end: 0;
+    transform-origin: 100% 50%;
+  }
+  & > span {
+    display: grid;
+    block-size: 100%;
+    overflow: clip;
+    outline: 2px solid var(--color-gold);
+    & > * {
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+  }
+  /* Griff an der Innenkante */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inline-size: 0.875rem;
+    block-size: 2.25rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-lampe), var(--color-gold) 45%, var(--color-gold-tief));
+    translate: 0 -50%;
+  }
+  &[data-seite='links']::before {
+    inset-inline-end: 0.75rem;
+  }
+  &[data-seite='rechts']::before {
+    inset-inline-start: 0.75rem;
+  }
+  /* Schatten, wenn sich der Flügel aus dem Licht dreht */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: calc(var(--auf) * 0.55);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .klassentuer-fluegel,
+  .klassentuer-fluegel::after {
+    transition:
+      transform var(--dauer-auftritt) var(--ease-eintritt),
+      opacity var(--dauer-auftritt) var(--ease-eintritt);
+  }
+}

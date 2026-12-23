@@ -1,3 +1,5 @@
+import '@/app/gestaltung/kontakt.css';
+import '@/app/gestaltung/post.css';
 import type { ReactNode } from 'react';
 import { Fehler, feldId } from '@/components/formular/Felder';
 import { Ding, dingFormen, type DingName } from '@/components/website/ornament/Dinge';

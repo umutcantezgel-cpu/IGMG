@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kacheln.css';
 import { getTranslations } from 'next-intl/server';
 import { cacheLife, cacheTag } from 'next/cache';
 import type { CSSProperties } from 'react';
@@ -24,7 +25,7 @@ import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
 /**
  * Gegenstände der sieben Kacheln „Was Sie hier finden“ (Welle 13, ADR 0055): Jede zeigt, was dahinter liegt – mit den Daten von
- * heute, wo es welche gibt. Alles vom Server, ohne Programm im Browser; Maße und Bewegung in `gestaltung/woche.css`.
+ * heute, wo es welche gibt. Alles vom Server, ohne Programm im Browser; Maße und Bewegung in `gestaltung/kacheln.css`.
  */
 
 /** Koran: seine 114 Suren als Pfeiler wie im Kopf von `/quran` (Höhe nach Verszahl, Farbe nach Offenbarungsort, von rechts). */

@@ -1,3 +1,5 @@
+import '@/app/gestaltung/kandil.css';
+import '@/app/gestaltung/register.css';
 import { ArrowRight, CalendarPlus, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { ArrowLeft, Check } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';

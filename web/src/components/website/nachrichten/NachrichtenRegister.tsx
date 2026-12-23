@@ -1,3 +1,4 @@
+import '@/app/gestaltung/register.css';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import { NachrichtZeile } from './Aufmacher';
@@ -5,7 +6,7 @@ import { NachrichtZeile } from './Aufmacher';
 /**
  * Beiträge als Register nach Jahren (ADR 0055, Muster 14): ab lg haftet die Jahreszahl links, solange ihre Zeilen
  * vorbeiziehen. Beim Heranrollen gleitet sie an ihren Platz, und die Linie jeder Zeile zieht sich von links (`zeile-zieht`,
- * start.css). In der Fuge gleitet ein Stern zur Zeile unter Zeiger oder Fokus (`randrose`, werkstatt.css).
+ * beitrag.css). In der Fuge gleitet ein Stern zur Zeile unter Zeiger oder Fokus (`randrose`, register.css).
  * Reihenfolge wie geliefert (neueste zuerst).
  */
 export function NachrichtenRegister({ liste, sprache }: { liste: readonly NachrichtDaten[]; sprache: Sprache }) {

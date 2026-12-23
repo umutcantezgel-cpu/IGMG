@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kursraum.css';
 import { ArrowRight, CircleCheck, CircleX, Info, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ComponentType } from 'react';

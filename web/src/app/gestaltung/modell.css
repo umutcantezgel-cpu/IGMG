@@ -484,3 +484,35 @@
     transition: background-color var(--dauer-wechsel) var(--ease-standard);
   }
 }
+
+/* Sechs Himmel (/webseite-fuer-moscheen): sechs gleich breite Bahnen einer Wand, unter dem Zeiger steigt der Sternhimmel; am Telefon sechs Streifen */
+.sechs-himmel {
+  display: grid;
+  & > li {
+    min-height: 7.5rem;
+  }
+}
+@media (width < 48rem) {
+  .sechs-himmel > li .himmel-raster {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .sechs-himmel {
+    display: flex;
+    height: clamp(26rem, 62svh, 40rem);
+    & > li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+}
+@media (width >= 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sechs-himmel .himmel-raster {
+    transform-origin: 50% 100%;
+    transition: transform var(--dauer-geste) var(--ease-feder);
+  }
+  .sechs-himmel > li:hover .himmel-raster {
+    transform: scale(1.14);
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/register.css';
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { klassen } from '@/lib/klassen';
 
@@ -44,7 +45,7 @@ function holeInBlick(knopf: HTMLElement | null) {
  * Auswahl stehen. Ein Wechsel ersetzt den Anker per `history.replaceState` (kein neuer Verlaufseintrag, kein Sprung). Die
  * Client-Insel bekommt nur Texte und Inhalte als
  * Props (K-12). Darstellung: die Themen als große Wörter auf einer Linie, Strich und Stern gleiten zum gewählten (`reiter-…` in
- * werkstatt.css, wie bei den Gebetszeiten); die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Das neue
+ * register.css, wie bei den Gebetszeiten); die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Das neue
  * Feld kommt nach einem Wechsel aus der Richtung seines Reiters (B-04).
  */
 export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[]; standard: string; beschriftung: string }) {

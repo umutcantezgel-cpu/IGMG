@@ -1,0 +1,72 @@
+/* Gemeinsames mehrerer Bereiche: Bewegungen, Maße und Formen, die in mehr als einer Datei vorkommen */
+
+:root {
+  --achtstern: polygon(
+    50% 0,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+  --blatt: color-mix(in oklab, var(--color-gold) 24%, var(--color-papier));
+}
+/*
+ * Kalender aus dem Vorrat (`lib/kalender/stand-skript.ts`): Ist inzwischen ein anderer Tag, verschwindet alles, was nur am Tag des
+ * Speicherns stimmte, und der Kopf nennt den Stand.
+ */
+[data-nur-alt] {
+  display: none;
+  [data-alt] & {
+    display: block;
+  }
+}
+[data-alt] {
+  & [data-nur-heute] {
+    display: none;
+  }
+  & [data-heute] {
+    background: none;
+    color: inherit;
+  }
+}
+@keyframes haus-linie {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes haus-tuer {
+  from {
+    transform: scaleX(1);
+  }
+}
+@keyframes haus-schein {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+/* Gestaltung „haus“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/* Öffnung einer Tür (0 zu, 1 offen): Öffnungszeiten hier, Haustür in `bereich.css` */
+@property --auf {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes stein-setzt {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}

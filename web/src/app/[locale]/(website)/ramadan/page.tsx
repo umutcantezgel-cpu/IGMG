@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kandil.css';
 import { ArrowRight, ChevronDown, Info, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';

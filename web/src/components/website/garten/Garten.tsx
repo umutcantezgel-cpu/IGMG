@@ -1,3 +1,4 @@
+import '@/app/gestaltung/garten.css';
 import type { ReactNode } from 'react';
 import NextLink from 'next/link';
 import { klassen } from '@/lib/klassen';
@@ -30,7 +31,7 @@ function GartenVorrat() {
   );
 }
 
-/** Wasserlauf: ab lg längs oder quer, auf dem Telefon immer quer. Beim Rollen fließt er (`garten-fliesst`, werkstatt.css). */
+/** Wasserlauf: ab lg längs oder quer, auf dem Telefon immer quer. Beim Rollen fließt er (`garten-fliesst`, garten.css). */
 function Wasser({ laengs, className }: { laengs?: boolean; className?: string }) {
   return (
     <div aria-hidden className={klassen('relative h-14 overflow-clip bg-minze', laengs && 'lg:h-auto lg:w-14', className)}>

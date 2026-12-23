@@ -1,3 +1,4 @@
+import '@/app/gestaltung/offline.css';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';

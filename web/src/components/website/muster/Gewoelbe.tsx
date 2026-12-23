@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstatt.css';
 import type { CSSProperties } from 'react';
 import { stern } from '@/lib/ornament/geometrie';
 import { drehungen, KRAENZE, nische } from '@/lib/ornament/muqarnas';

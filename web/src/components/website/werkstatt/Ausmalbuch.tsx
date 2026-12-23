@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/werkstatt.css';
 import { Check, Printer } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';

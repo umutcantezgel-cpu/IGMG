@@ -1,3 +1,4 @@
+import '@/app/gestaltung/start.css';
 import { kachel, stern, type OrnamentArt } from '@/lib/ornament/geometrie';
 
 /** Umriss des Fensters (400 × 520): osmanischer Spitzbogen wie `bogenform`, `e` = Abstand vom Rand */

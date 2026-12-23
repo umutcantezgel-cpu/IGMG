@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/raum.css';
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { klassen } from '@/lib/klassen';
 import { GLASUR_SPEICHER, STATIONEN } from './stationen';

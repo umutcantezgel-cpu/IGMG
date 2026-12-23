@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werte.css';
 import type { CSSProperties } from 'react';
 import { Text } from '@/components/website/Text';
 import type { Sprache } from '@/lib/i18n/inhalt';

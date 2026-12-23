@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/hinstellen.css';
 import { type MouseEvent, type PointerEvent, useRef, useState } from 'react';
 import { HinstellenSzene, stuecke } from './HinstellenSzene';
 import { DINGE, type Ding, type HinstellenDaten, PLAETZE, SAETZE, type Stand, TISCH, type Zielsprache } from './hinstellenTypen';

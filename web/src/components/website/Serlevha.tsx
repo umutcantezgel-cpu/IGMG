@@ -1,3 +1,4 @@
+import '@/app/gestaltung/serlevha.css';
 import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { klassen } from '@/lib/klassen';

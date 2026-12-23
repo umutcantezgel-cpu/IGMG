@@ -1,3 +1,4 @@
+import '@/app/gestaltung/jahr.css';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import { hijriDatum } from '@/lib/gebetszeiten/hijri';

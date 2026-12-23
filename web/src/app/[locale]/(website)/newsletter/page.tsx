@@ -1,3 +1,4 @@
+import '@/app/gestaltung/post.css';
 import { Check, LockKeyhole } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

@@ -239,8 +239,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
    blenden auch beim Schließen aus (`display … allow-discrete`).
 10. **CSS je Bereich:** `lernapp.css` und `aufgabe.css` lädt das Layout der Lern-App, `bereich.css` und `unterricht.css` das der
     Konto-Seiten, `verwaltung.css`, `listen.css` und `druckwerkstatt.css` das der Verwaltung, `anzeige.css` und
-    `vorfuehrung.css` die Bausteine selbst. `globals.css` holt nur, was öffentliche Seiten brauchen. Klassennamen bleiben im ganzen
-    Projekt eindeutig, weil Seiten beim Wechsel ihr CSS behalten. In diesen Dateien keine Tailwind-Funktionen (`--alpha()`).
+    `vorfuehrung.css` die Bausteine selbst. `globals.css` holt nur den Rahmen, der auf jeder Seite steht (Nr. 34). Klassennamen
+    bleiben im ganzen Projekt eindeutig, weil Seiten beim Wechsel ihr CSS behalten. In diesen Dateien keine Tailwind-Funktionen
+    (`--alpha()`).
 11. **Zurück im Browser** ist kein harter Schnitt: `beobachteZurueck` (`SeitenUebergang.tsx`) hört auf die Navigation API und lässt den
     neuen Inhalt 1,5rem aus der Gegenrichtung kommen. Die gemerkte Rollstelle bleibt; zeigt der Browser selbst eine Geste
     (`hasUAVisualTransition`) oder ist Bewegung reduziert, geschieht nichts.
@@ -300,6 +301,12 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     hängt `::details-content` nie an einem `:has()` weiter oben. Wächter: `tests/unit/gestaltung-tempo.test.ts`.
 33. **Sprungmarken im Verlauf:** `<a href="#…">` legt einen Eintrag an, den Next nicht kennt; nach „andere Seite → Zurück“ blieb die
     alte Seite stehen. `merkeSprungmarken` (`src/lib/gestaltung/sprungmarken.ts`) läuft in beiden Rahmen.
+34. **Jede Seite lädt nur ihr eigenes Aussehen:** Bis Welle 20 hing das CSS aller Seiten in `globals.css`, 134 kB (gzip), bevor
+    überhaupt etwas erschien. Jetzt trägt `globals.css` Tokens, Tailwind und den Rahmen (`grund`, `tor`, `haus`, `bedienung`,
+    `kopfzeile`, `gabe`, `dinge`, `suche`, `sprachwechsel`, `nacht`: rund 70 kB); alles Übrige hängt mit
+    `import '@/app/gestaltung/<name>.css'` an den Bausteinen, die seine Klassen benutzen. Wer eine Klasse benutzt, lädt ihre Datei
+    selbst, auch wenn der Nachbar sie schon mitbringt. Was mehrere Dateien teilen (Bewegungen, `@property`, `--achtstern`), steht in
+    `grund.css`. Wächter: `tests/unit/gestaltung-laden.test.ts`.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

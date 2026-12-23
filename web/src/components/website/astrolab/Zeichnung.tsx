@@ -1,3 +1,4 @@
+import '@/app/gestaltung/astrolab.css';
 import {
   AEQUATOR,
   EKLIPTIK,

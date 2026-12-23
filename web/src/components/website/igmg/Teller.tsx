@@ -1,3 +1,4 @@
+import '@/app/gestaltung/igmg.css';
 import type { CSSProperties } from 'react';
 import { stern } from '@/lib/ornament/stern';
 

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstatt.css';
 import { getTranslations } from 'next-intl/server';
 import { WAENDE_ALLE, wandZeichnung } from '@/lib/ornament/wand';
 

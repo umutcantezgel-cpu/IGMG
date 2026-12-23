@@ -1,3 +1,5 @@
+import '@/app/gestaltung/beitrag.css';
+import '@/app/gestaltung/register.css';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { MedienBild, SIZES_AUFMACHER } from '@/components/website/MedienBild';

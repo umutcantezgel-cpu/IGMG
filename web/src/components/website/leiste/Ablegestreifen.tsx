@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/ablegen.css';
 import { type ReactNode, useSyncExternalStore } from 'react';
 import { abonniere, alsApp, geraet, type Geraet, istAbgelegt, kannAblegen, legeAb } from '@/lib/pwa/ablegen';
 

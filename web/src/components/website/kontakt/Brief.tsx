@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kontakt.css';
 import type { ReactNode } from 'react';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Gitter } from '@/components/website/ornament/Gitter';

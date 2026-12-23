@@ -5,7 +5,9 @@
  * `--ab` und `--dauer` je Element, `--stunde` ist die Höhe einer Stunde, `--kopf` der Bogen über der ersten.
  */
 .woche-grund {
-  --wolle: repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--tag-tinte) / 12%) 3px 4px), var(--color-koralle);
+  --wolle:
+    repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in oklab, var(--tag-tinte) 12%, transparent) 3px 4px),
+    var(--color-koralle);
   background: var(--wolle);
 }
 .woche-stunden,
@@ -23,7 +25,7 @@
   grid-template-columns: 4rem minmax(0, 1fr);
   align-items: start;
   column-gap: 0.5rem;
-  border-top: 2px solid --alpha(var(--color-gold) / 70%);
+  border-top: 2px solid color-mix(in oklab, var(--color-gold) 70%, transparent);
 }
 .woche-datum {
   display: flex;
@@ -69,7 +71,7 @@
   position: relative;
   block-size: 0.5rem;
   margin-block-start: 0.5rem;
-  background: linear-gradient(--alpha(var(--color-weiss) / 45%) 0 0) 0 50% / 100% 2px no-repeat;
+  background: linear-gradient(color-mix(in oklab, var(--color-weiss) 45%, transparent) 0 0) 0 50% / 100% 2px no-repeat;
   & > span {
     position: absolute;
     inset-block: 0;
@@ -78,7 +80,7 @@
 }
 .woche-skala {
   padding: 0.5rem 0.875rem 0 5.375rem;
-  border-top: 2px solid --alpha(var(--color-gold) / 70%);
+  border-top: 2px solid color-mix(in oklab, var(--color-gold) 70%, transparent);
   & > div {
     position: relative;
     block-size: 1.5rem;
@@ -95,11 +97,9 @@
   color: var(--color-tinte);
   font-size: var(--text-20);
 }
-
 .woche-lang {
   display: none;
 }
-
 /* Tablet: Uhrzeit, Titel und Strich in einer Zeile – die Striche stehen untereinander wie ein Fahrplan */
 @media (48rem <= width < 80rem) {
   .woche-feld {
@@ -153,7 +153,6 @@
     }
   }
 }
-
 @media (width >= 80rem) {
   .woche-feld {
     --datum: 4.75rem;
@@ -189,7 +188,6 @@
     inset-inline: 0.625rem 0;
     white-space: nowrap;
   }
-
   /* Der Himmel läuft hinter allen Nischen durch; die Lichter gehen weich ineinander über, die Goldlinie nennt den Beginn */
   .woche-himmel {
     grid-column: 2;
@@ -202,8 +200,9 @@
       position: absolute;
       inset: 0;
       background:
-        repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--tag-tinte) / 9%) 3px 4px),
-        repeating-linear-gradient(to bottom, --alpha(var(--color-gold) / 45%) 0 1px, transparent 1px var(--stunde)) 0 var(--kopf);
+        repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in oklab, var(--tag-tinte) 9%, transparent) 3px 4px),
+        repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-gold) 45%, transparent) 0 1px, transparent 1px var(--stunde)) 0
+          var(--kopf);
     }
   }
   .woche-licht {
@@ -232,7 +231,6 @@
     inset-block-start: calc(var(--kopf) + var(--stunde) * var(--ab) - 1px);
     border-block-start: 2px solid var(--color-gold);
   }
-
   .woche-tage {
     position: relative;
     grid-area: 1 / 2;
@@ -342,7 +340,11 @@
     gap: 0.0625rem;
     overflow: clip;
     padding: 0.4375rem 0.5625rem;
-    background-image: repeating-linear-gradient(to bottom, transparent 0 3px, --alpha(var(--tag-tinte) / 14%) 3px 4px);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 3px,
+      color-mix(in oklab, var(--tag-tinte) 14%, transparent) 3px 4px
+    );
     border: 2px solid var(--color-lampe);
   }
   .woche-block[data-kurz] {
@@ -380,7 +382,6 @@
     z-index: 2;
   }
 }
-
 @media (width >= 88rem) {
   .woche-feld {
     margin-inline: 1.5rem;
@@ -392,7 +393,6 @@
     display: none;
   }
 }
-
 /*
  * Raum des Wochenteppichs (Startseite, Abschnitt „Veranstaltungen“): derselbe Boden wie im Moschee-Abschnitt davor. Steht der
  * wirklich davor, rückt der Titel unter dessen Text, denn links fällt das Licht des Fensters herein (`start.css`).
@@ -425,221 +425,5 @@
     & .woche-raum-kopf {
       margin-inline-start: calc((100% + 4rem) / 12 * 5);
     }
-  }
-}
-
-/*
- * Gegenstände der sechs Kacheln „Was Sie hier finden“ (`start/Kachelbilder.tsx`). `--sockel` ist die Höhe dessen, was auf der
- * Unterkante steht; der Text rückt um sie nach oben.
- */
-.plattenfaecher > .kachel-sockel {
-  padding-block-end: calc(var(--sockel) + 1.25rem);
-}
-.kachel-pfeiler,
-.kachel-saf,
-.kachel-tag {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: -1;
-  inline-size: 100%;
-  block-size: var(--sockel);
-}
-.kachel-pfeiler {
-  transform-origin: 50% 100%;
-}
-.kachel-wort {
-  font-size: clamp(6rem, 12.5vw, 14rem);
-  margin-block-start: -0.1em;
-}
-.kachel-saf-schein {
-  fill: var(--color-gold);
-  opacity: 0.45;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Nächstes Gebet: Von den sechs Zeiten steht die da, die nach dem laufenden Licht kommt; ohne Skript keine */
-.kachel-zeiten > p {
-  display: none;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-html[data-licht='imsak'] .kachel-zeiten > [data-nach='imsak'],
-html[data-licht='gunes'] .kachel-zeiten > [data-nach='gunes'],
-html[data-licht='ogle'] .kachel-zeiten > [data-nach='ogle'],
-html[data-licht='ikindi'] .kachel-zeiten > [data-nach='ikindi'],
-html[data-licht='aksam'] .kachel-zeiten > [data-nach='aksam'],
-html[data-licht='yatsi'] .kachel-zeiten > [data-nach='yatsi'] {
-  display: flex;
-}
-/* Tagesstreifen von 0 bis 24 Uhr: Das laufende Licht steht höher und trägt den Stern */
-.kachel-tag {
-  display: flex;
-  align-items: flex-end;
-  & > span {
-    position: relative;
-    flex-basis: 0;
-    block-size: 62%;
-  }
-  & > span > .buehne-himmel {
-    position: absolute;
-    inset: 0;
-  }
-}
-.kachel-tagstern {
-  display: none;
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 0;
-  inline-size: 2rem;
-  aspect-ratio: 1;
-  translate: -50% -55%;
-  background: var(--color-koralle);
-}
-html[data-licht='imsak'] .kachel-tag > [data-licht='imsak'],
-html[data-licht='gunes'] .kachel-tag > [data-licht='gunes'],
-html[data-licht='ogle'] .kachel-tag > [data-licht='ogle'],
-html[data-licht='ikindi'] .kachel-tag > [data-licht='ikindi'],
-html[data-licht='aksam'] .kachel-tag > [data-licht='aksam'],
-html[data-licht='yatsi'] .kachel-tag > [data-licht='yatsi'] {
-  block-size: 100%;
-  z-index: 1;
-  border: 3px solid var(--color-gold);
-  border-block-end: 0;
-  & > .kachel-tagstern {
-    display: block;
-  }
-}
-
-/* Kalenderblatt, leicht schräg am Nagel */
-.kachel-termin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.25rem;
-  min-inline-size: 0;
-}
-.kachel-blatt {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 0.5rem;
-  inline-size: 9rem;
-  background: var(--color-lampe);
-  color: var(--color-tinte);
-  text-align: center;
-  rotate: -4deg;
-  box-shadow: var(--shadow-s2);
-}
-
-/* Lernkarten: drei Karten im Fächer */
-.kachel-karten {
-  display: flex;
-  & > span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 5.5rem;
-    block-size: 7.25rem;
-    border: 3px solid var(--color-lampe);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-s2);
-    color: var(--color-lampe);
-    font-size: 4rem;
-    font-weight: 700;
-    line-height: 1;
-    rotate: -8deg;
-  }
-  & > span + span {
-    margin-inline-start: -0.5rem;
-    rotate: 1deg;
-    translate: 0 -0.375rem;
-  }
-  & > span:last-child {
-    rotate: 9deg;
-    translate: 0 0.25rem;
-    padding-block-end: 1.25rem;
-  }
-}
-
-/* Schreibzeile: Das Te ist zu knapp zwei Dritteln geschrieben */
-.kachel-schreibzeile {
-  block-size: 9rem;
-  inline-size: auto;
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  overflow: visible;
-}
-.kachel-zug {
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: var(--offen);
-}
-
-/* Antwort auf Zeiger und Tastatur: `--an` ist 1, solange die Kachel gemeint ist */
-@media (prefers-reduced-motion: no-preference) {
-  .plattenfaecher > li {
-    --an: 0;
-    &:focus-within {
-      --an: 1;
-    }
-    @media (hover: hover) {
-      &:hover {
-        --an: 1;
-      }
-    }
-  }
-  .kachel-pfeiler,
-  .kachel-saf-schein,
-  .kachel-blatt,
-  .kachel-karten > span,
-  .kachel-feder {
-    transition:
-      translate var(--dauer-geste) var(--ease-feder),
-      rotate var(--dauer-geste) var(--ease-feder),
-      scale var(--dauer-geste) var(--ease-feder);
-  }
-  .kachel-pfeiler {
-    scale: 1 calc(1 + 0.18 * var(--an));
-  }
-  .kachel-saf-schein {
-    scale: calc(1 + 0.35 * var(--an));
-  }
-  .kachel-blatt {
-    rotate: calc(-4deg * (1 - var(--an)));
-    translate: 0 calc(-0.25rem * var(--an));
-  }
-  .kachel-karten > span:first-child {
-    rotate: calc(-8deg - 6deg * var(--an));
-    translate: calc(-0.5rem * var(--an)) 0;
-  }
-  .kachel-karten > span:last-child {
-    rotate: calc(9deg + 6deg * var(--an));
-    translate: calc(0.5rem * var(--an)) 0.25rem;
-  }
-  /* Nur der Buchstabe wird geschrieben: Zug und Feder brauchen dieselbe längere Zeit */
-  .kachel-zug,
-  .kachel-feder {
-    transition:
-      stroke-dashoffset var(--dauer-auftritt) var(--ease-standard),
-      translate var(--dauer-auftritt) var(--ease-standard);
-  }
-  .kachel-zug {
-    stroke-dashoffset: calc(var(--offen) * (1 - var(--an)));
-  }
-  .kachel-feder {
-    translate: calc(var(--dx, 0px) * var(--an)) calc(var(--dy, 0px) * var(--an));
-  }
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .kachel-pfeiler {
-      animation: kachel-waechst linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
-    }
-  }
-}
-@keyframes kachel-waechst {
-  from {
-    transform: scaleY(0.12);
   }
 }

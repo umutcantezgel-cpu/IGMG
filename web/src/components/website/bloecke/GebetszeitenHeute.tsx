@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/bausteine.css';
 import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type Tageszeiten } from '@/lib/gebetszeiten/typen';
 import { useJetzt } from '@/lib/zeit/useJetzt';

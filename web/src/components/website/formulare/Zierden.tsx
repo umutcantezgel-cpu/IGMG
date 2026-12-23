@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { stern } from '@/lib/ornament/stern';
 
 /**

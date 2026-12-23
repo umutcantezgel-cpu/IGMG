@@ -1,3 +1,4 @@
+import '@/app/gestaltung/ranke.css';
 import type { CSSProperties } from 'react';
 import { klassen } from '@/lib/klassen';
 import { BLATT, HATAYI, kranz, ranke, type Bluetenart } from '@/lib/ornament/ranke';
@@ -34,7 +35,7 @@ function Bluete({ art, farben }: { art: Bluetenart; farben: readonly string[] })
 
 /**
  * Ranke als Fries (ADR 0055): die Pflanze neben der Geometrie. Stängel, Blätter und Blüten kommen aus `lib/ornament/ranke`,
- * jede Saat ergibt andere Blätter. Rein dekorativ, nie hinter Text. Wächst beim Rollen (`ranke` in gestaltung/lesen.css).
+ * jede Saat ergibt andere Blätter. Rein dekorativ, nie hinter Text. Wächst beim Rollen (`ranke` in gestaltung/ranke.css).
  */
 export function Ranke({
   saat,

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/fenster.css';
 import { ArrowRight, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';

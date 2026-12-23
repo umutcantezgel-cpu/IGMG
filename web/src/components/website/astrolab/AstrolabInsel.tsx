@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/astrolab.css';
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   hoeheBeiSchatten,

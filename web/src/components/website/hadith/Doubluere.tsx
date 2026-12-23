@@ -1,3 +1,4 @@
+import '@/app/gestaltung/einband.css';
 import type { ReactNode } from 'react';
 import { kachel, stern } from '@/lib/ornament/geometrie';
 import { mandel } from './BuchDeckel';

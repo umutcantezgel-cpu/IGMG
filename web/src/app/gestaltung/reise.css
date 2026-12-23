@@ -1,0 +1,587 @@
+/* Gestaltung „reise“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Arkade (Über uns): Grundform sind Stationen untereinander, jede mit ihrem Bogen auf einer eigenen Bodenlinie. Mit
+ * Rollsteuerung haftet die Bühne, und die Arkade zieht waagerecht vorbei – so schnell, wie man rollt. `--b` = Bogenhöhe.
+ */
+.arkade {
+  --hoch: 34rem;
+  --boden: 0px;
+  @media (width < 48rem) {
+    --hoch: 22rem;
+  }
+  @media (width >= 112rem) {
+    --hoch: 46rem;
+  }
+}
+.arkade-boden,
+.arkade-himmel,
+.arkade-fern,
+.arkade-hecke,
+.arkade-vorn,
+.reise-zuweg,
+.reise-schatten {
+  display: none;
+}
+.arkade-marke {
+  color: var(--text-color-gruen-800);
+  .arkade-joch[data-dunkel] & {
+    color: var(--color-gold);
+  }
+}
+.arkade {
+  --glut: var(--color-lampe);
+  --frueh: color-mix(in oklab, var(--color-lampe), var(--color-minze) 55%);
+  --dunst: var(--color-salbei);
+  --himmel-tag: var(--color-gruen-50);
+  --daecher: color-mix(in oklab, var(--color-gruen-700) 34%, transparent);
+  --laub: color-mix(in oklab, var(--color-gruen-700) 62%, var(--color-minze));
+  --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 62%);
+  html[data-nacht] & {
+    --daecher: color-mix(in oklab, var(--color-salbei) 38%, transparent);
+    --laub: color-mix(in oklab, var(--color-salbei), var(--color-gruen-950) 45%);
+  }
+}
+/* Nachts liegen die Wände im Mondlicht, und jedes Fenster mit Licht hat einen kleinen Hof */
+html[data-nacht] .arkade-platz {
+  .fill-weiss {
+    fill: color-mix(in oklab, var(--color-minze) 78%, var(--color-gruen-950));
+  }
+  .fill-minze {
+    fill: color-mix(in oklab, var(--color-minze) 52%, var(--color-gruen-950));
+  }
+  .stroke-minze {
+    stroke: color-mix(in oklab, var(--color-minze) 52%, var(--color-gruen-950));
+  }
+  .stroke-gruen-950 {
+    stroke: color-mix(in oklab, var(--color-salbei) 80%, var(--color-gruen-950));
+  }
+  .reise-bild .fill-lampe {
+    stroke: color-mix(in oklab, var(--color-lampe) 26%, transparent);
+    stroke-width: 16px;
+    paint-order: stroke;
+  }
+}
+/*
+ * Der Himmel über dem Weg steht still und ist nur so groß wie die Bühne: gemalte Flächen übereinander, beim Rollen blendet die
+ * nächste über die vorige. Runde Verläufe statt waagerechter: Auf großen Schirmen zeigten sich sonst senkrechte Streifen.
+ */
+.reise-himmel {
+  position: absolute;
+  inset: 0;
+  &[data-himmel='nacht'] {
+    background: linear-gradient(in oklab, var(--tag-gruen-950) 30%, color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 80%));
+  }
+  /* Der Tag kommt als großer Bogen von rechts unten, links hält sich die Nacht samt Sternen */
+  &[data-himmel='daemmerung'] {
+    --bogen: 80% 210% at 100% 100%;
+    --aus: 100%;
+    background: radial-gradient(
+      in oklab ellipse var(--bogen),
+      var(--himmel-tag) 46%,
+      var(--glut) 60%,
+      var(--frueh) calc(60% + (var(--aus) - 60%) * 0.25),
+      color-mix(in oklab, var(--frueh), var(--dunst) 16%) calc(60% + (var(--aus) - 60%) * 0.35),
+      color-mix(in oklab, var(--frueh), var(--dunst) 52%) calc(60% + (var(--aus) - 60%) * 0.48),
+      var(--dunst) calc(60% + (var(--aus) - 60%) * 0.64),
+      var(--color-gruen-800) calc(60% + (var(--aus) - 60%) * 0.8),
+      transparent var(--aus)
+    );
+  }
+  &[data-himmel='morgen'] {
+    background: radial-gradient(
+      in oklab ellipse 78% 130% at 0% 0%,
+      color-mix(in oklab, var(--glut), var(--frueh) 45%),
+      var(--glut) 34%,
+      var(--himmel-tag) 92%
+    );
+  }
+  &[data-himmel='tag'] {
+    background: linear-gradient(in oklab, color-mix(in oklab, var(--himmel-tag), var(--color-minze) 34%), var(--himmel-tag) 62%);
+  }
+  /* Große Schirme: Einfarbige Flächen kosten beim Rollen nichts, ein Verlauf über das ganze Fenster jedes fünfte Bild */
+  @media (width >= 112rem) {
+    html:not([data-nacht]) &[data-himmel='nacht'] {
+      background: var(--tag-gruen-950);
+    }
+    &[data-himmel='tag'] {
+      background: var(--himmel-tag);
+    }
+  }
+  /* Nachtfassung: Es bleibt Nacht, über den ganzen Weg */
+  html[data-nacht] &:not([data-himmel='nacht']) {
+    display: none;
+  }
+}
+.arkade-joch[data-dunkel] {
+  background: var(--tag-gruen-950);
+}
+/* Bild einer Station: steht mit der Unterkante auf dem Boden */
+.reise-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arkade-platz:has(> .reise-bild) {
+  width: min(100%, var(--b) * var(--hoch));
+}
+/* Der Rahmen des Tors ist breiter als seine Öffnung */
+.arkade-joch[data-art='ziel'] .arkade-platz {
+  margin-inline: calc(0.2 * var(--b) * var(--hoch));
+}
+.reise-torrahmen {
+  position: absolute;
+  bottom: 0;
+  left: -26.47%;
+  width: 152.94%;
+  max-width: none;
+  height: calc(1.18 * var(--b) * var(--hoch));
+}
+.reise-licht {
+  fill: var(--color-lampe);
+}
+.reise-hecke-vorn {
+  fill: color-mix(in oklab, var(--laub), var(--color-gruen-800) 45%);
+}
+.reise-hecke-schatten {
+  fill: color-mix(in oklab, var(--color-gruen-950) 22%, transparent);
+}
+.reise-blatt {
+  fill: var(--color-gruen-800);
+}
+.reise-blatt-vorn {
+  fill: var(--color-gruen-700);
+}
+.reise-zuweg-stein {
+  fill: color-mix(in oklab, var(--color-zypresse), var(--color-salbei) 35%);
+}
+.reise-zuweg-fuge {
+  stroke: var(--tag-gruen-950);
+  stroke-width: 2px;
+}
+.arkade-weg {
+  display: flex;
+  flex-direction: column;
+}
+.arkade-joch {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 4rem max(1rem, calc((100vw - 76rem) / 2)) 0;
+  border-bottom: 0.5rem solid var(--color-gruen-950);
+  @media (width < 48rem) {
+    flex-direction: column;
+  }
+  @media (width >= 112rem) {
+    padding-inline: calc((100vw - var(--container-inhalt)) / 2 + 2rem);
+  }
+}
+.arkade-text {
+  padding-bottom: 3rem;
+  @media (width < 48rem) {
+    align-self: stretch;
+    padding-bottom: 0;
+  }
+}
+.arkade-bogen {
+  height: calc(var(--b) * var(--hoch));
+  width: calc(var(--b) * var(--hoch) * 0.68);
+}
+.arkade-stern,
+.arkade-schein {
+  display: none;
+}
+.arkade-fluegel[data-seite='links'] {
+  left: 0;
+  transform-origin: left;
+  transform: scaleX(0.22);
+}
+.arkade-fluegel[data-seite='rechts'] {
+  right: 0;
+  transform-origin: right;
+  transform: scaleX(0.22);
+}
+@media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .arkade {
+      --hoch: 66svh;
+      --boden: 27svh;
+      --joch: max(46rem, 64vw, 66svh + 26rem);
+      height: calc(100svh + (var(--n) - 1) * var(--joch) * 0.82);
+      /* Ohne Angabe zählt der Rollabstand der Telefonleiste mit, und der Weg endet vor dem Ziel */
+      view-timeline: --arkade block 0px;
+      @media (width < 48rem) {
+        --hoch: min(44svh, 78vw);
+        --boden: 30svh;
+        --joch: 88vw;
+      }
+      /* Tablet hochkant: eine Station je Fenster, der Bogen lässt dem Titel daneben Platz */
+      @media (width >= 48rem) and (width < 64rem) {
+        --hoch: min(66svh, 76vw);
+        --joch: 94vw;
+      }
+      @media (width >= 112rem) {
+        --joch: 74vw;
+      }
+    }
+    .arkade-buehne {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    .arkade-boden {
+      position: absolute;
+      inset: auto 0 0;
+      display: block;
+      height: var(--boden);
+      /* Goldene Kante statt Rand: Der machte die ganze Fläche darunter teuer, obwohl das Pflaster sie deckt */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 0.375rem;
+        background: var(--color-gold);
+      }
+    }
+    .arkade-himmel {
+      position: absolute;
+      inset: 0 0 var(--boden);
+      display: block;
+      overflow: clip;
+    }
+    /*
+     * Kommt über den vorigen Himmel und geht aus, wenn ihn der nächste ganz deckt (`himmelsfolge` in Zeitleiste.tsx). Die Dauer steht
+     * nur für das Bauwerkzeug da: Ohne sie schreibt es 0s, und der Himmel springt.
+     */
+    .reise-himmel {
+      animation:
+        haus-himmel 1s linear both,
+        haus-himmel-aus 1s linear both;
+      animation-timeline: --arkade;
+      animation-range:
+        contain var(--ab) contain var(--voll),
+        contain var(--weg) contain calc(var(--weg) + 1px);
+    }
+    html[data-nacht] .reise-himmel {
+      animation: none;
+    }
+    /* Die letzte Station hat den hohen Titel: Bis er hereinkommt, sind die Sterne auf seiner Höhe ausgegangen */
+    html[data-nacht] .reise-sterne[data-tief] {
+      animation: haus-himmel 1s linear reverse both;
+      animation-timeline: --arkade;
+      animation-range: contain calc(100% - 210% / (var(--n) - 1)) contain calc(100% - 150% / (var(--n) - 1));
+    }
+    /*
+     * Telefon und Tablet hochkant: Dort füllt der Text einer Station die ganze Breite. Damit Hell und Dunkel zwischen zwei Texten
+     * liegen, zieht die Dämmerung mit den Stationen durch.
+     */
+    @media (width < 64rem) {
+      html[data-nacht] .reise-sterne {
+        animation: haus-himmel 1s linear reverse both;
+        animation-timeline: --arkade;
+        animation-range: contain calc(100% - 180% / (var(--n) - 1)) contain calc(100% - 110% / (var(--n) - 1));
+      }
+      .reise-himmel {
+        animation-range:
+          contain var(--schmal-ab) contain var(--schmal-voll),
+          contain var(--schmal-weg) contain calc(var(--schmal-weg) + 1px);
+      }
+      .reise-himmel[data-himmel='daemmerung'] {
+        --bogen: calc(1.66 * var(--joch)) 210% at calc(2 * var(--joch)) 100%;
+        --aus: 92%;
+        inset-inline-end: auto;
+        inline-size: calc(2 * var(--joch) + 100vw);
+        animation-name: haus-daemmert, haus-himmel-aus;
+      }
+    }
+    /*
+     * Pflaster in drei Reihen, nach vorn höher und schneller. Jede Reihe ist nur einen Schirm und ein Muster lang (`--fliese`) und
+     * springt nach jedem Muster unbemerkt zurück: So bleibt die Fläche klein, egal wie viele Stationen der Weg hat.
+     */
+    .reise-pflaster {
+      --fliese: calc(var(--joch) / 7);
+      --fuge: color-mix(in oklab, var(--color-salbei) 80%, transparent);
+      position: absolute;
+      left: 0;
+      top: 0.375rem;
+      width: calc(100% + var(--fliese));
+      height: 17%;
+      background:
+        linear-gradient(to bottom right, transparent calc(50% - 1px), var(--fuge) 50%, transparent calc(50% + 1px)) 0 0 / var(--fliese) 100%,
+        linear-gradient(to bottom left, transparent calc(50% - 1px), var(--fuge) 50%, transparent calc(50% + 1px)) 0 0 / var(--fliese) 100%,
+        var(--stein);
+      animation: haus-ebene linear both;
+      animation-iteration-count: calc((var(--n) - 1) * 7);
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+      &[data-reihe='2'] {
+        --fliese: calc(var(--joch) / 4);
+        --fuge: color-mix(in oklab, var(--color-salbei) 60%, transparent);
+        --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 42%);
+        top: 17%;
+        height: 30%;
+        animation-iteration-count: calc((var(--n) - 1) * 5);
+      }
+      &[data-reihe='3'] {
+        --fliese: calc(var(--joch) / 2.4);
+        --fuge: color-mix(in oklab, var(--color-salbei) 42%, transparent);
+        --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 22%);
+        top: 47%;
+        height: 53%;
+        animation-iteration-count: calc((var(--n) - 1) * 4);
+      }
+    }
+    /* Hecke hinter den Häusern, Buchs am vorderen Wegrand: die mittlere und die nächste Ebene */
+    .arkade-hecke,
+    .arkade-vorn {
+      --muster: 860px;
+      --mal: 1;
+      position: absolute;
+      left: 0;
+      bottom: var(--boden);
+      display: block;
+      width: calc(100vw / var(--mal) + var(--muster));
+      height: 150px;
+      --fliese: calc(var(--muster) * var(--mal));
+      scale: var(--mal);
+      transform-origin: 0 100%;
+      fill: var(--laub);
+      pointer-events: none;
+      animation: haus-ebene linear both;
+      animation-iteration-count: calc((var(--n) - 1) * var(--je, 0.7));
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+      @media (width < 64rem) {
+        --mal: 0.72;
+        --je: 0.4;
+      }
+      @media (width >= 112rem) {
+        --mal: 1.5;
+      }
+    }
+    .arkade-vorn {
+      --muster: 1240px;
+      --je: 1.25;
+      bottom: 0;
+      height: 110px;
+      @media (width < 64rem) {
+        --je: 0.6;
+      }
+      /* Dort liegt die Leiste des Telefons */
+      @media (width < 48rem) {
+        display: none;
+      }
+    }
+    /* Weg von der Tür nach vorn und der Schatten des Hauses: gehören zum Haus und ziehen mit ihm */
+    .reise-zuweg {
+      position: absolute;
+      top: 100%;
+      display: block;
+      height: var(--boden);
+    }
+    .reise-schatten {
+      position: absolute;
+      top: 100%;
+      display: block;
+      height: calc(var(--boden) * 0.3);
+      background: color-mix(in oklab, var(--nachtgruen-tief) 72%, transparent);
+      transform: skewX(52deg);
+      transform-origin: top;
+    }
+    /* Dächer in der Ferne: ziehen langsamer vorbei als die Stationen */
+    .arkade-fern {
+      position: absolute;
+      bottom: var(--boden);
+      left: 0;
+      display: block;
+      width: 190vw;
+      height: 190px;
+      transform-origin: 0 100%;
+      fill: var(--daecher);
+      animation: haus-fern linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    /* Großbild: Häuser, Bäume, Dächer und Titel wachsen mit dem Fenster */
+    @media (width >= 112rem) {
+      .arkade-fern {
+        width: 136vw;
+        scale: 1.4;
+      }
+      .arkade-joch:not([data-art='ziel']) {
+        --hoch: min(84svh, 47vw);
+        .arkade-text {
+          flex-basis: 20vw;
+          padding-bottom: 16rem;
+          h3 {
+            font-size: min(var(--text-48), 1.9vw);
+          }
+          p:not(.arkade-marke) {
+            font-size: var(--text-24);
+          }
+        }
+      }
+    }
+    .arkade-joch[data-dunkel] {
+      background: none;
+    }
+    .arkade-weg {
+      position: relative;
+      flex-direction: row;
+      width: max-content;
+      animation: haus-arkade linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    .arkade-joch {
+      flex: none;
+      width: var(--joch);
+      height: 100svh;
+      justify-content: flex-start;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      padding: 0 0 calc(var(--boden) - 0.375rem) max(1rem, 4vw);
+      border: 0;
+      @media (width < 64rem) {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+      }
+    }
+    .arkade-joch[data-art='ziel'] {
+      width: 100vw;
+      justify-content: center;
+      @media (width < 48rem) {
+        --hoch: 38svh;
+        align-items: center;
+        justify-content: flex-end;
+        padding-inline: 1rem;
+      }
+      @media (width >= 48rem) and (width < 64rem) {
+        --hoch: min(46svh, 76vw);
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding-inline: 4vw;
+      }
+    }
+    .arkade-text {
+      flex: 0 1 21rem;
+      max-width: 40%;
+      /* über den Dächern in der Ferne */
+      padding-bottom: 11rem;
+      @media (width < 64rem) {
+        flex: none;
+        max-width: 92%;
+        padding-bottom: 0.5rem;
+      }
+    }
+    /* Das Jahr liegt im Boden, darunter die Leiste des Telefons */
+    .arkade-marke {
+      position: absolute;
+      top: calc(100svh - var(--boden) + 3.5rem);
+      /* vor dem Weg und dem Schatten des Hauses */
+      z-index: 1;
+      color: var(--color-gold);
+    }
+    .arkade-joch[data-art='ziel'] .arkade-text {
+      --text-breite: max(44rem, var(--text-display-1) * 7.8);
+      max-width: var(--text-breite);
+      flex: 0 1 var(--text-breite);
+      @media (width < 48rem) {
+        flex: none;
+        align-self: flex-start;
+      }
+      @media (width >= 48rem) and (width < 64rem) {
+        flex: none;
+        align-self: flex-start;
+        padding-bottom: 0;
+      }
+    }
+    /* Der Keller liegt unter der Bodenlinie */
+    .arkade-joch[data-art='keller'] .reise-bild {
+      margin-bottom: -37.5%;
+    }
+    .arkade-joch[data-art='keller'] .arkade-platz {
+      @media (width < 64rem) {
+        width: min(72%, var(--b) * var(--hoch));
+        margin-left: auto;
+      }
+    }
+    /* Der Rahmen des Tors steht über den Bogen hinaus: Platz für die Schrift darüber */
+    .arkade-joch[data-art='ziel'] .arkade-platz {
+      @media (width < 64rem) {
+        padding-top: calc(0.2 * var(--b) * var(--hoch));
+      }
+    }
+    .arkade-stern {
+      position: absolute;
+      left: max(1rem, 4vw);
+      bottom: var(--boden);
+      display: flex;
+      translate: 0 50%;
+      .arkade-joch[data-art='ziel'] & {
+        @media (width < 48rem) {
+          display: none;
+        }
+      }
+    }
+    .arkade-schein {
+      position: absolute;
+      top: calc(100% - 1px);
+      left: -40%;
+      display: block;
+      width: 180%;
+      height: var(--boden);
+      clip-path: polygon(22.2% 0, 77.8% 0, 100% 100%, 0 100%);
+      transform-origin: top;
+      animation: haus-schein linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 88% contain 100%;
+    }
+    .arkade-fluegel {
+      animation: haus-tuer linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 82% contain 100%;
+    }
+  }
+}
+@keyframes haus-fern {
+  to {
+    translate: -60vw 0;
+  }
+}
+/* Ein Muster weiter: Die Ebene läuft so oft, wie sie Muster überholt */
+@keyframes haus-ebene {
+  to {
+    translate: calc(-1 * var(--fliese)) 0;
+  }
+}
+@keyframes haus-arkade {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc((1 - var(--n)) * var(--joch)) 0;
+  }
+}
+@keyframes haus-himmel {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes haus-himmel-aus {
+  to {
+    visibility: hidden;
+  }
+}
+/* 1,2 Stationen vor der Dämmerung bis zur Station dahinter */
+@keyframes haus-daemmert {
+  from {
+    translate: calc(1.2 * var(--joch)) 0;
+  }
+  to {
+    translate: calc(-1 * var(--joch)) 0;
+  }
+}

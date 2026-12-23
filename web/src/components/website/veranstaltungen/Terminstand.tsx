@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/zelt.css';
 import { klassen } from '@/lib/klassen';
 import { type Stand, standVon, type Zeitraum } from '@/lib/termine/stand';
 import { useJetzt } from '@/lib/zeit/useJetzt';

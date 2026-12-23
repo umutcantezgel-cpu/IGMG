@@ -1,3 +1,4 @@
+import '@/app/gestaltung/jahresblick.css';
 import type { CSSProperties, ReactNode } from 'react';
 import type { WandTag } from '@/lib/kalender/jahreswand';
 import { STERN, WandStern } from './Jahreswand';

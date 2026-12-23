@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kontakt.css';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Fliese } from '@/components/website/ornament/Fliese';

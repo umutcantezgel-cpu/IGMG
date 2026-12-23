@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tageslauf.css';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Gitter } from '@/components/website/ornament/Gitter';

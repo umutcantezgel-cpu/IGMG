@@ -73,8 +73,8 @@ durchgehend weiterentwickeln. Regeln: `web/docs/adr/0055-gestaltung-licht-und-fl
   Türkis nur in kleinen Zeichen, nie als Bühne, Kopf oder Karte. KT-Violett und KGT-Magenta nur bei ihrer Gruppe.
 - Schmuck kommt aus `web/src/components/website/ornament/` (`Dinge.tsx` = Zeichnungen, `Fliese`, `Gitter`, `Himmel`). Keine
   Menschen, Tiere, Kuppeln, Halbmonde, Minarette, keine Koranverse oder Gottesnamen als Schmuck, keine neuen Tulpen.
-- CSS je Bereich in `web/src/app/gestaltung/*.css`; Lern-App, Konto, Verwaltung und Anzeige laden ihre Dateien selbst (ADR 0055
-  „Flüssig“ Nr. 10), der Rest liegt in einem Bündel. Klassennamen müssen überall eindeutig sein
+- CSS je Bereich in `web/src/app/gestaltung/*.css`; `globals.css` trägt nur den Rahmen, jeder Baustein lädt die Dateien seiner
+  Klassen selbst (ADR 0055 „Flüssig“ Nr. 10 und 34, `tests/unit/gestaltung-laden.test.ts`). Klassennamen müssen überall eindeutig sein
   (`tests/unit/gestaltung-klassen.test.ts`), Keyframes stehen im Register von `tests/unit/bewegung-regeln.test.ts`.
 - Bewegung bevorzugt ohne Browser-Programm (`view-timeline`, `popover`, `details`); 180 kB JavaScript je öffentliche Seite.
   Inseln, die nur Fehlerseiten nutzen, gehören ins Layout, sonst liefert Turbopack gemeinsame Teile doppelt aus.

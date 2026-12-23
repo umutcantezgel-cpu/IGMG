@@ -1,3 +1,4 @@
+import '@/app/gestaltung/jahr.css';
 import { ArrowRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { datumVon, LOCALE } from '@/components/website/kalender/MonatsKalender';

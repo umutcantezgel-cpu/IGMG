@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/ramadan.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';

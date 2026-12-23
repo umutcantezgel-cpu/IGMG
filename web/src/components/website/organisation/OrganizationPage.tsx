@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstueck.css';
 import { ArrowRight, Mail } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { z } from 'zod';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/spende.css';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
@@ -51,7 +52,7 @@ function Zeile({ Pfeil, text }: { Pfeil: typeof ArrowDown; text: string }) {
  * Drei Münzschlitze im Stein (Welle 17): die Wege, auf denen man geben kann, gleich unter der Überschrift. „Für unsere Moschee“
  * führt zur Bankverbindung oder, solange keine hinterlegt ist, zum Brief an die Gemeinde; die beiden anderen Wege stehen weiter
  * unten auf der Seite. Unter dem Zeiger und beim Fokus steht eine Münze im Schlitz, beim Drücken fällt sie hinein, und die
- * nächste rückt nach. Alles CSS (`gabe.css`), der Sprung wartet nicht darauf.
+ * nächste rückt nach. Alles CSS (`spende.css`), der Sprung wartet nicht darauf.
  */
 export async function Schlitze({ mitBank, mitZakat }: { mitBank: boolean; mitZakat: boolean }) {
   const t = await getTranslations('spenden.wege');

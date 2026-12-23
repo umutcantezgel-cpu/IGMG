@@ -1,3 +1,4 @@
+import '@/app/gestaltung/klappe.css';
 import { ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';

@@ -1,0 +1,45 @@
+/* Gestaltung „rechtstext“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/* Rechtstexte und Quellen: jeder Abschnitt trägt am Rand die Ziffer, unter der ihn das Verzeichnis führt (für Hilfstechnik stumm) */
+.rechts-abschnitte {
+  counter-reset: abschnitt;
+}
+.rechts-abschnitt {
+  counter-increment: abschnitt;
+}
+.rechts-abschnitt::before {
+  content: counter(abschnitt) / '';
+  margin-block-end: -1rem;
+  color: var(--text-color-koralle);
+  font: 700 var(--text-display-1) / 0.9 var(--font-display);
+}
+.rechts-inhalt {
+  counter-reset: inhalt;
+}
+.rechts-inhalt > li {
+  counter-increment: inhalt;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rechts-inhalt > li::before {
+  content: counter(inhalt) / '';
+  min-inline-size: 1.25rem;
+  color: var(--text-color-koralle);
+  font: 700 var(--text-18) / 1 var(--font-display);
+}
+@media (width >= 64rem) {
+  .rechts-abschnitt {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .rechts-abschnitt::before {
+    grid-row: 1;
+    margin-block-end: 0;
+  }
+  .rechts-abschnitt > *,
+  .rechts-abschnitt > .wischreihe > * {
+    grid-column: 2;
+  }
+}

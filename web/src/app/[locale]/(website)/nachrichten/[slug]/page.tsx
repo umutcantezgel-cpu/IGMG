@@ -1,3 +1,5 @@
+import '@/app/gestaltung/beitrag.css';
+import '@/app/gestaltung/wissen.css';
 import type { JSONContent } from '@tiptap/core';
 import { ArrowLeft, ArrowRight, Languages } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -72,7 +74,7 @@ function inhaltFuer(inhalt: NachrichtDaten['inhalt'], sprache: Locale): { doc: J
 
 /**
  * Beitrag (ADR 0055): die Fliese aus der Liste randlos, der Titel auf dem Papierfeld darüber, der erste Satz groß, dann eine
- * einzige ruhige Lesespalte; oben webt sich das Heftband mit dem Lesen (`siraze`, werkstatt.css); Absender, Teilen und Schlagwörter haften ab lg daneben.
+ * einzige ruhige Lesespalte; oben webt sich das Heftband mit dem Lesen (`siraze`, beitrag.css); Absender, Teilen und Schlagwörter haften ab lg daneben.
  * Ohne umschließendes `<Suspense>` (Begründung in `quran/[sure]`): Sonst käme die ganze Seite als `<div hidden>` und bliebe ohne JavaScript leer; neue Einträge rendert die erste Anfrage (`ensureStatic`).
  */
 export default async function NachrichtSeite({ params }: PageProps<'/[locale]/nachrichten/[slug]'>) {

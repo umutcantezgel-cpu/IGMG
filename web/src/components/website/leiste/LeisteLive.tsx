@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/torweg.css';
 import { ArrowRight, ChevronDown, Info, MapPin } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import Link from 'next/link';

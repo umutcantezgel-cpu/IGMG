@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/zeitzeile.css';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';

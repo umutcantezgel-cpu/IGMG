@@ -1,3 +1,4 @@
+import '@/app/gestaltung/umra.css';
 import { ArrowDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
@@ -28,7 +29,7 @@ const strecke = (...orte: Ort[]) =>
  * Die Reise von Wetzlar nach Mekka (ADR 0055): eine Seekarte im Stil der Portolane von Piri Reis (1513) mit Windrosen und
  * Kurslinien; beim Rollen zieht die Karte unter einem festen Punkt hindurch, Station für Station. Nur Wege, Orte und Zahlen –
  * heilige Stätten sind nicht dargestellt. Kilometer sind gerechnete Luftlinien, Flughäfen stammen aus den kommenden Abflügen
- * der Seite. Ohne Rollsteuerung oder mit reduzierter Bewegung: die ganze Karte, darunter die Stationen (`haus.css`).
+ * der Seite. Ohne Rollsteuerung oder mit reduzierter Bewegung: die ganze Karte, darunter die Stationen (`umra.css`).
  */
 export async function Reise({
   abfluege,

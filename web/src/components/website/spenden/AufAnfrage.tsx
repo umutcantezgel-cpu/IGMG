@@ -1,3 +1,4 @@
+import '@/app/gestaltung/spende.css';
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';

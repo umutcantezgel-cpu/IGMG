@@ -622,12 +622,12 @@
     min-block-size: 3rem;
     gap: 0.75rem;
     padding-inline: 1rem;
-    color: var(--text-color-tinte);
+    color: var(--color-tinte);
     font-size: var(--text-18);
     white-space: nowrap;
     &:hover {
       background: var(--background-color-gruen-100);
-      color: var(--text-color-tinte);
+      color: var(--color-tinte);
     }
     &[aria-current] {
       background: var(--color-gruen-950);
@@ -741,7 +741,7 @@
   min-block-size: 3rem;
   padding-inline: 0.25rem 0.5rem;
   border-radius: var(--radius-pill);
-  color: var(--text-color-tinte);
+  color: var(--color-tinte);
   font-size: var(--text-16);
   font-weight: 700;
   text-align: start;
@@ -752,7 +752,7 @@
     font-size: var(--text-18);
   }
   &:hover {
-    color: var(--text-color-tinte);
+    color: var(--color-tinte);
   }
   @media (hover: hover) {
     &:hover {

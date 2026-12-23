@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/kapitel.css';
 import { Check, CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useContext, useState, type CSSProperties, type ReactNode } from 'react';

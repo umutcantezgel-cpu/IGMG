@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tageslauf.css';
 import { Check } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';

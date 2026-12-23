@@ -1,3 +1,4 @@
+import '@/app/gestaltung/themen.css';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/link';
 import { Themenregal } from './Themennische';

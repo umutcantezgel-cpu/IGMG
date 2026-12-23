@@ -1,3 +1,4 @@
+import '@/app/gestaltung/hinstellen.css';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Ding } from '../ornament/Dinge';
 import { Gitter } from '../ornament/Gitter';

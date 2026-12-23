@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { ArrowDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';

@@ -1,0 +1,49 @@
+/* Gestaltung „elifbe“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* /elifbe: Die Schriftlinie läuft von rechts nach links durch die Zeile, Feld für Feld wie ein Federzug */
+    .buchstabenheft {
+      --feld: 5.6%;
+      & > li {
+        --spalte: 0;
+      }
+      & > :nth-child(5n + 2) {
+        --spalte: 1;
+      }
+      & > :nth-child(5n + 3) {
+        --spalte: 2;
+      }
+      & > :nth-child(5n + 4) {
+        --spalte: 3;
+      }
+      & > :nth-child(5n) {
+        --spalte: 4;
+      }
+      @media (width >= 64rem) {
+        --feld: 2.8%;
+        & > :nth-child(10n + 6) {
+          --spalte: 5;
+        }
+        & > :nth-child(10n + 7) {
+          --spalte: 6;
+        }
+        & > :nth-child(10n + 8) {
+          --spalte: 7;
+        }
+        & > :nth-child(10n + 9) {
+          --spalte: 8;
+        }
+        & > :nth-child(10n) {
+          --spalte: 9;
+        }
+      }
+    }
+    .heft-linie {
+      transform-origin: 100% 50%;
+      animation: fuge-waechst linear both;
+      animation-timeline: view();
+      animation-range: cover calc(6% + var(--spalte) * var(--feld)) cover calc(6% + (var(--spalte) + 1) * var(--feld));
+    }
+  }
+}

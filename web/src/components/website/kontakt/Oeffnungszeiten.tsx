@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kontakt.css';
 import { ArrowRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { JetztGeoeffnet } from '@/components/website/fuss/JetztGeoeffnet';
@@ -21,7 +22,7 @@ function teile(text: string): [gross: string, klein: string] {
 /**
  * Öffnungszeiten als Tür (ADR 0055): Zweiflügelige Kündekâri-Tür im Kielbogen. Sie steht offen, wenn gerade geöffnet ist,
  * sonst ist sie zu – den Stand rechnet `JetztGeoeffnet` im Browser und trägt ihn als `data-offen`, die Tür folgt in
- * `gestaltung/haus.css`. Ohne Skript steht sie einen Spalt offen. Der Stand steht immer auch als Text daneben.
+ * `gestaltung/kontakt.css`. Ohne Skript steht sie einen Spalt offen. Der Stand steht immer auch als Text daneben.
  */
 export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
   const sprache = (await getLocale()) as Locale;

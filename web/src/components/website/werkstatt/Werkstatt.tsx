@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/werkstatt.css';
 import { ArrowDown, Download, Eraser, Link2, Shuffle, Undo2 } from 'lucide-react';
 import { type KeyboardEvent, lazy, type PointerEvent, type ReactNode, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';

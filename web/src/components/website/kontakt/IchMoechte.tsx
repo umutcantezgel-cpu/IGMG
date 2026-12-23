@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kontakt.css';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';

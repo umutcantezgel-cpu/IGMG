@@ -1,3 +1,4 @@
+import '@/app/gestaltung/klappe.css';
 import { kachel } from '@/lib/ornament/geometrie';
 import { anhaenger, semse } from '@/lib/ornament/semse';
 import { stern } from '@/lib/ornament/stern';

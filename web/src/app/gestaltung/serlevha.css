@@ -1,0 +1,89 @@
+/* Gestaltung „serlevha“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Serlevha (`components/website/Serlevha`): Blätter mit breitem Zierrahmen, Goldlinien („cetvel“) um das leere Schriftfeld und
+ * feinen Strahlen („tığ“) nach außen. Am Rechner liegen zwei Blätter am Falz aneinander.
+ */
+.serlevha {
+  display: grid;
+  gap: 4.5rem;
+}
+.serlevha-blatt {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-inline: 1rem;
+  box-shadow:
+    inset 0 0 0 3px var(--color-gold),
+    0 0 0 4px var(--color-sand),
+    0 0 0 6px var(--color-zypresse);
+  @media (width >= 48rem) {
+    padding-inline: 2.75rem;
+  }
+}
+.serlevha-schild {
+  position: relative;
+  justify-self: center;
+  margin-block: 1.25rem;
+  padding: 0.5rem 1.75rem;
+  background: var(--background-color-tinte);
+  color: var(--color-weiss);
+  text-align: center;
+  box-shadow:
+    0 0 0 2px var(--color-gold),
+    0 0 0 6px var(--color-tinte);
+}
+.serlevha-feld {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2.25rem 1.25rem;
+  background: var(--color-papier);
+  outline: 2px solid var(--color-tinte);
+  outline-offset: -10px;
+  box-shadow:
+    0 0 0 4px var(--color-gold),
+    0 0 0 6px var(--color-tinte);
+  @media (width >= 48rem) {
+    padding: 3.5rem 3rem;
+  }
+}
+@media (width >= 64rem) {
+  .serlevha-doppelt {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    & > .serlevha-blatt::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inline-size: 3rem;
+      pointer-events: none;
+    }
+    & > :first-child::after {
+      inset-inline-end: 0;
+      background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent);
+    }
+    & > :last-child::after {
+      inset-inline-start: 0;
+      background: linear-gradient(to right, rgb(0 0 0 / 0.42), transparent);
+    }
+  }
+}
+/* Strahlen am äußeren Rand: abwechselnd lang und kurz */
+.serlevha-blatt::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: -1.75rem;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 15px, var(--color-gruen-700) 15px 17px, transparent 17px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, var(--color-gruen-700) 31px 32px) 0 50% / 100% calc(100% - 1.25rem) no-repeat;
+}
+.serlevha {
+  isolation: isolate;
+  padding-block: 1.75rem;
+}

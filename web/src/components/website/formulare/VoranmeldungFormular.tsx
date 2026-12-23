@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { Plus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';

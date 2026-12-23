@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { FLAECHEN, form, FORM, GLASUREN, musterAus, ring, WAND } from '@/lib/ornament/werkstatt';
 import { zufall } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';

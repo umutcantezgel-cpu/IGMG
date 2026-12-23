@@ -1,3 +1,4 @@
+import '@/app/gestaltung/haustuer.css';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Holzfeld } from '@/components/website/ornament/Holzfeld';

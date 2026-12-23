@@ -1,3 +1,4 @@
+import '@/app/gestaltung/reise.css';
 import type { ReactNode } from 'react';
 import { kiel, Linie, reihe, Schein, Stern } from '@/components/website/ornament/dinge/form';
 import { kessel, tee, zelt } from '@/components/website/ornament/dinge/gemeinschaft';
@@ -470,7 +471,7 @@ export function Wegrand() {
 
 /**
  * Sterne über der Nacht (Lage von Hand gesetzt, Zeichenfläche 100 × 60). Der Himmel steht still: Die tiefen Sterne gehen in der
- * Nachtfassung aus, bevor der hohe Titel der letzten Station kommt (`haus.css`).
+ * Nachtfassung aus, bevor der hohe Titel der letzten Station kommt (`reise.css`).
  */
 export function Nachtsterne() {
   const STERNE = [

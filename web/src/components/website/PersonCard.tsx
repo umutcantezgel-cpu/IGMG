@@ -1,3 +1,4 @@
+import '@/app/gestaltung/vorstand.css';
 import { Mail, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
@@ -38,10 +39,7 @@ function Medaillon({ zeitraum, jahre, aktuell }: { zeitraum: string; jahre: numb
   // Blätter außen, nie dichter als bei zwölf Jahren
   const winkel = 360 / Math.max(n, 12);
   return (
-    <div
-      className="silsile-medaillon"
-      style={{ '--jahre': Math.min(n, 14) } as CSSProperties}
-    >
+    <div className="silsile-medaillon" style={{ '--jahre': Math.min(n, 14) } as CSSProperties}>
       <svg aria-hidden="true" viewBox="-100 -100 200 200" className="absolute inset-0 size-full overflow-visible">
         <circle r={78} className={aktuell ? 'fill-koralle' : 'fill-zypresse'} />
         <circle r={71} className="fill-none stroke-gold" strokeWidth={2} />

@@ -42,7 +42,7 @@ export const abonniere = (h: () => void) => {
 };
 export const kannAblegen = () => angebot !== null;
 export const istAbgelegt = () => abgelegt;
-/** Ältere iPhones kennen `display-mode` nicht (sonst blendet `offline.css` den Streifen aus) */
+/** Ältere iPhones kennen `display-mode` nicht (sonst blendet `ablegen.css` den Streifen aus) */
 export const alsApp = () => (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Fragt den Browser; jedes Angebot gilt einmal, danach bleiben die gezeichneten Schritte */

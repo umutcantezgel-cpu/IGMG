@@ -1,3 +1,6 @@
+import '@/app/gestaltung/start.css';
+import '@/app/gestaltung/torweg.css';
+import '@/app/gestaltung/torerwacht.css';
 import { ArrowRight } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';

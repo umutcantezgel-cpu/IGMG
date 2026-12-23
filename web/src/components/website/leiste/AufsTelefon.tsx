@@ -1,3 +1,5 @@
+import '@/app/gestaltung/ablegen.css';
+import '@/app/gestaltung/werkstatt.css';
 import { EllipsisVertical, Share, SquarePlus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';

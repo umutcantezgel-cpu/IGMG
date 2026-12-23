@@ -1,3 +1,4 @@
+import '@/app/gestaltung/zelt.css';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstatt.css';
 import { getTranslations } from 'next-intl/server';
 import { blindlinien } from '@/lib/ornament/blindlinien';
 import { kachel } from '@/lib/ornament/geometrie';

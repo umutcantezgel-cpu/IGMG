@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kursraum.css';
 import { stern } from '@/lib/ornament/stern';
 
 /** Einband und Einlagen je Kurs, der Reihe nach */

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bord.css';
 import { ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Verweisliste, type VerweisEintrag } from '@/components/website/dachverband/Verweisliste';

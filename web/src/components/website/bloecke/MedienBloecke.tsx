@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bausteine.css';
 import { Download, FileText } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';

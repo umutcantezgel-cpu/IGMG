@@ -1,3 +1,4 @@
+import '@/app/gestaltung/ranke.css';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Ziel } from '@/components/website/navigation';

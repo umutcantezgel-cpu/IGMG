@@ -1,3 +1,4 @@
+import '@/app/gestaltung/register.css';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { NachrichtDaten } from '@/server/queries/nachrichten';
 import { NachrichtZeile } from './Aufmacher';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/woche.css';
 import { getTranslations } from 'next-intl/server';
 import { cacheLife } from 'next/cache';
 import type { CSSProperties } from 'react';

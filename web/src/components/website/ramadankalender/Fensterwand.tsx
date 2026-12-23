@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/fenster.css';
 import { X } from 'lucide-react';
 import { type ReactNode, useRef, useState, useSyncExternalStore } from 'react';
 import { klassen } from '@/lib/klassen';

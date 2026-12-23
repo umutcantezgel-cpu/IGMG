@@ -1,3 +1,4 @@
+import '@/app/gestaltung/formular.css';
 import { PencilLine } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/utils';

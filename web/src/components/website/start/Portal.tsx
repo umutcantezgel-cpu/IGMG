@@ -1,3 +1,6 @@
+import '@/app/gestaltung/start.css';
+import '@/app/gestaltung/torweg.css';
+import '@/app/gestaltung/torerwacht.css';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Hausfluegel } from '@/components/konto/Tuerszene';

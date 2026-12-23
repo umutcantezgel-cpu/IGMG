@@ -1,0 +1,200 @@
+/* Gestaltung „kursraum“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/* Klassenzimmer der Korankurse: Fensterlicht auf der Wand, davor der Teppich über die ganze Breite mit einer Rahle je Kurs */
+.mektep-licht {
+  position: absolute;
+  inset: 0 0 auto 62%;
+  z-index: -1;
+  display: flex;
+  gap: 8%;
+  height: 26rem;
+  transform-origin: top;
+  transform: translateX(calc(var(--sonne-r, -0.5) * -18%)) skewX(calc(var(--sonne-r, -0.5) * 34deg));
+  & > span {
+    flex: 1;
+    background: linear-gradient(
+      color-mix(in oklab, var(--color-gold) 55%, transparent),
+      color-mix(in oklab, var(--color-gold) 25%, transparent)
+    );
+    clip-path: polygon(0 22%, 12% 13%, 34% 6%, 50% 0, 66% 6%, 88% 13%, 100% 22%, 100% 100%, 0 100%);
+  }
+}
+.mektep-schatten {
+  translate: calc(var(--sonne-r, -0.5) * -22px) 0;
+}
+.mektep-teppich {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+  width: 100%;
+  max-width: var(--container-inhalt);
+  margin-inline: auto;
+  padding: 5rem 1rem 5.5rem;
+  /* Der Teppich reicht über beide Fensterränder; Borten oben und unten, Fransen an der vorderen Kante */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw) 1.25rem;
+    z-index: -1;
+    background:
+      linear-gradient(var(--color-papier) 0 0) 0 0 / 100% 0.375rem no-repeat,
+      linear-gradient(var(--color-papier) 0 0) 0 100% / 100% 0.375rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) 0 2.375rem / 100% 0.25rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) 0 calc(100% - 2.375rem) / 100% 0.25rem no-repeat,
+      conic-gradient(from -45deg at 50% 100%, var(--color-gold) 90deg, transparent 0) 50% 0.375rem / 2rem 2rem repeat-x,
+      conic-gradient(from 135deg at 50% 0, var(--color-gold) 90deg, transparent 0) 50% calc(100% - 0.375rem) / 2rem 2rem repeat-x,
+      linear-gradient(var(--color-gruen-950) 0 0) 0 0 / 100% 2.5rem no-repeat,
+      linear-gradient(var(--color-gruen-950) 0 0) 0 100% / 100% 2.5rem no-repeat,
+      var(--teppich-grund, var(--color-koralle));
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto calc(50% - 50vw) 0;
+    height: 1.25rem;
+    background: repeating-linear-gradient(90deg, var(--color-papier) 0 3px, transparent 3px 9px);
+  }
+}
+.mektep-platz {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+}
+@media (width < 48rem) {
+  .mektep-licht > span:not(:first-child) {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  /* Beginnt rechts von „Unsere Kursangebote“, auch wenn die Sonne es am weitesten nach links schiebt */
+  .mektep-licht {
+    left: calc(50% + clamp(min(34vw, 17.5rem), 27vw, 30rem));
+    right: -6%;
+  }
+  .mektep-teppich {
+    grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
+    gap: 2rem;
+    padding: 0 2rem 6rem;
+    &::before {
+      top: 9rem;
+    }
+  }
+  .mektep-platz {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: 1.5rem;
+    & > svg {
+      max-width: 19rem;
+    }
+  }
+}
+/* Kurs als aufgeschlagenes Buch: Einband, Seitenstapel, zwei Seiten mit dem Falz in der Mitte, Lesezeichen */
+.kursbuch {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem 1.75rem 2.25rem;
+  border-radius: var(--radius-lg);
+  box-shadow: calc(var(--sonne-r, -0.5) * -28px) 26px 44px -18px color-mix(in oklab, var(--tag-tinte) 45%, transparent);
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.625rem 0.625rem 0.75rem;
+    z-index: -1;
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, color-mix(in oklab, var(--tag-tinte) 14%, var(--color-papier)), var(--color-papier) 2.5rem);
+    box-shadow:
+      0 3px 0 -1px var(--color-papier),
+      0 4px 0 -1px var(--color-rand),
+      0 7px 0 -2px var(--color-papier),
+      0 8px 0 -2px var(--color-rand);
+  }
+}
+.kursbuch-zeichen {
+  position: absolute;
+  top: -0.375rem;
+  right: 1.75rem;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 5.25rem;
+  padding-bottom: 0.75rem;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+@media (width >= 64rem) {
+  .kursbuch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 2rem 7rem;
+    padding: 4rem 4.5rem 4.25rem;
+    &::before {
+      inset: 0.75rem 0.875rem 1.25rem;
+      background: linear-gradient(
+        90deg,
+        var(--color-papier) 40%,
+        color-mix(in oklab, var(--tag-tinte) 9%, var(--color-papier)) 47%,
+        color-mix(in oklab, var(--tag-tinte) 34%, var(--color-papier)) 50%,
+        color-mix(in oklab, var(--tag-tinte) 7%, var(--color-papier)) 51.5%,
+        var(--color-papier) 60%
+      );
+    }
+  }
+  .kursbuch-zeichen {
+    right: auto;
+    left: calc(50% - 1.75rem);
+    height: 7rem;
+  }
+}
+/* Deckel mit Goldrand und Achtstern auf der rechten Seite: klappt beim Hereinrollen um den Rücken auf und ist dann fort */
+.kursbuch-deckel {
+  display: none;
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
+    .kursbuch {
+      perspective: 150rem;
+    }
+    .kursbuch-deckel {
+      display: grid;
+      place-items: start center;
+      padding-block-start: 7rem;
+      position: absolute;
+      inset: 0 0 0 50%;
+      z-index: 2;
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+      background-color: inherit;
+      background-image: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 1.5rem, rgb(0 0 0 / 0.18) 2rem, transparent 2.375rem);
+      transform: rotateY(-100deg);
+      transform-origin: 0 50%;
+      backface-visibility: hidden;
+      pointer-events: none;
+      animation: haus-buch linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+      &::before {
+        content: '';
+        inline-size: min(15rem, 46%);
+        aspect-ratio: 1;
+        background: var(--color-gold);
+        clip-path: var(--achtstern);
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 1.5rem 1.5rem 1.5rem 3.5rem;
+        border: 3px solid var(--color-gold);
+        border-radius: var(--radius-md);
+      }
+    }
+  }
+}
+@keyframes haus-buch {
+  from {
+    transform: rotateY(0deg);
+  }
+}

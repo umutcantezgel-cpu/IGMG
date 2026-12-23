@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kursraum.css';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CourseCard } from '@/components/website/CourseCard';

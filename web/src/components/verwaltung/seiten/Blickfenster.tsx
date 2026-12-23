@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/blickfenster.css';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 

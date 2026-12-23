@@ -1,3 +1,4 @@
+import '@/app/gestaltung/brunnen.css';
 import type { ReactNode } from 'react';
 import { stern } from '@/lib/ornament/geometrie';
 

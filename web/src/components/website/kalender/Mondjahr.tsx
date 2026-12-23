@@ -1,3 +1,4 @@
+import '@/app/gestaltung/jahr.css';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Text } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';

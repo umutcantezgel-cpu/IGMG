@@ -1,3 +1,4 @@
+import '@/app/gestaltung/raum.css';
 import type { Station } from './stationen';
 
 /** Reihenfolge der Rätsel auf dem Blatt: gemischt, damit die Nummern im Bild nicht von selbst aufgehen */

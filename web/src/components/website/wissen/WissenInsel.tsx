@@ -1,3 +1,4 @@
+import '@/app/gestaltung/themen.css';
 import type { ReactNode } from 'react';
 import { Themenregal } from './Themennische';
 import type { ArtikelAnzeige, ExpertenAnzeige, ThemaAnzeige, VideoAnzeige, WissenTexte } from './typen';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/lichtschrift.css';
 import { schalenschrift } from '@/lib/ornament/schale';
 
 /**

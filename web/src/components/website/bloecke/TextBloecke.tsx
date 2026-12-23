@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bausteine.css';
 import { ArrowRight, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { RichText } from '@/components/website/RichText';

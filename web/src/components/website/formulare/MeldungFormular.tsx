@@ -1,3 +1,4 @@
+import '@/app/gestaltung/post.css';
 import { getTranslations } from 'next-intl/server';
 import { Anliegenkasten } from './Zierden';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';

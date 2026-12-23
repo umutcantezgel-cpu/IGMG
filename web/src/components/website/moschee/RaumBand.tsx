@@ -1,3 +1,5 @@
+import '@/app/gestaltung/raum.css';
+import '@/app/gestaltung/torweg.css';
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';

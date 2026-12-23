@@ -1,3 +1,4 @@
+import '@/app/gestaltung/modell.css';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Himmel } from '@/components/website/ornament/Himmel';

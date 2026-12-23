@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kompass.css';
 import type { ReactNode } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { klassen } from '@/lib/klassen';

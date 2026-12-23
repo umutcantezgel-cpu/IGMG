@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bau.css';
 import type { CSSProperties } from 'react';
 import { kachel } from '@/lib/ornament/geometrie';
 import { pfad, type Punkt } from '@/lib/ornament/stern';
@@ -40,7 +41,7 @@ const teil = ({ schritt, k = 0 }: Schritt) => ({ '--zeit': `--bau-${schritt}`, '
  * Ein Bogen entsteht (ADR 0055): sechs Bauschritte, je einer hängt an einem Meilenstein – Baugrund, Zirkelriss, Grundstein,
  * Pfeiler und Keilsteine, Fliesen und Tür, offene Tür. Vorbilder: osmanische Bauzeichnungen auf geritztem Raster und
  * Bögen aus hellem und rotem Stein (Ablaq). Sinnbild, keine Ansicht der Moschee. `offen` = Schritte, deren Meilenstein noch
- * aussteht: Dort bleibt es beim Riss. Rollsteuerung in `haus.css`, ohne sie steht der fertige Bogen.
+ * aussteht: Dort bleibt es beim Riss. Rollsteuerung in `bau.css`, ohne sie steht der fertige Bogen.
  */
 export function Bogenbau({
   zuordnung,

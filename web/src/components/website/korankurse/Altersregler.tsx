@@ -1,5 +1,7 @@
 'use client';
 
+import '@/app/gestaltung/klassenbild.css';
+import '@/app/gestaltung/klassentueren.css';
 import { type CSSProperties, type ReactNode, type TouchEvent, useRef, useState } from 'react';
 import { ALTER_BIS, ALTER_VON, KLASSENALTER, klasseFuerAlter } from '@/lib/lernen/klassenalter';
 import type { Klasse } from '@/lib/lernen/schueler';

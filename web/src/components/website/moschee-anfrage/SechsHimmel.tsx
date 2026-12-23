@@ -1,3 +1,4 @@
+import '@/app/gestaltung/modell.css';
 import type { CSSProperties } from 'react';
 import { ArrowRight, Sun } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';

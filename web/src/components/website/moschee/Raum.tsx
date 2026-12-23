@@ -1,3 +1,4 @@
+import '@/app/gestaltung/raum.css';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Ziel } from '@/components/website/navigation';

@@ -71,6 +71,8 @@ Werkzeug (`W=/tmp/claude-0/s/725061688166/scratchpad/werkzeug`), Entwicklungsser
 Reihenfolge: lesen → bauen → bei 1440 und 390 ansehen → nachschärfen (zwei, drei Runden, bis es wirklich gut aussieht) → zum
 Schluss einmal axe, Typen, eslint, betroffene Unit-Tests.
 
+**CSS je Baustein (ADR 0055 „Flüssig“ Nr. 34):** Neue Klassen kommen in die Datei ihres Bereichs in `web/src/app/gestaltung/`, und jeder Baustein, der sie benutzt, lädt sie selbst mit `import '@/app/gestaltung/<name>.css'`. Nichts Neues in `globals.css`; gemeinsame Bewegungen in `grund.css`.
+
 **Flüssig (ADR 0055):** Nie `:has(~ …)`, `:has(+ …)` oder `* + *` (Nr. 32, die ganze Seite würde beim Laden neu berechnet). Beim Rollen bewegen sich nur `translate`, `scale`, `rotate`, `transform` und `opacity`. Wächst ein
 Ausschnitt, steht die Form fest auf einem bewegten Fenster, und der Inhalt läuft gegen. Erscheinen mit `--ease-eintritt`, Antwort
 auf Zeiger und Druck mit `--ease-feder`. Kein `html:has(…)` und kein nacktes `:has(…)`; Rollstand nur über `lib/rollstand.ts`.

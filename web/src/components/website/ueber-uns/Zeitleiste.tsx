@@ -1,3 +1,4 @@
+import '@/app/gestaltung/reise.css';
 import { MapPin } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Achtstern } from '@/components/website/Icons';
@@ -59,7 +60,7 @@ function himmelUeber(i: number, letzte: number): Tageszeit {
  * Gemalte Himmel übereinander, jeder so groß wie die Bühne. `ab` bis `voll`: wo er sich über den vorigen legt, `weg`: ab wo ihn der
  * nächste ganz deckt (Anteile des Wegs). Die Dämmerung ist links durchsichtig; dort steht noch die Schrift der dunklen Station
  * vor der Nacht, rechts kommt schon die nächste ins Helle. `schmal`: Am Telefon füllt eine Station die ganze Breite, darum zieht
- * die Dämmerung dort mit den Stationen durch (`zieht`), und der Morgen kommt erst, wenn die dunkle Station hinaus ist (`haus.css`).
+ * die Dämmerung dort mit den Stationen durch (`zieht`), und der Morgen kommt erst, wenn die dunkle Station hinaus ist (`reise.css`).
  */
 function himmelsfolge(n: number): { zeit: Tageszeit; style: CSSProperties }[] {
   const letzte = n - 1;
@@ -97,7 +98,7 @@ function himmelsfolge(n: number): { zeit: Tageszeit; style: CSSProperties }[] {
  * derselben Bodenlinie, von Station zu Station größer, der Himmel darüber geht von der Nacht in den Tag. Die Geschichte
  * „begann im Keller eines Hauses“: Darum brennt am Anfang nur unter dem Boden Licht; am Ende steht das offene Tor. Hinterlegt
  * die Gemeinde ein Foto, steht es im Bogen statt der Zeichnung (`Reisebilder`). Ohne Rollsteuerung oder mit reduzierter
- * Bewegung stehen die Stationen untereinander (`haus.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
+ * Bewegung stehen die Stationen untereinander (`reise.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
  * entfallen; Stationen ohne Titel gibt die Seite nicht herein (`stationsTitel`).
  */
 export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprache: Sprache }) {

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bord.css';
 import NextLink from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { pfadFuer } from '@/i18n/navigation';

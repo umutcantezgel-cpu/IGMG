@@ -1,3 +1,5 @@
+import '@/app/gestaltung/ranke.css';
+import '@/app/gestaltung/rechtstext.css';
 import type { ReactNode } from 'react';
 import { Ranke } from '@/components/website/ornament/Ranke';
 import { MitPlatzhaltern } from '@/components/website/Platzhalter';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/platz.css';
 import { AMPELPFAD, KNOTEN, LICHT, SPALTEN, webpfade, ZEILEN } from '@/lib/ornament/weben';
 import { cn } from '@/lib/utils';
 

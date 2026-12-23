@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tageslauf.css';
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Achtstern } from '@/components/website/Icons';

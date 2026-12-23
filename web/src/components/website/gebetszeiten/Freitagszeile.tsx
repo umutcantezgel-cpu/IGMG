@@ -1,3 +1,4 @@
+import '@/app/gestaltung/tageslauf.css';
 import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Gebet } from '@/lib/gebetszeiten/typen';

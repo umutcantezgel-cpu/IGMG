@@ -1,0 +1,464 @@
+/* Gestaltung „spende“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Spendenseite mit dem Sadaka-Stein (`SpendenKopf`, `Spendenstein`, `Szenen`; Welle 13). Grundform ist immer der gute Endzustand –
+ * die Münze liegt in der Mulde, Stein und Rinnen sind golden, in den vier Bögen brennt Licht. Nur mit Rollsteuerung und ohne
+ * reduzierte Bewegung läuft das Gold erst los. Darüber die drei Wege als Münzschlitze (`Schlitze`).
+ */
+
+/* Kalkstein aus Papier und Gold gemischt, links hell, rechts im Schatten */
+.gabe {
+  --kalk: color-mix(in oklab, var(--tag-papier) 82%, var(--color-gold));
+  --rinne: 0.375rem;
+}
+.gabe-spalten {
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    column-gap: 4rem;
+  }
+}
+.stein-seite {
+  fill: var(--kalk);
+}
+.stein-seite[data-seite='0'] {
+  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
+}
+.stein-seite[data-seite='2'] {
+  fill: color-mix(in oklab, var(--kalk) 80%, var(--color-gold-tief));
+}
+.stein-kante {
+  fill: var(--color-weiss);
+}
+.stein-tief {
+  fill: color-mix(in oklab, var(--kalk) 84%, var(--color-gold-tief));
+}
+.stein-rille {
+  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+}
+/* Die fallende Münze gibt es nur, wenn sie wirklich fällt */
+.stein-fall {
+  display: none;
+}
+/* Nische: Farbe des Bodens, oben ein Schein */
+.gabe-nische {
+  background: radial-gradient(58% 30% at 50% 34%, rgb(from var(--color-gold) r g b / 0.42), transparent), var(--color-gruen-950);
+}
+.gabe-putz {
+  fill: color-mix(in oklab, var(--color-lampe) 60%, var(--color-weiss));
+}
+/* Rinne im Boden: dunkle Nut, darin das Gold */
+.gabe-lauf {
+  position: absolute;
+  width: calc(var(--rinne) * 2);
+  background: var(--color-gruen-800);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--rinne) / 2);
+    background: var(--color-gold);
+    transform-origin: top;
+  }
+}
+.gabe-quer,
+.gabe-knie[data-knie='oben'],
+.gabe-knie[data-knie='unten'] {
+  width: auto;
+  height: calc(var(--rinne) * 2);
+  &::before {
+    inset: calc(var(--rinne) / 2) 0;
+    transform-origin: left;
+  }
+}
+.gabe-szene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gabe-schatten {
+  opacity: 0;
+}
+/* Telefon: vom Fuß des Steins am Text vorbei in die Fuge zwischen den Bögen, je Bogen ein Arm */
+@media (width < 48rem) {
+  .gabe {
+    --rinne: 0.25rem;
+  }
+  .gabe-stamm {
+    top: 0;
+    left: calc(50% - var(--rinne));
+    height: 5.5rem;
+  }
+  .gabe-einleitung {
+    position: relative;
+    padding-block: 0.25rem 2.5rem;
+    padding-left: 1.5rem;
+  }
+  .gabe-knie[data-knie='oben'] {
+    top: calc(-1.5rem - var(--rinne));
+    left: 0;
+    width: calc(50% + var(--rinne));
+    &::before {
+      transform-origin: right;
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-knie[data-knie='seite'] {
+    top: calc(-1.5rem - var(--rinne));
+    bottom: 0;
+    left: 0;
+    &::before {
+      top: calc(var(--rinne) / 2);
+      bottom: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-knie[data-knie='unten'] {
+    bottom: 0;
+    left: 0;
+    width: calc(50% + var(--rinne));
+    &::before {
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  /* Fuge zwischen den beiden Spalten */
+  .gabe-quer[data-quer='links'] {
+    top: calc(var(--rinne) * -2);
+    bottom: 9rem;
+    left: calc(50% - var(--rinne));
+    width: calc(var(--rinne) * 2);
+    height: auto;
+    &::before {
+      inset: 0 calc(var(--rinne) / 2);
+      transform-origin: top;
+    }
+  }
+  .gabe-quer[data-quer='rechts'] {
+    display: none;
+  }
+  .gabe-hof {
+    padding-top: 2rem;
+  }
+  .gabe-arm {
+    top: 45%;
+    left: 100%;
+    width: 1rem;
+    height: calc(var(--rinne) * 2);
+    &::before {
+      inset: calc(var(--rinne) / 2) calc(var(--rinne) * -0.5) calc(var(--rinne) / 2) 0;
+      transform-origin: right;
+    }
+    :nth-child(even) > & {
+      right: 100%;
+      left: auto;
+      &::before {
+        inset-inline: calc(var(--rinne) * -0.5) 0;
+        transform-origin: left;
+      }
+    }
+  }
+}
+/* Breit: senkrecht vom Stein hinab, dann quer über alle vier Bögen, je ein Arm bis in die Spitze */
+@media (width >= 48rem) {
+  .gabe {
+    /* Abstand der Kopfspalten und der vier Bögen */
+    --kluft: 2rem;
+    --bogen: 1.5rem;
+    @media (width >= 64rem) {
+      --kluft: 4rem;
+      --bogen: 2rem;
+    }
+  }
+  .gabe-knie {
+    display: none;
+  }
+  /* Mitte der rechten Kopfspalte: 5 von 12 Teilen, davon die Hälfte */
+  .gabe-stamm {
+    top: 0;
+    right: calc((100% - var(--kluft)) * 5 / 24 - var(--rinne));
+    bottom: 0;
+  }
+  .gabe-hof {
+    padding-top: 4.5rem;
+  }
+  .gabe-quer {
+    top: 0;
+  }
+  .gabe-quer[data-quer='links'] {
+    left: calc((100% - var(--bogen) * 3) / 8 - var(--rinne));
+    right: calc((100% - var(--kluft)) * 5 / 24 - var(--rinne));
+    &::before {
+      transform-origin: right;
+      left: calc(var(--rinne) / 2);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-quer[data-quer='rechts'] {
+    left: calc(100% - (100% - var(--kluft)) * 5 / 24 + var(--rinne));
+    right: calc((100% - var(--bogen) * 3) / 8 - var(--rinne));
+    &::before {
+      left: calc(var(--rinne) * -0.5);
+      right: calc(var(--rinne) / 2);
+    }
+  }
+  .gabe-arm {
+    top: calc(-4.5rem + var(--rinne) * 2);
+    left: calc(50% - var(--rinne));
+    height: calc(4.5rem - var(--rinne));
+    &::before {
+      top: calc(var(--rinne) * -0.5);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .gabe {
+      timeline-scope: --stein;
+    }
+    .stein-bild {
+      view-timeline: --stein block 0px;
+    }
+    /* Am Telefon steht der Stein zuerst unter dem Rand des Fensters, breit schon im ersten Bild: dort zählt der Rollweg */
+    .stein-fall {
+      display: block;
+      animation: gabe-faellt linear both;
+      animation-timeline: --stein;
+      animation-range: cover 16% cover 44%;
+    }
+    .stein-dreht {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gabe-dreht linear both;
+      animation-timeline: --stein;
+      animation-range: cover 16% cover 44%;
+    }
+    .stein-licht {
+      animation: haus-auf linear both;
+      animation-timeline: --stein;
+      animation-range: cover 41% cover 46%;
+    }
+    .stein-gold {
+      animation: haus-fuellt linear both;
+      animation-timeline: --stein;
+      animation-range: cover 44% cover 66%;
+    }
+    @media (width >= 48rem) {
+      .stein-fall,
+      .stein-dreht,
+      .stein-licht,
+      .stein-gold {
+        animation-timeline: scroll(root);
+      }
+      .stein-fall,
+      .stein-dreht {
+        animation-range: 0px 13rem;
+      }
+      .stein-licht {
+        animation-range: 11.5rem 14rem;
+      }
+      .stein-gold {
+        animation-range: 13rem 24rem;
+      }
+    }
+    .gabe-lauf::before {
+      animation: haus-linie linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @media (width >= 48rem) {
+      .gabe-stamm::before {
+        animation-timeline: scroll(root);
+        animation-range: 22rem 36rem;
+      }
+      .gabe-quer::before {
+        animation-name: haus-strom;
+        animation-range: cover 18% cover 30%;
+      }
+      .gabe-arm::before {
+        animation-range: cover 22% cover 34%;
+      }
+    }
+    :is(.gabe-knie[data-knie='oben'], .gabe-knie[data-knie='unten'])::before {
+      animation-name: haus-strom;
+      animation-range: cover 12% cover 24%;
+    }
+    .gabe-knie[data-knie='unten']::before {
+      animation-range: cover 18% cover 30%;
+    }
+    @media (width < 48rem) {
+      .gabe-arm::before {
+        animation-name: haus-strom;
+        animation-range: cover 30% cover 38%;
+      }
+      .gabe-quer::before {
+        animation-range: cover 14% cover 62%;
+      }
+    }
+    .gabe-szene {
+      view-timeline: --bogen block;
+    }
+    .gabe-rahmen {
+      animation: haus-fuellt linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 28% cover 46%;
+    }
+    .gabe-schatten {
+      animation: gabe-schatten linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 32% cover 44%;
+    }
+    .gabe-licht {
+      animation: haus-auf linear both;
+      animation-timeline: --bogen;
+      animation-range: cover 36% cover 48%;
+    }
+  }
+}
+/*
+ * Drei Wege als Münzschlitze (`Schlitze`): eine Platte aus demselben Kalkstein, zwischen den Zeilen eine Fuge. In jedem Fenster
+ * stehen zwei Münzen übereinander, `--fach` hoch. Ruhe: beide über dem Rand. Zeiger und Fokus: Die untere steht im Schlitz.
+ * Gedrückt: Sie fällt hindurch, die obere rückt nach. Losgelassen springt die Säule zurück, und das Bild ist dasselbe.
+ * Bei reduzierter Bewegung steht die untere immer da.
+ */
+.schlitz-stein {
+  border-radius: 0.25rem;
+  background: linear-gradient(105deg, color-mix(in oklab, var(--kalk) 60%, var(--color-weiss)), var(--kalk) 55%);
+  box-shadow:
+    inset 0 3px 0 var(--color-weiss),
+    0 0.5rem 0 color-mix(in oklab, var(--kalk) 76%, var(--color-gold-tief)),
+    0 1rem 1.25rem -0.25rem rgb(from var(--color-gruen-950) r g b / 0.3);
+  & > li + li {
+    border-top: 2px solid color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+    box-shadow: inset 0 2px 0 var(--color-weiss);
+  }
+}
+.schlitz-weg {
+  min-height: 3.75rem;
+  padding: 0.25rem 1rem 0.25rem 1.25rem;
+  outline-offset: -5px;
+  @media (width >= 48rem) {
+    min-height: 4.5rem;
+    padding-inline: 1.75rem 1.5rem;
+  }
+}
+.schlitz-bild {
+  --fach: 2.75rem;
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.25rem;
+  @media (width >= 48rem) {
+    --fach: 3.25rem;
+    width: 5rem;
+    height: 3.875rem;
+  }
+}
+/* Der Schlitz: dunkle Öffnung in einer Fassung aus Messing */
+.schlitz-spalt {
+  position: absolute;
+  inset: auto 0 0.125rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-gold-tief);
+  border-radius: 999px;
+  background: linear-gradient(var(--color-gruen-950) 60%, var(--color-gold-tief));
+  box-shadow: 0 1px 0 var(--color-weiss);
+}
+/* Unterkante des Fensters = Mitte des Schlitzes: Dort verschwindet die Münze */
+.schlitz-fenster {
+  position: absolute;
+  inset: auto 0 0.5rem;
+  height: var(--fach);
+  overflow: clip;
+}
+.schlitz-muenzen {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: calc(var(--fach) * 0.2);
+  translate: 0 calc(var(--fach) * 0.16);
+}
+.schlitz-muenze {
+  display: block;
+  width: 100%;
+  height: var(--fach);
+}
+.schlitz-praegung {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  translate: 0 calc(var(--fach) * 0.16);
+  fill: color-mix(in oklab, var(--kalk) 60%, var(--color-weiss));
+  stroke: color-mix(in oklab, var(--kalk) 68%, var(--color-gold-tief));
+  stroke-width: 2.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schlitz-muenzen {
+    translate: 0 calc(var(--fach) * -1);
+    transition: translate var(--dauer-wechsel) var(--ease-austritt);
+    .schlitz-weg:is(:hover, :focus-visible) & {
+      animation: gabe-muenze var(--dauer-geste) var(--ease-feder);
+      translate: 0 calc(var(--fach) * 0.16);
+      transition: none;
+    }
+    .schlitz-weg:is(:active, [data-geht-hin]) & {
+      translate: 0 calc(var(--fach) * 1.36);
+      transition: translate var(--dauer-geste) var(--ease-standard);
+    }
+  }
+}
+@keyframes haus-auf {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes haus-fuellt {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes haus-strom {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes gabe-faellt {
+  from {
+    translate: 0 -11rem;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  to {
+    translate: 0 6rem;
+  }
+}
+/* Drei halbe Drehungen; auf der Kante wird die Münze schmal */
+@keyframes gabe-dreht {
+  0%,
+  33%,
+  67%,
+  100% {
+    transform: scaleX(1);
+  }
+  16%,
+  50%,
+  84% {
+    transform: scaleX(0.14);
+  }
+}
+@keyframes gabe-schatten {
+  from {
+    opacity: 0.62;
+  }
+}
+@keyframes gabe-muenze {
+  from {
+    translate: 0 calc(var(--fach) * -1);
+  }
+}

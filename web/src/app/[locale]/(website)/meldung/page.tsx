@@ -1,3 +1,4 @@
+import '@/app/gestaltung/post.css';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';

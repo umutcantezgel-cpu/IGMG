@@ -1,3 +1,4 @@
+import '@/app/gestaltung/werkstatt.css';
 import { blindlinien } from '@/lib/ornament/blindlinien';
 import { stern } from '@/lib/ornament/geometrie';
 import { FLAECHEN, FLIESE, flaeche, form, type Glasur } from '@/lib/ornament/werkstatt';

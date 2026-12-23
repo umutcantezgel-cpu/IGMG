@@ -1,3 +1,4 @@
+import '@/app/gestaltung/bau.css';
 import { Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';

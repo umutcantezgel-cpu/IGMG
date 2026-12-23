@@ -1,3 +1,4 @@
+import '@/app/gestaltung/raum.css';
 import { getTranslations } from 'next-intl/server';
 
 /** Aufnahmen mit Beispieldaten (`scripts/schau-aufnehmen.mjs`), 1600 × 1000 und 800 × 500 */

@@ -1,0 +1,152 @@
+/* Gestaltung „umra“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Reise (Hadsch & Umra): Grundform ist die ganze Karte mit den Stationen darunter. Mit Rollsteuerung haftet die Bühne, und die
+ * vergrößerte Karte zieht so unter einem festen Punkt (`--zx`, `--zy`) hindurch, dass dort immer die Reise steht.
+ * `--x0 … --y3` = Lage der vier Stationen auf der Karte (0 … 1).
+ */
+.reise-buehne {
+  position: relative;
+  height: min(100svh, 78vw);
+  @media (width < 48rem) {
+    height: 118vw;
+  }
+}
+.reise-karte {
+  --karte: 100vw;
+  position: absolute;
+  top: -8vw;
+  left: 0;
+  width: var(--karte);
+  aspect-ratio: 1571 / 1357;
+  @media (width < 48rem) {
+    --karte: 178vw;
+    left: -52vw;
+    top: -34vw;
+  }
+}
+.reise-meer {
+  font-size: 24px;
+}
+.reise-ort {
+  scale: 1.7;
+}
+.reise-ort text {
+  font-size: 15px;
+}
+.reise-hier {
+  display: none;
+}
+.reise-stationen {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.reise-station > * {
+  height: 100%;
+  max-width: none;
+}
+.reise-strecke {
+  stroke-dasharray: 1 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: contain)) {
+    .reise {
+      view-timeline: --reise block 0px;
+      --zx: 68vw;
+      --zy: 46svh;
+      @media (width < 64rem) {
+        --zx: 46vw;
+        --zy: 24svh;
+      }
+    }
+    .reise-buehne {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    .reise-karte {
+      --karte: 347svh;
+      --hoch: 300svh;
+      top: 0;
+      left: 0;
+      animation: haus-reise linear both;
+      animation-timeline: --reise;
+      animation-range: contain 0% contain 100%;
+    }
+    .reise-meer {
+      font-size: 17px;
+    }
+    .reise-ort {
+      scale: 1;
+    }
+    .reise-hier {
+      display: block;
+      left: var(--zx);
+      top: var(--zy);
+    }
+    .reise-text {
+      margin-top: -100svh;
+    }
+    .reise-stationen {
+      display: block;
+      padding: 0;
+    }
+    .reise-station {
+      display: flex;
+      height: 130svh;
+      align-items: center;
+      @media (width < 64rem) {
+        align-items: end;
+        padding-bottom: 32svh;
+      }
+    }
+    .reise-station > * {
+      height: auto;
+      max-width: 30rem;
+      @media (width >= 112rem) {
+        max-width: 42rem;
+      }
+    }
+    .reise-strecke {
+      animation: haus-strecke ease-in-out both;
+      animation-timeline: --reise;
+      animation-range: contain 10% contain 28%;
+    }
+    .reise-strecke[data-teil='2'] {
+      animation-range: contain 40% contain 59%;
+    }
+    .reise-strecke[data-teil='3'] {
+      animation-range: contain 72% contain 90%;
+    }
+  }
+}
+@keyframes haus-strecke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes haus-reise {
+  0%,
+  10% {
+    translate: calc(var(--zx) - var(--x0) * var(--karte)) calc(var(--zy) - var(--y0) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  28%,
+  40% {
+    translate: calc(var(--zx) - var(--x1) * var(--karte)) calc(var(--zy) - var(--y1) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  59%,
+  72% {
+    translate: calc(var(--zx) - var(--x2) * var(--karte)) calc(var(--zy) - var(--y2) * var(--hoch));
+    animation-timing-function: ease-in-out;
+  }
+  90%,
+  100% {
+    translate: calc(var(--zx) - var(--x3) * var(--karte)) calc(var(--zy) - var(--y3) * var(--hoch));
+  }
+}

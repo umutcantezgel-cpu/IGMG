@@ -1,3 +1,4 @@
+import '@/app/gestaltung/kandil.css';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Kandilkranz } from './Kandil';

@@ -1,0 +1,54 @@
+/* Gestaltung „ramadan“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/* Fastenbogen (/ramadan, Vorschau): Der Achtstern wandert auf dem Bogen von Imsak zum Iftar. Ohne Rollsteuerung steht er oben. */
+.fastenbogen-sonne {
+  position: absolute;
+  offset-path: ellipse(49% 92% at 50% 100%);
+  offset-distance: 75%;
+  offset-rotate: 0deg;
+}
+@supports not (offset-path: ellipse(49% 92% at 50% 100%)) {
+  .fastenbogen-sonne {
+    top: 8%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+}
+/* Iftar-Tafel: Der Tisch deckt sich, ein Gegenstand nach dem anderen */
+.sofra-schatten {
+  translate: calc(var(--sonne-r, -0.5) * -16px) 10px;
+}
+.sofra-schatten-tief {
+  translate: calc(var(--sonne-r, -0.5) * -30px) 16px;
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fastenbogen-sonne {
+      animation: haus-fastentag linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 85%;
+    }
+    .sofra-ding {
+      animation: haus-deckt linear both;
+      animation-timeline: view();
+      animation-range: entry calc(25% + var(--i) * 6%) entry calc(50% + var(--i) * 6%);
+    }
+  }
+}
+@keyframes haus-fastentag {
+  from {
+    offset-distance: 50%;
+    offset-rotate: -180deg;
+  }
+  to {
+    offset-distance: 100%;
+    offset-rotate: 180deg;
+  }
+}
+@keyframes haus-deckt {
+  from {
+    opacity: 0;
+    scale: 1.5;
+    translate: 0 -60px;
+  }
+}

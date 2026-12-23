@@ -1,0 +1,149 @@
+/* Gestaltung „bau“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Bogenbau (Projekte): Jeder Meilenstein der Liste gibt seinen Rollweg als Zeitleiste `--bau-<Nr.>` weiter, jedes Teil des
+ * Bogens hängt an seinem (`--zeit`), gestaffelt über `--k`. Ohne Rollsteuerung, bei reduzierter Bewegung und im Druck steht
+ * der fertige Bogen mit offener Tür.
+ */
+.bau-fluegel {
+  transform-box: fill-box;
+  transform: scaleX(0.16);
+}
+.bau-fluegel[data-seite='links'] {
+  transform-origin: left;
+}
+.bau-fluegel[data-seite='rechts'] {
+  transform-origin: right;
+}
+.bau-riss {
+  stroke-dasharray: 1 2;
+}
+/*
+ * Telefon und Tablet hochkant: Das Zeichenbrett reicht von Rand zu Rand und steht vom ersten Augenblick an da – Raster und
+ * Bodenschnur laufen neben der Zeichnung weiter (20 Felder hoch), der Bogen entsteht darauf.
+ */
+@media (width < 48rem), (48rem <= width < 64rem) and (orientation: portrait) {
+  .bau-buehne {
+    --brett: 46svh;
+    --feld: calc((var(--brett) - 4px) / 20);
+    --strich: color-mix(in oklab, var(--color-gruen-100) 16%, transparent);
+    background-image:
+      linear-gradient(var(--color-gold) 0 0), linear-gradient(to right, var(--strich) 1px, transparent 0),
+      linear-gradient(var(--strich) 1px, transparent 0);
+    background-size:
+      100% 3px,
+      var(--feld) var(--feld),
+      var(--feld) var(--feld);
+    background-position:
+      0 calc(var(--feld) * 18 - 1.5px),
+      calc(50% + var(--feld) / 2) 0,
+      0 0;
+    background-repeat: no-repeat, repeat, repeat;
+    & .bau-raster {
+      display: none;
+    }
+  }
+}
+/*
+ * Tablet hochkant: Neben der Liste stünde der Bogen klein in viel Leere. Darum wie am Telefon – die Zeichnung haftet oben über die
+ * ganze Breite, die Meilensteine ziehen darunter durch.
+ */
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .bau {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bau-buehne {
+    --brett: 45svh;
+    height: var(--brett);
+    margin-inline: -2rem;
+    align-items: flex-end;
+    border-block-end: 4px solid var(--color-gold);
+    & > svg {
+      height: 100%;
+    }
+  }
+  .bau-liste {
+    padding-block: 4rem var(--spacing-abschnitt);
+  }
+  .bau-schritt > div + div {
+    min-height: 30svh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (timeline-scope: --a)) {
+    .bau {
+      timeline-scope: --bau-0, --bau-1, --bau-2, --bau-3, --bau-4, --bau-5, --bau-6, --bau-7, --bau-8, --bau-9, --bau-10, --bau-11;
+    }
+    .bau-schritt {
+      view-timeline-axis: block;
+      view-timeline-inset: 0px;
+    }
+    .bau :is(.bau-riss, .bau-stein, .bau-raster, .bau-waechst, .bau-tuer, .bau-licht, .bau-fluegel, .bau-schein) {
+      /* Einzeln statt als Kurzform: Ohne Namen verliert die Kurzform beim Bau das „both“ */
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: var(--zeit);
+      animation-range: cover calc(12% + var(--k) * 34%) cover calc(24% + var(--k) * 34%);
+    }
+    .bau .bau-riss {
+      animation-name: haus-riss;
+    }
+    .bau .bau-stein {
+      animation-name: haus-stein;
+    }
+    .bau :is(.bau-raster, .bau-tuer) {
+      animation-name: einblenden;
+    }
+    .bau .bau-waechst {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation-name: haus-waechst;
+      animation-range: cover 12% cover 46%;
+    }
+    .bau .bau-licht {
+      animation-name: einblenden;
+      animation-range: cover 10% cover 16%;
+    }
+    .bau .bau-fluegel {
+      animation-name: haus-tuer;
+      animation-range: cover 14% cover 36%;
+    }
+    .bau .bau-schein {
+      transform-box: fill-box;
+      transform-origin: top;
+      animation-name: haus-schein;
+      animation-range: cover 20% cover 40%;
+    }
+    .bau .bau-linie {
+      transform-origin: top;
+      animation: haus-linie 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 0%;
+    }
+  }
+}
+@media print {
+  .bau-buehne {
+    position: static;
+  }
+}
+@keyframes haus-riss {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes haus-stein {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes haus-waechst {
+  from {
+    transform: scaleY(0);
+  }
+}

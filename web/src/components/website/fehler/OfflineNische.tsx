@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/offline.css';
 import { ArrowRight, Info } from 'lucide-react';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { Achtstern } from '@/components/website/Icons';

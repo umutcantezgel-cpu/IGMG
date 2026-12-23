@@ -1,0 +1,115 @@
+/* Gestaltung „ablegen“ (ADR 0055): lädt mit den Bausteinen, die sie nutzen. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Streifen „Auf das Telefon legen“ (`leiste/AufsTelefon.tsx`): das Telefon steigt aus dem unteren Rand, das Symbol setzt sich auf
+ * seinen Bildschirm, während man vorbeirollt. In der abgelegten Fassung gibt es den Streifen nicht.
+ */
+.ablegen {
+  overflow: clip;
+  @media (display-mode: standalone) {
+    display: none;
+  }
+  @media print {
+    display: none;
+  }
+}
+.ablegen-inhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-inline-size: var(--container-inhalt);
+  margin-inline: auto;
+  padding: 3rem 1rem 0;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+.ablegen-text {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+.ablegen-wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 4rem;
+  margin-block-start: 0.75rem;
+}
+.ablegen-bild {
+  block-size: 15rem;
+  padding-block-start: 0.75rem;
+}
+.ablegen-geraet {
+  inline-size: min(15rem, 66vw);
+  block-size: 30rem;
+  margin-inline: auto;
+  background: linear-gradient(to bottom, var(--color-gruen-800), var(--color-gruen-950));
+}
+.ablegen-app {
+  position: absolute;
+  inset: 3.25rem 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-weiss);
+  font-size: var(--text-16);
+  font-weight: 700;
+  img {
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+  }
+}
+@media (width >= 64rem) {
+  .ablegen-inhalt {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: end;
+    padding: 4rem 2rem 0;
+  }
+  .ablegen-text {
+    padding-block-end: 4rem;
+  }
+  .ablegen-bild {
+    block-size: 23rem;
+  }
+  .ablegen-geraet {
+    inline-size: 18rem;
+    block-size: 36rem;
+  }
+  .ablegen-app {
+    inset-block-start: 4.5rem;
+    img {
+      inline-size: 8rem;
+      block-size: 8rem;
+      border-radius: 1.875rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ablegen-geraet {
+      animation: ablegen-steigt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .ablegen-app {
+      animation: ablegen-setzt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+@keyframes ablegen-steigt {
+  from {
+    translate: 0 5rem;
+  }
+}
+@keyframes ablegen-setzt {
+  from {
+    translate: 0 -3rem;
+    scale: 1.35;
+  }
+}

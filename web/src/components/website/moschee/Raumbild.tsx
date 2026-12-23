@@ -1,3 +1,4 @@
+import '@/app/gestaltung/raum.css';
 import type { ReactNode, SVGProps } from 'react';
 import { kachel, type OrnamentArt, stern } from '@/lib/ornament/geometrie';
 import { RAUM } from './stationen';

@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/rechtstext.css';
 import { useEffect, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 

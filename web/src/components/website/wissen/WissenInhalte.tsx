@@ -1,5 +1,7 @@
 'use client';
 
+import '@/app/gestaltung/register.css';
+import '@/app/gestaltung/themen.css';
 import { FileText, Info, Play, Search, Users, X } from 'lucide-react';
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';

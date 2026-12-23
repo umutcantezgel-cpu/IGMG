@@ -1,3 +1,5 @@
+import '@/app/gestaltung/formular.css';
+import '@/app/gestaltung/platz.css';
 import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';

@@ -1,3 +1,4 @@
+import '@/app/gestaltung/elifbe.css';
 import { ArrowDown } from 'lucide-react';
 import { Link } from '@/i18n/link';
 import { BUCHSTABEN, type Buchstabe, type Sprache, zeichen } from '@/lib/elifbe/alphabet';

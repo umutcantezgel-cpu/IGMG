@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/werkstatt.css';
 import type { PointerEvent, ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 

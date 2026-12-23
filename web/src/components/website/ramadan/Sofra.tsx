@@ -1,3 +1,4 @@
+import '@/app/gestaltung/ramadan.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { stern, zufall } from '@/lib/ornament/geometrie';
 
