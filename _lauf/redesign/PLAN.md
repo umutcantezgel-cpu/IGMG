@@ -79,3 +79,7 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Dritte Lieferung live (`10560b4c`). Danach auf dem Arbeitszweig: Kurse mit Kursbuch-Vorschau, Lehrplan-Stufen zum Ziehen, „Alle Einblicke“
   im Protokoll. Dritte Design-Jury am fertigen Bau (gemessene Bewegung, Wege am Telefon, Momente, Anmeldebereiche, breite Schirme und Nacht);
   daraus Welle 17 (`WELLE-17.md`).
+- 23.12.2026: Welle 17 fertig (Blöcke H, I, J, K und Vorabliste): Seitenwechsel lädt erst und fließt dann, Tor und Zeitreise mit Löchern statt
+  Ausschnitten, Brunnenwand, Messinglampen, Perlmutt-Kasten, vier Werkstücke der Organisationen, Einband mit Klappe, Münzschlitze, Schultasche,
+  ein Verzeichnis für Vorschläge und Trefferseite, Lern-App und Verwaltung nach der dritten Jury (ADR 0055 „Flüssig“ Nr. 20–31, „Dinge mit eigenem
+  Handwerk“). Danach von drei Lesern gegengelesen, fünf Funde behoben.
