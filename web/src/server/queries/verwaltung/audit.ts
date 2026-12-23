@@ -1,6 +1,7 @@
 import 'server-only';
 import { TZDate } from '@date-fns/tz';
-import { and, asc, desc, eq, gte, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import { aktionsArt } from '@/components/verwaltung/audit/anzeige';
 import type { AuditAktion, AuditDetails } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import { ZEITZONE } from '@/lib/termine';
@@ -158,6 +159,10 @@ export function istAktion(wert: string): wert is AuditAktion {
   return Object.hasOwn(AKTION_SCHLUESSEL, wert);
 }
 
+/** Wert des Aktionsfilters für jeden Blick in Personendaten: alle Aktionen, die im Protokoll das goldene Auge tragen. */
+export const PERSONENDATEN = 'personendaten';
+export const EINSICHTEN = AKTIONEN.filter((aktion) => aktionsArt(aktion) === 'einsicht');
+
 /** Wert des Benutzerfilters für Einträge ohne Konto (System/Besucher). Enthält einen Punkt und ist daher nie eine Konto-ID. */
 export const OHNE_KONTO = 'ohne.konto';
 
@@ -171,7 +176,7 @@ export type AuditFilter = {
   von: Date | null;
   /** Beginn des Tages nach dem letzten gewählten Tag in Europe/Berlin (exklusiv). */
   bisEnde: Date | null;
-  aktion: AuditAktion | null;
+  aktion: AuditAktion | typeof PERSONENDATEN | null;
   zielTyp: string | null;
   benutzerId: string | null;
   /** Nur Einträge ohne Konto (System/Besucher). */
@@ -239,7 +244,7 @@ export function filterAusSuche(roh: SucheRoh): AuditSuche {
   const benutzerRoh = eingabe('benutzer');
   const seiteRoh = eingabe('seite');
 
-  const aktion = istAktion(aktionRoh) ? aktionRoh : null;
+  const aktion = istAktion(aktionRoh) || aktionRoh === PERSONENDATEN ? aktionRoh : null;
   const zielTyp = ZIELTYP.test(zielRoh) ? zielRoh : null;
   const ohneKonto = benutzerRoh === OHNE_KONTO;
   const benutzerId = !ohneKonto && KONTO_ID.test(benutzerRoh) ? benutzerRoh : null;
@@ -290,7 +295,7 @@ function bedingung(f: AuditFilter): SQL | undefined {
   return and(
     f.von ? gte(a.zeitpunkt, f.von) : undefined,
     f.bisEnde ? lt(a.zeitpunkt, f.bisEnde) : undefined,
-    f.aktion ? eq(a.aktion, f.aktion) : undefined,
+    f.aktion === PERSONENDATEN ? inArray(a.aktion, EINSICHTEN) : f.aktion ? eq(a.aktion, f.aktion) : undefined,
     f.zielTyp ? eq(a.zielTyp, f.zielTyp) : undefined,
     f.ohneKonto ? isNull(a.benutzerId) : undefined,
     f.benutzerId ? eq(a.benutzerId, f.benutzerId) : undefined,

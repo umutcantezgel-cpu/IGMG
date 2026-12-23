@@ -125,6 +125,9 @@ describe('Verwaltung › Audit-Log › Einträge', () => {
   it('Aktion: nur dieser Schlüssel; eine unbekannte Aktion bleibt ohne Wirkung', async () => {
     const gefiltert = await ladeAuditSeite(filterAusSuche({ aktion: 'eingang.angelegt' }).filter, 1);
     expect(gefiltert.zeilen.map((z) => z.aktion)).toEqual(['eingang.angelegt']);
+    const einblicke = await ladeAuditSeite(filterAusSuche({ aktion: 'personendaten' }).filter, 1);
+    expect(einblicke.zeilen.every((z) => /(gelesen|exportiert)$/.test(z.aktion))).toBe(true);
+    expect(einblicke.gesamt).toBeLessThan((await ladeAuditSeite(filterAusSuche({}).filter, 1)).gesamt);
     const unbekannt = filterAusSuche({ aktion: 'gibt.es.nicht' });
     expect(unbekannt.filter.aktion).toBeNull();
     expect(unbekannt.werte.aktion).toBe('');

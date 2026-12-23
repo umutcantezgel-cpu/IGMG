@@ -20,6 +20,7 @@ import {
   ladeKonten,
   ladeZielTypen,
   OHNE_KONTO,
+  PERSONENDATEN,
 } from '@/server/queries/verwaltung/audit';
 
 /** Stellt einen Wert in die Auswahl, wenn er dort fehlt (z. B. ein Konto, das es nicht mehr gibt). */
@@ -51,9 +52,10 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
   const system = t('system');
   const kontoFehlt = t('kontoFehlt');
 
-  const aktionen: Auswahl[] = AKTIONEN.map((aktion) => ({ wert: aktion, label: aktionNamen[aktion] })).sort((x, y) =>
-    x.label.localeCompare(y.label, 'de'),
-  );
+  const aktionen: Auswahl[] = [
+    { wert: PERSONENDATEN, label: t('schnell.personendaten') },
+    ...AKTIONEN.map((aktion) => ({ wert: aktion, label: aktionNamen[aktion] })).sort((x, y) => x.label.localeCompare(y.label, 'de')),
+  ];
   const ziele = mitAktuellem(
     zielTypen.map((typ) => ({ wert: typ, label: Object.hasOwn(zielNamen, typ) ? zielNamen[typ] : typ })),
     suche.werte.zielTyp,
@@ -112,6 +114,7 @@ export default async function AuditLogSeite({ searchParams }: PageProps<'/[local
       titel: t('schnell.personendaten'),
       blatt: { knopf: t('schnell.personendatenKurz'), schliessen: t('schnell.schliessen') },
       wege: [
+        weg(t('schnell.alle'), { aktion: PERSONENDATEN }),
         weg(t('schnell.konten'), { aktion: 'benutzer.gelesen' }),
         weg(t('schnell.eingaenge'), { aktion: 'eingang.gelesen' }),
         weg(t('schnell.lernende'), { aktion: 'lernende.gelesen' }),
