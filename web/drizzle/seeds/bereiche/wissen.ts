@@ -108,7 +108,7 @@ const ARTIKEL = [
   {
     schluessel: 'artikel-5',
     thema: 'quran',
-    titel: { de: 'Der Quran: Aufbau und Inhalt', tr: 'Kuran: Yapısı ve İçeriği', en: 'The Quran: Structure and Content' },
+    titel: { de: 'Der Koran: Aufbau und Inhalt', tr: 'Kuran: Yapısı ve İçeriği', en: 'The Quran: Structure and Content' },
     autor: '[Name – Autor/in 5]',
     lesezeit: '9 min',
     datum: '2024-01-05',

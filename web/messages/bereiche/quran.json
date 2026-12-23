@@ -1,13 +1,13 @@
 {
   "de": {
     "quranSeite": {
-      "breadcrumb": "Quran",
+      "breadcrumb": "Koran",
       "eyebrow": "Islam",
-      "titel": "Quran",
-      "untertitel": "Den edlen Quran lesen: arabischer Text mit Übersetzung, Tajwid-Farben und Wortkarten.",
-      "titelSure": "{name} · Sure {nr} · Quran",
-      "titelCuz": "Cüz {nr} · Quran",
-      "titelTajwid": "Tajwid-Regeln · Quran",
+      "titel": "Koran",
+      "untertitel": "Den edlen Koran lesen: arabischer Text mit Übersetzung, Tajwid-Farben und Wortkarten.",
+      "titelSure": "{name} · Sure {nr} · Koran",
+      "titelCuz": "Cüz {nr} · Koran",
+      "titelTajwid": "Tajwid-Regeln · Koran",
       "sureNr": "Sure {nr}",
       "versAnzahl": "{anzahl} Verse",
       "ort": {
@@ -20,7 +20,7 @@
         "uebersetzung": "Übersetzung: {titel} ({uebersetzer}), über Tanzil.net",
         "link": "Quellen und Lizenzen"
       },
-      "keineSuren": "Der Quran-Text ist noch nicht eingespielt.",
+      "keineSuren": "Der Korantext ist noch nicht eingespielt.",
       "keineSurenText": "Sobald der Text aus der Quelle importiert ist, stehen hier alle 114 Suren.",
       "uebersicht": {
         "sucheLabel": "Sure suchen",
@@ -30,7 +30,7 @@
         "surenTitel": "Alle Suren",
         "surenText": "Wählen Sie eine Sure. Name in arabischer Schrift und in Umschrift, mit Verszahl und Offenbarungsort.",
         "cuzTitel": "Nach Cüz lesen",
-        "cuzText": "Der Quran ist in 30 Teile gegliedert. Jeder Cüz führt über die Grenzen der Suren hinweg – gut für die tägliche Lesung und die Hatim.",
+        "cuzText": "Der Koran ist in 30 Teile gegliedert. Jeder Cüz führt über die Grenzen der Suren hinweg – gut für die tägliche Lesung und die Hatim.",
         "cuzLink": "Cüz {nr}",
         "cuzLabel": "Cüz {nr}, beginnt mit Sure {sure}, Vers {vers}",
         "cuzListe": "Alle 30 Cüz",
@@ -51,10 +51,10 @@
         "sprungLabel": "Weiter unten auf dieser Seite",
         "nachOben": "Nach oben",
         "bestand": "{suren} Suren · {verse} Verse · {cuz} Cüz",
-        "skylineText": "Jeder Pfeiler ist eine Sure, seine Höhe folgt der Zahl der Verse. Gelesen wird von rechts nach links, wie im gedruckten Quran.",
+        "skylineText": "Jeder Pfeiler ist eine Sure, seine Höhe folgt der Zahl der Verse. Gelesen wird von rechts nach links, wie im gedruckten Koran.",
         "ordnung": {
           "titel": "Reihenfolge der Suren",
-          "koran": "Quran",
+          "koran": "Koran",
           "laenge": "Länge",
           "offenbarung": "Offenbarung",
           "laengeText": "Von rechts nach links nach der Zahl der Verse: {lang} hat {meiste} Verse, die kürzesten Suren haben {wenigste}.",
@@ -115,8 +115,8 @@
       "wortkarte": {
         "titel": "Wort {pos} in Vers {vers}",
         "stelle": "Sure {sure}, Vers {vers}, Wort {pos}",
-        "vorkommen": "Diese Wortform steht {anzahl}-mal im Quran.",
-        "vorkommenEinmal": "Diese Wortform steht nur hier im Quran.",
+        "vorkommen": "Diese Wortform steht {anzahl}-mal im Koran.",
+        "vorkommenEinmal": "Diese Wortform steht nur hier im Koran.",
         "bedeutung": "Bedeutung",
         "wurzel": "Wurzel",
         "keineBedeutung": "Bedeutung noch nicht erfasst – unsere Lehrkräfte arbeiten daran.",
@@ -195,13 +195,13 @@
         "keineAufnahme": "Für diese Sure gibt es noch keine Aufnahme."
       },
       "tajwidSeite": {
-        "kennung": "Quran",
+        "kennung": "Koran",
         "titel": "Tajwid-Regeln",
         "untertitel": "Die Farben im Leser zeigen achtzehn Regeln der schönen Rezitation, gebündelt in sechs Familien. Jede Familie hat eine Farbe und ein eigenes Linienmuster.",
         "legendeTitel": "Farben und Muster",
         "legendeText": "Die Farbe allein trägt keine Bedeutung: Jede Familie ist zusätzlich an ihrer Linie unter den Buchstaben zu erkennen.",
         "regeln": "{anzahl, plural, one {# Regel} other {# Regeln}}",
-        "beispiel": "Erstes Vorkommen im Quran",
+        "beispiel": "Erstes Vorkommen im Koran",
         "zumVers": "Im Leser öffnen: Sure {sure}, Vers {vers}",
         "keinBeispiel": "Kein Vorkommen im Text markiert.",
         "hinweis": "Erklärungen erscheinen hier erst, wenn unsere Lehrkraft sie verfasst und freigegeben hat."
