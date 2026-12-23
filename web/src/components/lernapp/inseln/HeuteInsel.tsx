@@ -152,7 +152,6 @@ export function HeuteInsel({
               <ArrowRight aria-hidden className="size-10 shrink-0 md:size-14 rtl:rotate-180" />
             </a>
           ) : null}
-          {!stand.begonnen ? <p className="max-w-[24em] text-18 text-pretty text-gruen-100 md:text-24">{texte.nochNichts}</p> : null}
           {faellig.length ? (
             <ul className="flex w-full flex-col">
               {faellig.map((k) => (

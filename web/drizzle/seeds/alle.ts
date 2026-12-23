@@ -65,12 +65,17 @@ async function veranstaltungen(db: Db): Promise<number> {
   return r.length;
 }
 
+/** Der Bestand enthält zu sechs Meldungen nur den Satzanfang („Am vergangenen …“): Dort steht der vollständige Kurztext im Rumpf. */
+const ohneSatzanfang = (absaetze: readonly string[], kurztext: string | undefined) =>
+  absaetze.map((a) => (kurztext && /(?:\.{3}|…)$/u.test(a) ? kurztext : a));
+
 async function nachrichten(db: Db): Promise<number> {
   const werte = BEISPIEL_NACHRICHTEN.map((n) => {
+    const { de, tr, en } = n.absaetze;
     const inhalt = {
-      de: dokumentAusAbsaetzen(n.absaetze.de),
-      ...(n.absaetze.tr ? { tr: dokumentAusAbsaetzen(n.absaetze.tr) } : {}),
-      ...(n.absaetze.en ? { en: dokumentAusAbsaetzen(n.absaetze.en) } : {}),
+      de: dokumentAusAbsaetzen(ohneSatzanfang(de, n.kurztext.de)),
+      ...(tr ? { tr: dokumentAusAbsaetzen(ohneSatzanfang(tr, n.kurztext.tr)) } : {}),
+      ...(en ? { en: dokumentAusAbsaetzen(ohneSatzanfang(en, n.kurztext.en)) } : {}),
     };
     return {
       slug: n.slug,
