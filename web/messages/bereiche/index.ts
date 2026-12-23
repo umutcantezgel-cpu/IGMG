@@ -23,6 +23,7 @@ import tesbih from './tesbih.json';
 import bord from './bord.json';
 import gestaltung from './gestaltung.json';
 import raum from './raum.json';
+import zelt from './zelt.json';
 import ramadankalender from './ramadankalender.json';
 import unserJahr from './unser-jahr.json';
 import nachrichten from './nachrichten.json';
@@ -130,4 +131,5 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   grusskarte,
   urkunde,
   werkstatt,
+  zelt,
 };

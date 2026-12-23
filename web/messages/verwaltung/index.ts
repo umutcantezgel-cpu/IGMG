@@ -51,6 +51,8 @@ import aushang from './aushang.json';
 import druckwerkstatt from './druckwerkstatt.json';
 // Sprungwand (Strg+K, ADR 0055)
 import sprungwand from './sprungwand.json';
+// Termin aus einem Satz (Welle 19)
+import zeitzeile from './zeitzeile.json';
 
 type Teil = Record<string, unknown>;
 
@@ -98,4 +100,5 @@ export const VERWALTUNG: Record<string, Teil> = {
   aushang,
   druckwerkstatt,
   sprungwand,
+  zeitzeile,
 };
