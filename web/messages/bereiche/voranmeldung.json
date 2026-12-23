@@ -123,6 +123,23 @@
         "kopieren": "Beispiel-IBAN kopieren",
         "kopiert": "Beispiel-IBAN kopiert",
         "kopierenFehler": "Kopieren ist hier nicht möglich – bitte markieren Sie die IBAN."
+      },
+      "blatt": {
+        "titel": "Stimmt alles?",
+        "text": "Bitte lesen Sie Ihre Angaben noch einmal durch. Passt etwas nicht, wählen Sie daneben „Ändern“.",
+        "aendern": "Ändern",
+        "kurs": "Kurs",
+        "wunschkurs": "Gewünschter Kurs",
+        "klasse": "Klasse",
+        "kind": "Kind",
+        "name": "Name",
+        "geburtsdatum": "Geburtsdatum",
+        "geschlecht": "Geschlecht",
+        "ort": "Postleitzahl und Ort",
+        "eltern": "Eltern",
+        "leer": "nicht angegeben",
+        "zeigen": "Angabe ansehen",
+        "eingetragen": "eingetragen"
       }
     }
   },
@@ -250,6 +267,23 @@
         "kopieren": "Örnek IBAN’ı kopyala",
         "kopiert": "Örnek IBAN kopyalandı",
         "kopierenFehler": "Burada kopyalama mümkün değil – lütfen IBAN’ı işaretleyin."
+      },
+      "blatt": {
+        "titel": "Her şey doğru mu?",
+        "text": "Lütfen bilgilerinizi bir kez daha okuyun. Yanlış olan bir şey varsa yanındaki “Değiştir” düğmesine basın.",
+        "aendern": "Değiştir",
+        "kurs": "Kurs",
+        "wunschkurs": "İstenen kurs",
+        "klasse": "Sınıf",
+        "kind": "Çocuk",
+        "name": "Adı soyadı",
+        "geburtsdatum": "Doğum tarihi",
+        "geschlecht": "Cinsiyeti",
+        "ort": "Posta kodu ve şehir",
+        "eltern": "Anne baba",
+        "leer": "belirtilmedi",
+        "zeigen": "Yazdıklarımı göster",
+        "eingetragen": "belirtildi"
       }
     }
   },
@@ -377,6 +411,23 @@
         "kopieren": "Copy sample IBAN",
         "kopiert": "Sample IBAN copied",
         "kopierenFehler": "Copying is not possible here – please select the IBAN."
+      },
+      "blatt": {
+        "titel": "Is everything correct?",
+        "text": "Please read through your details once more. If something is wrong, choose “Change” next to it.",
+        "aendern": "Change",
+        "kurs": "Course",
+        "wunschkurs": "Requested course",
+        "klasse": "Class",
+        "kind": "Child",
+        "name": "Name",
+        "geburtsdatum": "Date of birth",
+        "geschlecht": "Gender",
+        "ort": "Postal code and town",
+        "eltern": "Parents",
+        "leer": "not given",
+        "zeigen": "Show what I wrote",
+        "eingetragen": "provided"
       }
     }
   }

@@ -6,11 +6,13 @@ import { ErfolgsAnsicht } from '@/components/formular/Rueckmeldung';
 import { textMitSprache } from '@/components/website/Text';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Fehlerstand } from '@/lib/formulare/wizard';
-import { BEISPIEL_IBANS, euro, KURSBEITRAG_CENT } from '@/lib/lernen/schueler';
+import { datumOhneWochentag } from '@/lib/i18n/format';
+import { BEISPIEL_IBANS, euro, ibanMaskiert, KURSBEITRAG_CENT } from '@/lib/lernen/schueler';
 import { ibanAnzeige } from '@/lib/spenden/girocode';
 import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN } from '@/lib/validierung/formulare/voranmeldung';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kurseFuerVoranmeldung } from '@/server/queries/kurse';
+import { Angabenblatt, type Blattgruppe } from './Angabenblatt';
 import { KursWahl } from './KursWahl';
 import { Schultasche } from './Schultasche';
 import { VoranmeldungTestHinweis } from './VoranmeldungTestHinweis';
@@ -25,6 +27,8 @@ type Sprache = 'de' | 'tr' | 'en';
  * weiteren Schritt mit den Werten und demselben Schalter. Über dem Wizard steht der gewünschte Kurs (F-44, `KursWahl`),
  * wenn die Seite über „Für diesen Kurs voranmelden“ kam. Den Hinweis „Testversion“ der Vorführung (ADR 0052) gibt die Seite
  * der Insel mit (`FormularTestHinweis`); die Beispiel-IBAN steht nur am Feld. Neben den Schritten packt sich die Schultasche.
+ * Über den Einwilligungen liegt im letzten Schritt alles ausgefüllt auf einem Blatt (`Angabenblatt`, Welle 19): „Ändern“ öffnet den
+ * Schritt dazu, „Weiter zum Blatt“ führt zurück an dieselbe Stelle.
  */
 export async function VoranmeldungFormular({
   sprache,
@@ -32,6 +36,8 @@ export async function VoranmeldungFormular({
   schritt = 0,
   werte = {},
   ergebnis,
+  aendern,
+  geaendert,
   altchaSchluessel,
 }: {
   sprache: Sprache;
@@ -40,6 +46,10 @@ export async function VoranmeldungFormular({
   schritt?: number;
   werte?: Record<string, unknown>;
   ergebnis?: Fehlerstand;
+  /** vom Angabenblatt aus geöffnet (`wizardSchritt`) */
+  aendern?: boolean;
+  /** Schritt, der eben geändert wurde: Dort steht das Blatt beim Zurückkommen */
+  geaendert?: number;
   altchaSchluessel?: string;
 }) {
   const [t, tf, kurse] = await Promise.all([
@@ -142,6 +152,74 @@ export async function VoranmeldungFormular({
   // Gewählte Klasse für den Betrag im Schritt „Beitrag“ (vor der Wahl: Hinweis auf Schritt 1)
   const klasse = KLASSEN.find((k) => k === w('klasse'));
   const proMonat = (k: (typeof KLASSEN)[number]) => euro(KURSBEITRAG_CENT[k]);
+
+  /** Alles bisher Ausgefüllte in der Reihenfolge des Papiers, mit dem Schritt, in dem es steht */
+  const blatt = (): Blattgruppe[] => {
+    const geburt = /^\d{4}-\d{2}-\d{2}$/.test(w('geburtsdatum') ?? '') ? new Date(`${w('geburtsdatum')}T12:00:00Z`) : null;
+    const geschlecht = GESCHLECHTER.find((g) => g === w('geschlecht'));
+    const wunschkurs = Object.hasOwn(kursWahl, w('kurs') ?? '') ? kursWahl[w('kurs')!] : null;
+    const person = (n: 1 | 2) => {
+      const rolle = ROLLEN.find((r) => r === w(`eltern${n}Rolle`)) ?? ROLLE_VORBELEGT[n];
+      const [name, telefon, email] = [w(`eltern${n}Name`), w(`eltern${n}Telefon`), w(`eltern${n}Email`)];
+      if (n === 2 && !name && !telefon && !email) return [{ label: t(`rolle.${rolle}`) }];
+      return [
+        { label: t(`rolle.${rolle}`), wert: name },
+        { label: t('feld.elternTelefon'), wert: telefon },
+        { label: t('feld.elternEmail'), wert: email, breit: true },
+      ];
+    };
+    return [
+      {
+        titel: t('blatt.kurs'),
+        schritt: 0,
+        zeilen: [
+          ...(wunschkurs ? [{ label: t('blatt.wunschkurs'), wert: wunschkurs.titel, lang: wunschkurs.lang, breit: true }] : []),
+          {
+            label: t('blatt.klasse'),
+            wert: klasse && (beitrag ? t(`beitrag.klasse.${klasse}`) : t(`klasse.${klasse}`)),
+            breit: true,
+          },
+        ],
+      },
+      {
+        titel: t('blatt.kind'),
+        schritt: 0,
+        zeilen: [
+          { label: t('blatt.name'), wert: [w('vorname'), w('nachname')].filter(Boolean).join(' ') },
+          { label: t('blatt.geburtsdatum'), wert: geburt ? datumOhneWochentag(geburt, sprache) : w('geburtsdatum') },
+          { label: t('blatt.geschlecht'), wert: geschlecht && t(`feld.${geschlecht}`) },
+        ],
+      },
+      {
+        titel: t('schritt.adresse'),
+        schritt: 1,
+        zeilen: [
+          { label: t('feld.strasse'), wert: w('strasse') },
+          { label: t('blatt.ort'), wert: [w('plz'), w('ort')].filter(Boolean).join(' ') },
+        ],
+      },
+      { titel: t('blatt.eltern'), schritt: 2, zeilen: [...person(1), ...person(2)] },
+      ...(beitrag
+        ? [
+            {
+              titel: t('schritt.gesundheit'),
+              schritt: 3,
+              zeilen: [{ label: t('feld.gesundheit'), wert: w('gesundheit'), verdeckt: true, breit: true }],
+            },
+            {
+              titel: t('schritt.beitrag'),
+              schritt: 4,
+              zeilen: [
+                { label: t('beitrag.betrag'), wert: klasse && t('beitrag.proMonat', { betrag: proMonat(klasse) }) },
+                { label: t('feld.kontoinhaber'), wert: w('kontoinhaber') },
+                { label: t('feld.bank'), wert: w('bank') },
+                { label: t('feld.iban'), wert: ibanMaskiert(w('iban')) },
+              ],
+            },
+          ]
+        : []),
+    ];
+  };
 
   const schrittKind: WizardSchritt = {
     titel: t('schritt.kind'),
@@ -288,8 +366,10 @@ export async function VoranmeldungFormular({
       },
     ],
   };
+  const letzter = beitrag ? 5 : 3;
   const schrittEinwilligungen: WizardSchritt = {
     titel: t('schritt.einwilligungen'),
+    vorab: schritt === letzter ? <Angabenblatt sprache={sprache} gruppen={blatt()} geaendert={ergebnis ? undefined : geaendert} /> : null,
     gruppen: [
       {
         titel: t('gruppe.zusatz'),
@@ -344,6 +424,8 @@ export async function VoranmeldungFormular({
         anordnung="seitenleiste"
         begleiter={<Schultasche schritte={beitrag ? 6 : 4} name={w('vorname')} />}
         aktuell={schritt}
+        aendern={aendern}
+        fokusImBlatt={schritt === letzter && geaendert !== undefined}
         ergebnis={ergebnis}
         sendenText={t('absenden')}
         felder={{

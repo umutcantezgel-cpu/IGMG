@@ -3,7 +3,7 @@ import { stern } from '@/lib/ornament/stern';
 
 /**
  * Die Schultasche der Voranmeldung (Welle 17, ADR 0055): Sie packt sich, während das Formular wächst. Mit jedem fertigen Schritt
- * fällt ein Ding hinein, „Zurück“ hebt es wieder heraus, nach dem Absenden klappt der Deckel zu. Ohne eigenes JavaScript:
+ * fällt ein Ding hinein, „Zurück“ hebt es wieder heraus, nach dem Absenden gleitet das Angabenblatt hinein und der Deckel klappt zu. Ohne eigenes JavaScript:
  * `FormWizard` trägt `data-schritt`, `gestaltung/formular.css` macht daraus `--schritt`, jedes Ding kennt sein `--ab`.
  * Reiner Schmuck; den Stand sagt der Schritt-Anzeiger. Zeichenfläche 280 × 246, ein Ding ragt oben heraus.
  */
@@ -83,6 +83,14 @@ export function Schultasche({
           </g>
         ) : null,
       )}
+      {/* Das ausgefüllte Blatt: gleitet nach dem Absenden zu den Sachen, danach verdecken es Vorderwand und Deckel */}
+      {zu ? (
+        <g className="tasche-blatt">
+          <rect x="84" y="96" width="106" height="136" rx="2" className="fill-weiss" />
+          <path d="M98 112H142" strokeWidth="6" className="stroke-tinte" />
+          <path d="M98 132H176M98 148H176M98 164H160M98 180H176M98 196H150" strokeWidth="3" className="stroke-salbei" />
+        </g>
+      ) : null}
       {/* Vorderwand mit Saum, Verschluss und Rahmen für das Schild */}
       <path d="M44 102C76 112 204 112 236 102V214C236 226 226 236 214 236H66C54 236 44 226 44 214Z" className="fill-koralle" />
       <path d="M44 102C76 112 204 112 236 102V112C204 122 76 122 44 112Z" className="fill-gruen-700" />

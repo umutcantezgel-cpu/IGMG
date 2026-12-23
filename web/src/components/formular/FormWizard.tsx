@@ -15,13 +15,17 @@ import { SendenKnopf } from './SendenKnopf';
 const SPALTEN_LG: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
 /** „Weiter“ und „Absenden“ nehmen am Telefon den Platz neben „Zurück“ ein */
 const WEITER = 'leading-tight max-sm:flex-1 max-sm:px-5';
-/** Platz eines Schritts auf dem Weg: `--wizard-schritt` am Formular läuft zum neuen Schritt, alles andere folgt (formular.css, B-04). */
+/**
+ * Platz eines Schritts auf dem Weg: `--wizard-schritt` am Formular läuft zum neuen Schritt, die Schritte folgen; Linien und Marken
+ * folgen `--wizard-stand`, wie weit das Formular ausgefüllt ist (formular.css, B-04).
+ */
 const platz = (i: number) => ({ '--i': i }) as CSSProperties;
 
 type Schrittstand = 'erledigt' | 'aktuell' | 'kommend';
 
 export type WizardGruppe = { titel: string; hinweis?: string; inhalt: ReactNode };
-export type WizardSchritt = { titel: string; gruppen: WizardGruppe[] };
+/** `vorab`: steht über den Feldern, solange dieser Schritt offen ist (Angabenblatt der Voranmeldung) */
+export type WizardSchritt = { titel: string; vorab?: ReactNode; gruppen: WizardGruppe[] };
 
 /**
  * Schrittmarke (K-008): Fliese in Achtsternform; erledigt grün mit Häkchen, aktuell golden mit Ziffer, kommend als blasse,
@@ -54,11 +58,15 @@ function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
  * Erster Absende-Knopf im Formular ist ein unsichtbares „Weiter“: Die Eingabetaste geht vor, nicht zurück.
  * Am Telefon kurz (Welle 17): `FormularInsel` rollt nach jedem Schritt an den Anfang dieses Blocks, die Überschrift einer
  * einzelnen Gruppe steht nur für Lesende (sie wiederholt die Schrittzeile), „Zurück“ liegt klein neben „Weiter“.
+ * `aendern` (Welle 19): Der Schritt wurde vom Angabenblatt aus geöffnet. Alles andere bleibt erledigt, und es gibt nur einen Weg:
+ * „Weiter zum Blatt“ (`richtung=blatt`).
  */
 export async function FormWizard({
   sprache,
   schritte,
   aktuell,
+  aendern = false,
+  fokusImBlatt = false,
   ergebnis,
   felder,
   fehlerTexte = {},
@@ -72,6 +80,10 @@ export async function FormWizard({
   schritte: WizardSchritt[];
   /** Index des sichtbaren Schritts (0 …) */
   aktuell: number;
+  /** vom Angabenblatt aus geöffnet: „Weiter“ führt dorthin zurück */
+  aendern?: boolean;
+  /** der Fokus gehört einer Stelle in `vorab` (dort `data-fokus`), nicht der Schrittzeile */
+  fokusImBlatt?: boolean;
   ergebnis?: Fehlerstand;
   /** Feldname → Beschriftung (Fehler-Zusammenfassung) */
   felder: Record<string, string>;
@@ -93,11 +105,15 @@ export async function FormWizard({
   const schritt = Math.min(Math.max(aktuell, 0), letzter);
   const fehler = { ...(t.raw('fehler') as Record<string, string>), ...fehlerTexte };
   const seitenleiste = anordnung === 'seitenleiste';
-  const stand = (i: number): Schrittstand => (i < schritt ? 'erledigt' : i === schritt ? 'aktuell' : 'kommend');
+  const zumBlatt = aendern && schritt < letzter;
+  /** Wie weit das Formular ausgefüllt ist: Beim Ändern bleiben die übrigen Schritte erledigt */
+  const weit = zumBlatt ? letzter : schritt;
+  const stand = (i: number): Schrittstand => (i === schritt ? 'aktuell' : i < weit ? 'erledigt' : 'kommend');
+  const weiter = zumBlatt ? 'blatt' : 'weiter';
   return (
     <div
-      data-schritt={schritt}
-      style={{ '--wizard-schritt': schritt } as CSSProperties}
+      data-schritt={weit}
+      style={{ '--wizard-schritt': schritt, '--wizard-stand': weit } as CSSProperties}
       className={cn(
         'wizard flex flex-col gap-6 lg:gap-10',
         seitenleiste && 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-start lg:gap-16',
@@ -113,7 +129,7 @@ export async function FormWizard({
       >
         {/* Schrittwechsel ohne Fehler: Fokus auf die Schrittzeile (data-fokus), damit Lesende den neuen Schritt hören */}
         <p
-          data-fokus={ergebnis ? undefined : true}
+          data-fokus={ergebnis || fokusImBlatt ? undefined : true}
           tabIndex={-1}
           className={cn('font-display text-24 leading-tight font-bold outline-none', seitenleiste && 'lg:sr-only')}
         >
@@ -148,7 +164,7 @@ export async function FormWizard({
               >
                 <Schrittmarke nr={i + 1} stand={stand(i)} />
                 <span className="min-w-0">{s.titel}</span>
-                {i < schritt ? <span className="sr-only">{t('wizard.erledigt')}</span> : null}
+                {stand(i) === 'erledigt' ? <span className="sr-only">{t('wizard.erledigt')}</span> : null}
               </span>
               {/* Seitenleiste ab 1024 px: Linie Spitze an Spitze zur nächsten Marke, gefüllt bis zur aktuellen */}
               {seitenleiste && i < letzter ? (
@@ -172,11 +188,12 @@ export async function FormWizard({
             texte={{ fehler, zusammenfassung: t('zusammenfassung') }}
           />
         ) : null}
-        <button type="submit" name="richtung" value="weiter" hidden tabIndex={-1} aria-hidden />
+        <button type="submit" name="richtung" value={weiter} hidden tabIndex={-1} aria-hidden />
         <input type="hidden" name="schritt" value={schritt} />
         <input type="hidden" name="sprache" value={sprache} />
         {schritte.map((s, i) => (
           <div key={s.titel} hidden={i !== schritt} className="wizard-schritt flex flex-col gap-10 lg:gap-12" style={platz(i)}>
+            {i === schritt ? s.vorab : null}
             {s.gruppen.map((g) => (
               <fieldset
                 key={g.titel}
@@ -204,7 +221,7 @@ export async function FormWizard({
         <Honigtopf label={t('honigtopf')} />
         {schritt === letzter ? altcha : null}
         <div className="flex items-stretch gap-3 border-t-2 border-tinte pt-6 sm:justify-between">
-          {schritt > 0 ? (
+          {schritt > 0 && !zumBlatt ? (
             <button
               type="submit"
               name="richtung"
@@ -222,8 +239,8 @@ export async function FormWizard({
               className={WEITER}
               symbol="weiter"
               name="richtung"
-              wert="weiter"
-              texte={{ senden: t('wizard.weiter'), sendet: t('sendet') }}
+              wert={weiter}
+              texte={{ senden: t(zumBlatt ? 'wizard.zumBlatt' : 'wizard.weiter'), sendet: t('sendet') }}
             />
           ) : (
             <SendenKnopf className={WEITER} name="richtung" wert="weiter" texte={{ senden: sendenText, sendet: t('sendet') }} />

@@ -38,6 +38,8 @@ type Ansicht = ReactElement<{
   schritt: number;
   werte: Record<string, unknown>;
   ergebnis?: { feldFehler?: Record<string, string> };
+  aendern?: boolean;
+  geaendert?: number;
   altchaSchluessel?: string;
 }>;
 
@@ -160,6 +162,27 @@ describe('Schüler-Voranmeldung – Schritte', () => {
     expect(andere).toMatchObject({ status: 'fehler', feldFehler: { iban: 'nurBeispielIban' } });
     const beispiel = await schritt('4', bis);
     expect((beispiel.ansicht as Ansicht).props.schritt).toBe(5);
+  });
+
+  it('Angabenblatt: „Ändern“ öffnet den Schritt, „Weiter zum Blatt“ führt zurück; Werte und Haken bleiben (sechs und vier Schritte)', async () => {
+    for (const [letzter, schalterAus] of [
+      [LETZTER, false],
+      [LETZTER_OHNE, true],
+    ] as const) {
+      if (schalterAus) ohneSchalter();
+      const auf = await sendeVoranmeldung(null, formular({ ...alle(), schritt: letzter, richtung: 'zu-1' }));
+      expect(auf).toMatchObject({ status: 'schritt' });
+      expect((auf.ansicht as Ansicht).props).toMatchObject({ schritt: 1, aendern: true, werte: { einwilligungKontakt: 'ja' } });
+      const zu = await sendeVoranmeldung(null, formular({ ...alle({ strasse: 'Teststraße 27' }), schritt: '1', richtung: 'blatt' }));
+      expect((zu.ansicht as Ansicht).props).toMatchObject({
+        schritt: Number(letzter),
+        geaendert: 1,
+        werte: { strasse: 'Teststraße 27', einwilligungKontakt: 'ja', vorname: 'Testkind' },
+      });
+      const erfunden = await sendeVoranmeldung(null, formular({ ...alle(), schritt: letzter, richtung: 'zu-99', altcha: await altcha() }));
+      expect((erfunden.ansicht as Ansicht).props).toMatchObject({ schritt: Number(letzter) });
+    }
+    expect(await db.select().from(schema.eingang)).toHaveLength(0);
   });
 
   it('letzter Schritt ohne ALTCHA → Fehler „altcha“, Werte und letzter Schritt bleiben, neuer ALTCHA-Schlüssel', async () => {

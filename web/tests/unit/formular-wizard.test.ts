@@ -98,6 +98,48 @@ describe('wizardSchritt', () => {
   });
 });
 
+/** Welle 19: „Ändern“ vom Angabenblatt im letzten Schritt aus (`zu-<n>`) und „Weiter zum Blatt“ (`blatt`) zurück. */
+describe('wizardSchritt: Angabenblatt', () => {
+  const voll = { vorname: 'Testperson', email: 'a@example.test', interessen: 'a', einwilligung: 'ja' };
+
+  it('„Ändern“ springt auf den genannten Schritt, ohne Prüfung, alle Werte und Haken bleiben', () => {
+    const r = wizardSchritt(fd({ ...voll, schritt: '2', richtung: 'zu-0', website: '', altcha: 'x' }), schema, SCHRITTE, ['interessen']);
+    expect(r).toEqual({ art: 'schritt', schritt: 0, werte: { ...voll, interessen: ['a'] }, aendern: true });
+  });
+
+  it('„Weiter zum Blatt“ prüft den Schritt und führt geradewegs in den letzten', () => {
+    expect(wizardSchritt(fd({ ...voll, schritt: '0', richtung: 'blatt' }), schema, SCHRITTE, ['interessen'])).toMatchObject({
+      art: 'schritt',
+      schritt: 2,
+      geaendert: 0,
+      werte: { einwilligung: 'ja' },
+    });
+    const fehler = wizardSchritt(fd({ ...voll, schritt: '0', richtung: 'blatt', vorname: '' }), schema, SCHRITTE, ['interessen']);
+    expect(fehler).toMatchObject({ art: 'schritt', schritt: 0, aendern: true, ergebnis: { feldFehler: { vorname: 'pflicht' } } });
+  });
+
+  it('ohne ausgefüllte Schritte führt „blatt“ nicht aufs Blatt, sondern zum ersten offenen Schritt', () => {
+    const { interessen: _, ...ohne } = voll;
+    expect(wizardSchritt(fd({ ...ohne, schritt: '0', richtung: 'blatt' }), schema, SCHRITTE, ['interessen'])).toMatchObject({
+      art: 'schritt',
+      schritt: 1,
+      aendern: true,
+      ergebnis: { feldFehler: { interessen: expect.any(String) } },
+    });
+  });
+
+  it('erfundene Schrittnummer: Das Formular bleibt stehen und sendet nie ab', () => {
+    for (const richtung of ['zu-99', 'zu-2', 'zu--1', 'zu-', 'zu-1.5', 'zu-abc', 'zu-0; drop'])
+      expect(wizardSchritt(fd({ ...voll, schritt: '2', richtung }), schema, SCHRITTE, ['interessen']), richtung).toEqual({
+        art: 'schritt',
+        schritt: 2,
+        werte: { ...voll, interessen: ['a'] },
+      });
+    // Nur vom letzten Schritt aus: kein Überspringen von vorn
+    expect(wizardSchritt(fd({ schritt: '0', richtung: 'zu-1' }), schema, SCHRITTE)).toEqual({ art: 'schritt', schritt: 0, werte: {} });
+  });
+});
+
 describe('schrittMitFehler', () => {
   it('erster Schritt mit fehlerhaftem Feld (auch verschachtelt), sonst der letzte', () => {
     expect(schrittMitFehler({ einwilligung: 'x', email: 'email' }, SCHRITTE)).toBe(0);

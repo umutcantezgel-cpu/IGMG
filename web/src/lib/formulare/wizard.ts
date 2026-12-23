@@ -7,11 +7,25 @@ import { feldFehler, rohwerte } from './rohwerte';
  * Absende-Knöpfe (`richtung`), der aktuelle Schritt steht im versteckten Feld `schritt`. Geprüft wird mit dem
  * ganzen Schema; als Fehler zählen nur Felder des aktuellen Schritts (so greifen auch feldübergreifende Regeln).
  * Im letzten Schritt meldet die Funktion „absenden“ – dann übernimmt `verarbeiteFormular` (Schutz, Speichern).
+ *
+ * Formulare mit Angabenblatt im letzten Schritt (Voranmeldung) kennen zwei weitere Richtungen: `zu-<n>` („Ändern“) springt vom
+ * letzten Schritt auf einen früheren, `blatt` prüft dort und führt geradewegs zurück. Eine erfundene Schrittnummer lässt das
+ * Formular stehen, wo es ist – sie sendet nie ab.
  */
 export type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
 
 export type WizardStand =
-  { art: 'schritt'; schritt: number; werte: Record<string, unknown>; ergebnis?: Fehlerstand } | { art: 'absenden'; schritt: number };
+  | {
+      art: 'schritt';
+      schritt: number;
+      werte: Record<string, unknown>;
+      ergebnis?: Fehlerstand;
+      /** Vom Angabenblatt aus geöffnet: „Weiter“ führt dorthin zurück */
+      aendern?: boolean;
+      /** Zurück auf dem Blatt: der Schritt, der eben geändert wurde */
+      geaendert?: number;
+    }
+  | { art: 'absenden'; schritt: number };
 
 export function wizardSchritt(
   fd: FormData,
@@ -23,12 +37,31 @@ export function wizardSchritt(
   const roh = Number.parseInt(String(fd.get('schritt') ?? '0'), 10);
   const schritt = Number.isInteger(roh) ? Math.min(Math.max(roh, 0), letzter) : 0;
   const werte = rohwerte(fd, mehrfach);
-  if (fd.get('richtung') === 'zurueck') return { art: 'schritt', schritt: Math.max(0, schritt - 1), werte };
+  const richtung = String(fd.get('richtung') ?? '');
+  if (richtung === 'zurueck') return { art: 'schritt', schritt: Math.max(0, schritt - 1), werte };
+  if (richtung.startsWith('zu-')) {
+    const ziel = Number(/^zu-(\d{1,2})$/.exec(richtung)?.[1] ?? Number.NaN);
+    const erlaubt = schritt === letzter && ziel < letzter;
+    return erlaubt ? { art: 'schritt', schritt: ziel, werte, aendern: true } : { art: 'schritt', schritt, werte };
+  }
   const geprueft = schema.safeParse(werte);
-  const eigene = new Set(felderJeSchritt[schritt]);
-  const fehler = geprueft.success ? {} : feldFehler(geprueft.error.issues.filter((f) => eigene.has(String(f.path[0] ?? ''))));
-  if (Object.keys(fehler).length)
-    return { art: 'schritt', schritt, werte, ergebnis: { status: 'fehler', fehler: 'pruefen', feldFehler: fehler, werte } };
+  const fehlerIn = (nr: number): Fehlerstand | undefined => {
+    if (geprueft.success) return undefined;
+    const eigene = new Set(felderJeSchritt[nr]);
+    const fehler = feldFehler(geprueft.error.issues.filter((f) => eigene.has(String(f.path[0] ?? ''))));
+    return Object.keys(fehler).length ? { status: 'fehler', fehler: 'pruefen', feldFehler: fehler, werte } : undefined;
+  };
+  const aendern = richtung === 'blatt' && schritt < letzter ? true : undefined;
+  const ergebnis = fehlerIn(schritt);
+  if (ergebnis) return { art: 'schritt', schritt, werte, ergebnis, aendern };
+  if (aendern) {
+    // Aufs Blatt nur, wenn davor nichts offen ist; sonst zum ersten Schritt, der noch etwas braucht
+    for (let nr = 0; nr < letzter; nr++) {
+      const offen = fehlerIn(nr);
+      if (offen) return { art: 'schritt', schritt: nr, werte, ergebnis: offen, aendern };
+    }
+    return { art: 'schritt', schritt: letzter, werte, geaendert: schritt };
+  }
   if (schritt < letzter) return { art: 'schritt', schritt: schritt + 1, werte };
   return { art: 'absenden', schritt };
 }

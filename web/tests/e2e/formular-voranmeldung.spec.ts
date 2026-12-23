@@ -119,6 +119,17 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   // Letzter Schritt: Einwilligungen, ALTCHA erst hier, Absenden
   await expect(zeile(anzahl, v.schritt.einwilligungen)).toBeFocused();
   await form.getByLabel(new RegExp(`^${v.feld.ausgefuelltVon}`)).fill('Testperson Sechs');
+  // Angabenblatt: „Ändern“ öffnet den Schritt, „Weiter zum Blatt“ führt zurück an dieselbe Stelle; alles andere bleibt
+  const blatt = form.getByRole('region', { name: v.blatt.titel });
+  await expect(blatt).toContainText('Testkind Zwei');
+  if (beitrag) await expect(blatt).not.toContainText('1203');
+  await blatt.getByRole('button', { name: `${v.blatt.aendern}: ${v.schritt.adresse}` }).click();
+  await expect(zeile(2, v.schritt.adresse)).toBeFocused();
+  await form.getByLabel(new RegExp(`^${v.feld.strasse}`)).fill('Teststraße 27');
+  await form.getByRole('button', { name: fw.wizard.zumBlatt }).click();
+  await expect(blatt.getByRole('region', { name: v.schritt.adresse })).toBeFocused();
+  await expect(blatt).toContainText('Teststraße 27');
+  await expect(form.getByLabel(new RegExp(`^${v.feld.ausgefuelltVon}`))).toHaveValue('Testperson Sechs');
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.kontakt}`) }).check();
   await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.datenschutz.slice(0, 30)}`) }).check();
   if (beitrag) await form.getByRole('checkbox', { name: new RegExp(`^${v.einwilligung.anmeldung.slice(0, 30)}`) }).check();

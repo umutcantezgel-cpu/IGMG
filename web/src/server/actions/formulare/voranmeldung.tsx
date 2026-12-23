@@ -40,7 +40,15 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
       fehler: stand.ergebnis?.fehler,
       feldFehler: stand.ergebnis?.feldFehler,
       ansicht: (
-        <VoranmeldungFormular sprache={sprache} beitrag={beitrag} schritt={stand.schritt} werte={stand.werte} ergebnis={stand.ergebnis} />
+        <VoranmeldungFormular
+          sprache={sprache}
+          beitrag={beitrag}
+          schritt={stand.schritt}
+          werte={stand.werte}
+          ergebnis={stand.ergebnis}
+          aendern={stand.aendern}
+          geaendert={stand.geaendert}
+        />
       ),
     };
   }
@@ -84,7 +92,9 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
   });
   if (ergebnis.status === 'erfolg') return { status: 'erfolg', ansicht: <VoranmeldungErfolg sprache={sprache} /> };
   const fehler = ergebnis.status === 'fehler' ? ergebnis : { status: 'fehler' as const, fehler: 'allgemein' };
-  // Zurück in den ersten Schritt mit Fehler (Zod) bzw. in den letzten (ALTCHA, Rate); neue ALTCHA-Aufgabe
+  // Zurück in den ersten Schritt mit Fehler (Zod) bzw. in den letzten (ALTCHA, Rate); neue ALTCHA-Aufgabe. Von einem früheren
+  // Schritt führt „Weiter“ wieder aufs Angabenblatt.
+  const schritt = schrittMitFehler(fehler.feldFehler, schritte);
   return {
     status: 'fehler',
     fehler: fehler.fehler,
@@ -93,7 +103,8 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
       <VoranmeldungFormular
         sprache={sprache}
         beitrag={beitrag}
-        schritt={schrittMitFehler(fehler.feldFehler, schritte)}
+        schritt={schritt}
+        aendern={schritt < schritte.length - 1}
         werte={fehler.werte}
         ergebnis={fehler}
         altchaSchluessel={randomUUID()}

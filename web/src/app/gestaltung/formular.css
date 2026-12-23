@@ -110,7 +110,14 @@ main:has([data-formular-fertig]) {
       rotate var(--dauer-auftritt) var(--ease-feder) calc(var(--liegt) * var(--dauer-rueckmeldung)),
       opacity var(--dauer-rueckmeldung) linear calc((2 - var(--liegt)) * 150ms);
   }
-  /* Nach dem Absenden: Der Deckel klappt nach vorn, erst hinten hoch weg, dann über die Vorderwand */
+  /* Nach dem Absenden: erst das Blatt … */
+  .tasche-blatt {
+    transition: translate var(--dauer-auftritt) var(--ease-standard) var(--dauer-rueckmeldung);
+    @starting-style {
+      translate: 0 -10rem;
+    }
+  }
+  /* … dann der Deckel: Er klappt nach vorn, erst hinten hoch weg, dann über die Vorderwand */
   [data-tasche='zu'] .tasche-deckel-auf {
     opacity: 1;
     animation: wachsen var(--dauer-rueckmeldung) var(--ease-austritt) 700ms reverse both;
@@ -177,6 +184,12 @@ main:has([data-schritt]) [data-testversion]::details-content {
   inherits: true;
   initial-value: 0;
 }
+/* Wie weit ausgefüllt ist: beim Ändern vom Angabenblatt aus bleibt das voll, während `--wizard-schritt` zurückgeht */
+@property --wizard-stand {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .wizard-schritt {
   --weg: clamp(-1, var(--i) - var(--wizard-schritt), 1);
   translate: calc(var(--weg) * 1rem) 0;
@@ -188,7 +201,7 @@ main:has([data-schritt]) [data-testversion]::details-content {
 /* Die Füllung schiebt sich in die Linie. `contain` schneidet sie ab; mit `overflow: clip` verlöre Chrome beim Zurückgehen die
    Sternform der Marke daneben */
 .wizard-linie {
-  --voll: clamp(0, var(--wizard-schritt) - var(--i) + 1, 1);
+  --voll: clamp(0, var(--wizard-stand) - var(--i) + 1, 1);
   position: relative;
   contain: paint;
   background: var(--background-color-gruen-100);
@@ -207,13 +220,79 @@ main:has([data-schritt]) [data-testversion]::details-content {
   }
 }
 .wizard-gesetzt {
-  --fehlt: clamp(0, var(--i) + 1 - var(--wizard-schritt), 1);
+  --fehlt: clamp(0, var(--i) + 1 - var(--wizard-stand), 1);
   opacity: calc(1 - 0.6 * var(--fehlt));
   scale: calc(1 + 0.35 * var(--fehlt));
 }
 @media (prefers-reduced-motion: no-preference) {
   .wizard {
-    transition: --wizard-schritt var(--dauer-geste) var(--ease-eintritt);
+    transition:
+      --wizard-schritt var(--dauer-geste) var(--ease-eintritt),
+      --wizard-stand var(--dauer-geste) var(--ease-eintritt);
+  }
+}
+
+/*
+ * Angabenblatt der Voranmeldung (Welle 19, `formulare/Angabenblatt.tsx`): das ausgefüllte Papierformular, wie es im Ordner liegt –
+ * gelocht, jede Angabe auf ihrer Linie. Es gleitet einmal von unten auf den Tisch; wer eben etwas geändert hat, sieht dort eine
+ * goldene Marke am Rand. Gedruckt wird nur das Blatt (`druckblatt`).
+ */
+.angabenblatt {
+  position: relative;
+  background: var(--tag-weiss);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-tinte) 10%, transparent),
+    0 1.25rem 2.5rem -1rem color-mix(in oklab, var(--color-tinte) 32%, transparent);
+}
+@media print {
+  .angabenblatt > header {
+    margin-block-start: 14mm !important;
+  }
+}
+.angaben-loch {
+  position: absolute;
+  inset-inline-start: 1.125rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 999px;
+  background: var(--color-sand);
+  box-shadow: inset 0 0.1875rem 0.25rem color-mix(in oklab, var(--color-tinte) 35%, transparent);
+}
+/* Nachts liegt das Blatt etwas gedämpft da, durch die Löcher scheint die Nacht */
+html[data-nacht] .angabenblatt {
+  background: var(--tag-sand);
+  & > .angaben-loch {
+    background: var(--nachtgruen);
+  }
+}
+.angaben-gruppe {
+  position: relative;
+  scroll-margin-top: 6rem;
+}
+.angaben-neu::before {
+  content: '';
+  position: absolute;
+  inset-block: 1.25rem;
+  inset-inline-start: -1.125rem;
+  inline-size: 0.375rem;
+  background: var(--color-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .angaben-kommt {
+    transition:
+      translate var(--dauer-wechsel) var(--ease-eintritt),
+      rotate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      translate: 0 5rem;
+      rotate: 0.8deg;
+    }
+  }
+  .angaben-neu::before {
+    transform-origin: 50% 0;
+    transition: scale var(--dauer-auftritt) var(--ease-eintritt) var(--dauer-wechsel);
+    @starting-style {
+      scale: 1 0;
+    }
   }
 }
 
