@@ -129,7 +129,6 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'schiebefenster',
       'schiebefenster-gegen',
       'wachsen',
-      'aufziehen',
       'hervortreten',
       'fluegel-auf',
       'fluegel-weg',
@@ -145,15 +144,26 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
   /** Bewegungen je Bereich (ADR 0055, Welle 6): eigene Dateien in `app/gestaltung/`, gleiche Regeln */
   const BEREICHE: Record<string, string[]> = {
     'astrolab.css': ['as-heben'],
-    'aufgabe.css': ['loesung-setzt', 'saite-klingt', 'knoten-wandert', 'paar-rueckt', 'paar-rueckt-gerade', 'naht-setzt', 'platte-kommt', 'blatt-geht'],
+    'aufgabe.css': [
+      'tafel-rueckt',
+      'platte-kommt',
+      'blatt-geht',
+      'loesung-setzt',
+      'saite-klingt',
+      'knoten-wandert',
+      'paar-rueckt',
+      'paar-rueckt-gerade',
+      'naht-setzt',
+    ],
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
-    'formular.css': ['stein-setzt'],
+    'formular.css': ['stein-setzt', 'saf-rolle'],
     'raum.css': ['raum-fahrt'],
+    'werte.css': ['werte-steigt', 'werte-setzt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
-    'lernapp.css': ['vorlage-kommt', 'teppich-waechst', 'fliese-setzt-sich', 'feld-glanz', 'reihe-knuepft', 'tor-geht'],
+    'lernapp.css': ['vorlage-kommt', 'teppich-waechst', 'lade-gleitet', 'fliese-setzt-sich', 'feld-glanz', 'reihe-knuepft', 'tor-geht'],
     'lesen.css': ['ranke-zieht', 'ranke-oeffnet', 'mond-zieht'],
-    'gabe.css': ['gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'ziel-oeffnet', 'ziel-schatten'],
+    'gabe.css': ['gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'ziel-oeffnet', 'ziel-schatten', 'kopf-sinkt'],
     'haus.css': [
       'haus-fluegel',
       'haus-bogen',
@@ -191,6 +201,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'tor.css': ['tor-naeher', 'tor-waechst', 'tor-kommt'],
     'werkstatt.css': [
       'lupe-wandert',
+      'himmel-zieht',
       'schale-dreht',
       'schale-rollt',
       'siraze-webt',
@@ -201,6 +212,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     ],
     'torweg.css': [
       'torweg-text',
+      'torweg-leiste',
       'torweg-fluegel',
       'torweg-fluegelschatten',
       'torweg-schein',
@@ -210,7 +222,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'torweg-tor',
       'torweg-welt',
     ],
-    'verwaltung.css': ['dialog-oeffnet'],
+    'verwaltung.css': ['modul-kommt', 'dialog-oeffnet'],
     'woche.css': ['kachel-waechst'],
   };
 

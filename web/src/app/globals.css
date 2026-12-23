@@ -474,10 +474,6 @@ html[data-nacht] .licht-folgt {
 @utility raster-kacheln {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
 }
-/* Begleitspalte neben einem Formular (H-B10): der Kopf so hoch wie nötig, der Rest füllt */
-@utility raster-begleitspalte {
-  grid-template-rows: auto 1fr;
-}
 /* Stammdaten der Verwaltung (Bezeichnung | Wert): Bezeichnungsspalte 14 rem bzw. 9 rem (K-16) */
 @utility raster-stammdaten {
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
@@ -506,10 +502,6 @@ html[data-nacht] .licht-folgt {
 @utility raster-seitenleiste {
   grid-template-columns: --spacing(68) minmax(0, 1fr);
 }
-/* Text neben einer Formularkarte (Anmelden, Registrieren ab lg): die Karte höchstens 480 px (120 Schritte), der Text füllt */
-@utility raster-formularspalte {
-  grid-template-columns: minmax(0, 1fr) minmax(0, --spacing(120));
-}
 
 /* Mehrzeiliges Feld, das mit dem Text wächst (field-sizing: content; dann wirkt `rows` nicht mehr): Mindesthöhe von
    N Zeilen samt Innenabstand py-2.5 und 1-px-Rand oben und unten – min-h-zeilen-2 … min-h-zeilen-4 */
@@ -517,41 +509,6 @@ html[data-nacht] .licht-folgt {
   min-height: calc(--value(integer) * 1lh + --spacing(5) + 2px);
 }
 
-/* Wischreihe am Telefon: Der Rand, hinter dem noch Einträge liegen, läuft über 48 px (12 Schritte) aus – rechts, links
-   oder auf beiden Seiten */
-@utility auslauf-rechts {
-  mask-image: linear-gradient(to left, transparent, black --spacing(12));
-}
-@utility auslauf-links {
-  mask-image: linear-gradient(to right, transparent, black --spacing(12));
-}
-@utility auslauf-beidseitig {
-  mask-image: linear-gradient(to right, transparent, black --spacing(12), black calc(100% - --spacing(12)), transparent);
-}
-
-/* Lern-App (KERN 4.0 §7, ADR 0037 Nr. 6): logische Gegenstücke für Rechts-nach-links. Wischreihe läuft am Anfang bzw.
-   am Ende der Zeile über 48 px aus – in `dir="rtl"` gespiegelt (Verläufe kennen keine logischen Richtungen). */
-@utility auslauf-anfang {
-  mask-image: linear-gradient(to right, transparent, black --spacing(12));
-  &:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
-    mask-image: linear-gradient(to left, transparent, black --spacing(12));
-  }
-}
-@utility auslauf-ende {
-  mask-image: linear-gradient(to left, transparent, black --spacing(12));
-  &:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
-    mask-image: linear-gradient(to right, transparent, black --spacing(12));
-  }
-}
-/* Wortbank und Antwortzeile (B-31): Kacheln umbrechen in Leserichtung; mindestens eine Kachelzeile hoch (Ziel 44 px plus
-   Abstand), damit die leere Antwortzeile nicht zusammenfällt */
-@utility raster-wortbank {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: --spacing(2);
-  min-block-size: calc(--spacing(11) + --spacing(4));
-}
 /* Lektionsleiste (B-28): Füllung skaliert von `inline-start` aus nach dem Anteil `--anteil` (0…1); der Übergang sitzt
    am Element (motion-safe), reduziert ohne Übergang */
 @utility lern-leiste {
@@ -595,11 +552,6 @@ html[data-nacht] .licht-folgt {
 @utility buchstabe-form {
   font-size: calc(var(--text-48) * 4 / 3);
   line-height: 2;
-}
-
-/* Kennzahl in einer Kachel (Bauprojekt): wächst mit der Kachelbreite (Container-Einheit) stufenlos von text-18 bis text-24 */
-@utility kennzahl-fliessend {
-  font-size: clamp(var(--text-18), 12cqi, var(--text-24));
 }
 
 /* Dialoge halten auf jeder Breite 1 rem Abstand zum Fensterrand (Breite und Höhe) */
@@ -652,34 +604,6 @@ html[data-nacht] .licht-folgt {
     --lernseite-rand: 2rem;
   }
 }
-/*
- * Bildfläche ohne Foto (Bildplatzhalter.tsx): ruhiges Achtstern-Gitter (Kern K-008) auf hellem Grün, das nach Sand
- * ausläuft – ein Markenmotiv statt beschrifteter Streifen, solange die Gemeinde kein Foto hinterlegt hat. Tiefgrün mit
- * 5 % Deckkraft (#0e3929 = --color-gruen-950; Daten-URI kennt keine CSS-Variablen). Keine Moschee-, Kuppel- oder
- * Halbmondgrafik (M-018).
- */
-@utility achtstern-flaeche {
-  background-color: var(--background-color-gruen-50);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath fill='%230e3929' fill-opacity='.05' d='M22 12 24.93 14.93H29.07V19.07L32 22 29.07 24.93V29.07H24.93L22 32 19.07 29.07H14.93V24.93L12 22 14.93 19.07V14.93H19.07Z'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--background-color-gruen-50), var(--color-sand));
-  background-size:
-    44px 44px,
-    100% 100%;
-  background-position: center;
-}
-
-/*
- * Achtstern-Band (Kern K-008): Reihe kleiner Achtsterne als schmales Band an Abschnittskanten, 8 % Deckkraft in Tiefgrün
- * (#0e3929 = --color-gruen-950; Daten-URI kennt keine CSS-Variablen). Nie hinter Text. Regelmäßiger Achtstern auf
- * voller Bandhöhe (20 px) im 48-px-Takt (Sichtabnahme E4): bei 1× noch als Stern lesbar, nicht als Punkt.
- */
-@utility achtstern-band {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath fill='%230e3929' fill-opacity='.08' d='M24 0 26.93 2.93H31.07V7.07L34 10 31.07 12.93V17.07H26.93L24 20 21.07 17.07H16.93V12.93L14 10 16.93 7.07V2.93H21.07Z'/%3E%3C/svg%3E");
-  background-size: 48px 20px;
-  background-repeat: repeat-x;
-  background-position: center;
-}
 
 /*
  * Fliesenleiste: eine Reihe glasierter Achtsterne als farbiger Abschluss oben an Dialogen (28 px). Zypresse, Minze,
@@ -689,14 +613,6 @@ html[data-nacht] .licht-folgt {
   background: var(--color-zypresse)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath fill='%231b5440' d='M0 0H28V28H0Z'/%3E%3Cpath fill='%23a5c9b8' stroke='%23f8fbf9' stroke-width='1.4' d='M14.00 1.00L17.81 4.81L23.19 4.81L23.19 10.19L27.00 14.00L23.19 17.81L23.19 23.19L17.81 23.19L14.00 27.00L10.19 23.19L4.81 23.19L4.81 17.81L1.00 14.00L4.81 10.19L4.81 4.81L10.19 4.81Z'/%3E%3Cpath fill='%23d7ae58' d='M14.00 8.60L15.58 10.18L17.82 10.18L17.82 12.42L19.40 14.00L17.82 15.58L17.82 17.82L15.58 17.82L14.00 19.40L12.42 17.82L10.18 17.82L10.18 15.58L8.60 14.00L10.18 12.42L10.18 10.18L12.42 10.18Z'/%3E%3C/svg%3E")
     center / 28px 28px repeat-x;
-}
-
-/* Achtstern-Band hell (Fuß auf Tiefgrün): weiße Sterne mit 8 % Deckkraft */
-@utility achtstern-band-hell {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath fill='%23ffffff' fill-opacity='.08' d='M24 0 26.93 2.93H31.07V7.07L34 10 31.07 12.93V17.07H26.93L24 20 21.07 17.07H16.93V12.93L14 10 16.93 7.07V2.93H21.07Z'/%3E%3C/svg%3E");
-  background-size: 48px 20px;
-  background-repeat: repeat-x;
-  background-position: center;
 }
 
 /* Bühne (ADR 0055): Himmel der Tageszeit mit Schein um die Sonne; Text steht nur auf licht-1 und licht-2 */
@@ -1071,33 +987,9 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     }
   }
 }
-/* Sehr langsame Drehung einer Rosette (zwei Minuten); nur mit motion-safe: verwenden */
-@utility dreht-ruhig {
-  animation: drehen 120s linear infinite;
-}
 /* Gitter einer Platte: läuft von der oberen rechten Ecke zum Text hin aus, damit nichts hinter der Schrift steht */
 @utility platte-auslauf {
   mask-image: radial-gradient(120% 110% at 100% 0%, black 20%, transparent 68%);
-}
-/* Name im Fuß: füllt die Inhaltsbreite (12 Zeichen Kufam fett ≈ 6,7 em) */
-@utility fuss-name {
-  /* Füllt die Inhaltsspalte bis zum rechten Rand, auch wenn sie am Großbild breiter wird */
-  font-size: min(13.6vw, (var(--container-inhalt) - 4rem) * 0.14875);
-  padding-bottom: 0.3em;
-  /* Schlagschatten am Boden: an der Grundlinie gespiegelt, von der Sonne weg geneigt, bei tiefer Sonne länger */
-  &::after {
-    content: attr(data-name) / '';
-    position: absolute;
-    inset-inline: 0;
-    top: 2.5rem;
-    padding-inline: inherit;
-    color: color-mix(in oklab, currentColor 55%, transparent);
-    transform-origin: 50% 0.775em;
-    transform: skewX(calc(var(--sonne-r, -0.5) * -48deg)) scaleY(calc(-0.72 + var(--sonne-h, 0.5) * 0.42));
-    mask-image: linear-gradient(to top, black 18%, transparent 78%);
-    filter: blur(0.6px);
-    pointer-events: none;
-  }
 }
 /* Bogenform (osmanischer Kielbogen) als Ausschnitt einer Bildfläche; streckt sich auf jedes Format */
 @utility bogenform {
@@ -1567,12 +1459,6 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     scale: 1 0;
   }
 }
-/* B-09: eigenes Segment wächst vom Mittelpunkt */
-@keyframes aufziehen {
-  from {
-    scale: 0;
-  }
-}
 /* B-06: Marke tritt hervor */
 @keyframes hervortreten {
   from {
@@ -1844,49 +1730,6 @@ html[data-uebergang='morph'] {
     background: var(--color-gruen-700);
     animation: einblenden var(--dauer-wechsel) var(--ease-standard) calc(var(--anteil) * var(--dauer-moment)) both;
   }
-  /* B-07 Weg der Gemeinde (Auslöser `ErstesSichtbarwerden`): 1400 ms über alle Stationen; Station i tritt hervor, wenn die Linie sie erreicht */
-  [data-sicht] {
-    --dauer-weg: 1400ms;
-  }
-  [data-sicht='bereit'] .weg-linie {
-    scale: 1 0;
-  }
-  [data-sicht='bereit'] .weg-punkt {
-    opacity: 0;
-  }
-  [data-sicht='laeuft'] .weg-linie {
-    transform-origin: top;
-    animation: wachsen calc(var(--dauer-weg) / var(--n)) linear calc((var(--i) + 0.5) * var(--dauer-weg) / var(--n)) both;
-  }
-  [data-sicht='laeuft'] .weg-punkt {
-    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--i) * var(--dauer-weg) / var(--n)) both;
-  }
-  /* B-08 Meilensteinlinie: der erledigte Teil wächst von links (dauer-moment), erledigte Marken treten hervor, wenn er sie erreicht */
-  [data-sicht='bereit'] .meilenstein-fortschritt {
-    scale: 0 1;
-  }
-  [data-sicht='bereit'] .meilenstein-erreicht {
-    opacity: 0;
-  }
-  [data-sicht='laeuft'] .meilenstein-fortschritt {
-    transform-origin: left center;
-    animation: enthuellen var(--dauer-moment) var(--ease-eintritt) both;
-  }
-  [data-sicht='laeuft'] .meilenstein-erreicht {
-    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--anteil) * var(--dauer-moment)) both;
-  }
-  /* B-09 Familie der vier: das eigene Segment wächst einmal aus der Mitte (900 ms, ab dem ersten Bild; nur Compositor) */
-  .familie-eigen {
-    transform-origin: center;
-    animation: aufziehen 900ms var(--ease-eintritt) 200ms both;
-  }
-  /* B-09 wartet bei aktivem Skript, bis NachRuhe data-ruhe="ja" setzt (Seite nach der Hydrierung zur Ruhe); ohne
-     Skript läuft es ab dem ersten Bild wie bisher und endet im Endzustand. */
-  @media (scripting: enabled) {
-    [data-ruhe='nein'] .familie-eigen {
-      animation-play-state: paused;
-    }
-  }
   /* B-12: Lade-Achtstern zeichnet sich höchstens viermal, dann steht er */
   .lade-stern {
     stroke-dasharray: 1;
@@ -2028,7 +1871,6 @@ html[data-uebergang='morph'] {
   .bogen-enthuellt-inhalt,
   .bogen-punkt-erreicht::after,
   .marke-tritt-hervor,
-  .familie-eigen,
   .lade-stern,
   .schreibweg-zug,
   .lernweg-welle,
@@ -2087,12 +1929,6 @@ html[data-uebergang='morph'] {
     animation: none !important;
     transition: none !important;
     box-shadow: none !important;
-  }
-  [data-sicht='bereit'] :is(.weg-linie, .meilenstein-fortschritt) {
-    scale: none;
-  }
-  [data-sicht='bereit'] :is(.weg-punkt, .meilenstein-erreicht) {
-    opacity: 1;
   }
 
   /* Rahmen: neben dem Inhalt nur der Kopf, und von ihm nur der Logo-Link */
@@ -2157,8 +1993,8 @@ html[data-uebergang='morph'] {
   main :is(.himmel-raster, svg[aria-hidden='true']:has(> defs > pattern):not([data-druckbild] *), [class*='bg-linear-to-']) {
     display: none !important;
   }
-  /* Pillen und die Zeichen der Momente (Wegpunkte, Linien) sind klein und tragen Bedeutung: in Farbe drucken */
-  main :is([class~='rounded-pill'], [class~='sternform'], .weg-linie, [class*='meilenstein']) {
+  /* Pillen und Sternzeichen sind klein und tragen Bedeutung: in Farbe drucken */
+  main :is([class~='rounded-pill'], [class~='sternform']) {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
