@@ -140,7 +140,7 @@
   }
 }
 /* Tablet: zwei mal zwei Blätter, sonst drängen sich die Titel */
-@media (width >= 48rem) and (width < 64rem) {
+@media (width >= 48rem) and (width < 80rem) {
   .rolle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: calc(var(--spacing) * 10);
@@ -457,5 +457,92 @@
   }
   to {
     transform: translateY(6rem);
+  }
+}
+
+/* ---------- Muqarnas (components/website/muster/Gewoelbe): vom geritzten Plan zum Gewölbe ---------- */
+.gewoelbe {
+  /* Licht: seitlich nach der Sonne, von oben umso stärker, je höher sie steht */
+  --licht-x: var(--sonne-r, -0.5);
+  --licht-y: calc(-0.4 - 0.55 * var(--sonne-h, 0.5));
+  --blick: min(100svh, 130vw);
+}
+/* Das Gewölbe füllt den Bildschirm bis in die Ecken (Rand bei 860 von 720 Einheiten) */
+.gewoelbe-blick {
+  position: relative;
+  block-size: var(--blick);
+  overflow: clip;
+  background: var(--color-sand);
+  & > svg {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: calc(hypot(100vw, var(--blick)) * 0.86);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    overflow: visible;
+  }
+}
+.gewoelbe-plan {
+  fill: none;
+  stroke: rgb(from var(--color-tinte) r g b / 0.55);
+  stroke-width: 2;
+}
+/* Helligkeit einer Wand = Winkel zwischen ihr und dem Licht; `--dreh` steht an der Nische, `--n` an der Wand */
+.mq-wand,
+.mq-zapfen-schatten {
+  --l: calc(cos(var(--dreh) + var(--n)) * var(--licht-x) + sin(var(--dreh) + var(--n)) * var(--licht-y));
+  fill: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--glasur), var(--color-weiss) calc(max(0, var(--l)) * 38%)),
+    var(--color-gruen-950) calc(max(0, var(--l) * -1) * 72%)
+  );
+  stroke: none;
+}
+.mq-links {
+  --n: 28deg;
+}
+.mq-rechts {
+  --n: 152deg;
+}
+.mq-zapfen {
+  fill: color-mix(in oklab, var(--color-weiss), var(--color-gruen-950) 6%);
+  stroke: none;
+}
+.mq-zapfen-schatten {
+  --glasur: var(--color-linie);
+  --n: 180deg;
+}
+.mq-kante {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.mq-kranz {
+  filter: drop-shadow(calc(var(--licht-x) * -12px) 10px 7px rgb(from var(--color-gruen-950) r g b / 0.6));
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Der Blick bleibt stehen, bis der letzte Kranz sitzt */
+    .gewoelbe {
+      --blick: 100svh;
+      block-size: 210svh;
+      view-timeline: --gewoelbe block;
+    }
+    .gewoelbe-blick {
+      position: sticky;
+      inset-block-start: 0;
+    }
+    .gewoelbe-stufe {
+      animation: kranz-steigt linear both;
+      animation-timeline: --gewoelbe;
+      animation-range: contain calc(4% + var(--stufe) * 20%) contain calc(26% + var(--stufe) * 20%);
+    }
+  }
+}
+@keyframes kranz-steigt {
+  from {
+    opacity: 0;
+    transform: scale(1.14) rotate(11.25deg);
   }
 }

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Leitsatz } from '@/components/website/Leitsatz';
 import { Lichtschrift } from '@/components/website/lichtschrift/Lichtschrift';
+import { Gewoelbe } from '@/components/website/muster/Gewoelbe';
 import { Holztuer } from '@/components/website/muster/Holztuer';
 import { Lupe } from '@/components/website/muster/Lupe';
 import { Rolle } from '@/components/website/muster/Rolle';
@@ -22,11 +23,12 @@ import { cn } from '@/lib/utils';
 
 export const ensureStatic = 'navigation';
 
-const TEILE = ['fliese', 'tuer', 'schrift', 'licht', 'teppich'] as const;
+const TEILE = ['fliese', 'tuer', 'gewoelbe', 'schrift', 'licht', 'teppich'] as const;
 type Teil = (typeof TEILE)[number];
 const ZIELE: Record<Teil, Ziel> = {
   fliese: '/fliesenwerkstatt',
   tuer: '/ueber-uns',
+  gewoelbe: '/gebetszeiten',
   schrift: '/elifbe',
   licht: '/grusskarte',
   teppich: '/veranstaltungen',
@@ -34,9 +36,10 @@ const ZIELE: Record<Teil, Ziel> = {
 const BOEGEN: Record<Teil, { flaeche: string; gitter: 'acht' | 'tuer72' | 'zwoelf' | 'quadrat10' | 'vier' }> = {
   fliese: { flaeche: 'bg-tuerkis', gitter: 'acht' },
   tuer: { flaeche: 'bg-gruen-700', gitter: 'tuer72' },
+  gewoelbe: { flaeche: 'bg-koralle', gitter: 'acht' },
   schrift: { flaeche: 'bg-kobalt', gitter: 'vier' },
   licht: { flaeche: 'bg-gruen-950', gitter: 'zwoelf' },
-  teppich: { flaeche: 'bg-koralle', gitter: 'quadrat10' },
+  teppich: { flaeche: 'bg-tuerkis', gitter: 'quadrat10' },
 };
 const QUELLEN = [
   { name: 'Kubadabad Palace', haus: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Kubadabad_Palace' },
@@ -50,6 +53,13 @@ const QUELLEN = [
     haus: 'Prilozi za orijentalnu filologiju, Sarajevo',
     url: 'https://pof.ois.unsa.ba/index.php/pof/article/view/158',
   },
+  {
+    name: 'Muqarnas: Visualization of a 3D Vault',
+    haus: 'Universität Heidelberg',
+    url: 'https://vngg.iwr.uni-heidelberg.de/Muqarnas/',
+  },
+  { name: 'Muqarnas Harb', haus: 'fransvanschooten.nl', url: 'https://www.fransvanschooten.nl/muqarnas_Harb.htm' },
+  { name: 'Muqarnas', haus: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Muqarnas' },
   {
     name: 'Early Qur’ans (8th–Early 13th Century)',
     haus: 'The Metropolitan Museum of Art',
@@ -113,7 +123,7 @@ async function Handwerk({ teil, ton, klasse, kinder }: { teil: Teil; ton: 'hell'
 const HAELFTE = 'px-4 py-abschnitt md:px-8 lg:max-w-(--container-inhalt)';
 
 /**
- * „Woher die Muster kommen“ (ADR 0055): fünf Handwerke, fünf Bühnen – Fliesenwand, Holztür, Schrift, Lichtschrift und
+ * „Woher die Muster kommen“ (ADR 0055): sechs Handwerke, sechs Bühnen – Fliesenwand, Holztür, Gewölbe, Schrift, Lichtschrift und
  * Teppich. Statisch, ohne eigenes JavaScript; die Bewegung hängt nur am Rollen. Angaben mit Quellen am Ende.
  */
 export default async function MusterSeite() {
@@ -124,15 +134,15 @@ export default async function MusterSeite() {
       <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       <nav aria-label={t('uebersicht')} className="mx-auto max-w-(--container-inhalt) px-4 pt-3 md:px-8 md:pt-abschnitt">
-        <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
           {TEILE.map((teil) => (
-            <li key={teil} className="max-sm:col-span-2 max-sm:nth-[n+4]:col-span-3">
+            <li key={teil} className="max-sm:col-span-2">
               <a
                 href={`#${teil}`}
                 className={cn(
                   'group relative isolate flex druck flex-col items-center justify-end overflow-clip bogenform px-1 pb-3 text-center text-weiss no-underline outline-weiss hover:text-weiss focus-visible:-outline-offset-8 sm:px-3 sm:pb-5',
                   BOEGEN[teil].flaeche,
-                  'aspect-4/5 max-sm:in-[li:nth-child(n+4)]:aspect-8/6',
+                  'aspect-4/5',
                 )}
               >
                 <Gitter
@@ -158,19 +168,24 @@ export default async function MusterSeite() {
         <Leitsatz>{t('leitsatz')}</Leitsatz>
       </div>
 
-      <section id="fliese" aria-labelledby="fliese-titel" className="grid bg-gruen-950 text-weiss lg:grid-cols-2">
-        <div className={cn(HAELFTE, 'flex items-center lg:justify-end')}>
+      <section id="fliese" aria-labelledby="fliese-titel" className="grid bg-gruen-950 text-weiss md:grid-cols-2">
+        <div
+          className={cn(
+            HAELFTE,
+            'flex items-center lg:justify-end wand:justify-start wand:pl-[calc((100vw-var(--container-inhalt))/2+2rem)]',
+          )}
+        >
           <Handwerk
             teil="fliese"
             ton="dunkel"
-            klasse="lg:max-w-xl"
+            klasse="lg:max-w-xl wand:max-w-3xl"
             kinder={<p className="max-w-text text-18 leading-normal text-pretty text-gruen-100 md:text-20">{t('fliese.lupe')}</p>}
           />
         </div>
-        <Lupe className="aspect-square max-h-[120svh] lg:aspect-auto lg:min-h-184" unten={<SternwandZeichnung />}>
+        <Lupe className="max-md:aspect-square md:min-h-184 wand:min-h-[84svh]" unten={<SternwandZeichnung />}>
           <Sternwand />
         </Lupe>
-        <div className="lg:col-span-2">
+        <div className="md:col-span-2">
           <Rolle />
         </div>
       </section>
@@ -180,6 +195,13 @@ export default async function MusterSeite() {
           <Handwerk teil="tuer" ton="hell" klasse="mx-auto max-w-3xl" />
         </Holztuer>
       </div>
+
+      <section id="gewoelbe" aria-labelledby="gewoelbe-titel" className="bg-papier">
+        <Gewoelbe />
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+          <Handwerk teil="gewoelbe" ton="hell" klasse="max-w-3xl" />
+        </div>
+      </section>
 
       <section id="schrift" aria-labelledby="schrift-titel" className="bg-papier">
         <figure className="grid border-b-2 border-tinte md:grid-cols-2">
