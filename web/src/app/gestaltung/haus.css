@@ -1,5 +1,14 @@
 /* Gestaltung „haus“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
+/* Wand aus ungebrannten Fliesen (`LeereWand`): warmer Ton, die Linien sind nur angeritzt */
+.leere-wand {
+  --ton: color-mix(in oklab, var(--color-koralle) 40%, var(--color-gold));
+  --ton-grund: color-mix(in oklab, var(--ton) 62%, var(--color-papier));
+  --ton-stern: color-mix(in oklab, var(--ton) 40%, var(--color-papier));
+  --ton-fuge: color-mix(in oklab, var(--ton) 82%, var(--color-tinte));
+  --ton-ritz: color-mix(in oklab, var(--ton) 72%, var(--color-papier));
+}
+
 /*
  * Vier Tore der Organisationen: Kielbogen (osmanische Tür), Fächerbogen (seldschukisches Portal), Stufennische (Gebetsteppich)
  * und Rundbogen. Der Bogen behält seine Form, nur die Seiten werden länger (`slice` auf einer sehr hohen Zeichenfläche).

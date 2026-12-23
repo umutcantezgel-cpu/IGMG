@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereWand } from '@/components/website/LeereWand';
 import { klassen } from '@/lib/klassen';
 import { KategorieMarke } from './KategorieMarke';
 
@@ -92,8 +92,7 @@ export function NachrichtenFilter({
           )
         ) : (
           <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
-            <div role="status" className="flex flex-col items-start gap-5 border-y-2 border-tinte py-12 md:py-16">
-              <Zustandsgrafik art="leer" />
+            <LeereWand status>
               <p className="max-w-text font-display text-display-2 font-bold text-balance">{texte.leerTitel}</p>
               {filter === 'alle' ? (
                 leerSchritt
@@ -106,7 +105,7 @@ export function NachrichtenFilter({
                   {texte.alle}
                 </button>
               )}
-            </div>
+            </LeereWand>
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@ import { HadithListe } from '@/components/website/hadith/HadithListe';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereWand } from '@/components/website/LeereWand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -53,8 +53,7 @@ export default async function HadithAuswahlSeite() {
             />
           </div>
         ) : (
-          <div role="status" className="flex flex-col items-start gap-5 rounded-lg bg-sand p-6 md:p-12">
-            <Zustandsgrafik art="leer" />
+          <LeereWand status>
             <h2 className="text-display-2 font-bold">{t('leerTitel')}</h2>
             <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('leerText')}</p>
             <Link
@@ -64,7 +63,7 @@ export default async function HadithAuswahlSeite() {
               <ArrowLeft aria-hidden className="size-5" />
               {t('zurueck')}
             </Link>
-          </div>
+          </LeereWand>
         )}
         {auswahl.sammlung ? <QuellenZeile /> : null}
       </div>

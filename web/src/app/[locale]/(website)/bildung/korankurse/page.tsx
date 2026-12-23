@@ -4,7 +4,7 @@ import { CourseCard } from '@/components/website/CourseCard';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereWand } from '@/components/website/LeereWand';
 import { AllgemeineInformationen } from '@/components/website/korankurse/AllgemeineInformationen';
 import { AnmeldeKarte } from '@/components/website/korankurse/AnmeldeKarte';
 import { KursWeg } from '@/components/website/korankurse/KursWeg';
@@ -69,18 +69,15 @@ export default async function KorankurseSeite() {
                 ))}
               </ul>
             ) : (
-              <div className="flex flex-col items-start gap-6 border-y-2 border-tinte py-10 md:flex-row md:items-center md:gap-12">
-                <Zustandsgrafik art="leer" />
-                <div className="flex flex-col items-start gap-5">
-                  <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
-                  <Link
-                    href="/kontakt"
-                    className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss"
-                  >
-                    {t('kontaktKnopf')}
-                  </Link>
-                </div>
-              </div>
+              <LeereWand>
+                <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
+                <Link
+                  href="/kontakt"
+                  className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss"
+                >
+                  {t('kontaktKnopf')}
+                </Link>
+              </LeereWand>
             )}
           </div>
         </div>

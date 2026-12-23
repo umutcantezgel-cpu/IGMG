@@ -14,7 +14,7 @@ import { Festband } from '@/components/website/lichtschrift/Lichterband';
 import { PrayerTimesBar } from '@/components/website/PrayerTimesBar';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereWand } from '@/components/website/LeereWand';
 import { DachverbandAbschnitt } from '@/components/website/dachverband/DachverbandAbschnitt';
 import type { Locale } from '@/i18n/routing';
 import { gemeindeGraph } from '@/lib/seo/jsonld';
@@ -97,10 +97,9 @@ export default async function Startseite() {
               ) : null}
             </>
           ) : (
-            <div className="flex flex-col items-center gap-4 rounded-lg bg-sand px-6 py-12 text-center">
-              <Zustandsgrafik art="leer" />
-              <p className="max-w-text text-20 text-tinte-2">{t('keineVeranstaltungen')}</p>
-            </div>
+            <LeereWand>
+              <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineVeranstaltungen')}</p>
+            </LeereWand>
           )}
         </div>
       </section>

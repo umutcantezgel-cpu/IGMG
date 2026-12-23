@@ -5,7 +5,7 @@ import { Buecherregal } from '@/components/website/hadith/Buecherregal';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { LeereWand } from '@/components/website/LeereWand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -73,8 +73,7 @@ export default async function BukhariSeite() {
       ) : null}
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
         {schalter && u.buecher.length ? null : (
-          <div className="flex flex-col items-start gap-5 rounded-lg bg-sand p-6 md:p-12">
-            <Zustandsgrafik art="leer" />
+          <LeereWand>
             {schalter ? (
               <p className="max-w-text text-20 text-tinte-2">{t('leer')}</p>
             ) : (
@@ -90,7 +89,7 @@ export default async function BukhariSeite() {
                 </Link>
               </>
             )}
-          </div>
+          </LeereWand>
         )}
         {u.sammlung ? <QuellenZeile /> : null}
       </div>
