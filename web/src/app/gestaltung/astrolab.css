@@ -1,0 +1,118 @@
+/* Astrolabium (Welle 6, ADR 0055): Winkel kommen als Variablen aus der Insel, Bewegung nur als Übergang. */
+.as-netz {
+  transform: rotate(var(--as-netz, 0deg));
+}
+.as-lineal {
+  transform: rotate(var(--as-lineal, 0deg));
+}
+.as-stunden {
+  transform: rotate(var(--as-stunden, 0deg));
+}
+/* Ort der Sonne im Netz: Rektaszension als Winkel, Deklination als Abstand (stereografisch, Äquator 262,6) */
+.as-sonne {
+  --r: calc(262.6px * tan((90deg - var(--as-dekl, 0) * 1deg) / 2));
+  transform: rotate(var(--as-ra, 0deg)) translateY(calc(var(--r) * -1));
+}
+.as-sonnenweg {
+  r: calc(262.6px * tan((90deg - var(--as-dekl, 0) * 1deg) / 2));
+}
+/* Regler: dünne Bahn, Sonne als Griff (Achtstern) */
+.as-regler {
+  appearance: none;
+  background: linear-gradient(currentcolor, currentcolor) center / 100% 3px no-repeat;
+}
+.as-regler::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--licht-knopf);
+  clip-path: polygon(
+    50% 0,
+    64.6% 14.6%,
+    85.4% 14.6%,
+    85.4% 35.4%,
+    100% 50%,
+    85.4% 64.6%,
+    85.4% 85.4%,
+    64.6% 85.4%,
+    50% 100%,
+    35.4% 85.4%,
+    14.6% 85.4%,
+    14.6% 64.6%,
+    0 50%,
+    14.6% 35.4%,
+    14.6% 14.6%,
+    35.4% 14.6%
+  );
+}
+.as-regler::-moz-range-thumb {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--licht-knopf);
+  clip-path: polygon(
+    50% 0,
+    64.6% 14.6%,
+    85.4% 14.6%,
+    85.4% 35.4%,
+    100% 50%,
+    85.4% 64.6%,
+    85.4% 85.4%,
+    64.6% 85.4%,
+    50% 100%,
+    35.4% 85.4%,
+    14.6% 85.4%,
+    14.6% 64.6%,
+    0 50%,
+    14.6% 35.4%,
+    14.6% 14.6%,
+    35.4% 14.6%
+  );
+}
+
+/* Die vier Teile liegen übereinander und heben sich beim Rollen voneinander ab */
+@property --as-hub {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.as-stapel {
+  perspective: 1500px;
+}
+.as-stapel > div {
+  transform-style: preserve-3d;
+  transform: translateY(12%) rotateX(62deg) rotateZ(-32deg);
+}
+.as-stapel svg {
+  transform: translateZ(calc(var(--lage) * var(--as-hub) * var(--abstand, 11rem)));
+}
+@media (max-width: 47.99rem) {
+  .as-stapel {
+    --abstand: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-gleitet] :is(.as-netz, .as-lineal, .as-stunden, .as-sonne) {
+    transition: transform 1600ms var(--ease-standard);
+  }
+  [data-gleitet] .as-sonnenweg {
+    transition: r 1600ms var(--ease-standard);
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .as-teile {
+      view-timeline: --as-teile block;
+    }
+    .as-stapel {
+      animation: as-heben linear both;
+      animation-timeline: --as-teile;
+      animation-range: entry 40% contain 80%;
+    }
+  }
+}
+@keyframes as-heben {
+  from {
+    --as-hub: 0.06;
+  }
+}

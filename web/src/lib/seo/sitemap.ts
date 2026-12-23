@@ -47,6 +47,7 @@ export const FESTE_ZIELE = [
   '/hadsch-umra',
   '/fliesenwerkstatt',
   '/muster',
+  '/astrolabium',
   '/grusskarte',
   '/urkunde',
 ] as const satisfies readonly Ziel[];

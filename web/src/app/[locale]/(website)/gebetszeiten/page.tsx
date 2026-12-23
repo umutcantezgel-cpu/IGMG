@@ -2,6 +2,7 @@ import { BellRing, List, LocateFixed, Maximize, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { AstrolabBand } from '@/components/website/astrolab/AstrolabBand';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { EinstellungenPanel } from '@/components/website/gebetszeiten/EinstellungenPanel';
 import { Jahresbild } from '@/components/website/gebetszeiten/jahr/Jahresbild';
@@ -367,6 +368,7 @@ export default async function GebetszeitenSeitePage() {
       <div className="pt-12 pb-12 md:pt-24 md:pb-24">
         <GebetszeitenFaq />
       </div>
+      <AstrolabBand />
     </Seitenrahmen>
   );
 }

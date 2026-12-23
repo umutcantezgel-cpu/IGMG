@@ -1,0 +1,488 @@
+{
+  "de": {
+    "astrolabium": {
+      "kennung": "Himmel und Zeit",
+      "titel": "Astrolabium",
+      "untertitel": "Der Himmel über Wetzlar als Scheibe. Drehen Sie an der Zeit und sehen Sie, wie die Gebetszeiten entstehen.",
+      "metaBeschreibung": "Ein Astrolabium zum Drehen: der Himmel über Wetzlar, die sechs Gebetszeiten und die Qibla auf einer gerechneten Scheibe, dazu die Geschichte des Instruments.",
+      "insel": {
+        "bild": "Astrolabium für Wetzlar: eine Scheibe mit Tag, Dämmerung und Nacht, darüber ein drehbares Netz mit Sonne und Sternen",
+        "uhrzeit": "Uhrzeit",
+        "uhr": "{zeit} Uhr",
+        "tag": "Tag im Jahr",
+        "ueber": "Die Sonne steht {hoehe}° hoch, Richtung {richtung}.",
+        "unter": "Die Sonne steht {hoehe}° unter dem Horizont.",
+        "phasen": {
+          "nacht": "Nacht",
+          "morgen": "Morgendämmerung",
+          "tag": "Tag",
+          "abend": "Abenddämmerung"
+        },
+        "richtungen": ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"],
+        "jetzt": "Jetzt",
+        "heute": "Heute",
+        "gebete": "Gebetszeiten heute",
+        "entdecken": "Ansehen",
+        "hinweis": "Die Uhrzeiten der Gemeinde enthalten einen kleinen Abstand, darum steht die Sonne bei „Aufgang“ noch knapp unter der Linie. Die Scheibe erklärt, sie ersetzt keinen Kalender. Verbindlich sind die",
+        "verweis": "Gebetszeiten der Gemeinde",
+        "laengster": "Längster Tag",
+        "laengsterText": "21. Juni, kurz vor halb zwei nachts: Die Sonne erreicht die dunkle Mitte der Nacht nicht. In Wetzlar wird es um diese Zeit nie ganz dunkel, darum brauchen Imsak und Isha im Sommer eine eigene Regel.",
+        "kuerzester": "Kürzester Tag",
+        "kuerzesterText": "21. Dezember, mittags: Die Sonne steht nur 16° hoch. Auf ihrem Weg über die Scheibe bleibt sie kaum acht Stunden im Tag.",
+        "gleiche": "Tag und Nacht gleich",
+        "gleicheText": "20. März: Die Sonne geht genau im Osten auf und genau im Westen unter. Ihr Weg liegt auf dem Äquator der Scheibe.",
+        "qibla": "Sonne über der Qibla",
+        "qiblaText": "Um {zeit} Uhr steht die Sonne genau in Richtung Mekka. Ihr eigener Schatten zeigt dann in die Gegenrichtung.",
+        "qiblaNie": "An diesem Tag geht die Sonne erst rechts von der Qibla auf. Ziehen Sie den Tag weiter ins Jahr.",
+        "sterne": "Jetzt über Wetzlar:",
+        "sterneTag": "Am Tag überstrahlt die Sonne die Sterne. Ihre Spitzen auf dem Netz drehen sich trotzdem mit."
+      },
+      "platte": {
+        "ort": "Wetzlar · 50° 34′ Nord",
+        "qibla": "Qibla",
+        "nachmittag": "Asr"
+      },
+      "lesen": {
+        "titel": "So lesen Sie die Scheibe",
+        "horizont": "Weiße Linie",
+        "horizontText": "Der Horizont. Berührt ihn die Sonne, ist Sonnenaufgang oder beginnt Maghrib.",
+        "daemmerung": "Rot und Blau",
+        "daemmerungText": "Die Dämmerung. Am Rand zur Nacht, 18° unter dem Horizont, liegen Imsak und Isha.",
+        "schatten": "Punktlinie",
+        "schattenText": "Asr. Hier ist ein Schatten um eine Stablänge länger als am Mittag.",
+        "mittag": "Senkrechte",
+        "mittagText": "Süden. Steht die Sonne hier am höchsten, beginnt kurz danach Dhuhr."
+      },
+      "teile": {
+        "titel": "Vier Teile, ein Himmel",
+        "text": "Ein Astrolabium ist ein Stapel. Jede Lage hat eine Aufgabe, und jede hat einen arabischen Namen.",
+        "umm": {
+          "wort": "Umm",
+          "sinn": "Mutter",
+          "text": "Der Körper aus Messing. Er trägt alles andere, am Rand stehen die Stunden. Der Griff oben heißt Kursī, Thron."
+        },
+        "safiha": {
+          "wort": "Safīha",
+          "sinn": "Platte",
+          "text": "Die Himmelskarte für einen Ort. Wer reiste, legte eine andere Platte ein: Auf einem Astrolabium aus Toledo von 1068 stehen Mekka, Bagdad, Damaskus, Tunis und Fes. Diese hier ist für Wetzlar gerechnet."
+        },
+        "ankabut": {
+          "wort": "ʿAnkabūt",
+          "sinn": "Spinne",
+          "text": "Das durchbrochene Netz dreht sich über der Platte. Jede Spitze zeigt auf einen Stern, der Ring trägt den Weg der Sonne durch das Jahr."
+        },
+        "idada": {
+          "wort": "ʿIdāda",
+          "sinn": "Lineal",
+          "text": "Damit peilte man die Sonne an und las ihre Höhe ab. Das europäische Wort Alhidade kommt daher."
+        }
+      },
+      "muvakkit": {
+        "wort": "Muvakkit",
+        "titel": "Beruf: Zeit",
+        "text": "In Kairo arbeiteten ab dem 13. Jahrhundert eigene Zeitrechner an den Moscheen. Auf Türkisch heißen sie Muvakkit. Neben der Fatih-Moschee in Istanbul stand eines der ersten Muvakkithane, ein Haus nur für die Zeit.",
+        "hier": "Viele Astrolabien tragen eigene Linien für Morgendämmerung, Mittag und Nachmittag. Manche zeigen auch die Qibla bestimmter Städte.",
+        "ziel": "Zu den Gebetszeiten"
+      },
+      "werkstatt": {
+        "titel": "Eine Tochter lernt das Handwerk",
+        "text": "Al-ʿIdschliyya, Tochter eines Astrolabienbauers, lernte im 10. Jahrhundert bei einem Meister in Bagdad und war am Hof Saif ad-Daulas, des Emirs von Aleppo. Überliefert ist sie in einem einzigen Satz. Der Vorname Mariam, der heute oft dazu genannt wird, ist erst modern.",
+        "herkunft": "Ein Erbe, weitergebaut",
+        "herkunftText": "Das Prinzip stammt aus der griechischen Antike. Ab dem 8. Jahrhundert bauten Gelehrte in der islamischen Welt es nach und entwickelten es weiter. Das älteste datierte islamische Astrolabium, das erhalten ist, trägt den Namen Nastulus und das Jahr 315 der Hidschra, also 927 oder 928."
+      },
+      "sterne": {
+        "titel": "Der Himmel spricht Arabisch",
+        "text": "Viele Sterne tragen bis heute arabische Namen. Sie kamen mit Sternkarten und Astrolabien nach Europa.",
+        "aldebaran": {
+          "name": "Aldebaran",
+          "sinn": "der Folgende"
+        },
+        "wega": {
+          "name": "Wega",
+          "sinn": "der herabstoßende Adler"
+        },
+        "atair": {
+          "name": "Atair",
+          "sinn": "der fliegende Adler"
+        },
+        "deneb": {
+          "name": "Deneb",
+          "sinn": "Schwanz der Henne"
+        },
+        "rigel": {
+          "name": "Rigel",
+          "sinn": "Fuß der Dschauzāʾ, einer Gestalt im Orion"
+        },
+        "beteigeuze": {
+          "name": "Beteigeuze",
+          "sinn": "Hand der Dschauzāʾ"
+        },
+        "algol": {
+          "name": "Algol",
+          "sinn": "Kopf des Dämons"
+        },
+        "denebola": {
+          "name": "Denebola",
+          "sinn": "Schwanz des Löwen"
+        },
+        "alphard": {
+          "name": "Alphard",
+          "sinn": "der Einzelne"
+        },
+        "sirius": {
+          "name": "Sirius"
+        },
+        "arktur": {
+          "name": "Arktur"
+        },
+        "spica": {
+          "name": "Spica"
+        },
+        "capella": {
+          "name": "Capella"
+        },
+        "prokyon": {
+          "name": "Prokyon"
+        },
+        "regulus": {
+          "name": "Regulus"
+        }
+      },
+      "quellen": {
+        "titel": "Zum Weiterlesen",
+        "text": "Auf diese Seiten stützen sich die Angaben. Die Links führen aus der Website heraus.",
+        "extern": "externe Seite",
+        "englisch": "auf Englisch"
+      },
+      "band": {
+        "titel": "Wie die Zeiten entstehen",
+        "text": "Drehen Sie den Himmel über Wetzlar: Ein Astrolabium zeigt, warum Imsak, Asr und Isha jeden Tag wandern.",
+        "ziel": "Astrolabium öffnen"
+      }
+    }
+  },
+  "tr": {
+    "astrolabium": {
+      "kennung": "Gökyüzü ve zaman",
+      "titel": "Usturlap",
+      "untertitel": "Wetzlar’ın gökyüzü bir diskin üzerinde. Zamanı çevirin, namaz vakitlerinin nasıl oluştuğunu görün.",
+      "metaBeschreibung": "Çevrilebilen bir usturlap: Wetzlar’ın gökyüzü, altı vakit ve kıble tek bir diskte; yanında aletin tarihi.",
+      "insel": {
+        "bild": "Wetzlar için usturlap: gündüz, alacakaranlık ve gece bölgeleri olan bir disk, üzerinde Güneş ve yıldızları taşıyan döner bir ağ",
+        "uhrzeit": "Saat",
+        "uhr": "Saat {zeit}",
+        "tag": "Yılın günü",
+        "ueber": "Güneş {hoehe}° yükseklikte, yönü {richtung}.",
+        "unter": "Güneş ufkun {hoehe}° altında.",
+        "phasen": {
+          "nacht": "Gece",
+          "morgen": "Sabah alacakaranlığı",
+          "tag": "Gündüz",
+          "abend": "Akşam alacakaranlığı"
+        },
+        "richtungen": ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"],
+        "jetzt": "Şimdi",
+        "heute": "Bugün",
+        "gebete": "Bugünün vakitleri",
+        "entdecken": "Göster",
+        "hinweis": "Cemaatin vakitlerinde küçük bir pay vardır; bu yüzden güneş doğuşunda Güneş hâlâ çizginin biraz altındadır. Bu disk anlatmak içindir, takvimin yerini tutmaz. Esas olan",
+        "verweis": "cemaatimizin namaz vakitleridir",
+        "laengster": "En uzun gün",
+        "laengsterText": "21 Haziran, gece bir buçuğa doğru: Güneş gecenin karanlık bölgesine ulaşmıyor. Wetzlar’da bu günlerde hava hiç tam kararmaz; bu yüzden yazın imsak ve yatsı için ayrı bir kural gerekir.",
+        "kuerzester": "En kısa gün",
+        "kuerzesterText": "21 Aralık, öğle vakti: Güneş yalnızca 16° yükseklikte. Diskteki yolunda ancak sekiz saat kadar gündüzde kalıyor.",
+        "gleiche": "Gece ile gündüz eşit",
+        "gleicheText": "20 Mart: Güneş tam doğudan doğar, tam batıdan batar. Yolu diskin ekvatoru üzerindedir.",
+        "qibla": "Güneş kıblede",
+        "qiblaText": "Saat {zeit} olduğunda Güneş tam Mekke yönündedir. Gölgeniz o anda ters yönü gösterir.",
+        "qiblaNie": "Bu günde Güneş kıblenin sağından doğuyor. Günü yılın ilerisine kaydırın.",
+        "sterne": "Şu an Wetzlar’ın üzerinde:",
+        "sterneTag": "Gündüz Güneş yıldızları bastırır. Ağdaki uçları yine de dönmeye devam eder."
+      },
+      "platte": {
+        "ort": "Wetzlar · 50° 34′ Kuzey",
+        "qibla": "Kıble",
+        "nachmittag": "İkindi"
+      },
+      "lesen": {
+        "titel": "Disk nasıl okunur",
+        "horizont": "Beyaz çizgi",
+        "horizontText": "Ufuk. Güneş ona değdiğinde güneş ya da akşam vaktidir.",
+        "daemmerung": "Kırmızı ve mavi",
+        "daemmerungText": "Alacakaranlık. Gecenin sınırında, ufkun 18° altında imsak ve yatsı bulunur.",
+        "schatten": "Noktalı çizgi",
+        "schattenText": "İkindi. Burada gölge, öğledekinden bir çubuk boyu daha uzundur.",
+        "mittag": "Dik çizgi",
+        "mittagText": "Güney. Güneş burada en yüksektedir, hemen ardından öğle başlar."
+      },
+      "teile": {
+        "titel": "Dört parça, bir gökyüzü",
+        "text": "Usturlap üst üste konmuş parçalardan oluşur. Her katın bir görevi ve Arapça bir adı vardır.",
+        "umm": {
+          "wort": "Ümm",
+          "sinn": "anne",
+          "text": "Pirinç gövde. Bütün parçaları o taşır, kenarında saatler yazar. Üstteki askıya kürsî denir."
+        },
+        "safiha": {
+          "wort": "Safîha",
+          "sinn": "levha",
+          "text": "Bir yerin gökyüzü haritası. Yolculuğa çıkan başka bir levha takardı: Toledo’da 1068’de yapılan bir usturlapta Mekke, Bağdat, Şam, Tunus ve Fes yazar. Buradaki levha Wetzlar için hesaplandı."
+        },
+        "ankabut": {
+          "wort": "Ankebût",
+          "sinn": "örümcek",
+          "text": "Delikli ağ, levhanın üzerinde döner. Her uç bir yıldızı gösterir, halka Güneş’in yıl boyunca izlediği yolu taşır."
+        },
+        "idada": {
+          "wort": "İdâde",
+          "sinn": "cetvel",
+          "text": "Güneş’e bununla nişan alınır, yüksekliği okunurdu. Avrupa dillerindeki alidat sözcüğü buradan gelir."
+        }
+      },
+      "muvakkit": {
+        "wort": "Muvakkit",
+        "titel": "Mesleği: zaman",
+        "text": "Kahire’de 13. yüzyıldan itibaren camilerde vakit hesaplayan görevliler çalışırdı. Türkçede onlara muvakkit denir. İstanbul’da Fatih Camii’nin yanında ilk muvakkithanelerden biri, yani yalnızca zamana ayrılmış bir ev vardı.",
+        "hier": "Birçok usturlapta fecir, öğle ve ikindi için ayrı çizgiler bulunur. Bazıları belirli şehirlerin kıblesini de gösterir.",
+        "ziel": "Namaz vakitlerine git"
+      },
+      "werkstatt": {
+        "titel": "Bir kız çocuğu zanaatı öğreniyor",
+        "text": "Bir usturlap ustasının kızı olan el-İcliyye, 10. yüzyılda Bağdatlı bir ustadan ders aldı ve Halep Emiri Seyfüddevle’nin yanında bulundu. Onu tek bir cümleden tanıyoruz. Bugün sıkça anılan Meryem adı ise yenidir.",
+        "herkunft": "Geliştirilen bir miras",
+        "herkunftText": "İlkesi Eski Yunan’dan gelir. 8. yüzyıldan itibaren İslam dünyasındaki âlimler onu yaptı ve geliştirdi. Günümüze ulaşan, tarihi yazılı en eski İslam usturlabı Nastulus’un adını ve hicri 315 yılını, yani 927 ya da 928’i taşır."
+      },
+      "sterne": {
+        "titel": "Gökyüzü Arapça konuşur",
+        "text": "Birçok yıldız bugün de Arapça adlar taşır. Bu adlar Avrupa’ya yıldız haritaları ve usturlaplarla ulaştı.",
+        "aldebaran": {
+          "name": "Aldebaran",
+          "sinn": "izleyen"
+        },
+        "wega": {
+          "name": "Vega",
+          "sinn": "pike yapan kartal"
+        },
+        "atair": {
+          "name": "Altair",
+          "sinn": "uçan kartal"
+        },
+        "deneb": {
+          "name": "Deneb",
+          "sinn": "tavuğun kuyruğu"
+        },
+        "rigel": {
+          "name": "Rigel",
+          "sinn": "Orion’daki Cevzâ’nın ayağı"
+        },
+        "beteigeuze": {
+          "name": "Betelgeuse",
+          "sinn": "Cevzâ’nın eli"
+        },
+        "algol": {
+          "name": "Algol",
+          "sinn": "gulyabaninin başı"
+        },
+        "denebola": {
+          "name": "Denebola",
+          "sinn": "aslanın kuyruğu"
+        },
+        "alphard": {
+          "name": "Alfard",
+          "sinn": "tek başına olan"
+        },
+        "sirius": {
+          "name": "Sirius"
+        },
+        "arktur": {
+          "name": "Arkturus"
+        },
+        "spica": {
+          "name": "Spica"
+        },
+        "capella": {
+          "name": "Capella"
+        },
+        "prokyon": {
+          "name": "Procyon"
+        },
+        "regulus": {
+          "name": "Regulus"
+        }
+      },
+      "quellen": {
+        "titel": "Daha fazlası için",
+        "text": "Bilgiler bu sayfalara dayanıyor. Bağlantılar web sitemizin dışına çıkar.",
+        "extern": "dış sayfa",
+        "englisch": "İngilizce"
+      },
+      "band": {
+        "titel": "Vakitler nasıl oluşur",
+        "text": "Wetzlar’ın gökyüzünü çevirin: Bir usturlap imsak, ikindi ve yatsının neden her gün kaydığını gösteriyor.",
+        "ziel": "Usturlabı aç"
+      }
+    }
+  },
+  "en": {
+    "astrolabium": {
+      "kennung": "Sky and time",
+      "titel": "Astrolabe",
+      "untertitel": "The sky above Wetzlar on a disc. Turn the time and see how the prayer times come about.",
+      "metaBeschreibung": "An astrolabe you can turn: the sky above Wetzlar, the six prayer times and the qibla on one calculated disc, with the story of the instrument.",
+      "insel": {
+        "bild": "Astrolabe for Wetzlar: a disc with day, twilight and night, and above it a turning net that carries the sun and stars",
+        "uhrzeit": "Time of day",
+        "uhr": "{zeit}",
+        "tag": "Day of the year",
+        "ueber": "The sun is {hoehe}° high, towards the {richtung}.",
+        "unter": "The sun is {hoehe}° below the horizon.",
+        "phasen": {
+          "nacht": "Night",
+          "morgen": "Morning twilight",
+          "tag": "Day",
+          "abend": "Evening twilight"
+        },
+        "richtungen": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
+        "jetzt": "Now",
+        "heute": "Today",
+        "gebete": "Prayer times today",
+        "entdecken": "Show",
+        "hinweis": "The community’s times include a small margin, so at sunrise the sun is still just below the line. The disc explains, it does not replace a calendar. Please follow the",
+        "verweis": "prayer times of our community",
+        "laengster": "Longest day",
+        "laengsterText": "21 June, shortly before half past one at night: the sun does not reach the dark part of the night. In Wetzlar it never gets fully dark at this time of year, so Imsak and Isha need a rule of their own in summer.",
+        "kuerzester": "Shortest day",
+        "kuerzesterText": "21 December, midday: the sun is only 16° high. On its way across the disc it spends barely eight hours in daylight.",
+        "gleiche": "Day equals night",
+        "gleicheText": "20 March: the sun rises exactly in the east and sets exactly in the west. Its path lies on the equator of the disc.",
+        "qibla": "Sun over the qibla",
+        "qiblaText": "At {zeit} the sun stands exactly in the direction of Mecca. Your own shadow then points the opposite way.",
+        "qiblaNie": "On this day the sun rises to the right of the qibla. Move the day further into the year.",
+        "sterne": "Above Wetzlar right now:",
+        "sterneTag": "By day the sun outshines the stars. Their pointers on the net keep turning all the same."
+      },
+      "platte": {
+        "ort": "Wetzlar · 50° 34′ North",
+        "qibla": "Qibla",
+        "nachmittag": "Asr"
+      },
+      "lesen": {
+        "titel": "How to read the disc",
+        "horizont": "White line",
+        "horizontText": "The horizon. When the sun touches it, it is sunrise, or Maghrib begins.",
+        "daemmerung": "Red and blue",
+        "daemmerungText": "Twilight. At the edge of night, 18° below the horizon, lie Imsak and Isha.",
+        "schatten": "Dotted line",
+        "schattenText": "Asr. Here a shadow is one stick length longer than at midday.",
+        "mittag": "Upright line",
+        "mittagText": "South. When the sun is highest here, Dhuhr begins shortly after."
+      },
+      "teile": {
+        "titel": "Four parts, one sky",
+        "text": "An astrolabe is a stack. Every layer has a task, and every layer has an Arabic name.",
+        "umm": {
+          "wort": "Umm",
+          "sinn": "mother",
+          "text": "The brass body. It carries everything else, with the hours around its edge. The handle on top is called kursī, the throne."
+        },
+        "safiha": {
+          "wort": "Safīha",
+          "sinn": "plate",
+          "text": "The map of the sky for one place. Travellers swapped plates: an astrolabe made in Toledo in 1068 names Mecca, Baghdad, Damascus, Tunis and Fez. This one is calculated for Wetzlar."
+        },
+        "ankabut": {
+          "wort": "ʿAnkabūt",
+          "sinn": "spider",
+          "text": "The pierced net turns above the plate. Every tip points to a star, and the ring carries the path of the sun through the year."
+        },
+        "idada": {
+          "wort": "ʿIdāda",
+          "sinn": "rule",
+          "text": "It was used to sight the sun and read off its height. The English word alidade comes from it."
+        }
+      },
+      "muvakkit": {
+        "wort": "Muvakkit",
+        "titel": "Profession: time",
+        "text": "From the 13th century, mosques in Cairo employed their own timekeepers. In Turkish they are called muvakkit. Next to the Fatih Mosque in Istanbul stood one of the first muvakkithane, a house just for time.",
+        "hier": "Many astrolabes carry lines of their own for dawn, midday and afternoon. Some also show the qibla of particular cities.",
+        "ziel": "Go to the prayer times"
+      },
+      "werkstatt": {
+        "titel": "A daughter learns the craft",
+        "text": "Al-ʿIjliyya, daughter of an astrolabe maker, trained with a master in Baghdad in the 10th century and was with Sayf al-Dawla, the emir of Aleppo. A single sentence tells us about her. The first name Mariam, often given today, is modern.",
+        "herkunft": "A heritage, built upon",
+        "herkunftText": "The principle comes from Greek antiquity. From the 8th century, scholars in the Islamic world built and developed it further. The oldest surviving dated Islamic astrolabe bears the name Nastulus and the year 315 of the Hijra, 927 or 928."
+      },
+      "sterne": {
+        "titel": "The sky speaks Arabic",
+        "text": "Many stars still carry Arabic names. They came to Europe with star maps and astrolabes.",
+        "aldebaran": {
+          "name": "Aldebaran",
+          "sinn": "the follower"
+        },
+        "wega": {
+          "name": "Vega",
+          "sinn": "the swooping eagle"
+        },
+        "atair": {
+          "name": "Altair",
+          "sinn": "the flying eagle"
+        },
+        "deneb": {
+          "name": "Deneb",
+          "sinn": "tail of the hen"
+        },
+        "rigel": {
+          "name": "Rigel",
+          "sinn": "foot of al-Jawzāʾ, a figure in Orion"
+        },
+        "beteigeuze": {
+          "name": "Betelgeuse",
+          "sinn": "hand of al-Jawzāʾ"
+        },
+        "algol": {
+          "name": "Algol",
+          "sinn": "head of the demon"
+        },
+        "denebola": {
+          "name": "Denebola",
+          "sinn": "tail of the lion"
+        },
+        "alphard": {
+          "name": "Alphard",
+          "sinn": "the solitary one"
+        },
+        "sirius": {
+          "name": "Sirius"
+        },
+        "arktur": {
+          "name": "Arcturus"
+        },
+        "spica": {
+          "name": "Spica"
+        },
+        "capella": {
+          "name": "Capella"
+        },
+        "prokyon": {
+          "name": "Procyon"
+        },
+        "regulus": {
+          "name": "Regulus"
+        }
+      },
+      "quellen": {
+        "titel": "Read on",
+        "text": "The information is based on these pages. The links lead away from this website.",
+        "extern": "external page",
+        "englisch": "in English"
+      },
+      "band": {
+        "titel": "How the times come about",
+        "text": "Turn the sky above Wetzlar: an astrolabe shows why Imsak, Asr and Isha shift every day.",
+        "ziel": "Open the astrolabe"
+      }
+    }
+  }
+}
