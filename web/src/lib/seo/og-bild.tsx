@@ -312,7 +312,7 @@ export function fuerSatori(knoten: ReactNode): ReactNode {
   if (!isValidElement<Record<string, unknown>>(knoten)) return knoten;
   if (typeof knoten.type === 'function') return fuerSatori((knoten.type as (p: unknown) => ReactNode)(knoten.props));
   const { children, style, ...rest } = knoten.props;
-  if (knoten.type === Fragment) return fuerSatori(children as ReactNode);
+  if ((knoten.type as unknown) === Fragment) return fuerSatori(children as ReactNode);
   const fest = (v: unknown) => {
     const t = typeof v === 'string' ? /^var\(--color-([\w-]+)\)$/.exec(v)?.[1] : undefined;
     return t ? (OG_FARBEN[farbSchluessel(t) as keyof typeof OG_FARBEN] ?? OG_FARBEN.gruen700) : v;
