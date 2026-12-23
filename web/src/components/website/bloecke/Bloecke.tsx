@@ -55,7 +55,7 @@ export async function Bloecke({
   }
   const seiten = bloecke.some((b) => b.typ === 'aufruf') ? await ladeSeitenAdressen() : {};
   return (
-    <div className="flex flex-col gap-12 py-abschnitt md:gap-16">
+    <div className="bausteine">
       {bloecke.map((b) => {
         switch (b.typ) {
           case 'text':

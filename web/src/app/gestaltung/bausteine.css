@@ -1,0 +1,134 @@
+/*
+ * Bausteine freier Seiten (ADR 0055, Welle 14): Seiten, die der Vorstand selbst baut, stehen auf denselben Flächen wie die
+ * übrige Website. Text bleibt auf der hellen Wand; Gebetszeiten, Kontakt und Aufruf sind Bänder über die ganze Breite.
+ */
+.bausteine {
+  --fuge: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fuge);
+  padding-block: var(--spacing-abschnitt);
+  @media (width >= 48rem) {
+    --fuge: 4rem;
+  }
+  /* Bänder stoßen ohne Fuge aneinander und an Kopf und Fuß */
+  & > .baustein-band + .baustein-band {
+    margin-block-start: calc(-1 * var(--fuge));
+  }
+  &:has(> .baustein-band:first-child) {
+    padding-block-start: 0;
+  }
+  &:has(> .baustein-band:last-child) {
+    padding-block-end: 0;
+  }
+}
+.baustein-band {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* Gebetszeiten heute: sechs Bögen, in jedem der Himmel seiner Zeit; der nächste ist höher und goldgefasst */
+.zeitbogen-reihe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.5rem;
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+}
+.zeitbogen {
+  --hoch: 10.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  block-size: calc(var(--hoch) + 1.75rem);
+  border-block-end: 0.375rem solid var(--color-gold);
+  @media (width < 64rem) {
+    &:nth-child(n + 4) {
+      margin-block-start: 0.75rem;
+    }
+  }
+  @media (width >= 64rem) {
+    --hoch: 17rem;
+    block-size: calc(var(--hoch) + 3rem);
+  }
+}
+.zeitbogen-rahmen {
+  display: block;
+  block-size: var(--hoch);
+  padding: 0.25rem 0.25rem 0;
+  background: color-mix(in oklab, var(--color-gold) 45%, var(--tag-gruen-950));
+  @media (width >= 64rem) {
+    padding: 0.375rem 0.375rem 0;
+  }
+  .zeitbogen[data-naechstes] & {
+    block-size: 100%;
+    padding: 0.375rem 0.375rem 0;
+    background: var(--color-gold);
+    @media (width >= 64rem) {
+      padding: 0.625rem 0.625rem 0;
+    }
+  }
+}
+.zeitbogen-himmel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  block-size: 100%;
+  padding: 0 0.25rem 1rem;
+  background: var(--licht-himmel);
+  color: var(--licht-text);
+  text-align: center;
+  @media (width >= 64rem) {
+    padding-block-end: 1.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zeitbogen-rahmen {
+    transition: block-size var(--dauer-moment) var(--ease-eintritt);
+  }
+}
+
+/* Spalten: über jeder läuft ein Stück Sternborte */
+.baustein-borte {
+  display: block;
+  overflow: clip;
+  block-size: 3.5rem;
+  border-block-end: 0.25rem solid var(--color-gold);
+}
+
+/* Galerie: das erste Bild trägt, die übrigen füllen die Reihen darum herum */
+.baustein-galerie {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  & > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    & > li {
+      grid-column: span 2;
+    }
+    &:has(> li:nth-child(5)) > li {
+      grid-column: span 1;
+      &:first-child {
+        grid-area: span 2 / span 2;
+      }
+      /* Lücken am Ende schließt das letzte Bild */
+      &:last-child:nth-child(4n + 2) {
+        grid-column: span 4;
+      }
+      &:last-child:nth-child(4n + 3) {
+        grid-column: span 3;
+      }
+      &:last-child:nth-child(4n) {
+        grid-column: span 2;
+      }
+    }
+  }
+}

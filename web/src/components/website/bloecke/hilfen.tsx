@@ -62,6 +62,18 @@ export function BlockRahmen({
   );
 }
 
+/** Baustein als Band über die ganze Breite (`gestaltung/bausteine.css`); der Inhalt bleibt in der Inhaltsbreite. */
+export function BlockBand({ beschriftung, className, children }: { beschriftung: string; className?: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={beschriftung} className={cn('baustein-band', className)}>
+      {children}
+    </section>
+  );
+}
+
+/** Innenmaß eines Bands */
+export const BANDMASS = 'mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8';
+
 /** Dateigröße lesbar („1,2 MB“). */
 export function dateiGroesse(bytes: number, sprache: Sprache): string {
   const locale = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' }[sprache];

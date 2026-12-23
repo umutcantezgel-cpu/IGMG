@@ -1,11 +1,12 @@
 'use client';
 
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type Tageszeiten } from '@/lib/gebetszeiten/typen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 
 /**
- * Gebetszeiten des Tages, kompakt (Baustein „Gebetszeiten heute“). Der Server rendert den Referenztag (statisch);
+ * Gebetszeiten des Tages (Baustein „Gebetszeiten heute“): sechs Bögen, jeder mit dem Himmel seiner Zeit (`data-licht`); der des
+ * nächsten Gebets ist im Browser höher und goldgefasst. Der Server rendert den Referenztag (statisch);
  * im Browser springt die Anzeige auf das heutige Datum in Europe/Berlin, falls der Cache älter ist. Gleiche Struktur vorher
  * und nachher – kein Verschieben des Layouts (CLS).
  */
@@ -15,6 +16,7 @@ export function GebetszeitenHeute({
   namen,
   datumszeilen,
   uhrSuffix,
+  naechstes,
 }: {
   tage: (Tageszeiten & { datum: string })[];
   referenz: string;
@@ -22,25 +24,35 @@ export function GebetszeitenHeute({
   datumszeilen: Record<string, string>;
   /** „Uhr“ hinter der Zeit (nur Deutsch) */
   uhrSuffix: string | null;
+  /** „Nächstes Gebet“ für Vorlesehilfen am hervorgehobenen Bogen */
+  naechstes: string;
 }) {
   const jetzt = useJetzt();
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
   const tag = tage.find((t) => t.datum === datum) ?? tage.find((t) => t.datum === referenz) ?? tage[0];
   if (!tag) return null;
+  const folge = jetzt ? naechstesGebet({ datum: tag.datum, zeiten: tag }, null, jetzt, true)?.gebet : null;
   return (
-    <div className="flex flex-col gap-5">
+    <>
       <p className="text-20 font-bold tabular-nums">{datumszeilen[tag.datum] ?? tag.datum}</p>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="zeitbogen-reihe mt-4 lg:mt-0">
         {GEBETE.map((g) => (
-          <div key={g} className="flex flex-col gap-1 border-t-2 border-tinte pt-3">
-            <dt className="text-18 font-bold">{namen[g]}</dt>
-            <dd className="zeit text-48 leading-none">
-              {tag[g]}
-              {uhrSuffix ? <span className="font-text text-16 font-normal text-tinte-2"> {uhrSuffix}</span> : null}
-            </dd>
+          <div key={g} data-licht={g} data-naechstes={g === folge ? '' : undefined} className="zeitbogen">
+            <div className="zeitbogen-rahmen tor-kiel">
+              <div className="zeitbogen-himmel tor-kiel">
+                <dt className="text-16 leading-tight font-bold md:text-20">
+                  {namen[g]}
+                  {g === folge ? <span className="sr-only"> ({naechstes})</span> : null}
+                </dt>
+                <dd className="zeit text-30 leading-none md:text-48">
+                  {tag[g]}
+                  {uhrSuffix ? <span className="sr-only"> {uhrSuffix}</span> : null}
+                </dd>
+              </div>
+            </div>
           </div>
         ))}
       </dl>
-    </div>
+    </>
   );
 }

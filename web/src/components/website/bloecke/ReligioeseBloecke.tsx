@@ -39,7 +39,7 @@ export async function VersAnsicht({ b, sprache }: { b: BlockVon<'vers'>; sprache
         glasur="tuerkis"
         guertel={
           <>
-            <span id={id} className="font-display text-20 font-bold md:text-24">
+            <span id={id} className="font-display text-20 font-bold text-balance md:text-24">
               {name ? t('sureName', { name }) : null} {stelle}
             </span>
             <Link
@@ -99,7 +99,7 @@ export async function HadithAnsicht({ b, sprache }: { b: BlockVon<'hadith'>; spr
       <Tafel
         glasur="kobalt"
         guertel={
-          <span id={id} className="font-display text-20 font-bold md:text-24">
+          <span id={id} className="font-display text-20 font-bold text-balance md:text-24">
             {bezug}
           </span>
         }

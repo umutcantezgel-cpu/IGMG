@@ -1,13 +1,16 @@
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { RichText } from '@/components/website/RichText';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { Gitter } from '@/components/website/ornament/Gitter';
+import { Zieltuer } from '@/components/website/weiter/Zieltuer';
+import { OHNE_ZEICHNUNG, TUERZIELE } from '@/components/website/weiter/ziele';
 import { Trenner } from '@/components/website/Zustandsgrafik';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { BildKarte } from '@/lib/medien/bild';
 import type { BlockVon } from '@/lib/validierung/bloecke';
 import { cn } from '@/lib/utils';
-import { Absaetze, BlockKopf, BlockRahmen, tx } from './hilfen';
+import { Absaetze, BANDMASS, BlockBand, BlockKopf, BlockRahmen, tx } from './hilfen';
 
 /** Baustein „Text“: Rich-Text in der Lesespalte (ADR 0006); fehlt die Sprache, Deutsch mit lang="de". */
 export function TextBlockAnsicht({ b, sprache, bilder }: { b: BlockVon<'text'>; sprache: Sprache; bilder: BildKarte }) {
@@ -28,42 +31,54 @@ export function TextBlockAnsicht({ b, sprache, bilder }: { b: BlockVon<'text'>; 
 }
 
 /**
- * Baustein „Hinweis mit Knopf“: tiefgrüne Platte mit goldenem Gitter (ADR 0055). Der Knopf
- * führt zu einer internen Seite; ist das Ziel (noch) nicht öffentlich oder fehlt die Beschriftung, steht nur der Text.
+ * Baustein „Hinweis mit Knopf“: tiefgrünes Band, daneben die Tür zum Ziel in ihrer Fliesenwand (ADR 0055, wie „Weiter mit“). Der
+ * Knopf führt zu einer internen Seite; ist das Ziel (noch) nicht öffentlich oder fehlt die Beschriftung, steht nur der Text auf
+ * goldenem Gitter.
  */
 export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; sprache: Sprache; href: string | null }) {
   const titel = tx(b.titel, sprache);
   const text = tx(b.text, sprache);
   const knopf = tx(b.knopf, sprache);
   const id = `b-${b.id}`;
+  const weg = href && knopf.text ? href : null;
+  const tuer = TUERZIELE[b.ziel.split('/').at(-1) ?? ''] ?? OHNE_ZEICHNUNG;
   return (
-    <BlockRahmen breit beschriftung={id}>
-      <div className="relative isolate flex flex-wrap items-end justify-between gap-8 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss md:p-14">
-        <Gitter
-          art="acht"
-          groesse={151}
-          winkel={67.5}
-          strich={1.4}
-          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-70"
-        />
-        <div className="flex min-w-0 flex-1 basis-105 flex-col gap-4">
-          <h2 id={id} lang={titel.lang} className="text-display-2 font-bold text-balance">
+    <BlockBand beschriftung={id} className="group bg-gruen-950 text-weiss">
+      <div className={cn(BANDMASS, 'grid', weg && 'md:min-h-104 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
+        <div className="flex min-w-0 flex-col items-start justify-center gap-5 py-12 max-md:order-2 md:py-20 md:pr-12">
+          <h2 id={id} lang={titel.lang} className="text-display-1 font-bold text-balance">
             {titel.text}
           </h2>
-          {text.text ? <Absaetze text={text.text} lang={text.lang} className="max-w-text text-20" /> : null}
+          {text.text ? <Absaetze text={text.text} lang={text.lang} className="max-w-text text-20 leading-einleitung" /> : null}
+          {weg ? (
+            <NextLink
+              href={weg}
+              lang={knopf.lang}
+              className="mt-2 inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-gold px-8 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-sm:w-full"
+            >
+              {knopf.text}
+              <ArrowRight aria-hidden className="size-6" />
+            </NextLink>
+          ) : null}
         </div>
-        {href && knopf.text ? (
-          <NextLink
-            href={href}
-            lang={knopf.lang}
-            className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-weiss px-8 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte sm:w-auto"
-          >
-            {knopf.text}
-            <ArrowRight aria-hidden className="size-6" />
-          </NextLink>
-        ) : null}
+        {weg ? (
+          <div aria-hidden className="ziel-wand relative max-md:-mx-4 max-md:h-80 max-md:overflow-clip">
+            <div className="absolute inset-0 max-md:-inset-x-1/4 max-md:-inset-y-1/5 md:-right-[50vw]">
+              <Fliese kennung={b.ziel} ton={tuer.wand ?? 'gruen'} className="size-full" />
+            </div>
+            <Zieltuer ziel={tuer} />
+          </div>
+        ) : (
+          <Gitter
+            art="acht"
+            groesse={151}
+            winkel={67.5}
+            strich={1.4}
+            className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-70"
+          />
+        )}
       </div>
-    </BlockRahmen>
+    </BlockBand>
   );
 }
 
@@ -84,12 +99,14 @@ export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'f
           const antwort = tx(e.antwort, sprache);
           return (
             <details key={i} className="group border-t-2 border-tinte">
-              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-24 leading-tight font-bold text-balance transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss">
+              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-24 leading-tight font-bold text-balance transition-colors duration-(--dauer-rueckmeldung) hover:text-gruen-700">
                 <span lang={frage.lang}>{frage.text}</span>
-                <ChevronDown
+                <span
                   aria-hidden
-                  className="size-7 shrink-0 transition-transform duration-(--dauer-wechsel) group-open:rotate-180 motion-reduce:transition-none"
-                />
+                  className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-open:rotate-45"
+                >
+                  <Plus className="size-6" />
+                </span>
               </summary>
               <Absaetze text={antwort.text} lang={antwort.lang} className="max-w-text pb-7 text-20" />
             </details>
@@ -100,7 +117,10 @@ export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'f
   );
 }
 
-/** Baustein „Spalten“: zwei oder drei Textspalten unter kräftigen Linien (Telefon untereinander). */
+/** Sternborte über den Spalten: Grund und Linie wie die Felder der Türen */
+const BORTE = ['bg-zypresse text-gold', 'bg-salbei text-lampe', 'bg-gruen-950 text-gold'] as const;
+
+/** Baustein „Spalten“: zwei oder drei Textspalten, jede unter einer Sternborte (Telefon untereinander). */
 export function SpaltenAnsicht({ b, sprache }: { b: BlockVon<'spalten'>; sprache: Sprache }) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
@@ -113,7 +133,10 @@ export function SpaltenAnsicht({ b, sprache }: { b: BlockVon<'spalten'>; sprache
           const st = tx(s.titel, sprache);
           const text = tx(s.text, sprache);
           return (
-            <div key={i} className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
+            <div key={i} className="flex min-w-0 flex-col gap-3">
+              <span aria-hidden className={cn('baustein-borte mb-2', BORTE[i])}>
+                <Gitter art="acht" groesse={56} winkel={67.5} strich={2} className="size-full" />
+              </span>
               {st.text ? (
                 <Stufe lang={st.lang} className="text-24 leading-tight font-bold text-balance md:text-30">
                   {st.text}

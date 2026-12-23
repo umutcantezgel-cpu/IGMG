@@ -43,7 +43,7 @@ export async function BildAnsicht({ b, sprache, bilder }: { b: BlockVon<'bild'>;
   );
 }
 
-/** Baustein „Bildergalerie“: Raster gleich großer Bilder (4:3), zwei Spalten am Telefon, drei ab 768 px. */
+/** Baustein „Bildergalerie“: Mosaik mit schmalen Fugen, ab fünf Bildern trägt das erste vier Felder (`bausteine.css`). */
 export function GalerieAnsicht({ b, sprache, bilder }: { b: BlockVon<'galerie'>; sprache: Sprache; bilder: BildKarte }) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
@@ -52,14 +52,14 @@ export function GalerieAnsicht({ b, sprache, bilder }: { b: BlockVon<'galerie'>;
   return (
     <BlockRahmen breit beschriftung={titel.text ? id : undefined}>
       {titel.text ? <BlockKopf id={id} titel={titel.text} lang={titel.lang} /> : null}
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+      <ul className="baustein-galerie">
         {sichtbar.map((g, i) => (
           <li key={`${g.mediumId}-${i}`}>
             <MedienBild
               bild={{ ...bilder[g.mediumId], alt: { de: g.alt.de, tr: g.alt.tr, en: g.alt.en } }}
               sprache={sprache}
               sizes={SIZES_RASTER}
-              className="aspect-4/3 w-full rounded-lg"
+              className="aspect-4/3 size-full object-cover"
             />
           </li>
         ))}

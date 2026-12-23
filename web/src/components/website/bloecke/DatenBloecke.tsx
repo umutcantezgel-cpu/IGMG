@@ -2,13 +2,16 @@ import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
 import { NachrichtZeile } from '@/components/website/nachrichten/Aufmacher';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
+import { Gegenstand } from '@/components/website/weiter/Gegenstand';
 import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { text, type Sprache } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { telefonHref } from '@/lib/telefon';
+import { cn } from '@/lib/utils';
 import type { BlockVon } from '@/lib/validierung/bloecke';
 import { datumszeilen } from '@/lib/zeit/datumszeilen';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
@@ -16,7 +19,7 @@ import { ladeNachrichten } from '@/server/queries/nachrichten';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 import { GebetszeitenHeute } from './GebetszeitenHeute';
-import { BlockKopf, BlockRahmen, tx } from './hilfen';
+import { BANDMASS, BlockBand, BlockKopf, BlockRahmen, tx } from './hilfen';
 
 const LOCALE: Record<Sprache, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 const MEHR_LINK =
@@ -28,9 +31,9 @@ function kopf(b: { id: string; titel: { de: string; tr?: string; en?: string } }
   return { id: `b-${b.id}`, text: eigen.text || standard, lang: eigen.text ? eigen.lang : undefined };
 }
 
-function MehrLink({ ziel, text: inhalt }: { ziel: Ziel; text: string }) {
+function MehrLink({ ziel, text: inhalt, hell = false }: { ziel: Ziel; text: string; hell?: boolean }) {
   return (
-    <Link href={ziel} className={MEHR_LINK}>
+    <Link href={ziel} className={cn(MEHR_LINK, hell && 'text-weiss outline-weiss hover:text-gold')}>
       {inhalt}
       <ArrowRight aria-hidden className="size-5" />
     </Link>
@@ -104,53 +107,61 @@ export async function KontaktAnsicht({
   const adresse = oeffentlich ? angabe(kontakt.adresse) : kontakt.adresse;
   const nummer = oeffentlich ? angabe(kontakt.telefon) : kontakt.telefon;
   const telefon = telefonHref(nummer);
-  const zeile = 'flex min-h-14 items-center gap-4 text-20 font-bold md:text-24';
+  const zeile = 'flex min-h-14 items-center gap-4 text-20 font-bold wrap-anywhere md:text-30';
+  const verweis = cn(zeile, 'text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-800');
   return (
-    <BlockRahmen beschriftung={k.id}>
-      <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
-      <div className="grid gap-8 border-t-2 border-tinte pt-5 md:grid-cols-2 md:gap-12">
-        <address className="flex flex-col not-italic">
-          {adresse ? (
-            <span className={zeile}>
-              <MapPin aria-hidden className="size-7 shrink-0" />
-              <span>{adresse}</span>
-            </span>
-          ) : null}
-          {telefon ? (
-            <a href={telefon} className={`${zeile} text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700`}>
-              <Phone aria-hidden className="size-7 shrink-0" />
-              <span>{nummer}</span>
+    <BlockBand beschriftung={k.id} className="bg-minze text-tinte">
+      <div className={cn(BANDMASS, 'grid gap-x-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
+        <div className="flex min-w-0 flex-col gap-6 py-12 md:py-abschnitt">
+          <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
+          <address className="flex flex-col not-italic">
+            {adresse ? (
+              <span className={zeile}>
+                <MapPin aria-hidden className="size-7 shrink-0" />
+                <span>{adresse}</span>
+              </span>
+            ) : null}
+            {telefon ? (
+              <a href={telefon} className={verweis}>
+                <Phone aria-hidden className="size-7 shrink-0" />
+                <span>{nummer}</span>
+              </a>
+            ) : nummer ? (
+              <span className={zeile}>
+                <Phone aria-hidden className="size-7 shrink-0" />
+                <span>{nummer}</span>
+              </span>
+            ) : null}
+            <a href={`mailto:${kontakt.email}`} className={verweis}>
+              <Mail aria-hidden className="size-7 shrink-0" />
+              <span>{kontakt.email}</span>
             </a>
-          ) : nummer ? (
-            <span className={zeile}>
-              <Phone aria-hidden className="size-7 shrink-0" />
-              <span>{nummer}</span>
-            </span>
+          </address>
+          {kontakt.oeffnungszeiten.length ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-20 font-bold">{t('oeffnungszeiten')}</p>
+              <dl className="max-w-text">
+                {kontakt.oeffnungszeiten.map((z) => (
+                  <div
+                    key={z.zeiten + z.tage.de}
+                    className="flex flex-wrap items-baseline justify-between gap-x-6 border-t-2 border-tinte py-3 last:border-b-2"
+                  >
+                    <dt className="text-20">{text(z.tage, sprache)}</dt>
+                    <dd className="font-display text-24 leading-tight font-bold tabular-nums md:text-36">
+                      {oeffnungszeitText(z, sprache)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           ) : null}
-          <a
-            href={`mailto:${kontakt.email}`}
-            className={`${zeile} text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-700`}
-          >
-            <Mail aria-hidden className="size-7 shrink-0" />
-            <span>{kontakt.email}</span>
-          </a>
-        </address>
-        {kontakt.oeffnungszeiten.length ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-20 font-bold">{t('oeffnungszeiten')}</p>
-            <dl className="grid raster-symbol items-baseline gap-x-6 gap-y-2 text-18">
-              {kontakt.oeffnungszeiten.map((z) => (
-                <div key={z.zeiten + z.tage.de} className="contents">
-                  <dt>{text(z.tage, sprache)}</dt>
-                  <dd className="font-display text-24 leading-tight font-bold tabular-nums">{oeffnungszeitText(z, sprache)}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ) : null}
+          <MehrLink ziel="/kontakt" text={t('zurKontaktseite')} />
+        </div>
+        <div aria-hidden className="relative self-end max-lg:hidden">
+          <Gegenstand name="briefkasten" className="ml-auto block w-full max-w-md" />
+        </div>
       </div>
-      <MehrLink ziel="/kontakt" text={t('zurKontaktseite')} />
-    </BlockRahmen>
+    </BlockBand>
   );
 }
 
@@ -178,20 +189,28 @@ export async function GebetszeitenAnsicht({ b, sprache }: { b: BlockVon<'gebetsz
     yatsi,
   }));
   return (
-    <BlockRahmen breit beschriftung={k.id}>
-      <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
-      <GebetszeitenHeute
-        tage={tage}
-        referenz={fenster.referenz}
-        namen={namen}
-        datumszeilen={datumszeilen(
-          tage.map((x) => x.datum),
-          LOCALE[sprache],
-        )}
-        uhrSuffix={tl('uhr', { zeit: '' }).trim() || null}
-      />
-      {fenster.quelle === 'berechnet' && !fenster.bestaetigt ? <p className="text-16 text-tinte-2">{t('gebetszeitenBerechnet')}</p> : null}
-      <MehrLink ziel="/gebetszeiten" text={tl('alle')} />
-    </BlockRahmen>
+    <BlockBand beschriftung={k.id} className="bg-gruen-950 pt-12 text-weiss md:pt-16">
+      <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-10 size-full text-salbei opacity-35" />
+      <div className={BANDMASS}>
+        <BlockKopf id={k.id} titel={k.text} lang={k.lang} />
+        <GebetszeitenHeute
+          tage={tage}
+          referenz={fenster.referenz}
+          namen={namen}
+          datumszeilen={datumszeilen(
+            tage.map((x) => x.datum),
+            LOCALE[sprache],
+          )}
+          uhrSuffix={tl('uhr', { zeit: '' }).trim() || null}
+          naechstes={tl('naechstes')}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-1 pt-4 pb-6">
+          <MehrLink ziel="/gebetszeiten" text={tl('alle')} hell />
+          {fenster.quelle === 'berechnet' && !fenster.bestaetigt ? (
+            <p className="text-16 text-minze">{t('gebetszeitenBerechnet')}</p>
+          ) : null}
+        </div>
+      </div>
+    </BlockBand>
   );
 }
