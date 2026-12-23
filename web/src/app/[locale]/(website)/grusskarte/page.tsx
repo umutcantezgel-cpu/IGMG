@@ -65,9 +65,7 @@ export default async function GrusskarteSeite() {
       sprachZiel="/grusskarte"
       pfad={[{ label: tk('islam') }, { label: tk('kalender'), ziel: '/kalender' }, { label: t('titel') }]}
     >
-      <div className="kopf-knapp">
-        <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      </div>
+      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       <section
         id="schale"
         aria-label={t('titel')}

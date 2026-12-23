@@ -102,11 +102,7 @@ export async function MeinBereichRahmen({
 
   return (
     <KontoHuelle seite="mein-bereich" sprachZiel={sprachZiel} pfad={pfad} konto={konto}>
-      {kopf ?? (
-        <div className="kopf-knapp">
-          <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />
-        </div>
-      )}
+      {kopf ?? <PageHeader kennung={t('kennung')} titel={titel} untertitel={untertitel} />}
       <div className="mx-auto grid max-w-(--container-inhalt) gap-6 px-4 pt-5 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">

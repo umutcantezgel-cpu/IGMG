@@ -75,9 +75,7 @@ export default async function IslamischesWissenSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
-      <div className="kopf-knapp">
-        <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-kobalt)" />
-      </div>
+      <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-kobalt)" />
       {/* „Wissen wächst“: Ranke in Blau und Weiß wie auf früher İznik-Keramik, sie geht unten in die Themenwand über */}
       <div className="bg-kobalt md:pt-12">
         <Ranke saat="wissen" anzahl={9} neigung={0.34} className="block h-36 w-full md:h-72 xl:h-80" />

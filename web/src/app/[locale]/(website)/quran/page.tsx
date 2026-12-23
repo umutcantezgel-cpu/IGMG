@@ -58,38 +58,36 @@ export default async function QuranEinstieg() {
         </>
       ) : (
         <>
-          <div className="kopf-knapp">
-            <Seitenkopf
-              kennung={t('eyebrow')}
-              titel={t('titel')}
-              titelZeichen={
-                <span
-                  aria-hidden
-                  lang="ar"
-                  dir="rtl"
-                  className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
-                >
-                  القرآن
-                </span>
-              }
-              kinder={
-                <div className="flex max-w-text flex-col gap-2 md:max-w-120 md:gap-4 lg:max-w-136">
-                  <p className="text-18 leading-normal text-pretty text-licht-text-2 md:text-20 md:leading-einleitung lg:text-24 lg:leading-snug">
-                    {t('untertitel')}
-                  </p>
-                  <p className="zeit text-18 md:text-20">
-                    {tu('bestand', {
-                      suren: suren.length,
-                      verse: format.number(suren.reduce((n, s) => n + s.verseAnzahl, 0)),
-                      cuz: bereiche.length,
-                    })}
-                  </p>
-                </div>
-              }
-              hinten={<SurenSkyline suren={suren} sprache={sprache} />}
-              himmel={<Bereichswand wand="islam" id="seitenkopf" sonne auslauf="himmel-auslauf-links" className="-z-10 seitenkopf-sonne" />}
-            />
-          </div>
+          <Seitenkopf
+            kennung={t('eyebrow')}
+            titel={t('titel')}
+            titelZeichen={
+              <span
+                aria-hidden
+                lang="ar"
+                dir="rtl"
+                className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
+              >
+                القرآن
+              </span>
+            }
+            kinder={
+              <div className="flex max-w-text flex-col gap-2 md:max-w-120 md:gap-4 lg:max-w-136">
+                <p className="text-18 leading-normal text-pretty text-licht-text-2 md:text-20 md:leading-einleitung lg:text-24 lg:leading-snug">
+                  {t('untertitel')}
+                </p>
+                <p className="zeit text-18 md:text-20">
+                  {tu('bestand', {
+                    suren: suren.length,
+                    verse: format.number(suren.reduce((n, s) => n + s.verseAnzahl, 0)),
+                    cuz: bereiche.length,
+                  })}
+                </p>
+              </div>
+            }
+            hinten={<SurenSkyline suren={suren} sprache={sprache} />}
+            himmel={<Bereichswand wand="islam" id="seitenkopf" sonne auslauf="himmel-auslauf-links" className="-z-10 seitenkopf-sonne" />}
+          />
 
           <section
             aria-labelledby="suren-titel"

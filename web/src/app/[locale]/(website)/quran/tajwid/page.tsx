@@ -42,9 +42,7 @@ export default async function TajwidSeite() {
       sprachZiel="/quran/tajwid"
       pfad={[{ label: t('breadcrumb'), ziel: '/quran' }, { label: ts('titel') }]}
     >
-      <div className="kopf-knapp">
-        <PageHeader wand="islam" kennung={ts('kennung')} titel={ts('titel')} untertitel={ts('untertitel')} />
-      </div>
+      <PageHeader wand="islam" kennung={ts('kennung')} titel={ts('titel')} untertitel={ts('untertitel')} />
       <div className={`leser ${schriftQuran.variable}`}>
         <section aria-labelledby="legende-titel">
           <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-3 px-4 pt-1 pb-8 md:gap-y-5 md:px-8 md:pt-12 md:pb-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

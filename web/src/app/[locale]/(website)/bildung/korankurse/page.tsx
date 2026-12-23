@@ -39,9 +39,7 @@ export default async function KorankurseSeite() {
       sprachZiel="/bildung/korankurse"
       pfad={[{ label: tp('bildung') }, { label: tp('korankurse') }]}
     >
-      <div className="kopf-knapp">
-        <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
-      </div>
+      <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
       <section aria-labelledby="kurse">
         {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
         <div className="mektep relative isolate overflow-clip bg-tuerkis text-weiss">

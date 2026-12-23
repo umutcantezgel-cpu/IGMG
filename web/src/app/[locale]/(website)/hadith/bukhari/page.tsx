@@ -49,7 +49,7 @@ export default async function BukhariSeite() {
       sprachZiel="/hadith/bukhari"
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: name }]}
     >
-      <div className="kopf-knapp [--regalkante:var(--color-gruen-950)] md:[--regalkante:var(--color-papier)]">
+      <div className="[--regalkante:var(--color-gruen-950)] md:[--regalkante:var(--color-papier)]">
         <PageHeader
           wand="islam"
           kennung={th('breadcrumb')}

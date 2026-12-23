@@ -111,9 +111,7 @@ export default async function AstrolabiumSeite() {
       sprachZiel="/astrolabium"
       pfad={[{ label: tk('islam') }, { label: tk('astrolabium') }]}
     >
-      <div className="kopf-knapp">
-        <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      </div>
+      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       <AstrolabInsel
         breite={einst.breite}

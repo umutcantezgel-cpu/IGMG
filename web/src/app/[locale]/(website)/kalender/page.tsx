@@ -68,21 +68,19 @@ export default async function KalenderSeite() {
       {/* Gedruckt wird nur das Jahresblatt: ein Blatt A4 zum Aufhängen */}
       <Jahresblatt monate={monate} sprache={sprache} tage={tage} termine={termine} />
       <div className="print:hidden">
-        <div className="kopf-knapp">
-          <PageHeader
-            wand="islam"
-            kennung={t('kennung')}
-            titel={t('titel')}
-            untertitel={t('untertitel')}
-            kante="var(--color-kobalt)"
-            kinder={
-              <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
-                <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
-                <span>{hijriText(heute.datum, locale)}</span>
-              </p>
-            }
-          />
-        </div>
+        <PageHeader
+          wand="islam"
+          kennung={t('kennung')}
+          titel={t('titel')}
+          untertitel={t('untertitel')}
+          kante="var(--color-kobalt)"
+          kinder={
+            <p className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
+              <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
+              <span>{hijriText(heute.datum, locale)}</span>
+            </p>
+          }
+        />
 
         {/* Das Blatt des laufenden Monats: die eine große Fläche der Seite */}
         <div className="relative isolate -mt-px overflow-clip bg-kobalt text-weiss">

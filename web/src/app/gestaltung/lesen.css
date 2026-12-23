@@ -368,18 +368,6 @@
 
 /* ---------- Telefon zuerst (Welle 7) ---------- */
 @media (width < 48rem) {
-  /* Seitenkopf knapp: Titel, ein Satz, dann sofort der Inhalt (Hülle um `PageHeader`) */
-  .kopf-knapp > section > .mx-auto {
-    padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 14);
-    row-gap: calc(var(--spacing) * 3);
-  }
-  .kopf-knapp > section > .mx-auto > .max-w-\[60rem\] {
-    gap: calc(var(--spacing) * 2);
-  }
-  .kopf-knapp > section p.max-w-text {
-    font-size: var(--text-18);
-    line-height: 1.45;
-  }
   /* Wischreihe: Die Kinder liegen nebeneinander, das nächste ragt herein */
   /* Bezug für sr-only-Texte darin: sonst verbreitern sie die Seite */
   .wischreihe:not(.sticky) {

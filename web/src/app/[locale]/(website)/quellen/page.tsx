@@ -134,9 +134,7 @@ export default async function QuellenSeite() {
   const punkte = [...ABSCHNITTE.map((a) => a.id), 'bibliotheken'].map((id) => ({ id, titel: t(`abschnitte.${id}`) }));
   return (
     <Seitenrahmen bereich="keiner" seite="quellen" sprachZiel="/quellen" pfad={[{ label: t('titel') }]}>
-      <div className="kopf-knapp">
-        <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      </div>
+      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       <Rechtsgliederung
         titel={t('inhaltsverzeichnis')}
         punkte={punkte}

@@ -49,9 +49,7 @@ export default async function LernenSeite() {
   const buchstaben = BUCHSTABEN.slice(0, 3).map(zeichen).join(' ');
   return (
     <Seitenrahmen bereich="bildung" seite="lernen" sprachZiel="/lernen" pfad={[{ label: tk('bildung') }, { label: t('titel') }]}>
-      <div className="kopf-knapp">
-        <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      </div>
+      <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       <nav
         aria-labelledby="lernen-moechte"

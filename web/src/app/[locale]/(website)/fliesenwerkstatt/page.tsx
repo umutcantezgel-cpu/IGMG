@@ -54,29 +54,27 @@ export default async function FliesenwerkstattSeite() {
       sprachZiel="/fliesenwerkstatt"
       pfad={[{ label: tk('bildung') }, { label: t('titel') }]}
     >
-      <div className="kopf-knapp">
-        <PageHeader
-          wand="bildung"
-          kennung={t('kennung')}
-          titel={t('titel')}
-          untertitel={t('untertitel')}
-          bild={
-            <figure className="flex flex-col gap-2 max-md:pt-2 md:gap-4">
-              <Musterblatt
-                id="kopfblatt"
-                art="quadrat10"
-                winkel={54}
-                breite={300}
-                bild={[520, 440]}
-                grund="tuerkis"
-                farben={['kobalt', 'papier', 'gold']}
-                className="aspect-5/2 rounded-lg md:aspect-13/11"
-              />
-              <figcaption className="text-16 leading-snug font-bold text-balance md:text-18">{t('lupe')}</figcaption>
-            </figure>
-          }
-        />
-      </div>
+      <PageHeader
+        wand="bildung"
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        bild={
+          <figure className="flex flex-col gap-2 max-md:pt-2 md:gap-4">
+            <Musterblatt
+              id="kopfblatt"
+              art="quadrat10"
+              winkel={54}
+              breite={300}
+              bild={[520, 440]}
+              grund="tuerkis"
+              farben={['kobalt', 'papier', 'gold']}
+              className="aspect-5/2 rounded-lg md:aspect-13/11"
+            />
+            <figcaption className="text-16 leading-snug font-bold text-balance md:text-18">{t('lupe')}</figcaption>
+          </figure>
+        }
+      />
       <section aria-label={t('wand')} className="mx-auto max-w-(--container-inhalt) px-4 pt-2 pb-abschnitt md:px-8 md:pt-14">
         <Werkstatt texte={texte} />
       </section>

@@ -69,25 +69,23 @@ export default async function HadithSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="hadith" sprachZiel="/hadith" pfad={[{ label: t('breadcrumb') }]}>
-      <div className="kopf-knapp">
-        <PageHeader
-          wand="islam"
-          kennung={t('kennung')}
-          titel={t('titel')}
-          untertitel={t('untertitel')}
-          titelZeichen={
-            <span
-              aria-hidden
-              lang="ar"
-              dir="rtl"
-              className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
-            >
-              الحديث
-            </span>
-          }
-          kinder={tafel ? <span aria-hidden className="block h-5 md:h-20" /> : undefined}
-        />
-      </div>
+      <PageHeader
+        wand="islam"
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        titelZeichen={
+          <span
+            aria-hidden
+            lang="ar"
+            dir="rtl"
+            className="order-last font-kufi text-display-1 leading-tight font-semibold text-licht-linie"
+          >
+            الحديث
+          </span>
+        }
+        kinder={tafel ? <span aria-hidden className="block h-5 md:h-20" /> : undefined}
+      />
       {tafel ? (
         <div className="relative mx-auto -mt-14 max-w-(--container-inhalt) px-4 md:-mt-36 md:px-8">
           <HadithTafel hadith={tafel} sammlungName={name} />

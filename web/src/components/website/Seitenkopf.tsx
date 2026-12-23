@@ -120,16 +120,16 @@ export function Seitenkopf({
       <div
         className={
           mitBild
-            ? 'mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-4 pb-24 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
-            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-6 px-4 pt-4 pb-24 md:px-8 md:pt-14 md:pb-20'
+            ? 'mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 pt-4 pb-14 md:gap-y-8 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
+            : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-4 pb-14 md:gap-y-6 md:px-8 md:pt-14 md:pb-20'
         }
       >
         {vorn}
         <div
           className={
             mitBild
-              ? 'flex min-w-0 flex-1 flex-col gap-4'
-              : `flex max-w-[60rem] min-w-0 flex-1 basis-120 flex-col gap-4 max-md:order-2 lg:max-w-[74%] ${zierde ? 'md:basis-96' : ''}`
+              ? 'flex min-w-0 flex-1 flex-col gap-2 md:gap-4'
+              : `flex max-w-[60rem] min-w-0 flex-1 basis-120 flex-col gap-2 max-md:order-2 md:gap-4 lg:max-w-[74%] ${zierde ? 'md:basis-96' : ''}`
           }
         >
           {oben}
@@ -139,7 +139,7 @@ export function Seitenkopf({
               <span>{kennung}</span>
             </span>
           ) : null}
-          {titelHinweis ? <span className={`-mb-2 text-16 ${leise}`}>{titelHinweis}</span> : null}
+          {titelHinweis ? <span className={`text-16 md:-mb-2 ${leise}`}>{titelHinweis}</span> : null}
           {titelZeichen ? (
             <div className="flex min-w-0 items-center gap-4">
               {titelZeichen}
@@ -149,7 +149,7 @@ export function Seitenkopf({
             h1
           )}
           {untertitel ? (
-            <p lang={untertitelLang} className={`max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug ${leise}`}>
+            <p lang={untertitelLang} className={`max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug ${leise}`}>
               {untertitel}
             </p>
           ) : null}

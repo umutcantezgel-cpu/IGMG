@@ -37,7 +37,7 @@ export default async function UrkundeSeite() {
       sprachZiel="/urkunde"
       pfad={[{ label: tk('bildung') }, { label: te('titel'), ziel: '/elifbe' }, { label: t('titel') }]}
     >
-      <div className="kopf-knapp print:hidden">
+      <div className="print:hidden">
         <PageHeader wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       </div>
       <section
