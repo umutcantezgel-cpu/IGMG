@@ -49,41 +49,44 @@ export async function NewsletterFormular({
         />
       ) : null}
       <input type="hidden" name="sprache" value={sprache} />
-      <FeldText
-        name="email"
-        typ="email"
-        label={t('email')}
-        pflicht={tf('pflicht')}
-        wert={wert('email')}
-        autoComplete="email"
-        maxLaenge={254}
-        fehler={f('email')}
-      />
-      <FeldOptionen
-        name="mailSprache"
-        typ="radio"
-        label={t('mailSprache')}
-        kompakt
-        wert={wert('mailSprache') ?? sprache}
-        fehler={f('mailSprache')}
-        optionen={(['de', 'tr', 'en'] as const).map((s) => ({ wert: s, label: t(`sprachen.${s}`) }))}
-      />
-      <FeldOptionen
-        name="themen"
-        typ="checkbox"
-        label={t('themen')}
-        hinweis={t('themenHinweis')}
-        wert={themenWert}
-        fehler={f('themen')}
-        optionen={THEMEN.map((thema) => ({ wert: thema, label: t(`thema.${thema}`), beschreibung: t(`thema.${thema}Text`) }))}
-      />
-      <FeldEinwilligung
-        name="einwilligung"
-        text={t('einwilligung')}
-        link={datenschutz}
-        wert={wert('einwilligung') === 'ja'}
-        fehler={f('einwilligung')}
-      />
+      <div className="flex flex-col gap-8">
+        <FeldText
+          name="email"
+          typ="email"
+          label={t('email')}
+          pflicht={tf('pflicht')}
+          wert={wert('email')}
+          autoComplete="email"
+          maxLaenge={254}
+          fehler={f('email')}
+        />
+        <FeldOptionen
+          name="mailSprache"
+          typ="radio"
+          label={t('mailSprache')}
+          spaltenMin="sm:grid-cols-3"
+          wert={wert('mailSprache') ?? sprache}
+          fehler={f('mailSprache')}
+          optionen={(['de', 'tr', 'en'] as const).map((s) => ({ wert: s, label: t(`sprachen.${s}`) }))}
+        />
+        <FeldOptionen
+          name="themen"
+          typ="checkbox"
+          label={t('themen')}
+          hinweis={t('themenHinweis')}
+          spaltenMin="sm:grid-cols-2"
+          wert={themenWert}
+          fehler={f('themen')}
+          optionen={THEMEN.map((thema) => ({ wert: thema, label: t(`thema.${thema}`), beschreibung: t(`thema.${thema}Text`) }))}
+        />
+        <FeldEinwilligung
+          name="einwilligung"
+          text={t('einwilligung')}
+          link={datenschutz}
+          wert={wert('einwilligung') === 'ja'}
+          fehler={f('einwilligung')}
+        />
+      </div>
       <Honigtopf label={tf('honigtopf')} />
       <AltchaFeld key={altchaSchluessel} sprache={sprache} texte={{ label: tf('altcha.label'), hinweis: tf('altcha.hinweis') }} />
       <div className="self-stretch sm:self-start">

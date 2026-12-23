@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, CircleX, Clock, Info, MapPin, User } from 'lucide-react';
+import { ArrowRight, CircleCheck, CircleX, Info, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { ComponentType } from 'react';
 import { Link } from '@/i18n/link';
@@ -8,7 +8,6 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import type { BildDaten } from '@/lib/medien/bild';
 import { cn } from '@/lib/utils';
 import type { Anmeldeweg, KursDaten } from '@/server/queries/kurse';
-import { Bildplatzhalter } from './Bildplatzhalter';
 import { Achtstern, Stern8 } from './Icons';
 import { MedienBild, SIZES_RASTER } from './MedienBild';
 import { Text, textMitSprache } from './Text';
@@ -28,34 +27,46 @@ export function zielFuer(anmeldeweg: Anmeldeweg, slug?: string): Ziel | null {
   return null;
 }
 
-/**
- * Uhrzeitspannen brechen nicht mitten im Bereich um (REFERENZ §2, Terminzeile); Wochentage davor dürfen umbrechen.
- * Nur Darstellung, Daten unverändert.
- */
-const ZEITSPANNE = /(\d{1,2}:\d{2}\s?[–-]\s?\d{1,2}:\d{2}(?:\s?Uhr)?)/;
+/** Uhrzeitspanne im freien Text der Kurszeiten („Samstag & Sonntag - 13:00–15:00 Uhr“); „Uhr“ steht als eigene Gruppe. */
+const ZEITSPANNE = /(\d{1,2}:\d{2}\s?(?:[–-]|bis)\s?\d{1,2}:\d{2})(\s?Uhr)?/g;
 
-function ZeitenText({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache }) {
+/**
+ * Kurszeiten groß (ADR 0055: Uhrzeiten sind Bilder): die Tage in der Titelschrift, jede Zeitspanne so breit wie ihre
+ * Spalte (cqi) und nie umbrochen. Steht keine Uhrzeit im Text, erscheint er ganz in Titelgröße. Nur Darstellung, Daten unverändert.
+ */
+function KursZeiten({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache }) {
   const { text, lang } = textMitSprache(feld, sprache);
   if (!text) return null;
+  const teile: { text: string; uhr?: string; gross: boolean }[] = [];
+  let ende = 0;
+  for (const m of text.matchAll(ZEITSPANNE)) {
+    teile.push({ text: text.slice(ende, m.index), gross: false }, { text: m[1] ?? '', uhr: m[2]?.trim(), gross: true });
+    ende = m.index + m[0].length;
+  }
+  teile.push({ text: text.slice(ende), gross: false });
   return (
-    <span lang={lang}>
-      {text.split(ZEITSPANNE).map((teil, i) =>
-        i % 2 ? (
-          <span key={i} className="whitespace-nowrap">
-            {teil}
+    <span lang={lang} className="@container flex flex-col gap-1">
+      {teile.map((teil, i) =>
+        teil.gross ? (
+          <span key={i} className="flex items-baseline gap-x-[1.5cqi] whitespace-nowrap">
+            <span className="zeit text-[length:15cqi] leading-none tracking-titel">{teil.text}</span>
+            {teil.uhr ? <span className="font-display text-[length:max(1rem,4.5cqi)] font-bold">{teil.uhr}</span> : null}
           </span>
-        ) : (
-          teil
-        ),
+        ) : // Trennstriche zwischen Tagen und Uhrzeit ersetzt der Zeilenwechsel
+        teil.text.replace(/^[\s–-]+|[\s–-]+$/g, '') ? (
+          <span key={i} className="font-display text-24 leading-tight font-bold md:text-30">
+            {teil.text.replace(/^[\s–-]+|[\s–-]+$/g, '')}
+          </span>
+        ) : null,
       )}
     </span>
   );
 }
 
 /**
- * Kursangebots-Karte (design/CourseCard.dc.html, Blatt C09): Bildfläche, Status, Titel, Beschreibung, Zielgruppe,
- * Zeiten, Kursinhalte und Aktion. Oberflächentexte aus messages/bereiche/korankurse.json (Namensraum kurskarte),
- * Kursdaten aus der Tabelle kurs. Serverkomponente, ohne Interaktion im Browser (K-12).
+ * Kurs als Registereintrag (Musterkatalog 4): links Tage und Uhrzeit riesig, darunter die eine Handlung; rechts Titel,
+ * Zielgruppe und Inhalte. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
+ * (Namensraum kurskarte), Kursdaten aus der Tabelle kurs. Serverkomponente, ohne Interaktion im Browser (K-12).
  */
 export async function CourseCard({
   kurs,
@@ -64,129 +75,119 @@ export async function CourseCard({
 }: {
   kurs: KursDaten;
   sprache: Sprache;
-  /** Bild aus der Mediathek; null oder fehlend = Bildplatzhalter wie bisher */
+  /** Bild aus der Mediathek; ohne Bild tragen die Uhrzeiten den Eintrag */
   bild?: BildDaten | null;
 }) {
   const t = await getTranslations('kurskarte');
   const titel = textMitSprache(kurs.titel, sprache).text;
   const zustand = kurs.anmeldeweg;
   const ziel = zielFuer(zustand, kurs.slug);
-  // Grün nur bei der Voranmeldung (Handlung); Teilnahme und geschlossen sind neutral (H-E11, K-010)
+  // Gefüllt nur bei der Voranmeldung (Handlung); Teilnahme und geschlossen sind neutral (H-E11, K-010)
   const status: { text: string; klasse: string; Icon: StatusZeichen } =
     zustand === 'closed'
-      ? { text: t('statusGeschlossen'), klasse: 'border border-linie bg-sand text-tinte-2', Icon: CircleX }
+      ? { text: t('statusGeschlossen'), klasse: 'border-2 border-dashed border-rand text-tinte-2', Icon: CircleX }
       : zustand === 'register'
-        ? { text: t('statusVoranmeldung'), klasse: 'border border-gruen-700 bg-weiss text-gruen-800', Icon: Stern8 }
-        : { text: t('statusKeineAnmeldung'), klasse: 'border border-linie bg-sand text-tinte-2', Icon: CircleCheck };
-  // F-44: Die Voranmeldung aus der Karte übergibt den Kurs („Für diesen Kurs voranmelden“)
+        ? { text: t('statusVoranmeldung'), klasse: 'border-2 border-tuerkis bg-tuerkis text-weiss', Icon: Stern8 }
+        : { text: t('statusKeineAnmeldung'), klasse: 'border-2 border-tinte text-tinte', Icon: CircleCheck };
+  // F-44: Die Voranmeldung aus dem Eintrag übergibt den Kurs („Für diesen Kurs voranmelden“)
   const aktionText = zustand === 'register' ? t('aktionKursVoranmeldung') : zustand === 'join' ? t('aktionTeilnahme') : t('aktionGesperrt');
   const AktionIcon = zustand === 'join' ? MapPin : ArrowRight;
   const StatusIcon = status.Icon;
 
   return (
-    <article
-      className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-lg border border-linie bg-weiss text-18 shadow-s1',
-        // Hover nur bei klickbarer Karte (K-007, EventCard): die ganze Karte führt zur Aktion
-        ziel && 'transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:shadow-s2',
-      )}
-    >
-      {bild ? (
-        <MedienBild bild={bild} sprache={sprache} sizes={SIZES_RASTER} className="h-40 border-b border-linie" />
-      ) : (
-        <Bildplatzhalter beschriftung={t('foto', { titel })} className="h-40 border-b border-linie" />
-      )}
-      <div className="flex flex-1 flex-col gap-3.5 p-6">
+    <article className="grid gap-x-12 gap-y-6 border-t-2 border-tinte py-8 md:py-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
+      <div className="flex min-w-0 flex-col items-start gap-3 lg:col-start-2 lg:row-start-1">
         <span
-          className={cn(
-            'inline-flex items-center gap-1.5 self-start rounded-pill px-3 py-px text-16 leading-normal font-bold',
-            status.klasse,
-          )}
+          className={cn('inline-flex min-h-9 items-center gap-2 rounded-pill px-4 py-1 text-16 leading-tight font-bold', status.klasse)}
         >
-          <StatusIcon aria-hidden className="size-4" />
+          <StatusIcon aria-hidden className="size-4 shrink-0" />
           {status.text}
         </span>
-        <Text feld={kurs.titel} sprache={sprache} als="h3" className="text-24" />
-        {kurs.beschreibung ? (
-          <Text feld={kurs.beschreibung} sprache={sprache} als="p" className="max-w-text text-pretty text-tinte-2" />
-        ) : null}
-        <div className="flex flex-col gap-2 border-t border-linie pt-4">
-          <dl className="flex flex-col gap-2">
-            {kurs.zielgruppe ? (
-              <div className="flex items-start gap-3">
-                <dt className="flex pt-0.75 text-gruen-700">
-                  <User aria-hidden className="size-5" />
-                  <span className="sr-only">{t('zielgruppe')}</span>
-                </dt>
-                <dd className="font-bold text-pretty">
-                  <Text feld={kurs.zielgruppe} sprache={sprache} />
-                </dd>
-              </div>
-            ) : null}
-            {kurs.zeiten ? (
-              <div className="flex items-start gap-3">
-                <dt className="flex pt-0.75 text-gruen-700">
-                  <Clock aria-hidden className="size-5" />
-                  <span className="sr-only">{t('zeiten')}</span>
-                </dt>
-                <dd className="text-pretty">
-                  <ZeitenText feld={kurs.zeiten} sprache={sprache} />
-                </dd>
-              </div>
-            ) : null}
+        <Text feld={kurs.titel} sprache={sprache} als="h3" className="text-display-2 text-balance" />
+        {kurs.zielgruppe ? (
+          <dl>
+            <dt className="sr-only">{t('zielgruppe')}</dt>
+            <dd className="font-display text-24 leading-tight font-bold text-pretty text-tuerkis">
+              <Text feld={kurs.zielgruppe} sprache={sprache} />
+            </dd>
           </dl>
-          {kurs.hinweis ? (
-            <p className="flex items-start gap-3 text-pretty text-tinte-2">
-              <span className="flex pt-0.75 text-gruen-700">
-                <Info aria-hidden className="size-5" />
-              </span>
-              <Text feld={kurs.hinweis} sprache={sprache} />
-            </p>
-          ) : null}
-        </div>
+        ) : null}
+      </div>
+
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        {kurs.zeiten ? (
+          <dl>
+            <dt className="sr-only">{t('zeiten')}</dt>
+            <dd>
+              <KursZeiten feld={kurs.zeiten} sprache={sprache} />
+            </dd>
+          </dl>
+        ) : null}
+      </div>
+
+      <div className="flex min-w-0 flex-col items-start gap-5 lg:col-start-2 lg:row-start-2">
+        {kurs.beschreibung ? (
+          <Text
+            feld={kurs.beschreibung}
+            sprache={sprache}
+            als="p"
+            className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2"
+          />
+        ) : null}
         {kurs.inhalte.length ? (
-          <div className="flex flex-col gap-1.5">
-            <h4 className="font-text text-16 font-bold text-tinte-2">{t('kursinhalte')}</h4>
-            <ul className="flex flex-col gap-0.5 text-16">
+          <div className="flex w-full flex-col gap-2">
+            <h4 className="font-text text-18 font-bold">{t('kursinhalte')}</h4>
+            <ul className="grid gap-x-8 text-18 sm:grid-cols-2">
               {kurs.inhalte.map((inhalt, n) => (
-                <li key={n} className="flex items-start gap-2.5">
-                  <Achtstern size={12} className="mt-1.5 shrink-0 text-gruen-700" />
+                <li key={n} className="flex items-start gap-3 border-t border-linie py-2">
+                  <Achtstern size={14} className="mt-1.5 shrink-0 text-tuerkis" />
                   <Text feld={inhalt} sprache={sprache} />
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
-        {/* In der vollbreiten letzten Karte (768–1279 px) bleibt der Knopf so breit wie in den schmalen Karten. Bricht die
-            Beschriftung um (390 px: „Für diesen Kurs voranmelden“), steht sie mittig in zwei ausgewogenen, engen Zeilen –
-            der Knopf bleibt 48 px hoch wie die einzeiligen. */}
-        <div className="mt-auto pt-2 md:max-w-sm">
-          {ziel ? (
-            <Link
-              href={ziel}
-              aria-label={t('linkName', { aktion: aktionText, titel })}
-              className={cn(
-                // Ganze Karte klickbar über den Pseudo-Bereich (wie EventCard); Rückmeldung B-01
-                'flex min-h-12 druck items-center justify-center gap-2 rounded-md px-5 text-center leading-tight font-bold text-balance no-underline transition duration-(--dauer-rueckmeldung) after:absolute after:inset-0 after:content-[""]',
-                zustand === 'register'
-                  ? 'bg-gruen-700 text-weiss hover:bg-gruen-800 hover:text-weiss'
-                  : 'border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50 hover:text-gruen-800',
-              )}
-            >
-              <AktionIcon aria-hidden className="size-5" />
-              {aktionText}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              disabled
-              className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-md border border-dashed border-rand bg-sand px-5 text-center leading-tight font-bold text-balance text-tinte-2"
-            >
-              <CircleX aria-hidden className="size-5" />
-              {aktionText}
-            </button>
-          )}
-        </div>
+      </div>
+
+      <div className="flex flex-col items-start gap-6 lg:col-start-1 lg:row-start-2">
+        {bild ? (
+          <MedienBild
+            bild={bild}
+            sprache={sprache}
+            sizes={SIZES_RASTER}
+            className="aspect-3/2 w-full max-w-100 overflow-hidden rounded-lg lg:order-last"
+          />
+        ) : null}
+        {kurs.hinweis ? (
+          <p className="flex max-w-text items-start gap-3 text-18 text-pretty text-tinte-2">
+            <Info aria-hidden className="mt-1 size-5 shrink-0" />
+            <Text feld={kurs.hinweis} sprache={sprache} />
+          </p>
+        ) : null}
+        {ziel ? (
+          <Link
+            href={ziel}
+            aria-label={t('linkName', { aktion: aktionText, titel })}
+            className={cn(
+              'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill px-5 py-2 text-center text-18 leading-tight font-bold text-balance no-underline transition duration-(--dauer-rueckmeldung) max-sm:w-full sm:px-7 sm:text-20',
+              zustand === 'register'
+                ? 'bg-tinte text-weiss hover:bg-tuerkis hover:text-weiss'
+                : 'border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss',
+            )}
+          >
+            {aktionText}
+            <AktionIcon aria-hidden className="size-6 shrink-0" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="inline-flex min-h-14 cursor-not-allowed items-center justify-center gap-3 rounded-pill border-2 border-dashed border-rand px-7 py-2 text-center text-20 leading-tight font-bold text-balance text-tinte-2 max-sm:w-full"
+          >
+            <CircleX aria-hidden className="size-6 shrink-0" />
+            {aktionText}
+          </button>
+        )}
       </div>
     </article>
   );

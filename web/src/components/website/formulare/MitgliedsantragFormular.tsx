@@ -91,7 +91,6 @@ export async function MitgliedsantragFormular({
           gruppen: [
             {
               titel: t('gruppe.kontakt'),
-              hinweis: t('hinweisKontakt'),
               inhalt: (
                 <>
                   {text('vorname', t('feld.vorname'), { pflicht: true, auto: 'given-name', max: 100 })}
@@ -131,6 +130,7 @@ export async function MitgliedsantragFormular({
                   <div className="col-span-full">
                     <FeldOptionen
                       name="interessen"
+                      spaltenMin="sm:grid-cols-2"
                       typ="checkbox"
                       label={t('interessen.label')}
                       pflicht={p}

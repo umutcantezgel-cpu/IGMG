@@ -9,14 +9,10 @@ import { telefonHref } from '@/lib/telefon';
 import type { KursDaten } from '@/server/queries/kurse';
 
 /**
- * Abschnitt „Jetzt anmelden“ (design/QuranCourses.dc.html Z36–48, Blatt S19 Abschnitt 4): offene Kurse als Links
- * (abgeleitet aus dem Anmeldeweg), Kontakt aus den zentralen Kontaktdaten (Seiteninhalt kontakt).
- * H-B14: Der Status der offenen Kurse nennt dieselben Worte wie die Kurskarte; Beschriftungen („Telefon:“, „E-Mail:“)
- * stehen außerhalb des Links, nur die Nummer bzw. Adresse ist der Link.
- * H-C07: Ab lg zwei Hälften mit feiner Trennlinie; links Anmeldung, rechts Kontakt.
- * H-F01: Die Karte ist hell (gruen-50 mit gruen-700-Band), weil sie unmittelbar vor dem Fuß steht (ENTSCHEIDUNGEN L-E15).
- * Kurszeilen sind weiße Flächen mit Rand; Symbole und Links in Grün, Fließtext in Tinte. Die Voranmeldung übergibt den
- * Kurs (F-44, `zielFuer`).
+ * Abschnitt „Jetzt anmelden“ (design/QuranCourses.dc.html Z36–48, Blatt S19 Abschnitt 4) als ganze Fläche: links die offenen
+ * Kurse als große Zeilen (abgeleitet aus dem Anmeldeweg), rechts der Kontakt aus den zentralen Kontaktdaten (Seiteninhalt
+ * kontakt). H-B14: Der Status der offenen Kurse nennt dieselben Worte wie das Register; Beschriftungen („Telefon:“,
+ * „E-Mail:“) stehen außerhalb des Links. Die Voranmeldung übergibt den Kurs (F-44, `zielFuer`).
  */
 export async function AnmeldeKarte({
   kurse,
@@ -38,51 +34,57 @@ export async function AnmeldeKarte({
   const telefonZiel = telefonHref(telefon);
 
   return (
-    <section aria-labelledby="reg" className="overflow-hidden rounded-lg bg-gruen-50">
-      <div aria-hidden className="h-1.5 bg-gruen-700" />
-      <div className="grid gap-8 p-5 md:p-8 lg:grid-cols-2">
+    <section aria-labelledby="reg" className="bg-kobalt text-weiss">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col gap-4">
-          <h2 id="reg" className="text-display-2">
+          <h2 id="reg" className="text-display-1">
             {t('anmeldungUeberschrift')}
           </h2>
-          <p className="max-w-text leading-einleitung text-pretty text-tinte-2">{t('anmeldungText')}</p>
-          <h3 className="font-text text-18 font-bold">{t('verfuegbar')}</h3>
+          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('anmeldungText')}</p>
+          <h3 className="mt-4 text-24">{t('verfuegbar')}</h3>
           {offen.length ? (
-            <ul className="flex flex-col gap-2">
+            <ul className="border-b-2 border-weiss">
               {offen.map(({ kurs, ziel }) => {
                 const Icon = kurs.anmeldeweg === 'join' ? MapPin : ArrowRight;
                 return (
-                  <li key={kurs.id}>
+                  <li key={kurs.id} className="border-t-2 border-weiss">
                     <Link
                       href={ziel}
-                      className="flex min-h-14 druck items-center justify-between gap-3 rounded-md border border-linie bg-weiss px-4 py-2 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-tinte"
+                      className="group flex min-h-20 druck items-center justify-between gap-5 py-4 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte md:-mx-4 md:px-4"
                     >
-                      <span className="flex flex-col leading-tight">
-                        <Text feld={kurs.titel} sprache={sprache} als="strong" />
-                        <span className="text-16 text-tinte-2">
+                      <span className="flex flex-col gap-1">
+                        <Text
+                          feld={kurs.titel}
+                          sprache={sprache}
+                          als="strong"
+                          className="font-display text-24 leading-tight text-balance md:text-36"
+                        />
+                        <span className="text-18">
                           {kurs.anmeldeweg === 'join' ? tk('statusKeineAnmeldung') : tk('statusVoranmeldung')}
                         </span>
                       </span>
-                      <Icon aria-hidden className="size-5 shrink-0 text-gruen-700" />
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-gold text-tinte">
+                        <Icon aria-hidden className="size-7" />
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p>{t('keineVerfuegbar')}</p>
+            <p className="text-20">{t('keineVerfuegbar')}</p>
           )}
         </div>
-        <div className="flex flex-col gap-4 lg:border-l lg:border-linie lg:pl-8">
-          <h3 className="font-text text-18 font-bold">{t('kontaktUeberschrift')}</h3>
-          <p className="max-w-text leading-einleitung text-pretty text-tinte-2">{t('kontaktText')}</p>
-          <div className="flex flex-col">
+        <div className="flex flex-col items-start gap-4 lg:pt-6">
+          <h3 className="text-30">{t('kontaktUeberschrift')}</h3>
+          <p className="max-w-text text-20 leading-einleitung text-pretty">{t('kontaktText')}</p>
+          <div className="flex flex-col text-20">
             {telefon ? (
-              <p className="flex min-h-12 items-center gap-2.5">
-                <Phone aria-hidden className="size-5 shrink-0 text-gruen-700" />
+              <p className="flex min-h-12 flex-wrap items-center gap-x-3">
+                <Phone aria-hidden className="size-6 shrink-0" />
                 {t('telefon')}
                 {telefonZiel ? (
-                  <a href={telefonZiel} className="wrap-anywhere text-gruen-700 underline underline-offset-3">
+                  <a href={telefonZiel} className={KONTAKT}>
                     {telefon}
                   </a>
                 ) : (
@@ -90,17 +92,17 @@ export async function AnmeldeKarte({
                 )}
               </p>
             ) : null}
-            <p className="flex min-h-12 items-center gap-2.5">
-              <Mail aria-hidden className="size-5 shrink-0 text-gruen-700" />
+            <p className="flex min-h-12 flex-wrap items-center gap-x-3">
+              <Mail aria-hidden className="size-6 shrink-0" />
               {t('email')}
-              <a href={`mailto:${kontakt.email}`} className="wrap-anywhere text-gruen-700 underline underline-offset-3">
+              <a href={`mailto:${kontakt.email}`} className={KONTAKT}>
                 {kontakt.email}
               </a>
             </p>
           </div>
           <Link
             href="/kontakt"
-            className="inline-flex min-h-12 w-full druck items-center justify-center gap-2 self-start rounded-md bg-gruen-700 px-5.5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:w-auto"
+            className="inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill border-2 border-weiss px-7 text-20 font-bold text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
           >
             {t('kontaktKnopf')}
             <ArrowRight aria-hidden className="size-5" />
@@ -110,3 +112,6 @@ export async function AnmeldeKarte({
     </section>
   );
 }
+
+const KONTAKT =
+  'inline-flex min-h-12 items-center font-bold wrap-anywhere text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-weiss hover:decoration-weiss';

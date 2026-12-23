@@ -21,8 +21,6 @@ export type UebenTexte = Record<
   | 'andereUebung'
   | 'aufgabe'
   | 'sterne'
-  | 'geuebt'
-  | 'vergessen'
   | 'laden'
   | 'zeichenfeld',
   string

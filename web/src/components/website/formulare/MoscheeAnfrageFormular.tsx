@@ -147,6 +147,7 @@ export async function MoscheeAnfrageFormular({
                 <div className="col-span-full">
                   <FeldOptionen
                     name="requirements"
+                    spaltenMin="sm:grid-cols-2"
                     typ="checkbox"
                     label={t('feld.requirements')}
                     wert={liste('requirements')}

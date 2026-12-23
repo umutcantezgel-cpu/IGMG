@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+
+/**
+ * Kopf der Formularseiten (Musterkatalog 11, „Zeile“): Titel und ein Satz auf der Farbe des Seitenkopfs, ohne Himmel und
+ * ohne Muster – neben Feldern bleibt es ruhig. `oben` steht in der Zeile der Kennung (Rückweg).
+ */
+export function FormularKopf({
+  titel,
+  untertitel,
+  kennung,
+  oben,
+}: {
+  titel: string;
+  untertitel?: string;
+  kennung?: string;
+  oben?: ReactNode;
+}) {
+  return (
+    <div className="bg-licht-1 text-licht-text">
+      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-12">
+        {kennung || oben ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-8">
+            {kennung ? <p className="text-18 font-bold text-licht-text-2">{kennung}</p> : null}
+            {oben ? <div className="max-md:order-first max-md:w-full">{oben}</div> : null}
+          </div>
+        ) : null}
+        <div className="flex flex-col gap-3 pt-1">
+          <h1 className="text-display-1 font-bold text-balance">{titel}</h1>
+          {untertitel ? <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Rückweg im Formularkopf: in den Farben des Tageslichts, 48 px hoch */
+export const RUECKWEG =
+  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-licht-text underline decoration-2 underline-offset-6 outline-licht-text hover:text-licht-text-2';
+
+/**
+ * Blatt unter dem Kopf: links, worum es geht (`links`), rechts das Formular in einer Spalte. Am Telefon untereinander,
+ * erst die Erklärung, dann die Felder. Ohne `danach` bleibt die Erklärung ab lg beim Ausfüllen stehen. `danach` steht breit unter der Erklärung, am Telefon nach dem Formular.
+ */
+export function Formularblatt({ links, danach, children }: { links: ReactNode; danach?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr]">
+      <div className={cn('flex min-w-0 flex-col gap-5', !danach && 'lg:sticky lg:top-10 lg:row-span-2 lg:self-start')}>{links}</div>
+      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{children}</div>
+      {danach ? <div className="min-w-0 max-lg:pt-8 lg:col-start-1 lg:row-start-2">{danach}</div> : null}
+    </div>
+  );
+}

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Buehne } from '@/components/website/elifbe/Buehne';
+import { Fortschrittswand } from '@/components/website/elifbe/Fortschrittswand';
+import { mitteStil } from '@/components/website/elifbe/lage';
 import { glypheVon } from '@/components/website/elifbe/Schreibweg';
 import { UebenStart } from '@/components/website/elifbe/UebenStart';
 import { RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from '@/components/website/elifbe/uebenTypen';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, buchstabeFuer, formen, zeichen } from '@/lib/elifbe/alphabet';
@@ -88,8 +90,6 @@ export default async function UebenSeite() {
     andereUebung: tu('andereUebung'),
     aufgabe: roh('aufgabe'),
     sterne: tu('sterne'),
-    geuebt: roh('geuebt'),
-    vergessen: tu('vergessen'),
     laden: tu('laden'),
     zeichenfeld: roh('zeichenfeld'),
     arten: Object.fromEntries(UEBUNGS_ARTEN.map((a) => [a, { titel: tu(a), text: tu(`${a}Text`) }])) as UebenTexte['arten'],
@@ -103,10 +103,20 @@ export default async function UebenSeite() {
       sprachZiel="/elifbe/ueben"
       pfad={[{ label: t('pfadLernen'), ziel: '/lernen' }, { label: t('titel'), ziel: '/elifbe' }, { label: t('pfadUeben') }]}
     >
-      <PageHeader kennung={t('kennung')} titel={t('ueben.titel')} untertitel={t('ueben.untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt-klein md:px-8">
+      <Buehne
+        kennung={t('kennung')}
+        titel={t('ueben.titel')}
+        text={t('ueben.untertitel')}
+        bild={
+          <Fortschrittswand
+            buchstaben={BUCHSTABEN.map((b) => ({ slug: b.slug, zeichen: zeichen(b), lage: mitteStil(b.slug) }))}
+            texte={{ geuebt: roh('geuebt'), vergessen: tu('vergessen') }}
+          />
+        }
+      />
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8">
         <noscript>
-          <p className="rounded-lg border border-rand bg-weiss p-5 text-18">{t('ueben.ohneSkript')}</p>
+          <p className="border-y-2 border-tinte py-5 text-20">{t('ueben.ohneSkript')}</p>
         </noscript>
         <UebenStart daten={daten} texte={texte} />
         <p className="text-16 text-tinte-2">{t('ueben.datenschutz')}</p>

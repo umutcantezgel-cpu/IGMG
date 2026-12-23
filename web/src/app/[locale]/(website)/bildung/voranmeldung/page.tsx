@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularKopf } from '@/components/website/formulare/Formularseite';
 import { VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
 import { VoranmeldungTestHinweis } from '@/components/website/formulare/VoranmeldungTestHinweis';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Schüler-Voranmeldung (design/StudentRegistration.dc.html, Blatt S20, B05): FormWizard in vier Schritten, Warteliste.
  * Mit Schalter `anmeldung_beitrag` das digitale Anmeldeformular in sechs Schritten (ADR 0054) – beim Bau ausgewertet,
- * die Seite bleibt statisch; die Action prüft denselben Schalter je Anfrage.
+ * die Seite bleibt statisch; die Action prüft denselben Schalter je Anfrage. Knapper Kopf, dann nur das Formular (ADR 0055).
  */
 export default async function VoranmeldungSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -37,7 +37,7 @@ export default async function VoranmeldungSeite() {
       sprachZiel="/bildung/voranmeldung"
       pfad={[{ label: tp('bildung') }, { label: tp('voranmeldung') }]}
     >
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
         <FormularInsel
           aktion={sendeVoranmeldung}

@@ -1,12 +1,12 @@
-import { ArrowLeft, BookOpen, Calendar, Clock, Heart, Info, Mail, MessageSquare, Phone, Users } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, Clock, Heart, Mail, MessageSquare, Phone, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FoerdermitgliedKasten } from '@/components/website/formulare/FoerdermitgliedKasten';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
+import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -38,8 +38,9 @@ const VORTEILE = [
 ] as const;
 
 /**
- * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): drei Schritte, Vorteile und Kontakt daneben. In der Seitenspalte
- * zusätzlich „Fördermitglied der IGMG“ (Plan Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
+ * Anmeldung zur Gemeinde (Blatt S21, design/JoinUs.dc.html): knapper Kopf, dann sofort das Formular in drei Schritten mit
+ * dem Kontakt für Fragen daneben (am Telefon danach). Vorteile als ganze Fläche, zuletzt „Fördermitglied der IGMG“ (Plan
+ * Marktstart P7) – getrennt von der Anmeldung, weil es ein anderer Verein ist.
  */
 export default async function MitgliedWerdenSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -49,102 +50,97 @@ export default async function MitgliedWerdenSeite() {
   const telefon = telefonHref(nummer);
   return (
     <Seitenrahmen bereich="keiner" seite="mitglied-werden" sprachZiel="/mitglied-werden" pfad={[{ label: t('brotkrume') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-6 px-4 pt-4 pb-abschnitt md:px-8 md:pt-8">
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4 transition duration-(--dauer-rueckmeldung) hover:text-gruen-800"
-        >
-          <ArrowLeft aria-hidden="true" className="size-5" />
-          {t('zurueck')}
-        </Link>
-        <div className="grid gap-8 lg:grid-cols-3 lg:items-start">
-          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-            <h2 className="flex items-center gap-2.5 text-display-2 text-gruen-800">
-              <MessageSquare aria-hidden="true" className="size-7 shrink-0 text-gruen-700" />
-              {t('formularTitel')}
+      <FormularKopf
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        oben={
+          <Link href="/" className={RUECKWEG}>
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            {t('zurueck')}
+          </Link>
+        }
+      />
+      <Formularblatt
+        links={<h2 className="text-display-2 text-balance">{t('formularTitel')}</h2>}
+        danach={
+          <section aria-labelledby="mitglied-fragen" className="flex flex-col items-start gap-3 border-t-2 border-tinte pt-5 lg:mt-8">
+            <h2 id="mitglied-fragen" className="text-30 leading-tight">
+              {t('fragen.titel')}
             </h2>
-            <FormularInsel aktion={sendeMitgliedsantrag} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
-              <MitgliedsantragFormular sprache={sprache} />
-            </FormularInsel>
-          </div>
-          <aside className="flex min-w-0 flex-col gap-6">
-            <section aria-labelledby="mitglied-vorteile" className="flex flex-col gap-4 rounded-lg border border-linie bg-weiss p-6">
-              <h2 id="mitglied-vorteile" className="flex items-center gap-2.5 text-24 leading-ueberschrift">
-                <Heart aria-hidden="true" className="size-6 shrink-0 text-gruen-700" />
-                {t('vorteile.titel')}
-              </h2>
-              <ul className="m-0 flex list-none flex-col gap-4 p-0">
-                {VORTEILE.map(({ Icon, schluessel }) => (
-                  <li key={schluessel} className="flex items-start gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-gruen-50 text-gruen-800">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <div className="flex min-w-0 flex-col">
-                      <h3 className="text-18 font-bold">{t(`vorteile.${schluessel}.titel`)}</h3>
-                      <p className="text-16 text-tinte-2">{t(`vorteile.${schluessel}.text`)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <FoerdermitgliedKasten />
-            <section aria-labelledby="mitglied-fragen" className="flex flex-col gap-3 rounded-lg bg-gruen-950 p-6 text-weiss">
-              <h2 id="mitglied-fragen" className="flex items-center gap-2.5 text-24 leading-ueberschrift">
-                <Info aria-hidden="true" className="size-6 shrink-0 text-gruen-100" />
-                {t('fragen.titel')}
-              </h2>
-              <p className="text-gruen-100">{t('fragen.text')}</p>
-              {nummer ? (
-                <span className="flex items-center gap-2.5">
-                  <Phone aria-hidden="true" className="size-5 shrink-0" />
-                  {telefon ? (
-                    <a
-                      href={telefon}
-                      className="inline-flex min-h-12 items-center text-weiss underline underline-offset-3 transition duration-(--dauer-rueckmeldung) hover:text-gruen-100"
-                    >
-                      {nummer}
-                    </a>
-                  ) : (
-                    nummer
-                  )}
-                </span>
-              ) : null}
-              <span className="flex items-center gap-2.5">
-                <Mail aria-hidden="true" className="size-5 shrink-0" />
-                <a
-                  href={`mailto:${kontakt.email}`}
-                  className="inline-flex min-h-12 min-w-0 items-center wrap-anywhere text-weiss underline underline-offset-3 transition duration-(--dauer-rueckmeldung) hover:text-gruen-100"
-                >
-                  {kontakt.email}
-                </a>
+            <p className="text-18 text-pretty text-tinte-2">{t('fragen.text')}</p>
+            {nummer ? (
+              <span className="flex min-h-12 items-center gap-3 text-20">
+                <Phone aria-hidden="true" className="size-6 shrink-0 text-tuerkis" />
+                {telefon ? (
+                  <a href={telefon} className={KONTAKT}>
+                    {nummer}
+                  </a>
+                ) : (
+                  nummer
+                )}
               </span>
-              {t.has('fragen.zeiten') ? (
-                <span className="flex items-start gap-2.5">
-                  <Clock aria-hidden="true" className="mt-1 size-5 shrink-0" />
-                  <span>{t('fragen.zeiten')}</span>
-                </span>
-              ) : null}
-              <Link
-                href="/kontakt"
-                className="mt-1 inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-weiss px-5 font-bold text-gruen-950 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-950"
-              >
-                <MessageSquare aria-hidden="true" className="size-5" />
-                {t('fragen.nachricht')}
-              </Link>
-            </section>
-            {t.has('bild.text') ? (
-              <section className="flex flex-col overflow-hidden rounded-lg border border-linie bg-weiss">
-                <Bildplatzhalter beschriftung={t('bild.foto')} className="h-40 border-b border-linie" />
-                <div className="flex flex-col gap-1 p-5">
-                  <h2 className="text-20 font-bold">{t('bild.titel')}</h2>
-                  <p className="text-16 text-tinte-2">{t('bild.text')}</p>
-                </div>
-              </section>
             ) : null}
-          </aside>
+            <span className="flex min-h-12 max-w-full items-center gap-3 text-20">
+              <Mail aria-hidden="true" className="size-6 shrink-0 text-tuerkis" />
+              <a href={`mailto:${kontakt.email}`} className={KONTAKT}>
+                {kontakt.email}
+              </a>
+            </span>
+            {t.has('fragen.zeiten') ? (
+              <span className="flex items-start gap-3 text-18">
+                <Clock aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-tuerkis" />
+                <span>{t('fragen.zeiten')}</span>
+              </span>
+            ) : null}
+            <Link
+              href="/kontakt"
+              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-tinte px-6 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            >
+              <MessageSquare aria-hidden="true" className="size-5" />
+              {t('fragen.nachricht')}
+            </Link>
+          </section>
+        }
+      >
+        <FormularInsel aktion={sendeMitgliedsantrag} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
+          <MitgliedsantragFormular sprache={sprache} />
+        </FormularInsel>
+      </Formularblatt>
+
+      {/* Was die Gemeinde bietet: die eine laute Fläche der Seite, erst nach dem Formular */}
+      <section aria-labelledby="mitglied-vorteile" className="bg-gold text-tinte">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+          <h2 id="mitglied-vorteile" className="text-display-1">
+            {t('vorteile.titel')}
+          </h2>
+          <ul className="grid gap-x-16 border-b-2 border-tinte md:grid-cols-2">
+            {VORTEILE.map(({ Icon, schluessel }) => (
+              <li key={schluessel} className="flex items-start gap-5 border-t-2 border-tinte py-6 md:py-8">
+                <Icon aria-hidden="true" strokeWidth={1.75} className="mt-1 size-10 shrink-0 md:size-12" />
+                <div className="flex min-w-0 flex-col gap-2">
+                  <h3 className="text-24 md:text-36">{t(`vorteile.${schluessel}.titel`)}</h3>
+                  <p className="max-w-text text-20 leading-snug text-pretty">{t(`vorteile.${schluessel}.text`)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
+      </section>
+
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+        <FoerdermitgliedKasten />
+        {t.has('bild.text') ? (
+          <section className="flex max-w-text flex-col gap-4">
+            <Bildplatzhalter beschriftung={t('bild.foto')} className="h-60 rounded-lg" />
+            <h2 className="text-30">{t('bild.titel')}</h2>
+            <p className="text-18 text-tinte-2">{t('bild.text')}</p>
+          </section>
+        ) : null}
       </div>
     </Seitenrahmen>
   );
 }
+
+const KONTAKT =
+  'inline-flex min-h-12 min-w-0 items-center font-bold wrap-anywhere text-tinte underline decoration-gold decoration-2 underline-offset-6 hover:text-tuerkis';

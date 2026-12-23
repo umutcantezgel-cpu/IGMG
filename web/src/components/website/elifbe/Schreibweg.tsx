@@ -7,9 +7,42 @@ import { anfang, schreibweg } from '@/lib/elifbe/zuege';
 type Glyphe = { rumpf: string; punkte: string[]; box: number[]; vorschub: number };
 const GLYPHEN = glyphenDaten.glyphen as Record<string, Glyphe>;
 
+/** Farben auf heller Fläche (Vorgabe) und auf dunkler Glasur (Bühne der Buchstabenseite). */
+const FARBEN = {
+  hell: {
+    linie: 'stroke-linie',
+    blass: 'fill-linie',
+    tinte: 'fill-gruen-950',
+    zug: 'stroke-gruen-800',
+    pfeil: 'fill-gruen-800',
+    marke: 'fill-gruen-800 stroke-weiss',
+  },
+  dunkel: {
+    linie: 'stroke-tuerkis-hell',
+    blass: 'fill-weiss/25',
+    tinte: 'fill-weiss',
+    zug: 'stroke-tinte',
+    pfeil: 'fill-tinte',
+    marke: 'fill-tinte stroke-weiss',
+  },
+} as const;
+
 /** Umriss einer Glyphe (für Karten, Übungen). */
 export function glypheVon(slug: string): Glyphe | undefined {
   return GLYPHEN[slug];
+}
+
+/**
+ * Bühne: so groß wie möglich. Der Ausschnitt folgt dem Umriss (Rand für Nummern und Zugpfeile); hohe Buchstaben wie Elif
+ * begrenzt das Verhältnis 1 : 0,95, damit die Bühne auf jedem Bildschirm in einen Blick passt.
+ */
+function engerAusschnitt(box: readonly number[]): [number, number, number, number] {
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = box;
+  const rand = 70;
+  const oben = Math.min(-420, y1) - rand;
+  const hoehe = Math.max(130, y2) + rand - oben;
+  const breite = Math.round(Math.max(900, x2 - x1 + 2 * rand, hoehe / 0.95));
+  return [Math.round((x1 + x2 - breite) / 2), oben, breite, hoehe];
 }
 
 /**
@@ -24,6 +57,8 @@ export function Schreibweg({
   id,
   bild,
   verzoegerung = 160,
+  ton = 'hell',
+  eng = false,
   className,
   stil,
 }: {
@@ -34,6 +69,10 @@ export function Schreibweg({
   bild: string;
   /** Wartezeit bis zum ersten Zug (ms), z. B. nach dem Seitenwechsel. */
   verzoegerung?: number;
+  /** Grund, auf dem der Buchstabe steht */
+  ton?: keyof typeof FARBEN;
+  /** Ausschnitt dicht am Buchstaben statt im gemeinsamen Quadrat: gleicher Maßstab, aber ohne leeren Raum darüber */
+  eng?: boolean;
   className?: string;
   stil?: CSSProperties;
 }) {
@@ -42,7 +81,8 @@ export function Schreibweg({
   const weg = schreibweg(buchstabe);
   // Register B-17: alles zusammen (Vorlauf eingeschlossen) höchstens 1,6 s
   const plan = zeitplan(weg, 1600 - verzoegerung, verzoegerung);
-  const [vx, vy, vb, vh] = ausschnitt(g.box);
+  const [vx, vy, vb, vh] = eng ? engerAusschnitt(g.box) : ausschnitt(g.box);
+  const farbe = FARBEN[ton];
   const takt = (t: { dauer: number; verzoegerung: number }) =>
     ({ '--dauer': `${t.dauer}ms`, '--verzoegerung': `${t.verzoegerung}ms` }) as CSSProperties;
   const maske = { maskUnits: 'userSpaceOnUse' as const, x: vx, y: vy, width: vb, height: vh };
@@ -76,20 +116,20 @@ export function Schreibweg({
           markerHeight="64"
           orient="auto-start-reverse"
         >
-          <path d="M1 1 9 5 1 9z" className="fill-gruen-800" />
+          <path d="M1 1 9 5 1 9z" className={farbe.pfeil} />
         </marker>
       </defs>
       {/* Grundlinie (Zeilenlinie des Heftes) */}
-      <line x1={vx + 40} x2={vx + vb - 40} y1={0} y2={0} className="stroke-linie" strokeWidth={6} strokeDasharray="24 18" />
+      <line x1={vx + 40} x2={vx + vb - 40} y1={0} y2={0} className={farbe.linie} strokeWidth={6} strokeDasharray="24 18" />
       {/* Blasser Umriss im Hintergrund */}
-      <g className="fill-linie">
+      <g className={farbe.blass}>
         <path d={g.rumpf} />
         {g.punkte.map((p, i) => (
           <path key={i} d={p} />
         ))}
       </g>
       {/* Tinte: deckt sich entlang der Züge auf */}
-      <g className="schreibweg-tinte fill-gruen-950">
+      <g className={`schreibweg-tinte ${farbe.tinte}`}>
         <path d={g.rumpf} mask={`url(#${id}-rumpf)`} />
         {g.punkte.map((p, i) => (
           <path key={i} d={p} mask={`url(#${id}-punkte)`} />
@@ -102,7 +142,7 @@ export function Schreibweg({
             key={i}
             d={z.d}
             fill="none"
-            className="stroke-gruen-800"
+            className={farbe.zug}
             strokeWidth={14}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -110,7 +150,7 @@ export function Schreibweg({
           />
         ))}
         {weg.punkte.map((z, i) => (
-          <path key={i} d={z.d} fill="none" className="stroke-gruen-800" strokeWidth={14} strokeLinecap="round" />
+          <path key={i} d={z.d} fill="none" className={farbe.zug} strokeWidth={14} strokeLinecap="round" />
         ))}
         {[...weg.zuege.map((z) => anfang(z.d)), ...(ersterPunkt ? [anfang(ersterPunkt.d)] : [])].map(([x, y], i) => {
           const punkt = i >= weg.zuege.length;
@@ -119,7 +159,7 @@ export function Schreibweg({
           const cy = punkt ? y + 10 : y;
           return (
             <g key={i}>
-              <circle cx={cx} cy={cy} r={50} className="fill-gruen-800 stroke-weiss" strokeWidth={8} />
+              <circle cx={cx} cy={cy} r={50} className={farbe.marke} strokeWidth={8} />
               <text x={cx} y={cy} dy="0.36em" textAnchor="middle" className="fill-weiss font-bold" fontSize={60}>
                 {i + 1}
               </text>

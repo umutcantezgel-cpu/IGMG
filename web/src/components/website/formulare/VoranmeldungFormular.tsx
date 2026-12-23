@@ -328,7 +328,9 @@ export async function VoranmeldungFormular({
 
   return (
     <>
-      {beitrag && schritt === 0 ? <p className="max-w-text pb-4 text-20 text-pretty">{t('beitrag.einleitung')}</p> : null}
+      {beitrag && schritt === 0 ? (
+        <p className="max-w-einleitung pb-8 text-20 leading-einleitung text-pretty">{t('beitrag.einleitung')}</p>
+      ) : null}
       <KursWahl kurse={kursWahl} vorlage={t.raw('kursWahl.text') as string} wert={w('kurs')} />
       <FormWizard
         sprache={sprache}

@@ -14,7 +14,7 @@ function aufBewegung(rueckruf: () => void) {
  * Steuerung des Schreibwegs (B-17): „Nochmal schreiben“ startet die CSS-Animation neu, „Zugpfeile“ blendet die
  * nummerierten Pfeile ein (`data-pfeile` am SVG). Erscheint erst nach dem Laden (ohne JavaScript ist nichts zu
  * bedienen); die Zeile hält ihre Höhe, damit nichts springt. Bei reduzierter Bewegung gibt es kein „Nochmal“, die
- * Pfeile sind dann von Anfang an an.
+ * Pfeile sind dann von Anfang an an. Farben für die dunkle Bühne der Buchstabenseite.
  */
 export function SchreibwegSteuerung({ ziel, texte }: { ziel: string; texte: { nochmal: string; pfeile: string } }) {
   // Erst im Browser bedienbar; bis zur ersten Wahl folgen die Pfeile dem Wunsch nach reduzierter Bewegung
@@ -64,13 +64,13 @@ export function SchreibwegSteuerung({ ziel, texte }: { ziel: string; texte: { no
   }
 
   return (
-    <div className="flex min-h-12 flex-wrap items-center gap-3">
+    <div className="flex min-h-14 flex-wrap items-center gap-3">
       {bereit ? (
         <>
           <button
             type="button"
             onClick={nochmal}
-            className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-700 px-5 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 motion-reduce:hidden"
+            className="inline-flex min-h-14 druck items-center gap-2 rounded-pill bg-gold px-6 text-18 font-bold text-tinte outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss motion-reduce:hidden"
           >
             <svg
               aria-hidden
@@ -89,7 +89,7 @@ export function SchreibwegSteuerung({ ziel, texte }: { ziel: string; texte: { no
             type="button"
             aria-pressed={pfeile}
             onClick={umschalten}
-            className="inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 aria-pressed:bg-gruen-50"
+            className="inline-flex min-h-14 druck items-center gap-2 rounded-pill border-2 border-weiss px-6 text-18 font-bold text-weiss outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte aria-pressed:bg-weiss aria-pressed:text-tinte"
           >
             <svg
               aria-hidden
