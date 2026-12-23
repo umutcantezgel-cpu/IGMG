@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { EntwurfHinweis } from '@/components/lernapp/EntwurfHinweis';
 import { WiederholenInsel } from '@/components/lernapp/inseln/WiederholenInsel';
+import { RUHE_WIEDERHOLEN } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { funktionAn } from '@/lib/funktionen';
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<'/lern-app/[ui]/[ku
 
 /**
  * Wiederholen (PLAN §3.1, FSRS-Sitzung): statische Hülle; die Insel wählt die Karten aus dem lokalen Stand (fällige
- * zuerst) und spielt sie mit dem Spieler. Mikrofon ist hier erlaubt (PFAD_BERECHTIGUNGEN). Wissenskurs mit Vorschau (L3-E22):
+ * zuerst) und spielt sie mit dem Spieler. Ist nichts dran, bleibt der ganze Rahmen der Seite stehen. Mikrofon ist hier erlaubt (PFAD_BERECHTIGUNGEN). Wissenskurs mit Vorschau (L3-E22):
  * Hinweis „Entwurf zur Prüfung“ über der Sitzung (Karten können aus ungeprüften Entwürfen stammen).
  */
 export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/[kurs]/wiederholen'>) {
@@ -34,7 +35,7 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/wiederholen`}>
-      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-lektion','')" }} />
+      <script dangerouslySetInnerHTML={{ __html: RUHE_WIEDERHOLEN }} />
       <Seitenkopf
         klein
         kante="var(--lern-kante, var(--color-papier))"
@@ -65,6 +66,9 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
             spracherkennung={await funktionAn('lernapp_sprechen')}
             melden={(await funktionAn('lernapp_meldungen')) ? rohTexte(ui, 'melden') : undefined}
             lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
+            wortschatz={{ adresse: lernAdresse(ui, 'wortschatz'), text: t('rahmen.wortschatz') }}
+            faelligText={rohTexte(ui, 'heute').faellig}
+            einleitung={t('wiederholen.text')}
           />
         </div>
       </section>

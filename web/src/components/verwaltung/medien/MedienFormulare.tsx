@@ -1,12 +1,16 @@
 'use client';
 
-import { type ChangeEvent, useActionState, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type RefObject, useActionState, useEffect, useRef, useState } from 'react';
+import { CircleAlert, ImageUp, RefreshCw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Feld } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Gitter } from '@/components/website/ornament/Gitter';
+import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { DIREKT_MAX_BYTES, DIREKT_PFAD, neuerEingangsSchluessel } from '@/lib/medien/direkt';
 import { aendern, hochladen, type MedienZustand } from '@/server/actions/medien';
+import { Medienbild, dateigroesse } from './Medienkachel';
 
 type Start = { altDe: string; altTr: string; altEn: string; bildrechte: string };
 
@@ -89,8 +93,47 @@ async function verkleinere(datei: File, grenze: number): Promise<File | null> {
   return null;
 }
 
+type Wahl = { name: string; groesse: number; typ: string; url?: string; antwort: MedienZustand };
+
+const alsListe = (datei: File) => {
+  const liste = new DataTransfer();
+  liste.items.add(datei);
+  return liste.files;
+};
+
+/** Ziehen über das Fenster: Die Ablage leuchtet, und auch eine Datei, die daneben fällt, landet im Dateifeld. */
+function useDateiZiehen(feld: RefObject<HTMLInputElement | null>) {
+  const [schwebt, setSchwebt] = useState(false);
+  useEffect(() => {
+    const ende = new AbortController();
+    const mitDatei = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes('Files'));
+    const drueber = (e: DragEvent) => {
+      if (!mitDatei(e)) return;
+      setSchwebt(true);
+      if (e.target !== feld.current) e.preventDefault();
+    };
+    const weg = (e: DragEvent) => {
+      if (!e.relatedTarget) setSchwebt(false);
+    };
+    const faellt = (e: DragEvent) => {
+      setSchwebt(false);
+      const [datei] = e.dataTransfer?.files ?? [];
+      if (!mitDatei(e) || e.target === feld.current) return;
+      e.preventDefault();
+      if (!datei || !feld.current || feld.current.disabled) return;
+      feld.current.files = alsListe(datei);
+      feld.current.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    window.addEventListener('dragover', drueber, { signal: ende.signal });
+    window.addEventListener('dragleave', weg, { signal: ende.signal });
+    window.addEventListener('drop', faellt, { signal: ende.signal });
+    return () => ende.abort();
+  }, [feld]);
+  return schwebt;
+}
+
 /**
- * Hochladen (C11, ADR 0007): Datei, Alt-Text (Pflicht), Bildrechte; nach Erfolg zur Detailseite. Liegt die Grenze des
+ * Hochladen (C11, ADR 0007): große Ablage, danach Vorschau und Angaben nebeneinander. Datei, Alt-Text (Pflicht), Bildrechte; nach Erfolg zur Detailseite. Liegt die Grenze des
  * Servers unter der Dateigröße (Vercel), werden Bilder vorher im Browser verkleinert. Große PDF-Dateien lädt der Browser
  * mit Vercel Blob direkt in den Speicher (`direkt`, ADR 0020, V-05); das Formular schickt dann nur den Eingangsschlüssel.
  * Ohne Direkt-Upload (andere Speicher) werden zu große PDF-Dateien wie bisher abgelehnt.
@@ -101,72 +144,160 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
   // Erfolg leitet die Action selbst zur Detailseite weiter (kein router.push im Effekt, siehe hochladen())
   const [z, absenden, laeuft] = useActionState<MedienZustand, FormData>(hochladen, {});
   const ref = useFokus(z);
+  const feld = useRef<HTMLInputElement>(null);
+  const datei = useRef<File | null>(null);
+  const [wahl, setWahl] = useState<Wahl | null>(null);
   const [vorab, setVorab] = useState<{ fehler?: string; hinweis?: string }>({});
   const [eingang, setEingang] = useState<{ schluessel: string; name: string } | null>(null);
   const [laedtDirekt, setLaedtDirekt] = useState(false);
+  const [ohneVorschau, setOhneVorschau] = useState<string>();
+  const schwebt = useDateiZiehen(feld);
   const mb = Math.floor(grenzeBytes / 1_000_000);
-  const dateiFehler = vorab.fehler ?? (z.feldFehler?.datei ? t(`fehler.${z.feldFehler.datei}` as never) : undefined);
+  // Eine neue Auswahl löscht die Antwort des Servers zur vorigen Datei
+  const dateiFehler = vorab.fehler ?? (z.feldFehler?.datei && wahl?.antwort !== z ? t(`fehler.${z.feldFehler.datei}` as never) : undefined);
+
+  // React leert das Formular nach jeder Antwort; die gewählte Datei bleibt trotzdem liegen
+  useEffect(() => {
+    if (feld.current && datei.current && !feld.current.files?.length) feld.current.files = alsListe(datei.current);
+  }, [z]);
+  const vorschau = wahl?.url;
+  useEffect(() => () => void (vorschau && URL.revokeObjectURL(vorschau)), [vorschau]);
+
+  function zeige(neu: File | null) {
+    datei.current = neu;
+    setWahl(
+      neu && {
+        name: neu.name,
+        groesse: neu.size,
+        typ: neu.type,
+        url: neu.type.startsWith('image/') ? URL.createObjectURL(neu) : undefined,
+        antwort: z,
+      },
+    );
+  }
+  function ablehnen(eingabe: HTMLInputElement, fehler: string) {
+    eingabe.value = '';
+    zeige(null);
+    setVorab({ fehler });
+  }
   async function gewaehlt(e: ChangeEvent<HTMLInputElement>) {
     const eingabe = e.currentTarget;
-    const datei = eingabe.files?.[0];
+    const neu = eingabe.files?.[0] ?? null;
     setVorab({});
     setEingang(null);
-    if (!datei || datei.size <= grenzeBytes) return;
-    if (direkt && datei.type === 'application/pdf') {
-      if (datei.size > DIREKT_MAX_BYTES) {
-        eingabe.value = '';
-        setVorab({ fehler: t('fehler.datei_zuGross') });
-        return;
-      }
+    zeige(neu);
+    if (!neu || neu.size <= grenzeBytes) return;
+    if (direkt && neu.type === 'application/pdf') {
+      if (neu.size > DIREKT_MAX_BYTES) return ablehnen(eingabe, t('fehler.datei_zuGross'));
       setLaedtDirekt(true);
       setVorab({ hinweis: t('hochladen.direktLaeuft', { mb }) });
       try {
         const { upload } = await import('@vercel/blob/client');
-        const ergebnis = await upload(neuerEingangsSchluessel(), datei, {
+        const ergebnis = await upload(neuerEingangsSchluessel(), neu, {
           access: 'private',
           handleUploadUrl: DIREKT_PFAD,
           contentType: 'application/pdf',
         });
         // Die große Datei geht nicht mehr über die Server Action, nur ihr Eingangsschlüssel
         eingabe.value = '';
-        setEingang({ schluessel: ergebnis.pathname, name: datei.name });
-        setVorab({ hinweis: t('hochladen.direktFertig', { name: datei.name }) });
+        datei.current = null;
+        setEingang({ schluessel: ergebnis.pathname, name: neu.name });
+        setVorab({ hinweis: t('hochladen.direktFertig', { name: neu.name }) });
       } catch {
-        eingabe.value = '';
-        setVorab({ fehler: t('fehler.direktFehlgeschlagen') });
+        ablehnen(eingabe, t('fehler.direktFehlgeschlagen'));
       } finally {
         setLaedtDirekt(false);
       }
       return;
     }
-    const kleiner = datei.type.startsWith('image/') ? await verkleinere(datei, grenzeBytes).catch(() => null) : null;
-    if (!kleiner) {
-      eingabe.value = '';
-      setVorab({ fehler: t('fehler.datei_zuGrossServer', { mb }) });
-      return;
-    }
-    const liste = new DataTransfer();
-    liste.items.add(kleiner);
-    eingabe.files = liste.files;
+    const kleiner = neu.type.startsWith('image/') ? await verkleinere(neu, grenzeBytes).catch(() => null) : null;
+    if (!kleiner) return ablehnen(eingabe, t('fehler.datei_zuGrossServer', { mb }));
+    eingabe.files = alsListe(kleiner);
+    zeige(kleiner);
     setVorab({ hinweis: t('hochladen.verkleinert', { mb }) });
   }
-  return (
-    <form action={absenden} className="flex flex-col gap-4" noValidate>
-      <div ref={ref}>
-        {z.fehler ? (
-          <Meldung art="fehler" fokus>
-            {t(`fehler.${z.fehler}` as never)}
-          </Meldung>
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="medium-datei" className="font-bold">
-          {t('hochladen.datei')} <span className="font-normal text-tinte-2">{tv('pflichtfeld')}</span>
-        </label>
-        <p id="medium-datei-hinweis" className="text-16 text-tinte-2">
-          {t('hochladen.dateiHinweis')}
+
+  const beschriftung = (
+    <label htmlFor="medium-datei" className="font-bold">
+      {t('hochladen.datei')} <span className="font-normal">{tv('pflichtfeld')}</span>
+    </label>
+  );
+  const meldungen = (
+    <>
+      {dateiFehler ? (
+        <p id="medium-datei-fehler" className="flex items-start gap-2 bg-weiss p-3 text-16 font-bold text-fehler">
+          <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+          <span>{dateiFehler}</span>
         </p>
+      ) : null}
+      {vorab.hinweis ? (
+        <p role="status" className="text-16 text-lampe">
+          {vorab.hinweis}
+        </p>
+      ) : null}
+    </>
+  );
+  const titel = (
+    <h2 id="medien-hochladen" className="text-30 leading-tight font-bold md:text-36">
+      {t('hochladen.titel')}
+    </h2>
+  );
+  const offen = Boolean(wahl || eingang || z.fehler);
+  return (
+    <form action={absenden} className="ablage" data-offen={offen || undefined} noValidate>
+      <div className="ablage-feld" data-schwebt={schwebt || undefined}>
+        <Gitter art="acht" groesse={96} strich={1} className="ablage-muster" />
+        {offen ? (
+          <div className="ablage-vorschau">
+            <Medienbild
+              typ={wahl?.typ || 'application/pdf'}
+              url={wahl?.url === ohneVorschau ? undefined : wahl?.url}
+              onError={() => setOhneVorschau(wahl?.url)}
+            />
+            <div className="flex flex-col items-start gap-3">
+              <div className="flex min-w-0 flex-col">
+                {beschriftung}
+                {wahl ? (
+                  <span role="status" className="text-20 leading-tight font-bold wrap-anywhere">
+                    {wahl.name} <span className="text-16 font-normal whitespace-nowrap">{dateigroesse(wahl.groesse)}</span>
+                  </span>
+                ) : null}
+                <span id="medium-datei-hinweis" className="sr-only">
+                  {t('hochladen.dateiHinweis')}
+                </span>
+              </div>
+              {meldungen}
+              {wahl?.typ === 'application/pdf' ? <p className="text-16">{t('hochladen.pdfHinweis')}</p> : null}
+              <span aria-hidden className="ablage-knopf rounded-pill px-6">
+                <RefreshCw className="size-5" />
+                {t(wahl ? 'hochladen.andere' : 'hochladen.auswaehlen')}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="ablage-saum">
+            <span aria-hidden className="ablage-stern sternform">
+              <ImageUp strokeWidth={1.5} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {titel}
+              {beschriftung}
+              <p id="medium-datei-hinweis" className="max-w-text text-16">
+                {t('hochladen.dateiHinweis')}
+              </p>
+              {meldungen}
+            </div>
+            <div aria-hidden className="flex flex-col items-start gap-2 lg:items-center">
+              <span className="ablage-knopf rounded-pill px-6">
+                <Upload className="size-5" />
+                {t('hochladen.auswaehlen')}
+              </span>
+              <span className="text-16 pointer-coarse:hidden">{t('hochladen.ablegen')}</span>
+            </div>
+          </div>
+        )}
         <input
+          ref={feld}
           id="medium-datei"
           type="file"
           name="datei"
@@ -177,30 +308,30 @@ export function HochladenFormular({ grenzeBytes, direkt = false }: { grenzeBytes
           disabled={laedtDirekt}
           aria-invalid={dateiFehler ? true : undefined}
           aria-describedby={['medium-datei-hinweis', dateiFehler ? 'medium-datei-fehler' : ''].filter(Boolean).join(' ')}
-          className="text-18"
         />
-        {dateiFehler ? (
-          <p id="medium-datei-fehler" className="text-16 font-bold text-fehler">
-            {dateiFehler}
-          </p>
-        ) : null}
-        {vorab.hinweis ? (
-          <p role="status" className="text-16 text-gruen-800">
-            {vorab.hinweis}
-          </p>
-        ) : null}
       </div>
-      {eingang ? (
-        <>
-          <input type="hidden" name="eingang" value={eingang.schluessel} />
-          <input type="hidden" name="eingangName" value={eingang.name} />
-        </>
-      ) : null}
-      <TextFelder z={z} start={{ altDe: '', altTr: '', altEn: '', bildrechte: '' }} tv={tv('pflichtfeld')} />
-      <PersonenFelder z={z} />
-      <Button type="submit" className="self-start" disabled={laeuft || laedtDirekt}>
-        {laeuft ? t('hochladen.sendet') : t('hochladen.senden')}
-      </Button>
+      <div className="ablage-angaben flex flex-col gap-5">
+        {offen ? titel : null}
+        <div ref={ref} className="empty:hidden">
+          {z.fehler ? (
+            <Meldung art="fehler" fokus>
+              {t(`fehler.${z.fehler}` as never)}
+            </Meldung>
+          ) : null}
+        </div>
+        {eingang ? (
+          <>
+            <input type="hidden" name="eingang" value={eingang.schluessel} />
+            <input type="hidden" name="eingangName" value={eingang.name} />
+          </>
+        ) : null}
+        <TextFelder z={z} start={{ altDe: '', altTr: '', altEn: '', bildrechte: '' }} tv={tv('pflichtfeld')} />
+        <PersonenFelder z={z} />
+        <Button type="submit" size="lg" className="self-start max-sm:w-full" disabled={laeuft || laedtDirekt}>
+          {laeuft || laedtDirekt ? <LadeStern /> : <Upload aria-hidden />}
+          {laeuft ? t('hochladen.sendet') : t('hochladen.senden')}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -214,9 +345,9 @@ function PersonenFelder({ z }: { z: MedienZustand }) {
   const [personen, setPersonen] = useState(z.werte?.personen === 'ja');
   const fehler = z.feldFehler?.einwilligung ? t(`fehler.${z.feldFehler.einwilligung}` as never) : undefined;
   return (
-    <fieldset className="flex flex-col gap-3 rounded-md border border-linie p-4">
-      <legend className="px-1 font-bold">{t('hochladen.personenTitel')}</legend>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3">
+    <fieldset className="flex flex-col gap-1 border-t border-linie pt-4">
+      <legend className="float-left w-full font-bold">{t('hochladen.personenTitel')}</legend>
+      <label className="flex min-h-12 cursor-pointer items-center gap-3">
         <input
           type="checkbox"
           name="personen"

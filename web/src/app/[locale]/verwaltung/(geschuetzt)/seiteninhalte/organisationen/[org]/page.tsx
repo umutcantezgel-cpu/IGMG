@@ -37,7 +37,6 @@ export default async function OrganisationBearbeiten({ params }: PageProps<'/[lo
       <OrganisationFormular
         aktion={speichereOrganisation.bind(null, org)}
         startwerte={stand.inhalt}
-        name={name}
         beispiel={stand.istBeispiel}
         unlesbar={!stand.lesbar}
       />

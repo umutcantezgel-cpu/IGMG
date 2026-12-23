@@ -1,7 +1,7 @@
 {
   "medien": {
     "titel": "Medien",
-    "untertitel": "Bilder und PDF-Aushänge für die Website. Jedes Bild braucht einen Alt-Text, der beschreibt, was zu sehen ist.",
+    "untertitel": "Bilder und PDF-Aushänge für die Website. Zu jedem Bild gehört ein kurzer Satz, der sagt, was zu sehen ist.",
     "ansichten": "Ansicht",
     "ansichtAktiv": "Medien",
     "ansichtPapierkorb": "Papierkorb",
@@ -10,11 +10,13 @@
     "alleArten": "Alle",
     "bilder": "Bilder",
     "pdf": "PDF",
-    "filtern": "Anzeigen",
     "leer": "Noch keine Medien.",
     "leerPapierkorb": "Der Papierkorb ist leer.",
     "anzahl": "{anzahl, plural, one {# Medium} other {# Medien}}",
     "bearbeiten": "Bearbeiten: {name}",
+    "beschreibung": "Beschreibung",
+    "beschreibungFehlt": "Beschreibung fehlt",
+    "geloeschtAm": "Im Papierkorb seit",
     "meldung": {
       "papierkorb": "Das Medium liegt im Papierkorb.",
       "wiederhergestellt": "Das Medium ist wiederhergestellt.",
@@ -24,7 +26,11 @@
     "hochladen": {
       "titel": "Hochladen",
       "datei": "Datei",
-      "dateiHinweis": "JPEG, PNG, WebP, AVIF oder PDF bis 10 MB. Bilder werden verkleinert (längste Kante 2560 px) und ohne Standort- und Kameradaten gespeichert. PDF-Dateien bleiben unverändert – entfernen Sie Angaben wie Autor oder Ersteller vorher im PDF-Programm.",
+      "dateiHinweis": "Foto (JPEG, PNG, WebP, AVIF) oder PDF, höchstens 10 MB. Fotos werden automatisch kleiner; Ort und Kameradaten entfernen wir dabei.",
+      "pdfHinweis": "PDF-Dateien bleiben unverändert. Entfernen Sie Angaben wie Autor oder Ersteller vorher im PDF-Programm.",
+      "auswaehlen": "Foto oder PDF auswählen",
+      "andere": "Andere Datei auswählen",
+      "ablegen": "oder einfach auf diese Seite ziehen",
       "altDe": "Alt-Text (Deutsch)",
       "altHinweis": "Beschreiben Sie kurz, was zu sehen ist – für Menschen, die das Bild nicht sehen. Bei PDF: worum es im Aushang geht.",
       "altTr": "Alt-Text (Türkisch)",

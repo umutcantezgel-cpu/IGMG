@@ -2,16 +2,16 @@ import { Eye, Pencil, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { pille } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
-import { Briefmarke } from '@/components/verwaltung/newsletter/Briefmarke';
+import { Zeilenfliese } from '@/components/verwaltung/register/Zeilenfliese';
+import { BeitragsTitel } from '@/components/verwaltung/schaufenster/BeitragsTitel';
+import { Briefmarke, THEMENTON } from '@/components/verwaltung/newsletter/Briefmarke';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumOhneWochentag } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
-import { cn } from '@/lib/utils';
 import { THEMEN } from '@/lib/validierung/formulare/newsletter';
 import { empfaengerUebersicht, ladeAusgaben, type Ausgabe } from '@/server/queries/verwaltung/newsletter';
 
@@ -32,12 +32,15 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
   const themen = (x: Ausgabe) => (x.themen.length ? x.themen.map((th) => t(`themen.${th}`)).join(', ') : t('themen.alle'));
   const stand = (x: Ausgabe) =>
     x.versendetAm ? (
-      <span className={cn(pille, 'bg-gruen-50 text-gruen-800')}>
-        {t('stand.versendet', { datum: datumOhneWochentag(x.versendetAm, 'de'), anzahl: x.empfaenger })}
-      </span>
+      <Statusstern ton="gut">{t('stand.versendet', { datum: datumOhneWochentag(x.versendetAm, 'de'), anzahl: x.empfaenger })}</Statusstern>
     ) : (
-      <span className={cn(pille, 'bg-sand text-tinte-2')}>{t('stand.entwurf')}</span>
+      <Statusstern ton="offen">{t('stand.entwurf')}</Statusstern>
     );
+  /** Motiv der ersten Marke auf dem Brief; ohne Thema geht er an alle und trägt das allgemeine */
+  const motiv = (x: Ausgabe) => {
+    const thema = THEMEN.find((th) => x.themen.includes(th)) ?? 'allgemein';
+    return { kennung: `newsletter-${thema}`, ton: THEMENTON[thema], blass: !x.versendetAm };
+  };
   const darfBearbeiten = (x: Ausgabe) => darfSenden && !x.versendetAm;
   const aktion = (x: Ausgabe) => {
     const bearbeiten = darfBearbeiten(x);
@@ -102,19 +105,14 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
                   key={x.id}
                   ebene={3}
                   titel={x.betreff.de}
+                  bild={<Zeilenfliese {...motiv(x)} />}
                   href={`/verwaltung/newsletter/${x.id}`}
                   oeffnen={t(darfBearbeiten(x) ? 'aktionBearbeiten' : 'aktionAnsehen', { betreff: x.betreff.de })}
                   angaben={[
                     { label: t('spalte.themen'), wert: themen(x) },
                     {
                       label: t('spalte.stand'),
-                      wert: x.versendetAm ? (
-                        <Statusstern ton="gut">
-                          {t('stand.versendet', { datum: datumOhneWochentag(x.versendetAm, 'de'), anzahl: x.empfaenger })}
-                        </Statusstern>
-                      ) : (
-                        <Statusstern ton="offen">{t('stand.entwurf')}</Statusstern>
-                      ),
+                      wert: stand(x),
                     },
                   ]}
                 />
@@ -122,7 +120,7 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
             </Listenreihe>
           }
         >
-          <table className="w-full min-w-220 border-collapse text-left">
+          <table className="w-full min-w-192 border-collapse text-left">
             <caption className="sr-only">{t('tabelle')}</caption>
             <thead className="tabellenkopf">
               <tr>
@@ -136,8 +134,8 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
             <tbody>
               {ausgaben.map((x) => (
                 <tr key={x.id} className="border-t border-linie align-middle">
-                  <th scope="row" className="px-4 py-3 font-bold">
-                    {x.betreff.de}
+                  <th scope="row" className="py-2 pr-4 pl-2">
+                    <BeitragsTitel {...motiv(x)}>{x.betreff.de}</BeitragsTitel>
                   </th>
                   <td className="px-4 py-3">{themen(x)}</td>
                   <td className="px-4 py-3">{stand(x)}</td>

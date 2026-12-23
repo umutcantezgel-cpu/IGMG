@@ -211,7 +211,7 @@
   html[data-nacht] body :is(a, button).bg-gruen-950:is(.rounded-pill, [data-slot='button']) {
     background-color: var(--color-gruen-700);
     &:hover {
-      background-color: color-mix(in oklab, var(--color-gruen-700), var(--color-lampe) 14%);
+      background-color: color-mix(in oklab, var(--color-gruen-700), var(--color-lampe) 9%);
     }
   }
 

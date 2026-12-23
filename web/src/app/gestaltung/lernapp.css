@@ -1277,8 +1277,8 @@ html[data-lernstand] .heute + section {
 }
 /*
  * Eine Lektion läuft (`data-lektion`, vor dem ersten Zeichnen gesetzt): Es bleiben der Rückweg, das gewebte Band und die
- * Aufgabe; am Telefon weicht auch der Kopf der Website. Ist die Lektion geschafft, kommt der Rahmen zurück. Wiederholen
- * setzt `data-lektion` immer, die Einstufung wird mit „Test beginnen“ ruhig. Auch Hinweisband und Fuß warten so lange (ADR 0050).
+ * Aufgabe; am Telefon weicht auch der Kopf der Website. Ist die Lektion geschafft, kommt der Rahmen zurück. Gibt es nichts zu
+ * üben, nimmt `useRuhe` das Merkmal wieder weg; die Einstufung wird mit „Test beginnen“ ruhig. Auch Hinweisband und Fuß warten so lange (ADR 0050).
  */
 :is(html[data-lektion] body, body:has(#einstufung-test .spieler)):not(:has(.fertig)) {
   & :is([data-lernleiste], [data-hinweisband], .fuss-schmal) {
@@ -1363,6 +1363,25 @@ html[data-lernstand] .heute + section {
       'ziel ziel' auto
       'spaeter spaeter' auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 4rem;
+  }
+}
+/* Am Telefon zählt jede Zeile: Ergebnis, nächste Lektion und Rückweg stehen ohne Rollen da, auch neben der Leiste des Browsers */
+@media (width < 48rem) {
+  main:has(.fertig) [data-kopf] > .mx-auto {
+    min-block-size: 4rem;
+    padding-block: 0 1rem;
+  }
+}
+@media (width < 48rem) and (height < 46rem) {
+  .fertig {
+    --k: 4px;
+    & .fertig-kopf {
+      gap: 0.5rem;
+      padding-block-start: 0.75rem;
+    }
+    & .fertig-wege {
+      padding-block-start: 0.75rem;
+    }
   }
 }
 /* Farbe auch an den Texten selbst, damit der Kontrast ohne die Hintergrundfläche stimmt */
@@ -1722,15 +1741,132 @@ main:has(.vorhof, .fertig) {
 /* Leerer Zustand (Leerfeld.tsx): neben dem Satz eine Wand aus Fliesen; `lose-fliese` liegt schräg neben ihrer Lücke */
 .leerfeld {
   align-content: start;
-  min-block-size: calc(100svh - 4rem);
+  gap: 2rem 4rem;
+  min-block-size: calc(100svh - 14rem);
+  padding-block: 1.75rem 2.5rem;
   @media (width >= 64rem) {
-    align-content: center;
-    min-block-size: max(36rem, 100svh - 9rem);
-    padding-block: 3rem;
+    /* Satz und Weg stehen oben, neben dem Bild: Beides ist auf dem ersten Bildschirm, auch unter Kopf und Leiste */
+    align-items: start;
+    min-block-size: calc(100svh - 17.5rem);
+    padding-block: 3.5rem;
     & > :last-child {
-      align-self: center;
+      align-self: start;
       padding-block-start: 0;
     }
+  }
+}
+/* ohne Übung braucht die Bühne keinen Platz für eine freizuhalten */
+.uebung-buehne:has(.leerfeld) {
+  min-block-size: 0;
+}
+/* Wer schon gelernt hat, liest nicht erst „noch nichts da“, während das Gerät seinen Stand holt: Der Platz bleibt frei */
+html[data-lernstand] [data-noch-offen] {
+  visibility: hidden;
+}
+.leerfeld-satz {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  @media (width >= 64rem) {
+    gap: 2rem;
+  }
+}
+.leerfeld-wege {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+}
+/* Was in der Gruppe einmal steht (Gruppenbild.tsx): vorgezeichnete Sterne und der bespannte Webstuhl */
+.gruppenbild {
+  display: grid;
+  gap: 3px;
+  inline-size: min(100%, 34rem);
+  margin-inline: auto;
+  & > li {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--color-zypresse);
+    @media (width >= 48rem) {
+      gap: 1.25rem;
+      padding: 1.75rem;
+    }
+  }
+}
+.gruppenbild-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-20);
+  font-weight: 700;
+}
+.gruppenbild-sterne {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  & > .sternform {
+    aspect-ratio: 1;
+    background: rgb(from var(--color-weiss) r g b / 0.16);
+  }
+}
+/* Wann wieder etwas dran ist (NaechsteRunde.tsx): der Tag in Gold, daneben ein Kalender aus Achtsternen */
+.naechste-runde {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 4px solid var(--color-gold);
+}
+.rundenkalender {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  inline-size: min(100%, 34rem);
+  margin-inline: auto;
+  color: var(--color-gruen-100);
+  container-type: inline-size;
+}
+.rundenkalender-kopf {
+  padding-block-end: 0.5rem;
+  font-size: var(--text-16);
+  text-align: center;
+}
+.rundenstern {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  font-size: max(1rem, 3.6cqi);
+  font-variant-numeric: tabular-nums;
+  background: rgb(from var(--color-weiss) r g b / 0.09);
+  /* der Erste trägt den Namen seines Monats */
+  & small {
+    font-size: 0.875em;
+  }
+}
+.rundenstern-vorbei {
+  color: var(--color-minze);
+  background: none;
+}
+.rundenstern-heute {
+  font-weight: 700;
+  color: var(--tag-tinte);
+  background: var(--color-weiss);
+}
+.rundenstern-dran {
+  font-weight: 700;
+  color: var(--tag-tinte);
+  background: var(--color-minze);
+}
+.rundenstern-naechster {
+  z-index: 1;
+  font-weight: 700;
+  color: var(--tag-tinte);
+  background: var(--color-gold);
+  scale: 1.18;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: naht-setzt var(--dauer-moment) var(--ease-standard) 0.35s backwards;
   }
 }
 .fliesenwand {

@@ -10,6 +10,8 @@ export const ZEICHEN: Record<Oberflaeche, string> = { de: 'ß', tr: 'ğ', ar: ze
 
 /** Grün trägt, zwei Stufen nebeneinander: die erste Lade in Zypresse, die zweite in Salbei – egal welche Sprachen darin liegen. */
 const GLASUREN = ['bg-zypresse', 'bg-salbei'] as const;
+/** Der große Buchstabe steht in Gold: Er braucht das tiefere Grün (Zypresse 4,2:1, Tiefgrün 6,2:1; auf Salbei wären es nur 2,8:1) */
+const BUCHSTABENGRUND = ['bg-zypresse', 'bg-gruen-950'] as const;
 export const glasurVon = (richtungen: readonly RichtungId[], nr: number) => GLASUREN[nr % Math.min(GLASUREN.length, richtungen.length)]!;
 
 /** Die drei Zielsprachen als Fliesen Kante an Kante (Lern-Hub der Website): dieselben Buchstaben wie in der Kurswahl. */
@@ -20,7 +22,7 @@ export function Kursfliesen({ className = '' }: { className?: string }) {
         [
           ['de', 'bg-zypresse'],
           ['tr', 'bg-gruen-950'],
-          ['ar', 'bg-salbei'],
+          ['ar', 'bg-zypresse'],
         ] as const
       ).map(([ziel, flaeche]) => (
         <span
@@ -48,7 +50,7 @@ export function Kurszeilen({ ui, richtungen }: { ui: Oberflaeche; richtungen: Ri
               <span
                 aria-hidden
                 lang={ziel}
-                className={`flex size-24 shrink-0 items-center justify-center text-48 leading-none font-bold text-gold md:size-32 md:text-display-1 ${glasurVon(richtungen, nr)} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
+                className={`flex size-24 shrink-0 items-center justify-center text-48 leading-none font-bold text-gold md:size-32 md:text-display-1 ${BUCHSTABENGRUND[nr % 2]} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
               >
                 {ZEICHEN[ziel]}
               </span>

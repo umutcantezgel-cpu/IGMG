@@ -22,8 +22,19 @@ export function zaehlePlatzhalter(wert: unknown): number {
 }
 
 /** Kennung eines Felds (aus dem Schema-Pfad): Fehler-Zusammenfassung und Sprungverweise zeigen darauf. */
-export function feldId(pfad: string): string {
-  return `si-${pfad.replace(/\./g, '-')}`;
+export function feldId(pfad: string, vorsatz = 'si'): string {
+  return `${vorsatz}-${pfad.replace(/\./g, '-')}`;
+}
+
+/** Gehört ein Feldpfad zu einem dieser Teile des Inhalts (`kontakt.email` zu `kontakt`)? */
+export const gehoertZu = (pfad: string, teile: readonly string[]): boolean =>
+  teile.some((teil) => pfad === teil || pfad.startsWith(`${teil}.`));
+
+/** Steht in diesem Teil des Inhalts nichts, was sich lesen ließe? */
+export function istLeer(wert: unknown): boolean {
+  if (typeof wert === 'string') return !wert.trim();
+  if (wert === null || wert === undefined || typeof wert === 'boolean') return true;
+  return typeof wert === 'object' && Object.values(wert).every(istLeer);
 }
 
 /** Übersetzungen ohne Text entfallen; Deutsch bleibt. */

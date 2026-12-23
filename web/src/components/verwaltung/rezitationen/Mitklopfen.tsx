@@ -269,7 +269,7 @@ export function Mitklopfen({
       {phase === 'korrektur' && anfaenge && f ? (
         <div className="flex flex-col gap-3">
           <h3 className="text-20 font-bold">{t('korrektur')}</h3>
-          <div role="region" aria-label={t('korrektur')} tabIndex={0} className="relative overflow-x-auto rounded-md border border-linie">
+          <div role="region" aria-label={t('korrektur')} tabIndex={0} className="relative overflow-x-auto border-y-2 border-tinte">
             <table className="w-full text-start">
               <thead className="tabellenkopf">
                 <tr>

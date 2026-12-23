@@ -1,20 +1,26 @@
 'use client';
 
-import { BookOpenText, CircleCheck, Clock, FileText, Save, Send } from 'lucide-react';
+import { BookOpenText, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Fragment, useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { eingabe, Rahmen, titelEingabe } from '@/components/verwaltung/Feld';
+import { Fragment, useActionState, useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react';
+import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { TitelEingabe } from '@/components/verwaltung/formularstand/TitelEingabe';
+import { useFormstand, useUngespeichert, type Formstand } from '@/components/verwaltung/formularstand/useFormstand';
+import { Vorschaublatt } from '@/components/verwaltung/formularstand/Vorschaublatt';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { MedienWahlDialog, type MedienWahlHandle } from '@/components/verwaltung/medienwahl/MedienWahlDialog';
 import { hatPlatzhalter } from '@/components/verwaltung/seiteninhalte/hilfen';
+import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
+import { fokussiereSichtbar } from '@/components/verwaltung/speicherleiste';
 import { slugAusTitel } from '@/lib/cms/slugs';
 import { religioeseVerweise, type Block } from '@/lib/validierung/bloecke';
 import type { SeitenStatus } from '@/lib/validierung/seite';
 import { cn } from '@/lib/utils';
 import type { SeitenZustand } from '@/server/actions/seiten';
-import { BausteinListe } from './BausteinListe';
+import { BausteinListe, type BausteinListeHandle } from './BausteinListe';
+import { SeitenVorschau } from './SeitenVorschau';
+import { StandWahl } from './StandWahl';
 import type { EditorOptionen } from './typen';
 
 type Aktion = (vorher: SeitenZustand, fd: FormData) => Promise<SeitenZustand>;
@@ -82,56 +88,14 @@ function mitUmbruchstellen(adresse: string): ReactNode {
   ));
 }
 
-/** Abstand zwischen fokussiertem Feld und Speicherleiste bzw. Fensterrand (px). */
-const LEISTE_ABSTAND = 16;
-
-/**
- * Speicherleiste (SE-6, SB-4): klebt ab Seitenbeginn am unteren Rand, einzeilig und höchstens 64 px hoch. Damit sie
- * kein fokussiertes Feld verdeckt (WCAG 2.4.11), hält `scroll-padding-bottom` = gemessene Leistenhöhe + 16 px die
- * Felder beim Fokuswechsel oberhalb der Leiste. Der Texteditor ist dafür zu groß: Der Browser holt dort nur die
- * Einfügemarke ins Bild. Deshalb rückt die Seite nach einem Tab-Schritt nach, bis das ganze Feld über der Leiste
- * steht (höchstens so weit, dass sein Anfang sichtbar bleibt). Liefert den Callback-Ref für die Leiste.
- */
-function useSpeicherleiste() {
-  const [leiste, setLeiste] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!leiste) return;
-    const html = document.documentElement;
-    const vorher = html.style.scrollPaddingBottom;
-    const setze = () => {
-      html.style.scrollPaddingBottom = `${Math.ceil(leiste.getBoundingClientRect().height) + LEISTE_ABSTAND}px`;
-    };
-    setze();
-    const beobachter = new ResizeObserver(setze);
-    beobachter.observe(leiste);
-
-    const formular = leiste.closest('form');
-    let perTab = false;
-    const taste = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') perTab = true;
-    };
-    const fokus = (e: FocusEvent) => {
-      if (!perTab) return;
-      perTab = false;
-      const ziel = e.target;
-      if (!(ziel instanceof HTMLElement) || leiste.contains(ziel)) return;
-      // Erst nach dem eigenen Scrollen des Browsers messen
-      requestAnimationFrame(() => {
-        const feld = ziel.getBoundingClientRect();
-        const ueberstand = feld.bottom + LEISTE_ABSTAND - leiste.getBoundingClientRect().top;
-        if (ueberstand > 0) window.scrollBy({ top: Math.min(ueberstand, Math.max(0, feld.top - LEISTE_ABSTAND)) });
-      });
-    };
-    document.addEventListener('keydown', taste, true);
-    formular?.addEventListener('focusin', fokus);
-    return () => {
-      beobachter.disconnect();
-      html.style.scrollPaddingBottom = vorher;
-      document.removeEventListener('keydown', taste, true);
-      formular?.removeEventListener('focusin', fokus);
-    };
-  }, [leiste]);
-  return setLeiste;
+/** Was das Speichern ausgelöst hat (Freigabe, geplanter Zeitpunkt, jetzt öffentlich); verschwindet beim Weiterschreiben */
+function Standnotiz({ formstand, art, children }: { formstand: Formstand; art: 'info' | 'erfolg'; children: ReactNode }) {
+  const offen = useUngespeichert(formstand);
+  return (
+    <div role="status" className="standnotiz empty:hidden">
+      {offen ? null : <Meldung art={art}>{children}</Meldung>}
+    </div>
+  );
 }
 
 /** Pfadteil eines Fehlerschlüssels → Beschriftungsschlüssel unter `baustein.feld` (für die Fehlerliste). */
@@ -160,7 +124,8 @@ const FELD_NAMEN: Record<string, string> = {
 
 /**
  * Editor einer freien Seite (ADR 0032): vier nummerierte Schritte – Titel, Bausteine, Adresse, Veröffentlichung –
- * damit Ehrenamtliche ohne Schulung zurechtkommen. Alle Felder sind gesteuert; die Bausteine gehen als JSON im
+ * damit Ehrenamtliche ohne Schulung zurechtkommen. Daneben geht die Seite beim Schreiben mit (`SeitenVorschau`); was beim
+ * Speichern passiert, steht in der Leiste (`StandWahl`). Zum Lesen ohne Schreibrecht gibt es `SeitenBlatt`. Alle Felder sind gesteuert; die Bausteine gehen als JSON im
  * verborgenen Feld `bloecke` an die Action, die mit demselben Schema prüft (`pruefeSeite`).
  */
 export function SeitenFormular({
@@ -169,14 +134,15 @@ export function SeitenFormular({
   startBloecke,
   modus,
   optionen,
-  nurLesen = false,
+  zuletzt,
 }: {
   aktion: Aktion;
   startwerte: SeitenWerte;
   startBloecke: Block[];
   modus: 'neu' | 'bearbeiten';
   optionen: EditorOptionen;
-  nurLesen?: boolean;
+  /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
+  zuletzt?: string;
 }) {
   const t = useTranslations('verwaltung.seiten');
   const tf = useTranslations('verwaltung.seiten.formular');
@@ -185,8 +151,11 @@ export function SeitenFormular({
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const [w, setW] = useState<SeitenWerte>(startwerte);
   const [bloecke, setBloecke] = useState<Block[]>(startBloecke);
+  const formRef = useRef<HTMLFormElement>(null);
+  const formstand = useFormstand(formRef, zustand.gespeichert);
   const meldungRef = useRef<HTMLDivElement>(null);
-  const speicherleiste = useSpeicherleiste();
+  const listeRef = useRef<BausteinListeHandle>(null);
+  const [aktiv, setAktiv] = useState<string | null>(null);
   const basis = useId();
   const id = useCallback((schluessel: string) => `${basis}-${schluessel.replace(/[^a-zA-Z0-9_-]/g, '-')}`, [basis]);
   const medienWahl = useRef<MedienWahlHandle>(null);
@@ -194,9 +163,24 @@ export function SeitenFormular({
   const fehler = zustand.feldFehler;
   const f = (feld: string) => (fehler?.[feld] ? t(`fehler.${fehler[feld]}`) : undefined);
 
+  // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) fokussiereSichtbar(meldungRef.current);
   }, [zustand]);
+
+  /** Die Vorschau folgt dem Feld, in dem gerade geschrieben wird */
+  const folge = (e: FocusEvent<HTMLFieldSetElement>) => {
+    const baustein = e.target.closest<HTMLElement>('li[data-wandert]')?.dataset.wandert;
+    if (baustein) setAktiv(baustein);
+    else if (e.target.closest(`#${CSS.escape(id('kopf'))}`)) setAktiv('kopf');
+  };
+  /** Aus der Vorschau zum Baustein; das Blatt vom unteren Rand macht dafür Platz */
+  const zeige = (blockId: string) => {
+    const blatt = document.getElementById(id('vorschau'));
+    if (blatt?.matches(':popover-open')) blatt.hidePopover();
+    setAktiv(blockId);
+    listeRef.current?.zeige(blockId);
+  };
 
   const setze = (feld: keyof SeitenWerte) => (wert: string) => setW((alt) => ({ ...alt, [feld]: wert }));
   const pflicht = tv('pflichtfeld');
@@ -233,18 +217,29 @@ export function SeitenFormular({
       hinweis={mitPlatzhalter(feld, opt.hinweis)}
       fehler={f(feld)}
       pflicht={opt.pflicht ? pflicht : undefined}
-      kinder={(aria) => (
-        <input
-          {...aria}
-          type="text"
-          lang={opt.lang}
-          value={w[feld]}
-          maxLength={opt.max}
-          placeholder={opt.platzhalter}
-          onChange={(e) => setze(feld)(e.target.value)}
-          className={cn(opt.gross ? titelEingabe : eingabe, platzhalterRand(feld))}
-        />
-      )}
+      kinder={(aria) =>
+        opt.gross ? (
+          <TitelEingabe
+            {...aria}
+            value={w[feld]}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+            onChange={(e) => setze(feld)(e.target.value.replace(/\s*\n\s*/g, ' '))}
+            className={cn(platzhalterRand(feld))}
+          />
+        ) : (
+          <input
+            {...aria}
+            type="text"
+            lang={opt.lang}
+            value={w[feld]}
+            maxLength={opt.max}
+            placeholder={opt.platzhalter}
+            onChange={(e) => setze(feld)(e.target.value)}
+            className={cn(eingabe, platzhalterRand(feld))}
+          />
+        )
+      }
     />
   );
 
@@ -292,20 +287,18 @@ export function SeitenFormular({
   const fehlerListe = Object.keys(fehler ?? {});
   const blockFehler = (blockId: string, nurUebersetzung = false) =>
     fehlerListe.some((k) => k.startsWith(`block:${blockId}:`) && (!nurUebersetzung || /\.(tr|en)$/.test(k)));
-  const statusOptionen: { wert: SeitenStatus; icon: typeof Save; titel: string; hinweis: string; aus?: boolean }[] = [
-    { wert: 'entwurf', icon: FileText, titel: tf('statusEntwurf'), hinweis: tf('statusEntwurfHinweis') },
-    { wert: 'zur_pruefung', icon: Send, titel: tf('statusPruefung'), hinweis: tf('statusPruefungHinweis') },
-    {
-      wert: 'veroeffentlicht',
-      icon: CircleCheck,
-      titel: tf('statusVeroeffentlicht'),
-      hinweis: optionen.darfVeroeffentlichen ? tf('statusVeroeffentlichtHinweis') : tf('statusVeroeffentlichtGesperrt'),
-      aus: !optionen.darfVeroeffentlichen,
-    },
-  ];
-
+  const statusHinweis = {
+    entwurf: tf('statusEntwurfHinweis'),
+    zur_pruefung: tf('statusPruefungHinweis'),
+    veroeffentlicht: tf('statusVeroeffentlichtHinweis'),
+  }[w.status];
+  /** Adresse der Seite je Sprache; ohne eigene Angabe gilt die deutsche */
+  const adresse = (s: 'de' | 'tr' | 'en') => {
+    const eigene = s === 'tr' ? w.slugTr : s === 'en' ? w.slugEn : '';
+    return `${s === 'de' ? '' : `/${s}`}/${eigene || slugVorschlag}`;
+  };
   return (
-    <form action={absenden} className="flex flex-col gap-8" noValidate>
+    <form ref={formRef} action={absenden} className="schreibtisch flex flex-col gap-6" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -322,10 +315,6 @@ export function SeitenFormular({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art={zustand.hinweis === 'religioesePruefung' ? 'info' : 'erfolg'}>
-            {zustand.hinweis ? t(`hinweis.${zustand.hinweis}`) : t('gespeichert')}
-          </Meldung>
         ) : null}
       </div>
       <input type="hidden" name="id" value={w.id} />
@@ -334,228 +323,210 @@ export function SeitenFormular({
         <input key={k} type="hidden" name={k} value={w[k]} />
       ))}
 
-      <fieldset disabled={nurLesen} className="flex min-w-0 flex-col gap-10 md:gap-14">
-        <Abschnitt
-          nr={1}
-          titel={tf('abschnittGrunddaten')}
-          kinder={
-            <div className="schreibblatt grid gap-6 max-md:-mx-4 md:grid-cols-2">
-              <div className="md:col-span-2">
-                {textFeld('titelDe', tf('titel'), {
-                  pflicht: true,
-                  gross: true,
-                  max: 160,
-                  hinweis: tf('titelHinweis'),
-                  platzhalter: tf('titelPlatzhalter'),
-                })}
-              </div>
-              <div className="md:col-span-2">
-                {bereichFeld('beschreibungDe', tf('beschreibung'), { hinweis: tf('beschreibungHinweis') })}
-              </div>
-              <Rahmen
-                id={id('organisation')}
-                label={tf('organisation')}
-                hinweis={tf('organisationHinweis')}
-                fehler={f('organisation')}
-                kinder={(aria) => (
-                  <select {...aria} value={w.organisation} onChange={(e) => setze('organisation')(e.target.value)} className={eingabe}>
-                    {optionen.organisationen.map((o) => (
-                      <option key={o.wert} value={o.wert}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              />
-              <Klappe
-                titel={tf('abschnittUebersetzungen')}
-                stand={tb('uebersetzungStand', { anzahl: grunddatenUebersetzt })}
-                className="border-t border-rand pt-1 md:col-span-2"
-                open={fehlerListe.some((k) => /^(titel|beschreibung)(Tr|En)$/.test(k)) || undefined}
-              >
-                <p className="text-16 text-tinte-2">{tf('uebersetzungenHinweis')}</p>
-                <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">
-                  {(['Tr', 'En'] as const).map((s) => (
-                    <fieldset key={s} className="flex min-w-0 flex-col gap-4">
-                      <legend className="mb-2 font-bold">{tf(`sprache.${s.toLowerCase()}`)}</legend>
-                      {textFeld(`titel${s}`, tf('feldSprache', { feld: tf('titel'), sprache: tf(`sprache.${s.toLowerCase()}`) }), {
-                        max: 160,
-                        lang: s.toLowerCase(),
-                      })}
-                      {bereichFeld(
-                        `beschreibung${s}`,
-                        tf('feldSprache', { feld: tf('beschreibung'), sprache: tf(`sprache.${s.toLowerCase()}`) }),
-                        {
-                          lang: s.toLowerCase(),
-                        },
-                      )}
-                    </fieldset>
-                  ))}
-                </div>
-              </Klappe>
-            </div>
-          }
-        />
-
-        <Abschnitt
-          nr={2}
-          titel={tf('abschnittBausteine')}
-          hinweis={tf('bausteineHinweis')}
-          kinder={
-            <>
-              {fehler?.bloecke ? (
-                <p id={id('bloecke')} tabIndex={-1} className="font-bold text-fehler">
-                  {f('bloecke')}
-                </p>
-              ) : null}
-              <BausteinListe
-                bloecke={bloecke}
-                setzeBloecke={setBloecke}
-                optionen={optionen}
-                bildAuswahl={bildAuswahl}
-                feldId={id}
-                fehlerText={(k) => (fehler?.[k] ? t(`fehler.${fehler[k]}`) : undefined)}
-                hatFehler={blockFehler}
-                startZu={modus === 'bearbeiten'}
-                seitentitel={w.titelDe}
-              />
-            </>
-          }
-        />
-
-        <Abschnitt
-          nr={3}
-          titel={tf('abschnittAdresse')}
-          hinweis={tf('adresseHinweis')}
-          kinder={
-            <div className="grid gap-4 md:grid-cols-3">
-              {(['De', 'Tr', 'En'] as const).map((s) => {
-                const feld = `slug${s}` as const;
-                const sprache = s.toLowerCase() as 'de' | 'tr' | 'en';
-                const wirksam = s === 'De' ? slugVorschlag : w[feld] || slugVorschlag;
-                const adresse = `${sprache === 'de' ? '' : `/${sprache}`}/${wirksam}`;
-                return (
-                  <div key={s} className="flex min-w-0 flex-col gap-1.5">
-                    {textFeld(feld, tf('feldSprache', { feld: tf('slug'), sprache: tf(`sprache.${sprache}`) }), {
-                      max: 80,
-                      hinweis: s === 'De' ? tf('slugHinweis') : tf('slugUebersetzungHinweis'),
-                      platzhalter: s === 'De' ? slugVorschlag : undefined,
-                    })}
-                    <p className="text-16 break-words text-tinte-2">
-                      {tf('slugVorschau')} <span className="font-bold hyphens-none text-tinte">{mitUmbruchstellen(adresse)}</span>
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          }
-        />
-
-        <Abschnitt
-          nr={4}
-          titel={tf('abschnittVeroeffentlichung')}
-          kinder={
-            <div className="flex flex-col gap-4">
-              <fieldset
-                id={id('status')}
-                tabIndex={-1}
-                className="flex flex-col gap-2 outline-none"
-                aria-describedby={f('status') ? `${id('status')}-fehler` : undefined}
-              >
-                <legend className="mb-2 font-bold">{tf('status')}</legend>
-                <div className="grid gap-3 md:grid-cols-3">
-                  {statusOptionen.map((o) => {
-                    const gewaehlt = w.status === o.wert;
-                    const Icon = o.icon;
-                    return (
-                      <label
-                        key={o.wert}
-                        htmlFor={`${id('status')}-${o.wert}`}
-                        className={cn(
-                          'flex min-h-12 cursor-pointer items-start gap-3 border-t-8 p-4 transition-colors duration-(--dauer-rueckmeldung)',
-                          gewaehlt ? 'border-gold bg-gruen-950 text-weiss' : 'border-rand bg-gruen-50 hover:bg-gruen-100',
-                          o.aus && 'cursor-not-allowed opacity-70 hover:bg-gruen-50',
-                        )}
-                      >
-                        <input
-                          id={`${id('status')}-${o.wert}`}
-                          type="radio"
-                          name="statusWahl"
-                          value={o.wert}
-                          checked={gewaehlt}
-                          disabled={o.aus}
-                          onChange={() => setze('status')(o.wert)}
-                          className="mt-1 size-5 shrink-0 accent-gold"
-                        />
-                        <Icon aria-hidden className={cn('mt-0.5 size-5 shrink-0', gewaehlt ? 'text-gold' : 'text-gruen-700')} />
-                        <span className="flex flex-col gap-1">
-                          <strong className="font-display text-20 leading-tight">{o.titel}</strong>
-                          <span className={cn('text-16', gewaehlt ? 'text-gruen-100' : 'text-tinte-2')}>{o.hinweis}</span>
-                        </span>
-                      </label>
-                    );
+      <div className="schreibtisch-platte">
+        <fieldset onFocus={folge} className="flex min-w-0 flex-col gap-10 md:gap-14">
+          <Abschnitt
+            nr={1}
+            titel={tf('abschnittGrunddaten')}
+            kinder={
+              <div id={id('kopf')} className="schreibblatt grid gap-6 max-md:-mx-4 md:grid-cols-2">
+                <div className="md:col-span-2">
+                  {textFeld('titelDe', tf('titel'), {
+                    pflicht: true,
+                    gross: true,
+                    max: 160,
+                    hinweis: tf('titelHinweis'),
+                    platzhalter: tf('titelPlatzhalter'),
                   })}
                 </div>
-                {f('status') ? (
-                  <p id={`${id('status')}-fehler`} className="font-bold text-fehler">
-                    {f('status')}
-                  </p>
-                ) : null}
-              </fieldset>
-              {religioes && !optionen.darfReligioes ? (
-                <Meldung art="info">
-                  <span className="inline-flex items-start gap-2">
-                    <BookOpenText aria-hidden className="mt-0.5 size-5 shrink-0" />
-                    {tf('religioesHinweis')}
-                  </span>
-                </Meldung>
-              ) : null}
-              <div className="max-w-md">
+                <div className="md:col-span-2">
+                  {bereichFeld('beschreibungDe', tf('beschreibung'), { hinweis: tf('beschreibungHinweis') })}
+                </div>
                 <Rahmen
-                  id={id('veroeffentlichenAm')}
-                  label={
-                    <span className="inline-flex items-center gap-2">
-                      <Clock aria-hidden className="size-5 text-gruen-700" />
-                      {tf('veroeffentlichenAm')}
-                    </span>
-                  }
-                  hinweis={tf('veroeffentlichenAmHinweis')}
-                  fehler={f('veroeffentlichenAm')}
+                  id={id('organisation')}
+                  label={tf('organisation')}
+                  hinweis={tf('organisationHinweis')}
+                  fehler={f('organisation')}
                   kinder={(aria) => (
-                    <input
-                      {...aria}
-                      type="datetime-local"
-                      value={w.veroeffentlichenAm}
-                      onChange={(e) => setze('veroeffentlichenAm')(e.target.value)}
-                      className={eingabe}
-                    />
+                    <select {...aria} value={w.organisation} onChange={(e) => setze('organisation')(e.target.value)} className={eingabe}>
+                      {optionen.organisationen.map((o) => (
+                        <option key={o.wert} value={o.wert}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 />
+                <Klappe
+                  titel={tf('abschnittUebersetzungen')}
+                  stand={tb('uebersetzungStand', { anzahl: grunddatenUebersetzt })}
+                  className="border-t border-rand pt-1 md:col-span-2"
+                  open={fehlerListe.some((k) => /^(titel|beschreibung)(Tr|En)$/.test(k)) || undefined}
+                >
+                  <p className="text-16 text-tinte-2">{tf('uebersetzungenHinweis')}</p>
+                  <div className="mt-4 mb-3 grid gap-6 lg:grid-cols-2">
+                    {(['Tr', 'En'] as const).map((s) => (
+                      <fieldset key={s} className="flex min-w-0 flex-col gap-4">
+                        <legend className="mb-2 font-bold">{tf(`sprache.${s.toLowerCase()}`)}</legend>
+                        {textFeld(`titel${s}`, tf('feldSprache', { feld: tf('titel'), sprache: tf(`sprache.${s.toLowerCase()}`) }), {
+                          max: 160,
+                          lang: s.toLowerCase(),
+                        })}
+                        {bereichFeld(
+                          `beschreibung${s}`,
+                          tf('feldSprache', { feld: tf('beschreibung'), sprache: tf(`sprache.${s.toLowerCase()}`) }),
+                          {
+                            lang: s.toLowerCase(),
+                          },
+                        )}
+                      </fieldset>
+                    ))}
+                  </div>
+                </Klappe>
               </div>
-            </div>
-          }
-        />
-      </fieldset>
+            }
+          />
 
-      {!nurLesen ? <MedienWahlDialog ref={medienWahl} bilder={optionen.bilder} /> : null}
-      {/* Eine Zeile (SE-3, SE-6, X-14): Knopf und Ziel des Speicherns; auf dem Telefon als kurzer Text, ab 768 px als Satz */}
-      {!nurLesen ? (
-        <div
-          ref={speicherleiste}
-          className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-1.5 md:mx-0 md:px-0"
-        >
-          <Button type="submit" disabled={laeuft} className="max-sm:px-5">
-            <Save aria-hidden />
-            {laeuft ? tf('speichert') : modus === 'neu' ? tf('erstellen') : tf('speichern')}
-          </Button>
-          <p className="min-w-0 text-16 text-tinte-2">
-            <span className="max-md:sr-only">{tf(`speichernHinweis.${w.status}`)}</span>
-            <span aria-hidden className="md:hidden">
-              {tf(`speichernKurz.${w.status}`)}
-            </span>
-          </p>
-        </div>
+          <Abschnitt
+            nr={2}
+            titel={tf('abschnittBausteine')}
+            hinweis={tf('bausteineHinweis')}
+            kinder={
+              <>
+                {fehler?.bloecke ? (
+                  <p id={id('bloecke')} tabIndex={-1} className="font-bold text-fehler">
+                    {f('bloecke')}
+                  </p>
+                ) : null}
+                <BausteinListe
+                  ref={listeRef}
+                  bloecke={bloecke}
+                  setzeBloecke={setBloecke}
+                  optionen={optionen}
+                  bildAuswahl={bildAuswahl}
+                  feldId={id}
+                  fehlerText={(k) => (fehler?.[k] ? t(`fehler.${fehler[k]}`) : undefined)}
+                  hatFehler={blockFehler}
+                  startZu={modus === 'bearbeiten'}
+                />
+              </>
+            }
+          />
+
+          <Abschnitt
+            nr={3}
+            titel={tf('abschnittAdresse')}
+            hinweis={tf('adresseHinweis')}
+            kinder={
+              <div className="grid gap-4 md:grid-cols-3">
+                {(['De', 'Tr', 'En'] as const).map((s) => {
+                  const feld = `slug${s}` as const;
+                  const sprache = s.toLowerCase() as 'de' | 'tr' | 'en';
+                  return (
+                    <div key={s} className="flex min-w-0 flex-col gap-1.5">
+                      {textFeld(feld, tf('feldSprache', { feld: tf('slug'), sprache: tf(`sprache.${sprache}`) }), {
+                        max: 80,
+                        hinweis: s === 'De' ? tf('slugHinweis') : tf('slugUebersetzungHinweis'),
+                        platzhalter: s === 'De' ? slugVorschlag : undefined,
+                      })}
+                      <p className="text-16 break-words text-tinte-2">
+                        {tf('slugVorschau')}{' '}
+                        <span className="font-bold hyphens-none text-tinte">{mitUmbruchstellen(adresse(sprache))}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            }
+          />
+
+          <Abschnitt
+            nr={4}
+            titel={tf('abschnittVeroeffentlichung')}
+            kinder={
+              <div className="flex flex-col gap-4">
+                <p id={id('status-hinweis')} className="max-w-einleitung text-18">
+                  {statusHinweis}
+                </p>
+                {optionen.darfVeroeffentlichen ? null : <p className="text-16 text-tinte-2">{tf('statusVeroeffentlichtGesperrt')}</p>}
+                {f('status') ? <p className="font-bold text-fehler">{f('status')}</p> : null}
+                {religioes && !optionen.darfReligioes ? (
+                  <Meldung art="info">
+                    <span className="inline-flex items-start gap-2">
+                      <BookOpenText aria-hidden className="mt-0.5 size-5 shrink-0" />
+                      {tf('religioesHinweis')}
+                    </span>
+                  </Meldung>
+                ) : null}
+                <div className="max-w-md">
+                  <Rahmen
+                    id={id('veroeffentlichenAm')}
+                    label={
+                      <span className="inline-flex items-center gap-2">
+                        <Clock aria-hidden className="size-5 text-gruen-700" />
+                        {tf('veroeffentlichenAm')}
+                      </span>
+                    }
+                    hinweis={tf('veroeffentlichenAmHinweis')}
+                    fehler={f('veroeffentlichenAm')}
+                    kinder={(aria) => (
+                      <input
+                        {...aria}
+                        type="datetime-local"
+                        value={w.veroeffentlichenAm}
+                        onChange={(e) => setze('veroeffentlichenAm')(e.target.value)}
+                        className={eingabe}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            }
+          />
+        </fieldset>
+        <Vorschaublatt id={id('vorschau')}>
+          <SeitenVorschau
+            bloecke={bloecke}
+            titel={{ de: w.titelDe, tr: w.titelTr, en: w.titelEn }}
+            beschreibung={{ de: w.beschreibungDe, tr: w.beschreibungTr, en: w.beschreibungEn }}
+            kennung={w.organisation ? optionen.organisationen.find((o) => o.wert === w.organisation)?.label : undefined}
+            adresse={{ de: adresse('de'), tr: adresse('tr'), en: adresse('en') }}
+            aktiv={aktiv}
+            zeige={zeige}
+          />
+        </Vorschaublatt>
+      </div>
+
+      <MedienWahlDialog ref={medienWahl} bilder={optionen.bilder} />
+      {zustand.hinweis && zustand.gespeichert ? (
+        <Standnotiz key={zustand.gespeichert} formstand={formstand} art={zustand.hinweis === 'religioesePruefung' ? 'info' : 'erfolg'}>
+          {t(`hinweis.${zustand.hinweis}`)}
+        </Standnotiz>
       ) : null}
+      <SpeicherBalken
+        stand={{
+          formstand,
+          neu: modus === 'neu',
+          laeuft,
+          gespeichert: zustand.gespeichert,
+          zuletzt,
+          // Mit Hinweis sagt ihn die Notiz über der Leiste an
+          ansage: zustand.hinweis ? '' : t('gespeichert'),
+        }}
+        schalter={
+          <StandWahl
+            id={id('status')}
+            wert={w.status}
+            setze={setze('status')}
+            darfVeroeffentlichen={optionen.darfVeroeffentlichen}
+            hinweisId={id('status-hinweis')}
+            fehler={f('status')}
+          />
+        }
+        vorschau={id('vorschau')}
+      >
+        <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? tf('erstellen') : tf('speichern')}</Speicherknopf>
+      </SpeicherBalken>
     </form>
   );
 }

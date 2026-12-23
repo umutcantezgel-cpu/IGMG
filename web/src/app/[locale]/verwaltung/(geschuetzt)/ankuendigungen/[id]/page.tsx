@@ -40,6 +40,7 @@ export default async function AnkuendigungBearbeiten({ params, searchParams }: P
         startwerte={formularWerte(z)}
         modus="bearbeiten"
         organisationen={optionen.organisationen}
+        woerter={optionen.woerter}
         nurLesen={nurLesen}
         zuletzt={z.aktualisiertAm.toISOString()}
       />

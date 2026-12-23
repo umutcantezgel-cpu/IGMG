@@ -14,6 +14,7 @@ import {
 } from '@/lib/lernapp/koran/typen';
 import { ladeKoranPaket, ladeKoranVerzeichnis } from '@/lib/lernapp/lokal/koran';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
+import { Leerfeld } from '../Leerfeld';
 
 export type KoranPfadTexte = {
   laedt: string;
@@ -33,7 +34,7 @@ export type KoranPfadTexte = {
   quellen: string;
 };
 
-type Zustand = { art: 'laedt' } | { art: 'leer' } | { art: 'bereit'; v: KoranVerzeichnis };
+type Zustand = { art: 'laedt' } | { art: 'leer'; netz: boolean } | { art: 'bereit'; v: KoranVerzeichnis };
 
 /** Satzspiegel innerhalb der vollen Breite (wie im Lernpfad) */
 const BREIT = 'mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8';
@@ -61,6 +62,7 @@ export function KoranPfadInsel({
   stufen,
   texte,
   vorab,
+  leer,
 }: {
   ui: Oberflaeche;
   sprache: BedeutungsSprache;
@@ -70,6 +72,8 @@ export function KoranPfadInsel({
   texte: KoranPfadTexte;
   /** Verzeichnis vom Server: Die Arkaden stehen schon ohne Browser-Programm da */
   vorab?: KoranVerzeichnis | null;
+  /** ohne Verzeichnis: der Satz für „ohne Verbindung“ und der eine Weg weiter */
+  leer: { ohneNetz: string; weg: { adresse: string; text: string } };
 }) {
   const [z, setZ] = useState<Zustand>(vorab?.einheiten.length ? { art: 'bereit', v: vorab } : { art: 'laedt' });
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
@@ -78,7 +82,10 @@ export function KoranPfadInsel({
     let aktiv = true;
     void ladeKoranVerzeichnis(sprache).then((v) => {
       // ohne Netz bleibt stehen, was die Seite mitgebracht hat
-      if (aktiv) setZ((alt) => (v?.einheiten.length ? { art: 'bereit', v } : !v && alt.art === 'bereit' ? alt : { art: 'leer' }));
+      if (aktiv)
+        setZ((alt) =>
+          v?.einheiten.length ? { art: 'bereit', v } : !v && alt.art === 'bereit' ? alt : { art: 'leer', netz: navigator.onLine },
+        );
     });
     void einstellungsSpeicher(ui)
       .laden()
@@ -97,8 +104,13 @@ export function KoranPfadInsel({
     };
   }, []);
 
-  if (z.art !== 'bereit')
-    return <p className={`${BREIT} flex-1 bg-gruen-950 py-8 text-18 text-gruen-100`}>{z.art === 'laedt' ? texte.laedt : texte.leer}</p>;
+  if (z.art === 'laedt') return <p className={`${BREIT} flex-1 bg-gruen-950 py-8 text-18 text-gruen-100`}>{texte.laedt}</p>;
+  if (z.art === 'leer')
+    return (
+      <div className={BREIT}>
+        <Leerfeld lage="offen" text={z.netz ? texte.leer : leer.ohneNetz} weg={leer.weg} />
+      </div>
+    );
 
   const f = (vorlage: string, werte: Record<string, number | string>) => formatiere(vorlage, werte, ui, ziffern);
   const abschnitte = [...new Set(z.v.einheiten.map((e) => e.stufe))].map((stufe) => ({

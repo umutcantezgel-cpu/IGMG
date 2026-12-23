@@ -104,6 +104,32 @@
       "laufzeit": "Das Ende muss nach dem Beginn liegen.",
       "link": "Bitte geben Sie eine Adresse mit https://, mailto:, tel: oder einen Pfad wie /veranstaltungen ein.",
       "organisation": "Für diese Organisation dürfen Sie keine Ankündigungen bearbeiten."
+    },
+    "vorschau": {
+      "zuSehen": "Zu sehen",
+      "von": "von {zeit}",
+      "bis": "bis {zeit}",
+      "sofort": "ab sofort",
+      "ohneEnde": "ohne Ende",
+      "entwurf": "Noch ein Entwurf: Erst mit „Auf der Website“ sehen es alle.",
+      "verkehrt": "Das Ende liegt vor dem Beginn. Bitte ändern Sie eines der beiden Daten.",
+      "vorbei": "Das Ende ist schon vorbei. Auf der Website steht diese Ankündigung nicht mehr.",
+      "klammern": "Im Titel stehen eckige Klammern. So erscheint die Ankündigung nicht auf der Website.",
+      "uebersetzungFehlt": "{sprache} fehlt noch etwas. Die Website zeigt dafür den deutschen Text.",
+      "auf": {
+        "tr": "Auf Türkisch",
+        "en": "Auf Englisch"
+      }
+    },
+    "endwahl": {
+      "titel": "Schnell ein Ende setzen",
+      "nach": {
+        "3": "3 Tage",
+        "7": "1 Woche",
+        "14": "2 Wochen",
+        "30": "30 Tage"
+      },
+      "ohne": "Ohne Ende"
     }
   }
 }

@@ -62,7 +62,7 @@ export function RichTextEditorKern({ id, labelId, hinweisId, fehlerId, hatFehler
       attributes: {
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'fliesstext min-h-64 px-4 py-3',
+        class: 'fliesstext min-h-64 max-w-none px-4 py-3',
       },
       // Reine Dateien werden nie eingefügt; Bilder kommen nur über die Mediathek. Text mit eingebetteten Bildern bleibt erlaubt.
       handlePaste: (_ansicht, ereignis) => nurDateien(ereignis.clipboardData),

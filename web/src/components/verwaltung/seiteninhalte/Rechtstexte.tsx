@@ -188,9 +188,10 @@ export function DatenschutzFormular({
       wert={wert}
       aktion={aktion}
       nurLesen={nurLesen}
+      start="erstes"
       hinweis={<Meldung art="info">{t('entwurf')}</Meldung>}
     >
-      <Abschnitt id="beauftragte" wert={wert.datenschutzbeauftragte} titel={t('abschnitt.beauftragte')}>
+      <Abschnitt id="beauftragte" pfade={['datenschutzbeauftragte']} wert={wert.datenschutzbeauftragte} titel={t('abschnitt.beauftragte')}>
         <TextFeld
           pfad="datenschutzbeauftragte"
           label={t('feld.datenschutzbeauftragte')}

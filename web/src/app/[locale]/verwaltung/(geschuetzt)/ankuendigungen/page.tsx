@@ -4,6 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
+import { inWorten } from '@/components/verwaltung/ankuendigungen/laufzeit';
+import { Zettelbild } from '@/components/verwaltung/ankuendigungen/Zettelbild';
 import { Anschlagbrett } from '@/components/verwaltung/schaufenster/Schaufenster';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
@@ -11,26 +13,14 @@ import { datumKnapp } from '@/components/verwaltung/register/datum';
 import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
 import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
-import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { uhrzeit } from '@/lib/i18n/format';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { endgueltigLoeschen, inPapierkorb, wiederherstellen } from '@/server/actions/ankuendigungen';
 import { ladeVerwaltungsListe, type Zustand } from '@/server/queries/verwaltung/ankuendigungen';
 
 const pille = 'inline-flex items-center rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap';
-const ZUSTAND_FARBE: Record<Zustand, string> = {
-  aktiv: 'bg-gruen-50 text-gruen-800',
-  geplant: 'bg-info-toenung text-info',
-  entwurf: 'bg-sand text-tinte-2',
-  abgelaufen: 'bg-sand text-tinte-2',
-};
 const ZUSTAND_STERN: Record<Zustand, SternTon> = { aktiv: 'gut', geplant: 'warnung', entwurf: 'offen', abgelaufen: 'offen' };
-const PRIORITAET_FARBE = {
-  hoch: 'bg-fehler-toenung text-fehler',
-  mittel: 'bg-warnung-toenung text-warnung',
-  niedrig: 'bg-sand text-tinte-2',
-} as const;
-
 type Zeile = Awaited<ReturnType<typeof ladeVerwaltungsListe>>[number];
 
 /** Verwaltung › Ankündigungen (V04): Liste mit Zustand und Priorität, Papierkorb, endgültiges Löschen mit Rückfrage. */
@@ -45,7 +35,6 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
     { schluessel: 'aktiv', label: t('ansichtAktiv'), href: '/verwaltung/ankuendigungen', aktiv: !papierkorb },
     { schluessel: 'papierkorb', label: t('ansichtPapierkorb'), href: '/verwaltung/ankuendigungen?ansicht=papierkorb', aktiv: papierkorb },
   ];
-  const zeit = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
   const tg = await getTranslations('verwaltung.shell');
   const leer = liste.length === 0;
   // Anlegen steht im Kopf oder – bei leerer Liste – im Leerzustand, nie an beiden Stellen (K-16)
@@ -121,6 +110,17 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
 
   const aktive = papierkorb ? [] : liste.filter((z) => z.zustand === 'aktiv').slice(0, 6);
 
+  /** Hängt gerade nicht: Entwurf, abgelaufen oder im Papierkorb */
+  const blass = (z: Zeile) => papierkorb || z.zustand === 'entwurf' || z.zustand === 'abgelaufen';
+  const stand = (z: Zeile, karte = false) => (
+    <Statusstern ton={ZUSTAND_STERN[z.zustand]} nurStern={karte && z.zustand === 'aktiv'}>
+      {t(`zustand.${z.zustand}`)}
+    </Statusstern>
+  );
+  const prioritaet = (z: Zeile) => (
+    <span className={z.prioritaet === 'hoch' ? 'font-bold text-fehler' : undefined}>{t(`prioritaet.${z.prioritaet}`)}</span>
+  );
+
   const zeitKurz = (d: Date) => `${datumKnapp(d)}, ${uhrzeit(d, 'de')}`;
   // Telefon: Die ganze Zeile öffnet die Ankündigung, Papierkorb und Löschen liegen im Menü der drei Punkte (H-B06, ADR 0055)
   const mobil = (
@@ -134,6 +134,7 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
             name={z.titel}
             titel={z.titel}
             href={papierkorb ? undefined : `/verwaltung/ankuendigungen/${z.id}`}
+            bild={<Zettelbild kennung={z.id} prioritaet={z.prioritaet} blass={blass(z)} />}
             oeffnen={t(recht.bearbeiten ? 'aktionBearbeiten' : 'aktionAnsehen', { titel: z.titel })}
             angaben={[
               ...(papierkorb && z.imPapierkorbSeit
@@ -141,23 +142,27 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
                 : [
                     {
                       label: t('spalte.status'),
-                      wert: <Statusstern ton={ZUSTAND_STERN[z.zustand]}>{t(`zustand.${z.zustand}`)}</Statusstern>,
-                    },
-                    {
-                      label: t('spalte.sichtbarkeit'),
-                      wert: z.laeuftAb ? t('laeuftAb', { zeit: zeitKurz(z.laeuftAb) }) : t('laeuftNicht'),
-                      zahl: true,
+                      wert: stand(z, true),
                     },
                     ...(z.sichtbarAb && z.zustand === 'geplant'
-                      ? [{ label: t('spalte.sichtbarkeit'), wert: t('sichtbarAb', { zeit: zeitKurz(z.sichtbarAb) }), zahl: true }]
+                      ? [
+                          {
+                            label: t('spalte.sichtbarkeit'),
+                            wert: t('sichtbarAb', { zeit: inWorten(z.sichtbarAb, 'von', datumKnapp) }),
+                            zahl: true,
+                          },
+                        ]
                       : []),
+                    {
+                      label: t('spalte.sichtbarkeit'),
+                      wert: z.laeuftAb ? t('laeuftAb', { zeit: inWorten(z.laeuftAb, 'bis', datumKnapp) }) : t('laeuftNicht'),
+                      zahl: true,
+                    },
                   ]),
               {
                 label: t('spalte.prioritaet'),
                 zeigen: true,
-                wert: (
-                  <span className={z.prioritaet === 'hoch' ? 'font-bold text-fehler' : undefined}>{t(`prioritaet.${z.prioritaet}`)}</span>
-                ),
+                wert: prioritaet(z),
               },
               { label: t('spalte.organisation'), wert: z.organisation ? z.organisation.toUpperCase() : t('allgemein') },
               ...(z.istBeispiel ? [{ label: t('spalte.status'), wert: t('status.beispiel') }] : []),
@@ -167,6 +172,7 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
               titel: z.titel,
               papierkorb,
               ...recht,
+              website: z.zustand === 'aktiv' ? '/nachrichten#ankuendigungen-titel' : undefined,
               aktionen: { inPapierkorb, wiederherstellen, endgueltigLoeschen },
               t,
             })}
@@ -185,7 +191,7 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
             id: z.id,
             titel: z.titel,
             hoch: z.prioritaet === 'hoch',
-            bis: z.laeuftAb ? t('laeuftAb', { zeit: zeit(z.laeuftAb) }) : t('laeuftNicht'),
+            bis: z.laeuftAb ? t('laeuftAb', { zeit: inWorten(z.laeuftAb, 'bis', datumKnapp) }) : t('laeuftNicht'),
           }))}
         />
       ) : null}
@@ -208,41 +214,38 @@ export default async function AnkuendigungenVerwalten({ searchParams }: PageProp
             <tbody>
               {liste.map((z) => (
                 <tr key={z.id} className="border-t border-linie align-middle">
-                  <th
-                    scope="row"
-                    className={cn(
-                      'border-l-8 px-4 py-4',
-                      z.prioritaet === 'hoch' ? 'border-l-koralle' : z.prioritaet === 'mittel' ? 'border-l-gold' : 'border-l-linie',
-                    )}
-                  >
-                    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="font-display text-20 leading-tight font-bold">{z.titel}</span>
-                      {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
+                  <th scope="row" className="py-2 pr-4 pl-2">
+                    <span className="flex items-center gap-4">
+                      <span className="relative size-20 shrink-0 overflow-clip">
+                        <Zettelbild kennung={z.id} prioritaet={z.prioritaet} blass={blass(z)} />
+                      </span>
+                      <span className="flex min-w-0 flex-col items-start gap-1 font-display text-20 leading-tight font-bold text-balance">
+                        <span>{z.titel}</span>
+                        {z.istBeispiel ? (
+                          <span className={cn(pille, 'bg-warnung-toenung font-text tracking-normal text-warnung')}>
+                            {t('status.beispiel')}
+                          </span>
+                        ) : null}
+                      </span>
                     </span>
                   </th>
                   <td className="px-4 py-3">
                     {papierkorb && z.imPapierkorbSeit ? (
-                      zeit(z.imPapierkorbSeit)
+                      zeitKurz(z.imPapierkorbSeit)
                     ) : (
                       <>
-                        <span className="block">{z.sichtbarAb ? t('sichtbarAb', { zeit: zeit(z.sichtbarAb) }) : t('sofort')}</span>
-                        <span className="block text-16 text-tinte-2">
-                          {z.laeuftAb ? t('laeuftAb', { zeit: zeit(z.laeuftAb) }) : t('laeuftNicht')}
+                        <span className="block whitespace-nowrap">
+                          {z.sichtbarAb ? t('sichtbarAb', { zeit: inWorten(z.sichtbarAb, 'von', datumKnapp) }) : t('sofort')}
+                        </span>
+                        <span className="block text-16 whitespace-nowrap text-tinte-2">
+                          {z.laeuftAb ? t('laeuftAb', { zeit: inWorten(z.laeuftAb, 'bis', datumKnapp) }) : t('laeuftNicht')}
                         </span>
                       </>
                     )}
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={cn(pille, PRIORITAET_FARBE[z.prioritaet])}>{t(`prioritaet.${z.prioritaet}`)}</span>
-                  </td>
+                  <td className="px-4 py-3">{prioritaet(z)}</td>
                   <td className="px-4 py-3 font-bold">{z.organisation ? z.organisation.toUpperCase() : t('allgemein')}</td>
-                  <td className="px-4 py-3">
-                    {papierkorb ? (
-                      <span className={cn(pille, 'bg-sand text-tinte-2')}>{t('status.papierkorb')}</span>
-                    ) : (
-                      <span className={cn(pille, ZUSTAND_FARBE[z.zustand])}>{t(`zustand.${z.zustand}`)}</span>
-                    )}
-                  </td>
+                  <td className="px-4 py-3">{papierkorb ? <Statusstern ton="offen">{t('status.papierkorb')}</Statusstern> : stand(z)}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">{aktionen(z)}</div>
                   </td>

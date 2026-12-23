@@ -1,27 +1,27 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
+import { Check, CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { Klappe } from '@/components/verwaltung/Klappe';
 import { cn } from '@/lib/utils';
-import { bereinige, feldId, hatPlatzhalter, SPRACHEN, sprachstand, type Mehrsprachig } from './hilfen';
-import { FehlerKontext, NurLesenKontext, SprachKontext } from './kontext';
+import { bereinige, gehoertZu, hatPlatzhalter, istLeer, SPRACHEN, sprachstand, zaehlePlatzhalter, type Mehrsprachig } from './hilfen';
+import { FehlerKontext, KapitelKontext, NurLesenKontext, SprachKontext, useFeldId } from './kontext';
 import { Sprachwahl } from './Sprachwahl';
 
 const eingabe =
-  'min-h-12 w-full scroll-mt-32 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler disabled:bg-sand';
+  'min-h-12 w-full scroll-mt-32 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler';
 
 /** Kennung, Fehlertext am Feld und ARIA-Attribute (aria-invalid, aria-describedby – K-07, K-11). */
 function useFeld(pfad: string, hinweis: string | undefined, platzhalter: boolean) {
   const t = useTranslations('verwaltung.seiteninhalte');
-  const schluessel = useContext(FehlerKontext)[pfad];
+  const fehler: string | undefined = useContext(FehlerKontext)[pfad];
   const nurLesen = useContext(NurLesenKontext);
-  const id = feldId(pfad);
-  const fehler = schluessel ? t(`fehler.${schluessel}`) : undefined;
+  const id = useFeldId()(pfad);
   const beschreibung =
     [hinweis ? `${id}-hinweis` : null, platzhalter ? `${id}-platz` : null, fehler ? `${id}-fehler` : null].filter(Boolean).join(' ') ||
     undefined;
-  return { id, fehler, t, aria: { id, disabled: nurLesen, 'aria-invalid': fehler ? true : undefined, 'aria-describedby': beschreibung } };
+  return { id, fehler, nurLesen, t, aria: { id, 'aria-invalid': fehler ? true : undefined, 'aria-describedby': beschreibung } };
 }
 
 type Feld = ReturnType<typeof useFeld>;
@@ -78,34 +78,87 @@ function Feldrahmen({
   );
 }
 
-/**
- * Abschnitt des Formulars: links die Überschrift, rechts die Felder (`.formabschnitt`). `wert` ist sein Teil des Inhalts; daraus
- * zählt die Sprungreihe (`Rahmen.tsx`) die offenen Platzhalter. Stehen mehrsprachige Felder direkt im Abschnitt (`mitSprachen`),
- * trägt er die Sprachwahl an der Überschrift; in Listen steht sie am Kopf des Eintrags.
- */
-export function Abschnitt({
-  id,
-  titel,
-  wert,
-  mitSprachen = false,
-  children,
-}: {
+/** Angabe in der Leseansicht: Beschriftung und Text, ohne Rahmen. */
+export function Leseangabe({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="leseangabe">
+      {label ? <p className="leseangabe-name">{label}</p> : null}
+      <div className="leseangabe-text">{children}</div>
+    </div>
+  );
+}
+
+export type AbschnittProps = {
   id: string;
   titel: string;
   wert: unknown;
+  /** Teile des Inhalts, deren Felder hier stehen; ohne Angabe heißt der Teil wie der Abschnitt */
+  pfade?: readonly string[];
   mitSprachen?: boolean;
   children: ReactNode;
-}) {
-  const stand = mitSprachen ? sprachstand(wert) : null;
+};
+export const pfadeVon = ({ id, pfade }: Pick<AbschnittProps, 'id' | 'pfade'>): readonly string[] => pfade ?? [id];
+
+/**
+ * Abschnitt des Formulars. Hat das Formular mehrere, ist jeder ein Kapitel zum Auf- und Zuklappen (`Klappe`); was zugeklappt
+ * ist, geht trotzdem mit, denn alle Werte liegen im Formular. `wert` ist sein Teil des Inhalts: Daraus liest das Verzeichnis
+ * (`Kapitelweiser.tsx`), wo noch Platzhalter und Ungespeichertes liegen. Stehen mehrsprachige Felder direkt im Abschnitt
+ * (`mitSprachen`), beginnt er mit der Sprachwahl; in Listen steht sie am Kopf des Eintrags.
+ */
+export function Abschnitt({ id, titel, wert, pfade, mitSprachen = false, children }: AbschnittProps) {
+  const t = useTranslations('verwaltung.seiteninhalte');
+  const nurLesen = useContext(NurLesenKontext);
+  const kapitel = useContext(KapitelKontext);
+  const teile = pfadeVon({ id, pfade });
+  const bemaengelt = Object.keys(useContext(FehlerKontext)).some((pfad) => gehoertZu(pfad, teile));
+  const stand = mitSprachen && !nurLesen ? sprachstand(wert) : null;
+  const platzhalter = zaehlePlatzhalter(wert);
+  const ueberschrift = (
+    <h2 id={`${id}-titel`} className="kapitelname">
+      {titel}
+    </h2>
+  );
+  const blatt = (
+    <div className="kapitelblatt">
+      {stand ? <Sprachwahl stand={stand} pfade={teile} /> : null}
+      {nurLesen && istLeer(wert) ? <p className="leseleer">{t('leer')}</p> : children}
+    </div>
+  );
   return (
-    <section id={`abschnitt-${id}`} aria-labelledby={`${id}-titel`} className="formabschnitt scroll-mt-16">
-      <header className="flex flex-col items-start gap-3">
-        <h2 id={`${id}-titel`} className="font-display text-24 font-semibold">
-          {titel}
-        </h2>
-        {stand ? <Sprachwahl stand={stand} pfad={id} kurz /> : null}
-      </header>
-      <div className="flex flex-col gap-5">{children}</div>
+    <section id={`abschnitt-${id}`} data-kapitel={id} aria-labelledby={`${id}-titel`} className="formkapitel">
+      {kapitel ? (
+        <Klappe
+          open={kapitel.offen.has(id)}
+          data-sofort={kapitel.sofort === id || undefined}
+          onToggle={(e) => {
+            if (e.target === e.currentTarget) kapitel.klappe(id, e.currentTarget.open);
+          }}
+          kopfKlasse="kapitelkopf"
+          titel={ueberschrift}
+          stand={
+            bemaengelt ? (
+              <span className="flex items-center gap-1.5 font-bold text-fehler">
+                <CircleAlert aria-hidden className="size-5" />
+                {t('stand.fehler')}
+              </span>
+            ) : kapitel.geaendert.has(id) ? (
+              <span className="flex items-center gap-2 font-bold text-tinte">
+                <span aria-hidden className="statusstern kapitelstern" />
+                {t('kapitelOffen')}
+              </span>
+            ) : platzhalter > 0 ? (
+              t('offenePlatzhalter', { anzahl: platzhalter })
+            ) : null
+          }
+        >
+          {blatt}
+        </Klappe>
+      ) : (
+        <>
+          <header className="kapitelkopf flex items-center">{ueberschrift}</header>
+          {blatt}
+        </>
+      )}
     </section>
   );
 }
@@ -121,6 +174,8 @@ export function TextFeld({
   vorlage,
   zeilen,
   typ = 'text',
+  max,
+  inputMode,
 }: {
   pfad: string;
   label: string;
@@ -131,10 +186,17 @@ export function TextFeld({
   /** Deutscher Text, der hier übersetzt wird; steht über dem Feld */
   vorlage?: string;
   zeilen?: number;
-  typ?: 'text' | 'email' | 'tel';
+  typ?: 'text' | 'email' | 'tel' | 'url' | 'time';
+  max?: number;
+  inputMode?: 'decimal';
 }) {
   const platzhalter = hatPlatzhalter(wert);
   const feld = useFeld(pfad, hinweis, platzhalter);
+  if (feld.nurLesen) {
+    // Leere Angaben entfallen; fehlt nur die Übersetzung, steht es da
+    if (!wert.trim() && !vorlage?.trim()) return null;
+    return <Leseangabe label={label}>{wert.trim() ? wert : <span className="text-tinte-2">{feld.t('stand.leer')}</span>}</Leseangabe>;
+  }
   return (
     <Feldrahmen feld={feld} label={label} pflicht={pflicht} hinweis={hinweis} vorlage={vorlage} platzhalter={platzhalter}>
       {zeilen ? (
@@ -142,15 +204,19 @@ export function TextFeld({
           {...feld.aria}
           rows={zeilen}
           value={wert}
+          maxLength={max}
           aria-required={pflicht || undefined}
           onChange={(e) => onChange(e.target.value)}
-          className={cn(eingabe, 'py-2.5')}
+          style={{ '--zeilen': zeilen } as CSSProperties}
+          className={cn(eingabe, 'waechst-mit py-2.5')}
         />
       ) : (
         <input
           {...feld.aria}
           type={typ}
+          inputMode={inputMode}
           value={wert}
+          maxLength={max}
           aria-required={pflicht || undefined}
           onChange={(e) => onChange(e.target.value)}
           className={eingabe}
@@ -179,6 +245,7 @@ export function ZahlFeld({
   hinweis?: string;
 }) {
   const feld = useFeld(pfad, hinweis, false);
+  if (feld.nurLesen) return wert === null ? null : <Leseangabe label={label}>{wert}</Leseangabe>;
   return (
     <Feldrahmen feld={feld} label={label} hinweis={hinweis} platzhalter={false}>
       <input
@@ -206,16 +273,19 @@ export function AuswahlFeld<W extends string>({
   wert,
   onChange,
   optionen,
+  hinweis,
 }: {
   pfad: string;
   label: string;
   wert: W;
   onChange: (neu: W) => void;
   optionen: readonly { wert: W; text: string }[];
+  hinweis?: string;
 }) {
-  const feld = useFeld(pfad, undefined, false);
+  const feld = useFeld(pfad, hinweis, false);
+  if (feld.nurLesen) return <Leseangabe label={label}>{optionen.find((o) => o.wert === wert)?.text ?? wert}</Leseangabe>;
   return (
-    <Feldrahmen feld={feld} label={label} platzhalter={false}>
+    <Feldrahmen feld={feld} label={label} hinweis={hinweis} platzhalter={false}>
       <select
         {...feld.aria}
         value={wert}
@@ -248,12 +318,18 @@ export function SchalterFeld({
   onChange: (neu: boolean) => void;
 }) {
   const feld = useFeld(pfad, undefined, false);
+  if (feld.nurLesen)
+    return wert ? (
+      <p className="flex items-center gap-2">
+        <Check aria-hidden className="size-5 shrink-0 text-gruen-700" />
+        {label}
+      </p>
+    ) : null;
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
       <input
         id={feld.id}
         type="checkbox"
-        disabled={feld.aria.disabled}
         checked={wert}
         onChange={(e) => onChange(e.target.checked)}
         className="size-6 scroll-mt-32 accent-gruen-700"
@@ -275,6 +351,7 @@ export function MehrsprachigFeld({
   zeilen,
   pflicht = true,
   hinweis,
+  max,
 }: {
   pfad: string;
   label: string;
@@ -283,6 +360,7 @@ export function MehrsprachigFeld({
   zeilen?: number;
   pflicht?: boolean;
   hinweis?: string;
+  max?: number;
 }) {
   const t = useTranslations('verwaltung.seiteninhalte');
   const { sprache } = useContext(SprachKontext);
@@ -302,6 +380,7 @@ export function MehrsprachigFeld({
         hinweis={hinweis}
         vorlage={deutsch ? undefined : wert.de}
         zeilen={zeilen}
+        max={max}
       />
     </div>
   );

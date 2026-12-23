@@ -8,8 +8,8 @@ import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegu
 import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
 import { fokussiereSichtbar } from '@/components/verwaltung/speicherleiste';
 import { cn } from '@/lib/utils';
-import { benenne, ersteReihe, feldId, naechsteReihe, sprachstand, stelleIn, versetze, zaehlePlatzhalter } from './hilfen';
-import { FehlerKontext, NurLesenKontext, OHNE_FEHLER, SprachKontext, SprungKontext, type Sprung } from './kontext';
+import { benenne, ersteReihe, naechsteReihe, sprachstand, stelleIn, versetze, zaehlePlatzhalter } from './hilfen';
+import { FehlerKontext, NurLesenKontext, OHNE_FEHLER, SprachKontext, SprungKontext, useFeldId, type Sprung } from './kontext';
 import { Sprachsterne, Sprachwahl } from './Sprachwahl';
 
 /** Name und Beizeile einer Zeile, wenn das erste Textfeld allein nicht genügt. */
@@ -26,6 +26,7 @@ type Benennung<T> = {
  */
 function Eintrag({
   pfad,
+  stelle,
   nr,
   name,
   zusatz,
@@ -45,6 +46,8 @@ function Eintrag({
   ...reihe
 }: Omit<ComponentProps<'li'>, 'children'> & {
   pfad: string;
+  /** „Eintrag 3“: heißt so in den Beschriftungen der Knöpfe */
+  stelle: string;
   nr: number;
   name: string;
   zusatz?: string;
@@ -65,27 +68,19 @@ function Eintrag({
   children: () => ReactNode;
 }) {
   const t = useTranslations('verwaltung.seiteninhalte');
-  const nurLesen = useContext(NurLesenKontext);
   const { sprache } = useContext(SprachKontext);
   const fehler = Object.keys(useContext(FehlerKontext)).some((p) => p === pfad || p.startsWith(`${pfad}.`));
   const [gesehen, setGesehen] = useState(offen);
   if (offen && !gesehen) setGesehen(true);
-  const id = feldId(pfad);
-  const stelle = t('eintrag', { nr });
+  const id = useFeldId()(pfad);
   const stand = mitSprachen ? sprachstand(wert) : null;
   const platzhalter = zaehlePlatzhalter(wert);
   return (
-    <li {...reihe} data-offen={offen || undefined} data-fest={nurLesen || undefined} className={cn('eintrag zugreihe', neu && 'tritt-auf')}>
-      {nurLesen ? (
-        <span aria-hidden className="eintrag-nr">
-          {nr}
-        </span>
-      ) : (
-        <Zuggriff {...griff} className="eintrag-nr">
-          {nr}
-          <GripVertical className="size-4" />
-        </Zuggriff>
-      )}
+    <li {...reihe} data-offen={offen || undefined} className={cn('eintrag zugreihe', neu && 'tritt-auf')}>
+      <Zuggriff {...griff} className="eintrag-nr">
+        {nr}
+        <GripVertical className="size-4" />
+      </Zuggriff>
       <details
         open={offen}
         data-sofort={sofort || undefined}
@@ -122,46 +117,42 @@ function Eintrag({
         </summary>
         {gesehen ? (
           <div className={cn('eintrag-blatt', stand && !zusatz && !fehler && platzhalter === 0 && 'max-md:-mt-4')}>
-            {stand ? <Sprachwahl stand={stand} pfad={pfad} /> : null}
+            {stand ? <Sprachwahl stand={stand} pfade={[pfad]} /> : null}
             {stand && sprache !== 'de' ? <p className="-mt-2 text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p> : null}
             {children()}
-            {nurLesen ? null : (
-              <Button type="button" variant="outline" aria-label={`${t('entfernen')}: ${stelle}`} onClick={entferne} className="self-end">
-                <Trash2 aria-hidden />
-                {t('entfernen')}
-              </Button>
-            )}
+            <Button type="button" variant="outline" aria-label={`${t('entfernen')}: ${stelle}`} onClick={entferne} className="self-end">
+              <Trash2 aria-hidden />
+              {t('entfernen')}
+            </Button>
           </div>
         ) : null}
       </details>
-      {nurLesen ? null : (
-        <div className="eintrag-pfeile">
-          <Button
-            id={`${id}-oben`}
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="disabled:border-0 disabled:bg-transparent disabled:opacity-40"
-            disabled={erster}
-            aria-label={`${t('nachOben')}: ${stelle}`}
-            onClick={() => bewege(-1)}
-          >
-            <ArrowUp aria-hidden />
-          </Button>
-          <Button
-            id={`${id}-unten`}
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="disabled:border-0 disabled:bg-transparent disabled:opacity-40"
-            disabled={letzter}
-            aria-label={`${t('nachUnten')}: ${stelle}`}
-            onClick={() => bewege(1)}
-          >
-            <ArrowDown aria-hidden />
-          </Button>
-        </div>
-      )}
+      <div className="eintrag-pfeile">
+        <Button
+          id={`${id}-oben`}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="disabled:border-0 disabled:bg-transparent disabled:opacity-40"
+          disabled={erster}
+          aria-label={`${t('nachOben')}: ${stelle}`}
+          onClick={() => bewege(-1)}
+        >
+          <ArrowUp aria-hidden />
+        </Button>
+        <Button
+          id={`${id}-unten`}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="disabled:border-0 disabled:bg-transparent disabled:opacity-40"
+          disabled={letzter}
+          aria-label={`${t('nachUnten')}: ${stelle}`}
+          onClick={() => bewege(1)}
+        >
+          <ArrowDown aria-hidden />
+        </Button>
+      </div>
     </li>
   );
 }
@@ -184,6 +175,8 @@ export function Liste<T>({
   vorn,
   nameVon = benenne,
   zusatzVon,
+  einzahl,
+  hinzufuegen,
   renderEintrag,
 }: Benennung<T> & {
   pfad: string;
@@ -196,17 +189,21 @@ export function Liste<T>({
   maximal?: number;
   /** Aus, wenn die Einträge nur Adressen je Sprache enthalten */
   mitSprachen?: boolean;
+  /** Wie ein Eintrag heißt („Öffnungszeit“) und was auf dem Knopf darunter steht; ohne Angabe „Eintrag“ */
+  einzahl?: string;
+  hinzufuegen?: string;
   /** Eigener Knopf über der Liste, der einen vorbereiteten Eintrag oben anlegt; `ansage` steht danach darunter */
   vorn?: { symbol: ReactNode; text: string; neu: () => T; ansage: string };
   renderEintrag: (eintrag: T, index: number, aendern: (neu: T) => void) => ReactNode;
 }) {
   const t = useTranslations('verwaltung.seiteninhalte');
+  const feldId = useFeldId();
   const id = feldId(pfad);
   const nurLesen = useContext(NurLesenKontext);
   const { setze: setzeSprache } = useContext(SprachKontext);
   const feldfehler = useContext(FehlerKontext);
   const sprung = useContext(SprungKontext);
-  const fehler = feldfehler[pfad] ? t(`fehler.${feldfehler[pfad]}`) : undefined;
+  const fehler: string | undefined = feldfehler[pfad];
 
   const [reihe, setReihe] = useState(() => ersteReihe(eintraege));
   const [offen, setOffen] = useState<string | null>(null);
@@ -296,6 +293,21 @@ export function Liste<T>({
   };
   const voll = maximal !== undefined && eintraege.length >= maximal;
 
+  if (nurLesen) {
+    if (eintraege.length === 0) return null;
+    return (
+      <div role="group" aria-labelledby={`${id}-titel`} className="leseliste">
+        <h3 id={`${id}-titel`} className={cn('font-bold', titelVerborgen && 'sr-only')}>
+          {titel}
+        </h3>
+        <ol>
+          {eintraege.map((eintrag, index) => (
+            <li key={reihe.schluessel[index]}>{renderEintrag(eintrag, index, () => undefined)}</li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
   return (
     <div
       role="group"
@@ -314,7 +326,7 @@ export function Liste<T>({
           <span>{fehler}</span>
         </p>
       ) : null}
-      {vorn && !nurLesen ? (
+      {vorn ? (
         <div className="flex flex-col gap-2">
           <div>
             <Button type="button" variant="outline" disabled={voll} onClick={() => fuegeEin(vorn.neu(), true)}>
@@ -337,6 +349,7 @@ export function Liste<T>({
               {...zugreihe(wandert(schluessel))}
               griff={griff(wandert(schluessel))}
               pfad={`${pfad}.${index}`}
+              stelle={einzahl ? `${einzahl} ${index + 1}` : t('eintrag', { nr: index + 1 })}
               nr={index + 1}
               name={nameVon(eintrag)}
               zusatz={zusatzVon?.(eintrag)}
@@ -357,13 +370,13 @@ export function Liste<T>({
           );
         })}
       </ol>
-      {nurLesen ? null : voll ? (
+      {voll ? (
         <p className="text-16 text-tinte-2">{t('maximal', { anzahl: maximal ?? 0 })}</p>
       ) : (
         <div>
           <Button id={`${id}-hinzu`} type="button" variant="outline" onClick={() => fuegeEin(neu(), false)}>
             <Plus aria-hidden />
-            {t('hinzufuegen')}
+            {hinzufuegen ?? t('hinzufuegen')}
           </Button>
         </div>
       )}

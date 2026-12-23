@@ -100,17 +100,6 @@
       "veroeffentlichenAmHinweis": "Leer lassen für „sofort“. Mit Datum und Uhrzeit erscheint die Seite automatisch zu diesem Zeitpunkt. Uhrzeit in Wetzlar, 24 Stunden.",
       "speichern": "Speichern",
       "erstellen": "Seite anlegen",
-      "speichert": "Wird gespeichert …",
-      "speichernHinweis": {
-        "entwurf": "Wird als Entwurf gespeichert – noch nicht öffentlich.",
-        "zur_pruefung": "Wird gespeichert und zur Prüfung gegeben.",
-        "veroeffentlicht": "Wird gespeichert und veröffentlicht."
-      },
-      "speichernKurz": {
-        "entwurf": "speichert als Entwurf",
-        "zur_pruefung": "geht zur Prüfung",
-        "veroeffentlicht": "wird veröffentlicht"
-      },
       "feldSprache": "{feld} ({sprache})",
       "sprache": {
         "de": "Deutsch",
@@ -279,9 +268,25 @@
           "name": "Hadith (Verweis)",
           "beschreibung": "Hadith-Nummer wählen – Text erst nach Freigabe."
         }
-      },
-      "plan": "Bauplan der Seite",
-      "planZu": "Im Bauplan: {name}"
+      }
+    },
+    "blick": {
+      "rahmen": "Vorschau der Seite",
+      "sprache": "Sprache der Vorschau",
+      "hinweis": "So sieht die Seite auf dem Telefon aus. Tippen Sie auf einen Baustein, um ihn zu bearbeiten.",
+      "zuBaustein": "Bearbeiten: {name}",
+      "leer": "Hier fehlt noch etwas",
+      "kennung": "IGMG Wetzlar",
+      "fehler": "Die Vorschau ist gerade nicht erreichbar. Ihre Eingaben bleiben stehen."
+    },
+    "blatt": {
+      "titel": "Angaben zur Seite",
+      "stand": "Stand",
+      "adresse": "Adresse",
+      "gehoertZu": "Gehört zu",
+      "geaendert": "Zuletzt geändert",
+      "seite": "Die Seite",
+      "ohneBausteine": "Diese Seite hat noch keinen Inhalt."
     },
     "vorschau": {
       "knopf": "Vorschau-Link erzeugen",

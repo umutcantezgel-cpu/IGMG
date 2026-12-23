@@ -183,6 +183,9 @@ test('Schmaler Fuß im Lernbereich: Kontakt, Rechtliches, Tag und Nacht; währen
   for (const ziel of ['/kontakt', '/datenschutz', '/impressum', '/barrierefreiheit'])
     await expect(fuss.locator(`a[href="${ziel}"]`)).toBeVisible();
   await expect(fuss.getByRole('group', { name: de.fuss.ansicht.titel }).getByRole('button')).toHaveCount(3);
+  // Ohne laufende Runde trägt „Wiederholen“ den gewöhnlichen Rahmen, erst eine Lektion räumt ihn weg
   await page.goto('/lern-app/de/tr-aus-de/wiederholen');
-  await expect(page.locator('footer')).toBeHidden();
+  await expect(fuss).toBeVisible();
+  await page.goto('/lern-app/de/tr-aus-de/ueben?l=tr-aus-de.a1.test.l03');
+  await expect(fuss).toBeHidden();
 });

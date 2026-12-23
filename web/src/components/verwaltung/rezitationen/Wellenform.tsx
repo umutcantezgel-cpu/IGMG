@@ -228,7 +228,7 @@ export function Wellenform({
               <span
                 key={`v${i + 1}`}
                 aria-hidden
-                className="pointer-events-none absolute top-2 -translate-x-1/2 zeit text-24 leading-none font-bold text-weiss"
+                className="pointer-events-none absolute top-0 -translate-x-1/2 bg-gruen-950 px-2.5 py-1.5 zeit text-24 leading-none font-bold text-weiss"
                 style={{ left: prozent((p + punkte[i + 1]) / 2) }}
               >
                 {i + 1}
@@ -254,8 +254,11 @@ export function Wellenform({
                 className="group absolute inset-y-0 flex w-12 -translate-x-1/2 cursor-ew-resize touch-none justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-weiss"
                 style={{ left: prozent(p) }}
               >
-                <span aria-hidden className="h-full w-0.5 bg-weiss" />
-                <span aria-hidden className="absolute bottom-3 size-8 bg-weiss sternform group-hover:bg-gold group-focus-visible:bg-gold" />
+                <span aria-hidden className="h-full w-0.5 bg-(--tag-weiss)" />
+                <span
+                  aria-hidden
+                  className="absolute bottom-3 size-8 bg-(--tag-weiss) sternform group-hover:bg-gold group-focus-visible:bg-gold"
+                />
               </div>
             ))}
           </div>

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { cn } from '@/lib/utils';
 import type { SurenStand, SurenStufe } from '@/server/queries/verwaltung/rezitationen';
+import { REIHENFOLGE, ZUERST } from './stand';
 
 const STUFEN: readonly SurenStufe[] = ['leer', 'audio', 'verse', 'fertig'];
 const ICON: Record<SurenStufe, LucideIcon> = { leer: Circle, audio: AudioLines, verse: ListChecks, fertig: CircleCheck };
@@ -13,11 +14,6 @@ const TON: Record<SurenStufe, string> = {
   verse: 'bg-minze text-gruen-950',
   fertig: 'bg-gruen-950 text-weiss',
 };
-
-/** Empfohlene Reihenfolge (ADR 0029): Al-Fatiha, dann Cüz 30 (Suren 78–114). */
-export const ZUERST = [1, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
-/** Reihenfolge der Werkstatt-Navigation: erst die Empfehlung, dann 2–77. */
-export const REIHENFOLGE = [...ZUERST, ...Array.from({ length: 76 }, (_, i) => 2 + i)];
 
 /**
  * Suren-Raster einer Rezitation (H-Q05): je Sure ein Stern mit Nummer und Stand (Farbe, Symbol und Text – nie Farbe allein) und Link
@@ -45,9 +41,9 @@ export async function SurenRaster({ id, suren }: { id: string; suren: SurenStand
             )}
           >
             {nr}
-          </span>
+          </span>{' '}
           <span className="flex min-w-0 flex-col items-start gap-0.5 leading-tight">
-            <span className="max-w-full truncate font-bold decoration-koralle decoration-2 underline-offset-4 group-hover:underline">
+            <span className="max-w-full text-16 font-bold wrap-anywhere decoration-koralle decoration-2 underline-offset-4 group-hover:underline sm:text-18">
               {s.umschrift}
             </span>
             <Icon aria-hidden className={cn('size-5', s.stufe === 'leer' ? 'text-tinte-3' : 'text-gruen-700')} />

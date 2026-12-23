@@ -21,13 +21,36 @@
       "leer": "Noch keine Rezitation angelegt.",
       "vereinbarungDa": "hinterlegt",
       "vereinbarungFehlt": "fehlt",
-      "zaehler": "{anzahl} von 114"
+      "zaehler": "{anzahl} von 114",
+      "suren": "{anzahl} von 114 Suren aufgenommen"
     },
     "spalte": {
       "vereinbarung": "Vereinbarung",
       "audio": "Suren mit Audio",
       "verse": "Suren mit Verszeiten",
       "woerter": "Suren mit geprüften Wortzeiten"
+    },
+    "weg": {
+      "titel": "Der Weg in den Koran-Leser",
+      "einleitung": "In vier Schritten ist die Rezitation für alle zu hören. Tippen Sie auf einen Schritt, um dort weiterzumachen.",
+      "jetzt": "Jetzt dran",
+      "naechstes": "Als Nächstes: {was}",
+      "vereinbarung": "Vereinbarung",
+      "aufnahmen": "Aufnahmen",
+      "abgleich": "Abgleich",
+      "freigabe": "Freigabe",
+      "erklaerung": {
+        "vereinbarung": "Das PDF, in dem Rechte und Stimme schriftlich geregelt sind.",
+        "aufnahmen": "Jede Sure einzeln aufnehmen oder als Datei hochladen.",
+        "abgleich": "Verse und Wörter zum Ton passend setzen und prüfen.",
+        "freigabe": "Die religiöse Prüfung schaltet die Rezitation frei."
+      },
+      "tun": {
+        "vereinbarung": "Vereinbarung hinterlegen",
+        "sure": "Sure {nr} · {name}",
+        "freigabe": "Freigabe durch die religiöse Prüfung"
+      },
+      "weiter": "Weiter mit Sure {nr} · {name}"
     },
     "formular": {
       "stammdaten": "Angaben",
@@ -63,11 +86,12 @@
     },
     "vereinbarung": {
       "titel": "Vereinbarung",
-      "einleitung": "Die schriftliche Vereinbarung über Rechte und Stimme (PDF). Ohne sie bleibt die Rezitation inaktiv – auch die Datenbank lässt es nicht anders zu.",
+      "einleitung": "Die schriftliche Vereinbarung über Rechte und Stimme (PDF). Ohne sie kann die Rezitation nicht freigegeben werden.",
       "hinterlegt": "Hinterlegt: {datei}",
       "imPapierkorb": "Die verknüpfte Datei liegt im Papierkorb der Medien. Bitte wiederherstellen oder eine neue Datei hinterlegen.",
       "fehlt": "Noch keine Vereinbarung hinterlegt.",
       "ansehen": "Vereinbarung ansehen (PDF)",
+      "andere": "Andere Vereinbarung hinterlegen",
       "datei": "PDF hochladen",
       "dateiHinweis": "Nur PDF, höchstens 10 MB. Größere Dateien zuerst unter Medien hochladen und hier auswählen.",
       "oder": "oder eine PDF-Datei aus den Medien wählen",
@@ -129,7 +153,7 @@
         "verwerfen": "Verwerfen",
         "hochladen": "Aufnahme hochladen",
         "datei": "Audiodatei hochladen",
-        "dateiHinweis": "m4a, mp3, ogg oder webm, höchstens 60 MB. Das Format wird an den Bytes erkannt.",
+        "dateiHinweis": "m4a, mp3, ogg oder webm, höchstens 60 MB.",
         "dateiHochladen": "Datei hochladen",
         "laedtHoch": "Wird hochgeladen …",
         "fortschritt": "Fortschritt des Hochladens",

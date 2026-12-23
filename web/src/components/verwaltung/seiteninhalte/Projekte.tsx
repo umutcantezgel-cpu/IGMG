@@ -19,7 +19,7 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
   const spende = wert.spende;
   const unterstuetzung = wert.unterstuetzung;
   return (
-    <FormularRahmen bereich="projekte" wert={wert} aktion={aktion} nurLesen={nurLesen}>
+    <FormularRahmen bereich="projekte" wert={wert} aktion={aktion} nurLesen={nurLesen} start="erstes">
       <Abschnitt id="projekt" wert={projekt} mitSprachen titel={t('abschnitt.projekt')}>
         <MehrsprachigFeld
           pfad="projekt.name"

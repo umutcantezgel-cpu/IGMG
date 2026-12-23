@@ -1,0 +1,198 @@
+/*
+ * Vorschau freier Seiten (`verwaltung/seiten/SeitenVorschau.tsx`): ein Fenster, so breit wie ein Telefon, in dem die Seite beim
+ * Schreiben mitgeht. Neben dem Formular (Behälter `schreibtisch`) steht es auf 20rem verkleinert, im Blatt vom unteren Rand in
+ * voller Größe. Die Regeln für `blickteil…` gelten im Fenster selbst (`Blickfenster` spiegelt die Gestaltungsdateien hinein).
+ */
+.blickfenster {
+  overflow: clip;
+  background: var(--color-papier);
+  box-shadow:
+    0 0 0 1px var(--color-linie),
+    var(--shadow-s2);
+}
+.blickfenster-adresse {
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.blickfenster-glas {
+  --hoch: 58svh;
+  block-size: var(--hoch);
+  overflow: clip;
+}
+.blickfenster-rahmen {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+@container schreibtisch (width >= 60rem) {
+  .blickfenster-glas {
+    /* Fensterhöhe ohne Speicherleiste, Überschrift, Sprachwahl, Adresse und den Satz darunter */
+    --hoch: clamp(16rem, calc(100svh - var(--leiste-hoehe, 0px) - 18.5rem), 46rem);
+  }
+  .blickfenster-rahmen {
+    --mass: 0.82051; /* 20rem von 24,375rem (390 px) */
+    inline-size: 24.375rem;
+    block-size: calc(var(--hoch) / var(--mass));
+    scale: var(--mass);
+    transform-origin: 0 0;
+  }
+}
+
+/* Im Fenster: jeder Baustein bringt seine Polster mit; darüber liegt sein Knopf */
+.blickteile {
+  background: var(--color-papier);
+}
+.blickteil {
+  position: relative;
+  & > div > .bausteine {
+    padding-block: calc(var(--fuge) / 2);
+    &:has(> .baustein-band) {
+      padding-block: 0;
+    }
+  }
+  &:first-child > div > .bausteine:not(:has(> .baustein-band)) {
+    padding-block-start: var(--fuge);
+  }
+  & > button {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--color-gold);
+    }
+  }
+  /* Hier wird gerade geschrieben: goldene Kante */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: 0.375rem;
+    background: var(--color-gold);
+    scale: 1 0;
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+  &[data-aktiv]::after {
+    scale: 1 1;
+  }
+}
+.blickteil-leer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 1rem;
+  border: 2px dashed var(--color-rand);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+/* „Als Entwurf speichern | Zur Prüfung geben | Veröffentlichen“ (`StandWahl`): Unter der Wahl geht die dunkle Fläche auf */
+.standdrei {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  min-inline-size: 0;
+  border-radius: var(--radius-pill);
+  background: var(--background-color-weiss);
+  box-shadow: inset 0 0 0 1px var(--color-rand);
+  & > label {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-block-size: 3rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-16);
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    cursor: pointer;
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--wahl);
+      opacity: 0;
+      scale: 0.82 1;
+    }
+    &:has(:checked) {
+      color: var(--color-weiss);
+      &::before {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--outline-color-gruen-950, var(--color-gruen-950));
+      outline-offset: 2px;
+    }
+    &:has(:disabled) {
+      cursor: not-allowed;
+      color: var(--color-tinte-2);
+      text-decoration: line-through;
+    }
+    & > input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+.speicherbalken > .standdrei {
+  grid-column: 1 / -1;
+  order: -1;
+}
+@media (width >= 48rem) {
+  .speicherbalken:has(> .standdrei) {
+    flex-wrap: wrap;
+  }
+  .speicherbalken > .standdrei {
+    flex: 1 0 100%;
+    & > label {
+      padding-inline: 0.75rem;
+    }
+  }
+  @container schreibtisch (width >= 62rem) {
+    .speicherbalken:has(> .standdrei) {
+      flex-wrap: nowrap;
+    }
+    .speicherbalken > .standdrei {
+      order: 0;
+      flex: none;
+    }
+  }
+}
+/* Was nach dem Speichern noch zu wissen ist (Freigabe, geplanter Zeitpunkt), steht auf der Leiste, bis wieder geschrieben wird */
+.standnotiz {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: var(--leiste-hoehe, 0px);
+  margin-block-end: -1.5rem;
+  box-shadow: 0 -0.5rem 1rem -0.5rem color-mix(in oklab, var(--color-gruen-950) 20%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blickteil::after {
+    transition: scale var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  .standdrei > label {
+    transition: color var(--dauer-rueckmeldung) var(--ease-standard);
+    &::before {
+      transition:
+        scale var(--dauer-geste) var(--ease-feder),
+        opacity var(--dauer-rueckmeldung) var(--ease-standard);
+    }
+  }
+}

@@ -29,7 +29,7 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
   const [wert, setWert] = useState(startwerte);
   return (
     <FormularRahmen bereich="vorstand" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-      <Abschnitt id="fuehrung" wert={wert.fuehrungSeit} titel={t('abschnitt.fuehrung')}>
+      <Abschnitt id="fuehrung" pfade={['fuehrungSeit']} wert={wert.fuehrungSeit} titel={t('abschnitt.fuehrung')}>
         <TextFeld
           pfad="fuehrungSeit"
           label={t('feld.fuehrungSeit')}
@@ -106,7 +106,7 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="vorsitz" wert={wert.vorsitzende} titel={t('abschnitt.vorsitzende')}>
+      <Abschnitt id="vorsitz" pfade={['vorsitzende']} wert={wert.vorsitzende} titel={t('abschnitt.vorsitzende')}>
         <Liste
           pfad="vorsitzende"
           titel={t('feld.vorsitzende')}

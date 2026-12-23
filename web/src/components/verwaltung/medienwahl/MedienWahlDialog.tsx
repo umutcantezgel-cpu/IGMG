@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
+import { Medienbild, Medienplatz, Medienwand } from '@/components/verwaltung/medien/Medienkachel';
 import type { BildAuswahl } from '@/components/verwaltung/richtext/typen';
 import type { BildWahl } from '@/server/queries/verwaltung/medien';
 
@@ -91,10 +92,10 @@ export function MedienWahlDialog({ bilder, ref }: { bilder: BildWahl[]; ref?: Re
         // Escape schließt nativ ohne Ergebnis. Ist die Auswahl inzwischen erneut offen, gilt das Ereignis nicht mehr.
         if (!dialogRef.current?.open) warte.beenden(null);
       }}
-      className="m-auto hoehe-dialog breite-dialog max-w-4xl overflow-hidden p-0 text-tinte shadow-s1 flaeche backdrop:bg-tinte/50"
+      className="m-auto hoehe-dialog breite-dialog max-w-6xl overflow-hidden p-0 text-tinte shadow-s1 flaeche backdrop:bg-tinte/50"
     >
       <div className="flex hoehe-dialog flex-col gap-4 p-5 md:p-6">
-        <h2 id={titelId} className="font-display text-24 font-semibold">
+        <h2 id={titelId} className="text-24 leading-tight font-bold md:text-30">
           {t('titel')}
         </h2>
         <div className="flex flex-col gap-1.5">
@@ -114,36 +115,31 @@ export function MedienWahlDialog({ bilder, ref }: { bilder: BildWahl[]; ref?: Re
             className={filterfeld}
           />
         </div>
-        <div className="relative min-h-0 flex-1 overflow-y-auto">
+        <div className="relative -mx-2 min-h-0 flex-1 overflow-y-auto p-2">
           {bilder.length === 0 ? (
-            <p className="text-tinte-2">{t('leer')}</p>
+            <p className="text-20">{t('leer')}</p>
           ) : treffer.length === 0 ? (
-            <p className="text-tinte-2">{t('keineTreffer')}</p>
+            <p className="text-20">{t('keineTreffer')}</p>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <Medienwand klein>
               {treffer.map((bild) => (
-                <li key={bild.id}>
+                <Medienplatz key={bild.id} breite={bild.breite} hoehe={bild.hoehe}>
+                  {/* Dieselbe Kachel wie in der Mediathek. Der Name steht am Knopf, das Bild selbst bleibt ohne Alternativtext. */}
                   <button
                     type="button"
-                    aria-label={t('waehlen', { alt: bild.alt })}
+                    aria-label={t('waehlen', { alt: bild.alt || (bild.dateiname ?? '') })}
                     onClick={() => schliesse({ mediumId: bild.id })}
-                    className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-rand bg-weiss text-left hover:border-gruen-700"
+                    className="medienkachel cursor-pointer"
                   >
-                    {/* Vorschau ohne Bildoptimierung wie in der Medienliste (Datei ist bereits verkleinert). Der Name steht am Knopf. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={bild.url}
-                      alt=""
-                      width={bild.breite}
-                      height={bild.hoehe}
-                      loading="lazy"
-                      className="aspect-4/3 w-full bg-sand object-cover"
-                    />
-                    <span className="line-clamp-2 p-2.5 text-16">{bild.alt}</span>
+                    <Medienbild typ="image/*" url={bild.url} breite={bild.breite} hoehe={bild.hoehe} />
+                    <span className="flex flex-col gap-0.5 text-16 leading-snug">
+                      {bild.dateiname ? <span className="line-clamp-2 font-bold wrap-anywhere">{bild.dateiname}</span> : null}
+                      <span className="line-clamp-2 text-tinte-2">{bild.alt}</span>
+                    </span>
                   </button>
-                </li>
+                </Medienplatz>
               ))}
-            </ul>
+            </Medienwand>
           )}
         </div>
         {bilder.length >= BILDWAHL_GRENZE ? <p className="text-16 text-tinte-2">{t('grenze', { anzahl: BILDWAHL_GRENZE })}</p> : null}

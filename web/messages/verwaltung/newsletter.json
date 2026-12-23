@@ -61,7 +61,8 @@
       "senden": "Jetzt versenden",
       "erfolg": "{anzahl, plural, =0 {Die Ausgabe ist als versendet markiert – es gab keine Empfänger.} one {Die Ausgabe geht an # Empfänger hinaus.} other {Die Ausgabe geht an # Empfänger hinaus.}}",
       "versendet": "Versendet am {datum} an {anzahl, plural, one {# Empfänger} other {# Empfänger}}. Versendete Ausgaben lassen sich nicht mehr ändern.",
-      "keinRecht": "Versenden darf, wer das Recht „Newsletter senden“ hat."
+      "keinRecht": "Versenden darf, wer das Recht „Newsletter senden“ hat.",
+      "erstSpeichern": "Erst den Entwurf speichern. Verschickt wird nur, was gespeichert ist."
     },
     "vorschau": "Vorschau (Deutsch)",
     "loeschen": "Entwurf löschen",
@@ -76,6 +77,18 @@
       "richtext": "Der Text konnte nicht gelesen werden.",
       "link": "Dieser Link ist nicht erlaubt.",
       "ungueltig": "Dieser Wert ist nicht gültig."
+    },
+    "brief": {
+      "an": "An",
+      "anAlle": "alle Empfänger",
+      "anThemen": "{anzahl, plural, one {alle mit dem Thema {themen}} other {alle mit einem dieser Themen: {themen}}}",
+      "betreffFehlt": "Hier steht der Betreff",
+      "textFehlt": "Hier steht Ihr Text.",
+      "uebersetzungFehlt": "{sprache} fehlt noch etwas. Bis dahin geht die deutsche Fassung hinaus.",
+      "auf": {
+        "tr": "Auf Türkisch",
+        "en": "Auf Englisch"
+      }
     }
   }
 }

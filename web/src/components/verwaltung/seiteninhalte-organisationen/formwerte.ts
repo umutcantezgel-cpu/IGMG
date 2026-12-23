@@ -34,16 +34,3 @@ export function zahlZuJson(wert: string): number | string | undefined {
   const zahl = Number(t.replace(',', '.'));
   return Number.isFinite(zahl) ? zahl : t;
 }
-
-/** Enthält ein Textwert noch einen Platzhalter in eckigen Klammern (G-05)? Listen und Objekte werden durchsucht. */
-export function hatPlatzhalter(wert: unknown): boolean {
-  if (typeof wert === 'string') return /\[[^\]]+\]/.test(wert);
-  if (Array.isArray(wert)) return wert.some((w) => hatPlatzhalter(w));
-  if (wert && typeof wert === 'object') return Object.values(wert).some((w) => hatPlatzhalter(w));
-  return false;
-}
-
-/** Kennung eines Feldes für Sprungverweise und die Zuordnung der Fehler. */
-export function feldId(pfad: string): string {
-  return `feld-${pfad.replaceAll('.', '-')}`;
-}

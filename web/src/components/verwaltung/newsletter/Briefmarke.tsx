@@ -4,16 +4,19 @@ import type { THEMEN } from '@/lib/validierung/formulare/newsletter';
 
 type Thema = (typeof THEMEN)[number];
 
-const TON = { allgemein: 'zypresse', veranstaltungen: 'koralle', bildung: 'salbei', ramadan: 'nacht' } as const satisfies Record<
-  Thema,
-  string
->;
+/** Farbe des Motivs je Thema, auch für die Zeilen der Ausgabenliste */
+export const THEMENTON = {
+  allgemein: 'zypresse',
+  veranstaltungen: 'koralle',
+  bildung: 'salbei',
+  ramadan: 'nacht',
+} as const satisfies Record<Thema, string>;
 
 /** Motiv der Briefmarke eines Themas: immer dieselbe Fliese, damit man das Thema wiedererkennt. Dekorativ. */
 export function Markenbild({ thema }: { thema: Thema }) {
   return (
     <span aria-hidden className="relative block aspect-4/3 w-full overflow-clip">
-      <Fliese kennung={`newsletter-${thema}`} ton={TON[thema]} className="absolute inset-0 size-full" />
+      <Fliese kennung={`newsletter-${thema}`} ton={THEMENTON[thema]} className="absolute inset-0 size-full" />
     </span>
   );
 }

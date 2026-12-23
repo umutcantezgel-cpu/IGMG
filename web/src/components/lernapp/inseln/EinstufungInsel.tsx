@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { type EinstufungsErgebnis, einheitenFuer, einstufungsEreignis, kandidatenAus, stufenAus } from '@/lib/lernapp/engine/einstufung';
 import { formatiere, type Ziffern } from '@/lib/lernapp/format';
 import { type KursSlug, type Oberflaeche, richtung, type Sprache, type Stufe } from '@/lib/lernapp/kurse';
@@ -12,6 +12,7 @@ import { themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
 import type { EinstufungTexte, KandidatenQuelle } from '../Einstufung';
 import { LadeTafel } from '../LadeTafel';
+import { Leerfeld } from '../Leerfeld';
 import { type SpielerTexte, STANDARD_OPTIONEN } from '../typen';
 import { Stufentor } from '../Stufentor';
 import { SpielerGrenze } from './UebenInsel';
@@ -25,7 +26,8 @@ const ladeAusgang = () => import('@/lib/lernapp/lokal/ausgang');
 
 type Zustand =
   | { art: 'laedt' }
-  | { art: 'bald' }
+  /** kein Test da: ohne Verbindung noch nicht auf dem Gerät, sonst in Vorbereitung */
+  | { art: 'bald'; netz: boolean }
   | { art: 'bereit'; v: Verzeichnis; ziffern: Ziffern; hoeren: boolean }
   | { art: 'laeuft'; v: Verzeichnis; ziffern: Ziffern; hoeren: boolean };
 
@@ -77,9 +79,13 @@ export function EinstufungInsel({
       .then(([v, e]) => {
         if (!aktiv) return;
         hoeren.current = e.hoeren;
-        setZ(v && v.kurs === kurs && v.einheiten.length ? { art: 'bereit', v, ziffern: e.ziffern, hoeren: e.hoeren } : { art: 'bald' });
+        setZ(
+          v && v.kurs === kurs && v.einheiten.length
+            ? { art: 'bereit', v, ziffern: e.ziffern, hoeren: e.hoeren }
+            : { art: 'bald', netz: navigator.onLine },
+        );
       })
-      .catch(() => aktiv && setZ({ art: 'bald' }));
+      .catch(() => aktiv && setZ({ art: 'bald', netz: navigator.onLine }));
     void beimOeffnen().catch(() => undefined);
     return () => {
       aktiv = false;
@@ -135,12 +141,6 @@ export function EinstufungInsel({
     [v, kurs, ui],
   );
 
-  const zurueck = (farbe = '') => (
-    <a href={lernpfad.adresse} className={`${farbe} inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline`}>
-      {lernpfad.text}
-    </a>
-  );
-  const kasten = (inhalt: ReactNode) => <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">{inhalt}</div>;
   // gleiche Fläche wie der Anfang des Tests: nichts springt, nichts blitzt hell auf
   if (z.art === 'laedt' && !stufen.length)
     return (
@@ -148,13 +148,7 @@ export function EinstufungInsel({
         <p className="text-18">{texte.laedt}</p>
       </div>
     );
-  if (z.art === 'bald')
-    return kasten(
-      <>
-        <p className="text-18 text-tinte-2">{texte.bald}</p>
-        {zurueck()}
-      </>,
-    );
+  if (z.art === 'bald') return <Leerfeld lage="offen" text={z.netz ? texte.bald : texte.nichtVerfuegbar} weg={lernpfad} />;
   if (z.art === 'bereit' || z.art === 'laedt')
     return (
       <div className="vorhof">
@@ -211,14 +205,19 @@ export function EinstufungInsel({
               {texte.einsteigen}
             </a>
           ) : null}
-          {zurueck('px-4 text-weiss hover:text-weiss')}
+          <a
+            href={lernpfad.adresse}
+            className="inline-flex min-h-11 items-center px-4 font-bold text-weiss underline-offset-4 hover:text-weiss hover:underline"
+          >
+            {lernpfad.text}
+          </a>
         </div>
       ) : null}
     </>
   );
 
   return (
-    <SpielerGrenze ersatz={kasten(<p className="text-18">{texte.nichtVerfuegbar}</p>)}>
+    <SpielerGrenze ersatz={<Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />}>
       <Suspense fallback={<LadeTafel text={texte.laedt} />}>
         <Einstufung
           kurs={kurs}

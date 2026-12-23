@@ -1,12 +1,13 @@
 'use client';
 
 import { BookOpenCheck, CircleCheck, Target, UsersRound } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { formatiere, intlSprache } from '@/lib/lernapp/format';
 import type { GruppeAntwort, ListenPlatz, ZielStand, ZustimmungAntwort } from '@/lib/lernapp/gruppe/protokoll';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
 import { vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { LEERWEG, Leerfeld } from '../Leerfeld';
 import type { SchreibabgabeTexte } from '../typen';
 import { EigeneAbgaben } from './EigeneAbgaben';
 
@@ -58,10 +59,25 @@ type Lage = { art: 'frei' } | { art: 'laedt' } | { art: 'anmelden' } | { art: 'd
  * bis die Person „Meine Gruppe anzeigen“ wählt; ist das Gerät mit einem Konto verbunden, lädt die Insel sofort. Alle
  * Regeln (Alter, Zustimmung, Einwilligung, Gruppenisolation) setzt der Server durch; die Insel zeigt nur, was kommt.
  * Zahlen stehen statisch (keine hochzählenden Zahlen), die Liste ist ungeordnet (keine Ränge, keine Medaillen).
+ * Solange nichts geladen ist, zeigt ein Bild, was hier einmal steht, und genau ein Knopf führt weiter (`Leerfeld`).
  * Darunter die eigenen Schreibabgaben mit der Rückmeldung der Lehrkraft (`EigeneAbgaben`, L5-03), sobald die Gruppe mit
  * Konto geladen ist.
  */
-export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: GruppeTexte; abgaben?: SchreibabgabeTexte }) {
+export function GruppeInsel({
+  ui,
+  texte,
+  abgaben,
+  bild,
+  lernen,
+}: {
+  ui: Oberflaeche;
+  texte: GruppeTexte;
+  abgaben?: SchreibabgabeTexte;
+  /** was hier einmal steht (`Gruppenbild`, vom Server) */
+  bild?: ReactNode;
+  /** Weg für alle, die in keiner Gruppe sind */
+  lernen?: { adresse: string; text: string };
+}) {
   const [lage, setLage] = useState<Lage>({ art: 'frei' });
   const [meldung, setMeldung] = useState('');
   const [ziffern, setZiffern] = useState<'oestlich' | 'westlich'>('oestlich');
@@ -175,29 +191,44 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
     </div>
   );
 
-  return (
-    <div className="flex flex-col">
-      {lage.art === 'frei' || lage.art === 'laedt' ? (
-        <section className="flex flex-col items-start gap-6">
-          <p className="max-w-einleitung text-24 text-pretty">{texte.ladenText}</p>
-          <button type="button" disabled={lage.art === 'laedt'} onClick={() => void laden()} className={haupt}>
-            <UsersRound aria-hidden className="size-5" />
-            {texte.laden}
-          </button>
-        </section>
-      ) : lage.art === 'anmelden' ? (
-        <section className="flex flex-col items-start gap-6">
-          <p className="max-w-einleitung text-24 text-pretty">{texte.anmeldenText}</p>
-          <a href={anmeldeAdresse} className={`${haupt} no-underline hover:text-weiss`}>
-            {texte.anmelden}
-          </a>
-        </section>
-      ) : (
-        <>
-          {lage.daten.einwilligung !== 'erteilt' ? (
-            <p className="mb-8 bg-sand p-4 text-18 text-pretty">{texte.einwilligung[lage.daten.einwilligung]}</p>
-          ) : null}
+  if (lage.art === 'frei' || lage.art === 'laedt')
+    return (
+      <Leerfeld
+        lage="offen"
+        text={texte.ladenText}
+        bild={bild}
+        knopf={
+          <>
+            <button
+              type="button"
+              disabled={lage.art === 'laedt'}
+              onClick={() => void laden()}
+              className={`${LEERWEG} cursor-pointer gap-3 disabled:cursor-default disabled:bg-minze`}
+            >
+              <UsersRound aria-hidden className="size-6" />
+              {texte.laden}
+            </button>
+            {/* Meldung gleich beim Knopf: Dort schaut hin, wer gerade getippt hat */}
+            <p role="status" className="min-h-7 basis-full text-18 font-bold text-gruen-100">
+              {meldung}
+            </p>
+          </>
+        }
+      />
+    );
+  if (lage.art === 'anmelden')
+    return <Leerfeld lage="offen" text={texte.anmeldenText} weg={{ adresse: anmeldeAdresse, text: texte.anmelden }} bild={bild} />;
 
+  const ohneGruppe = !lage.daten.gruppen.length && !lage.daten.familien.length;
+  return (
+    <>
+      {ohneGruppe && !lage.daten.zuweisungen.length ? <Leerfeld lage="offen" text={texte.keineGruppe} weg={lernen} bild={bild} /> : null}
+      <div className="flex flex-col pt-8 md:pt-14">
+        {lage.daten.einwilligung !== 'erteilt' ? (
+          <p className="mb-8 bg-sand p-4 text-18 text-pretty">{texte.einwilligung[lage.daten.einwilligung]}</p>
+        ) : null}
+
+        {ohneGruppe && !lage.daten.zuweisungen.length ? null : (
           <section aria-labelledby="zuweisungen" className="einstellung">
             <h2 id="zuweisungen" className="flex items-center gap-3 self-start text-30 leading-ueberschrift">
               <BookOpenCheck aria-hidden className="size-8 shrink-0 text-gruen-700" />
@@ -243,74 +274,74 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
               <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zuweisungen.leer}</p>
             )}
           </section>
+        )}
 
-          {lage.daten.gruppen.length || lage.daten.familien.length ? null : (
-            <p className="max-w-text pb-8 text-18 leading-einleitung text-pretty text-tinte-2">{texte.keineGruppe}</p>
-          )}
+        {ohneGruppe && lage.daten.zuweisungen.length ? (
+          <p className="max-w-text pb-8 text-18 leading-einleitung text-pretty text-tinte-2">{texte.keineGruppe}</p>
+        ) : null}
 
-          {lage.daten.gruppen.map((g) => (
-            <section key={g.id} aria-labelledby={`gruppe-${g.id}`} className="einstellung">
-              <h2 id={`gruppe-${g.id}`} className="flex items-center gap-3 self-start text-30 leading-ueberschrift">
-                <UsersRound aria-hidden className="size-8 shrink-0 text-gruen-700" />
-                {g.name}
-              </h2>
-              <div className="flex flex-col gap-8">
-                {g.ziel ? ziel(g.ziel) : null}
-                {g.bestenliste || g.verborgen ? (
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-20">{texte.bestenliste.gruppe}</h3>
-                    <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
-                      {g.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
-                    </p>
-                    {g.bestenliste ? liste(g.bestenliste) : null}
-                  </div>
-                ) : null}
-              </div>
-            </section>
-          ))}
+        {lage.daten.gruppen.map((g) => (
+          <section key={g.id} aria-labelledby={`gruppe-${g.id}`} className="einstellung">
+            <h2 id={`gruppe-${g.id}`} className="flex items-center gap-3 self-start text-30 leading-ueberschrift">
+              <UsersRound aria-hidden className="size-8 shrink-0 text-gruen-700" />
+              {g.name}
+            </h2>
+            <div className="flex flex-col gap-8">
+              {g.ziel ? ziel(g.ziel) : null}
+              {g.bestenliste || g.verborgen ? (
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-20">{texte.bestenliste.gruppe}</h3>
+                  <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
+                    {g.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
+                  </p>
+                  {g.bestenliste ? liste(g.bestenliste) : null}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ))}
 
-          {lage.daten.familien.map((fa, i) => (
-            <section key={i} aria-labelledby={`familie-${i}`} className="einstellung">
-              <h2 id={`familie-${i}`} className="text-30 leading-ueberschrift">
-                {texte.bestenliste.familie}
-              </h2>
-              <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
-                {fa.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
-              </p>
-              <div>{fa.bestenliste ? liste(fa.bestenliste) : null}</div>
-            </section>
-          ))}
+        {lage.daten.familien.map((fa, i) => (
+          <section key={i} aria-labelledby={`familie-${i}`} className="einstellung">
+            <h2 id={`familie-${i}`} className="text-30 leading-ueberschrift">
+              {texte.bestenliste.familie}
+            </h2>
+            <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
+              {fa.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
+            </p>
+            <div>{fa.bestenliste ? liste(fa.bestenliste) : null}</div>
+          </section>
+        ))}
 
-          {lage.daten.zustimmung ? (
-            <section aria-labelledby="zustimmung" className="einstellung">
-              <h2 id="zustimmung" className="text-30 leading-ueberschrift">
-                {texte.zustimmung.titel}
-              </h2>
-              <div className="flex flex-col items-start gap-4">
-                <p className="max-w-text text-18 text-pretty">{texte.zustimmung.text}</p>
-                <p className="text-18 font-bold">{lage.daten.zustimmung.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht}</p>
-                {lage.daten.zustimmung.erteilt || lage.daten.einwilligung === 'erteilt' ? (
-                  <button
-                    type="button"
-                    disabled={sendet}
-                    onClick={() => void zustimmung(lage.daten.zustimmung?.erteilt ? 'ausblenden' : 'zustimmen')}
-                    className={lage.daten.zustimmung.erteilt ? neben : haupt}
-                  >
-                    {lage.daten.zustimmung.erteilt ? texte.zustimmung.ausblenden : texte.zustimmung.zustimmen}
-                  </button>
-                ) : (
-                  <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zustimmung.ohneEinwilligung}</p>
-                )}
-              </div>
-            </section>
-          ) : null}
+        {lage.daten.zustimmung ? (
+          <section aria-labelledby="zustimmung" className="einstellung">
+            <h2 id="zustimmung" className="text-30 leading-ueberschrift">
+              {texte.zustimmung.titel}
+            </h2>
+            <div className="flex flex-col items-start gap-4">
+              <p className="max-w-text text-18 text-pretty">{texte.zustimmung.text}</p>
+              <p className="text-18 font-bold">{lage.daten.zustimmung.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht}</p>
+              {lage.daten.zustimmung.erteilt || lage.daten.einwilligung === 'erteilt' ? (
+                <button
+                  type="button"
+                  disabled={sendet}
+                  onClick={() => void zustimmung(lage.daten.zustimmung?.erteilt ? 'ausblenden' : 'zustimmen')}
+                  className={lage.daten.zustimmung.erteilt ? neben : haupt}
+                >
+                  {lage.daten.zustimmung.erteilt ? texte.zustimmung.ausblenden : texte.zustimmung.zustimmen}
+                </button>
+              ) : (
+                <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zustimmung.ohneEinwilligung}</p>
+              )}
+            </div>
+          </section>
+        ) : null}
 
-          {abgaben ? <EigeneAbgaben ui={ui} texte={abgaben} ziffern={ziffern} melde={setMeldung} /> : null}
-        </>
-      )}
-      <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
-        {meldung}
-      </p>
-    </div>
+        {abgaben ? <EigeneAbgaben ui={ui} texte={abgaben} ziffern={ziffern} melde={setMeldung} /> : null}
+        <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
+          {meldung}
+        </p>
+      </div>
+    </>
   );
 }

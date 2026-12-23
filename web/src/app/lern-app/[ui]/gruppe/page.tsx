@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Gruppenbild } from '@/components/lernapp/Gruppenbild';
 import { GruppeInsel } from '@/components/lernapp/inseln/GruppeInsel';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { funktionAn } from '@/lib/funktionen';
+import { lernAdresse } from '@/lib/lernapp/adressen';
 import { lernMetadaten, oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
 
@@ -27,8 +29,14 @@ export default async function Gruppe() {
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich={null} pfad="gruppe">
-      <Seitenkopf titel={t('gruppe.titel')} einleitung={t('gruppe.einleitung')} />
-      <GruppeInsel ui={ui} texte={rohTexte(ui, 'gruppe')} abgaben={rohTexte(ui, 'schreibabgabe')} />
+      <Seitenkopf titel={t('gruppe.titel')} einleitung={t('gruppe.einleitung')} kante="var(--lern-kante, var(--color-papier))" />
+      <GruppeInsel
+        ui={ui}
+        texte={rohTexte(ui, 'gruppe')}
+        abgaben={rohTexte(ui, 'schreibabgabe')}
+        bild={<Gruppenbild aufgaben={t('gruppe.zuweisungen.titel')} ziel={t('gruppe.ziel.titel')} />}
+        lernen={{ adresse: lernAdresse(ui), text: t('heute.weiter') }}
+      />
     </Rahmen>
   );
 }

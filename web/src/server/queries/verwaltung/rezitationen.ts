@@ -24,6 +24,8 @@ export type SurenStand = {
   /** Wortzeiten gesamt und davon geprüft */
   wortzeiten: number;
   geprueft: number;
+  /** Länge der Aufnahme (Summe der Dateien; 0 ohne Angabe) */
+  dauerMs: number;
   stufe: SurenStufe;
 };
 
@@ -39,7 +41,7 @@ export type RezitationKopf = {
   vereinbarung: { id: string; dateiname: string | null; schluessel: string; imPapierkorb: boolean } | null;
 };
 
-export type RezitationZeile = RezitationKopf & { mitAudio: number; mitVerszeiten: number; mitWortzeiten: number };
+export type RezitationZeile = RezitationKopf & { mitAudio: number; mitVerszeiten: number; mitWortzeiten: number; suren: SurenStand[] };
 
 const r = schema.quranRezitation;
 
@@ -91,7 +93,7 @@ async function surenStand(ids: string[]): Promise<Map<string, SurenStand[]>> {
       .from(schema.quranSure)
       .orderBy(asc(schema.quranSure.nr)),
     woerterJeSure(),
-    db.select({ id: a.rezitationId, sure: a.sure, vers: a.vers }).from(a).where(inArray(a.rezitationId, ids)),
+    db.select({ id: a.rezitationId, sure: a.sure, vers: a.vers, dauerMs: a.dauerMs }).from(a).where(inArray(a.rezitationId, ids)),
     db.select({ id: v.rezitationId, sure: v.sure, vers: v.vers }).from(v).where(inArray(v.rezitationId, ids)),
     db
       .select({
@@ -106,6 +108,7 @@ async function surenStand(ids: string[]): Promise<Map<string, SurenStand[]>> {
   ]);
   const schluessel = (id: string, sure: number) => `${id}:${sure}`;
   const modus = new Map<string, 'sure' | 'vers'>();
+  const dauer = new Map<string, number>();
   const zeitVerse = new Map<string, Set<number>>();
   const merke = (k: string, vers: number) => {
     const s = zeitVerse.get(k) ?? new Set<number>();
@@ -115,6 +118,7 @@ async function surenStand(ids: string[]): Promise<Map<string, SurenStand[]>> {
   for (const z of audio) {
     const k = schluessel(z.id, z.sure);
     modus.set(k, z.vers === 0 ? 'sure' : 'vers');
+    dauer.set(k, (dauer.get(k) ?? 0) + (z.dauerMs ?? 0));
     if (z.vers > 0) merke(k, z.vers);
   }
   for (const z of verszeiten) merke(schluessel(z.id, z.sure), z.vers);
@@ -140,6 +144,7 @@ async function surenStand(ids: string[]): Promise<Map<string, SurenStand[]>> {
           woerter: anzahlWoerter,
           wortzeiten: zeiten?.n ?? 0,
           geprueft,
+          dauerMs: dauer.get(k) ?? 0,
           stufe,
         };
       }),
@@ -158,6 +163,7 @@ export async function ladeRezitationsListe(): Promise<RezitationZeile[]> {
       mitAudio: suren.filter((s) => s.stufe !== 'leer').length,
       mitVerszeiten: suren.filter((s) => s.stufe === 'verse' || s.stufe === 'fertig').length,
       mitWortzeiten: suren.filter((s) => s.stufe === 'fertig').length,
+      suren,
     };
   });
 }

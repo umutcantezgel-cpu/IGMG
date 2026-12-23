@@ -83,3 +83,6 @@ Nachbauten einzelner Seiten.
   Ausschnitten, Brunnenwand, Messinglampen, Perlmutt-Kasten, vier Werkstücke der Organisationen, Einband mit Klappe, Münzschlitze, Schultasche,
   ein Verzeichnis für Vorschläge und Trefferseite, Lern-App und Verwaltung nach der dritten Jury (ADR 0055 „Flüssig“ Nr. 20–31, „Dinge mit eigenem
   Handwerk“). Danach von drei Lesern gegengelesen, fünf Funde behoben.
+- 23.12.2026: Vierte Lieferung live (`81ab35d6`, Welle 17). Film in Grün neu gerendert. Welle 18 gebaut: Vorschau für Ankündigungen, Newsletter und
+  freie Seiten, Kapitel in langen Formularen, Medienwand, Weg der Rezitationen, Leerstände der Lern-App (ADR 0055, „Schreiben, Medien, Leerstände“).
+  Danach: voller E2E-Lauf, Gegenlesen, Rundgang neu aufnehmen.

@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, Plus, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegung/Reihenzug';
 import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
@@ -17,10 +17,13 @@ import type { EditorOptionen } from './typen';
 
 /**
  * Bausteinliste des Seiten-Editors (ADR 0032): Hinzufügen über eine Auswahl großer Kacheln, Aufklappen über den Kopf,
- * Verschieben mit den Knöpfen ↑ ↓ (Tastatur) oder am Griff, Bausteine und Bauplan wandern dabei mit (`useWandern`), Entfernen mit „Rückgängig“. Nach jeder Aktion bleibt der
- * Fokus an einer sinnvollen Stelle und eine Live-Region sagt, was passiert ist (K-11). Jeder Baustein trägt sein Schema
- * (`Bausteinbild`, ADR 0055); auf großen Bildschirmen steht daneben der Bauplan: die ganze Seite im Kleinen.
+ * Verschieben mit den Knöpfen ↑ ↓ (Tastatur) oder am Griff, die Bausteine wandern dabei (`useWandern`), Entfernen mit
+ * „Rückgängig“. Nach jeder Aktion bleibt der Fokus an einer sinnvollen Stelle und eine Live-Region sagt, was passiert ist
+ * (K-11). Jeder Baustein trägt sein Schema (`Bausteinbild`, ADR 0055).
  */
+
+/** Über `ref` erreichbar: klappt einen Baustein auf und setzt den Fokus auf seinen Kopf */
+export type BausteinListeHandle = { zeige: (id: string) => void };
 
 /** Reiner Text eines Tiptap-Dokuments (für die einzeilige Vorschau), höchstens `max` Zeichen. */
 function textAus(knoten: unknown, max = 160): string {
@@ -105,6 +108,7 @@ const KNOPF = 'size-12 min-h-12 lg:size-11 lg:min-h-11';
 type Fokus = { id: string; ziel: 'oben' | 'unten' | 'kopf' } | { id: 'rueckgaengig'; ziel: 'knopf' } | null;
 
 export function BausteinListe({
+  ref,
   bloecke,
   setzeBloecke,
   optionen,
@@ -113,8 +117,8 @@ export function BausteinListe({
   fehlerText,
   hatFehler,
   startZu = false,
-  seitentitel,
 }: {
+  ref?: Ref<BausteinListeHandle>;
   bloecke: Block[];
   setzeBloecke: (f: (alt: Block[]) => Block[]) => void;
   optionen: EditorOptionen;
@@ -127,8 +131,6 @@ export function BausteinListe({
   hatFehler: (id: string, nurUebersetzung?: boolean) => boolean;
   /** Bestehende Seiten öffnen mit zugeklappten Bausteinen (SB-1); neu hinzugefügte stehen offen. */
   startZu?: boolean;
-  /** Titel der Seite, oben auf dem Bauplan */
-  seitentitel: string;
 }) {
   const t = useTranslations('verwaltung.seiten.baustein');
   const basis = useId();
@@ -160,9 +162,7 @@ export function BausteinListe({
   }, [bloecke, entfernt]);
 
   const listeRef = useRef<HTMLOListElement>(null);
-  const planRef = useRef<HTMLOListElement>(null);
   const merkeListe = useWandern(listeRef);
-  const merkePlan = useWandern(planRef);
   /** Zuletzt abgelegter Baustein: Sein Griff rastet ein; `nr` spielt das bei jedem Ablegen neu */
   const [abgelegt, setAbgelegt] = useState<{ id: string; nr: number }>();
 
@@ -172,7 +172,6 @@ export function BausteinListe({
     if (i < 0 || ziel < 0 || ziel >= anzahl) return;
     const b = bloecke[i];
     merkeListe(b.id, { ab: geist });
-    merkePlan(b.id);
     setzeBloecke((alt) => {
       const neu = alt.filter((x) => x.id !== b.id);
       neu.splice(ziel, 0, alt[i]);
@@ -199,7 +198,6 @@ export function BausteinListe({
   function entfernen(i: number) {
     const b = bloecke[i];
     merkeListe();
-    merkePlan();
     setzeBloecke((alt) => alt.filter((x) => x.id !== b.id));
     setEntfernt({ block: b, index: i });
     setAnsage(t('entferntAnsage', { typ: t(`typ.${b.typ}.name`) }));
@@ -210,7 +208,6 @@ export function BausteinListe({
     if (!entfernt) return;
     const { block, index } = entfernt;
     merkeListe();
-    merkePlan();
     setzeBloecke((alt) => [...alt.slice(0, index), block, ...alt.slice(index)]);
     setEntfernt(null);
     setAnsage(t('zurueckAnsage', { typ: t(`typ.${block.typ}.name`) }));
@@ -241,14 +238,21 @@ export function BausteinListe({
     });
   }
 
-  /** Vom Plan zum Baustein: aufklappen und den Kopf in den Blick holen */
-  function zeigen(id: string) {
-    setZu((alt) => new Set([...alt].filter((x) => x !== id)));
-    requestAnimationFrame(() => fokussiereSichtbar(document.getElementById(eid(id, 'kopf'))));
-  }
+  // Von der Vorschau zum Baustein: aufklappen und den Kopf in den Blick holen
+  useImperativeHandle(ref, () => ({
+    zeige: (id) => {
+      setZu((alt) => new Set([...alt].filter((x) => x !== id)));
+      requestAnimationFrame(() => {
+        const kopf = document.getElementById(`${basis}-${id}-kopf`);
+        fokussiereSichtbar(kopf);
+        // Aufgeklappt gehört der Baustein nach oben, damit man seine Felder sieht
+        kopf?.closest('li')?.scrollIntoView({ block: 'start' });
+      });
+    },
+  }));
 
   return (
-    <div className={cn('grid gap-x-10', anzahl > 0 && 'menu:grid-cols-[minmax(0,1fr)_13rem]')}>
+    <>
       <div className="flex min-w-0 flex-col gap-4">
         <p role="status" aria-live="polite" className="sr-only">
           {ansage}
@@ -283,7 +287,7 @@ export function BausteinListe({
                   key={b.id}
                   {...reihe(b.id)}
                   className={cn(
-                    'zugreihe border-t-2 max-md:-mx-4',
+                    'zugreihe scroll-mt-6 border-t-2 max-md:-mx-4',
                     fehler ? 'border-fehler' : 'border-tinte',
                     offen ? 'bg-weiss shadow-s2' : 'bg-papier',
                   )}
@@ -487,42 +491,13 @@ export function BausteinListe({
           </div>
         </div>
       </div>
-      {anzahl > 0 ? (
-        <nav aria-label={t('plan')} className="max-menu:hidden">
-          <div className="sticky top-6 flex max-h-[calc(100svh-9rem)] flex-col overflow-y-auto bg-weiss p-3 shadow-s2">
-            <p className="mb-2 border-t-6 border-gruen-950 pt-2 font-display text-18 leading-tight font-bold text-balance">
-              {seitentitel || t('plan')}
-            </p>
-            <ol ref={planRef} className="flex flex-col gap-1.5">
-              {bloecke.map((b, i) => (
-                <li key={b.id} data-wandert={b.id}>
-                  <a
-                    href={`#${eid(b.id, 'kopf')}`}
-                    aria-label={t('planZu', { name: name(b, i) })}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      zeigen(b.id);
-                    }}
-                    className={cn(
-                      'block outline-offset-2 outline-gruen-700 hover:outline-3',
-                      hatFehler(b.id) && 'outline-3 outline-fehler',
-                    )}
-                  >
-                    <Bausteinbild typ={b.typ} className={cn('w-full', b.typ === 'trenner' ? 'h-6' : 'aspect-2/1')} />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </nav>
-      ) : null}
       {gezogener ? (
         <Zuggeist geistRef={geistRef}>
           <Bausteinbild typ={gezogener.typ} className="h-12 w-24 shrink-0" />
           {t(`typ.${gezogener.typ}.name`)}
         </Zuggeist>
       ) : null}
-    </div>
+    </>
   );
 }
 

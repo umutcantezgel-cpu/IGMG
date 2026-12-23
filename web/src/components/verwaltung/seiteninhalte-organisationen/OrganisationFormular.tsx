@@ -1,9 +1,11 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, TextFeld } from '@/components/verwaltung/seiteninhalte/Felder';
+import type { Mehrsprachig } from '@/components/verwaltung/seiteninhalte/hilfen';
+import { Liste } from '@/components/verwaltung/seiteninhalte/Liste';
+import { FormularRahmen, type Aktion } from '@/components/verwaltung/seiteninhalte/Rahmen';
 import {
   AKTIVITAET_SYMBOLE,
   DACHVERBAND_ZIELE,
@@ -11,9 +13,8 @@ import {
   type DachverbandZiel,
   type OrganisationInhalt,
 } from '@/lib/validierung/seiteninhalte/organisation';
-import { Abschnitt, AuswahlFeld, Hinweise, MehrsprachigFeld, Reihe, Rueckmeldung, TextFeld, type Aktion } from './bausteine';
-import { ausMehr, hatPlatzhalter, leerMehr, zuMehr, type MehrText } from './formwerte';
-import { useListe } from './liste';
+import { Hinweise, useFormulartexte } from './bausteine';
+import { ausMehr, leerMehr, zuMehr, type MehrText } from './formwerte';
 
 export type OrgZustand = {
   beschreibung: MehrText;
@@ -53,216 +54,176 @@ export function organisationInhalt(z: OrgZustand, aktivitaeten: AktivitaetZustan
 type Props = {
   aktion: Aktion;
   startwerte: OrganisationInhalt;
-  name: string;
   beispiel: boolean;
   unlesbar: boolean;
 };
 
 /**
- * Inhalt einer Organisationsseite (Bereich `organisation-…`, Muster 4/6). Das Ziel steht in der Action (an die
- * Seite gebunden), die Oberfläche zeigt nur die Angaben dieser Organisation. Die Seite beim Dachverband ist eine
- * Auswahl aus dem IGMG-Netzwerk (E-044) – keine freie Adresse; Linktexte und Adressen pflegt das Netzwerk.
+ * Inhalt einer Organisationsseite (Bereich `organisation-…`, Muster 4/6) im gemeinsamen Rahmen der Seiteninhalte. Das Ziel steht
+ * in der Action (an die Seite gebunden), die Oberfläche zeigt nur die Angaben dieser Organisation. Die Seite beim Dachverband ist
+ * eine Auswahl aus dem IGMG-Netzwerk (E-044) – keine freie Adresse; Linktexte und Adressen pflegt das Netzwerk.
  */
-export function OrganisationFormular({ aktion, startwerte, name, beispiel, unlesbar }: Props) {
+export function OrganisationFormular({ aktion, startwerte, beispiel, unlesbar }: Props) {
   const t = useTranslations('verwaltung.seiteninhalteOrganisationen');
-  const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const [org, setOrg] = useState<OrgZustand>(() => ausOrganisation(startwerte));
-  const aktivitaeten = useListe<AktivitaetZustand>(
+  const [aktivitaeten, setAktivitaeten] = useState<AktivitaetZustand[]>(() =>
     startwerte.aktivitaeten.map((a) => ({ symbol: a.symbol, titel: ausMehr(a.titel), text: ausMehr(a.text) })),
-    () => ({ symbol: 'star', titel: leerMehr(), text: leerMehr() }),
-    8,
   );
-  const zeilen = useListe<MehrText>(
-    startwerte.oeffnungszeiten.map((z) => ausMehr(z)),
-    leerMehr,
-    10,
-  );
+  const [zeilen, setZeilen] = useState<MehrText[]>(() => startwerte.oeffnungszeiten.map((z) => ausMehr(z)));
 
-  const setze = <K extends keyof OrgZustand>(schluessel: K, wert: OrgZustand[K]) => setOrg((z) => ({ ...z, [schluessel]: wert }));
+  const setzeMehr = (feld: 'beschreibung' | 'mission' | 'vision') => (wert: Mehrsprachig) =>
+    setOrg((z) => ({ ...z, [feld]: ausMehr(wert) }));
   const setzeKontakt = (feld: keyof OrgZustand['kontakt']) => (wert: string) =>
     setOrg((z) => ({ ...z, kontakt: { ...z.kontakt, [feld]: wert } }));
 
-  const inhalt = organisationInhalt(
-    org,
-    aktivitaeten.eintraege.map((e) => e.wert),
-    zeilen.eintraege.map((e) => e.wert),
-  );
-  const json = JSON.stringify(inhalt);
-  const platzhalter = hatPlatzhalter(inhalt);
-  const fehler = zustand.feldFehler;
-
+  const inhalt = organisationInhalt(org, aktivitaeten, zeilen);
   return (
-    <div className="flex flex-col gap-6">
-      <Hinweise beispiel={beispiel} unlesbar={unlesbar} platzhalter={platzhalter} />
-      <form action={absenden} noValidate className="flex flex-col gap-6">
-        <input type="hidden" name="inhalt" value={json} />
-        <Rueckmeldung zustand={zustand} />
-        <fieldset className="flex min-w-0 flex-col gap-6">
-          <legend className="sr-only">{name}</legend>
-          <Abschnitt
-            titel={t('organisation.abschnitt.ueber')}
-            kinder={
+    <FormularRahmen
+      wert={inhalt}
+      aktion={aktion}
+      nurLesen={false}
+      texte={useFormulartexte()}
+      vorsatz="feld"
+      hinweis={<Hinweise beispiel={beispiel} unlesbar={unlesbar} />}
+    >
+      <Abschnitt id="beschreibung" wert={inhalt.beschreibung} mitSprachen titel={t('organisation.abschnitt.ueber')}>
+        <MehrsprachigFeld
+          pfad="beschreibung"
+          label={t('feld.beschreibung')}
+          wert={org.beschreibung}
+          onChange={setzeMehr('beschreibung')}
+          zeilen={6}
+          max={1200}
+        />
+      </Abschnitt>
+
+      <Abschnitt
+        id="mission"
+        pfade={['mission', 'vision']}
+        wert={[inhalt.mission, inhalt.vision]}
+        mitSprachen
+        titel={t('organisation.abschnitt.mission')}
+      >
+        <MehrsprachigFeld
+          pfad="mission"
+          label={t('feld.mission')}
+          wert={org.mission}
+          onChange={setzeMehr('mission')}
+          zeilen={4}
+          max={600}
+        />
+        <MehrsprachigFeld pfad="vision" label={t('feld.vision')} wert={org.vision} onChange={setzeMehr('vision')} zeilen={4} max={600} />
+      </Abschnitt>
+
+      <Abschnitt id="dachverband" wert={inhalt.dachverband} titel={t('organisation.abschnitt.dachverband')}>
+        <AuswahlFeld
+          pfad="dachverband"
+          label={t('feld.dachverband')}
+          hinweis={t('organisation.hinweis.dachverband')}
+          wert={org.dachverband}
+          onChange={(dachverband) => setOrg((z) => ({ ...z, dachverband }))}
+          optionen={[
+            { wert: '', text: t('dachverband.keiner') },
+            ...DACHVERBAND_ZIELE.map((z) => ({ wert: z, text: t(`dachverband.${z}`) })),
+          ]}
+        />
+      </Abschnitt>
+
+      <Abschnitt id="aktivitaeten" wert={inhalt.aktivitaeten} titel={t('organisation.abschnitt.aktivitaeten')}>
+        <p className="text-16 text-tinte-2">{t('organisation.hinweis.aktivitaeten')}</p>
+        <Liste
+          pfad="aktivitaeten"
+          titel={t('feld.aktivitaeten')}
+          titelVerborgen
+          eintraege={aktivitaeten}
+          maximal={8}
+          onChange={setAktivitaeten}
+          neu={(): AktivitaetZustand => ({ symbol: 'star', titel: leerMehr(), text: leerMehr() })}
+          einzahl={t('gruppe.aktivitaeten')}
+          hinzufuegen={t('organisation.hinzufuegen.aktivitaet')}
+          zusatzVon={(a) => t(`symbol.${a.symbol}`)}
+          renderEintrag={(a, i, aendern) => (
+            <>
               <MehrsprachigFeld
-                pfad="beschreibung"
-                label={t('feld.beschreibung')}
-                wert={org.beschreibung}
-                onChange={(v) => setze('beschreibung', v)}
-                feldFehler={fehler}
-                zeilen={6}
-                max={1200}
-              />
-            }
-          />
-
-          <Abschnitt
-            titel={t('organisation.abschnitt.mission')}
-            kinder={
-              <>
-                <MehrsprachigFeld
-                  pfad="mission"
-                  label={t('feld.mission')}
-                  wert={org.mission}
-                  onChange={(v) => setze('mission', v)}
-                  feldFehler={fehler}
-                  zeilen={4}
-                  max={600}
-                />
-                <MehrsprachigFeld
-                  pfad="vision"
-                  label={t('feld.vision')}
-                  wert={org.vision}
-                  onChange={(v) => setze('vision', v)}
-                  feldFehler={fehler}
-                  zeilen={4}
-                  max={600}
-                />
-              </>
-            }
-          />
-
-          <Abschnitt
-            titel={t('organisation.abschnitt.dachverband')}
-            kinder={
-              <AuswahlFeld
-                pfad="dachverband"
-                label={t('feld.dachverband')}
-                hinweis={t('organisation.hinweis.dachverband')}
-                wert={org.dachverband}
-                onChange={(ziel) => setze('dachverband', ziel as DachverbandZiel | '')}
-                optionen={[
-                  { wert: '', label: t('dachverband.keiner') },
-                  ...DACHVERBAND_ZIELE.map((z) => ({ wert: z, label: t(`dachverband.${z}`) })),
-                ]}
-                feldFehler={fehler}
-                breit
-              />
-            }
-          />
-
-          <Reihe
-            titel={t('organisation.abschnitt.aktivitaeten')}
-            gruppe={t('gruppe.aktivitaeten')}
-            liste={aktivitaeten}
-            listenPfad="aktivitaeten"
-            hinzufuegen={t('organisation.hinzufuegen.aktivitaet')}
-            hinweis={t('organisation.hinweis.aktivitaeten')}
-            renderEintrag={(e, pfad) => (
-              <div className="grid gap-4 md:grid-cols-2">
-                <AuswahlFeld
-                  pfad={`${pfad}.symbol`}
-                  label={t('feld.symbol')}
-                  wert={e.wert.symbol}
-                  onChange={(symbol) => aktivitaeten.aendere(e.k, (w) => ({ ...w, symbol: symbol as AktivitaetSymbol }))}
-                  optionen={AKTIVITAET_SYMBOLE.map((s) => ({ wert: s, label: t(`symbol.${s}`) }))}
-                  feldFehler={fehler}
-                />
-                <MehrsprachigFeld
-                  pfad={`${pfad}.titel`}
-                  label={t('feld.titel')}
-                  wert={e.wert.titel}
-                  onChange={(titel) => aktivitaeten.aendere(e.k, (w) => ({ ...w, titel }))}
-                  feldFehler={fehler}
-                  max={120}
-                />
-                <MehrsprachigFeld
-                  pfad={`${pfad}.text`}
-                  label={t('feld.text')}
-                  wert={e.wert.text}
-                  onChange={(text) => aktivitaeten.aendere(e.k, (w) => ({ ...w, text }))}
-                  feldFehler={fehler}
-                  zeilen={3}
-                  max={400}
-                />
-              </div>
-            )}
-          />
-
-          <Reihe
-            titel={t('organisation.abschnitt.oeffnungszeiten')}
-            gruppe={t('gruppe.oeffnungszeiten')}
-            liste={zeilen}
-            listenPfad="oeffnungszeiten"
-            hinzufuegen={t('organisation.hinzufuegen.oeffnungszeit')}
-            hinweis={t('organisation.hinweis.oeffnungszeiten')}
-            renderEintrag={(e, pfad) => (
-              <MehrsprachigFeld
-                pfad={pfad}
-                label={t('feld.text')}
-                wert={e.wert}
-                onChange={(w) => zeilen.aendere(e.k, () => w)}
-                feldFehler={fehler}
+                pfad={`aktivitaeten.${i}.titel`}
+                label={t('feld.titel')}
+                wert={a.titel}
+                onChange={(titel) => aendern({ ...a, titel: ausMehr(titel) })}
                 max={120}
               />
-            )}
-          />
+              <MehrsprachigFeld
+                pfad={`aktivitaeten.${i}.text`}
+                label={t('feld.text')}
+                wert={a.text}
+                onChange={(text) => aendern({ ...a, text: ausMehr(text) })}
+                zeilen={3}
+                max={400}
+              />
+              <AuswahlFeld
+                pfad={`aktivitaeten.${i}.symbol`}
+                label={t('feld.symbol')}
+                wert={a.symbol}
+                onChange={(symbol) => aendern({ ...a, symbol })}
+                optionen={AKTIVITAET_SYMBOLE.map((s) => ({ wert: s, text: t(`symbol.${s}`) }))}
+              />
+            </>
+          )}
+        />
+      </Abschnitt>
 
-          <Abschnitt
-            titel={t('organisation.abschnitt.kontakt')}
-            kinder={
-              <>
-                <div className="md:col-span-2">
-                  <p className="text-16 text-tinte-2">{t('organisation.hinweis.kontakt')}</p>
-                </div>
-                <TextFeld
-                  pfad="kontakt.adresse"
-                  label={t('feld.adresse')}
-                  wert={org.kontakt.adresse}
-                  onChange={setzeKontakt('adresse')}
-                  feldFehler={fehler}
-                  zeilen={2}
-                  max={300}
-                  breit
-                />
-                <TextFeld
-                  pfad="kontakt.telefon"
-                  label={t('feld.telefon')}
-                  wert={org.kontakt.telefon}
-                  onChange={setzeKontakt('telefon')}
-                  feldFehler={fehler}
-                  typ="tel"
-                  max={60}
-                />
-                <TextFeld
-                  pfad="kontakt.email"
-                  label={t('feld.email')}
-                  wert={org.kontakt.email}
-                  onChange={setzeKontakt('email')}
-                  feldFehler={fehler}
-                  typ="email"
-                  max={200}
-                />
-              </>
-            }
-          />
-        </fieldset>
+      <Abschnitt id="oeffnungszeiten" wert={inhalt.oeffnungszeiten} titel={t('organisation.abschnitt.oeffnungszeiten')}>
+        <p className="text-16 text-tinte-2">{t('organisation.hinweis.oeffnungszeiten')}</p>
+        <Liste
+          pfad="oeffnungszeiten"
+          titel={t('feld.oeffnungszeiten')}
+          titelVerborgen
+          eintraege={zeilen}
+          maximal={10}
+          onChange={setZeilen}
+          neu={leerMehr}
+          einzahl={t('gruppe.oeffnungszeiten')}
+          hinzufuegen={t('organisation.hinzufuegen.oeffnungszeit')}
+          renderEintrag={(zeile, i, aendern) => (
+            <MehrsprachigFeld
+              pfad={`oeffnungszeiten.${i}`}
+              label={t('feld.text')}
+              wert={zeile}
+              onChange={(neu) => aendern(ausMehr(neu))}
+              max={120}
+            />
+          )}
+        />
+      </Abschnitt>
 
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={laeuft}>
-            <Save aria-hidden />
-            {laeuft ? t('speichert') : t('speichern')}
-          </Button>
+      <Abschnitt id="kontakt" wert={inhalt.kontakt} titel={t('organisation.abschnitt.kontakt')}>
+        <p className="text-16 text-tinte-2">{t('organisation.hinweis.kontakt')}</p>
+        <TextFeld
+          pfad="kontakt.adresse"
+          label={t('feld.adresse')}
+          wert={org.kontakt.adresse}
+          onChange={setzeKontakt('adresse')}
+          zeilen={2}
+          max={300}
+        />
+        <div className="grid gap-5 md:grid-cols-2">
+          <TextFeld
+            pfad="kontakt.telefon"
+            label={t('feld.telefon')}
+            wert={org.kontakt.telefon}
+            onChange={setzeKontakt('telefon')}
+            typ="tel"
+            max={60}
+          />
+          <TextFeld
+            pfad="kontakt.email"
+            label={t('feld.email')}
+            wert={org.kontakt.email}
+            onChange={setzeKontakt('email')}
+            typ="email"
+            max={200}
+          />
         </div>
-      </form>
-    </div>
+      </Abschnitt>
+    </FormularRahmen>
   );
 }

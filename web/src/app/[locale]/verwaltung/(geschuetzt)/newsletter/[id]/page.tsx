@@ -5,6 +5,8 @@ import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { BLICKSPRACHEN } from '@/components/verwaltung/formularstand/blicksprachen';
+import type { BriefFuss } from '@/components/verwaltung/formularstand/BriefVorschau';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { AusgabeBlatt } from '@/components/verwaltung/newsletter/AusgabeBlatt';
 import { AusgabeFormular, VersandFormular } from '@/components/verwaltung/newsletter/AusgabeFormular';
@@ -37,6 +39,15 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
     (typeof THEMEN)[number],
     ReactNode
   >;
+  // Fußzeile der Mail in allen drei Sprachen: Die Vorschau zeigt sie, wie sie ankommt
+  const fuss = Object.fromEntries(
+    await Promise.all(
+      BLICKSPRACHEN.map(async (locale) => {
+        const tm = await getTranslations({ locale, namespace: 'newsletter.mail.ausgabe' });
+        return [locale, { fuss: tm('fuss'), abmelden: tm('abmelden') }];
+      }),
+    ),
+  ) as BriefFuss;
   const zurueck = (
     <NextLink
       href="/verwaltung/newsletter"
@@ -57,6 +68,7 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
           texte={{ De: null, Tr: null, En: null }}
           modus="neu"
           marken={marken}
+          fuss={fuss}
         />
       </>
     );
@@ -75,20 +87,20 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
         <Meldung art="info">{t('versand.versendet', { datum: datumOhneWochentag(x.versendetAm, 'de'), anzahl: x.empfaenger })}</Meldung>
       ) : null}
       {bearbeitbar ? (
-        <>
-          <AusgabeFormular
-            aktion={speichereAusgabe}
-            startwerte={{
-              id: x.id,
-              betreffDe: x.betreff.de,
-              betreffTr: x.betreff.tr ?? '',
-              betreffEn: x.betreff.en ?? '',
-              themen: x.themen,
-            }}
-            texte={texte}
-            modus="bearbeiten"
-            marken={marken}
-          />
+        <AusgabeFormular
+          aktion={speichereAusgabe}
+          startwerte={{
+            id: x.id,
+            betreffDe: x.betreff.de,
+            betreffTr: x.betreff.tr ?? '',
+            betreffEn: x.betreff.en ?? '',
+            themen: x.themen,
+          }}
+          texte={texte}
+          modus="bearbeiten"
+          marken={marken}
+          fuss={fuss}
+        >
           <section
             aria-labelledby="newsletter-versand"
             className="relative isolate grid items-center gap-x-10 gap-y-6 overflow-clip bg-gruen-950 p-5 pt-24 text-weiss max-md:-mx-4 md:grid-cols-[auto_minmax(0,1fr)] md:p-10 md:pt-36"
@@ -114,7 +126,7 @@ export default async function AusgabeSeite({ params, searchParams }: PageProps<'
               {t('loeschen')}
             </Button>
           </form>
-        </>
+        </AusgabeFormular>
       ) : (
         <AusgabeBlatt
           themen={x.themen}

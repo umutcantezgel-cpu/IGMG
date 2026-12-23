@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { WortschatzInsel } from '@/components/lernapp/inseln/WortschatzInsel';
 import { Buchstabenschrank } from '@/components/lernapp/Buchstabenschrank';
+import { LERNSTAND_SOFORT } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { lernAdresse } from '@/lib/lernapp/adressen';
@@ -26,6 +27,7 @@ export default async function Wortschatz() {
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich="wortschatz" pfad="wortschatz">
+      <script dangerouslySetInnerHTML={{ __html: LERNSTAND_SOFORT }} />
       <Seitenkopf titel={t('wortschatz.titel')} einleitung={t('wortschatz.einleitung')} />
       <section id="wortschatz-stand" aria-label={t('wortschatz.titel')}>
         <WortschatzInsel
@@ -34,9 +36,15 @@ export default async function Wortschatz() {
           kurse={Object.fromEntries(
             RICHTUNGEN.map((r) => [
               r,
-              { titel: kursTitel(ui, r), text: kursUntertitel(ui, r), wiederholen: lernAdresse(ui, r, 'wiederholen') },
+              {
+                titel: kursTitel(ui, r),
+                text: kursUntertitel(ui, r),
+                wiederholen: lernAdresse(ui, r, 'wiederholen'),
+                lernpfad: lernAdresse(ui, r),
+              },
             ]),
           )}
+          lernen={t('heute.weiter')}
           leer={<Buchstabenschrank ui={ui} richtungen={richtungenAus(ui)} />}
         />
       </section>

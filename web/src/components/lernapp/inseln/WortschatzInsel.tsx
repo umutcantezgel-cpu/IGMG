@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, RotateCcw, Search } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, RotateCcw, Search } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
@@ -20,6 +20,10 @@ const STERN = {
   3: { linie: false, klasse: 'text-gold' },
 } as const;
 
+/** Der eine nächste Schritt neben den Zahlen */
+const WEG =
+  'inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-tinte px-6 text-18 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss';
+
 /** Suche ohne Groß-/Kleinschreibung, Akzente und Vokalzeichen (`İ`, `ş`, Ḥarakāt); `ı` zählt als `i`. */
 const suchform = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ı', 'i');
 
@@ -33,11 +37,14 @@ export function WortschatzInsel({
   ui,
   texte: t,
   kurse,
+  lernen,
   leer,
 }: {
   ui: Oberflaeche;
   texte: Texte;
-  kurse: Partial<Record<RichtungId, { titel: string; text: string; wiederholen: string }>>;
+  kurse: Partial<Record<RichtungId, { titel: string; text: string; wiederholen: string; lernpfad: string }>>;
+  /** „Weiter lernen“: der Weg, wenn gerade nichts zu wiederholen ist */
+  lernen: string;
   leer: ReactNode;
 }) {
   const [stand, setStand] = useState<WortschatzKurs[] | null>(null);
@@ -71,7 +78,13 @@ export function WortschatzInsel({
   if (!stand || !kurs)
     return (
       <div className="flex flex-col gap-10">
-        <p className="max-w-[26em] font-display text-24 leading-snug font-bold text-pretty md:text-36">{t.leer}</p>
+        {/* wer schon gelernt hat, sieht den Satz für Neue nicht, solange das Gerät noch liest (`data-noch-offen`) */}
+        <p
+          data-noch-offen={stand ? undefined : ''}
+          className="max-w-[26em] font-display text-24 leading-snug font-bold text-pretty md:text-36"
+        >
+          {t.leer}
+        </p>
         {stand ? leer : null}
       </div>
     );
@@ -128,14 +141,16 @@ export function WortschatzInsel({
           </p>
           {/* nur, wenn „Wiederholen“ auch Aufgaben hat (fällige oder noch unsichere Einträge) */}
           {kurs.bereit ? (
-            <a
-              href={kurse[kurs.kurs]?.wiederholen}
-              className="hover:bg-gruen-900 inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-tinte px-6 text-18 font-bold text-weiss no-underline hover:text-weiss"
-            >
+            <a href={kurse[kurs.kurs]?.wiederholen} className={WEG}>
               <RotateCcw aria-hidden className="size-5" />
               {t.wiederholen}
             </a>
-          ) : null}
+          ) : (
+            <a href={kurse[kurs.kurs]?.lernpfad} className={WEG}>
+              {lernen}
+              <ArrowRight aria-hidden className="size-5 rtl:rotate-180" />
+            </a>
+          )}
         </div>
       </div>
 

@@ -1,0 +1,157 @@
+/*
+ * Rezitationen in der Verwaltung (ADR 0055): Zeilen der Übersicht und der Weg zur Freigabe als vier Sterne an einer Linie.
+ * `rezitationen/Freigabeweg.tsx` lädt die Datei selbst.
+ */
+.rezitationszeile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 1.5rem 1rem;
+  border-block-start: 2px solid var(--color-tinte);
+  padding-block: 1.5rem;
+  & > .rezitationsbild {
+    display: grid;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    margin-block: -1.5rem;
+    /* Am Telefon ist die Zeile hoch: zwei gespiegelte Fliesen statt einer stark vergrößerten */
+    & > span {
+      position: relative;
+      overflow: clip;
+      &:last-child {
+        scale: 1 -1;
+        @media (width >= 48rem) {
+          display: none;
+        }
+      }
+    }
+  }
+  & > .freigabeweg {
+    grid-column: 2;
+  }
+  @media (width < 48rem) {
+    padding-inline-end: 1rem;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: 2rem;
+    padding-block: 2rem;
+    & > .rezitationsbild {
+      margin-block: -2rem;
+    }
+  }
+  @media (width >= 77.5rem) {
+    grid-template-columns: 8rem minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    & > .rezitationsbild {
+      grid-row: auto;
+    }
+    & > .freigabeweg {
+      grid-column: auto;
+    }
+  }
+}
+
+/* Am Telefon untereinander wie eine Wegbeschreibung, ab dem Tablet nebeneinander */
+.freigabeweg {
+  --stern: 2.75rem;
+  display: grid;
+  &[data-gross] {
+    --stern: 3.5rem;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    &[data-gross] {
+      --stern: 5rem;
+    }
+  }
+}
+.wegstation {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--stern) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 1rem;
+  padding-block-end: 0.875rem;
+  /* Strecke zum nächsten Stern, gefüllt, wenn dieser Schritt geschafft ist */
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--stern) / 2) calc(var(--stern) / -2);
+    inset-inline-start: calc(var(--stern) / 2 - 1px);
+    inline-size: 3px;
+    background: var(--color-linie);
+  }
+  &[data-stand='fertig']:not(:last-child)::before {
+    background: var(--color-zypresse);
+  }
+  .freigabeweg[data-gross] > & {
+    align-items: start;
+    padding-block-end: 1.5rem;
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.625rem;
+    padding-block-end: 0;
+    padding-inline-end: 1rem;
+    &:not(:last-child)::before {
+      inset-block: calc(var(--stern) / 2 - 1px) auto;
+      inset-inline: calc(var(--stern) / 2) calc(var(--stern) / -2);
+      inline-size: auto;
+      block-size: 3px;
+    }
+  }
+}
+/* Der Stern füllt sich von unten, so weit der Schritt ist (`--anteil`) */
+.wegstern {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--stern);
+  block-size: var(--stern);
+  background: linear-gradient(to top, var(--color-gold) calc(var(--anteil) * 100%), var(--color-minze) 0);
+  color: var(--tag-gruen-950);
+  & > svg {
+    inline-size: 45%;
+    block-size: 45%;
+  }
+  .wegstation[data-stand='fertig'] & {
+    background: var(--color-zypresse);
+    color: var(--color-weiss);
+  }
+  .wegstation[data-stand='fehlt'] & {
+    background: var(--color-koralle);
+    color: var(--color-weiss);
+  }
+}
+/* „Jetzt dran“: am Telefon über dem Namen, sonst als Fähnchen auf der Linie neben dem Stern */
+.wegjetzt {
+  justify-self: start;
+  align-self: start;
+  padding-inline: 0.5rem;
+  background: var(--color-gold);
+  color: var(--tag-gruen-950);
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.75rem;
+  @media (width >= 48rem) {
+    position: absolute;
+    inset-block-start: calc(var(--stern) / 2 - 0.875rem);
+    inset-inline-start: calc(var(--stern) + 0.5rem);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wegstern {
+    transition: rotate var(--dauer-geste) var(--ease-feder);
+    a:hover > & {
+      rotate: 45deg;
+    }
+    & > svg {
+      transition: rotate var(--dauer-geste) var(--ease-feder);
+    }
+    a:hover > & > svg {
+      rotate: -45deg;
+    }
+  }
+}

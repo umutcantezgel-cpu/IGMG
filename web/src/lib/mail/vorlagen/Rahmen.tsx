@@ -100,6 +100,60 @@ const FUSS: MailStil = {
   lineHeight: '1.5',
 };
 
+/**
+ * Das Blatt der Mail: Kopf mit Betreff, Ziegelband, Inhalt, Fuß. `MailRahmen` setzt es in die E-Mail, die Vorschau des Newsletters
+ * in der Verwaltung zeigt dasselbe Blatt (dort ohne eigene Überschrift, `titelTag`).
+ */
+export function MailBlatt({
+  titel,
+  kinder,
+  fuss,
+  titelTag: Titel = 'h1',
+}: {
+  titel: ReactNode;
+  kinder: ReactNode;
+  fuss: ReactNode;
+  titelTag?: 'h1' | 'p';
+}) {
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      border={0}
+      style={{ maxWidth: M.breite, background: F.weiss }}
+      {...hintergrund(F.weiss)}
+    >
+      <tbody>
+        <tr>
+          <td className="igmg-kopf" style={KOPF} {...hintergrund(F.tiefgruen)}>
+            IGMG Wetzlar
+            <Titel data-skip-in-text="true" style={TITEL}>
+              {titel}
+            </Titel>
+          </td>
+        </tr>
+        <tr>
+          <td style={{ padding: 0 }}>
+            <Ziegelband />
+          </td>
+        </tr>
+        <tr>
+          <td className="igmg-innen" style={INNEN} {...hintergrund(F.weiss)}>
+            {kinder}
+          </td>
+        </tr>
+        <tr>
+          <td className="igmg-fuss" style={FUSS} {...hintergrund(F.sand)}>
+            {fuss}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
 export function MailRahmen({
   sprache,
   titel,
@@ -141,41 +195,7 @@ export function MailRahmen({
             <tr>
               <td align="center" style={{ padding: `${M.abstand6} ${M.abstand3}` }} {...hintergrund(F.papier)}>
                 <div dangerouslySetInnerHTML={{ __html: MSO_AUF }} />
-                <table
-                  role="presentation"
-                  width="100%"
-                  cellPadding={0}
-                  cellSpacing={0}
-                  border={0}
-                  style={{ maxWidth: M.breite, background: F.weiss }}
-                  {...hintergrund(F.weiss)}
-                >
-                  <tbody>
-                    <tr>
-                      <td className="igmg-kopf" style={KOPF} {...hintergrund(F.tiefgruen)}>
-                        IGMG Wetzlar
-                        <h1 data-skip-in-text="true" style={TITEL}>
-                          {titel}
-                        </h1>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style={{ padding: 0 }}>
-                        <Ziegelband />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="igmg-innen" style={INNEN} {...hintergrund(F.weiss)}>
-                        {kinder}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="igmg-fuss" style={FUSS} {...hintergrund(F.sand)}>
-                        {fuss}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <MailBlatt titel={titel} kinder={kinder} fuss={fuss} />
                 <div dangerouslySetInnerHTML={{ __html: MSO_ZU }} />
               </td>
             </tr>

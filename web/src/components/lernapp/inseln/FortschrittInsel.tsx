@@ -98,7 +98,10 @@ export function FortschrittInsel({
         <div className="bg-gruen-950 pt-2 text-weiss md:pt-0">
           <div className={`${BREIT} flex flex-col gap-8 max-md:px-0 md:gap-12`}>
             {woche}
-            <p className="max-w-[26em] px-4 pb-8 font-display text-24 leading-snug font-bold text-pretty md:px-0 md:pb-14 md:text-36">
+            <p
+              data-noch-offen={geladen ? undefined : ''}
+              className="max-w-[26em] px-4 pb-8 font-display text-24 leading-snug font-bold text-pretty md:px-0 md:pb-14 md:text-36"
+            >
               {t.leer}
             </p>
           </div>

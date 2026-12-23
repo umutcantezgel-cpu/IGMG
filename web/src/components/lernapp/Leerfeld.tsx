@@ -10,7 +10,7 @@ type Lage = 'fertig' | 'lose' | 'offen';
 export function Fliesenwand({ lage, breit = false }: { lage: Lage; breit?: boolean }) {
   const luecke = lage === 'fertig' ? -1 : breit ? 13 : 4;
   return (
-    <div aria-hidden className={`fliesenwand ${breit ? 'fliesenwand-breit' : ''} ${lage === 'lose' ? 'glasur-feld-2' : 'glasur-feld-0'}`}>
+    <div aria-hidden className={`fliesenwand glasur-feld-2 ${breit ? 'fliesenwand-breit' : ''}`}>
       {Array.from({ length: breit ? 24 : 9 }, (_, i) => (
         <span key={i} className={`fliese ${i !== luecke && lage !== 'offen' ? 'fliese-gesetzt' : ''}`}>
           {i === luecke ? <span className="fliese fliese-gesetzt lose-fliese" /> : null}
@@ -20,20 +20,55 @@ export function Fliesenwand({ lage, breit = false }: { lage: Lage; breit?: boole
   );
 }
 
-/** Leerer Zustand einer Übungsseite: ein großer Satz im dunklen Vorhof (`.vorhof`), der Weg zurück in Gold, daneben die Wand. */
-export function Leerfeld({ lage, text, weg }: { lage: Lage; text: string; weg: { adresse: string; text: string } }): ReactNode {
+/** Der eine nächste Schritt eines leeren Zustands */
+export const LEERWEG =
+  'inline-flex min-h-14 druck items-center rounded-pill bg-gold px-8 text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte';
+
+/**
+ * Leerer Zustand einer Seite: ein großer Satz im dunklen Vorhof (`.vorhof`), darunter genau ein nächster Schritt in Gold und,
+ * wo es ihn gibt, leise ein zweiter Weg (`neben`); daneben das Bild (`bild`, sonst die Wand). `children`: was schon feststeht.
+ */
+export function Leerfeld({
+  lage,
+  text,
+  weg,
+  knopf,
+  neben,
+  bild,
+  children,
+}: {
+  lage: Lage;
+  text: string;
+  weg?: { adresse: string; text: ReactNode };
+  /** statt des Wegs: ein Knopf, der hier auf der Seite etwas tut */
+  knopf?: ReactNode;
+  neben?: { adresse: string; text: string };
+  bild?: ReactNode;
+  children?: ReactNode;
+}): ReactNode {
   return (
     <div className="vorhof leerfeld">
-      <div className="flex flex-col items-start gap-8">
+      <div className="leerfeld-satz">
         <p className="font-display text-display-2 leading-tight font-bold text-balance">{text}</p>
-        <a
-          href={weg.adresse}
-          className="inline-flex min-h-14 druck items-center rounded-pill bg-gold px-8 text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte"
-        >
-          {weg.text}
-        </a>
+        {children}
+        <div className="leerfeld-wege">
+          {knopf}
+          {weg ? (
+            <a href={weg.adresse} className={LEERWEG}>
+              {weg.text}
+            </a>
+          ) : null}
+          {neben ? (
+            <a
+              href={neben.adresse}
+              className="inline-flex min-h-12 items-center text-18 text-weiss underline underline-offset-4 outline-weiss hover:text-gold"
+            >
+              {neben.text}
+            </a>
+          ) : null}
+        </div>
       </div>
-      <Fliesenwand lage={lage} />
+      {bild ?? <Fliesenwand lage={lage} />}
     </div>
   );
 }

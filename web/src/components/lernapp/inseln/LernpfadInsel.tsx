@@ -23,6 +23,7 @@ import type de from '../../../../messages/lernapp/de.json';
 import { LektionsArtMarke } from '../LektionsArtMarke';
 import { istOfflineGespeichert, OfflineEinheit, OfflineStufe, type SeitenZustand, type StufeOfflineTexte } from '../OfflineEinheit';
 import type { LernpfadGeruest } from '../geruest';
+import { LEERWEG } from '../Leerfeld';
 import { merkeLernstand } from '../lernstand';
 import { bereiteOfflineVor, seitenStand } from '../offline';
 import { Laeuferbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
@@ -67,7 +68,8 @@ export type StufenTexte = (typeof de)['ansichten']['stufen'];
 
 type Zustand =
   | { art: 'laedt' }
-  | { art: 'leer' }
+  /** Kurs noch nicht da: ohne Verbindung noch nicht auf dem Gerät, sonst in Vorbereitung */
+  | { art: 'leer'; netz: boolean }
   | {
       art: 'bereit';
       v: Verzeichnis;
@@ -157,6 +159,7 @@ export function LernpfadInsel({
   stufenTexte,
   geruest,
   wege,
+  leer,
 }: {
   ui: Oberflaeche;
   kurs: KursSlug;
@@ -168,6 +171,8 @@ export function LernpfadInsel({
   geruest?: LernpfadGeruest | null;
   /** Wege zu Einstufung und Wiederholung, unter dem Webstuhl */
   wege?: ReactNode;
+  /** ohne Verzeichnis: der Satz für „ohne Verbindung“ und der eine Weg weiter */
+  leer: { ohneNetz: string; weg: { adresse: string; text: string } };
 }) {
   const [z, setZ] = useState<Zustand>(() => anfang(geruest));
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
@@ -184,7 +189,7 @@ export function LernpfadInsel({
     async function laden() {
       const v = await verzeichnisFuerLernpfad(kurs, await ladeVerzeichnis(kurs), async (x) => raeumeAuf(await speicher(), x));
       if (!v) {
-        if (aktiv) setZ({ art: 'leer' });
+        if (aktiv) setZ({ art: 'leer', netz: navigator.onLine });
         return;
       }
       const sp = await speicher();
@@ -227,7 +232,9 @@ export function LernpfadInsel({
     }
     const neu = () =>
       void laden().catch(
-        () => aktiv && setZ((alt) => (alt.art === 'laedt' || (alt.art === 'bereit' && alt.geruest) ? { art: 'leer' } : alt)),
+        () =>
+          aktiv &&
+          setZ((alt) => (alt.art === 'laedt' || (alt.art === 'bereit' && alt.geruest) ? { art: 'leer', netz: navigator.onLine } : alt)),
       );
     neu();
     void einstellungsSpeicher(ui)
@@ -244,11 +251,23 @@ export function LernpfadInsel({
   if (z.art !== 'bereit')
     return (
       <div className="teppich-buehne flex min-h-[28rem] flex-col gap-6 overflow-clip bg-gruen-950 pt-6 text-weiss">
-        <p className={`${BREIT} text-20 ${z.art === 'laedt' ? 'sr-only' : ''}`}>{z.art === 'laedt' ? texte.laedt : texte.leer}</p>
+        {z.art === 'laedt' ? (
+          <p className="sr-only">{texte.laedt}</p>
+        ) : (
+          <div className={`${BREIT} leerfeld-satz pt-2 pb-4`}>
+            <p className="max-w-[24em] font-display text-24 leading-snug font-bold text-balance md:text-36">
+              {z.netz ? texte.leer : leer.ohneNetz}
+            </p>
+            <a href={leer.weg.adresse} className={LEERWEG}>
+              {leer.weg.text}
+            </a>
+          </div>
+        )}
         <div className="teppich-lauf" style={{ '--b': 249 } as CSSProperties}>
           <Webrahmen felder={14} rapporte={2} />
         </div>
-        {wege}
+        {/* Einstufung und Wiederholung brauchen den Kurs: Ohne ihn steht nur der Weg, der weiterführt */}
+        {z.art === 'laedt' ? wege : null}
       </div>
     );
 

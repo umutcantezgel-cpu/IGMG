@@ -9,6 +9,9 @@ export const LERNSTAND_SCHLUESSEL = 'igmg-lernapp-begonnen';
 /** Vor dem ersten Zeichnen (als `<script>` in der Seite): `data-lernstand` am Wurzelelement und die Höhe von „Heute“ */
 export const LERNSTAND_SOFORT = `try{var w=localStorage.getItem('${LERNSTAND_SCHLUESSEL}');if(w){var d=document.documentElement,t=w.split('x');d.setAttribute('data-lernstand','');if(+t[0]===innerWidth&&+t[1])d.style.setProperty('--heute-hoehe',+t[1]+'px')}}catch(e){}`;
 
+/** „Wiederholen“ vor dem ersten Zeichnen: Eine Runde kann nur kommen, wo schon gelernt wurde; ein neues Gerät behält den Rahmen */
+export const RUHE_WIEDERHOLEN = `try{if(localStorage.getItem('${LERNSTAND_SCHLUESSEL}'))document.documentElement.setAttribute('data-lektion','')}catch(e){}`;
+
 /** Merker setzen oder löschen (ohne Gerätespeicher bleibt es bei der Bühne für Neue). */
 export function merkeLernstand(begonnen: boolean, hoehe?: number): void {
   try {

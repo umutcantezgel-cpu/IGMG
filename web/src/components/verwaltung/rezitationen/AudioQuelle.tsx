@@ -1,6 +1,6 @@
 'use client';
 
-import { Mic, Play, Square, Trash2, Upload } from 'lucide-react';
+import { FileUp, Mic, Play, Square, Trash2, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
@@ -215,9 +215,12 @@ export function AudioQuelle({
       {!gesperrt ? (
         <>
           {datei ? <p className="max-w-text text-16 text-tinte-2">{t('ersetzen')}</p> : null}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <fieldset className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
-              <legend className="px-1 font-bold">{t('aufnahme')}</legend>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <fieldset className="werkstatt-wahl">
+              <legend>{t('aufnahme')}</legend>
+              <span aria-hidden className="werkstatt-wahl-stern sternform">
+                <Mic strokeWidth={1.75} />
+              </span>
               {laeuft ? (
                 <>
                   <p className="font-bold tabular-nums">{t('laeuft', { dauer: formatZeit(sekunden * 1000, 0) })}</p>
@@ -251,14 +254,17 @@ export function AudioQuelle({
                   </div>
                 </>
               ) : (
-                <Button type="button" variant="secondary" onClick={() => void starte()} disabled={sendet} className="self-start">
+                <Button type="button" onClick={() => void starte()} disabled={sendet} className="self-start">
                   <Mic aria-hidden />
                   {t('aufnehmen')}
                 </Button>
               )}
             </fieldset>
-            <fieldset className="flex min-w-0 flex-col gap-3 border-t-2 border-tinte pt-4">
-              <legend className="px-1 font-bold">{t('datei')}</legend>
+            <fieldset className="werkstatt-wahl">
+              <legend>{t('datei')}</legend>
+              <span aria-hidden className="werkstatt-wahl-stern sternform">
+                <FileUp strokeWidth={1.75} />
+              </span>
               <label htmlFor={`${id}-datei`} className="sr-only">
                 {t('datei')}
               </label>

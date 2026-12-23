@@ -389,3 +389,18 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   Heranrollen auf, im Medaillon liegt der Gegenstand der Zielseite. Ohne `data-tor`, der Wechsel ist die Fliesenkante. Alle übrigen Bereiche
   behalten die Tür.
 - **`/quran` am Telefon** beginnt mit „Weiterlesen“ gleich unter dem Titel, auch ohne gespeicherte Stelle (dann Sure 1, Vers 1).
+
+### Schreiben, Medien, Leerstände (Welle 18)
+
+- **Vorschau heißt: das echte Bauteil.** Ankündigungen, Newsletter und freie Seiten zeigen beim Tippen die Ausgabe der Website oder der E-Mail
+  (`formularstand/*Vorschau.tsx`, `seiten/SeitenVorschau.tsx`, `server/actions/seiten-vorschau.tsx`), keine Nachbildung. Bei mehreren Sprachen folgt die
+  Vorschau dem Feld, in dem gerade geschrieben wird (`formularstand/Blicksprache.tsx`).
+- **Was hinausgeht, wartet auf das Speichern** (`formularstand/StandKontext.tsx`): „Jetzt versenden“ ist gesperrt, solange nebenan etwas offen ist oder
+  niemand die Ausgabe bekäme, und sagt, warum.
+- **Lange Formulare haben Kapitel** (`seiteninhalte/Kapitelweiser.tsx`): Ein Verzeichnis zeigt, wo man ist, was noch nicht gespeichert ist und wo etwas
+  fehlt. Ein Fehler in einem geschlossenen Kapitel öffnet es, der Fokus geht in das erste betroffene Feld.
+- **Wer nur lesen darf, bekommt ein Dokument** statt gesperrter Felder.
+- **Medien stehen im eigenen Seitenverhältnis** (`mediathek.css`), nichts wird abgeschnitten; fehlt die Bildbeschreibung, steht das unter dem Bild.
+- **Rezitationen zeigen ihren Weg:** Vereinbarung, Aufnahmen, Abgleich, Freigabe, und immer den nächsten Schritt.
+- **Leerstände der Lern-App** zeigen, was hier einmal steht, und genau einen goldenen Weg weiter. „Wiederholen“ räumt den Rahmen nur weg, solange eine
+  Runde läuft, und nennt sonst den nächsten Tag aus den gespeicherten Karten.

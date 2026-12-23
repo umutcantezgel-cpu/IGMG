@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { editorOptionen, seitenWerte } from '@/components/verwaltung/seiten/optionen';
+import { SeitenBlatt } from '@/components/verwaltung/seiten/SeitenBlatt';
 import { SeitenFormular } from '@/components/verwaltung/seiten/SeitenFormular';
 import { VorschauKnopf } from '@/components/verwaltung/seiten/VorschauKnopf';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -16,8 +17,9 @@ import { ladeFreigabeStaende, ladeSeiteFuerVerwaltung } from '@/server/queries/v
 const HINWEISE = ['religioesePruefung', 'zurPruefung', 'geplant', 'veroeffentlicht'] as const;
 
 /**
- * Verwaltung › Seite bearbeiten (ADR 0032). Im Papierkorb nur lesen. Fremde Organisation: wie nicht vorhanden (404,
- * K-06). Darüber: Vorschau-Link, frühere Fassungen und der Stand der Prüfung.
+ * Verwaltung › Seite bearbeiten (ADR 0032). Im Papierkorb und ohne Schreibrecht steht die Seite zum Lesen da (`SeitenBlatt`).
+ * Fremde Organisation: wie nicht vorhanden (404, K-06). Darüber: frühere Fassungen und der Stand der Prüfung, darunter der
+ * Vorschau-Link zum Weitergeben.
  */
 export default async function SeiteBearbeiten({ params, searchParams }: PageProps<'/[locale]/verwaltung/seiten/[id]'>) {
   const a = await verlangeSeitenRecht('seite.lesen');
@@ -25,14 +27,14 @@ export default async function SeiteBearbeiten({ params, searchParams }: PageProp
   const z = await ladeSeiteFuerVerwaltung(id, organisationsFilter(a.rollen, 'seite.bearbeiten'));
   if (!z) notFound();
   const jetzt = new Date();
+  const nurLesen = !darf(a.rollen, 'seite.bearbeiten', { organisation: z.organisation }) || z.imPapierkorbSeit !== null;
   const [t, tg, optionen, staende] = await Promise.all([
     getTranslations('verwaltung.seiten'),
     getTranslations('verwaltung.shell'),
-    editorOptionen(a, z.organisation),
+    nurLesen ? null : editorOptionen(a, z.organisation),
     ladeFreigabeStaende('seite', [z.id]),
   ]);
   const stand = staende.get(z.id);
-  const nurLesen = !darf(a.rollen, 'seite.bearbeiten', { organisation: z.organisation }) || z.imPapierkorbSeit !== null;
   const oeffentlich = z.status === 'veroeffentlicht' && !z.imPapierkorbSeit && (!z.veroeffentlichenAm || z.veroeffentlichenAm <= jetzt);
   const hinweis = HINWEISE.find((h) => h === sp.hinweis);
   return (
@@ -45,9 +47,9 @@ export default async function SeiteBearbeiten({ params, searchParams }: PageProp
         {t('zurueck')}
       </NextLink>
       <VerwaltungsKopf
-        titel={t('bearbeiten')}
+        titel={nurLesen ? z.titel.de : t('bearbeiten')}
         kennung={tg('gruppe.inhalte')}
-        einleitung={z.titel.de}
+        einleitung={nurLesen ? undefined : z.titel.de}
         aktion={
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <NextLink
@@ -79,15 +81,21 @@ export default async function SeiteBearbeiten({ params, searchParams }: PageProp
       {stand?.status === 'entwurf' && stand.kommentar ? (
         <Meldung art="info">{t('zurueckgewiesen', { kommentar: stand.kommentar })}</Meldung>
       ) : null}
-      {!nurLesen ? <VorschauKnopf aktion={erzeugeVorschau} id={z.id} /> : null}
-      <SeitenFormular
-        aktion={speichereSeite}
-        startwerte={seitenWerte(z, stand)}
-        startBloecke={gueltigeBloecke(z.bloecke)}
-        modus="bearbeiten"
-        optionen={optionen}
-        nurLesen={nurLesen}
-      />
+      {optionen ? (
+        <>
+          <SeitenFormular
+            aktion={speichereSeite}
+            startwerte={seitenWerte(z, stand)}
+            startBloecke={gueltigeBloecke(z.bloecke)}
+            modus="bearbeiten"
+            optionen={optionen}
+            zuletzt={z.aktualisiertAm.toISOString()}
+          />
+          <VorschauKnopf aktion={erzeugeVorschau} id={z.id} />
+        </>
+      ) : (
+        <SeitenBlatt zeile={z} stand={stand} jetzt={jetzt} />
+      )}
     </>
   );
 }

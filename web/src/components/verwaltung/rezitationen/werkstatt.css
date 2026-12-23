@@ -34,6 +34,50 @@
   background: var(--background-color-gruen-100);
   border-radius: var(--radius-sm);
 }
+/* Aufnehmen oder hochladen: zwei gleich große Flächen nebeneinander, jede mit ihrem Stern */
+.werkstatt-wahl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 1.25rem 1.25rem 1.25rem 6.25rem;
+  background: var(--background-color-gruen-50);
+  & > legend {
+    float: inline-start;
+    inline-size: 100%;
+    font-family: var(--font-display);
+    font-size: var(--text-24);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  @media (width < 40rem) {
+    padding-inline-start: 1.25rem;
+    & > legend {
+      padding-inline-start: 4.25rem;
+      min-block-size: 3.5rem;
+      align-content: center;
+    }
+  }
+}
+.werkstatt-wahl-stern {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-start: 1.25rem;
+  display: grid;
+  place-items: center;
+  inline-size: 3.75rem;
+  aspect-ratio: 1;
+  background: var(--color-gold);
+  color: var(--tag-gruen-950);
+  & > svg {
+    inline-size: 45%;
+    block-size: 45%;
+  }
+  @media (width < 40rem) {
+    inline-size: 3.5rem;
+  }
+}
 /* Mitklopfen: der Vers steht groß auf dem weißen Blatt über der Klopffläche */
 .werkstatt-klopf-vers {
   background: var(--background-color-weiss);
@@ -42,7 +86,7 @@
   text-align: center;
   font-size: clamp(var(--text-30), 6vw, var(--text-48));
 }
-/*  geklopfte Wörter getönt, das nächste unterstrichen (Farbe nie allein) */
+/* geklopfte Wörter getönt, das nächste unterstrichen (Farbe nie allein) */
 .werkstatt-klopf-wort[data-stand='getippt'] {
   background: var(--background-color-gruen-50);
   color: var(--text-color-gruen-950);

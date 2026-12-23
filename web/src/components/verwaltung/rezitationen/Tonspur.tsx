@@ -37,13 +37,3 @@ export function Gesamtspur({ suren, className }: { suren: SurenStand[]; classNam
     </svg>
   );
 }
-
-/** Eine Spur von 114 Suren: so weit gefüllt, wie Suren fertig sind (Anzahl, nicht welche). Dekorativ. */
-export function Spur({ wert, farbe }: { wert: number; farbe: string }) {
-  return (
-    <svg viewBox={`0 0 ${SUREN} 4`} preserveAspectRatio="none" aria-hidden className="h-4 w-full">
-      <path d="M0 2h114" className="stroke-gruen-100" strokeWidth={4} strokeDasharray="0.7 0.3" />
-      {wert > 0 ? <path d={`M0 2h${Math.min(wert, SUREN)}`} className={farbe} strokeWidth={4} strokeDasharray="0.7 0.3" /> : null}
-    </svg>
-  );
-}

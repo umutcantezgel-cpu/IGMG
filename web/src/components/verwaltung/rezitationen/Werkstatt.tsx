@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { versgrenzen } from '@/lib/audio/abgleich';
 import { formatZeit, punkteAusVerszeiten, verszeitenAusPunkten } from '@/lib/audio/werkstatt';
 import { cn } from '@/lib/utils';
@@ -386,25 +387,15 @@ function Pruefwiedergabe({
               className="werkstatt-vers flex flex-col gap-2 border-t-2 border-tinte px-3 py-4 md:px-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex flex-wrap items-center gap-2 font-bold">
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-20 font-bold">
                   {t('versKopf', { nr: v.nr })}
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-pill px-3 text-16',
-                      s === 'geprueft'
-                        ? 'bg-gruen-50 text-gruen-800'
-                        : s === 'offen'
-                          ? 'bg-warnung-toenung text-tinte'
-                          : 'bg-sand text-tinte-2',
-                    )}
-                  >
-                    {s === 'geprueft' ? <CircleCheck aria-hidden className="size-4" /> : null}
+                  <Statusstern ton={s === 'geprueft' ? 'gut' : s === 'offen' ? 'warnung' : 'offen'} className="text-16 font-normal">
                     {t(s === 'geprueft' ? 'standGeprueft' : s === 'offen' ? 'standOffen' : 'standKeine')}
-                  </span>
+                  </Statusstern>
                 </span>
                 <span className="flex flex-wrap gap-2">
                   {fenster(v.nr) ? (
-                    <Button type="button" variant="outline" size="sm" onClick={() => (laeuft ? halt() : spiele(v.nr, false))}>
+                    <Button type="button" variant="outline" onClick={() => (laeuft ? halt() : spiele(v.nr, false))}>
                       {laeuft ? <Pause aria-hidden /> : <Play aria-hidden />}
                       {laeuft ? t('anhalten') : t('vers', { nr: v.nr })}
                     </Button>
@@ -412,7 +403,6 @@ function Pruefwiedergabe({
                   {darfBearbeiten && s === 'offen' ? (
                     <Button
                       type="button"
-                      size="sm"
                       onClick={() => bestaetigen(v.nr)}
                       disabled={!gehoert.has(v.nr) || sendet}
                       aria-describedby={gehoert.has(v.nr) ? undefined : `erst-hoeren-${v.nr}`}

@@ -27,7 +27,13 @@ export default async function NeueAnkuendigung() {
         {t('zurueck')}
       </NextLink>
       <VerwaltungsKopf titel={t('neu')} kennung={tg('gruppe.inhalte')} einleitung={t('neuEinleitung')} />
-      <AnkuendigungsFormular aktion={speichereAnkuendigung} startwerte={startwerte} modus="neu" organisationen={optionen.organisationen} />
+      <AnkuendigungsFormular
+        aktion={speichereAnkuendigung}
+        startwerte={startwerte}
+        modus="neu"
+        organisationen={optionen.organisationen}
+        woerter={optionen.woerter}
+      />
     </>
   );
 }

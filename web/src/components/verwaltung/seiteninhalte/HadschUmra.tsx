@@ -133,6 +133,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
       wert={wert}
       aktion={aktion}
       nurLesen={nurLesen}
+      start="erstes"
       hinweis={<p className="max-w-text text-16 text-tinte-2">{t('hadschUmra.einleitung')}</p>}
     >
       <Abschnitt id="einleitung" wert={wert.einleitung} mitSprachen titel={t('abschnitt.einleitung')}>
@@ -479,7 +480,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="hadsch-umra-stand" wert={wert.stand} titel={t('abschnitt.stand')}>
+      <Abschnitt id="hadsch-umra-stand" pfade={['stand']} wert={wert.stand} titel={t('abschnitt.stand')}>
         <TextFeld
           pfad="stand"
           label={t('feld.stand')}

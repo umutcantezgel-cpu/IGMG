@@ -70,6 +70,8 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
   ];
   const koranpfad = kurs === 'koran' && ui !== 'ar';
   const vorab = vorschau || hinweise.length > 0;
+  // kein Verzeichnis auf dem Gerät: ehrlich sagen, warum, und zu den anderen Kursen führen
+  const leer = { ohneNetz: t('wiederholen.nichtVerfuegbar'), weg: { adresse: lernAdresse(ui), text: t('lernpfad.alleKurse') } };
   const koranVerzeichnis = koranpfad ? await ladeKoranVerzeichnisJson(ui) : null;
   return (
     <Rahmen ui={ui} bereich={null} pfad={kurs}>
@@ -116,6 +118,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
             adresse={lernAdresse(ui, kurs)}
             stufen={rohTexte(ui, 'lernpfad').stufe}
             texte={rohTexte(ui, 'koranpfad')}
+            leer={leer}
             vorab={koranVerzeichnis ? (JSON.parse(koranVerzeichnis) as KoranVerzeichnis) : null}
           />
         </section>
@@ -135,6 +138,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
             texte={rohTexte(ui, 'lernpfad')}
             stufenTexte={rohTexte(ui, 'ansichten').stufen}
             geruest={await ladeGeruest(kurs, ui)}
+            leer={leer}
             wege={
               <ul className="teppich-wege">
                 {wege.map(({ adresse, titel, text, Zeichen }) => (

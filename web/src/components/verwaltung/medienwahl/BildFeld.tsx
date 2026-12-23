@@ -1,9 +1,11 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Images } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Medienbild, verhaeltnis } from '@/components/verwaltung/medien/Medienkachel';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import type { BildWahl } from '@/server/queries/verwaltung/medien';
 import { MedienWahlDialog, type MedienWahlHandle } from './MedienWahlDialog';
 
@@ -19,8 +21,8 @@ export type BildFeldProps = {
 };
 
 /**
- * Bildfeld eines Formulars (C11b): gewähltes Bild als verborgenes Feld `bildId` (leer = kein Bild), Vorschau mit
- * Alt-Text aus der Mediathek und Knöpfe zum Wählen, Ändern und Entfernen. Ist der Startwert nicht in der Liste (etwa im
+ * Bildfeld eines Formulars (C11b): gewähltes Bild als verborgenes Feld `bildId` (leer = kein Bild), Vorschau im echten
+ * Seitenverhältnis mit Name und Beschreibung aus der Mediathek (ohne Bild eine blasse Fliese) und Knöpfe zum Wählen, Ändern und Entfernen. Ist der Startwert nicht in der Liste (etwa im
  * Papierkorb), steht ein Hinweis, und der Wert bleibt entfernbar.
  */
 export function BildFeld(props: BildFeldProps) {
@@ -54,49 +56,51 @@ function BildFeldKern({ id, bilder, startwert, fehler }: BildFeldProps) {
         {t('feldHinweis')}
       </p>
       <input type="hidden" name="bildId" value={wert} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-linie bg-sand p-2 sm:w-56">
+      <div className="mt-1 flex flex-col gap-x-6 gap-y-4 sm:flex-row sm:items-center">
+        <div className="bildfeld" style={{ '--v': bild ? verhaeltnis(bild.breite, bild.hoehe) : 1.5 } as CSSProperties}>
           {bild ? (
-            // Verwaltung: einfache Vorschau ohne Bildoptimierung (Datei ist bereits verkleinert), wie in der Medienliste
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={bild.url}
-              alt={bild.alt}
-              width={bild.breite}
-              height={bild.hoehe}
-              loading="lazy"
-              className="max-h-full max-w-full object-contain"
-            />
+            <Medienbild typ="image/*" url={bild.url} alt={bild.alt} breite={bild.breite} hoehe={bild.hoehe} />
           ) : (
-            <p className="text-center text-16 text-tinte-2">{wert ? t('unbekannt') : t('keinBild')}</p>
+            <Fliese kennung={id} ton="gruen" ausschnitt={360} className="absolute inset-0 size-full opacity-40" />
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            ref={ausloeser}
-            id={id}
-            type="button"
-            variant="outline"
-            aria-invalid={fehler ? true : undefined}
-            aria-describedby={beschreibung}
-            onClick={() => {
-              void bildWaehlen();
-            }}
-          >
-            {wert ? t('bildAendern') : t('bildWaehlen')}
-          </Button>
-          {wert ? (
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+          {bild ? (
+            <p className="flex flex-col text-16 leading-snug">
+              {bild.dateiname ? <span className="line-clamp-2 text-18 font-bold wrap-anywhere">{bild.dateiname}</span> : null}
+              <span className="line-clamp-3 text-tinte-2">{bild.alt}</span>
+            </p>
+          ) : (
+            <p className="text-18 leading-snug">{wert ? t('unbekannt') : t('keinBild')}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
             <Button
+              ref={ausloeser}
+              id={id}
               type="button"
-              variant="ghost"
+              variant="outline"
+              aria-invalid={fehler ? true : undefined}
+              aria-describedby={beschreibung}
               onClick={() => {
-                setWert('');
-                ausloeser.current?.focus();
+                void bildWaehlen();
               }}
             >
-              {t('bildEntfernen')}
+              <Images aria-hidden />
+              {wert ? t('bildAendern') : t('bildWaehlen')}
             </Button>
-          ) : null}
+            {wert ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setWert('');
+                  ausloeser.current?.focus();
+                }}
+              >
+                {t('bildEntfernen')}
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
       {fehler ? (

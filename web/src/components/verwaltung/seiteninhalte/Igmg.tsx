@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState, type ComponentProps } from 'react';
 import { useTranslations } from 'next-intl';
-import { kennzahlAusText } from '@/lib/dachverband/kennzahl';
+import { formatKennzahl, kennzahlAusText } from '@/lib/dachverband/kennzahl';
 import { NETZWERK, NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
 import type { IgmgInhalt, IgmgVerweis, Kennzahl, ZahlArt } from '@/lib/validierung/seiteninhalte/igmg';
 import type { Verweis } from '@/lib/validierung/url';
-import { Abschnitt, AuswahlFeld, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, Leseangabe, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
 import { benenne, optional, type Mehrsprachig } from './hilfen';
+import { NurLesenKontext, SprachKontext } from './kontext';
 import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
@@ -128,6 +129,18 @@ export function KennzahlFeld({
   );
 }
 
+/** Kennzahl im Formular; in der Leseansicht ein Satz wie „über 700 (davon 3 im Aufbau)“. */
+function KennzahlAngabe(props: ComponentProps<typeof KennzahlFeld>) {
+  const t = useTranslations('verwaltung.seiteninhalte');
+  const { sprache } = useContext(SprachKontext);
+  if (!useContext(NurLesenKontext)) return <KennzahlFeld {...props} />;
+  const { wert, label } = props;
+  const text = formatKennzahl(wert, 'de', (art, zahl) => t(`igmg.zahlSatz.${art}`, { zahl }));
+  if (!text) return null;
+  const zusatz = typeof wert === 'object' ? wert?.zusatz : undefined;
+  return <Leseangabe label={label}>{zusatz ? `${text} (${zusatz[sprache] ?? zusatz.de})` : text}</Leseangabe>;
+}
+
 /** Adresse je Sprache (https): Deutsch Pflicht, Türkisch und Englisch optional. */
 function AdressFelder({ pfad, wert, onChange }: { pfad: string; wert: Adressen; onChange: (neu: Adressen) => void }) {
   const t = useTranslations('verwaltung.seiteninhalte');
@@ -228,7 +241,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
   const setZahlen = (teil: Partial<Zahlen>) => setWert({ ...wert, zahlen: { ...zahlen, ...teil } });
   const region = zahlen.region;
   return (
-    <FormularRahmen bereich="igmg" wert={wert} aktion={aktion} nurLesen={nurLesen}>
+    <FormularRahmen bereich="igmg" wert={wert} aktion={aktion} nurLesen={nurLesen} start="erstes">
       <Abschnitt id="ueberblick" wert={wert.ueberblick} mitSprachen titel={t('abschnitt.ueberblick')}>
         <MehrsprachigFeld
           pfad="ueberblick.text"
@@ -249,42 +262,42 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
       <Abschnitt id="zahlen" wert={zahlen} mitSprachen titel={t('abschnitt.zahlen')}>
         <p className="text-16 text-tinte-2">{t('igmg.hinweis.zahlen')}</p>
         <div className="grid gap-4 lg:grid-cols-2">
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.moscheen"
             label={t('feld.moscheen')}
             wert={zahlen.moscheen}
             ohneWert=""
             onChange={(k) => setZahlen({ moscheen: k ?? '' })}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.zweigstellen"
             label={t('feld.zweigstellen')}
             wert={zahlen.zweigstellen}
             ohneWert=""
             onChange={(k) => setZahlen({ zweigstellen: k ?? '' })}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.regionen"
             label={t('feld.regionen')}
             wert={zahlen.regionen}
             ohneWert={null}
             onChange={(regionen) => setZahlen({ regionen })}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.mitglieder"
             label={t('feld.mitglieder')}
             wert={zahlen.mitglieder}
             ohneWert={null}
             onChange={(mitglieder) => setZahlen({ mitglieder })}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.mitwirkende"
             label={t('feld.mitwirkende')}
             wert={zahlen.mitwirkende}
             ohneWert={null}
             onChange={(mitwirkende) => setZahlen({ mitwirkende })}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.menschenErreicht"
             label={t('feld.menschenErreicht')}
             wert={zahlen.menschenErreicht}
@@ -304,7 +317,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
               setZahlen({ region: name.trim() || zweigstellen !== '' ? { name, zweigstellen } : null });
             }}
           />
-          <KennzahlFeld
+          <KennzahlAngabe
             pfad="zahlen.region.zweigstellen"
             label={t('feld.zweigstellen')}
             wert={region ? region.zweigstellen : null}
@@ -376,7 +389,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-geschichte" wert={wert.geschichte} titel={t('abschnitt.igmgGeschichte')}>
+      <Abschnitt id="igmg-geschichte" pfade={['geschichte']} wert={wert.geschichte} titel={t('abschnitt.igmgGeschichte')}>
         <Liste
           pfad="geschichte.eintraege"
           titel={t('feld.eintraege')}
@@ -462,7 +475,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-kontakt" wert={wert.kontakt} titel={t('abschnitt.kontakt')}>
+      <Abschnitt id="igmg-kontakt" pfade={['kontakt']} wert={wert.kontakt} titel={t('abschnitt.kontakt')}>
         <div className="grid gap-4 md:grid-cols-2">
           <TextFeld
             pfad="kontakt.adresse"
@@ -546,7 +559,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-stand" wert={wert.stand} titel={t('abschnitt.stand')}>
+      <Abschnitt id="igmg-stand" pfade={['stand']} wert={wert.stand} titel={t('abschnitt.stand')}>
         <TextFeld
           pfad="stand"
           label={t('feld.stand')}

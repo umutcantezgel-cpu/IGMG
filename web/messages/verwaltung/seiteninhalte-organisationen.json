@@ -3,18 +3,12 @@
     "zurueckSeiteninhalte": "Zurück zu Seiteninhalte",
     "zurueckOrganisationen": "Zurück zu Organisationen",
     "speichern": "Speichern",
-    "speichert": "Speichert …",
     "gespeichert": "Die Änderungen wurden gespeichert. Sie sind sofort öffentlich sichtbar.",
-    "pflichtfeld": "(Pflichtfeld)",
     "beispiel": {
       "titel": "Vorlage",
       "text": "Angezeigt werden Vorlagewerte mit Platzhaltern. Mit dem Speichern ersetzen Sie sie durch Ihre Angaben."
     },
     "unlesbar": "Der gespeicherte Inhalt lässt sich nicht lesen. Angezeigt werden die Vorlagewerte. Mit dem Speichern ersetzen Sie den gespeicherten Inhalt.",
-    "platzhalter": {
-      "titel": "Platzhalter ersetzen",
-      "text": "Mindestens ein Feld enthält noch einen Platzhalter in eckigen Klammern, zum Beispiel „[Telefonnummer]“. Ersetzen Sie ihn durch die echte Angabe. Platzhalter werden sonst öffentlich angezeigt."
-    },
     "fehler": {
       "pruefen": "Bitte prüfen Sie die markierten Felder.",
       "keinRecht": "Für diesen Bereich haben Sie kein Recht zum Speichern.",
@@ -25,20 +19,6 @@
       "zuLang": "Der Text ist zu lang.",
       "zuViele": "Es sind zu viele Einträge.",
       "ungueltig": "Bitte prüfen Sie diese Angabe."
-    },
-    "uebersetzungen": {
-      "aufklappen": "Übersetzungen",
-      "aufklappenVon": "Übersetzungen zu {feld}",
-      "hinweis": "Optional. Fehlt eine Übersetzung, zeigt die Website den deutschen Text mit dem Hinweis „Nur auf Deutsch verfügbar“.",
-      "tr": "{feld}, Türkisch",
-      "en": "{feld}, Englisch"
-    },
-    "reihe": {
-      "nachOben": "Nach oben: {name}",
-      "nachUnten": "Nach unten: {name}",
-      "entfernen": "Entfernen: {name}",
-      "hoechstens": "Mehr als {anzahl} Einträge sind nicht vorgesehen.",
-      "leer": "Noch kein Eintrag vorhanden."
     },
     "uebersicht": {
       "titel": "Organisationen",

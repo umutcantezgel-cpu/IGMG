@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { FortschrittInsel } from '@/components/lernapp/inseln/FortschrittInsel';
 import { LeereWoche } from '@/components/lernapp/LeereWoche';
+import { LERNSTAND_SOFORT } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { Kurszeilen } from '@/components/lernapp/Sprachkurse';
@@ -29,6 +30,7 @@ export default async function Fortschritt() {
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich="fortschritt" pfad="fortschritt">
+      <script dangerouslySetInnerHTML={{ __html: LERNSTAND_SOFORT }} />
       <Seitenkopf titel={t('fortschritt.titel')} einleitung={t('fortschritt.einleitung')} kante="var(--color-gruen-950)" />
       <section id="fortschritt-stand" data-voll aria-label={t('fortschritt.titel')}>
         <FortschrittInsel

@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { REIHENFOLGE } from '@/components/verwaltung/rezitationen/SurenRaster';
+import { REIHENFOLGE } from '@/components/verwaltung/rezitationen/stand';
 import { WerkstattInsel } from '@/components/verwaltung/rezitationen/WerkstattInsel';
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -62,7 +62,7 @@ export default async function AbgleichSeite({ params }: PageProps<'/[locale]/ver
         titel={t('werkstatt.titel', { nr: daten.sure.nr, name: daten.sure.umschrift })}
         einleitung={
           <>
-            <span lang="ar" dir="rtl" className="font-quran text-arabisch-3 text-tinte">
+            <span lang="ar" dir="rtl" className="font-quran text-arabisch-2 text-tinte">
               {daten.sure.nameAr}
             </span>
             {' · '}

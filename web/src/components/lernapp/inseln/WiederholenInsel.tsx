@@ -5,19 +5,22 @@ import type { Lektion } from '@/lib/lernapp/aufgaben/schema';
 import { waehleKarten } from '@/lib/lernapp/engine/kartenwahl';
 import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import type { Ziffern } from '@/lib/lernapp/format';
-import type { KursSlug, Oberflaeche } from '@/lib/lernapp/kurse';
+import { istRichtung, type KursSlug, type Oberflaeche, zerlegeRichtung } from '@/lib/lernapp/kurse';
 import { type Profil, profilBereich, type Speicher } from '@/lib/lernapp/lokal/db';
 import { ladeVerzeichnis } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
-import { frischAbgeleitet, meldeStand, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { frischAbgeleitet, liesWeiter, meldeStand, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
 import { baueWiederholung, einheitDerKarte } from '@/lib/lernapp/oberflaeche/wiederholung';
 import type { Paket } from '@/lib/lernapp/paket/typen';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { LadeTafel } from '../LadeTafel';
 import { Leerfeld } from '../Leerfeld';
+import { NaechsteRunde, Rundenkalender } from '../NaechsteRunde';
+import { type Rundentag, rundentage } from '../rundentage';
 import type { MeldenTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
+import { useRuhe } from './ruhe';
 import { nachDerLektion, SpielerGrenze } from './UebenInsel';
 
 const ladeSpieler = () => import('../Spieler');
@@ -31,9 +34,12 @@ const ladeTeile = () => import('@/lib/lernapp/lokal/pakete');
 
 export type WiederholenTexte = { leer: string; laedt: string; nichtVerfuegbar: string };
 
+/** Nichts zu wiederholen: wann es weitergeht und welche Lektion dieses Kurses als nächste gemerkt ist */
+type Leer = { art: 'leer'; tage: Rundentag[]; weiter: { lektion: string; titel?: string } | null; ziffern: Ziffern };
+
 type Zustand =
   | { art: 'laedt' }
-  | { art: 'leer' }
+  | Leer
   | { art: 'fehlt' }
   | {
       art: 'bereit';
@@ -47,7 +53,8 @@ type Zustand =
 /**
  * Wiederholen (PLAN §3.1, §4; ADR 0038 Nr. 3): Kartenwahl aus dem lokalen Stand des Kurses (fällige zuerst, dann schwache;
  * `waehleKarten`), Aufgaben dazu aus den Einheitenpaketen (`baueWiederholung`), gespielt mit dem Spieler als Lektion der Art
- * `wiederholung` (XP: 1 je 2 Karten). Ohne Karten ein freundlicher Leerzustand, ohne Druck. Zod, Ausgang und Spieler
+ * `wiederholung` (XP: 1 je 2 Karten). Ohne Karten steht der ganze Rahmen der Seite (`useRuhe`) und darin, wann wieder etwas
+ * dran ist (früheste `faellig` der Karten auf dem Gerät), dazu die nächste Lektion und der Wortschatz – ohne Druck. Zod, Ausgang und Spieler
  * kommen erst, wenn Karten gewählt sind (eigene Chunks).
  */
 export function WiederholenInsel({
@@ -56,6 +63,9 @@ export function WiederholenInsel({
   texte,
   spielerTexte,
   lernpfad,
+  wortschatz,
+  faelligText,
+  einleitung,
   spracherkennung = false,
   melden,
 }: {
@@ -64,6 +74,12 @@ export function WiederholenInsel({
   texte: WiederholenTexte;
   spielerTexte: SpielerTexte;
   lernpfad: { adresse: string; text: string };
+  /** zweiter Weg, wenn gerade nichts dran ist */
+  wortschatz: { adresse: string; text: string };
+  /** „{n} Wiederholungen fällig“ (`heute.faellig`) */
+  faelligText: string;
+  /** was hier geübt wird (`wiederholen.text`) */
+  einleitung: string;
   /** Schalter `lernapp_sprechen` (Spracherkennung im Browser) */
   spracherkennung?: boolean;
   /** Texte von „Fehler melden“, nur mit Schalter `lernapp_meldungen` (sonst kein Knopf) */
@@ -79,11 +95,15 @@ export function WiederholenInsel({
     let aktiv = true;
     async function laden(): Promise<Zustand> {
       const { sp, profil } = await vorhandenesProfil();
-      if (!profil) return { art: 'leer' };
+      if (!profil) return { art: 'leer', tage: [], weiter: null, ziffern: 'oestlich' };
       const p = await frischAbgeleitet(sp, profil);
       const karten = (await sp.alle('karten', profilBereich(p.id))).filter((k) => k.karte.startsWith(`${kurs}:`));
       const gewaehlt = waehleKarten(karten, { jetzt: new Date() });
-      if (!gewaehlt.length) return { art: 'leer' };
+      if (!gewaehlt.length) {
+        const [{ ziffern }, gemerkt] = await Promise.all([einstellungsSpeicher(ui).laden(), liesWeiter(sp, p.id)]);
+        const offen = gemerkt?.kurs === kurs && !(await sp.lies('lektionen', [p.id, gemerkt.lektion])) ? gemerkt : null;
+        return { art: 'leer', tage: rundentage(karten), weiter: offen, ziffern };
+      }
       void ladeSpieler().catch(() => undefined);
       const [v, { ladePaket }, e] = await Promise.all([ladeVerzeichnis(kurs), ladeTeile(), einstellungsSpeicher(ui).laden()]);
       const noetig = new Set(gewaehlt.map((k) => einheitDerKarte(k.karte)));
@@ -114,11 +134,51 @@ export function WiederholenInsel({
     };
   }, [kurs, ui]);
   useAusgangVorladen(z.art === 'bereit');
+  useRuhe(z.art === 'laedt' ? null : z.art === 'bereit');
 
   const fehlt = <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
   if (z.art === 'laedt') return <LadeTafel text={texte.laedt} />;
-  // nichts fällig: Die Wand ist fertig
-  if (z.art === 'leer') return <Leerfeld lage="fertig" text={texte.leer} weg={lernpfad} />;
+  if (z.art === 'leer') {
+    const { tage, weiter, ziffern } = z;
+    const { weiterMit, weiterNaechste } = spielerTexte.spieler;
+    const [vorTitel, nachTitel] = weiterMit.split('{titel}');
+    return (
+      <Leerfeld
+        // neues Gerät: erst die Vorzeichnung; sonst liegt die Wand
+        lage={tage.length ? 'fertig' : 'offen'}
+        text={texte.leer}
+        weg={
+          weiter
+            ? {
+                adresse: `${lernpfad.adresse}/ueben?l=${encodeURIComponent(weiter.lektion)}`,
+                text: weiter.titel ? (
+                  <span>
+                    {vorTitel}
+                    <span lang={istRichtung(kurs) ? zerlegeRichtung(kurs).ausgang : 'de'} dir="auto">
+                      {weiter.titel}
+                    </span>
+                    {nachTitel}
+                  </span>
+                ) : (
+                  weiterNaechste
+                ),
+              }
+            : lernpfad
+        }
+        neben={tage.length ? wortschatz : undefined}
+        bild={tage.length ? <Rundenkalender tage={tage} ui={ui} ziffern={ziffern} /> : undefined}
+      >
+        {tage.length ? (
+          <NaechsteRunde tage={tage} faelligText={faelligText} ui={ui} ziffern={ziffern} />
+        ) : (
+          // neues Gerät: was hier einmal steht (am Telefon trägt der kleine Kopf den Satz nur für Vorleseprogramme)
+          <p aria-hidden className="text-20 leading-einleitung text-pretty text-gruen-100 lg:hidden">
+            {einleitung}
+          </p>
+        )}
+      </Leerfeld>
+    );
+  }
   if (z.art === 'fehlt') return fehlt;
 
   const { sp, profil, lektion } = z;

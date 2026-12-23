@@ -1,6 +1,9 @@
 import { render } from '@react-email/render';
 import { MAILFARBE as F, MAILMASS as M } from './farben';
 import { hintergrund, MailRahmen, type MailStil, SCHRIFT_TEXT } from './Rahmen';
+import { vorschau } from './vorschautext';
+
+export { vorschau };
 
 /**
  * Mailvorlagen (ADR 0005, ADR 0011). Texte kommen fertig übersetzt herein (createTranslator im Ausgang).
@@ -9,14 +12,6 @@ import { hintergrund, MailRahmen, type MailStil, SCHRIFT_TEXT } from './Rahmen';
  */
 export type BestaetigungTexte = { betreff: string; anrede: string; text: string; hinweis: string; gruss: string; kontakt: string };
 export type BenachrichtigungTexte = { betreff: string; text: string; knopf: string; hinweis: string; link: string };
-
-/** Vorschautext: der erste Satz des Inhalts, höchstens 140 Zeichen in ganzen Wörtern. Es wird nichts hinzugefügt. */
-export function vorschau(text: string): string {
-  const zeile = text.trim();
-  const satz = /^.*?[.!?](?=\s|$)/.exec(zeile)?.[0] ?? zeile;
-  if (satz.length <= 140) return satz;
-  return satz.slice(0, 140).replace(/\s\S*$/, '');
-}
 
 /**
  * Stil des Link-Textes im Knopf. Der Innenabstand (14 × 24 px) liegt auf der Tabellenzelle, die Outlook zuverlässig

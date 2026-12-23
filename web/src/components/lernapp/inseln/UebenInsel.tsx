@@ -20,6 +20,7 @@ import { merkeLernstand } from '../lernstand';
 import type { KursStand } from '../teppich/Knuepfmoment';
 import type { MeldenTexte, SchreibabgabeTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
+import { useRuhe } from './ruhe';
 
 /** Spieler als eigener Chunk (KERN 4.0 §9: erst in der Lektion); Übungstypen lädt er selbst per `import()`. */
 const ladeSpieler = () => import('../Spieler');
@@ -63,6 +64,10 @@ export class SpielerGrenze extends Component<{ ersatz: ReactNode; children: Reac
   state = { fehler: false };
   static getDerivedStateFromError() {
     return { fehler: true };
+  }
+  componentDidCatch() {
+    // Es läuft keine Übung mehr: Der Rahmen der Seite kommt zurück
+    document.documentElement.removeAttribute('data-lektion');
   }
   render() {
     return this.state.fehler ? this.props.ersatz : this.props.children;
@@ -215,6 +220,7 @@ export function UebenInsel({
     };
   }, [l, kurs, ui]);
   useAusgangVorladen(z.art === 'bereit');
+  useRuhe(z.art === 'laedt' ? null : z.art === 'bereit');
   const gezeigt = z.art === 'bereit' ? z.lektion.schluessel : null;
   useLayoutEffect(() => {
     if (!gezeigt) return;
