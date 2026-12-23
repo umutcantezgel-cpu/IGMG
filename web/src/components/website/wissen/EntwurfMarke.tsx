@@ -12,11 +12,11 @@ export function EntwurfMarke({ text, className }: { text: string; className?: st
     <span
       data-wissen-entwurf-marke=""
       className={klassen(
-        'inline-flex w-fit shrink-0 items-center gap-1 rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung',
+        'inline-flex w-fit shrink-0 items-center gap-1.5 rounded-pill bg-warnung-toenung px-3 py-1 text-18 leading-tight font-bold text-warnung',
         className,
       )}
     >
-      <TriangleAlert aria-hidden className="size-4" />
+      <TriangleAlert aria-hidden className="size-5" />
       {text}
     </span>
   );

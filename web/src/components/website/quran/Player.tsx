@@ -227,13 +227,13 @@ export default function Player({
   }, [tempo]);
 
   const s = stellen[index];
-  const knopf = 'inline-flex size-12 items-center justify-center rounded-pill text-tinte hover:bg-sand';
-  const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-2 text-16';
+  const knopf = 'inline-flex size-12 items-center justify-center rounded-pill text-weiss hover:bg-weiss hover:text-tinte';
+  const feld = 'min-h-12 rounded-md bg-weiss px-2 text-18 text-tinte';
 
   return (
     <section aria-label={p.titel} className="player">
       <audio ref={audio} preload="auto" />
-      <div className="mx-auto flex max-w-(--container-lesen) flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-8">
         <div className="flex items-center gap-1">
           <button type="button" aria-label={p.vorher} onClick={() => springe(index - 1)} className={knopf}>
             <SkipBack aria-hidden className="size-5" />
@@ -242,7 +242,7 @@ export default function Player({
             type="button"
             aria-label={laeuft ? p.pause : p.abspielen}
             onClick={() => (laeuft ? audio.current?.pause() : void spiele(index))}
-            className="inline-flex size-12 items-center justify-center rounded-pill bg-gruen-700 text-weiss hover:bg-gruen-800"
+            className="inline-flex size-14 items-center justify-center rounded-pill bg-gold text-tinte hover:bg-weiss"
           >
             {laeuft ? <Pause aria-hidden className="size-5" /> : <Play aria-hidden className="size-5" />}
           </button>
@@ -251,9 +251,9 @@ export default function Player({
           </button>
         </div>
         <p className="min-w-0 flex-1 text-16">
-          <span className="font-bold">{s ? fuelle(p.stelle, { sure: s.sure, vers: s.vers }) : p.laden}</span>
+          <span className="zeit text-20">{s ? fuelle(p.stelle, { sure: s.sure, vers: s.vers }) : p.laden}</span>
           {aktuell ? (
-            <span className="block truncate text-tinte-2">
+            <span className="block truncate text-gruen-100">
               {fuelle(p.quelle, { rezitator: aktuell.rezitator, lizenz: aktuell.lizenz })}
             </span>
           ) : null}
@@ -303,14 +303,14 @@ export default function Player({
             type="checkbox"
             checked={folgen}
             onChange={(e) => setFolgen(e.target.checked)}
-            className="size-5 accent-gruen-700"
+            className="size-5 accent-gold"
           />
           {p.folgen}
         </label>
         <button type="button" aria-label={p.schliessen} onClick={onSchliessen} className={knopf}>
           <X aria-hidden className="size-5" />
         </button>
-        <p role="status" className="basis-full text-16 text-tinte-2 empty:hidden">
+        <p role="status" className="basis-full text-16 text-gruen-100 empty:hidden">
           {meldung}
         </p>
       </div>

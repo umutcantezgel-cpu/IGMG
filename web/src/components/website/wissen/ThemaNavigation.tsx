@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Link } from '@/i18n/link';
 import { cn } from '@/lib/utils';
 import { EntwurfMarke } from './EntwurfMarke';
@@ -7,8 +7,8 @@ import type { ThemaAnzeige } from './typen';
 export type ThemaNavigationProps = {
   /** Überschrift „Entdecken Sie diese Themen“. */
   titel: string;
-  gefiltertNach: string;
-  filterEntfernen: string;
+  /** Link zur Übersicht aller Themen, „Islamisches Wissen“ */
+  uebersicht: string;
   /** Alle sichtbaren Themen in Sortierreihenfolge. */
   themen: ThemaAnzeige[];
   /** Das Thema dieser Seite. */
@@ -16,51 +16,49 @@ export type ThemaNavigationProps = {
 };
 
 /**
- * Themenleiste der Themenseite (design/IslamicKnowledge.dc.html Z24–31, Blatt S14). Auf der Themenseite hat jedes
- * Thema eine eigene Adresse, deshalb sind die Schaltflächen des Designs hier Links. Das aktuelle Thema trägt
- * aria-current und das Häkchen; „Filter entfernen“ führt zur Übersicht. Themen „zur Prüfung“ tragen die Marke „Entwurf“
- * (ADR 0047). Server-Komponente ohne Client-Code (K-12).
+ * Themenleiste der Themenseite (Blatt S14, ADR 0055): alle Themen als große Zeilen auf Tiefgrün. Auf der Themenseite hat
+ * jedes Thema eine eigene Adresse, deshalb Links. Das aktuelle Thema trägt aria-current, Goldfläche und Häkchen; daneben
+ * der Weg zur Übersicht. Themen „zur Prüfung“ tragen die Marke „Entwurf“ (ADR 0047). Server-Komponente ohne
+ * Client-Code (K-12).
  */
-export function ThemaNavigation({ titel, gefiltertNach, filterEntfernen, themen, aktuell }: ThemaNavigationProps) {
+export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNavigationProps) {
   return (
-    <section aria-labelledby="thema-themen" className="flex flex-col gap-4">
-      <h2 id="thema-themen" className="text-display-2">
-        {titel}
-      </h2>
-      <ul aria-labelledby="thema-themen" className="grid raster-kacheln gap-3">
-        {themen.map((th) => {
-          const ist = th.schluessel === aktuell.schluessel;
-          return (
-            <li key={th.schluessel}>
-              <Link
-                href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: th.schluessel } }}
-                aria-current={ist ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-16 druck items-center justify-between gap-2 rounded-lg px-4 py-3 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte hover:shadow-s2',
-                  ist ? 'border-2 border-gruen-700 bg-gruen-50' : 'border border-linie bg-weiss',
-                )}
-              >
-                <span className="flex flex-col items-start gap-1">
-                  <span lang={th.label.lang}>{th.label.text}</span> {th.marke ? <EntwurfMarke text={th.marke} /> : null}
-                </span>
-                {ist ? <Check aria-hidden className="size-5 shrink-0 text-gruen-700" /> : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-18">
-          {gefiltertNach} <strong lang={aktuell.label.lang}>{aktuell.label.text}</strong>
-        </span>
-        <Link
-          href="/islamisches-wissen"
-          aria-label={`${filterEntfernen}: ${aktuell.label.text}`}
-          className="inline-flex min-h-12 druck items-center gap-1.5 rounded-md border border-rand bg-weiss px-3.5 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-tinte"
-        >
-          <X aria-hidden className="size-4" />
-          {filterEntfernen}
-        </Link>
+    <section aria-labelledby="thema-themen" className="bg-gruen-950 text-weiss">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+        <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <h2 id="thema-themen" className="text-display-2 font-bold text-balance">
+            {titel}
+          </h2>
+          <Link
+            href="/islamisches-wissen"
+            className="inline-flex min-h-14 druck items-center gap-3 self-end justify-self-start rounded-pill border-2 border-weiss px-7 text-20 font-bold text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte lg:justify-self-end"
+          >
+            {uebersicht}
+            <ArrowRight aria-hidden className="size-5" />
+          </Link>
+        </div>
+        <ul aria-labelledby="thema-themen" className="grid gap-x-12 md:grid-cols-2">
+          {themen.map((th) => {
+            const ist = th.schluessel === aktuell.schluessel;
+            return (
+              <li key={th.schluessel} className="flex border-t-2 border-weiss/30">
+                <Link
+                  href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: th.schluessel } }}
+                  aria-current={ist ? 'page' : undefined}
+                  className={cn(
+                    '-mx-4 flex min-h-14 w-full flex-1 items-center justify-between gap-4 px-4 py-2.5 font-display text-20 leading-tight font-bold no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-24',
+                    ist ? 'bg-gold text-tinte hover:text-tinte' : 'text-weiss hover:bg-weiss hover:text-tinte',
+                  )}
+                >
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                    <span lang={th.label.lang}>{th.label.text}</span> {th.marke ? <EntwurfMarke text={th.marke} /> : null}
+                  </span>
+                  {ist ? <Check aria-hidden className="size-7 shrink-0" /> : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

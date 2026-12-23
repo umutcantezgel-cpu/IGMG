@@ -42,7 +42,7 @@ export default async function HadithAuswahlSeite() {
       pfad={[{ label: th('breadcrumb'), ziel: '/hadith' }, { label: t('titel') }]}
     >
       <PageHeader kennung={th('breadcrumb')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt-klein md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
         {auswahl.hadithe.length ? (
           <div className="max-w-seitenkopf">
             <HadithListe
@@ -53,13 +53,13 @@ export default async function HadithAuswahlSeite() {
             />
           </div>
         ) : (
-          <div role="status" className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
+          <div role="status" className="flex flex-col items-start gap-5 rounded-lg bg-sand p-6 md:p-12">
             <Zustandsgrafik art="leer" />
-            <h2 className="font-text text-24 font-bold tracking-normal">{t('leerTitel')}</h2>
+            <h2 className="text-display-2 font-bold">{t('leerTitel')}</h2>
             <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('leerText')}</p>
             <Link
               href="/hadith"
-              className="inline-flex min-h-12 druck items-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
             >
               <ArrowLeft aria-hidden className="size-5" />
               {t('zurueck')}

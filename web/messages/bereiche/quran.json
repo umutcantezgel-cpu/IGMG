@@ -42,20 +42,24 @@
         "lesezeichenTitel": "Ihr Lesezeichen",
         "lesezeichenLink": "Zum Lesezeichen",
         "weiterlesenLeer": "Wenn Sie lesen, merkt sich dieses Gerät die Stelle. Hier geht es dann weiter.",
+        "weiterlesenBeginn": "Mit {name} beginnen",
         "geraetHinweis": "Nur auf diesem Gerät gespeichert.",
         "tajwidTitel": "Tajwid-Farben",
         "tajwidText": "Sechs Farben mit eigenem Linienmuster zeigen, wo eine Regel der Aussprache gilt.",
         "tajwidLink": "Zu den Tajwid-Regeln",
         "sucheHilfe": "Name in Umschrift oder arabischer Schrift, z. B. Yaseen.",
         "sprungLabel": "Weiter unten auf dieser Seite",
-        "nachOben": "Nach oben"
+        "nachOben": "Nach oben",
+        "bestand": "{suren} Suren · {verse} Verse · {cuz} Cüz",
+        "skylineText": "Jeder Pfeiler ist eine Sure, seine Höhe folgt der Zahl der Verse. Gelesen wird von rechts nach links, wie im gedruckten Quran."
       },
       "sure": {
         "blaettern": "Suren blättern",
         "navVorher": "Vorherige Sure",
         "navNaechste": "Nächste Sure",
         "verse": "Verse der Sure",
-        "basmala": "Basmala"
+        "basmala": "Basmala",
+        "secde": "Secde"
       },
       "cuz": {
         "titel": "Cüz {nr}",
@@ -165,9 +169,8 @@
         "untertitel": "Die Farben im Leser zeigen achtzehn Regeln der schönen Rezitation, gebündelt in sechs Familien. Jede Familie hat eine Farbe und ein eigenes Linienmuster.",
         "legendeTitel": "Farben und Muster",
         "legendeText": "Die Farbe allein trägt keine Bedeutung: Jede Familie ist zusätzlich an ihrer Linie unter den Buchstaben zu erkennen.",
-        "regeln": "{anzahl} Regeln",
+        "regeln": "{anzahl, plural, one {# Regel} other {# Regeln}}",
         "beispiel": "Erstes Vorkommen im Quran",
-        "beispielStelle": "Sure {sure}, Vers {vers}",
         "zumVers": "Im Leser öffnen: Sure {sure}, Vers {vers}",
         "keinBeispiel": "Kein Vorkommen im Text markiert.",
         "hinweis": "Erklärungen erscheinen hier erst, wenn unsere Lehrkraft sie verfasst und freigegeben hat."
@@ -235,20 +238,24 @@
         "lesezeichenTitel": "Ayraç",
         "lesezeichenLink": "Ayraca git",
         "weiterlesenLeer": "Okudukça bu cihaz kaldığınız yeri hatırlar. Buradan devam edebilirsiniz.",
+        "weiterlesenBeginn": "{name} ile başlayın",
         "geraetHinweis": "Yalnızca bu cihazda saklanır.",
         "tajwidTitel": "Tecvid renkleri",
         "tajwidText": "Kendi çizgi deseniyle altı renk, bir okuma kuralının nerede geçerli olduğunu gösterir.",
         "tajwidLink": "Tecvid kurallarına git",
         "sucheHilfe": "Latin ya da Arap harfleriyle ad, örn. Yaseen.",
         "sprungLabel": "Bu sayfanın devamında",
-        "nachOben": "Yukarı"
+        "nachOben": "Yukarı",
+        "bestand": "{suren} sure · {verse} ayet · {cuz} cüz",
+        "skylineText": "Her sütun bir suredir, yüksekliği ayet sayısına göredir. Sıra, basılı Kur'an'da olduğu gibi sağdan sola gider."
       },
       "sure": {
         "blaettern": "Sureler arasında gezinme",
         "navVorher": "Önceki sure",
         "navNaechste": "Sonraki sure",
         "verse": "Surenin ayetleri",
-        "basmala": "Besmele"
+        "basmala": "Besmele",
+        "secde": "Secde"
       },
       "cuz": {
         "titel": "{nr}. cüz",
@@ -360,7 +367,6 @@
         "legendeText": "Renk tek başına anlam taşımaz: Her grup, harflerin altındaki çizgisinden de tanınır.",
         "regeln": "{anzahl} kural",
         "beispiel": "Kur'an'daki ilk geçtiği yer",
-        "beispielStelle": "{sure}. sure, {vers}. ayet",
         "zumVers": "Okuyucuda aç: {sure}. sure, {vers}. ayet",
         "keinBeispiel": "Metinde işaretli bir yer yok.",
         "hinweis": "Açıklamalar, öğreticimiz yazıp onayladıktan sonra burada görünür."
@@ -428,20 +434,24 @@
         "lesezeichenTitel": "Your bookmark",
         "lesezeichenLink": "Go to bookmark",
         "weiterlesenLeer": "While you read, this device remembers your place. You can pick up from here.",
+        "weiterlesenBeginn": "Begin with {name}",
         "geraetHinweis": "Stored on this device only.",
         "tajwidTitel": "Tajweed colours",
         "tajwidText": "Six colours, each with its own line pattern, show where a rule of recitation applies.",
         "tajwidLink": "Go to the tajweed rules",
         "sucheHilfe": "Name in transliteration or Arabic script, e.g. Yaseen.",
         "sprungLabel": "Further down this page",
-        "nachOben": "Back to top"
+        "nachOben": "Back to top",
+        "bestand": "{suren} surahs · {verse} verses · {cuz} juz",
+        "skylineText": "Each pillar is a surah; its height follows the number of verses. Read from right to left, as in the printed Quran."
       },
       "sure": {
         "blaettern": "Browse surahs",
         "navVorher": "Previous surah",
         "navNaechste": "Next surah",
         "verse": "Verses of the surah",
-        "basmala": "Basmala"
+        "basmala": "Basmala",
+        "secde": "Sajdah"
       },
       "cuz": {
         "titel": "Juz {nr}",
@@ -551,9 +561,8 @@
         "untertitel": "The colours in the reader mark eighteen rules of beautiful recitation, grouped into six families. Each family has a colour and its own line pattern.",
         "legendeTitel": "Colours and patterns",
         "legendeText": "Colour alone carries no meaning: every family can also be recognised by the line beneath the letters.",
-        "regeln": "{anzahl} rules",
+        "regeln": "{anzahl, plural, one {# rule} other {# rules}}",
         "beispiel": "First occurrence in the Quran",
-        "beispielStelle": "Surah {sure}, verse {vers}",
         "zumVers": "Open in the reader: surah {sure}, verse {vers}",
         "keinBeispiel": "No occurrence is marked in the text.",
         "hinweis": "Explanations will appear here once our teacher has written and approved them."

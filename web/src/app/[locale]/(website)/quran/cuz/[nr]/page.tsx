@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Medaillon } from '@/components/website/quran/Medaillon';
 import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
+import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
+import { SternNummer } from '@/components/website/quran/Sternwand';
 import { SurenKopf } from '@/components/website/quran/SurenKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { PrayerTimesBarKompakt } from '@/components/website/PrayerTimesBarKompakt';
@@ -46,7 +47,7 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
   const nr = nummer((await params).nr);
   const sprache = await getLocale();
   const t = await getTranslations('quranSeite');
-  const [{ quelle }, bereiche] = await Promise.all([ladeQuranStand(), ladeCuzBereiche()]);
+  const [{ quelle, suren }, bereiche] = await Promise.all([ladeQuranStand(), ladeCuzBereiche()]);
   const bereich = bereiche.find((b) => b.nr === nr);
   if (!quelle || !bereich) notFound();
   const ausgaben = await ladeAusgaben(betriebsart(process.env) !== 'produktion');
@@ -62,11 +63,16 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
       sprachZiel={ziel(nr)}
       pfad={[{ label: t('breadcrumb'), ziel: '/quran' }, { label: t('cuz.titel', { nr }) }]}
       leiste={<PrayerTimesBarKompakt />}
+      daumen={false}
+      weiter={nr >= bereiche.length}
     >
       <SurenKopf
         kennung={t('cuz.kennung', { nr })}
         nr={nr}
         titel={t('cuz.titel', { nr })}
+        suren={suren}
+        von={bereich.von.sure}
+        bis={bereich.bis.sure}
         angaben={
           <span className="basis-full">
             {t('cuz.bereich', {
@@ -82,29 +88,25 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
         {cuz.abschnitte.map(({ sure, verse }) => {
           const ganz = verse[0]?.nr === 1;
           return (
-            <section
-              key={sure.nr}
-              aria-labelledby={`abschnitt-${sure.nr}`}
-              className="rounded-lg border border-linie bg-weiss px-4 py-4 shadow-s1 md:px-10 md:py-8"
-            >
-              <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-linie pb-4">
-                <Medaillon nr={sure.nr} groesse="mittel" />
+            <section key={sure.nr} aria-labelledby={`abschnitt-${sure.nr}`} className="flex flex-col gap-2">
+              <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-tinte pt-6">
+                <SternNummer nr={sure.nr} className="size-16! bg-kobalt text-20! text-weiss" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <h2 id={`abschnitt-${sure.nr}`} className="text-24">
+                  <h2 id={`abschnitt-${sure.nr}`} className="text-24 font-bold md:text-36">
                     {sure.umschrift}
                   </h2>
-                  <p className="text-16 text-tinte-2">
+                  <p className="text-18 text-tinte-2">
                     {sure.ort ? `${t(`ort.${sure.ort}`)} · ` : ''}
                     {ganz ? t('versAnzahl', { anzahl: sure.verseAnzahl }) : t('cuz.ab', { vers: verse[0]?.nr ?? 1 })}
                   </p>
                 </div>
-                <p lang="ar" dir="rtl" className="font-quran text-arabisch-2 text-tinte">
+                <p lang="ar" dir="rtl" className="font-kufi text-24 leading-tight font-semibold md:text-36 md:leading-tight">
                   {sure.nameAr}
                 </p>
                 <Link
                   href={{ pathname: '/quran/[sure]', params: { sure: String(sure.nr) } }}
                   prefetch={false}
-                  className="inline-flex min-h-12 basis-full items-center text-16 font-bold md:basis-auto"
+                  className="inline-flex min-h-12 basis-full items-center text-18 font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt"
                 >
                   {t('cuz.ganzeSure')}
                 </Link>
@@ -121,18 +123,33 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
                 start={verse[0]?.nr ?? 1}
                 style={{ counterReset: `vers ${(verse[0]?.nr ?? 1) - 1}` }}
                 className="verse"
-                dangerouslySetInnerHTML={{ __html: versListeHtml(sure.nr, verse, true) }}
+                dangerouslySetInnerHTML={{
+                  __html: mitRandrosen(
+                    versListeHtml(sure.nr, verse, true),
+                    secdeVerse(verse).map((vers) => ({ vers, text: t('sure.secde') })),
+                    sprache,
+                  ),
+                }}
               />
             </section>
           );
         })}
         <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
-        <QuranWeiter
-          label={t('cuz.blaettern')}
-          vorher={nr > 1 ? { ziel: ziel(nr - 1), text: t('cuz.navVorher'), name: t('cuz.titel', { nr: nr - 1 }) } : null}
-          naechste={nr < bereiche.length ? { ziel: ziel(nr + 1), text: t('cuz.navNaechste'), name: t('cuz.titel', { nr: nr + 1 }) } : null}
-        />
       </LeserRahmen>
+      <QuranWeiter
+        label={t('cuz.blaettern')}
+        vorher={nr > 1 ? { ziel: ziel(nr - 1), text: t('cuz.navVorher'), name: t('cuz.titel', { nr: nr - 1 }) } : null}
+        naechste={
+          nr < bereiche.length
+            ? {
+                ziel: ziel(nr + 1),
+                text: t('cuz.navNaechste'),
+                name: t('cuz.titel', { nr: nr + 1 }),
+                zeichen: <SternNummer nr={nr + 1} className="bg-gold text-tinte md:size-56! md:text-anzeige-96" />,
+              }
+            : null
+        }
+      />
     </Seitenrahmen>
   );
 }

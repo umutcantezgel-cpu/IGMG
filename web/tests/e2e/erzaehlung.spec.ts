@@ -77,26 +77,12 @@ test.describe('Über uns: Weg der Gemeinde (B-07 mit Eröffnung)', () => {
   });
 });
 
-test.describe('Quran: Cüz-Ring', () => {
-  test('30 Segmente, höchstens 8 Staffelschritte (K-007)', async ({ page }) => {
+test.describe('Quran: Sternwand der Cüz (ADR 0055)', () => {
+  test('30 Sterne, jeder öffnet seinen Cüz', async ({ page }) => {
     await page.goto('/quran');
-    const verzoegerungen = await page.evaluate(() => [
-      ...new Set([...document.querySelectorAll('.cuz-ring .cuz-segment')].map((e) => getComputedStyle(e).animationDelay)),
-    ]);
-    expect(await page.locator('.cuz-ring .cuz-segment').count()).toBe(30);
-    expect(verzoegerungen.length).toBeLessThanOrEqual(8);
-  });
-
-  test.describe('reduzierte Bewegung', () => {
-    test.use({ reducedMotion: 'reduce' });
-
-    test('Ring ohne Animation', async ({ page }) => {
-      await page.goto('/quran');
-      const namen = await page.evaluate(() => [
-        ...new Set([...document.querySelectorAll('.cuz-ring .cuz-segment')].map((e) => getComputedStyle(e).animationName)),
-      ]);
-      expect(namen).toEqual(['none']);
-    });
+    const sterne = page.locator('#cuz ol a');
+    await expect(sterne).toHaveCount(30);
+    await expect(sterne.last()).toHaveAttribute('href', '/quran/cuz/30');
   });
 });
 

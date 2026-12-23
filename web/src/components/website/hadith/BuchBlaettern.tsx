@@ -1,52 +1,34 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/link';
+import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
 import type { HadithBuchKurz } from '@/server/queries/hadith';
-
-const LINK =
-  'flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-linie bg-weiss px-4 py-3 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte hover:shadow-s2 druck';
+import { BuchStern } from './BuchStern';
 
 /**
- * Blättern zwischen den Büchern (Muster QuranWeiter): voriges und nächstes Buch mit Nummer und Titel der Quelle.
- * Fehlt eine Seite (Buch 1, letztes Buch), bleibt die Spalte leer. Server-Komponente.
+ * Blättern zwischen den Büchern am Ende der Buchseite: dieselbe Fläche wie im Koran-Leser (`QuranWeiter`), mit dem Titel
+ * der Quelle (Englisch) und der Nummer im goldenen Stern. Fehlt eine Seite (Buch 1, letztes Buch), entfällt sie.
  */
-export async function BuchBlaettern({
-  vorher,
-  naechstes,
-  spalte = false,
-}: {
-  vorher: HadithBuchKurz | null;
-  naechstes: HadithBuchKurz | null;
-  /** In der Begleitspalte untereinander statt nebeneinander */
-  spalte?: boolean;
-}) {
-  if (!vorher && !naechstes) return null;
+export async function BuchBlaettern({ vorher, naechstes }: { vorher: HadithBuchKurz | null; naechstes: HadithBuchKurz | null }) {
   const t = await getTranslations('hadith');
   const ziel = (b: HadithBuchKurz) => ({ pathname: '/hadith/bukhari/[buch]' as const, params: { buch: String(b.nr) } });
-  const inhalt = (b: HadithBuchKurz, richtung: string) => (
-    <span className="flex min-w-0 flex-col">
-      <span className="text-16 text-tinte-2">
-        {richtung} · {t('bukhari.buch', { nr: b.nr })}
-      </span>
-      <span lang="en" className="font-bold break-words">
-        {b.titelEn}
-      </span>
-    </span>
-  );
   return (
-    <nav aria-label={t('buch.blaettern')} className={spalte ? 'grid gap-3 md:grid-cols-2 lg:grid-cols-1' : 'grid gap-3 md:grid-cols-2'}>
-      {vorher ? (
-        <Link href={ziel(vorher)} rel="prev" className={LINK}>
-          <ArrowLeft aria-hidden className="size-5 shrink-0 text-gruen-700" />
-          {inhalt(vorher, t('buch.vorher'))}
-        </Link>
-      ) : null}
-      {naechstes ? (
-        <Link href={ziel(naechstes)} rel="next" className={`${LINK} justify-end text-end md:col-start-2 ${spalte ? 'lg:col-start-1' : ''}`}>
-          {inhalt(naechstes, t('buch.naechstes'))}
-          <ArrowRight aria-hidden className="size-5 shrink-0 text-gruen-700" />
-        </Link>
-      ) : null}
-    </nav>
+    <QuranWeiter
+      label={t('buch.blaettern')}
+      vorher={
+        vorher
+          ? { ziel: ziel(vorher), text: `${t('buch.vorher')} · ${t('bukhari.buch', { nr: vorher.nr })}`, name: vorher.titelEn, lang: 'en' }
+          : null
+      }
+      naechste={
+        naechstes
+          ? {
+              ziel: ziel(naechstes),
+              text: `${t('buch.naechstes')} · ${t('bukhari.buch', { nr: naechstes.nr })}`,
+              name: naechstes.titelEn,
+              lang: 'en',
+              zeichen: <BuchStern nr={naechstes.nr} art="weiter" />,
+            }
+          : null
+      }
+    />
   );
 }

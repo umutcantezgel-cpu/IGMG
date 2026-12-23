@@ -1,0 +1,13 @@
+/* Hatim-Sterne: Schraffur für „übernommen“ (Muster statt nur Farbe, WCAG 1.4.1) und der Auftritt in sechs Gruppen. */
+.hatim-schraffur {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-tuerkis-hell) 0 calc(var(--spacing) * 0.75),
+    transparent calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.75)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hatim-stern {
+    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) both;
+  }
+}

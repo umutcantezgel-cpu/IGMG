@@ -1,10 +1,10 @@
-import { ArrowLeft, BookOpen, ChevronRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { HatimZahlen, KNOPF_PRIMAER, tagText } from '@/components/website/hatim/HatimKarte';
-import { HatimRing, StandZeichen } from '@/components/website/hatim/HatimRing';
+import { HatimStand, KNOPF_GOLD, tagText } from '@/components/website/hatim/HatimKarte';
+import { HatimLegende, HatimWandLinks } from '@/components/website/hatim/HatimWand';
 import { morphStil } from '@/components/website/morph';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -14,7 +14,6 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { text } from '@/lib/i18n/inhalt';
 import { metadatenFuer } from '@/lib/seo/metadaten';
-import { cn } from '@/lib/utils';
 import { ladeHatimIds, ladeHatimOeffentlich } from '@/server/queries/hatim';
 
 export const ensureStatic = 'navigation';
@@ -37,7 +36,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/hatim/[i
   });
 }
 
-/** Hatim im Detail (B-19): großer Ring, Zahlen, die 30 Cüz mit Stand (ohne Namen) und Link in den Koran-Leser. */
+/** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und die Sternwand der 30 Cüz mit Stand (ohne Namen);
+ * jeder Stern führt in den Koran-Leser. */
 export default function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/[id]'>) {
   return (
     <Suspense fallback={null}>
@@ -45,12 +45,6 @@ export default function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/
     </Suspense>
   );
 }
-
-const STAND_RAHMEN = {
-  frei: 'border-linie bg-weiss',
-  vergeben: 'border-gruen-700 bg-weiss',
-  gelesen: 'border-gruen-700 bg-gruen-50',
-} as const;
 
 async function HatimDetail({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -72,7 +66,7 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
         oben={
           <Link
             href="/hatim"
-            className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-700 underline-offset-4 hover:underline"
+            className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-6 outline-licht-text hover:text-licht-text"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueck')}
@@ -84,75 +78,49 @@ async function HatimDetail({ params }: { params: Promise<{ locale: string; id: s
         titelStil={morphStil(`h-${h.id}-titel`, 'text')}
         untertitel={h.anlass?.de ? `${t('anlass')}: ${text(h.anlass, sprache)}` : undefined}
       />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt-klein md:px-8">
-        <section className="grid items-center gap-8 rounded-lg border border-linie bg-weiss p-6 shadow-s1 md:grid-cols-2 md:p-10">
-          <HatimRing
-            kennung={`detail-${h.id}`}
-            teile={h.teile}
-            zeichnen
-            stil={morphStil(`h-${h.id}-ring`)}
-            className="mx-auto w-full max-w-80"
-            label={t('ringLabel', { titel: titel.text, gelesen: h.gelesen, vergeben: h.vergeben - h.gelesen, frei: 30 - h.vergeben })}
-            mitte={{ zahl: `${h.gelesen}/30`, text: t('ringMitte') }}
-          />
-          <div className="flex flex-col gap-4">
-            <p className="text-18 text-tinte-2">
-              {t('beginn', { datum: tagText(h.beginn, sprache) })}
-              {h.ziel ? (
-                <>
-                  <br />
-                  {t('ziel', { datum: tagText(h.ziel, sprache) })}
-                </>
-              ) : null}
-            </p>
-            <h2 className="text-20 font-bold">{t('legende')}</h2>
-            <HatimZahlen h={h} kennung={`detail-${h.id}`} />
-            {h.status === 'abgeschlossen' ? (
-              <p className="rounded-md bg-gruen-50 px-4 py-3 font-bold text-gruen-800">{t('vollendetText')}</p>
-            ) : null}
-            {offen ? (
-              <div className="flex flex-col items-start gap-2">
-                <Link href="/mein-bereich/hatim" aria-label={t('uebernehmenLabel', { titel: titel.text })} className={KNOPF_PRIMAER}>
-                  <BookOpen aria-hidden className="size-5" />
-                  <span>{t('uebernehmen')}</span>
-                </Link>
-                <p className="text-16 text-tinte-2">{t('kontoHinweis')}</p>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        <section aria-labelledby="hatim-cuz" className="flex flex-col gap-4">
-          <h2 id="hatim-cuz" className="text-display-2">
-            {t('cuzTitel')}
-          </h2>
-          <p className="max-w-text text-tinte-2">{t('cuzEinleitung')}</p>
-          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {h.teile.map((stand, i) => {
-              const nr = i + 1;
-              return (
-                <li key={nr} data-stand={stand} className={cn('flex flex-col gap-1 rounded-md border-2 p-3', STAND_RAHMEN[stand])}>
-                  <span className="font-bold">{t('cuz', { nr })}</span>
-                  <span className="inline-flex items-center gap-2 text-16 text-tinte-2">
-                    <StandZeichen stand={stand} kennung={`liste-${nr}`} />
-                    {t(`stand.${stand}`)}
-                  </span>
-                  <Link
-                    href={{ pathname: '/quran/cuz/[nr]', params: { nr } }}
-                    aria-label={t('lesenLabel', { nr })}
-                    className="-mx-1 inline-flex min-h-12 items-center gap-1 self-start px-1 font-bold text-gruen-700 underline-offset-4 hover:underline"
-                  >
-                    {t('lesen')}
-                    <ChevronRight aria-hidden className="size-4" />
+      <section aria-labelledby="hatim-cuz" className="mt-10 bg-gruen-950 text-weiss md:mt-14">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+          <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <HatimStand gelesen={h.gelesen} />
+            <div className="flex flex-col gap-5 lg:items-end">
+              <p className="text-20 lg:text-end">
+                {t('beginn', { datum: tagText(h.beginn, sprache) })}
+                {h.ziel ? (
+                  <>
+                    <br />
+                    {t('ziel', { datum: tagText(h.ziel, sprache) })}
+                  </>
+                ) : null}
+              </p>
+              {offen ? (
+                <div className="flex flex-col gap-3 lg:items-end">
+                  <Link href="/mein-bereich/hatim" aria-label={t('uebernehmenLabel', { titel: titel.text })} className={KNOPF_GOLD}>
+                    {t('uebernehmen')}
                   </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <p className="max-w-text text-16 text-tinte-2">{t('datenschutz')}</p>
-      </div>
+                  <p className="text-18">{t('kontoHinweis')}</p>
+                </div>
+              ) : null}
+              {h.status === 'abgeschlossen' ? (
+                <p className="max-w-text font-feder text-24 leading-snug text-pretty md:text-30">{t('vollendetText')}</p>
+              ) : null}
+            </div>
+          </div>
+          <div className="grid gap-x-16 gap-y-6 border-t-2 border-weiss pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="flex flex-col gap-3">
+              <h2 id="hatim-cuz" className="text-display-2 font-bold">
+                {t('cuzTitel')}
+              </h2>
+              <p className="max-w-text text-20 leading-einleitung">{t('cuzEinleitung')}</p>
+            </div>
+            <div className="flex flex-col gap-4 lg:self-end">
+              <h3 className="text-20 font-bold">{t('legende')}</h3>
+              <HatimLegende gelesen={h.gelesen} vergeben={h.vergeben} />
+            </div>
+          </div>
+          <HatimWandLinks teile={h.teile} stil={morphStil(`h-${h.id}-ring`)} />
+        </div>
+      </section>
+      <p className="mx-auto w-full max-w-(--container-inhalt) px-4 py-abschnitt-klein text-18 text-tinte-2 md:px-8">{t('datenschutz')}</p>
     </Seitenrahmen>
   );
 }

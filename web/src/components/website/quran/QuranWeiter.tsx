@@ -1,36 +1,89 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Ziel } from '@/components/website/navigation';
 import { Link } from '@/i18n/link';
+import { klassen } from '@/lib/klassen';
 
-type Nachbar = { ziel: Ziel; text: string; name?: string };
+type Nachbar = {
+  ziel: Ziel;
+  text: string;
+  name: string;
+  /** Sprache des Namens, wenn sie von der Seite abweicht (Buchtitel der Hadith-Quelle) */
+  lang?: string;
+};
 
 /**
- * Blättern am Ende der Leseansicht (Sure oder Cüz): Links zum vorigen und nächsten Abschnitt mit Namen. Fehlt eine
- * Seite (erste oder letzte), bleibt ihr Platz leer; fehlen beide, entfällt die Leiste. Ohne Vorabruf: Suren sind groß.
+ * Blättern am Ende der Leseseiten (Sure, Cüz, Hadith-Buch; ADR 0055, Reddâde wie `WeiterMit`): die ganze Breite in Kobalt
+ * gehört dem nächsten Abschnitt, rechts sein Zeichen (arabischer Name oder Stern mit Nummer, reine Zierde), darunter eine
+ * Zeile zurück. Fehlt der nächste (letzter Abschnitt), bleibt nur die Zeile auf Tiefgrün, darunter
+ * übernimmt `WeiterMit`. Ohne Vorabruf:
+ * Suren sind groß.
  */
-export function QuranWeiter({ label, vorher, naechste }: { label: string; vorher: Nachbar | null; naechste: Nachbar | null }) {
+export function QuranWeiter({
+  label,
+  vorher,
+  naechste,
+}: {
+  label: string;
+  vorher: Nachbar | null;
+  naechste: (Nachbar & { zeichen?: ReactNode }) | null;
+}) {
   if (!vorher && !naechste) return null;
-  const linkKlasse =
-    'flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-linie bg-weiss px-4 py-3 text-18 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-tinte hover:shadow-s2 druck';
+  // Lange Wörter (Buchtitel der Quelle) stehen am Telefon eine Stufe kleiner, statt mitten im Wort zu brechen
+  const langesWort = naechste?.name.split(/\s/).some((w) => w.length > 11);
   return (
-    <nav aria-label={label} className="grid gap-3 border-t border-linie pt-8 md:grid-cols-2">
-      {vorher ? (
-        <Link href={vorher.ziel} rel="prev" prefetch={false} className={linkKlasse}>
-          <ArrowLeft aria-hidden className="size-5 shrink-0 text-gruen-700" />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-bold">{vorher.text}</span>
-            {vorher.name ? <span className="truncate text-16 text-tinte-2">{vorher.name}</span> : null}
+    <nav aria-label={label} className={naechste ? 'bg-kobalt text-weiss' : 'bg-gruen-950 text-weiss'}>
+      {naechste ? (
+        <Link
+          href={naechste.ziel}
+          rel="next"
+          prefetch={false}
+          className="group block text-weiss no-underline -outline-offset-6 outline-weiss hover:text-weiss"
+        >
+          <span className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-10 gap-y-8 px-4 py-14 md:min-h-[min(44svh,26rem)] md:px-8 md:py-16">
+            <span className="flex min-w-0 flex-1 basis-80 flex-col gap-3">
+              <span className="text-20 font-bold">{naechste.text}</span>
+              <span className="flex items-center gap-5">
+                <span
+                  lang={naechste.lang}
+                  className={klassen(
+                    'min-w-0 font-display text-display-1 font-bold tracking-titel text-balance break-words',
+                    langesWort && 'max-md:text-display-2',
+                  )}
+                >
+                  {naechste.name}
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-9 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-2 md:size-14"
+                />
+              </span>
+            </span>
+            {naechste.zeichen ? (
+              <span aria-hidden className="max-md:ms-auto">
+                {naechste.zeichen}
+              </span>
+            ) : null}
           </span>
         </Link>
       ) : null}
-      {naechste ? (
-        <Link href={naechste.ziel} rel="next" prefetch={false} className={`${linkKlasse} justify-end text-end md:col-start-2`}>
-          <span className="flex min-w-0 flex-col">
-            <span className="font-bold">{naechste.text}</span>
-            {naechste.name ? <span className="truncate text-16 text-tinte-2">{naechste.name}</span> : null}
-          </span>
-          <ArrowRight aria-hidden className="size-5 shrink-0 text-gruen-700" />
-        </Link>
+      {vorher ? (
+        <div className={naechste ? 'border-t-2 border-weiss/30' : undefined}>
+          <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+            <Link
+              href={vorher.ziel}
+              rel="prev"
+              prefetch={false}
+              className="flex min-h-18 flex-wrap items-center gap-x-3 py-3 text-18 text-weiss no-underline outline-weiss hover:text-weiss hover:underline md:text-20"
+            >
+              <ArrowLeft aria-hidden className="size-6 shrink-0" />
+              <span>{vorher.text}</span>
+              <span lang={vorher.lang} className="font-display font-bold">
+                {vorher.name}
+              </span>
+            </Link>
+          </div>
+        </div>
       ) : null}
     </nav>
   );

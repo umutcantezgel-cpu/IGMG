@@ -22,6 +22,7 @@ export function NachKlick({
   vollbild = false,
   linkZiel,
   kontext,
+  flaeche = 'bg-gruen-950',
 }: {
   einbettung: string;
   texte: NachKlickTexte;
@@ -35,23 +36,26 @@ export function NachKlick({
   linkZiel?: string;
   /** Kontext für Knopf und Link, wenn mehrere Einbettungen auf einer Seite stehen (z. B. der Videotitel, MUSTER §4). */
   kontext?: string;
+  /** Glasur der Fläche (Klasse); darauf muss Weiß lesbar sein. */
+  flaeche?: string;
 }) {
   const mitKontext = (sichtbar: string) => (kontext ? `${sichtbar}: ${kontext}` : undefined);
   const [geladen, setGeladen] = useState(false);
-  const flaeche = useRef<HTMLDivElement>(null);
+  const feld = useRef<HTMLDivElement>(null);
 
   // Der Knopf verschwindet beim Laden; der Fokus wandert deshalb in die Fläche, damit er nicht verloren geht (K-11).
   useEffect(() => {
-    if (geladen) flaeche.current?.focus();
+    if (geladen) feld.current?.focus();
   }, [geladen]);
 
   return (
     <div className={klassen('flex flex-col gap-3', verhaeltnis === 'karte' && 'flex-1')}>
       <div
-        ref={flaeche}
+        ref={feld}
         tabIndex={-1}
         className={klassen(
-          'relative flex items-center justify-center overflow-hidden rounded-lg bg-gruen-950 text-weiss',
+          'relative isolate flex items-center justify-center overflow-hidden text-weiss',
+          flaeche,
           verhaeltnis === 'video' ? 'aspect-video' : 'min-h-85 flex-1',
         )}
       >

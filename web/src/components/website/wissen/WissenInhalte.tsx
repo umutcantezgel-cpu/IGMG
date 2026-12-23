@@ -5,42 +5,69 @@ import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, 
 import { klassen } from '@/lib/klassen';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
 import { ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
-import { type Anzeige, type ArtikelAnzeige, type ExpertenAnzeige, REITER, type Reiter, type VideoAnzeige, type WissenTexte } from './typen';
+import {
+  type Anzeige,
+  type ArtikelAnzeige,
+  type ExpertenAnzeige,
+  REITER,
+  type Reiter,
+  type ThemaAnzeige,
+  type VideoAnzeige,
+  type WissenTexte,
+} from './typen';
 
-export type ThemaInselProps = {
+export type WissenInhalteProps = {
   /** BCP-47-Kennung der Sprache, für Groß- und Kleinschreibung beim Suchen (Türkisch: İ und ı). */
   sprache: string;
   texte: WissenTexte;
-  /** Name des Themas (Kennzeichen auf den Karten und im Dialog). */
-  thema: Anzeige;
-  /** Artikel und Videos dieses Themas (vom Server gefiltert). */
+  /** Namen der Themen (Angabe an den Artikeln und im Dialog). */
+  themen: ThemaAnzeige[];
+  /** Artikel und Videos, bereits nach Thema gefiltert. */
   artikel: ArtikelAnzeige[];
   videos: VideoAnzeige[];
-  /** Experten gelten für alle Themen: Der Filter des Designs wirkt nur auf Artikel und Videos. */
+  /** Experten gelten für alle Themen: Der Filter wirkt nur auf Artikel und Videos. */
   experten: ExpertenAnzeige[];
-  /** Server-gerenderte Themenleiste mit Filterzeile, zwischen Suche und Reitern (Designreihenfolge). */
-  themen: ReactNode;
   /**
    * Zustandsgrafik „leer“ für „keine Treffer“, vom Server fertig gerendert: Die Grafik (Achtstern mit Lucide-Pfaden) bleibt so
    * aus dem Client-Bundle (K-12, Welle 3 – JS-Grenze der Wissensseiten).
    */
   leerGrafik?: ReactNode;
+  /** Suchfeld auch bei wenigen Einträgen (Übersicht: Der Filter ändert die Zahl laufend). */
+  mitSuche?: boolean;
+  /** Reiter beim Öffnen; Vorgabe Artikel. */
+  start?: Reiter;
+  /** Zeile über den Reitern, z. B. das gewählte Thema. */
+  kopf?: ReactNode;
 };
 
 const REITER_ICON = { artikel: FileText, videos: Play, experten: Users } as const;
 
 type Dialog = { art: 'artikel' | 'video' | 'experte'; schluessel: string };
 
+/** Ab so vielen Artikeln und Videos lohnt die Suche; darunter steht alles auf einen Blick da. */
+const SUCHE_AB = 5;
+
 /**
- * Themenseite Islamisches Wissen (design/IslamicKnowledge.dc.html, Blatt S14, Route /islamisches-wissen/[thema]):
- * Suche, Reiter Artikel, Videos und Experten mit Dialogen. Das Thema steht in der Adresse, deshalb gibt es hier
- * kein Umschalten. Tastatur und Dialoge wie in der Übersicht (WissenInsel): Pfeiltasten, Pos1, Ende; natives
- * <dialog> mit Fokusrückgabe. Videos werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
+ * Suche und Reiter Artikel, Videos und Experten mit Dialogen – für die Übersicht (`WissenInsel` gibt die nach Thema
+ * gefilterten Listen) und für die Themenseite. Alle Felder stehen bereits im HTML; inaktive Reiter tragen nur `hidden`.
+ * Tastatur nach WAI-ARIA: Pfeiltasten, Pos1 und Ende. Dialoge sind native `<dialog>`-Elemente mit Fokusrückgabe. Videos
+ * werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
  */
-export function ThemaInsel({ sprache, texte, thema, artikel, videos, experten, themen, leerGrafik }: ThemaInselProps) {
+export function WissenInhalte({
+  sprache,
+  texte,
+  themen,
+  artikel,
+  videos,
+  experten,
+  leerGrafik,
+  mitSuche,
+  start,
+  kopf,
+}: WissenInhalteProps) {
   const id = useId();
   const [suche, setSuche] = useState('');
-  const [reiter, setReiter] = useState<Reiter>('artikel');
+  const [reiter, setReiter] = useState<Reiter>(start ?? 'artikel');
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const ausloeser = useRef<HTMLElement | null>(null);
@@ -54,6 +81,7 @@ export function ThemaInsel({ sprache, texte, thema, artikel, videos, experten, t
     if (!dialog && d.open) d.close();
   }, [dialog]);
 
+  const themaVon = (schluessel: string): Anzeige => themen.find((t) => t.schluessel === schluessel)?.label ?? { text: schluessel };
   const suchbegriff = suche.trim().toLocaleLowerCase(sprache);
   const passt = (titel: string, weiter = '') =>
     !suchbegriff || titel.toLocaleLowerCase(sprache).includes(suchbegriff) || weiter.toLocaleLowerCase(sprache).includes(suchbegriff);
@@ -131,31 +159,36 @@ export function ThemaInsel({ sprache, texte, thema, artikel, videos, experten, t
     reiterKnoepfe.current[neu]?.focus();
   }
 
+  const leer = (text: string) => (
+    <div className="flex flex-col items-start gap-5 py-10">
+      {leerGrafik}
+      <p className="max-w-text text-24 leading-snug font-bold">{text}</p>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-8">
-      <div className="relative max-w-180">
-        <label htmlFor={`${id}-suche`} className="sr-only">
-          {texte.suchLabel}
-        </label>
-        <Search aria-hidden className="pointer-events-none absolute top-4 left-4 size-6 text-tinte-2" />
-        <input
-          id={`${id}-suche`}
-          type="search"
-          value={suche}
-          onChange={(e) => setSuche(e.target.value)}
-          placeholder={texte.suchPlatzhalter}
-          className="h-14 w-full rounded-lg border border-rand bg-weiss pr-4 pl-13 text-18 placeholder:text-tinte-3"
-        />
-      </div>
+      {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
+        <div className="relative">
+          <label htmlFor={`${id}-suche`} className="sr-only">
+            {texte.suchLabel}
+          </label>
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt" />
+          <input
+            id={`${id}-suche`}
+            type="search"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            placeholder={texte.suchPlatzhalter}
+            className="min-h-16 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3"
+          />
+        </div>
+      ) : null}
 
-      {themen}
+      {kopf}
 
-      <div className="flex flex-col gap-6">
-        <div
-          role="tablist"
-          aria-label={texte.reiterGruppe}
-          className="flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-linie bg-sand p-1"
-        >
+      <div className="flex flex-col">
+        <div role="tablist" aria-label={texte.reiterGruppe} className="flex max-w-full flex-wrap gap-x-8 border-b-2 border-tinte">
           {reiterListe.map((r, i) => {
             const ist = reiter === r;
             const Icon = REITER_ICON[r];
@@ -174,90 +207,71 @@ export function ThemaInsel({ sprache, texte, thema, artikel, videos, experten, t
                 onClick={() => setReiter(r)}
                 onKeyDown={(e) => reiterTaste(e, i)}
                 className={klassen(
-                  'relative inline-flex min-h-12 druck items-center gap-2 rounded-md px-4.5 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
-                  ist ? 'bg-weiss text-gruen-800 shadow-s1' : 'text-tinte hover:text-gruen-800',
+                  'relative inline-flex min-h-14 cursor-pointer items-center gap-2.5 text-24 font-bold transition-colors duration-(--dauer-rueckmeldung)',
+                  ist ? 'text-kobalt' : 'text-tinte-2 hover:text-kobalt',
                 )}
               >
-                <Icon aria-hidden className="size-5" />
+                <Icon aria-hidden className="size-6" />
                 {reiterText[r]}
-                {ist ? <span aria-hidden className="absolute inset-x-3.5 bottom-1 h-0.75 rounded-xs bg-gruen-700" /> : null}
+                {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-kobalt" /> : null}
               </button>
             );
           })}
         </div>
 
         <div id={`${id}-feld-artikel`} role="tabpanel" aria-labelledby={`${id}-reiter-artikel`} hidden={reiter !== 'artikel'}>
-          <div className="flex flex-col gap-4">
-            <h3 className="text-24">{texte.artikelTitel}</h3>
-            <div role="status">
-              {gefArtikel.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
-                  {leerGrafik}
-                  <p className="max-w-text text-20 text-tinte-2">{texte.artikelLeer}</p>
-                </div>
-              ) : null}
-            </div>
-            <ul className="grid raster-karten gap-4">
-              {gefArtikel.map((a) => (
-                <li key={a.schluessel}>
-                  <ArtikelKarte
-                    artikel={a}
-                    thema={thema}
-                    texte={texte}
-                    onOeffnen={(ausloesend) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+          <h3 className="pt-6 text-20 font-bold text-tinte-2">{texte.artikelTitel}</h3>
+          <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
+          <ul>
+            {gefArtikel.map((a, i) => (
+              <li key={a.schluessel}>
+                <ArtikelKarte
+                  artikel={a}
+                  thema={themaVon(a.thema)}
+                  texte={texte}
+                  gross={i === 0}
+                  onOeffnen={(ausloesend) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend)}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div id={`${id}-feld-videos`} role="tabpanel" aria-labelledby={`${id}-reiter-videos`} hidden={reiter !== 'videos'}>
-          <div className="flex flex-col gap-4">
-            <div role="status">
-              {gefVideos.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 rounded-lg border border-linie bg-weiss px-6 py-12 text-center">
-                  {leerGrafik}
-                  <p className="max-w-text text-20 text-tinte-2">{texte.videosLeer}</p>
-                </div>
-              ) : null}
-            </div>
-            <ul className="grid raster-karten gap-4">
-              {gefVideos.map((v) => (
-                <li key={v.schluessel}>
-                  <VideoKarte
-                    video={v}
-                    texte={texte}
-                    onOeffnen={(ausloesend) => oeffne({ art: 'video', schluessel: v.schluessel }, ausloesend)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div role="status">{gefVideos.length === 0 ? leer(texte.videosLeer) : null}</div>
+          <ul>
+            {gefVideos.map((v) => (
+              <li key={v.schluessel}>
+                <VideoKarte
+                  video={v}
+                  texte={texte}
+                  onOeffnen={(ausloesend) => oeffne({ art: 'video', schluessel: v.schluessel }, ausloesend)}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
 
         {experten.length ? (
           <div id={`${id}-feld-experten`} role="tabpanel" aria-labelledby={`${id}-reiter-experten`} hidden={reiter !== 'experten'}>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-24">{texte.expertenTitel}</h3>
-                <span className="inline-flex items-center gap-1.5 rounded-pill bg-warnung-toenung px-2.5 py-0.5 text-16 font-bold text-warnung">
-                  <Info aria-hidden className="size-4" />
-                  {texte.expertenBadge}
-                </span>
-              </div>
-              <ul className="grid raster-kacheln gap-4">
-                {experten.map((e) => (
-                  <li key={e.schluessel}>
-                    <ExpertenKarte
-                      experte={e}
-                      texte={texte}
-                      onOeffnen={(ausloesend) => oeffne({ art: 'experte', schluessel: e.schluessel }, ausloesend)}
-                    />
-                  </li>
-                ))}
-              </ul>
+            <div className="flex flex-wrap items-center gap-3 pt-6">
+              <h3 className="text-20 font-bold text-tinte-2">{texte.expertenTitel}</h3>
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-warnung-toenung px-3 py-1 text-16 font-bold text-warnung">
+                <Info aria-hidden className="size-4" />
+                {texte.expertenBadge}
+              </span>
             </div>
+            <ul>
+              {experten.map((e) => (
+                <li key={e.schluessel}>
+                  <ExpertenKarte
+                    experte={e}
+                    texte={texte}
+                    onOeffnen={(ausloesend) => oeffne({ art: 'experte', schluessel: e.schluessel }, ausloesend)}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
       </div>
@@ -267,22 +281,22 @@ export function ThemaInsel({ sprache, texte, thema, artikel, videos, experten, t
         aria-labelledby={titelId}
         onClose={nachSchliessen}
         onClick={hintergrundKlick}
-        className="m-auto max-h-full w-full max-w-188 overflow-y-auto bg-transparent p-4 text-tinte backdrop:bg-tinte/55"
+        className="m-auto max-h-full w-full max-w-188 overflow-y-auto bg-transparent p-4 text-tinte backdrop:bg-tinte/70"
       >
         {dialog ? (
-          <div className="relative flex flex-col gap-4 rounded-lg bg-weiss p-5 md:p-8">
+          <div className="relative rounded-lg bg-papier">
             <button
               type="button"
               aria-label={texte.schliessen}
               onClick={schliesse}
-              className="absolute top-3 right-3 inline-flex size-12 druck items-center justify-center rounded-md border border-rand bg-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+              className="absolute top-4 right-4 inline-flex size-12 druck cursor-pointer items-center justify-center rounded-pill bg-weiss text-tinte outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold"
             >
               <X aria-hidden className="size-6" />
             </button>
             {artikelOffen ? (
               <ArtikelInhalt
                 artikel={artikelOffen}
-                thema={thema}
+                thema={themaVon(artikelOffen.thema)}
                 titelId={titelId}
                 aehnlich={aehnlich}
                 texte={texte}

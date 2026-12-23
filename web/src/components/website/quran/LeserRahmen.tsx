@@ -80,12 +80,12 @@ export async function LeserRahmen({
           tajwid: pfadFuer('/quran/tajwid', sprache),
         }}
       />
-      <div className="mx-auto flex max-w-(--container-lesen) flex-col gap-6 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-8">
+      <div className="mx-auto flex max-w-(--container-lesen) flex-col gap-8 px-4 pt-6 pb-abschnitt md:gap-12 md:px-8 md:pt-8">
         <p
           data-hinweis-ausstehend
           data-nur-uebersetzung
           hidden={!ausgabe?.ausstehend}
-          className="rounded-lg border border-warnung/40 bg-warnung-toenung px-4 py-3 text-16 text-warnung"
+          className="rounded-md bg-warnung-toenung px-5 py-4 text-18 text-warnung"
         >
           {t('leser.hinweisAusstehend')}
         </p>
@@ -93,7 +93,7 @@ export async function LeserRahmen({
           data-keine-uebersetzung
           data-nur-uebersetzung
           hidden={Boolean(ausgabe)}
-          className="rounded-lg border border-linie bg-sand px-4 py-3 text-16 text-tinte-2"
+          className="rounded-md bg-sand px-5 py-4 text-18 text-tinte-2"
         >
           {t('leser.keineUebersetzung')}
         </p>

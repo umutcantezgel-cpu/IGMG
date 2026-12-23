@@ -34,6 +34,7 @@
         "hin": "Hinflug",
         "rueck": "Rückflug",
         "flugText": "{von} nach {nach}",
+        "flugOhneStart": "Nach {nach}, Abflughafen noch nicht angegeben",
         "ohneAngabe": "nicht angegeben",
         "flughaefen": {
           "FRA": "Frankfurt (FRA)",
@@ -71,7 +72,8 @@
       "videos": {
         "titel": "Videos zu Hadsch und Umra",
         "text": "Die Filme stammen von IGMG Reisen und liegen bei YouTube; sie laden erst nach einem Klick. Die Sprache ist nicht bei jedem Video angegeben, die Titel haben wir übersetzt.",
-        "jahr": "Aus dem Jahr {jahr}"
+        "jahr": "Aus dem Jahr {jahr}",
+        "hinweisKurz": "Erst nach dem Klick gehen Daten an YouTube (Google), wie oben beschrieben."
       },
       "faqTitel": "Häufige Fragen zu Hadsch und Umra",
       "quelleSeite": "IGMG Reisen (igmgreisen.com)",
@@ -117,6 +119,7 @@
         "hin": "Gidiş",
         "rueck": "Dönüş",
         "flugText": "{von} – {nach}",
+        "flugOhneStart": "Varış: {nach}, kalkış havalimanı henüz belirtilmedi",
         "ohneAngabe": "belirtilmedi",
         "flughaefen": {
           "FRA": "Frankfurt (FRA)",
@@ -154,7 +157,8 @@
       "videos": {
         "titel": "Hac ve umre videoları",
         "text": "Videolar IGMG Reisen’e ait ve YouTube’da yayımlanıyor; ancak tıkladığınızda yüklenir. Her videonun dili belirtilmemiş; başlıkları biz çevirdik.",
-        "jahr": "{jahr} yılından"
+        "jahr": "{jahr} yılından",
+        "hinweisKurz": "Veriler ancak tıkladıktan sonra, yukarıda açıklandığı gibi YouTube’a (Google) aktarılır."
       },
       "faqTitel": "Hac ve umre hakkında sık sorulan sorular",
       "quelleSeite": "IGMG Reisen (igmgreisen.com)",
@@ -200,6 +204,7 @@
         "hin": "Outbound",
         "rueck": "Return",
         "flugText": "{von} to {nach}",
+        "flugOhneStart": "To {nach}, departure airport not yet given",
         "ohneAngabe": "not stated",
         "flughaefen": {
           "FRA": "Frankfurt (FRA)",
@@ -237,7 +242,8 @@
       "videos": {
         "titel": "Videos about Hajj and Umrah",
         "text": "The films are by IGMG Reisen and hosted on YouTube; they only load after a click. The spoken language is not stated for every video; we translated the titles.",
-        "jahr": "From {jahr}"
+        "jahr": "From {jahr}",
+        "hinweisKurz": "Only after you click is data sent to YouTube (Google), as described above."
       },
       "faqTitel": "Common questions about Hajj and Umrah",
       "quelleSeite": "IGMG Reisen (igmgreisen.com)",

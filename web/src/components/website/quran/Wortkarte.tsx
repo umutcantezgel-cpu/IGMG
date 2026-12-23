@@ -159,7 +159,7 @@ export default function Wortkarte({
       ? regelnImWort(daten, ziel.vers, ziel.pos).flatMap((s) => daten.regeln.filter((r) => r.schluessel === s))
       : [];
   const kleinerKnopf =
-    'inline-flex min-h-12 items-center gap-2 rounded-pill border border-rand bg-weiss px-4 text-16 font-bold transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 druck';
+    'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) hover:border-kobalt hover:bg-gruen-50 druck';
 
   return (
     <div ref={karte} popover="auto" role="dialog" aria-labelledby={titelId} tabIndex={-1} className="wortkarte outline-none">
@@ -182,7 +182,7 @@ export default function Wortkarte({
         <p lang="ar" dir="rtl" className="wortkarte-wort" dangerouslySetInnerHTML={{ __html: ziel.el.innerHTML }} />
         <p className="text-center text-16 text-tinte-2">{fuelle(w.stelle, { sure: ziel.sure, vers: ziel.vers, pos: ziel.pos })}</p>
 
-        <div className="mt-4 flex flex-col gap-4 border-t border-linie pt-4">
+        <div className="mt-4 flex flex-col gap-4 border-t-2 border-tinte pt-4">
           {daten === null ? (
             <p role="status" className="text-16 text-tinte-2">
               {w.laden}
@@ -197,7 +197,7 @@ export default function Wortkarte({
                 <p className="text-16">{vorkommen === 1 ? w.vorkommenEinmal : fuelle(w.vorkommen, { anzahl: vorkommen })}</p>
               ) : null}
               <section className="flex flex-col gap-1">
-                <h3 className="font-text text-16 font-bold">{w.bedeutung}</h3>
+                <h3 className="font-text text-18 font-bold">{w.bedeutung}</h3>
                 {ort || bedeutung ? (
                   <>
                     <p className="text-18">{ort ?? bedeutung?.b}</p>
@@ -215,7 +215,7 @@ export default function Wortkarte({
                 )}
               </section>
               <section className="flex flex-col gap-2">
-                <h3 className="font-text text-16 font-bold">{w.regeln}</h3>
+                <h3 className="font-text text-18 font-bold">{w.regeln}</h3>
                 {regeln.length ? (
                   <ul className="flex flex-wrap gap-2">
                     {regeln.map((r) => {
@@ -227,7 +227,7 @@ export default function Wortkarte({
                             type="button"
                             onClick={() => onRegel(r.schluessel)}
                             aria-label={fuelle(w.regelOeffnen, { name })}
-                            className={`${kleinerKnopf} pr-3 text-gruen-800`}
+                            className={`${kleinerKnopf} pr-3 text-tinte`}
                           >
                             <span aria-hidden className={`tj tj-${r.familie} tj-probe`}>
                               {FARBFELD}
@@ -246,7 +246,7 @@ export default function Wortkarte({
             </>
           )}
           <button type="button" onClick={onLesezeichen} className={`${kleinerKnopf} self-start text-tinte`}>
-            <Bookmark aria-hidden className="size-5 text-gruen-700" />
+            <Bookmark aria-hidden className="size-5 text-kobalt" />
             {fuelle(texte.leser.lesezeichen, { nr: ziel.vers })}
           </button>
         </div>

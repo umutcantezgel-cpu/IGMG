@@ -180,7 +180,7 @@ export default function TajwidLeiste({
         <span aria-hidden className="blatt-griff -mb-4" />
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-16 font-bold text-gruen-800">{l.kennung}</span>
+            <span className="text-18 font-bold text-kobalt">{l.kennung}</span>
             <h2 id={titelId} lang={regel && !regel.name[sprache as 'de'] ? 'de' : undefined} className="text-30">
               {name || '…'}
             </h2>
@@ -201,7 +201,7 @@ export default function TajwidLeiste({
             {/* Familie als Link zur Tajwid-Seite: Akzentgrün ohne Unterstreichung, Farbfeld davor (Sichtabnahme T-3) */}
             <a
               href={`${pfadTajwid}#familie-${regel.familie}`}
-              className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 no-underline hover:text-gruen-950 hover:underline"
+              className="inline-flex min-h-12 items-center gap-2 font-bold text-tinte no-underline hover:underline"
             >
               <span aria-hidden className={`tj tj-${regel.familie} tj-probe`}>
                 {FARBFELD}
@@ -214,12 +214,8 @@ export default function TajwidLeiste({
         ) : null}
 
         <section className="flex flex-col gap-2">
-          <h3 className="font-text text-16 font-bold">{fuelle(l.beispiel, { sure: wort.sure, vers: wort.vers })}</h3>
-          <p
-            lang="ar"
-            dir="rtl"
-            className="beispiel-wort rounded-lg border border-linie bg-weiss px-4 text-center font-quran text-arabisch-1"
-          >
+          <h3 className="font-text text-18 font-bold">{fuelle(l.beispiel, { sure: wort.sure, vers: wort.vers })}</h3>
+          <p lang="ar" dir="rtl" className="beispiel-wort rounded-md bg-weiss px-4 text-center font-quran text-arabisch-1">
             {beispiel.map((a, i) =>
               a.regeln.includes(schluessel) && regel ? (
                 <b key={i} className={`tj tj-${regel.familie} regel-markiert`}>
@@ -234,7 +230,7 @@ export default function TajwidLeiste({
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="font-text text-16 font-bold">{l.erklaerung}</h3>
+          <h3 className="font-text text-18 font-bold">{l.erklaerung}</h3>
           {kurz || erklaerung ? (
             <div className="fliesstext text-18">
               {kurz ? <p className="font-bold">{kurz}</p> : null}
@@ -247,12 +243,12 @@ export default function TajwidLeiste({
 
         {regel?.hoerbeispiel ? (
           <section className="flex flex-col gap-2">
-            <h3 className="font-text text-16 font-bold">{l.hoerbeispiel}</h3>
+            <h3 className="font-text text-18 font-bold">{l.hoerbeispiel}</h3>
             <audio controls preload="none" src={regel.hoerbeispiel} className="w-full" />
           </section>
         ) : null}
 
-        <a href={`${pfadTajwid}#regel-${schluessel}`} className="inline-flex min-h-12 items-center gap-2 self-start text-16 font-bold">
+        <a href={`${pfadTajwid}#regel-${schluessel}`} className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold">
           {l.alleRegeln}
           <ArrowRight aria-hidden className="size-5" />
         </a>

@@ -5,14 +5,17 @@ import { morphStil } from '@/components/website/morph';
 import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
+import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
 import { SurenKopf } from '@/components/website/quran/SurenKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { PrayerTimesBarKompakt } from '@/components/website/PrayerTimesBarKompakt';
+import { pfadFuer } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
 import { ausgabeFuer } from '@/lib/quran/ausgaben';
 import { satzLaenge, versListeHtml, VOLLSATZ_GRENZE } from '@/lib/quran/satz';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { betriebsart } from '@/lib/umgebung';
-import { ladeAusgaben, ladeQuranStand, ladeSure } from '@/server/queries/quran';
+import { ladeAusgaben, ladeCuzBereiche, ladeQuranStand, ladeSure } from '@/server/queries/quran';
 
 export const ensureStatic = 'navigation';
 
@@ -47,18 +50,30 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function QuranSurePage({ params }: { params: Promise<{ locale: string; sure: string }> }) {
   const nr = nummer((await params).sure);
-  const sprache = await getLocale();
+  const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('quranSeite');
   const { quelle, suren } = await ladeQuranStand();
   if (!quelle || !suren.some((s) => s.nr === nr)) notFound();
   // Übersetzung: freigegebene Ausgabe der Seitensprache; in Entwicklung/Vorschau auch ausstehende (mit Hinweis)
   const ausgaben = await ladeAusgaben(betriebsart(process.env) !== 'produktion');
   const ausgabe = ausgabeFuer(ausgaben, sprache);
-  const sure = await ladeSure(nr, ausgabe?.id ?? null);
+  const [sure, bereiche] = await Promise.all([ladeSure(nr, ausgabe?.id ?? null), ladeCuzBereiche()]);
   if (!sure) notFound();
   const index = suren.findIndex((s) => s.nr === nr);
   const vorher = suren[index - 1];
   const naechste = suren[index + 1];
+  // Randrosen: wo in dieser Sure ein Cüz beginnt, und Secde, wo die Quelle sie im Text anzeigt
+  const rosen = [
+    ...bereiche
+      .filter((b) => b.von.sure === nr)
+      .map((b) => ({
+        vers: b.von.vers,
+        nr: b.nr,
+        text: t('cuz.titel', { nr: b.nr }),
+        ziel: pfadFuer({ pathname: '/quran/cuz/[nr]', params: { nr: String(b.nr) } }, sprache),
+      })),
+    ...secdeVerse(sure.verse).map((vers) => ({ vers, text: t('sure.secde') })),
+  ];
   const mitBasmala = Boolean(sure.basmala) && nr !== 1 && nr !== 9;
 
   return (
@@ -68,13 +83,17 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
       sprachZiel={{ pathname: '/quran/[sure]', params: { sure: String(nr) } }}
       pfad={[{ label: t('breadcrumb'), ziel: '/quran' }, { label: sure.umschrift }]}
       leiste={<PrayerTimesBarKompakt />}
+      daumen={false}
+      weiter={!naechste}
     >
       <SurenKopf
         kennung={t('sureNr', { nr })}
         nr={nr}
         nameAr={sure.nameAr}
         titel={sure.umschrift}
-        medaillonStil={morphStil(`s-${nr}-bild`)}
+        suren={suren}
+        von={nr}
+        sternStil={morphStil(`s-${nr}-bild`)}
         titelStil={morphStil(`s-${nr}-titel`, 'text')}
         angaben={
           <>
@@ -86,7 +105,7 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
         }
       />
       <LeserRahmen sure={nr} cuz={null} ausgaben={ausgaben} ausgabe={ausgabe}>
-        <article aria-labelledby="sure-titel" className="rounded-lg border border-linie bg-weiss px-4 py-4 shadow-s1 md:px-10 md:py-8">
+        <article aria-labelledby="sure-titel">
           {mitBasmala ? (
             <p lang="ar" dir="rtl" className="basmala">
               {sure.basmala}
@@ -97,32 +116,39 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
             data-sure={nr}
             lang={ausgabe?.sprache ?? sprache}
             className="verse"
-            dangerouslySetInnerHTML={{ __html: versListeHtml(nr, sure.verse, false, satzLaenge(sure.verse) <= VOLLSATZ_GRENZE) }}
+            dangerouslySetInnerHTML={{
+              __html: mitRandrosen(versListeHtml(nr, sure.verse, false, satzLaenge(sure.verse) <= VOLLSATZ_GRENZE), rosen, sprache),
+            }}
           />
         </article>
         <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
-        <QuranWeiter
-          label={t('sure.blaettern')}
-          vorher={
-            vorher
-              ? {
-                  ziel: { pathname: '/quran/[sure]', params: { sure: String(vorher.nr) } },
-                  text: t('sure.navVorher'),
-                  name: `${vorher.nr} · ${vorher.umschrift}`,
-                }
-              : null
-          }
-          naechste={
-            naechste
-              ? {
-                  ziel: { pathname: '/quran/[sure]', params: { sure: String(naechste.nr) } },
-                  text: t('sure.navNaechste'),
-                  name: `${naechste.nr} · ${naechste.umschrift}`,
-                }
-              : null
-          }
-        />
       </LeserRahmen>
+      <QuranWeiter
+        label={t('sure.blaettern')}
+        vorher={
+          vorher
+            ? {
+                ziel: { pathname: '/quran/[sure]', params: { sure: String(vorher.nr) } },
+                text: t('sure.navVorher'),
+                name: `${vorher.nr} · ${vorher.umschrift}`,
+              }
+            : null
+        }
+        naechste={
+          naechste
+            ? {
+                ziel: { pathname: '/quran/[sure]', params: { sure: String(naechste.nr) } },
+                text: `${t('sure.navNaechste')} · ${naechste.nr}`,
+                name: naechste.umschrift,
+                zeichen: (
+                  <span lang="ar" dir="rtl" className="font-kufi text-ziffer leading-tight font-semibold text-gold">
+                    {naechste.nameAr}
+                  </span>
+                ),
+              }
+            : null
+        }
+      />
     </Seitenrahmen>
   );
 }

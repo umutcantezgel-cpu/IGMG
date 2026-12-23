@@ -117,7 +117,7 @@ describe('EntwurfHinweis und EntwurfMarke', () => {
     const html = renderToStaticMarkup(<EntwurfHinweis titel={w.titel} text={w.textKi} />);
     expect(html).toContain(`aria-label="${w.titel}"`);
     expect(html).toContain('data-wissen-entwurf="hinweis"');
-    expect(html).toContain(`<h2 class="text-18 font-bold">${w.titel}</h2>`);
+    expect(html).toContain(`<h2 class="text-24 leading-tight font-bold text-balance md:text-30">${w.titel}</h2>`);
     expect(html).toContain(w.textKi);
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
   });

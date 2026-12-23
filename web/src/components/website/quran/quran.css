@@ -1,5 +1,5 @@
 /*
- * Koran-Leser (O-Q01, H-Q01, H-Q02): Satz, Lesemodi, Wortkarte, Regel-Seitenleiste, Player und Cüz-Ring.
+ * Koran-Leser (O-Q01, H-Q01, H-Q02): Satz, Lesemodi, Wortkarte, Regel-Seitenleiste, Player, Suren-Skyline und Cüz-Sterne.
  * Nur auf den Koran-Seiten geladen. Farben, Maße, Schriften und Ebenen ausschließlich über die Tokens aus
  * src/app/globals.css. Bewegung nur über opacity/scale/translate/stroke-dashoffset, jede mit reduzierter Variante
  * (Register B-13 Mitlesen, B-14 Wortkarte, B-15 Regel-Seitenleiste, B-16 Tajwid-Farben ohne Bewegung).
@@ -57,7 +57,7 @@
   gap: calc(var(--spacing) * 4);
   /* Fläche der Tönung (B-13) reicht seitlich über die Textkante; content-visibility schneidet an der Box ab */
   margin-inline: calc(var(--spacing) * -4);
-  padding: calc(var(--spacing) * 7) calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
   border-top: 1px solid var(--color-linie);
   /* Lange Suren: nur sichtbare Verse werden gezeichnet; die Höhe bleibt nach dem ersten Zeichnen gemerkt */
   content-visibility: auto;
@@ -75,21 +75,20 @@
 .verse .vers-ar::after {
   content: '\a0\06DD' counter(vers, arabic-indic);
   white-space: nowrap;
-  color: var(--color-gruen-800);
+  color: var(--color-tuerkis);
 }
 /* Übersetzung mit hängender Versnummer (Zähler, kein Markup) */
 .vers-ue::before {
   content: counter(vers);
   padding-top: 0.15em;
-  font-size: var(--text-16);
-  font-weight: 700;
-  color: var(--color-gruen-800);
+  font: 600 var(--text-18) / 1.4 var(--font-display);
+  color: var(--color-kobalt);
   font-variant-numeric: tabular-nums;
 }
 .vers-ar {
   margin: 0;
   font-family: var(--font-quran);
-  font-size: calc(var(--text-arabisch-1) * var(--lese-faktor));
+  font-size: calc(var(--text-arabisch-1) * 1.1 * var(--lese-faktor));
   line-height: var(--text-arabisch-1--line-height);
   text-align: start;
   color: var(--color-tinte);
@@ -104,21 +103,99 @@
 }
 .versende {
   white-space: nowrap;
-  color: var(--color-gruen-800);
+  color: var(--color-tuerkis);
 }
 .vers-ue {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
   margin: 0;
-  max-width: calc(var(--container-text) + 2.25rem);
-  font-size: calc(var(--text-18) * (1 + (var(--lese-faktor) - 1) * 0.5));
-  line-height: 1.65;
+  max-width: calc(var(--container-text) + 2.75rem);
+  /* Übersetzungen stehen in der Buchschrift (ADR 0055 Nr. 5) */
+  font-family: var(--font-feder);
+  font-size: calc(var(--text-20) * (1 + (var(--lese-faktor) - 1) * 0.5));
+  line-height: 1.6;
   color: var(--color-tinte-2);
   hyphens: auto;
 }
 .leser[data-modus='uebersetzung'] .vers-ue {
   color: var(--color-tinte);
-  font-size: calc(var(--text-20) * (1 + (var(--lese-faktor) - 1) * 0.5));
+  font-size: calc(var(--text-24) * (1 + (var(--lese-faktor) - 1) * 0.5));
+}
+/* Randrose (Muster 16): Stern mit Nummer des Cüz bzw. leerer Stern für die Secde, immer mit Wort. Am Telefon eine Zeile
+   über dem Vers, ab lg im Rand links – innerhalb der Verszeile, weil content-visibility an ihrer Box abschneidet. */
+.randrose {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  font: 600 var(--text-18) / 1.3 var(--font-display);
+  color: var(--color-tinte);
+}
+.randrose b {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: calc(var(--spacing) * 13);
+  block-size: calc(var(--spacing) * 13);
+  background: radial-gradient(circle, var(--color-weiss) 18%, var(--color-koralle) 19%);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.randrose:has(a) b {
+  background: var(--color-tuerkis-hell);
+}
+.randrose a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--spacing) * 12);
+  color: var(--color-tinte);
+  text-decoration: underline 2px var(--color-tuerkis-hell);
+  text-underline-offset: 0.3em;
+}
+@media (width >= 64rem) {
+  .vers {
+    --rand: 10rem;
+    margin-inline-start: calc(var(--spacing) * -4 - var(--rand));
+    padding-inline-start: calc(var(--spacing) * 4 + var(--rand));
+  }
+  /* Versnummer groß im Rand, auf der Höhe der ersten arabischen Zeile */
+  .vers::after {
+    content: counter(vers);
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * 16);
+    inset-inline-start: calc(var(--spacing) * 4);
+    font: 500 var(--text-36) / 1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-kobalt);
+  }
+  .leser[data-modus='uebersetzung'] .vers::after {
+    inset-block-start: calc(var(--spacing) * 8);
+  }
+  .vers-ar {
+    font-size: calc(var(--text-arabisch-1) * 1.25 * var(--lese-faktor));
+  }
+  .vers-ue {
+    display: block;
+    max-width: var(--container-lesen);
+    font-size: calc(var(--text-24) * (1 + (var(--lese-faktor) - 1) * 0.5));
+    line-height: 1.5;
+  }
+  .vers-ue::before {
+    content: none;
+  }
+  .randrose {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * 9);
+    inset-inline-start: calc(var(--rand) - var(--spacing) * 13);
+    inline-size: calc(var(--spacing) * 13);
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    white-space: nowrap;
+    font-size: var(--text-16);
+  }
+  .randrose b {
+    font-size: var(--text-20);
+  }
 }
 .basmala {
   margin: 0;
@@ -259,7 +336,8 @@
     transform-origin: bottom center;
   }
   .wortkarte-inhalt {
-    max-height: 60dvh;
+    /* 60 % samt der beiden Randlinien der Karte */
+    max-height: calc(60dvh - 2px);
     padding-top: calc(var(--spacing) * 2);
   }
   .wortkarte::backdrop {
@@ -355,12 +433,6 @@ dialog.regel-leiste::backdrop {
   outline-offset: 2px;
 }
 
-/* ---------- Muster-Probe der Legende: Wort mit Familienfarbe und -linie ---------- */
-.muster-probe {
-  display: inline-block;
-  min-width: 2.5rem;
-  font-weight: 700;
-}
 /* Farbfeld einer Familie vor Knopf- und Linktext (W-1, T-3): kurzes Stück Linie in Farbe und Muster der Familie, der
    Text selbst bleibt Akzentgrün ohne Unterstreichung */
 .tj-probe {
@@ -370,49 +442,103 @@ dialog.regel-leiste::backdrop {
   white-space: pre;
   line-height: 1;
   text-underline-offset: 0.3em;
+  /* Die Linie hängt unter der Schriftlinie: auf Höhe der Buchstabenmitte heben */
+  translate: 0 -0.45em;
 }
 
 /* ---------- Player am unteren Rand ---------- */
+.player :focus-visible {
+  outline-color: var(--color-weiss);
+}
 .player {
   position: fixed;
   inset: auto 0 0 0;
   z-index: var(--ebene-player);
-  border-top: 1px solid var(--color-linie);
-  background: var(--color-weiss);
-  box-shadow: var(--shadow-s2);
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
   animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) both;
 }
 .leser:has(.player) {
   padding-bottom: calc(var(--spacing) * 40);
 }
 
-/* ---------- Cüz-Ring: Linie zeichnet sich einmal, Segmente treten in sechs Gruppen gestaffelt auf (K-007: ≤ 8 Schritte) ---------- */
-.cuz-segment {
-  fill: var(--color-weiss);
-  stroke: var(--color-gruen-100);
-  stroke-width: 1;
-  transition: fill var(--dauer-rueckmeldung) var(--ease-standard);
-  animation: einblenden var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel) + 200ms) both;
+/* ---------- Suren-Skyline (Kopf der Übersicht): Pfeiler nach Verszahl, Farben aus dem Licht der Tageszeit ---------- */
+.skyline {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  block-size: 9rem;
 }
-/* Wechselnde Tönung wie eine Rosette: jeder zweite Cüz auf Grün-50 */
-.cuz-ring a:nth-of-type(even) .cuz-segment {
-  fill: var(--color-gruen-50);
+.skyline a {
+  position: relative;
+  flex: 1 1 0;
+  block-size: var(--h);
+  background: var(--licht-text);
+  transform-origin: bottom;
 }
-.cuz-ring a:hover .cuz-segment,
-.cuz-ring a:focus-visible .cuz-segment {
-  fill: var(--color-gruen-100);
-  stroke: var(--color-gruen-700);
+.skyline a[data-ort='medeni'] {
+  background: var(--licht-linie);
 }
-.cuz-ring a:hover .cuz-zahl {
-  fill: var(--color-gruen-800);
+/* Name der Sure über dem Pfeiler unter dem Zeiger */
+.skyline a > span {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: 1;
+  margin-block-end: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pill);
+  background: var(--color-koralle);
+  color: var(--color-weiss);
+  font: 600 var(--text-18) / 1.4 var(--font-display);
+  white-space: nowrap;
+  visibility: hidden;
 }
-.cuz-zahl {
-  fill: var(--color-tinte-2);
-  font-family: var(--font-text);
-  font-size: var(--text-16);
-  font-weight: 700;
-  pointer-events: none;
-  animation: einblenden var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel) + 400ms) both;
+.skyline a:nth-child(n + 70) > span {
+  right: auto;
+  left: 0;
+}
+@media (width >= 48rem) {
+  .skyline {
+    gap: 2px;
+    block-size: 18rem;
+  }
+}
+@media (width >= 64rem) {
+  .skyline {
+    gap: 3px;
+    block-size: 21rem;
+  }
+}
+@media (hover: hover) and (width >= 48rem) {
+  .skyline a {
+    pointer-events: auto;
+  }
+  .skyline a:hover {
+    background: var(--color-koralle);
+  }
+  .skyline a:hover > span {
+    visibility: visible;
+  }
+}
+/* Legende: ein Stück Himmel mit einem Pfeiler darin, damit beide Farben in jedem Licht zu sehen sind */
+.skyline-probe {
+  inline-size: calc(var(--spacing) * 6);
+  block-size: calc(var(--spacing) * 6);
+  background: linear-gradient(var(--licht-text) 0 0) 50% 100% / 40% 75% no-repeat var(--licht-1);
+}
+.skyline-probe[data-ort='medeni'] {
+  background-image: linear-gradient(var(--licht-linie) 0 0);
+}
+
+/* ---------- Bewegung nur ohne Wunsch nach Reduktion: Pfeiler wachsen von rechts nach links, Cüz-Sterne in sechs Gruppen ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .skyline a {
+    animation: wachsen 480ms var(--ease-eintritt) calc(var(--i) * 4ms) both;
+  }
+  .cuz-stern {
+    animation: hervortreten var(--dauer-auftritt) var(--ease-eintritt) calc(var(--gruppe) * var(--staffel)) both;
+  }
 }
 
 /* ---------- Bewegung reduziert: alles steht sofort im Endzustand ---------- */
@@ -435,8 +561,6 @@ dialog.regel-leiste::backdrop {
   .vers::before {
     transition: none;
   }
-  .cuz-segment,
-  .cuz-zahl,
   .player {
     animation: none;
   }
@@ -444,7 +568,7 @@ dialog.regel-leiste::backdrop {
 
 /* ---------- Tajwid-Seite: Beispielvers mit nur dieser Regel, markiert ---------- */
 .beispiel-vers {
-  font-size: var(--text-arabisch-2);
+  font-size: var(--text-arabisch-1);
   line-height: var(--text-arabisch-2--line-height);
 }
 .beispiel-vers .tj {

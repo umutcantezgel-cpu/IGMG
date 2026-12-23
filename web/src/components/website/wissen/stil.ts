@@ -1,19 +1,17 @@
-/** Gestaltung der Karten und Dialoginhalte: ausschließlich Tokens aus globals.css (K-04). */
+/** Gestaltung der Zeilen und Dialoginhalte: ausschließlich Tokens aus globals.css (K-04, ADR 0055). */
 
-/** Schraffierte Fläche statt Foto (Utility aus globals.css: 135°-Streifen aus Tokens). */
-export const STREIFEN = 'streifen-platzhalter';
+/** Eine Zeile im Register der Inhalte: kräftige Linie statt Karte, die ganze Zeile öffnet den Dialog. */
+export const ZEILE =
+  'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-b-2 border-linie py-5 transition-colors duration-(--dauer-rueckmeldung) hover:border-kobalt md:py-6';
 
-/** Karte wie im Design: weiß, Linie, 12 px Radius; Hover: grüner Rand und Schatten 2 (REFERENZ §2). */
-export const KARTE =
-  'flex h-full flex-col gap-3 rounded-lg border border-linie bg-weiss p-6 shadow-s1 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:shadow-s2';
+/** Pfeilkreis der Zeile wie auf der Startseite; der Text steht als Name am Knopf, Klickfläche ist die ganze Zeile. */
+export const ZEILEN_KNOPF =
+  'grid size-12 cursor-pointer place-items-center rounded-pill border-2 border-kobalt text-kobalt transition-colors duration-(--dauer-rueckmeldung) after:absolute after:inset-0 group-hover:bg-kobalt group-hover:text-weiss md:size-14';
 
-/** Umrissknopf „Weiterlesen“ und „Mehr erfahren“ (2 px Rand, daher px-5.5 wie im Knopf der Startseite). */
-export const UMRISS =
-  'mt-auto inline-flex min-h-12 items-center gap-2 self-start rounded-md border-2 border-gruen-700 bg-weiss px-5.5 font-bold text-gruen-800 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 druck';
-
-/** Voller Knopf in Grün: „Video ansehen“ und „Artikel anzeigen“. */
+/** Voller Knopf: „Artikel anzeigen“ im Dialog. */
 export const VOLL =
-  'inline-flex min-h-12 items-center gap-2 self-start rounded-md bg-gruen-700 px-6 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 druck';
+  'inline-flex min-h-14 druck cursor-pointer items-center gap-2 self-start rounded-pill bg-kobalt px-7 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-tinte';
 
-/** Kennzeichen des Themas auf einer Karte und im Dialog. */
-export const THEMA_TAG = 'inline-flex rounded-pill bg-gruen-50 px-3 py-0.5 font-bold text-gruen-800';
+/** Kopf des Dialogs: starke Platte in Kobalt, rechts bleibt Platz für „Schließen“. */
+export const DIALOG_KOPF = 'flex flex-col gap-3 rounded-t-lg bg-kobalt py-8 ps-6 pe-20 text-weiss md:py-10 md:ps-10 md:pe-24';
+export const DIALOG_FELD = 'flex flex-col gap-5 px-6 pt-7 pb-8 text-20 md:px-10 md:pt-9 md:pb-10';

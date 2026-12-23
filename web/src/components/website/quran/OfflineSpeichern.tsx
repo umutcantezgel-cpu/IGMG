@@ -109,7 +109,7 @@ export default function OfflineSpeichern({
       : fortschritt.fertig / Math.max(1, fortschritt.dateien)
     : 0;
   const knopf =
-    'inline-flex min-h-12 items-center gap-2 rounded-pill border px-4 text-16 font-bold transition duration-(--dauer-rueckmeldung) druck';
+    'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) druck';
 
   return (
     <div className="flex flex-col gap-3">
@@ -118,7 +118,7 @@ export default function OfflineSpeichern({
         <div className="flex flex-wrap items-center gap-3">
           <Ring anteil={Math.min(1, anteil)} beschriftung={texte.fortschritt} />
           <span className="tabular-nums">{fuelle(texte.laeuft, { mb: mb(fortschritt.geladen) })}</span>
-          <button type="button" onClick={() => abbruch.current?.abort()} className={`${knopf} border-rand bg-weiss text-tinte`}>
+          <button type="button" onClick={() => abbruch.current?.abort()} className={`${knopf} border-tinte bg-weiss text-tinte`}>
             <X aria-hidden className="size-5" />
             {texte.abbrechen}
           </button>
@@ -127,7 +127,7 @@ export default function OfflineSpeichern({
         <div className="flex flex-wrap items-center gap-3">
           <CircleCheck aria-hidden className="size-6 shrink-0 text-gruen-700" />
           <span>{fuelle(texte.gespeichert, { datum: new Date(eintrag.zeit).toLocaleDateString(), mb: mb(eintrag.bytes) })}</span>
-          <button type="button" onClick={() => void weg()} className={`${knopf} border-rand bg-weiss text-tinte hover:border-fehler`}>
+          <button type="button" onClick={() => void weg()} className={`${knopf} border-tinte bg-weiss text-tinte hover:border-fehler`}>
             <Trash2 aria-hidden className="size-5" />
             {texte.entfernen}
           </button>
@@ -149,7 +149,7 @@ export default function OfflineSpeichern({
           <button
             type="button"
             onClick={() => void starte()}
-            className={`${knopf} border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50`}
+            className={`${knopf} border-kobalt bg-weiss text-kobalt hover:bg-kobalt hover:text-weiss`}
           >
             <Download aria-hidden className="size-5" />
             {texte.speichern}

@@ -60,7 +60,7 @@ describe('KarteNachKlick als Hülle', () => {
   it('zeigt Platzhalter, Knopf ohne zusätzliches aria-label und Hinweis, aber weder Karte noch Link', () => {
     expect(html).not.toContain('<iframe');
     expect(html).not.toContain('openstreetmap');
-    expect(html).toContain('<p class="text-16 text-tinte-2">Karte: Anfahrt</p>');
+    expect(html).toContain('>Karte: Anfahrt</p>');
     expect(html).toContain('<button type="button" class=');
     expect(html).toContain('>Karte laden</button>');
     expect(html).toContain('Hinweis OSM');

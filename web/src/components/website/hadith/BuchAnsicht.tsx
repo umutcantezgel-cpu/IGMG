@@ -10,10 +10,11 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { buchTeilZiel } from '@/lib/hadith/anzeige';
 import { text } from '@/lib/i18n/inhalt';
-import type { HadithBuch } from '@/server/queries/hadith';
+import { ladeHadithUebersicht, type HadithBuch } from '@/server/queries/hadith';
 import { hadithAbschnitte, type HadithAbschnitt } from './abschnitte';
 import { BuchBlaettern } from './BuchBlaettern';
 import { BuchStern } from './BuchStern';
+import { BuecherregalKlein } from './Buecherregal';
 import { HadithListe } from './HadithListe';
 import { QuellenZeile } from './QuellenZeile';
 import { TeilNavigation } from './TeilNavigation';
@@ -22,8 +23,9 @@ import { TeilNavigation } from './TeilNavigation';
  * Buchseite und Teilseiten von Sahih al-Bukhari (AUFTRAG 3.3): Kopf mit Rückweg, Kennung, dem Hinweis auf den Titel der
  * Quelle (Englisch) und dem Titel in einer Zeile mit der Buchnummer im Achtstern (Morph-Ziel der Kachel; Sichtabnahme
  * H-3, H-4), darunter die Hadithe dieses Teils in der Reihenfolge der Quelle. Ab lg begleitet eine mitlaufende Spalte
- * den Lesetext (Umfang, Nummernbereich, Teile, Blättern, Quelle); bis lg steht unter dem Kopf eine kompakte Leiste mit
- * Umfang, Nummern und dem Weg weiter, die Spalte folgt der Liste (H-2). Auf langen Strecken führt „Nach oben“ zurück.
+ * den Lesetext (Umfang, Nummernbereich, Teile, Quelle); bis lg steht unter dem Kopf eine kompakte Leiste mit
+ * Umfang, Nummern und dem Weg weiter, die Spalte folgt der Liste (H-2). Auf langen Strecken führt „Nach oben“ zurück, am Ende
+ * steht das nächste Buch groß über die ganze Breite.
  * Lange Bücher stehen in Teilen zu je 100 Hadithen, Teil 1 ist die Buchseite. Sichtabnahme Runde 2: Die Gebetsleiste
  * steht als eine Zeile (X-8); die Liste ist in Abschnitte zu je 10 gegliedert, die Sprungleiste führt zu ihnen – bis lg
  * in der kompakten Leiste unter dem Kopf, ab lg in der mitlaufenden Spalte (H-6). Runde 3 (HB-8): Bis lg folgt der Liste
@@ -32,7 +34,7 @@ import { TeilNavigation } from './TeilNavigation';
  */
 export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
   const sprache = (await getLocale()) as Locale;
-  const [t, th] = await Promise.all([getTranslations('hadith.buch'), getTranslations('hadith')]);
+  const [t, th, { buecher }] = await Promise.all([getTranslations('hadith.buch'), getTranslations('hadith'), ladeHadithUebersicht()]);
   const { buch: b, hadithe, teil, teile } = daten;
   const name = text(daten.sammlung.name, sprache) || th('bukhari.titel');
   const kennung = t('kennung', { nr: b.nr });
@@ -55,6 +57,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
       seite="hadith"
       sprachZiel={ziel}
       leiste={<PrayerTimesBarKompakt />}
+      weiter={!daten.naechstes}
       pfad={[
         { label: th('breadcrumb'), ziel: '/hadith' },
         { label: name, ziel: '/hadith/bukhari' },
@@ -67,7 +70,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
         oben={
           <Link
             href="/hadith/bukhari"
-            className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4"
+            className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-6 outline-licht-text hover:text-licht-text"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueck')}
@@ -85,33 +88,32 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
             ? `${t('untertitelKurz', { anzahl: b.anzahl })} ${t('teilHinweis', { teile })}`
             : t('untertitelKurz', { anzahl: b.anzahl })
         }
+        kinder={<BuecherregalKlein buecher={buecher} nr={b.nr} className="mt-2 h-14 w-full max-w-(--container-lesen) md:h-20" />}
       />
-      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-10 px-4 pt-8 pb-abschnitt-klein md:px-8 md:pt-12 lg:grid-cols-3 lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-6 max-lg:pb-12 lg:col-span-2">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-10 px-4 pt-6 pb-abschnitt md:px-8 md:pt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-20">
+        <div className="flex min-w-0 flex-col gap-10 max-lg:pb-12">
           {/* Bis lg: Umfang, Nummern und der Weg weiter gleich unter dem Kopf (die Spalte folgt erst nach der Liste) */}
           {hadithe.length ? (
-            <div className="flex flex-col rounded-lg border border-linie bg-weiss shadow-s1 lg:hidden">
-              <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 py-1 ps-4 pe-1">
-                <p className="text-16">
+            <div className="flex flex-col gap-4 lg:hidden">
+              <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-2 rounded-md bg-kobalt py-1 ps-4 pe-1 text-weiss">
+                <p className="text-18">
                   <span className="font-bold">{th('bukhari.anzahl', { anzahl: b.anzahl })}</span>
-                  <span aria-hidden className="text-tinte-2">
-                    {' · '}
-                  </span>
-                  <span className="text-tinte-2 tabular-nums">
+                  <span aria-hidden>{' · '}</span>
+                  <span className="tabular-nums">
                     {t('leisteNummern', { von: hadithe[0].nummer, bis: hadithe.at(-1)?.nummer ?? hadithe[0].nummer })}
                   </span>
                 </p>
                 {weiter ? (
                   <Link
                     href={weiter.href}
-                    className="ms-auto inline-flex min-h-12 druck items-center gap-2 rounded-md px-2 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800"
+                    className="ms-auto inline-flex min-h-12 druck items-center gap-2 rounded-pill px-3 text-18 font-bold whitespace-nowrap text-weiss no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-kobalt"
                   >
                     {weiter.text}
                     <ArrowRight aria-hidden className="size-5" />
                   </Link>
                 ) : null}
               </div>
-              {sprung ? <div className="border-t border-linie px-3 pt-3 pb-3 md:px-4">{sprung}</div> : null}
+              {sprung}
             </div>
           ) : null}
           {hadithe.length ? (
@@ -126,7 +128,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
             <Link
               href={buchTeilZiel(b.nr, teil + 1)}
               rel="next"
-              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-md border border-gruen-700 bg-weiss px-4 py-2 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50"
+              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-pill bg-kobalt px-7 py-3 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
             >
               {t('weiter', { teil: teil + 1 })}
               <ArrowRight aria-hidden className="size-5" />
@@ -134,27 +136,23 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
           ) : null}
         </div>
         {/* Begleitspalte: ab lg mitlaufend neben dem Lesetext, auf dem Telefon nach der Liste */}
-        <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-8">
+        <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-8">
           {hadithe.length ? (
-            <dl className="grid grid-cols-2 gap-3 rounded-lg border border-linie bg-weiss p-5 shadow-s1">
-              <div className="flex flex-col">
-                <dt className="text-16 text-tinte-2">{t('umfang')}</dt>
-                <dd className="font-bold">{th('bukhari.anzahl', { anzahl: b.anzahl })}</dd>
-              </div>
-              <div className="flex flex-col">
-                <dt className="text-16 text-tinte-2">{t('nummern')}</dt>
-                <dd className="font-bold tabular-nums">
-                  {hadithe[0].nummer}–{hadithe.at(-1)?.nummer}
-                </dd>
-              </div>
+            <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 rounded-lg bg-kobalt p-6 text-weiss md:p-8">
+              <dt className="text-18">{t('umfang')}</dt>
+              <dd className="zeit text-24">{th('bukhari.anzahl', { anzahl: b.anzahl })}</dd>
+              <dt className="text-18">{t('nummern')}</dt>
+              <dd className="zeit text-24">
+                {hadithe[0].nummer}–{hadithe.at(-1)?.nummer}
+              </dd>
             </dl>
           ) : null}
           {sprung ? <div className="max-lg:hidden">{sprung}</div> : null}
           <TeilNavigation buchNr={b.nr} teil={teil} teile={teile} anzahl={b.anzahl} />
-          <BuchBlaettern vorher={daten.vorher} naechstes={daten.naechstes} spalte />
           <QuellenZeile />
         </aside>
       </div>
+      <BuchBlaettern vorher={daten.vorher} naechstes={daten.naechstes} />
       <NachOben text={t('nachOben')} />
     </Seitenrahmen>
   );
@@ -177,7 +175,7 @@ function Sprungleiste({
   const kurz = abschnitte.every((a) => `${a.von}–${a.bis}`.length <= 5);
   return (
     <nav aria-label={titel} className="@container flex flex-col gap-2">
-      <h2 className="font-text text-16 leading-snug font-bold tracking-normal text-tinte-2 lg:text-18 lg:text-tinte">{titel}</h2>
+      <h2 className="text-20 leading-snug font-bold">{titel}</h2>
       {/* Fünf Pillen erst ab 20rem Breite (Container): darunter und in schmalen Spalten (lg 1024–1130 px) drei – nie zweizeilig */}
       <ul className={kurz ? 'grid grid-cols-3 gap-2 @xs:grid-cols-5' : 'grid grid-cols-3 gap-2'}>
         {abschnitte.map((a) => (
@@ -185,7 +183,7 @@ function Sprungleiste({
             <a
               href={`#${a.anker}`}
               aria-label={linkText(a)}
-              className="inline-flex min-h-12 w-full druck items-center justify-center rounded-pill border border-linie bg-weiss px-1 text-16 font-bold whitespace-nowrap text-gruen-800 tabular-nums no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800"
+              className="inline-flex min-h-12 w-full druck items-center justify-center rounded-pill bg-sand px-1 text-16 font-bold whitespace-nowrap text-tinte tabular-nums no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
             >
               {a.von}–{a.bis}
             </a>

@@ -1,101 +1,118 @@
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { SternNummer } from '@/components/website/quran/Sternwand';
 import { Text, textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import type { HatimOeffentlich } from '@/lib/hatim/dienst';
 import { datumOhneWochentag } from '@/lib/i18n/format';
-import { HatimRing, StandZeichen } from './HatimRing';
+import { HatimLegende, HatimWand } from './HatimWand';
 
-export const KNOPF_PRIMAER =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-gruen-700 px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
-export const KNOPF_RAHMEN =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 druck';
+const KNOPF =
+  'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill px-7 text-20 font-bold no-underline outline-weiss transition duration-(--dauer-rueckmeldung)';
+export const KNOPF_GOLD = `${KNOPF} bg-gold text-tinte hover:bg-weiss hover:text-tinte`;
+export const KNOPF_LINIE = `${KNOPF} border-2 border-weiss text-weiss hover:bg-weiss hover:text-tinte`;
 
 /** Kalendertag „JJJJ-MM-TT“ als Datum ohne Wochentag in der Sprache der Seite. */
 export function tagText(datum: string, sprache: Locale): string {
   return datumOhneWochentag(new Date(`${datum}T12:00:00Z`), sprache);
 }
 
-/** Zahlen einer Hatim als Liste mit Musterzeichen (nie nur Farbe). */
-export async function HatimZahlen({ h, kennung }: { h: HatimOeffentlich; kennung: string }) {
+/** „12/30 Cüz gelesen“ als große Zahl. */
+export async function HatimStand({ gelesen }: { gelesen: number }) {
   const t = await getTranslations('hatim');
-  const frei = 30 - h.vergeben;
-  const eintraege = [
-    { stand: 'gelesen' as const, text: t('zahl.gelesen', { anzahl: h.gelesen }) },
-    { stand: 'vergeben' as const, text: t('zahl.vergeben', { anzahl: h.vergeben - h.gelesen }) },
-    { stand: 'frei' as const, text: t('zahl.frei', { anzahl: frei }) },
-  ];
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-16 tabular-nums">
-      {eintraege.map((e) => (
-        <li key={e.stand} className="inline-flex items-center gap-2">
-          <StandZeichen stand={e.stand} kennung={`${kennung}-${e.stand}`} />
-          {e.text}
-        </li>
-      ))}
-    </ul>
+    <p className="flex flex-col gap-1">
+      <span className="zeit text-ziffer">{gelesen}/30</span>
+      <span className="text-20 md:text-24">{t('ringMitte')}</span>
+    </p>
   );
 }
 
 /**
- * Karte einer Hatim in der Übersicht: Ring (B-19, Morph-Paar „Hatim-Karte → Ring“), Titel, Anlass, Ziel, Zahlen und
- * zwei Handlungen. `zeichnen` nur für die erste Karte (höchstens ein Auftritt mit Gewicht je Bildschirmhöhe).
+ * Laufende Hatim in der Übersicht (B-19, ADR 0055): eine Fläche in Tiefgrün über die ganze Breite – Titel, Anlass und
+ * Termine, die große Zahl, die Sternwand mit dem echten Stand, Zahlen und zwei Handlungen. Morph-Paar zur Detailseite.
  */
-export async function HatimKarte({ h, sprache, zeichnen }: { h: HatimOeffentlich; sprache: Locale; zeichnen: boolean }) {
+export async function HatimKarte({ h, sprache }: { h: HatimOeffentlich; sprache: Locale }) {
   const t = await getTranslations('hatim');
   const titel = textMitSprache(h.titel, sprache);
-  const offen = h.status === 'offen';
+  return (
+    <article data-morph-karte={`h-${h.id}`} className="bg-gruen-950 text-weiss">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+        <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <p className="text-18 font-bold text-gold">{t(`status.${h.status}`)}</p>
+            <h3 lang={titel.lang} className="text-display-1 font-bold text-balance" data-morph="titel">
+              {titel.text}
+            </h3>
+            {h.anlass?.de ? (
+              <p className="max-w-text text-20 md:text-24">
+                <span className="font-bold">{t('anlass')}: </span>
+                <Text feld={h.anlass} sprache={sprache} />
+              </p>
+            ) : null}
+            <p className="text-18">
+              {t('beginn', { datum: tagText(h.beginn, sprache) })}
+              {h.ziel ? ` · ${t('ziel', { datum: tagText(h.ziel, sprache) })}` : null}
+            </p>
+          </div>
+          <HatimStand gelesen={h.gelesen} />
+        </div>
+        <HatimWand
+          teile={h.teile}
+          label={t('ringLabel', { titel: titel.text, gelesen: h.gelesen, vergeben: h.vergeben - h.gelesen, frei: 30 - h.vergeben })}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-8">
+          <HatimLegende gelesen={h.gelesen} vergeben={h.vergeben} />
+          <div className="flex flex-wrap gap-4 max-md:w-full max-md:flex-col">
+            <Link href="/mein-bereich/hatim" aria-label={t('uebernehmenLabel', { titel: titel.text })} className={KNOPF_GOLD}>
+              {t('uebernehmen')}
+            </Link>
+            <Link
+              href={{ pathname: '/hatim/[id]', params: { id: h.id } }}
+              aria-label={t('standAnsehenLabel', { titel: titel.text })}
+              className={KNOPF_LINIE}
+            >
+              {t('standAnsehen')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Vollendete Hatim als ruhige Zeile: goldener Stern, Titel, Zeitraum; die ganze Zeile führt zum Stand. */
+export async function HatimZeile({ h, sprache }: { h: HatimOeffentlich; sprache: Locale }) {
+  const t = await getTranslations('hatim');
+  const titel = textMitSprache(h.titel, sprache);
   return (
     <article
       data-morph-karte={`h-${h.id}`}
-      className="flex flex-col gap-6 rounded-lg border border-linie bg-weiss p-5 shadow-s1 md:flex-row md:items-center md:gap-10 md:p-8"
+      className="group relative flex items-center gap-5 border-b border-linie py-5 hover:bg-sand md:gap-8"
     >
-      <HatimRing
-        kennung={`karte-${h.id}`}
-        teile={h.teile}
-        zeichnen={zeichnen}
-        className="mx-auto w-48 shrink-0 md:mx-0 md:w-52"
-        label={t('ringLabel', { titel: titel.text, gelesen: h.gelesen, vergeben: h.vergeben - h.gelesen, frei: 30 - h.vergeben })}
-        mitte={{ zahl: `${h.gelesen}/30`, text: t('ringMitte') }}
-      />
-      <div className="flex min-w-0 flex-col gap-3">
-        <p className="inline-flex items-center gap-2 text-16 font-bold text-gruen-800">
-          <span className={offen ? 'rounded-pill bg-gruen-50 px-3 py-0.5' : 'rounded-pill bg-sand px-3 py-0.5 text-tinte-2'}>
-            {t(`status.${h.status}`)}
-          </span>
-        </p>
-        <h3 lang={titel.lang} className="text-30" data-morph="titel">
-          {titel.text}
-        </h3>
-        {h.anlass?.de ? (
-          <p className="text-18 text-tinte-2">
-            <span className="font-bold text-tinte">{t('anlass')}: </span>
-            <Text feld={h.anlass} sprache={sprache} />
-          </p>
-        ) : null}
-        <p className="text-16 text-tinte-2">
-          {t('beginn', { datum: tagText(h.beginn, sprache) })}
-          {h.ziel ? ` · ${t('ziel', { datum: tagText(h.ziel, sprache) })}` : null}
-        </p>
-        <HatimZahlen h={h} kennung={`karte-${h.id}`} />
-        <div className="mt-2 flex flex-wrap gap-3">
+      <SternNummer nr={h.gelesen} className="size-18! bg-gold text-24! text-tinte" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 lang={titel.lang} className="text-24 leading-tight font-bold md:text-36" data-morph="titel">
           <Link
             href={{ pathname: '/hatim/[id]', params: { id: h.id } }}
             aria-label={t('standAnsehenLabel', { titel: titel.text })}
-            className={KNOPF_RAHMEN}
+            className="text-tinte no-underline after:absolute after:inset-0 hover:text-tinte"
           >
-            <span>{t('standAnsehen')}</span>
-            <ArrowRight aria-hidden className="size-5" />
+            {titel.text}
           </Link>
-          {offen ? (
-            <Link href="/mein-bereich/hatim" aria-label={t('uebernehmenLabel', { titel: titel.text })} className={KNOPF_PRIMAER}>
-              <BookOpen aria-hidden className="size-5" />
-              <span>{t('uebernehmen')}</span>
-            </Link>
+        </h3>
+        <p className="text-18 text-tinte-2">
+          {h.anlass?.de ? (
+            <>
+              <Text feld={h.anlass} sprache={sprache} /> ·{' '}
+            </>
           ) : null}
-        </div>
+          {t('beginn', { datum: tagText(h.beginn, sprache) })}
+        </p>
       </div>
+      <ArrowRight aria-hidden className="size-7 shrink-0 text-kobalt" />
     </article>
   );
 }

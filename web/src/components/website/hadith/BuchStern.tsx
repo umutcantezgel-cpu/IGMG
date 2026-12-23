@@ -1,24 +1,20 @@
 import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Achtstern im 48er-Raster (Kern K-008): Quadrat 12–36 und dasselbe Quadrat um 45° gedreht, Umriss der Vereinigung. */
-const ACHTSTERN_48 = 'M24 7 29 12h7v7l5 5-5 5v7h-7l-5 5-5-5h-7v-7l-5-5 5-5v-7h7z';
-
 const ART = {
-  // Kachel: Sandfläche mit 2-px-Strich, beim Überfahren der Karte tiefgrün (REFERENZ §2, wie die Suren-Kacheln)
-  kachel: {
-    rahmen: 'size-14',
-    stern: 'fill-sand stroke-gruen-700 transition duration-(--dauer-rueckmeldung) group-hover:fill-gruen-700',
-    zahl: 'text-16 text-gruen-800 transition duration-(--dauer-rueckmeldung) group-hover:text-weiss',
-  },
-  // Kopf der Buchseite: gefüllte Marke in einer Zeile mit dem Titel (Morph-Ziel der Kachel, Sichtabnahme H-3)
-  kopf: { rahmen: 'size-16 md:size-20', stern: 'fill-gruen-700 stroke-gruen-700', zahl: 'text-20 text-weiss md:text-24' },
+  // Register: Stern in Kobalt, unter dem Zeiger golden (die Zeile wird dabei kobalt)
+  zeile:
+    'size-14 bg-kobalt text-18 text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gold group-hover:text-tinte md:size-18 md:text-24',
+  // Kopf der Buchseite: große Marke in einer Zeile mit dem Titel (Morph-Ziel des Registers, Sichtabnahme H-3)
+  kopf: 'size-16 bg-licht-knopf text-20 text-licht-knopf-text md:size-28 md:text-48',
+  // Nächstes Buch am Ende der Seite
+  weiter: 'size-28 bg-gold text-48 text-tinte md:size-56 md:text-anzeige-96',
 } as const;
 
 /**
- * Buchnummer im Achtstern (Hadith-Buchraster und Kopf der Buchseite). Dekorativ: Die Nummer steht für Hilfsmittel im
- * Linktext bzw. in der Kennung. `morph` markiert die Kachel-Marke für den Seitenwechsel, `stil` trägt den festen
- * Übergangsnamen auf der Buchseite (morph.ts).
+ * Buchnummer im Achtstern (Hadith-Register und Kopf der Buchseite), als volle Fläche. Dekorativ: Die Nummer steht für
+ * Hilfsmittel im Linktext bzw. in der Kennung. `morph` markiert die Marke der Zeile für den Seitenwechsel, `stil` trägt
+ * den festen Übergangsnamen auf der Buchseite (morph.ts).
  */
 export function BuchStern({
   nr,
@@ -33,18 +29,14 @@ export function BuchStern({
   stil?: CSSProperties;
   className?: string;
 }) {
-  const a = ART[art];
   return (
     <span
       aria-hidden
       data-morph={morph}
       style={stil}
-      className={cn('relative inline-flex shrink-0 items-center justify-center', a.rahmen, className)}
+      className={cn('grid shrink-0 place-items-center zeit leading-none sternform', ART[art], className)}
     >
-      <svg viewBox="0 0 48 48" className="absolute inset-0 size-full overflow-visible">
-        <path d={ACHTSTERN_48} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" className={a.stern} />
-      </svg>
-      <span className={cn('relative font-bold tabular-nums', a.zahl)}>{nr}</span>
+      {nr}
     </span>
   );
 }

@@ -35,7 +35,7 @@ export type WissenTexte = {
  * Thema in Filter und Themenleiste. `marke`: Text der Marke „Entwurf“, wenn das Thema noch nicht religiös geprüft ist
  * (nur mit dem Schalter `website_wissen_vorschau` sichtbar, ADR 0047).
  */
-export type ThemaAnzeige = { schluessel: string; label: Anzeige; marke?: string };
+export type ThemaAnzeige = { schluessel: string; label: Anzeige; marke?: string; /** Fertige Adresse der Themenseite */ href?: string };
 
 export type ArtikelAnzeige = {
   schluessel: string;

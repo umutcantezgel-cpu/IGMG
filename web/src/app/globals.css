@@ -588,9 +588,6 @@ html {
     --lernseite-rand: 2rem;
   }
 }
-@utility streifen-platzhalter {
-  background: repeating-linear-gradient(135deg, var(--color-sand) 0 10px, var(--color-papier) 10px 20px);
-}
 /*
  * Bildfläche ohne Foto (Bildplatzhalter.tsx): ruhiges Achtstern-Gitter (Kern K-008) auf hellem Grün, das nach Sand
  * ausläuft – ein Markenmotiv statt beschrifteter Streifen, solange die Gemeinde kein Foto hinterlegt hat. Tiefgrün mit

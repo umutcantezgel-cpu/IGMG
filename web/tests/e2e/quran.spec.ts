@@ -148,9 +148,7 @@ test('Übersicht: „Alle Suren“ mit Suche zuerst (vor 900 px), Sprungmarken, 
   if (info.project.name === 'telefon') {
     const sprung = page.getByRole('navigation', { name: T.de.uebersicht.sprungLabel });
     await expect(sprung.getByRole('link', { name: T.de.uebersicht.cuzTitel })).toHaveAttribute('href', '#cuz');
-    await expect(page.locator('.cuz-rosette')).toBeVisible();
-    await expect(page.locator('.cuz-rosette a')).toHaveCount(0);
-    await expect(page.locator('.cuz-ring')).toBeHidden();
+    await expect(page.locator('#cuz ol a')).toHaveCount(30);
     // Kompakte Zeilen von etwa 56 px
     expect((await page.locator('li[data-nr="1"] a').boundingBox())?.height ?? 0).toBeLessThanOrEqual(60);
   }

@@ -1,0 +1,66 @@
+/* Bücherregal der Hadith-Sammlung (ADR 0055): Buchrücken nebeneinander auf ihrem Brett, Breite nach Zahl der Hadithe.
+   `--breit` ist der Anteil des Buchs an der ganzen Sammlung; mit `--boeden` Regalböden bricht die Reihe von selbst um. */
+.regal {
+  --boeden: 3.8;
+  --boden: 5rem;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: calc(var(--spacing) * 3);
+}
+.regal a {
+  position: relative;
+  display: flex;
+  flex: calc(var(--breit) * 100) 1 calc(var(--breit) * var(--boeden) * 100%);
+  align-items: flex-end;
+  min-inline-size: 0;
+  block-size: var(--boden);
+  border-block-end: calc(var(--spacing) * 1.5) solid var(--color-gold);
+}
+/* Der Rücken: Glasur, zwei Bünde, schmale Fuge zum Nachbarn */
+.regal a > i {
+  inline-size: calc(100% - 1.5px);
+  block-size: var(--hoch);
+  border-radius: 2px 2px 0 0;
+  background:
+    linear-gradient(var(--bund) 0 0) 0 14% / 100% 2px no-repeat,
+    linear-gradient(var(--bund) 0 0) 0 86% / 100% 2px no-repeat,
+    var(--glasur);
+  transition: translate var(--dauer-rueckmeldung) var(--ease-standard);
+}
+.regal a > span {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  z-index: 1;
+  margin-block-end: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pill);
+  background: var(--color-weiss);
+  color: var(--color-tinte);
+  font: 600 var(--text-18) / 1.4 var(--font-display);
+  white-space: nowrap;
+  visibility: hidden;
+}
+@media (width >= 48rem) {
+  .regal {
+    --boeden: 1.94;
+    --boden: 8.5rem;
+    row-gap: calc(var(--spacing) * 5);
+  }
+}
+@media (hover: hover) and (width >= 48rem) {
+  .regal a {
+    pointer-events: auto;
+  }
+  .regal a:hover > i {
+    translate: 0 calc(var(--spacing) * -2.5);
+  }
+  .regal a:hover > span {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .regal a > i {
+    transition: none;
+  }
+}

@@ -1,7 +1,6 @@
 import { BookOpen, Languages, Link2 } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
-import { Achtstern } from '@/components/website/Icons';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { buchTeilZiel, gepruefteUebersetzung, hadithAnker, stelle } from '@/lib/hadith/anzeige';
@@ -16,11 +15,11 @@ import { LinkKopieren } from './LinkKopieren';
  */
 const KARTE_STIL = { contentVisibility: 'auto', containIntrinsicSize: 'auto 26rem' } as CSSProperties;
 
-const LISTE = 'flex flex-col rounded-lg border border-linie bg-weiss shadow-s1';
+const LISTE = 'flex flex-col border-t-2 border-tinte';
 
 /**
- * Hadithe als Karten in einer Liste (AUFTRAG 3.3): Bezug „Sahih al-Bukhari n · Buch b, Hadith h“ als Überschrift,
- * arabischer Text unverändert (`lang="ar" dir="rtl"`), geprüfte Übersetzung in der Sprache der Seite, Bewertung nur mit
+ * Hadithe als ruhige Leseliste (AUFTRAG 3.3, ADR 0055): Bezug „Sahih al-Bukhari n · Buch b, Hadith h“ als Überschrift,
+ * arabischer Text unverändert (`lang="ar" dir="rtl"`), geprüfte Übersetzung in der Sprache der Seite (Buchschrift), Bewertung nur mit
  * Angabe der Quelle, Anker `#h-<nummer>` und „Link kopieren“ (eine Insel für die ganze Liste; ohne JavaScript springt
  * der Link zum Anker, die Adresse steht dann in der Adresszeile).
  * „Übersetzung in Arbeit“ (Sichtabnahme Runde 2, H-7): Hat kein Hadith der Liste eine geprüfte Übersetzung, steht der
@@ -58,23 +57,20 @@ export async function HadithListe({
       const ue = uebersetzungen[start + j];
       return (
         <li key={h.nummer} style={KARTE_STIL} className="border-t border-linie first:border-t-0">
-          <article
-            id={anker}
-            aria-labelledby={`${anker}-t`}
-            className="flex scroll-mt-4 flex-col gap-4 px-4 py-6 target:bg-gruen-50 md:px-8 md:py-8"
-          >
-            <Titel id={`${anker}-t`} className="font-text text-18 leading-snug font-bold tracking-normal text-gruen-800">
+          <article id={anker} aria-labelledby={`${anker}-t`} className="flex scroll-mt-4 flex-col gap-5 py-8 target:bg-sand md:py-12">
+            <Titel id={`${anker}-t`} className="flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold">
               {bezug}{' '}
-              <span className="font-normal text-tinte-2">
-                · {s.hadith === null ? t('stelleBuch', { buch: s.buch }) : t('stelle', { buch: s.buch, hadith: s.hadith })}
+              <span className="font-text text-18 font-normal tracking-normal text-tinte-2">
+                <span className="max-md:sr-only">· </span>
+                {s.hadith === null ? t('stelleBuch', { buch: s.buch }) : t('stelle', { buch: s.buch, hadith: s.hadith })}
               </span>
             </Titel>
-            <p lang="ar" dir="rtl" className="text-24 leading-loose text-pretty md:text-30 md:leading-loose">
+            <p lang="ar" dir="rtl" className="text-24 leading-loose text-pretty md:text-36 md:leading-loose">
               {h.textAr}
             </p>
             {ue ? (
-              <div className="flex max-w-text flex-col gap-1 border-s-2 border-gruen-700 ps-4">
-                <p lang={sprache} className="text-18 leading-einleitung">
+              <div className="flex max-w-text flex-col gap-2 border-s-4 border-gold ps-5">
+                <p lang={sprache} className="font-feder text-20 leading-einleitung text-pretty md:text-24 md:leading-relaxed">
                   {ue.text}
                 </p>
                 <p className="text-16 text-tinte-2">{t('uebersetzungVon', { uebersetzer: ue.uebersetzer })}</p>
@@ -92,7 +88,7 @@ export async function HadithListe({
                   <Link
                     href={buchTeilZiel(h.buchNr, h.teil, anker)}
                     aria-label={`${ta('imBuch')}: ${bezug}`}
-                    className="inline-flex min-h-12 items-center gap-2 text-16 font-bold text-gruen-800"
+                    className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
                   >
                     <BookOpen aria-hidden className="size-4" />
                     {ta('imBuch')}
@@ -102,7 +98,7 @@ export async function HadithListe({
                   href={`#${anker}`}
                   data-hadith-link={bezug}
                   aria-label={`${t('linkKopieren')}: ${bezug}`}
-                  className="inline-flex min-h-12 items-center gap-2 text-16 font-bold text-gruen-800"
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-kobalt hover:text-kobalt"
                 >
                   <Link2 aria-hidden className="size-4" />
                   {t('linkKopieren')}
@@ -116,8 +112,8 @@ export async function HadithListe({
   return (
     <>
       {keineUebersetzung && hadithe.length ? (
-        <div role="note" className="flex gap-3 rounded-lg border border-linie bg-weiss px-4 py-3 text-16 shadow-s1 md:px-5">
-          <Languages aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />
+        <div role="note" className="flex gap-4 rounded-md bg-sand px-5 py-4 text-18">
+          <Languages aria-hidden className="mt-0.5 size-6 shrink-0 text-kobalt" />
           <p className="flex flex-col">
             <span className="font-bold">{t('uebersetzungInArbeit')}</span>
             <span className="text-tinte-2">{t('uebersetzungHinweis')}</span>
@@ -125,14 +121,12 @@ export async function HadithListe({
         </div>
       ) : null}
       {abschnitte.length ? (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-14">
           {abschnitte.map((a) => (
             <div key={a.anker} id={a.anker} className="flex scroll-mt-4 flex-col gap-3">
-              {/* Zwischenmarke: Achtstern, Nummernbereich und eine feine Linie bis zum Rand */}
-              <h2 id={`${a.anker}-t`} className="flex items-center gap-3 font-text text-18 leading-snug font-bold tracking-normal">
-                <Achtstern aria-hidden className="size-5 shrink-0 text-gruen-700" />
-                <span className="tabular-nums">{t('abschnitt', { von: a.von, bis: a.bis })}</span>
-                <span aria-hidden className="flex-1 border-t border-linie" />
+              {/* Zwischenmarke: der Nummernbereich als große Überschrift */}
+              <h2 id={`${a.anker}-t`} className="zeit text-30 leading-tight text-kobalt md:text-36">
+                {t('abschnitt', { von: a.von, bis: a.bis })}
               </h2>
               <ol aria-labelledby={`${a.anker}-t`} className={LISTE}>
                 {karten(a.start, a.ende)}

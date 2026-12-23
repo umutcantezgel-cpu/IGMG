@@ -6,9 +6,9 @@ import { zielFuer } from '@/lib/hadsch-umra/auswahl';
 import { cn } from '@/lib/utils';
 import type { HadschUmraZiel } from '@/lib/validierung/seiteninhalte/hadsch-umra';
 
-/** Externer Textlink (Klickziel 48 px, Unterstreichung wie Verweisliste und Dachverband-Karte). */
+/** Externer Textlink (Klickziel 48 px); die Farbe erbt er von der Fläche, auf der er steht. */
 const LINK =
-  'inline-flex min-h-12 flex-wrap items-center gap-x-2 self-start font-bold text-gruen-700 underline underline-offset-4 transition duration-(--dauer-rueckmeldung) hover:decoration-2';
+  'inline-flex min-h-12 items-center gap-x-3 self-start text-18 font-bold text-current underline decoration-2 underline-offset-6 outline-current transition-colors duration-(--dauer-rueckmeldung) hover:text-current hover:decoration-4';
 
 /**
  * Link zu IGMG Reisen oder zur IGMG (Plan Marktstart P4, K-14): nur ein Link, keine Anfrage beim Aufruf. Die Zielsprache
@@ -51,9 +51,11 @@ export async function ZielLink({
       aria-label={`${sichtbar}: ${kontext ?? t('externeSeite')}`}
       className={cn(LINK, className)}
     >
-      <span lang={textLang}>{text}</span>
-      {hinweis ? <span className="font-normal text-tinte-2">{hinweis}</span> : null}
-      <ExternalLink aria-hidden className="size-4 shrink-0" />
+      <span>
+        <span lang={textLang}>{text}</span>
+        {hinweis ? <span className="font-normal"> {hinweis}</span> : null}
+      </span>
+      <ExternalLink aria-hidden className="size-5 shrink-0" />
     </a>
   );
 }

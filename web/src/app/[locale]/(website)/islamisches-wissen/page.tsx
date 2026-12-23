@@ -12,6 +12,7 @@ import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
 import type { WissenTexte } from '@/components/website/wissen/typen';
+import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { ladeWissensInhalt, ladeWissensThemen } from '@/server/queries/wissen';
@@ -27,12 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Islamisches Wissen (design/IslamicKnowledge.dc.html, Blatt S14): Themen als Filter, Reiter Artikel, Videos und
- * Experten. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten aus dem Seiteninhalt „wissen“.
- * Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur die Insel filtert und
- * wechselt die Reiter im Browser (K-12). Marktstart P7: neben der Freitagspredigt die Erklärung zum Freitagsgebet, unter der
- * Insel „Mehr beim Dachverband“ (Server-Komponenten, nur Links). Videos mit YouTube-ID erscheinen nur als Link; ohne
- * ID und überall, wo noch ein Platzhalter der Gemeinde „[…]“ steht, entfällt der Eintrag bzw. die Angabe (`wissenAnzeige`).
+ * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als große Zeilen auf einer Wand in Kobalt, daneben Suche und die
+ * Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
+ * Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
+ * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur die
+ * Insel filtert und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
+ * überall, wo noch ein Platzhalter der Gemeinde „[…]“ steht, entfällt der Eintrag bzw. die Angabe (`wissenAnzeige`).
  */
 export default async function IslamischesWissenSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -74,37 +75,43 @@ export default async function IslamischesWissenSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
       <PageHeader kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-6 pb-12 md:px-8 md:pt-12 md:pb-24">
-        {/* Marktstart P3: Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06) */}
-        {/* Marktstart P7: daneben die Erklärung zum Freitagsgebet (fehlt sie, nimmt die Karte die ganze Breite) */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          <AktuelleHutba sprache={sprache} className="lg:flex-1" />
-          <WissenErklaerung slug="friday-prayer" className="lg:flex-1" />
+      <WissenInsel
+        sprache={SPRACH_KENNUNG[sprache]}
+        texte={texte}
+        themen={themen.map((th) => ({
+          schluessel: th.slug,
+          label: textMitSprache(th.titel, sprache),
+          href: pfadFuer({ pathname: '/islamisches-wissen/[thema]', params: { thema: th.slug } }, sprache),
+          // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
+          marke: th.entwurf ? t('entwurf.marke') : undefined,
+        }))}
+        entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} className="lg:text-20" />}
+        leerGrafik={<Zustandsgrafik art="leer" />}
+        artikel={anzeige.artikel}
+        videos={anzeige.videos}
+        experten={anzeige.experten}
+      />
+      {/* Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06); daneben die Erklärung dazu */}
+      <div className="bg-gruen-950 text-weiss">
+        <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <AktuelleHutba sprache={sprache} />
+          <WissenErklaerung slug="friday-prayer" />
         </div>
-        <WissenInsel
-          sprache={SPRACH_KENNUNG[sprache]}
-          texte={texte}
-          themen={themen.map((th) => ({
-            schluessel: th.slug,
-            label: textMitSprache(th.titel, sprache),
-            // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
-            marke: th.entwurf ? t('entwurf.marke') : undefined,
-          }))}
-          entwurfMarke={<EntwurfMarke text={t('entwurf.marke')} />}
-          leerGrafik={<Zustandsgrafik art="leer" />}
-          artikel={anzeige.artikel}
-          videos={anzeige.videos}
-          experten={anzeige.experten}
-        />
-        {/* Marktstart P7: weiterführende Angebote der IGMG – Server-Komponente unter der Insel, nur Links (K-12, K-14) */}
-        <section aria-labelledby="wissen-dachverband" data-wissen="dachverband" className="flex max-w-seitenkopf flex-col gap-4 pt-4">
-          <h2 id="wissen-dachverband" className="text-display-2 text-balance">
+      </div>
+      {/* Weiterführende Angebote der IGMG – Server-Komponente, nur Links (K-12, K-14) */}
+      <section
+        aria-labelledby="wissen-dachverband"
+        data-wissen="dachverband"
+        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+      >
+        <div className="flex flex-col gap-5 self-start lg:sticky lg:top-10">
+          <h2 id="wissen-dachverband" className="text-display-2 font-bold text-balance">
             {t('dachverband.titel')}
           </h2>
-          <p className="max-w-text text-18 text-pretty text-tinte-2">{t('dachverband.text')}</p>
-          <Verweisliste eintraege={WISSEN_DACHVERBAND} />
-        </section>
-      </div>
+          <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('dachverband.text')}</p>
+        </div>
+        <Verweisliste eintraege={WISSEN_DACHVERBAND} />
+      </section>
     </Seitenrahmen>
   );
 }

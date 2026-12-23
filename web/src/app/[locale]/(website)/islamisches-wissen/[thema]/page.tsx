@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { RichText } from '@/components/website/RichText';
+import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
-import { ThemaInsel } from '@/components/website/wissen/ThemaInsel';
-import { ThemaKopf } from '@/components/website/wissen/ThemaKopf';
 import { ThemaNavigation } from '@/components/website/wissen/ThemaNavigation';
+import { ThemaText } from '@/components/website/wissen/ThemaText';
 import { ThemaWeiter } from '@/components/website/wissen/ThemaWeiter';
 import { EntwurfHinweis } from '@/components/website/wissen/EntwurfHinweis';
+import { EntwurfMarke } from '@/components/website/wissen/EntwurfMarke';
+import { WissenInhalte } from '@/components/website/wissen/WissenInhalte';
 import type { WissenTexte } from '@/components/website/wissen/typen';
 import type { Locale } from '@/i18n/routing';
 import { text } from '@/lib/i18n/inhalt';
@@ -49,7 +50,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/islamisc
  * in der Adresse. Themen, Artikel und Videos kommen aus der Wissens-Query (A11); Experten gelten für alle Themen.
  * URL-Daten nur innerhalb von Suspense lesen (MUSTER 1). Ein Thema „zur Prüfung“ (Schalter `website_wissen_vorschau`,
  * ADR 0047) trägt im Kopf die Marke „Entwurf“ und oben im Inhalt den Hinweis „Entwurf zur Prüfung – noch nicht vom Imam
- * geprüft“; es ist `noindex` und steht nicht in der Sitemap.
+ * geprüft“; es ist `noindex` und steht nicht in der Sitemap. Aufbau (ADR 0055): Text mit mitlaufender Kapitelleiste, Artikel und
+ * Videos des Themas, voriges und nächstes Thema, alle Themen auf Tiefgrün.
  */
 export default function IslamischesWissenThemaSeite({ params }: PageProps<'/[locale]/islamisches-wissen/[thema]'>) {
   return (
@@ -130,37 +132,39 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       sprachZiel={{ pathname: '/islamisches-wissen/[thema]', params: { thema: thema.slug } }}
       pfad={[{ label: tk('wissen'), ziel: '/islamisches-wissen' }, { label: titel.text }]}
     >
-      <ThemaKopf kennung={t('eyebrow')} titel={titel} untertitel={untertitel} marke={aktuell.marke} />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 pt-6 pb-12 md:px-8 md:pt-12 md:pb-24">
-        {thema.entwurf ? <EntwurfHinweis titel={t('entwurf.titel')} text={t(thema.kiEntwurf ? 'entwurf.textKi' : 'entwurf.text')} /> : null}
-        {einfuehrung ? (
-          <section aria-labelledby="thema-einfuehrung" className="flex max-w-text flex-col gap-4">
-            <h2 id="thema-einfuehrung" className="text-display-2">
-              {tw('einfuehrung')}
-            </h2>
-            <RichText doc={einfuehrung} lang={einfuehrungSprache !== sprache ? 'de' : undefined} className="text-pretty" />
-          </section>
+      <PageHeader
+        kennung={t('eyebrow')}
+        titel={titel.text}
+        titelLang={titel.lang}
+        untertitel={untertitel?.text || undefined}
+        untertitelLang={untertitel?.lang}
+        oben={aktuell.marke ? <EntwurfMarke text={aktuell.marke} /> : undefined}
+      />
+      {thema.entwurf ? (
+        <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">
+          <EntwurfHinweis titel={t('entwurf.titel')} text={t(thema.kiEntwurf ? 'entwurf.textKi' : 'entwurf.text')} />
+        </div>
+      ) : null}
+      {einfuehrung ? (
+        <ThemaText doc={einfuehrung} lang={einfuehrungSprache !== sprache ? 'de' : undefined} titel={tw('einfuehrung')} />
+      ) : null}
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+        {/* Ohne Artikel, Videos und Experten zum Thema gibt es nichts zu durchsuchen: Der Erklärtext trägt die Seite */}
+        {artikel.length || videos.length || experten.length ? (
+          <WissenInhalte
+            sprache={SPRACH_KENNUNG[sprache]}
+            texte={texte}
+            themen={[aktuell]}
+            artikel={artikel}
+            videos={videos}
+            experten={experten}
+            start={artikel.length ? 'artikel' : videos.length ? 'videos' : 'experten'}
+            leerGrafik={<Zustandsgrafik art="leer" />}
+          />
         ) : null}
-        <ThemaInsel
-          sprache={SPRACH_KENNUNG[sprache]}
-          texte={texte}
-          thema={titel}
-          artikel={artikel}
-          videos={videos}
-          experten={experten}
-          leerGrafik={<Zustandsgrafik art="leer" />}
-          themen={
-            <ThemaNavigation
-              titel={texte.themenTitel}
-              gefiltertNach={texte.gefiltertNach}
-              filterEntfernen={texte.filterEntfernen}
-              themen={themenAnzeige}
-              aktuell={aktuell}
-            />
-          }
-        />
         <ThemaWeiter vorher={vorher} naechster={naechster} />
       </div>
+      <ThemaNavigation titel={texte.themenTitel} uebersicht={t('breadcrumb')} themen={themenAnzeige} aktuell={aktuell} />
     </Seitenrahmen>
   );
 }

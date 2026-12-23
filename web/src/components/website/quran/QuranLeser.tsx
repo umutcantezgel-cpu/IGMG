@@ -11,9 +11,6 @@ const TajwidLeiste = lazy(() => import('./TajwidLeiste'));
 const Player = lazy(() => import('./Player'));
 const OfflineSpeichern = lazy(() => import('./OfflineSpeichern'));
 
-/** Farbfeld einer Tajwid-Familie: vier geschützte Leerzeichen, die Familienklasse zeichnet Farbe und Muster. */
-const FARBFELD = '\u00a0'.repeat(4);
-
 export type WortZiel = { el: HTMLElement; sure: number; vers: number; pos: number };
 
 type Einstellungen = { modus?: Modus; tajwid?: 'an' | 'aus'; groesse?: number; ausgabe?: string | null };
@@ -213,7 +210,7 @@ export function QuranLeser(props: LeserProps) {
   };
 
   const knopf =
-    'inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-16 font-bold transition duration-(--dauer-rueckmeldung) druck';
+    'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) druck';
 
   return (
     <div
@@ -224,7 +221,7 @@ export function QuranLeser(props: LeserProps) {
           leiste.current?.querySelector<HTMLElement>('[aria-controls]')?.focus();
         }
       }}
-      className="nur-mit-skript sticky top-0 z-(--ebene-kopf) border-b border-linie bg-papier"
+      className="nur-mit-skript sticky top-0 z-(--ebene-kopf) border-b-2 border-linie bg-papier"
     >
       <div role="group" aria-label={t.werkzeuge} className="mx-auto flex max-w-(--container-lesen) items-center gap-2 px-4 py-2 md:px-8">
         <button
@@ -232,9 +229,9 @@ export function QuranLeser(props: LeserProps) {
           aria-expanded={offen}
           aria-controls={panelId}
           onClick={() => setOffen(!offen)}
-          className={`${knopf} border ${offen ? 'border-gruen-700 bg-gruen-50' : 'border-rand bg-weiss'} text-tinte hover:border-gruen-700`}
+          className={`${knopf} ${offen ? 'border-tinte bg-tinte text-weiss' : 'border-tinte bg-papier text-tinte hover:bg-weiss'}`}
         >
-          <SlidersHorizontal aria-hidden className="size-5 text-gruen-700" />
+          <SlidersHorizontal aria-hidden className="size-5" />
           {t.ansicht}
           <ChevronDown aria-hidden className={`size-4 transition duration-(--dauer-rueckmeldung) ${offen ? 'rotate-180' : ''}`} />
         </button>
@@ -242,7 +239,7 @@ export function QuranLeser(props: LeserProps) {
           type="button"
           aria-pressed={tajwid}
           onClick={() => setze({ tajwid: tajwid ? 'aus' : 'an' })}
-          className={`${knopf} border ${tajwid ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-rand bg-weiss text-tinte'}`}
+          className={`${knopf} ${tajwid ? 'border-kobalt bg-kobalt text-weiss' : 'border-tinte bg-papier text-tinte hover:bg-weiss'}`}
         >
           <Palette aria-hidden className="size-5" />
           {t.tajwid}
@@ -256,14 +253,14 @@ export function QuranLeser(props: LeserProps) {
           <button
             type="button"
             onClick={() => setSpielt(leiste.current?.closest<HTMLElement>('.leser') ?? null)}
-            className={`${knopf} bg-gruen-700 text-weiss hover:bg-gruen-800`}
+            className={`${knopf} border-koralle bg-koralle text-weiss hover:border-tinte hover:bg-tinte`}
           >
             <Play aria-hidden className="size-5" />
             <span className="max-sm:sr-only">{t.abspielen}</span>
           </button>
         ) : (
           <span className="inline-flex items-center gap-2 text-16 text-tinte-2 max-md:hidden">
-            <Volume2 aria-hidden className="size-5 shrink-0 text-gruen-700" />
+            <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
             {t.rezitationFolgt}
           </span>
         )}
@@ -276,21 +273,21 @@ export function QuranLeser(props: LeserProps) {
       </p>
 
       <div id={panelId} hidden={!offen} className="mx-auto max-w-(--container-lesen) px-4 pt-2 pb-5 md:px-8">
-        <div className="grid gap-6 border-t border-linie pt-4 md:grid-cols-3">
+        <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
           <fieldset className="flex flex-col gap-2 md:col-span-3">
-            <legend className="mb-2 text-16 font-bold">{t.lesemodus}</legend>
+            <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>
             <div className="flex flex-wrap gap-2">
               {MODI.map((m) => (
                 <label
                   key={m}
-                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-rand bg-weiss px-4 text-16 has-checked:border-gruen-700 has-checked:bg-gruen-50 has-focus-visible:outline-2 has-focus-visible:outline-gruen-950"
+                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-kobalt has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
                 >
                   <input
                     type="radio"
                     name={`${panelId}-modus`}
                     checked={modus === m}
                     onChange={() => setze({ modus: m })}
-                    className="size-4 accent-gruen-700"
+                    className="size-4 accent-gold"
                   />
                   {t.modus[m]}
                 </label>
@@ -301,11 +298,11 @@ export function QuranLeser(props: LeserProps) {
           <>
             {ausgaben.length ? (
               <label className="flex min-w-0 flex-col gap-2 md:col-span-2">
-                <span className="text-16 font-bold">{t.ausgabe}</span>
+                <span className="text-18 font-bold">{t.ausgabe}</span>
                 <select
                   value={ausgabe ?? ''}
                   onChange={(e) => setze({ ausgabe: e.target.value })}
-                  className="min-h-12 w-full rounded-md border border-rand bg-weiss px-3 text-16"
+                  className="min-h-12 w-full rounded-md border-2 border-tinte bg-weiss px-3 text-18"
                 >
                   {ausgabe ? null : <option value="">{t.ausgabeKeine}</option>}
                   {ausgaben.map((a) => (
@@ -316,20 +313,20 @@ export function QuranLeser(props: LeserProps) {
                 </select>
               </label>
             ) : null}
-            <div role="group" aria-label={t.schrift} className="flex items-center gap-3 md:self-end">
-              <span className="text-16 font-bold">{t.schrift}</span>
+            <div role="group" aria-label={t.schrift} className="flex flex-wrap items-center gap-x-3 gap-y-2 md:self-end">
+              <span className="text-18 font-bold md:w-full">{t.schrift}</span>
               <button
                 type="button"
                 aria-label={t.kleiner}
                 disabled={groesse <= 1}
                 onClick={() => setze({ groesse: groesse - 1 })}
-                className="inline-flex size-12 items-center justify-center rounded-pill border border-rand bg-weiss disabled:opacity-40"
+                className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
               >
                 <Minus aria-hidden className="size-5" />
               </button>
-              <span aria-hidden className="flex gap-1">
+              <span aria-hidden className="flex shrink-0 gap-1">
                 {[1, 2, 3, 4, 5].map((g) => (
-                  <span key={g} className={`size-2 rounded-pill ${g <= groesse ? 'bg-gruen-700' : 'bg-linie'}`} />
+                  <span key={g} className={`size-3 rounded-pill ${g <= groesse ? 'bg-kobalt' : 'bg-linie'}`} />
                 ))}
               </span>
               <button
@@ -337,7 +334,7 @@ export function QuranLeser(props: LeserProps) {
                 aria-label={t.groesser}
                 disabled={groesse >= 5}
                 onClick={() => setze({ groesse: groesse + 1 })}
-                className="inline-flex size-12 items-center justify-center rounded-pill border border-rand bg-weiss disabled:opacity-40"
+                className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
               >
                 <Plus aria-hidden className="size-5" />
               </button>
@@ -345,26 +342,22 @@ export function QuranLeser(props: LeserProps) {
           </>
 
           <div className="flex flex-col gap-2 md:col-span-3">
-            <h2 className="font-text text-16 font-bold">{t.legende}</h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+            <h2 className="font-text text-18 font-bold">{t.legende}</h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-3">
               {TAJWID_FAMILIEN.map((f) => (
-                <li key={f} className="flex flex-wrap items-baseline gap-x-2 text-16">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span aria-hidden className={`tj tj-${f} tj-probe`}>
-                      {FARBFELD}
-                    </span>
-                    <span className={`tj tj-${f} bg-none font-bold no-underline`}>{texte.familien[f]}</span>
-                  </span>
+                <li key={f} className="flex flex-col items-start gap-y-1 text-18">
+                  {/* Der Name trägt die Linie seiner Familie selbst, wie auf der Tajwid-Seite */}
+                  <span className={`tj tj-${f} font-bold`}>{texte.familien[f]}</span>
                   <span className="text-tinte-2">{texte.muster[f]}</span>
                 </li>
               ))}
             </ul>
-            <a href={props.pfade.tajwid} className="self-start text-16 font-bold">
+            <a href={props.pfade.tajwid} className="inline-flex min-h-12 items-center self-start text-18 font-bold">
               {t.legendeLink}
             </a>
           </div>
           <div className="flex flex-col gap-2 md:col-span-3">
-            <h2 className="font-text text-16 font-bold">{texte.offline.titel}</h2>
+            <h2 className="font-text text-18 font-bold">{texte.offline.titel}</h2>
             {offen ? (
               <Suspense fallback={null}>
                 <OfflineSpeichern
@@ -380,7 +373,7 @@ export function QuranLeser(props: LeserProps) {
           </div>
           {rezitationen.length ? null : (
             <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:hidden">
-              <Volume2 aria-hidden className="size-5 shrink-0 text-gruen-700" />
+              <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
               {t.rezitationFolgt}
             </p>
           )}
