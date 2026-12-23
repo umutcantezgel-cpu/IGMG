@@ -4,7 +4,7 @@ import { SOFORT_MAX, sofortEintrag, sofortTreffer, type SofortEintrag } from '@/
 const seite = (titel: string, text = '', stichworte = '') =>
   sofortEintrag({ art: 'seite', titel, text, href: `/${titel.toLowerCase()}`, stichworte });
 const sure = (nr: number, titel: string, ar: string, auch?: string) =>
-  sofortEintrag({ art: 'sure', titel, auch, text: `Sure ${nr}`, href: `/quran/${nr}`, nr, ar });
+  sofortEintrag({ art: 'sure', titel, auch, text: `Sure ${nr}`, href: `/quran/${nr}`, nr, ar, verse: 83 });
 
 const VERZEICHNIS: SofortEintrag[] = [
   seite('Kontakt', 'Kontaktinformationen und Anfahrt', 'Adresse Telefon'),
@@ -30,6 +30,16 @@ describe('Sofortsuche: Vorschläge beim Tippen', () => {
     expect(titel('fatiha')).toEqual(['Al-Faatiha']);
     expect(titel('imran')).toEqual(['Âl-i İmrân']);
     expect(titel('يس')).toEqual(['Yasin']);
+  });
+
+  it('springt zum Vers: Nummern, Name, Wörter dazwischen; einen Vers, den es nicht gibt, bietet sie nicht an', () => {
+    const weg = (q: string) => sofortTreffer(VERZEICHNIS, q).map((e) => e.href);
+    for (const q of ['36:12', '36/12', '36 12', 'Yasin 12', 'yaseen, 12', 'Sure 36, Vers 12', '36. sure 12. ayet', 'يس 12'])
+      expect(weg(q), q).toEqual(['/quran/36#v12']);
+    expect(titel('imran 5')).toEqual(['Âl-i İmrân 3:5']);
+    expect(weg('36:84')).toEqual([]);
+    expect(weg('24.12.')).toEqual([]);
+    expect(weg('Tes 3')).toEqual([]);
   });
 
   it('mehrere Wörter in beliebiger Reihenfolge, ein fremdes Wort ergibt nichts', () => {

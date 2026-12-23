@@ -61,7 +61,7 @@ export async function Suchfenster() {
                 autoComplete="off"
                 enterKeyHint="search"
                 placeholder={t('platzhalter')}
-                className="suchzeile min-h-20 w-full min-w-0 flex-1 bg-transparent font-display text-36 font-bold tracking-titel text-weiss caret-gold outline-none placeholder:text-weiss/60 md:min-h-28 md:text-48 lg:text-anzeige-64"
+                className="suchzeile min-h-20 w-full min-w-0 flex-1 bg-transparent font-display text-36 font-bold tracking-titel text-weiss caret-gold outline-none placeholder:text-weiss/60 max-sm:placeholder:text-24 md:min-h-28 md:text-48 lg:text-anzeige-64"
               />
               <button
                 type="button"
@@ -83,7 +83,9 @@ export async function Suchfenster() {
                 </nav>
               </Sofortliste>
             </div>
-            <p className="hidden text-16 text-weiss/85 lg:block">{t('tipp')}</p>
+            <p className="text-16 text-weiss/85">
+              {t('tippVers')} <span className="hidden lg:inline">{t('tipp')}</span>
+            </p>
           </div>
         </div>
       </div>

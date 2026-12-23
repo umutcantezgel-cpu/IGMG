@@ -36,3 +36,6 @@ Bis hierher war die Lupe ein Verweis auf /suche. Jetzt öffnet sie ein Suchfenst
 - **Verzeichnis** (`/suchindex/{de,tr,en}.json`): entsteht beim Bau und nach Änderungen in der Verwaltung, wird erst mit dem Fokus ins
   Feld geladen und enthält nur, was öffentlich ist. Entwürfe „zur Prüfung“ stehen nicht darin. Getippt wird im Browser, es
   geht kein Suchwort an den Server, solange niemand das Formular abschickt.
+- **Sprung zum Vers:** „2:255“, „Bakara 255“ oder „36. sure 12. ayet“ führt direkt zum Vers, im Fenster wie auf /suche (`versStelle` in
+  `lib/quran/suche.ts`). Geprüft wird gegen die Verszahl der importierten Suren; einen Vers, den es nicht gibt, bietet die Suche nicht an. Im Leser
+  setzt `quran/verssprung.ts` nach, weil Verse außerhalb des Fensters geschätzte Höhen haben, und ein goldener Rand zeigt die Stelle.

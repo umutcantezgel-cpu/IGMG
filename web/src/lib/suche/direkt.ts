@@ -1,4 +1,4 @@
-import { sucheNormal } from '@/lib/quran/suche';
+import { nenntSure, sucheNormal, versStelle } from '@/lib/quran/suche';
 
 /**
  * Direkte Ziele der Suche mit Datenbank: Die Volltextsuche kennt nur Neuigkeiten, Veranstaltungen und Wissensthemen. Wer
@@ -8,8 +8,9 @@ import { sucheNormal } from '@/lib/quran/suche';
 /** `schluessel` wie im Menü (`MenuePunkt`): bestimmt die Fliese der Seite. */
 export type DirektSeite = { schluessel: string; titel: string; text?: string; href: string; bereich: string };
 /** `quellname`: Umschrift der Quelle, falls die Seite einen anderen Namen zeigt (Türkisch); beide werden gefunden. */
-export type DirektSure = { nr: number; nameAr: string; umschrift: string; quellname?: string };
-export type DirektZiel = ({ art: 'seite' } & DirektSeite) | ({ art: 'sure' } & DirektSure);
+export type DirektSure = { nr: number; nameAr: string; umschrift: string; quellname?: string; verseAnzahl?: number };
+/** `vers`: Sprung zur Stelle („2:255“) */
+export type DirektZiel = ({ art: 'seite' } & DirektSeite) | ({ art: 'sure'; vers?: number } & DirektSure);
 
 /** Höchstens so viele Platten; bei kurzen Begriffen („al“) träfe sonst fast jede Sure. */
 export const DIREKT_MAX = 6;
@@ -32,6 +33,15 @@ function rang(q: string, teile: readonly string[], titel: readonly string[], tex
 export function direktZiele(begriff: string, seiten: readonly DirektSeite[], suren: readonly DirektSure[]): DirektZiel[] {
   const q = sucheNormal(begriff);
   if (q.length < 3) return [];
+  const stelle = versStelle(begriff);
+  if (stelle) {
+    const { sure } = stelle;
+    const s = suren.find((x) =>
+      typeof sure === 'number' ? x.nr === sure : [x.umschrift, x.quellname ?? '', x.nameAr].some((n) => nenntSure(sucheNormal(n), sure)),
+    );
+    if (s && stelle.vers >= 1 && stelle.vers <= (s.verseAnzahl ?? 0))
+      return [{ art: 'sure', nr: s.nr, nameAr: s.nameAr, umschrift: s.umschrift, vers: stelle.vers }];
+  }
   const teile = woerter(begriff);
   const gesehen = new Set<string>();
   const treffer: { ziel: DirektZiel; rang: number }[] = [];

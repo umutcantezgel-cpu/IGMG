@@ -1,4 +1,4 @@
-import { sucheNormal } from '@/lib/quran/suche';
+import { nenntSure, sucheNormal, versStelle } from '@/lib/quran/suche';
 
 /**
  * Sofortsuche (ADR 0055, Muster 6): Vorschläge beim Tippen aus einem kleinen Verzeichnis je Sprache, das beim Bau entsteht
@@ -18,6 +18,8 @@ export type SofortEintrag = {
   /** Weitere Wörter: Beschreibung und Stichworte, vereinfacht */
   worte: string[];
   nr?: number;
+  /** Zahl der Verse einer Sure */
+  verse?: number;
   /** Arabischer Name der Sure aus den Daten */
   ar?: string;
 };
@@ -55,10 +57,23 @@ function rang(e: SofortEintrag, q: string, teile: readonly string[]): number | n
   return teile.length > 1 && teile.every((t) => e.worte.some((w) => w.startsWith(t)) || e.formen.some((f) => f.includes(t))) ? 4 : null;
 }
 
+/** „2:255“ oder „Yasin 12“: die Sure mit Sprung zum Vers; gibt es ihn nicht, null */
+function versTreffer(verzeichnis: readonly SofortEintrag[], begriff: string): SofortEintrag | null {
+  const s = versStelle(begriff);
+  if (!s) return null;
+  const e = verzeichnis.find(
+    (x) => x.art === 'sure' && (typeof s.sure === 'number' ? x.nr === s.sure : x.formen.some((f) => nenntSure(f, String(s.sure)))),
+  );
+  if (!e || s.vers < 1 || s.vers > (e.verse ?? 0)) return null;
+  return { ...e, titel: `${e.titel} ${e.nr}:${s.vers}`, href: `${e.href}#v${s.vers}` };
+}
+
 /** Vorschläge zum Begriff, ab zwei Zeichen (Suren auch über eine einzelne Ziffer), höchstens `SOFORT_MAX` */
 export function sofortTreffer(verzeichnis: readonly SofortEintrag[], begriff: string): SofortEintrag[] {
   const q = sucheNormal(begriff);
   if (q.length < 2 && !/^\d$/.test(q)) return [];
+  const vers = versTreffer(verzeichnis, begriff);
+  if (vers) return [vers];
   const teile = begriff
     .split(/\s+/)
     .map(sucheNormal)

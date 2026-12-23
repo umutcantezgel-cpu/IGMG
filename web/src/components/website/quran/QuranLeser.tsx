@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStor
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
 import { TagNacht } from '../Icons';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
+import { folgeAdresse } from './verssprung';
 
 /** Teile, die erst nach einer Handlung gebraucht werden, kommen als eigene Chunks nach (K-12). */
 const Wortkarte = lazy(() => import('./Wortkarte'));
@@ -172,7 +173,9 @@ export function QuranLeser(props: LeserProps) {
       { rootMargin: '-15% 0px -60% 0px' },
     );
     for (const li of c.querySelectorAll('.vers')) beobachter.observe(li);
+    const adresseLos = folgeAdresse(c);
     return () => {
+      adresseLos();
       c.removeEventListener('click', klick);
       c.removeEventListener('keydown', taste);
       beobachter.disconnect();

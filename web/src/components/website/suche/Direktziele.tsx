@@ -52,8 +52,11 @@ export async function Direktziele({ ziele }: { ziele: readonly DirektZiel[] }) {
                     {z.titel}
                   </NextLink>
                 ) : (
-                  <NextLink href={pfadFuer({ pathname: '/quran/[sure]', params: { sure: String(z.nr) } }, sprache)} className={LINK}>
-                    {z.umschrift}
+                  <NextLink
+                    href={`${pfadFuer({ pathname: '/quran/[sure]', params: { sure: String(z.nr) } }, sprache)}${z.vers ? `#v${z.vers}` : ''}`}
+                    className={LINK}
+                  >
+                    {z.vers ? `${z.umschrift} ${z.nr}:${z.vers}` : z.umschrift}
                   </NextLink>
                 )}
               </p>

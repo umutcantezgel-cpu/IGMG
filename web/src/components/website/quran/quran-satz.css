@@ -49,6 +49,9 @@
       content-visibility: visible;
       padding: 0;
       margin: 0;
+      &[data-ziel] {
+        background: var(--ton);
+      }
     }
     & .vers-ar {
       display: inline;

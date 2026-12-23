@@ -101,6 +101,7 @@ async function verzeichnis(sprache: Locale): Promise<SofortEintrag[]> {
         text: tq('sureNr', { nr: s.nr }),
         href: weg({ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }),
         nr: s.nr,
+        verse: s.verseAnzahl,
         ar: s.nameAr,
       }),
     ),

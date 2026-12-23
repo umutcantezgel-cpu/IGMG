@@ -294,6 +294,13 @@
   contain-intrinsic-size: auto 14rem;
   scroll-margin-top: calc(var(--spacing) * 20);
 }
+/* Sprung zum Vers („2:255“ in der Suche, Weiterlesen): goldener Rand auf der Seite des arabischen Textes */
+.verse .vers[data-ziel] {
+  --ton: color-mix(in oklab, var(--color-gold) 10%, transparent);
+  background:
+    linear-gradient(var(--color-gold) 0 0) right var(--ueberstand) top / 0.375rem 100% no-repeat,
+    linear-gradient(var(--ton) 0 0) left top / calc(100% - var(--ueberstand)) 100% no-repeat;
+}
 /* Versende: ARABIC END OF AYAH (U+06DD) mit arabisch-indischer Nummer; die Koranschrift umschließt die Ziffern.
    Geschütztes Leerzeichen davor, damit das Zeichen nie allein in eine neue Zeile rutscht. */
 .verse .vers-ar::after {

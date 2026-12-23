@@ -31,3 +31,23 @@ export function passt(eingabe: string, nr: number, schluessel: string): boolean 
   const q = sucheNormal(roh);
   return q.length > 0 && schluessel.includes(q);
 }
+
+/**
+ * Stelle im Koran, wie man sie schreibt oder sagt: „2:255“, „2/255“, „Sure 2, Vers 255“, „Bakara 255“, „Yasin, 12. ayet“. `sure` ist die
+ * Nummer oder der vereinfachte Name (`sucheNormal`); ohne Versnummer null. Ob es den Vers gibt, prüft, wer die Suren kennt.
+ */
+export function versStelle(begriff: string): { sure: number | string; vers: number } | null {
+  const roh = begriff
+    .trim()
+    .replace(/(^|[\s,])(?:sure|sura|surah|suresi|vers|verse|ayet|ayah|aya)(?=[\s,.]|$)/giu, '$1 ')
+    .trim();
+  const zahlen = /^(\d{1,3})\.?[\s,]*[:/,\s][\s,]*(\d{1,3})\.?$/u.exec(roh);
+  if (zahlen) return { sure: Number(zahlen[1]), vers: Number(zahlen[2]) };
+  const name = /^(\D{2,}?)[\s,:]+(\d{1,3})\.?$/u.exec(roh);
+  const sure = sucheNormal(name?.[1] ?? '');
+  return name && (sure.length > 2 || /\p{Script=Arabic}/u.test(sure)) ? { sure, vers: Number(name[2]) } : null;
+}
+
+/** Meint der vereinfachte Name `gesucht` diese Schreibweise? „kehf“ trifft „alkehf“, „tag“ nicht „attagabun“. */
+export const nenntSure = (form: string, gesucht: string) =>
+  form === gesucht || form.endsWith(gesucht) || (gesucht.length > 3 && form.startsWith(gesucht));
