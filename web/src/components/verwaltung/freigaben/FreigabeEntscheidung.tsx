@@ -23,11 +23,14 @@ export function FreigabeEntscheidung({
   inhaltTyp,
   inhaltId,
   titel,
+  weiter,
 }: {
   aktion: Aktion;
   inhaltTyp: string;
   inhaltId: string;
   titel: string;
+  /** Blatt, das nach der Entscheidung oben liegt (`typ:id`) */
+  weiter?: string;
 }) {
   const t = useTranslations('verwaltung.freigaben');
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
@@ -60,6 +63,7 @@ export function FreigabeEntscheidung({
       </div>
       <input type="hidden" name="inhaltTyp" value={inhaltTyp} />
       <input type="hidden" name="inhaltId" value={inhaltId} />
+      {weiter ? <input type="hidden" name="weiter" value={weiter} /> : null}
       <div className="grid items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col items-start gap-4">
           <div className="w-full">

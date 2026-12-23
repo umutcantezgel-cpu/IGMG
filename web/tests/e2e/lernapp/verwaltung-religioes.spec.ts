@@ -203,10 +203,10 @@ test('Religiöse Prüfung: „unsicher“ zuerst, Fundstelle neben der Aussage, 
     await expect(b.getByRole('region', { name: r.beschriftung }).getByRole('row').filter({ hasText: S.sicher })).toHaveCount(0);
 
     // Freigaben-Warteschlange: offene Bausteine mit Stand und Verweis auf die Prüfansicht – keine Entscheidung dort
-    await b.goto('/verwaltung/freigaben');
+    await b.goto(`/verwaltung/freigaben?blatt=lernapp_aussage:${ids.unsicher}`);
     const verweis = b.getByRole('link', { name: fr.zweiPrueferPruefenName.replace('{titel}', TEXT.unsicher) });
     await expect(verweis).toHaveAttribute('href', `/verwaltung/lernapp/religioes/aussage-${ids.unsicher}`);
-    await expect(b.getByRole('link', { name: fr.zweiPrueferPruefenName.replace('{titel}', TEXT.sicher) })).toHaveCount(0);
+    await expect(b.getByRole('navigation', { name: fr.stapel }).getByRole('link', { name: TEXT.sicher })).toHaveCount(0);
     expect(await ernsteBefunde(b, 'freigaben-lernapp')).toEqual([]);
 
     // Verlauf: Die Schritte beider Personen stehen darin, aber ohne Namen und Kommentar („Sie sehen nicht, wer sonst geprüft hat“)

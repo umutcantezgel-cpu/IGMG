@@ -163,6 +163,9 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
   if (istLernappFreigabeTyp(e.inhaltTyp)) return { fehler: 'zweiPruefer' };
   const freigeben = e.entscheidung === 'freigeben';
   const kommentar = e.kommentar || null;
+  // Das nächste Blatt des Stapels, damit die Prüfung ohne Umweg weitergeht (nur Form `typ:id`, die Seite sucht es in der Liste)
+  const naechstes = fd.get('weiter');
+  const weiter = typeof naechstes === 'string' && /^[a-z_]+:.{1,200}$/.test(naechstes) ? `&blatt=${encodeURIComponent(naechstes)}` : '';
 
   if (e.inhaltTyp === 'seite') {
     const f = schema.freigabe;
@@ -234,7 +237,7 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
         );
     });
     inhaltGeaendert(TAG.seiten, TAG.seite(seite.id));
-    redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}`);
+    redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}${weiter}`);
   }
 
   // Religiöse Inhalte mit eigener Freigabespalte
@@ -268,5 +271,5 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
   if (ergebnis !== 'ok') return { fehler: 'nichtMehrOffen' };
   inhaltGeaendert(CACHE[typ]);
   // Zurück zur Warteschlange mit Rückmeldung (der Inhalt steht dort nicht mehr)
-  redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}`);
+  redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}${weiter}`);
 }

@@ -289,3 +289,35 @@
     }
   }
 }
+
+/* Prüfpult (Freigaben): das oberste Blatt des Stapels, darunter bis zu drei weitere Bögen */
+.pruefblatt {
+  box-shadow: var(--shadow-s2);
+}
+.pruefblatt[data-boegen='1'] {
+  box-shadow:
+    0 0 0 1px var(--color-linie),
+    7px 7px 0 -1px var(--color-weiss),
+    7px 7px 0 0 var(--color-rand);
+}
+.pruefblatt[data-boegen='2'] {
+  box-shadow:
+    0 0 0 1px var(--color-linie),
+    7px 7px 0 -1px var(--color-weiss),
+    7px 7px 0 0 var(--color-rand),
+    14px 14px 0 -1px var(--color-sand),
+    14px 14px 0 0 var(--color-rand);
+}
+.pruefblatt[data-boegen='3'] {
+  box-shadow:
+    0 0 0 1px var(--color-linie),
+    7px 7px 0 -1px var(--color-weiss),
+    7px 7px 0 0 var(--color-rand),
+    14px 14px 0 -1px var(--color-sand),
+    14px 14px 0 0 var(--color-rand),
+    21px 21px 0 -1px var(--color-weiss),
+    21px 21px 0 0 var(--color-rand);
+}
+.pruefstapel-hier {
+  scroll-initial-target: nearest;
+}
