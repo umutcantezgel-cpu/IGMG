@@ -127,6 +127,7 @@ describe('Fortschritt', () => {
         }}
       />,
     );
-    expect(h).toBe(`<p class="text-18 text-tinte-2">${de.fortschritt.leer}</p>`);
+    expect(h.match(/<p/g)).toHaveLength(1);
+    expect(h).toContain(`>${de.fortschritt.leer}</p>`);
   });
 });

@@ -202,7 +202,7 @@
     "woerter": "Kelimeler",
     "saetze": "Cümleler",
     "sitzt": "Artık biliyorsun",
-    "faellig": "{n, plural, =0 {Şu an tekrar zamanı gelen bir şey yok. Rahatça yeni bir şey öğren.} other {Bugün # kayıt yine sırada.}}",
+    "faellig": "{n, plural, =0 {Şu an tekrar zamanı gelen bir şey yok. Rahatça yeni bir şey öğren.} one {Bugün # kayıt yine sırada.} other {Bugün # kayıt yine sırada.}}",
     "wiederholen": "Tekrar et",
     "kurswahl": "Kurs seç",
     "suchen": "Kelime ara",
@@ -217,8 +217,8 @@
     },
     "nichts": "Koleksiyonunda buna uyan bir kelime henüz yok.",
     "nurSaetze": "Şimdiye kadar bütün cümlelerle çalıştın. Tek tek kelimeler sonraki derslerle gelecek.",
-    "treffer": "{n, plural, =0 {Sonuç yok} other {# sonuç}}",
-    "fehlt": "{n, plural, other {# kayıt daha, yeniden çevrim içi olduğunda görünecek.}}",
+    "treffer": "{n, plural, =0 {Sonuç yok} one {# sonuç} other {# sonuç}}",
+    "fehlt": "{n, plural, one {# kayıt daha, yeniden çevrim içi olduğunda görünecek.} other {# kayıt daha, yeniden çevrim içi olduğunda görünecek.}}",
     "ungeprueft": "Metinler henüz anadili konuşanlarca kontrol edilmedi."
   },
   "einstellungen": {
