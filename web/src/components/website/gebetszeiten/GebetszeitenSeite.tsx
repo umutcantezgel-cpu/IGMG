@@ -245,9 +245,20 @@ export function GebetszeitenSeite({
               className={klassen('@container flex min-w-0 flex-col gap-3 max-lg:max-w-[34rem] md:gap-4', gewechselt && 'blendet-ein')}
               style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
             >
-              <h2 id="gz-naechstes" className="flex flex-wrap items-baseline justify-between gap-x-4 md:flex-col md:items-start md:gap-1">
+              <h2
+                id="gz-naechstes"
+                className="flex min-h-[1.875rem] flex-wrap items-baseline justify-between gap-x-2 md:flex-col md:items-start md:gap-1"
+              >
                 <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
-                <span className="block text-30 leading-none font-bold md:text-display-2">{naechstesName}</span>
+                {/* „Fajr (morgen)“ ist am Telefon zu lang für die Zeile: Kleiner bleibt der Name daneben und die Uhrzeit, wo sie war */}
+                <span
+                  className={klassen(
+                    'block leading-none font-bold md:text-display-2',
+                    naechstes?.morgen ? 'text-[length:min(1.5rem,6.8cqi)]' : 'text-30',
+                  )}
+                >
+                  {naechstesName}
+                </span>
               </h2>
               {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}

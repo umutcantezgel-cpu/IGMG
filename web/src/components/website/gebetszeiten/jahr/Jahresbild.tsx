@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n/routing';
 import { jahresflaeche, jahreskurven, jahresminuten, tagNach, wendetage } from '@/lib/gebetszeiten/jahr';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { ladeGebetszeitenJahr } from '@/server/queries/gebetszeiten';
-import { Jahresregler } from './Jahresregler';
+import { JahresreglerBeiSicht } from './JahresreglerBeiSicht';
 
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 
@@ -45,7 +45,7 @@ export async function Jahresbild() {
     <section aria-labelledby="gz-jahr" className="bg-gruen-950 text-weiss print:hidden">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt-klein md:gap-10 md:px-8 md:py-abschnitt">
         <Abschnittskopf id="gz-jahr" titel={t('titel')} text={t('text')} ton="dunkel" />
-        <Jahresregler
+        <JahresreglerBeiSicht
           kurven={kurven}
           heute={jahr.heute}
           sprache={LOCALE[sprache]}
@@ -104,7 +104,7 @@ export async function Jahresbild() {
             ) : null}
           </svg>
           <Gitter art="acht" winkel={67.5} groesse={57} strich={1} className="absolute inset-0 size-full text-papier/20" />
-        </Jahresregler>
+        </JahresreglerBeiSicht>
       </div>
     </section>
   );
