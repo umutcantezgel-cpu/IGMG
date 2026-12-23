@@ -124,16 +124,12 @@ export function MedienWahlDialog({ bilder, ref }: { bilder: BildWahl[]; ref?: Re
             <Medienwand klein>
               {treffer.map((bild) => (
                 <Medienplatz key={bild.id} breite={bild.breite} hoehe={bild.hoehe}>
-                  {/* Dieselbe Kachel wie in der Mediathek. Der Name am Knopf nennt alles, was darauf steht (WCAG 2.5.3); das Bild selbst
-                      bleibt ohne Alternativtext. */}
-                  <button
-                    type="button"
-                    aria-label={t('waehlen', { alt: [bild.dateiname, bild.alt].filter(Boolean).join(' ') })}
-                    onClick={() => schliesse({ mediumId: bild.id })}
-                    className="medienkachel cursor-pointer"
-                  >
+                  {/* Dieselbe Kachel wie in der Mediathek. Der Name des Knopfs ist, was darauf steht (WCAG 2.5.3), davor unsichtbar
+                      „Auswählen“; das Bild selbst bleibt ohne Alternativtext. */}
+                  <button type="button" onClick={() => schliesse({ mediumId: bild.id })} className="medienkachel cursor-pointer">
                     <Medienbild typ="image/*" url={bild.url} breite={bild.breite} hoehe={bild.hoehe} />
-                    <span className="flex flex-col gap-0.5 text-16 leading-snug">
+                    <span className="relative flex flex-col gap-0.5 text-16 leading-snug">
+                      <span className="sr-only">{t('waehlen', { alt: '' })}</span>
                       {bild.dateiname ? <span className="line-clamp-2 font-bold wrap-anywhere">{bild.dateiname}</span> : null}
                       <span className="line-clamp-2 text-tinte-2">{bild.alt}</span>
                     </span>

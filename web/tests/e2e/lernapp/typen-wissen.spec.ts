@@ -244,8 +244,12 @@ async function spiele(page: Page, art: Bedienung) {
   await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
   const imErsten = art === 'tastatur' ? 4 : 5;
   await expect(page.getByText(formatiere(t.spieler.fertigText, { richtig: imErsten, gesamt: 5 }, 'de'), { exact: true })).toBeVisible();
-  // B-30: Zeichen des Abschlusses ist die neue Fliese im Teppich des Kurses (`Knuepfmoment`), genau eine kommt dazu
-  await expect(page.locator('main .feld-nah .fliese-neu')).toHaveCount(1);
+  // B-30: Zeichen des Abschlusses ist der Teppich des Kurses (`Knuepfmoment`). Die Testeinheit hat nur zwei Lektionen: Statt einzelner
+  // Fliesen wächst das Mittelfeld des Teppichs, und der Stand der Einheit zählt genau eine Lektion dazu
+  await expect(page.locator('main .teppich-ganz')).toHaveCount(1);
+  await expect(page.locator('main .feld-nah figcaption')).toContainText(
+    formatiere(t.lernpfad.fortschritt, { erledigt: 1, gesamt: 2 }, 'de'),
+  );
 }
 
 test.describe('Übungstypen aus L2-03 (Wissenskurs, Koran-Arabisch)', () => {

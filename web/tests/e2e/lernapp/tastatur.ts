@@ -214,6 +214,8 @@ export async function tabZu(
 ): Promise<FokusSchritt[]> {
   await expect(ziel).toBeAttached();
   if (await istFokussiert(ziel)) return [];
+  // Ändert sich die sichtbare Folge (`order` in einem Behälter mit `reading-flow`), gilt sie für Tab erst ab dem nächsten Bild
+  await page.evaluate(() => new Promise<void>((weiter) => requestAnimationFrame(() => requestAnimationFrame(() => weiter()))));
   // Richtung: liegt das Ziel (bzw. die Gruppe) vor dem aktuellen Fokus?
   const vorher = await fokus(page);
   const drin = await (gruppe ?? ziel).evaluate((el) => el.contains(document.activeElement));

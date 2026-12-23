@@ -62,9 +62,9 @@ export async function ausgang(aufruf: () => Promise<unknown>): Promise<Ausgang> 
 
 /**
  * Erwartete Abweisung: `werfen` = KEIN_RECHT wird geworfen; `stumm` = Rückgabe ohne Fehler und ohne Wirkung
- * (Gelesen-Markierung); sonst ein Rückgabeobjekt der Action (z. B. `{ fehler: 'keinRecht' }`).
+ * (Gelesen-Markierung); sonst die Rückgabe der Action (z. B. `{ fehler: 'keinRecht' }`, bei lesenden Actions `null`).
  */
-export type Abweisung = 'werfen' | 'stumm' | { wert: Record<string, unknown> };
+export type Abweisung = 'werfen' | 'stumm' | { wert: Record<string, unknown> | null };
 
 export const KEIN_RECHT_RUECKGABE: Abweisung = { wert: { fehler: 'keinRecht' } };
 export const ORGANISATION_PRUEFEN: Abweisung = { wert: { fehler: 'pruefen', feldFehler: { organisation: 'organisation' } } };
@@ -80,7 +80,8 @@ export function pruefeAbweisung(a: Ausgang, erwartet: Abweisung): void {
   }
   expect(a.kein, 'Abweisung über Rückgabe erwartet, stattdessen KEIN_RECHT geworfen').toBeUndefined();
   expect(a.weiter, 'Abweisung über Rückgabe erwartet, stattdessen Weiterleitung').toBeUndefined();
-  expect(a.wert).toMatchObject(erwartet.wert);
+  if (erwartet.wert === null) expect(a.wert, 'Erwartet: Rückgabe null').toBeNull();
+  else expect(a.wert).toMatchObject(erwartet.wert);
 }
 
 /** Zugelassen: kein KEIN_RECHT, kein unerwarteter Fehler, keine Rückgabe „keinRecht“. Die Wirkung prüft der Fall. */

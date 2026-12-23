@@ -207,6 +207,11 @@ const FAELLE: Fall[] = [
     spion: null,
     aufruf: (fn) => fn({ lernendeId: UUID, datum: '2026-10-16', grund: 'krank' }),
   }),
+  // Mehrere Kinder für eine Stunde (Welle 20): dieselbe Konto-Prüfung; je Kind entscheidet meldeStundeAb
+  ...f('unterricht', ['meldeKinderAb'], SOLL.konto, ['konten', 'lernplattform'], {
+    spion: null,
+    aufruf: (fn) => fn({ terminId: UUID, kinder: [UUID], grund: 'krank' }),
+  }),
   // Gruppenchat (chat.ts): Schalter chat + konten, verlangeKontoRecht(); das Kanal- und Gruppenrecht prüft der Dienst
   ...f('chat', ['sendeChatNachricht'], SOLL.konto, ['konten', 'chat'], { spion: null, aufruf: (fn) => fn(UUID, 'Hallo') }),
   ...f('chat', ['bestaetigeChatRegeln'], SOLL.konto, ['konten', 'chat'], { spion: null, aufruf: (fn) => fn() }),
@@ -380,6 +385,7 @@ const ZUORDNUNG: Record<string, string[]> = {
     'rezitationen',
     'schuelertabelle',
     'seiten',
+    'seiten-vorschau',
     'startseite',
     'tagesvers',
     'weiterleitungen',

@@ -46,6 +46,8 @@ Nachbauten einzelner Seiten.
 | 17 | Flüssig bis zur letzten Seite, Dinge mit eigenem Handwerk: Seitenwechsel, Brunnen, Kandil, Cüz-Kasten, Werkstücke, Lektionsende (`WELLE-17.md`) | fertig |
 | 18 | Schreiben mit echter Vorschau (Ankündigungen, Newsletter, freie Seiten), Kapitel in langen Formularen, Medienwand, Leerstände der Lern-App | fertig |
 | 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | fertig |
+| 20 | Vier Menschen gehen ihre Wege: Alter des Kindes, Kinder abmelden, „Nächster Unterricht“, Anwesenheit am Telefon, Modellwerkstatt (`WELLE-20.md`) | fertig |
+| 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | in Arbeit |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -101,3 +103,8 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Vierte Jury: vier Menschen gehen ihre Wege (32 Funde). Daraus Welle 20: sechs Blöcke parallel, dazu von der Leitung Schuljahresband,
   Termin am Telefon, Mauerkopf, Poststelle, Aushang, Leseband, Karteikasten, „Ganzer Schirm“, Webstuhl auf `/mitglied-werden`, „Stimmt alles so?“,
   Modellwerkstatt auf `/webseite-fuer-moscheen` und das Werkstück der Organisationen vom ersten Satz an (ADR 0055, „Vier Menschen gehen ihre Wege“).
+- 23.12.2026: Laden: Jede Seite holt nur noch ihr eigenes Aussehen (CSS je Seite 135 kB → 79 bis 94 kB, ADR 0055 „Flüssig“ Nr. 34). 366 Ansichten vorher
+  und nachher Element für Element verglichen: fünf Stellen, an denen die Ladefolge etwas verschob, zurückgeholt. Sechste Lieferung (`b9b26026`, Welle 19)
+  liegt auf `main`; Vercel baut sie erst, wenn das Tageslimit wieder frei ist.
+- 23.12.2026: Fünfte Jury am fertigen Bau (Rechner, Telefon, Geschlossenheit, Anmeldebereiche). Urteil: Die Handschrift steht, die letzte Runde soll
+  weglassen. Daraus Welle 21 mit fünf Blöcken.

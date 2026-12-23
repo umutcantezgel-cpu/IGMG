@@ -99,37 +99,49 @@ test('Lesemodus und Tajwid-Schalter wirken sofort und bleiben im Gerät gespeich
   await page.goto('/quran/1');
   await leserBereit(page);
   const leser = page.locator('.leser');
+  // Die Wahl „Beide / Nur Arabisch / Nur Übersetzung“ gibt es nur mit einer freigegebenen Ausgabe (Rahmen: `data-seiten`). Ohne sie
+  // steht allein der arabische Text da; die Wahl selbst belegt dann `tests/unit/quran-lesemodus.test.tsx`
+  const mitAusgabe = (await leser.getAttribute('data-seiten')) === '2';
+  const wahl = page.getByRole('radio', { name: new RegExp(`^(${Object.values(T.leser.modus).join('|')})$`) });
   const ansicht = page.getByRole('button', { name: T.leser.ansicht });
   await ansicht.click();
   await expect(ansicht).toHaveAttribute('aria-expanded', 'true');
 
-  await page.getByRole('radio', { name: T.leser.modus.arabisch }).check();
-  await expect(leser).toHaveAttribute('data-modus', 'arabisch');
-  await expect(page.locator('#v1 .vers-ue')).toBeHidden();
-  await expect(page.locator('#v1 .vers-ar')).toBeVisible();
-
-  await page.getByRole('radio', { name: T.leser.modus.uebersetzung }).check();
-  await expect(leser).toHaveAttribute('data-modus', 'uebersetzung');
-  await expect(page.locator('#v1 .vers-ar')).toBeHidden();
-
   const tajwid = page.getByRole('button', { name: T.leser.tajwid, exact: true });
   await expect(tajwid).toHaveAttribute('aria-pressed', 'true');
+  await expect(wahl).toHaveCount(mitAusgabe ? 3 : 0);
+  if (mitAusgabe) {
+    await page.getByRole('radio', { name: T.leser.modus.arabisch }).check();
+    await expect(leser).toHaveAttribute('data-modus', 'arabisch');
+    await expect(page.locator('#v1 .vers-ue')).toBeHidden();
+    await expect(page.locator('#v1 .vers-ar')).toBeVisible();
+
+    await page.getByRole('radio', { name: T.leser.modus.uebersetzung }).check();
+    await expect(leser).toHaveAttribute('data-modus', 'uebersetzung');
+    await expect(page.locator('#v1 .vers-ar')).toBeHidden();
+  } else {
+    await expect(leser).toHaveAttribute('data-modus', 'beide');
+    await expect(page.locator('#v1 .vers-ar')).toBeVisible();
+  }
+  const modus = mitAusgabe ? 'uebersetzung' : 'beide';
+
   await tajwid.click();
   await expect(tajwid).toHaveAttribute('aria-pressed', 'false');
   await expect(leser).toHaveAttribute('data-tajwid', 'aus');
 
   await page.reload();
-  await expect(page.locator('.leser')).toHaveAttribute('data-modus', 'uebersetzung');
-  await expect(page.locator('.leser')).toHaveAttribute('data-tajwid', 'aus');
-  await expect(page.getByRole('button', { name: T.leser.tajwid, exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(leser).toHaveAttribute('data-modus', modus);
+  await expect(leser).toHaveAttribute('data-tajwid', 'aus');
+  await expect(tajwid).toHaveAttribute('aria-pressed', 'false');
   const gespeichert = await page.evaluate(() => window.localStorage.getItem('igmg-quran-einstellungen'));
-  expect(JSON.parse(gespeichert ?? '{}')).toMatchObject({ modus: 'uebersetzung', tajwid: 'aus' });
+  expect(JSON.parse(gespeichert ?? '{}')).toMatchObject({ modus, tajwid: 'aus' });
 
   // Zurück zur Vorgabe
-  await page.getByRole('button', { name: T.leser.ansicht }).click();
-  await page.getByRole('radio', { name: T.leser.modus.beide }).check();
-  await page.getByRole('button', { name: T.leser.tajwid, exact: true }).click();
-  await expect(page.locator('.leser')).toHaveAttribute('data-modus', 'beide');
+  await ansicht.click();
+  if (mitAusgabe) await page.getByRole('radio', { name: T.leser.modus.beide }).check();
+  await tajwid.click();
+  await expect(leser).toHaveAttribute('data-modus', 'beide');
+  await expect(leser).toHaveAttribute('data-tajwid', 'an');
 });
 
 test('Sure 2 (lang): schlichter Text im HTML, Wörter und Tajwid nach dem Laden; Basmala über Vers 1', async ({ page }) => {

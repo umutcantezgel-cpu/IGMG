@@ -73,6 +73,7 @@ const MODULE = {
   newsletter: () => import('@/server/actions/newsletter'),
   rezitationen: () => import('@/server/actions/rezitationen'),
   seiten: () => import('@/server/actions/seiten'),
+  'seiten-vorschau': () => import('@/server/actions/seiten-vorschau'),
   startseite: () => import('@/server/actions/startseite'),
   tagesvers: () => import('@/server/actions/tagesvers'),
   weiterleitungen: () => import('@/server/actions/weiterleitungen'),
@@ -216,6 +217,10 @@ const FAELLE: Fall[] = [
   // Vorschau: Organisationsrecht am Datensatz (hier eine Seite der Organisation gt)
   ...f('seiten', ['erzeugeVorschau'], ['seite.lesen', { aktion: 'seite.bearbeiten', ziel: { organisation: 'gt' } }], {
     eingabe: { id: seiteGt.id },
+  }),
+  // Vorschau neben dem Editor (ADR 0055): zeichnet ungespeicherte Bausteine, schreibt nichts
+  ...f('seiten-vorschau', ['zeigeBausteine'], ['seite.lesen', { aktion: 'seite.bearbeiten', ziel: { organisation: 'gt' } }], {
+    aufruf: (fn) => fn([], 'de'),
   }),
   ...f('tagesvers', ['versHinzufuegen', 'versEntfernen', 'versVerschieben'], ['quran.bearbeiten', 'religioes.freigeben']),
   ...f('weiterleitungen', ['speichereWeiterleitung', 'loescheWeiterleitung'], ['weiterleitung.bearbeiten']),

@@ -4,6 +4,7 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { schema } from '@/lib/db';
 import type { EingangArt } from '@/lib/eingaenge/arten';
+import { verschluessele } from '@/lib/krypto';
 import { EINGANG_AKTION, type Aktion, type OrganisationKuerzel } from '@/lib/rechte/matrix';
 import { verwaltungsUmgebung } from '../hilfen/verwaltung';
 import {
@@ -478,6 +479,32 @@ function eingangFaelle(): Fall[] {
           zustand,
           wirkung: async () => {
             expect(await status(id), 'Status wurde nicht geändert').toBe('in_bearbeitung');
+          },
+        };
+      },
+    },
+    {
+      // Lesende Action: Wer die Verwaltung betreten, aber diese Eingangsart nicht lesen darf, bekommt nichts (kein Protokolleintrag)
+      aktion: 'zeigeEingangGesundheit',
+      datei: 'eingaenge',
+      ziele: EINGANG_ZIELE.slice(0, 1),
+      pruefungen: () => [{ aktion: 'verwaltung.betreten' }, { aktion: EINGANG_AKTION.voranmeldung.lesen }],
+      abweisung: (p) => (erlaubt(p, [{ aktion: 'verwaltung.betreten' }]) ? { wert: null } : 'werfen'),
+      aufbau: async (p, z) => {
+        const id = await eingangFuer(p, z);
+        const { daten, schluesselId } = verschluessele({ vorname: 'Testperson', gesundheit: 'Testangabe' });
+        await db.update(schema.eingang).set({ datenVerschluesselt: daten, schluesselId }).where(eq(schema.eingang.id, id));
+        return {
+          aufruf: async () => (await ladeAktionen()).eingaenge.zeigeEingangGesundheit(id),
+          zustand,
+          wirkung: async (a) => {
+            expect(a.wert).toBe('Testangabe');
+            const gelesen = await db.select().from(schema.auditEintrag).where(eq(schema.auditEintrag.zielId, id));
+            expect(
+              gelesen.map((x) => x.aktion),
+              'Das Lesen steht nicht im Protokoll',
+            ).toContain('eingang.gelesen');
+            expect(JSON.stringify(gelesen), 'Das Protokoll nennt die Angabe selbst').not.toContain('Testangabe');
           },
         };
       },

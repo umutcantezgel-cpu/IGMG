@@ -134,7 +134,8 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   let gefunden = false;
   for (const adresse of adressen) {
     await bildung.goto(adresse);
-    if (await bildung.getByText(vorname, { exact: true }).count()) {
+    // Das Voranmeldeblatt nennt das Kind in der Überschrift mit vollem Namen
+    if (await bildung.getByRole('heading', { level: 2, name: `${vorname} Kette`, exact: true }).count()) {
       gefunden = true;
       break;
     }

@@ -20,8 +20,9 @@ test('Administration: Begrüßung, Kacheln gebauter Module und beide Kurzlisten'
   await expect(inhalt.getByRole('heading', { level: 1, name: 'Verwaltung: Übersicht', exact: true })).toBeVisible();
   await expect(inhalt.getByText(/^Willkommen, /)).toBeVisible();
   const kennzahlen = inhalt.getByRole('region', { name: 'Kennzahlen', exact: true });
+  // Mit offenen Vorgängen trägt der Weg seine Zahl, sonst steht er mit bloßem Namen in der Zeile „Nichts offen“
   await expect(kennzahlen.getByRole('link', { name: /^Veranstaltungen / })).toHaveAttribute('href', '/verwaltung/veranstaltungen');
-  await expect(kennzahlen.getByRole('link', { name: /^Eingänge / })).toHaveAttribute('href', '/verwaltung/eingaenge');
+  await expect(kennzahlen.getByRole('link', { name: /^Eingänge( |$)/ })).toHaveAttribute('href', '/verwaltung/eingaenge');
   await expect(inhalt.getByRole('heading', { level: 2, name: 'Kommende Veranstaltungen', exact: true })).toBeVisible();
   await expect(inhalt.getByRole('heading', { level: 2, name: 'Aktuelle Neuigkeiten', exact: true })).toBeVisible();
   expect(konsole.filter((f) => /Content Security Policy|Refused to/.test(f))).toEqual([]);
@@ -32,7 +33,8 @@ test('Bildung: nur die Kachel Eingänge, keine Kurzlisten', async ({ page }) => 
   const inhalt = page.getByRole('main');
   await expect(inhalt.getByRole('heading', { level: 1, name: 'Verwaltung: Übersicht', exact: true })).toBeVisible();
   const kennzahlen = inhalt.getByRole('region', { name: 'Kennzahlen', exact: true });
-  await expect(kennzahlen.getByRole('link', { name: /^Eingänge / })).toBeVisible();
+  // Die Bildung bekommt nur Voranmeldungen; so heißt ihr Weg zu den Eingängen auch (ohne Offenes in der Zeile „Nichts offen:“)
+  await expect(kennzahlen.getByRole('link', { name: /^Voranmeldungen( |$)/ })).toHaveAttribute('href', '/verwaltung/eingaenge');
   await expect(kennzahlen.getByRole('link', { name: /^Veranstaltungen / })).toHaveCount(0);
   await expect(inhalt.getByRole('heading', { name: 'Kommende Veranstaltungen', exact: true })).toHaveCount(0);
   await expect(inhalt.getByRole('heading', { name: 'Aktuelle Neuigkeiten', exact: true })).toHaveCount(0);
