@@ -117,6 +117,7 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('elifbe', 'elifbe', 'bElifbe', '/elifbe'),
         p('korankurse', 'korankurse', 'bKorankurse', '/bildung/korankurse'),
         p('voranmeldung', 'voranmeldung', 'bVoranmeldung', '/bildung/voranmeldung'),
+        p('moschee-entdecken', 'raum', 'bRaum', '/moschee-entdecken'),
         p('fliesenwerkstatt', 'werkstatt', 'bWerkstatt', '/fliesenwerkstatt'),
         p('ramadankalender', 'kinderkalender', 'bKinderkalender', '/ramadankalender'),
       ],

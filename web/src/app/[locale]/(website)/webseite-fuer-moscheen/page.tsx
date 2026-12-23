@@ -8,7 +8,9 @@ import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/form
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
 import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
 import { Namensfliesen } from '@/components/website/moschee-anfrage/Namensfliesen';
+import { Schaufenster } from '@/components/website/moschee-anfrage/Schaufenster';
 import { SechsHimmel } from '@/components/website/moschee-anfrage/SechsHimmel';
+import { RaumBand } from '@/components/website/moschee/RaumBand';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -67,6 +69,8 @@ export default async function WebseiteFuerMoscheenSeite() {
       <SechsHimmel />
       <Namensfliesen />
       <Lichtgruss />
+      <Schaufenster />
+      <RaumBand />
       <section aria-labelledby="schau-funktionen" className="bg-sand">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">

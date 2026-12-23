@@ -18,7 +18,7 @@ export async function Lichtgruss() {
       <Himmel
         id="schau-nacht"
         reihen={[6, 7, 8]}
-        kante="var(--color-sand)"
+        kante="var(--color-gold)"
         auslauf="himmel-auslauf"
         className="top-auto -z-10 h-48 md:h-72 [&_.buehne-schein]:hidden"
       />

@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
         route,
         [
           'public/symbole/symbol-512.png',
+          'public/bilder/raum/mihrab.jpg',
           'src/fonts/igmg-wetzlar-kufi-latin-800.woff',
           'node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin{,-ext}-{400,700}-normal.woff',
         ],

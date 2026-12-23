@@ -1,0 +1,480 @@
+/*
+ * Gebetsraum zum Umschauen (/moschee-entdecken, ADR 0055 Welle 10). Die Kamera fährt ohne Browser-Code: Jede Station ist ein
+ * Auswahlfeld, `:has()` setzt Mitte (`--x`, `--y`) und Ausschnitt (`--naehe`) aus `moschee/stationen.ts`. Die Welt misst
+ * 2400 × 1000 Einheiten und deckt die Bühne in der Übersicht genau; `clamp` hält die Kamera im Bild.
+ */
+.raum-buehne {
+  container-type: size;
+  --x: 1480;
+  --y: 500;
+  --naehe: 1;
+  --ziel-x: 50cqw;
+  --ziel-y: 50cqh;
+}
+
+.raum-welt {
+  --e: calc(max(100cqw, 240cqh) / 2400);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--e) * 2400);
+  height: calc(var(--e) * 1000);
+  transform-origin: 0 0;
+  translate: clamp(100cqw - var(--e) * 2400 * var(--naehe), var(--ziel-x) - var(--e) * var(--x) * var(--naehe), 0px)
+    clamp(100cqh - var(--e) * 1000 * var(--naehe), var(--ziel-y) - var(--e) * var(--y) * var(--naehe), 0px);
+  scale: var(--naehe);
+}
+
+/* Sterne auf den Dingen: gleich groß bei jeder Nähe */
+.raum-stern {
+  position: absolute;
+  translate: -50% -50%;
+  scale: calc(1 / var(--naehe));
+}
+
+.raum-wand {
+  fill: oklch(from var(--color-lampe) 0.965 0.018 h);
+}
+.raum-stein {
+  fill: oklch(from var(--color-lampe) 0.91 0.03 h);
+}
+.raum-hofboden {
+  fill: oklch(from var(--color-lampe) 0.86 0.035 h);
+}
+.raum-fuge {
+  fill: none;
+  stroke: oklch(from var(--color-gold) 0.72 0.06 h);
+}
+.raum-dahinter {
+  fill: oklch(from var(--color-gruen-950) 0.22 0.045 h);
+}
+.raum-glas {
+  fill: oklch(from var(--color-tuerkis-hell) 0.93 0.03 h);
+  stroke: var(--color-gold);
+  stroke-width: 2;
+}
+.raum-nischenlampe {
+  fill: var(--color-weiss);
+}
+/* Buntglas: halb durchsichtig, dahinter steht der Himmel der Gebetszeit */
+.raum-glasgrund {
+  fill: var(--color-kobalt);
+  opacity: 0.75;
+}
+.raum-glasrot {
+  fill: var(--color-koralle);
+}
+.raum-glasgold {
+  fill: var(--color-gold);
+}
+.raum-glasblau {
+  fill: var(--color-tuerkis-hell);
+}
+
+.raum-lichthof,
+.raum-nischenlicht,
+.raum-kerzenlicht,
+.raum-tuerlicht {
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.raum-lichtfleck {
+  opacity: 0.16;
+}
+.raum-wasser path {
+  transform-box: fill-box;
+  transform-origin: top;
+  scale: 1 0.3;
+}
+.raum-fluegel {
+  transform-box: fill-box;
+  transform-origin: left;
+}
+.raum-fluegel[data-seite='rechts'] {
+  transform-origin: right;
+}
+.raum-koran {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0.4 1;
+  opacity: 0;
+}
+.raum-zeiger {
+  rotate: 0deg;
+}
+
+/* Abends, nachts und vor Sonnenaufgang liegt der Raum im Dunkeln, die Lampen brennen von selbst */
+.raum-nacht {
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.raum-dunkel-mitte {
+  stop-color: oklch(from var(--color-lampe) 0.93 0.08 h);
+}
+.raum-dunkel-halb {
+  stop-color: oklch(from var(--color-gold) 0.68 0.09 h);
+}
+.raum-dunkel-rand {
+  stop-color: oklch(from var(--color-kobalt) 0.36 0.1 h);
+}
+html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-nacht]) .raum-buehne {
+  .raum-lichthof,
+  .raum-nischenlicht,
+  .raum-kerzenlicht,
+  .raum-nacht {
+    opacity: 1;
+  }
+  .raum-glas,
+  .raum-nischenlampe {
+    fill: var(--color-lampe);
+  }
+}
+html[data-licht='aksam']:not([data-nacht]) .raum-buehne .raum-nacht {
+  opacity: 0.6;
+}
+
+/* Wer näher kommt, bringt Licht mit */
+html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-nacht])
+  .raum:not(:has([value='raum']:checked))
+  .raum-buehne
+  .raum-nacht {
+  opacity: 0.6;
+}
+
+/* Was auf der eigenen Station geschieht */
+.raum:has([value='brunnen']:checked) .raum-wasser path {
+  scale: 1;
+}
+.raum:has([value='tuer']:checked) {
+  .raum-fluegel {
+    scale: 0.16 1;
+  }
+  .raum-tuerlicht {
+    opacity: 1;
+  }
+}
+.raum:has([value='buecher']:checked) .raum-buch {
+  translate: 0 -13px;
+  rotate: 7deg;
+}
+.raum:has([value='fenster']:checked) .raum-lichtfleck {
+  opacity: 0.6;
+}
+.raum:has([value='leuchter']:checked) {
+  .raum-lichthof {
+    opacity: 1;
+  }
+  .raum-glas {
+    fill: var(--color-lampe);
+  }
+}
+.raum:has([value='mihrab']:checked) {
+  .raum-nischenlicht {
+    opacity: 1;
+  }
+  .raum-nischenlampe {
+    fill: var(--color-lampe);
+  }
+}
+.raum:has([value='minbar']:checked) .raum-treppe path {
+  fill: var(--color-lampe);
+}
+.raum:has([value='uhr']:checked) .raum-zeiger {
+  rotate: 360deg;
+}
+.raum:has([value='teppich']:checked) .raum-platz {
+  translate: 0 -6px;
+}
+.raum:has([value='rahle']:checked) {
+  .raum-koran {
+    scale: 1;
+    opacity: 1;
+  }
+  .raum-band {
+    opacity: 0;
+  }
+}
+.raum-buch {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+}
+
+/* Bühne: auf dem Rechner genau das ganze Bild, auf dem Telefon ein Ausschnitt in Raumhöhe */
+.raum .raum-buehne {
+  height: min(48svh, 34rem);
+}
+.raum-schild {
+  opacity: 0;
+}
+.raum-stern:hover .raum-schild {
+  opacity: 1;
+}
+
+/* Fenster auf der Startseite: Das Bild zieht beim Rollen vorbei, vom Hof bis zur Empore */
+.raum-band-buehne {
+  height: min(88svh, 46rem);
+}
+.raum-band-welt {
+  --breit: max(140cqw, 240cqh);
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--breit);
+  translate: calc((100cqw - var(--breit)) * 0.62);
+}
+@keyframes raum-fahrt {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc(100cqw - var(--breit));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .raum-band-welt {
+      animation: raum-fahrt linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 60%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raum-band-welt {
+    animation: none;
+  }
+}
+
+/* Tafel der Station: nur die gewählte ist da (Regeln je Station neben der Kamera in `Raum.tsx`) */
+.raum-tafel {
+  display: none;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 10);
+}
+
+@media (min-width: 64rem) {
+  .raum {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .raum .raum-buehne,
+  .raum-tafeln {
+    grid-area: 2 / 1;
+  }
+  .raum .raum-buehne {
+    height: auto;
+    aspect-ratio: 2.4;
+    max-height: calc(100svh - 9rem);
+    min-height: 36rem;
+  }
+  .raum-tafeln {
+    position: relative;
+    pointer-events: none;
+    display: grid;
+    align-items: end;
+    /* zählt nicht zur Höhe der Bühne; ist sie sehr flach, rollt die Tafel */
+    block-size: 0;
+    min-block-size: 100%;
+    padding: calc(var(--spacing) * 5);
+  }
+  .raum:has([value='raum']:checked) .raum-tafeln {
+    display: none;
+  }
+  .raum-tafel {
+    pointer-events: auto;
+    width: calc(var(--spacing) * 108);
+    max-height: 100%;
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 7);
+  }
+  /* Die Tafel deckt links ein Drittel, die Kamera zielt auf die Mitte daneben */
+  .raum:not(:has([value='raum']:checked)) .raum-buehne {
+    --ziel-x: calc(50cqw + var(--spacing) * 55);
+  }
+  /* Hof und Tür liegen ganz links im Bild: Tafel rechts */
+  .raum:has([value='brunnen']:checked, [value='tuer']:checked) {
+    .raum-buehne {
+      --ziel-x: calc(50cqw - var(--spacing) * 55);
+    }
+    .raum-tafeln {
+      justify-items: end;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .raum-welt {
+    transition:
+      translate 1.4s var(--ease-standard),
+      scale 1.4s var(--ease-standard);
+  }
+  .raum-stern {
+    transition: scale 1.4s var(--ease-standard);
+  }
+  .raum-lichthof,
+  .raum-glas {
+    transition:
+      opacity 0.5s,
+      fill 0.5s;
+    transition-delay: calc(0.7s + var(--nr) * 90ms);
+  }
+  .raum-nischenlicht,
+  .raum-tuerlicht,
+  .raum-nacht,
+  .raum-lichtfleck {
+    transition: opacity 1.4s 0.6s;
+  }
+  .raum-nischenlampe {
+    transition: fill 0.6s 0.7s;
+  }
+  .raum-wasser path {
+    transition: scale 0.9s 0.9s var(--ease-eintritt);
+  }
+  .raum-fluegel,
+  .raum-koran,
+  .raum-band {
+    transition:
+      scale 1.1s 0.8s var(--ease-standard),
+      opacity 0.2s 0.8s;
+  }
+  .raum-buch {
+    transition:
+      translate 0.6s 1s var(--ease-eintritt),
+      rotate 0.6s 1s var(--ease-eintritt);
+  }
+  .raum-treppe path {
+    transition: fill 0.3s;
+    transition-delay: calc(0.9s + var(--nr) * 110ms);
+  }
+  .raum-zeiger {
+    transition: rotate 1.8s calc(0.6s + var(--nr) * 90ms) var(--ease-standard);
+  }
+  .raum-platz {
+    transition: translate 0.4s var(--ease-eintritt);
+    transition-delay: calc(0.8s + var(--nr) * 45ms);
+  }
+}
+
+/*
+ * Druck: Die Seite wird zum Arbeitsblatt. Die Bühne steht still im ganzen Bild, alle Flächen sind Papier, alle Kanten Tinte,
+ * die Sterne tragen Nummern.
+ */
+@media print {
+  @page raumblatt {
+    size: A4 landscape;
+    margin: 9mm;
+  }
+  *:has(> main .raum) > header,
+  main:has(.raum) :not(:has(.raum), .raum, .raum *) {
+    display: none !important;
+  }
+  *:has(> main .raum),
+  main:has(.raum) {
+    page: raumblatt;
+  }
+  main:has(.raum) :has(.raum) {
+    display: block !important;
+    max-width: none;
+    margin: 0;
+    padding: 0 !important;
+  }
+  .raum {
+    display: block !important;
+    color: black;
+    background: white;
+  }
+  .raum .raum-buehne {
+    --naehe: 1;
+    --x: 1200;
+    width: 279mm;
+    height: 116.25mm;
+    min-height: 0;
+    max-height: none;
+    background: white;
+    border: 0.4mm solid black;
+  }
+  .raum .raum-welt {
+    transition: none;
+    & svg :is(path, rect, circle, ellipse):not(pattern *, clipPath *) {
+      fill: white !important;
+      stroke: black !important;
+      stroke-width: 1.8 !important;
+      opacity: 1 !important;
+    }
+    & svg :is([fill='none'], .raum-fuge) {
+      fill: none !important;
+    }
+    & svg :is(.raum-nacht, .raum-kerzenlicht, .raum-lichthof, .raum-lichtfleck, .raum-nischenlicht, .raum-tuerlicht, .raum-wasser) {
+      display: none;
+    }
+  }
+  .raum .raum-stern {
+    opacity: 1 !important;
+    scale: 1;
+    & .raum-schild {
+      display: none;
+    }
+    & .raum-marke {
+      width: 8mm;
+      height: 8mm;
+      background: black;
+      color: white;
+      font-weight: 700;
+      font-size: 10pt;
+      line-height: 1;
+      print-color-adjust: exact;
+    }
+  }
+  .raum-blattkopf {
+    align-items: baseline;
+    gap: 8mm;
+    margin-bottom: 3mm;
+    font-size: 11pt;
+    & > :first-child {
+      font-size: 24pt;
+      line-height: 1;
+    }
+    & > :nth-child(2) {
+      flex: 1;
+    }
+    & small {
+      display: block;
+      margin-top: 1mm;
+      font-size: 7.5pt;
+      text-align: right;
+    }
+  }
+  .raum-blattfragen {
+    margin-top: 3.5mm;
+    & ul {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2mm 6mm;
+      font-size: 11.5pt;
+      line-height: 1.2;
+    }
+    & li {
+      display: flex;
+      align-items: center;
+      gap: 2.5mm;
+    }
+    & svg {
+      flex: none;
+      width: 9mm;
+      height: 9mm;
+      fill: white;
+      stroke: black;
+      stroke-width: 0.8;
+    }
+    & > p {
+      margin-top: 2mm;
+      rotate: 180deg;
+      font-size: 7.5pt;
+    }
+  }
+}
+
+/* Schaufenster (/webseite-fuer-moscheen): Die erste und die letzte Tafel stehen auf der Inhaltskante */
+.schaufenster {
+  --kante: max(calc(var(--spacing) * 4), calc((100% - var(--container-inhalt)) / 2 + calc(var(--spacing) * 8)));
+  scroll-padding-inline: var(--kante);
+  padding-inline: var(--kante);
+}

@@ -23,7 +23,7 @@ describe('baueMenues: Lern-App im Bereich Bildung', () => {
     });
   });
 
-  it('sechs Punkte ohne Dopplung: Übersicht, Lern-App, Elifbe, Korankurse, Voranmeldung, Fliesenwerkstatt', () => {
+  it('Bildungsmenü in fester Reihenfolge und kein Ziel doppelt', () => {
     // Ziele mit Parametern (Organisationen) unterscheidbar machen
     const menues = baueMenues(t, (ziel) => JSON.stringify(ziel), { lernApp: '/lern-app/de' });
     const bildung = menues.find((m) => m.schluessel === 'bildung');
@@ -33,6 +33,7 @@ describe('baueMenues: Lern-App im Bereich Bildung', () => {
       'elifbe',
       'korankurse',
       'voranmeldung',
+      'moschee-entdecken',
       'fliesenwerkstatt',
       'ramadankalender',
     ]);

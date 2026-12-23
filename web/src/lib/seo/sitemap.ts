@@ -47,6 +47,7 @@ export const FESTE_ZIELE = [
   '/hadsch-umra',
   '/fliesenwerkstatt',
   '/muster',
+  '/moschee-entdecken',
   '/unser-jahr',
   '/ramadankalender',
   '/astrolabium',

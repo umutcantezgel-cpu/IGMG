@@ -20,7 +20,7 @@ function Marke({ name }: { name: string }) {
       <div className="briefmarke h-35 w-28 bg-weiss p-2 md:h-56 md:w-49 md:p-2.5">
         <Fliese kennung={name} ton="koralle" ausschnitt={260} className="block size-full" />
       </div>
-      <svg viewBox="0 0 330 150" className="absolute top-[28%] right-[42%] w-40 -rotate-12 text-gruen-950/75 md:w-72">
+      <svg viewBox="0 0 330 150" className="absolute top-[28%] right-[42%] w-40 -rotate-12 text-gruen-950/90 md:w-72">
         <g fill="none" stroke="currentColor" strokeWidth={4}>
           <circle cx={255} cy={75} r={70} />
           <circle cx={255} cy={75} r={45} strokeWidth={2.5} />

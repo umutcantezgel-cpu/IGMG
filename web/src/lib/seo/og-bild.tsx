@@ -186,6 +186,14 @@ export async function ladeOgSymbol(): Promise<string> {
   return monogramm;
 }
 
+let raumbild: string | undefined;
+
+/** Der Gebetsraum mit Mihrab und Leuchter (Ausschnitt aus `moschee/Raumbild.tsx`, 920 × 1260) für „Die Moschee entdecken“. */
+export async function ladeRaumbild(): Promise<string> {
+  raumbild ??= `data:image/jpeg;base64,${readFileSync(join(process.cwd(), 'public', 'bilder', 'raum', 'mihrab.jpg')).toString('base64')}`;
+  return raumbild;
+}
+
 /** Schrift für ImageResponse (Satori): Name, Stärke und die Bytes der Datei. */
 export type OgSchrift = { name: string; weight: 400 | 700 | 800; style: 'normal'; data: Buffer };
 
@@ -301,6 +309,8 @@ export type OgInhalt = {
   ohneWortmarke?: boolean;
   /** Fliese des Inhalts, wie auf der Website (Kennung = Adresse des Beitrags) */
   fliese?: { kennung: string; ton?: FliesenTon };
+  /** Bild statt der Fliese (Datenadresse, Hochformat im Maß der Fliesenfläche) */
+  bild?: string;
   /** Glasur der Textfläche und Wand des Bereichs darauf (Seiten des Menüs); ohne Angabe Tiefgrün ohne Wand */
   grund?: string;
   wand?: (typeof WAENDE_ALLE)[number];
@@ -369,7 +379,18 @@ function mitFesterFarbe(knoten: ReactNode): ReactNode {
 }
 
 /** Gestaltung eines Bildes als Element für ImageResponse. Satori kennt nur Flexbox und einen Teil der CSS-Eigenschaften. */
-export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWortmarke, fliese, grund, wand }: OgInhalt): ReactElement {
+export function ogGestaltung({
+  wortmarke,
+  symbol,
+  titel,
+  kennung,
+  zeile,
+  ohneWortmarke,
+  fliese,
+  bild: foto,
+  grund,
+  wand,
+}: OgInhalt): ReactElement {
   const anzeige = bildTitel(titel);
   const zeileAnzeige = zeile ? ohneEmoji(zeile) : undefined;
   const bild = Fliese({
@@ -453,9 +474,12 @@ export function ogGestaltung({ wortmarke, symbol, titel, kennung, zeile, ohneWor
         </div>
       </div>
       <div style={{ display: 'flex', width: OG_MASS.fliese, height: '100%' }}>
-        {isValidElement<Record<string, unknown>>(bild)
-          ? mitFesterFarbe(cloneElement(bild, { width: OG_MASS.fliese, height: OG_GROESSE.height, className: undefined }))
-          : null}
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Satori kennt nur <img>
+          <img src={foto} alt="" width={OG_MASS.fliese} height={OG_GROESSE.height} />
+        ) : isValidElement<Record<string, unknown>>(bild) ? (
+          mitFesterFarbe(cloneElement(bild, { width: OG_MASS.fliese, height: OG_GROESSE.height, className: undefined }))
+        ) : null}
       </div>
     </div>
   );

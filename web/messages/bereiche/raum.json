@@ -1,0 +1,419 @@
+{
+  "de": {
+    "raum": {
+      "kennung": "Umschauen und rätseln",
+      "titel": "Die Moschee entdecken",
+      "band": "Brunnen, Kanzel, Leuchter: zwölf Dinge zum Umschauen und zwölf Rätsel.",
+      "bandZiel": "Hineingehen",
+      "vorher": "Vorher umschauen",
+      "untertitel": "Vom Brunnen im Hof bis zur Empore: Tippen Sie auf einen Stern, und das Bild fährt hin.",
+      "metaBeschreibung": "Ein gezeichneter Gebetsraum zum Umschauen: Gebetsnische, Kanzel, Leuchter, Teppich und acht weitere Dinge. Mit Rätselspiel und Arbeitsblatt für Kinder.",
+      "hinweis": "Dieser Raum ist ausgedacht und gezeichnet nach dem Vorbild osmanischer Moscheen. Unsere eigene Moschee sieht anders aus.",
+      "auswahl": "Wohin schauen?",
+      "uebersicht": "Ganzer Raum",
+      "zurueck": "Zurück",
+      "weiter": "Weiter",
+      "schau": "Schauen Sie hin:",
+      "von": "{nr} von {alle}",
+      "stationen": {
+        "brunnen": {
+          "name": "Der Brunnen",
+          "wort": "Şadırvan",
+          "text": "Ein überdachtes Becken mit Hähnen ringsum. Hier waschen sich die Menschen vor dem Gebet. Meist steht es mitten im Hof und hat sechs oder acht Ecken.",
+          "schau": "Vier Hähne auf dieser Seite. So kommen viele zugleich ans Wasser."
+        },
+        "tuer": {
+          "name": "Die Tür",
+          "wort": "Kündekâri",
+          "text": "Kleine Vielecke und Sterne aus Holz greifen mit Nuten ineinander, ohne Nagel und ohne Leim. In Anatolien baut man seit dem 12. Jahrhundert so.",
+          "schau": "Drei Paar Schuhe stehen vor der Schwelle. Über den Teppich geht man ohne.",
+          "mehr": "Wie so eine Tür entsteht"
+        },
+        "buecher": {
+          "name": "Die Bücher",
+          "wort": "Kitaplık",
+          "text": "Viele große Moscheen hatten eine Bibliothek: eine Ecke, einen Schrank oder einen eigenen Raum. Dort standen religiöse Bücher, aber auch Literatur, Geschichte und Medizin.",
+          "schau": "Ein Band steht ein Stück heraus. Den hat wohl gerade jemand gelesen.",
+          "mehr": "Themen zum Nachlesen"
+        },
+        "fenster": {
+          "name": "Das Buntglas",
+          "wort": "Revzen",
+          "text": "Bunte Glasstücke sitzen in Gips, nicht in Blei. Innen ist das Fenster fein und farbig, außen hält ein zweites, schlichtes das Wetter ab. Große Scheiben konnte man damals noch nicht herstellen.",
+          "schau": "Das Licht fällt farbig auf den Teppich. Der Himmel hinter dem Glas folgt der Gebetszeit."
+        },
+        "kuersue": {
+          "name": "Der Predigtstuhl",
+          "wort": "Kürsü",
+          "text": "Ein erhöhter Sitz für alle, die predigen oder unterrichten. Früher war er aus Holz und ließ sich tragen, später baute man ihn auch aus Marmor fest ein.",
+          "schau": "Er steht links von der Gebetsnische, wie in den meisten osmanischen Moscheen."
+        },
+        "leuchter": {
+          "name": "Der Leuchter",
+          "wort": "Kandil",
+          "text": "Öllampen hingen an Ketten von der Decke. In der Süleymaniye in Istanbul war zwischen den Lampen aus Glas auch eine aus bemalter Keramik. Sie gab selbst kaum Licht.",
+          "schau": "Fünfzehn Lampen. Wenn es draußen dämmert, brennen sie hier von selbst.",
+          "mehr": "Grüße aus Lichtern schreiben"
+        },
+        "mihrab": {
+          "name": "Die Gebetsnische",
+          "wort": "Mihrap",
+          "text": "Die Nische in der Wand zeigt die Richtung nach Mekka. In der Selimiye in Edirne ist sie aus Marmor und von Fliesen aus Iznik umgeben.",
+          "schau": "Oben füllen kleine Zellen die Wölbung, in jeder Reihe eine weniger. So ein Gewölbe heißt Mukarnas.",
+          "mehr": "Die Gebetsrichtung finden"
+        },
+        "minbar": {
+          "name": "Die Kanzel",
+          "wort": "Minber",
+          "text": "Rechts von der Gebetsnische steht die Kanzel für die Freitagspredigt. Osmanische Kanzeln sind oft aus Stein, mit gerader Treppe und spitzem Dach.",
+          "schau": "Neun Stufen hat diese hier. Zählen Sie mit."
+        },
+        "mahfil": {
+          "name": "Die Empore",
+          "wort": "Müezzin mahfili",
+          "text": "Eine erhöhte Plattform für den Müezzin, den Gebetsrufer. In großen Moscheen hört man den Imam hinten schlecht. Von hier oben trägt die Stimme weiter.",
+          "schau": "In der Selimiye in Edirne steht sie mitten im Raum, darunter ein Brunnen. Hier führt eine Leiter hinauf."
+        },
+        "uhr": {
+          "name": "Die Uhren",
+          "wort": "Muvakkithane",
+          "text": "Neben mancher Moschee gab es ein Haus für die Zeit. Dort stellte und reparierte der Zeitmeister die Uhren und sagte den Müezzins, wann es so weit ist.",
+          "schau": "Diese Uhren sind nur gemalt. Die echten Zeiten für heute stehen bei den Gebetszeiten.",
+          "mehr": "Gebetszeiten von heute"
+        },
+        "teppich": {
+          "name": "Der Teppich",
+          "wort": "Saf seccade",
+          "text": "Nische neben Nische: So findet jeder seinen Platz, und die Reihen werden gerade. Ein solcher Teppich aus dem 15. Jahrhundert, wohl aus der Gegend von Konya, liegt heute in einem Museum in Istanbul.",
+          "schau": "Jedes Feld ist ein Platz für einen Menschen."
+        },
+        "rahle": {
+          "name": "Der Buchständer",
+          "wort": "Rahle",
+          "text": "Ein Pult zum Zusammenklappen für große Koranbände. Wer las, saß am Boden. Ein Stück in Berlin ist aus einem einzigen Stück Nussholz, geschnitzt in der Mitte des 13. Jahrhunderts.",
+          "schau": "Daneben liegt eine Gebetskette, der Tesbih. Oft hat sie 99 Perlen, kleinere haben 33.",
+          "mehr": "Im Koran lesen"
+        }
+      },
+      "raetsel": {
+        "titel": "Wer bin ich?",
+        "text": "Zwölf Dinge im Raum geben sich ein Rätsel. Lesen, suchen, auf den Stern tippen.",
+        "start": "Rätsel spielen",
+        "naechstes": "Nächstes Rätsel",
+        "ende": "Aufhören",
+        "nochmal": "Noch einmal",
+        "falsch": "Das ist: {name}. Such weiter!",
+        "richtig": "Gefunden: {name}!",
+        "fertig": "Alle zwölf gefunden. Du kennst dich aus!",
+        "stand": "{nr} von {alle} gefunden",
+        "fragen": {
+          "brunnen": "Aus mir kommt Wasser, ohne dass es regnet.",
+          "tuer": "Ich halte zusammen, ohne Nagel und ohne Leim.",
+          "buecher": "Wer lesen will, greift bei mir zu.",
+          "fenster": "Ich male das Sonnenlicht bunt.",
+          "kuersue": "Ich bin ein Stuhl, aber man muss hinaufsteigen.",
+          "leuchter": "Ich hänge an der Decke und brenne, wenn es dunkel wird.",
+          "mihrab": "Ich zeige allen, wo Mekka liegt.",
+          "minbar": "Ich habe viele Stufen und ein spitzes Dach.",
+          "mahfil": "Ich stehe auf Säulen. Zu mir führt eine Leiter.",
+          "uhr": "Sechsmal dasselbe an einer Wand, und jedes geht anders.",
+          "teppich": "Auf mir hat jeder seinen Platz.",
+          "rahle": "Zwei Bretter über Kreuz, darauf ruht ein großes Buch."
+        }
+      },
+      "blatt": {
+        "titel": "Für die Klasse: ein Blatt zum Ausdrucken",
+        "text": "Der Raum als Zeichnung zum Ausmalen, dazu die zwölf Rätsel. Ein Blatt A4 quer, die Lösung steht klein und kopfüber am Rand.",
+        "drucken": "Arbeitsblatt drucken",
+        "ueberschrift": "Wer bin ich?",
+        "aufgabe": "Schreib die Nummer aus dem Bild in den Stern. Danach darfst du den Raum ausmalen.",
+        "name": "Name",
+        "loesung": "Lösung"
+      },
+      "besuch": {
+        "titel": "Und in echt?",
+        "text": "Am schönsten ist es, selbst im Raum zu stehen. Alle Menschen sind herzlich eingeladen, Führungen gibt es nach Vereinbarung.",
+        "ziel": "Besuch vereinbaren"
+      },
+      "quellen": "Woher wir das wissen"
+    }
+  },
+  "tr": {
+    "raum": {
+      "kennung": "Gez ve bil",
+      "titel": "Camiyi keşfet",
+      "band": "Şadırvan, minber, kandiller: gezilecek on iki şey ve on iki bilmece.",
+      "bandZiel": "İçeri girin",
+      "vorher": "Önce bir göz atın",
+      "untertitel": "Avludaki şadırvandan mahfile kadar: Bir yıldıza dokunun, resim oraya gitsin.",
+      "metaBeschreibung": "Çizilmiş bir caminin içini gezin: mihrap, minber, kandiller, saf seccade ve sekiz şey daha. Çocuklar için bilmeceler ve çalışma kâğıdıyla.",
+      "hinweis": "Bu mekân hayalîdir, Osmanlı camileri örnek alınarak çizildi. Bizim camimiz farklı görünür.",
+      "auswahl": "Nereye bakalım?",
+      "uebersicht": "Bütün mekân",
+      "zurueck": "Geri",
+      "weiter": "İleri",
+      "schau": "Dikkatle bakın:",
+      "von": "{nr} / {alle}",
+      "stationen": {
+        "brunnen": {
+          "name": "Şadırvan",
+          "wort": "Avluda",
+          "text": "Çevresinde musluklar olan, üstü kapalı bir havuz. İnsanlar namazdan önce burada abdest alır. Çoğu zaman avlunun ortasında durur, altı ya da sekiz köşelidir.",
+          "schau": "Bu yüzünde dört musluk var. Böylece birçok kişi aynı anda suya ulaşır."
+        },
+        "tuer": {
+          "name": "Kapı",
+          "wort": "Kündekâri",
+          "text": "Ahşap çokgenler ve yıldızlar çivisiz ve tutkalsız, yivlerle birbirine geçer. Anadolu’da bu iş 12. yüzyıldan beri yapılır.",
+          "schau": "Eşiğin önünde üç çift ayakkabı var. Halıya ayakkabısız basılır.",
+          "mehr": "Böyle bir kapı nasıl yapılır"
+        },
+        "buecher": {
+          "name": "Kitaplık",
+          "wort": "Kütüphane",
+          "text": "Birçok büyük caminin kütüphanesi vardı: bir köşe, bir dolap ya da ayrı bir oda. Orada dinî kitapların yanında edebiyat, tarih ve tıp kitapları da bulunurdu.",
+          "schau": "Bir cilt biraz dışarıda duruyor. Belli ki az önce biri okumuş.",
+          "mehr": "Okunacak konular"
+        },
+        "fenster": {
+          "name": "Renkli cam",
+          "wort": "Revzen",
+          "text": "Renkli cam parçaları kurşuna değil, alçıya yerleştirilir. İçteki pencere ince ve renklidir, dıştaki sade pencere onu havadan korur. O dönemde büyük camlar henüz yapılamıyordu.",
+          "schau": "Işık halıya renkli düşüyor. Camın ardındaki gökyüzü namaz vaktini izliyor."
+        },
+        "kuersue": {
+          "name": "Kürsü",
+          "wort": "Vaaz kürsüsü",
+          "text": "Vaaz verenler ve ders anlatanlar için yüksek bir oturma yeri. Eskiden ahşaptı ve taşınabiliyordu, sonraları mermerden sabit olanları da yapıldı.",
+          "schau": "Çoğu Osmanlı camisinde olduğu gibi mihrabın solunda duruyor."
+        },
+        "leuchter": {
+          "name": "Kandiller",
+          "wort": "Kandil",
+          "text": "Yağ kandilleri tavandan zincirlerle sarkardı. İstanbul’daki Süleymaniye’de cam kandillerin arasında çinili bir kandil de asılıydı. Kendisi pek ışık vermezdi.",
+          "schau": "On beş kandil. Dışarıda hava kararınca burada kendiliğinden yanarlar.",
+          "mehr": "Işıklarla tebrik yazın"
+        },
+        "mihrab": {
+          "name": "Mihrap",
+          "wort": "Kıble duvarında",
+          "text": "Duvardaki bu niş Mekke yönünü gösterir. Edirne’deki Selimiye’de mermerdendir ve çevresi İznik çinileriyle kaplıdır.",
+          "schau": "Üst bölümü küçük hücreler doldurur, her sırada bir tane azalırlar. Bu örtüye mukarnas denir.",
+          "mehr": "Kıbleyi bulun"
+        },
+        "minbar": {
+          "name": "Minber",
+          "wort": "Mihrabın sağında",
+          "text": "Cuma hutbesi minberden okunur. Osmanlı minberleri çoğu zaman taştandır, düz bir merdiveni ve sivri bir külahı vardır.",
+          "schau": "Bunun dokuz basamağı var. Siz de sayın."
+        },
+        "mahfil": {
+          "name": "Mahfil",
+          "wort": "Müezzin mahfili",
+          "text": "Müezzin için yükseltilmiş bir yer. Büyük camilerde arkadakiler imamı zor duyar. Buradan ses daha uzağa gider.",
+          "schau": "Edirne’deki Selimiye’de tam ortada durur, altında da bir çeşme vardır. Burada yukarı bir merdivenle çıkılır."
+        },
+        "uhr": {
+          "name": "Saatler",
+          "wort": "Muvakkithane",
+          "text": "Bazı camilerin yanında zaman için bir ev vardı. Muvakkit orada saatleri ayarlar, onarır ve müezzinlere vaktin girdiğini bildirirdi.",
+          "schau": "Bu saatler yalnızca resim. Bugünün gerçek vakitleri namaz vakitleri sayfasında.",
+          "mehr": "Bugünün namaz vakitleri"
+        },
+        "teppich": {
+          "name": "Halı",
+          "wort": "Saf seccade",
+          "text": "Yan yana mihraplar: Herkes yerini bulur, saflar düzgün olur. 15. yüzyıldan kalma, büyük olasılıkla Konya yöresinden böyle bir halı bugün İstanbul’da bir müzede.",
+          "schau": "Her bölüm bir kişilik yerdir."
+        },
+        "rahle": {
+          "name": "Rahle",
+          "wort": "Açılır kapanır",
+          "text": "Büyük Kur’an ciltleri için katlanır bir sehpa. Okuyan yerde otururdu. Berlin’deki bir rahle tek parça ceviz ağacından, 13. yüzyılın ortasında oyulmuş.",
+          "schau": "Yanında bir tesbih duruyor. Çoğunda 99 tane vardır, küçüklerinde 33.",
+          "mehr": "Kur’an okuyun"
+        }
+      },
+      "raetsel": {
+        "titel": "Ben neyim?",
+        "text": "Mekândaki on iki şey size bilmece soruyor. Okuyun, arayın, yıldıza dokunun.",
+        "start": "Bilmece oyna",
+        "naechstes": "Sıradaki bilmece",
+        "ende": "Bitir",
+        "nochmal": "Bir daha",
+        "falsch": "Bu: {name}. Aramaya devam et!",
+        "richtig": "Buldun: {name}!",
+        "fertig": "On ikisini de buldun. Burayı iyi biliyorsun!",
+        "stand": "{alle} bilmeceden {nr} tanesi bulundu",
+        "fragen": {
+          "brunnen": "Yağmur yağmadan su akıtırım.",
+          "tuer": "Çivisiz, tutkalsız bir arada dururum.",
+          "buecher": "Okumak isteyen elini bana uzatır.",
+          "fenster": "Güneş ışığını rengârenk boyarım.",
+          "kuersue": "Bir koltuğum ama bana çıkmak gerekir.",
+          "leuchter": "Tavandan sarkarım, hava kararınca yanarım.",
+          "mihrab": "Mekke’nin ne tarafta olduğunu gösteririm.",
+          "minbar": "Çok basamağım, sivri bir külahım var.",
+          "mahfil": "Sütunların üstündeyim. Bana merdivenle çıkılır.",
+          "uhr": "Bir duvarda altı taneyiz, her birimiz başka gösterir.",
+          "teppich": "Üstümde herkesin bir yeri var.",
+          "rahle": "İki tahta çapraz durur, üstünde büyük bir kitap dinlenir."
+        }
+      },
+      "blatt": {
+        "titel": "Sınıf için: yazdırılacak bir sayfa",
+        "text": "Boyanacak bir çizim olarak mekân ve on iki bilmece. Yatay bir A4, cevaplar kenarda küçük ve baş aşağı.",
+        "drucken": "Çalışma kâğıdını yazdır",
+        "ueberschrift": "Ben neyim?",
+        "aufgabe": "Resimdeki numarayı yıldızın içine yaz. Sonra resmi boyayabilirsin.",
+        "name": "Ad",
+        "loesung": "Cevaplar"
+      },
+      "besuch": {
+        "titel": "Ya gerçeği?",
+        "text": "En güzeli, mekânın içinde kendiniz durmak. Herkes davetlidir, rehberli turlar randevu ile yapılır.",
+        "ziel": "Ziyaret için randevu alın"
+      },
+      "quellen": "Bilgilerin kaynağı"
+    }
+  },
+  "en": {
+    "raum": {
+      "kennung": "Look around and guess",
+      "titel": "Explore the mosque",
+      "band": "Fountain, pulpit, lamps: twelve things to look at and twelve riddles.",
+      "bandZiel": "Go inside",
+      "vorher": "Look around first",
+      "untertitel": "From the fountain in the courtyard to the gallery: tap a star and the picture takes you there.",
+      "metaBeschreibung": "A drawn prayer hall to look around in: niche, pulpit, lamps, carpet and eight more things. With riddles and a worksheet for children.",
+      "hinweis": "This room is imagined and drawn after the example of Ottoman mosques. Our own mosque looks different.",
+      "auswahl": "Where to look?",
+      "uebersicht": "Whole room",
+      "zurueck": "Back",
+      "weiter": "Next",
+      "schau": "Look closely:",
+      "von": "{nr} of {alle}",
+      "stationen": {
+        "brunnen": {
+          "name": "The fountain",
+          "wort": "Şadırvan",
+          "text": "A roofed basin with taps all around. People wash here before prayer. It usually stands in the middle of the courtyard and has six or eight sides.",
+          "schau": "Four taps on this side, so many people can reach the water at once."
+        },
+        "tuer": {
+          "name": "The door",
+          "wort": "Kündekâri",
+          "text": "Small wooden polygons and stars slot into each other with grooves, without nails and without glue. In Anatolia people have worked this way since the 12th century.",
+          "schau": "Three pairs of shoes stand by the threshold. You cross the carpet without them.",
+          "mehr": "How a door like this is made"
+        },
+        "buecher": {
+          "name": "The books",
+          "wort": "Kitaplık",
+          "text": "Many large mosques had a library: a corner, a cupboard or a room of its own. It held religious books, but also literature, history and medicine.",
+          "schau": "One volume sticks out a little. Someone must have just been reading it.",
+          "mehr": "Topics to read"
+        },
+        "fenster": {
+          "name": "The stained glass",
+          "wort": "Revzen",
+          "text": "Pieces of coloured glass are set in plaster, not in lead. The inner window is fine and colourful, a plain outer one keeps the weather off. Large panes could not yet be made at the time.",
+          "schau": "The light falls on the carpet in colour. The sky behind the glass follows the prayer time."
+        },
+        "kuersue": {
+          "name": "The preacher’s chair",
+          "wort": "Kürsü",
+          "text": "A raised seat for those who preach or teach. It used to be made of wood and could be carried, later some were built in, in marble.",
+          "schau": "It stands to the left of the niche, as in most Ottoman mosques."
+        },
+        "leuchter": {
+          "name": "The lamps",
+          "wort": "Kandil",
+          "text": "Oil lamps hung from the ceiling on chains. In the Süleymaniye in Istanbul, a painted ceramic lamp hung among the glass ones. It gave hardly any light itself.",
+          "schau": "Fifteen lamps. When dusk falls outside, they light up here by themselves.",
+          "mehr": "Write greetings in lights"
+        },
+        "mihrab": {
+          "name": "The prayer niche",
+          "wort": "Mihrap",
+          "text": "The niche in the wall shows the direction of Mecca. In the Selimiye in Edirne it is made of marble and framed with Iznik tiles.",
+          "schau": "Small cells fill the vault at the top, one fewer in each row. A vault like this is called muqarnas.",
+          "mehr": "Find the prayer direction"
+        },
+        "minbar": {
+          "name": "The pulpit",
+          "wort": "Minber",
+          "text": "To the right of the niche stands the pulpit for the Friday sermon. Ottoman pulpits are often made of stone, with a straight staircase and a pointed roof.",
+          "schau": "This one has nine steps. Count along."
+        },
+        "mahfil": {
+          "name": "The gallery",
+          "wort": "Müezzin mahfili",
+          "text": "A raised platform for the muezzin, who calls to prayer. In large mosques the imam is hard to hear at the back. From up here a voice carries further.",
+          "schau": "In the Selimiye in Edirne it stands in the middle of the room, with a fountain below. Here a ladder leads up."
+        },
+        "uhr": {
+          "name": "The clocks",
+          "wort": "Muvakkithane",
+          "text": "Some mosques had a house for time next door. There the timekeeper set and repaired the clocks and told the muezzins when the moment had come.",
+          "schau": "These clocks are only painted. You will find today’s real times on the prayer times page.",
+          "mehr": "Today’s prayer times"
+        },
+        "teppich": {
+          "name": "The carpet",
+          "wort": "Saf seccade",
+          "text": "Niche beside niche: everyone finds a place and the rows stay straight. One such carpet from the 15th century, probably from the Konya area, is now in a museum in Istanbul.",
+          "schau": "Each field is a place for one person."
+        },
+        "rahle": {
+          "name": "The book stand",
+          "wort": "Rahle",
+          "text": "A folding stand for large volumes of the Quran. Readers sat on the floor. One example in Berlin was carved from a single piece of walnut in the middle of the 13th century.",
+          "schau": "Next to it lie prayer beads, the tesbih. There are often 99 beads, smaller strings have 33.",
+          "mehr": "Read the Quran"
+        }
+      },
+      "raetsel": {
+        "titel": "Who am I?",
+        "text": "Twelve things in the room set you a riddle. Read it, look around, tap the star.",
+        "start": "Play the riddles",
+        "naechstes": "Next riddle",
+        "ende": "Stop",
+        "nochmal": "Play again",
+        "falsch": "That is: {name}. Keep looking!",
+        "richtig": "Found it: {name}!",
+        "fertig": "All twelve found. You know your way around!",
+        "stand": "{nr} of {alle} found",
+        "fragen": {
+          "brunnen": "Water runs from me without any rain.",
+          "tuer": "I hold together without nails and without glue.",
+          "buecher": "If you want to read, reach out to me.",
+          "fenster": "I paint the sunlight in colours.",
+          "kuersue": "I am a chair, but you have to climb up.",
+          "leuchter": "I hang from the ceiling and shine when it gets dark.",
+          "mihrab": "I show everyone where Mecca is.",
+          "minbar": "I have many steps and a pointed roof.",
+          "mahfil": "I stand on columns. A ladder leads up to me.",
+          "uhr": "Six of us on one wall, and each tells something different.",
+          "teppich": "Everyone has a place on me.",
+          "rahle": "Two boards crossed, and a big book rests on top."
+        }
+      },
+      "blatt": {
+        "titel": "For the classroom: a sheet to print",
+        "text": "The room as a drawing to colour in, together with the twelve riddles. One A4 page, landscape, with the answers small and upside down at the edge.",
+        "drucken": "Print the worksheet",
+        "ueberschrift": "Who am I?",
+        "aufgabe": "Write the number from the picture in the star. Then you can colour the room.",
+        "name": "Name",
+        "loesung": "Answers"
+      },
+      "besuch": {
+        "titel": "And for real?",
+        "text": "The best thing is to stand in the room yourself. Everyone is warmly invited, guided tours are available by appointment.",
+        "ziel": "Arrange a visit"
+      },
+      "quellen": "How we know this"
+    }
+  }
+}

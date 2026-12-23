@@ -12,6 +12,7 @@ import { StartAssistent } from '@/components/website/start/StartAssistent';
 import { Buehne } from '@/components/website/start/Buehne';
 import { Festband } from '@/components/website/lichtschrift/Lichterband';
 import { Freitagsband } from '@/components/website/lichtschrift/Schalenband';
+import { RaumBand } from '@/components/website/moschee/RaumBand';
 import { PrayerTimesBar } from '@/components/website/PrayerTimesBar';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
@@ -145,6 +146,7 @@ export default async function Startseite() {
       {sichtbareAbschnitte(ordnung).map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
       ))}
+      <RaumBand />
       {/* Assistent (ADR 0053): bietet in der Vorführung die geführte Vorstellung an, sonst nichts */}
       <StartAssistent />
     </Seitenrahmen>

@@ -20,7 +20,43 @@
         "lichtLink": "Grußkarte gestalten",
         "funktionenTitel": "Hier schon im Einsatz",
         "funktionenText": "Jede Zeile führt zu einer echten Seite dieser Website.",
-        "anfrageTitel": "Fragen Sie uns"
+        "anfrageTitel": "Fragen Sie uns",
+        "nachtAn": "Nacht ausprobieren",
+        "nachtAus": "Zurück zum Tag",
+        "innenTitel": "Ein Blick hinter die Tür",
+        "innenText": "Vorne die Website, dahinter alles für den Alltag der Gemeinde. Sechs Bildschirme, aufgenommen mit Beispieldaten.",
+        "innen": {
+          "tabelle": {
+            "titel": "Schülertabelle",
+            "text": "Alle Kinder in einer Tabelle wie in Excel. Die bisherige Google-Tabelle lässt sich einlesen.",
+            "bild": "Bildschirm: Schülertabelle mit Klassen, Zahlen und fehlenden Formularen"
+          },
+          "planer": {
+            "titel": "Lehrplan-Planer",
+            "text": "Stufen auf die Unterrichtstermine ziehen, und das Schuljahr steht.",
+            "bild": "Bildschirm: Lehrplan-Planer mit acht Stufen"
+          },
+          "aushang": {
+            "titel": "Aushänge und Bilder",
+            "text": "Aus einem Termin wird ein Plakat für die Tür und ein Bild für WhatsApp.",
+            "bild": "Bildschirm: Aushang für einen Kurs mit Vorschau und Formaten"
+          },
+          "anzeige": {
+            "titel": "Anzeige im Foyer",
+            "text": "Uhr, nächstes Gebet und alle Zeiten des Tages, groß auf dem Bildschirm.",
+            "bild": "Bildschirm: große Uhr mit den sechs Gebetszeiten des Tages"
+          },
+          "eltern": {
+            "titel": "Bereich für Familien",
+            "text": "Eltern sehen die nächsten Termine und den Unterricht ihrer Kinder.",
+            "bild": "Bildschirm: Begrüßung und nächste Termine einer Familie"
+          },
+          "uebersicht": {
+            "titel": "Übersicht für die Verwaltung",
+            "text": "Was heute ansteht, was wartet und was schon veröffentlicht ist.",
+            "bild": "Bildschirm: Übersicht der Verwaltung mit Kalenderblatt und Gebetszeiten"
+          }
+        }
       },
       "nav": {
         "zurueck": "Zurück",
@@ -126,7 +162,43 @@
         "lichtLink": "Tebrik kartı hazırlayın",
         "funktionenTitel": "Burada şimdiden kullanılıyor",
         "funktionenText": "Her satır bu web sitesindeki gerçek bir sayfaya götürür.",
-        "anfrageTitel": "Bize sorun"
+        "anfrageTitel": "Bize sorun",
+        "nachtAn": "Geceyi deneyin",
+        "nachtAus": "Gündüze dönün",
+        "innenTitel": "Kapının ardına bir bakış",
+        "innenText": "Önde web sitesi, arkada cemaatin günlük işleri için gereken her şey. Örnek verilerle çekilmiş altı ekran (Almanca).",
+        "innen": {
+          "tabelle": {
+            "titel": "Öğrenci tablosu",
+            "text": "Bütün çocuklar Excel gibi tek bir tabloda. Eski Google tablosu içeri aktarılabilir.",
+            "bild": "Ekran: sınıflar, sayılar ve eksik formlarla öğrenci tablosu"
+          },
+          "planer": {
+            "titel": "Müfredat planlayıcı",
+            "text": "Seviyeleri ders günlerine sürükleyin, öğretim yılı hazır.",
+            "bild": "Ekran: sekiz seviyeli müfredat planlayıcı"
+          },
+          "aushang": {
+            "titel": "Afişler ve görseller",
+            "text": "Bir etkinlikten kapı için afiş, WhatsApp için görsel çıkar.",
+            "bild": "Ekran: bir kurs afişinin ön izlemesi ve biçimleri"
+          },
+          "anzeige": {
+            "titel": "Giriş ekranı",
+            "text": "Saat, sıradaki namaz ve günün bütün vakitleri, ekranda büyük boy.",
+            "bild": "Ekran: büyük saat ve günün altı vakti"
+          },
+          "eltern": {
+            "titel": "Aileler için alan",
+            "text": "Anne babalar yaklaşan tarihleri ve çocuklarının derslerini görür.",
+            "bild": "Ekran: bir ailenin karşılama sayfası ve yaklaşan tarihleri"
+          },
+          "uebersicht": {
+            "titel": "Yönetime genel bakış",
+            "text": "Bugün ne var, ne bekliyor, neler yayımlandı.",
+            "bild": "Ekran: takvim yaprağı ve namaz vakitleriyle yönetim özeti"
+          }
+        }
       },
       "nav": {
         "zurueck": "Geri",
@@ -232,7 +304,43 @@
         "lichtLink": "Design a greeting card",
         "funktionenTitel": "Already in use here",
         "funktionenText": "Each line leads to a real page of this website.",
-        "anfrageTitel": "Ask us"
+        "anfrageTitel": "Ask us",
+        "nachtAn": "Try the night view",
+        "nachtAus": "Back to daylight",
+        "innenTitel": "A look behind the door",
+        "innenText": "The website in front, and behind it everything a community needs day to day. Six screens, taken with sample data (in German).",
+        "innen": {
+          "tabelle": {
+            "titel": "Pupil table",
+            "text": "All the children in one table, much like Excel. An existing Google sheet can be imported.",
+            "bild": "Screen: pupil table with classes, numbers and missing forms"
+          },
+          "planer": {
+            "titel": "Curriculum planner",
+            "text": "Drag the stages onto the lesson dates and the school year is set.",
+            "bild": "Screen: curriculum planner with eight stages"
+          },
+          "aushang": {
+            "titel": "Notices and pictures",
+            "text": "One event becomes a poster for the door and a picture for WhatsApp.",
+            "bild": "Screen: poster for a course with preview and formats"
+          },
+          "anzeige": {
+            "titel": "Foyer display",
+            "text": "The clock, the next prayer and all of today’s times, large on the screen.",
+            "bild": "Screen: large clock with the day’s six prayer times"
+          },
+          "eltern": {
+            "titel": "Area for families",
+            "text": "Parents see upcoming dates and their children’s lessons.",
+            "bild": "Screen: a family’s welcome page with upcoming dates"
+          },
+          "uebersicht": {
+            "titel": "Overview for the office",
+            "text": "What is on today, what is waiting and what is already published.",
+            "bild": "Screen: office overview with calendar sheet and prayer times"
+          }
+        }
       },
       "nav": {
         "zurueck": "Back",

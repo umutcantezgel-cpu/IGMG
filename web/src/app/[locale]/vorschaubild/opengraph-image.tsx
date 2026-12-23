@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OG_GROESSE, ladeOgSymbol, ogGestaltung, ogOptionen, ogTexte, seitenbilder, spracheAus } from '@/lib/seo/og-bild';
+import { OG_GROESSE, ladeOgSymbol, ladeRaumbild, ogGestaltung, ogOptionen, ogTexte, seitenbilder, spracheAus } from '@/lib/seo/og-bild';
 
 /**
  * Vorschaubild je Seite des Menüs (ADR 0055): die Glasur und die Wand ihres Bereichs, ihr Name groß, daneben ihre Fliese –
@@ -23,10 +23,11 @@ export default async function Seitenbild({ params, id }: { params: Parameter; id
   const kennung = await id;
   const seite = seitenbilder(sprache).find((s) => s.id === kennung);
   const symbol = await ladeOgSymbol();
+  const bild = kennung === 'moschee-entdecken' ? await ladeRaumbild() : undefined;
   return new ImageResponse(
     ogGestaltung(
       seite
-        ? { ...seite, wortmarke: texte.wortmarke, symbol, fliese: { kennung: seite.id, ton: seite.ton } }
+        ? { ...seite, wortmarke: texte.wortmarke, symbol, fliese: { kennung: seite.id, ton: seite.ton }, bild }
         : { wortmarke: texte.wortmarke, symbol, titel: texte.wortmarke, zeile: texte.untertitel, ohneWortmarke: true },
     ),
     await ogOptionen(),
