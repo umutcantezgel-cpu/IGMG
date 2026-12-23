@@ -9,7 +9,8 @@ import { klassen } from '@/lib/klassen';
  * Fensterhöhe gescrollt ist, und führt zum Inhaltsanfang (`#inhalt`, Ziel des Sprunglinks – der Fokus folgt).
  * Verborgen (`visibility: hidden`) ist er weder sichtbar noch fokussierbar; ohne Skript bleibt er verborgen. Kein Ein-
  * oder Ausblenden mit Bewegung; Ebene wie der Seitenkopf (unter Dialogen). Unter sm ist er nur ein runder Symbolknopf
- * (48 px), der Text bleibt für Screenreader der Name – so verdeckt er weniger Lesetext (Sichtabnahme Runde 3, HB-8).
+ * (48 px), der Text bleibt für Screenreader der Name – so verdeckt er weniger Lesetext (Sichtabnahme Runde 3, HB-8). Am
+ * Telefon steht er links: Arabischer Text beginnt rechts, links laufen die Zeilen aus.
  */
 export function NachOben({ text }: { text: string }) {
   const [sichtbar, setSichtbar] = useState(false);
@@ -32,7 +33,7 @@ export function NachOben({ text }: { text: string }) {
     <a
       href="#inhalt"
       className={klassen(
-        'fixed right-4 bottom-4 z-(--ebene-kopf) inline-flex min-h-12 druck items-center justify-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-gruen-800 no-underline shadow-s2 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800 max-md:bottom-24 max-sm:size-12 max-sm:px-0 md:right-8 md:bottom-8',
+        'fixed bottom-4 left-4 z-(--ebene-kopf) inline-flex min-h-12 druck items-center justify-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-gruen-800 no-underline shadow-s2 transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 hover:text-gruen-800 max-md:bottom-24 max-sm:size-12 max-sm:px-0 md:right-8 md:bottom-8 md:left-auto',
         !sichtbar && 'invisible',
       )}
     >
