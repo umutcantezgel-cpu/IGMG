@@ -273,7 +273,7 @@ function Kuersue() {
 
 function Mihrab() {
   return (
-    <g data-ding="mihrab">
+    <g id="raum-mihrab" data-ding="mihrab">
       <path d="M1300 200H1660V770H1300Z" className="fill-gruen-950" />
       <path d="M1312 212H1648V770H1312Z" className="fill-gold" />
       <path d="M1318 218H1642V770H1318Z" fill="url(#raum-borte)" />

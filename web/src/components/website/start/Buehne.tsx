@@ -10,6 +10,7 @@ import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
 import { ramadanUm, tageVonBis } from '@/lib/kalender/ramadan';
 import { BuehneZeit, type BuehneFasten } from './BuehneZeit';
+import { Portal } from './Portal';
 import { ramadanImFenster } from './ramadan-fenster';
 
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
@@ -63,15 +64,15 @@ export async function Buehne() {
       : undefined;
   return (
     <section aria-labelledby="hero-titel" className="relative isolate -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
-      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-26 pb-20 max-md:gap-5 md:px-8 md:pt-32 md:pb-40">
-        <div className="flex max-w-[60rem] flex-col gap-6 self-start max-md:gap-3">
+      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-26 max-md:gap-5 max-md:pb-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-8 md:gap-y-6 md:px-8 md:pt-26 md:pb-10 lg:gap-x-12">
+        <div className="flex max-w-[60rem] flex-col gap-6 self-start max-md:gap-3 lg:gap-5">
           <p className="text-20 font-bold text-licht-text-2">{t('willkommen')}</p>
-          <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold">
+          <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold md:text-[length:min(var(--text-buehne),15svh)]">
             {t('titel')}
           </h1>
-          <p className="max-w-text text-18 text-pretty md:text-24 md:leading-snug md:max-lg:max-w-136">{t('untertitel')}</p>
+          <p className="max-w-text text-18 text-pretty md:text-20 md:leading-snug lg:max-w-152 xl:text-24">{t('untertitel')}</p>
         </div>
-        <div className="grid items-end gap-x-16 gap-y-8 max-md:gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex flex-col items-start gap-8 self-end max-md:items-stretch max-md:gap-5 lg:gap-5">
           <BuehneZeit
             tage={fenster.tage}
             referenz={fenster.referenz}
@@ -93,7 +94,7 @@ export async function Buehne() {
             }}
           />
           {/* Am Telefon nebeneinander: beide Wege noch auf dem ersten Bildschirm */}
-          <div className="flex gap-2 md:flex-wrap md:gap-3 lg:justify-end">
+          <div className="flex gap-2 md:flex-wrap md:gap-3">
             <Link
               href="/mitglied-werden"
               className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 max-md:grow max-md:justify-center max-md:gap-2 max-md:px-4 max-md:text-18 max-md:whitespace-nowrap"
@@ -109,6 +110,7 @@ export async function Buehne() {
             </Link>
           </div>
         </div>
+        <Portal />
       </div>
       {/* Hinter dem Inhalt, im Quelltext zuletzt: Am Telefon hängt der Himmel am unteren Rand – stünde er vorn, spränge er mit
           jedem Stück HTML, das der Browser nachlädt (Layoutsprung). */}

@@ -42,7 +42,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       href: ziel('/quran'),
       platz: 'min-h-92 md:col-span-6 md:min-h-96 lg:col-span-7 lg:row-span-2',
       glasur: 'bg-gruen-950 text-weiss',
-      gitter: { art: 'zwoelf', groesse: 300, winkel: 60, klasse: 'text-gold opacity-45' },
+      gitter: { art: 'acht', groesse: 180, winkel: 67.5, klasse: 'text-gold opacity-45' },
       wort: 'القرآن',
     },
     {
@@ -80,7 +80,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       href: ziel('/mitglied-werden'),
       platz: 'min-h-60 md:col-span-2 lg:col-span-4 md:min-h-80',
       glasur: 'bg-gold text-tinte',
-      gitter: { art: 'zwoelf', groesse: 210, winkel: 70, klasse: 'text-gold-tief opacity-40' },
+      gitter: { art: 'acht', groesse: 131, winkel: 67.5, klasse: 'text-gold-tief opacity-40' },
     },
   ];
   return (

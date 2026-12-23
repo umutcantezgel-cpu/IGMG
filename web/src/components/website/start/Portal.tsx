@@ -1,0 +1,134 @@
+import { Hausfluegel } from '@/components/konto/Tuerszene';
+import { kachel, stern } from '@/lib/ornament/geometrie';
+
+/** Osmanischer Spitzbogen wie im Raumbild, unten gerade */
+function kiel(x: number, y: number, b: number, h: number): string {
+  const p = (u: number, v: number) => `${(x + u * b).toFixed(1)} ${(y + v * b).toFixed(1)}`;
+  const u = (y + h).toFixed(1);
+  return `M${x.toFixed(1)} ${u}V${(y + 0.475 * b).toFixed(1)}C${p(0, 0.31)} ${p(0.13, 0.2)} ${p(0.29, 0.1425)}C${p(0.4, 0.1)} ${p(0.47, 0.065)} ${p(0.5, 0)}C${p(0.53, 0.065)} ${p(0.6, 0.1)} ${p(0.71, 0.1425)}C${p(0.87, 0.2)} ${p(1, 0.31)} ${p(1, 0.475)}V${u}Z`;
+}
+
+/** Maße der Zeichnung; die Türöffnung liegt als HTML darüber (`portal-tuer` in `gestaltung/start.css`, gleiche Zahlen) */
+const FELD = { b: 480, h: 760 } as const;
+const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
+const REIHEN = [
+  { n: 8, y: 372, glasur: 'tuerkis' },
+  { n: 7, y: 334, glasur: 'papier' },
+  { n: 6, y: 296, glasur: 'kobalt' },
+  { n: 5, y: 256, glasur: 'tuerkis-hell' },
+  { n: 4, y: 214, glasur: 'gold' },
+  { n: 3, y: 168, glasur: 'kobalt' },
+] as const;
+
+/**
+ * Taçkapı (ADR 0055, Welle 11): das hohe Tor osmanischer und seldschukischer Moscheen als Eingang der Website. Fliesenband im
+ * Steinrahmen, darin die Nische mit treppenden Muqarnas-Zellen, unten die zweiflügelige Kündekâri-Tür. Sie steht einen Spalt
+ * offen und geht beim Rollen auf (nur CSS, `portal-auf`); dahinter steht der Mihrab aus dem Raumbild weiter unten auf
+ * derselben Seite (`use`, kein zweites Bild). Der Stein nimmt das Licht der Gebetszeit an. Reines Bild, erst ab 1024 px.
+ */
+export function Portal() {
+  const borte = kachel('acht', 40);
+  const wand = kachel('acht', 52);
+  return (
+    <div aria-hidden className="portal print:hidden">
+      <svg viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="absolute inset-0 size-full overflow-visible">
+        <defs>
+          <pattern id="portal-borte" width={borte.breite} height={borte.hoehe} patternUnits="userSpaceOnUse" x={20} y={20}>
+            <rect width={borte.breite} height={borte.hoehe} className="fill-kobalt" />
+            {borte.flaechen.map((d, i) => (
+              <path key={i} d={d} className={['fill-tuerkis-hell', 'fill-koralle', 'fill-weiss'][i % 3]} />
+            ))}
+            <path d={borte.linien} fill="none" strokeWidth={1.8} className="stroke-weiss" />
+          </pattern>
+          <pattern id="portal-wand" width={wand.breite} height={wand.hoehe} patternUnits="userSpaceOnUse" x={6}>
+            <rect width={wand.breite} height={wand.hoehe} className="fill-tuerkis" />
+            {wand.flaechen.map((d, i) => (
+              <path key={i} d={d} className={['fill-tuerkis-hell', 'fill-gold', 'fill-weiss'][i % 3]} />
+            ))}
+            <path d={wand.linien} fill="none" strokeWidth={2} className="stroke-weiss" />
+          </pattern>
+          {/* Zwei Wände je Zelle: eine im Licht, eine im Schatten */}
+          <linearGradient id="portal-zelle">
+            <stop offset=".5" stopColor="#fff" stopOpacity=".2" />
+            <stop offset=".5" stopColor="#000" stopOpacity=".3" />
+          </linearGradient>
+          <linearGradient id="portal-tiefe" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity=".5" />
+            <stop offset=".5" stopColor="#000" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="portal-bogen">
+            <path d={kiel(NISCHE.x, NISCHE.y, NISCHE.b, NISCHE.h)} />
+          </clipPath>
+        </defs>
+
+        {/* Stein mit Gesims */}
+        <path d="M0 24H480V720H0Z" className="portal-stein" />
+        <path d="M-12 0H492V14H-12ZM-4 14H484V24H-4Z" className="portal-stein" />
+        <path d="M-12 14H492M-4 24H484" strokeWidth="2.5" className="portal-fuge" />
+        {/* Fliesenband an drei Seiten zwischen zwei Goldleisten */}
+        <path d="M17 41H463V720H17Z" className="fill-gold" />
+        <path d="M20 44H460V720H20Z" fill="url(#portal-borte)" />
+        <path d="M60 84H420V720H60Z" className="fill-gold" />
+        <path d="M63 87H417V720H63Z" className="fill-gruen-950" />
+        {/* Zwickel mit zwei Buckelsternen */}
+        <path d={kiel(NISCHE.x - 9, NISCHE.y - 13, NISCHE.b + 18, NISCHE.h + 13)} className="fill-gold" />
+        {[106, 374].map((x) => (
+          <g key={x} transform={`translate(${x} 130)`}>
+            <path d={stern(8, 27, 19)} className="fill-gold" />
+            <path d={stern(8, 14, 9.6)} className="fill-kobalt" />
+          </g>
+        ))}
+
+        <g clipPath="url(#portal-bogen)">
+          <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} className="fill-gruen-950" />
+          {[...REIHEN].reverse().map(({ n, y, glasur }) => {
+            const b = NISCHE.b / n;
+            return (
+              <g key={y}>
+                {Array.from({ length: n }, (_, i) => {
+                  const d = kiel(NISCHE.x + i * b + 1.5, y - 8, b - 3, 62);
+                  return (
+                    <g key={i}>
+                      <path d={d} style={{ fill: `var(--color-${glasur})` }} />
+                      <path d={d} fill="url(#portal-zelle)" strokeWidth="2.5" className="stroke-gold" />
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+          {/* Nischenwand unter den Zellen, dazu der Schatten der Laibung */}
+          <rect x={NISCHE.x} y="424" width={NISCHE.b} height="300" fill="url(#portal-wand)" />
+          <rect x={NISCHE.x} y="420" width={NISCHE.b} height="6" className="fill-gold" />
+          <path d="M84 116H112V720H84ZM368 116H396V720H368Z" className="fill-gruen-950/35" />
+          <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} fill="url(#portal-tiefe)" />
+        </g>
+        {/* Türbogen aus wechselnden Steinen */}
+        <path d={kiel(124, 420, 232, 300)} className="portal-stein" />
+        <path d={kiel(133, 432, 214, 296)} fill="none" strokeWidth="16" strokeDasharray="22 22" className="stroke-koralle" />
+        {/* Säulchen am Rand der Nische */}
+        {[72, 408].map((x) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <path d="M-7 300H7V704H-7Z" className="fill-tuerkis" />
+            <path d="M-11 284H11L7 304H-7ZM-7 700H7L11 720H-11Z" className="fill-gold" />
+          </g>
+        ))}
+        {/* Zwei Stufen */}
+        <path d="M-20 720H500V740H-20Z" className="portal-stein" />
+        <path d="M-44 740H524V760H-44Z" className="portal-stein" />
+        <path d="M-20 720H500M-44 740H524" strokeWidth="2.5" className="portal-fuge" />
+      </svg>
+      <div className="portal-tuer bogenform">
+        <svg viewBox="1290 236 380 640" preserveAspectRatio="xMidYMax slice" className="portal-innen">
+          <use href="#raum-mihrab" />
+          <path d="M1290 770H1670V876H1290Z" className="fill-koralle" />
+          <path d="M1290 788H1670M1290 858H1670" strokeWidth="5" className="stroke-gold" />
+        </svg>
+        <span className="portal-licht" />
+        <Hausfluegel seite="links" id="portal" />
+        <Hausfluegel seite="rechts" id="portal" />
+      </div>
+      <span className="portal-schein" />
+    </div>
+  );
+}
