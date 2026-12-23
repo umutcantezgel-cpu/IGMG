@@ -2,10 +2,8 @@ import { Gitter } from './ornament/Gitter';
 import { KonzeptHinweisOeffner } from './KonzeptHinweisOeffner';
 import { KONZEPTHINWEIS_GESEHEN } from './konzepthinweis-merker';
 
-type Texte = Record<
-  'titelDe' | 'titelTr' | 'textDe' | 'textTr' | 'blockDe' | 'blockTr' | 'weiterDe' | 'weiterTr' | 'weiterEn' | 'einmalDe' | 'einmalTr',
-  string
-> & { punkteDe: string[]; punkteTr: string[] };
+type Lang = 'De' | 'Tr' | 'En';
+type Texte = Record<`${'titel' | 'text' | 'block' | 'weiter' | 'einmal'}${Lang}`, string> & Record<`punkte${Lang}`, string[]>;
 
 /**
  * Öffnet den Hinweis schon beim ersten Zeichnen (vor der Hydrierung): Ein erst nach der Hydrierung eingeblendeter
@@ -23,7 +21,8 @@ export const SOFORT = `(function(){var d=document.getElementById('konzepthinweis
  * (localStorage, kein Cookie), nur solange in der Verwaltung eingeschaltet (Einstellung „konzepthinweis“).
  * Texte wörtlich aus dem Bestand – fachliche Prüfung MENSCHEN M-034. Darunter zwei gleich große Türflügel: „Auf Deutsch weiter“
  * und „Türkçe devam et“. Beide bestätigen den Hinweis; der Flügel der laufenden Sprache schließt ihn nur, der andere öffnet
- * dieselbe Seite in seiner Sprache. Auf /en schließt ein eigener Knopf, beide Flügel führen weiter. Das Markup kommt vom Server (kein Client-JavaScript
+ * dieselbe Seite in seiner Sprache. Auf /en steht der Hinweis Englisch und Deutsch, ein eigener Knopf schließt, beide Flügel
+ * führen weiter. Das Markup kommt vom Server (kein Client-JavaScript
  * für Texte und Symbole, Z-08); nur `KonzeptHinweisOeffner` läuft im Browser (Client-Navigation, Rückfall).
  */
 export function KonzeptHinweis({
@@ -47,11 +46,14 @@ export function KonzeptHinweis({
       </a>
     );
   };
-  const block = (lang: 'de' | 'tr', titel: string, punkte: string[]) => (
-    <div lang={lang} className="flex-1 border-t-2 border-weiss pt-3">
-      <h3 className="text-20 font-bold">{titel}</h3>
+  /** Zwei Sprachen: Deutsch und Türkisch, auf /en Englisch und Deutsch */
+  const [erste, zweite]: [Lang, Lang] = sprache === 'en' ? ['En', 'De'] : ['De', 'Tr'];
+  const lang = (l: Lang) => l.toLowerCase();
+  const block = (l: Lang) => (
+    <div lang={lang(l)} className="flex-1 border-t-2 border-weiss pt-3">
+      <h3 className="text-20 font-bold">{texte[`block${l}`]}</h3>
       <ul className="mt-2 flex flex-col gap-2 text-18 leading-snug">
-        {punkte.map((p) => (
+        {texte[`punkte${l}`].map((p) => (
           <li key={p} className="flex gap-2.5">
             <span aria-hidden className="mt-1.5 size-3 shrink-0 bg-gold sternform" />
             {p}
@@ -69,8 +71,8 @@ export function KonzeptHinweis({
         role="alertdialog"
         aria-labelledby="hinweis-titel"
         aria-describedby="hinweis-text"
-        // Grundsprache Deutsch auch auf /tr und /en; die türkischen Teile tragen ihr eigenes lang
-        lang="de"
+        // Grundsprache ist die zuerst genannte; die Teile der anderen Sprache tragen ihr eigenes lang
+        lang={lang(erste)}
         className="ohne-auftritt m-auto breite-dialog max-w-dialog overflow-x-clip rounded-lg bg-gruen-950 p-0 text-weiss shadow-s3 backdrop:bg-tinte/70"
       >
         <div className="relative isolate flex flex-col gap-6 p-6 md:p-8">
@@ -78,24 +80,24 @@ export function KonzeptHinweis({
           <Gitter art="acht" groesse={178} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
           <div className="flex flex-col gap-3">
             <h2 id="hinweis-titel" tabIndex={-1} className="text-30 leading-tight font-bold outline-none md:text-36">
-              {texte.titelDe}
+              {texte[`titel${erste}`]}
               <span className="sr-only"> / </span>
-              <span lang="tr" className="block">
-                {texte.titelTr}
+              <span lang={lang(zweite)} className="block">
+                {texte[`titel${zweite}`]}
               </span>
             </h2>
             <p id="hinweis-text" className="text-20 leading-snug">
-              {texte.textDe}
+              {texte[`text${erste}`]}
               <br />
-              <span lang="tr">{texte.textTr}</span>
+              <span lang={lang(zweite)}>{texte[`text${zweite}`]}</span>
             </p>
           </div>
           <div className="flex flex-col gap-6 md:flex-row md:gap-8">
-            {block('de', texte.blockDe, texte.punkteDe)}
-            {block('tr', texte.blockTr, texte.punkteTr)}
+            {block(erste)}
+            {block(zweite)}
           </div>
           <p className="text-16 text-gruen-100">
-            {texte.einmalDe} / <span lang="tr">{texte.einmalTr}</span>
+            {texte[`einmal${erste}`]} / <span lang={lang(zweite)}>{texte[`einmal${zweite}`]}</span>
           </p>
           {/* Telefon: Die Flügel haften unten, der Weg weiter ist ohne Scrollen zu sehen */}
           <form

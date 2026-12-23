@@ -1,5 +1,15 @@
 /* Gestaltung „formular“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
+/* Ein eben ausgefülltes Feld verliert seine Fehlermarke, bis der Server wieder geprüft hat (`FormularInsel`) */
+[data-behoben] {
+  & > [id$='-fehler'] {
+    display: none;
+  }
+  & .border-fehler:not(:has(:checked)) {
+    border-color: var(--color-rand) !important;
+  }
+}
+
 /* Mosaik neben mehrstufigen Formularen: Der Schritt-Anzeiger sagt `main`, wie weit das Formular ist. */
 main:has([data-schritt='1']) {
   --schritt: 1;

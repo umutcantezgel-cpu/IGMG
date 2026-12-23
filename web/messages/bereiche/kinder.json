@@ -42,7 +42,7 @@
             "schule": "Schule",
             "sonstiges": "anderer Grund"
           },
-          "senden": "Abmelden",
+          "senden": "{name} für {tag} abmelden",
           "gesendet": "Danke, die Abmeldung ist eingegangen.",
           "fehler": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
           "gemeldetTitel": "Bereits abgemeldet",
@@ -329,7 +329,7 @@
             "schule": "okul",
             "sonstiges": "başka bir neden"
           },
-          "senden": "Bildir",
+          "senden": "{name}: {tag} için bildir",
           "gesendet": "Teşekkürler, bildiriminiz alındı.",
           "fehler": "Bu işlem olmadı. Lütfen tekrar deneyin.",
           "gemeldetTitel": "Bildirilen günler",
@@ -616,7 +616,7 @@
             "schule": "school",
             "sonstiges": "other reason"
           },
-          "senden": "Report absence",
+          "senden": "Report {name} absent on {tag}",
           "gesendet": "Thank you, we have received your note.",
           "fehler": "That did not work. Please try again.",
           "gemeldetTitel": "Already reported",

@@ -1,8 +1,8 @@
 {
   "de": {
     "nachrichten": {
-      "titel": "Nachrichten",
-      "untertitel": "Aktuelle Nachrichten und Ankündigungen der IGMG Wetzlar Moschee",
+      "titel": "Neuigkeiten",
+      "untertitel": "Aktuelles und Ankündigungen aus der Gemeinde",
       "gruppe": "Kategorie",
       "neueste": "Neueste",
       "alle": "Alle",
@@ -14,8 +14,8 @@
         "religioes": "Religiös",
         "soziales": "Soziales"
       },
-      "anzahl": "{anzahl, plural, =0 {Keine Nachrichten} one {# Nachricht} other {# Nachrichten}}",
-      "leerTitel": "Keine Nachrichten gefunden",
+      "anzahl": "{anzahl, plural, =0 {Keine Neuigkeiten} one {# Neuigkeit} other {# Neuigkeiten}}",
+      "leerTitel": "Keine Neuigkeiten gefunden",
       "leerText": "Wählen Sie eine andere Kategorie oder schauen Sie später wieder vorbei.",
       "ankuendigungen": {
         "titel": "Ankündigungen",
@@ -26,7 +26,7 @@
     },
     "nachricht": {
       "zurueck": "Zurück zur Startseite",
-      "zurueckListe": "Zurück zu den Nachrichten",
+      "zurueckListe": "Zurück zu den Neuigkeiten",
       "datumZeit": "{datum}, {zeit}",
       "lesezeit": "{minuten} Min. Lesezeit",
       "autorUeber": "Über den Autor",

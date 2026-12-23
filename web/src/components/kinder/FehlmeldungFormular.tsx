@@ -11,6 +11,7 @@ export type FehlmeldungTexte = {
   datum: string;
   grund: string;
   gruende: Record<Grund, string>;
+  /** „{name} für {tag} abmelden“: Beide Platzhalter füllt das Formular */
   senden: string;
   gesendet: string;
   fehler: string;
@@ -40,10 +41,12 @@ const TASTE =
  */
 export function FehlmeldungFormular({
   lernendeId,
+  vorname,
   termine,
   texte,
 }: {
   lernendeId: string;
+  vorname: string;
   termine: FehlTermin[];
   texte: FehlmeldungTexte;
 }) {
@@ -138,7 +141,7 @@ export function FehlmeldungFormular({
           disabled={sendet}
           className="inline-flex min-h-14 druck cursor-pointer items-center justify-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60 max-sm:w-full"
         >
-          {texte.senden}
+          {texte.senden.replace('{name}', vorname).replace('{tag}', termine.find((x) => x.datum === wahl)?.tag ?? '')}
         </button>
         {status}
       </div>

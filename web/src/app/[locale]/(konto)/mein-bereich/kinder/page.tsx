@@ -15,7 +15,7 @@ import { Fliese } from '@/components/website/ornament/Fliese';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { vornameAus } from '@/lib/konto/regeln';
@@ -51,7 +51,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
   const heute = berlinerDatum(new Date());
   const kontext = await ladeGruppenKontext(k.benutzerId);
   const [kinder, t, tu, rangliste, sp] = await Promise.all([
-    kinderDerEltern(kontext, heute),
+    kinderDerEltern(kontext, heute, uhrzeitBerlin(new Date())),
     getTranslations('kinder'),
     getTranslations('unterricht.fortschritt'),
     funktionAn('lernapp_rangliste'),

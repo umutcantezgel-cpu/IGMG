@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { KIND_EINWILLIGUNGEN, type KindEinwilligung } from '@/lib/lernen/ansicht';
+import { istVorbei } from '@/lib/lernen/termine';
 import type { GruppenKontext } from '@/lib/rechte/gruppen';
 
 /**
@@ -20,8 +21,8 @@ export type KindKurz = {
   zugang: boolean;
 };
 
-/** Kinder des Elternkontos mit Gruppen, nächstem Termin, gemeldeten Fehltagen und Kinderzugang. */
-export async function kinderDerEltern(kontext: GruppenKontext, heute: string): Promise<KindKurz[]> {
+/** Kinder des Elternkontos mit Gruppen, nächstem Termin (ab `uhrzeit` Beendetes zählt nicht), gemeldeten Fehltagen und Kinderzugang. */
+export async function kinderDerEltern(kontext: GruppenKontext, heute: string, uhrzeit = '00:00'): Promise<KindKurz[]> {
   const ids = [...kontext.kinder.keys()];
   if (!ids.length) return [];
   const gruppenIds = [...new Set([...kontext.kinder.values()].flatMap((g) => [...g]))];
@@ -71,7 +72,7 @@ export async function kinderDerEltern(kontext: GruppenKontext, heute: string): P
   return kinder.map((k) => {
     const eigene = [...(kontext.kinder.get(k.id) ?? [])].map((id) => gruppeNach.get(id)).filter((g) => g !== undefined);
     const fehltAm = [...new Set(fehl.filter((f) => f.lernendeId === k.id).map((f) => f.datum))];
-    const t = termine.find((x) => eigene.some((g) => g.id === x.gruppeId) && !fehltAm.includes(x.datum));
+    const t = termine.find((x) => eigene.some((g) => g.id === x.gruppeId) && !fehltAm.includes(x.datum) && !istVorbei(x, heute, uhrzeit));
     return {
       id: k.id,
       name: k.name,

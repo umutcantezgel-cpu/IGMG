@@ -93,7 +93,7 @@ export default async function BarrierefreiheitSeite() {
           </p>
           <Link
             href="/kontakt"
-            className="inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+            className="inline-flex min-h-12 druck items-center gap-2 place-self-start rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
           >
             <MessageSquare aria-hidden className="size-5" />
             {t('feedback.kontakt')}

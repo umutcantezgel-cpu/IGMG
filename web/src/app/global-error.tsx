@@ -2,7 +2,7 @@
 
 import './globals.css';
 import { usePathname } from 'next/navigation';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { knopfRahmen } from '@/components/website/fehler/knopf';
 import { fehlerTexte, spracheAusPfad, startseite, type FehlerSprache } from '@/components/website/fehler/texte';
 import { schriftKlassen } from './schriften';
@@ -48,10 +48,12 @@ export default function GlobalerFehler({ error, retry }: { error: Error & { dige
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // Nachtfassung: Das neue html-Element verliert, was das Nachtskript am alten gesetzt hat – deshalb vor dem Tausch ablesen
+  const [nacht] = useState(() => typeof document !== 'undefined' && document.documentElement.hasAttribute('data-nacht'));
   const sprache = spracheAusPfad(usePathname());
   const t = fehlerTexte(sprache);
   return (
-    <html lang={sprache} className={schriftKlassen}>
+    <html lang={sprache} className={schriftKlassen} data-nacht={nacht ? '' : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

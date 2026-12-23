@@ -287,7 +287,7 @@ export async function lernendenUebersicht(lernendeId: string, kontext: GruppenKo
           .from(schema.unterrichtstermin)
           .where(and(inArray(schema.unterrichtstermin.gruppeId, gruppenIds), gte(schema.unterrichtstermin.datum, heute)))
           .orderBy(asc(schema.unterrichtstermin.datum))
-          .limit(5)
+          .limit(8)
       : [],
     db
       .select({ datum: schema.unterrichtstermin.datum, status: schema.anwesenheit.status })

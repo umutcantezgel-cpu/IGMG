@@ -50,6 +50,15 @@ export function lesezeit(text: string): number {
   return Math.max(1, Math.round(woerter / 200));
 }
 
+/**
+ * Lesezeit, wie sie am Beitrag steht. Unter 100 Wörtern keine: Eine kurze Meldung ist gelesen, bevor man die Angabe gesehen hat,
+ * und eine eingetragene Zahl stimmte dort nicht. Sonst gilt die Zahl der Redaktion vor der gerechneten.
+ */
+export function lesezeitAngabe(doc: JSONContent, eingetragen: number | null): number | null {
+  const text = klartext(doc);
+  return text.split(/\s+/).length < 100 ? null : (eingetragen ?? lesezeit(text));
+}
+
 /** Zeichen, das im Fließtext eines Blocks für einen Inline-Knoten ohne Text steht (kein Buchstabe, kein Leerraum). */
 const OBJEKT = '￼';
 const PLATZHALTER_ALLE = /\[[^\]]*\]/g;

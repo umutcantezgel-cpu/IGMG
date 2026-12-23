@@ -1,24 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { websiteManifest } from '@/lib/pwa/manifest';
 
-/**
- * Web-App-Manifest (D-P1, PWA): installierbar, startet auf der Startseite; Symbole = neutrales Monogramm
- * (scripts/pwa-symbole.mjs, nicht das IGMG-Logo). Farben aus den Tokens (gruen-950, papier).
- */
+/** Manifest der deutschen Seite; Türkisch und Englisch: `[locale]/manifest.webmanifest`. */
 export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: 'IGMG Wetzlar',
-    short_name: 'IGMG Wetzlar',
-    description: 'Gebetszeiten, Veranstaltungen und Neuigkeiten der IGMG Wetzlar',
-    lang: 'de',
-    start_url: '/',
-    scope: '/',
-    display: 'standalone',
-    background_color: '#f8fbf9',
-    theme_color: '#0e3929',
-    icons: [
-      { src: '/symbole/symbol-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/symbole/symbol-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/symbole/symbol-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
-  };
+  return websiteManifest('de');
 }

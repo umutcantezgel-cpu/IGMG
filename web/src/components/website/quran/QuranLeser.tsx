@@ -82,10 +82,12 @@ export function QuranLeser(props: LeserProps) {
     ausgaben,
   );
   const [eigene, setEigene] = useState<Einstellungen>({});
-  const modus = eigene.modus ?? gespeichert.modus ?? 'beide';
+  const gewaehlt = eigene.modus ?? gespeichert.modus ?? 'beide';
   const tajwid = (eigene.tajwid ?? gespeichert.tajwid ?? 'an') === 'an';
   const groesse = eigene.groesse ?? gespeichert.groesse ?? 2;
   const ausgabe = eigene.ausgabe !== undefined ? eigene.ausgabe : (gespeichert.ausgabe ?? props.ausgabe);
+  /** Ohne Übersetzung gibt es nur den arabischen Text: Die Wahl bleibt gespeichert, wirkt aber erst mit einer Ausgabe */
+  const modus = ausgabe ? gewaehlt : 'beide';
   const [offen, setOffen] = useState(false);
   const [wort, setWort] = useState<WortZiel | null>(null);
   const [regel, setRegel] = useState<{ schluessel: string; wort: WortZiel } | null>(null);
@@ -97,7 +99,7 @@ export function QuranLeser(props: LeserProps) {
   /** Einstellung ändern: für diese Sitzung und im Gerät. */
   const setze = (neu: Einstellungen) => {
     setEigene((alt) => ({ ...alt, ...neu }));
-    schreibe(SPEICHER.einstellungen, { modus, tajwid: tajwid ? 'an' : 'aus', groesse, ausgabe, ...neu });
+    schreibe(SPEICHER.einstellungen, { modus: gewaehlt, tajwid: tajwid ? 'an' : 'aus', groesse, ausgabe, ...neu });
   };
 
   // Einhängen: Verse bedienbar machen, lange Suren nachsetzen, Weiterlesen merken
@@ -316,7 +318,7 @@ export function QuranLeser(props: LeserProps) {
       <div id={panelId} hidden={!offen} className="klappblende absolute inset-x-0 top-full">
         <div className="leser-tafel klappbahn mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte shadow-s3 md:px-8">
           <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
-            <fieldset className="flex flex-col gap-2 md:col-span-3">
+            <fieldset hidden={!ausgabe} className="flex flex-col gap-2 md:col-span-3">
               <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>
               <div className="flex flex-wrap gap-2">
                 {MODI.map((m) => (

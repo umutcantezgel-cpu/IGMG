@@ -35,7 +35,7 @@ html[data-nacht] .lichtraum,
   @media (min-width: 64rem) {
     --tiefe: 1rem;
     --licht-hoehe: 38rem;
-    --fleck: 0.8;
+    --fleck: 0.6;
   }
   /* Großer Bildschirm, großes Fenster: Das Licht fällt steiler und bleibt über den Tagen stehen */
   @media (min-width: 110rem) {

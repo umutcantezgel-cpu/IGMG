@@ -17,6 +17,11 @@ export function tagPlus(datum: string, tage: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Ist diese Stunde vorüber? `uhrzeit` = jetzt in Berliner Zeit („HH:MM“); ohne bekanntes Ende gilt sie den ganzen Tag */
+export function istVorbei(t: { datum: string; ende: string | null }, heute: string, uhrzeit: string): boolean {
+  return t.datum < heute || (t.datum === heute && !!t.ende && t.ende.slice(0, 5) <= uhrzeit);
+}
+
 export function wochentag(datum: string): number {
   return new Date(`${datum}T12:00:00Z`).getUTCDay();
 }

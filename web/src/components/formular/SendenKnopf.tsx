@@ -7,7 +7,8 @@ import { klassen } from '@/lib/klassen';
 
 /**
  * Absende-Knopf mit Ladezustand (useFormStatus). Im FormWizard auch „Weiter“ (`symbol="weiter"`, `name="richtung"`).
- * Während des Sendens steht der Lade-Achtstern (B-12) vor dem Text, das Symbol weicht ihm. Rückmeldung: Farbe und
+ * Während des Sendens steht der Lade-Achtstern (B-12) vor dem Text, das Symbol weicht ihm. „Weiter“ und der Weg zurück behalten
+ * ihren Text: „Wird gesendet …“ steht nur da, wenn wirklich etwas abgeschickt wird. Rückmeldung: Farbe und
  * Druck über `druck` (B-01, reduziert nur Farbe). `className` wird angehängt (FormWizard: Breite auf dem Telefon volle Breite).
  */
 export function SendenKnopf({
@@ -23,9 +24,12 @@ export function SendenKnopf({
   wert?: string;
   className?: string;
 }) {
-  const { pending } = useFormStatus();
+  const { pending, data } = useFormStatus();
+  const weiter = symbol === 'weiter';
+  /** Nur der gedrückte Knopf lädt: Bei „Zurück“ oder „Ändern“ steht ein anderer Wert im Formular */
+  const laedt = pending && (!name || !data || data.get(name) === wert);
   // Eigener Name: `Symbol` würde das globale Symbol überschatten und den Knopf beim Hydrieren abbrechen.
-  const Icon = symbol === 'weiter' ? ArrowRight : Send;
+  const Icon = weiter ? ArrowRight : Send;
   return (
     <button
       type="submit"
@@ -37,9 +41,9 @@ export function SendenKnopf({
         className,
       )}
     >
-      {pending ? <LadeStern /> : symbol === 'senden' ? <Icon aria-hidden className="size-5" /> : null}
-      <span>{pending ? texte.sendet : texte.senden}</span>
-      {symbol === 'weiter' && !pending ? <Icon aria-hidden className="size-5" /> : null}
+      {weiter ? null : laedt ? <LadeStern /> : <Icon aria-hidden className="size-5" />}
+      <span>{laedt && !weiter ? texte.sendet : texte.senden}</span>
+      {weiter ? laedt ? <LadeStern /> : <Icon aria-hidden className="size-5" /> : null}
     </button>
   );
 }

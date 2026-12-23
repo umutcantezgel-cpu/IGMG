@@ -24,10 +24,30 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(SEITEN)
-      .then((c) => c.addAll([...OFFLINE, '/gebetszeiten', '/gebetszeiten/anzeige']))
+      .then((c) => c.addAll([...OFFLINE, '/gebetszeiten', '/gebetszeiten/anzeige']).then(() => programmteile(c)))
       .then(() => self.skipWaiting()),
   );
 });
+
+/**
+ * Die Offline-Seiten kommen vollständig: Stile, Schriften und Programmteile, auch die nur ihrer eigenen Knöpfe. Fehlte ein
+ * Teil, bliebe das Menü ohne Netz tot, oder statt der Seite stünde die Fehleransicht da.
+ */
+function programmteile(seiten) {
+  return Promise.all(OFFLINE.map((pfad) => seiten.match(pfad).then((r) => (r ? r.text() : ''))))
+    .then((html) => {
+      const teile = new Set(html.join(' ').match(/static\/(?:chunks|css|media)\/[\w./~%-]+\.(?:js|css|woff2)/g) || []);
+      return caches.open(DATEIEN).then((c) =>
+        Promise.all(
+          [...teile].map((t) => {
+            const adresse = `/_next/${t}`;
+            return c.match(adresse).then((da) => da || c.add(adresse).catch(() => undefined));
+          }),
+        ),
+      );
+    })
+    .catch(() => undefined);
+}
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(

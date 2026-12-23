@@ -1,7 +1,26 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { type InputEvent, useActionState, useEffect, useRef, type ReactNode } from 'react';
 import type { FormularAntwort } from '@/lib/formulare/ergebnis';
+
+/**
+ * Wer ein rot markiertes Feld ausfüllt, sieht die Markierung sofort verschwinden (geprüft wird weiter erst auf dem Server). Die
+ * Felder rendert der Server; deshalb steht der Vermerk am Element und wird vor dem Absenden zurückgenommen, damit React beim
+ * nächsten Fehler denselben Stand vorfindet.
+ */
+function behoben(e: InputEvent<HTMLFormElement>) {
+  const feld = e.target as Partial<HTMLInputElement> & HTMLElement;
+  const markiert = feld.closest<HTMLElement>('[aria-invalid="true"]');
+  const kaestchen = feld.type === 'checkbox' || feld.type === 'radio';
+  if (!markiert || !(kaestchen ? feld.checked : feld.value?.trim() && feld.validity?.valid)) return;
+  markiert.setAttribute('aria-invalid', 'false');
+  const text = document.getElementById(`${markiert.matches('fieldset') ? markiert.querySelector('input')?.id : markiert.id}-fehler`);
+  text?.parentElement?.setAttribute('data-behoben', '');
+}
+function zuruecknehmen(form: HTMLFormElement) {
+  form.querySelectorAll('[aria-invalid="false"]').forEach((el) => el.setAttribute('aria-invalid', 'true'));
+  form.querySelectorAll('[data-behoben]').forEach((el) => el.removeAttribute('data-behoben'));
+}
 
 /**
  * Einzige Client-Insel öffentlicher Formulare (E-028, K-12): hält den Action-Zustand und zeigt die Ansicht, die die
@@ -50,7 +69,13 @@ export function FormularInsel({
       ) : (
         <>
           {hinweis}
-          <form action={absenden} className="relative flex flex-col gap-4" noValidate>
+          <form
+            action={absenden}
+            onInput={behoben}
+            onSubmit={(e) => zuruecknehmen(e.currentTarget)}
+            className="relative flex flex-col gap-4"
+            noValidate
+          >
             {antwort?.ansicht ?? children}
           </form>
         </>

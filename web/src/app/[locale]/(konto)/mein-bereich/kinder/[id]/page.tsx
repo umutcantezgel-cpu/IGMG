@@ -31,7 +31,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text, waehle } from '@/lib/i18n/inhalt';
 import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
@@ -39,7 +39,7 @@ import { anwesenheitsZaehlung, datumText, localeFuer, zeitspanne } from '@/lib/l
 import { absaetze, lernappMitKontoAn } from '@/lib/lernapp/einwilligung';
 import { KeinGruppenZugang, lernwocheDesKindes } from '@/lib/lernapp/gruppe/dienst';
 import { lernendenUebersicht } from '@/lib/lernen/dienst';
-import { tagPlus } from '@/lib/lernen/termine';
+import { istVorbei, tagPlus } from '@/lib/lernen/termine';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { adresse } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
@@ -74,6 +74,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
   const kopf = await kindKopf(id, kontext);
   if (!kopf) notFound();
   const heute = berlinerDatum(new Date());
+  const uhrzeit = uhrzeitBerlin(new Date());
   const [uebersicht, weg, alleEinwilligungen, zugang, chatAn, lernappAn, t, tu, lernwoche] = await Promise.all([
     lernendenUebersicht(id, kontext),
     lernwegVon(id, kontext),
@@ -99,7 +100,8 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
 
   const gruppenName = new Map(uebersicht.gruppen.map((g) => [g.id, g.name]));
   const ortVon = new Map(uebersicht.gruppen.map((g) => [g.id, g.ort]));
-  const termine = uebersicht.naechste;
+  // Der Unterricht von heute zählt nur, bis er vorüber ist: Sonst ginge abends die Abmeldung an einen vergangenen Tag
+  const termine = uebersicht.naechste.filter((x) => !istVorbei(x, heute, uhrzeit));
   const gemeldet = [...new Map(uebersicht.fehlmeldungen.map((f) => [f.datum, f])).values()];
   const gemeldeteTage = new Set(gemeldet.map((f) => f.datum));
   // Nächster Termin, zu dem das Kind kommt (wie auf dem Start und unter „Meine Kinder“, `kinderDerEltern`)
@@ -144,7 +146,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
       schule: t('fehlen.gruende.schule'),
       sonstiges: t('fehlen.gruende.sonstiges'),
     },
-    senden: t('fehlen.senden'),
+    senden: t.raw('fehlen.senden') as string,
     gesendet: t('fehlen.gesendet'),
     fehler: t('fehlen.fehler'),
     schonGemeldet: t('fehlen.schonGemeldet'),
@@ -340,7 +342,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
               {/* Ziel von „… fehlt heute“ auf der Startseite: Das Blatt geht dabei auf (FachOeffner) */}
               <div id="kind-fehlt-heute" className="flex scroll-mt-28 flex-col gap-5 bg-weiss px-4 pt-5 pb-6 md:p-8">
                 <p className="max-w-text text-16 text-pretty text-tinte-2">{t('fehlenText')}</p>
-                <FehlmeldungFormular lernendeId={id} termine={fehlTermine} texte={fehlTexte} />
+                <FehlmeldungFormular lernendeId={id} vorname={vorname} termine={fehlTermine} texte={fehlTexte} />
               </div>
             </details>
           ) : (

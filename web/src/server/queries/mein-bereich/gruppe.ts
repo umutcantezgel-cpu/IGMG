@@ -5,7 +5,7 @@ import { db, schema } from '@/lib/db';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { EIGENE_EINWILLIGUNG_FRIST_TAGE, einwilligungGilt, einwilligungsLage, type EinwilligungsLage } from '@/lib/konto/sechzehn';
-import { tagPlus } from '@/lib/lernen/termine';
+import { istVorbei, tagPlus } from '@/lib/lernen/termine';
 import { lernwegKursart, lernwegStand, type FortschrittStatus, type KursartSchluessel } from '@/lib/lernen/ansicht';
 import { darfInGruppe, type GruppenKontext, type LeitungsRolle } from '@/lib/rechte/gruppen';
 
@@ -27,8 +27,13 @@ export type GruppenAnsicht = {
   termine: { id: string; datum: string; beginn: string | null; ende: string | null; ausgefallen: boolean }[];
 };
 
-/** Gruppe für Mitglieder, Eltern eines Mitglieds und Leitung; sonst null (kein Unterschied zu „gibt es nicht“). */
-export async function gruppeAnsicht(gruppeId: string, kontext: GruppenKontext, heute: string): Promise<GruppenAnsicht | null> {
+/** Gruppe mit den nächsten Terminen (ab `uhrzeit` Beendetes zählt nicht) für Mitglieder, Eltern eines Mitglieds und Leitung; sonst null (kein Unterschied zu „gibt es nicht“). */
+export async function gruppeAnsicht(
+  gruppeId: string,
+  kontext: GruppenKontext,
+  heute: string,
+  uhrzeit = '00:00',
+): Promise<GruppenAnsicht | null> {
   if (!/^[0-9a-f-]{36}$/i.test(gruppeId) || !darfInGruppe(kontext, 'gruppe.sehen', gruppeId)) return null;
   const [[g], leitung, termine] = await Promise.all([
     db
@@ -52,7 +57,7 @@ export async function gruppeAnsicht(gruppeId: string, kontext: GruppenKontext, h
       .from(schema.unterrichtstermin)
       .where(and(eq(schema.unterrichtstermin.gruppeId, gruppeId), gte(schema.unterrichtstermin.datum, heute)))
       .orderBy(asc(schema.unterrichtstermin.datum), asc(schema.unterrichtstermin.beginn))
-      .limit(5),
+      .limit(8),
   ]);
   if (!g) return null;
   return {
@@ -68,7 +73,7 @@ export async function gruppeAnsicht(gruppeId: string, kontext: GruppenKontext, h
     leitung: leitung
       .map((l) => ({ name: chatName(l.anzeigename ?? l.name), rolle: l.rolle }))
       .sort((a, b) => (a.rolle === b.rolle ? a.name.localeCompare(b.name, 'de') : a.rolle === 'lehrkraft' ? -1 : 1)),
-    termine,
+    termine: termine.filter((x) => !istVorbei(x, heute, uhrzeit)).slice(0, 5),
   };
 }
 
@@ -172,7 +177,7 @@ export async function meineGruppen(kontext: GruppenKontext, heute: string, uhrze
       .orderBy(asc(schema.unterrichtstermin.datum), asc(schema.unterrichtstermin.beginn))
       .limit(20),
   ]);
-  const kommend = termine.filter((t) => t.datum > heute || !t.ende || t.ende.slice(0, 5) > uhrzeit);
+  const kommend = termine.filter((t) => !istVorbei(t, heute, uhrzeit));
   return gruppen.map((g) => ({ ...g, naechster: kommend.find((t) => t.gruppeId === g.id) ?? null }));
 }
 

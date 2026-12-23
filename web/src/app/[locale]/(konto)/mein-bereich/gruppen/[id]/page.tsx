@@ -12,7 +12,7 @@ import { Fliese } from '@/components/website/ornament/Fliese';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText, kanaeleFuer, wochentagKurz, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
@@ -42,7 +42,7 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
   const kontext = await ladeGruppenKontext(k.benutzerId);
   const heute = berlinerDatum(new Date());
   const [g, chatAn, t, tu] = await Promise.all([
-    gruppeAnsicht(id, kontext, heute),
+    gruppeAnsicht(id, kontext, heute, uhrzeitBerlin(new Date())),
     funktionAn('chat'),
     getTranslations('gruppenSeite'),
     getTranslations('unterricht'),

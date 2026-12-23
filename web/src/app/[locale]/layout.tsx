@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { LichtNachholen } from '@/components/website/LichtNachholen';
 import { ServiceWorkerAnmeldung } from '@/components/website/ServiceWorkerAnmeldung';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { locale } from 'next/root-params';
 import { routing } from '@/i18n/routing';
 import { indexierungGesperrt, NOINDEX } from '@/lib/seo/indexierung';
@@ -19,12 +19,13 @@ export function generateStaticParams() {
  * „allgemein“, wie im Seitenrahmen) auf Vercel `noindex, follow` – Seiten ohne eigene robots-Angabe erben sie.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, { konzepthinweis }] = await Promise.all([getTranslations('meta'), ladeEinstellung('allgemein')]);
+  const [t, { konzepthinweis }, sprache] = await Promise.all([getTranslations('meta'), ladeEinstellung('allgemein'), getLocale()]);
   return {
     metadataBase: new URL(oeffentlicheAdresse(process.env)),
     title: { default: t('titel'), template: `%s · ${t('titel')}` },
     description: t('beschreibung'),
     applicationName: t('titel'),
+    ...(sprache === 'de' ? {} : { manifest: `/${sprache}/manifest.webmanifest` }),
     icons: { icon: '/symbole/symbol-192.png', apple: '/symbole/apple-touch-icon.png' },
     ...(indexierungGesperrt(konzepthinweis) ? { robots: NOINDEX } : {}),
   };

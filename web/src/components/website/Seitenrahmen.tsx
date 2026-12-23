@@ -97,6 +97,11 @@ export async function Seitenrahmen({
             weiterEn: th('weiterEn'),
             einmalDe: th('einmalDe'),
             einmalTr: th('einmalTr'),
+            titelEn: th('titelEn'),
+            textEn: th('textEn'),
+            blockEn: th('blockEn'),
+            einmalEn: th('einmalEn'),
+            punkteEn: [th('en1'), th('en2'), th('en3'), th('en4')],
             punkteDe: [th('de1'), th('de2'), th('de3'), th('de4')],
             punkteTr: [th('tr1'), th('tr2'), th('tr3'), th('tr4')],
           }}

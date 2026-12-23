@@ -70,6 +70,11 @@ const texte = {
   einmalTr: 'Bir kez',
   punkteDe: ['a', 'b'],
   punkteTr: ['c', 'd'],
+  titelEn: 'Title',
+  textEn: 'Plain text',
+  blockEn: 'Items',
+  einmalEn: 'Once',
+  punkteEn: ['e', 'f'],
 };
 
 describe('Konzept-Hinweis: Inline-Skript', () => {

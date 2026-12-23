@@ -45,7 +45,7 @@ function Moschee() {
         breite={40}
         feld={[0, 0, 640, 40]}
         mitte={[20, 20]}
-        grund="kobalt"
+        grund="gruen-800"
         farben={['minze', 'koralle']}
         linien={[['weiss', 2]]}
       />
@@ -64,7 +64,7 @@ function Moschee() {
               breite={52}
               feld={[x, 402, b, 78]}
               mitte={[x + b / 2, 428]}
-              grund="tuerkis"
+              grund="salbei"
               farben={['minze', 'gold']}
               linien={[['weiss', 2]]}
             />
@@ -103,7 +103,7 @@ function Islam() {
           breite={96}
           feld={[128, 48, 384, 432]}
           mitte={[320, 210]}
-          grund="tuerkis"
+          grund="salbei"
           farben={['minze', 'koralle']}
           linien={[['weiss', 3.5]]}
         />

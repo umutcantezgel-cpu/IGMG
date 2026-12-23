@@ -24,7 +24,7 @@ import type { Locale } from '@/i18n/routing';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
-import { auszugImRumpf, ohnePlatzhalterImDokument } from '@/lib/inhalt/tiptap';
+import { auszugImRumpf, lesezeitAngabe, ohnePlatzhalterImDokument } from '@/lib/inhalt/tiptap';
 import { nachricht } from '@/lib/seo/jsonld';
 import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { ladeAehnlicheNachrichten, ladeNachricht, ladeNachrichtenSlugs, type NachrichtDaten } from '@/server/queries/nachrichten';
@@ -104,6 +104,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
   const kurzEroeffnet = zeigeUntertitel && kurz.text !== '';
   const { erster, rest } = inhalt && !kurzEroeffnet ? teileErstenAbsatz(inhalt.doc) : { erster: null, rest: null };
   const rumpf = kurzEroeffnet ? (inhalt?.doc ?? null) : rest;
+  const minuten = inhalt ? lesezeitAngabe(inhalt.doc, n.lesezeit) : null;
   const inhaltLang = inhalt?.rueckfall ? 'de' : undefined;
 
   return (
@@ -172,8 +173,8 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
             <time dateTime={n.veroeffentlichtAm} className="zeit">
               {t('datumZeit', { datum: datumLang(veroeffentlicht, sprache), zeit: uhrzeit(veroeffentlicht, sprache) })}
             </time>
-            {/* Ohne Rumpf (nur Sätze mit Platzhalter) gibt es nichts zu lesen: keine Lesezeit */}
-            {n.lesezeit && inhalt ? <span className="text-tinte-2">{t('lesezeit', { minuten: n.lesezeit })}</span> : null}
+            {/* Kurze Meldungen und Beiträge ohne Rumpf tragen keine Lesezeit */}
+            {minuten ? <span className="text-tinte-2">{t('lesezeit', { minuten })}</span> : null}
           </p>
         }
       />
