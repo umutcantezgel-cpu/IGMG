@@ -1,1 +1,133 @@
-/* Elifbe: Buchstaben geben sich die Hand (Welle 19, C10) */
+/*
+ * Elifbe: Buchstaben geben sich die Hand (Welle 19, C10; `elifbe/Verbinden.tsx`). Alle Maße hängen an 1 em der Bühne, das ist
+ * die Größe des verbundenen Bildes. Die Grundregel ist das fertige Bild; die Bewegung holt jede Form von oben an ihren Platz.
+ */
+.verbinden {
+  /* die einzelne Form eines Wegs ist breiter als ihr Platz im Verbund */
+  overflow: clip;
+}
+.verbinden-rahmen {
+  container-type: inline-size;
+  view-timeline: --verbinden;
+}
+.verbinden-buehne {
+  position: relative;
+  /* 1,62 em breit: Der einzelne Buchstabe links außen passt noch hinein */
+  font-size: min(61.5cqi, 22rem);
+  width: 1.62em;
+  height: 1.44em;
+  margin-inline: auto;
+  & p {
+    position: absolute;
+    inset-inline: 0;
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+/* Schriftlinie oben bei 0,26 em, unten um `--tiefe` tiefer; die Zeile ist 1 em hoch, `--linie` misst von ihrer Mitte */
+.verbinden-einzeln {
+  top: 0.26em;
+  & span {
+    position: absolute;
+    top: 0;
+    /* `--x` rechnet in der Bühne, nicht in der kleinen Schrift */
+    left: calc(50% + var(--x) / var(--klein));
+    font-size: calc(1em * var(--klein));
+    line-height: 0;
+    translate: -50% calc(var(--linie) * -1);
+  }
+}
+.verbinden-wort {
+  top: calc(0.26em + var(--tiefe) - 0.5em - var(--linie));
+  text-align: center;
+}
+.verbinden-teil {
+  display: inline-block;
+  position: relative;
+  transform-origin: 50% calc(50% + var(--linie));
+}
+.verbinden-kopie {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  opacity: 0;
+}
+.verbinden-faeden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Punktspur, wie mit der Nadel vorgestochen */
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 1 24;
+}
+.verbinden-namen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100cqi, 35.6rem);
+  margin-inline: auto;
+  text-align: center;
+  font-size: var(--text-18);
+  line-height: 1.2;
+  font-weight: 700;
+}
+@media (min-width: 48rem) {
+  .verbinden-namen {
+    font-size: var(--text-20);
+  }
+}
+@keyframes verbinden-weg {
+  from {
+    translate: var(--weg) calc(var(--tiefe) * -1);
+    scale: var(--klein);
+  }
+}
+@keyframes verbinden-wird {
+  from,
+  35% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes verbinden-war {
+  from,
+  35% {
+    opacity: 1;
+  }
+  70%,
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .verbinden-teil,
+    .verbinden-form,
+    .verbinden-kopie,
+    .verbinden-faeden path:last-child,
+    .verbinden-namen span {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --verbinden;
+      /* Der erste Buchstabe kommt zuerst an, die nächsten hängen sich an ihn */
+      animation-range: contain calc(var(--nr) * 18%) contain calc(44% + var(--nr) * 18%);
+    }
+    .verbinden-teil {
+      animation-name: verbinden-weg;
+    }
+    .verbinden-form,
+    .verbinden-faeden path:last-child,
+    .verbinden-namen span {
+      animation-name: verbinden-wird;
+    }
+    .verbinden-kopie {
+      animation-name: verbinden-war;
+    }
+  }
+}

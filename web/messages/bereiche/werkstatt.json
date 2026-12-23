@@ -105,6 +105,22 @@
         "name": "Ausgemalt von",
         "marke": "Fliesenwerkstatt · IGMG Wetzlar"
       },
+      "klasse": {
+        "titel": "Klassenwand",
+        "text": "Ein Bild, viele Hände: Jedes Kind malt ein Blatt aus. Zusammengeklebt wird daraus eine ganze Wand in Ihrem Muster.",
+        "zahl": "Wie viele Blätter?",
+        "mass": "Fertig etwa {breite} m breit und {hoehe} m hoch",
+        "vorschau": "Vorschau der Klassenwand: {zahl} Blätter, {spalten} nebeneinander und {reihen} übereinander",
+        "hinweis": "Fahren oder tippen Sie über die Blätter: So kommt Farbe an die Wand.",
+        "schritte": {
+          "drucken": "Drucken Sie die Blätter auf A4, in Originalgröße (100 %). Jedes trägt seine Nummer und einen kleinen Lageplan.",
+          "malen": "Verteilen Sie die Blätter. Sprechen Sie die Farben ab oder lassen Sie sich überraschen.",
+          "kleben": "Schneiden Sie den weißen Rand weg. Der Streifen rechts und unten kommt unter das Nachbarblatt."
+        },
+        "drucken": "{zahl} Blätter drucken",
+        "ort": "Reihe {reihe}, Platz {platz}",
+        "schneiden": "Links und oben an den Marken schneiden. Streifen rechts und unten: Kleberand."
+      },
       "entstehung": {
         "titel": "Wie das Muster entsteht",
         "text": "Zirkel und Lineal genügen. Wände aus Achtsternen und den Feldern dazwischen schmückten schon im 13. Jahrhundert die Paläste der Seldschuken in Anatolien.",
@@ -237,6 +253,22 @@
         "name": "Boyayan",
         "marke": "Çini atölyesi · IGMG Wetzlar"
       },
+      "klasse": {
+        "titel": "Sınıf duvarı",
+        "text": "Tek resim, çok el: Her çocuk bir sayfa boyar. Sayfalar yapıştırılınca sizin deseninizle koca bir duvar olur.",
+        "zahl": "Kaç sayfa olsun?",
+        "mass": "Bitince yaklaşık {breite} m eninde ve {hoehe} m boyunda",
+        "vorschau": "Sınıf duvarının ön izlemesi: {zahl} sayfa, yan yana {spalten}, üst üste {reihen}",
+        "hinweis": "Sayfaların üzerinde gezinin ya da dokunun: Duvar böyle renklenir.",
+        "schritte": {
+          "drucken": "Sayfaları A4 kâğıda gerçek boyutunda (%100) yazdırın. Her sayfada numarası ve küçük bir yer planı var.",
+          "malen": "Sayfaları dağıtın. Renkleri birlikte seçin ya da sonucu sürprize bırakın.",
+          "kleben": "Beyaz kenarı kesin. Sağdaki ve alttaki şerit yandaki sayfanın altına gelir."
+        },
+        "drucken": "{zahl} sayfa yazdır",
+        "ort": "{reihe}. sıra, {platz}. yer",
+        "schneiden": "Solu ve üstü işaretlerden kesin. Sağdaki ve alttaki şerit yapıştırma payıdır."
+      },
       "entstehung": {
         "titel": "Desen nasıl doğar?",
         "text": "Pergel ve cetvel yeter. Sekiz köşeli yıldızlardan ve aralarındaki parçalardan kurulan duvarlar, daha 13. yüzyılda Anadolu’daki Selçuklu saraylarını süslüyordu.",
@@ -368,6 +400,22 @@
         "drucken": "Print",
         "name": "Coloured by",
         "marke": "Tile workshop · IGMG Wetzlar"
+      },
+      "klasse": {
+        "titel": "Class wall",
+        "text": "One picture, many hands: every child colours one sheet. Glued together, they become a whole wall in your pattern.",
+        "zahl": "How many sheets?",
+        "mass": "About {breite} m wide and {hoehe} m high when finished",
+        "vorschau": "Preview of the class wall: {zahl} sheets, {spalten} across and {reihen} down",
+        "hinweis": "Move or tap across the sheets to bring colour to the wall.",
+        "schritte": {
+          "drucken": "Print the sheets on A4 at actual size (100%). Each one carries its number and a small map.",
+          "malen": "Hand out the sheets. Agree on the colours or let yourselves be surprised.",
+          "kleben": "Cut off the white margin. The strip on the right and at the bottom goes under the next sheet."
+        },
+        "drucken": "Print {zahl} sheets",
+        "ort": "Row {reihe}, place {platz}",
+        "schneiden": "Cut along the marks on the left and at the top. Strip on the right and at the bottom: for gluing."
       },
       "entstehung": {
         "titel": "How the pattern grows",

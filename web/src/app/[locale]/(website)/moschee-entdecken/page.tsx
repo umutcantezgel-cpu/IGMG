@@ -94,6 +94,14 @@ export default async function MoscheeEntdecken() {
           weiter: t('weiter'),
           schau: t('schau'),
           von: (nr) => t('von', { nr, alle: STATIONEN.length }),
+          besucht: t('glasur.besucht'),
+          glasur: {
+            leer: t('glasur.leer'),
+            stand: t('glasur.stand', { nr: '{nr}', alle: STATIONEN.length }),
+            fertig: t('glasur.fertig'),
+            ganz: t('glasur.ganz'),
+            neu: t('glasur.neu'),
+          },
           stationen,
         }}
         oben={

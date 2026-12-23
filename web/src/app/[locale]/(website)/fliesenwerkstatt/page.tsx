@@ -8,7 +8,7 @@ import { Werkstatt, type WerkstattTexte } from '@/components/website/werkstatt/W
 import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { BUCHSTABEN, type Sprache } from '@/lib/elifbe/alphabet';
-import { MOTIVE, type Motiv } from '@/lib/ornament/ausmalbuch';
+import { type Klasse, KLASSEN, KLASSENBLATT, KLASSENRASTER, MOTIVE, type Motiv } from '@/lib/ornament/ausmalbuch';
 import { GLASUREN, type Glasur } from '@/lib/ornament/werkstatt';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -25,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function FliesenwerkstattSeite() {
   const [t, tk, sprache] = await Promise.all([getTranslations('werkstatt'), getTranslations('kopf'), getLocale()]);
+  const meter = (mm: number) => (mm / 1000).toLocaleString(sprache, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const texte: WerkstattTexte = {
     wand: t('wand'),
     bedienung: t('bedienung'),
@@ -82,6 +83,27 @@ export default async function FliesenwerkstattSeite() {
       drucken: t('ausmalbuch.drucken'),
       name: t('ausmalbuch.name'),
       marke: t('ausmalbuch.marke'),
+      klasse: {
+        titel: t('klasse.titel'),
+        text: t('klasse.text'),
+        zahl: t('klasse.zahl'),
+        mass: Object.fromEntries(
+          KLASSEN.map((k) => [
+            k,
+            t('klasse.mass', {
+              breite: meter(KLASSENRASTER[k].spalten * KLASSENBLATT.b),
+              hoehe: meter(KLASSENRASTER[k].reihen * KLASSENBLATT.h),
+            }),
+          ]),
+        ) as Record<Klasse, string>,
+        vorschau: t('klasse.vorschau', { zahl: '{zahl}', spalten: '{spalten}', reihen: '{reihen}' }),
+        hinweis: t('klasse.hinweis'),
+        schritte: [t('klasse.schritte.drucken'), t('klasse.schritte.malen'), t('klasse.schritte.kleben')],
+        drucken: t('klasse.drucken', { zahl: '{zahl}' }),
+        ort: t('klasse.ort', { reihe: '{reihe}', platz: '{platz}' }),
+        schneiden: t('klasse.schneiden'),
+        marke: t('ausmalbuch.marke'),
+      },
     },
   };
   return (

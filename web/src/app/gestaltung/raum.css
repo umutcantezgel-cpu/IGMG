@@ -78,8 +78,9 @@
   opacity: 0;
   mix-blend-mode: screen;
 }
+/* Nur nah am Buntglas: Von weitem sähe der Farbschein auf dem Teppich wie ein Fleck aus */
 .raum-lichtfleck {
-  opacity: 0.16;
+  opacity: 0;
 }
 .raum-strahl {
   transform-box: fill-box;
@@ -141,6 +142,124 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   opacity: 0.6;
 }
 
+/*
+ * Aus der Zeichnung wird Glasur: Der Raum beginnt als Vorzeichnung in Grün, wie ein Fliesenentwurf vor dem Brennen. Jeder
+ * erste Besuch gibt einem Ding seine Farbe: Kamera, Farbe, dann seine eigene Bewegung. `data-glasur` am `.raum` nennt die
+ * besuchten Dinge (`moschee/Glasurstand.tsx`); fehlt es (ohne Skript, ohne Speicher), steht alles in Farbe. Muster haben
+ * eine eigene Lage nur aus Linien (`raum-vorzeichnung`), alles andere wechselt Füllung und Umriss an Ort und Stelle.
+ */
+.raum {
+  --rohgrund: var(--tag-papier);
+  --rohlinie: var(--color-gruen-800);
+}
+html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-nacht]) .raum {
+  --rohgrund: var(--color-gruen-950);
+  --rohlinie: var(--color-minze);
+}
+.raum-rohgrund {
+  fill: var(--rohgrund);
+}
+.raum-rohlinie {
+  stroke: var(--rohlinie);
+}
+.raum-vorzeichnung,
+.raum-glanz,
+.raum-merker {
+  opacity: 0;
+}
+.raum-merker {
+  display: none;
+  opacity: 1;
+}
+@layer base {
+  /* Umriss, den es nur in der Vorzeichnung gibt: So verläuft er ins Nichts, statt umzuspringen */
+  .raum[data-glasur] [data-ding] :is(path, circle, ellipse):not(.raum-erbt *, .raum-wasser *, .raum-zeiger *) {
+    stroke: transparent;
+  }
+}
+@media screen {
+  .raum[data-glasur] .raum-buehne {
+    background: var(--rohgrund);
+  }
+  :is(
+    .raum[data-glasur]:not([data-glasur~='brunnen']) [data-ding='brunnen'],
+    .raum[data-glasur]:not([data-glasur~='tuer']) [data-ding='tuer'],
+    .raum[data-glasur]:not([data-glasur~='buecher']) [data-ding='buecher'],
+    .raum[data-glasur]:not([data-glasur~='fenster']) [data-ding='fenster'],
+    .raum[data-glasur]:not([data-glasur~='kuersue']) [data-ding='kuersue'],
+    .raum[data-glasur]:not([data-glasur~='leuchter']) [data-ding='leuchter'],
+    .raum[data-glasur]:not([data-glasur~='mihrab']) [data-ding='mihrab'],
+    .raum[data-glasur]:not([data-glasur~='minbar']) [data-ding='minbar'],
+    .raum[data-glasur]:not([data-glasur~='mahfil']) [data-ding='mahfil'],
+    .raum[data-glasur]:not([data-glasur~='uhr']) [data-ding='uhr'],
+    .raum[data-glasur]:not([data-glasur~='teppich']) [data-ding='teppich'],
+    .raum[data-glasur]:not([data-glasur~='rahle']) [data-ding='rahle'],
+    .raum[data-glasur]:not([data-ganz]) [data-ding='wand']
+  ) {
+    & .raum-erbt,
+    & :is(path, circle, ellipse):not(.raum-erbt *, .raum-vorzeichnung, .raum-strahl, [fill='none']) {
+      fill: var(--rohgrund);
+    }
+    & .raum-erbt,
+    & :is(path, circle, ellipse):not(.raum-erbt *, .raum-vorzeichnung) {
+      color: var(--rohlinie);
+      stroke: var(--rohlinie);
+      stroke-width: 2.4;
+    }
+    /* Schatten sind keine Umrisse */
+    & [class*='/'] {
+      fill: transparent;
+      stroke-width: 1.2;
+    }
+    & .raum-keilsteine {
+      stroke: transparent;
+      stroke-width: 26;
+    }
+    & .raum-vorzeichnung {
+      opacity: 1;
+    }
+    & :is(.raum-wasser, .raum-lichthof, .raum-kerzenlicht, .raum-nischenlicht),
+    &.raum-lichtfleck {
+      opacity: 0;
+    }
+  }
+  /* Solange noch gezeichnet wird, liegt nur ein Hauch Dunkel darüber: Die Linien bleiben lesbar, die Farben leuchten */
+  html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-nacht])
+    .raum[data-glasur]:not([data-ganz])
+    .raum-buehne
+    .raum-nacht {
+    opacity: 0.25;
+  }
+}
+/* Alle zwölf besucht: Zurück im ganzen Raum brennen die Lampen, und einmal geht ein Licht durch das Bild */
+.raum[data-leuchtet]:has([value='raum']:checked) {
+  .raum-lichthof {
+    opacity: 1;
+  }
+  .raum-glas,
+  .raum-nischenlampe {
+    fill: var(--color-lampe);
+  }
+}
+.raum-glanz {
+  mix-blend-mode: overlay;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes raum-leuchtet {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
 /* Was auf der eigenen Station geschieht */
 .raum:has([value='brunnen']:checked) .raum-strahl {
   scale: 1;
@@ -159,6 +278,11 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 }
 .raum:has([value='fenster']:checked) .raum-lichtfleck {
   opacity: 0.6;
+}
+/* Zeile unter den Stationen, wenn alle zwölf besucht sind: nah am Ding der Weg zurück, im ganzen Raum der Satz */
+.raum:has([value='raum']:checked) .raum-nur-nah,
+.raum:not(:has([value='raum']:checked)) .raum-nur-ganz {
+  display: none;
 }
 .raum:has([value='leuchter']:checked) {
   .raum-lichthof {
@@ -285,7 +409,11 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     width: calc(var(--spacing) * 108);
     max-height: 100%;
     overflow-y: auto;
-    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 7);
+    padding: calc(var(--spacing) * 5) calc(var(--spacing) * 7);
+    & > p + p {
+      margin-top: calc(var(--spacing) * 3);
+      line-height: 1.5;
+    }
   }
   /* Die Tafel deckt links ein Drittel, die Kamera zielt auf die Mitte daneben */
   .raum:not(:has([value='raum']:checked)) .raum-buehne {
@@ -303,6 +431,28 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Erster Besuch (`data-frisch`): Kamera, dann 700 ms Farbe, Feld nach Feld, dann erst die Bewegung des Dings */
+  .raum {
+    --spaet: 0s;
+  }
+  .raum[data-frisch] {
+    --spaet: 0.9s;
+  }
+  :where(.raum[data-glasur] [data-ding]) :where(path, circle, ellipse, .raum-erbt) {
+    transition-property: fill, stroke, stroke-width, color, opacity;
+    transition-duration: 0.7s;
+    transition-timing-function: var(--ease-standard);
+    transition-delay: calc(var(--spaet) + var(--zug, 0s));
+  }
+  :where(.raum[data-glasur] [data-ding]) :where(:nth-child(3n + 1)) {
+    --zug: 0.12s;
+  }
+  :where(.raum[data-glasur] [data-ding]) :where(:nth-child(3n + 2)) {
+    --zug: 0.24s;
+  }
+  .raum[data-leuchtet]:has([value='raum']:checked) .raum-glanz {
+    animation: raum-leuchtet 2.4s 0.9s var(--ease-standard) both;
+  }
   .raum-welt {
     transition:
       translate 1.4s var(--ease-standard),
@@ -315,43 +465,56 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   .raum-glas {
     transition:
       opacity 0.5s,
-      fill 0.5s;
-    transition-delay: calc(0.7s + var(--nr) * 90ms);
+      fill 0.5s,
+      stroke 0.5s;
+    transition-delay: calc(0.7s + var(--spaet) + var(--nr, 0) * 90ms);
   }
   .raum-nischenlicht,
   .raum-tuerlicht,
   .raum-nacht,
   .raum-lichtfleck {
-    transition: opacity 1.4s 0.6s;
+    transition: opacity 1.4s calc(0.6s + var(--spaet));
   }
   .raum-nischenlampe {
-    transition: fill 0.6s 0.7s;
+    transition:
+      fill 0.6s,
+      stroke 0.6s,
+      stroke-width 0.6s;
+    transition-delay: calc(0.7s + var(--spaet));
+  }
+  .raum-wasser {
+    transition: opacity 0.3s calc(0.6s + var(--spaet));
   }
   .raum-strahl {
-    transition: scale 0.9s 0.9s var(--ease-eintritt);
+    transition: scale 0.9s calc(0.9s + var(--spaet)) var(--ease-eintritt);
   }
   .raum-fluegel,
   .raum-koran,
   .raum-band {
     transition:
-      scale 1.1s 0.8s var(--ease-standard),
-      opacity 0.2s 0.8s;
+      scale 1.1s calc(0.8s + var(--spaet)) var(--ease-standard),
+      opacity 0.2s calc(0.8s + var(--spaet));
   }
   .raum-buch {
     transition:
-      translate 0.6s 1s var(--ease-eintritt),
-      rotate 0.6s 1s var(--ease-eintritt);
+      translate 0.6s calc(1s + var(--spaet)) var(--ease-eintritt),
+      rotate 0.6s calc(1s + var(--spaet)) var(--ease-eintritt);
   }
   .raum-stufe {
-    transition: fill 0.3s;
-    transition-delay: calc(0.9s + var(--nr) * 110ms);
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+    transition-delay: calc(0.9s + var(--spaet) + var(--nr) * 110ms);
   }
   .raum-zeiger {
-    transition: rotate 1.8s calc(0.6s + var(--nr) * 90ms) var(--ease-standard);
+    transition: rotate 1.8s calc(0.6s + var(--spaet) + var(--nr) * 90ms) var(--ease-standard);
   }
   .raum-platz {
-    transition: translate 0.4s var(--ease-eintritt);
-    transition-delay: calc(0.8s + var(--nr) * 45ms);
+    transition:
+      translate 0.4s calc(0.8s + var(--spaet) + var(--nr) * 45ms) var(--ease-eintritt),
+      fill 0.7s calc(var(--spaet) + var(--nr) * 25ms),
+      stroke 0.7s calc(var(--spaet) + var(--nr) * 25ms),
+      color 0.7s calc(var(--spaet) + var(--nr) * 25ms);
   }
 }
 
@@ -404,7 +567,24 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     & svg :is([fill='none'], .raum-fuge) {
       fill: none !important;
     }
-    & svg :is(.raum-nacht, .raum-kerzenlicht, .raum-lichthof, .raum-lichtfleck, .raum-nischenlicht, .raum-tuerlicht, .raum-wasser) {
+    & svg .raum-erbt {
+      fill: white !important;
+      stroke: black !important;
+      color: black;
+    }
+    &
+      svg
+      :is(
+        .raum-vorzeichnung,
+        .raum-glanz,
+        .raum-nacht,
+        .raum-kerzenlicht,
+        .raum-lichthof,
+        .raum-lichtfleck,
+        .raum-nischenlicht,
+        .raum-tuerlicht,
+        .raum-wasser
+      ) {
       display: none;
     }
   }

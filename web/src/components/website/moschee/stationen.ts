@@ -20,3 +20,12 @@ export const STATIONEN = [
 ] as const;
 
 export type Station = (typeof STATIONEN)[number]['id'];
+
+/** Besuchte Stationen, mit Leerzeichen getrennt, nur in diesem Browser */
+export const GLASUR_SPEICHER = 'igmg-raum-besucht';
+
+/**
+ * Setzt den Stand der Glasur (`data-glasur`, alle zwölf: `data-ganz`) am umgebenden `.raum`, bevor etwas gezeichnet ist. Ohne
+ * Skript oder ohne Speicher fehlt das Attribut, und der ganze Raum steht in Farbe.
+ */
+export const GLASUR_VORAB = `(function(){try{var r=document.currentScript.parentElement,s=localStorage.getItem('${GLASUR_SPEICHER}')||'';r.dataset.glasur=s;if(s.split(' ').length>=${STATIONEN.length})r.dataset.ganz=''}catch(e){}})()`;

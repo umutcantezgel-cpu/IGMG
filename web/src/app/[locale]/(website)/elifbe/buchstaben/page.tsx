@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Buchstabenwand } from '@/components/website/elifbe/Buchstabenraster';
 import { Buehne, Sternkante } from '@/components/website/elifbe/Buehne';
+import { Verbinden } from '@/components/website/elifbe/Verbinden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -60,6 +61,13 @@ export default async function BuchstabenSeite() {
           </h2>
           <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('liste.formenEinleitung')}</p>
         </div>
+        <Verbinden
+          buchstabe={BUCHSTABEN.find((b) => b.slug === 'be')!}
+          titel={t('liste.verbinden.titel')}
+          satz={t('liste.verbinden.satz')}
+          hinweis={t('liste.verbinden.hinweis')}
+          namen={{ anfang: t('formen.anfang'), mitte: t('formen.mitte'), ende: t('formen.ende') }}
+        />
         <table className="w-full table-fixed border-collapse border-b-2 border-tinte text-left">
           <caption className="sr-only">{t('liste.tabelle')}</caption>
           <colgroup>
@@ -90,9 +98,10 @@ export default async function BuchstabenSeite() {
                   )}
                 >
                   <th scope="row" className="py-2 pr-2 align-middle">
+                    {/* `print:flex!`: Auf Papier gehört der Name in die Tabelle, sonst fallen Links mit 48-px-Ziel im Druck weg */}
                     <Link
                       href={{ pathname: '/elifbe/buchstaben/[buchstabe]', params: { buchstabe: b.slug } }}
-                      className="flex min-h-12 scroll-mt-20 flex-col justify-center gap-1 no-underline hover:underline md:flex-row md:items-baseline md:justify-start md:gap-4"
+                      className="flex min-h-12 scroll-mt-20 flex-col justify-center gap-1 no-underline hover:underline md:flex-row md:items-baseline md:justify-start md:gap-4 print:flex!"
                     >
                       <span className="hidden w-7 shrink-0 text-18 font-normal text-tinte-3 tabular-nums md:inline" aria-hidden>
                         {b.nr}

@@ -194,37 +194,44 @@ export function rosette(n: number, k: number, r: number, x: number, y: number, d
 const kreis = (x: number, y: number, r: number, n = 40): Punkt[] =>
   Array.from({ length: n }, (_, i): Punkt => [x + r * Math.cos((2 * Math.PI * i) / n), y + r * Math.sin((2 * Math.PI * i) / n)]);
 /** Kranz aus `n` runden Blütenblättern zwischen zwei Radien */
-const bluetenblatt = (x: number, y: number, r0: number, r1: number, n: number, i: number): Punkt[] => {
+const bluetenblatt = (x: number, y: number, r0: number, r1: number, n: number, i: number, rund = 1): Punkt[] => {
   const breite = Math.PI / n;
   const w0 = 2 * i * breite - Math.PI / 2;
   const ort = (r: number, w: number): Punkt => [x + r * Math.cos(w0 + w), y + r * Math.sin(w0 + w)];
-  const bogen = Array.from({ length: 13 }, (_, k): Punkt => {
-    const v = (k / 6 - 1) * 0.98;
+  const bogen = Array.from({ length: 12 * rund + 1 }, (_, k): Punkt => {
+    const v = (k / (6 * rund) - 1) * 0.98;
     return ort(r0 + (r1 - r0) * Math.sqrt(1 - v * v * 0.92), v * breite);
   });
   return [ort(r0, -breite * 0.98), ...bogen, ort(r0, breite * 0.98)];
 };
 
-/** Wie der Deckel einer alten Handschrift: Rosette in der Mitte, kleine darüber und darunter, Viertel in den Ecken */
-function rosettenblatt(w: Wand, stufe: Stufe): Malblatt {
-  const [grund, a, b, c, e] = palette(w);
-  const farben = [e, b, a, c, b, a, e, b, a];
-  const innen = rechteck(RAHMEN.x0, RAHMEN.y0, RAHMEN.x1, RAHMEN.y1);
-  /** Blütenkranz, Scheibe, Sternrosette und ein Stern als Mitte */
-  const setze = (n: number, k: number, r: number, x: number, y: number, kranz: number): Flaechenteil[] => {
+/** Blütenkranz, Scheibe, Sternrosette und ein Stern als Mitte, beschnitten an `innen`; `rund` glättet große Bögen */
+const kranzrosette =
+  ([grund, a, b, c, e]: ReturnType<typeof palette>, innen: readonly Punkt[], rund = 1) =>
+  (n: number, k: number, r: number, x: number, y: number, kranz: number): Flaechenteil[] => {
+    const farben = [e, b, a, c, b, a, e, b, a];
     const scheibe = r * (1 - kranz);
     const teil = (p: readonly Punkt[], farbe: number, lage: number) => ({ p: beschneide(p, innen), farbe, lage });
     return [
-      ...Array.from({ length: n }, (_, i) => teil(bluetenblatt(x, y, scheibe, r, n, i), i % 2 ? a : b, 2)),
+      ...Array.from({ length: n }, (_, i) => teil(bluetenblatt(x, y, scheibe, r, n, i, rund), i % 2 ? a : b, 2)),
       ...(kranz > 0.25
-        ? Array.from({ length: n }, (_, i) => teil(bluetenblatt(x, y, scheibe, scheibe + (r - scheibe) * 0.55, n, i), i % 2 ? e : c, 3))
+        ? Array.from({ length: n }, (_, i) =>
+            teil(bluetenblatt(x, y, scheibe, scheibe + (r - scheibe) * 0.55, n, i, rund), i % 2 ? e : c, 3),
+          )
         : []),
-      teil(kreis(x, y, scheibe, 72), grund, 4),
+      teil(kreis(x, y, scheibe, 72 * rund), grund, 4),
       ...rosette(n, k, scheibe, x, y).map((t) => teil(t.p, farben[t.ring] ?? a, 5)),
       teil(sternUm(n, x, y, scheibe * Math.cos((k * Math.PI) / n) * 0.86, 0.66), grund, 6),
-      teil(kreis(x, y, scheibe * Math.cos((k * Math.PI) / n) * 0.34, 32), a, 7),
+      teil(kreis(x, y, scheibe * Math.cos((k * Math.PI) / n) * 0.34, 32 * rund), a, 7),
     ];
   };
+
+/** Wie der Deckel einer alten Handschrift: Rosette in der Mitte, kleine darüber und darunter, Viertel in den Ecken */
+function rosettenblatt(w: Wand, stufe: Stufe): Malblatt {
+  const farben = palette(w);
+  const [grund, , b, c, e] = farben;
+  const innen = rechteck(RAHMEN.x0, RAHMEN.y0, RAHMEN.x1, RAHMEN.y1);
+  const setze = kranzrosette(farben, innen);
   const [gn, gk] = je(stufe, [8, 2], [16, 5], [20, 7]);
   const [kn, kk] = je(stufe, [8, 2], [12, 4], [16, 5]);
   const ecken = [RAHMEN.x0, RAHMEN.x1].flatMap((x) => [RAHMEN.y0, RAHMEN.y1].map((y) => [x, y] as const));
@@ -472,4 +479,75 @@ export function buchstabenblatt(w: Wand, stufe: Stufe): Malblatt {
     { p: sternUm(8, x, y, r * 1.12, 0.78), farbe: e, lage: 6 },
     { p: sternUm(8, x, y, r * 1.12 - 5, 0.78), farbe: 0, lage: 7 },
   ]);
+}
+
+/* ---------- Klassenwand: ein Bild auf vielen Blättern ---------- */
+export const KLASSEN = [12, 24, 48] as const;
+export type Klasse = (typeof KLASSEN)[number];
+export const KLASSENRASTER: Record<Klasse, { spalten: number; reihen: number }> = {
+  12: { spalten: 4, reihen: 3 },
+  24: { spalten: 6, reihen: 4 },
+  48: { spalten: 8, reihen: 6 },
+};
+/** Ausschnitt eines Blatts nach dem Schneiden, sein Platz auf A4 und der Streifen, der unter das Nachbarblatt kommt (mm) */
+export const KLASSENBLATT = { x: 12, y: 12, b: 180, h: 250, kleben: 5 } as const;
+/** Ein Blatt der Wand: Platz und die Flächen, die es berühren – alle in Millimetern der ganzen Wand */
+export type Wandblatt = { nr: number; spalte: number; reihe: number; flaechen: Buendel[] };
+
+/** Das ganze Bild: Sternband, die eigene Wand als Feld, eine große Rosette in der Mitte und Viertel in den Ecken */
+function klassenbild(w: Wand, klasse: Klasse, stufe: Stufe): Flaechenteil[] {
+  const farben = palette(w);
+  const [grund, a, b, c, e] = farben;
+  const { spalten, reihen } = KLASSENRASTER[klasse];
+  const [breite, hoehe] = [spalten * KLASSENBLATT.b, reihen * KLASSENBLATT.h];
+  const teile: Flaechenteil[] = [{ p: rechteck(0, 0, breite, hoehe), farbe: c, lage: 0 }];
+  // Band: ungerade Zahl an Feldern je Seite, damit in jeder Ecke ein Stern steht
+  const ungerade = (l: number) => 2 * Math.round(l / 45 / 2 - 0.5) + 1;
+  const [nx, ny] = [ungerade(breite), ungerade(hoehe)];
+  const [kx, ky] = [breite / nx, hoehe / ny];
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      if (i > 0 && i < nx - 1 && j > 0 && j < ny - 1) continue;
+      const [x, y] = [(i + 0.5) * kx, (j + 0.5) * ky];
+      const steht = (i + j) % 2 === 0;
+      teile.push(
+        { p: rechteck(i * kx, j * ky, (i + 1) * kx, (j + 1) * ky), farbe: steht ? b : grund, lage: 1 },
+        steht
+          ? { p: sternUm(8, x, y, Math.min(kx, ky) * 0.42, 0.66), farbe: e, lage: 2 }
+          : { p: raute(x, y, kx * 0.62, ky * 0.62), farbe: a, lage: 2 },
+      );
+    }
+  const feld = rechteck(kx, ky, breite - kx, hoehe - ky);
+  const [fb, fh] = [breite - 2 * kx, hoehe - 2 * ky];
+  for (const t of gefuellt(w, feld, (fb / je(stufe, 120, 90, 60)) * 100)) teile.push({ ...t, lage: t.lage + 2 });
+  const setze = (n: number, k: number, r: number, x: number, y: number, lage = 6): Flaechenteil[] => [
+    { p: beschneide(kreis(x, y, r * 1.05, 288), feld), farbe: b, lage },
+    ...kranzrosette(farben, feld, 3)(n, k, r, x, y, 0.27).map((t) => ({ ...t, lage: (t.lage ?? 0) + lage })),
+  ];
+  const [n, k] = ({ 12: [16, 5], 24: [20, 6], 48: [24, 8] } as const)[klasse];
+  const klein = Math.min(fb, fh);
+  teile.push(...setze(n, k, klein * 0.37, breite / 2, hoehe / 2), ...setze(12, 4, klein * 0.085, breite / 2, hoehe / 2, 14));
+  for (const x of [kx, breite - kx]) for (const y of [ky, hoehe - ky]) teile.push(...setze(16, 5, klein * 0.22, x, y));
+  return teile;
+}
+
+/**
+ * Klassenwand: dasselbe Bild, auf 12, 24 oder 48 Blätter verteilt. Jedes Blatt bekommt die unzerschnittenen Flächen, die es
+ * samt Klebestreifen berühren, in den Koordinaten der ganzen Wand; geschnitten wird erst durch den Ausschnitt (`viewBox`).
+ */
+export function klassenwand(w: Wand, klasse: Klasse, stufe: Stufe): Wandblatt[] {
+  const { spalten } = KLASSENRASTER[klasse];
+  const { b, h, kleben } = KLASSENBLATT;
+  const teile = klassenbild(w, klasse, stufe).flatMap((t) => {
+    if (t.p.length < 3) return [];
+    const [xs, ys] = [t.p.map((q) => q[0]), t.p.map((q) => q[1])];
+    return [{ t, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }];
+  });
+  return Array.from({ length: klasse }, (_, i) => {
+    const [spalte, reihe] = [i % spalten, Math.floor(i / spalten)];
+    const [x, y] = [spalte * b, reihe * h];
+    // Rand von 2 mm: Auch der Strich einer Fläche, die nebenan endet, gehört noch dazu
+    const da = teile.filter((q) => q.x1 >= x - 2 && q.x0 <= x + b + kleben + 2 && q.y1 >= y - 2 && q.y0 <= y + h + kleben + 2);
+    return { nr: i + 1, spalte, reihe, flaechen: buendle(da.map((q) => q.t)) };
+  });
 }

@@ -962,10 +962,16 @@
   }
 }
 
-/* Blätter auf dem Tisch: leicht verdreht, ausgewählt liegen sie gerade und zeigen Farbe */
+/* Platzhalter so hoch wie Blätter und Klassenwand zusammen, sonst springt der Fuß beim Nachladen */
 .malbuch-platz {
-  min-block-size: 70rem;
+  min-block-size: 200rem;
 }
+@media (min-width: 64rem) {
+  .malbuch-platz {
+    min-block-size: 130rem;
+  }
+}
+/* Blätter auf dem Tisch: leicht verdreht, ausgewählt liegen sie gerade und zeigen Farbe */
 .malblatt:not(.hidden) {
   display: flex;
   flex-direction: column;
@@ -1157,5 +1163,147 @@
     inset: 0.28rem;
     background: var(--color-zypresse);
     clip-path: var(--achtstern);
+  }
+}
+
+/* ---------- Klassenwand (Fliesenwerkstatt): ein Bild auf vielen Blättern ---------- */
+.klassenwand {
+  --fuge: 0.25rem;
+  display: grid;
+  gap: 2rem;
+  margin-block-start: 3rem;
+  padding-block-start: 3rem;
+  border-block-start: 4px solid var(--color-tinte);
+}
+@media (width >= 64rem) {
+  .klassenwand {
+    --fuge: 0.45rem;
+    grid-template: 'kopf bild' auto 'wahl bild' auto 'weg bild' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem 5rem;
+  }
+  .klassenwand-kopf {
+    grid-area: kopf;
+  }
+  .klassenwand-wahl {
+    grid-area: wahl;
+  }
+  .klassenwand-weg {
+    grid-area: weg;
+  }
+  .klassenwand-bild {
+    grid-area: bild;
+  }
+}
+/* Der Platz bleibt bei jeder Größe gleich; die Wand hängt mittig darin */
+.klassenwand-platz {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1;
+}
+.klassenwand-tafel {
+  display: grid;
+  grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
+  inline-size: min(100%, calc(100% * (var(--spalten) * 180) / (var(--reihen) * 250)));
+  margin-inline: auto;
+  cursor: default;
+  user-select: none;
+}
+.klassenwand-blatt {
+  position: relative;
+  background: #fff;
+  outline: 1px solid var(--tag-tinte);
+  outline-offset: -0.5px;
+  & > svg:first-child {
+    display: block;
+    inline-size: 100%;
+    stroke-width: 1px;
+    --wandstrich: non-scaling-stroke;
+  }
+  &[data-vorn] {
+    z-index: 1;
+    translate: 0 -0.4rem;
+    rotate: -2deg;
+    scale: 1.1;
+    box-shadow: var(--shadow-s3);
+  }
+}
+.klassenwand-feld {
+  vector-effect: var(--wandstrich, none);
+}
+.klassenwand-nummer {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: clamp(2.25rem, 62%, 4rem);
+  translate: -50% -50%;
+  opacity: 0;
+  scale: 0.5;
+  pointer-events: none;
+  [data-vorn] > & {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.klassenwand-seite {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Halber Weg auseinander, Wechsel, halber Weg zusammen: 500 ms */
+  .klassenwand-blatt {
+    transition:
+      translate 250ms var(--ease-standard),
+      rotate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder);
+  }
+  .klassenwand-tafel[data-auf] > .klassenwand-blatt {
+    translate: calc(var(--zug-x) * var(--fuge)) calc(var(--zug-y) * var(--fuge));
+  }
+  @starting-style {
+    .klassenwand-blatt {
+      translate: calc(var(--zug-x) * var(--fuge)) calc(var(--zug-y) * var(--fuge));
+    }
+  }
+  .klassenwand-feld {
+    transition: fill var(--dauer-geste) var(--ease-standard);
+  }
+  .klassenwand-nummer {
+    transition:
+      scale var(--dauer-geste) var(--ease-feder),
+      opacity var(--dauer-wechsel) var(--ease-standard);
+  }
+}
+/* Gedruckt wird die ganze Wand, je Blatt eine Seite A4; die Blätter des Ausmalbuchs bleiben dann weg */
+@media print {
+  *:has(> main .klassenwand-seite) > header,
+  main:has(.klassenwand-seite) :not(:has(.klassenwand-seite), .klassenwand-seite, .klassenwand-seite *) {
+    display: none !important;
+  }
+  *:has(> main .klassenwand-seite),
+  main:has(.klassenwand-seite) {
+    page: malblatt;
+  }
+  main:has(.klassenwand-seite) :has(.klassenwand-seite) {
+    display: block !important;
+    max-width: none;
+    margin: 0;
+    padding: 0 !important;
+    border: 0;
+  }
+  .klassenwand-seite {
+    display: block !important;
+    inline-size: 210mm;
+    block-size: 296.5mm;
+    overflow: clip;
+    break-inside: avoid;
+    & ~ .klassenwand-seite {
+      break-before: page;
+    }
+    & > svg {
+      display: block;
+      inline-size: 210mm;
+      block-size: 297mm;
+    }
+  }
+  .klassenwand-feld {
+    transition: none;
   }
 }

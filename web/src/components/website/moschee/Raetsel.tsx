@@ -29,10 +29,9 @@ function gemischt(n: number): number[] {
   return r;
 }
 
-const feld = (id: string) => document.getElementById(`raum-${id}`) as HTMLInputElement | null;
 /** Kamera zurück auf den ganzen Raum */
 function ganzerRaum() {
-  const f = feld('raum');
+  const f = document.getElementById('station-raum') as HTMLInputElement | null;
   if (f) f.checked = true;
 }
 

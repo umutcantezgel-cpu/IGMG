@@ -1,7 +1,8 @@
 'use client';
 
 import { Check, Printer } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useId, useMemo, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import glyphen from '@/lib/elifbe/glyphen.json';
 import {
   BLATT,
@@ -18,6 +19,7 @@ import {
 import { stern } from '@/lib/ornament/stern';
 import { type Glasur, GLASUREN } from '@/lib/ornament/werkstatt';
 import { Gruppe } from './Gruppe';
+import { type KlassenTexte, Klassenwand } from './Klassenwand';
 import type { Wand } from './teile';
 
 export type AusmalTexte = {
@@ -41,6 +43,7 @@ export type AusmalTexte = {
   drucken: string;
   name: string;
   marke: string;
+  klasse: KlassenTexte;
 };
 
 type Glyphe = { rumpf: string; punkte: string[]; box: number[] };
@@ -81,6 +84,18 @@ export function Ausmalbuch({
   const zahl = motive.length + buchstaben.length;
   const alle = buchstaben.length === texte.namen.length;
 
+  /** Gedruckt wird gerade die Klassenwand. Der erste Griff danach räumt sie weg, dann drucken wieder die Blätter von oben. */
+  const [wanddruck, setWanddruck] = useState(false);
+  useEffect(() => {
+    if (!wanddruck) return;
+    const raeume = () => flushSync(() => setWanddruck(false));
+    const ereignisse = ['pointerdown', 'keydown'] as const;
+    for (const e of ereignisse) window.addEventListener(e, raeume, { capture: true, once: true });
+    return () => {
+      for (const e of ereignisse) window.removeEventListener(e, raeume, { capture: true });
+    };
+  }, [wanddruck]);
+
   const waehle = (m: Motiv) =>
     setMotive((l) => (l.includes(m) ? l.filter((x) => x !== m) : MOTIVE.filter((x) => x === m || l.includes(x))));
   const waehleBuchstabe = (slug: string) => {
@@ -91,110 +106,113 @@ export function Ausmalbuch({
   };
 
   return (
-    <div className="malbuch flex flex-col gap-8 md:gap-12">
-      <Gruppe titel={texte.stufe}>
-        <div className="grid grid-cols-3 gap-2">
-          {STUFEN.map((s) => (
-            <label
-              key={s}
-              className="flex min-h-14 cursor-pointer items-center gap-x-4 gap-y-2 rounded-md px-4 py-2 transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier/50 has-checked:bg-papier has-focus-visible:outline-3 max-sm:flex-col max-sm:px-1 max-sm:text-center"
-            >
-              <input type="radio" name={`${id}-stufe`} checked={stufe === s} onChange={() => setStufe(s)} className="sr-only" />
-              <svg
-                viewBox="-24 -24 48 48"
-                aria-hidden="true"
-                className="size-12 shrink-0 stroke-current"
-                fill="none"
-                strokeLinejoin="round"
+    <>
+      <div className="malbuch flex flex-col gap-8 md:gap-12">
+        <Gruppe titel={texte.stufe}>
+          <div className="grid grid-cols-3 gap-2">
+            {STUFEN.map((s) => (
+              <label
+                key={s}
+                className="flex min-h-14 cursor-pointer items-center gap-x-4 gap-y-2 rounded-md px-4 py-2 transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier/50 has-checked:bg-papier has-focus-visible:outline-3 max-sm:flex-col max-sm:px-1 max-sm:text-center"
               >
-                <path d={stern(8, 21, 15.5)} strokeWidth={STRICH[s] * 3.4} />
-                {s === 'grob' ? null : <path d={stern(8, 12, 9, -67.5)} strokeWidth={STRICH[s] * 3} />}
-                {s === 'fein' ? <path d={stern(8, 6, 4.4)} strokeWidth={STRICH[s] * 3} /> : null}
-              </svg>
-              <span className="flex flex-col leading-tight">
-                <span className="text-20 font-bold">{texte.stufen[s]}</span>
-                <span className="text-16">{texte.alter[s]}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </Gruppe>
-
-      <div
-        className="grid grid-cols-2 items-start gap-x-4 gap-y-6 md:grid-cols-3 md:gap-x-8 md:gap-y-10 lg:grid-cols-4"
-        role="group"
-        aria-label={texte.blaetter}
-      >
-        {blaetter.map(([m, b]) => (
-          <Blatt key={m} titel={texte.motive[m]} gewaehlt={motive.includes(m)} beiWahl={() => waehle(m)}>
-            <Bild blatt={b} stufe={stufe} glasuren={glasuren} texte={texte} />
-          </Blatt>
-        ))}
-        <Blatt
-          titel={texte.buchstabe.replace('{name}', name(vorn))}
-          gewaehlt={buchstaben.includes(vorn)}
-          beiWahl={() => waehleBuchstabe(vorn)}
-          nurSchirm
-        >
-          <Bild blatt={fuerBuchstaben} stufe={stufe} glasuren={glasuren} texte={texte}>
-            <Buchstabe slug={vorn} name={name(vorn)} stufe={stufe} />
-          </Bild>
-        </Blatt>
-        {/* Ausgewählte Buchstaben in der Reihenfolge des Elifbe: nur auf Papier */}
-        {buchstaben.map((b) => (
-          <div key={b} className="malblatt hidden" data-druck="">
-            <Bild blatt={fuerBuchstaben} stufe={stufe} glasuren={glasuren} texte={texte}>
-              <Buchstabe slug={b} name={name(b)} stufe={stufe} />
-            </Bild>
-          </div>
-        ))}
-        <div className="col-span-2 md:col-span-3 lg:col-span-2">
-          <Gruppe titel={texte.buchstaben}>
-            <p className="mb-4 max-w-text text-18 text-pretty">{texte.buchstabenText}</p>
-            <div dir="rtl" className="grid grid-cols-6 gap-1 font-text leading-normal sm:grid-cols-8">
-              {texte.namen.map(({ slug, name: n }) => (
-                <label
-                  key={slug}
-                  className="flex min-h-12 cursor-pointer flex-col items-center gap-1 rounded-md px-1 pt-2 pb-1.5 text-center text-16 leading-tight transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier/50 has-checked:bg-tinte has-checked:text-weiss has-focus-visible:outline-3"
+                <input type="radio" name={`${id}-stufe`} checked={stufe === s} onChange={() => setStufe(s)} className="sr-only" />
+                <svg
+                  viewBox="-24 -24 48 48"
+                  aria-hidden="true"
+                  className="size-12 shrink-0 stroke-current"
+                  fill="none"
+                  strokeLinejoin="round"
                 >
-                  <input type="checkbox" checked={buchstaben.includes(slug)} onChange={() => waehleBuchstabe(slug)} className="sr-only" />
-                  <svg viewBox="0 0 40 32" aria-hidden="true" className="h-8 fill-current">
-                    <Zeichen slug={slug} transform={lage(slug, 20, 16, 34, 28).transform} />
-                  </svg>
-                  <bdi>{n}</bdi>
-                </label>
-              ))}
+                  <path d={stern(8, 21, 15.5)} strokeWidth={STRICH[s] * 3.4} />
+                  {s === 'grob' ? null : <path d={stern(8, 12, 9, -67.5)} strokeWidth={STRICH[s] * 3} />}
+                  {s === 'fein' ? <path d={stern(8, 6, 4.4)} strokeWidth={STRICH[s] * 3} /> : null}
+                </svg>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-20 font-bold">{texte.stufen[s]}</span>
+                  <span className="text-16">{texte.alter[s]}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </Gruppe>
+
+        <div
+          className="grid grid-cols-2 items-start gap-x-4 gap-y-6 md:grid-cols-3 md:gap-x-8 md:gap-y-10 lg:grid-cols-4"
+          role="group"
+          aria-label={texte.blaetter}
+        >
+          {blaetter.map(([m, b]) => (
+            <Blatt key={m} titel={texte.motive[m]} gewaehlt={motive.includes(m)} beiWahl={() => waehle(m)} nurSchirm={wanddruck}>
+              <Bild blatt={b} stufe={stufe} glasuren={glasuren} texte={texte} />
+            </Blatt>
+          ))}
+          <Blatt
+            titel={texte.buchstabe.replace('{name}', name(vorn))}
+            gewaehlt={buchstaben.includes(vorn)}
+            beiWahl={() => waehleBuchstabe(vorn)}
+            nurSchirm
+          >
+            <Bild blatt={fuerBuchstaben} stufe={stufe} glasuren={glasuren} texte={texte}>
+              <Buchstabe slug={vorn} name={name(vorn)} stufe={stufe} />
+            </Bild>
+          </Blatt>
+          {/* Ausgewählte Buchstaben in der Reihenfolge des Elifbe: nur auf Papier */}
+          {buchstaben.map((b) => (
+            <div key={b} className="malblatt hidden" data-druck={wanddruck ? undefined : ''}>
+              <Bild blatt={fuerBuchstaben} stufe={stufe} glasuren={glasuren} texte={texte}>
+                <Buchstabe slug={b} name={name(b)} stufe={stufe} />
+              </Bild>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <button
-                type="button"
-                onClick={() => setBuchstaben(alle ? [] : texte.namen.map((n) => n.slug))}
-                className="inline-flex min-h-12 cursor-pointer items-center text-18 font-bold underline decoration-2 underline-offset-6"
-              >
-                {alle ? texte.keine : texte.alle.replace('{zahl}', String(texte.namen.length))}
-              </button>
-              {wegBuchstaben}
-            </div>
-          </Gruppe>
+          ))}
+          <div className="col-span-2 md:col-span-3 lg:col-span-2">
+            <Gruppe titel={texte.buchstaben}>
+              <p className="mb-4 max-w-text text-18 text-pretty">{texte.buchstabenText}</p>
+              <div dir="rtl" className="grid grid-cols-6 gap-1 font-text leading-normal sm:grid-cols-8">
+                {texte.namen.map(({ slug, name: n }) => (
+                  <label
+                    key={slug}
+                    className="flex min-h-12 cursor-pointer flex-col items-center gap-1 rounded-md px-1 pt-2 pb-1.5 text-center text-16 leading-tight transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier/50 has-checked:bg-tinte has-checked:text-weiss has-focus-visible:outline-3"
+                  >
+                    <input type="checkbox" checked={buchstaben.includes(slug)} onChange={() => waehleBuchstabe(slug)} className="sr-only" />
+                    <svg viewBox="0 0 40 32" aria-hidden="true" className="h-8 fill-current">
+                      <Zeichen slug={slug} transform={lage(slug, 20, 16, 34, 28).transform} />
+                    </svg>
+                    <bdi>{n}</bdi>
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => setBuchstaben(alle ? [] : texte.namen.map((n) => n.slug))}
+                  className="inline-flex min-h-12 cursor-pointer items-center text-18 font-bold underline decoration-2 underline-offset-6"
+                >
+                  {alle ? texte.keine : texte.alle.replace('{zahl}', String(texte.namen.length))}
+                </button>
+                {wegBuchstaben}
+              </div>
+            </Gruppe>
+          </div>
+        </div>
+
+        <div className="sticky bottom-24 z-2 mx-auto flex w-full max-w-120 items-center gap-3 rounded-lg bg-gruen-950 py-3 pr-3 pl-5 text-weiss shadow-s3 max-md:ml-14 max-md:w-auto max-md:max-w-none max-md:self-stretch md:bottom-4 md:gap-6 md:pl-7 print:hidden">
+          <Stapel zahl={zahl} />
+          <p role="status" className="flex-1 text-18 leading-tight font-bold whitespace-nowrap md:text-24">
+            {zahl === 0 ? texte.leer : zahl === 1 ? texte.gewaehltEins : texte.gewaehlt.replace('{zahl}', String(zahl))}
+          </p>
+          <button
+            type="button"
+            disabled={zahl === 0}
+            onClick={() => window.print()}
+            className="inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-2.5 rounded-pill bg-gold px-5 text-18 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier focus-visible:outline-weiss disabled:cursor-default disabled:opacity-50 md:px-8 md:text-20"
+          >
+            <Printer aria-hidden className="size-5" />
+            {texte.drucken}
+          </button>
         </div>
       </div>
-
-      <div className="sticky bottom-24 z-2 mx-auto flex w-full max-w-120 items-center gap-3 rounded-lg bg-gruen-950 py-3 pr-3 pl-5 text-weiss shadow-s3 max-md:ml-14 max-md:w-auto max-md:max-w-none max-md:self-stretch md:bottom-4 md:gap-6 md:pl-7 print:hidden">
-        <Stapel zahl={zahl} />
-        <p role="status" className="flex-1 text-18 leading-tight font-bold whitespace-nowrap md:text-24">
-          {zahl === 0 ? texte.leer : zahl === 1 ? texte.gewaehltEins : texte.gewaehlt.replace('{zahl}', String(zahl))}
-        </p>
-        <button
-          type="button"
-          disabled={zahl === 0}
-          onClick={() => window.print()}
-          className="inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-2.5 rounded-pill bg-gold px-5 text-18 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier focus-visible:outline-weiss disabled:cursor-default disabled:opacity-50 md:px-8 md:text-20"
-        >
-          <Printer aria-hidden className="size-5" />
-          {texte.drucken}
-        </button>
-      </div>
-    </div>
+      <Klassenwand wand={wand} stufe={stufe} texte={texte.klasse} druckt={wanddruck} beiDruck={() => setWanddruck(true)} />
+    </>
   );
 }
 
