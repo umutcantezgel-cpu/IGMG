@@ -58,12 +58,15 @@ html[data-nacht] .lichtraum,
   perspective-origin: 50% 0;
 }
 .lichtraum-fleck {
-  opacity: var(--fleck);
-  filter: blur(0.3rem) brightness(1.35);
   transform-origin: 50% 0;
   /* Am Boden steht das Fenster kopf: Der Sims liegt an der Wand, die Spitze zeigt in den Raum */
   --kopf-steht: scaleY(-1) translateY(-100%);
   transform: translateX(6%) rotateX(var(--neigung)) skewX(-12deg) var(--kopf-steht);
+}
+/* Unschärfe und Verlauf gehören zum Bild, nicht zur bewegten Ebene: so werden sie einmal gemalt, nicht bei jedem Bild */
+.lichtraum-schein {
+  opacity: var(--fleck);
+  filter: blur(0.3rem) brightness(1.35);
   mask-image: linear-gradient(to top, #000 45%, --alpha(#000 / 28%));
 }
 

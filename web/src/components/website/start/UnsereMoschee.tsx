@@ -63,7 +63,9 @@ export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
         <div data-bildflaeche className="relative mx-auto w-full max-w-88 md:order-1 lg:col-span-5 lg:max-w-110 wand:max-w-140">
           <Revzen id="revzen" className="relative block h-auto w-full" />
           <div aria-hidden className="lichtraum-boden pointer-events-none absolute inset-x-0 top-full">
-            <Revzen id="revzen-licht" fleck className="lichtraum-fleck block h-auto w-full" />
+            <div className="lichtraum-fleck">
+              <Revzen id="revzen-licht" fleck className="lichtraum-schein block h-auto w-full" />
+            </div>
           </div>
         </div>
         <div aria-hidden className="lichtraum-tiefe md:order-3 md:max-lg:col-span-2 lg:col-span-12" />
