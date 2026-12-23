@@ -1,0 +1,1003 @@
+/* Aufgaben der Lern-App: Tafel, Antwortplatten, Paare, Bildkarten (Welle 14, ADR 0055) */
+
+/*
+ * Eine Tafel für alle Aufgabentypen: Tannengrün, oben und unten das goldene Flechtband. Am Telefon läuft sie über die ganze
+ * Breite. `lerntafel-still` trägt Koranwörter: zwei Goldlinien, kein Muster.
+ */
+.lerntafel {
+  --band: 1.125rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background-color: var(--color-gruen-950);
+  color: var(--color-weiss);
+  padding: calc(var(--band) + 1.25rem) 1.25rem;
+  text-align: center;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    block-size: var(--band);
+    background-color: var(--color-gold);
+    mask: var(--web-haken) 50% 0 / auto 100% repeat-x;
+  }
+  &::before {
+    inset-block-start: 0.5rem;
+  }
+  &::after {
+    inset-block-end: 0.5rem;
+    scale: 1 -1;
+  }
+  & .text-buehne {
+    font-size: clamp(4.5rem, 3.7rem + 3.2vw, 6.5rem);
+  }
+  @media (width < 48rem) {
+    margin-inline: calc(50% - 50cqi);
+  }
+  @media (width >= 48rem) {
+    --band: 1.5rem;
+    gap: 1rem;
+    padding: calc(var(--band) + 1.75rem) 2.5rem;
+  }
+}
+/* Text auf der Tafel: von links, mit kleiner Überschrift */
+.tafel-text {
+  align-items: start;
+  text-align: start;
+}
+.tafel-titel {
+  display: block;
+  padding-block: calc(var(--band) + 1rem);
+  text-align: start;
+  @media (width >= 48rem) {
+    padding-block: calc(var(--band) + 1.5rem);
+  }
+}
+.tafel-laedt {
+  min-block-size: clamp(12rem, 40svh, 24rem);
+  color: var(--color-minze);
+}
+.tafelmarke {
+  color: var(--color-minze);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.tafelhilfe {
+  color: var(--color-minze);
+}
+.tafelfrage {
+  border-block-start: 2px solid var(--color-gold);
+  padding-block-start: 0.75rem;
+}
+.tafelsatz {
+  line-height: 1.7;
+}
+.lerntafel > span > .tafelknopf {
+  border-color: var(--color-weiss);
+  color: var(--color-weiss);
+  outline-color: var(--color-weiss);
+  &:hover {
+    background-color: var(--tag-weiss);
+    color: var(--tag-tinte);
+  }
+}
+.lerntafel .tafelknopf-fehler {
+  color: var(--color-weiss);
+  font-weight: 700;
+}
+
+/* Das leere Fach auf der Tafel: weiß liegt die eigene Wahl darin, in Gold setzt sich die Lösung hinein */
+.loesungsfach {
+  display: inline-block;
+  max-inline-size: 100%;
+  border-block-end: 0.1875rem dashed var(--color-gold);
+  text-align: center;
+  &::before {
+    content: '\a0';
+    display: inline-block;
+  }
+  &[data-wort]::before {
+    content: attr(data-wort);
+  }
+}
+.loesungsfach-satz {
+  min-inline-size: 5.5rem;
+  margin-inline: 0.25rem;
+  padding-inline: 0.5rem;
+  line-height: 1.3;
+}
+.loesungsfach-wort {
+  min-inline-size: 0.62em;
+  margin-inline: 0.05em;
+  border-block-end-width: 0.07em;
+  line-height: 1;
+}
+.loesungsfach-zeile {
+  min-inline-size: 9rem;
+  padding-inline: 0.75rem;
+  font-size: var(--text-30);
+  font-weight: 700;
+  line-height: 1.35;
+  &.font-arabic {
+    font-size: 2.5rem;
+    line-height: 2;
+  }
+  @media (width >= 48rem) {
+    min-inline-size: 12rem;
+    font-size: var(--text-36);
+    &.font-arabic {
+      font-size: 3rem;
+    }
+  }
+}
+.loesungsfach-gelegt,
+.loesungsfach-geloest {
+  border-block-end-style: solid;
+}
+/* der Buchstabe sitzt: Das Fach geht zu, das Wort ist ganz */
+.loesungsfach-wort.loesungsfach-geloest {
+  min-inline-size: 0;
+  margin-inline: 0;
+  border-color: transparent;
+}
+.loesungsfach-geloest {
+  color: var(--color-gold);
+}
+
+/*
+ * Tafel und Antworten: am Telefon untereinander, am Rechner nebeneinander und gleich hoch; „Prüfen“ steht direkt unter den
+ * Antworten. Die Höhe hängt nur am Bildschirm, damit nach dem Prüfen nichts springt.
+ */
+.tafelpaar {
+  --reihe: 12.5rem;
+  --vorgabe: clamp(9rem, calc(100svh - 25.5rem - var(--reihe)), 22rem);
+  display: grid;
+  gap: 0.5rem;
+  &:has(.antwortreihe > :nth-child(4)) {
+    --reihe: 16.5rem;
+  }
+  &.kurzwahl {
+    --reihe: 14rem;
+  }
+  &.kurzwahl-drei {
+    --reihe: 6.5rem;
+  }
+  & > .lerntafel {
+    min-block-size: var(--vorgabe);
+  }
+  @media (width >= 48rem) {
+    --vorgabe: clamp(13rem, 30svh, 24rem);
+    gap: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    --vorgabe: clamp(18rem, 48svh, 32rem);
+    &:has(> .lerntafel) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(var(--vorgabe), auto);
+      column-gap: 2rem;
+    }
+    & > .erklaerung {
+      grid-column: 1 / -1;
+    }
+    & > :is(.antwortreihe, fieldset) {
+      block-size: 100%;
+    }
+    & > .hand {
+      align-self: center;
+    }
+    & fieldset > .antwortreihe {
+      flex: 1;
+    }
+  }
+}
+form[data-aufgabe] fieldset {
+  min-inline-size: 0;
+}
+@media (width >= 64rem) {
+  form[data-aufgabe]:has(.tafelpaar > .lerntafel) > .uebung-knopf {
+    inline-size: calc(50% - 1rem);
+    margin-block-start: 0;
+  }
+}
+
+/* Antworten: Platten aus demselben Holz wie die Tafel, mit eingelassener Nut; die Ziffer sitzt in einem eigenen Feld */
+.antwortreihe {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 0.5rem;
+  @media (width >= 48rem) {
+    gap: 0.75rem;
+  }
+  .tafelpaar > &:not(:has(> :nth-child(3):last-child)) {
+    @media (40rem <= width < 64rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+.holzplatte {
+  --grund: var(--color-zypresse);
+  --nut: color-mix(in oklab, var(--color-gold) 55%, var(--color-zypresse));
+  --sterngrund: var(--color-gold);
+  --sternschrift: var(--tag-tinte);
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 4rem;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 0.125rem var(--grund),
+    inset 0 0 0 0.1875rem var(--nut);
+  line-height: 1.3;
+  @media (width >= 48rem) {
+    grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  }
+}
+.plattenfeld {
+  display: grid;
+  place-items: center;
+  margin-block: 0.1875rem;
+  border-inline-end: 1px solid var(--nut, currentcolor);
+}
+.plattenstern {
+  display: grid;
+  place-items: center;
+  inline-size: 2.375rem;
+  aspect-ratio: 1;
+  background: var(--sterngrund);
+  color: var(--sternschrift);
+  & > svg {
+    inline-size: 68%;
+  }
+  @media (width >= 48rem) {
+    inline-size: 2.875rem;
+  }
+}
+.plattentext {
+  align-self: center;
+  min-inline-size: 0;
+  padding: 0.5rem 1rem;
+  overflow-wrap: break-word;
+  .tafelpaar & {
+    font-weight: 700;
+  }
+}
+.plattenmarke {
+  align-self: center;
+  padding-inline-end: 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.platte-offen:hover,
+.platte-offen:hover .holzplatte {
+  background-color: var(--color-salbei);
+  --grund: var(--color-salbei);
+}
+.platte-gewaehlt {
+  --grund: var(--color-gold);
+  --nut: color-mix(in oklab, var(--tag-tinte) 55%, var(--color-gold));
+  --sterngrund: var(--color-gruen-950);
+  --sternschrift: var(--color-gold);
+}
+.platte-richtig {
+  --grund: var(--color-gruen-700);
+  --nut: var(--color-gold);
+  box-shadow:
+    inset 0 0 0 0.125rem var(--grund),
+    inset 0 0 0 0.3125rem var(--nut);
+}
+.platte-daneben {
+  --grund: transparent;
+  --nut: currentcolor;
+  --sterngrund: var(--text-color-fehler, var(--color-fehler));
+  --sternschrift: var(--background-color-fehler-toenung, var(--color-fehler-toenung));
+  box-shadow: none;
+  border-style: dashed;
+}
+.platte-still {
+  --nut: var(--color-linie);
+  --sterngrund: var(--color-linie);
+  --sternschrift: var(--color-tinte-2);
+  box-shadow: none;
+}
+
+/* Arabisch in Amiri baut kleiner als die Lateinschrift daneben */
+.plattentext [lang='ar'],
+.paarkachel [lang='ar'] {
+  font-size: 1.35em;
+  line-height: 1.6;
+}
+
+/* Kurze Antworten und die zwei Flügel „stimmt“ / „stimmt nicht“: Der Stern liegt als Kopfstück über dem Wort */
+:is(.kurzwahl, form[data-aufgabe='wahr_falsch']) {
+  & .antwortreihe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    & > label:nth-of-type(odd):last-of-type {
+      grid-column: 1 / -1;
+    }
+  }
+  & .plattentext {
+    font-size: var(--text-30);
+    & [lang='ar'] {
+      font-size: 2.75rem;
+      line-height: 1.9;
+    }
+  }
+}
+form[data-aufgabe='schrift_ar'] .plattentext [lang='ar'] {
+  font-size: 3.5rem;
+  line-height: 1.35;
+}
+.tafelpaar.kurzwahl-drei .antwortreihe {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  & > label:nth-of-type(odd):last-of-type {
+    grid-column: auto;
+  }
+}
+@media (width < 64rem) {
+  .kurzwahl .holzplatte {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(3.25rem, 1fr);
+    justify-items: stretch;
+    text-align: center;
+  }
+  .kurzwahl .plattenfeld {
+    margin: 0 0.1875rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--nut);
+    padding-block: 0.4375rem 0.25rem;
+  }
+  .kurzwahl .plattenstern {
+    inline-size: 2rem;
+  }
+  .kurzwahl .plattentext {
+    padding: 0.25rem;
+  }
+  .kurzwahl .plattenmarke {
+    padding: 0 0.25rem 0.5rem;
+    line-height: 1.2;
+  }
+}
+@media (width >= 64rem) {
+  form .kurzwahl .antwortreihe,
+  .tafelpaar.kurzwahl-drei .antwortreihe {
+    grid-template-columns: minmax(0, 1fr);
+    & > label:nth-of-type(odd):last-of-type {
+      grid-column: auto;
+    }
+  }
+  .kurzwahl .plattentext {
+    font-size: var(--text-36);
+  }
+}
+form[data-aufgabe='wahr_falsch'] {
+  & .holzplatte {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(4.5rem, 1fr);
+    text-align: center;
+  }
+  & .plattenfeld {
+    margin: 0 0.1875rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--nut);
+    padding-block: 0.75rem 0.5rem;
+  }
+}
+
+/* Schrift: der Buchstabe steht groß auf der goldenen Schreiblinie */
+.buchstabenzeile {
+  display: flex;
+  align-items: baseline;
+  align-self: stretch;
+  gap: 1rem;
+  font-size: clamp(7rem, 5.6rem + 5vw, 11rem);
+  line-height: 1.5;
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-block-end: 2px solid var(--color-gold);
+  }
+}
+
+/* Bildkarte als Druckstock: dieselben Pfade zweimal, erst die Goldfläche, versetzt darüber die kräftige Kontur */
+.druckstock {
+  & svg {
+    inline-size: clamp(6.5rem, calc(var(--vorgabe) * 0.5), 13rem);
+    aspect-ratio: 1;
+    overflow: visible;
+    stroke-width: 1.6;
+  }
+}
+.druckstock-farbe {
+  fill: var(--color-gold);
+  stroke: var(--color-gold);
+  stroke-width: 1;
+  transform: translate(1.1px, 1.1px);
+}
+
+/* Hören: Saiten laufen über die ganze Tafel, in der Mitte die goldene Rosette zum Anhören */
+.saitenboden {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin-inline: -1.25rem;
+  padding-block: 0.5rem;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1rem 0;
+    z-index: -1;
+    background: repeating-linear-gradient(to bottom, var(--color-gold) 0 2px, transparent 2px 1.125rem);
+    opacity: 0.55;
+  }
+  @media (width >= 48rem) {
+    margin-inline: -2.5rem;
+  }
+}
+.klangrose {
+  flex-direction: column;
+  gap: 0.125rem;
+  inline-size: 8rem;
+  block-size: 8rem;
+  box-shadow:
+    0 0 0 0.5rem var(--color-gruen-950),
+    0 0 0 0.6875rem var(--color-gold),
+    0 0 0 1.125rem var(--color-gruen-950);
+  @media (width >= 64rem) {
+    inline-size: 11rem;
+    block-size: 11rem;
+    font-size: var(--text-20);
+  }
+}
+.klangstand {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  background: var(--color-gruen-950);
+  padding: 0.125rem 0.75rem;
+}
+
+/* niedriges Telefon: Die Tafel rückt zusammen, damit die Antworten zu sehen sind */
+@media (width < 48rem) and (height < 44rem) {
+  .tafelpaar > .lerntafel {
+    gap: 0.25rem;
+    padding-block: calc(var(--band) + 0.75rem);
+  }
+  .buchstabenzeile {
+    font-size: 4.5rem;
+  }
+  .klangrose {
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+  }
+  .druckstock svg {
+    inline-size: 5rem;
+  }
+}
+
+/* Wörter legen: ein Kasten aus demselben Holz; ein entnommenes Wort lässt sein Fach leer zurück */
+.wortpaar {
+  --reihe: 14rem;
+  gap: 1.25rem;
+}
+.wortseite {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  & > .antwortzeile {
+    flex: 1;
+  }
+}
+.plattenkasten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-gruen-950);
+  padding: 0.5rem;
+  @media (width >= 48rem) {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+}
+.wortplatte {
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 0.125rem var(--color-zypresse),
+    inset 0 0 0 0.1875rem color-mix(in oklab, var(--color-gold) 55%, var(--color-zypresse));
+  text-align: center;
+  &.font-arabic {
+    font-size: 1.75rem;
+    line-height: 1.6;
+  }
+}
+.wortplatte-offen {
+  &:hover {
+    background-color: var(--color-salbei);
+  }
+  &:focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+.wortplatte-leer {
+  box-shadow: inset 0 0 0 1px var(--color-salbei);
+}
+/* Satzbau bleibt ein gewebtes Band: Die Wörter stoßen ohne Nut aneinander */
+form[data-aufgabe='satzbau'] {
+  & .gelegt {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & li:nth-child(4n + 1) .gelegt {
+    background-color: var(--color-gruen-950);
+  }
+}
+/* der Satz sitzt: Alle Wörter liegen in Gold */
+form[data-aufgabe] .wortzeile-geloest li .gelegt {
+  background-color: var(--color-gold);
+  box-shadow: none;
+  color: var(--tag-tinte);
+}
+
+/* Schreiben von Hand: ein kräftiges Feld, unten die Schreiblinie */
+.schreibfeld {
+  border-block-end-width: 0.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+/* Gespräch auf der Tafel; am Ende die leere Sprechblase, in die sich die Antwort legt */
+.gespraechstafel {
+  align-items: stretch;
+  text-align: start;
+  & > .gespraech {
+    background: none;
+    padding: 0;
+  }
+  & .blase {
+    color: var(--color-tinte);
+  }
+}
+.antwortblase {
+  min-block-size: 3.5rem;
+  border: 2px dashed var(--color-gold);
+  background: none;
+  .gespraechstafel > &.antwortblase-gelegt {
+    border-style: solid;
+    color: var(--color-weiss);
+  }
+  .gespraechstafel > &.antwortblase-geloest {
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+  }
+}
+.antwortwort::before {
+  content: attr(data-wort);
+}
+
+/* Nachspuren: auf der Tafel entsteht der Buchstabe, daneben das Feld zum Nachziehen; am Ende steht er dort in Gold */
+.spurpaar {
+  display: grid;
+  gap: 1rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem 2rem;
+    & > .spurtafel {
+      grid-row: 1 / span 2;
+    }
+  }
+}
+.spurtafel {
+  @media (width < 64rem) {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.25rem 1rem;
+    text-align: start;
+    & > .spurbild {
+      grid-row: 1 / span 2;
+    }
+    & > :nth-child(2) {
+      align-self: end;
+      min-block-size: 2lh;
+    }
+    & > :nth-child(3) {
+      align-self: start;
+    }
+  }
+}
+.spurbild {
+  inline-size: 100%;
+  max-block-size: 7rem;
+  @media (width >= 64rem) {
+    flex: 1;
+    inline-size: 80%;
+    max-block-size: 30svh;
+  }
+}
+.spurfeld {
+  inline-size: min(100%, 52svh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 2px solid var(--color-gruen-950);
+  border-radius: var(--radius-sm);
+  background: var(--background-color-weiss);
+  transition: background-color var(--dauer-auftritt) var(--ease-standard);
+  @media (width >= 64rem) {
+    aspect-ratio: auto;
+    inline-size: 100%;
+    block-size: clamp(18rem, 50svh, 32rem);
+  }
+}
+.spurfeld-fertig {
+  background: var(--color-gruen-950);
+  & .fill-gruen-950 {
+    fill: var(--color-gold);
+  }
+  & .stroke-linie {
+    stroke: var(--color-salbei);
+  }
+}
+
+/* Lesen: Der Titel steht auf der Tafel, darunter liegt der Text auf Papier */
+.leseblatt {
+  border-block-start: 0;
+  & > .lerntafel {
+    margin-block-start: -1rem;
+    @media (width >= 48rem) {
+      margin: -2rem -2rem 0.5rem;
+    }
+  }
+}
+/* Geschichte: Was gerade dran ist – die neue Zeile oder die Frage –, steht auf der Tafel; Gelesenes bleibt auf dem Blatt */
+.zeile-jetzt {
+  align-items: start;
+  justify-content: start;
+  gap: 0.5rem;
+  &:has(> .person) summary {
+    inset-block-start: calc(var(--band) + 0.875rem);
+    inset-inline-end: 1.25rem;
+  }
+}
+.handschrift .lerntafel {
+  @media (width >= 48rem) {
+    margin-inline: -3rem;
+    padding-inline: 3rem;
+  }
+}
+@media (width >= 48rem) {
+  .zeile-jetzt:has(> .person) {
+    padding-inline-end: 13rem;
+    & summary {
+      inset-inline-end: 3rem;
+    }
+  }
+}
+/* Formen: Das Grundwort steht auf der Tafel, die Tabelle hängt direkt daran; am Telefon läuft beides über die ganze Breite */
+.formenblatt {
+  @media (width < 48rem) {
+    margin-inline: calc(50% - 50cqi);
+  }
+  & .lerntafel {
+    margin-inline: 0;
+  }
+}
+.lesepult .antwortreihe,
+.handschrift .antwortreihe {
+  gap: 0.375rem;
+}
+.lesepult .holzplatte,
+.handschrift .holzplatte,
+.schublade-fach .holzplatte {
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  min-block-size: 3rem;
+  font-size: var(--text-18);
+  & .plattenstern {
+    inline-size: 1.75rem;
+  }
+  & .plattentext {
+    padding: 0.375rem 0.75rem;
+    font-weight: 700;
+  }
+}
+/* richtig, falsch, steht nicht im Text: immer dieselben drei Felder in einer Reihe, die Marke unter dem Wort */
+.lesepult .antwortreihe-fest {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  & .holzplatte {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(2.75rem, 1fr);
+    font-size: 1rem;
+    text-align: center;
+  }
+  & .plattenfeld {
+    margin: 0 0.1875rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--nut);
+    padding-block: 0.4375rem 0.25rem;
+  }
+  & .plattentext {
+    padding: 0.25rem;
+    line-height: 1.2;
+  }
+  & .plattenmarke {
+    padding: 0 0.25rem 0.5rem;
+    line-height: 1.2;
+  }
+}
+/* Zuordnen: Die Kategorien stehen als schmale Platten nebeneinander, so viele in eine Reihe passen */
+@media (width >= 48rem) {
+  form .schubladen {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+}
+li.schublade-fach {
+  & .antwortreihe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-start: auto;
+    & > label {
+      flex: 1 1 8.5rem;
+    }
+  }
+  & .holzplatte {
+    grid-template-columns: 2.375rem minmax(0, 1fr) auto;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  & .plattentext {
+    padding: 0.25rem 0.5rem;
+    hyphens: auto;
+  }
+  & .plattenmarke {
+    display: none;
+  }
+}
+
+/* Wort aus dem Koran: dieselbe Tafel, still – zwei Goldlinien, kein Muster */
+.lerntafel-still {
+  border-block: 0.1875rem solid var(--color-gold);
+  &::before,
+  &::after {
+    content: none;
+  }
+  & .font-quran {
+    font-size: clamp(3.25rem, 2.6rem + 2.6vw, 5.25rem);
+    line-height: 2;
+  }
+}
+
+/* „Prüfen“ am Telefon: Die Fläche hinter dem haftenden Knopf reicht bis an den Rand, nichts schaut an den Ecken hervor */
+@media (width < 48rem) {
+  form[data-aufgabe] .uebung-knopf:not(.handschrift *) {
+    box-shadow:
+      0 0 0 0.75rem var(--color-papier),
+      -1.75rem 0 0 0.75rem var(--color-papier),
+      1.75rem 0 0 0.75rem var(--color-papier);
+  }
+}
+
+/* Fall und Gespräch: ganze Sätze als Antwort */
+form:is([data-aufgabe='fallfrage'], [data-aufgabe='dialog']) .holzplatte {
+  font-size: var(--text-18);
+  @media (width >= 48rem) {
+    font-size: var(--text-20);
+  }
+}
+form[data-aufgabe='reihenfolge'] .tafelpaar {
+  & > .lerntafel {
+    display: flex;
+    align-items: start;
+  }
+  @media (width < 64rem) {
+    & > .lerntafel {
+      min-block-size: 0;
+    }
+  }
+  /* am Rechner sind die Schritte zusammen so hoch wie die Tafel */
+  @media (width >= 64rem) {
+    & > .perlen {
+      display: grid;
+      grid-auto-rows: 1fr;
+      align-self: stretch;
+    }
+  }
+}
+form[data-aufgabe='dialog'] .hand {
+  @media (width >= 64rem) {
+    align-self: stretch;
+    & > fieldset {
+      flex: 1;
+    }
+  }
+}
+
+/* Paare: gleiche Reihen in beiden Spalten; was zusammengehört, rückt über die Fuge zu einer Fliese zusammen */
+.paartafel {
+  --spalt: 0.75rem;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--spalt);
+  @media (width >= 48rem) {
+    --spalt: 2rem;
+  }
+}
+.paarreihe {
+  --fuge: 0.5rem;
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(4rem, 6.5rem);
+  align-content: start;
+  gap: var(--fuge);
+  reading-flow: grid-order;
+  @media (width >= 48rem) {
+    --fuge: 0.75rem;
+  }
+}
+.paarkachel {
+  --grund: var(--color-zypresse);
+  --nut: color-mix(in oklab, var(--color-gold) 55%, var(--color-zypresse));
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 0.125rem var(--grund),
+    inset 0 0 0 0.1875rem var(--nut);
+  padding: 0.5rem 0.875rem;
+  line-height: 1.25;
+  text-align: start;
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+.paarfliese {
+  inline-size: calc(100% + var(--spalt) / 2);
+  border-color: var(--color-minze);
+  background-color: var(--color-minze);
+  box-shadow: none;
+  color: var(--tag-tinte);
+}
+.paarfliese-links {
+  justify-content: center;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  padding-inline-end: 1.75rem;
+}
+.paarfliese-rechts {
+  justify-content: center;
+  margin-inline-start: calc(var(--spalt) / -2);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  padding-inline-start: 1.75rem;
+}
+.paarnaht {
+  position: absolute;
+  inset-block-start: calc(50% - 1.375rem);
+  inset-inline-end: calc(-1.375rem - 2px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  background: var(--color-gruen-950);
+  color: var(--color-gold);
+  & > svg {
+    inline-size: 62%;
+  }
+}
+
+/* Der Knoten wandert nach einer richtigen Antwort von der Tafel an seine Stelle im Band (`Fortschrittsleiste`) */
+/* am Rechner steht die Tafel links: von dort bricht der Knoten auf */
+@media (width >= 64rem) {
+  .spieler:has(.tafelpaar > .lerntafel) {
+    --mitte: 0.25;
+  }
+}
+.wanderknoten {
+  position: absolute;
+  inset-block-start: calc(50% - 1.25rem);
+  inset-inline-start: calc(50% - 1.25rem);
+  z-index: 20;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  background: radial-gradient(circle, var(--color-gruen-950) 0 22%, var(--color-gold) 23%);
+  opacity: 0;
+  pointer-events: none;
+  &:dir(rtl) {
+    --seite: -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loesungsfach-geloest::before,
+  .antwortblase-geloest .antwortwort::before {
+    display: inline-block;
+    animation: loesung-setzt var(--dauer-auftritt) var(--ease-eintritt) both;
+  }
+  .saitenboden:has(.klangrose:disabled)::before {
+    animation: saite-klingt 110ms var(--ease-standard) 14 alternate;
+  }
+  .wanderknoten {
+    animation: knoten-wandert 900ms var(--ease-eintritt) both;
+  }
+  .paar-rueckt {
+    animation: paar-rueckt var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+  .paar-rueckt-gerade {
+    animation: paar-rueckt-gerade var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+  .paarnaht {
+    animation: naht-setzt var(--dauer-auftritt) var(--ease-eintritt) both;
+  }
+}
+@keyframes loesung-setzt {
+  from {
+    translate: 0 -0.7em;
+    scale: 1.35;
+    opacity: 0;
+  }
+}
+@keyframes saite-klingt {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 2px;
+  }
+}
+@keyframes knoten-wandert {
+  from {
+    translate: calc((var(--mitte, 0.5) - var(--ort)) * var(--seite, 1) * 100cqi) 40svh;
+    scale: 1.8;
+    opacity: 1;
+  }
+  65% {
+    translate: none;
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes paar-rueckt {
+  from {
+    translate: 0 calc(var(--weg) * (100% + var(--fuge)));
+  }
+}
+@keyframes paar-rueckt-gerade {
+  from {
+    translate: 0 calc(var(--weg) * (100% + var(--fuge)));
+  }
+}
+@keyframes naht-setzt {
+  from {
+    scale: 0;
+  }
+}
+
+/*
+ * Während einer Lektion ist es auch am Rechner still (Telefon: `lernapp.css`): Statt des Menüs der Website bleiben der Rückweg,
+ * das gewebte Band und die Aufgabe. Ist die Lektion geschafft, kommt der Rahmen zurück.
+ */
+@media (width >= 48rem) {
+  :is(html[data-lektion], html:has(#einstufung-test .spieler)) body:not(:has(.fertig)) {
+    & > [data-website-rahmen]:not(main ~ *) {
+      display: none;
+    }
+    & .spieler {
+      min-block-size: calc(100svh - 6rem);
+      padding-block-end: 1rem;
+    }
+  }
+}

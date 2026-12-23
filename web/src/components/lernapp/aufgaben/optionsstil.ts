@@ -1,20 +1,30 @@
-/** Aussehen einer Antwort in den Radiogruppen (`Auswahl`, `Optionsgruppe`, `Wahlgruppe`): Platte und Ziffer im Stern */
+/**
+ * Aussehen einer Antwort in den Radiogruppen (`Auswahl`, `Optionsgruppe`, `Wahlgruppe`): eine Platte aus demselben Holz wie
+ * die Tafel (`aufgabe.css`), links bzw. oben in einem eigenen Feld der Stern mit der Ziffer (`Plattenstern`).
+ */
 export const OPTION =
-  'option flex min-h-14 items-center gap-4 border-2 px-4 py-2 text-20 md:text-24 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 md:min-h-16 md:px-5';
-export const OPTION_ZIFFER =
-  'option-ziffer inline-flex size-9 shrink-0 items-center justify-center font-display text-18 font-bold sternform md:size-11';
+  'holzplatte border-2 text-20 md:text-24 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950';
 
-/** [Platte, Ziffer] nach dem Stand: richtig, daneben, gewählt, offen – nach dem Prüfen tritt der Rest zurück */
-export function optionsfarben(gewaehlt: boolean, richtig: boolean | null): readonly [string, string] {
-  if (richtig) return ['border-gruen-700 bg-gruen-700 text-weiss', 'bg-weiss text-tinte'];
-  if (richtig === false)
-    return gewaehlt
-      ? ['border-fehler bg-fehler-toenung text-fehler', 'bg-fehler text-weiss']
-      : ['border-linie text-tinte-2', 'bg-gruen-100 text-tinte'];
-  return gewaehlt
-    ? ['border-gruen-950 bg-gruen-950 text-weiss', 'bg-gold text-tinte']
-    : ['border-rand bg-weiss hover:border-tinte', 'bg-gruen-100 text-tinte'];
+/** Stand einer Platte: offen, gewählt, nach dem Prüfen richtig, daneben (gewählt, aber falsch) oder zurückgetreten */
+export type Plattenstand = 'offen' | 'gewaehlt' | 'richtig' | 'daneben' | 'still';
+
+export function plattenstand(gewaehlt: boolean, richtig: boolean | null): Plattenstand {
+  if (richtig) return 'richtig';
+  if (richtig === false) return gewaehlt ? 'daneben' : 'still';
+  return gewaehlt ? 'gewaehlt' : 'offen';
 }
 
-/** Bühne einer Aufgabe: ab `lg` links die Vorgabe, rechts die Antworten und darunter der Knopf (lernapp.css) */
-export const NEBENEINANDER = 'nebeneinander';
+export const PLATTE: Readonly<Record<Plattenstand, string>> = {
+  offen: 'platte-offen border-zypresse bg-zypresse text-weiss',
+  gewaehlt: 'platte-gewaehlt border-gold bg-gold text-tinte',
+  richtig: 'platte-richtig border-gruen-700 bg-gruen-700 text-weiss',
+  daneben: 'platte-daneben border-fehler bg-fehler-toenung text-fehler',
+  still: 'platte-still border-linie text-tinte-2',
+};
+
+/** Bühne einer Aufgabe: ab `lg` links die Tafel, rechts gleich hoch die Antworten, darunter der Knopf (`aufgabe.css`) */
+export const TAFELPAAR = 'tafelpaar';
+
+/** Schriftgröße der Vorgabe auf der Tafel: ein Zeichen oder kurzes Wort steht groß wie an der Wand, ein Satz bleibt lesbar */
+export const tafelschrift = (text: string) =>
+  text.length <= 8 ? 'text-buehne leading-none' : text.length < 16 ? 'text-display-1' : 'text-30 md:text-36';

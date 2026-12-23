@@ -134,10 +134,12 @@ export default function Formen({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="overflow-x-auto">
+      <div className="formenblatt overflow-x-auto">
         <table className="w-full border-collapse text-start">
-          <caption className="pb-2 text-start text-18 font-bold md:text-20">
-            {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.tabelle}
+          <caption>
+            <span className="lerntafel text-display-1 leading-ueberschrift font-bold">
+              {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.tabelle}
+            </span>
           </caption>
           <thead>
             <tr>
@@ -149,7 +151,7 @@ export default function Formen({
                   scope="col"
                   lang={kopfSprache}
                   dir={richtung(kopfSprache)}
-                  className="border border-kobalt bg-zypresse px-3 py-2 text-start text-weiss md:text-18"
+                  className="border-s border-gold/40 bg-zypresse px-3 py-2 text-start text-weiss md:text-18"
                 >
                   {s}
                 </th>

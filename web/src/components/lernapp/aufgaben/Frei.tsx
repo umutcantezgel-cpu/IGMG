@@ -3,6 +3,8 @@
 import { useId, useState } from 'react';
 import { InhaltText } from '../InhaltText';
 import type { AufgabenProps } from '../typen';
+import { Loesungsfach } from './Loesungsfach';
+import { TAFELPAAR, tafelschrift } from './optionsstil';
 import { Texteingabe } from './Texteingabe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -30,10 +32,20 @@ export default function Frei({
     setzeAntwort(w.trim() ? { typ: 'frei', text: w } : null);
   };
   return (
-    <div className="nebeneinander">
-      <p className="webplatte flex items-center justify-center px-5 py-14 text-center text-30 font-bold text-balance md:text-36">
-        <InhaltText inhalt={aufgabe.vorgabe} gross />
-      </p>
+    <div className={TAFELPAAR}>
+      <div className="lerntafel antworttafel">
+        <p className={`font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
+          <InhaltText inhalt={aufgabe.vorgabe} gross />
+        </p>
+        {aufgabe.vorgabe.text.length <= 24 ? (
+          <Loesungsfach
+            im="zeile"
+            wort={auswertung?.loesung ?? null}
+            stand={auswertung?.loesung ? 'geloest' : 'leer'}
+            sprache={aufgabe.sprache}
+          />
+        ) : null}
+      </div>
       <Texteingabe
         id={`${id}-antwort`}
         beschriftung={texte.frei.eingabe}

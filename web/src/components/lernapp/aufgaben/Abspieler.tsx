@@ -61,13 +61,13 @@ export function Abspieler({
 
   if (lage === 'ohne_audio' || lage === 'unmoeglich')
     return (
-      <div className="flex flex-col items-start gap-3 border-y-2 border-tinte bg-sand px-5 py-8 md:px-8">
-        {lage === 'ohne_audio' ? <p className="text-20 font-bold">{texte.audioFolgt}</p> : null}
+      <div className="lerntafel tafel-text">
+        {lage === 'ohne_audio' ? <p className="text-24 font-bold md:text-30">{texte.audioFolgt}</p> : null}
         <p className="text-18">{lage === 'ohne_audio' ? texte.audioFolgtText : texte.nichtMoeglich}</p>
         <button
           type="button"
           onClick={() => ueberspringe(lage === 'unmoeglich' ? { hoeren: true, meldung: texte.uebersprungen } : {})}
-          className="min-h-14 druck rounded-pill bg-gruen-700 px-10 text-18 font-bold text-weiss hover:bg-gruen-800"
+          className="min-h-14 druck rounded-pill bg-gold px-10 text-18 font-bold text-tinte outline-weiss hover:bg-weiss"
         >
           {texte.ueberspringen}
         </button>
@@ -76,52 +76,56 @@ export function Abspieler({
 
   const spielt = lage === 'spielt';
   return (
-    <div className="saitenspiel">
-      <div className="contents">
+    <div className="lerntafel hoertafel">
+      {/* Saiten über dem Resonanzboden, in der Mitte die goldene Rosette; Texte und Knöpfe liegen darunter, nie auf den Saiten */}
+      <div className="saitenboden">
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(false)}
-          className={`${KNOPF} rosette bg-gold text-tinte hover:bg-weiss`}
+          className={`${KNOPF} klangrose bg-gold text-tinte hover:bg-weiss`}
         >
           <Volume2 aria-hidden className="size-9 md:size-12 rtl:-scale-x-100" strokeWidth={2} />
           {texte.anhoeren}
         </button>
+        {spielt ? <span className="klangstand">{texte.spielt}</span> : null}
+      </div>
+      {ausgewertet ? (
+        <p className="abschrift text-24 font-bold md:text-30">
+          {texte.abschrift} <InhaltText inhalt={hoeren} />
+        </p>
+      ) : null}
+      {lage === 'kein_netz' ? <p className="text-16 font-bold">{texte.keinNetz}</p> : null}
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(true)}
-          className={`${KNOPF} min-h-12 border-2 border-weiss bg-zypresse px-3 hover:bg-weiss hover:text-tinte`}
+          className={`${KNOPF} min-h-12 border-2 border-weiss px-5 hover:bg-weiss hover:text-tinte`}
         >
           {texte.langsam}
         </button>
-        {spielt ? <span className="spielt">{texte.spielt}</span> : null}
-      </div>
-      {lage === 'kein_netz' ? <p className="text-16 font-bold">{texte.keinNetz}</p> : null}
-      {ausgewertet ? (
-        <p className="abschrift">
-          {texte.abschrift} <InhaltText inhalt={hoeren} />
-        </p>
-      ) : !gesperrt ? (
-        <div className="flex flex-wrap gap-x-5">
-          <button
-            type="button"
-            onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
-            className="min-h-12 bg-zypresse text-start font-bold underline underline-offset-4 outline-weiss"
-          >
-            {texte.nichtHoeren}
-          </button>
-          {lage === 'kein_netz' ? (
+        {!ausgewertet && !gesperrt ? (
+          <>
             <button
               type="button"
-              onClick={() => ueberspringe()}
-              className="min-h-12 bg-zypresse text-start font-bold underline underline-offset-4 outline-weiss"
+              onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
+              className="min-h-12 text-start font-bold underline underline-offset-4 outline-weiss"
             >
-              {texte.ueberspringen}
+              {texte.nichtHoeren}
             </button>
-          ) : null}
-        </div>
-      ) : null}
+            {lage === 'kein_netz' ? (
+              <button
+                type="button"
+                onClick={() => ueberspringe()}
+                className="min-h-12 text-start font-bold underline underline-offset-4 outline-weiss"
+              >
+                {texte.ueberspringen}
+              </button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export function Anhoeren({
   }
 
   const knopf =
-    'inline-flex min-h-11 items-center gap-2 rounded-pill border-2 border-gruen-700 px-4 font-bold text-gruen-800 hover:bg-gruen-50';
+    'tafelknopf druck inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-gruen-700 px-4 font-bold text-gruen-800 hover:bg-gruen-50';
   return (
     <span className="flex flex-wrap items-center gap-2">
       <button type="button" className={knopf} onClick={() => void spiele(false)}>
@@ -67,7 +67,7 @@ export function Anhoeren({
       <button type="button" className={knopf} onClick={() => void spiele(true)}>
         {texte.langsam}
       </button>
-      {fehler ? <span className="text-16 text-fehler">{texte.audioFehler}</span> : null}
+      {fehler ? <span className="tafelknopf-fehler text-16 text-fehler">{texte.audioFehler}</span> : null}
     </span>
   );
 }

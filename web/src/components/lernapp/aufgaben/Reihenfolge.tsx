@@ -71,13 +71,13 @@ export default function Reihenfolge({
   const geprueft = auswertung ? stellenRichtig(folge) : null;
 
   return (
-    <div className="nebeneinander">
+    <div className="tafelpaar">
       {aufgabe.frage ? (
         <p
           id={`${id}-frage`}
           lang={aufgabe.sprache}
           dir={richtung(aufgabe.sprache)}
-          className="webplatte content-center self-start px-5 py-12 text-18 leading-snug font-bold md:px-8 md:text-24"
+          className="lerntafel tafel-titel text-20 leading-snug font-bold md:text-30"
         >
           {aufgabe.frage}
         </p>

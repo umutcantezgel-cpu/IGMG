@@ -51,15 +51,15 @@ export default function Schreiben({ aufgabe, weitere, sprache, ziffern, gesperrt
 
   return (
     <div className="schreibpult">
-      <section aria-labelledby={`${id}-aufgabe`} className="flex flex-col gap-2 p-4 flaeche md:gap-3 md:p-8">
-        <h3 id={`${id}-aufgabe`} className="text-16 font-bold text-tinte-2">
+      <section aria-labelledby={`${id}-aufgabe`} className="lerntafel tafel-text">
+        <h3 id={`${id}-aufgabe`} className="tafelmarke">
           {t.aufgabe}
         </h3>
-        <p className="text-20 leading-snug font-bold md:text-24">
+        <p className="text-24 leading-snug font-bold text-balance md:text-36">
           <InhaltText inhalt={aufgabe.aufgabe} />
         </p>
         {aufgabe.uebersetzung ? (
-          <p className="text-16 text-tinte-2">
+          <p className="tafelhilfe text-18">
             <InhaltText inhalt={aufgabe.uebersetzung} />
           </p>
         ) : null}
@@ -72,7 +72,7 @@ export default function Schreiben({ aufgabe, weitere, sprache, ziffern, gesperrt
                 return (
                   <li
                     key={w}
-                    className={`rounded-md border-2 px-3 py-1 text-18 ${da === undefined ? 'border-linie bg-weiss' : da ? 'border-gruen-700 bg-gruen-50' : 'border-warnung bg-warnung-toenung'}`}
+                    className={`rounded-sm border-2 px-3 py-1 text-18 text-tinte ${da === undefined ? 'border-linie bg-weiss' : da ? 'border-gruen-700 bg-gruen-50' : 'border-warnung bg-warnung-toenung'}`}
                   >
                     {w}
                     {da === undefined ? null : (

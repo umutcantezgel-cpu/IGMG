@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { TippsInsel } from '@/components/lernapp/inseln/TippsInsel';
+import { LadeZeilen } from '@/components/lernapp/LadeTafel';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { lernAdresse } from '@/lib/lernapp/adressen';
@@ -35,7 +36,7 @@ export default async function Tipps({ params }: PageProps<'/lern-app/[ui]/[kurs]
       />
       {/* Platz für die Tipps (eine Bildschirmhöhe), damit der Fuß beim Laden des Pakets nicht springt (CLS, L8-02) */}
       <div className="min-h-svh pt-5 has-[.vorhof]:pt-0 md:pt-14">
-        <Suspense fallback={<p className="text-18 text-tinte-2">{t('tipps.laedt')}</p>}>
+        <Suspense fallback={<LadeZeilen text={t('tipps.laedt')} />}>
           <TippsInsel kurs={kurs} texte={rohTexte(ui, 'tipps')} lernpfad={lernpfad} />
         </Suspense>
       </div>

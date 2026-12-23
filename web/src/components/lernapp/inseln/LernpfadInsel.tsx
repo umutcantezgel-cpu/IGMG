@@ -22,8 +22,10 @@ import type { Verzeichnis, VerzeichnisEinheit } from '@/lib/lernapp/paket/typen'
 import type de from '../../../../messages/lernapp/de.json';
 import { LektionsArtMarke } from '../LektionsArtMarke';
 import { istOfflineGespeichert, OfflineEinheit, OfflineStufe, type SeitenZustand, type StufeOfflineTexte } from '../OfflineEinheit';
+import type { LernpfadGeruest } from '../geruest';
+import { merkeLernstand } from '../lernstand';
 import { bereiteOfflineVor, seitenStand } from '../offline';
-import { Knuepfbild, Teppich } from '../teppich/Knuepfbild';
+import { Knuepfbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
 import { KursTeppich } from '../teppich/KursTeppich';
 import { feldSpalten, geknuepft, RAPPORT } from '../teppich/muster';
 import { LernStern } from '../Zeichen';
@@ -75,6 +77,8 @@ type Zustand =
       fertig: ReadonlySet<string>;
       /** geschaffte Lektionen (Speicher `lektionen`), für das Neuberechnen ohne erneutes Laden */
       erledigt: ReadonlySet<string>;
+      /** Gerüst vom Server: Kurs wie auf einem neuen Gerät, solange Verzeichnis und Lernstand noch laden */
+      geruest?: true;
     };
 
 /**
@@ -149,6 +153,8 @@ export function LernpfadInsel({
   adresse,
   texte,
   stufenTexte,
+  geruest,
+  wege,
 }: {
   ui: Oberflaeche;
   kurs: KursSlug;
@@ -156,8 +162,12 @@ export function LernpfadInsel({
   adresse: string;
   texte: LernpfadTexte;
   stufenTexte: StufenTexte;
+  /** Kurs vom Server (`ladeGeruest`): steht schon ohne Browser-Programm da */
+  geruest?: LernpfadGeruest | null;
+  /** Wege zu Einstufung und Wiederholung, unter dem Webstuhl */
+  wege?: ReactNode;
 }) {
-  const [z, setZ] = useState<Zustand>({ art: 'laedt' });
+  const [z, setZ] = useState<Zustand>(() => anfang(geruest));
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
   const [fehlt, setFehlt] = useState<ReadonlySet<string>>(new Set());
   // von Hand aufgeklappte Stufen (die Stufe der aktuellen Einheit ist immer offen)
@@ -185,6 +195,7 @@ export function LernpfadInsel({
       const { profil } = await vorhandenesProfil();
       const geschafft = profil ? await sp.alle('lektionen', profilBereich(profil.id)) : [];
       const erledigt = new Set(geschafft.map((l) => l.lektion));
+      if (erledigt.size) merkeLernstand(true);
       const fertig = new Set<string>(abgeschlosseneStufen(geschafft).get(kurs) ?? []);
       // Pakete auf dem Gerät (ohne Netz) für die Stufen mit Stationen, dann die aktuelle und die nächste Einheit
       // automatisch (ADR 0039 Nr. 12). Verschiebt ein gelesener Kopf die aktuelle Stufe (selten), kommt auch deren Stufe dazu.
@@ -209,7 +220,10 @@ export function LernpfadInsel({
       });
       if (fehlen) void holeSeiten(ui, kurs, setSeiten);
     }
-    const neu = () => void laden().catch(() => aktiv && setZ((alt) => (alt.art === 'laedt' ? { art: 'leer' } : alt)));
+    const neu = () =>
+      void laden().catch(
+        () => aktiv && setZ((alt) => (alt.art === 'laedt' || (alt.art === 'bereit' && alt.geruest) ? { art: 'leer' } : alt)),
+      );
     neu();
     void einstellungsSpeicher(ui)
       .laden()
@@ -224,8 +238,12 @@ export function LernpfadInsel({
 
   if (z.art !== 'bereit')
     return (
-      <div className="min-h-[28rem] bg-gruen-950 pt-10 text-weiss">
-        <p className={`${BREIT} text-20`}>{z.art === 'laedt' ? texte.laedt : texte.leer}</p>
+      <div className="teppich-buehne flex min-h-[28rem] flex-col gap-6 overflow-clip bg-gruen-950 pt-6 text-weiss">
+        <p className={`${BREIT} text-20 ${z.art === 'laedt' ? 'sr-only' : ''}`}>{z.art === 'laedt' ? texte.laedt : texte.leer}</p>
+        <div className="teppich-lauf" style={{ '--b': 249 } as CSSProperties}>
+          <Webrahmen felder={14} rapporte={2} />
+        </div>
+        {wege}
       </div>
     );
 
@@ -300,6 +318,7 @@ export function LernpfadInsel({
     seitenVorhalten: () => holeSeiten(ui, kurs, setSeiten).catch(() => false),
     seitenPruefen: () => seitenPruefen().catch(() => undefined),
     stufeGespeichert: (stufe) => stufeGespeichert(stufe).catch(() => undefined),
+    geruest: z.geruest,
   };
 
   return (
@@ -309,14 +328,22 @@ export function LernpfadInsel({
       offen={offen}
       onAufklappen={(stufe) => void zeigeStufe(stufe).catch(() => undefined)}
       k={kontext}
+      wege={wege}
     />
   );
+}
+
+function anfang(g: LernpfadGeruest | null | undefined): Zustand {
+  if (!g) return { art: 'laedt' };
+  const nichts: ReadonlySet<string> = new Set();
+  const liste = abschnitte(g.v, nichts, new Map(g.kopf ? [[g.einheit, g.kopf]] : []));
+  return { art: 'bereit', v: g.v, abschnitte: liste, offline: new Map(), fertig: nichts, erledigt: nichts, geruest: true };
 }
 
 /**
  * Die Stufen des Lernpfads (Stufe C N8): Überschrift und „Stufe abgeschlossen“ je Stufe; Stationen nur für die Stufe der
  * aktuellen Einheit (`aufgeklappteStufe`) und für von Hand aufgeklappte Stufen (`offen`), die übrigen als `<details>` mit der
- * Zahl ihrer Einheiten.
+ * Zahl ihrer Einheiten. Die Stufe, in der es weitergeht, steht zuerst: Ihr Teppich ist die Bühne der Seite.
  */
 export function LernpfadStufen({
   abschnitte: liste,
@@ -324,6 +351,7 @@ export function LernpfadStufen({
   offen,
   onAufklappen,
   k,
+  wege,
 }: {
   abschnitte: readonly Abschnitt[];
   /** in diesem Kurs abgeschlossene Stufen */
@@ -331,12 +359,14 @@ export function LernpfadStufen({
   offen: ReadonlySet<Stufe>;
   onAufklappen: (stufe: Stufe) => void;
   k: StationsKontext;
+  wege?: ReactNode;
 }) {
   const { texte, stufenTexte, ui, ziffern } = k;
   const aktuelleStufe = aufgeklappteStufe(liste);
+  const reihe = [...liste.filter((a) => a.stufe === aktuelleStufe), ...liste.filter((a) => a.stufe !== aktuelleStufe)];
   return (
-    <div className="flex flex-col">
-      {liste.map((a) => {
+    <div className={`flex flex-col ${k.geruest ? 'lernpfad-geruest' : ''}`} aria-busy={k.geruest}>
+      {reihe.map((a) => {
         const offenHier = a.stufe === aktuelleStufe;
         const marke = fertig.has(a.stufe) ? (
           <p
@@ -348,8 +378,9 @@ export function LernpfadStufen({
           </p>
         ) : null;
         return (
-          <section key={a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col">
-            <div className={`bg-gruen-950 text-weiss ${offenHier ? 'pt-6' : 'py-8 md:py-10'}`}>
+          // Die Bühne bleibt dieselbe, wenn der Lernstand in eine andere Stufe führt als das Gerüst: nichts verschiebt sich
+          <section key={offenHier ? 'buehne' : a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col">
+            <div className={`bg-gruen-950 text-weiss ${offenHier ? 'pt-2 md:pt-4' : 'py-8 md:py-10'}`}>
               {offenHier ? (
                 <KursTeppich
                   felder={a.stationen.map((s) => ({
@@ -364,6 +395,8 @@ export function LernpfadStufen({
                   aktuell={texte.aktuell}
                   ui={ui}
                   ziffern={ziffern}
+                  geruest={k.geruest}
+                  wege={wege}
                 />
               ) : (
                 // Eine andere Stufe: ihr Teppich als schmale Bahn, bis sie an der Reihe ist
@@ -375,7 +408,11 @@ export function LernpfadStufen({
                     {marke}
                   </div>
                   <div aria-hidden className="teppich-bahn">
-                    <Teppich baender={a.stationen.map(bandVon)} fein={4} />
+                    {k.geruest ? (
+                      <Webrahmen felder={a.stationen.length} ab={a.stationen[0]!.nummer} rand={false} />
+                    ) : (
+                      <Teppich baender={a.stationen.map(bandVon)} fein={4} />
+                    )}
                   </div>
                 </div>
               )}
@@ -386,6 +423,10 @@ export function LernpfadStufen({
               <details
                 data-stufe-zu={a.stufe}
                 className={`${BREIT} group`}
+                // schon geöffnet, bevor das Programm da war
+                ref={(d) => {
+                  if (d?.open) onAufklappen(a.stufe);
+                }}
                 onToggle={(e) => {
                   if (e.currentTarget.open) onAufklappen(a.stufe);
                 }}
@@ -400,19 +441,23 @@ export function LernpfadStufen({
             {/* „Stufe offline speichern“ am Ende der Stufe, nicht unter ihrer Überschrift: Der Block zeichnet sich erst nach dem
                 Verzeichnis und war im ersten Bildschirm das größte Element (LCP live 5,7 s, Stufe C Schluss) */}
             <div className={`${BREIT} pt-5 pb-abschnitt-klein`}>
-              <OfflineStufe
-                ui={ui}
-                ziffern={ziffern}
-                kurs={k.kurs}
-                stufe={texte.stufe[a.stufe]}
-                einheiten={a.stationen.map((s) => s.einheit)}
-                offline={k.offline}
-                seiten={k.seiten}
-                seitenVorhalten={k.seitenVorhalten}
-                seitenPruefen={k.seitenPruefen}
-                onGespeichert={() => k.stufeGespeichert(a.stufe)}
-                texte={texte}
-              />
+              {k.geruest ? (
+                <div className="min-h-34 md:min-h-22" />
+              ) : (
+                <OfflineStufe
+                  ui={ui}
+                  ziffern={ziffern}
+                  kurs={k.kurs}
+                  stufe={texte.stufe[a.stufe]}
+                  einheiten={a.stationen.map((s) => s.einheit)}
+                  offline={k.offline}
+                  seiten={k.seiten}
+                  seitenVorhalten={k.seitenVorhalten}
+                  seitenPruefen={k.seitenPruefen}
+                  onGespeichert={() => k.stufeGespeichert(a.stufe)}
+                  texte={texte}
+                />
+              )}
             </div>
           </section>
         );
@@ -452,6 +497,8 @@ export type StationsKontext = {
   seitenPruefen: () => Promise<void>;
   /** nach „Stufe offline speichern“: Speicher `pakete` und, falls sichtbar, die Stationen der Stufe neu lesen */
   stufeGespeichert: (stufe: Stufe) => Promise<void>;
+  /** Gerüst vom Server: noch ohne Paketgrößen, deshalb ohne „offline speichern“ und „Lektionen zeigen“ (ihr Platz bleibt frei) */
+  geruest?: true;
 };
 
 /** Stationen je Takt beim Aufbau einer Stufe (`Stationen`). */
@@ -708,44 +755,48 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
           ) : (
             <Feldstreifen gesamt={n} fertig={s.erledigt} />
           )}
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            {s.lektionen ? null : (
-              <button
-                type="button"
-                onClick={() => k.zeigeLektionen(s)}
-                className="inline-flex min-h-12 items-center gap-2 text-18 font-bold underline-offset-4 hover:underline"
-              >
-                <ChevronDown aria-hidden className="size-5" />
-                {texte.lektionenZeigen}
-              </button>
-            )}
-            {k.fehlt.has(s.einheit.schluessel) ? (
-              <p role="status" className="text-16 text-tinte-2">
-                {texte.nichtGeladen}
-              </p>
-            ) : null}
-            {s.tipps ? (
-              <a
-                href={`${adresse}/tipps?e=${encodeURIComponent(s.einheit.schluessel)}`}
-                className="inline-flex min-h-12 items-center gap-2 font-bold underline-offset-4 hover:underline"
-              >
-                <Lightbulb aria-hidden className="size-5 text-gruen-700" />
-                {texte.tipps}
-              </a>
-            ) : null}
-            <OfflineEinheit
-              ui={ui}
-              ziffern={ziffern}
-              kurs={k.kurs}
-              einheit={s.einheit}
-              gespeichert={istOfflineGespeichert(s.einheit, k.offline)}
-              seiten={k.seiten}
-              seitenVorhalten={k.seitenVorhalten}
-              onGespeichert={() => k.gespeichert(s.einheit)}
-              knapp={!s.aktuell}
-              texte={texte}
-            />
-          </div>
+          {k.geruest ? (
+            <div className={s.lektionen ? 'min-h-36 md:min-h-22' : 'min-h-27 sm:min-h-12'} />
+          ) : (
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              {s.lektionen ? null : (
+                <button
+                  type="button"
+                  onClick={() => k.zeigeLektionen(s)}
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold underline-offset-4 hover:underline"
+                >
+                  <ChevronDown aria-hidden className="size-5" />
+                  {texte.lektionenZeigen}
+                </button>
+              )}
+              {k.fehlt.has(s.einheit.schluessel) ? (
+                <p role="status" className="text-16 text-tinte-2">
+                  {texte.nichtGeladen}
+                </p>
+              ) : null}
+              {s.tipps ? (
+                <a
+                  href={`${adresse}/tipps?e=${encodeURIComponent(s.einheit.schluessel)}`}
+                  className="inline-flex min-h-12 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                >
+                  <Lightbulb aria-hidden className="size-5 text-gruen-700" />
+                  {texte.tipps}
+                </a>
+              ) : null}
+              <OfflineEinheit
+                ui={ui}
+                ziffern={ziffern}
+                kurs={k.kurs}
+                einheit={s.einheit}
+                gespeichert={istOfflineGespeichert(s.einheit, k.offline)}
+                seiten={k.seiten}
+                seitenVorhalten={k.seitenVorhalten}
+                onGespeichert={() => k.gespeichert(s.einheit)}
+                knapp={!s.aktuell}
+                texte={texte}
+              />
+            </div>
+          )}
         </section>
       </div>
     </li>

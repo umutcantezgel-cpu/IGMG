@@ -43,8 +43,8 @@ export default function WahrFalsch({
       ui={sprache}
       ziffern={ziffern}
       kopf={
-        <div className="webplatte flex flex-col justify-center gap-3 px-5 py-12 text-pretty md:px-8 md:[--text-24:var(--text-30)]">
-          <p className="text-16 font-bold text-gruen-100">{t.aussage}</p>
+        <div className="lerntafel tafel-text md:[--text-24:var(--text-30)]">
+          <p className="tafelmarke">{t.aussage}</p>
           <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-24">
             {aufgabe.aussage}
           </p>

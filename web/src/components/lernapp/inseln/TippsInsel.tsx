@@ -6,6 +6,7 @@ import { richtung, type KursSlug } from '@/lib/lernapp/kurse';
 import { ladePaket, ladeVerzeichnis } from '@/lib/lernapp/lokal/pakete';
 import { speicher } from '@/lib/lernapp/oberflaeche/geraet';
 import type { Paket } from '@/lib/lernapp/paket/typen';
+import { LadeZeilen } from '../LadeTafel';
 import { Leerfeld } from '../Leerfeld';
 
 export type TippsTexte = { ohneEinheit: string; leer: string; laedt: string; nichtVerfuegbar: string };
@@ -86,7 +87,7 @@ export function TippsInsel({ kurs, texte, lernpfad }: { kurs: KursSlug; texte: T
       {lernpfad.text}
     </a>
   );
-  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  if (z.art === 'laedt') return <LadeZeilen text={texte.laedt} />;
   if (z.art === 'fehlt') return <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
   if (z.art === 'ohne' || !z.paket.tipps.length)
     return <Leerfeld lage="offen" text={z.art === 'ohne' ? texte.ohneEinheit : texte.leer} weg={lernpfad} />;

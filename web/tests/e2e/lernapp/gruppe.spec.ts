@@ -5,6 +5,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
 import fehlerTexte from '../../../messages/bereiche/fehlerseiten.json';
 import kinderTexte from '../../../messages/bereiche/kinder.json';
+import kontoTexte from '../../../messages/bereiche/konto.json';
 import meinBereichTexte from '../../../messages/bereiche/mein-bereich.json';
 import unterrichtTexte from '../../../messages/bereiche/unterricht.json';
 import de from '../../../messages/lernapp/de.json';
@@ -55,7 +56,10 @@ async function elternWilligenEin(browser: Browser, eltern: { email: string; pass
     await e.goto(`/mein-bereich/kinder/${kindId}`);
     const karte = e.locator('#einwilligung-lernapp');
     await expect(karte.getByRole('heading', { level: 3, name: kd.einwilligung.lernapp.titel })).toBeVisible();
-    await expect(karte).toContainText(kd.einwilligung.lernapp.entwurf);
+    // Der lange Wortlaut steht samt Formular hinter „Ganzen Text lesen und einwilligen“
+    await expect(karte.getByRole('button', { name: kd.erteilenAria.replace('{titel}', kd.einwilligung.lernapp.titel) })).toHaveCount(0);
+    await karte.locator('summary').click();
+    await expect(karte.getByText(kd.einwilligung.lernapp.entwurf)).toBeVisible();
     befunde.push(...(await ernsteBefunde(e, 'Kind mit Einwilligung Lern-App')));
     await karte.getByLabel(kd.einvernehmen, { exact: true }).check();
     await karte.getByRole('button', { name: kd.erteilenAria.replace('{titel}', kd.einwilligung.lernapp.titel), exact: true }).click();
@@ -63,7 +67,10 @@ async function elternWilligenEin(browser: Browser, eltern: { email: string; pass
 
     await e.goto('/mein-bereich/konto');
     const lernapp = e.locator('#lern-app');
-    await expect(lernapp.getByRole('heading', { level: 2, name: kl.titel, exact: true })).toBeVisible();
+    // Schlüsselbund: Die Zeile trägt die Überschrift, Wortlaut und Formular stehen im aufgeklappten Fach
+    const zeile = e.locator('[data-fach="lern-app"] > summary');
+    await expect(zeile.getByRole('heading', { level: 2, name: kl.titel, exact: true })).toBeVisible();
+    await zeile.click();
     await expect(lernapp).toContainText(kl.entwurf);
     befunde.push(...(await ernsteBefunde(e, 'Konto mit Einwilligung Lern-App')));
     await lernapp.getByLabel(kl.haken, { exact: true }).check();
@@ -436,7 +443,11 @@ test('Kind sendet einen Text an die Lehrkraft, die Lehrkraft gibt ihn mit Rückm
     //    geht auch ohne den Schalter der Gruppen); danach ist die Liste in der Lern-App leer
     await k.goto('/mein-bereich/konto');
     const konto = k.locator('#schreibabgaben');
-    await expect(konto.getByRole('heading', { name: kontoAbgaben.titel })).toBeVisible();
+    // Kinderfassung: Schreibabgaben liegen unter „Mehr zu deinem Konto“, dort im eigenen Fach
+    await k.getByText(kontoTexte.de.konto.bund.kind.mehr, { exact: true }).click();
+    const zeile = k.locator('[data-fach="schreibabgaben"] > summary');
+    await expect(zeile.getByRole('heading', { name: kontoAbgaben.titel })).toBeVisible();
+    await zeile.click();
     befunde.push(...(await ernsteBefunde(k, 'Konto mit Schreibabgaben')));
     await konto.getByLabel(kontoAbgaben.bestaetigt, { exact: true }).check();
     await konto.getByRole('button', { name: kontoAbgaben.knopf, exact: true }).click();

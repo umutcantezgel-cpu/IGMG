@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ladeGeruest } from '@/components/lernapp/geruest';
 import { EinstufungInsel } from '@/components/lernapp/inseln/EinstufungInsel';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
@@ -61,6 +62,7 @@ export default async function Einstufung({ params }: PageProps<'/lern-app/[ui]/[
             }}
             stufenNamen={rohTexte(ui, 'lernpfad').stufe}
             einheitText={rohTexte(ui, 'lernpfad').einheit}
+            stufen={[...new Set((await ladeGeruest(kurs, ui))?.v.einheiten.map((e) => e.stufe))]}
             lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
           />
         </div>

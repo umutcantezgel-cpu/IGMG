@@ -311,11 +311,8 @@ export default function Sprechen({
 
   return (
     <div className="sprechraum">
-      <section
-        aria-labelledby={`${id}-ziel`}
-        className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12 text-center [&>span]:justify-center"
-      >
-        <h3 id={`${id}-ziel`} className="text-16 font-bold text-tinte-2">
+      <section aria-labelledby={`${id}-ziel`} className="lerntafel sprechtafel">
+        <h3 id={`${id}-ziel`} className="tafelmarke">
           {t.ziel}
         </h3>
         <p className="text-30 leading-ueberschrift font-bold text-balance md:text-36">
@@ -324,7 +321,7 @@ export default function Sprechen({
         <Anhoeren audio={ziel.audio} texte={{ ...g, anhoeren: t.vorlage }} aus={!optionen.hoeren} />
         {aufgabe.uebersetzung ? (
           <details className="text-18">
-            <summary className="min-h-11 cursor-pointer py-2 font-bold text-gruen-800">{g.uebersetzung}</summary>
+            <summary className="min-h-12 cursor-pointer py-2.5 font-bold outline-weiss">{g.uebersetzung}</summary>
             <InhaltText inhalt={aufgabe.uebersetzung} />
           </details>
         ) : null}

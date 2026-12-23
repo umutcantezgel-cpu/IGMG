@@ -1,17 +1,21 @@
 import { ClipboardCheck, RotateCcw } from 'lucide-react';
 import type { Metadata } from 'next';
 import { EntwurfHinweis } from '@/components/lernapp/EntwurfHinweis';
+import { ladeGeruest } from '@/components/lernapp/geruest';
 import { KoranPfadInsel } from '@/components/lernapp/inseln/KoranPfadInsel';
 import { LernpfadInsel } from '@/components/lernapp/inseln/LernpfadInsel';
+import { LERNSTAND_SOFORT } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { LernStern } from '@/components/lernapp/Zeichen';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
-import { istRichtung, richtung, zerlegeRichtung } from '@/lib/lernapp/kurse';
+import { istRichtung, zerlegeRichtung } from '@/lib/lernapp/kurse';
 import { kursTitel, kursUntertitel } from '@/lib/lernapp/kurstitel';
 import { kursOder404, lernMetadaten, oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
+import type { KoranVerzeichnis } from '@/lib/lernapp/koran/typen';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
+import { ladeKoranVerzeichnisJson } from '@/server/queries/lernapp/koran';
 
 export const ensureStatic = 'navigation';
 
@@ -25,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<'/lern-app/[ui]/[ku
  * Lernpfad eines Kurses (PLAN §3.1, AUFTRAG §6 Stationen 2, 4, 6, 7): statische Hülle mit Titel, Hinweisen (Wissen auf
  * Deutsch und nur mit zwei Prüfungen, Koran-Arabisch nur geprüfte Bedeutungen und keine Computerstimme), Wegen zu
  * Einstufung und Wiederholung und der Insel für die Stationen (`LernpfadInsel`: Kursverzeichnis, Pakete und lokaler Stand;
- * Einheit offline speichern). Wissenskurs mit Vorschau (Schalter `lernapp_wissen_vorschau`, L3-E22): statt „erst nach zwei
+ * Einheit offline speichern). Stufe, Webstuhl und die ersten Stationen stehen schon in der Seite (`ladeGeruest`). Wissenskurs mit Vorschau (Schalter `lernapp_wissen_vorschau`, L3-E22): statt „erst nach zwei
  * Prüfungen“ der Hinweis „Entwurf zur Prüfung“ (ungeprüft, keine geprüfte Lehrmeinung, Quelle je Aussage).
  */
 export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[kurs]'>) {
@@ -66,9 +70,12 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
   ];
   const koranpfad = kurs === 'koran' && ui !== 'ar';
   const vorab = vorschau || hinweise.length > 0;
+  const koranVerzeichnis = koranpfad ? await ladeKoranVerzeichnisJson(ui) : null;
   return (
     <Rahmen ui={ui} bereich={null} pfad={kurs}>
+      <script dangerouslySetInnerHTML={{ __html: LERNSTAND_SOFORT }} />
       <Seitenkopf
+        knapp
         zurueck={{ adresse: lernAdresse(ui), text: t('lernpfad.alleKurse') }}
         titel={kursTitel(ui, kurs)}
         einleitung={kursUntertitel(ui, kurs)}
@@ -76,8 +83,8 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         zusatz={
           // Name der Sprache in der Sprache selbst – entfällt, wenn der Titel schon so heißt
           ziel && ziel !== ui ? (
-            <p lang={ziel} dir={richtung(ziel)} className="text-30 font-bold">
-              {lernTexte(ziel)('sprache.eigenname')}
+            <p className="text-24 font-bold max-md:absolute max-md:end-4 max-md:top-2 md:text-30">
+              <bdi lang={ziel}>{lernTexte(ziel)('sprache.eigenname')}</bdi>
             </p>
           ) : null
         }
@@ -109,34 +116,17 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
             adresse={lernAdresse(ui, kurs)}
             stufen={rohTexte(ui, 'lernpfad').stufe}
             texte={rohTexte(ui, 'koranpfad')}
+            vorab={koranVerzeichnis ? (JSON.parse(koranVerzeichnis) as KoranVerzeichnis) : null}
           />
         </section>
       ) : (
         /* Werkstatt: dunkler Grund über die ganze Breite, auf dem der Teppich des Kurses liegt (ADR 0055). Eine Bildschirmhöhe
            Platz, damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */
         <section data-voll aria-labelledby="lernpfad" className="flex min-h-svh flex-col">
-          <div className="bg-gruen-950 pt-4 text-weiss">
-            <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-10 gap-y-4 px-4 md:px-8">
-              <h2 id="lernpfad" className="text-30 font-bold md:text-36">
-                {t('lernpfad.einheiten')}
-              </h2>
-              {wege.length ? (
-                <ul className="flex flex-wrap gap-2 sm:gap-3">
-                  {wege.map(({ adresse, titel, text, Zeichen }) => (
-                    <li key={adresse}>
-                      <a
-                        href={adresse}
-                        title={text}
-                        className="inline-flex min-h-12 druck items-center gap-2 border-2 border-weiss px-3 text-16 font-bold text-weiss no-underline outline-weiss hover:bg-weiss hover:text-tinte sm:gap-3 sm:px-5 sm:text-18"
-                      >
-                        <Zeichen aria-hidden className="size-5 shrink-0" />
-                        {titel}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+          <div className="bg-gruen-950 pt-3 text-weiss md:pt-4">
+            <h2 id="lernpfad" className="mx-auto max-w-(--container-inhalt) px-4 text-20 font-bold text-minze md:px-8 md:text-30">
+              {t('lernpfad.einheiten')}
+            </h2>
           </div>
           <LernpfadInsel
             ui={ui}
@@ -144,6 +134,23 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
             adresse={lernAdresse(ui, kurs)}
             texte={rohTexte(ui, 'lernpfad')}
             stufenTexte={rohTexte(ui, 'ansichten').stufen}
+            geruest={await ladeGeruest(kurs, ui)}
+            wege={
+              <ul className="teppich-wege">
+                {wege.map(({ adresse, titel, text, Zeichen }) => (
+                  <li key={adresse}>
+                    <a
+                      href={adresse}
+                      title={text}
+                      className="inline-flex min-h-12 druck items-center gap-2 border-2 border-weiss px-3 text-16 font-bold text-weiss no-underline outline-weiss hover:bg-weiss hover:text-tinte sm:gap-3 sm:px-5 sm:text-18"
+                    >
+                      <Zeichen aria-hidden className="size-5 shrink-0" />
+                      {titel}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            }
           />
         </section>
       )}

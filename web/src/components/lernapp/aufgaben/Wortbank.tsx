@@ -6,11 +6,12 @@ import { formatiere } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import { naechsterIndex, verschiebeRichtung } from '../tastatur';
 import { type AufgabenProps, richtung } from '../typen';
+import { tafelschrift } from './optionsstil';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteWortbank as bewerte } from '@/lib/lernapp/aufgaben/wortbank';
 
-const KACHEL = 'letter min-h-14 min-w-12 border-2 px-4 py-2 text-20 font-bold md:px-6 md:text-24';
+const KACHEL = 'wortplatte min-h-14 min-w-12 px-4 py-2 text-20 font-bold md:px-6 md:text-24';
 
 /**
  * Übungstyp `wortbank` (PLAN §4): Kacheln aus der Bank in die Antwortzeile legen. Ziehen ist nie nötig (WCAG 2.5.7).
@@ -110,90 +111,92 @@ export default function Wortbank({
 
   const aktivBank = Math.min(fokusBank, Math.max(0, frei.length - 1));
   const aktivAntwort = Math.min(fokusAntwort, Math.max(0, gewaehlt.length - 1));
-  const zeile = auswertung ? (auswertung.urteil === 'falsch' ? 'border-fehler' : 'border-gruen-700') : 'border-rand';
+  const zeile = auswertung ? (auswertung.urteil === 'falsch' ? 'border-fehler' : 'wortzeile-geloest border-gruen-700') : 'border-rand';
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="tafelpaar wortpaar">
       {/* ohne Vorgabe nur bei `satzbau` (Satzbau.tsx nutzt diese Bedienung) */}
       {aufgabe.vorgabe ? (
-        <p className="webplatte px-5 py-12 text-center text-30 font-bold text-balance md:text-36">
+        <p className={`lerntafel leading-ueberschrift font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
           <InhaltText inhalt={aufgabe.vorgabe} gross />
         </p>
       ) : null}
-      <p id={`${id}-tasten`} className="sr-only">
-        {t.tasten}
-      </p>
-      <div className={`antwortzeile kettfaden flex min-h-24 flex-col justify-center border-y-2 py-4 md:min-h-32 ${zeile}`}>
-        <h3 id={`${id}-antwort`} className="sr-only">
-          {t.antwort}
-        </h3>
-        {gewaehlt.length ? (
-          <ol
-            aria-labelledby={`${id}-antwort`}
-            aria-describedby={`${id}-tasten`}
-            lang={aufgabe.sprache}
-            dir={richtung(aufgabe.sprache)}
-            className="flex flex-wrap gap-2"
-          >
-            {gewaehlt.map((k, pos) => (
-              <li key={k} className="tritt-auf">
-                <button
-                  ref={(el) => {
-                    if (el) antwortKnoepfe.current.set(k, el);
-                    else antwortKnoepfe.current.delete(k);
-                  }}
-                  type="button"
-                  disabled={gesperrt}
-                  tabIndex={pos === aktivAntwort ? 0 : -1}
-                  aria-label={f(t.entfernen, text(k))}
-                  onClick={() => nimm(pos)}
-                  onKeyDown={(e) => antwortTaste(e, pos)}
-                  className={`${KACHEL} gelegt druck border-gruen-950 bg-gruen-950 text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
-                >
-                  {text(k)}
-                </button>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="self-start bg-papier pe-3 text-18 text-tinte-2">{t.antwortLeer}</p>
-        )}
-      </div>
-      <div
-        role="toolbar"
-        aria-label={t.bank}
-        aria-describedby={`${id}-tasten`}
-        lang={aufgabe.sprache}
-        dir={richtung(aufgabe.sprache)}
-        className="setzkasten"
-      >
-        {bank.map((k) => {
-          if (gewaehlt.includes(k))
-            return (
-              <span key={k} aria-hidden className={`${KACHEL} border-linie bg-sand text-transparent select-none`}>
-                {text(k)}
-              </span>
-            );
-          const pos = frei.indexOf(k);
-          return (
-            <button
-              key={k}
-              ref={(el) => {
-                if (el) bankKnoepfe.current.set(k, el);
-                else bankKnoepfe.current.delete(k);
-              }}
-              type="button"
-              disabled={gesperrt}
-              tabIndex={pos === aktivBank ? 0 : -1}
-              aria-label={f(t.hinzufuegen, text(k))}
-              onClick={() => lege(k)}
-              onKeyDown={(e) => bankTaste(e, pos)}
-              className={`${KACHEL} druck border-rand bg-weiss hover:border-tinte disabled:text-tinte-2 ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+      <div className="wortseite">
+        <p id={`${id}-tasten`} className="sr-only">
+          {t.tasten}
+        </p>
+        <div className={`antwortzeile kettfaden flex min-h-24 flex-col justify-center border-y-2 py-4 md:min-h-32 ${zeile}`}>
+          <h3 id={`${id}-antwort`} className="sr-only">
+            {t.antwort}
+          </h3>
+          {gewaehlt.length ? (
+            <ol
+              aria-labelledby={`${id}-antwort`}
+              aria-describedby={`${id}-tasten`}
+              lang={aufgabe.sprache}
+              dir={richtung(aufgabe.sprache)}
+              className="flex flex-wrap gap-2"
             >
-              {text(k)}
-            </button>
-          );
-        })}
+              {gewaehlt.map((k, pos) => (
+                <li key={k} className="tritt-auf">
+                  <button
+                    ref={(el) => {
+                      if (el) antwortKnoepfe.current.set(k, el);
+                      else antwortKnoepfe.current.delete(k);
+                    }}
+                    type="button"
+                    disabled={gesperrt}
+                    tabIndex={pos === aktivAntwort ? 0 : -1}
+                    aria-label={f(t.entfernen, text(k))}
+                    onClick={() => nimm(pos)}
+                    onKeyDown={(e) => antwortTaste(e, pos)}
+                    className={`${KACHEL} gelegt druck bg-zypresse text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+                  >
+                    {text(k)}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="self-start bg-papier pe-3 text-18 text-tinte-2">{t.antwortLeer}</p>
+          )}
+        </div>
+        <div
+          role="toolbar"
+          aria-label={t.bank}
+          aria-describedby={`${id}-tasten`}
+          lang={aufgabe.sprache}
+          dir={richtung(aufgabe.sprache)}
+          className="plattenkasten"
+        >
+          {bank.map((k) => {
+            if (gewaehlt.includes(k))
+              return (
+                <span key={k} aria-hidden className={`${KACHEL} wortplatte-leer text-transparent select-none`}>
+                  {text(k)}
+                </span>
+              );
+            const pos = frei.indexOf(k);
+            return (
+              <button
+                key={k}
+                ref={(el) => {
+                  if (el) bankKnoepfe.current.set(k, el);
+                  else bankKnoepfe.current.delete(k);
+                }}
+                type="button"
+                disabled={gesperrt}
+                tabIndex={pos === aktivBank ? 0 : -1}
+                aria-label={f(t.hinzufuegen, text(k))}
+                onClick={() => lege(k)}
+                onKeyDown={(e) => bankTaste(e, pos)}
+                className={`${KACHEL} wortplatte-offen druck bg-zypresse text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+              >
+                {text(k)}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

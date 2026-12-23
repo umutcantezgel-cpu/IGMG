@@ -3,6 +3,7 @@
 import { lazy, Suspense, useId, useMemo } from 'react';
 import { lueckeReihenfolge } from '@/lib/lernapp/aufgaben/auswertung/luecke';
 import type { AufgabenProps } from '../typen';
+import { Loesungsfach } from './Loesungsfach';
 import { LueckeSatz } from './LueckeSatz';
 import { Optionsgruppe } from './Optionsgruppe';
 
@@ -17,7 +18,7 @@ const LueckeFeld = lazy(() => import('./LueckeFeld'));
 
 /**
  * Übungstyp `luecke` (Lückentext, PLAN §4): Der Satz steht mit `lang`/`dir` seiner Sprache. Mit Optionen zeigt die Lücke
- * die Wahl, die Optionen bilden eine Radiogruppe, die der Satz mit „…“ beschreibt (`aria-describedby`); ohne Optionen ist die Lücke ein beschriftetes Feld im Satz (Beschreibung:
+ * die Wahl und nach dem Prüfen die Lösung in Gold (`Loesungsfach`), die Optionen bilden eine Radiogruppe, die der Satz mit „…“ beschreibt (`aria-describedby`); ohne Optionen ist die Lücke ein beschriftetes Feld im Satz (Beschreibung:
  * der ganze Satz mit „…“), darunter die Zeichenhilfe (`LueckeFeld.tsx`). Die Übersetzung steht als Hilfe darunter.
  */
 export default function Luecke(props: AufgabenProps<'luecke'>) {
@@ -32,7 +33,7 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
     return (
       <Suspense
         fallback={
-          <div className="nebeneinander">
+          <div className="tafelpaar">
             <LueckeSatz
               aufgabe={aufgabe}
               id={id}
@@ -48,7 +49,8 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
     );
 
   const wahl = antwort && 'wahl' in antwort ? antwort.wahl : null;
-  const status = auswertung ? (auswertung.urteil === 'falsch' ? 'nicht' : 'angenommen') : null;
+  const richtig = auswertung ? richtigeOption(optionen, auswertung.loesung, aufgabe) : null;
+  const gelegt = richtig ?? wahl;
   return (
     <Optionsgruppe
       legende={t.optionen}
@@ -58,7 +60,7 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
       wahl={wahl}
       setzeWahl={(i) => setzeAntwort({ typ: 'luecke', wahl: i })}
       gesperrt={gesperrt}
-      richtig={auswertung ? richtigeOption(optionen, auswertung.loesung, aufgabe) : null}
+      richtig={richtig}
       ui={sprache}
       ziffern={ziffern}
       kopf={
@@ -67,12 +69,11 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
           id={id}
           hilfe={t.hilfe}
           luecke={
-            <span
-              aria-hidden
-              className={`fach ${wahl === null ? '' : status === 'nicht' ? 'bg-fehler text-weiss' : status ? 'bg-gruen-700 text-weiss' : 'bg-gruen-950 text-weiss'}`}
-            >
-              {wahl !== null ? optionen[wahl] : '\u00A0'}
-            </span>
+            <Loesungsfach
+              wort={gelegt === null ? null : (optionen[gelegt] ?? null)}
+              stand={richtig !== null ? 'geloest' : gelegt === null ? 'leer' : 'gelegt'}
+              sprache={aufgabe.sprache}
+            />
           }
         />
       }

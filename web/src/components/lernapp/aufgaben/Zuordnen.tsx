@@ -45,7 +45,7 @@ export default function Zuordnen({
         <p
           lang={aufgabe.sprache}
           dir={richtung(aufgabe.sprache)}
-          className="webplatte px-5 py-12 text-18 leading-snug font-bold md:px-8 md:text-24"
+          className="lerntafel tafel-titel text-20 leading-snug font-bold md:text-30"
         >
           {aufgabe.frage}
         </p>

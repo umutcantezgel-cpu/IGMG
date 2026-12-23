@@ -1,7 +1,7 @@
 'use client';
 
 import { BookOpen, Volume2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { spieleAusschnitt } from '@/lib/lernapp/koran/ausschnitt';
 import type { Oberflaeche, Stufe } from '@/lib/lernapp/kurse';
@@ -60,6 +60,7 @@ export function KoranPfadInsel({
   adresse,
   stufen,
   texte,
+  vorab,
 }: {
   ui: Oberflaeche;
   sprache: BedeutungsSprache;
@@ -67,13 +68,18 @@ export function KoranPfadInsel({
   adresse: string;
   stufen: Record<Stufe, string>;
   texte: KoranPfadTexte;
+  /** Verzeichnis vom Server: Die Arkaden stehen schon ohne Browser-Programm da */
+  vorab?: KoranVerzeichnis | null;
 }) {
-  const [z, setZ] = useState<Zustand>({ art: 'laedt' });
+  const [z, setZ] = useState<Zustand>(vorab?.einheiten.length ? { art: 'bereit', v: vorab } : { art: 'laedt' });
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
 
   useEffect(() => {
     let aktiv = true;
-    void ladeKoranVerzeichnis(sprache).then((v) => aktiv && setZ(v && v.einheiten.length ? { art: 'bereit', v } : { art: 'leer' }));
+    void ladeKoranVerzeichnis(sprache).then((v) => {
+      // ohne Netz bleibt stehen, was die Seite mitgebracht hat
+      if (aktiv) setZ((alt) => (v?.einheiten.length ? { art: 'bereit', v } : !v && alt.art === 'bereit' ? alt : { art: 'leer' }));
+    });
     void einstellungsSpeicher(ui)
       .laden()
       .then((e) => aktiv && setZiffern(e.ziffern))
@@ -151,9 +157,15 @@ function KoranEinheit({
     setPaket('laedt');
     void ladeKoranPaket(sprache, e).then((p) => setPaket(p ?? 'fehlt'));
   }
+  // schon geöffnet, bevor das Programm da war (die Bögen stehen im HTML)
+  const bogen = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (bogen.current?.open) oeffnen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur einmal beim Übernehmen der Seite
+  }, []);
 
   return (
-    <details className="tornische" onToggle={(ev) => oeffnen(ev.currentTarget.open)} data-einheit={e.schluessel}>
+    <details ref={bogen} className="tornische" onToggle={(ev) => oeffnen(ev.currentTarget.open)} data-einheit={e.schluessel}>
       <summary>
         <span aria-hidden className="zeit text-display-1 leading-none">
           {nummer}

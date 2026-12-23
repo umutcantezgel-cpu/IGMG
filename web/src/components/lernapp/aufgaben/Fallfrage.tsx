@@ -41,15 +41,15 @@ export default function Fallfrage({
       ui={sprache}
       ziffern={ziffern}
       kopf={
-        <div className="akte flex min-w-0 flex-col gap-3 md:[--text-18:var(--text-20)]">
-          <p className="akte-reiter text-16 font-bold">{t.fall}</p>
+        <div className="lerntafel tafel-text md:[--text-18:var(--text-20)]">
+          <p className="tafelmarke">{t.fall}</p>
           <p {...inhalt} className="text-18">
             {aufgabe.fall}
           </p>
-          <p {...inhalt} className="text-18 font-bold">
+          <p {...inhalt} className="tafelfrage text-18 font-bold">
             {aufgabe.frage}
           </p>
-          <p className="text-16 text-tinte-2">{t.hinweis}</p>
+          <p className="tafelhilfe text-16">{t.hinweis}</p>
         </div>
       }
       fuss={

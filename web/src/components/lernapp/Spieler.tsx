@@ -343,7 +343,7 @@ export function Spieler({
             </div>
           }
         >
-          <Suspense fallback={<p className="text-18 text-tinte-2">{texte.spieler.laedt}</p>}>
+          <Suspense fallback={<p className="lerntafel tafel-laedt text-18">{texte.spieler.laedt}</p>}>
             <Uebung
               key={s.pos}
               aufgabe={aufgabe as never}

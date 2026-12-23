@@ -4,14 +4,16 @@ import { useId, useMemo } from 'react';
 import { bildWortReihenfolge } from '@/lib/lernapp/aufgaben/auswertung/bild_wort';
 import { formatiere } from '@/lib/lernapp/format';
 import { richtung, type AufgabenProps } from '../typen';
+import { Loesungsfach } from './Loesungsfach';
 import { Optionsgruppe } from './Optionsgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteBildWort as bewerte } from '@/lib/lernapp/aufgaben/auswertung/bild_wort';
 
 /**
- * Übungstyp `bild_wort` (PLAN §4, KERN 4.0 §5/§7): Bildkarte als Linien-Symbol im 24er Raster (wie die Symbole der
- * Oberfläche, ohne Füllung, runde Enden; nur geprüfte Pfaddaten, kein HTML), darunter die Wörter als Radiogruppe. Vor der Antwort trägt das Bild nur den
+ * Übungstyp `bild_wort` (PLAN §4, KERN 4.0 §5/§7): Bildkarte als Druckstock auf der Tafel: dieselben Pfade im 24er
+ * Raster zweimal, als versetzte Goldfläche und als kräftige Kontur darüber (nur geprüfte Pfaddaten, kein HTML), darunter das
+ * Fach für das Wort und die Wörter als Radiogruppe. Vor der Antwort trägt das Bild nur den
  * Hinweis „Bildübung“, danach die Beschreibung (Übersetzung) – sichtbar und vorgelesen.
  */
 export default function BildWort({
@@ -28,9 +30,11 @@ export default function BildWort({
   const reihe = useMemo(() => bildWortReihenfolge(aufgabe), [aufgabe]);
   const t = texte.bild_wort;
   const b = aufgabe.beschreibung;
+  const gelegt = auswertung ? aufgabe.richtig : (antwort?.wahl ?? null);
+  const pfade = aufgabe.bild.pfade.map((d, i) => <path key={i} d={d} />);
   const [vor, nach] = formatiere(t.beschreibung, { text: '\u0000' }, sprache, ziffern).split('\u0000');
   const bild = (
-    <figure aria-labelledby={`${id}-bild`} className="fliesenbild">
+    <figure aria-labelledby={`${id}-bild`} className="lerntafel druckstock">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -40,10 +44,15 @@ export default function BildWort({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {aufgabe.bild.pfade.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
+        <g className="druckstock-farbe">{pfade}</g>
+        <g>{pfade}</g>
       </svg>
+      <Loesungsfach
+        im="zeile"
+        wort={gelegt === null ? null : (aufgabe.optionen[gelegt]?.text ?? null)}
+        stand={auswertung ? 'geloest' : gelegt === null ? 'leer' : 'gelegt'}
+        sprache={aufgabe.optionen[0]?.sprache ?? sprache}
+      />
       <figcaption id={`${id}-bild`} className={auswertung && b ? 'text-18' : 'sr-only'}>
         {auswertung && b ? (
           <>

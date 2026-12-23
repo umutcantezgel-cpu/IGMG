@@ -34,7 +34,7 @@ export default function LueckeFeld({
   const status = auswertung ? (auswertung.urteil === 'falsch' ? 'nicht' : 'angenommen') : null;
 
   return (
-    <div className="nebeneinander">
+    <div className="tafelpaar">
       <LueckeSatz
         aufgabe={aufgabe}
         id={id}
@@ -61,7 +61,7 @@ export default function LueckeFeld({
               aria-describedby={`${id}-satz`}
               onChange={(e) => setze(e.target.value)}
               onSelect={m.merke}
-              className={`mx-1 inline-block w-40 align-baseline ${feldKlasse(aufgabe.sprache, status, false)}`}
+              className={`mx-1 inline-block w-40 align-baseline text-tinte outline-weiss ${feldKlasse(aufgabe.sprache, status, false)}`}
             />
           </>
         }

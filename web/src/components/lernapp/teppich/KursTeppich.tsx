@@ -5,7 +5,7 @@ import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from
 import { zahl, type Ziffern } from '@/lib/lernapp/format';
 import { type Oberflaeche, richtung, type Sprache } from '@/lib/lernapp/kurse';
 import type { Station } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
-import { arbeitskante, breiteVon, Teppich } from './Knuepfbild';
+import { arbeitskante, breiteVon, Teppich, Webrahmen } from './Knuepfbild';
 import { BAND, KELIM } from './muster';
 
 export type Feld = { station: Station; kennung: string; thema: { text: string; sprache: Sprache } | null; stand: string };
@@ -31,6 +31,8 @@ export function KursTeppich({
   aktuell,
   ui,
   ziffern,
+  geruest = false,
+  wege,
 }: {
   felder: readonly Feld[];
   /** Name der Stufe */
@@ -41,6 +43,10 @@ export function KursTeppich({
   aktuell: string;
   ui: Oberflaeche;
   ziffern: Ziffern;
+  /** nur der bespannte Webstuhl: Der Lernstand lädt noch */
+  geruest?: boolean;
+  /** Wege zu Einstufung und Wiederholung */
+  wege?: React.ReactNode;
 }) {
   const [unter, setUnter] = useState<number | null>(null);
   const lauf = useRef<HTMLDivElement>(null);
@@ -53,32 +59,32 @@ export function KursTeppich({
   const baender = felder.map(({ station: s }) => ({ nr: s.nummer, gesamt: s.einheit.lektionen, fertig: s.erledigt }));
   const rapporte = felder.length > 5 ? 2 : 1;
 
-  // Am Telefon passt der Teppich nicht ins Bild: Er beginnt an der Arbeitskante
+  // Am Telefon passt der Teppich nicht ins Bild: Er beginnt an der Arbeitskante, sobald der Lernstand da ist
   useEffect(() => {
     const l = lauf.current;
     const k = kante.current;
-    if (l && k && l.scrollWidth > l.clientWidth)
+    if (!geruest && l && k && l.scrollWidth > l.clientWidth)
       l.scrollLeft += k.getBoundingClientRect().x - l.getBoundingClientRect().x - l.clientWidth * 0.4;
-  }, []);
+  }, [geruest]);
 
   return (
-    <div className="teppich-buehne flex flex-col gap-6 overflow-clip md:gap-8">
-      <div className="teppich-kopf grid items-end gap-x-12 gap-y-3 md:grid-cols-[auto_minmax(0,1fr)]">
+    <div className="teppich-buehne flex flex-col gap-4 overflow-clip md:gap-8">
+      <div className="teppich-kopf">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <h3 id={ueberschriftId} className="text-buehne font-bold">
             {name}
           </h3>
           {marke}
         </div>
-        <p className="flex min-h-22 flex-col justify-end gap-1 md:min-h-32 md:items-end md:text-end">
-          <span className="text-18 text-gruen-100">
+        <p className="teppich-zeile">
+          <span className="text-16 text-gruen-100 md:text-18">
             {feld.kennung} · {feld.stand}
           </span>
           {feld.thema ? (
             <span
               lang={feld.thema.sprache}
               dir={richtung(feld.thema.sprache)}
-              className="line-clamp-3 text-24 leading-tight font-bold text-balance md:text-30 lg:text-36"
+              className="line-clamp-2 text-20 leading-tight font-bold text-balance md:line-clamp-3 md:text-30 lg:text-36"
             >
               {feld.thema.text}
             </span>
@@ -86,8 +92,13 @@ export function KursTeppich({
         </p>
       </div>
       <div ref={lauf} className="teppich-lauf" style={{ '--b': breiteVon(felder.length, true) } as CSSProperties}>
-        <div className="relative w-max pb-24">
-          <Teppich baender={baender} rapporte={rapporte} rand waechst />
+        <div className="teppich-ebene">
+          <Webrahmen felder={felder.length} ab={felder[0]!.station.nummer} rapporte={rapporte} geknuepft={!geruest} />
+          {geruest ? null : (
+            <span className="absolute inset-x-0 top-0">
+              <Teppich baender={baender} rapporte={rapporte} rand waechst />
+            </span>
+          )}
           <div className="absolute inset-0" onPointerLeave={() => setUnter(null)}>
             {felder.map(({ station: s }, i) => (
               <a
@@ -116,6 +127,7 @@ export function KursTeppich({
           </a>
         </div>
       </div>
+      {wege}
     </div>
   );
 }

@@ -152,8 +152,37 @@ export function Teppich({
 }) {
   return (
     <span aria-hidden className="relative block">
-      <Knuepfbild {...bild} vorlage />
+      <Knuepfbild {...bild} vorlage className={waechst ? 'vorlage-kommt' : ''} />
       <Knuepfbild {...bild} fein={fein} className={`absolute start-0 top-0 ${waechst ? 'teppich-waechst' : ''}`} />
+    </span>
+  );
+}
+
+/**
+ * Bespannter Webstuhl ohne Leinwand (Welle 14): Kelim am Anfang, Kettfäden und je Einheit ein blasses Feld in ihrer Glasur,
+ * auf den Knoten genau so groß wie der Teppich darüber. Er steht schon in der Seite vom Server; der Teppich knüpft sich dann
+ * hinein (`geknuepft`).
+ */
+export function Webrahmen({
+  felder,
+  ab = 1,
+  rapporte = 1,
+  rand = true,
+  geknuepft = false,
+}: {
+  felder: number;
+  /** Nummer der ersten Einheit im Kurs (bestimmt die Glasur) */
+  ab?: number;
+  rapporte?: number;
+  rand?: boolean;
+  geknuepft?: boolean;
+}) {
+  const groesse = { '--b': breiteVon(felder, rand), '--h': hoeheVon(rapporte, rand) } as CSSProperties;
+  return (
+    <span aria-hidden className={`webrahmen ${rand ? 'webrahmen-rand' : ''}`} data-geknuepft={geknuepft || undefined} style={groesse}>
+      {Array.from({ length: felder }, (_, i) => (
+        <span key={i} className={`webrahmen-feld glasur-feld-${(ab - 1 + i) % 5}`} />
+      ))}
     </span>
   );
 }

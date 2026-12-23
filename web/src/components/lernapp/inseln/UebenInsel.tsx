@@ -14,7 +14,9 @@ import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaech
 import { einheitDerLektion, naechsteEinheit, naechsteLektion } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { EntwurfHinweis } from '../EntwurfHinweis';
+import { LadeTafel } from '../LadeTafel';
 import { Leerfeld } from '../Leerfeld';
+import { merkeLernstand } from '../lernstand';
 import type { KursStand } from '../teppich/Knuepfmoment';
 import type { MeldenTexte, SchreibabgabeTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
@@ -202,7 +204,7 @@ export function UebenInsel({
     };
   }, [vorladen]);
 
-  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  if (z.art === 'laedt') return <LadeTafel text={texte.laedt} />;
   if (z.art !== 'bereit')
     return z.art === 'ohne' ? (
       <Leerfeld lage="offen" text={texte.ohneLektion} weg={lernpfad} />
@@ -226,6 +228,8 @@ export function UebenInsel({
       weiter ? { kurs, lektion: weiter.schluessel, ...(weiter.titel ? { titel: weiter.titel } : {}) } : null,
     );
     meldeStand();
+    // Ab jetzt gehört der Start der Lern-App „Heute“, schon vor dem ersten Zeichnen
+    merkeLernstand(true);
     setAbschluss(ende);
     setGesichert(true);
     void nachHandlung().catch(() => undefined);
@@ -233,7 +237,7 @@ export function UebenInsel({
 
   const spieler = (
     <SpielerGrenze ersatz={<Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />}>
-      <Suspense fallback={<p className="text-18 text-tinte-2">{texte.laedt}</p>}>
+      <Suspense fallback={<LadeTafel text={texte.laedt} />}>
         <Spieler
           key={lektion.schluessel}
           lektion={lektion}

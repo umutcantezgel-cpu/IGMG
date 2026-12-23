@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { UebenInsel } from '@/components/lernapp/inseln/UebenInsel';
+import { LadeTafel } from '@/components/lernapp/LadeTafel';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { funktionAn } from '@/lib/funktionen';
@@ -47,7 +48,7 @@ export default async function Ueben({ params }: PageProps<'/lern-app/[ui]/[kurs]
       {/* Platz für den Spieler (eine Bildschirmhöhe), damit der Fuß beim Laden nicht springt (CLS) */}
       <div data-voll className="uebung-buehne min-h-svh">
         <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
-          <Suspense fallback={<p className="text-18 text-tinte-2">{t('ueben.laedt')}</p>}>
+          <Suspense fallback={<LadeTafel text={t('ueben.laedt')} />}>
             <UebenInsel
               ui={ui}
               kurs={kurs}

@@ -11,6 +11,7 @@ import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaech
 import { themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
 import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
 import type { EinstufungTexte, KandidatenQuelle } from '../Einstufung';
+import { LadeTafel } from '../LadeTafel';
 import { type SpielerTexte, STANDARD_OPTIONEN } from '../typen';
 import { Stufentor } from '../Stufentor';
 import { SpielerGrenze } from './UebenInsel';
@@ -50,6 +51,7 @@ export function EinstufungInsel({
   stufenNamen,
   einheitText,
   lernpfad,
+  stufen = [],
 }: {
   ui: Oberflaeche;
   kurs: KursSlug;
@@ -61,6 +63,8 @@ export function EinstufungInsel({
   /** „Einheit {n, number}“ */
   einheitText: string;
   lernpfad: { adresse: string; text: string };
+  /** Stufen des Kurses vom Server: Der Vorhof mit seinen Toren steht schon vor dem Laden */
+  stufen?: Stufe[];
 }) {
   const [z, setZ] = useState<Zustand>({ art: 'laedt' });
   const [einstieg, setEinstieg] = useState<Einstieg | null>(null);
@@ -138,7 +142,7 @@ export function EinstufungInsel({
   );
   const kasten = (inhalt: ReactNode) => <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">{inhalt}</div>;
   // gleiche Fläche wie der Anfang des Tests: nichts springt, nichts blitzt hell auf
-  if (z.art === 'laedt')
+  if (z.art === 'laedt' && !stufen.length)
     return (
       <div className="vorhof">
         <p className="text-18">{texte.laedt}</p>
@@ -151,14 +155,16 @@ export function EinstufungInsel({
         {zurueck()}
       </>,
     );
-  if (z.art === 'bereit')
+  if (z.art === 'bereit' || z.art === 'laedt')
     return (
       <div className="vorhof">
         <div className="flex flex-col items-start gap-8">
           <p className="text-24 leading-ueberschrift font-bold text-balance md:text-36">{texte.hinweis}</p>
           <button
             type="button"
+            disabled={z.art === 'laedt'}
             onClick={() => {
+              if (z.art === 'laedt') return;
               void ladeTest().catch(() => undefined);
               setZ({ ...z, art: 'laeuft' });
             }}
@@ -168,7 +174,7 @@ export function EinstufungInsel({
           </button>
         </div>
         <div className="mx-auto w-full max-w-md">
-          <Stufentor stufen={stufenAus(z.v.einheiten)} namen={stufenNamen} />
+          <Stufentor stufen={z.art === 'laedt' ? stufen : stufenAus(z.v.einheiten)} namen={stufenNamen} />
         </div>
       </div>
     );
@@ -213,7 +219,7 @@ export function EinstufungInsel({
 
   return (
     <SpielerGrenze ersatz={kasten(<p className="text-18">{texte.nichtVerfuegbar}</p>)}>
-      <Suspense fallback={<p className="text-18 text-tinte-2">{texte.laedt}</p>}>
+      <Suspense fallback={<LadeTafel text={texte.laedt} />}>
         <Einstufung
           kurs={kurs}
           stufen={stufenAus(z.v.einheiten)}

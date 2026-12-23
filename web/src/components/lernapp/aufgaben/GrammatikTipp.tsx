@@ -24,7 +24,7 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
       <h3
         id={`${id}-titel`}
         {...erklaerung}
-        className="webplatte px-5 py-10 text-24 leading-ueberschrift font-bold text-balance md:px-8 md:py-11 md:text-36"
+        className="lerntafel tafel-titel text-30 leading-ueberschrift font-bold text-balance md:text-48"
       >
         {aufgabe.titel}
       </h3>

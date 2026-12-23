@@ -5,15 +5,18 @@ import { auswahlReihenfolge } from '@/lib/lernapp/aufgaben/auswahl';
 import { formatiere, zahl } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import type { AufgabenProps } from '../typen';
-import { NEBENEINANDER, OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
+import { Loesungsfach } from './Loesungsfach';
+import { OPTION, PLATTE, plattenstand, TAFELPAAR, tafelschrift } from './optionsstil';
+import { Plattenstern } from './Plattenstern';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteAuswahl as bewerte } from '@/lib/lernapp/aufgaben/auswahl';
 
 /**
  * Übungstyp `auswahl` (PLAN §4): Radiogruppe aus echten Optionsfeldern – Pfeiltasten wählen (der Browser folgt der
- * Schreibrichtung), Ziffern 1–n wählen direkt, Enter prüft. Nach dem Prüfen: richtige Option grün, die gewählte falsche
- * in Fehlerfarbe; die Lösung steht zusätzlich als Text im Rückmeldeblatt.
+ * Schreibrichtung), Ziffern 1–n wählen direkt, Enter prüft. Nach dem Prüfen: richtige Option grün mit Haken, die gewählte
+ * falsche in Fehlerfarbe mit Strich; die Lösung steht zusätzlich als Text im Rückmeldeblatt. Unter der Vorgabe liegt auf der
+ * Tafel ein leeres Fach, in das sich kurze Antworten legen (`Loesungsfach`).
  */
 export default function Auswahl({
   aufgabe,
@@ -28,6 +31,8 @@ export default function Auswahl({
   const id = useId();
   const reihe = useMemo(() => auswahlReihenfolge(aufgabe), [aufgabe]);
   const gruppe = useRef<HTMLDivElement>(null);
+  const kurz = aufgabe.optionen.every((o) => o.text.length <= 24);
+  const gelegt = auswertung ? aufgabe.richtig : (antwort?.wahl ?? null);
 
   function taste(e: KeyboardEvent<HTMLDivElement>) {
     if (gesperrt) return;
@@ -45,27 +50,35 @@ export default function Auswahl({
   return (
     <fieldset className="flex flex-col gap-5" disabled={gesperrt} aria-describedby={`${id}-tasten`}>
       <legend className="sr-only">{texte.auswahl.optionen}</legend>
-      <div className={aufgabe.vorgabe ? NEBENEINANDER : 'contents'}>
+      <div className={aufgabe.vorgabe ? TAFELPAAR : 'contents'}>
         {aufgabe.vorgabe ? (
-          <p
-            className={`webplatte flex items-center justify-center px-5 py-14 text-center font-bold text-balance ${aufgabe.vorgabe.text.length < 16 ? 'text-display-1' : 'text-30 md:text-36'}`}
-          >
-            <InhaltText inhalt={aufgabe.vorgabe} gross />
-          </p>
+          <div className="lerntafel worttafel">
+            <p className={`font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
+              <InhaltText inhalt={aufgabe.vorgabe} gross />
+            </p>
+            {kurz ? (
+              <Loesungsfach
+                im="zeile"
+                wort={gelegt === null ? null : (aufgabe.optionen[gelegt]?.text ?? null)}
+                stand={auswertung ? 'geloest' : gelegt === null ? 'leer' : 'gelegt'}
+                sprache={aufgabe.optionen[0]?.sprache ?? sprache}
+              />
+            ) : null}
+          </div>
         ) : null}
         <p id={`${id}-tasten`} className="sr-only">
           {formatiere(texte.auswahl.tasten, { n: reihe.length }, sprache, ziffern)}
         </p>
         <div
           ref={gruppe}
-          className={`antworten grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+          className={`antwortreihe ${aufgabe.vorgabe ? '' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {
             const option = aufgabe.optionen[i];
             if (!option) return null;
             const gewaehlt = antwort?.wahl === i;
-            const [platte, ziffer] = optionsfarben(gewaehlt, auswertung ? i === aufgabe.richtig : null);
+            const stand = plattenstand(gewaehlt, auswertung ? i === aufgabe.richtig : null);
             return (
               <label key={i} className="block cursor-pointer">
                 <input
@@ -76,11 +89,11 @@ export default function Auswahl({
                   onChange={() => setzeAntwort({ typ: 'auswahl', wahl: i })}
                   className="peer sr-only"
                 />
-                <span className={`${OPTION} ${platte}`}>
-                  <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
-                    {zahl(pos + 1, sprache, ziffern)}
+                <span className={`${OPTION} ${PLATTE[stand]}`}>
+                  <Plattenstern ziffer={zahl(pos + 1, sprache, ziffern)} stand={stand} />
+                  <span className="plattentext">
+                    <InhaltText inhalt={option} />
                   </span>
-                  <InhaltText inhalt={option} />
                 </span>
               </label>
             );

@@ -3,7 +3,8 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
 import type { UiSprache } from '../typen';
-import { OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
+import { OPTION, PLATTE, plattenstand } from './optionsstil';
+import { Plattenstern } from './Plattenstern';
 
 export type WahlOption = { index: number; inhalt: ReactNode };
 
@@ -75,24 +76,22 @@ export function Wahlgruppe({
       </p>
       <div
         ref={gruppe}
-        className={`antworten grid auto-rows-fr gap-3 ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : ''}`}
+        className={`antwortreihe ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : 'antwortreihe-fest'}`}
         onKeyDown={taste}
       >
         {optionen.map(({ index, inhalt }, pos) => {
           const ist = gewaehlt === index;
           const loest = richtig !== null && index === richtig;
           const daneben = richtig !== null && ist && !loest;
-          const [platte, ziffer] = optionsfarben(ist, richtig === null ? null : loest);
+          const stand = plattenstand(ist, richtig === null ? null : loest);
           return (
             <label key={index} className="block cursor-pointer">
               <input type="radio" name={`${id}-wahl`} value={index} checked={ist} onChange={() => setze(index)} className="peer sr-only" />
-              <span className={`${OPTION} ${gross ? 'font-bold' : ''} ${platte}`}>
-                <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
-                  {zahl(pos + 1, sprache, ziffern)}
-                </span>
-                <span className="min-w-0 flex-1">{inhalt}</span>
-                {loest ? <span className="text-16 font-bold">{markeRichtig}</span> : null}
-                {daneben ? <span className="text-16 font-bold">{markeFalsch}</span> : null}
+              <span className={`${OPTION} ${gross ? 'font-bold' : ''} ${PLATTE[stand]}`}>
+                <Plattenstern ziffer={zahl(pos + 1, sprache, ziffern)} stand={stand} />
+                <span className="plattentext">{inhalt}</span>
+                {loest ? <span className="plattenmarke">{markeRichtig}</span> : null}
+                {daneben ? <span className="plattenmarke">{markeFalsch}</span> : null}
               </span>
             </label>
           );

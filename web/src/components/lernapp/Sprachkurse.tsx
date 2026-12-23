@@ -1,68 +1,46 @@
 import { ArrowRight } from 'lucide-react';
+import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
 import { lernAdresse } from '@/lib/lernapp/adressen';
-import { richtung, zerlegeRichtung, type Oberflaeche, type RichtungId } from '@/lib/lernapp/kurse';
+import { zerlegeRichtung, type Oberflaeche, type RichtungId } from '@/lib/lernapp/kurse';
 import { kursTitel } from '@/lib/lernapp/kurstitel';
 import { lernTexte } from '@/lib/lernapp/texte';
-import { GLASUR, type KursGlasur, KursKarte } from './KursKarte';
 
-/** Glasur und Charakterbuchstabe je Zielsprache: ß, ğ und ض (Arabisch heißt „die Sprache des Ḍād“). */
-const ZIEL: Record<Oberflaeche, { glasur: KursGlasur; zeichen: string }> = {
-  de: { glasur: 'koralle', zeichen: 'ß' },
-  tr: { glasur: 'kobalt', zeichen: 'ğ' },
-  ar: { glasur: 'tuerkis', zeichen: 'ض' },
-};
+/** Charakterbuchstabe je Zielsprache: ß, ğ und Ḍād (Arabisch heißt „die Sprache des Ḍād“). */
+export const ZEICHEN: Record<Oberflaeche, string> = { de: 'ß', tr: 'ğ', ar: zeichen(BUCHSTABEN.find((b) => b.slug === 'dad')!) };
 
-/** Die drei Zielsprachen als Fliesen Kante an Kante (Lern-Hub der Website): dieselben Glasuren und Buchstaben wie in der Kurswahl. */
+/** Grün trägt, zwei Stufen nebeneinander: die erste Lade in Zypresse, die zweite in Salbei – egal welche Sprachen darin liegen. */
+const GLASUREN = ['bg-zypresse', 'bg-salbei'] as const;
+export const glasurVon = (richtungen: readonly RichtungId[], nr: number) => GLASUREN[nr % Math.min(GLASUREN.length, richtungen.length)]!;
+
+/** Die drei Zielsprachen als Fliesen Kante an Kante (Lern-Hub der Website): dieselben Buchstaben wie in der Kurswahl. */
 export function Kursfliesen({ className = '' }: { className?: string }) {
   return (
     <span aria-hidden className={`grid grid-cols-3 text-48 leading-none font-bold text-gold ${className}`}>
-      {(['de', 'tr', 'ar'] as const).map((ziel) => (
+      {(
+        [
+          ['de', 'bg-zypresse'],
+          ['tr', 'bg-gruen-950'],
+          ['ar', 'bg-salbei'],
+        ] as const
+      ).map(([ziel, flaeche]) => (
         <span
           key={ziel}
           lang={ziel}
-          className={`flex items-center justify-center ${GLASUR[ZIEL[ziel].glasur].flaeche} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
+          className={`flex items-center justify-center ${flaeche} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
         >
-          {ZIEL[ziel].zeichen}
+          {ZEICHEN[ziel]}
         </span>
       ))}
     </span>
   );
 }
 
-/** Tafeln der Sprachkurse auf der Startseite. */
-export function Sprachkurse({ ui, richtungen }: { ui: Oberflaeche; richtungen: RichtungId[] }) {
-  const t = lernTexte(ui);
-  return (
-    <ul className="wischreihe gap-1.5 [--wischbreite:68vw] md:grid md:grid-cols-2">
-      {richtungen.map((r) => {
-        const { ziel, ausgang } = zerlegeRichtung(r);
-        return (
-          <KursKarte
-            key={r}
-            adresse={lernAdresse(ui, r)}
-            titel={kursTitel(ui, r)}
-            eigenname={{ text: lernTexte(ziel)('sprache.eigenname'), lang: ziel, dir: richtung(ziel) }}
-            text={t(`kurse.fuer.${ausgang}`)}
-            stufen={t('kurse.stufen')}
-            glasur={ZIEL[ziel].glasur}
-            zeichen={
-              <span lang={ziel} className={ziel === 'ar' ? 'font-arabic font-bold' : 'font-display font-bold'}>
-                {ZIEL[ziel].zeichen}
-              </span>
-            }
-          />
-        );
-      })}
-    </ul>
-  );
-}
-
-/** Dieselben Kurse als Zeilen: auf „Fortschritt“, solange noch nichts gelernt ist (dort trägt die Woche das Bild). */
+/** Sprachkurse als Zeilen: auf dem Start für die anderen Ausgangssprachen, auf „Fortschritt“, solange noch nichts gelernt ist. */
 export function Kurszeilen({ ui, richtungen }: { ui: Oberflaeche; richtungen: RichtungId[] }) {
   const t = lernTexte(ui);
   return (
     <ul className="flex flex-col border-b-2 border-tinte">
-      {richtungen.map((r) => {
+      {richtungen.map((r, nr) => {
         const { ziel, ausgang } = zerlegeRichtung(r);
         return (
           <li key={r} className="border-t-2 border-tinte">
@@ -70,9 +48,9 @@ export function Kurszeilen({ ui, richtungen }: { ui: Oberflaeche; richtungen: Ri
               <span
                 aria-hidden
                 lang={ziel}
-                className={`flex size-24 shrink-0 items-center justify-center text-48 leading-none font-bold text-gold md:size-32 md:text-display-1 ${GLASUR[ZIEL[ziel].glasur].flaeche} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
+                className={`flex size-24 shrink-0 items-center justify-center text-48 leading-none font-bold text-gold md:size-32 md:text-display-1 ${glasurVon(richtungen, nr)} ${ziel === 'ar' ? 'font-arabic' : 'font-display'}`}
               >
-                {ZIEL[ziel].zeichen}
+                {ZEICHEN[ziel]}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:gap-6">
                 <span className="font-display text-30 leading-none font-bold underline-offset-6 group-hover:underline md:text-48">

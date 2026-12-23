@@ -21,11 +21,11 @@ export function LueckeSatz({
 }) {
   const dir = richtung(aufgabe.sprache);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="lerntafel">
       <p
         lang={aufgabe.sprache}
         dir={dir}
-        className={`webplatte-hell flex-1 content-center px-5 py-12 md:px-8 md:py-14 ${aufgabe.sprache === 'ar' ? 'font-arabic text-arabisch-2 [--text-arabisch-2:var(--text-arabisch-1)]' : 'text-24 leading-loose font-bold md:text-30 md:leading-loose'}`}
+        className={`tafelsatz ${aufgabe.sprache === 'ar' ? 'font-arabic text-arabisch-2 [--text-arabisch-2:var(--text-arabisch-1)]' : 'text-30 font-bold text-balance md:text-36'}`}
       >
         {aufgabe.vor}
         {luecke}
@@ -35,7 +35,7 @@ export function LueckeSatz({
         {`${aufgabe.vor} … ${aufgabe.nach}`}
       </p>
       {aufgabe.hilfe ? (
-        <p className="text-18 text-tinte-2">
+        <p className="tafelhilfe text-18">
           {hilfe}{' '}
           <bdi lang={aufgabe.hilfe.sprache} dir={richtung(aufgabe.hilfe.sprache)}>
             {aufgabe.hilfe.text}

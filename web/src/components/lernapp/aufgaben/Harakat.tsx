@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { beschreibe, harakatReihenfolge } from '@/lib/lernapp/aufgaben/auswertung/harakat';
 import { richtung, type AufgabenProps } from '../typen';
+import { Loesungsfach } from './Loesungsfach';
 import { Optionsgruppe } from './Optionsgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -26,6 +27,7 @@ export default function Harakat({
   const t = texte.harakat;
   const reihe = useMemo(() => harakatReihenfolge(aufgabe), [aufgabe]);
   const v = aufgabe.vorgabe;
+  const gelegt = auswertung ? aufgabe.richtig : (antwort?.wahl ?? null);
   return (
     <Optionsgruppe
       legende={t.optionen}
@@ -42,12 +44,20 @@ export default function Harakat({
       beschreibung={(i) => beschreibe(aufgabe.optionen[i]?.text ?? '', t.zeichen)}
       kopf={
         v ? (
-          <p className="webplatte flex flex-wrap items-center justify-center gap-x-3 px-5 py-12 text-24 md:text-30">
-            {t.bedeutung}{' '}
-            <bdi lang={v.sprache} dir={richtung(v.sprache)} className="font-bold">
-              {v.text}
-            </bdi>
-          </p>
+          <div className="lerntafel schreibtafel">
+            <p className="flex flex-wrap items-center justify-center gap-x-3 text-24 md:text-30">
+              {t.bedeutung}{' '}
+              <bdi lang={v.sprache} dir={richtung(v.sprache)} className="font-bold">
+                {v.text}
+              </bdi>
+            </p>
+            <Loesungsfach
+              im="zeile"
+              wort={gelegt === null ? null : (aufgabe.optionen[gelegt]?.text ?? null)}
+              stand={auswertung ? 'geloest' : gelegt === null ? 'leer' : 'gelegt'}
+              sprache="ar"
+            />
+          </div>
         ) : null
       }
     />

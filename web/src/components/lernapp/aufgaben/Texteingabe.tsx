@@ -64,7 +64,7 @@ export function Texteingabe({
         aria-describedby={beschreibung}
         onChange={(e) => setzeWert(e.target.value)}
         onSelect={m.merke}
-        className={`schreiblinie ${feldKlasse(sprache, status)}`}
+        className={`schreibfeld ${feldKlasse(sprache, status)}`}
       />
       <Zeichenhilfe
         sprache={sprache}

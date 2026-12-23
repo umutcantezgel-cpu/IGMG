@@ -1,9 +1,15 @@
+import type { CSSProperties } from 'react';
+
 /** Wolle der gelösten Aufgaben, der Reihe nach: Grund und Muster wie im Teppich des Kurses */
 const WOLLE = ['bg-zypresse text-gold', 'bg-gold text-koralle', 'bg-salbei text-weiss', 'bg-koralle text-gold', 'bg-gruen-700 text-weiss'];
+
+/** Zeit, bis der Knoten von der Tafel im Band ankommt (`knoten-wandert` in `aufgabe.css`); so lange wartet das Stück */
+const KNOTEN_WEG = '520ms';
 
 /**
  * Lektionsleiste (B-28): füllt sich je abgeschlossener Aufgabe vom Zeilenanfang aus (`scale` auf der Füllung, Ursprung
  * am Anfang; in Rechts-nach-links wird die Leiste über `rtl:` gespiegelt). Bei reduzierter Bewegung ohne Übergang.
+ * Ist die laufende Aufgabe gelöst, wandert der Knoten von der Tafel an seine Stelle im Band und webt das Stück.
  * `role="progressbar"` mit Wert in Prozent und lesbarem Text.
  */
 export function Fortschrittsleiste({
@@ -30,14 +36,22 @@ export function Fortschrittsleiste({
         aria-valuetext={wertText}
         className="webleiste flex h-6 w-full gap-px md:h-8"
       >
-        {fliesen.gesetzt.map((da, i) => (
-          <span key={i} className={`kettfaden flex-1 rtl:-scale-x-100 ${i === fliesen.hier ? 'border-b-4 border-tinte' : ''}`}>
+        {fliesen.gesetzt.map((da, i) => {
+          const eben = da && i === fliesen.hier;
+          return (
             <span
-              className={`webband block h-full transition-transform duration-(--dauer-wechsel) ease-standard motion-reduce:transition-none ${WOLLE[i % WOLLE.length]}`}
-              style={{ scale: da ? '1 1' : '0 1', transformOrigin: '0 50%' }}
-            />
-          </span>
-        ))}
+              key={i}
+              className={`kettfaden relative flex-1 rtl:-scale-x-100 ${i === fliesen.hier ? 'border-b-4 border-tinte' : ''}`}
+              style={{ '--ort': (i + 0.5) / fliesen.gesetzt.length } as CSSProperties}
+            >
+              <span
+                className={`webband block h-full transition-transform duration-(--dauer-wechsel) ease-standard motion-reduce:transition-none ${WOLLE[i % WOLLE.length]}`}
+                style={{ scale: da ? '1 1' : '0 1', transformOrigin: '0 50%', transitionDelay: eben ? KNOTEN_WEG : undefined }}
+              />
+              {eben ? <span aria-hidden className="wanderknoten sternform" /> : null}
+            </span>
+          );
+        })}
       </div>
     );
   }

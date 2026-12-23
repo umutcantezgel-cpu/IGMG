@@ -5,14 +5,15 @@ import type { Inhalt } from '@/lib/lernapp/aufgaben/grundlagen';
 import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import { richtung, type UiSprache } from '../typen';
-import { NEBENEINANDER, OPTION, OPTION_ZIFFER, optionsfarben } from './optionsstil';
+import { OPTION, PLATTE, plattenstand, TAFELPAAR } from './optionsstil';
+import { Plattenstern } from './Plattenstern';
 
 /**
  * Radiogruppe der Übungstypen mit Wahl (PLAN §4: `bild_wort`, `hoeren_waehlen`, `minimalpaare`, `luecke`, `harakat`; L2-03:
  * `wahr_falsch`, `zuordnen` je Eintrag, `fallfrage`, `koran_wort`) nach
  * dem Muster von `Auswahl.tsx`: echte Optionsfelder (Pfeiltasten folgen der Schreibrichtung), Ziffern 1–n wählen direkt,
- * Enter prüft. Nach dem Prüfen: richtige Option grün, gewählte andere in Fehlerfarbe, Rest gedämpft – Farbe nie allein (das
- * Rückmeldeblatt sagt es in Worten).
+ * Enter prüft. Nach dem Prüfen: richtige Option grün mit Haken, gewählte andere in Fehlerfarbe mit Strich, Rest gedämpft –
+ * Farbe nie allein (das Rückmeldeblatt sagt es in Worten).
  */
 export function Optionsgruppe({
   legende,
@@ -83,28 +84,28 @@ export function Optionsgruppe({
 
   return (
     <fieldset
-      className={`flex flex-col gap-5 ${kacheln ? 'kacheln' : ''}`}
+      className={`flex flex-col gap-5 ${kacheln ? 'kurzwahl' : ''}`}
       disabled={gesperrt}
       aria-describedby={beschriebenVon ? `${beschriebenVon} ${id}-tasten` : `${id}-tasten`}
     >
       <legend className="sr-only" lang={legendeSprache} dir={legendeSprache ? richtung(legendeSprache) : undefined}>
         {legende}
       </legend>
-      <div className={kopf && !untereinander ? NEBENEINANDER : 'contents'}>
+      <div className={kopf && !untereinander ? TAFELPAAR : 'contents'}>
         {kopf}
         <p id={`${id}-tasten`} className="sr-only">
           {formatiere(tasten, { n: reihe.length }, ui, ziffern)}
         </p>
         <div
           ref={gruppe}
-          className={`antworten grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+          className={`antwortreihe optionsreihe ${gross || (kopf && !untereinander) ? '' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {
             const option = optionen[i];
             if (!option) return null;
             const gewaehlt = wahl === i;
-            const [platte, ziffer] = optionsfarben(gewaehlt, richtig === null ? null : i === richtig);
+            const stand = plattenstand(gewaehlt, richtig === null ? null : i === richtig);
             const text = beschreibung?.(i);
             return (
               <Fragment key={i}>
@@ -118,11 +119,11 @@ export function Optionsgruppe({
                     onChange={() => setzeWahl(i)}
                     className="peer sr-only"
                   />
-                  <span className={`${OPTION} ${gross ? 'text-30' : ''} ${platte}`}>
-                    <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
-                      {zahl(pos + 1, ui, ziffern)}
+                  <span className={`${OPTION} ${gross ? 'text-30' : ''} ${PLATTE[stand]}`}>
+                    <Plattenstern ziffer={zahl(pos + 1, ui, ziffern)} stand={stand} />
+                    <span className="plattentext">
+                      {alsText ? <span>{option.text}</span> : <InhaltText inhalt={option} gross={gross} />}
                     </span>
-                    {alsText ? <span>{option.text}</span> : <InhaltText inhalt={option} gross={gross} />}
                   </span>
                 </label>
                 {/* außerhalb des Labels: Beschreibung, nicht Teil des Namens */}

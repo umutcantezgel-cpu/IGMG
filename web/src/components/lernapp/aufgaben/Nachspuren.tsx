@@ -92,21 +92,21 @@ export default function Nachspuren({
   }
 
   return (
-    <div className="nachspur">
-      <div className="flex items-center gap-4 [grid-area:weg]">
-        <Schreibweg buchstabe={buchstabe} id={`${id}-weg`} bild={name} className="size-20 shrink-0 bg-sand md:size-40" />
-        <p className="text-16 text-tinte-2">{texte.vorschlag}</p>
+    <div className="spurpaar">
+      <div className="lerntafel spurtafel">
+        <Schreibweg buchstabe={buchstabe} id={`${id}-weg`} bild={name} ton="dunkel" eng className="spurbild" />
+        <p className="text-18 font-bold md:text-24" aria-live="off">
+          {alles ? texte.geschafft : formatiere(texte.zugNr, { nr: zug + 1, anzahl: weg.zuege.length }, sprache, ziffern)}
+        </p>
+        <p className="tafelhilfe text-16">{texte.vorschlag}</p>
       </div>
-      <p className="text-18 font-bold [grid-area:zug]" aria-live="off">
-        {alles ? texte.geschafft : formatiere(texte.zugNr, { nr: zug + 1, anzahl: weg.zuege.length }, sprache, ziffern)}
-      </p>
       <svg
         ref={svg}
         data-taglicht
         viewBox={`${vx} ${vy} ${vb} ${vh}`}
         role="img"
         aria-label={formatiere(texte.zeichenfeld, { name }, sprache, ziffern)}
-        className="nachspur-feld touch-none select-none"
+        className={`spurfeld touch-none select-none ${alles ? 'spurfeld-fertig' : ''}`}
         onPointerDown={los}
         onPointerMove={bewege}
         onPointerUp={ende}
@@ -163,13 +163,13 @@ export default function Nachspuren({
           />
         ) : null}
       </svg>
-      <div className="flex min-h-12 flex-wrap items-center gap-3 [grid-area:papier]">
+      <div className="flex min-h-12 flex-wrap items-center gap-3">
         {fast ? <p className="text-18 font-bold text-warnung">{texte.nochmal}</p> : null}
         {!alles && !gesperrt ? (
           <button
             type="button"
             onClick={() => fertig('papier')}
-            className="ms-auto min-h-12 rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 hover:bg-gruen-50"
+            className="ms-auto min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 hover:bg-gruen-50"
           >
             {texte.papier}
           </button>

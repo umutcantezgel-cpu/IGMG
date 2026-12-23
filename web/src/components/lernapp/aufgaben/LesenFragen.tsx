@@ -163,9 +163,14 @@ export default function LesenFragen({
     <div className="lesepult">
       <section
         aria-labelledby={`${id}-text`}
-        className="flex flex-col gap-3 p-4 flaeche [--text-arabisch-3:var(--text-arabisch-2)] md:gap-4 md:p-8"
+        className="leseblatt flex flex-col gap-3 p-4 flaeche [--text-arabisch-3:var(--text-arabisch-2)] md:gap-4 md:p-8"
       >
-        <h3 id={`${id}-text`} ref={textKopf} tabIndex={-1} className="text-20 font-bold outline-none md:text-24">
+        <h3
+          id={`${id}-text`}
+          ref={textKopf}
+          tabIndex={-1}
+          className="lerntafel tafel-titel text-24 leading-ueberschrift font-bold outline-none md:text-30"
+        >
           {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.lesenFragen.text}
         </h3>
         {langerText ? (

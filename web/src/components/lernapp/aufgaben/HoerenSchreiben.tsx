@@ -29,7 +29,7 @@ export default function HoerenSchreiben(props: AufgabenProps<'hoeren_schreiben'>
   );
   if (!aufgabe.hoeren.audio) return abspieler;
   return (
-    <div className="nebeneinander">
+    <div className="tafelpaar">
       {abspieler}
       <Texteingabe
         id={`${id}-antwort`}

@@ -14,6 +14,7 @@ import { frischAbgeleitet, meldeStand, vorhandenesProfil } from '@/lib/lernapp/o
 import { baueWiederholung, einheitDerKarte } from '@/lib/lernapp/oberflaeche/wiederholung';
 import type { Paket } from '@/lib/lernapp/paket/typen';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
+import { LadeTafel } from '../LadeTafel';
 import { Leerfeld } from '../Leerfeld';
 import type { MeldenTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
@@ -115,7 +116,7 @@ export function WiederholenInsel({
   useAusgangVorladen(z.art === 'bereit');
 
   const fehlt = <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
-  if (z.art === 'laedt') return <p className="text-18 text-tinte-2">{texte.laedt}</p>;
+  if (z.art === 'laedt') return <LadeTafel text={texte.laedt} />;
   // nichts fällig: Die Wand ist fertig
   if (z.art === 'leer') return <Leerfeld lage="fertig" text={texte.leer} weg={lernpfad} />;
   if (z.art === 'fehlt') return fehlt;
@@ -132,7 +133,7 @@ export function WiederholenInsel({
   };
   return (
     <SpielerGrenze ersatz={fehlt}>
-      <Suspense fallback={<p className="text-18 text-tinte-2">{texte.laedt}</p>}>
+      <Suspense fallback={<LadeTafel text={texte.laedt} />}>
         <Spieler
           lektion={lektion}
           texte={spielerTexte}

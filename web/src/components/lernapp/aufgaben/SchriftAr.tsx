@@ -5,7 +5,9 @@ import { buchstabeFuer, formen, zeichen } from '@/lib/elifbe/alphabet';
 import { silbeFuer } from '@/lib/elifbe/silben';
 import { schriftOptionen, schriftReihenfolge } from '@/lib/lernapp/aufgaben/auswertung/schrift_ar';
 import { formatiere } from '@/lib/lernapp/format';
-import type { AufgabenProps } from '../typen';
+import type { AufgabenProps, UiSprache } from '../typen';
+import { Loesungsfach } from './Loesungsfach';
+import { TAFELPAAR } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -19,7 +21,7 @@ const ARABISCH = 'font-arabic';
 /**
  * Übungstyp `schrift_ar` (PLAN §4.4): Elifbe-Logik im Lektionsspieler. Buchstaben und Silben entstehen aus Codepunkten
  * (`lib/elifbe/alphabet.ts`, `silben.ts`), Namen aus `messages/lernapp` (`aufgaben2.schriftAr.namen`). Die gezeigte
- * Glyphe trägt nur eine neutrale Beschriftung (der Name wäre die Lösung). Nachspuren lädt erst bei Bedarf.
+ * Glyphe trägt nur eine neutrale Beschriftung (der Name wäre die Lösung). Unter der Schreiblinie liegt das Fach für die Antwort. Nachspuren lädt erst bei Bedarf.
  */
 export default function SchriftAr({
   aufgabe,
@@ -42,7 +44,7 @@ export default function SchriftAr({
 
   if (aufgabe.art === 'nachspuren')
     return (
-      <Suspense fallback={<p className="text-18 text-tinte-2">{t.laedt}</p>}>
+      <Suspense fallback={<p className="lerntafel tafel-laedt text-18">{t.laedt}</p>}>
         <Nachspuren
           buchstabe={b}
           name={t.namen[aufgabe.ziel]}
@@ -57,44 +59,60 @@ export default function SchriftAr({
 
   let vorgabe: string;
   let beschriftung: string;
-  let option: (slug: (typeof slugs)[number]) => ReactNode;
+  /** Antwort als Text und ihre Sprache (Buchstabe: Arabisch, Name und Umschrift: Oberfläche) */
+  let wort: (slug: (typeof slugs)[number]) => string;
+  let wortSprache: UiSprache = sprache;
   if (aufgabe.art === 'erkennen') {
     vorgabe = zeichen(b);
     beschriftung = t.zeichen;
-    option = (s) => t.namen[s];
+    wort = (s) => t.namen[s];
   } else if (aufgabe.art === 'zuordnen') {
     const form = aufgabe.form ?? 'ende';
     vorgabe = formen(b)[form];
     beschriftung = formatiere(t.formZeichen, { form: t.form[form] }, sprache, ziffern);
-    option = (s) => {
+    wortSprache = 'ar';
+    wort = (s) => {
       const x = buchstabeFuer(s);
-      return x ? (
-        <span lang="ar" dir="rtl" className={`${ARABISCH} text-arabisch-2`}>
-          {zeichen(x)}
-        </span>
-      ) : (
-        s
-      );
+      return x ? zeichen(x) : s;
     };
   } else {
     const vokal = aufgabe.vokal ?? 'fatha';
     vorgabe = silbeFuer(aufgabe.ziel, vokal)?.text ?? zeichen(b);
     beschriftung = t.silbe;
-    option = (s) => silbeFuer(s, vokal)?.umschrift[umschrift] ?? s;
+    wort = (s) => silbeFuer(s, vokal)?.umschrift[umschrift] ?? s;
   }
+  const option = (s: (typeof slugs)[number]): ReactNode =>
+    wortSprache === 'ar' ? (
+      <span lang="ar" dir="rtl" className={`${ARABISCH} text-arabisch-2`}>
+        {wort(s)}
+      </span>
+    ) : (
+      wort(s)
+    );
+  // die richtige Antwort steht im Inhalt an erster Stelle (`schriftOptionen`)
+  const gewaehlt = antwort && 'wahl' in antwort ? antwort.wahl : null;
+  const gelegt = auswertung ? 0 : gewaehlt;
 
   return (
-    <div className={`nebeneinander lettern ${reihe.length === 3 ? 'lettern-drei' : ''}`}>
-      <p className="meschk">
-        <span role="img" aria-label={beschriftung} lang="ar" dir="rtl" className={`${ARABISCH} buchstabe-riesig`}>
-          {vorgabe}
-        </span>
-      </p>
+    <div className={`${TAFELPAAR} kurzwahl ${reihe.length === 3 ? 'kurzwahl-drei' : ''}`}>
+      <div className="lerntafel schreibtafel buchstabe-ar">
+        <p className="buchstabenzeile">
+          <span role="img" aria-label={beschriftung} lang="ar" dir="rtl" className={ARABISCH}>
+            {vorgabe}
+          </span>
+        </p>
+        <Loesungsfach
+          im="zeile"
+          wort={gelegt === null ? null : wort(slugs[gelegt]!)}
+          stand={auswertung ? 'geloest' : gelegt === null ? 'leer' : 'gelegt'}
+          sprache={wortSprache}
+        />
+      </div>
       <Wahlgruppe
         legende={beschriftung}
         tasten={g.tasten}
         optionen={reihe.map((i) => ({ index: i, inhalt: option(slugs[i]!) }))}
-        gewaehlt={antwort && 'wahl' in antwort ? antwort.wahl : null}
+        gewaehlt={gewaehlt}
         richtig={auswertung ? 0 : null}
         gesperrt={gesperrt}
         setze={(wahl) => setzeAntwort({ typ: 'schrift_ar', wahl })}

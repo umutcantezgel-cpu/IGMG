@@ -12,7 +12,7 @@ import { Wahlgruppe } from './Wahlgruppe';
 export { bewerteGeschichte as bewerte } from '@/lib/lernapp/aufgaben/auswertung/geschichte';
 
 /** der eine Schritt voran */
-const VORAN = 'min-h-14 druck rounded-pill bg-gruen-700 px-10 text-20 font-bold text-weiss hover:bg-gruen-800';
+const VORAN = 'min-h-14 druck rounded-pill bg-gruen-700 px-5 text-20 whitespace-nowrap font-bold text-weiss hover:bg-gruen-800 md:px-10';
 const KNOPF =
   'min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-3 leading-tight font-bold text-gruen-800 hover:bg-gruen-50 md:px-6';
 
@@ -84,13 +84,13 @@ export default function Geschichte({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col">
+      {aufgabe.titel ? (
+        <p className="lerntafel tafel-titel text-30 leading-ueberschrift font-bold text-balance md:text-48">
+          <InhaltText inhalt={aufgabe.titel} />
+        </p>
+      ) : null}
       <div className="handschrift">
-        {aufgabe.titel ? (
-          <p className="unvan text-24 leading-ueberschrift font-bold text-balance md:text-36">
-            <InhaltText inhalt={aufgabe.titel} />
-          </p>
-        ) : null}
         <ol className="flex flex-col gap-4 md:gap-6">
           {schritte.slice(0, pos + 1).map((s, i) => {
             const letzte = i === pos;
@@ -98,9 +98,16 @@ export default function Geschichte({
             if (s.art === 'zeile') {
               const z = aufgabe.zeilen[s.index]!;
               return (
-                <li key={`z${s.index}`} ref={ziel} tabIndex={-1} className={`zeile ${letzte ? '' : 'zeile-alt'}`}>
+                <li
+                  key={`z${s.index}`}
+                  ref={ziel}
+                  tabIndex={-1}
+                  className={`zeile ${letzte ? 'lerntafel tafel-text zeile-jetzt' : 'zeile-alt'}`}
+                >
                   {z.sprecher ? (
-                    <span className={`person person-${z.sprecher} text-16 font-bold text-tinte-2`}>{t.gemeinsam.person[z.sprecher]}</span>
+                    <span className={`person person-${z.sprecher} text-16 font-bold ${letzte ? '' : 'text-tinte-2'}`}>
+                      {t.gemeinsam.person[z.sprecher]}
+                    </span>
                   ) : null}
                   <span className={letzte ? 'text-24 leading-snug font-bold md:text-30' : 'text-18 leading-snug md:text-24'}>
                     <InhaltText inhalt={z.zeile} gross />
@@ -108,7 +115,9 @@ export default function Geschichte({
                   <Anhoeren audio={z.zeile.audio} texte={t.gemeinsam} aus={!optionen.hoeren} />
                   {z.uebersetzung ? (
                     <details className="text-16 md:text-18">
-                      <summary className="min-h-11 cursor-pointer py-2 text-16 font-bold text-gruen-800">
+                      <summary
+                        className={`min-h-12 cursor-pointer py-3 text-16 font-bold ${letzte ? 'text-weiss outline-weiss' : 'text-gruen-800'}`}
+                      >
                         {t.gemeinsam.uebersetzung}
                       </summary>
                       <InhaltText inhalt={z.uebersetzung} />
@@ -121,13 +130,8 @@ export default function Geschichte({
             const beantwortet = wahlen[s.index];
             const reihe = frageReihenfolge(aufgabe, s.index);
             return (
-              <li
-                key={`f${s.index}`}
-                ref={ziel}
-                tabIndex={-1}
-                className="flex scroll-mb-28 flex-col gap-4 border-t-2 border-gold pt-4 outline-none"
-              >
-                <p className="text-20 font-bold md:text-24">
+              <li key={`f${s.index}`} ref={ziel} tabIndex={-1} className="flex scroll-mb-28 flex-col gap-4 outline-none">
+                <p className="lerntafel tafel-titel text-20 leading-snug font-bold md:text-30">
                   {t.geschichte.frage}: <InhaltText inhalt={f.frage} />
                 </p>
                 <Wahlgruppe
@@ -171,14 +175,14 @@ export default function Geschichte({
         ) : null}
       </div>
       {gesperrt || auswertung ? null : offeneFrage ? null : amEnde ? (
-        <div className="mt-auto flex flex-col gap-3 max-md:contents">
-          <p className="text-18">{t.geschichte.fertig}</p>
+        <div className="mt-auto flex flex-col gap-3 pt-6 max-md:contents">
+          <p className="mt-6 text-18 md:mt-0">{t.geschichte.fertig}</p>
           <button type="button" onClick={abschliessen} className={`${VORAN} uebung-knopf`}>
             {t.geschichte.abschliessen}
           </button>
         </div>
       ) : (
-        <div className="uebung-knopf flex gap-3 bg-papier max-md:*:flex-1">
+        <div className="uebung-knopf flex gap-3 bg-papier max-md:*:flex-auto md:mt-6">
           <button type="button" onClick={() => weiter()} className={VORAN}>
             {t.geschichte.weiterLesen}
           </button>

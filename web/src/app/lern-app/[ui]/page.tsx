@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { AMPEL, FLAMME } from '@/components/lernapp/ampel';
 import { KursKarte } from '@/components/lernapp/KursKarte';
+import { LERNSTAND_SOFORT } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
-import { Sprachkurse } from '@/components/lernapp/Sprachkurse';
+import { Setzkasten } from '@/components/lernapp/Setzkasten';
+import { Kurszeilen } from '@/components/lernapp/Sprachkurse';
 import { AusgangInsel } from '@/components/lernapp/inseln/AusgangInsel';
 import { HeuteInsel } from '@/components/lernapp/inseln/HeuteInsel';
 import { ChevronDown } from 'lucide-react';
-import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
 import { KURS_SLUGS, kursInOberflaeche, OBERFLAECHEN, richtung, richtungenAus } from '@/lib/lernapp/kurse';
@@ -26,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Start der Lern-App (PLAN §3.1, AUFTRAG §6 Station 1): Insel „Heute“ (Tagesziel, Weiter lernen, fällige Wiederholung
  * aus dem Stand auf dem Gerät), Kurswahl aus `kurse.ts` – zuerst die Sprachkurse der Oberflächensprache, die übrigen
  * Ausgangssprachen aufklappbar; Wissen mit Hinweis „auf Deutsch“ (außer in de), Koran-Arabisch nicht in `ar`.
+ * Auf einem neuen Gerät ist die Kurswahl die Bühne (`Setzkasten`); „Heute“ kommt mit der ersten Lektion, der Merker
+ * `LERNSTAND_SOFORT` hält ihm bei Wiederkehrenden vor dem ersten Zeichnen den Platz frei.
  * Statisch, ohne Cookies; Schalter `lernapp` aus → 404.
  */
 export default async function LernAppStart() {
@@ -36,7 +38,14 @@ export default async function LernAppStart() {
   const andere = OBERFLAECHEN.filter((s) => s !== ui);
   return (
     <Rahmen ui={ui} bereich="start" pfad="">
-      <Seitenkopf titel={t('start.titel')} einleitung={t('start.einleitung')} kante="var(--color-gruen-950)" />
+      <script dangerouslySetInnerHTML={{ __html: LERNSTAND_SOFORT }} />
+      <Seitenkopf
+        knapp
+        titelKlasse="text-36 md:text-display-2"
+        titel={t('start.titel')}
+        einleitung={t('start.einleitung')}
+        kante="var(--color-gruen-950)"
+      />
       <HeuteInsel
         ui={ui}
         texte={rohTexte(ui, 'heute')}
@@ -47,17 +56,23 @@ export default async function LernAppStart() {
           kurs: Object.fromEntries(kurse.map((k) => [k, lernAdresse(ui, k)])),
         }}
       />
-      <div className="flex flex-col gap-abschnitt-klein pt-abschnitt-klein">
-        <section aria-labelledby="sprachen" className="flex flex-col gap-4 md:gap-6">
-          <div className="flex max-w-einleitung flex-col gap-1 md:gap-2">
-            <h2 id="sprachen" className="text-display-2 font-bold">
-              {t('kurse.sprachenTitel')}
-            </h2>
-            <p className="text-18 text-pretty text-tinte-2 md:text-20">{t('kurse.sprachenText')}</p>
+      <section aria-labelledby="sprachen" data-voll className="bg-gruen-950 pb-6 text-weiss md:pb-14">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 md:gap-8 md:px-8">
+          <h2 id="sprachen" className="text-24 font-bold md:text-display-2">
+            {t('kurse.sprachenTitel')}
+          </h2>
+          <Setzkasten ui={ui} richtungen={richtungenAus(ui)} />
+        </div>
+      </section>
+      <div className="flex flex-col gap-abschnitt-klein pt-8 md:pt-abschnitt-klein">
+        <section aria-labelledby="andere" className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col gap-2">
+            <h3 id="andere" className="text-24 font-bold text-balance md:text-36">
+              {t('kurse.andere')}
+            </h3>
+            <p className="max-w-text text-18 text-pretty text-tinte-2">{t('kurse.sprachenText')}</p>
           </div>
-          <Sprachkurse ui={ui} richtungen={richtungenAus(ui)} />
-          <div className="flex flex-col pt-2 md:pt-4">
-            <h3 className="pb-3 text-24 font-bold">{t('kurse.andere')}</h3>
+          <div className="flex flex-col">
             {andere.map((ausgang) => (
               <details key={ausgang} id={`kurse-aus-${ausgang}`} className="group border-t-2 border-tinte last:border-b-2">
                 <summary className="flex min-h-14 cursor-pointer items-center gap-3 py-2 text-18 font-bold md:min-h-16 md:py-3 md:text-20">
@@ -68,7 +83,7 @@ export default async function LernAppStart() {
                   <span className="font-normal text-tinte-2">{t(`kurse.fuer.${ausgang}`)}</span>
                 </summary>
                 <div className="pt-2 pb-6">
-                  <Sprachkurse ui={ui} richtungen={richtungenAus(ausgang)} />
+                  <Kurszeilen ui={ui} richtungen={richtungenAus(ausgang)} />
                 </div>
               </details>
             ))}
@@ -86,15 +101,10 @@ export default async function LernAppStart() {
               {t((await funktionAn('lernapp_wissen_vorschau')) ? 'kurse.wissenTextVorschau' : 'kurse.wissenText')}
             </p>
           </div>
-          <ul className="grid gap-1.5 md:grid-cols-2">
+          <ul className="grid gap-x-12 gap-y-6 pt-2 md:pt-4 lg:grid-cols-2">
             <KursKarte
               adresse={lernAdresse(ui, 'islam')}
-              zeichen={
-                <svg viewBox="4 18 32 45" className="h-28 w-auto md:h-36">
-                  <path d={AMPEL} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
-                  <path d={FLAMME} className="fill-lampe" />
-                </svg>
-              }
+              ding="buch"
               titel={t('kurse.islamTitel')}
               text={t('kurse.islamText')}
               stufen={t('kurse.eigeneStufen')}
@@ -103,12 +113,7 @@ export default async function LernAppStart() {
             {kursInOberflaeche('koran', ui) ? (
               <KursKarte
                 adresse={lernAdresse(ui, 'koran')}
-                zeichen={
-                  <span lang="ar" className="font-arabic font-bold">
-                    {zeichen(BUCHSTABEN.find((b) => b.slug === 'kaf')!)}
-                  </span>
-                }
-                glasur="tuerkis"
+                ding="regal"
                 titel={t('kurse.koranTitel')}
                 text={t('kurse.koranText')}
                 stufen={t('kurse.eigeneStufen')}

@@ -3,16 +3,18 @@
 import { useMemo } from 'react';
 import { ohneTonLoesbar, schriftWahlReihenfolge } from '@/lib/lernapp/aufgaben/auswertung/schrift_wahl';
 import { InhaltText } from '../InhaltText';
-import type { AufgabenProps } from '../typen';
+import { richtung, type AufgabenProps } from '../typen';
 import { Anhoeren } from '../Anhoeren';
 import { Abspieler } from './Abspieler';
+import { Loesungsfach } from './Loesungsfach';
+import { TAFELPAAR, tafelschrift } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteSchriftWahlAntwort as bewerte } from '@/lib/lernapp/aufgaben/auswertung/schrift_wahl';
 
 /**
- * Übungstypen `schrift_tr` und `schrift_latein` (PLAN §4.4): sichtbare Vorgabe (Buchstabe, Wort mit Lücke) und/oder
+ * Übungstypen `schrift_tr` und `schrift_latein` (PLAN §4.4): sichtbare Vorgabe (Buchstabe, Wort mit Lücke: „_“ ist das leere Fach, in das sich der Buchstabe setzt) und/oder
  * Hörbeispiel mit „langsam“, Antworten als Radiogruppe. Ein Chunk für beide Typen (gleicher Aufbau, `schrift_wahl.ts`).
  * - Mit Vorgabe ist das Hörbeispiel eine Hilfe (`Anhoeren`): lösbar auch ohne Ton, also kein Überspringen.
  * - Nur mit Hörbeispiel ist die Aufgabe eine Hörübung und bedient sich wie die anderen Hörtypen (`Abspieler`, KERN 4.0
@@ -42,9 +44,13 @@ export default function SchriftWahl({
   const hoeruebung = aufgabe.hoeren && !ohneTonLoesbar(aufgabe) ? aufgabe.hoeren : null;
   // Buchstaben und kurze Wörter: nebeneinander wie Lettern im Setzkasten
   const lang = Math.max(...aufgabe.optionen.map((o) => o.text.length));
-  const lettern = lang > 12 ? '' : lang < 5 && reihe.length === 3 ? 'lettern lettern-drei' : 'lettern';
+  const kurz = lang > 12 ? '' : lang < 5 && reihe.length === 3 ? 'kurzwahl kurzwahl-drei' : 'kurzwahl';
+  const vorgabe = aufgabe.vorgabe;
+  const stelle = vorgabe?.text.indexOf('_') ?? -1;
+  const gelegt = auswertung ? aufgabe.richtig : (antwort?.wahl ?? null);
+  const wort = gelegt === null ? null : (aufgabe.optionen[gelegt]?.text ?? null);
   return (
-    <div className={`nebeneinander ${lettern}`}>
+    <div className={`${TAFELPAAR} ${kurz}`}>
       {hoeruebung ? (
         <Abspieler
           hoeren={hoeruebung}
@@ -55,12 +61,35 @@ export default function SchriftWahl({
           nurUeberspringen={nurUeberspringen}
           melde={melde}
         />
-      ) : aufgabe.vorgabe ? (
-        <div className="letterblock schriftwahl">
-          {/* ein Zeichen oder kurzes Wort: groß wie auf der Tafel */}
-          <p className={aufgabe.vorgabe.text.length <= 8 ? 'text-buehne leading-none font-bold' : 'text-display-2 leading-none font-bold'}>
-            <InhaltText inhalt={aufgabe.vorgabe} />
-          </p>
+      ) : vorgabe ? (
+        <div className="lerntafel buchstabentafel">
+          {stelle < 0 ? (
+            <p className={`font-bold text-balance ${tafelschrift(vorgabe.text)}`}>
+              <InhaltText inhalt={vorgabe} />
+            </p>
+          ) : (
+            <>
+              {/* vorgelesen als ein Wort, nach dem Prüfen ganz; zu sehen mit dem Fach, das der Buchstabe füllt */}
+              <p className="sr-only">
+                <InhaltText inhalt={auswertung && wort ? { ...vorgabe, text: vorgabe.text.replace('_', wort) } : vorgabe} />
+              </p>
+              <p
+                aria-hidden
+                lang={vorgabe.sprache}
+                dir={richtung(vorgabe.sprache)}
+                className={`font-bold text-balance ${tafelschrift(vorgabe.text)}`}
+              >
+                {vorgabe.text.slice(0, stelle)}
+                <Loesungsfach
+                  im="wort"
+                  wort={wort}
+                  stand={auswertung ? 'geloest' : wort === null ? 'leer' : 'gelegt'}
+                  sprache={vorgabe.sprache}
+                />
+                {vorgabe.text.slice(stelle + 1)}
+              </p>
+            </>
+          )}
           <Anhoeren audio={aufgabe.hoeren?.audio} texte={g} aus={!optionen.hoeren} />
         </div>
       ) : null}
