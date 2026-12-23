@@ -60,21 +60,24 @@ test.describe('Startseite', () => {
     expect(datum! >= '2026-10-12').toBe(true);
   });
 
-  test('Telefon: Kennung, Titel, Einleitung und „Gemeinde beitreten“ vor der Tageskarte, Knopf im ersten Bildschirm (ST-2)', async ({
+  test('Telefon: Name, Einleitung und nächstes Gebet im ersten Bildschirm, „Gemeinde beitreten“ gleich darunter (ST-2)', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'telefon', 'nur auf dem Telefon');
     await page.goto('/');
-    const knopf = page.getByRole('link', { name: START.beitreten });
-    const k = await kasten(knopf);
-    expect(k.y + k.height).toBeLessThanOrEqual(844);
-    const bogen = await kasten(page.locator('figure').filter({ hasText: START.bogenTitel }).first());
-    expect(bogen.y).toBeGreaterThan(k.y + k.height);
+    const buehne = page.getByRole('region', { name: START.titel });
+    const gebet = await kasten(buehne.getByText(de.leiste.naechstes, { exact: true }));
+    expect(gebet.y + gebet.height).toBeLessThanOrEqual(844);
+    const knopf = await kasten(buehne.getByRole('link', { name: START.beitreten }));
+    expect(knopf.y).toBeGreaterThan(gebet.y);
+    expect(knopf.y + knopf.height).toBeLessThanOrEqual(1000);
   });
+});
 
+test.describe('Tagesbogen auf /gebetszeiten', () => {
   test('Desktop: die sechs Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3)', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'die einzeilige Reihe gilt ab 36 rem Bogenbreite');
-    await page.goto('/');
+    await page.goto('/gebetszeiten');
     const namen = page.locator('figure').filter({ hasText: START.bogenTitel }).first().locator('ol > li > span:first-child');
     await expect(namen).toHaveCount(6);
     const oben = await namen.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
@@ -86,7 +89,7 @@ test.describe('Startseite', () => {
 
   test('nach Isha steht rechts die Marke „jetzt“ (ST-4)', async ({ page }) => {
     // Isha der Seite lesen, dann mit der Uhr 10 Minuten nach Isha (heute, Europe/Berlin) neu laden
-    await page.goto('/');
+    await page.goto('/gebetszeiten');
     const figur = page.locator('figure').filter({ hasText: START.bogenTitel }).first();
     const isha = (await figur.locator('ol > li').last().locator('span').last().textContent())!.trim();
     const [h, m] = isha.split(':').map(Number);
