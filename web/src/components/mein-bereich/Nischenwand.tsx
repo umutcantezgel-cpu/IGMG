@@ -10,6 +10,7 @@ export type Nische = { schluessel: string; Icon: LucideIcon; titel: string; text
  * Bereiche der Startseite als Wandnischen (ADR 0055): In osmanischen Wohnräumen liegen die Dinge des Hauses in glasierten
  * Kielbogen-Nischen in der Wand. Je Bereich eine Nische mit ihrem Gegenstand; beim Zeigen geht darin das Licht an. Die ganze
  * Nische ist der Link, Name und Satz stehen unter dem Brett. Ohne Ziel bleibt sie leer und ruhig („bald verfügbar“).
+ * Ein Klick führt durch die Nische: Die Seite dahinter wächst aus dem Bogen (`data-tor`, SeitenUebergang).
  * Am Telefon liegt die erste Nische breit mit ihrem Satz, die übrigen stehen zu dritt – alles auf einem Blick.
  */
 export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: Nische[]; bald: string }) {
@@ -29,7 +30,11 @@ export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: 
           const breit = i === 0;
           const inhalt = (
             <>
-              <span aria-hidden className={cn('nische bogenform', href ? NISCHENGLASUR[schluessel] : 'bg-gruen-100 text-gruen-700')}>
+              <span
+                aria-hidden
+                data-tuer=""
+                className={cn('nische bogenform', href ? NISCHENGLASUR[schluessel] : 'bg-gruen-100 text-gruen-700')}
+              >
                 <Gitter art="acht" groesse={92} winkel={67.5} strich={1.6} className="absolute inset-0 size-full opacity-35" />
                 <span className="nische-licht" />
                 {href ? (
@@ -58,9 +63,9 @@ export function Nischenwand({ titel, nischen, bald }: { titel: string; nischen: 
             breit && 'nische-breit',
           );
           return (
-            <li key={schluessel} className={cn('relative min-w-0', breit && 'max-md:col-span-3')}>
+            <li key={schluessel} data-weiter="" className={cn('relative min-w-0', breit && 'max-md:col-span-3')}>
               {href ? (
-                <NextLink href={href} prefetch={false} className={klasse}>
+                <NextLink href={href} prefetch={false} data-tor="" className={klasse}>
                   {inhalt}
                 </NextLink>
               ) : (

@@ -1,11 +1,14 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { AbmeldenKnopf } from '@/components/konto/AbmeldenKnopf';
 import { Breadcrumbs, type PfadEintrag } from '@/components/website/Breadcrumbs';
 import { Footer } from '@/components/website/Footer';
 import { Header, type KopfKonto } from '@/components/website/Header';
 import { KontoKopfMenue } from '@/components/website/kopf/KontoKopfMenue';
+import { SeitenUebergang } from '@/components/website/SeitenUebergang';
 import type { Ziel } from '@/i18n/navigation';
+
+const SEITE = { viewTransitionName: 'seite', viewTransitionClass: 'seite' } as CSSProperties;
 
 /** Initiale und Vorname aus dem Anzeigenamen („Emre B.“ → „E“, „Emre“). */
 export function kopfName(anzeigename: string, sprache: string): { initiale: string; vorname: string } {
@@ -52,10 +55,12 @@ export async function KontoHuelle({
       </a>
       <Header aktiv="keiner" aktuell={seite} sprachZiel={sprachZiel} konto={kopfKonto} />
       {pfad && pfad.length > 0 ? <Breadcrumbs pfad={pfad} /> : null}
-      <main id="inhalt" data-wand="" tabIndex={-1} className="outline-none">
+      {/* Seitenwechsel wie auf der Website (B-05); die Nischen in „Mein Bereich“ sind Türen (`data-tor`, ADR 0055) */}
+      <main id="inhalt" data-wand="" data-seite="" tabIndex={-1} className="outline-none" style={SEITE}>
         {children}
       </main>
       <Footer />
+      <SeitenUebergang />
     </>
   );
 }
