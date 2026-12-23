@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FaqAnsicht } from '@/components/website/bloecke/TextBloecke';
 import { Quellenzeile } from '@/components/website/dachverband/Quellenzeile';
-import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { Bedeutung } from '@/components/website/igmg/Bedeutung';
 import { Geschichte } from '@/components/website/igmg/Geschichte';
 import { IGMGTabs } from '@/components/website/igmg/IGMGTabs';
 import { Kontakt } from '@/components/website/igmg/Kontakt';
+import { Mehr } from '@/components/website/igmg/Mehr';
 import { Struktur } from '@/components/website/igmg/Struktur';
 import { Ueberblick } from '@/components/website/igmg/Ueberblick';
 import { GemeindeJsonLd } from '@/components/website/GemeindeJsonLd';
@@ -33,10 +33,9 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function IGMGSeite() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tp, td, inhalt] = await Promise.all([
+  const [t, tp, inhalt] = await Promise.all([
     getTranslations('igmg'),
     getTranslations('kopf'),
-    getTranslations('dachverband'),
     ladeSeiteninhalt('igmg'),
   ]);
   const faqTitel = t('faqTitel');
@@ -58,17 +57,7 @@ export default async function IGMGSeite() {
           { schluessel: 'kontakt', label: t('tabKontakt'), inhalt: <Kontakt inhalt={inhalt} /> },
         ]}
       />
-      {inhalt.verweise.length ? (
-        <section aria-labelledby="igmg-mehr" className="bg-licht-hauch">
-          <div className="haus-wisch-rahmen mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt max-md:gap-6 md:px-8">
-            <h2 id="igmg-mehr" className="text-display-2 font-bold text-balance">
-              {td('mehrTitel')}
-            </h2>
-            <Verweisliste wisch eintraege={inhalt.verweise} className="md:grid md:grid-cols-2 md:gap-x-10 lg:gap-x-12" />
-            <span aria-hidden className="wisch-schnur" />
-          </div>
-        </section>
-      ) : null}
+      <Mehr eintraege={inhalt.verweise} />
       <div className="flex flex-col gap-12 bg-papier py-abschnitt md:gap-16">
         {inhalt.faq.length ? (
           // Überschrift aus den Texten der Seite, in jeder Sprache gleich gesetzt (kein Rückfall-Hinweis lang="de")

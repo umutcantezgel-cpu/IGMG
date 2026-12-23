@@ -56,13 +56,31 @@ export async function DachverbandKarte({
   const sichtbar = zielHinweis ? `${lesen} ${zielHinweis}` : lesen;
   const Ueberschrift = stufe;
   const dunkel = ton === 'dunkel';
+  // Der Monat groß vor der Zeile (Startseite ab lg); der Tag bleibt klein, er ist der Tag der Meldung und nicht der Aktion
+  const monat = new Intl.DateTimeFormat(sprache, { month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${eintrag.datum.slice(0, 7)}-15T00:00:00Z`))
+    .replace('.', '')
+    .slice(0, 3);
   return (
-    <article className={cn('flex h-full flex-col gap-3', rahmen ? 'rounded-lg bg-sand p-5 md:p-6' : 'px-5 py-4 md:px-6', className)}>
+    <article
+      className={cn(
+        'flex h-full flex-col gap-3',
+        rahmen ? 'rounded-lg bg-sand p-5 md:p-6' : 'px-5 py-4 md:px-6',
+        dunkel && 'lg:relative lg:pl-40',
+        className,
+      )}
+    >
+      {dunkel ? (
+        <p aria-hidden className="absolute top-6 left-0 w-32 max-lg:hidden">
+          <span className="block text-display-2 leading-none! font-bold text-gold">{monat}</span>
+          <span className="mt-2 block text-16 leading-snug text-gruen-100">{datumAnzeige(eintrag.datum, sprache)}</span>
+        </p>
+      ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
         <span className={cn('inline-flex font-bold', dunkel ? 'text-gruen-800 md:text-gold' : 'text-gruen-800')}>
           {t(`arten.${eintrag.art}`)}
         </span>
-        <time dateTime={eintrag.datum} className={cn('text-tinte-2', dunkel && 'md:text-gruen-100')}>
+        <time dateTime={eintrag.datum} className={cn('text-tinte-2', dunkel && 'md:text-gruen-100 lg:sr-only')}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
       </p>

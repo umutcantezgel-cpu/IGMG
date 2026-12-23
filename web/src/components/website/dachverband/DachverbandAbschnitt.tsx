@@ -129,9 +129,9 @@ export async function DachverbandAbschnitt(props: Variante) {
       className="relative isolate overflow-clip bg-gruen-950 text-weiss"
     >
       <Gitter
-        art="zwoelf"
-        groesse={320}
-        winkel={60}
+        art="acht"
+        groesse={180}
+        winkel={67.5}
         strich={1.5}
         className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
       />
@@ -161,7 +161,7 @@ export async function DachverbandAbschnitt(props: Variante) {
                       stufe="h4"
                       rahmen={false}
                       ton="dunkel"
-                      className="px-5 pt-6 pb-4 md:px-0 md:py-7"
+                      className="px-5 pt-6 pb-4 md:px-0 md:py-7 lg:pl-40"
                     />
                   </li>
                 ))}
