@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { HadithTrefferliste } from '@/components/website/hadith/HadithTrefferliste';
 import { baueMenues } from '@/components/website/navigation';
-import { PageHeader } from '@/components/website/PageHeader';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { SucheFormular, SucheHinweis } from '@/components/website/suche/SucheFormular';
 import { SucheLeer } from '@/components/website/suche/SucheLeer';
@@ -12,6 +12,7 @@ import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { entscheide, funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
+import { TITEL_ARTEN } from '@/lib/suche/titelindex';
 import { bereinigeSuche, sucheFuerSeite } from '@/server/queries/suche';
 
 // Die Suche rendert je Anfrage und blockierend, ohne Suspense: Gestreamte Treffer setzt React erst per Skript an ihren
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Suche (ADR 0013, D-S1; Gestaltung ADR 0055): je Anfrage gerendert, ohne JavaScript nutzbar (GET-Formular, Treffer im HTML).
- * Das Suchfeld steht riesig im Seitenkopf, darunter die Treffer als Register je Bereich oder die Wege „Ich möchte …“ (kein
+ * Das Suchfeld ist als Befehlszeile der Seitenkopf, darunter die Sprungziele und die Treffer als Register je Bereich oder die Wege „Ich möchte …“ (kein
  * Begriff / keine Treffer). Mit Schalter `hadith_gesamt` kommen der Filter „Hadith“ (Feld `bereich`) und die Gruppe „Hadith“
  * dazu (AUFTRAG 3.3); „Hadith“ sucht nur dort. Ohne Laufzeit-Datenbank (Beispielmodus) sucht die Seite in den Titeln aus dem
  * Bau-Index und nach Hadith-Nummern und sagt das; ohne Index steht statt „Keine Treffer“ ein Hinweis (`sucheFuerSeite`). Den
@@ -66,14 +67,32 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
   const titel = ergebnis.modus === 'titel' ? ergebnis.titel : [];
   const hadithTreffer = ergebnis.modus === 'ohne' ? [] : ergebnis.hadith;
   const anzahl = treffer.length + titel.length + hadithTreffer.length;
+  // Sprungziele zu den Bereichen der Trefferliste, in deren Reihenfolge (`TrefferGruppe`)
+  const bereiche = [
+    ...(['nachricht', 'veranstaltung', 'wissen'] as const).map((art) => ({
+      art,
+      name: t(`gruppen.${art}`),
+      zahl: treffer.filter((z) => z.art === art).length,
+    })),
+    ...TITEL_ARTEN.map((art) => ({ art, name: t(`gruppen.${art}`), zahl: titel.filter((z) => z.art === art).length })),
+    { art: 'hadith', name: th('gruppe'), zahl: hadithTreffer.length },
+  ].filter((g) => g.zahl > 0);
   const hinweis = <SucheHinweis zusatz={ergebnis.hadithFilter ? th(titelModus ? 'hinweisNummer' : 'hinweis') : undefined} />;
   return (
     <Seitenrahmen bereich="keiner" seite="suche" sprachZiel="/suche" pfad={[{ label: t('titel') }]}>
-      <PageHeader
-        titel={t('titel')}
-        // Mit Begriff beginnt die Seite mit dem Ergebnis: kein Untertitel, die Treffer rücken in den ersten Bildschirm
-        untertitel={begriff.length >= 2 ? undefined : t('untertitel')}
-        kinder={
+      {/* Befehlszeile (ADR 0055, Welle 6): Das Feld ist die Überschrift – eine Goldlinie über die ganze Breite, der Begriff riesig */}
+      <section className="suche-zeile relative isolate overflow-clip bg-kobalt text-weiss">
+        <Gitter
+          art="quadrat10"
+          groesse={360}
+          winkel={54}
+          strich={2}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
+        />
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-2 px-4 pt-10 pb-12 md:px-8 md:pt-12 md:pb-14">
+          <h1 className="text-30 font-bold md:text-36">{t('titel')}</h1>
+          {/* Mit Begriff beginnt die Seite mit dem Ergebnis: kein Untertitel, die Treffer rücken in den ersten Bildschirm */}
+          {begriff.length >= 2 ? null : <p className="max-w-text text-20 text-pretty">{t('untertitel')}</p>}
           <SucheFormular
             begriff={begriff}
             filter={
@@ -89,8 +108,8 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
                 : undefined
             }
           />
-        }
-      />
+        </div>
+      </section>
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-10 pb-abschnitt md:px-8 md:pt-14">
         {ergebnis.modus === 'ohne' ? (
           <SucheLeer status={begriff.length >= 2} text={t('statisch.nichtVerfuegbar')} hinweis={hinweis} />
@@ -102,6 +121,19 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
               <h2 id="suche-ergebnisse" aria-live="polite" className="text-display-2 font-bold text-balance wrap-break-word">
                 {t('ergebnisse', { anzahl, begriff })}
               </h2>
+              {bereiche.length > 1 ? (
+                <nav aria-labelledby="suche-ergebnisse" className="flex flex-wrap gap-2.5">
+                  {bereiche.map((g) => (
+                    <a
+                      key={g.art}
+                      href={`#suche-gruppe-${g.art}`}
+                      className="inline-flex min-h-12 druck items-center gap-3 rounded-pill bg-sand ps-5 pe-2 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
+                    >
+                      {g.name} <span className="grid size-9 place-items-center bg-gold text-16 text-tinte sternform">{g.zahl}</span>
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
               {titelModus && !nurHadith ? <p className="max-w-text text-18 text-pretty text-tinte-2">{t('statisch.hinweis')}</p> : null}
             </div>
             {treffer.length ? <Trefferliste treffer={treffer} /> : null}

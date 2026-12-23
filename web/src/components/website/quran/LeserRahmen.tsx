@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import type { SichtbareAusgabe } from '@/lib/quran/ausgaben';
 import { ladeRezitationen } from '@/server/queries/quran';
 import type { LeserTexte } from './leser-typen';
+import { Buch } from './Mushaf';
 import { QuranLeser } from './QuranLeser';
 import './quran.css';
 
@@ -18,20 +19,24 @@ const EINSTELLUNGEN_VORAB = `(function(){try{var c=document.currentScript.parent
 
 /**
  * Rahmen der Leseansichten (Sure, Cüz): Leser-Container mit Einstellungen als data-Attributen, Koranschrift (nur hier
- * vorgeladen), die Insel `QuranLeser` mit Texten und Adressen vom Server und darunter die Lesespalte. Hinweise zur
- * Übersetzung stehen hier, damit der Ausgabewechsel sie umschalten kann.
+ * vorgeladen), die Insel `QuranLeser` mit Texten und Adressen vom Server und darunter das aufgeschlagene Buch (`Mushaf.tsx`).
+ * `data-seiten`: 2 = mit Übersetzung (breit eine Doppelseite), 1 = nur der arabische Text. Hinweise zur Übersetzung
+ * stehen hier, damit der Ausgabewechsel sie umschalten kann.
  */
 export async function LeserRahmen({
   sure,
   cuz,
   ausgaben,
   ausgabe,
+  gelesen,
   children,
 }: {
   sure: number | null;
   cuz: number | null;
   ausgaben: SichtbareAusgabe[];
   ausgabe: SichtbareAusgabe | null;
+  /** Anteil des Korans vor dieser Stelle (0 … 1), siehe `gelesenerAnteil` */
+  gelesen: number;
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -56,7 +61,14 @@ export async function LeserRahmen({
     lizenz: r.lizenz,
   }));
   return (
-    <div className={`leser ${schriftQuran.variable}`} data-modus="beide" data-tajwid="an" data-groesse="2" suppressHydrationWarning>
+    <div
+      className={`leser ${schriftQuran.variable}`}
+      data-modus="beide"
+      data-tajwid="an"
+      data-groesse="2"
+      data-seiten={ausgabe ? '2' : '1'}
+      suppressHydrationWarning
+    >
       {/* feste Skripte ohne Nutzereingaben: gespeicherte Ansicht vor dem ersten Zeichnen, erster Tab ohne Dokumentsuche (Z-08) */}
       <script dangerouslySetInnerHTML={{ __html: `${EINSTELLUNGEN_VORAB};${ERSTER_TAB}` }} />
       <QuranLeser
@@ -80,25 +92,20 @@ export async function LeserRahmen({
           tajwid: pfadFuer('/quran/tajwid', sprache),
         }}
       />
-      <div className="mx-auto flex max-w-(--container-lesen) flex-col gap-8 px-4 pt-6 pb-abschnitt md:gap-12 md:px-8 md:pt-8">
+      <Buch gelesen={gelesen}>
         <p
           data-hinweis-ausstehend
           data-nur-uebersetzung
           hidden={!ausgabe?.ausstehend}
-          className="rounded-md bg-warnung-toenung px-5 py-4 text-18 text-warnung"
+          className="buch-hinweis bg-warnung-toenung text-warnung"
         >
           {t('leser.hinweisAusstehend')}
         </p>
-        <p
-          data-keine-uebersetzung
-          data-nur-uebersetzung
-          hidden={Boolean(ausgabe)}
-          className="rounded-md bg-sand px-5 py-4 text-18 text-tinte-2"
-        >
+        <p data-keine-uebersetzung data-nur-uebersetzung hidden={Boolean(ausgabe)} className="buch-hinweis bg-sand text-tinte-2">
           {t('leser.keineUebersetzung')}
         </p>
         {children}
-      </div>
+      </Buch>
     </div>
   );
 }

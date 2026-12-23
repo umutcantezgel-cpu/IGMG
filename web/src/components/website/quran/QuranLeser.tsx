@@ -221,15 +221,19 @@ export function QuranLeser(props: LeserProps) {
           leiste.current?.querySelector<HTMLElement>('[aria-controls]')?.focus();
         }
       }}
-      className="nur-mit-skript sticky top-0 z-(--ebene-kopf) border-b-2 border-linie bg-papier"
+      className="leser-leiste nur-mit-skript sticky top-0 z-(--ebene-kopf) bg-kobalt text-weiss"
     >
-      <div role="group" aria-label={t.werkzeuge} className="mx-auto flex max-w-(--container-lesen) items-center gap-2 px-4 py-2 md:px-8">
+      <div
+        role="group"
+        aria-label={t.werkzeuge}
+        className="mx-auto flex max-w-(--container-inhalt) items-center gap-2 px-4 py-2 md:px-8 xl:px-0"
+      >
         <button
           type="button"
           aria-expanded={offen}
           aria-controls={panelId}
           onClick={() => setOffen(!offen)}
-          className={`${knopf} ${offen ? 'border-tinte bg-tinte text-weiss' : 'border-tinte bg-papier text-tinte hover:bg-weiss'}`}
+          className={`${knopf} outline-weiss ${offen ? 'border-weiss bg-weiss text-tinte' : 'border-weiss text-weiss hover:bg-weiss hover:text-tinte'}`}
         >
           <SlidersHorizontal aria-hidden className="size-5" />
           {t.ansicht}
@@ -239,7 +243,7 @@ export function QuranLeser(props: LeserProps) {
           type="button"
           aria-pressed={tajwid}
           onClick={() => setze({ tajwid: tajwid ? 'aus' : 'an' })}
-          className={`${knopf} ${tajwid ? 'border-kobalt bg-kobalt text-weiss' : 'border-tinte bg-papier text-tinte hover:bg-weiss'}`}
+          className={`${knopf} outline-weiss ${tajwid ? 'border-gold bg-gold text-tinte' : 'border-weiss text-weiss hover:bg-weiss hover:text-tinte'}`}
         >
           <Palette aria-hidden className="size-5" />
           {t.tajwid}
@@ -253,14 +257,14 @@ export function QuranLeser(props: LeserProps) {
           <button
             type="button"
             onClick={() => setSpielt(leiste.current?.closest<HTMLElement>('.leser') ?? null)}
-            className={`${knopf} border-koralle bg-koralle text-weiss hover:border-tinte hover:bg-tinte`}
+            className={`${knopf} border-koralle bg-koralle text-weiss outline-weiss hover:border-tinte hover:bg-tinte`}
           >
             <Play aria-hidden className="size-5" />
             <span className="max-sm:sr-only">{t.abspielen}</span>
           </button>
         ) : (
-          <span className="inline-flex items-center gap-2 text-16 text-tinte-2 max-md:hidden">
-            <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
+          <span className="inline-flex items-center gap-2 text-16 max-md:hidden">
+            <Volume2 aria-hidden className="size-5 shrink-0" />
             {t.rezitationFolgt}
           </span>
         )}
@@ -272,7 +276,11 @@ export function QuranLeser(props: LeserProps) {
         {meldung}
       </p>
 
-      <div id={panelId} hidden={!offen} className="mx-auto max-w-(--container-lesen) px-4 pt-2 pb-5 md:px-8">
+      <div
+        id={panelId}
+        hidden={!offen}
+        className="mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte md:px-8"
+      >
         <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
           <fieldset className="flex flex-col gap-2 md:col-span-3">
             <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>

@@ -43,6 +43,181 @@
   }
 }
 
+/* ---------- Mushaf (ADR 0055, Welle 6): aufgeschlagenes Buch auf dem Einband in Kobalt ----------
+   Vorbild: osmanische Koranhandschrift – Rahmenlinien (cetvel), Zierband über dem Text (unwan), Rosen am Seitenrand für Cüz
+   und Zehnergruppen (aşer gülü), Heftung im Bund. Hinter dem Verstext liegt nur Papier. */
+.mushaf {
+  background: var(--color-kobalt);
+}
+@media (width >= 80rem) {
+  .mushaf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: calc(var(--spacing) * 10);
+    max-inline-size: none;
+    padding: calc(var(--spacing) * 6) max(2rem, (100vw - 108rem) / 2) calc(var(--spacing) * 16);
+  }
+  .mushaf-deckel {
+    position: sticky;
+    inset-block-start: calc(var(--spacing) * 6);
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+  .mushaf > .leser {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+  .mushaf-name {
+    grid-row: 4;
+    padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+    font-size: var(--plakat);
+    line-height: 1.35;
+    text-align: center;
+    color: var(--color-gold);
+  }
+}
+.buch {
+  /* aussen: Rand am Schnitt, innen: Abstand zum Bund, band: Höhe des Zierbands, faden: Lage des Heftfadens */
+  --aussen: 1.75rem;
+  --innen: 1.5rem;
+  --band: 2.5rem;
+  --faden: 0.875rem;
+  --ueberstand: 0rem;
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(var(--spacing) * 2);
+  padding-block: calc(var(--band) + var(--spacing) * 10) calc(var(--spacing) * 10);
+  background: var(--color-papier);
+}
+/* Werkzeugleiste: deckt beim Rollen auch die Schnittkanten zu */
+.leser-leiste {
+  box-shadow:
+    1.25rem 0 var(--color-kobalt),
+    -1.25rem 0 var(--color-kobalt);
+}
+/* Blattstapel: feine Schnittkanten, rechts wächst das Gelesene, links steht der Rest */
+.buch-stapel {
+  position: absolute;
+  inset-block: 3px;
+  z-index: -1;
+  inline-size: calc(3px + var(--gelesen) * 5px);
+  background: repeating-linear-gradient(to right, var(--color-weiss) 0 2px, var(--color-rand) 2px 3px);
+}
+.buch-stapel[data-seite='rechts'] {
+  inset-inline-start: 100%;
+}
+.buch-stapel[data-seite='links'] {
+  inset-inline-end: 100%;
+  inline-size: calc(3px + (1 - var(--gelesen)) * 5px);
+}
+/* Rahmenlinien: Gold, dahinter ein Haar Kobalt; oben das Zierband */
+.buch-rahmen {
+  position: absolute;
+  inset: calc(var(--spacing) * 2);
+  border: 2px solid var(--color-gold);
+  outline: 1px solid var(--color-kobalt);
+  outline-offset: 2px;
+  pointer-events: none;
+}
+.buch-rahmen > svg {
+  display: block;
+  block-size: var(--band);
+  border-block-end: 2px solid var(--color-gold);
+}
+.buch-rahmen[data-seite='links'] {
+  display: none;
+}
+/* Telefon: dasselbe Band, die Sterne kleiner, damit ganze Sterne in der Höhe Platz haben */
+@media (width < 48rem) {
+  .buch-rahmen {
+    --klein: 0.5;
+    overflow: clip;
+  }
+  .buch-rahmen > svg {
+    inline-size: calc(100% / var(--klein));
+    block-size: calc(var(--band) / var(--klein));
+    margin-block-end: calc(var(--band) - var(--band) / var(--klein));
+    border-block-end-width: 4px;
+    transform: scale(var(--klein));
+    transform-origin: 0 0;
+  }
+  .buch-faden {
+    background: none;
+  }
+}
+/* Heftfaden: der goldene Stern haftet in der Mitte des Fensters, der Faden darüber ist das Gelesene */
+.buch-faden {
+  position: absolute;
+  inset-block: calc(var(--band) + var(--spacing) * 4) calc(var(--spacing) * 3);
+  inset-inline-start: calc(var(--faden) - 0.75rem);
+  inline-size: 1.5rem;
+  overflow: clip;
+  background: linear-gradient(var(--color-linie) 0 0) 50% 0 / 2px 100% no-repeat;
+}
+.buch-faden > i {
+  position: sticky;
+  inset-block-start: 50svh;
+  display: block;
+  block-size: 1.5rem;
+}
+.buch-faden > i::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 50%;
+  inset-inline-start: calc(50% - 1.5px);
+  inline-size: 3px;
+  block-size: 200000px;
+  background: var(--color-gold);
+}
+.buch-faden > i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-koralle);
+  clip-path: var(--achtstern);
+}
+/* Der Faden läuft hinter Hinweis, Surenkopf und Quellen durch */
+:is(.buch-hinweis, .buch-surenkopf, .buch > footer) {
+  position: relative;
+  z-index: 1;
+}
+.buch-hinweis {
+  margin: 0 var(--aussen) calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-16);
+  line-height: 1.5;
+}
+.buch > footer {
+  margin: calc(var(--spacing) * 8) var(--aussen) 0;
+  padding-block-start: calc(var(--spacing) * 5);
+  border-block-start: 2px solid var(--color-gold);
+}
+.buch-weg {
+  margin-inline: var(--aussen);
+}
+/* Surenkopf im Cüz: Kartuschen in Kobalt mit Goldrand auf dem Zierband */
+.buch-surenkopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-inline: calc(var(--spacing) * 2 + 2px);
+  border-block: 2px solid var(--color-gold);
+}
+.buch-text + .buch-text {
+  margin-block-start: calc(var(--spacing) * 14);
+}
+.buch-kartusche {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--aussen) - var(--spacing) * 2);
+  background: var(--color-kobalt);
+  color: var(--color-weiss);
+}
+.buch-kartusche:last-child {
+  justify-content: flex-end;
+}
+
 /* ---------- Satz ---------- */
 .verse {
   list-style: none;
@@ -52,23 +227,19 @@
   counter-reset: vers;
 }
 .vers {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-  /* Fläche der Tönung (B-13) reicht seitlich über die Textkante; content-visibility schneidet an der Box ab */
-  margin-inline: calc(var(--spacing) * -4);
-  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
-  border-top: 1px solid var(--color-linie);
+  gap: calc(var(--spacing) * 3);
+  margin-inline-end: calc(var(--ueberstand) * -1);
+  padding-block: calc(var(--spacing) * 6);
+  padding-inline: var(--aussen) calc(var(--aussen) + var(--ueberstand));
+  counter-increment: vers;
   /* Lange Suren: nur sichtbare Verse werden gezeichnet; die Höhe bleibt nach dem ersten Zeichnen gemerkt */
   content-visibility: auto;
   contain-intrinsic-size: auto 14rem;
   scroll-margin-top: calc(var(--spacing) * 20);
-}
-.vers:first-child {
-  border-top: 0;
-}
-.vers {
-  counter-increment: vers;
 }
 /* Versende: ARABIC END OF AYAH (U+06DD) mit arabisch-indischer Nummer; die Koranschrift umschließt die Ziffern.
    Geschütztes Leerzeichen davor, damit das Zeichen nie allein in eine neue Zeile rutscht. */
@@ -76,14 +247,6 @@
   content: '\a0\06DD' counter(vers, arabic-indic);
   white-space: nowrap;
   color: var(--color-tuerkis);
-}
-/* Übersetzung mit hängender Versnummer (Zähler, kein Markup) */
-.vers-ue::before {
-  content: counter(vers);
-  padding-top: 0.15em;
-  font: 600 var(--text-18) / 1.4 var(--font-display);
-  color: var(--color-kobalt);
-  font-variant-numeric: tabular-nums;
 }
 .vers-ar {
   margin: 0;
@@ -107,9 +270,9 @@
 }
 .vers-ue {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   margin: 0;
-  max-width: calc(var(--container-text) + 2.75rem);
+  max-width: calc(var(--container-text) + 2.5rem);
   /* Übersetzungen stehen in der Buchschrift (ADR 0055 Nr. 5) */
   font-family: var(--font-feder);
   font-size: calc(var(--text-20) * (1 + (var(--lese-faktor) - 1) * 0.5));
@@ -117,14 +280,24 @@
   color: var(--color-tinte-2);
   hyphens: auto;
 }
+/* Übersetzung mit hängender Versnummer (Zähler, kein Markup) */
+.vers-ue::before {
+  content: counter(vers);
+  padding-top: 0.15em;
+  font: 600 var(--text-18) / 1.4 var(--font-display);
+  color: var(--color-kobalt);
+  font-variant-numeric: tabular-nums;
+}
 .leser[data-modus='uebersetzung'] .vers-ue {
   color: var(--color-tinte);
   font-size: calc(var(--text-24) * (1 + (var(--lese-faktor) - 1) * 0.5));
 }
-/* Randrose (Muster 16): Stern mit Nummer des Cüz bzw. leerer Stern für die Secde, immer mit Wort. Am Telefon eine Zeile
-   über dem Vers, ab lg im Rand links – innerhalb der Verszeile, weil content-visibility an ihrer Box abschneidet. */
+/* Randrose (Muster 16): Stern mit Nummer des Cüz bzw. leerer Stern für die Secde, immer mit Wort, in einer Zeile über dem
+   Vers. Ab md sitzt der Stern auf dem Schnitt des Buchs – innerhalb der Verszeile, weil content-visibility an ihrer Box
+   abschneidet (dafür `--ueberstand`). */
 .randrose {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: calc(var(--spacing) * 3);
   margin: 0;
@@ -137,6 +310,7 @@
   place-items: center;
   inline-size: calc(var(--spacing) * 13);
   block-size: calc(var(--spacing) * 13);
+  margin-inline-end: calc(var(--aussen) * -1 + 0.75rem);
   background: radial-gradient(circle, var(--color-weiss) 18%, var(--color-koralle) 19%);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -152,59 +326,225 @@
   text-decoration: underline 2px var(--color-tuerkis-hell);
   text-underline-offset: 0.3em;
 }
-@media (width >= 64rem) {
+.basmala {
+  margin: 0;
+  padding: calc(var(--spacing) * 1) var(--aussen) calc(var(--spacing) * 4);
+  font-family: var(--font-quran);
+  font-size: calc(var(--text-arabisch-2) * var(--lese-faktor));
+  line-height: var(--text-arabisch-2--line-height);
+  text-align: center;
+  color: var(--color-tinte);
+}
+@media (width >= 48rem) {
+  .buch {
+    --aussen: 3.25rem;
+    --band: 4rem;
+    --faden: 3.25rem;
+    --ueberstand: 2.25rem;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+  }
+  .buch-stapel {
+    inline-size: calc(4px + var(--gelesen) * 14px);
+  }
+  .buch-stapel[data-seite='links'] {
+    inline-size: calc(4px + (1 - var(--gelesen)) * 14px);
+  }
+  .buch-rahmen {
+    inset: calc(var(--spacing) * 4);
+  }
+  .buch-surenkopf {
+    margin-inline: calc(var(--spacing) * 4 + 2px);
+    grid-template-columns: 1fr 1fr;
+  }
+  .buch-faden {
+    inset-inline-start: calc(var(--faden) + 0.75rem);
+  }
+  .buch-hinweis,
+  .buch > footer,
+  .buch-weg {
+    margin-inline-start: calc(var(--aussen) + 5rem);
+  }
   .vers {
-    --rand: 10rem;
-    margin-inline-start: calc(var(--spacing) * -4 - var(--rand));
-    padding-inline-start: calc(var(--spacing) * 4 + var(--rand));
-  }
-  /* Versnummer groß im Rand, auf der Höhe der ersten arabischen Zeile */
-  .vers::after {
-    content: counter(vers);
-    position: absolute;
-    inset-block-start: calc(var(--spacing) * 16);
-    inset-inline-start: calc(var(--spacing) * 4);
-    font: 500 var(--text-36) / 1 var(--font-display);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-kobalt);
-  }
-  .leser[data-modus='uebersetzung'] .vers::after {
-    inset-block-start: calc(var(--spacing) * 8);
+    padding-inline-start: calc(var(--aussen) + 5rem);
+    padding-block: calc(var(--spacing) * 7);
   }
   .vers-ar {
-    font-size: calc(var(--text-arabisch-1) * 1.25 * var(--lese-faktor));
+    font-size: calc(var(--text-arabisch-1) * 1.2 * var(--lese-faktor));
   }
   .vers-ue {
     display: block;
-    max-width: var(--container-lesen);
     font-size: calc(var(--text-24) * (1 + (var(--lese-faktor) - 1) * 0.5));
     line-height: 1.5;
   }
   .vers-ue::before {
     content: none;
   }
-  .randrose {
+  /* Versnummern als Perlen auf dem Heftfaden; jede zehnte ist eine Rose (aşer gülü) */
+  .vers::after {
+    content: counter(vers);
     position: absolute;
-    inset-block-start: calc(var(--spacing) * 9);
-    inset-inline-start: calc(var(--rand) - var(--spacing) * 13);
-    inline-size: calc(var(--spacing) * 13);
-    flex-direction: column;
-    gap: calc(var(--spacing) * 1);
-    white-space: nowrap;
-    font-size: var(--text-16);
+    inset-block-start: calc(var(--spacing) * 12);
+    inset-inline-start: calc(var(--faden) + 1.5rem);
+    display: grid;
+    place-items: center;
+    min-inline-size: 2rem;
+    block-size: 2.25rem;
+    padding-inline: 0.25rem;
+    translate: -50% 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-papier);
+    font: 600 var(--text-20) / 1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-kobalt);
+  }
+  .leser[data-modus='uebersetzung'] .vers::after {
+    inset-block-start: calc(var(--spacing) * 6.5);
+  }
+  .vers[data-v$='0']::after {
+    inline-size: 4rem;
+    block-size: 4rem;
+    margin-block-start: -0.875rem;
+    border-radius: 0;
+    background: var(--color-gold);
+    color: var(--color-tinte);
+    clip-path: var(--achtstern);
+  }
+  .vers:has(.randrose)::after {
+    margin-block-start: calc(var(--spacing) * 15);
   }
   .randrose b {
-    font-size: var(--text-20);
+    margin-inline-end: calc(var(--aussen) * -1 - 1.625rem);
   }
 }
-.basmala {
-  margin: 0;
-  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
-  font-family: var(--font-quran);
-  font-size: calc(var(--text-arabisch-2) * var(--lese-faktor));
-  line-height: var(--text-arabisch-2--line-height);
-  text-align: center;
-  color: var(--color-tinte);
+@media (width >= 80rem) {
+  .buch {
+    max-inline-size: none;
+  }
+}
+.leser {
+  --achtstern: polygon(
+    50% 0,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+}
+/* Doppelseite: genug Breite, beide Texte, Schrift nicht in den zwei größten Stufen */
+@media (width >= 87.5rem) {
+  .leser[data-seiten='2'][data-modus='beide']:not([data-groesse='4'], [data-groesse='5']) {
+    & .buch {
+      --aussen: 2.75rem;
+      --innen: 2.5rem;
+      --faden: 50%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: auto;
+      align-items: start;
+      /* Wölbung zum Bund hin */
+      background:
+        linear-gradient(
+            to right,
+            transparent calc(50% - 5rem),
+            color-mix(in srgb, var(--color-tinte) 7%, transparent) calc(50% - 1px),
+            color-mix(in srgb, var(--color-tinte) 12%, transparent) 50%,
+            color-mix(in srgb, var(--color-tinte) 7%, transparent) calc(50% + 1px),
+            transparent calc(50% + 5rem)
+          )
+          no-repeat,
+        var(--color-papier);
+    }
+    & .buch-rahmen {
+      display: block;
+      inset-inline: calc(50% + 1.25rem) calc(var(--spacing) * 4);
+    }
+    & .buch-rahmen[data-seite='links'] {
+      inset-inline: calc(var(--spacing) * 4) calc(50% + 1.25rem);
+    }
+    & .buch-faden {
+      inset-block: 0;
+      inset-inline-start: calc(50% - 0.75rem);
+    }
+    & .buch-hinweis {
+      grid-area: 1 / 1;
+      margin: 0 var(--innen) calc(var(--spacing) * 4) var(--aussen);
+    }
+    & .buch > footer {
+      margin: calc(var(--spacing) * 8) var(--innen) 0 var(--aussen);
+    }
+    & .buch-weg {
+      grid-column: 1;
+      margin-inline-start: var(--aussen);
+    }
+    & .buch-text {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+    }
+    & article.buch-text {
+      grid-template-rows: subgrid;
+      grid-row: 1 / span 2;
+    }
+    & :is(article.buch-text > .verse, .buch-text > .buch-surenkopf, .buch-text > .verse) {
+      grid-column: 1 / -1;
+    }
+    & article.buch-text > .verse {
+      grid-row: 2;
+    }
+    & .basmala {
+      grid-column: 2;
+    }
+    & .vers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 calc(var(--innen) * 2);
+      padding-block: calc(var(--spacing) * 5);
+      padding-inline-start: var(--aussen);
+    }
+    & :is(.vers-ar, .randrose) {
+      grid-column: 2;
+    }
+    & .vers-ar {
+      grid-row: 2;
+      font-size: calc(var(--text-arabisch-1) * 1.1 * var(--lese-faktor));
+    }
+    & .vers-ue {
+      grid-column: 1;
+      grid-row: 2;
+      /* erste Zeile auf der Höhe der ersten arabischen Zeile */
+      padding-block-start: calc(var(--text-arabisch-1) * var(--lese-faktor) * 0.72);
+      font-size: calc(var(--text-20) * (1 + (var(--lese-faktor) - 1) * 0.5));
+      line-height: 1.55;
+    }
+    & .vers::after {
+      inset-block-start: calc(var(--spacing) * 5 + var(--text-arabisch-1) * var(--lese-faktor) * 0.85);
+      inset-inline-start: calc(50% - var(--ueberstand) / 2);
+    }
+    & .buch-surenkopf {
+      gap: 2.5rem;
+      background: none;
+      border: 0;
+    }
+    & .buch-kartusche:last-child {
+      justify-content: center;
+    }
+    & .buch-kartusche {
+      min-block-size: 6.5rem;
+      border-block: 2px solid var(--color-gold);
+    }
+  }
 }
 
 /* ---------- Wörter: Tastatur, Zeiger, Hervorhebung ---------- */
@@ -234,10 +574,6 @@
   transition: opacity var(--dauer-wechsel) var(--ease-standard);
   pointer-events: none;
   z-index: -1;
-}
-.vers {
-  position: relative;
-  isolation: isolate;
 }
 .vers[data-aktiv]::before {
   opacity: 1;
@@ -582,7 +918,22 @@ dialog.regel-leiste::backdrop {
     content-visibility: visible;
   }
   .leser .nur-mit-skript,
-  .player {
+  .player,
+  .buch-faden,
+  .buch-stapel,
+  .buch-rahmen {
     display: none !important;
+  }
+  .mushaf {
+    display: block;
+    padding: 0;
+    background: none;
+  }
+  .mushaf-deckel {
+    position: static;
+    color: var(--color-tinte);
+  }
+  .buch {
+    padding-block: 0;
   }
 }

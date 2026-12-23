@@ -1,18 +1,30 @@
 import type { JSONContent } from '@tiptap/core';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { RichText } from '@/components/website/RichText';
-import { klassen } from '@/lib/klassen';
-import { kapitelAus } from './kapitel';
+import { kapitelAus, type Kapitel } from './kapitel';
+
+/** Quellen: das letzte Kapitel, wenn es eine Liste enthält, in der jeder Punkt ein Link ist. */
+function istKolophon(k: Kapitel | undefined): boolean {
+  const punkte = (k?.doc.content ?? []).filter((n) => n.type === 'bulletList' || n.type === 'orderedList').flatMap((l) => l.content ?? []);
+  const verlinkt = (n: JSONContent): boolean => (n.marks ?? []).some((m) => m.type === 'link') || (n.content ?? []).some(verlinkt);
+  return punkte.length > 0 && punkte.every(verlinkt);
+}
+
+/** Auslauf des Kolophons: Reihen kleiner Sterne, jede kürzer als die vorige, bis zur Spitze. */
+const AUSLAUF = [9, 7, 5, 3, 1];
 
 /**
- * Erklärtext eines Themas (ADR 0055): der Vorspann als große Antwort in der Buchschrift auf einer Fläche in Türkis über die
- * ganze Breite, danach ruhig die Kapitel unter kräftigen Linien. Ab lg läuft links die Kapitelleiste mit; am Telefon
- * entfällt sie, der Text beginnt sofort. Server-Komponente ohne Client-Code (K-12).
+ * Erklärtext eines Themas (ADR 0055, Welle 6) als Handschriftenseite: der Vorspann als große Antwort auf Türkis, dann die
+ * Kapitel an einem goldenen Heftfaden, jedes mit seiner Nummer im Achtstern und einem großen ersten Absatz. Ab lg läuft
+ * links die Kapitelleiste mit; das Kapitel im Blick ist dort kobalt (nur CSS, `:target-current`). Die Quellen stehen als
+ * Kolophon am Schluss: mittig gesetzt, nach unten spitz auslaufend. Server-Komponente ohne Client-Code (K-12).
  */
 export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: string; titel: string }) {
   const alle = kapitelAus(doc);
   const vorspann = alle[0] && !alle[0].titel ? alle[0] : null;
   const kapitel = vorspann ? alle.slice(1) : alle;
+  const kolophon = istKolophon(kapitel.at(-1)) ? kapitel.at(-1) : undefined;
+  const text = kolophon ? kapitel.slice(0, -1) : kapitel;
   return (
     <section aria-labelledby="thema-einfuehrung">
       {vorspann ? (
@@ -36,9 +48,9 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
           </div>
         </div>
       ) : null}
-      {kapitel.length ? (
-        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-6 px-4 pt-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start">
-          <div className={klassen('flex flex-col gap-6 lg:sticky lg:top-8', vorspann && 'max-lg:hidden')}>
+      {text.length ? (
+        <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-10 px-4 pt-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)] lg:items-start">
+          <div className={vorspann ? 'max-lg:hidden lg:sticky lg:top-8' : 'flex flex-col gap-6 lg:sticky lg:top-8'}>
             {vorspann ? null : (
               <h2 id="thema-einfuehrung" className="text-display-2 font-bold text-balance">
                 {titel}
@@ -46,15 +58,12 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
             )}
             {kapitel.length > 1 ? (
               <nav aria-labelledby="thema-einfuehrung" className="max-lg:hidden">
-                <ol lang={lang} className="border-b-2 border-tinte">
+                <ol lang={lang} className="kapitel-leiste">
                   {kapitel.map((k, i) => (
                     <li key={k.id}>
-                      <a
-                        href={`#${k.id}`}
-                        className="flex min-h-12 items-baseline gap-4 border-t-2 border-tinte py-2.5 text-20 leading-snug font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss"
-                      >
-                        <span aria-hidden className="w-8 shrink-0 text-end zeit">
-                          {i + 1}
+                      <a href={`#${k.id}`}>
+                        <span aria-hidden className="w-8 shrink-0 text-center zeit">
+                          {k === kolophon ? <span className="inline-block size-3 bg-current sternform" /> : i + 1}
                         </span>
                         {k.titel}
                       </a>
@@ -64,16 +73,34 @@ export function ThemaText({ doc, lang, titel }: { doc: JSONContent; lang?: strin
               </nav>
             ) : null}
           </div>
-          <div className="flex min-w-0 flex-col gap-10 md:gap-14">
-            {kapitel.map((k) => (
-              <div key={k.id} id={k.id} className="scroll-mt-8 border-t-2 border-tinte pt-6">
-                <RichText
-                  doc={k.doc}
-                  lang={lang}
-                  className="max-w-lesen text-20 leading-einleitung text-pretty md:gap-5 [&_a]:font-bold [&_h2]:mt-0 [&_h2]:text-30 [&_h2]:font-bold md:[&_h2]:text-36 [&_h3]:text-30 [&_h3]:leading-tight [&_h3]:font-bold md:[&_h3]:text-36 [&_li]:py-1"
-                />
+          <div className="kapitel-seite">
+            <span aria-hidden className="kapitel-faden">
+              <i />
+            </span>
+            {text.map((k, i) => (
+              <div key={k.id} id={k.id} className="kapitel">
+                <span aria-hidden className="kapitel-stern sternform">
+                  {i + 1}
+                </span>
+                <RichText doc={k.doc} lang={lang} className="kapitel-text" />
               </div>
             ))}
+          </div>
+        </div>
+      ) : null}
+      {kolophon ? (
+        <div className="px-4 pt-abschnitt md:px-8">
+          <div id={kolophon.id} className="kolophon">
+            <RichText doc={kolophon.doc} lang={lang} className="kolophon-text" />
+            <span aria-hidden className="kolophon-spitze">
+              {AUSLAUF.map((n) => (
+                <span key={n}>
+                  {Array.from({ length: n }, (_, i) => (
+                    <i key={i} className="sternform" />
+                  ))}
+                </span>
+              ))}
+            </span>
           </div>
         </div>
       ) : null}

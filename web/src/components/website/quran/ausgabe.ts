@@ -36,6 +36,7 @@ export async function setzeAusgabe(
         p.textContent = text.get(v) ?? '';
       }
     });
+    c.dataset.seiten = '2';
     const ausgabe = daten[0]?.ausgabe;
     for (const el of c.querySelectorAll<HTMLElement>('[data-hinweis-ausstehend]')) el.hidden = !ausgabe?.ausstehend;
     for (const el of c.querySelectorAll<HTMLElement>('[data-keine-uebersetzung]')) el.hidden = true;

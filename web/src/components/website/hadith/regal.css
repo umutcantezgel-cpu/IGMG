@@ -1,66 +1,225 @@
-/* Bücherregal der Hadith-Sammlung (ADR 0055): Buchrücken nebeneinander auf ihrem Brett, Breite nach Zahl der Hadithe.
-   `--breit` ist der Anteil des Buchs an der ganzen Sammlung; mit `--boeden` Regalböden bricht die Reihe von selbst um. */
+/* Bücherregal und Buchdeckel der Hadith-Sammlung (ADR 0055, Welle 6). Vorbild: osmanische Bibliothek und Ledereinband mit
+   Mandel (şemse) und Eckstücken (köşebent). Farben je Buch über `--glasur`, `--schrift`, `--bund` (einband.ts). */
+
+/* ---------- Telefon: Stapel zu je zehn liegenden Büchern auf einem Brett ---------- */
 .regal {
-  --boeden: 3.8;
-  --boden: 5rem;
   display: flex;
-  flex-wrap: wrap;
-  row-gap: calc(var(--spacing) * 3);
+  flex-direction: column;
+  gap: 2px;
+}
+.regal > li:nth-child(10n) {
+  margin-block-end: calc(var(--spacing) * 8);
+}
+.regal > li:is(:nth-child(10n), :last-child) {
+  border-block-end: calc(var(--spacing) * 2) solid var(--color-gold);
 }
 .regal a {
   position: relative;
-  display: flex;
-  flex: calc(var(--breit) * 100) 1 calc(var(--breit) * var(--boeden) * 100%);
-  align-items: flex-end;
-  min-inline-size: 0;
-  block-size: var(--boden);
-  border-block-end: calc(var(--spacing) * 1.5) solid var(--color-gold);
-}
-/* Der Rücken: Glasur, zwei Bünde, schmale Fuge zum Nachbarn */
-.regal a > i {
-  inline-size: calc(100% - 1.5px);
-  block-size: var(--hoch);
-  border-radius: 2px 2px 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  min-block-size: calc(3.75rem + var(--dick) * 1.5);
+  /* Bücher liegen nie bündig: der Vorsprung folgt der Größe des Buchs */
+  margin-inline: calc(100% - var(--hoch)) 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 7);
+  border-radius: 3px 0 0 3px;
   background:
-    linear-gradient(var(--bund) 0 0) 0 14% / 100% 2px no-repeat,
-    linear-gradient(var(--bund) 0 0) 0 86% / 100% 2px no-repeat,
+    linear-gradient(var(--bund) 0 0) calc(var(--spacing) * 4) 0 / 2px 100% no-repeat,
+    linear-gradient(var(--bund) 0 0) calc(100% - var(--spacing) * 4) 0 / 2px 100% no-repeat,
+    linear-gradient(to bottom, rgb(255 255 255 / 0.14), transparent 30% 72%, rgb(0 0 0 / 0.16)),
     var(--glasur);
-  transition: translate var(--dauer-rueckmeldung) var(--ease-standard);
+  color: var(--schrift);
+  text-decoration: none;
+  outline-color: var(--color-weiss);
 }
-.regal a > span {
-  position: absolute;
-  inset-block-end: 100%;
-  inset-inline-start: 0;
-  z-index: 1;
-  margin-block-end: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  border-radius: var(--radius-pill);
-  background: var(--color-weiss);
-  color: var(--color-tinte);
-  font: 600 var(--text-18) / 1.4 var(--font-display);
-  white-space: nowrap;
-  visibility: hidden;
+.regal > li:nth-child(even) a {
+  margin-inline: 0 calc(100% - var(--hoch));
+  border-radius: 0 3px 3px 0;
 }
+.regal a:hover {
+  color: var(--schrift);
+}
+.regal b {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--spacing) * 11);
+  block-size: calc(var(--spacing) * 11);
+  background: var(--bund);
+  color: var(--auf-bund);
+  font: 700 var(--text-16) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.regal-titel {
+  font: 600 var(--text-18) / 1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.regal-zahl {
+  font: 600 var(--text-16) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ab md: stehende Bücher, Rücken an Rücken, Buch 1 rechts oben ---------- */
 @media (width >= 48rem) {
   .regal {
-    --boeden: 1.94;
-    --boden: 8.5rem;
-    row-gap: calc(var(--spacing) * 5);
+    --boden: 27rem;
+    --brett: calc(var(--spacing) * 3);
+    flex-flow: row wrap;
+    direction: rtl;
+    gap: calc(var(--spacing) * 9) 0;
+  }
+  /* Letzter Boden: das Brett läuft bis zur Wand weiter, die Bücher bleiben schmal */
+  .regal::after {
+    content: '';
+    flex: 1000 0 0;
+    align-self: flex-end;
+    block-size: var(--brett);
+    background: linear-gradient(var(--color-gold) 60%, var(--color-gold-tief) 0);
+  }
+  .regal > li,
+  .regal > li:is(:nth-child(10n), :last-child):nth-child(n) {
+    display: flex;
+    /* Breite: Zeilen des Titels und Umfang des Buchs; der Rest der Reihe verteilt sich */
+    flex: 1 0 max(3.75rem, var(--zeilen) * 1.4rem + 1rem + var(--dick) * 2);
+    align-items: flex-end;
+    block-size: var(--boden);
+    margin: 0;
+    padding-block-end: var(--brett);
+    border: 0;
+    background: linear-gradient(var(--color-gold) 60%, var(--color-gold-tief) 0) 0 100% / 100% var(--brett) no-repeat;
+  }
+  .regal a,
+  .regal > li:nth-child(even) a {
+    direction: ltr;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: var(--hoch);
+    margin: 0;
+    margin-inline-start: 2px;
+    padding: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 5);
+    border-radius: 4px 4px 0 0;
+    /* Bünde oben und unten, Wölbung des Rückens */
+    background:
+      linear-gradient(var(--bund) 0 0) 0 calc(var(--spacing) * 17) / 100% 2px no-repeat,
+      linear-gradient(var(--bund) 0 0) 0 calc(var(--spacing) * 18) / 100% 2px no-repeat,
+      linear-gradient(var(--bund) 0 0) 0 calc(100% - var(--spacing) * 13) / 100% 2px no-repeat,
+      linear-gradient(var(--bund) 0 0) 0 calc(100% - var(--spacing) * 3) / 100% 2px no-repeat,
+      linear-gradient(to right, rgb(0 0 0 / 0.2), transparent 22%, rgb(255 255 255 / 0.12) 42%, transparent 66%, rgb(0 0 0 / 0.2)),
+      var(--glasur);
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  .regal-titel {
+    flex: 1;
+    min-block-size: 0;
+    margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+    writing-mode: vertical-rl;
+    text-align: center;
   }
 }
-@media (hover: hover) and (width >= 48rem) {
-  .regal a {
-    pointer-events: auto;
+/* Unter dem Zeiger wird das Buch herausgezogen; kommt ein Boden in den Blick, richten sich die angelehnten Bücher auf */
+@media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
+  .regal a:is(:hover, :focus-visible) {
+    translate: 0 calc(var(--spacing) * -5);
   }
-  .regal a:hover > i {
-    translate: 0 calc(var(--spacing) * -2.5);
-  }
-  .regal a:hover > span {
-    visibility: visible;
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .regal a {
+      transform-origin: 100% 100%;
+      animation: buch-richtet-auf 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 95%;
+    }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .regal a > i {
-    transition: none;
+@keyframes buch-richtet-auf {
+  from {
+    rotate: 5deg;
+  }
+}
+
+/* ---------- Buchdeckel der Buchseite ---------- */
+.deckel {
+  padding: calc(var(--spacing) * 3);
+  background: var(--glasur);
+  color: var(--schrift);
+}
+.deckel-rahmen {
+  position: relative;
+  max-inline-size: calc(var(--container-inhalt) + var(--spacing) * 14);
+  margin-inline: auto;
+  padding: calc(var(--spacing) * 12) calc(var(--spacing) * 5) calc(var(--spacing) * 20);
+  border: 2px solid var(--bund);
+  /* zweite, breitere Linie innen: Doppelrahmen (cetvel) */
+  outline: 5px solid var(--bund);
+  outline-offset: calc(var(--spacing) * -3.5);
+}
+.deckel-ecke {
+  position: absolute;
+  inline-size: calc(var(--spacing) * 16);
+  block-size: calc(var(--spacing) * 16);
+  margin: calc(var(--spacing) * 2.5);
+  pointer-events: none;
+}
+.deckel-stern {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--bund);
+  color: var(--auf-bund);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.deckel-schemse {
+  display: none;
+}
+/* Titelschild neben dem Text: dasselbe Leder, dieselbe Doppellinie */
+.deckel-schild {
+  background: var(--glasur);
+  color: var(--schrift);
+  border: 2px solid var(--bund);
+  outline: 3px solid var(--bund);
+  outline-offset: calc(var(--spacing) * -3);
+}
+@media (width >= 48rem) {
+  .deckel {
+    padding: calc(var(--spacing) * 6);
+  }
+  .deckel-rahmen {
+    padding: calc(var(--spacing) * 16) calc(var(--spacing) * 24);
+  }
+  .deckel-ecke {
+    inline-size: calc(var(--spacing) * 20);
+    block-size: calc(var(--spacing) * 20);
+  }
+}
+@media (width >= 64rem) {
+  .deckel-rahmen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(var(--spacing) * 12);
+    padding: calc(var(--spacing) * 9) calc(var(--spacing) * 24);
+  }
+  .deckel-schemse {
+    display: block;
+    block-size: 22rem;
+    inline-size: auto;
+  }
+}
+@media (width >= 80rem) {
+  .deckel-rahmen {
+    padding-inline: calc(var(--spacing) * 34);
+  }
+  .deckel-ecke {
+    inline-size: calc(var(--spacing) * 28);
+    block-size: calc(var(--spacing) * 28);
+  }
+  .deckel-schemse {
+    block-size: 27rem;
   }
 }

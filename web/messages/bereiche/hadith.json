@@ -45,7 +45,7 @@
       "bukhari": {
         "titel": "Sahih al-Bukhari",
         "untertitel": "{anzahl} Bücher im arabischen Wortlaut. Die Buchtitel stehen in der Sprache der Quelle (Englisch).",
-        "regalText": "Jeder Rücken ist ein Buch der Sammlung, seine Breite folgt der Zahl der Hadithe. Die Reihe beginnt rechts oben, wie in der arabischen Ausgabe.",
+        "regalText": "Jeder Rücken ist ein Buch der Sammlung: Die Nummer steht im Stern, die Zahl der Hadithe am anderen Ende. Die Reihe beginnt mit Buch 1, wie in der arabischen Ausgabe von rechts.",
         "liste": "Bücher",
         "buch": "Buch {nr}",
         "anzahl": "{anzahl, plural, one {# Hadith} other {# Hadithe}}",
@@ -155,7 +155,7 @@
       "bukhari": {
         "titel": "Sahîh-i Buhârî",
         "untertitel": "Arapça aslıyla {anzahl} kitap. Kitap başlıkları kaynağın dilindedir (İngilizce).",
-        "regalText": "Her sırt, külliyatın bir kitabıdır; genişliği hadis sayısına göredir. Sıra, Arapça baskıda olduğu gibi sağ üstten başlar.",
+        "regalText": "Her sırt, külliyatın bir kitabıdır: Numarası yıldızda, hadis sayısı öbür uçta yazar. Sıra, Arapça baskıda olduğu gibi sağdan, 1. kitapla başlar.",
         "liste": "Kitaplar",
         "buch": "Kitap {nr}",
         "anzahl": "{anzahl, plural, one {# hadis} other {# hadis}}",
@@ -265,7 +265,7 @@
       "bukhari": {
         "titel": "Sahih al-Bukhari",
         "untertitel": "{anzahl} books in their Arabic wording. Book titles are given in the language of the source (English).",
-        "regalText": "Each spine is one book of the collection; its width follows the number of hadiths. The row starts at the top right, as in the Arabic edition.",
+        "regalText": "Each spine is one book of the collection: its number is in the star, the number of hadiths at the other end. The row starts with book 1, from the right as in the Arabic edition.",
         "liste": "Books",
         "buch": "Book {nr}",
         "anzahl": "{anzahl, plural, one {# hadith} other {# hadiths}}",

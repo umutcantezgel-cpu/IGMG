@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { BuchKacheln } from '@/components/website/hadith/BuchKacheln';
 import { Buecherregal } from '@/components/website/hadith/Buecherregal';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -29,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Sahih al-Bukhari, alle Bücher (AUFTRAG 3.3): das Bücherregal der Sammlung als Bild, darunter das Register der 97 Bücher mit Nummer im Achtstern, Titel der Quelle und
- * Anzahl. Ohne Schalter `hadith_gesamt` (Produktion bis zur Rechtsfreigabe MN-06) ein ehrlicher Hinweis mit dem Weg
+ * Sahih al-Bukhari, alle Bücher (AUFTRAG 3.3): das Verzeichnis der 97 Bücher ist ein Bücherregal auf Tiefgrün
+ * (`Buecherregal`). Ohne Schalter `hadith_gesamt` (Produktion bis zur Rechtsfreigabe MN-06) ein ehrlicher Hinweis mit dem Weg
  * zur Auswahl; ohne Import ein Leerzustand.
  */
 export default async function BukhariSeite() {
@@ -56,13 +55,20 @@ export default async function BukhariSeite() {
         untertitel={schalter && u.buecher.length ? t('untertitel', { anzahl: zahl(u.buecher.length) }) : undefined}
       />
       {schalter && u.buecher.length ? (
-        <div className="overflow-x-clip bg-gruen-950 pt-10 pb-12 text-weiss md:pt-16 md:pb-14">
-          <Buecherregal buecher={u.buecher} sprache={sprache} />
-          <p className="mx-auto max-w-(--container-inhalt) px-4 pt-5 text-18 text-pretty md:px-8 md:pt-6 md:text-20">{t('regalText')}</p>
-        </div>
+        <nav aria-labelledby="hadith-buecher" className="overflow-x-clip bg-gruen-950 text-weiss">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-14 md:px-8">
+            <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
+              <h2 id="hadith-buecher" className="text-display-1 font-bold">
+                {t('liste')}
+              </h2>
+              <p className="max-w-text text-18 text-pretty md:text-20">{t('regalText')}</p>
+            </div>
+            <Buecherregal buecher={u.buecher} />
+          </div>
+        </nav>
       ) : null}
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
-        {!schalter || !u.buecher.length ? (
+        {schalter && u.buecher.length ? null : (
           <div className="flex flex-col items-start gap-5 rounded-lg bg-sand p-6 md:p-12">
             <Zustandsgrafik art="leer" />
             {schalter ? (
@@ -81,13 +87,6 @@ export default async function BukhariSeite() {
               </>
             )}
           </div>
-        ) : (
-          <nav aria-labelledby="hadith-buecher" className="flex flex-col gap-8">
-            <h2 id="hadith-buecher" className="text-display-2 font-bold">
-              {t('liste')}
-            </h2>
-            <BuchKacheln buecher={u.buecher} />
-          </nav>
         )}
         {u.sammlung ? <QuellenZeile /> : null}
       </div>

@@ -65,7 +65,11 @@ export async function HadithListe({
                 {s.hadith === null ? t('stelleBuch', { buch: s.buch }) : t('stelle', { buch: s.buch, hadith: s.hadith })}
               </span>
             </Titel>
-            <p lang="ar" dir="rtl" className="text-24 leading-loose text-pretty md:text-36 md:leading-loose">
+            <p
+              lang="ar"
+              dir="rtl"
+              className="border-s-6 border-double border-gold ps-4 text-24 leading-loose text-pretty md:ps-8 md:text-36 md:leading-loose"
+            >
               {h.textAr}
             </p>
             {ue ? (

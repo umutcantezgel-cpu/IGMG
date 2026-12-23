@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { PageHeader } from '@/components/website/PageHeader';
+import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
+import { DetailKopf } from '@/components/website/DetailKopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { textMitSprache } from '@/components/website/Text';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
@@ -132,13 +133,24 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
       sprachZiel={{ pathname: '/islamisches-wissen/[thema]', params: { thema: thema.slug } }}
       pfad={[{ label: tk('wissen'), ziel: '/islamisches-wissen' }, { label: titel.text }]}
     >
-      <PageHeader
-        kennung={t('eyebrow')}
+      {/* Jedes Thema hat seine Fliese, berechnet aus der Adresse (kein Muster steht für ein bestimmtes Thema) */}
+      <DetailKopf
+        bild={<Bildplatzhalter beschriftung={titel.text} kennung={`wissen-${thema.slug}`} className="size-full" />}
+        kennung={
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
+            {t('eyebrow')}
+            {aktuell.marke ? <EntwurfMarke text={aktuell.marke} /> : null}
+          </p>
+        }
         titel={titel.text}
         titelLang={titel.lang}
-        untertitel={untertitel?.text || undefined}
-        untertitelLang={untertitel?.lang}
-        oben={aktuell.marke ? <EntwurfMarke text={aktuell.marke} /> : undefined}
+        kinder={
+          untertitel?.text ? (
+            <p lang={untertitel.lang} className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2 md:text-24 md:leading-snug">
+              {untertitel.text}
+            </p>
+          ) : null
+        }
       />
       {thema.entwurf ? (
         <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">

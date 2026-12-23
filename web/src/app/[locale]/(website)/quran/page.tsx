@@ -87,7 +87,7 @@ export default async function QuranEinstieg() {
 
           <section
             aria-labelledby="suren-titel"
-            className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 pt-5 pb-abschnitt md:gap-14 md:px-8 md:pt-6"
+            className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-4 pb-abschnitt md:gap-14 md:px-8 md:pt-6"
           >
             <div className="flex flex-col gap-x-16 gap-y-3 text-18 md:flex-row md:items-start md:justify-between">
               <p className="max-w-einleitung text-pretty text-tinte-2">{tu('skylineText')}</p>

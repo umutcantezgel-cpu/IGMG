@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { CuzRose } from '@/components/website/quran/CuzRose';
 import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
+import { gelesenerAnteil } from '@/components/website/quran/Mushaf';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
 import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
@@ -66,76 +68,91 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
       daumen={false}
       weiter={nr >= bereiche.length}
     >
-      <SurenKopf
-        kennung={t('cuz.kennung', { nr })}
-        nr={nr}
-        titel={t('cuz.titel', { nr })}
-        suren={suren}
-        von={bereich.von.sure}
-        bis={bereich.bis.sure}
-        angaben={
-          <span className="basis-full">
-            {t('cuz.bereich', {
-              vonSure: bereich.von.sure,
-              vonVers: bereich.von.vers,
-              bisSure: bereich.bis.sure,
-              bisVers: bereich.bis.vers,
-            })}
-          </span>
-        }
-      />
-      <LeserRahmen sure={null} cuz={nr} ausgaben={ausgaben} ausgabe={ausgabe}>
-        {cuz.abschnitte.map(({ sure, verse }) => {
-          const ganz = verse[0]?.nr === 1;
-          return (
-            <section key={sure.nr} aria-labelledby={`abschnitt-${sure.nr}`} className="flex flex-col gap-2">
-              <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-tinte pt-6">
-                <SternNummer nr={sure.nr} className="size-16! bg-kobalt text-20! text-weiss" />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <h2 id={`abschnitt-${sure.nr}`} className="text-24 font-bold md:text-36">
-                    {sure.umschrift}
-                  </h2>
-                  <p className="text-18 text-tinte-2">
-                    {sure.ort ? `${t(`ort.${sure.ort}`)} · ` : ''}
-                    {ganz ? t('versAnzahl', { anzahl: sure.verseAnzahl }) : t('cuz.ab', { vers: verse[0]?.nr ?? 1 })}
+      <div className="mushaf">
+        <SurenKopf
+          kennung={t('cuz.kennung', { nr })}
+          nr={nr}
+          bild={<CuzRose nr={nr} />}
+          titel={t('cuz.titel', { nr })}
+          suren={suren}
+          von={bereich.von.sure}
+          bis={bereich.bis.sure}
+          angaben={
+            <span className="basis-full">
+              {t('cuz.bereich', {
+                vonSure: bereich.von.sure,
+                vonVers: bereich.von.vers,
+                bisSure: bereich.bis.sure,
+                bisVers: bereich.bis.vers,
+              })}
+            </span>
+          }
+        />
+        <LeserRahmen
+          sure={null}
+          cuz={nr}
+          ausgaben={ausgaben}
+          ausgabe={ausgabe}
+          gelesen={gelesenerAnteil(suren, bereich.von.sure, bereich.von.vers)}
+        >
+          {cuz.abschnitte.map(({ sure, verse }) => {
+            const ganz = verse[0]?.nr === 1;
+            return (
+              <section key={sure.nr} aria-labelledby={`abschnitt-${sure.nr}`} className="buch-text">
+                {/* Surenkopf wie im Mushaf: ein Band über beide Seiten, rechts der arabische Name, links Umschrift und Angaben */}
+                <header className="buch-surenkopf">
+                  <div className="buch-kartusche">
+                    <SternNummer nr={sure.nr} className="size-14! bg-gold text-20! text-tinte" />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <h2 id={`abschnitt-${sure.nr}`} className="text-24 leading-tight font-bold md:text-30">
+                        {sure.umschrift}
+                      </h2>
+                      <p className="text-16 md:text-18">
+                        {sure.ort ? `${t(`ort.${sure.ort}`)} · ` : ''}
+                        {ganz ? t('versAnzahl', { anzahl: sure.verseAnzahl }) : t('cuz.ab', { vers: verse[0]?.nr ?? 1 })}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="buch-kartusche">
+                    <p lang="ar" dir="rtl" className="font-kufi text-30 leading-tight font-semibold text-gold md:text-48 md:leading-tight">
+                      {sure.nameAr}
+                    </p>
+                  </div>
+                </header>
+                {ganz && sure.basmala && sure.nr !== 1 && sure.nr !== 9 ? (
+                  <p lang="ar" dir="rtl" className="basmala">
+                    {sure.basmala}
                   </p>
-                </div>
-                <p lang="ar" dir="rtl" className="font-kufi text-24 leading-tight font-semibold md:text-36 md:leading-tight">
-                  {sure.nameAr}
-                </p>
+                ) : null}
+                <ol
+                  aria-labelledby={`abschnitt-${sure.nr}`}
+                  data-sure={sure.nr}
+                  lang={ausgabe?.sprache ?? sprache}
+                  start={verse[0]?.nr ?? 1}
+                  style={{ counterReset: `vers ${(verse[0]?.nr ?? 1) - 1}` }}
+                  className="verse"
+                  dangerouslySetInnerHTML={{
+                    __html: mitRandrosen(
+                      versListeHtml(sure.nr, verse, true),
+                      secdeVerse(verse).map((vers) => ({ vers, text: t('sure.secde') })),
+                      sprache,
+                    ),
+                  }}
+                />
                 <Link
                   href={{ pathname: '/quran/[sure]', params: { sure: String(sure.nr) } }}
                   prefetch={false}
-                  className="inline-flex min-h-12 basis-full items-center text-18 font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt"
+                  aria-label={`${t('cuz.ganzeSure')}: ${sure.umschrift}`}
+                  className="buch-weg inline-flex min-h-12 items-center justify-self-start text-18 font-bold text-kobalt underline decoration-tuerkis-hell decoration-2 underline-offset-6 hover:text-kobalt"
                 >
                   {t('cuz.ganzeSure')}
                 </Link>
-              </header>
-              {ganz && sure.basmala && sure.nr !== 1 && sure.nr !== 9 ? (
-                <p lang="ar" dir="rtl" className="basmala">
-                  {sure.basmala}
-                </p>
-              ) : null}
-              <ol
-                aria-labelledby={`abschnitt-${sure.nr}`}
-                data-sure={sure.nr}
-                lang={ausgabe?.sprache ?? sprache}
-                start={verse[0]?.nr ?? 1}
-                style={{ counterReset: `vers ${(verse[0]?.nr ?? 1) - 1}` }}
-                className="verse"
-                dangerouslySetInnerHTML={{
-                  __html: mitRandrosen(
-                    versListeHtml(sure.nr, verse, true),
-                    secdeVerse(verse).map((vers) => ({ vers, text: t('sure.secde') })),
-                    sprache,
-                  ),
-                }}
-              />
-            </section>
-          );
-        })}
-        <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
-      </LeserRahmen>
+              </section>
+            );
+          })}
+          <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
+        </LeserRahmen>
+      </div>
       <QuranWeiter
         label={t('cuz.blaettern')}
         vorher={nr > 1 ? { ziel: ziel(nr - 1), text: t('cuz.navVorher'), name: t('cuz.titel', { nr: nr - 1 }) } : null}

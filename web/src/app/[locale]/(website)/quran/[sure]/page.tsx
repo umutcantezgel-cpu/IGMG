@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { morphStil } from '@/components/website/morph';
 import { LeserRahmen } from '@/components/website/quran/LeserRahmen';
+import { gelesenerAnteil } from '@/components/website/quran/Mushaf';
 import { QuellenFuss } from '@/components/website/quran/Quellenzeile';
 import { QuranWeiter } from '@/components/website/quran/QuranWeiter';
 import { mitRandrosen, secdeVerse } from '@/components/website/quran/randrosen';
@@ -86,43 +87,45 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
       daumen={false}
       weiter={!naechste}
     >
-      <SurenKopf
-        kennung={t('sureNr', { nr })}
-        nr={nr}
-        nameAr={sure.nameAr}
-        titel={sure.umschrift}
-        suren={suren}
-        von={nr}
-        sternStil={morphStil(`s-${nr}-bild`)}
-        titelStil={morphStil(`s-${nr}-titel`, 'text')}
-        angaben={
-          <>
-            {sure.ort ? <span aria-hidden>·</span> : null}
-            {sure.ort ? <span>{t(`ort.${sure.ort}`)}</span> : null}
-            <span aria-hidden>·</span>
-            <span>{t('versAnzahl', { anzahl: sure.verseAnzahl })}</span>
-          </>
-        }
-      />
-      <LeserRahmen sure={nr} cuz={null} ausgaben={ausgaben} ausgabe={ausgabe}>
-        <article aria-labelledby="sure-titel">
-          {mitBasmala ? (
-            <p lang="ar" dir="rtl" className="basmala">
-              {sure.basmala}
-            </p>
-          ) : null}
-          <ol
-            aria-label={t('sure.verse')}
-            data-sure={nr}
-            lang={ausgabe?.sprache ?? sprache}
-            className="verse"
-            dangerouslySetInnerHTML={{
-              __html: mitRandrosen(versListeHtml(nr, sure.verse, false, satzLaenge(sure.verse) <= VOLLSATZ_GRENZE), rosen, sprache),
-            }}
-          />
-        </article>
-        <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
-      </LeserRahmen>
+      <div className="mushaf">
+        <SurenKopf
+          kennung={t('sureNr', { nr })}
+          nr={nr}
+          nameAr={sure.nameAr}
+          titel={sure.umschrift}
+          suren={suren}
+          von={nr}
+          sternStil={morphStil(`s-${nr}-bild`)}
+          titelStil={morphStil(`s-${nr}-titel`, 'text')}
+          angaben={
+            <>
+              {sure.ort ? <span aria-hidden>·</span> : null}
+              {sure.ort ? <span>{t(`ort.${sure.ort}`)}</span> : null}
+              <span aria-hidden>·</span>
+              <span>{t('versAnzahl', { anzahl: sure.verseAnzahl })}</span>
+            </>
+          }
+        />
+        <LeserRahmen sure={nr} cuz={null} ausgaben={ausgaben} ausgabe={ausgabe} gelesen={gelesenerAnteil(suren, nr)}>
+          <article aria-labelledby="sure-titel" className="buch-text">
+            {mitBasmala ? (
+              <p lang="ar" dir="rtl" className="basmala">
+                {sure.basmala}
+              </p>
+            ) : null}
+            <ol
+              aria-label={t('sure.verse')}
+              data-sure={nr}
+              lang={ausgabe?.sprache ?? sprache}
+              className="verse"
+              dangerouslySetInnerHTML={{
+                __html: mitRandrosen(versListeHtml(nr, sure.verse, false, satzLaenge(sure.verse) <= VOLLSATZ_GRENZE), rosen, sprache),
+              }}
+            />
+          </article>
+          <QuellenFuss ausgabe={ausgabe} quelle={quelle} />
+        </LeserRahmen>
+      </div>
       <QuranWeiter
         label={t('sure.blaettern')}
         vorher={

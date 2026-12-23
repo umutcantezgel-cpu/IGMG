@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { ERSTER_TAB } from '@/components/website/erster-tab';
 import { morphStil } from '@/components/website/morph';
 import { NachOben } from '@/components/website/NachOben';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { PrayerTimesBarKompakt } from '@/components/website/PrayerTimesBarKompakt';
 import { Link } from '@/i18n/link';
@@ -13,16 +12,16 @@ import { text } from '@/lib/i18n/inhalt';
 import { ladeHadithUebersicht, type HadithBuch } from '@/server/queries/hadith';
 import { hadithAbschnitte, type HadithAbschnitt } from './abschnitte';
 import { BuchBlaettern } from './BuchBlaettern';
-import { BuchStern } from './BuchStern';
+import { BuchDeckel } from './BuchDeckel';
 import { BuecherregalKlein } from './Buecherregal';
+import { einbaende, einbandStil } from './einband';
 import { HadithListe } from './HadithListe';
 import { QuellenZeile } from './QuellenZeile';
 import { TeilNavigation } from './TeilNavigation';
 
 /**
- * Buchseite und Teilseiten von Sahih al-Bukhari (AUFTRAG 3.3): Kopf mit Rückweg, Kennung, dem Hinweis auf den Titel der
- * Quelle (Englisch) und dem Titel in einer Zeile mit der Buchnummer im Achtstern (Morph-Ziel der Kachel; Sichtabnahme
- * H-3, H-4), darunter die Hadithe dieses Teils in der Reihenfolge der Quelle. Ab lg begleitet eine mitlaufende Spalte
+ * Buchseite und Teilseiten von Sahih al-Bukhari (AUFTRAG 3.3): Kopf als Buchdeckel in der Farbe des Rückens
+ * (`BuchDeckel`, Morph-Ziel aus dem Regal), darunter der Platz des Buchs im Regal und die Hadithe dieses Teils in der Reihenfolge der Quelle. Ab lg begleitet eine mitlaufende Spalte
  * den Lesetext (Umfang, Nummernbereich, Teile, Quelle); bis lg steht unter dem Kopf eine kompakte Leiste mit
  * Umfang, Nummern und dem Weg weiter, die Spalte folgt der Liste (H-2). Auf langen Strecken führt „Nach oben“ zurück, am Ende
  * steht das nächste Buch groß über die ganze Breite.
@@ -41,6 +40,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
   const mitTeilen = teile > 1;
   const ziel = buchTeilZiel(b.nr, teil);
   const abschnitte = hadithAbschnitte(hadithe.map((h) => h.nummer));
+  const einband = einbaende(buecher)[buecher.findIndex((x) => x.nr === b.nr)];
   const sprung = abschnitte.length ? (
     <Sprungleiste abschnitte={abschnitte} titel={t('sprungTitel')} linkText={(a) => t('abschnitt', { von: a.von, bis: a.bis })} />
   ) : null;
@@ -66,11 +66,13 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
     >
       {/* Festes Skript ohne Nutzereingaben: erster Tab ohne Dokumentsuche durch die Karten mit content-visibility (Z-08) */}
       <script dangerouslySetInnerHTML={{ __html: ERSTER_TAB }} />
-      <PageHeader
+      <BuchDeckel
+        einband={einband}
+        nr={b.nr}
         oben={
           <Link
             href="/hadith/bukhari"
-            className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-6 outline-licht-text hover:text-licht-text"
+            className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-current underline decoration-2 underline-offset-6 outline-current hover:text-current"
           >
             <ArrowLeft aria-hidden className="size-5" />
             {t('zurueck')}
@@ -79,17 +81,15 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
         kennung={`${name} · ${mitTeilen ? t('teilKennung', { nr: b.nr, teil, teile }) : kennung}`}
         titelHinweis={t('titelHinweis')}
         titel={b.titelEn}
-        titelLang="en"
-        titelId="buch-titel"
         titelStil={morphStil(`hb-${b.nr}-titel`, 'text')}
-        titelZeichen={<BuchStern nr={b.nr} art="kopf" stil={morphStil(`hb-${b.nr}-bild`)} />}
+        zeichenStil={morphStil(`hb-${b.nr}-bild`)}
         untertitel={
           mitTeilen
             ? `${t('untertitelKurz', { anzahl: b.anzahl })} ${t('teilHinweis', { teile })}`
             : t('untertitelKurz', { anzahl: b.anzahl })
         }
-        kinder={<BuecherregalKlein buecher={buecher} nr={b.nr} className="mt-2 h-14 w-full max-w-(--container-lesen) md:h-20" />}
       />
+      <BuecherregalKlein buecher={buecher} nr={b.nr} className="h-14 w-full border-b-8 border-gold bg-gruen-950 pt-3 md:h-20" />
       <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-10 px-4 pt-6 pb-abschnitt md:px-8 md:pt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-20">
         <div className="flex min-w-0 flex-col gap-10 max-lg:pb-12">
           {/* Bis lg: Umfang, Nummern und der Weg weiter gleich unter dem Kopf (die Spalte folgt erst nach der Liste) */}
@@ -138,7 +138,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
         {/* Begleitspalte: ab lg mitlaufend neben dem Lesetext, auf dem Telefon nach der Liste */}
         <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-8">
           {hadithe.length ? (
-            <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 rounded-lg bg-kobalt p-6 text-weiss md:p-8">
+            <dl className="deckel-schild grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 p-8" style={einbandStil(einband)}>
               <dt className="text-18">{t('umfang')}</dt>
               <dd className="zeit text-24">{th('bukhari.anzahl', { anzahl: b.anzahl })}</dd>
               <dt className="text-18">{t('nummern')}</dt>
