@@ -2,6 +2,8 @@ import { Bild } from './Bild';
 import type { CSSProperties, ReactNode } from 'react';
 import { Bereichswand, type Wand } from './ornament/Bereichswand';
 import { Seitenkopf } from './Seitenkopf';
+import { Kopfbogen, Kopfkante } from './weiter/Kopfbogen';
+import { aufSims, KOPFSZENEN } from './weiter/koepfe';
 
 /**
  * Seitenkopf (design/PageHeader.dc.html): Kennung mit Stern, Titel (h1), Untertitel; optional Logo und
@@ -32,6 +34,7 @@ export function PageHeader({
   titelZeichen,
   kante,
   wand,
+  seite,
 }: {
   titel: string;
   untertitel?: string;
@@ -64,7 +67,10 @@ export function PageHeader({
   kante?: string;
   /** Wand des Bereichs (ADR 0055): Islam zehnzackig, Bildung zwölfzackig, Organisationen achtzackig */
   wand?: Wand;
+  /** Schlüssel der Seite im Menü (`weiter/ziele.ts`): zeigt ihren Gegenstand im Bogen, wenn rechts nichts anderes steht */
+  seite?: string;
 }) {
+  const mitBogen = seite !== undefined && seite in KOPFSZENEN && !bild && !zierde && !logo && !flaeche;
   return (
     <Seitenkopf
       titel={titel}
@@ -85,15 +91,20 @@ export function PageHeader({
       titelHinweis={titelHinweis}
       titelZeichen={titelZeichen}
       kante={kante}
+      bogen={mitBogen ? <Kopfbogen seite={seite} kante={Boolean(kante)} /> : undefined}
+      // Auf einem Sims steht der Bogen über der Kante, sonst reicht er dahinter
+      bogenKante={
+        mitBogen && !aufSims(seite, Boolean(kante)) ? <Kopfkante wand={wand} farbe={kante ?? 'var(--color-papier)'} /> : undefined
+      }
       himmel={
         wand && !flaeche ? (
           <Bereichswand
             wand={wand}
             id="seitenkopf"
-            sonne={!bild && !zierde}
+            sonne={!bild && !zierde && !mitBogen}
             kante={kante ?? 'var(--color-papier)'}
             auslauf="himmel-auslauf-links"
-            className="-z-10 seitenkopf-sonne"
+            className={`-z-10 seitenkopf-sonne ${mitBogen ? 'opacity-55' : ''}`}
           />
         ) : undefined
       }

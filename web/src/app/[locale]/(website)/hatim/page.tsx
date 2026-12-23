@@ -38,7 +38,7 @@ export default async function HatimSeite() {
   const vollendet = liste.filter((h) => h.status === 'abgeschlossen');
   return (
     <Seitenrahmen bereich="islam" seite="hatim" sprachZiel="/hatim" pfad={[{ label: tk('islam') }, { label: t('titel') }]}>
-      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="hatim" wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       {laufend.length ? (
         <section aria-labelledby="hatim-laufend" className="pt-10 md:pt-14">

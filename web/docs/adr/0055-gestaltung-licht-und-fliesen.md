@@ -256,6 +256,11 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 16. **Filter gleiten** (`lib/gestaltung/gleiten.ts`): Wechselt eine Liste ihre Auswahl, gleiten die bleibenden Einträge an ihren neuen
     Platz, wegfallende blenden kurz aus, neue kommen nacheinander, und alles darunter rückt mit. Einträge tragen dafür
     `data-gleitet`. So bei Terminen, Neuigkeiten und den Vorschlägen der Suche.
+17. **Das Tor antwortet sofort:** Auf der Startseite setzt sich das Tor nach 4 % des Wegs in Bewegung, Name, Uhr und Knöpfe gehen
+    versetzt nach links. Am Telefon steht zuerst der Name, dann eine Zeile mit dem nächsten Gebet, dann das Tor; Einleitung, große
+    Uhr und Knöpfe folgen nach dem Raum. „Gemeinde beitreten“ steht dort deshalb nicht mehr im ersten Bildschirm.
+18. **Tore ohne Breitenänderung:** `/organisationen` und die Himmel auf `/webseite-fuer-moscheen` antworten mit Türflügeln und
+    `scale`, die Wände bleiben gleich breit.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 
@@ -267,3 +272,11 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 3. **„Unsere Werte“ sind ein Säulengang** (`ueber-uns/Werte.tsx`, `werte.css`): Die Seite nennt sie Grundpfeiler, also trägt jeder Wert
    eine Säule mit Rautenkapitell. Beim Rollen wachsen die Säulen aus ihren Steinen, dann setzt sich die Mauer mit den rot-hellen
    Bögen darauf. Hinter den Bögen steht der Himmel der laufenden Gebetszeit. Texte und Sockel bewegen sich nie.
+
+### Kopfbogen (Welle 15)
+
+- Seitenköpfe mit einer Tür in „Weiter mit“ tragen denselben Gegenstand in einem eigenen Bogen (`weiter/Kopfbogen.tsx`). Umriss, Mauer
+  und Licht je Seite stehen in `weiter/koepfe.ts`. Der Weg durch die Tür zielt auf diesen Bogen (`data-tor="[data-kopfbogen]"`).
+- Läuft der Kopf in Papier aus, steht der Bogen auf einem Sims (`aufSims`), sonst hinter der Fliesenkante.
+- Die Wand in „Weiter mit“ steht still, nur die Tür bewegt sich.
+- Weg und Gebetszeiten stehen bei jeder Breite in einer Zeile unter dem Kopf.

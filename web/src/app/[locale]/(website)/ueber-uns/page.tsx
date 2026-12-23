@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Über uns (ADR 0055, Muster 8 und 17): Leitsatz in der Federschrift, darunter die Geschichte in zwei Spalten; dann der
  * „Weg der Gemeinde“ als Arkade vom Kellerfenster zum Tor – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die
- * ganze Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Danach die Werte auf Kobalt und der Aufruf.
+ * ganze Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Danach die Werte als Säulengang und der Aufruf.
  * Redaktionelle Texte kommen aus dem Seiteninhalt „ueber-uns“, feste Überschriften und Schaltflächen aus messages. Der
  * Leitsatz ist der erste Satz aus „Gebet, Gemeinschaft, Einheit“ (`ersterSatz`); dort steht der Rest des Absatzes.
  * Marktstart (E-044): Unter der Geschichte ordnet ein fester Satz die Gemeinde in den Dachverband ein (Link auf /igmg),
@@ -59,7 +59,7 @@ export default async function UeberUnsSeite() {
   return (
     <Seitenrahmen bereich="moschee" seite="ueber-uns" sprachZiel="/ueber-uns" pfad={[{ label: tp('ueberUns') }]}>
       <GemeindeJsonLd />
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="ueber-uns" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       {/* Leitsatz und Geschichte */}
       <section aria-labelledby="ueber-geschichte" className="bg-papier">
@@ -146,15 +146,15 @@ export default async function UeberUnsSeite() {
             winkel={67.5}
             className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-25"
           />
-          <div className="haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt max-md:grid-cols-1 max-md:gap-y-6 md:px-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-            <div className="flex flex-col gap-3">
-              <h2 id="ueber-werte" className="text-display-2 font-bold text-balance">
-                {t('wertTitel')}
-              </h2>
-              <p className="text-20 leading-einleitung text-pretty">{t('wertUntertitel')}</p>
-            </div>
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 pt-abschnitt pb-10 md:px-8 md:pb-14">
+            <h2 id="ueber-werte" className="text-display-1 font-bold text-balance">
+              {t('wertTitel')}
+            </h2>
+            <p className="text-20 leading-einleitung text-pretty md:text-24">{t('wertUntertitel')}</p>
+          </div>
+          <div className="haus-wisch-rahmen">
             <Werte eintraege={werte} sprache={sprache} titelId="ueber-werte" />
-            <span aria-hidden className="wisch-schnur -mt-2 [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]" />
+            <span aria-hidden className="wisch-schnur mx-4 mb-6 [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]" />
           </div>
         </section>
       ) : null}

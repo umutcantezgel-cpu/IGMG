@@ -1,10 +1,11 @@
 import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Dingnische, type DingName } from '@/components/website/ornament/Dinge';
 import type { Locale } from '@/i18n/routing';
 import { datumAnzeige, linkFuer } from '@/lib/dachverband/auswahl';
 import { waehle } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
-import type { DachverbandEintrag } from '@/lib/validierung/seiteninhalte/dachverband';
+import type { DachverbandArt, DachverbandEintrag } from '@/lib/validierung/seiteninhalte/dachverband';
 
 /** Externer Textlink zur IGMG (Klickziel 48 px, Unterstreichung wie die Verweisliste). */
 export const EXTERN_LINK =
@@ -24,11 +25,23 @@ export function sprachHinweis(
   return ziel === 'de' ? texte.aufDeutsch : ziel === 'tr' ? texte.aufTuerkisch : texte.aufEnglisch;
 }
 
+/** Gegenstand je Art für das Blatt am Telefon */
+const DING: Record<DachverbandArt, DingName> = {
+  hutba: 'kanzel',
+  kampagne: 'sadakastein',
+  bildung: 'tafel',
+  jugend: 'kompass',
+  frauen: 'laterne',
+  frauenjugend: 'handschrift',
+};
+
 /**
  * Ein Eintrag „Aus dem Dachverband“ (Plan Marktstart P3): Art, Datum, Titel, Kurztext und ein externer Link zur Seite bei
  * der IGMG – keine Bilder, keine Anfrage beim Aufruf (K-14), kein Client-JavaScript (K-12). Fehlt die Sprache, erscheinen
  * Titel bzw. Kurztext auf Deutsch mit `lang="de"` und sichtbarem Hinweis (K-02); der Link nennt die Sprache des Ziels.
  * Freitagspredigten haben nie einen Kurztext (G-06). `rahmen`: als Karte, sonst als Zeile einer umrahmten Liste.
+ * `blatt`: Am Telefon liegen die Einträge als gleich hohe Blätter nebeneinander; ohne Kurztext füllt eine Nische mit dem Gegenstand
+ * der Art, was frei bliebe.
  */
 export async function DachverbandKarte({
   eintrag,
@@ -37,6 +50,7 @@ export async function DachverbandKarte({
   rahmen = true,
   ton = 'hell',
   vorn = ton === 'dunkel',
+  blatt = false,
   className,
 }: {
   eintrag: DachverbandEintrag;
@@ -47,6 +61,7 @@ export async function DachverbandKarte({
   ton?: 'hell' | 'dunkel';
   /** Ab lg steht der Monat groß vor der Zeile */
   vorn?: boolean;
+  blatt?: boolean;
   className?: string;
 }) {
   const t = await getTranslations('dachverband');
@@ -77,6 +92,11 @@ export async function DachverbandKarte({
         className,
       )}
     >
+      {blatt && !kurz?.text ? (
+        <span aria-hidden className="dachblatt-bild">
+          <Dingnische name={DING[eintrag.art]} />
+        </span>
+      ) : null}
       {vorn ? (
         <p aria-hidden className="absolute top-6 left-0 w-32 max-lg:hidden">
           <span className={cn('block font-display text-display-2 leading-none! font-bold', dunkel ? 'text-gold' : 'text-gruen-700')}>

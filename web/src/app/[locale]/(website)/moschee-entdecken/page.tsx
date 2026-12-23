@@ -85,7 +85,13 @@ export default async function MoscheeEntdecken() {
   const fragen = Object.fromEntries(STATIONEN.map(({ id }) => [id, t(`raetsel.fragen.${id}`)])) as Record<Station, string>;
   return (
     <Seitenrahmen bereich="bildung" seite="moschee-entdecken" sprachZiel="/moschee-entdecken" pfad={[{ label: t('titel') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-gold)" />
+      <PageHeader
+        seite="moschee-entdecken"
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        kante="var(--color-gold)"
+      />
       <Raum
         texte={{
           auswahl: t('auswahl'),

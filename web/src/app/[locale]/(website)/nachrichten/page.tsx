@@ -47,7 +47,7 @@ export default async function NachrichtenSeite() {
   const register = uebrige.slice(kacheln.length);
   return (
     <Seitenrahmen bereich="moschee" seite="nachrichten" sprachZiel="/nachrichten" pfad={[{ label: t('titel') }]}>
-      <PageHeader kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="nachrichten" kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
       <Ankuendigungen sprache={sprache} />
       {erste ? (
         <div className="flex flex-col gap-12 md:gap-16">

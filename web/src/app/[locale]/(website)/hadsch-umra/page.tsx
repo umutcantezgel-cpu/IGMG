@@ -93,7 +93,7 @@ export default async function HadschUmraSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="hadsch-umra" sprachZiel="/hadsch-umra" pfad={[{ label: tk('islam') }, { label: t('titel') }]}>
       {faq ? <JsonLd daten={faq} /> : null}
-      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="hadsch-umra" wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       {/* Antwort zuerst: worum es geht, dazu die Schritte als Wegweiser und – solange sie gelten – die Fristen */}
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 pt-8 pb-abschnitt md:px-8 md:pt-12">

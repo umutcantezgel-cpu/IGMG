@@ -24,8 +24,8 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
  * endet eine Bereichsseite mit dem Titel der nächsten im selben Bereich – die ganze Fläche ist ein Link, daneben die
  * Fliese der Zielseite mit einer Tür darin, darüber eine helle Fuge zur Fläche davor. Die Tür geht beim Heranrollen auf, dahinter
- * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch (`data-tor`, `tor.css`). Reihenfolge =
- * Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
+ * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
  */
 export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich; seite: string; sprache: Locale }) {
   const glasur = GLASUR[bereich];
@@ -56,7 +56,7 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
           <p className="font-display text-display-1 font-bold tracking-titel text-balance">
             <NextLink
               href={ziel.href}
-              data-tor=""
+              data-tor="[data-kopfbogen]"
               className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss"
             >
               <Titeltext>{ziel.label}</Titeltext>
@@ -72,13 +72,12 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
         </div>
         {/* Telefon: die Fliese zuerst und als großer Ausschnitt, der Titel darunter auf der Glasur */}
         <div aria-hidden className="ziel-wand relative max-md:h-80 max-md:overflow-clip">
-          <div className="absolute inset-0 gleitet-herein max-md:-inset-x-1/4 max-md:-inset-y-1/5 md:-right-[50vw]">
-            <Fliese
-              kennung={ziel.schluessel}
-              ton={tuer.wand ?? glasur.ton}
-              className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105"
-            />
-          </div>
+          {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
+          <Fliese
+            kennung={ziel.schluessel}
+            ton={tuer.wand ?? glasur.ton}
+            className="absolute inset-0 size-full max-md:-inset-y-1/5 max-md:h-7/5 md:w-[calc(100%+max(0px,(100vw-var(--container-inhalt))/2))]"
+          />
           <Zieltuer ziel={tuer} />
         </div>
       </div>

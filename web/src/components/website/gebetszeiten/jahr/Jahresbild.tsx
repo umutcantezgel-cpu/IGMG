@@ -77,7 +77,14 @@ export async function Jahresbild() {
             </>
           }
         >
-          <svg viewBox={`0 0 ${n} 1440`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full">
+          {/* Der Himmel des Jahres wandert hinter dem Gitter an seinen Platz; oben und unten ist Nacht, also reißt nichts auf */}
+          <span aria-hidden data-licht="yatsi" className="absolute inset-0 bg-licht-1" />
+          <svg
+            viewBox={`0 0 ${n} 1440`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="gz-jahreshimmel absolute inset-0 size-full"
+          >
             <rect data-licht="yatsi" width={n} height="1440" className="fill-licht-1" />
             {GEBETE.map((g) => (
               <path

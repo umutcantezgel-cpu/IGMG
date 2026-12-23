@@ -22,13 +22,17 @@ const nameLang = (sprache: Sprache) => (sprache === 'tr' ? undefined : 'tr');
 
 /**
  * Buchstabenheft: alle 29 Buchstaben auf ihrer Schriftlinie, von rechts nach links wie im Elifbe-Heft – fünf je Zeile am
- * Telefon, zehn ab lg. Keine Kästen: Die Linie hält die Zeile zusammen, der Buchstabe ist das Bild.
+ * Telefon, zehn ab lg. Keine Kästen: Die Linie hält die Zeile zusammen, der Buchstabe ist das Bild. Beim
+ * Hereinrollen zieht sie sich in Schreibrichtung durch die Zeile (`heft-linie`); die Buchstaben stehen von Anfang an.
  */
 export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { className?: string }) {
   return (
     // dir="rtl" ordnet wie im Elifbe-Heft; font-text/leading-normal heben die arabische Schrift der [dir=rtl]-Grundregel für
     // die lateinischen Namen wieder auf (das Zeichen selbst trägt lang="ar")
-    <ol dir="rtl" className={cn('grid grid-cols-5 gap-y-0 font-text leading-normal md:gap-y-4 lg:grid-cols-10 lg:gap-y-6', className)}>
+    <ol
+      dir="rtl"
+      className={cn('buchstabenheft grid grid-cols-5 gap-y-0 font-text leading-normal md:gap-y-4 lg:grid-cols-10 lg:gap-y-6', className)}
+    >
       {BUCHSTABEN.map((b) => (
         <li key={b.slug} dir="ltr">
           <Link
@@ -42,7 +46,7 @@ export function Buchstabenheft({ sprache, label, className }: Gemeinsam & { clas
               className="relative isolate block w-full text-center text-[3.25rem] leading-[1.9] md:text-ziffer md:leading-loose"
             >
               <span
-                className="absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-minze group-hover:bg-weiss/50"
+                className="heft-linie absolute inset-x-0 top-1/2 -z-10 block h-0.5 bg-minze group-hover:bg-weiss/50"
                 style={{ translate: `0 ${SCHRIFTLINIE}` }}
               />
               <span lang="ar" dir="rtl" data-morph="glyphe" className="block leading-[inherit]">

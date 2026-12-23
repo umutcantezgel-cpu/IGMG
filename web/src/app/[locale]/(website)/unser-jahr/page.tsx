@@ -184,7 +184,13 @@ export default async function UnserJahr() {
   };
   return (
     <Seitenrahmen bereich="moschee" seite="unser-jahr" sprachZiel="/unser-jahr" pfad={[{ label: tk('moschee') }, { label: t('titel') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-gruen-950)" />
+      <PageHeader
+        seite="unser-jahr"
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        kante="var(--color-gruen-950)"
+      />
       <section aria-labelledby="jahr-aktuell" className="jahresplakat bg-gruen-950 text-weiss" data-druckbild="jahr">
         <WandMuster />
         <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-16 gap-y-6 px-4 pt-6 pb-8 md:px-8 md:pt-10 md:pb-12">

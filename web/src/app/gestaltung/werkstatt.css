@@ -297,6 +297,113 @@
   }
 }
 
+/* Neues Feld nach einem Wechsel: kommt aus der Richtung seines Reiters (`--seite` = 1 oder -1), von Anfang an lesbar */
+@media (prefers-reduced-motion: no-preference) {
+  .reiterfeld {
+    animation: klappe-wechselt var(--dauer-wechsel) var(--ease-eintritt) backwards;
+  }
+}
+
+/* ---------- Vier stille Seiten (Welle 15): je eine Bewegung, die zum Gegenstand gehört; Endlage in der Grundregel ---------- */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* /gebetszeiten: Rahmen und Gitter stehen, dahinter zieht der Himmel des Jahres an seinen Platz */
+    .gz-jahreshimmel {
+      animation: himmel-zieht linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    /* /quran: Das Maß unter jeder Sure zieht sich aus */
+    .suren-mass {
+      transform-origin: 0 50%;
+      animation: fuge-waechst var(--ease-eintritt) both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 30%;
+    }
+    /* /islamisches-wissen: Das Ding gleitet hinter der Laibung an seinen Platz; danach gehört es wieder Zeiger und Fokus */
+    .themennische .dingnische-ding {
+      animation: hereingleiten var(--ease-eintritt) backwards;
+      animation-timeline: view(inline);
+      animation-range: entry 0% entry 90%;
+    }
+    @media (width >= 64rem) {
+      .themennische .dingnische-ding {
+        animation-timeline: view();
+        animation-range: entry calc(var(--spalte, 0) * 9%) cover calc(22% + var(--spalte, 0) * 2%);
+      }
+      .themennische:nth-child(8n + 2) {
+        --spalte: 1;
+      }
+      .themennische:nth-child(8n + 3) {
+        --spalte: 2;
+      }
+      .themennische:nth-child(8n + 4) {
+        --spalte: 3;
+      }
+      .themennische:nth-child(8n + 5) {
+        --spalte: 4;
+      }
+      .themennische:nth-child(8n + 6) {
+        --spalte: 5;
+      }
+      .themennische:nth-child(8n + 7) {
+        --spalte: 6;
+      }
+      .themennische:nth-child(8n) {
+        --spalte: 7;
+      }
+    }
+    /* /elifbe: Die Schriftlinie läuft von rechts nach links durch die Zeile, Feld für Feld wie ein Federzug */
+    .buchstabenheft {
+      --feld: 5.6%;
+      & > li {
+        --spalte: 0;
+      }
+      & > :nth-child(5n + 2) {
+        --spalte: 1;
+      }
+      & > :nth-child(5n + 3) {
+        --spalte: 2;
+      }
+      & > :nth-child(5n + 4) {
+        --spalte: 3;
+      }
+      & > :nth-child(5n) {
+        --spalte: 4;
+      }
+      @media (width >= 64rem) {
+        --feld: 2.8%;
+        & > :nth-child(10n + 6) {
+          --spalte: 5;
+        }
+        & > :nth-child(10n + 7) {
+          --spalte: 6;
+        }
+        & > :nth-child(10n + 8) {
+          --spalte: 7;
+        }
+        & > :nth-child(10n + 9) {
+          --spalte: 8;
+        }
+        & > :nth-child(10n) {
+          --spalte: 9;
+        }
+      }
+    }
+    .heft-linie {
+      transform-origin: 100% 50%;
+      animation: fuge-waechst linear both;
+      animation-timeline: view();
+      animation-range: cover calc(6% + var(--spalte) * var(--feld)) cover calc(6% + (var(--spalte) + 1) * var(--feld));
+    }
+  }
+}
+@keyframes himmel-zieht {
+  from {
+    translate: 0 -18%;
+  }
+}
+
 /* ---------- Schalenrand (Vorbild: samanidische Schriftschalen): die Schrift dreht sich beim Beschriften in ihre Lage ---------- */
 .schalenband-bild {
   inline-size: 100%;

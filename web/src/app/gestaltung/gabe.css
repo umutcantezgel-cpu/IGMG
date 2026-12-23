@@ -5,7 +5,8 @@
  * Münze liegt in der Mulde, Stein und Rinnen sind golden, in den vier Bögen brennt Licht. Nur mit Rollsteuerung und ohne reduzierte
  * Bewegung läuft das Gold erst los.
  * 2. Türen von „Weiter mit“ (`weiter/Zieltuer`).
- * 3. Fuß am Telefon (`Footer`).
+ * 3. Bogen im Seitenkopf (`weiter/Kopfbogen`), dorthin führen die Türen.
+ * 4. Fuß am Telefon (`Footer`).
  */
 
 /* Kalkstein aus Papier und Gold gemischt, links hell, rechts im Schatten */
@@ -513,7 +514,7 @@
     left: calc(var(--e) * 4);
   }
 }
-.ziel-tor {
+:is(.ziel-tor, .kopfbogen) {
   --holz: var(--color-gruen-950);
   --feld: var(--color-gruen-800);
   --einlage: var(--color-gold);
@@ -591,6 +592,339 @@
   from {
     opacity: 0;
   }
+}
+
+/*
+ * Bogen im Seitenkopf (`weiter/Kopfbogen`, `koepfe.ts`): Alle Maße hängen an `--b` (Breite der Öffnung). Er reicht bis unter die
+ * Kante des Kopfs, die noch einmal vor ihm steht (`kopfbogen-kante`); `--rand` ist ihre Höhe, darüber beginnt der Boden.
+ */
+.kopf-mit-bogen {
+  --b: 5.5rem;
+  --aussen: 0.7rem;
+  --platz: calc(var(--b) + var(--aussen) * 2 + 0.5rem);
+  --rand: 1.5rem;
+  --unten: 3rem;
+  position: relative;
+  &[data-kante='wand'] {
+    --rand: 1.75rem;
+    --unten: 3.5rem;
+  }
+  @media (width < 48rem) {
+    padding-bottom: var(--unten);
+  }
+  @media (width >= 48rem) {
+    --b: 9.5rem;
+    --aussen: 1.5rem;
+    --platz: calc(var(--b) + var(--aussen) * 2 + 2rem);
+    --rand: 2.75rem;
+    min-height: 20rem;
+    &[data-kante='wand'] {
+      --rand: 3.5rem;
+    }
+  }
+  @media (width >= 64rem) {
+    --b: 13.5rem;
+    --aussen: 2.6rem;
+    --platz: calc(var(--b) + var(--aussen) * 2 + 2.5rem);
+    min-height: 24rem;
+  }
+  @media (width >= 77.5rem) {
+    --b: 15.5rem;
+    --aussen: 3rem;
+  }
+  @media (width >= 102.5rem) {
+    --b: calc(15.5rem + var(--mehr, 0px) * 0.09);
+    min-height: calc(24rem + var(--mehr, 0px) * 0.13);
+  }
+}
+.kopf-spalte {
+  padding-inline-end: var(--platz);
+}
+/* Telefon: Neben einem kurzen Titel beginnt der Bogen oben, unter einem langen erst nach ihm */
+@media (width < 48rem) {
+  .kopf-spalte[data-lang='ja'] {
+    > :is(h1, div:has(> h1)) {
+      margin-inline-end: calc(var(--platz) * -1);
+    }
+    > .kopf-rest {
+      position: relative;
+      min-height: 5rem;
+    }
+  }
+  .kopf-spalte[data-lang='nein'] {
+    position: relative;
+  }
+}
+.kopf-rest {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  /* Das Gesims eines Portals ragt weiter hinaus als der Bogen */
+  @media (width < 48rem) {
+    padding-inline-end: 0.5rem;
+  }
+}
+.kopfbogen {
+  --fuss: calc(var(--rand) + var(--verdeckt-tel, 0rem));
+  /* So weit ragt die Mauer über die Öffnung hinaus */
+  --giebel: calc(var(--b) * 0.22);
+  --hoechstens: calc(var(--b) * 1.6 + var(--verdeckt, 0rem));
+  position: absolute;
+  bottom: calc(var(--unten) * -1);
+  inset-inline-end: var(--aussen);
+  inline-size: var(--b);
+  block-size: min(100% + var(--unten) - var(--giebel) + 0.25rem, var(--hoechstens));
+  &[data-form='kiel'] {
+    --giebel: calc(var(--b) * 0.3);
+  }
+  &[data-rahmen='portal'] {
+    --giebel: calc(var(--b) * 0.34);
+  }
+  @media (width < 48rem) {
+    --hoechstens: calc(var(--b) * 1.85);
+    &[data-platz='voll'] {
+      --hoechstens: calc(var(--b) * 1.34);
+    }
+    [data-lang='ja'] > .kopf-rest > & {
+      inset-inline-end: calc((var(--platz) - var(--aussen)) * -1);
+    }
+  }
+  @media (width >= 48rem) {
+    --fuss: calc(var(--rand) + var(--verdeckt, 0rem));
+    bottom: 0;
+    inset-inline-end: calc(2rem + var(--aussen));
+    block-size: min(100% - 1.25rem - var(--giebel), var(--hoechstens));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Das Licht im Raum geht mit der Ankunft an */
+  .kopfbogen-licht {
+    animation: einblenden var(--dauer-auftritt) var(--ease-eintritt) var(--dauer-wechsel) both;
+  }
+  /* Beim Weiterrollen sinkt der Bogen hinter seine Brüstung */
+  @supports (animation-timeline: scroll()) {
+    .kopfbogen {
+      animation: kopf-sinkt linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 34rem;
+    }
+  }
+}
+@keyframes kopf-sinkt {
+  to {
+    translate: 0 calc(var(--b) * 0.42);
+  }
+}
+/* Fenster statt Tür: rund oder als Stern, ein Stück hinter der Kante versunken */
+.kopfbogen:is([data-form='rund'], [data-form='stern']) {
+  block-size: var(--b);
+  bottom: calc(1rem - var(--unten));
+  @media (width >= 48rem) {
+    --b: 13rem;
+    bottom: calc(var(--rand) * 0.4);
+  }
+  @media (width >= 77.5rem) {
+    --b: 17.5rem;
+  }
+  @media (width >= 102.5rem) {
+    --b: calc(17.5rem + var(--mehr, 0px) * 0.09);
+  }
+}
+/* Wo der Kopf in Papier ausläuft oder der Gegenstand davor steht, endet der Bogen auf einem Sims; Rund und Stern schneidet er an */
+.kopfbogen[data-sims] {
+  --sims: calc(var(--b) * 0.1);
+  --schnitt: 0px;
+  --hebt: calc(var(--fuss) + var(--sims) + 0.25rem);
+  bottom: calc(var(--hebt) - var(--unten));
+  block-size: min(100% + var(--unten) - var(--giebel) - var(--hebt) + 0.25rem, var(--b) * 1.4);
+  @media (width >= 48rem) {
+    --hebt: calc(var(--fuss) - var(--rand) * 0.55 + var(--sims));
+    bottom: var(--hebt);
+    block-size: min(100% - 1.25rem - var(--giebel) - var(--hebt), var(--b) * 1.4);
+  }
+  &:is([data-form='rund'], [data-form='stern']) {
+    --schnitt: calc(var(--b) * 0.17);
+    block-size: var(--b);
+    bottom: calc(var(--hebt) - var(--schnitt) - var(--unten));
+    @media (width >= 48rem) {
+      bottom: calc(var(--hebt) - var(--schnitt));
+    }
+  }
+  & > * {
+    --fuss: 0rem;
+  }
+  & > .kopfbogen-bau {
+    clip-path: inset(-100% -100% var(--schnitt));
+  }
+}
+.kopfbogen-bau {
+  position: absolute;
+  inset: 0;
+}
+.kopfbogen-mauer {
+  position: absolute;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  overflow: visible;
+}
+.kopfbogen-schatten {
+  fill: rgb(from var(--color-gruen-950) r g b / 0.12);
+  stroke: rgb(from var(--color-gruen-950) r g b / 0.12);
+  translate: calc(var(--sonne-r, -0.5) * -5px) 4px;
+  :not([data-rahmen='portal']) > .kopfbogen-bau > .kopfbogen-mauer > & {
+    fill: none;
+  }
+}
+.kopfbogen-stein {
+  fill: color-mix(in oklab, var(--color-weiss) 72%, var(--color-sand));
+}
+.kopfbogen-stein-strich {
+  stroke: color-mix(in oklab, var(--color-weiss) 72%, var(--color-sand));
+}
+.kopfbogen-holz {
+  fill: var(--holz);
+}
+.kopfbogen-holz-strich {
+  stroke: var(--holz);
+}
+.kopfbogen-feld {
+  fill: var(--feld);
+}
+.kopfbogen-einlage {
+  stroke: var(--einlage);
+}
+.kopfbogen-einlage-voll {
+  fill: var(--einlage);
+}
+.kopfbogen-gold {
+  stroke: var(--color-gold);
+}
+.kopfbogen-raum {
+  --bodenhoehe: calc(var(--fuss) + var(--b) * 0.16);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: linear-gradient(
+    to top,
+    var(--boden) var(--bodenhoehe),
+    var(--color-gold) var(--bodenhoehe) calc(var(--bodenhoehe) + var(--b) * 0.014),
+    var(--raum) 0
+  );
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.kopfbogen-licht {
+  position: absolute;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  color: var(--color-weiss);
+  &[data-art='gitter'] {
+    inset: -10% -30%;
+    inline-size: auto;
+    color: var(--color-gold);
+    opacity: 0.42;
+    transform: skewX(calc(var(--sonne-r, -0.5) * -26deg));
+    mask-image: linear-gradient(calc(110deg + var(--sonne-r, -0.5) * -20deg), transparent 26%, black 44% 62%, transparent 80%);
+  }
+  &[data-art='strahlen'] {
+    inset: auto auto calc(var(--fuss) - var(--b) * 1.33) calc(var(--b) * -1.3);
+    inline-size: calc(var(--b) * 3.6);
+    block-size: calc(var(--b) * 3.6);
+    background: repeating-conic-gradient(rgb(from var(--color-weiss) r g b / 0.38) 0 11.25deg, transparent 11.25deg 22.5deg);
+  }
+  &[data-art='schraeg'] {
+    inset: 0;
+    block-size: 100%;
+    background: linear-gradient(
+      calc(112deg + var(--sonne-r, -0.5) * -30deg),
+      transparent 26%,
+      rgb(from var(--color-lampe) r g b / 0.34) 26% 43%,
+      transparent 43% 47%,
+      rgb(from var(--color-lampe) r g b / 0.34) 47% 58%,
+      transparent 58%
+    );
+  }
+  &[data-art='fenster'] {
+    transform: translateX(calc(var(--sonne-r, -0.5) * -14%)) skewX(calc(var(--sonne-r, -0.5) * -30deg));
+  }
+}
+.kopfbogen-fleck {
+  fill: rgb(from var(--color-weiss) r g b / 0.4);
+}
+.kopfbogen-hof {
+  fill: rgb(from var(--color-lampe) r g b / 0.42);
+}
+.kopfbogen-ding {
+  position: absolute;
+  bottom: calc(var(--fuss) + var(--b) * 0.05);
+  left: 50%;
+  inline-size: 78%;
+  block-size: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  translate: -50% 0;
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -8px) 6px 6px rgb(from var(--color-gruen-950) r g b / 0.3));
+  [data-platz='davor'] > & {
+    bottom: calc(var(--schnitt) - var(--b) * 0.035);
+    inline-size: 96%;
+  }
+  :is([data-form='rund'], [data-form='stern'])[data-platz='davor'] > & {
+    inline-size: 80%;
+  }
+  [data-kopfbogen='hadsch-umra'] > & {
+    left: 34%;
+    inline-size: 92%;
+  }
+  [data-platz='voll'] & {
+    bottom: calc(var(--fuss) * 0.55);
+    inline-size: 108.7%;
+  }
+  /* Das Rad des Jahres füllt sein Rundfenster genau */
+  [data-form='rund'][data-platz='voll'] & {
+    top: 2%;
+    bottom: auto;
+    inline-size: 102%;
+  }
+  [data-lichtart='fenster'][data-platz='drin'] & {
+    left: 58%;
+  }
+  [data-platz='haengt'] & {
+    top: calc(var(--b) * 0.34);
+    bottom: auto;
+    inline-size: 82%;
+  }
+  @media (width < 48rem) {
+    [data-platz='drin'] & {
+      inline-size: 88%;
+    }
+  }
+}
+.kopfbogen-kette {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  inline-size: 2px;
+  block-size: calc(var(--b) * 0.38);
+  background: var(--color-gold-tief);
+}
+.kopfbogen-sims {
+  position: absolute;
+  bottom: calc(var(--schnitt) - var(--sims));
+  inset-inline: calc(var(--aussen) * -1.3);
+  block-size: var(--sims);
+  background: linear-gradient(
+    var(--color-gold) 16%,
+    color-mix(in oklab, var(--color-weiss) 78%, var(--color-sand)) 16% 60%,
+    var(--boden) 60%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 96% 60%, 93% 100%, 7% 100%, 4% 60%, 0 60%);
+}
+.kopfbogen-kante {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
 }
 
 /*

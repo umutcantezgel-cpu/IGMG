@@ -132,7 +132,7 @@ export default async function MusterSeite() {
   const licht = lesbar(t('licht.schrift'));
   return (
     <Seitenrahmen bereich="islam" seite="muster" sprachZiel="/muster" pfad={[{ label: tk('islam') }, { label: tk('muster') }]}>
-      <PageHeader wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="muster" wand="islam" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       <nav aria-label={t('uebersicht')} className="mx-auto max-w-(--container-inhalt) px-4 pt-3 md:px-8 md:pt-abschnitt">
         <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">

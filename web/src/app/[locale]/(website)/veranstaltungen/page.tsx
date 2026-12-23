@@ -46,7 +46,7 @@ export default async function VeranstaltungenSeite() {
   const [naechster, ...weitere] = liste;
   return (
     <Seitenrahmen bereich="moschee" seite="veranstaltungen" sprachZiel="/veranstaltungen" pfad={[{ label: tp('veranstaltungen') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="veranstaltungen" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       {liste.length ? (
         <div className="relative z-10 mx-auto max-w-(--container-inhalt) px-4 md:-mt-8 md:px-8">
           <Wochenband liste={liste} heute={heute.datum} sprache={sprache} />
@@ -68,7 +68,7 @@ export default async function VeranstaltungenSeite() {
           kinder={
             naechster ? (
               <div className="flex flex-col gap-14 md:gap-20">
-                <div data-kategorie={naechster.kategorie} className="bg-sand">
+                <div data-gleitet="naechster" data-kategorie={naechster.kategorie} className="bg-sand">
                   <NaechsterTermin v={naechster} sprache={sprache} />
                 </div>
                 {weitere.length ? <TerminRegister liste={weitere} sprache={sprache} /> : null}

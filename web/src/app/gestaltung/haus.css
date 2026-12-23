@@ -18,6 +18,7 @@
 /* Name im Fuß: füllt die Inhaltsbreite (12 Zeichen Kufam fett ≈ 6,7 em) und steht mit der Grundlinie am Boden */
 .fuss-horizont {
   --kopfluft: clamp(1rem, 1.8vw, 1.75rem);
+  --spiegel: color-mix(in oklab, currentColor 55%, transparent);
   font-size: min(13.6vw, (var(--container-inhalt) - 4rem) * 0.14875);
   padding-block: var(--kopfluft) 0.3em;
 }
@@ -28,11 +29,11 @@
   inset-inline: 0;
   top: var(--kopfluft);
   padding-inline: inherit;
-  color: color-mix(in oklab, currentColor 55%, transparent);
+  /* Verlauf in der Schrift statt Maske und Weichzeichner: Der Fuß bleibt beim Rollen eine ruhige Ebene */
+  background: linear-gradient(to top, var(--spiegel) 18%, transparent 78%) text;
+  -webkit-text-fill-color: transparent;
   transform-origin: 50% 0.775em;
   transform: skewX(calc(var(--sonne-r, -0.5) * -48deg)) scaleY(calc(-0.72 + var(--sonne-h, 0.5) * 0.42));
-  mask-image: linear-gradient(to top, black 18%, transparent 78%);
-  filter: blur(0.6px);
   pointer-events: none;
 }
 @supports (text-box: trim-both cap alphabetic) {
@@ -41,8 +42,15 @@
     text-box: trim-both cap alphabetic;
   }
   .fuss-horizont::after {
-    transform-origin: 50% 100%;
-    mask-image: linear-gradient(to top, black 5%, transparent 80%);
+    /* Runde Buchstaben reichen etwas unter die Grundlinie */
+    padding-block-end: 0.02em;
+    transform-origin: 50% calc(100% - 0.02em);
+    background-image: linear-gradient(to top, var(--spiegel) 5%, transparent 80%);
+  }
+}
+@media (forced-colors: active) {
+  .fuss-horizont::after {
+    display: none;
   }
 }
 
@@ -113,7 +121,8 @@
 
 /*
  * Hof der vier Tore (`/organisationen`): Telefon – Wand unter Wand, das Tor steht neben dem Text auf der hellen Schwelle.
- * Ab Tablet stehen alle vier nebeneinander; die Wand unter der Maus oder mit Fokus wächst, der Text behält seine Breite.
+ * Ab Tablet stehen alle vier nebeneinander und bleiben gleich breit. Das Tor unter der Maus oder mit Fokus antwortet sofort: Es
+ * wächst von der Schwelle aus, die Flügel gehen auf, Papier, Kilim und Marmor regen sich, jedes auf seine Art.
  */
 .torhof {
   display: flex;
@@ -159,21 +168,9 @@
     gap: 1.25rem;
     padding: 0;
     border: 0;
-    transition: flex-grow var(--dauer-moment) var(--ease-standard);
-    .handwerk-fluegel {
-      transition: transform var(--dauer-moment) var(--ease-standard);
-    }
-    &:is(:hover, :focus-within) {
-      flex-grow: 1.6;
-      .handwerk-fluegel {
-        transform: scaleX(0.82);
-      }
-    }
   }
   .torhof-text {
-    align-self: flex-start;
-    /* So breit wie die schmalste Wand: Der Text bricht beim Wachsen nicht um */
-    width: 21.7vw;
+    width: 100%;
     min-height: 12rem;
     padding: clamp(1.25rem, 1.8vw, 3rem) 0.75rem 0 clamp(1rem, 2vw, 2.5rem);
   }
@@ -184,10 +181,33 @@
     height: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .torhof-wand,
-  .torhof-wand .handwerk-fluegel {
-    transition: none;
+@media (hover: hover) and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
+  .torhof-tor,
+  .torhof-tor :is(.handwerk-fluegel, .handwerk-bogen, .handwerk-gewebe, .handwerk-wasser) {
+    transition: transform var(--dauer-geste) var(--ease-feder);
+  }
+  .torhof-tor {
+    transform-origin: 50% 100%;
+  }
+  .torhof-tor .handwerk-bogen {
+    transform-origin: 50% 100%;
+  }
+  .torhof-wand:is(:hover, :focus-within) {
+    .torhof-tor {
+      transform: scale(1.06);
+    }
+    .handwerk-fluegel {
+      transform: scaleX(0.72);
+    }
+    .handwerk-bogen {
+      transform: scale(calc(1 + var(--tiefe) * 0.07));
+    }
+    .handwerk-gewebe {
+      transform: scale(1.12);
+    }
+    .handwerk-wasser {
+      transform: scale(1.16) rotate(-5deg);
+    }
   }
 }
 
@@ -1861,12 +1881,52 @@
     height: 7rem;
   }
 }
+/* Deckel mit Goldrand und Achtstern auf der rechten Seite: klappt beim Hereinrollen um den Rücken auf und ist dann fort */
+.kursbuch-deckel {
+  display: none;
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
+    .kursbuch {
+      perspective: 150rem;
+    }
+    .kursbuch-deckel {
+      display: grid;
+      place-items: start center;
+      padding-block-start: 7rem;
+      position: absolute;
+      inset: 0 0 0 50%;
+      z-index: 2;
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+      background-color: inherit;
+      background-image: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 1.5rem, rgb(0 0 0 / 0.18) 2rem, transparent 2.375rem);
+      transform: rotateY(-100deg);
+      transform-origin: 0 50%;
+      backface-visibility: hidden;
+      pointer-events: none;
+      animation: haus-buch linear both;
+      animation-timeline: view();
+      animation-range: entry 12% entry 78%;
+      &::before {
+        content: '';
+        inline-size: min(15rem, 46%);
+        aspect-ratio: 1;
+        background: var(--color-gold);
+        clip-path: var(--achtstern);
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 1.5rem 1.5rem 1.5rem 3.5rem;
+        border: 3px solid var(--color-gold);
+        border-radius: var(--radius-md);
+      }
+    }
+  }
+}
 @keyframes haus-buch {
   from {
-    clip-path: inset(-3rem 49% -4rem 49%);
-  }
-  to {
-    clip-path: inset(-3rem -4rem -4rem -4rem);
+    transform: rotateY(0deg);
   }
 }
 
@@ -1874,17 +1934,7 @@
 .packliste-schatten {
   translate: calc(var(--sonne-r, -0.5) * -14px) 9px;
 }
-@supports ((animation-timeline: view()) and (animation-range: entry)) {
-  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
-    .kursbuch {
-      animation: haus-buch linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
-}
-
-/* Sechs Himmel (/webseite-fuer-moscheen): sechs Bahnen einer Wand, unter dem Zeiger geht eine auf; am Telefon sechs Streifen */
+/* Sechs Himmel (/webseite-fuer-moscheen): sechs gleich breite Bahnen einer Wand, unter dem Zeiger steigt der Sternhimmel; am Telefon sechs Streifen */
 .sechs-himmel {
   display: grid;
   & > li {
@@ -1906,14 +1956,13 @@
     }
   }
 }
-@media (width >= 48rem) and (hover: hover) {
-  .sechs-himmel > li:hover {
-    flex-grow: 2.4;
+@media (width >= 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sechs-himmel .himmel-raster {
+    transform-origin: 50% 100%;
+    transition: transform var(--dauer-geste) var(--ease-feder);
   }
-}
-@media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
-  .sechs-himmel > li {
-    transition: flex-grow var(--dauer-moment) var(--ease-eintritt);
+  .sechs-himmel > li:hover .himmel-raster {
+    transform: scale(1.14);
   }
 }
 
@@ -2012,6 +2061,35 @@
     }
   }
 }
+/* „Aus dem Dachverband“ am Telefon: Einträge ohne Kurztext tragen eine Nische mit dem Gegenstand ihrer Art; sie füllt die Höhe des längsten Blatts */
+.dachblatt-bild {
+  display: none;
+}
+@media (width < 48rem) {
+  .dachblatt-bild {
+    display: block;
+    position: relative;
+    flex: 1 1 9.5rem;
+    margin: -1.5rem -1.25rem 0.25rem;
+    border-block-end: 0.375rem solid var(--color-gold);
+    background: var(--color-zypresse);
+    & > .dingnische {
+      position: absolute;
+      inset-block: 1rem 0;
+      inset-inline: 0;
+      inline-size: 11.5rem;
+      margin-inline: auto;
+      aspect-ratio: auto;
+    }
+  }
+  .haus-wisch > :nth-child(even) .dachblatt-bild {
+    background: var(--color-gruen-950);
+  }
+  .haus-wisch > :nth-child(3) .dachblatt-bild {
+    background: var(--color-salbei);
+  }
+}
+
 /*
  * Lange Listen und Texte am Telefon: `data-weiter` erscheint erst, wenn das `details` `.haus-mehr` im selben `.haus-mehr-raum`
  * offen ist. Im Druck, in breiteren Fenstern und ohne `:has()` steht immer alles da, der Knopf entfällt.

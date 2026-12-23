@@ -33,11 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function IGMGSeite() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tp, inhalt] = await Promise.all([
-    getTranslations('igmg'),
-    getTranslations('kopf'),
-    ladeSeiteninhalt('igmg'),
-  ]);
+  const [t, tp, inhalt] = await Promise.all([getTranslations('igmg'), getTranslations('kopf'), ladeSeiteninhalt('igmg')]);
   const faqTitel = t('faqTitel');
   // FAQPage nur aus den sichtbaren Fragen ohne Platzhalter (Marktstart P7/P8, ADR 0049)
   const faqDaten = faqSeite(inhalt.faq, sprache);
@@ -45,7 +41,7 @@ export default async function IGMGSeite() {
     <Seitenrahmen bereich="moschee" seite="igmg" sprachZiel="/igmg" pfad={[{ label: tp('igmg') }]}>
       <GemeindeJsonLd />
       {faqDaten ? <JsonLd daten={faqDaten} /> : null}
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="igmg" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
       <IGMGTabs
         beschriftung={t('themen')}
         standard="ueberblick"

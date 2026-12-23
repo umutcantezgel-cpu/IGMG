@@ -72,6 +72,7 @@ export default async function HadithSeite() {
   return (
     <Seitenrahmen bereich="islam" seite="hadith" sprachZiel="/hadith" pfad={[{ label: t('breadcrumb') }]}>
       <PageHeader
+        seite="hadith"
         wand="islam"
         kennung={t('kennung')}
         titel={t('titel')}

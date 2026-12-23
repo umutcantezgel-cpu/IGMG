@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Info, Play, Search, Users, X } from 'lucide-react';
-import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { LeereWand } from '../LeereWand';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
@@ -53,6 +53,8 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   const id = useId();
   const [suche, setSuche] = useState('');
   const [reiter, setReiter] = useState<Reiter>(start ?? 'artikel');
+  /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da. */
+  const [seite, setSeite] = useState(0);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const ausloeser = useRef<HTMLElement | null>(null);
@@ -90,6 +92,21 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   };
   const titelId = `${id}-dialog-titel`;
 
+  function zeige(ziel: Reiter) {
+    if (ziel === reiter) return;
+    setSeite(REITER.indexOf(ziel) > REITER.indexOf(reiter) ? 1 : -1);
+    setReiter(ziel);
+  }
+
+  const feld = (r: Reiter) => ({
+    id: `${id}-feld-${r}`,
+    role: 'tabpanel',
+    'aria-labelledby': `${id}-reiter-${r}`,
+    hidden: reiter !== r,
+    className: reiter === r && seite ? 'reiterfeld' : undefined,
+    style: { '--seite': seite || 1 } as CSSProperties,
+  });
+
   function oeffne(d: Dialog, ausloesend: HTMLElement) {
     ausloeser.current = ausloesend;
     setDialog(d);
@@ -115,7 +132,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
   function alleArtikel() {
     ausloeser.current = reiterKnoepfe.current.artikel;
-    setReiter('artikel');
+    zeige('artikel');
     schliesse();
   }
 
@@ -140,7 +157,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     }
     e.preventDefault();
     const neu = reiterListe[ziel];
-    setReiter(neu);
+    zeige(neu);
     reiterKnoepfe.current[neu]?.focus();
   }
 
@@ -172,39 +189,47 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         {kopf}
       </div>
 
-      <div className="flex min-w-0 flex-col">
-        <div role="tablist" aria-label={texte.reiterGruppe} className="flex max-w-full flex-wrap gap-x-8 border-b-2 border-tinte">
-          {reiterListe.map((r, i) => {
-            const ist = reiter === r;
-            const Icon = REITER_ICON[r];
-            return (
-              <button
-                key={r}
-                ref={(el) => {
-                  reiterKnoepfe.current[r] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`${id}-reiter-${r}`}
-                aria-selected={ist}
-                aria-controls={`${id}-feld-${r}`}
-                tabIndex={ist ? 0 : -1}
-                onClick={() => setReiter(r)}
-                onKeyDown={(e) => reiterTaste(e, i)}
-                className={klassen(
-                  'relative inline-flex min-h-14 cursor-pointer items-center gap-2.5 text-24 font-bold transition-colors duration-(--dauer-rueckmeldung)',
-                  ist ? 'text-gruen-700' : 'text-tinte-2 hover:text-gruen-700',
-                )}
-              >
-                <Icon aria-hidden className="size-6" />
-                {reiterText[r]}
-                {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-zypresse" /> : null}
-              </button>
-            );
-          })}
+      <div className="-mx-1 flex min-w-0 flex-col overflow-x-clip px-1">
+        <div className="relative">
+          <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
+          <div
+            role="tablist"
+            aria-label={texte.reiterGruppe}
+            className="relative -mx-1 flex max-w-full scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 md:gap-x-10"
+          >
+            {reiterListe.map((r, i) => {
+              const ist = reiter === r;
+              const Icon = REITER_ICON[r];
+              return (
+                <button
+                  key={r}
+                  ref={(el) => {
+                    reiterKnoepfe.current[r] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${id}-reiter-${r}`}
+                  aria-selected={ist}
+                  aria-controls={`${id}-feld-${r}`}
+                  tabIndex={ist ? 0 : -1}
+                  onClick={() => zeige(r)}
+                  onKeyDown={(e) => reiterTaste(e, i)}
+                  className={klassen(
+                    'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer items-center gap-2.5 font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
+                    ist ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
+                  )}
+                >
+                  <Icon aria-hidden className="size-6" />
+                  {reiterText[r]}
+                </button>
+              );
+            })}
+            <span aria-hidden className="reiter-strich" />
+            <span aria-hidden className="reiter-stern" />
+          </div>
         </div>
 
-        <div id={`${id}-feld-artikel`} role="tabpanel" aria-labelledby={`${id}-reiter-artikel`} hidden={reiter !== 'artikel'}>
+        <div {...feld('artikel')}>
           <h3 className="pt-4 text-18 font-bold text-tinte-2 md:pt-6 md:text-20">{texte.artikelTitel}</h3>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
@@ -222,7 +247,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
           </ul>
         </div>
 
-        <div id={`${id}-feld-videos`} role="tabpanel" aria-labelledby={`${id}-reiter-videos`} hidden={reiter !== 'videos'}>
+        <div {...feld('videos')}>
           <div role="status">{gefVideos.length === 0 ? leer(texte.videosLeer) : null}</div>
           <ul>
             {gefVideos.map((v) => (
@@ -238,7 +263,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         </div>
 
         {experten.length ? (
-          <div id={`${id}-feld-experten`} role="tabpanel" aria-labelledby={`${id}-reiter-experten`} hidden={reiter !== 'experten'}>
+          <div {...feld('experten')}>
             <div className="flex flex-wrap items-center gap-3 pt-6">
               <h3 className="text-20 font-bold text-tinte-2">{texte.expertenTitel}</h3>
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-warnung-toenung px-3 py-1 text-16 font-bold text-warnung">

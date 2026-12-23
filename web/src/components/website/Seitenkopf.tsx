@@ -12,6 +12,9 @@ const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] =
   { art: 'acht', groesse: 220, winkel: 67.5 },
 ];
 
+/** Bis zu dieser Länge steht der Bogen am Telefon neben dem Titel, sonst erst darunter */
+const KURZ = 10;
+
 /**
  * Textteil des Seitenkopfs (design/PageHeader.dc.html): Kennung mit Stern, Titel (h1), Untertitel. Ohne `next/image`
  * und ohne `cn` – so können ihn auch Client-Komponenten auf Routenebene (error.tsx, global-error.tsx) nutzen, ohne
@@ -42,6 +45,8 @@ export function Seitenkopf({
   titelZeichen,
   kante = 'var(--color-papier)',
   himmel,
+  bogen,
+  bogenKante,
 }: {
   titel: string;
   untertitel?: string;
@@ -80,6 +85,9 @@ export function Seitenkopf({
   kante?: string;
   /** Eigene Wand des Bereichs (`Bereichswand`) statt Stern und Kreuz; nur im Licht der Tageszeit */
   himmel?: ReactNode;
+  /** Bogen mit dem Gegenstand der Seite (`weiter/Kopfbogen`), rechts neben dem Text, davor noch einmal die Kante */
+  bogen?: ReactNode;
+  bogenKante?: ReactNode;
 }) {
   const h1 = (
     <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
@@ -92,6 +100,14 @@ export function Seitenkopf({
   const z = zufall(titel);
   const art = GITTER[Math.floor(z() * GITTER.length)] ?? GITTER[0];
   const leise = licht ? 'text-licht-text-2' : 'text-tinte-2';
+  const einleitung = untertitel ? (
+    <p
+      lang={untertitelLang}
+      className={`max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug md:max-lg:max-w-136 ${leise}`}
+    >
+      {untertitel}
+    </p>
+  ) : null;
   return (
     <section className={`relative isolate overflow-clip ${flaeche ?? 'bg-licht-1 text-licht-text'}`}>
       {licht ? (
@@ -101,10 +117,10 @@ export function Seitenkopf({
             <Himmel
               id="seitenkopf"
               reihen={[1, 3, 5, 7]}
-              sonne={bild || zierde ? false : 'breit'}
+              sonne={bild || zierde || bogen ? false : 'breit'}
               kante={kante}
               auslauf="himmel-auslauf-links"
-              className="-z-10 seitenkopf-sonne"
+              className={`-z-10 seitenkopf-sonne ${bogen ? 'opacity-55' : ''}`}
             />
           )}
         </>
@@ -122,14 +138,16 @@ export function Seitenkopf({
           mitBild
             ? 'mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 pt-4 pb-14 md:gap-y-8 md:px-8 md:pt-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16'
             : 'mx-auto flex max-w-(--container-inhalt) flex-wrap items-end gap-x-6 gap-y-3 px-4 pt-4 pb-14 md:gap-y-6 md:px-8 md:pt-9'
-        } ${himmel && kante ? 'md:pb-30' : 'md:pb-20'}`}
+        } ${himmel && kante ? 'md:pb-30' : 'md:pb-20'} ${bogen ? 'kopf-mit-bogen' : ''}`}
+        data-kante={bogen ? (himmel ? 'wand' : 'stern') : undefined}
       >
         {vorn}
         <div
+          data-lang={bogen ? (titel.length > KURZ || titelZeichen ? 'ja' : 'nein') : undefined}
           className={
             mitBild
               ? 'flex min-w-0 flex-1 flex-col gap-2 md:gap-4'
-              : `flex max-w-[60rem] min-w-0 flex-1 basis-120 flex-col gap-2 max-md:order-2 md:gap-4 lg:max-w-[74%] ${zierde ? 'md:basis-96' : ''}`
+              : `flex min-w-0 flex-1 basis-120 flex-col gap-2 max-md:order-2 md:gap-4 ${bogen ? 'kopf-spalte' : 'max-w-[60rem] lg:max-w-[74%]'} ${zierde ? 'md:basis-96' : ''}`
           }
         >
           {oben}
@@ -148,20 +166,24 @@ export function Seitenkopf({
           ) : (
             h1
           )}
-          {untertitel ? (
-            <p
-              lang={untertitelLang}
-              className={`max-w-text text-18 leading-einleitung text-pretty md:text-24 md:leading-snug md:max-lg:max-w-136 ${leise}`}
-            >
-              {untertitel}
-            </p>
-          ) : null}
-          {kinder}
+          {bogen ? (
+            <div className="kopf-rest">
+              {einleitung}
+              {kinder}
+              {bogen}
+            </div>
+          ) : (
+            <>
+              {einleitung}
+              {kinder}
+            </>
+          )}
         </div>
         {mitBild ? <div className={bildAbLg ? 'min-w-0 max-lg:hidden' : 'min-w-0'}>{bild}</div> : null}
         {/* Telefon: mit Logo Grafik rechts daneben, ohne Logo bündig zur Textkante; Text darunter. Breit: rechts neben dem Text */}
         {zierde ? <div className={`${vorn ? 'ml-auto' : 'md:ml-auto'} flex shrink-0 self-center max-md:order-1`}>{zierde}</div> : null}
       </div>
+      {bogenKante}
       {hinten}
     </section>
   );

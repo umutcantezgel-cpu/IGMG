@@ -294,122 +294,121 @@ export function QuranLeser(props: LeserProps) {
         {meldung}
       </p>
 
-      <div
-        id={panelId}
-        hidden={!offen}
-        className="leser-tafel mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte md:px-8"
-      >
-        <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
-          <fieldset className="flex flex-col gap-2 md:col-span-3">
-            <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>
-            <div className="flex flex-wrap gap-2">
-              {MODI.map((m) => (
-                <label
-                  key={m}
-                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-zypresse has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
-                >
-                  <input
-                    type="radio"
-                    name={`${panelId}-modus`}
-                    checked={modus === m}
-                    onChange={() => setze({ modus: m })}
-                    className="size-4 accent-gold"
-                  />
-                  {t.modus[m]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-3">
-            <button type="button" data-nachtwahl="um" className={`${knopf} border-tinte hover:bg-tinte hover:text-weiss`}>
-              {nachtwort}
-            </button>
-            <p className="max-w-text flex-1 basis-64 text-18 text-tinte-2">{t.nachtText}</p>
-          </div>
-
-          <>
-            {ausgaben.length ? (
-              <label className="flex min-w-0 flex-col gap-2 md:col-span-2">
-                <span className="text-18 font-bold">{t.ausgabe}</span>
-                <select
-                  value={ausgabe ?? ''}
-                  onChange={(e) => setze({ ausgabe: e.target.value })}
-                  className="min-h-12 w-full rounded-md border-2 border-tinte bg-weiss px-3 text-18"
-                >
-                  {ausgabe ? null : <option value="">{t.ausgabeKeine}</option>}
-                  {ausgaben.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {`${a.titel} (${a.sprache.toUpperCase()})${a.ausstehend ? ` – ${t.ausstehend}` : ''}`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-            <div role="group" aria-label={t.schrift} className="flex flex-wrap items-center gap-x-3 gap-y-2 md:self-end">
-              <span className="text-18 font-bold md:w-full">{t.schrift}</span>
-              <button
-                type="button"
-                aria-label={t.kleiner}
-                disabled={groesse <= 1}
-                onClick={() => setze({ groesse: groesse - 1 })}
-                className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
-              >
-                <Minus aria-hidden className="size-5" />
-              </button>
-              <span aria-hidden className="flex shrink-0 gap-1">
-                {[1, 2, 3, 4, 5].map((g) => (
-                  <span key={g} className={`size-3 rounded-pill ${g <= groesse ? 'bg-zypresse' : 'bg-linie'}`} />
+      {/* Rollt wie die Klappfelder im Kopf unter der Leiste hervor und wieder zurück; der Text darunter bleibt stehen */}
+      <div id={panelId} hidden={!offen} className="klappblende absolute inset-x-0 top-full">
+        <div className="leser-tafel klappbahn mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte shadow-s3 md:px-8">
+          <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
+            <fieldset className="flex flex-col gap-2 md:col-span-3">
+              <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>
+              <div className="flex flex-wrap gap-2">
+                {MODI.map((m) => (
+                  <label
+                    key={m}
+                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-zypresse has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
+                  >
+                    <input
+                      type="radio"
+                      name={`${panelId}-modus`}
+                      checked={modus === m}
+                      onChange={() => setze({ modus: m })}
+                      className="size-4 accent-gold"
+                    />
+                    {t.modus[m]}
+                  </label>
                 ))}
-              </span>
-              <button
-                type="button"
-                aria-label={t.groesser}
-                disabled={groesse >= 5}
-                onClick={() => setze({ groesse: groesse + 1 })}
-                className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
-              >
-                <Plus aria-hidden className="size-5" />
-              </button>
-            </div>
-          </>
+              </div>
+            </fieldset>
 
-          <div className="flex flex-col gap-2 md:col-span-3">
-            <h2 className="font-text text-18 font-bold">{t.legende}</h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-3">
-              {TAJWID_FAMILIEN.map((f) => (
-                <li key={f} className="flex flex-col items-start gap-y-1 text-18">
-                  {/* Der Name trägt die Linie seiner Familie selbst, wie auf der Tajwid-Seite */}
-                  <span className={`tj tj-${f} font-bold`}>{texte.familien[f]}</span>
-                  <span className="text-tinte-2">{texte.muster[f]}</span>
-                </li>
-              ))}
-            </ul>
-            <a href={props.pfade.tajwid} className="inline-flex min-h-12 items-center self-start text-18 font-bold">
-              {t.legendeLink}
-            </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-3">
+              <button type="button" data-nachtwahl="um" className={`${knopf} border-tinte hover:bg-tinte hover:text-weiss`}>
+                {nachtwort}
+              </button>
+              <p className="max-w-text flex-1 basis-64 text-18 text-tinte-2">{t.nachtText}</p>
+            </div>
+
+            <>
+              {ausgaben.length ? (
+                <label className="flex min-w-0 flex-col gap-2 md:col-span-2">
+                  <span className="text-18 font-bold">{t.ausgabe}</span>
+                  <select
+                    value={ausgabe ?? ''}
+                    onChange={(e) => setze({ ausgabe: e.target.value })}
+                    className="min-h-12 w-full rounded-md border-2 border-tinte bg-weiss px-3 text-18"
+                  >
+                    {ausgabe ? null : <option value="">{t.ausgabeKeine}</option>}
+                    {ausgaben.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {`${a.titel} (${a.sprache.toUpperCase()})${a.ausstehend ? ` – ${t.ausstehend}` : ''}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <div role="group" aria-label={t.schrift} className="flex flex-wrap items-center gap-x-3 gap-y-2 md:self-end">
+                <span className="text-18 font-bold md:w-full">{t.schrift}</span>
+                <button
+                  type="button"
+                  aria-label={t.kleiner}
+                  disabled={groesse <= 1}
+                  onClick={() => setze({ groesse: groesse - 1 })}
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
+                >
+                  <Minus aria-hidden className="size-5" />
+                </button>
+                <span aria-hidden className="flex shrink-0 gap-1">
+                  {[1, 2, 3, 4, 5].map((g) => (
+                    <span key={g} className={`size-3 rounded-pill ${g <= groesse ? 'bg-zypresse' : 'bg-linie'}`} />
+                  ))}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t.groesser}
+                  disabled={groesse >= 5}
+                  onClick={() => setze({ groesse: groesse + 1 })}
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte bg-weiss disabled:opacity-40"
+                >
+                  <Plus aria-hidden className="size-5" />
+                </button>
+              </div>
+            </>
+
+            <div className="flex flex-col gap-2 md:col-span-3">
+              <h2 className="font-text text-18 font-bold">{t.legende}</h2>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-3">
+                {TAJWID_FAMILIEN.map((f) => (
+                  <li key={f} className="flex flex-col items-start gap-y-1 text-18">
+                    {/* Der Name trägt die Linie seiner Familie selbst, wie auf der Tajwid-Seite */}
+                    <span className={`tj tj-${f} font-bold`}>{texte.familien[f]}</span>
+                    <span className="text-tinte-2">{texte.muster[f]}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href={props.pfade.tajwid} className="inline-flex min-h-12 items-center self-start text-18 font-bold">
+                {t.legendeLink}
+              </a>
+            </div>
+            <div className="flex flex-col gap-2 md:col-span-3">
+              <h2 className="font-text text-18 font-bold">{texte.offline.titel}</h2>
+              {offen ? (
+                <Suspense fallback={null}>
+                  <OfflineSpeichern
+                    texte={texte.offline}
+                    pfade={props.pfade}
+                    ausgabe={ausgabe}
+                    htmlAusgabe={props.ausgabe}
+                    rezitationen={rezitationen}
+                    behaelter={() => leiste.current?.closest<HTMLElement>('.leser') ?? null}
+                  />
+                </Suspense>
+              ) : null}
+            </div>
+            {rezitationen.length ? null : (
+              <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:hidden">
+                <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
+                {t.rezitationFolgt}
+              </p>
+            )}
           </div>
-          <div className="flex flex-col gap-2 md:col-span-3">
-            <h2 className="font-text text-18 font-bold">{texte.offline.titel}</h2>
-            {offen ? (
-              <Suspense fallback={null}>
-                <OfflineSpeichern
-                  texte={texte.offline}
-                  pfade={props.pfade}
-                  ausgabe={ausgabe}
-                  htmlAusgabe={props.ausgabe}
-                  rezitationen={rezitationen}
-                  behaelter={() => leiste.current?.closest<HTMLElement>('.leser') ?? null}
-                />
-              </Suspense>
-            ) : null}
-          </div>
-          {rezitationen.length ? null : (
-            <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:hidden">
-              <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
-              {t.rezitationFolgt}
-            </p>
-          )}
         </div>
       </div>
 

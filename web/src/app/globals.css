@@ -809,8 +809,9 @@ html[data-nacht] .licht-folgt {
     clip-path: none;
   }
 }
-/* Fliesenstreifen „Weiter mit“: gleitet beim Ankommen herein (Endlage in der Grundregel) */
+/* Jahreszahl der Neuigkeiten: gleitet beim Heranrollen vom Rand an ihren Platz (Endlage in der Grundregel) */
 @utility gleitet-herein {
+  --weg-x: -10%;
   translate: 0 0;
 }
 @keyframes tinte-fliesst {
@@ -825,7 +826,7 @@ html[data-nacht] .licht-folgt {
 }
 @keyframes hereingleiten {
   from {
-    translate: -10% 0;
+    translate: var(--weg-x, 35%) 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

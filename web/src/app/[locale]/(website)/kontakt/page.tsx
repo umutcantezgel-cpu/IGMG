@@ -46,7 +46,7 @@ export default async function KontaktSeite() {
   return (
     <Seitenrahmen bereich="moschee" seite="kontakt" sprachZiel="/kontakt" pfad={[{ label: tp('kontakt') }]}>
       <JsonLd daten={gemeindeGraph({ basis: basisUrl(), kontakt, sprache })} />
-      <PageHeader kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
+      <PageHeader seite="kontakt" kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
       <Umschlag kontakt={kontakt} />
       <IchMoechte mitWeg={hatAnfahrt(kontakt, sprache)} />
       <Oeffnungszeiten kontakt={kontakt} />

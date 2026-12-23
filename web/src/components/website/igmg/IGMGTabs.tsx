@@ -23,8 +23,9 @@ const keinAnker = () => '';
  * verlinkbar (#ueberblick, #bedeutung, …). Ein neuer gültiger Anker in der Adresse (beim Laden, Link auf der Seite) wählt
  * den Reiter; fremde Anker wie der Sprunglink #inhalt lassen die Auswahl stehen. Ein Wechsel ersetzt den Anker per
  * `history.replaceState` (kein neuer Verlaufseintrag, kein Sprung). Die Client-Insel bekommt nur Texte und Inhalte als
- * Props (K-12). Darstellung: die Themen als große Wörter, das gewählte über einem
- * Korallenstrich; die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Der neue Inhalt blendet nach einem Wechsel ein (B-04).
+ * Props (K-12). Darstellung: die Themen als große Wörter auf einer Linie, Strich und Stern gleiten zum gewählten (`reiter-…` in
+ * werkstatt.css, wie bei den Gebetszeiten); die Felder laufen über die ganze Breite und setzen ihren Satzspiegel selbst. Das neue
+ * Feld kommt nach einem Wechsel aus der Richtung seines Reiters (B-04).
  */
 export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[]; standard: string; beschriftung: string }) {
   const anker = useSyncExternalStore(abonniereAnker, liesAnker, keinAnker);
@@ -37,14 +38,15 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
     if (reiter.some((r) => r.schluessel === anker)) setGewaehlt(anker);
   }
   const aktiv = gewaehlt;
-  /** Der neue Inhalt blendet erst nach einem Wechsel ein (B-04); beim ersten Laden steht er sofort da. */
-  const [gewechselt, setGewechselt] = useState(false);
+  /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da. */
+  const [seite, setSeite] = useState(0);
   const id = useId();
   const knoepfe = useRef<(HTMLButtonElement | null)[]>([]);
 
   function zeige(ziel: string) {
     if (ziel === aktiv) return;
-    setGewechselt(true);
+    const lage = (s: string) => reiter.findIndex((r) => r.schluessel === s);
+    setSeite(lage(ziel) > lage(aktiv) ? 1 : -1);
     setGewaehlt(ziel);
     // Next.js übernimmt replaceState in seinen Router (node_modules/next/dist/docs, „Native History API“)
     window.history.replaceState(window.history.state, '', `#${ziel}`);
@@ -77,38 +79,47 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   }
 
   return (
-    <div className="flex flex-col">
-      <div
-        role="tablist"
-        aria-label={beschriftung}
-        className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap gap-x-4 px-4 pt-6 max-md:sticky max-md:top-0 max-md:z-10 max-md:scroll-px-4 max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:gap-x-6 max-md:overflow-x-auto max-md:bg-papier max-md:pt-2 md:gap-x-10 md:px-8 md:pt-10"
-      >
-        {reiter.map((r, i) => {
-          const ist = r.schluessel === aktiv;
-          return (
-            <button
-              key={r.schluessel}
-              ref={(el) => {
-                knoepfe.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${id}-reiter-${r.schluessel}`}
-              aria-selected={ist}
-              aria-controls={`${id}-feld-${r.schluessel}`}
-              tabIndex={ist ? 0 : -1}
-              onClick={() => zeige(r.schluessel)}
-              onKeyDown={(e) => tastenDruck(e, i)}
-              className={klassen(
-                'relative inline-flex min-h-12 shrink-0 druck cursor-pointer items-center font-display text-20 leading-tight font-bold transition duration-(--dauer-rueckmeldung) sm:text-24 md:min-h-18 md:text-36',
-                ist ? 'text-tinte' : 'text-tinte-3 hover:text-tinte',
-              )}
-            >
-              {r.label}
-              {ist ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 rounded-pill bg-koralle" /> : null}
-            </button>
-          );
-        })}
+    <div className="flex flex-col overflow-x-clip">
+      {/* Am Telefon bleibt die Leiste oben stehen; die Linie liegt außen, damit sie beim Wischen stillhält */}
+      <div className="relative mx-auto w-full max-w-(--container-inhalt) max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-papier md:px-8 md:pt-8">
+        <span aria-hidden className="absolute inset-x-4 bottom-3 h-0.5 bg-tinte md:inset-x-8" />
+        <div
+          role="tablist"
+          aria-label={beschriftung}
+          className="relative flex snap-x snap-proximity scroll-px-4 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 md:-mx-1 md:gap-x-10 md:px-1"
+        >
+          {reiter.map((r, i) => {
+            const ist = r.schluessel === aktiv;
+            return (
+              <button
+                key={r.schluessel}
+                ref={(el) => {
+                  knoepfe.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${id}-reiter-${r.schluessel}`}
+                aria-selected={ist}
+                aria-controls={`${id}-feld-${r.schluessel}`}
+                tabIndex={ist ? 0 : -1}
+                onClick={() => {
+                  zeige(r.schluessel);
+                  // Halb verdeckte Reiter ganz in den Blick; nur die Leiste rollt (`nearest`)
+                  knoepfe.current[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+                }}
+                onKeyDown={(e) => tastenDruck(e, i)}
+                className={klassen(
+                  'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-18 md:text-36',
+                  ist ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
+                )}
+              >
+                {r.label}
+              </button>
+            );
+          })}
+          <span aria-hidden className="reiter-strich" />
+          <span aria-hidden className="reiter-stern" />
+        </div>
       </div>
       {reiter.map((r) => (
         <div
@@ -117,8 +128,8 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
           role="tabpanel"
           aria-labelledby={`${id}-reiter-${r.schluessel}`}
           hidden={r.schluessel !== aktiv}
-          className={r.schluessel === aktiv && gewechselt ? 'blendet-ein' : undefined}
-          style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
+          className={r.schluessel === aktiv && seite ? 'reiterfeld' : undefined}
+          style={{ '--seite': seite || 1 } as CSSProperties}
         >
           {r.inhalt}
         </div>

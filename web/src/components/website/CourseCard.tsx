@@ -68,7 +68,8 @@ const EINBAND = ['bg-koralle', 'bg-zypresse', 'bg-gruen-700', 'bg-salbei'] as co
 
 /**
  * Kurs als aufgeschlagenes Buch (ADR 0055): auf der linken Seite Tage und Uhrzeit riesig, darunter die eine Handlung; auf der
- * rechten Titel, Zielgruppe und Inhalte; Einband und Lesezeichen mit der Nummer wie auf der Rahle darüber. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
+ * rechten Titel, Zielgruppe und Inhalte; Einband und Lesezeichen mit der Nummer wie auf der Rahle darüber. Beim Hereinrollen klappt
+ * der Deckel auf (`kursbuch-deckel`), die linke Seite steht von Anfang an. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
  * (Namensraum kurskarte), Kursdaten aus der Tabelle kurs. Serverkomponente, ohne Interaktion im Browser (K-12).
  */
 export async function CourseCard({
@@ -105,6 +106,7 @@ export async function CourseCard({
       <span aria-hidden className="kursbuch-zeichen zeit text-36 leading-none font-bold">
         {nr}
       </span>
+      <span aria-hidden className="kursbuch-deckel" />
       <div className="flex min-w-0 flex-col items-start gap-3 max-lg:pr-14 lg:col-start-2 lg:row-start-1">
         <span
           className={cn('inline-flex min-h-9 items-center gap-2 rounded-pill px-4 py-1 text-16 leading-tight font-bold', status.klasse)}

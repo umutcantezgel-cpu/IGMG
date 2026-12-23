@@ -76,7 +76,14 @@ export default async function IslamischesWissenSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
-      <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-zypresse)" />
+      <PageHeader
+        seite="islamisches-wissen"
+        wand="islam"
+        kennung={t('eyebrow')}
+        titel={t('titel')}
+        untertitel={t('untertitel')}
+        kante="var(--color-zypresse)"
+      />
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
         texte={texte}

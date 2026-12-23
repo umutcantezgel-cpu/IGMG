@@ -6,7 +6,7 @@ import type { SureKurz } from '@/server/queries/quran';
 /**
  * Suren-Register der Übersicht (O-Q01, ADR 0055): ab md zwei, ab xl drei, am Großbild vier Spalten kräftiger Zeilen statt 114 Kästen – Nummer, Umschrift mit
  * Ort und Verszahl, rechts der arabische Name groß als Schriftbild (Name aus der Quelle, kein Korantext). Die Linie unter
- * der Zeile ist so weit ausgezogen, wie die Sure lang ist (gleiche Rechnung wie die Skyline im Kopf). Zeile → Kopf der
+ * der Zeile zieht sich beim Hereinrollen so weit aus, wie die Sure lang ist (`suren-mass`, gleiche Rechnung wie die Skyline im Kopf). Zeile → Kopf der
  * Surenseite als Morph (morph.ts). `data-suche` trägt den vereinfachten Namen für die Suche im Browser. Ohne Vorabruf
  * (114 große Seiten). Am Telefon höchstens 60 px je Zeile (Sichtabnahme K-3). Hinter der Nummer der Zeile unter Zeiger
  * oder Fokus sitzt ein Goldstern, der von Zeile zu Zeile gleitet (Randrosen des Mushaf, `randrose` in werkstatt.css).
@@ -51,7 +51,10 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
               </span>
             </Link>
             <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-linie">
-              <span className="block h-full bg-zypresse" style={{ width: `${(Math.sqrt(s.verseAnzahl / laengste) * 100).toFixed(1)}%` }} />
+              <span
+                className="suren-mass block h-full bg-zypresse"
+                style={{ width: `${(Math.sqrt(s.verseAnzahl / laengste) * 100).toFixed(1)}%` }}
+              />
             </span>
           </li>
         ))}

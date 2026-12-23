@@ -155,6 +155,7 @@ export default async function Ramadankalender() {
       pfad={[{ label: tk('islam') }, { label: tr('titelOhneJahr'), ziel: '/ramadan' }, { label: t('titel') }]}
     >
       <PageHeader
+        seite="ramadankalender"
         kennung={t('kennung')}
         titel={t('titel')}
         untertitel={t('untertitel')}

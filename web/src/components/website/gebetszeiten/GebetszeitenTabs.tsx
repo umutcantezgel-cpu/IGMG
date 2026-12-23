@@ -29,8 +29,8 @@ export function GebetszeitenTabs({
   panels: Record<TabSchluessel, ReactNode>;
 }) {
   const [aktiv, setAktiv] = useState<TabSchluessel>('heute');
-  /** Der neue Inhalt blendet erst nach einem Wechsel ein (B-04); beim ersten Laden steht er sofort da. */
-  const [gewechselt, setGewechselt] = useState(false);
+  /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da (B-04). */
+  const [seite, setSeite] = useState(0);
   const knoepfe = useRef<Partial<Record<TabSchluessel, HTMLButtonElement | null>>>({});
   const leiste = useRef<HTMLDivElement>(null);
   /** Liegen links bzw. rechts weitere Reiter außerhalb des Blicks? Steuert den Randverlauf. */
@@ -79,7 +79,7 @@ export function GebetszeitenTabs({
 
   function zeige(ziel: TabSchluessel) {
     if (ziel === aktiv) return;
-    setGewechselt(true);
+    setSeite(REIHENFOLGE.indexOf(ziel) > REIHENFOLGE.indexOf(aktiv) ? 1 : -1);
     setAktiv(ziel);
   }
 
@@ -152,8 +152,8 @@ export function GebetszeitenTabs({
           id={`gz-panel-${s}`}
           aria-labelledby={`gz-tab-${s}`}
           hidden={s !== sichtbar}
-          className={s === sichtbar && gewechselt ? 'blendet-ein' : undefined}
-          style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
+          className={s === sichtbar && seite ? 'reiterfeld' : undefined}
+          style={{ '--seite': seite || 1 } as CSSProperties}
         >
           {panels[s]}
         </div>
