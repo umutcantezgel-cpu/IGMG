@@ -109,7 +109,7 @@ test('von der Startseite in die Lern-App und über Logo und Menü zurück', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.start.titel);
 });
 
-test('Menü „Bildung“: acht Punkte ohne Dopplung, die Lern-App in der Sprache der Seite', async ({ page }) => {
+test('Menü „Bildung“: sieben Punkte ohne Dopplung, die Lern-App in der Sprache der Seite', async ({ page }) => {
   for (const [sprache, pfad, ui] of [
     ['de', '/', 'de'],
     ['tr', '/tr', 'tr'],
@@ -119,8 +119,8 @@ test('Menü „Bildung“: acht Punkte ohne Dopplung, die Lern-App in der Sprach
     await page.goto(pfad);
     const bildung = await oeffneBildung(page, texte);
     const ziele = await bildung.locator(telefon(page) ? '#mobil-bildung a' : 'a').evaluateAll((a) => a.map((e) => e.getAttribute('href')));
-    expect(ziele).toHaveLength(8);
-    expect(new Set(ziele).size).toBe(8);
+    expect(ziele).toHaveLength(7);
+    expect(new Set(ziele).size).toBe(7);
     expect(ziele[1]).toBe(`/lern-app/${ui}`);
   }
 });

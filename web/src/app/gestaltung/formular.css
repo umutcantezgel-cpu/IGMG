@@ -1,5 +1,21 @@
 /* Gestaltung „formular“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
 
+/* Packliste: Schatten der Dinge auf dem Tisch */
+.packliste-schatten {
+  translate: calc(var(--sonne-r, -0.5) * -14px) 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .haus-zettel {
+    animation: haus-zettel var(--dauer-moment) var(--ease-eintritt) both;
+  }
+}
+/* Kasten für Anliegen: Der Zettel sinkt beim Öffnen der Seite in den Schlitz */
+@keyframes haus-zettel {
+  from {
+    translate: 0 -70px;
+  }
+}
+
 /* Ein eben ausgefülltes Feld verliert seine Fehlermarke, bis der Server wieder geprüft hat (`FormularInsel`) */
 [data-behoben] {
   & > [id$='-fehler'] {
@@ -9,7 +25,6 @@
     border-color: var(--color-rand) !important;
   }
 }
-
 /* Mosaik neben mehrstufigen Formularen: Der Schritt-Anzeiger sagt `main`, wie weit das Formular ist. */
 main:has([data-schritt='1']) {
   --schritt: 1;
@@ -60,7 +75,6 @@ main:has([name='einwilligung']:checked) {
 main:has([data-formular-fertig]) {
   --schritt: 9;
 }
-
 /* Ein Stein liegt, sobald der Schritt `--ab` erreicht ist; vorher ist nur die Vorzeichnung zu sehen. */
 .mosaik-stein {
   --liegt: clamp(0, calc(var(--schritt, 0) - var(--ab) + 1), 1);
@@ -71,7 +85,6 @@ main:has([data-formular-fertig]) {
 [data-mosaik='fertig'] .mosaik-stein {
   opacity: 1;
 }
-
 /*
  * Schultasche der Voranmeldung (Welle 17, `formulare/Schultasche.tsx`): Ein Ding liegt darin, sobald `--schritt` sein `--ab` erreicht;
  * vorher schwebt es unsichtbar darüber. So fällt es beim Weitergehen hinein und steigt bei „Zurück“ wieder heraus.
@@ -136,7 +149,6 @@ main:has([data-formular-fertig]) {
     animation: wachsen var(--dauer-geste) var(--ease-feder) 850ms backwards;
   }
 }
-
 /* Rückmeldung: Steht die gewachsene Wand schon daneben, zeigt die Tafel das goldene Gitter statt einer zweiten Wand. */
 .erfolg-gitter {
   display: none;
@@ -149,7 +161,6 @@ main:has([data-formular-fertig]) {
     display: block;
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
   [data-mosaik='waechst'] .mosaik-stein {
     scale: calc(1.3 - 0.3 * var(--liegt));
@@ -161,7 +172,6 @@ main:has([data-formular-fertig]) {
     animation: stein-setzt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--folge) * 35ms) backwards;
   }
 }
-
 /* Anfang der Schritte nach „Weiter“ und „Zurück“ (`FormularInsel`): In der Vorführung bleibt die zugeklappte Hinweiszeile darüber im Bild */
 .wizard {
   scroll-margin-top: 1.25rem;
@@ -176,7 +186,6 @@ main:has([data-testversion]) .wizard {
 details[data-testversion][data-gleich]::details-content {
   transition: none;
 }
-
 /*
  * Schrittwechsel im FormWizard: `--wizard-schritt` am Formular läuft vom alten zum neuen Schritt, und alles rechnet daraus
  * seinen Platz – der neue Schritt kommt aus der Laufrichtung, die Linie füllt sich zur nächsten Marke (oder zurück), die
@@ -234,7 +243,6 @@ details[data-testversion][data-gleich]::details-content {
       --wizard-stand var(--dauer-geste) var(--ease-eintritt);
   }
 }
-
 /*
  * Klassenwahl der Voranmeldung (Welle 20, `formulare/KlassenWahl.tsx`): Die Klasse, die zum Geburtsdatum passt, trägt ein goldenes
  * Siegel auf der Oberkante ihrer Karte – ein Stern mit dem Alter, daran das Band.
@@ -308,7 +316,6 @@ details[data-testversion][data-gleich]::details-content {
   cursor: wait;
   opacity: 0.8;
 }
-
 /*
  * Angabenblatt der Voranmeldung (Welle 19, `formulare/Angabenblatt.tsx`): das ausgefüllte Papierformular, wie es im Ordner liegt –
  * gelocht, jede Angabe auf ihrer Linie. Es gleitet einmal von unten auf den Tisch; wer eben etwas geändert hat, sieht dort eine
@@ -372,12 +379,10 @@ html[data-nacht] .angabenblatt {
     }
   }
 }
-
 /* Kopf, aus dem etwas auf das Blatt ragt: Die Farbe endet auf halber Höhe des Teppichs */
 .kopf-ueber-kante {
   background: linear-gradient(to bottom, var(--licht-1) calc(100% - 17rem), var(--color-papier) 0);
 }
-
 /*
  * Reihenteppich (Saf, /mitglied-werden): Nischen Seite an Seite auf rotem Grund, oben und unten eine Borte, an den Enden Fransen.
  * Der Faden liegt quer über Grund und Feldern; in der freien Nische brennt die Ampel.
@@ -503,7 +508,6 @@ html[data-nacht] .angabenblatt {
     animation: saf-rolle var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) both;
   }
 }
-
 @keyframes saf-rolle {
   from {
     scale: 1.2 1;
@@ -514,21 +518,5 @@ html[data-nacht] .angabenblatt {
   to {
     scale: 0.35 1;
     opacity: 0;
-  }
-}
-
-/* Packliste: Schatten der Dinge auf dem Tisch */
-.packliste-schatten {
-  translate: calc(var(--sonne-r, -0.5) * -14px) 9px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .haus-zettel {
-    animation: haus-zettel var(--dauer-moment) var(--ease-eintritt) both;
-  }
-}
-/* Kasten für Anliegen: Der Zettel sinkt beim Öffnen der Seite in den Schlitz */
-@keyframes haus-zettel {
-  from {
-    translate: 0 -70px;
   }
 }

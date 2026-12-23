@@ -167,7 +167,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     ],
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
-    'formular.css': ['saf-rolle', 'haus-zettel'],
+    'formular.css': ['haus-zettel', 'saf-rolle'],
     'post.css': ['stempel-faellt', 'zettel-faellt'],
     'aufgabenregal.css': ['regalband-faellt'],
     'aushang.css': ['blatt-haengt'],
@@ -216,7 +216,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'werkstueck.css': ['werk-kommt', 'werk-setzt', 'werk-breitet', 'werk-klappt'],
     'ziegel.css': ['ziegel-setzt'],
     'wissen.css': ['aufschlag-blaettert', 'aufschlag-schatten', 'nische-kommt', 'nische-geht'],
-    'vorstand.css': ['amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich', 'haus-medaillon', 'haus-linie-quer'],
+    'vorstand.css': ['haus-medaillon', 'haus-linie-quer', 'amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
     'hinstellen.css': ['hinstellen-wackelt'],
     'jahresblick.css': [
       'jahr-stern-quert',

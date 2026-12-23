@@ -40,7 +40,8 @@
   block-size: 15rem;
   padding-block-start: 0.75rem;
 }
-.ablegen-geraet {
+/* Mit dem Bild davor: Die Maße gelten auch, wenn `.geraet` (werkstatt.css) später lädt */
+.ablegen-bild > .ablegen-geraet {
   inline-size: min(15rem, 66vw);
   block-size: 30rem;
   margin-inline: auto;
@@ -75,7 +76,7 @@
   .ablegen-bild {
     block-size: 23rem;
   }
-  .ablegen-geraet {
+  .ablegen-bild > .ablegen-geraet {
     inline-size: 18rem;
     block-size: 36rem;
   }

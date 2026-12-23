@@ -1,5 +1,37 @@
 /* Gestaltung „modell“ (Welle 20): Modellwerkstatt auf /webseite-fuer-moscheen. Bewegung immer mit reduzierter Variante. */
 
+/* Sechs Himmel (/webseite-fuer-moscheen): sechs gleich breite Bahnen einer Wand, unter dem Zeiger steigt der Sternhimmel; am Telefon sechs Streifen */
+.sechs-himmel {
+  display: grid;
+  & > li {
+    min-height: 7.5rem;
+  }
+}
+@media (width < 48rem) {
+  .sechs-himmel > li .himmel-raster {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .sechs-himmel {
+    display: flex;
+    height: clamp(26rem, 62svh, 40rem);
+    & > li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+}
+@media (width >= 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sechs-himmel .himmel-raster {
+    transform-origin: 50% 100%;
+    transition: transform var(--dauer-geste) var(--ease-feder);
+  }
+  .sechs-himmel > li:hover .himmel-raster {
+    transform: scale(1.14);
+  }
+}
+
 /*
  * Kopf der Seite (`moschee-anfrage/Modell.tsx`, `Modellwerkstatt.tsx`): links Name, Farbton und Himmel, rechts die Startseite der eigenen
  * Moschee im Browser, davor ein Telefon mit ihrem Muster. Im Browser rechnet alles in `cqi` seines Fensters, so stimmt es in jeder Größe.
@@ -73,7 +105,6 @@
     text-wrap: pretty;
   }
 }
-
 /* Namensfeld: weiß wie Papier, große Schrift; die Linie wird golden, solange man schreibt */
 .modellname {
   inline-size: 100%;
@@ -93,7 +124,6 @@
     border-color: var(--color-gold);
   }
 }
-
 /* Farbton: ein Regler über den ganzen Farbkreis, der Griff ist der Achtstern in der gewählten Farbe */
 .modellton {
   --griff: 2.75rem;
@@ -137,7 +167,6 @@
     box-shadow: 0 0 0 2px var(--tag-tinte);
   }
 }
-
 /* Sechs Himmel als kleine Bögen: der gewählte steht höher und trägt den goldenen Rand */
 .modellhimmel {
   display: grid;
@@ -178,7 +207,6 @@
     cursor: pointer;
   }
 }
-
 /* Farbton: `--v-…` hält die Glasuren der Website und des Himmels, eine Ebene tiefer drehen sie sich auf den gewählten Ton */
 .modell-tisch {
   --v-gruen-950: var(--color-gruen-950);
@@ -263,7 +291,6 @@
   --kern-7: color-mix(in oklab, oklch(from var(--v-kern-7) l c var(--ton)) 45%, var(--v-kern-7));
   --licht-himmel: linear-gradient(in oklab to bottom, var(--kreuz-1), var(--kreuz-4) 45%, var(--kreuz-6) 80%, var(--kreuz-7));
 }
-
 .modell-tisch {
   position: relative;
 }
@@ -398,7 +425,6 @@
     }
   }
 }
-
 /* Das Tor der Startseite, hier fest an seinem Platz: Sobald ein Name dasteht, geht es auf */
 .modell .portal {
   --e: 0.0635cqi;
@@ -411,7 +437,6 @@
 .modell[data-benannt] .portal {
   --auf: 0.92;
 }
-
 /* Telefon: das Muster aus dem Namen als Hintergrund, darauf das Zeichen der Moschee */
 .modell-telefon {
   position: absolute;
@@ -471,7 +496,6 @@
     stroke-width: 3;
   }
 }
-
 /* Neues Muster und neuer Himmel laufen Ring für Ring von der Mitte nach außen; beim Ziehen am Farbregler folgt alles sofort */
 @media (prefers-reduced-motion: no-preference) {
   .modell-wand > use {
@@ -482,37 +506,5 @@
   }
   .modell-zeiten > span {
     transition: background-color var(--dauer-wechsel) var(--ease-standard);
-  }
-}
-
-/* Sechs Himmel (/webseite-fuer-moscheen): sechs gleich breite Bahnen einer Wand, unter dem Zeiger steigt der Sternhimmel; am Telefon sechs Streifen */
-.sechs-himmel {
-  display: grid;
-  & > li {
-    min-height: 7.5rem;
-  }
-}
-@media (width < 48rem) {
-  .sechs-himmel > li .himmel-raster {
-    display: none;
-  }
-}
-@media (width >= 48rem) {
-  .sechs-himmel {
-    display: flex;
-    height: clamp(26rem, 62svh, 40rem);
-    & > li {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-  }
-}
-@media (width >= 48rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .sechs-himmel .himmel-raster {
-    transform-origin: 50% 100%;
-    transition: transform var(--dauer-geste) var(--ease-feder);
-  }
-  .sechs-himmel > li:hover .himmel-raster {
-    transform: scale(1.14);
   }
 }
