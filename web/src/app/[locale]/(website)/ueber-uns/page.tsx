@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
@@ -72,10 +73,11 @@ export default async function UeberUnsSeite() {
             <h2 id="ueber-geschichte" className="fuge text-30 leading-tight font-bold text-balance lg:sticky lg:top-10 lg:text-36">
               {t('geschichteTitel')}
             </h2>
-            <div className="flex min-w-0 flex-col gap-8">
+            {/* Telefon: zwei Absätze, der Rest nach einem Tipp */}
+            <div className="haus-mehr-raum flex min-w-0 flex-col gap-8 max-md:gap-5">
               <div className="flex flex-col gap-5 text-pretty md:block md:columns-2 md:gap-12 md:*:mb-5">
                 {geschichte.map((a, i) => (
-                  <p key={i} lang={a.lang} className="text-18 md:break-inside-avoid">
+                  <p key={i} lang={a.lang} data-weiter={i > 1 ? '' : undefined} className="text-18 md:break-inside-avoid">
                     {a.text}
                   </p>
                 ))}
@@ -90,6 +92,14 @@ export default async function UeberUnsSeite() {
                   })}
                 </p>
               </div>
+              {geschichte.length > 2 ? (
+                <details className="haus-mehr">
+                  <summary className="rounded-pill border-2 border-tinte px-7 text-20 font-bold">
+                    {t('geschichteMehr')}
+                    <ChevronDown aria-hidden className="size-5" />
+                  </summary>
+                </details>
+              ) : null}
               <Quellenzeile quelle={t('quelle')} stand={QUELLEN_STAND} />
             </div>
           </div>
@@ -136,14 +146,15 @@ export default async function UeberUnsSeite() {
             winkel={67.5}
             className="absolute inset-0 -z-10 size-full platte-auslauf text-tuerkis-hell opacity-25"
           />
-          <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <div className="haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt max-md:grid-cols-1 max-md:gap-y-6 md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <div className="flex flex-col gap-3">
               <h2 id="ueber-werte" className="text-display-2 font-bold text-balance">
                 {t('wertTitel')}
               </h2>
               <p className="text-20 leading-einleitung text-pretty">{t('wertUntertitel')}</p>
             </div>
-            <Werte eintraege={werte} sprache={sprache} />
+            <Werte eintraege={werte} sprache={sprache} titelId="ueber-werte" />
+            <span aria-hidden className="wisch-schnur -mt-2 [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]" />
           </div>
         </section>
       ) : null}

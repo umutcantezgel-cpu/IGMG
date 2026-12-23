@@ -1,6 +1,7 @@
-import { ArrowRight, Info, Printer } from 'lucide-react';
+import { ArrowRight, ChevronDown, Info, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { DruckBand } from '@/components/website/DruckBand';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Zeitglasur } from '@/components/website/gebetszeiten/MonatsTabelle';
@@ -54,9 +55,12 @@ function Begleitung({ sprache, className }: { sprache: Locale; className?: strin
     <div className={cn('bg-sand print:hidden', className)}>
       <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <WissenErklaerung slug="zakat-fitra-qurban" className="md:[&_h2]:text-display-2" />
-        <div className="grid gap-12 lg:only:col-span-full lg:only:grid-cols-2">
-          <RamadanBegleiter sprache={sprache} />
-          <UmraImRamadan />
+        <div className="group/paar haus-wisch-rahmen min-w-0 lg:only:col-span-full">
+          <div className="haus-wisch grid gap-12 lg:group-only/paar:grid-cols-2 max-md:[&>*]:border-0 max-md:[&>*]:bg-weiss max-md:[&>*]:px-5 max-md:[&>*]:pb-3 max-md:[&>*>a]:mt-auto">
+            <RamadanBegleiter sprache={sprache} />
+            <UmraImRamadan />
+          </div>
+          <span aria-hidden className="wisch-schnur" />
         </div>
       </div>
     </div>
@@ -119,6 +123,8 @@ export default async function RamadanSeite() {
     new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(datumVon(datum));
   const monatKurz = (datum: string) =>
     new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(datumVon(datum)).replace('.', '');
+  // Telefon: zehn Tage der Imsakiye (im Ramadan das laufende Drittel), die übrigen öffnet „Alle … Tage“
+  const drittel = Math.min(2, Math.floor(Math.max(0, tagNr - 1) / 10));
   const bogenTage = laeuft ? tage : tage.slice(0, 1);
   const bogenTexte = {
     titel: laeuft ? t('bogen.titel') : t('bogen.titelVorschau'),
@@ -192,18 +198,25 @@ export default async function RamadanSeite() {
         {zeigeTabelle && tage.length ? (
           <section
             aria-labelledby="ramadan-imsakiye"
-            className="grid grid-cols-1 items-start gap-x-14 gap-y-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,9fr)] print:break-before-page print:gap-y-2"
+            className="druckblatt haus-mehr-raum grid grid-cols-1 items-start gap-x-14 gap-y-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
           >
+            <DruckBand
+              titel="Ramadan"
+              jahr={jahr}
+              zeile="IGMG Wetzlar"
+              ton="kobalt"
+              zierde={<Ramadanrosette tage={anzahl} heute={0} kadir={kadirNr} className="h-full w-auto" />}
+            />
             <div className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 print:gap-2">
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 print:hidden">
                 <h2 id="ramadan-imsakiye" className="text-display-2 font-bold text-balance">
                   {t('imsakiye.titel', { jahr })}
                 </h2>
                 {laeuft ? null : <p className="font-display text-24 leading-tight font-bold text-kobalt">{t('imsakiye.vorschau')}</p>}
               </div>
-              <p className="text-20 leading-einleitung text-tinte-2">{t('imsakiye.untertitel')}</p>
+              <p className="text-20 leading-einleitung text-tinte-2 print:text-16 print:leading-tight">{t('imsakiye.untertitel')}</p>
               {berechnet ? (
-                <p className="flex items-start gap-2 text-18">
+                <p className="flex items-start gap-2 text-18 print:text-16 print:leading-tight">
                   <Info aria-hidden className="mt-1 size-5 shrink-0" />
                   {t('imsakiye.berechnetText')}
                 </p>
@@ -255,12 +268,12 @@ export default async function RamadanSeite() {
                     const istHeute = d.datum === heute.datum;
                     const istKadir = kadir?.datum === d.datum;
                     const wochentag = datumVon(d.datum).getUTCDay();
-                    const zeit =
-                      'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-2 lg:px-3 md:py-3 md:text-20 print:py-1.5 print:text-18';
+                    const zeit = 'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-2 lg:px-3 md:py-3 md:text-20 print:py-1 print:text-16';
                     const betont = cn(zeit, 'font-bold', !istHeute && 'bg-kobalt/10 text-kobalt');
                     return (
                       <tr
                         key={d.datum}
+                        data-weiter={Math.min(2, Math.floor(i / 10)) === drittel ? undefined : ''}
                         aria-current={istHeute ? 'date' : undefined}
                         className={cn(
                           wochentag === 0 ? 'border-b-2 border-tinte' : 'border-b border-linie',
@@ -270,11 +283,11 @@ export default async function RamadanSeite() {
                       >
                         <th
                           scope="row"
-                          className="py-2.5 pr-1 pl-2 text-end zeit text-18 leading-none md:px-2 md:text-24 lg:px-3 print:py-1.5 print:text-20"
+                          className="py-2.5 pr-1 pl-2 text-end zeit text-18 leading-none md:px-2 md:text-24 lg:px-3 print:py-1 print:text-18"
                         >
                           {i + 1}
                         </th>
-                        <td className="px-0.5 py-2.5 text-16 md:px-2 md:text-18 lg:px-3 print:py-1.5">
+                        <td className="px-0.5 py-2.5 text-16 md:px-2 md:text-18 lg:px-3 print:py-1 print:text-16">
                           <span className="flex flex-wrap items-center gap-x-3">
                             <time dateTime={d.datum} className="whitespace-nowrap">
                               <span className={cn('max-md:sr-only md:inline-block md:min-w-7', wochentag === 5 && 'font-bold')}>
@@ -303,6 +316,12 @@ export default async function RamadanSeite() {
                   })}
                 </tbody>
               </table>
+              <details className="haus-mehr mx-2 mt-5">
+                <summary className="rounded-pill bg-tinte px-7 text-20 font-bold text-papier">
+                  {t('imsakiye.alleTage', { anzahl: tage.length })}
+                  <ChevronDown aria-hidden className="size-5" />
+                </summary>
+              </details>
             </div>
           </section>
         ) : (
@@ -312,18 +331,23 @@ export default async function RamadanSeite() {
 
       {/* Bruch nach der langen Tabelle: die Nächte als große Fliesen auf Tiefgrün; Gold bleibt der Kadir-Nacht wie in der Rosette */}
       <section aria-labelledby="ramadan-naechte" className="bg-gruen-950 text-weiss print:hidden">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
+        <div className="haus-wisch-rahmen mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
           <Abschnittskopf id="ramadan-naechte" titel={t('naechte.titel')} ziel="/kalender" zielText={t('kalenderLink')} ton="dunkel" />
-          <ul className="grid gap-x-8 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:gap-y-12">
+          {/* Telefon: Karten zum Wischen, die Fliese groß darüber; ohne Links darin, darum selbst mit der Tastatur erreichbar */}
+          <ul
+            tabIndex={0}
+            aria-labelledby="ramadan-naechte"
+            className="haus-wisch grid gap-x-8 outline-weiss [--karte:68vw] lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:gap-y-12"
+          >
             {naechte.map((b) => (
               <li
                 key={b.id}
-                className="grid grid-cols-[minmax(0,1fr)_6.5rem] items-start gap-x-5 border-t-2 border-weiss/40 py-6 last:border-b-2 md:max-lg:grid-cols-[minmax(0,1fr)_14rem] lg:flex lg:flex-col lg:gap-6 lg:border-0! lg:py-0"
+                className="grid items-start gap-x-5 border-weiss/40 max-md:content-start max-md:gap-y-5 max-md:bg-gruen-800 max-md:pb-6 md:border-t-2 md:py-6 md:last:border-b-2 md:max-lg:grid-cols-[minmax(0,1fr)_14rem] lg:flex lg:flex-col lg:gap-6 lg:border-0! lg:py-0"
               >
-                <div className="col-start-2 row-start-1 aspect-square overflow-hidden rounded-lg md:max-lg:aspect-video lg:w-full">
+                <div className="aspect-square overflow-hidden md:col-start-2 md:row-start-1 md:rounded-lg md:max-lg:aspect-video lg:w-full">
                   <Fliese kennung={`kalender-${b.schluessel ?? b.id}`} ton="kobalt" className="size-full" />
                 </div>
-                <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-2">
+                <div className="flex min-w-0 flex-col gap-2 max-md:px-4 md:col-start-1 md:row-start-1">
                   <time
                     dateTime={b.datum}
                     className={cn('flex items-baseline gap-2.5 zeit text-24 leading-none lg:text-30', b.id === kadir?.id && 'text-gold')}
@@ -346,13 +370,14 @@ export default async function RamadanSeite() {
               </li>
             ))}
           </ul>
+          <span aria-hidden className="wisch-schnur -mt-4 [--perle:var(--color-gold)] [--schnur:var(--color-gruen-700)]" />
         </div>
       </section>
 
       {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
       <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-koralle text-weiss print:hidden">
         <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
-          <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-lg:mb-2 md:max-lg:mx-auto md:max-lg:w-2xl md:max-lg:translate-x-0 lg:order-2 lg:-my-32 lg:w-[128%] lg:translate-x-0" />
+          <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-lg:mb-2 max-md:-mt-52 max-md:w-[150%] max-md:-translate-x-[7%] md:max-lg:mx-auto md:max-lg:w-2xl md:max-lg:translate-x-0 lg:order-2 lg:-my-32 lg:w-[128%] lg:translate-x-0" />
           <div className="flex flex-col gap-8">
             <h2 id="ramadan-gemeinde" className="text-display-1 font-bold text-balance">
               {t('gemeinde.titel')}
@@ -367,7 +392,7 @@ export default async function RamadanSeite() {
             </dl>
             <Link
               href="/spenden"
-              className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-papier px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte"
+              className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-papier px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte max-md:justify-center max-md:self-stretch max-md:px-5 max-md:text-18"
             >
               {t('gemeinde.spendenLink')}
               <ArrowRight aria-hidden className="size-5" />

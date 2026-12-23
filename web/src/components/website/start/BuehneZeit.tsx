@@ -108,17 +108,17 @@ export function BuehneZeit({
   const rest = ziel ? restzeit(ziel.restMs) : null;
   const restText = rest ? `${rest.stunden ? `${rest.stunden}${texte.dauer.std} ` : ''}${rest.minuten}${texte.dauer.min}` : '–';
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 max-md:gap-5">
       <p className="flex flex-wrap items-baseline gap-x-3 text-18 text-licht-text-2">
         <span>{ziel?.kopf ?? texte.naechstes}</span>
         <span className="min-h-7">{texte.tageszeilen[datum] ?? ''}</span>
       </p>
-      <p className="flex flex-wrap items-end gap-x-5 gap-y-1 font-display" aria-live="off">
-        <span className="breite-nach-muster text-ziffer font-bold tabular-nums" data-muster="88:88">
+      <p className="flex flex-wrap items-end gap-x-5 gap-y-1 font-display max-md:gap-y-4" aria-live="off">
+        <span className="buehne-uhr breite-nach-muster text-ziffer font-bold tabular-nums" data-muster="88:88">
           <span>{ziel?.zeit || '––:––'}</span>
         </span>
-        <span className="flex flex-col pb-1 leading-none">
-          <span lang="ar" dir="rtl" className="self-start font-kufi! text-30 leading-snug! font-semibold text-licht-linie">
+        <span className="flex flex-col pb-1 leading-none max-md:w-full max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-x-4">
+          <span lang="ar" dir="rtl" className="self-start font-kufi! text-30 leading-snug! font-semibold text-licht-linie max-md:self-auto">
             {ziel?.arabisch ?? '\u00a0'}
           </span>
           <span className="text-36 leading-none font-semibold">{ziel?.name ?? '\u00a0'}</span>
@@ -146,11 +146,11 @@ export function BuehneZeit({
           </span>
         </div>
       ) : null}
-      <p className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-20">
-        <span className="tabular-nums">{ziel ? ziel.muster.replace('{zeit}', restText) : '\u00a0'}</span>
+      <p className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-20 max-md:-mt-2 max-md:gap-x-6 max-md:gap-y-0 max-md:text-18">
+        <span className="tabular-nums max-md:w-full max-md:text-20">{ziel ? ziel.muster.replace('{zeit}', restText) : '\u00a0'}</span>
         <Link href={fastentag && fasten ? fasten.href : alleHref} className={WEG}>
           {fastentag && fasten ? fasten.texte.ramadan : texte.alle}
-          <ArrowRight aria-hidden className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1" />
+          <ArrowRight aria-hidden className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1 max-md:hidden" />
         </Link>
         {fasten?.vorschau && art !== 'fasten' ? (
           <button type="button" aria-pressed={gewaehlt} onClick={() => setGewaehlt(!gewaehlt)} className={klassen(WEG, 'cursor-pointer')}>

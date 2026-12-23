@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 /**
  * Kopf der Formularseiten (Musterkatalog 11, „Zeile“): Titel und ein Satz auf der Farbe des Seitenkopfs, ohne Himmel und
  * ohne Muster – neben Feldern bleibt es ruhig. `oben` steht in der Zeile der Kennung (Rückweg), `weiter` unter dem Satz.
- * `zierde` (`Zierden.tsx`): ab md rechts ein einzelner Gegenstand, der auf der Unterkante des Kopfs steht.
+ * `zierde` (`Zierden.tsx`): ab md rechts ein einzelner Gegenstand, der auf der Unterkante des Kopfs steht; am Telefon unter dem Satz,
+ * rechts.
  */
 export function FormularKopf({
   titel,
@@ -35,7 +36,11 @@ export function FormularKopf({
           {untertitel ? <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p> : null}
           {weiter ? <div className="pt-3">{weiter}</div> : null}
         </div>
-        {zierde ? <div className="absolute right-8 -bottom-6 w-60 max-md:hidden lg:w-72">{zierde}</div> : null}
+        {zierde ? (
+          <div className="w-60 max-md:-mt-1 max-md:-mb-12 max-md:ml-auto max-md:w-36 md:absolute md:right-8 md:-bottom-6 lg:w-72">
+            {zierde}
+          </div>
+        ) : null}
       </div>
     </div>
   );

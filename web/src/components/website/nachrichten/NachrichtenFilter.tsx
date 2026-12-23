@@ -49,8 +49,9 @@ export function NachrichtenFilter({
 
   return (
     <div className="flex flex-col gap-10 md:gap-14">
-      <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap items-center justify-between gap-4 px-4 md:px-8">
-        <div role="group" aria-label={texte.gruppe} className="flex flex-wrap gap-2">
+      <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap items-center justify-between gap-4 px-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch md:px-8">
+        {/* Telefon: eine Leiste zum Wischen statt drei Reihen */}
+        <div role="group" aria-label={texte.gruppe} data-art="knoepfe" className="haus-wisch flex flex-wrap gap-2">
           {kategorien.map((k) => {
             const an = filter === k.schluessel;
             return (
@@ -60,7 +61,7 @@ export function NachrichtenFilter({
                 aria-pressed={an}
                 onClick={() => waehle(k.schluessel)}
                 className={klassen(
-                  'relative inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-3.5 text-18 font-bold transition duration-(--dauer-rueckmeldung) md:px-5',
+                  'relative inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) md:px-5',
                   an ? 'bg-tinte text-weiss' : 'text-tinte hover:bg-sand',
                 )}
               >

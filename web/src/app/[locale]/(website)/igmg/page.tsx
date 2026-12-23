@@ -60,11 +60,12 @@ export default async function IGMGSeite() {
       />
       {inhalt.verweise.length ? (
         <section aria-labelledby="igmg-mehr" className="bg-licht-hauch">
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">
+          <div className="haus-wisch-rahmen mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt max-md:gap-6 md:px-8">
             <h2 id="igmg-mehr" className="text-display-2 font-bold text-balance">
               {td('mehrTitel')}
             </h2>
-            <Verweisliste eintraege={inhalt.verweise} className="lg:grid lg:grid-cols-2 lg:gap-x-12" />
+            <Verweisliste wisch eintraege={inhalt.verweise} className="lg:grid lg:grid-cols-2 lg:gap-x-12" />
+            <span aria-hidden className="wisch-schnur" />
           </div>
         </section>
       ) : null}

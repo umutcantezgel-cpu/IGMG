@@ -57,7 +57,7 @@ export default async function WebseiteFuerMoscheenSeite() {
         weiter={
           <a
             href="#anfrage"
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
+            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center"
           >
             {t('schau.zumFormular')}
             <ArrowDown aria-hidden className="size-5" />

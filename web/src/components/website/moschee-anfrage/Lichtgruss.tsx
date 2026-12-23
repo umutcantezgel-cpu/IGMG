@@ -40,7 +40,7 @@ export async function Lichtgruss() {
           <p className="text-20 leading-einleitung text-licht-text-2">{t('lichtText')}</p>
           <Link
             href="/grusskarte"
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
+            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center"
           >
             {t('lichtLink')}
             <ArrowRight aria-hidden className="size-5" />

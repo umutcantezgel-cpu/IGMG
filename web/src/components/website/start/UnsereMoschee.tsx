@@ -7,7 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 
 const HAUPT =
-  'inline-flex min-h-14 items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) druck hover:bg-weiss hover:text-tinte';
+  'inline-flex min-h-14 items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) druck hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center';
 const TEXTLINK =
   'inline-flex min-h-12 items-center gap-2 text-20 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gruen-100';
 

@@ -76,7 +76,7 @@ export async function DachverbandAbschnitt(props: Variante) {
     return (
       <section
         aria-labelledby="dachverband-titel"
-        className="mb-10 grid gap-x-16 gap-y-5 md:mb-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+        className="haus-wisch-rahmen mb-10 grid gap-x-16 gap-y-5 md:mb-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
       >
         <div className="flex flex-col gap-2 lg:sticky lg:top-8 lg:self-start">
           <h2 id="dachverband-titel" className="text-display-2 font-bold text-balance">
@@ -84,13 +84,20 @@ export async function DachverbandAbschnitt(props: Variante) {
           </h2>
           <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('abschnitt.nachrichtenText')}</p>
         </div>
-        <ul className="flex min-w-0 flex-col border-b-2 border-tinte">
+        {/* Telefon: Blätter zum Wischen */}
+        <ul className="haus-wisch flex min-w-0 flex-col border-b-2 border-tinte">
           {liste.map((e) => (
-            <li key={e.schluessel} className="border-t-2 border-tinte">
-              <DachverbandKarte eintrag={e} sprache={sprache} rahmen={false} className="px-0 py-6 md:px-0" />
+            <li key={e.schluessel} className="border-tinte max-md:bg-weiss md:border-t-2">
+              <DachverbandKarte
+                eintrag={e}
+                sprache={sprache}
+                rahmen={false}
+                className="px-5 pt-6 pb-4 md:px-0 md:py-6 max-md:[&>a]:mt-auto"
+              />
             </li>
           ))}
         </ul>
+        <span aria-hidden className="wisch-schnur -mt-2" />
         <div className="flex flex-wrap gap-x-6 gap-y-1 lg:col-start-2">
           <a
             href={alle.href}
@@ -128,7 +135,7 @@ export async function DachverbandAbschnitt(props: Variante) {
         strich={1.5}
         className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
       />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
         <Abschnittskopf
           id="dachverband-titel"
           titel={t('abschnitt.titel')}
@@ -142,15 +149,24 @@ export async function DachverbandAbschnitt(props: Variante) {
         >
           {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} ton="gold" className="lg:sticky lg:top-8" /> : null}
           {themen.length ? (
-            <div className="flex min-w-0 flex-col">
-              <h3 className="border-b border-weiss/25 pb-4 text-24 font-semibold">{t('abschnitt.themenTitel')}</h3>
-              <ul className="flex flex-col">
+            <div className="haus-wisch-rahmen flex min-w-0 flex-col [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]">
+              <h3 className="pb-4 text-24 font-semibold md:border-b md:border-weiss/25">{t('abschnitt.themenTitel')}</h3>
+              {/* Telefon: helle Blätter nebeneinander zum Wischen statt drei langer Texte untereinander */}
+              <ul className="haus-wisch md:flex md:flex-col">
                 {themen.map((e) => (
-                  <li key={e.schluessel} className="border-b border-weiss/25">
-                    <DachverbandKarte eintrag={e} sprache={sprache} stufe="h4" rahmen={false} ton="dunkel" className="px-0 py-7 md:px-0" />
+                  <li key={e.schluessel} className="border-weiss/25 max-md:bg-papier max-md:text-tinte md:border-b">
+                    <DachverbandKarte
+                      eintrag={e}
+                      sprache={sprache}
+                      stufe="h4"
+                      rahmen={false}
+                      ton="dunkel"
+                      className="px-5 pt-6 pb-4 md:px-0 md:py-7"
+                    />
                   </li>
                 ))}
               </ul>
+              <span aria-hidden className="wisch-schnur" />
             </div>
           ) : null}
         </div>

@@ -63,15 +63,15 @@ export async function Buehne() {
       : undefined;
   return (
     <section aria-labelledby="hero-titel" className="relative isolate -mt-18 overflow-clip text-licht-text buehne-himmel menu:-mt-20">
-      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-28 pb-24 md:px-8 md:pt-32 md:pb-40">
-        <div className="flex max-w-[60rem] flex-col gap-6 self-start">
+      <div className="relative mx-auto grid min-h-[min(56rem,calc(100svh-4rem))] max-w-(--container-inhalt) grid-rows-[1fr_auto] gap-8 px-4 pt-26 pb-20 max-md:gap-5 md:px-8 md:pt-32 md:pb-40">
+        <div className="flex max-w-[60rem] flex-col gap-6 self-start max-md:gap-3">
           <p className="text-20 font-bold text-licht-text-2">{t('willkommen')}</p>
           <h1 id="hero-titel" className="-ml-[0.04em] text-buehne font-bold">
             {t('titel')}
           </h1>
-          <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('untertitel')}</p>
+          <p className="max-w-text text-18 text-pretty md:text-24 md:leading-snug">{t('untertitel')}</p>
         </div>
-        <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid items-end gap-x-16 gap-y-8 max-md:gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
           <BuehneZeit
             tage={fenster.tage}
             referenz={fenster.referenz}
@@ -92,17 +92,18 @@ export async function Buehne() {
               ),
             }}
           />
-          <div className="flex flex-wrap gap-3 lg:justify-end">
+          {/* Am Telefon nebeneinander: beide Wege noch auf dem ersten Bildschirm */}
+          <div className="flex gap-2 md:flex-wrap md:gap-3 lg:justify-end">
             <Link
               href="/mitglied-werden"
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 max-md:w-full max-md:justify-center"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 max-md:grow max-md:justify-center max-md:gap-2 max-md:px-4 max-md:text-18 max-md:whitespace-nowrap"
             >
               {t('beitreten')}
               <ArrowRight aria-hidden className="size-5" />
             </Link>
             <Link
               href="/ueber-uns"
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-licht-text/50 px-7 text-20 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text max-md:w-full max-md:justify-center"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-licht-text/50 px-7 text-20 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text max-md:justify-center max-md:bg-licht-2 max-md:px-5 max-md:text-18 max-md:whitespace-nowrap"
             >
               {tk('ueberUns')}
             </Link>
@@ -111,7 +112,13 @@ export async function Buehne() {
       </div>
       {/* Hinter dem Inhalt, im Quelltext zuletzt: Am Telefon hängt der Himmel am unteren Rand – stünde er vorn, spränge er mit
           jedem Stück HTML, das der Browser nachlädt (Layoutsprung). */}
-      <Himmel id="buehne" sonne kante="var(--licht-1)" auslauf="max-md:himmel-auslauf" className="-z-1 max-md:top-auto max-md:h-[34rem]" />
+      <Himmel
+        id="buehne"
+        sonne
+        kante="var(--licht-1)"
+        auslauf="max-md:himmel-auslauf"
+        className="buehne-wand -z-1 max-md:top-auto max-md:h-[36rem]"
+      />
     </section>
   );
 }

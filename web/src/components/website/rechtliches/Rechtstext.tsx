@@ -53,9 +53,13 @@ export function Rechtsgliederung({
       <div aria-hidden className="absolute inset-y-16 -right-20 w-28 max-2xl:hidden print:hidden">
         <Ranke saat="blatt" anzahl={16} r={60} ton="papier" senkrecht className="sticky top-8 block h-[calc(100svh-4rem)] w-full" />
       </div>
-      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-4 lg:items-start">
+      <div className="grid gap-x-8 gap-y-12 max-md:flex max-md:flex-col max-md:gap-y-8 lg:grid-cols-4 lg:items-start">
         <div className="max-w-seitenkopf lg:col-span-3 lg:col-start-2">{entwurf}</div>
-        <Inhaltsverzeichnis punkte={punkte} titel={titel} className="lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1" />
+        <Inhaltsverzeichnis
+          punkte={punkte}
+          titel={titel}
+          className="max-md:sticky max-md:top-0 max-md:z-10 lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        />
         <div className="flex max-w-seitenkopf min-w-0 flex-col gap-14 md:gap-20 lg:col-span-3 lg:col-start-2">{children}</div>
       </div>
     </div>

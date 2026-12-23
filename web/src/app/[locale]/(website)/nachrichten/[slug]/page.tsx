@@ -196,7 +196,7 @@ async function Nachricht({ params }: { params: Promise<{ locale: string; slug: s
               <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
               <Link
                 href="/kontakt"
-                className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
+                className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
               >
                 {t('ohneInhaltKontakt')}
                 <ArrowRight aria-hidden className="size-5" />

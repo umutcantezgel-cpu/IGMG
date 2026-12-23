@@ -26,12 +26,16 @@ export const SLUG: Record<Kuerzel, OrganisationSlug> = {
  * vollständig ausgeschrieben, damit Tailwind sie beim Bau findet. `voll` ist die satte Fläche mit weißer Schrift; für GT
  * und AT der tiefere Ton: Weiß auf `org-gt` erreicht nur 4:1, Gold auf `org-at` nur 2,6:1. `ton` wählt die Fliese der Organisation.
  */
-export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string; ink: string; ton: FliesenTon; logo: string }> = {
+export const STIL: Record<
+  Kuerzel,
+  { akzent: string; voll: string; tint: string; ink: string; vollTelefon: string; ton: FliesenTon; logo: string }
+> = {
   at: {
     akzent: 'border-org-at',
     voll: 'bg-org-at-text text-weiss',
     tint: 'bg-org-at-toenung',
     ink: 'text-org-at-text',
+    vollTelefon: 'max-md:bg-org-at-text max-md:text-weiss',
     ton: 'gruen',
     logo: LOGOS.at,
   },
@@ -40,6 +44,7 @@ export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string;
     voll: 'bg-org-kt text-weiss',
     tint: 'bg-org-kt-toenung',
     ink: 'text-org-kt-text',
+    vollTelefon: 'max-md:bg-org-kt max-md:text-weiss',
     ton: 'kt',
     logo: LOGOS.kt,
   },
@@ -48,6 +53,7 @@ export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string;
     voll: 'bg-org-gt-text text-weiss',
     tint: 'bg-org-gt-toenung',
     ink: 'text-org-gt-text',
+    vollTelefon: 'max-md:bg-org-gt-text max-md:text-weiss',
     ton: 'gt',
     logo: LOGOS.gt,
   },
@@ -56,6 +62,7 @@ export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string;
     voll: 'bg-org-kgt text-weiss',
     tint: 'bg-org-kgt-toenung',
     ink: 'text-org-kgt-text',
+    vollTelefon: 'max-md:bg-org-kgt max-md:text-weiss',
     ton: 'kgt',
     logo: LOGOS.kgt,
   },

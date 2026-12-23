@@ -24,6 +24,14 @@ const TOENUNG = {
   kgt: 'hover:bg-org-kgt-toenung',
 } as const;
 
+/** Telefon: Die Tageszahl steht auf der Glasur der Organisation, darunter hängt ihre Fliese als Bahn */
+const BLATT = {
+  at: 'max-md:bg-org-at-text',
+  kt: 'max-md:bg-org-kt',
+  gt: 'max-md:bg-org-gt-text',
+  kgt: 'max-md:bg-org-kgt',
+} as const;
+
 /** Tageszahl und Wochentag des nächsten Vorkommens („26“, „Samstag“). */
 function tagTeile(iso: string, sprache: Sprache) {
   const locale = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' }[sprache];
@@ -37,7 +45,8 @@ function tagTeile(iso: string, sprache: Sprache) {
  * man überfliegt wie einen Aushang, statt gleich großer Karten. Die ganze Zeile ist der Link.
  *
  * `register` (Veranstaltungsliste): vorn steht die Tageszahl groß, dazu Kategorie, Weg zur Anmeldung und der Linkname
- * „Details ansehen: …“; die Linie ist kräftig.
+ * „Details ansehen: …“; die Linie ist kräftig. Am Telefon ist die Zeile ein Kalenderblatt: links Tageszahl auf Glasur und
+ * die Fliese als Bahn darunter, rechts der Text.
  */
 export async function TerminZeile({ v, sprache, register = false }: { v: VeranstaltungsDaten; sprache: Sprache; register?: boolean }) {
   const t = await getTranslations('karten');
@@ -56,15 +65,22 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
       className={cn(
         'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-6 md:gap-x-10 md:py-8',
         register
-          ? 'gap-y-3 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_auto]'
+          ? 'gap-y-3 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:items-stretch max-md:gap-x-4 max-md:gap-y-0 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_auto]'
           : 'border-t-2 border-tinte md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)_auto]',
         register && (v.organisation ? TOENUNG[v.organisation] : 'hover:bg-sand'),
       )}
     >
       {tag ? (
-        <p className="flex items-center gap-3 max-md:col-start-1 md:flex-col md:items-start md:gap-1.5 md:self-start">
-          <span className="zeit text-ziffer">{tag.zahl}</span>
-          <span className="flex flex-col">
+        <p className="max-md:contents md:flex md:flex-col md:items-start md:gap-1.5 md:self-start">
+          <span
+            className={cn(
+              'zeit text-ziffer max-md:flex max-md:items-center max-md:justify-center max-md:py-3 max-md:text-48 max-md:text-weiss',
+              v.organisation ? BLATT[v.organisation] : 'max-md:bg-tinte',
+            )}
+          >
+            {tag.zahl}
+          </span>
+          <span className="flex flex-col max-md:self-center">
             <span className="text-20 leading-snug font-bold">{tag.wochentag}</span>
             {zeit ? <span className="zeit text-20 leading-snug whitespace-nowrap">{zeit}</span> : null}
           </span>
@@ -75,8 +91,12 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           {zeit ? <span className="text-18 text-tinte-2 tabular-nums">{zeit}</span> : null}
         </p>
       )}
-      <div className={cn('flex min-w-0 flex-col gap-2', register ? 'max-md:col-span-2' : 'max-md:col-start-1')}>
-        <H lang={titel.lang} data-morph="titel" className="text-30 leading-tight font-bold text-balance md:text-36">
+      <div className={cn('flex min-w-0 flex-col gap-2', register ? 'max-md:col-start-2 max-md:pt-1 max-md:pb-6' : 'max-md:col-start-1')}>
+        <H
+          lang={titel.lang}
+          data-morph="titel"
+          className="text-30 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-36"
+        >
           <Link
             href={ziel}
             aria-label={register ? `${t('details')}: ${titel.text}` : undefined}
@@ -108,8 +128,8 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
       </div>
       <div
         className={cn(
-          'relative overflow-hidden rounded-lg max-md:col-start-2 max-md:row-start-1 md:row-span-1 md:h-32 md:w-48',
-          register ? 'size-18' : 'row-span-2 size-24',
+          'relative overflow-hidden md:row-span-1 md:h-32 md:w-48 md:rounded-lg',
+          register ? 'max-md:col-start-1 max-md:row-start-2' : 'row-span-2 size-24 max-md:col-start-2 max-md:row-start-1 max-md:rounded-lg',
         )}
       >
         <div

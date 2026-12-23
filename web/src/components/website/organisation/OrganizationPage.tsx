@@ -26,9 +26,17 @@ const ANZAHL = 3;
 const TERMINE = 6;
 
 const KNOPF =
-  'inline-flex min-h-14 items-center justify-center gap-3 self-start rounded-pill px-7 text-20 font-bold no-underline transition duration-(--dauer-rueckmeldung) hover:text-weiss hover:brightness-90 druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 self-start rounded-pill px-7 text-20 font-bold no-underline transition duration-(--dauer-rueckmeldung) hover:text-weiss hover:brightness-90 druck max-md:self-stretch';
 
 const SPIEGEL = 'mx-auto grid w-full max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 md:px-8';
+
+/** Telefon: Karten der Aktivitäten in der Tönung der Organisation */
+const MAX_TINT: Record<Kuerzel, string> = {
+  at: 'max-md:bg-org-at-toenung',
+  kt: 'max-md:bg-org-kt-toenung',
+  gt: 'max-md:bg-org-gt-toenung',
+  kgt: 'max-md:bg-org-kgt-toenung',
+};
 
 const KONTAKT_ZEILE = 'grid items-baseline gap-x-10 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]';
 const KONTAKT_WERT = 'm-0 font-display text-24 leading-snug font-bold md:text-30';
@@ -115,7 +123,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
               sprache={sprache}
               als="p"
               platzhalter
-              className="max-w-text text-24 leading-snug font-medium text-pretty md:text-30"
+              className="max-w-text text-24 leading-snug font-medium text-pretty max-md:text-20 max-md:leading-einleitung max-md:font-normal md:text-30"
             />
             {hinweis([inhalt.beschreibung, inhalt.mission, inhalt.vision])}
             {/* Teil der IGMG (E-044): Seite der Organisation beim Dachverband (extern, aus dem Netzwerk) und /igmg */}
@@ -136,17 +144,22 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
 
       {mission.text || vision.text ? (
         <div className={s.tint}>
-          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt md:gap-y-16')}>
+          {/* Telefon: zwei Bögen – die Vision in voller Farbe schiebt sich beim Rollen über die Mission */}
+          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt max-md:gap-0 max-md:p-0 md:gap-y-16')}>
             {[
               { titel: t('about.mission'), feld: mission },
               { titel: t('about.vision'), feld: vision },
-            ].map(({ titel, feld }) =>
+            ].map(({ titel, feld }, i) =>
               feld.text ? (
                 <div
                   key={titel}
-                  className={cn('grid gap-x-16 gap-y-3 border-t-4 pt-6 md:pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]', s.akzent)}
+                  className={cn(
+                    'grid gap-x-16 gap-y-3 border-t-4 pt-6 max-md:border-0 max-md:px-4 max-md:py-12 md:pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]',
+                    s.akzent,
+                    i ? cn('max-md:relative', s.vollTelefon) : cn('max-md:sticky max-md:top-0', s.tint),
+                  )}
                 >
-                  <h3 className={cn('text-24 leading-tight font-bold md:text-30', s.ink)}>{titel}</h3>
+                  <h3 className={cn('text-24 leading-tight font-bold md:text-30', s.ink, i && 'max-md:text-weiss')}>{titel}</h3>
                   <p lang={feld.lang} className="font-display text-24 leading-snug font-medium text-pretty md:text-36 md:leading-tight">
                     {feld.text}
                   </p>
@@ -159,27 +172,38 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
 
       {inhalt.aktivitaeten.length ? (
         <section aria-labelledby={`${org}-aktiv`} className="bg-papier">
-          <div className={cn(SPIEGEL, 'gap-y-12 py-abschnitt')}>
+          <div className={cn(SPIEGEL, 'haus-wisch-rahmen gap-y-12 py-abschnitt max-md:gap-y-6')}>
             <div className="flex flex-col gap-2">
               <p className={cn('text-20 font-bold', s.ink)}>{t('activities.kennung')}</p>
               <h2 id={`${org}-aktiv`} className="text-display-2 font-bold text-balance">
                 {t('activities.title')}
               </h2>
             </div>
-            <ul className="flex flex-col border-b-2 border-tinte">
+            {/* Telefon: Karten zum Wischen; ohne Links darin, darum selbst mit der Tastatur erreichbar */}
+            <ul
+              tabIndex={0}
+              aria-labelledby={`${org}-aktiv`}
+              className="haus-wisch flex min-w-0 flex-col border-b-2 border-tinte [--karte:72vw]"
+            >
               {inhalt.aktivitaeten.map((a, i) => {
                 const Icon = SYMBOL[a.symbol];
                 return (
                   <li
                     key={i}
-                    className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 gap-y-1.5 border-t-2 border-tinte py-6 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-x-8 md:py-8 lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)] lg:items-center"
+                    className={cn(
+                      'grid content-start gap-x-5 gap-y-1.5 border-t-2 border-tinte py-6 max-md:gap-y-3 max-md:border-0 max-md:p-5 max-md:pb-7 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-x-8 md:py-8 lg:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)] lg:items-center',
+                      MAX_TINT[org],
+                    )}
                   >
                     <span
                       aria-hidden
-                      className={cn('relative row-span-2 flex size-12 items-center justify-center md:size-16 lg:row-span-1', s.ink)}
+                      className={cn(
+                        'relative flex size-24 items-center justify-center max-md:mb-2 md:row-span-2 md:size-16 lg:row-span-1',
+                        s.ink,
+                      )}
                     >
                       <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
-                      <Icon className="relative size-5 stroke-weiss md:size-7" />
+                      <Icon className="relative size-10 stroke-weiss md:size-7" />
                     </span>
                     <h3 className="text-24 leading-tight font-bold text-balance md:text-36">
                       <Text feld={a.titel} sprache={sprache} als="span" />
@@ -188,12 +212,13 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                       feld={a.text}
                       sprache={sprache}
                       als="p"
-                      className="max-w-text text-18 leading-normal text-pretty text-tinte-2 max-lg:col-start-2 md:text-20"
+                      className="max-w-text text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:max-lg:col-start-2"
                     />
                   </li>
                 );
               })}
             </ul>
+            <span aria-hidden className="wisch-schnur -mt-2" />
             {hinweis(inhalt.aktivitaeten.flatMap((a) => [a.titel, a.text]))}
           </div>
         </section>
@@ -302,9 +327,13 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                         const { text, lang } = textMitSprache(zeile, sprache, { platzhalter: true });
                         const [tag, zeit] = tagUndZeit(text);
                         return (
-                          <span key={i} lang={lang} className="flex flex-col gap-0.5">
+                          <span
+                            key={i}
+                            lang={lang}
+                            className="flex flex-col gap-0.5 max-md:flex-row max-md:flex-wrap max-md:items-baseline max-md:justify-between max-md:gap-x-4"
+                          >
                             {tag ? <span className="text-20">{tag}</span> : null}
-                            <span className="zeit text-30 leading-tight font-bold md:text-48">{zeit}</span>
+                            <span className="zeit text-24 leading-tight font-bold md:text-48">{zeit}</span>
                           </span>
                         );
                       })}

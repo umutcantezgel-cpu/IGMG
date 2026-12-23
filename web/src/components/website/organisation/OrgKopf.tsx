@@ -28,18 +28,19 @@ export async function OrgKopf({
   const [t, tm] = await Promise.all([getTranslations('organisation'), getTranslations('muster')]);
   return (
     <section className={cn('relative isolate overflow-clip', s.voll)}>
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 pt-12 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
-        <div className="flex min-w-0 flex-col items-start gap-5 lg:justify-center lg:pb-16">
-          <p className="flex items-center gap-4 font-display text-30 leading-none font-bold">
-            <span className="rounded-md bg-weiss p-2">
-              <Bild src={s.logo} alt={logoAlt} width={56} height={56} className="size-14" preload />
+      {/* Telefon: Name, Satz, dann gleich die Tore; die Legende steht darunter */}
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 pt-12 max-md:flex max-md:flex-col max-md:gap-0 max-md:pt-6 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
+        <div className="flex min-w-0 flex-col items-start gap-5 max-md:contents lg:justify-center lg:pb-16">
+          <p className="flex items-center gap-4 font-display text-30 leading-none font-bold max-md:gap-3 max-md:text-24">
+            <span className="rounded-md bg-weiss p-2 max-md:p-1">
+              <Bild src={s.logo} alt={logoAlt} width={56} height={56} className="size-14 max-md:size-9" preload />
             </span>
             {kennung}
           </p>
-          <h1 className="text-[clamp(2.75rem,1.5rem+5.2vw,6.5rem)] leading-none font-bold text-balance break-words">{titel}</h1>
-          <p className="max-w-text text-24 leading-snug font-medium text-pretty md:text-30">{untertitel}</p>
+          <h1 className="text-[clamp(2.75rem,1.5rem+5.2vw,6.5rem)] leading-none font-bold text-balance break-words max-md:mt-4">{titel}</h1>
+          <p className="max-w-text text-24 leading-snug font-medium text-pretty max-md:mt-3 max-md:text-20 md:text-30">{untertitel}</p>
           {/* Legende zum Tor: Name des Handwerks in der Heimatsprache, ein Satz dazu, Weg zu allen Mustern */}
-          <div className="mt-4 flex max-w-text flex-col gap-1 border-l-4 border-gold pl-5 text-18 md:mt-8">
+          <div className="mt-4 flex max-w-text flex-col gap-1 border-l-4 border-gold pl-5 text-18 max-md:order-last max-md:my-6 md:mt-8">
             <p className="font-bold">
               <span lang="tr">{t(`handwerk.${org}.name`)}</span>, {t(`handwerk.${org}.art`)}
             </p>
@@ -53,7 +54,7 @@ export async function OrgKopf({
             </Link>
           </div>
         </div>
-        <nav aria-label={t('orgs.title')} className="tore flex h-80 items-end gap-2 md:h-120 md:gap-3 lg:h-168">
+        <nav aria-label={t('orgs.title')} className="tore flex h-80 items-end gap-2 max-md:mt-6 max-md:h-108 md:h-120 md:gap-3 lg:h-168">
           {KUERZEL_ALLE.map((k) =>
             k === org ? (
               <span

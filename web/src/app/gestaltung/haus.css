@@ -1215,6 +1215,12 @@
   outline-offset: -0.75rem;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
+/* Telefon: Adressen in einer Zeile */
+@media (width < 48rem) {
+  .kissen a {
+    font-size: var(--text-16);
+  }
+}
 .kissen-titel {
   font-size: clamp(1.25rem, 7.6cqi, 1.875rem);
   line-height: 1.1;
@@ -1418,6 +1424,39 @@
   .silsile-kette > li:nth-child(even) .silsile-text {
     grid-column: 1;
     text-align: right;
+  }
+}
+/* Telefon: Medaillon kleiner, die Arbeit als laufende Zeile mit Punkten statt einer Liste je Wort */
+@media (width < 48rem) {
+  .silsile-rolle {
+    padding-inline: 0.625rem;
+  }
+  .silsile-kette > li {
+    padding-block: 0.625rem;
+    &::before {
+      left: 2.875rem;
+    }
+  }
+  .silsile-glied {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .silsile-medaillon {
+    --m: calc(4.75rem + var(--jahre) * 0.07rem);
+    margin-block: 0.5rem;
+  }
+  .silsile-text {
+    gap: 0.25rem;
+  }
+  .silsile-text ul {
+    display: block;
+  }
+  .silsile-text li {
+    display: inline;
+    &:not(:last-child)::after {
+      color: var(--color-koralle);
+      content: ' · ';
+    }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1735,5 +1774,132 @@
 @media (prefers-reduced-motion: no-preference) {
   .haus-zettel {
     animation: haus-zettel var(--dauer-moment) var(--ease-eintritt) both;
+  }
+}
+
+/*
+ * Wischreihe (nur Telefon): Karten liegen nebeneinander, die nächste ragt herein. Darunter wandert ein Stern auf einer
+ * Schnur mit (Vorbild: Gebetskette) – an das Wischen gebunden, ohne Skript; ohne Rollsteuerung fehlt nur die Schnur.
+ * `--karte` = Breite einer Karte; das Kind darf eine eigene setzen.
+ */
+.wisch-schnur {
+  display: none;
+}
+@media (width < 48rem) {
+  .haus-wisch-rahmen {
+    timeline-scope: --haus-wisch;
+  }
+  .haus-wisch {
+    /* Bezug für unsichtbare Zusätze (`sr-only`), sonst dehnen sie die Seite */
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: max-content;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    border: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    scroll-timeline: --haus-wisch inline;
+  }
+  .haus-wisch > * {
+    inline-size: var(--karte, 80vw);
+    scroll-snap-align: start;
+  }
+  /* Reihe ohne eigenen Seitenrand: von Fensterrand zu Fensterrand */
+  .haus-wisch[data-rand='voll'] {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  /* Zeilen in Spalten zu dreien: ein Register zum Blättern */
+  .haus-wisch[data-zeilen='3'] {
+    grid-template-rows: repeat(3, auto);
+    column-gap: 1.5rem;
+    row-gap: 0;
+  }
+  /* Knöpfe und Marken: so breit wie ihr Text, ohne Einrasten auf Karten */
+  .haus-wisch[data-art='knoepfe'] {
+    --karte: auto;
+    scroll-snap-type: x proximity;
+  }
+}
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --a) and (animation-timeline: --a) {
+    .wisch-schnur {
+      display: block;
+      position: relative;
+      overflow: clip;
+      block-size: 0.875rem;
+      margin-block-start: 1rem;
+      color: var(--schnur, var(--color-tinte));
+    }
+    .wisch-schnur::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(50% - 1px);
+      block-size: 2px;
+      background: currentColor;
+      opacity: 0.3;
+    }
+    .wisch-schnur::after {
+      content: '';
+      position: absolute;
+      inset: 0 0.875rem 0 0;
+      background: var(--perle, var(--color-koralle));
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 64.600 14.600H85.400V35.400L100 50 85.400 64.600V85.400H64.600L50 100 35.400 85.400H14.600V64.600L0 50 14.600 35.400V14.600H35.400Z'/%3E%3C/svg%3E")
+        0 50% / 0.875rem no-repeat;
+      animation: haus-perle linear both;
+      animation-timeline: --haus-wisch;
+    }
+  }
+}
+/*
+ * Lange Listen und Texte am Telefon: `data-weiter` erscheint erst, wenn das `details` `.haus-mehr` im selben `.haus-mehr-raum`
+ * offen ist. Im Druck, in breiteren Fenstern und ohne `:has()` steht immer alles da, der Knopf entfällt.
+ */
+.haus-mehr {
+  display: none;
+}
+@media screen and (width < 48rem) {
+  @supports selector(:has(*)) {
+    .haus-mehr {
+      display: block;
+    }
+    .haus-mehr > summary {
+      display: flex;
+      min-block-size: 3.5rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      & > svg {
+        flex-shrink: 0;
+      }
+    }
+    .haus-mehr-raum:not(:has(.haus-mehr[open])) [data-weiter] {
+      display: none;
+    }
+    .haus-mehr[open] > summary > svg {
+      rotate: 180deg;
+    }
+  }
+}
+@keyframes haus-perle {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: 100%;
   }
 }

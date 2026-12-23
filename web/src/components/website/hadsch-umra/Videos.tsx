@@ -28,13 +28,13 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
     getTranslations({ locale: sprache, namespace: 'einbettung.video' }),
   ]);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex min-w-0 flex-col gap-10 max-md:gap-6">
       {/* Der volle Hinweis zur Datenübertragung steht einmal groß vor den Videos, an jedem Knopf der kurze (gestufte Information) */}
       <p className="grid max-w-einleitung grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-18 text-pretty md:text-20">
         <ShieldCheck aria-hidden className="mt-0.5 size-8 text-kobalt" />
         {te('hinweis')}
       </p>
-      <ul className={cn('grid gap-x-8 gap-y-10 md:grid-cols-2', videos.length % 3 === 2 && 'lg:grid-cols-6')}>
+      <ul className={cn('haus-wisch grid gap-x-8 gap-y-10 md:grid-cols-2', videos.length % 3 === 2 && 'lg:grid-cols-6')}>
         {videos.map((v, i) => {
           const p = PLATTEN[i % PLATTEN.length];
           const titel = waehle(v.titel, sprache);
@@ -86,6 +86,7 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
           );
         })}
       </ul>
+      <span aria-hidden className="wisch-schnur -mt-4" />
     </div>
   );
 }

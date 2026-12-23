@@ -77,7 +77,7 @@ export default async function VorstandSeite() {
       />
 
       <section aria-labelledby="vorstand-aktuell" className="diwan-raum text-tinte">
-        <div className="diwan mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+        <div className="diwan haus-wisch-rahmen mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
           <div className="diwan-teppich">
             <span aria-hidden className="diwan-borte">
               <Gitter art="acht" groesse={56} winkel={67.5} strich={2.5} className="absolute inset-0 size-full text-gold" />
@@ -97,7 +97,7 @@ export default async function VorstandSeite() {
             </div>
           </div>
           {inhalt.vorstand.length > 0 ? (
-            <ul className="diwan-sitze">
+            <ul className="diwan-sitze haus-wisch [--karte:84vw] max-md:pb-6">
               {inhalt.vorstand.map((m, i) => (
                 <li key={i} data-platz={i < 2 ? 'oben' : i % 2 ? 'rechts' : 'links'} className={KISSEN[i % KISSEN.length]}>
                   <PersonCard
@@ -118,6 +118,7 @@ export default async function VorstandSeite() {
           ) : (
             <Leerzustand text={t('leer')} schritt={leerSchritt} />
           )}
+          <span aria-hidden className="wisch-schnur -mt-4" />
         </div>
       </section>
 
@@ -181,7 +182,7 @@ export default async function VorstandSeite() {
             <Link
               href="/kontakt"
               aria-label={`${t('dankLink')}: ${t('dankTitel')}`}
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte max-md:w-full max-md:justify-center"
             >
               {t('dankLink')}
               <ArrowRight aria-hidden className="size-5" />

@@ -91,8 +91,9 @@ export function VeranstaltungsFilter({
     <div className="flex flex-col gap-8 md:gap-12">
       <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-6 px-4 md:px-8">
         {kopf}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div role="group" aria-label={texte.gruppe} className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch">
+          {/* Telefon: eine Leiste zum Wischen statt drei Reihen */}
+          <div role="group" aria-label={texte.gruppe} data-art="knoepfe" className="haus-wisch flex flex-wrap gap-2">
             {chip('alle', texte.alle)}
             {kategorien.map((k) => chip(k.schluessel, k.label))}
           </div>

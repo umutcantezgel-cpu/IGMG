@@ -19,7 +19,7 @@ export function Aufruf({ titel, text, kontakt, mehr }: { titel: string; text: st
           <Link
             href="/kontakt"
             aria-label={kontakt.label}
-            className="inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+            className="inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss max-md:w-full"
           >
             <Mail aria-hidden className="size-5" />
             {kontakt.text}

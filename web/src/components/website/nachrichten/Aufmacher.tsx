@@ -133,7 +133,7 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
           ) : null}
           <span
             aria-hidden
-            className="mt-1 inline-flex min-h-14 items-center gap-3 self-start rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-950"
+            className="mt-1 inline-flex min-h-14 items-center gap-3 self-start rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-950 max-md:justify-center max-md:self-stretch"
           >
             {a.weiterlesen}
             <ArrowRight className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1" />
@@ -175,15 +175,15 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 border-t-2 border-tinte py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_auto] md:gap-x-10 md:py-7"
+      className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 border-t-2 border-tinte py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:gap-x-4 max-md:gap-y-1 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_auto] md:gap-x-10 md:py-7"
     >
-      <p className="flex flex-col items-start gap-1.5 max-md:self-center md:pt-1.5">
+      <p className="flex flex-col items-start gap-1.5 max-md:col-start-2 max-md:flex-row max-md:flex-wrap max-md:items-baseline max-md:gap-x-4 max-md:pt-4 md:pt-1.5">
         <time dateTime={n.veroeffentlichtAm} className="randrose-ort zeit text-20 leading-tight md:text-24">
           {tagUndMonat(n.veroeffentlichtAm, sprache, mitJahr)}
         </time>
         <KategorieWort n={n} name={a.kategorie} />
       </p>
-      <div className="flex min-w-0 flex-col items-start gap-2.5 max-md:col-span-2 max-md:row-start-2">
+      <div className="flex min-w-0 flex-col items-start gap-2.5 max-md:col-start-2 max-md:gap-1.5 max-md:pb-5">
         <h3 lang={a.titel.lang} data-morph="titel" className="text-24 leading-tight font-bold text-balance md:text-36">
           <Link
             href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }}
@@ -199,7 +199,8 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
           </p>
         ) : null}
       </div>
-      <div className="relative size-18 overflow-hidden rounded-lg max-md:col-start-2 max-md:row-start-1 md:h-28 md:w-42">
+      {/* Telefon: die Fliese als Bahn über die ganze Höhe der Zeile */}
+      <div className="relative overflow-hidden max-md:col-start-1 max-md:row-span-2 max-md:row-start-1 max-md:self-stretch md:h-28 md:w-42 md:rounded-lg">
         <div
           data-morph="bild"
           className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-115"
@@ -219,7 +220,7 @@ const GLASUREN = ['bg-kobalt', 'bg-koralle', 'bg-tuerkis'] as const;
 
 /**
  * Drei Beiträge als Fliesenwand von Fensterrand zu Fensterrand. Nachrichtenseite: der erste groß, die zwei anderen daneben
- * übereinander; `reihe` (Startseite, unter dem Aufmacher): alle drei nebeneinander, auf dem Telefon als flache Zeilen.
+ * übereinander, am Telefon zum Wischen; `reihe` (Startseite, unter dem Aufmacher): alle drei nebeneinander, auf dem Telefon als flache Zeilen.
  * Fliese oder Foto und Glasur stoßen mit einer hellen Fuge aneinander.
  */
 export async function Nachrichtenwand({
@@ -233,8 +234,14 @@ export async function Nachrichtenwand({
 }) {
   const bildform = reihe ? 'size-full md:aspect-3/2' : 'aspect-3/2 size-full sm:aspect-auto sm:min-h-72';
   const daten = await Promise.all(liste.slice(0, 3).map(async (n) => ({ n, a: await angaben(n, sprache) })));
-  return (
-    <ul className={cn('grid gap-1 border-y-4 border-papier', reihe ? 'md:grid-cols-3' : 'lg:grid-cols-2 lg:grid-rows-2')}>
+  const wand = (
+    <ul
+      data-rand="voll"
+      className={cn(
+        'grid gap-1 border-y-4 border-papier',
+        reihe ? 'md:grid-cols-3' : 'haus-wisch [--karte:82vw] lg:grid-cols-2 lg:grid-rows-2',
+      )}
+    >
       {daten.map(({ n, a }, i) => (
         <li key={n.id} className={cn('flex min-w-0', i === 0 && !reihe && 'lg:row-span-2')}>
           <article
@@ -306,5 +313,12 @@ export async function Nachrichtenwand({
         </li>
       ))}
     </ul>
+  );
+  if (reihe) return wand;
+  return (
+    <div className="haus-wisch-rahmen">
+      {wand}
+      <span aria-hidden className="wisch-schnur mx-4" />
+    </div>
   );
 }

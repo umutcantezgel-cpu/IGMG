@@ -1,11 +1,13 @@
 import { ArrowUpRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
+import { GEBETE } from '@/lib/gebetszeiten/typen';
 import type { OrnamentArt } from '@/lib/ornament/geometrie';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +27,8 @@ type Feld = {
 /**
  * „Was Sie hier finden“ (Startseite, direkt unter der Bühne): sechs Einstiege als Verbund glasierter Platten – wie die
  * ineinandergreifenden Felder einer Kündekâri-Tür: verschieden groß, jede mit eigener Glasur und eigenem Gitter, zusammen
- * eine geschlossene Fläche (ADR 0055). Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
+ * eine geschlossene Fläche (ADR 0055). Am Telefon steht der Titel oben und die Platten schieben sich beim Rollen übereinander
+ * (`plattenfaecher`, start.css): Am Ende stehen alle sechs Wege als Register da. Die Lern-App (Türkisch bleibt Türkisch, Deutsch und Englisch bekommen die deutsche
  * Oberfläche) steht nur mit dem Schalter `lernapp` da, sonst rückt „Kontakt“ nach. Fester Teil der Seite (kein Abschnitt
  * der sortierbaren Liste, F-40), ohne Programmcode im Browser; die ganze Platte ist der Link.
  */
@@ -36,7 +39,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
     {
       schluessel: 'quran',
       href: ziel('/quran'),
-      platz: 'col-span-2 md:col-span-6 lg:col-span-7 lg:row-span-2 min-h-96',
+      platz: 'min-h-92 md:col-span-6 md:min-h-96 lg:col-span-7 lg:row-span-2',
       glasur: 'bg-gruen-950 text-weiss',
       gitter: { art: 'zwoelf', groesse: 300, winkel: 60, klasse: 'text-gold opacity-45' },
       wort: 'القرآن',
@@ -45,14 +48,14 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       ...(lernApp
         ? { schluessel: 'lernApp', href: `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}`, neu: true }
         : { schluessel: 'kontakt', href: ziel('/kontakt') }),
-      platz: 'md:col-span-3 lg:col-span-5 min-h-56 md:min-h-72',
+      platz: 'md:col-span-3 lg:col-span-5 min-h-60 md:min-h-72',
       glasur: 'bg-tuerkis-hell text-tinte',
       gitter: { art: 'feld36', groesse: 230, winkel: 63, klasse: 'text-gruen-800 opacity-25' },
     },
     {
       schluessel: 'elifbe',
       href: ziel('/elifbe'),
-      platz: 'md:col-span-3 lg:col-span-5 min-h-56 md:min-h-72',
+      platz: 'md:col-span-3 lg:col-span-5 min-h-60 md:min-h-72',
       glasur: 'bg-kobalt text-weiss',
       gitter: { art: 'acht', groesse: 96, winkel: 67.5, klasse: 'text-tuerkis-hell opacity-30' },
       wort: 'ا ب ت',
@@ -60,28 +63,28 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
     {
       schluessel: 'gebetszeiten',
       href: ziel('/gebetszeiten'),
-      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-80',
+      platz: 'min-h-60 md:col-span-2 lg:col-span-4 md:min-h-80',
       glasur: 'bg-licht-1 text-licht-text',
       gitter: { art: 'acht', groesse: 110, winkel: 70, klasse: 'text-licht-linie opacity-35' },
     },
     {
       schluessel: 'veranstaltungen',
       href: ziel('/veranstaltungen'),
-      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-80',
+      platz: 'min-h-60 md:col-span-2 lg:col-span-4 md:min-h-80',
       glasur: 'bg-koralle text-weiss',
       gitter: { art: 'zwoelf3', groesse: 150, winkel: 67.5, klasse: 'text-gold opacity-40' },
     },
     {
       schluessel: 'mitglied',
       href: ziel('/mitglied-werden'),
-      platz: 'max-md:col-span-2 md:col-span-2 lg:col-span-4 md:min-h-80',
+      platz: 'min-h-60 md:col-span-2 lg:col-span-4 md:min-h-80',
       glasur: 'bg-gold text-tinte',
       gitter: { art: 'zwoelf', groesse: 210, winkel: 70, klasse: 'text-gold-tief opacity-40' },
     },
   ];
   return (
     <section aria-labelledby="ueberblick-titel" className="bg-papier">
-      <div className="flex flex-col gap-10 pt-abschnitt md:gap-14">
+      <div className="flex flex-col gap-8 pt-abschnitt md:gap-14">
         <Abschnittskopf
           id="ueberblick-titel"
           titel={t('titel')}
@@ -89,12 +92,13 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
           className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8"
         />
         {/* Die Wand läuft von Fensterrand zu Fensterrand, die Fugen sind Papier */}
-        <ul className="grid grid-cols-2 gap-1.5 md:grid-cols-6 md:gap-2 lg:grid-cols-12">
-          {felder.map(({ schluessel, href, neu, platz, glasur, gitter, wort }) => (
+        <ul className="plattenfaecher flex flex-col gap-1.5 md:grid md:grid-cols-6 md:gap-2 lg:grid-cols-12">
+          {felder.map(({ schluessel, href, neu, platz, glasur, gitter, wort }, i) => (
             <li
               key={schluessel}
+              style={{ '--platz': i } as CSSProperties}
               className={cn(
-                'group relative isolate flex flex-col justify-between gap-6 overflow-hidden p-5 md:gap-10 md:p-8 lg:p-10',
+                'group relative isolate flex flex-col-reverse justify-between gap-5 overflow-hidden px-4 pb-6 md:flex-col md:gap-10 md:p-8 lg:p-10',
                 platz,
                 glasur,
               )}
@@ -105,11 +109,12 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                 winkel={gitter.winkel}
                 strich={1.6}
                 className={cn(
-                  'absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
+                  'platte-gitter absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
                   gitter.klasse,
                 )}
               />
-              <div className="flex items-start justify-between gap-4">
+              {/* Telefon: Der Titel steht oben im Streifen, das Schriftbild unten; Pfeil und „Neu“ stehen im Streifen */}
+              <div className="flex items-start justify-between gap-4 max-md:justify-end">
                 {wort ? (
                   <span
                     aria-hidden
@@ -117,34 +122,35 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                     dir="rtl"
                     className={cn(
                       'font-kufi! leading-tight! font-semibold',
-                      schluessel === 'quran' ? 'text-buehne text-gold' : 'text-36 whitespace-nowrap md:text-anzeige-64',
+                      schluessel === 'quran' ? 'text-buehne text-gold max-md:text-anzeige-96' : 'text-anzeige-64 whitespace-nowrap',
                     )}
                   >
                     {wort}
                   </span>
                 ) : neu ? (
-                  <span className="rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss">{t('neu')}</span>
+                  <span className="rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss max-md:absolute max-md:top-3.5 max-md:right-17">
+                    {t('neu')}
+                  </span>
                 ) : (
-                  <span />
+                  <span className="max-md:hidden" />
                 )}
+                {schluessel === 'gebetszeiten' ? <Tagesband /> : null}
                 <span
                   aria-hidden
                   className={cn(
                     'flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45',
-                    // Halbe Platte am Telefon: Buchstaben und Pfeil passen nicht nebeneinander
-                    schluessel === 'elifbe' && 'max-md:hidden',
+                    'max-md:absolute max-md:top-2 max-md:right-4 max-md:size-10',
                   )}
                 >
                   <ArrowUpRight className="size-6" />
                 </span>
               </div>
-              <div className="flex max-w-text flex-col gap-2">
+              <div className="flex max-w-text flex-col gap-2 max-md:gap-0.5">
                 <h3
                   className={cn(
                     'leading-none font-bold wrap-break-word hyphens-auto',
-                    schluessel === 'quran' ? 'text-display-1' : 'text-[clamp(1.75rem,2.9vw,3.25rem)]',
-                    // Am Telefon stehen Lern-App und Elifbe nebeneinander
-                    (schluessel === 'lernApp' || schluessel === 'elifbe' || schluessel === 'kontakt') && 'max-md:text-24',
+                    schluessel === 'quran' ? 'md:text-display-1' : 'md:text-[clamp(1.75rem,2.9vw,3.25rem)]',
+                    'max-md:flex max-md:min-h-14 max-md:items-center max-md:text-30',
                   )}
                 >
                   <NextLink
@@ -155,12 +161,23 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                     {t(`${schluessel}.titel`)}
                   </NextLink>
                 </h3>
-                <p className="text-18 text-pretty md:text-20 md:leading-snug">{t(`${schluessel}.text`)}</p>
+                <p className="text-18 text-pretty max-md:max-w-[17.5rem] md:text-20 md:leading-snug">{t(`${schluessel}.text`)}</p>
               </div>
             </li>
           ))}
         </ul>
       </div>
     </section>
+  );
+}
+
+/** Telefon: die sechs Himmel des Tages als Band am Fuß der Platte „Gebetszeiten“ (Schmuck) */
+function Tagesband() {
+  return (
+    <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-20 md:hidden">
+      {GEBETE.map((g) => (
+        <span key={g} data-licht={g} className="grow buehne-himmel" />
+      ))}
+    </span>
   );
 }

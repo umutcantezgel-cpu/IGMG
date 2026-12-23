@@ -31,12 +31,15 @@ export async function Verweisliste({
   eintraege,
   mitBeschreibung = true,
   ton = 'hell',
+  wisch = false,
   className,
 }: {
   eintraege: readonly VerweisEintrag[];
   mitBeschreibung?: boolean;
   /** `flaeche`: auf satter Glasur – Schrift, Linien und Pfeile in der Schriftfarbe der Fläche */
   ton?: 'hell' | 'flaeche';
+  /** lange Listen: am Telefon ein Register zum Blättern, drei Zeilen je Spalte (`haus-wisch` in `gestaltung/haus.css`) */
+  wisch?: boolean;
   className?: string;
 }) {
   const sprache = (await getLocale()) as Locale;
@@ -72,7 +75,9 @@ export async function Verweisliste({
 
   return (
     <ul
+      data-zeilen={wisch ? 3 : undefined}
       className={cn(
+        wisch && 'haus-wisch',
         'flex flex-col',
         mitBeschreibung && 'border-b-2',
         mitBeschreibung && (flaeche ? 'border-current' : 'border-tinte'),

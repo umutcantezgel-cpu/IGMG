@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 
 /** Ein Sprungziel: Kennung des Abschnitts (id am `section`) und sein sichtbarer Titel. */
 export type InhaltsPunkt = { id: string; titel: string };
 
 /**
- * Inhaltsverzeichnis der Rechtsseiten (Kern K-003, K-009): Sprünge auf die Abschnitte. Mobil eine ruhige Liste oben (eine
- * Fläche mit Trennlinien, keine Einzelknöpfe), ab lg eine Seitenleiste mit Markierung am aktiven Abschnitt.
+ * Inhaltsverzeichnis der Rechtsseiten (Kern K-003, K-009): Sprünge auf die Abschnitte. Am Telefon eine Leiste zum
+ * Wischen, die beim Lesen oben stehen bleibt; dazwischen eine Liste mit Trennlinien, ab lg eine Seitenleiste mit Markierung am aktiven Abschnitt.
  * Ohne JavaScript ist die Liste voll nutzbar. Mit JavaScript trägt der gerade gelesene Abschnitt
  * `aria-current="location"` (IntersectionObserver, ohne Abhängigkeit). Titel kommen als Props vom Aufrufer (K-02).
  */
 export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: InhaltsPunkt[]; titel?: string; className?: string }) {
   const [aktiv, setAktiv] = useState<string | null>(null);
+  const liste = useRef<HTMLUListElement>(null);
   const kennungen = punkte.map((p) => p.id).join(' ');
 
   useEffect(() => {
@@ -29,7 +30,11 @@ export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: Inhal
           else sichtbar.delete(e.target.id);
         }
         const letzter = [...ids].reverse().find((id) => sichtbar.has(id));
-        if (letzter) setAktiv(letzter);
+        if (!letzter) return;
+        setAktiv(letzter);
+        // Telefon: Die Leiste rollt den gelesenen Abschnitt ins Bild
+        const punkt = liste.current?.querySelector<HTMLElement>(`a[href="#${letzter}"]`);
+        if (punkt) liste.current?.scrollTo({ left: punkt.offsetLeft - 16 });
       },
       { rootMargin: '0px 0px -60% 0px' },
     );
@@ -41,9 +46,16 @@ export function Inhaltsverzeichnis({ punkte, titel, className }: { punkte: Inhal
   }, [kennungen]);
 
   return (
-    <nav aria-label={titel} className={klassen('flex flex-col gap-2', className)}>
-      {titel ? <p className="text-18 font-bold text-tinte-2">{titel}</p> : null}
-      <ul className="flex flex-col divide-y divide-rand border-y-2 border-tinte">
+    <nav
+      aria-label={titel}
+      className={klassen('flex flex-col gap-2 max-md:-mx-4 max-md:border-b-2 max-md:border-tinte max-md:bg-papier max-md:px-4', className)}
+    >
+      {titel ? <p className="text-18 font-bold text-tinte-2 max-md:sr-only">{titel}</p> : null}
+      <ul
+        ref={liste}
+        data-art="knoepfe"
+        className="haus-wisch relative flex flex-col divide-rand border-y-2 border-tinte max-md:gap-6! md:divide-y"
+      >
         {punkte.map((p) => {
           const ist = p.id === aktiv;
           return (

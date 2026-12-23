@@ -62,3 +62,38 @@
     translate: 130px 90px;
   }
 }
+
+/* Bühne am Telefon: Die Uhrzeit füllt die Breite (HH:MM ist in der Titelschrift 2,746 em breit) */
+@media (width < 48rem) {
+  .buehne-uhr {
+    font-size: min(calc((100vw - 2rem) / 2.8), 10rem);
+    font-weight: 800;
+    line-height: 0.86;
+    margin-inline-start: -0.03em;
+    text-box: trim-both cap alphabetic;
+  }
+  /* Uhrzeit und Wege stehen am Telefon auf der Wand: Die Fugen treten zurück */
+  .buehne-wand .buehne-lichtkegel {
+    opacity: 0.45;
+  }
+}
+
+/*
+ * Plattenfächer am Telefon („Was Sie hier finden“): Die Platten liegen wie die Füllungen einer Kündekâri-Tür in einer Nut.
+ * Beim Rollen schiebt sich jede über die vorige, von der nur der Streifen mit dem Titel stehen bleibt – am Ende steht das
+ * ganze Register da. Reines `position: sticky`, keine Bewegung aus eigener Kraft.
+ */
+@media (width < 48rem) and (height >= 38rem) {
+  .plattenfaecher > li {
+    position: sticky;
+    top: calc(var(--platz) * var(--streifen, 3.5rem));
+  }
+}
+@media (width < 48rem) {
+  /* Das Gitter sitzt am Telefon unten rechts und größer: ein Stern statt vieler */
+  .plattenfaecher .platte-gitter {
+    scale: 1.7;
+    transform-origin: 100% 100%;
+    mask-image: radial-gradient(85% 100% at 100% 100%, black 25%, transparent 74%);
+  }
+}

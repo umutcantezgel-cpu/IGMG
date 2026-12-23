@@ -19,7 +19,7 @@ export async function Besuch({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) 
         <Text feld={kontakt.besuchstext} sprache={sprache} als="p" platzhalter className="max-w-text text-24 leading-snug text-pretty" />
         <a
           href="#nachricht"
-          className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+          className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss max-md:w-full max-md:justify-center"
         >
           {t('besuch.vereinbaren')}
           <ArrowUp aria-hidden className="size-5" />

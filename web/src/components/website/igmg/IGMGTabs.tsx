@@ -81,7 +81,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
       <div
         role="tablist"
         aria-label={beschriftung}
-        className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap gap-x-4 px-4 pt-6 md:gap-x-10 md:px-8 md:pt-10"
+        className="mx-auto flex w-full max-w-(--container-inhalt) flex-wrap gap-x-4 px-4 pt-6 max-md:sticky max-md:top-0 max-md:z-10 max-md:scroll-px-4 max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:gap-x-6 max-md:overflow-x-auto max-md:bg-papier max-md:pt-2 md:gap-x-10 md:px-8 md:pt-10"
       >
         {reiter.map((r, i) => {
           const ist = r.schluessel === aktiv;
@@ -100,7 +100,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
               onClick={() => zeige(r.schluessel)}
               onKeyDown={(e) => tastenDruck(e, i)}
               className={klassen(
-                'relative inline-flex min-h-12 druck cursor-pointer items-center font-display text-20 leading-tight font-bold transition duration-(--dauer-rueckmeldung) sm:text-24 md:min-h-18 md:text-36',
+                'relative inline-flex min-h-12 shrink-0 druck cursor-pointer items-center font-display text-20 leading-tight font-bold transition duration-(--dauer-rueckmeldung) sm:text-24 md:min-h-18 md:text-36',
                 ist ? 'text-tinte' : 'text-tinte-3 hover:text-tinte',
               )}
             >

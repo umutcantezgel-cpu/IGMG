@@ -29,13 +29,13 @@ export async function Abfluege({ abfluege, heute, sprache }: { abfluege: HadschU
 
   const zelle = 'md:py-5 md:pe-6 md:last:pe-0';
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-14 max-md:gap-10">
       {gruppen.length ? (
         gruppen.map((g) => (
           // Am Telefon ist jede Zeile eine Karte: Gruppe, Strecke, darunter Hin- und Rückflug mit eigener Beschriftung statt
           // eines Tabellenkopfs weit oben. Die Rollen halten die Tabelle für Hilfstechnik zusammen
           <table key={g.art} role="table" className="w-full border-collapse max-md:block">
-            <caption className="pb-6 text-left font-display text-24 leading-tight font-bold text-balance text-gold max-md:block md:text-30">
+            <caption className="pb-6 text-left font-display text-24 leading-tight font-bold text-balance text-gold max-md:block max-md:pb-4 md:text-30">
               {t(`tabelle.${g.art}`)}
             </caption>
             <thead className="max-md:sr-only">
@@ -61,29 +61,35 @@ export async function Abfluege({ abfluege, heute, sprache }: { abfluege: HadschU
                   <tr
                     key={`${a.hin}-${i}`}
                     role="row"
-                    className="border-b-2 border-weiss/30 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-1.5 max-md:py-6 md:align-baseline"
+                    className="border-b-2 border-weiss/30 max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-0.5 max-md:py-4 min-[24rem]:max-md:grid-cols-[11.5rem_minmax(0,1fr)] md:align-baseline"
                   >
                     <th
                       role="rowheader"
                       scope="row"
                       lang={gruppe.rueckfall ? 'de' : undefined}
-                      className={`${zelle} text-left font-display text-24 leading-tight font-bold text-balance max-md:col-span-2`}
+                      className={`${zelle} text-left font-display text-24 leading-tight font-bold text-balance max-md:col-span-2 max-md:text-20`}
                     >
                       {gruppe.text}
                     </th>
-                    <td role="cell" className={`${zelle} text-18 max-md:col-span-2`}>
+                    <td role="cell" className={`${zelle} text-18 max-md:col-span-2 max-md:text-16`}>
                       {flughaefen(a.abflughafen).length
                         ? t('flugText', { von: flughafenText(a.abflughafen), nach: flughafenText(a.zielflughafen) })
                         : t('flugOhneStart', { nach: flughafenText(a.zielflughafen) })}
                     </td>
-                    <td role="cell" className={`${zelle} zeit text-20 font-bold max-md:pt-2 lg:text-24 lg:whitespace-nowrap`}>
-                      <span aria-hidden className="block text-18 font-normal text-weiss md:hidden">
+                    <td
+                      role="cell"
+                      className={`${zelle} zeit text-20 font-bold max-md:text-18 min-[24rem]:max-md:whitespace-nowrap lg:text-24 lg:whitespace-nowrap`}
+                    >
+                      <span aria-hidden className="block text-16 font-normal text-weiss md:hidden">
                         {t('hin')}
                       </span>
                       <time dateTime={a.hin}>{datumOhneWochentag(tag(a.hin), sprache)}</time>
                     </td>
-                    <td role="cell" className={`${zelle} zeit text-20 font-bold max-md:pt-2 lg:text-24 lg:whitespace-nowrap`}>
-                      <span aria-hidden className="block text-18 font-normal text-weiss md:hidden">
+                    <td
+                      role="cell"
+                      className={`${zelle} zeit text-20 font-bold max-md:text-18 min-[24rem]:max-md:whitespace-nowrap lg:text-24 lg:whitespace-nowrap`}
+                    >
+                      <span aria-hidden className="block text-16 font-normal text-weiss md:hidden">
                         {t('rueck')}
                       </span>
                       <time dateTime={a.rueck}>{datumOhneWochentag(tag(a.rueck), sprache)}</time>

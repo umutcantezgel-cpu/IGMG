@@ -74,7 +74,7 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span
               aria-hidden
-              className="inline-flex min-h-14 items-center gap-3 rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-950"
+              className="inline-flex min-h-14 items-center gap-3 rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-950 max-md:w-full max-md:justify-center"
             >
               {t('details')}
               <ArrowRight className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1" />

@@ -18,7 +18,7 @@ export async function AufAnfrage() {
         <p className="text-20">{t('platzhalter.kontakt')}</p>
         <Link
           href="/kontakt"
-          className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte"
+          className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte max-md:w-full max-md:justify-center"
         >
           {t('platzhalter.kontaktLink')}
           <ArrowRight aria-hidden className="size-5" />

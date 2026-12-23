@@ -169,14 +169,15 @@ export default async function HadschUmraSeite() {
       {programme.length ? (
         <div className="bg-sand">
           <Schritt id="hu-programme" nr={nr('hu-programme')} titel={t('programme.titel')} text={t('programme.text')}>
-            <ul className="border-b-2 border-tinte">
+            {/* Telefon: Blätter zum Wischen */}
+            <ul className="haus-wisch border-b-2 border-tinte">
               {programme.map((p, i) => {
                 const titel = p.anzeige;
                 const text = p.text ? sauber(p.text) : null;
                 return (
                   <li
                     key={i}
-                    className="group relative grid gap-x-10 gap-y-2 border-t-2 border-tinte py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)] md:py-7"
+                    className="group relative grid gap-x-10 gap-y-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss max-md:grid-rows-[auto_1fr] max-md:bg-weiss max-md:p-5 max-md:pb-3 md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)] md:border-t-2 md:py-7"
                   >
                     <span className="text-20 font-bold text-kobalt md:pt-1.5">{t(`arten.${p.art}`)}</span>
                     <div className="flex min-w-0 flex-col gap-2">
@@ -193,13 +194,14 @@ export default async function HadschUmraSeite() {
                         sprache={sprache}
                         text={t('programme.link')}
                         kontext={titel.text}
-                        className="after:absolute after:inset-0"
+                        className="after:absolute after:inset-0 max-md:mt-auto"
                       />
                     </div>
                   </li>
                 );
               })}
             </ul>
+            <span aria-hidden className="wisch-schnur -mt-6" />
           </Schritt>
         </div>
       ) : null}
@@ -226,7 +228,7 @@ export default async function HadschUmraSeite() {
                 ziel={inhalt.anmeldung.stelle}
                 sprache={sprache}
                 text={t('anmeldung.stelle')}
-                className="min-h-14 druck rounded-pill bg-kobalt px-7 py-3 text-20 leading-tight text-weiss no-underline outline-kobalt hover:bg-tinte hover:text-weiss"
+                className="min-h-14 druck rounded-pill bg-kobalt px-7 py-3 text-20 leading-tight text-weiss no-underline outline-kobalt hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-4 max-md:text-18"
               />
             ) : null}
           </div>
@@ -272,7 +274,7 @@ export default async function HadschUmraSeite() {
                 <p className="text-pretty">{t('anmeldung.gemeindeText')}</p>
                 <Link
                   href="/kontakt"
-                  className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                  className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch"
                 >
                   {t('anmeldung.gemeindeLink')}
                   <ArrowRight aria-hidden className="size-5" />
@@ -291,7 +293,7 @@ export default async function HadschUmraSeite() {
 
       {inhalt.videos.length ? (
         <section aria-labelledby="hu-videos" className="bg-sand">
-          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:px-8">
+          <div className="haus-wisch-rahmen mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt max-md:gap-6 md:px-8">
             <Abschnittskopf id="hu-videos" titel={t('videos.titel')} text={t('videos.text')} />
             <Videos videos={inhalt.videos} sprache={sprache} />
           </div>
@@ -335,22 +337,23 @@ function Schritt({
     <section
       aria-labelledby={id}
       className={cn(
-        'mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,10fr)] lg:items-start',
+        'haus-wisch-rahmen relative mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,10fr)] lg:items-start',
         className,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          'zeit text-anzeige-96 leading-none lg:sticky lg:top-8 lg:text-anzeige-144',
+          // Telefon: die Ziffer steht rechts neben der Frage statt in einer eigenen Zeile
+          'zeit text-anzeige-96 leading-none max-md:absolute max-md:right-4 max-md:-mt-3 max-md:py-abschnitt lg:sticky lg:top-8 lg:text-anzeige-144',
           ton === 'dunkel' ? 'text-gold' : 'text-kobalt',
         )}
       >
         {nr}
       </span>
-      <div className="flex min-w-0 flex-col gap-10">
+      <div className="flex min-w-0 flex-col gap-10 max-md:gap-8">
         <div className="flex flex-col gap-4 lg:pt-5">
-          <h2 id={id} className="scroll-mt-8 text-display-2 font-bold text-balance">
+          <h2 id={id} className="scroll-mt-8 text-display-2 font-bold text-balance max-md:min-h-16 max-md:pe-20">
             {titel}
           </h2>
           {text ? (

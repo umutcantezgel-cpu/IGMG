@@ -66,7 +66,14 @@ export default async function MitgliedWerdenSeite() {
         links={
           <>
             <h2 className="text-display-2 text-balance">{t('formularTitel')}</h2>
-            <FormularMosaik kennung="meldung" schritte={3} className="mt-4 max-lg:hidden" />
+            {/* Telefon: die Wand als Band zwischen Kopf und Formular */}
+            <div className="mt-4 max-md:order-first max-md:-mx-4 max-md:-mt-abschnitt max-md:mb-4 max-md:h-40 max-md:overflow-clip md:max-lg:hidden">
+              <FormularMosaik
+                kennung="meldung"
+                schritte={3}
+                className="max-md:-mt-[69vw] max-md:-ml-[40%] max-md:w-[180%] max-md:max-w-none max-md:rounded-none"
+              />
+            </div>
           </>
         }
         danach={
@@ -101,7 +108,7 @@ export default async function MitgliedWerdenSeite() {
             ) : null}
             <Link
               href="/kontakt"
-              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-tinte px-6 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-tinte px-6 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss max-md:w-full max-md:justify-center"
             >
               <MessageSquare aria-hidden="true" className="size-5" />
               {t('fragen.nachricht')}

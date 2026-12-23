@@ -14,14 +14,14 @@ export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
   const angebote = kontakt.angebote.map((angebot) => textMitSprache(angebot, sprache, { platzhalter: true })).filter((a) => a.text);
   if (angebote.length === 0) return null;
   return (
-    <section aria-labelledby="kontakt-angebote" className="flex flex-col gap-8">
+    <section aria-labelledby="kontakt-angebote" className="flex flex-col gap-8 max-md:gap-5">
       <h2 id="kontakt-angebote" className="text-display-2 font-bold text-balance">
         {t('angebote.titel')}
       </h2>
-      <ul className="flex flex-wrap gap-x-6 gap-y-3 font-display text-24 leading-tight font-medium md:gap-x-10 md:gap-y-5 md:text-36">
+      <ul className="flex flex-wrap gap-x-5 gap-y-2.5 font-display text-20 leading-tight font-medium md:gap-x-10 md:gap-y-5 md:text-36">
         {angebote.map((angebot, nummer) => (
-          <li key={nummer} lang={angebot.lang} className="flex items-start gap-3 md:gap-4">
-            <Stern8 aria-hidden className="size-5 shrink-0 translate-y-1 text-koralle md:size-7 md:translate-y-2" />
+          <li key={nummer} lang={angebot.lang} className="flex items-start gap-2 md:gap-4">
+            <Stern8 aria-hidden className="size-4 shrink-0 translate-y-1 text-koralle md:size-7 md:translate-y-2" />
             {angebot.text}
           </li>
         ))}

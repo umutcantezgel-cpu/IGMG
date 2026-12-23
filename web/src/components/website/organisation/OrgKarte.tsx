@@ -33,7 +33,7 @@ export function OrgKarte({
   const s = STIL[kuerzel];
   return (
     <article className="group relative isolate flex h-full flex-col">
-      <span aria-hidden className={cn('relative block h-52 sm:h-72 lg:h-80', TORFORM[kuerzel])}>
+      <span aria-hidden className={cn('relative block h-40 sm:h-72 lg:h-80', TORFORM[kuerzel])}>
         <span className="absolute inset-0 block motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt motion-safe:group-hover:scale-110">
           <Handwerk org={kuerzel} id={`karte-${kuerzel}`} />
         </span>
@@ -66,7 +66,7 @@ export function OrgKarte({
         ) : (
           <ArrowRight
             aria-hidden
-            className="mt-auto size-12 self-start stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3"
+            className="mt-auto size-9 self-start stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-eintritt motion-safe:group-hover:translate-x-3 md:size-12"
           />
         )}
       </div>

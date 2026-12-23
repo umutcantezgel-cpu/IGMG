@@ -52,7 +52,7 @@ export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> })
         {wege.length > 0 ? (
           <div className="border-b-2 border-tinte">
             {wege.map(({ schluessel, Icon, text, lang }) => (
-              <div key={schluessel} className="flex flex-col gap-2 border-t-2 border-tinte py-6 md:py-8">
+              <div key={schluessel} className="flex flex-col gap-2 border-t-2 border-tinte py-6 max-md:gap-1 max-md:py-4 md:py-8">
                 <div className="flex items-center gap-3 text-kobalt">
                   <Icon aria-hidden className="size-7 shrink-0" />
                   <h3 className="text-20 leading-tight font-bold md:text-24">{t(`anfahrt.${schluessel}`)}</h3>
@@ -63,7 +63,7 @@ export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> })
                     'text-pretty',
                     // Kurze Angaben sind die Antwort selbst und stehen groß; längere Beschreibungen in Lesegröße
                     text.length <= 90
-                      ? 'font-display text-30 leading-tight font-bold md:text-48'
+                      ? 'font-display text-24 leading-tight font-bold md:text-48'
                       : 'max-w-text text-20 leading-einleitung md:text-24',
                   )}
                 >
