@@ -58,3 +58,4 @@ if (process.env.DATABASE_URL) {
     rmSync(join(tmpdir(), 'igmg-pglite-bau'), { recursive: true, force: true });
   }
 }
+lauf('node', ['scripts/bau-umfang.mjs']);

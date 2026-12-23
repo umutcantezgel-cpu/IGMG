@@ -201,7 +201,8 @@ export async function ladeOgSchriften(): Promise<OgSchrift[] | undefined> {
       name,
       weight,
       style: 'normal' as const,
-      data: readFileSync(join(process.cwd(), datei)),
+      // Ohne `turbopackIgnore` verfolgt der Bau das ganze Projekt in jede Seite (Vercel bricht ab); die Dateien nennt next.config.ts
+      data: readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), datei)),
     }));
     return schriften;
   } catch (fehler: unknown) {

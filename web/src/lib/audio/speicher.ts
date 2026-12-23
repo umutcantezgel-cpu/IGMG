@@ -99,12 +99,13 @@ export async function liefereAudio(schluessel: string, range: string | null): Pr
     return new Response(antwort.body, { status: antwort.status, headers: kopf });
   }
   if (!process.env.SPEICHER || process.env.SPEICHER === 'dateisystem') {
-    const wurzel = resolve(process.env.MEDIEN_VERZEICHNIS ?? '.medien');
-    const pfad = resolve(join(wurzel, schluessel));
+    // Laufzeit-Ordner: Ohne `turbopackIgnore` verfolgt der Bau das ganze Projekt in die Funktion
+    const wurzel = resolve(/*turbopackIgnore: true*/ process.env.MEDIEN_VERZEICHNIS ?? '.medien');
+    const pfad = resolve(/*turbopackIgnore: true*/ join(/*turbopackIgnore: true*/ wurzel, schluessel));
     if (!pfad.startsWith(`${wurzel}/`)) return null;
     let groesse: number;
     try {
-      groesse = (await stat(pfad)).size;
+      groesse = (await stat(/*turbopackIgnore: true*/ pfad)).size;
     } catch {
       return null;
     }
@@ -112,7 +113,7 @@ export async function liefereAudio(schluessel: string, range: string | null): Pr
     if (bereich === 'ungueltig')
       return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${groesse}`, 'Accept-Ranges': 'bytes' } });
     const { start, ende } = bereich ?? { start: 0, ende: groesse - 1 };
-    const strom = Readable.toWeb(createReadStream(pfad, { start, end: ende })) as ReadableStream<Uint8Array>;
+    const strom = Readable.toWeb(createReadStream(/*turbopackIgnore: true*/ pfad, { start, end: ende })) as ReadableStream<Uint8Array>;
     return new Response(strom, {
       status: bereich ? 206 : 200,
       headers: {
