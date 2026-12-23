@@ -31,6 +31,10 @@ const MACHEN = [
 const LADEN =
   'inline-flex min-h-12 items-center gap-2 font-bold underline decoration-2 underline-offset-6 text-current outline-current hover:text-current hover:decoration-4';
 
+/** Hintergrundbilder aus `scripts/gestaltung/torbilder.mjs` */
+const FORMATE = ['handy', 'bildschirm'] as const;
+const LICHTER = ['tag', 'nacht'] as const;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('gestaltung');
   return metadatenFuer({ pfad: '/gestaltung', titel: t('titel'), beschreibung: t('untertitel') });
@@ -174,6 +178,54 @@ export default async function GestaltungSeite() {
               <Download aria-hidden className="size-5" />
               {t('zeichen.laden')}
             </a>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="hintergrundbilder" data-taglicht="" className="overflow-clip bg-minze text-gruen-950">
+        <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-12 px-4 pt-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col items-start gap-5 lg:self-center lg:pb-abschnitt">
+            <h2 id="hintergrundbilder" className="text-display-1 font-bold text-balance">
+              {t('bilder.titel')}
+            </h2>
+            <p className="max-w-text text-20 leading-einleitung text-pretty">{t('bilder.text')}</p>
+            <dl className="grid w-full max-w-md gap-y-4">
+              {FORMATE.map((f) => (
+                <div key={f} className="flex flex-wrap items-center justify-between gap-x-6 border-t-2 border-current pt-2">
+                  <dt className="font-display text-20 font-bold">{t(`bilder.${f}`)}</dt>
+                  {LICHTER.map((l) => (
+                    <dd key={l} className="first-of-type:ml-auto">
+                      <a
+                        href={`/gestaltung/tor-${f}-${l}.jpg`}
+                        download={`igmg-wetzlar-tor-${f}-${l}.jpg`}
+                        aria-label={t('bilder.laden', { format: t(`bilder.${f}`), licht: t(`bilder.${l}`) })}
+                        className={LADEN}
+                      >
+                        <Download aria-hidden className="size-5" />
+                        {t(`bilder.${l}`)}
+                      </a>
+                    </dd>
+                  ))}
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div aria-hidden className="mx-auto flex h-[min(34rem,130vw)] w-full max-w-2xl items-start justify-center gap-6 md:gap-10">
+            {LICHTER.map((l) => (
+              // eslint-disable-next-line @next/next/no-img-element -- fertige Vorschau, kein Browser-Code
+              <img
+                key={l}
+                src={`/gestaltung/tor-handy-${l}-klein.webp`}
+                alt=""
+                width={576}
+                height={1248}
+                loading="lazy"
+                className={cn(
+                  'w-[min(18rem,46%)] rounded-t-[2rem] border-x-8 border-t-8 border-gruen-950 shadow-xl',
+                  l === 'nacht' && 'mt-12 md:mt-20',
+                )}
+              />
+            ))}
           </div>
         </div>
       </section>
