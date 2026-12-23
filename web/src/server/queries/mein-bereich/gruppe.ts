@@ -145,8 +145,8 @@ export async function lernwegVon(lernendeId: string, kontext: GruppenKontext): P
   };
 }
 
-/** Eigene Gruppen eines Schülers mit dem nächsten (nicht ausgefallenen) Termin – für die Startseite. */
-export async function meineGruppen(kontext: GruppenKontext, heute: string) {
+/** Eigene Gruppen eines Schülers mit dem nächsten (nicht ausgefallenen) Termin – für die Startseite. Ab `uhrzeit` (HH:MM) Beendetes zählt nicht. */
+export async function meineGruppen(kontext: GruppenKontext, heute: string, uhrzeit = '00:00') {
   const ids = [...kontext.eigeneGruppen];
   if (!ids.length) return [];
   const [gruppen, termine] = await Promise.all([
@@ -172,7 +172,8 @@ export async function meineGruppen(kontext: GruppenKontext, heute: string) {
       .orderBy(asc(schema.unterrichtstermin.datum), asc(schema.unterrichtstermin.beginn))
       .limit(20),
   ]);
-  return gruppen.map((g) => ({ ...g, naechster: termine.find((t) => t.gruppeId === g.id) ?? null }));
+  const kommend = termine.filter((t) => t.datum > heute || !t.ende || t.ende.slice(0, 5) > uhrzeit);
+  return gruppen.map((g) => ({ ...g, naechster: kommend.find((t) => t.gruppeId === g.id) ?? null }));
 }
 
 export type EigeneEinwilligung = {

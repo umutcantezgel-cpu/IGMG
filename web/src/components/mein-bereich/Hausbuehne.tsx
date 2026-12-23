@@ -1,21 +1,8 @@
-import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { Himmel } from '@/components/website/ornament/Himmel';
-import { Sternmarke } from './Sternmarke';
-
-/**
- * Was ansteht: links der Tag oder die Uhrzeit als Ziffer, daneben Name und Einzelheit; die ganze Zeile ist der Link.
- * `kinder`: die eigenen Kinder, für die der Termin gilt (Sternmarke nach dem ganzen Namen, daneben der Vorname).
- */
-export type Anstehend = {
-  schluessel: string;
-  wann: string;
-  titel: string;
-  detail: string;
-  href: string;
-  kinder?: { name: string; vorname: string }[];
-};
+import type { Anstehendes } from './tagesfolge';
+import { TagesZeilen } from './TagesZeile';
 
 /**
  * Bühne von „Mein Bereich“ (ADR 0055): das Zimmer im eigenen Haus. An der hellen Wand stehen die Begrüßung und was
@@ -42,7 +29,7 @@ export function Hausbuehne({
   kennungKonto: string;
   fliese: { titel: string; text: string };
   anstehendTitel: string;
-  anstehend: Anstehend[];
+  anstehend: Anstehendes;
   leer: string;
   fenster: ReactNode;
 }) {
@@ -64,40 +51,7 @@ export function Hausbuehne({
             <h2 id="ansteht-titel" className="font-text text-20 font-bold">
               {anstehendTitel}
             </h2>
-            {anstehend.length ? (
-              <ul className="mt-3 border-b-2 border-tinte">
-                {anstehend.map((a) => (
-                  <li key={a.schluessel} className="border-t-2 border-tinte">
-                    <a
-                      href={a.href}
-                      className="group grid min-h-18 grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:gap-x-4 md:py-3 lg:grid-cols-[9rem_minmax(0,1fr)_auto]"
-                    >
-                      <span className="zeit text-30 leading-none lg:text-48">{a.wann}</span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="font-display text-20 leading-tight font-bold md:text-24">{a.titel}</span>
-                        <span className="text-16 leading-snug text-tinte-2 md:text-18">{a.detail}</span>
-                        {a.kinder ? (
-                          <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
-                            {a.kinder.map((kind, i) => (
-                              <span key={`${kind.name}-${i}`} className="flex items-center gap-1.5 text-16 font-bold md:text-18">
-                                <Sternmarke name={kind.name} className="size-9 text-16" />
-                                {kind.vorname}
-                              </span>
-                            ))}
-                          </span>
-                        ) : null}
-                      </span>
-                      <ArrowRight
-                        aria-hidden
-                        className="size-7 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 border-y-2 border-tinte py-6 text-20">{leer}</p>
-            )}
+            <TagesZeilen anstehend={anstehend} buehne="haus" leer={leer} />
           </section>
         </div>
         <div className="hausfenster">

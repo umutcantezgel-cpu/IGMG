@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
-import { Fliesensockel, type Anstehend } from './Hausbuehne';
+import { Fliesensockel } from './Hausbuehne';
+import type { Anstehendes } from './tagesfolge';
+import { TagesZeilen } from './TagesZeile';
 
 /** Nächstes Gebet, fertig formatiert; null = Zeiten gerade nicht verfügbar */
 export type Gebetszeile = { name: string; uhrzeit: string; um: string; morgen: string | null } | null;
@@ -38,7 +39,7 @@ export function Kinderbuehne({
   /** Abschnitt „Mein Lernweg“ mit der Stationenwand */
   lernweg: ReactNode;
   anstehendTitel: string;
-  anstehend: Anstehend[];
+  anstehend: Anstehendes;
   leer: string;
   kennungKonto: string;
   fliese: { titel: string; text: string };
@@ -92,30 +93,7 @@ export function Kinderbuehne({
             <h2 id="ansteht-titel" className="font-text text-18 font-bold text-minze">
               {anstehendTitel}
             </h2>
-            {anstehend.length ? (
-              <ul className="mt-2 border-b-2 border-gruen-700">
-                {anstehend.map((a) => (
-                  <li key={a.schluessel} className="border-t-2 border-gruen-700">
-                    <a
-                      href={a.href}
-                      className="group grid min-h-18 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
-                    >
-                      <span className="zeit text-30 leading-none text-gold">{a.wann}</span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="font-display text-20 leading-tight font-bold">{a.titel}</span>
-                        <span className="text-16 leading-snug text-minze">{a.detail}</span>
-                      </span>
-                      <ArrowRight
-                        aria-hidden
-                        className="size-7 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 border-y-2 border-gruen-700 py-5 text-20">{leer}</p>
-            )}
+            <TagesZeilen anstehend={anstehend} buehne="kind" leer={leer} />
           </section>
         </div>
       </div>

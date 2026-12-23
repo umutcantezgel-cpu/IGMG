@@ -973,3 +973,63 @@
     background: linear-gradient(to right, var(--color-koralle) 50%, transparent 50%);
   }
 }
+
+/* „Was ansteht“: Unter der laufenden Zeile füllt sich Minute für Minute ein Strich, nachts und auf der Kinderbühne in Lampenlicht */
+.tagesstrich {
+  display: block;
+  block-size: 0.375rem;
+  overflow: clip;
+  & > span {
+    display: block;
+    block-size: 100%;
+    background: var(--color-gruen-700);
+    transform-origin: 0 50%;
+  }
+  &.tagesstrich-lampe > span,
+  html[data-nacht] & > span {
+    background: var(--color-lampe);
+  }
+}
+/* Tür zur Stunde (Kinderbühne): Kurz vorher fällt Licht durch den Spalt, während des Unterrichts stehen die Flügel offen */
+.stundentor {
+  --flucht: 1;
+  position: relative;
+  inline-size: 4.5rem;
+  aspect-ratio: 4 / 5;
+  background: var(--color-gold);
+  & > span {
+    position: absolute;
+    inset: 0.25rem 0.25rem 0;
+    overflow: clip;
+    background: linear-gradient(var(--color-gold), var(--color-lampe) 62%);
+  }
+  & > span > span {
+    position: absolute;
+    inset: 0 50% 0 0;
+    border-inline-end: 1px solid var(--color-gruen-950);
+    background: linear-gradient(to left, var(--color-gruen-800), var(--color-gruen-700));
+    transform-origin: 0 50%;
+    scale: var(--flucht) 1;
+    & + span {
+      inset: 0 0 0 50%;
+      border-inline: 1px solid var(--color-gruen-950);
+      border-inline-end: 0;
+      background: linear-gradient(to right, var(--color-gruen-800), var(--color-gruen-700));
+      transform-origin: 100% 50%;
+    }
+  }
+  [data-nah] & {
+    --flucht: 0.86;
+  }
+  :is([data-stand='laeuft'], [data-stand='begonnen']) & {
+    --flucht: 0.24;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tagesstrich > span {
+    transition: scale var(--dauer-moment) var(--ease-standard);
+  }
+  .stundentor > span > span {
+    transition: scale var(--dauer-moment) var(--ease-eintritt);
+  }
+}

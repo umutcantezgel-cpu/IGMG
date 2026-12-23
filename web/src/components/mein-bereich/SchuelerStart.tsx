@@ -5,6 +5,7 @@ import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
+import { uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
 import { meineZuweisungen, zuweisungsDetails } from '@/lib/lernapp/gruppe/dienst';
@@ -38,7 +39,7 @@ export async function SchuelerStart({
 }) {
   const kontext = await ladeGruppenKontext(konto.benutzerId);
   const [gruppen, eigene, t, tk, zuweisungen] = await Promise.all([
-    meineGruppen(kontext, heute),
+    meineGruppen(kontext, heute, uhrzeitBerlin(new Date())),
     eigeneEinwilligungen(kontext, heute),
     getTranslations('lernweg'),
     getTranslations('unterricht.lernapp.kurs'),

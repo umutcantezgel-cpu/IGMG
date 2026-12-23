@@ -22,6 +22,7 @@ import { Kinderzugang, type KinderzugangTexte } from '@/components/kinder/Kinder
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { Fliese } from '@/components/website/ornament/Fliese';
+import { FachOeffner } from '@/components/mein-bereich/FachOeffner';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { Sternreihe } from '@/components/mein-bereich/Sternreihe';
@@ -323,6 +324,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         </section>
 
         <section id="kind-fehlt" aria-labelledby="fehlen-titel" className="scroll-mt-6">
+          <FachOeffner />
           <h2 id="fehlen-titel" className="sr-only">
             {t('fehlenTitel')}
           </h2>
@@ -335,7 +337,8 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                 </span>
                 <ChevronDown aria-hidden className="klapppfeil" />
               </summary>
-              <div className="flex flex-col gap-5 bg-weiss px-4 pt-5 pb-6 md:p-8">
+              {/* Ziel von „… fehlt heute“ auf der Startseite: Das Blatt geht dabei auf (FachOeffner) */}
+              <div id="kind-fehlt-heute" className="flex scroll-mt-28 flex-col gap-5 bg-weiss px-4 pt-5 pb-6 md:p-8">
                 <p className="max-w-text text-16 text-pretty text-tinte-2">{t('fehlenText')}</p>
                 <FehlmeldungFormular lernendeId={id} termine={fehlTermine} texte={fehlTexte} />
               </div>

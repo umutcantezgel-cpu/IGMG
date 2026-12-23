@@ -49,6 +49,24 @@
         "untertitel": "Ihr persönlicher Bereich bei der IGMG Wetzlar.",
         "untertitelKind": "Schön, dass du da bist!",
         "ansteht": "Was ansteht",
+        "tag": {
+          "heute": "Heute",
+          "ort": "Ort",
+          "stand": {
+            "heute": "beginnt um",
+            "laeuft": "läuft bis",
+            "begonnen": "begonnen um",
+            "vorbei": "vorbei seit"
+          },
+          "kurz": {
+            "laeuft": "läuft",
+            "begonnen": "hat begonnen",
+            "vorbei": "vorbei"
+          },
+          "fehltHeute": "{name} fehlt heute",
+          "anwesenheit": "Anwesenheit öffnen",
+          "eingetragen": "Anwesenheit: {anzahl} eingetragen"
+        },
         "bereiche": "Ihre Bereiche",
         "bereicheKind": "Deine Bereiche",
         "kontoTitelKind": "Dein Zugang",
@@ -440,6 +458,24 @@
         "untertitel": "IGMG Wetzlar’daki kişisel alanınız.",
         "untertitelKind": "Burada olman çok güzel!",
         "ansteht": "Sırada ne var",
+        "tag": {
+          "heute": "Bugün",
+          "ort": "Yer",
+          "stand": {
+            "heute": "Başlangıç",
+            "laeuft": "Sürüyor, bitiş",
+            "begonnen": "Başladı",
+            "vorbei": "Bitti"
+          },
+          "kurz": {
+            "laeuft": "Sürüyor",
+            "begonnen": "Başladı",
+            "vorbei": "Bitti"
+          },
+          "fehltHeute": "{name} bugün gelemiyor",
+          "anwesenheit": "Yoklamayı aç",
+          "eingetragen": "Yoklama: {anzahl} kayıtlı"
+        },
         "bereiche": "Alanlarınız",
         "bereicheKind": "Alanların",
         "kontoTitelKind": "Girişin",
@@ -831,6 +867,24 @@
         "untertitel": "Your personal area at IGMG Wetzlar.",
         "untertitelKind": "Great to have you here!",
         "ansteht": "Coming up",
+        "tag": {
+          "heute": "Today",
+          "ort": "Place",
+          "stand": {
+            "heute": "starts at",
+            "laeuft": "on until",
+            "begonnen": "started at",
+            "vorbei": "ended at"
+          },
+          "kurz": {
+            "laeuft": "on now",
+            "begonnen": "has started",
+            "vorbei": "over"
+          },
+          "fehltHeute": "{name} can’t come today",
+          "anwesenheit": "Open attendance",
+          "eingetragen": "Attendance: {anzahl} recorded"
+        },
         "bereiche": "Your areas",
         "bereicheKind": "Your areas",
         "kontoTitelKind": "Your access",
