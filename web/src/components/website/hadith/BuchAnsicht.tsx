@@ -16,6 +16,7 @@ import { BuchDeckel } from './BuchDeckel';
 import { BuecherregalKlein } from './Buecherregal';
 import { einbaende, einbandStil } from './einband';
 import { HadithListe } from './HadithListe';
+import { LesestelleMerken } from './LesestelleMerken';
 import { QuellenZeile } from './QuellenZeile';
 import { TeilNavigation } from './TeilNavigation';
 
@@ -124,6 +125,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
               gegliedert
             />
           ) : null}
+          <LesestelleMerken buch={b.nr} teil={teil} />
           {teil < teile ? (
             <Link
               href={buchTeilZiel(b.nr, teil + 1)}

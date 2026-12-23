@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { HadithLeseband } from '@/components/website/hadith/Leseband';
 import { Buecherregal } from '@/components/website/hadith/Buecherregal';
 import { QuellenZeile } from '@/components/website/hadith/QuellenZeile';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -59,7 +60,7 @@ export default async function BukhariSeite() {
         />
       </div>
       {schalter && u.buecher.length ? (
-        <nav aria-labelledby="hadith-buecher" className="overflow-x-clip bg-gruen-950 text-weiss">
+        <nav aria-labelledby="hadith-buecher" data-regal className="overflow-x-clip bg-gruen-950 text-weiss">
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-6 pb-abschnitt md:gap-14 md:px-8 md:pt-abschnitt">
             <div className="grid items-end gap-x-16 gap-y-3 md:gap-y-4 lg:grid-cols-2">
               <h2 id="hadith-buecher" className="text-display-1 font-bold">
@@ -67,6 +68,7 @@ export default async function BukhariSeite() {
               </h2>
               <p className="max-w-text text-18 leading-snug text-pretty md:text-20 md:leading-normal">{t('regalText')}</p>
             </div>
+            <HadithLeseband />
             <Buecherregal buecher={u.buecher} />
           </div>
         </nav>

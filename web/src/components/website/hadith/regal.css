@@ -141,6 +141,104 @@
   }
 }
 
+/* ---------- Leseband: Das zuletzt gelesene Buch steht vor, das Band hängt heraus ---------- */
+.leseband-platz {
+  display: none;
+  min-block-size: 5rem;
+  &[data-gemerkt],
+  &:has(> a) {
+    display: flex;
+  }
+}
+.leseband-weg {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-block-size: 5rem;
+  padding-inline: 1.25rem 1.5rem;
+  background: var(--color-zypresse);
+  color: var(--color-weiss);
+  text-decoration: none;
+  outline-color: var(--color-weiss);
+  transition: background-color var(--dauer-rueckmeldung);
+  &:hover {
+    background: var(--color-salbei);
+    color: var(--color-weiss);
+  }
+}
+.leseband-zeichen {
+  align-self: flex-start;
+  inline-size: 2rem;
+  block-size: auto;
+  /* Das Band hängt über die Kante des Schilds */
+  margin-block: 0 -0.75rem;
+}
+.regal > li[data-gelesen] a {
+  z-index: 1;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 3rem;
+    inline-size: 1.125rem;
+    block-size: 2.25rem;
+    background:
+      linear-gradient(
+        to right,
+        transparent 2px,
+        var(--color-gold-tief) 2px 3px,
+        transparent 3px calc(100% - 3px),
+        var(--color-gold-tief) calc(100% - 3px) calc(100% - 2px),
+        transparent 0
+      ),
+      var(--color-gold);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  @media (width >= 48rem) {
+    translate: 0 -1.75rem;
+    &:is(:hover, :focus-visible) {
+      translate: 0 -2.25rem;
+    }
+    &::after {
+      inset-inline-end: calc(50% - 0.5625rem);
+      block-size: 3.75rem;
+    }
+  }
+}
+.regalreihe i[data-gelesen] {
+  position: relative;
+  flex-basis: 1.75rem;
+  translate: 0 -1rem;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(50% - 0.375rem);
+    inline-size: 0.75rem;
+    block-size: 1.75rem;
+    background: var(--color-gold);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .regal > li[data-gelesen] a::after,
+  .regalreihe i[data-gelesen]::after {
+    transform-origin: 50% 0;
+    animation: leseband-faellt 900ms var(--ease-austritt) 400ms backwards;
+  }
+}
+@keyframes leseband-faellt {
+  0% {
+    transform: scaleY(0);
+  }
+  45% {
+    transform: scaleY(1.12) rotate(3deg);
+  }
+  72% {
+    transform: scaleY(0.97) rotate(-2deg);
+  }
+}
+
 /* ---------- Die ganze Sammlung auf einem Brett (Einstieg) ---------- */
 .regalreihe {
   display: flex;

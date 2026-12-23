@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { HadithLeseband } from '@/components/website/hadith/Leseband';
 import { Regalreihe } from '@/components/website/hadith/Buecherregal';
 import { Doubluere } from '@/components/website/hadith/Doubluere';
 import { HadithTafel } from '@/components/website/hadith/HadithTafel';
@@ -140,13 +141,14 @@ export default async function HadithSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="hadith-wege" className="bg-gruen-950 text-weiss">
+      <section aria-labelledby="hadith-wege" data-regal className="bg-gruen-950 text-weiss">
         {/* Alle Bücher der Sammlung auf einem Brett; das Buch der Tafel oben ist herausgezogen */}
         {u.buecher.length ? <Regalreihe buecher={u.buecher} nr={tafel?.buchNr} /> : null}
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 py-abschnitt-klein md:gap-8 md:px-8 md:py-abschnitt">
           <h2 id="hadith-wege" className="text-display-2 font-bold">
             {t('wege.titel')}
           </h2>
+          {sicht.buecherVerlinken ? <HadithLeseband /> : null}
           <ul className="flex flex-col border-t-2 border-weiss">
             {u.auswahlAnzahl > 0 ? (
               <>

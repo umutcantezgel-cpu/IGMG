@@ -312,6 +312,7 @@ Die öffentlichen Seiten setzen **keine Cookies**. Zur Bedienung speichert die W
 | `igmg-quran-einstellungen` | Lesemodus, Ausgabe, Schriftgröße, Tajwid an/aus | beim Ändern der Ansicht | Leser wie zuletzt eingestellt |
 | `igmg-quran-weiterlesen` | zuletzt gelesene Stelle (Sure, Vers) | beim Lesen | „Weiterlesen“ |
 | `igmg-elifbe-fortschritt` | gelöste Übungen je Buchstabe | beim Üben | Fortschritt im Elifbe |
+| `igmg-hadith-weiterlesen` | zuletzt gelesene Stelle der Hadith-Sammlung (Buch, Teil, Nummer) | beim Lesen | Leseband im Bücherregal |
 | `igmg-quran-offline` | Liste der offline gespeicherten Koranseiten (Adresse, Titel, Größe, Datum) | nur nach „Offline speichern“ | Übersicht und Entfernen der gespeicherten Seiten |
 | `igmg-nacht` | `an`, `aus` oder `himmel` | wenn Sie die Nachtfassung umschalten | Helligkeit wie zuletzt gewählt |
 | `igmg-tesbih` | Zählerstand, Länge der Kette, Farbe, Ton an/aus | beim Zählen oder Einstellen auf `/tesbih` | Stand bleibt beim nächsten Besuch |
@@ -329,7 +330,7 @@ Außerdem hält der **Service Worker** (`/sw.js`) öffentliche Seiten der Gebets
 
 ### Hinweise für die Prüfung
 
-- **Schlüsselnamen (vereinheitlicht 13.10.2026):** alle mit Präfix `igmg-` (geprüft in `web/tests/e2e/datenschutz.spec.ts`): `igmg-konzepthinweis-gesehen`, `igmg-gebetszeiten-ort`, `igmg-push-auswahl`, `igmg-quran-einstellungen`, `igmg-quran-weiterlesen`, `igmg-quran-lesezeichen` (Koran-Leser schreibt, Mein Bereich liest), `igmg-quran-offline`, `igmg-elifbe-fortschritt`, `igmg-mitteilung-mein-bereich` (F-38). Vor der Veröffentlichung gegen den Code prüfen.
+- **Schlüsselnamen (vereinheitlicht 13.10.2026):** alle mit Präfix `igmg-` (geprüft in `web/tests/e2e/datenschutz.spec.ts`): `igmg-konzepthinweis-gesehen`, `igmg-gebetszeiten-ort`, `igmg-push-auswahl`, `igmg-quran-einstellungen`, `igmg-quran-weiterlesen`, `igmg-quran-lesezeichen` (Koran-Leser schreibt, Mein Bereich liest), `igmg-quran-offline`, `igmg-hadith-weiterlesen`, `igmg-elifbe-fortschritt`, `igmg-mitteilung-mein-bereich` (F-38). Vor der Veröffentlichung gegen den Code prüfen.
 - Cookies der Anmeldung: siehe Baustein 2.
 - Service Worker: `web/public/sw.js` (Kopfkommentar: nie vorhalten: Verwaltung, API, Medien-Uploads, Server Actions).
 

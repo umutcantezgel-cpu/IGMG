@@ -39,6 +39,7 @@ export async function Buecherregal({ buecher }: { buecher: HadithBuchKurz[] }) {
           <li
             key={b.nr}
             id={i % 10 === 0 ? `regal-${b.nr}` : undefined}
+            data-buch={b.nr}
             style={
               {
                 ...einbandStil(baende[i]),
@@ -116,6 +117,7 @@ export function Regalreihe({ buecher, nr }: { buecher: HadithBuchKurz[]; nr?: nu
       {buecher.map((b, i) => (
         <i
           key={b.nr}
+          data-buch={b.nr}
           className={b.nr === nr ? 'regalreihe-auf' : undefined}
           style={
             {

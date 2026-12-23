@@ -134,6 +134,7 @@ export async function HadithListe({
         <li key={h.nummer} style={KARTE_STIL} className="border-t border-linie first:border-t-0">
           <article
             id={anker}
+            data-im-buch={s.hadith ?? 0}
             aria-labelledby={`${anker}-t`}
             className="flex scroll-mt-4 flex-col gap-4 py-6 target:bg-sand md:gap-5 md:py-12"
           >
