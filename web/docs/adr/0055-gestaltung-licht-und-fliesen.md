@@ -241,3 +241,26 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     Konto-Seiten, `verwaltung.css`, `listen.css` und `druckwerkstatt.css` das der Verwaltung, `anzeige.css` und
     `vorfuehrung.css` die Bausteine selbst. `globals.css` holt nur, was öffentliche Seiten brauchen. Klassennamen bleiben im ganzen
     Projekt eindeutig, weil Seiten beim Wechsel ihr CSS behalten. In diesen Dateien keine Tailwind-Funktionen (`--alpha()`).
+11. **Zurück im Browser** ist kein harter Schnitt: `beobachteZurueck` (`SeitenUebergang.tsx`) hört auf die Navigation API und lässt den
+    neuen Inhalt 1,5rem aus der Gegenrichtung kommen. Die gemerkte Rollstelle bleibt; zeigt der Browser selbst eine Geste
+    (`hasUAVisualTransition`) oder ist Bewegung reduziert, geschieht nichts.
+12. **Klappfelder im Kopf** rollen als Bahn hinter einem Fenster herunter und wieder hinauf (`.klappblende`, `.klappbahn`); beim
+    Wechsel von einem Menü zum nächsten bleibt das Feld stehen, nur sein Inhalt kommt aus der Richtung des neuen Punkts.
+    Schließen ohne Ausblenden, sonst stehen zwei Texte übereinander.
+13. **Pfeile** in Knöpfen und Verweisen rücken unter Zeiger und Fokus 0,25rem weiter und federn zurück (Grundregel in `globals.css`,
+    bei `dir="rtl"` gespiegelt). Gefüllte Knöpfe gehen eine Grün-Stufe weiter (`knopf-licht`), statt durchsichtig zu werden.
+14. **Begleiter des Seitenwechsels:** Fuß, Daumenleiste und „Weiter mit“ tragen `data-geht` und gehen mit der alten Seite. Alles, was
+    sich mit `<details>` öffnet, nimmt den gemeinsamen Aufklapper in `globals.css`.
+15. **Der Fliesenhimmel zeichnet seine Reihen als Muster** statt mit Masken (`ornament/Himmel.tsx`), die Spiegelung der Wortmarke im Fuß
+    ist ein Farbverlauf in der Schrift. Masken und Filter im Fuß ließen das Rollen am Seitenende stocken.
+
+## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
+
+1. **Termine tragen ihre Zeichnung** (`veranstaltungen/bildwahl.ts`, `TerminBild.tsx`): Stichwort im Titel, sonst Rubrik, bei Trauer die
+   ruhige Fliese. Die Wand dahinter hat die Farbe der Gruppe. Beim Öffnen wandert das Bild in die Nische der Eintrittskarte und
+   steht dort auf der Linie wie auf einem Brett.
+2. **Dasselbe Bild beim Teilen:** Die Vorschaubilder von Terminen und Neuigkeiten (`lib/seo/og-bild.tsx`) zeichnen die Nische nach.
+   Die Farbklassen der Zeichnungen werden dafür in Werte aus `OG_FARBEN` übersetzt (Spiegel der Tokens, geprüft).
+3. **„Unsere Werte“ sind ein Säulengang** (`ueber-uns/Werte.tsx`, `werte.css`): Die Seite nennt sie Grundpfeiler, also trägt jeder Wert
+   eine Säule mit Rautenkapitell. Beim Rollen wachsen die Säulen aus ihren Steinen, dann setzt sich die Mauer mit den rot-hellen
+   Bögen darauf. Hinter den Bögen steht der Himmel der laufenden Gebetszeit. Texte und Sockel bewegen sich nie.

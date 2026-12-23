@@ -41,6 +41,8 @@ Nachbauten einzelner Seiten.
 | 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde, Kıblenümâ, Tesbih, Menübilder | fertig |
 | 13 | Grün statt Blau auf Flächen, Gang durchs Tor, Weg der Gemeinde, Wochenteppich, lebende Kacheln, Bilderschatz, Sadaka-Stein | fertig |
 | 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
+| 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | läuft |
+| 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Rest der Jury-Liste | läuft |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -63,3 +65,5 @@ Nachbauten einzelner Seiten.
   Jury umgebaut; dazu Wandbord, Bausteine freier Seiten, Tablet-Breiten.
 - 23.12.2026: `a939bf85` live. Bewegung flüssiger: Torweg, Seitenwechsel und Türen am Seitenende laufen als reine Ebenen,
   Federkurven als Token (ADR 0055, Fortschreibung „Flüssig“).
+- 23.12.2026: Kopfmenüs, Pfeile, Zurück-Weg und Fuß flüssig gemacht; Termine tragen ihre Zeichnung in Liste, Eintrittskarte und
+  Vorschaubild; „Unsere Werte“ als Säulengang (ADR 0055, Fortschreibungen „Flüssig“ Nr. 11–15 und „Bilder, die etwas sagen“).

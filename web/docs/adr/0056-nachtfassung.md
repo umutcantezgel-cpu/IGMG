@@ -21,6 +21,8 @@ Bereich, Lern-App und Verwaltung.
    auch QR-Codes scanbar. Eine Linie direkt auf dem Grund nimmt `stroke-current text-tinte`.
 3. **Helle Inseln.** Auf Gold, hellem Türkis und Lampenlicht gilt der Tag weiter, samt dunkler Schrift. Papier bleibt Papier: Brief,
    Umschlag, Kalenderblatt und Druckvorschau tragen `data-taglicht`. Dunkle Flächen ohne weiße Schrift tragen `data-dunkel`.
+   Fortschreibung 23.12.2026: Große Papierflächen, die sonst das halbe Fenster hell machen (Brief auf `/kontakt`, Seekarte auf
+   `/hadsch-umra`, Rolle auf `/vorstand`), tragen `data-taglicht="papier"` und werden nachts zu dunklem Papier (`nacht.css`, Regel 4).
 4. **Der Besucher wählt.** Voreingestellt ist der Tag. Im Kopf (am Telefon im Menü) schaltet ein Knopf um, im Fuß stehen „Tag“,
    „Nacht“ und „Nacht ab Isha“: Dann wird die Seite mit dem Nachtgebet dunkel und mit der Morgendämmerung wieder hell. Die Wahl
    liegt nur im Gerät (`localStorage`, `igmg-nacht`), es gibt keinen Cookie.
