@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { KoranNavigation, StatusPille } from '@/components/verwaltung/koran/Teile';
 import { QURAN_RECHTE, verlangeKoranZugang } from '@/components/verwaltung/koran/zugang';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
 import { ladeTajwidVerwaltung, type TajwidVerwaltung } from '@/server/queries/verwaltung/koran';
@@ -42,20 +43,24 @@ export default async function TajwidSeite() {
         <TabellenRahmen
           beschriftung={t('tajwid.tabelle')}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <Listenreihe>
               {regeln.map((r) => (
                 <ListenKarte
                   key={r.schluessel}
                   titel={r.name.de}
+                  href={`/verwaltung/koran/tajwid/${r.schluessel}`}
+                  oeffnen={t('tajwid.bearbeitenAria', { name: r.name.de })}
                   angaben={[
                     { label: t('tajwid.spalteFamilie'), wert: familie(r) },
+                    {
+                      label: t('tajwid.spalteStatus'),
+                      wert: <Statusstern ton={FREIGABE_STERN[r.status]}>{t(`status.${r.status}`)}</Statusstern>,
+                    },
                     { label: t('tajwid.spalteTexte'), wert: texte(r) },
-                    { label: t('tajwid.spalteStatus'), wert: <StatusPille status={r.status} /> },
                   ]}
-                  aktionen={bearbeiten(r)}
                 />
               ))}
-            </ul>
+            </Listenreihe>
           }
         >
           <table className="w-full text-start">

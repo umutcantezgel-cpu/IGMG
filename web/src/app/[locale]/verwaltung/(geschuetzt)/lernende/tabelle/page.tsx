@@ -1,5 +1,4 @@
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
-import NextLink from 'next/link';
+import { Pointer, ShieldCheck } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { DarstellungWahl } from '@/components/verwaltung/lernen/DarstellungWahl';
@@ -34,19 +33,8 @@ export default async function Schuelertabelle({ searchParams }: PageProps<'/[loc
 
   return (
     <>
-      <NextLink
-        href="/verwaltung/lernende"
-        className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-      >
-        <ArrowLeft aria-hidden className="size-5" />
-        {t('zurueck')}
-      </NextLink>
-      <VerwaltungsKopf
-        titel={t('titel')}
-        kennung={tg('gruppe.inhalte')}
-        einleitung={t('einleitung')}
-        aktion={<DarstellungWahl aktiv="tabelle" />}
-      />
+      {/* Zurück zur Liste führt der Umschalter „Liste | Tabelle“; die Erklärung steht unter der Tabelle, damit sie gleich zu sehen ist */}
+      <VerwaltungsKopf titel={t('titel')} kennung={tg('gruppe.inhalte')} aktion={<DarstellungWahl aktiv="tabelle" />} />
       {Number.isFinite(importiert) && importiert > 0 ? <Meldung art="erfolg">{t('importiert', { anzahl: importiert })}</Meldung> : null}
       <SchuelerTabelle
         zeilen={zeilen}
@@ -56,10 +44,16 @@ export default async function Schuelertabelle({ searchParams }: PageProps<'/[loc
         mitBeitrag={mitBeitrag}
         rechte={{ bearbeiten: darf(a.rollen, 'lernende.bearbeiten'), aufnehmen: darf(a.rollen, 'lernende.aufnehmen') }}
       />
-      <p className="flex items-start gap-2 text-16 text-tinte-2">
-        <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
-        {t('protokolliert')}
-      </p>
+      <div className="-mt-5 flex flex-col gap-3 text-16 text-tinte-2">
+        <p className="flex items-start gap-2">
+          <Pointer aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {t('einleitung')}
+        </p>
+        <p className="flex items-start gap-2">
+          <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {t('protokolliert')}
+        </p>
+      </div>
     </>
   );
 }

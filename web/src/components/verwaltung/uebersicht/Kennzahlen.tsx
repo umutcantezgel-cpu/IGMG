@@ -1,8 +1,8 @@
-import { ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
-import { FachInhalt } from '@/components/verwaltung/brief/Umschlag';
+import { getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { HANDLUNGS_MODULE } from '@/components/verwaltung/shell/module';
-import { cn } from '@/lib/utils';
+import { Ding } from '@/components/website/ornament/Dinge';
 import type { KennzahlModul } from './sichtbarkeit';
 
 export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: string; wert: number; hinweis: string };
@@ -10,69 +10,65 @@ export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: s
 /** Bereiche, in denen Arbeit liegen bleibt: Ihre Zahl ist eine Aufgabe, nicht nur eine Auskunft */
 export const istVorgang = (k: { schluessel: KennzahlModul }) => (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel);
 
-const FACH: Partial<Record<KennzahlModul, { fuellung: string; zettel: boolean }>> = {
-  eingaenge: { fuellung: 'fill-salbei', zettel: false },
-  postfach: { fuellung: 'fill-kobalt', zettel: false },
-  tickets: { fuellung: 'fill-koralle', zettel: true },
-};
+/** Der Umschlag unter dem Brief: vorn die Laschen, die Naht läuft auf das Siegel zu. */
+function Umschlagfront() {
+  return (
+    <svg viewBox="0 0 200 88" preserveAspectRatio="none" aria-hidden className="posthuelle-front">
+      <path d="M0 0 100 58 200 0V88H0z" className="fill-gold" />
+      <path d="M0 88 78 45l22 13 22-13 78 43z" className="fill-lampe" />
+      <path d="M200 0v88l-78-43z" className="fill-gold-tief" fillOpacity=".22" />
+    </svg>
+  );
+}
 
 /**
- * Kennzahlen der Übersicht (Blatt V01, ADR 0055): das Regal am Eingang. Was wartet, steckt als Brief oder Zettel im Fach und
- * schaut heraus – man sieht es, bevor man liest; ein leeres Fach ist leer. Daneben, ruhiger, der Bestand der Website als
- * Zeilen. Am Telefon stehen die Fächer nebeneinander und passen ohne Wischen.
+ * Was wartet und was da ist (Blatt V01, ADR 0055, Welle 14). Auf dem Brett der Startbühne steht die wartende Post: je Bereich ein
+ * Umschlag, der Brief darin nennt ihn, das Siegel trägt die Zahl, dahinter schauen weitere Briefe hervor – jeder führt hin.
+ * Wartet nichts, ist das Pult aufgeräumt und der Tee steht bereit. Unter dem Brett liegt klein der Bestand; Nullen sind leise.
  */
-export function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]; titel: string }) {
+export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]; titel: string }) {
+  const t = await getTranslations('verwaltung.uebersicht.tag');
   const vorgaenge = kacheln.filter(istVorgang);
-  const bestand = kacheln.filter((k) => !istVorgang(k));
+  const post = vorgaenge.filter((k) => k.wert > 0);
+  // Was eine Zahl hat, steht vorn; die Nullen folgen in der Reihenfolge der Seitenleiste
+  const bestand = [...kacheln.filter((k) => !istVorgang(k) && k.wert > 0), ...kacheln.filter((k) => k.wert === 0)];
   return (
-    <section
-      aria-label={titel}
-      className={cn('grid gap-x-10 gap-y-4', vorgaenge.length > 0 && bestand.length > 0 && 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')}
-    >
-      {vorgaenge.length ? (
-        <ul className="flex gap-1.5 border-t-8 border-koralle bg-gold p-1.5 max-md:-mx-4 md:gap-3 md:p-3">
-          {vorgaenge.map((k) => (
-            <li key={k.schluessel} className="flex min-w-0 flex-1">
-              <NextLink href={k.pfad} className="group flex w-full min-w-0 druck flex-col no-underline outline-offset-2 outline-gruen-950">
-                <span
-                  aria-hidden
-                  className="relative block h-20 overflow-clip bg-gruen-950 shadow-[inset_0_0.75rem_1rem_var(--color-tinte)] md:h-36"
-                >
-                  <FachInhalt
-                    anzahl={k.wert}
-                    fuellung={FACH[k.schluessel]?.fuellung ?? 'fill-gruen-700'}
-                    zettel={FACH[k.schluessel]?.zettel}
-                  />
-                </span>
-                <span className="flex flex-1 flex-col bg-weiss p-2.5 text-tinte transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-lampe md:p-4">
-                  <span className="order-2 text-16 leading-tight font-bold break-words hyphens-auto md:text-20">{k.label} </span>
-                  <span className={cn('order-1 zeit text-48 leading-none md:text-anzeige-64', k.wert === 0 && 'text-tinte-3')}>
-                    {k.wert}
+    <section aria-label={titel} className="pult-ablage">
+      <div className="pult-brett">
+        {vorgaenge.length ? (
+          <p className="pult-satz">{t('wartet', { anzahl: vorgaenge.reduce((summe, k) => summe + k.wert, 0) })}</p>
+        ) : null}
+        {post.length ? (
+          <ul className="pult-post">
+            {post.map((k, i) => (
+              <li key={k.schluessel} data-taglicht="" style={{ '--i': i } as CSSProperties}>
+                <NextLink href={k.pfad} className="group posthuelle outline-gruen-950">
+                  {k.wert > 1 ? <span aria-hidden className="posthuelle-brief posthuelle-dahinter" /> : null}
+                  {k.wert > 2 ? <span aria-hidden className="posthuelle-brief posthuelle-dahinter rotate-3!" /> : null}
+                  <span className="posthuelle-brief">
+                    <span className="text-16 leading-tight font-bold md:text-18">{k.label} </span>
+                    <span className="text-16 leading-tight text-tinte-2 max-md:sr-only"> {k.hinweis}</span>
                   </span>
-                  <span className="order-3 text-16 leading-snug text-tinte-2 max-md:sr-only"> {k.hinweis}</span>
-                </span>
-              </NextLink>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+                  <Umschlagfront />
+                  <span className="posthuelle-siegel bg-koralle zeit text-24 leading-none text-weiss sternform">{k.wert}</span>
+                </NextLink>
+              </li>
+            ))}
+          </ul>
+        ) : vorgaenge.length ? (
+          <Ding name="tee" className="pult-tee" />
+        ) : null}
+      </div>
       {bestand.length ? (
-        <ul className="flex flex-col border-b-2 border-tinte">
+        <ul className="pult-bestand">
           {bestand.map((k) => (
-            <li key={k.schluessel} className="flex flex-1 border-t-2 border-tinte">
-              <NextLink
-                href={k.pfad}
-                className="group grid min-h-16 flex-1 druck grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
-              >
-                <span className="col-start-2 row-start-1 flex flex-col">
-                  <span className="text-20 leading-tight font-bold">{k.label} </span>
-                  <span className="text-16 leading-snug text-tinte-2"> {k.hinweis}</span>
+            <li key={k.schluessel} data-null={k.wert === 0 ? '' : undefined}>
+              <NextLink href={k.pfad} className="druck text-tinte no-underline hover:text-tinte">
+                <span className="flex min-w-0 flex-col">
+                  <span className="bestand-name">{k.label} </span>
+                  <span className="text-16 leading-tight text-tinte-2"> {k.hinweis}</span>
                 </span>
-                <span className={cn('col-start-1 row-start-1 zeit text-48 leading-none', k.wert === 0 && 'text-tinte-3')}>{k.wert}</span>
-                <ArrowRight
-                  aria-hidden
-                  className="col-start-3 row-start-1 size-6 motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1"
-                />
+                <span className="bestand-zahl zeit">{k.wert}</span>
               </NextLink>
             </li>
           ))}

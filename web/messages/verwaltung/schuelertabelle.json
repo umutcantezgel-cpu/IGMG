@@ -19,6 +19,11 @@
       "beschriftung": "Werkzeuge der Tabelle",
       "hinzufuegen": "Schüler/in hinzufügen",
       "importieren": "Aus Google-Tabelle importieren",
+      "importierenKurz": "Importieren",
+      "exportierenKurz": "Exportieren",
+      "mehr": "Mehr Werkzeuge",
+      "filterZeigen": "Filter je Spalte zeigen",
+      "filterVerbergen": "Filter je Spalte verbergen",
       "exportieren": "Als CSV exportieren",
       "exportierenLabel": "Als CSV exportieren: die angezeigte Ansicht ohne Gesundheitsangaben und ohne Bankverbindung",
       "exportHinweis": "Suche und Filter über Gesundheit und Notizen gelten im Export nicht. Die CSV-Datei enthält {anzahl, plural, =0 {keine Zeile} one {# Zeile} other {# Zeilen}}.",
@@ -57,9 +62,10 @@
       "formular": "Formular zurück",
       "sepa": "SEPA-Mandat",
       "fehlt": {
-        "formular": "{anzahl, plural, one {# fehlt noch – anzeigen} other {# fehlen noch – anzeigen}}",
-        "sepa": "{anzahl, plural, one {# ohne Mandat – anzeigen} other {# ohne Mandat – anzeigen}}"
+        "formular": "{anzahl, plural, one {# fehlt noch} other {# fehlen noch}}",
+        "sepa": "{anzahl, plural, one {# ohne Mandat} other {# ohne Mandat}}"
       },
+      "anzeigen": "anzeigen",
       "vollstaendig": "Vollständig."
     },
     "klasse": {
@@ -68,6 +74,11 @@
       "grundkurs": "Grundkurs (TE)",
       "oo": "OÖ",
       "ohne": "Ohne Klasse"
+    },
+    "klasseTuerkisch": {
+      "kindergarten": "Anasınıfı",
+      "vorbereitung": "Hazırlık",
+      "grundkurs": "TE"
     },
     "klasseKurz": {
       "kindergarten": "Kindergarten",
@@ -129,6 +140,7 @@
       "abgemeldetAm": "seit {datum}",
       "speichert": "Speichert …",
       "gespeichert": "Gespeichert",
+      "name": "Name",
       "oeffnen": "Ansehen",
       "oeffnenLabel": "Ansehen: {name}",
       "keineAngabe": "–",
@@ -137,6 +149,14 @@
       "notizPlus": "Notiz",
       "abmeldenPlus": "Abmelden …",
       "wiederPlus": "Wieder aufnehmen …"
+    },
+    "zeile": {
+      "mehr": "Mehr zu: {titel}",
+      "schliessen": "Schließen",
+      "website": "Auf der Website ansehen",
+      "papierkorb": "In den Papierkorb",
+      "wiederherstellen": "Wiederherstellen",
+      "loeschen": "Endgültig löschen …"
     },
     "leer": {
       "titel": "Noch keine Schülerinnen und Schüler",

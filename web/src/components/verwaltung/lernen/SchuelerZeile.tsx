@@ -6,7 +6,8 @@ import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { KLASSEN_FARBE } from '@/components/verwaltung/lernen/Klassenbuch';
-import { pille, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
+import { pille } from '@/components/verwaltung/lernen/stil';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { KLASSEN_VERWALTUNG } from '@/lib/lernen/schueler';
 import { alterText, datumDe, GESCHLECHTER_TABELLE, type ElternZelle, type SchuelerZeile, type Spalte } from '@/lib/lernen/tabelle';
 import { cn } from '@/lib/utils';
@@ -41,8 +42,8 @@ export const SPALTEN_ART: Record<Spalte, SpaltenArt> = {
 /** Mindestbreiten je Spalte (Abstands-Skala der Tokens). */
 export const SPALTEN_BREITE: Record<Spalte, string> = {
   nr: 'min-w-24',
-  vorname: 'min-w-36',
-  nachname: 'min-w-36',
+  vorname: 'min-w-38',
+  nachname: 'min-w-38',
   geburtsdatum: 'min-w-40',
   alter: 'min-w-24',
   klasse: 'min-w-48',
@@ -54,6 +55,15 @@ export const SPALTEN_BREITE: Record<Spalte, string> = {
   sepa: 'min-w-44',
   notiz: 'min-w-64',
   status: 'min-w-44',
+};
+
+/**
+ * Feste Spalten beim seitlichen Blättern: ab 768 px Vor- und Nachname nebeneinander, am Telefon eine Spalte mit beiden.
+ * Die feste Breite von „Vorname“ ist zugleich der Abstand des Nachnamens zum Rand.
+ */
+export const FESTE_SPALTE: Partial<Record<Spalte, string>> = {
+  vorname: 'sticky left-0 z-1 w-38 max-w-38',
+  nachname: 'md:sticky md:left-38 md:z-1 md:w-38 md:max-w-38',
 };
 
 const MAX: Partial<Record<Spalte, number>> = { nr: NR_MAX, vorname: NAME_MAX, nachname: NAME_MAX, gesundheit: GESUNDHEIT_MAX };
@@ -264,12 +274,13 @@ function ZellenEditor({
 function ElternAnzeige({ e }: { e: ElternZelle }) {
   const t = useTranslations('verwaltung.schuelertabelle');
   return (
-    <span className="flex min-w-0 flex-col gap-0.5">
-      <span className="flex flex-wrap items-center gap-1.5">
-        <span className="font-bold">{e.name || t('tabelle.keineAngabe')}</span>
-        {e.rolle ? <span className={pilleNeutral}>{t(`rolle.${e.rolle}`)}</span> : null}
-      </span>
-      {e.telefon ? <span className="text-tinte-2 tabular-nums">{e.telefon}</span> : null}
+    <span className="flex min-w-0 flex-col">
+      <span className="font-bold">{e.name || t('tabelle.keineAngabe')}</span>
+      {e.rolle || e.telefon ? (
+        <span className="whitespace-nowrap text-tinte-2 tabular-nums">
+          {[e.rolle ? t(`rolle.${e.rolle}`) : null, e.telefon].filter(Boolean).join(' · ')}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -307,7 +318,15 @@ function ZellenInhalt({
     case 'nr':
       return <span className="tabular-nums">{z.nr}</span>;
     case 'vorname':
-      return <span>{z.vorname}</span>;
+      return (
+        <>
+          <span className="block truncate">{z.vorname}</span>
+          {/* Telefon: Der Nachname steht mit in der festen Spalte; vorgelesen wird er in seiner eigenen */}
+          <span aria-hidden className="block truncate font-normal text-tinte-2 md:hidden">
+            {z.nachname}
+          </span>
+        </>
+      );
     case 'nachname':
       return <span>{z.nachname}</span>;
     case 'geburtsdatum':
@@ -332,14 +351,14 @@ function ZellenInhalt({
     case 'formular':
       return (
         <span className="flex items-center gap-2">
-          {/* Trefferfläche 48 × 48 px (WCAG 2.5.8, K-11) über ::after; nach oben nur bis zum Zellrand (py-2), Rest nach unten */}
+          {/* Trefferfläche 48 × 48 px (WCAG 2.5.8, K-11) über ::after */}
           <span
             aria-hidden
             data-haken
             className={cn(
               'inline-flex size-6 shrink-0 items-center justify-center rounded-sm border-2 transition-colors motion-reduce:transition-none',
               z.formularZurueckAm ? 'border-gruen-950 bg-gruen-950 text-weiss' : 'border-rand bg-weiss',
-              bearbeitbar && 'relative cursor-pointer after:absolute after:-inset-x-3 after:-top-2 after:-bottom-4',
+              bearbeitbar && 'relative cursor-pointer after:absolute after:-inset-3',
             )}
           >
             {z.formularZurueckAm ? <Check className="size-4" strokeWidth={3} /> : null}
@@ -372,9 +391,9 @@ function ZellenInhalt({
     case 'notiz':
       if (z.notiz)
         return (
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className={kurz}>{z.notiz.text}</span>
-            <span className="flex flex-wrap items-center gap-1.5 text-tinte-2">
+          <span className="flex min-w-0 flex-col">
+            <span className={offen ? kurz : 'line-clamp-1 break-all'}>{z.notiz.text}</span>
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-tinte-2">
               <StickyNote aria-hidden className="size-4 shrink-0" />
               <span className="tabular-nums">{t('notiz.von', { datum: datumDe(z.notiz.am), kuerzel: z.notiz.kuerzel })}</span>
               {z.notizen > 1 ? <span>· {t('tabelle.weitereNotizen', { anzahl: z.notizen - 1 })}</span> : null}
@@ -389,13 +408,15 @@ function ZellenInhalt({
       ) : null;
     case 'status':
       return (
-        <span className="flex flex-col items-start gap-1">
-          <span className={z.status === 'aktiv' ? pilleGut : z.status === 'pausiert' ? pilleWarnung : pilleNeutral}>
-            {t(`status.${z.status}`)}
+        <span className="flex items-center justify-between gap-3">
+          <span className="flex flex-col whitespace-nowrap">
+            <Statusstern ton={z.status === 'aktiv' ? 'gut' : z.status === 'pausiert' ? 'warnung' : 'offen'} className="font-bold">
+              {t(`status.${z.status}`)}
+            </Statusstern>
+            {z.status === 'beendet' && z.abgemeldetAm ? (
+              <span className="text-tinte-2 tabular-nums">{t('tabelle.abgemeldetAm', { datum: datumDe(z.abgemeldetAm) })}</span>
+            ) : null}
           </span>
-          {z.status === 'beendet' && z.abgemeldetAm ? (
-            <span className="text-tinte-2 tabular-nums">{t('tabelle.abgemeldetAm', { datum: datumDe(z.abgemeldetAm) })}</span>
-          ) : null}
           {bearbeitbar ? <Angebot>{z.status === 'beendet' ? t('tabelle.wiederPlus') : t('tabelle.abmeldenPlus')}</Angebot> : null}
         </span>
       );
@@ -404,7 +425,7 @@ function ZellenInhalt({
 
 export type ZeilenBearbeitung = { spalte: Spalte; anfang?: string } | null;
 
-/** Eine Tabellenzeile. Der Vorname ist Zeilenkopf und klebt beim waagerechten Blättern links. */
+/** Eine Tabellenzeile. Der Vorname ist Zeilenkopf; der Name bleibt beim waagerechten Blättern links stehen. */
 export function SchuelerZeile({
   zeile,
   zi,
@@ -458,17 +479,20 @@ export function SchuelerZeile({
             aria-readonly={darf ? undefined : true}
             aria-busy={speichert || undefined}
             className={cn(
-              'relative h-14 border-b border-linie px-3 py-2 text-left align-top text-16 font-normal',
+              'relative h-13 border-b border-linie px-3 py-1 text-left align-middle text-16 leading-tight font-normal',
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950',
               SPALTEN_BREITE[s],
               darf && 'cursor-cell',
-              imEditor && 'px-1 py-1',
+              imEditor && 'px-1 py-0.5',
               speichert && 'text-tinte-2',
-              s === 'vorname' && [
-                // Kante in der Farbe der Klasse, wie die Griffmarke am Klassenbuch
-                'sticky left-0 z-1 border-r border-l-8 bg-weiss font-bold group-even:bg-papier group-focus-within:bg-gruen-50 group-hover:bg-gruen-50',
-                KLASSEN_FARBE[zeile.klasse ?? 'ohne'].kante,
+              FESTE_SPALTE[s] && [
+                FESTE_SPALTE[s],
+                'bg-weiss font-bold group-even:bg-papier group-focus-within:bg-gruen-50 group-hover:bg-gruen-50',
               ],
+              // Kante in der Farbe der Klasse, wie ihr Reiter im Register
+              s === 'vorname' && ['border-l-8 max-md:border-r', KLASSEN_FARBE[zeile.klasse ?? 'ohne'].kante],
+              // Am Telefon rückt der Nachname nach hinten; bis der Browser das weiß, bleibt er dort verborgen statt zu springen
+              s === 'nachname' && ['md:border-r', si === 1 && 'max-md:hidden'],
             )}
           >
             {imEditor ? (
@@ -491,7 +515,7 @@ export function SchuelerZeile({
           </Zelle>
         );
       })}
-      <td className="h-14 border-b border-linie px-2 py-1 align-top">
+      <td className="h-13 border-b border-linie px-2 align-middle leading-tight">
         <NextLink
           href={`/verwaltung/lernende/${zeile.id}`}
           data-zelle={`${zi}:${spalten.length}`}

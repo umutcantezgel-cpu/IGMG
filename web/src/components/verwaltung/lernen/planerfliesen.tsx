@@ -1,8 +1,17 @@
 import { stern } from '@/lib/ornament/geometrie';
 import { cn } from '@/lib/utils';
 
-/** Glasur einer Lehrplan-Stufe, dieselbe Reihenfolge wie im `StufenStern`: Karte, eingeplante Fliese und Stern gehören zusammen. */
-const GLASUR = ['bg-zypresse text-weiss', 'bg-gold text-tinte', 'bg-salbei text-weiss', 'bg-koralle text-weiss', 'bg-gruen-700 text-weiss'];
+/**
+ * Glasur einer Lehrplan-Stufe, dieselbe Reihenfolge wie im `StufenStern`: Karte, eingeplante Fliese und Stern gehören zusammen.
+ * Wo der Stern rot ist, trägt die Platte Minze mit roter Kante – Rot zeichnet, es füllt nicht.
+ */
+const GLASUR = [
+  'bg-zypresse text-weiss',
+  'bg-gold text-tinte',
+  'bg-salbei text-weiss',
+  'platte-rotkante bg-minze text-tinte',
+  'bg-gruen-700 text-weiss',
+];
 export const stufenGlasur = (nr: number) => GLASUR[(nr - 1 + GLASUR.length) % GLASUR.length] ?? '';
 
 /** Leere Fassung in einem Kalenderblatt: Hier rastet eine Stufe ein. `ziel`: Die gezogene Stufe schwebt gerade darüber. */

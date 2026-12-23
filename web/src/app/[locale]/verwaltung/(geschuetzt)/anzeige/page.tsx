@@ -7,7 +7,7 @@ import { Plakat } from '@/components/verwaltung/anzeige/Plakat';
 import { folienName, FolienStand, zeitplanText } from '@/components/verwaltung/anzeige/Teile';
 import { verlangeAnzeigeZugang } from '@/components/verwaltung/anzeige/zugang';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { anzeigeTexte } from '@/components/website/anzeige/texte';
 import { anzeigeZustand } from '@/lib/anzeige/plan';
@@ -69,9 +69,9 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
     if (f.art === 'termin') return t('runde.folie.termin', { titel: f.termin.titel.de });
     return t(`runde.folie.${f.art === 'termine' ? f.spanne : f.art === 'tag' ? 'tag' : 'code'}`);
   };
-  // „Bearbeiten“ mit sichtbarem Text (SL-1); die Pfeile als Symbole mit Tooltip und vollem Namen
-  const aktionen = (f: FolieVerwaltung, i: number) => (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+  // Die Pfeile als Symbole mit Tooltip und vollem Namen (SL-1)
+  const pfeile = (f: FolieVerwaltung, i: number) => (
+    <>
       {bearbeiten && i > 0 ? (
         <form action={verschiebeFolie}>
           <input type="hidden" name="id" value={f.id} />
@@ -102,6 +102,12 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
           </Button>
         </form>
       ) : null}
+    </>
+  );
+  // „Bearbeiten“ mit sichtbarem Text (SL-1); am Telefon öffnet die ganze Zeile
+  const aktionen = (f: FolieVerwaltung, i: number) => (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {pfeile(f, i)}
       <Button asChild variant="outline">
         <NextLink
           href={`/verwaltung/anzeige/${f.id}`}
@@ -194,20 +200,23 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
         <TabellenRahmen
           beschriftung={t('tabelle')}
           mobil={
-            <ol className="flex flex-col gap-3">
+            <Listenreihe geordnet>
               {liste.map((f, i) => (
                 <ListenKarte
                   key={f.id}
-                  titel={`${i + 1}. ${name(f)}`}
+                  titel={name(f)}
+                  href={`/verwaltung/anzeige/${f.id}`}
+                  oeffnen={t(bearbeiten ? 'aktion.bearbeiten' : 'aktion.ansehen', { titel: name(f) })}
+                  bild={<span className="grid h-full place-items-center bg-gruen-100 zeit text-30 text-gruen-950">{i + 1}</span>}
                   angaben={[
                     { label: t('spalte.art'), wert: t(`art.${f.art}`) },
                     { label: t('spalte.zeitplan'), wert: zeitplanText(f, t, jetzt) },
                     { label: t('spalte.stand'), wert: <FolienStand f={f} t={t} /> },
                   ]}
-                  aktionen={aktionen(f, i)}
+                  aktionen={bearbeiten && liste.length > 1 ? pfeile(f, i) : undefined}
                 />
               ))}
-            </ol>
+            </Listenreihe>
           }
         >
           <table className="w-full min-w-220 border-collapse text-left">

@@ -4,27 +4,20 @@ import { ArrowUpRight, Search, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import type { ModulIcon } from './module';
-import { FAMILIEN, type Familie, MODUL_SYMBOLE } from './symbole';
+import { useMenue } from './MenueZustand';
+import { FAECHER, type Fach, type ModulIcon } from './module';
+import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
 export type Sprung = {
   pfad: string;
   label: string;
   icon: ModulIcon;
-  familie: Familie;
+  fach: Fach;
   /** weitere Wörter, unter denen man es sucht („Excel“, „Flyer“) */
   auch: string;
   /** Handgriff statt Bereich: steht oben in einer eigenen Reihe */
   griff?: boolean;
   zaehler?: number;
-};
-
-const GLASUR: Record<Familie, string> = {
-  website: 'bg-zypresse text-weiss',
-  unterricht: 'bg-salbei text-weiss',
-  religion: 'bg-gruen-950 text-weiss',
-  kommunikation: 'bg-koralle text-weiss',
-  betrieb: 'bg-gold text-tinte',
 };
 
 /** Vergleichbar machen: klein, ohne Akzente, „ı“ wie „i“ (türkische Tastatur) */
@@ -42,8 +35,8 @@ export function rang(s: Pick<Sprung, 'label' | 'auch'>, suche: string): number {
 }
 
 /**
- * Sprungwand der Verwaltung (Strg+K): alle Bereiche und Handgriffe als Fliesenwand, nach Familien gefärbt wie die Symbole
- * der Seitenleiste. Tippen filtert, Enter öffnet den ersten Treffer, die Pfeiltasten gehen von Fliese zu Fliese.
+ * Sprungwand der Verwaltung (Strg+K): alle Bereiche und Handgriffe als Fliesenwand, nach Fächern gefärbt wie die
+ * Seitenleiste. Tippen filtert, Enter öffnet den ersten Treffer, die Pfeiltasten gehen von Fliese zu Fliese.
  * Zeigt nur, was die Rolle darf (die Liste kommt fertig vom Layout).
  */
 export function Sprungwand({
@@ -60,18 +53,15 @@ export function Sprungwand({
     griffe: string;
     leer: string;
     treffer: string;
-    familie: Record<Familie, string>;
+    fach: Record<Fach, string>;
   };
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { sprungwand: dialog } = useMenue();
   const feld = useRef<HTMLInputElement>(null);
   const [suche, setSuche] = useState('');
   const oeffnen = useCallback(() => {
-    if (dialog.current?.open) return;
-    setSuche('');
-    dialog.current?.showModal();
-    feld.current?.focus();
-  }, []);
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, [dialog]);
   const schliessen = () => dialog.current?.close();
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -82,7 +72,7 @@ export function Sprungwand({
     };
     document.addEventListener('keydown', taste);
     return () => document.removeEventListener('keydown', taste);
-  }, [oeffnen]);
+  }, [dialog, oeffnen]);
 
   const sucht = suche.trim() !== '';
   const treffer = sucht
@@ -96,7 +86,7 @@ export function Sprungwand({
     ? [{ schluessel: 'treffer', titel: texte.treffer, liste: treffer }]
     : [
         { schluessel: 'griffe', titel: texte.griffe, liste: spruenge.filter((s) => s.griff) },
-        ...FAMILIEN.map((f) => ({ schluessel: f, titel: texte.familie[f], liste: spruenge.filter((s) => !s.griff && s.familie === f) })),
+        ...FAECHER.map((f) => ({ schluessel: f, titel: texte.fach[f], liste: spruenge.filter((s) => !s.griff && s.fach === f) })),
       ].filter((r) => r.liste.length > 0);
 
   /** Pfeiltasten: von Fliese zu Fliese; hoch/runter springt zur nächstgelegenen in der Nachbarreihe */
@@ -143,6 +133,8 @@ export function Sprungwand({
       <dialog
         ref={dialog}
         aria-labelledby="sprungwand-titel"
+        // Beim nächsten Öffnen steht das Feld wieder leer da
+        onClose={() => setSuche('')}
         onKeyDown={gehe}
         onClick={(e) => e.target === dialog.current && schliessen()}
         className="sprungwand m-0 mx-auto mt-[6vh] max-h-[88vh] w-[calc(100%-1.5rem)] max-w-260 overflow-hidden rounded-lg bg-papier p-0 text-tinte backdrop:bg-tinte/70 open:flex open:flex-col max-md:mt-3 max-md:max-h-[calc(100dvh-1.5rem)]"
@@ -157,7 +149,7 @@ export function Sprungwand({
           <h2 id="sprungwand-titel" className="sr-only">
             {texte.titel}
           </h2>
-          <Search aria-hidden className="size-7 shrink-0 text-tuerkis" />
+          <Search aria-hidden className="size-7 shrink-0 text-gruen-700" />
           <input
             ref={feld}
             type="search"
@@ -199,7 +191,7 @@ export function Sprungwand({
                         onClick={schliessen}
                         className={cn(
                           'group relative flex min-h-24 w-full druck flex-col justify-between gap-3 rounded-sm p-3 font-bold no-underline outline-offset-3 transition duration-(--dauer-rueckmeldung) hover:brightness-110',
-                          GLASUR[s.familie],
+                          FACHPLATTE[s.fach].glasur,
                           sucht && i === 0 && 'outline-3 outline-gruen-950',
                         )}
                       >

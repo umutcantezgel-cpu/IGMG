@@ -329,10 +329,11 @@
         "geste": "Form antwortet auf Zeigen und Antippen: Drehen, Gleiten, Aufdecken"
       },
       "kurvenTitel": "Kurven",
-      "kurvenEinleitung": "Drei Kurven bestimmen, wie eine Bewegung anläuft und zur Ruhe kommt.",
+      "kurvenEinleitung": "Vier Kurven bestimmen, wie eine Bewegung anläuft und zur Ruhe kommt. Zwei davon sind berechnete Federn.",
       "kurve": {
         "standard": "Wechsel an Ort und Stelle: Überblendung von Inhalten (B-04, B-10) und Bewegung gemeinsamer Elemente (B-05)",
-        "eintritt": "Erscheinen: schnell da, weich zur Ruhe. Öffnen (B-03), Tagesbogen (B-06) und Rückmeldung nach dem Absenden (B-11)",
+        "eintritt": "Erscheinen: läuft an, weich zur Ruhe. Öffnen (B-03), Tagesbogen (B-06) und Rückmeldung nach dem Absenden (B-11)",
+        "feder": "Antwort auf Zeiger und Druck: federt einen Hauch nach. Zeichen und Pfeile, die sich beim Zeigen bewegen",
         "austritt": "Verschwinden: ruhig los, zügig weg. Schließen (B-03) und das alte Seitenbild beim Seitenwechsel (B-05)"
       },
       "vorschau": {

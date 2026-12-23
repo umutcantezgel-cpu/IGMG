@@ -7,7 +7,8 @@ import { DarstellungWahl } from '@/components/verwaltung/lernen/DarstellungWahl'
 import { feldKlein, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { Einstieg } from '@/components/verwaltung/register/Einstieg';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { alterAus } from '@/lib/chat/regeln';
 import { funktionAn } from '@/lib/funktionen';
@@ -119,21 +120,30 @@ export default async function LernendeVerwalten({ searchParams }: PageProps<'/[l
         <TabellenRahmen
           beschriftung={t('titel')}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <Listenreihe>
               {liste.map((z) => (
                 <ListenKarte
                   key={z.id}
                   titel={z.anzeigename}
+                  href={`/verwaltung/lernende/${z.id}`}
+                  oeffnen={t('aktionAnsehen', { name: z.anzeigename })}
                   angaben={[
-                    { label: t('spalte.alter'), wert: alter(z) },
+                    { label: t('spalte.alter'), wert: alter(z), zahl: true },
                     { label: t('spalte.gruppen'), wert: gruppenText(z) },
-                    { label: t('spalte.konten'), wert: konto(z) },
-                    { label: t('spalte.status'), wert: statusPille(z) },
+                    {
+                      label: t('spalte.status'),
+                      wert: (
+                        <Statusstern ton={z.status === 'aktiv' ? 'gut' : z.status === 'pausiert' ? 'warnung' : 'offen'}>
+                          {t(`status.${z.status}`)}
+                        </Statusstern>
+                      ),
+                    },
+                    { label: t('spalte.konten'), wert: t('elternKonten', { anzahl: z.eltern }) },
+                    ...(z.konto ? [{ label: t('spalte.konten'), wert: t('kinderzugangJa') }] : []),
                   ]}
-                  aktionen={oeffnen(z)}
                 />
               ))}
-            </ul>
+            </Listenreihe>
           }
         >
           <table className="w-full min-w-224 border-collapse text-left">

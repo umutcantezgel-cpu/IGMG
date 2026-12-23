@@ -1,4 +1,4 @@
-import { Calendar, Clock, Eye, Pencil, Plus, Repeat, RotateCcw, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
@@ -9,7 +9,11 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { KUERZEL_TON } from '@/components/verwaltung/organisationTon';
 import { KENNUNG } from '@/components/verwaltung/seiteninhalte-organisationen/bereiche';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
-import { ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp, monatKurz } from '@/components/verwaltung/register/datum';
+import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { Zeilenfliese } from '@/components/verwaltung/register/Zeilenfliese';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumKurz, datumLang, zeitspanne } from '@/lib/i18n/format';
 import { lokaleTeile } from '@/lib/termine';
@@ -23,8 +27,8 @@ const pille = 'inline-flex items-center rounded-pill px-3 py-0.5 text-16 font-bo
 type Zeile = Awaited<ReturnType<typeof ladeVerwaltungsListe>>[number];
 
 /**
- * Aktionen einer Zeile (Bearbeiten, Papierkorb, Wiederherstellen, endgültig löschen), gleiche Knöpfe und Rechte in
- * Tabelle und Telefonkarte (H-B06). Die Rechte gibt die Seite vor.
+ * Knöpfe einer Tabellenzeile (Bearbeiten, Papierkorb, Wiederherstellen, endgültig löschen); am Telefon liegen dieselben
+ * Aktionen im Menü der drei Punkte (`eintragsmenue`). Die Rechte gibt die Seite vor.
  */
 async function ZeilenAktionen({
   z,
@@ -114,34 +118,16 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
     bearbeiten: darf(a.rollen, 'veranstaltung.bearbeiten', { organisation: z.organisation }),
     loeschen: darf(a.rollen, 'veranstaltung.loeschen', { organisation: z.organisation }),
   });
-  // Karte und Tabelle zeigen dieselben Glieder (Kalender, Uhr, Wiederholung); nur der Behälter unterscheidet sich
-  const datum = (z: Zeile, karte = false) =>
+  const datum = (z: Zeile) =>
     papierkorb && z.imPapierkorbSeit ? (
       datumLang(z.imPapierkorbSeit, 'de')
     ) : (
-      <span
-        className={
-          karte
-            ? 'flex flex-wrap items-center gap-x-4 gap-y-1 text-tinte-2 tabular-nums'
-            : 'flex flex-col items-start gap-1 text-16 text-tinte-2 tabular-nums'
-        }
-      >
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          {karte ? <Calendar aria-hidden className="size-4 shrink-0" /> : null}
-          <span>
-            {datumKurz(z.beginn, 'de')} {lokaleTeile(z.beginn).jahr}
-          </span>
+      <span className="flex flex-col items-start gap-1 text-16 whitespace-nowrap text-tinte-2 tabular-nums">
+        <span>
+          {datumKurz(z.beginn, 'de')} {lokaleTeile(z.beginn).jahr}
         </span>
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          {karte ? <Clock aria-hidden className="size-4 shrink-0" /> : null}
-          <span>{zeitspanne(z.beginn, z.ende, 'de')}</span>
-        </span>
-        {z.wiederkehrend ? (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            {karte ? <Repeat aria-hidden className="size-4 shrink-0" /> : null}
-            <span>{t('wiederkehrend')}</span>
-          </span>
-        ) : null}
+        <span>{zeitspanne(z.beginn, z.ende, 'de')}</span>
+        {z.wiederkehrend ? <span>{t('wiederkehrend')}</span> : null}
       </span>
     );
   const orgPille = (z: Zeile) =>
@@ -156,12 +142,12 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
       <span className="block text-16 text-tinte-2">{tk(`kat_${z.kategorie}`)}</span>
     </>
   );
-  // In „Aktuell“ zeigt der Status nur die Pille; im Papierkorb steht zusätzlich kommend/vergangen darunter
-  const status = (z: Zeile) => (
+  // In „Aktuell“ zeigt der Status nur den Stern; im Papierkorb steht zusätzlich kommend/vergangen darunter
+  const status = (z: Zeile, karte = false) => (
     <>
-      <span className={cn(pille, z.status === 'veroeffentlicht' ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
+      <Statusstern ton={z.status === 'veroeffentlicht' ? 'gut' : 'offen'} nurStern={karte && !papierkorb && z.status === 'veroeffentlicht'}>
         {t(`status.${z.status}`)}
-      </span>
+      </Statusstern>
       {papierkorb ? <span className="block text-16 text-tinte-2">{t(z.vergangen ? 'status.vergangen' : 'status.kommend')}</span> : null}
     </>
   );
@@ -221,52 +207,83 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
     </tr>
   );
 
-  // Telefon: je Veranstaltung eine Karte statt der breiten Tabelle (H-B06 Muster; H-C04 Telefonkarte)
+  // Telefon: Die ganze Zeile öffnet die Veranstaltung, links steht der Tag wie auf dem Kalenderblatt (H-C04, ADR 0055)
+  const tagesblatt = (z: Zeile) => (
+    <span
+      aria-hidden
+      data-vorbei={z.vergangen || undefined}
+      className={cn('listentag', z.organisation ? KUERZEL_TON[z.organisation] : 'bg-gruen-100 text-gruen-950')}
+    >
+      <span className="zeit text-30 leading-none">{lokaleTeile(z.beginn).tag}</span>
+      <span className="text-16 leading-none font-bold">{monatKurz(z.beginn)}</span>
+    </span>
+  );
+  const jahr = lokaleTeile(new Date()).jahr;
+  /** Tag und Monat stehen links auf dem Blatt: sichtbar bleiben Wochentag und Uhrzeit, das Jahr nur, wenn es nicht das laufende ist */
+  const terminZeile = (z: Zeile) => {
+    const tag = datumKurz(z.beginn, 'de');
+    const voll = `${tag} ${lokaleTeile(z.beginn).jahr}, `;
+    return z.vergangen || lokaleTeile(z.beginn).jahr !== jahr ? (
+      `${voll}${zeitspanne(z.beginn, z.ende, 'de')}`
+    ) : (
+      <>
+        <span className="sr-only">{voll}</span>
+        <span aria-hidden>{tag.split(',')[0]} </span>
+        <span className="whitespace-nowrap">{zeitspanne(z.beginn, z.ende, 'de')}</span>
+      </>
+    );
+  };
   const karte = (z: Zeile) => (
-    <li key={z.id} className="flex flex-col gap-2 border-t-2 border-tinte py-5">
-      <h3>
-        <BeitragsTitel klein kennung={z.slug} ton={terminTon(z.organisation)} blass={blass(z)}>
-          <span>{z.titel}</span>
-          {z.istBeispiel ? beispiel : null}
-        </BeitragsTitel>
-      </h3>
-      <dl className="flex flex-col gap-2 text-16">
-        <div>
-          <dt className={papierkorb ? 'font-bold text-tinte-2' : 'sr-only'}>
-            {papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.datum')}
-          </dt>
-          <dd>{datum(z, true)}</dd>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <dt className="sr-only">{t('spalte.kategorie')}</dt>
-          <dd>{orgPille(z)}</dd>
-          <dd className="text-tinte-2">{tk(`kat_${z.kategorie}`)}</dd>
-          <dt className="sr-only">{t('spalte.status')}</dt>
-          <dd>{status(z)}</dd>
-        </div>
-        {z.anmeldungAktiv ? (
-          <div>
-            <dt className="font-bold text-tinte-2">{t('spalte.teilnehmer')}</dt>
-            <dd className="tabular-nums">{teilnehmer(z)}</dd>
-          </div>
-        ) : null}
-      </dl>
-      <div className="flex justify-end gap-2">
-        <ZeilenAktionen z={z} papierkorb={papierkorb} {...rechte(z)} />
-      </div>
-    </li>
+    <ListenKarte
+      key={z.id}
+      id={z.id}
+      name={z.titel}
+      titel={z.titel}
+      ebene={papierkorb ? 2 : 3}
+      href={papierkorb ? undefined : `/verwaltung/veranstaltungen/${z.id}`}
+      oeffnen={t('aktionBearbeiten', { titel: z.titel })}
+      bild={papierkorb ? <Zeilenfliese kennung={z.slug} ton={terminTon(z.organisation)} blass /> : tagesblatt(z)}
+      angaben={[
+        { label: t('spalte.status'), wert: status(z, true) },
+        papierkorb && z.imPapierkorbSeit
+          ? { label: t('spalte.imPapierkorbSeit'), wert: datumKnapp(z.imPapierkorbSeit), zahl: true, zeigen: true }
+          : {
+              label: t('spalte.datum'),
+              wert: terminZeile(z),
+              zahl: true,
+            },
+        ...(z.wiederkehrend && !papierkorb ? [{ label: t('spalte.datum'), wert: t('wiederkehrend') }] : []),
+        {
+          label: t('spalte.kategorie'),
+          wert: [z.organisation ? KENNUNG[z.organisation] : null, tk(`kat_${z.kategorie}`)].filter(Boolean).join(' '),
+        },
+        ...(z.istBeispiel ? [{ label: t('spalte.status'), wert: t('status.beispiel') }] : []),
+        ...(z.anmeldungAktiv ? [{ label: t('spalte.teilnehmer'), wert: teilnehmer(z), zahl: true, zeigen: true }] : []),
+      ]}
+      menue={eintragsmenue({
+        id: z.id,
+        titel: z.titel,
+        papierkorb,
+        ...rechte(z),
+        website: z.status === 'veroeffentlicht' ? `/veranstaltungen/${z.slug}` : undefined,
+        aktionen: { inPapierkorb, wiederherstellen, endgueltigLoeschen },
+        t,
+      })}
+    />
   );
   const mobil = gruppen ? (
-    gruppen.map(({ g, eintraege }) => (
-      <section key={g} aria-labelledby={`veranstaltungen-${g}`} className="flex flex-col gap-3">
-        <h2 id={`veranstaltungen-${g}`} className="text-24">
-          {t(`status.${g}`)}
-        </h2>
-        <ul className="flex flex-col gap-3">{eintraege.map(karte)}</ul>
-      </section>
-    ))
+    <div className="flex flex-col gap-10">
+      {gruppen.map(({ g, eintraege }) => (
+        <section key={g} aria-labelledby={`veranstaltungen-${g}`} className="flex flex-col gap-3">
+          <h2 id={`veranstaltungen-${g}`} className="text-24">
+            {t(`status.${g}`)}
+          </h2>
+          <Listenreihe>{eintraege.map(karte)}</Listenreihe>
+        </section>
+      ))}
+    </div>
   ) : (
-    <ul className="flex flex-col gap-3">{liste.map(karte)}</ul>
+    <Listenreihe>{liste.map(karte)}</Listenreihe>
   );
 
   return (

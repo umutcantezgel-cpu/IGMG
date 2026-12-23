@@ -7,10 +7,10 @@ import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
 import { Familienleiste } from '@/components/verwaltung/shell/Familienleiste';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
-import { HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
-import { Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
+import { FAECHER, type Fach, fachVon, HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
+import { type Fachangabe, Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
 import { Sprungwand, type Sprung } from '@/components/verwaltung/shell/Sprungwand';
-import { familieVon } from '@/components/verwaltung/shell/symbole';
+import { Ding, type DingName } from '@/components/website/ornament/Dinge';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { funktionAn } from '@/lib/funktionen';
 import { darf, verlangeSitzung } from '@/lib/rechte/pruefe';
@@ -24,6 +24,16 @@ import { zaehleOffeneFreigaben } from '@/server/queries/verwaltung/koran';
 import { zaehleUngelesene } from '@/server/queries/verwaltung/postfach';
 import { zaehleOffeneTickets } from '@/server/queries/verwaltung/tickets';
 import { ladeKommendeVeranstaltungen, zaehleAktiveAnkuendigungen, zaehleEntwuerfe } from '@/server/queries/verwaltung/uebersicht';
+
+/** Zeichnung je Fach: der Gegenstand, an dem man es erkennt, ohne zu lesen */
+const FACHBILD: Record<Fach, DingName> = {
+  website: 'tuer',
+  unterricht: 'tafel',
+  religion: 'buch',
+  aushang: 'kalender',
+  kommunikation: 'brief',
+  betrieb: 'kompass',
+};
 
 /**
  * Geschützter Bereich mit Verwaltungs-Hülle (D05, V01): Sitzung + zweiter Faktor + Rolle (K-06).
@@ -83,7 +93,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
       label: t(m.name ?? `module.${m.schluessel}`),
       pfad: m.pfad,
       icon: m.icon,
-      gruppe: m.gruppe,
+      fach: m.fach,
       zaehler: anzahl,
       // Ein Zähler erscheint nur mit Bedeutung: bei 0 weder Pille noch Text für Hilfstechnik (H-B05)
       zaehlerLabel: anzahl !== undefined && anzahl > 0 ? t('shell.anzahl', { anzahl }) : undefined,
@@ -106,7 +116,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
       .map(([k, pfad, icon]) => ({
         pfad,
         icon,
-        familie: familieVon(icon),
+        fach: fachVon(icon),
         label: t(`sprungwand.griff.${k}.label`),
         auch: t(`sprungwand.griff.${k}.auch`),
         griff: true,
@@ -114,7 +124,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
     ...eintraege.map((e) => ({
       pfad: e.pfad,
       icon: e.icon,
-      familie: familieVon(e.schluessel),
+      fach: fachVon(e.schluessel),
       label: e.label,
       auch: t(`sprungwand.auch.${e.schluessel}`),
       zaehler: (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel) ? e.zaehler : undefined,
@@ -123,13 +133,23 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
   const rollen = t('shell.rollen', {
     rollen: a.rollen.map((r) => t(`rollen.${r.rolle}`) + (r.organisation ? ` (${r.organisation.toUpperCase()})` : '')).join(', '),
   });
-  const familienNamen = {
-    website: t('sprungwand.familie.website'),
-    unterricht: t('sprungwand.familie.unterricht'),
-    religion: t('sprungwand.familie.religion'),
-    kommunikation: t('sprungwand.familie.kommunikation'),
-    betrieb: t('sprungwand.familie.betrieb'),
+  const fachNamen: Record<Fach, string> = {
+    website: t('sprungwand.fach.website'),
+    unterricht: t('sprungwand.fach.unterricht'),
+    religion: t('sprungwand.fach.religion'),
+    aushang: t('sprungwand.fach.aushang'),
+    kommunikation: t('sprungwand.fach.kommunikation'),
+    betrieb: t('sprungwand.fach.betrieb'),
   };
+  // Welche Fächer jemand sieht, ergibt sich allein aus den sichtbaren Modulen
+  const oben = eintraege.filter((e) => e.fach === undefined);
+  const faecher: Fachangabe[] = FAECHER.map((f) => ({
+    schluessel: f,
+    name: fachNamen[f],
+    kurz: t(`sprungwand.fachKurz.${f}`),
+    bild: <Ding name={FACHBILD[f]} className="size-full" />,
+    eintraege: eintraege.filter((e) => e.fach === f),
+  }));
   return (
     <div className="verwaltung-huelle">
       <TestBand />
@@ -140,10 +160,10 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
         >
           {t('shell.zumInhalt')}
         </a>
-        {/* Der Himmel der laufenden Gebetszeit als schmales Band: dieselbe Wand wie auf der Website, darunter ruhiger Grund */}
-        <header className="relative isolate bg-licht-1 text-licht-text print:hidden">
-          <Himmel id="verwaltung" reihen={[1, 2]} kante="var(--color-papier)" auslauf="himmel-auslauf-links" className="-z-10" />
-          <div className="mx-auto flex max-w-400 flex-nowrap items-center justify-between gap-3 px-4 pt-4 pb-12 md:px-6 md:pt-5 md:pb-14 menu:px-8">
+        {/* Der Himmel der laufenden Gebetszeit als schmale Leiste: dieselbe Wand wie auf der Website, darunter ruhiger Grund */}
+        <header className="relative isolate border-b-2 border-licht-linie bg-licht-1 text-licht-text print:hidden">
+          <Himmel id="verwaltung" reihen={[1, 2]} auslauf="verwaltungskopf-auslauf" className="-z-10" />
+          <div className="mx-auto flex h-18 max-w-400 flex-nowrap items-center justify-between gap-3 px-4 md:h-20 md:px-6 menu:px-8">
             <NextLink
               href="/verwaltung"
               className="flex items-center gap-3 text-licht-text no-underline outline-licht-text hover:text-licht-text md:gap-4"
@@ -175,7 +195,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                   griffe: t('sprungwand.griffeTitel'),
                   leer: t('sprungwand.leer'),
                   treffer: t('sprungwand.treffer'),
-                  familie: familienNamen,
+                  fach: fachNamen,
                 }}
               />
               <Nachtschalter
@@ -192,33 +212,17 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
             </div>
           </div>
         </header>
-        <div className="mx-auto flex max-w-400 flex-col gap-6 px-4 pt-4 pb-16 md:gap-8 md:px-6 verwaltung:flex-row verwaltung:gap-6 menu:gap-10 menu:px-8 2xl:gap-12">
-          <Familienleiste
-            eintraege={eintraege}
-            texte={{
-              navName: t('shell.navName'),
-              kurz: {
-                website: t('sprungwand.kurzname.website'),
-                unterricht: t('sprungwand.kurzname.unterricht'),
-                religion: t('sprungwand.kurzname.religion'),
-                kommunikation: t('sprungwand.kurzname.kommunikation'),
-                betrieb: t('sprungwand.kurzname.betrieb'),
-              },
-              lang: familienNamen,
-            }}
-          />
+        <div className="mx-auto flex max-w-400 flex-col gap-4 px-4 pt-4 pb-16 md:gap-8 md:px-6 md:pt-6 verwaltung:flex-row verwaltung:gap-6 menu:gap-10 menu:px-8 2xl:gap-12">
+          <Familienleiste oben={oben} faecher={faecher} texte={{ navName: t('shell.navName') }} />
           <Seitenleiste
-            eintraege={eintraege}
+            oben={oben}
+            faecher={faecher}
             texte={{
               navName: t('shell.navName'),
               zurWebsite: t('shell.zurWebsite'),
               nacht: t('shell.nacht'),
               tag: t('shell.tag'),
-              gruppe: {
-                inhalte: t('shell.gruppe.inhalte'),
-                kommunikation: t('shell.gruppe.kommunikation'),
-                betrieb: t('shell.gruppe.betrieb'),
-              },
+              suche: t('sprungwand.titel'),
             }}
           />
           <main id="inhalt" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-8 outline-none">

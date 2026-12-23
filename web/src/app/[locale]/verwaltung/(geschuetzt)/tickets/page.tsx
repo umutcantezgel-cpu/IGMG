@@ -12,7 +12,9 @@ import {
   ticketNummer,
 } from '@/components/verwaltung/tickets/anzeige';
 import { Faecherwand } from '@/components/verwaltung/brief/Faecherwand';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { lokaleTeile } from '@/lib/termine';
@@ -21,6 +23,13 @@ import { listenFilterSchema, TICKET_PRIORITAETEN, TICKET_STATUS, TICKET_TYPEN } 
 import { ladeTicketListe } from '@/server/queries/verwaltung/tickets';
 
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte';
+
+const STATUS_STERN: Record<(typeof TICKET_STATUS)[number], SternTon> = {
+  offen: 'warnung',
+  in_bearbeitung: 'offen',
+  geloest: 'gut',
+  geschlossen: 'gut',
+};
 
 type Zeile = Awaited<ReturnType<typeof ladeTicketListe>>[number];
 
@@ -63,39 +72,45 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
     </Button>
   );
 
-  // Telefon: je Ticket eine Karte statt der breiten Tabelle (Muster der Veranstaltungsliste, H-B06).
-  // Eine Status-Pille; die Priorität steht als Text (K-16).
+  // Telefon: Die ganze Zeile öffnet das Ticket, die Kante links zeigt die Priorität wie in der Tabelle (H-B06, K-16, ADR 0055)
   const mobil = (
-    <ul className="flex flex-col gap-3">
+    <Listenreihe>
       {zeilen.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={
-            <>
-              <span className="block zeit text-24 leading-tight">{ticketNummer(z.nummer)}</span>
-              {z.titel}
-              {z.kategorie ? <span className="block text-16 font-normal text-tinte-2">{z.kategorie}</span> : null}
-            </>
+          titel={z.titel}
+          href={`/verwaltung/tickets/${z.id}`}
+          oeffnen={t('aktionAnsehen', { titel: z.titel })}
+          bild={
+            <span
+              className={cn(
+                'grid h-full place-items-center border-l-8 bg-papier zeit text-18 whitespace-nowrap',
+                PRIORITAET_KANTE[z.prioritaet],
+              )}
+            >
+              {ticketNummer(z.nummer)}
+            </span>
           }
           angaben={[
-            { label: t('spalte.typ'), wert: t(`typ.${z.typ}`) },
+            {
+              label: t('spalte.status'),
+              wert: <Statusstern ton={STATUS_STERN[z.status]}>{t(`status.${z.status}`)}</Statusstern>,
+            },
             {
               label: t('spalte.prioritaet'),
+              zeigen: true,
               wert: (
                 <span className={z.prioritaet === 'hoch' ? 'font-bold text-fehler' : undefined}>{t(`prioritaet.${z.prioritaet}`)}</span>
               ),
             },
-            { label: t('spalte.organisation'), wert: z.organisation ? z.organisation.toUpperCase() : t('allgemeinKurz') },
-            { label: t('spalte.erstellt'), wert: erstelltVon(z), zahl: true },
-            {
-              label: t('spalte.status'),
-              wert: <span className={cn(PILLE, STATUS_TON[z.status])}>{t(`status.${z.status}`)}</span>,
-            },
+            { label: t('spalte.typ'), wert: t(`typ.${z.typ}`) },
+            ...(z.organisation ? [{ label: t('spalte.organisation'), wert: z.organisation.toUpperCase() }] : []),
+            ...(z.kategorie ? [{ label: t('spalte.typ'), wert: z.kategorie }] : []),
+            { label: t('spalte.erstellt'), wert: datumKnapp(z.erstelltAm), zahl: true },
           ]}
-          aktionen={ansehen(z)}
         />
       ))}
-    </ul>
+    </Listenreihe>
   );
 
   return (

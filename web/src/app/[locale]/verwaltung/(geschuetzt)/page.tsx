@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { MODULE } from '@/components/verwaltung/shell/module';
-import { istVorgang, Kennzahlen } from '@/components/verwaltung/uebersicht/Kennzahlen';
+import { Kennzahlen } from '@/components/verwaltung/uebersicht/Kennzahlen';
 import { Startwand } from '@/components/verwaltung/uebersicht/Startwand';
 import { Listen } from '@/components/verwaltung/uebersicht/Listen';
 import { sichtbareKacheln } from '@/components/verwaltung/uebersicht/sichtbarkeit';
@@ -15,7 +15,7 @@ import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
 import { ladeUebersicht } from '@/server/queries/verwaltung/uebersicht';
 
 /**
- * Verwaltung › Übersicht (Blatt V01, Paket C01, ADR 0055): der heutige Tag, was wartet, die häufigsten Handgriffe, die
+ * Verwaltung › Übersicht (Blatt V01, Paket C01, ADR 0055): der heutige Tag mit dem, was wartet, die häufigsten Handgriffe, die
  * nächsten Termine und die letzten Neuigkeiten.
  * Nur lesen. Die Kacheln folgen `MODULE` (gebaut und Leserecht), damit später freigeschaltete Module ohne Änderung
  * hier erscheinen.
@@ -43,17 +43,12 @@ export default async function Uebersicht() {
     wert: daten.kennzahlen[k.schluessel] ?? 0,
     hinweis: t(`hinweis.${k.schluessel}`),
   }));
-  const vorgaenge = kacheln.filter(istVorgang);
   const leer = kacheln.length === 0 && daten.kommend === null && daten.neuigkeiten === null;
   return (
     <>
-      <Tagesbuehne
-        name={a.name}
-        wartet={vorgaenge.length ? vorgaenge.reduce((summe, k) => summe + k.wert, 0) : null}
-        jetzt={jetzt}
-        zeiten={fenster.tage.find((tag) => tag.datum === berlinerDatum(jetzt)) ?? null}
-      />
-      {kacheln.length ? <Kennzahlen kacheln={kacheln} titel={t('kennzahlen')} /> : null}
+      <Tagesbuehne name={a.name} jetzt={jetzt} zeiten={fenster.tage.find((tag) => tag.datum === berlinerDatum(jetzt)) ?? null}>
+        {kacheln.length ? <Kennzahlen kacheln={kacheln} titel={t('kennzahlen')} /> : null}
+      </Tagesbuehne>
       <Startwand rollen={a.rollen} lernplattform={lernplattform} />
       <Listen
         neuigkeiten={daten.neuigkeiten}

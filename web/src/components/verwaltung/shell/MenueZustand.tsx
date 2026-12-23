@@ -1,9 +1,25 @@
 'use client';
 
 import { Menu, X } from 'lucide-react';
-import { createContext, type Dispatch, type ReactNode, type SetStateAction, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  type Dispatch,
+  type ReactNode,
+  type RefObject,
+  type SetStateAction,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
-type MenueWert = { offen: boolean; setOffen: Dispatch<SetStateAction<boolean>> };
+type MenueWert = {
+  offen: boolean;
+  setOffen: Dispatch<SetStateAction<boolean>>;
+  /** Dialog der Sprungwand: Die Kopfzeile und die Suche im Telefonmenü öffnen denselben */
+  sprungwand: RefObject<HTMLDialogElement | null>;
+};
 
 const MenueKontext = createContext<MenueWert | null>(null);
 
@@ -13,7 +29,8 @@ const MenueKontext = createContext<MenueWert | null>(null);
  */
 export function MenueZustand({ children }: { children: ReactNode }) {
   const [offen, setOffen] = useState(false);
-  const wert = useMemo(() => ({ offen, setOffen }), [offen]);
+  const sprungwand = useRef<HTMLDialogElement>(null);
+  const wert = useMemo(() => ({ offen, setOffen, sprungwand }), [offen]);
   return <MenueKontext value={wert}>{children}</MenueKontext>;
 }
 

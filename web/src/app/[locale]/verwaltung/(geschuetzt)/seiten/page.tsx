@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
+import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
+import { Zeilenfliese } from '@/components/verwaltung/register/Zeilenfliese';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Fliese } from '@/components/website/ornament/Fliese';
@@ -23,6 +27,13 @@ const STATUS_FARBE: Record<SeitenZeile['anzeige'], string> = {
   zur_pruefung: 'bg-info-toenung text-info',
   geplant: 'bg-warnung-toenung text-warnung',
   veroeffentlicht: 'bg-gruen-50 text-gruen-800',
+};
+
+const STATUS_STERN: Record<SeitenZeile['anzeige'], SternTon> = {
+  entwurf: 'offen',
+  zur_pruefung: 'warnung',
+  geplant: 'warnung',
+  veroeffentlicht: 'gut',
 };
 
 /** Verwaltung › Seiten (ADR 0032): freie Seiten mit Status, Übersetzungsstand je Sprache und Papierkorb. */
@@ -48,16 +59,16 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
     </Button>
   );
 
+  const statusWort = (z: SeitenZeile) =>
+    z.anzeige === 'zur_pruefung' && z.pruefArt ? t('statusPruefung', { art: t(`pruefArt.${z.pruefArt}`) }) : t(`status.${z.anzeige}`);
+  const geplantAb = (z: SeitenZeile) =>
+    z.anzeige === 'geplant' && z.veroeffentlichenAm
+      ? t('geplantAb', { datum: datumLang(z.veroeffentlichenAm, 'de'), zeit: uhrzeit(z.veroeffentlichenAm, 'de') })
+      : null;
   const status = (z: SeitenZeile) => (
     <span className="flex flex-col items-start gap-1">
-      <span className={cn(PILLE, STATUS_FARBE[z.anzeige])}>
-        {z.anzeige === 'zur_pruefung' && z.pruefArt ? t('statusPruefung', { art: t(`pruefArt.${z.pruefArt}`) }) : t(`status.${z.anzeige}`)}
-      </span>
-      {z.anzeige === 'geplant' && z.veroeffentlichenAm ? (
-        <span className="text-16 text-tinte-2">
-          {t('geplantAb', { datum: datumLang(z.veroeffentlichenAm, 'de'), zeit: uhrzeit(z.veroeffentlichenAm, 'de') })}
-        </span>
-      ) : null}
+      <span className={cn(PILLE, STATUS_FARBE[z.anzeige])}>{statusWort(z)}</span>
+      {geplantAb(z) ? <span className="text-16 text-tinte-2">{geplantAb(z)}</span> : null}
     </span>
   );
 
@@ -91,9 +102,13 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
     </span>
   );
 
+  const rechte = (z: SeitenZeile) => ({
+    bearbeiten: darf(a.rollen, 'seite.bearbeiten', { organisation: z.organisation }),
+    loeschen: darf(a.rollen, 'seite.veroeffentlichen', { organisation: z.organisation }),
+  });
+  /** Knöpfe einer Tabellenzeile; am Telefon liegen dieselben Aktionen im Menü der drei Punkte. */
   const aktionen = (z: SeitenZeile) => {
-    const darfBearbeiten = darf(a.rollen, 'seite.bearbeiten', { organisation: z.organisation });
-    const darfLoeschen = darf(a.rollen, 'seite.veroeffentlichen', { organisation: z.organisation });
+    const { bearbeiten: darfBearbeiten, loeschen: darfLoeschen } = rechte(z);
     // Hauptaktion mit sichtbarem Text, zerstörende Aktion als Symbol mit Tooltip und vollem Namen (SL-1)
     return papierkorb ? (
       <>
@@ -152,25 +167,76 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
     );
   };
 
+  // Telefon: Die ganze Zeile öffnet die Seite (ADR 0055)
   const mobil = (
-    <ul className="flex flex-col gap-3">
-      {liste.map((z) => (
-        <ListenKarte
-          key={z.id}
-          titel={titel(z)}
-          angaben={[
-            { label: t('spalte.status'), wert: status(z) },
-            { label: t('spalte.uebersetzung'), wert: uebersetzung(z) },
-            {
-              label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.geaendert'),
-              wert: datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm, 'de'),
-              zahl: true,
-            },
-          ]}
-          aktionen={aktionen(z)}
-        />
-      ))}
-    </ul>
+    <Listenreihe>
+      {liste.map((z) => {
+        const recht = rechte(z);
+        return (
+          <ListenKarte
+            key={z.id}
+            id={z.id}
+            name={z.titel}
+            titel={z.titel}
+            href={papierkorb ? undefined : `/verwaltung/seiten/${z.id}`}
+            oeffnen={t(recht.bearbeiten ? 'aktionBearbeiten' : 'aktionAnsehen', { titel: z.titel })}
+            bild={<Zeilenfliese kennung={`seite-${z.slugDe}`} blass={papierkorb || z.anzeige !== 'veroeffentlicht'} />}
+            angaben={[
+              ...(papierkorb
+                ? []
+                : [
+                    {
+                      label: t('spalte.status'),
+                      wert: (
+                        <Statusstern ton={STATUS_STERN[z.anzeige]} nurStern={z.anzeige === 'veroeffentlicht'}>
+                          {statusWort(z)}
+                        </Statusstern>
+                      ),
+                    },
+                  ]),
+              { label: t('spalte.titel'), wert: <span className="wrap-anywhere">/{z.slugDe}</span> },
+              ...(geplantAb(z) ? [{ label: t('spalte.status'), wert: geplantAb(z) }] : []),
+              // Fertige Übersetzungen brauchen hier keine Zeile, offene schon
+              ...(['tr', 'en'] as const)
+                .filter((s) => z.uebersetzung[s] < 100)
+                .map((s) => ({
+                  label: t(`sprache.${s}`),
+                  wert: (
+                    <>
+                      <span aria-hidden className="font-bold">
+                        {s.toUpperCase()}{' '}
+                      </span>
+                      {t('prozent', { wert: z.uebersetzung[s] })}
+                    </>
+                  ),
+                  zahl: true,
+                })),
+              {
+                label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.geaendert'),
+                wert: datumKnapp(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm),
+                zahl: true,
+                zeigen: true,
+              },
+              ...(z.istBeispiel ? [{ label: t('spalte.status'), wert: t('status.beispiel') }] : []),
+            ]}
+            menue={eintragsmenue({
+              id: z.id,
+              titel: z.titel,
+              papierkorb,
+              bearbeiten: recht.bearbeiten,
+              // In den Papierkorb darf, wer bearbeitet; endgültig löschen nur, wer veröffentlicht (wie in der Tabelle)
+              loeschen: papierkorb ? recht.loeschen : recht.bearbeiten,
+              aktionen: {
+                inPapierkorb: seiteInPapierkorb,
+                wiederherstellen: seiteWiederherstellen,
+                endgueltigLoeschen: seiteEndgueltigLoeschen,
+              },
+              t,
+            })}
+          />
+        );
+      })}
+    </Listenreihe>
   );
 
   return (

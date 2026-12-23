@@ -6,7 +6,10 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { ReihenfolgeEditor } from '@/components/verwaltung/reihenfolge/ReihenfolgeEditor';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
+import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
@@ -163,21 +166,69 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
     <TabellenRahmen
       beschriftung={papierkorb ? t('tabellePapierkorb') : t('tabelle')}
       mobil={
-        <ul className="flex flex-col gap-3">
+        <Listenreihe>
           {liste.map((z) => (
             <ListenKarte
               key={z.id}
-              titel={titel(z)}
+              id={z.id}
+              name={z.titel}
+              titel={z.titel}
+              href={papierkorb ? undefined : `/verwaltung/wissen/${z.id}`}
+              oeffnen={t('aktionBearbeiten', { titel: z.titel })}
+              bild={<ThemaFliese slug={z.slug} ausschnitt={220} className="listennische" />}
               angaben={[
-                { label: t('spalte.freigabe'), wert: freigabe(z) },
-                { label: t('spalte.website'), wert: website(z) },
-                { label: t('spalte.uebersetzung'), wert: uebersetzung(z) },
-                { label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.geaendert'), wert: datum(z), zahl: true },
+                {
+                  label: t('spalte.freigabe'),
+                  wert: <Statusstern ton={FREIGABE_STERN[z.freigabe]}>{t(`freigabe.${z.freigabe}`)}</Statusstern>,
+                },
+                ...(z.bestand ? [{ label: t('spalte.freigabe'), wert: t('bestand') }] : []),
+                ...(z.oeffentlich
+                  ? []
+                  : [
+                      {
+                        label: t('spalte.website'),
+                        wert: t(z.status === 'entwurf' ? 'website.ausgeblendet' : 'website.nichtOeffentlich'),
+                      },
+                    ]),
+                // Fertige Übersetzungen brauchen hier keine Zeile, offene schon
+                ...(['tr', 'en'] as const)
+                  .filter((s) => z.uebersetzung[s] < z.uebersetzung.gesamt)
+                  .map((s) => ({
+                    label: t(`uebersetzungSprache.${s}`),
+                    wert: (
+                      <>
+                        <span aria-hidden className="font-bold">
+                          {s.toUpperCase()}{' '}
+                        </span>
+                        {t('uebersetzungKurz', { anzahl: z.uebersetzung[s], gesamt: z.uebersetzung.gesamt })}
+                      </>
+                    ),
+                    zahl: true,
+                  })),
+                {
+                  label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.geaendert'),
+                  wert: datumKnapp(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm),
+                  zahl: true,
+                  zeigen: true,
+                },
               ]}
-              aktionen={aktionen(z)}
+              menue={eintragsmenue({
+                id: z.id,
+                titel: z.titel,
+                papierkorb,
+                bearbeiten: true,
+                loeschen: true,
+                website: z.oeffentlich ? `/islamisches-wissen/${z.slug}` : undefined,
+                aktionen: {
+                  inPapierkorb: wissensThemaInPapierkorb,
+                  wiederherstellen: wissensThemaWiederherstellen,
+                  endgueltigLoeschen: wissensThemaEndgueltigLoeschen,
+                },
+                t,
+              })}
             />
           ))}
-        </ul>
+        </Listenreihe>
       }
     >
       <table className="w-full min-w-220 border-collapse text-left">

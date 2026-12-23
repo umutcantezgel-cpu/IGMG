@@ -25,7 +25,7 @@
 /* Eine Stufe rastet in ihrem Blatt ein (nutzt `stein-setzt` aus formular.css) */
 @media (prefers-reduced-motion: no-preference) {
   .plan-rastet {
-    animation: stein-setzt var(--dauer-geste) var(--ease-eintritt) backwards;
+    animation: stein-setzt var(--dauer-geste) var(--ease-feder) backwards;
   }
 }
 /* Startklar: Die erledigten Steine setzen sich beim Öffnen von der Mitte nach außen */
@@ -107,7 +107,7 @@
 /* Dialog: öffnet sich von der Mitte aus wie zwei Türflügel (`dialog-oeffnet`), Schließen blendet nur aus */
 @media (prefers-reduced-motion: no-preference) {
   .dialog-tuer[data-state='open'] {
-    animation: dialog-oeffnet var(--dauer-geste) var(--ease-eintritt) backwards;
+    animation: dialog-oeffnet var(--dauer-geste) var(--ease-feder) backwards;
   }
   @keyframes dialog-oeffnet {
     from {
@@ -179,7 +179,7 @@
   padding-block-end: 1.25rem;
 }
 
-/* Familienleiste (Tablet): die Platte einer Familie rollt sich vom Stein aus auf */
+/* Familienleiste (Tablet): die Platte eines Fachs rollt sich vom Stein aus auf */
 @media (prefers-reduced-motion: no-preference) {
   .familienplatte {
     animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
@@ -320,4 +320,441 @@
 }
 .pruefstapel-hier {
   scroll-initial-target: nearest;
+}
+
+/*
+ * Hülle der Verwaltung (Welle 14)
+ */
+/* Kopfleiste: Die Fliesen stehen rechts hinter den Knöpfen, links bleibt der Name ruhig */
+.verwaltungskopf-auslauf {
+  mask-image: linear-gradient(to right, transparent 30%, black 90%);
+}
+/* Pult: Der Gruß läuft in einer Zeile weit nach rechts, darum setzen die Fliesen erst hinter ihm kräftig ein */
+.pult-auslauf {
+  mask-image: linear-gradient(to bottom, transparent 58%, black 90%);
+  @media (width >= 48rem) {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 58%, black 90%);
+  }
+}
+/* Post und rote Handgriffe: Rot zeichnet die Kante, Grün trägt die Fläche */
+.fach-post,
+.platte-rotkante {
+  background-image: linear-gradient(var(--color-koralle) 0 0);
+  background-size: 100% 0.375rem;
+  background-repeat: no-repeat;
+}
+
+/*
+ * Fächer der Seitenleiste (`Seitenleiste.tsx`). Am Telefon: Platten in zwei Spalten, die Zeichnung steht auf der Unterkante; das
+ * offene Fach zeigt seine Bereiche über die ganze Breite darunter. Ab 1240 px: Fächer eines Schranks, geschlossen eine Zeile
+ * mit der Zeichnung in ihrer Nische, offen eine Platte in der Farbe des Fachs.
+ */
+.fachgriff {
+  --fach: var(--color-zypresse);
+  --auf-fach: var(--color-weiss);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: start;
+  min-block-size: 7.5rem;
+  padding: 0.75rem 0.875rem;
+  text-align: start;
+  color: var(--auf-fach);
+  cursor: pointer;
+  outline-offset: 2px;
+}
+.fachinhalt {
+  --fach: var(--color-zypresse);
+  grid-column: 1 / -1;
+  margin-block-start: -0.375rem;
+  border-block-start: 0.375rem solid var(--fach);
+  background: var(--background-color-weiss);
+  padding: 0.5rem 0.25rem;
+}
+:is(.fachgriff, .fachinhalt) {
+  &[data-fach='unterricht'] {
+    --fach: var(--color-salbei);
+  }
+  &[data-fach='religion'] {
+    --fach: var(--color-gruen-950);
+  }
+  &[data-fach='aushang'] {
+    --fach: var(--color-gold);
+    --auf-fach: var(--tag-tinte);
+  }
+  &[data-fach='kommunikation'] {
+    --fach: var(--color-gruen-700);
+  }
+  &[data-fach='betrieb'] {
+    --fach: var(--color-minze);
+    --auf-fach: var(--tag-tinte);
+  }
+}
+.fachgriff-grund {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+}
+.fachgriff-bild {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0.5rem;
+  inline-size: 4.75rem;
+  aspect-ratio: 1;
+  background: none;
+}
+.fachgriff-name {
+  font-family: var(--font-display);
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.fachgriff-zahl {
+  position: absolute;
+  inset: auto auto 0.75rem 0.875rem;
+  min-inline-size: 1.75rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--background-color-weiss);
+  color: var(--color-tinte);
+  font-weight: 700;
+  line-height: 1.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fachgriff-pfeil {
+  position: absolute;
+  inset: auto auto 0.75rem 0.75rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  [aria-expanded='true'] > & {
+    rotate: 180deg;
+  }
+  .fachgriff-zahl + & {
+    inset-inline-start: 3.25rem;
+  }
+}
+@media (width >= 77.5rem) {
+  .fachgriff {
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 3.75rem;
+    padding: 0.375rem 0.5rem;
+    border-block-end: 1px solid var(--color-linie);
+    &[aria-expanded='false'] {
+      color: var(--color-tinte);
+      &:hover {
+        background: var(--background-color-gruen-100);
+      }
+      & > .fachgriff-grund {
+        display: none;
+      }
+      & > .fachgriff-bild {
+        padding: 0.375rem 0.3125rem 0;
+        background: var(--fach);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E")
+          0 0 / 100% 100% no-repeat;
+      }
+      /* Zugeklappt, aber hier ist man: der Goldrand am Fach */
+      &[data-hier] {
+        box-shadow: inset 0.25rem 0 var(--color-gold);
+      }
+      & > .fachgriff-zahl {
+        background: var(--color-gold);
+        color: var(--tag-tinte, var(--color-tinte));
+      }
+    }
+    &[aria-expanded='true'] {
+      border-color: transparent;
+    }
+  }
+  .fachgriff-bild {
+    position: static;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 3rem;
+  }
+  .fachgriff-name {
+    flex: 1;
+    font-size: var(--text-18);
+  }
+  .fachgriff-zahl,
+  .fachgriff-pfeil {
+    position: static;
+    flex: none;
+  }
+  .fachgriff-pfeil {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .fachinhalt {
+    margin: 0;
+    border: 0;
+    padding: 0.25rem 0 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fachgriff-pfeil {
+    transition: rotate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  .fachgriff-bild > svg {
+    transform-origin: 50% 100%;
+    transition: scale var(--dauer-wechsel) var(--ease-eintritt);
+    .fachgriff:hover & {
+      scale: 1.08;
+    }
+  }
+  .fachinhalt:not([hidden]) {
+    animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+}
+
+/*
+ * Pult der Übersicht (`Tagesbuehne.tsx`, `Kennzahlen.tsx`): Wand mit Himmel, oben hängt das Kalenderblatt an der Leiste der
+ * Gebetszeiten, unten liegt das goldene Brett mit der wartenden Post, darunter der Bestand in kleinen Zahlen.
+ */
+.pult {
+  position: relative;
+  display: grid;
+  grid-template: auto / minmax(0, 1fr) auto;
+  column-gap: 1rem;
+}
+.pult-wand {
+  grid-area: 1 / 1 / 3 / -1;
+  position: relative;
+  overflow: clip;
+}
+.pult-gruss {
+  grid-area: 1 / 1;
+  position: relative;
+  container-type: inline-size;
+  padding: 1rem 0 0.75rem 1rem;
+  & > h1 {
+    margin-block-end: 0.25rem;
+  }
+}
+/* Der Gruß bleibt in einer Zeile, solange der Name es zulässt; lange Namen werden kleiner, nicht länger */
+.gruss-zeile {
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-24), 100cqi / (var(--zeichen) * 0.61), var(--text-48));
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.pult-blatt {
+  grid-area: 1 / 2;
+  position: relative;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 5.75rem;
+  margin-inline-end: 1rem;
+  padding: 1.25rem 0.25rem 0.5rem;
+}
+.pult-ablage {
+  grid-area: 2 / 1 / 4 / -1;
+  position: relative;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+/* Ohne Vorgänge bleibt nur das Brett: So hat die Bühne immer denselben Boden */
+.pult-brett {
+  display: grid;
+  gap: 0.75rem;
+  min-block-size: 1.5rem;
+  padding: 0.625rem 1rem 0;
+  border-block-end: 0.5rem solid var(--color-gold);
+  box-shadow: 0 0.375rem 0.5rem -0.25rem rgb(0 0 0 / 0.18);
+  /* Ein Umschlag oder das Teeglas steht neben dem Satz, mehrere Umschläge brauchen am Telefon die ganze Breite */
+  &:has(.pult-tee, .pult-post > :only-child) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    & > .pult-satz {
+      padding-block-end: 1rem;
+    }
+  }
+}
+.pult-satz {
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.pult-tee {
+  inline-size: 8rem;
+}
+.pult-post {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+  & > li {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    &:only-child {
+      flex: none;
+      inline-size: 10.5rem;
+    }
+  }
+}
+.posthuelle {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  block-size: 8rem;
+  color: var(--tag-tinte);
+  text-decoration: none;
+  outline-offset: 4px;
+  &:hover {
+    color: var(--tag-tinte);
+  }
+}
+.posthuelle-brief {
+  position: absolute;
+  inset: 0 0.5rem 1rem;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.5rem;
+  background: var(--background-color-weiss);
+  box-shadow: 0 0 0 1px var(--color-linie);
+  text-align: center;
+}
+.posthuelle-dahinter {
+  z-index: -2;
+  inset-block-start: 0.125rem;
+  background: var(--color-minze);
+  rotate: -4deg;
+}
+.posthuelle-front {
+  position: absolute;
+  inset: auto 0 0;
+  inline-size: 100%;
+  block-size: 4.75rem;
+}
+.posthuelle-siegel {
+  position: absolute;
+  inset: auto 0 0.625rem;
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  margin-inline: auto;
+}
+.pult-bestand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1rem;
+  padding: 0.875rem 1rem 0;
+  & a {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    min-block-size: 3rem;
+    padding-block: 0.375rem;
+    &:hover .bestand-name {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+  & > li:not([data-null]) {
+    grid-column: 1 / -1;
+  }
+}
+.bestand-name {
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.25;
+  [data-null] & {
+    font-size: var(--text-16);
+  }
+}
+.bestand-zahl {
+  min-inline-size: 1.25rem;
+  font-size: var(--text-36);
+  line-height: 1;
+  color: var(--text-color-gruen-700);
+  [data-null] & {
+    font-size: var(--text-20);
+    color: var(--color-tinte-3);
+  }
+}
+@media (width >= 48rem) {
+  .pult {
+    column-gap: 2rem;
+  }
+  .pult-gruss {
+    padding: 1.5rem 0 0.5rem 2rem;
+  }
+  .pult-blatt {
+    grid-area: 1 / 2 / 3 / 3;
+    inline-size: 11.5rem;
+    margin-inline-end: 2rem;
+    margin-block-end: 1.5rem;
+    padding: 1.625rem 0.5rem 0.875rem;
+  }
+  .pult-brett {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem;
+    min-block-size: 4rem;
+    /* Rechts hängt das Kalenderblatt */
+    padding: 0 15.5rem 0 2rem;
+  }
+  .pult-satz {
+    padding-block-end: 1.25rem;
+    font-size: var(--text-24);
+  }
+  .pult-tee {
+    inline-size: 9.5rem;
+  }
+  .pult-post {
+    gap: 0.75rem;
+    & > li,
+    & > li:only-child {
+      flex: none;
+      inline-size: 11.5rem;
+    }
+  }
+  .posthuelle {
+    block-size: 9.5rem;
+  }
+  .posthuelle-front {
+    block-size: 5.25rem;
+  }
+  .posthuelle-siegel {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    inset-block-end: 0.75rem;
+  }
+  .pult-bestand {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2.5rem;
+    padding: 1rem 0 0;
+  }
+}
+/* Der Brief rückt aus dem Umschlag, sobald man ihn meint */
+@media (prefers-reduced-motion: no-preference) {
+  .posthuelle-brief:not(.posthuelle-dahinter) {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+    .posthuelle:is(:hover, :focus-visible) & {
+      translate: 0 -0.5rem;
+    }
+  }
+  .pult-post > li {
+    animation: stein-setzt var(--dauer-geste) var(--ease-feder) calc(var(--i) * 70ms) backwards;
+  }
+}
+
+/* Klassenzimmer in „Kurse verwalten“: Teppich in Zypresse, Rot nur als Zackenreihe an den Borten */
+.klassenteppich {
+  --teppich-grund:
+    conic-gradient(from -45deg at 50% 100%, var(--color-koralle) 90deg, transparent 0) 50% 2.625rem / 2rem 1rem repeat-x,
+    conic-gradient(from 135deg at 50% 0, var(--color-koralle) 90deg, transparent 0) 50% calc(100% - 2.625rem) / 2rem 1rem repeat-x,
+    var(--color-zypresse);
 }

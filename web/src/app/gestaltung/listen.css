@@ -1,0 +1,413 @@
+/* Gestaltung „listen“ (Welle 14, ADR 0055): Listen und Schülertabelle der Verwaltung. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Listen am Telefon und Tablet (`ListenKarte`): Die Bilder links stehen Kante an Kante wie ein Fliesenband, die ganze Zeile
+ * öffnet den Eintrag, Seltenes liegt hinter den drei Punkten.
+ */
+.listenreihe {
+  border-block: 2px solid var(--color-tinte);
+}
+.listenzeile {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.875rem;
+  min-block-size: 5rem;
+  transition: background-color var(--dauer-rueckmeldung);
+  & + & {
+    border-block-start: 1px solid var(--color-linie);
+  }
+  &:has(.listenzeile-link:is(:hover, :active)) {
+    background: var(--background-color-gruen-50);
+  }
+}
+.listenzeile-bild {
+  position: relative;
+  flex: none;
+  inline-size: 4rem;
+  overflow: clip;
+  @media (width >= 48rem) {
+    inline-size: 5.5rem;
+  }
+}
+.listenzeile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  padding-block: 0.875rem;
+  @media (width >= 48rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 0.5rem 2rem;
+  }
+}
+/* Die Fläche des Titels reicht über die ganze Zeile */
+.listenzeile-link {
+  color: inherit;
+  text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  &:hover {
+    color: inherit;
+  }
+  &:focus-visible {
+    outline: none;
+    &::after {
+      outline: 3px solid var(--outline-color-gruen-950);
+      outline-offset: -3px;
+    }
+  }
+}
+/* Angaben als eine ruhige Zeile, dazwischen ein kleiner Rhombus. Am Zeilenanfang schneidet der Rahmen ihn ab. */
+.listenzeile-angaben {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+  overflow-x: clip;
+  color: var(--color-tinte-2);
+  font-size: var(--text-16);
+  line-height: 1.375;
+  & > div {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    min-inline-size: 0;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0.5625rem;
+      inset-inline-start: -0.8125rem;
+      inline-size: 0.3125rem;
+      aspect-ratio: 1;
+      background: var(--color-rand);
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    }
+    /* Der Stern allein ist selbst das Zeichen: danach kein Rhombus, nur ein kleiner Abstand */
+    &:has(> dd > [data-nur-stern]) {
+      margin-inline-end: -0.75rem;
+      & + div::before {
+        content: none;
+      }
+    }
+  }
+}
+.listenzeile-knoepfe {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+  @media (width >= 48rem) {
+    grid-column: 1 / -1;
+  }
+}
+/* Drei Punkte: 48 px Trefferfläche, das Zeichen steht am Rand der Spalte */
+.listenzeile-punkte {
+  position: relative;
+  align-self: center;
+  margin-inline-end: -0.75rem;
+  color: var(--color-tinte-2);
+}
+.listenzeile-pfeil {
+  flex: none;
+  align-self: center;
+  inline-size: 1.25rem;
+  color: var(--color-tinte-2);
+}
+
+/* Stand als Achtstern: voll oder hohl, das Wort steht daneben */
+.statusstern {
+  --stern: polygon(
+    50% 0,
+    64.64% 14.64%,
+    85.36% 14.64%,
+    85.36% 35.36%,
+    100% 50%,
+    85.36% 64.64%,
+    85.36% 85.36%,
+    64.64% 85.36%,
+    50% 100%,
+    35.36% 85.36%,
+    14.64% 85.36%,
+    14.64% 64.64%,
+    0 50%,
+    14.64% 35.36%,
+    14.64% 14.64%,
+    35.36% 14.64%
+  );
+  position: relative;
+  flex: none;
+  inline-size: 0.9375rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: var(--stern);
+  &[data-hohl]::after {
+    content: '';
+    position: absolute;
+    inset: 0.1875rem;
+    background: var(--color-papier);
+    clip-path: var(--stern);
+  }
+  @media (forced-colors: active) {
+    clip-path: none;
+    background: CanvasText;
+  }
+}
+
+/* Wandnische eines Themas (Wissen): steht frei in der Spalte des Bildes */
+.listennische {
+  position: absolute;
+  inset: 0.75rem 0 0 0;
+}
+
+/* Tageszahl links in der Zeile (Veranstaltungen): Tag groß, Monat darunter */
+.listentag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  block-size: 100%;
+  &[data-vorbei] {
+    opacity: 0.6;
+  }
+}
+
+/* Menü der drei Punkte: ein Blatt von unten, auf dem Tablet eine Karte über dem unteren Rand */
+.zeilenmenue {
+  position: fixed;
+  inset: auto 0 0;
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  max-block-size: 80svh;
+  margin: 0 auto;
+  padding: 1.25rem 1rem max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border: 0;
+  border-block-start: 0.5rem solid var(--color-zypresse);
+  background: var(--background-color-weiss);
+  color: var(--color-tinte);
+  box-shadow: 0 -0.5rem 2rem color-mix(in oklab, var(--tag-tinte) 22%, transparent);
+  &::backdrop {
+    background: color-mix(in oklab, var(--tag-tinte) 45%, transparent);
+  }
+  @media (width >= 48rem) {
+    inset-block-end: 1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zeilenmenue {
+    translate: 0 1.5rem;
+    opacity: 0;
+    transition:
+      translate var(--dauer-wechsel) var(--ease-eintritt),
+      opacity var(--dauer-rueckmeldung),
+      display var(--dauer-rueckmeldung) allow-discrete,
+      overlay var(--dauer-rueckmeldung) allow-discrete;
+    &:popover-open {
+      translate: 0 0;
+      opacity: 1;
+      @starting-style {
+        translate: 0 1.5rem;
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- */
+/* Schülertabelle (ADR 0054)                                                                                            */
+/* ---------------------------------------------------------------------------------------------------------------- */
+
+/* Rücken des Klassenbuchs: flach über der Tabelle, oben und unten eine goldene Linie (Cetvel) */
+.klassenbuch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 4.75rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  overflow: clip;
+  padding-block: 0.375rem;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    border-block-start: 2px solid var(--color-gold);
+  }
+  &::before {
+    inset-block-start: 0.375rem;
+  }
+  &::after {
+    inset-block-end: 0.375rem;
+  }
+  & > * + * {
+    border-inline-start: 1px solid color-mix(in oklab, var(--color-gold) 55%, transparent);
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: 10rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 12rem;
+  }
+}
+.klassenbuch-zahl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  @media (width >= 48rem) {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}
+.klassenbuch-blick {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  padding: 0.75rem 0.625rem;
+  text-align: start;
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem;
+    & > :nth-child(even) {
+      justify-self: end;
+    }
+  }
+  @media (width >= 64rem) {
+    padding-inline: 1.5rem;
+  }
+}
+button.klassenbuch-blick {
+  cursor: pointer;
+}
+.klassenbuch-stand {
+  font-size: var(--text-20);
+  line-height: 1;
+  white-space: nowrap;
+  @media (width >= 48rem) {
+    font-size: var(--text-24);
+  }
+}
+.klassenbuch-band {
+  block-size: 0.375rem;
+  background: color-mix(in oklab, currentColor 24%, transparent);
+  @media (width >= 48rem) {
+    align-self: center;
+    block-size: 0.5rem;
+  }
+}
+.klassenbuch-fehlt {
+  font-size: var(--text-16);
+  line-height: 1.25;
+}
+
+/* Register an der Oberkante der Tabelle: je Klasse ein Reiter in ihrer Farbe, der gewählte steht höher */
+.klassenregister {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.klassenregister-marke {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  padding-inline: 0.875rem;
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+  font-size: var(--text-16);
+  white-space: nowrap;
+  cursor: pointer;
+  &[aria-pressed='true'] {
+    min-block-size: 3.5rem;
+    box-shadow: inset 0 0.25rem 0 var(--color-tinte);
+  }
+}
+
+/* Rahmen der Tabelle: rollt in beide Richtungen, Kopf und Namen bleiben stehen */
+.schuelerraster {
+  max-block-size: calc(100svh - 1rem);
+  overflow: auto;
+  /* Platz für die festen Namen, wenn der Fokus eine Zelle ins Bild holt */
+  scroll-padding-inline-start: 10rem;
+  @media (width >= 48rem) {
+    scroll-padding-inline-start: 19rem;
+  }
+  /* … und für Kopf- und Filterzeile: an der Zelle, damit auch das Rollen der Seite den Tabellenkopf stehen lässt */
+  & tbody [data-zelle] {
+    scroll-margin-block-start: 7rem;
+  }
+}
+
+/* Rückmeldung nach dem Speichern: schwebt unten über der Tabelle und lässt Tippen durch */
+.tabellenmeldung {
+  position: sticky;
+  inset-block-end: 1rem;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  block-size: 0;
+  pointer-events: none;
+  & > p {
+    position: absolute;
+    inset-block-end: 0;
+    max-inline-size: calc(100% - 1rem);
+  }
+}
+/* Werkzeuge der Tabelle: am Telefon und Tablet ein Blatt hinter den drei Punkten, sonst Knöpfe in der Reihe */
+@media (width < 64rem) {
+  .tabellenwerkzeug > * {
+    justify-content: flex-start;
+    gap: 1rem;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    corner-shape: round;
+    background: none;
+    & > svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+  }
+}
+@media (width >= 64rem) {
+  .tabellenwerkzeug {
+    position: static;
+    display: flex;
+    gap: 0.5rem;
+    inline-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    translate: none;
+    opacity: 1;
+  }
+}

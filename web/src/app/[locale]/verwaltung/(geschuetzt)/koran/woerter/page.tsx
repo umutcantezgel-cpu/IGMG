@@ -5,7 +5,7 @@ import { schriftQuran } from '@/app/schriften-quran';
 import { Button } from '@/components/ui/button';
 import { Fortschritt, KoranNavigation } from '@/components/verwaltung/koran/Teile';
 import { QURAN_RECHTE, verlangeKoranZugang } from '@/components/verwaltung/koran/zugang';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { prozent } from '@/lib/religioes/freigabe';
 import { ladeSurenFortschritt, type SureFortschritt } from '@/server/queries/verwaltung/koran';
@@ -18,13 +18,9 @@ export default async function WoerterSeite() {
   await verlangeKoranZugang(QURAN_RECHTE);
   const [t, { suren, cuz30Ab }] = await Promise.all([getTranslations('verwaltung.koran'), ladeSurenFortschritt()]);
   const name = (s: SureFortschritt) => t('woerter.sureName', { nr: s.nr, name: s.umschrift || s.nr });
-  const fortschritt = (teil: number, s: SureFortschritt) => (
-    <Fortschritt
-      teil={teil}
-      gesamt={s.formen}
-      text={t('woerter.fortschritt', { teil, gesamt: s.formen, prozent: prozent(teil, s.formen) })}
-    />
-  );
+  const anteil = (teil: number, s: SureFortschritt) =>
+    t('woerter.fortschritt', { teil, gesamt: s.formen, prozent: prozent(teil, s.formen) });
+  const fortschritt = (teil: number, s: SureFortschritt) => <Fortschritt teil={teil} gesamt={s.formen} text={anteil(teil, s)} />;
   const werkstatt = (s: SureFortschritt) => (
     <Button asChild variant="outline">
       <NextLink href={`/verwaltung/koran/woerter/${s.nr}`} aria-label={t('woerter.werkstattAria', { nr: s.nr, name: s.umschrift })}>
@@ -43,21 +39,22 @@ export default async function WoerterSeite() {
     <TabellenRahmen
       beschriftung={beschriftung}
       mobil={
-        <ul className="flex flex-col gap-3">
+        <Listenreihe>
           {liste.map((s) => (
             <ListenKarte
               key={s.nr}
               titel={name(s)}
+              href={`/verwaltung/koran/woerter/${s.nr}`}
+              oeffnen={t('woerter.werkstattAria', { nr: s.nr, name: s.umschrift })}
               angaben={[
-                { label: t('woerter.spalteFormen'), wert: s.formen, zahl: true },
-                { label: t('woerter.spalteDe'), wert: fortschritt(s.de, s) },
-                { label: t('woerter.spalteTr'), wert: fortschritt(s.tr, s) },
-                { label: t('woerter.spalteOffen'), wert: s.offen, zahl: true },
+                { label: t('woerter.spalteFormen'), wert: s.formen, zahl: true, zeigen: true },
+                { label: t('woerter.spalteDe'), wert: anteil(s.de, s), zahl: true, zeigen: true },
+                { label: t('woerter.spalteTr'), wert: anteil(s.tr, s), zahl: true, zeigen: true },
+                ...(s.offen ? [{ label: t('woerter.spalteOffen'), wert: s.offen, zahl: true, zeigen: true }] : []),
               ]}
-              aktionen={werkstatt(s)}
             />
           ))}
-        </ul>
+        </Listenreihe>
       }
     >
       <table className="w-full text-start">

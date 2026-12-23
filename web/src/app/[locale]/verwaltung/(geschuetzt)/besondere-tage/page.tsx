@@ -3,7 +3,9 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { pille } from '@/components/verwaltung/hatim/stil';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp, monatKurz } from '@/components/verwaltung/register/datum';
+import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -21,7 +23,8 @@ const FREIGABE_FARBE = {
   geprueft: 'bg-gruen-50 text-gruen-800',
 } as const;
 
-const datum = (d: string) => datumLang(new Date(`${d}T12:00:00Z`), 'de');
+const mittag = (d: string) => new Date(`${d}T12:00:00Z`);
+const datum = (d: string) => datumLang(mittag(d), 'de');
 
 /**
  * Verwaltung › Besondere Tage (AUFTRAG 3.10, ADR 0030): Einträge je Jahr mit Freigabe, berechnete Vorschläge zum
@@ -41,6 +44,17 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
   const darfFreigeben = darf(a.rollen, 'religioes.freigeben');
   const tk = await getTranslations({ locale: 'de', namespace: 'kalender' });
 
+  const bestaetigen = (z: BesondererTagZeile) =>
+    darfFreigeben && z.freigabe !== 'geprueft' ? (
+      <form action={bestaetigeBesonderenTag}>
+        <input type="hidden" name="id" value={z.id} />
+        <Button type="submit" variant="outline">
+          <Check aria-hidden />
+          {t('bestaetigenKurz')}
+          <span className="sr-only">: {z.titel.de}</span>
+        </Button>
+      </form>
+    ) : null;
   const aktionen = (z: BesondererTagZeile) => (
     <>
       <Button asChild variant="outline" size="icon">
@@ -49,16 +63,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
           <span className="sr-only">{t('aktionBearbeiten', { titel: z.titel.de })}</span>
         </NextLink>
       </Button>
-      {darfFreigeben && z.freigabe !== 'geprueft' ? (
-        <form action={bestaetigeBesonderenTag}>
-          <input type="hidden" name="id" value={z.id} />
-          <Button type="submit" variant="outline">
-            <Check aria-hidden />
-            {t('bestaetigenKurz')}
-            <span className="sr-only">: {z.titel.de}</span>
-          </Button>
-        </form>
-      ) : null}
+      {bestaetigen(z)}
     </>
   );
   const freigabe = (z: BesondererTagZeile) => (
@@ -142,20 +147,33 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
         <TabellenRahmen
           beschriftung={t('tabelle', { jahr })}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <Listenreihe>
               {eintraege.map((z) => (
                 <ListenKarte
                   key={z.id}
                   titel={z.titel.de}
+                  href={`/verwaltung/besondere-tage/${z.id}`}
+                  oeffnen={t('aktionBearbeiten', { titel: z.titel.de })}
+                  bild={
+                    <span aria-hidden className="listentag bg-gruen-100 text-gruen-950">
+                      <span className="zeit text-30 leading-none">{Number(z.datum.slice(8))}</span>
+                      <span className="text-16 leading-none font-bold">{monatKurz(mittag(z.datum))}</span>
+                    </span>
+                  }
                   angaben={[
-                    { label: t('spalte.datum'), wert: datumZelle(z) },
+                    { label: t('spalte.datum'), wert: datumKnapp(mittag(z.datum)), zahl: true },
+                    { label: t('spalte.datum'), wert: hijriText(z.datum, 'de-DE'), zahl: true },
                     { label: t('spalte.art'), wert: t(`art.${z.art}`) },
-                    { label: t('spalte.freigabe'), wert: freigabe(z) },
+                    {
+                      label: t('spalte.freigabe'),
+                      wert: <Statusstern ton={FREIGABE_STERN[z.freigabe]}>{t(`freigabe.${z.freigabe}`)}</Statusstern>,
+                    },
+                    { label: t('spalte.freigabe'), wert: t(`quelle.${z.quelle}`) },
                   ]}
-                  aktionen={aktionen(z)}
+                  aktionen={bestaetigen(z)}
                 />
               ))}
-            </ul>
+            </Listenreihe>
           }
         >
           <table className="w-full min-w-220 border-collapse text-left">

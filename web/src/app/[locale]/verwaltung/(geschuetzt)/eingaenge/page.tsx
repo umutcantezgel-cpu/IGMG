@@ -5,11 +5,13 @@ import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { Faecherwand, StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { ART_FARBE, Umschlag } from '@/components/verwaltung/brief/Umschlag';
 import { EINGANG_STATUS } from '@/lib/eingaenge/arten';
-import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
+import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { lokaleTeile } from '@/lib/termine';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -22,6 +24,7 @@ const STATUS_TOENUNG: Record<string, string> = {
   erledigt: 'bg-gruen-50 text-gruen-800',
   abgelehnt: 'bg-sand text-tinte-2',
 };
+const STATUS_STERN: Record<string, SternTon> = { neu: 'warnung', in_bearbeitung: 'offen', erledigt: 'gut', abgelehnt: 'offen' };
 const exportLink = 'inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4';
 
 type Zeile = Awaited<ReturnType<typeof ladeEingangsListe>>['zeilen'][number];
@@ -64,42 +67,40 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
     </Button>
   );
 
-  // Telefon: je Eingang eine Karte statt der breiten Tabelle (Muster der Veranstaltungsliste, H-B06)
+  // Telefon: Die ganze Zeile öffnet den Eingang, links liegt sein Umschlag in der Farbe der Art (H-B06, ADR 0055)
   const mobil = (
-    <ul className="flex flex-col gap-3">
+    <Listenreihe>
       {zeilen.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={
-            <span className="flex items-center gap-3 tabular-nums">
+          titel={<span className="tabular-nums">{datumVon(z)}</span>}
+          href={`/verwaltung/eingaenge/${z.id}`}
+          oeffnen={t('ansehen', { datum: datumVon(z) })}
+          bild={
+            <span className="grid h-full place-items-center">
               <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />
-              {datumVon(z)}
             </span>
           }
           angaben={[
             { label: t('spalte.art'), wert: t(`art.${z.art}`) },
             {
-              label: t('spalte.bezug'),
-              wert: (
-                <>
-                  {z.bezugTitel ?? '–'}
-                  {z.art === 'veranstaltungsanmeldung' && z.anzahl > 1 ? (
-                    <span className="block text-16 text-tinte-2">× {z.anzahl}</span>
-                  ) : null}
-                </>
-              ),
-            },
-            {
               label: t('spalte.status'),
-              wert: <span className={cn(pille, STATUS_TOENUNG[z.status])}>{t(`status.${z.status}`)}</span>,
+              wert: <Statusstern ton={STATUS_STERN[z.status] ?? 'offen'}>{t(`status.${z.status}`)}</Statusstern>,
             },
+            ...(z.bezugTitel
+              ? [
+                  {
+                    label: t('spalte.bezug'),
+                    wert: z.art === 'veranstaltungsanmeldung' && z.anzahl > 1 ? `${z.bezugTitel} × ${z.anzahl}` : z.bezugTitel,
+                  },
+                ]
+              : []),
             { label: t('spalte.sprache'), wert: t(`sprachen.${z.sprache}`) },
-            { label: t('spalte.loeschenAb'), wert: z.loeschenAb ? datumLang(z.loeschenAb, 'de') : '–', zahl: true },
+            ...(z.loeschenAb ? [{ label: t('spalte.loeschenAb'), wert: datumKnapp(z.loeschenAb), zahl: true, zeigen: true }] : []),
           ]}
-          aktionen={ansehen(z)}
         />
       ))}
-    </ul>
+    </Listenreihe>
   );
 
   return (

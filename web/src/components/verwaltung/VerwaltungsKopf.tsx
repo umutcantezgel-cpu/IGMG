@@ -1,13 +1,14 @@
+import { getTranslations } from 'next-intl/server';
 import { type ReactNode, Suspense } from 'react';
-import { ModulFliese } from './shell/ModulFliese';
+import { FachKennung, ModulFliese } from './shell/ModulFliese';
 
 /**
  * Kopf jeder Verwaltungsseite (H-B06): Kennung der Gruppe, Titel als h1 im Display, optional
  * eine Einleitung im Lesemaß und rechts eine Aktion (Knopf). Auf dem Telefon steht die Aktion in voller Breite unter dem
  * Titel, und der Kopf rückt an den Rücksprung darüber heran.
- * Links die Fliese des Bereichs (`ModulFliese`). Die Kennung ist die Gruppe des Moduls (`shell.gruppe.<gruppe>`), die Übersicht nennt „Verwaltung“.
+ * Links die Fliese des Bereichs (`ModulFliese`). Die Kennung nennt das Fach der Seitenleiste (`FachKennung`).
  */
-export function VerwaltungsKopf({
+export async function VerwaltungsKopf({
   titel,
   kennung,
   einleitung,
@@ -20,6 +21,7 @@ export function VerwaltungsKopf({
   aktion?: ReactNode;
   titelLang?: string;
 }) {
+  const t = await getTranslations('verwaltung');
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 max-md:[&>[data-slot=button]]:w-full max-md:[a+&]:-mt-6">
       <div className="flex min-w-0 flex-col gap-3">
@@ -28,7 +30,24 @@ export function VerwaltungsKopf({
             <ModulFliese />
           </Suspense>
           <div className="flex min-w-0 flex-col">
-            {kennung ? <span className="text-18 font-bold text-tinte-2">{kennung}</span> : null}
+            {kennung ? (
+              <span className="text-18 font-bold text-tinte-2">
+                <Suspense fallback={kennung}>
+                  <FachKennung
+                    kennung={kennung}
+                    gruppen={[t('shell.gruppe.inhalte'), t('shell.gruppe.kommunikation'), t('shell.gruppe.betrieb')]}
+                    faecher={{
+                      website: t('sprungwand.fach.website'),
+                      unterricht: t('sprungwand.fach.unterricht'),
+                      religion: t('sprungwand.fach.religion'),
+                      aushang: t('sprungwand.fach.aushang'),
+                      kommunikation: t('sprungwand.fach.kommunikation'),
+                      betrieb: t('sprungwand.fach.betrieb'),
+                    }}
+                  />
+                </Suspense>
+              </span>
+            ) : null}
             <h1 lang={titelLang} className="text-display-2 font-bold">
               {titel}
             </h1>

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -33,7 +33,7 @@ export default async function ProtokollSeite() {
           <TabellenRahmen
             beschriftung={t('protokoll.beschriftung')}
             mobil={
-              <ul className="flex flex-col gap-3">
+              <Listenreihe>
                 {zeilen.map((z) => (
                   <ListenKarte
                     key={z.id}
@@ -42,12 +42,11 @@ export default async function ProtokollSeite() {
                       { label: t('protokoll.zeit'), wert: zeit(z.zeitpunkt), zahl: true },
                       { label: t('protokoll.wer'), wert: z.akteur ?? t('protokoll.system') },
                       { label: t('protokoll.wo'), wert: wo(z) },
-                      { label: t('protokoll.grund'), wert: <span className="wrap-anywhere">{z.grund}</span> },
+                      { label: t('protokoll.grund'), zeigen: true, wert: <span className="wrap-anywhere">{z.grund}</span> },
                     ]}
-                    aktionen={null}
                   />
                 ))}
-              </ul>
+              </Listenreihe>
             }
           >
             <table className="w-full text-start">

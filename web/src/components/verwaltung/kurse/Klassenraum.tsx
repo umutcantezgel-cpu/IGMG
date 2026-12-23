@@ -30,7 +30,7 @@ export async function Klassenraum({ kurse }: { kurse: Kurs[] }) {
         {t('klassenraum')}
       </h2>
       <ol
-        className="mektep-teppich"
+        className="mektep-teppich klassenteppich"
         style={{ '--n': Math.max(1, kurse.length - 1), '--spalten': Math.min(Math.max(kurse.length, 3), 4) } as CSSProperties}
       >
         {kurse.map((k, i) => (

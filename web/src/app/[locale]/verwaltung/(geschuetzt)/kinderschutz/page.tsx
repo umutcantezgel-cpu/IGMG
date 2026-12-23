@@ -3,7 +3,8 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { GrundFormular } from '@/components/verwaltung/kinderschutz/GrundFormular';
-import { ListenKarte, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { RollenAntraege } from '@/components/verwaltung/benutzer/RollenAntraege';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
@@ -19,6 +20,7 @@ const STATUS_TON: Record<MeldungZeile['status'], string> = {
   in_bearbeitung: 'bg-warnung-toenung text-tinte',
   erledigt: 'bg-gruen-50 text-gruen-800',
 };
+const STATUS_STERN: Record<MeldungZeile['status'], SternTon> = { offen: 'fehler', in_bearbeitung: 'warnung', erledigt: 'gut' };
 const FILTER = ['offen_alle', 'alle', 'erledigt'] as const;
 
 /**
@@ -136,20 +138,29 @@ export default async function KinderschutzSeite({ searchParams }: PageProps<'/[l
           <TabellenRahmen
             beschriftung={t('liste.beschriftung')}
             mobil={
-              <ul className="flex flex-col gap-3">
+              <Listenreihe>
                 {zeilen.map((z) => (
                   <ListenKarte
                     key={z.id}
-                    titel={t(`grundArt.${z.grund}`)}
+                    ebene={3}
+                    titel={
+                      <>
+                        {t(`grundArt.${z.grund}`)}
+                        <span className="sr-only">. {t('liste.ansehen', { datum: eingang(z) })}</span>
+                      </>
+                    }
+                    href={`/verwaltung/kinderschutz/${z.id}`}
                     angaben={[
                       { label: t('spalte.eingang'), wert: eingang(z), zahl: true },
                       { label: t('spalte.kanal'), wert: kanal(z) },
-                      { label: t('spalte.status'), wert: pille(z) },
+                      {
+                        label: t('spalte.status'),
+                        wert: <Statusstern ton={STATUS_STERN[z.status]}>{t(`status.${z.status}`)}</Statusstern>,
+                      },
                     ]}
-                    aktionen={ansehen(z)}
                   />
                 ))}
-              </ul>
+              </Listenreihe>
             }
           >
             <table className="w-full text-start">

@@ -5,7 +5,8 @@ import { schriftQuran } from '@/app/schriften-quran';
 import { Button } from '@/components/ui/button';
 import { KoranNavigation, LeerPille, StatusPille, ZurueckLink } from '@/components/verwaltung/koran/Teile';
 import { QURAN_RECHTE, verlangeKoranZugang } from '@/components/verwaltung/koran/zugang';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { ladeSureWoerter, WORT_FILTER, type BedeutungKurz, type SurenWort } from '@/server/queries/verwaltung/koran';
 
@@ -45,6 +46,17 @@ export default async function SureWerkstattSeite({ params, searchParams }: PageP
       </span>
     ) : (
       <LeerPille text={t('woerter.nochNicht')} />
+    );
+  const bedeutungKnapp = (b: BedeutungKurz, sprache: 'de' | 'tr') =>
+    b ? (
+      <span className="flex flex-wrap items-center gap-x-2">
+        <Statusstern ton={FREIGABE_STERN[b.status]}>{t(`status.${b.status}`)}</Statusstern>
+        <span lang={sprache} className="line-clamp-2 text-tinte">
+          {b.bedeutung}
+        </span>
+      </span>
+    ) : (
+      <Statusstern ton="offen">{t('woerter.nochNicht')}</Statusstern>
     );
   const wort = (w: SurenWort) => (
     <span lang="ar" dir="rtl" className="font-quran text-arabisch-2">
@@ -104,21 +116,27 @@ export default async function SureWerkstattSeite({ params, searchParams }: PageP
           <TabellenRahmen
             beschriftung={t('woerter.wortTabelle')}
             mobil={
-              <ul className="flex flex-col gap-3">
+              <Listenreihe>
                 {woerter.map((w) => (
                   <ListenKarte
                     key={w.formId}
-                    titel={wort(w)}
+                    ebene={3}
+                    titel={
+                      <>
+                        <span className="sr-only">{t('woerter.bearbeitenAria', { stelle: stelle(w) })} </span>
+                        {wort(w)}
+                      </>
+                    }
+                    href={pfad(w)}
                     angaben={[
                       { label: t('woerter.spalteStelle'), wert: stelle(w), zahl: true },
                       { label: t('woerter.spalteVorkommen'), wert: t('woerter.vorkommenText', { hier: w.hier, gesamt: w.vorkommen }) },
-                      { label: t('sprache.de'), wert: bedeutung(w.de, 'de') },
-                      { label: t('sprache.tr'), wert: bedeutung(w.tr, 'tr') },
+                      { label: t('sprache.de'), wert: bedeutungKnapp(w.de, 'de'), zeigen: true },
+                      { label: t('sprache.tr'), wert: bedeutungKnapp(w.tr, 'tr'), zeigen: true },
                     ]}
-                    aktionen={bearbeiten(w)}
                   />
                 ))}
-              </ul>
+              </Listenreihe>
             }
           >
             <table className="w-full text-start">

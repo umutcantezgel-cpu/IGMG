@@ -8,7 +8,11 @@ import { BeitragsTitel } from '@/components/verwaltung/schaufenster/BeitragsTite
 import { NachrichtFenster } from '@/components/verwaltung/schaufenster/Schaufenster';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { Zeilenfliese } from '@/components/verwaltung/register/Zeilenfliese';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumLang } from '@/lib/i18n/format';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -47,10 +51,14 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
     </Button>
   );
 
-  /** Aktionen einer Zeile: Tabelle und Telefonkarte teilen Knöpfe und Rechte (je Zeile wie bisher). */
+  /** Rechte je Zeile: gleich in der Tabelle und im Menü am Telefon */
+  const rechte = (z: Zeile) => ({
+    bearbeiten: darf(a.rollen, 'nachricht.bearbeiten', { organisation: z.organisation }),
+    loeschen: darf(a.rollen, 'nachricht.loeschen', { organisation: z.organisation }),
+  });
+  /** Knöpfe einer Tabellenzeile */
   const aktionen = (z: Zeile) => {
-    const darfBearbeiten = darf(a.rollen, 'nachricht.bearbeiten', { organisation: z.organisation });
-    const darfLoeschen = darf(a.rollen, 'nachricht.loeschen', { organisation: z.organisation });
+    const { bearbeiten: darfBearbeiten, loeschen: darfLoeschen } = rechte(z);
     return papierkorb ? (
       <>
         {darfBearbeiten ? (
@@ -106,46 +114,50 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
   // Die Liste steht nach Datum, neueste zuerst: Der erste veröffentlichte Beitrag steht auf der Website vorn
   const vorn = papierkorb ? undefined : liste.find((z) => z.status === 'veroeffentlicht');
 
-  // Telefon: je Nachricht eine Karte statt der breiten Tabelle (Muster der Veranstaltungsliste, H-B06)
+  const status = (z: Zeile, karte = false) => (
+    <Statusstern ton={z.status === 'veroeffentlicht' ? 'gut' : 'offen'} nurStern={karte && z.status === 'veroeffentlicht'}>
+      {t(`status.${z.status}`)}
+    </Statusstern>
+  );
+
+  // Telefon: Die ganze Zeile öffnet die Nachricht, Papierkorb und Löschen liegen im Menü der drei Punkte (H-B06, ADR 0055)
   const mobil = (
-    <ul className="flex flex-col gap-3">
+    <Listenreihe>
       {liste.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={
-            <BeitragsTitel klein kennung={z.slug} blass={papierkorb || z.status !== 'veroeffentlicht'}>
-              <span>{z.titel}</span>
-              {z.istBeispiel ? beispiel : null}
-            </BeitragsTitel>
-          }
+          id={z.id}
+          name={z.titel}
+          titel={z.titel}
+          href={papierkorb ? undefined : `/verwaltung/neuigkeiten/${z.id}`}
+          oeffnen={t('aktionBearbeiten', { titel: z.titel })}
+          bild={<Zeilenfliese kennung={z.slug} blass={papierkorb || z.status !== 'veroeffentlicht'} />}
           angaben={[
+            { label: t('spalte.status'), wert: status(z, true) },
             {
               label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.datum'),
-              wert: datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.datum, 'de'),
+              wert: datumKnapp(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.datum),
               zahl: true,
+              zeigen: papierkorb,
             },
             {
               label: t('spalte.kategorie'),
-              wert: (
-                <>
-                  <span className="font-bold">{z.organisation ? z.organisation.toUpperCase() : t('allgemein')}</span>
-                  <span className="block text-16 text-tinte-2">{tk(`nkat_${z.kategorie}`)}</span>
-                </>
-              ),
+              wert: [z.organisation?.toUpperCase(), tk(`nkat_${z.kategorie}`)].filter(Boolean).join(' '),
             },
-            {
-              label: t('spalte.status'),
-              wert: (
-                <span className={cn(pille, z.status === 'veroeffentlicht' ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
-                  {t(`status.${z.status}`)}
-                </span>
-              ),
-            },
+            ...(z.istBeispiel ? [{ label: t('spalte.status'), wert: t('status.beispiel') }] : []),
           ]}
-          aktionen={aktionen(z)}
+          menue={eintragsmenue({
+            id: z.id,
+            titel: z.titel,
+            papierkorb,
+            ...rechte(z),
+            website: z.status === 'veroeffentlicht' ? `/nachrichten/${z.slug}` : undefined,
+            aktionen: { inPapierkorb, wiederherstellen, endgueltigLoeschen },
+            t,
+          })}
         />
       ))}
-    </ul>
+    </Listenreihe>
   );
 
   return (
@@ -182,11 +194,7 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
                     <span className="font-bold">{z.organisation ? z.organisation.toUpperCase() : t('allgemein')}</span>
                     <span className="block text-16 text-tinte-2">{tk(`nkat_${z.kategorie}`)}</span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={cn(pille, z.status === 'veroeffentlicht' ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
-                      {t(`status.${z.status}`)}
-                    </span>
-                  </td>
+                  <td className="px-4 py-3">{status(z)}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">{aktionen(z)}</div>
                   </td>

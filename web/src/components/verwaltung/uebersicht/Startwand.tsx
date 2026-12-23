@@ -24,7 +24,7 @@ const GRIFFE = [
 ] as const satisfies readonly { schluessel: string; pfad: string; recht: Aktion; Icon: typeof Mail; funktion?: 'lernplattform' }[];
 
 const PLATTEN: { glasur: string; art: OrnamentArt; groesse: number; winkel: number; gitter: string }[] = [
-  { glasur: 'bg-koralle text-weiss', art: 'acht', groesse: 131, winkel: 67.5, gitter: 'text-gold opacity-40' },
+  { glasur: 'platte-rotkante bg-gruen-950 text-weiss', art: 'acht', groesse: 131, winkel: 67.5, gitter: 'text-gold opacity-40' },
   { glasur: 'bg-zypresse text-weiss', art: 'acht', groesse: 151, winkel: 67.5, gitter: 'text-minze opacity-35' },
   { glasur: 'bg-gold text-tinte', art: 'feld36', groesse: 200, winkel: 63, gitter: 'text-gold-tief opacity-40' },
   { glasur: 'bg-salbei text-weiss', art: 'quadrat10', groesse: 210, winkel: 54, gitter: 'text-weiss opacity-30' },
@@ -52,7 +52,7 @@ export async function Startwand({ rollen, lernplattform }: { rollen: readonly Ro
             <li
               key={schluessel}
               className={cn(
-                'group relative isolate flex min-h-34 flex-col justify-between gap-4 overflow-clip p-4 md:min-h-48 md:p-5',
+                'group relative isolate flex min-h-34 flex-col justify-between gap-4 overflow-clip p-4 md:min-h-40 md:p-5',
                 p.glasur,
                 griffe.length % 2 === 1 && i === 0 && 'max-menu:col-span-2',
               )}

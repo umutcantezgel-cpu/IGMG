@@ -38,7 +38,8 @@ import {
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
-import type { ModulIcon, ModulSchluessel } from './module';
+import type { OrnamentArt } from '@/lib/ornament/geometrie';
+import type { Fach, ModulIcon } from './module';
 
 /** Symbole der Module, gemeinsam für Seitenleiste und Sprungwand. */
 export const MODUL_SYMBOLE: Record<ModulIcon, LucideIcon> = {
@@ -82,36 +83,14 @@ export const MODUL_SYMBOLE: Record<ModulIcon, LucideIcon> = {
 };
 
 /**
- * Familie eines Moduls: Farbe seiner Fliese in der Sprungwand und seines Symbols in der Seitenleiste. Die Gruppen der
- * Seitenleiste (Inhalte, Kommunikation, Betrieb) sind breiter; die Farbe trennt darin Website, Unterricht und Religiöses.
+ * Farbe und Muster je Fach, gemeinsam für Seitenleiste, Leiste am Tablet, Sprungwand und Seitenkopf. Grün trägt: Post ist an der
+ * roten Kante zu erkennen, nicht an einer roten Fläche.
  */
-export const FAMILIEN = ['website', 'unterricht', 'religion', 'kommunikation', 'betrieb'] as const;
-export type Familie = (typeof FAMILIEN)[number];
-export const FAMILIE: Partial<Record<ModulSchluessel, Familie>> = {
-  kurse: 'unterricht',
-  gruppen: 'unterricht',
-  lernende: 'unterricht',
-  lehrplan: 'unterricht',
-  lernapp: 'unterricht',
-  wissen: 'religion',
-  freigaben: 'religion',
-  gebetszeiten: 'religion',
-  koran: 'religion',
-  rezitationen: 'religion',
-  besondereTage: 'religion',
-  hatim: 'religion',
-  eingaenge: 'kommunikation',
-  postfach: 'kommunikation',
-  tickets: 'kommunikation',
-  kinderschutz: 'kommunikation',
-  newsletter: 'kommunikation',
-  uebersicht: 'betrieb',
-  gemeindeImBlick: 'betrieb',
-  benutzer: 'betrieb',
-  gemeindeKonten: 'betrieb',
-  audit: 'betrieb',
-  startklar: 'betrieb',
-  einstellungen: 'betrieb',
-  styleguide: 'betrieb',
+export const FACHPLATTE: Record<Fach, { glasur: string; art: OrnamentArt; winkel: number; gitter: string }> = {
+  website: { glasur: 'bg-zypresse text-weiss', art: 'acht', winkel: 65, gitter: 'text-minze' },
+  unterricht: { glasur: 'bg-salbei text-weiss', art: 'quadrat10', winkel: 54, gitter: 'text-weiss' },
+  religion: { glasur: 'bg-gruen-950 text-weiss', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
+  aushang: { glasur: 'bg-gold text-tinte', art: 'feld36', winkel: 63, gitter: 'text-gold-tief' },
+  kommunikation: { glasur: 'fach-post bg-gruen-700 text-weiss', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
+  betrieb: { glasur: 'bg-minze text-tinte', art: 'feld36', winkel: 63, gitter: 'text-gruen-700' },
 };
-export const familieVon = (m: ModulSchluessel): Familie => FAMILIE[m] ?? 'website';

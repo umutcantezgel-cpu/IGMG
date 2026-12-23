@@ -391,10 +391,21 @@ export const HALTEPUNKTE: readonly WertToken[] = [
   { name: '--breakpoint-menu', wert: '77.5rem', klasse: 'menu:', schluessel: 'menu' },
 ];
 
-/** Kurven (Kern K-005, K-007): `ease-standard`, `ease-eintritt`, `ease-austritt`. */
+/** Kurven (Kern K-005, K-007): `ease-standard`, `ease-eintritt`, `ease-feder`, `ease-austritt`. */
 export const KURVEN: readonly WertToken[] = [
   { name: '--ease-standard', wert: 'cubic-bezier(0.2, 0, 0, 1)', klasse: 'ease-standard', schluessel: 'standard' },
-  { name: '--ease-eintritt', wert: 'cubic-bezier(0.05, 0.7, 0.1, 1)', klasse: 'ease-eintritt', schluessel: 'eintritt' },
+  {
+    name: '--ease-eintritt',
+    wert: 'linear(0, 0.018 2%, 0.09 5%, 0.475 16%, 0.566 19%, 0.645 22%, 0.713 25%, 0.785 29%, 0.829 32%, 0.874 36%, 0.908 40%, 0.939 45%, 0.978 57%, 0.994 72%, 1)',
+    klasse: 'ease-eintritt',
+    schluessel: 'eintritt',
+  },
+  {
+    name: '--ease-feder',
+    wert: 'linear(0, 0.02 2%, 0.043 3%, 0.106 5%, 0.232 8%, 0.466 13%, 0.598 16%, 0.714 19%, 0.78 21%, 0.837 23%, 0.907 26%, 0.958 29%, 0.995 32%, 1.028 37%, 1.038 43%, 1.003 70%, 1)',
+    klasse: 'ease-feder',
+    schluessel: 'feder',
+  },
   { name: '--ease-austritt', wert: 'cubic-bezier(0.3, 0, 0.8, 0.15)', klasse: 'ease-austritt', schluessel: 'austritt' },
 ];
 

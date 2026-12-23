@@ -6,7 +6,8 @@ import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Button } from '@/components/ui/button';
 import { Arkade } from '@/components/verwaltung/lernen/Arkade';
 import { alsTag, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { funktionAn } from '@/lib/funktionen';
@@ -36,14 +37,14 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
       </NextLink>
     </Button>
   );
-  const zeiten = (z: GruppenZeile) => {
+  const zeiten = (z: GruppenZeile, karte = false) => {
     const tage = WOCHENTAGE_REIHE.filter((w) => z.wochentage.includes(w))
       .map((w) => tl(`wochentagKurz.${w}`))
       .join(', ');
     const uhr = z.uhrzeitVon ? (z.uhrzeitBis ? `${z.uhrzeitVon}–${z.uhrzeitBis}` : z.uhrzeitVon) : '';
     if (!tage && !uhr) return t('keineZeiten');
     return (
-      <span className="flex flex-col">
+      <span className={karte ? 'flex flex-wrap gap-x-1.5' : 'flex flex-col'}>
         {tage ? <span>{tage}</span> : null}
         {uhr ? <span className="whitespace-nowrap tabular-nums">{t('uhr', { zeit: uhr })}</span> : null}
       </span>
@@ -88,22 +89,31 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
         <TabellenRahmen
           beschriftung={t('titel')}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <Listenreihe>
               {liste.map((z) => (
                 <ListenKarte
                   key={z.id}
                   titel={z.name}
+                  href={`/verwaltung/gruppen/${z.id}`}
+                  oeffnen={t(bearbeiten ? 'aktionBearbeiten' : 'aktionAnsehen', { name: z.name })}
                   angaben={[
                     { label: t('spalte.kurs'), wert: kurs(z) },
-                    { label: t('spalte.zeiten'), wert: zeiten(z) },
-                    { label: t('spalte.leitung'), wert: leitung(z) },
-                    { label: t('spalte.mitglieder'), wert: z.mitglieder, zahl: true },
-                    { label: t('spalte.naechsterTermin'), wert: termin(z) },
+                    { label: t('spalte.zeiten'), wert: zeiten(z, true), zahl: true },
+                    { label: t('spalte.mitglieder'), wert: z.mitglieder, zahl: true, zeigen: true },
+                    { label: t('spalte.naechsterTermin'), wert: termin(z), zahl: true, zeigen: Boolean(z.naechsterTermin) },
+                    {
+                      label: t('spalte.leitung'),
+                      wert: (
+                        <Statusstern ton={z.leitung >= MIN_ERWACHSENE ? 'gut' : 'warnung'}>
+                          {t('erwachsene', { anzahl: z.leitung })}
+                          {z.leitung >= MIN_ERWACHSENE ? null : `, ${t('leitungFehlt', { anzahl: MIN_ERWACHSENE - z.leitung })}`}
+                        </Statusstern>
+                      ),
+                    },
                   ]}
-                  aktionen={oeffnen(z)}
                 />
               ))}
-            </ul>
+            </Listenreihe>
           }
         >
           <table className="w-full min-w-256 border-collapse text-left">

@@ -1,58 +1,36 @@
 'use client';
 
-import { BookText, GraduationCap, LayoutDashboard, Mail, PanelsTopLeft, Settings2, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard } from 'lucide-react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
-import type { OrnamentArt } from '@/lib/ornament/geometrie';
 import { cn } from '@/lib/utils';
-import { HANDLUNGS_MODULE } from './module';
-import type { SeitenleistenEintrag } from './Seitenleiste';
-import { FAMILIEN, type Familie, familieVon, MODUL_SYMBOLE } from './symbole';
-
-/** Glasur, Muster und Zeichen je Familie – dieselben Farben wie Sprungwand und Seitenkopf */
-const WAND: Record<Familie, { Icon: LucideIcon; glasur: string; zeichen: string; art: OrnamentArt; winkel: number; gitter: string }> = {
-  website: {
-    Icon: PanelsTopLeft,
-    glasur: 'bg-zypresse text-weiss',
-    zeichen: 'text-minze',
-    art: 'acht',
-    winkel: 65,
-    gitter: 'text-minze',
-  },
-  unterricht: {
-    Icon: GraduationCap,
-    glasur: 'bg-salbei text-weiss',
-    zeichen: 'text-minze',
-    art: 'quadrat10',
-    winkel: 54,
-    gitter: 'text-weiss',
-  },
-  religion: { Icon: BookText, glasur: 'bg-gruen-700 text-weiss', zeichen: 'text-gold', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
-  kommunikation: { Icon: Mail, glasur: 'bg-koralle text-weiss', zeichen: 'text-gold', art: 'acht', winkel: 67.5, gitter: 'text-gold' },
-  betrieb: { Icon: Settings2, glasur: 'bg-gold text-tinte', zeichen: 'text-gold', art: 'feld36', winkel: 63, gitter: 'text-gold-tief' },
-};
+import type { Fach } from './module';
+import { type Fachangabe, type SeitenleistenEintrag, wartende } from './Seitenleiste';
+import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
 const STEIN =
   'relative flex min-h-18 w-full druck cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-16 leading-tight font-bold no-underline outline-offset-2 transition duration-(--dauer-rueckmeldung) verwaltung:min-h-21';
 const RUHE = 'bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss';
 
 /**
- * Leiste der Verwaltung auf dem Tablet (768 bis 1239 px, ADR 0055): eine Reihe glasierter Steine, je Familie einer. Der
- * Stein des laufenden Bereichs leuchtet in seiner Glasur, die übrigen warten im Dunkeln. Antippen öffnet die Bereiche der
- * Familie als Platte mit ihren vollen Namen; so bleibt die Fläche der Seite. Bis 900 px liegt die Reihe unter der
+ * Leiste der Verwaltung auf dem Tablet (768 bis 1239 px, ADR 0055): eine Reihe glasierter Steine, je Fach einer mit seiner
+ * Zeichnung. Der Stein des laufenden Bereichs leuchtet in seiner Glasur, die übrigen warten im Dunkeln. Antippen öffnet die
+ * Bereiche des Fachs als Platte mit ihren vollen Namen; so bleibt die Fläche der Seite. Bis 900 px liegt die Reihe unter der
  * Kopfzeile, darüber steht sie links. Wartende Vorgänge zählen am Stein.
  */
 export function Familienleiste({
-  eintraege,
+  oben,
+  faecher,
   texte,
 }: {
-  eintraege: SeitenleistenEintrag[];
-  texte: { navName: string; kurz: Record<Familie, string>; lang: Record<Familie, string> };
+  oben: SeitenleistenEintrag[];
+  faecher: Fachangabe[];
+  texte: { navName: string };
 }) {
   const pfad = usePathname();
-  const [offen, setOffen] = useState<Familie | null>(null);
+  const [offen, setOffen] = useState<Fach | null>(null);
   const leiste = useRef<HTMLElement>(null);
   const aktiv = (p: string) => (p === '/verwaltung' ? pfad === p : pfad === p || pfad.startsWith(`${p}/`));
 
@@ -77,13 +55,12 @@ export function Familienleiste({
     };
   }, [offen]);
 
-  const uebersicht = eintraege.find((e) => e.schluessel === 'uebersicht');
-  const familien = FAMILIEN.map((f) => ({
-    f,
-    liste: eintraege.filter((e) => e !== uebersicht && familieVon(e.schluessel) === f),
-  })).filter((x) => x.liste.length > 0);
-  const istVorgang = (e: SeitenleistenEintrag) => (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel);
-  const wartet = (liste: SeitenleistenEintrag[]) => liste.reduce((n, e) => n + (istVorgang(e) ? (e.zaehler ?? 0) : 0), 0);
+  const uebersicht = oben.find((e) => e.schluessel === 'uebersicht');
+  // Hier hat nur die Übersicht einen eigenen Stein; was sonst über den Fächern steht, liegt beim Betrieb
+  const weitere = oben.filter((e) => e !== uebersicht);
+  const steine = faecher
+    .map((x) => (x.schluessel === 'betrieb' ? { ...x, eintraege: [...weitere, ...x.eintraege] } : x))
+    .filter((x) => x.eintraege.length > 0);
 
   return (
     <nav
@@ -105,11 +82,11 @@ export function Familienleiste({
             </NextLink>
           </li>
         ) : null}
-        {familien.map(({ f, liste }) => {
-          const w = WAND[f];
+        {steine.map(({ schluessel: f, name, kurz, bild, eintraege: liste }) => {
+          const w = FACHPLATTE[f];
           const hier = liste.some((e) => aktiv(e.pfad));
           const auf = offen === f;
-          const zahl = wartet(liste);
+          const wartet = wartende(liste);
           return (
             <li key={f} className="flex-1 verwaltung:relative">
               <button
@@ -119,17 +96,14 @@ export function Familienleiste({
                 onClick={() => setOffen(auf ? null : f)}
                 className={cn(STEIN, hier || auf ? w.glasur : RUHE, auf && 'z-10')}
               >
-                <w.Icon aria-hidden className={cn('size-6 verwaltung:size-7', !hier && !auf && w.zeichen)} />
-                {texte.kurz[f]}
-                {zahl > 0 ? (
+                <span aria-hidden className="block size-8 verwaltung:size-11">
+                  {bild}
+                </span>
+                {kurz}
+                {wartet.length ? (
                   <span className="absolute top-1.5 right-1.5 grid min-w-6 place-items-center rounded-pill bg-weiss px-1.5 text-16 leading-6 text-tinte tabular-nums">
-                    <span aria-hidden>{zahl}</span>
-                    <span className="sr-only">
-                      {liste
-                        .filter((e) => istVorgang(e) && e.zaehler)
-                        .map((e) => `${e.label}: ${e.zaehlerLabel}`)
-                        .join(', ')}
-                    </span>
+                    <span aria-hidden>{wartet.reduce((n, e) => n + (e.zaehler ?? 0), 0)}</span>
+                    <span className="sr-only">{wartet.map((e) => `${e.label}: ${e.zaehlerLabel}`).join(', ')}</span>
                   </span>
                 ) : null}
               </button>
@@ -152,7 +126,7 @@ export function Familienleiste({
                     strich={1.6}
                     className={cn('absolute inset-0 -z-10 size-full platte-auslauf opacity-35', w.gitter)}
                   />
-                  <p className="px-5 pt-4 pb-1 font-display text-24 leading-tight font-bold">{texte.lang[f]}</p>
+                  <p className="px-5 pt-4 pb-1 font-display text-24 leading-tight font-bold">{name}</p>
                   <ul className={cn('grid grid-cols-2 gap-x-6 px-2 pb-3', liste.length <= 7 && 'verwaltung:grid-cols-1')}>
                     {liste.map((e) => {
                       const Icon = MODUL_SYMBOLE[e.icon];

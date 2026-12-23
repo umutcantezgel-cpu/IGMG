@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { eingabe } from '@/components/verwaltung/Feld';
 import { KARTE, KoranNavigation, StatusPille } from '@/components/verwaltung/koran/Teile';
 import { HADITH_RECHTE, verlangeKoranZugang } from '@/components/verwaltung/koran/zugang';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { hadithNummer, HADITH_SPRACHEN } from '@/lib/validierung/koran';
 import { HADITH_FILTER, ladeHadithVerwaltung, type HadithUebersetzungZeile } from '@/server/queries/verwaltung/koran';
@@ -130,21 +131,26 @@ export default async function HadithVerwaltungSeite({ searchParams }: PageProps<
               <TabellenRahmen
                 beschriftung={t('hadith.tabelle')}
                 mobil={
-                  <ul className="flex flex-col gap-3">
+                  <Listenreihe>
                     {d.zeilen.map((z) => (
                       <ListenKarte
                         key={`${z.nummer}-${z.sprache}`}
+                        ebene={3}
                         titel={t('hadith.detailTitel', { nummer: z.nummer })}
+                        href={`/verwaltung/koran/hadith/${z.nummer}#uebersetzung-${z.sprache}`}
+                        oeffnen={t('hadith.bearbeitenAria', { nummer: z.nummer, sprache: sprache(z.sprache) })}
                         angaben={[
                           { label: t('hadith.spalteSprache'), wert: sprache(z.sprache) },
-                          { label: t('hadith.spalteText'), wert: <span lang={z.sprache}>{z.auszug}</span> },
+                          {
+                            label: t('hadith.spalteStatus'),
+                            wert: <Statusstern ton={FREIGABE_STERN[z.status]}>{t(`status.${z.status}`)}</Statusstern>,
+                          },
                           { label: t('hadith.spalteUebersetzer'), wert: z.uebersetzer },
-                          { label: t('hadith.spalteStatus'), wert: <StatusPille status={z.status} /> },
+                          { label: t('hadith.spalteText'), wert: <span lang={z.sprache}>{z.auszug}</span> },
                         ]}
-                        aktionen={bearbeiten(z)}
                       />
                     ))}
-                  </ul>
+                  </Listenreihe>
                 }
               >
                 <table className="w-full text-start">

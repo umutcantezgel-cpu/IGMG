@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { pille } from '@/components/verwaltung/hatim/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
 import { Briefmarke } from '@/components/verwaltung/newsletter/Briefmarke';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -37,8 +38,9 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
     ) : (
       <span className={cn(pille, 'bg-sand text-tinte-2')}>{t('stand.entwurf')}</span>
     );
+  const darfBearbeiten = (x: Ausgabe) => darfSenden && !x.versendetAm;
   const aktion = (x: Ausgabe) => {
-    const bearbeiten = darfSenden && !x.versendetAm;
+    const bearbeiten = darfBearbeiten(x);
     return (
       <Button asChild variant="outline" size="icon">
         <NextLink href={`/verwaltung/newsletter/${x.id}`}>
@@ -94,19 +96,30 @@ export default async function NewsletterVerwalten({ searchParams }: PageProps<'/
         <TabellenRahmen
           beschriftung={t('tabelle')}
           mobil={
-            <ul className="flex flex-col gap-3">
+            <Listenreihe>
               {ausgaben.map((x) => (
                 <ListenKarte
                   key={x.id}
+                  ebene={3}
                   titel={x.betreff.de}
+                  href={`/verwaltung/newsletter/${x.id}`}
+                  oeffnen={t(darfBearbeiten(x) ? 'aktionBearbeiten' : 'aktionAnsehen', { betreff: x.betreff.de })}
                   angaben={[
                     { label: t('spalte.themen'), wert: themen(x) },
-                    { label: t('spalte.stand'), wert: stand(x) },
+                    {
+                      label: t('spalte.stand'),
+                      wert: x.versendetAm ? (
+                        <Statusstern ton="gut">
+                          {t('stand.versendet', { datum: datumOhneWochentag(x.versendetAm, 'de'), anzahl: x.empfaenger })}
+                        </Statusstern>
+                      ) : (
+                        <Statusstern ton="offen">{t('stand.entwurf')}</Statusstern>
+                      ),
+                    },
                   ]}
-                  aktionen={aktion(x)}
                 />
               ))}
-            </ul>
+            </Listenreihe>
           }
         >
           <table className="w-full min-w-220 border-collapse text-left">

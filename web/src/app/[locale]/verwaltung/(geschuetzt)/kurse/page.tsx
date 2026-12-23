@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Klassenraum } from '@/components/verwaltung/kurse/Klassenraum';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
-import { ListenKarte, ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
+import { Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumLang } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
@@ -42,7 +45,7 @@ export default async function KurseVerwalten({ searchParams }: PageProps<'/[loca
     </Button>
   );
 
-  /** Aktionen einer Zeile: Tabelle und Telefonkarte teilen Knöpfe und Rechte. */
+  /** Knöpfe einer Tabellenzeile; am Telefon liegen dieselben Aktionen im Menü der drei Punkte. */
   const aktionen = (z: Zeile) =>
     papierkorb ? (
       <>
@@ -96,45 +99,54 @@ export default async function KurseVerwalten({ searchParams }: PageProps<'/[loca
       </>
     );
 
-  // Telefon: je Kurs eine Karte. Eine Status-Pille; die Verfügbarkeit steht als Text darunter (K-16).
+  // Telefon: Die ganze Zeile öffnet den Kurs; der Stand als Stern, die Verfügbarkeit als Text daneben (K-16, ADR 0055)
   const mobil = (
-    <ul className="flex flex-col gap-3">
+    <Listenreihe>
       {liste.map((z) => (
         <ListenKarte
           key={z.id}
-          titel={
-            <>
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span>{z.titel}</span>
-                {z.istBeispiel ? <span className={cn(pille, 'bg-warnung-toenung text-warnung')}>{t('status.beispiel')}</span> : null}
-              </span>
-            </>
-          }
+          id={z.id}
+          name={z.titel}
+          titel={z.titel}
+          href={papierkorb ? undefined : `/verwaltung/kurse/${z.id}`}
+          oeffnen={t(darfBearbeiten ? 'aktionBearbeiten' : 'aktionAnsehen', { titel: z.titel })}
           angaben={[
-            { label: t('spalte.zielgruppe'), wert: z.zielgruppe ?? t('keineAngabe') },
-            { label: t('spalte.zeiten'), wert: z.zeiten ?? t('keineAngabe') },
-            {
-              label: papierkorb ? t('spalte.imPapierkorbSeit') : t('spalte.status'),
-              wert:
-                papierkorb && z.imPapierkorbSeit ? (
-                  datumLang(z.imPapierkorbSeit, 'de')
-                ) : (
-                  <span className="flex flex-col items-start gap-1.5">
-                    <span className={cn(pille, z.status === 'veroeffentlicht' ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
-                      {t(`status.${z.status}`)}
-                    </span>
-                    <span className={cn(z.verfuegbarkeit === 'geschlossen' ? 'font-bold text-fehler' : 'text-tinte-2')}>
-                      {t(`verfuegbarkeitText.${z.verfuegbarkeit}`)}
-                    </span>
-                  </span>
-                ),
-              zahl: papierkorb,
-            },
+            ...(papierkorb && z.imPapierkorbSeit
+              ? [{ label: t('spalte.imPapierkorbSeit'), wert: datumKnapp(z.imPapierkorbSeit), zahl: true, zeigen: true }]
+              : [
+                  {
+                    label: t('spalte.status'),
+                    wert: (
+                      <Statusstern ton={z.status === 'veroeffentlicht' ? 'gut' : 'offen'} nurStern={z.status === 'veroeffentlicht'}>
+                        {t(`status.${z.status}`)}
+                      </Statusstern>
+                    ),
+                  },
+                  {
+                    label: t('spalte.status'),
+                    wert: (
+                      <span className={z.verfuegbarkeit === 'geschlossen' ? 'font-bold text-fehler' : undefined}>
+                        {t(`verfuegbarkeitText.${z.verfuegbarkeit}`)}
+                      </span>
+                    ),
+                  },
+                ]),
+            ...(z.zielgruppe ? [{ label: t('spalte.zielgruppe'), wert: z.zielgruppe }] : []),
+            ...(z.zeiten ? [{ label: t('spalte.zeiten'), wert: z.zeiten }] : []),
+            ...(z.istBeispiel ? [{ label: t('spalte.status'), wert: t('status.beispiel') }] : []),
           ]}
-          aktionen={aktionen(z)}
+          menue={eintragsmenue({
+            id: z.id,
+            titel: z.titel,
+            papierkorb,
+            bearbeiten: darfBearbeiten,
+            loeschen: darfLoeschen,
+            aktionen: { inPapierkorb, wiederherstellen, endgueltigLoeschen },
+            t,
+          })}
         />
       ))}
-    </ul>
+    </Listenreihe>
   );
 
   return (
