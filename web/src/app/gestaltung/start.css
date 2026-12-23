@@ -1,0 +1,64 @@
+/* Gestaltung „start“ (Welle 6, ADR 0055): Lichtraum auf der Startseite. Bewegung immer mit reduzierter Variante. */
+
+/*
+ * Lichtraum: dunkle Wand mit Glasfenster, davor der Boden mit dem farbigen Licht, das durch das Glas fällt. Beim Rollen
+ * wandert die Sonne hinter dem Glas, und das Licht auf dem Boden wandert gegenläufig mit.
+ */
+.lichtraum {
+  --fleck: 0.9;
+  --weit: 60%;
+  view-timeline: --lichtraum block;
+}
+[data-licht='imsak'] .lichtraum,
+[data-licht='yatsi'] .lichtraum {
+  --fleck: 0.5;
+}
+@media (min-width: 64rem) {
+  .lichtraum {
+    --weit: 150%;
+  }
+}
+.lichtraum-boden {
+  perspective: 56rem;
+  perspective-origin: 50% 0;
+}
+.lichtraum-fleck {
+  opacity: var(--fleck);
+  filter: blur(0.3rem) brightness(1.35);
+  transform-origin: 50% 0;
+  transform: translateX(26%) rotateX(56deg) skewX(-34deg);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .lichtraum-fleck {
+      animation: licht-wandert linear both;
+      animation-timeline: --lichtraum;
+      will-change: transform;
+    }
+    .revzen-sonne {
+      animation: sonne-zieht linear both;
+      animation-timeline: --lichtraum;
+    }
+  }
+}
+@keyframes licht-wandert {
+  from {
+    transform: translateX(-6%) rotateX(56deg) skewX(16deg);
+  }
+  to {
+    transform: translateX(var(--weit)) rotateX(56deg) skewX(-64deg);
+  }
+}
+@keyframes sonne-zieht {
+  from {
+    translate: -130px 90px;
+  }
+  50% {
+    translate: 0 -40px;
+  }
+  to {
+    translate: 130px 90px;
+  }
+}
