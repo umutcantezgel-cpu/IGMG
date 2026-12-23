@@ -1,31 +1,12 @@
 import type { ReactNode } from 'react';
-import { kachel } from '@/lib/ornament/geometrie';
+import { Holzfeld } from '@/components/website/ornament/Holzfeld';
 import { cn } from '@/lib/utils';
 
-/** Töne der Holzstücke: Hauptstern, zweite und dritte Form */
-const STUECKE = ['var(--color-koralle)', 'var(--color-tuerkis)', 'var(--color-gruen-700)'];
-
 function Fluegel({ seite }: { seite: 'links' | 'rechts' }) {
-  const k = kachel('tuer72', 260);
-  const id = `holztuer-${seite}`;
   return (
     <span data-seite={seite} className="absolute inset-y-0 block w-[calc(50%+1px)] overflow-clip bg-gruen-950 p-3 md:p-6">
       <span className="relative block size-full overflow-clip border-4 border-gold">
-        <svg aria-hidden="true" className="absolute inset-0 size-full">
-          <defs>
-            <pattern id={id} width={k.breite} height={k.hoehe} patternUnits="userSpaceOnUse">
-              {k.flaechen.map((d, i) => (
-                <path key={i} d={d} style={{ fill: STUECKE[Math.min(i, 2)] }} />
-              ))}
-              {/* Leisten: dunkle Nut, darauf der goldene Steg */}
-              <g fill="none" strokeLinejoin="round">
-                <path d={k.linien} strokeWidth={13} className="stroke-gruen-950" />
-                <path d={k.linien} strokeWidth={5} className="stroke-gold" />
-              </g>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#${id})`} />
-        </svg>
+        <Holzfeld id={`holztuer-${seite}`} className="absolute inset-0 size-full" />
       </span>
       <span
         className={cn(

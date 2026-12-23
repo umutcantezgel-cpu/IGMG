@@ -51,6 +51,8 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
 | Fortschritts-Mosaik | Lernstand einer Gruppe als Sternfliesen, die sich je Stufe füllen (Stufe steht immer auch als Text da) | `unterricht/FortschrittErfassen.tsx` |
 | Startwand | Verwaltung: Aufgaben des Tages als große Platten nach Rolle | `verwaltung/uebersicht/Startwand.tsx` |
 | Zahlenwand | „Gemeinde im Blick“: große Zahlen auf Glasur, Quote als zehn Sterne; druckbar | `verwaltung/(geschuetzt)/gemeinde-im-blick` |
+| Aushänge und Bilder | Aus einem Termin wird ein Aushang (A4), ein Beitrag oder eine Story in drei Vorlagen und den Glasuren der Website; ein Blatt für Vorschau, Druck und PNG | `verwaltung/aushang/`, `lib/aushang/` |
+| Woher die Muster kommen | Fünf Handwerke als fünf Bühnen: Fliesenwand mit Nachglühen, Holztür, die beim Rollen aufgeht, Kufi neben Naschi, Mahya, Teppich, der sich ausrollt. Ohne eigenes JavaScript; Angaben mit Quellen | `/muster`, `website/muster/` |
 
 Festband: Die Tage kommen aus dem Kalender der Gemeinde (bestätigte Einträge zuerst, sonst berechnet mit „vorläufig“). Kandil
 hängt zwei Tage vorher, Ramadan drei, Bayram einen; Server und Browser prüfen beide das Datum in Wetzlar, weil die Seite
