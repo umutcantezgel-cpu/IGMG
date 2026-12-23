@@ -326,7 +326,7 @@ export function MobilMenue({
                 href={anmeldenHref}
                 prefetch={false}
                 style={gruppe(3)}
-                className="schublade-gruppe inline-flex min-h-14 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90"
+                className="schublade-gruppe inline-flex min-h-14 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text knopf-licht"
               >
                 <LogIn aria-hidden className="size-5" />
                 {texte.anmelden}

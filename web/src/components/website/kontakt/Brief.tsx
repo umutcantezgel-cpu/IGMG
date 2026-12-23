@@ -26,7 +26,7 @@ export function Brief({
   return (
     <section id="nachricht" aria-labelledby={titelId} className="brief relative isolate scroll-mt-8 overflow-clip bg-salbei pt-abschnitt">
       <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-20 size-full text-minze opacity-25" />
-      <div data-taglicht className="brief-bogen">
+      <div data-taglicht="papier" className="brief-bogen">
         <div className="brief-rand">
           <FormularMosaik kennung="kurs" schritte={5} felder />
         </div>
@@ -40,7 +40,7 @@ export function Brief({
           {children}
         </div>
       </div>
-      <div data-taglicht className="brief-huelle">
+      <div data-taglicht="papier" className="brief-huelle">
         <span aria-hidden className="brief-klappe tor-kiel">
           <Gitter art="acht" groesse={96} winkel={67.5} strich={5} className="absolute inset-0 size-full text-gold" />
         </span>

@@ -15,6 +15,6 @@ export const knopfPrimaer =
 
 /** Knöpfe auf der Bühne der Zustandsseiten (ADR 0055): im Licht der Tageszeit, gefüllt bzw. mit Rand. */
 export const knopfBuehne =
-  'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90';
+  'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-licht-knopf px-7 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text knopf-licht';
 export const knopfBuehneRand =
   'inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-3 rounded-pill border-2 border-licht-text/50 px-7 text-20 font-bold text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text';

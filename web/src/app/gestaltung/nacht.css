@@ -7,6 +7,8 @@
  * 2. Farben, die mal Fläche und mal Schrift sind, haben unten je einen eigenen Namen (`--background-color-…`, `--text-color-…`):
  *    So bleibt `text-weiss` auf Zypresse weiß, während die Fläche `bg-weiss` zu Nachtgrün wird.
  * 3. Auf hellen Glasuren (Gold, helles Türkis, Lampenlicht) und in `data-taglicht` gilt der Tag weiter, samt dunkler Schrift.
+ * 4. Große Papiere (`data-taglicht="papier"`, Seekarte) liegen im Dunkeln: Goldschrift auf dunklem Pergament. Kleine
+ *    Dinge (Umschlag, Marke, Karte) bleiben hell, als stünde eine Lampe daneben.
  *
  * Gedruckt wird immer der Tag.
  */
@@ -225,7 +227,7 @@
   html[data-nacht]
     body
     :is(
-      [data-taglicht],
+      [data-taglicht]:not([data-taglicht='papier']),
       .bg-gold,
       .bg-tuerkis-hell,
       .bg-minze,
@@ -279,6 +281,29 @@
   html[data-nacht] .randrose-feld:not(.randrose-fuge) :nth-child(1 of .randrose-zeile:not([hidden])) :is(.randrose-ort, .randrose-ort > *) {
     color: var(--tag-tinte);
   }
+  /* Regel 4: Papier bei Nacht */
+  html[data-nacht] .brief {
+    --brief-papier: color-mix(in oklab, var(--nachtgruen) 92%, var(--color-gold));
+    --huelle-papier: color-mix(in oklab, var(--color-gruen-800) 65%, var(--nachtgruen));
+  }
+  html[data-nacht] .silsile-rolle {
+    background: color-mix(in oklab, var(--nachtgruen) 92%, var(--color-gold));
+  }
+  html[data-nacht] .silsile-wulst {
+    background: linear-gradient(var(--color-gold) 0 18%, var(--color-gold-tief) 60%, var(--nachtgruen));
+  }
+  /* Die Seekarte ist ein Bild: Eine Lage Grün darunter dunkelt Land und Meer ab, die Schilder kehren sich um */
+  html[data-nacht] .reise-karte {
+    background-color: color-mix(in oklab, var(--color-salbei) 90%, var(--nachtgruen));
+    background-blend-mode: multiply;
+  }
+  html[data-nacht] .reise-ort text {
+    fill: var(--color-lampe);
+    stroke: var(--nachtgruen);
+  }
+  html[data-nacht] .reise-karte .stroke-koralle {
+    stroke: var(--text-color-koralle);
+  }
   /* Fenster in „Mein Bereich“: Nachts fällt das Licht schwächer in den Raum, die Termine darin bleiben lesbar */
   html[data-nacht] .hausfenster::before {
     opacity: 0.25;
@@ -286,7 +311,7 @@
 
   @layer base {
     /* Ohne eigene Textfarbe erbten sie sonst die helle Tinte der Nacht */
-    html[data-nacht] body :is([data-taglicht], .bg-gold, .bg-tuerkis-hell, .bg-minze, .bg-lampe) {
+    html[data-nacht] body :is([data-taglicht]:not([data-taglicht='papier']), .bg-gold, .bg-tuerkis-hell, .bg-minze, .bg-lampe) {
       color: var(--color-tinte);
     }
     html[data-nacht] body :is(input, progress) {

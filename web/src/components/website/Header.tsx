@@ -173,7 +173,7 @@ export async function Header({
             <NextLink
               href={anmeldenHref}
               prefetch={false}
-              className="hidden min-h-12 druck items-center gap-2 rounded-pill bg-licht-knopf px-5 text-18 font-bold whitespace-nowrap text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text hover:opacity-90 menu:inline-flex"
+              className="hidden min-h-12 druck items-center gap-2 rounded-pill bg-licht-knopf px-5 text-18 font-bold whitespace-nowrap text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text knopf-licht menu:inline-flex"
             >
               <User aria-hidden className="size-5" />
               <span>{t('anmelden')}</span>

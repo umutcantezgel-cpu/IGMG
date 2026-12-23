@@ -209,10 +209,11 @@ html {
 /*
  * Großbild (ab 1640 px): Die Website füllt die Wand. Inhaltsspalte, Titel und Abschnittsabstände wachsen mit dem Fenster,
  * Fließtext und Zeilenlänge bleiben. Seiten im Seitenrahmen (`data-seite`) und Konto-Seiten
- * (`data-wand`); Lern-App und Verwaltung behalten ihr Maß.
+ * (`data-wand`); Verwaltung und Lern-App behalten ihr Maß, in der Lern-App wachsen nur Kopf und Fuß der Website mit.
  */
 @media (width >= 102.5rem) {
-  body:has(> main > [data-seite], > main[data-wand]) {
+  body:has(> main > [data-seite], > main[data-wand]),
+  [data-website-rahmen] {
     --mehr: calc(100vw - 102.5rem);
     --container-inhalt: min(84rem + var(--mehr) * 0.8, 132rem);
     --text-display-1: calc(5rem + var(--mehr) * 0.035);
@@ -1177,6 +1178,38 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   summary::-webkit-details-marker {
     display: none;
   }
+  /* Eine Antwort für alle Pfeile: Unter dem Zeiger oder mit Fokus rücken sie ein Stück in ihre Richtung und federn zurück.
+     Wo ein Baustein den Pfeil selbst bewegt (`group-hover:translate-…`), gilt dessen Klasse. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a, button, .group) {
+      & :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-arrow-down, .lucide-external-link) {
+        transition: translate var(--dauer-wechsel) var(--ease-feder);
+      }
+    }
+    :is(a, button):is(:hover, :focus-visible) {
+      & .lucide-arrow-right {
+        translate: 0.25rem;
+      }
+      & .lucide-arrow-left {
+        translate: -0.25rem;
+      }
+      & .lucide-arrow-down {
+        translate: 0 0.1875rem;
+      }
+      & :is(.lucide-arrow-up-right, .lucide-external-link) {
+        translate: 0.125rem -0.125rem;
+      }
+      [dir='rtl'] & .lucide-arrow-right {
+        translate: -0.25rem;
+      }
+      [dir='rtl'] & .lucide-arrow-left {
+        translate: 0.25rem;
+      }
+      [dir='rtl'] & .lucide-arrow-up-right {
+        translate: -0.125rem -0.125rem;
+      }
+    }
+  }
   /* Ein Aufklapper für alle `details`: Die Antwort schiebt sich auf und blendet ein, beim Schließen geht sie schneller; das
      Zeichen im `summary` dreht im selben Takt. Ohne `interpolate-size` (nicht jeder Browser) klappt sie sofort. */
   @media (prefers-reduced-motion: no-preference) {
@@ -1411,6 +1444,12 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
  * reduzierter Bewegung – reduziert bleibt allein die Farbe. Ersetzt die Skalierung über die active-Variante, deren
  * Rücknahme für reduzierte Bewegung an 115 von 146 Stellen fehlte (Stufe C, Z-05); tests/unit/bewegung-regeln verbietet sie.
  */
+/* Hauptknopf im Tageslicht (`bg-licht-knopf`): unter dem Zeiger eine Grün-Stufe weiter statt durchsichtig */
+@utility knopf-licht {
+  &:hover {
+    background-color: color-mix(in oklab, var(--licht-knopf) 72%, var(--color-gruen-700));
+  }
+}
 @utility druck {
   @media (prefers-reduced-motion: no-preference) {
     &:active {
@@ -1498,6 +1537,13 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   }
   to {
     clip-path: inset(0 0 -4rem 0);
+  }
+}
+/* Menü im Kopf, Wechsel zum Nachbarn: Der Inhalt kommt aus der Richtung des Knopfs (`--seite`) */
+@keyframes klappe-wechselt {
+  from {
+    opacity: 0.3;
+    translate: calc(var(--seite, 1) * 1.5rem);
   }
 }
 /* B-06: Schiebefenster – Fenster von links herein, Inhalt gleich weit zurück (beide nur translate) */
@@ -1847,8 +1893,59 @@ html[data-uebergang='morph'] {
     animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) var(--verzoegerung, 0ms) both;
   }
   /* Klappfeld im Kopf: rollt von der Kopfzeile nach unten aus */
+  /* Klappfelder im Kopf: Sprachwahl und Konto wachsen aus ihrem Knopf, das Menü rollt als Bahn unter dem Kopf hervor. Alle
+     gehen schneller, als sie kommen. Wechselt man zum Nachbarn, bleibt die Bahn stehen und nur der Inhalt zieht nach. */
   .klappfeld {
-    animation: ausrollen var(--dauer-wechsel) var(--ease-eintritt) both;
+    transform-origin: 100% 0;
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-eintritt),
+      translate var(--dauer-wechsel) var(--ease-eintritt),
+      scale var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+      scale: 0.94;
+    }
+    &[hidden] {
+      opacity: 0;
+      translate: 0 -0.375rem;
+      scale: 0.97;
+      transition:
+        opacity var(--dauer-rueckmeldung) var(--ease-austritt),
+        translate var(--dauer-rueckmeldung) var(--ease-austritt),
+        scale var(--dauer-rueckmeldung) var(--ease-austritt),
+        display var(--dauer-rueckmeldung) allow-discrete;
+    }
+  }
+  .klappblende {
+    /* Oben schneidet der Kopf ab, unten bleibt Platz für den Schatten */
+    clip-path: inset(0 0 -4rem);
+    &[hidden] {
+      transition: display var(--dauer-rueckmeldung) allow-discrete;
+    }
+  }
+  .klappbahn {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      translate: 0 -100%;
+    }
+    /* Schließen: Die Bahn fährt hoch. Durchsichtig ginge nicht, dann stünden zwei Texte übereinander */
+    [hidden] > & {
+      translate: 0 -100%;
+      transition: translate var(--dauer-rueckmeldung) var(--ease-austritt);
+    }
+  }
+  [data-wechsel] {
+    & .klappblende,
+    & .klappbahn {
+      transition: none;
+    }
+    & .klappinhalt {
+      animation: klappe-wechselt var(--dauer-wechsel) var(--ease-eintritt) both;
+    }
+  }
+  [data-wechsel='zurueck'] {
+    --seite: -1;
   }
   .klappbild {
     animation: auftritt var(--dauer-auftritt) var(--ease-eintritt) 120ms both;
@@ -1941,7 +2038,6 @@ html[data-uebergang='morph'] {
     display: none;
   }
   .tritt-auf,
-  .klappfeld,
   dialog.schublade[open] .schublade-gruppe,
   [data-slot='dialog-content'][data-state='open'],
   [data-slot='dropdown-menu-content'][data-state='open'] {

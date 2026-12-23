@@ -125,7 +125,7 @@ export default async function VorstandSeite() {
       <section aria-labelledby="vorstand-vorsitz" className="silsile relative isolate overflow-clip bg-salbei pt-abschnitt">
         <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-10 size-full text-minze opacity-25" />
         <span aria-hidden className="silsile-stab" />
-        <div data-taglicht className="silsile-rolle">
+        <div data-taglicht="papier" className="silsile-rolle">
           <div className="mx-auto flex max-w-seitenkopf flex-col gap-10">
             <div className="flex flex-col items-center gap-3 text-center">
               {fuehrungSeit ? <p className="text-20 font-bold text-gruen-700">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}

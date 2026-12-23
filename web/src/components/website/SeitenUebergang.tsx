@@ -42,6 +42,51 @@ async function warteAufSeite(ziel: string, alt: Element | undefined): Promise<vo
   await pause(32);
 }
 
+/**
+ * Zurück und Vor im Browser: Die Seite steht sofort an der gemerkten Stelle, darum gibt es hier keinen Übergang mit
+ * Schnappschuss (er nähme die alte Seite erst nach dem Rollsprung auf). Stattdessen kommt der Inhalt ein kurzes Stück aus
+ * der Richtung herein, in die es geht. Wischt das Gerät selbst (iOS, Android), bleibt es dabei.
+ */
+function beobachteZurueck(): () => void {
+  if (typeof navigation === 'undefined') return () => {};
+  let gewischt = false;
+  const wechsel = (e: NavigationCurrentEntryChangeEvent) => {
+    if (e.navigationType !== 'traverse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const zurueck = e.from.index > (navigation.currentEntry?.index ?? 0);
+    const alt = sichtbareSeite();
+    const start = performance.now();
+    gewischt = false;
+    const warte = () => {
+      const neu = sichtbareSeite();
+      if (neu && neu !== alt) {
+        if (gewischt || !(neu instanceof HTMLElement)) return;
+        // Der kurze Weg darf rechts keine Rollbreite öffnen
+        const rahmen = neu.parentElement;
+        rahmen?.style.setProperty('overflow-x', 'clip');
+        neu
+          .animate(
+            { opacity: [0.35, 1], translate: [`${zurueck ? -1.5 : 1.5}rem`, '0'] },
+            { duration: 320, easing: getComputedStyle(neu).getPropertyValue('--ease-eintritt') || 'ease-out' },
+          )
+          .finished.catch(() => undefined)
+          .then(() => rahmen?.style.removeProperty('overflow-x'));
+      } else if (performance.now() - start < 1000) {
+        requestAnimationFrame(warte);
+      }
+    };
+    requestAnimationFrame(warte);
+  };
+  const herkunft = (e: PopStateEvent) => {
+    gewischt = e.hasUAVisualTransition === true;
+  };
+  navigation.addEventListener('currententrychange', wechsel);
+  window.addEventListener('popstate', herkunft);
+  return () => {
+    navigation.removeEventListener('currententrychange', wechsel);
+    window.removeEventListener('popstate', herkunft);
+  };
+}
+
 /** Tiefe eines Pfads ohne Sprachpräfix: „/tr/kuran/2“ → 2, „/“ → 0. */
 export function pfadTiefe(pfad: string): number {
   return pfad
@@ -140,6 +185,7 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefi
 export function SeitenUebergang() {
   const router = useRouter();
 
+  useEffect(beobachteZurueck, []);
   useEffect(() => {
     function klick(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

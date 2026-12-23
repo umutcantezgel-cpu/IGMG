@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 
 /** {8/2}-Stern: Spitzen auf dem Kachelrand, Innenradius cos 45° / cos 22,5° */
 const INNEN = 0.7654;
+/** Alles um den Stern einer Kachel (die Fuge, in die die Nachbarfläche wächst) */
+const LUECKE = `M-50 -50H50V50H-50Z${stern(8, 50.6, 50.6 * INNEN)}`;
 
 /**
  * Himmel aus Fliesen (ADR 0055) – das Kennzeichen der Website: Stern-und-Kreuz-Fliesen, wie sie seit den Seldschuken Wände
@@ -46,40 +48,30 @@ export function Himmel({
       <div className={cn('absolute inset-0', auslauf)}>
         <svg {...kasten} className="absolute inset-0 size-full">
           <defs>
-            <pattern id={`${id}-s`} width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d={stern(8, 50, 50 * INNEN)} transform="translate(50 50)" fill="#fff" />
-            </pattern>
-            <pattern id={`${id}-k`} width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d={stern(8, 28, 28 * INNEN, -67.5)} transform="translate(50 50)" fill="#fff" />
-            </pattern>
+            {/* Je Reihe eine Kachel mit Stern und Kern in ihren Farben: ohne Masken, das Zeichnen kostet sonst beim Rollen Bilder */}
+            {reihen.map((r) => (
+              <pattern key={r} id={`${id}-${r}`} width="100" height="100" patternUnits="userSpaceOnUse">
+                <g transform="translate(50 50)">
+                  <path d={stern(8, 50, 50 * INNEN)} style={{ fill: `var(--reihe-${r})` }} />
+                  <path d={stern(8, 28, 28 * INNEN, -67.5)} style={{ fill: `var(--kern-${r})` }} />
+                </g>
+              </pattern>
+            ))}
             <pattern id={`${id}-l`} width="100" height="100" patternUnits="userSpaceOnUse">
               <g transform="translate(50 50)" fill="none" strokeWidth="1.4" strokeLinejoin="round" style={{ stroke: 'var(--licht-linie)' }}>
                 <path d={stern(8, 50, 50 * INNEN)} />
                 <path d={stern(8, 28, 28 * INNEN, -67.5)} />
               </g>
             </pattern>
-            <mask id={`${id}-ms`}>
-              <rect width="3600" height={hoehe} fill={`url(#${id}-s)`} />
-            </mask>
-            <mask id={`${id}-mk`}>
-              <rect width="3600" height={hoehe} fill={`url(#${id}-k)`} />
-            </mask>
           </defs>
           {/* Zwischenräume (Kreuze) liegen über der Reihengrenze, darum um eine halbe Kachel versetzt */}
           {reihen.map((r, i) => (
             <rect key={i} y={i * 100 - 50} width="3600" height="101" style={{ fill: `var(--kreuz-${r})` }} />
           ))}
           <rect y={hoehe - 50} width="3600" height="50" style={{ fill: `var(--kreuz-${letzte})` }} />
-          <g mask={`url(#${id}-ms)`}>
-            {reihen.map((r, i) => (
-              <rect key={i} y={i * 100} width="3600" height="100" style={{ fill: `var(--reihe-${r})` }} />
-            ))}
-          </g>
-          <g mask={`url(#${id}-mk)`}>
-            {reihen.map((r, i) => (
-              <rect key={i} y={i * 100} width="3600" height="100" style={{ fill: `var(--kern-${r})` }} />
-            ))}
-          </g>
+          {reihen.map((r, i) => (
+            <rect key={i} y={i * 100} width="3600" height="100" fill={`url(#${id}-${r})`} />
+          ))}
         </svg>
         <div className="absolute inset-0 buehne-schein" />
         <svg {...kasten} className="absolute inset-0 size-full buehne-lichtkegel">
@@ -115,18 +107,17 @@ export function Himmel({
         // Die Nachbarfläche füllt die halben Fugen am Rand – ohne Auslauf, damit die Kante über die ganze Breite steht
         <svg {...kasten} className="absolute inset-0 size-full">
           <defs>
-            <pattern id={`${id}-sk`} width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d={stern(8, 50.6, 50.6 * INNEN)} transform="translate(50 50)" fill="#000" />
-            </pattern>
-            <mask id={`${id}-mr`}>
-              <rect width="3600" height={hoehe} fill="#fff" />
-              <rect width="3600" height={hoehe} fill={`url(#${id}-sk)`} />
-            </mask>
+            {[kanteOben, kante].map((farbe, i) =>
+              farbe ? (
+                // Kachel mit Loch in Sternform
+                <pattern key={i} id={`${id}-k${i}`} width="100" height="100" patternUnits="userSpaceOnUse">
+                  <path d={LUECKE} transform="translate(50 50)" fillRule="evenodd" style={{ fill: farbe }} />
+                </pattern>
+              ) : null,
+            )}
           </defs>
-          <g mask={`url(#${id}-mr)`}>
-            {kanteOben ? <rect width="3600" height="50" style={{ fill: kanteOben }} /> : null}
-            {kante ? <rect y={hoehe - 50} width="3600" height="51" style={{ fill: kante }} /> : null}
-          </g>
+          {kanteOben ? <rect width="3600" height="50" fill={`url(#${id}-k0)`} /> : null}
+          {kante ? <rect y={hoehe - 50} width="3600" height="51" fill={`url(#${id}-k1)`} /> : null}
         </svg>
       ) : null}
     </div>
