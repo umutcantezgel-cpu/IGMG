@@ -13,7 +13,7 @@ import {
   pruefeGemeindeRollen,
   sechzehnAus,
   tageZwischen,
-  tauschPartner,
+  umgeordnet,
 } from '@/lib/lernen/verwaltung';
 import {
   gemeindeEinladungSchema,
@@ -82,13 +82,23 @@ describe('Lehrplan sortieren', () => {
     { id: 'c', reihenfolge: 5 },
   ];
   it('tauscht mit dem Nachbarn und behält die Reihenfolge-Werte', () => {
-    expect(tauschPartner(stufen, 'b', 'hoch')).toEqual({ a: { id: 'b', reihenfolge: 1 }, b: { id: 'a', reihenfolge: 2 } });
-    expect(tauschPartner(stufen, 'b', 'runter')).toEqual({ a: { id: 'b', reihenfolge: 5 }, b: { id: 'c', reihenfolge: 2 } });
+    expect(umgeordnet(stufen, 'b', 0)).toEqual([
+      { id: 'b', reihenfolge: 1 },
+      { id: 'a', reihenfolge: 2 },
+    ]);
   });
-  it('am Rand und bei unbekannter ID nichts', () => {
-    expect(tauschPartner(stufen, 'a', 'hoch')).toBeNull();
-    expect(tauschPartner(stufen, 'c', 'runter')).toBeNull();
-    expect(tauschPartner(stufen, 'x', 'hoch')).toBeNull();
+  it('über mehrere Plätze: die übrigen rücken nach', () => {
+    expect(umgeordnet(stufen, 'a', 2)).toEqual([
+      { id: 'b', reihenfolge: 1 },
+      { id: 'c', reihenfolge: 2 },
+      { id: 'a', reihenfolge: 5 },
+    ]);
+  });
+  it('außerhalb der Liste, am selben Platz und bei unbekannter ID nichts', () => {
+    expect(umgeordnet(stufen, 'a', -1)).toEqual([]);
+    expect(umgeordnet(stufen, 'c', 3)).toEqual([]);
+    expect(umgeordnet(stufen, 'b', 1)).toEqual([]);
+    expect(umgeordnet(stufen, 'x', 0)).toEqual([]);
   });
   it('naechsteReihenfolge hängt hinten an', () => {
     expect(naechsteReihenfolge(stufen)).toBe(6);

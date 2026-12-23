@@ -70,6 +70,9 @@ Verwaltung → **„Lernende“** → **„Schülertabelle öffnen“** (oder Um
 
 Verwaltung → **„Lehrplan“** → **„Planer öffnen“** (oder in der Gruppe „Unterricht planen“). [Bildschirmfoto folgt]
 
+Die Reihenfolge der Stufen legst du vorher auf der Seite „Lehrplan“ fest: Zeile am Griff an ihren Platz ziehen oder mit den
+Pfeilen verschieben. Beides ist sofort gespeichert.
+
 1. Gruppe wählen. Links stehen die Stufen der Kursart, rechts die Termine nach Woche.
 2. **Ziehen:** Karte am Griff festhalten und auf einen Termin ziehen. Eine eingeplante Stufe ziehst du auf einen anderen
    Termin oder zurück in die Liste.

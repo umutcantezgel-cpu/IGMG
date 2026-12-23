@@ -72,21 +72,19 @@ export function tageZwischen(von: string, bis: string): number {
 }
 
 /**
- * Sortieren im Lehrplan: Tausch mit dem Nachbarn (hoch/runter). Ergebnis: beide IDs mit ihrer neuen Reihenfolge,
- * oder null am Rand bzw. bei unbekannter ID. `stufen` ist nach Reihenfolge sortiert.
+ * Sortieren im Lehrplan: Stufe `id` an die Stelle `nach` setzen (0 = oben), die übrigen rücken nach. Die Werte der Reihenfolge
+ * bleiben dieselben, nur neu verteilt. Ergebnis: die Stufen, deren Wert sich ändert; leer bei unbekannter ID, Stelle außerhalb
+ * der Liste oder ohne Änderung. `stufen` ist nach Reihenfolge sortiert.
  */
-export function tauschPartner(
+export function umgeordnet(
   stufen: readonly { id: string; reihenfolge: number }[],
   id: string,
-  richtung: 'hoch' | 'runter',
-): { a: { id: string; reihenfolge: number }; b: { id: string; reihenfolge: number } } | null {
-  const i = stufen.findIndex((s) => s.id === id);
-  const j = richtung === 'hoch' ? i - 1 : i + 1;
-  if (i < 0 || j < 0 || j >= stufen.length) return null;
-  return {
-    a: { id: stufen[i].id, reihenfolge: stufen[j].reihenfolge },
-    b: { id: stufen[j].id, reihenfolge: stufen[i].reihenfolge },
-  };
+  nach: number,
+): { id: string; reihenfolge: number }[] {
+  const von = stufen.findIndex((s) => s.id === id);
+  if (von < 0 || nach < 0 || nach >= stufen.length) return [];
+  const neu = stufen.toSpliced(von, 1).toSpliced(nach, 0, stufen[von]);
+  return neu.flatMap((s, i) => (s.id === stufen[i].id ? [] : [{ id: s.id, reihenfolge: stufen[i].reihenfolge }]));
 }
 
 /** Nächste freie Reihenfolge am Ende einer Kursart. */

@@ -1,15 +1,14 @@
 'use server';
 
-import { eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import { funktionAn } from '@/lib/funktionen';
-import { KURSARTEN, naechsteReihenfolge, tauschPartner } from '@/lib/lernen/verwaltung';
+import { KURSARTEN, naechsteReihenfolge, umgeordnet } from '@/lib/lernen/verwaltung';
 import { KeinRecht, verlangeRecht } from '@/lib/rechte/pruefe';
 import { stufeSchema } from '@/lib/validierung/lernen';
-import { ladeStufenDerKursart } from '@/server/queries/verwaltung/lehrplan';
 
 /**
  * Lehrplan (H-L03): Stufen je Kursart anlegen, umbenennen (Titel de/tr) und sortieren. Religiöse Inhalte verfassen
@@ -78,34 +77,50 @@ export async function stufeUmbenennen(fd: FormData): Promise<void> {
   redirect(zurKursart(stufe.kursart, `meldung=umbenannt&stufe=${id.data}`));
 }
 
-/** Eine Stufe mit ihrem Nachbarn tauschen (hoch/runter). Eindeutige Reihenfolge je Kursart bleibt gewahrt. */
+/**
+ * Eine Stufe an einen anderen Platz setzen: mit `richtung` (hoch/runter) um einen, mit `nach` an die Stelle, an der sie beim Ziehen
+ * abgelegt wurde (0 = oben). Eindeutige Reihenfolge je Kursart bleibt gewahrt.
+ */
 export async function stufeVerschieben(fd: FormData): Promise<void> {
   const a = await verlange();
-  const p = z.object({ id: z.uuid(), richtung: z.enum(['hoch', 'runter']) }).safeParse({ id: fd.get('id'), richtung: fd.get('richtung') });
+  const p = z
+    .union([
+      z.object({ id: z.uuid(), nach: z.coerce.number().int().min(0).max(999) }),
+      z.object({ id: z.uuid(), richtung: z.enum(['hoch', 'runter']) }),
+    ])
+    .safeParse({ id: fd.get('id'), nach: fd.get('nach') ?? undefined, richtung: fd.get('richtung') ?? undefined });
   if (!p.success) throw new KeinRecht();
   const [stufe] = await db
     .select({ kursart: schema.lehrplanStufe.kursart })
     .from(schema.lehrplanStufe)
     .where(eq(schema.lehrplanStufe.id, p.data.id));
   if (!stufe) throw new KeinRecht();
-  const tausch = tauschPartner(await ladeStufenDerKursart(stufe.kursart), p.data.id, p.data.richtung);
-  if (tausch) {
-    await db.transaction(async (tx) => {
-      // Zwischenwert außerhalb des Bereichs, damit die Eindeutigkeit (kursart, reihenfolge) nie verletzt ist
-      await tx.update(schema.lehrplanStufe).set({ reihenfolge: -1 }).where(eq(schema.lehrplanStufe.id, tausch.a.id));
-      await tx.update(schema.lehrplanStufe).set({ reihenfolge: tausch.b.reihenfolge }).where(eq(schema.lehrplanStufe.id, tausch.b.id));
-      await tx.update(schema.lehrplanStufe).set({ reihenfolge: tausch.a.reihenfolge }).where(eq(schema.lehrplanStufe.id, tausch.a.id));
-      await protokolliere(
-        {
-          benutzerId: a.benutzerId,
-          aktion: 'lehrplan.geaendert',
-          zielTyp: 'lehrplan',
-          zielId: p.data.id,
-          details: { aenderung: 'verschoben', richtung: p.data.richtung },
-        },
-        tx,
-      );
-    });
-  }
+  await db.transaction(async (tx) => {
+    // Lesen und Schreiben unter derselben Sperre wie das Anlegen
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`igmg:lehrplan:${stufe.kursart}`}))`);
+    const stufen = await tx
+      .select({ id: schema.lehrplanStufe.id, reihenfolge: schema.lehrplanStufe.reihenfolge })
+      .from(schema.lehrplanStufe)
+      .where(eq(schema.lehrplanStufe.kursart, stufe.kursart))
+      .orderBy(asc(schema.lehrplanStufe.reihenfolge));
+    const von = stufen.findIndex((s) => s.id === p.data.id);
+    const neu = umgeordnet(stufen, p.data.id, 'nach' in p.data ? p.data.nach : p.data.richtung === 'hoch' ? von - 1 : von + 1);
+    if (!neu.length) return;
+    const setze = (id: string, reihenfolge: number) =>
+      tx.update(schema.lehrplanStufe).set({ reihenfolge }).where(eq(schema.lehrplanStufe.id, id));
+    // Zwischenwerte außerhalb des Bereichs, damit die Eindeutigkeit (kursart, reihenfolge) nie verletzt ist
+    for (const [i, s] of neu.entries()) await setze(s.id, -1 - i);
+    for (const s of neu) await setze(s.id, s.reihenfolge);
+    await protokolliere(
+      {
+        benutzerId: a.benutzerId,
+        aktion: 'lehrplan.geaendert',
+        zielTyp: 'lehrplan',
+        zielId: p.data.id,
+        details: { aenderung: 'verschoben' },
+      },
+      tx,
+    );
+  });
   redirect(zurKursart(stufe.kursart, `meldung=verschoben&stufe=${p.data.id}`));
 }

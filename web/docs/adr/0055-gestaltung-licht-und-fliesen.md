@@ -339,7 +339,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   die Seite stehen, wo sie war; nur bei Fehlern geht der Fokus zur Zusammenfassung.
 - „Entwurf | Auf der Website“ steht als Umschalter in der Leiste statt als Auswahlfeld im Formular. Die Vorschau zeigt beim Tippen, was die
   Gemeinde sieht: am Rechner neben dem Formular, am Telefon als Blatt.
+  Nachrichten, Termine, Ankündigungen und Kurse arbeiten so; die Kursvorschau ist das Kursbuch der Website im Kleinen.
 - Auswahlen, die ein Bild haben, bekommen es: Die Wochentage sind sieben Bögen, im gewählten geht das Licht an.
-- Seiteninhalte liegen als geschlossene Zeilen da, eine ist offen. Reihenfolgen lassen sich ziehen, Pfeile und Ansage bleiben.
+- Seiteninhalte liegen als geschlossene Zeilen da, eine ist offen. Reihenfolgen lassen sich ziehen, Pfeile und Ansage bleiben. Das
+  gilt auch für die Stufen im Lehrplan.
 - Das Protokoll bündelt nach Tag, Person und Vorgang; Gold mit Auge steht nur für angesehene Personendaten.
 - Volle Breite haben nur Arbeitsflächen (Schülertabelle, Planer; Liste `BREIT` in `shell/ModulUebergang.tsx`).

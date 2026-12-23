@@ -40,14 +40,6 @@ export async function ladeLehrplan(): Promise<Record<Kursart, StufenZeile[]>> {
   return ergebnis;
 }
 
-export async function ladeStufenDerKursart(kursart: Kursart) {
-  return db
-    .select({ id: schema.lehrplanStufe.id, reihenfolge: schema.lehrplanStufe.reihenfolge })
-    .from(schema.lehrplanStufe)
-    .where(eq(schema.lehrplanStufe.kursart, kursart))
-    .orderBy(asc(schema.lehrplanStufe.reihenfolge));
-}
-
 /**
  * Lehrplan-Planer (ADR 0054): aktive Gruppen zur Auswahl mit Kursart, Schuljahr, Zahl der künftigen (nicht
  * ausgefallenen) Termine und dem Stand „x von y Stufen eingeplant“ (nur Zähler, keine Personendaten).

@@ -246,6 +246,14 @@ describe('Lehrplan', () => {
     await ziel(lehrplan.stufeVerschieben(formular({ id: s[0].id, richtung: 'hoch' })));
     expect((await stufen()).map((x) => x.titel.de)).toEqual(['Stufe B [Bezeichnung]', 'Stufe A [Bezeichnung]']);
 
+    // Ziehen: über mehrere Plätze auf einmal, die übrigen rücken nach
+    await ziel(lehrplan.stufeAnlegen(formular({ kursart: 'tecvid', titelDe: 'Stufe C [Bezeichnung]' })));
+    const c = (await stufen())[2];
+    await ziel(lehrplan.stufeVerschieben(formular({ id: c.id, nach: '0' })));
+    expect((await stufen()).map((x) => x.titel.de)).toEqual(['Stufe C [Bezeichnung]', 'Stufe B [Bezeichnung]', 'Stufe A [Bezeichnung]']);
+    await ziel(lehrplan.stufeVerschieben(formular({ id: c.id, nach: '2' })));
+    expect((await stufen()).map((x) => x.titel.de)).toEqual(['Stufe B [Bezeichnung]', 'Stufe A [Bezeichnung]', 'Stufe C [Bezeichnung]']);
+
     await ziel(lehrplan.stufeUmbenennen(formular({ id: s[1].id, titelDe: 'Stufe A neu [Bezeichnung]', titelTr: '' })));
     expect((await stufen())[1].titel).toEqual({ de: 'Stufe A neu [Bezeichnung]' });
     expect(await ziel(lehrplan.stufeUmbenennen(formular({ id: s[1].id, titelDe: 'x' })))).toContain('fehler=titel');
