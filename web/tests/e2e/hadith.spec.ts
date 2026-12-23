@@ -52,7 +52,8 @@ async function ohneBefund(page: Page) {
 async function buecher(page: Page, sprache: Sprache): Promise<number> {
   const antwort = await page.goto(PFAD[sprache].bukhari);
   expect(antwort?.status()).toBe(200);
-  return page.getByRole('navigation', { name: T[sprache].bukhari.liste, exact: true }).getByRole('link').count();
+  // Ohne die Griffleiste des Regals, die zu den Zehnerreihen springt (`#…`)
+  return page.getByRole('navigation', { name: T[sprache].bukhari.liste, exact: true }).locator('a[href*="/bukhari/"]').count();
 }
 
 for (const s of SPRACHEN) {

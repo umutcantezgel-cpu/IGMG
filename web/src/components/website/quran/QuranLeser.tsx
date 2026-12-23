@@ -1,8 +1,9 @@
 'use client';
 
-import { Check, ChevronDown, Minus, Moon, Palette, Play, Plus, SlidersHorizontal, Sun, Volume2 } from 'lucide-react';
+import { Check, ChevronDown, Minus, Palette, Play, Plus, SlidersHorizontal, Sun, Volume2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
+import { Nachtzeichen } from '../Icons';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
 
 /** Teile, die erst nach einer Handlung gebraucht werden, kommen als eigene Chunks nach (K-12). */
@@ -212,7 +213,7 @@ export function QuranLeser(props: LeserProps) {
   /** Knopf der Nachtfassung (ADR 0056): nennt, was er tut; das Skript aus `LichtDerZeit` hört auf `data-nachtwahl` */
   const nachtwort = (
     <>
-      <Moon aria-hidden className="nur-tags size-5" />
+      <Nachtzeichen aria-hidden className="nur-tags size-5" />
       <span className="nur-tags">{t.nacht}</span>
       <Sun aria-hidden className="nur-nachts size-5" />
       <span className="nur-nachts">{t.tag}</span>

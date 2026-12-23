@@ -13,6 +13,7 @@ import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
 import type { WissenTexte } from '@/components/website/wissen/typen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -116,6 +117,7 @@ export default async function IslamischesWissenSeite() {
         </div>
         <Verweisliste eintraege={WISSEN_DACHVERBAND} className="wischreihe [--wischbreite:70vw] max-md:gap-5 max-md:border-b-0" />
       </section>
+      <Bord seiten={['tesbih', 'moschee-entdecken', 'muster', 'astrolabium', 'fliesenwerkstatt']} />
     </Seitenrahmen>
   );
 }

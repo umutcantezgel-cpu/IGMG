@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Tesbih, type TesbihTexte } from '@/components/website/tesbih/Tesbih';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -82,6 +83,7 @@ export default async function TesbihSeite() {
           </dl>
         </div>
       </section>
+      <Bord seiten={['moschee-entdecken', 'gebetszeiten', 'fliesenwerkstatt', 'kalender']} />
     </Seitenrahmen>
   );
 }

@@ -6,6 +6,7 @@ import { Kursfliesen } from '@/components/lernapp/Sprachkurse';
 import { Lernweg } from '@/components/website/lernen/Lernweg';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
@@ -224,6 +225,7 @@ export default async function LernenSeite() {
           </ul>
         </section>
       ) : null}
+      <Bord seiten={['moschee-entdecken', 'fliesenwerkstatt', 'tesbih', 'ramadankalender', 'muster']} />
     </Seitenrahmen>
   );
 }

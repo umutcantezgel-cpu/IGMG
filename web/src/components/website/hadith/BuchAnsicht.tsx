@@ -91,7 +91,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
       />
       <BuecherregalKlein buecher={buecher} nr={b.nr} className="h-14 w-full border-b-8 border-gold bg-gruen-950 pt-3 md:h-20" />
       <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-10 px-4 pt-6 pb-abschnitt md:px-8 md:pt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-20">
-        <div className="flex min-w-0 flex-col gap-10 max-lg:pb-12">
+        <div className="flex min-w-0 flex-col gap-10 max-lg:pb-28">
           {/* Bis lg: Umfang, Nummern und der Weg weiter gleich unter dem Kopf (die Spalte folgt erst nach der Liste) */}
           {hadithe.length ? (
             <div className="flex flex-col gap-4 lg:hidden">

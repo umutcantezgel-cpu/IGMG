@@ -1,0 +1,117 @@
+/*
+ * Wandbord (ADR 0055, Welle 14): ein umlaufendes Bord an der gekalkten Wand, darauf die Gegenstände der Seiten, darunter ihre
+ * Schilder. Das Brett gehört zur Reihe und läuft am Telefon mit, wenn man wischt.
+ */
+.bord {
+  --brett: 1.125rem;
+  position: relative;
+  overflow: clip;
+  padding-block: var(--spacing-abschnitt);
+  background: var(--color-sand);
+}
+.bord-titel {
+  max-width: var(--container-inhalt);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  font-size: var(--text-display-2);
+  font-weight: 700;
+  line-height: 1.1;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+.bord-reihe {
+  --rand: max(1rem, (100vw - var(--container-inhalt)) / 2 + 2rem);
+  position: relative;
+  display: flex;
+  margin-block-start: 1.25rem;
+  padding-block-start: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+/* Jeder Platz trägt sein Stück Brett; die Stücke stoßen ohne Fuge aneinander, die äußeren reichen bis an den Fensterrand */
+.bord-reihe > li {
+  flex: 1 0 10.5rem;
+  box-sizing: content-box;
+  min-width: 0;
+  scroll-snap-align: start;
+  &:first-child {
+    padding-inline-start: var(--rand);
+    .bord-schild::before {
+      inset-inline-start: calc(-1 * var(--rand));
+    }
+  }
+  &:last-child {
+    padding-inline-end: var(--rand);
+    .bord-schild::before {
+      inset-inline-end: calc(-1 * var(--rand));
+    }
+  }
+}
+.bord-platz {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  block-size: 100%;
+  color: var(--color-tinte);
+  text-decoration: none;
+  outline-offset: -0.25rem;
+}
+.bord-ding {
+  inline-size: min(72%, 11rem);
+  margin-inline: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0.375rem 0.125rem 0 rgb(0 0 0 / 0.13));
+}
+.bord-schild {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: calc(var(--brett) * 2.4 + 1rem) 0.875rem 0;
+  text-align: center;
+  /* Brett: helle Oberkante, bemalte Stirn mit Goldlinie, darunter die geschnitzte Bogenkante */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: calc(var(--brett) * 2.4);
+    background:
+      linear-gradient(var(--color-minze) 0 0) 0 0 / 100% 0.25rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) 0 calc(var(--brett) + 0.0625rem) / 100% 0.125rem no-repeat,
+      var(--color-zypresse);
+    mask:
+      linear-gradient(#000 0 0) 0 0 / 100% calc(var(--brett) + 0.3125rem) no-repeat,
+      radial-gradient(circle at 50% 0, #000 calc(50% - 0.5px), transparent 50%) 0 calc(var(--brett) + 0.25rem) / 1.75rem 1.75rem round
+        no-repeat;
+  }
+}
+.bord-name {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bord-satz {
+  position: relative;
+  font-size: var(--text-16);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.bord-platz:hover .bord-name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.2em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bord-ding {
+    transition: transform var(--dauer-geste) var(--ease-eintritt);
+  }
+  .bord-platz:hover .bord-ding {
+    transform: translateY(-0.5rem) rotate(-2deg);
+  }
+}

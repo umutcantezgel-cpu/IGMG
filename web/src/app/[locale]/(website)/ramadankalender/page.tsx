@@ -11,6 +11,7 @@ import { LadenMuster } from '@/components/website/ramadankalender/FensterForm';
 import { Fensterwand, type Fenster } from '@/components/website/ramadankalender/Fensterwand';
 import { Sternenblatt } from '@/components/website/ramadankalender/Sternenblatt';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { buchstabeFuer } from '@/lib/elifbe/alphabet';
@@ -221,6 +222,7 @@ export default async function Ramadankalender() {
           <Sternenblatt tage={tage.length} jahr={jahr} texte={blatt} className="block h-auto w-full" />
         </div>
       </section>
+      <Bord seiten={['fliesenwerkstatt', 'tesbih', 'elifbe', 'moschee-entdecken']} />
     </Seitenrahmen>
   );
 }

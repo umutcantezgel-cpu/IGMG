@@ -9,6 +9,7 @@ import { STATIONEN, type Station } from '@/components/website/moschee/stationen'
 import type { Ziel } from '@/components/website/navigation';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -169,6 +170,7 @@ export default async function MoscheeEntdecken() {
           ))}
         </ul>
       </section>
+      <Bord seiten={['tesbih', 'muster', 'astrolabium', 'unser-jahr']} />
     </Seitenrahmen>
   );
 }

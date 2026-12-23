@@ -7,6 +7,7 @@ import { BILD, Lineal, Netz, Platte, Sonnenmarke, Umm } from '@/components/websi
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { STERNE } from '@/lib/astrolab/sterne';
@@ -360,6 +361,7 @@ export default async function AstrolabiumSeite() {
           </ul>
         </div>
       </section>
+      <Bord seiten={['gebetszeiten', 'unser-jahr', 'tesbih', 'moschee-entdecken']} />
     </Seitenrahmen>
   );
 }

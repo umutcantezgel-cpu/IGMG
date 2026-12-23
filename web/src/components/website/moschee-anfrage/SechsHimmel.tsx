@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Sun } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Nachtzeichen } from '@/components/website/Icons';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Link } from '@/i18n/link';
 import { GEBETE } from '@/lib/gebetszeiten/typen';
@@ -51,7 +52,7 @@ export async function SechsHimmel() {
             data-nachtwahl="um"
             className="mt-2 inline-flex min-h-14 druck cursor-pointer items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
           >
-            <Moon aria-hidden className="nur-tags size-5" />
+            <Nachtzeichen aria-hidden className="nur-tags size-5" />
             <Sun aria-hidden className="nur-nachts size-5" />
             <span className="nur-tags">{t('nachtAn')}</span>
             <span className="nur-nachts">{t('nachtAus')}</span>

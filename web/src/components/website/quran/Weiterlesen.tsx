@@ -121,7 +121,8 @@ export function Weiterlesen({
           </Link>
         </p>
       ) : null}
-      <p className="text-16 max-md:leading-snug">{texte.geraet}</p>
+      {/* Erst wenn etwas gemerkt ist; vorher sagt es der Satz unter dem Knopf */}
+      {stellen?.weiter || stellen?.zeichen ? <p className="text-16 max-md:leading-snug">{texte.geraet}</p> : null}
     </section>
   );
 }

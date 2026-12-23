@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Entstehung } from '@/components/website/werkstatt/Entstehung';
 import { Werkstatt, type WerkstattTexte } from '@/components/website/werkstatt/Werkstatt';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { BUCHSTABEN, type Sprache } from '@/lib/elifbe/alphabet';
 import { MOTIVE, type Motiv } from '@/lib/ornament/ausmalbuch';
@@ -139,6 +140,7 @@ export default async function FliesenwerkstattSeite() {
         }
       />
       <Entstehung />
+      <Bord seiten={['muster', 'tesbih', 'astrolabium', 'moschee-entdecken']} />
     </Seitenrahmen>
   );
 }

@@ -16,6 +16,7 @@ import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { lesbar } from '@/lib/ornament/lichtschrift';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -320,6 +321,7 @@ export default async function MusterSeite() {
           </ul>
         </div>
       </section>
+      <Bord seiten={['fliesenwerkstatt', 'moschee-entdecken', 'tesbih', 'unser-jahr']} />
     </Seitenrahmen>
   );
 }

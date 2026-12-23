@@ -19,6 +19,7 @@ import { JsonLd } from '@/components/website/JsonLd';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { Bord } from '@/components/website/weiter/Bord';
 import { funktionAn } from '@/lib/funktionen';
 import { vapidAusUmgebung } from '@/lib/push/vapid';
 import { Link } from '@/i18n/link';
@@ -368,6 +369,7 @@ export default async function GebetszeitenSeitePage() {
       <div className="pt-12 pb-12 md:pt-24 md:pb-24">
         <GebetszeitenFaq />
       </div>
+      <Bord seiten={['tesbih', 'moschee-entdecken', 'kalender', 'quran']} />
       <AstrolabBand />
     </Seitenrahmen>
   );

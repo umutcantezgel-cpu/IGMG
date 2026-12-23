@@ -7,6 +7,7 @@ import { datumVon, LOCALE } from '@/components/website/kalender/MonatsKalender';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Text } from '@/components/website/Text';
+import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
@@ -259,6 +260,7 @@ export default async function UnserJahr() {
           ))}
         </section>
       ) : null}
+      <Bord seiten={['kalender', 'ramadan', 'astrolabium', 'fliesenwerkstatt']} />
     </Seitenrahmen>
   );
 }

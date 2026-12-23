@@ -1,10 +1,7 @@
 import { cn } from '@/lib/utils';
-import { Ding, DINGNAMEN, type DingName } from '../ornament/Dinge';
 import { Gitter } from '../ornament/Gitter';
-import * as Gegenstaende from './Gegenstaende';
+import { Gegenstand } from './Gegenstand';
 import type { Tuerziel } from './ziele';
-
-const ausSchatz = (name: string): name is DingName => (DINGNAMEN as string[]).includes(name);
 
 /** Türblatt: Rahmen, drei Felder mit eingelegtem Muster, Klopfer; Farben aus `data-tuer` */
 function Blatt({ seite }: { seite: 'links' | 'rechts' }) {
@@ -31,20 +28,13 @@ function Blatt({ seite }: { seite: 'links' | 'rechts' }) {
  */
 export function Zieltuer({ ziel }: { ziel: Tuerziel }) {
   const form = ziel.form ?? 'tor-kiel';
-  const { ding } = ziel;
   return (
     <div data-tuer={ziel.tuer} data-raum={ziel.raum} data-taglicht="" className="ziel-tor">
       <span className="ziel-stufe" />
       <span className={cn('ziel-stein', form)} />
       <div className={cn('ziel-oeffnung', form)}>
         <span className="ziel-schein" />
-        {ausSchatz(ding) ? (
-          <Ding name={ding} className="ziel-ding" />
-        ) : (
-          <svg viewBox="0 0 200 200" aria-hidden="true" className="ziel-ding">
-            {Gegenstaende[ding]}
-          </svg>
-        )}
+        <Gegenstand name={ziel.ding} className="ziel-ding" />
         <Blatt seite="links" />
         <Blatt seite="rechts" />
       </div>
