@@ -5,7 +5,7 @@ import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Wochenband } from '@/components/website/veranstaltungen/Wochenband';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
 import { JsonLd } from '@/components/website/JsonLd';
-import { NachrichtAufmacher, NachrichtKachel } from '@/components/website/nachrichten/Aufmacher';
+import { NachrichtAufmacher, Nachrichtenwand } from '@/components/website/nachrichten/Aufmacher';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { DesTages } from '@/components/website/start/DesTages';
 import { StartAssistent } from '@/components/website/start/StartAssistent';
@@ -107,7 +107,7 @@ export default async function Startseite() {
     ),
     neuigkeiten: (
       <section aria-labelledby="neuigkeiten-titel" className="bg-weiss">
-        <div className="flex flex-col gap-10 py-abschnitt md:gap-14">
+        <div className="flex flex-col gap-10 pt-abschnitt md:gap-14">
           <Abschnittskopf
             id="neuigkeiten-titel"
             titel={t('neuigkeitenTitel')}
@@ -117,16 +117,10 @@ export default async function Startseite() {
             className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8"
           />
           {aufmacher ? (
-            <>
+            <div>
               <NachrichtAufmacher n={aufmacher} sprache={sprache} />
-              <ul className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-8 gap-y-6 px-4 md:grid-cols-3 md:px-8">
-                {weitere.map((n) => (
-                  <li key={n.id}>
-                    <NachrichtKachel n={n} sprache={sprache} />
-                  </li>
-                ))}
-              </ul>
-            </>
+              {weitere.length ? <Nachrichtenwand liste={weitere} sprache={sprache} reihe /> : null}
+            </div>
           ) : null}
         </div>
       </section>

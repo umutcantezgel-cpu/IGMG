@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
-import { MedienBild, SIZES_AUFMACHER, SIZES_RASTER } from '@/components/website/MedienBild';
+import { MedienBild, SIZES_AUFMACHER } from '@/components/website/MedienBild';
 import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
 import { Link } from '@/i18n/link';
@@ -215,83 +215,55 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
   );
 }
 
-/** Weiterer Beitrag in der Reihe (Startseite): Fliese im Hochformat, Kategorie, Datum, Titel. */
-export async function NachrichtKachel({ n, sprache }: { n: NachrichtDaten; sprache: Sprache }) {
-  const a = await angaben(n, sprache);
-  return (
-    <article data-morph-karte={`n-${n.slug}`} className="group relative flex gap-4 md:flex-col">
-      <div className="w-28 shrink-0 overflow-hidden rounded-lg md:w-full">
-        {n.bild ? (
-          <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_RASTER} className="aspect-4/3" />
-        ) : (
-          <Bildplatzhalter
-            morph="bild"
-            beschriftung={a.foto}
-            kennung={n.slug}
-            className="aspect-square motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-108 md:aspect-4/3"
-          />
-        )}
-      </div>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16 text-tinte-2">
-          <span className={cn('font-bold', n.wichtig ? 'text-fehler' : 'text-gruen-800')}>{a.kategorie}</span>
-          <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
-        </p>
-        <h3 lang={a.titel.lang} data-morph="titel" className="text-24 leading-tight font-bold text-balance wrap-break-word hyphens-auto">
-          <Link
-            href={{ pathname: '/nachrichten/[slug]', params: { slug: n.slug } }}
-            className="text-tinte no-underline decoration-tuerkis-hell decoration-2 underline-offset-4 group-hover:text-gruen-800 group-hover:underline after:absolute after:inset-0"
-          >
-            {a.titel.text}
-          </Link>
-        </h3>
-        {a.kurz.text ? <p className="text-18 text-pretty text-tinte-2 max-md:hidden">{a.kurz.text}</p> : null}
-      </div>
-    </article>
-  );
-}
-
 const GLASUREN = ['bg-kobalt', 'bg-koralle', 'bg-tuerkis'] as const;
 
 /**
- * Drei Beiträge als Fliesenwand von Fensterrand zu Fensterrand (Nachrichtenseite): der erste groß, die zwei anderen daneben
- * übereinander. Fliese oder Foto und Glasur stoßen mit einer hellen Fuge aneinander.
+ * Drei Beiträge als Fliesenwand von Fensterrand zu Fensterrand. Nachrichtenseite: der erste groß, die zwei anderen daneben
+ * übereinander; `reihe` (Startseite, unter dem Aufmacher): alle drei nebeneinander, auf dem Telefon als flache Zeilen.
+ * Fliese oder Foto und Glasur stoßen mit einer hellen Fuge aneinander.
  */
-export async function Nachrichtenwand({ liste, sprache }: { liste: readonly NachrichtDaten[]; sprache: Sprache }) {
+export async function Nachrichtenwand({
+  liste,
+  sprache,
+  reihe = false,
+}: {
+  liste: readonly NachrichtDaten[];
+  sprache: Sprache;
+  reihe?: boolean;
+}) {
+  const bildform = reihe ? 'size-full md:aspect-3/2' : 'aspect-3/2 size-full sm:aspect-auto sm:min-h-72';
   const daten = await Promise.all(liste.slice(0, 3).map(async (n) => ({ n, a: await angaben(n, sprache) })));
   return (
-    <ul className="grid gap-1 border-y-4 border-papier lg:grid-cols-2 lg:grid-rows-2">
+    <ul className={cn('grid gap-1 border-y-4 border-papier', reihe ? 'md:grid-cols-3' : 'lg:grid-cols-2 lg:grid-rows-2')}>
       {daten.map(({ n, a }, i) => (
-        <li key={n.id} className={cn('flex min-w-0', i === 0 && 'lg:row-span-2')}>
+        <li key={n.id} className={cn('flex min-w-0', i === 0 && !reihe && 'lg:row-span-2')}>
           <article
             data-morph-karte={`n-${n.slug}`}
             className={cn(
               'group relative grid min-w-0 flex-1 overflow-clip text-weiss',
               GLASUREN[i],
-              i === 0 ? 'lg:grid-rows-[minmax(20rem,1fr)_auto]' : 'sm:grid-cols-2',
+              reihe
+                ? 'grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[auto_1fr]'
+                : i === 0
+                  ? 'lg:grid-rows-[minmax(20rem,1fr)_auto]'
+                  : 'sm:grid-cols-2',
             )}
           >
-            <div className={cn('overflow-clip', i > 0 && 'sm:order-2')}>
+            <div className={cn('overflow-clip', i > 0 && !reihe && 'sm:order-2')}>
               <div className="size-full motion-safe:transition-transform motion-safe:duration-(--dauer-auftritt) motion-safe:ease-eintritt motion-safe:group-hover:scale-105">
                 {n.bild ? (
-                  <MedienBild
-                    bild={n.bild}
-                    sprache={sprache}
-                    morph="bild"
-                    sizes={SIZES_AUFMACHER}
-                    className="aspect-3/2 size-full sm:aspect-auto sm:min-h-72"
-                  />
+                  <MedienBild bild={n.bild} sprache={sprache} morph="bild" sizes={SIZES_AUFMACHER} className={bildform} />
                 ) : (
-                  <Bildplatzhalter
-                    morph="bild"
-                    beschriftung={a.foto}
-                    kennung={n.slug}
-                    className="aspect-3/2 size-full sm:aspect-auto sm:min-h-72"
-                  />
+                  <Bildplatzhalter morph="bild" beschriftung={a.foto} kennung={n.slug} className={bildform} />
                 )}
               </div>
             </div>
-            <div className={cn('flex min-w-0 flex-col gap-4 px-4 py-8 md:p-8', i === 0 ? 'lg:p-14' : 'justify-between lg:p-10')}>
+            <div
+              className={cn(
+                'flex min-w-0 flex-col gap-4 px-4 md:p-8',
+                reihe ? 'gap-2 py-5 md:gap-3' : i === 0 ? 'py-8 lg:p-14' : 'justify-between py-8 lg:p-10',
+              )}
+            >
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">
                 <span className="inline-flex items-center gap-2 font-bold">
                   <KategorieMarke kategorie={n.wichtig ? 'wichtig' : n.kategorie} />
@@ -305,7 +277,7 @@ export async function Nachrichtenwand({ liste, sprache }: { liste: readonly Nach
                   data-morph="titel"
                   className={cn(
                     'font-bold text-balance wrap-break-word hyphens-auto',
-                    i === 0 ? 'text-display-2' : 'text-30 leading-tight',
+                    reihe ? 'text-24 leading-tight md:text-30' : i === 0 ? 'text-display-2' : 'text-30 leading-tight',
                   )}
                 >
                   <Link
@@ -317,7 +289,14 @@ export async function Nachrichtenwand({ liste, sprache }: { liste: readonly Nach
                   </Link>
                 </h3>
                 {a.kurz.text ? (
-                  <p lang={a.kurz.lang} className={cn('max-w-text text-pretty', i === 0 ? 'text-20 leading-einleitung' : 'text-18')}>
+                  <p
+                    lang={a.kurz.lang}
+                    className={cn(
+                      'max-w-text text-pretty',
+                      i === 0 && !reihe ? 'text-20 leading-einleitung' : 'text-18',
+                      reihe && 'max-md:hidden',
+                    )}
+                  >
                     {a.kurz.text}
                   </p>
                 ) : null}
