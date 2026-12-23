@@ -33,6 +33,8 @@ Weg 2 verletzt K-14/K-15 und ist lizenzrechtlich unsicher. Weg 3 erfüllt G-06, 
 - Seiten: arabischer Text `dir="rtl" lang="ar"` in Amiri (lokal, OFL, ADR 0014 – nicht die KFGQPC-Schrift); Quellenzeile mit Link auf tanzil.net auf jeder Surenseite (der Link ist eine Navigation, keine Anfrage beim Seitenaufruf).
 - Übersetzungen: Feld `uebersetzung jsonb {de?, tr?, en?}` mit `quelle` und `lizenz` je Sprache; ohne geklärte Lizenz Platzhalter `[Koranvers – Text von der Gemeinde]`. Gemeinfreie Ausgaben (z. B. Elmalılı Hamdi Yazır, tr; Pickthall, en) sind möglich, aber nur nach Bestätigung durch die Gemeinde (M-036b) und mit Ausgabeangabe.
 - Surennamen und -nummern: aus der Tanzil-Datei; bis dahin nur die fünf Namen aus dem Bestand als Navigation, ohne Verstext.
+  Nachtrag 23.12.2026: Die türkische Seite zeigt die in der Türkei üblichen Namen (`src/lib/quran/surennamen.ts`, M-134); Suche und
+  Register finden jede Sure auch unter der Umschrift der Quelle.
 - Audio: Platzhalter-Zustand des Designs („Audio … Platzhalter“), kein Player ohne geklärte Quelle.
 
 ## Umkehrprobe

@@ -16,6 +16,7 @@ import { ausgabeFuer } from '@/lib/quran/ausgaben';
 import { versListeHtml } from '@/lib/quran/satz';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { betriebsart } from '@/lib/umgebung';
+import { surenFuer, surenName } from '@/lib/quran/surennamen';
 import { ladeAusgaben, ladeCuz, ladeCuzBereiche, ladeQuranStand } from '@/server/queries/quran';
 
 export const ensureStatic = 'navigation';
@@ -49,7 +50,8 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
   const nr = nummer((await params).nr);
   const sprache = await getLocale();
   const t = await getTranslations('quranSeite');
-  const [{ quelle, suren }, bereiche] = await Promise.all([ladeQuranStand(), ladeCuzBereiche()]);
+  const [{ quelle, suren: alle }, bereiche] = await Promise.all([ladeQuranStand(), ladeCuzBereiche()]);
+  const suren = surenFuer(alle, sprache);
   const bereich = bereiche.find((b) => b.nr === nr);
   if (!quelle || !bereich) notFound();
   const ausgaben = await ladeAusgaben(betriebsart(process.env) !== 'produktion');
@@ -96,7 +98,8 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
           gelesen={gelesenerAnteil(suren, bereich.von.sure, bereich.von.vers)}
           ort={String(nr)}
         >
-          {cuz.abschnitte.map(({ sure, verse }) => {
+          {cuz.abschnitte.map(({ sure: roh, verse }) => {
+            const sure = { ...roh, umschrift: surenName(roh.nr, roh.umschrift, sprache) };
             const ganz = verse[0]?.nr === 1;
             return (
               <section key={sure.nr} aria-labelledby={`abschnitt-${sure.nr}`} className="buch-text">

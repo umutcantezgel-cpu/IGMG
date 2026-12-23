@@ -15,6 +15,7 @@ import { entscheide, funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { direktZiele } from '@/lib/suche/direkt';
 import { TITEL_ARTEN } from '@/lib/suche/titelindex';
+import { surenFuer } from '@/lib/quran/surennamen';
 import { ladeQuranStand } from '@/server/queries/quran';
 import { bereinigeSuche, sucheFuerSeite } from '@/server/queries/suche';
 
@@ -97,7 +98,7 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
             },
             { schluessel: 'meldung', titel: tm('titel'), text: ta('meldung'), href: weg('/meldung'), bereich: 'moschee' },
           ],
-          (await ladeQuranStand()).suren,
+          surenFuer((await ladeQuranStand()).suren, sprache),
         )
       : [];
   const anzahl = direkt.length + treffer.length + titel.length + hadithTreffer.length;

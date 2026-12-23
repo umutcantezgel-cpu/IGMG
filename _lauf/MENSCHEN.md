@@ -201,3 +201,20 @@ Das Papier-Anmeldeformular der Bildungsarbeit („Öğrenci kayıt formu / Anmel
 | M-131 | B | Adresse und E-Mail der Bildungsarbeit laut Papierformular bestätigen: „IGMG Ortsverein Wetzlar e.V., Fatih Moschee, Bildungszentrum, Philips Str. 11, 35576 Wetzlar“, E-Mail igmg.wz.egitim@gmail.com (Antwort auf M-010 und M-076?). Eine Gmail-Adresse für Kinderdaten ist datenschutzrechtlich heikel (Auftragsverarbeitung mit Google) – besser eine Adresse der eigenen Domain. | Nicht übernommen. Auf den öffentlichen Seiten fehlt die Adresse, bis sie bestätigt ist; Platzhalter stehen nur noch in Impressum, Datenschutz, Barrierefreiheit und in der Verwaltung. | |
 | M-132 | B | Muttersprachliche Prüfung der neuen Formulartexte (K-02): Türkisch und Englisch der Schüler-Voranmeldung (Mutter/Vater, Gesundheit, Beitrag, Einwilligungen, Hinweis „Testversion“) und der Termin-Anzeige in „Mein Bereich“ (`unterricht.gruppe.geplant`, `unterricht.gruppe.thema`); Schlüssel in `web/messages/neu-uebersetzt.json`. Die türkischen Einwilligungen folgen dem Wortlaut des Papierformulars. | Neu übersetzt, ungeprüft. | |
 | M-133 | A | Notizen in der Datenauskunft (Art. 15 DSGVO): Bestätigte Eltern bekommen die Notizen zu ihrem Kind in „Meine Daten“ (Text und Datum, ohne Namen der Mitarbeitenden). Steht darin etwas über den anderen Elternteil oder andere Dritte (z. B. ein Streit um die Abholung), können deren Rechte entgegenstehen (Art. 15 Abs. 4). Mit der Rechtsberatung klären: weiter automatisch mitgeben, vor der Herausgabe prüfen oder nur einen Hinweis „Notizen vorhanden“ ausgeben? | Notizen gehen mit; das Handbuch verlangt, nichts über Dritte hineinzuschreiben. | |
+
+## 12 Neue Gestaltung der Website (Dezember 2026)
+
+Die Website hat eine neue Gestaltung aus Licht, Fliesen und Schrift bekommen (ADR 0055). Einige Texte und Festlegungen dazu brauchen
+eine fachliche oder muttersprachliche Durchsicht; bis dahin gilt die Annahme.
+
+| Nr. | Dr. | Frage | Standardannahme | Antwort |
+|---|---|---|---|---|
+| M-134 | B | Türkische Surennamen: Bitte der Imam die Schreibweise der 114 Namen durchsehen (`web/src/lib/quran/surennamen.ts`), auch Zirkumflexe und Apostrophe. | Schreibweise nach der Liste der türkischen Wikipedia (Fatiha, Yasin, Tevbe); Deutsch und Englisch zeigen weiter die Umschrift der Quelle. | |
+| M-135 | B | Türkische Tajwid-Namen im Koran-Leser (`quranSeite.regelnamen`): üblich und richtig geschrieben? | Übliche Lehrbuchnamen (İhfa, İdgam-ı mea’l-gunne …), ungeprüft. | |
+| M-136 | B | Texte zu Handwerk und Geschichte (Fliesen, Mukarnas, Kündekâri, Sadaka-Taşı, Astrolab, Blauer Koran) auf `/muster`, `/astrolabium`, `/spenden` und im Koran-Leser: fachlich in Ordnung? | Vorsichtig formuliert, mit „vermutlich“, wo die Quellen es tun. | |
+| M-137 | B | Schattenregel für Asr auf Sonnenuhr und Astrolab (einfache oder doppelte Schattenlänge) – der Imam bestätigt. | Wie in der Berechnung der Gebetszeiten; Uhrzeiten kommen immer aus dem Gebetskalender. | |
+| M-138 | B | Grußkarten (Kandil, Bayram, Freitag) und Wortlaut der Grüße: vom Imam freigeben. | Kurze, übliche Grüße ohne religiöse Zitate. | |
+| M-139 | C | Türkische und englische Texte der neuen Bereiche (Unser Jahr, Ramadankalender, Grußkarten, Muster, Astrolab, Suche, Druckwerkstatt) sowie der arabische Wortschatz: Durchsicht durch Muttersprachler; Schlüssel in `web/messages/neu-uebersetzt.json`. | Neu übersetzt, ungeprüft. | |
+| M-140 | C | Zeichen der Organisationen liegen nur als kleine Bilder (40 × 40) vor. Kann die Gemeinde sie als SVG liefern? | Sie stehen klein; groß zeigt die Seite die Fliese der Organisation. | |
+| M-141 | C | Vorstandsämter, Chronik, Räume, Nachrichten und Veranstaltungen gibt es nur auf Deutsch. Wer übersetzt sie in der Verwaltung ins Türkische (und Englische)? | Auf der türkischen und englischen Seite steht der deutsche Text mit Sprachauszeichnung. | |
+| M-142 | A | Vor dem ersten Druck von Schildern und Plakaten mit QR-Code: endgültige Adresse der Website festlegen (`APP_URL`). | Die Druckwerkstatt nimmt die eingestellte Adresse. | |

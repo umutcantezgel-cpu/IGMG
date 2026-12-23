@@ -27,7 +27,7 @@ const SEITEN: { sprache: Sprache; pfad: string; h1: string | RegExp }[] = [
   { sprache: 'de', pfad: '/quran', h1: T.de.titel },
   { sprache: 'tr', pfad: '/tr/kuran', h1: T.tr.titel },
   { sprache: 'de', pfad: '/quran/1', h1: 'Al-Faatiha' },
-  { sprache: 'tr', pfad: '/tr/kuran/36', h1: 'Yaseen' },
+  { sprache: 'tr', pfad: '/tr/kuran/36', h1: 'Yasin' },
   { sprache: 'en', pfad: '/en/quran/114', h1: 'An-Naas' },
   { sprache: 'de', pfad: '/quran/cuz/30', h1: fuelle(T.de.cuz.titel, { nr: 30 }) },
   { sprache: 'en', pfad: '/en/quran/juz/1', h1: fuelle(T.en.cuz.titel, { nr: 1 }) },

@@ -16,6 +16,7 @@ import { ausgabeFuer } from '@/lib/quran/ausgaben';
 import { satzLaenge, versListeHtml, VOLLSATZ_GRENZE } from '@/lib/quran/satz';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { betriebsart } from '@/lib/umgebung';
+import { surenFuer, surenName } from '@/lib/quran/surennamen';
 import { ladeAusgaben, ladeCuzBereiche, ladeQuranStand, ladeSure } from '@/server/queries/quran';
 
 export const ensureStatic = 'navigation';
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations('quranSeite');
   return metadatenFuer({
     pfad: { pathname: '/quran/[sure]', params: { sure: String(nr) } },
-    titel: t('titelSure', { name: sure.umschrift, nr }),
+    titel: t('titelSure', { name: surenName(nr, sure.umschrift, await getLocale()), nr }),
     beschreibung: t('untertitel'),
   });
 }
@@ -53,13 +54,15 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
   const nr = nummer((await params).sure);
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('quranSeite');
-  const { quelle, suren } = await ladeQuranStand();
+  const { quelle, suren: alle } = await ladeQuranStand();
+  const suren = surenFuer(alle, sprache);
   if (!quelle || !suren.some((s) => s.nr === nr)) notFound();
   // Übersetzung: freigegebene Ausgabe der Seitensprache; in Entwicklung/Vorschau auch ausstehende (mit Hinweis)
   const ausgaben = await ladeAusgaben(betriebsart(process.env) !== 'produktion');
   const ausgabe = ausgabeFuer(ausgaben, sprache);
-  const [sure, bereiche] = await Promise.all([ladeSure(nr, ausgabe?.id ?? null), ladeCuzBereiche()]);
-  if (!sure) notFound();
+  const [roh, bereiche] = await Promise.all([ladeSure(nr, ausgabe?.id ?? null), ladeCuzBereiche()]);
+  if (!roh) notFound();
+  const sure = { ...roh, umschrift: surenName(nr, roh.umschrift, sprache) };
   const index = suren.findIndex((s) => s.nr === nr);
   const vorher = suren[index - 1];
   const naechste = suren[index + 1];

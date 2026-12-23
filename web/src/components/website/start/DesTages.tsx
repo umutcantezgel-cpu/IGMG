@@ -5,6 +5,7 @@ import { Serlevha, SerlevhaBlatt } from '@/components/website/Serlevha';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { arabischeZahl, VERSENDE } from '@/lib/quran/satz';
+import { surenName } from '@/lib/quran/surennamen';
 import type { DesTages as DesTagesDaten } from '@/server/queries/des-tages';
 
 const LINK = 'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline underline-offset-4 hover:text-gruen-700';
@@ -47,7 +48,7 @@ export async function DesTages({ daten, sprache }: { daten: DesTagesDaten; sprac
               ))}
               laenge={vers.verse.reduce((n, v) => n + v.textAr.length, 0)}
               uebersetzung={uebersetzung(vers.uebersetzung[sprache])}
-              quelle={t('versQuelle', { sure: vers.sureName, vers: String(vers.verse[0]?.nr ?? '') })}
+              quelle={t('versQuelle', { sure: surenName(vers.sure, vers.sureName, sprache), vers: String(vers.verse[0]?.nr ?? '') })}
               link={
                 <Link href={{ pathname: '/quran/[sure]', params: { sure: String(vers.sure) } }} className={LINK}>
                   <span>{t('zumVers')}</span>

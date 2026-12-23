@@ -11,14 +11,19 @@ import type { SureKurz } from '@/server/queries/quran';
  * (114 große Seiten). Am Telefon höchstens 60 px je Zeile (Sichtabnahme K-3). Hinter der Nummer der Zeile unter Zeiger
  * oder Fokus sitzt ein Goldstern, der von Zeile zu Zeile gleitet (Randrosen des Mushaf, `randrose` in werkstatt.css).
  */
-export async function SurenRegister({ suren }: { suren: SureKurz[] }) {
+export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?: string })[] }) {
   const t = await getTranslations('quranSeite');
   const laengste = Math.max(...suren.map((s) => s.verseAnzahl));
   return (
     <div className="randrose-feld">
       <ul className="grid border-t-2 border-tinte md:grid-cols-2 md:gap-x-8 lg:gap-x-16 xl:grid-cols-3 xl:gap-x-10 wand:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] wand:gap-x-14">
         {suren.map((s) => (
-          <li key={s.nr} data-nr={s.nr} data-suche={surenSchluessel(s.umschrift, s.nameAr)} className="randrose-zeile relative">
+          <li
+            key={s.nr}
+            data-nr={s.nr}
+            data-suche={surenSchluessel(`${s.umschrift} ${s.quellname ?? ''}`, s.nameAr)}
+            className="randrose-zeile relative"
+          >
             <Link
               href={{ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }}
               prefetch={false}

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Tafel } from '@/components/website/Tafel';
 import { Link } from '@/i18n/link';
 import type { Sprache } from '@/lib/i18n/inhalt';
+import { surenName } from '@/lib/quran/surennamen';
 import type { BlockVon } from '@/lib/validierung/bloecke';
 import { ladeHadith, ladeVerse } from '@/server/queries/bloecke';
 import { BlockRahmen } from './hilfen';
@@ -29,7 +30,7 @@ export async function VersAnsicht({ b, sprache }: { b: BlockVon<'vers'>; sprache
         </div>
       </BlockRahmen>
     );
-  const name = daten.name?.[sprache] || daten.nameUmschrift || '';
+  const name = daten.name?.[sprache] || surenName(b.sure, daten.nameUmschrift ?? '', sprache);
   const uebersetzung = b.uebersetzung ? daten.uebersetzungen[sprache] : undefined;
   const id = `b-${b.id}`;
   return (

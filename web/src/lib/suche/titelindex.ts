@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Locale } from '@/i18n/routing';
 import { hadithNummerAus, teilVon, type Ausschnitt } from '@/lib/hadith/anzeige';
 import { sucheNormal } from '@/lib/quran/suche';
+import { surenName } from '@/lib/quran/surennamen';
 
 /**
  * Titel-Index der Suche ohne Laufzeit-Datenbank (Beispielmodus, ADR 0019; Endprüfung Stufe C: live zeigte die Suche
@@ -130,9 +131,10 @@ export function sucheTitel(index: SuchIndex, begriff: string, sprache: Locale, f
       }
       case 'sure': {
         const name = inSprache(e.name, sprache);
+        const titel = surenName(e.nr, e.umschrift, sprache);
         kandidaten.push({
-          t: { art: 'sure', titel: e.umschrift, nebentitel: e.nameAr, nr: e.nr },
-          schluessel: [e.umschrift, e.nameAr, name],
+          t: { art: 'sure', titel, nebentitel: e.nameAr, nr: e.nr },
+          schluessel: [titel, e.umschrift, e.nameAr, name],
         });
         break;
       }

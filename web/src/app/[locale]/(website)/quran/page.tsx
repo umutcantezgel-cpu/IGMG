@@ -22,6 +22,7 @@ import type { Locale } from '@/i18n/routing';
 import { klassen } from '@/lib/klassen';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
 import { metadatenFuer } from '@/lib/seo/metadaten';
+import { surenFuer } from '@/lib/quran/surennamen';
 import { ladeCuzBereiche, ladeQuranStand } from '@/server/queries/quran';
 import '@/components/website/quran/quran.css';
 
@@ -42,7 +43,8 @@ export default async function QuranEinstieg() {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('quranSeite');
   const tu = await getTranslations('quranSeite.uebersicht');
-  const [{ suren }, bereiche, format] = await Promise.all([ladeQuranStand(), ladeCuzBereiche(), getFormatter()]);
+  const [{ suren: alle }, bereiche, format] = await Promise.all([ladeQuranStand(), ladeCuzBereiche(), getFormatter()]);
+  const suren = surenFuer(alle, sprache);
   const cuzZiel = (nr: number) => ({ pathname: '/quran/cuz/[nr]', params: { nr: String(nr) } }) as const;
 
   return (

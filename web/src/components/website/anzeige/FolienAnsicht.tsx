@@ -1,5 +1,6 @@
 import { textIn, type AnzeigeFolie, type AnzeigeSprache } from '@/lib/anzeige/folien';
 import { arabischeZahl, VERSENDE } from '@/lib/quran/satz';
+import { surenName } from '@/lib/quran/surennamen';
 
 export type FolienTexte = {
   /** „Sure {sure}, Vers {vers}“ */
@@ -82,7 +83,7 @@ export function FolienAnsicht({ folie, sprache, texte }: { folie: AnzeigeFolie; 
   const quelle =
     folie.art === 'vers'
       ? fuelle(texte.versQuelle, {
-          sure: folie.sureName,
+          sure: surenName(folie.sure, folie.sureName, sprache),
           vers: folie.verse.length > 1 ? `${folie.verse[0].nr}–${folie.verse.at(-1)!.nr}` : String(folie.verse[0]?.nr ?? ''),
         })
       : fuelle(texte.hadithQuelle, { nummer: folie.nummer });

@@ -7,7 +7,8 @@ import { sucheNormal } from '@/lib/quran/suche';
  */
 /** `schluessel` wie im Menü (`MenuePunkt`): bestimmt die Fliese der Seite. */
 export type DirektSeite = { schluessel: string; titel: string; text?: string; href: string; bereich: string };
-export type DirektSure = { nr: number; nameAr: string; umschrift: string };
+/** `quellname`: Umschrift der Quelle, falls die Seite einen anderen Namen zeigt (Türkisch); beide werden gefunden. */
+export type DirektSure = { nr: number; nameAr: string; umschrift: string; quellname?: string };
 export type DirektZiel = ({ art: 'seite' } & DirektSeite) | ({ art: 'sure' } & DirektSure);
 
 /** Höchstens so viele Platten; bei kurzen Begriffen („al“) träfe sonst fast jede Sure. */
@@ -41,7 +42,7 @@ export function direktZiele(begriff: string, seiten: readonly DirektSeite[], sur
     if (r !== null) treffer.push({ ziel: { art: 'seite', ...s }, rang: r });
   }
   for (const s of suren) {
-    const r = rang(q, teile, [s.umschrift, s.nameAr]);
+    const r = rang(q, teile, [s.umschrift, s.nameAr, s.quellname ?? '']);
     if (r !== null) treffer.push({ ziel: { art: 'sure', nr: s.nr, nameAr: s.nameAr, umschrift: s.umschrift }, rang: r });
   }
   // Stabile Sortierung: Bei gleichem Rang bleiben Seiten vor Suren, beide in ihrer Reihenfolge

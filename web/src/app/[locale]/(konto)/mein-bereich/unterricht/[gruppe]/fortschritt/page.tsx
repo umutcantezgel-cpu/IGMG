@@ -19,6 +19,7 @@ import { fortschrittDerGruppe, KeinGruppenRecht } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { cn } from '@/lib/utils';
 import { hifzDerGruppe, gruppeFuerLeitung } from '@/server/queries/mein-bereich/unterricht';
+import { surenName } from '@/lib/quran/surennamen';
 import { ladeQuranStand } from '@/server/queries/quran';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
@@ -151,7 +152,7 @@ export default async function FortschrittSeite({
             <HifzEintragen
               gruppeId={gruppeId}
               lernende={raster.lernende.map((l) => ({ id: l.id, name: l.name }))}
-              suren={suren.map((s) => ({ nr: s.nr, name: s.umschrift || String(s.nr), verse: s.verseAnzahl }))}
+              suren={suren.map((s) => ({ nr: s.nr, name: surenName(s.nr, s.umschrift, sprache) || String(s.nr), verse: s.verseAnzahl }))}
               texte={hifzTexte}
             />
           ) : null}
