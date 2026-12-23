@@ -64,7 +64,7 @@ test('Gebetszeiten: Import prüfen, übernehmen, öffentlich sehen, wieder entfe
   // bis dahin kann noch die vorige Fassung kommen, daher mit Neuladen versuchen.
   await expect(async () => {
     await page.goto('/gebetszeiten');
-    await expect(page.locator('main').getByText('04:44').first()).toBeVisible({ timeout: 1000 });
+    await expect(page.locator('main').getByText('04:44').filter({ visible: true }).first()).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000, intervals: [500, 1000, 2000] });
 
   // Aufräumen: Import entfernen, Quelle zurück auf Berechnung

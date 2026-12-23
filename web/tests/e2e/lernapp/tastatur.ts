@@ -13,7 +13,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * - Native Mediensteuerung: Tab wandert durch ihre eingebauten Knöpfe (Abspielen, Zeitleiste, Lautstärke, Menü), dabei bleibt
  *   `document.activeElement` dasselbe `<audio>`. Aufeinanderfolgende Halte darauf zählen als ein Halt; mehr als
  *   `MEDIEN_HALTE` hintereinander gelten als Fokusfalle (Tab muss das Element wieder verlassen, WCAG 2.1.2).
- * - logisch: Tab folgt der Dokumentreihenfolge (kein positives `tabindex`), Umschalt+Tab umgekehrt; im Hauptinhalt folgt sie
+ * - logisch: Tab folgt der Dokumentreihenfolge (kein positives `tabindex`; in Behältern mit `reading-flow` der sichtbaren
+ *   Folge, siehe `platz`), Umschalt+Tab umgekehrt; im Hauptinhalt folgt sie
  *   außerdem der Leserichtung – nach unten, in einer Zeile von links nach rechts bzw. in `rtl` von rechts nach links, nach oben
  *   nur als neue Spalte in Leserichtung (zwei Listen nebeneinander). Feste und
  *   klebende Teile (Rückmeldeblatt) und der Kopf sind von der Leserichtung ausgenommen (ihre Lage hängt vom Bildlauf bzw. vom
@@ -23,7 +24,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export type FokusSchritt = {
   /** Kurzbeschreibung für Meldungen */
   was: string;
-  /** Position in der Dokumentreihenfolge */
+  /** Position in der Folge der Tabulatortaste (`platz`) */
   dom: number;
   /** Rechteck des sichtbaren Ziels in Dokumentkoordinaten */
   x: number;
@@ -40,13 +41,47 @@ export type FokusSchritt = {
   rtl: boolean;
 };
 
+/**
+ * Platz eines Elements in der Folge, in der Tab wandert: Dokumentreihenfolge; Kinder eines Behälters mit `reading-flow` zählen in
+ * ihrer sichtbaren Folge (`grid-order` nach `order`, `grid-rows` Zeile für Zeile) – so ordnet auch der Browser. Läuft im Browser.
+ */
+function platz(el: Element): number {
+  let n = 0;
+  const kinder = (e: Element): Element[] => {
+    const alle = [...e.children];
+    const fluss = getComputedStyle(e).getPropertyValue('reading-flow');
+    if (!fluss || fluss === 'normal') return alle;
+    if (fluss !== 'grid-rows') return alle.sort((a, b) => Number(getComputedStyle(a).order) - Number(getComputedStyle(b).order));
+    const rtl = getComputedStyle(e).direction === 'rtl';
+    const r = new Map(alle.map((k) => [k, k.getBoundingClientRect()]));
+    return alle.sort((a, b) => {
+      const [x, y] = [r.get(a)!, r.get(b)!];
+      return Math.abs(x.top - y.top) > 1 ? x.top - y.top : rtl ? y.right - x.right : x.left - y.left;
+    });
+  };
+  const suche = (e: Element): boolean => {
+    n++;
+    if (e === el) return true;
+    if (e.contains(el)) return kinder(e).some(suche);
+    n += e.getElementsByTagName('*').length;
+    return false;
+  };
+  suche(document.documentElement);
+  return n;
+}
+
 /** Das fokussierte Element beschreiben (`null`: Fokus auf dem Dokument). */
-export function fokus(page: Page): Promise<FokusSchritt | null> {
+export async function fokus(page: Page): Promise<FokusSchritt | null> {
+  const griff = await page.evaluateHandle(() => document.activeElement);
+  const el = griff.asElement();
+  const schritt = el ? await beschreibe(page) : null;
+  return schritt && el ? { ...schritt, dom: await el.evaluate(platz) } : null;
+}
+
+function beschreibe(page: Page): Promise<Omit<FokusSchritt, 'dom'> | null> {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
     if (!el || el === document.body || el === document.documentElement) return null;
-    const alle = document.getElementsByTagName('*');
-    const dom = Array.prototype.indexOf.call(alle, el) as number;
     // sichtbar heißt: größer als 2 × 2 px und nicht weggeschnitten (`sr-only`: `clip-path: inset(50%)` bzw. `clip: rect(0 …)`)
     const zeigbar = (k: HTMLElement) => {
       const r = k.getBoundingClientRect();
@@ -95,7 +130,6 @@ export function fokus(page: Page): Promise<FokusSchritt | null> {
     const rolle = el.getAttribute('role') ?? (el instanceof HTMLInputElement ? el.type : '');
     return {
       was: `${el.tagName.toLowerCase()}${rolle ? `[${rolle}]` : ''} „${name.replace(/\s+/g, ' ').slice(0, 50)}“`,
-      dom,
       x: r.left + scrollX,
       y: r.top + scrollY,
       b: r.width,
@@ -181,12 +215,9 @@ export async function tabZu(
   await expect(ziel).toBeAttached();
   if (await istFokussiert(ziel)) return [];
   // Richtung: liegt das Ziel (bzw. die Gruppe) vor dem aktuellen Fokus?
-  const rueckwaerts = await (gruppe ?? ziel).evaluate((el) => {
-    const f = document.activeElement;
-    if (!f || f === document.body) return false;
-    return Boolean(f.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) && !el.contains(f);
-  });
   const vorher = await fokus(page);
+  const drin = await (gruppe ?? ziel).evaluate((el) => el.contains(document.activeElement));
+  const rueckwaerts = Boolean(vorher) && !drin && (await (gruppe ?? ziel).evaluate(platz)) < vorher!.dom;
   const schritte: FokusSchritt[] = vorher ? [vorher] : [];
   const inGruppe = () => (gruppe ? gruppe.evaluate((g) => g.contains(document.activeElement)) : Promise.resolve(false));
   let n = 0;
@@ -231,11 +262,8 @@ export async function waehleMitTasten(
       return f instanceof HTMLInputElement && f.type === 'radio' && f.name === n;
     }, name);
   if (!(await inGruppe())) {
-    const rueckwaerts = await radio.evaluate((el) => {
-      const f = document.activeElement;
-      return Boolean(f && f !== document.body && f.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
-    });
     const vorher = await fokus(page);
+    const rueckwaerts = Boolean(vorher) && (await radio.evaluate(platz)) < vorher!.dom;
     const schritte: FokusSchritt[] = vorher ? [vorher] : [];
     let n = 0;
     for (; n < hoechstens; n++) {

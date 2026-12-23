@@ -70,7 +70,7 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
   await oeffentlichBis(page, '/veranstaltungen', () => expect(page.getByRole('heading', { name: titel })).toBeVisible({ timeout: 1000 }));
   await page.getByRole('link', { name: `Details ansehen: ${titel}` }).click();
   await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
-  await expect(page.getByRole('main').getByText('Jeden Samstag')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Jeden Samstag').first()).toBeVisible();
 
   // Bearbeiten: Titel ändern → öffentlich sofort sichtbar
   await page.goto('/verwaltung/veranstaltungen');

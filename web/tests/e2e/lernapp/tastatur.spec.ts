@@ -394,6 +394,8 @@ test.describe('Tastaturwege je Typgruppe (nur Tab, Pfeile, Enter, Leertaste)', (
       const ohne = w.knopf(t.sprechen.ohne);
       await expect(ohne).toBeVisible();
       await tabUndEnter(page, ohne, w.o('sprechen ohne Prüfung'));
+      // der gedrückte Knopf verschwindet, der Fokus wartet schon auf „Aufnehmen“
+      await expect(w.knopf(t.sprechen.aufnehmen)).toBeFocused();
     }
     await expect(w.knopf(formatiere(t.sprechen.laden, { mb: 95 }, ui))).toHaveCount(0);
     const aufnehmen = w.knopf(t.sprechen.aufnehmen);

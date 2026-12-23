@@ -199,9 +199,14 @@ test('Tastatur: öffnen, nächster und vorheriger Vers, anhalten und weiter, sch
   expect(await p.locator('audio').evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
   await page.keyboard.press('Space');
   await expect(p.getByRole('button', { name: P.pause, exact: true })).toBeFocused();
-  // Wiederholen per Tastatur (Pfeil nach unten in der Auswahl)
+  // Wiederholen per Tastatur: Am Rechner klappt der Pfeil die gestaltete Liste auf (`base-select`), der nächste geht zu „3“, Enter
+  // übernimmt; am Telefon wählt der Pfeil in der Liste des Geräts sofort
   await p.getByLabel(P.wiederholen).focus();
   await page.keyboard.press('ArrowDown');
+  if (await p.getByLabel(P.wiederholen).evaluate((s) => s.matches(':open'))) {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+  }
   await expect(p.getByLabel(P.wiederholen)).toHaveValue('3');
   await tabBis(page, P.schliessen);
   await page.keyboard.press('Enter');

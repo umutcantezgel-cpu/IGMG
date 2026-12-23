@@ -24,7 +24,7 @@ test('Styleguide: Aufruf, Abschnitte, Tokens, Felder und Barrierefreiheit', asyn
 
   await (await bereichImFach(page, 'Betrieb', 'Styleguide')).click();
   await expect(page).toHaveURL(/\/verwaltung\/styleguide$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Styleguide & Design System' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Licht und Fliesen' })).toBeVisible();
 
   // Sprungnavigation führt zum Abschnitt
   await page.getByRole('navigation', { name: 'Abschnitte dieser Seite' }).getByRole('link', { name: 'Radien', exact: true }).click();

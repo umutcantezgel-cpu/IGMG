@@ -17,7 +17,7 @@ test('Administration: Begrüßung, Kacheln gebauter Module und beide Kurzlisten'
   page.on('console', (m) => m.type() === 'error' && konsole.push(m.text()));
   await angemeldetesKonto(page);
   const inhalt = page.getByRole('main');
-  await expect(inhalt.getByRole('heading', { level: 1, name: 'Übersicht', exact: true })).toBeVisible();
+  await expect(inhalt.getByRole('heading', { level: 1, name: 'Verwaltung: Übersicht', exact: true })).toBeVisible();
   await expect(inhalt.getByText(/^Willkommen, /)).toBeVisible();
   const kennzahlen = inhalt.getByRole('region', { name: 'Kennzahlen', exact: true });
   await expect(kennzahlen.getByRole('link', { name: /^Veranstaltungen / })).toHaveAttribute('href', '/verwaltung/veranstaltungen');
@@ -30,7 +30,7 @@ test('Administration: Begrüßung, Kacheln gebauter Module und beide Kurzlisten'
 test('Bildung: nur die Kachel Eingänge, keine Kurzlisten', async ({ page }) => {
   await angemeldetesKonto(page, 'bildung');
   const inhalt = page.getByRole('main');
-  await expect(inhalt.getByRole('heading', { level: 1, name: 'Übersicht', exact: true })).toBeVisible();
+  await expect(inhalt.getByRole('heading', { level: 1, name: 'Verwaltung: Übersicht', exact: true })).toBeVisible();
   const kennzahlen = inhalt.getByRole('region', { name: 'Kennzahlen', exact: true });
   await expect(kennzahlen.getByRole('link', { name: /^Eingänge / })).toBeVisible();
   await expect(kennzahlen.getByRole('link', { name: /^Veranstaltungen / })).toHaveCount(0);

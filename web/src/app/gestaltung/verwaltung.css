@@ -1423,6 +1423,8 @@
  * Gebetszeiten, unten liegt das goldene Brett mit der wartenden Post, darunter der Bestand in kleinen Zahlen.
  */
 .pult {
+  /* Umschläge federn beim Auftritt über den Rand */
+  overflow-x: clip;
   position: relative;
   display: grid;
   grid-template: auto / minmax(0, 1fr) auto;
@@ -1505,6 +1507,16 @@
       inline-size: 10.5rem;
     }
   }
+  /* Vier und mehr Umschläge liegen am Telefon in zwei Reihen, sonst schieben lange Namen die Seite zur Seite */
+  @media (width < 48rem) {
+    &:has(> :nth-child(4)) {
+      flex-wrap: wrap;
+      row-gap: 1rem;
+      & > li {
+        flex-basis: calc(50% - 0.25rem);
+      }
+    }
+  }
 }
 .posthuelle {
   position: relative;
@@ -1529,6 +1541,8 @@
   background: var(--background-color-weiss);
   box-shadow: 0 0 0 1px var(--color-linie);
   text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .posthuelle-dahinter {
   z-index: -2;
