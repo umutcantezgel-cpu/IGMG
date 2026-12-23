@@ -42,6 +42,7 @@ export const KOPFSZENEN: Record<string, Kopfszene> = {
   kontakt: { form: 'spitz', rahmen: 'portal', platz: 'davor', licht: 'tuer', verdeckt: [1.25, 1.5] },
   igmg: { form: 'spitz', rahmen: 'ablaq', platz: 'drin', licht: 'strahlen' },
   // Islam
+  quran: { form: 'spitz', rahmen: 'ablaq', platz: 'davor', licht: 'lampe' },
   hadith: { form: 'spitz', rahmen: 'portal', platz: 'drin', licht: 'gitter', verdeckt: [2, 4] },
   kalender: { form: 'bursa', rahmen: 'stein', platz: 'drin', licht: 'fenster' },
   hatim: { form: 'kiel', rahmen: 'stein', platz: 'voll', licht: 'schraeg' },
@@ -49,7 +50,10 @@ export const KOPFSZENEN: Record<string, Kopfszene> = {
   'islamisches-wissen': { form: 'kiel', rahmen: 'portal', platz: 'voll', licht: 'schraeg' },
   muster: { form: 'stern', rahmen: 'stein', platz: 'davor', licht: 'strahlen' },
   astrolabium: { form: 'rund', rahmen: 'ablaq', platz: 'davor', licht: 'sonne' },
+  'hadith-auswahl': { form: 'kiel', rahmen: 'ablaq', platz: 'drin', licht: 'fenster' },
+  grusskarte: { form: 'bursa', rahmen: 'portal', platz: 'davor', licht: 'sonne' },
   // Bildung
+  urkunde: { form: 'bursa', rahmen: 'ablaq', platz: 'davor', licht: 'fenster' },
   lernen: { form: 'spitz', rahmen: 'stein', platz: 'davor', licht: 'schraeg' },
   korankurse: { form: 'doppel', rahmen: 'portal', platz: 'davor', licht: 'lampe' },
   'moschee-entdecken': { form: 'hufeisen', rahmen: 'portal', platz: 'voll', licht: 'schraeg' },

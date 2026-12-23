@@ -46,6 +46,9 @@ export const TUERZIELE: Record<string, Tuerziel> = {
   tesbih: { ding: 'gebetskette', tuer: 'minze', raum: 'lampe' },
   muster: { ding: 'sternfliese', tuer: 'bolus', raum: 'minze' },
   astrolabium: { ding: 'astrolab', tuer: 'nuss', raum: 'minze' },
+  // Nicht im Menü, nur im eigenen Seitenkopf
+  'hadith-auswahl': { ding: 'handschrift', tuer: 'bolus', raum: 'minze' },
+  grusskarte: { ding: 'brief', tuer: 'nuss', raum: 'lampe' },
   // Bildung
   lernen: { ding: 'tafel', tuer: 'nuss', raum: 'minze' },
   elifbe: { ding: 'kloetze', tuer: 'bolus', raum: 'lampe' },
@@ -54,6 +57,7 @@ export const TUERZIELE: Record<string, Tuerziel> = {
   'moschee-entdecken': { ding: 'gebetsraum', tuer: 'tanne', raum: 'lampe' },
   fliesenwerkstatt: { ding: 'mosaik', tuer: 'minze', raum: 'salbei' },
   ramadankalender: { ding: 'laterne', tuer: 'bolus', raum: 'gold' },
+  urkunde: { ding: 'klemmbrett', tuer: 'nuss', raum: 'minze' },
   // Organisationen
   'ana-teskilati': { ding: 'brunnen', tuer: 'tanne', raum: 'lampe', wand: 'gruen' },
   'kadin-teskilati': { ding: 'granatzweig', tuer: 'kt', raum: 'lampe', form: 'tor-faecher', wand: 'kt' },
