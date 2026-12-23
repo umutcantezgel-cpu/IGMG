@@ -13,7 +13,6 @@ import { Buehne } from '@/components/website/start/Buehne';
 import { Festband } from '@/components/website/lichtschrift/Lichterband';
 import { Freitagsband } from '@/components/website/lichtschrift/Schalenband';
 import { RaumBand } from '@/components/website/moschee/RaumBand';
-import { PrayerTimesBar } from '@/components/website/PrayerTimesBar';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
 import { LeereWand } from '@/components/website/LeereWand';
@@ -140,7 +139,7 @@ export default async function Startseite() {
   return (
     <Seitenrahmen bereich="startseite" seite="startseite" sprachZiel="/" leiste={null} kopf="buehne">
       <JsonLd daten={gemeindeGraph({ basis: basisUrl(), kontakt, sprache })} />
-      <Buehne raum={<RaumBand />} leiste={<PrayerTimesBar />} />
+      <Buehne raum={<RaumBand />} />
       {/* An Kandil, Ramadan und Bayram: der Gruß als Lichtschrift (ADR 0055) */}
       <Festband heute={heute} fest={fest} kante="var(--color-papier)" />
       <Freitagsband heute={heute} fest={fest} kontakt={kontakt} />

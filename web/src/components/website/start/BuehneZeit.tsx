@@ -125,8 +125,11 @@ export function BuehneZeit({
         </span>
       </p>
       {fasten && fastentag ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-20 font-bold">{fasten.texte.tag.replace('{tag}', String(fastentag))}</p>
+        <div className="fasten-reihe flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="text-20 font-bold">{fasten.texte.tag.replace('{tag}', String(fastentag))}</p>
+            {art === 'fasten-vorschau' ? <p className="text-16 text-licht-text-2">{fasten.texte.vorschauHinweis}</p> : null}
+          </div>
           <span
             role="img"
             aria-label={fasten.texte.reihe.replace('{tag}', String(fastentag)).replace('{anzahl}', String(fasten.anzahl))}
@@ -158,7 +161,6 @@ export function BuehneZeit({
           </button>
         ) : null}
       </p>
-      {fasten && art === 'fasten-vorschau' ? <p className="text-16 text-licht-text-2">{fasten.texte.vorschauHinweis}</p> : null}
       {texte.hinweis ? <p className="text-16 text-licht-text-2">{texte.hinweis}</p> : null}
     </div>
   );

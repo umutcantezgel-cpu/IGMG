@@ -5,6 +5,24 @@ import { routing, type Locale } from '@/i18n/routing';
 import { ablauf, minuten, PRAESENTATION_SPRACHEN } from '@/lib/praesentation/drehbuch';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
+/** Am Telefon öffnet auch der kleine Stern neben dem Gruß die Tafel: Die Wege stehen dort erst hinter dem Tor */
+export async function AssistentStern() {
+  if (!vorfuehrung()) return null;
+  const t = await getTranslations('praesentation.assistent');
+  return (
+    <button
+      type="button"
+      popoverTarget="assistent"
+      aria-label={t('kicker')}
+      className="assistent-stern absolute -top-2.5 right-0 grid size-12 druck cursor-pointer place-items-center md:hidden"
+    >
+      <span aria-hidden className="grid size-10 place-items-center bg-gold text-tinte sternform">
+        <Play className="size-4 translate-x-px fill-current" />
+      </span>
+    </button>
+  );
+}
+
 /**
  * Assistent der Startseite (ADR 0053 Nr. 9): bietet an, die Website vorzustellen. Ein Knopf neben den Wegen der Startbühne
  * öffnet eine Tafel mit beiden Sprachen (natives `popover`, kein Browser-Programm); ein Klick übergibt an die

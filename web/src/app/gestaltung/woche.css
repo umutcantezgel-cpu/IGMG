@@ -115,20 +115,41 @@
     gap: 0.625rem;
     padding-block: 1.125rem;
   }
+  /* Der Titel bekommt den größeren Teil: Lange Wörter („Jugendgruppe“, „Wöchentlicher“) stehen ganz da */
+  .woche-feld {
+    --zeitspalte: 11.5rem;
+    --spaltenfuge: 1.25rem;
+    @media (width < 64rem) {
+      --zeitspalte: 9.25rem;
+      --spaltenfuge: 1rem;
+    }
+  }
   .woche-block {
     display: grid;
-    grid-template-columns: 11.5rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--zeitspalte) minmax(0, 3fr) minmax(0, 2fr);
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--spaltenfuge);
     padding: 0.875rem 1.125rem;
+  }
+  @media (width < 64rem) {
+    .woche-zeit {
+      font-size: var(--text-24);
+    }
+    .woche-titel {
+      font-size: var(--text-18);
+    }
+    /* Kurze Achse: jede zweite Stunde beschriftet */
+    .woche-skala span:nth-child(even) {
+      display: none;
+    }
   }
   .woche-strich {
     margin: 0;
   }
   .woche-skala {
-    padding-inline: calc(7rem + 1.125rem + 11.5rem + 1.25rem) 1.125rem;
+    padding-inline: calc(7rem + 1.125rem + var(--zeitspalte) + var(--spaltenfuge)) 1.125rem;
     & > div {
-      margin-inline-start: calc(50% + 0.625rem);
+      margin-inline-start: calc(60% + 0.4 * var(--spaltenfuge));
     }
   }
 }
@@ -555,46 +576,59 @@ html[data-licht='yatsi'] .kachel-tag > [data-licht='yatsi'] {
   stroke-dashoffset: var(--offen);
 }
 
+/* Antwort auf Zeiger und Tastatur: `--an` ist 1, solange die Kachel gemeint ist */
 @media (prefers-reduced-motion: no-preference) {
+  .plattenfaecher > li {
+    --an: 0;
+    &:focus-within {
+      --an: 1;
+    }
+    @media (hover: hover) {
+      &:hover {
+        --an: 1;
+      }
+    }
+  }
   .kachel-pfeiler,
   .kachel-saf-schein,
   .kachel-blatt,
   .kachel-karten > span,
   .kachel-feder {
     transition:
-      transform var(--dauer-moment) var(--ease-eintritt),
-      translate var(--dauer-moment) var(--ease-eintritt),
-      rotate var(--dauer-moment) var(--ease-eintritt),
-      scale var(--dauer-moment) var(--ease-eintritt);
+      translate var(--dauer-geste) var(--ease-feder),
+      rotate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder);
+  }
+  .kachel-pfeiler {
+    scale: 1 calc(1 + 0.18 * var(--an));
+  }
+  .kachel-saf-schein {
+    scale: calc(1 + 0.35 * var(--an));
+  }
+  .kachel-blatt {
+    rotate: calc(-4deg * (1 - var(--an)));
+    translate: 0 calc(-0.25rem * var(--an));
+  }
+  .kachel-karten > span:first-child {
+    rotate: calc(-8deg - 6deg * var(--an));
+    translate: calc(-0.5rem * var(--an)) 0;
+  }
+  .kachel-karten > span:last-child {
+    rotate: calc(9deg + 6deg * var(--an));
+    translate: calc(0.5rem * var(--an)) 0.25rem;
+  }
+  /* Nur der Buchstabe wird geschrieben: Zug und Feder brauchen dieselbe längere Zeit */
+  .kachel-zug,
+  .kachel-feder {
+    transition:
+      stroke-dashoffset var(--dauer-auftritt) var(--ease-standard),
+      translate var(--dauer-auftritt) var(--ease-standard);
   }
   .kachel-zug {
-    transition: stroke-dashoffset var(--dauer-moment) var(--ease-standard);
+    stroke-dashoffset: calc(var(--offen) * (1 - var(--an)));
   }
-  @media (hover: hover) {
-    li:hover > * > .kachel-pfeiler {
-      scale: 1 1.18;
-    }
-    li:hover > * > .kachel-saf > * > .kachel-saf-schein {
-      scale: 1.35;
-    }
-    li:hover > * > .kachel-termin > .kachel-blatt {
-      rotate: 0deg;
-      translate: 0 -0.25rem;
-    }
-    li:hover > * > .kachel-karten > span:first-child {
-      rotate: -14deg;
-      translate: -0.5rem 0;
-    }
-    li:hover > * > .kachel-karten > span:last-child {
-      rotate: 15deg;
-      translate: 0.5rem 0.25rem;
-    }
-    li:hover .kachel-zug {
-      stroke-dashoffset: 0;
-    }
-    li:hover .kachel-feder {
-      translate: var(--dx) var(--dy);
-    }
+  .kachel-feder {
+    translate: calc(var(--dx, 0px) * var(--an)) calc(var(--dy, 0px) * var(--an));
   }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .kachel-pfeiler {

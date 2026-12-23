@@ -133,7 +133,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                 winkel={gitter.winkel}
                 strich={1.6}
                 className={cn(
-                  'platte-gitter absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110',
+                  'platte-gitter absolute inset-0 -z-10 size-full platte-auslauf motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-focus-within:scale-110 motion-safe:group-hover:scale-110',
                   gitter.klasse,
                 )}
               />
@@ -154,7 +154,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                 <span
                   aria-hidden
                   className={cn(
-                    'flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45',
+                    'flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-focus-within:rotate-45 motion-safe:group-hover:rotate-45',
                     'max-md:absolute max-md:top-2 max-md:right-4 max-md:size-10',
                     oben && 'md:max-xl:hidden xl:absolute xl:top-8 xl:right-8',
                   )}

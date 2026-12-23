@@ -6,8 +6,8 @@ import de from '../../messages/de.json';
 
 /**
  * Sichtabnahme Z-04, Befundpaket 2 (öffentliche Seiten): messbare Kriterien für Startseite, Gebetszeiten und Projekte.
- * - Startseite: Aufmacher ist nicht die alte Empfehlung von 2025 (ST-1), „Gemeinde beitreten“ steht auf dem Telefon im
- *   ersten Bildschirm (ST-2), die Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3), nach Isha steht
+ * - Startseite: Aufmacher ist nicht die alte Empfehlung von 2025 (ST-1), auf dem Telefon stehen Name, nächstes Gebet und Tor im
+ *   ersten Bildschirm, Einleitung, Uhr und „Gemeinde beitreten“ folgen zusammen (ST-2), die Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3), nach Isha steht
  *   rechts die Marke „jetzt“ (ST-4).
  * - Gebetszeiten: Reiterleiste einzeilig, aktiver Reiter im Blick (G-1), genau ein „Vollbild“ im Kopf (G-4), Ortsauswahl
  *   so breit wie die Tabelle und Spalten bündig (G-3), Zifferblatt mit Gradzahl (G-2).
@@ -60,17 +60,32 @@ test.describe('Startseite', () => {
     expect(datum! >= '2026-10-12').toBe(true);
   });
 
-  test('Telefon: Name, Einleitung und nächstes Gebet im ersten Bildschirm, „Gemeinde beitreten“ gleich darunter (ST-2)', async ({
+  // Welle 15: Der erste Bildschirm zeigt Name, nächstes Gebet (eine Zeile) und das Tor; Einleitung, Uhr und Wege folgen danach
+  test('Telefon: Name, nächstes Gebet und Tor im ersten Bildschirm, danach Einleitung, Uhr und „Gemeinde beitreten“ (ST-2)', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'telefon', 'nur auf dem Telefon');
+    await page.setViewportSize({ width: 390, height: 664 });
     await page.goto('/');
     const buehne = page.getByRole('region', { name: START.titel });
-    const gebet = await kasten(buehne.getByText(de.leiste.naechstes, { exact: true }));
-    expect(gebet.y + gebet.height).toBeLessThanOrEqual(844);
+    const name = await kasten(buehne.getByRole('heading', { level: 1, name: START.titel }));
+    const zeile = buehne.getByRole('complementary', { name: de.leiste.label }).getByRole('button');
+    await expect(zeile).toContainText(/[0-2]\d:[0-5]\d/);
+    const gebet = await kasten(zeile);
+    expect(gebet.y).toBeGreaterThanOrEqual(name.y + name.height);
+    expect(gebet.height).toBeGreaterThanOrEqual(48);
+    // Der Scheitel des Türbogens steht noch im ersten Bildschirm
+    const tuer = await kasten(buehne.locator('.portal-weg'));
+    expect(tuer.y).toBeGreaterThan(gebet.y + gebet.height);
+    expect(tuer.y).toBeLessThanOrEqual(664);
+    // Hinter dem Tor, in dieser Reihenfolge und zusammen in einem Bildschirm
+    const einleitung = await kasten(buehne.getByText(START.untertitel, { exact: true }));
+    const uhr = await kasten(buehne.getByText(de.leiste.naechstes, { exact: true }));
     const knopf = await kasten(buehne.getByRole('link', { name: START.beitreten }));
-    expect(knopf.y).toBeGreaterThan(gebet.y);
-    expect(knopf.y + knopf.height).toBeLessThanOrEqual(1000);
+    expect(einleitung.y).toBeGreaterThan(tuer.y + tuer.height);
+    expect(uhr.y).toBeGreaterThan(einleitung.y);
+    expect(knopf.y).toBeGreaterThan(uhr.y);
+    expect(knopf.y + knopf.height - einleitung.y).toBeLessThanOrEqual(664);
   });
 });
 

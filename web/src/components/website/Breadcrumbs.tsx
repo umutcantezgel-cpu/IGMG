@@ -9,28 +9,30 @@ export type PfadEintrag = { label: string; ziel?: Ziel };
 /**
  * Breadcrumbs (02.3, design/Breadcrumbs.dc.html): Startseite › [Elternseiten] › aktuelle Seite.
  * Nicht auf Startseite und Styleguide (Laufbuch D-16). JSON-LD BreadcrumbList ergänzt die Seite (K-16).
- * Auf dem Telefon eine Zeile (H-B07): das Haus wird zum Symbol mit 48-px-Ziel, das Endglied kürzt sich mit „…“;
- * nur das Endglied ist fett grün, Zwischenglieder ohne Ziel stehen in Tinte-2. Bei tiefen Pfaden (z. B. Hadith-Teilseiten)
- * zeigt das Telefon nur das direkte Elternglied (kürzbar) und davor „…“ – sonst liefe die Zeile über (Live-Prüfung 13.10.).
+ * Immer eine Zeile, denn rechts daneben stehen die Gebetszeiten (`gestaltung/kopfzeile.css`); lange Titel kürzen sich mit „…“ und
+ * stehen gleich darunter ganz in der Überschrift. Bis zur vollen Menübreite ist „Startseite“ nur das Haus, und von tiefen Pfaden
+ * bleibt das direkte Elternglied. Bis 64rem steht neben dem Haus genau ein Glied: der Weg zurück, wenn es ihn gibt,
+ * sonst der Name der Seite; der Rest bleibt für Hilfstechnik da.
  */
 export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
   const t = await getTranslations('pfad');
   const letzte = pfad.length - 1;
+  const zurueck = letzte > 0 && Boolean(pfad[letzte - 1]!.ziel);
   return (
     <nav aria-label={t('label')} className="border-t border-licht-linie/30 bg-licht-1 text-licht-text">
-      <ol className="mx-auto flex max-w-(--container-inhalt) flex-nowrap items-center gap-x-0.5 px-2 text-16 leading-snug md:flex-wrap md:px-6 md:py-1">
-        <li className="flex min-w-0 shrink-0 items-center">
+      <ol className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-0.5 px-2 text-16 leading-snug md:px-6 md:py-1">
+        <li className="flex shrink-0 items-center">
           <Link
             href="/"
             aria-label={t('zurStartseite')}
-            className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text md:min-h-11 md:min-w-0"
+            className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text menu:min-h-11 menu:min-w-0"
           >
-            <House aria-hidden className="size-5 md:size-4" />
-            <span className="hidden md:inline">{t('startseite')}</span>
+            <House aria-hidden className="size-5 menu:size-4" />
+            <span className="hidden menu:inline">{t('startseite')}</span>
           </Link>
         </li>
         {letzte > 1 ? (
-          <li aria-hidden className="flex shrink-0 items-center text-licht-text-2 md:hidden">
+          <li aria-hidden className="flex shrink-0 items-center text-licht-text-2 max-lg:hidden menu:hidden">
             <ChevronRight className="size-4 shrink-0" />
             <span className="px-1">…</span>
           </li>
@@ -40,25 +42,26 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
             key={`${e.label}-${i}`}
             className={cn(
               'flex min-w-0 items-center',
-              i < letzte - 1 && 'hidden shrink-0 md:flex',
-              i === letzte - 1 && 'shrink md:shrink-0',
+              i < letzte - 1 && 'hidden shrink-0 menu:flex',
+              i === letzte - 1 && (zurueck ? 'lg:shrink-0' : 'shrink-0 max-lg:hidden'),
+              i === letzte && zurueck && 'max-lg:sr-only',
             )}
           >
             <ChevronRight aria-hidden className="size-4 shrink-0 text-licht-text-2" />
             {i === letzte ? (
               <span aria-current="page" className="inline-flex min-h-11 min-w-0 items-center px-2 font-bold text-licht-text">
-                <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
+                <span className="min-w-0 truncate">{e.label}</span>
               </span>
             ) : e.ziel ? (
               <Link
                 href={e.ziel}
-                className="inline-flex min-h-11 min-w-0 items-center rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text"
+                className="inline-flex min-h-12 min-w-0 items-center rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text menu:min-h-11"
               >
-                <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
+                <span className="min-w-0 truncate">{e.label}</span>
               </Link>
             ) : (
               <span className="inline-flex min-h-11 min-w-0 items-center px-2 text-licht-text-2">
-                <span className="min-w-0 truncate md:overflow-visible md:whitespace-normal">{e.label}</span>
+                <span className="min-w-0 truncate">{e.label}</span>
               </span>
             )}
           </li>

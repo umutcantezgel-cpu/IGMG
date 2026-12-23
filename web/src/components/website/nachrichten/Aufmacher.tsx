@@ -174,7 +174,7 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
   return (
     <article
       data-morph-karte={`n-${n.slug}`}
-      className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 border-t-2 border-tinte py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:gap-x-4 max-md:gap-y-1 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_auto] md:gap-x-10 md:py-7"
+      className="group zeile-zieht relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 border-t-2 border-transparent py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:gap-x-4 max-md:gap-y-1 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_auto] md:gap-x-10 md:py-7"
     >
       <p className="flex flex-col items-start gap-1.5 max-md:col-start-2 max-md:flex-row max-md:flex-wrap max-md:items-baseline max-md:gap-x-4 max-md:pt-4 md:pt-1.5">
         <time dateTime={n.veroeffentlichtAm} className="randrose-ort zeit text-20 leading-tight md:text-24">

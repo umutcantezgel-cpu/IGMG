@@ -3,6 +3,7 @@
  *
  * Tor und Fenster (`.tor-fenster`, der Türbogen als stehendes Vieleck) wachsen zusammen um die Mitte der Tür. Das Bild im Fenster
  * wächst um genau so viel zurück, damit es ruhig steht. So bewegt der Browser nur Ebenen und malt beim Rollen nichts neu.
+ * Der Weg zur Mitte ist kürzer als das Wachsen (`WEG`): Erst steht das Tor mitten im Bild, dann geht man hinein.
  * Zwischen zwei Stützstellen wächst das Tor gerade, das Bild also mit 1/s: Dafür steht je Abschnitt die eigene Kurve.
  *
  *   node scripts/gestaltung/torweg.mjs && pnpm exec prettier --write src/app/gestaltung/torweg.css
@@ -10,8 +11,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const DATEI = new URL('../../src/app/gestaltung/torweg.css', import.meta.url);
-const VON = 18;
+const VON = 4;
 const BIS = 88;
+/** Anteil der Strecke, nach dem das Tor in der Mitte steht */
+const WEG = 0.54;
 const STUFEN = 16;
 /** So groß wird das Tor: Der Bogen deckt dann auch sehr breite Fenster */
 const GROSS = 15;
@@ -21,7 +24,8 @@ const z = (n, k = 4) => String(+n.toFixed(k));
 const weich = (u) => u * u * (3 - 2 * u);
 const punkte = Array.from({ length: STUFEN + 1 }, (_, i) => {
   const u = i / STUFEN;
-  return { p: VON + (BIS - VON) * u, s: GROSS ** (u ** 1.5), g: weich(u), q: weich(u), w: KLEIN + (1 - KLEIN) * weich(u) };
+  const g = weich(Math.min(1, u / WEG));
+  return { p: VON + (BIS - VON) * u, s: GROSS ** (u ** 1.5), g, q: g, w: KLEIN + (1 - KLEIN) * weich(u) };
 });
 const marke = (i) => (i === 0 ? `from, ${z(VON, 2)}%` : i === STUFEN ? `${z(BIS, 2)}%, to` : `${z(punkte[i].p, 2)}%`);
 

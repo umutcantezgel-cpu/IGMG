@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronDown, ChevronUp, Info, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronDown, Info, MapPin } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import Link from 'next/link';
 import { Achtstern } from '@/components/website/Icons';
@@ -34,6 +34,9 @@ export type LeisteTexte = {
   datumszeilen?: Record<string, string>;
 };
 
+/** Nur eine der beiden Fassungen (Startbühne: Telefon unter dem Namen, breit am unteren Rand); sonst stehen beide im selben Kasten */
+export type LeistenTeil = 'breit' | 'telefon';
+
 /** B-10 Gebetszeit-Wechsel: Hervorhebung wandert per Überblendung (Dauer `--dauer-wechsel`, Kurve `ease-standard`). */
 const WECHSEL = 'transition-colors duration-(--dauer-wechsel) ease-standard';
 /** Dauer des Einblendens für den neuen Namensbereich (`blendet-ein` liest `--dauer`). */
@@ -50,11 +53,13 @@ export function LeisteLive({
   referenz,
   alleHref,
   texte,
+  teil,
 }: {
   tage: GebetszeitTag[];
   referenz: string;
   alleHref: string;
   texte: LeisteTexte;
+  teil?: LeistenTeil;
 }) {
   const jetzt = useJetzt();
   const [aufgeklappt, setAufgeklappt] = useState(false);
@@ -82,6 +87,9 @@ export function LeisteLive({
   // vom Server an seine endgültige Breite – kein Verschieben der Karten nach dem Einhängen oder beim Gebetswechsel
   // Breite Fassung: jeder Name mit längster Uhrzeit (ohne Güneş, er zählt nicht als Gebet, siehe naechstesGebet)
   const platzWert = GEBETE.filter((g) => g !== 'gunes').map((g) => `${texte.namen[g]} · ${zeit('88:88')}`);
+  /** Telefon: Name und Uhrzeit ohne „Uhr“ */
+  const kurz = `${naechstesName} · ${(naechstes?.morgen ? morgen : heute)?.[naechstes?.gebet ?? 'imsak'] ?? '–'}`;
+  const platzKurz = GEBETE.filter((g) => g !== 'gunes').map((g) => `${texte.namen[g]} · 88:88`);
   const platzRest = [texte.verbleibt, texte.verbleibtMorgen].map((v) => v.replace('{zeit}', `88${texte.dauer.std} 88${texte.dauer.min}`));
 
   // B-10: Gewechselt wird erst, wenn ein bekanntes Gebet auf ein anderes folgt. Der Sprung von „noch keine Uhrzeit“
@@ -151,138 +159,160 @@ export function LeisteLive({
     </span>
   ) : null;
 
-  return (
-    <aside aria-label={texte.label} className="leiste-voll relative bg-licht-1 text-licht-text">
-      <p role="status" className="sr-only">
-        {beginntText}
-      </p>
-      {/* Breit (ab 768 px): nächstes Gebet, Tageslinie, Link */}
-      <div className="leiste-zeile mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5 menu:max-w-88 menu:flex-col">
-          <span className="flex items-center gap-x-3 text-16 text-licht-text-2">
-            {beginntText ? (
-              <strong className="text-licht-text">{beginntText}</strong>
-            ) : (
-              <span className="leiste-still">{texte.naechstes}</span>
-            )}
-            {hinweis}
-          </span>
-          {/* Feste Breite: unsichtbare Platzhalter aller Formen; Name, Zeit und Restzeit blenden bei Wechsel ein (B-10) */}
-          <span
-            key={gebet ?? 'leer'}
-            style={DAUER_WECHSEL}
-            className={klassen(
-              'flex flex-wrap items-baseline gap-x-3 tabular-nums',
-              !naechstes && 'invisible',
-              gewechselt && 'blendet-ein',
-            )}
-          >
-            <span className="leiste-still grid font-display text-20 leading-tight font-semibold">
-              {platzWert.map((p) => (
-                <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
-                  {p}
-                </span>
-              ))}
-              <span className="col-start-1 row-start-1">
-                {naechstesName}
-                {naechstesZeit ? ` · ${naechstesZeit}` : ''}
-              </span>
-            </span>
-            <span className="grid text-16 text-licht-text-2">
-              {platzRest.map((p) => (
-                <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
-                  {p}
-                </span>
-              ))}
-              <span className="col-start-1 row-start-1">{restZeile}</span>
-            </span>
-          </span>
-        </div>
-        <div className="leiste-tag relative min-w-0 pb-2.5">
-          <ul aria-label={texte.listeHeute} className="grid grid-cols-6 gap-1">
-            {GEBETE.map((g) => spalte(g, false))}
-          </ul>
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-licht-linie/60" />
-          {marke === null ? null : (
-            <span
-              aria-hidden
-              className="absolute bottom-0 size-3.5 -translate-x-1/2 translate-y-1/2 text-licht-glanz drop-shadow-sm"
-              style={{ left: `${marke * 100}%` }}
-            >
-              <Achtstern className="size-full" />
-            </span>
+  // Breit (ab 768 px): nächstes Gebet, Tageslinie, Link
+  const breit = (
+    <div className="leiste-zeile mx-auto hidden max-w-(--container-inhalt) grid-cols-1 items-center gap-x-8 gap-y-2 px-6 py-3 md:grid lg:px-8 menu:raster-symbol-aktion">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5 menu:max-w-88 menu:flex-col">
+        <span className="flex items-center gap-x-3 text-16 text-licht-text-2">
+          {beginntText ? (
+            <strong className="text-licht-text">{beginntText}</strong>
+          ) : (
+            <span className="leiste-still">{texte.naechstes}</span>
           )}
-        </div>
+          {hinweis}
+        </span>
+        {/* Feste Breite: unsichtbare Platzhalter aller Formen; Name, Zeit und Restzeit blenden bei Wechsel ein (B-10) */}
+        <span
+          key={gebet ?? 'leer'}
+          style={DAUER_WECHSEL}
+          className={klassen('flex flex-wrap items-baseline gap-x-3 tabular-nums', !naechstes && 'invisible', gewechselt && 'blendet-ein')}
+        >
+          <span className="leiste-still grid font-display text-20 leading-tight font-semibold">
+            {platzWert.map((p) => (
+              <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
+                {p}
+              </span>
+            ))}
+            <span className="col-start-1 row-start-1">
+              {naechstesName}
+              {naechstesZeit ? ` · ${naechstesZeit}` : ''}
+            </span>
+          </span>
+          <span className="grid text-16 text-licht-text-2">
+            {platzRest.map((p) => (
+              <span key={p} aria-hidden className="invisible col-start-1 row-start-1">
+                {p}
+              </span>
+            ))}
+            <span className="col-start-1 row-start-1">{restZeile}</span>
+          </span>
+        </span>
+      </div>
+      <div className="leiste-tag relative min-w-0 pb-2.5">
+        <ul aria-label={texte.listeHeute} className="grid grid-cols-6 gap-1">
+          {GEBETE.map((g) => spalte(g, false))}
+        </ul>
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-licht-linie/60" />
+        {marke === null ? null : (
+          <span
+            aria-hidden
+            className="absolute bottom-0 size-3.5 -translate-x-1/2 translate-y-1/2 text-licht-glanz drop-shadow-sm"
+            style={{ left: `${marke * 100}%` }}
+          >
+            <Achtstern className="size-full" />
+          </span>
+        )}
+      </div>
+      <Link
+        href={alleHref}
+        className="inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-pill border border-licht-text/40 px-5 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:bg-licht-text hover:text-licht-1 max-menu:hidden"
+      >
+        <span className="leiste-still">{texte.alle}</span>
+        <ArrowRight aria-hidden className="size-5" />
+      </Link>
+    </div>
+  );
+
+  /*
+   * Telefon: links das nächste Gebet, rechts die Restzeit; an der Unterkante wandert die Lichtmarke durch den Tag. Antippen öffnet
+   * alle sechs Zeiten, Ort, Datum und Herkunft der Zeiten. Auf Unterseiten teilt sich der Knopf die Zeile mit dem Weg
+   * (`kopfzeile.css`): Dort steht nur Name und Uhrzeit, in fester Breite (Platzhalter), damit beim Laden nichts rückt.
+   */
+  const telefon = (
+    <div className="leiste-telefon flex flex-col md:hidden">
+      <button
+        type="button"
+        aria-expanded={aufgeklappt}
+        aria-controls="leiste-alle"
+        onClick={() => setAufgeklappt((a) => !a)}
+        className="leiste-knopf flex min-h-13 w-full cursor-pointer items-center gap-3 px-4 text-left -outline-offset-4"
+      >
+        <span
+          key={gebet ?? 'ohne'}
+          style={DAUER_WECHSEL}
+          className={klassen('flex min-w-0 flex-1 items-baseline justify-between gap-x-3', gewechselt && 'blendet-ein')}
+        >
+          <span className="sr-only">
+            {texte.naechstes}
+            {texte.hinweis ? ` · ${texte.hinweis}` : ''}:{' '}
+          </span>
+          <span className="leiste-naechstes grid font-display text-20 font-semibold whitespace-nowrap tabular-nums">
+            {platzKurz.map((p) => (
+              <span key={p} aria-hidden className="leiste-platz invisible col-start-1 row-start-1 h-0">
+                {p}
+              </span>
+            ))}
+            <span className="col-start-1 row-start-1">{beginntText || kurz}</span>
+          </span>
+          <span className={klassen('leiste-rest text-16 whitespace-nowrap text-licht-text-2 tabular-nums', beginntText && 'sr-only')}>
+            <span className="sr-only">{restZeile}</span>
+            <span aria-hidden>{restText}</span>
+          </span>
+        </span>
+        <span className="sr-only">{aufgeklappt ? texte.ausblenden : texte.anzeigen}</span>
+        <ChevronDown
+          aria-hidden
+          className={klassen(
+            'size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:ease-feder',
+            aufgeklappt && 'rotate-180',
+          )}
+        />
+      </button>
+      <span aria-hidden className="leiste-linie relative h-0.5 bg-licht-linie/30">
+        {marke === null ? null : (
+          <>
+            <span className="absolute inset-y-0 left-0 bg-licht-glanz" style={{ width: `${marke * 100}%` }} />
+            <Achtstern className="absolute top-1/2 z-10 size-3.5 -translate-1/2 text-licht-glanz" style={{ left: `${marke * 100}%` }} />
+          </>
+        )}
+      </span>
+      <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3 px-4 pt-3 pb-4">
+        <p className="flex items-center gap-1.5 text-16 text-licht-text-2">
+          <MapPin aria-hidden className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">
+            {texte.ort}
+            {jetzt ? ` · ${datumText} · ${uhrText}` : ''}
+          </span>
+        </p>
+        {hinweis}
+        <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2">
+          {GEBETE.map((g) => spalte(g, true))}
+        </ul>
         <Link
           href={alleHref}
-          className="inline-flex min-h-12 shrink-0 druck items-center gap-2 rounded-pill border border-licht-text/40 px-5 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:bg-licht-text hover:text-licht-1 max-menu:hidden"
+          className="flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf font-bold text-licht-knopf-text no-underline hover:text-licht-knopf-text"
         >
-          <span className="leiste-still">{texte.alle}</span>
+          <span>{texte.alle}</span>
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      {/* Telefon: eine Zeile – links das nächste Gebet, rechts die Restzeit –, an ihrer Unterkante wandert die Lichtmarke
-          durch den Tag. Antippen öffnet alle sechs Zeiten, Ort, Datum und Herkunft der Zeiten. */}
-      <div className="flex flex-col md:hidden">
-        <button
-          type="button"
-          aria-expanded={aufgeklappt}
-          aria-controls="leiste-alle"
-          onClick={() => setAufgeklappt((a) => !a)}
-          className="relative flex min-h-13 w-full cursor-pointer items-center gap-3 px-4 text-left -outline-offset-4"
-        >
-          <span aria-hidden className="text-licht-glanz">
-            <Achtstern className="size-6" />
-          </span>
-          <span
-            key={gebet ?? 'ohne'}
-            style={DAUER_WECHSEL}
-            className={klassen('flex min-w-0 flex-1 items-baseline justify-between gap-x-3', gewechselt && 'blendet-ein')}
-          >
-            <span className="sr-only">
-              {texte.naechstes}
-              {texte.hinweis ? ` · ${texte.hinweis}` : ''}:{' '}
-            </span>
-            <span className="font-display text-20 font-semibold whitespace-nowrap tabular-nums">
-              {beginntText || `${naechstesName} · ${(naechstes?.morgen ? morgen : heute)?.[naechstes?.gebet ?? 'imsak'] ?? '–'}`}
-            </span>
-            <span className={klassen('text-16 whitespace-nowrap text-licht-text-2 tabular-nums', beginntText && 'sr-only')}>
-              <span className="sr-only">{restZeile}</span>
-              <span aria-hidden>{restText}</span>
-            </span>
-          </span>
-          <span className="sr-only">{aufgeklappt ? texte.ausblenden : texte.anzeigen}</span>
-          {aufgeklappt ? <ChevronUp aria-hidden className="size-6 shrink-0" /> : <ChevronDown aria-hidden className="size-6 shrink-0" />}
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-licht-linie/30">
-            {marke === null ? null : (
-              <>
-                <span className="absolute inset-y-0 left-0 bg-licht-glanz" style={{ width: `${marke * 100}%` }} />
-                <Achtstern className="absolute top-1/2 z-10 size-3.5 -translate-1/2 text-licht-glanz" style={{ left: `${marke * 100}%` }} />
-              </>
-            )}
-          </span>
-        </button>
-        <div id="leiste-alle" hidden={!aufgeklappt} className="flex flex-col gap-3 px-4 pt-3 pb-4">
-          <p className="flex items-center gap-1.5 text-16 text-licht-text-2">
-            <MapPin aria-hidden className="size-4 shrink-0" />
-            <span className="min-w-0 truncate">
-              {texte.ort}
-              {jetzt ? ` · ${datumText} · ${uhrText}` : ''}
-            </span>
-          </p>
-          {hinweis}
-          <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2">
-            {GEBETE.map((g) => spalte(g, true))}
-          </ul>
-          <Link
-            href={alleHref}
-            className="flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf font-bold text-licht-knopf-text no-underline hover:text-licht-knopf-text"
-          >
-            <span>{texte.alle}</span>
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
-        </div>
-      </div>
+    </div>
+  );
+
+  return (
+    <aside
+      aria-label={texte.label}
+      className={klassen(
+        'relative text-licht-text',
+        teil === 'telefon' ? 'leiste-auftakt md:hidden' : 'leiste-voll bg-licht-1',
+        teil === 'breit' && 'max-md:hidden',
+      )}
+    >
+      <p role="status" className="sr-only">
+        {beginntText}
+      </p>
+      {teil === 'telefon' ? null : breit}
+      {teil === 'breit' ? null : telefon}
     </aside>
   );
 }
