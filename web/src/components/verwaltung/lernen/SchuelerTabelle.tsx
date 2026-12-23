@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Check,
   CircleAlert,
   CircleCheck,
   Download,
@@ -32,6 +33,7 @@ import {
 } from 'react';
 import { Button } from '@/components/ui/button';
 import { AbmeldenDialog, ElternDialog, NeuDialog, NotizDialog, type DialogErgebnis } from '@/components/verwaltung/lernen/SchuelerDialoge';
+import { GitterZeichen, useGitter } from '@/components/verwaltung/lernen/Kafes';
 import { Klassenbuch, Klassenregister, type Blick, type Griffmarke } from '@/components/verwaltung/lernen/Klassenbuch';
 import {
   editorWert,
@@ -40,6 +42,7 @@ import {
   SPALTEN_BREITE,
   vergleichsWert,
   FESTE_SPALTE,
+  VERTRAULICH,
   type Richtung,
 } from '@/components/verwaltung/lernen/SchuelerZeile';
 import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
@@ -189,6 +192,8 @@ export function SchuelerTabelle({
   const [rueckmeldung, setRueckmeldung] = useState<Rueckmeldung>(null);
   /** Nur Telefon: Die Filterzeile im Tabellenkopf erscheint auf Wunsch */
   const [filterOffen, setFilterOffen] = useState(false);
+  /** „Gitter zu“: Vertrauliche Spalten sind verdeckt (Beamer, Videogespräch) */
+  const { verdeckt: gitter, an: gitterAn, setze: setzeGitter } = useGitter();
 
   const tabelle = useRef<HTMLTableElement>(null);
   /** Scrollbarer Rahmen um die Tabelle */
@@ -409,6 +414,11 @@ export function SchuelerTabelle({
   function bearbeite(z: SchuelerZeile, s: Spalte, anfang?: string): boolean {
     if (!bearbeitbar.has(s)) return false;
     const art = SPALTEN_ART[s];
+    // Hinter dem Gitter öffnet sich kein Editor und kein Dialog: Beide zeigten, was verdeckt sein soll
+    if (gitter && (VERTRAULICH.has(s) || art === 'eltern')) {
+      melde('fehler', t('gitter.gesperrt'));
+      return true;
+    }
     if (art === 'text' || art === 'datum' || art === 'auswahl') {
       setBearbeitung({ id: z.id, spalte: s, anfang: art === 'text' || anfang === '' ? anfang : undefined });
     } else if (art === 'haken') {
@@ -759,9 +769,10 @@ export function SchuelerTabelle({
               />
             ) : null}
 
-            {/* Werkzeuge in einer Zeile: Suche, hinzufügen, importieren, exportieren (am Telefon die letzten beiden im Menü) */}
-            <div role="group" aria-label={t('werkzeuge.beschriftung')} className="mt-4 flex items-center gap-2">
-              <label className="relative flex min-w-0 flex-1">
+            {/* Werkzeuge in einer Zeile: Suche, hinzufügen, importieren, exportieren (bis 1024 px
+                alles nach dem Hinzufügen im Menü, bis 1280 px in zweiter Reihe) */}
+            <div role="group" aria-label={t('werkzeuge.beschriftung')} className="mt-4 flex items-center gap-2 lg:max-xl:flex-wrap">
+              <label className="relative flex min-w-0 flex-1 lg:max-xl:min-w-80">
                 <span className="sr-only">{t('suche.label')}</span>
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-tinte-2" />
                 <input
@@ -815,6 +826,20 @@ export function SchuelerTabelle({
                         {t(filterZeile ? 'werkzeuge.filterVerbergen' : 'werkzeuge.filterZeigen')}
                       </button>
                     ) : null}
+                    {daten.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        aria-pressed={gitterAn}
+                        className="lg:aria-pressed:bg-gruen-950 lg:aria-pressed:text-weiss lg:aria-pressed:hover:bg-gruen-800"
+                        onClick={() => setzeGitter(!gitterAn)}
+                      >
+                        <GitterZeichen />
+                        {t('gitter.knopf')}
+                        <span className="sr-only">: {t('gitter.zweck')}</span>
+                        {gitterAn ? <Check aria-hidden className="ml-auto lg:hidden" strokeWidth={3} /> : null}
+                      </Button>
+                    ) : null}
                     {rechte.aufnehmen ? (
                       <Button asChild variant="outline">
                         <NextLink href="/verwaltung/lernende/import" aria-label={t('werkzeuge.importieren')}>
@@ -849,6 +874,13 @@ export function SchuelerTabelle({
                 {t('werkzeuge.exportHinweis', { anzahl: zeilenImExport })}
               </p>
             )}
+
+            {gitterAn && daten.length > 0 ? (
+              <p className="mt-3 flex items-start gap-2 text-16 text-tinte-2">
+                <GitterZeichen className="mt-0.5 size-5 shrink-0" />
+                {t(mitBeitrag ? 'gitter.hinweis' : 'gitter.hinweisOhneBeitrag')}
+              </p>
+            ) : null}
 
             {daten.length === 0 ? (
               <LeererAnfang
@@ -1020,6 +1052,7 @@ export function SchuelerTabelle({
                             neu={neueZeile === z.id}
                             heute={heute}
                             bearbeitbar={bearbeitbar}
+                            gitter={gitter}
                             onFertig={bearbeitung?.id === z.id ? fertigeBearbeitung : nichts}
                             onAbbruch={bearbeitung?.id === z.id ? brichBearbeitungAb : nichts}
                           />

@@ -66,6 +66,9 @@ export const FESTE_SPALTE: Partial<Record<Spalte, string>> = {
   nachname: 'md:sticky md:left-38 md:z-1 md:w-38 md:max-w-38',
 };
 
+/** Spalten, die „Gitter zu“ ganz verdeckt; bei den Eltern verdeckt es nur die Telefonnummer */
+export const VERTRAULICH: ReadonlySet<Spalte> = new Set<Spalte>(['gesundheit', 'sepa', 'notiz']);
+
 const MAX: Partial<Record<Spalte, number>> = { nr: NR_MAX, vorname: NAME_MAX, nachname: NAME_MAX, gesundheit: GESUNDHEIT_MAX };
 
 /** Textspalten mit mehreren Zeilen (aus dem Textfeld der Voranmeldung): Editor ist ein Textbereich, Umschalt+Enter = neue Zeile. */
@@ -271,14 +274,23 @@ function ZellenEditor({
   );
 }
 
-function ElternAnzeige({ e }: { e: ElternZelle }) {
+function ElternAnzeige({ e, gitter }: { e: ElternZelle; gitter: boolean }) {
   const t = useTranslations('verwaltung.schuelertabelle');
   return (
     <span className="flex min-w-0 flex-col">
       <span className="font-bold">{e.name || t('tabelle.keineAngabe')}</span>
       {e.rolle || e.telefon ? (
         <span className="whitespace-nowrap text-tinte-2 tabular-nums">
-          {[e.rolle ? t(`rolle.${e.rolle}`) : null, e.telefon].filter(Boolean).join(' · ')}
+          {e.rolle ? t(`rolle.${e.rolle}`) : null}
+          {e.rolle && e.telefon ? ' · ' : null}
+          {e.telefon && gitter ? (
+            <span className="gitter-davor inline-block">
+              <span>{e.telefon}</span>
+              <span className="sr-only">{t('gitter.verdeckt')}</span>
+            </span>
+          ) : (
+            e.telefon
+          )}
         </span>
       ) : null}
     </span>
@@ -305,12 +317,14 @@ function ZellenInhalt({
   heute,
   offen,
   bearbeitbar,
+  gitter,
 }: {
   z: SchuelerZeile;
   s: Spalte;
   heute: string;
   offen: boolean;
   bearbeitbar: boolean;
+  gitter: boolean;
 }) {
   const t = useTranslations('verwaltung.schuelertabelle');
   const kurz = offen ? 'whitespace-pre-wrap break-words' : 'line-clamp-2 break-words';
@@ -340,7 +354,7 @@ function ZellenInhalt({
     case 'eltern1':
     case 'eltern2': {
       const e = s === 'eltern1' ? z.eltern1 : z.eltern2;
-      if (e) return <ElternAnzeige e={e} />;
+      if (e) return <ElternAnzeige e={e} gitter={gitter} />;
       return bearbeitbar ? (
         <Angebot>
           <Plus className="size-4" />
@@ -437,6 +451,7 @@ export function SchuelerZeile({
   neu,
   heute,
   bearbeitbar,
+  gitter = false,
   onFertig,
   onAbbruch,
 }: {
@@ -454,6 +469,8 @@ export function SchuelerZeile({
   heute: string;
   /** Spalten, die diese Person bearbeiten darf */
   bearbeitbar: ReadonlySet<Spalte>;
+  /** „Gitter zu“: Vertrauliches ist verdeckt, behält aber seinen Platz */
+  gitter?: boolean;
   /** Editor fertig; `wert` null = unverändert */
   onFertig: (wert: string | null, richtung: Richtung) => void;
   /** Editor abgebrochen; `ungueltigesDatum`: beim Verlassen mit unvollständigem Datum */
@@ -469,6 +486,7 @@ export function SchuelerZeile({
         const imEditor = bearbeitung?.spalte === s;
         const Zelle = s === 'vorname' ? 'th' : 'td';
         const speichert = laeuft.includes(s);
+        const verdeckt = gitter && VERTRAULICH.has(s);
         return (
           <Zelle
             key={s}
@@ -485,6 +503,7 @@ export function SchuelerZeile({
               darf && 'cursor-cell',
               imEditor && 'px-1 py-0.5',
               speichert && 'text-tinte-2',
+              verdeckt && 'gitter-davor',
               FESTE_SPALTE[s] && [
                 FESTE_SPALTE[s],
                 'bg-weiss font-bold group-even:bg-papier group-focus-within:bg-gruen-50 group-hover:bg-gruen-50',
@@ -505,8 +524,10 @@ export function SchuelerZeile({
                 onAbbruch={onAbbruch}
               />
             ) : (
-              <ZellenInhalt z={zeile} s={s} heute={heute} offen={aktivSi === si} bearbeitbar={darf} />
+              // Verdeckt klappt nichts auf: Auch die Länge eines Textes verrät sich nicht durch eine springende Zeile
+              <ZellenInhalt z={zeile} s={s} heute={heute} offen={aktivSi === si && !verdeckt} bearbeitbar={darf} gitter={gitter} />
             )}
+            {verdeckt ? <span className="sr-only">{t('gitter.verdeckt')}</span> : null}
             {speichert ? (
               <LadeStern className="absolute top-1 right-1 size-4 text-tinte-3" />
             ) : gespeichert === s ? (

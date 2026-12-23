@@ -190,6 +190,8 @@ const FAELLE: Fall[] = [
   ...f('schuelertabelle', ['speichereZelle', 'setzeAbmeldung', 'fuegeNotizHinzu'], ['lernende.bearbeiten']),
   ...f('schuelertabelle', ['legeSchuelerAn', 'pruefeSchuelerImport', 'uebernehmeSchuelerImport'], ['lernende.aufnehmen']),
   ...f('schuelertabelle', ['zeigeIban'], ['lernende.bankdaten.lesen']),
+  // Gesundheitsangabe hinter dem Gitter: dasselbe Recht wie die Lernenden-Seite selbst
+  ...f('schuelertabelle', ['zeigeGesundheit'], ['lernende.lesen']),
   ...f('lehrplan-planer', ['planSpeichern'], ['lehrplan.bearbeiten']),
   ...f('menues', ['speichereMenue', 'menueZuruecksetzen'], ['menue.bearbeiten']),
   ...f('newsletter', ['speichereAusgabe', 'versendeAusgabe', 'loescheAusgabe'], ['newsletter.senden']),

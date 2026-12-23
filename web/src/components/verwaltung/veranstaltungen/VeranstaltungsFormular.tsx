@@ -2,7 +2,8 @@
 
 import { Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useId, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { BildFeld } from '@/components/verwaltung/medienwahl/BildFeld';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
@@ -17,8 +18,10 @@ import { Klappe } from '@/components/verwaltung/Klappe';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { SpeicherBalken, Speicherknopf } from '@/components/verwaltung/SpeicherBalken';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { datumLang, zeitspanne } from '@/lib/i18n/format';
 import { vorkommen } from '@/lib/termine';
+import type { Gebetstag } from '@/lib/termine/lesen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { baueRegel, regelGueltig, type Wochentag } from '@/lib/termine/regel';
 import { zeitpunkt } from '@/lib/validierung/veranstaltung';
@@ -26,6 +29,7 @@ import type { FormularWerte } from '@/lib/veranstaltung/formularwerte';
 import { cn } from '@/lib/utils';
 import type { SpeicherZustand } from '@/server/actions/veranstaltungen';
 import type { BildWahl } from '@/server/queries/verwaltung/medien';
+import { Zeitzeile, type Entwurf } from './Zeitzeile';
 
 type Aktion = (vorher: SpeicherZustand, fd: FormData) => Promise<SpeicherZustand>;
 type Fehler = Record<string, string> | undefined;
@@ -94,6 +98,11 @@ const alsListe = (w: FormularWerte, k: string) =>
 const istAn = (w: FormularWerte, k: string) => w[k] === true || w[k] === 'on' || w[k] === 'true';
 const alsFeldwerte = (w: FormularWerte): Feldwerte =>
   Object.fromEntries(Object.keys(w).flatMap((k) => (typeof w[k] === 'string' ? [[k, w[k]]] : [])));
+/** Reihenfolge, in der eine eingetragene Nachricht geprüft wird: wie die Felder im Formular stehen */
+const PRUEFREIHE = ['titelDe', 'beschreibungDe', 'datum', 'beginnZeit', 'endeZeit', 'ortDe', 'titelTr', 'beschreibungTr'] as const;
+/** „nachricht“: aus einer Nachricht eingetragen; „tuerkisch“: Der deutsche Titel steht noch auf Türkisch; „fertig“: bestätigt oder geändert */
+type Pruefstand = 'nachricht' | 'tuerkisch' | 'fertig';
+
 /** Felder der drei Schritte; ein Fehler in einem anderen öffnet „Alles Weitere“ */
 const IM_SCHRITT =
   /^(titelDe|kurztextDe|bildId|beschreibungDe|kategorie|organisation|ortDe|zielgruppeDe|datum|beginnZeit|endeZeit|ausnahmen|status|wh.*)$/;
@@ -112,6 +121,7 @@ export function VeranstaltungsFormular({
   bilder,
   nurLesen = false,
   zuletzt,
+  gebete,
 }: {
   aktion: Aktion;
   startwerte: FormularWerte;
@@ -122,11 +132,14 @@ export function VeranstaltungsFormular({
   nurLesen?: boolean;
   /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
   zuletzt?: string;
+  /** Gebetszeiten für „Wann ist es?“: der heutige Tag laut Server und die bekannten Tage */
+  gebete: { heute: string; tage: Gebetstag[] };
 }) {
   const t = useTranslations('verwaltung.veranstaltungen');
   const tv = useTranslations('verwaltung');
   const tm = useTranslations('verwaltung.medienwahl');
   const ts = useTranslations('verwaltung.editor.termin');
+  const tz = useTranslations('verwaltung.zeitzeile');
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const w: FormularWerte = (zustand.werte as FormularWerte | undefined) ?? startwerte;
   const fehler: Fehler = zustand.feldFehler;
@@ -152,6 +165,12 @@ export function VeranstaltungsFormular({
   const [ausnahmen, setAusnahmen] = useState<string[]>(alsListe(startwerte, 'ausnahmen'));
   const [neueAusnahme, setNeueAusnahme] = useState('');
   const [anmeldung, setAnmeldung] = useState(istAn(startwerte, 'anmeldungAktiv'));
+  const [pruefung, setPruefung] = useState<Partial<Record<string, Pruefstand>>>({});
+  const [behalten, setBehalten] = useState<string[]>([]);
+  /** Was eine Nachricht zuletzt eingetragen hat: Nur das darf eine zweite überschreiben */
+  const ausNachricht = useRef<Record<string, string>>({});
+  /** Wiederholung und Ende, die „Wann ist es?“ zuletzt eingetragen hat: Der nächste Satz nimmt sie zurück, wenn er keine nennt */
+  const ausZeile = useRef<{ art: string | null; ende: string | null }>({ art: null, ende: null });
 
   // Nur ein Fehler holt nach oben; nach dem Speichern bleibt man, wo man schreibt (der Stand steht in der Leiste)
   useEffect(() => {
@@ -181,6 +200,33 @@ export function VeranstaltungsFormular({
   }, [jetzt, datum, beginnZeit, ganztaegig, art, intervall, tage, position, ende, endeDatum, anzahl, roh, ausnahmen]);
 
   const pflicht = tv('pflichtfeld');
+  const zuPruefen = (feld: string) => pruefung[feld] === 'nachricht' || pruefung[feld] === 'tuerkisch';
+  /** Bestätigt mit „Stimmt“ oder geändert; danach geht es zum nächsten offenen Feld */
+  const geprueft = (feld: string) => setPruefung((alt) => ({ ...alt, [feld]: 'fertig' }));
+  const stimmt = (feld: string) => {
+    flushSync(() => geprueft(feld));
+    const weiter = formRef.current?.querySelector<HTMLElement>('[data-stimmt]') ?? document.getElementById(id(feld));
+    weiter?.focus({ preventScroll: true });
+    weiter?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  const mitNotiz = (feld: string, hinweis?: string): ReactNode =>
+    zuPruefen(feld) ? (
+      <>
+        <span className="pruefnotiz">
+          <span className="pruefnotiz-wort">
+            <span aria-hidden className="sternform" />
+            {tz('pruefen.notiz')}
+          </span>
+          {pruefung[feld] === 'tuerkisch' ? <span>{tz('pruefen.tuerkisch')}</span> : null}
+          <button type="button" data-stimmt="" onClick={() => stimmt(feld)} className="druck">
+            {tz('pruefen.stimmt')}
+          </button>
+        </span>
+        {hinweis ? <span className="mt-2 block">{hinweis}</span> : null}
+      </>
+    ) : (
+      hinweis
+    );
   const text = (
     feld: string,
     label: string,
@@ -189,7 +235,7 @@ export function VeranstaltungsFormular({
     <Rahmen
       id={id(feld)}
       label={label}
-      hinweis={opt.hinweis}
+      hinweis={mitNotiz(feld, opt.hinweis)}
       fehler={f(feld)}
       pflicht={opt.pflicht ? pflicht : undefined}
       kinder={(aria) =>
@@ -224,7 +270,7 @@ export function VeranstaltungsFormular({
       <Rahmen
         id={id(feld)}
         label={label}
-        hinweis={opt.hinweis}
+        hinweis={mitNotiz(feld, opt.hinweis)}
         fehler={f(feld)}
         kinder={(aria) => (
           <textarea
@@ -292,8 +338,87 @@ export function VeranstaltungsFormular({
   const naechster = Array.isArray(vorschau) ? (vorschau[0]?.beginn ?? null) : null;
   const veroeffentlicht = alsText(w, 'status') === 'veroeffentlicht';
 
-  return (
-    <form ref={formRef} action={absenden} className="schreibtisch flex flex-col gap-6" noValidate>
+  /** „Wann ist es?“ trägt ein: gesteuerte Felder über ihren Zustand, die übrigen direkt; danach zählt es wie eine Eingabe von Hand. */
+  const trageEin = (e: Entwurf) => {
+    const form = formRef.current;
+    if (!form) return;
+    const feld = (name: string) => {
+      const el = form.querySelector(`[name="${name}"]`);
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el : null;
+    };
+    const neu: string[] = [];
+    flushSync(() => {
+      if (e.datum) {
+        setDatum(e.datum);
+        neu.push('datum');
+      }
+      if (e.ganztaegig) setGanztaegig(true);
+      if (e.beginn) {
+        setGanztaegig(false);
+        setBeginnZeit(e.beginn);
+        neu.push('beginnZeit');
+      }
+      if (e.bestand === 'einmalig') setArt('einmalig');
+      else if (e.serie) {
+        setArt(e.serie.art);
+        setIntervall(String(e.serie.intervall));
+        if (e.serie.tage.length) setTage(e.serie.tage);
+        setPosition(String(e.serie.position));
+        // „jeden Freitag“, dann „Sa 14 Uhr“: Mit der alten Wiederholung fiele der Termin wieder auf einen Freitag
+      } else if (e.datum && (e.beginn || e.ganztaegig) && art === ausZeile.current.art) setArt('einmalig');
+    });
+    // Eine verlegte Wiederholung bleibt die des Termins: Beim nächsten Satz wird wieder gefragt
+    if (e.serie || (e.datum && (e.beginn || e.ganztaegig))) ausZeile.current.art = e.bestand ? null : (e.serie?.art ?? null);
+    // Ein altes Ende vor dem neuen Beginn ergäbe keinen Termin, und eines aus dem vorigen Satz gehört nicht zu diesem
+    const endeFeld = feld('endeZeit');
+    if (endeFeld && e.beginn) {
+      if (e.ende) {
+        endeFeld.value = e.ende;
+        neu.push('endeZeit');
+      } else if (endeFeld.value && (endeFeld.value <= e.beginn || endeFeld.value === ausZeile.current.ende)) endeFeld.value = '';
+      ausZeile.current.ende = e.ende;
+    }
+    const stehtSchon: string[] = [];
+    for (const [name, wert] of Object.entries(e.texte ?? {})) {
+      const el = feld(name);
+      if (!el) continue;
+      if (el.value.trim() && el.value !== ausNachricht.current[name] && el.value !== wert) {
+        stehtSchon.push(name);
+        continue;
+      }
+      el.value = wert;
+      // Übersetzungen liegen in einer Klappe: aufmachen, sonst führt „Stimmt“ ins Leere
+      const klappe = el.closest('details');
+      if (klappe) klappe.open = true;
+      ausNachricht.current[name] = wert;
+      neu.push(name);
+    }
+    if (e.texte) {
+      // Eine Nachricht wird nie direkt veröffentlicht
+      const entwurf = form.querySelector<HTMLInputElement>('[name="status"][value="entwurf"]');
+      if (entwurf) entwurf.checked = true;
+      setPruefung(
+        Object.fromEntries(neu.map((n) => [n, n === 'titelDe' && e.texte?.titelTr === e.texte?.titelDe ? 'tuerkisch' : 'nachricht'])),
+      );
+      setBehalten(stehtSchon.map(feldname));
+    } else setPruefung((alt) => Object.fromEntries(Object.entries(alt).map(([k, v]) => [k, neu.includes(k) ? 'fertig' : v])));
+    form.dispatchEvent(new Event('input', { bubbles: true }));
+    const frisch = [...neu.map(feld), form.querySelector<HTMLElement>('.vorschaublatt .kalenderblatt')];
+    for (const el of frisch) if (el) el.dataset.frisch = '';
+    window.setTimeout(() => frisch.forEach((el) => el?.removeAttribute('data-frisch')), 900);
+  };
+  const geaendert = (e: SyntheticEvent) => {
+    const el = e.target;
+    if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && zuPruefen(el.name)) geprueft(el.name);
+  };
+  const feldname = (k: string) => {
+    const s = /(Tr|En)$/.exec(k)?.[1];
+    const name = t(`formular.${FELD_LABEL[k.replace(/(De|Tr|En)$/, '')]}`);
+    return s ? `${name} (${sprache(s as 'Tr' | 'En')})` : name;
+  };
+
+  const formular = (
+    <form ref={formRef} action={absenden} onInput={geaendert} className="schreibtisch flex flex-col gap-6" noValidate>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
         {zustand.fehler ? (
           <Meldung art="fehler">
@@ -362,7 +487,7 @@ export function VeranstaltungsFormular({
                 <Rahmen
                   id={id('datum')}
                   label={t('formular.datum')}
-                  hinweis={t('formular.datumHinweis')}
+                  hinweis={mitNotiz('datum', t('formular.datumHinweis'))}
                   fehler={f('datum')}
                   pflicht={pflicht}
                   kinder={(aria) => (
@@ -385,7 +510,7 @@ export function VeranstaltungsFormular({
                     <Rahmen
                       id={id('beginnZeit')}
                       label={t('formular.startzeit')}
-                      hinweis={t('formular.zeitHinweis')}
+                      hinweis={mitNotiz('beginnZeit', t('formular.zeitHinweis'))}
                       fehler={f('beginnZeit')}
                       pflicht={pflicht}
                       kinder={(aria) => (
@@ -727,5 +852,25 @@ export function VeranstaltungsFormular({
         </SpeicherBalken>
       ) : null}
     </form>
+  );
+  return (
+    <>
+      {nurLesen ? null : (
+        <Zeitzeile
+          gebete={gebete.tage}
+          referenz={gebete.heute}
+          datum={naechster ? berlinerDatum(naechster) : datum}
+          zeit={ganztaegig ? t('formular.ganztaegig') : beginnZeit ? tz('uhr', { zeit: beginnZeit }) : null}
+          zielId={id('datum')}
+          woechentlich={art === 'woechentlich' ? { tage: tage as Wochentag[], intervall: Number(intervall) || 1 } : null}
+          mitNachricht={modus === 'neu'}
+          formRef={formRef}
+          pruefliste={PRUEFREIHE.filter((k) => pruefung[k]).map((k) => ({ feld: k, name: feldname(k), id: id(k), offen: zuPruefen(k) }))}
+          behalten={behalten}
+          onUebernehmen={trageEin}
+        />
+      )}
+      {formular}
+    </>
   );
 }

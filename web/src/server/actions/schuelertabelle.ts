@@ -38,8 +38,8 @@ import { ladeImportAbgleich, ladeSchuelerZeile } from '@/server/queries/verwaltu
 
 /**
  * Schülertabelle der Verwaltung (ADR 0054): Zelle speichern, Schüler/in von Hand anlegen, abmelden/wiederaufnehmen,
- * Notiz, volle IBAN ansehen, Import aus der Google-Tabelle. Feste Reihenfolge: Recht (Sitzung, zweiter Faktor, Rolle)
- * → Schalter `lernplattform` → Zod → Transaktion mit Audit (ohne Personendaten: nur Feldnamen und Anzahlen).
+ * Notiz, volle IBAN und Gesundheitsangabe ansehen, Import aus der Google-Tabelle. Feste Reihenfolge: Recht (Sitzung,
+ * zweiter Faktor, Rolle) → Schalter `lernplattform` → Zod → Transaktion mit Audit (ohne Personendaten: nur Feldnamen und Anzahlen).
  * Die Tabelle speichert jede Zelle sofort und zeigt die Antwort an – deshalb kein `refresh()` (das lüde die ganze
  * Tabelle neu und schriebe jedes Mal ein weiteres Lese-Audit).
  */
@@ -280,6 +280,33 @@ export async function zeigeIban(eingabe: unknown): Promise<IbanAntwort> {
   if (!iban) return { fehler: 'nichtGefunden' };
   await protokolliere({ benutzerId: a.benutzerId, aktion: 'lernende.bankdaten_gelesen', zielTyp: 'lernende', zielId: p.data.id });
   return { ok: true, iban: ibanNormal(iban).replace(/(.{4})(?=.)/g, '$1 ') };
+}
+
+export type GesundheitAntwort =
+  { ok: true; gesundheit: string } | { ok?: undefined; fehler: 'pruefen' | 'nichtGefunden' | 'nichtVerfuegbar' };
+
+/**
+ * Gesundheitsangabe der Lernenden-Seite auf Knopfdruck (Art. 9 DSGVO): Sie steht hinter dem Gitter (`Kafes.tsx`) und nicht
+ * im Dokument. Recht und Schalter wie die Seite selbst; jeder Abruf steht als `lernende.gelesen` mit dem Feld im Audit-Log
+ * (ohne die Angabe) – zusätzlich zum Eintrag beim Öffnen der Seite.
+ */
+export async function zeigeGesundheit(eingabe: unknown): Promise<GesundheitAntwort> {
+  const a = await verlangeRecht('lernende.lesen');
+  await lernplattformAn();
+  const p = idSchema.safeParse(eingabe);
+  if (!p.success) return { fehler: 'pruefen' };
+  if (!(await funktionAn('anmeldung_beitrag'))) return { fehler: 'nichtVerfuegbar' };
+  const [z0] = await db.select({ daten: l.datenVerschluesselt, schluesselId: l.schluesselId }).from(l).where(eq(l.id, p.data.id));
+  const gesundheit = z0 ? entschluessele<LernendeDaten>(z0.daten, z0.schluesselId).gesundheit?.trim() : null;
+  if (!gesundheit) return { fehler: 'nichtGefunden' };
+  await protokolliere({
+    benutzerId: a.benutzerId,
+    aktion: 'lernende.gelesen',
+    zielTyp: 'lernende',
+    zielId: p.data.id,
+    details: { feld: 'gesundheit' },
+  });
+  return { ok: true, gesundheit };
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */

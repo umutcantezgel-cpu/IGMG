@@ -1,5 +1,127 @@
 {
   "zeitzeile": {
-    "titel": "Wann ist es?"
+    "titel": "Wann ist es?",
+    "platzhalter": "Fr nach Asr",
+    "hinweis": "Schreiben Sie, wie Sie es jemandem sagen würden – auf Deutsch oder Türkisch.",
+    "beispiele": "Zum Beispiel",
+    "beispiel": {
+      "gebet": "Fr nach Asr",
+      "spanne": "Sa 10–12",
+      "tuerkisch": "Cuma ikindiden sonra"
+    },
+    "nachricht": "Nachricht einfügen",
+    "nachrichtAnsehen": "Nachricht noch einmal ansehen",
+    "zurueckZurZeile": "Zurück zur Zeile",
+    "heute": "Heute",
+    "uhr": "{zeit} Uhr",
+    "vonBis": "{von}–{bis} Uhr",
+    "ganztaegig": "Ganztägig",
+    "vorlaeufig": "vorläufig",
+    "zeitVorlaeufig": "Gebetszeit vorläufig",
+    "zeitOffen": "Uhrzeit offen",
+    "tagOffen": "Welcher Tag?",
+    "nichtErkannt": "Schreiben Sie einen Tag und eine Uhrzeit, zum Beispiel „Sa 14 Uhr“.",
+    "ergebnis": "{tag}, {zeit}",
+    "frage": {
+      "tag": {
+        "heute": "Heute oder in einer Woche?",
+        "naechster": "Welcher Tag ist gemeint?",
+        "jahr": "Dieses Datum ist schon vorbei. Welches Jahr ist gemeint?",
+        "widerspruch": "Wochentag und Datum passen nicht zusammen. Was stimmt?",
+        "mehrere": "Hier stehen mehrere Tage. Um welchen geht es?",
+        "relativ": "„Heute“ oder „morgen“ zählt ab dem Tag, an dem die Nachricht kam. Welcher Tag ist gemeint?"
+      },
+      "zeit": {
+        "halbtag": "Morgens oder abends?",
+        "mehrere": "Hier stehen mehrere Uhrzeiten. Wann geht es los?",
+        "widerspruch": "Uhrzeit und Gebetszeit passen nicht zusammen. Was gilt?"
+      },
+      "gebet": "Nach welchem Gebet?",
+      "cuma": "Wie lange nach Dhuhr geht es los?",
+      "vor": "Wie lange vor {gebet} geht es los?",
+      "serie": "Wie oft?",
+      "fehltTag": "An welchem Tag?",
+      "fehltZeit": "Um wie viel Uhr?",
+      "bestand": "Bisher wiederholt sich der Termin jede Woche ({tage}). Was soll jetzt gelten?"
+    },
+    "fehltZeitHinweis": "Oder schreiben Sie die Uhrzeit dazu, zum Beispiel „18 Uhr“.",
+    "antwort": {
+      "morgen": "morgens",
+      "vormittag": "vormittags",
+      "nachmittag": "nachmittags",
+      "abend": "abends",
+      "nachGebet": "nach {gebet}",
+      "minutenNach": "{minuten} Min. danach",
+      "minutenVor": "{minuten} Min. vorher",
+      "zweiwoechig": "Alle zwei Wochen",
+      "monatlich": "Jeden 2. {tag} im Monat",
+      "zuruecknehmen": "Antwort zurücknehmen",
+      "verlegen": "Wiederholung auf {tag} verlegen",
+      "einmalig": "Nur einmal am {tag}"
+    },
+    "gebet": {
+      "nach": "nach {gebet}",
+      "vor": "vor {gebet}",
+      "um": "zu {gebet}",
+      "nachMit": "{minuten} Min. nach {gebet}",
+      "vorMit": "{minuten} Min. vor {gebet}"
+    },
+    "versatz": {
+      "titel": "Wie lange nach {gebet}?",
+      "plus": "+{minuten} Min."
+    },
+    "serie": {
+      "taeglich": "Jeden Tag",
+      "jeden": "Jeden {tage}",
+      "woechentlich": "Jede Woche: {tage}",
+      "zweiwoechig": "Alle zwei Wochen: {tage}",
+      "monatlich": "Jeden {position}. {tag} im Monat",
+      "monatlichLetzter": "Jeden letzten {tag} im Monat",
+      "festeZeit": "Bei jedem Termin gilt die Uhrzeit des ersten: {zeit} Uhr. Sie wandert nicht mit der Gebetszeit."
+    },
+    "hinweise": {
+      "vergangen": "Dieser Zeitpunkt ist schon vorbei.",
+      "gibtEsNicht": "Diesen Tag oder diese Uhrzeit gibt es nicht. Bitte noch einmal ansehen.",
+      "umstellung": "In dieser Nacht wird die Uhr vorgestellt; die Zeit zwischen 2 und 3 Uhr gibt es nicht.",
+      "gebetUnbekannt": "Für diesen Tag ist noch keine Zeit bekannt. Gebetszeiten liegen bis {datum} vor. Bitte eine Uhrzeit dazuschreiben.",
+      "absage": "Das klingt nach einer Absage. Einen bestehenden Termin ändern Sie in der Liste der Veranstaltungen.",
+      "mitternacht": "Ab Mitternacht zählt der nächste Tag, und das Formular kennt nur einen. Diese Uhrzeit bleibt deshalb leer."
+    },
+    "uebernehmen": "Übernehmen",
+    "nurTag": "Nur den Tag übernehmen",
+    "nurZeit": "Nur die Uhrzeit übernehmen",
+    "ohneZeit": "Ohne Uhrzeit übernehmen",
+    "ohneTag": "Ohne Tag übernehmen",
+    "ohneZeitpunkt": "Ohne Zeitpunkt übernehmen",
+    "eingetragen": "Steht im Formular",
+    "zumFeld": "Zu Datum und Uhrzeit",
+    "zettel": {
+      "feld": "Nachricht aus dem Chat",
+      "hinweis": "Im Chat lange auf die Nachricht drücken, „Kopieren“ wählen und hier einfügen. Gelesen wird sie nur auf diesem Gerät.",
+      "ausZwischenablage": "Kopierte Nachricht einsetzen",
+      "gesperrt": "Ihr Browser gibt die Zwischenablage nicht frei. Drücken Sie lange in das Feld und wählen Sie „Einfügen“.",
+      "gefunden": "Das steht darin",
+      "titel": "Titel",
+      "titelTr": "Titel (Türkisch)",
+      "ort": "Ort",
+      "beschreibung": "Beschreibung",
+      "beschreibungTr": "Beschreibung (Türkisch)",
+      "ohneTitel": "Kein Titel erkannt. Bitte im Formular eintragen.",
+      "weggelassen": "Nicht übernommen, weil es sonst auf der Website stünde: {liste}.",
+      "telefon": "{anzahl, plural, one {eine Telefonnummer} other {# Telefonnummern}}",
+      "email": "{anzahl, plural, one {eine E-Mail-Adresse} other {# E-Mail-Adressen}}",
+      "iban": "{anzahl, plural, one {eine IBAN} other {# IBAN}}",
+      "namen": "Stehen Namen in der Nachricht? Bitte in der Beschreibung herausnehmen."
+    },
+    "pruefen": {
+      "notiz": "Bitte prüfen",
+      "tuerkisch": "Steht noch auf Türkisch. Bitte auf Deutsch schreiben.",
+      "stimmt": "Stimmt",
+      "titel": "Als Entwurf eingetragen. Bitte prüfen:",
+      "fertig": "Alles geprüft. Gespeichert wird unten in der Leiste.",
+      "offen": "{feld} noch prüfen",
+      "erledigt": "{feld} geprüft",
+      "behalten": "Was Sie schon selbst geschrieben hatten, bleibt stehen: {liste}."
+    }
   }
 }

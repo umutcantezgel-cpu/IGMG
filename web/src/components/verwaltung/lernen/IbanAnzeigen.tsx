@@ -1,58 +1,52 @@
 'use client';
 
-import { Eye } from 'lucide-react';
-import { LadeStern } from '@/components/website/ornament/LadeStern';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { zeigeIban } from '@/server/actions/schuelertabelle';
+import { Kafes } from '@/components/verwaltung/lernen/Kafes';
+import { zeigeGesundheit, zeigeIban } from '@/server/actions/schuelertabelle';
 
 /**
- * Volle IBAN des SEPA-Mandats auf Wunsch (ADR 0054): sonst nur maskiert. Nur sichtbar mit `lernende.bankdaten.lesen`;
- * jeder Abruf steht im Audit-Log (`lernende.bankdaten_gelesen`, ohne die IBAN). Nach dem Abruf verschwindet der Knopf;
- * der Fokus geht auf den Hinweis darunter, damit er nicht ins Leere fällt.
+ * Volle IBAN des SEPA-Mandats auf Wunsch (ADR 0054): sonst nur maskiert. Nur sichtbar mit `lernende.bankdaten.lesen`; jeder
+ * Abruf steht im Audit-Log (`lernende.bankdaten_gelesen`, ohne die IBAN) – auch der zweite, denn das Gitter (`Kafes.tsx`)
+ * wirft den Wert beim Schließen weg.
  */
 export function IbanAnzeigen({ id, maskiert }: { id: string; maskiert: string }) {
   const t = useTranslations('verwaltung.schuelertabelle.detail');
-  const [iban, setIban] = useState<string | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
-  const [fehler, setFehler] = useState(false);
-  const hinweis = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (iban) hinweis.current?.focus();
-  }, [iban]);
-  const zeigen = async () => {
-    setLaeuft(true);
-    setFehler(false);
-    try {
-      const r = await zeigeIban({ id });
-      if (r.ok) setIban(r.iban);
-      else setFehler(true);
-    } catch {
-      setFehler(true);
-    }
-    setLaeuft(false);
-  };
   return (
-    <div className="flex flex-col items-start gap-2">
-      <p role="status" className="font-bold break-all tabular-nums">
-        {iban ?? maskiert}
-      </p>
-      {iban ? (
-        <p ref={hinweis} tabIndex={-1} className="text-16 text-tinte-2">
-          {t('ibanHinweis')}
-        </p>
-      ) : (
-        <Button type="button" variant="outline" onClick={zeigen} disabled={laeuft} aria-label={t('ibanAnzeigenLabel')}>
-          {laeuft ? <LadeStern /> : <Eye aria-hidden />}
-          {t('ibanAnzeigen')}
-        </Button>
-      )}
-      {fehler ? (
-        <p role="alert" className="text-16 font-bold text-fehler">
-          {t('ibanFehler')}
-        </p>
-      ) : null}
+    <div className="flex flex-col gap-2">
+      <p className="font-bold break-all tabular-nums">{maskiert}</p>
+      <Kafes
+        name={t('iban')}
+        anzeigen={t('ibanAnzeigen')}
+        anzeigenLabel={t('ibanAnzeigenLabel')}
+        hinweis={t('ibanHinweis')}
+        fehlertext={t('ibanFehler')}
+        hole={async () => {
+          const r = await zeigeIban({ id });
+          return r.ok ? r.iban : null;
+        }}
+        className="tabular-nums"
+      />
+    </div>
+  );
+}
+
+/** Gesundheitsangabe hinter demselben Gitter: Die Seite sagt nur, dass etwas eingetragen ist; jeder Abruf steht im Audit-Log. */
+export function GesundheitAnzeigen({ id }: { id: string }) {
+  const t = useTranslations('verwaltung.schuelertabelle.detail');
+  return (
+    <div className="flex flex-col gap-2">
+      <p>{t('gesundheitVorhanden')}</p>
+      <Kafes
+        name={t('gesundheitName')}
+        anzeigen={t('gesundheitAnzeigen')}
+        anzeigenLabel={t('gesundheitAnzeigenLabel')}
+        hinweis={t('gesundheitHinweis')}
+        fehlertext={t('gesundheitFehler')}
+        hole={async () => {
+          const r = await zeigeGesundheit({ id });
+          return r.ok ? r.gesundheit : null;
+        }}
+      />
     </div>
   );
 }

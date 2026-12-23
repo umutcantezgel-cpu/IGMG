@@ -388,10 +388,34 @@
       "ibanAnzeigenLabel": "IBAN anzeigen (wird protokolliert)",
       "ibanHinweis": "Das Anzeigen der vollständigen IBAN steht im Protokoll.",
       "ibanFehler": "Die IBAN konnte nicht geladen werden.",
+      "gesundheitName": "Gesundheitsangabe",
+      "gesundheitAnzeigen": "Angabe anzeigen",
+      "gesundheitAnzeigenLabel": "Gesundheitsangabe anzeigen (wird protokolliert)",
+      "gesundheitVorhanden": "Hier ist etwas eingetragen.",
+      "gesundheitHinweis": "Jedes Anzeigen steht im Protokoll.",
+      "gesundheitFehler": "Die Angabe konnte nicht geladen werden.",
       "notizen": "Notizen",
       "keineNotizen": "Noch keine Notizen.",
       "notizVon": "{datum} · {autor}",
       "unbekannt": "unbekannt"
+    },
+    "kafes": {
+      "verbergen": "Verbergen",
+      "verbergenLabel": "{name} verbergen",
+      "verdeckt": "{name} ist wieder verdeckt.",
+      "schliesst": "Noch {sekunden, plural, one {# Sekunde} other {# Sekunden}}",
+      "warnung": "{name} wird in {sekunden} Sekunden verdeckt. Mit „Länger zeigen“ bleibt sie noch stehen.",
+      "bleibt": "Bleibt offen, bis Sie sie verbergen",
+      "laenger": "Länger zeigen",
+      "halten": "Offen halten"
+    },
+    "gitter": {
+      "knopf": "Gitter zu",
+      "zweck": "Vertrauliches verdecken",
+      "hinweis": "Gitter zu: Gesundheit, SEPA, Notizen und Telefonnummern sind verdeckt, zum Beispiel am Beamer oder im Videogespräch.",
+      "hinweisOhneBeitrag": "Gitter zu: Notizen und Telefonnummern sind verdeckt, zum Beispiel am Beamer oder im Videogespräch.",
+      "verdeckt": "verdeckt",
+      "gesperrt": "Das Gitter ist zu. Zum Bearbeiten zuerst „Gitter zu“ ausschalten."
     }
   }
 }

@@ -96,6 +96,7 @@ describe('Rechte und Schalter', () => {
       () => tabelle.setzeAbmeldung({ id, abmelden: true }),
       () => tabelle.fuegeNotizHinzu({ id, text: 'Beispielnotiz' }),
       () => tabelle.zeigeIban({ id }),
+      () => tabelle.zeigeGesundheit({ id }),
       () => tabelle.pruefeSchuelerImport({}, formular({ inhalt: 'Isim,Soyisim\nErika,Muster', dateiname: 'liste.csv' })),
       () => tabelle.uebernehmeSchuelerImport({}, formular({ inhalt: 'Isim,Soyisim\nErika,Muster', dateiname: 'liste.csv' })),
     ] as const;
@@ -453,6 +454,29 @@ describe('IBAN ansehen', () => {
       await expect(tabelle.zeigeIban({ id })).rejects.toThrow('KEIN_RECHT');
     }
     expect(await auditZu('lernende.bankdaten_gelesen', id)).toHaveLength(1);
+  });
+});
+
+describe('Gesundheitsangabe ansehen', () => {
+  it('nur mit lernende.lesen, nur mit Schalter anmeldung_beitrag, jeder Abruf im Audit (ohne die Angabe)', async () => {
+    await alsBildung();
+    const id = await lernendeAnlegen({ vorname: 'Erika', nachname: 'Gitter', gesundheit: 'Beispielangabe' });
+    const ohne = await lernendeAnlegen({ vorname: 'Max', nachname: 'Gitter' });
+
+    // Auch der zweite Abruf steht im Protokoll: Das Gitter wirft den Wert beim Schließen weg und holt ihn neu
+    expect(await tabelle.zeigeGesundheit({ id })).toEqual({ ok: true, gesundheit: 'Beispielangabe' });
+    expect(await tabelle.zeigeGesundheit({ id })).toEqual({ ok: true, gesundheit: 'Beispielangabe' });
+    const eintraege = await auditZu('lernende.gelesen', id);
+    expect(eintraege).toHaveLength(2);
+    expect(eintraege[0].details).toEqual({ feld: 'gesundheit' });
+
+    expect(await tabelle.zeigeGesundheit({ id: ohne })).toEqual({ fehler: 'nichtGefunden' });
+    expect(await tabelle.zeigeGesundheit({ id: 'keine-id' })).toEqual({ fehler: 'pruefen' });
+    process.env.FUNKTION_ANMELDUNG_BEITRAG = 'aus';
+    expect(await tabelle.zeigeGesundheit({ id })).toEqual({ fehler: 'nichtVerfuegbar' });
+    delete process.env.FUNKTION_ANMELDUNG_BEITRAG;
+    expect(await auditZu('lernende.gelesen', id)).toHaveLength(2);
+    expect(await auditZu('lernende.gelesen', ohne)).toHaveLength(0);
   });
 });
 

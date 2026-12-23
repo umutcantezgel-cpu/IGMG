@@ -2,9 +2,10 @@ import { ArrowLeft, Award, CreditCard, Sheet, StickyNote, UserMinus, UserPlus } 
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { EinladungFormular } from '@/components/verwaltung/lernen/EinladungFormular';
-import { IbanAnzeigen } from '@/components/verwaltung/lernen/IbanAnzeigen';
+import { GesundheitAnzeigen, IbanAnzeigen } from '@/components/verwaltung/lernen/IbanAnzeigen';
 import { NotizVerlauf } from '@/components/verwaltung/lernen/NotizVerlauf';
 import {
   alsTag,
@@ -68,7 +69,7 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
   const alter = l.sechzehnAm ? alterAus(l.sechzehnAm, heute) : null;
   const freieGruppen = gruppen.filter((g) => !l.gruppen.some((x) => x.id === g.id));
   const leer = t('detail.leer');
-  const angaben: [string, string][] = [
+  const angaben: [string, ReactNode][] = [
     [t('detail.vorname'), d.vorname],
     [t('detail.nachname'), d.nachname],
     [
@@ -100,9 +101,12 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
       l.formularZurueckAm && istDatum(l.formularZurueckAm) ? datumLang(alsTag(l.formularZurueckAm), 'de') : ts('detail.formularNein'),
     ],
     ...(l.abgemeldetAm && istDatum(l.abgemeldetAm)
-      ? [[ts('detail.abgemeldetAm'), datumLang(alsTag(l.abgemeldetAm), 'de')] as [string, string]]
+      ? [[ts('detail.abgemeldetAm'), datumLang(alsTag(l.abgemeldetAm), 'de')] as [string, ReactNode]]
       : []),
-    ...(mitBeitrag ? [[ts('detail.gesundheit'), d.gesundheit?.trim() || leer] as [string, string]] : []),
+    // Die Gesundheitsangabe steht nicht im Dokument, nur dass es eine gibt: geholt wird sie hinter dem Gitter (Audit)
+    ...(mitBeitrag
+      ? [[ts('detail.gesundheit'), d.gesundheit?.trim() ? <GesundheitAnzeigen key="gesundheit" id={l.id} /> : leer] as [string, ReactNode]]
+      : []),
   ];
   const rolle = (r: string | null | undefined) => (r === 'mutter' || r === 'vater' || r === 'sorgeberechtigt' ? ts(`rolle.${r}`) : null);
   // Notizen neueste zuerst; Zeitpunkt als ISO für die Client-Insel
