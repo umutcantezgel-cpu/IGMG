@@ -426,6 +426,197 @@
   text-wrap: balance;
 }
 
+/* ---------- Urkunde: Fliesenband, Sonne (Şemse), Name in der Lesefeder ---------- */
+.dw-urkunde {
+  background: var(--grund);
+}
+.dw-urkunde-blatt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--e) * 7) calc(var(--e) * 10) calc(var(--e) * 11);
+  background: var(--color-papier);
+  outline: calc(var(--e) * 0.9) solid var(--color-gold);
+  outline-offset: calc(var(--e) * -3.4);
+  color: var(--color-tinte);
+  text-align: center;
+}
+.dw-urkunde-zeichen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+.dw-urkunde-titel {
+  margin-block-start: calc(var(--e) * 3);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.dw-urkunde-zweit {
+  margin-block-start: calc(var(--e) * 1.5);
+  font-family: var(--font-display);
+  font-size: calc(var(--e) * 8);
+  font-weight: 700;
+  color: var(--color-koralle);
+}
+.dw-urkunde-name {
+  display: grid;
+  align-content: end;
+  inline-size: 100%;
+  min-block-size: calc(var(--e) * 27);
+  margin-block: calc(var(--e) * 4) calc(var(--e) * 7);
+  padding-block-end: calc(var(--e) * 2.5);
+  border-block-end: calc(var(--e) * 0.6) solid var(--color-tinte);
+  font-family: var(--font-feder);
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.dw-urkunde-text {
+  max-inline-size: calc(var(--e) * 122);
+  font-size: calc(var(--e) * 6.2);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.dw-urkunde-klein {
+  margin-block-start: calc(var(--e) * 2.5);
+  font-size: calc(var(--e) * 5);
+  color: var(--color-tinte-2);
+}
+.dw-urkunde-fuss {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--e) * 12);
+  inline-size: 100%;
+  margin-block-start: auto;
+  & > p {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: end;
+    font-size: calc(var(--e) * 4.4);
+    text-align: start;
+    & > span {
+      min-block-size: calc(var(--e) * 14);
+      align-content: end;
+      padding-block-end: calc(var(--e) * 1.5);
+      border-block-end: calc(var(--e) * 0.4) solid var(--color-tinte);
+      white-space: nowrap;
+    }
+    & > small {
+      min-block-size: 1.4em;
+      margin-block-start: calc(var(--e) * 1.2);
+      font-size: calc(var(--e) * 3.6);
+      color: var(--color-tinte-2);
+    }
+  }
+}
+
+/* ---------- Lesezeichen ---------- */
+.dw-lesezeichen {
+  position: absolute;
+  inset: 0;
+  background: var(--grund);
+  color: var(--schrift);
+}
+.dw-lesezeichen-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--e) * 1.5);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-align: center;
+  & > p {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  & > p:first-child:not(:only-child) {
+    font-weight: 600;
+    color: var(--akzent);
+  }
+}
+
+/* ---------- Geldumschlag ---------- */
+.dw-umschlag,
+.dw-umschlag-ruecken {
+  background: var(--grund);
+  color: var(--schrift);
+}
+.dw-umschlag-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--e) * 4);
+  & > p:first-child {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+.dw-umschlag-text > p:last-child,
+.dw-umschlag-ruecken > p {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--e) * 3);
+  border-block-end: calc(var(--e) * 0.5) solid var(--akzent);
+  padding-block-end: calc(var(--e) * 1.5);
+  font-size: calc(var(--e) * 5);
+  & > :last-child {
+    overflow: hidden;
+    font-family: var(--font-feder);
+    font-size: calc(var(--e) * 8);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
+.dw-umschlag-ruecken {
+  rotate: 180deg;
+  & > p {
+    position: absolute;
+    inset: auto calc(var(--e) * 14) calc(var(--e) * 10);
+  }
+}
+.dw-umschlag-lasche {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--e) * 3.4);
+  color: var(--color-tinte-2);
+  writing-mode: vertical-rl;
+}
+.dw-umschlag-anleitung {
+  font-size: calc(var(--e) * 4);
+  line-height: 1.4;
+  color: var(--color-tinte-2);
+  text-wrap: pretty;
+}
+
+/* ---------- Laterne ---------- */
+.dw-laterne {
+  background: var(--color-weiss);
+}
+.dw-laterne-linien {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-tinte);
+  stroke-width: 0.35;
+}
+
 /* ---------- Bildschirm: Auswahl als Glasurplatten, darauf das Stück selbst ---------- */
 .dw-wand {
   display: grid;

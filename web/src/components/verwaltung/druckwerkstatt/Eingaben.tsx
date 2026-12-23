@@ -355,3 +355,88 @@ export function QrschildEingaben({ a, setze, t }: Teil<'qrschild'>) {
     </>
   );
 }
+
+export function UrkundeEingaben({ a, setze, t }: Teil<'urkunde'>) {
+  const tt = t.urkunde;
+  return (
+    <>
+      <Gruppe titel={t.text}>
+        <Vorschlaege
+          label={tt.anlass}
+          texte={tt.anlaesse.map((x) => x.name)}
+          waehle={(i) => {
+            const { titel, zweit, text, textZweit, zeichen } = tt.anlaesse[i]!;
+            setze({ titel, zweit, text, textZweit, zeichen });
+          }}
+        />
+        <Textfeld label={tt.namen} hinweis={tt.namenHinweis} wert={a.namen} setze={(namen) => setze({ namen })} mehrzeilig={6} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Textfeld label={tt.titel} wert={a.titel} setze={(titel) => setze({ titel })} maxLength={40} />
+          <Textfeld label={tt.zweit} wert={a.zweit} setze={(zweit) => setze({ zweit })} maxLength={50} lang="tr" />
+        </div>
+        <Textfeld label={tt.text} wert={a.text} setze={(text) => setze({ text })} maxLength={180} mehrzeilig={2} />
+        <Textfeld
+          label={tt.textZweit}
+          wert={a.textZweit}
+          setze={(textZweit) => setze({ textZweit })}
+          maxLength={180}
+          mehrzeilig={2}
+          lang="tr"
+        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Textfeld label={tt.ort} wert={a.ort} setze={(ort) => setze({ ort })} maxLength={40} />
+          <Textfeld label={tt.datum} type="date" wert={a.datum} setze={(datum) => setze({ datum })} />
+          <Textfeld label={tt.feld1} wert={a.felder[0]} setze={(w) => setze({ felder: [w, a.felder[1]] })} maxLength={40} />
+          <Textfeld label={tt.feld2} wert={a.felder[1]} setze={(w) => setze({ felder: [a.felder[0], w] })} maxLength={40} />
+        </div>
+      </Gruppe>
+      <Gruppe titel={t.aussehen}>
+        <Textfeld label={tt.zeichen} hinweis={tt.zeichenHinweis} wert={a.zeichen} setze={(zeichen) => setze({ zeichen })} maxLength={3} />
+        <Farbe label={t.farbe} namen={t.glasuren} aktuell={a.glasur} waehle={(glasur) => setze({ glasur })} />
+      </Gruppe>
+    </>
+  );
+}
+
+export function LesezeichenEingaben({ a, setze, t }: Teil<'lesezeichen'>) {
+  const tt = t.lesezeichen;
+  return (
+    <>
+      <Gruppe titel={t.text}>
+        <Vorschlaege label={t.vorschlaege} texte={tt.sprueche} waehle={(i) => setze({ spruch: tt.sprueche[i]! })} />
+        <Textfeld label={tt.spruch} wert={a.spruch} setze={(spruch) => setze({ spruch })} maxLength={50} />
+        <Textfeld label={tt.namen} hinweis={tt.namenHinweis} wert={a.namen} setze={(namen) => setze({ namen })} mehrzeilig={6} />
+      </Gruppe>
+      <Gruppe titel={t.aussehen}>
+        <Farbe label={t.farbe} bunt namen={t.glasuren} aktuell={a.farbe} waehle={(farbe) => setze({ farbe })} />
+      </Gruppe>
+    </>
+  );
+}
+
+export function UmschlagEingaben({ a, setze, t }: Teil<'umschlag'>) {
+  const tt = t.umschlag;
+  return (
+    <>
+      <Gruppe titel={t.text}>
+        <Vorschlaege label={t.vorschlaege} texte={tt.gruesse} waehle={(i) => setze({ gruss: tt.gruesse[i]! })} />
+        <Textfeld label={tt.gruss} wert={a.gruss} setze={(gruss) => setze({ gruss })} maxLength={60} />
+        <Textfeld label={tt.namen} hinweis={tt.namenHinweis} wert={a.namen} setze={(namen) => setze({ namen })} mehrzeilig={5} />
+        <Textfeld label={tt.von} wert={a.von} setze={(von) => setze({ von })} maxLength={50} />
+      </Gruppe>
+      <Gruppe titel={t.aussehen}>
+        <Farbe label={t.farbe} namen={t.glasuren} aktuell={a.glasur} waehle={(glasur) => setze({ glasur })} />
+      </Gruppe>
+    </>
+  );
+}
+
+export function LaterneEingaben({ a, setze, t }: Teil<'laterne'>) {
+  return (
+    <Gruppe titel={t.aussehen}>
+      <Farbe label={t.farbe} namen={t.glasuren} aktuell={a.glasur} waehle={(glasur) => setze({ glasur })} />
+      <Schalter label={t.linien} an={a.linien} setze={(linien) => setze({ linien })} />
+      <p className="max-w-text text-18 text-pretty">{t.laterne.hinweis}</p>
+    </Gruppe>
+  );
+}

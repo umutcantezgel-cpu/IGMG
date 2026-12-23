@@ -20,15 +20,21 @@ import { type Absender, BRIEF_SEITEN, briefbogenSeiten, Briefmass, type BriefTex
 import {
   BriefbogenEingaben,
   GirlandeEingaben,
+  LaterneEingaben,
+  LesezeichenEingaben,
   ListeEingaben,
   NamensschildEingaben,
   QrschildEingaben,
   RegalnummerEingaben,
   TischkarteEingaben,
   TuerschildEingaben,
+  UmschlagEingaben,
+  UrkundeEingaben,
 } from './Eingaben';
 import { KNOPF } from './Felder';
 import { girlandeSeiten } from './Girlande';
+import { laterneSeiten } from './Laterne';
+import { lesezeichenSeiten } from './Lesezeichen';
 import { listeSeiten } from './Listenblatt';
 import { A4, type Lage } from './mass';
 import { Musterwand } from './Musterwand';
@@ -38,6 +44,8 @@ import { regalnummerSeiten } from './Regalnummer';
 import { type Texte, setzeEin } from './texte';
 import { tischkarteSeiten } from './Tischkarte';
 import { tuerschildSeiten } from './Tuerschild';
+import { umschlagSeiten } from './Umschlag';
+import { urkundeSeiten } from './Urkunde';
 
 const nieAendern = () => () => {};
 
@@ -72,7 +80,14 @@ export function Druckwerkstatt({
     () => berlinerDatum(new Date()),
     () => '',
   );
-  const alle = useMemo(() => ({ ...stand, liste: { ...stand.liste, ab: stand.liste.ab || heute } }), [stand, heute]);
+  const alle = useMemo(
+    () => ({
+      ...stand,
+      liste: { ...stand.liste, ab: stand.liste.ab || heute },
+      urkunde: { ...stand.urkunde, datum: stand.urkunde.datum || heute },
+    }),
+    [stand, heute],
+  );
   const muster = useMemo(() => ({ ...start, liste: { ...start.liste, ab: heute } }), [start, heute]);
   const [blatt, setBlatt] = useState(0);
   const [briefseiten, setBriefseiten] = useState(1);
@@ -103,6 +118,14 @@ export function Druckwerkstatt({
         return girlandeSeiten(s.girlande, t.leer.girlande);
       case 'qrschild':
         return qrschildSeiten(s.qrschild, t.qrschild.titelLeer[s.qrschild.ziel], website, t.qrschild);
+      case 'urkunde':
+        return urkundeSeiten(s.urkunde, t.leer.urkunde);
+      case 'lesezeichen':
+        return lesezeichenSeiten(s.lesezeichen);
+      case 'laterne':
+        return laterneSeiten(s.laterne, t.laterne);
+      case 'umschlag':
+        return umschlagSeiten(s.umschlag, { ...t.umschlag, von: t.umschlag.vonFeld });
     }
   }, [spaeter, zeigt, briefseiten, absender, website, t]);
   const nr = Math.min(blatt, seiten.length - 1);
@@ -162,6 +185,10 @@ export function Druckwerkstatt({
           {vorlage === 'liste' ? <ListeEingaben a={alle.liste} setze={setze('liste')} t={t} /> : null}
           {vorlage === 'girlande' ? <GirlandeEingaben a={alle.girlande} setze={setze('girlande')} t={t} /> : null}
           {vorlage === 'qrschild' ? <QrschildEingaben a={alle.qrschild} setze={setze('qrschild')} t={t} /> : null}
+          {vorlage === 'urkunde' ? <UrkundeEingaben a={alle.urkunde} setze={setze('urkunde')} t={t} /> : null}
+          {vorlage === 'lesezeichen' ? <LesezeichenEingaben a={alle.lesezeichen} setze={setze('lesezeichen')} t={t} /> : null}
+          {vorlage === 'laterne' ? <LaterneEingaben a={alle.laterne} setze={setze('laterne')} t={t} /> : null}
+          {vorlage === 'umschlag' ? <UmschlagEingaben a={alle.umschlag} setze={setze('umschlag')} t={t} /> : null}
         </div>
 
         <div className="dw-bank">

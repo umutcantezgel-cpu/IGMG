@@ -3,6 +3,8 @@ import { GLASUREN, type Glasur, VORLAGEN, type Vorlage, type Zustand } from '@/l
 import { cn } from '@/lib/utils';
 import { type Absender, Briefseite, type BriefTexte } from './Briefbogen';
 import { Wimpel } from './Girlande';
+import { LATERNE, Laternenblatt } from './Laterne';
+import { LESE_B, LESE_H, Lesezeichen } from './Lesezeichen';
 import { Listenblatt } from './Listenblatt';
 import { Stueck } from './mass';
 import { Namensschild } from './Namensschild';
@@ -11,6 +13,8 @@ import { Regalnummer } from './Regalnummer';
 import type { Texte } from './texte';
 import { Kartenseite } from './Tischkarte';
 import { Tuerschild } from './Tuerschild';
+import { UMSCHLAG, Umschlagseite } from './Umschlag';
+import { Urkunde } from './Urkunde';
 
 /** Glasur der Platte; das Stück darauf liegt immer in einer anderen Farbe */
 const PLATTE: Record<Vorlage, Glasur> = {
@@ -22,6 +26,10 @@ const PLATTE: Record<Vorlage, Glasur> = {
   liste: 'tuerkis',
   girlande: 'kobalt',
   qrschild: 'gold',
+  urkunde: 'tuerkis',
+  lesezeichen: 'koralle',
+  umschlag: 'nacht',
+  laterne: 'himmel',
 };
 
 /** Ein Stück Papier auf der Platte: Lage in Hundertsteln der Plattenbreite, `breite` in Millimetern des Entwurfs */
@@ -151,10 +159,39 @@ const Bild = memo(function Bild({
           <QrSchild a={start.qrschild} titel={t.qrschild.titelLeer.gebetszeiten} website="https://igmg.example" texte={t.qrschild} />
         </Papier>
       );
+    case 'urkunde':
+      return (
+        <Papier x={16} y={6} w={68} b={210} h={297} dreh={-3}>
+          <Urkunde a={start.urkunde} name="" leer={t.leer.urkunde} />
+        </Papier>
+      );
+    case 'lesezeichen':
+      return (['tuerkis', 'gold', 'kobalt'] as const).map((farbe, i) => (
+        <Papier key={farbe} x={9 + i * 29} y={i === 1 ? 4 : 9} w={25} b={LESE_B} h={LESE_H} dreh={(i - 1) * 6}>
+          <Lesezeichen name="" spruch={start.lesezeichen.spruch} nr={i} farbe={farbe} />
+        </Papier>
+      ));
+    case 'laterne':
+      return (
+        <Papier x={7} y={10} w={86} b={LATERNE.b} h={LATERNE.h} dreh={-4}>
+          <Laternenblatt glasur="nacht" />
+        </Papier>
+      );
+    case 'umschlag':
+      return (
+        <>
+          <Papier x={24} y={8} w={72} b={UMSCHLAG.b} h={UMSCHLAG.h} dreh={5}>
+            <Umschlagseite a={{ gruss: t.umschlag.gruesse[1]!, von: '', glasur: 'tuerkis' }} name="" fuer={t.umschlag.fuer} />
+          </Papier>
+          <Papier x={5} y={25} w={78} b={UMSCHLAG.b} h={UMSCHLAG.h} dreh={-4}>
+            <Umschlagseite a={{ gruss: t.umschlag.gruesse[0]!, von: '', glasur: 'koralle' }} name="" fuer={t.umschlag.fuer} />
+          </Papier>
+        </>
+      );
   }
 });
 
-/** Auswahl der Vorlage: acht Glasurplatten, auf jeder liegt das Stück selbst. Am Telefon eine Reihe zum Wischen. */
+/** Auswahl der Vorlage: Glasurplatten, auf jeder liegt das Stück selbst. Am Telefon eine Reihe zum Wischen. */
 export function Musterwand({
   aktuell,
   waehle,

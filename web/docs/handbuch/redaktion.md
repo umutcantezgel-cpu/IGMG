@@ -177,11 +177,13 @@ Das Bild wird für dich gezeichnet und nicht auf der Website abgelegt; speichere
 
 ### 9.2 Druckwerkstatt: Schilder, Listen, Briefbogen
 
-Unter **„Inhalte › Druckwerkstatt“** entstehen Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden und QR-Schilder.
+Unter **„Inhalte › Druckwerkstatt“** entstehen Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden, QR-Schilder, Urkunden, Lesezeichen, Geldumschläge und Laternen zum Basteln.
 
 1. Vorlage antippen, Text schreiben, Farbe wählen.
 2. **„Drucken“**. Im Druckfenster **„Tatsächliche Größe“** oder 100 % wählen, sonst stimmen die Maße nicht.
 3. Viele Namen auf einmal: als Liste einfügen, eine Person je Zeile, die Aufgabe hinter einem Strichpunkt. Zeilen aus Excel gehen auch.
+
+**Urkunden für eine ganze Klasse:** Anlass antippen, die Namen untereinander ins Feld schreiben (oder aus Excel kopieren) – jeder Name bekommt ein eigenes Blatt. Ohne Namen bleibt eine Linie zum Beschriften. Der **Geldumschlag** wird aus einem Blatt A4 geschnitten und gefaltet; jeder Geldschein passt ungefaltet hinein. Die **Laterne** gibt es auch nur mit Linien, dann malen Kinder die Sterne selbst aus.
 
 Alles bleibt in deinem Browser: Nichts wird gespeichert, und beim Schließen der Seite ist der Text weg. Schreibe keine Telefonnummern auf Listen, die offen aushängen, und nimm für das WLAN-Schild nur das Gäste-WLAN. Notausgänge und Fluchtwege brauchen genormte Schilder; dafür ist die Druckwerkstatt nicht gedacht.
 

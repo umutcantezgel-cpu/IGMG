@@ -115,6 +115,12 @@ function spitzbogen(b: number, h: number): P[] {
 }
 const vieleck = (p: P[]) => `polygon(${p.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`;
 export const BOGEN = (b: number, h: number) => vieleck(spitzbogen(b, h));
+/** Klappe eines Umschlags: der Bogen allein, auf die Höhe `h` gestaucht, in den Maßen des Entwurfs */
+export function kielPunkte(b: number, h: number): P[] {
+  const p = spitzbogen(100, 100).slice(1, -1);
+  return p.map(([x, y]): P => [(x * b) / 100, (y * h) / 46]);
+}
+export const KIEL = (b: number, h: number) => vieleck(kielPunkte(b, h).map(([x, y]): P => [(x * 100) / b, (y * 100) / h]));
 /** Wimpel: derselbe Bogen, Spitze nach unten */
 export const WIMPEL = (b: number, h: number) => vieleck(spitzbogen(b, h).map(([x, y]): P => [x, 100 - y]));
 export const wimpelPfad = (b: number, h: number) =>

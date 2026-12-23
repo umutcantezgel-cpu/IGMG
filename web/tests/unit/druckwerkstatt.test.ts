@@ -126,3 +126,11 @@ describe('Druckwerkstatt: Texte', () => {
     }
   });
 });
+
+describe('Druckwerkstatt: neue Vorlagen', () => {
+  it('jeder Anlass einer Urkunde hat alle Texte, und jede Vorlage Name und Maß', () => {
+    const t = texte.druckwerkstatt;
+    for (const a of t.urkunde.anlaesse) expect([a.name, a.titel, a.zweit, a.text, a.textZweit].every(Boolean)).toBe(true);
+    for (const v of VORLAGEN) expect([t.vorlagen[v], t.mass[v]].every(Boolean)).toBe(true);
+  });
+});

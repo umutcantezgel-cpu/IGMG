@@ -40,6 +40,8 @@ export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/
   };
   const [kueche] = t.liste.muster;
   const raum = t.tuerschild.raeume[4]!;
+  const { titel, zweit, text, textZweit, zeichen } = t.urkunde.anlaesse[0]!;
+  const anlass = { titel, zweit, text, textZweit, zeichen };
   const start: Zustand = {
     tuerschild: { schilder: [{ ...raum, pfeil: 'keiner' }], format: 'a4', glasur: 'kobalt', linien: false },
     namensschild: { namen: '', farbe: 'bunt', auffuellen: true },
@@ -58,6 +60,17 @@ export default async function DruckwerkstattSeite({ searchParams }: PageProps<'/
     },
     girlande: { text: t.girlande.worte[0]!, format: 'klein', farbe: 'bunt', linien: false },
     qrschild: { ziel: 'gebetszeiten', adresse: '', netz: '', passwort: '', titel: '', zusatz: '', format: 'a4', glasur: 'nacht' },
+    urkunde: {
+      namen: '',
+      ...anlass,
+      ort: t.urkunde.ortStandard,
+      datum: '',
+      felder: [t.urkunde.felder[0]!, t.urkunde.felder[1]!],
+      glasur: 'kobalt',
+    },
+    lesezeichen: { namen: '', spruch: t.lesezeichen.sprueche[0]!, farbe: 'bunt' },
+    umschlag: { namen: '', gruss: t.umschlag.gruesse[0]!, von: '', glasur: 'koralle' },
+    laterne: { glasur: 'nacht', linien: false },
   };
   return (
     <div className="flex flex-col gap-8">

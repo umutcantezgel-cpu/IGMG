@@ -2,7 +2,7 @@
   "druckwerkstatt": {
     "modul": "Druckwerkstatt",
     "titel": "Druckwerkstatt",
-    "einleitung": "Türschilder, Namensschilder, Listen: Vorlage wählen, Text eintippen, drucken.",
+    "einleitung": "Schilder, Listen, Urkunden: Vorlage wählen, Text eintippen, drucken.",
     "privat": "Alles bleibt in diesem Fenster. Nichts wird gespeichert oder übertragen; beim Schließen ist der Text weg.",
     "vorlage": "Was möchten Sie drucken?",
     "vorlagen": {
@@ -13,7 +13,11 @@
       "briefbogen": "Briefbogen",
       "liste": "Liste zum Aushängen",
       "girlande": "Girlande",
-      "qrschild": "QR-Schild"
+      "qrschild": "QR-Schild",
+      "urkunde": "Urkunden",
+      "lesezeichen": "Lesezeichen",
+      "umschlag": "Geldumschlag",
+      "laterne": "Laterne zum Basteln"
     },
     "mass": {
       "tuerschild": "A4 oder A5 quer",
@@ -23,7 +27,11 @@
       "briefbogen": "A4 nach DIN 5008, passt in Fensterumschläge",
       "liste": "A4 zum Eintragen von Hand",
       "girlande": "Ein Buchstabe je Wimpel, zum Aufhängen",
-      "qrschild": "Für Seiten der Website oder das WLAN"
+      "qrschild": "Für Seiten der Website oder das WLAN",
+      "urkunde": "A4, ein Blatt je Name",
+      "lesezeichen": "45 × 128 mm, acht auf einem Blatt",
+      "umschlag": "Ausschneiden, falten, kleben; jeder Geldschein passt hinein",
+      "laterne": "A4 quer, falten, schneiden, rollen"
     },
     "drucken": "Drucken",
     "blaetter": "{anzahl, plural, one {# Blatt A4} other {# Blätter A4}}",
@@ -50,7 +58,8 @@
     "leer": {
       "tuerschild": "Raumname",
       "liste": "Titel",
-      "girlande": "HALLO"
+      "girlande": "HALLO",
+      "urkunde": "Urkunde"
     },
     "marke": "IGMG Wetzlar",
     "tuerschild": {
@@ -74,16 +83,56 @@
         "a5": "A5 quer, zwei je Blatt"
       },
       "raeume": [
-        { "titel": "Gebetsraum", "zweit": "Mescit", "arabisch": "المصلى" },
-        { "titel": "Gebetsraum Frauen", "zweit": "Kadınlar Mescidi", "arabisch": "مصلى النساء" },
-        { "titel": "Waschraum", "zweit": "Abdesthane", "arabisch": "مكان الوضوء" },
-        { "titel": "Toiletten", "zweit": "Tuvaletler", "arabisch": "دورات المياه" },
-        { "titel": "Küche", "zweit": "Mutfak", "arabisch": "المطبخ" },
-        { "titel": "Büro", "zweit": "Ofis", "arabisch": "المكتب" },
-        { "titel": "Klassenzimmer 1", "zweit": "1. Derslik", "arabisch": "الفصل الأول" },
-        { "titel": "Bücherei", "zweit": "Kütüphane", "arabisch": "المكتبة" },
-        { "titel": "Schuhe bitte hier", "zweit": "Ayakkabılar buraya", "arabisch": "الأحذية هنا" },
-        { "titel": "Bitte leise", "zweit": "Lütfen sessiz olun", "arabisch": "الرجاء الهدوء" }
+        {
+          "titel": "Gebetsraum",
+          "zweit": "Mescit",
+          "arabisch": "المصلى"
+        },
+        {
+          "titel": "Gebetsraum Frauen",
+          "zweit": "Kadınlar Mescidi",
+          "arabisch": "مصلى النساء"
+        },
+        {
+          "titel": "Waschraum",
+          "zweit": "Abdesthane",
+          "arabisch": "مكان الوضوء"
+        },
+        {
+          "titel": "Toiletten",
+          "zweit": "Tuvaletler",
+          "arabisch": "دورات المياه"
+        },
+        {
+          "titel": "Küche",
+          "zweit": "Mutfak",
+          "arabisch": "المطبخ"
+        },
+        {
+          "titel": "Büro",
+          "zweit": "Ofis",
+          "arabisch": "المكتب"
+        },
+        {
+          "titel": "Klassenzimmer 1",
+          "zweit": "1. Derslik",
+          "arabisch": "الفصل الأول"
+        },
+        {
+          "titel": "Bücherei",
+          "zweit": "Kütüphane",
+          "arabisch": "المكتبة"
+        },
+        {
+          "titel": "Schuhe bitte hier",
+          "zweit": "Ayakkabılar buraya",
+          "arabisch": "الأحذية هنا"
+        },
+        {
+          "titel": "Bitte leise",
+          "zweit": "Lütfen sessiz olun",
+          "arabisch": "الرجاء الهدوء"
+        }
       ]
     },
     "namensschild": {
@@ -172,11 +221,36 @@
       },
       "datenschutz": "Einen Aushang liest jeder. Telefonnummern gehören nicht darauf.",
       "muster": [
-        { "titel": "Küchendienst", "spalten": ["Vormittag", "Nachmittag"], "erste": "wochen", "zeilen": "12" },
-        { "titel": "Putzplan", "spalten": ["Gebetsraum", "Waschraum", "Küche"], "erste": "wochen", "zeilen": "12" },
-        { "titel": "Wer bringt was?", "spalten": ["Name", "Was?", "Für wie viele?"], "erste": "leer", "zeilen": "18" },
-        { "titel": "Ausgeliehen", "spalten": ["Was?", "Name", "Seit", "Zurück am"], "erste": "leer", "zeilen": "20" },
-        { "titel": "Teilnehmerliste", "spalten": ["Name", "Unterschrift"], "erste": "nummern", "zeilen": "20" }
+        {
+          "titel": "Küchendienst",
+          "spalten": ["Vormittag", "Nachmittag"],
+          "erste": "wochen",
+          "zeilen": "12"
+        },
+        {
+          "titel": "Putzplan",
+          "spalten": ["Gebetsraum", "Waschraum", "Küche"],
+          "erste": "wochen",
+          "zeilen": "12"
+        },
+        {
+          "titel": "Wer bringt was?",
+          "spalten": ["Name", "Was?", "Für wie viele?"],
+          "erste": "leer",
+          "zeilen": "18"
+        },
+        {
+          "titel": "Ausgeliehen",
+          "spalten": ["Was?", "Name", "Seit", "Zurück am"],
+          "erste": "leer",
+          "zeilen": "20"
+        },
+        {
+          "titel": "Teilnehmerliste",
+          "spalten": ["Name", "Unterschrift"],
+          "erste": "nummern",
+          "zeilen": "20"
+        }
       ]
     },
     "girlande": {
@@ -223,6 +297,88 @@
         "a4": "A4 hoch",
         "a5": "A5, zwei je Blatt"
       }
+    },
+    "urkunde": {
+      "namen": "Namen, einer je Zeile",
+      "namenHinweis": "Jeder Name bekommt ein eigenes Blatt. Ohne Namen bleibt eine Linie zum Beschriften.",
+      "titel": "Überschrift",
+      "zweit": "Zweite Überschrift, z. B. auf Türkisch",
+      "text": "Wofür?",
+      "textZweit": "Zweiter Text, z. B. auf Türkisch",
+      "zeichen": "Zeichen in der Sonne (freiwillig)",
+      "zeichenHinweis": "Zum Beispiel 1. für den ersten Platz. Ohne Zeichen steht dort ein Stern.",
+      "ort": "Ort",
+      "datum": "Datum",
+      "feld1": "Links unterschreibt",
+      "feld2": "Rechts unterschreibt",
+      "anlass": "Anlass",
+      "anlaesse": [
+        {
+          "name": "Elifbe",
+          "titel": "Urkunde",
+          "zweit": "Başarı Belgesi",
+          "text": "hat das arabische Alphabet gelernt und den Elifbe-Kurs abgeschlossen.",
+          "textZweit": "Elifbe kursunu başarıyla tamamladı.",
+          "zeichen": ""
+        },
+        {
+          "name": "Korankurs",
+          "titel": "Urkunde",
+          "zweit": "Başarı Belgesi",
+          "text": "hat den Korankurs erfolgreich abgeschlossen.",
+          "textZweit": "Kur’an kursunu başarıyla tamamladı.",
+          "zeichen": ""
+        },
+        {
+          "name": "Teilnahme",
+          "titel": "Urkunde",
+          "zweit": "Katılım Belgesi",
+          "text": "hat am Unterricht des Schuljahres teilgenommen.",
+          "textZweit": "Bu yılki derslere katıldı.",
+          "zeichen": ""
+        },
+        {
+          "name": "Wettbewerb",
+          "titel": "Urkunde",
+          "zweit": "Yarışma Belgesi",
+          "text": "hat im Wettbewerb den ersten Platz belegt.",
+          "textZweit": "Yarışmada birinci oldu.",
+          "zeichen": "1."
+        },
+        {
+          "name": "Dank",
+          "titel": "Danke",
+          "zweit": "Teşekkür Belgesi",
+          "text": "hat unsere Gemeinde mit Zeit und Kraft unterstützt.",
+          "textZweit": "Vaktiyle ve emeğiyle cemaatimize destek oldu.",
+          "zeichen": ""
+        }
+      ],
+      "felder": ["Lehrkraft", "Vorstand"],
+      "ortStandard": "Wetzlar"
+    },
+    "lesezeichen": {
+      "namen": "Namen, einer je Zeile (freiwillig)",
+      "namenHinweis": "Ohne Namen entstehen acht Lesezeichen zum Verteilen.",
+      "spruch": "Kurzer Text",
+      "sprueche": ["Hier lese ich weiter", "Burada kaldım", "Gehört", "Lesefuchs", "Kitap kurdu"]
+    },
+    "umschlag": {
+      "namen": "Für wen? Ein Name je Zeile (freiwillig)",
+      "namenHinweis": "Jeder Name bekommt einen eigenen Umschlag. Ohne Namen bleibt eine Linie zum Beschriften.",
+      "gruss": "Gruß",
+      "gruesse": ["Hayırlı Bayramlar", "Frohes Fest", "Herzlichen Glückwunsch", "Tebrikler", "Danke"],
+      "von": "Von (freiwillig)",
+      "fuer": "Für",
+      "vonFeld": "Von",
+      "kleben": "Kleben",
+      "anleitung": "An der durchgezogenen Linie ausschneiden, an den gepunkteten Linien nach hinten falten. Die beiden Laschen innen ankleben."
+    },
+    "laterne": {
+      "kleben": "Kleben",
+      "henkel": "Henkel",
+      "anleitung": "Laterne und Henkel ausschneiden. Die Laterne an der gepunkteten Linie falten und die Streifen von der Falz her einschneiden. Aufklappen, zur Rolle kleben, Henkel oben ankleben.",
+      "hinweis": "Mit „Nur Linien“ malen Kinder die Sterne selbst aus. Nur mit LED-Licht, nie mit einer Kerze."
     }
   }
 }

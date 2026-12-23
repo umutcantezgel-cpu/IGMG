@@ -4,7 +4,20 @@ import { GLASUREN, type Glasur, groesse } from '@/lib/aushang/angaben';
  * Druckwerkstatt (ADR 0055): Angaben je Vorlage und die Rechnung dahinter – ohne DOM. Alle Maße in Millimetern auf A4.
  * Nichts davon verlässt den Browser; Namen auf Schildern und Karten sind Personendaten.
  */
-export const VORLAGEN = ['tuerschild', 'namensschild', 'regalnummer', 'tischkarte', 'briefbogen', 'liste', 'girlande', 'qrschild'] as const;
+export const VORLAGEN = [
+  'tuerschild',
+  'namensschild',
+  'regalnummer',
+  'tischkarte',
+  'briefbogen',
+  'liste',
+  'girlande',
+  'qrschild',
+  'urkunde',
+  'lesezeichen',
+  'umschlag',
+  'laterne',
+] as const;
 export type Vorlage = (typeof VORLAGEN)[number];
 
 /** Eine Farbe für alles oder je Stück eine andere */
@@ -75,6 +88,23 @@ export type Zustand = {
     format: 'a4' | 'a5';
     glasur: Glasur;
   };
+  urkunde: {
+    namen: string;
+    titel: string;
+    zweit: string;
+    text: string;
+    textZweit: string;
+    /** Kurzes Zeichen in der Mitte der Sonne, z. B. „1.“; leer: ein Stern */
+    zeichen: string;
+    ort: string;
+    datum: string;
+    /** Beschriftung der beiden Unterschriften */
+    felder: [string, string];
+    glasur: Glasur;
+  };
+  lesezeichen: { namen: string; spruch: string; farbe: Farbwahl };
+  umschlag: { namen: string; gruss: string; von: string; glasur: Glasur };
+  laterne: { glasur: Glasur; linien: boolean };
 };
 
 export const HOECHSTENS = { schilder: 12, namen: 200, nummern: 300, karten: 60, spalten: 6, zeilen: 40, zeichen: 40 } as const;
