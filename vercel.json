@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
+  "git": { "deploymentEnabled": { "claude/vibrant-mayer-cr1vm1": false } },
   "services": {
     "web": {
       "root": "web",

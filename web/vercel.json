@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["fra1"],
+  "git": { "deploymentEnabled": { "claude/vibrant-mayer-cr1vm1": false } },
   "ignoreCommand": "node scripts/vercel-ignore.mjs",
   "crons": [
     {
