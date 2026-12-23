@@ -362,7 +362,7 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
                 {ts('detail.beitrag')}
               </h2>
               {d.sepa?.iban ? (
-                <dl className="grid gap-x-4 gap-y-2 text-16 sm:raster-stammdaten-kurz">
+                <dl className="grid gap-1">
                   <dt className="font-bold">{ts('detail.kontoinhaber')}</dt>
                   <dd className="break-words">{d.sepa.kontoinhaber || leer}</dd>
                   <dt className="font-bold">{ts('detail.bank')}</dt>

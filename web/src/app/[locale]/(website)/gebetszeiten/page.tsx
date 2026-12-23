@@ -96,7 +96,7 @@ export default async function GebetszeitenSeitePage() {
           heute={heute.datum}
           aktion={
             i === 0 ? (
-              <DruckKnopf website>
+              <DruckKnopf>
                 <Printer aria-hidden className="size-5" />
                 <span>{t('drucken')}</span>
               </DruckKnopf>

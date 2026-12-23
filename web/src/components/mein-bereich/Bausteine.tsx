@@ -71,18 +71,18 @@ export function Pille({ ton = 'sand', children, className }: { ton?: keyof typeo
   );
 }
 
-/** Datumsmarke einer Terminzeile: Wochentag klein, Tag groß (Kalenderblatt ohne Bild). */
+/** Datumsmarke einer Terminzeile als Fliese: Wochentag klein, Tag groß; heute in Gold. */
 export function DatumsMarke({ tag, datum, hervor = false }: { tag: string; datum: string; hervor?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        'flex size-16 shrink-0 flex-col items-center justify-center rounded-md leading-tight',
-        hervor ? 'bg-gruen-950 text-weiss' : 'bg-gruen-100 text-tinte',
+        'flex size-18 shrink-0 flex-col items-center justify-center gap-0.5 text-tinte',
+        hervor ? 'bg-gold' : 'bg-tuerkis-hell',
       )}
     >
-      <span className={cn('text-16', hervor ? 'text-gruen-100' : 'text-tinte-2')}>{tag}</span>
-      <span className="zeit text-24">{datum}</span>
+      <span className="text-16 leading-none font-bold">{tag}</span>
+      <span className="zeit text-30 leading-none">{datum}</span>
     </span>
   );
 }

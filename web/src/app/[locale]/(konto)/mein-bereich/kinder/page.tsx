@@ -1,10 +1,11 @@
-import { ArrowRight, CalendarDays, KeyRound, Languages, UsersRound } from 'lucide-react';
+import { ArrowRight, Languages } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
@@ -56,77 +57,64 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
   return (
     <MeinBereichRahmen konto={k} aktuell="kinder" titel={t('titel')} untertitel={t('untertitel')} sprachZiel="/mein-bereich/kinder">
       {kinder.length ? (
-        <ul className="grid gap-4 xl:grid-cols-2">
+        <ul className="border-b-2 border-tinte">
           {kinder.map((kind) => (
-            <li key={kind.id} className="flex">
-              <article
-                aria-labelledby={`kind-${kind.id}`}
-                className="flex w-full flex-col gap-4 flaeche p-5 md:p-6"
-              >
-                <div className="flex items-center gap-4">
-                  <span
-                    aria-hidden
-                    className="flex size-16 shrink-0 items-center justify-center bg-gruen-700 font-display text-24 font-bold text-weiss sternform"
-                  >
-                    {Array.from(kind.name.trim())[0]?.toLocaleUpperCase(sprache) ?? ''}
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <h2 id={`kind-${kind.id}`} className="text-30 font-bold">
+            <li key={kind.id}>
+              <article aria-labelledby={`kind-${kind.id}`}>
+                <FliesenZeile kennung={kind.id}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <h2 id={`kind-${kind.id}`} className="text-display-2 leading-none font-bold">
                       {kind.name}
                     </h2>
-                    {kind.status !== 'aktiv' ? (
-                      <Pille ton="warnung" className="self-start">
-                        {t(`karte.status.${kind.status}`)}
-                      </Pille>
-                    ) : null}
+                    {kind.status !== 'aktiv' ? <Pille ton="warnung">{t(`karte.status.${kind.status}`)}</Pille> : null}
                   </div>
-                </div>
-                <dl className="grid gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-0.5">
-                    <dt className="flex items-center gap-1.5 text-16 font-bold text-tinte-2">
-                      <UsersRound aria-hidden className="size-4" />
-                      {t('karte.gruppe')}
-                    </dt>
-                    <dd>{kind.gruppen.length ? kind.gruppen.map((g) => text(g.name, sprache)).join(', ') : t('karte.keineGruppe')}</dd>
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    <dt className="flex items-center gap-1.5 text-16 font-bold text-tinte-2">
-                      <CalendarDays aria-hidden className="size-4" />
-                      {t('karte.naechster')}
-                    </dt>
-                    <dd className="tabular-nums">
-                      {kind.naechster
-                        ? [datumText(kind.naechster.datum, sprache, 'tag'), zeitspanne(kind.naechster.beginn, kind.naechster.ende)]
-                            .filter(Boolean)
-                            .join(', ')
-                        : t('karte.keinTermin')}
-                    </dd>
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    <dt className="flex items-center gap-1.5 text-16 font-bold text-tinte-2">
-                      <KeyRound aria-hidden className="size-4" />
-                      {t('karte.zugang')}
-                    </dt>
-                    <dd>{t(kind.zugang ? 'karte.zugangJa' : 'karte.zugangNein')}</dd>
-                  </div>
-                </dl>
-                {kind.fehltAm.length ? (
-                  <p className="rounded-md bg-sand px-3 py-2 text-16 text-tinte-2">
-                    {t('karte.fehltAm', { daten: kind.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
-                  </p>
-                ) : null}
-                <Link
-                  href={{ pathname: '/mein-bereich/kinder/[id]', params: { id: kind.id } }}
-                  prefetch={false}
-                  aria-label={t('karte.oeffnenAria', { name: kind.name })}
-                  className="group mt-auto inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-gruen-700 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
-                >
-                  {t('karte.oeffnen')}
-                  <ArrowRight
-                    aria-hidden
-                    className="size-5 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                  />
-                </Link>
+                  <dl className="grid gap-x-8 gap-y-4 text-20 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-16 font-bold text-tinte-2">{t('karte.naechster')}</dt>
+                      <dd className="leading-tight font-bold">
+                        {kind.naechster ? (
+                          <>
+                            {datumText(kind.naechster.datum, sprache, 'tag')}
+                            {kind.naechster.beginn ? (
+                              <span className="block zeit text-30 leading-tight">
+                                {zeitspanne(kind.naechster.beginn, kind.naechster.ende)}
+                              </span>
+                            ) : null}
+                          </>
+                        ) : (
+                          <span className="font-normal">{t('karte.keinTermin')}</span>
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-16 font-bold text-tinte-2">{t('karte.gruppe')}</dt>
+                      <dd className="leading-tight">
+                        {kind.gruppen.length ? kind.gruppen.map((g) => text(g.name, sprache)).join(', ') : t('karte.keineGruppe')}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-16 font-bold text-tinte-2">{t('karte.zugang')}</dt>
+                      <dd className="leading-tight">{t(kind.zugang ? 'karte.zugangJa' : 'karte.zugangNein')}</dd>
+                    </div>
+                  </dl>
+                  {kind.fehltAm.length ? (
+                    <Pille ton="info" className="self-start whitespace-normal">
+                      {t('karte.fehltAm', { daten: kind.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
+                    </Pille>
+                  ) : null}
+                  <Link
+                    href={{ pathname: '/mein-bereich/kinder/[id]', params: { id: kind.id } }}
+                    prefetch={false}
+                    aria-label={t('karte.oeffnenAria', { name: kind.name })}
+                    className="mt-1 inline-flex min-h-12 druck items-center gap-3 self-start rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 after:absolute after:inset-0 hover:text-weiss"
+                  >
+                    {t('karte.oeffnen')}
+                    <ArrowRight
+                      aria-hidden
+                      className="size-5 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                    />
+                  </Link>
+                </FliesenZeile>
               </article>
             </li>
           ))}

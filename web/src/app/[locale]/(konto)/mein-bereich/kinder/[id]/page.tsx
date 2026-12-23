@@ -20,6 +20,7 @@ import { Kinderzugang, type KinderzugangTexte } from '@/components/kinder/Kinder
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, ZurueckLink } from '@/components/mein-bereich/Bausteine';
 import { Lernweg } from '@/components/mein-bereich/Lernweg';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
@@ -49,7 +50,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const STATUS_TON = { anwesend: 'gruen', verspaetet: 'info', entschuldigt: 'sand', fehlt: 'fehler' } as const;
+const STATUS_STERN = {
+  anwesend: 'bg-gold',
+  verspaetet: 'bg-tuerkis',
+  entschuldigt: 'bg-rand',
+  fehlt: 'bg-fehler',
+} as const;
 
 /**
  * Eltern › Kind (AUFTRAG 3.5, ADR 0026): nächster Termin, „Kind fehlt“ melden, Anwesenheitsverlauf, Fortschritt je Stufe
@@ -231,47 +237,49 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
       </nav>
 
       {/* EK-2: Karten nur so hoch wie ihr Inhalt (keine gestreckte Leerfläche neben der längeren Nachbarkarte) */}
-      <div className="grid items-start gap-4 lg:grid-cols-2 print:hidden">
+      <div className="grid items-start gap-6 xl:grid-cols-2 print:hidden">
         <section
           id="termin"
           aria-labelledby="naechster-titel"
-          className="flex scroll-mt-6 flex-col gap-4 rounded-lg bg-gruen-950 p-6 text-weiss"
+          className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-1.5 text-weiss xl:grid-cols-1"
         >
-          <h2 id="naechster-titel" className="text-18 font-bold text-gruen-100">
-            {t('naechsterTitel')}
-          </h2>
-          {naechster ? (
-            <div className="flex flex-col gap-1">
-              <p className="font-display text-30 leading-tight">{datumText(naechster.datum, sprache, 'tag')}</p>
-              <p className="text-20 tabular-nums">{zeitspanne(naechster.beginn, naechster.ende)}</p>
-              <p className="text-gruen-100">
-                {text(gruppenName.get(naechster.gruppeId), sprache)}
-                {ortVon.get(naechster.gruppeId) ? ` · ${t('ort', { ort: ortVon.get(naechster.gruppeId)! })}` : ''}
-              </p>
-            </div>
-          ) : (
-            <p>{t('keinTermin')}</p>
-          )}
-          {danach.length ? (
-            <div className="flex flex-col gap-1 border-t border-gruen-800 pt-3">
-              <p className="text-16 font-bold text-gruen-100">{t('danach')}</p>
-              <ul className="flex flex-col gap-0.5 text-16">
-                {danach.map((x) => (
-                  <li key={x.id} className={cn('tabular-nums', x.ausgefallen && 'text-gruen-100 line-through')}>
-                    {datumZeit(x.datum, x.beginn, x.ende)}
-                    {x.ausgefallen ? <span className="ms-2 no-underline">({t('ausgefallen')})</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {/* Dieselbe Fliese wie in der Übersicht der Kinder */}
+          <div className="overflow-clip xl:h-48">
+            <Fliese kennung={id} className="size-full object-cover" />
+          </div>
+          <div className="flex flex-col gap-4 bg-gruen-950 p-5 md:p-7">
+            <h2 id="naechster-titel" className="text-18 font-bold text-gruen-100">
+              {t('naechsterTitel')}
+            </h2>
+            {naechster ? (
+              <div className="flex flex-col gap-1">
+                <p className="font-display text-30 leading-tight font-bold md:text-36">{datumText(naechster.datum, sprache, 'tag')}</p>
+                <p className="zeit text-30 leading-tight text-gold">{zeitspanne(naechster.beginn, naechster.ende)}</p>
+                <p className="text-gruen-100">
+                  {text(gruppenName.get(naechster.gruppeId), sprache)}
+                  {ortVon.get(naechster.gruppeId) ? ` · ${t('ort', { ort: ortVon.get(naechster.gruppeId)! })}` : ''}
+                </p>
+              </div>
+            ) : (
+              <p>{t('keinTermin')}</p>
+            )}
+            {danach.length ? (
+              <div className="flex flex-col gap-1 border-t border-gruen-800 pt-3">
+                <p className="text-16 font-bold text-gruen-100">{t('danach')}</p>
+                <ul className="flex flex-col gap-0.5 text-16">
+                  {danach.map((x) => (
+                    <li key={x.id} className={cn('tabular-nums', x.ausgefallen && 'text-gruen-100 line-through')}>
+                      {datumZeit(x.datum, x.beginn, x.ende)}
+                      {x.ausgefallen ? <span className="ms-2 no-underline">({t('ausgefallen')})</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
         </section>
 
-        <section
-          id="kind-fehlt"
-          aria-labelledby="fehlen-titel"
-          className="flex scroll-mt-6 flex-col gap-4 flaeche p-5 md:p-6"
-        >
+        <section id="kind-fehlt" aria-labelledby="fehlen-titel" className="flex scroll-mt-6 flex-col gap-4 p-5 flaeche md:p-6">
           <div className="flex items-start gap-3">
             <CalendarX2 aria-hidden className="mt-1 size-7 shrink-0 max-md:hidden" />
             <div className="flex flex-col gap-1">
@@ -302,13 +310,15 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
           {uebersicht.anwesenheit.length ? (
             <div className="flex flex-col gap-4">
               <p className="max-w-text text-pretty">{t('anwesenheitSatz', { gesamt: uebersicht.anwesenheit.length, ...zaehlung })}</p>
-              <ul className="flex flex-wrap gap-2">
+              {/* Ein Stern je Termin, der neueste zuerst: Gold = da, Türkis = später, Sand = entschuldigt, Rot = gefehlt */}
+              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6">
                 {uebersicht.anwesenheit.slice(0, 12).map((a, i) => (
-                  <li key={`${a.datum}-${i}`}>
-                    <Pille ton={STATUS_TON[a.status]}>
-                      <span className="tabular-nums">{datumText(a.datum, sprache)}</span>
-                      <span className="font-normal">{t(`status.${a.status}`)}</span>
-                    </Pille>
+                  <li key={`${a.datum}-${i}`} className="flex flex-col items-center gap-2 bg-weiss px-1 py-4 text-center">
+                    <span aria-hidden className={cn('size-12 sternform', STATUS_STERN[a.status])} />
+                    <span className="text-16 leading-tight">
+                      <span className="block font-bold tabular-nums">{datumText(a.datum, sprache)}</span>
+                      {t(`status.${a.status}`)}
+                    </span>
                   </li>
                 ))}
               </ul>

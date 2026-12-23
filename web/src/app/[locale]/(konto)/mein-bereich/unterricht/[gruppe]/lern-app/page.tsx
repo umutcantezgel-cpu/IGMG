@@ -210,7 +210,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
             </form>
 
             {gewaehlt && lektionen.length ? (
-              <form action={lernappZuweisen} className="flex flex-col gap-4 rounded-md bg-papier p-4 md:p-5">
+              <form action={lernappZuweisen} className="flex flex-col gap-4 bg-gruen-50 p-5 md:p-7">
                 <input type="hidden" name="sprache" value={sprache} />
                 <input type="hidden" name="gruppe" value={gruppeId} />
                 <input type="hidden" name="kurs" value={gewaehlt.kurs} />
@@ -253,7 +253,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
 
       <Abschnitt id="zuweisungen" Icon={ClipboardList} titel={tl('zuweisungen.titel')} text={tl('zuweisungen.hinweis')}>
         {stand.zuweisungen.length ? (
-          <ul className="flex flex-col divide-y divide-linie">
+          <ul className="flex flex-col divide-y-2 divide-tinte">
             {stand.zuweisungen.map((z) => {
               const titel = zuweisungsTitel(z);
               return (
@@ -286,7 +286,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
 
       <Abschnitt id="abgaben" Icon={PenLine} titel={tl('abgaben.titel')} text={tl('abgaben.text')}>
         {abgaben.length ? (
-          <ul className="flex flex-col divide-y divide-linie">
+          <ul className="flex flex-col divide-y-2 divide-tinte">
             {abgaben.map((a) => (
               <li key={a.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">

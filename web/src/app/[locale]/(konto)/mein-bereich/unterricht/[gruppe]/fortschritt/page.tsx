@@ -158,7 +158,7 @@ export default async function FortschrittSeite({
           <div className="flex flex-col gap-3">
             <h3 className="text-20">{tf('hifz.zuletzt')}</h3>
             {hifz?.length ? (
-              <ul className="flex flex-col divide-y divide-linie">
+              <ul className="flex flex-col divide-y-2 divide-tinte">
                 {hifz.map((h) => (
                   <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
                     <span>

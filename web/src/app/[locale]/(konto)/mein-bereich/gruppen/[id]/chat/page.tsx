@@ -178,10 +178,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
       ) : null}
 
       {lage === 'einwilligungFehlt' && !leitung ? (
-        <section
-          aria-labelledby="freigabe-titel"
-          className="flex flex-col items-start gap-4 flaeche p-6 md:flex-row md:p-8"
-        >
+        <section aria-labelledby="freigabe-titel" className="flex flex-col items-start gap-4 p-6 flaeche md:flex-row md:p-8">
           <Zustandsgrafik art="leer" groesse={72} />
           <div className="flex max-w-text flex-col gap-3">
             <h2 id="freigabe-titel" className="text-24">
@@ -209,7 +206,7 @@ export default async function ChatSeite({ params, searchParams }: PageProps<'/[l
         />
       )}
 
-      <aside aria-label={t('chatRegeln.titel')} className="flex flex-col gap-2 rounded-lg bg-sand px-5 py-4 text-16 text-tinte-2">
+      <aside aria-label={t('chatRegeln.titel')} className="flex flex-col gap-2 bg-gruen-50 px-5 py-4 text-16 text-tinte-2 md:px-6">
         {/* GC-11: Symbol an der ersten Zeile, schrumpft beim Umbruch nicht */}
         <p className="flex items-start gap-2 font-bold text-tinte">
           <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen-700" />

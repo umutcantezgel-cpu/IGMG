@@ -104,7 +104,7 @@ export default async function ModerationSeite({
 
       <Abschnitt id="kanaele" Icon={MessagesSquare} titel={tm('kanaeleTitel')}>
         {kanaele.length ? (
-          <ul className="flex flex-col divide-y divide-linie">
+          <ul className="flex flex-col divide-y-2 divide-tinte">
             {kanaele.map((kanal) => {
               const pause = kanal.status === 'aktiv';
               return (
@@ -150,10 +150,7 @@ export default async function ModerationSeite({
                 <li
                   key={m.id}
                   id={`meldung-${m.id}`}
-                  className={cn(
-                    'scroll-mt-6 rounded-lg border p-4 md:p-5',
-                    geoeffnet ? 'border-2 border-gruen-700 bg-weiss' : 'border-linie bg-papier',
-                  )}
+                  className={cn('scroll-mt-6 border-t-2 p-5 md:p-7', geoeffnet ? 'border-gruen-700 bg-weiss' : 'border-tinte bg-weiss')}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1">

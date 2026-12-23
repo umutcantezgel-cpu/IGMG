@@ -149,7 +149,7 @@ export default async function KalenderSeite() {
               </div>
             </section>
             <div className="max-lg:order-last">
-              <DruckKnopf website>
+              <DruckKnopf>
                 <Printer aria-hidden className="size-5" />
                 <span>{t('drucken')}</span>
               </DruckKnopf>

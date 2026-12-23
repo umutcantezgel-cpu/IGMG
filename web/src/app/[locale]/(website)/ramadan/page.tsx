@@ -208,7 +208,7 @@ export default async function RamadanSeite() {
                 </p>
               ) : null}
               <div>
-                <DruckKnopf website>
+                <DruckKnopf>
                   <Printer aria-hidden className="size-5" />
                   <span>{t('imsakiye.drucken')}</span>
                 </DruckKnopf>

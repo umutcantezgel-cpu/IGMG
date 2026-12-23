@@ -7,6 +7,7 @@ import type { AbrufErgebnis, ChatNachricht } from '@/lib/chat/dienst';
 import { verbindeSignal } from '@/lib/echtzeit/signal';
 import { chatAbstand } from '@/lib/echtzeit/takt';
 import type { SchreibGrund } from '@/lib/chat/regeln';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { klassen } from '@/lib/klassen';
 import {
   bestaetigeChatRegeln,
@@ -285,11 +286,11 @@ export function ChatFenster({
         {texte.titel}
       </h2>
       {istLeitung ? (
-        <header className="flex justify-end border-b border-linie px-4 py-3 md:px-6">
+        <header className="flex justify-end border-b-2 border-tinte px-4 py-3 md:px-6">
           <button
             type="button"
             onClick={() => void pause(z.schreiben !== 'pausiert')}
-            className="min-h-12 rounded-md border-2 border-gruen-700 px-4 font-bold text-gruen-800 hover:bg-gruen-50"
+            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             {z.schreiben === 'pausiert' ? texte.moderation.fortsetzen : texte.moderation.pausieren}
           </button>
@@ -304,7 +305,7 @@ export function ChatFenster({
         aria-relevant="additions"
         className="relative max-h-(--hoehe-chat) min-h-64 overflow-y-auto px-4 py-4 md:px-6"
       >
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-5">
           {!geladen ? <li className="text-tinte-2">{texte.laedt}</li> : null}
           {geladen && !z.nachrichten.length ? <li className="text-tinte-2">{texte.leer}</li> : null}
           {z.nachrichten.map((n) => (
@@ -329,6 +330,7 @@ export function ChatFenster({
                    Knopf, damit Name und Knopf auf einer Linie stehen – auch wenn die Zeit in die zweite Zeile rückt. */
                 <div className="grid raster-aktion items-start gap-x-3">
                   <span data-namenszeile className="flex min-w-0 flex-wrap items-center gap-x-2 text-16 text-tinte-2">
+                    <Sternmarke name={n.name} className="size-10 text-16" />
                     <span className="inline-flex min-h-11 items-center font-bold text-tinte">{n.name}</span>
                     {n.leitung ? <Plakette text={texte.lehrkraft} /> : null}
                     <time dateTime={n.zeit}>{uhr.format(new Date(n.zeit))}</time>
@@ -346,8 +348,9 @@ export function ChatFenster({
               )}
               <p
                 className={klassen(
-                  'rounded-lg px-4 py-2.5 text-18 wrap-anywhere whitespace-pre-wrap',
-                  n.text === null ? 'bg-sand text-tinte-2 italic' : n.eigen ? 'bg-gruen-700 text-weiss' : 'bg-papier text-tinte',
+                  'px-5 py-3 text-18 wrap-anywhere whitespace-pre-wrap md:text-20',
+                  n.eigen ? 'rounded-t-lg rounded-bl-lg' : 'rounded-r-lg rounded-bl-lg',
+                  n.text === null ? 'bg-sand text-tinte-2 italic' : n.eigen ? 'bg-kobalt text-weiss' : 'bg-gruen-100 text-tinte',
                 )}
               >
                 {n.text ?? texte.entfernt}
@@ -369,7 +372,7 @@ export function ChatFenster({
         </ol>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-linie px-4 py-3 md:px-6">
+      <div className="flex flex-col gap-2 border-y-2 border-tinte px-4 py-4 md:px-6">
         {z.schreiben === 'regelnFehlen' ? (
           <div className="flex flex-col gap-2 rounded-md bg-papier p-4 max-sm:-mx-4 max-sm:rounded-none">
             <h3 className="text-20">{texte.regelnTitel}</h3>
@@ -378,7 +381,7 @@ export function ChatFenster({
             <button
               type="button"
               onClick={() => void regelnOk()}
-              className="min-h-12 self-start rounded-md bg-gruen-700 px-5 font-bold text-weiss hover:bg-gruen-800"
+              className="min-h-12 druck cursor-pointer self-start rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
             >
               {texte.regelnBestaetigen}
             </button>
@@ -416,7 +419,7 @@ export function ChatFenster({
           <button
             type="submit"
             disabled={gesperrt || sendet || !text.trim() || zeichen > MAX}
-            className="col-start-2 row-start-2 min-h-12 cursor-pointer rounded-md border-2 border-transparent bg-gruen-700 px-5 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-not-allowed disabled:border-dashed disabled:border-rand disabled:bg-sand disabled:text-tinte-2 sm:row-start-1"
+            className="col-start-2 row-start-2 min-h-12 druck cursor-pointer rounded-pill border-2 border-transparent bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-not-allowed disabled:border-dashed disabled:border-rand disabled:bg-sand disabled:text-tinte-2 sm:row-start-1"
           >
             {texte.senden}
           </button>
@@ -542,13 +545,16 @@ function MeldeDialog({
         <Hilfe text={texte.hilfe} nummer={texte.hilfeNummer} />
         {/* Im schmaleren Dialog (GM-1) passen beide Knöpfe auf dem Telefon nicht nebeneinander: dort untereinander in voller Breite */}
         <div className="flex flex-wrap gap-3 max-sm:flex-col">
-          <button type="submit" className="min-h-12 rounded-md bg-gruen-700 px-5 font-bold text-weiss hover:bg-gruen-800">
+          <button
+            type="submit"
+            className="min-h-12 druck cursor-pointer rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+          >
             {texte.meldenSenden}
           </button>
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="min-h-12 rounded-md border-2 border-gruen-700 px-5 font-bold text-gruen-800"
+            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-tinte px-6 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             {texte.abbrechen}
           </button>

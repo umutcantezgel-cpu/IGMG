@@ -185,7 +185,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
           {passkeysErlaubt ? (
             <div className="flex flex-col gap-6">
               {details.passkeys.length ? (
-                <ul className="flex flex-col divide-y divide-linie rounded-md border border-linie">
+                <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
                   {details.passkeys.map((p) => {
                     const name = p.name || t('konto.passkeys.ohneName');
                     return (
@@ -225,7 +225,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
       )}
 
       <Abschnitt id="sitzungen" Icon={MonitorSmartphone} titel={t('konto.sitzungen.titel')} text={t('konto.sitzungen.text')}>
-        <ul className="flex flex-col divide-y divide-linie rounded-md border border-linie">
+        <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
           {details.sitzungen.map((x) => {
             const geraet = [x.geraet.browser, x.geraet.system].filter(Boolean).join(' · ') || t('konto.sitzungen.unbekannt');
             return (

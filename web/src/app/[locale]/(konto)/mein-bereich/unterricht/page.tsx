@@ -1,18 +1,21 @@
-import { ArrowRight, CalendarDays, ClipboardCheck, MapPin, UsersRound } from 'lucide-react';
+import { ArrowUpRight, ClipboardCheck, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
-import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { DatumsMarke, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Wochenband } from '@/components/mein-bereich/Wochenband';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
+import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
-import { datumText, wochenFenster, wochentagKurz, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
+import { localeFuer, wochenFenster, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
 import { termineDerLeitung } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { erfassteAnwesenheiten, gruppenDerLeitung } from '@/server/queries/mein-bereich/unterricht';
@@ -49,36 +52,47 @@ export default async function UnterrichtSeite() {
   const erfasst = await erfassteAnwesenheiten(heuteTermine.map((x) => x.id));
   const name = new Map(gruppen.map((g) => [g.id, text(g.name, sprache)]));
   const ort = new Map(gruppen.map((g) => [g.id, g.ort]));
+  const teil = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(localeFuer(sprache), { ...o, timeZone: 'UTC' }).format(new Date(`${heute}T12:00:00Z`));
 
   return (
     <MeinBereichRahmen konto={k} aktuell="unterricht" titel={t('titel')} untertitel={t('untertitel')} sprachZiel="/mein-bereich/unterricht">
-      <section
-        id="heute"
-        aria-labelledby="heute-titel"
-        className="scroll-mt-6 overflow-hidden flaeche"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-gruen-950 px-5 py-4 md:px-7">
-          <h2 id="heute-titel" className="flex items-center gap-3 text-30 font-bold text-weiss">
-            <ClipboardCheck aria-hidden className="size-6 text-gruen-100" />
+      <section id="heute" aria-labelledby="heute-titel" className="grid scroll-mt-6 gap-1.5 menu:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+        <div className="relative isolate flex min-h-56 flex-col justify-between gap-6 overflow-clip bg-gruen-950 p-5 text-weiss md:p-7">
+          <Gitter
+            art="acht"
+            groesse={140}
+            winkel={67.5}
+            strich={1.6}
+            className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
+          />
+          <h2 id="heute-titel" className="text-30 font-bold text-weiss">
             {t('heute.titel')}
           </h2>
-          <p className="text-18 text-gruen-100">{datumText(heute, sprache, 'tag')}</p>
+          <time dateTime={heute} className="flex items-end gap-4">
+            <span className="zeit text-ziffer leading-[0.8] text-gold">{Number(heute.slice(8, 10))}</span>
+            <span className="flex flex-col font-display text-24 leading-tight font-bold">
+              {teil({ weekday: 'long' })}
+              <span className="font-text text-18 font-normal text-gruen-100">{teil({ month: 'long', year: 'numeric' })}</span>
+              <span className="font-text text-18 font-normal text-gruen-100">{hijriText(heute, sprache)}</span>
+            </span>
+          </time>
         </div>
         {heuteTermine.length ? (
-          <ul className="divide-y-2 divide-tinte">
+          <ul className="grid gap-1.5">
             {heuteTermine.map((termin) => {
               const gruppe = name.get(termin.gruppeId) ?? termin.gruppe;
               const zeit = zeitspanne(termin.beginn, termin.ende);
               const anzahl = erfasst.get(termin.id) ?? 0;
               return (
-                <li key={termin.id} className="flex flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-7">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    {zeit ? <p className="zeit text-48 leading-none">{zeit}</p> : null}
-                    <p className="text-20 font-bold">{gruppe}</p>
-                    <p className="flex flex-wrap items-center gap-2 text-16 text-tinte-2">
+                <li key={termin.id} className="flex flex-col justify-between gap-6 bg-gold p-5 text-tinte md:p-7">
+                  <div className="flex min-w-0 flex-col gap-2">
+                    {zeit ? <p className="zeit text-display-2 leading-none">{zeit}</p> : null}
+                    <p className="text-24 leading-tight font-bold text-balance">{gruppe}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-18">
                       {ort.get(termin.gruppeId) ? (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin aria-hidden className="size-4" />
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin aria-hidden className="size-5" />
                           {ort.get(termin.gruppeId)}
                         </span>
                       ) : null}
@@ -93,9 +107,9 @@ export default async function UnterrichtSeite() {
                     }}
                     prefetch={false}
                     aria-label={t(anzahl ? 'heute.korrigierenAria' : 'heute.anwesenheitAria', { gruppe, zeit })}
-                    className={`${anzahl ? KNOPF_SEKUNDAER : KNOPF_PRIMAER} self-start md:self-center`}
+                    className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-tinte px-6 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
                   >
-                    <ClipboardCheck aria-hidden className="size-5" />
+                    <ClipboardCheck aria-hidden className="size-6" />
                     {t(anzahl ? 'heute.korrigieren' : 'heute.anwesenheit')}
                   </Link>
                 </li>
@@ -103,79 +117,72 @@ export default async function UnterrichtSeite() {
             })}
           </ul>
         ) : (
-          <div className="p-5 md:p-7">
-            <LeerHinweis text={t('heute.leer')} />
+          <div className="flex items-center bg-gruen-100 p-5 md:p-7">
+            <p className="max-w-text font-display text-30 leading-tight font-bold text-balance md:text-36">{t('heute.leer')}</p>
           </div>
         )}
       </section>
 
-      <Abschnitt id="woche" Icon={CalendarDays} titel={t('woche.titel')}>
+      <section aria-labelledby="woche-titel" className="flex flex-col gap-6">
+        <h2 id="woche-titel" className="text-display-2 font-bold">
+          {t('woche.titel')}
+        </h2>
         {spaeter.length ? (
-          <ul className="flex flex-col divide-y-2 divide-tinte">
-            {spaeter.map((termin) => (
-              <li key={termin.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-                <DatumsMarke tag={wochentagKurz(termin.datum, sprache)} datum={termin.datum.slice(8, 10)} />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <Link
-                    href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: termin.gruppeId } }}
-                    prefetch={false}
-                    className="font-bold text-tinte no-underline hover:text-gruen-800 hover:underline"
-                  >
-                    {name.get(termin.gruppeId) ?? termin.gruppe}
-                  </Link>
-                  <span className="text-16 text-tinte-2 tabular-nums">
-                    {datumText(termin.datum, sprache)}
-                    {termin.beginn ? ` · ${zeitspanne(termin.beginn, termin.ende)}` : ''}
-                  </span>
-                </div>
-                {termin.ausgefallen ? <Pille ton="warnung">{t('heute.ausgefallen')}</Pille> : null}
-              </li>
-            ))}
-          </ul>
+          <Wochenband
+            heute={heute}
+            sprache={sprache}
+            ausfall={t('heute.ausgefallen')}
+            termine={spaeter.map((x) => ({
+              id: x.id,
+              gruppeId: x.gruppeId,
+              gruppe: name.get(x.gruppeId) ?? x.gruppe,
+              datum: x.datum,
+              zeit: zeitspanne(x.beginn, x.ende),
+              ausgefallen: x.ausgefallen,
+            }))}
+          />
         ) : (
-          <p className="text-tinte-2">{t('woche.leer')}</p>
+          <p className="text-20 text-tinte-2">{t('woche.leer')}</p>
         )}
-      </Abschnitt>
+      </section>
 
-      <section aria-labelledby="gruppen-titel" className="flex flex-col gap-4">
-        <h2 id="gruppen-titel" className="text-30 font-bold">
+      <section aria-labelledby="gruppen-titel" className="flex flex-col gap-6">
+        <h2 id="gruppen-titel" className="text-display-2 font-bold">
           {t('gruppen.titel')}
         </h2>
         {gruppen.length ? (
-          <ul className="grid gap-3 md:grid-cols-2">
-            {gruppen.map((g) => {
-              const n = text(g.name, sprache);
-              return (
-                <li key={g.id} className="flex">
-                  <Link
-                    href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
-                    prefetch={false}
-                    className="group flex w-full druck flex-col gap-3 flaeche p-5 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte"
-                  >
-                    <span className="flex items-start justify-between gap-3">
-                      <UsersRound aria-hidden className="mt-1 size-7 shrink-0" />
-                      <ArrowRight
-                        aria-hidden
-                        className="mt-1 size-6 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                      />
-                    </span>
+          <ul className="border-b-2 border-tinte">
+            {gruppen.map((g) => (
+              <li key={g.id}>
+                <FliesenZeile kennung={g.id}>
+                  <div className="flex items-start justify-between gap-4">
                     {/* Name = sichtbarer Text mit Zusatz für Screenreader (WCAG 2.5.3: sichtbare Beschriftung im Namen) */}
-                    <span className="font-display text-24 leading-tight font-bold text-balance">
+                    <Link
+                      href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
+                      prefetch={false}
+                      className="font-display text-30 leading-tight font-bold text-balance text-tinte no-underline decoration-gold decoration-3 underline-offset-6 group-hover:underline after:absolute after:inset-0 hover:text-tinte md:text-36"
+                    >
                       <span className="sr-only">{t('gruppen.oeffnen')}: </span>
-                      {n}
+                      {text(g.name, sprache)}
+                    </Link>
+                    <span
+                      aria-hidden
+                      className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45 max-sm:hidden"
+                    >
+                      <ArrowUpRight className="size-5" />
                     </span>
-                    <span className="text-16 text-tinte-2">
-                      {[wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ')}
-                    </span>
-                    <span className="flex flex-wrap gap-2">
-                      <Pille ton="gruen">{t(`rolle.${g.rolle}`)}</Pille>
-                      <Pille>{t('gruppen.lernende', { anzahl: g.lernende })}</Pille>
-                      {g.offeneMeldungen ? <Pille ton="warnung">{t('gruppen.meldungen', { anzahl: g.offeneMeldungen })}</Pille> : null}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+                  </div>
+                  <p className="text-20 text-tinte-2">
+                    {[wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="flex flex-wrap gap-2">
+                    <Pille ton="gruen">{t(`rolle.${g.rolle}`)}</Pille>
+                    <Pille>{t('gruppen.lernende', { anzahl: g.lernende })}</Pille>
+                    {g.offeneMeldungen ? <Pille ton="warnung">{t('gruppen.meldungen', { anzahl: g.offeneMeldungen })}</Pille> : null}
+                  </p>
+                </FliesenZeile>
+              </li>
+            ))}
           </ul>
         ) : (
           <LeerHinweis text={t('gruppen.leer')} rahmen />

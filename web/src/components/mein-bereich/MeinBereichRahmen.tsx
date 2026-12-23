@@ -4,7 +4,7 @@ import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { AbmeldenKnopf } from '@/components/konto/AbmeldenKnopf';
 import { PageHeader } from '@/components/website/PageHeader';
-import { KontoHuelle, kopfName } from '@/components/konto/KontoHuelle';
+import { KontoHuelle } from '@/components/konto/KontoHuelle';
 import type { PfadEintrag } from '@/components/website/Breadcrumbs';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -13,6 +13,7 @@ import { kindDarfPush } from '@/lib/push/abo';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { bereicheFuer, type BereichEintrag, type BereichFunktion, type BereichLage, type BereichSchluessel } from './eintraege';
 import { BereichLeiste } from './BereichLeiste';
+import { Sternmarke } from './Sternmarke';
 import { NeuesHinweis } from './NeuesHinweis';
 
 export const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
@@ -92,7 +93,6 @@ export async function MeinBereichRahmen({
     ...konto.gemeindeRollen.map((r) => t(`kontoart.${r}`)),
     ...(konto.verwaltungsRollen.length ? [t('kontoart.verwaltung')] : []),
   ];
-  const initial = kopfName(konto.anzeigename, sprache).initiale;
   const tn = await getTranslations('meinBereich.neues');
   const gruppen = gruppenZiel(eintraege, sprache);
   const zeile = (thema: 'chat' | 'unterricht' | 'ankuendigung') => ({ eins: tn(`${thema}.eins`), mehr: tn.raw(`${thema}.mehr`) as string });
@@ -103,12 +103,7 @@ export async function MeinBereichRahmen({
       <div className="mx-auto grid max-w-(--container-inhalt) gap-8 px-4 pt-6 pb-abschnitt md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">
-            <span
-              aria-hidden
-              className="flex size-16 shrink-0 items-center justify-center bg-gruen-700 font-display text-24 font-bold text-weiss sternform"
-            >
-              {initial}
-            </span>
+            <Sternmarke name={konto.anzeigename} className="size-16 text-24" />
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-bold">{konto.anzeigename}</span>
               <span className="text-16 text-tinte-2">{kontoarten.join(' · ')}</span>

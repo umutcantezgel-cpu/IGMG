@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import type { AnwesenheitsStatus } from '@/lib/lernen/termine';
 import { klassen } from '@/lib/klassen';
 import { speichereAnwesenheit } from '@/server/actions/unterricht';
@@ -58,30 +59,50 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
   }
 
   return (
-    <section aria-labelledby="anwesenheit-titel" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="anwesenheit-titel" className="text-24">
-          {texte.titel}
-        </h2>
-        <p className="text-18 font-bold text-gruen-800 tabular-nums" aria-live="polite">
-          {texte.zaehler.replace('{anwesend}', String(anwesend)).replace('{gesamt}', String(zeilen.length))}
-        </p>
+    <section aria-labelledby="anwesenheit-titel" className="flex flex-col gap-6">
+      <div className="grid gap-1.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="flex flex-col justify-between gap-6 bg-gruen-950 p-5 text-weiss md:p-7">
+          <h2 id="anwesenheit-titel" className="text-30 leading-tight font-bold text-weiss">
+            {texte.titel}
+          </h2>
+          <p className="font-display text-24 font-bold tabular-nums" aria-live="polite">
+            {texte.zaehler.replace('{anwesend}', String(anwesend)).replace('{gesamt}', String(zeilen.length))}
+          </p>
+        </div>
+        {/* Ein Stern je Kind: Wer da ist, leuchtet gold */}
+        <div aria-hidden className="flex flex-wrap content-center gap-3 bg-kobalt p-5 md:p-7">
+          {zeilen.map((z) => {
+            const s = stand[z.lernendeId];
+            return (
+              <span
+                key={z.lernendeId}
+                className={klassen(
+                  'size-12 transition duration-(--dauer-wechsel) ease-eintritt sternform md:size-16',
+                  s === 'anwesend' ? 'bg-gold' : s === 'verspaetet' ? 'bg-tuerkis-hell' : 'scale-50 bg-weiss/40',
+                )}
+              />
+            );
+          })}
+        </div>
       </div>
       <button
         type="button"
         onClick={() =>
           setStand((s) => Object.fromEntries(Object.keys(s).map((id) => [id, s[id] === 'entschuldigt' ? 'entschuldigt' : 'anwesend'])))
         }
-        className="min-h-12 self-start rounded-md border-2 border-gruen-700 px-4 font-bold text-gruen-800 hover:bg-gruen-50"
+        className="min-h-12 druck cursor-pointer self-start rounded-pill border-2 border-tinte px-6 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
       >
         {texte.alleAnwesend}
       </button>
-      <ul className="flex flex-col divide-y divide-linie flaeche">
+      <ul className="flex flex-col divide-y-2 divide-tinte border-y-2 border-tinte">
         {zeilen.map((z) => (
-          <li key={z.lernendeId} className="flex flex-col gap-3 p-4 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
-            <span className="flex min-w-0 flex-col">
-              <span className="text-20 font-bold">{z.name}</span>
-              {z.fehlmeldung ? <span className="text-16 text-tinte-2">{texte.fehlmeldung}</span> : null}
+          <li key={z.lernendeId} className="flex flex-col gap-4 py-5 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
+            <span className="flex min-w-0 items-center gap-4">
+              <Sternmarke name={z.name} />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-24 leading-tight font-bold">{z.name}</span>
+                {z.fehlmeldung ? <span className="text-16 text-tinte-2">{texte.fehlmeldung}</span> : null}
+              </span>
             </span>
             <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:w-168 xl:shrink-0">
               <legend className="sr-only">{z.name}</legend>
@@ -91,7 +112,7 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
                   <label
                     key={s}
                     className={klassen(
-                      'flex min-h-12 min-w-0 druck cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 px-2 font-bold whitespace-nowrap transition duration-(--dauer-rueckmeldung) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950',
+                      'flex min-h-14 min-w-0 druck cursor-pointer items-center justify-center gap-1.5 rounded-pill border-2 px-2 font-bold whitespace-nowrap transition duration-(--dauer-rueckmeldung) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950',
                       an ? FARBE[s] : UMRISS,
                     )}
                   >
@@ -131,7 +152,7 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
           type="button"
           onClick={() => void speichern()}
           aria-disabled={sendet || undefined}
-          className="min-h-12 rounded-md bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 aria-disabled:cursor-wait aria-disabled:opacity-60"
+          className="min-h-14 druck cursor-pointer rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 aria-disabled:cursor-wait aria-disabled:opacity-60"
         >
           {texte.speichern}
         </button>

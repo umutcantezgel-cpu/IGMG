@@ -131,7 +131,7 @@ export function HeuteInsel({
         {stand.weiter && adressen.kurs[stand.weiter.kurs] ? (
           <a
             href={`${adressen.kurs[stand.weiter.kurs]}/ueben?l=${encodeURIComponent(stand.weiter.lektion)}`}
-            className="flex min-h-14 items-center gap-4 rounded-md bg-gruen-700 px-6 py-4 text-20 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
+            className="flex min-h-14 items-center gap-4 rounded-pill bg-gruen-700 px-6 py-4 text-20 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
           >
             <Sparkles aria-hidden className="size-5 shrink-0" />
             <span className="flex flex-col">

@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   CalendarDays,
   ClipboardCheck,
   History,
@@ -18,6 +17,9 @@ import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { DatumsMarke, KNOPF_LEISE, KNOPF_SEKUNDAER, Pille, ZurueckLink } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Platte } from '@/components/mein-bereich/Platte';
+import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { Link } from '@/i18n/link';
 import type { Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -134,7 +136,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <DatumsMarke tag={wochentagKurz(termin.datum, sprache)} datum={termin.datum.slice(8, 10)} hervor={termin.datum === heute} />
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="font-bold">{datumText(termin.datum, sprache, 'tag')}</span>
+          <span className="text-20 leading-tight font-bold">{datumText(termin.datum, sprache, 'tag')}</span>
           <span className="flex flex-wrap items-center gap-2 text-16 text-tinte-2 tabular-nums">
             {zeitspanne(termin.beginn, termin.ende)}
             {termin.ausgefallen ? <Pille ton="warnung">{tg('ausgefallen')}</Pille> : null}
@@ -198,45 +200,44 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
       zwischen={[{ label: t('titel'), ziel: '/mein-bereich/unterricht' }]}
     >
       <ZurueckLink ziel="/mein-bereich/unterricht" text={tg('zurueck')} />
-      <div className="flex flex-wrap gap-2">
-        <Pille ton="gruen">{t(`rolle.${g.rolle}`)}</Pille>
-        <Pille>{t('gruppen.lernende', { anzahl: g.lernende.length })}</Pille>
-        {chatAn ? (
-          <Pille ton={g.chatModus === 'offen' ? 'info' : 'sand'}>
-            {tg(`chatModus.${g.chatModus}`, { von: g.chatVon, bis: g.chatBis })}
-          </Pille>
-        ) : null}
+      {/* Kopfwand: die Fliese der Gruppe (dieselbe wie in der Übersicht) und die Zahl der Lernenden */}
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-1.5">
+        <div className="min-h-44 overflow-clip md:min-h-60">
+          <Fliese kennung={g.id} className="size-full object-cover" />
+        </div>
+        <div className="flex flex-col justify-between gap-6 bg-gruen-950 p-5 text-weiss md:p-7">
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="zeit text-ziffer leading-[0.8] text-gold">{g.lernende.length}</span>
+            <span className="font-display text-24 leading-none font-bold">{tg('lernendeTitel')}</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Pille ton="gruen">{t(`rolle.${g.rolle}`)}</Pille>
+            {chatAn ? (
+              <Pille ton={g.chatModus === 'offen' ? 'info' : 'sand'} className="whitespace-normal">
+                {tg(`chatModus.${g.chatModus}`, { von: g.chatVon, bis: g.chatBis })}
+              </Pille>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       {werkzeuge.length ? (
-        <section aria-labelledby="werkzeuge-titel" className="flex flex-col gap-4">
+        <section aria-labelledby="werkzeuge-titel">
           <h2 id="werkzeuge-titel" className="sr-only">
             {tg('werkzeuge')}
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {werkzeuge.map(({ schluessel, Icon, titel, text: beschreibung, ziel, zusatz }) => (
-              <li key={schluessel} className="flex">
-                <Link
-                  href={ziel}
-                  prefetch={false}
-                  className="group flex w-full druck items-center gap-4 flaeche p-4 text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-tinte"
-                >
-                  <Icon aria-hidden className="size-7 shrink-0" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="font-display text-24 leading-tight font-bold">{titel}</span>
-                    <span className="text-16 text-pretty text-tinte-2">{beschreibung}</span>
-                    {zusatz ? (
-                      <Pille ton="warnung" className="mt-1 self-start">
-                        {zusatz}
-                      </Pille>
-                    ) : null}
-                  </span>
-                  <ArrowRight
-                    aria-hidden
-                    className="size-6 shrink-0 transition-transform duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
-                  />
-                </Link>
-              </li>
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {werkzeuge.map((w, i) => (
+              <Platte
+                key={w.schluessel}
+                nr={i}
+                Icon={w.Icon}
+                titel={w.titel}
+                text={w.text}
+                ziel={w.ziel}
+                zusatz={w.zusatz}
+                breit={i === 0 && werkzeuge.length % 2 === 1}
+              />
             ))}
           </ul>
         </section>
@@ -260,15 +261,18 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         <div className="min-w-0 xl:col-span-3">
           <Abschnitt id="lernende" Icon={UserRound} titel={tg('lernendeTitel')}>
             {g.lernende.length ? (
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {g.lernende.map((l) => (
-                  <li key={l.id} className="flex flex-col gap-1 rounded-md bg-papier px-4 py-3">
-                    <span className="font-bold">{l.name}</span>
-                    {l.fehltAm.length ? (
-                      <span className="text-16 text-tinte-2">
-                        {tg('fehltAm', { daten: l.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
-                      </span>
-                    ) : null}
+                  <li key={l.id} className="flex items-center gap-4">
+                    <Sternmarke name={l.name} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-20 font-bold">{l.name}</span>
+                      {l.fehltAm.length ? (
+                        <span className="text-16 text-tinte-2">
+                          {tg('fehltAm', { daten: l.fehltAm.map((d) => datumText(d, sprache)).join(', ') })}
+                        </span>
+                      ) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -279,9 +283,10 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         </div>
         <div className="min-w-0 xl:col-span-2">
           <Abschnitt id="leitung" Icon={Users} titel={tg('leitungTitel')}>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-4">
               {g.leitung.map((l, i) => (
-                <li key={`${l.name}-${i}`} className="flex flex-wrap items-center gap-2">
+                <li key={`${l.name}-${i}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-20">
+                  <Sternmarke name={l.name} />
                   <span className="font-bold">{l.ich ? `${l.name} (${tg('ich')})` : l.name}</span>
                   <Pille>{t(`rolle.${l.rolle}`)}</Pille>
                 </li>
