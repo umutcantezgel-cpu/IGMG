@@ -1,11 +1,12 @@
 'use client';
 
-import { CalendarDays, ExternalLink, SunMedium, Table2 } from 'lucide-react';
-import { useActionState, useEffect, useRef } from 'react';
+import { ExternalLink } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useActionState, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
+import { cn } from '@/lib/utils';
 import type { GebetszeitenEinstellung } from '@/lib/validierung/einstellungen';
 import {
   gebeAbgleichFrei,
@@ -21,8 +22,7 @@ import {
   type GebetszeitenZustand,
 } from '@/server/actions/gebetszeiten';
 
-const QUELLE_BILD = { igmg: CalendarDays, import: Table2, berechnung: SunMedium } as const;
-const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
+const feld = 'min-h-12 min-w-0 rounded-md border border-rand bg-weiss px-3 text-18';
 const METHODEN = [
   'Turkey',
   'MuslimWorldLeague',
@@ -47,74 +47,116 @@ function useFokus(z: GebetszeitenZustand) {
   return ref;
 }
 
-/** Aktive Quelle und Bestätigung (C07, G-06). */
-export function QuelleFormular({ start, darf }: { start: Pick<GebetszeitenEinstellung, 'aktiveQuelle' | 'bestaetigt'>; darf: boolean }) {
+const QUELLEN = ['igmg', 'import', 'berechnung'] as const;
+type Quelle = (typeof QUELLEN)[number];
+
+/**
+ * Aktive Quelle und Bestätigung (C07, G-06) als Weiche: drei Nischen, darunter nur der Weg der gewählten Quelle. Die anderen Wege
+ * bleiben eingehängt (halbfertige Eingaben gehen beim Umschauen nicht verloren), gespeichert wird erst mit dem Knopf.
+ */
+export function QuelleFormular({
+  start,
+  darf,
+  bilder,
+  wege,
+}: {
+  start: Pick<GebetszeitenEinstellung, 'aktiveQuelle' | 'bestaetigt'>;
+  darf: boolean;
+  bilder: Record<Quelle, ReactNode>;
+  wege: Record<Quelle, ReactNode>;
+}) {
   const t = useTranslations('verwaltung.gebetszeiten');
   const [z, absenden, laeuft] = useActionState<GebetszeitenZustand, FormData>(speichereQuelle, {});
+  const [wahl, setWahl] = useState<Quelle>(start.aktiveQuelle);
+  // Richtung, aus der der neue Weg hereinkommt; 0 = noch nicht gewechselt
+  const [seite, setSeite] = useState(0);
   const ref = useFokus(z);
   return (
-    <form action={absenden} className="flex flex-col gap-4" noValidate>
-      <div ref={ref}>
-        {z.ok ? (
-          <Meldung art="erfolg" fokus>
-            {t('quelle.gespeichert')}
-          </Meldung>
-        ) : z.fehler ? (
-          <Meldung art="fehler" fokus>
-            {t(`fehler.${z.fehler}` as never)}
-          </Meldung>
-        ) : null}
-      </div>
-      <fieldset className="grid gap-3 md:grid-cols-3" disabled={!darf}>
-        <legend className="mb-3 font-bold">{t('quelle.legende')}</legend>
-        {(['igmg', 'import', 'berechnung'] as const).map((q) => {
-          const Bild = QUELLE_BILD[q];
-          return (
-            <label
-              key={q}
-              className="group flex min-w-0 cursor-pointer flex-col gap-3 border-t-8 border-linie bg-weiss p-5 shadow-s1 has-checked:border-gold has-checked:bg-gruen-950 has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-gruen-700"
-            >
-              <span className="flex items-center justify-between">
-                <Bild aria-hidden strokeWidth={1.5} className="size-12 text-gruen-700 group-has-checked:text-gold" />
+    <div className="flex flex-col">
+      {/* React setzt das Formular nach dem Speichern auf den gespeicherten Stand zurück; der gezeigte Weg folgt ihm */}
+      <form action={absenden} onReset={() => setWahl(start.aktiveQuelle)} className="flex flex-col" noValidate>
+        <fieldset>
+          <legend className="sr-only">{t('quelle.legende')}</legend>
+          <div className="weiche">
+            {QUELLEN.map((q) => (
+              <label key={q} className="weiche-nische">
+                {bilder[q]}
+                <span className="flex min-w-0 flex-col items-start gap-2">
+                  <span className="text-18 leading-tight font-bold text-balance hyphens-auto md:text-24">{t(`quelle.${q}`)}</span>
+                  {start.aktiveQuelle === q ? (
+                    <span className="rounded-pill bg-gold px-2.5 text-16 leading-relaxed font-bold text-tinte">{t('quelle.gilt')}</span>
+                  ) : null}
+                </span>
                 <input
                   type="radio"
                   name="aktiveQuelle"
                   value={q}
                   defaultChecked={start.aktiveQuelle === q}
-                  className="size-6 accent-gruen-700 outline-none"
+                  aria-describedby={`weiche-${q}`}
+                  onChange={() => {
+                    setSeite(QUELLEN.indexOf(q) > QUELLEN.indexOf(wahl) ? 1 : -1);
+                    setWahl(q);
+                  }}
+                  className="weiche-wahl accent-gruen-700"
                 />
-              </span>
-              <span className="flex min-w-0 flex-col gap-1.5 text-24 leading-tight font-bold">
-                {t(`quelle.${q}`)}
-                <span className="text-16 leading-normal font-normal text-tinte-2 group-has-checked:text-gruen-100">
-                  {t(`quelle.${q}Text`)}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
-      <label className="flex cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
-          name="bestaetigt"
-          value="ja"
-          defaultChecked={start.bestaetigt}
-          disabled={!darf}
-          aria-describedby="quelle-bestaetigt-hinweis"
-          className="mt-1 size-5 accent-gruen-700"
-        />
-        <span className="font-bold">{t('quelle.bestaetigt')}</span>
-      </label>
-      <p id="quelle-bestaetigt-hinweis" className="text-16 text-tinte-2">
-        {t('quelle.bestaetigtHinweis')}
-      </p>
-      {darf ? (
-        <Button type="submit" className="self-start" disabled={laeuft}>
-          {t('quelle.speichern')}
-        </Button>
-      ) : null}
-    </form>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div data-dunkel className="flex flex-col gap-5 bg-gruen-950 px-4 py-6 text-weiss md:px-8 md:py-8">
+          {QUELLEN.map((q) => (
+            <p key={q} id={`weiche-${q}`} hidden={q !== wahl} className="max-w-text text-20">
+              {t(`quelle.${q}Text`)}
+            </p>
+          ))}
+          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
+            <div className="flex max-w-text min-w-0 flex-col gap-1">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  name="bestaetigt"
+                  value="ja"
+                  defaultChecked={start.bestaetigt}
+                  disabled={!darf}
+                  aria-describedby="quelle-bestaetigt-hinweis"
+                  className="mt-1 size-5 accent-gold"
+                />
+                <span className="font-bold">{t('quelle.bestaetigt')}</span>
+              </label>
+              <p id="quelle-bestaetigt-hinweis" className="pl-8 text-16 text-gruen-100">
+                {t('quelle.bestaetigtHinweis')}
+              </p>
+            </div>
+            {darf ? (
+              <Button type="submit" className="bg-gold text-gruen-950 hover:bg-lampe hover:text-gruen-950" disabled={laeuft}>
+                {t('quelle.speichern')}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <div ref={ref} className="mt-4 empty:hidden">
+          {z.ok ? (
+            <Meldung art="erfolg" fokus>
+              {t('quelle.gespeichert')}
+            </Meldung>
+          ) : z.fehler ? (
+            <Meldung art="fehler" fokus>
+              {t(`fehler.${z.fehler}` as never)}
+            </Meldung>
+          ) : null}
+        </div>
+      </form>
+      {QUELLEN.map((q) => (
+        <div
+          key={q}
+          hidden={q !== wahl}
+          className={cn('pt-8', q === wahl && seite !== 0 && 'reiterfeld')}
+          style={{ '--seite': seite || 1 } as CSSProperties}
+        >
+          {wege[q]}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -157,7 +199,7 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
           </label>
         ))}
       </fieldset>
-      <fieldset disabled={!darf} className="grid gap-4 sm:grid-cols-3">
+      <fieldset disabled={!darf} className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
         <label className="flex flex-col gap-1 font-bold">
           {t('berechnung.methode')}
           <select name="methode" defaultValue={start.methode} className={feld}>
@@ -189,7 +231,7 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
         <p id="berechnung-anpassungen-hinweis" className="text-16 text-tinte-2">
           {t('berechnung.anpassungenHinweis')}
         </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
           {GEBETE.map((g) => (
             <label key={g} className="flex flex-col gap-1 text-16 font-bold">
               {t(`gebet.${g}`)}
@@ -201,7 +243,7 @@ export function BerechnungFormular({ start, darf }: { start: GebetszeitenEinstel
                 step={1}
                 defaultValue={start.anpassungen[g] ?? 0}
                 aria-invalid={fehler(`anpassung-${g}`) ? true : undefined}
-                className={`${feld} w-24`}
+                className={`${feld} w-full`}
               />
             </label>
           ))}

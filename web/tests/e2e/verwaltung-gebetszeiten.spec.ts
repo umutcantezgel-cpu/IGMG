@@ -30,6 +30,10 @@ test('Gebetszeiten: Import prüfen, übernehmen, öffentlich sehen, wieder entfe
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 
+  // Weiche: Erst die Wahl der Quelle zeigt ihren Weg, die anderen beiden bleiben zu
+  const quelle = page.getByRole('region', { name: t.quelle.titel });
+  await quelle.getByRole('radio', { name: new RegExp(`^${t.quelle.import}`) }).check();
+  await expect(page.getByRole('region', { name: t.berechnung.titel, exact: true })).toBeHidden();
   const importBereich = page.getByRole('region', { name: t.import.titel });
   // Fehlerhafte Datei: Lücke → Zeilenfehler, nichts übernommen
   const fehlerhaft = [
@@ -67,7 +71,6 @@ test('Gebetszeiten: Import prüfen, übernehmen, öffentlich sehen, wieder entfe
   await zeile.getByRole('button', { name: t.importe.entfernen }).click();
   await page.getByRole('dialog', { name: t.importe.entfernenTitel }).getByRole('button', { name: t.importe.entfernenBestaetigen }).click();
   await expect(page).toHaveURL(/\/verwaltung\/gebetszeiten\?entfernt=1$/);
-  const quelle = page.getByRole('region', { name: t.quelle.titel });
   await quelle.getByRole('radio', { name: new RegExp(`^${t.quelle.berechnung}`) }).check();
   await quelle.getByRole('button', { name: t.quelle.speichern }).click();
   await expect(quelle.getByText(t.quelle.gespeichert)).toBeVisible();
