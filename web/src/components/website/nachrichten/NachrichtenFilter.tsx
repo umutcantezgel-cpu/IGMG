@@ -1,8 +1,10 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { LeereWand } from '@/components/website/LeereWand';
+import { gleite } from '@/lib/gestaltung/gleiten';
 import { klassen } from '@/lib/klassen';
 import { KategorieMarke } from './KategorieMarke';
 
@@ -16,7 +18,7 @@ export type NachrichtenFilterChip = { schluessel: string; label: string; anzahl:
  * mit Zustandsgrafik, einem Satz und einem nächsten Schritt: „Alle“ im Filter, sonst der Weg zur Startseite (`leerSchritt`).
  * Texte und Zähler sind Props; die Liste bleibt statisch gerendert. Rechts der Chips steht die Trefferzahl des
  * aktiven Filters als Live-Region (aria-live): Sie wechselt beim Filtern und wird vorgelesen.
- * Unter „Alle“ zeigt `kinder` das Register der übrigen Beiträge, für eine Kategorie `kinderGefiltert` ihr ganzes Register
+ * Beim Wechsel gleiten bleibende Zeilen an ihren neuen Platz (`gleite`). Unter „Alle“ zeigt `kinder` das Register der übrigen Beiträge, für eine Kategorie `kinderGefiltert` ihr ganzes Register
  * nach Jahren (auch die Beiträge, die oben als Aufmacher oder Kachel stehen).
  */
 export function NachrichtenFilter({
@@ -36,15 +38,13 @@ export function NachrichtenFilter({
   kinderGefiltert: Record<string, ReactNode>;
 }) {
   const [filter, setFilter] = useState('alle');
-  /** Die neue Liste blendet erst nach einem Wechsel ein (B-04); beim ersten Laden steht sie sofort da. */
-  const [gewechselt, setGewechselt] = useState(false);
+  const flaeche = useRef<HTMLDivElement>(null);
   const aktiv = kategorien.find((k) => k.schluessel === filter);
   const treffer = aktiv?.anzahl ?? 0;
 
   function waehle(schluessel: string) {
     if (schluessel === filter) return;
-    setGewechselt(true);
-    setFilter(schluessel);
+    gleite(flaeche.current, () => flushSync(() => setFilter(schluessel)));
   }
 
   return (
@@ -77,13 +77,7 @@ export function NachrichtenFilter({
           {aktiv?.zaehl ?? ''}
         </p>
       </div>
-      {/* key: bei jedem Wechsel ein neues Element, damit die Überblendung erneut läuft */}
-      <div
-        key={filter}
-        data-filter={filter}
-        className={gewechselt ? 'blendet-ein' : undefined}
-        style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
-      >
+      <div ref={flaeche} data-filter={filter}>
         {treffer > 0 ? (
           filter === 'alle' ? (
             kinder
@@ -91,7 +85,7 @@ export function NachrichtenFilter({
             (kinderGefiltert[filter] ?? kinder)
           )
         ) : (
-          <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+          <div data-gleitet="leer" className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
             <LeereWand status>
               <p className="max-w-text font-display text-display-2 font-bold text-balance">{texte.leerTitel}</p>
               {filter === 'alle' ? (

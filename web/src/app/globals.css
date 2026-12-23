@@ -825,7 +825,7 @@ html[data-nacht] .licht-folgt {
 }
 @keyframes hereingleiten {
   from {
-    translate: 35% 0;
+    translate: -10% 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

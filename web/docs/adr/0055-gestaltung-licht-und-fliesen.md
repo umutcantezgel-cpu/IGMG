@@ -255,7 +255,7 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     ist ein Farbverlauf in der Schrift. Masken und Filter im Fuß ließen das Rollen am Seitenende stocken.
 16. **Filter gleiten** (`lib/gestaltung/gleiten.ts`): Wechselt eine Liste ihre Auswahl, gleiten die bleibenden Einträge an ihren neuen
     Platz, wegfallende blenden kurz aus, neue kommen nacheinander, und alles darunter rückt mit. Einträge tragen dafür
-    `data-gleitet`. Zuerst bei den Terminen.
+    `data-gleitet`. So bei Terminen, Neuigkeiten und den Vorschlägen der Suche.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

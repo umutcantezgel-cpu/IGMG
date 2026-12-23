@@ -19,14 +19,14 @@ export function NachrichtenRegister({ liste, sprache }: { liste: readonly Nachri
     <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-14 px-4 md:px-8 lg:gap-20">
       {[...jahre].map(([jahr, beitraege]) => (
         <section key={jahr} aria-labelledby={`jahr-${jahr}`} className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
-          <h2 id={`jahr-${jahr}`} className="self-start zeit text-ziffer xl:sticky xl:top-28">
+          <h2 id={`jahr-${jahr}`} data-gleitet={`jahr-${jahr}`} className="self-start zeit text-ziffer xl:sticky xl:top-28">
             {/* Das Kind gleitet, die Überschrift selbst haftet */}
             <span className="inline-block gleitet-herein">{jahr}</span>
           </h2>
           <div className="randrose-feld randrose-fuge">
             <ul className="border-b-2 border-tinte">
               {beitraege.map((n) => (
-                <li key={n.id} data-kategorie={n.kategorie} className="randrose-zeile">
+                <li key={n.id} data-gleitet={n.id} data-kategorie={n.kategorie} className="randrose-zeile">
                   <NachrichtZeile n={n} sprache={sprache} />
                 </li>
               ))}
