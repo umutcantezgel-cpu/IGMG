@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarPlus, CalendarRange, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, Award, CalendarPlus, CalendarRange, UserMinus, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -40,7 +40,7 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
   if (!g) notFound();
   const bearbeiten = darf(a.rollen, 'gruppe.bearbeiten');
   const mitgliederSehen = darf(a.rollen, 'lernende.lesen');
-  const [t, tl, tg, kurse, lehrkraefte, auswahl, chatFunktion, tp] = await Promise.all([
+  const [t, tl, tg, kurse, lehrkraefte, auswahl, chatFunktion, tp, td] = await Promise.all([
     getTranslations('verwaltung.gruppen'),
     getTranslations('verwaltung.lernen'),
     getTranslations('verwaltung.shell'),
@@ -49,6 +49,7 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
     bearbeiten && mitgliederSehen ? ladeMitgliedsAuswahl(g.id) : Promise.resolve([]),
     funktionAn('chat'),
     getTranslations('verwaltung.planer'),
+    getTranslations('verwaltung.druckwerkstatt.gruppe'),
   ]);
   const heute = berlinerDatum(new Date());
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
@@ -270,6 +271,15 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
             ) : (
               <p>{t('mitglieder.leer')}</p>
             )}
+            {g.mitglieder.length ? (
+              <NextLink
+                href={`/verwaltung/druckwerkstatt?vorlage=urkunde&gruppe=${g.id}`}
+                className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+              >
+                <Award aria-hidden className="size-5" />
+                {td('link')}
+              </NextLink>
+            ) : null}
             {bearbeiten && g.status === 'aktiv' ? (
               auswahl.length ? (
                 <form action={mitgliedHinzufuegen} className="flex flex-col gap-3 sm:flex-row sm:items-end">

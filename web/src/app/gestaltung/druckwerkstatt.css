@@ -732,6 +732,10 @@
   inline-size: min(100%, (100svh - 17rem) * var(--v));
   min-inline-size: min(100%, 14rem);
   margin-inline: auto;
+  /* Platz für „Blatt 1 von 3“ über der Leiste zum Drucken */
+  &[data-mehr] {
+    inline-size: min(100%, (100svh - 21rem) * var(--v));
+  }
   &[data-mehr]::before,
   &[data-mehr]::after {
     content: '';

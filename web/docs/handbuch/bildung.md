@@ -80,7 +80,17 @@ Verwaltung → **„Lehrplan“** → **„Planer öffnen“** (oder in der Grup
 5. Je Termin kannst du ein freies **Thema** eintragen (z. B. „Wiederholung“).
 6. Zum Schluss **„Änderungen speichern“**. Die Lehrkräfte sehen den Plan in „Mein Bereich“ bei ihren Terminen.
 
-## 6. Wenn etwas nicht klappt
+## 6. Urkunden für eine Gruppe
+
+Unter **„Gruppen“** die Gruppe öffnen und bei den Mitgliedern **„Urkunden und Schilder für die Gruppe drucken“** antippen. Die Druckwerkstatt öffnet sich mit allen Namen der Gruppe: ein Blatt je Kind.
+
+1. Anlass antippen (Elifbe, Korankurs, Teilnahme, Wettbewerb, Dank) und den Text bei Bedarf ändern.
+2. Nachnamen ergänzen, wo nur ein Anfangsbuchstabe steht.
+3. **„Drucken“** – im Druckfenster „Tatsächliche Größe“ oder 100 % wählen.
+
+Mit denselben Namen gibt es auch Namensschilder, Lesezeichen und Geldumschläge. Die Namen bleiben im Browser und werden nirgends zusätzlich gespeichert.
+
+## 7. Wenn etwas nicht klappt
 
 - „Nicht gespeichert“ in der Tabelle: Der alte Wert steht wieder da. Eingabe prüfen (z. B. Datum in der Zukunft,
   Telefonnummer mit Buchstaben, Mitgliedsnummer schon vergeben).

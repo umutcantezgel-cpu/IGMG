@@ -48,6 +48,8 @@ import { umschlagSeiten } from './Umschlag';
 import { urkundeSeiten } from './Urkunde';
 
 const nieAendern = () => () => {};
+/** Vorlagen, in die eine Gruppe ihre Namen mitbringt */
+const MIT_NAMEN: ReadonlySet<Vorlage> = new Set(['urkunde', 'namensschild', 'lesezeichen', 'umschlag']);
 
 const mehrzahl = (muster: string, n: number) => {
   const teil = (k: string) => new RegExp(`${k} \\{([^}]*)\\}`).exec(muster)?.[1];
@@ -64,12 +66,15 @@ export function Druckwerkstatt({
   start,
   absender,
   website,
+  gruppe,
   texte: t,
 }: {
   vorlage: Vorlage;
   start: Zustand;
   absender: Absender;
   website: string;
+  /** Unterrichtsgruppe, deren Namen schon in den Feldern stehen */
+  gruppe: { id: string; name: string } | null;
   texte: Texte;
 }) {
   const [vorlage, setVorlage] = useState(anfang);
@@ -135,7 +140,7 @@ export function Druckwerkstatt({
     setVorlage(v);
     setBlatt(0);
     // Nur die Vorlage steht in der Adresse, nie ein Text
-    window.history.replaceState(null, '', `?vorlage=${v}`);
+    window.history.replaceState(null, '', `?vorlage=${v}${gruppe ? `&gruppe=${gruppe.id}` : ''}`);
   }
 
   // Nach dem Antippen einer Platte rücken Eingaben und Blatt ins Bild; mit den Pfeiltasten bleibt man bei den Platten
@@ -165,6 +170,11 @@ export function Druckwerkstatt({
               <Lock aria-hidden className="mt-1 size-4 shrink-0" />
               {t.privat}
             </p>
+            {gruppe && MIT_NAMEN.has(vorlage) ? (
+              <p className="mt-2 border-l-6 border-koralle pl-4 text-18 font-bold text-pretty">
+                {setzeEin(t.gruppe.hinweis, { gruppe: gruppe.name })}
+              </p>
+            ) : null}
           </div>
           {vorlage === 'tuerschild' ? (
             <TuerschildEingaben a={alle.tuerschild} setze={setze('tuerschild')} t={t} nr={schildNr} setNr={waehleSchild} />

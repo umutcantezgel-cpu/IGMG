@@ -118,7 +118,8 @@ export const MODULE: readonly Modul[] = [
   {
     schluessel: 'druckwerkstatt',
     pfad: '/verwaltung/druckwerkstatt',
-    recht: 'veranstaltung.lesen',
+    // Die Bildungsarbeit druckt Urkunden und Schilder für ihre Gruppen
+    recht: ['veranstaltung.lesen', 'gruppe.lesen'],
     icon: 'druckwerkstatt',
     gebaut: true,
     gruppe: 'inhalte',
