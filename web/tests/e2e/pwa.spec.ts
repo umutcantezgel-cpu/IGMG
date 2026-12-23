@@ -38,7 +38,7 @@ test('offline: Gebetszeiten aus dem Vorrat, andere Seiten → Offline-Seite', as
   await context.setOffline(false);
   await context.setOffline(true);
   await page.goto('/veranstaltungen').catch(() => undefined);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(fehlerseiten.de.fehlerseiten.offline.titel);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(fehlerseiten.de.fehlerseiten.offline.h2);
   await context.setOffline(false);
 });
 

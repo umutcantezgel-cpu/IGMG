@@ -60,7 +60,9 @@ export function Seitenkopf({
             {zurueck.text}
           </a>
         ) : null}
-        <h1 className={`font-bold text-balance lg:max-w-[74%] ${titelKlasse}`}>{titel}</h1>
+        {/* Arabisch: Der Titel steht immer für sich. Passte er mit der Ersatzschrift noch neben die Einleitung und danach nicht mehr, spränge
+            die Seite beim Laden der Schrift */}
+        <h1 className={`font-bold text-balance lg:max-w-[74%] ${knapp ? 'rtl:basis-full' : ''} ${titelKlasse}`}>{titel}</h1>
         {einleitung ? (
           <p
             className={`max-w-text text-pretty text-licht-text-2 ${klein ? 'text-18 leading-einleitung max-lg:sr-only lg:max-w-[42ch]' : `text-18 ${knapp ? 'leading-snug' : 'leading-normal'} md:max-w-[62%] md:text-24 md:leading-snug`}`}
