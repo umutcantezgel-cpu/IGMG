@@ -120,7 +120,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
               key={schluessel}
               style={{ '--platz': i } as CSSProperties}
               className={cn(
-                'glanz group relative isolate flex flex-col-reverse justify-between gap-5 overflow-hidden px-4 pb-6 md:gap-10 md:p-8 lg:p-10',
+                'group glanz relative isolate flex flex-col-reverse justify-between gap-5 overflow-hidden px-4 pb-6 md:gap-10 md:p-8 lg:p-10',
                 !oben && 'md:flex-col',
                 platz,
                 glasur,

@@ -35,7 +35,7 @@ export async function Direktziele({ ziele }: { ziele: readonly DirektZiel[] }) {
           <div
             key={z.art === 'seite' ? z.href : z.nr}
             className={cn(
-              'glanz group relative isolate flex min-h-44 grow basis-full items-center gap-6 overflow-clip px-4 py-6 text-weiss sm:basis-[calc(50%-0.375rem)] lg:basis-[calc(33.33%-0.75rem)]',
+              'group glanz relative isolate flex min-h-44 grow basis-full items-center gap-6 overflow-clip px-4 py-6 text-weiss sm:basis-[calc(50%-0.375rem)] lg:basis-[calc(33.33%-0.75rem)]',
               einzeln ? 'md:min-h-80 md:px-[max(2rem,calc((100vw-var(--container-inhalt))/2+2rem))]' : 'md:min-h-60 md:px-8',
               glasur.flaeche,
             )}
