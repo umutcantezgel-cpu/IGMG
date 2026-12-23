@@ -1853,7 +1853,7 @@ html[data-lernstand] [data-noch-offen] {
 .rundenstern-heute {
   font-weight: 700;
   color: var(--tag-tinte);
-  background: var(--color-weiss);
+  background: var(--tag-weiss);
 }
 .rundenstern-dran {
   font-weight: 700;
