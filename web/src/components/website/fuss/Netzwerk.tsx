@@ -20,16 +20,7 @@ export const FUSS_NETZWERK = ['igmg', 'reisen', 'hasene', 'gebetskalender', 'kin
  * Server-Komponente ohne Client-Code (K-12). Überschrift und Linkklasse kommen aus dem Fuß, damit alle Spalten gleich sind.
  * Am Telefon eingeklappt (`Klappe`): Die Überschrift ist dort der Griff, darüber steht sie erst ab 768 px (`fuss-kopf`).
  */
-export async function FussNetzwerk({
-  ueberschrift,
-  linkKlasse,
-  vorabladen = true,
-}: {
-  ueberschrift: (titel: string) => ReactNode;
-  linkKlasse: string;
-  /** false im Lernbereich (anderes Wurzel-Layout): kein Vorabladen */
-  vorabladen?: boolean;
-}) {
+export async function FussNetzwerk({ ueberschrift, linkKlasse }: { ueberschrift: (titel: string) => ReactNode; linkKlasse: string }) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('dachverband');
   const texte = { aufDeutsch: t('aufDeutsch'), aufTuerkisch: t('aufTuerkisch') };
@@ -71,7 +62,7 @@ export async function FussNetzwerk({
             );
           })}
           <li>
-            <NextLink href={pfadFuer('/igmg', sprache)} prefetch={vorabladen ? undefined : false} className={linkKlasse}>
+            <NextLink href={pfadFuer('/igmg', sprache)} prefetch={false} className={linkKlasse}>
               {t('netzwerk.mehr')}
             </NextLink>
           </li>

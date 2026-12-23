@@ -1,4 +1,4 @@
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import { type Auswertung, nachIndex } from '../hilfen';
 import type { SchriftLateinAntwort, SchriftLateinAufgabe } from '../schrift_latein';
 import type { SchriftTrAntwort, SchriftTrAufgabe } from '../schrift_tr';
@@ -9,7 +9,7 @@ export const ohneTonLoesbar = (a: Pick<SchriftWahlAufgabe, 'vorgabe'>): boolean 
 
 /** Anzeigereihenfolge der Optionen (deterministisch gemischt). */
 export const schriftWahlReihenfolge = (a: Pick<SchriftWahlAufgabe, 'optionen' | 'schluessel'>): number[] =>
-  gemischteIndizes(a.optionen.length, a.schluessel);
+  auswahlIndizes(a.optionen.length, a.schluessel);
 
 /** Bewertung nach Index. */
 export const bewerteSchriftWahl = (a: SchriftWahlAufgabe, wahl: number): Auswertung => nachIndex(a, wahl);

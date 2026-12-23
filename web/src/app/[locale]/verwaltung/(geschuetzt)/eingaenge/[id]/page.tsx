@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Stamp } from 'lucide-react';
+import { ArrowLeft, Download, Stamp, UserCheck } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { Briefbogen, BriefZeile } from '@/components/verwaltung/brief/Briefbogen';
 import { ART_FARBE } from '@/components/verwaltung/brief/Umschlag';
+import { Statusbalken } from '@/components/verwaltung/freigaben/Statusbalken';
 import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
 import { funktionAn } from '@/lib/funktionen';
 import { ABGESCHLOSSEN, bearbeitungsRecht, EINGANG_STATUS } from '@/lib/eingaenge/arten';
@@ -14,18 +15,19 @@ import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
 import { ibanMaskiert } from '@/lib/lernen/schueler';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { lokaleTeile } from '@/lib/termine';
-import { endgueltigLoeschen, notizHinzufuegen, setzeStatus } from '@/server/actions/eingaenge';
+import { endgueltigLoeschen, notizHinzufuegen } from '@/server/actions/eingaenge';
 import { ladeEingangDetail } from '@/server/queries/verwaltung/eingaenge';
+import { ladeAufnahme } from '@/server/queries/verwaltung/lernende';
 
 /** Randspalte neben dem Brief: Abschnitte unter einer kräftigen Linie statt weiterer Kästen */
 const karte = 'flex flex-col gap-4 border-t-2 border-tinte pt-4';
-const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
 
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
 
 /**
  * Verwaltung › Eingang (C08, Blatt V08): entschlüsselte Angaben – jeder Abruf steht im Audit-Log (G-07) –,
- * Einwilligungen mit Zeitpunkt und Textfassung, Status, interne Notizen, Export und endgültiges Löschen.
+ * Einwilligungen mit Zeitpunkt und Textfassung, interne Notizen, Export und endgültiges Löschen. Der Status steht im Balken am
+ * unteren Rand, bei offenen Voranmeldungen mit dem Sprung zur Karte „Aufnehmen“ (Welle 17).
  * Anmeldung mit Beitrag (ADR 0054): IBAN nur gekürzt, Gesundheitsangaben sichtbar (sie stehen nur mit Einwilligung da).
  */
 export default async function EingangDetail({ params, searchParams }: PageProps<'/[locale]/verwaltung/eingaenge/[id]'>) {
@@ -50,21 +52,28 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
   const tg = await getTranslations('verwaltung.shell');
   // Aufnahme aus der Voranmeldung (O-L01): nur mit Bearbeitungsrecht, Recht „lernende.aufnehmen“ und Schalter
   const aufnahme = d.art === 'voranmeldung' && bearbeiten && darf(a.rollen, 'lernende.aufnehmen') && (await funktionAn('lernplattform'));
-  const kontenAn = aufnahme ? await funktionAn('konten') : false;
+  const [kontenAn, aufgenommen] = aufnahme ? await Promise.all([funktionAn('konten'), ladeAufnahme(d.id)]) : [false, null];
   return (
     <>
       <NextLink href="/verwaltung/eingaenge" className="inline-flex min-h-12 items-center gap-2 self-start font-bold">
         <ArrowLeft aria-hidden className="size-5" />
         {t('detail.zurueckZurListe')}
       </NextLink>
-      <VerwaltungsKopf titel={t('detail.titel', { datum: zeitpunkt(d.erstelltAm) })} kennung={tg('gruppe.kommunikation')} />
+      <VerwaltungsKopf
+        titel={t('detail.titel', {
+          art: t(`detail.titelArt.${d.art}`),
+          bezug: d.bezugTitel ? 'ja' : 'keiner',
+          titel: d.bezugTitel ?? '',
+        })}
+        kennung={tg('gruppe.kommunikation')}
+        einleitung={<time dateTime={d.erstelltAm.toISOString()}>{t('detail.eingegangen', { datum: zeitpunkt(d.erstelltAm) })}</time>}
+      />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Briefbogen
             kopf={t(`art.${d.art}`)}
             zusatz={
               <>
-                {d.bezugTitel ? `${d.bezugTitel} · ` : ''}
                 {t(`status.${d.status}`)} · {t(`sprachen.${d.sprache}` as never)}
               </>
             }
@@ -109,13 +118,14 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
                 <p className="text-tinte-2">{t('detail.keineEinwilligung')}</p>
               )}
             </section>
-            <p className="text-16 text-tinte-2">
+            <p id="eingang-frist" className="text-16 text-tinte-2">
               {/* Offene Eingänge tragen die Höchstfrist (Tor B/C SP-B B4), abgeschlossene die Frist der Art */}
               {!d.loeschenAb
                 ? t('detail.keineFrist')
                 : ABGESCHLOSSEN.has(d.status)
                   ? t('detail.loeschenAb', { datum: datumLang(d.loeschenAb, 'de') })
                   : t('detail.hoechstfrist', { datum: datumLang(d.loeschenAb, 'de') })}
+              {bearbeiten ? <span className="mt-2 block">{t('detail.statusHinweis')}</span> : null}
             </p>
           </Briefbogen>
         </div>
@@ -124,6 +134,7 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
           {aufnahme ? (
             <AufnahmeKarte
               eingangId={d.id}
+              stand={aufgenommen}
               daten={d.daten}
               meldung={typeof sp.aufnahme === 'string' ? sp.aufnahme : undefined}
               einladungen={typeof sp.einladungen === 'string' ? sp.einladungen : undefined}
@@ -131,30 +142,6 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
               lernendeSehen={darf(a.rollen, 'lernende.lesen')}
               kurs={d.kursId && d.bezugTitel ? { id: d.kursId, titel: d.bezugTitel } : null}
             />
-          ) : null}
-          {bearbeiten ? (
-            <section aria-labelledby="eingang-status" className={karte}>
-              <h2 id="eingang-status" className="text-24">
-                {t('detail.status')}
-              </h2>
-              <form action={setzeStatus} className="flex flex-col gap-3">
-                <input type="hidden" name="id" value={d.id} />
-                <label className="flex flex-col gap-1 font-bold">
-                  {t('spalte.status')}
-                  <select name="status" defaultValue={d.status} className={feld}>
-                    {EINGANG_STATUS.map((s) => (
-                      <option key={s} value={s}>
-                        {t(`status.${s}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p className="text-16 text-tinte-2">{t('detail.statusHinweis')}</p>
-                <Button type="submit" className="self-start">
-                  {t('detail.statusSpeichern')}
-                </Button>
-              </form>
-            </section>
           ) : null}
           <section aria-labelledby="eingang-notizen" className={karte}>
             <h2 id="eingang-notizen" className="text-24">
@@ -222,6 +209,18 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
           </section>
         </div>
       </div>
+      {bearbeiten ? (
+        <Statusbalken id={d.id} status={d.status} auswahl={EINGANG_STATUS} hinweis="eingang-frist">
+          {aufnahme && !aufgenommen ? (
+            <Button asChild variant="outline" className="statusbalken-sprung">
+              <a href="#aufnahme">
+                <UserCheck aria-hidden />
+                {t('detail.zurAufnahme')}
+              </a>
+            </Button>
+          ) : null}
+        </Statusbalken>
+      ) : null}
     </>
   );
 }

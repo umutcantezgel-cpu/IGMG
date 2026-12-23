@@ -1,11 +1,11 @@
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import type { Auswertung, BewertungsKontext } from '../hilfen';
 import type { LueckeAntwort, LueckeAufgabe } from '../luecke';
 import { textAuswertung } from './text';
 
 /** `luecke` (Nutzlast in `../luecke.ts`): Anzeigereihenfolge der Optionen. */
 export const lueckeReihenfolge = (a: Pick<LueckeAufgabe, 'optionen' | 'schluessel'>): number[] =>
-  gemischteIndizes(a.optionen?.length ?? 0, a.schluessel);
+  auswahlIndizes(a.optionen?.length ?? 0, a.schluessel);
 
 /** Satz mit gefüllter Lücke (Leerraum an den Rändern zusammengefasst). */
 export const satzMit = (a: Pick<LueckeAufgabe, 'vor' | 'nach'>, wort: string): string =>

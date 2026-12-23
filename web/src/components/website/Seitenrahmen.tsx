@@ -12,7 +12,7 @@ import { Daumenleiste } from './leiste/Daumenleiste';
 import { JsonLd } from './JsonLd';
 import { KonzeptHinweis } from './KonzeptHinweis';
 import { LichtDerZeit } from './LichtDerZeit';
-import type { Bereich, SprachZiel } from './navigation';
+import { sprachAdresse, type Bereich, type SprachZiel } from './navigation';
 import { PrayerTimesBar } from './PrayerTimesBar';
 import { SeitenUebergang } from './SeitenUebergang';
 
@@ -83,6 +83,8 @@ export async function Seitenrahmen({
           Verbindung schon vor dem Öffnen (N1, Messung: erstes Bild 272 ms, showModal 442 ms auf /). */}
       {konzepthinweis ? (
         <KonzeptHinweis
+          sprache={sprache}
+          adressen={{ de: sprachAdresse(sprachZiel, 'de'), tr: sprachAdresse(sprachZiel, 'tr') }}
           texte={{
             titelDe: th('titelDe'),
             titelTr: th('titelTr'),
@@ -90,8 +92,9 @@ export async function Seitenrahmen({
             textTr: th('textTr'),
             blockDe: th('blockDe'),
             blockTr: th('blockTr'),
-            knopfDe: th('knopfDe'),
-            knopfTr: th('knopfTr'),
+            weiterDe: th('weiterDe'),
+            weiterTr: th('weiterTr'),
+            weiterEn: th('weiterEn'),
             einmalDe: th('einmalDe'),
             einmalTr: th('einmalTr'),
             punkteDe: [th('de1'), th('de2'), th('de3'), th('de4')],

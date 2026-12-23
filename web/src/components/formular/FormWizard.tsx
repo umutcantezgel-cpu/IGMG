@@ -13,8 +13,8 @@ import { SendenKnopf } from './SendenKnopf';
  * darüber (Standard).
  */
 const SPALTEN_LG: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
-/** Glasur der erledigten Schritte, der Reihe nach (ADR 0055): Das Formular ist ein Weg aus Fliesen (Koralle bleibt Fehlern und Festen vorbehalten). */
-const GLASUR = ['bg-zypresse text-weiss', 'bg-gold text-tinte', 'bg-salbei text-weiss', 'bg-minze text-tinte', 'bg-gruen-700 text-weiss'];
+/** „Weiter“ und „Absenden“ nehmen am Telefon den Platz neben „Zurück“ ein */
+const WEITER = 'leading-tight max-sm:flex-1 max-sm:px-5';
 /** Platz eines Schritts auf dem Weg: `--wizard-schritt` am Formular läuft zum neuen Schritt, alles andere folgt (formular.css, B-04). */
 const platz = (i: number) => ({ '--i': i }) as CSSProperties;
 
@@ -24,8 +24,8 @@ export type WizardGruppe = { titel: string; hinweis?: string; inhalt: ReactNode 
 export type WizardSchritt = { titel: string; gruppen: WizardGruppe[] };
 
 /**
- * Schrittmarke (K-008): Fliese in Achtsternform; erledigt glasiert mit Häkchen, aktuell in Tiefgrün mit Ziffer, kommend
- * als blasse, noch nicht gesetzte Fliese.
+ * Schrittmarke (K-008): Fliese in Achtsternform; erledigt grün mit Häkchen, aktuell golden mit Ziffer, kommend als blasse,
+ * noch nicht gesetzte Fliese. Jeder erledigte Schritt sieht gleich aus: Bunte Marken wirkten wie eine Bedeutung.
  */
 function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
   return (
@@ -34,8 +34,8 @@ function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
       style={platz(nr - 1)}
       className={cn(
         'grid size-12 shrink-0 place-items-center font-display text-20 font-bold sternform',
-        stand === 'erledigt' && `wizard-gesetzt ${GLASUR[(nr - 1) % GLASUR.length]}`,
-        stand === 'aktuell' && 'bg-tinte text-weiss',
+        stand === 'erledigt' && 'wizard-gesetzt bg-zypresse text-weiss',
+        stand === 'aktuell' && 'bg-gold text-tinte',
         stand === 'kommend' && 'bg-gruen-100 text-tinte',
       )}
     >
@@ -52,6 +52,8 @@ function Schrittmarke({ nr, stand }: { nr: number; stand: Schrittstand }) {
  * Beim Schrittwechsel setzt sich die Marke des erledigten Schritts, die Linie wächst zur nächsten, und der neue Schritt kommt
  * aus der Laufrichtung („Zurück“ von links) – nur in CSS, deshalb nie beim ersten Laden.
  * Erster Absende-Knopf im Formular ist ein unsichtbares „Weiter“: Die Eingabetaste geht vor, nicht zurück.
+ * Am Telefon kurz (Welle 17): `FormularInsel` rollt nach jedem Schritt an den Anfang dieses Blocks, die Überschrift einer
+ * einzelnen Gruppe steht nur für Lesende (sie wiederholt die Schrittzeile), „Zurück“ liegt klein neben „Weiter“.
  */
 export async function FormWizard({
   sprache,
@@ -64,6 +66,7 @@ export async function FormWizard({
   altcha,
   anordnung = 'oben',
   zierde,
+  begleiter,
 }: {
   sprache: 'de' | 'tr' | 'en';
   schritte: WizardSchritt[];
@@ -82,6 +85,8 @@ export async function FormWizard({
   anordnung?: 'oben' | 'seitenleiste';
   /** Schmuck unter der Schrittliste ab 1024 px (nur `seitenleiste`), z. B. `FormularMosaik` */
   zierde?: ReactNode;
+  /** Gegenstand, der mitwächst (nur `seitenleiste`): klein neben der Schrittzeile, ab 1024 px groß unter der Liste */
+  begleiter?: ReactNode;
 }) {
   const t = await getTranslations({ locale: sprache, namespace: 'formulare' });
   const letzter = schritte.length - 1;
@@ -94,11 +99,18 @@ export async function FormWizard({
       data-schritt={schritt}
       style={{ '--wizard-schritt': schritt } as CSSProperties}
       className={cn(
-        'wizard flex flex-col gap-10',
+        'wizard flex flex-col gap-6 lg:gap-10',
         seitenleiste && 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:items-start lg:gap-16',
       )}
     >
-      <nav aria-label={t('wizard.fortschritt')} className={cn('flex flex-col gap-3', seitenleiste && 'lg:sticky lg:top-6')}>
+      <nav
+        aria-label={t('wizard.fortschritt')}
+        className={cn(
+          'grid items-center gap-x-3 gap-y-3 lg:flex lg:flex-col lg:items-stretch',
+          begleiter ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1',
+          seitenleiste && 'lg:sticky lg:top-6',
+        )}
+      >
         {/* Schrittwechsel ohne Fehler: Fokus auf die Schrittzeile (data-fokus), damit Lesende den neuen Schritt hören */}
         <p
           data-fokus={ergebnis ? undefined : true}
@@ -107,8 +119,9 @@ export async function FormWizard({
         >
           {t('wizard.schrittZeile', { nr: schritt + 1, anzahl: schritte.length, titel: schritte[schritt].titel })}
         </p>
+        {begleiter ? <div className="w-18 lg:order-last lg:mt-6 lg:w-64 lg:max-w-full">{begleiter}</div> : null}
         {/* Unter 1024 px: Schrittmarken mit Linien dazwischen, Linie bis einschließlich dem aktuellen Schritt gefüllt; die Liste darunter lesen Lesende */}
-        <div aria-hidden className="flex items-center lg:hidden">
+        <div aria-hidden className="col-span-full flex items-center lg:hidden">
           {schritte.map((s, i) => (
             <Fragment key={s.titel}>
               {i > 0 ? <span className="wizard-linie h-1 flex-1" style={platz(i)} /> : null}
@@ -150,7 +163,7 @@ export async function FormWizard({
         </ol>
         {zierde ? <div className="mt-8 hidden lg:block">{zierde}</div> : null}
       </nav>
-      <div className={'flex min-w-0 flex-col gap-10'}>
+      <div className="flex min-w-0 flex-col gap-8 lg:gap-10">
         {ergebnis ? (
           <FehlerZusammenfassung
             fehler={ergebnis.fehler}
@@ -163,11 +176,23 @@ export async function FormWizard({
         <input type="hidden" name="schritt" value={schritt} />
         <input type="hidden" name="sprache" value={sprache} />
         {schritte.map((s, i) => (
-          <div key={s.titel} hidden={i !== schritt} className="wizard-schritt flex flex-col gap-12" style={platz(i)}>
+          <div key={s.titel} hidden={i !== schritt} className="wizard-schritt flex flex-col gap-10 lg:gap-12" style={platz(i)}>
             {s.gruppen.map((g) => (
-              <fieldset key={g.titel} className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
-                {/* `float`: Die Legende steht dadurch unter der Linie statt auf ihr */}
-                <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold text-balance md:text-36">
+              <fieldset
+                key={g.titel}
+                className={cn(
+                  'm-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4',
+                  s.gruppen.length === 1 && 'max-lg:border-t-0 max-lg:pt-0',
+                )}
+              >
+                {/* `float`: Die Legende steht dadurch unter der Linie statt auf ihr. Allein im Schritt wiederholt sie die Schrittzeile
+                    darüber: dann unter 1024 px nur für Lesende */}
+                <legend
+                  className={cn(
+                    'float-left w-full p-0 font-display text-24 leading-tight font-bold text-balance sm:text-30 md:text-36',
+                    s.gruppen.length === 1 && 'max-lg:sr-only',
+                  )}
+                >
                   {g.titel}
                 </legend>
                 {g.hinweis ? <p className="max-w-text text-18 text-pretty text-tinte-2">{g.hinweis}</p> : null}
@@ -178,30 +203,30 @@ export async function FormWizard({
         ))}
         <Honigtopf label={t('honigtopf')} />
         {schritt === letzter ? altcha : null}
-        <div className="flex flex-col gap-3 border-t-2 border-tinte pt-6 sm:flex-row sm:justify-between">
+        <div className="flex items-stretch gap-3 border-t-2 border-tinte pt-6 sm:justify-between">
           {schritt > 0 ? (
             <button
               type="submit"
               name="richtung"
               value="zurueck"
-              className="inline-flex min-h-14 w-full druck cursor-pointer items-center justify-center gap-3 rounded-pill border-2 border-tinte px-7 text-20 font-bold transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 sm:w-auto"
+              className="inline-flex min-h-14 shrink-0 druck cursor-pointer items-center justify-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 sm:gap-3 sm:px-7 sm:text-20"
             >
               <ArrowLeft aria-hidden className="size-5" />
               {t('wizard.zurueck')}
             </button>
           ) : (
-            <span className="hidden sm:block" />
+            <span className="max-sm:hidden" />
           )}
           {schritt < letzter ? (
             <SendenKnopf
-              className="w-full sm:w-auto"
+              className={WEITER}
               symbol="weiter"
               name="richtung"
               wert="weiter"
               texte={{ senden: t('wizard.weiter'), sendet: t('sendet') }}
             />
           ) : (
-            <SendenKnopf className="w-full sm:w-auto" name="richtung" wert="weiter" texte={{ senden: sendenText, sendet: t('sendet') }} />
+            <SendenKnopf className={WEITER} name="richtung" wert="weiter" texte={{ senden: sendenText, sendet: t('sendet') }} />
           )}
         </div>
       </div>

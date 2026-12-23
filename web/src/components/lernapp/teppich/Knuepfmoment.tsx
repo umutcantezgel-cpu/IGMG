@@ -34,8 +34,8 @@ export function Knuepfmoment({
   const hier = stufe?.stationen.findIndex((s) => s.einheit.schluessel === einheit) ?? -1;
   const station = stufe?.stationen[hier];
   if (!stufe || !station) return null;
-  // acht Felder davor und fünf danach füllen auch den breitesten Bildschirm
-  const nah = stufe.stationen.slice(Math.max(0, hier - 8), hier + 6);
+  // acht Felder davor und neun danach füllen auch einen breiten, niedrigen Bildschirm (schmalere Felder, `--k`)
+  const nah = stufe.stationen.slice(Math.max(0, hier - 8), hier + 10);
   const neu = nah.map((s) => ({ nr: s.nummer, gesamt: s.einheit.lektionen, fertig: s.erledigt }));
   const bisher = neu.map((b, i) => ({ ...b, fertig: alt.get(nah[i]!.einheit.schluessel) ?? 0 }));
   const feld = nah.indexOf(station);

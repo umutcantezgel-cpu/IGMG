@@ -175,3 +175,14 @@ test('Fuß ohne Platzhalter „[…]“ auf Website und im Lernbereich', async (
     expect(await fuss.innerText(), pfad).not.toMatch(/\[[^\]]+\]/);
   }
 });
+
+test('Schmaler Fuß im Lernbereich: Kontakt, Rechtliches, Tag und Nacht; während einer Lektion keiner', async ({ page }) => {
+  await page.goto('/lern-app/de');
+  const fuss = page.locator('footer');
+  await expect(fuss.getByRole('link')).toHaveCount(4);
+  for (const ziel of ['/kontakt', '/datenschutz', '/impressum', '/barrierefreiheit'])
+    await expect(fuss.locator(`a[href="${ziel}"]`)).toBeVisible();
+  await expect(fuss.getByRole('group', { name: de.fuss.ansicht.titel }).getByRole('button')).toHaveCount(3);
+  await page.goto('/lern-app/de/tr-aus-de/wiederholen');
+  await expect(page.locator('footer')).toBeHidden();
+});

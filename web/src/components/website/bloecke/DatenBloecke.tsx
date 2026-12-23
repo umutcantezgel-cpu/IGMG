@@ -110,7 +110,7 @@ export async function KontaktAnsicht({
   const zeile = 'flex min-h-14 items-center gap-4 text-20 font-bold wrap-anywhere md:text-30';
   const verweis = cn(zeile, 'text-tinte underline decoration-2 underline-offset-6 hover:text-gruen-800');
   return (
-    <BlockBand beschriftung={k.id} className="bg-minze text-tinte">
+    <BlockBand beschriftung={k.id} className="minzbuehne text-tinte">
       <div className={cn(BANDMASS, 'grid gap-x-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
         <div className="flex min-w-0 flex-col gap-6 py-12 md:py-abschnitt">
           <BlockKopf id={k.id} titel={k.text} lang={k.lang} />

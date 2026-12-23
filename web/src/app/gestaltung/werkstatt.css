@@ -183,8 +183,8 @@
   position: relative;
   z-index: 2;
 }
-.randrose-zeile:is(:hover, :focus-within) .randrose-ort,
-.randrose-zeile:is(:hover, :focus-within) .randrose-ort > * {
+.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort,
+.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort > * {
   color: var(--color-tinte);
 }
 .randrose,
@@ -205,7 +205,7 @@
 }
 /* Rückfall ohne Anker: jede Zeile, jeder Reiter trägt sein eigenes Zeichen */
 @supports not (top: anchor(--a top)) {
-  .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within) .randrose-ort::before {
+  .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -232,7 +232,7 @@
   }
   /* Gleicher Name mehrfach: Es zählt der letzte im Baum – die Zeile unter Zeiger oder Fokus schlägt die erste sichtbare */
   :nth-child(1 of .randrose-zeile:not([hidden])) .randrose-ort,
-  .randrose-zeile:is(:hover, :focus-within) .randrose-ort {
+  .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort {
     anchor-name: --randrose;
   }
   .randrose-feld {
@@ -281,7 +281,7 @@
       transition-property: top, left, right;
     }
     /* In den Fugen zwischen den Spalten bleibt der Stern noch stehen, bevor er heimkehrt */
-    .randrose-feld:not(:has(.randrose-zeile:is(:hover, :focus-within))) .randrose {
+    .randrose-feld:not(:has(.randrose-zeile:is(:hover, :focus-within, [data-geht-hin]))) .randrose {
       transition-delay: 900ms;
     }
   }
@@ -304,8 +304,9 @@
   }
 }
 
-/* /quran: Das Maß unter jeder Sure zieht sich aus, sobald ihre Zeile hereinrollt (`data-wartet` setzt SurenSuche) */
-@media screen and (prefers-reduced-motion: no-preference) {
+/* /quran: Das Maß unter jeder Sure zieht sich aus, sobald ihre Zeile hereinrollt (`data-wartet` setzt SurenSuche). Am Telefon steht es
+   sofort: Beim schnellen Wischen wüchsen dort Dutzende zugleich */
+@media screen and (width >= 48rem) and (prefers-reduced-motion: no-preference) {
   .suren-mass {
     transform-origin: 0 50%;
     transition: scale var(--dauer-moment) var(--ease-eintritt) 120ms;
@@ -491,16 +492,6 @@
       animation-timeline: --siraze;
       animation-range: cover 40% contain 100%;
       pointer-events: none;
-    }
-  }
-}
-/* Kalender: ein Stern je Tag bis zum nächsten besonderen Tag; die Reihe legt sich beim Hereinrollen */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .tagesreihe {
-      animation: siraze-webt linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
     }
   }
 }

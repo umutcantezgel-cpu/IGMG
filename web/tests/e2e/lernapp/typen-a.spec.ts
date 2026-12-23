@@ -19,7 +19,7 @@ import {
 
 /**
  * Übungstypen aus L2-01 (PLAN §4, §14 Tor L2; KERN 4.0 §4, §7, §8) mit Lektion l03 des Testkurses: Bildkarte, Freitext,
- * Hörübung ohne Ton („Audio folgt“, übersprungen), Hören und wählen, Diktat, Minimalpaar, Lücke, Satzbau, Formen und im
+ * Hören und wählen (die Hörübung ohne Ton kommt nicht vor, am Ende steht ein Hinweis), Diktat, Minimalpaar, Lücke, Satzbau, Formen und im
  * Arabischen Harakat – je Typ per Tastatur (desktop) und per Tippen (telefon), in der deutschen Oberfläche (tr-aus-de) und in
  * der arabischen Oberfläche von rechts nach links (ar-aus-de: harakat, frei mit Bildschirmtastatur, luecke als Freitext).
  * Dazu: Wiedergabe normal und langsam bis `ended`, Rückfall über WAV bei Medienfehler, „Ich kann gerade nicht hören“, axe je
@@ -88,10 +88,7 @@ async function spieleArabisch(page: Page, art: Bedienung) {
   await pruefen(page, t, art);
   await richtig(page, t, art);
 
-  // 3 ohne Ton
-  await expect(page.getByText(t.aufgaben.hoeren.audioFolgt, { exact: true })).toBeVisible();
-  await druecke(page, page.getByRole('button', { name: t.aufgaben.hoeren.ueberspringen, exact: true }), art);
-
+  // 3 Die Hörübung ohne Ton kommt nicht vor (beim Zusammenstellen weggelassen, Hinweis am Ende)
   // 4 Hören und wählen (Bedeutung auf Deutsch)
   await expect(page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleBedeutung })).toBeVisible();
   await axe('hoeren_waehlen');
@@ -196,7 +193,6 @@ test.describe('Übungstypen aus L2-01', () => {
     await richtig(page, t, 'tastatur');
     await schreibe(page, t, 'tastatur', page.getByRole('textbox', { name: t.aufgaben.frei.eingabe }), 'ekmek');
     await richtig(page, t, 'tastatur');
-    await druecke(page, page.getByRole('button', { name: t.aufgaben.hoeren.ueberspringen, exact: true }), 'tastatur');
     await druecke(page, page.getByRole('button', { name: t.aufgaben.hoeren.nichtHoeren, exact: true }), 'tastatur');
     await expect(liveRegion(page)).toHaveText(t.aufgaben.hoeren.uebersprungen);
     // Diktat und Minimalpaar fallen weg: weiter mit der Lücke, Fokus auf der Überschrift
@@ -217,7 +213,6 @@ test.describe('Wiedergabe: Rückfall bei Medienfehler', () => {
     await richtig(page, t, 'tastatur');
     await schreibe(page, t, 'tastatur', page.getByRole('textbox', { name: t.aufgaben.frei.eingabe }), 'ekmek');
     await richtig(page, t, 'tastatur');
-    await druecke(page, page.getByRole('button', { name: t.aufgaben.hoeren.ueberspringen, exact: true }), 'tastatur');
     await anhoeren(page, t, 'tastatur');
     const g = await gehoert(page);
     expect(g.gespielt.map((x) => x.typ)).toEqual(['audio/webm', 'audio/wav']);

@@ -277,6 +277,48 @@
 .bau-riss {
   stroke-dasharray: 1 2;
 }
+/*
+ * Tablet hochkant: Neben der Liste stünde der Bogen klein in viel Leere. Darum wie am Telefon – die Zeichnung haftet oben über die
+ * ganze Breite, die Meilensteine ziehen darunter durch.
+ */
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .bau {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bau-buehne {
+    height: 45svh;
+    margin-inline: -2rem;
+    align-items: flex-end;
+    border-block-end: 4px solid var(--color-gold);
+    /* Das Zeichenbrett reicht von Rand zu Rand: Raster und Bodenschnur laufen neben der Zeichnung weiter (20 Felder hoch) */
+    --feld: calc((45svh - 4px) / 20);
+    --strich: color-mix(in oklab, var(--color-gruen-100) 16%, transparent);
+    background-image:
+      linear-gradient(var(--color-gold) 0 0), linear-gradient(to right, var(--strich) 1px, transparent 0),
+      linear-gradient(var(--strich) 1px, transparent 0);
+    background-size:
+      100% 3px,
+      var(--feld) var(--feld),
+      var(--feld) var(--feld);
+    background-position:
+      0 calc(var(--feld) * 18 - 1.5px),
+      calc(50% + var(--feld) / 2) 0,
+      0 0;
+    background-repeat: no-repeat, repeat, repeat;
+    & > svg {
+      height: 100%;
+    }
+    & .bau-raster {
+      display: none;
+    }
+  }
+  .bau-liste {
+    padding-block: 4rem var(--spacing-abschnitt);
+  }
+  .bau-schritt > div + div {
+    min-height: 30svh;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (timeline-scope: --a)) {
     .bau {
@@ -560,50 +602,80 @@
   --daecher: color-mix(in oklab, var(--color-gruen-700) 34%, transparent);
   --laub: color-mix(in oklab, var(--color-gruen-700) 62%, var(--color-minze));
   --stein: color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 62%);
-  /* Nachtfassung: Der Tag bricht an, blendet aber nicht */
   html[data-nacht] & {
-    --glut: var(--color-salbei);
-    --frueh: color-mix(in oklab, var(--color-salbei), var(--color-gruen-800) 30%);
-    --dunst: color-mix(in oklab, var(--color-salbei), var(--color-gruen-800) 70%);
-    --himmel-tag: var(--color-salbei);
-    --daecher: color-mix(in oklab, var(--color-gruen-950) 45%, transparent);
-    --laub: var(--color-zypresse);
+    --daecher: color-mix(in oklab, var(--color-salbei) 38%, transparent);
+    --laub: color-mix(in oklab, var(--color-salbei), var(--color-gruen-950) 45%);
   }
 }
-/* Der Himmel über dem Weg: Nacht und Tag sind einfarbig, dazwischen liegt das Morgenrot */
-.reise-himmel {
-  flex: none;
-  width: var(--joch);
-  /* Nacht liegt unter dem ganzen Himmel: So reichen die Sterne bis in die Dämmerung und verblassen dort */
-  &:is([data-himmel='morgen'], [data-himmel='tag']) {
-    background: var(--himmel-tag);
+/* Nachts liegen die Wände im Mondlicht, und jedes Fenster mit Licht hat einen kleinen Hof */
+html[data-nacht] .arkade-platz {
+  .fill-weiss {
+    fill: color-mix(in oklab, var(--color-minze) 78%, var(--color-gruen-950));
   }
-  &:last-child {
-    width: 100vw;
+  .fill-minze {
+    fill: color-mix(in oklab, var(--color-minze) 52%, var(--color-gruen-950));
+  }
+  .stroke-minze {
+    stroke: color-mix(in oklab, var(--color-minze) 52%, var(--color-gruen-950));
+  }
+  .stroke-gruen-950 {
+    stroke: color-mix(in oklab, var(--color-salbei) 80%, var(--color-gruen-950));
+  }
+  .reise-bild .fill-lampe {
+    stroke: color-mix(in oklab, var(--color-lampe) 26%, transparent);
+    stroke-width: 16px;
+    paint-order: stroke;
   }
 }
 /*
- * Morgenrot über zwei Stationen: Der Tag kommt als großer Bogen von rechts unten, oben hält sich die Nacht länger. Runde
- * Verläufe statt waagerechter: Auf großen Schirmen zeigten sich sonst senkrechte Streifen.
+ * Der Himmel über dem Weg steht still und ist nur so groß wie die Bühne: gemalte Flächen übereinander, beim Rollen blendet die
+ * nächste über die vorige. Runde Verläufe statt waagerechter: Auf großen Schirmen zeigten sich sonst senkrechte Streifen.
  */
-.reise-morgenrot {
-  --rand: 100%;
+.reise-himmel {
   position: absolute;
-  inset: 0 auto 0 calc(var(--rot) * var(--joch));
-  width: calc(2 * var(--joch));
-  background: radial-gradient(
-    in oklab ellipse 83% 210% at 100% 100%,
-    var(--himmel-tag) 46%,
-    var(--glut) 60%,
-    var(--frueh) calc(60% + (var(--rand) - 60%) * 0.25),
-    color-mix(in oklab, var(--frueh), var(--dunst) 16%) calc(60% + (var(--rand) - 60%) * 0.35),
-    color-mix(in oklab, var(--frueh), var(--dunst) 52%) calc(60% + (var(--rand) - 60%) * 0.48),
-    var(--dunst) calc(60% + (var(--rand) - 60%) * 0.64),
-    var(--color-gruen-800) calc(60% + (var(--rand) - 60%) * 0.8),
-    transparent var(--rand)
-  );
-  @media (width < 48rem) {
-    --rand: 84%;
+  inset: 0;
+  &[data-himmel='nacht'] {
+    background: linear-gradient(in oklab, var(--tag-gruen-950) 30%, color-mix(in oklab, var(--tag-gruen-950), var(--color-zypresse) 80%));
+  }
+  /* Der Tag kommt als großer Bogen von rechts unten, links hält sich die Nacht samt Sternen */
+  &[data-himmel='daemmerung'] {
+    --bogen: 80% 210% at 100% 100%;
+    --aus: 100%;
+    background: radial-gradient(
+      in oklab ellipse var(--bogen),
+      var(--himmel-tag) 46%,
+      var(--glut) 60%,
+      var(--frueh) calc(60% + (var(--aus) - 60%) * 0.25),
+      color-mix(in oklab, var(--frueh), var(--dunst) 16%) calc(60% + (var(--aus) - 60%) * 0.35),
+      color-mix(in oklab, var(--frueh), var(--dunst) 52%) calc(60% + (var(--aus) - 60%) * 0.48),
+      var(--dunst) calc(60% + (var(--aus) - 60%) * 0.64),
+      var(--color-gruen-800) calc(60% + (var(--aus) - 60%) * 0.8),
+      transparent var(--aus)
+    );
+  }
+  &[data-himmel='morgen'] {
+    background: radial-gradient(
+      in oklab ellipse 78% 130% at 0% 0%,
+      color-mix(in oklab, var(--glut), var(--frueh) 45%),
+      var(--glut) 34%,
+      var(--himmel-tag) 92%
+    );
+  }
+  &[data-himmel='tag'] {
+    background: linear-gradient(in oklab, color-mix(in oklab, var(--himmel-tag), var(--color-minze) 34%), var(--himmel-tag) 62%);
+  }
+  /* Große Schirme: Einfarbige Flächen kosten beim Rollen nichts, ein Verlauf über das ganze Fenster jedes fünfte Bild */
+  @media (width >= 112rem) {
+    html:not([data-nacht]) &[data-himmel='nacht'] {
+      background: var(--tag-gruen-950);
+    }
+    &[data-himmel='tag'] {
+      background: var(--himmel-tag);
+    }
+  }
+  /* Nachtfassung: Es bleibt Nacht, über den ganzen Weg */
+  html[data-nacht] &:not([data-himmel='nacht']) {
+    display: none;
   }
 }
 .arkade-joch[data-dunkel] {
@@ -729,16 +801,65 @@
       inset: auto 0 0;
       display: block;
       height: var(--boden);
-      border-top: 0.375rem solid var(--color-gold);
+      /* Goldene Kante statt Rand: Der machte die ganze Fläche darunter teuer, obwohl das Pflaster sie deckt */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 0.375rem;
+        background: var(--color-gold);
+      }
     }
     .arkade-himmel {
       position: absolute;
-      inset: 0 auto var(--boden) 0;
-      display: flex;
-      background: var(--tag-gruen-950);
-      animation: haus-arkade linear both;
+      inset: 0 0 var(--boden);
+      display: block;
+      overflow: clip;
+    }
+    /*
+     * Kommt über den vorigen Himmel und geht aus, wenn ihn der nächste ganz deckt (`himmelsfolge` in Zeitleiste.tsx). Die Dauer steht
+     * nur für das Bauwerkzeug da: Ohne sie schreibt es 0s, und der Himmel springt.
+     */
+    .reise-himmel {
+      animation:
+        haus-himmel 1s linear both,
+        haus-himmel-aus 1s linear both;
       animation-timeline: --arkade;
-      animation-range: contain 0% contain 100%;
+      animation-range:
+        contain var(--ab) contain var(--voll),
+        contain var(--weg) contain calc(var(--weg) + 1px);
+    }
+    html[data-nacht] .reise-himmel {
+      animation: none;
+    }
+    /* Die letzte Station hat den hohen Titel: Bis er hereinkommt, sind die Sterne auf seiner Höhe ausgegangen */
+    html[data-nacht] .reise-sterne[data-tief] {
+      animation: haus-himmel 1s linear reverse both;
+      animation-timeline: --arkade;
+      animation-range: contain calc(100% - 210% / (var(--n) - 1)) contain calc(100% - 150% / (var(--n) - 1));
+    }
+    /*
+     * Telefon und Tablet hochkant: Dort füllt der Text einer Station die ganze Breite. Damit Hell und Dunkel zwischen zwei Texten
+     * liegen, zieht die Dämmerung mit den Stationen durch.
+     */
+    @media (width < 64rem) {
+      html[data-nacht] .reise-sterne {
+        animation: haus-himmel 1s linear reverse both;
+        animation-timeline: --arkade;
+        animation-range: contain calc(100% - 180% / (var(--n) - 1)) contain calc(100% - 110% / (var(--n) - 1));
+      }
+      .reise-himmel {
+        animation-range:
+          contain var(--schmal-ab) contain var(--schmal-voll),
+          contain var(--schmal-weg) contain calc(var(--schmal-weg) + 1px);
+      }
+      .reise-himmel[data-himmel='daemmerung'] {
+        --bogen: calc(1.66 * var(--joch)) 210% at calc(2 * var(--joch)) 100%;
+        --aus: 92%;
+        inset-inline-end: auto;
+        inline-size: calc(2 * var(--joch) + 100vw);
+        animation-name: haus-daemmert, haus-himmel-aus;
+      }
     }
     /*
      * Pflaster in drei Reihen, nach vorn höher und schneller. Jede Reihe ist nur einen Schirm und ein Muster lang (`--fliese`) und
@@ -749,7 +870,7 @@
       --fuge: color-mix(in oklab, var(--color-salbei) 80%, transparent);
       position: absolute;
       left: 0;
-      top: 0;
+      top: 0.375rem;
       width: calc(100% + var(--fliese));
       height: 17%;
       background:
@@ -1008,6 +1129,25 @@
   }
   to {
     translate: calc((1 - var(--n)) * var(--joch)) 0;
+  }
+}
+@keyframes haus-himmel {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes haus-himmel-aus {
+  to {
+    visibility: hidden;
+  }
+}
+/* 1,2 Stationen vor der Dämmerung bis zur Station dahinter */
+@keyframes haus-daemmert {
+  from {
+    translate: calc(1.2 * var(--joch)) 0;
+  }
+  to {
+    translate: calc(-1 * var(--joch)) 0;
   }
 }
 
@@ -1946,8 +2086,10 @@
   }
 }
 @media (width >= 48rem) {
+  /* Beginnt rechts von „Unsere Kursangebote“, auch wenn die Sonne es am weitesten nach links schiebt */
   .mektep-licht {
-    left: 48%;
+    left: calc(50% + clamp(min(34vw, 17.5rem), 27vw, 30rem));
+    right: -6%;
   }
   .mektep-teppich {
     grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));

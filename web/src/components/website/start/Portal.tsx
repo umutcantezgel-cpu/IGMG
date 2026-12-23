@@ -10,8 +10,12 @@ function kiel(x: number, y: number, b: number, h: number): string {
   return `M${x.toFixed(1)} ${u}V${(y + 0.475 * b).toFixed(1)}C${p(0, 0.31)} ${p(0.13, 0.2)} ${p(0.29, 0.1425)}C${p(0.4, 0.1)} ${p(0.47, 0.065)} ${p(0.5, 0)}C${p(0.53, 0.065)} ${p(0.6, 0.1)} ${p(0.71, 0.1425)}C${p(0.87, 0.2)} ${p(1, 0.31)} ${p(1, 0.475)}V${u}Z`;
 }
 
-/** Maße der Zeichnung; die Türöffnung liegt als HTML darüber (`portal-tuer` in `gestaltung/start.css`, gleiche Zahlen) */
+/** Maße der Zeichnung; hinter der Türöffnung liegt HTML (`portal-tuer` in `gestaltung/start.css`, gleiche Zahlen wie in `TUER`) */
 const FELD = { b: 480, h: 760 } as const;
+const TUER = { x: 142, y: 444, b: 196, h: 276 } as const;
+/** Umriss der Öffnung: derselbe Kielbogen wie `bogenform` (globals.css), auf die Tür gestreckt; so rechnet auch `torweg.mjs` */
+const p = (u: number, v: number) => `${(TUER.x + (u * TUER.b) / 100).toFixed(2)} ${(TUER.y + (v * TUER.h) / 125).toFixed(2)}`;
+const OEFFNUNG = `M${p(0, 125)}L${p(0, 46)}C${p(0, 30)} ${p(13, 19)} ${p(29, 13.5)}C${p(40, 9.7)} ${p(47, 6)} ${p(50, 0)}C${p(53, 6)} ${p(60, 9.7)} ${p(71, 13.5)}C${p(87, 19)} ${p(100, 30)} ${p(100, 46)}L${p(100, 125)}Z`;
 const NISCHE = { x: 84, y: 116, b: 312, h: 604 } as const;
 const REIHEN = [
   { n: 8, y: 372, glasur: 'salbei' },
@@ -28,6 +32,9 @@ const REIHEN = [
  * offen und geht beim Rollen auf (nur CSS, `portal-auf`); dahinter steht der Mihrab aus dem Raumbild weiter unten auf
  * derselben Seite (`use`, kein zweites Bild). Der Stein nimmt das Licht der Gebetszeit an. Die Tür ist ein Verweis in den
  * Gebetsraum (`/moschee-entdecken`), alles andere ist Bild.
+ *
+ * Der Stein hat ein echtes Loch in Bogenform, Tür und Raum liegen dahinter: So schneidet beim Gang durchs Tor nichts eine Form
+ * aus (`gestaltung/torweg.css`). Masken und `clip-path` auf wachsenden Ebenen kosten den Browser bei jedem Bild ein Vielfaches.
  */
 export async function Portal() {
   const t = await getTranslations('raum');
@@ -35,7 +42,17 @@ export async function Portal() {
   const wand = kachel('acht', 52);
   return (
     <div className="portal print:hidden">
-      <svg aria-hidden viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="absolute inset-0 size-full overflow-visible">
+      <div aria-hidden className="portal-tuer">
+        <svg viewBox="1290 236 380 640" preserveAspectRatio="xMidYMax slice" className="portal-innen">
+          <use href="#raum-mihrab" />
+          <path d="M1290 770H1670V876H1290Z" className="fill-koralle" />
+          <path d="M1290 788H1670M1290 858H1670" strokeWidth="5" className="stroke-gold" />
+        </svg>
+        <span className="portal-licht" />
+        <Hausfluegel seite="links" id="portal" />
+        <Hausfluegel seite="rechts" id="portal" />
+      </div>
+      <svg aria-hidden viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="portal-bild absolute inset-0 size-full overflow-visible">
         <defs>
           <pattern id="portal-borte" width={borte.breite} height={borte.hoehe} patternUnits="userSpaceOnUse" x={20} y={20}>
             <rect width={borte.breite} height={borte.hoehe} className="fill-gruen-700" />
@@ -63,76 +80,80 @@ export async function Portal() {
           <clipPath id="portal-bogen">
             <path d={kiel(NISCHE.x, NISCHE.y, NISCHE.b, NISCHE.h)} />
           </clipPath>
+          {/* Alles außer der Türöffnung */}
+          <clipPath id="portal-loch">
+            <path d={`M-60-10H540V770H-60Z${OEFFNUNG}`} clipRule="evenodd" />
+          </clipPath>
         </defs>
-
-        {/* Stein mit Gesims */}
-        <path d="M0 24H480V720H0Z" className="portal-stein" />
-        <path d="M-12 0H492V14H-12ZM-4 14H484V24H-4Z" className="portal-stein" />
+        {/*
+          Stein mit Gesims, das Loch steht schon in der Form. Er liegt außerhalb der ausgeschnittenen Gruppe: So malt der Browser
+          beides in ein Bild. Eine Ebene, die nur aus Ausgeschnittenem besteht, bekäme eine Maske und die kostet bei jedem Bild.
+        */}
+        <path d={`M-12 0H492V14H484V24H480V720H0V24H-4V14H-12Z${OEFFNUNG}`} fillRule="evenodd" className="portal-stein" />
         <path d="M-12 14H492M-4 24H484" strokeWidth="2.5" className="portal-fuge" />
-        {/* Fliesenband an drei Seiten zwischen zwei Goldleisten */}
-        <path d="M17 41H463V720H17Z" className="fill-gold" />
-        <path d="M20 44H460V720H20Z" fill="url(#portal-borte)" />
-        <path d="M60 84H420V720H60Z" className="fill-gold" />
-        <path d="M63 87H417V720H63Z" className="fill-gruen-950" />
-        {/* Zwickel mit zwei Buckelsternen */}
-        <path d={kiel(NISCHE.x - 9, NISCHE.y - 13, NISCHE.b + 18, NISCHE.h + 13)} className="fill-gold" />
-        {[106, 374].map((x) => (
-          <g key={x} transform={`translate(${x} 130)`}>
-            <path d={stern(8, 27, 19)} className="fill-gold" />
-            <path d={stern(8, 14, 9.6)} className="fill-kobalt" />
-          </g>
-        ))}
+        <g clipPath="url(#portal-loch)">
+          {/* Fliesenband an drei Seiten zwischen zwei Goldleisten */}
+          <path d="M17 41H463V720H17Z" className="fill-gold" />
+          <path d="M20 44H460V720H20Z" fill="url(#portal-borte)" />
+          <path d="M60 84H420V720H60Z" className="fill-gold" />
+          <path d="M63 87H417V720H63Z" className="fill-gruen-950" />
+          {/* Zwickel mit zwei Buckelsternen */}
+          <path d={kiel(NISCHE.x - 9, NISCHE.y - 13, NISCHE.b + 18, NISCHE.h + 13)} className="fill-gold" />
+          {[106, 374].map((x) => (
+            <g key={x} transform={`translate(${x} 130)`}>
+              <path d={stern(8, 27, 19)} className="fill-gold" />
+              <path d={stern(8, 14, 9.6)} className="fill-kobalt" />
+            </g>
+          ))}
 
-        <g clipPath="url(#portal-bogen)">
-          <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} className="fill-gruen-950" />
-          {[...REIHEN].reverse().map(({ n, y, glasur }) => {
-            const b = NISCHE.b / n;
-            return (
-              <g key={y}>
-                {Array.from({ length: n }, (_, i) => {
-                  const d = kiel(NISCHE.x + i * b + 1.5, y - 8, b - 3, 62);
-                  return (
-                    <g key={i}>
-                      <path d={d} style={{ fill: `var(--color-${glasur})` }} />
-                      <path d={d} fill="url(#portal-zelle)" strokeWidth="2.5" className="stroke-gold" />
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })}
-          {/* Nischenwand unter den Zellen, dazu der Schatten der Laibung */}
-          <rect x={NISCHE.x} y="424" width={NISCHE.b} height="300" fill="url(#portal-wand)" />
-          <rect x={NISCHE.x} y="420" width={NISCHE.b} height="6" className="fill-gold" />
-          <path d="M84 116H112V720H84ZM368 116H396V720H368Z" className="fill-gruen-950/35" />
-          <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} fill="url(#portal-tiefe)" />
-        </g>
-        {/* Türbogen aus wechselnden Steinen */}
-        <path d={kiel(124, 420, 232, 300)} className="portal-stein" />
-        <path d={kiel(133, 432, 214, 296)} fill="none" strokeWidth="16" strokeDasharray="22 22" className="stroke-koralle" />
-        {/* Säulchen am Rand der Nische */}
-        {[72, 408].map((x) => (
-          <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M-7 300H7V704H-7Z" className="fill-salbei" />
-            <path d="M-11 284H11L7 304H-7ZM-7 700H7L11 720H-11Z" className="fill-gold" />
+          <g clipPath="url(#portal-bogen)">
+            <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} className="fill-gruen-950" />
+            {[...REIHEN].reverse().map(({ n, y, glasur }) => {
+              const b = NISCHE.b / n;
+              return (
+                <g key={y}>
+                  {Array.from({ length: n }, (_, i) => {
+                    const d = kiel(NISCHE.x + i * b + 1.5, y - 8, b - 3, 62);
+                    return (
+                      <g key={i}>
+                        <path d={d} style={{ fill: `var(--color-${glasur})` }} />
+                        <path d={d} fill="url(#portal-zelle)" strokeWidth="2.5" className="stroke-gold" />
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+            {/* Nischenwand unter den Zellen, dazu der Schatten der Laibung */}
+            <rect x={NISCHE.x} y="424" width={NISCHE.b} height="300" fill="url(#portal-wand)" />
+            <rect x={NISCHE.x} y="420" width={NISCHE.b} height="6" className="fill-gold" />
+            <path d="M84 116H112V720H84ZM368 116H396V720H368Z" className="fill-gruen-950/35" />
+            <rect x={NISCHE.x} y={NISCHE.y} width={NISCHE.b} height={NISCHE.h} fill="url(#portal-tiefe)" />
           </g>
-        ))}
+          {/* Türbogen aus wechselnden Steinen */}
+          <path d={kiel(124, 420, 232, 300)} className="portal-stein" />
+          <path d={kiel(133, 432, 214, 296)} fill="none" strokeWidth="16" strokeDasharray="22 22" className="stroke-koralle" />
+          {/* Säulchen am Rand der Nische */}
+          {[72, 408].map((x) => (
+            <g key={x} transform={`translate(${x} 0)`}>
+              <path d="M-7 300H7V704H-7Z" className="fill-salbei" />
+              <path d="M-11 284H11L7 304H-7ZM-7 700H7L11 720H-11Z" className="fill-gold" />
+            </g>
+          ))}
+        </g>
         {/* Zwei Stufen */}
         <path d="M-20 720H500V740H-20Z" className="portal-stein" />
         <path d="M-44 740H524V760H-44Z" className="portal-stein" />
         <path d="M-20 720H500M-44 740H524" strokeWidth="2.5" className="portal-fuge" />
       </svg>
-      <div aria-hidden className="portal-tuer bogenform">
-        <svg viewBox="1290 236 380 640" preserveAspectRatio="xMidYMax slice" className="portal-innen">
-          <use href="#raum-mihrab" />
-          <path d="M1290 770H1670V876H1290Z" className="fill-koralle" />
-          <path d="M1290 788H1670M1290 858H1670" strokeWidth="5" className="stroke-gold" />
-        </svg>
-        <span className="portal-licht" />
-        <Hausfluegel seite="links" id="portal" />
-        <Hausfluegel seite="rechts" id="portal" />
-      </div>
-      <span aria-hidden className="portal-schein" />
+      {/* Licht auf den Stufen, gezeichnet statt ausgeschnitten */}
+      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="portal-schein">
+        <linearGradient id="portal-lichtfall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--color-lampe)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--color-lampe)', stopOpacity: 0.4 }} />
+        </linearGradient>
+        <path d="M30 0H70L92 100H8Z" fill="url(#portal-lichtfall)" />
+      </svg>
       <Link
         href={{ pathname: '/moschee-entdecken', hash: 'innen' }}
         data-tor="#raum-mihrab"

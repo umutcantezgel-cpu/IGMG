@@ -1,0 +1,175 @@
+/*
+ * Ende der Islam-Seiten: ein Buch im osmanischen Einband mit Klappe (Mikleb), `weiter/Einband` (Welle 17, ADR 0055).
+ *
+ * Maß ist die Breite des Deckels (`--w`), der Deckel ist 300 × 400 Einheiten groß (`--e`). Der Steg (Sertab) hängt an der linken Kante,
+ * die Klappe am Steg. Offen liegen beide links neben dem Deckel – das ist die Grundregel, ohne Rollsteuerung und bei reduzierter
+ * Bewegung ist das Buch offen. Zu heißt: Der Steg steht um 90° auf, die Klappe knickt um weitere 90° und liegt auf dem Deckel.
+ * `--auf` ist der Winkel, um den die offene Klappe über dem Tisch stehen bleibt.
+ */
+.mikleb-ende {
+  @media (width >= 64rem) {
+    min-block-size: min(60svh, 34rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mikleb-platz {
+  position: relative;
+  block-size: 22rem;
+  @media (48rem <= width < 64rem) {
+    block-size: 30rem;
+  }
+  @media (width >= 64rem) {
+    block-size: auto;
+  }
+}
+/* Der Tisch reicht bis an den Rand des Fensters */
+.mikleb-tisch {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  inline-size: 100%;
+  color: color-mix(in oklab, var(--color-salbei) 42%, transparent);
+  @media (width >= 64rem) {
+    inline-size: calc(100% + max(0px, (100vw - var(--container-inhalt)) / 2));
+  }
+}
+.mikleb-buehne {
+  --leder: var(--color-zypresse);
+  --leder-tief: var(--color-gruen-950);
+  --mikleb-glanz: color-mix(in oklab, var(--color-gold), var(--color-lampe) 62%);
+  --futter: var(--color-koralle);
+  --futterlinie: var(--color-gold);
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  &[data-futter='tanne'] {
+    --futter: var(--color-gold-tief);
+  }
+  &[data-futter='salbei'] {
+    --futter: var(--color-salbei);
+    --futterlinie: var(--color-lampe);
+  }
+  &[data-futter='minze'] {
+    --futter: color-mix(in oklab, var(--color-gold), var(--color-lampe) 20%);
+    --futterlinie: var(--color-zypresse);
+  }
+}
+.mikleb-buch {
+  --w: min(60cqw, 58cqh);
+  --e: calc(var(--w) / 300);
+  --auf: 48deg;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--w);
+  aspect-ratio: 3 / 4;
+  translate: calc(-50% + 0.3 * var(--w)) -50%;
+  perspective: calc(var(--e) * 1500);
+  perspective-origin: 30% 46%;
+}
+.mikleb-deckel {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--e) * 5);
+  /* Unter dem Deckel schauen Blattschnitt und hinterer Deckel hervor, dann der Schatten auf dem Tisch */
+  box-shadow:
+    0 calc(var(--e) * 5) 0 calc(var(--e) * -1) var(--color-lampe),
+    0 calc(var(--e) * 8) 0 0 color-mix(in oklab, var(--leder), black 34%),
+    calc(var(--e) * 8) calc(var(--e) * 26) calc(var(--e) * 34) rgb(from var(--color-gruen-950) r g b / 0.5);
+}
+.mikleb-blatt {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.mikleb-leder {
+  fill: var(--leder);
+}
+.mikleb-leder-tief {
+  fill: var(--leder-tief);
+}
+.mikleb-feld {
+  fill: color-mix(in oklab, var(--leder), var(--leder-tief) 45%);
+}
+.mikleb-kern {
+  fill: var(--color-koralle);
+}
+/* Blindprägung: Linien ohne Gold, nur tiefer im Leder */
+.mikleb-blind {
+  color: color-mix(in oklab, var(--leder), var(--color-minze) 34%);
+  opacity: 0.55;
+}
+.mikleb-goldnetz {
+  color: var(--color-gold);
+}
+.mikleb-raum {
+  fill: var(--raum);
+}
+.mikleb-boden {
+  fill: var(--boden);
+}
+.mikleb-schein {
+  fill: var(--color-lampe);
+  opacity: 0.3;
+}
+.mikleb-tiefe {
+  fill: none;
+  stroke: black;
+  stroke-width: 9;
+  opacity: 0.2;
+  transform: translate(3px, 5px);
+}
+.mikleb-ding {
+  position: absolute;
+  inset-block-end: 32.5%;
+  inset-inline-start: 50%;
+  inline-size: 41%;
+  block-size: auto;
+  overflow: visible;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(calc(var(--e) * 3) calc(var(--e) * 4) calc(var(--e) * 3) rgb(from var(--color-gruen-950) r g b / 0.35));
+}
+.mikleb-steg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: calc(var(--e) * 16);
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+}
+.mikleb-klappe {
+  position: absolute;
+  inset-block: calc(var(--e) * 2);
+  inset-inline-end: 100%;
+  inline-size: calc(var(--e) * 264);
+  transform: rotateY(var(--auf));
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  & > .mikleb-blatt {
+    backface-visibility: hidden;
+  }
+  /* Beide Seiten sind mit dem Falz links gezeichnet: innen gespiegelt, außen umgedreht */
+  & > [data-seite='innen'] {
+    transform: rotateY(180deg) scaleX(-1) rotateY(180deg);
+  }
+  & > [data-seite='aussen'] {
+    transform: rotateY(180deg);
+  }
+}
+.mikleb-futter {
+  fill: var(--futter);
+}
+.mikleb-futter-tief {
+  fill: color-mix(in oklab, var(--futter), black 16%);
+}
+.mikleb-futterlinie {
+  color: var(--futterlinie);
+  stroke: var(--futterlinie);
+}
+.mikleb-futternetz {
+  color: var(--futterlinie);
+  opacity: 0.5;
+}

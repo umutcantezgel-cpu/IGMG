@@ -21,7 +21,8 @@ const montag = (datum: string) => tagPlus(datum, -((wochentag(datum) + 6) % 7));
 /** Jeder Unterrichtstag der Woche behält seine Farbe: So stehen die Wochen wie Streifen eines Kelims untereinander. */
 const GLASUR = ['bg-zypresse', 'bg-salbei', 'bg-gruen-950'];
 
-function wochenText(mo: string, sprache: string): string {
+/** Woche ab ihrem Montag: „21.–27. Dezember“ */
+export function wochenText(mo: string, sprache: string): string {
   const d = (x: string) => new Date(`${x}T12:00:00Z`);
   return new Intl.DateTimeFormat(localeFuer(sprache), { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatRange(
     d(mo),

@@ -136,7 +136,7 @@
   inset-block: 3px;
   z-index: -1;
   inline-size: calc(3px + var(--gelesen) * 5px);
-  background: repeating-linear-gradient(to right, var(--color-weiss) 0 2px, var(--color-rand) 2px 3px);
+  background: repeating-linear-gradient(to right, var(--background-color-weiss) 0 2px, var(--color-rand) 2px 3px);
 }
 .buch-stapel[data-seite='rechts'] {
   inset-inline-start: 100%;
@@ -484,8 +484,8 @@
   }
 }
 @media (width >= 80rem) {
-  /* Die Randrose ragt halb über das Blatt in die Fuge: Der Leser schneidet erst dahinter */
-  .leser {
+  /* Die Randrose ragt halb über das Blatt in die Fuge: Der Leser schneidet erst dahinter. Nur im Buch, sonst rollt die Seite seitlich */
+  .mushaf > .leser {
     padding-inline-end: 2.25rem;
     margin-inline-end: -2.25rem;
   }
@@ -867,6 +867,87 @@ dialog.regel-leiste::backdrop {
 }
 .leser:has(.player) {
   padding-bottom: calc(var(--spacing) * 40);
+}
+
+/* ---------- „Weiterlesen“ am Telefon: flache Karte im Kopf der Übersicht, immer gleich hoch (`WeiterlesenZeile`) ---------- */
+.weiterzeile {
+  display: flex;
+  gap: 0.25rem;
+  margin-block-start: 0.5rem;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  @media (width >= 48rem) {
+    display: none;
+  }
+  & > a {
+    background: var(--color-zypresse);
+    color: var(--color-weiss);
+    text-decoration: none;
+    outline-color: var(--color-weiss);
+    outline-offset: -0.25rem;
+    transition: background-color var(--dauer-rueckmeldung) var(--ease-standard);
+    &:is(:hover, [data-geht-hin]) {
+      background: var(--color-salbei);
+    }
+  }
+}
+.weiterzeile-weg {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+}
+.weiterzeile-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.weiterzeile-name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-30);
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  .weiterzeile:has(.weiterzeile-band) & {
+    font-size: var(--text-24);
+    line-height: 1.5;
+  }
+}
+.weiterzeile-pfeil {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 3rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+}
+/* Das Lesezeichen: ein goldenes Band, das von der Oberkante hängt */
+.weiterzeile-band {
+  position: relative;
+  display: grid;
+  inline-size: 3.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--tag-tinte) !important;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0.625rem 1rem;
+    background: var(--color-gold);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  }
+  & > svg {
+    position: relative;
+    margin-block-end: 1.5rem;
+  }
 }
 
 /* ---------- Suren-Skyline (Kopf der Übersicht): Pfeiler nach Verszahl, Farben aus dem Licht der Tageszeit ---------- */

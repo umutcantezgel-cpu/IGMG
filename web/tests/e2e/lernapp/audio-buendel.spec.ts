@@ -62,7 +62,7 @@ test('Deutsch lernen: Hörübung spielt den Clip aus dem Bündel der Einheit bis
   await page.goto('/lern-app/tr/de-aus-tr/ueben?l=de-aus-tr.a1.test.l03');
   const bedeutung = page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleBedeutung });
 
-  // Bildkarte, Freitext, erste Hörübung (ohne Testton „Audio folgt“, im Probelauf mit Clip) bis zur Hörübung „Bedeutung“
+  // Bildkarte, Freitext, erste Hörübung (ohne Testton weggelassen, im Probelauf mit Clip) bis zur Hörübung „Bedeutung“
   for (let schritt = 0; schritt < 4 && !(await bedeutung.isVisible()); schritt++) {
     const form = page.locator('main form[data-aufgabe]');
     await expect(form).toBeVisible();
@@ -76,11 +76,9 @@ test('Deutsch lernen: Hörübung spielt den Clip aus dem Bündel der Einheit bis
       await page.keyboard.press('Enter');
       await richtigWeiter(page);
     } else if (typ === 'hoeren_waehlen') {
-      // Die Übung lädt nach (lazy, Suspense): erst warten, bis „Audio folgt“ oder „Anhören“ dasteht
-      const folgt = page.getByText(t.aufgaben.hoeren.audioFolgt, { exact: true });
-      await expect(folgt.or(page.getByRole('button', { name: t.aufgaben.hoeren.anhoeren, exact: true }))).toBeVisible();
-      if (await folgt.isVisible()) await page.getByRole('button', { name: t.aufgaben.hoeren.ueberspringen, exact: true }).click();
-      else {
+      // Die Übung lädt nach (lazy, Suspense): erst warten, bis „Anhören“ dasteht
+      await expect(page.getByRole('button', { name: t.aufgaben.hoeren.anhoeren, exact: true })).toBeVisible();
+      if (!(await bedeutung.isVisible())) {
         await hoere(page);
         await waehle(page, 'Das Haus ist neu.');
         await richtigWeiter(page);

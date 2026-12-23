@@ -1,4 +1,4 @@
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import type { GeschichteAntwort, GeschichteAufgabe } from '../geschichte';
 import { type Auswertung, type KartenUrteil, kartenMit } from '../hilfen';
 
@@ -32,7 +32,7 @@ export const zeilenBis = (schritte: readonly GeschichteSchritt[], pos: number): 
 
 /** Anzeigereihenfolge der Optionen einer Frage (deterministisch je Aufgabe und Frage). */
 export const frageReihenfolge = (a: Pick<GeschichteAufgabe, 'fragen' | 'schluessel'>, frage: number): number[] =>
-  gemischteIndizes(a.fragen[frage]?.optionen.length ?? 0, `${a.schluessel}#${frage}`);
+  auswahlIndizes(a.fragen[frage]?.optionen.length ?? 0, `${a.schluessel}#${frage}`);
 
 /** Alle Fragen im ersten Versuch richtig → richtig; Karten einer Frage mit eigenem Urteil, die der Aufgabe mit dem Gesamturteil. */
 export function bewerteGeschichte(a: GeschichteAufgabe, antwort: GeschichteAntwort): Auswertung {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { HANDLUNGS_MODULE, MODULE, modulZu, rechtListe, VIELE, ZAEHLER_MODULE, zaehlerText } from '@/components/verwaltung/shell/module';
+import { sichtbareKacheln, sichtbareModule } from '@/components/verwaltung/uebersicht/sichtbarkeit';
 import { sichtbareGriffe } from '@/components/verwaltung/uebersicht/Startwand';
-import type { Rolle, RollenZuweisung } from '@/lib/rechte/matrix';
+import { darf, MATRIX, type Rolle, type RollenZuweisung } from '@/lib/rechte/matrix';
 
 const rolle = (r: Rolle): RollenZuweisung[] => [{ rolle: r }];
 
@@ -19,5 +21,53 @@ describe('Schnellzugriff der Verwaltung', () => {
     const s = sichtbareGriffe(rolle('administration'), false).map((g) => g.schluessel);
     expect(s).not.toContain('schuelertabelle');
     expect(s).not.toContain('planer');
+  });
+
+  it('Imam und Hoca haben vier Platten: prüfen, besondere Tage, Wissen, Koran', () => {
+    expect(sichtbareGriffe(rolle('religioese_pruefung'), true).map((g) => g.schluessel)).toEqual([
+      'pruefen',
+      'besondereTage',
+      'wissen',
+      'koran',
+    ]);
+  });
+
+  it('„Prüfen“ sieht nur, wer religiöse Texte freigeben darf; die übrigen Rollen behalten ihre Platten', () => {
+    const s = (r: Rolle) => sichtbareGriffe(rolle(r), true).map((g) => g.schluessel);
+    expect(s('redaktion')).toEqual(['veranstaltung', 'neuigkeit', 'ankuendigung', 'anzeige']);
+    expect(s('bildung')).toEqual(['schuelertabelle', 'planer', 'nachricht']);
+    expect(s('leitung')).toEqual(['planer', 'nachricht']);
+    expect(s('mitgliederverwaltung')).toEqual(['nachricht']);
+    expect(s('sprachpruefung')).toEqual([]);
+  });
+
+  it('jeder Griff verlangt das Recht seiner Zielseite', () => {
+    for (const r of Object.keys(MATRIX) as Rolle[])
+      for (const g of sichtbareGriffe(rolle(r), true)) {
+        const modul = modulZu(g.pfad);
+        expect(modul, g.pfad).toBeDefined();
+        expect(
+          rechtListe(modul!).some((recht) => darf(rolle(r), recht)),
+          `${r} → ${g.pfad}`,
+        ).toBe(true);
+      }
+  });
+});
+
+describe('Eine Zählung für Übersicht und Seitenleiste', () => {
+  it('jedes Handlungsmodul hat einen Zähler; über 200 steht „200+“', () => {
+    for (const m of HANDLUNGS_MODULE) expect(ZAEHLER_MODULE).toContain(m);
+    expect([0, 1, VIELE, VIELE + 1, 3316].map(zaehlerText)).toEqual(['0', '1', '200', '200+', '200+']);
+  });
+
+  it('die Übersicht zeigt genau die sichtbaren Module der Seitenleiste mit Zähler', () => {
+    const an = { lernplattform: true, konten: true, lernapp: true };
+    for (const r of Object.keys(MATRIX) as Rolle[]) {
+      const leiste = sichtbareModule(rolle(r), an).map((m) => m.schluessel);
+      expect(sichtbareKacheln(MODULE, rolle(r), an).map((k) => k.schluessel)).toEqual(
+        leiste.filter((m) => (ZAEHLER_MODULE as readonly string[]).includes(m)),
+      );
+    }
+    expect(sichtbareModule(rolle('administration'), { ...an, lernapp: false }).map((m) => m.schluessel)).not.toContain('lernapp');
   });
 });

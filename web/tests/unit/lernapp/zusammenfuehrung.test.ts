@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LektionSchema } from '@/lib/lernapp/aufgaben/schema';
+import { type Aufgabe, LektionSchema } from '@/lib/lernapp/aufgaben/schema';
 import { TAGESZIEL_STANDARD } from '@/lib/lernapp/ereignisse/typen';
 import { ABLEITUNGS_VERSION } from '@/lib/lernapp/ereignisse/ableiten';
 import { ABLEITUNGS_VERSION as VERSION_KLEIN } from '@/lib/lernapp/ereignisse/version';
@@ -230,6 +230,22 @@ describe('Lernpfad aus dem Kursverzeichnis', () => {
     expect(aktuelleUndNaechste(VERZEICHNIS, new Set()).map((e) => e.schluessel)).toEqual(['tr.a1.e01', 'tr.a1.e02']);
   });
 
+  it('„Hier geht es weiter“ zeigt dieselbe Stelle wie „Weiter lernen“, solange die gemerkte Lektion offen ist', () => {
+    const erledigt = new Set(['tr-aus-de.a1.e01.l01', 'tr-aus-de.a1.e02.l01']);
+    const pakete = new Map([['tr.a1.e02', paketVon('tr.a1.e02', ['tr-aus-de.a1.e02.l01', 'tr-aus-de.a1.e02.l02'])]]);
+    const stelle = (weiter: string | null) =>
+      abschnitte(VERZEICHNIS, erledigt, pakete, weiter)
+        .flatMap((a) => a.stationen)
+        .filter((s) => s.aktuell)
+        .map((s) => [s.einheit.schluessel, s.dran]);
+    expect(stelle(null)).toEqual([['tr.a1.e01', null]]);
+    expect(stelle('tr-aus-de.a1.e02.l02')).toEqual([['tr.a1.e02', 'tr-aus-de.a1.e02.l02']]);
+    // schon geschafft oder aus einem anderen Kurs: die erste offene Einheit
+    expect(stelle('tr-aus-de.a1.e02.l01')).toEqual([['tr.a1.e01', null]]);
+    expect(stelle('en-aus-de.a1.e02.l02')).toEqual([['tr.a1.e01', null]]);
+    expect(aktuelleUndNaechste(VERZEICHNIS, erledigt, 'tr-aus-de.a1.e02.l02').map((e) => e.schluessel)).toEqual(['tr.a1.e02', 'tr.a1.e03']);
+  });
+
   it('nächste Lektion: in der Einheit, sonst die erste der nächsten Einheit', () => {
     const p1 = paketVon('tr.a1.e01', ['tr-aus-de.a1.e01.l01', 'tr-aus-de.a1.e01.l02']);
     const p2 = paketVon('tr.a1.e02', ['tr-aus-de.a1.e02.l01']);
@@ -296,6 +312,23 @@ describe('Wiederholungsrunde aus Karten und Paketen', () => {
     expect(LektionSchema.safeParse(lektion).success).toBe(true);
     expect(baueWiederholung('tr-aus-de', [stand('tr-aus-de:gibt.es.nicht', 1)], [mitKarten])).toBeNull();
     expect(baueWiederholung('tr-aus-de', [stand('tr-aus-de:tr.a1.l0001', 1)], [])).toBeNull();
+  });
+
+  it('eine Hörübung ohne Aufnahme bewertet nichts: Die Karte bekommt eine andere Aufgabe oder keine', () => {
+    const karte = 'tr-aus-de:tr.a1.l0099';
+    const stumm = {
+      typ: 'hoeren_schreiben' as const,
+      schluessel: 'tr.a1.e01.a099',
+      karten: [karte],
+      hoeren: { text: 'su', sprache: 'tr' as const },
+      sprache: 'tr' as const,
+      loesungen: ['su'],
+    };
+    const erste = mitKarten.lektionen[0]!;
+    const mit = (aufgaben: Aufgabe[]) => ({ ...mitKarten, lektionen: [{ ...erste, aufgaben }] });
+    const frei = erste.aufgaben.map((a) => ({ ...a, karten: [karte] })).find((a) => a.typ === 'auswahl') as Aufgabe;
+    expect(baueWiederholung('tr-aus-de', [stand(karte, 30)], [mit([stumm])])).toBeNull();
+    expect(baueWiederholung('tr-aus-de', [stand(karte, 30)], [mit([stumm, frei])])?.aufgaben.map((a) => a.typ)).toEqual(['auswahl']);
   });
 });
 

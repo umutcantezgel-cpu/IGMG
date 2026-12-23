@@ -29,10 +29,14 @@ Seitentyp in Abschnitt 3, was wir lassen in Abschnitt 5). Danach der eigene Best
 ## Regeln
 
 - Eine Seite hat **eine** große Geste. Danach Ruhe, dann ein Bruch (vollbreite farbige Fläche), dann Ruhe.
+- Je Seite höchstens **ein** Bogen als Behälter. Ist der Inhalt selbst schon das Bild (Kalender, Kasten, Bücherwand), entfällt der Bogen
+  im Seitenkopf.
 - **Grün trägt, Blau zeichnet** (ADR 0055, Fortschreibung 23.12.2026): Kräftige Flächen sind `gruen-950`, `gruen-800`, `zypresse`,
   `salbei` (Weiß darauf), `minze` und `sand` (Tinte darauf), sparsam `gold`. `kobalt`, `tuerkis` nur in kleinen Zeichen (Sternkern,
   Fliesenstück, Symbol), `koralle` nur auf Karten, Schildern, Stücken – nie über die ganze Breite. Kontrast 4,5:1.
   Weiße Karten mit feinem Rand auf hellem Grund sind genau das, was wir ablösen.
+  Gold oder Minze über die ganze Breite nie als `bg-gold`/`bg-minze`, sondern als `goldbuehne`/`minzbuehne` (nachts Messing und tiefes Grün).
+- Antwort auf das Antippen: `hover:` gilt auch, solange der Verweis unterwegs ist; eigene Regeln in CSS als `:is(:hover, [data-geht-hin])`.
 - Größe vor Rahmen: Zahlen, Uhrzeiten, Namen groß setzen; Linien 2 px in Tinte; Radius nur an Bildern, Platten und Knöpfen.
 - Telefon zuerst mitdenken (390 px): nichts schrumpft nur, die Anordnung ändert sich. Trefferflächen ≥ 48 px.
 - Texte nur aus den Sprachdateien (de/tr/en). Neue Schlüssel sparsam, in `web/messages/bereiche/<bereich>.json`. Keine erfundenen

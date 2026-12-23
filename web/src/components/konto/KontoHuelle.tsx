@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';
 import { AbmeldenKnopf } from '@/components/konto/AbmeldenKnopf';
 import { Breadcrumbs, type PfadEintrag } from '@/components/website/Breadcrumbs';
-import { Footer } from '@/components/website/Footer';
+import { FussSchmal } from '@/components/website/fuss/Schmal';
 import { Header, type KopfKonto } from '@/components/website/Header';
 import { KontoKopfMenue } from '@/components/website/kopf/KontoKopfMenue';
 import { SeitenUebergang } from '@/components/website/SeitenUebergang';
@@ -20,7 +20,7 @@ export function kopfName(anzeigename: string, sprache: string): { initiale: stri
 }
 
 /**
- * Schlichte Hülle der Konto-Seiten (ADR 0026): Sprunglink, Kopf und Fuß der Website, optional Brotkrumen.
+ * Schlichte Hülle der Konto-Seiten (ADR 0026): Sprunglink, Kopf der Website, schmaler Fuß, optional Brotkrumen.
  * Bewusst ohne `Seitenrahmen`: Dessen Konzept-Hinweis startet mit einem Inline-Skript, das die strikte Nonce-CSP der
  * Konto-Seiten (proxy.ts) zu Recht blockiert; ohne Gebetszeitenleiste und ohne JSON-LD (Seiten sind `noindex`).
  * Mit `konto` (angemeldet, „Mein Bereich“) zeigt der Kopf die Kontoschaltfläche statt „Anmelden“ (Sichtabnahme X-1);
@@ -59,7 +59,7 @@ export async function KontoHuelle({
       <main id="inhalt" data-wand="" data-seite="" tabIndex={-1} className="outline-none" style={SEITE}>
         {children}
       </main>
-      <Footer />
+      <FussSchmal />
       <SeitenUebergang />
     </>
   );

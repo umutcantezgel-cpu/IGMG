@@ -31,7 +31,7 @@ export async function KalenderAbo({ sprache }: { sprache: Locale }) {
   const t = await getTranslations('veranstaltungen');
   const pfad = `/api/ical/${sprache}/veranstaltungen`;
   return (
-    <section aria-labelledby="kalender-abo" className="relative isolate overflow-clip bg-gold text-tinte">
+    <section aria-labelledby="kalender-abo" className="goldbuehne relative isolate overflow-clip text-tinte">
       <Gitter
         art="acht"
         groesse={161}

@@ -121,8 +121,8 @@ Die Bereichsdateien unter `src/app/gestaltung/` landen zusammen in einem Stylesh
 
 ## Bewegung
 
-Erlaubte Bewegungen stehen im Register `tests/unit/bewegung-regeln.test.ts`. Neu gegenüber dem Bestand: `fluegel-auf`
-(Türflügel), `ausrollen` (Klappfelder), Lampen der Lichterschrift beim Heranrollen (`.lampe`, `.lichterband`), Übergang von
+Erlaubte Bewegungen stehen im Register `tests/unit/bewegung-regeln.test.ts`. Neu gegenüber dem Bestand:
+Türflügel (Übergänge in `kopfzeile.css`, mittendrin umkehrbar), `ausrollen` (Klappfelder), Lampen der Lichterschrift beim Heranrollen (`.lampe`, `.lichterband`), Übergang von
 Seite zu Seite (`seite-bleibt`, `seite-fliesen`). Mit `prefers-reduced-motion` bleibt höchstens eine Überblendung.
 
 ## Telefon
@@ -264,11 +264,28 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 19. **Licht auf der Glasur:** Klasse `glanz` auf glasierten Flächen mit `isolate`: Ein weicher Schein folgt dem Zeiger, über dem Muster und unter
     dem Text. Ein Lauscher je Seite (`lib/gestaltung/glanz.ts`, gestartet in `SeitenUebergang`), bewegt wird nur `translate`. Höchstens 13 %
     Deckung, damit weißer Text auf Salbei und Koralle lesbar bleibt. Nur mit Maus, nie bei reduzierter Bewegung.
-20. **Karte → Detail ohne leeres Papier:** Die alte Seite bleibt stehen, wo sie war (`seite-alt`), die neue legt sich darüber, während Titel und
-    Bild schon fliegen. Vorher ging erst die alte, dann kam die neue, und dazwischen blitzte Weiß auf. Fliegende Teile tragen einen
-    `z-index`, weil die neue Seite im Schnappschuss zuletzt kommt.
+20. **Karte → Detail ohne leeres Papier:** Titel und Bild fliegen, und die neue Seite kommt darunter hinter derselben Fliesenkante wie bei
+    jedem Wechsel (Welle 17; vorher blendete sie über, dann lagen kurz zwei Texte durchscheinend übereinander). Sie kommt von oben, damit
+    Titel und Bild ihren Grund haben, wenn sie ankommen. Fliegende Teile tragen einen `z-index`, weil die neue Seite im Schnappschuss
+    zuletzt kommt.
 21. **Blättern trägt den Namen mit:** Am Ende einer Sure, eines Cüz und eines Hadith-Buchs wandern Titel und Zeichen in den Kopf der nächsten
     Seite (`QuranWeiter`, `morph`), aus dem Surenregister ebenso der arabische Name.
+22. **Erst laden, dann wechseln:** `startViewTransition` hält das Bild an, bis die neue Seite steht; am Telefon stand es so bis zu einer Sekunde
+    still. Deshalb holt der Router das Ziel schon beim Drücken (ein Finger, der nur rollt, löst nichts aus), und der Übergang beginnt erst, wenn
+    Inhalte und Bausteine da sind (`lib/abrufe.ts` zählt sie, Next meldet es nicht). Bis dahin lebt die alte Seite. Dauert es länger als drei
+    Sekunden, geht es ohne Übergang weiter.
+23. **Jeder Verweis antwortet sofort:** Der angetippte Verweis und seine Karte tragen `data-geht-hin`, bis die neue Seite steht. Die Variante `hover`
+    gilt auch dafür (globals.css): Was unter dem Zeiger geschieht, geschieht am Telefon beim Tippen. Ab 250 ms wächst unter dem Kopf ein goldener
+    Faden (`ladefaden`).
+24. **Kein Geist, kein Durchscheinen:** Ein fester Übergangsname gilt nur, wenn die andere Seite denselben trägt (`nurPaare`), sonst bleibt das Teil in
+    seiner Seite. Steht ein Bild auf dem hellen Feld der Detailseite (Eintrittskarte), fliegt es darüber (`morphStil(…, 'auf-karte')`).
+    Die Tore der vier Gruppen (`data-tore`, Klasse `gruppentor`) ziehen über der neuen Seite aus dem Hof in ihre Reihe und zurück. Was auf
+    einer Wand steht, fährt in ihrem Tempo (`an-der-wand`).
+25. **Blättern deckt zu:** Verweise in `[data-blatt]` (Sure, Cüz, Hadith-Buch) schieben die nächste Seite deckend von rechts herein, die vorige von links.
+    Nie liegen zwei Korantexte durchscheinend übereinander.
+26. **Der Kopf kommt mit:** Wer gerollt hat, sieht keinen Kopf; dann gleitet der neue samt der Zeile mit Weg und
+    Gebetszeit von oben herein (`data-kopf`). Er liegt über allem, was fliegt.
+27. **Türen gehen gleich auf:** 800 ms statt 1,2 s, ohne Halt am Anfang; der Ausschnitt sitzt von Beginn an auf der Schwelle.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 
@@ -307,6 +324,8 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 
 - Der Kopf einer Themenseite ist eine Wand: in der Mitte die erleuchtete Nische des Themas, daneben gedämpft die Nachbarn als Wege zum
   vorigen und nächsten Thema (`wissen/Nischenwand.tsx`). Beim Wechsel wandert die ganze Wand samt Muster in dieselbe Richtung.
+  Von der Übersicht her (`data-wand='fest'`) gehört die Wand zur neuen Seite und kommt mit ihr hinter der Fliesenkante; nur die
+  gewählte Nische fliegt darüber an ihren Platz.
 - Der erste Artikel ist ein aufgeschlagenes Buch. Ohne gepflegten Text steht auf der linierten Seite nur der Satz dazu: keine Lesezeit
   und kein Knopf, der ins Leere führt. Das gilt auch für die Zeilen der Übersicht.
 - Auf `/igmg` liegen die weiterführenden Verweise in den Laden eines Karteischranks (`igmg/Mehr.tsx`, natives `details`).

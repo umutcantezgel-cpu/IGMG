@@ -1,11 +1,22 @@
 import 'server-only';
 import { and, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lte, ne, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
-import type { KennzahlModul } from '@/components/verwaltung/uebersicht/sichtbarkeit';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { cache } from 'react';
+import { MODULE, type ModulFunktion, VIELE, type ZaehlerModul } from '@/components/verwaltung/shell/module';
+import { type KennzahlModul, sichtbareKacheln } from '@/components/verwaltung/uebersicht/sichtbarkeit';
 import { db, schema } from '@/lib/db';
+import { funktionAn } from '@/lib/funktionen';
 import type { OrganisationKuerzel } from '@/lib/rechte/matrix';
 import { darf, organisationsFilter, type Angemeldet } from '@/lib/rechte/pruefe';
 import { naechstesVorkommen } from '@/lib/termine';
-import { zaehleNeueEingaenge } from './eingaenge';
+import { zaehleOffeneLernappMeldungen } from '@/server/queries/lernapp/meldungen';
+import { zaehleOffeneBausteine } from '@/server/queries/lernapp/religioes';
+import { zaehleOffeneFolien } from './anzeige';
+import { sichtbarkeit, zaehleNeueEingaenge } from './eingaenge';
+import { zaehleOffeneMeldungen } from './kinderschutz';
+import { zaehleOffeneFreigaben } from './koran';
+import { zaehleUngelesene } from './postfach';
+import { zaehleOffeneTickets } from './tickets';
 
 /**
  * Übersicht der Verwaltung (Blatt V01, Paket C01): Kennzahlen je Modul und zwei Kurzlisten. Nur lesen, ohne Cache
@@ -16,9 +27,6 @@ import { zaehleNeueEingaenge } from './eingaenge';
 const v = schema.veranstaltung;
 const n = schema.nachricht;
 const an = schema.ankuendigung;
-const tk = schema.ticket;
-const pn = schema.postfachNachricht;
-const ut = schema.unterhaltungTeilnehmer;
 
 /** Länge der Kurzlisten (Blatt V01: „nächste 5“, „letzte 5“). */
 const LISTEN_GROESSE = 5;
@@ -142,53 +150,166 @@ export async function zaehleAktiveAnkuendigungen(a: Angemeldet, jetzt: Date): Pr
   return anzahl;
 }
 
-/** Kennzahl „Tickets“: offen oder in Bearbeitung. Nur die Zahl, keine Melder- oder Zuweisungsdaten. */
-export async function zaehleOffeneTickets(a: Angemeldet): Promise<number> {
-  if (!darf(a.rollen, 'ticket.lesen')) return 0;
-  const [{ anzahl }] = await db
-    .select({ anzahl: count() })
-    .from(tk)
-    .where(
-      and(inArray(tk.status, ['offen', 'in_bearbeitung']), nurOrganisation(tk.organisation, organisationsFilter(a.rollen, 'ticket.lesen'))),
-    );
-  return anzahl;
-}
+/** Nicht von dieser Person verfasst: Wer einen Text schreibt, gibt ihn nicht selbst frei (Vier Augen, ADR 0030). */
+const fremd = (spalte: AnyPgColumn, benutzerId: string) => or(isNull(spalte), ne(spalte, benutzerId));
 
 /**
- * Kennzahl „Nachrichten“ (Postfach): Nachrichten anderer in den eigenen Unterhaltungen, die nach der Lesemarke
- * `gelesenBis` liegen (ohne Lesemarke: alle). Eigene Nachrichten zählen nicht.
+ * Offene religiöse Texte aus der Warteschlange „Freigaben“, die diese Person prüfen darf: Koran und Hadith (wie auf der Seite
+ * „Koran & Hadith“), Elifbe-Lektionen, besondere Tage und Wissensthemen.
  */
-export async function zaehleUngelesenePostfach(a: Angemeldet): Promise<number> {
-  if (!darf(a.rollen, 'postfach.nutzen')) return 0;
-  const [{ anzahl }] = await db
-    .select({ anzahl: count() })
-    .from(pn)
-    .innerJoin(ut, and(eq(ut.unterhaltungId, pn.unterhaltungId), eq(ut.benutzerId, a.benutzerId)))
-    .where(and(or(isNull(pn.absenderId), ne(pn.absenderId, a.benutzerId)), or(isNull(ut.gelesenBis), gt(pn.erstelltAm, ut.gelesenBis))));
-  return anzahl;
+async function zaehleReligioeseTexte(benutzerId: string): Promise<number> {
+  const el = schema.elifbeLektion;
+  const bt = schema.besondererTag;
+  const wt = schema.wissenThema;
+  const offen = 'zur_pruefung' as const;
+  const [koran, ...rest] = await Promise.all([
+    zaehleOffeneFreigaben(benutzerId),
+    db
+      .select({ n: count() })
+      .from(el)
+      .where(and(eq(el.freigabe, offen), fremd(el.verfasstVon, benutzerId))),
+    db
+      .select({ n: count() })
+      .from(bt)
+      .where(and(eq(bt.freigabe, offen), fremd(bt.verfasstVon, benutzerId))),
+    db
+      .select({ n: count() })
+      .from(wt)
+      .where(and(eq(wt.freigabe, offen), isNull(wt.imPapierkorbSeit), fremd(wt.verfasstVon, benutzerId))),
+  ]);
+  return rest.reduce((summe, [z]) => summe + (z?.n ?? 0), koran);
+}
+
+/** Offene Anträge freier Seiten (letzter Schritt „zur Prüfung“), über die diese Person entscheiden darf. */
+async function zaehleSeitenAntraege(a: Angemeldet): Promise<number> {
+  const f = schema.freigabe;
+  const letzte = db
+    .selectDistinctOn([f.inhaltId], { inhaltId: f.inhaltId, art: f.art, status: f.status })
+    .from(f)
+    .where(eq(f.inhaltTyp, 'seite'))
+    .orderBy(f.inhaltId, desc(f.am), desc(f.id))
+    .as('letzte');
+  const zeilen = await db
+    .select({ art: letzte.art, organisation: schema.seite.organisation })
+    .from(letzte)
+    .innerJoin(schema.seite, and(eq(sql`${schema.seite.id}::text`, letzte.inhaltId), isNull(schema.seite.imPapierkorbSeit)))
+    .where(eq(letzte.status, 'zur_pruefung'));
+  // dieselbe Regel wie auf der Seite „Freigaben“ und in `entscheideFreigabe`
+  return zeilen.filter((z) =>
+    z.art === 'religioes'
+      ? darf(a.rollen, 'religioes.freigeben')
+      : darf(a.rollen, 'seite.veroeffentlichen', { organisation: z.organisation }),
+  ).length;
 }
 
 /**
- * Übersicht für die Startseite. `zeigen` nennt die Module, deren Kennzahl die Seite zeigt (nur freigegebene Module);
- * die Kurzlisten erscheinen unabhängig davon, aber nur mit dem jeweiligen Leserecht.
+ * Kennzahl „Freigaben“: Stücke, die diese Person prüfen darf. Wer nur mitliest (`freigabe.lesen` ohne ein Recht zu
+ * entscheiden), bekommt keine Zahl. Bausteine der Lern-App zählen nur mit der Rolle „Religiöse Prüfung“ und nur bis knapp über
+ * `VIELE` (es gibt Tausende; gezeigt wird dann „200+“).
+ */
+export async function zaehleFreigaben(a: Angemeldet): Promise<number | undefined> {
+  if (!darf(a.rollen, 'freigabe.lesen')) return undefined;
+  const religioes = darf(a.rollen, 'religioes.freigeben');
+  const bausteine = darf(a.rollen, 'lernapp.religioes.pruefen') && (await funktionAn('lernapp'));
+  const seiten = religioes || a.rollen.some((r) => darf([r], 'seite.veroeffentlichen', { organisation: r.organisation }));
+  if (!religioes && !bausteine && !seiten) return undefined;
+  const [texte, antraege] = await Promise.all([religioes ? zaehleReligioeseTexte(a.benutzerId) : 0, seiten ? zaehleSeitenAntraege(a) : 0]);
+  const bisher = texte + antraege;
+  return bausteine && bisher <= VIELE ? bisher + (await zaehleOffeneBausteine(a.benutzerId, VIELE - bisher)) : bisher;
+}
+
+/**
+ * Eine Zählung je Modul, jede mit ihrem Leserecht: Ohne das Recht gibt es keine Zahl (`undefined`), auch keine 0. Die
+ * Zählregeln stehen bei den Listen, auf die die Zahl führt.
+ */
+const ZAEHLUNG: Record<ZaehlerModul, (a: Angemeldet, jetzt: Date) => Promise<number | undefined> | undefined> = {
+  neuigkeiten: (a) => (darf(a.rollen, 'nachricht.lesen') ? zaehleEntwuerfe(a) : undefined),
+  veranstaltungen: (a, jetzt) => ladeKommendeVeranstaltungen(a, jetzt).then((kommend) => kommend?.length),
+  ankuendigungen: (a, jetzt) => (darf(a.rollen, 'ankuendigung.lesen') ? zaehleAktiveAnkuendigungen(a, jetzt) : undefined),
+  freigaben: zaehleFreigaben,
+  eingaenge: (a) => (sichtbarkeit(a).arten.length ? zaehleNeueEingaenge(a) : undefined),
+  postfach: (a) => (darf(a.rollen, 'postfach.nutzen') ? zaehleUngelesene(a) : undefined),
+  tickets: (a) => (darf(a.rollen, 'ticket.lesen') ? zaehleOffeneTickets(a) : undefined),
+  // Offene Chat-Meldungen (nur Rolle kinderschutz, ADR 0026)
+  kinderschutz: (a) => (darf(a.rollen, 'meldung.chat.lesen') ? zaehleOffeneMeldungen() : undefined),
+  // Vers- und Hadith-Folien „zur Prüfung“, die die Person freigeben darf (O-K05)
+  anzeige: (a) => (darf(a.rollen, 'religioes.freigeben') ? zaehleOffeneFolien(a.benutzerId) : undefined),
+  // Lern-App: offene Meldungen aus der App, die die Person bearbeiten darf (L3-06)
+  lernapp: (a) => (darf(a.rollen, 'lernapp.bearbeiten') ? zaehleOffeneLernappMeldungen() : undefined),
+};
+
+export type ModulZaehler = Partial<Record<ZaehlerModul, number>>;
+
+/** Zählt die angefragten Module; ohne Leserecht fehlt das Modul im Ergebnis. */
+export async function zaehleModule(a: Angemeldet, module: Iterable<ZaehlerModul>, jetzt = new Date()): Promise<ModulZaehler> {
+  const paare = await Promise.all([...module].map(async (m) => [m, await ZAEHLUNG[m](a, jetzt)] as const));
+  return Object.fromEntries(paare.filter(([, anzahl]) => anzahl !== undefined));
+}
+
+/** Funktionsschalter der Module (ADR 0035), je Anfrage einmal gelesen */
+export const ladeSchalter = cache(async (): Promise<Record<ModulFunktion, boolean>> => ({
+  lernplattform: await funktionAn('lernplattform'),
+  konten: await funktionAn('konten'),
+  lernapp: await funktionAn('lernapp'),
+}));
+
+/**
+ * Die Zahlen dieser Anfrage: Übersicht, Seitenleiste und Sprungwand bekommen dasselbe Ergebnis (React `cache`, `a` ist je
+ * Anfrage dasselbe Objekt aus `ladeAngemeldet`).
+ */
+export const ladeZaehler = cache(async (a: Angemeldet): Promise<ModulZaehler> => {
+  const kacheln = sichtbareKacheln(MODULE, a.rollen, await ladeSchalter());
+  return zaehleModule(
+    a,
+    kacheln.map((k) => k.schluessel),
+  );
+});
+
+export type Unterrichtstag = {
+  /** Kalendertag (JJJJ-MM-TT) */
+  datum: string;
+  gruppen: { id: string; name: string; beginn: string | null; ende: string | null; ort: string | null; ausgefallen: boolean }[];
+};
+
+/**
+ * Unterricht heute oder am nächsten Tag, an dem welcher stattfindet, mit allen aktiven Gruppen dieses Tages (abgesagte sind
+ * als solche benannt). Nur mit `gruppe.lesen` und eingeschalteter Lernplattform; keine Personendaten.
+ */
+export async function ladeUnterrichtstag(a: Angemeldet, heute: string): Promise<Unterrichtstag | null> {
+  if (!darf(a.rollen, 'gruppe.lesen') || !(await ladeSchalter()).lernplattform) return null;
+  const t = schema.unterrichtstermin;
+  const g = schema.gruppe;
+  const [tag] = await db
+    .select({ datum: sql<string | null>`min(${t.datum})::text` })
+    .from(t)
+    .innerJoin(g, and(eq(g.id, t.gruppeId), eq(g.status, 'aktiv')))
+    .where(and(gte(t.datum, heute), eq(t.ausgefallen, false)));
+  if (!tag?.datum) return null;
+  const gruppen = await db
+    .select({
+      id: g.id,
+      name: g.name,
+      beginn: sql<string | null>`coalesce(${t.beginn}, ${g.uhrzeitVon})::text`,
+      ende: sql<string | null>`coalesce(${t.ende}, ${g.uhrzeitBis})::text`,
+      ort: g.ort,
+      ausgefallen: t.ausgefallen,
+    })
+    .from(t)
+    .innerJoin(g, and(eq(g.id, t.gruppeId), eq(g.status, 'aktiv')))
+    .where(eq(t.datum, tag.datum))
+    .orderBy(sql`coalesce(${t.beginn}, ${g.uhrzeitVon}) nulls last`, sql`${g.name}->>'de'`);
+  return { datum: tag.datum, gruppen: gruppen.map((z) => ({ ...z, name: z.name.de })) };
+}
+
+/**
+ * Übersicht für die Startseite. `zeigen` nennt die Module, die gezählt werden (die Seite nimmt dafür `ladeZaehler`, damit sie
+ * dieselbe Zahl nennt wie die Seitenleiste); die Kurzlisten erscheinen unabhängig davon, aber nur mit dem jeweiligen Leserecht.
  */
 export async function ladeUebersicht(a: Angemeldet, zeigen: ReadonlySet<KennzahlModul>, jetzt = new Date()): Promise<Uebersicht> {
-  const zahl = (aktiv: boolean, fn: () => Promise<number>) => (aktiv ? fn() : Promise.resolve(0));
-  const [kommende, neuigkeiten, entwuerfe, ankuendigungen, eingaenge, postfach, tickets] = await Promise.all([
+  const [kennzahlen, kommende, neuigkeiten] = await Promise.all([
+    zaehleModule(a, zeigen, jetzt),
     ladeKommendeVeranstaltungen(a, jetzt),
     ladeLetzteNeuigkeiten(a),
-    zahl(zeigen.has('neuigkeiten'), () => zaehleEntwuerfe(a)),
-    zahl(zeigen.has('ankuendigungen'), () => zaehleAktiveAnkuendigungen(a, jetzt)),
-    zahl(zeigen.has('eingaenge'), () => zaehleNeueEingaenge(a)),
-    zahl(zeigen.has('postfach'), () => zaehleUngelesenePostfach(a)),
-    zahl(zeigen.has('tickets'), () => zaehleOffeneTickets(a)),
   ]);
-  const kennzahlen: Partial<Record<KennzahlModul, number>> = {};
-  if (zeigen.has('veranstaltungen')) kennzahlen.veranstaltungen = kommende?.length ?? 0;
-  if (zeigen.has('neuigkeiten')) kennzahlen.neuigkeiten = entwuerfe;
-  if (zeigen.has('ankuendigungen')) kennzahlen.ankuendigungen = ankuendigungen;
-  if (zeigen.has('eingaenge')) kennzahlen.eingaenge = eingaenge;
-  if (zeigen.has('postfach')) kennzahlen.postfach = postfach;
-  if (zeigen.has('tickets')) kennzahlen.tickets = tickets;
   return { kennzahlen, kommend: kommende?.slice(0, LISTEN_GROESSE) ?? null, neuigkeiten };
 }

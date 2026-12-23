@@ -10,7 +10,11 @@
       "ankuendigungen": "derzeit sichtbar",
       "eingaenge": "neu, noch nicht bearbeitet",
       "postfach": "ungelesen",
-      "tickets": "offen oder in Bearbeitung"
+      "tickets": "offen oder in Bearbeitung",
+      "freigaben": "warten auf Ihre Prüfung",
+      "kinderschutz": "offene Meldungen",
+      "anzeige": "Folien zur Prüfung",
+      "lernapp": "offene Meldungen aus der App"
     },
     "neuigkeiten": "Aktuelle Neuigkeiten",
     "neuigkeitenLeer": "Es gibt noch keine Neuigkeiten.",
@@ -36,16 +40,30 @@
         "planer": "Unterricht planen",
         "ankuendigung": "Ankündigung schalten",
         "anzeige": "Bildschirm im Gebetsraum",
+        "pruefen": "Texte prüfen",
+        "besondereTage": "Besondere Tage pflegen",
+        "wissen": "Islamisches Wissen pflegen",
+        "koran": "Koran und Hadith pflegen",
         "nachricht": "Nachricht schreiben"
       }
     },
     "tag": {
       "wartet": "{anzahl, plural, =0 {Im Moment wartet nichts auf Sie.} one {Ein Vorgang wartet auf Sie.} other {# Vorgänge warten auf Sie.}}",
       "gebete": "Gebetszeiten heute",
-      "naechstes": ", als Nächstes"
+      "naechstes": ", als Nächstes",
+      "viele": "mehr als {anzahl}",
+      "wartetViele": "Mehr als {anzahl} Vorgänge warten auf Sie."
     },
     "termin": {
       "wann": "{tage, plural, =0 {heute} =1 {morgen} other {in # Tagen}}"
+    },
+    "voranmeldungen": "Voranmeldungen",
+    "unterricht": {
+      "heute": "Heute im Unterricht",
+      "naechster": "Nächster Unterricht",
+      "faelltAus": "fällt aus",
+      "zeit": "{von} bis {bis} Uhr",
+      "ab": "ab {von} Uhr"
     }
   }
 }

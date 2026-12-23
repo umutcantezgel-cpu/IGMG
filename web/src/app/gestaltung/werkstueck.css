@@ -1,0 +1,332 @@
+/*
+ * Organisationen: Die Gruppe baut ihr Handwerk (Welle 17, ADR 0055). Der Rahmen haftet, daneben (am Telefon darunter) laufen die
+ * Aktivitäten vorbei. Jede trägt eine Rollzeitachse und bringt den nächsten Teil. Grundregel = fertiges Stück.
+ * `--von` und `--bis`: wie weit die Aktivität über die Unterkante des Fensters gestiegen ist, wenn der Teil kommt und sitzt.
+ */
+.werkgang {
+  timeline-scope: --werk-0, --werk-1, --werk-2, --werk-3, --werk-4, --werk-5, --werk-6, --werk-7;
+}
+.werkgang-liste > li {
+  min-block-size: var(--schritt-hoehe);
+  view-timeline: var(--zeit) block;
+}
+.werkstueck {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-papier);
+}
+.werkstueck-rahmen {
+  position: relative;
+  block-size: 40svh;
+  padding: var(--rahmen, 0.75rem);
+  border-radius: var(--radius-sm);
+}
+.werkstueck-fenster {
+  position: relative;
+  block-size: 100%;
+  overflow: clip;
+  container-type: size;
+  isolation: isolate;
+}
+.werkstueck-legende {
+  display: none;
+}
+@media (width >= 48rem) {
+  .werkgang {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+  .werkstueck {
+    --werk-hoehe: min(72svh, 46rem);
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    inset-block-start: calc(50svh - var(--werk-hoehe) / 2 - 1rem);
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .werkstueck-rahmen {
+    --rahmen: 1.25rem;
+    block-size: var(--werk-hoehe);
+    max-block-size: 42rem;
+  }
+  .werkstueck-legende {
+    display: block;
+    padding-block-start: 0.75rem;
+    font-size: var(--text-16);
+  }
+}
+/* Jeder Teil liegt über dem ganzen Fenster, nur sein Ausschnitt ist bemalt */
+.werk-lage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* AT: Holztür. Nussholz, Ahorn, Kirsche, Perlmutt, Gold */
+.werkstueck-at {
+  --nuss: color-mix(in oklab, var(--color-gold-tief) 78%, black);
+  --nuss-kante: var(--color-gold-tief);
+  --ahorn: color-mix(in oklab, var(--color-gold) 58%, var(--color-gold-tief));
+  --ahorn-kante: color-mix(in oklab, var(--color-gold) 82%, var(--color-gold-tief));
+  --kirsche: var(--color-koralle);
+  --kirsche-kante: color-mix(in oklab, var(--color-koralle) 78%, var(--color-gold));
+  --perlglanz: var(--color-weiss);
+  --blattgold: var(--color-gold);
+  .werkstueck-rahmen {
+    background: linear-gradient(135deg, var(--ahorn), var(--nuss-kante) 45%, var(--nuss));
+    box-shadow:
+      inset 0 0 0 2px var(--nuss),
+      inset 0 0 0 0.3125rem var(--blattgold),
+      inset 0 0 0 0.4375rem var(--nuss);
+  }
+  .werkstueck-fenster {
+    background: color-mix(in oklab, var(--color-gold-tief) 42%, black);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-gold-tief) 30%, black);
+  }
+}
+.werk-riss {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.werk-maser {
+  fill: none;
+  stroke: black;
+  stroke-width: 0.8;
+  opacity: 0.2;
+}
+.werk-schatten {
+  fill: black;
+  opacity: 0.35;
+}
+.werk-nuss {
+  --kante: var(--nuss-kante);
+  --flaeche: var(--nuss);
+}
+.werk-ahorn {
+  --kante: var(--ahorn-kante);
+  --flaeche: var(--ahorn);
+}
+.werk-kirsche {
+  --kante: var(--kirsche-kante);
+  --flaeche: var(--kirsche);
+}
+.werk-sedef {
+  --kante: var(--color-minze);
+}
+.werk-gold {
+  --kante: color-mix(in oklab, var(--blattgold), var(--color-lampe) 55%);
+}
+.werk-kante {
+  fill: var(--kante);
+}
+.werk-flaeche {
+  fill: var(--flaeche);
+}
+.werk-fuge {
+  fill: color-mix(in oklab, var(--color-gold-tief) 42%, black);
+}
+.werk-kern {
+  fill: var(--kirsche);
+}
+.werk-sedef .werk-ton-0 {
+  fill: var(--perlglanz);
+}
+.werk-sedef .werk-ton-1 {
+  fill: color-mix(in oklab, var(--perlglanz), var(--color-minze) 45%);
+}
+.werk-sedef .werk-ton-2 {
+  fill: color-mix(in oklab, var(--perlglanz), var(--color-lampe) 60%);
+}
+.werk-sedef .werk-ton-3 {
+  fill: color-mix(in oklab, var(--perlglanz), var(--color-minze) 20%);
+}
+.werk-gold .werk-ton-0 {
+  fill: var(--blattgold);
+}
+.werk-gold .werk-ton-1 {
+  fill: color-mix(in oklab, var(--blattgold) 80%, var(--color-gold-tief));
+}
+
+/* GT: Webstuhl. Zwei runde Bäume, dazwischen die Kettfäden */
+.werkstueck-gt {
+  --baum: color-mix(in oklab, var(--color-gold) 55%, var(--color-gold-tief));
+  --baum-dunkel: color-mix(in oklab, var(--color-gold-tief) 80%, black);
+  .werkstueck-rahmen {
+    background:
+      linear-gradient(90deg, var(--baum), var(--baum-dunkel)) 0 0 / 1rem 100% no-repeat,
+      linear-gradient(90deg, var(--baum), var(--baum-dunkel)) 100% 0 / 1rem 100% no-repeat;
+    padding-inline: 1.25rem;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-inline: -0.375rem;
+      block-size: 1.75rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(var(--baum) 10%, color-mix(in oklab, var(--color-gold), var(--color-lampe) 40%) 28%, var(--baum) 50%, var(--baum-dunkel));
+    }
+    &::before {
+      inset-block-start: 0;
+    }
+    &::after {
+      inset-block-end: 0;
+    }
+  }
+  .werkstueck-fenster {
+    background:
+      linear-gradient(90deg, color-mix(in oklab, var(--color-weiss) 72%, var(--color-org-gt-text)) 38%, transparent 38%) 0 0 / calc(100cqw / 48) 100%,
+      var(--color-gruen-950);
+  }
+}
+.werk-streifen {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(12.5cqh * var(--platz));
+  block-size: calc(12.5cqh + 1px);
+}
+.werk-tuch {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  > span {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(-12.5cqh * var(--platz));
+    block-size: calc(100cqh + 1px);
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    /* Mitte der großen Raute in der Fenstermitte */
+    background-position: 0 calc(50cqh - 66.6cqw);
+  }
+}
+.werk-schiffchen {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 6rem;
+  translate: 0 -50%;
+}
+
+/* KT: Papierschnitt auf dunklem Grund */
+.werkstueck-kt {
+  .werkstueck-rahmen {
+    background: var(--color-org-kt);
+  }
+  .werkstueck-fenster {
+    background: color-mix(in oklab, var(--color-org-kt) 55%, black);
+  }
+}
+.werk-haelfte {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 50%;
+  overflow: clip;
+  &.werk-klappt {
+    transform-origin: 0 50%;
+  }
+}
+.werk-schnitt,
+.werk-spitze {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 200%;
+  .left-1\/2 > & {
+    inset-inline-start: -100%;
+  }
+}
+.werk-schnitt {
+  background-position: 50% 100%;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+.werk-spitze {
+  --loch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 12l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E");
+  background: var(--color-weiss);
+  mask: var(--loch) 50% 0 / 2.5rem 2.5rem repeat-x;
+}
+
+/* KGT: Wanne mit Wasser, Tropfen, Kamm */
+.werkstueck-kgt {
+  .werkstueck-rahmen {
+    background: linear-gradient(135deg, var(--color-org-kgt), color-mix(in oklab, var(--color-org-kgt) 60%, black));
+  }
+  .werkstueck-fenster {
+    background: radial-gradient(circle at 30% 20%, var(--color-weiss), color-mix(in oklab, var(--color-weiss) 78%, var(--color-org-kgt)));
+  }
+}
+.werk-tropfen {
+  position: absolute;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  inline-size: calc(var(--r) * 2cqmax);
+  block-size: calc(var(--r) * 2cqmax);
+  margin: calc(var(--r) * -1cqmax) 0 0 calc(var(--r) * -1cqmax);
+}
+.werk-kamm {
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: 100%;
+  inline-size: 3rem;
+  background:
+    linear-gradient(90deg, transparent 1.25rem, var(--color-gold) 1.25rem 1.5rem, color-mix(in oklab, var(--color-gold) 55%, var(--color-gold-tief)) 1.5rem 2.75rem, transparent 2.75rem),
+    linear-gradient(transparent 40%, var(--color-tinte) 40% 60%, transparent 60%) 0 0 / 1.5rem 0.75rem repeat-y;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media screen {
+    @supports (timeline-scope: --a) and (animation-timeline: --a) {
+      .werk-kommt,
+      .werk-setzt,
+      .werk-breitet,
+      .werk-klappt {
+        animation: werk-kommt var(--ease-eintritt) both;
+        animation-timeline: var(--zeit);
+        animation-range: cover var(--von) cover var(--bis);
+      }
+      .werk-setzt {
+        animation-name: werk-setzt;
+      }
+      .werk-breitet {
+        animation-name: werk-breitet;
+      }
+      .werk-klappt {
+        animation-name: werk-klappt;
+      }
+    }
+  }
+}
+@keyframes werk-kommt {
+  from {
+    translate: var(--aus-x, 0) var(--aus-y, 0);
+  }
+}
+@keyframes werk-setzt {
+  from {
+    rotate: -36deg;
+    scale: 1.7;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes werk-breitet {
+  from {
+    scale: 0;
+  }
+}
+@keyframes werk-klappt {
+  from {
+    transform: perspective(90rem) rotateY(-180deg);
+  }
+}

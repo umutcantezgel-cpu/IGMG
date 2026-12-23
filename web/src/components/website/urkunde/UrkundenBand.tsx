@@ -9,7 +9,7 @@ export async function UrkundenBand() {
   return (
     <section
       aria-labelledby="urkunde-band"
-      className="group relative isolate overflow-clip border-t-8 border-papier bg-gold text-tinte print:hidden"
+      className="group goldbuehne relative isolate overflow-clip border-t-8 border-papier text-tinte print:hidden"
     >
       <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:px-8">
         <div className="flex flex-col items-start gap-5 pt-abschnitt-klein pb-10 md:pb-abschnitt-klein">
@@ -26,7 +26,10 @@ export async function UrkundenBand() {
           </Link>
         </div>
         <div aria-hidden inert className="relative h-80 md:h-full md:min-h-120">
-          <div className="absolute top-0 left-1/2 w-72 -translate-x-1/2 -rotate-6 motion-safe:transition-[rotate,translate] motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:-translate-y-4 motion-safe:group-hover:-rotate-2 md:top-12 md:w-100">
+          <div
+            data-taglicht=""
+            className="absolute top-0 left-1/2 w-72 -translate-x-1/2 -rotate-6 motion-safe:transition-[rotate,translate] motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:-translate-y-4 motion-safe:group-hover:-rotate-2 md:top-12 md:w-100"
+          >
             <Urkundenblatt
               anlass="elifbe"
               name=""

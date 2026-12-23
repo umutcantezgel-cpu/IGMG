@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpenText, FileText } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, BookOpenText, FileText } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -7,6 +7,7 @@ import { RichText } from '@/components/website/RichText';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 import type { FreigabeEintrag } from '@/server/queries/verwaltung/freigaben';
+import { Klebebalken } from './Klebebalken';
 
 export const blattSchluessel = (e: FreigabeEintrag) => `${e.inhaltTyp}:${e.inhaltId}`;
 const adresse = (e: FreigabeEintrag) => `/verwaltung/freigaben?blatt=${encodeURIComponent(blattSchluessel(e))}`;
@@ -67,11 +68,11 @@ export async function Pruefstapel({ eintraege, aktiv, fuss }: { eintraege: Freig
 }
 
 const BLAETTERN =
-  'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold text-tinte no-underline druck hover:bg-tinte hover:text-weiss';
+  'inline-flex size-12 items-center justify-center gap-2 rounded-pill border-2 border-tinte text-18 font-bold text-tinte no-underline druck hover:bg-tinte hover:text-weiss md:w-auto md:px-5';
 
 /**
  * Ein Blatt auf dem Prüfpult: der Inhalt in Lesegröße auf dem obersten Bogen des Stapels, unten die Entscheidung
- * (`children`). Wie viele Bögen darunter liegen, zeigt der Rand.
+ * (`children`). Wie viele Bögen darunter liegen, zeigt der Rand. Am unteren Fensterrand bleibt der Balken zum Blättern stehen.
  */
 export async function Pruefblatt({
   eintrag: e,
@@ -92,22 +93,8 @@ export async function Pruefblatt({
   const zeit = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
   const lesetext = 'max-w-text text-20 leading-relaxed [&_a]:underline [&_a]:underline-offset-4';
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="mr-auto font-display text-24 font-bold md:text-30">{t('blatt', { nr: nr + 1, anzahl })}</p>
-        {zurueck ? (
-          <NextLink href={adresse(zurueck)} prefetch={false} rel="prev" className={BLAETTERN}>
-            <ArrowLeft aria-hidden className="size-5" />
-            {t('voriges')}
-          </NextLink>
-        ) : null}
-        {weiter ? (
-          <NextLink href={adresse(weiter)} rel="next" className={BLAETTERN}>
-            {t('naechstes')}
-            <ArrowRight aria-hidden className="size-5" />
-          </NextLink>
-        ) : null}
-      </div>
+    <div className="pruefpult flex min-w-0 flex-col gap-5">
+      <p className="font-display text-24 font-bold md:text-30">{t('blatt', { nr: nr + 1, anzahl })}</p>
       <article
         aria-labelledby="pruefblatt"
         data-boegen={Math.min(anzahl - nr - 1, 3)}
@@ -180,8 +167,36 @@ export async function Pruefblatt({
             </div>
           </details>
         ))}
-        <div className="border-t-2 border-tinte pt-6">{children}</div>
+        <div id="entscheidung" className="scroll-mt-6 border-t-2 border-tinte pt-6">
+          {children}
+        </div>
       </article>
+      {/* Der Balken gibt nicht selbst frei: Er führt ans Ende des Blatts, dort liegt das Siegel. Der goldene Faden zeigt, wie
+          weit das Blatt gelesen ist */}
+      <Klebebalken className="blattbalken">
+        <span aria-hidden className="blattbalken-faden" />
+        <nav aria-label={t('blaettern')} className="blattbalken-reihe">
+          {zurueck ? (
+            <NextLink href={adresse(zurueck)} prefetch={false} rel="prev" className={BLAETTERN}>
+              <ArrowLeft aria-hidden className="size-5" />
+              <span className="max-md:sr-only">{t('voriges')}</span>
+            </NextLink>
+          ) : null}
+          <a
+            href="#entscheidung"
+            className="blattbalken-mitte inline-flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
+          >
+            {t('zurEntscheidung')}
+            <ArrowDown aria-hidden className="size-5" />
+          </a>
+          {weiter ? (
+            <NextLink href={adresse(weiter)} rel="next" className={BLAETTERN}>
+              <span className="max-md:sr-only">{t('naechstes')}</span>
+              <ArrowRight aria-hidden className="size-5" />
+            </NextLink>
+          ) : null}
+        </nav>
+      </Klebebalken>
     </div>
   );
 }

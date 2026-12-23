@@ -7,24 +7,17 @@ import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
 import { Familienleiste } from '@/components/verwaltung/shell/Familienleiste';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
-import { FAECHER, type Fach, fachVon, HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
+import { FAECHER, type Fach, fachVon, HANDLUNGS_MODULE, type MODULE, VIELE } from '@/components/verwaltung/shell/module';
 import { ModulUebergang } from '@/components/verwaltung/shell/ModulUebergang';
 import { type Fachangabe, Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
 import { Sprungwand, type Sprung } from '@/components/verwaltung/shell/Sprungwand';
+import { sichtbareModule } from '@/components/verwaltung/uebersicht/sichtbarkeit';
 import { Ding, type DingName } from '@/components/website/ornament/Dinge';
 import { Himmel } from '@/components/website/ornament/Himmel';
-import { funktionAn } from '@/lib/funktionen';
 import { darf, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { abmelden } from '@/server/actions/anmeldung';
-import { zaehleOffeneLernappMeldungen } from '@/server/queries/lernapp/meldungen';
-import { zaehleOffeneFolien } from '@/server/queries/verwaltung/anzeige';
-import { zaehleNeueEingaenge } from '@/server/queries/verwaltung/eingaenge';
-import { zaehleOffeneMeldungen } from '@/server/queries/verwaltung/kinderschutz';
-import { zaehleOffeneFreigaben } from '@/server/queries/verwaltung/koran';
-import { zaehleUngelesene } from '@/server/queries/verwaltung/postfach';
-import { zaehleOffeneTickets } from '@/server/queries/verwaltung/tickets';
-import { ladeKommendeVeranstaltungen, zaehleAktiveAnkuendigungen, zaehleEntwuerfe } from '@/server/queries/verwaltung/uebersicht';
+import { ladeSchalter, ladeZaehler } from '@/server/queries/verwaltung/uebersicht';
 
 /** Zeichnung je Fach: der Gegenstand, an dem man es erkennt, ohne zu lesen */
 const FACHBILD: Record<Fach, DingName> = {
@@ -46,47 +39,10 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
   const a = await verlangeSitzung();
   const t = await getTranslations('verwaltung');
   // Module mit Personendaten erscheinen nur bei eingeschaltetem Funktionsschalter (ADR 0035)
-  const schalter = {
-    lernplattform: await funktionAn('lernplattform'),
-    konten: await funktionAn('konten'),
-    lernapp: await funktionAn('lernapp'),
-  };
-  const sichtbar = MODULE.filter((m) => m.gebaut && (!m.funktion || schalter[m.funktion]) && rechtListe(m).some((r) => darf(a.rollen, r)));
-  const zeigt = (schluessel: (typeof MODULE)[number]['schluessel']) => sichtbar.some((m) => m.schluessel === schluessel);
-  const jetzt = new Date();
-  const [veranstaltungen, neuigkeiten, ankuendigungen, eingaenge, postfach, tickets, kinderschutz, koran, anzeige, lernapp] =
-    await Promise.all([
-      // Bevorstehende, veröffentlichte Veranstaltungen: dieselbe Zahl wie die Kachel auf der Übersicht (DP-C1 M3)
-      zeigt('veranstaltungen') ? ladeKommendeVeranstaltungen(a, jetzt).then((kommend) => kommend?.length) : undefined,
-      // Entwürfe der Neuigkeiten und derzeit sichtbare Ankündigungen (DP-C1 H1)
-      zeigt('neuigkeiten') ? zaehleEntwuerfe(a) : undefined,
-      zeigt('ankuendigungen') ? zaehleAktiveAnkuendigungen(a, jetzt) : undefined,
-      // Neue (unbearbeitete) Eingänge, die die Person sehen darf
-      zeigt('eingaenge') ? zaehleNeueEingaenge(a) : undefined,
-      // Ungelesene Nachrichten an die Person, offene Tickets im eigenen Sichtbereich
-      zeigt('postfach') ? zaehleUngelesene(a) : undefined,
-      zeigt('tickets') ? zaehleOffeneTickets(a) : undefined,
-      // Offene Chat-Meldungen (nur Rolle kinderschutz)
-      zeigt('kinderschutz') ? zaehleOffeneMeldungen() : undefined,
-      // Religiöse Freigaben „zur Prüfung“, die die Person prüfen darf (nicht selbst verfasst, ADR 0030)
-      zeigt('koran') && darf(a.rollen, 'religioes.freigeben') ? zaehleOffeneFreigaben(a.benutzerId) : undefined,
-      // Vers- und Hadith-Folien „zur Prüfung“, die die Person freigeben darf (O-K05)
-      zeigt('anzeige') && darf(a.rollen, 'religioes.freigeben') ? zaehleOffeneFolien(a.benutzerId) : undefined,
-      // Lern-App: offene Meldungen aus der App, die die Person bearbeiten darf (L3-06)
-      zeigt('lernapp') && darf(a.rollen, 'lernapp.bearbeiten') ? zaehleOffeneLernappMeldungen() : undefined,
-    ]);
-  const zaehler: Partial<Record<(typeof MODULE)[number]['schluessel'], number>> = {
-    veranstaltungen,
-    neuigkeiten,
-    ankuendigungen,
-    eingaenge,
-    postfach,
-    tickets,
-    kinderschutz,
-    koran,
-    anzeige,
-    lernapp,
-  };
+  const schalter = await ladeSchalter();
+  const sichtbar = sichtbareModule(a.rollen, schalter);
+  // Dieselben Zahlen wie auf der Übersicht: je Anfrage einmal gezählt, jede mit ihrem Leserecht
+  const zaehler: Partial<Record<(typeof MODULE)[number]['schluessel'], number>> = await ladeZaehler(a);
   const eintraege: SeitenleistenEintrag[] = sichtbar.map((m) => {
     const anzahl = zaehler[m.schluessel];
     return {
@@ -97,7 +53,12 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
       fach: m.fach,
       zaehler: anzahl,
       // Ein Zähler erscheint nur mit Bedeutung: bei 0 weder Pille noch Text für Hilfstechnik (H-B05)
-      zaehlerLabel: anzahl !== undefined && anzahl > 0 ? t('shell.anzahl', { anzahl }) : undefined,
+      zaehlerLabel:
+        anzahl === undefined || anzahl <= 0
+          ? undefined
+          : anzahl > VIELE
+            ? t('uebersicht.tag.viele', { anzahl: VIELE })
+            : t('shell.anzahl', { anzahl }),
     };
   });
   // Sprungwand (Strg+K): Handgriffe, die diese Rolle darf, dann alle sichtbaren Bereiche

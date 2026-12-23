@@ -5,7 +5,7 @@ import NextLink from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
-import { FAECHER, type Fach, type ModulIcon } from './module';
+import { FAECHER, type Fach, type ModulIcon, zaehlerText } from './module';
 import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
 export type Sprung = {
@@ -199,7 +199,7 @@ export function Sprungwand({
                           <Icon aria-hidden className="size-6" />
                           {s.zaehler ? (
                             <span aria-hidden className="rounded-pill bg-weiss px-2 text-16 text-tinte tabular-nums">
-                              {s.zaehler}
+                              {zaehlerText(s.zaehler)}
                             </span>
                           ) : (
                             <ArrowUpRight

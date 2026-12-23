@@ -1,5 +1,5 @@
 import { istFaellig, type Kartenstand } from '../bewertung';
-import { uebungsStufe } from '../engine/kartenwahl';
+import { uebungsStufe, waehleKarten } from '../engine/kartenwahl';
 import { RICHTUNGEN, zerlegeRichtung, type RichtungId } from '../kurse';
 import { profilBereich } from '../lokal/db';
 import { ladePaketGeprueft, ladeVerzeichnis, type Pruefung } from '../lokal/vorrat';
@@ -27,6 +27,8 @@ export type WortschatzKurs = {
   woerter: Wort[];
   saetze: Wort[];
   faellig: number;
+  /** Einträge, die „Wiederholen“ gleich zeigt: fällige und noch unsichere (dieselbe Wahl, `waehleKarten`) */
+  bereit: number;
   /** Karten, deren Paket gerade weder auf dem Gerät noch im Netz zu haben ist */
   fehlt: number;
 };
@@ -51,7 +53,14 @@ export function ordneWoerter(
   ohnePaket: ReadonlySet<string> = new Set(),
 ): WortschatzKurs {
   const { ausgang } = zerlegeRichtung(kurs);
-  const erg: WortschatzKurs = { kurs, woerter: [], saetze: [], faellig: 0, fehlt: 0 };
+  const erg: WortschatzKurs = {
+    kurs,
+    woerter: [],
+    saetze: [],
+    faellig: 0,
+    bereit: waehleKarten(karten, { jetzt }).length,
+    fehlt: 0,
+  };
   const sortiert = [...karten].sort(
     (a, b) => (b.zuletzt ?? '').localeCompare(a.zuletzt ?? '') || (a.karte < b.karte ? -1 : a.karte > b.karte ? 1 : 0),
   );

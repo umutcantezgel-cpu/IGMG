@@ -122,15 +122,20 @@ export function WortschatzInsel({
         </dl>
         <div className="flex flex-col justify-between gap-5 bg-minze p-5 text-tinte md:p-8">
           <p className="font-display text-24 leading-tight font-bold text-pretty">
-            {formatiere(t.faellig, { n: kurs.faellig }, ui, ziffern)}
+            {!kurs.faellig && kurs.bereit
+              ? formatiere(t.unsicher, { n: kurs.bereit }, ui, ziffern)
+              : formatiere(t.faellig, { n: kurs.faellig }, ui, ziffern)}
           </p>
-          <a
-            href={kurse[kurs.kurs]?.wiederholen}
-            className="hover:bg-gruen-900 inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-tinte px-6 text-18 font-bold text-weiss no-underline hover:text-weiss"
-          >
-            <RotateCcw aria-hidden className="size-5" />
-            {t.wiederholen}
-          </a>
+          {/* nur, wenn „Wiederholen“ auch Aufgaben hat (fällige oder noch unsichere Einträge) */}
+          {kurs.bereit ? (
+            <a
+              href={kurse[kurs.kurs]?.wiederholen}
+              className="hover:bg-gruen-900 inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill bg-tinte px-6 text-18 font-bold text-weiss no-underline hover:text-weiss"
+            >
+              <RotateCcw aria-hidden className="size-5" />
+              {t.wiederholen}
+            </a>
+          ) : null}
         </div>
       </div>
 

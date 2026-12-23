@@ -19,6 +19,11 @@ function gesehen(): boolean {
   }
 }
 
+/** Ein Verweis im Hinweis (andere Sprache) bestätigt ihn ebenfalls. */
+function beiVerweis(e: MouseEvent) {
+  if (e.target instanceof Element && e.target.closest('a')) (e.currentTarget as HTMLDialogElement).close();
+}
+
 /** Erster Fokus auf dem Titel: sonst scrollt der Dialog auf schmalen Bildschirmen zum Knopf und schneidet den Titel ab. */
 function zeige(d: HTMLDialogElement) {
   d.showModal();
@@ -39,6 +44,7 @@ export function KonzeptHinweisOeffner() {
       zeige(d);
     } else if (!d.open && !gesehen()) {
       d.addEventListener('close', merke, { once: true });
+      d.addEventListener('click', beiVerweis);
       zeige(d);
     }
   }, []);

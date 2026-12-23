@@ -10,7 +10,7 @@ const BILDER = ['tabelle', 'planer', 'aushang', 'anzeige', 'eltern', 'uebersicht
 export async function Schaufenster() {
   const t = await getTranslations('moscheeAnfrage.schau');
   return (
-    <section aria-labelledby="schau-innen" data-taglicht="" className="bg-gold py-abschnitt text-tinte">
+    <section aria-labelledby="schau-innen" className="goldbuehne py-abschnitt text-tinte">
       <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-5 px-4 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <h2 id="schau-innen" className="text-display-1 font-bold text-balance">
           {t('innenTitel')}
@@ -34,7 +34,7 @@ export async function Schaufenster() {
               loading="lazy"
               decoding="async"
               alt={t(`innen.${id}.bild`)}
-              className="block h-auto w-full rounded-lg border-6 border-tinte bg-papier md:border-10"
+              className="block h-auto w-full rounded-lg border-6 border-(--tag-tinte) bg-(--tag-papier) md:border-10"
             />
             <div className="grid gap-x-10 gap-y-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <h3 className="text-24 leading-tight font-bold text-balance md:text-36">{t(`innen.${id}.titel`)}</h3>

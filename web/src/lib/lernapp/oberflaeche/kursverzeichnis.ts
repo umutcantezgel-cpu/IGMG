@@ -95,8 +95,10 @@ export type Station = {
   erledigt: number;
   /** Lektionen aus dem Paket, falls es auf dem Gerät liegt */
   lektionen: LektionsEintrag[] | null;
-  /** die erste Einheit mit offenen Lektionen („hier geht es weiter“) */
+  /** Hier geht es weiter: dieselbe Stelle wie „Weiter lernen“ (`stelleImKurs`) */
   aktuell: boolean;
+  /** Lektion, die als nächste dran ist; nur in der aktuellen Einheit und nur, wenn sie bekannt ist */
+  dran: string | null;
   /** Grammatik-Tipps im Paket */
   tipps: boolean;
 };
@@ -117,8 +119,28 @@ export function geschafftJeEinheit(v: Pick<Verzeichnis, 'kurs' | 'kursId'>, erle
   return zahl;
 }
 
+/**
+ * Wo es im Kurs weitergeht – eine Stelle für „Weiter lernen“ (Start) und „Hier geht es weiter“ (Lernpfad): die zuletzt
+ * geöffnete bzw. nach einer geschafften Lektion die nächste Lektion (`weiter`, liesWeiter), solange sie noch offen ist;
+ * sonst die erste Einheit mit offenen Lektionen. -1: alles geschafft.
+ */
+export function stelleImKurs(v: Verzeichnis, erledigt: ReadonlySet<string>, weiter?: string | null): number {
+  const gemerkt = weiter && !erledigt.has(weiter) ? einheitDerLektion(v, weiter) : null;
+  const i = gemerkt ? v.einheiten.findIndex((e) => e.schluessel === gemerkt) : -1;
+  if (i >= 0) return i;
+  const geschafft = geschafftJeEinheit(v, erledigt);
+  return v.einheiten.findIndex((e) => (geschafft.get(e.schluessel) ?? 0) < e.lektionen);
+}
+
 /** Stationen nach Stufen; `erledigt` sind die geschafften Lektionen (Speicher `lektionen`), `pakete` die geladenen Pakete. */
-export function abschnitte(v: Verzeichnis, erledigt: ReadonlySet<string>, pakete: ReadonlyMap<string, PaketInhalt>): Abschnitt[] {
+export function abschnitte(
+  v: Verzeichnis,
+  erledigt: ReadonlySet<string>,
+  pakete: ReadonlyMap<string, PaketInhalt>,
+  weiter?: string | null,
+): Abschnitt[] {
+  const gemerkt = weiter && !erledigt.has(weiter) ? weiter : null;
+  const stelle = gemerkt ? stelleImKurs(v, erledigt, gemerkt) : -1;
   let aktuellGesetzt = false;
   const liste: Abschnitt[] = [];
   const ohnePaket = geschafftJeEinheit(v, erledigt);
@@ -137,9 +159,18 @@ export function abschnitte(v: Verzeichnis, erledigt: ReadonlySet<string>, pakete
         })
       : null;
     const geschafft = lektionen ? lektionen.filter((l) => l.erledigt).length : (ohnePaket.get(einheit.schluessel) ?? 0);
-    const aktuell = !aktuellGesetzt && geschafft < einheit.lektionen;
+    const aktuell = stelle >= 0 ? i === stelle : !aktuellGesetzt && geschafft < einheit.lektionen;
     if (aktuell) aktuellGesetzt = true;
-    const station: Station = { einheit, nummer: i + 1, erledigt: geschafft, lektionen, aktuell, tipps: Boolean(paket?.tipps.length) };
+    const offen = aktuell ? lektionen?.find((l) => !l.erledigt)?.schluessel : undefined;
+    const station: Station = {
+      einheit,
+      nummer: i + 1,
+      erledigt: geschafft,
+      lektionen,
+      aktuell,
+      dran: aktuell ? (lektionen?.find((l) => l.schluessel === gemerkt)?.schluessel ?? offen ?? null) : null,
+      tipps: Boolean(paket?.tipps.length),
+    };
     const letzter = liste.at(-1);
     if (letzter?.stufe === einheit.stufe) letzter.stationen.push(station);
     else liste.push({ stufe: einheit.stufe, stationen: [station] });
@@ -156,9 +187,8 @@ export function aufgeklappteStufe(liste: readonly Abschnitt[]): Stufe | null {
 }
 
 /** Die aktuelle und die nächste Einheit (werden automatisch gespeichert, ADR 0039 Nr. 12). */
-export function aktuelleUndNaechste(v: Verzeichnis, erledigt: ReadonlySet<string>): VerzeichnisEinheit[] {
-  const geschafft = geschafftJeEinheit(v, erledigt);
-  const i = v.einheiten.findIndex((e) => (geschafft.get(e.schluessel) ?? 0) < e.lektionen);
+export function aktuelleUndNaechste(v: Verzeichnis, erledigt: ReadonlySet<string>, weiter?: string | null): VerzeichnisEinheit[] {
+  const i = stelleImKurs(v, erledigt, weiter);
   const start = i < 0 ? Math.max(0, v.einheiten.length - 1) : i;
   return v.einheiten.slice(start, start + 2);
 }

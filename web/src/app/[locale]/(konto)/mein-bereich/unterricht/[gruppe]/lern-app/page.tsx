@@ -7,6 +7,7 @@ import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { wochenText } from '@/components/unterricht/Terminwochen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -23,6 +24,7 @@ import { EINSTUFUNGEN, KOMMENTAR_MAX_ZEICHEN, STUFEN } from '@/lib/lernapp/schre
 import { KRITERIEN } from '@/lib/lernapp/aufgaben/auswertung/schreiben';
 import type { LernText } from '@/lib/db/schema/lernapp';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
+import { cn } from '@/lib/utils';
 import { darfInGruppe } from '@/lib/rechte/gruppen';
 import {
   lernappGruppenBestenlisteSetzen,
@@ -54,6 +56,8 @@ const OK = [
   'abgabeWeg',
   'kommentarKind',
 ] as const;
+/** Zahlen je Person im „Stand dieser Woche“ */
+const STANDSPALTEN = ['lerntage', 'lektionen', 'xp', 'erledigt'] as const;
 const FEHLER_OK: ReadonlySet<string> = new Set(['doppelt', 'grenze', 'ungueltig', 'abgabeLeer', 'abgabeWeg', 'kommentarKind']);
 
 /**
@@ -508,55 +512,61 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
         id="stand"
         Icon={TrendingUp}
         titel={tl('stand.titel')}
-        text={tl('stand.text', { von: datumText(stand.woche.von, sprache), bis: datumText(stand.woche.bis, sprache) })}
+        text={tl('stand.text', { woche: wochenText(stand.woche.von, sprache) })}
       >
         {stand.zeilen.length ? (
-          // Schmal scrollt die Tabelle waagrecht: mit Tastatur erreichbar (axe scrollable-region-focusable)
-          <div role="region" aria-label={tl('stand.tabelle')} tabIndex={0} className="overflow-x-auto">
-            <table className="w-full border-collapse text-start text-16">
-              <caption className="sr-only">{tl('stand.tabelle')}</caption>
-              <thead>
-                <tr className="border-b-2 border-linie">
-                  <th scope="col" className="py-2 pe-4 text-start">
-                    {tl('stand.name')}
+          // Am Telefon steht jede Person über ihren vier Zahlen (Rollen ausdrücklich: `display` nimmt der Tabelle sonst die Semantik)
+          <table role="table" className="w-full border-collapse text-start text-16 max-md:block">
+            <caption className="sr-only">{tl('stand.tabelle')}</caption>
+            <thead className="max-md:sr-only">
+              <tr role="row" className="border-b-2 border-linie">
+                <th role="columnheader" scope="col" className="py-2 pe-4 text-start">
+                  {tl('stand.name')}
+                </th>
+                {STANDSPALTEN.map((s) => (
+                  <th key={s} role="columnheader" scope="col" className="py-2 pe-4 text-end last:pe-0">
+                    {tl(`stand.${s}`)}
                   </th>
-                  <th scope="col" className="py-2 pe-4 text-end">
-                    {tl('stand.lerntage')}
-                  </th>
-                  <th scope="col" className="py-2 pe-4 text-end">
-                    {tl('stand.lektionen')}
-                  </th>
-                  <th scope="col" className="py-2 pe-4 text-end">
-                    {tl('stand.xp')}
-                  </th>
-                  <th scope="col" className="py-2 text-end">
-                    {tl('stand.erledigt')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {stand.zeilen.map((z) => (
-                  <tr key={z.lernendeId} className="border-b border-linie">
-                    <th scope="row" className="py-2 pe-4 text-start font-bold">
-                      {z.name}
-                    </th>
-                    {z.woche ? (
-                      <>
-                        <td className="py-2 pe-4 text-end tabular-nums">{z.woche.lerntage}</td>
-                        <td className="py-2 pe-4 text-end tabular-nums">{z.woche.lektionen}</td>
-                        <td className="py-2 pe-4 text-end tabular-nums">{z.woche.xp}</td>
-                        <td className="py-2 text-end tabular-nums">{z.erledigt ?? 0}</td>
-                      </>
-                    ) : (
-                      <td colSpan={4} className="py-2 text-end text-tinte-2">
-                        {tl(z.konto ? 'stand.keineEinwilligung' : 'stand.keinKonto')}
-                      </td>
-                    )}
-                  </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody className="max-md:block">
+              {stand.zeilen.map((z) => (
+                <tr
+                  key={z.lernendeId}
+                  role="row"
+                  className="border-b border-linie max-md:grid max-md:grid-cols-[4.5rem_4.75rem_4rem_minmax(0,1fr)] max-md:items-baseline max-md:gap-x-3 max-md:gap-y-2 max-md:py-3"
+                >
+                  <th
+                    role="rowheader"
+                    scope="row"
+                    className={cn(
+                      'text-start font-bold max-md:text-18 md:py-2 md:pe-4',
+                      z.woche ? 'max-md:col-span-full' : 'max-md:col-span-2',
+                    )}
+                  >
+                    {z.name}
+                  </th>
+                  {z.woche ? (
+                    STANDSPALTEN.map((s) => (
+                      <td
+                        key={s}
+                        role="cell"
+                        data-wort={tl(`stand.${s}`)}
+                        className="wochenzahl tabular-nums md:py-2 md:pe-4 md:text-end md:last:pe-0"
+                      >
+                        {s === 'erledigt' ? (z.erledigt ?? 0) : z.woche![s]}
+                      </td>
+                    ))
+                  ) : (
+                    <td role="cell" colSpan={STANDSPALTEN.length} className="text-end text-tinte-2 max-md:col-span-2 md:py-2">
+                      {tl(z.konto ? 'stand.keineEinwilligung' : 'stand.keinKonto')}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
           <LeerHinweis text={tl('stand.leer')} />
         )}

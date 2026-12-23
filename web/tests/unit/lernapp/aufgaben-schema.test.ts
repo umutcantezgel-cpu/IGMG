@@ -13,7 +13,7 @@ import {
   type WortbankAufgabe,
 } from '@/lib/lernapp/aufgaben/schema';
 import { bewerteWortbank, kachelReihenfolge, legeKachel, nimmKachel, verschiebeKachel } from '@/lib/lernapp/aufgaben/wortbank';
-import { gemischteIndizes, mische, saatAus } from '@/lib/lernapp/engine/zufall';
+import { auswahlIndizes, gemischteIndizes, mische, saatAus } from '@/lib/lernapp/engine/zufall';
 import { LEKTION } from './hilfen/lektion';
 
 /**
@@ -274,7 +274,27 @@ describe('Interaktion (rein)', () => {
 });
 
 describe('Deterministisches Mischen', () => {
-  it('gleicher Schlüssel, gleiche Reihenfolge; nie die Ausgangsreihenfolge', () => {
+  it('Auswahlfragen: über 1.000 Schlüssel steht die richtige Antwort an jeder Stelle etwa gleich oft', () => {
+    for (let n = 2; n <= 6; n++)
+      for (const richtig of [0, n - 1]) {
+        const lage = Array<number>(n).fill(0);
+        for (let i = 0; i < 1000; i++) {
+          // Schlüssel wie im Inhalt: `<kurs>.a1.e03.l02.a07`
+          const schluessel = `tr-aus-de.a1.e${String(i % 16).padStart(2, '0')}.l${String((i >> 4) % 9).padStart(2, '0')}.a${String(i % 13).padStart(2, '0')}-${i}`;
+          const reihe = auswahlIndizes(n, schluessel);
+          expect(reihe).toEqual(auswahlIndizes(n, schluessel));
+          lage[reihe.indexOf(richtig)]!++;
+        }
+        // Erwartung 1000/n; vier Standardabweichungen Spielraum
+        const spielraum = 4 * Math.sqrt((1000 / n) * (1 - 1 / n));
+        for (const mal of lage) expect(Math.abs(mal - 1000 / n)).toBeLessThan(spielraum);
+      }
+    expect(auswahlIndizes(1, 'x')).toEqual([0]);
+    // zwei Antworten: Die erste darf auch vorn stehen (vorher nie)
+    expect(new Set(['a', 'b', 'c', 'd', 'e', 'f'].map((s) => auswahlIndizes(2, s)[0]))).toEqual(new Set([0, 1]));
+  });
+
+  it('Aufgaben mit Reihenfolge als Lösung: gleicher Schlüssel, gleiche Reihenfolge; nie die Ausgangsreihenfolge', () => {
     expect(auswahlReihenfolge(auswahl)).toEqual(auswahlReihenfolge(auswahl));
     expect(kachelReihenfolge(wortbank)).toEqual(kachelReihenfolge(wortbank));
     expect(rechteReihenfolge(paare)).toEqual(rechteReihenfolge(paare));

@@ -62,6 +62,64 @@ main:has([data-formular-fertig]) {
   opacity: 1;
 }
 
+/*
+ * Schultasche der Voranmeldung (Welle 17, `formulare/Schultasche.tsx`): Ein Ding liegt darin, sobald `--schritt` sein `--ab` erreicht;
+ * vorher schwebt es unsichtbar darüber. So fällt es beim Weitergehen hinein und steigt bei „Zurück“ wieder heraus.
+ */
+.tasche-ding {
+  --liegt: clamp(0, calc(var(--schritt, 0) - var(--ab) + 1), 1);
+  opacity: var(--liegt);
+  translate: 0 calc((1 - var(--liegt)) * -9rem);
+  rotate: calc((1 - var(--liegt)) * 16deg);
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+.tasche-schild {
+  translate: 0 calc((1 - var(--liegt)) * -5rem);
+  rotate: calc((1 - var(--liegt)) * -12deg);
+}
+/* Kopf der Seite: Was eingepackt ist, liegt dort nicht mehr bereit */
+.tasche-bereit {
+  opacity: calc(1 - clamp(0, calc(var(--schritt, 0) - var(--ab) + 1), 1));
+}
+/* Beide Deckel hängen an derselben Kante, zu sehen ist immer nur einer */
+.tasche-deckel-auf,
+.tasche-deckel-zu {
+  transform-origin: 140px 86px;
+}
+.tasche-deckel-zu {
+  scale: 1 0;
+}
+[data-tasche='zu'] {
+  & .tasche-ding {
+    opacity: 1;
+    translate: none;
+    rotate: none;
+  }
+  & .tasche-deckel-auf {
+    opacity: 0;
+  }
+  & .tasche-deckel-zu {
+    scale: 1 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tasche-ding {
+    transition:
+      translate var(--dauer-auftritt) var(--ease-feder) calc(var(--liegt) * var(--dauer-rueckmeldung)),
+      rotate var(--dauer-auftritt) var(--ease-feder) calc(var(--liegt) * var(--dauer-rueckmeldung)),
+      opacity var(--dauer-rueckmeldung) linear calc((2 - var(--liegt)) * 150ms);
+  }
+  /* Nach dem Absenden: Der Deckel klappt nach vorn, erst hinten hoch weg, dann über die Vorderwand */
+  [data-tasche='zu'] .tasche-deckel-auf {
+    opacity: 1;
+    animation: wachsen var(--dauer-rueckmeldung) var(--ease-austritt) 700ms reverse both;
+  }
+  [data-tasche='zu'] .tasche-deckel-zu {
+    animation: wachsen var(--dauer-geste) var(--ease-feder) 850ms backwards;
+  }
+}
+
 /* Rückmeldung: Steht die gewachsene Wand schon daneben, zeigt die Tafel das goldene Gitter statt einer zweiten Wand. */
 .erfolg-gitter {
   display: none;
@@ -92,6 +150,14 @@ main:has([data-formular-fertig]) {
     opacity: 0;
     scale: 1.35;
   }
+}
+
+/* Anfang der Schritte nach „Weiter“ und „Zurück“ (`FormularInsel`): In der Vorführung bleibt die zugeklappte Hinweiszeile darüber im Bild */
+.wizard {
+  scroll-margin-top: 1.25rem;
+}
+main:has([data-testversion]) .wizard {
+  scroll-margin-top: 5.5rem;
 }
 
 /*

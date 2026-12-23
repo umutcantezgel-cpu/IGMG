@@ -69,6 +69,7 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
     alleAnwesend: ta('alleAnwesend'),
     // Platzhalter füllt die Insel selbst
     zaehler: t.raw('anwesenheit.erfassen.zaehler') as string,
+    eingetragen: t.raw('anwesenheit.erfassen.eingetragen') as string,
   };
 
   return (
@@ -85,7 +86,13 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
       {liste.zeilen.length ? (
         <AnwesenheitErfassen
           terminId={terminId}
-          zeilen={liste.zeilen.map(({ lernendeId, name: n, status, fehlmeldung }) => ({ lernendeId, name: n, status, fehlmeldung }))}
+          zeilen={liste.zeilen.map(({ lernendeId, name: n, status, erfasst, fehlmeldung }) => ({
+            lernendeId,
+            name: n,
+            status,
+            erfasst,
+            fehlmeldung,
+          }))}
           texte={texte}
         />
       ) : (

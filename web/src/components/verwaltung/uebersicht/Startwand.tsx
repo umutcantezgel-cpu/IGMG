@@ -1,4 +1,17 @@
-import { ArrowUpRight, CalendarPlus, CalendarRange, Mail, Megaphone, MonitorPlay, PenLine, Table2 } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  BookText,
+  CalendarHeart,
+  CalendarPlus,
+  CalendarRange,
+  Library,
+  Mail,
+  Megaphone,
+  MonitorPlay,
+  PenLine,
+  Table2,
+} from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -6,7 +19,10 @@ import type { OrnamentArt } from '@/lib/ornament/geometrie';
 import { darf, type Aktion, type RollenZuweisung } from '@/lib/rechte/matrix';
 import { cn } from '@/lib/utils';
 
-/** Handgriffe in der Reihenfolge ihrer Häufigkeit; jede Rolle sieht die ersten vier, die sie darf. */
+/**
+ * Handgriffe in der Reihenfolge ihrer Häufigkeit; jede Rolle sieht die ersten vier, die sie darf. `recht` ist das Recht der
+ * Zielseite; „Prüfen“ zeigt sich darüber hinaus nur, wer religiöse Texte auch freigeben darf.
+ */
 const GRIFFE = [
   { schluessel: 'veranstaltung', pfad: '/verwaltung/veranstaltungen/neu', recht: 'veranstaltung.bearbeiten', Icon: CalendarPlus },
   { schluessel: 'neuigkeit', pfad: '/verwaltung/neuigkeiten/neu', recht: 'nachricht.bearbeiten', Icon: PenLine },
@@ -20,8 +36,19 @@ const GRIFFE = [
   { schluessel: 'planer', pfad: '/verwaltung/lehrplan/planer', recht: 'gruppe.lesen', Icon: CalendarRange, funktion: 'lernplattform' },
   { schluessel: 'ankuendigung', pfad: '/verwaltung/ankuendigungen/neu', recht: 'ankuendigung.bearbeiten', Icon: Megaphone },
   { schluessel: 'anzeige', pfad: '/verwaltung/anzeige', recht: 'anzeige.bearbeiten', Icon: MonitorPlay },
+  { schluessel: 'pruefen', pfad: '/verwaltung/freigaben', recht: 'freigabe.lesen', dazu: 'religioes.freigeben', Icon: BadgeCheck },
+  { schluessel: 'besondereTage', pfad: '/verwaltung/besondere-tage', recht: 'kalender.bearbeiten', Icon: CalendarHeart },
+  { schluessel: 'wissen', pfad: '/verwaltung/wissen', recht: 'wissen.bearbeiten', Icon: Library },
+  { schluessel: 'koran', pfad: '/verwaltung/koran', recht: 'quran.bearbeiten', Icon: BookText },
   { schluessel: 'nachricht', pfad: '/verwaltung/postfach/neu', recht: 'postfach.nutzen', Icon: Mail },
-] as const satisfies readonly { schluessel: string; pfad: string; recht: Aktion; Icon: typeof Mail; funktion?: 'lernplattform' }[];
+] as const satisfies readonly {
+  schluessel: string;
+  pfad: string;
+  recht: Aktion;
+  dazu?: Aktion;
+  Icon: typeof Mail;
+  funktion?: 'lernplattform';
+}[];
 
 const PLATTEN: { glasur: string; art: OrnamentArt; groesse: number; winkel: number; gitter: string }[] = [
   { glasur: 'platte-rotkante bg-gruen-950 text-weiss', art: 'acht', groesse: 131, winkel: 67.5, gitter: 'text-gold opacity-40' },
@@ -32,7 +59,9 @@ const PLATTEN: { glasur: string; art: OrnamentArt; groesse: number; winkel: numb
 
 /** Handgriffe, die diese Rollen dürfen (höchstens vier); rein, damit prüfbar. */
 export function sichtbareGriffe(rollen: readonly RollenZuweisung[], lernplattform: boolean) {
-  return GRIFFE.filter((g) => darf(rollen, g.recht) && (!('funktion' in g) || lernplattform)).slice(0, 4);
+  return GRIFFE.filter(
+    (g) => darf(rollen, g.recht) && (!('dazu' in g) || darf(rollen, g.dazu)) && (!('funktion' in g) || lernplattform),
+  ).slice(0, 4);
 }
 
 /**

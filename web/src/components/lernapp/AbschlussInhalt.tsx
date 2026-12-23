@@ -15,8 +15,9 @@ export type AbschlussAnzeige = { stand: AbschlussStand; kurs?: KursStand; Anzeig
 
 /**
  * Was nach einer Lektion dazukommt (ADR 0043, PLAN §8): das neue Stück am Teppich des Kurses und
- * die neue Fliese im Feld der Einheit (`Knuepfmoment`), Tagesziel als Achtstern mit Text, die Serie als Wochenband (B-33: der
- * heutige Stern füllt sich einmal am Tag) und die neu erhaltenen Abzeichen (B-34). Alles aus dem Ereignisprotokoll des
+ * die neue Fliese im Feld der Einheit (`Knuepfmoment`), die neu erhaltenen Abzeichen (B-34: Das Siegel setzt sich in seine
+ * Nische, `stein-setzt`), Tagesziel als Achtstern mit Text und die Serie als Wochenband (B-33: Danach füllt sich einmal am Tag
+ * das Licht der heutigen Ampel). Alles aus dem Ereignisprotokoll des
  * Geräts (`leiteAbNachLektion`), ohne Konto voll nutzbar. Alle Zahlen stehen sofort mit ihrem Endwert da; ein verfehltes
  * Ziel hat keine Folge und keinen Vorwurf. Ohne Tagesziel („kein Ziel“) nur die XP des Tages.
  */
@@ -35,7 +36,22 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern, kurs }: AbschlussIn
   return (
     <div className="contents" data-abschluss>
       {kurs && texte.teppich ? <Knuepfmoment stand={kurs} texte={texte.teppich} ui={ui} ziffern={ziffern} /> : null}
-      <div className="fertig-ziel flex items-center gap-5 pt-4 pb-8 text-weiss [grid-area:ziel] md:gap-8 md:pt-6 md:pb-12 lg:border-t-4 lg:border-gold lg:pt-10">
+      {abzeichen.length ? (
+        <section aria-labelledby="abschluss-abzeichen" className="fertig-abzeichen">
+          <h3 id="abschluss-abzeichen" className="text-24 leading-tight font-bold md:text-36">
+            {f(t.neueAbzeichen, { n: abzeichen.length })}
+          </h3>
+          <ul className="siegelwand">
+            {abzeichen.map((a) => (
+              <li key={a.art.id}>
+                <span aria-hidden className="siegelnische bogenform" />
+                <Abzeichen art={a.art} name={a.name} text={a.text} neu />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <div className="fertig-ziel">
         {ziel.art === 'kein' ? null : <ZielRing anteil={anteil} />}
         <div className="flex flex-col gap-1">
           <p className="text-18 font-bold text-gruen-100">{t.tagesziel}</p>
@@ -48,7 +64,7 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern, kurs }: AbschlussIn
           </p>
         </div>
       </div>
-      <div className="[grid-area:serie]">
+      <div className="fertig-serie">
         <Serie
           laenge={serie.laenge}
           woche={serie.woche}
@@ -60,21 +76,6 @@ export function AbschlussInhalt({ stand, texte, ui, ziffern, kurs }: AbschlussIn
           pausetage={serie.pausetage}
         />
       </div>
-      {abzeichen.length ? (
-        <section aria-labelledby="abschluss-abzeichen" className="flex flex-col gap-6 pt-10 [grid-area:abzeichen] md:gap-10 md:pt-16">
-          <h3 id="abschluss-abzeichen" className="text-display-2 font-bold">
-            {f(t.neueAbzeichen, { n: abzeichen.length })}
-          </h3>
-          <ul className="nischen">
-            {abzeichen.map((a) => (
-              <li key={a.art.id}>
-                <span aria-hidden className="wandnische bogenform" />
-                <Abzeichen art={a.art} name={a.name} text={a.text} neu />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import NextLink from 'next/link';
+import type { ReactNode } from 'react';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/link';
+import { pfadFuer, type Ziel } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { entscheide } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 
 const WEGE = {
@@ -9,10 +12,14 @@ const WEGE = {
   veranstaltungen: '/veranstaltungen',
   quran: '/quran',
   kind: '/bildung/voranmeldung',
+  /** Lern-App, eigenes Wurzel-Layout: Adresse aus der Sprache, nur mit Schalter `lernapp` (wie im Kopf) */
+  sprache: null,
   besuch: { pathname: '/kontakt', hash: 'kontakt-besuch' },
+  /** Ohne Anfahrt aus den Seiteninhalten fehlt der Abschnitt; dann beginnt die Kontaktseite oben mit der Adresse */
+  weg: { pathname: '/kontakt', hash: 'karte' },
   nachricht: { pathname: '/kontakt', hash: 'nachricht' },
   spenden: '/spenden',
-} as const satisfies Record<string, ComponentProps<typeof Link>['href']>;
+} as const satisfies Record<string, Ziel | null>;
 type Weg = keyof typeof WEGE;
 
 /** Eine Seite im Register */
@@ -34,18 +41,29 @@ function register(seiten: Registerseite[], sprache: string): [string, Registerse
 }
 
 /**
- * Die häufigsten Anliegen als Zeilen; die Sätze stehen wie auf der Kontaktseite (`kontakt.moechte`), zwei eigene in
- * `suche.moechte`. `dunkel`: auf der grünen Fläche des Suchfensters.
+ * Die häufigsten Anliegen als Zeilen; die Sätze stehen wie auf der Kontaktseite (`kontakt.moechte`), „… üben“ wie auf der
+ * Lernseite (`lernen.moechte`), zwei eigene in `suche.moechte`. `dunkel`: auf der grünen Fläche des Suchfensters.
  */
 export async function SuchWege({ dunkel = false }: { dunkel?: boolean }) {
-  const [t, tk] = await Promise.all([getTranslations('suche.moechte'), getTranslations('kontakt.moechte')]);
-  const satz = (w: Weg) => (w === 'quran' || w === 'veranstaltungen' ? t(w) : tk(w));
+  const sprache = (await getLocale()) as Locale;
+  const [t, tk, tl] = await Promise.all([
+    getTranslations('suche.moechte'),
+    getTranslations('kontakt.moechte'),
+    getTranslations('lernen.moechte'),
+  ]);
+  const satz = (w: Weg) => (w === 'quran' || w === 'veranstaltungen' ? t(w) : w === 'sprache' ? tl(w) : tk(w));
+  const lernApp = entscheide('lernapp', process.env, null) ? `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}` : null;
+  const wege = (Object.keys(WEGE) as Weg[]).flatMap((w) => {
+    const ziel = WEGE[w];
+    const href = ziel ? pfadFuer(ziel, sprache) : lernApp;
+    return href ? [{ w, href }] : [];
+  });
   return (
     <ul className={cn('md:grid md:grid-cols-2 md:gap-x-10', dunkel ? 'xl:grid-cols-3' : 'border-b-2 border-tinte')}>
-      {(Object.keys(WEGE) as Weg[]).map((w) => (
+      {wege.map(({ w, href }) => (
         <li key={w}>
-          <Link
-            href={WEGE[w]}
+          <NextLink
+            href={href}
             prefetch={dunkel ? false : undefined}
             className={cn(
               'group flex min-h-14 druck items-center justify-between gap-6 border-t-2 px-1 py-2 text-20 leading-tight font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) md:min-h-18 md:px-3 md:text-24',
@@ -59,7 +77,7 @@ export async function SuchWege({ dunkel = false }: { dunkel?: boolean }) {
               aria-hidden="true"
               className="size-6 shrink-0 motion-safe:transition motion-safe:group-hover:translate-x-1 md:size-7"
             />
-          </Link>
+          </NextLink>
         </li>
       ))}
     </ul>

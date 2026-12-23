@@ -19,7 +19,7 @@ function jahrAus(datum: string): string {
 
 /**
  * Projektmeilensteine (ADR 0055, Sprungziel #meilensteine): Beim Rollen entsteht ein Bogen, Stein für Stein – jeder Meilenstein
- * ist ein Bauschritt (`Bogenbau`). Die Bühne haftet, daneben (am Telefon darunter) zieht die goldene Linie durch alle
+ * ist ein Bauschritt (`Bogenbau`). Die Bühne haftet, daneben (am Telefon und am Tablet hochkant darunter) zieht die goldene Linie durch alle
  * Meilensteine; wo ein neues Jahr beginnt, steht es riesig, am Ende das Jahr der Fertigstellung (nur bei fertiggestelltem
  * Projekt und gepflegtem Jahr). Hinter dem letzten erledigten Meilenstein ist die Linie gestrichelt, und vom Bogen bleibt dort
  * nur der Riss. Ohne Einträge entfällt der Abschnitt.
@@ -66,7 +66,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
             className="h-full max-h-200 w-full md:h-[92svh] wand:max-h-none"
           />
         </div>
-        <div className="pt-12 pb-abschnitt md:pt-[28svh] md:pb-[24svh]">
+        <div className="bau-liste pt-12 pb-abschnitt md:pt-[28svh] md:pb-[24svh]">
           <ol>
             {liste.map((m, i) => {
               const datum = daten[i]!;

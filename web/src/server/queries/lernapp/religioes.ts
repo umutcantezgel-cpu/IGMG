@@ -313,13 +313,16 @@ async function ladeRoh(nur: { typ: ReligioeserBausteinTyp; id: string }): Promis
   return LADER[nur.typ]({ id: nur.id });
 }
 
-/** Alle Bausteine, Seite für Seite (je höchstens {@link SEITE}, Cursor nach Schlüssel) – nichts wird abgeschnitten. */
-async function jedeSeite(verarbeite: (seite: Roh[]) => Promise<void>): Promise<void> {
+/**
+ * Alle Bausteine, Seite für Seite (je höchstens {@link SEITE}, Cursor nach Schlüssel) – nichts wird abgeschnitten. Gibt
+ * `verarbeite` `false` zurück, ist Schluss (Zählen bis zu einer Grenze).
+ */
+async function jedeSeite(verarbeite: (seite: Roh[]) => Promise<boolean | void>): Promise<void> {
   for (const lade of Object.values(LADER)) {
     let nach: Roh | undefined;
     for (;;) {
       const seite = await lade({ nach });
-      if (seite.length) await verarbeite(seite);
+      if (seite.length && (await verarbeite(seite)) === false) return;
       if (seite.length < SEITE) break;
       nach = seite.at(-1);
     }
@@ -397,6 +400,25 @@ export async function ladeReligioeseBausteine(benutzerId: string): Promise<Relig
     for (const r of roh) alle.push(eintragVon(r, je(r), belegpruefungen(r), benutzerId));
   });
   return alle;
+}
+
+/**
+ * Zähler „Freigaben“ (Übersicht und Seitenleiste): offene Bausteine, über die diese Person noch urteilen kann (nicht selbst
+ * verfasst, noch kein Urteil zum aktuellen Stand). Hört über `grenze` auf zu zählen. Nur für Personen mit
+ * `lernapp.religioes.pruefen` aufrufen.
+ */
+export async function zaehleOffeneBausteine(benutzerId: string, grenze: number): Promise<number> {
+  let anzahl = 0;
+  await jedeSeite(async (seite) => {
+    const roh = seite.filter((r) => r.status !== 'gesperrt');
+    const { je, belegpruefungen } = await pruefungenZu(roh);
+    anzahl += roh.filter((r) => {
+      const e = eintragVon(r, je(r), belegpruefungen(r), benutzerId);
+      return !e.lage.geprueft && !e.erledigt;
+    }).length;
+    return anzahl <= grenze;
+  });
+  return anzahl;
 }
 
 export type BausteinDetail = ReligioeserEintrag & {

@@ -12,7 +12,8 @@ import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN } from '@/lib/validierun
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kurseFuerVoranmeldung } from '@/server/queries/kurse';
 import { KursWahl } from './KursWahl';
-import { FormularMosaik } from './FormularMosaik';
+import { Schultasche } from './Schultasche';
+import { VoranmeldungTestHinweis } from './VoranmeldungTestHinweis';
 
 type Sprache = 'de' | 'tr' | 'en';
 
@@ -23,7 +24,7 @@ type Sprache = 'de' | 'tr' | 'en';
  * Server-Komponente – die Seite rendert Schritt 1 leer (Schalter beim Bau ausgewertet), `sendeVoranmeldung` jeden
  * weiteren Schritt mit den Werten und demselben Schalter. Über dem Wizard steht der gewünschte Kurs (F-44, `KursWahl`),
  * wenn die Seite über „Für diesen Kurs voranmelden“ kam. Den Hinweis „Testversion“ der Vorführung (ADR 0052) gibt die Seite
- * der Insel mit (`VoranmeldungTestHinweis`), er steht über dem Formular.
+ * der Insel mit (`FormularTestHinweis`); die Beispiel-IBAN steht nur am Feld. Neben den Schritten packt sich die Schultasche.
  */
 export async function VoranmeldungFormular({
   sprache,
@@ -178,7 +179,7 @@ export async function VoranmeldungFormular({
                 pflicht={p}
                 wert={w('geschlecht')}
                 fehler={f('geschlecht')}
-                spaltenMin="sm:grid-cols-2"
+                spaltenMin="grid-cols-2"
                 optionen={GESCHLECHTER.map((g) => ({ wert: g, label: t(`feld.${g}`) }))}
               />
             </div>
@@ -247,7 +248,7 @@ export async function VoranmeldungFormular({
           <dl className="col-span-full grid gap-x-6 gap-y-2 sm:raster-stammdaten">
             <div className="contents">
               <dt className="font-bold">{t('beitrag.betrag')}</dt>
-              <dd className={klasse ? 'font-display text-30 leading-tight font-bold' : 'text-tinte-2'}>
+              <dd className={klasse ? 'font-display text-24 leading-tight font-bold sm:text-30' : 'text-tinte-2'}>
                 {klasse
                   ? t('beitrag.betragKlasse', { klasse: t(`beitrag.klasseKurz.${klasse}`), betrag: proMonat(klasse) })
                   : t('beitrag.betragOffen')}
@@ -272,6 +273,11 @@ export async function VoranmeldungFormular({
               // Vorführung: sichtbar im Formular, welche IBAN angenommen wird (die Action prüft dasselbe)
               hinweis: testversion ? t('feld.ibanNurBeispiel', { iban: ibanAnzeige(BEISPIEL_IBANS[0]) }) : t('feld.ibanHinweis'),
             })}
+            {testversion ? (
+              <div className="col-span-full -mt-3">
+                <VoranmeldungTestHinweis sprache={sprache} />
+              </div>
+            ) : null}
           </>
         ),
       },
@@ -336,7 +342,7 @@ export async function VoranmeldungFormular({
       <FormWizard
         sprache={sprache}
         anordnung="seitenleiste"
-        zierde={<FormularMosaik kennung="mitglied-werden" schritte={beitrag ? 6 : 4} />}
+        begleiter={<Schultasche schritte={beitrag ? 6 : 4} name={w('vorname')} />}
         aktuell={schritt}
         ergebnis={ergebnis}
         sendenText={t('absenden')}
@@ -392,7 +398,7 @@ export async function VoranmeldungErfolg({ sprache }: { sprache: Sprache }) {
         { href: pfadFuer('/', sprache), label: t('erfolg.startseite') },
         { href: pfadFuer('/bildung/korankurse', sprache), label: t('erfolg.korankurse') },
       ]}
-      wand={<FormularMosaik kennung="mitglied-werden" schritte={6} fertig />}
+      bild={<Schultasche schritte={6} zu />}
     />
   );
 }

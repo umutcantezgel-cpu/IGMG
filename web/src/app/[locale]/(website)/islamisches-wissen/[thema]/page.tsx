@@ -107,6 +107,7 @@ async function Thema({ params }: { params: Promise<{ locale: string; thema: stri
     artikelLeer: t('artikel.leer'),
     weiterlesen: t('artikel.weiter'),
     artikelBeispiel: t('artikel.beispiel'),
+    artikelDa: t('artikel.da'),
     videosLeer: t('videos.leer'),
     videoAnsehen: t('videos.ansehen'),
     videoHinweis: t('videos.hinweis'),

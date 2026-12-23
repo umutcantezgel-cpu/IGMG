@@ -1,7 +1,7 @@
 /**
  * Rechnet die Bewegung im Torweg (`src/app/gestaltung/torweg.css`) und schreibt sie zwischen die Marken am Ende der Datei.
  *
- * Tor und Fenster (`.tor-fenster`, der Türbogen als stehendes Vieleck) wachsen zusammen um die Mitte der Tür. Das Bild im Fenster
+ * Tor und Fenster (`.tor-fenster`, das Rechteck hinter der Türöffnung) wachsen zusammen um die Mitte der Tür. Das Bild im Fenster
  * wächst um genau so viel zurück, damit es ruhig steht. So bewegt der Browser nur Ebenen und malt beim Rollen nichts neu.
  * Der Weg zur Mitte ist kürzer als das Wachsen (`WEG`): Erst steht das Tor mitten im Bild, dann geht man hinein.
  * Zwischen zwei Stützstellen wächst das Tor gerade, das Bild also mit 1/s: Dafür steht je Abschnitt die eigene Kurve.
@@ -56,17 +56,81 @@ const LINKS = [
   [0.4567, 0.04258],
   [0.4817, 0.02256],
 ];
-const bogen = [...LINKS, [0.5, 0], ...LINKS.map(([x, y]) => [1 - x, y]).reverse()];
-const punkt = ([x, y], dx = 0, dy = 0) =>
-  `calc(var(--tx) + ${z(x)} * var(--tb)${dx ? ` + ${z(dx, 2)}px` : ''}) calc(var(--ty) + ${z(y)} * var(--th)${dy ? ` + ${z(dy, 2)}px` : ''})`;
-const vieleck = `polygon(${bogen.map((p) => punkt(p)).join(', ')})`;
-/** Laibung: derselbe Bogen und ein um `STARK` engerer, dazwischen Gold */
-const STARK = 2.6;
-const innen = bogen.map(([x, y]) => punkt([x, y], (0.5 - x) * 2 * STARK, y === 1 ? 0 : STARK * (1.2 - 0.9 * Math.abs(0.5 - x)))).reverse();
-const laibung = `polygon(${bogen.map((p) => punkt(p)).join(', ')}, ${innen.join(', ')})`;
+/**
+ * `--voll`: ab welchem Hundertstel der Strecke die Öffnung samt Laibung den ganzen Bildschirm deckt; danach gehen Stein, Tür und
+ * Himmel aus. Gerechnet am ungünstigsten Bildschirm jeder Gruppe (Torgröße wie `--tor-e` in torweg.css), dazu `LUFT`. Breiter als
+ * 2,45 : 1 deckt der Bogen nie ganz, dort bleibt alles stehen.
+ */
+const LUFT = 1.5;
+const halb = (y) => {
+  const linie = [...LINKS, [0.5, 0]];
+  const i = linie.findIndex(([, b]) => b <= y);
+  if (i < 0) return -1;
+  if (i < 2) return 0.5;
+  const [[xa, ya], [xb, yb]] = [linie[i - 1], linie[i]];
+  return 0.5 - xa - ((xb - xa) * (ya - y)) / (ya - yb);
+};
+const deckt = (b, h) => {
+  const e =
+    b < 768
+      ? Math.min((0.86 * b) / 480, (h - 128) / 760)
+      : Math.min(Math.max(752 + Math.max(0, b - 1640) * 0.14, 0.72 * h), h - 168, 0.58 * b) / 760;
+  for (let p = VON; p <= BIS; p += 0.1) {
+    const i = Math.min(STUFEN - 1, Math.floor(((p - VON) / (BIS - VON)) * STUFEN));
+    const [a, c] = [punkte[i], punkte[i + 1]];
+    const s = a.s + ((c.s - a.s) * (p - a.p)) / (c.p - a.p);
+    if (halb(0.5 - (0.52 * h) / (TUER.h * e * s)) - 5.2 / (TUER.b * e) >= b / 2 / (TUER.b * e * s)) return p;
+  }
+  return 200;
+};
+const TUER = { b: 196, h: 276 };
+const GRUPPEN = [
+  [
+    '(max-aspect-ratio: 2.45)',
+    [
+      [3440, 1440],
+      [3440, 1405],
+      [3840, 1600],
+      [2560, 1080],
+    ],
+  ],
+  [
+    '(max-aspect-ratio: 2.1)',
+    [
+      [2560, 1220],
+      [1920, 915],
+      [1536, 732],
+      [1366, 651],
+      [768, 1024],
+      [820, 1180],
+      [1024, 1366],
+      [3840, 1830],
+      [1024, 640],
+    ],
+  ],
+  [
+    '(width < 48rem)',
+    [
+      [320, 568],
+      [360, 800],
+      [390, 844],
+      [430, 932],
+      [360, 640],
+      [412, 915],
+      [600, 960],
+      [767, 1200],
+    ],
+  ],
+];
+const voll = GRUPPEN.map(([media, liste]) => {
+  const werte = liste.map(([b, h]) => [deckt(b, h), `${b}×${h}`]).sort((a, b) => b[0] - a[0]);
+  console.log(media, werte.map(([p, n]) => `${n} ${z(p, 1)}`).join(', '));
+  return `@media ${media} {\n  .tor-halt { --voll: ${z(Math.ceil(werte[0][0] + LUFT), 0)}; }\n}`;
+});
 
 const css = `/* prettier-ignore */
-.tor-fenster { --bogen: ${vieleck}; --laibung: ${laibung}; }
+.tor-halt { --voll: 200; }
+${voll.join('\n')}
 /* prettier-ignore */
 @keyframes torweg-tor {
 ${tor.join('\n')}

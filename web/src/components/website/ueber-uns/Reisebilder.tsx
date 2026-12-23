@@ -468,7 +468,10 @@ export function Wegrand() {
   );
 }
 
-/** Sterne über der ersten Nacht (Lage von Hand gesetzt, Zeichenfläche 100 × 60) */
+/**
+ * Sterne über der Nacht (Lage von Hand gesetzt, Zeichenfläche 100 × 60). Der Himmel steht still: Die tiefen Sterne gehen in der
+ * Nachtfassung aus, bevor der hohe Titel der letzten Station kommt (`haus.css`).
+ */
 export function Nachtsterne() {
   const STERNE = [
     [6, 7, 0.7],
@@ -488,8 +491,12 @@ export function Nachtsterne() {
   ] as const;
   return (
     <svg viewBox="0 0 100 60" preserveAspectRatio="xMinYMin slice" aria-hidden="true" className="h-3/5 w-full overflow-visible lg:h-full">
-      {STERNE.map(([x, y, r]) => (
-        <Stern key={x} x={x} y={y} r={r} f={r > 0.65 ? 'fill-gold' : 'fill-lampe'} />
+      {[false, true].map((tief) => (
+        <g key={String(tief)} className="reise-sterne" data-tief={tief || undefined}>
+          {STERNE.filter(([, y]) => y > 10 === tief).map(([x, y, r]) => (
+            <Stern key={x} x={x} y={y} r={r} f={r > 0.65 ? 'fill-gold' : 'fill-lampe'} />
+          ))}
+        </g>
       ))}
     </svg>
   );

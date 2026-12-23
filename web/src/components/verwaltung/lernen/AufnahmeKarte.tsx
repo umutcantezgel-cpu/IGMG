@@ -6,7 +6,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { gruppeFuerKurs } from '@/lib/lernen/verwaltung';
 import { aufnehmen } from '@/server/actions/lernende';
 import { ladeGruppenAuswahl } from '@/server/queries/verwaltung/gruppen';
-import { ladeAufnahme } from '@/server/queries/verwaltung/lernende';
+import type { ladeAufnahme } from '@/server/queries/verwaltung/lernende';
 import { feldKlein, karte } from './stil';
 
 const MELDUNGEN = ['angelegt', 'vorhanden', 'keineVoranmeldung', 'datenFehlen', 'gruppeUnbekannt', 'nichtGefunden'] as const;
@@ -19,6 +19,7 @@ const MELDUNGEN = ['angelegt', 'vorhanden', 'keineVoranmeldung', 'datenFehlen', 
  */
 export async function AufnahmeKarte({
   eingangId,
+  stand,
   daten,
   meldung,
   einladungen,
@@ -27,6 +28,8 @@ export async function AufnahmeKarte({
   kurs = null,
 }: {
   eingangId: string;
+  /** Schon aufgenommen: Name, Einladungen und Elternkonten (`ladeAufnahme`), sonst `null` */
+  stand: Awaited<ReturnType<typeof ladeAufnahme>>;
   /** Gewünschter Kurs der Voranmeldung (`eingang.bezug_id`), falls es ihn gibt. */
   kurs?: { id: string; titel: string } | null;
   daten: Record<string, unknown>;
@@ -36,7 +39,7 @@ export async function AufnahmeKarte({
   lernendeSehen: boolean;
 }) {
   const t = await getTranslations('verwaltung.aufnahme');
-  const [stand, gruppen] = await Promise.all([ladeAufnahme(eingangId), ladeGruppenAuswahl()]);
+  const gruppen = await ladeGruppenAuswahl();
   const m = MELDUNGEN.find((x) => x === meldung);
   const anzahl = Number(einladungen ?? 0) || 0;
   const eltern = ([1, 2] as const)

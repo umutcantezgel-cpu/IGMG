@@ -8,7 +8,7 @@ import { passt } from '@/lib/quran/suche';
  * Surensuche der Übersicht (O-Q01): filtert das Register im Browser nach Name (Umschrift oder arabisch) oder Nummer.
  * Die Zeilen stehen vollständig im HTML (ohne JavaScript alle sichtbar); das Suchfeld erscheint nur mit Skript.
  * Kurzer Platzhalter, das ausführliche Beispiel als Hilfetext unter dem Feld (Sichtabnahme K-2). `kopf` steht über dem
- * Feld, `neben` rechts daneben (Telefon: zuerst), das Register über die ganze Breite. Am Telefon haftet das Feld oben.
+ * Feld, `neben` rechts daneben (Telefon: darüber), das Register über die ganze Breite. Am Telefon haftet das Feld oben.
  */
 export function SurenSuche({
   texte,
@@ -47,9 +47,10 @@ export function SurenSuche({
   }, [filtere]);
 
   // Das Maß unter jeder Sure zieht sich beim Hereinrollen aus (`suren-mass`). Einmal je Zeile statt an den Rollstand gebunden:
-  // 114 rollgebundene Bewegungen kosteten beim Rollen jedes fünfte Bild. Ohne Skript stehen alle Maße voll da.
+  // 114 rollgebundene Bewegungen kosteten beim Rollen jedes fünfte Bild. Am Telefon und ohne Skript stehen alle Maße sofort voll da.
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof IntersectionObserver === 'undefined' || !matchMedia('(width >= 48rem) and (prefers-reduced-motion: no-preference)').matches)
+      return;
     const zeilen = huelle.current?.querySelectorAll<HTMLElement>('li[data-nr]') ?? [];
     const beobachter = new IntersectionObserver((eintraege) => {
       for (const e of eintraege) {
@@ -67,7 +68,7 @@ export function SurenSuche({
     <div ref={huelle} className="flex flex-col gap-3 md:gap-14">
       {/* Am Telefon lösen sich die Hüllen auf (`contents`): Das Suchfeld haftet dann über dem ganzen Register */}
       <div className="gap-x-16 gap-y-10 max-md:contents md:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch">
-        <div className="max-md:mb-5 lg:order-last lg:flex lg:flex-col">{neben}</div>
+        <div className="lg:order-last lg:flex lg:flex-col">{neben}</div>
         <div className="flex flex-col justify-between gap-6 max-md:contents">
           {kopf}
           <div className="nur-mit-skript flex flex-col gap-2 max-md:contents">

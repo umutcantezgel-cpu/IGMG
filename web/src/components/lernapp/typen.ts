@@ -71,6 +71,9 @@ export type SpielerTexte = WeitereTexte & {
     xp: string;
     zurueck: string;
     leer: string;
+    hoerenSpaeter: string;
+    weiterMit: string;
+    weiterNaechste: string;
   };
   aufgaben: {
     auswahl: {

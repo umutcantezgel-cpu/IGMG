@@ -107,9 +107,8 @@ function Form({ rang, offen }: { rang: number; offen: boolean }) {
 
 /**
  * Abzeichen (ADR 0043 Nr. 5, B-34): Form aus der Achtstern-Geometrie mit dem Symbol der Gruppe in der Mitte, darunter Name
- * und – auf Wunsch – die Bedingung. Ein neu erhaltenes Abzeichen erscheint mit Deckkraft und Skalierung 0,96 → 1 (wie
- * B-14), rein in CSS über `@starting-style` (Tailwind `starting:`); reduziert nur Deckkraft. Ohne Unterstützung im Browser
- * steht es sofort da. Kein Vergleich, keine Zahl, die hochzählt; „Stufe abgeschlossen“ heißt nie „Zertifikat“ (KERN 4.0 §1).
+ * und – auf Wunsch – die Bedingung. Ein neu erhaltenes Abzeichen fällt am Ende der Lektion in seine
+ * Nische und setzt sich (`siegel-neu` in lernapp.css, `stein-setzt`); reduziert steht es sofort da. Kein Vergleich, keine Zahl, die hochzählt; „Stufe abgeschlossen“ heißt nie „Zertifikat“ (KERN 4.0 §1).
  */
 export function Abzeichen({
   art,
@@ -130,12 +129,9 @@ export function Abzeichen({
   /** noch nicht erhalten (blasse Linie) */
   offen?: boolean;
 }) {
-  const auftritt = neu
-    ? 'transition duration-(--dauer-auftritt) ease-eintritt starting:scale-96 starting:opacity-0 motion-reduce:starting:scale-100'
-    : '';
   return (
     <figure
-      className={`flex flex-col items-center gap-2 text-center ${auftritt}`}
+      className={`flex flex-col items-center gap-2 text-center ${neu ? 'siegel-neu' : ''}`}
       data-abzeichen={art ? `${art.gruppe}-${art.wert}` : undefined}
     >
       <span

@@ -151,13 +151,7 @@ export async function spieleTurkisch(page: Page, art: Bedienung, { axe: mitAxe =
   await schreibe(page, t, art, frei, 'ekmek');
   await richtig(page, t, art);
 
-  // 3 Hörübung ohne Ton: „Audio folgt“, kein „Prüfen“, weiter ohne Bewertung
-  await expect(page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleGehoertes })).toBeVisible();
-  await expect(page.getByText(t.aufgaben.hoeren.audioFolgt, { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: t.spieler.pruefen, exact: true })).toHaveCount(0);
-  await axe('hoeren_waehlen ohne Ton');
-  await druecke(page, page.getByRole('button', { name: t.aufgaben.hoeren.ueberspringen, exact: true }), art);
-
+  // 3 Die Hörübung ohne Ton kommt nicht vor (beim Zusammenstellen weggelassen, Hinweis am Ende)
   // 4 Hören und wählen: normal und langsam (0,75, gleiche Tonhöhe) bis zum Ende, dann die Bedeutung
   await expect(page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleBedeutung })).toBeVisible();
   await axe('hoeren_waehlen');
@@ -240,6 +234,7 @@ export async function spieleTurkisch(page: Page, art: Bedienung, { axe: mitAxe =
   // Ende: acht gespielte Aufgaben (die ohne Ton zählt nicht), XP statisch
   await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
   await expect(page.getByText(formatiere(t.spieler.fertigText, { richtig: 8, gesamt: 8 }, 'de'), { exact: true })).toBeVisible();
+  await expect(page.getByText(formatiere(t.spieler.hoerenSpaeter, { n: 1 }, 'de'), { exact: true })).toBeVisible();
   expect(befunde).toEqual([]);
   // der Weg zurück erscheint, sobald Ereignisse und Ableitung auf dem Gerät gespeichert sind (wie `spieleLektion1`)
   await expect(page.getByRole('link', { name: t.spieler.zurueck })).toBeVisible();

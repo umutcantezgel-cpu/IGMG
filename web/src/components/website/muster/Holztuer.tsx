@@ -9,6 +9,7 @@ function Fluegel({ seite }: { seite: 'links' | 'rechts' }) {
         <Holzfeld id={`holztuer-${seite}`} className="absolute inset-0 size-full" />
       </span>
       <span
+        data-taglicht=""
         className={cn(
           'absolute top-1/2 size-16 -translate-y-1/2 bg-papier sternform md:size-24',
           seite === 'links' ? '-right-8 md:-right-12' : '-left-8 md:-left-12',
@@ -26,7 +27,7 @@ function Fluegel({ seite }: { seite: 'links' | 'rechts' }) {
 export function Holztuer({ children, titelId }: { children: ReactNode; titelId: string }) {
   return (
     <section aria-labelledby={titelId} className="holztuer">
-      <div className="holztuer-buehne relative isolate grid items-center overflow-clip bg-gold text-tinte">
+      <div className="holztuer-buehne goldbuehne relative isolate grid items-center overflow-clip text-tinte">
         <div className="mx-auto w-full max-w-(--container-inhalt) px-4 py-abschnitt md:px-8 md:max-lg:px-20">{children}</div>
         <div aria-hidden className="tuerfluegel holztuer-fluegel pointer-events-none absolute inset-0 z-10 print:hidden">
           <Fluegel seite="links" />

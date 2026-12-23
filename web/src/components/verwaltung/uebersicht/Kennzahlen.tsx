@@ -1,8 +1,9 @@
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
-import { HANDLUNGS_MODULE } from '@/components/verwaltung/shell/module';
+import { HANDLUNGS_MODULE, VIELE, zaehlerText } from '@/components/verwaltung/shell/module';
 import { Ding } from '@/components/website/ornament/Dinge';
+import { cn } from '@/lib/utils';
 import type { KennzahlModul } from './sichtbarkeit';
 
 export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: string; wert: number; hinweis: string };
@@ -30,13 +31,14 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
   const t = await getTranslations('verwaltung.uebersicht.tag');
   const vorgaenge = kacheln.filter(istVorgang);
   const post = vorgaenge.filter((k) => k.wert > 0);
+  const summe = vorgaenge.reduce((n, k) => n + k.wert, 0);
   // Was eine Zahl hat, steht vorn; die Nullen folgen in der Reihenfolge der Seitenleiste
   const bestand = [...kacheln.filter((k) => !istVorgang(k) && k.wert > 0), ...kacheln.filter((k) => k.wert === 0)];
   return (
     <section aria-label={titel} className="pult-ablage">
       <div className="pult-brett">
         {vorgaenge.length ? (
-          <p className="pult-satz">{t('wartet', { anzahl: vorgaenge.reduce((summe, k) => summe + k.wert, 0) })}</p>
+          <p className="pult-satz">{summe > VIELE ? t('wartetViele', { anzahl: VIELE }) : t('wartet', { anzahl: summe })}</p>
         ) : null}
         {post.length ? (
           <ul className="pult-post">
@@ -50,7 +52,15 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
                     <span className="text-16 leading-tight text-tinte-2 max-md:sr-only"> {k.hinweis}</span>
                   </span>
                   <Umschlagfront />
-                  <span className="posthuelle-siegel bg-koralle zeit text-24 leading-none text-weiss sternform">{k.wert}</span>
+                  <span
+                    className={cn(
+                      'posthuelle-siegel bg-koralle zeit leading-none text-weiss sternform',
+                      k.wert > VIELE ? 'posthuelle-siegel-viele text-20' : 'text-24',
+                    )}
+                  >
+                    <span aria-hidden>{zaehlerText(k.wert)}</span>
+                    <span className="sr-only">{k.wert > VIELE ? t('viele', { anzahl: VIELE }) : k.wert}</span>
+                  </span>
                 </NextLink>
               </li>
             ))}
@@ -68,7 +78,7 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
                   <span className="bestand-name">{k.label} </span>
                   <span className="text-16 leading-tight text-tinte-2"> {k.hinweis}</span>
                 </span>
-                <span className="bestand-zahl zeit">{k.wert}</span>
+                <span className="bestand-zahl zeit">{zaehlerText(k.wert)}</span>
               </NextLink>
             </li>
           ))}

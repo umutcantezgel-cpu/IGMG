@@ -25,7 +25,7 @@ export async function Suchfenster() {
         type="button"
         popoverTarget="suchfenster"
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden size-12 druck cursor-pointer items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:inline-flex"
+        className="inline-flex size-12 druck cursor-pointer items-center justify-center rounded-pill text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1"
       >
         <Search aria-hidden className="size-6" />
         <span className="sr-only">{t('kopfLink')}</span>
@@ -61,7 +61,7 @@ export async function Suchfenster() {
                 autoComplete="off"
                 enterKeyHint="search"
                 placeholder={t('platzhalter')}
-                className="suchzeile min-h-20 w-full min-w-0 flex-1 bg-transparent font-display text-36 font-bold tracking-titel text-weiss caret-gold outline-none placeholder:text-weiss/60 max-sm:placeholder:text-24 md:min-h-28 md:text-48 lg:text-anzeige-64"
+                className="suchzeile min-h-20 w-full min-w-0 flex-1 bg-transparent font-display text-36 font-bold tracking-titel text-weiss caret-gold outline-none placeholder:text-weiss/60 max-sm:placeholder:text-24 max-[24rem]:placeholder:text-20 md:min-h-28 md:text-48 lg:text-anzeige-64"
               />
               <button
                 type="button"

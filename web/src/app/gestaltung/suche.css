@@ -15,6 +15,9 @@
   background: none;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  /* Beim Seitenwechsel aus dem Fenster bleibt es obenauf, bis es fort ist (`kopfzeile.css`) */
+  view-transition-name: suchfenster;
+  view-transition-class: obenauf;
 }
 .suchfenster::backdrop {
   background: color-mix(in srgb, var(--color-gruen-950) 55%, transparent);

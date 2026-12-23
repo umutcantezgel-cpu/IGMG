@@ -77,6 +77,7 @@ export function ErfolgsAnsicht({
   weiter,
   verweise = [],
   wand,
+  bild,
 }: {
   titel: string;
   text: string;
@@ -84,6 +85,8 @@ export function ErfolgsAnsicht({
   verweise?: { href: string; label: string }[];
   /** fertige Fliesenwand (`FormularMosaik fertig`); ohne sie steht das goldene Gitter hinter dem Text */
   wand?: ReactNode;
+  /** Gegenstand statt Zeichen und Wand, z. B. die geschlossene Schultasche; ab lg rechts neben dem Text */
+  bild?: ReactNode;
 }) {
   return (
     <section
@@ -92,7 +95,10 @@ export function ErfolgsAnsicht({
       tabIndex={-1}
       role="status"
       aria-labelledby="formular-erfolg"
-      className="tritt-auf relative isolate flex flex-col items-start gap-5 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss outline-none md:p-14"
+      className={cn(
+        'tritt-auf relative isolate flex flex-col items-start gap-5 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss outline-none md:p-14',
+        bild && 'lg:min-h-96 lg:justify-center lg:pr-112',
+      )}
     >
       {wand ? <div className="erfolg-wand w-60 max-w-full rounded-md bg-papier p-1.5 md:w-80">{wand}</div> : null}
       <div className={cn(wand && 'erfolg-gitter')}>
@@ -103,8 +109,9 @@ export function ErfolgsAnsicht({
           strich={1.4}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-80"
         />
-        <Zustandsgrafik art="erfolg" groesse={128} />
+        {bild ? null : <Zustandsgrafik art="erfolg" groesse={128} />}
       </div>
+      {bild ? <div className="w-44 lg:absolute lg:right-20 lg:bottom-14 lg:w-80">{bild}</div> : null}
       <h2 id="formular-erfolg" className="max-w-einleitung text-display-2 font-bold text-balance">
         {titel}
       </h2>

@@ -137,12 +137,17 @@ export function HeuteInsel({
           </h2>
           {weiter ? (
             <a
-              href={`${adressen.kurs[weiter.kurs]}/ueben?l=${encodeURIComponent(weiter.lektion)}`}
+              // schon geschaffte Lektion gemerkt: zum Lernpfad, dort steht „Hier geht es weiter“
+              href={
+                weiter.geschafft
+                  ? adressen.kurs[weiter.kurs]
+                  : `${adressen.kurs[weiter.kurs]}/ueben?l=${encodeURIComponent(weiter.lektion)}`
+              }
               className="flex w-full druck items-center justify-between gap-6 bg-gold p-5 text-tinte no-underline hover:bg-weiss hover:text-tinte md:p-8"
             >
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="font-display text-36 leading-ueberschrift font-bold md:text-48">{texte.weiter}</span>
-                <span className="text-18">{weiter.titel ?? kurse[weiter.kurs] ?? texte.weiterText}</span>
+                <span className="text-18">{(weiter.geschafft ? undefined : weiter.titel) ?? kurse[weiter.kurs] ?? texte.weiterText}</span>
               </span>
               <ArrowRight aria-hidden className="size-10 shrink-0 md:size-14 rtl:rotate-180" />
             </a>

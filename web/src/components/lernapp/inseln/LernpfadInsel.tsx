@@ -9,7 +9,7 @@ import { profilBereich, type PaketEintrag } from '@/lib/lernapp/lokal/db';
 import { ladePaketKopf, ladeVerzeichnis, type PaketKopf, paketKopfImVorrat, raeumeAuf, speichereOffline } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
-import { STAND_GEAENDERT, speicher, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { liesWeiter, STAND_GEAENDERT, speicher, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
 import {
   type Abschnitt,
   abschnitte,
@@ -25,9 +25,9 @@ import { istOfflineGespeichert, OfflineEinheit, OfflineStufe, type SeitenZustand
 import type { LernpfadGeruest } from '../geruest';
 import { merkeLernstand } from '../lernstand';
 import { bereiteOfflineVor, seitenStand } from '../offline';
-import { Knuepfbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
+import { Laeuferbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
 import { KursTeppich } from '../teppich/KursTeppich';
-import { feldSpalten, geknuepft, RAPPORT } from '../teppich/muster';
+import { BAND, feldSpalten, geknuepft } from '../teppich/muster';
 import { LernStern } from '../Zeichen';
 
 export type LernpfadTexte = StufeOfflineTexte & {
@@ -77,6 +77,8 @@ type Zustand =
       fertig: ReadonlySet<string>;
       /** geschaffte Lektionen (Speicher `lektionen`), für das Neuberechnen ohne erneutes Laden */
       erledigt: ReadonlySet<string>;
+      /** gemerkte Lektion dieses Kurses („Weiter lernen“) */
+      weiter: string | null;
       /** Gerüst vom Server: Kurs wie auf einem neuen Gerät, solange Verzeichnis und Lernstand noch laden */
       geruest?: true;
     };
@@ -195,13 +197,16 @@ export function LernpfadInsel({
       const { profil } = await vorhandenesProfil();
       const geschafft = profil ? await sp.alle('lektionen', profilBereich(profil.id)) : [];
       const erledigt = new Set(geschafft.map((l) => l.lektion));
+      // dieselbe Stelle wie „Weiter lernen“ auf dem Start
+      const gemerkt = profil ? await liesWeiter(sp, profil.id) : null;
+      const weiter = gemerkt?.kurs === kurs ? gemerkt.lektion : null;
       if (erledigt.size) merkeLernstand(true);
       const fertig = new Set<string>(abgeschlosseneStufen(geschafft).get(kurs) ?? []);
       // Pakete auf dem Gerät (ohne Netz) für die Stufen mit Stationen, dann die aktuelle und die nächste Einheit
       // automatisch (ADR 0039 Nr. 12). Verschiebt ein gelesener Kopf die aktuelle Stufe (selten), kommt auch deren Stufe dazu.
-      const sichtbar = () => new Set([aufgeklappteStufe(abschnitte(v, erledigt, pakete.current)), ...offenJetzt.current]);
+      const sichtbar = () => new Set([aufgeklappteStufe(abschnitte(v, erledigt, pakete.current, weiter)), ...offenJetzt.current]);
       await koepfeAusDemVorrat(kurs, v, sichtbar(), pakete.current);
-      for (const e of aktuelleUndNaechste(v, erledigt))
+      for (const e of aktuelleUndNaechste(v, erledigt, weiter))
         if (!pakete.current.has(e.schluessel)) {
           const p = await ladePaketKopf(sp, kurs, e);
           if (p) pakete.current.set(e.schluessel, p);
@@ -216,7 +221,7 @@ export function LernpfadInsel({
       if (!aktiv) return;
       startTransition(() => {
         setSeiten(fehlen ? 'aktualisiert' : 'vollstaendig');
-        setZ({ art: 'bereit', v, abschnitte: abschnitte(v, erledigt, pakete.current), offline, fertig, erledigt });
+        setZ({ art: 'bereit', v, abschnitte: abschnitte(v, erledigt, pakete.current, weiter), offline, fertig, erledigt, weiter });
       });
       if (fehlen) void holeSeiten(ui, kurs, setSeiten);
     }
@@ -254,7 +259,7 @@ export function LernpfadInsel({
     startTransition(() =>
       setZ((alt) =>
         alt.art === 'bereit'
-          ? { ...alt, abschnitte: abschnitte(alt.v, alt.erledigt, pakete.current), ...(offline ? { offline } : {}) }
+          ? { ...alt, abschnitte: abschnitte(alt.v, alt.erledigt, pakete.current, alt.weiter), ...(offline ? { offline } : {}) }
           : alt,
       ),
     );
@@ -337,7 +342,7 @@ function anfang(g: LernpfadGeruest | null | undefined): Zustand {
   if (!g) return { art: 'laedt' };
   const nichts: ReadonlySet<string> = new Set();
   const liste = abschnitte(g.v, nichts, new Map(g.kopf ? [[g.einheit, g.kopf]] : []));
-  return { art: 'bereit', v: g.v, abschnitte: liste, offline: new Map(), fertig: nichts, erledigt: nichts, geruest: true };
+  return { art: 'bereit', v: g.v, abschnitte: liste, offline: new Map(), fertig: nichts, erledigt: nichts, weiter: null, geruest: true };
 }
 
 /**
@@ -575,19 +580,11 @@ function Stationen({ abschnitt, k, klasse }: { abschnitt: Abschnitt; k: Stations
  */
 function Laeufer({ s, letzte, children }: { s: Station; letzte: boolean; children: ReactNode }) {
   const band = bandVon(s);
-  const anteil = geknuepft(band) / 16;
+  const reihen = geknuepft(band);
   return (
-    <div aria-hidden className={`laeufer ${letzte ? 'laeufer-ende' : ''}`}>
-      {anteil < 1 ? (
-        <span className="absolute inset-0 overflow-clip">
-          <Knuepfbild baender={[band]} rapporte={LAEUFER} vorlage="laengs" />
-        </span>
-      ) : null}
-      {anteil > 0 ? (
-        <span className="absolute inset-x-0 top-0 overflow-clip" style={{ height: `${anteil * 100}%` }}>
-          <Knuepfbild baender={[{ ...band, fertig: band.gesamt }]} rapporte={LAEUFER} fein={4} />
-        </span>
-      ) : null}
+    <div aria-hidden className={`laeufer ${letzte ? 'laeufer-ende' : ''}`} style={{ '--anteil': reihen / BAND } as CSSProperties}>
+      {reihen < BAND ? <Laeuferbild nr={band.nr} vorlage /> : null}
+      {reihen > 0 ? <Laeuferbild nr={band.nr} className="laeufer-fertig" /> : null}
       <span
         className={`lernweg-station relative mt-3 flex size-12 items-center justify-center bg-papier font-display text-18 font-bold text-tinte sternform md:mt-4 md:size-16 md:text-24`}
       >
@@ -596,8 +593,6 @@ function Laeufer({ s, letzte, children }: { s: Station; letzte: boolean; childre
     </div>
   );
 }
-/** Motive übereinander: genug für die höchste Station, der Rest ist abgeschnitten */
-const LAEUFER = Math.ceil(1400 / (RAPPORT * 3.5));
 
 /** Das Feld einer Station, deren Lektionen noch nicht auf dem Gerät liegen: so viele kleine Fliesen, wie sie Lektionen hat */
 function Feldstreifen({ gesamt, fertig }: { gesamt: number; fertig: number }) {
@@ -614,7 +609,8 @@ function Feldstreifen({ gesamt, fertig }: { gesamt: number; fertig: number }) {
  * Eine Station: Nummer auf dem Läufer, daneben Thema, Fortschritt, die Lektionen als Fliesenfeld in der Glasur der Einheit
  * (falls das Paket auf dem Gerät liegt, sonst ein Streifen des Felds und „Lektionen zeigen“), Grammatik-Tipps und „Einheit
  * offline speichern“. Jede geschaffte Lektion ist eine glasierte Fliese; wo vier zusammenstoßen, schließt sich ein Stern, und
- * mit der letzten bekommt das Feld seinen Rahmen (`.feld`). Die Karte zeichnet sich erst in Sichtweite (`zeichnen-bei-sicht`).
+ * mit der letzten bekommt das Feld seinen Rahmen (`.feld`). Die Station zeichnet sich samt ihrem Stück Läufer erst in
+ * Sichtweite (`zeichnen-bei-sicht`); die laufende steht immer, ihre Karte ragt am Telefon bis zum Rand.
  */
 function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: boolean; k: StationsKontext }) {
   const { ui, ziffern, texte, stufenTexte, titelSprache, adresse } = k;
@@ -626,21 +622,23 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
     new Intl.DateTimeFormat(intlSprache(ui, ziffern), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
       new Date(`${iso}T00:00:00Z`),
     );
-  // die erste offene Lektion der laufenden Einheit ist die Fliese, die als nächste gesetzt wird
-  const dran = s.aktuell ? s.lektionen?.find((l) => !l.erledigt)?.schluessel : undefined;
+  // die Fliese, die als nächste gesetzt wird
+  const dran = s.dran;
   const n = s.einheit.lektionen;
   // Wissenskurs: Vermerk und Aussagen stehen neben ihrer Fliese, je Lektion eine Zeile
   const mitVermerk = s.lektionen?.some((l) => l.vermerk) ?? false;
   return (
-    <li className="flex gap-4 md:gap-10" style={{ '--i': i } as CSSProperties}>
+    <li
+      className={`flex gap-4 md:gap-10 ${s.aktuell ? '' : 'station-knapp zeichnen-bei-sicht'}`}
+      style={{ '--i': i, '--lektionen': s.lektionen?.length ?? 0 } as CSSProperties}
+    >
       <Laeufer s={s} letzte={letzte}>
         {zahl(s.nummer, ui, ziffern)}
       </Laeufer>
       <div className={`min-w-0 flex-1 ${letzte ? '' : s.aktuell ? 'pb-10 md:pb-14' : 'pb-8 md:pb-12'}`}>
         <section
           aria-labelledby={`einheit-${s.nummer}`}
-          className={`flex flex-col gap-4 zeichnen-bei-sicht glasur-feld-${(s.nummer - 1) % 5} ${s.aktuell ? 'border-tinte bg-weiss max-md:-mx-4 max-md:border-t-2 max-md:px-4 max-md:pt-4 max-md:pb-6 md:gap-6 md:border-2 md:p-8 lg:p-10' : 'station-knapp border-t-2 border-tinte pt-4'}`}
-          style={{ '--lektionen': s.lektionen?.length ?? 0 } as CSSProperties}
+          className={`flex flex-col gap-4 glasur-feld-${(s.nummer - 1) % 5} ${s.aktuell ? 'border-tinte bg-weiss zeichnen-bei-sicht max-md:-mx-4 max-md:border-t-2 max-md:px-4 max-md:pt-4 max-md:pb-6 md:gap-6 md:border-2 md:p-8 lg:p-10' : 'border-t-2 border-tinte pt-4'}`}
         >
           <div className="flex min-w-0 flex-col gap-3">
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">

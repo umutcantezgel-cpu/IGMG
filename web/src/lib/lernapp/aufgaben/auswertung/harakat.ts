@@ -1,5 +1,5 @@
 import { gleicheAb } from '../../abgleich';
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import type { HarakatAntwort, HarakatAufgabe } from '../harakat';
 import { type Auswertung, kartenMit } from '../hilfen';
 
@@ -49,7 +49,7 @@ export function beschreibe(text: string, namen: Readonly<Record<string, string>>
 
 /** Anzeigereihenfolge der Optionen. */
 export const harakatReihenfolge = (a: Pick<HarakatAufgabe, 'optionen' | 'schluessel'>): number[] =>
-  gemischteIndizes(a.optionen.length, a.schluessel);
+  auswahlIndizes(a.optionen.length, a.schluessel);
 
 /** Wahl gegen die richtige Schreibung im strengen Modus; Hinweis „harakat“ bei falscher Vokalisierung. */
 export function bewerteHarakat(a: HarakatAufgabe, antwort: HarakatAntwort): Auswertung {

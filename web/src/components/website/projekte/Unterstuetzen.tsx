@@ -23,7 +23,7 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
   const hatBankverbindung = textMitSprache(inhalt.spende.bankverbindung, sprache, { platzhalter: true }).text !== '';
   const rueckfall = brauchtRueckfall(sprache, [u.titel, u.text, u.dank]);
   return (
-    <section aria-labelledby="unterstuetzen-titel" className="bg-gold text-tinte">
+    <section aria-labelledby="unterstuetzen-titel" className="goldbuehne text-tinte">
       <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-14 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex min-w-0 flex-col items-start gap-6">
           <h2

@@ -157,7 +157,7 @@ export default async function GestaltungSeite() {
         </ul>
       </section>
 
-      <section aria-labelledby="zeichen" data-taglicht="" className="bg-gold text-gruen-950">
+      <section aria-labelledby="zeichen" className="goldbuehne text-gruen-950">
         <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- feste Größe, kein Browser-Code */}
           <img
@@ -182,7 +182,7 @@ export default async function GestaltungSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="hintergrundbilder" data-taglicht="" className="overflow-clip bg-minze text-gruen-950">
+      <section aria-labelledby="hintergrundbilder" className="minzbuehne overflow-clip text-tinte">
         <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-12 px-4 pt-abschnitt md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col items-start gap-5 lg:self-center lg:pb-abschnitt">
             <h2 id="hintergrundbilder" className="text-display-1 font-bold text-balance">
@@ -221,7 +221,7 @@ export default async function GestaltungSeite() {
                 height={1248}
                 loading="lazy"
                 className={cn(
-                  'w-[min(18rem,46%)] rounded-t-[2rem] border-x-8 border-t-8 border-gruen-950 shadow-xl',
+                  'w-[min(18rem,46%)] rounded-t-[2rem] border-x-8 border-t-8 border-(--tag-tinte) shadow-xl',
                   l === 'nacht' && 'mt-12 md:mt-20',
                 )}
               />

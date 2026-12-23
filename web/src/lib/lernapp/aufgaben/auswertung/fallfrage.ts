@@ -1,4 +1,4 @@
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import type { FallfrageAntwort, FallfrageAufgabe } from '../fallfrage';
 import { type Auswertung, kartenMit } from '../hilfen';
 
@@ -6,7 +6,7 @@ import { type Auswertung, kartenMit } from '../hilfen';
 
 /** Anzeigereihenfolge der Optionen. */
 export const fallfrageReihenfolge = (a: Pick<FallfrageAufgabe, 'optionen' | 'schluessel'>): number[] =>
-  gemischteIndizes(a.optionen.length, a.schluessel);
+  auswahlIndizes(a.optionen.length, a.schluessel);
 
 export function bewerteFallfrage(a: FallfrageAufgabe, antwort: FallfrageAntwort): Auswertung {
   const urteil = antwort.wahl === a.richtig ? 'richtig' : 'falsch';

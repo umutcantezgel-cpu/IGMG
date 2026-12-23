@@ -71,6 +71,7 @@ export function Packliste({ eintraege }: { eintraege: string[] }) {
         <li key={eintrag} className="packliste-ding group flex flex-col gap-1.5 md:gap-4">
           <svg
             aria-hidden="true"
+            data-taglicht=""
             viewBox="0 0 200 200"
             className="h-auto w-24 overflow-visible motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-hover:-translate-y-2 md:w-full md:max-w-64"
           >

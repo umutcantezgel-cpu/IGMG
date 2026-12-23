@@ -1,6 +1,5 @@
-import { FlaskConical } from 'lucide-react';
+import { ChevronDown, FlaskConical } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
 /**
@@ -10,25 +9,29 @@ import { vorfuehrung } from '@/lib/vorfuehrung/modus';
  * der Vorführung nichts.
  *
  * Einbau über die Insel, damit er über dem Formular steht und Schrittwechsel und Fehler übersteht:
- * `<FormularInsel hinweis={<FormularTestHinweis sprache={sprache} />} …>`. `children`: Zusatz eines Formulars (die
- * Voranmeldung zeigt dort die Beispiel-IBAN, `VoranmeldungTestHinweis`). Kein Überschriftenelement: Der Hinweis steht
- * zwischen der Überschrift des Abschnitts und seinem Formular und soll die Gliederung nicht teilen.
+ * `<FormularInsel hinweis={<FormularTestHinweis sprache={sprache} />} …>`. Kein Überschriftenelement: Der Hinweis steht zwischen
+ * der Überschrift des Abschnitts und seinem Formular und soll die Gliederung nicht teilen. Er beginnt offen; mehrstufige
+ * Formulare klappen ihn ab dem zweiten Schritt zu (`FormularInsel`).
  */
-export async function FormularTestHinweis({ sprache, children }: { sprache: 'de' | 'tr' | 'en'; children?: ReactNode }) {
+export async function FormularTestHinweis({ sprache }: { sprache: 'de' | 'tr' | 'en' }) {
   if (!vorfuehrung()) return null;
   const t = await getTranslations({ locale: sprache, namespace: 'formulare.testversion' });
   return (
     <div
       role="note"
       aria-labelledby="formular-testversion"
-      className="mb-10 flex flex-col gap-3 rounded-md border-2 border-warnung bg-warnung-toenung p-5 text-tinte"
+      className="mb-6 rounded-md border-2 border-warnung bg-warnung-toenung text-tinte lg:mb-10"
     >
-      <p id="formular-testversion" className="flex items-center gap-3 text-20 font-bold">
-        <FlaskConical aria-hidden className="size-6 shrink-0 text-warnung" />
-        {t('titel')}
-      </p>
-      <p className="max-w-text">{t('text')}</p>
-      {children}
+      <details open data-testversion="" className="group">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 text-18 font-bold group-open:pt-2 group-open:text-20 md:px-5">
+          <FlaskConical aria-hidden className="size-6 shrink-0 text-warnung" />
+          <span id="formular-testversion" className="flex-1">
+            {t('titel')}
+          </span>
+          <ChevronDown aria-hidden className="size-6 shrink-0 group-open:rotate-180" />
+        </summary>
+        <p className="max-w-text px-4 pt-1 pb-5 md:px-5">{t('text')}</p>
+      </details>
     </div>
   );
 }

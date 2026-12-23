@@ -7,7 +7,9 @@ import { funktionAn } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 import { baueMenues, type Bereich } from './navigation';
 import { Fliese, type FliesenTon } from './ornament/Fliese';
+import { Gitter } from './ornament/Gitter';
 import { Titeltext } from './Titeltext';
+import { Einband } from './weiter/Einband';
 import { Zieltuer } from './weiter/Zieltuer';
 import { OHNE_ZEICHNUNG, TUERZIELE } from './weiter/ziele';
 
@@ -43,6 +45,8 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
   if (!punkte || hier < 0) return null;
   const ziel = punkte[(hier + 1) % punkte.length];
   const tuer = TUERZIELE[ziel.schluessel] ?? OHNE_ZEICHNUNG;
+  // Die Islam-Seiten enden mit einem Buch statt einer Tür: Der Weg führt dann nicht durch den Bogen, es gilt der normale Seitenwechsel
+  const buch = bereich === 'islam';
   return (
     <nav
       aria-label={t('label')}
@@ -50,13 +54,23 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
       data-geht="weiter"
       className={cn('group glanz relative isolate overflow-clip border-t-8 border-papier text-weiss print:hidden', glasur.flaeche)}
     >
-      <div className="mx-auto grid max-w-(--container-inhalt) md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="flex flex-col justify-center gap-2 px-4 pt-8 pb-12 max-md:order-2 md:gap-3 md:px-8 md:py-20">
+      <div
+        className={cn(
+          'mx-auto grid max-w-(--container-inhalt)',
+          buch ? 'mikleb-ende' : 'md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+        )}
+      >
+        <div
+          className={cn(
+            'flex flex-col justify-center gap-2 px-4 pt-8 pb-12 md:gap-3 md:px-8',
+            buch ? 'max-lg:order-2 md:max-lg:pb-20 lg:py-20' : 'max-md:order-2 md:py-20',
+          )}
+        >
           <p className="text-20 font-bold">{t('titel')}</p>
           <p className="font-display text-display-1 font-bold tracking-titel text-balance">
             <NextLink
               href={ziel.href}
-              data-tor="[data-kopfbogen]"
+              data-tor={buch ? undefined : '[data-kopfbogen]'}
               className="text-weiss no-underline outline-weiss after:absolute after:inset-0 hover:text-weiss"
             >
               <Titeltext>{ziel.label}</Titeltext>
@@ -70,16 +84,25 @@ export async function WeiterMit({ bereich, seite, sprache }: { bereich: Bereich;
             />
           </p>
         </div>
-        {/* Telefon: die Fliese zuerst und als großer Ausschnitt, der Titel darunter auf der Glasur */}
-        <div aria-hidden className="ziel-wand relative max-md:h-80 max-md:overflow-clip">
-          {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
-          <Fliese
-            kennung={ziel.schluessel}
-            ton={tuer.wand ?? glasur.ton}
-            className="absolute inset-0 size-full max-md:-inset-y-1/5 max-md:h-7/5 md:w-[calc(100%+max(0px,(100vw-var(--container-inhalt))/2))]"
-          />
-          <Zieltuer ziel={tuer} />
-        </div>
+        {/* Telefon: das Bild zuerst und groß, der Titel darunter auf der Glasur */}
+        {buch ? (
+          <div aria-hidden className="mikleb-platz">
+            <span className="mikleb-tisch minzbuehne">
+              <Gitter art="acht" groesse={190} winkel={67.5} strich={1.5} className="size-full" />
+            </span>
+            <Einband ziel={tuer} />
+          </div>
+        ) : (
+          <div aria-hidden className="ziel-wand relative max-md:h-80 max-md:overflow-clip">
+            {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
+            <Fliese
+              kennung={ziel.schluessel}
+              ton={tuer.wand ?? glasur.ton}
+              className="absolute inset-0 size-full max-md:-inset-y-1/5 max-md:h-7/5 md:w-[calc(100%+max(0px,(100vw-var(--container-inhalt))/2))]"
+            />
+            <Zieltuer ziel={tuer} />
+          </div>
+        )}
       </div>
     </nav>
   );

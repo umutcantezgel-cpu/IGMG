@@ -22,6 +22,7 @@ function lauf({ versteckt = false, gesehen = false } = {}) {
       if (offen) throw new Error('schon offen');
       offen = true;
     }),
+    close: vi.fn(),
     closest: (s: string) => (s === '[hidden]' && imVersteck ? {} : null),
     addEventListener: vi.fn(),
   };
@@ -62,8 +63,9 @@ const texte = {
   textTr: 'Metin',
   blockDe: 'Block',
   blockTr: 'Blok',
-  knopfDe: 'Verstanden',
-  knopfTr: 'Anladım',
+  weiterDe: 'Auf Deutsch weiter',
+  weiterTr: 'Türkçe devam et',
+  weiterEn: 'Continue in English',
   einmalDe: 'Einmal',
   einmalTr: 'Bir kez',
   punkteDe: ['a', 'b'],
@@ -80,6 +82,16 @@ describe('Konzept-Hinweis: Inline-Skript', () => {
     expect(typ).toBe('close');
     beimSchliessen();
     expect(z.speicher.setItem).toHaveBeenCalledWith(KONZEPTHINWEIS_GESEHEN, '1');
+  });
+
+  it('ein Verweis im Hinweis (andere Sprache) schließt ihn und bestätigt ihn damit; ein Klick daneben nicht', () => {
+    const z = lauf();
+    const [typ, beimKlick] = z.dialog.addEventListener.mock.calls[1] as [string, (e: unknown) => void];
+    expect(typ).toBe('click');
+    beimKlick({ target: { closest: () => null } });
+    expect(z.dialog.close).not.toHaveBeenCalled();
+    beimKlick({ target: { closest: (s: string) => (s === 'a' ? {} : null) } });
+    expect(z.dialog.close).toHaveBeenCalledTimes(1);
   });
 
   it('im ausgelagerten Suspense-Inhalt: öffnet erst, wenn der Dialog nicht mehr im versteckten Teil steht', () => {
@@ -115,13 +127,26 @@ describe('Konzept-Hinweis: Inline-Skript', () => {
 });
 
 describe('Konzept-Hinweis: Markup vom Server', () => {
-  const html = renderToStaticMarkup(<KonzeptHinweis texte={texte} />);
+  const adressen = { de: '/kontakt', tr: '/tr/iletisim' };
+  const seite = (sprache: 'de' | 'tr' | 'en') =>
+    renderToStaticMarkup(<KonzeptHinweis sprache={sprache} adressen={adressen} texte={texte} />);
+  const html = seite('de');
 
   it('modaler Alarmdialog mit Titel und Beschreibung, Schließen ohne JavaScript', () => {
     expect(html).toMatch(/^<dialog id="konzepthinweis" role="alertdialog" aria-labelledby="hinweis-titel" aria-describedby="hinweis-text"/);
     expect(html).toContain('<h2 id="hinweis-titel" tabindex="-1"');
     expect(html).toMatch(/<form [^>]*method="dialog"/);
     expect(html).toContain('<button type="submit"');
+  });
+
+  it('zwei Flügel: die laufende Sprache schließt, die andere öffnet dieselbe Seite; auf /en ein eigener Knopf', () => {
+    const knoepfe = (h: string) => h.match(/<button[^>]*type="submit"[^>]*lang="(\w+)"/g)?.length;
+    expect(html).toMatch(/<button type="submit" lang="de"[^>]*><span[^>]*>Auf Deutsch weiter</);
+    expect(html).toMatch(/<a href="\/tr\/iletisim" lang="tr" hrefLang="tr"[^>]*><span[^>]*>Türkçe devam et</);
+    expect(seite('tr')).toMatch(/<a href="\/kontakt" lang="de" hrefLang="de"/);
+    expect(seite('tr')).toMatch(/<button type="submit" lang="tr"/);
+    expect(seite('en')).toMatch(/<button type="submit" lang="en"[^>]*>Continue in English</);
+    expect(['de', 'tr', 'en'].map((s) => knoepfe(seite(s as 'de' | 'tr' | 'en')))).toEqual([1, 1, 1]);
   });
 
   it('enthält das Inline-Skript unverändert, direkt hinter dem Dialog (öffnet vor dem ersten Bild, nicht erst am Ende)', () => {

@@ -34,6 +34,7 @@ import { kindDarfPush } from '@/lib/push/abo';
 import { datumText, localeFuer } from '@/lib/lernen/ansicht';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { zweiFaktorEingerichtet } from '@/server/queries/konto';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
 export const instant = false;
@@ -62,13 +63,15 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
   await connection();
   const sprache = (await getLocale()) as Locale;
   const k = await verlangeMeinBereich(sprache);
-  const [t, tl, fenster, lernplattform, chatAn, pushAn, sp] = await Promise.all([
+  const [t, tl, fenster, lernplattform, chatAn, pushAn, zweiFaktor, sp] = await Promise.all([
     getTranslations('meinBereich'),
     getTranslations('leiste'),
     ladeGebetszeitenFenster(),
     funktionAn('lernplattform'),
     funktionAn('chat'),
     funktionAn('push'),
+    // wie auf der Seite „Konto“: der eingerichtete Faktor, nicht der erfüllte der Sitzung (Testzugang, ADR 0052)
+    zweiFaktorEingerichtet(k.benutzerId),
     searchParams,
   ]);
   // Bereiche hinter Funktionsschaltern (ADR 0035) verschwinden ganz; Kinder sehen Benachrichtigungen nur mit Freigabe
@@ -221,7 +224,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
         />
       ) : null}
       <Nischenwand titel={k.istKind ? t('start.bereicheKind') : t('start.bereiche')} nischen={kacheln} bald={t('nav.bald')} />
-      {!k.zweiFaktorErfuellt && !k.istKind ? (
+      {!zweiFaktor && !k.istKind ? (
         <section
           aria-labelledby="schutz-titel"
           className="grid items-center gap-x-10 gap-y-3 border-y-2 border-tinte py-6 md:grid-cols-[minmax(0,1fr)_auto]"
@@ -235,7 +238,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           </div>
           <a
             href={p({ pathname: '/mein-bereich/konto', hash: 'zwei-faktor' })}
-            className="inline-flex min-h-12 druck items-center self-center rounded-pill border-2 border-tinte px-5 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="inline-flex min-h-12 druck items-center self-center justify-self-start rounded-pill border-2 border-tinte px-5 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
           >
             {t('start.schutz.knopf')}
           </a>

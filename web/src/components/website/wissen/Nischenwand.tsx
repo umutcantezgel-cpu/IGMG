@@ -16,7 +16,14 @@ const platz = (k: number, slug?: string) => ({ '--k': k, ...(slug ? { '--nische'
 /** Eine Nische an ihrem Platz: Leibung, Ding und der Schatten, der auf den Nachbarn liegt */
 function Nische({ slug, k, wandert }: { slug: string; k: number; wandert?: boolean }) {
   return (
-    <span aria-hidden data-morph={wandert ? slug : undefined} data-k={Math.abs(k)} className="nischenplatz" style={platz(k, slug)}>
+    <span
+      aria-hidden
+      data-morph={wandert ? slug : undefined}
+      data-k={Math.abs(k)}
+      data-rand={k < 0 ? 'links' : k > 0 ? 'rechts' : undefined}
+      className="nischenplatz"
+      style={platz(k, slug)}
+    >
       <span className="nischenplatz-laibung bogenform">
         <ThemaFliese slug={slug} />
       </span>

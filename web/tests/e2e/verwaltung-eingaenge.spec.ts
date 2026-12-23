@@ -50,7 +50,7 @@ test('Eingänge: Kontaktanfrage ansehen, abschließen, Notiz, Export und endgül
     .click();
 
   // Detail: entschlüsselte Angaben, Einwilligung mit Textfassung
-  await expect(page.getByRole('heading', { level: 1, name: /^Eingang vom/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: t.detail.titelArt.kontakt })).toBeVisible();
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await expect(page.getByText(/^kontaktformular\.einwilligung – erteilt am/)).toBeVisible();
   // Offen: Höchstfrist (Tor B/C B4)

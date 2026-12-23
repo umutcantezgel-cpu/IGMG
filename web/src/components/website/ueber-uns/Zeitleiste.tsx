@@ -56,6 +56,43 @@ function himmelUeber(i: number, letzte: number): Tageszeit {
 }
 
 /**
+ * Gemalte Himmel übereinander, jeder so groß wie die Bühne. `ab` bis `voll`: wo er sich über den vorigen legt, `weg`: ab wo ihn der
+ * nächste ganz deckt (Anteile des Wegs). Die Dämmerung ist links durchsichtig; dort steht noch die Schrift der dunklen Station
+ * vor der Nacht, rechts kommt schon die nächste ins Helle. `schmal`: Am Telefon füllt eine Station die ganze Breite, darum zieht
+ * die Dämmerung dort mit den Stationen durch (`zieht`), und der Morgen kommt erst, wenn die dunkle Station hinaus ist (`haus.css`).
+ */
+function himmelsfolge(n: number): { zeit: Tageszeit; style: CSSProperties }[] {
+  const letzte = n - 1;
+  const zeiten = Array.from({ length: n }, (_, i) => himmelUeber(i, letzte));
+  const d = zeiten.lastIndexOf('daemmerung');
+  const anteil = (i: number) => `${((i / Math.max(1, letzte)) * 100).toFixed(2)}%`;
+  const folge: { zeit: Tageszeit; breit: [number, number]; schmal: [number, number] }[] = [
+    { zeit: 'nacht', breit: [-2, -1], schmal: [-2, -1] },
+  ];
+  if (d >= 0) folge.push({ zeit: 'daemmerung', breit: [d - 0.42, d - 0.22], schmal: [d - 1.2, d + 1] });
+  for (const zeit of ['morgen', 'tag'] as const) {
+    const i = zeiten.indexOf(zeit);
+    if (i === d + 1) folge.push({ zeit, breit: [d + 0.2, d + 0.42], schmal: [d + 1, d + 1.3] });
+    else if (i > 0) folge.push({ zeit, breit: [i - 0.7, i - 0.25], schmal: [i - 0.6, i - 0.1] });
+  }
+  return folge.map(({ zeit, breit, schmal }, k) => {
+    // Nacht und Dämmerung gehen zusammen, sobald der Morgen steht
+    const deckt = folge.slice(k + 1).find((f) => f.zeit !== 'daemmerung');
+    return {
+      zeit,
+      style: {
+        '--ab': anteil(breit[0]),
+        '--voll': anteil(breit[1]),
+        '--weg': deckt ? anteil(deckt.breit[1]) : '200%',
+        '--schmal-ab': anteil(schmal[0]),
+        '--schmal-voll': anteil(schmal[1]),
+        '--schmal-weg': deckt ? anteil(deckt.schmal[1]) : '200%',
+      } as CSSProperties,
+    };
+  });
+}
+
+/**
  * „Weg der Gemeinde“ (ADR 0055): eine Straße, an der man beim Rollen entlanggeht – jede Station ein gezeichnetes Bild auf
  * derselben Bodenlinie, von Station zu Station größer, der Himmel darüber geht von der Nacht in den Tag. Die Geschichte
  * „begann im Keller eines Hauses“: Darum brennt am Anfang nur unter dem Boden Licht; am Ende steht das offene Tor. Hinterlegt
@@ -65,16 +102,13 @@ function himmelUeber(i: number, letzte: number): Tageszeit {
  */
 export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprache: Sprache }) {
   const letzte = eintraege.length - 1;
-  // Hinter der letzten Station in der Dämmerung bricht über den Dächern der Morgen an
-  const daemmert = eintraege.findLastIndex((_, i) => himmelUeber(i, letzte) === 'daemmerung');
   return (
     <div className="arkade" style={{ '--n': eintraege.length } as CSSProperties}>
       <div className="arkade-buehne">
         <span aria-hidden className="arkade-himmel">
-          {daemmert >= 0 ? <span className="reise-morgenrot" style={{ '--rot': daemmert } as CSSProperties} /> : null}
-          {eintraege.map((_, i) => (
-            <span key={i} data-himmel={himmelUeber(i, letzte)} className="reise-himmel">
-              {i === 0 && himmelUeber(i, letzte) === 'nacht' ? <Nachtsterne /> : null}
+          {himmelsfolge(eintraege.length).map(({ zeit, style }) => (
+            <span key={zeit} data-himmel={zeit} className="reise-himmel" style={style}>
+              {zeit === 'nacht' ? <Nachtsterne /> : null}
             </span>
           ))}
         </span>
@@ -163,11 +197,8 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
                   {ziel ? <span aria-hidden className="arkade-schein bg-lampe" /> : null}
                 </div>
                 {/* Stern auf der Bodenlinie, am Fuß der Station */}
-                <span
-                  aria-hidden
-                  className={cn('arkade-stern flex size-12 items-center justify-center md:size-16', ziel ? 'text-koralle' : 'text-gold')}
-                >
-                  <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />
+                <span aria-hidden className="arkade-stern flex size-12 items-center justify-center md:size-16">
+                  <Achtstern viewBox="3.5 3.5 17 17" className={cn('absolute inset-0 size-full', ziel ? 'fill-koralle' : 'fill-gold')} />
                   <Icon className={cn('relative size-5 md:size-7', ziel ? 'stroke-weiss' : 'stroke-tinte')} />
                 </span>
               </li>

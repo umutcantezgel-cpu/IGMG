@@ -54,13 +54,17 @@ export async function OrgKopf({
             </Link>
           </div>
         </div>
-        <nav aria-label={t('orgs.title')} className="tore flex h-80 items-end gap-2 max-md:mt-6 max-md:h-108 md:h-120 md:gap-3 lg:h-168">
+        <nav
+          aria-label={t('orgs.title')}
+          data-tore=""
+          className="tore flex h-80 items-end gap-2 max-md:mt-6 max-md:h-108 md:h-120 md:gap-3 lg:h-168"
+        >
           {KUERZEL_ALLE.map((k) =>
             k === org ? (
               <span
                 key={k}
                 aria-hidden
-                style={{ viewTransitionName: `tor-${k}` }}
+                style={{ viewTransitionName: `tor-${k}`, viewTransitionClass: 'gruppentor' }}
                 className={cn('tor-offen relative block h-full min-w-0 flex-1', TORFORM[k])}
               >
                 <Handwerk org={k} id={`kopf-${k}`} sofort />
@@ -70,7 +74,7 @@ export async function OrgKopf({
                 key={k}
                 href={{ pathname: '/organisationen/[organisation]', params: { organisation: SLUG[k] } }}
                 aria-label={`${KENNUNG[k]}: ${t(`${KENNUNG[k]}.title`)}`}
-                style={{ viewTransitionName: `tor-${k}` }}
+                style={{ viewTransitionName: `tor-${k}`, viewTransitionClass: 'gruppentor' }}
                 className="group relative block h-3/5 w-12 shrink-0 font-display text-weiss no-underline outline-weiss hover:text-weiss focus-visible:-outline-offset-4 md:w-20 lg:w-22"
               >
                 <span

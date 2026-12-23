@@ -67,7 +67,8 @@ const PFADE = {
 };
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-const seite = await browser.newPage({ viewport: MASS, reducedMotion: 'reduce' });
+// Ohne Service Worker: Er holte `/__film` sonst vom Server, und die Fehlerseite stünde hinter dem Film
+const seite = await browser.newPage({ viewport: MASS, reducedMotion: 'reduce', serviceWorkers: 'block' });
 seite.on('pageerror', (e) => console.error('Seite:', String(e).slice(0, 200)));
 
 /** Teile der Website holen: Stylesheets und fertige Zeichnungen */

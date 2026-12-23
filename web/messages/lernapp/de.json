@@ -206,6 +206,7 @@
     "saetze": "Sätze",
     "sitzt": "Sitzen schon",
     "faellig": "{n, plural, =0 {Gerade ist nichts dran. Lern in Ruhe etwas Neues.} one {Ein Eintrag ist heute wieder dran.} other {# Einträge sind heute wieder dran.}}",
+    "unsicher": "{n, plural, one {Heute ist nichts fällig. Ein Eintrag ist noch unsicher, du kannst ihn gleich üben.} other {Heute ist nichts fällig. # Einträge sind noch unsicher, du kannst sie gleich üben.}}",
     "wiederholen": "Wiederholen",
     "kurswahl": "Kurs wählen",
     "suchen": "Wort suchen",
@@ -383,7 +384,10 @@
     "fertigText": "{richtig, number} von {gesamt, number} Aufgaben im ersten Versuch richtig.",
     "xp": "{n, number} XP",
     "zurueck": "Zum Lernpfad",
-    "leer": "In dieser Lektion gibt es hier noch keine Aufgaben zum Üben."
+    "leer": "In dieser Lektion gibt es hier noch keine Aufgaben zum Üben.",
+    "hoerenSpaeter": "{n, plural, one {# Hörübung kommt} other {# Hörübungen kommen}} später dazu.",
+    "weiterMit": "Weiter: {titel}",
+    "weiterNaechste": "Weiter zur nächsten Lektion"
   },
   "abschluss": {
     "tagesziel": "Tagesziel",

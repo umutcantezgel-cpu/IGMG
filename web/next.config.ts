@@ -94,6 +94,8 @@ const nextConfig: NextConfig = {
     // globals.css aus dem Zwischenspeicher, während die Klassen frisch eingelesen wurden (Tokens und Keyframes fehlten).
     // Vercel stellt `.next/cache` zwischen Deployments wieder her; deterministische Builds gehen vor Bauzeit.
     turbopackFileSystemCacheForBuild: false,
+    // Nur auf Wunsch (`DEV_SPEICHER=knapp`): `next dev` gibt nach jedem Sichern den Speicher frei, statt über 9 GB zu wachsen
+    ...(process.env.DEV_SPEICHER === 'knapp' ? { turbopackMemoryEviction: 'full' as const } : {}),
     // Z-08 (N1): Gemeinsame Chunks (Leiste, Seitenwechsel), die auch not-found lädt, nicht in die Chunks jeder Seite
     // mischen – sonst lädt jede Seite sie doppelt. Seit Next 16.5 misst Turbopack minifizierte Bytes
     // (`turbopackMinifyBeforeChunking`, Vorgabe 80000; bis 16.4 200000 unminifiziert, Faktor 2,5 laut Next-Doku):

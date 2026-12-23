@@ -1,4 +1,4 @@
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import { type Auswertung, kartenMit } from '../hilfen';
 import type { BuchstabeSlug, SchriftArAntwort, SchriftArAufgabe } from '../schrift_ar';
 
@@ -7,7 +7,7 @@ export const schriftOptionen = (a: Pick<SchriftArAufgabe, 'ziel' | 'ablenker'>):
 
 /** Anzeigereihenfolge der Optionen (deterministisch gemischt). */
 export const schriftReihenfolge = (a: Pick<SchriftArAufgabe, 'ziel' | 'ablenker' | 'schluessel'>): number[] =>
-  gemischteIndizes(schriftOptionen(a).length, a.schluessel);
+  auswahlIndizes(schriftOptionen(a).length, a.schluessel);
 
 /** Wahl: Index 0 ist richtig; Nachspuren: gezeichnet oder auf Papier geschrieben gilt als richtig. */
 export function bewerteSchriftAr(a: SchriftArAufgabe, antwort: SchriftArAntwort): Auswertung {

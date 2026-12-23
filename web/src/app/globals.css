@@ -25,6 +25,11 @@
 @import './gestaltung/wissen.css';
 @import './gestaltung/vorstand.css';
 @import './gestaltung/ziegel.css';
+@import './gestaltung/brunnen.css';
+@import './gestaltung/kandil.css';
+@import './gestaltung/klappe.css';
+@import './gestaltung/werkstueck.css';
+@import './gestaltung/karte.css';
 @import './gestaltung/nacht.css';
 
 /*
@@ -539,6 +544,18 @@ html[data-nacht] .licht-folgt {
    Absatzart 64 px + 5 × 48 px + 5 × 4 px Abstand + 8 px Rand = 332 px */
 @custom-variant wand (@media (width >= 112rem)); /* Großbild ab 1792 px */
 @custom-variant leiste-breit (@container (width >= 21rem));
+/* Unter dem Zeiger – und solange der angetippte Verweis zur neuen Seite unterwegs ist (`data-geht-hin`, SeitenUebergang): So
+   antwortet auch am Telefon jede Karte und Zeile mit ihrer Fläche, statt stehen zu bleiben, bis geladen ist. */
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) {
+      @slot;
+    }
+  }
+  &[data-geht-hin] {
+    @slot;
+  }
+}
 
 /* Elifbe (B-17/B-18): große arabische Einzelbuchstaben, fließend 56 → 80 px bzw. 72 → 112 px zwischen 390 und 1440 px;
    die Zeilenhöhe lässt Lesezeichen und tiefen Bögen Raum (Harakat nie abgeschnitten) */
@@ -1204,7 +1221,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
-  /* B-03 Schließen: Dialog und Hintergrund blenden kurz aus, die Schublade gleitet dabei zur Seite */
+  /* B-03 Schließen: Dialog und Hintergrund blenden kurz aus */
   dialog,
   dialog::backdrop {
     transition:
@@ -1217,15 +1234,13 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   dialog:not([open])::backdrop {
     opacity: 0;
   }
-  dialog.schublade:not([open]) {
-    translate: 3rem 0;
-  }
-  /* B-03 Öffnen: modale Dialoge treten mit 8 px Weg auf, der Hintergrund blendet ein */
+  /* B-03 Öffnen: modale Dialoge treten mit 8 px Weg auf, der Hintergrund blendet ein. `backwards`, nicht `both`: Sonst hält die
+     fertige Animation die Deckkraft fest, und das Ausblenden oben hat keine Wirkung. */
   dialog[open] {
-    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) both;
+    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) backwards;
   }
   dialog[open]::backdrop {
-    animation: einblenden var(--dauer-wechsel) var(--ease-standard) both;
+    animation: einblenden var(--dauer-wechsel) var(--ease-standard) backwards;
   }
   /* Beim Laden geöffnete Dialoge (Konzept-Hinweis) ohne Auftritt: keine Bewegung beim ersten Laden über dem Falz.
      Ein Dialog, der bei Deckkraft 0 beginnt, verschiebt das LCP bis zum ersten Neuzeichnen nach der Hydrierung (E3-Tor: +1,4 s) */
@@ -1233,38 +1248,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   dialog.ohne-auftritt[open]::backdrop {
     animation: none;
   }
-  /* B-03 Telefonmenü (K-07): Zwei Türflügel gleiten auseinander; dahinter treten die Gruppen gestaffelt auf
-     (Sprache → Navigation → Bereiche → Anmeldung, --i × staffel nach dem Anfang der Fläche) */
-  dialog.schublade[open] {
-    animation: einblenden var(--dauer-rueckmeldung) var(--ease-standard) both;
-  }
-  .tuerfluegel > [data-seite] {
-    --fort: -101%;
-    left: 0;
-    > :last-child {
-      right: -1.125rem;
-    }
-  }
-  .tuerfluegel > [data-seite='rechts'] {
-    --fort: 101%;
-    left: auto;
-    right: 0;
-    > :first-child {
-      scale: -1 1;
-    }
-    > :last-child {
-      right: auto;
-      left: -1.125rem;
-    }
-  }
-  dialog[open] > .tuerfluegel > [data-seite] {
-    animation:
-      fluegel-auf var(--dauer-geste) var(--ease-standard) calc(var(--dauer-rueckmeldung) / 2) both,
-      fluegel-weg 1ms linear calc(var(--dauer-geste) + var(--dauer-rueckmeldung) / 2) both;
-  }
-  dialog.schublade[open] .schublade-gruppe {
-    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--dauer-rueckmeldung) + var(--i, 0) * var(--staffel)) both;
-  }
+  /* B-03 Telefonmenü (K-07): Türflügel und Schublade in `gestaltung/kopfzeile.css` */
   /* B-03 auch für die Radix-Bausteine der Verwaltung (Löschen-Dialog, Kontomenü): Die animate-in-Klassen der
      shadcn-Vorlagen sind ohne Animations-Plugin wirkungslos, Öffnen und Schließen kommen deshalb von hier.
      Der Dialog ist über translate zentriert, sein Auftritt nutzt transform (auftritt-mitte). */
@@ -1514,25 +1498,52 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   }
 }
 
-@keyframes fluegel-auf {
-  to {
-    translate: var(--fort) 0;
-  }
-}
-/* Eigene Bewegung: Sichtbarkeit zöge die Flügel sonst vom Grafikprozess ab */
-@keyframes fluegel-weg {
-  to {
-    visibility: hidden;
-  }
-}
-
 /* B-05 Seitenwechsel (<ViewTransition> im Seitenrahmen): Kopf steht, Inhalt blendet über, alter Inhalt geht zuerst */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
 ::view-transition-group(kopf) {
+  z-index: 4;
   animation: none;
+}
+/* Wer gerollt hat, sieht keinen Kopf (`data-kopf`): Dann gleitet er über der stehenden Seite herein, statt plötzlich dazustehen */
+html[data-kopf='kommt'] {
+  & .kopfzeile {
+    view-transition-name: kopfzeile;
+  }
+  &::view-transition-group(kopfzeile) {
+    z-index: 4;
+    animation: none;
+  }
+  &::view-transition-old(kopf),
+  &::view-transition-old(kopfzeile) {
+    display: none;
+  }
+  &::view-transition-new(kopf),
+  &::view-transition-new(kopfzeile) {
+    animation: kopf-kommt var(--dauer-wechsel) var(--ease-eintritt) both;
+  }
+}
+@keyframes kopf-kommt {
+  from {
+    translate: 0 calc(-1 * var(--seite-oben, 7rem));
+  }
+}
+/* Der goldene Faden: Dauert das Laden der nächsten Seite länger als eine Viertelsekunde, wächst er unter dem Kopf (`data-laedt`) */
+.ladefaden {
+  position: fixed;
+  z-index: var(--ebene-sprung);
+  inset: var(--faden-oben, 0px) 0 auto;
+  block-size: 3px;
+  background: var(--color-gold);
+  pointer-events: none;
+  scale: 0 1;
+  transform-origin: 0 50%;
+  html[data-laedt] & {
+    scale: 0.9 1;
+    transition: scale 6s cubic-bezier(0.1, 0.7, 0.2, 1);
+  }
 }
 /* Der Inhalt wechselt die Höhe von Seite zu Seite: kein Größen-Morph der Gruppe, nur Überblendung (B-05). */
 ::view-transition-group(.seite) {
@@ -1546,19 +1557,19 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
 }
 /* B-26 Seitenwechsel als Fliesenkante (ADR 0055): Die neue Seite schiebt sich hinter einer Reihe Achtsterne über die alte –
    dieselbe Kante, mit der jeder Seitenkopf endet. Tiefer und seitlich von oben nach unten, höher von unten nach oben. Karte →
-   Detail behält die Überblendung, weil dort Titel und Bild wandern.
+   Detail ebenso: Titel und Bild fliegen darüber und haben ihren Grund, wenn sie ankommen; nie scheint die alte Seite durch.
    Bewegt werden nur Ebenen: Das Fenster (`image-pair`) trägt die stehende Kante und fährt herein, die Seite darin fährt um genau
    so viel zurück und steht deshalb still. Die alte Seite (`seite-alt` aus SeitenUebergang) weicht darunter ein Stück. */
-html:not([data-uebergang])::view-transition-group(seite-alt) {
+html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-group(seite-alt) {
   animation: none;
   /* Was von der alten Seite über den Kopf hinausragt, bleibt weg: sonst stehen dort beide Seiten übereinander */
   clip-path: inset(var(--seite-ueber, 0px) 0 0);
 }
-html:not([data-uebergang])::view-transition-old(seite-alt) {
+html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-old(seite-alt) {
   animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;
   mix-blend-mode: normal;
 }
-html:not([data-uebergang])::view-transition-group(seite) {
+html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-group(seite) {
   --kante: 5rem;
   /* So viel der neuen Seite liegt schon über dem Fenster (Sprungmarken) */
   --ueber: max(0px, calc(-1 * var(--seite-oben, 0px)));
@@ -1566,7 +1577,7 @@ html:not([data-uebergang])::view-transition-group(seite) {
   height: calc(100vh - var(--seite-oben, 0px));
   overflow: clip;
 }
-html:not([data-uebergang])::view-transition-image-pair(seite) {
+html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-image-pair(seite) {
   --stern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 -0.6L64.8 14.2L85.8 14.2L85.8 35.2L100.6 50.0L85.8 64.8L85.8 85.8L64.8 85.8L50.0 100.6L35.2 85.8L14.2 85.8L14.2 64.8L-0.6 50.0L14.2 35.2L14.2 14.2L35.2 14.2z'/%3E%3C/svg%3E");
   inset: var(--ueber) 0 calc(-1 * var(--kante));
   background: var(--color-papier);
@@ -1575,27 +1586,26 @@ html:not([data-uebergang])::view-transition-image-pair(seite) {
     var(--stern) 0 100% / var(--kante) var(--kante) repeat-x;
   animation: seite-fenster var(--dauer-auftritt) var(--ease-standard) both;
 }
-html:not([data-uebergang])::view-transition-new(seite) {
+html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-new(seite) {
   animation: seite-steht var(--dauer-auftritt) var(--ease-standard) both;
   mix-blend-mode: normal;
   inset-block-start: calc(-1 * var(--ueber));
 }
-html[data-richtung='hoeher']:not([data-uebergang])::view-transition-group(seite) {
+html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-group(seite) {
   --hub: calc(-1 * (100vh - var(--ueber) + var(--kante)));
 }
-html[data-richtung='hoeher']:not([data-uebergang])::view-transition-image-pair(seite) {
+html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-image-pair(seite) {
   inset: calc(var(--ueber) - var(--kante)) 0 0;
   mask-position:
     0 100%,
     0 0;
 }
-html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(seite) {
+html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-new(seite) {
   inset-block-start: calc(var(--kante) - var(--ueber));
 }
-/* Tür am Seitenende, Fuß und Daumenleiste (`data-geht`) gehören zur alten Seite: Sie weichen mit ihr, die Kante deckt sie zu */
+/* Tür am Seitenende und Fuß (`data-geht`) gehören zur alten Seite: Sie weichen mit ihr, die Kante deckt sie zu */
 ::view-transition-group(weiter-alt),
-::view-transition-group(fuss-alt),
-::view-transition-group(daumen-alt) {
+::view-transition-group(fuss-alt) {
   animation: none;
 }
 ::view-transition-group(weiter-alt) {
@@ -1608,9 +1618,6 @@ html[data-richtung='hoeher']:not([data-uebergang])::view-transition-new(seite) {
 ::view-transition-old(fuss-alt) {
   animation: seite-weicht var(--dauer-auftritt) var(--ease-standard) both;
   mix-blend-mode: normal;
-}
-::view-transition-old(daumen-alt) {
-  animation: var(--dauer-rueckmeldung) var(--ease-austritt) both ausblenden;
 }
 @keyframes seite-fenster {
   from {
@@ -1683,10 +1690,28 @@ html[data-uebergang='himmel']::view-transition-old(.seite) {
     0 calc(var(--strecke) - var(--wisch) - var(--kante) / 2);
   mask-repeat: no-repeat, repeat-x;
 }
-/* B-05 Karte → Detail: Die alte Seite bleibt stehen, wo sie war, und die neue legt sich darüber, während Titel und Bild schon
-   fliegen. Dazwischen ist nie leeres Papier zu sehen. SeitenUebergang setzt data-uebergang='morph' nur, wenn gemeinsame Elemente
-   benannt sind; die neue Seite kommt im Schnappschuss zuletzt, darum tragen die fliegenden Teile einen z-index. */
-html[data-uebergang='morph'] {
+/* B-05 Karte → Detail: Die neue Seite kommt im Schnappschuss zuletzt, darum tragen die fliegenden Teile einen z-index. SeitenUebergang
+   setzt data-uebergang='morph' nur, wenn gemeinsame Elemente benannt sind. */
+html[data-uebergang='morph']::view-transition-group(.morph) {
+  z-index: 1;
+}
+/* Die Tore der vier Gruppen (Hof ↔ Gruppenseite) fahren über der neuen Seite an ihren Platz, im selben Tempo wie sie */
+::view-transition-group(.gruppentor) {
+  z-index: 1;
+  overflow: clip;
+  animation-duration: var(--dauer-auftritt);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-old(.gruppentor),
+::view-transition-new(.gruppentor) {
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* Blättern im Koran und in den Hadith-Büchern (`data-blatt`): Die nächste Seite schiebt sich deckend von rechts herein, die vorige von
+   links (`--blatt`). Das Fenster fährt, die Seite darin steht still; nie liegen zwei Texte durchscheinend übereinander. Zeichen und Name
+   fliegen darüber an ihren Platz. */
+html[data-uebergang='blatt'] {
   &::view-transition-group(seite-alt) {
     animation: none;
     clip-path: inset(var(--seite-ueber, 0px) 0 0);
@@ -1694,15 +1719,47 @@ html[data-uebergang='morph'] {
   &::view-transition-old(seite-alt),
   &::view-transition-old(weiter-alt),
   &::view-transition-old(fuss-alt) {
-    animation: var(--dauer-geste) linear both seite-bleibt;
+    animation: blatt-weicht var(--dauer-auftritt) var(--ease-standard) both;
     mix-blend-mode: normal;
   }
+  &::view-transition-group(seite) {
+    --ueber: max(0px, calc(-1 * var(--seite-oben, 0px)));
+    height: calc(100vh - var(--seite-oben, 0px));
+    overflow: clip;
+  }
+  &::view-transition-image-pair(seite) {
+    inset: var(--ueber) 0 0;
+    overflow: clip;
+    background: var(--color-papier);
+    animation: blatt-fenster var(--dauer-auftritt) var(--ease-standard) both;
+  }
   &::view-transition-new(seite) {
-    animation: var(--dauer-wechsel) var(--ease-standard) 80ms both einblenden;
+    inset-block-start: calc(-1 * var(--ueber));
+    animation: blatt-steht var(--dauer-auftritt) var(--ease-standard) both;
     mix-blend-mode: normal;
   }
   &::view-transition-group(.morph) {
     z-index: 1;
+    animation-duration: var(--dauer-auftritt);
+    animation-timing-function: var(--ease-standard);
+  }
+  &::view-transition-group(.text) {
+    z-index: 3;
+  }
+}
+@keyframes blatt-fenster {
+  from {
+    translate: calc(var(--blatt, 1) * 100%) 0;
+  }
+}
+@keyframes blatt-steht {
+  from {
+    translate: calc(var(--blatt, 1) * -100%) 0;
+  }
+}
+@keyframes blatt-weicht {
+  to {
+    translate: calc(var(--blatt, 1) * -5rem) 0;
   }
 }
 /* B-05 gemeinsame Elemente (Karte → Detail): Morph 400 ms mit ease-eintritt – der Titel kommt vor dem Inhalt an
@@ -1727,6 +1784,10 @@ html[data-uebergang='morph'] {
     animation: var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
   }
   &::view-transition-group(.text) {
+    z-index: 3;
+  }
+  /* Steht das Bild auf diesem Feld (Eintrittskarte), fliegt es darüber statt darunter */
+  &::view-transition-group(.auf-karte) {
     z-index: 3;
   }
 }

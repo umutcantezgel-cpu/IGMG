@@ -9,6 +9,8 @@
  * 3. Auf hellen Glasuren (Gold, helles Türkis, Lampenlicht) und in `data-taglicht` gilt der Tag weiter, samt dunkler Schrift.
  * 4. Große Papiere (`data-taglicht="papier"`, Seekarte) liegen im Dunkeln: Goldschrift auf dunklem Pergament. Kleine
  *    Dinge (Umschlag, Marke, Karte) bleiben hell, als stünde eine Lampe daneben.
+ * 5. Gold über die ganze Breite (`goldbuehne` statt `bg-gold`) ist nachts dunkles Messing: Überschrift in Gold, Text hell.
+ *    Ebenso Minze: `minzbuehne` statt `bg-minze` ist nachts Salbei im Schatten.
  *
  * Gedruckt wird immer der Tag.
  */
@@ -73,6 +75,13 @@
   --haken-grund: var(--color-zypresse);
   --haken-zeichen: var(--color-weiss);
   --listenstern: var(--tag-listenstern);
+  /* Oberkante der goldenen Bühnen (`goldbuehne`) */
+  --messing: var(--color-gold);
+  --minzgrund: var(--color-minze);
+  /* Tage im Ramadan in den Monatsblättern des Kalenders */
+  --ramadan-tag: color-mix(in oklab, var(--color-zypresse) 13%, transparent);
+  /* Selbstpräsentation: wie stark die Umgebung der Hervorhebung abdunkelt */
+  --marke-daempfung: 34%;
 }
 
 @media screen {
@@ -146,6 +155,10 @@
     --wahl: var(--color-salbei);
     --haken-grund: var(--color-gold);
     --haken-zeichen: var(--tag-tinte);
+    --messing: oklch(from var(--color-gold) 0.42 0.074 calc(h + 11));
+    --minzgrund: oklch(from var(--color-salbei) 0.4 0.055 h);
+    --ramadan-tag: color-mix(in oklab, var(--color-minze) 24%, transparent);
+    --marke-daempfung: 60%;
     --listenstern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 100 100'%3E%3Cpath fill='%23d7ae58' d='M50 0 64.6 14.6H85.4V35.4L100 50 85.4 64.6V85.4H64.6L50 100 35.4 85.4H14.6V64.6L0 50 14.6 35.4V14.6H35.4Z'/%3E%3C/svg%3E");
 
     /* Tajwid-Familien als Schrift (`.tj-…`), alle ≥ 8:1 auf dem Nachtgrün der Seite */
@@ -276,10 +289,14 @@
     --listenstern: var(--tag-listenstern);
     color-scheme: light;
   }
-  /* Der gleitende Stern (Randrose) liegt in Gold unter Zahl und Tag: dort dunkle Schrift */
-  html[data-nacht] .randrose-feld:not(.randrose-fuge) .randrose-zeile:is(:hover, :focus-within) :is(.randrose-ort, .randrose-ort > *),
+  /* Der gleitende Stern (Randrose) liegt in Gold unter Zahl und Tag: dort dunkle Schrift. Wo er fehlt (Kalender am Telefon),
+     setzt das Feld `--randrose-tinte` */
+  html[data-nacht]
+    .randrose-feld:not(.randrose-fuge)
+    .randrose-zeile:is(:hover, :focus-within, [data-geht-hin])
+    :is(.randrose-ort, .randrose-ort > *),
   html[data-nacht] .randrose-feld:not(.randrose-fuge) :nth-child(1 of .randrose-zeile:not([hidden])) :is(.randrose-ort, .randrose-ort > *) {
-    color: var(--tag-tinte);
+    color: var(--randrose-tinte, var(--tag-tinte));
   }
   /* Regel 4: Papier bei Nacht */
   html[data-nacht] .brief {
@@ -320,6 +337,35 @@
     html[data-nacht] :focus-visible {
       outline-color: var(--color-tinte);
     }
+  }
+}
+
+/* Regel 5: Goldene Bühne. Am Tag Goldglasur, nachts Messing im Lampenlicht, nach unten dunkler. `--messing` = Farbe ihrer Oberkante */
+.goldbuehne {
+  background-color: var(--messing);
+}
+.minzbuehne {
+  background-color: var(--minzgrund);
+}
+@media screen {
+  html[data-nacht] .goldbuehne {
+    --background-color-tinte: var(--nachtgruen-tief);
+    background: linear-gradient(var(--messing), oklch(from var(--color-gold) 0.335 0.059 calc(h + 11)) 18rem);
+  }
+  /* Bildschirmfotos im Schaufenster: gedimmt wie ein Bildschirm am Abend */
+  html[data-nacht] .goldbuehne .schaufenster img {
+    filter: brightness(0.68);
+  }
+  @layer base {
+    html[data-nacht] .goldbuehne :is(h1, h2) {
+      color: var(--goldtinte);
+    }
+  }
+}
+@media print {
+  .goldbuehne,
+  .minzbuehne {
+    background: none;
   }
 }
 

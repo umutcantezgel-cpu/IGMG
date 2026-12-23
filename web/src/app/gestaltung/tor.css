@@ -13,7 +13,7 @@ html[data-uebergang='tor'] body * {
   view-transition-name: none !important;
 }
 html[data-uebergang='tor']::view-transition-old(root) {
-  animation: tor-naeher var(--dauer-moment) var(--ease-austritt) both;
+  animation: tor-naeher 800ms ease-in-out both;
   mix-blend-mode: normal;
   transform-origin: var(--tor-x) var(--tor-y);
 }
@@ -22,8 +22,8 @@ html[data-uebergang='tor']::view-transition-new(root) {
   --bogen: calc(var(--wisch) / var(--massstab));
   --weg: calc((1 - var(--tor-schub)) / var(--massstab));
   animation:
-    tor-waechst var(--dauer-moment) var(--ease-austritt) both,
-    tor-kommt var(--dauer-moment) linear both;
+    tor-waechst 800ms ease-in-out both,
+    tor-kommt 800ms linear both;
   mix-blend-mode: normal;
   transform-origin: var(--tor-innen-x) var(--tor-innen-y);
   translate: calc((var(--tor-x) - var(--tor-innen-x)) * var(--tor-schub)) calc((var(--tor-y) - var(--tor-innen-y)) * var(--tor-schub));
@@ -31,7 +31,9 @@ html[data-uebergang='tor']::view-transition-new(root) {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E");
   mask-size: var(--bogen) calc(var(--bogen) * 1.35);
   mask-position: calc(var(--tor-innen-x) + (var(--tor-x) - var(--tor-innen-x)) * var(--weg) - var(--bogen) / 2)
-    calc(var(--tor-innen-y) + (var(--tor-y) - var(--tor-innen-y)) * var(--weg) - var(--bogen) * 0.675);
+    calc(
+      var(--tor-innen-y) + (var(--tor-y) - var(--tor-innen-y)) * var(--weg) - var(--bogen) * 0.675 + var(--tor-heb, 0px) / var(--massstab)
+    );
   mask-repeat: no-repeat;
 }
 /* `SeitenUebergang` startet bei reduzierter Bewegung gar nicht erst; die Regel hält das auch ohne ihn fest */
@@ -56,8 +58,7 @@ html[data-uebergang='tor']::view-transition-new(root) {
   }
 }
 @keyframes tor-kommt {
-  0%,
-  15% {
+  from {
     --tor-schub: 1;
     animation-timing-function: var(--ease-standard);
   }

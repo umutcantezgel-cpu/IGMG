@@ -40,15 +40,15 @@ const SOZIAL =
  * IGMG-Netzwerk (Plan Marktstart P7), Webseite für Ihre Moschee, Rechtslinks. Kontaktdaten aus „Seiteninhalte ›
  * Kontaktdaten“: Was dort noch ein Platzhalter der Gemeinde ist („[Adresse]“, „[Telefonnummer]“), erscheint nicht
  * (`angabe`); ohne Adresse steht der Name der Moschee mit Ort. Social-Media-Links erst, wenn hinterlegt (M-020).
- * Derselbe Fuß steht auch im Lernbereich (`components/lernapp/Rahmen.tsx`).
+ * Lern-App und Konto haben eine schmale Fassung (`fuss/Schmal.tsx`).
+ * Kein Verweis lädt hier vor (`prefetch={false}`): Sonst holte jede Seite an ihrem Ende 18 bis 30 weitere, mitten im Rollen. Beim
+ * Drücken lädt `SeitenUebergang` das Ziel.
  * Gliederung (ADR 0055): drei Spalten – wo wir sind, wann offen ist, wohin man will –, darunter Netzwerk und Moschee-Angebot
  * als leise Zeile, die Rechtslinks und der Name am Horizont. Welle 9: verdichtet, damit der ganze Fuß in einen Bildschirm passt.
  * Welle 13: auch am Telefon. Netzwerk und Seiten über die Website sind dort eingeklappt (`Klappe`), Wege aus der Daumenleiste und dem
  * Adressblock stehen nicht doppelt da (`data-doppelt`); Impressum, Datenschutz und Barrierefreiheit bleiben mit einem Tipp erreichbar.
  */
-export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {}) {
-  // `vorabladen` false im Lernbereich: Die Website liegt dort in einem anderen Wurzel-Layout (ganze Seite beim Klick)
-  const prefetch = vorabladen ? undefined : false;
+export async function Footer() {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('fuss');
   // Rechtslinks der neuen Seiten: Texte aus deren Bereichsdateien (messages/bereiche/barrierefreiheit.json, quellen.json)
@@ -102,7 +102,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
     <ul aria-label={name} className="flex flex-wrap gap-x-5">
       {links.map((l) => (
         <li key={l.href}>
-          <Link href={l.href} prefetch={prefetch} className={TEXTLINK}>
+          <Link href={l.href} prefetch={false} className={TEXTLINK}>
             {l.name}
           </Link>
         </li>
@@ -144,7 +144,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
                   {email}
                 </a>
               ) : null}
-              <Link href="/kontakt" prefetch={prefetch} className={MAILLINK}>
+              <Link href="/kontakt" prefetch={false} className={MAILLINK}>
                 <span>{t('kontaktSeite')}</span>
                 <ArrowRight aria-hidden className="size-5 shrink-0 max-md:hidden" />
               </Link>
@@ -196,7 +196,7 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
           <ul className="grid grid-cols-[minmax(max-content,1fr)_minmax(0,1fr)] gap-x-4 md:gap-x-6 md:max-menu:grid-cols-4">
             {schnell.map((s, i) => (
               <li key={`${i}-${s.href}`} data-doppelt={doppelt[s.href]} className="fuss-weg">
-                <NextLink href={s.href} prefetch={prefetch} lang={s.lang} className={WEG}>
+                <NextLink href={s.href} prefetch={false} lang={s.lang} className={WEG}>
                   {s.label}
                 </NextLink>
               </li>
@@ -206,10 +206,10 @@ export async function Footer({ vorabladen = true }: { vorabladen?: boolean } = {
       </div>
       <div className="border-t-2 border-licht-text/25">
         <div className={`${SPALTEN} md:gap-y-3 md:py-4 menu:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)] menu:*:first:col-span-2`}>
-          <FussNetzwerk ueberschrift={ueberschrift} linkKlasse={TEXTLINK} vorabladen={vorabladen} />
+          <FussNetzwerk ueberschrift={ueberschrift} linkKlasse={TEXTLINK} />
           <div className="flex flex-wrap items-center gap-x-2.5 max-md:justify-between max-md:border-t-2 max-md:border-licht-text/25">
             {ueberschrift(t('moscheeWebseite'))}
-            <Link href="/webseite-fuer-moscheen" prefetch={prefetch} className={`${TEXTLINK} gap-2 font-bold`}>
+            <Link href="/webseite-fuer-moscheen" prefetch={false} className={`${TEXTLINK} gap-2 font-bold`}>
               <span>{t('anfragen')}</span>
               <ArrowRight aria-hidden className="size-5 shrink-0 max-md:hidden" />
             </Link>

@@ -96,7 +96,7 @@ export async function MonatsKalender({
                       'relative flex flex-col items-start',
                       gross ? 'min-h-15 px-1.5 pt-1.5 pb-1 md:min-h-28 md:px-3 md:pt-3' : 'min-h-16 px-1.5 pt-1.5 pb-1',
                       gross && vorbei && 'text-minze',
-                      ramadan && (gross ? 'bg-weiss/12' : 'bg-zypresse/10 [print-color-adjust:exact]'),
+                      ramadan && (gross ? 'bg-weiss/12' : 'bg-(--ramadan-tag) [print-color-adjust:exact]'),
                       gross && besondere.length > 0 && 'bg-gruen-950/45',
                       istHeute && (gross ? 'bg-gold text-tinte' : 'bg-zypresse text-weiss'),
                     )}
@@ -255,7 +255,7 @@ export async function KalenderJahr({ jahr }: { jahr: string }) {
   const t = await getTranslations('kalender');
   const [von, bis] = [`${jahr}-01-01`, `${jahr}-12-31`].map((d) => hijriDatum(d).jahr);
   return (
-    <div className="@container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg bg-gold p-4 text-tinte max-md:[--wischbreite:10.5rem] md:p-8">
+    <div className="goldbuehne @container relative isolate row-span-3 flex flex-col justify-between gap-10 overflow-clip rounded-lg p-4 text-tinte max-md:[--wischbreite:10.5rem] md:p-8">
       <Gitter
         art="acht"
         winkel={67.5}

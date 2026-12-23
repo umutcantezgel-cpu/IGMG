@@ -1,5 +1,5 @@
 import type { Urteil } from '../abgleich';
-import { hatAudio, istHoerTyp, istImplementiert, type MitHoeren } from '../aufgaben/hilfen';
+import { istHoerTyp, istImplementiert, istStumm } from '../aufgaben/hilfen';
 import type { Aufgabe, AufgabenTyp, Lektion } from '../aufgaben/schema';
 import type { EreignisEntwurf } from '../ereignisse/typen';
 import { SPRACH_STUFEN, type Stufe } from '../kurse';
@@ -161,7 +161,7 @@ export function kandidatenAus(
   const passend = lektionen
     .flatMap((l) => l.aufgaben)
     .filter((a) => istImplementiert(a.typ) && EINSTUFUNG_TYPEN.includes(a.typ))
-    .filter((a) => !istHoerTyp(a.typ) || (hoeren && hatAudio(a as MitHoeren)));
+    .filter((a) => !istHoerTyp(a.typ) || (hoeren && !istStumm(a)));
   return mische(passend, `einstufung:${einheit.schluessel}`).map((aufgabe) => ({
     aufgabe,
     stufe: einheit.stufe,

@@ -14,7 +14,7 @@ import { KUERZEL_ALLE, KENNUNG, SLUG, STIL } from './stil';
 export async function Torhof() {
   const [t, tk, sprache] = await Promise.all([getTranslations('organisation'), getTranslations('karten'), getLocale()]);
   return (
-    <ul aria-label={t('orgs.title')} className="torhof">
+    <ul aria-label={t('orgs.title')} data-tore="" className="torhof">
       {KUERZEL_ALLE.map((k) => (
         <li key={k} className={cn('torhof-wand group glanz relative isolate overflow-clip', STIL[k].voll)}>
           <div className="torhof-text relative flex flex-col items-start gap-2 md:gap-2.5">
@@ -41,7 +41,11 @@ export async function Torhof() {
               className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-3 md:absolute md:top-[clamp(1rem,1.6vw,2.75rem)] md:right-4"
             />
           </div>
-          <span aria-hidden className={cn('torhof-tor relative block', TORFORM[k])} style={{ viewTransitionName: `tor-${k}` }}>
+          <span
+            aria-hidden
+            className={cn('torhof-tor relative block', TORFORM[k])}
+            style={{ viewTransitionName: `tor-${k}`, viewTransitionClass: 'gruppentor' }}
+          >
             <Handwerk org={k} id={`hof-${k}`} sofort />
           </span>
         </li>

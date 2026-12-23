@@ -211,7 +211,7 @@ export default async function MusterSeite() {
               key={art}
               className={cn(
                 'relative isolate flex flex-col justify-between gap-4 overflow-clip px-4 pt-10 pb-6 md:px-8',
-                art === 'kufi' ? 'bg-zypresse text-weiss' : 'bg-minze text-tinte',
+                art === 'kufi' ? 'bg-zypresse text-weiss' : 'minzbuehne text-tinte',
               )}
             >
               <span

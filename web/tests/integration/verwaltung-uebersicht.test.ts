@@ -14,7 +14,7 @@ import { angemeldetAls, verwaltungsUmgebung } from './hilfen/verwaltung';
  * freigegebenem Modul. Jede Testperson ist fiktiv (G-04).
  */
 const { client, db } = await verwaltungsUmgebung();
-const { ladeUebersicht, ladeKommendeVeranstaltungen, ladeLetzteNeuigkeiten, zaehleUngelesenePostfach } =
+const { ladeUebersicht, ladeKommendeVeranstaltungen, ladeLetzteNeuigkeiten, ladeUnterrichtstag, zaehleModule } =
   await import('@/server/queries/verwaltung/uebersicht');
 const { sichtbareKacheln } = await import('@/components/verwaltung/uebersicht/sichtbarkeit');
 const { ladeAngemeldet } = await import('@/lib/rechte/pruefe');
@@ -215,14 +215,14 @@ describe('Kennzahlen je Rolle und Organisation', () => {
     expect(u.kennzahlen).toEqual({ neuigkeiten: 3, veranstaltungen: 6, ankuendigungen: 3, eingaenge: 4, postfach: 0, tickets: 3 });
   });
 
-  it('Organisationsredaktion GT: nur Zahlen der eigenen Organisation und allgemeine Inhalte bleiben außen vor', async () => {
+  it('Organisationsredaktion GT: nur Zahlen der eigenen Organisation; bei Tickets auch die ohne Organisation, wie in der Liste', async () => {
     const u = await ladeUebersicht(await als([{ rolle: 'organisationsredaktion', organisation: 'gt' }]), alleModule);
-    expect(u.kennzahlen).toEqual({ neuigkeiten: 1, veranstaltungen: 2, ankuendigungen: 1, eingaenge: 1, postfach: 0, tickets: 1 });
+    expect(u.kennzahlen).toEqual({ neuigkeiten: 1, veranstaltungen: 2, ankuendigungen: 1, eingaenge: 1, postfach: 0, tickets: 2 });
   });
 
   it('Organisationsredaktion KT: eigene Zahlen; eine Serie, die schon beendet ist, zählt nicht', async () => {
     const u = await ladeUebersicht(await als([{ rolle: 'organisationsredaktion', organisation: 'kt' }]), alleModule);
-    expect(u.kennzahlen).toEqual({ neuigkeiten: 1, veranstaltungen: 1, ankuendigungen: 1, eingaenge: 1, postfach: 0, tickets: 1 });
+    expect(u.kennzahlen).toEqual({ neuigkeiten: 1, veranstaltungen: 1, ankuendigungen: 1, eingaenge: 1, postfach: 0, tickets: 2 });
   });
 
   it('Redaktion: alle Organisationen; Eingänge nur zu Veranstaltungsanmeldungen', async () => {
@@ -232,18 +232,18 @@ describe('Kennzahlen je Rolle und Organisation', () => {
 
   it('Bildung: Voranmeldungen und Tickets; keine Zahl für Veranstaltungen, Neuigkeiten oder Ankündigungen', async () => {
     const u = await ladeUebersicht(await als([{ rolle: 'bildung' }]), alleModule);
-    expect(u.kennzahlen).toEqual({ neuigkeiten: 0, veranstaltungen: 0, ankuendigungen: 0, eingaenge: 1, postfach: 0, tickets: 3 });
+    expect(u.kennzahlen).toEqual({ eingaenge: 1, postfach: 0, tickets: 3 });
   });
 
   it('Mitgliederverwaltung: nur Mitgliedsanträge bei den Eingängen', async () => {
     const u = await ladeUebersicht(await als([{ rolle: 'mitgliederverwaltung' }]), alleModule);
-    expect(u.kennzahlen).toEqual({ neuigkeiten: 0, veranstaltungen: 0, ankuendigungen: 0, eingaenge: 1, postfach: 0, tickets: 3 });
+    expect(u.kennzahlen).toEqual({ eingaenge: 1, postfach: 0, tickets: 3 });
   });
 
-  it('Angemeldet ohne Rolle: alle Zahlen 0, keine Kurzliste', async () => {
+  it('Angemeldet ohne Rolle: keine Zahl, keine Kurzliste', async () => {
     const u = await ladeUebersicht(await als([]), alleModule);
     expect(u).toEqual({
-      kennzahlen: { neuigkeiten: 0, veranstaltungen: 0, ankuendigungen: 0, eingaenge: 0, postfach: 0, tickets: 0 },
+      kennzahlen: {},
       kommend: null,
       neuigkeiten: null,
     });
@@ -318,6 +318,8 @@ describe('Kurzlisten', () => {
 });
 
 describe('Postfach: ungelesene Nachrichten je Person', () => {
+  const zaehleUngelesenePostfach = async (a: Parameters<typeof zaehleModule>[0]) => (await zaehleModule(a, ['postfach'])).postfach;
+
   it('zählt Nachrichten anderer in eigenen Unterhaltungen nach der Lesemarke; eigene und fremde Unterhaltungen zählen nicht', async () => {
     const leserId = (await angemeldetAls([{ rolle: 'administration' }]))!;
     const absenderId = randomUUID();
@@ -362,6 +364,103 @@ describe('Postfach: ungelesene Nachrichten je Person', () => {
 
     await lesemarke(zeit(0));
     expect(await zaehleUngelesenePostfach(a)).toBe(0);
+  });
+});
+
+describe('Freigaben: nur Stücke, die die Person prüfen darf', () => {
+  it('zählt religiöse Texte ohne die eigenen und Seitenanträge nach Art und Organisation; ohne Entscheidungsrecht keine Zahl', async () => {
+    const zahl = async (rollen: Parameters<typeof angemeldetAls>[0]) => (await zaehleModule(await als(rollen), ['freigaben'])).freigaben;
+    const imam = await als([{ rolle: 'religioese_pruefung' }]);
+    const vorher = (await zaehleModule(imam, ['freigaben'])).freigaben!;
+    const redaktionVorher = (await zahl([{ rolle: 'redaktion' }]))!;
+    const gtVorher = (await zahl([{ rolle: 'organisationsredaktion', organisation: 'gt' }]))!;
+    const fremderId = randomUUID();
+    await db.insert(schema.user).values({
+      id: fremderId,
+      name: 'Testperson Verfasst',
+      email: `testperson.${fremderId.slice(0, 8)}@example.test`,
+      emailVerified: true,
+    });
+    await db.insert(schema.besondererTag).values([
+      { datum: '2031-01-01', art: 'sonstiges', titel: { de: 'C01 fremd' }, freigabe: 'zur_pruefung', verfasstVon: fremderId },
+      { datum: '2031-01-02', art: 'sonstiges', titel: { de: 'C01 eigen' }, freigabe: 'zur_pruefung', verfasstVon: imam.benutzerId },
+      { datum: '2031-01-03', art: 'sonstiges', titel: { de: 'C01 Entwurf' }, freigabe: 'entwurf', verfasstVon: fremderId },
+    ]);
+    const seiten = await db
+      .insert(schema.seite)
+      .values([
+        { slugDe: 'c01-antrag-gt', titel: { de: 'C01 Antrag GT' }, organisation: 'gt' },
+        { slugDe: 'c01-antrag-kt', titel: { de: 'C01 Antrag KT' }, organisation: 'kt' },
+        { slugDe: 'c01-antrag-religioes', titel: { de: 'C01 Antrag religiös' } },
+        { slugDe: 'c01-antrag-erledigt', titel: { de: 'C01 Antrag erledigt' }, organisation: 'gt' },
+      ])
+      .returning({ id: schema.seite.id });
+    const antrag = (i: number, art: 'redaktion' | 'religioes', status: 'zur_pruefung' | 'geprueft', am: Date) => ({
+      inhaltTyp: 'seite' as const,
+      inhaltId: seiten[i]!.id,
+      art,
+      status,
+      am,
+    });
+    await db
+      .insert(schema.freigabe)
+      .values([
+        antrag(0, 'redaktion', 'zur_pruefung', zeit(-2)),
+        antrag(1, 'redaktion', 'zur_pruefung', zeit(-2)),
+        antrag(2, 'religioes', 'zur_pruefung', zeit(-2)),
+        antrag(3, 'redaktion', 'zur_pruefung', zeit(-3)),
+        antrag(3, 'redaktion', 'geprueft', zeit(-1)),
+      ]);
+    // Imam: ein fremder Tag und der religiöse Seitenantrag; der eigene Tag und redaktionelle Anträge nicht
+    expect((await zaehleModule(imam, ['freigaben'])).freigaben).toBe(vorher + 2);
+    // Redaktion: zwei redaktionelle Anträge, keine religiösen; Organisationsredaktion nur die eigene Organisation
+    expect(await zahl([{ rolle: 'redaktion' }])).toBe(redaktionVorher + 2);
+    expect(await zahl([{ rolle: 'organisationsredaktion', organisation: 'gt' }])).toBe(gtVorher);
+    // nur mitlesen oder gar kein Recht: keine Zahl
+    for (const rolle of ['bildung', 'leitung', 'mitgliederverwaltung', 'kinderschutz'] as const)
+      expect(await zahl([{ rolle }])).toBeUndefined();
+  });
+
+  it('Kinderschutz, Anzeige und Lern-App zählen nur mit ihrem eigenen Recht', async () => {
+    const welche = ['kinderschutz', 'anzeige', 'lernapp'] as const;
+    const schluessel = async (rolle: 'administration' | 'kinderschutz' | 'religioese_pruefung' | 'bildung' | 'leitung') =>
+      Object.keys(await zaehleModule(await als([{ rolle }]), welche)).sort();
+    expect(await schluessel('administration')).toEqual(['anzeige', 'lernapp']);
+    expect(await schluessel('kinderschutz')).toEqual(['kinderschutz']);
+    expect(await schluessel('religioese_pruefung')).toEqual(['anzeige']);
+    expect(await schluessel('bildung')).toEqual(['lernapp']);
+    expect(await schluessel('leitung')).toEqual([]);
+  });
+});
+
+describe('Unterricht des Tages', () => {
+  it('heute oder der nächste Tag mit Unterricht, nach der Uhr geordnet; archivierte Gruppen und Personen ohne Recht nicht', async () => {
+    const [a, b, alt] = await db
+      .insert(schema.gruppe)
+      .values([
+        { name: { de: 'C01 Gruppe spät' } },
+        { name: { de: 'C01 Gruppe früh' } },
+        { name: { de: 'C01 Gruppe alt' }, status: 'archiviert' },
+      ])
+      .returning({ id: schema.gruppe.id });
+    await db.insert(schema.unterrichtstermin).values([
+      { gruppeId: a!.id, datum: '2032-02-01', ausgefallen: true },
+      { gruppeId: a!.id, datum: '2032-02-03', beginn: '16:00', ende: '17:00' },
+      { gruppeId: b!.id, datum: '2032-02-03', beginn: '10:00', ende: '11:00', ausgefallen: true },
+      { gruppeId: alt!.id, datum: '2032-02-02', beginn: '09:00' },
+    ]);
+    const bildung = await als([{ rolle: 'bildung' }]);
+    const tag = await ladeUnterrichtstag(bildung, '2032-01-31');
+    if (tag) {
+      expect(tag.datum).toBe('2032-02-03');
+      expect(tag.gruppen.map((g) => [g.name, g.beginn, g.ausgefallen])).toEqual([
+        ['C01 Gruppe früh', '10:00', true],
+        ['C01 Gruppe spät', '16:00', false],
+      ]);
+      expect(await ladeUnterrichtstag(bildung, '2032-02-04')).toBeNull();
+    }
+    expect(tag).not.toBeNull();
+    expect(await ladeUnterrichtstag(await als([{ rolle: 'redaktion' }]), '2032-01-31')).toBeNull();
   });
 });
 

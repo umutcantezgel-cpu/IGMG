@@ -108,3 +108,9 @@ export type Rfn = (typeof RFN)[number];
 
 /** Hat der zu hörende Text einen Clip? */
 export const hatAudio = (a: MitHoeren): boolean => a.hoeren?.audio !== undefined;
+
+/**
+ * Stumme Aufgabe: eine Hörübung, zu der die Aufnahme noch fehlt. Sie lässt sich nicht lösen und fällt deshalb beim
+ * Zusammenstellen von Lektion, Wiederholung und Einstufung weg.
+ */
+export const istStumm = (a: { typ: string }): boolean => istHoerTyp(a.typ) && !hatAudio(a as MitHoeren);

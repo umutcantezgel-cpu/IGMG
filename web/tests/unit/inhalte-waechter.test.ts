@@ -55,7 +55,7 @@ const ARABISCH_ERLAUBT: { ort: RegExp; grund: string }[] = [
 /** Deutsche Texte in tr/en mit Absicht (Fundstelle wie oben). */
 const SPRACHE_ERLAUBT: { ort: RegExp; grund: string }[] = [
   {
-    ort: /^messages\/(tr|en)\.json:(tr|en)\.hinweis\.(titelDe|textDe|blockDe|knopfDe|einmalDe|de\d)$/,
+    ort: /^messages\/(tr|en)\.json:(tr|en)\.hinweis\.(titelDe|textDe|blockDe|weiterDe|einmalDe|de\d)$/,
     grund: 'Der Konzept-Hinweis zeigt in jeder Sprache zusätzlich die deutsche Fassung (KonzeptHinweis.tsx, Seitenrahmen).',
   },
   {

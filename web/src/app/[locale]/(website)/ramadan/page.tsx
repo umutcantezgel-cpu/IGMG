@@ -1,15 +1,17 @@
 import { ArrowRight, ChevronDown, Info, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { DruckBand } from '@/components/website/DruckBand';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Zeitglasur } from '@/components/website/gebetszeiten/MonatsTabelle';
 import { datumMitJahr, wochentagKurz } from '@/components/website/gebetszeiten/zeiten';
+import { Kandil } from '@/components/website/kalender/Kandil';
+import { lochungFuer } from '@/components/website/kalender/kandilform';
 import { SternMarke } from '@/components/website/kalender/Marken';
 import { datumVon, LOCALE, tagTitel } from '@/components/website/kalender/MonatsKalender';
 import { UmraImRamadan } from '@/components/website/hadsch-umra/UmraImRamadan';
-import { Fliese } from '@/components/website/ornament/Fliese';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Lichterband } from '@/components/website/lichtschrift/Lichterband';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -76,7 +78,7 @@ function Begleitung({ sprache, className }: { sprache: Locale; className?: strin
  * („beginnt voraussichtlich am …“) und – mit Schalter `ramadan_vorschau` – die Imsakiye als Vorschau. In beiden Zweigen der
  * Ramadan-Begleiter der IGMG und die Erklärung zu Zakat, Fitra und Kurban (Plan Marktstart P7).
  * Aufbau (ADR 0055): der Monat als Rosette aus 30 Fliesen, Imsak und Iftar als Paar aus Morgen und Abend, die Imsakiye als
- * Rolle mit stehendem Kopf, dann als Bruch die Nächte in großen Fliesen auf Tiefgrün und die Hinweise der Gemeinde neben der
+ * Rolle mit stehendem Kopf, dann als Bruch die Nächte als Messinglampen auf Tiefgrün (`Kandil`) und die Hinweise der Gemeinde neben der
  * gedeckten Iftar-Tafel (`Sofra`).
  */
 export default async function RamadanSeite() {
@@ -120,6 +122,7 @@ export default async function RamadanSeite() {
   const anzahl = tageVonBis(zeitraum.von, zeitraum.bis).length;
   const kadirNr = kadir ? tageVonBis(zeitraum.von, zeitraum.bis).indexOf(kadir.datum) + 1 : 0;
   const naechte = besondere.filter((b) => b.datum >= tagPlus(zeitraum.von, -30) && b.datum <= tagPlus(zeitraum.bis, 3));
+  const naechsteNacht = naechte.find((b) => b.datum >= heute.datum);
   const kurz = (datum: string) =>
     new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(datumVon(datum));
   const monatKurz = (datum: string) =>
@@ -330,25 +333,16 @@ export default async function RamadanSeite() {
         )}
       </div>
 
-      {/* Bruch nach der langen Tabelle: die Nächte als große Fliesen auf Tiefgrün; Gold bleibt der Kadir-Nacht wie in der Rosette */}
-      <section aria-labelledby="ramadan-naechte" className="bg-gruen-950 text-weiss print:hidden">
+      {/* Bruch nach der langen Tabelle: Jede Nacht ist eine Lampe aus gelochtem Messing, ganz hell brennt die nächste; Gold bleibt der Kadir-Nacht wie in der Rosette */}
+      <section aria-labelledby="ramadan-naechte" className="isolate overflow-clip bg-gruen-950 text-weiss print:hidden">
         <div className="haus-wisch-rahmen mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
           <Abschnittskopf id="ramadan-naechte" titel={t('naechte.titel')} ziel="/kalender" zielText={t('kalenderLink')} ton="dunkel" />
-          {/* Telefon: Karten zum Wischen, die Fliese groß darüber; ohne Links darin, darum selbst mit der Tastatur erreichbar */}
-          <ul
-            tabIndex={0}
-            aria-labelledby="ramadan-naechte"
-            className="haus-wisch grid gap-x-8 outline-weiss [--karte:68vw] lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] lg:gap-y-12"
-          >
-            {naechte.map((b) => (
-              <li
-                key={b.id}
-                className="grid items-start gap-x-5 border-weiss/40 max-md:content-start max-md:gap-y-5 max-md:bg-gruen-800 max-md:pb-6 md:border-t-2 md:py-6 md:last:border-b-2 md:max-lg:grid-cols-[minmax(0,1fr)_14rem] lg:flex lg:flex-col lg:gap-6 lg:border-0! lg:py-0"
-              >
-                <div className="aspect-square overflow-hidden md:col-start-2 md:row-start-1 md:rounded-lg md:max-lg:aspect-video lg:w-full">
-                  <Fliese kennung={`kalender-${b.schluessel ?? b.id}`} ton="zypresse" className="size-full" />
-                </div>
-                <div className="flex min-w-0 flex-col gap-2 max-md:px-4 md:col-start-1 md:row-start-1">
+          {/* Telefon: eine Lampe je Karte zum Wischen; ohne Links darin, darum selbst mit der Tastatur erreichbar */}
+          <ul tabIndex={0} aria-labelledby="ramadan-naechte" className="haus-wisch kandil-reihe kandil-lauf outline-weiss">
+            {naechte.map((b, i) => (
+              <li key={b.id} data-naechste={b === naechsteNacht ? '' : undefined} className="kandil-tag" style={{ '--nr': i } as CSSProperties}>
+                <Kandil kennung={b.id} lochung={lochungFuer(b)} />
+                <div className="kandil-text flex min-w-0 flex-col items-center gap-2 px-3 text-center">
                   <time
                     dateTime={b.datum}
                     className={cn('flex items-baseline gap-2.5 zeit text-24 leading-none lg:text-30', b.id === kadir?.id && 'text-gold')}

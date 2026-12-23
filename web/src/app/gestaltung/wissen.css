@@ -378,7 +378,14 @@
       var(--color-gruen-950) 50%,
       var(--color-zypresse) calc(50% + 1.5rem)
     );
-    perspective: 130rem;
+    perspective: 220rem;
+    /* Unter dem Blatt liegt das nächste */
+    &::before {
+      content: '';
+      grid-area: 1 / 2;
+      border-radius: 0 0.25rem 0.25rem 0;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--papier), var(--color-gruen-950) 46%), color-mix(in oklab, var(--papier), var(--color-gruen-950) 9%));
+    }
   }
 }
 .aufschlag-seite {
@@ -421,6 +428,7 @@
     padding-block-end: 0;
   }
   @media (width >= 64rem) {
+    grid-area: 1 / 2;
     padding-inline-start: 5rem;
     border-radius: 0 0.25rem 0.25rem 0;
     transform-origin: 0 50%;
@@ -439,7 +447,7 @@
 }
 /* Der Text folgt noch: Der Satz steht auf der sonst leeren, linierten Seite */
 .aufschlag-folgt {
-  max-inline-size: 18ch;
+  max-inline-size: 30ch;
   color: var(--text-color-gruen-700);
   font-family: var(--font-feder);
   font-size: var(--text-24);
@@ -503,17 +511,46 @@
     .aufschlag {
       view-timeline: --aufschlag block;
     }
-    .aufschlag-rechts {
+    /* Offen, sobald die Hälfte des Buchs zu sehen ist: Beim Lesen steht das Blatt nie im Weg */
+    .aufschlag-rechts,
+    .aufschlag::after {
       animation: aufschlag-blaettert linear both;
       animation-timeline: --aufschlag;
-      animation-range: entry 15% entry 95%;
+      animation-range: entry 0% entry 50%;
+    }
+    /* Schatten des stehenden Blatts auf der linken Seite, geht mit ihm */
+    .aufschlag::after {
+      content: '';
+      grid-area: 1 / 1;
+      background: linear-gradient(270deg, color-mix(in oklab, var(--color-gruen-950) 52%, transparent), transparent 58%);
+      opacity: 0;
+      pointer-events: none;
+      animation-name: aufschlag-schatten;
     }
   }
 }
 @keyframes aufschlag-blaettert {
   from {
-    transform: rotateY(-78deg);
+    transform: rotateY(-35deg);
   }
+}
+@keyframes aufschlag-schatten {
+  from {
+    opacity: 1;
+  }
+}
+/* Artikelliste: voller Punkt = Text da, hohler Punkt = Text folgt */
+.textpunkt {
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 0.75rem;
+  aspect-ratio: 1;
+  border: 0.125rem solid var(--text-color-gruen-700);
+  border-radius: 999px;
+  background: var(--text-color-gruen-700);
+}
+.textpunkt-leer {
+  background: transparent;
 }
 
 /*
@@ -522,7 +559,7 @@
  * startet an der Stelle, die der angeklickte Verweis vorgibt (`nischenwand-anlauf`), einen Schritt weiter: So läuft die ganze Wand in
  * dieselbe Richtung. Auf der alten Seite trägt deshalb nur der Verweis diesen Namen.
  */
-html[data-uebergang='morph'] {
+html[data-uebergang='morph']:not([data-wand='fest']) {
   & .nischenwand {
     view-transition-name: nischenwand;
     view-transition-class: wand;
@@ -533,11 +570,11 @@ html[data-uebergang='morph'] {
   }
   & .nischenwand-text {
     view-transition-name: nischen-text;
-    view-transition-class: text;
+    view-transition-class: text an-der-wand;
   }
   & .nischenweg-schild {
     view-transition-name: nischen-schild-vor;
-    view-transition-class: text;
+    view-transition-class: text an-der-wand;
   }
   & .nischenweg[data-k='1'] .nischenweg-schild {
     view-transition-name: nischen-schild-nach;
@@ -546,14 +583,21 @@ html[data-uebergang='morph'] {
     view-transition-name: var(--nische);
     view-transition-class: nische;
   }
-  & .nischenweg[data-k='1'] .nischenplatz {
+  & .nischenplatz[data-rand='rechts'] {
     view-transition-class: nische nische-rechts;
   }
-  & .nischenweg[data-k='-1'] .nischenplatz {
+  & .nischenplatz[data-rand='links'] {
     view-transition-class: nische nische-links;
   }
 }
+/* Von der Übersicht her (`data-wand`): Die Wand kommt mit ihrer Seite hinter der Fliesenkante, nur die gewählte Nische wächst an ihren Platz */
+html[data-wand='fest'] .nischenplatz[data-k='0'] {
+  view-transition-name: var(--nische);
+  view-transition-class: nische;
+}
+/* Titel und Schilder stehen auf der Wand: gleiches Tempo, sonst eilen sie ihr voraus */
 ::view-transition-group(.wand),
+::view-transition-group(.an-der-wand),
 ::view-transition-group(.nische) {
   animation-duration: var(--dauer-auftritt);
   animation-timing-function: var(--ease-standard);
@@ -574,10 +618,6 @@ html[data-uebergang='morph'] {
 ::view-transition-new(.wand) {
   animation: none;
   mix-blend-mode: normal;
-}
-/* Von der Übersicht her gibt es keine alte Wand: Sie dämmert herauf, während die gewählte Nische an ihren Platz wächst */
-::view-transition-new(nischenwand):only-child {
-  animation: einblenden var(--dauer-geste) var(--ease-standard) both;
 }
 ::view-transition-new(nischenwand) {
   block-size: 100%;
@@ -600,14 +640,15 @@ html[data-uebergang='morph'] {
   --woher: -40vw;
   animation: nische-geht var(--dauer-auftritt) var(--ease-standard) both;
 }
+/* `--wand-weg`: So weit wandert die Wand selbst nach unten, wenn man gerollt hatte (SeitenUebergang) */
 @keyframes nische-kommt {
   from {
-    translate: var(--woher) 0;
+    translate: var(--woher) var(--wand-weg, 0px);
   }
 }
 @keyframes nische-geht {
   to {
-    translate: var(--woher) 0;
+    translate: var(--woher) calc(var(--wand-weg, 0px) * -1);
   }
 }
 

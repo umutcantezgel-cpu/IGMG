@@ -1,8 +1,9 @@
 'use client';
 
-import { Check, ChevronDown, ChevronUp, House, LogIn, Menu, X } from 'lucide-react';
+import { Check, ChevronDown, House, LogIn, Menu, Search, X } from 'lucide-react';
 import NextLink from 'next/link';
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { klassen } from '@/lib/klassen';
 import type { Bereich, Menue } from '../navigation';
 import { menueGlasur } from './glasur';
 import type { SprachEintrag } from './Sprachwahl';
@@ -12,12 +13,12 @@ type Texte = {
   menueOeffnen: string;
   menueSchliessen: string;
   navigation: string;
-  entdecken: string;
   spracheGruppe: string;
   mobilNavigation: string;
   startseite: string;
   gebetszeiten: string;
   suche: string;
+  suchePlatzhalter: string;
   anmelden: string;
   aktuelleSeite: string;
 };
@@ -37,14 +38,16 @@ type MobilKonto = {
  * Escape und inerter Seitenkörper kommen vom Browser (modaler Dialog); Tab und Umschalt+Tab laufen im Menü im Kreis
  * (F-18: ohne das verlässt der Fokus nach dem letzten Ziel das Dokument); Schließen gibt den Fokus an den Menü-Knopf
  * zurück. Öffnen (B-03, K-07): zwei Türflügel gleiten auseinander, dahinter treten die vier Gruppen gestaffelt
- * auf; Aufklapper mit `tritt-auf`; Schließen ohne Animation. Bereiche sind Überschriften (h3) mit Aufklapp-Knopf.
+ * auf; Schließen: Die Flügel laufen wieder zusammen (`kopfzeile.css`).
+ * Bereiche sind Überschriften (h3) mit Aufklapp-Knopf; immer nur einer ist offen. Sein Kopf rollt an den oberen Rand und haftet
+ * dort, damit die Unterpunkte auch auf einem Telefon mit 640 px Höhe zu sehen sind.
+ * Das Suchfeld öffnet das Suchfenster des Kopfs (`Suchfenster`); dazu geht das Menü zu, weil ein modaler Dialog alles andere sperrt.
  * Mit `konto` (Konto-Seiten) steht oben eine Kontokarte („Angemeldet als …“, Mein Bereich, Abmelden) statt „Anmelden“ unten.
  */
 export function MobilMenue({
   menues,
   startHref,
   gebetszeitenHref,
-  sucheHref,
   anmeldenHref,
   konto,
   aktiv,
@@ -59,8 +62,6 @@ export function MobilMenue({
   menues: Menue[];
   startHref: string;
   gebetszeitenHref: string;
-  /** Suche: unter 640 px nicht in der Kopfzeile (Platz), deshalb hier */
-  sucheHref: string;
   /** Konto-Anmeldung (Funktion `konten` an) oder Verwaltungsanmeldung */
   anmeldenHref: string;
   konto?: MobilKonto;
@@ -78,8 +79,32 @@ export function MobilMenue({
 }) {
   const prefetch = vorabladen ? undefined : false;
   const dialog = useRef<HTMLDialogElement>(null);
-  const [offen, setOffen] = useState<Record<string, boolean>>({ [aktiv]: true });
+  const [offen, setOffen] = useState<string | null>(aktiv);
+  const rolle = useRef<HTMLDivElement>(null);
+  /** Angetippter Bereich und seine Lage davor: Klappt darüber ein anderer zu, bleibt er unter dem Finger */
+  const halt = useRef<{ fach: Element; oben: number } | null>(null);
   const schliessen = () => dialog.current?.close();
+  const suchen = () => {
+    schliessen();
+    document.getElementById('suchfenster')?.showPopover();
+  };
+  const schalteUm = (schluessel: string, knopf: HTMLElement) => {
+    const fach = knopf.closest('li');
+    if (fach) halt.current = { fach, oben: fach.getBoundingClientRect().top };
+    setOffen((o) => (o === schluessel ? null : schluessel));
+  };
+  useLayoutEffect(() => {
+    const flaeche = rolle.current;
+    const h = halt.current;
+    halt.current = null;
+    if (!flaeche || !h) return;
+    const lage = h.fach.getBoundingClientRect().top;
+    flaeche.scrollBy({ top: lage - h.oben, behavior: 'instant' });
+    if (!offen) return;
+    const weg = h.fach.getBoundingClientRect().top - flaeche.getBoundingClientRect().top;
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    flaeche.scrollBy({ top: weg, behavior: ruhig ? 'instant' : 'smooth' });
+  }, [offen]);
   /**
    * Erst das gedrückte Bild des Knopfs zeichnen, dann öffnen (INP, Z-08): showModal() macht die übrige Seite inert und
    * berechnet dafür die Stile des ganzen Dokuments synchron neu (≈ 100 ms bei 4× gedrosselter CPU, Spur in
@@ -128,10 +153,11 @@ export function MobilMenue({
         aria-haspopup="dialog"
         aria-label={texte.menueOeffnen}
         onClick={oeffnen}
-        className="inline-flex min-h-12 shrink-0 druck cursor-pointer items-center gap-2 rounded-pill border border-licht-text/40 px-4 text-18 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 max-[23.5rem]:px-3"
+        // Unter 640 px nur das Zeichen (Platz für die Lupe); das Wort steht dort in der Daumenleiste
+        className="menue-knopf inline-flex min-h-12 min-w-12 shrink-0 druck cursor-pointer items-center justify-center gap-2 rounded-pill border border-licht-text/40 text-18 font-bold text-licht-text outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 sm:px-4"
       >
         <Menu aria-hidden className="size-6" />
-        <span aria-hidden className="max-[22rem]:hidden">
+        <span aria-hidden className="max-sm:hidden">
           {texte.menue}
         </span>
       </button>
@@ -147,14 +173,38 @@ export function MobilMenue({
         {/* Schmuck vom Server (Header): Fliesenhimmel am unteren Rand */}
         {schmuck}
         <div className="relative flex h-full flex-col">
-          <div className="flex items-center justify-between gap-4 px-6 pt-4 pb-2">
-            <div className="flex flex-col gap-0.5">
-              <h2 id="mobil-menue-titel" className="text-24 leading-tight font-semibold">
-                {texte.navigation}
-              </h2>
-              <p className="text-16 text-licht-text-2">{texte.entdecken}</p>
+          <div className="flex items-center gap-2 px-4 pt-3 pb-3 sm:px-6">
+            <h2 id="mobil-menue-titel" className="sr-only">
+              {texte.navigation}
+            </h2>
+            <div role="group" aria-labelledby="mobil-sprache" className="mr-auto flex rounded-lg border border-licht-text/40 p-0.5">
+              <span id="mobil-sprache" className="sr-only">
+                {texte.spracheGruppe}
+              </span>
+              {sprachen.map((s) => {
+                const an = s.code === sprache;
+                return (
+                  <NextLink
+                    key={s.code}
+                    href={s.href}
+                    prefetch={false}
+                    lang={s.code}
+                    hrefLang={s.code}
+                    aria-current={an ? 'true' : undefined}
+                    className={klassen(
+                      'grid min-h-12 min-w-13 druck place-items-center rounded-md text-18 font-bold no-underline outline-licht-text transition duration-(--dauer-rueckmeldung)',
+                      an ? 'bg-licht-text text-licht-1 hover:text-licht-1' : 'text-licht-text hover:bg-licht-text/15 hover:text-licht-text',
+                    )}
+                  >
+                    <span>
+                      {s.kurz}
+                      <span className="sr-only"> {s.name}</span>
+                    </span>
+                  </NextLink>
+                );
+              })}
             </div>
-            <span className="ml-auto">{nacht}</span>
+            {nacht}
             <button
               type="button"
               aria-label={texte.menueSchliessen}
@@ -164,7 +214,7 @@ export function MobilMenue({
               <X aria-hidden className="size-6" />
             </button>
           </div>
-          <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-8">
+          <div ref={rolle} className="menue-rolle flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-8 sm:px-6">
             {konto ? (
               <div className="schublade-gruppe flex flex-col rounded-lg border border-licht-text/25 p-2" style={gruppe(0)}>
                 <div className="flex items-center gap-3 border-b border-licht-text/25 px-3 pt-2 pb-3">
@@ -195,30 +245,16 @@ export function MobilMenue({
                 </ul>
               </div>
             ) : null}
-            <div role="group" aria-labelledby="mobil-sprache" className="schublade-gruppe flex flex-col gap-2" style={gruppe(0)}>
-              <span id="mobil-sprache" className="text-16 font-bold text-licht-text-2">
-                {texte.spracheGruppe}
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {sprachen.map((s) => {
-                  const an = s.code === sprache;
-                  return (
-                    <NextLink
-                      key={s.code}
-                      href={s.href}
-                      prefetch={false}
-                      lang={s.code}
-                      hrefLang={s.code}
-                      aria-current={an ? 'true' : undefined}
-                      className={`flex min-h-14 druck flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-16 leading-tight font-bold no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) ${an ? 'border-licht-text bg-licht-text text-licht-1 hover:text-licht-1' : 'border-licht-text/40 text-licht-text hover:border-licht-text hover:text-licht-text'}`}
-                    >
-                      <span>{s.kurz}</span>
-                      <span className="font-normal">{s.name}</span>
-                    </NextLink>
-                  );
-                })}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={suchen}
+              style={gruppe(0)}
+              className="schublade-gruppe menue-suche flex min-h-14 w-full shrink-0 druck cursor-pointer items-center gap-3 px-4 text-left text-20 text-tinte-2 outline-licht-text"
+            >
+              <Search aria-hidden className="size-6 shrink-0 text-tinte" />
+              <span className="sr-only">{texte.suche}: </span>
+              {texte.suchePlatzhalter}
+            </button>
             <nav aria-label={texte.mobilNavigation} className="flex flex-col gap-4">
               <ul className="schublade-gruppe flex flex-col gap-1" style={gruppe(1)}>
                 <li>
@@ -245,46 +281,38 @@ export function MobilMenue({
                     {haken(aktuell === 'gebetszeiten')}
                   </NextLink>
                 </li>
-                <li className="sm:hidden">
-                  <NextLink
-                    href={sucheHref}
-                    prefetch={false}
-                    onClick={schliessen}
-                    aria-current={aktuell === 'suche' ? 'page' : undefined}
-                    className={zeile(aktuell === 'suche')}
-                  >
-                    {texte.suche}
-                    {haken(aktuell === 'suche')}
-                  </NextLink>
-                </li>
               </ul>
-              <ul className="schublade-gruppe flex flex-col border-t border-licht-text/25 pt-4" style={gruppe(2)}>
+              <ul className="schublade-gruppe flex flex-col border-t border-licht-text/25" style={gruppe(2)}>
                 {menues.map((m) => {
-                  const auf = Boolean(offen[m.schluessel]);
+                  const auf = offen === m.schluessel;
                   const hier = aktiv === m.schluessel;
                   return (
-                    <li key={m.schluessel}>
-                      <h3 className="border-b border-licht-text/25">
+                    <li
+                      key={m.schluessel}
+                      data-offen={auf ? '' : undefined}
+                      className={klassen('menue-fach', auf && menueGlasur(m.schluessel))}
+                    >
+                      <h3 className="menue-kopf">
                         <button
                           type="button"
                           aria-expanded={auf}
                           aria-controls={`mobil-${m.schluessel}`}
-                          onClick={() => setOffen((o) => ({ ...o, [m.schluessel]: !auf }))}
-                          className={`flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 text-left font-display text-30 leading-tight font-semibold tracking-titel outline-licht-text ${hier ? 'underline decoration-licht-linie decoration-3 underline-offset-8' : ''}`}
+                          onClick={(e) => schalteUm(m.schluessel, e.currentTarget)}
+                          className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 text-left font-display text-30 leading-tight font-semibold tracking-titel -outline-offset-4 outline-current"
                         >
-                          <span>{m.label}</span>
-                          {auf ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
+                          <span className={hier ? 'menue-hier underline decoration-3 underline-offset-8' : undefined}>{m.label}</span>
+                          <ChevronDown aria-hidden className="menue-pfeil size-6 shrink-0" />
                         </button>
                       </h3>
                       <ul
                         id={`mobil-${m.schluessel}`}
                         hidden={!auf}
-                        className={`tritt-auf relative isolate -mx-6 flex flex-col px-3 pt-3 pb-34 outline-weiss ${menueGlasur(m.schluessel)}`}
+                        className="relative isolate flex flex-col px-1 pt-1 pb-34 outline-weiss sm:px-3"
                       >
-                        {m.punkte.map((p) => {
+                        {m.punkte.map((p, i) => {
                           const istAktuell = aktuell === p.schluessel;
                           return (
-                            <li key={p.schluessel}>
+                            <li key={p.schluessel} className="menue-punkt" style={gruppe(i)}>
                               <NextLink
                                 href={p.href}
                                 prefetch={prefetch}
@@ -303,8 +331,8 @@ export function MobilMenue({
                             </li>
                           );
                         })}
-                        {/* Szene des Bereichs wie im Klappfeld am Desktop; lazy, erst mit der geöffneten Gruppe geholt */}
-                        <li aria-hidden className="absolute right-0 bottom-0 -z-10 w-48">
+                        {/* Szene des Bereichs wie im Klappfeld am Desktop; lazy, erst mit der geöffneten Gruppe geholt. Sie kommt zuletzt */}
+                        <li aria-hidden style={gruppe(m.punkte.length + 4)} className="menue-punkt absolute right-0 bottom-0 -z-10 w-48">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={`/gestaltung/menue-${m.schluessel}.svg`}
@@ -326,7 +354,7 @@ export function MobilMenue({
                 href={anmeldenHref}
                 prefetch={false}
                 style={gruppe(3)}
-                className="schublade-gruppe inline-flex min-h-14 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text knopf-licht"
+                className="schublade-gruppe inline-flex min-h-14 shrink-0 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf knopf-licht px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text"
               >
                 <LogIn aria-hidden className="size-5" />
                 {texte.anmelden}

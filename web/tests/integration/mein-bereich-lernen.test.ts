@@ -188,6 +188,23 @@ describe('Gruppenisolation der Abfragen', () => {
     expect(await gruppe.lernwegVon(l.fremd, kE)).toBeNull();
   });
 
+  it('nächster Termin eines Kindes: abgemeldete Tage zählen nicht', async () => {
+    const kE = await ladeGruppenKontext(p.elternE.id);
+    const naechster = async () =>
+      new Map((await kinder.kinderDerEltern(kE, heute)).map((k) => [k.name, k.naechster?.datum ?? null] as const));
+    const spaeter = await db
+      .insert(schema.unterrichtstermin)
+      .values({ gruppeId: gruppeA, datum: tagPlus(heute, 45), beginn: '10:00' })
+      .returning({ id: schema.unterrichtstermin.id });
+    const vorher = (await naechster()).get('Kind Eins')!;
+    const [f] = await db.insert(schema.fehlmeldung).values({ lernendeId: l.kind1, datum: vorher }).returning({ id: schema.fehlmeldung.id });
+    const nachher = await naechster();
+    expect(nachher.get('Kind Eins')! > vorher).toBe(true);
+    expect(nachher.get('Kind Zwei')).toBe(vorher);
+    await db.delete(schema.fehlmeldung).where(eq(schema.fehlmeldung.id, f.id));
+    await db.delete(schema.unterrichtstermin).where(eq(schema.unterrichtstermin.id, spaeter[0].id));
+  });
+
   it('Gruppe nur für Mitglieder, Eltern eines Mitglieds und Leitung', async () => {
     expect(await gruppe.gruppeAnsicht(gruppeA, await ladeGruppenKontext(p.elternF.id), heute)).toBeNull();
     expect(await gruppe.gruppeAnsicht(gruppeA, await ladeGruppenKontext(p.elternE.id), heute)).not.toBeNull();

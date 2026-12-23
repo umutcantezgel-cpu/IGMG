@@ -36,10 +36,24 @@ export function mische<T>(liste: readonly T[], saat: number | string): T[] {
   return a;
 }
 
-/** Gemischte Indizes 0…n−1; bei mehr als einem Element nie die Ausgangsreihenfolge (sonst wäre die Lösung sichtbar). */
+/** Indizes 0…n−1 in fester Mischung. */
+const indizes = (n: number, saat: number | string): number[] =>
+  mische(
+    Array.from({ length: n }, (_, i) => i),
+    saat,
+  );
+
+/**
+ * Reihenfolge für Aufgaben, bei denen die Reihenfolge selbst die Lösung ist (Satzbau, Reihenfolge, Paare, Zuordnen,
+ * Wortbank): bei mehr als einem Element nie die Ausgangsreihenfolge, sonst stünde die Lösung schon da.
+ */
 export function gemischteIndizes(n: number, saat: number | string): number[] {
-  const basis = Array.from({ length: n }, (_, i) => i);
-  if (n < 2) return basis;
-  const m = mische(basis, saat);
-  return m.every((x, i) => x === i) ? [...m.slice(1), m[0] as number] : m;
+  const m = indizes(n, saat);
+  return n > 1 && m.every((x, i) => x === i) ? [...m.slice(1), m[0] as number] : m;
 }
+
+/**
+ * Reihenfolge der Antworten einer Auswahlfrage: jede Lage ist gleich wahrscheinlich, auch die Ausgangsreihenfolge. Das
+ * Verbot von `gemischteIndizes` verriete hier die Lösung (bei zwei Antworten stünde die erste immer an zweiter Stelle).
+ */
+export const auswahlIndizes = (n: number, saat: number | string): number[] => indizes(n, saat);

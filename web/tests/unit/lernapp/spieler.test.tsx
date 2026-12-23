@@ -11,7 +11,7 @@ import Wortbank from '@/components/lernapp/aufgaben/Wortbank';
 import { Fortschrittsleiste } from '@/components/lernapp/Fortschrittsleiste';
 import { isoliert } from '@/components/lernapp/InhaltText';
 import { ansage, Rueckmeldung } from '@/components/lernapp/Rueckmeldung';
-import { Spieler } from '@/components/lernapp/Spieler';
+import { Spieler, spielbar } from '@/components/lernapp/Spieler';
 import { naechsterIndex, verschiebeRichtung } from '@/components/lernapp/tastatur';
 import { type AufgabenProps, type SpielerTexte, STANDARD_OPTIONEN } from '@/components/lernapp/typen';
 import type { AuswahlAufgabe, ImplementierterTyp, PaareAufgabe, WortbankAufgabe } from '@/lib/lernapp/aufgaben/schema';
@@ -103,6 +103,29 @@ describe('Spieler', () => {
     );
     expect(html).toContain(de.spieler.leer);
     expect(html).toContain('href="/lern-app/de/tr-aus-de"');
+  });
+
+  it('Hörübungen ohne Aufnahme fallen beim Zusammenstellen weg; bliebe nichts übrig, bleibt die Lektion, wie sie ist', () => {
+    const stumm = {
+      typ: 'hoeren_schreiben' as const,
+      schluessel: 'tr.a1.e01.a009',
+      hoeren: { text: 'su', sprache: 'tr' as const },
+      sprache: 'tr' as const,
+      loesungen: ['su'],
+    };
+    const mitTon = { ...stumm, schluessel: 'tr.a1.e01.a010', hoeren: { ...stumm.hoeren, audio: {} as never } };
+    const l = { ...LEKTION, aufgaben: [...LEKTION.aufgaben, stumm, mitTon] };
+    const r = spielbar(l, STANDARD_OPTIONEN);
+    expect(r.stumme).toBe(1);
+    expect(r.lektion.aufgaben).toEqual([...LEKTION.aufgaben, mitTon]);
+    // Hörübungen aus: Sie fehlen aus eigener Wahl, also kein Hinweis auf spätere Aufnahmen
+    expect(spielbar(l, { ...STANDARD_OPTIONEN, hoeren: false })).toEqual({
+      lektion: { ...l, aufgaben: LEKTION.aufgaben },
+      stumme: 0,
+    });
+    const nurStumm = { ...LEKTION, aufgaben: [stumm] };
+    expect(spielbar(nurStumm, STANDARD_OPTIONEN)).toEqual({ lektion: nurStumm, stumme: 0 });
+    expect(spielbar(LEKTION, STANDARD_OPTIONEN).lektion).toBe(LEKTION);
   });
 
   it('Übungstypen laden als eigene Module (import())', async () => {

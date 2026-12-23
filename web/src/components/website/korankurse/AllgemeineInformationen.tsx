@@ -9,7 +9,7 @@ import { Packliste } from './Packliste';
 export async function AllgemeineInformationen() {
   const t = await getTranslations('korankurse');
   return (
-    <section aria-labelledby="info" className="bg-gold text-tinte">
+    <section aria-labelledby="info" className="goldbuehne text-tinte">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-16 md:px-8">
         <h2 id="info" className="text-display-2 font-bold">
           {t('infoUeberschrift')}

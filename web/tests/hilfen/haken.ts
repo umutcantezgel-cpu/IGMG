@@ -7,8 +7,9 @@ import type { ReactElement, ReactNode } from 'react';
  * einmal aufrufen darf (nach einer Änderung tut es das meist einmal und liest dabei useSyncExternalStore neu). Scheitert ein
  * Test nur daran, belegt das keinen Fehler im Browser. Weiter: Änderungen in einem Ereignis werden gebündelt und danach
  * einmal gezeichnet; Zustand beim Rendern angepasst zeichnet sofort neu; useSyncExternalStore liest den Stand bei jedem
- * Rendern, beim Hydrieren zuerst den Server-Stand, und zeichnet neu, wenn das Abo eine Änderung meldet. Kinder werden nicht
- * gerendert (flach): Tests suchen Elemente im Baum und rufen deren Handler auf.
+ * Rendern, beim Hydrieren zuerst den Server-Stand, und zeichnet neu, wenn das Abo eine Änderung meldet. useEffect läuft nach
+ * dem fertigen Zeichnen, wenn sich ein Wert seiner Liste geändert hat (vorher räumt der alte Lauf auf). Kinder werden nicht
+ * gerendert (flach): Tests suchen Elemente im Baum und rufen deren Handler auf; Refs auf Elemente bleiben deshalb leer.
  *
  * Einbinden (vor dem Import der Komponente, die Datei darf react-dom nicht nutzen):
  * `vi.mock('react', async (original) => ({ ...(await original<object>()), ...(await import('../hilfen/haken')).HAKEN }))`.
@@ -20,6 +21,8 @@ let veraltet = false;
 let hydrierend = false;
 /** Abos der zuletzt montierten Komponente (beim nächsten Montieren abgemeldet). */
 let abmelden: (() => void)[] = [];
+/** Effekte, die nach dem laufenden Zeichnen dran sind (je Platz höchstens einer). */
+let effekte = new Map<number, () => void>();
 
 function useState<T>(start: T | (() => T)): [T, (neu: T | ((alt: T) => T)) => void] {
   const i = platz++;
@@ -59,8 +62,29 @@ function useSyncExternalStore<T>(abonniere: (melden: () => void) => () => void, 
   return wert;
 }
 
+type Aufraeumen = (() => void) | undefined;
+type Effektplatz = { werte?: readonly unknown[]; raeumeAuf?: Aufraeumen };
+
+function useEffect(effekt: () => Aufraeumen | void, werte?: readonly unknown[]): void {
+  const i = platz++;
+  const erster = !(i in plaetze);
+  if (erster) {
+    const neu: Effektplatz = {};
+    plaetze[i] = neu;
+    abmelden.push(() => neu.raeumeAuf?.());
+  }
+  const eintrag = plaetze[i] as Effektplatz;
+  const alt = eintrag.werte;
+  if (!erster && werte && alt && werte.length === alt.length && werte.every((w, n) => Object.is(w, alt[n]))) return;
+  effekte.set(i, () => {
+    eintrag.raeumeAuf?.();
+    eintrag.werte = werte;
+    eintrag.raeumeAuf = effekt() ?? undefined;
+  });
+}
+
 /** Die nachgebildeten Hooks für `vi.mock('react', …)`. */
-export const HAKEN = { useState, useRef, useId, useSyncExternalStore };
+export const HAKEN = { useState, useRef, useId, useSyncExternalStore, useEffect };
 
 /**
  * Montiert eine Komponente (Zustand frisch). `hydrieren`: erster Durchlauf mit dem Server-Stand, danach wie React ein
@@ -71,6 +95,7 @@ export function montiere<P>(komponente: (props: P) => ReactNode, props: P, { hyd
   for (const abo of abmelden) abo();
   abmelden = [];
   plaetze = [];
+  effekte = new Map();
   let aktuelleProps = props;
   let baum: ReactNode = null;
   const zeichne = () => {
@@ -78,6 +103,10 @@ export function montiere<P>(komponente: (props: P) => ReactNode, props: P, { hyd
       veraltet = false;
       platz = 0;
       baum = komponente(aktuelleProps);
+      if (veraltet) continue;
+      const faellig = [...effekte.values()];
+      effekte.clear();
+      for (const lauf of faellig) lauf();
       if (!veraltet) return;
     }
     throw new Error('Rendern kommt nicht zur Ruhe');

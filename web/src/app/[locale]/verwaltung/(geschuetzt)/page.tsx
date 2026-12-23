@@ -7,12 +7,13 @@ import { Startwand } from '@/components/verwaltung/uebersicht/Startwand';
 import { Listen } from '@/components/verwaltung/uebersicht/Listen';
 import { sichtbareKacheln } from '@/components/verwaltung/uebersicht/sichtbarkeit';
 import { Tagesbuehne } from '@/components/verwaltung/uebersicht/Tagesbuehne';
+import { Unterrichtszeile } from '@/components/verwaltung/uebersicht/Unterrichtszeile';
 import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
-import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { darf, verlangeSeitenRecht, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
-import { ladeUebersicht } from '@/server/queries/verwaltung/uebersicht';
+import { sichtbarkeit } from '@/server/queries/verwaltung/eingaenge';
+import { ladeSchalter, ladeUebersicht, ladeUnterrichtstag, ladeZaehler } from '@/server/queries/verwaltung/uebersicht';
 
 /**
  * Verwaltung › Übersicht (Blatt V01, Paket C01, ADR 0055): der heutige Tag mit dem, was wartet, die häufigsten Handgriffe, die
@@ -25,31 +26,36 @@ export default async function Uebersicht() {
   await connection();
   // Die Rolle „Sprachprüfung“ hat keine Übersicht: ihr Einstieg ist die Prüfoberfläche (ADR 0041, Fortschreibung S-L1)
   const sitzung = await verlangeSitzung();
-  if (!darf(sitzung.rollen, 'uebersicht.lesen') && darf(sitzung.rollen, 'lernapp.sprache.pruefen') && (await funktionAn('lernapp')))
+  if (!darf(sitzung.rollen, 'uebersicht.lesen') && darf(sitzung.rollen, 'lernapp.sprache.pruefen') && (await ladeSchalter()).lernapp)
     redirect('/verwaltung/lernapp/sprachpruefung');
   const a = await verlangeSeitenRecht('uebersicht.lesen');
   const [t, tv] = await Promise.all([getTranslations('verwaltung.uebersicht'), getTranslations('verwaltung')]);
-  const sichtbar = sichtbareKacheln(MODULE, a.rollen);
+  const schalter = await ladeSchalter();
   const jetzt = new Date();
-  const [daten, lernplattform, fenster] = await Promise.all([
-    ladeUebersicht(a, new Set(sichtbar.map((k) => k.schluessel))),
-    funktionAn('lernplattform'),
+  const heute = berlinerDatum(jetzt);
+  const [zaehler, daten, unterricht, fenster] = await Promise.all([
+    // dieselben Zahlen wie in der Seitenleiste
+    ladeZaehler(a),
+    ladeUebersicht(a, new Set(), jetzt),
+    ladeUnterrichtstag(a, heute),
     ladeGebetszeitenFenster(),
   ]);
-  const kacheln = sichtbar.map((k) => ({
-    schluessel: k.schluessel,
-    pfad: k.pfad,
-    label: tv(`module.${k.schluessel}`),
-    wert: daten.kennzahlen[k.schluessel] ?? 0,
-    hinweis: t(`hinweis.${k.schluessel}`),
-  }));
-  const leer = kacheln.length === 0 && daten.kommend === null && daten.neuigkeiten === null;
+  // Wer nur Voranmeldungen liest (Bildung), bekommt sie beim Namen genannt
+  const nurVoranmeldungen = sichtbarkeit(a).arten.join() === 'voranmeldung';
+  const kacheln = sichtbareKacheln(MODULE, a.rollen, schalter).flatMap((k) => {
+    const wert = zaehler[k.schluessel];
+    if (wert === undefined) return [];
+    const label = k.schluessel === 'eingaenge' && nurVoranmeldungen ? t('voranmeldungen') : tv(`module.${k.schluessel}`);
+    return [{ schluessel: k.schluessel, pfad: k.pfad, label, wert, hinweis: t(`hinweis.${k.schluessel}`) }];
+  });
+  const leer = kacheln.length === 0 && !unterricht && daten.kommend === null && daten.neuigkeiten === null;
   return (
     <>
-      <Tagesbuehne name={a.name} jetzt={jetzt} zeiten={fenster.tage.find((tag) => tag.datum === berlinerDatum(jetzt)) ?? null}>
+      <Tagesbuehne name={a.name} jetzt={jetzt} zeiten={fenster.tage.find((tag) => tag.datum === heute) ?? null}>
         {kacheln.length ? <Kennzahlen kacheln={kacheln} titel={t('kennzahlen')} /> : null}
       </Tagesbuehne>
-      <Startwand rollen={a.rollen} lernplattform={lernplattform} />
+      <Startwand rollen={a.rollen} lernplattform={schalter.lernplattform} />
+      {unterricht ? <Unterrichtszeile tag={unterricht} heute={heute} /> : null}
       <Listen
         neuigkeiten={daten.neuigkeiten}
         kommend={daten.kommend}

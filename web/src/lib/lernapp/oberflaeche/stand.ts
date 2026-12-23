@@ -13,8 +13,11 @@ export type StartStand = {
   begonnen: boolean;
   /** Am heutigen Lerntag (ADR 0038 `tag`) gesammelt */
   heute: { xp: number; lektionen: number };
-  /** Wo es weitergeht (Schlüssel wie `tr-aus-de.a1.e01.l02`) */
-  weiter: Weiter | null;
+  /**
+   * Wo es weitergeht (Schlüssel wie `tr-aus-de.a1.e01.l02`); dieselbe Stelle zeigt der Lernpfad (`stelleImKurs`).
+   * `geschafft`: Die gemerkte Lektion ist schon fertig – dann führt der Weg zum Lernpfad statt in ihre Wiederholung.
+   */
+  weiter: (Weiter & { geschafft?: true }) | null;
   /** Fällige Wiederholungskarten je Kurs */
   faellig: { kurs: KursSlug; anzahl: number }[];
   /** Serie und Wochenband (B-33), sobald es einen Lerntag gibt */
@@ -77,7 +80,7 @@ export async function ladeStartStand(jetzt = new Date()): Promise<StartStand> {
   return {
     begonnen: lektionen.length > 0 || faellig.length > 0 || Boolean(tag),
     heute: { xp: tag?.xp ?? 0, lektionen: tag?.lektionen ?? 0 },
-    weiter,
+    weiter: weiter && lektionen.some((l) => l.lektion === weiter.lektion) ? { ...weiter, geschafft: true } : weiter,
     faellig,
     serie,
   };

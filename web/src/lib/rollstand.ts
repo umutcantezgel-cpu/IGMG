@@ -8,24 +8,28 @@ function marke(ort: Element, lage: string, hoehe: string): HTMLElement {
 }
 
 /**
- * Meldet, ob die Seite weiter als `ab` gerollt ist – und, mit `ende`, ob von diesem Bauteil (positioniert, z. B. der Fuß)
+ * Meldet, ob die Seite weiter als `ab` gerollt ist (`null`: gleich, ob) – und, mit `ende`, ob von diesem Bauteil (positioniert, z. B. der Fuß)
  * noch mehr als `ende.abstand` unter dem Fensterrand liegt. Zwei Marken und ein IntersectionObserver statt eines Zuhörers für
  * `scroll`: Wer dort `scrollY` oder `scrollHeight` liest, zwingt den Browser bei jedem Bild zu einer vollen Berechnung
  * (ADR 0055 „Flüssig“). Rückgabe: aufräumen.
  */
-export function beobachteRollstand(ab: string, melde: (dort: boolean) => void, ende?: { von: Element; abstand: string }): () => void {
-  const oben = marke(document.body, 'inset-block-start', ab);
+export function beobachteRollstand(
+  ab: string | null,
+  melde: (dort: boolean) => void,
+  ende?: { von: Element; abstand: string },
+): () => void {
+  const oben = ab ? marke(document.body, 'inset-block-start', ab) : null;
   const unten = ende ? marke(ende.von, 'inset-block-end', ende.abstand) : null;
-  const zuSehen = new Map<Element, boolean>([[oben, true]]);
+  const zuSehen = new Map<Element, boolean>(oben ? [[oben, true]] : []);
   const beobachter = new IntersectionObserver((eintraege) => {
     for (const e of eintraege) zuSehen.set(e.target, e.isIntersecting);
     melde(![...zuSehen.values()].some(Boolean));
   });
-  beobachter.observe(oben);
+  if (oben) beobachter.observe(oben);
   if (unten) beobachter.observe(unten);
   return () => {
     beobachter.disconnect();
-    oben.remove();
+    oben?.remove();
     unten?.remove();
   };
 }

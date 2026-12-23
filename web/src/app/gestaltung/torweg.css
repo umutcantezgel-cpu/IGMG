@@ -3,8 +3,11 @@
  * auf, noch im Schwung kommt es näher, und durch den Türbogen steht man im Gebetsraum. Danach rollt die Seite weiter.
  *
  * Nur CSS (`view-timeline`), und bewegt werden nur Lage, Größe und Deckkraft: Der Browser schiebt fertige Ebenen und malt beim
- * Rollen nichts neu. Tor und Türbogen (`.tor-fenster`) wachsen zusammen, das Bild darin wächst um genau so viel zurück; die
- * Stützstellen rechnet `scripts/gestaltung/torweg.mjs`. Nichts hier animiert `clip-path` oder eine eigene Eigenschaft.
+ * Rollen nichts neu. Von hinten nach vorn liegen Himmel, Raum, Tür und Stein; der Stein hat ein Loch in Bogenform
+ * (`Portal.tsx`). Der Raum steht in einem rechteckigen Fenster hinter diesem Loch (`.tor-fenster`), das mit dem Tor wächst; das Bild
+ * darin wächst um genau so viel zurück. Nichts wird beim Rollen in eine Form geschnitten: Eine Maske auf einer wachsenden Ebene
+ * kostet bei jedem Bild ein Vielfaches. Ist die Öffnung größer als der Bildschirm (`--voll`), gehen Stein, Tür und Himmel aus.
+ * Die Stützstellen und `--voll` rechnet `scripts/gestaltung/torweg.mjs`.
  *
  * `--tor-e` ist die Einheit der Torzeichnung (480 × 760), `--tx/--ty/--tb/--th` ist der Kasten der Türöffnung im stehenden
  * Fenster (Zahlen wie `.portal-tuer` in `start.css`), `--ox/--oy` seine Mitte. Ohne `animation-timeline`, auf flachen Bildschirmen
@@ -13,6 +16,9 @@
 .tor-weg,
 .tor-halt {
   display: contents;
+}
+.tor-laibung {
+  display: none;
 }
 .tor-halt > .tor-raum {
   width: 100vw;
@@ -207,6 +213,17 @@
       transform-origin: 50% 76.6%;
       animation: torweg-tor linear both;
     }
+    /* Die Tür gibt den Raum dahinter frei, während sie aufgeht */
+    .tor-halt .portal-tuer {
+      animation:
+        torweg-frei linear both,
+        torweg-weg linear both;
+    }
+    .tor-halt .portal-bild,
+    .tor-laibung,
+    .tor-halt > .buehne-wand {
+      animation: torweg-weg linear both;
+    }
     .tor-halt .haustuer-fluegel {
       transition: rotate var(--dauer-moment) var(--ease-eintritt);
       animation: torweg-fluegel linear both;
@@ -221,38 +238,60 @@
     .tor-halt .portal-schein {
       animation: torweg-schein linear both;
     }
+    /* Kein eigener Stapel: Das Fenster liegt hinter dem Tor, die Karte davor. Maße misst der Halt (`cqw`, `cqh`). */
     .tor-halt > .tor-raum {
       position: absolute;
       inset: 0;
-      z-index: 3;
+      container-type: normal;
+      isolation: auto;
       width: auto;
       height: auto;
       margin: 0;
       background: none;
       pointer-events: none;
     }
+    .tor-halt > .buehne-wand {
+      z-index: -2;
+    }
     .tor-halt .tor-fenster {
+      z-index: -1;
       transform-origin: var(--ox) var(--oy);
-      clip-path: var(--bogen);
-      animation:
-        torweg-tor linear both,
-        torweg-da linear both;
-      /* Goldene Laibung am Bogen */
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: var(--color-gold);
-        clip-path: var(--laibung);
-      }
+      animation: torweg-tor linear both;
+    }
+    /*
+     * Etwas größer als die Tür: Der Rand liegt unter dem Stein. Ein eigener Kasten, weil der Browser den Ursprung einer
+     * bewegten Ebene auf ganze Pixel rückt; am Ende wären daraus 15 geworden.
+     */
+    .tor-halt .tor-oeffnung {
+      --rand: 4px;
+      inset: auto;
+      left: calc(var(--tx) - var(--rand));
+      top: calc(var(--ty) - var(--rand));
+      width: calc(var(--tb) + 2 * var(--rand));
+      height: calc(var(--th) + 2 * var(--rand));
+      overflow: clip;
+    }
+    .tor-laibung {
+      display: block;
+      position: absolute;
+      left: var(--rand);
+      top: var(--rand);
+      width: var(--tb);
+      height: var(--th);
+      overflow: visible;
     }
     .tor-halt .raum-band-welt {
       --px: calc(0.6167 * var(--breit));
       --mitte: calc(max(100cqw - var(--breit), min(0px, 50cqw - 0.6167 * var(--breit))));
+      inset: auto;
+      left: calc(var(--rand) - var(--tx));
+      top: calc(var(--rand) - var(--ty));
+      height: 100cqh;
       transform-origin: 61.67% 61%;
       animation: torweg-welt linear both;
     }
     .tor-karte {
+      z-index: 3;
       pointer-events: auto;
       animation:
         torweg-karte linear both,
@@ -273,6 +312,20 @@
     }
     .torweg-geht {
       animation-range: contain calc(100% - 125svh + var(--geht, 0) * 1.25svh) contain calc(100% + var(--geht, 0) * 1.25svh);
+    }
+    /* Kurze Strecken: Nur an der Stelle selbst rechnet der Browser, davor und danach steht der Wert */
+    .tor-halt :is(.portal-bild, .portal-tuer),
+    .tor-laibung,
+    .tor-halt > .buehne-wand {
+      --ab: calc(100% - 125svh + var(--voll) * 1.25svh);
+      animation-timeline: --torweg;
+      animation-range: contain var(--ab) contain calc(var(--ab) + 1px);
+    }
+    .tor-halt .portal-tuer {
+      --ab: calc(100% - 125svh + 37 * 1.25svh);
+      animation-range:
+        contain calc(100% - 125svh) contain 100%,
+        contain var(--ab) contain calc(var(--ab) + 1px);
     }
   }
 }
@@ -332,14 +385,20 @@
   }
 }
 /* Der Raum tritt an die Stelle des Bildes hinter der Tür, während sie aufgeht */
-@keyframes torweg-da {
+@keyframes torweg-frei {
   from,
   25% {
-    opacity: 0;
+    opacity: 1;
   }
   36%,
   to {
-    opacity: 1;
+    opacity: 0;
+  }
+}
+/* Was niemand mehr sieht, wird auch nicht mehr gezeichnet (kommt beim Zurückrollen an derselben Stelle wieder) */
+@keyframes torweg-weg {
+  to {
+    visibility: hidden;
   }
 }
 @keyframes torweg-karte {
@@ -368,7 +427,22 @@
 }
 /* erzeugt: scripts/gestaltung/torweg.mjs */
 /* prettier-ignore */
-.tor-fenster { --bogen: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.0104 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.0396 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th))); --laibung: polygon(calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 0 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 0.0104 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 0.0396 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.085 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.1437 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.213 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.29 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.3417 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.3867 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.425 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.4567 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.4817 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th)), calc(var(--tx) + 0.5183 * var(--tb)) calc(var(--ty) + 0.0226 * var(--th)), calc(var(--tx) + 0.5433 * var(--tb)) calc(var(--ty) + 0.0426 * var(--th)), calc(var(--tx) + 0.575 * var(--tb)) calc(var(--ty) + 0.0606 * var(--th)), calc(var(--tx) + 0.6133 * var(--tb)) calc(var(--ty) + 0.0772 * var(--th)), calc(var(--tx) + 0.6583 * var(--tb)) calc(var(--ty) + 0.0928 * var(--th)), calc(var(--tx) + 0.71 * var(--tb)) calc(var(--ty) + 0.108 * var(--th)), calc(var(--tx) + 0.787 * var(--tb)) calc(var(--ty) + 0.1336 * var(--th)), calc(var(--tx) + 0.8563 * var(--tb)) calc(var(--ty) + 0.1665 * var(--th)), calc(var(--tx) + 0.915 * var(--tb)) calc(var(--ty) + 0.2065 * var(--th)), calc(var(--tx) + 0.9604 * var(--tb)) calc(var(--ty) + 0.2535 * var(--th)), calc(var(--tx) + 0.9896 * var(--tb)) calc(var(--ty) + 0.3074 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 0.368 * var(--th)), calc(var(--tx) + 1 * var(--tb)) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) + -2.6px) calc(var(--ty) + 1 * var(--th)), calc(var(--tx) + 1 * var(--tb) + -2.6px) calc(var(--ty) + 0.368 * var(--th) + 1.95px), calc(var(--tx) + 0.9896 * var(--tb) + -2.55px) calc(var(--ty) + 0.3074 * var(--th) + 1.97px), calc(var(--tx) + 0.9604 * var(--tb) + -2.39px) calc(var(--ty) + 0.2535 * var(--th) + 2.04px), calc(var(--tx) + 0.915 * var(--tb) + -2.16px) calc(var(--ty) + 0.2065 * var(--th) + 2.15px), calc(var(--tx) + 0.8563 * var(--tb) + -1.85px) calc(var(--ty) + 0.1665 * var(--th) + 2.29px), calc(var(--tx) + 0.787 * var(--tb) + -1.49px) calc(var(--ty) + 0.1336 * var(--th) + 2.45px), calc(var(--tx) + 0.71 * var(--tb) + -1.09px) calc(var(--ty) + 0.108 * var(--th) + 2.63px), calc(var(--tx) + 0.6583 * var(--tb) + -0.82px) calc(var(--ty) + 0.0928 * var(--th) + 2.75px), calc(var(--tx) + 0.6133 * var(--tb) + -0.59px) calc(var(--ty) + 0.0772 * var(--th) + 2.85px), calc(var(--tx) + 0.575 * var(--tb) + -0.39px) calc(var(--ty) + 0.0606 * var(--th) + 2.94px), calc(var(--tx) + 0.5433 * var(--tb) + -0.23px) calc(var(--ty) + 0.0426 * var(--th) + 3.02px), calc(var(--tx) + 0.5183 * var(--tb) + -0.1px) calc(var(--ty) + 0.0226 * var(--th) + 3.08px), calc(var(--tx) + 0.5 * var(--tb)) calc(var(--ty) + 0 * var(--th) + 3.12px), calc(var(--tx) + 0.4817 * var(--tb) + 0.1px) calc(var(--ty) + 0.0226 * var(--th) + 3.08px), calc(var(--tx) + 0.4567 * var(--tb) + 0.23px) calc(var(--ty) + 0.0426 * var(--th) + 3.02px), calc(var(--tx) + 0.425 * var(--tb) + 0.39px) calc(var(--ty) + 0.0606 * var(--th) + 2.94px), calc(var(--tx) + 0.3867 * var(--tb) + 0.59px) calc(var(--ty) + 0.0772 * var(--th) + 2.85px), calc(var(--tx) + 0.3417 * var(--tb) + 0.82px) calc(var(--ty) + 0.0928 * var(--th) + 2.75px), calc(var(--tx) + 0.29 * var(--tb) + 1.09px) calc(var(--ty) + 0.108 * var(--th) + 2.63px), calc(var(--tx) + 0.213 * var(--tb) + 1.49px) calc(var(--ty) + 0.1336 * var(--th) + 2.45px), calc(var(--tx) + 0.1437 * var(--tb) + 1.85px) calc(var(--ty) + 0.1665 * var(--th) + 2.29px), calc(var(--tx) + 0.085 * var(--tb) + 2.16px) calc(var(--ty) + 0.2065 * var(--th) + 2.15px), calc(var(--tx) + 0.0396 * var(--tb) + 2.39px) calc(var(--ty) + 0.2535 * var(--th) + 2.04px), calc(var(--tx) + 0.0104 * var(--tb) + 2.55px) calc(var(--ty) + 0.3074 * var(--th) + 1.97px), calc(var(--tx) + 0 * var(--tb) + 2.6px) calc(var(--ty) + 0.368 * var(--th) + 1.95px), calc(var(--tx) + 0 * var(--tb) + 2.6px) calc(var(--ty) + 1 * var(--th))); }
+.tor-halt { --voll: 200; }
+@media (max-aspect-ratio: 2.45) {
+  .tor-halt {
+    --voll: 88;
+  }
+}
+@media (max-aspect-ratio: 2.1) {
+  .tor-halt {
+    --voll: 85;
+  }
+}
+@media (width < 48rem) {
+  .tor-halt {
+    --voll: 71;
+  }
+}
 /* prettier-ignore */
 @keyframes torweg-tor {
   from, 4% { translate: calc(0 * (50cqw - var(--ox))) calc(0 * (52cqh - var(--oy))); scale: 1; }

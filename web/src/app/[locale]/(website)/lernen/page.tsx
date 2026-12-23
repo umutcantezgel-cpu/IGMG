@@ -151,7 +151,7 @@ export default async function LernenSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="begleitung" className="bg-gold text-tinte">
+      <section aria-labelledby="begleitung" className="goldbuehne text-tinte">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-6 px-4 py-abschnitt md:px-8 lg:grid-cols-2 lg:items-end">
           <h2 id="begleitung" className="text-display-1 font-bold text-balance">
             {t('begleitungTitel')}

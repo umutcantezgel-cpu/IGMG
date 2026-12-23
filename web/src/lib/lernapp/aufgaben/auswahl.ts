@@ -1,4 +1,4 @@
-import { gemischteIndizes } from '../engine/zufall';
+import { auswahlIndizes } from '../engine/zufall';
 import { type Auswertung, kartenMit } from './hilfen';
 import type { AntwortVon, AuswahlAufgabe } from './schema';
 
@@ -8,7 +8,7 @@ import type { AntwortVon, AuswahlAufgabe } from './schema';
  */
 
 /** Anzeigereihenfolge der Optionen (Indizes in die Inhaltsreihenfolge). */
-export const auswahlReihenfolge = (a: AuswahlAufgabe): number[] => gemischteIndizes(a.optionen.length, a.schluessel);
+export const auswahlReihenfolge = (a: AuswahlAufgabe): number[] => auswahlIndizes(a.optionen.length, a.schluessel);
 
 export function bewerteAuswahl(a: AuswahlAufgabe, antwort: AntwortVon<'auswahl'>): Auswertung {
   const urteil = antwort.wahl === a.richtig ? 'richtig' : 'falsch';

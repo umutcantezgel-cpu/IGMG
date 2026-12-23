@@ -224,7 +224,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
         }
         ding={dingFuerTermin({ titel: v.titel.de, kategorie: v.kategorie })}
         // Das Bild wandert aus der Liste hierher: die Zeichnung in ihre Nische, Fliese und Foto auf die Wand
-        bildStil={morphStil(`v-${v.slug}-bild`)}
+        bildStil={morphStil(`v-${v.slug}-bild`, 'auf-karte')}
         bild={v.bild ? <MedienBild bild={v.bild} sprache={sprache} sizes="100vw" vorladen className="size-full" /> : undefined}
         kennung={
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">

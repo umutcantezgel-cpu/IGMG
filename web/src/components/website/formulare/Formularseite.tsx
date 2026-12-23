@@ -15,6 +15,7 @@ export function FormularKopf({
   oben,
   weiter,
   zierde,
+  zierdeAbMd = false,
   darunter,
 }: {
   titel: string;
@@ -23,6 +24,8 @@ export function FormularKopf({
   oben?: ReactNode;
   weiter?: ReactNode;
   zierde?: ReactNode;
+  /** am Telefon ohne Gegenstand: Der Kopf bleibt kurz, weil das Formular selbst einen trägt */
+  zierdeAbMd?: boolean;
   darunter?: ReactNode;
 }) {
   return (
@@ -49,7 +52,12 @@ export function FormularKopf({
           {weiter ? <div className="pt-3">{weiter}</div> : null}
         </div>
         {zierde ? (
-          <div className="w-60 max-md:-mt-1 max-md:-mb-12 max-md:ml-auto max-md:w-36 md:absolute md:right-8 md:-bottom-6 lg:w-72">
+          <div
+            className={cn(
+              'w-60 md:absolute md:right-8 md:-bottom-6 lg:w-72',
+              zierdeAbMd ? 'max-md:hidden' : 'max-md:-mt-1 max-md:-mb-12 max-md:ml-auto max-md:w-36',
+            )}
+          >
             {zierde}
           </div>
         ) : null}

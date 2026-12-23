@@ -5,7 +5,7 @@ import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode
 import { klassen } from '@/lib/klassen';
 import { LeereWand } from '../LeereWand';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
-import { ArtikelAufmacher, ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
+import { ArtikelAufmacher, ArtikelKarte, ArtikelLegende, ExpertenKarte, VideoKarte } from './WissenKarten';
 import {
   type Anzeige,
   type ArtikelAnzeige,
@@ -238,7 +238,11 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         )}
 
         <div {...feld('artikel')}>
-          <Ebene className={klassen('text-18 font-bold text-tinte-2 md:text-20', !nurEiner && 'pt-4 md:pt-6')}>{texte.artikelTitel}</Ebene>
+          <div className={klassen('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1', !nurEiner && 'pt-4 md:pt-6')}>
+            <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.artikelTitel}</Ebene>
+            {/* Im Aufmacher der Themenseite steht der Satz auf der Buchseite */}
+            {gefArtikel.slice(mitSuche ? 0 : 1).some((a) => !a.text) ? <ArtikelLegende texte={texte} /> : null}
+          </div>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
             {gefArtikel.map((a, i) => {

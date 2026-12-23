@@ -35,8 +35,8 @@ window.baueFilm = ({ himmel, licht, raum, hoch, texte }) => {
   const Z = 60; // halbe Zelle: die Sterne berühren sich an den Spitzen
   const R1 = hoch ? 400 : 330;
   const ort = hoch ? [0, -210] : [400, 0];
-  const FARBEN = ['gold', 'tuerkis-hell', 'papier', 'tuerkis'];
-  const KERNE = ['kobalt', 'papier', 'koralle', 'gold'];
+  const FARBEN = ['gold', 'minze', 'papier', 'salbei'];
+  const KERNE = ['gruen-950', 'zypresse', 'koralle', 'gold'];
   const [spalten, zeilen] = [Math.ceil(B / 2 / 120 / 0.86), Math.ceil(H / 2 / 120 / 0.86)];
   const plaetze = [];
   for (let i = -spalten; i <= spalten; i++)
@@ -52,7 +52,7 @@ window.baueFilm = ({ himmel, licht, raum, hoch, texte }) => {
   const strich = `pathLength="1" stroke-dasharray="1 1" fill="none" vector-effect="none"`;
   const zeichnung = baue(
     `<svg viewBox="${-B / 2} ${-H / 2} ${B} ${H}" style="position:absolute;inset:0;width:100%;height:100%">
-      <g data-kamera><circle data-grund r="1" fill="${farbe('kobalt')}"/>
+      <g data-kamera><circle data-grund r="1" fill="${farbe('zypresse')}"/>
       <g data-riss stroke="${farbe('gold')}" stroke-linejoin="round">
         <circle r="${Z}" ${strich} stroke-width=".7" transform="rotate(-90)"/>
         ${[0, 45, 90, 135].map((w) => `<path d="M${-Z * 1.12} 0H${Z * 1.12}" transform="rotate(${w})" ${strich} stroke-width=".45" stroke-opacity=".7"/>`).join('')}

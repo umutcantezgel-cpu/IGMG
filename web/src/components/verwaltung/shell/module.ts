@@ -74,10 +74,40 @@ export type Modul = {
 };
 
 /**
- * Handlungsmodule: Ihre Zähler zeigen Arbeit, die wartet (Eingänge, Nachrichten, Tickets). Die übrigen Zähler
+ * Module mit einem Zähler. Übersicht, Seitenleiste und Sprungwand nennen dieselbe Zahl: Gezählt wird einmal je Anfrage in
+ * `ladeZaehler` (`server/queries/verwaltung/uebersicht.ts`). Koran-Texte zur Prüfung zählen bei „Freigaben“ mit.
+ */
+export const ZAEHLER_MODULE = [
+  'neuigkeiten',
+  'veranstaltungen',
+  'ankuendigungen',
+  'freigaben',
+  'eingaenge',
+  'postfach',
+  'tickets',
+  'kinderschutz',
+  'anzeige',
+  'lernapp',
+] as const satisfies readonly ModulSchluessel[];
+export type ZaehlerModul = (typeof ZAEHLER_MODULE)[number];
+
+/**
+ * Handlungsmodule: Ihre Zähler zeigen Arbeit, die wartet (Freigaben, Eingänge, Nachrichten, Tickets). Die übrigen Zähler
  * sind Bestand (Neuigkeiten, Veranstaltungen, Ankündigungen) und sehen anders aus.
  */
-export const HANDLUNGS_MODULE = ['eingaenge', 'postfach', 'tickets', 'kinderschutz', 'koran', 'anzeige', 'lernapp'] as const;
+export const HANDLUNGS_MODULE = [
+  'freigaben',
+  'eingaenge',
+  'postfach',
+  'tickets',
+  'kinderschutz',
+  'anzeige',
+  'lernapp',
+] as const satisfies readonly ZaehlerModul[];
+
+/** Ab hier zählt niemand mehr nach: Über 200 steht „200+“ (so weit reicht auch die Warteschlange der Freigaben). */
+export const VIELE = 200;
+export const zaehlerText = (anzahl: number): string => (anzahl > VIELE ? `${VIELE}+` : String(anzahl));
 
 export const MODULE: readonly Modul[] = [
   { schluessel: 'uebersicht', pfad: '/verwaltung', recht: 'uebersicht.lesen', icon: 'uebersicht', gebaut: true },
@@ -197,7 +227,7 @@ export const MODULE: readonly Modul[] = [
     gebaut: true,
     fach: 'religion',
   },
-  // Koran & Hadith (H-Q03/Q04, ADR 0030): Ausgaben, Wortbedeutungen, Tajwid-Texte, Hadith; Zähler = offene religiöse Freigaben
+  // Koran & Hadith (H-Q03/Q04, ADR 0030): Ausgaben, Wortbedeutungen, Tajwid-Texte, Hadith; was zur Prüfung steht, zählt bei „Freigaben“
   {
     schluessel: 'koran',
     pfad: '/verwaltung/koran',

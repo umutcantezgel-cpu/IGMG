@@ -1,0 +1,273 @@
+/*
+ * Startseite: Brunnenwand am Ende (Welle 17, ADR 0055). Je Eintrag ein Stück Wand: Rinne mit Schuppenrelief, darunter eine
+ * Schale. Das Wasser ist ein Streifen in einem Fenster (`overflow: clip`), der beim Rollen von oben hereinfährt; ist er unten,
+ * füllt sich der Spiegel, ein Ring läuft aus und das nächste Stück beginnt. Grundregel = alles gefüllt.
+ */
+.brunnen {
+  --saeule: 7rem;
+  --kopf: 4.5rem;
+  --stein: var(--color-minze);
+  --stein-licht: var(--color-weiss);
+  --stein-schatten: var(--color-salbei);
+  --bett: color-mix(in oklab, var(--color-gruen-950), black 45%);
+  --wasser: var(--color-minze);
+  --gischt: var(--color-weiss);
+  display: grid;
+  grid-template-columns: var(--saeule) minmax(0, 1fr);
+  grid-template-rows: minmax(var(--kopf), auto) auto;
+  --spalt: clamp(1.25rem, 4vw, 4rem);
+  column-gap: var(--spalt);
+}
+.brunnen > h3 {
+  grid-area: 1 / 2;
+  align-self: center;
+}
+.brunnen-lauf {
+  grid-area: 1 / 1 / 3 / 3;
+  display: grid;
+}
+.brunnen-stueck {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--saeule) minmax(0, 1fr);
+  column-gap: var(--spalt);
+  min-block-size: max(40svh, 18rem);
+  view-timeline: --brunnen block;
+}
+.brunnen-stueck:first-child {
+  min-block-size: calc(max(40svh, 18rem) + var(--kopf));
+  > article {
+    margin-block-start: var(--kopf);
+  }
+}
+/* Der Schalenrand läuft als Sims unter dem Text weiter */
+.brunnen-stueck::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--saeule) - 1px) 0;
+  inset-block-end: calc(var(--saeule) * 0.51);
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--stein-licht), color-mix(in oklab, var(--color-weiss) 22%, transparent) 4rem);
+}
+.brunnen-stueck > article {
+  align-self: center;
+  padding-block-end: calc(var(--saeule) * 0.6 + 1.5rem);
+}
+.brunnen-saeule {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.brunnen-kopf {
+  display: block;
+  flex: none;
+  inline-size: 100%;
+  block-size: var(--kopf);
+}
+/* Wandplatte: Rinne zwischen zwei Steinleisten */
+.brunnen-rinne {
+  position: relative;
+  flex: 1;
+  inline-size: calc(var(--saeule) * 0.54);
+  background: var(--bett);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inline-size: calc(var(--saeule) * 0.07);
+    background: linear-gradient(90deg, var(--stein) 2px, var(--stein-schatten) 2px 70%, var(--bett) 70%);
+  }
+  &::before {
+    inset-inline-start: 0;
+    translate: -100% 0;
+  }
+  &::after {
+    inset-inline-end: 0;
+    translate: 100% 0;
+  }
+}
+.brunnen-tief {
+  stop-color: color-mix(in oklab, var(--color-gruen-950), black 35%);
+}
+.brunnen-hoch {
+  stop-color: var(--color-zypresse);
+}
+.brunnen-kante {
+  stroke: color-mix(in oklab, var(--color-salbei) 70%, transparent);
+  stroke-width: 1.25;
+}
+.brunnen-stein {
+  fill: var(--stein);
+}
+.brunnen-licht {
+  fill: var(--stein-licht);
+}
+.brunnen-schatten {
+  fill: var(--stein-schatten);
+}
+.brunnen-rand {
+  fill: color-mix(in oklab, var(--stein-licht), var(--stein) 55%);
+}
+.brunnen-fuge {
+  stroke: color-mix(in oklab, var(--stein-schatten) 55%, transparent);
+}
+.brunnen-rippe {
+  fill: color-mix(in oklab, var(--stein-schatten) 55%, transparent);
+}
+.brunnen-innen {
+  fill: var(--bett);
+}
+.brunnen-wurf {
+  fill: color-mix(in oklab, black 28%, transparent);
+}
+/* Zwischen zwei Stücken läuft die Rinne hinter der Schale durch */
+.brunnen-stueck:not(:last-child) .brunnen-rinne {
+  margin-block-end: calc(var(--saeule) * -0.61);
+}
+.brunnen-stueck:not(:last-child) .brunnen-strom {
+  inset-block-end: calc(var(--saeule) * 0.5);
+}
+.brunnen-stueck:not(:last-child) .brunnen-glanz {
+  block-size: calc(100% - var(--saeule) * 0.6);
+}
+/* Das Wasser fällt vor dem hinteren Rand in die Schale */
+.brunnen-strom,
+.brunnen-ueber {
+  position: absolute;
+  overflow: clip;
+  z-index: 1;
+}
+.brunnen-strom {
+  inset: 0;
+  inset-block-end: calc(var(--saeule) * -0.11);
+}
+.brunnen-strom {
+  z-index: 2;
+}
+/* Über den Rand der vorigen Schale nach unten */
+.brunnen-ueber {
+  inset-block-start: calc(var(--saeule) * -0.485);
+  block-size: calc(var(--saeule) * 0.5);
+  inline-size: calc(var(--saeule) * 0.24);
+  border-start-start-radius: 40% 0.5rem;
+  border-start-end-radius: 40% 0.5rem;
+}
+/* Erstes Stück: aus der Mitte der Rosette */
+.brunnen-stueck:first-child .brunnen-ueber {
+  inset-block-start: calc(var(--saeule) * 0.43);
+  block-size: calc(var(--saeule) * 0.22);
+  inline-size: calc(var(--saeule) * 0.098);
+  border-radius: 0;
+}
+.brunnen-wasser {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--wasser), var(--color-salbei) 40%),
+    var(--wasser) 14%,
+    color-mix(in oklab, var(--wasser), var(--gischt) 55%) 42% 58%,
+    var(--wasser) 86%,
+    color-mix(in oklab, var(--wasser), var(--color-salbei) 40%)
+  );
+}
+.brunnen-schaum {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  inline-size: 100%;
+  block-size: 0.875rem;
+  fill: var(--gischt);
+}
+/* Schuppen scheinen durch das Wasser */
+.brunnen-glanz {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0.5;
+}
+.brunnen-schale {
+  position: relative;
+  flex: none;
+  z-index: 1;
+  inline-size: 100%;
+  margin-block-start: calc(var(--saeule) * -0.02);
+}
+.brunnen-spiegel,
+.brunnen-ring {
+  position: absolute;
+  inset-block-start: calc(var(--saeule) * 0.045);
+  inset-inline: 8.5%;
+  block-size: calc(var(--saeule) * 0.118);
+  border-radius: 50%;
+}
+.brunnen-spiegel {
+  background: radial-gradient(closest-side, var(--gischt) 30%, var(--wasser) 62%);
+}
+.brunnen-ring {
+  border: 2px solid var(--gischt);
+  opacity: 0;
+}
+html[data-nacht] .brunnen {
+  --stein: color-mix(in oklab, var(--color-minze) 58%, var(--color-gruen-950));
+  --stein-licht: color-mix(in oklab, var(--color-gruen-100) 72%, var(--color-gruen-950));
+  --stein-schatten: color-mix(in oklab, var(--color-salbei) 70%, var(--color-gruen-950));
+  --wasser: color-mix(in oklab, var(--color-minze) 70%, var(--color-salbei));
+  --gischt: color-mix(in oklab, var(--color-gruen-100) 80%, var(--color-salbei));
+}
+@media (width < 48rem) {
+  .brunnen {
+    --saeule: 4rem;
+    --kopf: 2.625rem;
+  }
+}
+/*
+ * Reihenfolge aus Fensterhöhen statt aus Anteilen: Das Wasser läuft los, wenn das Stück bei 56svh beginnt, und ist unten, wenn
+ * es bei 66svh endet. So steht seine Spitze bei jeder Texthöhe in der Bildmitte und das nächste Stück schließt an.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .brunnen-wasser {
+      animation: brunnen-lauf linear both;
+      animation-timeline: --brunnen;
+      animation-range: cover 46svh cover calc(100% - 66svh);
+    }
+    .brunnen-ueber > .brunnen-wasser {
+      animation-range: cover 42svh cover 46svh;
+    }
+    .brunnen-spiegel {
+      animation: brunnen-spiegel linear both;
+      animation-timeline: --brunnen;
+      animation-range: cover calc(100% - 67svh) cover calc(100% - 59svh);
+    }
+    .brunnen-ring {
+      animation: brunnen-ring linear both;
+      animation-timeline: --brunnen;
+      animation-range: cover calc(100% - 62svh) cover calc(100% - 50svh);
+    }
+  }
+}
+@keyframes brunnen-lauf {
+  from {
+    translate: 0 calc(-100% - 1rem);
+  }
+}
+@keyframes brunnen-spiegel {
+  from {
+    scale: 0;
+  }
+}
+@keyframes brunnen-ring {
+  from {
+    scale: 0.35;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}

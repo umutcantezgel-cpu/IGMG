@@ -2,38 +2,9 @@ import { stern } from '@/lib/ornament/stern';
 
 /**
  * Gegenstände für den Kopf der Formularseiten (`FormularKopf`, ADR 0055), je Seite einer: Er sagt vor dem ersten Feld, worum es
- * geht. Zeichenfläche 280 × 240, dekorativ; Schatten nach der Sonne (`packliste-schatten`).
+ * geht. Zeichenfläche 280 × 240, dekorativ; Schatten nach der Sonne (`packliste-schatten`). Voranmeldung: `Schultasche.tsx`.
  */
 const SVG = { 'aria-hidden': true, viewBox: '0 0 280 240', className: 'h-auto w-full overflow-visible' } as const;
-
-/** Voranmeldung: die gepackte Schultasche */
-export function Schultasche() {
-  return (
-    <svg {...SVG}>
-      <path d="M50 92H230V224C230 232 224 238 216 238H64C56 238 50 232 50 224Z" className="packliste-schatten fill-tinte/30" />
-      {/* Was herausschaut: Lineal, Heft, Stift */}
-      <g transform="rotate(-9 92 80)">
-        <rect x="78" y="10" width="30" height="110" className="fill-gold" />
-        <path d="M78 24H92M78 38H88M78 52H92M78 66H88" strokeWidth="3" className="stroke-tinte" />
-      </g>
-      <g transform="rotate(5 160 70)">
-        <rect x="122" y="24" width="72" height="96" rx="5" className="fill-kobalt" />
-        <rect x="136" y="40" width="44" height="22" rx="3" className="fill-papier" />
-      </g>
-      <g transform="rotate(16 214 70)">
-        <path d="M202 34L211 14L220 34V120H202Z" className="fill-papier" />
-        <path d="M207.5 22L211 14L214.5 22Z" className="fill-tinte" />
-        <path d="M202 34H220V120H202Z" className="fill-minze" />
-      </g>
-      <rect x="44" y="84" width="192" height="150" rx="22" className="fill-koralle" />
-      <path d="M44 106C44 94 54 84 66 84H214C226 84 236 94 236 106V146C200 168 80 168 44 146Z" className="fill-gruen-700" />
-      <path d="M54 140C96 158 184 158 226 140" fill="none" strokeWidth="3" strokeDasharray="7 6" className="stroke-gold" />
-      <path d={stern(8, 26, 19)} transform="translate(140 158)" strokeWidth="5" className="fill-gold stroke-papier" />
-      <path d={stern(8, 11, 8)} transform="translate(140 158)" className="fill-gruen-950" />
-      <rect x="82" y="190" width="116" height="34" rx="10" fill="none" strokeWidth="4" className="stroke-papier" />
-    </svg>
-  );
-}
 
 /** Newsletter: drei Briefe, je Sprache einer */
 export function DreiBriefe() {

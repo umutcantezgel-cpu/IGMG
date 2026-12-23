@@ -206,6 +206,7 @@
     "saetze": "Cümleler",
     "sitzt": "Artık biliyorsun",
     "faellig": "{n, plural, =0 {Şu an tekrar zamanı gelen bir şey yok. Rahatça yeni bir şey öğren.} one {Bugün # kayıt yine sırada.} other {Bugün # kayıt yine sırada.}}",
+    "unsicher": "{n, plural, one {Bugün tekrar zamanı gelen bir şey yok. # kayıt henüz tam oturmadı, istersen hemen çalış.} other {Bugün tekrar zamanı gelen bir şey yok. # kayıt henüz tam oturmadı, istersen hemen çalış.}}",
     "wiederholen": "Tekrar et",
     "kurswahl": "Kurs seç",
     "suchen": "Kelime ara",
@@ -383,7 +384,10 @@
     "fertigText": "{gesamt, number} görevden {richtig, number} tanesi ilk denemede doğru.",
     "xp": "{n, number} XP",
     "zurueck": "Öğrenme yoluna dön",
-    "leer": "Bu derste burada çalışılacak görev henüz yok."
+    "leer": "Bu derste burada çalışılacak görev henüz yok.",
+    "hoerenSpaeter": "{n, plural, one {# dinleme alıştırması} other {# dinleme alıştırması}} daha sonra eklenecek.",
+    "weiterMit": "Devam: {titel}",
+    "weiterNaechste": "Sonraki derse geç"
   },
   "abschluss": {
     "tagesziel": "Günlük hedef",

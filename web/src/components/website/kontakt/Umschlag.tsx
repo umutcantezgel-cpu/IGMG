@@ -5,6 +5,7 @@ import { Text } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { stern } from '@/lib/ornament/stern';
+import { basisUrl } from '@/lib/seo/metadaten';
 import { telefonHref } from '@/lib/telefon';
 import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 
@@ -12,6 +13,18 @@ import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 const ZEILE = 'block w-full min-h-12 border-b-2 border-tinte/25 font-display leading-tight font-bold wrap-anywhere text-tinte';
 const GROSS = `${ZEILE} text-[clamp(1.25rem,calc(150cqi/var(--zeichen)),5rem)]`;
 const zeichen = (text: string) => ({ '--zeichen': Math.max(text.length, 14) }) as CSSProperties;
+
+const ohneWww = (host: string) => host.replace(/^www\./, '');
+/** Diese Website, unter ihrer heutigen und ihrer vorgesehenen Adresse (Vorgabe im Seiteninhalt) */
+const EIGENE = ['igmg-wetzlar.de', ohneWww(new URL(basisUrl()).host)];
+
+/** Eine andere Website der Gemeinde. Die eigene steht nicht im Brief: Wer ihn liest, ist schon hier. */
+function andereWebsite(wert: string | null): URL | null {
+  const adresse = wert?.includes('://') ? wert : `https://${wert}`;
+  if (!wert || !URL.canParse(adresse)) return null;
+  const url = new URL(adresse);
+  return url.protocol === 'https:' && !EIGENE.includes(ohneWww(url.host)) ? url : null;
+}
 
 /** Briefmarke mit der Fliese der Moschee, darüber der Stempel mit dem Ort. */
 function Marke({ name }: { name: string }) {
@@ -50,7 +63,7 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
   const [t, tf] = await Promise.all([getTranslations('kontakt'), getTranslations('fuss')]);
   const telefon = angabe(kontakt.telefon);
   const telefonZiel = telefonHref(telefon);
-  const website = angabe(kontakt.website);
+  const website = andereWebsite(angabe(kontakt.website));
   const notfall = angabe(kontakt.notfallTelefon);
   const notfallZiel = telefonHref(notfall);
   const adresse = angabe(kontakt.adresse);
@@ -92,7 +105,17 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
                   )}
                 </li>
               ) : null}
-              {website ? <li className={`${ZEILE} flex items-center text-20 md:max-w-1/2 md:text-24`}>{website}</li> : null}
+              {website ? (
+                <li>
+                  <a
+                    href={website.href}
+                    rel="noopener noreferrer"
+                    className={`${ZEILE} flex items-center text-20 no-underline hover:border-koralle hover:text-koralle md:max-w-1/2 md:text-24`}
+                  >
+                    {website.host}
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </section>
           {adresse || notfall ? (

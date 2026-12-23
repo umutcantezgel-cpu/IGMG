@@ -60,6 +60,7 @@ export default async function IslamischesWissenSeite() {
     artikelLeer: t('artikel.leer'),
     weiterlesen: t('artikel.weiter'),
     artikelBeispiel: t('artikel.beispiel'),
+    artikelDa: t('artikel.da'),
     videosLeer: t('videos.leer'),
     videoAnsehen: t('videos.ansehen'),
     videoHinweis: t('videos.hinweis'),
@@ -76,8 +77,8 @@ export default async function IslamischesWissenSeite() {
 
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
+      {/* Ohne Kopfbogen: Gleich darunter steht die Wand mit den Nischen aller Themen */}
       <PageHeader
-        seite="islamisches-wissen"
         wand="islam"
         kennung={t('eyebrow')}
         titel={t('titel')}

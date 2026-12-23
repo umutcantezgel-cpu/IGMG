@@ -251,8 +251,8 @@ export async function Nachrichtenwand({
               reihe
                 ? 'grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[auto_1fr]'
                 : i === 0
-                  ? 'lg:grid-rows-[minmax(20rem,1fr)_auto]'
-                  : 'sm:grid-cols-2',
+                  ? 'grid-cols-1 lg:grid-rows-[minmax(20rem,1fr)_auto]'
+                  : 'grid-cols-1 sm:grid-cols-2',
             )}
           >
             <div

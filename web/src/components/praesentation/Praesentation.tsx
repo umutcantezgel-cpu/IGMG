@@ -79,11 +79,11 @@ const TELEFON_HOEHE = 844;
 const TELEFON_RADIUS = 36;
 const TELEFON_GEHAEUSE = 10;
 /**
- * Hervorhebung: 5-px-Ring in Gold mit dunkler Kontur (auf hellen wie dunklen Seiten sichtbar) und gedämpfte Umgebung
- * (tinte, 34 %) über einen Schatten bis an den Rand. Farben aus den Tokens; für Ringbreiten und Dämpfung gibt es keine.
+ * Hervorhebung: 5-px-Ring in Gold mit dunkler Kontur (auf hellen wie dunklen Seiten sichtbar) und gedämpfte Umgebung über
+ * einen Schatten bis an den Rand – immer in der dunklen Tinte des Tages, nachts stärker (`--marke-daempfung`, nacht.css).
  */
 const MARKE_SCHATTEN =
-  '0 0 0 5px var(--color-gold), 0 0 0 7px var(--color-gruen-950), 0 0 0 200vmax color-mix(in srgb, var(--color-tinte) 34%, transparent)';
+  '0 0 0 5px var(--color-gold), 0 0 0 7px var(--color-gruen-950), 0 0 0 200vmax color-mix(in srgb, var(--tag-tinte) var(--marke-daempfung), transparent)';
 
 /** Zweite Wege im Abschlussbild: Kontur in der Schriftfarbe des Himmels, auf Zeigen gefüllt. */
 const ENDE_KNOPF =
@@ -158,7 +158,6 @@ export function Praesentation({
   const wellenRef = useRef<HTMLSpanElement>(null);
   const regieRef = useRef<Regie | null>(null);
   const markiertRef = useRef<Element | null>(null);
-  const verdecktRef = useRef(0);
   const ruheRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const ladeUhrRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const nochmalRef = useRef<HTMLButtonElement>(null);
@@ -169,18 +168,23 @@ export function Praesentation({
   const schritt = schritte[index];
   const texte = spieler[sprache];
 
-  // Höhe der Untertitel-Leiste: Telefonansicht und Scrollziele rechnen mit ihr
+  // Höhe der Untertitel-Leiste: Die Bühne endet über ihr. Gemessen wird der Inhalt samt Fortschritt; die Leiste bleibt so hoch
+  // wie beim längsten Satz bisher, sonst wechselte die Seite im Rahmen mit jedem Satz ihre Größe. Neu gemessen wird, wenn sich
+  // die Breite ändert oder die Untertitel an- und ausgehen.
   useEffect(() => {
-    const leiste = leisteRef.current;
-    if (!leiste) return;
-    const beobachter = new ResizeObserver(() => setLeisteHoehe(leiste.offsetHeight));
-    beobachter.observe(leiste);
+    const inhalt = leisteRef.current;
+    const fortschritt = inhalt?.previousElementSibling;
+    if (!inhalt || !fortschritt) return;
+    let breite = 0;
+    const beobachter = new ResizeObserver(() => {
+      const hoehe = inhalt.offsetHeight + fortschritt.clientHeight;
+      const neu = inhalt.offsetWidth !== breite;
+      breite = inhalt.offsetWidth;
+      setLeisteHoehe((h) => (neu ? hoehe : Math.max(h, hoehe)));
+    });
+    beobachter.observe(inhalt);
     return () => beobachter.disconnect();
-  }, []);
-
-  useEffect(() => {
-    verdecktRef.current = ansicht === 'voll' ? leisteHoehe : 0;
-  }, [ansicht, leisteHoehe]);
+  }, [untertitel]);
 
   // Hervorhebung folgt dem Element in jedem Bild (Scrollen, Nachladen, Größenwechsel) – ohne React-Neuzeichnen
   useEffect(() => {
@@ -196,7 +200,7 @@ export function Praesentation({
           const r = element.getBoundingClientRect();
           kasten = sichtbarerKasten(
             { links: r.left, oben: r.top, breite: r.width, hoehe: r.height },
-            { links: 0, oben: 0, breite: rahmen.clientWidth, hoehe: rahmen.clientHeight - verdecktRef.current },
+            { links: 0, oben: 0, breite: rahmen.clientWidth, hoehe: rahmen.clientHeight },
           );
         }
         if (kasten) {
@@ -334,7 +338,8 @@ export function Praesentation({
         markiertRef.current = null;
         setPhase('ende');
       },
-      verdeckt: () => verdecktRef.current,
+      // Die Bühne endet über der Leiste, im Rahmen ist nichts verdeckt
+      verdeckt: () => 0,
     });
     regieRef.current = regie;
     return regie;
@@ -496,9 +501,15 @@ export function Praesentation({
                 width: TELEFON_BREITE,
                 height: `min(${TELEFON_HOEHE}px, calc(100% - ${leisteHoehe}px - var(--spacing) * 12))`,
                 borderRadius: TELEFON_RADIUS,
-                outline: `${TELEFON_GEHAEUSE}px solid var(--color-tinte)`,
+                outline: `${TELEFON_GEHAEUSE}px solid var(--tag-tinte)`,
               }
-            : { top: 0, width: '100%', height: '100%', borderRadius: 0, outline: '0 solid var(--color-tinte)' }
+            : {
+                top: 0,
+                width: '100%',
+                height: `calc(100% - ${leisteHoehe}px)`,
+                borderRadius: 0,
+                outline: '0 solid var(--tag-tinte)',
+              }
         }
       >
         <iframe ref={rahmenRef} title={texte.rahmenTitel} tabIndex={pausiert ? 0 : -1} className="block size-full border-0 bg-papier" />
@@ -526,7 +537,7 @@ export function Praesentation({
             <path
               d="M4 2.5 L4 19 L8.6 14.9 L11.6 21.5 L14.6 20.2 L11.7 13.7 L17.8 13.4 Z"
               fill="var(--color-weiss)"
-              stroke="var(--color-tinte)"
+              stroke="var(--tag-tinte)"
               strokeWidth="1.4"
               strokeLinejoin="round"
             />
@@ -547,10 +558,10 @@ export function Praesentation({
 
       {/* Untertitel-Leiste mit Fortschritt und Kennzeichnung der künstlichen Stimme */}
       <div
-        ref={leisteRef}
         lang={sprache}
         data-praesentation="leiste"
-        className={cn('absolute inset-x-0 bottom-0 z-10 bg-gruen-950', phase === 'start' && 'invisible')}
+        className={cn('absolute inset-x-0 bottom-0 z-10 flex flex-col bg-gruen-950', phase === 'start' && 'invisible')}
+        style={{ minHeight: leisteHoehe }}
       >
         <div aria-hidden className="flex gap-1">
           {stuecke.map((k) => (
@@ -572,7 +583,10 @@ export function Praesentation({
             </span>
           ))}
         </div>
-        <div className="mx-auto flex min-h-24 max-w-(--container-inhalt) items-center gap-4 px-4 py-4 md:px-8">
+        <div
+          ref={leisteRef}
+          className="m-auto flex min-h-24 w-full max-w-(--container-inhalt) items-center gap-4 px-4 py-4 max-md:flex-col max-md:gap-2 md:px-8"
+        >
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill border border-gruen-100/40 px-3 py-1 text-16 text-gruen-100">
             <AudioLines aria-hidden className="size-4" />
             {texte.kiMarke}
@@ -584,7 +598,12 @@ export function Praesentation({
               während des Laufs stumm wird (Ladefehler oder verweigerte Wiedergabe). */}
           <p
             aria-live="polite"
-            className={cn('visible flex-1 text-center text-20 font-bold text-balance md:text-30 md:leading-snug', !untertitel && 'sr-only')}
+            className={cn(
+              // Zwei Zeilen (am Telefon vier) haben immer Platz; sehr lange Sätze stehen etwas kleiner
+              'visible text-center text-20 font-bold text-balance max-md:w-full md:flex-1 md:leading-snug',
+              (schritt?.text.length ?? 0) > 130 ? 'md:text-24' : 'md:text-30',
+              untertitel ? 'flex min-h-[4lh] flex-col justify-center md:min-h-21' : 'sr-only',
+            )}
           >
             {phase === 'laeuft' && schritt && (
               <>

@@ -33,9 +33,9 @@ export async function SechsHimmel() {
               auslauf="himmel-auslauf"
               className="top-auto -z-10 h-3/4 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden"
             />
-            <div className="flex flex-col gap-1 p-4 max-md:py-5 md:p-5">
+            <div className="flex flex-col gap-1 p-4 max-md:py-5 md:p-5 md:max-lg:px-2.5">
               <span className="font-display text-24 leading-tight font-bold lg:text-30">{tl(g)}</span>
-              <span className="text-18 leading-snug hyphens-auto text-licht-text-2">{tg(g)}</span>
+              <span className="text-18 leading-snug hyphens-auto text-licht-text-2 md:max-lg:text-16">{tg(g)}</span>
             </div>
           </li>
         ))}

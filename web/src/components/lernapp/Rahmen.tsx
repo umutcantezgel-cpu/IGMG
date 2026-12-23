@@ -1,6 +1,6 @@
 import { ChartNoAxesColumnIncreasing, House, Library, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Footer } from '@/components/website/Footer';
+import { FussSchmal } from '@/components/website/fuss/Schmal';
 import { Header } from '@/components/website/Header';
 import { LichtDerZeit } from '@/components/website/LichtDerZeit';
 import type { SprachEintrag } from '@/components/website/kopf/Sprachwahl';
@@ -23,7 +23,7 @@ const NAV = [
 /**
  * Rahmen jeder Seite im Lernbereich – derselbe wie auf der Website (eine Website, ein Rahmen): Sprunglink, Kopfzeile der
  * Website (Logo, Hauptmenü, Suche, Sprachwahl, Anmelden; „Bildung“ ist markiert), darunter die Leiste „Lernen“ mit den
- * vier Bereichen, Hauptinhalt, Hinweisband des Lernbereichs und die Fußzeile der Website. So führt von jeder Seite ein
+ * vier Bereichen, Hauptinhalt, Hinweisband des Lernbereichs und der schmale Fuß (`fuss/Schmal.tsx`). So führt von jeder Seite ein
  * Klick zurück auf die Website und von jeder Website-Seite einer in den Lernbereich.
  *
  * Kopf und Fuß der Website stehen in der passenden Website-Sprache (`src/i18n/request.ts`: tr bleibt tr, de und ar
@@ -116,7 +116,7 @@ export async function Rahmen({
       <main id="inhalt" tabIndex={-1} className="raster-lernseite pb-abschnitt focus:outline-none">
         {children}
       </main>
-      <section aria-label={t('rahmen.hinweisband')} className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+      <section aria-label={t('rahmen.hinweisband')} data-hinweisband className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
         <div className="flex flex-col gap-4 border-t-2 border-tinte py-6">
           <p className="max-w-einleitung text-16 text-tinte-2">{t('rahmen.geraet')}</p>
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
@@ -153,7 +153,7 @@ export async function Rahmen({
         </div>
       </section>
       <div data-website-rahmen {...website}>
-        <Footer vorabladen={false} />
+        <FussSchmal />
       </div>
     </>
   );

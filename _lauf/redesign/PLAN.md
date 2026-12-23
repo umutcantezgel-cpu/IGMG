@@ -43,6 +43,7 @@ Nachbauten einzelner Seiten.
 | 14 | Lern-App, Mein Bereich und Verwaltung nach der Jury, Bausteine freier Seiten, Wandbord, Tablet-Breiten | fertig |
 | 15 | Bewegung nach der zweiten Jury (`WELLE-15.md`): Startbühne, Seitenköpfe, Lern-App, Verwaltung | fertig |
 | 16 | Bilder, die etwas sagen: Terminzeichnungen, Teilen-Vorschau, Werte als Säulengang, Nischenwand, Koransatz, Kalenderleiste, Verwaltung | fertig |
+| 17 | Flüssig bis zur letzten Seite, Dinge mit eigenem Handwerk: Seitenwechsel, Brunnen, Kandil, Cüz-Kasten, Werkstücke, Lektionsende (`WELLE-17.md`) | läuft |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -75,3 +76,6 @@ Nachbauten einzelner Seiten.
 - 23.12.2026: Welle 15 fertig: Schreiben mit Vorschau und Stand, Seiteninhalte als Liste, Reihenfolgen zum Ziehen, Protokoll nach Tagen; Karte →
   Detail ohne leeres Papier, Blättern im Koran nimmt den Namen mit (ADR 0055 „Flüssig“ Nr. 20–21, „Verwaltung: Schreiben“). Auswahlfelder behalten
   nach dem Speichern ihre Wahl (`lib/formulare/auswahl.ts`).
+- 23.12.2026: Dritte Lieferung live (`10560b4c`). Danach auf dem Arbeitszweig: Kurse mit Kursbuch-Vorschau, Lehrplan-Stufen zum Ziehen, „Alle Einblicke“
+  im Protokoll. Dritte Design-Jury am fertigen Bau (gemessene Bewegung, Wege am Telefon, Momente, Anmeldebereiche, breite Schirme und Nacht);
+  daraus Welle 17 (`WELLE-17.md`).

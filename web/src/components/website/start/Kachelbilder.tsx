@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { cacheLife, cacheTag } from 'next/cache';
 import type { CSSProperties } from 'react';
+import { Leseband } from '@/components/website/start/Leseband';
 import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
 import { lichtabschnitte } from '@/components/website/veranstaltungen/wochenachse';
+import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { TAG } from '@/lib/cache/tags';
 import glyphenDaten from '@/lib/elifbe/glyphen.json';
@@ -41,6 +43,34 @@ export async function SurenPfeiler() {
       <path d={balken(false)} className="fill-gold" />
       <path d={balken(true)} className="fill-minze" />
     </svg>
+  );
+}
+
+/** Koran: Wer schon liest, findet hier sein Lesebändchen und den Weg zurück an die Stelle. */
+export async function KoranLeseband({ sprache }: { sprache: Locale }) {
+  const [{ suren }, t] = await Promise.all([ladeQuranStand(), getTranslations('quranSeite.uebersicht')]);
+  if (!suren.length) return null;
+  return (
+    <Leseband
+      namen={suren.map((s) => s.umschrift)}
+      pfadSure={pfadFuer({ pathname: '/quran/[sure]', params: { sure: '__s__' } }, sprache)}
+      pfadCuz={pfadFuer({ pathname: '/quran/cuz/[nr]', params: { nr: '__n__' } }, sprache)}
+      texte={{
+        titel: t('weiterlesenTitel'),
+        stelle: t.raw('weiterlesenStelle') as string,
+        stelleCuz: t.raw('weiterlesenCuz') as string,
+      }}
+      band={
+        <span aria-hidden className="kachel-band">
+          <svg viewBox="0 0 36 72">
+            <path d="M0 0H36V72L18 54 0 72Z" className="fill-gold" />
+            <path d="M3.5 0V63M32.5 0V63" fill="none" strokeWidth="1.6" strokeDasharray="5 4" className="stroke-gold-tief" />
+            <path d="M0 14H36M0 19H36" strokeWidth="1.6" className="stroke-gold-tief" />
+            <path d={stern(8, 9.5, 7)} transform="translate(18 35)" className="fill-gruen-950" />
+          </svg>
+        </span>
+      }
+    />
   );
 }
 

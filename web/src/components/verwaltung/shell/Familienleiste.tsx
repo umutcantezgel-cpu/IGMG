@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { cn } from '@/lib/utils';
-import type { Fach } from './module';
+import { type Fach, zaehlerText } from './module';
 import { type Fachangabe, type SeitenleistenEintrag, wartende } from './Seitenleiste';
 import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
@@ -102,7 +102,7 @@ export function Familienleiste({
                 {kurz}
                 {wartet.length ? (
                   <span className="absolute top-1.5 right-1.5 grid min-w-6 place-items-center rounded-pill bg-weiss px-1.5 text-16 leading-6 text-tinte tabular-nums">
-                    <span aria-hidden>{wartet.reduce((n, e) => n + (e.zaehler ?? 0), 0)}</span>
+                    <span aria-hidden>{zaehlerText(wartet.reduce((n, e) => n + (e.zaehler ?? 0), 0))}</span>
                     <span className="sr-only">{wartet.map((e) => `${e.label}: ${e.zaehlerLabel}`).join(', ')}</span>
                   </span>
                 ) : null}
@@ -143,7 +143,7 @@ export function Familienleiste({
                             <span className="min-w-0 flex-1">{e.label}</span>
                             {zeigtZaehler ? (
                               <span className="tabular-nums">
-                                <span aria-hidden>{e.zaehler}</span>
+                                <span aria-hidden>{zaehlerText(e.zaehler ?? 0)}</span>
                                 <span className="sr-only">{e.zaehlerLabel}</span>
                               </span>
                             ) : null}

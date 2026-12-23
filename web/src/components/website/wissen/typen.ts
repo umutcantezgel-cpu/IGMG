@@ -17,6 +17,7 @@ export type WissenTexte = {
   artikelLeer: string;
   weiterlesen: string;
   artikelBeispiel: string;
+  artikelDa: string;
   videosLeer: string;
   videoAnsehen: string;
   videoHinweis: string;

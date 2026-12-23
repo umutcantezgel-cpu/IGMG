@@ -15,6 +15,7 @@ import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { cn } from '@/lib/utils';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
+import { Brunnen } from './Brunnen';
 import { DachverbandKarte, EXTERN_LINK, sprachHinweis } from './DachverbandKarte';
 import { HutbaKarte } from './HutbaKarte';
 
@@ -138,40 +139,36 @@ export async function DachverbandAbschnitt(props: Variante) {
         className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
       />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
-        <Abschnittskopf
-          id="dachverband-titel"
-          titel={t('abschnitt.titel')}
-          text={t('abschnitt.text')}
-          ziel="/igmg"
-          zielText={t('abschnitt.mehrIgmg')}
-          ton="dunkel"
-        />
-        <div
-          className={cn('grid items-start gap-x-16 gap-y-10', hutba && themen.length ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : '')}
-        >
-          {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} ton="gold" className="lg:sticky lg:top-8" /> : null}
-          {themen.length ? (
-            <div className="haus-wisch-rahmen flex min-w-0 flex-col [--perle:var(--color-gold)] [--schnur:var(--color-weiss)]">
-              <h3 className="pb-4 text-24 font-semibold md:border-b md:border-weiss/25">{t('abschnitt.themenTitel')}</h3>
-              {/* Telefon: helle Blätter nebeneinander zum Wischen statt drei langer Texte untereinander */}
-              <ul className="haus-wisch md:grid md:grid-cols-2 md:gap-x-10 lg:flex lg:flex-col">
-                {themen.map((e) => (
-                  <li key={e.schluessel} className="border-weiss/25 max-md:bg-papier max-md:text-tinte md:border-b">
-                    <DachverbandKarte
-                      eintrag={e}
-                      sprache={sprache}
-                      stufe="h4"
-                      rahmen={false}
-                      ton="dunkel"
-                      className="px-5 pt-6 pb-4 md:px-0 md:py-7 lg:pl-40"
-                    />
-                  </li>
-                ))}
-              </ul>
-              <span aria-hidden className="wisch-schnur" />
-            </div>
-          ) : null}
+        <div className={cn('grid items-start gap-x-16 gap-y-10', hutba && 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
+          <Abschnittskopf
+            id="dachverband-titel"
+            titel={t('abschnitt.titel')}
+            text={t('abschnitt.text')}
+            ziel="/igmg"
+            zielText={t('abschnitt.mehrIgmg')}
+            ton="dunkel"
+            className={hutba ? 'lg:grid-cols-1' : undefined}
+          />
+          {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} ton="gold" /> : null}
         </div>
+        {themen.length ? (
+          <Brunnen
+            titel={<h3 className="text-24 font-semibold text-balance md:text-30">{t('abschnitt.themenTitel')}</h3>}
+            eintraege={themen.map((e) => ({
+              schluessel: e.schluessel,
+              inhalt: (
+                <DachverbandKarte
+                  eintrag={e}
+                  sprache={sprache}
+                  stufe="h4"
+                  rahmen={false}
+                  ton="dunkel"
+                  className="h-auto px-0 pt-6 pb-0 md:px-0 lg:pl-40"
+                />
+              ),
+            }))}
+          />
+        ) : null}
       </div>
     </section>
   );

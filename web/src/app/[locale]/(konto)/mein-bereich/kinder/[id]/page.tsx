@@ -99,12 +99,13 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
   const gruppenName = new Map(uebersicht.gruppen.map((g) => [g.id, g.name]));
   const ortVon = new Map(uebersicht.gruppen.map((g) => [g.id, g.ort]));
   const termine = uebersicht.naechste;
-  const naechster = termine.find((x) => !x.ausgefallen) ?? null;
-  const danach = termine.filter((x) => x !== naechster).slice(0, 3);
   const gemeldet = [...new Map(uebersicht.fehlmeldungen.map((f) => [f.datum, f])).values()];
+  const gemeldeteTage = new Set(gemeldet.map((f) => f.datum));
+  // Nächster Termin, zu dem das Kind kommt (wie auf dem Start und unter „Meine Kinder“, `kinderDerEltern`)
+  const naechster = termine.find((x) => !x.ausgefallen && !gemeldeteTage.has(x.datum)) ?? null;
+  const danach = termine.filter((x) => x !== naechster).slice(0, 3);
   // EK-1: die nächsten drei Termine als Auswahl (ohne ausgefallene, je Tag einmal, höchstens 60 Tage voraus) – Datum vom
   // Server in der Seitensprache, nie im Format der Browsersprache
-  const gemeldeteTage = new Set(gemeldet.map((f) => f.datum));
   const fehlTermine: FehlTermin[] = [
     ...new Map(termine.filter((x) => !x.ausgefallen && x.datum <= tagPlus(heute, 60)).map((x) => [x.datum, x])).values(),
   ]
@@ -309,7 +310,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                 {danach.map((x) => (
                   <span key={x.id} className="whitespace-nowrap tabular-nums">
                     <span className={cn(x.ausgefallen && 'line-through')}>{datumText(x.datum, sprache)}</span>
-                    {x.ausgefallen ? ` (${t('ausgefallen')})` : null}
+                    {x.ausgefallen ? ` (${t('ausgefallen')})` : gemeldeteTage.has(x.datum) ? ` (${t('fehlen.schonGemeldet')})` : null}
                   </span>
                 ))}
               </p>

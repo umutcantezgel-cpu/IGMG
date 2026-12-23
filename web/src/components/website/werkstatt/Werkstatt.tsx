@@ -499,7 +499,7 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
             )}
           </div>
         </section>
-        <section id="ausmalbuch" aria-labelledby="werkstatt-ausmalbuch" className="scroll-mt-4 bg-gold text-tinte">
+        <section id="ausmalbuch" aria-labelledby="werkstatt-ausmalbuch" className="goldbuehne scroll-mt-4 text-tinte">
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
             {kopfAusmalbuch}
             {nah ? (

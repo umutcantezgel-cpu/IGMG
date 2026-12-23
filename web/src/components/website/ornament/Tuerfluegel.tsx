@@ -2,7 +2,7 @@ import { Holzfeld } from './Holzfeld';
 
 /**
  * Türflügel (ADR 0055): zwei Flügel nach dem Vorbild osmanischer Holztüren mit dem 72°-Muster. Beim Öffnen des Dialogs
- * gleiten sie auseinander (B-03, `fluegel-auf`), der Inhalt steht dahinter schon fertig. Rein dekorativ, nie im Weg.
+ * gleiten sie auseinander (B-03, Übergänge in kopfzeile.css), der Inhalt steht dahinter schon fertig. Rein dekorativ, nie im Weg.
  */
 export function Tuerfluegel() {
   return (

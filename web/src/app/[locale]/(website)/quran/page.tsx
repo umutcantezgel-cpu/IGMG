@@ -13,6 +13,7 @@ import { SurenRegister } from '@/components/website/quran/SurenRegister';
 import { SurenSkyline } from '@/components/website/quran/SurenSkyline';
 import { SurenSuche } from '@/components/website/quran/SurenSuche';
 import { Weiterlesen } from '@/components/website/quran/Weiterlesen';
+import { WeiterlesenZeile } from '@/components/website/quran/WeiterlesenZeile';
 import { Bereichswand } from '@/components/website/ornament/Bereichswand';
 import { Seitenkopf } from '@/components/website/Seitenkopf';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -35,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Übersicht /quran (O-Q01, Gestaltung ADR 0055): Kopf im Licht der Tageszeit mit der Suren-Skyline, darunter Suche,
- * „Weiterlesen“ aus dem Gerät und das Register aller 114 Suren (Zeile → Surenseite mit Morph), dann als Bruch die
+ * „Weiterlesen“ aus dem Gerät (am Telefon schon im Kopf) und das Register aller 114 Suren (Zeile → Surenseite mit Morph), dann als Bruch die
  * Sternwand der 30 Cüz auf Kobalt und zum Schluss die sechs Tajwid-Familien. Sprungmarken führen über das lange Register
  * hinweg, auf langen Strecken „Nach oben“ (Sichtabnahme K-3, K-4).
  */
@@ -45,6 +46,13 @@ export default async function QuranEinstieg() {
   const tu = await getTranslations('quranSeite.uebersicht');
   const [{ suren: alle }, bereiche, format] = await Promise.all([ladeQuranStand(), ladeCuzBereiche(), getFormatter()]);
   const suren = surenFuer(alle, sprache);
+  // Letzte Lesestelle aus dem Gerät: am Telefon als flache Karte im Kopf, sonst als Platte neben der Suche
+  const stellen = {
+    namen: suren.map((s) => s.umschrift),
+    pfadSure: pfadFuer({ pathname: '/quran/[sure]', params: { sure: '__s__' } }, sprache),
+    pfadCuz: pfadFuer({ pathname: '/quran/cuz/[nr]', params: { nr: '__n__' } }, sprache),
+  };
+  const stellenTexte = { stelle: tu.raw('weiterlesenStelle') as string, stelleCuz: tu.raw('weiterlesenCuz') as string };
   const cuzZiel = (nr: number) => ({ pathname: '/quran/cuz/[nr]', params: { nr: String(nr) } }) as const;
 
   return (
@@ -86,6 +94,7 @@ export default async function QuranEinstieg() {
                     cuz: bereiche.length,
                   })}
                 </p>
+                <WeiterlesenZeile {...stellen} texte={stellenTexte} titel={tu('weiterlesenTitel')} lesezeichen={tu('lesezeichenTitel')} />
               </div>
             }
             hinten={<SurenSkyline suren={suren} sprache={sprache} />}
@@ -147,14 +156,11 @@ export default async function QuranEinstieg() {
                         className="absolute inset-0 -z-10 size-full platte-auslauf text-minze opacity-35"
                       />
                     }
-                    namen={suren.map((s) => s.umschrift)}
+                    {...stellen}
                     anfang={{ nr: suren[0].nr, nameAr: suren[0].nameAr }}
-                    pfadSure={pfadFuer({ pathname: '/quran/[sure]', params: { sure: '__s__' } }, sprache)}
-                    pfadCuz={pfadFuer({ pathname: '/quran/cuz/[nr]', params: { nr: '__n__' } }, sprache)}
                     texte={{
+                      ...stellenTexte,
                       titel: tu('weiterlesenTitel'),
-                      stelle: tu.raw('weiterlesenStelle') as string,
-                      stelleCuz: tu.raw('weiterlesenCuz') as string,
                       link: tu('weiterlesenLink'),
                       lesezeichenTitel: tu('lesezeichenTitel'),
                       lesezeichenLink: tu('lesezeichenLink'),

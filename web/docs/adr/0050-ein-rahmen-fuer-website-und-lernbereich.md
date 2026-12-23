@@ -83,3 +83,18 @@
 - Was der Gemeinde noch fehlt, sieht man nicht mehr auf der öffentlichen Seite, sondern in der Verwaltung
   (Seiteninhalte, Cockpit „Startklar“) und in `_lauf/MENSCHEN.md`. Die Rechtstexte bleiben sichtbar unvollständig, bis
   die Gemeinde und die Rechtsberatung liefern (M-111 ff.).
+
+## Fortschreibung 23.12.2026: schmaler Fuß in Lern-App und Konto
+
+- **Entscheidung.** Lern-App (`components/lernapp/Rahmen.tsx`) und Konto samt „Mein Bereich“ (`components/konto/KontoHuelle.tsx`)
+  tragen statt des ganzen Website-Fußes eine schmale Fassung (`components/website/fuss/Schmal.tsx`): derselbe Himmel mit der
+  Fliesenkante, darin Kontakt, Datenschutz, Impressum, Barrierefreiheit, die Wahl von Tag und Nacht und die Zeile mit dem Jahr. Der
+  Kopf bleibt der gemeinsame; er trägt weiterhin alle Wege der Website.
+- **Grund.** Der ganze Fuß war am Rechner rund 730 px hoch und damit auf kurzen Seiten größer als der Inhalt; Öffnungszeiten,
+  Netzwerk und Schnellzugriff braucht dort niemand. Die schmale Fassung misst 152 px (1440 px Breite) und 248 px (390 px Breite).
+- **Beim Lernen keiner.** Während einer Lektion, beim Wiederholen und in der laufenden Einstufung fehlen Fuß und Hinweisband wie schon
+  Kopf und Leiste (`lernapp.css`, `data-lektion`). Der Rückweg steht immer da; von der nächsten Seite ist das Impressum mit einem Tipp
+  erreichbar. Ist die Lektion geschafft, kommt der Rahmen zurück.
+- **Kein Vorabladen.** Verweise im Fuß laden nirgends mehr vor (`prefetch={false}`, beide Fassungen). Der Schalter `vorabladen` am Fuß
+  entfällt.
+- Punkt 1 („ein Fuß“) gilt damit für Aussehen, Texte und Rechtsverweise, nicht mehr für den Umfang.

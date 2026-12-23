@@ -5,6 +5,8 @@ import { Fragment } from 'react';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahresblatt } from '@/components/website/kalender/Jahresblatt';
+import { Kandil } from '@/components/website/kalender/Kandil';
+import { lochungFuer } from '@/components/website/kalender/kandilform';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
 import { monatKurz, Monatsleiste } from '@/components/website/kalender/Monatsleiste';
 import { Mondjahr } from '@/components/website/kalender/Mondjahr';
@@ -41,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag mit einem Stern je Tag bis dahin, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag als große Messinglampe mit der Zahl der Tage, das Register der besonderen Tage mit je einer Lampe, der Abreißblock (Takvim), der Bogen „Gut
  * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
  * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
@@ -65,8 +67,8 @@ export default async function KalenderSeite() {
       {/* Gedruckt wird nur das Jahresblatt: ein Blatt A4 zum Aufhängen */}
       <Jahresblatt monate={monate} sprache={sprache} tage={tage} termine={termine} />
       <div className="print:hidden">
+        {/* Ohne Bogen im Kopf: Das Bild der Seite ist das Monatsblatt gleich darunter */}
         <PageHeader
-          seite="kalender"
           wand="islam"
           kennung={t('kennung')}
           titel={t('titel')}
@@ -155,15 +157,15 @@ export default async function KalenderSeite() {
               <ArrowRight aria-hidden className="size-5" />
             </Link>
           </div>
-          <div className="randrose-feld min-w-0">
+          <div className="randrose-feld min-w-0 max-md:[--randrose-tinte:var(--color-tinte)]">
             {kommend.length ? (
               <Register geordnet>
                 {kommend.map((b) => (
                   <Registerzeile
                     key={b.id}
-                    className="randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2 max-md:[&>div:nth-child(3)]:hidden"
+                    className={`randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)_2.25rem] max-md:items-start max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2 [&>div:nth-child(3)]:self-start max-md:[&>div:nth-child(3)]:col-start-3 ${b === naechster ? 'kandil-naechste' : ''}`}
                     vorn={
-                      <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-fit">
+                      <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-fit md:max-lg:ml-5">
                         <span className="text-[2.75rem] leading-[0.9] md:text-[4rem] md:leading-none">{Number(b.datum.slice(8))}</span>
                         <span className="text-18 leading-tight font-normal text-tinte-2 md:text-24">
                           {monatKurz(b.datum.slice(0, 7), locale)}
@@ -195,7 +197,7 @@ export default async function KalenderSeite() {
                         ) : null}
                       </>
                     }
-                    fliese={{ kennung: `kalender-${b.schluessel ?? b.id}`, ton: 'zypresse' }}
+                    rechts={<Kandil klein kennung={`liste-${b.id}`} lochung={lochungFuer(b)} />}
                   />
                 ))}
               </Register>
@@ -238,7 +240,7 @@ export default async function KalenderSeite() {
                   {t('legende.veranstaltung')}
                 </li>
                 <li>
-                  <span aria-hidden="true" className="size-8 shrink-0 bg-zypresse/20 [print-color-adjust:exact]" />
+                  <span aria-hidden="true" className="size-8 shrink-0 bg-(--ramadan-tag) [print-color-adjust:exact]" />
                   {t('legende.ramadan')}
                 </li>
                 <li>

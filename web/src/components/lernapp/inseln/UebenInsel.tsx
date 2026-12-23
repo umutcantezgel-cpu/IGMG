@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Component, lazy, type ReactNode, startTransition, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, type ReactNode, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lektion } from '@/lib/lernapp/aufgaben/schema';
 import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import type { Ziffern } from '@/lib/lernapp/format';
@@ -85,14 +85,28 @@ type Bereit = {
   entwurf?: boolean;
   /** Kursverzeichnis und Einheit der Lektion für den Teppich am Ende (nicht im Koran-Kurs) */
   kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit'>;
+  /** folgt ohne neues Laden der Seite auf eine andere Lektion */
+  folgt?: boolean;
 };
 type Zustand = { art: 'laedt' } | { art: 'ohne' } | { art: 'fehlt' } | Bereit;
+
+/** Was nach der letzten Aufgabe dazukommt; gehört zu einer Lektion, damit die nächste ohne neues Laden der Seite frisch beginnt */
+type Ende = {
+  lektion: string;
+  naechste: Pick<Lektion, 'schluessel' | 'titel'> | null;
+  /** Tagesziel, Serie und neue Abzeichen aus der Ableitung nach der Lektion */
+  abschluss: AbschlussAnzeige | null;
+  /** „Zum Lernpfad“ erst, wenn Ereignisse und Ableitung gespeichert sind (sonst ginge ein sofortiger Wechsel verloren) */
+  gesichert: boolean;
+};
 
 /**
  * Üben (PLAN §3.1, ADR 0038/0039): liest die Lektion aus `?l=` (statische Hülle, `useSearchParams` unter Suspense), sucht ihre
  * Einheit im Kursverzeichnis und lädt das Einheitenpaket (Vorrat zuerst, sonst Netz mit Prüfung des Hashs). Der Spieler meldet
  * Ereignisse; sie landen der Reihe nach im Ausgang (`haengeAn`). Am Ende: Ableitung neu (mit Tagesziel, Serie und neuen
- * Abzeichen für den Abschlussbildschirm, L7-01), „Weiter lernen“ auf die nächste Lektion, Abgleich nur mit gebundenem Konto. Die nächste Einheit wird automatisch gespeichert (ADR 0039 Nr. 12).
+ * Abzeichen für den Abschlussbildschirm, L7-01), „Weiter: <Titel>“ zur nächsten Lektion ohne neues Laden der Seite (die
+ * Adresse ändert sich, `useSearchParams` lädt sie), Abgleich nur mit gebundenem Konto. Die nächste Einheit wird automatisch
+ * gespeichert (ADR 0039 Nr. 12).
  * Koran-Arabisch (L6-05) lädt aus seinem eigenen Verzeichnis je Sprache der Bedeutungen (`ladeKoranLektion`): nur
  * vollständig freigegebene Lektionen `koran_wort`, ohne Audio.
  */
@@ -121,10 +135,11 @@ export function UebenInsel({
   const l = useSearchParams().get('l');
   const [z, setZ] = useState<Zustand>({ art: 'laedt' });
   const kette = useRef<EreignisKette>(neueKette());
-  // „Zum Lernpfad“ erst, wenn Ereignisse und Ableitung gespeichert sind (sonst ginge ein sofortiger Wechsel verloren)
-  const [gesichert, setGesichert] = useState(false);
-  // Tagesziel, Serie und neue Abzeichen für den Abschlussbildschirm (aus der Ableitung nach der Lektion)
-  const [abschluss, setAbschluss] = useState<AbschlussAnzeige | null>(null);
+  const [ende, setEnde] = useState<Ende | null>(null);
+  /** Speichern nach der Lektion; der Wechsel zur nächsten wartet darauf */
+  const sicherung = useRef<Promise<void>>(Promise.resolve());
+  /** Zuletzt gezeigte Lektion: Folgt eine andere, beginnt sie oben, mit dem Fokus auf ihrer Überschrift */
+  const vorige = useRef<string | null>(null);
 
   useEffect(() => {
     let aktiv = true;
@@ -172,6 +187,8 @@ export function UebenInsel({
         profil,
         lektion,
         folge: async () => {
+          const imPaket = naechsteLektion(paket, lektion.schluessel, null);
+          if (imPaket) return imPaket;
           const folgeEinheit = naechsteEinheit(v, paket.einheit.schluessel);
           const folgePaket = folgeEinheit ? await paketKopfImVorrat(kurs, folgeEinheit) : null;
           return naechsteLektion(paket, lektion.schluessel, folgePaket);
@@ -187,13 +204,23 @@ export function UebenInsel({
     void laden()
       .catch((): Zustand => ({ art: 'fehlt' }))
       // Spieler und erste Aufgabe in Zeitscheiben zeichnen (Übergang): kein langer Block auf dem Hauptfaden (TBT, KERN 4.0 §9)
-      .then((neu) => aktiv && startTransition(() => setZ(neu)));
+      .then((neu) => {
+        if (!aktiv) return;
+        const folgt = vorige.current !== null;
+        startTransition(() => setZ(neu.art === 'bereit' ? { ...neu, folgt } : neu));
+      });
     void beimOeffnen().catch(() => undefined);
     return () => {
       aktiv = false;
     };
   }, [l, kurs, ui]);
   useAusgangVorladen(z.art === 'bereit');
+  const gezeigt = z.art === 'bereit' ? z.lektion.schluessel : null;
+  useLayoutEffect(() => {
+    if (!gezeigt) return;
+    if (vorige.current && vorige.current !== gezeigt) window.scrollTo({ top: 0, behavior: 'instant' });
+    vorige.current = gezeigt;
+  }, [gezeigt]);
   const vorladen = z.art === 'bereit' ? z.vorladen : undefined;
   useEffect(() => {
     if (!vorladen) return;
@@ -215,25 +242,29 @@ export function UebenInsel({
   const { sp, profil, lektion, folge, kursstand } = z;
   const meldeEreignis = (e: EreignisEntwurf) => melde(kette.current, sp, profil, e);
   const fertig = async () => {
+    // zuerst der Knopf: Er steht von Anfang an fest, gespeichert wird danach
+    const naechste = await folge().catch(() => null);
+    setEnde({ lektion: lektion.schluessel, naechste, abschluss: null, gesichert: false });
     await allesGeschrieben(kette.current, sp, profil);
     // geschaffte Lektionen vor und nach der Ableitung: Was dazukommt, knüpft der Abschluss am Teppich des Kurses an
     const geschafft = async () => new Set((await sp.alle('lektionen', profilBereich(profil.id))).map((x) => x.lektion));
     const vorher = await geschafft();
-    const ende = await nachDerLektion(sp, profil.id);
-    if (ende && kursstand) ende.kurs = { ...kursstand, vorher, nachher: await geschafft() };
-    const weiter = await folge();
+    const abschluss = await nachDerLektion(sp, profil.id);
+    if (abschluss && kursstand) abschluss.kurs = { ...kursstand, vorher, nachher: await geschafft() };
     await merkeWeiter(
       sp,
       profil.id,
-      weiter ? { kurs, lektion: weiter.schluessel, ...(weiter.titel ? { titel: weiter.titel } : {}) } : null,
+      naechste ? { kurs, lektion: naechste.schluessel, ...(naechste.titel ? { titel: naechste.titel } : {}) } : null,
     );
     meldeStand();
     // Ab jetzt gehört der Start der Lern-App „Heute“, schon vor dem ersten Zeichnen
     merkeLernstand(true);
-    setAbschluss(ende);
-    setGesichert(true);
+    setEnde({ lektion: lektion.schluessel, naechste, abschluss, gesichert: true });
     void nachHandlung().catch(() => undefined);
   };
+  const jetzt = ende?.lektion === lektion.schluessel ? ende : null;
+  const zuLektion = (schluessel: string) => `${lernpfad.adresse}/ueben?l=${encodeURIComponent(schluessel)}`;
+  const naechste = jetzt?.naechste;
 
   const spieler = (
     <SpielerGrenze ersatz={<Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />}>
@@ -245,12 +276,29 @@ export function UebenInsel({
           sprache={ui}
           ziffern={z.ziffern}
           onEreignis={meldeEreignis}
-          onFertig={() => void fertig().catch(() => setGesichert(true))}
-          zurueckHref={gesichert ? lernpfad.adresse : undefined}
+          onFertig={() => {
+            sicherung.current = fertig().catch(() =>
+              setEnde((e) => ({ naechste: null, abschluss: null, ...e, lektion: lektion.schluessel, gesichert: true })),
+            );
+          }}
+          zurueckHref={jetzt?.gesichert ? lernpfad.adresse : undefined}
+          naechste={
+            naechste
+              ? {
+                  adresse: zuLektion(naechste.schluessel),
+                  titel: naechste.titel,
+                  titelSprache: kursstand ? (kursstand.verzeichnis.ausgangssprache ?? kursstand.verzeichnis.zielsprache) : undefined,
+                  oeffne: () => void sicherung.current.then(() => window.history.pushState(null, '', zuLektion(naechste.schluessel))),
+                }
+              : jetzt
+                ? null
+                : 'offen'
+          }
+          folgt={z.folgt}
           optionen={{ ...z.optionen, spracherkennung }}
           melden={melden ? { kurs, texte: melden } : undefined}
           abgabe={schreibabgabe && istRichtung(kurs) ? { kurs, texte: schreibabgabe } : undefined}
-          abschluss={abschluss}
+          abschluss={jetzt?.abschluss}
           teppich={Boolean(kursstand)}
         />
       </Suspense>

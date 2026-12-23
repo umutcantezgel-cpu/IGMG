@@ -225,7 +225,7 @@ describe('Bewertung', () => {
     });
     expect(bewerte(KWW, { typ: 'koran_wort', wahl: 1 }).urteil).toBe('falsch');
     expect([...fallfrageReihenfolge(FF)].sort()).toEqual([0, 1, 2]);
-    expect(koranWortReihenfolge(KW)).not.toEqual([0, 1, 2]);
+    expect([...koranWortReihenfolge(KW)].sort()).toEqual([0, 1, 2]);
   });
 
   it('die Engine spielt die Wissens-Typen wie jede Lektion (Bewertung vom Aufrufer, Ereignisse am Ende)', () => {

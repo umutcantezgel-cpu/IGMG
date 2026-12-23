@@ -46,7 +46,15 @@
       "en": "Englisch"
     },
     "detail": {
-      "titel": "Eingang vom {datum}",
+      "titel": "{art}{bezug, select, keiner {} other { · {titel}}}",
+      "titelArt": {
+        "voranmeldung": "Voranmeldung",
+        "veranstaltungsanmeldung": "Anmeldung",
+        "mitgliedsantrag": "Mitgliedsanfrage",
+        "kontakt": "Kontaktanfrage",
+        "moschee_anfrage": "Anfrage Moschee-Webseite"
+      },
+      "eingegangen": "Eingegangen am {datum}",
       "zurueckZurListe": "Zur Liste",
       "angaben": "Angaben",
       "einwilligungen": "Einwilligungen",
@@ -54,6 +62,11 @@
       "keineEinwilligung": "Keine Einwilligung gespeichert.",
       "status": "Status ändern",
       "statusSpeichern": "Status speichern",
+      "statusStand": "Status: {status}",
+      "statusOffen": "Noch nicht gespeichert",
+      "statusLaeuft": "Wird gespeichert …",
+      "statusGespeichert": "Status gespeichert: {status}",
+      "zurAufnahme": "Aufnehmen",
       "statusHinweis": "Mit „Erledigt“ oder „Abgelehnt“ beginnt die Löschfrist der Eingangsart. Offene Eingänge werden spätestens 365 Tage nach Eingang gelöscht.",
       "loeschenAb": "Wird automatisch gelöscht ab {datum}.",
       "hoechstfrist": "Noch offen: wird spätestens am {datum} gelöscht. Mit dem Abschluss gilt die Frist der Eingangsart.",

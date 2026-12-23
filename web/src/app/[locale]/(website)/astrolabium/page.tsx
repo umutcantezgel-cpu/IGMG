@@ -260,7 +260,7 @@ export default async function AstrolabiumSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="as-muvakkit" className="relative isolate overflow-clip bg-gold text-tinte">
+      <section aria-labelledby="as-muvakkit" className="goldbuehne relative isolate overflow-clip text-tinte">
         <Gitter art="acht" groesse={200} winkel={56} className="absolute inset-0 -z-10 size-full text-gold-tief opacity-20" />
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col items-start gap-6 px-4 py-abschnitt md:px-8">
           <h2 id="as-muvakkit" className="flex flex-col gap-3 text-24 leading-tight font-bold md:text-30">

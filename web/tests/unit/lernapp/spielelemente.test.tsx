@@ -58,7 +58,7 @@ describe('Abschluss (B-30) mit Tagesziel, Serie und neuen Abzeichen', () => {
     expect([...h.matchAll(/data-abzeichen="/g)]).toHaveLength(2);
     expect(h).toContain('Erste Lektion');
     expect(h).toContain('Die erste Sprechübung gemacht.');
-    expect(h).toContain('starting:scale-96');
+    expect([...h.matchAll(/siegel-neu/g)]).toHaveLength(2);
   });
 
   it('kein Tagesziel: nur die XP des Tages, ohne Ring; unbekannte Abzeichen fallen weg', () => {
@@ -110,7 +110,7 @@ describe('Abzeichen: Achtstern-Varianten je Rang', () => {
     expect(h).not.toContain('<circle ');
     expect(h).toContain('[Name]');
     expect([...h.matchAll(/<svg[^>]*aria-hidden="true"/g)].length).toBe(2);
-    expect(h).not.toContain('starting:');
+    expect(h).not.toContain('siegel-neu');
   });
 });
 

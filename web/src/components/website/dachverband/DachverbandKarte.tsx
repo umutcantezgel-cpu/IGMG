@@ -57,7 +57,7 @@ export async function DachverbandKarte({
   sprache: Locale;
   stufe?: 'h3' | 'h4';
   rahmen?: boolean;
-  /** `dunkel`: auf tiefer Glasur (Startseite); am Telefon liegt der Eintrag dort als helles Blatt in der Wischreihe */
+  /** `dunkel`: auf tiefer Glasur, neben der Brunnenwand der Startseite */
   ton?: 'hell' | 'dunkel';
   /** Ab lg steht der Monat groß vor der Zeile */
   vorn?: boolean;
@@ -106,10 +106,8 @@ export async function DachverbandKarte({
         </p>
       ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
-        <span className={cn('inline-flex font-bold', dunkel ? 'text-gruen-800 md:text-gold' : 'text-gruen-800')}>
-          {t(`arten.${eintrag.art}`)}
-        </span>
-        <time dateTime={eintrag.datum} className={cn('text-tinte-2', dunkel && 'md:text-gruen-100', vorn && 'lg:sr-only')}>
+        <span className={cn('inline-flex font-bold', dunkel ? 'text-gold' : 'text-gruen-800')}>{t(`arten.${eintrag.art}`)}</span>
+        <time dateTime={eintrag.datum} className={cn(dunkel ? 'text-gruen-100' : 'text-tinte-2', vorn && 'lg:sr-only')}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
       </p>
@@ -120,10 +118,10 @@ export async function DachverbandKarte({
         >
           {titel.text}
         </Ueberschrift>
-        {titel.rueckfall ? <span className={cn('text-16 text-tinte-2', dunkel && 'md:text-gruen-100')}>{texte.aufDeutsch}</span> : null}
+        {titel.rueckfall ? <span className={cn('text-16', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{texte.aufDeutsch}</span> : null}
       </div>
       {kurz?.text ? (
-        <p className={cn('max-w-text text-18 leading-relaxed text-pretty text-tinte-2', dunkel && 'max-md:leading-snug md:text-gruen-100')}>
+        <p className={cn('max-w-text text-18 leading-relaxed text-pretty', dunkel ? 'text-gruen-100 max-md:leading-snug' : 'text-tinte-2')}>
           <span lang={kurz.rueckfall ? 'de' : undefined}>{kurz.text}</span>
           {/* Hinweis in der Seitensprache, außerhalb von lang="de" (WCAG 3.1.2) */}
           {kurz.rueckfall && !titel.rueckfall ? <span className="text-16"> {texte.aufDeutsch}</span> : null}
@@ -134,14 +132,10 @@ export async function DachverbandKarte({
         hrefLang={link.zielSprache}
         rel="noopener noreferrer"
         aria-label={`${sichtbar}: ${titel.text}`}
-        className={cn(
-          EXTERN_LINK,
-          rahmen && 'mt-auto',
-          dunkel && 'max-md:mt-auto md:text-weiss md:decoration-gold md:outline-weiss md:hover:text-gold',
-        )}
+        className={cn(EXTERN_LINK, rahmen && 'mt-auto', dunkel && 'text-weiss decoration-gold outline-weiss hover:text-gold')}
       >
         <span>{lesen}</span>
-        {zielHinweis ? <span className={cn('font-normal text-tinte-2', dunkel && 'md:text-gruen-100')}>{zielHinweis}</span> : null}
+        {zielHinweis ? <span className={cn('font-normal', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{zielHinweis}</span> : null}
         <ExternalLink aria-hidden className="size-4 shrink-0" />
       </a>
     </article>

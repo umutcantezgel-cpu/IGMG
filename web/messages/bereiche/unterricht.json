@@ -98,7 +98,8 @@
           "gespeichert": "Gespeichert.",
           "fehler": "Nicht gespeichert. Bitte versuchen Sie es noch einmal.",
           "alleAnwesend": "Alle da",
-          "zaehler": "{anwesend} von {gesamt} da"
+          "zaehler": "{anwesend} von {gesamt} da",
+          "eingetragen": "{eingetragen} von {gesamt} eingetragen"
         }
       },
       "fortschritt": {
@@ -287,7 +288,7 @@
         },
         "stand": {
           "titel": "Stand dieser Woche",
-          "text": "Zahlen nur von Lernenden, deren Einwilligung „Lern-App“ gilt, und nur aus den Kursen, die dieser Gruppe zugewiesen sind. Woche vom {von} bis {bis}.",
+          "text": "Zahlen nur von Lernenden, deren Einwilligung „Lern-App“ gilt, und nur aus den Kursen, die dieser Gruppe zugewiesen sind. Woche: {woche}.",
           "tabelle": "Stand der Lernenden in dieser Woche",
           "name": "Name",
           "lerntage": "Lerntage",
@@ -446,7 +447,8 @@
           "gespeichert": "Kaydedildi.",
           "fehler": "Kaydedilemedi. Lütfen tekrar deneyin.",
           "alleAnwesend": "Herkes burada",
-          "zaehler": "{gesamt} öğrenciden {anwesend} burada"
+          "zaehler": "{gesamt} öğrenciden {anwesend} burada",
+          "eingetragen": "{gesamt} öğrenciden {eingetragen} işlendi"
         }
       },
       "fortschritt": {
@@ -635,7 +637,7 @@
         },
         "stand": {
           "titel": "Bu haftanın durumu",
-          "text": "Rakamlar yalnızca “Öğrenme uygulaması” onayı geçerli olan öğrencilerden ve yalnızca bu gruba atanmış kurslardan. Hafta: {von} – {bis}.",
+          "text": "Rakamlar yalnızca “Öğrenme uygulaması” onayı geçerli olan öğrencilerden ve yalnızca bu gruba atanmış kurslardan. Hafta: {woche}.",
           "tabelle": "Öğrencilerin bu haftaki durumu",
           "name": "Ad",
           "lerntage": "Öğrenme günleri",
@@ -794,7 +796,8 @@
           "gespeichert": "Saved.",
           "fehler": "Not saved. Please try again.",
           "alleAnwesend": "Everyone here",
-          "zaehler": "{anwesend} of {gesamt} here"
+          "zaehler": "{anwesend} of {gesamt} here",
+          "eingetragen": "{eingetragen} of {gesamt} recorded"
         }
       },
       "fortschritt": {
@@ -983,7 +986,7 @@
         },
         "stand": {
           "titel": "This week",
-          "text": "Figures only from learners whose “Learning app” consent applies, and only from the courses assigned to this group. Week from {von} to {bis}.",
+          "text": "Figures only from learners whose “Learning app” consent applies, and only from the courses assigned to this group. Week: {woche}.",
           "tabelle": "Learners’ progress this week",
           "name": "Name",
           "lerntage": "Learning days",

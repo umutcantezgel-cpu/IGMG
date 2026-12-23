@@ -32,6 +32,15 @@ export type KontoDetails = {
   passkeys: PasskeyEintrag[];
 };
 
+/**
+ * Zweiter Faktor wirklich eingerichtet? Derselbe Stand wie auf der Seite „Konto“ (`zweiFaktor`). Nicht aus der Sitzung:
+ * Im Testzugang der Vorführung gilt der Faktor dort als erfüllt, ohne eingerichtet zu sein (ADR 0052).
+ */
+export async function zweiFaktorEingerichtet(benutzerId: string): Promise<boolean> {
+  const [u] = await db.select({ an: schema.user.twoFactorEnabled }).from(schema.user).where(eq(schema.user.id, benutzerId)).limit(1);
+  return Boolean(u?.an);
+}
+
 export async function ladeKontoDetails(benutzerId: string, aktuelleSitzung: string | null): Promise<KontoDetails | null> {
   const [u] = await db
     .select({

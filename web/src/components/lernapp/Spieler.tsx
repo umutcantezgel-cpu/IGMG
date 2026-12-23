@@ -1,9 +1,11 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import {
   Component,
   type ComponentType,
   type FormEvent,
+  type MouseEvent,
   lazy,
   type ReactNode,
   Suspense,
@@ -13,7 +15,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { brauchtHoeren, hatAudio, HOER_TYPEN, istHoerTyp, type MitHoeren } from '@/lib/lernapp/aufgaben/hilfen';
+import { brauchtHoeren, HOER_TYPEN, istStumm } from '@/lib/lernapp/aufgaben/hilfen';
 import type { Antwort, AufgabenTyp, ImplementierterTyp, Lektion } from '@/lib/lernapp/aufgaben/schema';
 import { SELBSTBEWERTUNG } from '@/lib/lernapp/bewertung';
 import {
@@ -61,8 +63,9 @@ import {
  * Lektionsformat: `aufgaben/schema.ts` (`LektionSchema`, passend zum Einheitenpaket nach ADR 0039). Spielbar sind die Typen
  * in `IMPLEMENTIERT` (alle Typen aus PLAN §4); andere werden übersprungen. Hörübungen fallen mit „Hörübungen aus“
  * (`optionen.hoeren`) schon beim Start weg, Sprechaufgaben mit „Sprechübungen aus“, Schrift-Aufgaben, die nur ein
- * Hörbeispiel haben, ebenso. Ohne Audio oder nach „Ich kann gerade nicht hören“ überspringt die Übung selbst
- * (`ueberspringe`, ohne Bewertung). `sprechen` und `schreiben` bewerten sich selbst und gehen ohne Rückmeldeblatt weiter;
+ * Hörbeispiel haben, ebenso. Hörübungen, zu denen die Aufnahme noch fehlt (`istStumm`), kommen gar nicht erst; am Ende
+ * steht, wie viele später dazukommen. Lädt eine Aufnahme nicht oder nach „Ich kann gerade nicht hören“ überspringt die
+ * Übung selbst (`ueberspringe`, ohne Bewertung). `sprechen` und `schreiben` bewerten sich selbst und gehen ohne Rückmeldeblatt weiter;
  * `grammatik_tipp` und „Ich kann gerade nicht sprechen“ überspringen ohne Wertung. Texte zusätzlich aus den Namensräumen
  * `tastatur`, `aufgaben2`, `sprechen` und `schreiben`.
  *
@@ -80,6 +83,10 @@ export type SpielerProps = {
   onFertig?: (zusammenfassung: Zusammenfassung) => void;
   /** Ziel „Zum Lernpfad“ am Ende */
   zurueckHref?: string;
+  /** Nächste Lektion als goldener Knopf am Ende; `offen`, solange sie noch gesucht wird (ihr Platz bleibt frei) */
+  naechste?: NaechsteLektion | 'offen' | null;
+  /** Diese Lektion folgt ohne neues Laden der Seite auf die vorige: Der Fokus beginnt auf ihrer Überschrift */
+  folgt?: boolean;
   /** Hörübungen, Sprechübungen, Spracherkennung (Einstellungen und Schalter `lernapp_sprechen`) */
   optionen?: SpielerOptionen;
   /** „Fehler melden“ mit Kurs (Richtung) und Texten; ohne (Schalter aus, Vorschau, Einstufung) kein Knopf */
@@ -96,19 +103,30 @@ export type SpielerProps = {
   teppich?: boolean;
 };
 
+/** Ziel des Knopfs „Weiter: <Titel>“; `oeffne` wechselt ohne neues Laden der Seite */
+export type NaechsteLektion = { adresse: string; titel?: string; titelSprache?: UiSprache; oeffne: () => void };
+
 type Komponenten = { [T in ImplementierterTyp]: ComponentType<AufgabenProps<T>> };
 const erzeugeKomponenten = (): Komponenten =>
   Object.fromEntries(
     (Object.keys(AUFGABEN_LADER) as ImplementierterTyp[]).map((t) => [t, lazy(() => fuerLazy(t))]),
   ) as unknown as Komponenten;
 
-/** Aufgaben, die mit den Einstellungen nicht spielbar sind, fallen vor dem Start weg (keine Sackgasse, KERN 4.0 §8). */
-function spielbar(lektion: Lektion, o: SpielerOptionen): Lektion {
-  const aufgaben = lektion.aufgaben.filter((a) => {
+/**
+ * Aufgaben, die mit den Einstellungen nicht spielbar sind, fallen vor dem Start weg (keine Sackgasse, KERN 4.0 §8), ebenso
+ * Hörübungen ohne Aufnahme (`stumme`: ihre Zahl steht am Ende). Bliebe dadurch nichts übrig, bleibt die Lektion, wie sie ist.
+ */
+export function spielbar(lektion: Lektion, o: SpielerOptionen): { lektion: Lektion; stumme: number } {
+  const moeglich = lektion.aufgaben.filter((a) => {
     if (a.typ === 'sprechen') return o.sprechen;
     return o.hoeren || !brauchtHoeren(a);
   });
-  return aufgaben.length === lektion.aufgaben.length ? lektion : { ...lektion, aufgaben };
+  const mitTon = moeglich.filter((a) => !istStumm(a));
+  const aufgaben = mitTon.length ? mitTon : moeglich;
+  return {
+    lektion: aufgaben.length === lektion.aufgaben.length ? lektion : { ...lektion, aufgaben },
+    stumme: moeglich.length - aufgaben.length,
+  };
 }
 
 /** Fängt einen fehlgeschlagenen Chunk-Abruf (z. B. ohne Netz) und bietet „Erneut versuchen“. */
@@ -139,6 +157,9 @@ function useErsteEingabe(): boolean {
   return da;
 }
 
+/** Weg am Ende der Lektion: der goldene Knopf */
+const WEG =
+  'fertig-weg inline-flex min-h-14 druck items-center bg-gold py-2 text-18 leading-tight md:text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte max-sm:w-full';
 const KNOPF = 'min-h-14 druck rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800';
 
 export function Spieler({
@@ -149,6 +170,8 @@ export function Spieler({
   onEreignis,
   onFertig,
   zurueckHref,
+  naechste: folge = null,
+  folgt = false,
   optionen = STANDARD_OPTIONEN,
   melden,
   abgabe,
@@ -156,7 +179,8 @@ export function Spieler({
   teppich,
 }: SpielerProps) {
   const id = useId();
-  const [s, setS] = useState<Sitzung>(() => starte(spielbar(lektion, optionen), { ohne: optionen.hoeren ? [] : HOER_TYPEN }));
+  const [{ lektion: gespielt, stumme }] = useState(() => spielbar(lektion, optionen));
+  const [s, setS] = useState<Sitzung>(() => starte(gespielt, { ohne: optionen.hoeren ? [] : HOER_TYPEN }));
   // Aufgabe, die sich nur überspringen lässt (Hörübung ohne Audio): kein „Prüfen“
   const [nurWeiterBei, setNurWeiterBei] = useState<number | null>(null);
   const [antwort, setAntwort] = useState<Antwort | null>(null);
@@ -167,12 +191,13 @@ export function Spieler({
   const [ladeVersuch, setLadeVersuch] = useState(0);
   const titel = useRef<HTMLHeadingElement>(null);
   const weiterKnopf = useRef<HTMLButtonElement>(null);
-  const ersterLauf = useRef(true);
+  const ersterLauf = useRef(!folgt);
   // „Fehler melden“: Dialog erst nach dem Klick (eigener Chunk), Hinweis ohne Netz, Fokus danach zurück auf den Knopf
   const [meldeDialog, setMeldeDialog] = useState<{ Dialog: ComponentType<MeldenDialogProps>; aufgabe: string } | null>(null);
   const [meldeHinweis, setMeldeHinweis] = useState('');
   const meldeKnopf = useRef<HTMLButtonElement>(null);
   const a = aktuell(s);
+  const naechsteLektion = folge === 'offen' ? null : folge;
   const f = (vorlage: string, werte?: Werte) => formatiere(vorlage, werte, sprache, ziffern);
 
   // Fokus: nach dem Prüfen auf „Weiter“, bei neuer Aufgabe und am Ende auf die Überschrift (nicht beim ersten Anzeigen)
@@ -251,6 +276,14 @@ export function Spieler({
     if (r.sitzung.phase === 'fertig') onFertig?.(zusammenfassung(r.sitzung));
   }
 
+  /** „Weiter: <Titel>“ ohne neues Laden; mit Taste oder Mausrad geöffnet (neuer Tab) bleibt es ein gewöhnlicher Verweis */
+  function oeffneNaechste(e: MouseEvent<HTMLAnchorElement>) {
+    if (!naechsteLektion || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.currentTarget.setAttribute('aria-busy', 'true');
+    naechsteLektion.oeffne();
+  }
+
   const pos = s.pos;
   const nurUeberspringen = useCallback((ja: boolean) => setNurWeiterBei((alt) => (ja ? pos : alt === pos ? null : alt)), [pos]);
 
@@ -273,32 +306,56 @@ export function Spieler({
 
   if (s.phase === 'fertig' || !a) {
     const z = zusammenfassung(s);
+    const [vorTitel = '', nachTitel = ''] = texte.spieler.weiterMit.split('{titel}');
     return (
       <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
-        <div className="flex flex-col items-start gap-3 pt-5 text-weiss [grid-area:titel] md:gap-5 md:pt-12">
+        <div className="fertig-kopf">
           {/* Nach einer Lektion eines Kurses ist die neue Fliese das Zeichen (`Knuepfmoment`), sonst der Stern */}
           {z.gesamt && !teppich ? <AbschlussRing /> : null}
           <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-1 leading-none font-bold text-balance outline-none">
             {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
           </h2>
           {z.gesamt ? (
-            <>
-              <p className="text-20">{f(texte.spieler.fertigText, { richtig: z.richtig, gesamt: z.gesamt })}</p>
+            <div className="fertig-ergebnis">
               <p className="zeit text-display-2 text-gold">{f(texte.spieler.xp, { n: z.xp })}</p>
-            </>
+              <p className="text-18 text-pretty md:text-20">{f(texte.spieler.fertigText, { richtig: z.richtig, gesamt: z.gesamt })}</p>
+            </div>
+          ) : null}
+        </div>
+        <div className={`fertig-wege ${folge ? 'fertig-wege-zwei' : ''}`}>
+          {naechsteLektion ? (
+            <a href={naechsteLektion.adresse} onClick={oeffneNaechste} className={`${WEG} justify-between gap-4 ps-8 pe-5 text-start`}>
+              {naechsteLektion.titel ? (
+                <span>
+                  {vorTitel}
+                  <span lang={naechsteLektion.titelSprache} dir="auto">
+                    {naechsteLektion.titel}
+                  </span>
+                  {nachTitel}
+                </span>
+              ) : (
+                <span>{texte.spieler.weiterNaechste}</span>
+              )}
+              <ArrowRight aria-hidden className="fertig-weg-pfeil size-6 shrink-0 rtl:rotate-180" strokeWidth={2.5} />
+            </a>
+          ) : null}
+          {zurueckHref ? (
+            <a
+              href={zurueckHref}
+              className={
+                naechsteLektion
+                  ? 'inline-flex min-h-12 items-center text-18 text-weiss underline underline-offset-4 outline-weiss hover:text-gold'
+                  : `${WEG} justify-center px-12`
+              }
+            >
+              {texte.spieler.zurueck}
+            </a>
           ) : null}
         </div>
         {z.gesamt && abschluss && texte.abschluss ? (
           <abschluss.Anzeige stand={abschluss.stand} kurs={abschluss.kurs} texte={texte.abschluss} ui={sprache} ziffern={ziffern} />
         ) : null}
-        {zurueckHref ? (
-          <a
-            href={zurueckHref}
-            className="mt-4 mb-10 inline-flex min-h-14 druck items-center self-start justify-self-start rounded-pill bg-gold px-12 text-20 font-bold text-tinte no-underline outline-weiss [grid-area:link] hover:bg-weiss hover:text-tinte max-sm:w-full max-sm:justify-center md:mt-6"
-          >
-            {texte.spieler.zurueck}
-          </a>
-        ) : null}
+        {stumme ? <p className="fertig-spaeter">{f(texte.spieler.hoerenSpaeter, { n: stumme })}</p> : null}
       </section>
     );
   }
@@ -311,11 +368,14 @@ export function Spieler({
   const stand = f(texte.spieler.aufgabeVon, { nr: a.index + 1, anzahl: s.aufgaben.length });
   const auswertung = s.phase === 'rueckmeldung' ? s.letzte : null;
   // nur überspringen: Hörübung ohne Clip („Audio folgt“) oder Wiedergabe auf dem Gerät nicht möglich (meldet die Übung)
-  const ohneAudio = istHoerTyp(aufgabe.typ) && !hatAudio(aufgabe as MitHoeren);
+  const ohneAudio = istStumm(aufgabe);
   const nurWeiter = ohneAudio || nurWeiterBei === s.pos;
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6">
+    <section
+      aria-labelledby={`${id}-titel`}
+      className={`spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6 ${folgt ? 'lektion-folgt' : ''}`}
+    >
       <Fortschrittsleiste
         anteil={fortschritt(s)}
         beschriftung={texte.spieler.fortschritt}

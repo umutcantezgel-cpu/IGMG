@@ -1,4 +1,11 @@
 /* Astrolabium (Welle 6, ADR 0055): Winkel kommen als Variablen aus der Insel, Bewegung nur als Übergang. */
+@media screen {
+  /* Mittagshimmel in der Nachtfassung: gedämpft, als läge ein Schirm davor */
+  html[data-nacht] .as-buehne:not([data-licht='yatsi']) {
+    background-color: oklch(from var(--color-minze) 0.8 0.02 h);
+    background-blend-mode: multiply;
+  }
+}
 .as-netz {
   transform: rotate(var(--as-netz, 0deg));
 }

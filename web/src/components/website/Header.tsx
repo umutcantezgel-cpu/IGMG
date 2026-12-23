@@ -113,12 +113,12 @@ export async function Header({
       className={cn('group/kopf relative z-(--ebene-kopf) border-b border-licht-text/20 text-licht-text', stil === 'licht' && 'bg-licht-1')}
       style={{ viewTransitionName: 'kopf' }}
     >
-      <div className="mx-auto flex h-16 max-w-(--container-inhalt) items-center gap-3 px-4 sm:gap-4 md:h-18 md:px-8 menu:h-20">
+      <div className="mx-auto flex h-16 max-w-(--container-inhalt) items-center gap-2 px-4 sm:gap-4 md:h-18 md:px-8 menu:h-20">
         <Link
           href="/"
           prefetch={vorabladen ? undefined : false}
           aria-label={t('logoLabel')}
-          className="flex min-h-12 shrink-0 items-center gap-3 rounded-md py-1 pr-2 text-licht-text no-underline hover:text-licht-text"
+          className="flex min-h-12 shrink-0 items-center gap-2 rounded-md py-1 text-licht-text no-underline hover:text-licht-text sm:gap-3 sm:pr-2"
         >
           <Bild
             src="/bilder/logos/logo-igmg-wetzlar.png"
@@ -128,7 +128,9 @@ export async function Header({
             className="size-10 rounded-sm bg-weiss p-0.5"
             preload
           />
-          <span className="font-display text-24 leading-none font-bold tracking-titel whitespace-nowrap">IGMG Wetzlar</span>
+          <span className="font-display text-24 leading-none font-bold tracking-titel whitespace-nowrap max-[21.5rem]:text-20">
+            IGMG Wetzlar
+          </span>
         </Link>
         <KopfMenues
           menues={menues}
@@ -147,8 +149,7 @@ export async function Header({
           vorabladen={vorabladen}
         />
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {/* Suche (ADR 0013): Die Lupe öffnet das Suchfenster. Unter 640 px steht sie im Telefonmenü und führt auf /suche –
-              Logo, Suche und Menüknopf passen nicht in 358 px (Tor B/C R-BC-D1, Frage 2) */}
+          {/* Suche (ADR 0013): Die Lupe öffnet auf jeder Breite das Suchfenster. Unter 640 px zeigt der Menüknopf dafür nur sein Zeichen */}
           <Suchfenster />
           <Nachtschalter
             texte={nachtTexte}
@@ -177,7 +178,6 @@ export async function Header({
             menues={menues}
             startHref={pfadFuer('/', sprache)}
             gebetszeitenHref={pfadFuer('/gebetszeiten', sprache)}
-            sucheHref={pfadFuer('/suche', sprache)}
             anmeldenHref={anmeldenHref}
             konto={
               konto
@@ -204,7 +204,7 @@ export async function Header({
             }
             schmuck={
               <>
-                <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-72" />
+                <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-[min(18rem,30dvh)]" />
                 <Tuerfluegel />
               </>
             }
@@ -213,12 +213,12 @@ export async function Header({
               menueOeffnen: t('menueOeffnen'),
               menueSchliessen: t('menueSchliessen'),
               navigation: t('navigation'),
-              entdecken: t('entdecken'),
               spracheGruppe: t('spracheGruppe'),
               mobilNavigation: t('mobilNavigation'),
               startseite: t('startseite'),
               gebetszeiten: t('gebetszeiten'),
               suche: tsu('kopfLink'),
+              suchePlatzhalter: tsu('platzhalter'),
               anmelden: t('anmelden'),
               aktuelleSeite: t('aktuelleSeite'),
             }}

@@ -18,7 +18,7 @@ export async function Ankuendigungen({ sprache }: { sprache: Sprache }) {
   if (liste.length === 0) return null;
   const t = await getTranslations('nachrichten.ankuendigungen');
   return (
-    <section aria-labelledby="ankuendigungen-titel" className="bg-gold text-tinte">
+    <section aria-labelledby="ankuendigungen-titel" className="goldbuehne text-tinte">
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-6 px-4 py-10 md:px-8 md:py-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <h2 id="ankuendigungen-titel" className="flex items-center gap-4 self-start text-display-2 font-bold">
           <Megaphone aria-hidden className="size-9 shrink-0" />

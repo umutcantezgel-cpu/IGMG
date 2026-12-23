@@ -94,7 +94,7 @@ export function Raetsel({ dinge, texte, zeichen }: { dinge: Ding[]; texte: Raets
     'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold whitespace-nowrap text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800';
 
   return (
-    <div ref={wurzel} data-taglicht="" className="raum-raetsel bg-gold text-tinte print:hidden">
+    <div ref={wurzel} className="raum-raetsel goldbuehne text-tinte print:hidden">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-4 gap-y-4 px-4 py-4 md:gap-x-8 md:px-8 lg:min-h-24 lg:py-3">
         <div role="status" className={klassen('min-w-0 flex-1', reihe !== null && 'max-md:basis-full')}>
           {reihe === null ? (
@@ -124,7 +124,8 @@ export function Raetsel({ dinge, texte, zeichen }: { dinge: Ding[]; texte: Raets
                 aria-hidden
                 className={klassen(
                   'size-4 transition-colors duration-(--dauer-moment) sternform md:size-5',
-                  i < gefunden ? 'bg-gruen-950' : 'bg-gruen-950/20',
+                  'bg-current',
+                  i >= gefunden && 'opacity-20',
                 )}
               />
             ))}

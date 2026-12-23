@@ -100,7 +100,13 @@ export function Ausmalbuch({
               className="flex min-h-14 cursor-pointer items-center gap-x-4 gap-y-2 rounded-md px-4 py-2 transition-colors duration-(--dauer-rueckmeldung) hover:bg-papier/50 has-checked:bg-papier has-focus-visible:outline-3 max-sm:flex-col max-sm:px-1 max-sm:text-center"
             >
               <input type="radio" name={`${id}-stufe`} checked={stufe === s} onChange={() => setStufe(s)} className="sr-only" />
-              <svg viewBox="-24 -24 48 48" aria-hidden="true" className="size-12 shrink-0 stroke-tinte" fill="none" strokeLinejoin="round">
+              <svg
+                viewBox="-24 -24 48 48"
+                aria-hidden="true"
+                className="size-12 shrink-0 stroke-current"
+                fill="none"
+                strokeLinejoin="round"
+              >
                 <path d={stern(8, 21, 15.5)} strokeWidth={STRICH[s] * 3.4} />
                 {s === 'grob' ? null : <path d={stern(8, 12, 9, -67.5)} strokeWidth={STRICH[s] * 3} />}
                 {s === 'fein' ? <path d={stern(8, 6, 4.4)} strokeWidth={STRICH[s] * 3} /> : null}

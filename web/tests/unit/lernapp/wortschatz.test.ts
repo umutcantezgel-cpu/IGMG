@@ -49,6 +49,14 @@ describe('Wortschatz aus Karten und Paketeinträgen', () => {
     expect([k.faellig, k.fehlt]).toEqual([1, 0]);
   });
 
+  it('„bereit“ zählt, was „Wiederholen“ zeigt: auch ohne Fälliges die noch unsicheren Einträge', () => {
+    const k = (karten: Kartenstand[]) => ordneWoerter('tr-aus-de', karten, EINTRAEGE, JETZT);
+    const unsicher = k([karte('ad', { stabilitaet: 12 }), karte('su'), karte('s0001', { letzteNote: 'schwer', stabilitaet: 5 })]);
+    expect([unsicher.faellig, unsicher.bereit]).toEqual([0, 2]);
+    const fest = k([karte('ad', { stabilitaet: 12 })]);
+    expect([fest.faellig, fest.bereit]).toEqual([0, 0]);
+  });
+
   it('zählt als fehlend nur Karten, deren Paket nicht zu haben ist', () => {
     const karten = [karte('unbekannt')];
     expect(ordneWoerter('tr-aus-de', karten, EINTRAEGE, JETZT).fehlt).toBe(0);

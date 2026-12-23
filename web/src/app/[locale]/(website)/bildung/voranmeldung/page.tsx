@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
+import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FormularKopf } from '@/components/website/formulare/Formularseite';
+import { Schulsachen } from '@/components/website/formulare/Schultasche';
 import { VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
-import { VoranmeldungTestHinweis } from '@/components/website/formulare/VoranmeldungTestHinweis';
-import { Schultasche } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -38,12 +38,12 @@ export default async function VoranmeldungSeite() {
       sprachZiel="/bildung/voranmeldung"
       pfad={[{ label: tp('bildung') }, { label: tp('voranmeldung') }]}
     >
-      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Schultasche />} />
+      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Schulsachen schritte={beitrag ? 6 : 4} />} zierdeAbMd />
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-abschnitt md:px-8 md:pt-abschnitt">
         <FormularInsel
           aktion={sendeVoranmeldung}
           ohneSkript={tf('ohneSkript')}
-          hinweis={<VoranmeldungTestHinweis sprache={sprache} beitrag={beitrag} />}
+          hinweis={<FormularTestHinweis sprache={sprache} />}
         >
           <VoranmeldungFormular sprache={sprache} beitrag={beitrag} />
         </FormularInsel>

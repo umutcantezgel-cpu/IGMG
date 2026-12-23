@@ -135,6 +135,35 @@ export function Knuepfbild({
   );
 }
 
+const kacheln = new Map<string, string>();
+/** Ein Rapport eines Bands als Bild (Adresse für `background-image`), je Motiv nur einmal gezeichnet */
+function rapportBild(nr: number, vorlage: boolean): string {
+  const name = `${nr}${vorlage ? 'v' : ''}`;
+  let bild = kacheln.get(name);
+  if (!bild) {
+    const leinwand = document.createElement('canvas');
+    const fein = vorlage ? 3 : 4;
+    leinwand.width = BAND * fein;
+    leinwand.height = RAPPORT * fein;
+    zeichne(leinwand, { baender: [{ nr, gesamt: 1, fertig: 1 }], rapporte: 1, rand: false, vorlage: vorlage && 'laengs', fein });
+    bild = `url("${leinwand.toDataURL()}")`;
+    kacheln.set(name, bild);
+  }
+  return bild;
+}
+
+/**
+ * Läufer: ein einzelnes Band, das sich nach unten so oft wiederholt, wie Platz ist (Welle 17). Ein kleines Bild je Motiv,
+ * vom Browser gekachelt; alle Stationen mit demselben Motiv teilen es. Höhe und Breite gibt der Platz vor (`className`).
+ */
+export function Laeuferbild({ nr, vorlage = false, className = '' }: { nr: number; vorlage?: boolean; className?: string }) {
+  const bahn = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    bahn.current?.style.setProperty('background-image', rapportBild(nr, vorlage));
+  }, [nr, vorlage]);
+  return <span ref={bahn} aria-hidden className={`laeufer-bild ${className}`} />;
+}
+
 /**
  * Teppich auf dem Knüpfstuhl: unten die Vorlage auf den Kettfäden, darüber die geknüpfte Wolle bis zur Arbeitskante. `waechst`:
  * Beim ersten Anblick setzt sie sich Reihe um Reihe (`teppich-waechst`); bei reduzierter Bewegung steht sie gleich da.

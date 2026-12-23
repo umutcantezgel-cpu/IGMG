@@ -71,13 +71,15 @@ describe('B-33 Serie (Wochenband)', () => {
 });
 
 describe('B-34 Abzeichen', () => {
-  it('neu: Auftritt mit Deckkraft und Skalierung 0,96 → 1 nur in CSS, reduziert ohne Skalierung', () => {
+  it('neu: Das Siegel setzt sich in seine Nische (nur CSS, `stein-setzt`), reduziert steht es sofort da', () => {
     const h = renderToStaticMarkup(<Abzeichen name="[Abzeichen]" neu neuText={de.abzeichen.neu} />);
-    expect(h).toContain('starting:scale-96');
-    expect(h).toContain('starting:opacity-0');
-    expect(h).toContain('motion-reduce:starting:scale-100');
+    expect(h).toContain('siegel-neu');
     expect(h).toContain(de.abzeichen.neu);
-    expect(renderToStaticMarkup(<Abzeichen name="[Abzeichen]" />)).not.toContain('starting:');
+    expect(renderToStaticMarkup(<Abzeichen name="[Abzeichen]" />)).not.toContain('siegel-neu');
+    const css = readFileSync('src/app/gestaltung/lernapp.css', 'utf8');
+    const regel = css.slice(css.lastIndexOf('@media', css.indexOf('.siegel-neu')), css.indexOf('.siegel-neu') + 200);
+    expect(regel).toContain('prefers-reduced-motion: no-preference');
+    expect(regel).toContain('animation: stein-setzt');
   });
 });
 

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { beobachteAbrufe, warteAufAbrufe } from '@/lib/abrufe';
 import { behalteAuswahl } from '@/lib/formulare/auswahl';
 import { beobachteGlanz } from '@/lib/gestaltung/glanz';
 import { morphKlasse } from './morph';
@@ -11,6 +12,13 @@ import { morphKlasse } from './morph';
  * endet der Übergang auch ohne neue Seite, nichts bleibt eingefroren.
  */
 const HOECHSTENS_MS = 3500;
+/** So lange wird auf die Inhalte der neuen Seite gewartet, bevor es ohne Übergang weitergeht; die alte Seite bleibt dabei bedienbar. */
+const LADEN_MS = 3000;
+/** Ab hier zeigt der goldene Faden, dass geladen wird. */
+const FADEN_MS = 250;
+
+/** Nummer des jüngsten Klicks: Wer während des Ladens woanders hingeht, bekommt nur noch das neue Ziel. */
+let klicks = 0;
 
 /**
  * Jüngster Übergang. Nur er räumt das Kennzeichen `data-uebergang` wieder ab: Ein schnellerer Klick dazwischen
@@ -32,13 +40,13 @@ function sichtbareSeite(): Element | undefined {
  * Wartet, bis die Adresse auf das Ziel zeigt und ein neuer Seiteninhalt sichtbar ist (gestreamte Seiten stehen erst
  * nach der Adresse), dann kurz nach. So zeigt der neue Schnappschuss die neue Seite.
  */
-async function warteAufSeite(ziel: string, alt: Element | undefined): Promise<void> {
+async function warteAufSeite(ziel: string, alt: Element | undefined, hoechstens = HOECHSTENS_MS): Promise<void> {
   const start = performance.now();
   const fertig = () => {
     const jetzt = sichtbareSeite();
     return location.pathname + location.search === ziel && jetzt !== undefined && jetzt !== alt;
   };
-  while (!fertig() && performance.now() - start < HOECHSTENS_MS) {
+  while (!fertig() && performance.now() - start < hoechstens) {
     await pause(16);
   }
   await pause(32);
@@ -67,7 +75,7 @@ function beobachteZurueck(): () => void {
         rahmen?.style.setProperty('overflow-x', 'clip');
         neu
           .animate(
-            { opacity: [0.35, 1], translate: [`${zurueck ? -1.5 : 1.5}rem`, '0'] },
+            { opacity: [0.85, 1], translate: [`${zurueck ? -1.5 : 1.5}rem`, '0'] },
             { duration: 320, easing: getComputedStyle(neu).getPropertyValue('--ease-eintritt') || 'ease-out' },
           )
           .finished.catch(() => undefined)
@@ -161,11 +169,71 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefi
     '--tor-x': x,
     '--tor-y': y,
     '--tor-b': tor.width,
+    // Der Bogen der Maske ist 1,35-mal so hoch wie breit: Er sitzt zu Beginn auf der Schwelle, nicht darunter
+    '--tor-heb': tor.height / 2 - tor.width * 0.675,
     '--tor-innen-x': innen.left + innen.width / 2,
     '--tor-innen-y': innen.top + innen.height / 2,
   };
   for (const [name, wert] of Object.entries(werte)) stil.setProperty(name, `${Math.round(wert)}px`);
   stil.setProperty('--tor-klein', Math.min(1, tor.height / innen.height).toFixed(3));
+}
+
+/**
+ * Feste Übergangsnamen (`morphStil`) gelten nur mit einem Partner auf der anderen Seite. Ohne ihn hinge das Teil als Geist über
+ * dem Wechsel; so bleibt es Teil seiner Seite. Liefert den Rückweg.
+ */
+function nurPaare(seite: Element | undefined, paare: ReadonlySet<string>): () => void {
+  const einzeln = [...(seite?.querySelectorAll<HTMLElement>('[style*="morph"], [style*="gruppentor"]') ?? [])]
+    .map((el) => ({ el, name: el.style.getPropertyValue('view-transition-name') }))
+    .filter(({ name }) => name && name !== 'none' && !paare.has(name));
+  for (const { el } of einzeln) el.style.setProperty('view-transition-name', 'none');
+  return () => {
+    for (const { el, name } of einzeln) el.style.setProperty('view-transition-name', name);
+  };
+}
+
+/** Oberkante der Nischenwand einer Themenseite im Fenster; ohne Wand nichts */
+const wandOben = (seite: Element | undefined) => seite?.querySelector('.nischenwand')?.getBoundingClientRect().top;
+
+/** Interner Verweis mit Seitenwechsel: gleiche Herkunft, anderes Ziel, kein Download, kein neues Fenster, nicht in die Verwaltung. */
+function internesZiel(e: Event): { link: HTMLAnchorElement; url: URL; ziel: string } | null {
+  const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!(link instanceof HTMLAnchorElement)) return null;
+  if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return null;
+  const url = new URL(link.href, location.href);
+  const ziel = url.pathname + url.search;
+  if (url.origin !== location.origin || ziel === location.pathname + location.search || ohneUebergang(url.pathname)) return null;
+  return { link, url, ziel };
+}
+
+/**
+ * Der Verweis antwortet sofort: `data-geht-hin` gibt ihm und seiner Karte das Aussehen, das sie unter dem Zeiger haben (Variante
+ * `hover` in globals.css), bis die neue Seite da ist.
+ */
+function kennzeichne(link: Element): () => void {
+  const teile = new Set([link, ...['li', '.group', '[data-morph-karte]'].map((s) => link.closest(s))].filter((el) => el !== null));
+  for (const el of teile) el.setAttribute('data-geht-hin', '');
+  return () => {
+    for (const el of teile) el.removeAttribute('data-geht-hin');
+  };
+}
+
+/** Der goldene Faden unter dem Kopf (ohne sichtbaren Kopf am oberen Rand), solange geladen wird. */
+function zeigeFaden(alt: Element | undefined): () => void {
+  const wurzel = document.documentElement;
+  wurzel.style.setProperty('--faden-oben', `${Math.max(0, Math.round(kopfVon(alt)?.getBoundingClientRect().bottom ?? 0))}px`);
+  wurzel.dataset.laedt = '';
+  return () => {
+    delete wurzel.dataset.laedt;
+    wurzel.style.removeProperty('--faden-oben');
+  };
+}
+
+/** Der Kopf zur Seite: der `header` vor ihrem `main` (verlassene Seiten stehen versteckt daneben) */
+function kopfVon(seite: Element | undefined): Element | null | undefined {
+  let el = seite?.closest('main')?.previousElementSibling;
+  while (el && el.tagName !== 'HEADER') el = el.previousElementSibling;
+  return el;
 }
 
 /**
@@ -176,10 +244,15 @@ function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, wahl: string | undefi
  * Ohne Unterstützung im Browser, bei reduzierter Bewegung, Zusatztasten, neuen Fenstern, Downloads, fremden Zielen,
  * Sprungmarken auf derselben Seite und Zielen in der Verwaltung (`ohneUebergang`) bleibt der normale Link-Klick
  * unverändert.
+ * Erst laden, dann wechseln (ADR 0055 „Flüssig“ Nr. 22): Schon beim Drücken holt der Router die Zielseite. Der Übergang hält das
+ * Bild an und beginnt deshalb erst, wenn alles da ist; bis dahin lebt die alte Seite, der Verweis ist gekennzeichnet, und ab
+ * einer Viertelsekunde wächst der goldene Faden. Dauert es länger als `LADEN_MS`, geht es ohne Übergang weiter.
  * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Titel und Bild fliegen
  * an ihren Platz, während sich die neue Seite über die stehende alte legt (B-05).
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
  * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`tor.css`).
+ * Ein Verweis in `[data-blatt]` blättert (Sure, Cüz, Hadith-Buch): `data-uebergang='blatt'`, die neue Seite schiebt sich deckend von
+ * der Seite herein, nie liegen zwei Korantexte durchscheinend übereinander.
  * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
  * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten. Die alte Seite heißt dafür so lange `seite-alt`: Alte und neue
  * Seite sind dann zwei Ebenen, und der Browser verschiebt sie nur, statt eine Maske bei jedem Bild neu zu malen.
@@ -190,47 +263,52 @@ export function SeitenUebergang() {
   useEffect(beobachteZurueck, []);
   useEffect(beobachteGlanz, []);
   useEffect(behalteAuswahl, []);
+  useEffect(beobachteAbrufe, []);
   useEffect(() => {
-    function klick(e: MouseEvent) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (typeof document.startViewTransition !== 'function') return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-      if (!(link instanceof HTMLAnchorElement)) return;
-      if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
-      const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin) return;
-      const ziel = url.pathname + url.search;
-      if (ziel === location.pathname + location.search) return;
-      if (ohneUebergang(url.pathname)) return;
-      e.preventDefault();
+    function starteUebergang(link: HTMLAnchorElement, url: URL, ziel: string): ViewTransition {
+      const wurzel = document.documentElement;
       const markiert = benenneKarte(link);
       // B-26: tiefer und seitlich → Fliesenkante von oben, höher → von unten; der Kopf steht
-      document.documentElement.dataset.richtung = richtungZwischen(location.pathname, url.pathname);
+      wurzel.dataset.richtung = richtungZwischen(location.pathname, url.pathname);
       // Durch die Tür (`data-tor` am Verweis, ADR 0055): Die neue Seite wächst aus dem Türbogen, die alte kommt näher
       const tuer = link.closest('[data-weiter]')?.querySelector('[data-tuer]') ?? link;
       const tor = link.dataset.tor === undefined ? null : tuer.getBoundingClientRect();
-      if (tor) {
-        document.documentElement.dataset.uebergang = 'tor';
-      } else if (markiert.length) {
-        document.documentElement.dataset.uebergang = 'morph';
-      } else {
-        delete document.documentElement.dataset.uebergang;
-      }
+      const blatt = link.closest('[data-blatt]');
+      if (tor) wurzel.dataset.uebergang = 'tor';
+      else if (blatt) wurzel.dataset.uebergang = 'blatt';
+      else if (markiert.length) wurzel.dataset.uebergang = 'morph';
+      else delete wurzel.dataset.uebergang;
+      if (blatt) wurzel.style.setProperty('--blatt', link.rel === 'prev' ? '-1' : '1');
       const alt = sichtbareSeite();
       const altOben = alt?.getBoundingClientRect().top ?? 0;
+      const altWand = wandOben(alt);
+      // Wer gerollt hat, sieht keinen Kopf: Dann kommt der neue von oben herein, statt plötzlich dazustehen
+      const kopf = kopfVon(alt);
+      if (kopf && kopf.getBoundingClientRect().bottom <= 0) wurzel.dataset.kopf = 'kommt';
+      else delete wurzel.dataset.kopf;
       const getrennt = !tor && alt instanceof HTMLElement ? alt : null;
       getrennt?.style.setProperty('view-transition-name', 'seite-alt');
+      const namen = (teile: Iterable<HTMLElement>) => [...teile].map((el) => el.style.getPropertyValue('view-transition-name'));
+      // Von Tor zu Tor (`data-tore`) stehen alle vier Gruppen auf beiden Seiten
+      const tore = link.closest('[data-tore]')?.querySelectorAll<HTMLElement>('[style*="gruppentor"]') ?? [];
+      const paare = new Set(namen([...markiert, ...tore]));
+      const zurueck = [nurPaare(alt, paare)];
       const loese = benenneBegleiter();
       const uebergang = document.startViewTransition(async () => {
         router.push(ziel + url.hash);
         await warteAufSeite(ziel, alt);
         // Beginn der neuen Seite im Fenster und was von der alten darüber hinausragt (B-26)
-        const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
-        const stil = document.documentElement.style;
+        const neu = sichtbareSeite();
+        const neuOben = neu?.getBoundingClientRect().top ?? altOben;
+        const stil = wurzel.style;
         loese(neuOben);
+        if (neu !== alt) zurueck.push(nurPaare(neu, paare));
         stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
         stil.setProperty('--seite-ueber', `${Math.max(0, Math.round(neuOben - altOben))}px`);
+        // Von Thema zu Thema wandert die Wand, und Nischen kommen auf ihrer Höhe an den Rand; sonst gehört sie zur Seite (wissen.css)
+        const neuWand = wandOben(neu);
+        if (altWand !== undefined && neuWand !== undefined) stil.setProperty('--wand-weg', `${Math.round(altWand - neuWand)}px`);
+        else wurzel.dataset.wand = 'fest';
         if (tor) setzeTor(stil, tor, link.dataset.tor);
       });
       letzter = uebergang;
@@ -241,20 +319,81 @@ export function SeitenUebergang() {
           el.style.removeProperty('view-transition-name');
           el.style.removeProperty('view-transition-class');
         }
+        for (const weg of zurueck) weg();
         getrennt?.style.setProperty('view-transition-name', 'seite');
         if (letzter === uebergang) {
-          delete document.documentElement.dataset.uebergang;
-          delete document.documentElement.dataset.richtung;
-          document.documentElement.style.removeProperty('--seite-oben');
-          document.documentElement.style.removeProperty('--seite-ueber');
+          for (const name of ['uebergang', 'richtung', 'kopf', 'wand']) delete wurzel.dataset[name];
+          for (const name of ['--seite-oben', '--seite-ueber', '--blatt', '--wand-weg']) wurzel.style.removeProperty(name);
           letzter = null;
         }
       });
+      return uebergang;
     }
+
+    async function geheZu(link: HTMLAnchorElement, url: URL, ziel: string) {
+      const nummer = (klicks += 1);
+      const alt = sichtbareSeite();
+      const von = location.href;
+      const loeseLink = kennzeichne(link);
+      let loeseFaden = () => {};
+      const uhr = setTimeout(() => {
+        loeseFaden = zeigeFaden(alt);
+      }, FADEN_MS);
+      try {
+        router.prefetch(ziel);
+        // Ein Bild lang ist nur die Antwort auf den Finger zu sehen
+        await Promise.race([new Promise(requestAnimationFrame), pause(50)]);
+        const geladen = await warteAufAbrufe(url.pathname, LADEN_MS);
+        if (nummer !== klicks || location.href !== von) return;
+        clearTimeout(uhr);
+        if (geladen) {
+          await starteUebergang(link, url, ziel).updateCallbackDone;
+        } else {
+          router.push(ziel + url.hash);
+          loeseFaden = zeigeFaden(alt);
+          await warteAufSeite(ziel, alt, 15_000);
+        }
+      } finally {
+        clearTimeout(uhr);
+        if (nummer === klicks) loeseFaden();
+        loeseLink();
+      }
+    }
+
+    function klick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const weg = internesZiel(e);
+      if (!weg) return;
+      if (typeof document.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Der normale Klick; nur das Kennzeichen bleibt, bis die neue Seite steht
+        const loeseLink = kennzeichne(weg.link);
+        void warteAufSeite(weg.ziel, sichtbareSeite()).then(loeseLink);
+        return;
+      }
+      e.preventDefault();
+      void geheZu(weg.link, weg.url, weg.ziel);
+    }
+
+    /** Beim Drücken holt der Router die Zielseite. Ein Finger, der nur rollt, löst nichts aus. */
+    let gedrueckt: ReturnType<typeof setTimeout> | undefined;
+    function druecken(e: PointerEvent) {
+      clearTimeout(gedrueckt);
+      const weg = e.button === 0 ? internesZiel(e) : null;
+      if (weg) gedrueckt = setTimeout(() => router.prefetch(weg.ziel), e.pointerType === 'touch' ? 60 : 0);
+    }
+    const losgelassen = () => clearTimeout(gedrueckt);
+
     // Einfangphase am Fenster: vor dem Klick-Handler von next/link, der vorbeugend verhinderte Klicks übergeht.
     window.addEventListener('click', klick, true);
-    return () => window.removeEventListener('click', klick, true);
+    window.addEventListener('pointerdown', druecken, { capture: true, passive: true });
+    window.addEventListener('pointercancel', losgelassen, { capture: true, passive: true });
+    return () => {
+      losgelassen();
+      window.removeEventListener('click', klick, true);
+      window.removeEventListener('pointerdown', druecken, true);
+      window.removeEventListener('pointercancel', losgelassen, true);
+    };
   }, [router]);
 
-  return null;
+  return <span aria-hidden className="ladefaden" />;
 }

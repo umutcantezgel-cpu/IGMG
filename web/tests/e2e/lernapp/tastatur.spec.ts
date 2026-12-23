@@ -193,9 +193,7 @@ test.describe('Tastaturwege je Typgruppe (nur Tab, Pfeile, Enter, Leertaste)', (
     await w.schreibe(page.getByRole('textbox', { name: t.aufgaben.frei.eingabe }), 'ekmek', 'frei');
     await w.richtigWeiter();
 
-    // Hörübung ohne Ton: überspringen
-    await expect(page.getByText(t.aufgaben.hoeren.audioFolgt, { exact: true })).toBeVisible();
-    await w.druecke(t.aufgaben.hoeren.ueberspringen, 'ohne Ton');
+    // die Hörübung ohne Ton kommt nicht vor (beim Zusammenstellen weggelassen)
 
     await expect(page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleBedeutung })).toBeVisible();
     await w.anhoeren('hoeren_waehlen');
@@ -285,9 +283,6 @@ test.describe('Tastaturwege je Typgruppe (nur Tab, Pfeile, Enter, Leertaste)', (
     await expect(feld).toHaveValue(AR.khubz.join(''));
     await w.druecke(t.spieler.pruefen, 'frei prüfen');
     await w.richtigWeiter();
-
-    await expect(page.getByText(t.aufgaben.hoeren.audioFolgt, { exact: true })).toBeVisible();
-    await w.druecke(t.aufgaben.hoeren.ueberspringen, 'ohne Ton');
 
     await expect(page.getByRole('heading', { name: t.aufgaben.hoeren_waehlen.waehleBedeutung })).toBeVisible();
     await w.anhoeren('hoeren_waehlen');

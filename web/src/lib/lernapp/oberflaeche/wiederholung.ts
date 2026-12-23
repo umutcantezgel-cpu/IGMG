@@ -1,3 +1,4 @@
+import { istStumm } from '../aufgaben/hilfen';
 import type { Aufgabe, Lektion } from '../aufgaben/schema';
 import { uebungsStufe, WIEDERHOLUNG_ANZAHL } from '../engine/kartenwahl';
 import type { KursSlug } from '../kurse';
@@ -79,7 +80,7 @@ const rang = (liste: readonly Aufgabe['typ'][], typ: Aufgabe['typ']) => {
 
 /**
  * Lektion für die Wiederholung: je Karte (in der Reihenfolge der Kartenwahl) eine Aufgabe, die sie bewertet; eine Aufgabe
- * deckt alle ihre Karten ab. `null`, wenn keine Aufgabe gefunden wird (Paket nicht auf dem Gerät).
+ * deckt alle ihre Karten ab. Hörübungen ohne Aufnahme kommen nicht in Frage: Sie bewerten nichts, die Karte bliebe fällig. `null`, wenn keine Aufgabe gefunden wird (Paket nicht auf dem Gerät).
  */
 export function baueWiederholung(
   kurs: KursSlug,
@@ -91,7 +92,7 @@ export function baueWiederholung(
   for (const p of pakete)
     for (const l of p.lektionen)
       for (const a of l.aufgaben)
-        for (const k of kartenDer(a)) {
+        for (const k of istStumm(a) ? [] : kartenDer(a)) {
           const liste = kandidaten.get(k) ?? [];
           if (!liste.some((x) => x.schluessel === a.schluessel)) liste.push(a);
           kandidaten.set(k, liste);

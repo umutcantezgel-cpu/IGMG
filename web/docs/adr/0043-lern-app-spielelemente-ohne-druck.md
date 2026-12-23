@@ -40,7 +40,7 @@
     | B-31 | Wortkachel wandert in die Antwortzeile (Deckkraft + 8 px)                                            | sofort                                     |
     | B-32 | Paar gefunden: Häkchen zeichnet sich, Paar wird gedämpft                                             | Häkchen sofort                             |
     | B-33 | Serie: heutiger Stern im Wochenband füllt sich einmal am Tag                                         | gefüllt                                    |
-    | B-34 | Abzeichen erhalten: Deckkraft und Skalierung 0,96 → 1                                                | nur Deckkraft                              |
+    | B-34 | Abzeichen erhalten: Das Siegel fällt in seine Nische und setzt sich (`stein-setzt`, Welle 17)        | steht sofort da                            |
     | B-35 | Aufnahme läuft: Pegelbalken                                                                          | statischer Punkt und Text „Aufnahme läuft“ |
 
 ## Fortschreibung durch L7-01 (21.10.2026)

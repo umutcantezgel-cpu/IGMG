@@ -1,5 +1,5 @@
 import { normalisiere } from '../../abgleich/vergleichsform';
-import { gemischteIndizes } from '../../engine/zufall';
+import { auswahlIndizes } from '../../engine/zufall';
 import type { Sprache } from '../../kurse';
 import type { Inhalt } from '../grundlagen';
 import { type Auswertung, kartenMit, RFN } from '../hilfen';
@@ -16,7 +16,7 @@ export const richtigerIndex = (f: LeseFrage): number => (f.art === 'auswahl' ? f
 export function leseReihenfolge(a: Pick<LesenFragenAufgabe, 'fragen' | 'schluessel'>, frage: number): number[] {
   const f = a.fragen[frage];
   if (!f) return [];
-  return f.art === 'auswahl' ? gemischteIndizes(f.optionen.length, `${a.schluessel}#${frage}`) : RFN.map((_, i) => i);
+  return f.art === 'auswahl' ? auswahlIndizes(f.optionen.length, `${a.schluessel}#${frage}`) : RFN.map((_, i) => i);
 }
 
 /** Je Frage: richtig beantwortet? */

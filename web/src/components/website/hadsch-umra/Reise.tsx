@@ -74,8 +74,14 @@ export async function Reise({
       <div aria-hidden className="reise-buehne overflow-clip">
         <div className="reise-karte bg-size-[100%_100%]" style={{ backgroundImage: `url(${seekarte.src})` }}>
           <svg viewBox={`0 0 ${KARTE.breite} ${KARTE.hoehe}`} className="size-full overflow-visible">
-            <g className="reise-meer fill-tuerkis-hell font-feder italic" textAnchor="middle">
-              <text x="900" y="792">
+            <g
+              className="reise-meer fill-weiss stroke-zypresse font-feder italic"
+              textAnchor="middle"
+              strokeWidth={6}
+              strokeLinejoin="round"
+              paintOrder="stroke"
+            >
+              <text x="880" y="792">
                 {t('meere.mittelmeer')}
               </text>
               <text x="1062" y="566">

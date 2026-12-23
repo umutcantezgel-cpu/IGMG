@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
 import de from '../../messages/de.json';
-import en from '../../messages/en.json';
 import suche from '../../messages/bereiche/suche.json';
 
 /** D-S1 (ADR 0013): Suche über den Kopf erreichbar, Treffer in der Sprache, ohne JavaScript nutzbar, Ergebnisse führen zum Inhalt. */
 const SPRACHEN = [
-  { kuerzel: 'de', start: '/', pfad: '/suche', wort: 'Gebetszeiten', menue: de.kopf.menueOeffnen },
-  { kuerzel: 'en', start: '/en', pfad: '/en/search', wort: 'prayer', menue: en.kopf.menueOeffnen },
+  { kuerzel: 'de', start: '/', wort: 'Gebetszeiten' },
+  { kuerzel: 'en', start: '/en', wort: 'prayer' },
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -18,23 +17,12 @@ for (const s of SPRACHEN) {
   test(`${s.kuerzel}: Kopf → Suche → Treffer → Inhalt`, async ({ page }) => {
     await page.goto(s.start);
     const feld = page.getByRole('main').getByRole('searchbox', { name: t.feld });
-    if ((page.viewportSize()?.width ?? 1440) < 640) {
-      // Unter 640 px steht die Suche im Telefonmenü (Platz in der Kopfzeile, Tor B/C) und führt auf die Suchseite
-      await page.getByRole('button', { name: s.menue, exact: true }).click();
-      await page.getByRole('banner').getByRole('link', { name: t.kopfLink, exact: true }).filter({ visible: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${s.pfad}$`));
-      await expect(page.getByRole('heading', { level: 1, name: t.titel })).toBeVisible();
-      await expect(page.getByRole('heading', { level: 2, name: t.leer })).toBeVisible();
-      await feld.fill(s.wort);
-      await feld.press('Enter');
-    } else {
-      // Sonst öffnet die Lupe das Suchfenster, der Fokus steht im Feld
-      await page.getByRole('banner').getByRole('button', { name: t.kopfLink, exact: true }).click();
-      const fenster = page.getByRole('dialog', { name: t.fenster });
-      await expect(fenster.getByRole('searchbox', { name: t.feld })).toBeFocused();
-      await page.keyboard.type(s.wort);
-      await page.keyboard.press('Enter');
-    }
+    // Die Lupe öffnet auf jeder Breite das Suchfenster, der Fokus steht im Feld
+    await page.getByRole('banner').getByRole('button', { name: t.kopfLink, exact: true }).click();
+    const fenster = page.getByRole('dialog', { name: t.fenster });
+    await expect(fenster.getByRole('searchbox', { name: t.feld })).toBeFocused();
+    await page.keyboard.type(s.wort);
+    await page.keyboard.press('Enter');
     // Mit freigeschalteter Hadith-Sammlung schickt das Formular den Bereichsfilter mit (`bereich=alle`)
     await expect(page).toHaveURL(new RegExp(`\\?q=${s.wort}(?:&bereich=alle)?$`));
     const liste = page.getByRole('main').getByRole('listitem');
@@ -47,8 +35,27 @@ for (const s of SPRACHEN) {
   });
 }
 
+test('Telefonmenü: Das Suchfeld öffnet dasselbe Fenster; ohne Fenster führt /suche zum Ziel', async ({ page }) => {
+  const t = suche.de.suche;
+  const menue = page.getByRole('button', { name: de.kopf.menueOeffnen, exact: true });
+  await page.goto('/');
+  if (await menue.isVisible()) {
+    await menue.click();
+    await page.locator('dialog[open]').getByRole('button', { name: t.kopfLink }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    const fenster = page.getByRole('dialog', { name: t.fenster });
+    await expect(fenster.getByRole('searchbox', { name: t.feld })).toBeFocused();
+  }
+  await page.goto('/suche');
+  await expect(page.getByRole('heading', { level: 1, name: t.titel })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: t.leer })).toBeVisible();
+  const feld = page.getByRole('main').getByRole('searchbox', { name: t.feld });
+  await feld.fill('Gebetszeiten');
+  await feld.press('Enter');
+  await expect(page).toHaveURL(/\?q=Gebetszeiten(?:&bereich=alle)?$/);
+});
+
 test('Vorschläge beim Tippen: Sure über die Nummer, Pfeiltaste in die Liste, Escape schließt', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 1440) < 640, 'Das Suchfenster gibt es ab 640 px');
   const t = suche.de.suche;
   await page.goto('/kontakt');
   await page.keyboard.press('Control+k');

@@ -64,10 +64,16 @@ describe('B-01 Druck-Rückmeldung und reduzierte Bewegung', () => {
  */
 const LERNAPP = join(WURZEL, 'components', 'lernapp');
 const REDUZIERT = [...CSS.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1] ?? '').join('\n');
+/** Klasse bewegt sich in lernapp.css nur innerhalb von `prefers-reduced-motion: no-preference` (reduziert steht die Endlage). */
+const LERNAPP_CSS = readFileSync(join(WURZEL, 'app', 'gestaltung', 'lernapp.css'), 'utf8');
+const nurOhneWunsch = (klasse: string) => {
+  const rest = LERNAPP_CSS.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
+  return LERNAPP_CSS.includes(`.${klasse}`) && !rest.includes(`.${klasse}`);
+};
 /** Klasse aus globals.css hat eine reduzierte Variante (Animation aus bzw. nur Überblendung). */
 const reduziertInCss = (klasse: string) => new RegExp(`\\.${klasse}(?![\\w-])`).test(REDUZIERT);
 
-type Eintrag = { id: string; datei: string; bewegung: RegExp; reduziert: RegExp | { css: string }; paket?: string };
+type Eintrag = { id: string; datei: string; bewegung: RegExp; reduziert: RegExp | { css: string } | { nur: string }; paket?: string };
 const REGISTER: Eintrag[] = [
   { id: 'B-28', datei: 'Fortschrittsleiste.tsx', bewegung: /transition-transform/, reduziert: /motion-reduce:transition-none/ },
   { id: 'B-29', datei: 'Rueckmeldung.tsx', bewegung: /translate-y-6/, reduziert: /motion-reduce:translate-y-0/ },
@@ -76,7 +82,7 @@ const REGISTER: Eintrag[] = [
   { id: 'B-31', datei: join('aufgaben', 'Wortbank.tsx'), bewegung: /tritt-auf/, reduziert: { css: 'tritt-auf' } },
   { id: 'B-32', datei: join('aufgaben', 'Paare.tsx'), bewegung: /linie-zeichnet/, reduziert: { css: 'linie-zeichnet' } },
   { id: 'B-33', datei: 'Serie.tsx', bewegung: /stern-fuellt/, reduziert: { css: 'stern-fuellt' } },
-  { id: 'B-34', datei: 'Abzeichen.tsx', bewegung: /starting:scale-96/, reduziert: /motion-reduce:starting:scale-100/ },
+  { id: 'B-34', datei: 'Abzeichen.tsx', bewegung: /siegel-neu/, reduziert: { nur: 'siegel-neu' } },
   { id: 'B-35', datei: join('sprechen', 'Pegel.tsx'), bewegung: /scale/, reduziert: /motion-reduce:/, paket: 'L2-02' },
 ];
 
@@ -94,6 +100,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     const text = readFileSync(pfad, 'utf8');
     expect(text, `${e.id} in ${e.datei}`).toMatch(e.bewegung);
     if (e.reduziert instanceof RegExp) expect(text, `${e.id} reduziert`).toMatch(e.reduziert);
+    else if ('nur' in e.reduziert)
+      expect(nurOhneWunsch(e.reduziert.nur), `${e.id}: .${e.reduziert.nur} nur ohne reduzierte Bewegung`).toBe(true);
     else expect(reduziertInCss(e.reduziert.css), `${e.id}: .${e.reduziert.css} im reduzierten Block`).toBe(true);
   });
 
@@ -130,13 +138,15 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'schiebefenster-gegen',
       'wachsen',
       'hervortreten',
-      'fluegel-auf',
-      'fluegel-weg',
+      'kopf-kommt',
       'seite-fenster',
       'seite-steht',
       'seite-weicht',
       'seite-bleibt',
       'seite-fliesen',
+      'blatt-fenster',
+      'blatt-steht',
+      'blatt-weicht',
       'schreiben',
     ]);
   });
@@ -180,6 +190,9 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-fern',
       'haus-ebene',
       'haus-arkade',
+      'haus-himmel',
+      'haus-himmel-aus',
+      'haus-daemmert',
       'haus-abriss',
       'haus-auf',
       'haus-fuellt',
@@ -197,6 +210,8 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-perle',
     ],
     'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
+    'brunnen.css': ['brunnen-lauf', 'brunnen-spiegel', 'brunnen-ring'],
+    'kandil.css': ['kandil-dreht', 'kandil-glimmt'],
     'kompass.css': ['kompass-schwingt'],
     'tesbih.css': ['tesbih-schlag', 'tesbih-runde'],
     'tor.css': ['tor-naeher', 'tor-waechst', 'tor-kommt'],
@@ -217,16 +232,17 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'torweg-fluegel',
       'torweg-fluegelschatten',
       'torweg-schein',
-      'torweg-da',
+      'torweg-frei',
+      'torweg-weg',
       'torweg-karte',
       'torweg-karte-da',
       'torweg-tor',
       'torweg-welt',
     ],
-    'verwaltung.css': ['modul-kommt', 'dialog-oeffnet'],
+    'verwaltung.css': ['modul-kommt', 'dialog-oeffnet', 'blatt-gelesen'],
     'woche.css': ['kachel-waechst'],
     'ziegel.css': ['ziegel-setzt'],
-    'wissen.css': ['aufschlag-blaettert', 'nische-kommt', 'nische-geht'],
+    'wissen.css': ['aufschlag-blaettert', 'aufschlag-schatten', 'nische-kommt', 'nische-geht'],
     'vorstand.css': ['amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
   };
 

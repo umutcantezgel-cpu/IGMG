@@ -6,7 +6,7 @@ import { leisteDaten } from './leiste-daten';
 
 /**
  * Daumenleiste am Telefon (ADR 0055): nächstes Gebet, Termine, Koran, Lernen und Menü in Reichweite des Daumens, sobald
- * der Seitenkopf aus dem Bild ist. Das erste Fach zeigt die Zeit statt eines Wortes.
+ * der Seitenkopf aus dem Bild ist, auf ihren vier Seiten von Anfang an. Das erste Fach zeigt die Zeit statt eines Wortes.
  */
 export async function Daumenleiste({ seite }: { seite: string }) {
   const sprache = (await getLocale()) as Locale;
@@ -21,7 +21,7 @@ export async function Daumenleiste({ seite }: { seite: string }) {
         { zeichen: 'koran', label: t('daumen.koran'), href: pfadFuer('/quran', sprache), hier: seite === 'quran' },
         { zeichen: 'lernen', label: t('daumen.lernen'), href: pfadFuer('/lernen', sprache), hier: seite === 'lernen' },
       ]}
-      texte={{ name: t('daumen.name'), menue: t('daumen.menue') }}
+      texte={{ name: t('daumen.name'), menue: t('daumen.menue'), gemerkt: t('daumen.gemerkt') }}
     />
   );
 }

@@ -14,6 +14,7 @@ export type KindKurz = {
   name: string;
   status: 'aktiv' | 'pausiert' | 'beendet';
   gruppen: { id: string; name: Mehrsprachig }[];
+  /** Nächster Termin, zu dem das Kind kommt: ausgefallene und schon abgemeldete Tage zählen nicht */
   naechster: { datum: string; beginn: string | null; ende: string | null; gruppe: Mehrsprachig } | null;
   fehltAm: string[];
   zugang: boolean;
@@ -69,14 +70,15 @@ export async function kinderDerEltern(kontext: GruppenKontext, heute: string): P
   const gruppeNach = new Map(gruppen.map((g) => [g.id, g]));
   return kinder.map((k) => {
     const eigene = [...(kontext.kinder.get(k.id) ?? [])].map((id) => gruppeNach.get(id)).filter((g) => g !== undefined);
-    const t = termine.find((x) => eigene.some((g) => g.id === x.gruppeId));
+    const fehltAm = [...new Set(fehl.filter((f) => f.lernendeId === k.id).map((f) => f.datum))];
+    const t = termine.find((x) => eigene.some((g) => g.id === x.gruppeId) && !fehltAm.includes(x.datum));
     return {
       id: k.id,
       name: k.name,
       status: k.status,
       gruppen: eigene,
       naechster: t ? { datum: t.datum, beginn: t.beginn, ende: t.ende, gruppe: gruppeNach.get(t.gruppeId)!.name } : null,
-      fehltAm: [...new Set(fehl.filter((f) => f.lernendeId === k.id).map((f) => f.datum))],
+      fehltAm,
       zugang: k.benutzerId !== null,
     };
   });

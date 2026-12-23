@@ -3,7 +3,7 @@ import { KonzeptHinweisOeffner } from './KonzeptHinweisOeffner';
 import { KONZEPTHINWEIS_GESEHEN } from './konzepthinweis-merker';
 
 type Texte = Record<
-  'titelDe' | 'titelTr' | 'textDe' | 'textTr' | 'blockDe' | 'blockTr' | 'knopfDe' | 'knopfTr' | 'einmalDe' | 'einmalTr',
+  'titelDe' | 'titelTr' | 'textDe' | 'textTr' | 'blockDe' | 'blockTr' | 'weiterDe' | 'weiterTr' | 'weiterEn' | 'einmalDe' | 'einmalTr',
   string
 > & { punkteDe: string[]; punkteTr: string[] };
 
@@ -13,17 +13,40 @@ type Texte = Record<
  * streamt (`<div hidden id="S:…">`, später an seinen Platz verschoben), öffnet das Skript ihn erst nach dem Verschieben:
  * Ein vorher geöffneter Dialog verlöre beim Verschieben die oberste Ebene (Modalität) und erschiene erst nach der
  * Hydrierung erneut (Z-08, Hadith und Elifbe). Schließen ohne JavaScript über `<form method="dialog">`; der Merker wird
- * bei jedem Schließen gesetzt (Knopf und Escape lösen `close` aus). Öffentliche CSP erlaubt Inline-Skripte (ADR 0012).
+ * bei jedem Schließen gesetzt (Knopf und Escape lösen `close` aus). Ein Verweis im Hinweis (andere Sprache) bestätigt ihn
+ * ebenfalls und schließt ihn deshalb. Öffentliche CSP erlaubt Inline-Skripte (ADR 0012).
  */
-export const SOFORT = `(function(){var d=document.getElementById('konzepthinweis');if(!d||!d.showModal)return;try{if(localStorage.getItem('${KONZEPTHINWEIS_GESEHEN}')==='1')return}catch(e){}d.addEventListener('close',function(){try{localStorage.setItem('${KONZEPTHINWEIS_GESEHEN}','1')}catch(e){}});function z(){if(d.open)return;d.showModal();var h=document.getElementById('hinweis-titel');if(h)h.focus()}function p(){return d.isConnected&&!d.closest('[hidden]')}if(p())return z();var m=new MutationObserver(function(){if(d.open)m.disconnect();else if(p()){m.disconnect();z()}});m.observe(document.documentElement,{childList:true,subtree:true})})()`;
+export const SOFORT = `(function(){var d=document.getElementById('konzepthinweis');if(!d||!d.showModal)return;try{if(localStorage.getItem('${KONZEPTHINWEIS_GESEHEN}')==='1')return}catch(e){}d.addEventListener('close',function(){try{localStorage.setItem('${KONZEPTHINWEIS_GESEHEN}','1')}catch(e){}});d.addEventListener('click',function(e){if(e.target.closest('a'))d.close()});function z(){if(d.open)return;d.showModal();var h=document.getElementById('hinweis-titel');if(h)h.focus()}function p(){return d.isConnected&&!d.closest('[hidden]')}if(p())return z();var m=new MutationObserver(function(){if(d.open)m.disconnect();else if(p()){m.disconnect();z()}});m.observe(document.documentElement,{childList:true,subtree:true})})()`;
 
 /**
  * Konzept-Hinweis (design/DisclaimerDialog.dc.html), zweisprachig DE/TR wie im Design. Erscheint einmal je Browser
  * (localStorage, kein Cookie), nur solange in der Verwaltung eingeschaltet (Einstellung „konzepthinweis“).
- * Texte wörtlich aus dem Bestand – fachliche Prüfung MENSCHEN M-034. Das Markup kommt vom Server (kein Client-JavaScript
+ * Texte wörtlich aus dem Bestand – fachliche Prüfung MENSCHEN M-034. Darunter zwei gleich große Türflügel: „Auf Deutsch weiter“
+ * und „Türkçe devam et“. Beide bestätigen den Hinweis; der Flügel der laufenden Sprache schließt ihn nur, der andere öffnet
+ * dieselbe Seite in seiner Sprache. Auf /en schließt ein eigener Knopf, beide Flügel führen weiter. Das Markup kommt vom Server (kein Client-JavaScript
  * für Texte und Symbole, Z-08); nur `KonzeptHinweisOeffner` läuft im Browser (Client-Navigation, Rückfall).
  */
-export function KonzeptHinweis({ texte }: { texte: Texte }) {
+export function KonzeptHinweis({
+  sprache,
+  adressen,
+  texte,
+}: {
+  sprache: 'de' | 'tr' | 'en';
+  adressen: Record<'de' | 'tr', string>;
+  texte: Texte;
+}) {
+  const fluegel = (lang: 'de' | 'tr', text: string) => {
+    const wort = <span className="hinweiswort">{text}</span>;
+    return lang === sprache ? (
+      <button type="submit" lang={lang} className="hinweisfluegel">
+        {wort}
+      </button>
+    ) : (
+      <a href={adressen[lang]} lang={lang} hrefLang={lang} className="hinweisfluegel">
+        {wort}
+      </a>
+    );
+  };
   const block = (lang: 'de' | 'tr', titel: string, punkte: string[]) => (
     <div lang={lang} className="flex-1 border-t-2 border-weiss pt-3">
       <h3 className="text-20 font-bold">{titel}</h3>
@@ -71,20 +94,29 @@ export function KonzeptHinweis({ texte }: { texte: Texte }) {
             {block('de', texte.blockDe, texte.punkteDe)}
             {block('tr', texte.blockTr, texte.punkteTr)}
           </div>
-          {/* Telefon: Der Knopf haftet unten, der Weg weiter ist ohne Scrollen zu sehen */}
-          <div className="flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:-mx-6 max-md:-mb-6 max-md:bg-gruen-950 max-md:px-6 max-md:pt-3 max-md:pb-5 md:flex-row md:items-center md:gap-6">
-            <form method="dialog" className="contents">
+          <p className="text-16 text-gruen-100">
+            {texte.einmalDe} / <span lang="tr">{texte.einmalTr}</span>
+          </p>
+          {/* Telefon: Die Flügel haften unten, der Weg weiter ist ohne Scrollen zu sehen */}
+          <form
+            method="dialog"
+            className="flex flex-col gap-3 max-md:sticky max-md:bottom-0 max-md:-mx-6 max-md:-mb-6 max-md:bg-gruen-950 max-md:px-6 max-md:pt-3 max-md:pb-5"
+          >
+            <div data-taglicht className="hinweistuer">
+              {fluegel('de', texte.weiterDe)}
+              {fluegel('tr', texte.weiterTr)}
+              <span aria-hidden className="hinweisbeschlag sternform" />
+            </div>
+            {sprache === 'en' ? (
               <button
                 type="submit"
-                className="inline-flex min-h-14 shrink-0 druck cursor-pointer items-center justify-center rounded-pill bg-gold px-8 text-20 font-bold text-tinte outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss"
+                lang="en"
+                className="inline-flex min-h-14 druck cursor-pointer items-center justify-center rounded-md border-2 border-gold px-6 text-20 font-bold text-weiss outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
               >
-                {texte.knopfDe} / <span lang="tr">&nbsp;{texte.knopfTr}</span>
+                {texte.weiterEn}
               </button>
-            </form>
-            <p className="text-16 text-gruen-100">
-              {texte.einmalDe} / <span lang="tr">{texte.einmalTr}</span>
-            </p>
-          </div>
+            ) : null}
+          </form>
         </div>
       </dialog>
       {/* festes Skript ohne Nutzereingaben (SOFORT) */}

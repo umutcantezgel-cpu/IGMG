@@ -1,0 +1,253 @@
+/*
+ * Lampen für die besonderen Nächte (/ramadan, /kalender) (Welle 17, ADR 0055): gelochtes Messing, dessen Licht als Muster auf der Wand liegt.
+ * Zeichnung: `components/website/kalender/Kandil.tsx`. Bewegt wird nur `opacity` und `rotate`; ohne Rollzeitachse und bei reduzierter
+ * Bewegung brennen alle Lampen und die Muster stehen still.
+ */
+.kandil {
+  /* Lampe vom Ring bis zum Stern, Faden darüber, Durchmesser des Lichts, Höhe des Felds, in dem das Licht enden muss */
+  --hoch: 16rem;
+  --faden: 2.75rem;
+  --weit: 25rem;
+  --feld: 24rem;
+  --form: calc(144 / 262);
+  --mitte: 0.48;
+  position: relative;
+  display: block;
+  block-size: var(--feld);
+}
+.kandil-haengt {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto calc(50% - var(--hoch) * var(--form) / 2);
+  display: block;
+  inline-size: calc(var(--hoch) * var(--form));
+  padding-block-start: var(--faden);
+  transform-origin: 50% 0;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto calc(50% - 1px);
+    inline-size: 2px;
+    block-size: calc(var(--faden) + 0.25rem);
+    background: var(--color-gold);
+  }
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--hoch);
+  }
+  > .kandil-licht,
+  > .kandil-stufe {
+    position: absolute;
+    inset: var(--faden) 0 auto;
+  }
+}
+.kandil-dunkel {
+  fill: color-mix(in oklab, var(--color-gold-tief) 46%, black);
+}
+.kandil-licht,
+.kandil-hell {
+  display: block;
+}
+/* Das Muster an der Wand: hinter allem, was Schrift ist */
+.kandil-wand {
+  position: absolute;
+  z-index: 0;
+  inset: calc(var(--faden) + var(--hoch) * var(--mitte) - var(--weit) / 2) auto auto calc(50% - var(--weit) / 2);
+  inline-size: var(--weit);
+  block-size: var(--weit);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-gold) 34%, transparent) 20%, transparent 72%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.kandil-scheibe {
+  display: block;
+  inline-size: var(--weit);
+  block-size: var(--weit);
+}
+
+/* Die Reihe unter der Messingstange. Ganz hell brennt die nächste Nacht; unter dem Zeiger die, auf die er zeigt */
+.kandil-reihe {
+  position: relative;
+  display: grid;
+}
+.kandil-tag {
+  position: relative;
+  /* Stange: jedes Feld trägt sein Stück */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    block-size: 4px;
+    background: linear-gradient(var(--color-lampe), var(--color-gold) 40%, var(--color-gold-tief));
+  }
+}
+.kandil-text {
+  position: relative;
+  z-index: 1;
+}
+.kandil-tag .kandil-hell {
+  opacity: 0.4;
+  transition: opacity var(--dauer-geste) var(--ease-standard);
+}
+.kandil-tag[data-naechste] .kandil-hell {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .kandil-reihe:hover .kandil-tag .kandil-hell {
+    opacity: 0.15;
+  }
+  .kandil-reihe .kandil-tag:hover .kandil-hell {
+    opacity: 1;
+  }
+}
+@media (width < 48rem) {
+  .kandil-reihe {
+    --karte: 74vw;
+    gap: 0;
+    padding-inline: 13vw;
+    & > .kandil-tag {
+      scroll-snap-align: center;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .kandil-reihe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 3.5rem;
+  }
+}
+@media (width >= 64rem) {
+  .kandil-reihe {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .kandil-reihe .kandil {
+    --hoch: 17rem;
+    --weit: 28rem;
+    --feld: 27rem;
+  }
+  /* Verschieden lange Fäden, damit die Reihe nicht wie ein Regal aussieht */
+  .kandil-reihe > :nth-child(even) .kandil {
+    --faden: 4.5rem;
+  }
+}
+
+/* /kalender, Register: kleine Lampe an der Linie der Zeile */
+.kandil-klein {
+  --hoch: 5.75rem;
+  --faden: 1.25rem;
+  --feld: 5.5rem;
+  inline-size: 4rem;
+  margin-block-start: -1.5rem;
+  .kandil-hell {
+    opacity: 0.55;
+    transition: opacity var(--dauer-geste) var(--ease-standard);
+  }
+}
+.randrose-zeile:is(.kandil-naechste, :hover, :focus-within) .kandil-klein .kandil-hell {
+  opacity: 1;
+}
+
+@media (width < 48rem) {
+  .kandil-klein {
+    --hoch: 4.25rem;
+    --faden: 0.75rem;
+    --feld: 4.5rem;
+    inline-size: 2.25rem;
+    margin-block-start: -0.75rem;
+  }
+}
+
+/* /kalender, „Als Nächstes“: große Lampe mit dunkler Platte für die Zahl */
+.kandil-gross {
+  --hoch: 23rem;
+  --faden: 1.5rem;
+  --weit: 30rem;
+  --feld: 26rem;
+  --form: calc(280 / 372);
+  --mitte: 0.527;
+  inline-size: calc(var(--hoch) * var(--form));
+  margin-inline: calc((var(--weit) - var(--hoch) * var(--form)) * 0.3);
+}
+.kandil-platte {
+  --rund: calc(var(--hoch) * 174 / 372);
+  position: absolute;
+  inset: calc(var(--faden) + var(--hoch) * var(--mitte) - var(--rund) / 2) auto auto calc(50% - var(--rund) / 2);
+  display: grid;
+  place-content: center;
+  inline-size: var(--rund);
+  block-size: var(--rund);
+  text-align: center;
+}
+@media (width >= 48rem) {
+  .kandil-gross {
+    --hoch: 28rem;
+    --faden: 2rem;
+    --weit: 38rem;
+    --feld: 31.5rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kandil-reihe .kandil-haengt,
+  .kandil-klein .kandil-haengt {
+    transition: rotate 1.4s var(--ease-feder);
+  }
+  .kandil-tag:hover .kandil-haengt {
+    rotate: 1.6deg;
+  }
+  .randrose-zeile:is(:hover, :focus-within) .kandil-klein .kandil-haengt {
+    rotate: 5deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Beim Hereinrollen gehen die Lampen nacheinander an, das Muster dreht sich über den ganzen Weg durchs Fenster */
+    .kandil-lauf {
+      view-timeline: --kandil block;
+    }
+    .kandil-lauf :is(.kandil-licht, .kandil-stufe) {
+      animation: einblenden linear both;
+      animation-timeline: --kandil;
+      animation-range: cover calc(20% + var(--nr, 0) * 4%) cover calc(28% + var(--nr, 0) * 4%);
+    }
+    .kandil-lauf .kandil-scheibe {
+      animation: kandil-dreht linear both;
+      animation-timeline: --kandil;
+    }
+    .kandil-lauf > :nth-child(even) .kandil-scheibe {
+      --dreh: -24deg;
+    }
+    @media (width < 48rem) {
+      /* Wischen: Die Lampe in der Mitte brennt, die Nachbarn glimmen */
+      .kandil-tag {
+        view-timeline: --kandil-karte inline;
+      }
+      .kandil-tag .kandil-hell {
+        animation: kandil-glimmt linear both;
+        animation-timeline: --kandil-karte;
+      }
+    }
+  }
+}
+@keyframes kandil-dreht {
+  from {
+    rotate: calc(var(--dreh, 24deg) * -1);
+  }
+  to {
+    rotate: var(--dreh, 24deg);
+  }
+}
+@keyframes kandil-glimmt {
+  0%,
+  12%,
+  88%,
+  100% {
+    opacity: 0.15;
+  }
+  44%,
+  56% {
+    opacity: 1;
+  }
+}

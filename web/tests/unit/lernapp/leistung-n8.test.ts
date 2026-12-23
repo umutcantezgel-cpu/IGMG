@@ -164,6 +164,7 @@ describe('Lernpfad: nur die Stufe der aktuellen Einheit aufgeklappt', () => {
     erledigt: 0,
     lektionen: null,
     aktuell,
+    dran: null,
     tipps: false,
   });
   const liste: Abschnitt[] = [

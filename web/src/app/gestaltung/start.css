@@ -158,6 +158,138 @@ html[data-nacht] .lichtraum,
 }
 
 /*
+ * Am Rechner laufen die Platten bis zum Fensterrand, Schrift und Bild beginnen links auf der Kante des Inhalts und enden rechts
+ * auf ihr. Dafür stehen neben den zwölf Spalten zwei Randspalten: So bleibt in den äußeren Platten so viel Platz wie in der Mitte.
+ */
+@media (width >= 48rem) {
+  .plattenfaecher {
+    --kante: max(2rem, calc((100vw - var(--container-inhalt)) / 2 + 2rem));
+    & > .kachel-links {
+      padding-inline-start: var(--kante);
+    }
+    & > .kachel-rechts {
+      padding-inline-end: var(--kante);
+    }
+  }
+}
+@media (width >= 64rem) {
+  .plattenfaecher {
+    --randspalte: max(0rem, var(--kante) - 3rem);
+    grid-template-columns: var(--randspalte) repeat(12, minmax(0, 1fr)) var(--randspalte);
+  }
+  .kachel-pfeil {
+    inset-inline-end: 2rem;
+    .kachel-rechts & {
+      inset-inline-end: var(--kante);
+    }
+  }
+}
+/* Großbild: Die Gegenstände wachsen mit ihren Kacheln */
+@media (width >= 112rem) {
+  .plattenfaecher {
+    & .kachel-wort {
+      font-size: calc(14rem + var(--mehr, 0px) * 0.06);
+    }
+    /* `li` davor: `woche.css` setzt den Abstand später mit gleichem Gewicht */
+    & > li.kachel-sockel {
+      --wuchs: 1.3;
+      padding-block-end: calc(var(--sockel) * var(--wuchs) + 1.75rem);
+    }
+    & .kachel-pfeiler,
+    & .kachel-saf,
+    & .kachel-tag {
+      block-size: calc(var(--sockel) * var(--wuchs));
+    }
+    & .kachel-schreibzeile {
+      block-size: 12rem;
+    }
+    & .kachel-karten,
+    & .kachel-termin,
+    & .kachel-zeiten {
+      zoom: 1.3;
+    }
+  }
+}
+
+/*
+ * Lesebändchen der Koran-Kachel (`start/Leseband.tsx`): Das Band kommt oben aus der Kante, läuft hinter dem Pfeil durch und endet
+ * neben der gemerkten Stelle. `--band` ist seine Länge, `--rand` der Abstand vom rechten Rand.
+ */
+.kachel-leseband {
+  --band: 17rem;
+  --breit: 1.75rem;
+  --rand: 1.375rem;
+  position: absolute;
+  top: 0;
+  right: var(--rand);
+  height: var(--band);
+  width: var(--breit);
+  pointer-events: none;
+  @media (width >= 48rem) {
+    --band: 17.5rem;
+    --breit: 2.25rem;
+    --rand: 2.375rem;
+  }
+  @media (width >= 64rem) {
+    --band: 21.5rem;
+    --rand: 2.875rem;
+  }
+  & > a {
+    position: absolute;
+    z-index: 1;
+    right: calc(100% + 0.75rem);
+    bottom: -2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 3rem;
+    white-space: nowrap;
+    pointer-events: auto;
+    @media (width >= 48rem) {
+      right: calc(100% + 1.25rem);
+      bottom: 0;
+      gap: 0.125rem;
+    }
+  }
+}
+.kachel-band {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(var(--color-gold) 0 0) 0 0 / 100% calc(100% - var(--breit) * 1.9) no-repeat;
+  & > svg {
+    width: 100%;
+  }
+  /* Naht an beiden Kanten, oben wie im Endstück */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 8% calc(var(--breit) * 1.9);
+    border: dashed var(--color-gold-tief);
+    border-width: 0 1.5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kachel-band {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  .kachel-leseband > a {
+    transition: opacity var(--dauer-geste) var(--ease-standard) 160ms;
+  }
+  .kachel-leseband[data-wartet] {
+    & > .kachel-band {
+      translate: 0 -100%;
+    }
+    & > a {
+      opacity: 0;
+    }
+  }
+}
+
+/*
  * Neben dem Tor steht die Sonne in der Spalte zwischen Text und Stein, ihre Höhe sagt weiter die Zeit. Auf schmaleren
  * Bildschirmen ist für sie kein Platz, dort leuchtet das Tor.
  */
@@ -271,10 +403,10 @@ html[data-nacht] .portal,
 /* Licht, das durch die Tür auf die Stufen und die Wand davor fällt */
 .portal-schein {
   position: absolute;
-  inset: calc(var(--e) * 720) calc(var(--e) * 40) auto;
+  left: calc(var(--e) * 40);
+  top: calc(var(--e) * 720);
+  inline-size: calc(var(--e) * 400);
   block-size: calc(var(--e) * 40);
-  background: linear-gradient(var(--color-lampe), color-mix(in oklab, var(--color-lampe), transparent 60%));
-  clip-path: polygon(30% 0, 70% 0, 92% 100%, 8% 100%);
   opacity: calc(var(--auf) * var(--lichtstaerke));
 }
 @media (prefers-reduced-motion: no-preference) {

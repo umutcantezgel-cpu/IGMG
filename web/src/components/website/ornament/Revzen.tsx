@@ -9,7 +9,8 @@ function bogen(e: number): string {
   return `M${l} ${u}V${s}C${l} ${124 + e * 0.5} ${52 + e * 0.8} ${80 + e * 0.8} ${116 + e * 0.6} ${57 + e}C${160 + e * 0.3} ${40 + e} ${188} ${26 + e} 200 ${e * 1.35}C212 ${26 + e} ${240 - e * 0.3} ${40 + e} ${284 - e * 0.6} ${57 + e}C${348 - e * 0.8} ${80 + e * 0.8} ${r} ${124 + e * 0.5} ${r} ${s}V${u}Z`;
 }
 
-const GLAS = ['--color-koralle', '--color-tuerkis-hell', '--color-gold', '--color-kobalt'];
+/** Scheiben: große Sterne gold, Rauten hell, Zwickel im Lampenlicht, Blütenblätter grün (ADR 0055, „Grün trägt“). Blau nur im Kern der Mitte */
+const GLAS = ['--color-gold', '--color-minze', '--color-lampe', '--color-zypresse'];
 
 /**
  * Glasfenster nach osmanischem Vorbild („revzen-i menkuş“: farbiges Glas in durchbrochenem Gips, wie in Moscheen und
@@ -91,6 +92,7 @@ export function Revzen({
           <path d={bogen(2)} fill="none" className="stroke-gold" strokeWidth={3} />
           <g transform={mitte}>
             <path d={stern(10, 27, 15)} className="fill-papier stroke-tinte" strokeWidth={5} />
+            <path d={stern(10, 12, 7)} className="fill-kobalt" />
           </g>
         </>
       )}

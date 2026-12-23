@@ -66,7 +66,7 @@ export async function Kontakt({ inhalt }: { inhalt: IgmgInhalt }) {
     ...(k.register ? [{ label: t('register'), wert: <span>{k.register}</span> }] : []),
   ];
   return (
-    <section aria-labelledby="igmg-kontakt" className="bg-gold text-tinte">
+    <section aria-labelledby="igmg-kontakt" className="goldbuehne text-tinte">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-14 md:px-8">
         <h2 id="igmg-kontakt" className="text-display-2 font-bold text-balance">
           {t('kontaktTitel')}
