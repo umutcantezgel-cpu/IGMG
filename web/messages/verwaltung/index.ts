@@ -48,6 +48,8 @@ import schuelertabelle from './schuelertabelle.json';
 import planer from './planer.json';
 // Aushang-Werkstatt (ADR 0055)
 import aushang from './aushang.json';
+// Sprungwand (Strg+K, ADR 0055)
+import sprungwand from './sprungwand.json';
 
 type Teil = Record<string, unknown>;
 
@@ -93,4 +95,5 @@ export const VERWALTUNG: Record<string, Teil> = {
   schuelertabelle,
   planer,
   aushang,
+  sprungwand,
 };

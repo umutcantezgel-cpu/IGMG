@@ -1,1 +1,11 @@
 /* Gestaltung „verwaltung“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/* Sprungwand (Strg+K): Die Fliesen setzen sich der Reihe nach, beim Tippen ohne Verzögerung */
+@media (prefers-reduced-motion: no-preference) {
+  .sprungwand[open] {
+    animation: auftritt var(--dauer-rueckmeldung) var(--ease-eintritt) both;
+  }
+  .sprung-fliese {
+    animation: stein-setzt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--i) * 18ms) backwards;
+  }
+}

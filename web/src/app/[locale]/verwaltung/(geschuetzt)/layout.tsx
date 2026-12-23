@@ -5,11 +5,14 @@ import { getTranslations } from 'next-intl/server';
 import { KontoMenue } from '@/components/verwaltung/shell/KontoMenue';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
-import { MODULE, rechtListe } from '@/components/verwaltung/shell/module';
+import { HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
 import { Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
+import { Sprungwand, type Sprung } from '@/components/verwaltung/shell/Sprungwand';
+import { familieVon } from '@/components/verwaltung/shell/symbole';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { funktionAn } from '@/lib/funktionen';
 import { darf, verlangeSitzung } from '@/lib/rechte/pruefe';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { abmelden } from '@/server/actions/anmeldung';
 import { zaehleOffeneLernappMeldungen } from '@/server/queries/lernapp/meldungen';
 import { zaehleOffeneFolien } from '@/server/queries/verwaltung/anzeige';
@@ -83,6 +86,37 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
       zaehlerLabel: anzahl !== undefined && anzahl > 0 ? t('shell.anzahl', { anzahl }) : undefined,
     };
   });
+  // Sprungwand (Strg+K): Handgriffe, die diese Rolle darf, dann alle sichtbaren Bereiche
+  const handgriffe = [
+    ['schuelertabelle', '/verwaltung/lernende/tabelle', 'lernende', schalter.lernplattform && darf(a.rollen, 'lernende.lesen')],
+    ['planer', '/verwaltung/lehrplan/planer', 'lehrplan', schalter.lernplattform && darf(a.rollen, 'gruppe.lesen')],
+    ['veranstaltungNeu', '/verwaltung/veranstaltungen/neu', 'veranstaltungen', darf(a.rollen, 'veranstaltung.bearbeiten')],
+    ['neuigkeitNeu', '/verwaltung/neuigkeiten/neu', 'neuigkeiten', darf(a.rollen, 'nachricht.bearbeiten')],
+    ['ankuendigungNeu', '/verwaltung/ankuendigungen/neu', 'ankuendigungen', darf(a.rollen, 'ankuendigung.bearbeiten')],
+    ['nachrichtNeu', '/verwaltung/postfach/neu', 'postfach', darf(a.rollen, 'postfach.nutzen')],
+    ['einladen', '/verwaltung/benutzer/einladen', 'benutzer', darf(a.rollen, 'benutzer.einladen')],
+    ['rundgang', '/verwaltung/rundgang', 'uebersicht', vorfuehrung()],
+  ] as const;
+  const spruenge: Sprung[] = [
+    ...handgriffe
+      .filter(([, , , erlaubt]) => erlaubt)
+      .map(([k, pfad, icon]) => ({
+        pfad,
+        icon,
+        familie: familieVon(icon),
+        label: t(`sprungwand.griff.${k}.label`),
+        auch: t(`sprungwand.griff.${k}.auch`),
+        griff: true,
+      })),
+    ...eintraege.map((e) => ({
+      pfad: e.pfad,
+      icon: e.icon,
+      familie: familieVon(e.schluessel),
+      label: e.label,
+      auch: t(`sprungwand.auch.${e.schluessel}`),
+      zaehler: (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel) ? e.zaehler : undefined,
+    })),
+  ];
   const rollen = t('shell.rollen', {
     rollen: a.rollen.map((r) => t(`rollen.${r.rolle}`) + (r.organisation ? ` (${r.organisation.toUpperCase()})` : '')).join(', '),
   });
@@ -102,15 +136,15 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
           <div className="mx-auto flex max-w-400 flex-nowrap items-center justify-between gap-3 px-4 pt-4 pb-12 md:px-8 md:pt-5 md:pb-14">
             <NextLink
               href="/verwaltung"
-              className="flex items-center gap-4 text-licht-text no-underline outline-licht-text hover:text-licht-text"
+              className="flex items-center gap-3 text-licht-text no-underline outline-licht-text hover:text-licht-text md:gap-4"
             >
               <Image src="/bilder/logos/logo-igmg-wetzlar.png" alt="" width={40} height={40} className="size-10 rounded-sm" />
-              <span className="flex flex-col leading-tight">
-                <span className="font-display text-20 font-bold">IGMG Wetzlar</span>
+              <span className="flex flex-col leading-tight whitespace-nowrap max-[23rem]:sr-only">
+                <span className="font-display text-18 font-bold md:text-20">IGMG Wetzlar</span>
                 <span className="text-16">{t('titel')}</span>
               </span>
             </NextLink>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-3">
               {/* Auf dem Telefon steht „Zur Website“ am Ende der Navigation (Seitenleiste) */}
               <NextLink
                 href="/"
@@ -120,6 +154,26 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                 {t('shell.zurWebsite')}
                 <ExternalLink aria-hidden className="size-4" />
               </NextLink>
+              <Sprungwand
+                spruenge={spruenge}
+                texte={{
+                  oeffnen: t('sprungwand.oeffnen'),
+                  kurz: t('sprungwand.kurz'),
+                  titel: t('sprungwand.titel'),
+                  suche: t('sprungwand.suche'),
+                  schliessen: t('sprungwand.schliessen'),
+                  griffe: t('sprungwand.griffeTitel'),
+                  leer: t('sprungwand.leer'),
+                  treffer: t('sprungwand.treffer'),
+                  familie: {
+                    website: t('sprungwand.familie.website'),
+                    unterricht: t('sprungwand.familie.unterricht'),
+                    religion: t('sprungwand.familie.religion'),
+                    kommunikation: t('sprungwand.familie.kommunikation'),
+                    betrieb: t('sprungwand.familie.betrieb'),
+                  },
+                }}
+              />
               <KontoMenue
                 name={a.name}
                 rollen={rollen}

@@ -1,98 +1,30 @@
 'use client';
 
-import {
-  BadgeCheck,
-  BookOpen,
-  BookText,
-  Backpack,
-  CalendarDays,
-  CalendarHeart,
-  ClipboardCheck,
-  Clock,
-  ExternalLink,
-  FileText,
-  Files,
-  GraduationCap,
-  IdCard,
-  ImagePlus,
-  Image as Bild,
-  Inbox,
-  Languages,
-  LayoutDashboard,
-  Library,
-  ListTree,
-  ListOrdered,
-  Mail,
-  Megaphone,
-  MonitorPlay,
-  Mic,
-  Newspaper,
-  Palette,
-  PanelsTopLeft,
-  ScrollText,
-  Send,
-  Settings,
-  ChartColumn,
-  ShieldAlert,
-  Signpost,
-  Ticket,
-  Users,
-  UsersRound,
-  type LucideIcon,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
-import { HANDLUNGS_MODULE, type ModulGruppe, type ModulIcon } from './module';
-
-const ICONS: Record<ModulIcon, LucideIcon> = {
-  uebersicht: LayoutDashboard,
-  neuigkeiten: Newspaper,
-  veranstaltungen: CalendarDays,
-  ankuendigungen: Megaphone,
-  aushang: ImagePlus,
-  seiteninhalte: FileText,
-  seiten: Files,
-  menues: ListTree,
-  startseite: PanelsTopLeft,
-  weiterleitungen: Signpost,
-  wissen: Library,
-  freigaben: BadgeCheck,
-  kurse: GraduationCap,
-  gruppen: UsersRound,
-  lernende: Backpack,
-  lehrplan: ListOrdered,
-  gebetszeiten: Clock,
-  eingaenge: Inbox,
-  postfach: Mail,
-  tickets: Ticket,
-  kinderschutz: ShieldAlert,
-  gemeindeImBlick: ChartColumn,
-  koran: BookText,
-  medien: Bild,
-  rezitationen: Mic,
-  benutzer: Users,
-  gemeindeKonten: IdCard,
-  audit: ScrollText,
-  styleguide: Palette,
-  startklar: ClipboardCheck,
-  einstellungen: Settings,
-  hatim: BookOpen,
-  besondereTage: CalendarHeart,
-  lernapp: Languages,
-  newsletter: Send,
-  anzeige: MonitorPlay,
-};
+import { HANDLUNGS_MODULE, type ModulGruppe, type ModulIcon, type ModulSchluessel } from './module';
+import { type Familie, familieVon, MODUL_SYMBOLE } from './symbole';
 
 const GRUPPEN: readonly ModulGruppe[] = ['inhalte', 'kommunikation', 'betrieb'];
+
+/** Symbolfarbe nach Familie (`symbole.ts`), alle ≥ 4,5:1 auf Papier */
+const SYMBOLFARBE: Record<Familie, string> = {
+  website: 'text-kobalt',
+  unterricht: 'text-tuerkis',
+  religion: 'text-gruen-700',
+  kommunikation: 'text-koralle',
+  betrieb: 'text-gold-tief',
+};
 
 const EINTRAG =
   'flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck verwaltung:min-h-11';
 
 export type SeitenleistenEintrag = {
-  schluessel: string;
+  schluessel: ModulSchluessel;
   label: string;
   pfad: string;
   icon: ModulIcon;
@@ -155,7 +87,7 @@ export function Seitenleiste({
   const letzteGruppe = gruppen.length - 1;
 
   const zeile = (e: SeitenleistenEintrag) => {
-    const Icon = ICONS[e.icon];
+    const Icon = MODUL_SYMBOLE[e.icon];
     const istAktiv = aktiv(e.pfad);
     const handlung = (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel);
     const zeigtZaehler = e.zaehler !== undefined && e.zaehler > 0;
@@ -167,7 +99,7 @@ export function Seitenleiste({
           onClick={schliessen}
           className={cn(EINTRAG, istAktiv ? 'bg-gruen-950 text-weiss hover:text-weiss' : 'text-tinte hover:bg-gruen-100 hover:text-tinte')}
         >
-          <Icon aria-hidden className="size-5 shrink-0" />
+          <Icon aria-hidden className={cn('size-5 shrink-0', !istAktiv && SYMBOLFARBE[familieVon(e.schluessel)])} />
           {/* Ein Wort wie „Veranstaltungen“ bleibt in einer Zeile: keine Trennung, Zähler rechts daneben (DP-C1 M1) */}
           <span className="min-w-0 flex-1 hyphens-none">{e.label}</span>
           {zeigtZaehler ? (
