@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 
 /** Glasur der Kurstafel: eine Farbe je Zielsprache bzw. Kurs, überall dieselbe. */
@@ -24,6 +25,7 @@ export function KursKarte({
   eigenname,
   hinweis,
   glasur = 'gruen',
+  zeichen,
 }: {
   adresse: string;
   titel: string;
@@ -32,11 +34,13 @@ export function KursKarte({
   eigenname?: { text: string; lang: string; dir: 'ltr' | 'rtl' };
   hinweis?: { text: string; lang?: string };
   glasur?: KursGlasur;
+  /** großes Zeichen des Kurses (Buchstabe oder Symbol), nur Schmuck */
+  zeichen?: ReactNode;
 }) {
   const g = GLASUR[glasur];
   return (
     <li
-      className={`group relative isolate flex min-h-64 druck flex-col gap-2 overflow-clip rounded-lg p-6 text-weiss focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-gruen-950 md:min-h-80 md:p-8 ${g.flaeche}`}
+      className={`group relative isolate flex min-h-64 druck flex-col gap-2 overflow-clip p-5 text-weiss focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-gruen-950 md:min-h-96 md:p-8 ${g.flaeche}`}
     >
       <div aria-hidden className="absolute inset-0 -z-10 rtl:-scale-x-100">
         <Gitter
@@ -44,15 +48,21 @@ export function KursKarte({
           groesse={g.groesse}
           winkel={g.winkel}
           strich={1.4}
-          className="absolute inset-0 size-full platte-auslauf text-gold opacity-60 transition-opacity duration-(--dauer-wechsel) group-hover:opacity-100 motion-reduce:transition-none"
+          className="absolute inset-0 size-full platte-auslauf text-gold opacity-50 motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-110"
         />
       </div>
+      <div aria-hidden className="flex items-start justify-between gap-4 pb-6">
+        <span className="flex min-h-24 items-center text-buehne leading-none text-gold md:min-h-36">{zeichen}</span>
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45 rtl:-scale-x-100">
+          <ArrowUpRight className="size-6" />
+        </span>
+      </div>
       {eigenname ? (
-        <p lang={eigenname.lang} dir={eigenname.dir} className="self-start text-24 font-bold text-weiss">
+        <p lang={eigenname.lang} dir={eigenname.dir} className="mt-auto self-start text-20 font-bold text-weiss">
           {eigenname.text}
         </p>
       ) : null}
-      <h3 className="mt-auto text-36 leading-none font-bold text-balance md:text-48">
+      <h3 className={`text-36 leading-none font-bold text-balance md:text-display-2 ${eigenname ? '' : 'mt-auto'}`}>
         <a href={adresse} className="text-weiss no-underline outline-none after:absolute after:inset-0 hover:text-weiss">
           {titel}
         </a>
@@ -65,7 +75,6 @@ export function KursKarte({
             {hinweis.text}
           </span>
         ) : null}
-        <ArrowRight aria-hidden className="ms-auto size-8 shrink-0 rtl:rotate-180" />
       </div>
     </li>
   );

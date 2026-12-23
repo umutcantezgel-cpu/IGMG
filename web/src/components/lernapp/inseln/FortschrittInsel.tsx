@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ABZEICHEN } from '@/lib/lernapp/ereignisse/abzeichen';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
@@ -27,8 +27,10 @@ export type FortschrittTexte = {
  * ihrer Bedingung und ohne Druck; das Gruppenziel erscheint nur, wenn es erreicht ist (Gruppen: L7-02). Darunter die
  * abgeschlossenen Stufen je Sprachkurs (L4-03), sobald es eine gibt.
  */
-export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: FortschrittTexte }) {
+export function FortschrittInsel({ ui, texte, leer }: { ui: Oberflaeche; texte: FortschrittTexte; leer?: ReactNode }) {
   const [stand, setStand] = useState<FortschrittStand>(LEERER_FORTSCHRITT);
+  // Einladung mit den Kursen erst, wenn feststeht, dass es noch nichts gibt (sonst blitzt sie bei Wiederkehrenden auf)
+  const [geladen, setGeladen] = useState(false);
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: Fortsc
           if (!aktiv) return;
           setZiffern(e.ziffern);
           setStand(s);
+          setGeladen(true);
         })
         .catch(() => undefined);
     laden();
@@ -52,7 +55,13 @@ export function FortschrittInsel({ ui, texte }: { ui: Oberflaeche; texte: Fortsc
   }, [ui]);
 
   const t = texte.fortschritt;
-  if (!stand.begonnen) return <p className="text-18 text-tinte-2">{t.leer}</p>;
+  if (!stand.begonnen)
+    return (
+      <div className="flex flex-col gap-10">
+        <p className="max-w-einleitung text-24 text-pretty">{t.leer}</p>
+        {geladen ? leer : null}
+      </div>
+    );
 
   const erhalten = new Set(stand.abzeichen.map((a) => a.id));
   const mitText = (art: (typeof ABZEICHEN)[number]) => ({ art, ...abzeichenText(art, texte.abzeichen, ui, ziffern) });

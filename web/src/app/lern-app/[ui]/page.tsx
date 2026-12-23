@@ -1,22 +1,14 @@
 import type { Metadata } from 'next';
-import { type KursGlasur, KursKarte } from '@/components/lernapp/KursKarte';
+import { KursKarte } from '@/components/lernapp/KursKarte';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
+import { Sprachkurse } from '@/components/lernapp/Sprachkurse';
 import { AusgangInsel } from '@/components/lernapp/inseln/AusgangInsel';
 import { HeuteInsel } from '@/components/lernapp/inseln/HeuteInsel';
-import { ChevronDown } from 'lucide-react';
+import { BookOpenText, ChevronDown, Lightbulb } from 'lucide-react';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
-import {
-  KURS_SLUGS,
-  kursInOberflaeche,
-  OBERFLAECHEN,
-  richtung,
-  richtungenAus,
-  zerlegeRichtung,
-  type Oberflaeche,
-  type RichtungId,
-} from '@/lib/lernapp/kurse';
+import { KURS_SLUGS, kursInOberflaeche, OBERFLAECHEN, richtung, richtungenAus } from '@/lib/lernapp/kurse';
 import { kursTitel } from '@/lib/lernapp/kurstitel';
 import { lernMetadaten, oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
@@ -26,28 +18,6 @@ export const ensureStatic = 'navigation';
 export async function generateMetadata(): Promise<Metadata> {
   const sprache = await oberflaeche();
   return lernMetadaten({ ui: sprache, pfad: '', beschreibung: lernTexte(sprache)('meta.beschreibung') });
-}
-
-function Sprachkurse({ ui, richtungen }: { ui: Oberflaeche; richtungen: RichtungId[] }) {
-  const t = lernTexte(ui);
-  return (
-    <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
-      {richtungen.map((r) => {
-        const { ziel, ausgang } = zerlegeRichtung(r);
-        return (
-          <KursKarte
-            key={r}
-            adresse={lernAdresse(ui, r)}
-            titel={kursTitel(ui, r)}
-            eigenname={{ text: lernTexte(ziel)('sprache.eigenname'), lang: ziel, dir: richtung(ziel) }}
-            text={t(`kurse.fuer.${ausgang}`)}
-            stufen={t('kurse.stufen')}
-            glasur={{ de: 'koralle', tr: 'kobalt', ar: 'tuerkis' }[ziel] as KursGlasur}
-          />
-        );
-      })}
-    </ul>
-  );
 }
 
 /**
@@ -115,9 +85,10 @@ export default async function LernAppStart() {
               {t((await funktionAn('lernapp_wissen_vorschau')) ? 'kurse.wissenTextVorschau' : 'kurse.wissenText')}
             </p>
           </div>
-          <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+          <ul className="grid gap-1.5 md:grid-cols-2">
             <KursKarte
               adresse={lernAdresse(ui, 'islam')}
+              zeichen={<Lightbulb className="size-20 md:size-28" strokeWidth={1.5} />}
               titel={t('kurse.islamTitel')}
               text={t('kurse.islamText')}
               stufen={t('kurse.eigeneStufen')}
@@ -126,6 +97,7 @@ export default async function LernAppStart() {
             {kursInOberflaeche('koran', ui) ? (
               <KursKarte
                 adresse={lernAdresse(ui, 'koran')}
+                zeichen={<BookOpenText className="size-20 md:size-28" strokeWidth={1.5} />}
                 glasur="tuerkis"
                 titel={t('kurse.koranTitel')}
                 text={t('kurse.koranText')}

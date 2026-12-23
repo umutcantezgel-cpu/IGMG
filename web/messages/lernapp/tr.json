@@ -198,7 +198,28 @@
   "wortschatz": {
     "titel": "Kelimeler",
     "einleitung": "Şimdiye kadar tanıştığın bütün kelimeler.",
-    "leer": "Bu cihazda henüz kelime yok. İlk dersinden sonra burada görünür."
+    "leer": "Bu cihazda henüz kelime yok. İlk dersinden sonra burada görünür.",
+    "woerter": "Kelimeler",
+    "saetze": "Cümleler",
+    "sitzt": "Artık biliyorsun",
+    "faellig": "{n, plural, =0 {Şu an tekrar zamanı gelen bir şey yok. Rahatça yeni bir şey öğren.} other {Bugün # kayıt yine sırada.}}",
+    "wiederholen": "Tekrar et",
+    "kurswahl": "Kurs seç",
+    "suchen": "Kelime ara",
+    "verdecken": "Çevirileri gizle",
+    "aufdecken": "Göster",
+    "dran": "bugün sırada",
+    "legende": "Ne kadar iyi biliyorsun",
+    "stufe": {
+      "1": "tanıştın",
+      "2": "pekişiyor",
+      "3": "biliyorsun"
+    },
+    "nichts": "Koleksiyonunda buna uyan bir kelime henüz yok.",
+    "nurSaetze": "Şimdiye kadar bütün cümlelerle çalıştın. Tek tek kelimeler sonraki derslerle gelecek.",
+    "treffer": "{n, plural, =0 {Sonuç yok} other {# sonuç}}",
+    "fehlt": "{n, plural, other {# kayıt daha, yeniden çevrim içi olduğunda görünecek.}}",
+    "ungeprueft": "Metinler henüz anadili konuşanlarca kontrol edilmedi."
   },
   "einstellungen": {
     "titel": "Ayarlar",

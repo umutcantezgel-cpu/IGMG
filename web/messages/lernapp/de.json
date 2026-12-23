@@ -198,7 +198,28 @@
   "wortschatz": {
     "titel": "Wortschatz",
     "einleitung": "Alle Wörter, die du schon kennengelernt hast.",
-    "leer": "Noch keine Wörter auf diesem Gerät. Nach deiner ersten Lektion stehen sie hier."
+    "leer": "Noch keine Wörter auf diesem Gerät. Nach deiner ersten Lektion stehen sie hier.",
+    "woerter": "Wörter",
+    "saetze": "Sätze",
+    "sitzt": "Sitzen schon",
+    "faellig": "{n, plural, =0 {Gerade ist nichts dran. Lern in Ruhe etwas Neues.} one {Ein Eintrag ist heute wieder dran.} other {# Einträge sind heute wieder dran.}}",
+    "wiederholen": "Wiederholen",
+    "kurswahl": "Kurs wählen",
+    "suchen": "Wort suchen",
+    "verdecken": "Übersetzungen verdecken",
+    "aufdecken": "Aufdecken",
+    "dran": "heute dran",
+    "legende": "So sicher bist du",
+    "stufe": {
+      "1": "kennengelernt",
+      "2": "wird sicher",
+      "3": "sitzt"
+    },
+    "nichts": "Dazu gibt es in deiner Sammlung noch kein Wort.",
+    "nurSaetze": "Bisher hast du ganze Sätze geübt. Einzelne Wörter kommen mit den nächsten Lektionen.",
+    "treffer": "{n, plural, =0 {Keine Treffer} one {Ein Treffer} other {# Treffer}}",
+    "fehlt": "{n, plural, one {Ein weiterer Eintrag erscheint, sobald du wieder online bist.} other {# weitere Einträge erscheinen, sobald du wieder online bist.}}",
+    "ungeprueft": "Die Texte sind noch nicht von Muttersprachlern geprüft."
   },
   "einstellungen": {
     "titel": "Einstellungen",
