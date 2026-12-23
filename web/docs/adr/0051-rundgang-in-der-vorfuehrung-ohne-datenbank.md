@@ -12,7 +12,7 @@ eingerichtet werden.
 ## Entscheidung
 
 1. **Rundgang statt Hinweis.** Im Beispielmodus (`datenbankVerfuegbar()` ist falsch) zeigt jede Adresse der Verwaltung den
-   Rundgang (`src/components/verwaltung/rundgang/Rundgang.tsx`): 62 Bildschirme (seit dem Redesign 64) hinter der Anmeldung in acht Bereichen –
+   Rundgang (`src/components/verwaltung/rundgang/Rundgang.tsx`): 62 Bildschirme (seit dem Redesign 65) hinter der Anmeldung in acht Bereichen –
    Verwaltung, „Mein Bereich“ (Eltern, Kind) und Unterricht (Lehrkraft) –, je als Aufnahme für Computer (1440 px) und
    Handy (390 px), mit Titel und einem Satz Nutzen. Mit verbundener Datenbank erscheint er nicht; dort steht die
    Anmeldung.
