@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { NewsletterFormular } from '@/components/website/newsletter/NewsletterFormular';
 import { NewsletterMeldung } from '@/components/website/newsletter/NewsletterMeldung';
@@ -47,6 +48,7 @@ export default async function NewsletterSeite() {
                 {t('formularTitel')}
               </h2>
               <p className="max-w-einleitung text-20 leading-einleitung text-pretty text-tinte-2">{t('formularEinleitung')}</p>
+              <FormularMosaik kennung="anmeldung" schritte={3} felder className="mt-4 max-lg:hidden" />
             </>
           }
         >

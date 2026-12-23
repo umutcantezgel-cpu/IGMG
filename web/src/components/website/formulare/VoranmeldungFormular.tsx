@@ -12,6 +12,7 @@ import { GESCHLECHTER, KLASSEN, ROLLE_VORBELEGT, ROLLEN } from '@/lib/validierun
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { kurseFuerVoranmeldung } from '@/server/queries/kurse';
 import { KursWahl } from './KursWahl';
+import { FormularMosaik } from './FormularMosaik';
 
 type Sprache = 'de' | 'tr' | 'en';
 
@@ -335,6 +336,7 @@ export async function VoranmeldungFormular({
       <FormWizard
         sprache={sprache}
         anordnung="seitenleiste"
+        zierde={<FormularMosaik kennung="mitglied-werden" schritte={beitrag ? 6 : 4} />}
         aktuell={schritt}
         ergebnis={ergebnis}
         gewechselt={!ergebnis && Object.keys(werte).length > 0}
@@ -391,6 +393,7 @@ export async function VoranmeldungErfolg({ sprache }: { sprache: Sprache }) {
         { href: pfadFuer('/', sprache), label: t('erfolg.startseite') },
         { href: pfadFuer('/bildung/korankurse', sprache), label: t('erfolg.korankurse') },
       ]}
+      wand={<FormularMosaik kennung="mitglied-werden" schritte={6} fertig />}
     />
   );
 }

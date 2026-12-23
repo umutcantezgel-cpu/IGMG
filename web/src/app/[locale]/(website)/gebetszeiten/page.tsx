@@ -364,7 +364,7 @@ export default async function GebetszeitenSeitePage() {
       />
       <Jahresbild />
       {/* „Woher stammen die Gebetszeiten?“ (ADR 0048): Server-Text mit nativen Aufklappern, kein JavaScript (K-12) */}
-      <div className="pb-12 md:pb-24">
+      <div className="pt-12 pb-12 md:pt-24 md:pb-24">
         <GebetszeitenFaq />
       </div>
     </Seitenrahmen>

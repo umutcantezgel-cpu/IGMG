@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -47,17 +48,20 @@ export default async function WebseiteFuerMoscheenSeite() {
       />
       <Formularblatt
         links={
-          <ul className="border-b-2 border-tinte">
-            {NUTZEN.map(({ schluessel, Icon }) => (
-              <li
-                key={schluessel}
-                className="flex min-h-18 items-center gap-4 border-t-2 border-tinte py-4 font-display text-24 leading-tight font-bold"
-              >
-                <Icon aria-hidden className="size-8 shrink-0 text-tuerkis" />
-                <span className="min-w-0 text-balance">{t(`anforderung.${schluessel}`)}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="border-b-2 border-tinte">
+              {NUTZEN.map(({ schluessel, Icon }) => (
+                <li
+                  key={schluessel}
+                  className="flex min-h-18 items-center gap-4 border-t-2 border-tinte py-4 font-display text-24 leading-tight font-bold"
+                >
+                  <Icon aria-hidden className="size-8 shrink-0 text-tuerkis" />
+                  <span className="min-w-0 text-balance">{t(`anforderung.${schluessel}`)}</span>
+                </li>
+              ))}
+            </ul>
+            <FormularMosaik kennung="kontakt" schritte={3} className="mt-4 max-lg:hidden" />
+          </>
         }
       >
         <FormularInsel aktion={sendeMoscheeAnfrage} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>

@@ -1,6 +1,8 @@
 import { CircleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
+import { cn } from '@/lib/utils';
 import { feldId } from './Felder';
 
 /**
@@ -74,29 +76,36 @@ export function ErfolgsAnsicht({
   text,
   weiter,
   verweise = [],
+  wand,
 }: {
   titel: string;
   text: string;
   weiter?: { titel: string; schritte: string[] };
   verweise?: { href: string; label: string }[];
+  /** fertige Fliesenwand (`FormularMosaik fertig`); ohne sie steht das goldene Gitter hinter dem Text */
+  wand?: ReactNode;
 }) {
   return (
     <section
       data-fokus
+      data-formular-fertig
       tabIndex={-1}
       role="status"
       aria-labelledby="formular-erfolg"
       className="tritt-auf relative isolate flex flex-col items-start gap-5 overflow-clip rounded-lg bg-gruen-950 p-6 text-weiss outline-none md:p-14"
     >
-      <Gitter
-        art="zwoelf"
-        groesse={260}
-        winkel={60}
-        strich={1.4}
-        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-80"
-      />
-      <Zustandsgrafik art="erfolg" groesse={128} />
-      <h2 id="formular-erfolg" className="md:text-60 max-w-einleitung text-36 leading-ueberschrift font-bold text-balance">
+      {wand ? <div className="erfolg-wand w-60 max-w-full rounded-md bg-papier p-1.5 md:w-80">{wand}</div> : null}
+      <div className={cn(wand && 'erfolg-gitter')}>
+        <Gitter
+          art="zwoelf"
+          groesse={260}
+          winkel={60}
+          strich={1.4}
+          className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-80"
+        />
+        <Zustandsgrafik art="erfolg" groesse={128} />
+      </div>
+      <h2 id="formular-erfolg" className="max-w-einleitung text-display-2 font-bold text-balance">
         {titel}
       </h2>
       <p className="max-w-text text-20 text-pretty md:text-24">{text}</p>

@@ -1,0 +1,95 @@
+/* Gestaltung „formular“ (Welle 6, ADR 0055): Klassen und Bewegungen nur dieses Bereichs. Bewegung immer mit reduzierter Variante. */
+
+/* Mosaik neben mehrstufigen Formularen: Der Schritt-Anzeiger sagt `main`, wie weit das Formular ist. */
+main:has([data-schritt='1']) {
+  --schritt: 1;
+}
+main:has([data-schritt='2']) {
+  --schritt: 2;
+}
+main:has([data-schritt='3']) {
+  --schritt: 3;
+}
+main:has([data-schritt='4']) {
+  --schritt: 4;
+}
+main:has([data-schritt='5']) {
+  --schritt: 5;
+}
+/* Einstufige Formulare: jedes ausgefüllte Pflichtfeld ein Schritt */
+main:has([data-mosaik-felder]) {
+  --schritt: calc(
+    var(--f-name, 0) + var(--f-nachname, 0) + var(--f-email, 0) + var(--f-typ, 0) + var(--f-betreff, 0) + var(--f-text, 0) +
+      var(--f-antwort, 0) + var(--f-ja, 0)
+  );
+}
+main:has(:is([name='name'], [name='vorname']):required:valid) {
+  --f-name: 1;
+}
+main:has([name='nachname']:required:valid) {
+  --f-nachname: 1;
+}
+main:has([name='email']:required:valid) {
+  --f-email: 1;
+}
+main:has([name='typ']:required:valid) {
+  --f-typ: 1;
+}
+main:has([name='betreff']:required:valid) {
+  --f-betreff: 1;
+}
+main:has(:is([name='nachricht'], [name='beschreibung']):required:valid) {
+  --f-text: 1;
+}
+main:has([name='rueckmeldung']:checked) {
+  --f-antwort: 1;
+}
+main:has([name='einwilligung']:checked) {
+  --f-ja: 1;
+}
+main:has([data-formular-fertig]) {
+  --schritt: 9;
+}
+
+/* Ein Stein liegt, sobald der Schritt `--ab` erreicht ist; vorher ist nur die Vorzeichnung zu sehen. */
+.mosaik-stein {
+  --liegt: clamp(0, calc(var(--schritt, 0) - var(--ab) + 1), 1);
+  opacity: var(--liegt);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-mosaik='fertig'] .mosaik-stein {
+  opacity: 1;
+}
+
+/* Rückmeldung: Steht die gewachsene Wand schon daneben, zeigt die Tafel das goldene Gitter statt einer zweiten Wand. */
+.erfolg-gitter {
+  display: none;
+}
+@media (min-width: 64rem) {
+  main:has([data-mosaik='waechst']) .erfolg-wand {
+    display: none;
+  }
+  main:has([data-mosaik='waechst']) .erfolg-gitter {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-mosaik='waechst'] .mosaik-stein {
+    scale: calc(1.3 - 0.3 * var(--liegt));
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-standard) calc(var(--folge) * 45ms),
+      scale var(--dauer-wechsel) var(--ease-eintritt) calc(var(--folge) * 45ms);
+  }
+  [data-mosaik='fertig'] .mosaik-stein {
+    animation: stein-setzt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--folge) * 35ms) backwards;
+  }
+}
+
+@keyframes stein-setzt {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+}

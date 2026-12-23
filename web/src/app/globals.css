@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+@import './gestaltung/lesen.css';
+@import './gestaltung/lernapp.css';
+@import './gestaltung/bereich.css';
+@import './gestaltung/verwaltung.css';
+@import './gestaltung/haus.css';
+@import './gestaltung/formular.css';
 
 /*
  * Design-Tokens IGMG Wetzlar als Tailwind-4-Theme (K-04).

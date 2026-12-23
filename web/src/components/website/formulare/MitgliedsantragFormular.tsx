@@ -6,6 +6,7 @@ import { ErfolgsAnsicht } from '@/components/formular/Rueckmeldung';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Fehlerstand } from '@/lib/formulare/wizard';
 import { ALTERSGRUPPEN, GESCHLECHTER, INTERESSEN } from '@/lib/validierung/formulare/mitgliedsantrag';
+import { FormularMosaik } from './FormularMosaik';
 
 type Sprache = 'de' | 'tr' | 'en';
 
@@ -215,6 +216,7 @@ export async function MitgliedsantragErfolg({ sprache }: { sprache: Sprache }) {
         { href: pfadFuer('/', sprache), label: t('erfolg.startseite') },
         { href: pfadFuer('/veranstaltungen', sprache), label: t('erfolg.veranstaltungen') },
       ]}
+      wand={<FormularMosaik kennung="meldung" schritte={3} fertig />}
     />
   );
 }

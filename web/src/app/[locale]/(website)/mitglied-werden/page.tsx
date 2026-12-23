@@ -5,6 +5,7 @@ import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FoerdermitgliedKasten } from '@/components/website/formulare/FoerdermitgliedKasten';
 import { Bildplatzhalter } from '@/components/website/Bildplatzhalter';
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf, RUECKWEG } from '@/components/website/formulare/Formularseite';
 import { MitgliedsantragFormular } from '@/components/website/formulare/MitgliedsantragFormular';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -62,7 +63,12 @@ export default async function MitgliedWerdenSeite() {
         }
       />
       <Formularblatt
-        links={<h2 className="text-display-2 text-balance">{t('formularTitel')}</h2>}
+        links={
+          <>
+            <h2 className="text-display-2 text-balance">{t('formularTitel')}</h2>
+            <FormularMosaik kennung="meldung" schritte={3} className="mt-4 max-lg:hidden" />
+          </>
+        }
         danach={
           <section aria-labelledby="mitglied-fragen" className="flex flex-col items-start gap-3 border-t-2 border-tinte pt-5 lg:mt-8">
             <h2 id="mitglied-fragen" className="text-30 leading-tight">

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { MeldungFormular } from '@/components/website/formulare/MeldungFormular';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -29,9 +30,12 @@ export default async function MeldungSeite() {
       <section id="meldung" aria-labelledby="meldung-titel">
         <Formularblatt
           links={
-            <h2 id="meldung-titel" className="text-display-2 text-balance">
-              {t('titelFormular')}
-            </h2>
+            <>
+              <h2 id="meldung-titel" className="text-display-2 text-balance">
+                {t('titelFormular')}
+              </h2>
+              <FormularMosaik kennung="kind" schritte={8} felder className="mt-4 max-lg:hidden" />
+            </>
           }
         >
           <FormularInsel aktion={sendeMeldung} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>

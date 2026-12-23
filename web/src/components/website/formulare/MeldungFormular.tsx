@@ -5,6 +5,7 @@ import { ErfolgsAnsicht, FehlerZusammenfassung } from '@/components/formular/Rue
 import { SendenKnopf } from '@/components/formular/SendenKnopf';
 import { pfadFuer } from '@/i18n/navigation';
 import type { FormularErgebnis } from '@/lib/formulare/ergebnis';
+import { FormularMosaik } from './FormularMosaik';
 
 type Sprache = 'de' | 'tr' | 'en';
 type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
@@ -237,6 +238,7 @@ export async function MeldungErfolg({ sprache, bestaetigung }: { sprache: Sprach
       titel={t('erfolg.titel')}
       text={bestaetigung ? t('erfolg.mitBestaetigung') : t('erfolg.text')}
       verweise={[{ href: pfadFuer('/', sprache), label: t('erfolg.startseite') }]}
+      wand={<FormularMosaik kennung="kind" schritte={8} fertig />}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { getTranslations } from 'next-intl/server';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
 import { FeldEinwilligung, FeldOptionen, FeldText, Honigtopf } from '@/components/formular/Felder';
@@ -99,5 +100,5 @@ export async function NewsletterFormular({
 /** Erfolg (E-028): verrät nie, ob die Adresse schon angemeldet war – immer dieselbe Antwort. */
 export async function NewsletterErfolg({ sprache }: { sprache: Sprache }) {
   const t = await getTranslations({ locale: sprache, namespace: 'newsletter' });
-  return <ErfolgsAnsicht titel={t('erfolgTitel')} text={t('erfolg')} />;
+  return <ErfolgsAnsicht titel={t('erfolgTitel')} text={t('erfolg')} wand={<FormularMosaik kennung="anmeldung" schritte={3} fertig />} />;
 }

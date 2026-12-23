@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
+import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { KontaktFormular } from '@/components/website/formulare/KontaktFormular';
 import { Anfahrt, hatAnfahrt } from '@/components/website/kontakt/Anfahrt';
 import { Angebote } from '@/components/website/kontakt/Angebote';
@@ -56,6 +57,7 @@ export default async function KontaktSeite() {
             {tk('titel')}
           </h2>
           <p className="max-w-einleitung text-20 leading-einleitung text-pretty text-tinte-2">{tk('einleitung')}</p>
+          <FormularMosaik kennung="kurs" schritte={5} felder className="mt-4 max-lg:hidden" />
         </div>
         <div className="flex flex-col gap-10">
           <FormularInsel aktion={sendeKontakt} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>

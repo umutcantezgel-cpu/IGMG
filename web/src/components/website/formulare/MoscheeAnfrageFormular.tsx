@@ -6,6 +6,7 @@ import { ErfolgsAnsicht } from '@/components/formular/Rueckmeldung';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Fehlerstand } from '@/lib/formulare/wizard';
 import { ANFORDERUNGEN, BUDGETS, ZEITRAEUME } from '@/lib/validierung/formulare/moschee-anfrage';
+import { FormularMosaik } from './FormularMosaik';
 
 type Sprache = 'de' | 'tr' | 'en';
 
@@ -223,6 +224,7 @@ export async function MoscheeAnfrageErfolg({ sprache }: { sprache: Sprache }) {
       titel={t('erfolg.titel')}
       text={t('erfolg.text')}
       verweise={[{ href: pfadFuer('/', sprache), label: t('nav.startseite') }]}
+      wand={<FormularMosaik kennung="kontakt" schritte={3} fertig />}
     />
   );
 }
