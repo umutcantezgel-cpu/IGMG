@@ -469,6 +469,19 @@ export function Praesentation({
       className={cn('fixed inset-0 overflow-hidden bg-gruen-950 text-weiss', phase === 'laeuft' && !steuerungSichtbar && 'cursor-none')}
       onPointerMove={phase === 'laeuft' ? wecken : undefined}
     >
+      {/* Telefon-Szene: Die Fliesenwand der Tageszeit steht hinter dem Gerät, davor ein Stern als Sockel */}
+      {phase === 'laeuft' && telefon ? (
+        <div aria-hidden className="absolute inset-0 bg-licht-1">
+          {himmel}
+          <div
+            className="absolute left-1/2 grid aspect-square -translate-1/2 place-items-center bg-gold sternform"
+            style={{ top: `calc((100% - ${leisteHoehe}px) / 2)`, height: `calc((100% - ${leisteHoehe}px) * 1.02)` }}
+          >
+            <div className="size-[93%] bg-kobalt sternform" />
+          </div>
+        </div>
+      ) : null}
+
       {/* Bühne: der Rahmen mit der echten Website, als Ganzes oder im Telefon. Hinter Start- und Abschlussbild inert:
           Die Seite im Rahmen ist dann weder per Tab noch für Screenreader erreichbar. */}
       <div
@@ -541,11 +554,21 @@ export function Praesentation({
       >
         <div aria-hidden className="flex gap-1">
           {stuecke.map((k) => (
-            <span key={k.ab} className="h-2 min-w-0 basis-0 overflow-clip bg-gruen-800" style={{ flexGrow: k.saetze }}>
+            <span key={k.ab} className="relative h-2 min-w-0 basis-0 bg-gruen-800" style={{ flexGrow: k.saetze }}>
               <span
-                className="block h-full bg-gold transition-[width] duration-(--dauer-wechsel) motion-reduce:transition-none"
+                className="relative block h-full bg-gold transition-[width] duration-(--dauer-wechsel) motion-reduce:transition-none"
                 style={{ width: `${k.gefuellt * 100}%` }}
-              />
+              >
+                {/* Der Stern sitzt am laufenden Satz und dreht sich je Satz um eine Achtelwendung weiter */}
+                {k.gefuellt > 0 && index >= k.ab && index < k.ab + k.saetze && phase === 'laeuft' ? (
+                  <span
+                    className="absolute top-1/2 right-0 z-10 size-8 translate-x-1/2 -translate-y-1/2 bg-gruen-950 sternform motion-safe:transition-[rotate] motion-safe:duration-(--dauer-wechsel)"
+                    style={{ rotate: `${index * 22.5}deg` }}
+                  >
+                    <span className="absolute inset-1 bg-gold sternform" />
+                  </span>
+                ) : null}
+              </span>
             </span>
           ))}
         </div>
