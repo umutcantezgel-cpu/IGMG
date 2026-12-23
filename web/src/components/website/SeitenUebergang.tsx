@@ -82,6 +82,27 @@ function benenneKarte(link: Element): HTMLElement[] {
 }
 
 /**
+ * Der Weg durch eine Tür (`data-tor`, `start.css`): Lage der Tür im Fenster und das Stück der neuen Seite, das zuerst darin
+ * steht (Kennung in `data-tor`). Höhen der beiden Schnappschüsse zählen ab der Oberkante ihrer Seite.
+ */
+function setzeTor(stil: CSSStyleDeclaration, tor: DOMRect, kennung: string | undefined, altOben: number, neuOben: number) {
+  const x = tor.left + tor.width / 2;
+  const y = tor.top + tor.height / 2;
+  const innen = (kennung && sichtbareSeite()?.querySelector(`[id="${kennung}"]`)?.getBoundingClientRect()) || tor;
+  const werte = {
+    '--tor-x': x,
+    '--tor-b': tor.width,
+    '--tor-alt': y - altOben,
+    '--tor-innen-x': innen.left + innen.width / 2,
+    '--tor-innen-y': innen.top + innen.height / 2 - neuOben,
+    '--tor-weg-x': x - (innen.left + innen.width / 2),
+    '--tor-weg-y': y - (innen.top + innen.height / 2),
+  };
+  for (const [name, wert] of Object.entries(werte)) stil.setProperty(name, `${Math.round(wert)}px`);
+  stil.setProperty('--tor-klein', Math.min(1, tor.height / innen.height).toFixed(3));
+}
+
+/**
  * B-05 Seitenwechsel (L-E10): Kopf und Leiste stehen, der Inhalt (`view-transition-name: seite` im Seitenrahmen)
  * blendet über. React-`<ViewTransition>` löst hier nicht aus, weil Next mit Cache Components verlassene Seiten per
  * `<Activity>` versteckt statt sie auszuhängen. Deshalb startet dieser Baustein den Übergang selbst: Klick auf einen
@@ -92,6 +113,7 @@ function benenneKarte(link: Element): HTMLElement[] {
  * Gibt es gemeinsame Elemente (Karte → Detail), setzt der Baustein `data-uebergang='morph'` an `<html>`: Der Inhalt
  * blendet dann erst nach `dauer-wechsel` ein, Titel und Bild kommen zuerst an (K-007, B-05; gesamt 640 ms, C3, H-F08).
  * Nach dem Übergang steht das Kennzeichen nicht mehr an `<html>`.
+ * Ein Verweis mit `data-tor` ist eine Tür: `data-uebergang='tor'` und die Lage der Tür als Eigenschaften (`start.css`).
  * B-26 (Fortschreibung von B-05): Die neue Seite kommt hinter einer Fliesenkante herein; `data-richtung` an `<html>`
  * (aus der Pfadtiefe) bestimmt, ob von oben oder von unten.
  */
@@ -115,7 +137,11 @@ export function SeitenUebergang() {
       const markiert = benenneKarte(link);
       // B-26: tiefer und seitlich → Fliesenkante von oben, höher → von unten; der Kopf steht
       document.documentElement.dataset.richtung = richtungZwischen(location.pathname, url.pathname);
-      if (markiert.length) {
+      // Durch die Tür (`data-tor` am Verweis, ADR 0055): Die neue Seite wächst aus dem Türbogen, die alte kommt näher
+      const tor = link.dataset.tor === undefined ? null : link.getBoundingClientRect();
+      if (tor) {
+        document.documentElement.dataset.uebergang = 'tor';
+      } else if (markiert.length) {
         document.documentElement.dataset.uebergang = 'morph';
       } else {
         delete document.documentElement.dataset.uebergang;
@@ -127,7 +153,9 @@ export function SeitenUebergang() {
         await warteAufSeite(ziel, alt);
         // Der alte Schnappschuss hängt an der Lage der neuen Seite; der Versatz hält ihn dort, wo er stand (B-26)
         const neuOben = sichtbareSeite()?.getBoundingClientRect().top ?? altOben;
-        document.documentElement.style.setProperty('--seite-versatz', `${Math.round(altOben - neuOben)}px`);
+        const stil = document.documentElement.style;
+        stil.setProperty('--seite-versatz', `${Math.round(altOben - neuOben)}px`);
+        if (tor) setzeTor(stil, tor, link.dataset.tor, altOben, neuOben);
       });
       letzter = uebergang;
       // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)

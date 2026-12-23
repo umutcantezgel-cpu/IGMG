@@ -66,7 +66,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
       href: ziel('/gebetszeiten'),
       platz: 'min-h-60 md:col-span-2 lg:col-span-4 md:min-h-80',
       glasur: 'bg-licht-1 text-licht-text',
-      gitter: { art: 'acht', groesse: 110, winkel: 70, klasse: 'text-licht-linie opacity-35' },
+      gitter: { art: 'acht', groesse: 110, winkel: 67.5, klasse: 'text-licht-linie opacity-35' },
     },
     {
       schluessel: 'veranstaltungen',

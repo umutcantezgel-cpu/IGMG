@@ -127,7 +127,7 @@ const HAELFTE = 'px-4 py-abschnitt md:px-8 lg:max-w-(--container-inhalt)';
  * Teppich. Statisch, ohne eigenes JavaScript; die Bewegung hängt nur am Rollen. Angaben mit Quellen am Ende.
  */
 export default async function MusterSeite() {
-  const [t, tk] = await Promise.all([getTranslations('muster'), getTranslations('kopf')]);
+  const [t, tk, tg] = await Promise.all([getTranslations('muster'), getTranslations('kopf'), getTranslations('gestaltung')]);
   const licht = lesbar(t('licht.schrift'));
   return (
     <Seitenrahmen bereich="islam" seite="muster" sprachZiel="/muster" pfad={[{ label: tk('islam') }, { label: tk('muster') }]}>
@@ -282,6 +282,19 @@ export default async function MusterSeite() {
               {t('quellen.titel')}
             </h2>
             <p className="text-18 text-tinte-2">{t('quellen.text')}</p>
+            <Link
+              href="/gestaltung"
+              className="group mt-4 flex max-w-text druck flex-col gap-1 self-start bg-kobalt p-5 text-weiss no-underline hover:text-weiss md:p-7"
+            >
+              <span className="flex items-center gap-3 font-display text-24 leading-tight font-bold md:text-30">
+                {tg('titel')}
+                <ArrowRight
+                  aria-hidden
+                  className="size-6 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                />
+              </span>
+              <span className="text-18 leading-snug">{tg('untertitel')}</span>
+            </Link>
           </div>
           <ul className="border-t-2 border-tinte">
             {QUELLEN.map((q) => (

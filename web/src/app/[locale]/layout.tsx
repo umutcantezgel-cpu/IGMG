@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { LichtNachholen } from '@/components/website/LichtNachholen';
 import { ServiceWorkerAnmeldung } from '@/components/website/ServiceWorkerAnmeldung';
 import { getTranslations } from 'next-intl/server';
 import { locale } from 'next/root-params';
@@ -49,6 +50,7 @@ export default async function WurzelLayout({ children }: LayoutProps<'/[locale]'
     <html lang={sprache} className={schriftKlassen} suppressHydrationWarning>
       <body>
         {children}
+        <LichtNachholen />
         <ServiceWorkerAnmeldung />
       </body>
     </html>

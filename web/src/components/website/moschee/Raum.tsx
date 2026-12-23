@@ -42,7 +42,7 @@ export function Raum({ texte, oben, unten }: { texte: Raumtexte; oben?: ReactNod
         {KAMERA}
       </style>
       {oben}
-      <div data-druckbild="raum" className="raum-buehne relative overflow-clip bg-gruen-950">
+      <div id="innen" data-druckbild="raum" className="raum-buehne relative overflow-clip bg-gruen-950">
         <div className="raum-welt">
           <Raumbild className="block size-full" />
           {STATIONEN.map((s, i) => (

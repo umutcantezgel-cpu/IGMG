@@ -196,6 +196,18 @@
   mix-blend-mode: screen;
   opacity: var(--lichtstaerke);
 }
+/* Die Tür ist der Weg in den Gebetsraum: Wer darauf zeigt, dem öffnet sie sich ganz (`!important` schlägt den Rollstand) */
+.portal-weg {
+  position: absolute;
+  left: calc(var(--e) * 124);
+  top: calc(var(--e) * 420);
+  inline-size: calc(var(--e) * 232);
+  block-size: calc(var(--e) * 300);
+  border-radius: calc(var(--e) * 100) calc(var(--e) * 100) 0 0;
+}
+.portal:has(.portal-weg:is(:hover, :focus-visible)) {
+  --auf: 1 !important;
+}
 /* Licht, das durch die Tür auf die Stufen und die Wand davor fällt */
 .portal-schein {
   position: absolute;
@@ -206,6 +218,9 @@
   opacity: calc(var(--auf) * var(--lichtstaerke));
 }
 @media (prefers-reduced-motion: no-preference) {
+  .portal {
+    transition: --auf var(--dauer-moment) var(--ease-eintritt);
+  }
   @supports (animation-timeline: scroll()) {
     .portal {
       animation: portal-auf linear both;
@@ -226,5 +241,67 @@
   to {
     --auf: 1;
     scale: 1.14;
+  }
+}
+
+/*
+ * Durch die Tür (SeitenUebergang, `data-tor`): Die alte Seite kommt auf die Tür zu näher, die neue wächst aus dem Türbogen, bis
+ * er das Fenster füllt. Zuerst steht die Gebetsnische klein in der Tür (`--tor-schub: 1`), dann gleitet der Raum an seinen Platz.
+ * Die Maske rechnet Weg und Größe des Bildes wieder heraus, damit der Bogen in der Tür bleibt.
+ */
+@property --tor-schub {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+html[data-uebergang='tor']::view-transition-old(.seite) {
+  animation: tor-naeher var(--dauer-moment) var(--ease-austritt) both;
+  mix-blend-mode: normal;
+  translate: 0 var(--seite-versatz, 0px);
+  transform-origin: var(--tor-x) var(--tor-alt);
+}
+html[data-uebergang='tor']::view-transition-new(.seite) {
+  --massstab: calc(1 - var(--tor-schub) * (1 - var(--tor-klein)));
+  --bogen: calc(var(--wisch) / var(--massstab));
+  animation:
+    tor-waechst var(--dauer-moment) var(--ease-austritt) both,
+    tor-kommt var(--dauer-moment) linear both;
+  mix-blend-mode: normal;
+  background: var(--color-papier);
+  transform-origin: var(--tor-innen-x) var(--tor-innen-y);
+  translate: calc(var(--tor-weg-x) * var(--tor-schub)) calc(var(--tor-weg-y) * var(--tor-schub));
+  scale: var(--massstab);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125' preserveAspectRatio='none'%3E%3Cpath d='M0 125V46C0 30 13 19 29 13.500C40 9.700 47 6 50 0c3 6 10 9.700 21 13.500C87 19 100 30 100 46v79z'/%3E%3C/svg%3E");
+  mask-size: var(--bogen) calc(var(--bogen) * 1.35);
+  mask-position: calc(var(--tor-innen-x) + var(--tor-weg-x) * (1 - var(--tor-schub)) / var(--massstab) - var(--bogen) / 2)
+    calc(var(--tor-innen-y) + var(--tor-weg-y) * (1 - var(--tor-schub)) / var(--massstab) - var(--bogen) * 0.675);
+  mask-repeat: no-repeat;
+}
+@keyframes tor-naeher {
+  70% {
+    opacity: 1;
+  }
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+@keyframes tor-waechst {
+  from {
+    --wisch: var(--tor-b, 10rem);
+  }
+  to {
+    --wisch: max(260vw, 300vh);
+  }
+}
+@keyframes tor-kommt {
+  0%,
+  20% {
+    --tor-schub: 1;
+    animation-timing-function: var(--ease-standard);
+  }
+  85%,
+  to {
+    --tor-schub: 0;
   }
 }

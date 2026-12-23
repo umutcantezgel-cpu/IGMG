@@ -1,4 +1,6 @@
+import { getTranslations } from 'next-intl/server';
 import { Hausfluegel } from '@/components/konto/Tuerszene';
+import { Link } from '@/i18n/link';
 import { kachel, stern } from '@/lib/ornament/geometrie';
 
 /** Osmanischer Spitzbogen wie im Raumbild, unten gerade */
@@ -24,14 +26,16 @@ const REIHEN = [
  * Taçkapı (ADR 0055, Welle 11): das hohe Tor osmanischer und seldschukischer Moscheen als Eingang der Website. Fliesenband im
  * Steinrahmen, darin die Nische mit treppenden Muqarnas-Zellen, unten die zweiflügelige Kündekâri-Tür. Sie steht einen Spalt
  * offen und geht beim Rollen auf (nur CSS, `portal-auf`); dahinter steht der Mihrab aus dem Raumbild weiter unten auf
- * derselben Seite (`use`, kein zweites Bild). Der Stein nimmt das Licht der Gebetszeit an. Reines Bild, erst ab 1024 px.
+ * derselben Seite (`use`, kein zweites Bild). Der Stein nimmt das Licht der Gebetszeit an. Die Tür ist ein Verweis in den
+ * Gebetsraum (`/moschee-entdecken`), alles andere ist Bild.
  */
-export function Portal() {
+export async function Portal() {
+  const t = await getTranslations('raum');
   const borte = kachel('acht', 40);
   const wand = kachel('acht', 52);
   return (
-    <div aria-hidden className="portal print:hidden">
-      <svg viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="absolute inset-0 size-full overflow-visible">
+    <div className="portal print:hidden">
+      <svg aria-hidden viewBox={`0 0 ${FELD.b} ${FELD.h}`} className="absolute inset-0 size-full overflow-visible">
         <defs>
           <pattern id="portal-borte" width={borte.breite} height={borte.hoehe} patternUnits="userSpaceOnUse" x={20} y={20}>
             <rect width={borte.breite} height={borte.hoehe} className="fill-kobalt" />
@@ -118,7 +122,7 @@ export function Portal() {
         <path d="M-44 740H524V760H-44Z" className="portal-stein" />
         <path d="M-20 720H500M-44 740H524" strokeWidth="2.5" className="portal-fuge" />
       </svg>
-      <div className="portal-tuer bogenform">
+      <div aria-hidden className="portal-tuer bogenform">
         <svg viewBox="1290 236 380 640" preserveAspectRatio="xMidYMax slice" className="portal-innen">
           <use href="#raum-mihrab" />
           <path d="M1290 770H1670V876H1290Z" className="fill-koralle" />
@@ -128,7 +132,13 @@ export function Portal() {
         <Hausfluegel seite="links" id="portal" />
         <Hausfluegel seite="rechts" id="portal" />
       </div>
-      <span className="portal-schein" />
+      <span aria-hidden className="portal-schein" />
+      <Link
+        href={{ pathname: '/moschee-entdecken', hash: 'innen' }}
+        data-tor="raum-mihrab"
+        aria-label={t('titel')}
+        className="portal-weg"
+      />
     </div>
   );
 }

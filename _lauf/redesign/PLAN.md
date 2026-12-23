@@ -37,7 +37,8 @@ Nachbauten einzelner Seiten.
 | 8 | Verwaltung zweite Runde, leere Wand, Serlevha, Freitagsgruß, Bedienelemente, Druckblätter | fertig |
 | 9 | Nachtfassung (ADR 0056), Jahreswand, Kinderkalender, Druckwerkstatt, Muqarnas | fertig |
 | 10 | Moschee entdecken, Kinderatelier, Schaufenster für andere Gemeinden | fertig |
-| 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film | in Arbeit |
+| 11 | Foyer-Programm, Doublüre, Fächer auf `/igmg`, Film (de/tr/en), Gestaltungsseite, Murakka | fertig |
+| 12 | Tor auf der Startbühne, Weg durch die Tür, Faltblatt, Lern-App zweite Runde | in Arbeit |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -51,3 +52,4 @@ Nachbauten einzelner Seiten.
   Kinder und Chat in „Mein Bereich“; „Gemeinde im Blick“ als Zahlenwand. Startseite ohne Layoutsprung am Telefon.
 - 23.12.2026: Wellen 6 bis 10 auf dem Arbeitszweig (Aufträge `WELLE-6.md` bis `WELLE-10.md`). Tagesgrenze der Deployments bei
   Vercel erreicht; `main` geht deshalb nur noch je Meilenstein hoch, der Arbeitszweig baut dort nicht.
+- 23.12.2026: Welle 11 fertig, Welle 12 begonnen (`WELLE-12.md`).
