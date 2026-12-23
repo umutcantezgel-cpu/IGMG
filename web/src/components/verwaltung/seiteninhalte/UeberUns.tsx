@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { SYMBOLE, type UeberUnsInhalt } from '@/lib/validierung/seiteninhalte/ueber-uns';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, TextFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, TextFeld } from './Felder';
 import { nummeriert, optional, type Mehrsprachig } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 type Absatz = { absatz: Mehrsprachig };
@@ -28,6 +29,7 @@ function AbsaetzeListe({
     <Liste
       pfad={pfad}
       titel={titel}
+      titelVerborgen
       eintraege={eintraege}
       onChange={onChange}
       neu={(): Absatz => ({ absatz: { de: '' } })}
@@ -51,7 +53,7 @@ export function UeberUnsFormular({ startwerte, nurLesen, aktion }: { startwerte:
   const symbole = SYMBOLE.map((s) => ({ wert: s, text: t(`symbol.${s}`) }));
   return (
     <FormularRahmen bereich="ueber-uns" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-      <Abschnitt id="geschichte" titel={t('abschnitt.geschichte')}>
+      <Abschnitt id="geschichte" wert={wert.geschichte} titel={t('abschnitt.geschichte')}>
         <AbsaetzeListe
           pfad="geschichte.absaetze"
           titel={t('feld.absaetze')}
@@ -60,10 +62,11 @@ export function UeberUnsFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="zeitleiste" titel={t('abschnitt.zeitleiste')}>
+      <Abschnitt id="zeitleiste" wert={wert.zeitleiste} titel={t('abschnitt.zeitleiste')}>
         <Liste
           pfad="zeitleiste"
           titel={t('feld.eintraege')}
+          titelVerborgen
           eintraege={wert.zeitleiste}
           onChange={(zeitleiste) => setWert({ ...wert, zeitleiste: nummeriert(zeitleiste) })}
           neu={(): Zeiteintrag => ({
@@ -119,7 +122,7 @@ export function UeberUnsFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="gemeinschaft" titel={t('abschnitt.gemeinschaft')}>
+      <Abschnitt id="gemeinschaft" wert={wert.gemeinschaft} titel={t('abschnitt.gemeinschaft')}>
         <AbsaetzeListe
           pfad="gemeinschaft.absaetze"
           titel={t('feld.absaetze')}
@@ -128,10 +131,11 @@ export function UeberUnsFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="werte" titel={t('abschnitt.werte')}>
+      <Abschnitt id="werte" wert={wert.werte} titel={t('abschnitt.werte')}>
         <Liste
           pfad="werte"
           titel={t('feld.werte')}
+          titelVerborgen
           eintraege={wert.werte}
           onChange={(werte) => setWert({ ...wert, werte: nummeriert(werte) })}
           neu={(): Wertpunkt => ({ titel: { de: '' }, beschreibung: { de: '' }, reihenfolge: 0, symbol: 'herz' })}

@@ -13,8 +13,9 @@ import {
   type DachverbandInhalt,
 } from '@/lib/validierung/seiteninhalte/dachverband';
 import { holeDachverbandFeed, type FeedZustand } from '@/server/actions/seiteninhalte';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
 import { optional } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 /** Heutiger Kalendertag in Europe/Berlin (Verwaltung: die Uhr des Browsers genügt). */
@@ -109,9 +110,10 @@ export function DachverbandFormular({
   const arten = DACHVERBAND_ARTEN.map((a) => ({ wert: a, text: t(`dachverband.arten.${a}`) }));
   const eintraege = wert.eintraege;
 
-  const hutbaEintragen = () => {
+  const neueHutba = (): DachverbandEintrag => {
     const datum = freitagAb(heuteBerlin());
-    const neu: DachverbandEintrag = {
+    setAnsage(t('dachverband.hutbaEingetragen', { datum }));
+    return {
       schluessel: neueKennung(`hutba-${datum}`, eintraege),
       art: 'hutba',
       datum,
@@ -120,9 +122,6 @@ export function DachverbandFormular({
       sichtbar: true,
       herkunft: 'redaktion',
     };
-    setWert({ ...wert, eintraege: [neu, ...eintraege] });
-    setAnsage(t('dachverband.hutbaEingetragen', { datum }));
-    requestAnimationFrame(() => document.getElementById('si-eintraege-0')?.focus());
   };
 
   // Wie der Abgleich in der Datenbank: neue vorn, wegen der Obergrenze entfernte heraus (sonst scheitert das nächste Speichern)
@@ -143,25 +142,22 @@ export function DachverbandFormular({
       </Meldung>
       {nurLesen ? null : <FeedAbruf onNeu={uebernimmFeed} />}
       <FormularRahmen bereich="dachverband" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-        <Abschnitt id="eintraege" titel={t('dachverband.abschnitt')}>
-          <div className="flex flex-col gap-2">
-            <div>
-              <Button type="button" variant="outline" onClick={hutbaEintragen} disabled={eintraege.length >= DACHVERBAND_MAX}>
-                <CalendarPlus aria-hidden />
-                {t('dachverband.hutbaEintragen')}
-              </Button>
-            </div>
-            <p role="status" aria-live="polite" className="text-16 text-tinte-2">
-              {ansage}
-            </p>
-          </div>
+        <Abschnitt id="eintraege" wert={eintraege} titel={t('dachverband.abschnitt')}>
           <Liste
             pfad="eintraege"
             titel={t('dachverband.liste')}
+            titelVerborgen
             eintraege={eintraege}
             maximal={DACHVERBAND_MAX}
             onChange={(neu) => setWert({ ...wert, eintraege: neu })}
             neu={() => leererEintrag(eintraege)}
+            zusatzVon={(e) => `${e.datum} · ${t(`dachverband.arten.${e.art}`)}`}
+            vorn={{
+              symbol: <CalendarPlus aria-hidden />,
+              text: t('dachverband.hutbaEintragen'),
+              neu: neueHutba,
+              ansage,
+            }}
             renderEintrag={(e, i, aendern) => (
               <>
                 <p className="text-16 text-tinte-2">

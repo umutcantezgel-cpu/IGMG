@@ -6,13 +6,14 @@ import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { Gitter } from '@/components/website/ornament/Gitter';
+import { Wandern } from '@/components/verwaltung/bewegung/Wandern';
+import type { Orte } from '@/components/verwaltung/bewegung/useWandern';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
 import { type Fach, HANDLUNGS_MODULE, type ModulIcon, type ModulSchluessel, modulZu } from './module';
 import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
-const EINTRAG =
-  'flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline transition duration-(--dauer-rueckmeldung) druck';
+const EINTRAG = 'leistenlink flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline druck';
 const RUHE = 'text-tinte hover:bg-gruen-100 hover:text-tinte';
 
 export type SeitenleistenEintrag = {
@@ -32,12 +33,42 @@ const istVorgang = (e: SeitenleistenEintrag) => (HANDLUNGS_MODULE as readonly st
 /** Einträge eines Fachs, in denen Arbeit wartet */
 export const wartende = (liste: SeitenleistenEintrag[]) => liste.filter((e) => istVorgang(e) && (e.zaehler ?? 0) > 0);
 
+/** Liegt der aktive Eintrag außerhalb der Leiste, rückt er in die Mitte (ab 1240 px scrollt die Leiste bei kurzen Fenstern). */
+function holeAktiven(k: HTMLElement) {
+  const a = k.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!a?.offsetParent || k.scrollHeight <= k.clientHeight) return;
+  const kasten = k.getBoundingClientRect();
+  const eintrag = a.getBoundingClientRect();
+  // 72 px Abstand: Unter dem Randverlauf gilt der Eintrag nicht als sichtbar
+  if (eintrag.top >= kasten.top && eintrag.bottom <= kasten.bottom - 72) return;
+  k.scrollTop += eintrag.top - kasten.top - (k.clientHeight - a.offsetHeight) / 2;
+}
+
+/**
+ * Der getippte Griff bleibt unter dem Zeiger: Schließt sich über ihm ein anderes Fach, scrollt die Leiste (am Telefon die Seite)
+ * um dieses Stück mit, soweit sie Spielraum hat. Rückgabe: um wie viele Pixel die Seite scrollte.
+ */
+function haltGriff(k: HTMLElement, griff: HTMLElement | null, orte: Orte): number {
+  const alt = orte.get(griff?.dataset.wandert ?? '');
+  if (!griff || !alt) return 0;
+  const weg = griff.getBoundingClientRect().top - k.getBoundingClientRect().top - alt.y;
+  if (k.scrollHeight > k.clientHeight && getComputedStyle(k).overflowY === 'auto') {
+    k.scrollTop += weg;
+    return 0;
+  }
+  if (window.innerWidth >= 768) return 0;
+  const vorher = window.scrollY;
+  window.scrollBy({ top: weg, behavior: 'instant' });
+  return window.scrollY - vorher;
+}
+
 /**
  * Seitenleiste der Verwaltung: Übersicht und Gemeinde im Blick zuerst, darunter sechs Fächer wie in einem Schrank – jedes mit
  * seiner Zeichnung, offen ist nur das Fach der laufenden Seite. Ein Griff öffnet ein anderes und schließt dieses; nach dem
  * Seitenwechsel gilt wieder das aktuelle. Am Telefon liegen die Fächer als Platten in zwei Spalten, die Suche steht darüber.
  * Dort ist die Leiste nur sichtbar, wenn der Menüknopf der Kopfzeile sie geöffnet hat (aria-expanded am Knopf). Dazwischen
- * führt die `Familienleiste`. Aktiver Eintrag mit aria-current="page". Zähler nur mit Bedeutung: ab 1 und nie bei 0.
+ * führt die `Familienleiste`. Die dunkle Pille und die Griffe gleiten an ihren neuen Platz (`Wandern`), der getippte Griff
+ * bleibt dabei unter dem Zeiger. Aktiver Eintrag mit aria-current="page". Zähler nur mit Bedeutung: ab 1 und nie bei 0.
  */
 export function Seitenleiste({
   oben,
@@ -79,18 +110,19 @@ export function Seitenleiste({
   const [wahl, setWahl] = useState<{ pfad: string; fach: Fach | undefined }>();
   const offenesFach = wahl?.pfad === pfad ? wahl.fach : hier;
   const aktiv = (p: string) => (p === '/verwaltung' ? pfad === p : pfad === p || pfad.startsWith(`${p}/`));
-  // Ab 1240 px scrollt die Leiste bei kurzen Fenstern. Liegt der aktive Eintrag außerhalb, rückt er ohne Bewegung in die Mitte.
   useEffect(() => {
-    const k = navRef.current;
-    const a = k?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!k || !a?.offsetParent || k.scrollHeight <= k.clientHeight) return;
-    const kasten = k.getBoundingClientRect();
-    const eintrag = a.getBoundingClientRect();
-    // 72 px Abstand: Unter dem Randverlauf gilt der Eintrag nicht als sichtbar
-    if (eintrag.top >= kasten.top && eintrag.bottom <= kasten.bottom - 72) return;
-    const oben = eintrag.top - kasten.top + k.scrollTop;
-    k.scrollTop = oben - (k.clientHeight - a.offsetHeight) / 2;
+    if (navRef.current) holeAktiven(navRef.current);
   }, [pfad]);
+  const zuletztGetippt = useRef<HTMLButtonElement>(null);
+  const vorDemGleiten = (orte: Orte) => {
+    const k = navRef.current;
+    const griff = zuletztGetippt.current;
+    zuletztGetippt.current = null;
+    if (!k) return 0;
+    if (griff) return haltGriff(k, griff, orte);
+    holeAktiven(k);
+    return 0;
+  };
   const schliessen = () => setOffen(false);
   const volle = faecher.filter((x) => x.eintraege.length > 0);
 
@@ -104,8 +136,9 @@ export function Seitenleiste({
           href={e.pfad}
           aria-current={istAktiv ? 'page' : undefined}
           onClick={schliessen}
-          className={cn(EINTRAG, istAktiv ? 'bg-gruen-950 text-weiss hover:text-weiss' : RUHE)}
+          className={cn(EINTRAG, istAktiv ? 'text-weiss hover:text-weiss' : RUHE)}
         >
+          {istAktiv ? <span aria-hidden data-wandert="pille" className="leistenpille" /> : null}
           <Icon aria-hidden className={cn('size-5 shrink-0', !istAktiv && 'text-gruen-700')} />
           {/* Ein Wort wie „Veranstaltungen“ bleibt in einer Zeile: keine Trennung, Zähler rechts daneben (DP-C1 M1) */}
           <span className="min-w-0 flex-1 leading-tight hyphens-none">{e.label}</span>
@@ -148,6 +181,7 @@ export function Seitenleiste({
             rand.unten ? 'opacity-100' : 'opacity-0',
           )}
         />
+        <Wandern kasten={navRef} anlass={`${pfad} ${offenesFach ?? ''}`} vorher={vorDemGleiten} />
         <div ref={navRef} className="flex flex-col menu:min-h-0 menu:overflow-y-auto menu:overscroll-contain">
           {/* Geöffnet tritt die Navigation mit B-03 auf (nur am Telefon); geschlossen bleibt sie ohne Bewegung. */}
           <nav id="verwaltung-navigation" aria-label={texte.navName} className="flex flex-col gap-3">
@@ -176,7 +210,11 @@ export function Seitenleiste({
                         aria-controls={`nav-fach-${f}-inhalt`}
                         data-fach={f}
                         data-hier={hier === f ? '' : undefined}
-                        onClick={() => setWahl({ pfad, fach: auf ? undefined : f })}
+                        data-wandert={`fach-${f}`}
+                        onClick={(e) => {
+                          zuletztGetippt.current = e.currentTarget;
+                          setWahl({ pfad, fach: auf ? undefined : f });
+                        }}
                         className="fachgriff"
                       >
                         <span aria-hidden className={cn('fachgriff-grund', platte.glasur)}>
@@ -200,7 +238,15 @@ export function Seitenleiste({
                         ) : null}
                         <ChevronDown aria-hidden className="fachgriff-pfeil" />
                       </button>
-                      <ul id={`nav-fach-${f}-inhalt`} aria-labelledby={`nav-fach-${f}`} hidden={!auf} data-fach={f} className="fachinhalt">
+                      <ul
+                        id={`nav-fach-${f}-inhalt`}
+                        aria-labelledby={`nav-fach-${f}`}
+                        hidden={!auf}
+                        data-fach={f}
+                        data-wandert={`inhalt-${f}`}
+                        data-wandert-mit={`fach-${f}`}
+                        className="fachinhalt"
+                      >
                         {eintraege.map(zeile)}
                       </ul>
                     </Fragment>

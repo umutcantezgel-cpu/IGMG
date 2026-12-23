@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { VorstandInhalt } from '@/lib/validierung/seiteninhalte/vorstand';
-import { Abschnitt, Liste, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
-import type { Mehrsprachig } from './hilfen';
+import { Abschnitt, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
+import { benenne, type Mehrsprachig } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 type Mitglied = VorstandInhalt['vorstand'][number];
@@ -28,7 +29,7 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
   const [wert, setWert] = useState(startwerte);
   return (
     <FormularRahmen bereich="vorstand" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-      <Abschnitt id="fuehrung" titel={t('abschnitt.fuehrung')}>
+      <Abschnitt id="fuehrung" wert={wert.fuehrungSeit} titel={t('abschnitt.fuehrung')}>
         <TextFeld
           pfad="fuehrungSeit"
           label={t('feld.fuehrungSeit')}
@@ -39,7 +40,7 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="vorstand" titel={t('abschnitt.vorstand')}>
+      <Abschnitt id="vorstand" wert={wert.vorstand} titel={t('abschnitt.vorstand')}>
         <Liste
           pfad="vorstand"
           titel={t('feld.vorstand')}
@@ -47,6 +48,7 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
           eintraege={wert.vorstand}
           onChange={(vorstand) => setWert({ ...wert, vorstand })}
           neu={neuesMitglied}
+          zusatzVon={(mitglied) => benenne(mitglied.funktion)}
           renderEintrag={(mitglied, index, aendern) => (
             <>
               <TextFeld
@@ -104,13 +106,15 @@ export function VorstandFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="vorsitz" titel={t('abschnitt.vorsitzende')}>
+      <Abschnitt id="vorsitz" wert={wert.vorsitzende} titel={t('abschnitt.vorsitzende')}>
         <Liste
           pfad="vorsitzende"
           titel={t('feld.vorsitzende')}
+          titelVerborgen
           eintraege={wert.vorsitzende}
           onChange={(vorsitzende) => setWert({ ...wert, vorsitzende })}
           neu={neueAmtszeit}
+          zusatzVon={(amtszeit) => [amtszeit.von, amtszeit.bis].filter(Boolean).join('–')}
           renderEintrag={(amtszeit, index, aendern) => (
             <>
               <TextFeld

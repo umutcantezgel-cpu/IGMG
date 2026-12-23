@@ -6,8 +6,9 @@ import { kennzahlAusText } from '@/lib/dachverband/kennzahl';
 import { NETZWERK, NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
 import type { IgmgInhalt, IgmgVerweis, Kennzahl, ZahlArt } from '@/lib/validierung/seiteninhalte/igmg';
 import type { Verweis } from '@/lib/validierung/url';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
-import { optional, type Mehrsprachig } from './hilfen';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
+import { benenne, optional, type Mehrsprachig } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 type Geschichtseintrag = IgmgInhalt['geschichte']['eintraege'][number];
@@ -76,7 +77,7 @@ export function KennzahlFeld({
   return (
     <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border border-linie p-4">
       <legend className="px-1 font-bold">{label}</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_13.75rem]">
         <ZahlFeld
           pfad={`${pfad}.wert`}
           label={t('feld.wert')}
@@ -228,7 +229,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
   const region = zahlen.region;
   return (
     <FormularRahmen bereich="igmg" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-      <Abschnitt id="ueberblick" titel={t('abschnitt.ueberblick')}>
+      <Abschnitt id="ueberblick" wert={wert.ueberblick} mitSprachen titel={t('abschnitt.ueberblick')}>
         <MehrsprachigFeld
           pfad="ueberblick.text"
           label={t('feld.text')}
@@ -245,7 +246,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="zahlen" titel={t('abschnitt.zahlen')}>
+      <Abschnitt id="zahlen" wert={zahlen} mitSprachen titel={t('abschnitt.zahlen')}>
         <p className="text-16 text-tinte-2">{t('igmg.hinweis.zahlen')}</p>
         <div className="grid gap-4 lg:grid-cols-2">
           <KennzahlFeld
@@ -331,7 +332,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         {zahlen.quelle ? <VerweisFelder pfad="zahlen.quelle" wert={zahlen.quelle} onChange={(quelle) => setZahlen({ quelle })} /> : null}
       </Abschnitt>
 
-      <Abschnitt id="leitbild" titel={t('abschnitt.leitbild')}>
+      <Abschnitt id="leitbild" wert={wert.leitbild} mitSprachen titel={t('abschnitt.leitbild')}>
         <Liste
           pfad="leitbild.punkte"
           titel={t('feld.punkte')}
@@ -360,10 +361,11 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         ) : null}
       </Abschnitt>
 
-      <Abschnitt id="bedeutung" titel={t('abschnitt.bedeutung')}>
+      <Abschnitt id="bedeutung" wert={wert.bedeutung} titel={t('abschnitt.bedeutung')}>
         <Liste
           pfad="bedeutung.absaetze"
           titel={t('feld.absaetze')}
+          titelVerborgen
           eintraege={wert.bedeutung.absaetze}
           maximal={6}
           onChange={(absaetze) => setWert({ ...wert, bedeutung: { absaetze } })}
@@ -374,14 +376,16 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-geschichte" titel={t('abschnitt.igmgGeschichte')}>
+      <Abschnitt id="igmg-geschichte" wert={wert.geschichte} titel={t('abschnitt.igmgGeschichte')}>
         <Liste
           pfad="geschichte.eintraege"
           titel={t('feld.eintraege')}
+          titelVerborgen
           eintraege={wert.geschichte.eintraege}
           maximal={12}
           onChange={(eintraege) => setWert({ ...wert, geschichte: { eintraege } })}
           neu={(): Geschichtseintrag => ({ label: { de: '' }, text: { de: '' } })}
+          nameVon={(eintrag) => [eintrag.label, eintrag.text].map(benenne).filter(Boolean).join(' – ')}
           renderEintrag={(eintrag, index, aendern) => (
             <>
               <MehrsprachigFeld
@@ -402,7 +406,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="struktur" titel={t('abschnitt.struktur')}>
+      <Abschnitt id="struktur" wert={wert.struktur} mitSprachen titel={t('abschnitt.struktur')}>
         <MehrsprachigFeld
           pfad="struktur.praesidium"
           label={t('feld.praesidium')}
@@ -432,6 +436,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
           maximal={16}
           onChange={(fachvereine) => setWert({ ...wert, struktur: { ...wert.struktur, fachvereine } })}
           neu={(): Fachverein => ({ name: '', bereich: { de: '' }, url: null })}
+          zusatzVon={(verein) => benenne(verein.bereich)}
           renderEintrag={(verein, index, aendern) => (
             <>
               <TextFeld
@@ -457,7 +462,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-kontakt" titel={t('abschnitt.kontakt')}>
+      <Abschnitt id="igmg-kontakt" wert={wert.kontakt} titel={t('abschnitt.kontakt')}>
         <div className="grid gap-4 md:grid-cols-2">
           <TextFeld
             pfad="kontakt.adresse"
@@ -496,7 +501,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         </div>
       </Abschnitt>
 
-      <Abschnitt id="verweise" titel={t('abschnitt.verweise')}>
+      <Abschnitt id="verweise" wert={wert.verweise} titel={t('abschnitt.verweise')}>
         <p className="text-16 text-tinte-2">{t('igmg.hinweis.verweise')}</p>
         <Liste
           pfad="verweise"
@@ -506,11 +511,12 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
           maximal={16}
           onChange={(verweise) => setWert({ ...wert, verweise })}
           neu={(): IgmgVerweis => 'igmg'}
+          nameVon={(verweis) => (typeof verweis === 'string' ? kurzAdresse(NETZWERK[verweis].url.de) : benenne(verweis))}
           renderEintrag={(eintrag, index, aendern) => <VerweisEintragFeld pfad={`verweise.${index}`} wert={eintrag} onChange={aendern} />}
         />
       </Abschnitt>
 
-      <Abschnitt id="faq" titel={t('abschnitt.faq')}>
+      <Abschnitt id="faq" wert={wert.faq} titel={t('abschnitt.faq')}>
         <p className="text-16 text-tinte-2">{t('igmg.hinweis.faq')}</p>
         <Liste
           pfad="faq"
@@ -540,7 +546,7 @@ export function IgmgFormular({ startwerte, nurLesen, aktion }: { startwerte: Igm
         />
       </Abschnitt>
 
-      <Abschnitt id="igmg-stand" titel={t('abschnitt.stand')}>
+      <Abschnitt id="igmg-stand" wert={wert.stand} titel={t('abschnitt.stand')}>
         <TextFeld
           pfad="stand"
           label={t('feld.stand')}

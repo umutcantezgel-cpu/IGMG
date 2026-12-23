@@ -1,9 +1,11 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Lock, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, Lock, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState } from 'react';
+import { type ComponentProps, Fragment, type ReactNode, useActionState, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegung/Reihenzug';
+import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
@@ -23,13 +25,14 @@ export type ReihenfolgeEintrag = {
 };
 type Aktion = (vorher: ReihenfolgeZustand, fd: FormData) => Promise<ReihenfolgeZustand>;
 
-const STAPELZEILE = 'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 bg-weiss pr-3 shadow-s1 max-sm:py-0 md:gap-x-6 md:pr-5';
+const STAPELZEILE =
+  'zugreihe grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 bg-weiss pr-3 shadow-s1 max-sm:py-0 md:gap-x-6 md:pr-5';
 const ZEILE = 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 md:gap-x-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]';
 
 /** Stelle in der Reihenfolge als große Ziffer */
-function Stelle({ nr }: { nr: number }) {
+function Stelle({ nr, className }: { nr: number; className?: string }) {
   return (
-    <span aria-hidden className="w-12 text-center zeit text-36 leading-none text-gruen-800 md:text-48">
+    <span aria-hidden className={cn('w-12 text-center zeit text-36 leading-none text-gruen-800 md:text-48', className)}>
       {nr}
     </span>
   );
@@ -37,23 +40,30 @@ function Stelle({ nr }: { nr: number }) {
 
 const LEDER = ['bg-zypresse text-weiss', 'bg-gruen-700 text-weiss', 'bg-koralle text-weiss', 'bg-salbei text-weiss', 'bg-gold text-tinte'];
 
-/** Buchrücken mit Bandnummer: Die Farbe gehört zum Thema und wandert beim Verschieben mit; nicht Öffentliches ist ungefärbt */
-function Buchruecken({ nr, farbe, blass }: { nr: number; farbe: number; blass?: boolean }) {
+/**
+ * Buchrücken mit Bandnummer: Die Farbe gehört zum Thema und wandert beim Verschieben mit; nicht Öffentliches ist ungefärbt. Am
+ * Rücken lässt sich der Band ziehen (`griff`).
+ */
+function Buchruecken({ nr, farbe, blass, rastet, griff }: { nr: number; farbe: number; blass?: boolean; rastet: boolean; griff: Griff }) {
   return (
     <span
+      data-griff
       aria-hidden
+      {...griff}
       className={cn(
-        'buchruecken grid w-16 place-items-center self-stretch zeit text-24 leading-none font-bold md:w-28 md:text-48',
+        'buchruecken flex w-16 cursor-grab touch-none items-center justify-center self-stretch zeit text-24 leading-none font-bold select-none md:w-28 md:text-48',
         blass ? 'bg-linie text-tinte-2' : LEDER[farbe % LEDER.length],
       )}
     >
-      {nr}
+      <GripVertical className="size-5 shrink-0 opacity-70 md:size-6" />
+      <span className={cn(rastet && 'plan-rastet')}>{nr}</span>
     </span>
   );
 }
+type Griff = Pick<ComponentProps<'span'>, 'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel' | 'onLostPointerCapture'>;
 
 /** Der Abschnitt im Kleinen; ausgeblendet blass */
-function Bild({ children, blass = false }: { children: ReactNode; blass?: boolean }) {
+function Bild({ children, blass = false, rastet = false }: { children: ReactNode; blass?: boolean; rastet?: boolean }) {
   return (
     <span
       aria-hidden
@@ -61,6 +71,7 @@ function Bild({ children, blass = false }: { children: ReactNode; blass?: boolea
         'block aspect-20/11 w-26 overflow-clip md:-my-3 md:w-64',
         'motion-safe:transition motion-safe:duration-(--dauer-wechsel)',
         blass && 'opacity-30 grayscale',
+        rastet && 'plan-rastet',
       )}
     >
       {children}
@@ -71,8 +82,8 @@ function Bild({ children, blass = false }: { children: ReactNode; blass?: boolea
 /**
  * Reihenfolge per Tastatur (F-40; Muster wie der Menü-Editor): „Nach oben“ und „Nach unten“ je Eintrag (48 px), der
  * Fokus bleibt am verschobenen Knopf (am Rand wechselt er auf den Gegenknopf) und der Knopf bleibt über der klebenden
- * Speicherleiste im Bild (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Stelle an. Kein Ziehen
- * nötig. Optional je Eintrag „anzeigen“ (Startseite). Gespeichert wird erst mit „Speichern“: Die Liste geht als JSON
+ * Speicherleiste im Bild (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Stelle an. Die Zeilen wandern
+ * an ihren neuen Platz (`useWandern`); am Griff lassen sie sich auch ziehen, nötig ist das nie. Optional je Eintrag „anzeigen“ (Startseite). Gespeichert wird erst mit „Speichern“: Die Liste geht als JSON
  * (Feld `ordnung`) an die Action, die sie erneut prüft. Texte aus dem Namensraum des Moduls.
  * Mit Bildern (Startseite) liegen die Einträge wie auf der echten Seite untereinander: Beim Verschieben wandert der Abschnitt
  * samt Bild, ausgeblendet wird er blass (ADR 0055). Die Themen des Wissens liegen als Bücherstapel (`band`).
@@ -106,6 +117,9 @@ export function ReihenfolgeEditor({
   const fokusZiel = useRef<string | null>(null);
   const meldungRef = useRef<HTMLDivElement>(null);
   const leisteRef = useRef<HTMLDivElement>(null);
+  const listeRef = useRef<HTMLOListElement>(null);
+  /** Zuletzt abgelegte Zeile: Ihre Stelle rastet ein; `nr` spielt das bei jedem Ablegen neu */
+  const [abgelegt, setAbgelegt] = useState<{ schluessel: string; nr: number }>();
   const versatz = fest ? 1 : 0;
   const anzahl = liste.length + versatz;
   const alsSeite = eintraege.some((e) => e.bild);
@@ -118,7 +132,7 @@ export function ReihenfolgeEditor({
   // Klebende Speicherleiste (WCAG 2.4.11): `scroll-padding-bottom` hält fokussierte Elemente über der Leiste
   useLeistenAbstand(leisteRef);
   // Nach dem Verschieben: Fokus am Knopf (am Rand auf dem Gegenknopf) und Knopf ganz ins Bild, über der Leiste
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ziel = fokusZiel.current;
     if (!ziel) return;
     fokusZiel.current = null;
@@ -129,18 +143,31 @@ export function ReihenfolgeEditor({
         : document.getElementById(ziel.endsWith('-oben') ? ziel.replace(/-oben$/, '-unten') : ziel.replace(/-unten$/, '-oben')),
     );
   }, [liste]);
+  const merke = useWandern(listeRef);
 
-  const bewege = (i: number, richtung: -1 | 1) => {
-    const j = i + richtung;
-    if (j < 0 || j >= liste.length) return;
+  const setzeAn = (i: number, j: number, geist?: Element | null) => {
+    if (i < 0 || j < 0 || j >= liste.length) return;
     const e = liste[i];
-    const neu = [...liste];
-    [neu[i], neu[j]] = [neu[j], neu[i]];
-    fokusZiel.current = kid(e.schluessel, richtung === -1 ? 'oben' : 'unten');
+    const neu = liste.filter((_, k) => k !== i);
+    neu.splice(j, 0, e);
+    merke(e.schluessel, { ab: geist });
     setListe(neu);
     setAenderungen((n) => n + 1);
     setAnsage(t('verschoben', { name: e.titel, nr: j + 1 + versatz, anzahl }));
+    return e;
   };
+  const bewege = (i: number, richtung: -1 | 1) => {
+    const e = setzeAn(i, i + richtung);
+    if (e) fokusZiel.current = kid(e.schluessel, richtung === -1 ? 'oben' : 'unten');
+  };
+  const { gezogen, geistRef, griff, reihe } = useReihenzug(
+    liste.map((e) => e.schluessel),
+    (von, nach, geist) => {
+      const e = setzeAn(von, nach, geist);
+      if (e) setAbgelegt((alt) => ({ schluessel: e.schluessel, nr: (alt?.nr ?? 0) + 1 }));
+    },
+  );
+  const geist = liste[gezogen];
   const schalte = (i: number, sichtbar: boolean) => {
     const e = liste[i];
     setListe(liste.map((x, k) => (k === i ? { ...x, sichtbar } : x)));
@@ -168,6 +195,7 @@ export function ReihenfolgeEditor({
         {t('ueberschrift')}
       </h2>
       <ol
+        ref={listeRef}
         aria-labelledby={`${basis}-titel`}
         className={cn(
           'flex flex-col',
@@ -195,16 +223,28 @@ export function ReihenfolgeEditor({
         {liste.map((e, i) => {
           const sichtbar = e.sichtbar !== false;
           const nr = i + 1 + versatz;
+          const rastet = abgelegt?.schluessel === e.schluessel;
           return (
             <li
               key={e.schluessel}
+              {...reihe(e.schluessel)}
               className={cn(
-                alsStapel ? STAPELZEILE : cn(ZEILE, 'border-t-2 border-tinte'),
-                alsSeite && 'max-md:px-4 md:pr-5',
+                alsStapel ? STAPELZEILE : cn(ZEILE, 'zugreihe border-t-2 border-tinte'),
+                alsSeite ? 'bg-weiss max-md:px-4 md:pr-5' : !alsStapel && 'bg-papier',
                 !sichtbar && 'bg-papier',
               )}
             >
-              {e.bild ? <Bild blass={!sichtbar}>{e.bild}</Bild> : e.band ? <Buchruecken nr={nr} {...e.band} /> : <Stelle nr={nr} />}
+              <Fragment key={rastet ? abgelegt.nr : 0}>
+                {e.bild ? (
+                  <Bild blass={!sichtbar} rastet={rastet}>
+                    {e.bild}
+                  </Bild>
+                ) : e.band ? (
+                  <Buchruecken nr={nr} rastet={rastet} griff={griff(e.schluessel)} {...e.band} />
+                ) : (
+                  <Stelle nr={nr} className={cn(rastet && 'plan-rastet')} />
+                )}
+              </Fragment>
               <div className={cn('flex min-w-0 flex-col gap-1', alsStapel && 'py-3')}>
                 <h3 className={cn('text-20 leading-tight font-bold md:text-24', !sichtbar && 'text-tinte-2')}>
                   <span className="sr-only">{t('stelle', { nr, anzahl })}: </span>
@@ -234,6 +274,7 @@ export function ReihenfolgeEditor({
                   </label>
                 ) : null}
                 <div className={cn('ml-auto flex gap-2', alsStapel && 'max-sm:flex-col max-sm:gap-1')}>
+                  {alsStapel ? null : <Zuggriff {...griff(e.schluessel)} />}
                   <Button
                     id={kid(e.schluessel, 'oben')}
                     type="button"
@@ -272,6 +313,7 @@ export function ReihenfolgeEditor({
         </Button>
         <p className={cn('text-16 text-tinte-2', !geaendert && 'max-md:sr-only')}>{geaendert ? t('ungespeichert') : t('hinweis')}</p>
       </div>
+      {geist ? <Zuggeist geistRef={geistRef}>{geist.titel}</Zuggeist> : null}
     </form>
   );
 }

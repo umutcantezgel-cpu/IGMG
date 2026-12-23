@@ -2,9 +2,11 @@
 
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Plus, Save, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegung/Reihenzug';
+import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import { AuswahlFeld, TextFeld } from '@/components/verwaltung/seiten/felder';
@@ -17,7 +19,7 @@ import type { MenueZustand } from '@/server/actions/menues';
 type Aktion = (vorher: MenueZustand, fd: FormData) => Promise<MenueZustand>;
 /** `uid` nur im Editor (stabile Schlüssel beim Verschieben); das Schema der Action streift es ab. */
 export type MenuePunktWerte = { titel: MehrsprachigText; beschreibung: MehrsprachigText; ziel: string; uid?: string };
-export type MenueGruppeWerte = { titel: MehrsprachigText; kinder: MenuePunktWerte[] };
+export type MenueGruppeWerte = { titel: MehrsprachigText; kinder: MenuePunktWerte[]; uid?: string };
 
 type Sprache = 'de' | 'tr' | 'en';
 
@@ -42,7 +44,8 @@ const mitUid = (p: MenuePunktWerte, k: number, g = 0): MenuePunktWerte => ({ ...
 /**
  * Menü-Editor (ADR 0032): Kopfmenü mit Gruppen und Einträgen, Fußmenü als Liste. Reihenfolge mit „Nach oben“ und
  * „Nach unten“ (Tastatur), Fokus bleibt am verschobenen Knopf und über der klebenden Speicherleiste im Bild
- * (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Position an.
+ * (`speicherleiste.ts`, WCAG 2.4.11), eine Live-Region sagt die neue Position an. Einträge und Gruppen wandern an ihren neuen
+ * Platz (`useWandern`), Einträge lassen sich am Griff auch ziehen.
  * Bearbeitet wird am Menü selbst (ADR 0055): Die Gruppen stehen als Leiste da, eine ist aufgeklappt; der Fuß erscheint im
  * Kleinen und ändert sich mit. Die Einträge gehen als JSON an die Action, die mit demselben Schema prüft (`pruefeMenue`).
  */
@@ -62,7 +65,7 @@ export function MenueEditor({
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const [gruppen, setGruppen] = useState<MenueGruppeWerte[]>(() =>
     schluessel === 'kopf'
-      ? (start as MenueGruppeWerte[]).map((g, i) => ({ ...g, kinder: g.kinder.map((p, k) => mitUid(p, k, i)) }))
+      ? (start as MenueGruppeWerte[]).map((g, i) => ({ ...g, uid: `g${i}`, kinder: g.kinder.map((p, k) => mitUid(p, k, i)) }))
       : [{ titel: { de: '' }, kinder: (start as MenuePunktWerte[]).map((p, k) => mitUid(p, k)) }],
   );
   const [ansage, setAnsage] = useState('');
@@ -88,6 +91,10 @@ export function MenueEditor({
   const fokusZiel = useRef<string | null>(null);
   const meldungRef = useRef<HTMLDivElement>(null);
   const leisteRef = useRef<HTMLDivElement>(null);
+  const gruppenRef = useRef<HTMLUListElement>(null);
+  const punkteRef = useRef<HTMLOListElement>(null);
+  /** Zuletzt abgelegter Eintrag (uid): Er rastet ein; `nr` spielt das bei jedem Ablegen neu */
+  const [abgelegt, setAbgelegt] = useState<{ uid: string; nr: number }>();
   const basis = useId();
   const kopf = schluessel === 'kopf';
   const fehler = zustand.feldFehler ?? {};
@@ -98,7 +105,7 @@ export function MenueEditor({
   // Klebende Speicherleiste (WCAG 2.4.11): `scroll-padding-bottom` hält fokussierte Elemente über der Leiste
   useLeistenAbstand(leisteRef);
   // Nach dem Verschieben: Fokus am Knopf (am Rand auf dem Gegenknopf) und Knopf ganz ins Bild, über der Leiste
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ziel = fokusZiel.current;
     if (!ziel) return;
     fokusZiel.current = null;
@@ -109,6 +116,8 @@ export function MenueEditor({
         : document.getElementById(ziel.endsWith('-oben') ? ziel.replace(/-oben$/, '-unten') : ziel.replace(/-unten$/, '-oben')),
     );
   }, [gruppen]);
+  const merkeGruppen = useWandern(gruppenRef);
+  const merkePunkte = useWandern(punkteRef);
 
   /** Element-ID eines Reihenknopfs („g:1:oben“, „p:0:2:unten“). */
   const kid = (k: string) => `${basis}-${k.replace(/:/g, '-')}`;
@@ -123,6 +132,24 @@ export function MenueEditor({
   const daten = kopf ? gruppen : (gruppen[0]?.kinder ?? []);
   const setzePunkte = (g: number, f: (l: MenuePunktWerte[]) => MenuePunktWerte[]) =>
     setGruppen((alt) => alt.map((x, i) => (i === g ? { ...x, kinder: f(x.kinder) } : x)));
+
+  // Es ist immer nur eine Liste zu sehen: die der offenen Gruppe oder das Fußmenü
+  const sichtbareGruppe = kopf ? gruppe : 0;
+  const sichtbare = gruppen[sichtbareGruppe]?.kinder ?? [];
+  const eintragName = (p: MenuePunktWerte, k: number) => t('eintragName', { nr: k + 1, titel: p.titel.de || t('ohneName') });
+  const { gezogen, geistRef, griff, reihe } = useReihenzug(
+    sichtbare.map((p, k) => p.uid ?? `${sichtbareGruppe}-${k}`),
+    (von, nach, geist) => {
+      const p = sichtbare[von];
+      if (!p?.uid) return;
+      const { uid } = p;
+      merkePunkte(uid, { ab: geist });
+      setzePunkte(sichtbareGruppe, (l) => verschiebe(l, von, nach));
+      setAbgelegt((alt) => ({ uid, nr: (alt?.nr ?? 0) + 1 }));
+      setAnsage(t('verschoben', { name: eintragName(p, von), nr: nach + 1 }));
+    },
+  );
+  const gezogener = sichtbare[gezogen];
 
   const sp = (feld: string, s: Sprache) => (s === 'de' ? feld : t('feldSprache', { feld, sprache: t(`sprache.${s}`) }));
 
@@ -221,9 +248,9 @@ export function MenueEditor({
   );
 
   const punkte = (g: number, liste: MenuePunktWerte[]) => (
-    <ol className="flex flex-col border-b-2 border-tinte">
+    <ol ref={punkteRef} className="flex flex-col border-b-2 border-tinte">
       {liste.map((p, k) => {
-        const name = t('eintragName', { nr: k + 1, titel: p.titel.de || t('ohneName') });
+        const name = eintragName(p, k);
         const schl = `p:${g}:${k}`;
         const setze = (f: (x: MenuePunktWerte) => MenuePunktWerte) => setzePunkte(g, (l) => l.map((x, i) => (i === k ? f(x) : x)));
         const fehlerHier = Object.keys(fehler).some((x) => x.startsWith(pfad(g, k, '')) && /\.(tr|en)$/.test(x));
@@ -233,18 +260,25 @@ export function MenueEditor({
         const koerper = `${basis}-eintrag-${uid}`;
         const ziel = alleZiele.find((z) => z.wert === p.ziel)?.label ?? p.ziel;
         return (
-          <li key={uid} className="flex flex-col gap-4 border-t-2 border-tinte py-3.5">
+          <li key={uid} {...reihe(uid)} className="zugreihe flex flex-col gap-4 border-t-2 border-tinte bg-weiss py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <div className="flex min-w-0 flex-1 basis-60 flex-col">
-                <h3 className="text-20 leading-tight font-bold break-words md:text-24">
-                  <span className="sr-only">{t('eintrag', { nr: k + 1 })}: </span>
-                  {p.titel.de || t('ohneName')}
-                </h3>
-                {p.beschreibung.de ? <p className="text-16 leading-snug">{p.beschreibung.de}</p> : null}
-                <p className="flex items-center gap-1.5 text-16 text-tinte-2">
-                  <ArrowRight aria-hidden className="size-4 shrink-0 text-gruen-700" />
-                  <span className="truncate">{ziel}</span>
-                </p>
+              <div className="flex min-w-0 flex-1 basis-60 items-center gap-1">
+                <Zuggriff
+                  key={abgelegt?.uid === uid ? abgelegt.nr : 0}
+                  {...griff(uid)}
+                  className={cn('-ml-3', abgelegt?.uid === uid && 'plan-rastet')}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <h3 className="text-20 leading-tight font-bold break-words md:text-24">
+                    <span className="sr-only">{t('eintrag', { nr: k + 1 })}: </span>
+                    {p.titel.de || t('ohneName')}
+                  </h3>
+                  {p.beschreibung.de ? <p className="text-16 leading-snug">{p.beschreibung.de}</p> : null}
+                  <p className="flex items-center gap-1.5 text-16 text-tinte-2">
+                    <ArrowRight aria-hidden className="size-4 shrink-0 text-gruen-700" />
+                    <span className="truncate">{ziel}</span>
+                  </p>
+                </div>
               </div>
               <Button
                 type="button"
@@ -264,8 +298,14 @@ export function MenueEditor({
                 name,
                 k,
                 liste.length,
-                (von, nach) => setzePunkte(g, (l) => verschiebe(l, von, nach)),
-                () => setzePunkte(g, (l) => l.filter((_, i) => i !== k)),
+                (von, nach) => {
+                  merkePunkte(uid);
+                  setzePunkte(g, (l) => verschiebe(l, von, nach));
+                },
+                () => {
+                  merkePunkte();
+                  setzePunkte(g, (l) => l.filter((_, i) => i !== k));
+                },
               )}
             </div>
             {aufgeklappt ? (
@@ -407,11 +447,12 @@ export function MenueEditor({
               className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
             />
             <ul
+              ref={gruppenRef}
               aria-label={t('leiste')}
               className="relative flex items-end gap-1 px-3 pt-4 max-md:overflow-x-auto md:flex-wrap md:px-6 md:pt-8"
             >
               {gruppen.map((g, i) => (
-                <li key={i} className="shrink-0">
+                <li key={g.uid ?? i} data-wandert={g.uid} className="shrink-0">
                   <button
                     type="button"
                     aria-expanded={i === gruppe}
@@ -434,7 +475,7 @@ export function MenueEditor({
                   disabled={gruppen.length >= 6}
                   onClick={() => {
                     const neu = leererPunkt();
-                    setGruppen((alt) => [...alt, { titel: { de: '' }, kinder: [neu] }]);
+                    setGruppen((alt) => [...alt, { titel: { de: '' }, kinder: [neu], uid: neueBlockId() }]);
                     setGruppe(gruppen.length);
                     setOffen((alt) => new Set(alt).add(neu.uid!));
                     setAnsage(t('hinzugefuegt', { name: t('gruppe', { nr: gruppen.length + 1 }) }));
@@ -453,7 +494,7 @@ export function MenueEditor({
             const setzeTitel = (w: MehrsprachigText) => setGruppen((alt) => alt.map((x, k) => (k === i ? { ...x, titel: w } : x)));
             return (
               <section
-                key={i}
+                key={g.uid ?? i}
                 id={`${basis}-gruppe`}
                 aria-labelledby={fid(`${i}`)}
                 className="flex flex-col gap-5 bg-weiss p-4 pb-6 md:p-8"
@@ -469,10 +510,12 @@ export function MenueEditor({
                     i,
                     gruppen.length,
                     (von, nach) => {
+                      merkeGruppen(g.uid);
                       setGruppen((alt) => verschiebe(alt, von, nach));
                       setGruppe(nach);
                     },
                     () => {
+                      merkeGruppen();
                       setGruppen((alt) => alt.filter((_, k) => k !== i));
                       setGruppe(Math.max(0, i - 1));
                     },
@@ -528,6 +571,7 @@ export function MenueEditor({
         </Button>
         <p className="text-16 text-tinte-2 max-md:hidden">{t('entwurfHinweis')}</p>
       </div>
+      {gezogener ? <Zuggeist geistRef={geistRef}>{gezogener.titel.de || t('ohneName')}</Zuggeist> : null}
     </form>
   );
 }

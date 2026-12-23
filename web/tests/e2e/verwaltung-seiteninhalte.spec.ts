@@ -55,11 +55,17 @@ test('Pflichtfeld leer: Fehler am Feld und Zusammenfassung mit Fokus', async ({ 
   const vorstand = page.getByRole('group', { name: 'Aktueller Vorstand' });
   // äußere Liste: ihr „Eintrag hinzufügen“ steht nach allen Einträgen (die inneren gehören zu den Aufgaben)
   await vorstand.getByRole('button', { name: 'Eintrag hinzufügen' }).last().click();
+  // Einträge stehen zugeklappt, höchstens einer ist offen: den ersten zum Bearbeiten öffnen
+  await page.locator('#si-vorstand-0-kopf').click();
   await vorstand.getByLabel('Name (Pflichtfeld)', { exact: true }).first().fill('');
+  // wieder zuklappen: der Fehler muss den Eintrag selbst öffnen
+  await page.locator('#si-vorstand-0-kopf').click();
+  await expect(page.locator('#si-vorstand-0-name')).toBeHidden();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Bitte prüfen Sie die markierten Felder.' })).toBeVisible();
   await expect(page.getByRole('alert').getByRole('link', { name: /Eintrag 1 › Name/ })).toBeVisible();
   await expect(vorstand.getByLabel('Name (Pflichtfeld)', { exact: true }).first()).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#si-vorstand-0-name')).toBeVisible();
 });
 
 test('Organisationsredaktion sieht nur die Karte der eigenen Organisation', async ({ page }) => {

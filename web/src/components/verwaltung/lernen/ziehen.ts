@@ -12,16 +12,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
  * Tastatur leisten dasselbe.
  */
 export type ZugQuelle = { art: 'karte' | 'chip'; stufeId: string; von: string | null };
-export type Zug = ZugQuelle & { ziel: string | null };
+/** `Q` beschreibt, was gezogen wird: im Planer eine Stufe (`ZugQuelle`), in Reihenfolgen eine Reihe (`bewegung/Reihenzug.tsx`). */
+export type Zug<Q extends object = ZugQuelle> = Q & { ziel: string | null };
 
-type Optionen = {
-  darfAblegen: (quelle: ZugQuelle, ziel: string) => boolean;
-  ablegen: (quelle: ZugQuelle, ziel: string) => void;
+type Optionen<Q> = {
+  darfAblegen: (quelle: Q, ziel: string) => boolean;
+  ablegen: (quelle: Q, ziel: string) => void;
   abgebrochen: () => void;
 };
 
-type Lauf = {
-  quelle: ZugQuelle;
+type Lauf<Q> = {
+  quelle: Q;
   element: HTMLElement;
   pointerId: number;
   startX: number;
@@ -44,7 +45,7 @@ const SCHRITT = 18;
 const VERSATZ = { x: 14, y: 14 };
 
 /** Mitscrollen am Fensterrand, solange gezogen wird (Bildschleife nur während des Zugs). */
-function mitscrollen(lauf: RefObject<Lauf | null>, pruefeZiel: () => void): void {
+function mitscrollen<Q>(lauf: RefObject<Lauf<Q> | null>, pruefeZiel: () => void): void {
   const l = lauf.current;
   if (!l?.aktiv) return;
   const oben = RAND - l.y;
@@ -60,10 +61,12 @@ function mitscrollen(lauf: RefObject<Lauf | null>, pruefeZiel: () => void): void
 /** Elemente, auf denen ein Druck kein Zug ist (eigene Bedienung). */
 const BEDIENUNG = 'button, a, input, select, textarea, label, [role="button"]';
 
-export function useZiehen(optionen: Optionen): {
-  zug: Zug | null;
+export function useZiehen<Q extends object = ZugQuelle>(
+  optionen: Optionen<Q>,
+): {
+  zug: Zug<Q> | null;
   geistRef: RefObject<HTMLDivElement | null>;
-  griff: (quelle: ZugQuelle) => {
+  griff: (quelle: Q) => {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
     onPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
     onPointerUp: (e: ReactPointerEvent<HTMLElement>) => void;
@@ -71,9 +74,9 @@ export function useZiehen(optionen: Optionen): {
     onLostPointerCapture: (e: ReactPointerEvent<HTMLElement>) => void;
   };
 } {
-  const [zug, setZug] = useState<Zug | null>(null);
+  const [zug, setZug] = useState<Zug<Q> | null>(null);
   const geistRef = useRef<HTMLDivElement | null>(null);
-  const lauf = useRef<Lauf | null>(null);
+  const lauf = useRef<Lauf<Q> | null>(null);
   const aktuell = useRef(optionen);
   useEffect(() => {
     aktuell.current = optionen;
@@ -133,7 +136,7 @@ export function useZiehen(optionen: Optionen): {
   useEffect(() => () => beende(false), [beende]);
 
   const griff = useCallback(
-    (quelle: ZugQuelle) => ({
+    (quelle: Q) => ({
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
         if (lauf.current || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
         if ((e.target as Element).closest(BEDIENUNG)) return;

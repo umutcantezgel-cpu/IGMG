@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { PROJEKT_STATI, type ProjekteInhalt } from '@/lib/validierung/seiteninhalte/projekte';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, SchalterFeld, TextFeld, ZahlFeld } from './Felder';
+import { benenne } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 type Meilenstein = ProjekteInhalt['meilensteine'][number];
@@ -18,7 +20,7 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
   const unterstuetzung = wert.unterstuetzung;
   return (
     <FormularRahmen bereich="projekte" wert={wert} aktion={aktion} nurLesen={nurLesen}>
-      <Abschnitt id="projekt" titel={t('abschnitt.projekt')}>
+      <Abschnitt id="projekt" wert={projekt} mitSprachen titel={t('abschnitt.projekt')}>
         <MehrsprachigFeld
           pfad="projekt.name"
           label={t('feld.projektname')}
@@ -108,7 +110,7 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="spende" titel={t('abschnitt.spende')}>
+      <Abschnitt id="spende" wert={spende} mitSprachen titel={t('abschnitt.spende')}>
         <MehrsprachigFeld
           pfad="spende.titel"
           label={t('feld.titel')}
@@ -152,7 +154,7 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="unterstuetzung" titel={t('abschnitt.unterstuetzung')}>
+      <Abschnitt id="unterstuetzung" wert={unterstuetzung} mitSprachen titel={t('abschnitt.unterstuetzung')}>
         <MehrsprachigFeld
           pfad="unterstuetzung.titel"
           label={t('feld.titel')}
@@ -175,10 +177,11 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
         />
       </Abschnitt>
 
-      <Abschnitt id="meilensteine" titel={t('abschnitt.meilensteine')}>
+      <Abschnitt id="meilensteine" wert={wert.meilensteine} titel={t('abschnitt.meilensteine')}>
         <Liste
           pfad="meilensteine"
           titel={t('feld.meilensteine')}
+          titelVerborgen
           eintraege={wert.meilensteine}
           onChange={(meilensteine) => setWert({ ...wert, meilensteine })}
           neu={(): Meilenstein => ({
@@ -187,6 +190,7 @@ export function ProjekteFormular({ startwerte, nurLesen, aktion }: { startwerte:
             datum: { de: '' },
             erledigt: false,
           })}
+          zusatzVon={(meilenstein) => benenne(meilenstein.datum)}
           renderEintrag={(meilenstein, index, aendern) => (
             <>
               <MehrsprachigFeld

@@ -2,8 +2,10 @@
 
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsDownUp, ChevronsUpDown, Plus, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegung/Reihenzug';
+import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
 import type { BildAuswahl } from '@/components/verwaltung/richtext/typen';
 import { Klappe } from '@/components/verwaltung/Klappe';
 import { fokussiereSichtbar } from '@/components/verwaltung/speicherleiste';
@@ -15,7 +17,7 @@ import type { EditorOptionen } from './typen';
 
 /**
  * Bausteinliste des Seiten-Editors (ADR 0032): Hinzufügen über eine Auswahl großer Kacheln, Aufklappen über den Kopf,
- * Verschieben mit den Knöpfen ↑ ↓ (Tastatur, kein Ziehen nötig), Entfernen mit „Rückgängig“. Nach jeder Aktion bleibt der
+ * Verschieben mit den Knöpfen ↑ ↓ (Tastatur) oder am Griff, Bausteine und Bauplan wandern dabei mit (`useWandern`), Entfernen mit „Rückgängig“. Nach jeder Aktion bleibt der
  * Fokus an einer sinnvollen Stelle und eine Live-Region sagt, was passiert ist (K-11). Jeder Baustein trägt sein Schema
  * (`Bausteinbild`, ADR 0055); auf großen Bildschirmen steht daneben der Bauplan: die ganze Seite im Kleinen.
  */
@@ -149,7 +151,7 @@ export function BausteinListe({
   // Fokus nach dem Neuzeichnen setzen (das Element existiert erst dann an der neuen Stelle) und ganz ins Bild holen,
   // über der Speicherleiste des Formulars (WCAG 2.4.11, `speicherleiste.ts`). Ist der Knopf jetzt gesperrt (oben/unten
   // am Rand), bekommt der Kopf des Bausteins den Fokus.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ziel = fokusZiel.current;
     if (!ziel) return;
     fokusZiel.current = null;
@@ -157,23 +159,47 @@ export function BausteinListe({
     fokussiereSichtbar(el && !el.disabled ? el : document.getElementById(ziel.replace(/-(oben|unten)$/, '-kopf')));
   }, [bloecke, entfernt]);
 
+  const listeRef = useRef<HTMLOListElement>(null);
+  const planRef = useRef<HTMLOListElement>(null);
+  const merkeListe = useWandern(listeRef);
+  const merkePlan = useWandern(planRef);
+  /** Zuletzt abgelegter Baustein: Sein Griff rastet ein; `nr` spielt das bei jedem Ablegen neu */
+  const [abgelegt, setAbgelegt] = useState<{ id: string; nr: number }>();
+
   const name = (b: Block, i: number) => t('bausteinName', { nr: i + 1, typ: t(`typ.${b.typ}.name`) });
 
-  function verschieben(i: number, richtung: -1 | 1) {
-    const ziel = i + richtung;
-    if (ziel < 0 || ziel >= anzahl) return;
+  function setzeAn(i: number, ziel: number, geist: Element | null = null) {
+    if (i < 0 || ziel < 0 || ziel >= anzahl) return;
     const b = bloecke[i];
+    merkeListe(b.id, { ab: geist });
+    merkePlan(b.id);
     setzeBloecke((alt) => {
-      const neu = [...alt];
-      [neu[i], neu[ziel]] = [neu[ziel], neu[i]];
+      const neu = alt.filter((x) => x.id !== b.id);
+      neu.splice(ziel, 0, alt[i]);
       return neu;
     });
     setAnsage(t('verschoben', { typ: t(`typ.${b.typ}.name`), nr: ziel + 1, anzahl }));
-    setFokus({ id: b.id, ziel: richtung === -1 ? 'oben' : 'unten' });
+    return b;
   }
+
+  function verschieben(i: number, richtung: -1 | 1) {
+    const b = setzeAn(i, i + richtung);
+    if (b) setFokus({ id: b.id, ziel: richtung === -1 ? 'oben' : 'unten' });
+  }
+
+  const { gezogen, geistRef, griff, reihe } = useReihenzug(
+    bloecke.map((b) => b.id),
+    (von, nach, geist) => {
+      const b = setzeAn(von, nach, geist);
+      if (b) setAbgelegt((alt) => ({ id: b.id, nr: (alt?.nr ?? 0) + 1 }));
+    },
+  );
+  const gezogener = bloecke[gezogen];
 
   function entfernen(i: number) {
     const b = bloecke[i];
+    merkeListe();
+    merkePlan();
     setzeBloecke((alt) => alt.filter((x) => x.id !== b.id));
     setEntfernt({ block: b, index: i });
     setAnsage(t('entferntAnsage', { typ: t(`typ.${b.typ}.name`) }));
@@ -183,6 +209,8 @@ export function BausteinListe({
   function rueckgaengig() {
     if (!entfernt) return;
     const { block, index } = entfernt;
+    merkeListe();
+    merkePlan();
     setzeBloecke((alt) => [...alt.slice(0, index), block, ...alt.slice(index)]);
     setEntfernt(null);
     setAnsage(t('zurueckAnsage', { typ: t(`typ.${block.typ}.name`) }));
@@ -241,7 +269,7 @@ export function BausteinListe({
         {anzahl === 0 ? (
           <p className="max-w-einleitung text-18 text-tinte-2">{t('keine')}</p>
         ) : (
-          <ol className="flex flex-col border-b-2 border-tinte max-md:-mx-4 max-md:px-4">
+          <ol ref={listeRef} className="flex flex-col border-b-2 border-tinte max-md:-mx-4 max-md:px-4">
             {bloecke.map((b, i) => {
               const fehler = hatFehler(b.id);
               // Ein Baustein mit Fehlern bleibt offen, damit die Sprungverweise der Fehlerliste ihr Ziel finden
@@ -253,10 +281,11 @@ export function BausteinListe({
               return (
                 <li
                   key={b.id}
+                  {...reihe(b.id)}
                   className={cn(
-                    'border-t-2 transition-colors duration-(--dauer-rueckmeldung) max-md:-mx-4',
+                    'zugreihe border-t-2 max-md:-mx-4',
                     fehler ? 'border-fehler' : 'border-tinte',
-                    offen && 'bg-weiss shadow-s2',
+                    offen ? 'bg-weiss shadow-s2' : 'bg-papier',
                   )}
                   aria-labelledby={eid(b.id, 'kopf')}
                 >
@@ -296,6 +325,11 @@ export function BausteinListe({
                       </button>
                     </h3>
                     <div className="ml-auto flex shrink-0 items-center gap-1">
+                      <Zuggriff
+                        key={abgelegt?.id === b.id ? abgelegt.nr : 0}
+                        {...griff(b.id)}
+                        className={cn(abgelegt?.id === b.id && 'plan-rastet')}
+                      />
                       <Button
                         id={eid(b.id, 'oben')}
                         type="button"
@@ -459,9 +493,9 @@ export function BausteinListe({
             <p className="mb-2 border-t-6 border-gruen-950 pt-2 font-display text-18 leading-tight font-bold text-balance">
               {seitentitel || t('plan')}
             </p>
-            <ol className="flex flex-col gap-1.5">
+            <ol ref={planRef} className="flex flex-col gap-1.5">
               {bloecke.map((b, i) => (
-                <li key={b.id}>
+                <li key={b.id} data-wandert={b.id}>
                   <a
                     href={`#${eid(b.id, 'kopf')}`}
                     aria-label={t('planZu', { name: name(b, i) })}
@@ -481,6 +515,12 @@ export function BausteinListe({
             </ol>
           </div>
         </nav>
+      ) : null}
+      {gezogener ? (
+        <Zuggeist geistRef={geistRef}>
+          <Bausteinbild typ={gezogener.typ} className="h-12 w-24 shrink-0" />
+          {t(`typ.${gezogener.typ}.name`)}
+        </Zuggeist>
       ) : null}
     </div>
   );

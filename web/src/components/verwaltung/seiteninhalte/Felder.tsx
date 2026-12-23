@@ -1,38 +1,38 @@
 'use client';
 
-import { ArrowDown, ArrowUp, CircleAlert, Plus, Trash2 } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { bereinige, feldId, hatPlatzhalter, tausche, type Mehrsprachig } from './hilfen';
-
-/** Fehler je Feldpfad aus dem letzten Speichern (Pfad wie `projekt.name.de`, Wert = Fehlerschlüssel). */
-export const FehlerKontext = createContext<Record<string, string>>({});
+import { bereinige, feldId, hatPlatzhalter, SPRACHEN, sprachstand, type Mehrsprachig } from './hilfen';
+import { FehlerKontext, NurLesenKontext, SprachKontext } from './kontext';
+import { Sprachwahl } from './Sprachwahl';
 
 const eingabe =
-  'min-h-12 w-full rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler disabled:bg-sand';
+  'min-h-12 w-full scroll-mt-32 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte placeholder:text-tinte-3 aria-invalid:border-2 aria-invalid:border-fehler disabled:bg-sand';
 
 /** Kennung, Fehlertext am Feld und ARIA-Attribute (aria-invalid, aria-describedby – K-07, K-11). */
 function useFeld(pfad: string, hinweis: string | undefined, platzhalter: boolean) {
   const t = useTranslations('verwaltung.seiteninhalte');
   const schluessel = useContext(FehlerKontext)[pfad];
+  const nurLesen = useContext(NurLesenKontext);
   const id = feldId(pfad);
   const fehler = schluessel ? t(`fehler.${schluessel}`) : undefined;
   const beschreibung =
     [hinweis ? `${id}-hinweis` : null, platzhalter ? `${id}-platz` : null, fehler ? `${id}-fehler` : null].filter(Boolean).join(' ') ||
     undefined;
-  return { id, fehler, t, aria: { id, 'aria-invalid': fehler ? true : undefined, 'aria-describedby': beschreibung } };
+  return { id, fehler, t, aria: { id, disabled: nurLesen, 'aria-invalid': fehler ? true : undefined, 'aria-describedby': beschreibung } };
 }
 
 type Feld = ReturnType<typeof useFeld>;
 
-/** Beschriftung, Hinweis, Platzhalter-Hinweis und Fehler am Feld. Das Eingabefeld kommt als Kind. */
+/** Beschriftung, Vorlage, Hinweis, Platzhalter-Hinweis und Fehler am Feld. Das Eingabefeld kommt als Kind. */
 function Feldrahmen({
   feld,
   label,
   pflicht,
   hinweis,
+  vorlage,
   platzhalter,
   children,
 }: {
@@ -40,6 +40,7 @@ function Feldrahmen({
   label: string;
   pflicht?: boolean;
   hinweis?: string;
+  vorlage?: string;
   platzhalter: boolean;
   children: ReactNode;
 }) {
@@ -50,6 +51,12 @@ function Feldrahmen({
         {label}
         {pflicht ? <span className="font-normal text-tinte-2"> ({t('pflichtfeld')})</span> : null}
       </label>
+      {vorlage ? (
+        <p className="border-l-4 border-gold pl-3 text-16 whitespace-pre-line text-tinte-2">
+          <span className="sr-only">{t('vorlage')}: </span>
+          {vorlage}
+        </p>
+      ) : null}
       {children}
       {hinweis ? (
         <p id={`${id}-hinweis`} className="text-16 text-tinte-2">
@@ -71,14 +78,34 @@ function Feldrahmen({
   );
 }
 
-/** Abschnitt des Formulars: Überschrift und Felder in einer benannten Region. */
-export function Abschnitt({ id, titel, children }: { id: string; titel: string; children: ReactNode }) {
+/**
+ * Abschnitt des Formulars: links die Überschrift, rechts die Felder (`.formabschnitt`). `wert` ist sein Teil des Inhalts; daraus
+ * zählt die Sprungreihe (`Rahmen.tsx`) die offenen Platzhalter. Stehen mehrsprachige Felder direkt im Abschnitt (`mitSprachen`),
+ * trägt er die Sprachwahl an der Überschrift; in Listen steht sie am Kopf des Eintrags.
+ */
+export function Abschnitt({
+  id,
+  titel,
+  wert,
+  mitSprachen = false,
+  children,
+}: {
+  id: string;
+  titel: string;
+  wert: unknown;
+  mitSprachen?: boolean;
+  children: ReactNode;
+}) {
+  const stand = mitSprachen ? sprachstand(wert) : null;
   return (
-    <section aria-labelledby={`${id}-titel`} className="flex flex-col gap-5 border-t-2 border-tinte py-5">
-      <h2 id={`${id}-titel`} className="font-display text-24 font-semibold">
-        {titel}
-      </h2>
-      {children}
+    <section id={`abschnitt-${id}`} aria-labelledby={`${id}-titel`} className="formabschnitt scroll-mt-16">
+      <header className="flex flex-col items-start gap-3">
+        <h2 id={`${id}-titel`} className="font-display text-24 font-semibold">
+          {titel}
+        </h2>
+        {stand ? <Sprachwahl stand={stand} pfad={id} kurz /> : null}
+      </header>
+      <div className="flex flex-col gap-5">{children}</div>
     </section>
   );
 }
@@ -91,6 +118,7 @@ export function TextFeld({
   onChange,
   pflicht = false,
   hinweis,
+  vorlage,
   zeilen,
   typ = 'text',
 }: {
@@ -100,13 +128,15 @@ export function TextFeld({
   onChange: (neu: string) => void;
   pflicht?: boolean;
   hinweis?: string;
+  /** Deutscher Text, der hier übersetzt wird; steht über dem Feld */
+  vorlage?: string;
   zeilen?: number;
   typ?: 'text' | 'email' | 'tel';
 }) {
   const platzhalter = hatPlatzhalter(wert);
   const feld = useFeld(pfad, hinweis, platzhalter);
   return (
-    <Feldrahmen feld={feld} label={label} pflicht={pflicht} hinweis={hinweis} platzhalter={platzhalter}>
+    <Feldrahmen feld={feld} label={label} pflicht={pflicht} hinweis={hinweis} vorlage={vorlage} platzhalter={platzhalter}>
       {zeilen ? (
         <textarea
           {...feld.aria}
@@ -220,15 +250,22 @@ export function SchalterFeld({
   const feld = useFeld(pfad, undefined, false);
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
-      <input id={feld.id} type="checkbox" checked={wert} onChange={(e) => onChange(e.target.checked)} className="size-6 accent-gruen-700" />
+      <input
+        id={feld.id}
+        type="checkbox"
+        disabled={feld.aria.disabled}
+        checked={wert}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-6 scroll-mt-32 accent-gruen-700"
+      />
       {label}
     </label>
   );
 }
 
 /**
- * Mehrsprachiger Text (Muster 4, Schema `mehrsprachig`): Deutsch im Feld, Türkisch und Englisch in einem aufklappbaren
- * Abschnitt. Leere Übersetzungen entfallen aus dem Inhalt. Ist eine Übersetzung fehlerhaft, öffnet sich der Abschnitt.
+ * Mehrsprachiger Text (Muster 4, Schema `mehrsprachig`): das Feld der gewählten Sprache (`Sprachwahl`). Beim Übersetzen steht der
+ * deutsche Text darüber. Leere Übersetzungen entfallen aus dem Inhalt. Beim Wechsel kommt das Feld aus der Richtung seiner Sprache.
  */
 export function MehrsprachigFeld({
   pfad,
@@ -248,173 +285,24 @@ export function MehrsprachigFeld({
   hinweis?: string;
 }) {
   const t = useTranslations('verwaltung.seiteninhalte');
-  const fehlerKontext = useContext(FehlerKontext);
-  const uebersetzungFehler = Boolean(fehlerKontext[`${pfad}.tr`] || fehlerKontext[`${pfad}.en`]);
-  const details = useRef<HTMLDetailsElement>(null);
-  // Beim ersten Anzeigen offen, wenn schon eine Übersetzung besteht; danach bestimmt die Nutzerin den Zustand selbst.
-  const [anfangsOffen] = useState(() => Boolean(wert.tr || wert.en));
-  useEffect(() => {
-    if (uebersetzungFehler && details.current) details.current.open = true;
-  }, [uebersetzungFehler]);
+  const { sprache } = useContext(SprachKontext);
+  const [stand, setStand] = useState({ sprache, richtung: 0 });
+  if (stand.sprache !== sprache) {
+    setStand({ sprache, richtung: Math.sign(SPRACHEN.indexOf(sprache) - SPRACHEN.indexOf(stand.sprache)) });
+  }
+  const deutsch = sprache === 'de';
   return (
-    <div className="flex flex-col gap-3">
+    <div key={sprache} className={cn(stand.richtung !== 0 && 'sprachfeld')} style={{ '--richtung': stand.richtung } as CSSProperties}>
       <TextFeld
-        pfad={`${pfad}.de`}
-        label={label}
-        wert={wert.de}
-        onChange={(de) => onChange(bereinige({ ...wert, de }))}
-        pflicht={pflicht}
+        pfad={`${pfad}.${sprache}`}
+        label={deutsch ? label : `${label} (${t(`sprache.${sprache}`)})`}
+        wert={wert[sprache] ?? ''}
+        onChange={(text) => onChange(bereinige({ ...wert, [sprache]: text }))}
+        pflicht={deutsch && pflicht}
         hinweis={hinweis}
+        vorlage={deutsch ? undefined : wert.de}
         zeilen={zeilen}
       />
-      <details ref={details} open={anfangsOffen} className="klapp">
-        <summary>{t('uebersetzungen')}</summary>
-        <div className="mt-3 flex flex-col gap-4">
-          <p className="text-16 text-tinte-2">{t('uebersetzungenHinweis')}</p>
-          <TextFeld
-            pfad={`${pfad}.tr`}
-            label={`${label} (${t('sprache.tr')})`}
-            wert={wert.tr ?? ''}
-            onChange={(tr) => onChange(bereinige({ ...wert, tr }))}
-            zeilen={zeilen}
-          />
-          <TextFeld
-            pfad={`${pfad}.en`}
-            label={`${label} (${t('sprache.en')})`}
-            wert={wert.en ?? ''}
-            onChange={(en) => onChange(bereinige({ ...wert, en }))}
-            zeilen={zeilen}
-          />
-        </div>
-      </details>
-    </div>
-  );
-}
-
-/**
- * Wiederholbare Gruppe (Muster „Eintrag hinzufügen/entfernen/nach oben/nach unten“). Die Einträge bleiben in der
- * Reihenfolge der Liste; der Fokus geht nach jeder Aktion auf den betroffenen Eintrag oder die Gruppe.
- */
-export function Liste<T>({
-  pfad,
-  titel,
-  eintraege,
-  onChange,
-  neu,
-  maximal,
-  renderEintrag,
-  titelVerborgen,
-}: {
-  pfad: string;
-  titel: string;
-  /** Überschrift nur für Hilfstechnik, wenn sie den Abschnittstitel wiederholt (DP-C2 Befund 7). */
-  titelVerborgen?: boolean;
-  eintraege: readonly T[];
-  onChange: (neue: T[]) => void;
-  neu: () => T;
-  maximal?: number;
-  renderEintrag: (eintrag: T, index: number, aendern: (neu: T) => void) => ReactNode;
-}) {
-  const t = useTranslations('verwaltung.seiteninhalte');
-  const id = feldId(pfad);
-  const schluessel = useContext(FehlerKontext)[pfad];
-  const fehler = schluessel ? t(`fehler.${schluessel}`) : undefined;
-  const fokus = useRef<number | null>(null);
-  useEffect(() => {
-    if (fokus.current === null) return;
-    document.getElementById(`${id}-${fokus.current}`)?.focus();
-    fokus.current = null;
-  });
-  const voll = maximal !== undefined && eintraege.length >= maximal;
-  const verschiebe = (von: number, nach: number) => {
-    if (nach < 0 || nach >= eintraege.length) return;
-    fokus.current = nach;
-    onChange(tausche(eintraege, von, nach));
-  };
-  const entferne = (index: number) => {
-    onChange(eintraege.filter((_, j) => j !== index));
-    document.getElementById(id)?.focus();
-  };
-  const hinzu = () => {
-    fokus.current = eintraege.length;
-    onChange([...eintraege, neu()]);
-  };
-  return (
-    <div
-      role="group"
-      id={id}
-      tabIndex={-1}
-      aria-labelledby={`${id}-titel`}
-      aria-describedby={fehler ? `${id}-fehler` : undefined}
-      className="flex flex-col gap-4"
-    >
-      <h3 id={`${id}-titel`} className={cn('font-bold', titelVerborgen && 'sr-only')}>
-        {titel}
-      </h3>
-      {fehler ? (
-        <p id={`${id}-fehler`} className="flex items-start gap-1.5 text-16 font-bold text-fehler">
-          <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span>{fehler}</span>
-        </p>
-      ) : null}
-      {eintraege.length === 0 ? <p className="text-16 text-tinte-2">{t('keineEintraege')}</p> : null}
-      <ol className="flex flex-col gap-4">
-        {eintraege.map((eintrag, index) => {
-          const nr = t('eintrag', { nr: index + 1 });
-          return (
-            <li key={index} id={`${id}-${index}`} tabIndex={-1} className="flex flex-col gap-4 border-t-2 border-tinte bg-weiss p-4 md:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-display text-24 font-bold">{nr}</span>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={index === 0}
-                    aria-label={`${t('nachOben')}: ${nr}`}
-                    onClick={() => verschiebe(index, index - 1)}
-                    className="max-sm:size-12 max-sm:px-0"
-                  >
-                    <ArrowUp aria-hidden />
-                    <span className="max-sm:sr-only">{t('nachOben')}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={index === eintraege.length - 1}
-                    aria-label={`${t('nachUnten')}: ${nr}`}
-                    onClick={() => verschiebe(index, index + 1)}
-                    className="max-sm:size-12 max-sm:px-0"
-                  >
-                    <ArrowDown aria-hidden />
-                    <span className="max-sm:sr-only">{t('nachUnten')}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label={`${t('entfernen')}: ${nr}`}
-                    onClick={() => entferne(index)}
-                    className="max-sm:size-12 max-sm:px-0"
-                  >
-                    <Trash2 aria-hidden />
-                    <span className="max-sm:sr-only">{t('entfernen')}</span>
-                  </Button>
-                </div>
-              </div>
-              {renderEintrag(eintrag, index, (geaendert) => onChange(eintraege.map((x, j) => (j === index ? geaendert : x))))}
-            </li>
-          );
-        })}
-      </ol>
-      {voll ? (
-        <p className="text-16 text-tinte-2">{t('maximal', { anzahl: maximal ?? 0 })}</p>
-      ) : (
-        <div>
-          <Button type="button" variant="outline" onClick={hinzu}>
-            <Plus aria-hidden />
-            {t('hinzufuegen')}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

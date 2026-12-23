@@ -63,6 +63,8 @@ test('Gruppe anlegen, Chat-Lage (S-02), Termine; Lehrplan; Lehrkraft einladen un
   // Lehrplan: neue Stufe anlegen, nach oben schieben, umbenennen
   await page.goto('/verwaltung/lehrplan');
   await expect(page.getByRole('heading', { level: 1, name: lp.titel })).toBeVisible();
+  // Die Kursarten stehen als Reiter nebeneinander: Hifz aufschlagen
+  await page.getByRole('tab', { name: new RegExp(texte.lernen.kursart.hifz) }).click();
   const hifz = page.locator('#kursart-hifz');
   const stufe = `Testebene ${randomBytes(2).toString('hex')} [Bezeichnung]`;
   await hifz.getByLabel(lp.titelDe, { exact: true }).last().fill(stufe);

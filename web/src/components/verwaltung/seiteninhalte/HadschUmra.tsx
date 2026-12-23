@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { NETZWERK, NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
 import { youtubeIdAus } from '@/lib/einbettung/youtube';
 import type { HadschUmraInhalt, HadschUmraZiel } from '@/lib/validierung/seiteninhalte/hadsch-umra';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, SchalterFeld, TextFeld } from './Felder';
 import { optional } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 type Hinweis = HadschUmraInhalt['hinweise'][number];
@@ -134,7 +135,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
       nurLesen={nurLesen}
       hinweis={<p className="max-w-text text-16 text-tinte-2">{t('hadschUmra.einleitung')}</p>}
     >
-      <Abschnitt id="einleitung" titel={t('abschnitt.einleitung')}>
+      <Abschnitt id="einleitung" wert={wert.einleitung} mitSprachen titel={t('abschnitt.einleitung')}>
         <MehrsprachigFeld
           pfad="einleitung"
           label={t('feld.einleitung')}
@@ -145,7 +146,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="hinweise" titel={t('abschnitt.hinweise')}>
+      <Abschnitt id="hinweise" wert={wert.hinweise} titel={t('abschnitt.hinweise')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.hinweise')}</p>
         <Liste
           pfad="hinweise"
@@ -155,6 +156,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.hinweise}
           onChange={(hinweise) => setWert({ ...wert, hinweise })}
           neu={(): Hinweis => ({ text: { de: '' }, bis: '' })}
+          zusatzVon={(h) => h.bis}
           renderEintrag={(h, i, aendern) => (
             <>
               <MehrsprachigFeld
@@ -186,7 +188,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="programme" titel={t('abschnitt.programme')}>
+      <Abschnitt id="programme" wert={wert.programme} titel={t('abschnitt.programme')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.programme')}</p>
         <Liste
           pfad="programme"
@@ -196,6 +198,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.programme}
           onChange={(programme) => setWert({ ...wert, programme })}
           neu={(): Programm => ({ art: 'umra', titel: { de: '' }, link: 'reisenUmra' })}
+          zusatzVon={(p) => t(`hadschUmra.art.${p.art}`)}
           renderEintrag={(p, i, aendern) => (
             <>
               <AuswahlFeld
@@ -225,7 +228,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="abfluege" titel={t('abschnitt.abfluege')}>
+      <Abschnitt id="abfluege" wert={abfluege} titel={t('abschnitt.abfluege')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.abfluege')}</p>
         <TextFeld
           pfad="abfluege.stand"
@@ -241,6 +244,8 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.quellen}
           onChange={(quellen) => setAbfluege({ quellen })}
           neu={(): HadschUmraZiel => 'reisenUmra'}
+          mitSprachen={false}
+          nameVon={(q) => kurzAdresse(typeof q === 'string' ? NETZWERK[q].url.de : q.de)}
           renderEintrag={(q, i, aendern) => (
             <ZielFeld pfad={`abfluege.quellen.${i}`} label={t('feld.quelle')} wert={q} onChange={aendern} />
           )}
@@ -252,6 +257,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.abfluege}
           onChange={(eintraege) => setAbfluege({ eintraege })}
           neu={(): Abflug => ({ art: 'umra', gruppe: { de: '' }, abflughafen: 'FRA', hin: '', rueck: '' })}
+          zusatzVon={(a) => a.hin}
           renderEintrag={(a, i, aendern) => (
             <>
               <AuswahlFeld
@@ -304,7 +310,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="anmeldung" titel={t('abschnitt.anmeldung')}>
+      <Abschnitt id="anmeldung" wert={wert.anmeldung} mitSprachen titel={t('abschnitt.anmeldung')}>
         <MehrsprachigFeld
           pfad="anmeldung.text"
           label={t('feld.text')}
@@ -331,7 +337,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         ) : null}
       </Abschnitt>
 
-      <Abschnitt id="ansprechperson" titel={t('abschnitt.ansprechperson')}>
+      <Abschnitt id="ansprechperson" wert={person} mitSprachen titel={t('abschnitt.ansprechperson')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.ansprechperson')}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <TextFeld
@@ -362,7 +368,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="unterlagen" titel={t('abschnitt.unterlagen')}>
+      <Abschnitt id="unterlagen" wert={wert.unterlagen} titel={t('abschnitt.unterlagen')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.unterlagen')}</p>
         <Liste
           pfad="unterlagen"
@@ -372,6 +378,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.unterlagen}
           onChange={(unterlagen) => setWert({ ...wert, unterlagen })}
           neu={(): Unterlage => ({ titel: { de: '' }, url: 'reisenDokumente', sprache: 'de' })}
+          zusatzVon={(u) => [t(`hadschUmra.unterlagenSprache.${u.sprache}`), u.jahr].filter(Boolean).join(', ')}
           renderEintrag={(u, i, aendern) => (
             <>
               <MehrsprachigFeld
@@ -402,7 +409,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="videos" titel={t('abschnitt.videos')}>
+      <Abschnitt id="videos" wert={wert.videos} titel={t('abschnitt.videos')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.videos')}</p>
         <Liste
           pfad="videos"
@@ -412,6 +419,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
           maximal={MAX.videos}
           onChange={(videos) => setWert({ ...wert, videos })}
           neu={(): Video => ({ youtubeId: '', titel: { de: '' } })}
+          zusatzVon={(v) => v.jahr}
           renderEintrag={(v, i, aendern) => (
             <>
               <TextFeld
@@ -441,7 +449,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="faq" titel={t('abschnitt.faq')}>
+      <Abschnitt id="faq" wert={wert.faq} titel={t('abschnitt.faq')}>
         <p className="text-16 text-tinte-2">{t('hadschUmra.hinweis.faq')}</p>
         <Liste
           pfad="faq"
@@ -471,7 +479,7 @@ export function HadschUmraFormular({ startwerte, nurLesen, aktion }: { startwert
         />
       </Abschnitt>
 
-      <Abschnitt id="hadsch-umra-stand" titel={t('abschnitt.stand')}>
+      <Abschnitt id="hadsch-umra-stand" wert={wert.stand} titel={t('abschnitt.stand')}>
         <TextFeld
           pfad="stand"
           label={t('feld.stand')}

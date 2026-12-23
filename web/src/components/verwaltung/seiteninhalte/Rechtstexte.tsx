@@ -5,8 +5,9 @@ import { useTranslations } from 'next-intl';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import type { DatenschutzInhalt } from '@/lib/validierung/seiteninhalte/datenschutz';
 import type { Baustein, ImpressumInhalt } from '@/lib/validierung/seiteninhalte/impressum';
-import { Abschnitt, AuswahlFeld, Liste, MehrsprachigFeld, TextFeld } from './Felder';
+import { Abschnitt, AuswahlFeld, MehrsprachigFeld, TextFeld } from './Felder';
 import { optional, type Mehrsprachig } from './hilfen';
+import { Liste } from './Liste';
 import { FormularRahmen, type Aktion } from './Rahmen';
 
 /** Höchstzahl je Rechtsabschnitt und je Aufzählung (Schema: `bausteine` max 40, `punkte` max 40). */
@@ -40,6 +41,7 @@ function Bausteine({
     <Liste
       pfad={pfad}
       titel={titel}
+      titelVerborgen
       eintraege={eintraege}
       maximal={MAX_BAUSTEINE}
       onChange={onChange}
@@ -110,7 +112,7 @@ export function ImpressumFormular({ startwerte, nurLesen, aktion }: { startwerte
       nurLesen={nurLesen}
       hinweis={<Meldung art="info">{t('entwurf')}</Meldung>}
     >
-      <Abschnitt id="verantwortlich" titel={t('abschnitt.verantwortlich')}>
+      <Abschnitt id="verantwortlich" wert={verantwortlich} titel={t('abschnitt.verantwortlich')}>
         <TextFeld
           pfad="verantwortlich.name"
           label={t('feld.name')}
@@ -153,7 +155,7 @@ export function ImpressumFormular({ startwerte, nurLesen, aktion }: { startwerte
         />
       </Abschnitt>
 
-      <Abschnitt id="weitere" titel={t('abschnitt.weitere')}>
+      <Abschnitt id="weitere" wert={wert.weitere} titel={t('abschnitt.weitere')}>
         <Bausteine
           pfad="weitere"
           titel={t('feld.weitere')}
@@ -188,7 +190,7 @@ export function DatenschutzFormular({
       nurLesen={nurLesen}
       hinweis={<Meldung art="info">{t('entwurf')}</Meldung>}
     >
-      <Abschnitt id="beauftragte" titel={t('abschnitt.beauftragte')}>
+      <Abschnitt id="beauftragte" wert={wert.datenschutzbeauftragte} titel={t('abschnitt.beauftragte')}>
         <TextFeld
           pfad="datenschutzbeauftragte"
           label={t('feld.datenschutzbeauftragte')}
@@ -199,7 +201,7 @@ export function DatenschutzFormular({
       </Abschnitt>
 
       {DATENSCHUTZ_ABSCHNITTE.map((schluessel) => (
-        <Abschnitt key={schluessel} id={schluessel} titel={t(`abschnitt.${schluessel}`)}>
+        <Abschnitt key={schluessel} id={schluessel} wert={wert[schluessel]} titel={t(`abschnitt.${schluessel}`)}>
           <Bausteine
             pfad={schluessel}
             titel={t('feld.bausteine')}

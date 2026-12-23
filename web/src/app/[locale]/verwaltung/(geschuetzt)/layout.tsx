@@ -8,6 +8,7 @@ import { TestBand } from '@/components/vorfuehrung/TestBand';
 import { Familienleiste } from '@/components/verwaltung/shell/Familienleiste';
 import { MenueKnopf, MenueZustand } from '@/components/verwaltung/shell/MenueZustand';
 import { FAECHER, type Fach, fachVon, HANDLUNGS_MODULE, MODULE, rechtListe } from '@/components/verwaltung/shell/module';
+import { ModulUebergang } from '@/components/verwaltung/shell/ModulUebergang';
 import { type Fachangabe, Seitenleiste, type SeitenleistenEintrag } from '@/components/verwaltung/shell/Seitenleiste';
 import { Sprungwand, type Sprung } from '@/components/verwaltung/shell/Sprungwand';
 import { Ding, type DingName } from '@/components/website/ornament/Dinge';
@@ -225,9 +226,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               suche: t('sprungwand.titel'),
             }}
           />
-          <main id="inhalt" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-8 outline-none">
-            {children}
-          </main>
+          <ModulUebergang>{children}</ModulUebergang>
         </div>
       </MenueZustand>
     </div>

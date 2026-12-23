@@ -49,7 +49,7 @@ export async function VerwaltungsKopf({
                 </Suspense>
               </span>
             ) : null}
-            <h1 lang={titelLang} className="text-display-2 font-bold">
+            <h1 lang={titelLang} className="text-display-2 font-bold wrap-anywhere max-md:hyphens-auto">
               {titel}
             </h1>
           </div>
