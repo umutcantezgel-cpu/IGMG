@@ -271,7 +271,7 @@ export function LeisteLive({
           )}
         />
       </button>
-      <span aria-hidden className="leiste-linie relative h-0.5 bg-licht-linie/30">
+      <span aria-hidden className="leiste-linie relative h-0.5 [overflow-x:clip] bg-licht-linie/30">
         {marke === null ? null : (
           <>
             <span className="absolute inset-y-0 left-0 bg-licht-glanz" style={{ width: `${marke * 100}%` }} />

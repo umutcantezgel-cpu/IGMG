@@ -71,10 +71,10 @@ export default async function Startseite() {
   const fest = festgruss(await ladeBesondereTage(tagPlus(heute, -5), tagPlus(heute, 5)), heute);
   // Vers und Hadith des Tages (Kür K-A): nur mit mindestens einem freigegebenen Eintrag in den Listen „des Tages“
   const desTages = await ladeDesTages(heute);
-  const ordnung = await ladeStartseitenOrdnung();
+  const sichtbar = sichtbareAbschnitte(await ladeStartseitenOrdnung());
   // Abschnitte unter dem Kopf (F-40): Reihenfolge und Sichtbarkeit aus der Verwaltung, sonst wie im Bestand
   const abschnitte: Record<StartseitenAbschnitt, ReactNode> = {
-    moschee: <UnsereMoschee sprache={sprache} />,
+    moschee: <UnsereMoschee sprache={sprache} vorWoche={sichtbar[sichtbar.indexOf('moschee') + 1] === 'veranstaltungen'} />,
     // Der Boden des Moschee-Abschnitts läuft hier weiter, der Wochenteppich liegt darauf (`gestaltung/woche.css`)
     veranstaltungen: (
       <section aria-labelledby="veranstaltungen-titel" className="woche-raum bg-papier">
@@ -144,7 +144,7 @@ export default async function Startseite() {
       <Festband heute={heute} fest={fest} kante="var(--color-papier)" />
       <Freitagsband heute={heute} fest={fest} kontakt={kontakt} />
       <Ueberblick sprache={sprache} />
-      {sichtbareAbschnitte(ordnung).map((a) => (
+      {sichtbar.map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
       ))}
     </Seitenrahmen>

@@ -74,6 +74,7 @@ export async function Seitenrahmen({
   const th = await getTranslations('hinweis');
   const tp = await getTranslations('pfad');
   const { konzepthinweis } = await ladeEinstellung('allgemein');
+  const mitDaumen = daumen && !VORGAENGE.has(seite);
   return (
     <>
       <LichtDerZeit />
@@ -132,8 +133,8 @@ export async function Seitenrahmen({
         </div>
         {weiter ? <WeiterMit bereich={bereich} seite={seite} sprache={sprache} ziel={weiter === true ? undefined : weiter} /> : null}
       </main>
-      <Footer />
-      {daumen && !VORGAENGE.has(seite) ? <Daumenleiste seite={seite} /> : null}
+      <Footer daumen={mitDaumen} />
+      {mitDaumen ? <Daumenleiste seite={seite} /> : null}
       <SeitenUebergang />
     </>
   );

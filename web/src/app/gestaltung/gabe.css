@@ -1062,7 +1062,7 @@
 }
 @media (width < 48rem) {
   .fuss-weg[data-doppelt='adresse'],
-  footer:has(~ .daumenleiste) .fuss-weg[data-doppelt='leiste'] {
+  footer[data-daumen] .fuss-weg[data-doppelt='leiste'] {
     display: none;
   }
   @media (prefers-reduced-motion: no-preference) {

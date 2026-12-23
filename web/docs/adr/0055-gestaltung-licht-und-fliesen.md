@@ -294,6 +294,12 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     springen dann. Deshalb steht dort immer `1s linear both`.
 31. **Die Gruppe ohne Bewegung vererbt keinen Halt:** Steht an `::view-transition-group(x)` `animation: none`, brauchen `old` und `new`
     `animation-fill-mode: both`. Sonst steht das Ausgeblendete bis zum Ende des Übergangs noch einmal da.
+32. **Kein `:has()` nach nebenan, kein namenloser Nachbar:** Next hängt beim Laden Skripte an `<body>`. `footer:has(~ .leiste)` und
+    `.x > * + *` lassen den Browser dann jedes Mal die ganze Seite neu berechnen (Startseite, mittleres Telefon: 979 → rund 350 ms
+    Rechenzeit; „Webseite für Moscheen“: 1.064 → 140 ms). Stattdessen ein Datenattribut vom Server oder `:not(:first-child)`; ebenso
+    hängt `::details-content` nie an einem `:has()` weiter oben. Wächter: `tests/unit/gestaltung-tempo.test.ts`.
+33. **Sprungmarken im Verlauf:** `<a href="#…">` legt einen Eintrag an, den Next nicht kennt; nach „andere Seite → Zurück“ blieb die
+    alte Seite stehen. `merkeSprungmarken` (`src/lib/gestaltung/sprungmarken.ts`) läuft in beiden Rahmen.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

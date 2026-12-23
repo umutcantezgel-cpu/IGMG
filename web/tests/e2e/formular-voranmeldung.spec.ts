@@ -178,7 +178,9 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   await expect(erfolg).toBeFocused();
   await erfolg.getByRole('link', { name: v.erfolg.korankurse }).click();
   await expect(page).toHaveURL(/\/bildung\/korankurse$/);
-  await page.goBack();
+  // Genau dieselbe Adresse: Nur dann zeigt Next die aufgehobene Seite wieder
+  await page.locator('[data-weiter]').locator('visible=true').getByRole('link').and(page.locator('[href="/bildung/voranmeldung"]')).click();
+  await expect(page).toHaveURL(/\/bildung\/voranmeldung$/);
   await expect(zeile(1, v.schritt.kind)).toBeVisible();
   await expect(erfolg).toHaveCount(0);
   await expect(form.locator('[name="strasse"]')).toHaveValue('');

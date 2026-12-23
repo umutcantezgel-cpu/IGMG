@@ -25,10 +25,10 @@ html[data-nacht] .lichtraum,
     --licht-hoehe: 30rem;
   }
 }
-.lichtraum:not(:has(+ .woche-raum)) {
+.lichtraum:not([data-woche]) {
   overflow: clip;
 }
-.lichtraum:has(+ .woche-raum) {
+.lichtraum[data-woche] {
   --tiefe: 0rem;
   --licht-hoehe: 24rem;
   --fleck: 0.5;

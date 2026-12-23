@@ -18,7 +18,6 @@ import type { JSONContent } from '@tiptap/core';
 import { Bild } from '@/components/website/Bild';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { terminRhythmus, uhrzeitText } from '@/components/website/veranstaltungen/terminText';
 import { Leitsatz } from '@/components/website/Leitsatz';
@@ -131,19 +130,11 @@ const knopfMerken =
  * Veranstaltungsdetails (ADR 0055). Der Kopf ist eine Eintrittskarte auf dem Handwerk der Organisation: links Titel und Ort,
  * am Abriss Tag und Uhrzeit riesig, darunter, was man damit tun kann (`Eintrittskarte`); dann der Text mit
  * großem erstem Absatz und daneben die Anmeldung; zum Schluss die nächsten anderen Termine.
- * URL-Daten nur innerhalb von Suspense lesen (keeping-pages-static, Schritt 3); mit ensureStatic 'navigation' wartet die erste Anfrage auf die ganze Seite.
+ * Ohne umschließendes `<Suspense>` (Begründung in `quran/[sure]`): Sonst käme die ganze Seite als `<div hidden>` und bliebe ohne JavaScript leer; neue Einträge rendert die erste Anfrage (`ensureStatic`).
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Anschrift, Namen und Telefonnummer
  * entfallen samt ihrer Zeile, in Texten die Sätze damit; ohne Namen steht die Organisation als Veranstalter.
  */
-export default function VeranstaltungSeite({ params }: PageProps<'/[locale]/veranstaltungen/[slug]'>) {
-  return (
-    <Suspense fallback={null}>
-      <Veranstaltung params={params} />
-    </Suspense>
-  );
-}
-
-async function Veranstaltung({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+export default async function VeranstaltungSeite({ params }: PageProps<'/[locale]/veranstaltungen/[slug]'>) {
   const { locale, slug } = await params;
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);

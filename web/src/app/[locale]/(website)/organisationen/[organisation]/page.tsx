@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { OrganizationPage } from '@/components/website/organisation/OrganizationPage';
 import { KENNUNG } from '@/components/website/organisation/stil';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -37,16 +36,9 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/organisa
 /**
  * Organisationsseite (design/OrganizationPage.dc.html, Blätter S15–S18): Rahmen und Brotkrumen (wie der Seitentitel), der Inhalt je
  * Organisation aus dem Seiteninhalt, Termine und Nachrichten aus der Datenbank (die Komponente filtert nach Organisation).
+ * Ohne umschließendes `<Suspense>` (Begründung in `quran/[sure]`): Sonst käme die ganze Seite als `<div hidden>` und bliebe ohne JavaScript leer; neue Einträge rendert die erste Anfrage (`ensureStatic`).
  */
-export default function OrganisationSeite({ params }: PageProps<'/[locale]/organisationen/[organisation]'>) {
-  return (
-    <Suspense fallback={null}>
-      <Organisation params={params} />
-    </Suspense>
-  );
-}
-
-async function Organisation({ params }: { params: Promise<{ locale: string; organisation: string }> }) {
+export default async function OrganisationSeite({ params }: PageProps<'/[locale]/organisationen/[organisation]'>) {
   const { organisation } = await params;
   if (!istOrganisation(organisation)) notFound();
   const kuerzel = ORGANISATION_KUERZEL[organisation];

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { LEKTIONEN, lektionFuer } from '@/lib/elifbe/lektionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { LektionAnsicht } from './LektionAnsicht';
@@ -24,16 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-/** Lektion /elifbe/lektion/[lektion]: berechnete Silbentafel und Lesereihen (MUSTER 1: Parameter in Suspense). */
-export default function LektionSeite({ params }: { params: Promise<{ locale: string; lektion: string }> }) {
-  return (
-    <Suspense fallback={null}>
-      <Lektion params={params} />
-    </Suspense>
-  );
-}
-
-async function Lektion({ params }: { params: Promise<{ locale: string; lektion: string }> }) {
+/** Lektion /elifbe/lektion/[lektion]: berechnete Silbentafel und Lesereihen (`params` ohne `<Suspense>`: Begründung in `quran/[sure]`). */
+export default async function LektionSeite({ params }: { params: Promise<{ locale: string; lektion: string }> }) {
   const { lektion } = await params;
   const l = lektionFuer(lektion);
   if (!l) notFound();

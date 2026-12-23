@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, Languages } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
 import { MedienBild } from '@/components/website/MedienBild';
 import { JsonLd } from '@/components/website/JsonLd';
 import { Leitsatz } from '@/components/website/Leitsatz';
@@ -73,18 +72,10 @@ function inhaltFuer(inhalt: NachrichtDaten['inhalt'], sprache: Locale): { doc: J
 
 /**
  * Beitrag (ADR 0055): die Fliese aus der Liste randlos, der Titel auf dem Papierfeld darüber, der erste Satz groß, dann eine
- * einzige ruhige Lesespalte; oben webt sich das Heftband mit dem Lesen (`siraze`, werkstatt.css); Absender, Teilen und Schlagwörter haften ab lg daneben. URL-Daten nur innerhalb von Suspense
- * lesen (MUSTER 1).
+ * einzige ruhige Lesespalte; oben webt sich das Heftband mit dem Lesen (`siraze`, werkstatt.css); Absender, Teilen und Schlagwörter haften ab lg daneben.
+ * Ohne umschließendes `<Suspense>` (Begründung in `quran/[sure]`): Sonst käme die ganze Seite als `<div hidden>` und bliebe ohne JavaScript leer; neue Einträge rendert die erste Anfrage (`ensureStatic`).
  */
-export default function NachrichtSeite({ params }: PageProps<'/[locale]/nachrichten/[slug]'>) {
-  return (
-    <Suspense fallback={null}>
-      <Nachricht params={params} />
-    </Suspense>
-  );
-}
-
-async function Nachricht({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+export default async function NachrichtSeite({ params }: PageProps<'/[locale]/nachrichten/[slug]'>) {
   const { locale, slug } = await params;
   const sprache = locale as Locale;
   const n = await ladeNachricht(slug);

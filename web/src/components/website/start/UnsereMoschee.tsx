@@ -20,13 +20,19 @@ const TEXTLINK =
  * bis die Gemeinde eines liefert: keine generierten Moscheebilder, keine Kuppel- oder Halbmondgrafik.
  * Erscheint nur, solange das Projekt „fertiggestellt“ ist; sonst erzählt /projekte den Stand.
  */
-export async function UnsereMoschee({ sprache }: { sprache: Locale }) {
+export async function UnsereMoschee({
+  sprache,
+  vorWoche,
+}: {
+  sprache: Locale;
+  /** Direkt darunter folgt „Veranstaltungen“ */ vorWoche: boolean;
+}) {
   const [inhalt, t, tp] = await Promise.all([ladeSeiteninhalt('projekte'), getTranslations('start'), getTranslations('projekte')]);
   const p = inhalt.projekt;
   if (p.status !== 'fertiggestellt') return null;
   const beschreibung = textMitSprache(p.beschreibung, sprache, { platzhalter: true });
   return (
-    <section aria-labelledby="moschee-titel" className="lichtraum relative bg-gruen-950 text-weiss">
+    <section aria-labelledby="moschee-titel" data-woche={vorWoche ? '' : undefined} className="lichtraum relative bg-gruen-950 text-weiss">
       {/* Boden: beginnt unter dem Fenster und läuft in den Abschnitt „Veranstaltungen“ weiter, wenn er folgt */}
       <div aria-hidden data-dunkel className="lichtraum-diele absolute inset-x-0 bottom-0 bg-tinte text-weiss" />
       <div className="relative mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 pt-abschnitt md:px-8 md:max-lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:max-lg:gap-x-10 lg:grid-cols-12">

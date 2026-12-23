@@ -116,10 +116,6 @@
     font: 700 var(--text-18) / 1 var(--font-display);
     font-variant-numeric: tabular-nums;
   }
-  /* Mit „Abspielen“ ist die Leiste voll */
-  .leiste-ort:has(+ button)::before {
-    display: none;
-  }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       .leiste-ort {

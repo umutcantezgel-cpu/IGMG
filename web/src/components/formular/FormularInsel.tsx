@@ -56,7 +56,11 @@ function Formular({ aktion, ohneSkript, hinweis, children, beimVerlassen }: Anga
     if (!antwort) return;
     const ziel = ref.current?.querySelector<HTMLElement>('[data-fokus]');
     const schritte = ziel?.closest<HTMLElement>('[data-schritt]');
-    if (schritte && schritte.dataset.schritt !== '0') ref.current?.querySelector('details[data-testversion]')?.removeAttribute('open');
+    if (schritte && schritte.dataset.schritt !== '0') {
+      const hinweisblatt = ref.current?.querySelector<HTMLDetailsElement>('details[data-testversion]');
+      hinweisblatt?.setAttribute('data-gleich', '');
+      hinweisblatt?.removeAttribute('open');
+    }
     ziel?.focus({ preventScroll: Boolean(schritte) });
     (ziel?.dataset.fokus === 'hier' ? ziel : schritte)?.scrollIntoView({ block: 'start' });
   }, [antwort]);

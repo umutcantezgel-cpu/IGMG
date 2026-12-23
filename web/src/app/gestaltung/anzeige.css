@@ -167,7 +167,7 @@
     position: absolute;
     inset: 0;
   }
-  & > * + * {
+  & > :not(:first-child) {
     inset: calc(var(--u) * 7);
   }
 }

@@ -180,7 +180,7 @@ main:has([data-testversion]) .wizard {
   }
 }
 /* Der Hinweis klappt beim ersten Schrittwechsel ohne Bewegung zu: Sonst rückte darunter alles nach, während schon gerollt ist */
-main:has([data-schritt]) [data-testversion]::details-content {
+details[data-testversion][data-gleich]::details-content {
   transition: none;
 }
 

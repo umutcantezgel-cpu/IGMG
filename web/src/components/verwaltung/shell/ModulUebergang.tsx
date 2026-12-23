@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { richtungZwischen } from '@/components/website/SeitenUebergang';
 import { behalteAuswahl } from '@/lib/formulare/auswahl';
+import { merkeSprungmarken } from '@/lib/gestaltung/sprungmarken';
 
 /** Arbeitsflächen, die auf großen Schirmen die ganze Breite nehmen (`.verwaltungsdeckel` in verwaltung.css) */
 const BREIT = ['/verwaltung/lernende/tabelle', '/verwaltung/lehrplan/planer'];
@@ -25,6 +26,7 @@ export function ModulUebergang({ children }: { children: ReactNode }) {
   const inhalt = useRef<HTMLElement>(null);
   const zuletzt = useRef(pfad);
   useEffect(behalteAuswahl, []);
+  useEffect(merkeSprungmarken, []);
   useLayoutEffect(() => {
     const von = zuletzt.current;
     zuletzt.current = pfad;

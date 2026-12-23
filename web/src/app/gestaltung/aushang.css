@@ -121,7 +121,7 @@
   max-inline-size: 34em;
   font: 500 clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem) / 1.42 var(--font-feder);
   text-wrap: pretty;
-  & > * + * {
+  & > :not(:first-child) {
     margin-block-start: 0.75em;
   }
   & .fliesstext {

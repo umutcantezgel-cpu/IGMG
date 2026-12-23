@@ -73,6 +73,9 @@ export async function sendeVoranmeldung(_vorher: FormularAntwort | null, fd: For
     fd,
     schema,
     sprache,
+    // Geschwister nacheinander, am Anmeldetag mehrere Familien über das WLAN der Moschee; ALTCHA bleibt je Einsendung
+    grenze: { max: 20, fensterSekunden: 600 },
+    bestaetigungen: { max: 6, fensterSekunden: 86_400 },
     bezugId: () => kursId,
     // Nachweis je Erklärung: Schlüssel und genau der angezeigte Text (Textversion = SHA-256); Gesundheit nur, wenn erteilt
     einwilligungen: (d) => {

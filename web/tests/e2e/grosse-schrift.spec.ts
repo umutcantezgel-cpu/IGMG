@@ -25,6 +25,7 @@ const SEITEN = [
   '/tr/iletisim',
   '/tr/bagis',
   '/tr/egitim/kuran-kurslari',
+  '/tr/egitim/on-kayit',
   '/tr/arama',
   '/tr/offline',
 ];

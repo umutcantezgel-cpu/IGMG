@@ -48,7 +48,11 @@ const SOZIAL =
  * Welle 13: auch am Telefon. Netzwerk und Seiten über die Website sind dort eingeklappt (`Klappe`), Wege aus der Daumenleiste und dem
  * Adressblock stehen nicht doppelt da (`data-doppelt`); Impressum, Datenschutz und Barrierefreiheit bleiben mit einem Tipp erreichbar.
  */
-export async function Footer() {
+export async function Footer({
+  daumen = false,
+}: {
+  /** Unter dem Fuß folgt die Daumenleiste: Ihre Wege stehen hier nicht noch einmal */ daumen?: boolean;
+}) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('fuss');
   // Rechtslinks der neuen Seiten: Texte aus deren Bereichsdateien (messages/bereiche/barrierefreiheit.json, quellen.json)
@@ -113,7 +117,11 @@ export async function Footer() {
   const { jahr } = await heuteBerlin();
   return (
     // Schlussbild (ADR 0055): Jede Seite endet unter demselben Himmel, unter dem sie begonnen hat – der Name steht am Horizont
-    <footer data-geht="fuss" className="relative isolate overflow-clip text-licht-text buehne-himmel max-md:pt-14 md:pt-28">
+    <footer
+      data-geht="fuss"
+      data-daumen={daumen ? '' : undefined}
+      className="relative isolate overflow-clip text-licht-text buehne-himmel max-md:pt-14 md:pt-28"
+    >
       <Himmel
         id="fuss-oben"
         reihen={[1, 1]}

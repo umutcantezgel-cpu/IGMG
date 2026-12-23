@@ -288,7 +288,7 @@ export function QuranLeser(props: LeserProps) {
         >
           {nachtwort}
         </button>
-        <span aria-hidden className="leiste-ort" />
+        {rezitationen.length ? null : <span aria-hidden className="leiste-ort" />}
         {rezitationen.length ? (
           // Unter sm nur das Symbol (Name bleibt „Abspielen“): mit Ansicht und Tajwid passte die Leiste bei 390 px sonst
           // nicht in die Breite (Player-E2E, Z-16)

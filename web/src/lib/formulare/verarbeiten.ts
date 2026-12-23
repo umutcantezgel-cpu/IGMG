@@ -32,11 +32,15 @@ export type GeplanteMail = {
  */
 export const BESTAETIGUNG_GRENZE: Grenze = { max: 3, fensterSekunden: 86_400 };
 
-export async function begrenzeBestaetigungen(mails: GeplanteMail[], tx: Pick<typeof db, 'insert'>): Promise<GeplanteMail[]> {
+export async function begrenzeBestaetigungen(
+  mails: GeplanteMail[],
+  tx: Pick<typeof db, 'insert'>,
+  grenze: Grenze = BESTAETIGUNG_GRENZE,
+): Promise<GeplanteMail[]> {
   const erlaubt: GeplanteMail[] = [];
   for (const m of mails) {
     const adresse = !m.an.startsWith('rolle:') && !m.an.startsWith('recht:');
-    if (adresse && !(await pruefeRate('bestaetigung', m.an.trim().toLowerCase(), BESTAETIGUNG_GRENZE, tx)).erlaubt) continue;
+    if (adresse && !(await pruefeRate('bestaetigung', m.an.trim().toLowerCase(), grenze, tx)).erlaubt) continue;
     erlaubt.push(m);
   }
   return erlaubt;
@@ -97,6 +101,8 @@ export async function verarbeiteFormular<S extends z.ZodType>(o: {
   sprache: 'de' | 'tr' | 'en';
   mehrfach?: readonly string[];
   grenze?: Grenze;
+  /** Bestätigungen je Adresse, wenn eine Person mehrere Einsendungen macht (Geschwister); sonst `BESTAETIGUNG_GRENZE` */
+  bestaetigungen?: Grenze;
   /** Pflicht-Einwilligungen: Schlüssel des angezeigten Texts und genau dieser Text (für die Textversion). */
   einwilligungen: (daten: z.infer<S>) => Einwilligung[];
   bezugId?: (daten: z.infer<S>) => string | null;
@@ -156,7 +162,7 @@ export async function verarbeiteFormular<S extends z.ZodType>(o: {
             sprache: o.sprache,
           })),
         );
-      const mails = await begrenzeBestaetigungen(o.mails(daten, eingang.id), tx);
+      const mails = await begrenzeBestaetigungen(o.mails(daten, eingang.id), tx, o.bestaetigungen);
       if (mails.length)
         await tx.insert(schema.mailAusgang).values(
           mails.map((m) => {

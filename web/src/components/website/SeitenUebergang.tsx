@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { beobachteAbrufe, warteAufAbrufe } from '@/lib/abrufe';
 import { behalteAuswahl } from '@/lib/formulare/auswahl';
+import { merkeSprungmarken } from '@/lib/gestaltung/sprungmarken';
 import { beobachteGlanz } from '@/lib/gestaltung/glanz';
 import { morphKlasse } from './morph';
 
@@ -284,6 +285,7 @@ export function SeitenUebergang() {
   useEffect(beobachteZurueck, []);
   useEffect(beobachteGlanz, []);
   useEffect(behalteAuswahl, []);
+  useEffect(merkeSprungmarken, []);
   useEffect(beobachteAbrufe, []);
   useEffect(() => {
     /**

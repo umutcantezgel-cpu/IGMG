@@ -1,7 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { HatimStand, KNOPF_GOLD, tagText } from '@/components/website/hatim/HatimKarte';
 import { HatimLegende, HatimWandLinks } from '@/components/website/hatim/HatimWand';
@@ -37,16 +36,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/hatim/[i
 }
 
 /** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und der Kasten der 30 Cüz mit Stand (ohne Namen);
- * jedes Bett führt in den Koran-Leser. */
-export default function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/[id]'>) {
-  return (
-    <Suspense fallback={null}>
-      <HatimDetail params={params} />
-    </Suspense>
-  );
-}
-
-async function HatimDetail({ params }: { params: Promise<{ locale: string; id: string }> }) {
+ * jedes Bett führt in den Koran-Leser. `params` ohne `<Suspense>`: Begründung in `quran/[sure]`. */
+export default async function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/[id]'>) {
   const { locale, id } = await params;
   if (!(await funktionAn('hatim'))) notFound();
   const sprache = locale as Locale;
