@@ -105,6 +105,85 @@
   mask-size: 100% 100%;
 }
 
+/*
+ * Hof der vier Tore (`/organisationen`): Telefon – Wand unter Wand, das Tor steht neben dem Text auf der hellen Schwelle.
+ * Ab Tablet stehen alle vier nebeneinander; die Wand unter der Maus oder mit Fokus wächst, der Text behält seine Breite.
+ */
+.torhof {
+  display: flex;
+  flex-direction: column;
+}
+.torhof-wand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40vw;
+  align-items: end;
+  gap: 1rem;
+  min-height: min(20rem, 46svh);
+  padding: 1.5rem 1rem 0;
+  border-bottom: 0.75rem solid var(--color-papier);
+  @media (width < 48rem) {
+    &:nth-child(even) {
+      grid-template-columns: 40vw minmax(0, 1fr);
+      > .torhof-tor {
+        order: -1;
+      }
+    }
+  }
+}
+.torhof-text {
+  padding-bottom: 1.5rem;
+}
+.torhof-tor {
+  height: min(17rem, 40svh);
+}
+@media (width >= 48rem) {
+  .torhof {
+    flex-direction: row;
+    height: clamp(36rem, 100svh - 20rem, 62rem);
+    border-bottom: 1rem solid var(--color-papier);
+  }
+  .torhof-wand {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 0;
+    border: 0;
+    transition: flex-grow var(--dauer-moment) var(--ease-standard);
+    .handwerk-fluegel {
+      transition: transform var(--dauer-moment) var(--ease-standard);
+    }
+    &:is(:hover, :focus-within) {
+      flex-grow: 1.6;
+      .handwerk-fluegel {
+        transform: scaleX(0.82);
+      }
+    }
+  }
+  .torhof-text {
+    align-self: flex-start;
+    /* So breit wie die schmalste Wand: Der Text bricht beim Wachsen nicht um */
+    width: 21.7vw;
+    min-height: 13rem;
+    padding: clamp(1.25rem, 2.4vw, 3rem) 0.75rem 0 clamp(1rem, 2vw, 2.5rem);
+  }
+  .torhof-tor {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 68%;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .torhof-wand,
+  .torhof-wand .handwerk-fluegel {
+    transition: none;
+  }
+}
+
 /* Türflügel im eigenen Tor: links und rechts der Mitte, dazwischen Licht */
 .handwerk-fluegel[data-seite='links'] {
   left: 0;
@@ -491,7 +570,7 @@
       /* Ohne Angabe zählt der Rollabstand der Telefonleiste mit, und der Weg endet vor dem Ziel */
       view-timeline: --arkade block 0px;
       @media (width < 48rem) {
-        --hoch: 42svh;
+        --hoch: 50svh;
         --boden: 30svh;
         --joch: 88vw;
       }
@@ -555,6 +634,7 @@
       width: 100vw;
       justify-content: center;
       @media (width < 48rem) {
+        --hoch: 42svh;
         align-items: center;
         justify-content: flex-end;
         padding-inline: 1rem;

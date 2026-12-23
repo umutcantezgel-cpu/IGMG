@@ -128,7 +128,7 @@ export function AusgabeFormular({
                 key={thema}
                 className="group relative flex drop-shadow-[0_2px_3px_rgb(0_0_0/0.25)] has-focus-visible:outline-3 has-focus-visible:outline-offset-4 motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) has-checked:motion-safe:-rotate-2 max-md:w-46 max-md:shrink-0 max-md:snap-start"
               >
-                <label className="briefmarke grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-2.5 gap-y-2 bg-gruen-50 has-checked:bg-lampe">
+                <label className="sendemarke grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-2.5 gap-y-2 bg-gruen-50 has-checked:bg-lampe">
                   <span className="col-span-2 opacity-40 grayscale transition duration-(--dauer-wechsel) group-has-checked:opacity-100 group-has-checked:grayscale-0">
                     {marken[thema]}
                   </span>

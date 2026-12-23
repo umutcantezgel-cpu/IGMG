@@ -63,7 +63,7 @@ async function Organisation({ params }: { params: Promise<{ locale: string; orga
       bereich="organisationen"
       seite={organisation}
       sprachZiel={{ pathname: '/organisationen/[organisation]', params: { organisation } }}
-      pfad={[{ label: tp('organisationen') }, { label: t(`${KENNUNG[kuerzel]}.title`) }]}
+      pfad={[{ label: tp('organisationen'), ziel: '/organisationen' }, { label: t(`${KENNUNG[kuerzel]}.title`) }]}
     >
       <OrganizationPage org={kuerzel} inhalt={inhalt} veranstaltungen={veranstaltungen} nachrichten={nachrichten} />
     </Seitenrahmen>

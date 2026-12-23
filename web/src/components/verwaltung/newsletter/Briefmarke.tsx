@@ -18,10 +18,10 @@ export function Markenbild({ thema }: { thema: Thema }) {
   );
 }
 
-/** Briefmarke mit gezahntem Rand (`.briefmarke`): Motiv, darunter Name und was der Aufrufer daran schreibt */
+/** Briefmarke mit gezahntem Rand (`.sendemarke`): Motiv, darunter Name und was der Aufrufer daran schreibt */
 export function Briefmarke({ thema, children }: { thema: Thema; children: ReactNode }) {
   return (
-    <span className="briefmarke flex h-full flex-col gap-2 bg-weiss">
+    <span className="sendemarke flex h-full flex-col gap-2 bg-weiss">
       <Markenbild thema={thema} />
       {children}
     </span>

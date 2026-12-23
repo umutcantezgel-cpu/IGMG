@@ -42,6 +42,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/suche',
   '/impressum',
   '/datenschutz',
+  '/organisationen',
   '/organisationen/ana-teskilati',
   '/organisationen/kadin-teskilati',
   '/organisationen/genclik-teskilati',

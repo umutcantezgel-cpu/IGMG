@@ -28,12 +28,12 @@ export async function Arkade({ gruppen, heute }: { gruppen: GruppenZeile[]; heut
         {t('arkade.titel')}
       </h2>
       <ol
-        className="arkade"
+        className="wochenarkade"
         style={{ '--boegen': tage.map((x) => (x.gruppen.length ? 'minmax(0, 3fr)' : 'minmax(3.25rem, 1fr)')).join(' ') } as CSSProperties}
       >
         {tage.map(({ tag, gruppen: dort }) => (
-          <li key={tag} data-licht-an={dort.length ? '' : undefined} className="arkade-bogen">
-            <h3 className="arkade-tag" data-heute={tag === heute ? '' : undefined}>
+          <li key={tag} data-licht-an={dort.length ? '' : undefined} className="wochenarkade-bogen">
+            <h3 className="wochenarkade-tag" data-heute={tag === heute ? '' : undefined}>
               <span aria-hidden className={cn(dort.length && 'md:hidden')}>
                 {tl(`wochentagKurz.${tag}`)}
               </span>

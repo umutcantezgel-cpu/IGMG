@@ -125,6 +125,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // „Bildung“ ist ein Menü ohne eigene Seite: Wer die Adresse kürzt oder eintippt, landet auf der Übersicht zum Lernen
+  async redirects() {
+    return [
+      { source: '/bildung', destination: '/lernen', permanent: false },
+      { source: '/tr/egitim', destination: '/tr/ogren', permanent: false },
+      { source: '/en/education', destination: '/en/learn', permanent: false },
+    ];
+  },
   async headers() {
     const noindex = noindexHeader();
     return [

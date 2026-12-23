@@ -103,6 +103,7 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('kadin-teskilati', 'kt', 'bOrganisation', org('kadin-teskilati'), LOGOS.kt),
         p('genclik-teskilati', 'gt', 'bOrganisation', org('genclik-teskilati'), LOGOS.gt),
         p('kadin-genclik-teskilati', 'kgt', 'bOrganisation', org('kadin-genclik-teskilati'), LOGOS.kgt),
+        p('organisationen', 'alleVier', 'bAlleVier', '/organisationen'),
       ],
     },
     {

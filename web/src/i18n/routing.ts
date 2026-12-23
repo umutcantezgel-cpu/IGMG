@@ -31,6 +31,7 @@ export const routing = defineRouting({
     '/quran/[sure]': { de: '/quran/[sure]', tr: '/kuran/[sure]', en: '/quran/[sure]' },
     '/islamisches-wissen': { de: '/islamisches-wissen', tr: '/islami-bilgiler', en: '/islamic-knowledge' },
     '/islamisches-wissen/[thema]': { de: '/islamisches-wissen/[thema]', tr: '/islami-bilgiler/[thema]', en: '/islamic-knowledge/[thema]' },
+    '/organisationen': { de: '/organisationen', tr: '/organizasyonlar', en: '/organizations' },
     '/organisationen/[organisation]': {
       de: '/organisationen/[organisation]',
       tr: '/organizasyonlar/[organisation]',
