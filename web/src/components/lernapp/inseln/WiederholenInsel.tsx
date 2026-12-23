@@ -114,13 +114,20 @@ export function WiederholenInsel({
   useAusgangVorladen(z.art === 'bereit');
 
   const zurueck = (
-    <a href={lernpfad.adresse} className="inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline">
+    <a
+      href={lernpfad.adresse}
+      className="inline-flex min-h-14 druck items-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
+    >
       {lernpfad.text}
     </a>
   );
   const kasten = (text: string, mitZurueck: boolean) => (
-    <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
-      <p className="text-18 text-tinte-2">{text}</p>
+    <div className="flex flex-col items-start gap-8 pt-6 md:pt-10">
+      <p
+        className={mitZurueck ? 'max-w-einleitung text-30 leading-ueberschrift font-bold text-balance md:text-48' : 'text-18 text-tinte-2'}
+      >
+        {text}
+      </p>
       {mitZurueck ? zurueck : null}
     </div>
   );

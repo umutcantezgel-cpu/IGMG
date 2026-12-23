@@ -44,7 +44,7 @@ export function Texteingabe({
   const [offen, setOffen] = useState(false);
   const m = useSchreibmarke(id, wert, setzeWert);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="hand flex flex-col gap-3">
       <label htmlFor={id} className="text-18 font-bold">
         {beschriftung}
       </label>
@@ -64,7 +64,7 @@ export function Texteingabe({
         aria-describedby={beschreibung}
         onChange={(e) => setzeWert(e.target.value)}
         onSelect={m.merke}
-        className={feldKlasse(sprache, status)}
+        className={`schreiblinie ${feldKlasse(sprache, status)}`}
       />
       <Zeichenhilfe
         sprache={sprache}

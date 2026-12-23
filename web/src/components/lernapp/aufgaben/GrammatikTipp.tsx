@@ -20,11 +20,11 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
   const id = useId();
   const erklaerung = aufgabe.sprache === sprache ? {} : { lang: aufgabe.sprache, dir: richtung(aufgabe.sprache) };
   return (
-    <article aria-labelledby={`${id}-titel`} className="flex flex-1 flex-col gap-6 md:gap-10">
+    <article aria-labelledby={`${id}-titel`} className="flex flex-1 flex-col gap-6 md:gap-8">
       <h3
         id={`${id}-titel`}
         {...erklaerung}
-        className="webplatte px-5 py-10 text-30 leading-ueberschrift font-bold text-balance md:px-8 md:py-14 md:text-48"
+        className="webplatte px-5 py-10 text-24 leading-ueberschrift font-bold text-balance md:px-8 md:py-11 md:text-36"
       >
         {aufgabe.titel}
       </h3>
@@ -43,12 +43,12 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
             ))}
           </div>
           {a.beispiele ? (
-            <div className="flex flex-col gap-4 bg-weiss p-5 md:p-8">
+            <div className="flex flex-col gap-4 bg-weiss p-5 md:p-6">
               <p className="text-16 font-bold text-tinte-2">{t.beispiele}</p>
-              <ul className="flex flex-col gap-5 border-s-4 border-gold ps-5">
+              <ul className="flex flex-col gap-3">
                 {a.beispiele.map((b, k) => (
                   <li key={k} className="flex flex-col">
-                    <span className="text-24 leading-snug font-bold md:text-30">
+                    <span className="text-24 leading-snug font-bold">
                       <InhaltText inhalt={b.ziel} gross />
                     </span>
                     {b.uebersetzung ? (

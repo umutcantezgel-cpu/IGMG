@@ -30,8 +30,8 @@ export default function Frei({
     setzeAntwort(w.trim() ? { typ: 'frei', text: w } : null);
   };
   return (
-    <div className="flex flex-col gap-5">
-      <p className="webplatte px-5 py-14 text-center text-30 font-bold text-balance md:text-48">
+    <div className="nebeneinander">
+      <p className="webplatte flex items-center justify-center px-5 py-14 text-center text-30 font-bold text-balance md:text-36">
         <InhaltText inhalt={aufgabe.vorgabe} gross />
       </p>
       <Texteingabe

@@ -40,8 +40,11 @@ export default function SchriftWahl({
   const reihe = useMemo(() => schriftWahlReihenfolge(aufgabe), [aufgabe]);
   const typ = aufgabe.typ;
   const hoeruebung = aufgabe.hoeren && !ohneTonLoesbar(aufgabe) ? aufgabe.hoeren : null;
+  // Buchstaben und kurze Wörter: nebeneinander wie Lettern im Setzkasten
+  const lang = Math.max(...aufgabe.optionen.map((o) => o.text.length));
+  const lettern = lang > 12 ? '' : lang < 5 && reihe.length === 3 ? 'lettern lettern-drei' : 'lettern';
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`nebeneinander ${lettern}`}>
       {hoeruebung ? (
         <Abspieler
           hoeren={hoeruebung}
@@ -53,11 +56,9 @@ export default function SchriftWahl({
           melde={melde}
         />
       ) : aufgabe.vorgabe ? (
-        <div className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12 md:py-16">
-          {/* ein Zeichen oder kurzes Wort: am Rechner groß wie auf der Tafel */}
-          <p
-            className={`text-display-1 leading-none font-bold ${aufgabe.vorgabe.text.length <= 8 ? 'md:text-buehne md:leading-none' : ''}`}
-          >
+        <div className="letterblock schriftwahl">
+          {/* ein Zeichen oder kurzes Wort: groß wie auf der Tafel */}
+          <p className={aufgabe.vorgabe.text.length <= 8 ? 'text-buehne leading-none font-bold' : 'text-display-2 leading-none font-bold'}>
             <InhaltText inhalt={aufgabe.vorgabe} />
           </p>
           <Anhoeren audio={aufgabe.hoeren?.audio} texte={g} aus={!optionen.hoeren} />

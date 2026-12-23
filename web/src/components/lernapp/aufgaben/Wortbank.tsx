@@ -10,7 +10,7 @@ import { type AufgabenProps, richtung } from '../typen';
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteWortbank as bewerte } from '@/lib/lernapp/aufgaben/wortbank';
 
-const KACHEL = 'min-h-12 min-w-12 border-2 px-4 py-2 text-20 font-bold md:min-h-14 md:px-5 md:text-24';
+const KACHEL = 'letter min-h-14 min-w-12 border-2 px-4 py-2 text-20 font-bold md:px-6 md:text-24';
 
 /**
  * Übungstyp `wortbank` (PLAN §4): Kacheln aus der Bank in die Antwortzeile legen. Ziehen ist nie nötig (WCAG 2.5.7).
@@ -123,7 +123,7 @@ export default function Wortbank({
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <div className={`kettfaden flex min-h-24 flex-col justify-center border-y-2 py-4 md:min-h-32 ${zeile}`}>
+      <div className={`antwortzeile kettfaden flex min-h-24 flex-col justify-center border-y-2 py-4 md:min-h-32 ${zeile}`}>
         <h3 id={`${id}-antwort`} className="sr-only">
           {t.antwort}
         </h3>
@@ -148,7 +148,7 @@ export default function Wortbank({
                   aria-label={f(t.entfernen, text(k))}
                   onClick={() => nimm(pos)}
                   onKeyDown={(e) => antwortTaste(e, pos)}
-                  className={`${KACHEL} druck border-gruen-950 bg-gruen-950 text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
+                  className={`${KACHEL} gelegt druck border-gruen-950 bg-gruen-950 text-weiss ${aufgabe.sprache === 'ar' ? 'font-arabic' : ''}`}
                 >
                   {text(k)}
                 </button>
@@ -165,12 +165,12 @@ export default function Wortbank({
         aria-describedby={`${id}-tasten`}
         lang={aufgabe.sprache}
         dir={richtung(aufgabe.sprache)}
-        className="flex flex-wrap gap-2"
+        className="setzkasten"
       >
         {bank.map((k) => {
           if (gewaehlt.includes(k))
             return (
-              <span key={k} aria-hidden className={`${KACHEL} border-dashed border-linie bg-sand text-transparent select-none`}>
+              <span key={k} aria-hidden className={`${KACHEL} border-linie bg-sand text-transparent select-none`}>
                 {text(k)}
               </span>
             );

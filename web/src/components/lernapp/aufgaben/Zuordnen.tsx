@@ -42,17 +42,21 @@ export default function Zuordnen({
   return (
     <div className="flex flex-col gap-5">
       {aufgabe.frage ? (
-        <p lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="webplatte px-5 py-12 text-24 font-bold">
+        <p
+          lang={aufgabe.sprache}
+          dir={richtung(aufgabe.sprache)}
+          className="webplatte px-5 py-12 text-18 leading-snug font-bold md:px-8 md:text-24"
+        >
           {aufgabe.frage}
         </p>
       ) : null}
-      <ol className="flex flex-col gap-4">
+      <ol className="schubladen">
         {reihe.map((i) => {
           const e = aufgabe.eintraege[i];
           if (!e) return null;
           const ok = geprueft?.[i];
           return (
-            <li key={i} className="flex min-w-0 flex-col gap-3 border-2 border-rand bg-weiss p-4 md:p-6">
+            <li key={i} className="schublade-fach">
               <Optionsgruppe
                 legende={e.text}
                 legendeSprache={aufgabe.sprache}
@@ -67,13 +71,13 @@ export default function Zuordnen({
                 ziffern={ziffern}
                 untereinander
                 kopf={
-                  <p aria-hidden lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-20 font-bold">
+                  <p aria-hidden lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-18 font-bold md:text-20">
                     {e.text}
                   </p>
                 }
               />
               {geprueft ? (
-                <p className={`text-18 font-bold ${ok ? 'text-gruen-800' : 'text-fehler'}`}>
+                <p className={`mt-2 text-16 font-bold ${ok ? 'text-gruen-800' : 'text-fehler'}`}>
                   {ok ? (
                     t.passt
                   ) : (

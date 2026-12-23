@@ -75,14 +75,19 @@ export default function Formen({
     if (!c) return <td key={spalte} className="border border-linie p-2" />;
     if (c.vorgabe)
       return (
-        <td key={spalte} lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="border border-linie bg-sand p-2 text-20">
+        <td
+          key={spalte}
+          lang={aufgabe.sprache}
+          dir={richtung(aufgabe.sprache)}
+          className="border border-linie bg-sand px-3 py-2 text-18 md:text-20"
+        >
           {c.loesungen[0]}
         </td>
       );
     const e = ergebnis?.get(i);
     const status = e ? (e.urteil === 'falsch' ? 'nicht' : 'angenommen') : null;
     return (
-      <td key={spalte} className="border border-linie p-2">
+      <td key={spalte} className="border border-linie p-1.5 md:p-2">
         <input
           ref={(el) => {
             if (el) felder.current.set(i, el);
@@ -113,7 +118,7 @@ export default function Formen({
               ende: ev.currentTarget.selectionEnd ?? ev.currentTarget.value.length,
             })
           }
-          className={feldKlasse(aufgabe.sprache, status)}
+          className={`w-full ${feldKlasse(aufgabe.sprache, status, false)}`}
         />
         {e && e.urteil !== 'richtig' ? (
           <p id={`${id}-l${i}`} className="pt-1 text-16">
@@ -131,12 +136,12 @@ export default function Formen({
     <div className="flex flex-col gap-5">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-start">
-          <caption className="pb-3 text-start text-20 font-bold">
+          <caption className="pb-2 text-start text-18 font-bold md:text-20">
             {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.tabelle}
           </caption>
           <thead>
             <tr>
-              <td className="p-2" />
+              <td className="bg-kobalt p-2" />
               {aufgabe.spalten.map((s, j) => (
                 <th
                   key={j}
@@ -144,7 +149,7 @@ export default function Formen({
                   scope="col"
                   lang={kopfSprache}
                   dir={richtung(kopfSprache)}
-                  className="border border-linie bg-sand p-2 text-start text-18"
+                  className="border border-kobalt bg-kobalt px-3 py-2 text-start text-weiss md:text-18"
                 >
                   {s}
                 </th>
@@ -159,7 +164,7 @@ export default function Formen({
                   scope="row"
                   lang={kopfSprache}
                   dir={richtung(kopfSprache)}
-                  className={`border border-linie bg-sand p-2 text-start ${kopfSprache === 'ar' ? 'font-arabic text-arabisch-3' : 'text-18'}`}
+                  className={`border border-linie bg-sand px-3 py-1 text-start ${kopfSprache === 'ar' ? 'font-arabic text-arabisch-3' : 'text-16 md:text-18'}`}
                 >
                   {z}
                 </th>

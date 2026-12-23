@@ -23,7 +23,7 @@ function zeige(k: Knoten, schluessel: string): ReactNode {
     }
     case 'paragraph':
       return (
-        <p key={schluessel} className="text-18">
+        <p key={schluessel} className="text-18 text-pretty md:text-20">
           {kinder}
         </p>
       );
@@ -89,19 +89,19 @@ export function TippsInsel({ kurs, texte, lernpfad }: { kurs: KursSlug; texte: T
     const text =
       z.art === 'laedt' ? texte.laedt : z.art === 'ohne' ? texte.ohneEinheit : z.art === 'fehlt' ? texte.nichtVerfuegbar : texte.leer;
     return (
-      <div className="flex flex-col items-start gap-4 p-5 flaeche md:p-8">
-        <p className="text-18">{text}</p>
+      <div className="flex flex-col items-start gap-6">
+        <p className="max-w-einleitung text-24 text-pretty">{text}</p>
         {z.art === 'laedt' ? null : zurueck}
       </div>
     );
   }
   const sprache = z.paket.ausgangssprache;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col items-stretch">
       {z.paket.tipps.map((t) => (
-        <article key={t.schluessel} lang={sprache} dir={richtung(sprache)} className="flex flex-col gap-3 p-5 flaeche md:p-8">
-          {t.titel ? <h2 className="text-30">{t.titel}</h2> : null}
-          {zeige(t.inhalt as Knoten, t.schluessel)}
+        <article key={t.schluessel} lang={sprache} dir={richtung(sprache)} className="einstellung">
+          {t.titel ? <h2 className="text-30 leading-ueberschrift text-balance">{t.titel}</h2> : null}
+          <div className="flex max-w-text flex-col gap-4">{zeige(t.inhalt as Knoten, t.schluessel)}</div>
         </article>
       ))}
       {zurueck}

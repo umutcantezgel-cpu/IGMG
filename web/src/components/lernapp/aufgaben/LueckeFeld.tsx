@@ -34,7 +34,7 @@ export default function LueckeFeld({
   const status = auswertung ? (auswertung.urteil === 'falsch' ? 'nicht' : 'angenommen') : null;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="nebeneinander">
       <LueckeSatz
         aufgabe={aufgabe}
         id={id}
@@ -66,18 +66,20 @@ export default function LueckeFeld({
           </>
         }
       />
-      <Zeichenhilfe
-        sprache={aufgabe.sprache}
-        feldId={`${id}-feld`}
-        gesperrt={gesperrt}
-        tastatur={tastatur}
-        namen={texte.harakat.zeichen}
-        ui={sprache}
-        ziffern={ziffern}
-        onZeichen={m.zeichen}
-        onLoeschen={m.loeschen}
-        onOffen={setOffen}
-      />
+      <div className="hand">
+        <Zeichenhilfe
+          sprache={aufgabe.sprache}
+          feldId={`${id}-feld`}
+          gesperrt={gesperrt}
+          tastatur={tastatur}
+          namen={texte.harakat.zeichen}
+          ui={sprache}
+          ziffern={ziffern}
+          onZeichen={m.zeichen}
+          onLoeschen={m.loeschen}
+          onOffen={setOffen}
+        />
+      </div>
     </div>
   );
 }

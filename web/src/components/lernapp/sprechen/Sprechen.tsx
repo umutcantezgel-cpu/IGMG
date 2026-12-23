@@ -310,15 +310,15 @@ export default function Sprechen({
       : null;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="sprechraum">
       <section
         aria-labelledby={`${id}-ziel`}
-        className="webplatte-hell flex flex-col items-center gap-4 px-5 py-14 text-center [&>span]:justify-center"
+        className="webplatte-hell flex flex-col items-center justify-center gap-3 px-5 py-12 text-center [&>span]:justify-center"
       >
         <h3 id={`${id}-ziel`} className="text-16 font-bold text-tinte-2">
           {t.ziel}
         </h3>
-        <p className="text-36 leading-ueberschrift font-bold text-balance md:text-display-2">
+        <p className="text-30 leading-ueberschrift font-bold text-balance md:text-36">
           <InhaltText inhalt={ziel} gross />
         </p>
         <Anhoeren audio={ziel.audio} texte={{ ...g, anhoeren: t.vorlage }} aus={!optionen.hoeren} />
@@ -332,15 +332,15 @@ export default function Sprechen({
 
       {/* Spracherkennung: Angebot, Laden, Probelauf, Rückfall */}
       {modus.art === 'angebot' ? (
-        <div className="flex flex-col gap-3 rounded-lg border-2 border-linie p-4">
-          <p className="text-18">{t.ladenText}</p>
+        <div className="flex flex-col gap-3">
+          <p className="text-16">{t.ladenText}</p>
           {modus.befund.hinweise.map((h) => (
             <p key={h} className="text-16 text-tinte-2">
               {t.geraet[h]}
             </p>
           ))}
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => void ladeModell()} className={HAUPT}>
+            <button type="button" onClick={() => void ladeModell()} className={KNOPF}>
               {f(t.laden, { mb: GESAMT_MB })}
             </button>
             <button
@@ -392,7 +392,7 @@ export default function Sprechen({
                 type="button"
                 onClick={() => void beenden()}
                 aria-describedby={`${id}-grenze`}
-                className={`${HAUPT} self-start`}
+                className={`${HAUPT} aufnahme aufnahme-laeuft`}
               >
                 {t.stopp}
               </button>
@@ -406,7 +406,7 @@ export default function Sprechen({
               onClick={() => void aufnehmen()}
               disabled={modus.art === 'laedt' || modus.art === 'probe'}
               aria-describedby={`${id}-grenze`}
-              className={`${phase === 'ergebnis' ? KNOPF : HAUPT} self-start disabled:opacity-60`}
+              className={`${phase === 'ergebnis' ? `${KNOPF} self-start` : `${HAUPT} aufnahme`} disabled:opacity-60`}
             >
               {phase === 'ergebnis' ? t.nochmal : t.aufnehmen}
             </button>

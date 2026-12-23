@@ -75,33 +75,37 @@ export function FortschrittInsel({ ui, texte, leer }: { ui: Oberflaeche; texte: 
   ] as const;
 
   return (
-    <div className="flex flex-col gap-12">
-      <section aria-labelledby="fortschritt-bisher" className="flex flex-col gap-3">
-        <h2 id="fortschritt-bisher" className="text-display-2 font-bold">
-          {t.bisher}
-        </h2>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
-          {kennzahlen.map(([name, wert]) => (
-            <div key={name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-4">
-              <dt className="text-18 font-bold">{name}</dt>
-              <dd className="zeit text-display-1 leading-none sm:text-anzeige-96">{zahl(wert, ui, ziffern)}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+    <div className="flex flex-col gap-10 md:gap-16">
+      <div className={`grid gap-8 ${stand.serie ? 'lg:grid-cols-12 lg:gap-12' : ''}`}>
+        <section aria-labelledby="fortschritt-bisher" className="flex flex-col gap-3 md:gap-6 lg:col-span-5">
+          <h2 id="fortschritt-bisher" className="text-display-2 font-bold">
+            {t.bisher}
+          </h2>
+          <dl className={`grid flex-1 grid-cols-2 gap-x-6 gap-y-5 md:gap-y-8 ${stand.serie ? 'md:max-lg:grid-cols-4' : 'md:grid-cols-4'}`}>
+            {kennzahlen.map(([name, wert]) => (
+              <div key={name} className="flex flex-col-reverse justify-end gap-1 border-t-2 border-tinte pt-3 md:pt-4">
+                <dt className="text-18 leading-tight font-bold">{name}</dt>
+                <dd className="zeit text-display-1 leading-none sm:text-anzeige-96">{zahl(wert, ui, ziffern)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      {stand.serie ? (
-        <Serie
-          laenge={stand.serie.laenge}
-          woche={stand.serie.woche}
-          heute={stand.serie.heute}
-          texte={texte.serie}
-          ui={ui}
-          ziffern={ziffern}
-          wiedereinstieg={stand.serie.wiedereinstieg}
-          pausetage={stand.serie.pausetage}
-        />
-      ) : null}
+        {stand.serie ? (
+          <div className="lg:col-span-7">
+            <Serie
+              laenge={stand.serie.laenge}
+              woche={stand.serie.woche}
+              heute={stand.serie.heute}
+              texte={texte.serie}
+              ui={ui}
+              ziffern={ziffern}
+              wiedereinstieg={stand.serie.wiedereinstieg}
+              pausetage={stand.serie.pausetage}
+            />
+          </div>
+        ) : null}
+      </div>
 
       <section aria-labelledby="fortschritt-abzeichen" className="flex flex-col gap-3">
         <h2 id="fortschritt-abzeichen" className="text-display-2 font-bold">

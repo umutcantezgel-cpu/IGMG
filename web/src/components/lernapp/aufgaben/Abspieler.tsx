@@ -10,7 +10,7 @@ import type { AufgabenProps } from '../typen';
 type Hoertexte = AufgabenProps<'hoeren_waehlen'>['texte']['hoeren'];
 type Lage = 'bereit' | 'spielt' | 'kein_netz' | 'ohne_audio' | 'unmoeglich';
 
-const KNOPF = 'druck inline-flex items-center gap-3 rounded-pill font-bold outline-weiss disabled:opacity-70';
+const KNOPF = 'druck inline-flex items-center justify-center rounded-pill font-bold outline-weiss';
 
 /**
  * Wiedergabe der Hörübungen (PLAN §4, ADR 0039 Fortschreibung Nr. 3–4, KERN 4.0 §4/§8): „Anhören“ und „Langsam anhören“
@@ -76,38 +76,38 @@ export function Abspieler({
 
   const spielt = lage === 'spielt';
   return (
-    <div className="webplatte flex flex-col items-center justify-center gap-4 px-5 py-14 text-center lg:min-h-80">
-      <div className="flex flex-wrap items-center justify-center gap-4">
+    <div className="saitenspiel">
+      <div className="contents">
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(false)}
-          className={`${KNOPF} min-h-20 bg-gold px-10 text-24 text-tinte hover:bg-weiss`}
+          className={`${KNOPF} rosette bg-gold text-tinte hover:bg-weiss`}
         >
-          <Volume2 aria-hidden className="size-10" strokeWidth={2} />
+          <Volume2 aria-hidden className="size-9 md:size-12 rtl:-scale-x-100" strokeWidth={2} />
           {texte.anhoeren}
         </button>
         <button
           type="button"
           disabled={spielt}
           onClick={() => void abspielen(true)}
-          className={`${KNOPF} min-h-14 border-2 border-gruen-100 px-7 text-18 hover:border-weiss hover:bg-gruen-800`}
+          className={`${KNOPF} min-h-12 border-2 border-weiss bg-kobalt px-3 hover:bg-weiss hover:text-tinte`}
         >
           {texte.langsam}
         </button>
-        {spielt ? <span className="text-18 text-gruen-100">{texte.spielt}</span> : null}
+        {spielt ? <span className="spielt">{texte.spielt}</span> : null}
       </div>
-      {lage === 'kein_netz' ? <p className="text-18 font-bold text-gold">{texte.keinNetz}</p> : null}
+      {lage === 'kein_netz' ? <p className="text-16 font-bold">{texte.keinNetz}</p> : null}
       {ausgewertet ? (
-        <p className="text-24">
+        <p className="abschrift">
           {texte.abschrift} <InhaltText inhalt={hoeren} />
         </p>
       ) : !gesperrt ? (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-x-5">
           <button
             type="button"
             onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
-            className="min-h-12 font-bold text-gruen-100 underline underline-offset-4 outline-weiss hover:text-weiss"
+            className="min-h-12 bg-kobalt text-start font-bold underline underline-offset-4 outline-weiss"
           >
             {texte.nichtHoeren}
           </button>
@@ -115,7 +115,7 @@ export function Abspieler({
             <button
               type="button"
               onClick={() => ueberspringe()}
-              className="min-h-12 font-bold text-gruen-100 underline underline-offset-4 outline-weiss hover:text-weiss"
+              className="min-h-12 bg-kobalt text-start font-bold underline underline-offset-4 outline-weiss"
             >
               {texte.ueberspringen}
             </button>

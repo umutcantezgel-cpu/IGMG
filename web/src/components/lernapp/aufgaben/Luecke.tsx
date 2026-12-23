@@ -32,14 +32,14 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
     return (
       <Suspense
         fallback={
-          <div className="flex flex-col gap-5">
+          <div className="nebeneinander">
             <LueckeSatz
               aufgabe={aufgabe}
               id={id}
               hilfe={t.hilfe}
               luecke={<span aria-hidden className="mx-1 inline-block min-h-12 w-40" />}
             />
-            <div className="min-h-11" />
+            <div className="hand min-h-11" />
           </div>
         }
       >
@@ -69,7 +69,7 @@ export default function Luecke(props: AufgabenProps<'luecke'>) {
           luecke={
             <span
               aria-hidden
-              className={`mx-1 inline-block min-w-24 border-b-2 px-2 text-center font-bold ${status === 'nicht' ? 'border-fehler' : 'border-gruen-700'}`}
+              className={`fach ${wahl === null ? '' : status === 'nicht' ? 'bg-fehler text-weiss' : status ? 'bg-gruen-700 text-weiss' : 'bg-gruen-950 text-weiss'}`}
             >
               {wahl !== null ? optionen[wahl] : '\u00A0'}
             </span>

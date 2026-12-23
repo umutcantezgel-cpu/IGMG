@@ -48,7 +48,7 @@ export default function Auswahl({
       <div className={aufgabe.vorgabe ? NEBENEINANDER : 'contents'}>
         {aufgabe.vorgabe ? (
           <p
-            className={`webplatte flex items-center justify-center px-5 py-14 text-center font-bold text-balance lg:min-h-80 ${aufgabe.vorgabe.text.length < 16 ? 'text-display-1' : 'text-30 md:text-36'}`}
+            className={`webplatte flex items-center justify-center px-5 py-14 text-center font-bold text-balance ${aufgabe.vorgabe.text.length < 16 ? 'text-display-1' : 'text-30 md:text-36'}`}
           >
             <InhaltText inhalt={aufgabe.vorgabe} gross />
           </p>
@@ -58,7 +58,7 @@ export default function Auswahl({
         </p>
         <div
           ref={gruppe}
-          className={`grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+          className={`antworten grid content-start gap-3 ${aufgabe.vorgabe ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {

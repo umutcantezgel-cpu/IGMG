@@ -32,6 +32,7 @@ export function Optionsgruppe({
   alsText = false,
   beschriebenVon,
   untereinander = false,
+  fuss,
 }: {
   legende: string;
   /** Tastenhinweis mit `{n}` */
@@ -59,8 +60,12 @@ export function Optionsgruppe({
   beschriebenVon?: string;
   /** mehrere Gruppen in einer Aufgabe: Kopf über den Optionen statt daneben */
   untereinander?: boolean;
+  /** Inhalt unter den Optionen (Begründung nach dem Prüfen) */
+  fuss?: ReactNode;
 }) {
   const id = useId();
+  // einzelne große Wörter stehen als Kacheln nebeneinander, Sätze untereinander
+  const kacheln = gross && optionen.every((o) => o.text.length < 20);
   const gruppe = useRef<HTMLDivElement>(null);
 
   function taste(e: KeyboardEvent<HTMLDivElement>) {
@@ -78,7 +83,7 @@ export function Optionsgruppe({
 
   return (
     <fieldset
-      className="flex flex-col gap-5"
+      className={`flex flex-col gap-5 ${kacheln ? 'kacheln' : ''}`}
       disabled={gesperrt}
       aria-describedby={beschriebenVon ? `${beschriebenVon} ${id}-tasten` : `${id}-tasten`}
     >
@@ -92,7 +97,7 @@ export function Optionsgruppe({
         </p>
         <div
           ref={gruppe}
-          className={`grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+          className={`antworten grid auto-rows-min content-start gap-3 ${gross ? '' : kopf && !untereinander ? 'sm:max-lg:grid-cols-2' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >
           {reihe.map((i, pos) => {
@@ -130,6 +135,7 @@ export function Optionsgruppe({
             );
           })}
         </div>
+        {fuss}
       </div>
     </fieldset>
   );

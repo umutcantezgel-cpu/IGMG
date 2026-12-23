@@ -186,69 +186,71 @@ export function KontoInsel({
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/einstellungen?konto=${RUECKKEHR}`)}`;
 
   return (
-    <section aria-labelledby="konto" className="flex flex-col gap-3 p-5 flaeche">
-      <h2 id="konto" className="text-24">
+    <section aria-labelledby="konto" className="einstellung">
+      <h2 id="konto" className="text-30 leading-ueberschrift">
         {texte.titel}
       </h2>
-      {lage.art === 'verbunden' ? (
-        <>
-          <p className="text-16">{texte.verbunden}</p>
-          {lage.zuletzt ? <p className="text-16 text-tinte-2">{zuletztText(lage.zuletzt)}</p> : null}
-          <button
-            type="button"
-            disabled={laeuft}
-            onClick={() => void vorhandenesProfil().then(({ profil }) => profil && gleicheAb(profil))}
-            className={`${neben} self-start`}
-          >
-            <RefreshCw aria-hidden className="size-5" />
-            {texte.jetzt}
-          </button>
-        </>
-      ) : lage.art === 'frage' ? (
-        <div className="flex flex-col gap-3">
-          <p className="font-bold">{texte.frage}</p>
-          <p className="text-16 text-tinte-2">{texte.frageText}</p>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={laeuft} onClick={() => void antworte(lage.konto, true)} className={haupt}>
-              {texte.ja}
+      <div className="flex flex-col gap-3">
+        {lage.art === 'verbunden' ? (
+          <>
+            <p className="text-16">{texte.verbunden}</p>
+            {lage.zuletzt ? <p className="text-16 text-tinte-2">{zuletztText(lage.zuletzt)}</p> : null}
+            <button
+              type="button"
+              disabled={laeuft}
+              onClick={() => void vorhandenesProfil().then(({ profil }) => profil && gleicheAb(profil))}
+              className={`${neben} self-start`}
+            >
+              <RefreshCw aria-hidden className="size-5" />
+              {texte.jetzt}
             </button>
+          </>
+        ) : lage.art === 'frage' ? (
+          <div className="flex flex-col gap-3">
+            <p className="font-bold">{texte.frage}</p>
+            <p className="text-16 text-tinte-2">{texte.frageText}</p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" disabled={laeuft} onClick={() => void antworte(lage.konto, true)} className={haupt}>
+                {texte.ja}
+              </button>
+              <button type="button" disabled={laeuft} onClick={() => void antworte(lage.konto, false)} className={neben}>
+                {texte.nein}
+              </button>
+            </div>
+          </div>
+        ) : lage.art === 'anderesKonto' ? (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-16">{texte.anderesKonto}</p>
             <button type="button" disabled={laeuft} onClick={() => void antworte(lage.konto, false)} className={neben}>
-              {texte.nein}
+              {texte.neuesProfil}
             </button>
           </div>
-        </div>
-      ) : lage.art === 'anderesKonto' ? (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-16">{texte.anderesKonto}</p>
-          <button type="button" disabled={laeuft} onClick={() => void antworte(lage.konto, false)} className={neben}>
-            {texte.neuesProfil}
-          </button>
-        </div>
-      ) : lage.art === 'anmelden' ? (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-16">{texte.anmeldenText}</p>
-          <a href={anmeldeAdresse} className={`${haupt} no-underline hover:text-weiss`}>
-            {texte.anmelden}
-          </a>
-        </div>
-      ) : (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-16 text-tinte-2">{texte.text}</p>
-          <button type="button" disabled={laeuft} onClick={() => void verbinden()} className={haupt}>
-            {texte.verbinden}
-          </button>
-        </div>
-      )}
-      <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
-        {meldung}
-      </p>
-      <a
-        href={einwilligung.adresse}
-        hrefLang={einwilligung.sprache}
-        className="inline-flex min-h-11 items-center self-start text-16 font-bold text-gruen-800 underline underline-offset-4"
-      >
-        {texte.einwilligungVerwalten}
-      </a>
+        ) : lage.art === 'anmelden' ? (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-16">{texte.anmeldenText}</p>
+            <a href={anmeldeAdresse} className={`${haupt} no-underline hover:text-weiss`}>
+              {texte.anmelden}
+            </a>
+          </div>
+        ) : (
+          <div className="flex flex-col items-start gap-3">
+            <p className="max-w-text text-18 text-pretty">{texte.text}</p>
+            <button type="button" disabled={laeuft} onClick={() => void verbinden()} className={haupt}>
+              {texte.verbinden}
+            </button>
+          </div>
+        )}
+        <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
+          {meldung}
+        </p>
+        <a
+          href={einwilligung.adresse}
+          hrefLang={einwilligung.sprache}
+          className="inline-flex min-h-11 items-center self-start text-16 font-bold text-gruen-800 underline underline-offset-4"
+        >
+          {texte.einwilligungVerwalten}
+        </a>
+      </div>
     </section>
   );
 }

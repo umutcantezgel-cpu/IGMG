@@ -57,20 +57,18 @@ export type EinstellungenTexte = {
   nichtGespeichert: string;
 };
 
-const ZEILE = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 hover:bg-gruen-50';
-const FELD = 'size-5 shrink-0 accent-gruen-700';
-const DATUM = 'min-h-11 rounded-md border border-rand bg-weiss px-3 text-18';
+const DATUM = 'min-h-12 rounded-md border border-rand bg-weiss px-3 text-18';
 
 function Gruppe({ id, titel, text, children }: { id: string; titel: string; text?: string; children: ReactNode }) {
   return (
-    <fieldset aria-describedby={text ? `${id}-text` : undefined} className="flex flex-col gap-2 p-5 flaeche">
-      <legend className="float-start w-full font-display text-24 font-bold">{titel}</legend>
+    <fieldset aria-describedby={text ? `${id}-text` : undefined} className="einstellung">
+      <legend className="float-start w-full font-display text-30 leading-ueberschrift font-bold">{titel}</legend>
       {text ? (
-        <p id={`${id}-text`} className="text-16 text-tinte-2">
+        <p id={`${id}-text`} className="text-18 leading-einleitung text-pretty text-tinte-2">
           {text}
         </p>
       ) : null}
-      <div className="flex flex-col gap-1">{children}</div>
+      <div className="flex flex-col gap-6">{children}</div>
     </fieldset>
   );
 }
@@ -144,8 +142,8 @@ function Ruhezeit({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-linie pt-4">
-      <h3 id={`${id}-titel`} className="font-bold">
+    <div className="flex flex-col gap-3 bg-sand p-4 md:p-6">
+      <h3 id={`${id}-titel`} className="text-20 font-bold">
         {texte.ruhezeit}
       </h3>
       <p className="text-16 text-tinte-2">{texte.ruhezeitText}</p>
@@ -185,7 +183,7 @@ function Ruhezeit({
           type="button"
           onClick={() => void eintragen()}
           disabled={laeuft}
-          className="min-h-11 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2"
+          className="min-h-12 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2"
         >
           {texte.ruhezeitEintragen}
         </button>
@@ -257,109 +255,119 @@ export function EinstellungenFormular({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       <Gruppe id="ausgang" titel={texte.ausgang} text={texte.ausgangText}>
-        <label className={ZEILE}>
-          <input type="radio" name="ausgang" className={FELD} checked={e.ausgang === null} onChange={() => aendern({ ausgang: null })} />
-          {texte.ausgangWieOberflaeche}
-        </label>
-        {sprachen.map((s) => (
-          <label key={s.sprache} className={ZEILE}>
-            <input
-              type="radio"
-              name="ausgang"
-              value={s.sprache}
-              className={FELD}
-              checked={e.ausgang === s.sprache}
-              onChange={() => aendern({ ausgang: s.sprache })}
-            />
-            <span lang={s.sprache} dir={s.dir}>
-              {s.eigenname}
-            </span>
+        <div className="wahl">
+          <label>
+            <input type="radio" name="ausgang" checked={e.ausgang === null} onChange={() => aendern({ ausgang: null })} />
+            {texte.ausgangWieOberflaeche}
           </label>
-        ))}
+          {sprachen.map((s) => (
+            <label key={s.sprache}>
+              <input
+                type="radio"
+                name="ausgang"
+                value={s.sprache}
+
+                checked={e.ausgang === s.sprache}
+                onChange={() => aendern({ ausgang: s.sprache })}
+              />
+              <span lang={s.sprache} dir={s.dir}>
+                {s.eigenname}
+              </span>
+            </label>
+          ))}
+        </div>
       </Gruppe>
 
       <Gruppe id="tagesziel" titel={texte.tagesziel} text={texte.tageszielText}>
-        {TAGESZIELE.map((z) => {
-          const schluessel = zielSchluessel(z);
-          return (
-            <label key={schluessel} className={ZEILE}>
-              <input
-                type="radio"
-                name="tagesziel"
-                value={schluessel}
-                className={FELD}
-                checked={zielSchluessel(e.tagesziel) === schluessel}
-                onChange={() => aendern({ tagesziel: z })}
-              />
-              {zielText(schluessel)}
-            </label>
-          );
-        })}
+        <div className="wahl">
+          {TAGESZIELE.map((z) => {
+            const schluessel = zielSchluessel(z);
+            return (
+              <label key={schluessel}>
+                <input
+                  type="radio"
+                  name="tagesziel"
+                  value={schluessel}
+
+                  checked={zielSchluessel(e.tagesziel) === schluessel}
+                  onChange={() => aendern({ tagesziel: z })}
+                />
+                {zielText(schluessel)}
+              </label>
+            );
+          })}
+        </div>
       </Gruppe>
 
       <Gruppe id="serie" titel={texte.serie} text={texte.serieText}>
-        {PAUSETAGE.map((n) => (
-          <label key={n} className={ZEILE}>
-            <input
-              type="radio"
-              name="pausetage"
-              value={n}
-              className={FELD}
-              checked={e.pausetage === n}
-              onChange={() => aendern({ pausetage: n })}
-            />
-            {formatiere(texte.pausetage, { n }, ui, e.ziffern)}
-          </label>
-        ))}
+        <div className="wahl">
+          {PAUSETAGE.map((n) => (
+            <label key={n}>
+              <input
+                type="radio"
+                name="pausetage"
+                value={n}
+
+                checked={e.pausetage === n}
+                onChange={() => aendern({ pausetage: n })}
+              />
+              {formatiere(texte.pausetage, { n }, ui, e.ziffern)}
+            </label>
+          ))}
+        </div>
         <Ruhezeit ui={ui} ziffern={e.ziffern} texte={texte} melde={melde} />
       </Gruppe>
 
       {ui === 'ar' ? (
         <Gruppe id="ziffern" titel={texte.ziffern} text={texte.ziffernText}>
-          {(['oestlich', 'westlich'] as const).map((z) => (
-            <label key={z} className={ZEILE}>
-              <input
-                type="radio"
-                name="ziffern"
-                value={z}
-                className={FELD}
-                checked={e.ziffern === z}
-                onChange={() => aendern({ ziffern: z })}
-              />
-              <span>
-                {z === 'oestlich' ? texte.ziffernArab : texte.ziffernLatn}{' '}
-                <span className="text-tinte-2 tabular-nums">({new Intl.NumberFormat(zahlSprache(z)).format(123)})</span>
-              </span>
-            </label>
-          ))}
+          <div className="wahl">
+            {(['oestlich', 'westlich'] as const).map((z) => (
+              <label key={z}>
+                <input
+                  type="radio"
+                  name="ziffern"
+                  value={z}
+
+                  checked={e.ziffern === z}
+                  onChange={() => aendern({ ziffern: z })}
+                />
+                <span>
+                  {z === 'oestlich' ? texte.ziffernArab : texte.ziffernLatn}{' '}
+                  <span className="font-normal tabular-nums">({new Intl.NumberFormat(zahlSprache(z)).format(123)})</span>
+                </span>
+              </label>
+            ))}
+          </div>
         </Gruppe>
       ) : null}
 
       <Gruppe id="uebungen" titel={texte.uebungen}>
-        {(['hoeren', 'sprechen'] as const).map((art) => (
-          <label
-            key={art}
-            className="grid min-h-11 cursor-pointer raster-symbol items-center gap-x-3 rounded-md px-3 py-2 hover:bg-gruen-50"
-          >
-            <input
-              type="checkbox"
-              name={art}
-              className={FELD}
-              checked={e[art]}
-              aria-describedby={`${art}-text`}
-              onChange={(ev) => aendern({ [art]: ev.target.checked })}
-            />
-            <span className="font-bold">{texte[art]}</span>
-            <span id={`${art}-text`} className="col-start-2 text-16 text-tinte-2">
-              {texte[art === 'hoeren' ? 'hoerenText' : 'sprechenText']}
-            </span>
-          </label>
-        ))}
+        <div className="grid gap-1.5 md:grid-cols-2">
+          {(['hoeren', 'sprechen'] as const).map((art) => (
+            <label
+              key={art}
+              className="grid cursor-pointer raster-symbol content-start items-center gap-x-3 gap-y-1 border-2 border-rand bg-weiss p-4 hover:border-tinte"
+            >
+              <input
+                type="checkbox"
+                name={art}
+
+                checked={e[art]}
+                aria-describedby={`${art}-text`}
+                onChange={(ev) => aendern({ [art]: ev.target.checked })}
+              />
+              <span className="text-18 font-bold">{texte[art]}</span>
+              <span id={`${art}-text`} className="col-start-2 text-16 text-tinte-2">
+                {texte[art === 'hoeren' ? 'hoerenText' : 'sprechenText']}
+              </span>
+            </label>
+          ))}
+        </div>
       </Gruppe>
 
-      <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
+      <p role="status" className="min-h-6 text-18 font-bold text-gruen-800 not-empty:pb-4">
         {meldung ? <span key={meldung.nr}>{meldung.text}</span> : null}
       </p>
     </div>

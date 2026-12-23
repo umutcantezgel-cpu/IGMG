@@ -68,14 +68,14 @@ export function Wahlgruppe({
   }
 
   return (
-    <fieldset className="flex flex-col gap-3" disabled={gesperrt} aria-describedby={`${id}-tasten`}>
+    <fieldset className="flex min-w-0 flex-col gap-3" disabled={gesperrt} aria-describedby={`${id}-tasten`}>
       <legend className="sr-only">{legende}</legend>
       <p id={`${id}-tasten`} className="sr-only">
         {formatiere(tasten, { n: optionen.length }, sprache, ziffern)}
       </p>
       <div
         ref={gruppe}
-        className={`grid auto-rows-fr gap-3 ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : ''}`}
+        className={`antworten grid auto-rows-fr gap-3 ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : ''}`}
         onKeyDown={taste}
       >
         {optionen.map(({ index, inhalt }, pos) => {
@@ -86,7 +86,7 @@ export function Wahlgruppe({
           return (
             <label key={index} className="block cursor-pointer">
               <input type="radio" name={`${id}-wahl`} value={index} checked={ist} onChange={() => setze(index)} className="peer sr-only" />
-              <span className={`${OPTION} ${gross ? 'font-bold md:text-36' : ''} ${platte}`}>
+              <span className={`${OPTION} ${gross ? 'font-bold' : ''} ${platte}`}>
                 <span aria-hidden className={`${OPTION_ZIFFER} ${ziffer}`}>
                   {zahl(pos + 1, sprache, ziffern)}
                 </span>

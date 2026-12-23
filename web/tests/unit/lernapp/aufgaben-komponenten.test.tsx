@@ -83,7 +83,7 @@ describe('bild_wort', () => {
     const h = html(<BildWort {...props(bild)} />);
     expect(h).toMatch(/<figcaption id="[^"]+" class="sr-only">Bildübung: Das Bild zeigt das gesuchte Wort\.<\/figcaption>/);
     expect(h).not.toContain('Haus');
-    expect(h).toMatch(/<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"/);
+    expect(h).toMatch(/<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"/);
     expect(h).toContain('<path d="M3 10 12 3l9 7v11H3z"></path>');
     expect(h).toContain('<path d="M9 12h6v9h-6z"></path>');
     expect(anzahl(h, /type="radio"/g)).toBe(3);
@@ -94,7 +94,7 @@ describe('bild_wort', () => {
     const h = html(
       <BildWort {...props(bild, { gesperrt: true, auswertung: geprueft('richtig', 'ev'), antwort: { typ: 'bild_wort', wahl: 0 } })} />,
     );
-    expect(h).toMatch(/<figcaption id="[^"]+" class="text-20">Bild: <bdi lang="de" dir="ltr" class="font-bold">Haus<\/bdi><\/figcaption>/);
+    expect(h).toMatch(/<figcaption id="[^"]+" class="text-18">Bild: <bdi lang="de" dir="ltr" class="font-bold">Haus<\/bdi><\/figcaption>/);
   });
 });
 

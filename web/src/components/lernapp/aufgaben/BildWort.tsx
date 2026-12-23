@@ -30,25 +30,21 @@ export default function BildWort({
   const b = aufgabe.beschreibung;
   const [vor, nach] = formatiere(t.beschreibung, { text: '\u0000' }, sprache, ziffern).split('\u0000');
   const bild = (
-    <figure
-      aria-labelledby={`${id}-bild`}
-      className="webplatte-hell flex flex-col items-center gap-3 px-4 py-12 lg:min-h-80 lg:justify-center"
-    >
+    <figure aria-labelledby={`${id}-bild`} className="fliesenbild">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.5}
+        strokeWidth={1.25}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="size-40 text-gruen-800 md:size-52"
       >
         {aufgabe.bild.pfade.map((d, i) => (
           <path key={i} d={d} />
         ))}
       </svg>
-      <figcaption id={`${id}-bild`} className={auswertung && b ? 'text-20' : 'sr-only'}>
+      <figcaption id={`${id}-bild`} className={auswertung && b ? 'text-18' : 'sr-only'}>
         {auswertung && b ? (
           <>
             {vor}

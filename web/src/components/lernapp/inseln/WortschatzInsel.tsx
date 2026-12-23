@@ -140,7 +140,7 @@ export function WortschatzInsel({
             {t.woerter}
           </h2>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex min-h-12 items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-gruen-950">
+            <label className="flex min-h-12 flex-1 items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-gruen-950">
               <Search aria-hidden className="size-5 shrink-0" />
               <span className="sr-only">{t.suchen}</span>
               <input
@@ -148,7 +148,7 @@ export function WortschatzInsel({
                 value={suche}
                 onChange={(e) => setSuche(e.target.value)}
                 placeholder={t.suchen}
-                className="w-44 bg-transparent text-18 outline-none placeholder:text-tinte-2"
+                className="min-w-44 flex-1 bg-transparent text-18 outline-none placeholder:text-tinte-2"
               />
             </label>
             <button

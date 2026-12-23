@@ -39,9 +39,9 @@ export default function KoranWort({
       ui={sprache}
       ziffern={ziffern}
       kopf={
-        <figure className="flex flex-col items-center gap-2 px-4 py-6 flaeche">
+        <figure className="koranwort">
           <figcaption className="sr-only">{t.wort}</figcaption>
-          <p lang="ar" dir="rtl" className="font-quran text-arabisch-1">
+          <p lang="ar" dir="rtl" className="font-quran">
             {aufgabe.wort.text}
           </p>
           <p className="text-16 text-tinte-2">{formatiere(t.stelle, { stelle: aufgabe.wort.stelle }, sprache, ziffern)}</p>

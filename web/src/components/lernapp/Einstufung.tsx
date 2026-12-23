@@ -131,6 +131,8 @@ export function Einstufung({
   const [antwort, setAntwort] = useState<Antwort | null>(null);
   const [auswertung, setAuswertung] = useState<Auswertung | null>(null);
   const [meldung, setMeldung] = useState('');
+  /** Meldung vom Überspringen (steht über der nächsten Aufgabe) */
+  const [sprung, setSprung] = useState('');
   // Hörübung, deren Ton auf dem Gerät nicht spielt: nur „Überspringen“, kein „Prüfen“
   const [nurWeiter, setNurWeiter] = useState(false);
   const [komponenten] = useState(erzeugeKomponenten);
@@ -188,7 +190,8 @@ export function Einstufung({
 
   // Fokus: nach dem Prüfen auf „Weiter“, bei neuer Aufgabe und am Ende auf die Überschrift (nicht bei der ersten)
   useEffect(() => {
-    if (phase === 'rueckmeldung') weiterKnopf.current?.focus();
+    // wie im Spieler: Das Blatt haftet am unteren Rand, also ohne Rollen
+    if (phase === 'rueckmeldung') weiterKnopf.current?.focus({ preventScroll: true });
     else if ((phase === 'frage' && st.verlauf.length > 0) || phase === 'fertig') titel.current?.focus();
   }, [phase, st.verlauf.length]);
 
@@ -225,6 +228,7 @@ export function Einstufung({
     if (phase !== 'frage' || !aktuell) return;
     bank.current = bank.current.filter((k) => k !== aktuell && !typen.includes(k.aufgabe.typ) && !(hoeren && brauchtHoeren(k.aufgabe)));
     setMeldung(m ?? '');
+    setSprung(m ?? '');
     setPhase('laedt');
   }
 
@@ -259,14 +263,14 @@ export function Einstufung({
   const aufgabe = phase === 'laedt' ? null : aktuell?.aufgabe;
   const Uebung = aufgabe ? (komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>) : null;
   return (
-    <section aria-labelledby={`${id}-titel`} className="mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
+    <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6">
       <Fortschrittsleiste
         anteil={st.verlauf.length / st.anzahl}
         beschriftung={texte.fortschritt}
         wertText={stand}
         fliesen={{ gesetzt: Array.from({ length: st.anzahl }, (_, i) => i < st.verlauf.length), hier: st.verlauf.length }}
       />
-      <p className="-mb-4 text-18 font-bold text-tinte-2">{stand}</p>
+      <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{stand}</p>
       {!aufgabe || !Uebung ? (
         <p id={`${id}-titel`} className="text-18 text-tinte-2">
           {texte.laedt}
@@ -277,7 +281,7 @@ export function Einstufung({
             id={`${id}-titel`}
             ref={titel}
             tabIndex={-1}
-            className="text-30 leading-ueberschrift font-bold text-balance outline-none md:text-48"
+            className="text-24 leading-ueberschrift font-bold text-balance outline-none md:text-36"
           >
             {anweisung(aufgabe, spielerTexte)}
           </h2>
@@ -304,7 +308,7 @@ export function Einstufung({
             </Suspense>
           </Grenze>
           {mitPruefen(aufgabe) && phase === 'frage' && !nurWeiter ? (
-            <button type="submit" disabled={!antwort} className={PRUEFEN}>
+            <button type="submit" disabled={!antwort} className={`${PRUEFEN} uebung-knopf`}>
               {spielerTexte.spieler.pruefen}
             </button>
           ) : null}
@@ -316,6 +320,7 @@ export function Einstufung({
         loesungSprache={aufgabe ? loesungSprache(aufgabe) : null}
         wirdWiederholt={false}
         meldung={meldung}
+        oben={meldung === sprung}
         onWeiter={weiter}
         weiterRef={weiterKnopf}
       />

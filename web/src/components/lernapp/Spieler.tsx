@@ -164,6 +164,8 @@ export function Spieler({
   const [nurWeiterBei, setNurWeiterBei] = useState<number | null>(null);
   const [antwort, setAntwort] = useState<Antwort | null>(null);
   const [meldung, setMeldung] = useState('');
+  /** Meldung vom Überspringen (steht über der nächsten Aufgabe) */
+  const [sprung, setSprung] = useState('');
   const [komponenten, setKomponenten] = useState(erzeugeKomponenten);
   const [ladeVersuch, setLadeVersuch] = useState(0);
   const titel = useRef<HTMLHeadingElement>(null);
@@ -262,6 +264,7 @@ export function Spieler({
     setS(r.sitzung);
     setAntwort(null);
     setMeldung(meldung ?? '');
+    setSprung(meldung ?? '');
     sende(r.ereignisse);
     if (r.sitzung.phase === 'fertig') onFertig?.(zusammenfassung(r.sitzung));
   }
@@ -275,7 +278,7 @@ export function Spieler({
     const z = zusammenfassung(s);
     return (
       <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
-        <div className="flex flex-col items-start gap-5 pt-8 text-weiss [grid-area:titel] md:pt-12">
+        <div className="flex flex-col items-start gap-3 pt-5 text-weiss [grid-area:titel] md:gap-5 md:pt-12">
           {z.gesamt ? <AbschlussRing /> : null}
           <h2 id={`${id}-fertig`} ref={titel} tabIndex={-1} className="text-display-1 leading-none font-bold text-balance outline-none">
             {z.gesamt || s.aufgaben.length ? texte.spieler.fertigTitel : texte.spieler.leer}
@@ -293,7 +296,7 @@ export function Spieler({
         {zurueckHref ? (
           <a
             href={zurueckHref}
-            className="mt-6 mb-10 inline-flex min-h-14 druck items-center self-start justify-self-start rounded-pill bg-gold px-12 text-20 font-bold text-tinte no-underline outline-weiss [grid-area:link] hover:bg-weiss hover:text-tinte max-sm:w-full max-sm:justify-center"
+            className="mt-4 mb-10 inline-flex min-h-14 druck items-center self-start justify-self-start rounded-pill bg-gold px-12 text-20 font-bold text-tinte no-underline outline-weiss [grid-area:link] hover:bg-weiss hover:text-tinte max-sm:w-full max-sm:justify-center md:mt-6"
           >
             {texte.spieler.zurueck}
           </a>
@@ -311,20 +314,20 @@ export function Spieler({
   const nurWeiter = ohneAudio || nurWeiterBei === s.pos;
 
   return (
-    <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full max-w-5xl flex-col gap-6">
+    <section aria-labelledby={`${id}-titel`} className="spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6">
       <Fortschrittsleiste
         anteil={fortschritt(s)}
         beschriftung={texte.spieler.fortschritt}
         wertText={stand}
         fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
       />
-      <p className="-mb-4 text-18 font-bold text-tinte-2">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
+      <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
       <form onSubmit={absenden} noValidate data-aufgabe={aufgabe.typ} className="flex flex-1 flex-col gap-6">
         <h2
           id={`${id}-titel`}
           ref={titel}
           tabIndex={-1}
-          className="text-30 leading-ueberschrift font-bold text-balance outline-none md:text-48"
+          className="text-24 leading-ueberschrift font-bold text-balance outline-none md:text-36"
         >
           {anweisung(aufgabe, texte)}
         </h2>
@@ -373,6 +376,7 @@ export function Spieler({
         loesungSprache={loesungSprache(aufgabe)}
         wirdWiederholt={auswertung !== null && !s.abgeschlossen[a.index]}
         meldung={meldung}
+        oben={meldung === sprung}
         onWeiter={naechste}
         weiterRef={weiterKnopf}
         melden={melden ? { knopf: melden.texte.knopf, onMelden: () => void oeffneMelden(), hinweis: meldeHinweis } : undefined}

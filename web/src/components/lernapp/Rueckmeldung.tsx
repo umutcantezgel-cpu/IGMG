@@ -26,6 +26,8 @@ export type RueckmeldungProps = {
   wirdWiederholt: boolean;
   /** Meldung während der Aufgabe (z. B. Paare), in derselben Live-Region */
   meldung: string;
+  /** Die Meldung gehört zum Überspringen: Sie steht über der nächsten Aufgabe, der Knopf bleibt frei */
+  oben?: boolean;
   onWeiter: () => void;
   weiterRef: RefObject<HTMLButtonElement | null>;
   /** „Fehler melden“ (Schalter `lernapp_meldungen`, L3-06b): Knopf im Blatt, Hinweis (z. B. ohne Netz) in der Live-Region */
@@ -63,7 +65,7 @@ function Blatt({
   weiterRef,
   melden,
   meldenRef,
-}: Omit<RueckmeldungProps, 'meldung' | 'auswertung'> & { auswertung: Auswertung }) {
+}: Omit<RueckmeldungProps, 'meldung' | 'auswertung' | 'oben'> & { auswertung: Auswertung }) {
   const [da, setDa] = useState(false);
   useEffect(() => {
     const r = requestAnimationFrame(() => setDa(true));
@@ -75,10 +77,10 @@ function Blatt({
   const lage = da ? 'translate-y-0 opacity-100' : angenommen ? 'translate-y-6 opacity-0 motion-reduce:translate-y-0' : 'opacity-0';
   return (
     <div
-      className={`blatt flex flex-wrap items-end justify-between gap-x-8 gap-y-4 py-5 transition duration-(--dauer-wechsel) ease-eintritt md:py-7 ${farbe} ${lage}`}
+      className={`blatt flex flex-wrap items-end justify-between gap-x-8 gap-y-4 py-4 transition duration-(--dauer-wechsel) ease-eintritt md:py-6 ${farbe} ${lage}`}
     >
       <div className="flex min-w-0 flex-1 basis-72 flex-col gap-2">
-        <p className="flex items-center gap-3 font-display text-36 leading-ueberschrift font-bold">
+        <p className="flex items-center gap-3 font-display text-30 leading-ueberschrift font-bold md:text-36">
           {angenommen ? <Stern /> : null}
           {texte[auswertung.urteil]}
         </p>
@@ -90,7 +92,7 @@ function Blatt({
           </ul>
         ) : null}
         {zeigeLoesung(auswertung) ? (
-          <p className="text-20">
+          <p className="blatt-loesung text-18 md:text-20">
             {texte.loesung}{' '}
             <bdi lang={loesungSprache ?? undefined} dir={loesungSprache ? richtung(loesungSprache) : undefined} className="font-bold">
               {auswertung.loesung}
@@ -132,16 +134,16 @@ function Blatt({
  * Rückmeldung mit der einen Live-Region des Spielers (KERN §8): Sie steht immer im DOM und trägt die Ansage nach dem
  * Prüfen bzw. die Meldung während der Aufgabe. Das sichtbare Blatt zeigt dasselbe mit „Weiter“.
  */
-export function Rueckmeldung({ auswertung, meldung, ...rest }: RueckmeldungProps) {
+export function Rueckmeldung({ auswertung, meldung, oben, ...rest }: RueckmeldungProps) {
   return (
-    <div className="sticky bottom-0 z-10 flex flex-col gap-3">
+    <div className={`meldung ${!auswertung && meldung && oben ? 'meldung-oben' : ''}`}>
       <p role="status" className="sr-only">
         {auswertung ? rest.melden?.hinweis || ansage(auswertung, rest.texte, rest.wirdWiederholt) : meldung}
       </p>
       {auswertung ? (
         <Blatt key={`${auswertung.urteil}:${auswertung.loesung}:${auswertung.hinweise.join()}`} auswertung={auswertung} {...rest} />
       ) : meldung ? (
-        <p aria-hidden className="border-t-2 border-tinte bg-papier py-4 text-18 font-bold">
+        <p aria-hidden className="meldung-text">
           {meldung}
         </p>
       ) : null}

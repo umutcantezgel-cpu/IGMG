@@ -195,7 +195,7 @@ describe('Wortbank', () => {
     expect(html).toContain('aria-label="Su entfernen"');
     expect(html).toContain('aria-label="içiyorum entfernen"');
     expect(anzahl(html, /class="tritt-auf"/g)).toBe(2);
-    expect(anzahl(html, /aria-hidden="true" class="[^"]*border-dashed/g)).toBe(2);
+    expect(anzahl(html, /aria-hidden="true" class="[^"]*border-linie bg-sand text-transparent/g)).toBe(2);
   });
 });
 

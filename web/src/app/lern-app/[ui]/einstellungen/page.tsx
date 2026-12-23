@@ -36,13 +36,13 @@ export default async function Einstellungen() {
   return (
     <Rahmen ui={ui} bereich="einstellungen" pfad="einstellungen">
       <Seitenkopf titel={t('einstellungen.titel')} einleitung={t('einstellungen.einleitung')} />
-      <div className="flex max-w-(--container-lesen) flex-col gap-6">
-        <section aria-labelledby="oberflaeche" className="flex flex-col gap-2 p-5 flaeche">
-          <h2 id="oberflaeche" className="text-24">
+      <div className="flex flex-col">
+        <section aria-labelledby="oberflaeche" className="einstellung">
+          <h2 id="oberflaeche" className="text-30 leading-ueberschrift">
             {t('einstellungen.oberflaeche')}
           </h2>
-          <p className="text-16 text-tinte-2">{t('einstellungen.oberflaecheText')}</p>
-          <ul className="flex flex-wrap gap-2">
+          <p className="text-18 leading-einleitung text-pretty text-tinte-2">{t('einstellungen.oberflaecheText')}</p>
+          <ul className="flex flex-wrap items-start gap-2">
             {OBERFLAECHEN.map((s) => (
               <li key={s}>
                 <a
@@ -51,7 +51,7 @@ export default async function Einstellungen() {
                   lang={s}
                   dir={richtung(s)}
                   aria-current={s === ui ? 'page' : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-pill border px-4 font-bold no-underline ${s === ui ? 'border-gruen-700 bg-gruen-50 text-gruen-800' : 'border-rand bg-weiss text-tinte hover:bg-gruen-50'}`}
+                  className={`inline-flex min-h-12 items-center rounded-pill border-2 px-5 text-18 font-bold no-underline ${s === ui ? 'border-gruen-950 bg-gruen-950 text-weiss hover:text-weiss' : 'border-rand bg-weiss text-tinte hover:border-tinte'}`}
                 >
                   {lernTexte(s)('sprache.eigenname')}
                 </a>
@@ -65,17 +65,17 @@ export default async function Einstellungen() {
           sprachen={SPRACHEN.map((s) => ({ sprache: s, eigenname: lernTexte(s)('sprache.eigenname'), dir: richtung(s) }))}
         />
         {abgleich ? <KontoInsel ui={ui} texte={rohTexte(ui, 'konto')} einwilligung={einwilligung} /> : null}
-        <section aria-labelledby="bewegung" className="flex flex-col gap-2">
-          <h2 id="bewegung" className="text-24">
+        <section aria-labelledby="bewegung" className="einstellung">
+          <h2 id="bewegung" className="text-30 leading-ueberschrift">
             {t('einstellungen.bewegung')}
           </h2>
-          <p className="text-16 text-tinte-2">{t('einstellungen.bewegungText')}</p>
+          <p className="max-w-text text-18 text-pretty">{t('einstellungen.bewegungText')}</p>
         </section>
-        <section aria-labelledby="daten" className="flex flex-col gap-2">
-          <h2 id="daten" className="text-24">
+        <section aria-labelledby="daten" className="einstellung">
+          <h2 id="daten" className="text-30 leading-ueberschrift">
             {t('einstellungen.daten')}
           </h2>
-          <p className="text-16 text-tinte-2">{t('einstellungen.datenText')}</p>
+          <p className="text-18 leading-einleitung text-pretty text-tinte-2">{t('einstellungen.datenText')}</p>
           <DatenInsel ui={ui} texte={rohTexte(ui, 'einstellungen')} />
         </section>
       </div>

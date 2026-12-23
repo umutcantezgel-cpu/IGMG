@@ -34,6 +34,7 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
   const t = lernTexte(ui);
   return (
     <Rahmen ui={ui} bereich={null} pfad={`${kurs}/wiederholen`}>
+      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-lektion','')" }} />
       <Seitenkopf
         klein
         kante="var(--lern-kante, var(--color-papier))"

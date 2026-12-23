@@ -160,12 +160,12 @@ export default function LesenFragen({
     ) : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="lesepult">
       <section
         aria-labelledby={`${id}-text`}
-        className="flex flex-col gap-4 p-5 flaeche [--text-arabisch-3:var(--text-arabisch-2)] md:p-10"
+        className="flex flex-col gap-3 p-4 flaeche [--text-arabisch-3:var(--text-arabisch-2)] md:gap-4 md:p-8"
       >
-        <h3 id={`${id}-text`} ref={textKopf} tabIndex={-1} className="text-24 font-bold outline-none md:text-30">
+        <h3 id={`${id}-text`} ref={textKopf} tabIndex={-1} className="text-20 font-bold outline-none md:text-24">
           {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.lesenFragen.text}
         </h3>
         {langerText ? (
@@ -179,7 +179,7 @@ export default function LesenFragen({
             <p
               lang={absatz.sprache}
               dir={richtung(absatz.sprache)}
-              className={`max-w-text ${absatz.sprache === 'ar' ? 'font-arabic text-arabisch-3' : 'text-20 leading-loose md:text-24 md:leading-loose'}`}
+              className={`max-w-text ${absatz.sprache === 'ar' ? 'font-arabic text-arabisch-3' : 'text-18 leading-relaxed md:text-20 md:leading-loose'}`}
             >
               {zerlegt[a]!.map((s, k) => {
                 const glosse = s.wort ? glosseFuer(verzeichnis, s.text, absatz.sprache) : null;
@@ -233,8 +233,8 @@ export default function LesenFragen({
           </details>
         ) : null}
       </section>
-      <section aria-labelledby={`${id}-fragen`} className="flex flex-col gap-5">
-        <h3 id={`${id}-fragen`} ref={fragenKopf} tabIndex={-1} className="text-24 font-bold outline-none md:text-30">
+      <section aria-labelledby={`${id}-fragen`} className="flex flex-col gap-6">
+        <h3 id={`${id}-fragen`} ref={fragenKopf} tabIndex={-1} className="text-20 font-bold outline-none md:text-24">
           {t.lesenFragen.fragen}
         </h3>
         {langerText ? (
@@ -249,7 +249,7 @@ export default function LesenFragen({
           const nummer = formatiere(t.lesenFragen.frageNr, { nr: i + 1 }, sprache, ziffern);
           return (
             <div key={i} className="flex flex-col gap-3">
-              <p className="text-20 font-bold md:text-24">
+              <p className="text-18 font-bold md:text-20">
                 {nummer}: <InhaltText inhalt={f.art === 'auswahl' ? f.frage : f.aussage} />
               </p>
               <Wahlgruppe

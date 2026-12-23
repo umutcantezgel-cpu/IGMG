@@ -29,40 +29,40 @@ export default function Fallfrage({
   const optionen = useMemo(() => aufgabe.optionen.map((text) => ({ text, sprache: aufgabe.sprache })), [aufgabe]);
   const inhalt = { lang: aufgabe.sprache, dir: richtung(aufgabe.sprache) };
   return (
-    <div className="flex flex-col gap-5">
-      <Optionsgruppe
-        legende={t.optionen}
-        tasten={t.tasten}
-        optionen={optionen}
-        reihe={reihe}
-        wahl={antwort?.wahl ?? null}
-        setzeWahl={(wahl) => setzeAntwort({ typ: 'fallfrage', wahl })}
-        gesperrt={gesperrt}
-        richtig={auswertung ? aufgabe.richtig : null}
-        ui={sprache}
-        ziffern={ziffern}
-        kopf={
-          <div className="webplatte flex min-w-0 flex-col gap-3 px-5 py-12 md:px-8">
-            <p className="text-16 font-bold text-gruen-100">{t.fall}</p>
-            <p {...inhalt} className="text-20">
-              {aufgabe.fall}
-            </p>
-            <p {...inhalt} className="text-20 font-bold">
-              {aufgabe.frage}
-            </p>
-            <p className="text-16 text-gruen-100">{t.hinweis}</p>
-          </div>
-        }
-      />
-      {auswertung ? (
-        <Erklaerung
-          begruendung={aufgabe.begruendung}
-          quelle={aufgabe.quelle}
-          strittig={aufgabe.strittig}
-          sprache={aufgabe.sprache}
-          texte={texte.wissen}
-        />
-      ) : null}
-    </div>
+    <Optionsgruppe
+      legende={t.optionen}
+      tasten={t.tasten}
+      optionen={optionen}
+      reihe={reihe}
+      wahl={antwort?.wahl ?? null}
+      setzeWahl={(wahl) => setzeAntwort({ typ: 'fallfrage', wahl })}
+      gesperrt={gesperrt}
+      richtig={auswertung ? aufgabe.richtig : null}
+      ui={sprache}
+      ziffern={ziffern}
+      kopf={
+        <div className="akte flex min-w-0 flex-col gap-3 md:[--text-18:var(--text-20)]">
+          <p className="akte-reiter text-16 font-bold">{t.fall}</p>
+          <p {...inhalt} className="text-18">
+            {aufgabe.fall}
+          </p>
+          <p {...inhalt} className="text-18 font-bold">
+            {aufgabe.frage}
+          </p>
+          <p className="text-16 text-tinte-2">{t.hinweis}</p>
+        </div>
+      }
+      fuss={
+        auswertung ? (
+          <Erklaerung
+            begruendung={aufgabe.begruendung}
+            quelle={aufgabe.quelle}
+            strittig={aufgabe.strittig}
+            sprache={aufgabe.sprache}
+            texte={texte.wissen}
+          />
+        ) : null
+      }
+    />
   );
 }

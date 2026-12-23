@@ -92,12 +92,12 @@ export default function Nachspuren({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <Schreibweg buchstabe={buchstabe} id={`${id}-weg`} bild={name} className="size-24 rounded-md bg-sand" />
+    <div className="nachspur">
+      <div className="flex items-center gap-4 [grid-area:weg]">
+        <Schreibweg buchstabe={buchstabe} id={`${id}-weg`} bild={name} className="size-20 shrink-0 bg-sand md:size-40" />
         <p className="text-16 text-tinte-2">{texte.vorschlag}</p>
       </div>
-      <p className="text-18 font-bold" aria-live="off">
+      <p className="text-18 font-bold [grid-area:zug]" aria-live="off">
         {alles ? texte.geschafft : formatiere(texte.zugNr, { nr: zug + 1, anzahl: weg.zuege.length }, sprache, ziffern)}
       </p>
       <svg
@@ -105,7 +105,7 @@ export default function Nachspuren({
         viewBox={`${vx} ${vy} ${vb} ${vh}`}
         role="img"
         aria-label={formatiere(texte.zeichenfeld, { name }, sprache, ziffern)}
-        className="mx-auto aspect-square w-full max-w-96 touch-none rounded-lg bg-sand select-none"
+        className="nachspur-feld touch-none select-none"
         onPointerDown={los}
         onPointerMove={bewege}
         onPointerUp={ende}
@@ -162,13 +162,13 @@ export default function Nachspuren({
           />
         ) : null}
       </svg>
-      <div className="flex min-h-12 flex-wrap items-center gap-3">
+      <div className="flex min-h-12 flex-wrap items-center gap-3 [grid-area:papier]">
         {fast ? <p className="text-18 font-bold text-warnung">{texte.nochmal}</p> : null}
         {!alles && !gesperrt ? (
           <button
             type="button"
             onClick={() => fertig('papier')}
-            className="ms-auto min-h-12 rounded-pill border-2 border-gruen-700 px-5 font-bold text-gruen-800 hover:bg-gruen-50"
+            className="ms-auto min-h-12 rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 hover:bg-gruen-50"
           >
             {texte.papier}
           </button>

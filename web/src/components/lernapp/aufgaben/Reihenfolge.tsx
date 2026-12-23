@@ -11,7 +11,7 @@ import { Erklaerung } from './Erklaerung';
 export { bewerteReihenfolge as bewerte } from '@/lib/lernapp/aufgaben/auswertung/reihenfolge';
 
 const KNOPF =
-  'druck inline-flex size-11 items-center justify-center rounded-md border-2 border-rand bg-weiss hover:border-gruen-700 disabled:border-linie disabled:text-tinte-3';
+  'druck inline-flex size-12 items-center justify-center border-2 border-rand bg-weiss hover:border-tinte disabled:border-linie disabled:text-tinte-3';
 
 type Knopf = 'hoch' | 'runter';
 
@@ -71,37 +71,34 @@ export default function Reihenfolge({
   const geprueft = auswertung ? stellenRichtig(folge) : null;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="nebeneinander">
       {aufgabe.frage ? (
-        <p id={`${id}-frage`} lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="webplatte px-5 py-12 text-24 font-bold">
+        <p
+          id={`${id}-frage`}
+          lang={aufgabe.sprache}
+          dir={richtung(aufgabe.sprache)}
+          className="webplatte content-center self-start px-5 py-12 text-18 leading-snug font-bold md:px-8 md:text-24"
+        >
           {aufgabe.frage}
         </p>
       ) : null}
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <ol
-        aria-label={t.liste}
-        aria-describedby={aufgabe.frage ? `${id}-frage ${id}-tasten` : `${id}-tasten`}
-        className="flex flex-col gap-3"
-      >
+      <ol aria-label={t.liste} aria-describedby={aufgabe.frage ? `${id}-frage ${id}-tasten` : `${id}-tasten`} className="perlen">
         {folge.map((schritt, pos) => {
           const ok = geprueft?.[pos];
-          const zustand = !geprueft ? 'border-rand' : ok ? 'border-gruen-700 bg-gruen-50' : 'border-fehler bg-fehler-toenung';
+          const zustand = !geprueft ? '' : ok ? 'bg-gruen-50' : 'bg-fehler-toenung';
           return (
-            <li
-              key={schritt}
-              onKeyDown={(e) => taste(e, pos)}
-              className={`flex items-center gap-3 border-2 bg-weiss p-3 md:p-4 ${zustand}`}
-            >
+            <li key={schritt} onKeyDown={(e) => taste(e, pos)} className={`flex items-center gap-3 ${zustand}`}>
               <span
                 aria-hidden
-                className="inline-flex size-10 shrink-0 items-center justify-center bg-gruen-100 font-display text-16 font-bold text-tinte sternform"
+                className="perle inline-flex size-11 shrink-0 items-center justify-center font-display text-18 font-bold sternform"
               >
                 {zahl(pos + 1, sprache, ziffern)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-20">
+                <span lang={aufgabe.sprache} dir={richtung(aufgabe.sprache)} className="text-18 leading-snug md:text-20">
                   {text(schritt)}
                 </span>
                 {geprueft ? (
@@ -110,7 +107,7 @@ export default function Reihenfolge({
                   </span>
                 ) : null}
               </span>
-              <span className="flex shrink-0 gap-2">
+              <span className="flex shrink-0 max-md:flex-col max-md:-space-y-0.5 md:gap-2">
                 <button
                   ref={merke(schritt, 'hoch')}
                   type="button"

@@ -91,23 +91,23 @@ export function DatenInsel({ ui, texte }: { ui: Oberflaeche; texte: DatenTexte }
   };
 
   const knopf =
-    'inline-flex min-h-12 druck items-center gap-2 rounded-pill border border-rand bg-weiss px-5 font-bold text-tinte hover:border-gruen-700 disabled:bg-linie disabled:text-tinte-2';
+    'inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100 disabled:bg-linie disabled:text-tinte-2';
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-1.5 md:grid-cols-2">
       {nurSitzung ? (
-        <p data-testid="nur-sitzung" className="rounded-md border border-rand bg-sand p-4 text-16 font-bold">
+        <p data-testid="nur-sitzung" className="bg-sand p-4 text-16 font-bold md:col-span-2">
           {texte.nurSitzung}
         </p>
       ) : null}
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start justify-between gap-4 border-2 border-rand bg-weiss p-4">
         <p className="text-16 text-tinte-2">{texte.sichernText}</p>
         <button type="button" disabled={laeuft} onClick={() => void sichern()} className={knopf}>
           <Download aria-hidden className="size-5" />
           {texte.sichern}
         </button>
       </div>
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start justify-between gap-4 border-2 border-rand bg-weiss p-4">
         <p className="text-16 text-tinte-2">{texte.einlesenText}</p>
         <button type="button" disabled={laeuft} onClick={() => datei.current?.click()} className={knopf}>
           <Upload aria-hidden className="size-5" />
@@ -125,7 +125,7 @@ export function DatenInsel({ ui, texte }: { ui: Oberflaeche; texte: DatenTexte }
           }}
         />
       </div>
-      <p role="status" className="min-h-6 text-16 font-bold text-gruen-800">
+      <p role="status" className="min-h-6 pt-2 text-18 font-bold text-gruen-800 md:col-span-2">
         {meldung}
       </p>
     </div>

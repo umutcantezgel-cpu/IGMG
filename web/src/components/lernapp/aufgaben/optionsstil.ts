@@ -1,7 +1,8 @@
 /** Aussehen einer Antwort in den Radiogruppen (`Auswahl`, `Optionsgruppe`, `Wahlgruppe`): Platte und Ziffer im Stern */
 export const OPTION =
-  'flex min-h-16 items-center gap-4 border-2 px-4 py-3 text-20 md:text-24 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 md:min-h-20 md:px-5';
-export const OPTION_ZIFFER = 'inline-flex size-10 shrink-0 items-center justify-center font-display text-18 font-bold sternform md:size-12';
+  'option flex min-h-14 items-center gap-4 border-2 px-4 py-2 text-20 md:text-24 transition-colors duration-(--dauer-rueckmeldung) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gruen-950 md:min-h-16 md:px-5';
+export const OPTION_ZIFFER =
+  'option-ziffer inline-flex size-9 shrink-0 items-center justify-center font-display text-18 font-bold sternform md:size-11';
 
 /** [Platte, Ziffer] nach dem Stand: richtig, daneben, gewählt, offen – nach dem Prüfen tritt der Rest zurück */
 export function optionsfarben(gewaehlt: boolean, richtig: boolean | null): readonly [string, string] {
@@ -15,5 +16,5 @@ export function optionsfarben(gewaehlt: boolean, richtig: boolean | null): reado
     : ['border-rand bg-weiss hover:border-tinte', 'bg-gruen-100 text-tinte'];
 }
 
-/** Bühne einer Aufgabe: ab `lg` Vorgabe und Antworten nebeneinander */
-export const NEBENEINANDER = 'flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-8';
+/** Bühne einer Aufgabe: ab `lg` links die Vorgabe, rechts die Antworten und darunter der Knopf (lernapp.css) */
+export const NEBENEINANDER = 'nebeneinander';

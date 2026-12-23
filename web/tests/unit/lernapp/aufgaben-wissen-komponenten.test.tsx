@@ -230,7 +230,7 @@ describe('fallfrage', () => {
     const h = html(<Fallfrage {...props(FF)} />);
     expect(h).toContain('Übungsfall');
     expect(h).toContain(de.aufgaben.fallfrage.hinweis);
-    expect(h).toContain('<p lang="de" dir="ltr" class="text-20">[Fall 1]</p>');
+    expect(h).toContain('<p lang="de" dir="ltr" class="text-18">[Fall 1]</p>');
     expect(anzahl(h, /type="radio"/g)).toBe(2);
   });
 });
@@ -238,7 +238,7 @@ describe('fallfrage', () => {
 describe('koran_wort', () => {
   it('Wortform in der Koranschrift mit Stelle; Bedeutungen als Radiogruppe mit lang', () => {
     const h = html(<KoranWort {...props(KW)} />);
-    expect(h).toContain('<p lang="ar" dir="rtl" class="font-quran text-arabisch-1">[Wortform 1]</p>');
+    expect(h).toContain('<p lang="ar" dir="rtl" class="font-quran">[Wortform 1]</p>');
     expect(h).toContain('Stelle 0:0:1');
     expect(h).toContain('<span lang="de" dir="ltr">[Bedeutung 1]</span>');
     expect(anzahl(h, /type="radio"/g)).toBe(2);

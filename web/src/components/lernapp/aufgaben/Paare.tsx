@@ -63,13 +63,13 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
 
   function spalte(seite: Seite, liste: number[]) {
     return (
-      <ul aria-labelledby={`${id}-${seite}`} aria-describedby={`${id}-tasten`} className="flex flex-col gap-3">
+      <ul aria-labelledby={`${id}-${seite}`} aria-describedby={`${id}-tasten`} className="paarspalte">
         {liste.map((i, pos) => {
           const gefunden = z.gefunden.includes(i);
           const gewaehlt = z.gewaehlt?.seite === seite && z.gewaehlt.index === i;
           const fehler = z.fehler !== null && z.fehler[seite === 'links' ? 0 : 1] === i;
           const zustand = gefunden
-            ? 'border-transparent bg-gruen-100 text-gruen-800'
+            ? `glasur-${i % 5}`
             : fehler
               ? 'border-fehler bg-fehler-toenung text-fehler'
               : gewaehlt
@@ -84,7 +84,7 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
                 aria-disabled={gefunden || gesperrt}
                 onClick={() => waehle(seite, i)}
                 onKeyDown={(e) => taste(e, liste, pos)}
-                className={`flex min-h-16 w-full items-center justify-between gap-3 border-2 px-4 py-3 text-start text-20 transition-colors duration-(--dauer-rueckmeldung) md:min-h-20 md:px-6 md:text-24 ${zustand}`}
+                className={`flex min-h-14 w-full items-center justify-between gap-3 border-2 px-4 py-3 text-start text-20 transition-colors duration-(--dauer-rueckmeldung) md:min-h-20 md:px-6 md:text-24 ${zustand}`}
               >
                 <InhaltText inhalt={inhalt(seite, i)} />
                 {gefunden ? (
@@ -109,11 +109,11 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <div className="grid grid-cols-2 gap-3 md:gap-8">
+      <div className="grid flex-1 grid-cols-2 gap-3 md:gap-8">
         <div className="flex flex-col gap-2">
           <h3 id={`${id}-links`} className="text-16 font-bold text-tinte-2">
             {t.links}

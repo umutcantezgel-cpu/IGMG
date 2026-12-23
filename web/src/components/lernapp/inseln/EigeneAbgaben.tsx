@@ -90,129 +90,138 @@ export function EigeneAbgaben({
   );
 
   return (
-    <section aria-labelledby="schreibabgaben" className="flex flex-col gap-4 p-5 flaeche">
-      <h2 id="schreibabgaben" ref={titel} tabIndex={-1} className="flex items-center gap-2 text-24 outline-none">
-        <PenLine aria-hidden className="size-6 shrink-0 text-gruen-700" />
+    <section aria-labelledby="schreibabgaben" className="einstellung">
+      <h2
+        id="schreibabgaben"
+        ref={titel}
+        tabIndex={-1}
+        className="flex items-center gap-3 self-start text-30 leading-ueberschrift outline-none"
+      >
+        <PenLine aria-hidden className="size-8 shrink-0 text-gruen-700" />
         {texte.liste.titel}
       </h2>
-      <p className="text-16 text-tinte-2">{texte.liste.einleitung}</p>
-      {lage.art === 'laedt' ? <p className="text-16 text-tinte-2">{texte.liste.laedt}</p> : null}
-      {lage.art === 'fehler' ? <p className="text-16">{texte.liste.fehler}</p> : null}
-      {lage.art === 'daten' && !lage.abgaben.length ? <p className="text-16 text-tinte-2">{texte.liste.leer}</p> : null}
-      {lage.art === 'daten' && lage.abgaben.length ? (
-        <ul className="flex flex-col gap-4">
-          {lage.abgaben.map((a) => {
-            const r = a.rueckmeldung;
-            return (
-              <li key={a.id} className="flex flex-col gap-3 rounded-md bg-papier p-4">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <h3 className="text-18 font-bold">{f(texte.liste.gesendetAm, { datum: datum(a.eingereichtAm) })}</h3>
-                  <span className={`rounded-pill px-3 py-1 text-16 font-bold ${r ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2'}`}>
-                    {r ? texte.liste.zurueck : texte.liste.offen}
-                  </span>
-                </div>
-                {a.gruppe ? (
-                  <p className="text-16 text-tinte-2">
-                    {texte.liste.gruppe.split('{gruppe}').map((teil, i) =>
-                      i === 0 ? (
-                        teil
-                      ) : (
-                        <span key={i}>
-                          <bdi lang={nameLang}>{a.gruppe}</bdi>
-                          {teil}
-                        </span>
-                      ),
-                    )}
-                  </p>
-                ) : null}
-                <div className="flex flex-col gap-1">
-                  <p className="text-16 font-bold">{texte.liste.aufgabe}</p>
-                  {a.aufgabe ? (
-                    <p
-                      lang={a.aufgabe.sprache}
-                      dir={richtung(a.aufgabe.sprache)}
-                      className={a.aufgabe.sprache === 'ar' ? 'font-arabic' : undefined}
+      <p className="text-18 leading-einleitung text-pretty text-tinte-2">{texte.liste.einleitung}</p>
+      <div>
+        {lage.art === 'laedt' ? <p className="text-16 text-tinte-2">{texte.liste.laedt}</p> : null}
+        {lage.art === 'fehler' ? <p className="text-16">{texte.liste.fehler}</p> : null}
+        {lage.art === 'daten' && !lage.abgaben.length ? <p className="text-16 text-tinte-2">{texte.liste.leer}</p> : null}
+        {lage.art === 'daten' && lage.abgaben.length ? (
+          <ul className="flex flex-col gap-4">
+            {lage.abgaben.map((a) => {
+              const r = a.rueckmeldung;
+              return (
+                <li key={a.id} className="flex flex-col gap-3 bg-weiss p-4 md:p-6">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h3 className="text-18 font-bold">{f(texte.liste.gesendetAm, { datum: datum(a.eingereichtAm) })}</h3>
+                    <span
+                      className={`rounded-pill px-3 py-1 text-16 font-bold ${r ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2'}`}
                     >
-                      {a.aufgabe.text}
+                      {r ? texte.liste.zurueck : texte.liste.offen}
+                    </span>
+                  </div>
+                  {a.gruppe ? (
+                    <p className="text-16 text-tinte-2">
+                      {texte.liste.gruppe.split('{gruppe}').map((teil, i) =>
+                        i === 0 ? (
+                          teil
+                        ) : (
+                          <span key={i}>
+                            <bdi lang={nameLang}>{a.gruppe}</bdi>
+                            {teil}
+                          </span>
+                        ),
+                      )}
                     </p>
-                  ) : (
-                    <p className="text-16 text-tinte-2">{texte.liste.aufgabeFehlt}</p>
-                  )}
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-16 font-bold">{texte.liste.meinText}</p>
-                  <p
-                    lang={a.aufgabe?.sprache}
-                    dir={a.aufgabe ? richtung(a.aufgabe.sprache) : 'auto'}
-                    className={`rounded-md border border-linie bg-weiss p-3 whitespace-pre-wrap ${a.aufgabe?.sprache === 'ar' ? 'font-arabic' : ''}`}
-                  >
-                    {a.text}
-                  </p>
-                </div>
-                {Object.keys(a.selbst).length ? (
+                  ) : null}
                   <div className="flex flex-col gap-1">
-                    <p className="text-16 font-bold">{texte.liste.selbst}</p>
-                    {stufen(a.selbst)}
-                  </div>
-                ) : null}
-                {r ? (
-                  <div className="flex flex-col gap-3 rounded-md border-2 border-gruen-700 bg-weiss p-4">
-                    <p className="text-18 font-bold">{texte.liste.rueckmeldung}</p>
-                    {r.einstufung ? <p className="font-bold text-gruen-800">{texte.einstufung[r.einstufung]}</p> : null}
-                    {r.kommentar ? (
-                      <div className="flex flex-col gap-1">
-                        <p className="text-16 font-bold">{texte.liste.kommentar}</p>
-                        <p dir="auto" className="whitespace-pre-wrap">
-                          {r.kommentar}
-                        </p>
-                      </div>
-                    ) : null}
-                    {Object.keys(r.pruefliste).length ? (
-                      <div className="flex flex-col gap-1">
-                        <p className="text-16 font-bold">{texte.liste.pruefliste}</p>
-                        {stufen(r.pruefliste)}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-                {frage === a.id ? (
-                  <div className="flex flex-col gap-3 rounded-md bg-sand p-3">
-                    <p className="text-16">{texte.liste.loeschenFrage}</p>
-                    <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        disabled={loescht}
-                        onClick={() => void loesche(a.id)}
-                        className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-fehler px-5 font-bold text-weiss disabled:bg-linie disabled:text-tinte-2"
+                    <p className="text-16 font-bold">{texte.liste.aufgabe}</p>
+                    {a.aufgabe ? (
+                      <p
+                        lang={a.aufgabe.sprache}
+                        dir={richtung(a.aufgabe.sprache)}
+                        className={a.aufgabe.sprache === 'ar' ? 'font-arabic' : undefined}
                       >
-                        <Trash2 aria-hidden className="size-5 shrink-0" />
-                        {texte.liste.loeschenJa}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFrage(null)}
-                        className="inline-flex min-h-12 druck items-center rounded-pill border border-rand bg-weiss px-5 font-bold text-tinte hover:border-gruen-700"
-                      >
-                        {texte.liste.abbrechen}
-                      </button>
+                        {a.aufgabe.text}
+                      </p>
+                    ) : (
+                      <p className="text-16 text-tinte-2">{texte.liste.aufgabeFehlt}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-16 font-bold">{texte.liste.meinText}</p>
+                    <p
+                      lang={a.aufgabe?.sprache}
+                      dir={a.aufgabe ? richtung(a.aufgabe.sprache) : 'auto'}
+                      className={`bg-sand p-4 whitespace-pre-wrap ${a.aufgabe?.sprache === 'ar' ? 'font-arabic' : ''}`}
+                    >
+                      {a.text}
+                    </p>
+                  </div>
+                  {Object.keys(a.selbst).length ? (
+                    <div className="flex flex-col gap-1">
+                      <p className="text-16 font-bold">{texte.liste.selbst}</p>
+                      {stufen(a.selbst)}
                     </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setFrage(a.id)}
-                    aria-label={f(texte.liste.loeschenAria, { datum: datum(a.eingereichtAm) })}
-                    className="inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill border border-rand bg-weiss px-5 font-bold text-tinte hover:border-gruen-700"
-                  >
-                    <Trash2 aria-hidden className="size-5 shrink-0" />
-                    {texte.liste.loeschen}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+                  ) : null}
+                  {r ? (
+                    <div className="flex flex-col gap-3 border-2 border-gruen-700 p-4">
+                      <p className="text-18 font-bold">{texte.liste.rueckmeldung}</p>
+                      {r.einstufung ? <p className="font-bold text-gruen-800">{texte.einstufung[r.einstufung]}</p> : null}
+                      {r.kommentar ? (
+                        <div className="flex flex-col gap-1">
+                          <p className="text-16 font-bold">{texte.liste.kommentar}</p>
+                          <p dir="auto" className="whitespace-pre-wrap">
+                            {r.kommentar}
+                          </p>
+                        </div>
+                      ) : null}
+                      {Object.keys(r.pruefliste).length ? (
+                        <div className="flex flex-col gap-1">
+                          <p className="text-16 font-bold">{texte.liste.pruefliste}</p>
+                          {stufen(r.pruefliste)}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {frage === a.id ? (
+                    <div className="flex flex-col gap-3 rounded-md bg-sand p-3">
+                      <p className="text-16">{texte.liste.loeschenFrage}</p>
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          disabled={loescht}
+                          onClick={() => void loesche(a.id)}
+                          className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-fehler px-5 font-bold text-weiss disabled:bg-linie disabled:text-tinte-2"
+                        >
+                          <Trash2 aria-hidden className="size-5 shrink-0" />
+                          {texte.liste.loeschenJa}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFrage(null)}
+                          className="inline-flex min-h-12 druck items-center rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100"
+                        >
+                          {texte.liste.abbrechen}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setFrage(a.id)}
+                      aria-label={f(texte.liste.loeschenAria, { datum: datum(a.eingereichtAm) })}
+                      className="inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100"
+                    >
+                      <Trash2 aria-hidden className="size-5 shrink-0" />
+                      {texte.liste.loeschen}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </div>
     </section>
   );
 }

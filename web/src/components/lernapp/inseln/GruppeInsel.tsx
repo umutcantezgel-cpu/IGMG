@@ -1,7 +1,7 @@
 'use client';
 
 import { BookOpenCheck, CircleCheck, Target, UsersRound } from 'lucide-react';
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { formatiere, intlSprache } from '@/lib/lernapp/format';
 import type { GruppeAntwort, ListenPlatz, ZielStand, ZustimmungAntwort } from '@/lib/lernapp/gruppe/protokoll';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
@@ -131,18 +131,18 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
     }
   };
 
-  const knopf = 'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-5 font-bold disabled:bg-linie disabled:text-tinte-2';
+  const knopf = 'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-6 text-18 font-bold disabled:bg-linie disabled:text-tinte-2';
   const haupt = `${knopf} bg-gruen-700 text-weiss hover:bg-gruen-800`;
-  const neben = `${knopf} border border-rand bg-weiss text-tinte hover:border-gruen-700`;
+  const neben = `${knopf} border-2 border-tinte bg-weiss text-tinte hover:bg-gruen-100`;
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/gruppe`)}`;
 
   const liste = (plaetze: ListenPlatz[]) =>
     plaetze.length ? (
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col border-b border-linie">
         {plaetze.map((p, i) => (
           <li
             key={`${p.name}-${i}`}
-            className={`flex min-h-11 items-center justify-between gap-3 rounded-md px-4 py-2 ${p.ich ? 'bg-gruen-50 font-bold' : 'bg-papier'}`}
+            className={`flex min-h-14 items-center justify-between gap-3 border-t border-linie px-3 text-18 ${p.ich ? 'bg-gruen-100 font-bold' : ''}`}
           >
             <span>{p.ich ? `${p.name} (${texte.bestenliste.ich})` : p.name}</span>
             <span className="tabular-nums">{f(texte.bestenliste.xp, { n: p.xp })}</span>
@@ -150,42 +150,44 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
         ))}
       </ul>
     ) : (
-      <p className="text-16 text-tinte-2">{texte.bestenliste.leer}</p>
+      <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.bestenliste.leer}</p>
     );
 
   const ziel = (z: ZielStand) => (
-    <div className="flex flex-col gap-2 rounded-md bg-sand p-4">
-      <p className="flex items-center gap-2 font-bold">
-        <Target aria-hidden className="size-5 shrink-0 text-gruen-700" />
+    <div className="flex flex-col gap-3 bg-gruen-950 p-5 text-weiss md:p-8 [&_p]:text-weiss">
+      <p className="flex items-center gap-2 text-18 font-bold">
+        <Target aria-hidden className="size-6 shrink-0 text-gold" />
         {texte.ziel.titel}
       </p>
       {z.zuWenige ? (
-        <p className="text-16 text-tinte-2">{f(texte.ziel.zuWenige, { ziel: z.ziel })}</p>
+        <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{f(texte.ziel.zuWenige, { ziel: z.ziel })}</p>
       ) : (
         <>
-          <p className="text-18 tabular-nums">{f(texte.ziel.stand, { summe: z.summe, ziel: z.ziel })}</p>
-          <div aria-hidden className="h-2 overflow-hidden rounded-pill bg-weiss">
-            <div className="h-full lern-leiste bg-gruen-700" style={{ '--anteil': z.anteil } as CSSProperties} />
+          <p className="font-display text-30 leading-ueberschrift font-bold tabular-nums md:text-36">
+            {f(texte.ziel.stand, { summe: z.summe, ziel: z.ziel })}
+          </p>
+          <div aria-hidden className="kettfaden h-10">
+            <div className="webband h-full bg-kobalt text-gold" style={{ inlineSize: `${Math.min(1, z.anteil) * 100}%` }} />
           </div>
-          {z.erreicht ? <p className="text-16 font-bold text-gruen-800">{texte.ziel.erreicht}</p> : null}
+          {z.erreicht ? <p className="text-18 font-bold">{texte.ziel.erreicht}</p> : null}
         </>
       )}
     </div>
   );
 
   return (
-    <div className="flex max-w-(--container-lesen) flex-col gap-6">
+    <div className="flex flex-col">
       {lage.art === 'frei' || lage.art === 'laedt' ? (
-        <section className="flex flex-col items-start gap-3 p-5 flaeche">
-          <p className="text-16 text-tinte-2">{texte.ladenText}</p>
+        <section className="flex flex-col items-start gap-6">
+          <p className="max-w-einleitung text-24 text-pretty">{texte.ladenText}</p>
           <button type="button" disabled={lage.art === 'laedt'} onClick={() => void laden()} className={haupt}>
             <UsersRound aria-hidden className="size-5" />
             {texte.laden}
           </button>
         </section>
       ) : lage.art === 'anmelden' ? (
-        <section className="flex flex-col items-start gap-3 p-5 flaeche">
-          <p className="text-16">{texte.anmeldenText}</p>
+        <section className="flex flex-col items-start gap-6">
+          <p className="max-w-einleitung text-24 text-pretty">{texte.anmeldenText}</p>
           <a href={anmeldeAdresse} className={`${haupt} no-underline hover:text-weiss`}>
             {texte.anmelden}
           </a>
@@ -193,21 +195,21 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
       ) : (
         <>
           {lage.daten.einwilligung !== 'erteilt' ? (
-            <p className="rounded-md border border-linie bg-sand p-4 text-16">{texte.einwilligung[lage.daten.einwilligung]}</p>
+            <p className="mb-8 bg-sand p-4 text-18 text-pretty">{texte.einwilligung[lage.daten.einwilligung]}</p>
           ) : null}
 
-          <section aria-labelledby="zuweisungen" className="flex flex-col gap-3 p-5 flaeche">
-            <h2 id="zuweisungen" className="flex items-center gap-2 text-24">
-              <BookOpenCheck aria-hidden className="size-6 shrink-0 text-gruen-700" />
+          <section aria-labelledby="zuweisungen" className="einstellung">
+            <h2 id="zuweisungen" className="flex items-center gap-3 self-start text-30 leading-ueberschrift">
+              <BookOpenCheck aria-hidden className="size-8 shrink-0 text-gruen-700" />
               {texte.zuweisungen.titel}
             </h2>
             {lage.daten.zuweisungen.length ? (
-              <>
-                <ul className="flex flex-col gap-2">
+              <div className="flex flex-col gap-4">
+                <ul className="flex flex-col gap-1.5">
                   {lage.daten.zuweisungen.map((z) => (
-                    <li key={z.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-papier px-4 py-3">
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-bold">{z.thema ?? z.einheit}</span>
+                    <li key={z.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-weiss p-4">
+                      <span className="flex min-w-0 flex-1 basis-48 flex-col">
+                        <span className="text-20 leading-tight font-bold">{z.thema ?? z.einheit}</span>
                         <span className="text-16 text-tinte-2">
                           {[
                             z.nr !== null ? f(texte.zuweisungen.lektion, { n: z.nr }) : z.lektion ? null : texte.zuweisungen.einheit,
@@ -235,61 +237,71 @@ export function GruppeInsel({ ui, texte, abgaben }: { ui: Oberflaeche; texte: Gr
                     </li>
                   ))}
                 </ul>
-                <p className="text-16 text-tinte-2">{texte.zuweisungen.hinweis}</p>
-              </>
+                <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zuweisungen.hinweis}</p>
+              </div>
             ) : (
-              <p className="text-16 text-tinte-2">{texte.zuweisungen.leer}</p>
+              <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zuweisungen.leer}</p>
             )}
           </section>
 
-          {lage.daten.gruppen.length || lage.daten.familien.length ? null : <p className="text-16 text-tinte-2">{texte.keineGruppe}</p>}
+          {lage.daten.gruppen.length || lage.daten.familien.length ? null : (
+            <p className="max-w-text pb-8 text-18 leading-einleitung text-pretty text-tinte-2">{texte.keineGruppe}</p>
+          )}
 
           {lage.daten.gruppen.map((g) => (
-            <section key={g.id} aria-labelledby={`gruppe-${g.id}`} className="flex flex-col gap-4 p-5 flaeche">
-              <h2 id={`gruppe-${g.id}`} className="flex items-center gap-2 text-24">
-                <UsersRound aria-hidden className="size-6 shrink-0 text-gruen-700" />
+            <section key={g.id} aria-labelledby={`gruppe-${g.id}`} className="einstellung">
+              <h2 id={`gruppe-${g.id}`} className="flex items-center gap-3 self-start text-30 leading-ueberschrift">
+                <UsersRound aria-hidden className="size-8 shrink-0 text-gruen-700" />
                 {g.name}
               </h2>
-              {g.ziel ? ziel(g.ziel) : null}
-              {g.bestenliste || g.verborgen ? (
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-20">{texte.bestenliste.gruppe}</h3>
-                  <p className="text-16 text-tinte-2">{g.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}</p>
-                  {g.bestenliste ? liste(g.bestenliste) : null}
-                </div>
-              ) : null}
+              <div className="flex flex-col gap-8">
+                {g.ziel ? ziel(g.ziel) : null}
+                {g.bestenliste || g.verborgen ? (
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-20">{texte.bestenliste.gruppe}</h3>
+                    <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
+                      {g.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
+                    </p>
+                    {g.bestenliste ? liste(g.bestenliste) : null}
+                  </div>
+                ) : null}
+              </div>
             </section>
           ))}
 
           {lage.daten.familien.map((fa, i) => (
-            <section key={i} aria-labelledby={`familie-${i}`} className="flex flex-col gap-2 p-5 flaeche">
-              <h2 id={`familie-${i}`} className="text-24">
+            <section key={i} aria-labelledby={`familie-${i}`} className="einstellung">
+              <h2 id={`familie-${i}`} className="text-30 leading-ueberschrift">
                 {texte.bestenliste.familie}
               </h2>
-              <p className="text-16 text-tinte-2">{fa.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}</p>
-              {fa.bestenliste ? liste(fa.bestenliste) : null}
+              <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">
+                {fa.bestenliste ? texte.bestenliste.text : texte.bestenliste.verborgen}
+              </p>
+              <div>{fa.bestenliste ? liste(fa.bestenliste) : null}</div>
             </section>
           ))}
 
           {lage.daten.zustimmung ? (
-            <section aria-labelledby="zustimmung" className="flex flex-col items-start gap-3 p-5 flaeche">
-              <h2 id="zustimmung" className="text-24">
+            <section aria-labelledby="zustimmung" className="einstellung">
+              <h2 id="zustimmung" className="text-30 leading-ueberschrift">
                 {texte.zustimmung.titel}
               </h2>
-              <p className="text-16">{texte.zustimmung.text}</p>
-              <p className="text-16 font-bold">{lage.daten.zustimmung.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht}</p>
-              {lage.daten.zustimmung.erteilt || lage.daten.einwilligung === 'erteilt' ? (
-                <button
-                  type="button"
-                  disabled={sendet}
-                  onClick={() => void zustimmung(lage.daten.zustimmung?.erteilt ? 'ausblenden' : 'zustimmen')}
-                  className={lage.daten.zustimmung.erteilt ? neben : haupt}
-                >
-                  {lage.daten.zustimmung.erteilt ? texte.zustimmung.ausblenden : texte.zustimmung.zustimmen}
-                </button>
-              ) : (
-                <p className="text-16 text-tinte-2">{texte.zustimmung.ohneEinwilligung}</p>
-              )}
+              <div className="flex flex-col items-start gap-4">
+                <p className="max-w-text text-18 text-pretty">{texte.zustimmung.text}</p>
+                <p className="text-18 font-bold">{lage.daten.zustimmung.erteilt ? texte.zustimmung.erteilt : texte.zustimmung.nicht}</p>
+                {lage.daten.zustimmung.erteilt || lage.daten.einwilligung === 'erteilt' ? (
+                  <button
+                    type="button"
+                    disabled={sendet}
+                    onClick={() => void zustimmung(lage.daten.zustimmung?.erteilt ? 'ausblenden' : 'zustimmen')}
+                    className={lage.daten.zustimmung.erteilt ? neben : haupt}
+                  >
+                    {lage.daten.zustimmung.erteilt ? texte.zustimmung.ausblenden : texte.zustimmung.zustimmen}
+                  </button>
+                ) : (
+                  <p className="max-w-text text-18 leading-einleitung text-pretty text-tinte-2">{texte.zustimmung.ohneEinwilligung}</p>
+                )}
+              </div>
             </section>
           ) : null}
 
