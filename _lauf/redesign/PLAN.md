@@ -30,9 +30,9 @@ Nachbauten einzelner Seiten.
 | 0 | Fundament: Farben, Schrift, Ornament-Baukasten, Fliesen, Licht, Kopf, Fuß, Seitenkopf, Knöpfe | fertig |
 | 1 | Startseite | fertig, live seit 22.12.2026; Festband dazu |
 | 2 | Moschee-Seiten: Gebetszeiten, Veranstaltungen, Nachrichten, Über uns, Vorstand, Projekte, Kontakt, Spenden, Kalender | fertig |
-| 3 | Islam, Bildung, Organisationen: Koran, Hadith, Wissen, Elifbe, Hatim, Korankurse, Lernen, IGMG | in Arbeit (Islam wird nachgeschärft, Bildung wird gebaut) |
+| 3 | Islam, Bildung, Organisationen: Koran, Hadith, Wissen, Elifbe, Hatim, Korankurse, Lernen, IGMG | fertig |
 | 4 | Formulare, Konto, Mein Bereich, Verwaltung, Lern-App | fertig |
-| 5 | Übergänge, 404 und Offline, Moschee-Anzeige, Vorschaubilder, Druck, Präsentation, Leistung, Bericht | in Arbeit: Übergänge, 404, Anzeige, Vorschaubilder, Mails, Präsentation fertig; Druck, Leistung, Rundgang-Aufnahmen, Bericht offen |
+| 5 | Übergänge, 404 und Offline, Moschee-Anzeige, Vorschaubilder, Druck, Präsentation, Leistung, Bericht | in Arbeit: Übergänge, 404, Anzeige, Vorschaubilder, Mails, Präsentation, Druck, Rundgang-Aufnahmen fertig; Leistung, Zugänglichkeit, Bericht offen |
 
 ## Verlauf
 
@@ -41,3 +41,5 @@ Nachbauten einzelner Seiten.
 - 22.12.2026: Fundament, Startseite, Konto, Verwaltung und Lern-App umgebaut, erster Meilenstein live (`8a5392ee`).
 - 23.12.2026: Moschee-Seiten umgebaut; dazu Türflügel, Klappfelder, Daumenleiste, Jahresbild, Lichterschrift mit Grußkarte
   und Festband, Fliesenwerkstatt (Bausteine: ADR 0055).
+- 23.12.2026: Islam, Bildung und Organisationen umgebaut; Wochenteppich, Ramadan-Bühne, Jahresblatt, Urkunde; Unterricht,
+  Kinder und Chat in „Mein Bereich“; „Gemeinde im Blick“ als Zahlenwand. Startseite ohne Layoutsprung am Telefon.

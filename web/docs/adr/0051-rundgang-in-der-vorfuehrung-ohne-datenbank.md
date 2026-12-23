@@ -12,7 +12,7 @@ eingerichtet werden.
 ## Entscheidung
 
 1. **Rundgang statt Hinweis.** Im Beispielmodus (`datenbankVerfuegbar()` ist falsch) zeigt jede Adresse der Verwaltung den
-   Rundgang (`src/components/verwaltung/rundgang/Rundgang.tsx`): 62 Bildschirme hinter der Anmeldung in acht Bereichen –
+   Rundgang (`src/components/verwaltung/rundgang/Rundgang.tsx`): 62 Bildschirme (seit dem Redesign 64) hinter der Anmeldung in acht Bereichen –
    Verwaltung, „Mein Bereich“ (Eltern, Kind) und Unterricht (Lehrkraft) –, je als Aufnahme für Computer (1440 px) und
    Handy (390 px), mit Titel und einem Satz Nutzen. Mit verbundener Datenbank erscheint er nicht; dort steht die
    Anmeldung.
@@ -25,7 +25,7 @@ eingerichtet werden.
 4. **Ohne Client-JavaScript.** Sprungmarken zu den Bereichen, jede Aufnahme in einem Rahmen mit eigener Laufleiste; der
    Link im Rahmen öffnet die Datei in voller Größe und macht den Rahmen mit der Tastatur erreichbar. Bilder laden erst
    in der Nähe des sichtbaren Bereichs (`loading="lazy"`), Breite und Höhe stehen fest (`aufnahmen.ts`).
-5. **Dateien** unter `public/vorfuehrung/<id>-<desktop|telefon>.jpg` (124 Dateien, 19 MB), von Suchmaschinen
+5. **Dateien** unter `public/vorfuehrung/<id>-<desktop|telefon>.jpg` (124 Dateien, 19 MB; neu aufnehmen mit `scripts/rundgang-aufnehmen.mjs`), von Suchmaschinen
    ausgenommen (`robots.ts`); die Verwaltung selbst ist ohnehin `noindex`. Texte nur deutsch in
    `messages/verwaltung/rundgang.json` (ADR 0016).
 

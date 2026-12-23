@@ -42,6 +42,15 @@ unten geändert sind. Bedienung, Inhalte, Adressen und Rechte bleiben unverände
 | Festband | An Kandil, zum Ramadan und an Bayram hängt der Gruß auf der Startseite, sonst nichts | `lib/kalender/festgruss.ts`, `Festband` |
 | Grußkarte | Eigener Gruß als Lichterschrift, als Bild zum Verschicken; alles im Browser, nichts wird gespeichert | `/grusskarte` |
 | Fliesenwerkstatt | Sternmuster selbst legen und ausmalen, für Kinder und Unterricht | `/fliesenwerkstatt` |
+| Wochenteppich, Plattenwand | Startseite: Termine der nächsten sieben Tage als Knüpfstreifen, Wege als Wand aus Glasurplatten | `website/start/` |
+| Ramadan-Bühne | Im Ramadan zählt die Startseite bis Iftar bzw. İmsak; Vorschau jederzeit über „Ramadan-Vorschau“ | `website/start/BuehneZeit.tsx` |
+| Jahresblatt | Das ganze Jahr mit besonderen Tagen auf einem A4-Blatt zum Ausdrucken (`data-druckbild="jahresblatt"`) | `/kalender` |
+| Urkunde | Urkunde für Elifbe, Koran und Hatim; die Fliese entsteht aus dem Namen. Name und Anlass bleiben im Browser | `/urkunde` |
+| Sternmarke | Stern mit Anfangsbuchstabe statt Personenbild; Glasur je Name immer gleich | `mein-bereich/Sternmarke.tsx` |
+| Platte, Fliesenzeile, Wochenband | Kacheln, Zeilen und die nächsten sechs Tage in „Mein Bereich“ | `mein-bereich/` |
+| Fortschritts-Mosaik | Lernstand einer Gruppe als Sternfliesen, die sich je Stufe füllen (Stufe steht immer auch als Text da) | `unterricht/FortschrittErfassen.tsx` |
+| Startwand | Verwaltung: Aufgaben des Tages als große Platten nach Rolle | `verwaltung/uebersicht/Startwand.tsx` |
+| Zahlenwand | „Gemeinde im Blick“: große Zahlen auf Glasur, Quote als zehn Sterne; druckbar | `verwaltung/(geschuetzt)/gemeinde-im-blick` |
 
 Festband: Die Tage kommen aus dem Kalender der Gemeinde (bestätigte Einträge zuerst, sonst berechnet mit „vorläufig“). Kandil
 hängt zwei Tage vorher, Ramadan drei, Bayram einen; Server und Browser prüfen beide das Datum in Wetzlar, weil die Seite
@@ -61,6 +70,11 @@ Seite zu Seite (`seite-bleibt`, `seite-fliesen`). Mit `prefers-reduced-motion` b
 - WCAG 2.2 AA: Text ≥ 4,5:1 in allen sechs Abschnitten (im Verlauf bis 78 % der Höhe ≥ 8:1, leiser Text ≥ 6:1, gerechnet).
   Bewegung nur mit reduzierter Variante. Öffentliche Seiten bleiben statisch, höchstens 180 kB JavaScript je Seite.
 - Keine erfundenen Angaben über die Gemeinde; Fliesen sind erkennbar Schmuck, keine Bilder der Moschee.
+
+- Der Himmel steht im Quelltext **hinter** dem Inhalt der Startseitenbühne: Am Telefon hängt er am unteren Rand, davor
+  verursachte er beim Nachladen einen Layoutsprung (CLS 0,6).
+- Urkunde: Aus der Verwaltung kommt der Name nur im Fragment der Adresse und wird sofort daraus entfernt; er erreicht nie
+  einen Server.
 
 ## Folgen
 
