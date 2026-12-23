@@ -16,7 +16,8 @@ const GLASUR: Record<Kuerzel, string> = { at: 'bg-org-at-text', kt: 'bg-org-kt',
  * ihrer Nische auf der Linie der Karte, am Telefon sitzt sie auf der Oberkante.
  *
  * Unter 64rem steht die Karte hochkant: Titel, darunter der Abriss mit Tag, Uhrzeit und Kalenderknopf, dann die Knöpfe; Ort und
- * Zielgruppe folgen darunter. Ab 64rem liegen Ort und Zielgruppe mit auf der Karte. Drückt jemand den Kalenderknopf
+ * Zielgruppe folgen darunter (am Telefon stehen sie auf dem Abriss: Wer den Link aus einem Chat öffnet, liest wann, wo und für
+ * wen im ersten Bild). Ab 64rem liegen Ort und Zielgruppe mit auf der Karte. Drückt jemand den Kalenderknopf
  * (`karte-merken`), löst sich der Abriss an der Naht und federt zurück (`gestaltung/karte.css`).
  */
 export function Eintrittskarte({
@@ -71,10 +72,10 @@ export function Eintrittskarte({
               <Gitter art="acht" groesse={190} winkel={67.5} strich={2} className="size-full text-gold" />
             ))}
         </div>
-        <div className={cn('mx-auto max-w-(--container-inhalt) px-4 pb-10 md:px-8 md:pt-20 md:pb-14', nische ? 'pt-32' : 'pt-16')}>
+        <div className={cn('mx-auto max-w-(--container-inhalt) px-4 pb-10 md:px-8 md:pt-20 md:pb-14', nische ? 'pt-19' : 'pt-16')}>
           <div className="detail-karte karte-raster relative grid lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:grid-rows-[1fr_auto_auto]">
             {nische ? (
-              <div style={bildStil} className="absolute end-6 top-0 z-1 w-24 -translate-y-full bg-weiss bogenform p-1 pb-0 md:hidden">
+              <div style={bildStil} className="absolute end-5 top-0 z-1 w-15 -translate-y-full bg-weiss bogenform p-0.5 pb-0 md:hidden">
                 <Dingnische name={nische} />
               </div>
             ) : null}
@@ -112,7 +113,7 @@ export function Eintrittskarte({
               {abriss}
             </div>
             <div className="row-start-3 mt-6 flex flex-wrap items-center gap-3 md:mt-10 lg:col-span-2 lg:mt-12">{knoepfe}</div>
-            <div className="relative row-start-4 mt-8 text-tinte md:mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:px-12 lg:pb-12">
+            <div className="relative row-start-4 mt-8 text-tinte max-md:hidden md:mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:px-12 lg:pb-12">
               <div className="border-t-4 border-tinte pt-5 md:pt-6">{angaben}</div>
             </div>
           </div>

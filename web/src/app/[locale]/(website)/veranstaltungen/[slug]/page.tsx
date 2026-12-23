@@ -8,9 +8,11 @@ import {
   CircleMinus,
   Languages,
   Mail,
+  MapPin,
   Phone,
   User,
   UserRound,
+  UsersRound,
 } from 'lucide-react';
 import type { JSONContent } from '@tiptap/core';
 import { Bild } from '@/components/website/Bild';
@@ -22,6 +24,7 @@ import { terminRhythmus, uhrzeitText } from '@/components/website/veranstaltunge
 import { Leitsatz } from '@/components/website/Leitsatz';
 import { MedienBild } from '@/components/website/MedienBild';
 import { LOGOS } from '@/components/website/navigation';
+import { SLUG } from '@/components/website/organisation/stil';
 import { ErsterAbsatz, teileErstenAbsatz } from '@/components/website/nachrichten/ErsterAbsatz';
 import { RichText } from '@/components/website/RichText';
 import { JsonLd } from '@/components/website/JsonLd';
@@ -158,8 +161,10 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
     ladeVeranstaltungen(),
     v.anmeldungAktiv ? ladeAnmeldezahl(v.id) : Promise.resolve(0),
   ]);
-  // Zum Schluss die nächsten anderen Termine, chronologisch
-  const weitere = alle.filter((a) => !a.vergangen && a.id !== v.id).slice(0, WEITERE);
+  // Zum Schluss zuerst, was dieselbe Gruppe noch vorhat, dann die nächsten anderen Termine – beides chronologisch
+  const kommende = alle.filter((a) => !a.vergangen && a.id !== v.id);
+  const eigene = v.organisation ? kommende.filter((a) => a.organisation === v.organisation).slice(0, WEITERE) : [];
+  const weitere = kommende.filter((a) => !eigene.includes(a)).slice(0, WEITERE);
   const titel = textMitSprache(v.titel, sprache);
   const ding = dingFuerTermin({ titel: v.titel.de, kategorie: v.kategorie });
   const status = statusVon(v, angemeldet);
@@ -168,6 +173,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
   const ort = textMitSprache(v.ort, sprache, { platzhalter: true });
   // Hinweis „ganztägig“, sobald der Schlüssel in den Sprachdateien steht (Bedarf: karten.ganztaegig)
   const zeit = uhrzeitText(v, sprache, tk.has('ganztaegig') ? tk('ganztaegig') : null);
+  const [zeitRest, zeitWort] = (zeit ?? '').slice(uhrzeitNackt(beginn, sprache).length).split(/ (?=\p{L}+$)/u);
   const quote = v.plaetze ? Math.min(100, Math.round((angemeldet / v.plaetze) * 100)) : null;
   const verfuegbar = v.plaetze !== null ? Math.max(0, v.plaetze - angemeldet) : null;
   const orgName = v.organisation ? tk(`orgName_${v.organisation}`) : null;
@@ -245,12 +251,23 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
         bildStil={morphStil(`v-${v.slug}-bild`, 'auf-karte')}
         bild={v.bild ? <MedienBild bild={v.bild} sprache={sprache} sizes="100vw" vorladen className="size-full" /> : undefined}
         kennung={
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold max-md:gap-x-3 max-md:gap-y-1">
             {v.organisation && orgName ? (
-              <span className={cn('inline-flex items-center gap-2.5', ORG_TEXT[v.organisation])}>
+              // Zeichen und Name führen zur Seite der Gruppe
+              <Link
+                href={{ pathname: '/organisationen/[organisation]', params: { organisation: SLUG[v.organisation] } }}
+                className={cn(
+                  'group/gruppe -my-1.5 inline-flex min-h-12 items-center gap-2.5 underline decoration-2 underline-offset-4 hover:decoration-4',
+                  ORG_TEXT[v.organisation],
+                )}
+              >
                 <Bild src={LOGOS[v.organisation]} alt="" width={40} height={40} className="size-9 shrink-0 rounded-sm" />
                 {orgName}
-              </span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-5 shrink-0 transition-transform duration-(--dauer-rueckmeldung) group-hover/gruppe:translate-x-1"
+                />
+              </Link>
             ) : null}
             <span>{tk(`kat_${v.kategorie}`)}</span>
             {status && StatusIcon ? (
@@ -264,7 +281,7 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             ) : null}
             {/* Wie bei den Nachrichten: sichtbar sagen, dass die Angaben nur auf Deutsch vorliegen (K-02) */}
             {titel.lang === 'de' ? (
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-info-toenung px-3.5 py-1 text-16 font-bold text-info max-md:px-2.5 max-md:py-0.5">
                 <Languages aria-hidden className="size-4" />
                 {ta('nurDeutsch')}
               </span>
@@ -309,21 +326,26 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
           </dl>
         }
         abriss={
-          <div className="flex flex-1 flex-col justify-between gap-5 md:gap-8">
-            {/* Telefon: Tag und Uhrzeit sprechen für sich, die Bezeichnungen hören nur Bildschirmleser */}
-            <dl className="grid gap-x-8 gap-y-4 md:gap-y-6 md:max-lg:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex flex-1 flex-col justify-between gap-3 md:gap-8">
+            {/* Telefon: Tag und Uhrzeit stehen als ein Bild (links die Tageszahl, rechts Monat, Wochentag und Uhrzeit), darunter Ort
+                und Zielgruppe – wann, wo und für wen im ersten Blick. Die Bezeichnungen hören dort nur Bildschirmleser. */}
+            <dl className="grid gap-x-8 gap-y-4 max-md:grid-cols-[auto_minmax(0,1fr)] max-md:items-center max-md:gap-x-4 max-md:gap-y-0 md:gap-y-6 md:max-lg:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-2 max-md:contents">
                 <dt className="text-18 max-md:sr-only">{t('datum')}</dt>
-                <dd className="flex min-w-0 flex-col md:gap-3">
-                  <strong className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
-                    <span className="zeit text-anzeige-96 leading-none! lg:text-anzeige-144">{teil({ day: 'numeric' })}</span>{' '}
-                    <span className="flex flex-col text-24 leading-tight md:text-30">
+                <dd className="flex min-w-0 flex-col max-md:contents md:gap-3">
+                  <strong className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold max-md:contents">
+                    <span className="zeit text-anzeige-96 leading-none! max-md:row-span-2 lg:text-anzeige-144">
+                      {teil({ day: 'numeric' })}
+                    </span>{' '}
+                    <span className="flex flex-col text-24 leading-tight max-md:flex-row max-md:flex-wrap max-md:gap-x-1.5 max-md:self-end max-md:text-18 md:text-30">
                       <span>{teil({ month: 'long' })}</span>{' '}
-                      <span className="text-20 leading-snug md:text-24">{teil({ weekday: 'long' })}</span>
+                      <span className="text-20 leading-snug max-md:text-18 max-md:leading-tight max-md:font-normal md:text-24">
+                        {teil({ weekday: 'long' })}
+                      </span>
                     </span>
                   </strong>
                   {/* Bei Serien steht der nächste Tag groß, der Rhythmus darunter */}
-                  <span className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-20 leading-snug">
+                  <span className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-20 leading-snug max-md:col-span-2 max-md:row-start-3 max-md:min-h-0 max-md:pt-1 max-md:text-18">
                     {rhythmus ?? teil({ year: 'numeric' })}
                     <Terminstand
                       von={Date.parse(v.beginn)}
@@ -335,19 +357,56 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
                 </dd>
               </div>
               {zeit ? (
-                <div className="flex min-w-0 flex-col gap-2 border-t-2 border-weiss pt-3 md:pt-5 md:max-lg:border-t-0 md:max-lg:pt-0">
+                <div className="flex min-w-0 flex-col gap-2 max-md:col-start-2 max-md:row-start-2 max-md:self-start md:border-t-2 md:border-weiss md:pt-5 md:max-lg:border-t-0 md:max-lg:pt-0">
                   <dt className="text-18 max-md:sr-only">{t('uhrzeit')}</dt>
                   <dd>
                     <strong className="flex flex-wrap items-baseline zeit font-bold">
                       {v.ganztaegig ? (
-                        <span className="text-display-2">{zeit}</span>
+                        <span className="text-30 md:text-display-2">{zeit}</span>
                       ) : (
                         <>
-                          <span className="text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
-                          <span className="text-24 whitespace-pre">{zeit.slice(uhrzeitNackt(beginn, sprache).length)}</span>
+                          <span className="text-36 md:text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
+                          {/* „Uhr“ hat am Telefon keinen Platz neben der Tageszahl; vorgelesen wird es */}
+                          <span className="relative text-20 whitespace-pre md:text-24">
+                            {zeitRest}
+                            {zeitWort ? <span className="max-md:sr-only"> {zeitWort}</span> : null}
+                          </span>
                         </>
                       )}
                     </strong>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            <dl className="flex flex-col gap-1 border-t-2 border-weiss pt-3 text-20 leading-snug md:hidden">
+              <div className="flex items-start gap-3">
+                <dt>
+                  <MapPin aria-hidden className="mt-0.5 size-6" />
+                  <span className="sr-only">{t('ort')}</span>
+                </dt>
+                <dd className="min-w-0 flex-1">
+                  {/* Der Ort selbst führt zur Anfahrt */}
+                  <Link
+                    href={{ pathname: '/kontakt', hash: 'karte' }}
+                    className="-my-2 inline-flex min-h-11 items-center gap-2 font-bold text-weiss underline decoration-2 underline-offset-4 hover:text-weiss hover:decoration-4"
+                  >
+                    <span lang={ort.text ? ort.lang : undefined} className="wrap-break-word hyphens-auto">
+                      {ort.text || (anschrift ?? 'IGMG Wetzlar')}
+                    </span>
+                    <span className="sr-only">: {anschrift ? t('routeAnzeigen') : tWeg('anfahrt.titel')}</span>
+                    <ArrowRight aria-hidden className="size-5 shrink-0" />
+                  </Link>
+                  {ort.text && anschrift ? <span className="block text-18">{anschrift}</span> : null}
+                </dd>
+              </div>
+              {zielgruppe.text ? (
+                <div className="flex items-start gap-3">
+                  <dt>
+                    <UsersRound aria-hidden className="mt-0.5 size-6" />
+                    <span className="sr-only">{tk('zielgruppe')}</span>
+                  </dt>
+                  <dd className="min-w-0 flex-1">
+                    <strong lang={zielgruppe.lang}>{zielgruppe.text}</strong>
                   </dd>
                 </div>
               ) : null}
@@ -563,21 +622,30 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
         </aside>
       </div>
       {programm.length >= ZELT_AB ? <Zeltwand punkte={programm} bogen={Boolean(v.bild) || !ding} /> : null}
-      {weitere.length ? (
-        <section aria-labelledby="ev-weitere" className="bg-sand">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8">
-            <h2 id="ev-weitere" className="text-display-2 font-bold text-balance">
-              {tv('kommend')}
-            </h2>
-            <ul className="border-b-2 border-tinte *:border-t-2 *:border-tinte">
-              {weitere.map((w) => (
-                <li key={w.id}>
-                  <TerminZeile v={w} sprache={sprache} />
-                </li>
+      {eigene.length || weitere.length ? (
+        <div className="bg-sand">
+          <div className="mx-auto grid max-w-(--container-inhalt) gap-14 px-4 py-abschnitt md:px-8">
+            {[
+              { id: 'ev-eigene', liste: eigene, titel: orgName ? tv('vonGruppe', { gruppe: orgName }) : '', org: v.organisation },
+              { id: 'ev-weitere', liste: weitere, titel: tv('kommend'), org: null },
+            ]
+              .filter((a) => a.liste.length)
+              .map((a) => (
+                <section key={a.id} aria-labelledby={a.id} className="grid gap-8">
+                  <h2 id={a.id} className={cn('flex items-center gap-4 text-display-2 font-bold text-balance', a.org && ORG_TEXT[a.org])}>
+                    {a.titel}
+                  </h2>
+                  <ul className="border-b-2 border-tinte *:border-t-2 *:border-tinte">
+                    {a.liste.map((w) => (
+                      <li key={w.id}>
+                        <TerminZeile v={w} sprache={sprache} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
           </div>
-        </section>
+        </div>
       ) : null}
     </Seitenrahmen>
   );
