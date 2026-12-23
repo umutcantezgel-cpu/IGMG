@@ -5,6 +5,7 @@ import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { MeldungFormular } from '@/components/website/formulare/MeldungFormular';
+import { Anliegenkasten } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -26,7 +27,7 @@ export default async function MeldungSeite() {
   const [t, tf] = await Promise.all([getTranslations('meldung'), getTranslations('formulare')]);
   return (
     <Seitenrahmen bereich="keiner" seite="meldung" sprachZiel="/meldung" pfad={[{ label: t('titel') }]}>
-      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Anliegenkasten />} />
       <section id="meldung" aria-labelledby="meldung-titel">
         <Formularblatt
           links={

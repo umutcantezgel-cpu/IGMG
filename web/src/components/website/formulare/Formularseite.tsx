@@ -3,32 +3,39 @@ import { cn } from '@/lib/utils';
 
 /**
  * Kopf der Formularseiten (Musterkatalog 11, „Zeile“): Titel und ein Satz auf der Farbe des Seitenkopfs, ohne Himmel und
- * ohne Muster – neben Feldern bleibt es ruhig. `oben` steht in der Zeile der Kennung (Rückweg).
+ * ohne Muster – neben Feldern bleibt es ruhig. `oben` steht in der Zeile der Kennung (Rückweg), `weiter` unter dem Satz.
+ * `zierde` (`Zierden.tsx`): ab md rechts ein einzelner Gegenstand, der auf der Unterkante des Kopfs steht.
  */
 export function FormularKopf({
   titel,
   untertitel,
   kennung,
   oben,
+  weiter,
+  zierde,
 }: {
   titel: string;
   untertitel?: string;
   kennung?: string;
   oben?: ReactNode;
+  weiter?: ReactNode;
+  zierde?: ReactNode;
 }) {
   return (
     <div className="bg-licht-1 text-licht-text">
-      <div className="mx-auto max-w-(--container-inhalt) px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-12">
+      <div className="relative mx-auto max-w-(--container-inhalt) px-4 pt-4 pb-8 md:px-8 md:pt-6 md:pb-12">
         {kennung || oben ? (
           <div className="flex flex-wrap items-center justify-between gap-x-8">
             {kennung ? <p className="text-18 font-bold text-licht-text-2">{kennung}</p> : null}
             {oben ? <div className="max-md:order-first max-md:w-full">{oben}</div> : null}
           </div>
         ) : null}
-        <div className="flex flex-col gap-3 pt-1">
+        <div className={cn('flex flex-col gap-3 pt-1', zierde && 'md:min-h-44 md:pr-72 lg:pr-88')}>
           <h1 className="text-display-1 font-bold text-balance">{titel}</h1>
           {untertitel ? <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p> : null}
+          {weiter ? <div className="pt-3">{weiter}</div> : null}
         </div>
+        {zierde ? <div className="absolute right-8 -bottom-6 w-60 max-md:hidden lg:w-72">{zierde}</div> : null}
       </div>
     </div>
   );

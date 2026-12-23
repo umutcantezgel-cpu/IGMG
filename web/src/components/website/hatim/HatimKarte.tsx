@@ -31,7 +31,7 @@ export async function HatimStand({ gelesen }: { gelesen: number }) {
 
 /**
  * Laufende Hatim in der Übersicht (B-19, ADR 0055): eine Fläche in Tiefgrün über die ganze Breite – Titel, Anlass und
- * Termine, die große Zahl, die Sternwand mit dem echten Stand, Zahlen und zwei Handlungen. Morph-Paar zur Detailseite.
+ * Termine, die große Zahl, das Regal mit dem echten Stand, Zahlen und zwei Handlungen. Morph-Paar zur Detailseite.
  */
 export async function HatimKarte({ h, sprache }: { h: HatimOeffentlich; sprache: Locale }) {
   const t = await getTranslations('hatim');

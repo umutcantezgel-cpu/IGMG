@@ -4,6 +4,7 @@ import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularKopf } from '@/components/website/formulare/Formularseite';
 import { VoranmeldungFormular } from '@/components/website/formulare/VoranmeldungFormular';
 import { VoranmeldungTestHinweis } from '@/components/website/formulare/VoranmeldungTestHinweis';
+import { Schultasche } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -37,7 +38,7 @@ export default async function VoranmeldungSeite() {
       sprachZiel="/bildung/voranmeldung"
       pfad={[{ label: tp('bildung') }, { label: tp('voranmeldung') }]}
     >
-      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<Schultasche />} />
       <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
         <FormularInsel
           aktion={sendeVoranmeldung}

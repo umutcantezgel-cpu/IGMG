@@ -9,8 +9,13 @@ import { cn } from '@/lib/utils';
 import type { IgmgInhalt, Kennzahl, ZahlArt } from '@/lib/validierung/seiteninhalte/igmg';
 
 import { SPIEGEL } from './spiegel';
+import { Sternfeld } from './Sternfeld';
+import { Teller } from './Teller';
 
 type Kachel = { schluessel: string; label: string; wert: string; zusatz?: Mehrsprachig };
+
+/** Zahl einer gepflegten Kennzahl, sonst null (freier Text oder Platzhalter zeichnet kein Bild) */
+const zahlVon = (k: Kennzahl | null | undefined) => (k && typeof k === 'object' ? k.wert : null);
 
 /** „rund 2.500“ → kleines Wort davor, die Zahl als Bild; Texte ohne Zahl am Ende bleiben ganz. */
 function teile(wert: string): [vor: string, zahl: string] {
@@ -18,11 +23,36 @@ function teile(wert: string): [vor: string, zahl: string] {
   return treffer ? [treffer[1], treffer[2]] : ['', wert];
 }
 
+/** Eine Kennzahl: Zahl als Bild, darunter Bezeichnung und Zusatz. In der Gruppe einer <dl> sind nur dt und dd erlaubt. */
+function Zahl({ kachel, sprache, gross, className }: { kachel: Kachel; sprache: Sprache; gross?: boolean; className?: string }) {
+  const [vor, zahl] = teile(kachel.wert);
+  return (
+    <div className={cn('flex flex-col-reverse justify-end gap-2', className)}>
+      <dt className={cn('leading-snug font-medium text-pretty', gross ? 'text-20 md:text-30' : 'text-20 md:text-24')}>{kachel.label}</dt>
+      {kachel.zusatz ? (
+        <dd className="-order-1 text-18 text-gruen-100">
+          <Text feld={kachel.zusatz} sprache={sprache} />
+        </dd>
+      ) : null}
+      <dd
+        className={cn(
+          'zeit leading-none! font-bold break-words',
+          !/\d/.test(zahl) ? 'text-display-2' : gross ? 'text-[clamp(4.5rem,2rem+10vw,11rem)]' : 'text-ziffer',
+        )}
+      >
+        {vor ? <span className="text-24 font-medium text-gold md:text-30">{vor}</span> : null}
+        {zahl}
+      </dd>
+    </div>
+  );
+}
+
 /**
  * Reiter „Überblick“ (design/IGMGInfo.dc.html Z. 28–44; Plan Marktstart P1): Was die IGMG ist, darunter die Kennzahlen
- * mit Stand und Quelle (Broschüre), darunter das Leitbild. ADR 0055: die Zahlen auf Tiefgrün sind das Bild der Seite.
- * Kennzahlen ohne Angabe entfallen; alte Texte erscheinen
- * unverändert (`formatKennzahl`). IGMG-Zahlen stehen nur hier, nie neben Zahlen der Gemeinde (Plan, Grundsätze).
+ * mit Stand und Quelle (Broschüre), darunter das Leitbild. ADR 0055: Die Zahlen sind das Bild der Seite – ein Teller mit einer
+ * Spirale je Region (`Teller`) und eine Wand mit einem Stern je Zweigstelle (`Sternfeld`); ohne gepflegte Zahl entfällt das Bild.
+ * Kennzahlen ohne Angabe entfallen; alte Texte erscheinen unverändert (`formatKennzahl`). IGMG-Zahlen stehen nur hier, nie neben
+ * Zahlen der Gemeinde (Plan, Grundsätze).
  */
 export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; sprache: Sprache }) {
   const [t, td] = await Promise.all([getTranslations('igmg'), getTranslations('dachverband')]);
@@ -49,6 +79,26 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
   const quelle = z.quelle ? waehle(z.quelle.titel, sprache) : null;
   const quelleHref = z.quelle ? (z.quelle.url[sprache] ?? z.quelle.url.de) : null;
 
+  // Bilder nur aus gepflegten Zahlen; die Grenzen halten das SVG klein, falls sich jemand vertippt
+  const [regionen, moscheen, zweige, eigene] = [
+    zahlVon(z.regionen),
+    zahlVon(z.moscheen),
+    zahlVon(z.zweigstellen),
+    zahlVon(z.region?.zweigstellen),
+  ];
+  const teller =
+    regionen && moscheen && regionen >= 20 && regionen <= 80
+      ? {
+          regionen,
+          blaetter: Math.min(24, Math.max(6, Math.round(moscheen / regionen))),
+          aufbau: Number(/(\d+) im Aufbau/u.exec((typeof z.regionen === 'object' && z.regionen?.zusatz?.de) || '')?.[1] ?? 0),
+        }
+      : null;
+  const feld = zweige && eigene && zweige >= 200 && zweige <= 9000 && eigene < zweige ? { gesamt: zweige, davon: eigene } : null;
+  const imFeld = (k: Kachel) => Boolean(feld) && (k.schluessel === 'zweigstellen' || k.schluessel === 'region');
+  const amTeller = kacheln.filter((k) => !imFeld(k));
+  const region = z.region?.name ?? '';
+
   return (
     <>
       <section aria-labelledby="igmg-ueberblick" className={cn(SPIEGEL, 'py-abschnitt')}>
@@ -69,7 +119,12 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
           strich={1.5}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
         />
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-14 md:px-8">
+        <div
+          className={cn(
+            'mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 py-abschnitt md:gap-y-14 md:px-8',
+            teller && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+          )}
+        >
           <div className="flex flex-col gap-4">
             <h2 id="igmg-zahlen" className="text-display-2 font-bold text-balance">
               {t('zahlenTitel')}
@@ -95,51 +150,47 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
               </p>
             ) : null}
           </div>
-          {/* Die erste Zahl (der ganze Verband) und die letzte (unsere Region) nehmen die volle Breite, die übrigen stehen zu zweit */}
-          <dl className="grid border-b-2 border-gold md:grid-cols-2 md:gap-x-16">
-            {kacheln.map((kachel, i) => {
-              const breit = i === 0 || (i === kacheln.length - 1 && kacheln.length % 2 === 0);
-              const [vor, zahl] = teile(kachel.wert);
-              return (
-                <div
-                  key={kachel.schluessel}
-                  className={cn(
-                    'flex flex-col-reverse justify-end gap-x-16 gap-y-2 border-t-2 border-gold py-6 md:py-9',
-                    breit && 'md:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end',
-                  )}
-                >
-                  <dt
-                    className={cn(
-                      'text-20 leading-snug font-medium text-pretty md:text-24',
-                      breit && 'lg:col-start-2 lg:row-start-1 lg:pb-2 lg:text-30',
-                    )}
-                  >
-                    {kachel.label}
-                  </dt>
-                  {/* In der Gruppe einer <dl> sind nur dt und dd erlaubt (axe „definition-list“) – der Zusatz ist ein zweites dd */}
-                  {kachel.zusatz ? (
-                    <dd className={cn('-order-1 text-18 text-gruen-100', breit && 'lg:order-none lg:col-start-2')}>
-                      <Text feld={kachel.zusatz} sprache={sprache} />
-                    </dd>
-                  ) : null}
-                  <dd
-                    className={cn(
-                      'zeit leading-none! font-bold break-words',
-                      /\d/.test(zahl)
-                        ? breit
-                          ? 'text-[clamp(4.5rem,2rem+10vw,11rem)]'
-                          : 'text-ziffer md:max-lg:text-[3.75rem]'
-                        : 'text-display-2',
-                    )}
-                  >
-                    {vor ? <span className="text-24 font-medium text-gold md:text-30">{vor}</span> : null}
-                    {zahl}
-                  </dd>
-                </div>
-              );
-            })}
+          {teller ? (
+            <figure className="m-0 flex flex-col items-center gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <Teller
+                {...teller}
+                eigene={Boolean(region)}
+                className="h-auto w-full max-w-184 overflow-visible lg:-mr-16 lg:w-[calc(100%+4rem)]"
+              />
+              <figcaption className="max-w-text text-center text-18 text-pretty text-gruen-100">
+                {t('tellerText')} {region ? t('tellerRegion', { name: region }) : null}
+              </figcaption>
+            </figure>
+          ) : null}
+          <dl className={cn('grid content-start gap-y-9', !teller && 'gap-x-16 md:grid-cols-2')}>
+            {amTeller.map((k) => (
+              <Zahl key={k.schluessel} kachel={k} sprache={sprache} />
+            ))}
           </dl>
         </div>
+        {feld ? (
+          // Wand aus Sternen: jede Zweigstelle einer, unsere Region zuerst
+          <div className="border-t-4 border-gold">
+            <dl className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt pb-10 md:grid-cols-2 md:px-8">
+              {kacheln
+                .filter(imFeld)
+                .toReversed()
+                .map((k) => (
+                  <Zahl
+                    key={k.schluessel}
+                    kachel={k}
+                    sprache={sprache}
+                    gross
+                    className={cn('h-full', k.schluessel === 'zweigstellen' && 'md:items-end md:text-right')}
+                  />
+                ))}
+            </dl>
+            <Sternfeld {...feld} />
+            <p className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-abschnitt text-18 text-pretty text-gruen-100 md:px-8">
+              {t('sternfeldText', { name: region })}
+            </p>
+          </div>
+        ) : null}
       </section>
       {inhalt.leitbild.punkte.length ? (
         <section aria-labelledby="igmg-leitbild" className={cn(SPIEGEL, 'py-abschnitt')}>

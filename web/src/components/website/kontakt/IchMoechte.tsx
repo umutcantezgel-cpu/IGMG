@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { Link } from '@/i18n/link';
+import { cn } from '@/lib/utils';
 
 /** Ziele der Satz-Navigation: Sprung auf dieser Seite (`#…`) oder eigene Seite. */
 const ZIELE = {
@@ -14,45 +16,67 @@ const ZIELE = {
 } as const;
 type Anliegen = keyof typeof ZIELE;
 
-const ZEILE =
-  'group flex min-h-16 druck items-center justify-between gap-6 border-t-2 border-tinte px-1 py-3 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-kobalt hover:text-weiss md:px-4 md:py-4 md:text-36';
+/** Glasur je Schild; links die Wege auf dieser Seite, rechts die auf eine eigene */
+const GLASUR: Record<Anliegen, string> = {
+  nachricht: 'bg-koralle text-weiss outline-weiss hover:text-weiss',
+  besuch: 'bg-tuerkis text-weiss outline-weiss hover:text-weiss',
+  weg: 'bg-gruen-800 text-weiss outline-weiss hover:text-weiss',
+  gebetszeiten: 'bg-gruen-950 text-weiss outline-weiss hover:text-weiss',
+  kind: 'bg-gold text-tinte outline-tinte hover:text-tinte',
+  mitglied: 'bg-kobalt text-weiss outline-weiss hover:text-weiss',
+  spenden: 'bg-tuerkis text-weiss outline-weiss hover:text-weiss',
+};
+const NEIGUNG = [-1.6, 1.2, -0.8, 1.4, -1.1, 0.9, -1.5];
 
 /**
- * Satz-Navigation (Musterkatalog 6): Man liest sein eigenes Anliegen statt der Gliederung der Gemeinde. Der Satzanfang
- * steht groß daneben und haftet; jede Zeile ist ein Weg. Türkisch bildet ganze Sätze („… istiyorum“), nicht deutsche
- * Bausteine. `weg` nur, wenn die Seite eine Anfahrt zeigt.
+ * Satz-Navigation (Musterkatalog 6) als Wegweiser: Man liest sein eigenes Anliegen statt der Gliederung der Gemeinde. Am Pfahl
+ * zeigen die Schilder nach links zu Stellen auf dieser Seite, nach rechts zu eigenen Seiten; am Telefon alle nach rechts.
+ * Türkisch bildet ganze Sätze („… istiyorum“), nicht deutsche Bausteine. `weg` nur, wenn die Seite eine Anfahrt zeigt.
+ * Vorbild: Wegsteine (Menzil taşı) an den Straßen, der Schaft achteckig, oben ein Stern.
  */
 export async function IchMoechte({ mitWeg }: { mitWeg: boolean }) {
   const t = await getTranslations('kontakt.moechte');
   const anliegen = (Object.keys(ZIELE) as Anliegen[]).filter((a) => a !== 'weg' || mitWeg);
   return (
-    <nav
-      aria-labelledby="kontakt-moechte"
-      className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-6 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(min-content,5fr)_minmax(0,7fr)]"
-    >
-      <h2 id="kontakt-moechte" className="text-display-1 font-bold text-balance lg:sticky lg:top-32 lg:self-start">
-        {t('titel')}
-      </h2>
-      <ul className="border-b-2 border-tinte">
-        {anliegen.map((a) => {
-          const ziel = ZIELE[a];
-          return (
-            <li key={a}>
-              {ziel.startsWith('#') ? (
-                <a href={ziel} className={ZEILE}>
-                  {t(a)}
-                  <ArrowDown aria-hidden className="size-7 shrink-0 md:size-9" />
-                </a>
-              ) : (
-                <Link href={ziel as Exclude<typeof ziel, `#${string}`>} className={ZEILE}>
-                  {t(a)}
-                  <ArrowRight aria-hidden className="size-7 shrink-0 md:size-9" />
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-labelledby="kontakt-moechte" className="overflow-clip pt-abschnitt">
+      <div className="wegweiser relative mx-auto max-w-(--container-inhalt) px-4 pb-24 md:px-8 md:pb-36">
+        <span aria-hidden className="wegweiser-pfahl" />
+        <span aria-hidden className="wegweiser-stern bg-gold sternform" />
+        <h2 id="kontakt-moechte" className="wegweiser-titel text-display-1 font-bold text-balance">
+          {t('titel')}
+        </h2>
+        <ul className="wegweiser-schilder">
+          {anliegen.map((a, i) => {
+            const ziel = ZIELE[a];
+            const hier = ziel.startsWith('#');
+            const Pfeil = hier ? ArrowDown : ArrowRight;
+            const inhalt = (
+              <>
+                <span className="min-w-0 flex-1 text-balance">{t(a)}</span>
+                <Pfeil aria-hidden className="size-7 shrink-0 md:size-9" />
+              </>
+            );
+            const klasse = cn('wegweiser-schild', GLASUR[a]);
+            return (
+              <li
+                key={a}
+                data-seite={hier ? 'links' : 'rechts'}
+                style={{ '--neigung': `${NEIGUNG[i % NEIGUNG.length]}deg` } as CSSProperties}
+              >
+                {hier ? (
+                  <a href={ziel} className={klasse}>
+                    {inhalt}
+                  </a>
+                ) : (
+                  <Link href={ziel as Exclude<typeof ziel, `#${string}`>} className={klasse}>
+                    {inhalt}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }

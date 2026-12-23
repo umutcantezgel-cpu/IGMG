@@ -63,20 +63,26 @@ function KursZeiten({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache })
   );
 }
 
+/** Einbände in der Reihenfolge der Rahlen (`korankurse/Rahle.tsx`) */
+const EINBAND = ['bg-koralle', 'bg-kobalt', 'bg-gruen-700', 'bg-tuerkis'] as const;
+
 /**
- * Kurs als Registereintrag (Musterkatalog 4): links Tage und Uhrzeit riesig, darunter die eine Handlung; rechts Titel,
- * Zielgruppe und Inhalte. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
+ * Kurs als aufgeschlagenes Buch (ADR 0055): auf der linken Seite Tage und Uhrzeit riesig, darunter die eine Handlung; auf der
+ * rechten Titel, Zielgruppe und Inhalte; Einband und Lesezeichen mit der Nummer wie auf der Rahle darüber. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
  * (Namensraum kurskarte), Kursdaten aus der Tabelle kurs. Serverkomponente, ohne Interaktion im Browser (K-12).
  */
 export async function CourseCard({
   kurs,
   sprache,
   bild,
+  nr,
 }: {
   kurs: KursDaten;
   sprache: Sprache;
   /** Bild aus der Mediathek; ohne Bild tragen die Uhrzeiten den Eintrag */
   bild?: BildDaten | null;
+  /** Nummer des Kurses auf dem Lesezeichen */
+  nr: number;
 }) {
   const t = await getTranslations('kurskarte');
   const titel = textMitSprache(kurs.titel, sprache).text;
@@ -95,8 +101,11 @@ export async function CourseCard({
   const StatusIcon = status.Icon;
 
   return (
-    <article className="grid gap-x-12 gap-y-6 border-t-2 border-tinte py-8 md:py-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
-      <div className="flex min-w-0 flex-col items-start gap-3 lg:col-start-2 lg:row-start-1">
+    <article className={cn('kursbuch', EINBAND[(nr - 1) % EINBAND.length])}>
+      <span aria-hidden className="kursbuch-zeichen zeit text-36 leading-none font-bold">
+        {nr}
+      </span>
+      <div className="flex min-w-0 flex-col items-start gap-3 max-lg:pr-14 lg:col-start-2 lg:row-start-1">
         <span
           className={cn('inline-flex min-h-9 items-center gap-2 rounded-pill px-4 py-1 text-16 leading-tight font-bold', status.klasse)}
         >

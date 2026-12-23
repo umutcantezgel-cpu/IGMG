@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { OrgCard } from '@/components/website/OrgCard';
+import { Fliese } from '@/components/website/ornament/Fliese';
 import { Text } from '@/components/website/Text';
 import { netzwerkZielSprache } from '@/lib/dachverband/netzwerk';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -86,11 +87,18 @@ export async function Struktur({ inhalt, sprache }: { inhalt: IgmgInhalt; sprach
                 <li
                   key={verein.name}
                   className={cn(
-                    'group relative grid items-center gap-x-8 gap-y-0.5 border-t-2 border-tinte py-4 md:grid-cols-2',
+                    'group relative grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-0.5 border-t-2 border-tinte py-4 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8',
                     href && 'transition-colors duration-(--dauer-rueckmeldung) hover:bg-sand',
                   )}
                 >
-                  <h3 className="text-24 leading-tight font-bold max-md:pr-14">
+                  {/* Jede Einrichtung hat ihre eigene Fliese aus dem Namen, als Stern geschnitten */}
+                  <span
+                    aria-hidden
+                    className="block sternform motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-hover:rotate-45 max-md:row-span-2"
+                  >
+                    <Fliese kennung={verein.name} className="aspect-square h-auto w-full" />
+                  </span>
+                  <h3 className="text-24 leading-tight font-bold max-md:pr-14 md:text-30">
                     {href ? (
                       <a
                         href={href}
@@ -110,7 +118,12 @@ export async function Struktur({ inhalt, sprache }: { inhalt: IgmgInhalt; sprach
                       verein.name
                     )}
                   </h3>
-                  <Text feld={verein.bereich} sprache={sprache} als="p" className="pr-12 text-18 leading-snug text-pretty text-tinte-2" />
+                  <Text
+                    feld={verein.bereich}
+                    sprache={sprache}
+                    als="p"
+                    className="pr-12 text-18 leading-snug text-pretty text-tinte-2 max-md:col-start-2"
+                  />
                 </li>
               );
             })}

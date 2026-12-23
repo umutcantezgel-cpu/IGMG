@@ -1,10 +1,83 @@
-/* Hatim-Sterne: Schraffur für „übernommen“ (Muster statt nur Farbe, WCAG 1.4.1) und der Auftritt in sechs Gruppen. */
-.hatim-schraffur {
-  background: repeating-linear-gradient(
-    45deg,
-    var(--color-tuerkis-hell) 0 calc(var(--spacing) * 0.75),
-    transparent calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.75)
-  );
+/* Regal der Hatim: Bretter aus Holz, Bände in drei Glasuren, Lücken für übernommene Cüz; Auftritt in sechs Gruppen. */
+.hatim-regal {
+  --brett: color-mix(in oklab, var(--color-gold) 58%, var(--color-tinte));
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  row-gap: 1.25rem;
+  & > li {
+    height: clamp(7rem, 15vw, 13rem);
+    padding: 0 2px;
+    border-bottom: 0.875rem solid var(--brett);
+    box-shadow: 0 0.5rem 0 -1px color-mix(in oklab, var(--brett) 55%, black);
+  }
+}
+.hatim-band {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: clip;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.hatim-nummer {
+  position: absolute;
+  inset: 14% 0 auto;
+  height: 33%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.hatim-frei {
+  color: var(--color-gold);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 22%, rgb(255 255 255 / 0.14) 48%, transparent 74%, rgb(0 0 0 / 0.28)),
+    var(--color-koralle);
+  .hatim-regal > li:nth-child(3n + 2) & {
+    background-color: var(--color-kobalt);
+  }
+  .hatim-regal > li:nth-child(3n) & {
+    background-color: var(--color-tuerkis);
+  }
+  & .hatim-nummer {
+    color: var(--color-weiss);
+  }
+}
+.hatim-gelesen {
+  color: var(--color-gruen-950);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 20%, rgb(255 255 255 / 0.35) 48%, transparent 76%, rgb(0 0 0 / 0.2)),
+    var(--color-gold);
+}
+/* Lücke: dunkles Fach mit gestricheltem Umriss */
+.hatim-luecke {
+  color: var(--color-weiss);
+  background: linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.3));
+  outline: 2px dashed var(--color-tuerkis-hell);
+  outline-offset: -5px;
+}
+.hatim-probe {
+  display: block;
+  width: 1.5rem;
+  height: 3rem;
+  & .hatim-luecke {
+    outline-offset: -2px;
+  }
+}
+@media (width >= 48rem) {
+  .hatim-regal {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    row-gap: 2rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Der Band kommt ein Stück aus dem Regal */
+  .hatim-regal a .hatim-band {
+    transition: translate var(--dauer-geste) var(--ease-eintritt);
+  }
+  .hatim-regal a:hover .hatim-band:not(.hatim-luecke) {
+    translate: 0 -0.75rem;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hatim-stern {

@@ -4,15 +4,15 @@ import { type AmtszeitQuelle, amtszeitenLinie } from './amtszeiten';
 
 /**
  * Gemeinsame Achse der Vorsitzenden (AUFTRAG 4, ADR 0055): ein Balken je Amtszeit, Länge nach Jahren, schmale Fuge an
- * jedem Wechsel; die laufende Amtszeit in Koralle. Darunter Anfangsjahr, volle Jahrzehnte (ab md) und „Heute“. Die Zeilen
- * darunter nehmen dieselbe Achse auf; ab md bleibt sie oben stehen, damit jeder Balken lesbar ist. Statisch und reines Bild (`aria-hidden`): Jede Amtszeit steht mit Jahren als Zeile.
+ * jedem Wechsel; die laufende Amtszeit in Koralle. Darunter Anfangsjahr, volle Jahrzehnte (ab md) und „Heute“. Übersicht
+ * über der Stammtafel. Statisch und reines Bild (`aria-hidden`): Jede Amtszeit steht mit Jahren als Medaillon.
  */
 export function Amtszeiten({ liste, heuteJahr, heute }: { liste: readonly AmtszeitQuelle[]; heuteJahr: number; heute: string }) {
   const linie = amtszeitenLinie(liste, heuteJahr);
   if (!linie) return null;
   const lage = (anteil: number) => ({ left: `${anteil * 100}%` }) as CSSProperties;
   return (
-    <div aria-hidden className="flex flex-col gap-3 bg-papier md:sticky md:top-0 md:z-10 md:pt-6 md:pb-2">
+    <div aria-hidden className="flex flex-col gap-3">
       <div className="relative h-4 md:h-5">
         {linie.abschnitte.map((a) => (
           <span

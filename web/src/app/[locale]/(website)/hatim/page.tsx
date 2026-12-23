@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Hatim (AUFTRAG 3.10, B-19): laufende gemeinsame Hatims als Sternwand mit dem echten Stand der 30 Cüz und dem Weg zur
+ * Hatim (AUFTRAG 3.10, B-19): laufende gemeinsame Hatims als Regal mit dem echten Stand der 30 Cüz und dem Weg zur
  * Übernahme (Mein Bereich, Konto nötig), darunter die drei Schritte zum Mitmachen und die vollendeten Hatims. Statisch; ohne Funktionsschalter „hatim“ (zur Bauzeit) gibt es die Seite nicht.
  */
 export default async function HatimSeite() {
@@ -55,7 +55,7 @@ export default async function HatimSeite() {
         </section>
       ) : null}
 
-      {/* Läuft keine Hatim, wartet die leere Wand; ihre Sterne führen schon jetzt zu den 30 Cüz im Koran-Leser */}
+      {/* Läuft keine Hatim, wartet das volle Regal; seine Bände führen schon jetzt zu den 30 Cüz im Koran-Leser */}
       {liste.length === 0 ? (
         <section aria-labelledby="hatim-leer" className="mt-10 bg-gruen-950 text-weiss md:mt-14">
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8">

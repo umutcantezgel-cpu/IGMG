@@ -1,40 +1,35 @@
 import { Check } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Packliste } from './Packliste';
 
 /**
- * Abschnitt „Allgemeine Informationen“ (design/QuranCourses.dc.html Z29–35, Blatt S19 Abschnitt 3): Voraussetzungen und
- * „Was Sie mitbringen sollten“ als zwei große Listen, ruhig auf Papier nach der blauen Fläche. Feste Texte aus
- * messages/bereiche/korankurse.json.
+ * Abschnitt „Allgemeine Informationen“ (design/QuranCourses.dc.html Z29–35, Blatt S19 Abschnitt 3): „Was Sie mitbringen sollten“ als
+ * Dinge auf dem Tisch, daneben die Voraussetzungen als große Zeilen. Feste Texte aus messages/bereiche/korankurse.json.
  */
 export async function AllgemeineInformationen() {
   const t = await getTranslations('korankurse');
   return (
-    <section aria-labelledby="info">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-10 md:px-8">
-        <h2 id="info" className="text-display-2">
+    <section aria-labelledby="info" className="bg-gold text-tinte">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-12 px-4 py-abschnitt md:gap-16 md:px-8">
+        <h2 id="info" className="text-display-2 font-bold">
           {t('infoUeberschrift')}
         </h2>
-        <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-          <Liste ueberschrift={t('voraussetzungen')} eintraege={[t('vor1'), t('vor2'), t('vor3'), t('vor4')]} />
-          <Liste ueberschrift={t('mitbringen')} eintraege={[t('mit1'), t('mit2'), t('mit3'), t('mit4')]} />
+        <div className="flex flex-col gap-8">
+          <h3 className="text-24 font-bold md:text-36">{t('mitbringen')}</h3>
+          <Packliste eintraege={[t('mit1'), t('mit2'), t('mit3'), t('mit4')]} />
+        </div>
+        <div className="grid gap-x-16 gap-y-5 border-t-2 border-tinte pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <h3 className="text-24 font-bold md:text-36">{t('voraussetzungen')}</h3>
+          <ul className="grid gap-x-12 gap-y-3 md:grid-cols-2">
+            {[t('vor1'), t('vor2'), t('vor3'), t('vor4')].map((eintrag) => (
+              <li key={eintrag} className="flex items-start gap-3 text-20 leading-snug font-medium md:text-24">
+                <Check aria-hidden className="mt-0.5 size-7 shrink-0" />
+                {eintrag}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
-  );
-}
-
-function Liste({ ueberschrift, eintraege }: { ueberschrift: string; eintraege: string[] }) {
-  return (
-    <div>
-      <h3 className="pb-4 text-24 md:text-30">{ueberschrift}</h3>
-      <ul className="border-t-2 border-tinte">
-        {eintraege.map((eintrag) => (
-          <li key={eintrag} className="flex items-start gap-3 border-b border-tinte/25 py-3 text-20 leading-snug">
-            <Check aria-hidden className="mt-0.5 size-6 shrink-0 text-tuerkis" />
-            {eintrag}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

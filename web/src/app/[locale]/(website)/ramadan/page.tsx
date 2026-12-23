@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/website/PageHeader';
 import { FastenbogenLive } from '@/components/website/ramadan/FastenbogenLive';
 import { RamadanBegleiter } from '@/components/website/ramadan/RamadanBegleiter';
 import { Ramadanrosette } from '@/components/website/ramadan/Ramadanrosette';
+import { Sofra } from '@/components/website/ramadan/Sofra';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { Link } from '@/i18n/link';
@@ -33,8 +34,6 @@ import { ladeBesondereTage } from '@/server/queries/kalender';
 
 export const ensureStatic = 'navigation';
 
-const TEXTLINK =
-  'inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
 /** Nachtblau zwischen Morgen und Abend: Farbe der Fliesenkante, aus der beide Hälften des Fastenbogens herauswachsen */
 const NACHTKANTE = 'color-mix(in oklab, var(--color-kobalt) 46%, black)';
 const MUSTER = 'top-auto h-24 md:h-36 [&_.buehne-lichtkegel]:mask-none [&_.buehne-lichtkegel]:opacity-60 [&_.buehne-schein]:hidden';
@@ -72,7 +71,8 @@ function Begleitung({ sprache, className }: { sprache: Locale; className?: strin
  * („beginnt voraussichtlich am …“) und – mit Schalter `ramadan_vorschau` – die Imsakiye als Vorschau. In beiden Zweigen der
  * Ramadan-Begleiter der IGMG und die Erklärung zu Zakat, Fitra und Kurban (Plan Marktstart P7).
  * Aufbau (ADR 0055): der Monat als Rosette aus 30 Fliesen, Imsak und Iftar als Paar aus Morgen und Abend, die Imsakiye als
- * Rolle mit stehendem Kopf, dann als Bruch die Nächte in großen Fliesen auf Tiefgrün und die Angaben der Gemeinde.
+ * Rolle mit stehendem Kopf, dann als Bruch die Nächte in großen Fliesen auf Tiefgrün und die Hinweise der Gemeinde neben der
+ * gedeckten Iftar-Tafel (`Sofra`).
  */
 export default async function RamadanSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -93,7 +93,7 @@ export default async function RamadanSeite() {
   if (!zeitraum) {
     return (
       <Seitenrahmen bereich="islam" seite="ramadan" sprachZiel="/ramadan" pfad={pfad}>
-        <PageHeader kennung={t('kennung')} titel={t('titelOhneJahr')} untertitel={t('untertitel')} />
+        <PageHeader wand="islam" kennung={t('kennung')} titel={t('titelOhneJahr')} untertitel={t('untertitel')} />
         <Begleitung sprache={sprache} className="mt-abschnitt-klein" />
       </Seitenrahmen>
     );
@@ -137,6 +137,7 @@ export default async function RamadanSeite() {
       {/* Am Telefon steht der Text auf dem reinen Verlauf, die Fliesenwand beginnt erst hinter der Rosette */}
       <div className="max-lg:[&_.himmel-raster]:top-auto max-lg:[&_.himmel-raster]:h-[27rem] max-lg:[&_.himmel-raster]:mask-t-from-50% md:max-lg:[&_.himmel-raster]:h-[38rem]">
         <PageHeader
+          wand="islam"
           kennung={t('kennung')}
           titel={titel}
           untertitel={t('untertitel')}
@@ -348,32 +349,37 @@ export default async function RamadanSeite() {
         </div>
       </section>
 
-      <section aria-labelledby="ramadan-gemeinde" className="print:hidden">
-        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-start gap-x-14 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
-          <div className="flex flex-col gap-4">
-            <h2 id="ramadan-gemeinde" className="text-display-2 font-bold text-balance">
+      {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
+      <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-koralle text-weiss print:hidden">
+        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
+          <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-lg:mb-2 md:max-lg:mx-auto md:max-lg:w-2xl md:max-lg:translate-x-0 lg:order-2 lg:-my-32 lg:w-[128%] lg:translate-x-0" />
+          <div className="flex flex-col gap-8">
+            <h2 id="ramadan-gemeinde" className="text-display-1 font-bold text-balance">
               {t('gemeinde.titel')}
             </h2>
-            <Link href="/spenden" className={TEXTLINK}>
+            <dl className="border-b-2 border-weiss">
+              {(['teravih', 'fitre', 'iftar'] as const).map((k) => (
+                <div key={k} className="flex flex-col gap-1 border-t-2 border-weiss py-5 md:py-6">
+                  <dt className="font-display text-30 leading-tight font-bold">{t(`gemeinde.${k}Titel`)}</dt>
+                  <dd className="text-18 text-pretty md:text-20">{t(`gemeinde.${k}`)}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link
+              href="/spenden"
+              className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-papier px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte"
+            >
               {t('gemeinde.spendenLink')}
               <ArrowRight aria-hidden className="size-5" />
             </Link>
           </div>
-          <dl className="border-b-2 border-tinte">
-            {(['teravih', 'fitre', 'iftar'] as const).map((k) => (
-              <div
-                key={k}
-                className="grid gap-x-10 gap-y-1 border-t-2 border-tinte py-5 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:py-7"
-              >
-                <dt className="font-display text-24 leading-tight font-bold md:text-30">{t(`gemeinde.${k}Titel`)}</dt>
-                <dd className="text-18 text-pretty text-tinte-2">{t(`gemeinde.${k}`)}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
 
-      <Lichterband kante="var(--color-sand)" />
+      {/* Raster als Rahmen: Der Abstand über den Lichtern bleibt im Band, sonst stünde ein heller Streifen darüber */}
+      <div className="grid">
+        <Lichterband kante="var(--color-sand)" />
+      </div>
 
       <Begleitung sprache={sprache} />
     </Seitenrahmen>

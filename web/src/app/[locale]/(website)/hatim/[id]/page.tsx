@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/hatim/[i
   });
 }
 
-/** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und die Sternwand der 30 Cüz mit Stand (ohne Namen);
- * jeder Stern führt in den Koran-Leser. */
+/** Hatim im Detail (B-19): die große Zahl, der Weg zur Übernahme und das Regal der 30 Cüz mit Stand (ohne Namen);
+ * jeder Band führt in den Koran-Leser. */
 export default function HatimDetailSeite({ params }: PageProps<'/[locale]/hatim/[id]'>) {
   return (
     <Suspense fallback={null}>

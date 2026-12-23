@@ -18,10 +18,10 @@ export type PersonKarte = {
   seit?: string;
   /** Zeitraum, z. B. „1978–1979“ oder „2025 – Heute“. */
   zeitraum?: string;
-  /** Laufende Amtszeit: Zeitraum und Balken in Koralle. */
+  /** Laufende Amtszeit: Medaillon in Koralle. */
   aktuell?: boolean;
-  /** Lage des Balkens auf der gemeinsamen Achse der Amtszeiten (0…1). */
-  strecke?: { anfang: number; laenge: number } | null;
+  /** Dauer der Amtszeit in Jahren: Größe des Medaillons, je Jahr ein Blatt. */
+  jahre?: number | null;
   /** Aufgaben (Vorstand) oder Errungenschaften (Chronik). */
   liste?: Mehrsprachig[];
   email?: string;
@@ -30,11 +30,45 @@ export type PersonKarte = {
 };
 
 /**
- * Eine Person als Zeile eines Registers (ADR 0055, vorher Karte C10). Varianten: board (das Amt groß, Aufgaben, E-Mail)
- * und leader (Zeitraum groß, Errungenschaften, darüber der Balken der Amtszeit auf der Achse, die alle Zeilen teilen).
+ * Medaillon einer Amtszeit: so groß wie ihre Dauer, ringsum ein Blatt je Jahr. Die laufende steht in Koralle.
+ * Vorbild: osmanische Stammtafeln auf Rollen (Silsilenâme), Kreis an Kreis auf einer Linie.
+ */
+function Medaillon({ zeitraum, jahre, aktuell }: { zeitraum: string; jahre: number; aktuell?: boolean }) {
+  const n = Math.max(1, jahre);
+  // Blätter außen, nie dichter als bei zwölf Jahren
+  const winkel = 360 / Math.max(n, 12);
+  return (
+    <div
+      className={cn('silsile-medaillon', aktuell ? 'text-koralle' : 'text-kobalt')}
+      style={{ '--jahre': Math.min(n, 14) } as CSSProperties}
+    >
+      <svg aria-hidden="true" viewBox="-100 -100 200 200" className="absolute inset-0 size-full overflow-visible">
+        <circle r={78} fill="currentColor" />
+        <circle r={71} className="fill-none stroke-gold" strokeWidth={2} />
+        <circle r={84} className="fill-none stroke-gold" strokeWidth={2} />
+        {Array.from({ length: n }, (_, i) => (
+          <path
+            key={i}
+            d="M0-86c7 4 8 12 0 19c-8-7-7-15 0-19z"
+            transform={`rotate(${(i - (n - 1) / 2) * winkel}) translate(0 -14)`}
+            className="fill-gold"
+          />
+        ))}
+      </svg>
+      <p className="relative zeit leading-none! font-bold text-balance text-weiss">
+        {/* Umbruch erst nach dem Strich, auch bei „2025 – Heute“ */}
+        {zeitraum.replace(' –', '\u00a0–')}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Eine Person (ADR 0055, vorher Karte C10). Varianten: board (ein Sitzkissen im Rund: das Amt groß, Aufgaben, E-Mail)
+ * und leader (ein Medaillon der Stammtafel mit dem Zeitraum, daneben Name oder Rolle und Errungenschaften).
  * Server-Komponente ohne Interaktion außer dem Mail-Link. Platzhalter „[…]“ erscheinen nicht (`angabe`): Fehlt der Name,
  * trägt das Amt die Hauptzeile (dann nicht noch einmal darunter); fehlt die Telefonnummer, entfällt ihre Zeile. Ohne Namen
- * und ohne Amt gibt es keine Zeile. Farbe und Linien erbt die Zeile von ihrer Fläche (`currentColor`).
+ * und ohne Amt gibt es keine Zeile. Farbe und Linien erbt sie von ihrer Fläche (`currentColor`).
  */
 export async function PersonCard({ person, variante, sprache }: { person: PersonKarte; variante: 'board' | 'leader'; sprache: Sprache }) {
   const t = await getTranslations('personCard');
@@ -49,107 +83,82 @@ export async function PersonCard({ person, variante, sprache }: { person: Person
   const titel = name ?? rolle;
   if (!titel) return null;
 
-  // Chronik ohne Namen: Die Rolle ist in jeder Zeile gleich – sie steht leise neben dem Zeitraum, die Arbeit trägt die Zeile
+  // Chronik ohne Namen: Die Rolle ist in jeder Zeile gleich – sie steht leise über der Arbeit, die trägt die Zeile
   const leise = leader && !name;
 
   const kopf = (
-    <div className={cn('flex flex-col gap-1', leise && 'max-lg:self-center max-lg:justify-self-end max-lg:text-right')}>
+    <div className="flex flex-col gap-1">
       <h3
         lang={name ? undefined : rollenSprache}
         className={cn(
           'text-balance break-words',
           leise
-            ? 'font-text text-16 leading-tight font-normal tracking-normal text-tinte-2 md:text-18'
-            : cn('font-bold', leader ? 'text-24 leading-snug md:text-30' : 'text-display-2'),
+            ? 'font-text text-18 leading-tight font-normal tracking-normal text-tinte-2'
+            : cn('font-bold', leader ? 'text-24 leading-snug md:text-30' : 'kissen-titel'),
         )}
       >
         {titel}
       </h3>
       {name && rolle ? (
-        <p lang={rollenSprache} className={cn('font-medium', leader ? 'text-18' : 'text-24 leading-tight')}>
+        <p lang={rollenSprache} className={cn('font-medium', leader ? 'text-18' : 'text-20 leading-tight md:text-24')}>
           {rolle}
         </p>
       ) : null}
     </div>
   );
-  const liste =
-    eintraege.length > 0 ? (
-      <>
-        <h4 className="sr-only">{leader ? t('errungenschaften') : t('aufgaben')}</h4>
-        {/* Trennpunkte vor jedem Eintrag; am Zeilenanfang liegen sie außerhalb und sind abgeschnitten */}
-        <div className="overflow-clip">
-          <ul
-            className={cn('-ml-6 flex flex-wrap', leader ? 'text-18 leading-snug md:text-20 md:leading-normal' : 'text-18 leading-normal')}
-          >
-            {eintraege.map((e, i) => (
-              <li key={i} lang={e.lang} className="relative pl-6 before:absolute before:left-2.5 before:font-bold before:content-['·']">
-                {e.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </>
-    ) : null;
 
   if (leader) {
     return (
-      <article
-        data-variante={variante}
-        className={cn(
-          'relative grid gap-x-10 gap-y-2.5 border-t-2 border-linie pt-6 pb-8 md:pt-8 md:pb-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-y-2',
-          leise && 'max-lg:grid-cols-[auto_minmax(0,1fr)]',
-        )}
-      >
-        {person.strecke ? (
-          <span
-            aria-hidden
-            className={cn('absolute -top-1.75 h-3 rounded-pill', person.aktuell ? 'bg-koralle' : 'bg-kobalt')}
-            style={{ left: `${person.strecke.anfang * 100}%`, width: `${person.strecke.laenge * 100}%` } as CSSProperties}
-          />
-        ) : null}
-        {person.zeitraum ? (
-          <p
-            className={cn(
-              'zeit text-display-2 leading-none! font-bold whitespace-nowrap lg:row-span-2 lg:text-[clamp(3rem,4.2vw,4rem)]',
-              person.aktuell && 'text-koralle',
-            )}
-          >
-            {person.zeitraum}
-          </p>
-        ) : null}
-        {kopf}
-        {liste ? <div className={cn('min-w-0 lg:col-start-2', leise && 'max-lg:col-span-2')}>{liste}</div> : null}
+      <article data-variante={variante} className="silsile-glied">
+        {person.zeitraum ? <Medaillon zeitraum={person.zeitraum} jahre={person.jahre ?? 1} aktuell={person.aktuell} /> : <span />}
+        <div className="silsile-text">
+          {kopf}
+          {eintraege.length ? (
+            <>
+              <h4 className="sr-only">{t('errungenschaften')}</h4>
+              <ul className="flex flex-col gap-1.5 text-18 leading-snug font-medium md:text-24">
+                {eintraege.map((e, i) => (
+                  <li key={i} lang={e.lang} className="text-pretty">
+                    {e.text}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
       </article>
     );
   }
 
   return (
-    <article
-      data-variante={variante}
-      className="grid items-baseline gap-x-10 gap-y-3 border-t-2 border-current py-7 md:py-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,6fr)_minmax(0,4fr)]"
-    >
-      {person.seit ? (
-        <p className="zeit text-20 font-bold md:text-24">{t('seit', { jahr: person.seit })}</p>
-      ) : (
-        <span className="max-lg:hidden" />
-      )}
-      <div className="flex min-w-0 flex-col gap-3">
-        {kopf}
-        {liste}
-      </div>
+    <article data-variante={variante} className="kissen">
+      {person.seit ? <p className="zeit text-18 font-bold md:text-20">{t('seit', { jahr: person.seit })}</p> : null}
+      {kopf}
+      {eintraege.length ? (
+        <>
+          <h4 className="sr-only">{t('aufgaben')}</h4>
+          <ul className="flex flex-col gap-0.5 text-18 leading-snug">
+            {eintraege.map((e, i) => (
+              <li key={i} lang={e.lang} className="text-pretty">
+                {e.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {person.email ? (
-        <div className="flex flex-col gap-1 text-18 lg:items-end">
+        <div className="mt-auto flex flex-col gap-1 text-18">
           <h4 className="sr-only">{t('kontakt')}</h4>
           <a
             href={`mailto:${person.email}`}
             aria-label={`${person.email}: ${titel}`}
-            className="flex min-h-12 items-center gap-3 font-bold wrap-anywhere text-current underline decoration-2 underline-offset-6 outline-current hover:text-current hover:decoration-4"
+            className="flex min-h-12 items-center gap-2 font-bold wrap-anywhere text-current underline decoration-gold decoration-2 underline-offset-6 outline-current hover:text-current hover:decoration-current"
           >
             <Mail aria-hidden className="size-5 shrink-0" />
             {person.email}
           </a>
           {telefon ? (
-            <span className="flex min-h-8 items-center gap-3">
+            <span className="flex min-h-8 items-center gap-2">
               <Phone aria-hidden className="size-5 shrink-0" />
               {telefon}
             </span>

@@ -159,6 +159,12 @@ export function FastenbogenLive({
               aria-hidden="true"
               className="absolute right-[1%] bottom-0 size-5 translate-x-1/2 translate-y-1/2 rounded-pill bg-weiss"
             />
+            {/* Vorschau: Die Sonne steht im Scheitel; beim Scrollen wandert sie von Imsak dorthin und weiter bis zum Iftar */}
+            {vorschau ? (
+              <span aria-hidden="true" className="fastenbogen-sonne text-gold">
+                <Achtstern size={56} />
+              </span>
+            ) : null}
             {marke ? (
               <span
                 aria-hidden="true"

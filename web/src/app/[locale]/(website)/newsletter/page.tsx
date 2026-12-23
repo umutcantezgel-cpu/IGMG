@@ -8,6 +8,7 @@ import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt, FormularKopf } from '@/components/website/formulare/Formularseite';
 import { NewsletterFormular } from '@/components/website/newsletter/NewsletterFormular';
 import { NewsletterMeldung } from '@/components/website/newsletter/NewsletterMeldung';
+import { DreiBriefe } from '@/components/website/formulare/Zierden';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -33,7 +34,7 @@ export default async function NewsletterSeite() {
   const liste = (k: 'info' | 'daten') => (['eins', 'zwei', 'drei'] as const).map((s) => t(`${k}.${s}`));
   return (
     <Seitenrahmen bereich="moschee" seite="newsletter" sprachZiel="/newsletter" pfad={[{ label: t('titel') }]}>
-      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <FormularKopf kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} zierde={<DreiBriefe />} />
       {/* Nur nach Bestätigen oder Abmelden gefüllt; leer nimmt die Zeile keinen Platz ein */}
       <div className="mx-auto max-w-(--container-inhalt) px-4 not-empty:pt-8 md:px-8">
         <NewsletterMeldung

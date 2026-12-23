@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CourseCard } from '@/components/website/CourseCard';
+import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Zustandsgrafik } from '@/components/website/Zustandsgrafik';
@@ -22,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Korankurse (design/QuranCourses.dc.html, Blatt S19): Kursangebote aus der Tabelle kurs als Register mit großen
- * Uhrzeiten – darüber der Kurs-Lernweg (AUFTRAG 4, B-24: zeichnet sich einmal, Sprünge zu den Einträgen) –, danach
- * die Anmeldung als ganze Fläche und zum Schluss, ruhig, die Allgemeinen Informationen.
+ * Uhrzeiten, jeder Kurs ein aufgeschlagenes Buch – darüber der Kurs-Lernweg (AUFTRAG 4, B-24) als Klassenzimmer mit Rahlen,
+ * danach die Anmeldung als ganze Fläche und zum Schluss, was man mitbringt.
  * Vollständig statisch (K-01): keine Cookies, keine Header, kein Datum im Render.
  */
 export default async function KorankurseSeite() {
@@ -38,37 +39,48 @@ export default async function KorankurseSeite() {
       sprachZiel="/bildung/korankurse"
       pfad={[{ label: tp('bildung') }, { label: tp('korankurse') }]}
     >
-      <PageHeader kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
-      <section
-        aria-labelledby="kurse"
-        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 pt-abschnitt-klein pb-abschnitt md:gap-14 md:px-8"
-      >
-        <h2 id="kurse" className="text-display-2">
-          {t('kursangebote')}
-        </h2>
-        <KursWeg kurse={kurse} sprache={sprache} />
-        {kurse.length ? (
-          <ul className="border-b-2 border-tinte">
-            {kurse.map((kurs) => (
-              <li key={kurs.id} id={`kurs-${kurs.slug}`} className="scroll-mt-4">
-                <CourseCard kurs={kurs} sprache={sprache} bild={kurs.bild} />
-              </li>
+      <PageHeader wand="bildung" kennung={tp('bildung')} titel={t('titel')} untertitel={t('untertitel')} />
+      <section aria-labelledby="kurse">
+        {/* Klassenzimmer: Das Fensterlicht wandert mit der Sonne über die Wand, auf dem Teppich stehen die Rahlen */}
+        <div className="mektep relative isolate overflow-clip bg-tuerkis text-weiss">
+          <div aria-hidden className="mektep-licht">
+            {[0, 1, 2].map((i) => (
+              <span key={i}>
+                <Gitter art="acht" groesse={110} strich={7} className="size-full text-tuerkis" />
+              </span>
             ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-start gap-6 border-y-2 border-tinte py-10 md:flex-row md:items-center md:gap-12">
-            <Zustandsgrafik art="leer" />
-            <div className="flex flex-col items-start gap-5">
-              <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
-              <Link
-                href="/kontakt"
-                className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss"
-              >
-                {t('kontaktKnopf')}
-              </Link>
-            </div>
           </div>
-        )}
+          <h2 id="kurse" className="mx-auto max-w-(--container-inhalt) px-4 pt-abschnitt-klein pb-8 text-display-1 font-bold md:px-8">
+            {t('kursangebote')}
+          </h2>
+          <KursWeg kurse={kurse} sprache={sprache} />
+        </div>
+        <div className="bg-sand">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+            {kurse.length ? (
+              <ul className="flex flex-col gap-14 md:gap-24">
+                {kurse.map((kurs, i) => (
+                  <li key={kurs.id} id={`kurs-${kurs.slug}`} className="scroll-mt-10">
+                    <CourseCard kurs={kurs} sprache={sprache} bild={kurs.bild} nr={i + 1} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex flex-col items-start gap-6 border-y-2 border-tinte py-10 md:flex-row md:items-center md:gap-12">
+                <Zustandsgrafik art="leer" />
+                <div className="flex flex-col items-start gap-5">
+                  <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
+                  <Link
+                    href="/kontakt"
+                    className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tuerkis hover:text-weiss"
+                  >
+                    {t('kontaktKnopf')}
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </section>
       <AnmeldeKarte kurse={kurse} kontakt={kontakt} sprache={sprache} />
       <AllgemeineInformationen />
