@@ -178,7 +178,16 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-perle',
     ],
     'start.css': ['licht-wandert', 'sonne-zieht'],
-    'werkstatt.css': ['lupe-wandert', 'schale-dreht', 'schale-rollt', 'siraze-webt', 'garten-quer', 'garten-laengs', 'kranz-steigt'],
+    'werkstatt.css': [
+      'lupe-wandert',
+      'schale-dreht',
+      'schale-rollt',
+      'siraze-webt',
+      'garten-quer',
+      'garten-laengs',
+      'kranz-steigt',
+      'glasur-brennt',
+    ],
     'verwaltung.css': ['dialog-oeffnet'],
   };
 

@@ -71,6 +71,7 @@ export function baueMenues(t: Uebersetzer, adresse: (ziel: Ziel) => string, scha
         p('projekte', 'projekt', 'bProjekt', '/projekte'),
         p('veranstaltungen', 'veranstaltungen', 'bVeranstaltungen', '/veranstaltungen'),
         p('nachrichten', 'neuigkeiten', 'bNeuigkeiten', '/nachrichten'),
+        p('unser-jahr', 'unserJahr', 'bUnserJahr', '/unser-jahr'),
         p('spenden', 'spenden', 'bSpenden', '/spenden'),
         ...(schalter.newsletter ? [p('newsletter', 'newsletter', 'bNewsletter', '/newsletter')] : []),
         p('kontakt', 'kontakt', 'bKontakt', '/kontakt'),

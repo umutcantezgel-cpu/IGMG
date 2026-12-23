@@ -1,0 +1,119 @@
+{
+  "de": {
+    "unserJahr": {
+      "kennung": "Aus der Gemeinde",
+      "titel": "Unser Jahr",
+      "untertitel": "Jeder Tag ist eine Fliese. Was war, ist gebrannt und glasiert. Was kommt, ist noch roher Ton.",
+      "metaBeschreibung": "Das Jahr der IGMG Wetzlar als Fliesenwand: jeder Tag ein Stern, mit Freitagen, Ramadan, besonderen Tagen, Terminen und Neuigkeiten.",
+      "wand": "Das Jahr {jahr}",
+      "lesart": "Jede Spalte ist eine Woche, oben Montag, unten Sonntag.",
+      "heute": "Heute",
+      "zahl": {
+        "tag": "{anzahl, plural, one {Tag} other {Tage}} gewesen",
+        "freitag": "{anzahl, plural, one {Freitag} other {Freitage}}",
+        "ramadan": "Tage Ramadan",
+        "fest": "besondere Tage",
+        "treffen": "{anzahl, plural, one {Tag} other {Tage}} mit Treffen",
+        "roh": "{anzahl, plural, one {Tag liegt} other {Tage liegen}} noch vor uns",
+        "termin": "{anzahl, plural, one {Termin} other {Termine}}",
+        "nachricht": "{anzahl, plural, one {Neuigkeit} other {Neuigkeiten}}"
+      },
+      "hinweis": "Ramadan und besondere Tage sind berechnet, bis der Imam sie bestätigt.",
+      "liste": "Das Jahr zum Nachlesen",
+      "art": {
+        "termin": "Termin",
+        "nachricht": "Neuigkeit",
+        "fest": "Besonderer Tag"
+      },
+      "bisTag": "{tage} Tage",
+      "drucken": "Als Plakat drucken",
+      "frueher": "Die Jahre davor",
+      "leer": "In diesem Jahr gibt es noch keine Einträge.",
+      "kalender": "Zum Kalender",
+      "veranstaltungen": "Alle Veranstaltungen",
+      "verweis": {
+        "titel": "Unser Jahr als Wand",
+        "text": "Jeder Tag eine Fliese: die Freitage blau, der Ramadan golden.",
+        "knopf": "Wand ansehen"
+      }
+    }
+  },
+  "tr": {
+    "unserJahr": {
+      "kennung": "Cemaatimizden",
+      "titel": "Yılımız",
+      "untertitel": "Her gün bir çini. Geçen günler pişti ve sırlandı. Gelecek günler henüz ham kil.",
+      "metaBeschreibung": "IGMG Wetzlar’ın yılı bir çini duvarı olarak: her gün bir yıldız; cumalar, ramazan, özel günler, etkinlikler ve haberlerle.",
+      "wand": "{jahr} yılı",
+      "lesart": "Her sütun bir hafta: üstte pazartesi, altta pazar.",
+      "heute": "Bugün",
+      "zahl": {
+        "tag": "gün geçti",
+        "freitag": "cuma",
+        "ramadan": "gün ramazan",
+        "fest": "özel gün",
+        "treffen": "gün buluşma",
+        "roh": "gün önümüzde",
+        "termin": "etkinlik",
+        "nachricht": "haber"
+      },
+      "hinweis": "Ramazan ve özel günler, imam onaylayana kadar hesaplanmış tarihlerdir.",
+      "liste": "Yılın içinden",
+      "art": {
+        "termin": "Etkinlik",
+        "nachricht": "Haber",
+        "fest": "Özel gün"
+      },
+      "bisTag": "{tage} gün",
+      "drucken": "Afiş olarak yazdır",
+      "frueher": "Önceki yıllar",
+      "leer": "Bu yıl için henüz kayıt yok.",
+      "kalender": "Takvime git",
+      "veranstaltungen": "Tüm etkinlikler",
+      "verweis": {
+        "titel": "Yılımız bir duvarda",
+        "text": "Her gün bir çini: cumalar mavi, ramazan altın sarısı.",
+        "knopf": "Duvara bak"
+      }
+    }
+  },
+  "en": {
+    "unserJahr": {
+      "kennung": "From our community",
+      "titel": "Our year",
+      "untertitel": "Every day is a tile. Days gone by are fired and glazed. Days to come are still raw clay.",
+      "metaBeschreibung": "The year of IGMG Wetzlar as a tiled wall: every day a star, with Fridays, Ramadan, special days, events and news.",
+      "wand": "The year {jahr}",
+      "lesart": "Each column is one week, Monday at the top, Sunday at the bottom.",
+      "heute": "Today",
+      "zahl": {
+        "tag": "{anzahl, plural, one {day} other {days}} gone by",
+        "freitag": "{anzahl, plural, one {Friday} other {Fridays}}",
+        "ramadan": "days of Ramadan",
+        "fest": "special days",
+        "treffen": "{anzahl, plural, one {day} other {days}} with gatherings",
+        "roh": "{anzahl, plural, one {day} other {days}} still ahead",
+        "termin": "{anzahl, plural, one {event} other {events}}",
+        "nachricht": "{anzahl, plural, one {news story} other {news stories}}"
+      },
+      "hinweis": "Ramadan and special days are calculated until the imam confirms them.",
+      "liste": "The year to read back",
+      "art": {
+        "termin": "Event",
+        "nachricht": "News",
+        "fest": "Special day"
+      },
+      "bisTag": "{tage} days",
+      "drucken": "Print as a poster",
+      "frueher": "The years before",
+      "leer": "There are no entries for this year yet.",
+      "kalender": "Go to the calendar",
+      "veranstaltungen": "All events",
+      "verweis": {
+        "titel": "Our year as a wall",
+        "text": "Every day a tile: Fridays in blue, Ramadan in gold.",
+        "knopf": "See the wall"
+      }
+    }
+  }
+}

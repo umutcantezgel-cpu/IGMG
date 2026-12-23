@@ -98,3 +98,25 @@ export async function ladeKalenderTermine(
   termine.sort((a, b) => a.beginn.localeCompare(b.beginn));
   return { termine, regelmaessig };
 }
+
+/**
+ * Tage mit regelmäßigem Treffen (wöchentliche und tägliche Serien) für die Jahreswand: Kalendertage ohne Titel, jeder
+ * höchstens einmal. Gecacht wie die Termine.
+ */
+export async function ladeTreffenTage(von: string, bis: string): Promise<string[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag(TAG.veranstaltungen);
+  const anfang = new Date(`${von}T00:00:00Z`);
+  const ende = new Date(`${tagPlus(bis, 1)}T00:00:00Z`);
+  const tage = new Set<string>();
+  for (const v of await ladeVeranstaltungen()) {
+    if (v.wiederholung.art !== 'woechentlich' && v.wiederholung.art !== 'taeglich') continue;
+    const regel = { beginn: new Date(v.ersterBeginn), ende: null, wiederholung: v.regel, ausnahmen: v.ausnahmen };
+    for (const vk of vorkommen(regel, anfang, ende)) {
+      const datum = lokalesDatum(vk.beginn);
+      if (datum >= von && datum <= bis) tage.add(datum);
+    }
+  }
+  return [...tage].sort();
+}

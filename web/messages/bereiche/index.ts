@@ -19,6 +19,7 @@ import mitglied from './mitglied.json';
 import moscheeAnfrage from './moschee-anfrage.json';
 import astrolabium from './astrolabium.json';
 import muster from './muster.json';
+import unserJahr from './unser-jahr.json';
 import nachrichten from './nachrichten.json';
 import organisationen from './organisationen.json';
 import projekte from './projekte.json';
@@ -81,6 +82,7 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   moscheeAnfrage,
   astrolabium,
   muster,
+  unserJahr,
   nachrichten,
   organisationen,
   projekte,

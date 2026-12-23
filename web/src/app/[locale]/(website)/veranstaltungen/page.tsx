@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
+import { JahrVerweis } from '@/components/website/jahr/JahrVerweis';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { KalenderAbo } from '@/components/website/veranstaltungen/KalenderAbo';
@@ -82,6 +83,7 @@ export default async function VeranstaltungenSeite() {
           )}
         />
       </div>
+      <JahrVerweis />
       <KalenderAbo sprache={sprache} />
     </Seitenrahmen>
   );
