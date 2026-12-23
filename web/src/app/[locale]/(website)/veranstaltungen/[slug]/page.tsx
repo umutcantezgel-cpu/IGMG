@@ -31,6 +31,7 @@ import { textMitSprache } from '@/components/website/Text';
 import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFormular';
+import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { Eintrittskarte } from '@/components/website/veranstaltungen/Eintrittskarte';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
@@ -221,8 +222,9 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
             {t('zurueckListe')}
           </Link>
         }
-        // Die Wand trägt den Übergangsnamen: Fliese und Foto wandern aus der Liste hierher
-        wandStil={morphStil(`v-${v.slug}-bild`)}
+        ding={dingFuerTermin({ titel: v.titel.de, kategorie: v.kategorie })}
+        // Das Bild wandert aus der Liste hierher: die Zeichnung in ihre Nische, Fliese und Foto auf die Wand
+        bildStil={morphStil(`v-${v.slug}-bild`)}
         bild={v.bild ? <MedienBild bild={v.bild} sprache={sprache} sizes="100vw" vorladen className="size-full" /> : undefined}
         kennung={
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-18 font-bold">
@@ -545,8 +547,8 @@ async function Veranstaltung({ params }: { params: Promise<{ locale: string; slu
       </div>
       {weitere.length ? (
         <section aria-labelledby="ev-weitere" className="bg-sand">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
-            <h2 id="ev-weitere" className="self-start text-display-2 font-bold text-balance lg:sticky lg:top-28">
+          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-12 gap-y-8 px-4 py-abschnitt md:px-8">
+            <h2 id="ev-weitere" className="text-display-2 font-bold text-balance">
               {tv('kommend')}
             </h2>
             <ul className="border-b-2 border-tinte *:border-t-2 *:border-tinte">
