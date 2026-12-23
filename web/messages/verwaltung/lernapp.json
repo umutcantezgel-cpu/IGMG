@@ -117,7 +117,7 @@
       "kritischText": "verborgen, bis die Redaktion korrigiert",
       "nachbessern": "Stichproben „nachbessern“",
       "quoten": "Prüfquoten",
-      "quotenText": "Muttersprachliche Stichproben je Prüfsprache (ADR 0041).",
+      "quotenText": "Muttersprachliche Stichproben je Prüfsprache.",
       "spalte": {
         "sprache": "Prüfsprache",
         "stichproben": "Stichproben",
@@ -135,7 +135,7 @@
       "zumKurs": "Kurs öffnen: {kurs}",
       "stufe": "Stufe {stufe}",
       "einheitenListe": "Einheiten der Stufe {stufe}",
-      "leer": "Noch keine Inhalte importiert. Der Import läuft im Bau (pnpm lernapp:import).",
+      "leer": "Noch keine Inhalte importiert. Sie kommen mit der nächsten Fassung der Website von selbst.",
       "import": "Letzter Import und Paketstand",
       "importText": "Pakete entstehen bei Bedarf aus der Datenbank; jede Freigabe erhöht den Stand des Kurses.",
       "quelle": {
@@ -178,7 +178,7 @@
     },
     "pruefende": {
       "titel": "Prüfende",
-      "einleitung": "Prüfsprachen der Personen, die Sprache prüfen dürfen (Rolle „Sprachprüfung“ oder Administration). Das Recht gilt nur für diese Sprachen (ADR 0041).",
+      "einleitung": "Prüfsprachen der Personen, die Sprache prüfen dürfen (Rolle „Sprachprüfung“ oder Administration). Das Recht gilt nur für diese Sprachen.",
       "leer": "Niemand hat eine Rolle, die Sprache prüfen darf. Rollen vergibt die Benutzerverwaltung.",
       "ebene": {
         "keine": "keine",
@@ -338,7 +338,7 @@
       "kurse": "Kurs",
       "alle": "Alle ({anzahl})",
       "kursAnzahl": "{kurs} ({anzahl})",
-      "export": "Für die Inhalts-Pipeline: pnpm lernapp:export-korrekturen schreibt die offenen Befunde und die Korrekturen der Redaktion je Kurs und Einheit als JSON, ohne Personendaten.",
+      "export": "Die offenen Befunde und die Korrekturen der Redaktion übernimmt die technische Betreuung je Kurs und Einheit in die nächste Fassung, ohne Personendaten.",
       "leer": "Keine offenen Befunde.",
       "einheit": "Einheit {einheit}",
       "art": {
@@ -421,7 +421,7 @@
           "gewichte": "Coqui-TTS-Modell tts_models/de/thorsten/vits (Release v0.7.0_models, HF Thorsten-Voice/VITS 54f782a)",
           "daten": "Thorsten-Voice TV-44kHz-Full (HF 2b61b98)",
           "code": "coqui-tts (MPL-2.0), nur lokal; Erzeugung über den eigenen ONNX-Export",
-          "befund": "Kette frei (LM-23); Rückerkennung mit whisper-base: Wortfehlerquote 8,5–9,8 %.",
+          "befund": "Kette frei; Rückerkennung mit whisper-base: Wortfehlerquote 8,5–9,8 %.",
           "namensnennung": "Stimme: Thorsten Müller (Thorsten-Voice, CC0); Modell: Coqui-TTS-VITS, Apache-2.0"
         },
         "piperMls": {
@@ -434,19 +434,19 @@
           "gewichte": "Coqui-Register (Release v0.6.1_models)",
           "daten": "laut Register Common Voice; die eingebettete Konfiguration nennt einen Datensatz unbekannter Herkunft",
           "code": "coqui-tts (MPL-2.0), nur lokal",
-          "befund": "Kette nicht belegt: nicht ausliefern, bis die Datenrechte schriftlich bestätigt sind (LM-24). Bis dahin „Audio folgt“."
+          "befund": "Kette nicht belegt: nicht ausliefern, bis die Datenrechte schriftlich bestätigt sind. Bis dahin „Audio folgt“."
         },
         "chatterbox": {
           "gewichte": "HF ResembleAI/chatterbox 5bb1f6ee",
           "daten": "Herkunft der Trainingsdaten nicht dokumentiert; Wasserzeichen in jeder Ausgabe",
           "code": "chatterbox-tts (MIT), nur lokal",
-          "befund": "Türkisch nicht verständlicher als die Alternative, Abbrüche; Arabisch Vokalisierungstest nicht bestanden (LM-25)."
+          "befund": "Türkisch nicht verständlicher als die Alternative, Abbrüche; Arabisch Vokalisierungstest nicht bestanden."
         },
         "clartts": {
           "gewichte": "eigenes Training mit piper1-gpl (lokal); Bestehenskriterium Vokalisierungstest und Hörprobe ≥ 95 %",
           "daten": "MBZUAI/ClArTTS (HF 2f6e820) – Lesung eines klassischen Werks (LibriVox); Restrisiko Leistungsschutz",
           "code": "piper1-gpl (GPL-3.0), nur lokal",
-          "befund": "Bis zur bestandenen Prüfung „Audio folgt“ oder Aufnahmen von Menschen (LM-26)."
+          "befund": "Bis zur bestandenen Prüfung „Audio folgt“ oder Aufnahmen von Menschen."
         }
       },
       "menschen": "Aufnahmen von Menschen",
@@ -511,7 +511,7 @@
       "lektion": "Lektion {schluessel}",
       "inhaltTitel": "Inhalt",
       "fundstellenTitel": "Fundstellen",
-      "fundstellenHinweis": "Prüfen Sie am eigenen Exemplar. Den Quelltext zeigt die Verwaltung nicht (Entscheidung der Gemeinde, LM-04).",
+      "fundstellenHinweis": "Prüfen Sie am eigenen Exemplar. Den Quelltext zeigt die Verwaltung nicht (Entscheidung der Gemeinde).",
       "belegName": "Beleg {nr}",
       "keineBelege": "Dieser Baustein hat keine eigenen Belege.",
       "aussageBezug": "Entsteht aus der Aussage {schluessel} (Freigaben der Aussage: {stand}/2)",
@@ -581,7 +581,7 @@
         "verfasser": "Sie haben diesen Stand verfasst oder überarbeitet. Prüfen müssen ihn zwei andere Personen.",
         "eigenes": "Ihr Urteil zum aktuellen Stand: {urteil}. Sie können es mit einem neuen Urteil ersetzen.",
         "belegFehlt": "Diese Aussage hat keinen Beleg und lässt sich nicht freigeben.",
-        "formelliste": "Die Liste erlaubter Alltagsformeln wird als Ganzes geprüft (LM-09). Formeln erscheinen in den Sprachkursen erst, wenn die Liste zwei Freigaben zum aktuellen Stand hat und im Leitfaden als „freigegeben“ steht; bis dahin bleibt jeder Eintrag mit Religionsbezug verborgen, auch mit eigenen Freigaben. Jede Änderung der Liste setzt beide Freigaben zurück. Formeln haben nie eine Sprachausgabe."
+        "formelliste": "Die Liste erlaubter Alltagsformeln wird als Ganzes geprüft. Formeln erscheinen in den Sprachkursen erst, wenn die Liste zwei Freigaben zum aktuellen Stand hat und im Leitfaden als „freigegeben“ steht; bis dahin bleibt jeder Eintrag mit Religionsbezug verborgen, auch mit eigenen Freigaben. Jede Änderung der Liste setzt beide Freigaben zurück. Formeln haben nie eine Sprachausgabe."
       },
       "formular": {
         "titel": "Ihr Urteil",

@@ -23,12 +23,14 @@
     "gruppeMeinBereich": "Mein Bereich",
     "rundgang": "Lieber nur ansehen? Zum Rundgang mit Bildschirmfotos",
     "band": "Testversion mit Beispieldaten – Änderungen werden nicht dauerhaft gespeichert.",
-    "bandAngemeldet": "Angemeldet als {name}",
+    "bandKurz": "Testversion",
+    "bandAngemeldetAls": "Angemeldet als",
     "bandWechseln": "Benutzer wechseln",
+    "bandWechselnKurz": "Wechseln",
     "konten": {
       "admin": {
         "name": "Administration",
-        "text": "Sieht und darf alles: Inhalte, Gebetszeiten, Kurse, Benutzer, Einstellungen, Audit-Log."
+        "text": "Sieht und darf alles: Inhalte, Gebetszeiten, Kurse, Benutzer, Einstellungen, Protokoll."
       },
       "redaktion": {
         "name": "Redaktion",

@@ -8,7 +8,7 @@ const STERN =
 
 const GLASUR: Record<TagesArt, readonly [stern: string, kern: string]> = {
   tag: ['fill-papier', 'fill-minze'],
-  freitag: ['fill-kobalt', 'fill-papier'],
+  freitag: ['fill-gruen-950', 'fill-papier'],
   ramadan: ['fill-gold', 'fill-gruen-950'],
   fest: ['fill-koralle', 'fill-gold'],
 };

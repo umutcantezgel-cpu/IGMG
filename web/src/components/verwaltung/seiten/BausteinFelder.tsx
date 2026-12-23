@@ -485,7 +485,7 @@ export function BausteinFelder({ block, sprache, aendern, optionen, bildAuswahl,
                 optionen={[{ wert: '', label: t('feld.dateiWaehlen') }, ...optionen.dateien.map((d) => ({ wert: d.id, label: d.name }))]}
               />
             ) : (
-              <p id={fid('mediumId')} tabIndex={-1} className="rounded-md border border-info bg-info-toenung px-4 py-3 text-16 text-info">
+              <p id={fid('mediumId')} tabIndex={-1} className="rounded-md bg-sand px-4 py-3 text-16 text-tinte">
                 {t('feld.keineDateien')}
               </p>
             )
@@ -504,7 +504,7 @@ export function BausteinFelder({ block, sprache, aendern, optionen, bildAuswahl,
       const sure = optionen.suren.find((s) => s.nr === block.sure);
       return (
         <div className="flex flex-col gap-4">
-          <p className="rounded-md border border-info bg-info-toenung px-4 py-3 text-16 text-info">{t('versHinweis')}</p>
+          <p className="rounded-md bg-sand px-4 py-3 text-16 text-tinte">{t('versHinweis')}</p>
           {optionen.suren.length ? (
             <AuswahlFeld
               id={fid('sure')}
@@ -567,7 +567,7 @@ export function BausteinFelder({ block, sprache, aendern, optionen, bildAuswahl,
       if (!de) return null;
       return (
         <div className="flex flex-col gap-4">
-          <p className="rounded-md border border-info bg-info-toenung px-4 py-3 text-16 text-info">{t('hadithHinweis')}</p>
+          <p className="rounded-md bg-sand px-4 py-3 text-16 text-tinte">{t('hadithHinweis')}</p>
           <div className="grid gap-4 md:grid-cols-2">
             <AuswahlFeld
               id={fid('sammlung')}

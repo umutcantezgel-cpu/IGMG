@@ -41,7 +41,7 @@
       "berechnung": "Berechnung",
       "berechnungText": "Nur gerechnet – Tabellen bleiben unberücksichtigt. Öffentlich als „berechnet (vorläufig)“ gekennzeichnet, solange nicht bestätigt.",
       "bestaetigt": "Die Gemeinde hat diese Quelle bestätigt",
-      "bestaetigtHinweis": "Nur setzen, wenn die Verantwortlichen der Gemeinde die Zeiten geprüft und freigegeben haben (G-06).",
+      "bestaetigtHinweis": "Nur setzen, wenn die Verantwortlichen der Gemeinde die Zeiten geprüft und freigegeben haben.",
       "speichern": "Quelle speichern",
       "gespeichert": "Die Quelle wurde gespeichert. Die öffentlichen Seiten zeigen sie sofort.",
       "igmg": "IGMG-Gebetskalender",
@@ -49,7 +49,7 @@
     },
     "berechnung": {
       "titel": "Berechnung",
-      "text": "Gilt für Tage ohne Tabelle und wenn nur gerechnet wird. Alle Werte bitte mit der Gemeinde abstimmen (M-017).",
+      "text": "Gilt für Tage ohne Tabelle und wenn nur gerechnet wird. Alle Werte bitte mit der Gemeinde abstimmen.",
       "methode": "Berechnungsmethode",
       "madhab": "Asr-Berechnung",
       "madhabShafi": "Shafi (erste Schattenlänge)",
@@ -159,7 +159,7 @@
     "abgleich": {
       "titel": "IGMG-Abgleich",
       "text": "Holt die Zeiten täglich aus dem offiziellen Zugang der IGMG, prüft sie und übernimmt Änderungen. Tabellen der Gemeinde werden nie überschrieben.",
-      "nichtEingerichtet": "Kein offizieller IGMG-Zugang eingerichtet (GEBETSZEITEN_IGMG_URL) und keine Jahresdatei vorhanden. Der Abgleich tut nichts; es gelten eingefügte Tabellen und die Näherung. Den Zugang erbittet der Vorstand bei der IGMG (M-100).",
+      "nichtEingerichtet": "Es gibt noch keinen offiziellen IGMG-Zugang und keine Jahresdatei. Der Abgleich tut deshalb nichts; es gelten eingefügte Tabellen und die Näherung. Den Zugang erbittet der Vorstand bei der IGMG.",
       "feed": "Offizieller Zugang der IGMG ist eingerichtet.",
       "datei": "Eine Jahresdatei der IGMG liegt vor.",
       "aus": "Der tägliche Abgleich ist ausgeschaltet.",

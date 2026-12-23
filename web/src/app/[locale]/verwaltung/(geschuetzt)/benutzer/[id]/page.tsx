@@ -87,6 +87,7 @@ export default async function KontoBearbeiten({ params, searchParams }: PageProp
               <LoeschenBestaetigen
                 id={konto.id}
                 aktion={kontoSperren}
+                symbol="sperren"
                 texte={{
                   ausloeser: t('detail.sperren'),
                   titel: t('detail.sperrenTitel'),
@@ -105,6 +106,7 @@ export default async function KontoBearbeiten({ params, searchParams }: PageProp
             <LoeschenBestaetigen
               id={konto.id}
               aktion={zweiFaktorZuruecksetzen}
+              symbol="schluessel"
               texte={{
                 ausloeser: t('detail.zweiFaktorZuruecksetzen'),
                 titel: t('detail.zweiFaktorTitel'),
@@ -122,6 +124,7 @@ export default async function KontoBearbeiten({ params, searchParams }: PageProp
             <LoeschenBestaetigen
               id={konto.id}
               aktion={kontoLoeschen}
+              symbol="loeschen"
               texte={{
                 ausloeser: t('detail.loeschen'),
                 titel: t('detail.loeschenTitel'),

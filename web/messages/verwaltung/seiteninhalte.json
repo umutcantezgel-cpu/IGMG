@@ -250,7 +250,7 @@
       },
       "quelleAngeben": "Quelle angeben",
       "hinweis": {
-        "zahlen": "Nur belegte Zahlen des Dachverbands mit Stand und Quelle (ADR 0046). Ohne Zahl entfällt die Kachel auf der Seite.",
+        "zahlen": "Nur belegte Zahlen des Dachverbands mit Stand und Quelle. Ohne Zahl entfällt die Kachel auf der Seite.",
         "kennzahl": "Ganze Zahl ohne Tausenderpunkte, z. B. 2500. Leer lassen, wenn keine Angabe belegt ist.",
         "kennzahlText": "Text aus einer früheren Fassung. Tragen Sie oben eine Zahl ein; der Text entfällt dann.",
         "region": "Name der Region, zu der die Gemeinde gehört, z. B. Hessen.",
@@ -258,13 +258,13 @@
         "url": "Vollständige https-Adresse. Türkisch und Englisch nur, wenn es eine eigene Fassung gibt.",
         "website": "Mit https:// erscheint die Website als Link.",
         "verweise": "Ziele aus dem IGMG-Netzwerk haben gepflegte Titel und Adressen in allen Sprachen; eigene Verweise nur, wenn ein Ziel fehlt.",
-        "faq": "Nur organisatorische Fragen zum Dachverband. Keine religiösen Erklärungen, keine Verse, Hadithe oder Bittgebete (ADR 0046, G-06).",
+        "faq": "Nur organisatorische Fragen zum Dachverband. Keine religiösen Erklärungen, keine Verse, Hadithe oder Bittgebete.",
         "stand": "Tag der letzten Prüfung gegen die Quellen im Format JJJJ-MM-TT; erscheint in der Quellenzeile unter den Reitern."
       }
     },
     "dachverband": {
       "einleitung": "Hier pflegen Sie Freitagspredigten (Hutba) und Gemeinschaftsthemen der IGMG. Sie erscheinen auf der Startseite, unter Nachrichten, bei Islamisches Wissen (nur die neueste Predigt) und auf den Seiten der Frauen-, Jugend- und Frauenjugendorganisation – jeweils nur mit Link zur Seite der IGMG.",
-      "regeln": "Keine politischen Pressemitteilungen. Keine Textauszüge aus Predigten: Bei Freitagspredigten nur Titel, Datum und Link. Keine Versangaben (Sure und Vers) und keine Anführungszeichen in Titeln und Kurztexten (ADR 0046, G-06).",
+      "regeln": "Keine politischen Pressemitteilungen. Keine Textauszüge aus Predigten: Bei Freitagspredigten nur Titel, Datum und Link. Keine Versangaben (Sure und Vers) und keine Anführungszeichen in Titeln und Kurztexten.",
       "ausblenden": "Einträge aus dem Feed nicht löschen, sondern mit „Sichtbar“ ausblenden: Gelöschte Einträge holt der nächste Abgleich zurück, ausgeblendete bleiben ausgeblendet.",
       "abschnitt": "Einträge",
       "liste": "Einträge aus dem Dachverband",

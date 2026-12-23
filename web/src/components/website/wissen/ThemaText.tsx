@@ -12,7 +12,7 @@ function istKolophon(k: Kapitel | undefined): boolean {
 }
 
 /** Glasuren des Rands der Reihe nach, alle mit weißer Schrift ≥ 4,5:1; davor liegt das Türkis des Vorspanns. */
-const RAND = ['kobalt', 'koralle', 'gruen-700', 'tuerkis'] as const;
+const RAND = ['zypresse', 'koralle', 'gruen-700', 'salbei'] as const;
 
 /** Rand eines Kapitels: Seine Farbe läuft oben aus der des vorigen heraus. `schluss`: Tiefgrün unter den Quellen. */
 function randFarben(i: number, schluss = false): CSSProperties {

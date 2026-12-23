@@ -24,11 +24,11 @@ export function Meldung({
         'flex items-start gap-2 rounded-md border px-4 py-3 text-16',
         art === 'fehler' && 'border-fehler bg-fehler-toenung text-fehler',
         art === 'erfolg' && 'border-gruen-700 bg-gruen-50 text-gruen-800',
-        art === 'info' && 'border-info bg-info-toenung text-info',
+        art === 'info' && 'border-transparent bg-sand text-tinte',
         art === 'erfolg' && 'tritt-auf',
       )}
     >
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <Icon aria-hidden className={cn('mt-0.5 size-5 shrink-0', art === 'info' && 'text-info')} />
       <div className={art === 'info' ? 'leading-snug' : 'font-bold'}>{children}</div>
     </div>
   );

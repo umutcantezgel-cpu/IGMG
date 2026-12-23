@@ -8,7 +8,7 @@ import { Regalreihe } from './Buecherregal';
 import './murakka.css';
 
 /** Glasuren der Blattränder der Reihe nach, alle mit weißer Schrift ≥ 4,5:1 */
-const RAENDER = ['kobalt', 'koralle', 'gruen-700', 'tuerkis'] as const;
+const RAENDER = ['zypresse', 'koralle', 'gruen-700', 'salbei'] as const;
 
 /** Rand des n-ten Blatts als `--rand` (murakka.css) */
 export const blattRand = (n: number) => ({ '--rand': `var(--color-${RAENDER[n % RAENDER.length]})` }) as CSSProperties;

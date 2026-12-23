@@ -5,11 +5,11 @@ import type { HadithBuchKurz } from '@/server/queries/hadith';
 /** Lederfarben der Einbände auf Tiefgrün: Fläche, Schrift darauf (≥ 4,5:1), Farbe der Bünde und Prägung */
 const GLASUREN = [
   ['zypresse', 'weiss', 'gold'],
-  ['papier', 'tinte', 'kobalt'],
+  ['papier', 'tinte', 'gruen-950'],
   ['koralle', 'weiss', 'gold'],
   ['salbei', 'weiss', 'gold'],
-  ['gold', 'tinte', 'kobalt'],
-  ['minze', 'tinte', 'kobalt'],
+  ['gold', 'tinte', 'gruen-950'],
+  ['minze', 'tinte', 'gruen-950'],
 ] as const;
 
 export type Einband = { glasur: string; schrift: string; bund: string; hoehe: number };
@@ -36,7 +36,7 @@ export function einbandStil(e: Einband): CSSProperties {
     '--glasur': `var(--color-${e.glasur})`,
     '--schrift': `var(--color-${e.schrift})`,
     '--bund': `var(--color-${e.bund})`,
-    // Zeichen auf der Prägung: Tinte auf Gold, auf Kobalt die Lederfarbe (Gold auf Kobalt trägt kleine Schrift nicht: Weiß)
+    // Zeichen auf der Prägung: Tinte auf Gold, auf Tiefgrün die Lederfarbe (auf goldenem Leder Weiß)
     '--auf-bund': e.bund === 'gold' ? 'var(--color-tinte)' : `var(--color-${e.glasur === 'gold' ? 'weiss' : e.glasur})`,
   } as CSSProperties;
 }

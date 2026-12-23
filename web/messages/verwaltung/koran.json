@@ -106,7 +106,7 @@
     "ausgaben": {
       "titel": "Übersetzungsausgaben",
       "einleitung": "Importierte Übersetzungen des Korans. Öffentlich erscheint eine Ausgabe erst, wenn sie freigegeben und aktiv ist; je Sprache gilt eine als Standard.",
-      "hinweisGanzes": "Die Freigabe gilt für die unverändert importierte Ausgabe als Ganzes. Ändert ein späterer Import die Datei (SHA-256), schaltet der Import die Ausgabe aus – dann ist eine neue Freigabe nötig.",
+      "hinweisGanzes": "Die Freigabe gilt für die unverändert importierte Ausgabe als Ganzes. Ändert ein späterer Import die Datei, schaltet er die Ausgabe aus – dann ist eine neue Freigabe nötig.",
       "leer": "Noch keine Ausgabe importiert.",
       "uebersetzer": "Übersetzer",
       "quelle": "Quelle",
@@ -114,7 +114,7 @@
       "lizenz": "Lizenz",
       "abgerufen": "Abgerufen",
       "abgerufenText": "{datum} (vor {tage, plural, one {# Tag} other {# Tagen}})",
-      "sha": "SHA-256",
+      "sha": "Prüfsumme (SHA-256)",
       "verse": "Verse",
       "verseText": "{anzahl, plural, one {# Vers} other {# Verse}}",
       "frei": "Freigegeben und aktiv",

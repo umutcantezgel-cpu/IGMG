@@ -1,6 +1,6 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { KeyRound, Lock, Trash2 } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 import { menueZeile } from '@/components/verwaltung/register/menuezeile';
 import { Button } from '@/components/ui/button';
@@ -19,19 +19,25 @@ import { cn } from '@/lib/utils';
 /**
  * Rückfrage vor dem endgültigen Löschen (nicht umkehrbar, K-05). Abbrechen hat den Fokus zuerst. Mit `menue` (Kennung des
  * Drei-Punkte-Menüs und sichtbares Wort) steht der Auslöser als Zeile im Menü: Es schließt sich, danach liegt der Fokus wieder
- * auf den drei Punkten.
+ * auf den drei Punkten. Mit `symbol` trägt der Knopf sein Wort sichtbar und das passende Zeichen: So steht nie ein Papierkorb für
+ * etwas, das nichts löscht (Sperren, Zwei-Faktor zurücksetzen).
  */
+const ZEICHEN = { loeschen: Trash2, sperren: Lock, schluessel: KeyRound } as const;
+
 export function LoeschenBestaetigen({
   id,
   aktion,
   texte,
   menue,
+  symbol,
 }: {
   id: string;
   menue?: { ziel: string; wort: ReactNode };
+  symbol?: keyof typeof ZEICHEN;
   aktion: (fd: FormData) => Promise<void>;
   texte: { ausloeser: string; titel: string; text: string; bestaetigen: string; abbrechen: string };
 }) {
+  const Zeichen = ZEICHEN[symbol ?? 'loeschen'];
   const abbrechenRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog>
@@ -48,9 +54,13 @@ export function LoeschenBestaetigen({
             {menue.wort}
           </button>
         ) : (
-          <Button variant="outline" size="icon" className="border-fehler text-fehler hover:bg-fehler-toenung hover:text-fehler">
-            <Trash2 aria-hidden />
-            <span className="sr-only">{texte.ausloeser}</span>
+          <Button
+            variant="outline"
+            size={symbol ? 'default' : 'icon'}
+            className="border-fehler text-fehler hover:bg-fehler-toenung hover:text-fehler"
+          >
+            <Zeichen aria-hidden />
+            <span className={symbol ? undefined : 'sr-only'}>{texte.ausloeser}</span>
           </Button>
         )}
       </DialogTrigger>
@@ -81,7 +91,7 @@ export function LoeschenBestaetigen({
           <form action={aktion}>
             <input type="hidden" name="id" value={id} />
             <Button type="submit" variant="destructive">
-              <Trash2 aria-hidden />
+              <Zeichen aria-hidden />
               {texte.bestaetigen}
             </Button>
           </form>

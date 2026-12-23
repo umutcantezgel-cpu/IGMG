@@ -74,7 +74,7 @@ export function LernMeldung({ id, art, children }: { id: string; art: 'fehler' |
       id={id}
       role={art === 'fehler' ? 'alert' : 'status'}
       tabIndex={-1}
-      className={`rounded-md border-s-4 p-4 text-16 font-bold ${art === 'fehler' ? 'border-fehler bg-fehler-toenung text-fehler' : 'border-info bg-info-toenung text-info'}`}
+      className={`rounded-md border-s-4 p-4 text-16 font-bold ${art === 'fehler' ? 'border-fehler bg-fehler-toenung text-fehler' : 'border-gruen-700 bg-sand text-tinte'}`}
     >
       {children}
     </div>

@@ -6,7 +6,8 @@ import { gewaehlterTestzugang } from '@/lib/vorfuehrung/sitzung';
 
 /**
  * Band der Vorführung mit Testzugang (ADR 0052) über den Bereichen hinter der Anmeldung: Beispieldaten, Änderungen
- * bleiben nicht – und der Weg zurück zur Wahl des Zugangs. Außerhalb der Vorführung nichts.
+ * bleiben nicht – und der Weg zurück zur Wahl des Zugangs. Am Telefon eine Zeile, der ganze Satz öffnet sich auf Tipp.
+ * Außerhalb der Vorführung nichts.
  */
 export async function TestBand() {
   if (!vorfuehrung()) return null;
@@ -14,18 +15,39 @@ export async function TestBand() {
   const konto = await gewaehlterTestzugang();
   return (
     <aside className="bg-gold text-tinte">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-16 md:px-8">
-        <p className="flex items-center gap-2 font-bold">
+      <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-4 px-4 text-16 md:gap-x-6 md:px-8 md:py-2">
+        <button
+          type="button"
+          popoverTarget="testband-satz"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 font-bold underline decoration-dotted underline-offset-4 md:hidden"
+        >
+          <FlaskConical aria-hidden className="size-5 shrink-0" />
+          {t('bandKurz')}
+        </button>
+        <p
+          id="testband-satz"
+          popover="auto"
+          className="fixed inset-x-4 top-14 m-0 w-auto rounded-md border-2 border-tinte bg-gold p-4 font-bold text-tinte md:hidden"
+        >
+          {t('band')}
+        </p>
+        <p className="hidden items-center gap-2 font-bold md:flex">
           <FlaskConical aria-hidden className="size-5 shrink-0" />
           {t('band')}
         </p>
-        {konto ? <p>{t('bandAngemeldet', { name: t(`konten.${konto.schluessel}.name`) })}</p> : null}
+        {konto ? (
+          <p className="min-w-0 truncate">
+            <span className="max-md:sr-only">{t('bandAngemeldetAls')} </span>
+            {t(`konten.${konto.schluessel}.name`)}
+          </p>
+        ) : null}
         <NextLink
           href="/verwaltung/anmelden"
           prefetch={false}
-          className="inline-flex min-h-11 items-center font-bold text-tinte hover:text-tinte"
+          className="inline-flex min-h-11 shrink-0 items-center font-bold text-tinte hover:text-tinte max-md:ms-auto"
         >
-          {t('bandWechseln')}
+          <span className="md:hidden">{t('bandWechselnKurz')}</span>
+          <span className="max-md:sr-only">{t('bandWechseln')}</span>
         </NextLink>
       </div>
     </aside>

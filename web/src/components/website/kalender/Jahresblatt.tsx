@@ -53,7 +53,7 @@ export async function Jahresblatt({
         </div>
         {/* Bordüre wie am Rand eines Teppichs */}
         <div className="relative h-10 overflow-clip border-y-2 border-tinte">
-          <Gitter art="acht" winkel={67.5} groesse={40} strich={1.25} className="absolute inset-0 size-full text-kobalt" />
+          <Gitter art="acht" winkel={67.5} groesse={40} strich={1.25} className="absolute inset-0 size-full text-gruen-700" />
         </div>
       </header>
       <div className="grid grid-cols-3 gap-x-7 gap-y-2.5">

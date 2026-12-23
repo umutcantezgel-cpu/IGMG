@@ -19,7 +19,7 @@ test('Administration liest das Audit-Log, filtert nach Aktion und sieht keine Pe
   test.setTimeout(120_000);
   await angemeldetesKonto(page);
   await page.goto('/verwaltung/audit');
-  await expect(page.getByRole('heading', { level: 1, name: 'Audit-Log' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Protokoll' })).toBeVisible();
 
   const tabelle = page.getByRole('table', { name: 'Protokoll der Verwaltung, neueste Einträge zuerst' });
   await expect(tabelle).toBeVisible();

@@ -468,6 +468,11 @@
   }
 }
 @media (width >= 80rem) {
+  /* Die Randrose ragt halb über das Blatt in die Fuge: Der Leser schneidet erst dahinter */
+  .leser {
+    padding-inline-end: 2.25rem;
+    margin-inline-end: -2.25rem;
+  }
   .buch {
     max-inline-size: none;
   }

@@ -34,6 +34,11 @@ const LIZENZ_NAME: Record<LizenzName, string> = {
   'Apache-2.0': 'Apache License 2.0',
 };
 
+/** Leerstellen der Namensnennung (Wortlaut wie in `web/daten/<ordner>/QUELLE.md`) als Wörter statt als `{id}`. Die Texte stehen deutsch da. */
+const LEERSTELLEN: Record<string, string> = { id: 'Nummer', benutzer: 'Benutzername', w: 'Wort', q: 'Sprache' };
+const lesbar = (text: string) =>
+  text.replace(/\{(\w+)\}/g, (ganz, name: string) => (name in LEERSTELLEN ? `‹${LEERSTELLEN[name]}›` : ganz));
+
 /**
  * Quellen und Lizenzen der Lern-App (ADR 0044 Nr. 7, ADR 0045 Nr. 15, KERN 4.0 §1, Z-L17): Lizenz der Lerninhalte, die
  * Namensnennung je Satz und Eintrag aus den Paketen auf dem Gerät (Insel, offline; ADR 0039 Nr. 9, ADR 0045 Nr. 4), gepinnte
@@ -137,7 +142,7 @@ export default async function Quellen() {
               <dd className="text-start">{t(`lizenzverzeichnis.verwendungen.${d.id}`)}</dd>
               <dt className="font-bold">{t('lizenzverzeichnis.namensnennung')}</dt>
               <dd lang="de" dir="ltr" className="text-start wrap-anywhere">
-                {d.namensnennung}
+                {lesbar(d.namensnennung)}
               </dd>
             </dl>
           </li>

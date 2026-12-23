@@ -90,7 +90,7 @@
       "zurueckziehen": "Zurückziehen",
       "loeschen": "Folie löschen",
       "loeschenTitel": "Folie löschen?",
-      "loeschenText": "Die Folie wird endgültig gelöscht. Das Audit-Log behält den Schritt ohne Inhalt.",
+      "loeschenText": "Die Folie wird endgültig gelöscht. Das Protokoll behält den Schritt ohne Inhalt.",
       "abbrechen": "Abbrechen"
     },
     "jetzt": {
@@ -182,7 +182,7 @@
       "titel": "Einstellungen der Anzeige",
       "einleitung": "Iqama-Abstände, Ruhe im Gebetsfenster und Freitagsmodus. Die Anzeige übernimmt Änderungen beim nächsten Abruf (spätestens nach fünf Minuten).",
       "iqamaTitel": "Iqama",
-      "iqamaText": "Minuten vom Ezan bis zur Iqama. Bitte leer lassen, bis der Imam die Zeiten bestätigt hat (MENSCHEN MN-14) – ohne Angabe zeigt die Anzeige keine Iqama.",
+      "iqamaText": "Minuten vom Ezan bis zur Iqama. Bitte leer lassen, bis der Imam die Zeiten bestätigt hat – ohne Angabe zeigt die Anzeige keine Iqama.",
       "iqamaFeld": "{gebet}: Minuten bis zur Iqama",
       "iqamaHinweis": "0 bis 60, leer = keine Iqama-Anzeige",
       "ruheTitel": "Ruhe im Gebetsfenster",
@@ -192,7 +192,7 @@
       "ruheOhneIqama": "Ruhe ab dem Ezan ohne Iqama-Angabe (Minuten)",
       "ruheOhneIqamaHinweis": "5 bis 45",
       "freitagTitel": "Freitagsmodus",
-      "freitagText": "Um das Freitagsgebet zeigt die Anzeige statt der Folien einen ruhigen Hinweis. Die Minuten sind vorläufig, bis der Imam sie bestätigt (MENSCHEN MN-14).",
+      "freitagText": "Um das Freitagsgebet zeigt die Anzeige statt der Folien einen ruhigen Hinweis. Die Minuten sind vorläufig, bis der Imam sie bestätigt.",
       "freitagAktiv": "Freitagsmodus einschalten",
       "freitagVor": "Beginn vor dem Mittagsgebet (Minuten)",
       "freitagNach": "Ende nach dem Mittagsgebet (Minuten)",

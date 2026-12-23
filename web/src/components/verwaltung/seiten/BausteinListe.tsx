@@ -394,7 +394,7 @@ export function BausteinListe({
         )}
 
         {entfernt ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-info bg-info-toenung px-4 py-2 text-info">
+          <div className="flex flex-wrap items-center gap-3 rounded-md bg-sand px-4 py-2 text-tinte">
             <span className="font-bold">{t('entfernt', { typ: t(`typ.${entfernt.block.typ}.name`) })}</span>
             <Button id={eid('rueckgaengig', 'knopf')} type="button" variant="outline" size="sm" className="min-h-12" onClick={rueckgaengig}>
               <Undo2 aria-hidden />

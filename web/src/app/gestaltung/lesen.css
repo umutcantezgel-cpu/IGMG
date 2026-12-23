@@ -131,7 +131,7 @@
   place-items: center;
   inline-size: var(--stern);
   block-size: var(--stern);
-  background: var(--eigen, var(--color-kobalt));
+  background: var(--eigen, var(--color-zypresse));
   color: var(--color-weiss);
   font: 700 var(--text-24) / 1 var(--font-display);
 }
@@ -545,8 +545,8 @@
   inset-block: -1.75rem;
   z-index: -1;
   background:
-    repeating-linear-gradient(90deg, transparent 0 15px, var(--color-kobalt) 15px 17px, transparent 17px 32px),
-    repeating-linear-gradient(90deg, transparent 0 31px, var(--color-kobalt) 31px 32px) 0 50% / 100% calc(100% - 1.25rem) no-repeat;
+    repeating-linear-gradient(90deg, transparent 0 15px, var(--color-gruen-700) 15px 17px, transparent 17px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, var(--color-gruen-700) 31px 32px) 0 50% / 100% calc(100% - 1.25rem) no-repeat;
 }
 .serlevha {
   isolation: isolate;

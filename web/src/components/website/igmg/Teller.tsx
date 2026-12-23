@@ -98,9 +98,9 @@ export function Teller({
         transform="translate(0 10)"
         style={{ translate: 'calc(var(--sonne-r, -0.5) * -18px) 0' }}
       />
-      <path d={passen(404)} className="fill-kobalt" />
+      <path d={passen(404)} className="fill-zypresse" />
       <path d={passen(394)} className="fill-papier" />
-      <circle r={378} className="fill-kobalt" />
+      <circle r={378} className="fill-zypresse" />
       {Array.from({ length: 66 }, (_, i) => (
         <use
           key={i}
@@ -110,8 +110,8 @@ export function Teller({
         />
       ))}
       <circle r={343} className="fill-papier" />
-      <circle r={337} className="fill-none stroke-kobalt" strokeWidth={1.6} />
-      <circle r={234} className="fill-none stroke-kobalt/50" strokeWidth={1.4} strokeDasharray="0 7" strokeLinecap="round" />
+      <circle r={337} className="fill-none stroke-gruen-700" strokeWidth={1.6} />
+      <circle r={234} className="fill-none stroke-gruen-700/50" strokeWidth={1.4} strokeDasharray="0 7" strokeLinecap="round" />
       {verteilung.flatMap((n, k) => {
         const radius = S / Math.sin(Math.PI / n);
         return Array.from({ length: n }, (_, i) => {
@@ -119,7 +119,7 @@ export function Teller({
           return (
             <g key={j} transform={`rotate(${r1((i * 360) / n)}) translate(0 ${r1(-radius)})`}>
               <g
-                className={`teller-spirale ${j === wir ? 'text-koralle' : j >= regionen - aufbau ? 'text-minze' : 'text-kobalt'}`}
+                className={`teller-spirale ${j === wir ? 'text-koralle' : j >= regionen - aufbau ? 'text-minze' : 'text-gruen-700'}`}
                 style={{ '--i': j } as CSSProperties}
               >
                 {j === wir ? <circle r={S - 1} className="fill-gold/45" /> : null}

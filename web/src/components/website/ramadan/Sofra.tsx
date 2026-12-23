@@ -100,9 +100,9 @@ export function Sofra({ className }: { className?: string }) {
       </Ding>
       {/* Datteln */}
       <Ding x={228} y={-196} r={92} nr={1}>
-        <circle r="92" className="fill-kobalt" />
+        <circle r="92" className="fill-zypresse" />
         <circle r="80" className="fill-papier" />
-        <circle r="73" className="fill-none stroke-kobalt" strokeWidth="3" strokeDasharray="1 12" strokeLinecap="round" />
+        <circle r="73" className="fill-none stroke-gruen-700" strokeWidth="3" strokeDasharray="1 12" strokeLinecap="round" />
         {datteln.map(([x, y, w], i) => (
           <g key={i} transform={`translate(${x} ${y})rotate(${w})`}>
             <ellipse rx="22" ry="12.5" style={{ fill: DATTEL }} />

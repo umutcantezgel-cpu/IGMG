@@ -58,7 +58,7 @@ export async function NaechsterTag({
             key={i}
             d={STERN}
             transform={`translate(${12 + i * 24} 12)${i === anzahl ? ' scale(1.35)' : ''}`}
-            className={i === anzahl ? 'fill-koralle' : 'fill-kobalt'}
+            className={i === anzahl ? 'fill-koralle' : 'fill-gruen-800'}
           />
         ))}
       </svg>
