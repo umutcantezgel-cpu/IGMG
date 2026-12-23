@@ -39,11 +39,11 @@ function Medaillon({ zeitraum, jahre, aktuell }: { zeitraum: string; jahre: numb
   const winkel = 360 / Math.max(n, 12);
   return (
     <div
-      className={cn('silsile-medaillon', aktuell ? 'text-koralle' : 'text-zypresse')}
+      className="silsile-medaillon"
       style={{ '--jahre': Math.min(n, 14) } as CSSProperties}
     >
       <svg aria-hidden="true" viewBox="-100 -100 200 200" className="absolute inset-0 size-full overflow-visible">
-        <circle r={78} fill="currentColor" />
+        <circle r={78} className={aktuell ? 'fill-koralle' : 'fill-zypresse'} />
         <circle r={71} className="fill-none stroke-gold" strokeWidth={2} />
         <circle r={84} className="fill-none stroke-gold" strokeWidth={2} />
         {Array.from({ length: n }, (_, i) => (
