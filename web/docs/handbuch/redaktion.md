@@ -2,7 +2,7 @@
 
 Für alle, die auf der Website der Gemeinde Nachrichten, Seiten, Menüs und die Anzeige im Gebetsraum pflegen. Du brauchst kein Technikwissen. Die Schritte sind kurz.
 
-**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
+**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1), Vorschau beim Schreiben, Newsletter und Medien (3, 3.1, 4, 9) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
 
 ## 1. Das Wichtigste vorab
 
@@ -44,9 +44,18 @@ Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltung
 
 **Papierkorb:** „In den Papierkorb“ nimmt eine Nachricht aus der Website. Nach **30 Tagen** wird sie endgültig gelöscht. Bis dahin kannst du sie **wiederherstellen**.
 
-**Veranstaltungen** und **Ankündigungen** funktionieren ähnlich (Verwaltung → „Veranstaltungen“, „Ankündigungen“).
+**Veranstaltungen** und **Ankündigungen** funktionieren ähnlich (Verwaltung → „Veranstaltungen“, „Ankündigungen“). Bei Ankündigungen zeigt die Vorschau auch, **von wann bis wann** sie zu sehen ist, und warnt, wenn das Ende schon vorbei ist.
 
 **Benachrichtigung bei Ankündigungen:** Ist Web Push in der Gemeinde eingeschaltet, geht beim **ersten Veröffentlichen** einer Ankündigung ein Hinweis **ohne Inhalt** („Neue Ankündigung der Moschee“) an alle, die Ankündigungen abonniert haben. Hat die Ankündigung einen späteren Beginn („Sichtbar ab“), geht der Hinweis erst dann hinaus, und zwar ein bis zwei Minuten danach: Zuerst wird die Nachrichtenseite aufgefrischt, damit die Ankündigung dort schon steht, wenn jemand den Hinweis antippt. Dafür muss der Takt des lokalen Servers laufen. Auslösen können **Redaktion** und **Administration**; die Organisationsredaktion veröffentlicht ohne Hinweis. Erneutes Veröffentlichen derselben Ankündigung innerhalb von drei Tagen sendet nicht noch einmal.
+
+### 3.1 Newsletter schreiben und versenden
+
+1. Verwaltung → **„Newsletter“** → **„Neue Ausgabe“**. Oben steht, wie viele bestätigte Empfänger es gibt. Adressen siehst du nie.
+2. **Betreff** und **Inhalt** schreiben. Daneben liegt der Brief, wie er im Postfach ankommt; auf Türkisch und Englisch schaltest du ihn oben um.
+3. **Themen** wählen: Nur wer eines davon bestellt hat, bekommt die Ausgabe. Ohne Auswahl geht sie an alle.
+4. **Übersetzungen** sind freiwillig. Fehlt eine, geht die deutsche Fassung hinaus.
+5. **„Entwurf speichern“**. Solange etwas nicht gespeichert ist, bleibt „Jetzt versenden“ gesperrt: Verschickt wird nur, was gespeichert ist.
+6. Alles gelesen? Haken bei „Ich habe die Ausgabe in allen Sprachen geprüft“, dann **„Jetzt versenden“**. Das lässt sich nicht zurückholen.
 
 ## 4. Seiten bauen mit Bausteinen
 
@@ -57,7 +66,7 @@ Mit dem Seiten-Editor baust du freie Seiten aus **Bausteinen**, zum Beispiel „
 1. Verwaltung → **„Seiten“** → **„Neue Seite“**.
 2. Gib **Titel** und **Adresse** (Slug) an. Erlaubt sind Kleinbuchstaben, Ziffern und Bindestriche. Einige Adressen sind **reserviert** (zum Beispiel /quran, /hadith); die Plattform sagt es dir.
 3. Tippe auf **„Baustein hinzufügen“** und wähle einen Baustein.
-4. Fülle den Baustein aus. Verschiebe Bausteine mit **„Nach oben“** und **„Nach unten“**; „Entfernen“ lässt sich mit „Rückgängig“ zurücknehmen.
+4. Fülle den Baustein aus. Die Vorschau daneben zeichnet die Seite beim Tippen so, wie sie auf der Website steht (am Telefon: das Auge in der Leiste). Verschiebe Bausteine mit **„Nach oben“** und **„Nach unten“** oder zieh sie am Griff; „Entfernen“ lässt sich mit „Rückgängig“ zurücknehmen.
 5. Türkisch und Englisch trägst du je Baustein ein; der **Übersetzungsstand** steht beim Baustein (zum Beispiel „1 von 2 übersetzt“).
 6. **Speichern** legt eine **Fassung** an (siehe 4.2).
 
@@ -157,7 +166,7 @@ Der Bildschirm im Gebetsraum zeigt die Gebetszeiten und dazwischen **Folien**. D
 
 ## 9. Medien (Bilder und PDF)
 
-1. Verwaltung → **„Medien“** → **Hochladen**. Bilder werden verkleinert; Standort und Kamera-Angaben (EXIF/GPS) werden entfernt. PDF-Dateien bis 10 MB.
+1. Verwaltung → **„Medien“** → **Hochladen**, oder zieh eine Datei auf die Fläche. Deine Bilder hängen dort als Wand, das neueste zuerst. Bilder werden verkleinert; Standort und Kamera-Angaben (EXIF/GPS) werden entfernt. PDF-Dateien bis 10 MB.
 2. **Alt-Text** auf Deutsch, Türkisch, Englisch (Pflicht).
 3. **Bildrechte** eintragen, zum Beispiel „Foto: [Name], mit Erlaubnis“.
 4. Bei Fotos mit Personen „Auf dem Bild sind Personen erkennbar.“ setzen und bestätigen, dass die abgebildeten Personen zugestimmt haben (bei Kindern unter 16 die Eltern). Ohne diese Bestätigung speichert die Plattform das Bild nicht; die Bestätigung wird mit Datum gespeichert.
