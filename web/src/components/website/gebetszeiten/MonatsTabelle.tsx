@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Achtstern } from '@/components/website/Icons';
+import { DruckBand } from '@/components/website/DruckBand';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -56,17 +57,18 @@ export function MonatsTabelle({
   const jeTag = monat.quelle === 'gemischt' && texte.hinweis;
   const [name, jahr] = monatsname(monat.monat, sprache).split(/\s+(?=\d{4}$)/);
   return (
-    <section className="grid break-inside-avoid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] print:gap-y-2">
+    <section className="druckblatt grid break-inside-avoid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] print:gap-y-2">
+      <DruckBand titel={name ?? ''} jahr={jahr} zeile={`IGMG Wetzlar · ${texte.titel.split(' – ').at(-1)}`} ton="kobalt" />
       <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6 print:gap-2">
-        <div className="@container relative isolate overflow-clip rounded-lg bg-kobalt p-6 text-weiss md:p-8 lg:min-h-[22rem] print:overflow-visible print:p-0">
+        <div className="@container relative isolate overflow-clip rounded-lg bg-kobalt p-6 text-weiss md:p-8 lg:min-h-[22rem] print:hidden">
           <Gitter
             art="acht"
             winkel={67.5}
             groesse={112}
             strich={2}
-            className="absolute inset-0 -z-10 size-full mask-t-from-50% mask-t-to-75% text-gold/70 max-lg:hidden print:hidden"
+            className="absolute inset-0 -z-10 size-full mask-t-from-50% mask-t-to-75% text-gold/70 max-lg:hidden"
           />
-          <h3 className="flex flex-col text-[clamp(2.75rem,17cqi,4.5rem)] leading-none font-bold text-weiss print:flex-row print:gap-x-3 print:text-36">
+          <h3 className="flex flex-col text-[clamp(2.75rem,17cqi,4.5rem)] leading-none font-bold text-weiss">
             <span>{name}</span> <span className="zeit text-gold">{jahr}</span>
           </h3>
         </div>
