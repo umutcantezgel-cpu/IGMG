@@ -1,30 +1,5 @@
 import { type AmtszeitQuelle, amtszeitenLinie } from './amtszeiten';
-
-const AUSSEN = 246;
-const INNEN = 150;
-/** Halbe Fuge zwischen zwei Amtszeiten */
-const FUGE = 2.5;
-/** Der Ring bleibt oben offen: Die Geschichte geht weiter. */
-const LUECKE = 0.05;
-
-const rund = (n: number) => Math.round(n * 100) / 100;
-
-/** Punkt auf dem Ring; Anteil 0…1 läuft im Uhrzeigersinn ab der Lücke oben. */
-function punkt(anteil: number, radius: number, versatz = 0): string {
-  const winkel = (LUECKE / 2 + anteil * (1 - LUECKE)) * 2 * Math.PI - Math.PI / 2 + versatz / radius;
-  return `${rund(250 + Math.cos(winkel) * radius)} ${rund(250 + Math.sin(winkel) * radius)}`;
-}
-
-function feld(von: number, bis: number): string {
-  const gross = (bis - von) * (1 - LUECKE) > 0.5 ? 1 : 0;
-  return [
-    `M${punkt(von, INNEN, FUGE)}`,
-    `L${punkt(von, AUSSEN, FUGE)}`,
-    `A${AUSSEN} ${AUSSEN} 0 ${gross} 1 ${punkt(bis, AUSSEN, -FUGE)}`,
-    `L${punkt(bis, INNEN, -FUGE)}`,
-    `A${INNEN} ${INNEN} 0 ${gross} 0 ${punkt(von, INNEN, FUGE)}Z`,
-  ].join('');
-}
+import { AUSSEN, feld, INNEN, LUECKE, rund } from './ring';
 
 /**
  * Ring der Amtszeiten (Muster 7, ADR 0055): das Kopfbild des Vorstands, gerechnet aus den Zeiträumen der Vorsitzenden.

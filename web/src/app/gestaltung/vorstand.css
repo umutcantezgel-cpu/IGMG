@@ -1,0 +1,154 @@
+/*
+ * Jahresrad der Vorsitzenden (/vorstand, ab 64rem): Das Rad steht, die Amtszeiten ziehen vorbei. Jede Zeile trägt eine
+ * Rollzeitachse, die läuft, solange die Zeile über der Fenstermitte liegt. Es ist also immer genau eine Amtszeit an der Reihe.
+ */
+.amtsrad {
+  display: none;
+}
+.amtsliste-jahre {
+  display: none;
+}
+@media (width >= 64rem) {
+  .amtsfolge {
+    --rad: min(28rem, 100svh - 13rem);
+    display: grid;
+    grid-template-columns: var(--rad) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    padding-block: 3rem 4rem;
+  }
+  .amtsrad {
+    display: block;
+    position: sticky;
+    top: calc(50svh - var(--rad) / 2 + 1.5rem);
+    align-self: start;
+    inline-size: var(--rad);
+    block-size: var(--rad);
+  }
+  .amtsrad-feld {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    opacity: 0;
+    &[data-rand='ende'] {
+      opacity: 1;
+      scale: 1.05;
+    }
+  }
+  .amtsrad-zeiger {
+    inline-size: 100%;
+    block-size: 100%;
+    rotate: var(--dreh);
+  }
+  .amtsrad-mitte {
+    position: absolute;
+    inset: 24%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .amtsrad-jahre {
+    grid-area: 1 / 1;
+    inline-size: min-content;
+    opacity: 0;
+    &[data-rand='ende'] {
+      opacity: 1;
+    }
+  }
+  .amtsliste > li {
+    position: relative;
+    padding-block: 2.5rem 4.5rem;
+    border-top: 2px solid var(--color-linie);
+    /* Strich der laufenden Zeile: wächst im selben Takt, in dem der Stern durch ihre Jahre geht */
+    &::before {
+      position: absolute;
+      inset: -4px 0 auto;
+      block-size: 6px;
+      background: var(--color-gold);
+      transform-origin: left;
+      content: '';
+    }
+    &::after {
+      content: none;
+    }
+  }
+  .amtsliste-jahre {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --a) and (animation-timeline: --a) {
+    @media (width >= 64rem) {
+      .amtsfolge {
+        timeline-scope: var(--amter);
+      }
+      .amtsliste > li {
+        view-timeline: var(--amt) block;
+        view-timeline-inset: 50% calc(50% - 1px);
+      }
+      .amtsrad-feld {
+        animation: amt-leuchtet linear both;
+        animation-timeline: var(--amt);
+      }
+      .amtsrad-jahre {
+        animation: amt-jahre linear both;
+        animation-timeline: var(--amt);
+      }
+      .amtsrad-zeiger {
+        animation: amt-dreht linear both;
+        animation-timeline: var(--amt);
+      }
+      .amtsliste > li::before {
+        animation: amt-strich linear both;
+        animation-timeline: var(--amt);
+      }
+      [data-rand='anfang'] {
+        --vorher: 1;
+      }
+      [data-rand='ende'] {
+        --nachher: 1;
+      }
+    }
+  }
+}
+@keyframes amt-leuchtet {
+  0% {
+    opacity: var(--vorher, 0);
+    scale: 1;
+  }
+  8%,
+  92% {
+    opacity: 1;
+    scale: 1.05;
+  }
+  100% {
+    opacity: var(--nachher, 0);
+    scale: 1;
+  }
+}
+@keyframes amt-jahre {
+  0% {
+    opacity: var(--vorher, 0);
+    translate: 0 0.35em;
+  }
+  5%,
+  95% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: var(--nachher, 0);
+    translate: 0 -0.35em;
+  }
+}
+@keyframes amt-dreht {
+  from {
+    rotate: 0deg;
+  }
+}
+@keyframes amt-strich {
+  from {
+    scale: 0 1;
+  }
+}

@@ -1536,16 +1536,18 @@
   position: relative;
   padding-block: 1.25rem;
   /* Linie der Tafel, hinter den Medaillons */
-  &::before {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 3.75rem;
-    width: 0.75rem;
-    translate: -50% 0;
-    border-inline: 3px solid var(--color-gold);
-    transform-origin: top;
-    content: '';
+  @media (width < 64rem) {
+    &::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.75rem;
+      width: 0.75rem;
+      translate: -50% 0;
+      border-inline: 3px solid var(--color-gold);
+      transform-origin: top;
+      content: '';
+    }
   }
 }
 .silsile-glied {
@@ -1576,26 +1578,16 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+/* Ab 64rem steht das Jahresrad daneben (vorstand.css): Die Jahre stehen groß über der Arbeit, die Medaillons entfallen */
 @media (width >= 64rem) {
-  .silsile-kette > li::before {
-    left: 50%;
+  .silsile-kette {
+    margin-top: 0;
   }
   .silsile-glied {
-    grid-template-columns: minmax(0, 1fr) 20rem minmax(0, 1fr);
-    gap: 2rem;
+    display: block;
   }
   .silsile-medaillon {
-    --m: calc(8.5rem + var(--jahre) * 0.8rem);
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .silsile-text {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .silsile-kette > li:nth-child(even) .silsile-text {
-    grid-column: 1;
-    text-align: right;
+    display: none;
   }
 }
 /* Telefon: Medaillon kleiner, die Arbeit als laufende Zeile mit Punkten statt einer Liste je Wort */

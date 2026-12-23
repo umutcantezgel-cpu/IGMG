@@ -112,6 +112,8 @@ export async function PersonCard({ person, variante, sprache }: { person: Person
       <article data-variante={variante} className="silsile-glied">
         {person.zeitraum ? <Medaillon zeitraum={person.zeitraum} jahre={person.jahre ?? 1} aktuell={person.aktuell} /> : <span />}
         <div className="silsile-text">
+          {/* Ab 64rem trägt die Zeile ihre Jahre selbst, das Medaillon gibt es nur darunter */}
+          {person.zeitraum ? <p className="amtsliste-jahre zeit text-anzeige-64 leading-none! font-bold">{person.zeitraum}</p> : null}
           {kopf}
           {eintraege.length ? (
             <>

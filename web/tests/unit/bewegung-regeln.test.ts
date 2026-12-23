@@ -224,6 +224,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     ],
     'verwaltung.css': ['modul-kommt', 'dialog-oeffnet'],
     'woche.css': ['kachel-waechst'],
+    'vorstand.css': ['amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
   };
 
   it('@keyframes der Bereiche nur aus dem Register, jede Datei mit einer Regel für reduzierte Bewegung', () => {

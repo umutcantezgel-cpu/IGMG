@@ -56,3 +56,9 @@ export function streckeAuf(linie: AmtszeitenLinie | null, a: AmtszeitQuelle): { 
   const treffer = linie?.abschnitte.find((s) => s.von === Number(a.von) && (a.bis ? s.bis === Number(a.bis) : s.aktuell === a.aktuell));
   return treffer ? { anfang: treffer.anfang, laenge: treffer.laenge } : null;
 }
+
+/** Läuft die Liste nach Amtsbeginn? Nur dann kann der Zeiger des Jahresrads beim Lesen mitgehen. */
+export function inReihenfolge(linie: AmtszeitenLinie | null, liste: readonly AmtszeitQuelle[]): boolean {
+  if (!linie || linie.abschnitte.length !== liste.length) return false;
+  return liste.every((a, i) => linie.abschnitte[i].von === Number(a.von));
+}

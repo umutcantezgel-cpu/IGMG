@@ -85,13 +85,14 @@ test.describe('Korankurse: Kurs-Lernweg (B-24)', () => {
 });
 
 test.describe('Vorstand: Verbindungslinie', () => {
-  test('Linie der Amtszeiten bis „Heute“ über den Karten der Vorsitzenden', async ({ page }) => {
+  // Ab 64rem steht dafür das Jahresrad neben der Liste (ADR 0055), darunter die Linie über den Medaillons
+  test('Amtszeiten bis „Heute“ als Linie oder Rad bei den Vorsitzenden', async ({ page }) => {
     await page.goto('/vorstand');
     const abschnitt = page.locator('section[aria-labelledby="vorstand-vorsitz"]');
-    const linie = abschnitt.locator('div[aria-hidden="true"]').first();
+    const linie = abschnitt.locator('div[aria-hidden="true"]:has([data-amtsfeld])').filter({ visible: true }).first();
     await expect(linie).toBeVisible();
     await expect(linie).toContainText(vorstand.de.vorstand.heute);
     const karten = await abschnitt.locator('ol > li').count();
-    expect(await linie.locator('span.rounded-pill').count()).toBe(karten);
+    expect(await linie.locator('[data-amtsfeld]').count()).toBe(karten);
   });
 });

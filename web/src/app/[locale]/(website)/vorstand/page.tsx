@@ -1,13 +1,15 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { PersonCard } from '@/components/website/PersonCard';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Amtszeiten } from '@/components/website/vorstand/Amtszeiten';
-import { amtszeitenLinie, streckeAuf } from '@/components/website/vorstand/amtszeiten';
+import { amtszeitenLinie, inReihenfolge, streckeAuf } from '@/components/website/vorstand/amtszeiten';
 import { Amtszeitenring } from '@/components/website/vorstand/Amtszeitenring';
+import { achse, Jahresrad } from '@/components/website/vorstand/Jahresrad';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { angabe } from '@/lib/inhalt/platzhalter';
@@ -53,8 +55,8 @@ function Leerzustand({ text, schritt }: { text: string; schritt: string | null }
 /**
  * Vorstand (ADR 0055, Muster 7): Im Kopf der Ring der Amtszeiten, gerechnet aus den Zeiträumen der Vorsitzenden. Die heutigen
  * Ämter sitzen im Rund wie im Diwan (Sedir entlang der Wände, der Ehrenplatz dem Eingang gegenüber), in der Mitte der Teppich
- * mit der Überschrift. Die Vorsitzenden seit der Gründung stehen als Stammtafel auf einer Rolle: Medaillon an Medaillon, so
- * groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
+ * mit der Überschrift. Die Vorsitzenden seit der Gründung stehen als Stammtafel auf einer Rolle: ab 64rem neben dem Jahresrad,
+ * das beim Lesen mitgeht, darunter Medaillon an Medaillon, so groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
  * (`heuteBerlin`). Namen, die noch Platzhalter „[…]“ sind, erscheinen nicht: Das Amt steht dann in der Hauptzeile (`PersonCard`).
  */
 export default async function VorstandSeite() {
@@ -67,6 +69,7 @@ export default async function VorstandSeite() {
   // „Führung seit …“ nur mit bestätigtem Jahr (Platzhalter „[Jahr]“ erscheinen öffentlich nicht)
   const fuehrungSeit = angabe(inhalt.fuehrungSeit);
   const linie = amtszeitenLinie(inhalt.vorsitzende, heute.jahr);
+  const rad = linie && inReihenfolge(linie, inhalt.vorsitzende) ? linie : null;
   return (
     <Seitenrahmen bereich="moschee" seite="vorstand" sprachZiel="/vorstand" pfad={[{ label: tp('vorstand') }]}>
       <PageHeader
@@ -134,29 +137,39 @@ export default async function VorstandSeite() {
               </h2>
               <p className="text-20 text-tinte-2 md:text-24">{t('vorsitzUntertitel')}</p>
             </div>
-            {/* Achse vom ersten Amtsbeginn bis heute (AUFTRAG 4, statisch) */}
-            <Amtszeiten liste={inhalt.vorsitzende} heuteJahr={heute.jahr} heute={t('heute')} />
-            {linie ? <p className="text-center text-18 text-tinte-2">{t('tafelText')}</p> : null}
+            {/* Achse vom ersten Amtsbeginn bis heute (AUFTRAG 4, statisch); ab 64rem übernimmt das Jahresrad */}
+            <div className={rad ? 'lg:hidden' : undefined}>
+              <Amtszeiten liste={inhalt.vorsitzende} heuteJahr={heute.jahr} heute={t('heute')} />
+            </div>
+            {linie ? (
+              <p className="text-center text-18 text-pretty text-tinte-2">
+                <span className="lg:hidden">{t('tafelText')}</span>
+                {rad ? <span className="max-lg:hidden">{t('radText')}</span> : null}
+              </p>
+            ) : null}
           </div>
           {inhalt.vorsitzende.length > 0 ? (
-            <ol className="silsile-kette">
-              {inhalt.vorsitzende.map((v, i) => (
-                <li key={i}>
-                  <PersonCard
-                    variante="leader"
-                    sprache={sprache}
-                    person={{
-                      name: v.name,
-                      rolle: v.aktuell ? t('rolleAktuell') : t('rolleEhemalig'),
-                      zeitraum: zeitraum(v, t('heute')),
-                      aktuell: v.aktuell,
-                      jahre: linie ? Math.round((streckeAuf(linie, v)?.laenge ?? 0) * (linie.ende - linie.start)) : null,
-                      liste: v.erfolge,
-                    }}
-                  />
-                </li>
-              ))}
-            </ol>
+            <div className="amtsfolge" style={{ '--amter': inhalt.vorsitzende.map((_, i) => `--amt-${i}`).join(', ') } as CSSProperties}>
+              {rad ? <Jahresrad linie={rad} zeitraeume={inhalt.vorsitzende.map((v) => zeitraum(v, t('heute')))} /> : <span />}
+              <ol className="silsile-kette amtsliste">
+                {inhalt.vorsitzende.map((v, i) => (
+                  <li key={i} style={achse(i)}>
+                    <PersonCard
+                      variante="leader"
+                      sprache={sprache}
+                      person={{
+                        name: v.name,
+                        rolle: v.aktuell ? t('rolleAktuell') : t('rolleEhemalig'),
+                        zeitraum: zeitraum(v, t('heute')),
+                        aktuell: v.aktuell,
+                        jahre: linie ? Math.round((streckeAuf(linie, v)?.laenge ?? 0) * (linie.ende - linie.start)) : null,
+                        liste: v.erfolge,
+                      }}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
           ) : (
             <Leerzustand text={t('leer')} schritt={leerSchritt} />
           )}

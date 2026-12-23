@@ -17,6 +17,7 @@ export function Amtszeiten({ liste, heuteJahr, heute }: { liste: readonly Amtsze
         {linie.abschnitte.map((a) => (
           <span
             key={`${a.von}-${a.bis}`}
+            data-amtsfeld=""
             className="absolute inset-y-0 px-px md:px-0.5"
             style={{ ...lage(a.anfang), width: `${a.laenge * 100}%` }}
           >

@@ -280,3 +280,10 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 - Läuft der Kopf in Papier aus, steht der Bogen auf einem Sims (`aufSims`), sonst hinter der Fliesenkante.
 - Die Wand in „Weiter mit“ steht still, nur die Tür bewegt sich.
 - Weg und Gebetszeiten stehen bei jeder Breite in einer Zeile unter dem Kopf.
+
+### Jahresrad (Welle 16, `/vorstand`)
+
+- Ab 64rem steht neben der Liste der Vorsitzenden ein Rad aus ihren Amtszeiten und geht beim Lesen mit: Das Feld in der Fenstermitte
+  leuchtet golden, die Mitte nennt die Jahre, ein Stern wandert durch sie. Jede Zeile trägt eine `view-timeline` auf der Fenstermitte, das Rad liest
+  sie über `timeline-scope`. Die Drehungen liegen je Amtszeit ineinander, damit kein Skript und keine erzeugten Keyframes nötig sind.
+- Unter 64rem bleiben die Medaillons. Ohne Rollzeitachsen und bei reduzierter Bewegung steht das Rad auf der laufenden Amtszeit.
