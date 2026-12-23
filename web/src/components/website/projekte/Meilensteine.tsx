@@ -48,7 +48,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
   const zuordnung = Array.from({ length: BAUSCHRITTE }, (_, i) => Math.round((i * (liste.length - 1)) / (BAUSCHRITTE - 1)));
   return (
     <section id="meilensteine" aria-labelledby="meilensteine-titel" className="scroll-mt-24 bg-gruen-950 text-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-abschnitt pb-8 md:px-8 lg:pb-0">
         <h2 id="meilensteine-titel" className="text-24 leading-tight font-bold text-balance hyphens-auto md:text-30 md:hyphens-manual">
           {t('bezeichnungen.meilensteine')}
         </h2>

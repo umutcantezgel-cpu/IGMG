@@ -25,15 +25,16 @@ function laeufe(jahr: string): { breite: number; reihen: [number, number][][] } 
 
 /**
  * Jahr als Bauinschrift im Ziegelverband (ADR 0055): rohe Ziegel als Läufer, die Schrift aus glasierten Köpfen, wie im
- * Bannâ'î der Bauten Irans und Zentralasiens. Beim Heranrollen setzt sich die Mauer Lage für Lage von unten auf (`ziegel.css`).
+ * Bannâ'î der Bauten Irans und Zentralasiens. Beim Heranrollen setzt sich die Mauer Lage für Lage von unten auf (`ziegel.css`);
+ * als Seitenkopf (`kopf`) steht sie schon, und nur die obersten Lagen setzen sich beim Laden, darunter das Sims.
  * Reines Bild (`aria-hidden`): Das Jahr steht daneben als Text.
  */
-export function Ziegelwand({ jahr }: { jahr: string }) {
+export function Ziegelwand({ jahr, kopf = false }: { jahr: string; kopf?: boolean }) {
   const { breite, reihen } = laeufe(jahr);
   const lagen = 7 * PUNKT + 2 * RAND;
   const links = -(breite * PUNKT) / 2;
   return (
-    <div aria-hidden="true" className="ziegelwand">
+    <div aria-hidden="true" className="ziegelwand" data-kopf={kopf ? '' : undefined}>
       {Array.from({ length: lagen }, (_, i) => {
         const y = i - RAND;
         const schrift = y >= 0 && y < 7 * PUNKT ? reihen[Math.floor(y / PUNKT)] : [];

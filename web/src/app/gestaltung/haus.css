@@ -278,20 +278,13 @@
   stroke-dasharray: 1 2;
 }
 /*
- * Tablet hochkant: Neben der Liste stünde der Bogen klein in viel Leere. Darum wie am Telefon – die Zeichnung haftet oben über die
- * ganze Breite, die Meilensteine ziehen darunter durch.
+ * Telefon und Tablet hochkant: Das Zeichenbrett reicht von Rand zu Rand und steht vom ersten Augenblick an da – Raster und
+ * Bodenschnur laufen neben der Zeichnung weiter (20 Felder hoch), der Bogen entsteht darauf.
  */
-@media (48rem <= width < 64rem) and (orientation: portrait) {
-  .bau {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (width < 48rem), (48rem <= width < 64rem) and (orientation: portrait) {
   .bau-buehne {
-    height: 45svh;
-    margin-inline: -2rem;
-    align-items: flex-end;
-    border-block-end: 4px solid var(--color-gold);
-    /* Das Zeichenbrett reicht von Rand zu Rand: Raster und Bodenschnur laufen neben der Zeichnung weiter (20 Felder hoch) */
-    --feld: calc((45svh - 4px) / 20);
+    --brett: 46svh;
+    --feld: calc((var(--brett) - 4px) / 20);
     --strich: color-mix(in oklab, var(--color-gruen-100) 16%, transparent);
     background-image:
       linear-gradient(var(--color-gold) 0 0), linear-gradient(to right, var(--strich) 1px, transparent 0),
@@ -305,11 +298,27 @@
       calc(50% + var(--feld) / 2) 0,
       0 0;
     background-repeat: no-repeat, repeat, repeat;
-    & > svg {
-      height: 100%;
-    }
     & .bau-raster {
       display: none;
+    }
+  }
+}
+/*
+ * Tablet hochkant: Neben der Liste stünde der Bogen klein in viel Leere. Darum wie am Telefon – die Zeichnung haftet oben über die
+ * ganze Breite, die Meilensteine ziehen darunter durch.
+ */
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .bau {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bau-buehne {
+    --brett: 45svh;
+    height: var(--brett);
+    margin-inline: -2rem;
+    align-items: flex-end;
+    border-block-end: 4px solid var(--color-gold);
+    & > svg {
+      height: 100%;
     }
   }
   .bau-liste {

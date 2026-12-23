@@ -28,7 +28,7 @@ export function StatusPille({ status, text }: { status: ProjektStatus; text: str
 
 /**
  * Das Projekt (ADR 0055): links die Beschreibung als Leitsatz, rechts die Kennzahlen als große Schrift statt als Kacheln,
- * darunter das Jahr der Fertigstellung als Ziegelwand.
+ * darunter das Jahr der Fertigstellung als Ziegelwand, solange sie nicht schon der Seitenkopf ist (`jahrImKopf`).
  * Der Stand („Fertiggestellt“) steht einmal: im Seitenkopf (`statusImKopf`), sonst hier als Erstes (PR-4, PF-6). Bei
  * „fertiggestellt“ trägt der Seitenkopf den Namen, der Abschnitt heißt dann „Das Projekt“. Platzhalter der Gemeinde „[…]“
  * erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Ort, Kennzahlen und Einrichtungen gibt es nur mit Wert; nichts wird
@@ -38,10 +38,13 @@ export async function Bauprojekt({
   inhalt,
   sprache,
   statusImKopf = false,
+  jahrImKopf = false,
 }: {
   inhalt: ProjekteInhalt;
   sprache: Sprache;
   statusImKopf?: boolean;
+  /** Das Jahr steht schon als Mauer im Seitenkopf (`Mauerkopf`) */
+  jahrImKopf?: boolean;
 }) {
   const t = await getTranslations('projekte');
   const tAllg = await getTranslations('allgemein');
@@ -127,7 +130,7 @@ export async function Bauprojekt({
         ) : null}
       </div>
       {/* Das Jahr der Fertigstellung als Inschrift in der Mauer, randlos */}
-      {p.fertigstellung === null ? null : (
+      {p.fertigstellung === null || jahrImKopf ? null : (
         <dl>
           <dt className="mx-auto max-w-(--container-inhalt) px-4 pb-3 text-20 font-bold md:px-8 md:text-24">
             {t('bezeichnungen.fertigstellung')}

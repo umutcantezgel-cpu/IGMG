@@ -17,6 +17,21 @@
     --z: 2.25rem;
   }
 }
+/* Als Seitenkopf richtet sich die Wand nach der Fensterhöhe, damit der Titel darunter im ersten Bild bleibt; unten ein Sims */
+.ziegelwand[data-kopf] {
+  --z: min(100vw / 48, max(1rem, (100svh - 30rem) / 19.8));
+  &::after {
+    content: '';
+    display: block;
+    block-size: calc(var(--z) * 0.75);
+    background: linear-gradient(
+      var(--schrift) 18%,
+      var(--moertel) 18% 40%,
+      var(--roh) 40% 78%,
+      color-mix(in oklab, var(--dunkel) 45%, var(--roh)) 78%
+    );
+  }
+}
 .ziegel-lage {
   --stoss: linear-gradient(90deg, var(--moertel) var(--fuge), transparent var(--fuge));
   --kopf: linear-gradient(
@@ -70,11 +85,14 @@ html[data-nacht] .ziegelwand {
   --dunkel: var(--color-salbei);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .ziegelwand[data-kopf] .ziegel-lage {
+    animation: ziegel-setzt var(--dauer-moment) var(--ease-eintritt) calc((var(--r) - 11) * 70ms) backwards;
+  }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .ziegelwand {
+    .ziegelwand:not([data-kopf]) {
       view-timeline: --mauer block;
     }
-    .ziegel-lage {
+    .ziegelwand:not([data-kopf]) .ziegel-lage {
       animation: ziegel-setzt var(--ease-eintritt) both;
       animation-timeline: --mauer;
       animation-range: cover calc(12% + var(--r) * 1.5%) cover calc(21% + var(--r) * 1.5%);
