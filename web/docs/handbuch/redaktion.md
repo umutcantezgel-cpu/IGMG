@@ -54,8 +54,9 @@ den Gebetszeiten der Website; bei Serien gilt die Uhrzeit des ersten Termins, si
 Steht im Formular schon eine wöchentliche Wiederholung und der neue Tag passt nicht dazu, fragt die Zeile: **verlegen** oder **nur einmal**?
 
 **Nachricht einfügen.** Bei einer neuen Veranstaltung kannst du eine Chatnachricht einfügen. Das Formular füllt daraus die leeren Felder und legt
-den Eintrag als **Entwurf** an. Bei jedem gefüllten Feld steht **„Bitte prüfen“**, bis du **„Stimmt“** drückst. Telefonnummern, E-Mail-Adressen und
-IBANs werden weggelassen. Die Nachricht wird nur auf deinem Gerät gelesen.
+den Eintrag als **Entwurf** an. Danach steht der fertige Termin groß auf der Tafel: **„Stimmt alles so?“** Ein Tipp auf **„Alles stimmt“** genügt.
+Soll etwas anders sein, tippe die Angabe an und ändere sie im Feld. Steht der Titel noch auf Türkisch, bleibt er offen, bis du ihn auf Deutsch
+geschrieben hast. Telefonnummern, E-Mail-Adressen und IBANs werden weggelassen. Die Nachricht wird nur auf deinem Gerät gelesen.
 
 **Benachrichtigung bei Ankündigungen:** Ist Web Push in der Gemeinde eingeschaltet, geht beim **ersten Veröffentlichen** einer Ankündigung ein Hinweis **ohne Inhalt** („Neue Ankündigung der Moschee“) an alle, die Ankündigungen abonniert haben. Hat die Ankündigung einen späteren Beginn („Sichtbar ab“), geht der Hinweis erst dann hinaus, und zwar ein bis zwei Minuten danach: Zuerst wird die Nachrichtenseite aufgefrischt, damit die Ankündigung dort schon steht, wenn jemand den Hinweis antippt. Dafür muss der Takt des lokalen Servers laufen. Auslösen können **Redaktion** und **Administration**; die Organisationsredaktion veröffentlicht ohne Hinweis. Erneutes Veröffentlichen derselben Ankündigung innerhalb von drei Tagen sendet nicht noch einmal.
 

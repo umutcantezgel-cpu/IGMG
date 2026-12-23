@@ -9,7 +9,7 @@ export const eingabe =
 
 /** Titelfeld auf dem Schreibblatt: so groß wie später die Überschrift auf der Website, nur mit einer Linie darunter (ADR 0055). */
 export const titelEingabe =
-  'min-h-16 w-full border-b-2 border-rand bg-transparent pb-1 font-display text-30 font-bold text-tinte placeholder:text-tinte-3 aria-invalid:border-b-4 aria-invalid:border-fehler disabled:text-tinte-2 md:text-48';
+  'min-h-16 w-full border-b-2 border-rand bg-transparent pb-1 font-display text-[length:min(var(--text-30),6.7vw)] font-bold text-tinte placeholder:text-tinte-3 aria-invalid:border-b-4 aria-invalid:border-fehler disabled:text-tinte-2 md:text-48';
 
 /**
  * Rahmen eines Formularfelds der Verwaltung (K-07, K-11, K-16): Beschriftung, Hinweis und Fehler am Feld. Hinweis und

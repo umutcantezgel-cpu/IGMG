@@ -13,7 +13,7 @@ export function TitelEingabe({ className, ...rest }: Omit<ComponentProps<'textar
     <textarea
       {...rest}
       rows={1}
-      className={cn(titelEingabe, 'field-sizing-content resize-none leading-tight', className)}
+      className={cn(titelEingabe, 'field-sizing-content contain-inline-size resize-none leading-tight', className)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.preventDefault();
       }}

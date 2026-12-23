@@ -7,6 +7,7 @@ import { useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { wenigBewegung } from '@/components/verwaltung/bewegung/useWandern';
+import type { Formstand } from '@/components/verwaltung/formularstand/useFormstand';
 import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import {
   KUERZEL,
@@ -23,6 +24,7 @@ import { liesNachricht } from '@/lib/termine/nachricht';
 import { cn } from '@/lib/utils';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { Nachrichtzettel, texteAus, type Textfeld } from './Nachrichtzettel';
+import { Pruefkarte, zumFeld, type Pruefpunkt } from './Pruefkarte';
 import { Takvimblatt, tagTeil } from './Takvimblatt';
 import { Bestandsfrage, Versatzwahl, Zeitfragen } from './Zeitfragen';
 
@@ -38,7 +40,6 @@ export type Entwurf = {
   /** Nur aus einer Nachricht; diese Felder tragen danach „bitte prüfen“ */
   texte?: Partial<Record<Textfeld, string>>;
 };
-export type Pruefpunkt = { feld: string; name: string; id: string; offen: boolean };
 
 const BEISPIELE = ['gebet', 'spanne', 'tuerkisch'] as const;
 const LEER: Lesung = {
@@ -82,6 +83,19 @@ function flug(von: Element | null) {
       .finally(() => bild.remove());
   };
 }
+/** Die Tafel wächst oder schrumpft auf ihre neue Höhe, statt zu springen */
+function passeAn(tafel: HTMLElement | null, wechsel: () => void) {
+  const vorher = tafel?.offsetHeight ?? 0;
+  wechsel();
+  if (!tafel || wenigBewegung()) return;
+  const h = { height: [`${vorher}px`, `${tafel.offsetHeight}px`], minHeight: ['0', '0'], overflow: ['clip', 'clip'] };
+  tafel.animate(h, { duration: 480, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+}
+/** Der Knopf klebt unten: Liegt der Kopf der Tafel schon über dem Schirm, rollt er wieder ins Bild */
+function holeHer(tafel: HTMLElement | null) {
+  if (tafel && tafel.getBoundingClientRect().top < 0)
+    tafel.scrollIntoView({ block: 'start', behavior: wenigBewegung() ? 'auto' : 'smooth' });
+}
 const sichtbar = (e: Element | null | undefined) => (e?.getClientRects().length ? e : null);
 
 /**
@@ -98,9 +112,11 @@ export function Zeitzeile({
   woechentlich,
   mitNachricht,
   formRef,
+  formstand,
   pruefliste,
   behalten,
   onUebernehmen,
+  onAllesStimmt,
 }: {
   gebete: Gebetstag[];
   /** „Heute“ laut Server; im Browser gilt dessen Uhr */
@@ -115,9 +131,11 @@ export function Zeitzeile({
   /** Nur bei einem neuen Termin: Eine Nachricht überschreibt sonst einen fertigen Text */
   mitNachricht: boolean;
   formRef: RefObject<HTMLFormElement | null>;
+  formstand: Formstand;
   pruefliste: Pruefpunkt[];
   behalten: string[];
   onUebernehmen: (e: Entwurf) => void;
+  onAllesStimmt: () => void;
 }) {
   const t = useTranslations('verwaltung.zeitzeile');
   const tg = useTranslations('verwaltung.gebetszeiten.gebet');
@@ -130,6 +148,8 @@ export function Zeitzeile({
   const [text, setText] = useState('');
   const [wahl, setWahl] = useState<Wahl>({});
   const [eingetragen, setEingetragen] = useState(false);
+  /** „Alles stimmt“ ist gedrückt: Die Tafel ist nur noch ein Band */
+  const [zu, setZu] = useState(false);
   /** Die Wiederholung im Formular stammt aus einem Satz dieser Zeile: Der nächste Satz ersetzt sie ohne Frage */
   const [serieVonHier, setSerieVonHier] = useState(false);
 
@@ -220,7 +240,8 @@ export function Zeitzeile({
   const uebernimm = () => {
     const form = formRef.current;
     const feld = (name: string) => sichtbar(form?.querySelector(`[name="${name}"]`));
-    const blattflug = flug(lesung.datum ? blatt.current : null);
+    // Bei einer Nachricht bleibt das Blatt neben der fertigen Karte hängen
+    const blattflug = flug(lesung.datum && !nachricht ? blatt.current : null);
     const fundfluege = [...(tafel.current?.querySelectorAll<HTMLElement>('[data-fund]') ?? [])].map(
       (e) => [e.dataset.fund!, flug(e)] as const,
     );
@@ -241,12 +262,31 @@ export function Zeitzeile({
     });
     flushSync(() => {
       setEingetragen(true);
+      setZu(false);
       if (klar) setSerieVonHier(lesung.serie !== null);
     });
     if (!tafel.current?.contains(document.activeElement))
       tafel.current?.querySelector<HTMLElement>('[data-weiter]')?.focus({ preventScroll: true });
+    if (nachricht) holeHer(tafel.current);
     blattflug(sichtbar(form?.querySelector('.vorschaublatt .kalenderblatt')) ?? feld('datum'));
-    for (const [name, los] of fundfluege) los(feld(name));
+    for (const [name, los] of fundfluege) los(tafel.current?.querySelector(`[data-angabe="${name}"] .wz-wert`) ?? feld(name));
+  };
+  /** Ein Blick, ein Tipp: Nur ein Titel, der noch auf Türkisch steht, bleibt offen und bekommt den Fokus */
+  const allesStimmt = () => {
+    const rest = pruefliste.find((p) => p.offen && p.tuerkisch);
+    if (rest) {
+      onAllesStimmt();
+      zumFeld(rest.id);
+      return;
+    }
+    passeAn(tafel.current, () =>
+      flushSync(() => {
+        onAllesStimmt();
+        setZu(true);
+      }),
+    );
+    tafel.current?.querySelector<HTMLElement>('[data-weiter]')?.focus({ preventScroll: true });
+    holeHer(tafel.current);
   };
   const eingabetaste = () => {
     if (klar) uebernimm();
@@ -264,19 +304,63 @@ export function Zeitzeile({
           ? t('nurZeit')
           : null
       : null;
-  const nochOffen = pruefliste.filter((p) => p.offen);
+  const karte = eingetragen && pruefliste.length > 0;
+
+  if (karte && zu)
+    return (
+      <section ref={tafel} aria-labelledby={`${id}-titel`} className="wz-tafel bg-zypresse text-weiss" data-band="">
+        <h2
+          id={`${id}-titel`}
+          tabIndex={-1}
+          data-weiter=""
+          className="flex items-center gap-3 font-display text-20 font-bold text-pretty outline-none md:text-24"
+        >
+          <span aria-hidden className="wz-haken">
+            <Check className="size-5" />
+          </span>
+          {t('pruefen.fertig')}
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            passeAn(tafel.current, () => flushSync(() => setZu(false)));
+            tafel.current?.querySelector<HTMLElement>('[data-weiter]')?.focus({ preventScroll: true });
+          }}
+          className="wz-leise"
+        >
+          {t('pruefen.ansehen')}
+        </button>
+      </section>
+    );
 
   return (
-    <section ref={tafel} aria-labelledby={`${id}-titel`} className="wz-tafel bg-zypresse text-weiss">
+    <section ref={tafel} aria-labelledby={`${id}-titel`} className="wz-tafel bg-zypresse text-weiss" data-karte={karte ? '' : undefined}>
       <div className="wz-schreiben">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h2
             id={`${id}-titel`}
-            className={cn('font-display leading-tight font-bold text-weiss', zettel ? 'text-30 md:text-36' : 'text-36 md:text-48')}
+            tabIndex={karte ? -1 : undefined}
+            data-weiter={karte ? '' : undefined}
+            className={cn(
+              'font-display leading-tight font-bold text-weiss outline-none',
+              zettel && !karte ? 'text-30 md:text-36' : 'text-36 md:text-48',
+            )}
           >
-            {zettel ? t('nachricht') : <label htmlFor={`${id}-satz`}>{t('titel')}</label>}
+            {karte ? t('pruefen.titel') : zettel ? t('nachricht') : <label htmlFor={`${id}-satz`}>{t('titel')}</label>}
           </h2>
-          {mitNachricht ? (
+          {karte && zettel ? (
+            <button
+              type="button"
+              onClick={() => {
+                flushSync(() => setEingetragen(false));
+                document.getElementById(`${id}-zettel`)?.focus();
+              }}
+              className="wz-umschalten druck"
+            >
+              <MessageSquareText aria-hidden className="size-5" />
+              {t('nachrichtAnsehen')}
+            </button>
+          ) : mitNachricht ? (
             <button
               type="button"
               onClick={() => {
@@ -362,84 +446,67 @@ export function Zeitzeile({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden">
-          {eingetragen || !geschrieben ? null : klar ? (
-            <Button type="button" variant="aufDunkel" size="lg" data-uebernehmen="" onClick={uebernimm} className="wz-los druck">
-              <ArrowDown aria-hidden />
-              {t('uebernehmen')}
-            </Button>
-          ) : teilweise ? (
-            <button type="button" data-uebernehmen="" onClick={uebernimm} className="wz-umschalten druck">
-              {teilweise}
-            </button>
-          ) : null}
-          <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 empty:hidden">
-            {eingetragen ? (
-              <p className="inline-flex items-center gap-2.5 font-display text-24 font-bold">
-                <span aria-hidden className="wz-haken">
-                  <Check className="size-5" />
-                </span>
-                {t('eingetragen')}
-              </p>
+        {karte ? null : (
+          <div
+            className="wz-abschluss flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden"
+            data-klebt={nachricht && !eingetragen ? '' : undefined}
+          >
+            {eingetragen || !geschrieben ? null : klar ? (
+              <Button
+                type="button"
+                variant="aufDunkel"
+                size="lg"
+                data-uebernehmen=""
+                data-taglicht=""
+                onClick={uebernimm}
+                className="wz-los druck"
+              >
+                <ArrowDown aria-hidden />
+                {t('uebernehmen')}
+              </Button>
+            ) : teilweise ? (
+              <button type="button" data-uebernehmen="" onClick={uebernimm} className="wz-umschalten druck">
+                {teilweise}
+              </button>
             ) : null}
-            {tagText || uhrText ? (
-              <p className="text-18 text-pretty">
-                <span className="font-bold">
-                  {tagText && uhrText ? t('ergebnis', { tag: tagText, zeit: uhrText }) : (tagText ?? uhrText)}
-                </span>
-                {gebetText || serienText ? (
-                  <span className="block text-16 text-minze">
-                    {[gebetText, serienText, vorlaeufig ? t('zeitVorlaeufig') : null].filter(Boolean).join(' · ')}
+            <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 empty:hidden">
+              {eingetragen ? (
+                <p className="inline-flex items-center gap-2.5 font-display text-24 font-bold">
+                  <span aria-hidden className="wz-haken">
+                    <Check className="size-5" />
                   </span>
-                ) : null}
-              </p>
-            ) : geschrieben && !zettel && !lesung.fragen.length && !lesung.hinweise.length ? (
-              <p className="text-18 text-minze">{t('nichtErkannt')}</p>
+                  {t('eingetragen')}
+                </p>
+              ) : null}
+              {tagText || uhrText ? (
+                <p className="text-18 text-pretty">
+                  <span className="font-bold">
+                    {tagText && uhrText ? t('ergebnis', { tag: tagText, zeit: uhrText }) : (tagText ?? uhrText)}
+                  </span>
+                  {gebetText || serienText ? (
+                    <span className="block text-16 text-minze">
+                      {[gebetText, serienText, vorlaeufig ? t('zeitVorlaeufig') : null].filter(Boolean).join(' · ')}
+                    </span>
+                  ) : null}
+                </p>
+              ) : geschrieben && !zettel && !lesung.fragen.length && !lesung.hinweise.length ? (
+                <p className="text-18 text-minze">{t('nichtErkannt')}</p>
+              ) : null}
+            </div>
+            {eingetragen ? (
+              <a href={`#${zielId}`} data-weiter="" className="wz-leise">
+                {t('zumFeld')}
+              </a>
             ) : null}
           </div>
-          {eingetragen && !pruefliste.length ? (
-            <a href={`#${zielId}`} data-weiter="" className="wz-leise">
-              {t('zumFeld')}
-            </a>
-          ) : null}
-        </div>
+        )}
         {Object.keys(wahl).some((k) => k !== 'versatz') && !eingetragen ? (
           <button type="button" onClick={() => waehleNeu(setWahl, id)} className="wz-leise">
             {t('antwort.zuruecknehmen')}
           </button>
         ) : null}
 
-        {eingetragen && pruefliste.length ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-18">{nochOffen.length ? t('pruefen.titel') : t('pruefen.fertig')}</p>
-            <ul className="flex flex-wrap gap-2.5">
-              {pruefliste.map((p) => (
-                <li key={p.feld}>
-                  <a href={`#${p.id}`} data-weiter="" data-offen={p.offen ? '' : undefined} className="wz-punkt druck">
-                    {p.offen ? null : <Check aria-hidden className="size-5" />}
-                    <span aria-hidden>{p.name}</span>
-                    <span className="sr-only">{t(p.offen ? 'pruefen.offen' : 'pruefen.erledigt', { feld: p.name })}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {behalten.length ? (
-              <p className="text-16 text-minze">{t('pruefen.behalten', { liste: new Intl.ListFormat('de').format(behalten) })}</p>
-            ) : null}
-          </div>
-        ) : null}
-        {eingetragen && zettel ? (
-          <button
-            type="button"
-            onClick={() => {
-              flushSync(() => setEingetragen(false));
-              document.getElementById(`${id}-zettel`)?.focus();
-            }}
-            className="wz-leise"
-          >
-            {t('nachrichtAnsehen')}
-          </button>
-        ) : null}
+        {karte ? <Pruefkarte formstand={formstand} pruefliste={pruefliste} behalten={behalten} onAlles={allesStimmt} /> : null}
       </div>
 
       <Takvimblatt

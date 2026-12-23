@@ -865,9 +865,19 @@ export function VeranstaltungsFormular({
           woechentlich={art === 'woechentlich' ? { tage: tage as Wochentag[], intervall: Number(intervall) || 1 } : null}
           mitNachricht={modus === 'neu'}
           formRef={formRef}
-          pruefliste={PRUEFREIHE.filter((k) => pruefung[k]).map((k) => ({ feld: k, name: feldname(k), id: id(k), offen: zuPruefen(k) }))}
+          formstand={formstand}
+          pruefliste={PRUEFREIHE.filter((k) => pruefung[k]).map((k) => ({
+            feld: k,
+            name: feldname(k),
+            id: id(k),
+            offen: zuPruefen(k),
+            tuerkisch: pruefung[k] === 'tuerkisch',
+          }))}
           behalten={behalten}
           onUebernehmen={trageEin}
+          onAllesStimmt={() =>
+            setPruefung((alt) => Object.fromEntries(Object.entries(alt).map(([k, v]) => [k, v === 'nachricht' ? 'fertig' : v])))
+          }
         />
       )}
       {formular}
