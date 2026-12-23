@@ -253,6 +253,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     sich mit `<details>` öffnet, nimmt den gemeinsamen Aufklapper in `globals.css`.
 15. **Der Fliesenhimmel zeichnet seine Reihen als Muster** statt mit Masken (`ornament/Himmel.tsx`), die Spiegelung der Wortmarke im Fuß
     ist ein Farbverlauf in der Schrift. Masken und Filter im Fuß ließen das Rollen am Seitenende stocken.
+16. **Filter gleiten** (`lib/gestaltung/gleiten.ts`): Wechselt eine Liste ihre Auswahl, gleiten die bleibenden Einträge an ihren neuen
+    Platz, wegfallende blenden kurz aus, neue kommen nacheinander, und alles darunter rückt mit. Einträge tragen dafür
+    `data-gleitet`. Zuerst bei den Terminen.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

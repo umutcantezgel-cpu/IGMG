@@ -1,7 +1,9 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { gleite } from '@/lib/gestaltung/gleiten';
 import { klassen } from '@/lib/klassen';
 import { Leerzustand } from './Leerzustand';
 
@@ -9,7 +11,7 @@ import { Leerzustand } from './Leerzustand';
  * Kategorie-Filter der Veranstaltungsliste: Die Listen kommen fertig vom Server, nur die Auswahl läuft im Browser.
  * Unter „Alle“ zeigt `kinder` den nächsten Termin groß und danach das Register, für eine Kategorie `kinderGefiltert` ihr
  * eigenes Register nach Monaten. Leerzustand bei 0 Treffern; die Trefferzahl des aktiven Filters ist eine Live-Region.
- * Der neue Inhalt blendet nach einem Wechsel ein (B-04); beim ersten Laden steht er sofort da.
+ * Beim Wechsel gleiten die Termine an ihren neuen Platz (`gleite`, `data-gleitet` im Register).
  */
 export function VeranstaltungsFilter({
   kopf,
@@ -33,14 +35,13 @@ export function VeranstaltungsFilter({
   kinderGefiltert: Record<string, ReactNode>;
 }) {
   const [filter, setFilter] = useState('alle');
-  const [gewechselt, setGewechselt] = useState(false);
+  const flaeche = useRef<HTMLDivElement | null>(null);
   const alleKnopf = useRef<HTMLButtonElement | null>(null);
   const treffer = filter === 'alle' ? zaehler.alle : (zaehler[filter] ?? 0);
 
   function waehle(schluessel: string) {
     if (schluessel === filter) return;
-    setGewechselt(true);
-    setFilter(schluessel);
+    gleite(flaeche.current, () => flushSync(() => setFilter(schluessel)));
   }
 
   const chip = (schluessel: string, label: string) => {
@@ -102,12 +103,7 @@ export function VeranstaltungsFilter({
           </p>
         </div>
       </div>
-      <div
-        key={filter}
-        data-filter={filter}
-        className={gewechselt ? 'blendet-ein' : undefined}
-        style={{ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties}
-      >
+      <div ref={flaeche} data-filter={filter}>
         {treffer > 0 ? (
           filter === 'alle' ? (
             kinder
@@ -115,7 +111,9 @@ export function VeranstaltungsFilter({
             (kinderGefiltert[filter] ?? kinder)
           )
         ) : (
-          <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">{leer}</div>
+          <div data-gleitet="leer" className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+            {leer}
+          </div>
         )}
       </div>
     </div>
