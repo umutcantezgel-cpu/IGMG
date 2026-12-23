@@ -46,7 +46,7 @@ export type BuehneFasten = {
 const VORSCHAU_TAG = 17;
 
 const WEG =
-  'group inline-flex min-h-12 items-center gap-2 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-6 hover:text-licht-text hover:decoration-licht-text';
+  'group inline-flex min-h-12 items-center gap-2 font-bold text-licht-text lg:max-menu:min-h-9 underline decoration-licht-linie decoration-2 underline-offset-6 hover:text-licht-text hover:decoration-licht-text';
 
 /**
  * Nächstes Gebet als Bild der Bühne (ADR 0055): Die Uhrzeit ist das größte Zeichen der Seite. Rechnung im Browser aus den

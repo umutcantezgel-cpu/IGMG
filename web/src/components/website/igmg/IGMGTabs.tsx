@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { klassen } from '@/lib/klassen';
 
 /** Reiter mit fertig gerendertem Inhalt (serverseitig, damit alle Felder schon im HTML stehen). */
@@ -14,6 +14,17 @@ function abonniereAnker(melden: () => void) {
 const liesAnker = () => window.location.hash.slice(1);
 /** Auf dem Server und beim Hydrieren gibt es keinen Anker: das HTML zeigt immer den Standardreiter. */
 const keinAnker = () => '';
+
+/** Der gewählte Reiter ganz in den Blick. Nur die Leiste rollt, auch wenn ein Anker die Auswahl trifft; die Seite bleibt stehen. */
+function holeInBlick(knopf: HTMLElement | null) {
+  const leiste = knopf?.parentElement;
+  if (!knopf || !leiste) return;
+  const rand = 16;
+  const links = knopf.offsetLeft - rand;
+  const rechts = knopf.offsetLeft + knopf.offsetWidth + rand - leiste.clientWidth;
+  if (leiste.scrollLeft > links) leiste.scrollTo({ left: links });
+  else if (leiste.scrollLeft < rechts) leiste.scrollTo({ left: rechts });
+}
 
 /**
  * Themen-Reiter der IGMG-Seite (design/IGMGInfo.dc.html, Blatt S12): Tab-Leiste nach WAI-ARIA mit role=tablist,
@@ -42,6 +53,8 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   const [seite, setSeite] = useState(0);
   const id = useId();
   const knoepfe = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => holeInBlick(knoepfe.current[reiter.findIndex((r) => r.schluessel === aktiv)]), [aktiv, reiter]);
 
   function zeige(ziel: string) {
     if (ziel === aktiv) return;
@@ -86,7 +99,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
         <div
           role="tablist"
           aria-label={beschriftung}
-          className="relative flex snap-x snap-proximity scroll-px-4 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 md:-mx-1 md:gap-x-10 md:px-1"
+          className="relative flex snap-x snap-proximity scroll-px-4 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 motion-safe:scroll-smooth md:-mx-1 md:gap-x-10 md:px-1"
         >
           {reiter.map((r, i) => {
             const ist = r.schluessel === aktiv;
@@ -102,11 +115,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
                 aria-selected={ist}
                 aria-controls={`${id}-feld-${r.schluessel}`}
                 tabIndex={ist ? 0 : -1}
-                onClick={() => {
-                  zeige(r.schluessel);
-                  // Halb verdeckte Reiter ganz in den Blick; nur die Leiste rollt (`nearest`)
-                  knoepfe.current[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-                }}
+                onClick={() => zeige(r.schluessel)}
                 onKeyDown={(e) => tastenDruck(e, i)}
                 className={klassen(
                   'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-18 md:text-36',

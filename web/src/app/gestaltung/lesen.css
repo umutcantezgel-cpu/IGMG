@@ -45,6 +45,11 @@
   .akkase-blatt {
     margin: 0;
   }
+  /* Links steht die Kapitelleiste auf dem Rand: Dort stoßen nur die Glasuren aneinander, die goldene Fuge beginnt am Blatt */
+  .akkase-feld::before {
+    border: 0;
+    background: linear-gradient(var(--color-gold) 0 0) 100% 0 / calc(100% - 100vmax) 4px no-repeat var(--eigen);
+  }
   .akkase-rand {
     position: sticky;
     inset-block-start: 0;
