@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { text, type Sprache } from '@/lib/i18n/inhalt';
 import {
   OG_GROESSE,
@@ -69,6 +70,7 @@ export default async function TerminBild({ params }: { params: Parameter }) {
   }
   const beginn = new Date(veranstaltung.beginn);
   const ende = veranstaltung.ende ? new Date(veranstaltung.ende) : null;
+  const ding = dingFuerTermin({ titel: veranstaltung.titel.de, kategorie: veranstaltung.kategorie });
   return new ImageResponse(
     ogGestaltung({
       wortmarke: texte.wortmarke,
@@ -76,6 +78,7 @@ export default async function TerminBild({ params }: { params: Parameter }) {
       kennung: kennungMitDatum(texte.art.veranstaltung, beginn, sprache),
       titel: text(veranstaltung.titel, sprache),
       zeile: terminUhrzeit(beginn, ende, sprache),
+      ding: ding ? { name: ding, org: veranstaltung.organisation } : undefined,
       fliese: { kennung: veranstaltung.slug, ton: veranstaltung.organisation === 'at' ? 'gruen' : (veranstaltung.organisation ?? 'bunt') },
     }),
     await ogOptionen(),

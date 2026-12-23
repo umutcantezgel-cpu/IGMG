@@ -4,6 +4,8 @@ import { cloneElement, createElement, Fragment, isValidElement, type ReactElemen
 import de from '../../../messages/de.json';
 import en from '../../../messages/en.json';
 import tr from '../../../messages/tr.json';
+import { dingFormen, type DingName } from '@/components/website/ornament/Dinge';
+import { kiel } from '@/components/website/ornament/dinge/form';
 import { Fliese, type FliesenTon } from '@/components/website/ornament/Fliese';
 import { baueMenues, type Bereich } from '@/components/website/navigation';
 import { WAENDE_ALLE, wandZeichnung } from '@/lib/ornament/wand';
@@ -76,6 +78,12 @@ export const OG_FARBEN = {
   gold: '#d7ae58',
   /** Spiegel von --color-gruen-950: Fläche. */
   gruen950: '#0e3929',
+  /** Spiegel von --color-gold-tief: Schatten auf Messing. */
+  goldTief: '#664b11',
+  /** Spiegel von --color-lampe: Licht in den Zeichnungen. */
+  lampe: '#fff1c9',
+  /** Spiegel von --color-gruen-800: Zeichnungen. */
+  gruen800: '#1b5d45',
   /** Spiegel von --color-gruen-700: Fliese. */
   gruen700: '#227355',
   /** Spiegel von --color-gruen-100: Zeile unter dem Titel, Fliese. */
@@ -315,6 +323,8 @@ export type OgInhalt = {
   ohneWortmarke?: boolean;
   /** Fliese des Inhalts, wie auf der Website (Kennung = Adresse des Beitrags) */
   fliese?: { kennung: string; ton?: FliesenTon };
+  /** Zeichnung statt der Fliese, wie auf der Website in einer Nische; `org` färbt die Wand (`bildwahl.ts`) */
+  ding?: { name: DingName; org?: string | null };
   /** Bild statt der Fliese (Datenadresse, Hochformat im Maß der Fliesenfläche) */
   bild?: string;
   /** Glasur der Textfläche und Wand des Bereichs darauf (Seiten des Menüs); ohne Angabe Tiefgrün ohne Wand */
@@ -384,6 +394,75 @@ function mitFesterFarbe(knoten: ReactNode): ReactNode {
   return createElement(knoten.type as string, { ...neu, key: knoten.key }, mitFesterFarbe(children as ReactNode));
 }
 
+/** Zusätze der Zeichnungen aus `dinge.css`: Schatten, Glanz und Lichthof als Farbe mit Deckkraft */
+const DING_KLASSE: Record<string, object> = {
+  'dinge-schatten': { fill: OG_FARBEN.gruen950, fillOpacity: 0.26 },
+  'dinge-glanz': { fill: OG_FARBEN.weiss, fillOpacity: 0.42 },
+  'dinge-schein': { fill: OG_FARBEN.lampe, fillOpacity: 0.2 },
+};
+/** Tailwind-Farbklassen einer Zeichnung (`fill-gold stroke-gold-tief`) als SVG-Attribute; Komponenten werden aufgelöst */
+function mitKlassenfarbe(knoten: ReactNode): ReactNode {
+  if (Array.isArray(knoten)) return knoten.map(mitKlassenfarbe);
+  if (!isValidElement<Record<string, unknown>>(knoten)) return knoten;
+  if (typeof knoten.type === 'function') return mitKlassenfarbe((knoten.type as (p: unknown) => ReactNode)(knoten.props));
+  const { children, className, ...rest } = knoten.props;
+  if ((knoten.type as unknown) === Fragment) return mitKlassenfarbe(children as ReactNode);
+  const farben = String(className ?? '')
+    .split(/\s+/)
+    .map((k) => {
+      const [, art, token] = /^(fill|stroke)-([\w-]+)$/.exec(k) ?? [];
+      return art && token
+        ? { [art]: token === 'none' ? 'none' : OG_FARBEN[farbSchluessel(token) as keyof typeof OG_FARBEN] }
+        : DING_KLASSE[k];
+    });
+  return createElement(
+    knoten.type as string,
+    Object.assign({}, rest, ...farben, { key: knoten.key }),
+    mitKlassenfarbe(children as ReactNode),
+  );
+}
+
+/** Wand je Organisation wie `.dingbild[data-org]` */
+const DING_WAND: Record<string, string> = { kt: OG_FARBEN.orgKt, kgt: OG_FARBEN.orgKgt, gt: OG_FARBEN.orgGtText };
+
+/** Das Ding in seiner Nische vor der Wand der Organisation, wie `Dingbild` auf der Website */
+function dingWand({ name, org }: { name: DingName; org?: string | null }): ReactElement {
+  const [b, h, brett] = [OG_MASS.fliese, OG_GROESSE.height, 72];
+  const { formen, grund } = dingFormen(name);
+  const wand = wandZeichnung('moschee', [1, 1]);
+  const farbe = OG_FARBEN[farbSchluessel(grund.replace('bg-', '')) as keyof typeof OG_FARBEN];
+  // Der Bogen ist oben 1, unten 1,25 Breiten hoch; die Goldleiste liegt ringsum 8 px davor
+  const [breite, oben] = [372, 76];
+  const links = (b - breite) / 2;
+  const nische = kiel(links, oben, breite, h - brett - oben);
+  return (
+    <svg width={b} height={h} viewBox={`0 0 ${b} ${h}`}>
+      <defs>
+        <pattern id="dingmuster" width={wand.breite} height={wand.hoehe} patternUnits="userSpaceOnUse">
+          <path d={wand.linien} fill="none" stroke={OG_FARBEN.weiss} strokeOpacity="0.3" strokeWidth="1.8" />
+        </pattern>
+        <linearGradient id="laibung" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity="0.26" />
+          <stop offset="0.13" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="tiefe" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.28" />
+          <stop offset="0.42" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width={b} height={h} fill={(org && DING_WAND[org]) || OG_FARBEN.zypresse} />
+      <rect width={b} height={h} fill="url(#dingmuster)" />
+      <path d={kiel(links - 9, oben - 15, breite + 18, h - brett - oben + 15)} fill={OG_FARBEN.gold} />
+      <path d={nische} fill={farbe} />
+      <path d={nische} fill="url(#laibung)" />
+      <path d={nische} fill="url(#tiefe)" />
+      <g transform={`translate(${b / 2 - 155} ${h - brett - 310}) scale(1.55)`}>{mitKlassenfarbe(formen)}</g>
+      <rect y={h - brett} width={b} height={brett} fill={OG_FARBEN.gruen950} />
+      <rect y={h - brett} width={b} height="7" fill={OG_FARBEN.gold} />
+    </svg>
+  );
+}
+
 /** Gestaltung eines Bildes als Element für ImageResponse. Satori kennt nur Flexbox und einen Teil der CSS-Eigenschaften. */
 export function ogGestaltung({
   wortmarke,
@@ -393,6 +472,7 @@ export function ogGestaltung({
   zeile,
   ohneWortmarke,
   fliese,
+  ding,
   bild: foto,
   grund,
   wand,
@@ -483,6 +563,8 @@ export function ogGestaltung({
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element -- Satori kennt nur <img>
           <img src={foto} alt="" width={OG_MASS.fliese} height={OG_GROESSE.height} />
+        ) : ding ? (
+          dingWand(ding)
         ) : isValidElement<Record<string, unknown>>(bild) ? (
           mitFesterFarbe(cloneElement(bild, { width: OG_MASS.fliese, height: OG_GROESSE.height, className: undefined }))
         ) : null}

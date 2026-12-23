@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { dingFuerNachricht } from '@/components/website/nachrichten/bildwahl';
 import { text } from '@/lib/i18n/inhalt';
 import {
   OG_GROESSE,
@@ -55,12 +56,14 @@ export default async function BeitragBild({ params }: { params: Parameter }) {
       await ogOptionen(),
     );
   }
+  const ding = dingFuerNachricht({ titel: beitrag.titel.de, kategorie: beitrag.kategorie });
   return new ImageResponse(
     ogGestaltung({
       wortmarke: texte.wortmarke,
       symbol,
       kennung: kennungMitDatum(texte.art.nachricht, new Date(beitrag.veroeffentlichtAm), sprache),
       titel: text(beitrag.titel, sprache),
+      ding: ding ? { name: ding } : undefined,
       fliese: { kennung: beitrag.slug },
     }),
     await ogOptionen(),

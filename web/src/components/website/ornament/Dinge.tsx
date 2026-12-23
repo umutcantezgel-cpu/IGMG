@@ -42,6 +42,9 @@ const DINGE = {
 export type DingName = keyof typeof DINGE;
 export const DINGNAMEN = Object.keys(DINGE) as DingName[];
 
+/** Formen und Grundfarbe eines Dings für Bilder ohne CSS (Vorschaubilder, `lib/seo/og-bild.tsx`) */
+export const dingFormen = (name: DingName): { formen: Zeichnung; grund: string } => ({ formen: DINGE[name][0], grund: DINGE[name][1] });
+
 /** Nur die Zeichnung, freigestellt */
 export function Ding({ name, className }: { name: DingName; className?: string }) {
   return (
