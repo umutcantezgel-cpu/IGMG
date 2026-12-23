@@ -14,7 +14,7 @@ export async function AssistentStern() {
       type="button"
       popoverTarget="assistent"
       aria-label={t('kicker')}
-      className="assistent-stern absolute -top-2.5 right-0 grid size-12 druck cursor-pointer place-items-center md:hidden"
+      className="assistent-stern absolute -top-4 right-0 grid size-12 druck cursor-pointer place-items-center md:hidden"
     >
       <span aria-hidden className="grid size-10 place-items-center bg-gold text-tinte sternform">
         <Play className="size-4 translate-x-px fill-current" />
@@ -83,7 +83,7 @@ export async function StartAssistent() {
               <NextLink
                 href={`${basis}/praesentation?start=${s}`}
                 prefetch={false}
-                className={`flex min-h-16 druck items-center justify-between gap-2 rounded-md px-4 py-2 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte ${s === 'tr' ? 'bg-salbei' : 'bg-gruen-700'}`}
+                className={`flex min-h-16 druck items-center justify-between gap-2 rounded-md px-4 py-2 text-weiss no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-sm:px-3 ${s === 'tr' ? 'bg-salbei' : 'bg-gruen-700'}`}
               >
                 <span className="flex flex-col">
                   <span lang={s} className="text-20 font-bold">
@@ -91,7 +91,7 @@ export async function StartAssistent() {
                   </span>
                   <span className="text-16 whitespace-nowrap">{ts('minuten', { minuten: minuten(ablauf(s, { vorfuehrung: true })) })}</span>
                 </span>
-                <Play aria-hidden className="size-6 shrink-0 translate-x-0.5 fill-current" />
+                <Play aria-hidden className="size-6 shrink-0 translate-x-0.5 fill-current max-sm:size-4" />
               </NextLink>
             </li>
           ))}
