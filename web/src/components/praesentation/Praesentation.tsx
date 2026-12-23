@@ -590,7 +590,7 @@ export function Praesentation({
         onPointerEnter={() => setZeigerInSteuerung(true)}
         onPointerLeave={() => setZeigerInSteuerung(false)}
         className={cn(
-          'absolute left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-pill bg-gruen-950 p-2 shadow-s3 ring-1 ring-gruen-100/30 transition-opacity duration-(--dauer-wechsel) motion-reduce:transition-none',
+          'absolute left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-pill bg-gruen-950 p-2 shadow-s3 ring-1 ring-gruen-100/30 transition-opacity duration-(--dauer-wechsel) motion-reduce:transition-none',
           steuerungSichtbar
             ? 'opacity-100'
             : 'pointer-events-none opacity-0 has-focus-visible:pointer-events-auto has-focus-visible:opacity-100',
