@@ -130,7 +130,7 @@
     "stufeOfflineAbbrechen": "Kaydetmeyi durdur",
     "stufeOfflineAbgebrochen": "Kaydetme durduruldu. Kaydedilmiş olanlar cihazda kalır.",
     "vorschauTitel": "İncelenmek üzere taslak",
-    "vorschauText": "Bu içerikler incelenmemiş bir taslaktır. „Taslak“ notu taşıyan dersleri cemaatin âlimleri henüz incelemedi – bunlar incelenmiş bir dinî görüş değildir ve hata içerebilir. Her ifadenin yanında kaynağı yazar. İki âlimin incelediği dersler inceleme notunu taşır.",
+    "vorschauText": "Bu içerikler incelenmemiş bir taslaktır. “Taslak” notu taşıyan dersleri cemaatin âlimleri henüz incelemedi – bunlar incelenmiş bir dinî görüş değildir ve hata içerebilir. Her ifadenin yanında kaynağı yazar. İki âlimin incelediği dersler inceleme notunu taşır.",
     "entwurfVermerk": "Taslak, henüz incelenmedi",
     "einheitEntwurf": "İncelenmemiş taslaklar içerir"
   },
@@ -271,7 +271,7 @@
     "sprechen": "Konuşma alıştırmaları",
     "sprechenText": "Ses kaydın asla cihazdan çıkmaz. Kapalıysa konuşma alıştırmaları atlanır.",
     "bewegung": "Hareket",
-    "bewegungText": "Öğrenme uygulaması cihazına uyar: Orada „hareketi azalt“ açıksa geçişler olmaz.",
+    "bewegungText": "Öğrenme uygulaması cihazına uyar: Orada “hareketi azalt” açıksa geçişler olmaz.",
     "gespeichert": "Kaydedildi.",
     "nichtGespeichert": "Bu cihazda şu an bir şey kaydedilemiyor.",
     "daten": "Verilerin",
@@ -397,7 +397,7 @@
       "leerzeichen": "Boşluklara dikkat et.",
       "apostroph": "Kesme işaretine dikkat et.",
       "grossschreibung": "Almancada isimler büyük harfle başlar.",
-      "eszett": "Burada „ß“ yazılır.",
+      "eszett": "Burada “ß” yazılır.",
       "umlaut": "Burada ä, ö veya ü yazılır.",
       "sonderzeichen": "Türkçe harflere dikkat et: ç, ğ, ı, ö, ş ve ü.",
       "alifMaqsura": "Kelime sonundaki elif-i maksûreye dikkat et.",
@@ -649,13 +649,13 @@
     "nein": "Hayır, yeniden başla",
     "anderesKonto": "Bu öğrenme profili başka bir hesaba ait.",
     "neuesProfil": "Bu hesap için yeni bir öğrenme profili oluştur",
-    "einwilligungVerwalten": "„Öğrenme uygulaması“ onayını „Hesabım“ bölümünde yönet",
+    "einwilligungVerwalten": "“Öğrenme uygulaması” onayını “Hesabım” bölümünde yönet",
     "grund": {
       "aus": "Eşitleme şu anda kullanılamıyor.",
       "netz": "Bağlantı yok. Tekrar çevrimiçi olduğunda eşitleme yapılır.",
       "antwort": "Eşitleme olmadı. Daha sonra tekrar dene.",
       "anmeldung": "Giriş yapmamışsın. Eşitlemek için giriş yap.",
-      "einwilligung": "Eşitleme için hesabında „Öğrenme uygulaması“ onayın henüz yok.",
+      "einwilligung": "Eşitleme için hesabında “Öğrenme uygulaması” onayın henüz yok.",
       "eltern": "Eşitleme için anne babanın onayı gerekiyor.",
       "bremse": "Az önce sık eşitleme yapıldı. Bir dakika sonra tekrar dene.",
       "nichtGebunden": "Bu cihaz henüz bir hesaba bağlı değil.",
@@ -971,21 +971,21 @@
   "schreibabgabe": {
     "titel": "Öğretmenine gönder",
     "text": "Bu görevi sana öğretmenin verdiyse metnini ona gönderebilirsin. Metni yalnızca o görür ve sana geri bildirim verir. Metin şifreli saklanır ve 12 ay sonra silinir.",
-    "ohneKonto": "Hesabınla metinlerini öğrenme grubunun öğretmenine gönderebilirsin. Öğrenme Uygulaması ancak „Hesabımla kontrol et“ seçeneğini seçtiğinde sorgu yapar.",
+    "ohneKonto": "Hesabınla metinlerini öğrenme grubunun öğretmenine gönderebilirsin. Öğrenme Uygulaması ancak “Hesabımla kontrol et” seçeneğini seçtiğinde sorgu yapar.",
     "kontoPruefen": "Hesabımla kontrol et",
     "laedt": "Kontrol ediliyor …",
     "an": "{gruppe} grubunun öğretmenine gider.",
     "gruppeWahl": "Hangi gruba?",
     "senden": "Öğretmene gönder",
     "sendet": "Gönderiliyor …",
-    "gesendet": "Gönderildi. Öğretmeninin geri bildirimini „Grup“ altında bulursun.",
+    "gesendet": "Gönderildi. Öğretmeninin geri bildirimini “Grup” altında bulursun.",
     "anmelden": "Giriş yap (yeni bir pencere açılır)",
     "erneut": "Tekrar dene",
     "grund": {
       "zuweisung": "Bu görevi sana öğretmenin vermedi. Metnin bu cihazda kalır.",
       "aufgabe": "Bu görev gönderilemiyor. Metnin bu cihazda kalır.",
-      "einwilligung": "„Öğrenme Uygulaması“ onayın olmadan metin gönderemezsin. Metnin bu cihazda kalır.",
-      "eltern": "„Öğrenme Uygulaması“ onayını anne baban verebilir. O zamana kadar metnin bu cihazda kalır.",
+      "einwilligung": "“Öğrenme Uygulaması” onayın olmadan metin gönderemezsin. Metnin bu cihazda kalır.",
+      "eltern": "“Öğrenme Uygulaması” onayını anne baban verebilir. O zamana kadar metnin bu cihazda kalır.",
       "anmeldung": "Lütfen yeniden giriş yap. Bu sayfa açık kaldığı sürece metnin burada durur.",
       "grenze": "Bu görev için zaten birkaç metin gönderdin.",
       "bremse": "Az önce çok sık gönderildi. Daha sonra tekrar dene.",
@@ -1036,7 +1036,7 @@
   },
   "sprachausgabe": {
     "titel": "Ses sentezi (yapay ses)",
-    "text": "Dinleme alıştırmaları için yapay bir ses öngörülmüştür. Ses kayıtları önceden üretilir ve ancak dinleme denetiminden geçtikten sonra alıştırmalara eklenir; bu cihazda ses sentezi çalışmaz. Bir dil için onaylanmış bir ses olmadığı sürece alıştırmada „Ses kaydı gelecek“ yazar.",
+    "text": "Dinleme alıştırmaları için yapay bir ses öngörülmüştür. Ses kayıtları önceden üretilir ve ancak dinleme denetiminden geçtikten sonra alıştırmalara eklenir; bu cihazda ses sentezi çalışmaz. Bir dil için onaylanmış bir ses olmadığı sürece alıştırmada “Ses kaydı gelecek” yazar.",
     "synthetisch": "Ses sentezi",
     "hoerabnahmeOffen": "Dinleme denetimi henüz yapılmadı: Bu ses henüz hiçbir alıştırmada kullanılmıyor.",
     "sprache": "Dil",
@@ -1088,8 +1088,8 @@
     "fehler": "Şu anda hiçbir şey yüklenemiyor. Daha sonra tekrar dene.",
     "bremse": "Az önce çok sık yüklendi. Bir dakika sonra tekrar dene.",
     "einwilligung": {
-      "fehlt": "„Öğrenme Uygulaması“ onayın olmadan öğrenme durumun bu cihazda kalır. Tamamladıklarını öğretmenin o zaman göremez.",
-      "eltern": "„Öğrenme Uygulaması“ onayını anne baban verebilir. O zamana kadar öğrenme durumun bu cihazda kalır."
+      "fehlt": "“Öğrenme Uygulaması” onayın olmadan öğrenme durumun bu cihazda kalır. Tamamladıklarını öğretmenin o zaman göremez.",
+      "eltern": "“Öğrenme Uygulaması” onayını anne baban verebilir. O zamana kadar öğrenme durumun bu cihazda kalır."
     },
     "keineGruppe": "Henüz bir öğrenme grubunda değilsin.",
     "zuweisungen": {
@@ -1113,7 +1113,7 @@
       "gruppe": "Grubun başarı listesi",
       "familie": "Ailenin başarı listesi",
       "text": "Dil kurslarından bu haftanın XP'leri – yalnızca kendisi onay vermiş 16 yaş ve üzeri kişiler. Sıra ve madalya yok.",
-      "verborgen": "Bu listeyi yalnızca kendisi onay vermiş ve „Öğrenme Uygulaması“ onayı geçerli olan kişiler görebilir. Sen de onay verirsen, onay veren herkesi görürsün.",
+      "verborgen": "Bu listeyi yalnızca kendisi onay vermiş ve “Öğrenme Uygulaması” onayı geçerli olan kişiler görebilir. Sen de onay verirsen, onay veren herkesi görürsün.",
       "leer": "Burada henüz kimse yok.",
       "ich": "sen",
       "xp": "{n, number} XP"
@@ -1125,12 +1125,12 @@
       "ausblenden": "Beni gizle",
       "erteilt": "Başarı listelerinde görünüyorsun.",
       "nicht": "Başarı listelerinde görünmüyorsun.",
-      "ohneEinwilligung": "„Öğrenme Uygulaması“ onayın geçerli olduğunda kabul edebilirsin."
+      "ohneEinwilligung": "“Öğrenme Uygulaması” onayın geçerli olduğunda kabul edebilirsin."
     }
   },
   "lizenzverzeichnis": {
     "datenTitel": "Dil verileri",
-    "datenText": "Dil kursları açık koleksiyonlardaki cümleleri ve sözlük bilgilerini kullanır. Cümle ve kayıt bazında atıf, kurs paketinde ve bu sayfada „Cümle ve kayıt bazında atıf“ başlığı altında yer alır; bu cihazdaki her ünite için internetsiz de görünür. Sıklık listeleri yalnızca kelimelerin seçilmesine yardımcı olur.",
+    "datenText": "Dil kursları açık koleksiyonlardaki cümleleri ve sözlük bilgilerini kullanır. Cümle ve kayıt bazında atıf, kurs paketinde ve bu sayfada “Cümle ve kayıt bazında atıf” başlığı altında yer alır; bu cihazdaki her ünite için internetsiz de görünür. Sıklık listeleri yalnızca kelimelerin seçilmesine yardımcı olur.",
     "religionTitel": "Arapça kaynak metinler (Kur’an ve hadis)",
     "religionText": "Bu metinler yalnızca göndermeler üzerinden kullanılır; hiçbir zaman değiştirilmez ve seslendirilmez. Öğrenme uygulaması bu metinlerle ayrıca dil kurslarında böyle bir metin bulunmadığını denetler.",
     "stand": "Sürüm veya tarih",
@@ -1138,7 +1138,7 @@
     "verwendung": "Kullanım",
     "namensnennung": "Atıf",
     "verwendungen": {
-      "tatoeba": "Dil kurslarındaki örnek cümleler ve çevirileri. Arapça cümleler harekelenmiş ve „düzenlendi“ olarak işaretlenmiştir.",
+      "tatoeba": "Dil kurslarındaki örnek cümleler ve çevirileri. Arapça cümleler harekelenmiş ve “düzenlendi” olarak işaretlenmiştir.",
       "wiktionary": "Dil kurslarındaki kelimelerin temel biçimleri, çekimli biçimleri ve anlam bilgileri – kısaltılmış, örneksiz.",
       "wordfreq": "Yalnızca kelime hazinesinin seçilmesi ve seviyelendirilmesi için; derslerde görünmez.",
       "camel-msa": "Yalnızca Arapça kelime hazinesinin seçilmesi ve seviyelendirilmesi için; derslerde görünmez.",
@@ -1150,7 +1150,7 @@
     "bildkartenText": "Resimli kartlar {quelle} {version} kütüphanesinin çizgi simgeleridir (lisans {lizenz}, bkz. yazılım kütüphaneleri). Yalnızca eşyaları ve işaretleri gösterir, fotoğraf yoktur.",
     "bildkartenFeather": "Şu simgeler Feather projesinden gelir ({urheber}, lisans {lizenz}): {symbole}",
     "drittlizenzenTitel": "ONNX Runtime’ın üçüncü taraf lisansları",
-    "drittlizenzenText": "ONNX Runtime başka özgür projelerin parçalarını içerir. Bunların lisans metinlerinin tamamı „ThirdPartyNotices“ dosyasındadır (İngilizce, sürüm {stand}). Dosya konuşma kontrolüyle birlikte cihazına yüklenir ve sonra bağlantı olmadan da okunabilir; öncesinde açmak için bağlantı gerekir.",
+    "drittlizenzenText": "ONNX Runtime başka özgür projelerin parçalarını içerir. Bunların lisans metinlerinin tamamı “ThirdPartyNotices” dosyasındadır (İngilizce, sürüm {stand}). Dosya konuşma kontrolüyle birlikte cihazına yüklenir ve sonra bağlantı olmadan da okunabilir; öncesinde açmak için bağlantı gerekir.",
     "drittlizenzenLink": "ThirdPartyNotices dosyasını aç (metin dosyası, İngilizce)",
     "eigen": "Bunlar arasında: {name}, lisans {lizenz}. Kaynak kodu {adresse} adresinde ücretsiz olarak bulunur.",
     "gewichte": "Model ağırlıkları",
