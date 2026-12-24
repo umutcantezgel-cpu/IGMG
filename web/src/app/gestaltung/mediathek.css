@@ -145,7 +145,7 @@
   background: var(--color-zypresse);
   color: var(--color-weiss);
   @media (width < 48rem) {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
 }
 .ablage-feld {
@@ -283,7 +283,7 @@
   place-items: center;
   background: var(--color-gruen-950);
   @media (width < 48rem) {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
   & > img {
     inline-size: auto;

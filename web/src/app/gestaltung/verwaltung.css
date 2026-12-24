@@ -37,7 +37,7 @@
   background: var(--background-color-weiss);
   border-block-end: 2px solid var(--color-tinte);
   @media (width < 48rem) {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
 }
 .schuljahresband-rolle {
@@ -1358,7 +1358,7 @@
   position: sticky;
   z-index: var(--ebene-kopf);
   inset-block-end: 0;
-  margin-inline: -1rem;
+  margin-inline: calc(var(--spacing) * -4);
   border-block-start: 2px solid var(--color-tinte);
   background: var(--color-papier);
   padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));

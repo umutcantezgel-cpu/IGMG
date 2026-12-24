@@ -203,7 +203,7 @@
   /* Unter dem Knopf ist nur Luft: Die darf beim Heranrollen hinter der Daumenleiste liegen */
   scroll-margin-block: 1rem -2rem;
   @media (width < 48rem) {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
   @media (width >= 48rem) {
     gap: 1.5rem;
@@ -484,6 +484,14 @@
     outline: 3px solid var(--color-weiss);
   }
 }
+/* Große Schrift: Fünf Sterne bleiben in einer Zeile, „ohne“ rückt darunter */
+@media (width < 19rem) {
+  .hifz-note {
+    --mass: min(2rem, 9vw);
+    inline-size: max(48px, 14vw);
+    block-size: max(48px, 14vw);
+  }
+}
 .hifz-note-ohne {
   inline-size: auto;
   padding-inline: 0.75rem;
@@ -700,7 +708,7 @@
   block-size: min(60dvh, 28rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin-inline: -1rem;
+  margin-inline: calc(var(--spacing) * -4);
   border-block-start: 2px solid var(--color-tinte);
   & button {
     --mass: 1.25rem;

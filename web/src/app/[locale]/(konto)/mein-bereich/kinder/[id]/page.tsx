@@ -298,7 +298,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         <section
           id="termin"
           aria-labelledby="naechster-titel"
-          className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_4.5rem] bg-gruen-950 text-weiss md:grid-cols-[minmax(0,1fr)_14rem]"
+          className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_4.5rem] bg-gruen-950 text-weiss md:grid-cols-[minmax(0,1fr)_14rem] gross:grid-cols-[minmax(0,1fr)_1.5rem]"
         >
           <div className="flex flex-col gap-4 px-4 pt-6 pb-5 md:p-8">
             <h2 id="naechster-titel" className="text-18 font-bold text-minze">
@@ -306,7 +306,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
             </h2>
             {naechster ? (
               <div className="flex flex-col gap-3">
-                <p className="flex items-center gap-4 md:gap-6">
+                <p className="flex items-center gap-4 md:gap-6 gross:flex-wrap gross:gap-y-1">
                   <span className="sr-only">{datumText(naechster.datum, sprache, 'tag')}</span>
                   <span aria-hidden className="zeit text-anzeige-96 leading-none text-gold md:text-anzeige-144">
                     {Number(naechster.datum.slice(8))}

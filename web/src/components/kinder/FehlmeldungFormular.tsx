@@ -93,7 +93,7 @@ export function FehlmeldungFormular({
     <form action={senden} className="flex flex-col gap-6">
       <fieldset>
         <legend className="mb-2 text-18 font-bold">{texte.datum}</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 gross:grid-cols-1">
           {termine.map((x) => (
             <label key={x.datum} className={klassen(TASTE, 'min-h-20 items-center justify-center gap-1 px-1 py-3')}>
               <input

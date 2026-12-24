@@ -391,7 +391,7 @@
 .kastenbrief {
   flex: 0 0 auto;
   inline-size: 8.5rem;
-  margin-inline: -1rem;
+  margin-inline: calc(var(--spacing) * -4);
   /* aus: Der Brief steckt halb im Schlitz */
   translate: 0 2.625rem;
   &:first-child:not(:last-child) {
@@ -653,7 +653,7 @@
 /* Bis an die Ränder: Vier Sterne je Reihe brauchen den Platz */
 @media (width < 40rem) {
   .anwesenheit-feld {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
 }
 
@@ -680,7 +680,7 @@
     display: grid;
     grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 9rem);
     gap: 0.5rem;
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
     padding: 0.5rem 1rem;
     & > [role='status'] {
       order: -1;

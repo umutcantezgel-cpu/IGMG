@@ -393,7 +393,7 @@ export function HifzBand({
             </div>
             <fieldset>
               <legend className="text-16 text-minze">{texte.bewertung}</legend>
-              <div className="-ml-2 flex items-center">
+              <div className="-ml-2 flex items-center gross:flex-wrap">
                 {[1, 2, 3, 4, 5].map((w) => (
                   <label key={w} data-voll={wahl.bewertung !== null && w <= wahl.bewertung ? '' : undefined} className="hifz-note">
                     <input

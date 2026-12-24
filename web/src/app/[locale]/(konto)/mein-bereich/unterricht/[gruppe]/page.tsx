@@ -437,7 +437,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         <div className="min-w-0 xl:col-span-3">
           <Abschnitt id="lernende" Icon={UserRound} titel={tg('lernendeTitel')}>
             {g.lernende.length ? (
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-8">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 gross:grid-cols-1 sm:gap-x-8">
                 {g.lernende.map((l) => (
                   <li key={l.id} className="flex min-w-0 items-center gap-2.5 sm:gap-4">
                     <Sternmarke name={l.name} />

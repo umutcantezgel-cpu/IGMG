@@ -17,7 +17,7 @@
     background: repeating-linear-gradient(var(--color-gold) 0 1.25rem, transparent 0 2rem);
   }
   @media (width < 48rem) {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
   @media (width >= 48rem) {
     border-inline-start-width: 1.5rem;
