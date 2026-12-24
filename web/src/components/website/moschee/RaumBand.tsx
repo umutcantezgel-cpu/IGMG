@@ -16,10 +16,9 @@ const LAIBUNG = [
 
 /**
  * Der Gebetsraum als Fenster auf anderen Seiten (Startseite): Beim Rollen zieht das Bild vom Hof bis zur Empore vorbei
- * (`raum-fahrt`, nur CSS), die ganze Fläche führt zu `/moschee-entdecken`. `besuch` stellt daneben den Weg in die echte
- * Moschee; auf `/webseite-fuer-moscheen` geht es nicht um einen Besuch.
+ * (`raum-fahrt`, nur CSS), die ganze Fläche führt zu `/moschee-entdecken`, daneben steht der Weg in die echte Moschee.
  */
-export async function RaumBand({ besuch = true }: { besuch?: boolean }) {
+export async function RaumBand() {
   const t = await getTranslations('raum');
   return (
     <section
@@ -62,14 +61,12 @@ export async function RaumBand({ besuch = true }: { besuch?: boolean }) {
               {t('bandZiel')}
               <ArrowRight aria-hidden className="size-5" />
             </Link>
-            {besuch ? (
-              <Link
-                href={{ pathname: '/kontakt', hash: 'kontakt-besuch' }}
-                className="relative z-1 inline-flex min-h-12 items-center text-18 font-bold text-current underline decoration-current decoration-2 underline-offset-6 hover:text-current hover:decoration-4"
-              >
-                {t('bandBesuch')}
-              </Link>
-            ) : null}
+            <Link
+              href={{ pathname: '/kontakt', hash: 'kontakt-besuch' }}
+              className="relative z-1 inline-flex min-h-12 items-center text-18 font-bold text-current underline decoration-gruen-950 decoration-2 underline-offset-6 hover:text-current hover:decoration-current"
+            >
+              {t('bandBesuch')}
+            </Link>
           </div>
         </div>
       </div>

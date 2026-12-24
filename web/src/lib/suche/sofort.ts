@@ -84,6 +84,32 @@ function rang(e: SofortEintrag, q: string, teile: readonly string[]): number | n
   return teile.length > 1 && teile.every((t) => e.worte.some((w) => w.startsWith(t)) || e.formen.some((f) => f.includes(t))) ? 4 : null;
 }
 
+/**
+ * Beginnt `wort` mit `q`, wenn man eine Abweichung zulässt: zwei Buchstaben vertauscht, einer fehlt, ist zu viel oder falsch? Der
+ * erste Buchstabe muss stimmen. Verglichen wird der Anfang, damit der Treffer schon beim Tippen steht.
+ */
+function fastSo(wort: string, q: string): boolean {
+  let i = 0;
+  while (i < q.length && wort[i] === q[i]) i++;
+  if (i === 0) return false;
+  return (
+    wort.slice(i + 1).startsWith(q.slice(i)) ||
+    wort.slice(i).startsWith(q.slice(i + 1)) ||
+    (wort.length > i && wort.slice(i + 1).startsWith(q.slice(i + 1))) ||
+    (wort[i] === q[i + 1] && wort[i + 1] === q[i] && wort.slice(i + 2).startsWith(q.slice(i + 2)))
+  );
+}
+
+/**
+ * Nachsichtiger Vergleich, nur wenn es sonst keinen Treffer gibt (Welle 21); jedes Wort muss passen. Zuerst mit höchstens einer
+ * Abweichung je Wort ab fünf Zeichen, danach (`anfang`) auch, wenn das Getippte mit einem bekannten Wort von mindestens vier Zeichen
+ * beginnt: „Parkmöglichkeit“, „cenazesi“.
+ */
+const nachsichtig = (e: SofortEintrag, woerter: readonly string[], anfang: boolean) =>
+  woerter.every((q) =>
+    [...e.formen, ...e.worte].some((w) => w.startsWith(q) || (q.length > 4 && fastSo(w, q)) || (anfang && w.length > 3 && q.startsWith(w))),
+  );
+
 /** „2:255“ oder „Yasin 12“: die Sure mit Sprung zum Vers; gibt es ihn nicht, null */
 function versTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff: string): E | null {
   const s = versStelle(begriff);
@@ -119,7 +145,14 @@ export function sofortTreffer<E extends SofortEintrag>(verzeichnis: readonly E[]
       .slice(0, SOFORT_MAX)
       .map((x) => x.e);
   };
-  const treffer = suche(begriff, ohneFuellwoerter(begriff));
+  const kern = ohneFuellwoerter(begriff);
+  const treffer = suche(begriff, kern);
+  if (treffer.length) return treffer;
   // Beim Tippen von „yasin suresi“ bleibt Yasin auch bei „yasin su“ stehen
-  return treffer.length ? treffer : suche(ohneFuellwoerter(begriff, true));
+  const halb = suche(ohneFuellwoerter(begriff, true));
+  if (halb.length) return halb;
+  const woerter = (kern ?? begriff).split(/\s+/).map(sucheNormal).filter(Boolean);
+  if (!woerter.some((w) => w.length > 4)) return [];
+  const fast = verzeichnis.filter((e) => nachsichtig(e, woerter, false));
+  return (fast.length ? fast : verzeichnis.filter((e) => nachsichtig(e, woerter, true))).slice(0, SOFORT_MAX);
 }

@@ -12,7 +12,7 @@ import { Ziegelwand } from './Ziegelwand';
 const STATUS_STIL: Record<ProjektStatus, { Icon: LucideIcon; klasse: string }> = {
   in_planung: { Icon: Clock, klasse: 'border-dashed border-tinte text-tinte' },
   im_bau: { Icon: Hammer, klasse: 'border-tinte text-tinte' },
-  fertiggestellt: { Icon: CircleCheck, klasse: 'border-tinte bg-tinte text-weiss' },
+  fertiggestellt: { Icon: CircleCheck, klasse: 'border-gruen-950 bg-gruen-950 text-weiss' },
 };
 
 /** Stand des Projekts („Fertiggestellt“) als Pille; steht einmal je Seite */
@@ -74,7 +74,7 @@ export async function Bauprojekt({
     <section aria-labelledby="projekt-beschreibung">
       <div
         className={cn(
-          'mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt md:gap-x-10 md:px-8 md:pt-16 lg:gap-x-16',
+          'mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt-klein md:gap-x-10 md:px-8 md:pt-16 lg:gap-x-16',
           fakten.length > 0 && 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
         )}
       >

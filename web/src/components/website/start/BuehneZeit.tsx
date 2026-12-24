@@ -4,7 +4,7 @@ import '@/app/gestaltung/start.css';
 import '@/app/gestaltung/torweg.css';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { berlinerDatum, naechstesGebet, restzeit } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet, GebetszeitTag } from '@/lib/gebetszeiten/typen';
@@ -53,7 +53,8 @@ const WEG =
 /**
  * Nächstes Gebet als Bild der Bühne (ADR 0055): Die Uhrzeit ist das größte Zeichen der Seite. Rechnung im Browser aus den
  * zwischengespeicherten Zeiten (K-08); bis dahin stehen Platzhalter gleicher Breite (kein Sprung). Im Ramadan zählt sie
- * tagsüber bis zum Iftar und nachts bis Imsak; darunter leuchtet je Fastentag ein Stern (`fasten`).
+ * tagsüber bis zum Iftar und nachts bis Imsak; darunter leuchtet je Fastentag ein Stern (`fasten`). Am Telefon stehen Name und
+ * Restzeit schon über dem Tor: Dort zeigt sie statt der großen Uhr die sechs Zeiten des Tages (`zeiten`, Welle 21).
  */
 export function BuehneZeit({
   tage,
@@ -61,12 +62,14 @@ export function BuehneZeit({
   alleHref,
   texte,
   fasten,
+  zeiten,
 }: {
   tage: GebetszeitTag[];
   referenz: string;
   alleHref: string;
   texte: BuehneZeitTexte;
   fasten?: BuehneFasten;
+  zeiten: ReactNode;
 }) {
   const jetzt = useJetzt();
   const [gewaehlt, setGewaehlt] = useState(false);
@@ -110,17 +113,18 @@ export function BuehneZeit({
   const rest = ziel ? restzeit(ziel.restMs) : null;
   const restText = rest ? `${rest.stunden ? `${rest.stunden}${texte.dauer.std} ` : ''}${rest.minuten}${texte.dauer.min}` : '–';
   return (
-    <div id="buehne-gebet" className="flex flex-col gap-3 max-md:gap-5">
+    <div id="buehne-gebet" className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline gap-x-3 text-18 text-licht-text-2">
-        <span>{ziel?.kopf ?? texte.naechstes}</span>
+        <span className={klassen(!f && 'max-md:hidden')}>{ziel?.kopf ?? texte.naechstes}</span>
         <span className="min-h-7">{texte.tageszeilen[datum] ?? ''}</span>
       </p>
-      <p className="flex flex-wrap items-end gap-x-5 gap-y-1 font-display max-md:gap-y-4" aria-live="off">
+      <div className="md:hidden">{zeiten}</div>
+      <p className="flex flex-wrap items-end gap-x-5 gap-y-1 font-display max-md:hidden" aria-live="off">
         <span className="buehne-uhr breite-nach-muster text-ziffer font-bold tabular-nums" data-muster="88:88">
           <span>{ziel?.zeit || '––:––'}</span>
         </span>
-        <span className="flex flex-col pb-1 leading-none max-md:w-full max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-x-4">
-          <span lang="ar" dir="rtl" className="self-start font-kufi! text-30 leading-snug! font-semibold text-licht-linie max-md:self-auto">
+        <span className="flex flex-col pb-1 leading-none">
+          <span lang="ar" dir="rtl" className="self-start font-kufi! text-30 leading-snug! font-semibold text-licht-linie">
             {ziel?.arabisch ?? '\u00a0'}
           </span>
           <span className="text-36 leading-none font-semibold">{ziel?.name ?? '\u00a0'}</span>
@@ -151,9 +155,16 @@ export function BuehneZeit({
           </span>
         </div>
       ) : null}
-      <p className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-20 max-md:-mt-2 max-md:gap-x-6 max-md:gap-y-0 max-md:text-18">
-        <span className="tabular-nums max-md:w-full max-md:text-20">{ziel ? ziel.muster.replace('{zeit}', restText) : '\u00a0'}</span>
-        <Link href={fastentag && fasten ? fasten.href : alleHref} className={WEG}>
+      <p
+        className={klassen(
+          'flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 text-20 max-md:gap-y-0 max-md:text-18',
+          !fasten && 'max-md:hidden',
+        )}
+      >
+        <span className={klassen('tabular-nums', f ? 'max-md:w-full' : 'max-md:hidden')}>
+          {ziel ? ziel.muster.replace('{zeit}', restText) : '\u00a0'}
+        </span>
+        <Link href={fastentag && fasten ? fasten.href : alleHref} className={klassen(WEG, !fastentag && 'max-md:hidden')}>
           {fastentag && fasten ? fasten.texte.ramadan : texte.alle}
           <ArrowRight aria-hidden className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1 max-md:hidden" />
         </Link>

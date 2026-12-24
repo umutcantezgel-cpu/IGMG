@@ -135,6 +135,16 @@ export async function zaehleNeueEingaenge(a: Angemeldet): Promise<number> {
   return anzahl;
 }
 
+/** Eingänge je Art und Status, die die Person sehen darf (Fächer über der Liste): nur Zahlen, eine Abfrage. */
+export async function zaehleEingaenge(a: Angemeldet): Promise<{ art: EingangArt; status: EingangStatus; anzahl: number }[]> {
+  return db
+    .select({ art: e.art, status: e.status, anzahl: count() })
+    .from(e)
+    .leftJoin(v, and(eq(e.art, 'veranstaltungsanmeldung'), eq(v.id, e.bezugId)))
+    .where(sichtbarBedingung(a))
+    .groupBy(e.art, e.status);
+}
+
 export type EingangDetail = EingangZeile & {
   daten: Record<string, unknown>;
   erledigtAm: Date | null;

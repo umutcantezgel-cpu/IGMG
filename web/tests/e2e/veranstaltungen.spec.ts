@@ -2,9 +2,10 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import de from '../../messages/de.json';
 import en from '../../messages/en.json';
 import tr from '../../messages/tr.json';
+import bereich from '../../messages/bereiche/terminliste.json';
 
 /**
- * E2E Veranstaltungen (Blätter S04 und S05): Liste, Kategoriefilter, Leerzustand, Sprachwahl, Kalenderfeeds, Detailseite.
+ * E2E Veranstaltungen (Blätter S04 und S05): Liste, „Jede Woche“, Kategoriefilter, Sprachwahl, Kalenderfeeds, Detailseite.
  * Adressen nach K-03: de /veranstaltungen, tr /tr/etkinlikler, en /en/events. Texte kommen aus messages/{de,tr,en}.json.
  * Der Erstbesuch-Hinweis ist vorab als gesehen markiert (siehe startseite.spec.ts).
  */
@@ -43,12 +44,22 @@ function kategorien(texte: Texte): string[] {
   return [karten.kat_gebet, karten.kat_bildung, karten.kat_gemeinde, karten.kat_kultur, karten.kat_jugend, karten.kat_frauen];
 }
 
-/** Kategorie-Schlüssel (data-kategorie der Listenelemente) in derselben Reihenfolge wie kategorien(). */
+/** Kategorie-Schlüssel (data-kategorie der Listenelemente, durch Leerzeichen getrennt) in derselben Reihenfolge wie kategorien(). */
 const KATEGORIE_SCHLUESSEL = ['gebet', 'bildung', 'gemeinde', 'kultur', 'jugend', 'frauen'];
 
-/** Schaltfläche in der Filterleiste (Gruppe „Kategorie“). Die Gruppe trennt sie von gleichnamigen Menüknöpfen der Hauptnavigation. */
+/** Filterleiste (Gruppe „Kategorie“); die Gruppe trennt ihre Knöpfe von gleichnamigen Menüknöpfen der Hauptnavigation. */
+function filterLeiste(seite: Page, texte: Texte): Locator {
+  return seite.getByRole('group', { name: texte.veranstaltungen.kategorie, exact: true });
+}
+
 function filterKnopf(seite: Page, texte: Texte, name: string): Locator {
-  return seite.getByRole('group', { name: texte.veranstaltungen.kategorie, exact: true }).getByRole('button', { name, exact: true });
+  return filterLeiste(seite, texte).getByRole('button', { name, exact: true });
+}
+
+/** Die Kategorien, die die Leiste anbietet: seit Welle 21 (B2) nur solche mit Treffern. */
+async function angeboteneKategorien(seite: Page, texte: Texte): Promise<string[]> {
+  const namen = await filterLeiste(seite, texte).getByRole('button').allTextContents();
+  return kategorien(texte).filter((k) => namen.map(normalisiere).includes(k));
 }
 
 function normalisiere(text: string | null): string {
@@ -87,75 +98,57 @@ for (const liste of LISTEN) {
     await expect(filterKnopf(page, t, t.veranstaltungen.alle)).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test(`${liste.kuerzel}: Kategorie-Schalter blendet andere Karten aus, sichtbare Karten gehören zur gewählten Kategorie`, async ({
-    page,
-  }, testInfo) => {
+  test(`${liste.kuerzel}: jeder Kategorie-Schalter hat Treffer, sichtbare Karten gehören zur gewählten Kategorie`, async ({ page }) => {
     await page.goto(liste.pfad);
     const karten = page.getByRole('article');
     await expect(karten.first()).toBeVisible();
     const gesamt = await karten.count();
+    const angebot = await angeboteneKategorien(page, t);
+    // Die Leiste steht nur da, wenn mindestens zwei Kategorien die Liste teilen
+    expect(angebot.length).toBeGreaterThan(1);
 
-    let gewaehlt: string | undefined;
-    for (const kategorie of kategorien(t)) {
+    const treffer: number[] = [];
+    for (const kategorie of angebot) {
       await filterKnopf(page, t, kategorie).click();
       await expect(filterKnopf(page, t, kategorie)).toHaveAttribute('aria-pressed', 'true');
+      await expect(filterKnopf(page, t, t.veranstaltungen.alle)).toHaveAttribute('aria-pressed', 'false');
       const anzahl = await karten.count();
-      if (anzahl >= 1 && anzahl < gesamt) {
-        gewaehlt = kategorie;
-        break;
-      }
+      expect(anzahl, `„${kategorie}“ führt nicht ins Leere`).toBeGreaterThan(0);
+      treffer.push(anzahl);
+      // Kategorie des Termins oder die Gruppe, für die er gedacht ist (KT und KGT unter „Frauen“, GT und KGT unter „Jugend“)
+      const schluessel = KATEGORIE_SCHLUESSEL[kategorien(t).indexOf(kategorie)];
+      const zeilen = page.locator('main li[data-kategorie]');
+      await expect(zeilen).toHaveCount(anzahl);
+      for (const zeile of await zeilen.all()) await expect(zeile).toHaveAttribute('data-kategorie', new RegExp(`(^| )${schluessel}( |$)`));
+      await expect(
+        page
+          .locator('main [aria-live="polite"]')
+          .filter({ hasText: String(anzahl) })
+          .first(),
+      ).toBeVisible();
     }
-    if (gewaehlt === undefined) {
-      test.fixme(
-        true,
-        'Keine Kategorie mit Treffern, die nicht alle Karten umfassen: Filterwirkung ist mit den aktuellen Daten nicht prüfbar (offen).',
-      );
-      return;
-    }
+    expect(Math.min(...treffer), 'mindestens ein Schalter wählt wirklich aus').toBeLessThan(gesamt);
 
-    await expect(filterKnopf(page, t, gewaehlt)).toHaveAttribute('aria-pressed', 'true');
-    await expect(filterKnopf(page, t, t.veranstaltungen.alle)).toHaveAttribute('aria-pressed', 'false');
-    expect(await karten.count()).toBeLessThan(gesamt);
-    // Telefon (H-C03): die Kompaktzeile trägt kein Kategorie-Etikett; dort zählt die Kategorie der umschließenden Zeile.
-    const schluessel = KATEGORIE_SCHLUESSEL[kategorien(t).indexOf(gewaehlt)];
-    for (const karte of await karten.all()) {
-      if (testInfo.project.name === 'telefon') {
-        await expect(karte.locator('xpath=ancestor::li[1]')).toHaveAttribute('data-kategorie', schluessel);
-      } else {
-        await expect(karte.getByText(gewaehlt, { exact: true }).first()).toBeVisible();
-      }
-    }
+    await filterKnopf(page, t, t.veranstaltungen.alle).click();
+    await expect(filterKnopf(page, t, t.veranstaltungen.alle)).toHaveAttribute('aria-pressed', 'true');
+    await expect(karten).toHaveCount(gesamt);
   });
 
-  test(`${liste.kuerzel}: Kategorie ohne Termine zeigt Leerzustand, „${t.veranstaltungen.alle}“ zeigt wieder alle Karten`, async ({
+  test(`${liste.kuerzel}: „${bereich[liste.kuerzel].terminliste.jedeWoche}“ steht nach Wochentagen, vorn der Tag statt einer Zahl`, async ({
     page,
   }) => {
     await page.goto(liste.pfad);
-    const karten = page.getByRole('article');
-    await expect(karten.first()).toBeVisible();
-    const gesamt = await karten.count();
-
-    let leer: string | undefined;
-    for (const kategorie of kategorien(t)) {
-      await filterKnopf(page, t, kategorie).click();
-      await expect(filterKnopf(page, t, kategorie)).toHaveAttribute('aria-pressed', 'true');
-      if ((await karten.count()) === 0) {
-        leer = kategorie;
-        break;
-      }
-    }
-    if (leer === undefined) {
-      test.fixme(true, 'Keine Kategorie ohne kommende Termine in den Daten: Leerzustand ist mit diesen Daten nicht prüfbar (offen).');
-      return;
-    }
-    test.info().annotations.push({ type: 'leere Kategorie', description: leer });
-
-    await expect(page.getByText(t.veranstaltungen.leerTitel, { exact: true })).toBeVisible();
-    // Im Leerzustand gibt es zwei Knöpfe „Alle“: den Filterknopf und danach den Rücksetzknopf des Leerzustands.
-    await page.getByRole('button', { name: t.veranstaltungen.alle, exact: true }).last().click();
-    await expect(filterKnopf(page, t, t.veranstaltungen.alle)).toHaveAttribute('aria-pressed', 'true');
-    await expect(karten.first()).toBeVisible();
-    expect(await karten.count()).toBe(gesamt);
+    const block = page.getByRole('region', { name: bereich[liste.kuerzel].terminliste.jedeWoche, exact: true });
+    await expect(block).toBeVisible();
+    const name = (tag: number) =>
+      new Intl.DateTimeFormat(liste.kuerzel, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + tag)));
+    // Montag zuerst; Serien an mehreren Tagen nennen kurze Namen und zählen hier nicht mit
+    const woche = Array.from({ length: 7 }, (_, tag) => name(tag));
+    const vorn = (await block.getByRole('article').locator('p:first-child > span:first-child').allTextContents()).map(normalisiere);
+    expect(vorn.length).toBeGreaterThan(0);
+    const lagen = vorn.map((tag) => woche.indexOf(tag)).filter((lage) => lage >= 0);
+    expect(lagen).toEqual(lagen.toSorted((a, b) => a - b));
+    for (const tag of vorn) expect(tag, 'keine Tageszahl').not.toMatch(/\d/);
   });
 
   test(`${liste.kuerzel}: Kalender-Abo „${t.veranstaltungen.aboTitel}“ bietet webcal-Abo und Datei, die Datei liefert einen Kalender`, async ({

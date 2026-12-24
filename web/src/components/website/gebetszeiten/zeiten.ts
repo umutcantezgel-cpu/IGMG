@@ -15,6 +15,11 @@ export function fuelle(vorlage: string, werte: Record<string, string>): string {
   return Object.entries(werte).reduce((text, [schluessel, wert]) => text.split(`{${schluessel}}`).join(wert), vorlage);
 }
 
+/** „zwischen Asr und Maghrib“ */
+export function zwischen(licht: Gebet, namen: Record<Gebet, string>, vorlage: string): string {
+  return fuelle(vorlage, { von: namen[licht], bis: namen[GEBETE[(GEBETE.indexOf(licht) + 1) % GEBETE.length] ?? 'imsak'] });
+}
+
 /** Platzhalter der Uhrzeit „HH:MM“ bis zur Hydrierung (Z-08): gleicher Aufbau wie die Zeit, zeigt keine Uhrzeit. */
 export const ZEIT_PLATZHALTER = '––:––';
 

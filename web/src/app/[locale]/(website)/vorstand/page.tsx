@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { PersonCard } from '@/components/website/PersonCard';
+import { brauchtRueckfall } from '@/components/website/projekte/hilfen';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Amtszeiten } from '@/components/website/vorstand/Amtszeiten';
 import { amtszeitenLinie, inReihenfolge, streckeAuf } from '@/components/website/vorstand/amtszeiten';
@@ -55,23 +56,41 @@ function Leerzustand({ text, schritt }: { text: string; schritt: string | null }
 /**
  * Vorstand (ADR 0055, Muster 7): Die heutigen Ämter sitzen im Rund wie im Diwan (Sedir entlang der Wände, der Ehrenplatz dem Eingang gegenüber), in der Mitte der Teppich
  * mit der Überschrift. Die Vorsitzenden seit der Gründung stehen als Stammtafel auf einer Rolle: ab 64rem neben dem Jahresrad,
- * das beim Lesen mitgeht, darunter Medaillon an Medaillon, so groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
+ * das beim Lesen mitgeht (eine Zeile je Amtszeit, Jahre links, Stichworte laufend), darunter Medaillon an Medaillon, so groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
  * (`heuteBerlin`). Namen, die noch Platzhalter „[…]“ sind, erscheinen nicht: Das Amt steht dann in der Hauptzeile (`PersonCard`).
  */
 export default async function VorstandSeite() {
   const sprache = (await getLocale()) as Locale;
-  const t = await getTranslations('vorstand');
-  const tp = await getTranslations('kopf');
+  const [t, tp, tb] = await Promise.all([getTranslations('vorstand'), getTranslations('kopf'), getTranslations('bloecke')]);
   const [inhalt, heute] = await Promise.all([ladeSeiteninhalt('vorstand'), heuteBerlin()]);
   // Nächster Schritt im Leerzustand erscheint, sobald vorstand.leerSchritt in den Sprachdateien steht (Bedarf)
   const leerSchritt = t.has('leerSchritt') ? t('leerSchritt') : null;
   // „Führung seit …“ nur mit bestätigtem Jahr (Platzhalter „[Jahr]“ erscheinen öffentlich nicht)
   const fuehrungSeit = angabe(inhalt.fuehrungSeit);
+  // Solange keine Namen gepflegt sind, verspricht die Seite auch keine Menschen, sondern Zuständigkeiten und Adressen
+  const mitNamen = inhalt.vorstand.some((m) => angabe(m.name));
+  // „Nur auf Deutsch“ einmal je Seite, am ersten Abschnitt, den es betrifft
+  const heutigeDeutsch = brauchtRueckfall(
+    sprache,
+    inhalt.vorstand.flatMap((m) => [m.funktion, ...m.aufgaben]),
+  );
+  const chronikDeutsch =
+    !heutigeDeutsch &&
+    brauchtRueckfall(
+      sprache,
+      inhalt.vorsitzende.flatMap((v) => v.erfolge),
+    );
   const linie = amtszeitenLinie(inhalt.vorsitzende, heute.jahr);
   const rad = linie && inReihenfolge(linie, inhalt.vorsitzende) ? linie : null;
   return (
     <Seitenrahmen bereich="moschee" seite="vorstand" sprachZiel="/vorstand" pfad={[{ label: tp('vorstand') }]}>
-      <PageHeader kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} seite="vorstand" kante="var(--diwanwand)" />
+      <PageHeader
+        kennung={t('kennung')}
+        titel={t('titel')}
+        untertitel={mitNamen ? t('untertitel') : t('untertitelOhneNamen')}
+        seite="vorstand"
+        kante="var(--diwanwand)"
+      />
 
       <section aria-labelledby="vorstand-aktuell" className="diwan-raum text-tinte">
         <div className="diwan haus-wisch-rahmen mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
@@ -84,7 +103,8 @@ export default async function VorstandSeite() {
               <h2 id="vorstand-aktuell" className="text-display-2 font-bold text-balance">
                 {t('aktuellTitel')}
               </h2>
-              <p className="text-18 leading-einleitung text-pretty md:text-20">{t('aktuellText')}</p>
+              {mitNamen ? <p className="text-18 leading-einleitung text-pretty md:text-20">{t('aktuellText')}</p> : null}
+              {heutigeDeutsch ? <p className="text-16">{tb('nurDeutsch')}</p> : null}
               <svg aria-hidden="true" viewBox="-100 -100 200 200" className="diwan-stern">
                 <path d={stern(12, 96, 74)} className="fill-gold" />
                 <path d={stern(12, 80, 60)} className="fill-gruen-950" />
@@ -123,13 +143,14 @@ export default async function VorstandSeite() {
         <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-10 size-full text-minze opacity-25" />
         <span aria-hidden className="silsile-stab" />
         <div data-taglicht="papier" className="silsile-rolle">
-          <div className="mx-auto flex max-w-seitenkopf flex-col gap-10">
-            <div className="flex flex-col items-center gap-3 text-center">
+          <div className="mx-auto flex max-w-seitenkopf flex-col gap-10 lg:gap-4">
+            <div className="flex flex-col items-center gap-3 text-center lg:gap-2">
               {fuehrungSeit ? <p className="text-20 font-bold text-gruen-700">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}
               <h2 id="vorstand-vorsitz" className="scroll-mt-24 text-display-1 font-bold text-balance">
                 {t('vorsitzTitel')}
               </h2>
               <p className="text-20 text-tinte-2 md:text-24">{t('vorsitzUntertitel')}</p>
+              {chronikDeutsch ? <p className="text-16 text-tinte-2">{tb('nurDeutsch')}</p> : null}
             </div>
             {/* Achse vom ersten Amtsbeginn bis heute (AUFTRAG 4, statisch); ab 64rem übernimmt das Jahresrad */}
             <div className={rad ? 'lg:hidden' : undefined}>
@@ -183,7 +204,7 @@ export default async function VorstandSeite() {
             <Link
               href="/kontakt"
               aria-label={`${t('dankLink')}: ${t('dankTitel')}`}
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte max-md:w-full max-md:justify-center"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center"
             >
               {t('dankLink')}
               <ArrowRight aria-hidden className="size-5" />

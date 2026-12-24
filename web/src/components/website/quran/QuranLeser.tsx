@@ -324,7 +324,7 @@ export function QuranLeser(props: LeserProps) {
                 {MODI.map((m) => (
                   <label
                     key={m}
-                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-kobalt has-checked:bg-zypresse has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
+                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 has-checked:border-zypresse has-checked:bg-zypresse has-checked:font-bold has-checked:text-weiss has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gruen-950"
                   >
                     <input
                       type="radio"
@@ -424,7 +424,7 @@ export function QuranLeser(props: LeserProps) {
             </div>
             {rezitationen.length ? null : (
               <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:hidden">
-                <Volume2 aria-hidden className="size-5 shrink-0 text-kobalt" />
+                <Volume2 aria-hidden className="size-5 shrink-0 text-gruen-700" />
                 {t.rezitationFolgt}
               </p>
             )}

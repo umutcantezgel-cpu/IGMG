@@ -160,7 +160,7 @@ export function Sternabmeldung({
           <button
             type="submit"
             disabled={!grund || sendet}
-            className="mt-3 inline-flex min-h-14 w-full druck cursor-pointer items-center justify-center rounded-pill border-2 border-gruen-700 bg-gruen-700 px-5 py-2 text-18 leading-tight font-bold text-balance text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-not-allowed disabled:border-rand disabled:bg-transparent disabled:text-tinte-2 @xl:w-auto @xl:px-8"
+            className="mt-3 inline-flex min-h-14 w-full druck cursor-pointer items-center justify-center rounded-pill border-2 border-gruen-950 bg-gruen-950 px-5 py-2 text-18 leading-tight font-bold text-balance text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-not-allowed disabled:border-rand disabled:bg-transparent disabled:text-tinte-2 @xl:w-auto @xl:px-8"
           >
             {sendet ? worte.laeuft : satz(worte.senden, fehlen.map(vorname))}
           </button>

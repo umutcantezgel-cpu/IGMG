@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -202,7 +202,7 @@ export function Sprungwand({
                               {zaehlerText(s.zaehler)}
                             </span>
                           ) : (
-                            <ArrowUpRight
+                            <ArrowRight
                               aria-hidden
                               className="size-5 opacity-0 transition-opacity duration-(--dauer-rueckmeldung) group-hover:opacity-100 group-focus-visible:opacity-100"
                             />

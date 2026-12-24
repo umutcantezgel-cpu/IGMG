@@ -175,7 +175,7 @@ function useErsteEingabe(): boolean {
 /** Weg am Ende der Lektion: der goldene Knopf */
 const WEG =
   'fertig-weg inline-flex min-h-14 druck items-center bg-gold py-2 text-18 leading-tight md:text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte max-sm:w-full';
-const KNOPF = 'min-h-14 druck rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800';
+const KNOPF = 'min-h-14 druck rounded-pill bg-gruen-950 px-12 text-20 font-bold text-weiss hover:bg-gruen-800';
 
 export function Spieler({
   lektion,
@@ -388,7 +388,7 @@ export function Spieler({
               href={zurueckHref}
               className={
                 naechsteLektion
-                  ? 'inline-flex min-h-12 items-center text-18 text-weiss underline underline-offset-4 outline-weiss hover:text-gold'
+                  ? 'inline-flex min-h-12 items-center text-18 text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold'
                   : `${WEG} justify-center px-12`
               }
             >

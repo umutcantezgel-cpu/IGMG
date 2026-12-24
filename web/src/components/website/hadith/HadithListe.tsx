@@ -147,7 +147,7 @@ export async function HadithListe({
     <>
       {keineUebersetzung && hadithe.length ? (
         <div role="note" className="flex gap-4 rounded-md bg-sand px-5 py-4 text-18">
-          <Languages aria-hidden className="mt-0.5 size-6 shrink-0 text-kobalt" />
+          <Languages aria-hidden className="mt-0.5 size-6 shrink-0 text-gruen-700" />
           <p className="flex flex-col">
             <span className="font-bold">{t('uebersetzungInArbeit')}</span>
             <span className="text-tinte-2">{t('uebersetzungHinweis')}</span>

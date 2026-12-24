@@ -137,14 +137,14 @@ export function Uebungen({
           <button
             type="button"
             onClick={neueRunde}
-            className="min-h-14 druck rounded-pill bg-tinte px-7 text-20 font-bold text-weiss hover:bg-gruen-950"
+            className="min-h-14 druck rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss hover:bg-gruen-800"
           >
             {texte.nochEineRunde}
           </button>
           <button
             type="button"
             onClick={zurueck}
-            className="min-h-14 druck rounded-pill border-2 border-tinte px-7 text-20 font-bold text-tinte hover:bg-tinte hover:text-weiss"
+            className="min-h-14 druck rounded-pill border-2 border-gruen-950 px-7 text-20 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
           >
             {texte.andereUebung}
           </button>
@@ -196,7 +196,7 @@ export function Uebungen({
               const loest = phase !== 'frage' && o.wert === a.ziel;
               const zustand =
                 phase === 'frage'
-                  ? 'border-tinte bg-weiss hover:bg-tinte hover:text-weiss'
+                  ? 'border-tinte bg-weiss hover:bg-gruen-950 hover:text-weiss'
                   : loest
                     ? 'border-gruen-700 bg-gruen-700 text-weiss'
                     : gewaehlt
@@ -236,7 +236,7 @@ export function Uebungen({
           ref={weiterKnopf}
           type="button"
           onClick={weiter}
-          className="min-h-14 druck justify-self-end rounded-pill bg-tinte px-10 text-20 font-bold text-weiss hover:bg-gruen-800 lg:col-start-2"
+          className="min-h-14 druck justify-self-end rounded-pill bg-gruen-950 px-10 text-20 font-bold text-weiss hover:bg-gruen-800 lg:col-start-2"
         >
           {texte.weiter}
         </button>

@@ -110,7 +110,7 @@ export function HeuteInsel({
               <span className="font-bold">{ziel.art === 'kein' ? zielText : `${texte.tagesziel}: ${zielText}`}</span>
               <a
                 href={adressen.einstellungen}
-                className="inline-flex min-h-12 items-center text-weiss underline underline-offset-4 hover:text-gold"
+                className="inline-flex min-h-12 items-center text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
               >
                 {texte.zielAendern}
               </a>
@@ -192,7 +192,7 @@ export function HeuteInsel({
             </span>
             <a
               href={adressen.einstellungen}
-              className="inline-flex min-h-11 items-center text-weiss underline underline-offset-4 hover:text-gold"
+              className="inline-flex min-h-12 items-center text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
             >
               {texte.zielAendern}
             </a>

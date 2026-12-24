@@ -53,7 +53,7 @@ export function ZweiFaktorFormular({ weiter, neuAnmelden, texte }: { weiter: str
       <button
         type="submit"
         disabled={laeuft}
-        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-pill bg-gruen-700 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80"
+        className="inline-flex min-h-12 w-full druck cursor-pointer items-center justify-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-80"
       >
         <ShieldCheck aria-hidden className="size-5 shrink-0" />
         {laeuft ? texte.laeuft : texte.bestaetigen}
@@ -61,7 +61,7 @@ export function ZweiFaktorFormular({ weiter, neuAnmelden, texte }: { weiter: str
       <button
         type="button"
         onClick={() => setErsatz((e) => !e)}
-        className="inline-flex min-h-11 cursor-pointer items-center self-start font-bold text-gruen-700 underline underline-offset-4 hover:text-gruen-800"
+        className="inline-flex min-h-12 cursor-pointer items-center self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
       >
         {ersatz ? texte.appVerwenden : texte.ersatzVerwenden}
       </button>

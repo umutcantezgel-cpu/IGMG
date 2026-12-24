@@ -174,12 +174,12 @@ export const BEISPIEL_VERANSTALTUNGEN: SeedVeranstaltung[] = [
     slug: 'korankurs-fuer-kinder',
     titel: {
       de: 'Korankurs für Kinder',
-      tr: 'Çocuklar için Kuran Kursu',
+      tr: 'Çocuklar için Kur’an Kursu',
       en: 'Quran Course for Children',
     },
     kurztext: {
       de: 'Wöchentlicher Korankurs für Kinder im Alter von 6-12 Jahren',
-      tr: '6-12 yaş arası çocuklar için haftalık Kuran kursu',
+      tr: '6-12 yaş arası çocuklar için haftalık Kur’an kursu',
       en: 'Weekly Quran course for children aged 6-12',
     },
     kategorie: 'bildung',

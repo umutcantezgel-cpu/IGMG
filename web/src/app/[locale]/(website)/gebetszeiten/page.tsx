@@ -24,7 +24,6 @@ import { Ding } from '@/components/website/ornament/Dinge';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Bord } from '@/components/website/weiter/Bord';
 import { datumAnzeige, linkFuer, neuesteHutba, tagPlus } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { funktionAn } from '@/lib/funktionen';
@@ -291,10 +290,19 @@ export default async function GebetszeitenSeitePage() {
       <GebetszeitenSeite
         tage={fenster.tage}
         referenz={fenster.referenz}
-        titel={<h1 className="text-display-1 font-bold text-pretty">{t('titel')}</h1>}
+        titel={
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 max-md:px-4 md:contents">
+            <h1 className="text-[length:min(2.25rem,8.8vw)] font-bold text-pretty md:text-display-1">{t('titel')}</h1>
+            {/* Am Telefon steht der Ort in der Zeile des Titels, damit darunter alle sechs Zeiten Platz haben */}
+            <p className="text-16 font-bold text-licht-text-2 md:hidden">
+              <span className="sr-only">{t('standort')}: </span>
+              {tl('ort').split(',')[0]}
+            </p>
+          </div>
+        }
         kopfzeile={
           <>
-            <p className="text-18 leading-snug text-licht-text-2 md:text-20">
+            <p className="text-20 leading-snug text-licht-text-2 max-md:hidden">
               <span className="sr-only">{t('standort')}: </span>
               {tl('ort')}
             </p>
@@ -419,7 +427,6 @@ export default async function GebetszeitenSeitePage() {
       <div className="pt-12 pb-12 md:pt-24 md:pb-24">
         <GebetszeitenFaq />
       </div>
-      <Bord seiten={['tesbih', 'moschee-entdecken', 'kalender', 'quran']} />
       <AstrolabBand />
     </Seitenrahmen>
   );

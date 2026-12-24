@@ -1,14 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import dachverband from '../../messages/bereiche/dachverband.json';
+import kontakt from '../../messages/bereiche/kontakt.json';
 
 /**
- * E2E „Aus dem Dachverband“ (Plan Marktstart P3, E-044 Nr. 2): Startseite mit datierter Freitagspredigt und
- * Gemeinschaftsthemen, Kasten auf /nachrichten, Karte auf /islamisches-wissen, Abschnitt auf den Organisationsseiten
+ * E2E „Aus dem Dachverband“ (Plan Marktstart P3, E-044 Nr. 2): Startseite mit datierter Freitagspredigt,
+ * Kasten auf /nachrichten, Karte auf /islamisches-wissen, Abschnitt auf den Organisationsseiten
  * (KT ja, AT nein). Nur Links mit `rel="noopener noreferrer"`, beim Laden keine Anfrage an igmg.org (K-14). Daten aus dem
  * Seed (`drizzle/seeds/bereiche/dachverband.ts`), Texte aus messages. Der Konzept-Hinweis gilt als gesehen.
  */
 const T = dachverband.de.dachverband;
 const TR = dachverband.tr.dachverband;
+const K = kontakt.de.kontakt.besuch;
 /** Neueste Freitagspredigt im Seed (Feed vom 22.10.2026, Freitag 23.10.2026); der Seed selbst zieht Server-Module nach. */
 const neueste = {
   titel: { de: 'Mit Würde gegen Islamfeindlichkeit' },
@@ -33,9 +35,7 @@ function protokolliere(page: Page): string[] {
 }
 const anIgmg = (anfragen: string[]) => anfragen.filter((u) => /(^|\.)igmg\.org|igmgreisen\.com|hasene\.org/.test(new URL(u).hostname));
 
-test('Startseite: Abschnitt mit datierter Freitagspredigt, Gemeinschaftsthemen und externen Links; keine Anfrage an igmg.org', async ({
-  page,
-}) => {
+test('Startseite: Abschnitt mit datierter Freitagspredigt und externen Links; keine Anfrage an igmg.org', async ({ page }) => {
   const anfragen = protokolliere(page);
   await page.goto('/');
   const abschnitt = page.getByRole('region', { name: T.abschnitt.titel, exact: true });
@@ -54,17 +54,21 @@ test('Startseite: Abschnitt mit datierter Freitagspredigt, Gemeinschaftsthemen u
     'https://www.igmg.org/freitagspredigt/',
   );
   await expect(abschnitt.getByRole('link', { name: T.abschnitt.mehrIgmg })).toHaveAttribute('href', '/igmg');
-  // bis zu drei Gemeinschaftsthemen, je mit externem Link
-  const themen = abschnitt.getByRole('link', { name: new RegExp(`^${T.karte.lesen}`) });
-  await expect(themen).toHaveCount(3);
-  for (const link of await themen.all()) {
-    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(new URL((await link.getAttribute('href')) ?? '').protocol).toBe('https:');
-  }
+  // Nur die Predigt (Welle 21): Die Meldungen des Verbands stehen auf /nachrichten
+  await expect(abschnitt.getByRole('link')).toHaveCount(3);
+  await expect(abschnitt.getByRole('link', { name: new RegExp(`^${T.karte.lesen}`) })).toHaveCount(0);
   // keine Bilder oder Einbettungen vom Dachverband, keine Anfrage beim Laden (K-14)
   await expect(abschnitt.locator('img, iframe')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   expect(anIgmg(anfragen)).toEqual([]);
+});
+
+test('Startseite endet mit der offenen Tür: „Besucher willkommen“ und genau ein Weg zum Besuch', async ({ page }) => {
+  await page.goto('/');
+  const letzter = page.locator('main section').last();
+  await expect(letzter.getByRole('heading', { level: 2 })).toHaveText(K.titel);
+  await expect(letzter.getByRole('link')).toHaveCount(1);
+  await expect(letzter.getByRole('link', { name: K.vereinbaren })).toHaveAttribute('href', '/kontakt#kontakt-besuch');
 });
 
 test('Startseite auf Türkisch: türkische Texte, deutscher Titel mit sichtbarem Sprachhinweis', async ({ page }) => {

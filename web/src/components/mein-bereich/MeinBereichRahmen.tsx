@@ -1,10 +1,11 @@
 import {
+  ArrowRight,
   Bell,
   BookMarked,
-  ExternalLink,
   House,
   type LucideIcon,
   Mail,
+  PanelsTopLeft,
   Presentation,
   Route,
   UserCog,
@@ -31,12 +32,14 @@ import {
   type BereichLage,
   type BereichSchluessel,
 } from './eintraege';
+import { TEXTLINK } from './Bausteine';
 import { BereichLeiste } from './BereichLeiste';
 import { Bereichskopf, Kopfnische } from './Bereichskopf';
+import { MerkeLernweg } from './Lernwegrueckweg';
 import { Sternmarke } from './Sternmarke';
 import { NeuesHinweis } from './NeuesHinweis';
 
-export const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
+const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
   start: House,
   kinder: Users,
   nachrichten: Mail,
@@ -118,6 +121,18 @@ export async function MeinBereichRahmen({
   const eintraege = bereicheFuer(konto.gemeindeRollen, konto.istKind, lage);
   const zurueck = zwischen.findLast((z) => z.ziel);
   const inLeiste = leistenFaecher(eintraege, aktuell);
+  // Wer einen Lernweg hat, kommt von jeder Seite dorthin zurück
+  const lernweg = eintraege.some((e) => e.schluessel === 'lernweg');
+  // Telefon: was in der Leiste keinen Platz hat, steht unten auf der Übersicht
+  const uebrige =
+    aktuell === 'start'
+      ? [
+          ...eintraege.flatMap((e) =>
+            e.gebaut && e.ziel && !inLeiste.has(e.schluessel) ? [{ name: t(`nav.${e.schluessel}`), href: pfadFuer(e.ziel, sprache) }] : [],
+          ),
+          ...(konto.verwaltungsRollen.length ? [{ name: t('nav.verwaltung'), href: '/verwaltung' }] : []),
+        ]
+      : [];
   const kontoarten = [
     ...konto.gemeindeRollen.map((r) => t(`kontoart.${r}`)),
     ...(konto.verwaltungsRollen.length ? [t('kontoart.verwaltung')] : []),
@@ -134,7 +149,7 @@ export async function MeinBereichRahmen({
         <Bereichskopf
           titel={titel}
           untertitel={untertitel}
-          zurueck={{ label: zurueck?.label ?? t('kennung'), ziel: zurueck?.ziel ?? '/mein-bereich' }}
+          zurueck={{ label: zurueck?.label ?? t(lernweg ? 'zumLernweg' : 'kennung'), ziel: zurueck?.ziel ?? '/mein-bereich' }}
           marke={marke ?? <Kopfnische schluessel={aktuell} />}
         />
       )}
@@ -185,7 +200,7 @@ export async function MeinBereichRahmen({
                 <li className="mt-2 border-t-2 border-tinte pt-2 max-lg:hidden">
                   <NextLink href="/verwaltung" prefetch={false} className="leistenfach druck">
                     <span aria-hidden className="leistenzeichen max-lg:sternform">
-                      <ExternalLink />
+                      <PanelsTopLeft />
                     </span>
                     {t('nav.verwaltung')}
                   </NextLink>
@@ -199,11 +214,24 @@ export async function MeinBereichRahmen({
         </aside>
         <div data-mein-inhalt="" className="flex min-w-0 flex-col gap-10 md:gap-12">
           {children}
-          <div className="lg:hidden print:hidden">
+          <div className="flex flex-col items-start gap-4 lg:hidden print:hidden">
+            {uebrige.length ? (
+              <ul className="flex flex-wrap gap-x-8">
+                {uebrige.map(({ name, href }) => (
+                  <li key={href}>
+                    <NextLink href={href} prefetch={false} className={TEXTLINK}>
+                      {name}
+                      <ArrowRight aria-hidden className="size-5 shrink-0" />
+                    </NextLink>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <AbmeldenKnopf sprache={sprache} text={t('nav.abmelden')} />
           </div>
         </div>
       </div>
+      <MerkeLernweg an={lernweg} />
       {/* Rückfall für Benachrichtigungen (ADR 0034 Nr. 6): Hinweis „Neues“, solange die Seite sichtbar ist */}
       <NeuesHinweis
         texte={{

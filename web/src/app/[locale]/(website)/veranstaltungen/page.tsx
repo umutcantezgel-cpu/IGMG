@@ -4,7 +4,9 @@ import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { JahrVerweis } from '@/components/website/jahr/JahrVerweis';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
+import { filterFuer, KATEGORIEN, kategorienVon, wochentageVon } from '@/components/website/veranstaltungen/gruppen';
 import { KalenderAbo } from '@/components/website/veranstaltungen/KalenderAbo';
+import { Leerzustand } from '@/components/website/veranstaltungen/Leerzustand';
 import { NaechsterTermin } from '@/components/website/veranstaltungen/NaechsterTermin';
 import { TerminRegister } from '@/components/website/veranstaltungen/TerminRegister';
 import { VeranstaltungsFilter } from '@/components/website/veranstaltungen/VeranstaltungsFilter';
@@ -16,16 +18,18 @@ import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
 export const ensureStatic = 'navigation';
 
-const KATEGORIEN = ['gebet', 'bildung', 'gemeinde', 'kultur', 'jugend', 'frauen'] as const;
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.veranstaltungen');
   return metadatenFuer({ pfad: '/veranstaltungen', titel: t('titel'), beschreibung: t('beschreibung') });
 }
 
+/** So viele Tage zeigt der Wochenteppich */
+const WOCHE = 7;
+
 /**
- * Veranstaltungen (ADR 0055): oben der Wochenteppich der nächsten sieben Tage, dann der nächste Termin groß, danach alle
- * weiteren als Register mit haftendem Monatsnamen; Kategoriefilter mit Leerzustand; Kalender-Abo als farbiger Bruch.
+ * Veranstaltungen (ADR 0055; Welle 21, B2): oben der Wochenteppich der nächsten sieben Tage, dann „Jede Woche“ nach Wochentagen und
+ * darunter die einzelnen Termine nach Monaten; Kalender-Abo als farbiger Bruch. Der nächste Termin steht nur dann groß, wenn ihn
+ * der Teppich noch nicht zeigt. Die Kategoriefilter erscheinen nur mit Treffern und nur, wenn sie die Liste wirklich teilen.
  * „Heute“ aus dem stündlich erneuerten Datum (`heuteBerlin`), alles statisch.
  */
 export default async function VeranstaltungenSeite() {
@@ -36,14 +40,19 @@ export default async function VeranstaltungenSeite() {
   const ts = await getTranslations('start');
   const [alle, heute] = await Promise.all([ladeVeranstaltungen(), heuteBerlin()]);
   const liste = alle.filter((v) => !v.vergangen);
-  const zaehler: Record<string, number> = { alle: liste.length };
-  for (const v of liste) zaehler[v.kategorie] = (zaehler[v.kategorie] ?? 0) + 1;
   // Trefferzahl je Filter („5 Veranstaltungen“), neben den Knöpfen als Live-Region
-  const zaehlTexte: Record<string, string> = Object.fromEntries(
-    ['alle', ...KATEGORIEN].map((k) => [k, t('anzahl', { anzahl: zaehler[k] ?? 0 })]),
-  );
-  // Groß steht immer der zeitlich nächste Termin (neutral gegenüber den Organisationen)
-  const [naechster, ...weitere] = liste;
+  const filter = filterFuer(liste);
+  const inFilter = (k: (typeof KATEGORIEN)[number]) => liste.filter((v) => kategorienVon(v).includes(k));
+  const zaehlTexte: Record<string, string> = Object.fromEntries([
+    ['alle', t('anzahl', { anzahl: liste.length })],
+    ...filter.map((k) => [k, t('anzahl', { anzahl: inFilter(k).length })]),
+  ]);
+  // Was die sieben Tage des Teppichs zeigen, steht nicht noch einmal groß darunter
+  const berlin = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' });
+  const nachDerWoche = new Date(Date.parse(`${heute.datum}T00:00:00Z`) + WOCHE * 86_400_000).toISOString().slice(0, 10);
+  const imTeppich = new Set(liste.filter((v) => berlin.format(new Date(v.beginn)) < nachDerWoche).map((v) => v.id));
+  const naechster = liste[0] && !imTeppich.has(liste[0].id) && !wochentageVon(liste[0]) ? liste[0] : null;
+  const weitere = naechster ? liste.slice(1) : liste;
   return (
     <Seitenrahmen bereich="moschee" seite="veranstaltungen" sprachZiel="/veranstaltungen" pfad={[{ label: tp('veranstaltungen') }]}>
       <PageHeader seite="veranstaltungen" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
@@ -55,31 +64,27 @@ export default async function VeranstaltungenSeite() {
       <div className="py-abschnitt">
         <VeranstaltungsFilter
           kopf={<Abschnittskopf titel={t('kommend')} />}
-          kategorien={KATEGORIEN.map((k) => ({ schluessel: k, label: tk(`kat_${k}`) }))}
-          zaehler={zaehler}
+          kategorien={filter.map((k) => ({ schluessel: k, label: tk(`kat_${k}`) }))}
           zaehlTexte={zaehlTexte}
-          texte={{
-            gruppe: t('kategorie'),
-            alle: t('alle'),
-            leerTitel: t('leerTitel'),
-            leerText: t('leerText'),
-            keineTermine: ts('keineVeranstaltungen'),
-          }}
+          texte={{ gruppe: t('kategorie'), alle: t('alle') }}
           kinder={
-            naechster ? (
+            liste.length ? (
               <div className="flex flex-col gap-14 md:gap-20">
-                <div data-gleitet="naechster" data-kategorie={naechster.kategorie} className="bg-sand">
-                  <NaechsterTermin v={naechster} sprache={sprache} />
-                </div>
-                {weitere.length ? <TerminRegister liste={weitere} sprache={sprache} /> : null}
+                {naechster ? (
+                  <div data-gleitet="naechster" data-kategorie={kategorienVon(naechster).join(' ')} className="bg-sand">
+                    <NaechsterTermin v={naechster} sprache={sprache} />
+                  </div>
+                ) : null}
+                {weitere.length ? <TerminRegister liste={weitere} imTeppich={imTeppich} sprache={sprache} /> : null}
               </div>
-            ) : null
+            ) : (
+              <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+                <Leerzustand titel={t('leerTitel')} text={ts('keineVeranstaltungen')} />
+              </div>
+            )
           }
           kinderGefiltert={Object.fromEntries(
-            KATEGORIEN.filter((k) => zaehler[k]).map((k) => [
-              k,
-              <TerminRegister key={k} liste={liste.filter((v) => v.kategorie === k)} sprache={sprache} />,
-            ]),
+            filter.map((k) => [k, <TerminRegister key={k} liste={inFilter(k)} imTeppich={imTeppich} sprache={sprache} />]),
           )}
         />
       </div>

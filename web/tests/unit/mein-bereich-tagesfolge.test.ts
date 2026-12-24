@@ -53,7 +53,7 @@ describe('Was ansteht: Tagesfolge', () => {
     expect(['2026-12-22', '2026-12-23', '2026-12-24'].map((t) => zeilenstand(tag, um('12:00', t)))).toEqual(['spaeter', 'heute', null]);
   });
 
-  it('nach dem Ende rückt die nächste Zeile nach oben, das Vorbeie steht dahinter', () => {
+  it('nach dem Ende rückt die nächste Zeile nach oben, das Vorbeie steht am Ende', () => {
     const reihe = (jetzt: number) => tagesfolge([zeile(), spaeter], jetzt).map((z) => z.zeile.schluessel);
     expect(reihe(um('17:29'))).toEqual(['heute', 'samstag']);
     expect(reihe(um('17:30'))).toEqual(['samstag', 'heute']);
@@ -68,21 +68,46 @@ describe('Was ansteht: Tagesfolge', () => {
     const liste = [zeile(), spaeter, gemeinde('2026-12-25'), gemeinde('2026-12-24')];
     const reihe = (jetzt: number) => tagesfolge(liste, jetzt).map((z) => z.zeile.schluessel);
     expect(reihe(um('12:00'))).toEqual(['heute', '2026-12-24', '2026-12-25', 'samstag']);
-    // Nach dem Ende steht der eigene nächste Termin oben, das Vorbeie und die Gemeinde darunter nach Datum
-    expect(reihe(um('18:00'))).toEqual(['samstag', 'heute', '2026-12-24', '2026-12-25']);
+    // Nach dem Ende steht oben, was als Nächstes kommt; das Vorbeie rückt hinter alles, was noch kommt (Welle 21, D6)
+    expect(reihe(um('18:00'))).toEqual(['2026-12-24', '2026-12-25', 'samstag', 'heute']);
     expect(tagesfolge([], um('12:00'))).toEqual([]);
   });
 
-  it('Langer Tag mit wenig Platz: Nach mehreren beendeten Stunden bleibt die laufende oder nächste dabei', () => {
+  it('streng nach der Zeit: gleichzeitig zuerst das Eigene, Ganztägiges nach den Uhrzeiten, Mehrtägiges zählt zu heute', () => {
+    const mit = (schluessel: string, mehr: Partial<Anstehend>) => zeile({ schluessel, beginn: '16:00', ...mehr });
+    const ganzerTag = mit('ganzer-tag', { ganztaegig: true, beginn: '00:00', zeitraum: { von: um('00:00'), bis: um('23:59') } });
+    const fest = mit('fest', {
+      datum: '2026-12-22',
+      beginn: '18:00',
+      zeitraum: { von: um('18:00', '2026-12-22'), bis: um('20:00', '2026-12-24') },
+    });
+    const reihe = (z: Anstehend[], jetzt: number) => tagesfolge(z, jetzt).map((x) => x.zeile.schluessel);
+    expect(reihe([ganzerTag, spaeter, mit('eigen', {}), mit('gemeinde', { gemeinde: true }), fest], um('12:00'))).toEqual([
+      'fest',
+      'eigen',
+      'gemeinde',
+      'ganzer-tag',
+      'samstag',
+    ]);
+  });
+
+  it('Vorbeies von heute: die eigene Stunde bleibt am Ende stehen, eine Veranstaltung der Gemeinde nicht', () => {
+    const reihe = tagesfolge([zeile(), zeile({ schluessel: 'gemeinde', gemeinde: true }), spaeter], um('18:00'));
+    expect(reihe.map((z) => [z.zeile.schluessel, z.stand])).toEqual([
+      ['samstag', 'spaeter'],
+      ['heute', 'vorbei'],
+    ]);
+  });
+
+  it('Langer Tag mit wenig Platz: Beendete Stunden kosten keinen Platz, die nächsten bleiben dabei', () => {
     const tag = ['09:00', '11:00', '13:00', '15:00', '17:00'].map((beginn) =>
       zeile({ schluessel: beginn, beginn, zeitraum: { von: um(beginn), bis: um(beginn) + 90 * 60_000 } }),
     );
     const reihe = (jetzt: number) => ausschnitt(tag, jetzt, 3).map((z) => z.schluessel);
     expect(reihe(um('08:00'))).toEqual(['09:00', '11:00', '13:00']);
-    expect(reihe(um('13:30'))).toEqual(['09:00', '11:00', '13:00']);
-    expect(reihe(um('15:30'))).toEqual(['11:00', '13:00', '15:00']);
-    expect(reihe(um('16:45'))).toEqual(['13:00', '15:00', '17:00']);
-    expect(reihe(um('20:00'))).toHaveLength(3);
+    expect(reihe(um('10:30'))).toEqual(['09:00', '11:00', '13:00', '15:00']);
+    expect(reihe(um('15:30'))).toEqual(['09:00', '11:00', '13:00', '15:00', '17:00']);
+    expect(reihe(um('20:00'))).toHaveLength(5);
     expect(ausschnitt([zeile({ zeitraum: null })], um('20:00'), 3)).toHaveLength(1);
   });
 

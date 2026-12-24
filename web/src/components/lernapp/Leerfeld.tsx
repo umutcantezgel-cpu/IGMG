@@ -61,7 +61,7 @@ export function Leerfeld({
           {neben ? (
             <a
               href={neben.adresse}
-              className="inline-flex min-h-12 items-center text-18 text-weiss underline underline-offset-4 outline-weiss hover:text-gold"
+              className="inline-flex min-h-12 items-center text-18 text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
             >
               {neben.text}
             </a>

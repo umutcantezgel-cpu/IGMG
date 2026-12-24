@@ -19,7 +19,7 @@ export async function UrkundenBand() {
           <p className="max-w-text text-20 text-pretty md:text-24 md:leading-snug">{t('band.text')}</p>
           <Link
             href="/urkunde"
-            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 after:absolute after:inset-0 hover:text-weiss"
+            className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 after:absolute after:inset-0 hover:text-weiss"
           >
             {t('band.knopf')}
             <ArrowRight aria-hidden className="size-5" />

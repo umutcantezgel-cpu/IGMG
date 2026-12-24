@@ -374,6 +374,17 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 10);
 }
 
+/* Schmal steht die Tafel unter der Leiste; solange niemand rätselt, kommt sie vor die Einladung zum Rätsel */
+@media screen and (max-width: 63.99rem) {
+  .raum {
+    display: flex;
+    flex-direction: column;
+  }
+  .raum:not(:has([value='raum']:checked)) > .raum-raetsel:not([data-spielt]) {
+    order: 1;
+  }
+}
+
 @media (min-width: 64rem) {
   .raum {
     display: grid;
@@ -381,7 +392,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   }
   .raum .raum-buehne,
   .raum-tafeln {
-    grid-area: 2 / 1;
+    grid-area: 1 / 1;
   }
   .raum .raum-buehne {
     /* feste Breite: sonst rechnet das Seitenverhältnis die Mindesthöhe in die Breite zurück */

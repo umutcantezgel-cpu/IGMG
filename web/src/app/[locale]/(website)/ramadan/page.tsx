@@ -79,8 +79,8 @@ function Begleitung({ sprache, className }: { sprache: Locale; className?: strin
  * („beginnt voraussichtlich am …“) und – mit Schalter `ramadan_vorschau` – die Imsakiye als Vorschau. In beiden Zweigen der
  * Ramadan-Begleiter der IGMG und die Erklärung zu Zakat, Fitra und Kurban (Plan Marktstart P7).
  * Aufbau (ADR 0055): der Monat als Rosette aus 30 Fliesen, Imsak und Iftar als Paar aus Morgen und Abend, die Imsakiye als
- * Rolle mit stehendem Kopf, dann als Bruch die Nächte als Messinglampen auf Tiefgrün (`Kandil`) und die Hinweise der Gemeinde neben der
- * gedeckten Iftar-Tafel (`Sofra`).
+ * Rolle mit stehendem Kopf, dann als Bruch die Nächte als Messinglampen auf Tiefgrün (`Kandil`), hell die Hinweise der Gemeinde neben der gedeckten
+ * Iftar-Tafel (`Sofra`). Ohne Vorschau steht der Satz zur Imsakiye im Kopf, die Lampen schließen direkt an (Welle 21, B6).
  */
 export default async function RamadanSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -113,6 +113,7 @@ export default async function RamadanSeite() {
     ladeBesondereTage(tagPlus(zeitraum.von, -45), tagPlus(zeitraum.bis, 75)),
   ]);
   const tage = monate.flatMap((m) => m.tage).filter((d) => d.datum >= zeitraum.von && d.datum <= zeitraum.bis);
+  const mitTabelle = zeigeTabelle && tage.length > 0;
   const berechnet = monate.some((m) => m.quelle !== 'import' && !m.bestaetigt);
   const kadir = besondere.find(
     (b) => b.schluessel === 'kadir' || (b.art === 'kandil' && b.datum >= zeitraum.von && b.datum <= zeitraum.bis),
@@ -152,7 +153,7 @@ export default async function RamadanSeite() {
           kennung={t('kennung')}
           titel={titel}
           untertitel={t('untertitel')}
-          kante={bogenTage.length ? NACHTKANTE : undefined}
+          kante={NACHTKANTE}
           kinder={
             <section aria-labelledby="ramadan-stand" className="mt-2 flex flex-col gap-2 border-t-2 border-licht-text pt-5">
               <h2 id="ramadan-stand" className="text-24 leading-tight font-bold text-balance md:text-30">
@@ -169,6 +170,7 @@ export default async function RamadanSeite() {
                 <Info aria-hidden className="mt-1 size-5 shrink-0" />
                 {t('vorlaeufig')}
               </p>
+              {mitTabelle ? null : <p className="max-w-text text-18 md:text-20">{t('keineVorschau')}</p>}
             </section>
           }
           bild={<Ramadanrosette tage={anzahl} heute={tagNr} kadir={kadirNr} className="mx-auto h-auto w-full max-w-[34rem]" />}
@@ -199,8 +201,8 @@ export default async function RamadanSeite() {
         />
       ) : null}
 
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8 print:py-0">
-        {zeigeTabelle && tage.length ? (
+      {mitTabelle ? (
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8 print:py-0">
           <section
             aria-labelledby="ramadan-imsakiye"
             className="druckblatt haus-mehr-raum grid grid-cols-1 items-start gap-x-14 gap-y-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
@@ -274,7 +276,8 @@ export default async function RamadanSeite() {
                     const istKadir = kadir?.datum === d.datum;
                     const wochentag = datumVon(d.datum).getUTCDay();
                     const zeit = 'px-0.5 py-2.5 text-end text-16 tabular-nums md:px-2 lg:px-3 md:py-3 md:text-20 print:py-1 print:text-16';
-                    const betont = cn(zeit, 'font-bold', !istHeute && 'bg-zypresse/10 text-gruen-700');
+                    // Auf dem Gold der Kadir-Nacht reicht der Kontrast nur für Tinte
+                    const betont = cn(zeit, 'font-bold', !istHeute && cn('bg-zypresse/10', istKadir ? 'text-tinte' : 'text-gruen-700'));
                     return (
                       <tr
                         key={d.datum}
@@ -322,17 +325,15 @@ export default async function RamadanSeite() {
                 </tbody>
               </table>
               <details className="haus-mehr mx-2 mt-5">
-                <summary className="rounded-pill bg-tinte px-7 text-20 font-bold text-papier">
+                <summary className="rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss hover:bg-gruen-800">
                   {t('imsakiye.alleTage', { anzahl: tage.length })}
                   <ChevronDown aria-hidden className="size-5" />
                 </summary>
               </details>
             </div>
           </section>
-        ) : (
-          <p className="max-w-text text-24 leading-snug">{t('keineVorschau')}</p>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       {/* Bruch nach der langen Tabelle: Jede Nacht ist eine Lampe aus gelochtem Messing, ganz hell brennt die nächste; Gold bleibt der Kadir-Nacht wie in der Rosette */}
       <section aria-labelledby="ramadan-naechte" className="isolate overflow-clip bg-gruen-950 text-weiss print:hidden">
@@ -363,10 +364,15 @@ export default async function RamadanSeite() {
                     <span className="block">{hijriText(b.datum, locale)}</span>
                     {b.art === 'kandil' ? <span className="block">{t('naechte.nacht')}</span> : null}
                   </p>
-                  <p className="inline-flex items-center gap-2 text-16 font-bold">
-                    <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-gold" />
-                    {b.vorlaeufig ? tkal('vorlaeufig') : tkal('bestaetigt')}
-                  </p>
+                  {/* „Vorläufig“ steht einmal im Kopf; ein Zeichen tragen nur bestätigte Tage (wie im Kalender) */}
+                  {b.vorlaeufig ? (
+                    <p className="sr-only">{tkal('vorlaeufig')}</p>
+                  ) : (
+                    <p className="inline-flex items-center gap-2 text-16 font-bold">
+                      <SternMarke vorlaeufig={false} className="size-5 text-gold" />
+                      {tkal('bestaetigt')}
+                    </p>
+                  )}
                 </div>
               </li>
             ))}
@@ -377,17 +383,18 @@ export default async function RamadanSeite() {
 
       <KalenderVerweis />
 
-      {/* Die Tafel für alle: links die Hinweise der Gemeinde, rechts der gedeckte Tisch, breiter als der Satzspiegel */}
-      <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-zypresse text-weiss print:hidden">
+      {/* Die Tafel für alle, auf hellem Grund als Pause zwischen den Nächten und der Lichtschrift: links die Hinweise der Gemeinde,
+          rechts der gedeckte Tisch, breiter als der Satzspiegel */}
+      <section aria-labelledby="ramadan-gemeinde" className="overflow-clip bg-gruen-100 text-tinte print:hidden">
         <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-abschnitt md:grid-cols-2 md:gap-x-10 md:px-8 lg:gap-x-14">
           <Sofra className="-mt-28 h-auto w-[118%] max-w-none -translate-x-[7.5%] max-md:-mt-52 max-md:mb-2 max-md:w-[150%] max-md:-translate-x-[7%] md:order-2 md:-my-32 md:w-[172%] md:translate-x-0 lg:w-[128%]" />
           <div className="flex flex-col gap-8">
             <h2 id="ramadan-gemeinde" className="text-display-1 font-bold text-balance md:max-lg:text-display-2">
               {t('gemeinde.titel')}
             </h2>
-            <dl className="border-b-2 border-weiss">
+            <dl className="border-b-2 border-gruen-700">
               {(['teravih', 'fitre', 'iftar'] as const).map((k) => (
-                <div key={k} className="flex flex-col gap-1 border-t-2 border-weiss py-5 md:py-6">
+                <div key={k} className="flex flex-col gap-1 border-t-2 border-gruen-700 py-5 md:py-6">
                   <dt className="font-display text-30 leading-tight font-bold">{t(`gemeinde.${k}Titel`)}</dt>
                   <dd className="text-18 text-pretty md:text-20">{t(`gemeinde.${k}`)}</dd>
                 </div>
@@ -395,7 +402,7 @@ export default async function RamadanSeite() {
             </dl>
             <Link
               href="/spenden"
-              className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-papier px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gold hover:text-tinte max-md:justify-center max-md:self-stretch max-md:px-5 max-md:text-18"
+              className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-5 max-md:text-18"
             >
               {t('gemeinde.spendenLink')}
               <ArrowRight aria-hidden className="size-5" />

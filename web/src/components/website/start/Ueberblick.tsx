@@ -1,5 +1,5 @@
 import '@/app/gestaltung/kacheln.css';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';
@@ -169,7 +169,7 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                   {neu ? (
                     <span
                       className={cn(
-                        'rounded-pill bg-tinte px-3 py-0.5 text-16 font-bold text-weiss',
+                        'rounded-pill bg-gruen-950 px-3 py-0.5 text-16 font-bold text-weiss',
                         // Neben einem langen Titel (tr „Öğrenme uygulaması“) ist im Streifen kein Platz: Dann steht das Schild unten
                         langerTitel(schluessel) ? 'max-md:ml-auto' : 'max-md:absolute max-md:top-3.5 max-md:right-17',
                       )}
@@ -180,14 +180,14 @@ export async function Ueberblick({ sprache }: { sprache: Locale }) {
                   <span
                     aria-hidden
                     className={cn(
-                      'flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-focus-within:rotate-45 motion-safe:group-hover:rotate-45',
+                      'flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-1',
                       'max-md:absolute max-md:top-2 max-md:right-4 max-md:size-10',
                       // Das Lesebändchen läuft hinter dem Pfeil durch wie durch einen Ring
                       schluessel === 'quran' && 'bg-gruen-950',
                       oben && 'kachel-pfeil md:max-xl:hidden xl:absolute xl:top-8',
                     )}
                   >
-                    <ArrowUpRight className="size-6" />
+                    <ArrowRight className="size-6" />
                   </span>
                 </div>
               </div>

@@ -7,9 +7,9 @@ import { waehle } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { DachverbandArt, DachverbandEintrag } from '@/lib/validierung/seiteninhalte/dachverband';
 
-/** Externer Textlink zur IGMG (Klickziel 48 px, Unterstreichung wie die Verweisliste). */
+/** Externer Textlink zur IGMG (Klickziel 48 px, Linie wie `Abschnittskopf`). */
 export const EXTERN_LINK =
-  'inline-flex min-h-12 flex-wrap items-center gap-x-2 self-start font-bold text-gruen-700 underline underline-offset-4 transition duration-(--dauer-rueckmeldung) hover:decoration-2';
+  'inline-flex min-h-12 flex-wrap items-center gap-x-2 self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 transition duration-(--dauer-rueckmeldung) hover:decoration-gruen-700';
 
 /**
  * Sichtbarer Sprachhinweis zur Zielsprache („(auf Deutsch)“, „(auf Türkisch)“, „(auf Englisch)“) oder nichts, wenn sie zur
@@ -48,8 +48,7 @@ export async function DachverbandKarte({
   sprache,
   stufe = 'h3',
   rahmen = true,
-  ton = 'hell',
-  vorn = ton === 'dunkel',
+  vorn = false,
   blatt = false,
   className,
 }: {
@@ -57,9 +56,7 @@ export async function DachverbandKarte({
   sprache: Locale;
   stufe?: 'h3' | 'h4';
   rahmen?: boolean;
-  /** `dunkel`: auf tiefer Glasur, neben der Brunnenwand der Startseite */
-  ton?: 'hell' | 'dunkel';
-  /** Ab lg steht der Monat groß vor der Zeile */
+  /** Ab lg steht das Datum groß vor der Zeile */
   vorn?: boolean;
   blatt?: boolean;
   className?: string;
@@ -73,16 +70,13 @@ export async function DachverbandKarte({
   const lesen = t('karte.lesen');
   const sichtbar = zielHinweis ? `${lesen} ${zielHinweis}` : lesen;
   const Ueberschrift = stufe;
-  const dunkel = ton === 'dunkel';
-  // Groß vor der Zeile (ab lg): auf der Startseite der Monat (der Tag ist der Tag der Meldung und nicht der Aktion), in der
-  // Liste der Nachrichten der Tag wie auf dem Abreißkalender. Manche Einträge nennen nur den Monat („2026-04“).
+  // Groß vor der Zeile (ab lg): der Tag wie auf dem Abreißkalender. Manche Einträge nennen nur den Monat („2026-04“).
   const nurMonat = eintrag.datum.length < 10;
   const tag = new Date(`${nurMonat ? `${eintrag.datum.slice(0, 7)}-15` : eintrag.datum.slice(0, 10)}T00:00:00Z`);
   const form = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(sprache, { ...o, timeZone: 'UTC' }).format(tag);
-  const [gross, klein] =
-    dunkel || nurMonat
-      ? [form({ month: 'short' }).replace('.', '').slice(0, 3), datumAnzeige(eintrag.datum, sprache)]
-      : [String(tag.getUTCDate()), form({ month: 'long', year: 'numeric' })];
+  const [gross, klein] = nurMonat
+    ? [form({ month: 'short' }).replace('.', '').slice(0, 3), datumAnzeige(eintrag.datum, sprache)]
+    : [String(tag.getUTCDate()), form({ month: 'long', year: 'numeric' })];
   return (
     <article
       className={cn(
@@ -99,15 +93,13 @@ export async function DachverbandKarte({
       ) : null}
       {vorn ? (
         <p aria-hidden className="absolute top-6 left-0 w-32 max-lg:hidden">
-          <span className={cn('block font-display text-display-2 leading-none! font-bold', dunkel ? 'text-gold' : 'text-gruen-700')}>
-            {gross}
-          </span>
-          <span className={cn('mt-2 block text-16 leading-snug', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{klein}</span>
+          <span className="block font-display text-display-2 leading-none! font-bold text-gruen-700">{gross}</span>
+          <span className="mt-2 block text-16 leading-snug text-tinte-2">{klein}</span>
         </p>
       ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-16">
-        <span className={cn('inline-flex font-bold', dunkel ? 'text-gold' : 'text-gruen-800')}>{t(`arten.${eintrag.art}`)}</span>
-        <time dateTime={eintrag.datum} className={cn(dunkel ? 'text-gruen-100' : 'text-tinte-2', vorn && 'lg:sr-only')}>
+        <span className="inline-flex font-bold text-gruen-800">{t(`arten.${eintrag.art}`)}</span>
+        <time dateTime={eintrag.datum} className={cn('text-tinte-2', vorn && 'lg:sr-only')}>
           {datumAnzeige(eintrag.datum, sprache)}
         </time>
       </p>
@@ -118,10 +110,10 @@ export async function DachverbandKarte({
         >
           {titel.text}
         </Ueberschrift>
-        {titel.rueckfall ? <span className={cn('text-16', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{texte.aufDeutsch}</span> : null}
+        {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
       </div>
       {kurz?.text ? (
-        <p className={cn('max-w-text text-18 leading-relaxed text-pretty', dunkel ? 'text-gruen-100 max-md:leading-snug' : 'text-tinte-2')}>
+        <p className="max-w-text text-18 leading-relaxed text-pretty text-tinte-2">
           <span lang={kurz.rueckfall ? 'de' : undefined}>{kurz.text}</span>
           {/* Hinweis in der Seitensprache, außerhalb von lang="de" (WCAG 3.1.2) */}
           {kurz.rueckfall && !titel.rueckfall ? <span className="text-16"> {texte.aufDeutsch}</span> : null}
@@ -132,10 +124,10 @@ export async function DachverbandKarte({
         hrefLang={link.zielSprache}
         rel="noopener noreferrer"
         aria-label={`${sichtbar}: ${titel.text}`}
-        className={cn(EXTERN_LINK, rahmen && 'mt-auto', dunkel && 'text-weiss decoration-gold outline-weiss hover:text-gold')}
+        className={cn(EXTERN_LINK, rahmen && 'mt-auto')}
       >
         <span>{lesen}</span>
-        {zielHinweis ? <span className={cn('font-normal', dunkel ? 'text-gruen-100' : 'text-tinte-2')}>{zielHinweis}</span> : null}
+        {zielHinweis ? <span className="font-normal text-tinte-2">{zielHinweis}</span> : null}
         <ExternalLink aria-hidden className="size-4 shrink-0" />
       </a>
     </article>

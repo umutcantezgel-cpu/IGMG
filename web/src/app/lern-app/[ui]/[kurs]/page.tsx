@@ -123,30 +123,28 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
           />
         </section>
       ) : (
-        /* Werkstatt: dunkler Grund über die ganze Breite, auf dem der Teppich des Kurses liegt (ADR 0055). Eine Bildschirmhöhe
-           Platz, damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */
+        /* Werkstatt: dunkler Grund über die ganze Breite, zuerst der Startbalken, darunter der Teppich des Kurses (ADR 0055, Welle
+           21). Eine Bildschirmhöhe Platz, damit der Fuß beim Laden des Verzeichnisses nicht springt (CLS, L8-02) */
         <section data-voll aria-labelledby="lernpfad" className="flex min-h-svh flex-col">
-          <div className="bg-gruen-950 pt-3 text-weiss md:pt-4">
-            <h2 id="lernpfad" className="mx-auto max-w-(--container-inhalt) px-4 text-20 font-bold text-minze md:px-8 md:text-30">
-              {t('lernpfad.einheiten')}
-            </h2>
-          </div>
+          <h2 id="lernpfad" className="sr-only">
+            {t('lernpfad.einheiten')}
+          </h2>
           <LernpfadInsel
             ui={ui}
             kurs={kurs}
             adresse={lernAdresse(ui, kurs)}
-            texte={rohTexte(ui, 'lernpfad')}
+            texte={{ ...rohTexte(ui, 'lernpfad'), ersteLektion: rohTexte(ui, 'kurse').ersteLektion }}
             stufenTexte={rohTexte(ui, 'ansichten').stufen}
             geruest={await ladeGeruest(kurs, ui)}
             leer={leer}
             wege={
-              <ul className="teppich-wege">
+              <ul className="kurswege">
                 {wege.map(({ adresse, titel, text, Zeichen }) => (
                   <li key={adresse}>
                     <a
                       href={adresse}
                       title={text}
-                      className="inline-flex min-h-12 druck items-center gap-2 border-2 border-weiss px-3 text-16 font-bold text-weiss no-underline outline-weiss hover:bg-weiss hover:text-tinte sm:gap-3 sm:px-5 sm:text-18"
+                      className="flex min-h-12 druck items-center gap-2 border-2 border-salbei px-3 text-16 font-bold text-weiss no-underline outline-weiss hover:border-weiss hover:bg-weiss hover:text-tinte sm:gap-3 sm:px-5 sm:text-18 lg:h-full"
                     >
                       <Zeichen aria-hidden className="size-5 shrink-0" />
                       {titel}

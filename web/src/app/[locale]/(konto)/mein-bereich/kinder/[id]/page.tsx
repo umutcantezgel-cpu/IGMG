@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   BookOpenCheck,
   CalendarX2,
   Check,
@@ -20,7 +21,7 @@ import { Haken } from '@/components/konto/Haken';
 import { FehlmeldungFormular, type FehlmeldungTexte, type FehlTermin } from '@/components/kinder/FehlmeldungFormular';
 import { Kinderzugang, type KinderzugangTexte } from '@/components/kinder/Kinderzugang';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, TEXTLINK } from '@/components/mein-bereich/Bausteine';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { FachOeffner } from '@/components/mein-bereich/FachOeffner';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
@@ -612,8 +613,9 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
             </div>
           ) : null}
           <p className="mt-2 text-16">
-            <Link href="/datenschutz" prefetch={false} className="inline-flex min-h-12 items-center font-bold underline-offset-4">
+            <Link href="/datenschutz" prefetch={false} className={TEXTLINK}>
               {t('datenschutz')}
+              <ArrowRight aria-hidden className="size-5 shrink-0" />
             </Link>
           </p>
         </Abschnitt>

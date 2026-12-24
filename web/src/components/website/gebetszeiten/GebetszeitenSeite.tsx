@@ -2,7 +2,19 @@
 
 import '@/app/gestaltung/tageslauf.css';
 import { Check, Info, RotateCcw } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  type ComponentType,
+  type CSSProperties,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import { useLicht } from '@/components/website/leiste/useLicht';
 import { TagesbogenBeiBedarf } from '@/components/website/start/TagesbogenBeiBedarf';
@@ -15,8 +27,9 @@ import { klassen } from '@/lib/klassen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { Freitagszeile, type FreitagTexte } from './Freitagszeile';
 import { GebetszeitenTabs, type TabSchluessel } from './GebetszeitenTabs';
+import { Laufband } from './Laufband';
 import { Tagesbahnen } from './Tagesbahnen';
-import { Tageslauf, type TageslaufTexte, zwischen } from './Tageslauf';
+import type { Tageslauf as TageslaufArt, TageslaufTexte } from './Tageslauf';
 import { Tageswahl } from './Tageswahl';
 import {
   abschnittsDauern,
@@ -28,8 +41,17 @@ import {
   tagesblatt,
   ZEIT_BREITE,
   ZEIT_PLATZHALTER,
+  zwischen,
 } from './zeiten';
 import { GEBET_ZEICHEN } from './zeichen';
+
+/** Der ziehbare Stern lädt nach den Uhrzeiten (K-12); ohne Netz und ohne Vorrat bleibt das Band ohne Stern stehen */
+const Tageslauf = lazy<ComponentType<ComponentProps<typeof TageslaufArt>>>(() =>
+  import('./Tageslauf').then(
+    (m) => ({ default: m.Tageslauf }),
+    () => ({ default: Laufband }),
+  ),
+);
 
 /** Fertig übersetzte Texte aus messages; Platzhalter wie {name} füllt die Komponente (K-12). */
 export type GebetszeitenSeiteTexte = {
@@ -216,6 +238,8 @@ export function GebetszeitenSeite({
       ? fuelle(texte.naechstesHeute, { name })
       : name;
   const naechsteZeit = naechstes && zeitTag ? zeitTag[naechstes.gebet] : ZEIT_PLATZHALTER;
+  // Zeile, die am Telefon wächst: nur im Tag des nächsten Gebets. Bis zur Hydrierung entscheidet das Licht am <html>
+  const naechste = jetzt ? (naechstes?.morgen === istMorgen ? naechstes.gebet : 'keine') : undefined;
   const verbleibt = naechstes ? restzeitText(naechstes.restMs, { stunden: texte.restStunden, minuten: texte.restMinuten }) : '–';
   // Ohne alleHref zeigt der Tagesbogen keinen Link; das Pflichtfeld bleibt leer. Das Datum steht groß auf dem Blatt darüber.
   const bogenTexte: TagesbogenTexte = {
@@ -236,7 +260,7 @@ export function GebetszeitenSeite({
   };
   const tageswort = istMorgen ? texte.tageswahl.morgen : texte.tabs.heute;
   const stand = texte.stand ? (
-    <span className="inline-flex items-center gap-1.5 text-18 font-bold md:text-20">
+    <span className="inline-flex items-center gap-1.5 text-16 font-bold md:text-20">
       <Info aria-hidden className="size-5 shrink-0" />
       {texte.stand}
     </span>
@@ -244,8 +268,13 @@ export function GebetszeitenSeite({
 
   return (
     <>
-      <div data-licht={gezeigt} className="licht-folgt relative isolate bg-licht-1 text-licht-text print:bg-transparent">
-        <div className="tageslauf-seitenkopf mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-1 px-4 pt-3 md:gap-y-4 md:px-8 md:pt-6 xl:flex-nowrap">
+      {/* Am Telefon: Titel, Tageswahl, die sechs Zeiten mit dem Stern, dann Stand und Vollbild; der Kopf löst sich dafür auf. Das Licht
+          am Stern endet dort mit der Fläche, sonst läge es über der Zeile der Moschee */}
+      <div
+        data-licht={gezeigt}
+        className="licht-folgt relative isolate bg-licht-1 text-licht-text max-md:flex max-md:flex-col max-md:overflow-clip max-md:pt-1 print:bg-transparent"
+      >
+        <div className="tageslauf-seitenkopf mx-auto flex max-w-(--container-inhalt) flex-wrap items-end justify-between gap-x-10 gap-y-4 px-8 pt-6 max-md:contents xl:flex-nowrap">
           {titel}
           <Tageswahl
             aria={texte.tageswahl.aria}
@@ -254,15 +283,16 @@ export function GebetszeitenSeite({
             istMorgen={istMorgen}
             lebt={blatt.nr > 0}
             onWahl={waehle}
-            className="order-last mt-2 basis-full md:order-none md:mt-0 md:basis-auto lg:ml-auto"
+            className="max-md:mx-4 max-md:my-2 lg:ml-auto"
           />
-          <div className="relative flex-1 md:flex-none">
+          <div className="relative max-md:order-2 max-md:mx-4 max-md:mb-4 md:flex-none">
             <div
               className={klassen(
-                'flex flex-wrap items-center justify-between gap-x-8 gap-y-2 xl:flex-col xl:items-end',
+                'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:gap-x-8 xl:flex-col xl:items-end',
                 vorschau && 'invisible',
               )}
             >
+              {naechste === 'keine' && stand ? <span className="md:hidden">{stand}</span> : null}
               {kopfzeile}
             </div>
             {vorschau ? (
@@ -306,55 +336,55 @@ export function GebetszeitenSeite({
           freitag={freitag ? <Freitagszeile texte={texte.freitag} licht={gezeigt ?? 'ogle'} bild={freitagBild} /> : null}
           vorschau={gezeigt}
           offen={offen}
+          naechste={naechste}
           lauf={
-            <Tageslauf
-              zeiten={tag}
-              minute={minuteEcht}
-              davor={davor}
-              namen={namen}
-              texte={texte.lauf}
-              vorschau={gezeigt ?? null}
-              onLicht={zeigeLicht}
-              onEnde={beende}
-              regler={regler}
-            />
+            bereit ? (
+              <Suspense fallback={<Laufband zeiten={tag} />}>
+                <Tageslauf
+                  zeiten={tag}
+                  minute={minuteEcht}
+                  davor={davor}
+                  namen={namen}
+                  texte={texte.lauf}
+                  vorschau={gezeigt ?? null}
+                  onLicht={zeigeLicht}
+                  onEnde={beende}
+                  regler={regler}
+                />
+              </Suspense>
+            ) : (
+              <Laufband zeiten={tag} />
+            )
           }
         >
-          <section aria-labelledby="gz-naechstes" className="px-5 pt-2 pb-6 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0">
+          <section aria-labelledby="gz-naechstes" className="px-5 pb-3 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0">
             {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
-              Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). */}
+              Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). Am Telefon
+              stehen Name und Uhrzeit schon groß in der Zeile darüber, hier nur für Hilfstechnik. */}
             <div
               key={naechstesSchluessel(wechsel, gewechselt)}
-              className={klassen('@container flex min-w-0 flex-col gap-3 max-lg:max-w-[34rem] md:gap-4', gewechselt && 'blendet-ein')}
+              className={klassen(
+                '@container relative flex min-w-0 max-md:flex-wrap max-md:items-baseline max-md:justify-between max-md:gap-x-1 md:max-w-[34rem] md:flex-col md:gap-4 lg:max-w-none',
+                gewechselt && 'blendet-ein',
+              )}
               style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
             >
-              <h2
-                id="gz-naechstes"
-                className="flex min-h-[1.875rem] flex-wrap items-baseline justify-between gap-x-2 md:flex-col md:items-start md:gap-1"
-              >
-                <span className="font-text text-18 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
-                {/* „Fajr (morgen)“ und „Freitagsgebet“ sind am Telefon zu lang für die Zeile: Kleiner bleibt der Name daneben und die Uhrzeit, wo sie war */}
-                <span
-                  className={klassen(
-                    'block leading-none font-bold md:text-display-2',
-                    !naechstes || naechstesName === texte.namen[naechstes.gebet]
-                      ? 'text-30'
-                      : 'text-[length:min(1.5rem,6.2cqi)] gross:text-30',
-                  )}
-                >
-                  {naechstesName}
-                </span>
+              {/* Auf schmalen Telefonen stehen Name, Restzeit und Stand von Anfang an untereinander, sonst rückten beim ersten Rechnen alle Zeiten */}
+              <h2 id="gz-naechstes" className="flex flex-col items-start gap-1 max-md:@max-[21.5rem]:w-full">
+                <span className="font-text text-16 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
+                <span className="block text-display-2 leading-none font-bold max-md:sr-only">{naechstesName}</span>
               </h2>
               {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
-              <p className="my-2 uhr-mass wand:text-[min(36.4cqi,30svh)]">
+              <p className="my-2 uhr-mass max-md:sr-only wand:text-[min(36.4cqi,30svh)]">
                 <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
                   <span>{naechsteZeit}</span>
                 </span>
               </p>
-              {/* Am Telefon immer zwei Zeilen: Der Platzhalter ist kürzer als die Restzeit, sonst rückte beim Laden alles darunter */}
-              <p className="flex flex-col items-baseline gap-x-6 gap-y-1 xl:flex-row xl:justify-between">
-                <span className="zeit text-24 leading-tight md:text-30">{fuelle(texte.verbleibt, { zeit: verbleibt })}</span>
+              <p className="flex gap-x-6 gap-y-1 max-md:contents md:flex-col md:items-baseline xl:flex-row xl:justify-between">
+                <span className="zeit text-18 leading-tight md:text-30 max-md:@max-[21.5rem]:w-full">
+                  {fuelle(texte.verbleibt, { zeit: verbleibt })}
+                </span>
                 {stand}
               </p>
             </div>

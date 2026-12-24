@@ -9,7 +9,6 @@ import { SternImFlug, Tagesstern } from '@/components/website/jahr/Tagesstern';
 import { datumVon, LOCALE } from '@/components/website/kalender/MonatsKalender';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Text } from '@/components/website/Text';
-import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
@@ -31,7 +30,7 @@ const ZEICHEN = ['tag', 'freitag', 'ramadan', 'fest', 'treffen', 'termin', 'nach
 /** Feld von heute in der Wand: Ziel des großen Sterns */
 const HEUTE = 'jahr-heute';
 const TEXTLINK =
-  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
+  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6';
 
 type Beitrag = { art: 'termin' | 'nachricht'; datum: string; slug: string; titel: Mehrsprachig };
 const zielZu = (b: Beitrag) =>
@@ -301,7 +300,6 @@ export default async function UnserJahr() {
           ))}
         </section>
       ) : null}
-      <Bord seiten={['kalender', 'ramadan', 'astrolabium', 'fliesenwerkstatt']} />
     </Seitenrahmen>
   );
 }

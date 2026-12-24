@@ -369,16 +369,17 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     // Oberfläche de, Erklärung tr: Titel, Überschriften und Absätze tragen lang="tr"; Karte, „Beispiele“ und Knopf nicht
     const fremd = await vorrendern(<GrammatikTipp {...props<'grammatik_tipp'>(TIPP as Aufgabe)} />);
     expect(fremd).toMatch(/<article(?![^>]*\slang=)(?![^>]*\sdir=)[^>]*>/);
-    expect(fremd).toMatch(/<h3[^>]*lang="tr" dir="ltr"[^>]*><span>Almancada isimler/);
+    expect(fremd).toMatch(/<h3[^>]*lang="tr" dir="ltr"[^>]*>Almancada isimler/);
     expect(fremd).toMatch(/<h4[^>]*lang="tr" dir="ltr"[^>]*>Kural<\/h4>/);
     expect(fremd).toMatch(/<p lang="tr" dir="ltr"[^>]*>Almancada her isim/);
-    expect(fremd).toContain('<span lang="de" dir="ltr">das Haus</span>');
+    // Beispiele auf der Tafel in der Zielsprache, wie auf der Seite „Grammatik-Tipps“ (Welle 21)
+    expect(fremd).toMatch(/<blockquote lang="de" dir="ltr"[^>]*>.*<span>das Haus<\/span>/);
     expect(fremd).toMatch(new RegExp(`<p class="[^"]*">${de.aufgaben2.grammatikTipp.beispiele}</p>`));
     expect(fremd).toMatch(/<button type="button" class="[^"]*">Verstanden – weiter<\/button>/);
     // Oberfläche tr = Sprache der Erklärung: der Erklärtext erbt die Sprache der Seite, nur die Beispiele tragen lang
     const gleich = await vorrendern(<GrammatikTipp {...props<'grammatik_tipp'>(TIPP as Aufgabe, { sprache: 'tr' })} />);
-    expect(gleich).toMatch(/<h3 id="[^"]*" class="[^"]*"><span>Almancada isimler/);
-    expect(gleich).toMatch(/<p class="text-18">Almancada her isim/);
+    expect(gleich).toMatch(/<h3 id="[^"]*" class="[^"]*">Almancada isimler/);
+    expect(gleich).toMatch(/<p class="[^"]*">Almancada her isim/);
     expect(anzahl(gleich, /\slang="/g)).toBe(2);
   });
 

@@ -49,14 +49,16 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
   const zuordnung = Array.from({ length: BAUSCHRITTE }, (_, i) => Math.round((i * (liste.length - 1)) / (BAUSCHRITTE - 1)));
   return (
     <section id="meilensteine" aria-labelledby="meilensteine-titel" className="scroll-mt-24 bg-gruen-950 text-weiss">
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 pt-abschnitt pb-8 md:px-8 lg:pb-0">
-        <h2 id="meilensteine-titel" className="text-24 leading-tight font-bold text-balance hyphens-auto md:text-30 md:hyphens-manual">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 px-4 pt-abschnitt-klein pb-8 md:px-8 lg:pb-0">
+        <h2 id="meilensteine-titel" className="text-display-2 font-bold text-balance hyphens-auto md:hyphens-manual">
           {t('bezeichnungen.meilensteine')}
         </h2>
-        <p className="max-w-[16ch] font-display text-display-1 leading-none font-bold text-balance text-gold">
-          {t('meilenstein.stand', { erledigt: liste.filter((m) => m.erledigt).length, gesamt: liste.length })}
+        <p className="flex max-w-text flex-col gap-1 text-18 text-gruen-100">
+          <span className="font-bold">
+            {t('meilenstein.stand', { erledigt: liste.filter((m) => m.erledigt).length, gesamt: liste.length })}
+          </span>
+          <span>{t('meilenstein.sinnbild')}</span>
         </p>
-        <p className="text-18 text-gruen-100">{t('meilenstein.sinnbild')}</p>
         {rueckfall ? <p className="text-18 text-gruen-100">{tAllg('nurDeutsch')}</p> : null}
       </div>
       <div className="bau mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 px-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-x-6 md:px-8 lg:grid-cols-2 lg:gap-x-16">
@@ -67,7 +69,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
             className="h-full max-h-200 w-full md:h-[92svh] wand:max-h-none"
           />
         </div>
-        <div className="bau-liste pt-12 pb-abschnitt md:pt-[28svh] md:pb-[24svh]">
+        <div className="bau-liste pt-12 pb-abschnitt md:pt-[12svh] md:pb-[6svh]">
           <ol>
             {liste.map((m, i) => {
               const datum = daten[i]!;
@@ -83,7 +85,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
                   <div
                     className={cn(
                       'flex min-w-0 flex-col gap-2',
-                      letzte ? null : 'min-h-[34svh] pb-10 md:min-h-[40svh] md:pb-14 lg:min-h-[58svh] wand:min-h-[46svh]',
+                      letzte ? null : 'min-h-[30svh] pb-10 md:min-h-[38svh] md:pb-14 lg:min-h-[31svh]',
                     )}
                   >
                     {/* Das Jahr steht groß, das ganze Datum darunter in der Zeile */}

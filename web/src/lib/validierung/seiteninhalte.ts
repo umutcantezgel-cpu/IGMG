@@ -70,7 +70,7 @@ export const kontaktInhalt = z.object({
     .default([
       { de: 'Fünf tägliche Gebete', tr: 'Beş vakit namaz', en: 'Five daily prayers' },
       { de: 'Freitagsgebet mit Khutba', tr: 'Hutbeli Cuma namazı', en: 'Friday prayer with Khutbah' },
-      { de: 'Korankurse für alle Altersgruppen', tr: 'Her yaş için Kuran kursları', en: 'Quran courses for all ages' },
+      { de: 'Korankurse für alle Altersgruppen', tr: 'Her yaş için Kur’an kursları', en: 'Quran courses for all ages' },
       { de: 'Islamunterricht', tr: 'Din dersleri', en: 'Islamic education' },
       { de: 'Hochzeiten und religiöse Zeremonien', tr: 'Nikah ve dini törenler', en: 'Weddings and religious ceremonies' },
       { de: 'Beratung und Seelsorge', tr: 'Danışmanlık ve manevi rehberlik', en: 'Counseling and spiritual guidance' },

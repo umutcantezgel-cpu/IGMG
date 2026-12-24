@@ -130,6 +130,45 @@ describe('Bearbeiten', () => {
     expect(aufrufe.refresh).toBeGreaterThan(0);
   });
 
+  it('Rückgängig: die Marke setzt den alten Stand samt Frist zurück, mit Protokoll; fremde, veraltete und falsche Marken nicht', async () => {
+    const alteFrist = new Date(Date.now() + 200 * 86_400_000);
+    const id = await eingang('voranmeldung', { vorname: 'Testkind' }, { loeschenAb: alteFrist });
+    const lies = async () => (await db.select().from(schema.eingang).where(eq(schema.eingang.id, id)))[0];
+    await als([{ rolle: 'bildung' }]);
+    const marke = (await actions.setzeStatus(formular({ id, status: 'erledigt' })))!;
+    expect((await lies()).loeschenAb!.getTime()).not.toBe(alteFrist.getTime());
+    // Marke eines anderen Eingangs, verfälschte Marke, anderes Konto: KeinRecht, nichts geändert
+    await expect(actions.setzeStatus(formular({ id: voran, marke }))).rejects.toThrow('KEIN_RECHT');
+    await expect(actions.setzeStatus(formular({ id, marke: `${marke.slice(0, -4)}AAAA` }))).rejects.toThrow('KEIN_RECHT');
+    await als([{ rolle: 'administration' }]);
+    await expect(actions.setzeStatus(formular({ id, marke }))).rejects.toThrow('KEIN_RECHT');
+    await als([{ rolle: 'mitgliederverwaltung' }]);
+    await expect(actions.setzeStatus(formular({ id, marke }))).rejects.toThrow('KEIN_RECHT');
+    expect((await lies()).status).toBe('erledigt');
+    await db.delete(schema.eingang).where(eq(schema.eingang.id, id));
+  });
+
+  it('Rückgängig durch dieselbe Person: Status, Abschluss und Frist wie zuvor; eine verbrauchte Marke ändert nichts mehr', async () => {
+    const alteFrist = new Date(Date.now() + 200 * 86_400_000);
+    const id = await eingang('voranmeldung', { vorname: 'Testkind' }, { loeschenAb: alteFrist });
+    const lies = async () => (await db.select().from(schema.eingang).where(eq(schema.eingang.id, id)))[0];
+    await als([{ rolle: 'bildung' }]);
+    const marke = (await actions.setzeStatus(formular({ id, status: 'erledigt' })))!;
+    expect(await actions.setzeStatus(formular({ id, marke }))).toBeNull();
+    const zurueck = await lies();
+    expect(zurueck).toMatchObject({ status: 'neu', erledigtAm: null });
+    expect(zurueck.loeschenAb!.getTime()).toBe(alteFrist.getTime());
+    expect((await auditVon(id)).filter((x) => x.aktion === 'eingang.status').map((x) => x.details)).toEqual([
+      { art: 'voranmeldung', von: 'neu', nach: 'erledigt' },
+      { art: 'voranmeldung', von: 'erledigt', nach: 'neu' },
+    ]);
+    // Inzwischen neu abgelehnt: Die alte Marke gehört zu einem anderen Stand
+    await actions.setzeStatus(formular({ id, status: 'abgelehnt' }));
+    expect(await actions.setzeStatus(formular({ id, marke }))).toBeNull();
+    expect((await lies()).status).toBe('abgelehnt');
+    await db.delete(schema.eingang).where(eq(schema.eingang.id, id));
+  });
+
   it('Anmeldung: Abschluss nimmt die frühere Frist (Termin + 30 oder Abschluss + 30); Wiederöffnen behält sie; Platzzählung erneuert', async () => {
     await als([{ rolle: 'organisationsredaktion', organisation: 'gt' }]);
     const frist = async () =>

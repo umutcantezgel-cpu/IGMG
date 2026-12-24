@@ -94,14 +94,21 @@
     .reise-stationen {
       display: block;
       padding: 0;
+      /* Telefon: kurzer Weg von Station zu Station; der Vorlauf stellt jede Karte unter ihren Ort, solange die Seekarte dort steht */
+      @media (width < 64rem) {
+        padding-block-start: 47svh;
+      }
     }
     .reise-station {
       display: flex;
       height: 130svh;
       align-items: center;
       @media (width < 64rem) {
+        /* Mindestens: Im quer gehaltenen Telefon ist die Karte höher als der Platz und schöbe sich sonst über die vorige */
+        height: auto;
+        min-height: 80svh;
         align-items: end;
-        padding-bottom: 32svh;
+        padding-bottom: 29svh;
       }
     }
     .reise-station > * {

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Dingbild } from '@/components/website/ornament/Dinge';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { AktuelleHutba } from '@/components/website/dachverband/HutbaKarte';
@@ -10,8 +9,8 @@ import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
-import type { WissenTexte } from '@/components/website/wissen/typen';
-import { Bord } from '@/components/website/weiter/Bord';
+import { hatText } from '@/components/website/wissen/fertig';
+import { wissenTexte } from '@/components/website/wissen/texte';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -28,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Islamisches Wissen (Blatt S14, ADR 0055): die Themen als Wand voller Nischen, in jeder ein Gegenstand und der Weg zu ihm (Welle 13, 20), darunter Suche
- * und die Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
+ * Islamisches Wissen (Blatt S14, ADR 0055): die Themen mit Text als Wand voller Nischen, in jeder ein Gegenstand und der Weg zu ihm
+ * (Welle 13, 20, 21), darunter eine Zeile mit den Themen in Vorbereitung, die Suche und die Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
  * Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
  * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur
  * `WissenInhalte` sucht und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
@@ -44,51 +43,24 @@ export default async function IslamischesWissenSeite() {
     youtube: t('videos.youtube'),
   });
 
-  const texte: WissenTexte = {
-    suchLabel: t('suche.label'),
-    suchPlatzhalter: t('suche.platzhalter'),
-    themenTitel: t('themen.titel'),
-    reiterGruppe: t('reiter.gruppe'),
-    reiterArtikel: t('reiter.artikel'),
-    reiterVideos: t('reiter.videos'),
-    reiterExperten: t('reiter.experten'),
-    artikelTitel: t('artikel.titel'),
-    artikelLeer: t('artikel.leer'),
-    weiterlesen: t('artikel.weiter'),
-    artikelBeispiel: t('artikel.beispiel'),
-    artikelDa: t('artikel.da'),
-    videosLeer: t('videos.leer'),
-    videoAnsehen: t('videos.ansehen'),
-    videoHinweis: t('videos.hinweis'),
-    expertenTitel: t('experten.titel'),
-    expertenBadge: t('experten.badge'),
-    mehrErfahren: t('experten.mehr'),
-    zahlArtikel: t('zahl.artikel'),
-    dialogAehnlich: t('dialog.aehnlich'),
-    dialogBeschreibung: t('dialog.beschreibung'),
-    dialogUeber: t('dialog.ueber'),
-    dialogArtikelAnzeigen: t('dialog.artikelAnzeigen'),
-    schliessen: t('dialog.schliessen'),
-  };
-
   return (
     <Seitenrahmen bereich="islam" seite="islamisches-wissen" sprachZiel="/islamisches-wissen" pfad={[{ label: t('breadcrumb') }]}>
-      {/* Ohne Kopfbogen: Gleich darunter steht die Wand mit den Nischen aller Themen */}
+      {/* Ohne Kopfbogen: Gleich darunter steht die Wand mit den Nischen der Themen */}
       <PageHeader wand="islam" kennung={t('eyebrow')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--color-zypresse)" />
       <WissenInsel
         sprache={SPRACH_KENNUNG[sprache]}
-        texte={texte}
+        texte={wissenTexte(t)}
         themen={themen.map((th) => ({
           schluessel: th.slug,
           label: textMitSprache(th.titel, sprache),
           href: pfadFuer({ pathname: '/islamisches-wissen/[thema]', params: { thema: th.slug } }, sprache),
+          fertig: hatText(th, inhalt),
           // Noch nicht religiös geprüft (Schalter `website_wissen_vorschau`, ADR 0047): Marke „Entwurf“
           marke: th.entwurf ? t('entwurf.marke') : undefined,
         }))}
         artikel={anzeige.artikel}
         videos={anzeige.videos}
         experten={anzeige.experten}
-        ruhebild={<Dingbild name="regal" className="aspect-4/3 max-lg:hidden" />}
       />
       {/* Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06); daneben die Erklärung dazu */}
       <div className="bg-gruen-950 text-weiss">
@@ -113,7 +85,6 @@ export default async function IslamischesWissenSeite() {
         </div>
         <Verweisliste eintraege={WISSEN_DACHVERBAND} className="wischreihe [--wischbreite:70vw] max-md:gap-5 max-md:border-b-0" />
       </section>
-      <Bord seiten={['tesbih', 'moschee-entdecken', 'muster', 'astrolabium', 'fliesenwerkstatt']} />
     </Seitenrahmen>
   );
 }

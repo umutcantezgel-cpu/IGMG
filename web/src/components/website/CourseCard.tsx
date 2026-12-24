@@ -58,8 +58,8 @@ function KursZeiten({ feld, sprache }: { feld: Mehrsprachig; sprache: Sprache })
 const EINBAND = ['bg-koralle', 'bg-zypresse', 'bg-gruen-700', 'bg-salbei'] as const;
 
 /**
- * Kurs als aufgeschlagenes Buch (ADR 0055): auf der linken Seite Tage und Uhrzeit riesig, darunter die eine Handlung; auf der
- * rechten Titel, Zielgruppe und Inhalte; Einband und Lesezeichen mit der Nummer wie auf der Rahle darüber. Beim Hereinrollen klappt
+ * Kurs als aufgeschlagenes Buch (ADR 0055): auf der linken Seite Tage und Uhrzeit riesig, darunter die Inhalte; auf der
+ * rechten Titel, Zielgruppe, Beschreibung und die eine Handlung; Einband und Lesezeichen mit der Nummer wie auf der Rahle darüber. Beim Hereinrollen klappt
  * der Deckel auf (`kursbuch-deckel`), die linke Seite steht von Anfang an. Am Telefon steht die Zeit unter dem Titel und die Handlung am Ende. Oberflächentexte aus messages/bereiche/korankurse.json
  * (Namensraum kurskarte), Kursdaten aus der Tabelle kurs. Serverkomponente, ohne Interaktion im Browser (K-12).
  */
@@ -128,39 +128,40 @@ export async function CourseCard({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 flex-col items-start gap-5 lg:col-start-2 lg:row-start-2">
-        {kurs.beschreibung ? (
-          <Text
-            feld={kurs.beschreibung}
-            sprache={sprache}
-            als="p"
-            className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2"
-          />
-        ) : null}
+      {kurs.beschreibung ? (
+        <Text
+          feld={kurs.beschreibung}
+          sprache={sprache}
+          als="p"
+          className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2 lg:col-start-2 lg:row-start-2"
+        />
+      ) : null}
+
+      <div className="flex min-w-0 flex-col items-start gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-2">
         {kurs.inhalte.length ? (
           <div className="flex w-full flex-col gap-2">
             <h4 className="font-text text-18 font-bold">{t('kursinhalte')}</h4>
             <ul className="grid gap-x-8 text-18 sm:grid-cols-2">
               {kurs.inhalte.map((inhalt, n) => (
                 <li key={n} className="flex items-start gap-3 border-t border-linie py-2">
-                  <Achtstern size={14} className="mt-1.5 shrink-0 text-tuerkis" />
+                  <Achtstern size={14} className="mt-1.5 shrink-0 text-salbei" />
                   <Text feld={inhalt} sprache={sprache} />
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
-      </div>
-
-      <div className="flex flex-col items-start gap-6 lg:col-start-1 lg:row-start-2">
         {bild ? (
           <MedienBild
             bild={bild}
             sprache={sprache}
             sizes={SIZES_RASTER}
-            className="aspect-3/2 w-full max-w-100 overflow-hidden rounded-lg lg:order-last"
+            className="aspect-3/2 w-full max-w-100 overflow-hidden rounded-lg"
           />
         ) : null}
+      </div>
+
+      <div className="flex flex-col items-start gap-6 lg:col-start-2 lg:row-start-3">
         {kurs.hinweis ? (
           <p className="flex max-w-text items-start gap-3 text-18 text-pretty text-tinte-2">
             <Info aria-hidden className="mt-1 size-5 shrink-0" />
@@ -174,8 +175,8 @@ export async function CourseCard({
             className={cn(
               'inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill px-5 py-2 text-center text-18 leading-tight font-bold text-balance no-underline transition duration-(--dauer-rueckmeldung) max-sm:w-full sm:px-7 sm:text-20',
               zustand === 'register'
-                ? 'bg-tinte text-weiss hover:bg-salbei hover:text-weiss'
-                : 'border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss',
+                ? 'bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss'
+                : 'border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss',
             )}
           >
             {aktionText}

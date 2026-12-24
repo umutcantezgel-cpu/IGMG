@@ -29,7 +29,7 @@ export function Doubluere({ children }: { children: ReactNode }) {
           <path d={mandel(118, 190, 12)} fill="none" stroke="currentColor" strokeWidth={3} />
           <path d={stern(16, 92, 74)} fill="none" stroke="currentColor" strokeWidth={3} />
           <path d={stern(16, 74, 56)} fill="currentColor" />
-          <path d={stern(8, 34, 25)} className="fill-kobalt" />
+          <path d={stern(8, 34, 25)} className="fill-gruen-950" />
         </svg>
         {LAGEN.map((l) => {
           const k = kachel('acht', l.muster, l.winkel);

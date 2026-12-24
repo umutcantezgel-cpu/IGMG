@@ -14,6 +14,7 @@ import { Buehne } from '@/components/website/start/Buehne';
 import { Festband } from '@/components/website/lichtschrift/Lichterband';
 import { Freitagsband } from '@/components/website/lichtschrift/Schalenband';
 import { RaumBand } from '@/components/website/moschee/RaumBand';
+import { OffeneTuer } from '@/components/website/start/OffeneTuer';
 import { Ueberblick } from '@/components/website/start/Ueberblick';
 import { UnsereMoschee } from '@/components/website/start/UnsereMoschee';
 import { LeereWand } from '@/components/website/LeereWand';
@@ -29,7 +30,7 @@ import { tagPlus } from '@/lib/kalender/raster';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeDesTages } from '@/server/queries/des-tages';
 import { ladeBesondereTage } from '@/server/queries/kalender';
-import { ladeNachrichten, waehleAufmacher } from '@/server/queries/nachrichten';
+import { istEroeffnung, ladeNachrichten, nurFrische, waehleAufmacher } from '@/server/queries/nachrichten';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { ladeStartseitenOrdnung } from '@/server/queries/startseite';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
@@ -47,32 +48,34 @@ export async function generateMetadata(): Promise<Metadata> {
  * Startseite (design/Home.dc.html, Blatt S01): Hero mit Tagesbogen (großer Moment B-06, ersetzt den Foto-Platzhalter;
  * im Ramadan der Fastenbogen B-20), „Was Sie hier finden“ (sechs Einstiege mit je einem Satz Nutzen, fest unter dem
  * Kopf), „Unsere neue Moschee – eröffnet“ (Vorführpfad Station 1, ruhig, ohne Bewegung),
- * die Woche als Teppich mit den Terminen danach, Neuigkeiten (1 + 3), „Aus dem Dachverband“ (Freitagspredigt vom
- * {Datum} und bis zu drei Gemeinschaftsthemen der IGMG, Marktstart P3); darunter Vers und Hadith des Tages, sobald
- * die religiöse Prüfung Einträge freigegeben hat. Der Kopf mit Tagesbogen steht fest oben; Reihenfolge und Sichtbarkeit
- * der übrigen Abschnitte pflegt die Redaktion unter Verwaltung › Startseite (F-40). Ohne Datenbank oder ohne gültige
+ * die Woche als Teppich mit den Terminen danach, Neuigkeiten (1 + 3, höchstens ein Jahr alt), „Aus dem Dachverband“
+ * (Freitagspredigt vom {Datum}, Marktstart P3); darunter Vers und Hadith des Tages, sobald die religiöse Prüfung Einträge
+ * freigegeben hat. Ganz unten steht die Tür der Gemeinde offen (`OffeneTuer`). Kopf, Überblick und Schluss stehen fest;
+ * Reihenfolge und Sichtbarkeit der übrigen Abschnitte pflegt die Redaktion unter Verwaltung › Startseite (F-40). Ohne Datenbank oder ohne gültige
  * Einstellung gilt die Reihenfolge des Bestands (Rückfall in `ladeStartseitenOrdnung`).
  */
 export default async function Startseite() {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('start');
   const kommende = (await ladeVeranstaltungen()).filter((v) => !v.vergangen);
-  const nachrichten = await ladeNachrichten();
   // „Heute“ aus dem gecachten Datum (statische Seite, keine laufende Uhr im Vorrendern)
   const heute = (await heuteBerlin()).datum;
   // Die laufende Woche liegt auf dem Teppich; als Zeilen darunter stehen die nächsten drei Termine danach
   const spaeter = tagPlus(heute, 7);
   const dieseWoche = kommende.some((v) => berlinerDatum(new Date(v.beginn)) < spaeter);
   const danach = kommende.filter((v) => berlinerDatum(new Date(v.beginn)) >= spaeter).slice(0, 3);
-  // Aufmacher (ST-1): eine Empfehlung zählt nur innerhalb der Frist, sonst steht der neueste Beitrag oben
-  const aufmacher = waehleAufmacher(nachrichten, heute);
-  const weitere = nachrichten.filter((n) => n !== aufmacher).slice(0, 3);
   const kontakt = await ladeSeiteninhalt('kontakt');
   // Gruß an Kandil, Ramadan und Bayram; an gewöhnlichen Freitagen steht dort der Freitagsgruß
   const fest = festgruss(await ladeBesondereTage(tagPlus(heute, -5), tagPlus(heute, 5)), heute);
   // Vers und Hadith des Tages (Kür K-A): nur mit mindestens einem freigegebenen Eintrag in den Listen „des Tages“
   const desTages = await ladeDesTages(heute);
   const sichtbar = sichtbareAbschnitte(await ladeStartseitenOrdnung());
+  // Neuigkeiten: höchstens ein Jahr alt, und die Eröffnung nur, wenn „Unsere neue Moschee“ sie nicht schon erzählt
+  const eroeffnet = sichtbar.includes('moschee') && (await ladeSeiteninhalt('projekte')).projekt.status === 'fertiggestellt';
+  const neues = nurFrische(await ladeNachrichten(), heute).filter((n) => !(eroeffnet && istEroeffnung(n)));
+  // Aufmacher (ST-1): eine Empfehlung zählt nur innerhalb der Frist, sonst steht der neueste Beitrag oben
+  const aufmacher = waehleAufmacher(neues, heute);
+  const weitere = neues.filter((n) => n !== aufmacher).slice(0, 3);
   // Abschnitte unter dem Kopf (F-40): Reihenfolge und Sichtbarkeit aus der Verwaltung, sonst wie im Bestand
   const abschnitte: Record<StartseitenAbschnitt, ReactNode> = {
     moschee: <UnsereMoschee sprache={sprache} vorWoche={sichtbar[sichtbar.indexOf('moschee') + 1] === 'veranstaltungen'} />,
@@ -113,7 +116,8 @@ export default async function Startseite() {
         ) : null}
       </section>
     ),
-    neuigkeiten: (
+    // Ohne frische Meldung entfällt der Abschnitt: Eine Überschrift ohne Inhalt verspricht nur etwas (ADR 0055 „Weglassen“ Nr. 3)
+    neuigkeiten: aufmacher ? (
       <section aria-labelledby="neuigkeiten-titel" className="bg-weiss">
         <div className="flex flex-col gap-10 pt-abschnitt md:gap-14">
           <Abschnittskopf
@@ -124,16 +128,14 @@ export default async function Startseite() {
             zielText={t('alleNeuigkeiten')}
             className="mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8"
           />
-          {aufmacher ? (
-            <div>
-              <NachrichtAufmacher n={aufmacher} sprache={sprache} />
-              {weitere.length ? <Nachrichtenwand liste={weitere} sprache={sprache} reihe /> : null}
-            </div>
-          ) : null}
+          <div>
+            <NachrichtAufmacher n={aufmacher} sprache={sprache} />
+            {weitere.length ? <Nachrichtenwand liste={weitere} sprache={sprache} reihe /> : null}
+          </div>
         </div>
       </section>
-    ),
-    // Marktstart P3: Freitagspredigt und Gemeinschaftsthemen der IGMG (nur Links, Server-Komponente, K-12/K-14)
+    ) : null,
+    // Marktstart P3: neueste Freitagspredigt der IGMG (nur Links, Server-Komponente, K-12/K-14)
     dachverband: <DachverbandAbschnitt variante="startseite" sprache={sprache} />,
     desTages: <DesTages daten={desTages} sprache={sprache} />,
   };
@@ -148,6 +150,8 @@ export default async function Startseite() {
       {sichtbar.map((a) => (
         <Fragment key={a}>{abschnitte[a]}</Fragment>
       ))}
+      {/* Schluss, fest wie der Überblick: die Tür der Gemeinde steht offen */}
+      <OffeneTuer kontakt={kontakt} sprache={sprache} />
     </Seitenrahmen>
   );
 }

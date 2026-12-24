@@ -227,9 +227,9 @@ test('Lehrkraft: zweiter Faktor ist Pflicht (Einrichtung), danach Anmeldung nur 
   await expect(page.getByText(m.konto.zweiFaktor.pflicht)).toBeVisible();
   await expect(page.locator('#abschalten-passwort')).toHaveCount(0);
   await page.goto('/mein-bereich');
-  // Kachel „Unterricht“ nur mit Funktion „lernplattform“ (ADR 0035), sonst die Konto-Kachel
-  const unterricht = await page.getByRole('navigation', { name: m.nav.label }).getByRole('link', { name: m.nav.unterricht }).count();
-  await expect(page.getByText(unterricht ? m.kachel.unterricht.text : m.kachel.konto.text)).toBeVisible();
+  // Die Bereiche stehen nur in der Leiste (Welle 21, D6), die Nischen darunter führen in die Website
+  await expect(page.getByRole('navigation', { name: m.nav.label }).locator('a[href$="/mein-bereich/konto"]')).toBeVisible();
+  await expect(page.getByText(m.kachel.veranstaltungen.text)).toHaveCount(1);
 
   await abmelden(page);
   await emailAnmelden(page, lehrkraft.email, lehrkraft.passwort);

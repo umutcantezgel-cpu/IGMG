@@ -1,21 +1,9 @@
-import {
-  BookMarked,
-  BookOpen,
-  CalendarDays,
-  ClipboardCheck,
-  Clock,
-  ExternalLink,
-  PencilLine,
-  Presentation,
-  ShieldAlert,
-  Users,
-  UsersRound,
-} from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { connection } from 'next/server';
-import { BEREICH_ICON, MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Nischenwand, type Nische } from '@/components/mein-bereich/Nischenwand';
 import { SchuelerStart } from '@/components/mein-bereich/SchuelerStart';
 import { Hausfluegel } from '@/components/konto/Tuerszene';
@@ -32,9 +20,7 @@ import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
-import { kindDarfPush } from '@/lib/push/abo';
 import { datumText, localeFuer } from '@/lib/lernen/ansicht';
-import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
 import { zweiFaktorEingerichtet } from '@/server/queries/konto';
 
@@ -57,29 +43,25 @@ function kommtVonDerTuer(herkunft: string | null): boolean {
 
 /**
  * Startseite von „Mein Bereich“ (ADR 0026, ADR 0055): das Zimmer im eigenen Haus mit Begrüßung, dem, was ansteht, und dem
- * nächsten Gebet im Fenster (Moschee-Zeiten, serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), darunter die
- * Bereiche je Kontoart als Wandnischen. Noch nicht gebaute Bereiche erscheinen als „bald verfügbar“.
+ * nächsten Gebet im Fenster (Moschee-Zeiten, serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), darunter drei
+ * Wege in die Website als Wandnischen. Die eigenen Bereiche stehen nur in der Leiste (Welle 21, D6).
  */
 export default async function MeinBereichStart({ searchParams }: PageProps<'/[locale]/mein-bereich'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
   await connection();
   const sprache = (await getLocale()) as Locale;
   const k = await verlangeMeinBereich(sprache);
-  const [t, tl, fenster, lernplattform, chatAn, pushAn, zweiFaktor, sp] = await Promise.all([
+  const [t, tl, fenster, lernplattform, chatAn, zweiFaktor, sp] = await Promise.all([
     getTranslations('meinBereich'),
     getTranslations('leiste'),
     ladeGebetszeitenFenster(),
     funktionAn('lernplattform'),
     funktionAn('chat'),
-    funktionAn('push'),
     // wie auf der Seite „Konto“: der eingerichtete Faktor, nicht der erfüllte der Sitzung (Testzugang, ADR 0052)
     zweiFaktorEingerichtet(k.benutzerId),
     searchParams,
   ]);
-  // Bereiche hinter Funktionsschaltern (ADR 0035) verschwinden ganz; Kinder sehen Benachrichtigungen nur mit Freigabe
-  const benachrichtigungen = pushAn && (!k.istKind || (await kindDarfPush(k.benutzerId)));
   const istSchueler = lernplattform && k.gemeindeRollen.includes('schueler');
-  const eigeneGruppe = istSchueler ? [...(await ladeGruppenKontext(k.benutzerId)).eigeneGruppen][0] : undefined;
 
   const jetzt = new Date();
   const heute = berlinerDatum(jetzt);
@@ -102,39 +84,23 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
     : null;
 
   const p = (ziel: Parameters<typeof pfadFuer>[0]) => pfadFuer(ziel, sprache);
-  // Kinder werden geduzt (eigene Texte, wo es sie gibt)
-  const KIND_TEXT = new Set(['lesezeichen', 'konto', 'benachrichtigungen']);
-  const kachel = (schluessel: string, Icon: Nische['Icon'], href: string | null): Nische => ({
+  const nische = (schluessel: string, ziel: Parameters<typeof pfadFuer>[0]): Nische => ({
     schluessel,
-    Icon,
     titel: t(`kachel.${schluessel}.titel`),
-    text: t(`kachel.${schluessel}.${k.istKind && KIND_TEXT.has(schluessel) ? 'textKind' : 'text'}`),
-    href,
+    text: t(`kachel.${schluessel}.text`),
+    href: p(ziel),
   });
-  const rollen = k.gemeindeRollen;
-  const kacheln: Nische[] = [
-    ...(lernplattform && rollen.includes('eltern') ? [kachel('kinder', Users, p('/mein-bereich/kinder'))] : []),
-    ...(lernplattform && rollen.includes('lehrkraft')
-      ? [
-          kachel('unterricht', Presentation, p('/mein-bereich/unterricht')),
-          kachel('anwesenheit', ClipboardCheck, p({ pathname: '/mein-bereich/unterricht', hash: 'heute' })),
-        ]
-      : []),
-    // Der Lernweg steht bei Schülern schon auf der Bühne darüber, „Üben“ ist der erste Bogen
-    ...(istSchueler ? [kachel('ueben', PencilLine, p(UEBEN))] : []),
-    ...(eigeneGruppe ? [kachel('gruppe', UsersRound, p({ pathname: '/mein-bereich/gruppen/[id]', params: { id: eigeneGruppe } }))] : []),
-    kachel('lesezeichen', BookMarked, p('/mein-bereich/lesezeichen')),
-    kachel('quran', BookOpen, p('/quran')),
-    kachel('gebetszeiten', Clock, p('/gebetszeiten')),
-    ...(k.istKind ? [] : [kachel('veranstaltungen', CalendarDays, p('/veranstaltungen'))]),
-    // Benachrichtigungen für Kinder nur mit Freigabe „Push für das Kind“ (ADR 0034, ab 16 eigene Zustimmung, D-11)
-    ...(benachrichtigungen ? [kachel('benachrichtigungen', BEREICH_ICON.benachrichtigungen, p('/mein-bereich/benachrichtigungen'))] : []),
-    kachel('konto', BEREICH_ICON.konto, p('/mein-bereich/konto')),
-    ...(k.verwaltungsRollen.length ? [kachel('verwaltung', ExternalLink, '/verwaltung')] : []),
+  // Nur, was in keiner Leiste steht: nichts doppelt
+  const nischen = [
+    ...(k.istKind || istSchueler ? [nische('ueben', UEBEN)] : []),
+    nische('quran', '/quran'),
+    nische('gebetszeiten', '/gebetszeiten'),
+    ...(k.istKind || istSchueler ? [] : [nische('veranstaltungen', '/veranstaltungen')]),
   ];
 
   const [anstehend, kopfzeilen] = await Promise.all([ladeAnstehendes(k, sprache, heute, lernplattform), headers()]);
-  const titel = t('start.titel', { vorname: vornameAus(k.anzeigename) });
+  // Kinder werden geduzt
+  const titel = t(k.istKind ? 'start.titelKind' : 'start.titel', { vorname: vornameAus(k.anzeigename) });
   const buehne = {
     kennung: t('kennung'),
     datum: `${datumText(heute, sprache, 'tag')} · ${hijriText(heute, localeFuer(sprache))}`,
@@ -227,7 +193,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           rueckmeldung={sp.einwilligung === 'erteilt' || sp.einwilligung === 'widerrufen' ? sp.einwilligung : undefined}
         />
       ) : null}
-      <Nischenwand titel={k.istKind ? t('start.bereicheKind') : t('start.bereiche')} nischen={kacheln} bald={t('nav.bald')} />
+      <Nischenwand titel={t('start.website')} nischen={nischen} />
       {!zweiFaktor && !k.istKind ? (
         <section
           aria-labelledby="schutz-titel"
@@ -242,7 +208,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
           </div>
           <a
             href={p({ pathname: '/mein-bereich/konto', hash: 'zwei-faktor' })}
-            className="inline-flex min-h-12 druck items-center self-center justify-self-start rounded-pill border-2 border-tinte px-5 font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="inline-flex min-h-12 druck items-center self-center justify-self-start rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
           >
             {t('start.schutz.knopf')}
           </a>

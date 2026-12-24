@@ -55,7 +55,7 @@ export function ZweiFaktorSchritt({ weiter, zurueck }: { weiter: string | null; 
       <button
         type="button"
         onClick={() => setErsatz((e) => !e)}
-        className="inline-flex min-h-12 cursor-pointer items-center self-start font-bold text-gruen-700 underline underline-offset-4 hover:text-gruen-800"
+        className="inline-flex min-h-12 cursor-pointer items-center self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
       >
         {ersatz ? t('zweiFaktor.appVerwenden') : t('zweiFaktor.ersatzVerwenden')}
       </button>

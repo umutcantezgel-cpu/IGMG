@@ -51,7 +51,7 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
         <div className="flex max-w-(--container-dialog) flex-wrap gap-3">
           <a
             href={weiter}
-            className="inline-flex min-h-12 items-center rounded-pill bg-gruen-700 px-6 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
+            className="inline-flex min-h-12 druck items-center rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
           >
             {t('anmelden.weiter')}
           </a>
@@ -59,7 +59,7 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
             <input type="hidden" name="weiter" value={weiter} />
             <button
               type="submit"
-              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border border-rand bg-weiss px-6 font-bold hover:bg-sand"
+              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-gruen-950 bg-weiss px-6 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
             >
               <LogOut aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />
               {t('anmelden.abmelden')}

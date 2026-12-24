@@ -27,15 +27,17 @@ export async function HutbaKarte({
   sprache,
   stufe = 'h3',
   id = 'hutba-titel',
-  ton = 'hell',
+  glasur = 'tuerkis',
+  knapp = false,
   className,
 }: {
   eintrag: DachverbandEintrag;
   sprache: Locale;
   stufe?: 'h2' | 'h3';
   id?: string;
-  /** `gold`: warme Glasur (Koralle) auf der tiefgrünen Fläche der Startseite; `hell`: Türkis */
-  ton?: 'hell' | 'gold';
+  glasur?: 'tuerkis' | 'koralle';
+  /** Startseite: ohne Kennung und Hinweis, der Abschnitt daneben sagt es schon */
+  knapp?: boolean;
   className?: string;
 }) {
   const t = await getTranslations('dachverband');
@@ -51,7 +53,8 @@ export async function HutbaKarte({
   return (
     <article aria-labelledby={id} className={cn('@container', className)}>
       <Tafel
-        glasur={ton === 'gold' ? 'koralle' : 'tuerkis'}
+        glasur={glasur}
+        className={knapp ? '[&>div]:py-6 md:[&>div]:py-7 lg:[&>figcaption]:py-1.5' : undefined}
         guertel={
           <>
             <a
@@ -80,7 +83,7 @@ export async function HutbaKarte({
         }
       >
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>
+          {knapp ? null : <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>}
           <Ueberschrift id={id} className="text-20 leading-snug font-bold text-balance">
             {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
           </Ueberschrift>
@@ -88,13 +91,16 @@ export async function HutbaKarte({
             {/* Der Titel der Predigt ist das Bild der Tafel; lange Titel laufen über mehrere Zeilen */}
             <span
               lang={titel.rueckfall ? 'de' : undefined}
-              className="font-feder text-[clamp(1.75rem,7.5cqi,3.5rem)] leading-tight text-balance text-gruen-950"
+              className={cn(
+                'font-feder text-balance text-gruen-950',
+                knapp ? 'text-[clamp(1.75rem,6.2cqi,2.75rem)] leading-tight' : 'text-[clamp(1.75rem,7.5cqi,3.5rem)] leading-tight',
+              )}
             >
               {titel.text}
             </span>
             {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
           </p>
-          <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>
+          {knapp ? null : <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>}
         </div>
       </Tafel>
     </article>

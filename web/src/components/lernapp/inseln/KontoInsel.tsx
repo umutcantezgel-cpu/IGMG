@@ -1,6 +1,6 @@
 'use client';
 
-import { RefreshCw } from 'lucide-react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { formatiere, intlSprache } from '@/lib/lernapp/format';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
@@ -180,9 +180,9 @@ export function KontoInsel({
     };
   }, [ui, verbinden]);
 
-  const knopf = 'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-5 font-bold disabled:bg-linie disabled:text-tinte-2';
-  const haupt = `${knopf} bg-gruen-700 text-weiss hover:bg-gruen-800`;
-  const neben = `${knopf} border border-rand bg-weiss text-tinte hover:border-gruen-700`;
+  const knopf = 'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-5 text-18 font-bold disabled:bg-linie disabled:text-tinte-2';
+  const haupt = `${knopf} bg-gruen-950 text-weiss hover:bg-gruen-800`;
+  const neben = `${knopf} border-2 border-gruen-950 bg-weiss text-gruen-950 hover:bg-gruen-950 hover:text-weiss`;
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/einstellungen?konto=${RUECKKEHR}`)}`;
 
   return (
@@ -246,9 +246,10 @@ export function KontoInsel({
         <a
           href={einwilligung.adresse}
           hrefLang={einwilligung.sprache}
-          className="inline-flex min-h-11 items-center self-start text-16 font-bold text-gruen-800 underline underline-offset-4"
+          className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
         >
           {texte.einwilligungVerwalten}
+          <ArrowRight aria-hidden className="size-5 shrink-0 rtl:rotate-180" />
         </a>
       </div>
     </section>

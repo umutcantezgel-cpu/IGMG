@@ -96,7 +96,7 @@ class Grenze extends Component<{ ersatz: ReactNode; children: ReactNode }, { feh
 }
 
 const PRUEFEN =
-  'min-h-14 druck self-end rounded-pill bg-gruen-700 px-12 text-20 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2 max-sm:w-full';
+  'min-h-14 druck self-end rounded-pill bg-gruen-950 px-12 text-20 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2 max-sm:w-full';
 
 type Phase = 'laedt' | 'frage' | 'rueckmeldung' | 'fertig' | 'fehlt';
 

@@ -86,7 +86,7 @@ export async function Jahresblatt({
                       )}
                     >
                       {besondere.length ? (
-                        <SternMarke vorlaeufig={vorlaeufig} className="absolute -z-10 size-11 text-kobalt [&_path]:stroke-1" />
+                        <SternMarke vorlaeufig={vorlaeufig} className="absolute -z-10 size-11 text-gruen-700 [&_path]:stroke-1" />
                       ) : null}
                       {tag.tag}
                       {termine.some((x) => x.datum === tag.datum) ? (
@@ -103,7 +103,7 @@ export async function Jahresblatt({
       <ul className="grid grid-cols-3 gap-x-7 gap-y-1.5 border-t-4 border-tinte pt-3 text-16 leading-snug">
         {tage.map((b) => (
           <li key={b.id} className="flex gap-2">
-            <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-kobalt" />
+            <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-gruen-700" />
             <span>
               <strong className="tabular-nums">{kurz.format(datumVon(b.datum))}</strong> {tagTitel(b, sprache, tv)}
             </span>
@@ -120,6 +120,12 @@ export async function Jahresblatt({
         ))}
       </ul>
       <p className="text-16 leading-snug text-tinte-2">
+        {/* Der ausgedruckte Bogen hängt monatelang: Er sagt selbst, was der leere Stern heißt */}
+        {tage.some((b) => b.vorlaeufig) ? (
+          <>
+            <SternMarke vorlaeufig className="inline-block size-4 align-[-0.125em] text-gruen-700" /> {t('vorlaeufigLang')}{' '}
+          </>
+        ) : null}
         {t('hinweis')} {t('nachtHinweis')}
       </p>
     </div>

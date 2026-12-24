@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Dingnische, type DingName } from '@/components/website/ornament/Dinge';
 
 /**
@@ -38,10 +38,9 @@ export function KursKarte({
             {hinweis.text}
           </span>
         ) : null}
-        <ArrowUpRight
-          aria-hidden
-          className="hidden size-10 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45 md:mt-2 md:block rtl:-scale-x-100"
-        />
+        <span className="hidden motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-2 md:mt-2 md:block motion-safe:rtl:group-hover:-translate-x-2">
+          <ArrowRight aria-hidden className="size-10 rtl:rotate-180" />
+        </span>
       </div>
     </li>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CheckCheck, KeyRound, MailCheck, Send, UserCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCheck, KeyRound, MailCheck, Send, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -163,7 +163,11 @@ export function PasswortVergessenFormular({ zurAnmeldung }: { zurAnmeldung: stri
         {t('passwortVergessen.absenden')}
       </Button>
       <p className="text-16 text-pretty text-tinte-2">{t('passwortVergessen.kinderHinweis')}</p>
-      <a href={zurAnmeldung} className="inline-flex min-h-12 items-center self-start border-t-2 border-tinte pt-3 font-bold">
+      <a
+        href={zurAnmeldung}
+        className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
+      >
+        <ArrowLeft aria-hidden className="size-5 shrink-0" />
         {t('passwortVergessen.zurueck')}
       </a>
     </form>

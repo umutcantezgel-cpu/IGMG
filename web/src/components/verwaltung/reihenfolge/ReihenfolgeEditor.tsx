@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, GripVertical, Lock, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, Fragment, type ReactNode, useActionState, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegu
 import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Speichergriff } from '@/components/verwaltung/Speichergriff';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import { cn } from '@/lib/utils';
 import type { ReihenfolgeZustand } from './typen';
@@ -106,6 +107,7 @@ export function ReihenfolgeEditor({
   fest?: { titel: string; beschreibung: string; marke: string; bild?: ReactNode };
 }) {
   const t = useTranslations(namensraum);
+  const ts = useTranslations('verwaltung.editor.stand');
   const [zustand, absenden, laeuft] = useActionState(aktion, {});
   const [liste, setListe] = useState(eintraege);
   const [ansage, setAnsage] = useState('');
@@ -127,7 +129,7 @@ export function ReihenfolgeEditor({
   const kid = (schluessel: string, knopf: 'oben' | 'unten') => `${basis}-${schluessel}-${knopf}`;
 
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) meldungRef.current?.focus();
   }, [zustand]);
   // Klebende Speicherleiste (WCAG 2.4.11): `scroll-padding-bottom` hält fokussierte Elemente über der Leiste
   useLeistenAbstand(leisteRef);
@@ -184,11 +186,7 @@ export function ReihenfolgeEditor({
         {ansage}
       </p>
       <div ref={meldungRef} tabIndex={-1} className="outline-none">
-        {zustand.fehler ? (
-          <Meldung art="fehler">{t(`fehler.${zustand.fehler}`)}</Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
-        ) : null}
+        {zustand.fehler ? <Meldung art="fehler">{t(`fehler.${zustand.fehler}`)}</Meldung> : null}
       </div>
       <input type="hidden" name="ordnung" value={JSON.stringify(wert)} />
       <h2 id={`${basis}-titel`} className="sr-only">
@@ -307,11 +305,22 @@ export function ReihenfolgeEditor({
         ref={leisteRef}
         className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-tinte bg-papier px-4 py-3 md:mx-0 md:px-0"
       >
-        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
-          <Save aria-hidden />
-          {laeuft ? t('speichert') : t('speichern')}
-        </Button>
-        <p className={cn('text-16 text-tinte-2', !geaendert && 'max-md:sr-only')}>{geaendert ? t('ungespeichert') : t('hinweis')}</p>
+        <Speichergriff
+          gross
+          offen={geaendert}
+          laeuft={laeuft}
+          gespeichert={zustand.gespeichert}
+          fertig={ts('fertig')}
+          className="max-md:w-full"
+        >
+          {t('speichern')}
+        </Speichergriff>
+        <p className="text-16 text-tinte-2">
+          {laeuft ? t('speichert') : geaendert ? t('ungespeichert') : zustand.gespeichert ? t('gespeichert') : t('hinweis')}
+        </p>
+        <span role="status" className="sr-only">
+          {zustand.gespeichert && !laeuft ? <span key={zustand.gespeichert}>{t('gespeichert')}</span> : null}
+        </span>
       </div>
       {geist ? <Zuggeist geistRef={geistRef}>{geist.titel}</Zuggeist> : null}
     </form>

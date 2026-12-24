@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Musterblatt } from '@/components/website/muster/Musterblatt';
@@ -155,9 +156,10 @@ export default async function FliesenwerkstattSeite() {
         wegBuchstaben={
           <Link
             href="/elifbe"
-            className="inline-flex min-h-12 items-center text-18 font-bold text-tinte underline decoration-2 underline-offset-6"
+            className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-gruen-700"
           >
             {t('ausmalbuch.weg')}
+            <ArrowRight aria-hidden className="size-5" />
           </Link>
         }
       />

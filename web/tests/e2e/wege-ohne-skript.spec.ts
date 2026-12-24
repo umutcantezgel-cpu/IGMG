@@ -7,12 +7,12 @@ import korankurse from '../../messages/bereiche/korankurse.json';
  */
 test.use({ javaScriptEnabled: false });
 
-test('Islamisches Wissen: Nische, Themenseite und Themenbuch führen weiter', async ({ page }) => {
+test('Islamisches Wissen: Zeile „In Vorbereitung“, Themenseite und ihre Wege führen weiter', async ({ page }) => {
   await page.goto('/islamisches-wissen');
-  await page.locator('.themenwand-regal a[href$="/mosque"]').click();
+  await page.locator('.themenwand-spaeter a[href$="/mosque"]').click();
   await expect(page).toHaveURL(/\/islamisches-wissen\/mosque$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.locator('.themenbuch').getByRole('link').first().click();
+  await page.locator('.themenwege').getByRole('link').first().click();
   await expect(page).toHaveURL(/\/moschee-entdecken$/);
 });
 

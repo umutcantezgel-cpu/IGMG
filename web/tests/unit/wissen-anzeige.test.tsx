@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { baueMenues } from '@/components/website/navigation';
 import { DINGNAMEN } from '@/components/website/ornament/Dinge';
+import { hatText } from '@/components/website/wissen/fertig';
 import { wissenInhalt } from '@/components/website/wissen/inhalt';
 import { themaWeiter } from '@/components/website/wissen/ThemaWeiter';
 import { einbandFuerThema, wegeFuerThema } from '@/components/website/wissen/themenwege';
 import { pfadFuer } from '@/i18n/navigation';
 import { NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
+import type { WissensThema } from '@/server/queries/wissen';
 
 /**
  * Islamisches Wissen ohne Platzhalter der Gemeinde (Vorstellung 23.11.2026): Autorzeile nur mit gepflegtem Namen, Videos
@@ -23,8 +25,17 @@ const INHALT = wissenInhalt.parse({
       autor: '[Name – Autor/in 1]',
       lesezeit: '5 min',
       datum: '2024-01-15',
+      text: { de: 'Beispieltext eins.' },
     },
-    { schluessel: 'a2', thema: 'quran', titel: { de: 'Zweiter Artikel' }, autor: 'Testperson Eins', lesezeit: '8 min' },
+    {
+      schluessel: 'a2',
+      thema: 'quran',
+      titel: { de: 'Zweiter Artikel' },
+      autor: 'Testperson Eins',
+      lesezeit: '8 min',
+      text: { de: 'Beispieltext zwei.' },
+    },
+    { schluessel: 'a3', thema: 'mosque', titel: { de: 'Artikel ohne Text' }, autor: 'Testperson Eins', lesezeit: '6 min' },
   ],
   videos: [
     { schluessel: 'v1', thema: 'islam', titel: { de: 'Ohne Quelle' }, dauer: '5 min', beschreibung: { de: 'Beschreibung eins.' } },
@@ -59,7 +70,7 @@ const INHALT = wissenInhalt.parse({
 const TEXTE = { vorschau: (titel: string) => `Vorschaubild: ${titel}`, youtube: 'Auf YouTube ansehen' };
 
 describe('wissenAnzeige', () => {
-  it('Artikel bleiben alle; ein Autorenname als Platzhalter ergibt null, ein gepflegter Name bleibt (in tr/en mit lang="de")', () => {
+  it('Artikel ohne Text entfallen; ein Autorenname als Platzhalter ergibt null, ein gepflegter Name bleibt (in tr/en mit lang="de")', () => {
     const de = wissenAnzeige(INHALT, 'de', TEXTE).artikel;
     expect(de.map((a) => a.schluessel)).toEqual(['a1', 'a2']);
     expect(de[0].autor).toBeNull();
@@ -103,6 +114,17 @@ describe('wissenAnzeige', () => {
       );
       expect(texte).not.toMatch(/⟦[^⟧]*⟧/);
     }
+  });
+});
+
+/** Welle 21: An der Wand steht nur, was einen Text hat */
+describe('hatText', () => {
+  const thema = (slug: string, inhalt: WissensThema['inhalt'] = null) => ({ slug, inhalt }) as WissensThema;
+  it('Erklärtext oder ausgeschriebener Artikel zählen, ein bloßer Titel nicht', () => {
+    expect(hatText(thema('hajj-umrah', { de: { type: 'doc' } }), INHALT)).toBe(true);
+    expect(hatText(thema('allah'), INHALT)).toBe(true);
+    expect(hatText(thema('mosque'), INHALT)).toBe(false);
+    expect(hatText(thema('ummah'), INHALT)).toBe(false);
   });
 });
 

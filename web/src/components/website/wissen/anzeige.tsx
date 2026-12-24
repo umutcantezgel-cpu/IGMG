@@ -16,7 +16,7 @@ function minuten(dauer: string, sprache: Sprache): string {
 /**
  * Artikel, Videos und Experten des Seiteninhalts „wissen“ für die Inseln der Übersicht und der Themenseiten – ohne
  * Platzhalter der Gemeinde „[…]“ (`src/lib/inhalt/platzhalter.ts`, nichts wird erfunden): Ein Autorenname als Platzhalter
- * ergibt `null` (die Autorzeile entfällt). Ein Video ohne YouTube-ID entfällt – ohne Quelle gäbe es nichts anzusehen; die
+ * ergibt `null` (die Autorzeile entfällt). Ein Artikel ohne Text entfällt (Welle 21: Die Seite verspricht nur, was da ist). Ein Video ohne YouTube-ID entfällt – ohne Quelle gäbe es nichts anzusehen; die
  * übrigen bekommen ihren Link fertig vom Server (K-12, K-14). Ein Experte ohne gepflegten Namen entfällt; seine übrigen
  * Angaben sind leer, solange sie Platzhalter sind. Die Verwaltung zeigt weiterhin alle Einträge.
  */
@@ -29,17 +29,20 @@ export function wissenAnzeige(
   const deutsch = (text: string): Anzeige => ({ text, lang: sprache === 'de' ? undefined : 'de' });
   const ohne = { platzhalter: true };
   return {
-    artikel: inhalt.artikel.map((a) => {
+    artikel: inhalt.artikel.flatMap((a) => {
+      if (!a.text) return [];
       const autor = angabe(a.autor);
-      return {
-        schluessel: a.schluessel,
-        thema: a.thema,
-        titel: textMitSprache(a.titel, sprache),
-        autor: autor ? deutsch(autor) : null,
-        lesezeit: minuten(a.lesezeit, sprache),
-        datum: a.datum ? datumAnzeige(a.datum, sprache) : '',
-        text: a.text ? textMitSprache(a.text, sprache) : null,
-      };
+      return [
+        {
+          schluessel: a.schluessel,
+          thema: a.thema,
+          titel: textMitSprache(a.titel, sprache),
+          autor: autor ? deutsch(autor) : null,
+          lesezeit: minuten(a.lesezeit, sprache),
+          datum: a.datum ? datumAnzeige(a.datum, sprache) : '',
+          text: textMitSprache(a.text, sprache),
+        },
+      ];
     }),
     videos: inhalt.videos.flatMap((v) => {
       if (!v.youtubeId) return [];

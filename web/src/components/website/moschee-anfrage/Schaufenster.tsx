@@ -1,5 +1,9 @@
 import '@/app/gestaltung/raum.css';
 import { getTranslations } from 'next-intl/server';
+import telefonbilder from './telefonbilder.json';
+
+/** Motive mit Telefonfassung (780 × 1400, hochkant); die Liste schreibt `scripts/schau-aufnehmen.mjs`. Fehlt eine, bleibt es beim Querbild. */
+const TELEFON: readonly string[] = telefonbilder;
 
 /** Aufnahmen mit Beispieldaten (`scripts/schau-aufnehmen.mjs`), 1600 × 1000 und 800 × 500 */
 const BILDER = ['tabelle', 'planer', 'aushang', 'anzeige', 'eltern', 'uebersicht'] as const;
@@ -25,18 +29,22 @@ export async function Schaufenster() {
       >
         {BILDER.map((id) => (
           <li key={id} className="flex w-[min(88vw,64rem)] shrink-0 snap-center flex-col gap-5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- fertig verkleinert, kein Browser-Code */}
-            <img
-              src={`/bilder/schau/${id}-1600.webp`}
-              srcSet={`/bilder/schau/${id}-800.webp 800w, /bilder/schau/${id}-1600.webp 1600w`}
-              sizes="(min-width: 73rem) 64rem, 88vw"
-              width={1600}
-              height={1000}
-              loading="lazy"
-              decoding="async"
-              alt={t(`innen.${id}.bild`)}
-              className="block h-auto w-full rounded-lg border-6 border-(--tag-tinte) bg-(--tag-papier) md:border-10"
-            />
+            <picture>
+              {TELEFON.includes(id) ? (
+                <source media="(width < 48rem)" srcSet={`/bilder/schau/${id}-telefon.webp`} width={780} height={1400} />
+              ) : null}
+              <img
+                src={`/bilder/schau/${id}-1600.webp`}
+                srcSet={`/bilder/schau/${id}-800.webp 800w, /bilder/schau/${id}-1600.webp 1600w`}
+                sizes="(min-width: 73rem) 64rem, 88vw"
+                width={1600}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+                alt={t(`innen.${id}.bild`)}
+                className="block h-auto w-full rounded-lg border-6 border-(--tag-tinte) bg-(--tag-papier) md:border-10"
+              />
+            </picture>
             <div className="grid gap-x-10 gap-y-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <h3 className="text-24 leading-tight font-bold text-balance md:text-36">{t(`innen.${id}.titel`)}</h3>
               <p className="text-18 leading-snug text-pretty md:text-20">{t(`innen.${id}.text`)}</p>

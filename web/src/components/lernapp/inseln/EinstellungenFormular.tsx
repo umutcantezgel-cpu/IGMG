@@ -183,7 +183,7 @@ function Ruhezeit({
           type="button"
           onClick={() => void eintragen()}
           disabled={laeuft}
-          className="min-h-12 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2"
+          className="min-h-12 druck rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2"
         >
           {texte.ruhezeitEintragen}
         </button>

@@ -56,7 +56,7 @@ export async function Ankuendigungen({ sprache }: { sprache: Sprache }) {
                     href={link}
                     {...(link.startsWith('https://') ? { rel: 'noopener noreferrer' } : {})}
                     aria-label={`${t('mehrErfahren')}: ${titel.text}`}
-                    className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-tinte"
+                    className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-tinte hover:decoration-4"
                   >
                     <span>{t('mehrErfahren')}</span>
                     <ArrowRight aria-hidden className="size-5" />

@@ -7,7 +7,7 @@ const sure = (nr: number, titel: string, ar: string, auch?: string) =>
   sofortEintrag({ art: 'sure', titel, auch, text: `Sure ${nr}`, href: `/quran/${nr}`, nr, ar, verse: 83 });
 
 const VERZEICHNIS: SofortEintrag[] = [
-  seite('Kontakt', 'Kontaktinformationen und Anfahrt', 'Adresse Telefon'),
+  seite('Kontakt', 'Kontaktinformationen und Anfahrt', 'Adresse Telefon Parken Parkplatz Cenaze'),
   seite('Gebetszeiten', 'Tägliche Gebetszeiten', 'Namaz Freitagsgebet'),
   seite('Tesbih', 'Eine Gebetskette zum Antippen'),
   sure(1, 'Al-Faatiha', 'الفاتحة'),
@@ -62,6 +62,32 @@ describe('Sofortsuche: Vorschläge beim Tippen', () => {
   it('beim Tippen des Füllworts bleibt der Treffer stehen', () => {
     for (const q of ['yasin s', 'yasin su', 'yasin sures', 'namaz ne z']) expect(titel(q), q).toHaveLength(1);
     expect(titel('yasin flug')).toEqual([]);
+  });
+
+  describe('nachsichtig, wenn es sonst keinen Treffer gibt (Welle 21)', () => {
+    it('ab fünf Zeichen eine Abweichung: fehlend, zu viel, vertauscht, falsch – auch schon beim Tippen', () => {
+      for (const q of ['gebetszeten', 'gebetszeitten', 'gebetsziet', 'gebetszeuten', 'gebtszeiten'])
+        expect(titel(q), q).toEqual(['Gebetszeiten']);
+      for (const q of ['kontackt', 'kotnakt', 'telefno', 'kontakr']) expect(titel(q), q).toEqual(['Kontakt']);
+      expect(titel('yassin')).toEqual(['Yasin']);
+    });
+
+    it('ein bekanntes Wort ab vier Zeichen am Anfang genügt (Zusammensetzung, türkische Endung)', () => {
+      expect(titel('Parken')).toEqual(['Kontakt']);
+      expect(titel('Parkplätze')).toEqual(['Kontakt']);
+      expect(titel('cenazesi')).toEqual(['Kontakt']);
+      expect(titel('namazda')).toEqual(['Gebetszeiten']);
+      expect(titel('wo ist der parkplatzz?')).toEqual(['Kontakt']);
+    });
+
+    it('zwei Abweichungen, kurze oder fremde Wörter ergeben nichts', () => {
+      for (const q of ['gebtszeten', 'namx', 'nmaz', 'xqzwv', 'flugzeug', 'gebetszeten flugzeug']) expect(titel(q), q).toEqual([]);
+    });
+
+    it('was es genau gibt, bleibt unter sich und in seiner Reihenfolge', () => {
+      const mit = [...VERZEICHNIS, seite('Kontakte', 'Liste'), seite('Kontrakt')];
+      expect(sofortTreffer(mit, 'kontakt').map((e) => e.titel)).toEqual(['Kontakt', 'Kontakte']);
+    });
   });
 
   it('unter zwei Zeichen nichts, sonst höchstens sechs', () => {

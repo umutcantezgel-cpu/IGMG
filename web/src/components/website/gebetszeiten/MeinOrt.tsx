@@ -73,7 +73,7 @@ export function MeinOrt({
         <button
           type="button"
           onClick={() => setStart({ art: 'gps' })}
-          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill bg-tinte px-6 text-start text-18 leading-tight font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-zypresse md:gap-4 md:px-8 md:text-20"
+          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill bg-gruen-950 px-6 text-start text-18 leading-tight font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 md:gap-4 md:px-8 md:text-20"
         >
           {symbole.gps}
           <span>{texte.standortVerwenden}</span>
@@ -81,7 +81,7 @@ export function MeinOrt({
         <button
           type="button"
           onClick={() => setStart({ art: 'liste' })}
-          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill border-2 border-tinte px-6 text-start text-18 leading-tight font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss md:gap-4 md:px-8 md:text-20"
+          className="inline-flex min-h-18 druck cursor-pointer items-center gap-3 rounded-pill border-2 border-tinte px-6 text-start text-18 leading-tight font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss md:gap-4 md:px-8 md:text-20"
         >
           {symbole.liste}
           <span>{texte.ortWaehlen}</span>

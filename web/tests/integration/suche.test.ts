@@ -4,7 +4,7 @@ import { verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /** D-S1 (ADR 0013): Volltext je Sprache, nur Sichtbares, Ausschnitt mit Marken statt HTML, Eingabe bereinigt. */
 const { client, db } = await verwaltungsUmgebung();
-const { suche, bereinigeSuche, teilwortMuster, MARKE_AN, MARKE_AUS } = await import('@/server/queries/suche');
+const { suche, beideSchreibweisen, bereinigeSuche, teilwortMuster, MARKE_AN, MARKE_AUS } = await import('@/server/queries/suche');
 afterAll(() => client.close());
 
 const gestern = new Date(Date.now() - 86_400_000);
@@ -13,6 +13,13 @@ await db.insert(schema.nachricht).values([
     slug: 'gebetsraum-renoviert',
     titel: { de: 'Gebetsraum renoviert', tr: 'Namaz salonu yenilendi' },
     klartext: { de: 'Der Gebetsraum wurde renoviert und hat neue Teppiche.', tr: 'Namaz salonu yenilendi ve yeni halılar serildi.' },
+    status: 'veroeffentlicht',
+    veroeffentlichtAm: gestern,
+  },
+  {
+    slug: 'kurse-fuer-erwachsene',
+    titel: { de: 'Kurse für Erwachsene', tr: 'Yetişkinler için Kur’an kursları' },
+    klartext: { de: 'Neue Kurse.', tr: 'Yetişkinler için yeni Kur’an kursları sunuyoruz.' },
     status: 'veroeffentlicht',
     veroeffentlichtAm: gestern,
   },
@@ -91,12 +98,23 @@ describe('Suche', () => {
     expect(t[0]).toMatchObject({ slug: 'gebetsraum-renoviert', titel: 'Namaz salonu yenilendi' });
   });
 
+  it('„Kuran“ und „Kur’an“ finden dasselbe', async () => {
+    for (const q of ['kuran', 'Kur’an', "kur'an kursları", 'Kuran kursları'])
+      expect(
+        (await suche(q, 'tr')).map((x) => x.slug),
+        q,
+      ).toContain('kurse-fuer-erwachsene');
+    expect(beideSchreibweisen('Kuran kursu')).toBe('Kuran kursu or Kur’an kursu');
+    expect(beideSchreibweisen('namaz')).toBe('namaz');
+    expect(beideSchreibweisen('namaz -kuran')).toBe('namaz -kuran');
+  });
+
   it('Sonderzeichen und SQL-artige Eingaben sind harmlos; zu kurz oder leer → keine Treffer', async () => {
     expect(await suche("'; drop table nachricht; --", 'de')).toEqual([]);
     expect(await suche('"neue Teppiche" -Papierkorb', 'de')).toHaveLength(1);
     expect(await suche('a', 'de')).toEqual([]);
     expect(bereinigeSuche(`  x\u0000y  ${'z'.repeat(200)}`)).toHaveLength(100);
     expect(bereinigeSuche(42)).toBe('');
-    expect((await db.select().from(schema.nachricht)).length).toBe(4);
+    expect((await db.select().from(schema.nachricht)).length).toBe(5);
   });
 });

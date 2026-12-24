@@ -1,6 +1,5 @@
 import '@/app/gestaltung/wissen.css';
 import { ArrowRight, Play } from 'lucide-react';
-import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { klassen } from '@/lib/klassen';
 import { VOLL, ZEILE, ZEILEN_KNOPF } from './stil';
@@ -30,38 +29,15 @@ function Angaben({ children }: { children: ReactNode }) {
   return <p className="flex flex-wrap gap-x-4 text-16 text-tinte-2 md:gap-x-5 md:text-18">{children}</p>;
 }
 
-/** Voller Punkt: Der Text ist da. Hohler Punkt: Er folgt noch. Der Satz dazu steht einmal über der Liste (`ArtikelLegende`) */
-function Textpunkt({ da }: { da: boolean }) {
-  return <span aria-hidden className={klassen('textpunkt', !da && 'textpunkt-leer')} />;
-}
-
-export function ArtikelLegende({ texte }: { texte: WissenTexte }) {
-  return (
-    <ul aria-hidden className="flex flex-wrap gap-x-6 gap-y-1 text-16 text-tinte-2 md:text-18">
-      <li className="flex items-center gap-2.5">
-        <Textpunkt da />
-        {texte.artikelDa}
-      </li>
-      <li className="flex items-center gap-2.5">
-        <Textpunkt da={false} />
-        {texte.artikelBeispiel}
-      </li>
-    </ul>
-  );
-}
-
 export function ArtikelKarte({
   artikel: a,
   thema,
-  zumThema,
   texte,
   gross,
   onOeffnen,
 }: {
   artikel: ArtikelAnzeige;
   thema: Anzeige;
-  /** Adresse des Themas: Fehlt der Text noch, führt die Zeile dorthin */
-  zumThema?: string;
   /** Der erste Artikel der Liste steht als Aufmacher groß */
   gross?: boolean;
   texte: WissenTexte;
@@ -72,40 +48,29 @@ export function ArtikelKarte({
       <div className="flex min-w-0 flex-col gap-1 md:gap-2">
         <Titel titel={a.titel} gross={gross} />
         <Angaben>
-          <span className="flex items-center gap-2.5">
-            <Textpunkt da={Boolean(a.text)} />
-            <span lang={thema.lang} className="font-bold text-gruen-700">
-              {thema.text}
-            </span>
+          <span lang={thema.lang} className="font-bold text-gruen-700">
+            {thema.text}
           </span>
           {a.autor ? <span lang={a.autor.lang}>{a.autor.text}</span> : null}
-          {a.text ? <span>{a.lesezeit}</span> : null}
+          <span>{a.lesezeit}</span>
           {a.datum ? <span>{a.datum}</span> : null}
-          <span className="sr-only">{a.text ? texte.artikelDa : texte.artikelBeispiel}</span>
         </Angaben>
       </div>
-      {a.text ? (
-        <button
-          type="button"
-          aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
-          onClick={(e) => onOeffnen(e.currentTarget)}
-          className={ZEILEN_KNOPF}
-        >
-          <ArrowRight aria-hidden className="size-6" />
-        </button>
-      ) : zumThema ? (
-        <NextLink href={zumThema} prefetch={false} aria-label={`${thema.text}: ${a.titel.text}`} className={ZEILEN_KNOPF}>
-          <ArrowRight aria-hidden className="size-6" />
-        </NextLink>
-      ) : null}
+      <button
+        type="button"
+        aria-label={`${texte.weiterlesen}: ${a.titel.text}`}
+        onClick={(e) => onOeffnen(e.currentTarget)}
+        className={ZEILEN_KNOPF}
+      >
+        <ArrowRight aria-hidden className="size-6" />
+      </button>
     </article>
   );
 }
 
 /**
  * Aufmacher der Themenseite (ADR 0055, Welle 16): der erste Artikel als aufgeschlagenes Buch. Links Titel und Weg hinein, rechts die
- * Lesezeit und der Anfang des Texts. Beim Heranrollen schlägt sich die Seite auf. Ohne Text gibt es ihn nicht, dann liegt dort das
- * `Themenbuch`.
+ * Lesezeit und der Anfang des Texts. Beim Heranrollen schlägt sich die Seite auf.
  */
 export function ArtikelAufmacher({
   artikel: a,
@@ -145,8 +110,8 @@ export function ArtikelAufmacher({
             {minuten ? <span className="zeit text-ziffer leading-none!">{minuten}</span> : null} {a.lesezeit.replace(/^\d+\s*/u, '')}
           </p>
         ) : null}
-        <p lang={a.text?.lang} className="aufschlag-anfang">
-          {a.text?.text}
+        <p lang={a.text.lang} className="aufschlag-anfang">
+          {a.text.text}
         </p>
       </div>
     </article>

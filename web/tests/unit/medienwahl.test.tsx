@@ -119,7 +119,10 @@ describe('Mediathek-Dialog: Darstellung', () => {
     const html = rendere(<MedienWahlDialog bilder={BILDER} />);
     expect(html).toContain('Bild aus der Mediathek wählen');
     expect(html).toContain('Nach Alt-Text oder Dateiname filtern');
-    expect(html).toContain('aria-label="Auswählen: testbild-eins.jpg Testbild Eins – Saal"');
+    // Der Name des Knopfs ist der sichtbare Text, davor unsichtbar „Auswählen:“ (WCAG 2.5.3)
+    const knopf = html.match(/<button[^>]*medienkachel[^>]*>.*?<\/button>/)?.[0] ?? '';
+    expect(knopf).not.toContain('aria-label');
+    expect(knopf.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).toContain('Auswählen: testbild-eins.jpg Testbild Eins – Saal');
     expect(html).toContain('href="/verwaltung/medien"');
     expect(html).toContain('Neues Bild in der Mediathek hochladen');
     expect(html).toContain('Abbrechen');
@@ -136,6 +139,6 @@ describe('Mediathek-Dialog: Darstellung', () => {
   it('leere Mediathek: Hinweis statt Raster', () => {
     const html = rendere(<MedienWahlDialog bilder={[]} />);
     expect(html).toContain('Noch keine Bilder in der Mediathek.');
-    expect(html).not.toContain('aria-label="Auswählen');
+    expect(html).not.toContain('Auswählen: ');
   });
 });

@@ -1,11 +1,11 @@
 'use client';
 
-import { Eye, Save } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { createContext, use, useRef, type ReactNode } from 'react';
 import { uhrzeitNackt } from '@/lib/i18n/format';
 import { useUngespeichert, type Formstand } from './formularstand/useFormstand';
+import { Speichergriff } from './Speichergriff';
 import { useLeistenAbstand } from './speicherleiste';
 
 export type SpeicherStand = {
@@ -21,13 +21,21 @@ export type SpeicherStand = {
   ansage: string;
 };
 
+/** Noch nicht gespeichert: geändert, gerade unterwegs oder noch gar nicht angelegt */
+function useOffen({ formstand, neu = false, laeuft, gespeichert }: SpeicherStand): boolean {
+  const geaendert = useUngespeichert(formstand);
+  return laeuft || geaendert || (neu && !gespeichert);
+}
+
+const StandKontext = createContext<SpeicherStand | null>(null);
+
 const TAG = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'short' });
 
 /** Achtstern mit Wort: gold „Noch nicht gespeichert“, grün „Gespeichert, 11:40“. Die Ansage kommt nur nach dem Speichern. */
-function Standzeichen({ formstand, neu = false, laeuft, gespeichert, zuletzt, ansage }: SpeicherStand) {
+function Standzeichen(stand: SpeicherStand) {
+  const { laeuft, gespeichert, zuletzt, ansage } = stand;
   const t = useTranslations('verwaltung.editor.stand');
-  const geaendert = useUngespeichert(formstand);
-  const offen = laeuft || geaendert || (neu && !gespeichert);
+  const offen = useOffen(stand);
   const am = zuletzt ? new Date(zuletzt) : null;
   const wort = laeuft
     ? t('laeuft')
@@ -51,24 +59,20 @@ function Standzeichen({ formstand, neu = false, laeuft, gespeichert, zuletzt, an
   );
 }
 
-/**
- * Knopf zum Speichern. Während des Speicherns bleibt er fokussierbar (`aria-disabled` statt `disabled`): Ein gesperrter Knopf
- * verliert den Fokus, und wer mit der Tastatur schreibt, stünde danach am Seitenanfang.
- */
-export function Speicherknopf({ laeuft, children }: { laeuft: boolean; children: ReactNode }) {
+function Knopf({ stand, children }: { stand: SpeicherStand; children: ReactNode }) {
+  const t = useTranslations('verwaltung.editor.stand');
   return (
-    <Button
-      type="submit"
-      aria-disabled={laeuft || undefined}
-      onClick={(e) => {
-        if (laeuft) e.preventDefault();
-      }}
-      className="aria-disabled:cursor-progress"
-    >
-      <Save aria-hidden />
+    <Speichergriff offen={useOffen(stand)} laeuft={stand.laeuft} gespeichert={stand.gespeichert} fertig={t('fertig')}>
       {children}
-    </Button>
+    </Speichergriff>
   );
+}
+
+/** Knopf zum Speichern in einem `SpeicherBalken` mit `stand`: Er kennt denselben Stand wie der Stern daneben (`Speichergriff`). */
+export function Speicherknopf({ children }: { children: ReactNode }) {
+  const stand = use(StandKontext);
+  if (!stand) throw new Error('Speicherknopf braucht einen SpeicherBalken mit Stand');
+  return <Knopf stand={stand}>{children}</Knopf>;
 }
 
 /**
@@ -109,7 +113,9 @@ export function SpeicherBalken({
           <span>{t('ansehen')}</span>
         </button>
       ) : null}
-      <div className="speicherknopf">{children}</div>
+      <div className="speicherknopf">
+        <StandKontext value={stand}>{children}</StandKontext>
+      </div>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export function Anhoeren({
   }
 
   const knopf =
-    'tafelknopf druck inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-gruen-700 px-4 font-bold text-gruen-800 hover:bg-gruen-50';
+    'tafelknopf druck inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-gruen-950 px-4 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss';
   return (
     <span className="flex flex-wrap items-center gap-2">
       <button type="button" className={knopf} onClick={() => void spiele(false)}>

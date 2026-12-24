@@ -7,6 +7,11 @@
  * `--ruhe` ist der Winkel, um den die offene Klappe über dem Tisch stehen bleibt.
  */
 .mikleb-ende {
+  /* Telefon und Tablet: ein Streifen, das Buch schmal links */
+  @media (width < 64rem) {
+    min-block-size: max(12.5rem, min(34vw, 20rem));
+    grid-template-columns: 36vw minmax(0, 1fr);
+  }
   @media (width >= 64rem) {
     min-block-size: min(60svh, 34rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14,13 +19,6 @@
 }
 .mikleb-platz {
   position: relative;
-  block-size: 22rem;
-  @media (48rem <= width < 64rem) {
-    block-size: 30rem;
-  }
-  @media (width >= 64rem) {
-    block-size: auto;
-  }
 }
 /* Der Tisch reicht bis an den Rand des Fensters */
 .mikleb-tisch {

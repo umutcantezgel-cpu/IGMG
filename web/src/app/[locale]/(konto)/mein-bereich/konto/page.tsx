@@ -197,7 +197,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
                   <button
                     type="submit"
                     aria-label={t('konto.sitzungen.beendenLabel', { geraet })}
-                    className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-4 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                    className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-gruen-950 px-4 text-18 font-bold text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
                   >
                     {t('konto.sitzungen.beenden')}
                   </button>
@@ -212,7 +212,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
           <input type="hidden" name="sprache" value={sprache} />
           <button
             type="submit"
-            className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
           >
             {t('konto.sitzungen.alleAnderen')}
           </button>
@@ -347,7 +347,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
             </label>
             <button
               type="submit"
-              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 self-start rounded-pill border-2 border-fehler bg-weiss px-5 font-bold text-fehler transition duration-(--dauer-rueckmeldung) hover:bg-fehler-toenung"
+              className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 self-start rounded-pill border-2 border-fehler bg-weiss px-5 text-18 font-bold text-fehler transition duration-(--dauer-rueckmeldung) hover:bg-fehler-toenung"
             >
               <Trash2 aria-hidden className="size-5" />
               {t('konto.abgaben.knopf')}
@@ -455,7 +455,7 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
                               <button
                                 type="submit"
                                 aria-label={t('konto.passkeys.entfernenLabel', { name })}
-                                className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill px-3 font-bold text-fehler transition duration-(--dauer-rueckmeldung) hover:bg-fehler-toenung"
+                                className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill px-3 text-18 font-bold text-fehler transition duration-(--dauer-rueckmeldung) hover:bg-fehler-toenung"
                               >
                                 <X aria-hidden className="size-5" />
                                 {t('konto.passkeys.entfernen')}

@@ -7,7 +7,6 @@ import { Hinstellen } from '@/components/website/lernen/Hinstellen';
 import { Lernweg } from '@/components/website/lernen/Lernweg';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
@@ -23,23 +22,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Satz-Navigation „Ich möchte …“: Anliegen und Weg; `#lern-app` nur, solange die Lern-App freigeschaltet ist. */
 const ANLIEGEN = [
-  ['buchstaben', '/elifbe'],
-  ['regeln', '/quran/tajwid'],
-  ['koran', '/quran'],
   ['kurs', '/bildung/korankurse'],
   ['kind', '/bildung/voranmeldung'],
   ['sprache', '#lern-app'],
 ] as const;
 
-/** Satzteil als Weg: goldene Linie darunter, bündig mit der Überschrift; im Zeiger wird die Linie blau und der Pfeil rückt vor. */
-const SATZTEIL =
-  'flex min-h-13 druck items-center justify-between gap-3 border-b-3 border-gold py-1 font-display leading-tight font-bold text-gruen-700 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-gruen-700 md:inline-flex md:min-h-14 md:border-b-4';
+/** Ein Weg je Zeile, über die ganze Breite zu greifen */
+const WEG =
+  'group flex min-h-20 druck items-center justify-between gap-5 py-4 font-display text-24 leading-tight font-bold text-balance text-gruen-950 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-gruen-950 md:-mx-5 md:min-h-28 md:px-5 md:text-36 lg:text-48';
+const WEGPFEIL = 'size-7 shrink-0 text-gruen-700 motion-safe:transition-transform motion-safe:duration-(--dauer-rueckmeldung) md:size-10';
 
 /** Fliesen am Rand der beiden Lern-App-Zeilen: am Telefon als Band über dem Titel, am Rechner so hoch wie die Zeile */
 const FLIESEN = 'h-24 max-md:order-first md:h-full md:min-h-48 md:w-72';
 
 /**
- * Lern-Hub /lernen (Erzählansicht, B-24): zuerst das eigene Anliegen in einem Satz („Ich möchte …“, Musterkatalog 6), dann
+ * Lern-Hub /lernen (Erzählansicht, B-24): zuerst das eigene Anliegen („Ich möchte …“, Musterkatalog 6; seit Welle 21 drei Wege als Register), dann
  * der Lernweg Elifbe → Tajwid → Koran → Hifz → Kurse als Ranke, die beim Rollen von Station zu Station wächst (`Lernweg`). Kurze Erklärtexte ohne
  * religiöse Aussagen; Hifz ohne eigene Seite (Plakette „Folgt bald“ bis zum Angebot der Gemeinde). Darunter die Stationen
  * der Lern-App „Sprachen lernen“ und „Wissen üben“ als einfache Links (ADR 0037 Nr. 9) in der passenden
@@ -60,26 +57,23 @@ export default async function LernenSeite() {
 
       <nav
         aria-labelledby="lernen-moechte"
-        className="mx-auto max-w-(--container-inhalt) px-4 pt-1 pb-abschnitt md:px-8 md:pt-abschnitt-klein"
+        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-4 px-4 pt-6 pb-abschnitt md:px-8 md:pt-abschnitt-klein lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]"
       >
-        <h2 id="lernen-moechte" className="mb-1 text-36 font-bold text-balance md:mb-6 md:text-display-1">
+        <h2 id="lernen-moechte" className="text-display-2 font-bold text-balance lg:pt-5">
           {t('moechte.titel')}
         </h2>
-        <ul className="flex flex-col gap-x-8 text-20 md:flex-row md:flex-wrap md:gap-y-6 md:text-36">
+        <ul className="border-b-2 border-tinte">
           {ANLIEGEN.filter(([, ziel]) => ziel !== '#lern-app' || lernApp).map(([schluessel, ziel]) => (
-            <li key={schluessel}>
+            <li key={schluessel} className="border-t-2 border-tinte">
               {ziel === '#lern-app' ? (
-                <a href={ziel} className={SATZTEIL}>
+                <a href={ziel} className={WEG}>
                   {t(`moechte.${schluessel}`)}
-                  <ArrowDown aria-hidden className="size-6 shrink-0 md:size-8" />
+                  <ArrowDown aria-hidden className={`${WEGPFEIL} motion-safe:group-hover:translate-y-1`} />
                 </a>
               ) : (
-                <Link href={ziel} className={`group ${SATZTEIL}`}>
+                <Link href={ziel} className={WEG}>
                   {t(`moechte.${schluessel}`)}
-                  <ArrowRight
-                    aria-hidden
-                    className="size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-(--dauer-rueckmeldung) motion-safe:group-hover:translate-x-1 md:size-8"
-                  />
+                  <ArrowRight aria-hidden className={`${WEGPFEIL} motion-safe:group-hover:translate-x-1`} />
                 </Link>
               )}
             </li>
@@ -161,7 +155,7 @@ export default async function LernenSeite() {
             <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('begleitungText')}</p>
             <Link
               href="/bildung/voranmeldung"
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
+              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline outline-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
             >
               {t('voranmeldung')}
               <ArrowRight aria-hidden className="size-5" />
@@ -231,7 +225,6 @@ export default async function LernenSeite() {
           </div>
         </section>
       ) : null}
-      <Bord seiten={['moschee-entdecken', 'fliesenwerkstatt', 'tesbih', 'ramadankalender', 'muster']} />
     </Seitenrahmen>
   );
 }

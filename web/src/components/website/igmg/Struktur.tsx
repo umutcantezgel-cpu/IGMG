@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { OrgCard } from '@/components/website/OrgCard';
 import { Fliese } from '@/components/website/ornament/Fliese';
@@ -110,10 +110,7 @@ export async function Struktur({ inhalt, sprache }: { inhalt: IgmgInhalt; sprach
                       >
                         <span>{verein.name}</span>
                         {hinweis ? <span className="font-text text-16 font-normal text-tinte-2">{hinweis}</span> : null}
-                        <ArrowUpRight
-                          aria-hidden
-                          className="absolute top-1/2 right-1 size-7 shrink-0 -translate-y-1/2 text-koralle motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:group-hover:rotate-45"
-                        />
+                        <ExternalLink aria-hidden className="absolute top-1/2 right-1 size-6 shrink-0 -translate-y-1/2 text-koralle" />
                       </a>
                     ) : (
                       verein.name

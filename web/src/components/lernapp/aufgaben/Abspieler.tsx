@@ -67,7 +67,7 @@ export function Abspieler({
         <button
           type="button"
           onClick={() => ueberspringe(lage === 'unmoeglich' ? { hoeren: true, meldung: texte.uebersprungen } : {})}
-          className="min-h-14 druck rounded-pill bg-gold px-10 text-18 font-bold text-tinte outline-weiss hover:bg-weiss"
+          className="min-h-14 druck rounded-pill bg-gold px-10 text-20 font-bold text-tinte outline-weiss hover:bg-weiss"
         >
           {texte.ueberspringen}
         </button>
@@ -110,7 +110,7 @@ export function Abspieler({
             <button
               type="button"
               onClick={() => ueberspringe({ hoeren: true, meldung: texte.uebersprungen })}
-              className="min-h-12 text-start font-bold underline underline-offset-4 outline-weiss"
+              className="min-h-12 text-start font-bold underline decoration-gold decoration-2 underline-offset-6 outline-weiss"
             >
               {texte.nichtHoeren}
             </button>
@@ -118,7 +118,7 @@ export function Abspieler({
               <button
                 type="button"
                 onClick={() => ueberspringe()}
-                className="min-h-12 text-start font-bold underline underline-offset-4 outline-weiss"
+                className="min-h-12 text-start font-bold underline decoration-gold decoration-2 underline-offset-6 outline-weiss"
               >
                 {texte.ueberspringen}
               </button>

@@ -209,7 +209,7 @@ export default async function Quellen() {
           </p>
           <a
             href={ORT_DRITTLIZENZEN.pfad}
-            className="inline-flex min-h-11 items-center self-start font-bold text-gruen-700 underline underline-offset-4 hover:text-gruen-800"
+            className="inline-flex min-h-12 items-center self-start text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
           >
             {t('lizenzverzeichnis.drittlizenzenLink')}
           </a>

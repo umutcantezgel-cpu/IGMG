@@ -1,6 +1,5 @@
 import '@/app/gestaltung/themen.css';
-import type { ReactNode } from 'react';
-import { Themenregal } from './Themennische';
+import { Themenregal, Vorbereitung } from './Themennische';
 import type { ArtikelAnzeige, ExpertenAnzeige, ThemaAnzeige, VideoAnzeige, WissenTexte } from './typen';
 import { WissenInhalte } from './WissenInhalte';
 
@@ -12,37 +11,30 @@ export type WissenInselProps = {
   artikel: ArtikelAnzeige[];
   videos: VideoAnzeige[];
   experten: ExpertenAnzeige[];
-  /** Bild neben den Inhalten (nur ab lg) */
-  ruhebild?: ReactNode;
 };
 
 /**
- * Übersicht Islamisches Wissen (ADR 0055, Welle 13 und 20): die Themen als Wand voller Nischen, in jeder ein Gegenstand. Eine Nische ist die
- * Tür zu ihrem Thema, dessen Seite ist der Filter; darunter Suche und Inhalte aller Themen. Unter 64rem stehen zwei Bretter übereinander,
- * an denen man seitlich entlangwischt. Die Wand kommt fertig vom Server, im Browser läuft nur `WissenInhalte` (K-12).
+ * Übersicht Islamisches Wissen (ADR 0055, Welle 13, 20 und 21): die Themen mit Text als Wand voller Nischen, in jeder ein Gegenstand, darunter
+ * eine Zeile mit den Themen in Vorbereitung; danach Suche und Inhalte. Eine Nische ist die Tür zu ihrem Thema. Unter 64rem wischt man seitlich
+ * am Brett entlang. Die Wand kommt fertig vom Server, im Browser läuft nur `WissenInhalte` (K-12).
  */
-export function WissenInsel({ sprache, texte, themen, artikel, videos, experten, ruhebild }: WissenInselProps) {
+export function WissenInsel({ sprache, texte, themen, artikel, videos, experten }: WissenInselProps) {
+  // Solange noch kein Thema einen Text hat, stehen alle an der Wand
+  const mitText = themen.filter((th) => th.fertig);
+  const anDerWand = mitText.length ? mitText : themen;
   return (
     <div className="isolate overflow-clip">
       <section aria-labelledby="wissen-themen" className="themenwand">
         <h2 id="wissen-themen" className="themenwand-titel">
           {texte.themenTitel}
         </h2>
-        <Themenregal themen={themen} titelId="wissen-themen" flug />
+        <Themenregal themen={anDerWand} titelId="wissen-themen" flug />
         <span aria-hidden className="wisch-schnur" />
+        <Vorbereitung titel={texte.vorbereitung} themen={themen.filter((th) => !anDerWand.includes(th))} />
       </section>
 
       <div className="mx-auto max-w-(--container-inhalt) px-4 pt-6 pb-10 md:px-8 md:py-16">
-        <WissenInhalte
-          sprache={sprache}
-          texte={texte}
-          themen={themen}
-          artikel={artikel}
-          videos={videos}
-          experten={experten}
-          mitSuche
-          kopf={ruhebild}
-        />
+        <WissenInhalte sprache={sprache} texte={texte} themen={themen} artikel={artikel} videos={videos} experten={experten} mitSuche />
       </div>
     </div>
   );

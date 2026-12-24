@@ -8,7 +8,8 @@ import { arabischeZahl, VERSENDE } from '@/lib/quran/satz';
 import { surenName } from '@/lib/quran/surennamen';
 import type { DesTages as DesTagesDaten } from '@/server/queries/des-tages';
 
-const LINK = 'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline underline-offset-4 hover:text-gruen-700';
+const LINK =
+  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-gruen-700';
 
 /**
  * Vers und Hadith des Tages auf der Startseite (AUFTRAG 3.10, Kür K-A): nur, wenn die Liste „des Tages“ der

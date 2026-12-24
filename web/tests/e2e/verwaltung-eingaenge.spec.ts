@@ -9,7 +9,8 @@ import { auftritteFertig } from './hilfen/ruhe';
 
 /**
  * C08/C16 (Z-04, Z-06, G-07): Eine Kontaktanfrage kommt in der Verwaltung an – Liste ohne Personendaten, Detail
- * entschlüsselt, Status „Erledigt“ startet die Löschfrist, Notiz, Export als JSON, endgültiges Löschen.
+ * entschlüsselt, Nachricht zuerst, „Erledigt“ startet mit einem Tipp die Löschfrist und lässt sich zurücknehmen, Notiz, Export als
+ * JSON, endgültiges Löschen.
  */
 const t = eingaenge.eingaenge;
 const fo = formulare.de.formulare;
@@ -41,6 +42,9 @@ test('Eingänge: Kontaktanfrage ansehen, abschließen, Notiz, Export und endgül
   await formular.getByRole('button', { name: fo.senden }).click();
   await expect(page.getByText(fo.erfolg)).toBeVisible();
 
+  // Ohne Angabe zeigt die Liste nur Offenes, und der Export enthält dasselbe
+  await page.goto('/verwaltung/eingaenge');
+  await expect(page.getByRole('link', { name: t.exportCsv })).toHaveAttribute('href', /[?&]status=offen&/);
   // Liste: Art und Status, aber keine Personendaten
   await page.goto('/verwaltung/eingaenge?art=kontakt&status=neu');
   await expect(page.getByRole('heading', { level: 1, name: t.titel })).toBeVisible();
@@ -54,6 +58,10 @@ test('Eingänge: Kontaktanfrage ansehen, abschließen, Notiz, Export und endgül
   // Detail: entschlüsselte Angaben, Einwilligung mit Textfassung
   await expect(page.getByRole('heading', { level: 1, name: t.detail.titelArt.kontakt })).toBeVisible();
   await expect(page.getByText(name, { exact: true })).toBeVisible();
+  // Die Nachricht steht vor allen Griffen
+  const brief = page.getByText('Testnachricht für die Eingänge.');
+  const schreiben = page.locator('main a[href^="mailto:"]').first();
+  expect((await brief.boundingBox())!.y).toBeLessThan((await schreiben.boundingBox())!.y);
   await expect(page.getByText(t.zustimmung.kontaktformular_einwilligung)).toBeVisible();
   await page.getByText(/ – Nachweis zeigen$/).click();
   await expect(page.getByText(/^kontaktformular\.einwilligung – erteilt am/)).toBeVisible();
@@ -61,10 +69,17 @@ test('Eingänge: Kontaktanfrage ansehen, abschließen, Notiz, Export und endgül
   await expect(page.getByText(/^Noch offen: wird spätestens am .+ gelöscht\./)).toBeVisible();
   await barrierefrei(page);
 
-  // Abschließen startet die Löschfrist
+  // Ein Tipp erledigt und startet die Löschfrist, ein weiterer nimmt es samt Frist zurück
   // Im Abschnitt suchen: Next.js hält die zuvor besuchte Liste (mit Statusfilter) versteckt im DOM
-  await page.getByRole('region', { name: t.detail.status }).locator('select[name="status"]').selectOption('erledigt');
-  await page.getByRole('button', { name: t.detail.statusSpeichern }).click();
+  const stand = page.getByRole('region', { name: t.detail.status });
+  await expect(stand.getByText(t.detail.balkenHinweis)).toBeVisible();
+  await stand.getByRole('button', { name: t.status.erledigt }).click();
+  await expect(page.getByText(/^Wird automatisch gelöscht ab /)).toBeVisible();
+  const zurueck = stand.getByRole('button', { name: t.detail.rueckgaengig });
+  await expect(zurueck).toBeFocused();
+  await zurueck.click();
+  await expect(page.getByText(/^Noch offen: wird spätestens am .+ gelöscht\./)).toBeVisible();
+  await stand.getByRole('button', { name: t.status.erledigt }).click();
   await expect(page.getByText(/^Wird automatisch gelöscht ab /)).toBeVisible();
 
   // Interne Notiz

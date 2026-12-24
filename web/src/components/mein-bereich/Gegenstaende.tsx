@@ -46,16 +46,6 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d={S(14)} transform="translate(63 100)" className="fill-weiss" />
     </>
   ),
-  // Aufgestelltes Heft mit Namenszeilen
-  anwesenheit: (
-    <>
-      <path d="M24 16h74v104H24z" className="fill-gruen-950" />
-      <path d="M32 16h66v104H32z" className="fill-weiss" />
-      <path d="M42 36h36M42 56h36M42 76h36M42 96h24" className="fill-none stroke-tinte" strokeWidth="4" />
-      <path d="m84 35 4 4 7-9M84 55l4 4 7-9M84 75l4 4 7-9" className="fill-none stroke-koralle" strokeWidth="4" />
-      <path d="M52 8h20v14H52z" className="fill-gold" />
-    </>
-  ),
   // Laterne für den Weg
   lernweg: (
     <>
@@ -187,7 +177,6 @@ export const NISCHENGLASUR: Record<string, string> = {
   nachrichten: 'bg-salbei text-weiss',
   unterricht: 'bg-gold text-gold-tief',
   lernweg: 'bg-gold text-gold-tief',
-  anwesenheit: 'bg-salbei text-weiss',
   ueben: 'bg-gold text-gold-tief',
   gruppe: 'bg-salbei text-weiss',
   lesezeichen: 'bg-zypresse text-minze',
@@ -196,5 +185,4 @@ export const NISCHENGLASUR: Record<string, string> = {
   veranstaltungen: 'bg-koralle text-gold',
   benachrichtigungen: 'bg-gruen-950 text-gold',
   konto: 'bg-zypresse text-minze',
-  verwaltung: 'bg-gruen-950 text-gold',
 };

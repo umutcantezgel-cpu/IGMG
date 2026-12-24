@@ -14,7 +14,8 @@ const FLAECHE = 'buehne-himmel max-md:bg-linear-to-r max-md:from-licht-1 max-md:
  * (`data-licht` an der Bahn), so breit wie sie wirklich dauert – im Dezember ist die Nacht riesig, im Juni schmal. Die
  * laufende Bahn öffnet sich auf mindestens die halbe Breite und trägt das nächste Gebet (`children`); welche das ist, sagt
  * `data-licht` am <html>, deshalb springt beim Laden nichts (Regeln in `gestaltung/tageslauf.css`). Am Telefon liegen die Bahnen
- * quer und tragen selbst Zeit, Name und Bedeutung: alle sechs Zeiten auf dem ersten Bildschirm, die laufende Bahn offen.
+ * quer und tragen selbst Zeit, Name und Bedeutung: alle sechs Zeiten auf dem ersten Bildschirm, die nächste wächst in ihrer eigenen
+ * Zeile (`naechste`), darunter steht die Restzeit.
  * Zwischen md und lg steht das nächste Gebet zuerst, darunter der Tag als niedriges Band. Die Bahnen selbst sind ein Bild
  * (`aria-hidden`); die Liste für Hilfstechnik steht im Reiter „Heute“. In der Nachtfassung liegt vor den drei hellen Himmeln ein
  * Schirm (`tagesbahn`, nacht.css).
@@ -35,6 +36,7 @@ export function Tagesbahnen({
   muster,
   vorschau = null,
   offen,
+  naechste,
   lauf,
   wende,
   freitag,
@@ -55,6 +57,8 @@ export function Tagesbahnen({
   vorschau?: Gebet | null;
   /** Offene Bahn während der Vorschau */
   offen?: string;
+  /** Telefon: Zeile, die als nächste wächst; „keine“: Das nächste Gebet liegt nicht im gezeigten Tag. undefined bis zur Hydrierung */
+  naechste?: Gebet | 'keine';
   /** Der ziehbare Stern auf der Tageslinie */
   lauf?: ReactNode;
   /** Der Tag, der gerade abzieht; `vor`: zum nächsten Tag geblättert */
@@ -80,8 +84,9 @@ export function Tagesbahnen({
   return (
     <div
       data-offen={offen}
+      data-naechste={naechste}
       data-freitag={freitag ? '' : undefined}
-      className="tagesbahnen relative text-licht-text max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,minmax(3.5rem,auto)_auto_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-22.5rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-22.5rem),66rem)]"
+      className="tagesbahnen relative text-licht-text max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,auto_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-22.5rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-22.5rem),66rem)]"
       style={
         {
           '--spalten': dauern.map((d, i) => `minmax(var(--b${i + 1}), ${d}fr)`).join(' '),
@@ -189,11 +194,11 @@ function Bahnzeile({
 }) {
   return (
     <>
-      {/* Große Schrift: Uhrzeit und Name in einer Zeile, die Bedeutung ganz darunter (`tagesbahn-zeile`, tageslauf.css) */}
-      <span className="tagesbahn-zeile grid h-14 grid-cols-[5.25rem_minmax(0,1fr)_auto] items-center gap-x-3 pr-4 pl-5 md:hidden">
-        <span className={klassen('zeit text-30 leading-none', vergangen && 'font-normal')}>{zeit}</span>
+      {/* Höhe, Spalten und Größe der Ziffern in tageslauf.css. Große Schrift: Uhrzeit und Name in einer Zeile, die Bedeutung darunter */}
+      <span data-lang={name.length > 10 || undefined} className="tagesbahn-zeile">
+        <span className={klassen('zeit leading-none', vergangen && 'font-normal')}>{zeit}</span>
         <span className="flex min-w-0 flex-col gross:contents">
-          <span className={klassen('font-display text-20 leading-tight', vergangen ? 'font-medium' : 'font-bold')}>{name}</span>
+          <span className={klassen('font-display leading-tight', vergangen ? 'font-medium' : 'font-bold')}>{name}</span>
           <span className="text-16 leading-tight text-licht-text-2 gross:col-span-full gross:row-start-2 gross:pe-8">{beschreibung}</span>
         </span>
         {vergangen ? <Check className="size-6 gross:col-start-2 gross:row-start-2" /> : null}

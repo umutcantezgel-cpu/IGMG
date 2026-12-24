@@ -19,7 +19,7 @@ const namensmass = (name: string) => Math.min(12, 122 / Math.max(name.length, 1)
 /**
  * Urkunde als ein Blatt A4 (ADR 0055): oben die Fliese, die aus dem Namen entsteht – jede Urkunde sieht anders aus –, im
  * Stern das Wort zum Anlass, darunter Name, Satz und Unterschrift. Alle Maße in `cqi` der Blattbreite, damit Vorschau und
- * Druck gleich aussehen. Ohne Namen, Datum oder Lehrkraft bleiben Linien zum Ausfüllen von Hand.
+ * Druck gleich aussehen; das Blatt ist auch nachts weiß wie gedruckt. Ohne Namen, Datum oder Lehrkraft bleiben Linien zum Ausfüllen von Hand.
  */
 export function Urkundenblatt({
   anlass,
@@ -41,7 +41,7 @@ export function Urkundenblatt({
 }) {
   const b = BILD[anlass];
   return (
-    <div data-druckbild={druck ? 'urkunde' : undefined} className="@container w-full bg-weiss text-tinte">
+    <div data-taglicht data-druckbild={druck ? 'urkunde' : undefined} className="@container w-full bg-weiss text-tinte">
       <div className="relative flex aspect-[210/297] flex-col items-center overflow-clip text-center">
         <div className={klassen('relative w-full shrink-0 basis-[31%] border-b-[length:1cqi] border-gold', b.flaeche)}>
           <Fliese kennung={`urkunde-${anlass}-${name || 'IGMG'}`} ton={b.ton} className="absolute inset-0 size-full" />

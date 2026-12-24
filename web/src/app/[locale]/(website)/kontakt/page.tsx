@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Kontakt & Anfahrt (ADR 0055) als Briefwechsel: Der Umschlag im Kopf trägt die Anschrift der Gemeinde, ein Wegweiser führt zum
  * eigenen Anliegen („Ich möchte …“). Darunter steht zuerst, wie ein Besuch geht (vier Stationen auf einem Boden, Welle 20), dann
  * die Öffnungszeiten als Tür, die gerade offen oder zu ist, und das Formular auf einem Briefbogen, der unten im Umschlag steckt.
- * Die Karte lädt erst nach Klick. Angaben, die die Gemeinde noch nicht geliefert hat (Platzhalter „[…]“), erscheinen nicht.
+ * Jede Auskunft steht einmal (Welle 21, B3); die Anfahrt erst mit Anschrift oder Lage, die Karte lädt nach Klick. Angaben, die die Gemeinde noch nicht geliefert hat (Platzhalter „[…]“), erscheinen nicht.
  */
 export default async function KontaktSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -48,8 +48,8 @@ export default async function KontaktSeite() {
       <JsonLd daten={gemeindeGraph({ basis: basisUrl(), kontakt, sprache })} />
       <PageHeader seite="kontakt" kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />
       <Umschlag kontakt={kontakt} />
-      <IchMoechte mitWeg={hatAnfahrt(kontakt, sprache)} />
-      <Besuch kontakt={kontakt} />
+      <IchMoechte mitWeg={hatAnfahrt(kontakt)} />
+      <Besuch kontakt={kontakt} mitKarte={!hatAnfahrt(kontakt)} />
       <Oeffnungszeiten kontakt={kontakt} />
       <Brief
         titelId="kontakt-nachricht"
@@ -61,7 +61,7 @@ export default async function KontaktSeite() {
             <p className="max-w-text text-balance">{tk('meldungHinweis')}</p>
             <Link
               href="/meldung"
-              className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-koralle decoration-2 underline-offset-6"
+              className="inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
             >
               {tk('meldungLink')}
               <ArrowRight aria-hidden className="size-5" />
@@ -73,7 +73,7 @@ export default async function KontaktSeite() {
           <KontaktFormular sprache={sprache} />
         </FormularInsel>
       </Brief>
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt max-md:py-10 md:px-8">
         <Anfahrt kontakt={kontakt} />
         <Angebote kontakt={kontakt} />
       </div>

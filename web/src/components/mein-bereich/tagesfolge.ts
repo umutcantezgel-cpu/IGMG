@@ -51,14 +51,18 @@ export type Anstehend = {
   handlungen?: Handlung[];
   /** Erfasste Anwesenheit für die Lehrkraft („Anwesenheit: 8 eingetragen“) */
   eingetragen?: string;
+  /** Veranstaltung der Gemeinde, keine eigene Stunde: Ist sie vorbei, steht sie nicht mehr da */
+  gemeinde?: true;
 };
 
 export type Zeilenworte = {
   heute: string;
   ort: string;
   abgemeldet: string;
-  stand: Record<Stand, string>;
-  kurz: Record<Exclude<Stand, 'heute'>, string>;
+  /** „Heute gewesen“ vor den Stunden, die vorbei sind */
+  gewesen: string;
+  stand: Record<Exclude<Stand, 'vorbei'>, string>;
+  kurz: Record<Exclude<Stand, 'heute' | 'vorbei'>, string>;
 };
 
 /**
@@ -119,6 +123,9 @@ export type Anstehendes = {
 /** `spaeter`: an einem anderen Tag */
 export type Zeilenstand = Stand | 'spaeter';
 export type Zeile = { zeile: Anstehend; stand: Zeilenstand };
+/** Eine Zeile, die läuft oder noch kommt */
+export type Kommend = Zeile & { stand: Exclude<Zeilenstand, 'vorbei'> };
+export const kommtNoch = (z: Zeile): z is Kommend => z.stand !== 'vorbei';
 
 /** Stand einer Zeile; null, wenn ihr Tag vorüber ist. */
 export function zeilenstand({ zeitraum, ganztaegig, datum }: Anstehend, jetzt: number): Zeilenstand | null {
@@ -130,29 +137,32 @@ export function zeilenstand({ zeitraum, ganztaegig, datum }: Anstehend, jetzt: n
 }
 
 /**
- * Reihenfolge der Zeilen: Oben steht, was heute noch kommt oder gerade läuft, sonst der nächste Termin, das Eigene vor dem der Gemeinde (so
- * ordnet der Server). Darunter geht es nach Datum und Uhrzeit weiter.
+ * Streng nach der Zeit (Welle 21, D6): was gerade läuft, dann das Nächste, dann der Rest; zur selben Zeit das Eigene vor dem der Gemeinde (so
+ * ordnet der Server). Ganztägiges steht an seinem Tag nach den Uhrzeiten. Was heute schon vorbei ist, kommt ganz zum Schluss.
  */
 export function tagesfolge(zeilen: readonly Anstehend[], jetzt: number): Zeile[] {
+  const heute = berlinerDatum(new Date(jetzt));
   const da = zeilen.flatMap((zeile) => {
     const stand = zeilenstand(zeile, jetzt);
-    return stand ? [{ zeile, stand }] : [];
+    return stand && !(stand === 'vorbei' && zeile.gemeinde) ? [{ zeile, stand }] : [];
   });
-  const heute = da.findIndex((x) => x.stand !== 'vorbei' && x.stand !== 'spaeter' && !x.zeile.ganztaegig);
-  const oben = heute >= 0 ? heute : da.findIndex((x) => x.stand !== 'vorbei');
-  const rest = da.filter((_, i) => i !== Math.max(0, oben));
-  const wann = ({ zeile }: Zeile) => `${zeile.datum} ${zeile.beginn ?? ''}`;
-  return [...da.slice(Math.max(0, oben), Math.max(0, oben) + 1), ...rest.toSorted((a, b) => wann(a).localeCompare(wann(b)))];
+  // Mehrtägiges, das schon läuft, zählt zum heutigen Tag
+  const wann = ({ zeile: { datum, beginn, ganztaegig } }: Zeile) =>
+    `${datum < heute ? heute : datum} ${ganztaegig ? '~' : datum < heute ? '' : (beginn ?? '')}`;
+  return da.toSorted((a, b) => Number(!kommtNoch(a)) - Number(!kommtNoch(b)) || (wann(a) < wann(b) ? -1 : wann(a) > wann(b) ? 1 : 0));
 }
 
+/** Läuft oder kommt noch; ohne Ende gilt der ganze Tag */
+export const istOffen = ({ zeitraum }: Pick<Anstehend, 'zeitraum'>, jetzt: number) =>
+  !zeitraum || zeitraum.bis === null || zeitraum.bis > jetzt;
+
 /**
- * Die ersten `platz` Zeilen (nach Datum und Uhrzeit geordnet). Sind an einem langen Tag schon so viele vorbei, rückt der Ausschnitt nach:
- * Eine Zeile, die läuft oder noch kommt, ist immer dabei.
+ * Was der Server mitgibt (nach Datum und Uhrzeit geordnet): die ersten `platz` Zeilen, die laufen oder noch kommen. Die von heute, die
+ * schon vorbei sind, kosten keinen Platz – sie stehen als eine Zeile am Ende.
  */
 export function ausschnitt<Z extends Pick<Anstehend, 'zeitraum'>>(zeilen: readonly Z[], jetzt: number, platz: number): Z[] {
-  const offen = zeilen.findIndex(({ zeitraum }) => !zeitraum || zeitraum.bis === null || zeitraum.bis > jetzt);
-  const ab = Math.max(0, offen - platz + 1);
-  return zeilen.slice(ab, ab + platz);
+  const kommend = new Set(zeilen.filter((z) => istOffen(z, jetzt)).slice(0, platz));
+  return zeilen.filter((z) => !istOffen(z, jetzt) || kommend.has(z));
 }
 
 /** So früh stehen Ort und „Anwesenheit öffnen“ da */

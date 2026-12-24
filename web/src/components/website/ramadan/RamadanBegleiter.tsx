@@ -28,7 +28,7 @@ export async function RamadanBegleiter({ sprache, className }: { sprache: Locale
         hrefLang={ziel.zielSprache}
         rel="noopener noreferrer"
         aria-label={`${t('link')}: ${td('externeSeite')}`}
-        className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4"
+        className="inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
       >
         {t('link')}
         <ExternalLink aria-hidden className="size-4 shrink-0" />

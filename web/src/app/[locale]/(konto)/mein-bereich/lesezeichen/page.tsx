@@ -1,7 +1,7 @@
-import { BookMarked, RefreshCw } from 'lucide-react';
+import { BookMarked } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Abschnitt, Status } from '@/components/mein-bereich/Abschnitt';
+import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { LesezeichenListe } from '@/components/mein-bereich/LesezeichenListe';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { pfadFuer } from '@/i18n/navigation';
@@ -18,9 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Koran-Lesezeichen (AUFTRAG 3.1: „Lesezeichen lokal, Sync nur nach Einschalten in Mein Bereich“): Liste aus dem
- * Gerätespeicher; der Sync-Schalter ist sichtbar, aber noch ohne Funktion (ehrlicher Hinweis), bis der Abgleich
- * über `api/mein/**` gebaut ist.
+ * Koran-Lesezeichen (AUFTRAG 3.1): Liste aus dem Gerätespeicher. Ein Abgleich mit dem Konto ist nicht gebaut; die Seite sagt nur,
+ * dass die Lesezeichen auf diesem Gerät liegen (Welle 21: nichts versprechen, was fehlt).
  */
 export default async function LesezeichenSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -42,30 +41,6 @@ export default async function LesezeichenSeite() {
           quranLink={pfadFuer('/quran', sprache)}
           namen={namen}
         />
-      </Abschnitt>
-      <Abschnitt
-        id="sync"
-        Icon={RefreshCw}
-        titel={t('sync.titel')}
-        rechts={<Status an={false} text={t('sync.bald')} />}
-        text={t('sync.text')}
-      >
-        <label className="flex min-h-12 cursor-not-allowed items-center gap-3 text-tinte-2">
-          <span className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill border border-rand bg-sand">
-            <input
-              type="checkbox"
-              role="switch"
-              disabled
-              aria-describedby="sync-hinweis"
-              className="peer absolute inset-0 cursor-not-allowed opacity-0"
-            />
-            <span aria-hidden className="ml-1 size-5 rounded-pill bg-weiss shadow-s1" />
-          </span>
-          <span className="font-bold">{t('sync.label')}</span>
-        </label>
-        <p id="sync-hinweis" className="mt-2 text-16 text-tinte-2">
-          {t('sync.hinweis')}
-        </p>
       </Abschnitt>
     </MeinBereichRahmen>
   );

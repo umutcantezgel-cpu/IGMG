@@ -24,10 +24,12 @@ import {
   type Anstehendes,
   ausschnitt,
   type Brett,
+  istOffen,
   type Stundenkind,
   type Zeilenworte,
 } from './tagesfolge';
 
+/** So viele Zeilen stehen höchstens an; was heute schon vorbei ist, zählt nicht mit */
 const ZEILEN = 4;
 
 type Roh = Omit<Anstehend, 'wann' | 'wochentag' | 'einzelheit'> & { zeit: string; zusatz?: string };
@@ -87,8 +89,8 @@ async function anwesenheitDerKinder(termine: string[], kinder: string[]) {
   return new Map(zeilen.map((z) => [`${z.termin} ${z.kind}`, z.status]));
 }
 
-/** „Stufe 4 [Bezeichnung …]“: Was die Lehrkraft noch nicht benannt hat, steht Eltern nicht im Weg */
-const ohneOffenes = (titel: string) => titel.replace(/\s*\[[^\]]*\]/g, '').trim();
+/** „Stufe 4 [Bezeichnung …]“: Was die Lehrkraft noch nicht benannt hat, steht Eltern und Kindern nicht im Weg */
+export const ohneOffenes = (titel: string) => titel.replace(/\s*\[[^\]]*\]/g, '').trim();
 
 /** Eingeplante Stufen dieser Stunden, je Stunde nur die Titel */
 async function stufenDer(stunden: Stunde[], sprache: Locale) {
@@ -278,9 +280,10 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
   const eigene = ausschnitt(alleEigenen, jetzt, ZEILEN - 1);
   const termine: Roh[] = veranstaltungen
     .filter((v) => !v.vergangen)
-    .slice(0, ZEILEN - eigene.length)
+    .slice(0, ZEILEN - eigene.filter((z) => istOffen(z, jetzt)).length)
     .map((v) => ({
       schluessel: `v-${v.id}`,
+      gemeinde: true,
       datum: berlinerDatum(new Date(v.beginn)),
       zeit: uhrzeitText(v, sprache, tk('ganztaegig')) ?? '',
       zeitraum: { von: Date.parse(v.beginn), bis: v.ende ? Date.parse(v.ende) : null },
@@ -298,8 +301,9 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
     heute: ts('heute'),
     ort: ts('ort'),
     abgemeldet: ts('abgemeldet'),
-    stand: { heute: ts('stand.heute'), laeuft: ts('stand.laeuft'), begonnen: ts('stand.begonnen'), vorbei: ts('stand.vorbei') },
-    kurz: { laeuft: ts('kurz.laeuft'), begonnen: ts('kurz.begonnen'), vorbei: ts('kurz.vorbei') },
+    gewesen: ts('gewesen'),
+    stand: { heute: ts('stand.heute'), laeuft: ts('stand.laeuft'), begonnen: ts('stand.begonnen') },
+    kurz: { laeuft: ts('kurz.laeuft'), begonnen: ts('kurz.begonnen') },
   };
   return {
     // Das Eigene steht vor den Terminen der Gemeinde

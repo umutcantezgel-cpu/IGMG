@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Lernwegrueckweg } from '@/components/mein-bereich/Lernwegrueckweg';
 import { Buehne } from '@/components/website/elifbe/Buehne';
 import { Fortschrittswand } from '@/components/website/elifbe/Fortschrittswand';
 import { mitteStil } from '@/components/website/elifbe/lage';
@@ -8,6 +9,7 @@ import { UebenStart } from '@/components/website/elifbe/UebenStart';
 import { RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from '@/components/website/elifbe/uebenTypen';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { UrkundenBand } from '@/components/website/urkunde/UrkundenBand';
+import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, buchstabeFuer, formen, zeichen } from '@/lib/elifbe/alphabet';
 import { buchstabenDer, LEKTIONEN } from '@/lib/elifbe/lektionen';
@@ -120,6 +122,7 @@ export default async function UebenSeite() {
           <p className="border-y-2 border-tinte py-5 text-20">{t('ueben.ohneSkript')}</p>
         </noscript>
         <div id="uebung" className="scroll-mt-6">
+          <Lernwegrueckweg href={pfadFuer('/mein-bereich', sprache)} text={(await getTranslations('lernweg'))('titel')} />
           <UebenStart daten={daten} texte={texte} />
         </div>
         <p className="text-16 text-tinte-2">{t('ueben.datenschutz')}</p>

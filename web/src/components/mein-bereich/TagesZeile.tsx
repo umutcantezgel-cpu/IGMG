@@ -10,8 +10,11 @@ import { Sternmarke, Sternumriss } from './Sternmarke';
 import {
   type Abmeldeworte,
   type Anstehendes,
+  type Handlung,
   handlungenJetzt,
   istNah,
+  type Kommend,
+  kommtNoch,
   mitAbmeldung,
   schalterZeilen,
   tagesfolge,
@@ -24,18 +27,23 @@ import {
 const PFEIL = 'size-7 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none';
 
 /**
- * „Was ansteht“ geht mit dem Tag mit (Welle 19, E8): Die oberste Zeile sagt groß, wann es beginnt, bis wann es läuft oder seit wann es
- * vorbei ist; darunter steht, was gerade hilft. Bis der Browser rechnet, gilt die Zeit des Servers, danach die eigene Uhr – der Wechsel
- * kommt von selbst, die nächste Zeile rückt nach oben. `buehne="kind"`: auf Tannengrün, mit einer Tür statt Knöpfen. Eltern melden in der
- * nächsten Stunde an den Sternen ab (`Sternabmeldung`), unter der obersten Zeile steht ihr Brett (`Elternbrett`, Welle 20).
+ * „Was ansteht“ geht mit dem Tag mit (Welle 19, E8), streng nach der Zeit (Welle 21, D6): Die oberste Zeile ist das Nächste und sagt groß,
+ * wann es beginnt oder bis wann es läuft; darunter steht, was gerade hilft. Was heute schon vorbei ist, steht als eine Zeile „Heute gewesen“
+ * am Ende. Bis der Browser rechnet, gilt die Zeit des Servers, danach die eigene Uhr – der Wechsel kommt von selbst. `buehne="kind"`: auf
+ * Tannengrün, mit einer Tür statt Knöpfen. Eltern melden in der nächsten Stunde an den Sternen ab (`Sternabmeldung`); dort steht auch ihr
+ * Brett mit „Dran ist“ und dem Elternkanal (`Elternbrett`, Welle 20).
  */
 export function TagesZeilen({ anstehend, buehne, leer }: { anstehend: Anstehendes; buehne: 'haus' | 'kind'; leer: string }) {
   const { zeilen, worte, brett, abmelden } = anstehend;
   const jetzt = useJetzt()?.getTime() ?? anstehend.jetzt;
   const kind = buehne === 'kind';
-  const folge = tagesfolge(zeilen, jetzt);
+  const alles = tagesfolge(zeilen, jetzt);
+  const folge = alles.filter(kommtNoch);
+  const gewesen = alles.filter((z) => !kommtNoch(z));
   const schalter = schalterZeilen(folge, jetzt);
   const reihe = folge.map((z) => z.zeile.schluessel).join(' ');
+  // Das Brett gehört zur nächsten Stunde der Kinder
+  const kinderstunde = brett && folge.find(({ zeile }) => zeile.kinder || zeile.abgemeldet);
 
   // Wechselt die Reihenfolge, gleitet jede Zeile von ihrem alten Platz an den neuen
   const liste = useRef<HTMLUListElement>(null);
@@ -52,23 +60,22 @@ export function TagesZeilen({ anstehend, buehne, leer }: { anstehend: Anstehende
     }
   });
 
-  if (!folge.length)
-    return (
-      <>
-        <p className={klassen('border-y-2 text-20', kind ? 'mt-2 border-gruen-700 py-5' : 'mt-3 border-tinte py-6')}>{leer}</p>
-        {brett ? <Elternbrett brett={brett} jetzt={jetzt} /> : null}
-      </>
-    );
+  const linie = kind ? 'border-gruen-700' : 'border-tinte';
   return (
     <div className="@container">
-      <ul ref={liste} className={klassen('relative border-b-2', kind ? 'mt-2 border-gruen-700' : 'mt-2 border-tinte md:mt-3')}>
+      {folge.length ? null : (
+        <p className={klassen('border-t-2 text-20', linie, gewesen.length === 0 && 'border-b-2', kind ? 'mt-2 py-5' : 'mt-3 py-6')}>
+          {leer}
+        </p>
+      )}
+      <ul ref={liste} className={klassen('relative', alles.length > 0 && 'border-b-2', folge.length > 0 && 'mt-2 md:mt-3', linie)}>
         {folge.map((z, i) => (
           <li
             key={z.zeile.schluessel}
             data-zeile={z.zeile.schluessel}
             data-stand={z.stand}
             data-nah={istNah(z, jetzt) || undefined}
-            className={klassen('border-t-2', kind ? 'border-gruen-700' : 'border-tinte')}
+            className={klassen('border-t-2', linie)}
           >
             <TagesZeile
               z={z}
@@ -79,11 +86,83 @@ export function TagesZeilen({ anstehend, buehne, leer }: { anstehend: Anstehende
               schalter={schalter.has(z.zeile.schluessel)}
               abmelden={mitAbmeldung(z, schalter) ? abmelden : undefined}
             />
-            {i === 0 && brett ? <Elternbrett brett={brett} dran={z.zeile.dran} jetzt={jetzt} /> : null}
+            {brett && z === kinderstunde ? <Elternbrett brett={brett} dran={z.zeile.dran} jetzt={jetzt} /> : null}
           </li>
         ))}
+        {gewesen.length ? (
+          <li className={klassen('border-t-2', linie)}>
+            <Gewesen zeilen={gewesen} jetzt={jetzt} worte={worte} kind={kind} />
+          </li>
+        ) : null}
+      </ul>
+      {brett && !kinderstunde ? <Elternbrett brett={brett} jetzt={jetzt} /> : null}
+    </div>
+  );
+}
+
+/** „Heute gewesen“: eine Zeile am Ende. Wer da war und was noch einzutragen ist, bleibt lesbar */
+function Gewesen({ zeilen, jetzt, worte, kind }: { zeilen: Zeile[]; jetzt: number; worte: Zeilenworte; kind: boolean }) {
+  return (
+    <div
+      className={klassen(
+        'grid py-2.5 @xl:grid-cols-[12.5rem_minmax(0,1fr)] @xl:gap-x-3 @xl:py-1.5',
+        kind ? 'text-minze' : 'text-tinte-2 md:text-18',
+      )}
+    >
+      <p className="font-bold @xl:pt-2.5">{worte.gewesen}</p>
+      <ul>
+        {zeilen.map((z) => {
+          const { zeile } = z;
+          const wer = [
+            ...(zeile.kinder ?? []).map((k) => (k.eingetragen ? `${k.vorname}: ${k.eingetragen}` : k.vorname)),
+            ...(zeile.abgemeldet ?? []).map((k) => `${k.vorname}: ${worte.abgemeldet}`),
+          ].join(', ');
+          return (
+            <li
+              key={zeile.schluessel}
+              data-zeile={zeile.schluessel}
+              data-stand={z.stand}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 *:last:mb-1.5"
+            >
+              <a
+                href={zeile.href}
+                className={klassen(
+                  'flex min-h-12 min-w-0 flex-col justify-center py-1.5 leading-snug no-underline hover:underline',
+                  kind ? 'text-weiss outline-weiss hover:text-weiss' : 'text-tinte hover:text-tinte',
+                )}
+              >
+                <span className="font-bold">{zeile.titel}</span>
+                <span className={kind ? 'text-minze' : 'text-tinte-2'}>
+                  {[zeile.einzelheit, wer, zeile.eingetragen].filter(Boolean).join(' · ')}
+                </span>
+              </a>
+              {kind ? null : handlungenJetzt(z, jetzt).map((h) => <Griff key={h.href} h={h} laut />)}
+            </li>
+          );
+        })}
       </ul>
     </div>
+  );
+}
+
+/** Knopf unter einer Stunde („Anwesenheit öffnen“): gefüllt, solange etwas einzutragen ist */
+function Griff({ h, laut }: { h: Handlung; laut: boolean }) {
+  return (
+    <a
+      href={h.href}
+      className={klassen(
+        'inline-flex min-h-12 druck items-center justify-center gap-2 rounded-pill px-5 py-1.5 text-18 leading-tight font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) max-sm:flex-auto',
+        laut
+          ? 'bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss'
+          : 'border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss',
+      )}
+    >
+      <ClipboardCheck aria-hidden className="size-5 shrink-0" />
+      <span>
+        {h.text}
+        {h.zu ? <span className="sr-only">: {h.zu}</span> : null}
+      </span>
+    </a>
   );
 }
 
@@ -96,7 +175,7 @@ function TagesZeile({
   schalter,
   abmelden,
 }: {
-  z: Zeile;
+  z: Kommend;
   oben: boolean;
   jetzt: number;
   worte: Zeilenworte;
@@ -201,15 +280,7 @@ function TagesZeile({
               : 'grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-x-3 text-tinte hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:py-3 @xl:grid-cols-[12.5rem_minmax(0,1fr)_auto]',
           )}
         >
-          <span
-            className={klassen(
-              'zeit text-30 leading-none',
-              kind ? 'text-gold' : '@xl:text-48',
-              !kind && stand === 'vorbei' && 'text-tinte-2',
-            )}
-          >
-            {zeile.wann}
-          </span>
+          <span className={klassen('zeit text-30 leading-none', kind ? 'text-gold' : '@xl:text-48')}>{zeile.wann}</span>
           <span className="flex min-w-0 flex-col">
             <span className={klassen('font-display text-20 leading-tight font-bold', !kind && 'md:text-24')}>{zeile.titel}</span>
             {einzelheit}
@@ -232,28 +303,11 @@ function TagesZeile({
         />
       ) : null}
       {handlungen.length ? (
-        <span className={klassen('flex flex-wrap gap-2.5 pb-4 @xl:ps-[13.25rem]', oben && '@xl:pb-5')}>
-          {handlungen.map((h) => {
-            return (
-              <a
-                key={h.href}
-                href={h.href}
-                className={klassen(
-                  'inline-flex min-h-13 druck items-center justify-center gap-2 rounded-pill px-5 py-1.5 text-18 leading-tight font-bold no-underline transition duration-(--dauer-rueckmeldung) max-sm:flex-auto',
-                  !zeile.eingetragen
-                    ? 'bg-gruen-700 text-weiss hover:bg-gruen-800 hover:text-weiss'
-                    : 'border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50 hover:text-gruen-800',
-                )}
-              >
-                <ClipboardCheck aria-hidden className="size-5 shrink-0" />
-                <span>
-                  {h.text}
-                  {h.zu ? <span className="sr-only">: {h.zu}</span> : null}
-                </span>
-              </a>
-            );
-          })}
-        </span>
+        <div className={klassen('flex flex-wrap gap-2.5 pb-4 @xl:ps-[13.25rem]', oben && '@xl:pb-5')}>
+          {handlungen.map((h) => (
+            <Griff key={h.href} h={h} laut={!zeile.eingetragen} />
+          ))}
+        </div>
       ) : null}
       {anteil === null ? null : (
         <span aria-hidden className={klassen('tagesstrich', kind ? 'tagesstrich-lampe bg-gruen-800' : 'bg-gruen-100')}>
@@ -264,9 +318,9 @@ function TagesZeile({
   );
 }
 
-/** „beginnt um 16:00“, „läuft bis 17:30“, „vorbei seit 17:30“ – an einem anderen Tag Wochentag und Datum */
-function Zeitansage({ z: { zeile, stand }, worte, kind }: { z: Zeile; worte: Zeilenworte; kind: boolean }) {
-  const uhr = zeile.ganztaegig ? undefined : stand === 'laeuft' || stand === 'vorbei' ? zeile.ende : zeile.beginn;
+/** „beginnt um 16:00“, „läuft bis 17:30“ – an einem anderen Tag Wochentag und Datum */
+function Zeitansage({ z: { zeile, stand }, worte, kind }: { z: Kommend; worte: Zeilenworte; kind: boolean }) {
+  const uhr = zeile.ganztaegig ? undefined : stand === 'laeuft' ? zeile.ende : zeile.beginn;
   const wort = stand === 'spaeter' ? zeile.wochentag : uhr ? worte.stand[stand] : stand === 'heute' ? worte.heute : worte.kurz[stand];
   return (
     <span className={klassen('flex', kind ? 'flex-col gap-0.5' : 'items-baseline gap-2.5 @xl:flex-col @xl:gap-1')}>

@@ -82,7 +82,7 @@ test('ohne Konto: Einstufung, Fortschritt, Wortschatz, Quellen, Wissen, Koran un
   }
 
   await page.goto('/lern-app/de/islam');
-  await page.locator('main a[href="/lern-app/de/islam/ueben?l=islam.grund.test.l01"]').click();
+  await page.locator('main li a[href="/lern-app/de/islam/ueben?l=islam.grund.test.l01"]').click();
   await beantworteErste(page, de, { weiter: true });
 
   await page.goto('/lern-app/de/koran');

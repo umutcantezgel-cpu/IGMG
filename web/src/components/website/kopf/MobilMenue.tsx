@@ -15,8 +15,6 @@ type Texte = {
   navigation: string;
   spracheGruppe: string;
   mobilNavigation: string;
-  startseite: string;
-  gebetszeiten: string;
   suche: string;
   suchePlatzhalter: string;
   anmelden: string;
@@ -33,6 +31,9 @@ type MobilKonto = {
   abmelden: ReactNode;
 };
 
+/** Ziel auf der ersten Ebene (`Header`) */
+type Direktweg = { schluessel: string; label: string; href: string };
+
 const MENUE = 'mobil-menue';
 /** Der Browser öffnet und schließt die Schublade selbst, solange dieses Programm noch unterwegs ist (React kennt die Attribute noch nicht) */
 const befehl = (command: 'show-modal' | 'close') => ({ command, commandfor: MENUE });
@@ -43,6 +44,8 @@ const befehl = (command: 'show-modal' | 'close') => ({ command, commandfor: MENU
  * (F-18: ohne das verlässt der Fokus nach dem letzten Ziel das Dokument); Schließen gibt den Fokus an den Menü-Knopf
  * zurück. Öffnen (B-03, K-07): zwei Türflügel gleiten auseinander, dahinter treten die vier Gruppen gestaffelt
  * auf; Schließen: Die Flügel laufen wieder zusammen (`kopfzeile.css`).
+ * Zuoberst stehen die vier Wege, für die die meisten kommen (Startseite, Gebetszeiten, Veranstaltungen, Kontakt); in den Bereichen
+ * darunter kommen sie nicht noch einmal vor. Ganz unten: ob die Moschee gerade offen ist, dann „Anmelden“ (Welle 21).
  * Bereiche sind Überschriften (h3) mit Aufklapp-Knopf; immer nur einer ist offen. Sein Kopf rollt an den oberen Rand und haftet
  * dort, damit die Unterpunkte auch auf einem Telefon mit 640 px Höhe zu sehen sind.
  * Das Suchfeld öffnet das Suchfenster des Kopfs (`Suchfenster`); dazu geht das Menü zu, weil ein modaler Dialog alles andere sperrt.
@@ -50,8 +53,7 @@ const befehl = (command: 'show-modal' | 'close') => ({ command, commandfor: MENU
  */
 export function MobilMenue({
   menues,
-  startHref,
-  gebetszeitenHref,
+  direkt,
   anmeldenHref,
   konto,
   aktiv,
@@ -62,10 +64,10 @@ export function MobilMenue({
   vorabladen = true,
   schmuck,
   nacht,
+  moschee,
 }: {
   menues: Menue[];
-  startHref: string;
-  gebetszeitenHref: string;
+  direkt: Direktweg[];
   /** Konto-Anmeldung (Funktion `konten` an) oder Verwaltungsanmeldung */
   anmeldenHref: string;
   konto?: MobilKonto;
@@ -80,10 +82,13 @@ export function MobilMenue({
   schmuck?: ReactNode;
   /** Schalter der Nachtfassung (`Nachtschalter`), vom Server gerendert */
   nacht?: ReactNode;
+  /** Zeile „Fatih-Moschee Wetzlar, jetzt geöffnet“ (`gebetszeiten/MoscheeOffen`), vom Server gerendert */
+  moschee?: ReactNode;
 }) {
   const prefetch = vorabladen ? undefined : false;
   const dialog = useRef<HTMLDialogElement>(null);
-  const [offen, setOffen] = useState<string | null>(aktiv);
+  const obenAktuell = direkt.some((d) => d.schluessel === aktuell);
+  const [offen, setOffen] = useState<string | null>(obenAktuell ? null : aktiv);
   const rolle = useRef<HTMLDivElement>(null);
   /** Angetippter Bereich und seine Lage davor: Klappt darüber ein anderer zu, bleibt er unter dem Finger */
   const halt = useRef<{ fach: Element; oben: number } | null>(null);
@@ -174,7 +179,8 @@ export function MobilMenue({
         aria-labelledby="mobil-menue-titel"
         onKeyDown={fokusImKreis}
         onClick={(e) => {
-          if (e.target === dialog.current) schliessen();
+          // Neben die Schublade getippt oder auf den Weg zur Moschee (vom Server gerendert, ohne eigenes `onClick`)
+          if (e.target === dialog.current || (e.target as Element).closest('.menue-moschee a')) schliessen();
         }}
         className="schublade m-0 ml-auto h-dvh max-h-dvh w-full max-w-130 p-0 text-licht-text shadow-s3 outline-licht-text buehne-himmel backdrop:bg-tinte/60"
       >
@@ -270,35 +276,30 @@ export function MobilMenue({
             </button>
             <nav aria-label={texte.mobilNavigation} className="flex flex-col gap-4">
               <ul className="schublade-gruppe flex flex-col gap-1" style={gruppe(1)}>
-                <li>
-                  <NextLink
-                    href={startHref}
-                    prefetch={prefetch}
-                    onClick={schliessen}
-                    aria-current={aktuell === 'startseite' ? 'page' : undefined}
-                    className={zeile(aktuell === 'startseite')}
-                  >
-                    {texte.startseite}
-                    {haken(aktuell === 'startseite')}
-                  </NextLink>
-                </li>
-                <li>
-                  <NextLink
-                    href={gebetszeitenHref}
-                    prefetch={prefetch}
-                    onClick={schliessen}
-                    aria-current={aktuell === 'gebetszeiten' ? 'page' : undefined}
-                    className={zeile(aktuell === 'gebetszeiten')}
-                  >
-                    {texte.gebetszeiten}
-                    {haken(aktuell === 'gebetszeiten')}
-                  </NextLink>
-                </li>
+                {direkt.map((d) => {
+                  const hier = aktuell === d.schluessel;
+                  return (
+                    <li key={d.schluessel}>
+                      <NextLink
+                        href={d.href}
+                        prefetch={prefetch}
+                        onClick={schliessen}
+                        aria-current={hier ? 'page' : undefined}
+                        className={zeile(hier)}
+                      >
+                        {d.label}
+                        {haken(hier)}
+                      </NextLink>
+                    </li>
+                  );
+                })}
               </ul>
               <ul className="schublade-gruppe flex flex-col border-t border-licht-text/25" style={gruppe(2)}>
                 {menues.map((m) => {
                   const auf = offen === m.schluessel;
-                  const hier = aktiv === m.schluessel;
+                  const hier = !obenAktuell && aktiv === m.schluessel;
+                  const punkte = m.punkte.filter((p) => !direkt.some((d) => d.href === p.href));
+                  if (!punkte.length) return null;
                   return (
                     <li
                       key={m.schluessel}
@@ -322,7 +323,7 @@ export function MobilMenue({
                         hidden={!auf}
                         className="relative isolate flex flex-col px-1 pt-1 pb-34 outline-weiss sm:px-3"
                       >
-                        {m.punkte.map((p, i) => {
+                        {punkte.map((p, i) => {
                           const istAktuell = aktuell === p.schluessel;
                           return (
                             <li key={p.schluessel} className="menue-punkt" style={gruppe(i)}>
@@ -345,7 +346,7 @@ export function MobilMenue({
                           );
                         })}
                         {/* Szene des Bereichs wie im Klappfeld am Desktop; lazy, erst mit der geöffneten Gruppe geholt. Sie kommt zuletzt */}
-                        <li aria-hidden style={gruppe(m.punkte.length + 4)} className="menue-punkt absolute right-0 bottom-0 -z-10 w-48">
+                        <li aria-hidden style={gruppe(punkte.length + 4)} className="menue-punkt absolute right-0 bottom-0 -z-10 w-48">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={`/gestaltung/menue-${m.schluessel}.svg`}
@@ -362,12 +363,17 @@ export function MobilMenue({
                 })}
               </ul>
             </nav>
+            {moschee ? (
+              <div className="schublade-gruppe menue-moschee mt-auto" style={gruppe(3)}>
+                {moschee}
+              </div>
+            ) : null}
             {konto ? null : (
               <NextLink
                 href={anmeldenHref}
                 prefetch={false}
-                style={gruppe(3)}
-                className="schublade-gruppe inline-flex min-h-14 shrink-0 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf knopf-licht px-6 text-20 font-bold text-licht-knopf-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text"
+                style={gruppe(4)}
+                className="schublade-gruppe inline-flex min-h-12 shrink-0 druck items-center justify-center gap-2 rounded-pill border-2 border-licht-text/50 px-6 text-18 font-bold text-licht-text no-underline outline-licht-text transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text"
               >
                 <LogIn aria-hidden className="size-5" />
                 {texte.anmelden}

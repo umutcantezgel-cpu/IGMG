@@ -530,7 +530,7 @@ export function SeitenFormular({
         }
         vorschau={id('vorschau')}
       >
-        <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? tf('erstellen') : tf('speichern')}</Speicherknopf>
+        <Speicherknopf>{modus === 'neu' ? tf('erstellen') : tf('speichern')}</Speicherknopf>
       </SpeicherBalken>
     </form>
   );

@@ -1,8 +1,9 @@
 'use client';
 
 import { Check, Clock, type LucideIcon, Mail, Minus } from 'lucide-react';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Speichergriff } from '@/components/verwaltung/Speichergriff';
 import { useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import type { AnwesenheitsStatus } from '@/lib/lernen/termine';
 import { klassen } from '@/lib/klassen';
@@ -51,13 +52,30 @@ const UMRISS = 'border-rand bg-weiss text-tinte hover:border-gruen-700 hover:bg-
  * Breite – so stehen sie in allen Zeilen spaltengleich, das Häkchen liegt innerhalb der Schalterbreite. Am Telefon
  * (`.anwesenheit-*`, unterricht.css) ist jedes Kind eine Zeile: Name, daneben vier Zeichen; „Alle da“ und „Anwesenheit
  * speichern“ kleben über der Daumenleiste. „Eingetragen“ zählt, wer gespeichert, abgemeldet oder eben angetippt ist.
+ * Der Knopf ist gefüllt, solange etwas offen ist (`Speichergriff`); danach steht daneben `weiter`, der Weg zur Gruppe.
  */
-export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: string; zeilen: Zeile[]; texte: AnwesenheitsTexte }) {
+export function AnwesenheitErfassen({
+  terminId,
+  zeilen,
+  texte,
+  weiter,
+}: {
+  terminId: string;
+  zeilen: Zeile[];
+  texte: AnwesenheitsTexte;
+  weiter?: ReactNode;
+}) {
   const [stand, setStand] = useState<Record<string, AnwesenheitsStatus>>(() =>
     Object.fromEntries(zeilen.map((z) => [z.lernendeId, z.status])),
   );
   const [meldung, setMeldung] = useState<{ text: string; fehler: boolean } | null>(null);
   const [sendet, setSendet] = useState(false);
+  // Was zuletzt gespeichert wurde; fehlt noch ein Kind, ist auch die Vorbelegung noch nicht gespeichert
+  const [gesichert, setGesichert] = useState<{ am?: number; inhalt: string | null }>(() => ({
+    inhalt: zeilen.every((z) => z.erfasst) ? JSON.stringify(stand) : null,
+  }));
+  const offen = JSON.stringify(stand) !== gesichert.inhalt;
+  const zurGruppe = Boolean(weiter && gesichert.am && !offen);
   const [eingetragen, setEingetragen] = useState<ReadonlySet<string>>(
     () => new Set(zeilen.filter((z) => z.erfasst || z.fehlmeldung).map((z) => z.lernendeId)),
   );
@@ -81,12 +99,16 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
     if (sendet) return;
     setSendet(true);
     setMeldung(null);
+    const inhalt = JSON.stringify(stand);
     const r = await speichereAnwesenheit({
       terminId,
       eintraege: Object.entries(stand).map(([lernendeId, status]) => ({ lernendeId, status })),
     }).catch(() => null);
     setSendet(false);
-    if (r?.ok) setEingetragen(new Set(zeilen.map((z) => z.lernendeId)));
+    if (r?.ok) {
+      setEingetragen(new Set(zeilen.map((z) => z.lernendeId)));
+      setGesichert({ am: Date.now(), inhalt });
+    }
     setMeldung(r?.ok ? { text: texte.gespeichert, fehler: false } : { text: texte.fehler, fehler: true });
   }
 
@@ -199,26 +221,35 @@ export function AnwesenheitErfassen({ terminId, zeilen, texte }: { terminId: str
         <p className="text-16 leading-tight font-bold text-balance tabular-nums sm:hidden" hidden={meldung !== null}>
           {texte.eingetragen.replace('{eingetragen}', String(eingetragen.size)).replace('{gesamt}', String(zeilen.length))}
         </p>
-        <button
-          type="button"
-          onClick={alleDa}
-          className="min-h-14 druck cursor-pointer rounded-pill border-2 border-tinte px-4 text-16 leading-tight font-bold whitespace-nowrap text-tinte sm:hidden"
-        >
-          {texte.alleAnwesend}
-        </button>
+        {zurGruppe ? null : (
+          <button
+            type="button"
+            onClick={alleDa}
+            className="min-h-14 druck cursor-pointer rounded-pill border-2 border-tinte px-4 text-16 leading-tight font-bold whitespace-nowrap text-tinte sm:hidden"
+          >
+            {texte.alleAnwesend}
+          </button>
+        )}
         {/* Gesperrt nur über aria-disabled (Z-07 F-2, WCAG 2.4.3): Ein `disabled` nähme dem gedrückten Knopf den Fokus, er
             fiele auf <body>. So bleibt der Fokus auf dem Knopf, und „Gespeichert.“ wird über role=status angesagt. */}
-        <button
+        <Speichergriff
           type="button"
+          gross
+          ohneZeichen
+          offen={offen}
+          laeuft={sendet}
+          gespeichert={gesichert.am}
+          fertig={texte.gespeichert.replace(/\.$/, '')}
           onClick={() => void speichern()}
-          aria-disabled={sendet || undefined}
-          className="min-h-14 druck cursor-pointer rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 aria-disabled:cursor-wait aria-disabled:opacity-60 max-sm:px-4 max-sm:text-16 max-sm:leading-tight max-sm:text-balance"
+          className="max-sm:px-4 max-sm:text-16 max-sm:text-balance"
         >
           {texte.speichern}
-        </button>
+        </Speichergriff>
         <p role="status" className={klassen('text-16 font-bold max-sm:leading-tight', meldung?.fehler ? 'text-fehler' : 'text-gruen-800')}>
           {meldung?.text}
         </p>
+        {/* Nach dem Speichern kommt mit der Tabulatortaste als Nächstes der Weg zur Gruppe; am Telefon steht er statt „Alle da“ */}
+        {zurGruppe ? <span className="grid max-sm:-order-1">{weiter}</span> : null}
       </div>
     </section>
   );

@@ -155,8 +155,8 @@ export function GruppeInsel({
 
   const knopf =
     'inline-flex min-h-12 druck items-center gap-2 rounded-pill px-6 text-18 font-bold aria-disabled:cursor-wait aria-disabled:bg-linie aria-disabled:text-tinte-2';
-  const haupt = `${knopf} bg-gruen-700 text-weiss hover:bg-gruen-800`;
-  const neben = `${knopf} border-2 border-tinte bg-weiss text-tinte hover:bg-gruen-100`;
+  const haupt = `${knopf} bg-gruen-950 text-weiss hover:bg-gruen-800`;
+  const neben = `${knopf} border-2 border-gruen-950 bg-weiss text-gruen-950 hover:bg-gruen-950 hover:text-weiss`;
   const anmeldeAdresse = `/lern-app/${ui}/anmelden?weiter=${encodeURIComponent(`/lern-app/${ui}/gruppe`)}`;
 
   const liste = (plaetze: ListenPlatz[]) =>

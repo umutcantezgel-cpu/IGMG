@@ -22,7 +22,7 @@ const DINGE: Record<Schulding, ReactNode> = {
     <g transform="rotate(4 140 80)">
       <rect x="106" y="20" width="70" height="110" rx="5" className="fill-salbei" />
       <path d="M106 25A5 5 0 0 1 111 20H117V130H106Z" className="fill-zypresse" />
-      <rect x="126" y="34" width="40" height="24" rx="3" className="fill-papier" />
+      <rect x="126" y="34" width="40" height="24" rx="3" className="fill-(--tag-papier)" />
       <path d="M132 42H160M132 50H150" strokeWidth="3" strokeLinecap="round" className="stroke-salbei" />
     </g>
   ),
@@ -31,13 +31,13 @@ const DINGE: Record<Schulding, ReactNode> = {
       <path d="M201 34L210 12L219 34Z" className="fill-lampe" />
       <path d="M206.5 21L210 12L213.5 21Z" className="fill-tinte" />
       <path d="M201 34H219V130H201Z" className="fill-koralle" />
-      <path d="M207 34H213V130H207Z" className="fill-papier/30" />
+      <path d="M207 34H213V130H207Z" className="fill-(--tag-papier)/30" />
     </g>
   ),
   dose: (
     <g transform="rotate(-3 186 90)">
       <rect x="152" y="66" width="62" height="64" rx="9" className="fill-minze" />
-      <path d="M152 75A9 9 0 0 1 161 66H205A9 9 0 0 1 214 75V84H152Z" className="fill-papier" />
+      <path d="M152 75A9 9 0 0 1 161 66H205A9 9 0 0 1 214 75V84H152Z" className="fill-(--tag-papier)" />
       <rect x="175" y="78" width="16" height="16" rx="3" className="fill-gold" />
     </g>
   ),
@@ -105,7 +105,7 @@ export function Schultasche({
       <circle cx="140" cy="160" r="10" strokeWidth="5" className="fill-gruen-950 stroke-gold" />
       <rect x="78" y="190" width="124" height="36" rx="8" className="fill-tinte/25" />
       <g className="tasche-ding tasche-schild" style={ab(1)}>
-        <rect x="82" y="193" width="116" height="30" rx="4" className="fill-papier" />
+        <rect x="82" y="193" width="116" height="30" rx="4" className="fill-(--tag-papier)" />
         {schild ? (
           <text
             x="140"

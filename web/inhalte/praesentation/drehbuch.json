@@ -114,7 +114,7 @@
         },
         {
           "id": "kalender-2",
-          "ziel": "#kalender-hinweis",
+          "ziel": "#kalender-besondere",
           "text": {
             "de": "Besondere Tage gelten als vorläufig, bis der Imam sie bestätigt hat.",
             "tr": "Mübarek gün ve geceler, imam onaylayana kadar geçici olarak gösterilir."
@@ -155,7 +155,7 @@
         {
           "id": "koran-3",
           "seite": { "de": "/hadith", "tr": "/tr/hadis" },
-          "ziel": "#hadith-sammlung",
+          "ziel": "aside[aria-labelledby=\"hadith-fakten\"]",
           "text": {
             "de": "Dazu kommt die Hadith-Sammlung Sahih al-Bukhari im arabischen Wortlaut – 7.580 Hadithe.",
             "tr": "Buna ek olarak Sahîh-i Buhârî, 7.580 hadisiyle Arapça aslından okunabiliyor."

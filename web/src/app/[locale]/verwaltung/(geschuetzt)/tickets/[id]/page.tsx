@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { KommentarFormular } from '@/components/verwaltung/tickets/KommentarFormular';
-import { PILLE, PRIORITAET_TON, STATUS_TON, ticketNummer } from '@/components/verwaltung/tickets/anzeige';
+import { Statusstern, TICKET_STERN } from '@/components/verwaltung/register/Statusstern';
+import { PILLE, PRIORITAET_TON, ticketNummer } from '@/components/verwaltung/tickets/anzeige';
 import { StatusFormular } from '@/components/verwaltung/tickets/StatusFormular';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -56,9 +57,9 @@ export default async function TicketDetail({ params, searchParams }: PageProps<'
             {t(`typ.${d.typ}`)} · {organisation}
           </p>
           <h1 className="text-30 break-words md:text-36">{d.titel}</h1>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className={cn(PILLE, PRIORITAET_TON[d.prioritaet])}>{t(`prioritaet.${d.prioritaet}`)}</span>
-            <span className={cn(PILLE, STATUS_TON[d.status])}>{t(`status.${d.status}`)}</span>
+            <Statusstern ton={TICKET_STERN[d.status]}>{t(`status.${d.status}`)}</Statusstern>
           </div>
         </div>
       </div>

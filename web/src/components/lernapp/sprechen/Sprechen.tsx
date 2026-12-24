@@ -30,9 +30,11 @@ type Modus =
 
 type Phase = 'start' | 'aufnahme' | 'verarbeitung' | 'ergebnis';
 
-const KNOPF = 'min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-6 font-bold text-gruen-800 hover:bg-gruen-50';
-const HAUPT = 'min-h-12 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800';
-const LEISE = 'min-h-11 font-bold text-gruen-800 underline underline-offset-4';
+const KNOPF =
+  'min-h-12 druck rounded-pill border-2 border-gruen-950 bg-weiss px-6 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss';
+const HAUPT = 'min-h-12 druck rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss hover:bg-gruen-800';
+const LEISE =
+  'min-h-12 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current';
 /**
  * Höchstlänge einer Aufnahme in Sekunden (ADR 0042, Fortschreibung S2: Schutz vor Halluzination). Stufe C N9b: vorher
  * angekündigt; als wesentliche Grenze von WCAG 2.2.1 ausgenommen (ENTSCHEIDUNGEN L3-E17: Erkennungsfenster, unbegrenzt

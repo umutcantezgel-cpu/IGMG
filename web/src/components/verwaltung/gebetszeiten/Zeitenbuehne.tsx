@@ -1,4 +1,4 @@
-import { ArrowUpRight, MonitorPlay } from 'lucide-react';
+import { ArrowRight, MonitorPlay } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Himmel } from '@/components/website/ornament/Himmel';
@@ -40,7 +40,7 @@ export async function Zeitenbuehne({ tage, jetzt, fakten }: { tage: GebetszeitTa
             <div className="flex flex-wrap gap-x-6">
               <NextLink href="/gebetszeiten" className={LINK}>
                 {t('oeffentlich')}
-                <ArrowUpRight aria-hidden className="size-5" />
+                <ArrowRight aria-hidden className="size-5" />
               </NextLink>
               <NextLink href="/gebetszeiten/anzeige" prefetch={false} className={LINK}>
                 {t('vollbild')}

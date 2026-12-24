@@ -13,17 +13,10 @@ export const PRIORITAET_TON: Record<TicketPrioritaet, string> = {
   dringend: 'bg-fehler text-weiss',
 };
 
-export const STATUS_TON: Record<TicketStatus, string> = {
-  offen: 'bg-info-toenung text-info',
-  in_bearbeitung: 'bg-warnung-toenung text-warnung',
-  geloest: 'bg-gruen-50 text-gruen-800',
-  geschlossen: 'bg-sand text-tinte-2',
-};
-
 /** Farbe der Laufzettel im Fach, je Stand */
 export const STATUS_FUELLUNG: Record<TicketStatus, string> = {
-  offen: 'fill-kobalt',
-  in_bearbeitung: 'fill-koralle',
+  offen: 'fill-gold',
+  in_bearbeitung: 'fill-salbei',
   geloest: 'fill-gruen-700',
   geschlossen: 'fill-tinte-3',
 };

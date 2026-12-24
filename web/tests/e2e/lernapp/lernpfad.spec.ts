@@ -17,7 +17,7 @@ test('Stufe aufklappen per Tastatur: alle Stationen, Knöpfe erreichbar, axe', a
   test.setTimeout(90_000);
   const lernpfad = `/lern-app/de/${KURS}`;
   await page.goto(lernpfad);
-  await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toBeVisible({ timeout: 15_000 });
   const v = (await page.evaluate(async (k) => (await fetch(`/lern-app/pakete/${k}`)).json(), KURS)) as Verzeichnis;
   const zahl = (stufe: string) => v.einheiten.filter((e) => e.stufe === stufe).length;
   expect(zahl('a2')).toBeGreaterThan(4);

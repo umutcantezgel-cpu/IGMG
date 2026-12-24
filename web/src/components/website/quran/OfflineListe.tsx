@@ -39,7 +39,7 @@ export function OfflineListe({ texte }: { texte: Texte }) {
   return (
     <section aria-labelledby="offline-titel" className="flex flex-col gap-4 border-t-2 border-tinte pt-5">
       <h2 id="offline-titel" className="flex items-center gap-3 text-24 leading-tight font-bold">
-        <CloudOff aria-hidden className="size-7 shrink-0 text-kobalt" />
+        <CloudOff aria-hidden className="size-7 shrink-0 text-gruen-700" />
         {texte.liste}
       </h2>
       <ul className="flex flex-col divide-y-2 divide-linie">

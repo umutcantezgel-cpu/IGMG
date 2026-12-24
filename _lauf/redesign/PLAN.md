@@ -47,7 +47,7 @@ Nachbauten einzelner Seiten.
 | 18 | Schreiben mit echter Vorschau (Ankündigungen, Newsletter, freie Seiten), Kapitel in langen Formularen, Medienwand, Leerstände der Lern-App | fertig |
 | 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | fertig |
 | 20 | Vier Menschen gehen ihre Wege: Alter des Kindes, Kinder abmelden, „Nächster Unterricht“, Anwesenheit am Telefon, Modellwerkstatt (`WELLE-20.md`) | fertig |
-| 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | in Arbeit |
+| 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf

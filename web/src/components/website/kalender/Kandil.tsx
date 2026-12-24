@@ -54,31 +54,19 @@ const RAHMEN = '-72 0 144 262';
 /**
  * Kandil (Welle 17, ADR 0055): eine Lampe aus gelochtem Messing an einem Faden, je besonderem Tag eine eigene Lochung. Vorbild sind
  * die durchbrochenen Moscheelampen, deren Licht als Muster auf der Wand liegt. Rein dekorativ; Datum und Name stehen daneben als
- * Text. `klein`: im Register, ohne Muster an der Wand. Wie hell sie brennt, steht in `kandil.css` (`data-naechste`, Zeiger, Wischen).
+ * Text. Wie hell sie brennt, steht in `kandil.css` (`data-naechste`, Zeiger, Wischen).
  */
-export function Kandil({
-  kennung,
-  lochung,
-  klein = false,
-  className,
-}: {
-  kennung: string;
-  lochung: Lochung;
-  klein?: boolean;
-  className?: string;
-}) {
+export function Kandil({ kennung, lochung, className }: { kennung: string; lochung: Lochung; className?: string }) {
   const id = `kandil-${kennung}`;
-  const l = lampe(lochung, !klein);
+  const l = lampe(lochung);
   const fuss = l.unten - 206;
   return (
-    <span aria-hidden className={klassen('kandil', klein && 'kandil-klein', className)}>
-      {klein ? null : (
-        <span className="kandil-licht kandil-wand">
-          <span className="kandil-hell">
-            <Scheibe lochung={lochung} id={id} />
-          </span>
+    <span aria-hidden className={klassen('kandil', className)}>
+      <span className="kandil-licht kandil-wand">
+        <span className="kandil-hell">
+          <Scheibe lochung={lochung} id={id} />
         </span>
-      )}
+      </span>
       <span className="kandil-haengt">
         <svg viewBox={RAHMEN}>
           <defs>

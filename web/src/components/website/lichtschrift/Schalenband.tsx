@@ -1,5 +1,5 @@
 import '@/app/gestaltung/lichtschrift.css';
-import { ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUp, ExternalLink } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -59,7 +59,7 @@ export async function Schalenband() {
                         <span className="sr-only">, {t('extern')}</span>
                       </span>
                     </span>
-                    <ArrowUpRight aria-hidden className="mt-0.5 size-5 shrink-0" />
+                    <ExternalLink aria-hidden className="mt-0.5 size-5 shrink-0" />
                   </a>
                 </li>
               ))}

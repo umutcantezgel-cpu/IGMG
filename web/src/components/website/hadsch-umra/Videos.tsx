@@ -31,7 +31,7 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
     <div className="flex min-w-0 flex-col gap-10 max-md:gap-6">
       {/* Der volle Hinweis zur Datenübertragung steht einmal groß vor den Videos, an jedem Knopf der kurze (gestufte Information) */}
       <p className="grid max-w-einleitung grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-18 text-pretty md:text-20">
-        <ShieldCheck aria-hidden className="mt-0.5 size-8 text-kobalt" />
+        <ShieldCheck aria-hidden className="mt-0.5 size-8 text-gruen-700" />
         {te('hinweis')}
       </p>
       <ul className={cn('haus-wisch grid gap-x-8 gap-y-10 md:grid-cols-2', videos.length % 3 === 2 && 'lg:grid-cols-6')}>
@@ -42,7 +42,7 @@ export async function Videos({ videos, sprache }: { videos: HadschUmraInhalt['vi
             <li
               key={v.youtubeId}
               className={cn(
-                'flex min-w-0 flex-col [&_button:hover]:bg-gold',
+                'flex min-w-0 flex-col [&_button:hover]:bg-gold [&_button:hover]:text-(--tag-tinte)',
                 // Fünf Videos: zwei große über drei kleineren (ab lg)
                 i === 0 && videos.length % 2 === 1 && 'md:max-lg:col-span-2',
                 videos.length % 3 === 2 && (i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'),

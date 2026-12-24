@@ -43,13 +43,6 @@ export function neuesteHutba(eintraege: readonly DachverbandEintrag[], heute: st
   return sichtbareEintraege(eintraege, heute).find((e) => e.art === 'hutba') ?? null;
 }
 
-/** Sichtbare Gemeinschaftsthemen (alle Arten außer Hutba), neueste zuerst, höchstens `anzahl`. */
-export function gemeinschaftsthemen(eintraege: readonly DachverbandEintrag[], heute: string, anzahl: number): DachverbandEintrag[] {
-  return sichtbareEintraege(eintraege, heute)
-    .filter((e) => e.art !== 'hutba')
-    .slice(0, anzahl);
-}
-
 /** Sichtbare Einträge für eine Organisationsseite (leer bei der AT oder ohne passende Einträge). */
 export function fuerOrganisation(
   eintraege: readonly DachverbandEintrag[],

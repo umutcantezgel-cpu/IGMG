@@ -62,30 +62,32 @@ function Nachbar({ thema, k, text }: { thema: ThemaAnzeige; k: -1 | 1; text: str
 }
 
 /**
- * Kopf einer Themenseite (ADR 0055, Welle 16): die Wand mit den Nischen aller Themen, und man steht vor einer. Sie ist groß und
+ * Kopf einer Themenseite (ADR 0055, Welle 16): die Wand mit den Nischen der Themen, und man steht vor einer. Sie ist groß und
  * erleuchtet, links und rechts stehen das vorige und das nächste Thema im Halbdunkel und sind die Wege dorthin; dahinter läuft die
  * Wand weiter. Beim Wechsel tragen die Nischen beider Seiten denselben Übergangsnamen, darum wandert die Wand (`wissen.css`).
- * Am ersten und letzten Thema bleibt der nächste Bogen leer. Server-Komponente ohne Client-Code (K-12).
+ * Am ersten und letzten Thema bleibt der nächste Bogen leer. `kurz`: halbe Höhe für Themen ohne Text (Welle 21). Server-Komponente ohne Client-Code (K-12).
  */
 export function Nischenwand({
   themen,
   aktuell,
   kennung,
   untertitel,
+  kurz,
   texte,
 }: {
-  /** Alle sichtbaren Themen in der Reihenfolge der Übersicht */
+  /** Themen mit Text und das eigene, in der Reihenfolge der Übersicht: Jeder Nachbar führt zu einem Text */
   themen: ThemaAnzeige[];
   aktuell: ThemaAnzeige;
   kennung: string;
   untertitel?: Anzeige | null;
+  kurz?: boolean;
   texte: { vorher: string; naechster: string; weitere: string };
 }) {
   const hier = themen.findIndex((th) => th.schluessel === aktuell.schluessel);
   const thema = (k: number) => (hier < 0 ? undefined : themen[hier + k]);
   const [vorher, naechster] = [thema(-1), thema(1)];
   return (
-    <section aria-labelledby="thema-titel" className="nischenwand">
+    <section aria-labelledby="thema-titel" data-kurz={kurz ? '' : undefined} className="nischenwand">
       <div aria-hidden className="nischenwand-muster">
         <Gitter art="acht" groesse={132} winkel={67.5} strich={1.6} className="size-full" />
       </div>

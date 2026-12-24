@@ -4,7 +4,6 @@ import {
   datumAnzeige,
   freitagAb,
   fuerOrganisation,
-  gemeinschaftsthemen,
   giltNoch,
   linkFuer,
   neuesteHutba,
@@ -145,10 +144,6 @@ describe('Auswahl', () => {
     ).toBeNull();
   });
 
-  it('Gemeinschaftsthemen: alles außer Hutba, höchstens die gewünschte Anzahl', () => {
-    expect(gemeinschaftsthemen(liste, HEUTE, 3).map((e) => e.schluessel)).toEqual(['heute-letzter', 'thema-monat', 'jugend-1']);
-  });
-
   it('Organisationen: KT Frauen, GT Jugend, KGT junge Frauen, AT nichts', () => {
     expect(ART_DER_ORGANISATION).toEqual({ at: null, kt: 'frauen', gt: 'jugend', kgt: 'frauenjugend' });
     expect(fuerOrganisation(liste, 'kt', HEUTE).map((e) => e.schluessel)).toEqual(['frauen-1']);
@@ -233,11 +228,6 @@ describe('Seed', () => {
     }
     expect(fuerOrganisation(inhalt.eintraege, 'kt', '2026-10-28').map((e) => e.titel.de)).toEqual(['Bayram unter Nachbarn']);
     expect(fuerOrganisation(inhalt.eintraege, 'at', '2026-10-28')).toEqual([]);
-    expect(gemeinschaftsthemen(inhalt.eintraege, '2026-10-28', 3).map((e) => e.schluessel)).toEqual([
-      'tag-der-offenen-moschee-2026',
-      'emissionsfreie-woche-2026',
-      'klima-ratgeber-2026',
-    ]);
   });
 
   it('nichts Politisches: keine Pressemitteilung zu Wahlen oder Politik, keine SES Academy', () => {

@@ -27,8 +27,8 @@ Pfade ohne Zusatz gelten ab `web/`.
 - Die Kartusche (`.rounded-pill` mit `px-4` bis `px-8`) und das Gewicht der Überschriften in `globals.css` bleiben, wie sie sind: Der Eingriff träfe
   jede Seite, der Gewinn wäre klein.
 - Zentrale Dateien ändert nur Block A (`messages/{de,tr,en}.json`) oder die Leitung am Ende (`globals.css`, `neu-uebersetzt.json`,
-  `messages/lernapp/entwurf.json`, `tests/unit/bewegung-regeln.test.ts`). Für die Veranstaltungen gibt es dafür `messages/bereiche/termine.json`
-  (Namensraum `termine`, Block B).
+  `messages/lernapp/entwurf.json`, `tests/unit/bewegung-regeln.test.ts`). Für die Veranstaltungen gibt es dafür `messages/bereiche/terminliste.json`
+  (Namensraum `terminliste`, Block B).
 - Was früher gelobt wurde, bleibt: Fächerwand, Nischenwand, Schlüsselbrett, Kartei, Tor, Torweg, Reise, Brunnen-Zeichnung. Kleiner und an der richtigen
   Stelle ja, weg nein – außer der Auftrag sagt es ausdrücklich.
 

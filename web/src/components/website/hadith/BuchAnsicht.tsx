@@ -130,7 +130,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
             <Link
               href={buchTeilZiel(b.nr, teil + 1)}
               rel="next"
-              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-pill bg-zypresse px-7 py-3 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+              className="inline-flex min-h-12 druck items-center gap-2 self-end rounded-pill bg-gruen-950 px-7 py-3 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
             >
               {t('weiter', { teil: teil + 1 })}
               <ArrowRight aria-hidden className="size-5" />

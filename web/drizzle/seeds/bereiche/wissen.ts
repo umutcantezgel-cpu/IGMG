@@ -38,7 +38,7 @@ const THEMEN: ThemaQuelle[] = [
   { slug: 'worship', de: 'Gottesdienst', tr: 'İbadet', en: 'Worship', sortierung: 5 },
   { slug: 'faith', de: 'Glaube (Iman)', tr: 'İman', en: 'Faith (Iman)', sortierung: 6 },
   { slug: 'islam', de: 'Islam', tr: 'İslam', en: 'Islam', sortierung: 7 },
-  { slug: 'quran', de: 'Koran', tr: 'Kuran', en: 'Quran', sortierung: 8 },
+  { slug: 'quran', de: 'Koran', tr: 'Kur’an', en: 'Quran', sortierung: 8 },
   { slug: 'prophet', de: 'Prophet Muhammad', tr: 'Muhammed (s.a.v.)', en: 'Prophet Muhammad', sortierung: 9 },
   { slug: 'sunnah', de: 'Sunna', tr: 'Sünnet', en: 'Sunnah', sortierung: 10 },
   { slug: 'community', de: 'Gemeinschaft', tr: 'Toplum', en: 'Community', sortierung: 11 },
@@ -108,7 +108,7 @@ const ARTIKEL = [
   {
     schluessel: 'artikel-5',
     thema: 'quran',
-    titel: { de: 'Der Koran: Aufbau und Inhalt', tr: 'Kuran: Yapısı ve İçeriği', en: 'The Quran: Structure and Content' },
+    titel: { de: 'Der Koran: Aufbau und Inhalt', tr: 'Kur’an: Yapısı ve İçeriği', en: 'The Quran: Structure and Content' },
     autor: '[Name – Autor/in 5]',
     lesezeit: '9 min',
     datum: '2024-01-05',

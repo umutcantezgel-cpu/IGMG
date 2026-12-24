@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -6,6 +7,7 @@ import { LeerHinweis } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { AnwesenheitErfassen, type AnwesenheitsTexte } from '@/components/unterricht/AnwesenheitErfassen';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
@@ -94,6 +96,15 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
             fehlmeldung,
           }))}
           texte={texte}
+          weiter={
+            <Link
+              href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } }}
+              className="inline-flex min-h-14 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
+            >
+              {t('anwesenheit.zurueck')}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          }
         />
       ) : (
         <LeerHinweis text={t('anwesenheit.leer')} rahmen />

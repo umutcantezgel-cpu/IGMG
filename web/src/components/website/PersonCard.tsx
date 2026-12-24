@@ -81,19 +81,14 @@ export async function PersonCard({ person, variante, sprache }: { person: Person
   const titel = name ?? rolle;
   if (!titel) return null;
 
-  // Chronik ohne Namen: Die Rolle ist in jeder Zeile gleich – sie steht leise über der Arbeit, die trägt die Zeile
+  // Chronik ohne Namen: Die Rolle ist in jeder Zeile gleich – sie bleibt Überschrift für Vorlesehilfen, zu sehen sind die Jahre
   const leise = leader && !name;
 
   const kopf = (
-    <div className="flex flex-col gap-1">
+    <div className={leise ? 'sr-only' : 'flex flex-col gap-1'}>
       <h3
         lang={name ? undefined : rollenSprache}
-        className={cn(
-          'text-balance break-words',
-          leise
-            ? 'font-text text-18 leading-tight font-normal tracking-normal text-tinte-2'
-            : cn('font-bold', leader ? 'text-24 leading-snug md:text-30' : 'kissen-titel'),
-        )}
+        className={cn('font-bold text-balance break-words', leader ? 'text-24 leading-snug' : 'kissen-titel')}
       >
         {titel}
       </h3>
@@ -110,21 +105,24 @@ export async function PersonCard({ person, variante, sprache }: { person: Person
       <article data-variante={variante} className="silsile-glied">
         {person.zeitraum ? <Medaillon zeitraum={person.zeitraum} jahre={person.jahre ?? 1} aktuell={person.aktuell} /> : <span />}
         <div className="silsile-text">
-          {/* Ab 64rem trägt die Zeile ihre Jahre selbst, das Medaillon gibt es nur darunter */}
-          {person.zeitraum ? <p className="amtsliste-jahre zeit text-anzeige-64 leading-none! font-bold">{person.zeitraum}</p> : null}
-          {kopf}
-          {eintraege.length ? (
-            <>
-              <h4 className="sr-only">{t('errungenschaften')}</h4>
-              <ul className="flex flex-col gap-1.5 text-18 leading-snug font-medium md:text-24">
-                {eintraege.map((e, i) => (
-                  <li key={i} lang={e.lang} className="text-pretty">
-                    {e.text}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
+          {/* Ab 64rem trägt die Zeile ihre Jahre selbst (links), das Medaillon gibt es nur darunter */}
+          {person.zeitraum ? <p className="amtsliste-jahre zeit text-30 leading-none! font-bold">{person.zeitraum}</p> : null}
+          <div className="flex min-w-0 flex-col gap-1">
+            {kopf}
+            {eintraege.length ? (
+              <>
+                <h4 className="sr-only">{t('errungenschaften')}</h4>
+                {/* Stichworte als laufende Zeile mit Punkten */}
+                <ul className="silsile-werke text-18 leading-snug font-medium md:text-20">
+                  {eintraege.map((e, i) => (
+                    <li key={i} lang={e.lang}>
+                      {e.text}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
         </div>
       </article>
     );

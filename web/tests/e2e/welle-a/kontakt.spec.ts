@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import kontakt from '../../../messages/bereiche/kontakt.json';
 
 /**
- * E2E Welle A (Kennung A23b), Ablauf 5: Kontakt. Die Kartenfläche der Anfahrt zeigt den Hinweis zur Datenübertragung;
+ * E2E Welle A (Kennung A23b), Ablauf 5: Kontakt. Der Abschnitt „Anfahrt“ steht erst mit Anschrift oder Lage da (Welle 21, B3), seine
+ * Kartenfläche zeigt den Hinweis zur Datenübertragung;
  * beim Laden der Seite gibt es keine Anfrage an fremde Hosts (die Karte lädt erst nach einem Klick). Angaben, die noch
  * Platzhalter „[…]“ der Gemeinde sind, erscheinen nicht. Texte aus messages/bereiche/kontakt.json (de).
  */
@@ -29,16 +30,49 @@ test('Kartenfläche der Anfahrt zeigt den Hinweis zur Datenübertragung', async 
   await expect(anfahrt.getByText(t.karte.hinweis, { exact: true })).toBeVisible();
 });
 
-test('ohne bestätigte Koordinaten gibt es keine Kartenfläche und keinen Ladeknopf', async ({ page }) => {
-  // Negativfall zum Hinweis: Solange die Lage nicht bestätigt ist (M-010), gibt es weder Einbettung noch Ladeknopf –
-  // und auch keine Ersatzfläche: Die Anfahrt zeigt nur die Wege, ohne Platzhalter „[…]“.
+test('ohne Anschrift und Koordinaten gibt es keinen Abschnitt „Anfahrt“, kein Schild dorthin und keine Karte', async ({ page }) => {
+  // Negativfall zum Hinweis: Solange Anschrift und Lage fehlen (M-010), gibt es weder Einbettung noch Ladeknopf noch
+  // Ersatzfläche. Der Umschlag sagt offen, dass die Anschrift fehlt; der Anker #karte führt zu den Wegen am Besuchsweg.
+  await page.goto('/kontakt#karte');
+  const inhalt = page.locator('main');
+  await expect(inhalt.getByText(t.adresse.fehlt)).toBeVisible();
+  await expect(inhalt.getByRole('region', { name: t.anfahrt.titel, exact: true })).toHaveCount(0);
+  await expect(inhalt.getByRole('link', { name: t.moechte.weg, exact: true })).toHaveCount(0);
+  await expect(inhalt.getByRole('button', { name: t.karte.laden, exact: true })).toHaveCount(0);
+  await expect(inhalt.locator('iframe')).toHaveCount(0);
+  await expect(inhalt.locator('.streifen-platzhalter')).toHaveCount(0);
+
+  const ziel = inhalt.locator('#karte');
+  await expect(ziel).toHaveCount(1);
+  await expect(ziel).toBeInViewport();
+  await expect(ziel.getByRole('heading', { level: 3, name: t.besuch.hinkommen, exact: true })).toBeVisible();
+  await expect(ziel).not.toContainText(/\[[^\]]*\]/);
+});
+
+test('Wegweiser: jedes Schild dieser Seite führt zu einem Abschnitt; am Telefon stehen drei, der Rest klappt auf', async ({
+  page,
+}, testInfo) => {
   await page.goto('/kontakt');
-  const anfahrt = page.getByRole('region', { name: t.anfahrt.titel, exact: true });
-  await expect(anfahrt.getByRole('heading', { level: 3, name: t.anfahrt.auto, exact: true })).toBeVisible();
-  await expect(anfahrt.getByRole('button', { name: t.karte.laden, exact: true })).toHaveCount(0);
-  await expect(anfahrt.locator('iframe')).toHaveCount(0);
-  await expect(anfahrt.locator('.streifen-platzhalter')).toHaveCount(0);
-  await expect(anfahrt).not.toContainText(/\[[^\]]*\]/);
+  const weg = page.getByRole('navigation', { name: t.moechte.titel, exact: true });
+  const schilder = weg.getByRole('link');
+  if (testInfo.project.name === 'telefon') {
+    await expect(schilder).toHaveCount(3);
+    await weg.getByText(t.moechte.anderes, { exact: true }).click();
+  }
+  await expect(schilder).toHaveCount(6);
+  for (const ziel of await schilder.evaluateAll((alle) => alle.map((a) => a.getAttribute('href') ?? '')))
+    if (ziel.startsWith('#')) await expect(page.locator(ziel)).toHaveCount(1);
+  // Schreiben: ein Tipp bis zum Formular
+  await schilder.filter({ hasText: t.moechte.nachricht }).click();
+  await expect(page.locator('#nachricht').getByRole('heading', { level: 2 })).toBeInViewport();
+});
+
+test('Öffnungszeiten stehen im Inhalt genau einmal', async ({ page }) => {
+  await page.goto('/kontakt');
+  const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+  const zeiten = text.match(/\d{1,2}:\d{2}–\d{1,2}:\d{2}/g) ?? [];
+  expect(zeiten.length).toBeGreaterThan(0);
+  expect(new Set(zeiten).size).toBe(zeiten.length);
 });
 
 test('Angaben, die die Gemeinde noch nicht geliefert hat, erscheinen nicht als Platzhalter „[…]“', async ({ page }) => {

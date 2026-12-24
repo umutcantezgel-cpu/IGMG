@@ -16,7 +16,7 @@ export function webcalAdresse(pfad: string): string {
 }
 
 const KNOPF =
-  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
 
 const TEXTLINK =
   'inline-flex min-h-12 items-center text-20 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-tinte hover:decoration-4';

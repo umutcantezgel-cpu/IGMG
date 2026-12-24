@@ -62,7 +62,7 @@ export function NachrichtenFilter({
                 onClick={() => waehle(k.schluessel)}
                 className={klassen(
                   'relative inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) md:px-5',
-                  an ? 'bg-tinte text-weiss' : 'text-tinte hover:bg-sand',
+                  an ? 'bg-gruen-950 text-weiss' : 'text-tinte hover:bg-sand',
                 )}
               >
                 {k.schluessel === 'alle' ? null : <KategorieMarke kategorie={k.schluessel} className="size-4 max-md:hidden" />}
@@ -94,7 +94,7 @@ export function NachrichtenFilter({
                 <button
                   type="button"
                   onClick={() => waehle('alle')}
-                  className="inline-flex min-h-14 druck cursor-pointer items-center gap-2 rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950"
+                  className="inline-flex min-h-14 druck cursor-pointer items-center gap-2 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
                 >
                   {texte.alle}
                 </button>

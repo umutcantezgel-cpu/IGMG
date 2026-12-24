@@ -172,19 +172,15 @@ main:has([data-formular-fertig]) {
     animation: stein-setzt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--folge) * 35ms) backwards;
   }
 }
-/* Anfang der Schritte nach „Weiter“ und „Zurück“ (`FormularInsel`): In der Vorführung bleibt die zugeklappte Hinweiszeile darüber im Bild */
+/* Anfang der Schritte nach „Weiter“ und „Zurück“ (`FormularInsel`): In der Vorführung bleibt die Hinweiszeile darüber im Bild */
 .wizard {
   scroll-margin-top: 1.25rem;
 }
 main:has([data-testversion]) .wizard {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 5rem;
   @media (width >= 64rem) {
-    scroll-margin-top: 6.75rem;
+    scroll-margin-top: 5.5rem;
   }
-}
-/* Der Hinweis klappt beim ersten Schrittwechsel ohne Bewegung zu: Sonst rückte darunter alles nach, während schon gerollt ist */
-details[data-testversion][data-gleich]::details-content {
-  transition: none;
 }
 /*
  * Schrittwechsel im FormWizard: `--wizard-schritt` am Formular läuft vom alten zum neuen Schritt, und alles rechnet daraus

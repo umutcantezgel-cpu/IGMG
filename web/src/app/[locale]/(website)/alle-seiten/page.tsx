@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Beetliste, Beettitel, Beetwege, Garten, type Beetlink } from '@/components/website/garten/Garten';
@@ -124,7 +124,7 @@ export default async function AlleSeiten() {
           {t('vorbild.text')}{' '}
           <a href={VORBILD} rel="noopener noreferrer" className="font-bold">
             {t('vorbild.link')}
-            <ArrowUpRight aria-hidden className="ml-1 inline size-5" />
+            <ExternalLink aria-hidden className="ml-1 inline size-5" />
           </a>
         </p>
       </aside>

@@ -191,7 +191,7 @@ export function EigeneAbgaben({
                           type="button"
                           disabled={loescht}
                           onClick={() => void loesche(a.id)}
-                          className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-fehler px-5 font-bold text-weiss disabled:bg-linie disabled:text-tinte-2"
+                          className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-fehler px-5 text-18 font-bold text-weiss disabled:bg-linie disabled:text-tinte-2"
                         >
                           <Trash2 aria-hidden className="size-5 shrink-0" />
                           {texte.liste.loeschenJa}
@@ -199,7 +199,7 @@ export function EigeneAbgaben({
                         <button
                           type="button"
                           onClick={() => setFrage(null)}
-                          className="inline-flex min-h-12 druck items-center rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100"
+                          className="inline-flex min-h-12 druck items-center rounded-pill border-2 border-gruen-950 bg-weiss px-5 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
                         >
                           {texte.liste.abbrechen}
                         </button>
@@ -210,7 +210,7 @@ export function EigeneAbgaben({
                       type="button"
                       onClick={() => setFrage(a.id)}
                       aria-label={f(texte.liste.loeschenAria, { datum: datum(a.eingereichtAm) })}
-                      className="inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100"
+                      className="inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill border-2 border-gruen-950 bg-weiss px-5 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
                     >
                       <Trash2 aria-hidden className="size-5 shrink-0" />
                       {texte.liste.loeschen}

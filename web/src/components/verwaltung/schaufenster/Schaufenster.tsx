@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Fliese } from '@/components/website/ornament/Fliese';
@@ -33,7 +33,7 @@ export async function NachrichtFenster({ titel, slug, datum }: { titel: string; 
         </div>
         <NextLink href={`/nachrichten/${slug}`} prefetch={false} className={weiterLink}>
           {t('ansehen')}
-          <ExternalLink aria-hidden className="size-4" />
+          <ArrowRight aria-hidden className="size-4" />
         </NextLink>
       </div>
     </section>

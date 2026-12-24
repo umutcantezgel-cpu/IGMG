@@ -6,10 +6,10 @@ import de from '../../messages/de.json';
 
 /**
  * Sichtabnahme Z-04, Befundpaket 2 (öffentliche Seiten): messbare Kriterien für Startseite, Gebetszeiten und Projekte.
- * - Startseite: Aufmacher ist nicht die alte Empfehlung von 2025 (ST-1), auf dem Telefon stehen Name, nächstes Gebet und Tor im
- *   ersten Bildschirm, Einleitung, Uhr und „Gemeinde beitreten“ folgen zusammen (ST-2), die Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3), nach Isha steht
+ * - Startseite: kein Beitrag älter als ein Jahr, die Eröffnung nur im eigenen Abschnitt (ST-1), auf dem Telefon stehen Name,
+ *   nächstes Gebet und Tor im ersten Bildschirm, Einleitung, die sechs Zeiten und zwei Wege folgen zusammen (ST-2), die Beschriftungen des Tagesbogens stehen auf einer Grundlinie (ST-3), nach Isha steht
  *   rechts die Marke „jetzt“ (ST-4).
- * - Gebetszeiten: Reiterleiste einzeilig, aktiver Reiter im Blick (G-1), genau ein „Vollbild“ im Kopf (G-4), Ortsauswahl
+ * - Gebetszeiten: Reiterleiste einzeilig, aktiver Reiter im Blick (G-1), genau ein „Vollbild“ (G-4), am Telefon alle sechs Zeiten im ersten Bildschirm, Ortsauswahl
  *   so breit wie die Tabelle und Spalten bündig (G-3), Zifferblatt mit Gradzahl (G-2).
  * - Projekte: kein Text läuft über eine Kennzahl-Kachel hinaus (PR-1), Meilensteine als gleich gebaute Zeilen (PR-2);
  *   Runde 2: Name und Status im ersten Bildschirm (PR-4), bei allen erledigten Meilensteinen kein sichtbares
@@ -51,17 +51,21 @@ async function neuigkeiten(page: Page) {
 }
 
 test.describe('Startseite', () => {
-  test('Aufmacher: nicht die Bestandsmeldung von 2025, sondern ein Beitrag ab dem 12.10.2026 (ST-1)', async ({ page }) => {
+  test('Neuigkeiten: kein Beitrag älter als ein Jahr, die Eröffnung steht nur im eigenen Abschnitt (ST-1)', async ({ page }) => {
     await page.goto('/');
     const bereich = await neuigkeiten(page);
-    const aufmacher = bereich.locator('article').first();
-    await expect(aufmacher.getByRole('heading', { level: 3 })).not.toHaveText('Neue Gebetszeiten für den Winter');
-    const datum = await aufmacher.locator('time').first().getAttribute('datetime');
-    expect(datum! >= '2026-10-12').toBe(true);
+    await expect(bereich.getByRole('link', { name: START.alleNeuigkeiten })).toBeVisible();
+    const daten = await bereich.locator('time').evaluateAll((z) => z.map((e) => e.getAttribute('datetime') ?? ''));
+    const jahr = new Date();
+    jahr.setUTCFullYear(jahr.getUTCFullYear() - 1);
+    const grenze = jahr.toISOString().slice(0, 10);
+    for (const d of daten) expect(d.slice(0, 10) >= grenze, d).toBe(true);
+    await expect(page.getByRole('region', { name: START.moschee.titel })).toBeVisible();
+    await expect(bereich.getByRole('heading', { name: /eröffn/i })).toHaveCount(0);
   });
 
-  // Welle 15: Der erste Bildschirm zeigt Name, nächstes Gebet (eine Zeile) und das Tor; Einleitung, Uhr und Wege folgen danach
-  test('Telefon: Name, nächstes Gebet und Tor im ersten Bildschirm, danach Einleitung, Uhr und „Gemeinde beitreten“ (ST-2)', async ({
+  // Welle 15: Der erste Bildschirm zeigt Name, nächstes Gebet (eine Zeile) und das Tor. Welle 21: danach Einleitung, die sechs Zeiten, Wege
+  test('Telefon: Name, nächstes Gebet und Tor im ersten Bildschirm, danach Einleitung, sechs Zeiten, Gebetszeiten und Kontakt (ST-2)', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'telefon', 'nur auf dem Telefon');
@@ -80,12 +84,16 @@ test.describe('Startseite', () => {
     expect(tuer.y).toBeLessThanOrEqual(664);
     // Hinter dem Tor, in dieser Reihenfolge und zusammen in einem Bildschirm
     const einleitung = await kasten(buehne.getByText(START.untertitel, { exact: true }));
-    const uhr = await kasten(buehne.getByText(de.leiste.naechstes, { exact: true }));
-    const knopf = await kasten(buehne.getByRole('link', { name: START.beitreten }));
+    const liste = buehne.locator('#buehne-gebet').getByRole('list', { name: de.leiste.listeHeute });
+    await expect(liste.getByRole('listitem')).toHaveCount(6);
+    const zeiten = await kasten(liste);
+    const weg = await kasten(buehne.getByRole('link', { name: de.kopf.gebetszeiten, exact: true }));
+    const kontakt = await kasten(buehne.getByRole('link', { name: de.kopf.kontakt, exact: true }));
     expect(einleitung.y).toBeGreaterThan(tuer.y + tuer.height);
-    expect(uhr.y).toBeGreaterThan(einleitung.y);
-    expect(knopf.y).toBeGreaterThan(uhr.y);
-    expect(knopf.y + knopf.height - einleitung.y).toBeLessThanOrEqual(664);
+    expect(zeiten.y).toBeGreaterThan(einleitung.y);
+    expect(weg.y).toBeGreaterThan(zeiten.y);
+    expect(kontakt.y).toBe(weg.y);
+    expect(kontakt.y + kontakt.height - einleitung.y).toBeLessThanOrEqual(664);
   });
 });
 
@@ -150,7 +158,9 @@ test.describe('Gebetszeiten', () => {
     expect(seitenbreite).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
-  test('genau ein „Vollbild“, im Kopf über dem nächsten Gebet (G-4)', async ({ page }) => {
+  test('genau ein „Vollbild“: am Rechner im Kopf über dem nächsten Gebet, am Telefon unter den sechs Zeiten (G-4)', async ({
+    page,
+  }, info) => {
     await page.goto('/gebetszeiten');
     const vollbild = page.getByRole('link', { name: GZ.vollbildAria, exact: true });
     await expect(vollbild).toHaveCount(1);
@@ -159,7 +169,8 @@ test.describe('Gebetszeiten', () => {
     const titel = await kasten(page.getByRole('heading', { level: 1 }));
     const naechstes = await kasten(page.locator('#gz-naechstes'));
     expect(k.y).toBeGreaterThan(titel.y);
-    expect(k.y + k.height).toBeLessThan(naechstes.y);
+    if (info.project.name === 'telefon') expect(k.y).toBeGreaterThan(naechstes.y + naechstes.height);
+    else expect(k.y + k.height).toBeLessThan(naechstes.y);
   });
 
   test('Mein Ort mit Gießen: Auswahl so breit wie die Tabelle, Kopf und Zellen bündig, Gradzahl im Kreis (G-2, G-3)', async ({ page }) => {
@@ -185,9 +196,26 @@ test.describe('Gebetszeiten', () => {
 test.describe('Projekte', () => {
   test('kein Text läuft über eine Kennzahl-Kachel hinaus (PR-1)', async ({ page }) => {
     await page.goto('/projekte');
-    // Kacheln gibt es nur für genannte Werte (Beispielbestand: Fertigstellung); fehlende Angaben bekommen keine Kachel
-    const werte = page.locator('section[aria-labelledby="projekt-beschreibung"] dl dd');
-    await expect(werte.first()).toBeVisible();
+    // Kacheln gibt es nur für genannte Werte. Das Jahr der Fertigstellung ist im Beispielbestand keine Kachel mehr, sondern steht
+    // als Mauer im Seitenkopf: Ihre Schrift darf nicht am Rand abgeschnitten sein. Dazu die großen Jahre der Meilensteine.
+    const mauer = page.locator('main .ziegelwand').first();
+    await expect(mauer).toBeVisible();
+    // Beim Laden setzen sich die oberen Lagen von außen: gemessen wird die fertige Mauer
+    await expect
+      .poll(() => mauer.evaluate((m) => m.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length))
+      .toBe(0);
+    const schrift = await mauer.evaluate((m) => {
+      const wand = m.getBoundingClientRect();
+      const steine = [...m.querySelectorAll('.ziegel-glasur')].map((s) => s.getBoundingClientRect());
+      return {
+        steine: steine.length,
+        draussen: steine.filter((r) => r.left < wand.left - 0.5 || r.right > Math.min(wand.right, innerWidth) + 0.5).length,
+      };
+    });
+    expect(schrift.steine).toBeGreaterThan(0);
+    expect(schrift.draussen).toBe(0);
+    const werte = page.locator('main dl dd, #meilensteine .zeit');
+    expect(await werte.count()).toBeGreaterThan(1);
     await expect(werte.first()).not.toHaveText('');
     const ueber = await werte.evaluateAll(
       (els) =>

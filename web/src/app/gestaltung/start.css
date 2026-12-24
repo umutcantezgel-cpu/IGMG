@@ -3,8 +3,9 @@
 /*
  * Lichtraum: dunkle Wand mit Glasfenster, davor der Boden mit dem farbigen Licht, das durch das Glas fällt. Beim Rollen
  * wandert die Sonne hinter dem Glas nach rechts und das Licht auf dem Boden nach links. Folgt der Abschnitt „Veranstaltungen“
- * (`.woche-raum`), ist es ein Raum: Der Boden läuft durch, und das Licht legt sich über die Kante des Wochenteppichs. Es wird
- * deshalb auf das gemischt, was darunter liegt; der Abschnitt darf keinen eigenen Stapel bilden (kein `isolate`).
+ * (`.woche-raum`), ist es ein Raum: Der Boden läuft durch, und das Licht fällt auf die Dielen bis an die Borte des
+ * Wochenteppichs (der Teppich liegt darüber und behält sein Rot). Es wird auf das gemischt, was darunter liegt; der Abschnitt
+ * darf keinen eigenen Stapel bilden (kein `isolate`).
  */
 .lichtraum {
   --fleck: 0.9;
@@ -13,11 +14,6 @@
   --neigung: 60deg;
   overflow-x: clip;
   view-timeline: --lichtraum block;
-}
-html[data-nacht] .lichtraum,
-[data-licht='imsak'] .lichtraum,
-[data-licht='yatsi'] .lichtraum {
-  --fleck: 0.55;
 }
 @media (min-width: 64rem) {
   .lichtraum {
@@ -31,16 +27,26 @@ html[data-nacht] .lichtraum,
 .lichtraum[data-woche] {
   --tiefe: 0rem;
   --licht-hoehe: 24rem;
+  --neigung: 72deg;
   --fleck: 0.5;
   @media (min-width: 64rem) {
     --tiefe: 1rem;
     --licht-hoehe: 38rem;
     --fleck: 0.6;
   }
-  /* Großer Bildschirm, großes Fenster: Das Licht fällt steiler und bleibt über den Tagen stehen */
+  /* Großer Bildschirm, großes Fenster: Das Licht fällt steiler */
   @media (min-width: 110rem) {
-    --neigung: 67deg;
+    --neigung: 76deg;
   }
+}
+.lichtraum + .woche-raum .woche {
+  z-index: 2;
+}
+/* Nach den Werten oben: Nachts und vor Sonnenaufgang scheint keine Sonne durch das Glas, nur ein Rest Schimmer bleibt */
+html[data-nacht] .lichtraum.lichtraum,
+[data-licht='imsak'] .lichtraum.lichtraum,
+[data-licht='yatsi'] .lichtraum.lichtraum {
+  --fleck: 0.15;
 }
 .lichtraum-tiefe {
   block-size: var(--tiefe);
@@ -82,16 +88,8 @@ html[data-nacht] .lichtraum,
     }
   }
 }
-/* Bühne am Telefon: Die Uhrzeit füllt die Breite (HH:MM ist in der Titelschrift 2,746 em breit) */
 @media (width < 48rem) {
-  .buehne-uhr {
-    font-size: min(calc((100vw - 2rem) / 2.8), 10rem);
-    font-weight: 800;
-    line-height: 0.86;
-    margin-inline-start: -0.03em;
-    text-box: trim-both cap alphabetic;
-  }
-  /* Uhrzeit und Wege stehen am Telefon auf der Wand: Die Fugen treten zurück */
+  /* Zeiten und Wege stehen am Telefon auf der Wand: Die Fugen treten zurück */
   .buehne-wand .buehne-lichtkegel {
     opacity: 0.45;
   }
@@ -234,6 +232,29 @@ html[data-nacht] .portal,
         animation-range: 0 85svh;
       }
     }
+  }
+}
+/*
+ * Schluss der Startseite (`start/OffeneTuer`): Die Tür steht auf der Kante zum Fuß, ihre Wand ist das Gold des Abschnitts. Der Fuß
+ * beginnt deshalb in Gold statt in Papier.
+ */
+.offene-tuer-wand {
+  block-size: 17rem;
+}
+@media (width >= 48rem) {
+  .offene-tuer-raster {
+    min-block-size: min(62svh, 34rem);
+  }
+  .offene-tuer-wand {
+    block-size: auto;
+  }
+}
+main:has([data-seite] > .offene-tuer:last-child) + footer {
+  --vor-fuss: var(--messing);
+}
+@media screen {
+  html[data-nacht] main:has([data-seite] > .offene-tuer:last-child) + footer {
+    --vor-fuss: oklch(from var(--color-gold) 0.335 0.059 calc(h + 11));
   }
 }
 @keyframes licht-wandert {

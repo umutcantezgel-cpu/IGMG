@@ -1,10 +1,11 @@
 import '@/app/gestaltung/beitrag.css';
 import '@/app/gestaltung/register.css';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { MedienBild, SIZES_AUFMACHER } from '@/components/website/MedienBild';
 import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
+import { NurDeutsch } from '@/components/website/veranstaltungen/NurDeutsch';
 import { Link } from '@/i18n/link';
 import { datumLang } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
@@ -61,6 +62,7 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
         <p className="flex flex-wrap gap-x-4 text-18 text-gruen-100">
           <span className="font-bold text-gold">{a.kategorie}</span>
           <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
+          <NurDeutsch dunkel lang={a.titel.lang} sprache={sprache} />
         </p>
         <div className="flex flex-col gap-4">
           <h3
@@ -79,9 +81,9 @@ export async function NachrichtAufmacher({ n, sprache }: { n: NachrichtDaten; sp
           ) : null}
           <span
             aria-hidden
-            className="mt-2 flex size-14 items-center justify-center rounded-pill bg-gold text-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45"
+            className="mt-2 flex size-14 items-center justify-center rounded-pill bg-gold text-tinte motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-1.5"
           >
-            <ArrowUpRight className="size-7" />
+            <ArrowRight className="size-7" />
           </span>
         </div>
       </div>
@@ -117,6 +119,7 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
             <time dateTime={n.veroeffentlichtAm} className="zeit text-20">
               {a.datum}
             </time>
+            <NurDeutsch lang={a.titel.lang} sprache={sprache} />
           </p>
           <h2 lang={a.titel.lang} data-morph="titel" className="text-display-1 font-bold text-balance wrap-break-word">
             <Link
@@ -134,7 +137,7 @@ export async function NachrichtBuehne({ n, sprache }: { n: NachrichtDaten; sprac
           ) : null}
           <span
             aria-hidden
-            className="mt-1 inline-flex min-h-14 items-center gap-3 self-start rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-950 max-md:justify-center max-md:self-stretch"
+            className="mt-1 inline-flex min-h-14 items-center gap-3 self-start rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) group-hover:bg-gruen-800 max-md:justify-center max-md:self-stretch"
           >
             {a.weiterlesen}
             <ArrowRight className="size-5 motion-safe:transition motion-safe:group-hover:translate-x-1" />
@@ -183,6 +186,7 @@ export async function NachrichtZeile({ n, sprache, mitJahr = false }: { n: Nachr
           {tagUndMonat(n.veroeffentlichtAm, sprache, mitJahr)}
         </time>
         <KategorieWort n={n} name={a.kategorie} />
+        <NurDeutsch lang={a.titel.lang} sprache={sprache} />
       </p>
       <div className="flex min-w-0 flex-col items-start gap-2.5 max-md:col-start-2 max-md:gap-1.5 max-md:pb-5">
         <h3 lang={a.titel.lang} data-morph="titel" className="text-24 leading-tight font-bold text-balance md:text-36">
@@ -280,6 +284,7 @@ export async function Nachrichtenwand({
                   {a.kategorie}
                 </span>
                 <time dateTime={n.veroeffentlichtAm}>{a.datum}</time>
+                <NurDeutsch dunkel lang={a.titel.lang} sprache={sprache} />
               </p>
               <div className="flex flex-col gap-3">
                 <h3

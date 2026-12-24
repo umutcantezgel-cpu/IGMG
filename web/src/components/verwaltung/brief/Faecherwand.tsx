@@ -16,52 +16,52 @@ export type Fach = {
 };
 
 /**
- * Brieffächer statt Filterleiste (ADR 0055): je Art oder Stand ein Fach. Was darin steckt, sieht man ohne zu lesen – die
- * Briefe schauen heraus, die Zahl steht darunter. Ein Tipp auf das Fach zeigt nur diese Einträge. Am Telefon wischt man
- * die Wand seitlich.
+ * Brieffächer statt Filterleiste (ADR 0055), seit Welle 21 ein flaches Band: Die Liste ist der Inhalt, die Fächer sind nur der Weg
+ * hinein. Je Art oder Stand ein Fach im Holz – die Briefe schauen heraus, daneben stehen Zahl und Wort. Leere Fächer fehlen,
+ * außer dem ersten (alle) und dem gewählten. Ein Tipp zeigt nur diese Einträge. Am Telefon und Tablet wischt man das Band seitlich.
  */
 export function Faecherwand({ titel, faecher, zettel = false }: { titel: string; faecher: Fach[]; zettel?: boolean }) {
   return (
-    <nav aria-label={titel} className="relative border-t-8 border-koralle bg-gold p-2 max-md:-mx-4 max-md:overflow-x-auto md:p-3">
-      <ul className="flex gap-2 md:gap-3">
-        {faecher.map((f) => (
-          <li key={f.schluessel} className="flex min-w-0 flex-1 max-md:w-40 max-md:flex-none">
-            <NextLink
-              href={f.href}
-              scroll={false}
-              aria-current={f.aktiv ? 'page' : undefined}
-              className="group flex w-full druck flex-col no-underline outline-offset-2 outline-gruen-950"
-            >
-              <span className="relative block h-24 overflow-clip bg-gruen-950 shadow-[inset_0_0.75rem_1rem_var(--color-tinte)] md:h-32">
-                <FachInhalt anzahl={f.anzahl} fuellung={f.fuellung} zettel={zettel} />
-              </span>
-              <span
-                className={cn(
-                  'flex flex-1 flex-col justify-between gap-2 p-3 transition-colors duration-(--dauer-rueckmeldung)',
-                  f.aktiv ? 'bg-gruen-950 text-weiss' : 'bg-weiss text-tinte group-hover:bg-lampe',
-                )}
+    <nav aria-label={titel} className="relative border-t-6 border-koralle bg-gold p-2 max-lg:overflow-x-auto max-md:-mx-4 md:-mt-2">
+      <ul className="flex gap-2">
+        {faecher
+          .filter((f, i) => i === 0 || f.aktiv || f.anzahl > 0 || f.leise)
+          .map((f) => (
+            <li key={f.schluessel} className="flex min-w-0 flex-1 max-lg:flex-[1_0_auto]">
+              <NextLink
+                href={f.href}
+                scroll={false}
+                aria-current={f.aktiv ? 'page' : undefined}
+                className="group flex w-full druck no-underline outline-offset-2 outline-gruen-950"
               >
-                <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="zeit text-48 leading-none">{f.anzahl}</span>
-                  <span className="text-16">
-                    {f.zusatz}
-                    <span className="sr-only"> – </span>
+                <span className="relative block w-16 shrink-0 overflow-clip bg-gruen-950 shadow-[inset_0_0.5rem_0.75rem_var(--color-tinte)] md:w-18">
+                  <FachInhalt anzahl={f.anzahl} fuellung={f.fuellung} zettel={zettel} />
+                </span>
+                <span
+                  className={cn(
+                    'flex min-h-17 min-w-0 flex-1 flex-col justify-center gap-0.5 py-1.5 pr-3 pl-3 transition-colors duration-(--dauer-rueckmeldung) lg:pr-1',
+                    f.aktiv ? 'bg-gruen-950 text-weiss' : 'bg-weiss text-tinte group-hover:bg-lampe',
+                  )}
+                >
+                  <span className="flex flex-wrap items-baseline gap-x-1.5 text-16 leading-tight">
+                    <span className="zeit text-30 leading-none">{f.anzahl}</span>
+                    <span>
+                      {f.zusatz}
+                      {f.leise ? ` · ${f.leise}` : null}
+                      <span className="sr-only"> – </span>
+                    </span>
                   </span>
+                  <span className="text-16 leading-tight font-bold break-words hyphens-auto max-lg:whitespace-nowrap">{f.label}</span>
                 </span>
-                <span className="flex flex-col text-16 leading-tight">
-                  <span className="font-bold break-words hyphens-auto">{f.label}</span>
-                  {f.leise ? <span className={f.aktiv ? undefined : 'text-tinte-2'}>{f.leise}</span> : null}
-                </span>
-              </span>
-            </NextLink>
-          </li>
-        ))}
+              </NextLink>
+            </li>
+          ))}
       </ul>
     </nav>
   );
 }
 
-/** Schmale Reiter unter der Wand: der Stand der Bearbeitung. */
+/** Schmale Reiter: der Stand der Bearbeitung. */
 export function StandReiter({
   titel,
   reiter,

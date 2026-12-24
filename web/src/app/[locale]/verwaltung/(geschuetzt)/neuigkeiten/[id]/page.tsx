@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -51,7 +51,7 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
               className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4"
             >
               {t('oeffentlichAnsehen')}
-              <ExternalLink aria-hidden className="size-4" />
+              <ArrowRight aria-hidden className="size-4" />
             </NextLink>
           ) : null
         }

@@ -46,7 +46,7 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
             <Link
               href={hatBankverbindung ? { pathname: '/projekte', hash: 'spendenkonto' } : '/spenden'}
               aria-label={t('linkKontext', { sichtbar: t('spenden.jetzt'), titel: spendenTitel })}
-              className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss sm:w-auto"
+              className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:w-auto"
             >
               <Heart aria-hidden className="size-6 shrink-0" />
               {t('spenden.jetzt')}

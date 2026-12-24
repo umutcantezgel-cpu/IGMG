@@ -19,22 +19,25 @@ function wegeAus(kontakt: SeitenInhalt<'kontakt'>, sprache: Locale) {
     .filter((weg) => weg.text);
 }
 
-/** Gibt es den Abschnitt #karte auf der Seite? (Ziel der Satz-Navigation) */
-export function hatAnfahrt(kontakt: SeitenInhalt<'kontakt'>, sprache: Locale): boolean {
-  return Boolean(kontakt.koordinaten) || wegeAus(kontakt, sprache).length > 0;
+/**
+ * Gibt es den Abschnitt „Anfahrt“ (und das Schild „den Weg finden“)? Erst mit Anschrift oder Lage: Ohne sie stünden dort nur die
+ * Hinweise, die schon beim Besuchsweg stehen (Welle 21, B3). Der Anker #karte zeigt dann dorthin.
+ */
+export function hatAnfahrt(kontakt: SeitenInhalt<'kontakt'>): boolean {
+  return Boolean(kontakt.koordinaten || angabe(kontakt.adresse));
 }
 
 /**
  * Anfahrt: die Auskunft groß („5 Minuten vom Hauptbahnhof“), der Weg klein darüber, Texte aus dem Seiteninhalt und die Kartenfläche, die erst nach einem Klick
- * lädt. Der Anker #karte bleibt erhalten. Ohne bestätigte Koordinaten (M-010) gibt es keine Kartenfläche; bleibt weder
- * ein Weg noch die Karte, entfällt der Abschnitt.
+ * lädt. Ohne bestätigte Koordinaten (M-010) gibt es keine Kartenfläche; ohne Anschrift und Koordinaten entfällt der Abschnitt
+ * (`hatAnfahrt`).
  */
 export async function Anfahrt({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('kontakt');
   const wege = wegeAus(kontakt, sprache);
   const einbettung = kontakt.koordinaten ? osmEinbettung(kontakt.koordinaten) : undefined;
-  if (!hatAnfahrt(kontakt, sprache)) return null;
+  if (!hatAnfahrt(kontakt)) return null;
   const adresse = angabe(kontakt.adresse);
   return (
     <section

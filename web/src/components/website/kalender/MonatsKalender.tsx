@@ -140,7 +140,7 @@ export async function MonatsKalender({
                             className={
                               gross
                                 ? cn('size-5 md:size-12 wand:size-16', !istHeute && 'text-gold')
-                                : cn('size-5 md:size-6', !istHeute && 'text-kobalt')
+                                : cn('size-5 md:size-6', !istHeute && 'text-gruen-700')
                             }
                           />
                         ) : null}
@@ -161,7 +161,7 @@ export async function MonatsKalender({
       <ul className="flex flex-col gap-3">
         {tageImMonat.map((b) => (
           <li key={b.id} className="flex gap-3">
-            <SternMarke vorlaeufig={b.vorlaeufig} className={cn('mt-0.5 size-6', gross ? 'text-gold' : 'text-kobalt')} />
+            <SternMarke vorlaeufig={b.vorlaeufig} className={cn('mt-0.5 size-6', gross ? 'text-gold' : 'text-gruen-700')} />
             <div className="flex min-w-0 flex-col">
               <span className="text-18 leading-snug font-bold">
                 {b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
@@ -171,7 +171,8 @@ export async function MonatsKalender({
                 <time dateTime={b.datum}>{datumLang(datumVon(b.datum), sprache)}</time>
                 {' · '}
                 {hijriText(b.datum, locale)}
-                {b.vorlaeufig ? ` · ${t('vorlaeufig')}` : ''}
+                {/* Sichtbar steht das einmal über der Liste der besonderen Tage */}
+                {b.vorlaeufig ? <span className="sr-only"> · {t('vorlaeufig')}</span> : ` · ${t('bestaetigt')}`}
               </span>
             </div>
           </li>

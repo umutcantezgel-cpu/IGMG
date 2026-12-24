@@ -46,7 +46,7 @@ const tag = (datum: string) => new Date(`${datum}T12:00:00Z`);
 /**
  * Hadsch & Umra (Plan Marktstart P4, K-03 mit E-045): Pilgerfahrt mit IGMG Reisen ab Wetzlar und Hessen. Die Fragen der
  * Seite sind Schritte mit riesiger Ziffer (ADR 0055), oben als Wegweiser gesammelt; davor zieht die Reise von Wetzlar nach
- * Mekka beim Rollen über eine Seekarte (`Reise`). Die Abflüge stehen als Tafel in Kobalt.
+ * Mekka beim Rollen über eine Seekarte (`Reise`). Die Abflüge stehen als Tafel in Grün.
  * Reihenfolge nach dem Grundsatz „Antwort zuerst“: Einleitung, aktuelle Fristen (nach ihrem Tag ausgeblendet), die religiöse Erklärung aus
  * „Islamisches Wissen“ (Entwurf zur Prüfung, nur sichtbar mit `website_wissen_vorschau` oder nach der Freigabe),
  * Programme, Abflüge (vergangene ausgeblendet), Anmeldung mit Ansprechperson der Gemeinde, Unterlagen, Videos erst nach
@@ -206,7 +206,7 @@ export default async function HadschUmraSeite() {
         </div>
       ) : null}
 
-      {/* Die eine große Fläche der Seite: die Abflugtafel in Kobalt */}
+      {/* Die eine große Fläche der Seite: die Abflugtafel in Grün */}
       <div className="bg-zypresse text-weiss">
         <Schritt id="hu-abfluege" nr={nr('hu-abfluege')} titel={t('abfluege.titel')} text={t('abfluege.text')} ton="dunkel">
           <Abfluege abfluege={inhalt.abfluege} heute={heute.datum} sprache={sprache} />
@@ -228,7 +228,7 @@ export default async function HadschUmraSeite() {
                 ziel={inhalt.anmeldung.stelle}
                 sprache={sprache}
                 text={t('anmeldung.stelle')}
-                className="min-h-14 druck rounded-pill bg-zypresse px-7 py-3 text-20 leading-tight text-weiss no-underline outline-kobalt hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-4 max-md:text-18"
+                className="min-h-14 druck rounded-pill bg-gruen-950 px-7 py-3 text-20 leading-tight text-weiss no-underline hover:bg-gruen-800 hover:text-weiss max-md:justify-center max-md:self-stretch max-md:px-4 max-md:text-18"
               />
             ) : null}
           </div>
@@ -274,7 +274,7 @@ export default async function HadschUmraSeite() {
                 <p className="text-pretty">{t('anmeldung.gemeindeText')}</p>
                 <Link
                   href="/kontakt"
-                  className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-weiss px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss max-md:justify-center max-md:self-stretch"
+                  className="mt-2 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:justify-center max-md:self-stretch"
                 >
                   {t('anmeldung.gemeindeLink')}
                   <ArrowRight aria-hidden className="size-5" />
@@ -315,7 +315,10 @@ export default async function HadschUmraSeite() {
   );
 }
 
-/** Ein Schritt der Seite: riesige Ziffer links (läuft ab lg mit), Frage und Antwort rechts. Farben von der Fläche. */
+/**
+ * Ein Schritt der Seite: riesige Ziffer in eigener Spalte vor der Frage (läuft ab lg mit), die Antwort darunter – unter lg über
+ * die ganze Breite. Farben von der Fläche.
+ */
 function Schritt({
   id,
   nr,
@@ -337,31 +340,28 @@ function Schritt({
     <section
       aria-labelledby={id}
       className={cn(
-        'haus-wisch-rahmen relative mx-auto grid max-w-(--container-inhalt) gap-x-8 gap-y-4 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,10fr)] lg:items-start',
+        'haus-wisch-rahmen mx-auto grid max-w-(--container-inhalt) grid-cols-[auto_minmax(0,1fr)] gap-x-5 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,10fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8',
         className,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          // Telefon: die Ziffer steht rechts neben der Frage statt in einer eigenen Zeile
-          'zeit text-anzeige-96 leading-none max-md:absolute max-md:right-4 max-md:-mt-3 max-md:py-abschnitt lg:sticky lg:top-8 lg:text-anzeige-144',
+          'zeit text-anzeige-96 leading-none lg:sticky lg:top-8 lg:row-span-2 lg:self-start lg:text-anzeige-144',
           ton === 'dunkel' ? 'text-gold' : 'text-gruen-700',
         )}
       >
         {nr}
       </span>
-      <div className="flex min-w-0 flex-col gap-10 max-md:gap-8">
-        <div className="flex flex-col gap-4 lg:pt-5">
-          <h2 id={id} className="scroll-mt-8 text-display-2 font-bold text-balance max-md:min-h-16 max-md:pe-20">
-            {titel}
-          </h2>
-          {text ? (
-            <p className={cn('max-w-lesen text-20 leading-einleitung text-pretty', ton === 'dunkel' ? 'text-weiss' : 'text-tinte-2')}>
-              {text}
-            </p>
-          ) : null}
-        </div>
+      <h2 id={id} className="scroll-mt-8 self-center text-display-2 font-bold text-balance lg:self-start lg:pt-5">
+        {titel}
+      </h2>
+      <div className="col-span-2 flex min-w-0 flex-col gap-8 pt-4 md:gap-10 lg:col-span-1 lg:col-start-2">
+        {text ? (
+          <p className={cn('max-w-lesen text-20 leading-einleitung text-pretty', ton === 'dunkel' ? 'text-weiss' : 'text-tinte-2')}>
+            {text}
+          </p>
+        ) : null}
         {children}
       </div>
     </section>

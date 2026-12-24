@@ -78,6 +78,31 @@ test('Vorschläge beim Tippen: Sure über die Nummer, Pfeiltaste in die Liste, E
   await expect(fenster).toBeHidden();
 });
 
+test('Suchfenster ist nachsichtig: Stichwort, Tippfehler, und ohne Vorschlag stehen die häufigsten Anliegen da', async ({ page }) => {
+  const t = suche.de.suche;
+  await page.goto('/impressum');
+  const fenster = page.getByRole('dialog', { name: t.fenster });
+  const feld = fenster.getByRole('searchbox', { name: t.feld });
+  await expect(async () => {
+    if (!(await fenster.isVisible())) await page.keyboard.press('Control+k');
+    await expect(feld).toBeFocused({ timeout: 1000 });
+  }).toPass();
+  const vorschlag = fenster.getByRole('list', { name: t.sofort.liste }).getByRole('link');
+  const anliegen = fenster.locator('nav[aria-labelledby="suchfenster-moechte"] a');
+  for (const [wort, ziel] of [
+    ['Parken', '/kontakt'],
+    ['gebetszeten', '/gebetszeiten'],
+  ] as const) {
+    await feld.fill(wort);
+    await expect(vorschlag.first()).toHaveAttribute('href', ziel);
+    await expect(anliegen.first()).toBeHidden();
+  }
+  await feld.fill('xqzwv');
+  await expect(fenster.getByText(t.sofort.vielleicht)).toBeVisible();
+  await expect(vorschlag).toHaveCount(0);
+  await expect(anliegen.first()).toBeVisible();
+});
+
 test('Stichwort ohne Treffer im Text: Was die Vorschläge kennen, steht auch auf der Trefferseite', async ({ page }) => {
   const t = suche.de.suche;
   for (const [wort, ziel] of [

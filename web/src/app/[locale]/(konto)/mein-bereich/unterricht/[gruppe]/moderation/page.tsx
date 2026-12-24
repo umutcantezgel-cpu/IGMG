@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { FELD, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
@@ -166,7 +166,7 @@ export default async function ModerationSeite({
                       </span>
                     </div>
                     {geoeffnet ? (
-                      <Link href={ziel(undefined, 'meldungen')} prefetch={false} className={KNOPF_LEISE}>
+                      <Link href={ziel(undefined, 'meldungen')} prefetch={false} className={KNOPF_SEKUNDAER}>
                         {tm('schliessen')}
                       </Link>
                     ) : (

@@ -119,6 +119,8 @@
   font-weight: 700;
   &::placeholder {
     color: rgb(from var(--tag-tinte) r g b / 0.62);
+    /* Das ganze Beispiel passt auch ins schmale Feld */
+    font-size: 0.8em;
   }
   &:focus-visible {
     border-color: var(--color-gold);

@@ -224,7 +224,7 @@ export function AusgabeFormular({
           stand={{ formstand, neu: modus === 'neu', laeuft, gespeichert: zustand.gespeichert, ansage: t('gespeichert') }}
           vorschau={id('vorschau')}
         >
-          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}</Speicherknopf>
+          <Speicherknopf>{modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       </form>
       {children}

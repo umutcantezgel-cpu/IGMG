@@ -140,32 +140,6 @@
   }
 }
 
-/* /kalender, Register: kleine Lampe an der Linie der Zeile */
-.kandil-klein {
-  --hoch: 5.75rem;
-  --faden: 1.25rem;
-  --feld: 5.5rem;
-  inline-size: 4rem;
-  margin-block-start: -1.5rem;
-  .kandil-hell {
-    opacity: 0.55;
-    transition: opacity var(--dauer-geste) var(--ease-standard);
-  }
-}
-.randrose-zeile:is(.kandil-naechste, :hover, :focus-within) .kandil-klein .kandil-hell {
-  opacity: 1;
-}
-
-@media (width < 48rem) {
-  .kandil-klein {
-    --hoch: 4.25rem;
-    --faden: 0.75rem;
-    --feld: 4.5rem;
-    inline-size: 2.25rem;
-    margin-block-start: -0.75rem;
-  }
-}
-
 /* /kalender, „Als Nächstes“: große Lampe mit dunkler Platte für die Zahl */
 .kandil-gross {
   --hoch: 23rem;
@@ -215,15 +189,11 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .kandil-reihe .kandil-haengt,
-  .kandil-klein .kandil-haengt {
+  .kandil-reihe .kandil-haengt {
     transition: rotate 1.4s var(--ease-feder);
   }
   .kandil-tag:hover .kandil-haengt {
     rotate: 1.6deg;
-  }
-  .randrose-zeile:is(:hover, :focus-within) .kandil-klein .kandil-haengt {
-    rotate: 5deg;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

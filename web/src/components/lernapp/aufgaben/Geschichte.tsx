@@ -12,9 +12,9 @@ import { Wahlgruppe } from './Wahlgruppe';
 export { bewerteGeschichte as bewerte } from '@/lib/lernapp/aufgaben/auswertung/geschichte';
 
 /** der eine Schritt voran */
-const VORAN = 'min-h-14 druck rounded-pill bg-gruen-700 px-5 text-20 whitespace-nowrap font-bold text-weiss hover:bg-gruen-800 md:px-10';
+const VORAN = 'min-h-14 druck rounded-pill bg-gruen-950 px-5 text-20 whitespace-nowrap font-bold text-weiss hover:bg-gruen-800 md:px-10';
 const KNOPF =
-  'min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-3 leading-tight font-bold text-gruen-800 hover:bg-gruen-50 md:px-6';
+  'min-h-12 druck rounded-pill border-2 border-gruen-950 bg-weiss px-3 leading-tight text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss md:px-6';
 
 /**
  * Übungstyp `geschichte` (PLAN §4): Zeile für Zeile mit „Weiter lesen“ (der Fokus springt auf die neue Zeile, Screenreader

@@ -1,15 +1,14 @@
-import { ArrowRight, ArrowUpRight, Printer, Search } from 'lucide-react';
+import { ArrowRight, ExternalLink, Printer, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Blattfragen, Blattkopf } from '@/components/website/moschee/Blatt';
 import { Raetsel } from '@/components/website/moschee/Raetsel';
 import { Raum, type Stationstext } from '@/components/website/moschee/Raum';
+import { Raumkopf } from '@/components/website/moschee/Raumkopf';
 import { STATIONEN, type Station } from '@/components/website/moschee/stationen';
 import type { Ziel } from '@/components/website/navigation';
-import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Bord } from '@/components/website/weiter/Bord';
 import { Link } from '@/i18n/link';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
@@ -85,7 +84,7 @@ export default async function MoscheeEntdecken() {
   const fragen = Object.fromEntries(STATIONEN.map(({ id }) => [id, t(`raetsel.fragen.${id}`)])) as Record<Station, string>;
   return (
     <Seitenrahmen bereich="moschee" seite="moschee-entdecken" sprachZiel="/moschee-entdecken" pfad={[{ label: t('titel') }]}>
-      <PageHeader seite="moschee-entdecken" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} kante="var(--messing)" />
+      <Raumkopf titel={t('titel')} satz={t('untertitel')} />
       <Raum
         texte={{
           auswahl: t('auswahl'),
@@ -104,26 +103,24 @@ export default async function MoscheeEntdecken() {
           },
           stationen,
         }}
-        oben={
-          <>
-            <Blattkopf titel={t('blatt.ueberschrift')} aufgabe={t('blatt.aufgabe')} name={t('blatt.name')} herkunft="igmg-wetzlar.de" />
-            <Raetsel
-              dinge={STATIONEN.map(({ id }) => ({ id, name: stationen[id].name, frage: fragen[id] }))}
-              zeichen={<Search aria-hidden className="size-5" />}
-              texte={{
-                titel: t('raetsel.titel'),
-                text: t('raetsel.text'),
-                start: t('raetsel.start'),
-                naechstes: t('raetsel.naechstes'),
-                ende: t('raetsel.ende'),
-                nochmal: t('raetsel.nochmal'),
-                falsch: t('raetsel.falsch', { name: '{name}' }),
-                richtig: t('raetsel.richtig', { name: '{name}' }),
-                fertig: t('raetsel.fertig'),
-                stand: t('raetsel.stand', { nr: '{nr}', alle: STATIONEN.length }),
-              }}
-            />
-          </>
+        oben={<Blattkopf titel={t('blatt.ueberschrift')} aufgabe={t('blatt.aufgabe')} name={t('blatt.name')} herkunft="igmg-wetzlar.de" />}
+        raetsel={
+          <Raetsel
+            dinge={STATIONEN.map(({ id }) => ({ id, name: stationen[id].name, frage: fragen[id] }))}
+            zeichen={<Search aria-hidden className="size-5" />}
+            texte={{
+              titel: t('raetsel.titel'),
+              text: t('raetsel.text'),
+              start: t('raetsel.start'),
+              naechstes: t('raetsel.naechstes'),
+              ende: t('raetsel.ende'),
+              nochmal: t('raetsel.nochmal'),
+              falsch: t('raetsel.falsch', { name: '{name}' }),
+              richtig: t('raetsel.richtig', { name: '{name}' }),
+              fertig: t('raetsel.fertig'),
+              stand: t('raetsel.stand', { nr: '{nr}', alle: STATIONEN.length }),
+            }}
+          />
         }
         unten={<Blattfragen fragen={fragen} nummer={(s) => STATIONEN.findIndex((x) => x.id === s) + 1} loesung={t('blatt.loesung')} />}
       />
@@ -172,13 +169,12 @@ export default async function MoscheeEntdecken() {
                   </span>
                   <span className="text-18 text-tinte-2">{q.haus}</span>
                 </span>
-                <ArrowUpRight aria-hidden className="size-5 shrink-0" />
+                <ExternalLink aria-hidden className="size-5 shrink-0" />
               </a>
             </li>
           ))}
         </ul>
       </section>
-      <Bord seiten={['tesbih', 'muster', 'astrolabium', 'unser-jahr']} />
     </Seitenrahmen>
   );
 }

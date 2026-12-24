@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, EyeOff, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -90,8 +90,8 @@ export default async function HatimBearbeiten({ params, searchParams }: PageProp
             {h.oeffentlich === 'veroeffentlicht' ? (
               <Button asChild variant="outline">
                 <NextLink href={pfadFuer({ pathname: '/hatim/[id]', params: { id: h.id } }, 'de')}>
-                  <ExternalLink aria-hidden />
                   {t('oeffentlich')}
+                  <ArrowRight aria-hidden />
                 </NextLink>
               </Button>
             ) : null}

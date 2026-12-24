@@ -105,12 +105,12 @@ export const BEISPIEL_NACHRICHTEN: SeedNachricht[] = [
     slug: 'neue-korankurse-fuer-erwachsene-starten',
     titel: {
       de: 'Neue Korankurse für Erwachsene starten',
-      tr: 'Yetişkinler için yeni Kuran kursları başlıyor',
+      tr: 'Yetişkinler için yeni Kur’an kursları başlıyor',
       en: 'New Quran courses for adults starting',
     },
     kurztext: {
       de: 'Ab April bieten wir neue Korankurse für Erwachsene an. Anmeldungen ab sofort möglich.',
-      tr: 'Nisan ayından itibaren yetişkinler için yeni Kuran kursları sunuyoruz. Kayıtlar hemen başlayabilir.',
+      tr: 'Nisan ayından itibaren yetişkinler için yeni Kur’an kursları sunuyoruz. Kayıtlar hemen başlayabilir.',
       en: 'Starting in April, we offer new Quran courses for adults. Registration is now open.',
     },
     absaetze: {

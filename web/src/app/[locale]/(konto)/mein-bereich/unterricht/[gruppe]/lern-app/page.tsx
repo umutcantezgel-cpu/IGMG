@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { FELD, KNOPF_LEISE, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { FELD, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Aufgabenregal, buchStil, Einheitenplatten, Klappteil } from '@/components/unterricht/Aufgabenregal';
 import { Lektionswahl } from '@/components/unterricht/Lektionswahl';
@@ -294,7 +294,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
                     <button
                       type="submit"
                       aria-label={tl('zuweisungen.entfernenAria', { titel: `${kursName(z.kurs)}, ${titel}` })}
-                      className={KNOPF_LEISE}
+                      className={KNOPF_SEKUNDAER}
                     >
                       {tl('zuweisungen.entfernen')}
                     </button>
@@ -462,7 +462,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
                 <button type="submit" className={KNOPF_PRIMAER}>
                   {tl(abgabe.korrigiertAm ? 'korrektur.aendern' : 'korrektur.zurueckgeben')}
                 </button>
-                <Link href={seitenZiel(undefined, 'abgaben')} prefetch={false} className={KNOPF_LEISE}>
+                <Link href={seitenZiel(undefined, 'abgaben')} prefetch={false} className={KNOPF_SEKUNDAER}>
                   {tl('korrektur.schliessen')}
                 </Link>
               </div>

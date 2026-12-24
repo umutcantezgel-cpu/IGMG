@@ -35,8 +35,11 @@ export type LeisteTexte = {
   datumszeilen?: Record<string, string>;
 };
 
-/** Nur eine der beiden Fassungen (Startbühne: Telefon unter dem Namen, breit am unteren Rand); sonst stehen beide im selben Kasten */
-export type LeistenTeil = 'breit' | 'telefon';
+/**
+ * Nur eine der Fassungen (Startbühne: Telefon unter dem Namen, breit am unteren Rand, `zeiten` hinter dem Tor: allein die sechs
+ * kleinen Zeiten); sonst stehen `breit` und `telefon` im selben Kasten
+ */
+export type LeistenTeil = 'breit' | 'telefon' | 'zeiten';
 
 /** B-10 Gebetszeit-Wechsel: Hervorhebung wandert per Überblendung (Dauer `--dauer-wechsel`, Kurve `ease-standard`). */
 const WECHSEL = 'transition-colors duration-(--dauer-wechsel) ease-standard';
@@ -88,8 +91,8 @@ export function LeisteLive({
   // vom Server an seine endgültige Breite – kein Verschieben der Karten nach dem Einhängen oder beim Gebetswechsel
   // Breite Fassung: jeder Name mit längster Uhrzeit (ohne Güneş, er zählt nicht als Gebet, siehe naechstesGebet)
   const platzWert = GEBETE.filter((g) => g !== 'gunes').map((g) => `${texte.namen[g]} · ${zeit('88:88')}`);
-  /** Telefon: Name und Uhrzeit ohne „Uhr“ */
-  const kurz = `${naechstesName} · ${(naechstes?.morgen ? morgen : heute)?.[naechstes?.gebet ?? 'imsak'] ?? '–'}`;
+  /** Telefon: Name und Uhrzeit ohne „Uhr“; vor dem Rechnen (und ohne JavaScript) ein Strich statt einer Zeit ohne Namen */
+  const kurz = naechstes ? `${naechstesName} · ${(naechstes.morgen ? morgen : heute)?.[naechstes.gebet] ?? '–'}` : '–';
   const platzKurz = GEBETE.filter((g) => g !== 'gunes').map((g) => `${texte.namen[g]} · 88:88`);
   const platzRest = [texte.verbleibt, texte.verbleibtMorgen].map((v) => v.replace('{zeit}', `88${texte.dauer.std} 88${texte.dauer.min}`));
 
@@ -155,6 +158,13 @@ export function LeisteLive({
       </li>
     );
   };
+
+  const sechs = (
+    <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2 gross:grid-cols-1">
+      {GEBETE.map((g) => spalte(g, true))}
+    </ul>
+  );
+  if (teil === 'zeiten') return sechs;
 
   const hinweis = texte.hinweis ? (
     <span className="inline-flex items-center gap-1.5 text-16 text-licht-text-2">
@@ -289,9 +299,7 @@ export function LeisteLive({
           </span>
         </p>
         {hinweis}
-        <ul aria-label={texte.listeHeute} className="grid grid-cols-3 gap-2 gross:grid-cols-1">
-          {GEBETE.map((g) => spalte(g, true))}
-        </ul>
+        {sechs}
         <Link
           href={alleHref}
           className="flex min-h-12 druck items-center justify-center gap-2 rounded-pill bg-licht-knopf font-bold text-licht-knopf-text no-underline hover:text-licht-knopf-text"

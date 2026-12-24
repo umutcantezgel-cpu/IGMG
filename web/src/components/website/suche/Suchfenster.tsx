@@ -74,7 +74,13 @@ export async function Suchfenster() {
               </button>
             </form>
             <div className="suchraum">
-              <Sofortliste feld="suchfenster-feld" fenster="suchfenster" quelle={`/suchindex/${sprache}.json`} texte={sofortTexte(t)}>
+              <Sofortliste
+                feld="suchfenster-feld"
+                fenster="suchfenster"
+                quelle={`/suchindex/${sprache}.json`}
+                // Ohne Vorschlag folgen darunter wieder die häufigsten Anliegen
+                texte={{ ...sofortTexte(t), keine: `${t('sofort.keine')} ${t('sofort.vielleicht')}` }}
+              >
                 <nav aria-labelledby="suchfenster-moechte" className="flex flex-col gap-4">
                   <p id="suchfenster-moechte" className="text-20 font-bold">
                     {tk('titel')}

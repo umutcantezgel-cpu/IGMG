@@ -11,7 +11,7 @@ export function DruckKnopf({ children }: { children: ReactNode }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss print:hidden"
+      className="inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss print:hidden"
     >
       {children}
     </button>

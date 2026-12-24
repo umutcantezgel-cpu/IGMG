@@ -27,7 +27,7 @@ import { ladeBesondereTage } from '@/server/queries/kalender';
 export const ensureStatic = 'navigation';
 
 const KNOPF =
-  'mt-2 inline-flex min-h-14 druck items-center gap-2 rounded-pill bg-tinte px-6 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-700 hover:text-weiss';
+  'mt-2 inline-flex min-h-14 druck items-center gap-2 rounded-pill bg-gruen-950 px-6 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss';
 
 /** Die Wortkarte nennt jedes Wort in drei Sprachen; Arabisch aus dem Wortschatz der Lern-App */
 const WORTKARTE: Record<Wort, { de: string; tr: string; en: string }> = {

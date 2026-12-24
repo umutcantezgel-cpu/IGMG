@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ExternalLink, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search } from 'lucide-react';
 import { Fragment, type ReactNode, useDeferredValue, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -259,7 +259,7 @@ export function Seitenleiste({
             <ul className="border-t-2 border-tinte pt-1 menu:hidden">
               <li>
                 <NextLink href="/" prefetch={false} onClick={schliessen} className={cn(EINTRAG, RUHE)}>
-                  <ExternalLink aria-hidden className="size-5 shrink-0" />
+                  <ArrowRight aria-hidden className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 hyphens-none">{texte.zurWebsite}</span>
                 </NextLink>
               </li>

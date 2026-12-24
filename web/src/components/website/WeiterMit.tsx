@@ -23,8 +23,20 @@ const GLASUR: Partial<Record<Bereich, { flaeche: string; ton: FliesenTon }>> = {
 /** Eigenes Ziel einer Seite statt der nächsten im Menü, z. B. das nächste Thema (`wissen/ThemaWeiter`) */
 export type WeiterZiel = { label: string; lang?: string; beschreibung: string; href: string; rel?: 'next'; einband: Tuerziel };
 
-/** Seiten mit Formular oder Vorgang: dort lenkt nichts vom Abschluss ab */
-const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
+/**
+ * Jede Seite hat genau ein Ende (Welle 21). Ohne „Weiter mit“ enden Seiten mit Formular oder Vorgang – dort lenkt nichts vom Abschluss
+ * ab – und die, deren Abschluss das Wandbord ist (`weiter/Bord`).
+ */
+const OHNE = new Set([
+  'voranmeldung',
+  'mitglied-werden',
+  'newsletter',
+  'tesbih',
+  'astrolabium',
+  'fliesenwerkstatt',
+  'muster',
+  'ramadankalender',
+]);
 
 /**
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
@@ -32,7 +44,8 @@ const OHNE = new Set(['voranmeldung', 'mitglied-werden', 'newsletter']);
  * Fliese der Zielseite mit einer Tür darin, darüber eine helle Fuge zur Fläche davor. Die Tür geht beim Heranrollen auf, dahinter
  * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
  * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Die Islam-Seiten enden stattdessen mit einem Buch, dessen Klappe sich öffnet
- * (`weiter/Einband`, `klappe.css`). Reihenfolge = Reihenfolge im Menü; die letzte führt zur ersten zurück.
+ * (`weiter/Einband`, `klappe.css`). Am Telefon ist es ein Streifen: Tür oder Buch schmal links, der Titel rechts daneben. Reihenfolge =
+ * Reihenfolge im Menü; die letzte führt zur ersten zurück.
  * Mit `ziel` bestimmt die Seite selbst, wohin es geht.
  */
 export async function WeiterMit({
@@ -74,21 +87,25 @@ export async function WeiterMit({
       <div
         className={cn(
           'mx-auto grid max-w-(--container-inhalt)',
-          buch ? 'mikleb-ende' : 'md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+          buch
+            ? 'mikleb-ende'
+            : 'max-md:min-h-50 max-md:grid-cols-[33vw_minmax(0,1fr)] md:min-h-[min(44svh,26rem)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
         )}
       >
         <div
           className={cn(
-            'flex flex-col justify-center gap-2 px-4 pt-8 pb-12 md:gap-3 md:px-8',
-            buch ? 'max-lg:order-2 md:max-lg:pb-20 lg:py-20' : 'max-md:order-2 md:py-20',
+            'flex min-w-0 flex-col justify-center gap-1 py-4 pr-4 pl-4 md:gap-3 md:px-8 md:py-20',
+            buch ? 'max-lg:order-2' : 'max-md:order-2',
           )}
         >
-          <p className="text-20 font-bold">{t('titel')}</p>
-          {/* Lange Themennamen eine Stufe kleiner, sonst brechen sie in vier Zeilen */}
+          <p className="text-16 font-bold md:text-20">{t('titel')}</p>
+          {/* Lange Themennamen eine Stufe kleiner, sonst brechen sie in vier Zeilen; am Telefon passt das längste Wort neben die Tür */}
           <p
             className={cn(
               'font-display font-bold tracking-titel text-balance',
-              ziel.label.length > 24 ? 'text-display-2' : 'text-display-1',
+              ziel.label.length > 24
+                ? 'text-[length:min(1.5rem,6vw)] leading-tight md:text-display-2'
+                : 'text-[length:min(1.875rem,6.8vw)] leading-tight md:text-display-1',
             )}
           >
             <NextLink
@@ -101,7 +118,7 @@ export async function WeiterMit({
               <Titeltext>{ziel.label}</Titeltext>
             </NextLink>
           </p>
-          <p className="flex items-center gap-3 text-20">
+          <p className="flex items-center gap-3 text-16 leading-snug max-md:justify-between md:text-20">
             {ziel.beschreibung}
             <ArrowRight
               aria-hidden
@@ -109,7 +126,7 @@ export async function WeiterMit({
             />
           </p>
         </div>
-        {/* Telefon: das Bild zuerst und groß, der Titel darunter auf der Glasur. Es liegt über der Fläche des Verweises und lässt Klick und Tipp durch. */}
+        {/* Das Bild liegt über der Fläche des Verweises und lässt Klick und Tipp durch. */}
         {buch ? (
           <div aria-hidden className="mikleb-platz pointer-events-none">
             <span className="mikleb-tisch minzbuehne">
@@ -118,7 +135,7 @@ export async function WeiterMit({
             <Einband ziel={tuer} />
           </div>
         ) : (
-          <div aria-hidden className="ziel-wand pointer-events-none relative max-md:h-80 max-md:overflow-clip">
+          <div aria-hidden className="ziel-wand pointer-events-none relative max-md:overflow-clip">
             {/* Die Wand steht still und reicht genau bis zum Rand des Fensters; es bewegt sich nur die Tür */}
             <Fliese
               kennung={naechste.schluessel}

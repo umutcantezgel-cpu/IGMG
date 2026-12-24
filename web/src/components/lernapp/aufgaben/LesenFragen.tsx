@@ -20,7 +20,8 @@ import { Wahlgruppe } from './Wahlgruppe';
 export { bewerteLesenFragen as bewerte } from '@/lib/lernapp/aufgaben/auswertung/lesen_fragen';
 
 /** Sprung zwischen Text und Fragen (Knopf mit Linkoptik, Ziel ≥ 44 px). */
-const SPRUNG = 'inline-flex min-h-11 items-center self-start font-bold text-gruen-800 underline underline-offset-4';
+const SPRUNG =
+  'inline-flex min-h-12 items-center self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current';
 
 /** Offene Glosse: Absatz, Wort, Bedeutung und die Kennung des Wort-Knopfs (dorthin kehrt der Fokus beim Schließen zurück). */
 type Offen = { absatz: number; wort: string; glosse: Inhalt; knopf: string };
@@ -69,7 +70,11 @@ function GlosseKasten({
         {' – '}
         <InhaltText inhalt={offen.glosse} />
       </span>
-      <button type="button" onClick={onSchliessen} className="ms-auto min-h-11 font-bold text-gruen-800 underline underline-offset-4">
+      <button
+        type="button"
+        onClick={onSchliessen}
+        className="ms-auto min-h-12 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
+      >
         {schliessen}
       </button>
     </div>

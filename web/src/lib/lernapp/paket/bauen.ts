@@ -108,6 +108,8 @@ export type BauEingabe = {
   /** Übersetzungen in die Ausgangssprache nach Bezug */
   uebersetzungen: ReadonlyMap<string, BauUebersetzung>;
   tipps: readonly BauTipp[];
+  /** Wörter und Sätze des Kurses, die wörtlich in den Beispielen der Tipps stehen, mit ihrer Übersetzung (Welle 21) */
+  beispiele?: readonly { eintrag: BauEintrag; uebersetzung: BauUebersetzung }[];
   /** Clips der Zielsprache nach Text-Hash (bevorzugte Stimme bereits gewählt) */
   audio: ReadonlyMap<string, BauAudio>;
   /** Register der Bildkarten (Standard: `symbole.json`) */
@@ -298,7 +300,10 @@ class Werkbank {
   /** Übersetzung in die Ausgangssprache, oder null, wenn sie fehlt oder verborgen ist. */
   uebersetzung(schluessel: string): BauUebersetzung | null {
     const u = this.e.uebersetzungen.get(schluessel);
-    if (!u) return null;
+    return u ? this.nimm(schluessel, u) : null;
+  }
+
+  private nimm(schluessel: string, u: BauUebersetzung): BauUebersetzung | null {
     const s = this.sicht(u);
     if (s === 'verborgen') return null;
     const k = `${schluessel}@${this.ausgang}`;
@@ -314,6 +319,19 @@ class Werkbank {
       if (s === 'mit_hinweis') this.hinweise.add(k);
     }
     return u;
+  }
+
+  /**
+   * Bedeutung eines Beispiels aus einem Tipp: die Übersetzung, die dasselbe Wort (derselbe Satz) im Kurs schon hat, unter
+   * denselben Regeln der Sichtbarkeit. Verschiedene Übersetzungen (`kommen`) bleiben ohne Bedeutung, hier wird nichts gewählt.
+   */
+  private bedeutung(text: string): Inhalt | null {
+    const treffer = (this.e.beispiele ?? []).filter(
+      (b) => b.eintrag.text === text && this.sicht(b.eintrag) !== 'verborgen' && this.sicht(b.uebersetzung) !== 'verborgen',
+    );
+    if (!treffer[0] || new Set(treffer.map((b) => b.uebersetzung.text)).size > 1) return null;
+    const u = this.nimm(treffer[0].eintrag.schluessel, treffer[0].uebersetzung);
+    return u ? { text: u.text, sprache: this.ausgang } : null;
   }
 
   ausgangInhalt(schluessel: string): Inhalt | null {
@@ -458,7 +476,17 @@ class Werkbank {
       case 'grammatik_tipp': {
         const t = this.e.tipps.find((x) => x.schluessel === `${this.e.einheit.schluessel}.${this.ausgang}.${v.tipp}`);
         if (!t || !this.sichtbar(t, t.schluessel)) return null;
-        const abschnitte = tippAbschnitte(t.inhalt, this.ziel);
+        const abschnitte = tippAbschnitte(t.inhalt, this.ziel).map((a) => ({
+          ...a,
+          ...(a.beispiele
+            ? {
+                beispiele: a.beispiele.map((b) => {
+                  const uebersetzung = this.bedeutung(b.ziel.text);
+                  return uebersetzung ? { ...b, uebersetzung } : b;
+                }),
+              }
+            : {}),
+        }));
         const titel = t.titel ?? abschnitte[0]?.ueberschrift;
         if (!titel || !abschnitte.length) return null;
         return { typ: 'grammatik_tipp', schluessel: v.schluessel, sprache: this.ausgang, titel, abschnitte };
@@ -734,6 +762,14 @@ function tiptapText(k: TiptapKnoten): string {
   return (k.content ?? []).map(tiptapText).join('').replace(/\s+/g, ' ').trim();
 }
 
+/** Beispiele eines Tipps: die Absätze seiner Zitatblöcke. */
+export function tippBeispiele(doc: { type?: string } & Record<string, unknown>): string[] {
+  return ((doc as TiptapKnoten).content ?? [])
+    .filter((k) => k.type === 'blockquote')
+    .flatMap((k) => (k.content ?? []).map(tiptapText))
+    .filter(Boolean);
+}
+
 /**
  * Tipp (Tiptap, ADR 0006) als Karte des Übungstyps `grammatik_tipp`: Überschriften beginnen Abschnitte, Absätze und
  * Listenpunkte werden Text, Zitatblöcke Beispiele in der Zielsprache.
@@ -839,6 +875,14 @@ function mitFormelKandidaten(e: BauEingabe, formeln: readonly LateinFormel[]): B
     eintraege: jeEintrag(e.eintraege, (x) => markiert(x, x.text, [ziel])),
     uebersetzungen: jeEintrag(e.uebersetzungen, (u) => markiert(u, [u.text, ...u.alternativen], [ausgang])),
     tipps: e.tipps.map((t) => markiert(t, t.inhalt, beide)),
+    ...(e.beispiele
+      ? {
+          beispiele: e.beispiele.map((b) => ({
+            eintrag: markiert(b.eintrag, b.eintrag.text, [ziel]),
+            uebersetzung: markiert(b.uebersetzung, [b.uebersetzung.text, ...b.uebersetzung.alternativen], [ausgang]),
+          })),
+        }
+      : {}),
   };
 }
 

@@ -198,14 +198,14 @@ test('Einheit offline speichern, Netz abklemmen: Lektion vollständig spielbar, 
 
   // Fortschritt bleibt: Lernpfad (aus dem Vorrat) zeigt die Lektion als geschafft
   await page.goto(lernpfad);
-  await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+  await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
   expect(abgeklemmt.length).toBeGreaterThan(0);
 
   // wieder online: der Stand ist derselbe
   await context.unrouteAll({ behavior: 'ignoreErrors' });
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await page.reload();
-  await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+  await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
 });
 
 test('Stufe offline speichern ist abbrechbar: Speicherbedarf vorher, Abbrechen mitten in den Tönen, Gespeichertes bleibt', async ({
@@ -289,7 +289,7 @@ test('Stufe offline speichern, Netz weg: Lektion einer anderen Einheit startet, 
   const andere = a1.at(-1)!;
   expect(andere.schluessel).not.toBe(EINHEIT);
   expect(a1.findIndex((e) => e.schluessel === andere.schluessel)).toBeGreaterThan(1);
-  await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toBeVisible({ timeout: 15_000 });
   expect((await paketEintraege(page))[andere.schluessel]).toBeUndefined();
 
   // die Töne der Testeinheit liegen noch nicht im Vorrat (erst „Stufe offline speichern“ legt sie ab)
@@ -345,14 +345,14 @@ test('Stufe offline speichern, Netz weg: Lektion einer anderen Einheit startet, 
   // Fortschritt bleibt: Lernpfad (aus dem Vorrat) zeigt beide Lektionen als geschafft
   await page.goto(lernpfad);
   for (const l of [LEKTION_1, `${KURS}.a1.test.l03`])
-    await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${l}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+    await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${l}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
   expect(netz.abgeklemmt.length).toBeGreaterThan(0);
 
   // wieder online: der Stand ist derselbe
   await netz.zurueck();
   await page.reload();
   for (const l of [LEKTION_1, `${KURS}.a1.test.l03`])
-    await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${l}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+    await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${l}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
 });
 
 test('Bauwechsel (G-1): gespeicherte Einheit bleibt ohne Netz spielbar – Lektion und Wiederholen –, der Lernpfad sagt ehrlich, was fehlt', async ({
@@ -425,6 +425,6 @@ test('Bauwechsel (G-1): gespeicherte Einheit bleibt ohne Netz spielbar – Lekti
   await spieleLektion1(page, bedienung);
   await page.goto(lernpfad);
   await expect(testStation(page).getByText(bisMb(de.lernpfad.offlineFertig)).first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator(`main a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+  await expect(page.locator(`main li a[href="${lernpfad}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
   await nochmal.zurueck();
 });

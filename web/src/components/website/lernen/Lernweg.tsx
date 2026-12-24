@@ -90,7 +90,7 @@ export function Lernweg({ titel, stationen }: { titel: string; stationen: readon
                 </Link>
               ) : null}
               {s.plakette ? (
-                <span className="mt-2 rounded-pill bg-tinte px-4 py-1.5 text-18 font-bold text-weiss">{s.plakette}</span>
+                <span className="mt-2 rounded-pill bg-gruen-100 px-4 py-1.5 text-18 font-bold text-gruen-950">{s.plakette}</span>
               ) : null}
             </div>
           </li>

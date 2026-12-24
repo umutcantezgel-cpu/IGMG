@@ -63,7 +63,7 @@ export function Kastenweg({ schritte }: { schritte: readonly ReactNode[] }) {
           </svg>
           <div className="cuz-hebt">
             <svg viewBox="0 0 130 190" className="cuz-senkt">
-              <path d="M12 8H126V190H12Z" className="fill-papier" />
+              <path d="M12 8H126V190H12Z" className="fill-(--tag-papier)" />
               <path d="M12 14H126M12 20H126" strokeWidth="1.5" className="stroke-tinte/25" />
               <path d="M0 6Q0 0 6 0H112Q118 0 118 6V190H0Z" className="fill-koralle" />
               <path d="M0 6Q0 0 6 0H14V190H0Z" className="fill-tinte/25" />

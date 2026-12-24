@@ -42,6 +42,16 @@ export function teilwortMuster(q: string): string | null {
   return `%${q.replace(/[\\%_]/g, (z) => `\\${z}`)}%`;
 }
 
+/**
+ * Türkisch steht „Kur’an“ neben „Kuran“: Die Volltextsuche zerlegt das eine in zwei Wörter und fände mit „kuran“ nur das andere.
+ * Die Frage geht deshalb in beiden Schreibweisen hinaus („… or …“). Mit Ausschluss (-Wort) bleibt sie, wie sie ist.
+ */
+export function beideSchreibweisen(q: string): string {
+  const wort = /(?<!\p{L})(kur)['’‘]?(?=an)/giu;
+  if (!wort.test(q) || /(^|\s)-/.test(q)) return q;
+  return `${q.replace(wort, '$1')} or ${q.replace(wort, '$1’')}`;
+}
+
 function teil(
   art: SuchArt,
   tabelle: string,
@@ -85,7 +95,7 @@ export async function suche(begriff: string, sprache: Sprache): Promise<SuchTref
   const wissenFreigabe = (await funktionAn('website_wissen_vorschau'))
     ? sql`wissen_thema.freigabe in ('geprueft', 'zur_pruefung')`
     : sql`wissen_thema.freigabe = 'geprueft'`;
-  const frage = sql`websearch_to_tsquery(${sql.raw(`'${KONFIG[sprache]}'`)}::regconfig, ${q})`;
+  const frage = sql`websearch_to_tsquery(${sql.raw(`'${KONFIG[sprache]}'`)}::regconfig, ${beideSchreibweisen(q)})`;
   const muster = teilwortMuster(q);
   const veroeffentlicht = (t: string) => sql`${sql.raw(t)}.status = 'veroeffentlicht' and ${sql.raw(t)}.im_papierkorb_seit is null`;
   const anfrage = sql`select * from (

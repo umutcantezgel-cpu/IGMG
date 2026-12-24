@@ -189,7 +189,7 @@ function DateiWaehlen({
           accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
           required
           aria-describedby={hinweis}
-          className="min-h-12 w-full max-w-full min-w-0 rounded-md border-2 border-dashed border-rand bg-papier p-3 text-18 font-normal file:mr-4 file:min-h-12 file:cursor-pointer file:rounded-md file:border-0 file:bg-gruen-700 file:px-4 file:font-bold file:text-weiss hover:border-gruen-700"
+          className="min-h-12 w-full max-w-full min-w-0 rounded-md border-2 border-dashed border-rand bg-papier p-3 text-18 font-normal file:mr-4 file:min-h-12 file:cursor-pointer file:rounded-md file:border-0 file:bg-gruen-950 file:px-4 file:font-bold file:text-weiss hover:border-gruen-700"
         />
       </label>
       <p id={hinweis} className="-mt-3 text-16 text-tinte-2">

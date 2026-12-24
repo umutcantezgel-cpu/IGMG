@@ -5,14 +5,15 @@ import { cn } from '@/lib/utils';
 
 /**
  * Kleine Bausteine der Lernplattform-Seiten in „Mein Bereich“ (Lehrkraft, Eltern, Schüler): Leerzustand mit
- * Achtstern-Zustandsgrafik, Pillen und die Klassen der Knöpfe (≥ 48 px, Druck-Rückmeldung B-01, reduziert ohne).
+ * Achtstern-Zustandsgrafik, Pillen und die Handschrift der Knöpfe und Textlinks (Welle 21): Hauptknopf gefüllt, Nebenknopf als Umriss,
+ * beide ≥ 48 px mit Druck-Rückmeldung.
  */
-export const KNOPF_PRIMAER =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill bg-gruen-700 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck disabled:cursor-wait disabled:opacity-60';
-export const KNOPF_SEKUNDAER =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-50 hover:text-gruen-800 druck disabled:opacity-60';
-export const KNOPF_LEISE =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill border border-rand bg-weiss px-4 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:text-gruen-800 druck';
+const KNOPF =
+  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill px-5 text-18 leading-tight font-bold no-underline transition-colors duration-(--dauer-rueckmeldung) druck disabled:cursor-wait disabled:opacity-60';
+export const KNOPF_PRIMAER = `${KNOPF} bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss`;
+export const KNOPF_SEKUNDAER = `${KNOPF} border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss`;
+export const TEXTLINK =
+  'inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current';
 export const FELD = 'min-h-12 w-full rounded-md border-2 border-rand bg-weiss px-3 text-18';
 
 /** Ruhiger Leerzustand (K-008): ungebrannte Fliesen (wie `LeereWand` der Website) und Text; ohne Rahmen, wenn er in einem Abschnitt steht. */

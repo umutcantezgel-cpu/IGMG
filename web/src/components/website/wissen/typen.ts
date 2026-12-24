@@ -6,7 +6,10 @@ export type Anzeige = { text: string; lang?: string };
 export type WissenTexte = {
   suchLabel: string;
   suchPlatzhalter: string;
+  /** Überschrift der gefundenen Themen */
+  suchThemen: string;
   themenTitel: string;
+  vorbereitung: string;
   reiterGruppe: string;
   reiterArtikel: string;
   reiterVideos: string;
@@ -14,8 +17,6 @@ export type WissenTexte = {
   artikelTitel: string;
   artikelLeer: string;
   weiterlesen: string;
-  artikelBeispiel: string;
-  artikelDa: string;
   videosLeer: string;
   videoAnsehen: string;
   videoHinweis: string;
@@ -31,14 +32,16 @@ export type WissenTexte = {
 };
 
 /**
- * Thema an den Nischenwänden und in der Artikelliste. `marke`: Text der Marke „Entwurf“, wenn das Thema noch nicht religiös geprüft ist
+ * Thema an den Nischenwänden und in der Suche. `marke`: Text der Marke „Entwurf“, wenn das Thema noch nicht religiös geprüft ist
  * (nur mit dem Schalter `website_wissen_vorschau` sichtbar, ADR 0047).
  */
 export type ThemaAnzeige = {
   schluessel: string;
   label: Anzeige;
   marke?: string;
-  /** Fertige Adresse der Themenseite; ohne sie bleibt eine Artikelzeile ohne Text ohne Weg (auf der Themenseite selbst) */
+  /** Das Thema hat einen Text (`hatText`): Es steht als Nische an der Wand, sonst in der Zeile „In Vorbereitung“ */
+  fertig?: boolean;
+  /** Fertige Adresse der Themenseite für die Treffer der Suche (Übersicht) */
   href?: string;
 };
 
@@ -51,8 +54,7 @@ export type ArtikelAnzeige = {
   lesezeit: string;
   /** Bereits formatiert („Mo., 15. Jan. 2024“). */
   datum: string;
-  /** Leer, solange kein Textkörper gepflegt ist; dann erscheint der Beispieltext aus `texte.artikelBeispiel`. */
-  text: Anzeige | null;
+  text: Anzeige;
 };
 
 export type VideoAnzeige = {

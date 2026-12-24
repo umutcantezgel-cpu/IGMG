@@ -3,7 +3,7 @@ import { stern } from '@/lib/ornament/stern';
 
 /**
  * Gegenstände für den Kopf der Formularseiten (`FormularKopf`, ADR 0055), je Seite einer: Er sagt vor dem ersten Feld, worum es
- * geht. Zeichenfläche 280 × 240, dekorativ; Schatten nach der Sonne (`packliste-schatten`). Voranmeldung: `Schultasche.tsx`.
+ * geht. Zeichenfläche 280 × 240, dekorativ; Papier bleibt nachts hell (`--tag-weiss`); Schatten nach der Sonne (`packliste-schatten`). Voranmeldung: `Schultasche.tsx`.
  */
 const SVG = { 'aria-hidden': true, viewBox: '0 0 280 240', className: 'h-auto w-full overflow-visible' } as const;
 
@@ -20,7 +20,7 @@ export function DreiBriefe() {
       ).map(([w, x, y, farbe, kuerzel, links, schrift]) => (
         <g key={kuerzel} transform={`translate(${x} ${y}) rotate(${w})`}>
           <rect x="-104" y="-64" width="208" height="136" rx="6" className="packliste-schatten fill-tinte/30" />
-          <rect x="-104" y="-68" width="208" height="136" rx="6" className="fill-papier" />
+          <rect x="-104" y="-68" width="208" height="136" rx="6" className="fill-(--tag-weiss)" />
           <path d="M-104-62C-104-66-102-68-98-68H98C102-68 104-66 104-62L4 16C2 18-2 18-4 16Z" className={farbe} />
           <path d={stern(8, 18, 13)} transform="translate(0 14)" className="fill-gruen-950" />
           <text x={links} y="-40" fontSize="24" fontWeight="700" className={`font-display ${schrift}`}>
@@ -39,8 +39,8 @@ export function Anliegenkasten() {
       <path d="M46 98H234V238H46Z" className="packliste-schatten fill-tinte/30" />
       {/* Zettel, halb eingeworfen */}
       <g transform="rotate(-7 140 60)" className="haus-zettel">
-        <path d="M96 8H186V112H96Z" className="fill-papier" />
-        <path d="M110 30H172M110 46H172M110 62H150" strokeWidth="5" strokeLinecap="round" className="stroke-kobalt" />
+        <path d="M96 8H186V112H96Z" className="fill-(--tag-weiss)" />
+        <path d="M110 30H172M110 46H172M110 62H150" strokeWidth="5" strokeLinecap="round" className="stroke-salbei" />
       </g>
       {/* Deckel mit Schlitz */}
       <path d="M58 74H222L244 100H36Z" style={{ fill: 'color-mix(in oklab, var(--color-gold) 70%, var(--color-koralle))' }} />

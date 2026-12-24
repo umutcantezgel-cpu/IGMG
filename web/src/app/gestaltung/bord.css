@@ -8,6 +8,13 @@
   overflow: clip;
   padding-block: var(--spacing-abschnitt);
   background: var(--color-sand);
+  @media (width < 48rem) {
+    padding-block: 2.5rem 2rem;
+  }
+}
+/* Als Abschluss der Seite (ohne „Weiter mit“, `WeiterMit`) trägt die Kante zum Fuß die Farbe der Wand */
+main:has([data-seite] > .bord:last-child):not(:has(> [data-weiter])) + footer {
+  --vor-fuss: var(--color-sand);
 }
 .bord-titel {
   max-width: var(--container-inhalt);

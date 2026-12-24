@@ -11,9 +11,9 @@ import type { SchreibabgabeTexte } from '../typen';
 /** Adresse der Route (`schreiben/abgabe.ts`, SCHREIBEN_ADRESSE); hier als Text, damit Zod nicht in den Chunk kommt. */
 const ADRESSE = '/api/lernapp/schreiben';
 
-const KNOPF = 'inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill px-6 font-bold';
-const SENDEN = `${KNOPF} bg-gruen-700 text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2`;
-const NEBEN = `${KNOPF} border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50`;
+const KNOPF = 'inline-flex min-h-12 druck items-center gap-2 self-start rounded-pill px-6 text-18 font-bold';
+const SENDEN = `${KNOPF} bg-gruen-950 text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2`;
+const NEBEN = `${KNOPF} border-2 border-gruen-950 bg-weiss text-gruen-950 hover:bg-gruen-950 hover:text-weiss`;
 
 type Grund = KeineAbgabe | 'anmeldung' | 'grenze' | 'bremse' | 'fehler';
 type Gruppe = { id: string; name: string };

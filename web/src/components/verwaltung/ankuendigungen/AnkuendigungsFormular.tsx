@@ -298,7 +298,7 @@ export function AnkuendigungsFormular({
           schalter={<StatusSchalter id={id('status')} wert={w.status ?? 'entwurf'} fehler={f('status')} hinweisId={id('status-hinweis')} />}
           vorschau={id('vorschau')}
         >
-          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
+          <Speicherknopf>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       ) : null}
     </form>

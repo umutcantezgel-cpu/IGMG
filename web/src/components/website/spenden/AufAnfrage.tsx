@@ -7,7 +7,12 @@ import { stern } from '@/lib/ornament/stern';
 /** Offener Umschlag, aus dem ein Briefbogen kommt; das Siegel ist ein Achtstern */
 function Briefbild() {
   return (
-    <svg aria-hidden="true" data-taglicht="" viewBox="0 0 440 380" className="mx-auto h-auto w-full max-w-md overflow-visible">
+    <svg
+      aria-hidden="true"
+      data-taglicht=""
+      viewBox="0 0 440 380"
+      className="mx-auto h-auto w-full max-w-md overflow-visible max-md:hidden"
+    >
       <path d="M30 176 220 40l190 136v180H30Z" className="fill-gruen-800" />
       <g className="gabe-brief">
         <path d="M72 40h296v280H72Z" className="gabe-putz stroke-gold" strokeWidth="4" />
@@ -47,7 +52,7 @@ export async function AufAnfrage() {
         <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('platzhalter.text')}</p>
         <Link
           href={{ pathname: '/kontakt', hash: 'nachricht' }}
-          className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-700 hover:text-weiss"
+          className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
         >
           {t('platzhalter.kontaktLink')}
           <ArrowRight aria-hidden className="size-5" />

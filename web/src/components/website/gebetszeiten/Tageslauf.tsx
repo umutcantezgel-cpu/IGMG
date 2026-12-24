@@ -3,7 +3,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObje
 import { Achtstern } from '@/components/website/Icons';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { GEBETE, type Gebet, type Tageszeiten } from '@/lib/gebetszeiten/typen';
-import { fuelle } from './zeiten';
+import { zwischen } from './zeiten';
 
 export type TageslaufTexte = {
   /** Name des Reglers für Hilfstechnik */
@@ -21,18 +21,13 @@ const TAG = 1440;
 const RUHE_MS = 20_000;
 const uhr = (m: number) => `${String(Math.floor((m % TAG) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-/** „zwischen Asr und Maghrib“ */
-export function zwischen(licht: Gebet, namen: Record<Gebet, string>, vorlage: string): string {
-  const i = GEBETE.indexOf(licht);
-  return fuelle(vorlage, { von: namen[licht], bis: namen[GEBETE[(i + 1) % GEBETE.length] ?? 'imsak'] });
-}
-
 /**
  * Den Tag mit dem Finger drehen (Welle 19, B3): Auf der Tageslinie sitzt der Stern bei „jetzt“. Für Tasten und Hilfstechnik
  * ist er ein natives Schiebefeld, Finger und Maus fassen den Stern selbst (`fasse`). Er folgt sofort, das Licht wechselt nur an
  * den Grenzen der sechs Zeiten (`onLicht`). Die Uhrzeiten kommen allein aus `zeiten`; das nächste Gebet rechnet unverändert die
  * Seite. Der Regler zählt Orte auf der Linie, nicht Minuten: Die offene Bahn ist breiter, als sie dauert, und der Stern bleibt
- * genau unter dem Finger. Am Telefon ist die Linie ein Band der sechs Himmel, dort gehören gleiche Wege zu gleichen Zeiten.
+ * genau unter dem Finger. Am Telefon ist die Linie ein Band der sechs Himmel (wie `Laufband`), dort gehören gleiche Wege zu gleichen
+ * Zeiten. Der Stern lädt erst nach den Uhrzeiten; bis dahin steht das Band allein da.
  */
 export function Tageslauf({
   zeiten,

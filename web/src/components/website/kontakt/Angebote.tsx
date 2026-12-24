@@ -36,7 +36,7 @@ export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
     <section aria-labelledby="kontakt-angebote" className="grid grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
       <div
         className={cn(
-          'relative flex min-h-28 items-center overflow-clip bg-gruen-950 p-5 text-weiss md:min-h-56 md:p-10',
+          'relative flex min-h-18 items-center overflow-clip bg-gruen-950 px-5 py-3 text-weiss md:min-h-56 md:p-10',
           BREITE_2[n % 2],
           BREITE_4[n % 4],
         )}
@@ -53,7 +53,7 @@ export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
             <li
               key={i}
               lang={angebot.lang}
-              className={cn('relative flex min-h-28 items-center overflow-clip p-5 md:min-h-56 md:p-10', grund)}
+              className={cn('relative flex min-h-18 items-center overflow-clip px-5 py-3 md:min-h-56 md:p-10', grund)}
             >
               {ecken(zwickel)}
               <span className="min-w-0 font-display text-18 leading-tight font-bold hyphens-auto md:text-24">{angebot.text}</span>

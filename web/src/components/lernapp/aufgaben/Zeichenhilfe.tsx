@@ -79,7 +79,7 @@ export function Zeichenhilfe({
           setOffen(!offen);
           onOffen?.(!offen);
         }}
-        className="min-h-11 druck rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 hover:bg-gruen-50 disabled:border-linie disabled:text-tinte-3"
+        className="min-h-11 druck rounded-pill border-2 border-gruen-950 bg-weiss px-5 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss disabled:border-linie disabled:bg-weiss disabled:text-tinte-3"
       >
         {tastatur.arabisch}
       </button>

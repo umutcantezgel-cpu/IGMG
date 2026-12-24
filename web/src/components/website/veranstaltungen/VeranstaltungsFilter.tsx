@@ -5,18 +5,17 @@ import { useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { gleite } from '@/lib/gestaltung/gleiten';
 import { klassen } from '@/lib/klassen';
-import { Leerzustand } from './Leerzustand';
 
 /**
  * Kategorie-Filter der Veranstaltungsliste: Die Listen kommen fertig vom Server, nur die Auswahl läuft im Browser.
  * Unter „Alle“ zeigt `kinder` den nächsten Termin groß und danach das Register, für eine Kategorie `kinderGefiltert` ihr
- * eigenes Register nach Monaten. Leerzustand bei 0 Treffern; die Trefferzahl des aktiven Filters ist eine Live-Region.
+ * eigenes Register. Jeder Knopf hat Treffer, einen Leerzustand gibt es hier nicht; die Trefferzahl des aktiven Filters ist eine
+ * Live-Region.
  * Beim Wechsel gleiten die Termine an ihren neuen Platz (`gleite`, `data-gleitet` im Register).
  */
 export function VeranstaltungsFilter({
   kopf,
   kategorien,
-  zaehler,
   zaehlTexte,
   texte,
   kinder,
@@ -24,11 +23,11 @@ export function VeranstaltungsFilter({
 }: {
   /** Überschrift über den Knöpfen */
   kopf?: ReactNode;
+  /** Nur Kategorien mit Treffern; leer = keine Leiste (`filterFuer`) */
   kategorien: { schluessel: string; label: string }[];
-  zaehler: Record<string, number>;
   /** Trefferzahl je Filter („Alle“ und jede Kategorie), vom Server übersetzt, z. B. „5 Veranstaltungen“. */
   zaehlTexte: Record<string, string>;
-  texte: { gruppe: string; alle: string; leerTitel: string; leerText: string; keineTermine: string };
+  texte: { gruppe: string; alle: string };
   /** Unter „Alle“: nächster Termin und Register. */
   kinder: ReactNode;
   /** Register je Kategorie */
@@ -36,8 +35,6 @@ export function VeranstaltungsFilter({
 }) {
   const [filter, setFilter] = useState('alle');
   const flaeche = useRef<HTMLDivElement | null>(null);
-  const alleKnopf = useRef<HTMLButtonElement | null>(null);
-  const treffer = filter === 'alle' ? zaehler.alle : (zaehler[filter] ?? 0);
 
   function waehle(schluessel: string) {
     if (schluessel === filter) return;
@@ -49,13 +46,12 @@ export function VeranstaltungsFilter({
     return (
       <button
         key={schluessel}
-        ref={schluessel === 'alle' ? alleKnopf : undefined}
         type="button"
         aria-pressed={an}
         onClick={() => waehle(schluessel)}
         className={klassen(
           'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
-          an ? 'bg-tinte text-weiss' : 'text-tinte hover:bg-sand',
+          an ? 'bg-gruen-950 text-weiss' : 'text-tinte hover:bg-sand',
         )}
       >
         <span>{label}</span>
@@ -64,58 +60,24 @@ export function VeranstaltungsFilter({
     );
   };
 
-  // Ohne einen einzigen Termin gibt es nichts zurückzusetzen: Dann nur der Satz dazu.
-  const leer =
-    zaehler.alle === 0 ? (
-      <Leerzustand titel={texte.leerTitel} text={texte.keineTermine} />
-    ) : (
-      <Leerzustand
-        titel={texte.leerTitel}
-        text={texte.leerText}
-        aktion={
-          <button
-            type="button"
-            onClick={() => {
-              // Der Knopf verschwindet mit dem Wechsel: Der Fokus wandert vorher zum Chip „Alle“.
-              alleKnopf.current?.focus();
-              waehle('alle');
-            }}
-            className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill bg-tinte px-6 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950"
-          >
-            {texte.alle}
-          </button>
-        }
-      />
-    );
-
   return (
     <div className="flex flex-col gap-8 md:gap-12">
       <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-6 px-4 md:px-8">
         {kopf}
-        <div className="flex flex-wrap items-center justify-between gap-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch">
-          {/* Telefon: eine Leiste zum Wischen statt drei Reihen */}
-          <div role="group" aria-label={texte.gruppe} data-art="knoepfe" className="haus-wisch flex flex-wrap gap-2">
-            {chip('alle', texte.alle)}
-            {kategorien.map((k) => chip(k.schluessel, k.label))}
+        {kategorien.length ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch">
+            {/* Telefon: eine Leiste zum Wischen statt drei Reihen */}
+            <div role="group" aria-label={texte.gruppe} data-art="knoepfe" className="haus-wisch flex flex-wrap gap-2">
+              {chip('alle', texte.alle)}
+              {kategorien.map((k) => chip(k.schluessel, k.label))}
+            </div>
+            <p aria-live="polite" className="text-18 text-tinte-2">
+              {zaehlTexte[filter]}
+            </p>
           </div>
-          <p aria-live="polite" className="text-18 text-tinte-2">
-            {zaehlTexte[filter]}
-          </p>
-        </div>
+        ) : null}
       </div>
-      <div ref={flaeche} data-filter={filter}>
-        {treffer > 0 ? (
-          filter === 'alle' ? (
-            kinder
-          ) : (
-            (kinderGefiltert[filter] ?? kinder)
-          )
-        ) : (
-          <div data-gleitet="leer" className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
-            {leer}
-          </div>
-        )}
-      </div>
+      <div ref={flaeche}>{kinderGefiltert[filter] ?? kinder}</div>
     </div>
   );
 }

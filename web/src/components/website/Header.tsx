@@ -9,6 +9,7 @@ import { entscheide } from '@/lib/funktionen';
 import { cn } from '@/lib/utils';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { Bild, bildAttribute } from './Bild';
+import { MoscheeOffen } from './gebetszeiten/MoscheeOffen';
 import { Klappglasur } from './kopf/Klappglasur';
 import { Nachtschalter } from './Nachtschalter';
 import { KopfMenues } from './kopf/KopfMenues';
@@ -78,6 +79,7 @@ export async function Header({
   const t = await getTranslations('kopf');
   const ts = await getTranslations('sprachwahl');
   const tsu = await getTranslations('suche');
+  const tf = await getTranslations('fuss');
   const nachtTexte = { nacht: t('nacht'), tag: t('tag') };
   const bestand = baueMenues(
     (k) => t(k),
@@ -177,8 +179,14 @@ export async function Header({
           )}
           <MobilMenue
             menues={menues}
-            startHref={pfadFuer('/', sprache)}
-            gebetszeitenHref={pfadFuer('/gebetszeiten', sprache)}
+            direkt={[
+              { schluessel: 'startseite', label: t('startseite'), href: pfadFuer('/', sprache) },
+              { schluessel: 'gebetszeiten', label: t('gebetszeiten'), href: pfadFuer('/gebetszeiten', sprache) },
+              { schluessel: 'veranstaltungen', label: t('veranstaltungen'), href: pfadFuer('/veranstaltungen', sprache) },
+              { schluessel: 'kontakt', label: tf('kontaktSeite'), href: pfadFuer('/kontakt', sprache) },
+            ]}
+            // Im Lernbereich ohne: Der Verweis lüde Seiten der Website vor
+            moschee={vorabladen ? <MoscheeOffen /> : null}
             anmeldenHref={anmeldenHref}
             konto={
               konto
@@ -205,7 +213,7 @@ export async function Header({
             }
             schmuck={
               <>
-                <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-[min(18rem,30dvh)]" />
+                <Himmel id="menue" reihen={[5, 6, 7, 8]} auslauf="himmel-auslauf" className="top-auto h-[min(18rem,30dvh)] opacity-40" />
                 <Tuerfluegel />
               </>
             }
@@ -216,8 +224,6 @@ export async function Header({
               navigation: t('navigation'),
               spracheGruppe: t('spracheGruppe'),
               mobilNavigation: t('mobilNavigation'),
-              startseite: t('startseite'),
-              gebetszeiten: t('gebetszeiten'),
               suche: tsu('kopfLink'),
               suchePlatzhalter: tsu('platzhalter'),
               anmelden: t('anmelden'),

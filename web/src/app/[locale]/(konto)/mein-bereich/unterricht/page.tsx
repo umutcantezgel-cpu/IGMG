@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ClipboardCheck, MapPin } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -179,9 +179,9 @@ export default async function UnterrichtSeite() {
                     </Link>
                     <span
                       aria-hidden
-                      className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45 max-sm:hidden"
+                      className="grid size-11 shrink-0 place-items-center rounded-pill border-2 border-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 max-sm:hidden"
                     >
-                      <ArrowUpRight className="size-5" />
+                      <ArrowRight className="size-5" />
                     </span>
                   </div>
                   <p className="text-18 text-tinte-2 md:text-20">

@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -144,7 +144,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                 className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-licht-1 px-4 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-4 outline-licht-text hover:text-licht-text max-md:hidden"
               >
                 {t('shell.zurWebsite')}
-                <ExternalLink aria-hidden className="size-4" />
+                <ArrowRight aria-hidden className="size-4" />
               </NextLink>
               <Sprungwand
                 spruenge={spruenge}

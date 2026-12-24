@@ -159,7 +159,7 @@ export default function Wortkarte({
       ? regelnImWort(daten, ziel.vers, ziel.pos).flatMap((s) => daten.regeln.filter((r) => r.schluessel === s))
       : [];
   const kleinerKnopf =
-    'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) hover:border-kobalt hover:bg-gruen-50 druck';
+    'inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) hover:border-gruen-700 hover:bg-gruen-50 druck';
 
   return (
     <div ref={karte} popover="auto" role="dialog" aria-labelledby={titelId} tabIndex={-1} className="wortkarte outline-none">
@@ -246,7 +246,7 @@ export default function Wortkarte({
             </>
           )}
           <button type="button" onClick={onLesezeichen} className={`${kleinerKnopf} self-start text-tinte`}>
-            <Bookmark aria-hidden className="size-5 text-kobalt" />
+            <Bookmark aria-hidden className="size-5 text-gruen-700" />
             {fuelle(texte.leser.lesezeichen, { nr: ziel.vers })}
           </button>
         </div>

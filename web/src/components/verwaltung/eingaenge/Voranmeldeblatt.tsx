@@ -15,8 +15,9 @@ const FELDER = [
 /** Einwilligungen stehen als Stempel darunter (`Zustimmungen`), nicht noch einmal als „ja“ in den Angaben */
 export const istZustimmung = (k: string) => /^einwilligung/.test(k) || k === 'datenschutz' || k === 'dataProtection';
 
+/** `not-print:` – der Druck blendet jedes 48-px-Ziel aus; Nummer und Adresse müssen auf dem Papier aber stehen */
 const GRIFF =
-  'inline-flex min-h-12 druck max-w-full items-center gap-3 rounded-pill border-2 border-tinte px-5 py-1.5 text-tinte no-underline hover:bg-tinte hover:text-weiss';
+  'inline-flex not-print:min-h-12 druck max-w-full items-center gap-3 rounded-pill border-2 border-tinte px-5 py-1.5 text-tinte no-underline hover:bg-tinte hover:text-weiss';
 
 /** „Anrufen“ und „Schreiben“ mit der Nummer oder Adresse darauf: Ein Tipp genügt, abschreiben muss niemand. */
 export async function Kontaktgriffe({ name, telefon, email }: { name?: string; telefon?: string; email?: string }) {

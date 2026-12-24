@@ -54,7 +54,7 @@ function kontext(ui: 'de' | 'ar' = 'de'): StationsKontext {
     ziffern: 'oestlich',
     kurs: 'tr-aus-de',
     adresse: `/lern-app/${ui}/tr-aus-de`,
-    texte: t.lernpfad,
+    texte: { ...t.lernpfad, ersteLektion: t.kurse.ersteLektion },
     stufenTexte: t.ansichten.stufen,
     titelSprache: 'de',
     ausgang: 'de',
@@ -98,6 +98,38 @@ describe('Lernpfad: nur die aktuelle Stufe mit Stationen (LernpfadStufen)', () =
     expect(formatiere(de.lernpfad.stufeZeigen, { stufe: 'A2', anzahl: 3 }, 'de')).toBe('A2: 3 Einheiten zeigen');
     // alle Stufen behalten ihre Überschrift
     for (const s of ['a1', 'a2', 'b1']) expect(html).toContain(`id="stufe-${s}"`);
+  });
+
+  it('Startbalken: Lektion der laufenden Einheit, ohne Paket ihre Station, nach dem ganzen Kurs keiner (Welle 21)', async () => {
+    const balken = (html: string) => /<a href="([^"]*)" data-kursstart[^>]*>(.*?)<\/a>/.exec(html)?.slice(1) ?? null;
+    const paket: PaketInhalt = {
+      lektionen: ALLE_A1.slice(0, 2).map((schluessel, i) => ({ schluessel, titel: `[Lektion ${i + 1}]`, art: 'lektion' })),
+      tipps: [],
+    };
+    const zeichne = (erledigt: string[], pakete: [string, PaketInhalt][]) =>
+      vorrendern(
+        <LernpfadStufen
+          abschnitte={abschnitte(V, new Set(erledigt), new Map(pakete))}
+          fertig={new Set()}
+          offen={new Set()}
+          onAufklappen={() => undefined}
+          k={kontext()}
+        />,
+      );
+    const neu = balken(await zeichne([], [['tr.a1.e01', paket]]))!;
+    expect(neu[0]).toBe(`/lern-app/de/tr-aus-de/ueben?l=${ALLE_A1[0]}`);
+    expect(neu[1]).toContain(`${de.kurse.ersteLektion} · Einheit 1`);
+    expect(neu[1]).toContain('>[Lektion 1]<');
+    expect(neu[1]).toContain('>[Thema a1 1]<');
+    const weiter = balken(await zeichne(ALLE_A1.slice(0, 1), [['tr.a1.e01', paket]]))!;
+    expect(weiter[0]).toBe(`/lern-app/de/tr-aus-de/ueben?l=${ALLE_A1[1]}`);
+    expect(weiter[1]).toContain(`${de.lernpfad.aktuell} · Einheit 1`);
+    // Lektionen noch nicht auf dem Gerät: zur Station, der Balken nennt die Einheit
+    const ohne = balken(await zeichne([], []))!;
+    expect(ohne[0]).toBe('#einheit-1');
+    expect(ohne[1]).toContain('>[Thema a1 1]<');
+    const alle = V.einheiten.flatMap((e) => [1, 2].map((n) => `tr-aus-de.${e.schluessel.slice(3)}.l0${n}`));
+    expect(balken(await zeichne(alle, []))).toBeNull();
   });
 
   it('A1 geschafft: A2 offen (aktuelle Einheit), A1 zu, „Stufe abgeschlossen“ bleibt sichtbar an A1', async () => {
@@ -183,6 +215,10 @@ describe('Wissenskurs in der Vorschau (L3-E22): Entwurf statt Prüfvermerk, Mark
     expect(html).not.toContain(`data-pruefvermerk="${E}.l02"`);
     expect(html).toContain(`data-entwurf="${E}.l02"`);
     expect(html).toContain(de.lernpfad.entwurfVermerk);
+    // Der Startbalken nennt keinen Lektionstitel, solange der Prüfvermerk nicht daneben steht
+    const balken = /data-kursstart[^>]*>(.*?)<\/a>/.exec(html)![1];
+    expect(balken).not.toContain('[Geprüft]');
+    expect(balken).toContain(formatiere(de.lernpfad.lektion, { n: 1 }, 'de'));
     // Kennzeichnung bleibt: strittig, Inhalt mit Quellenzeile
     expect(html).toContain(de.lernpfad.strittig);
     expect(html).toContain(`data-lektionsinhalt="${E}.l02"`);

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -43,9 +43,9 @@ export function Pfeil() {
   return (
     <span
       aria-hidden
-      className="flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:rotate-45 max-md:size-10 max-md:self-start"
+      className="flex size-12 shrink-0 items-center justify-center rounded-pill border-2 border-tinte motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-1 max-md:size-10 max-md:self-start"
     >
-      <ArrowUpRight className="size-6" />
+      <ArrowRight className="size-6" />
     </span>
   );
 }

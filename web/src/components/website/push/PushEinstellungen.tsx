@@ -280,7 +280,7 @@ export function PushEinstellungen({
         <button
           type="submit"
           disabled={beschaeftigt}
-          className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill bg-gruen-950 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60"
         >
           {abo ? texte.aktualisieren : texte.speichern}
         </button>
@@ -289,7 +289,7 @@ export function PushEinstellungen({
             type="button"
             onClick={() => void abschalten()}
             disabled={beschaeftigt}
-            className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill border-2 border-tinte px-7 text-20 font-bold transition duration-(--dauer-rueckmeldung) hover:bg-gruen-100 disabled:opacity-60"
+            className="inline-flex min-h-14 druck cursor-pointer items-center rounded-pill border-2 border-gruen-950 px-7 text-20 font-bold text-gruen-950 transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss disabled:opacity-60"
           >
             {texte.abschalten}
           </button>

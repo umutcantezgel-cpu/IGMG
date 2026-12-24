@@ -1,5 +1,4 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Fliese } from '@/components/website/ornament/Fliese';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import type { Locale } from '@/i18n/routing';
 import { text } from '@/lib/i18n/inhalt';
@@ -11,7 +10,7 @@ import { HaseneKasten } from './HaseneKasten';
 import { SpendenKopf } from './SpendenKopf';
 import { Zwecke } from './Zwecke';
 
-/** Erklärung aus „Islamisches Wissen“; fehlt das Thema, entfällt auch die Fliese daneben. */
+/** Erklärung aus „Islamisches Wissen“; fehlt das Thema, entfällt der Abschnitt. */
 const THEMA = 'zakat-fitra-qurban';
 
 /** Kopf mit dem Spendenstein und den drei Wegen, dann mit Bankverbindung IBAN, Zwecke und Schritte, sonst der Weg zur Gemeinde; darunter Hasene. */
@@ -54,17 +53,8 @@ export async function SpendenInhalt({ ansicht }: { ansicht: SpendenAnsicht | nul
       ) : null}
       <HaseneKasten />
       {thema ? (
-        <div id="spenden-zakat" className="overflow-x-clip">
-          <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
-            <WissenErklaerung slug={THEMA} />
-            {/* Die Fliese läuft bis an die Fensterkante */}
-            <div
-              aria-hidden
-              className="relative -mr-4 min-h-48 overflow-clip rounded-l-lg max-md:ml-16 md:-mr-8 lg:-mr-[max(2rem,(100vw-var(--container-inhalt))/2+2rem)]"
-            >
-              <Fliese kennung={THEMA} ton="zypresse" className="absolute inset-0 size-full" />
-            </div>
-          </div>
+        <div id="spenden-zakat" className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
+          <WissenErklaerung slug={THEMA} />
         </div>
       ) : null}
     </>

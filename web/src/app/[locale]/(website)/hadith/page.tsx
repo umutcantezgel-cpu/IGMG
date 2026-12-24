@@ -29,9 +29,9 @@ const SPRACHEN = ['de', 'tr', 'en'] as const;
 /**
  * Hadith-Einstieg (AUFTRAG 3.3, Gestaltung ADR 0055): Unter dem Kopf hängt eine Schrifttafel mit einem Hadith im
  * arabischen Wortlaut – der erste der Auswahl, ohne Auswahl der erste der Sammlung, an dem der Abschnitt darunter den
- * Bezug erklärt; ohne freigeschaltete Sammlung bleibt sie weg. Danach sachliche Angaben zur Sammlung aus dem Import (Bücher, Anzahl, Zählung der Quelle), die
- * Wege zur Auswahl und – nur mit Schalter `hadith_gesamt` – zu allen Büchern, der Stand der geprüften Übersetzungen und
- * die Quellenzeile. Eine Einführung zur Sammlung schreibt der Imam; bis dahin steht hier keine (keine religiösen Aussagen
+ * Bezug erklärt; ohne freigeschaltete Sammlung bleibt sie weg. Danach die Zahlen der Sammlung aus dem Import im Buchdeckel, der direkt
+ * auf das Regal aufgeht: die Wege zu allen Büchern (nur mit Schalter `hadith_gesamt`) und zur Auswahl. Darunter sachliche Angaben
+ * (Zählung der Quelle, Bezug), der Stand der geprüften Übersetzungen in einem Satz und die Quellenzeile. Eine Einführung zur Sammlung schreibt der Imam; bis dahin steht hier keine (keine religiösen Aussagen
  * von der Website, kein Platzhalter).
  * Statisch; der Schalter wird beim Rendern gelesen (Umgebung, sonst Einstellung).
  */
@@ -41,9 +41,10 @@ export default async function HadithSeite() {
   const sicht = hadithSicht(schalter, u.buecher.length);
   const zahl = (n: number) => new Intl.NumberFormat(sprache).format(n);
   const name = text(u.sammlung?.name, sprache) || t('bukhari.titel');
-  const sammlungText = !u.sammlung
-    ? t('sammlung.textLeer')
-    : t(sicht.gesamt ? 'sammlung.textAn' : 'sammlung.textAus', { buecher: zahl(u.buecher.length), hadithe: zahl(u.gesamt) });
+  const sammlungText = !u.sammlung ? t('sammlung.textLeer') : t(sicht.gesamt ? 'sammlung.textAn' : 'sammlung.textAus');
+  // Stand der Übersetzungen in einem Satz: nur Sprachen, in denen schon etwas geprüft ist
+  const geprueft = SPRACHEN.filter((s) => u.geprueft[s] > 0).map((s) => t(`stand.sprache.${s}`, { anzahl: zahl(u.geprueft[s]) }));
+  const stand = geprueft.length ? t('stand.satz', { liste: new Intl.ListFormat(sprache).format(geprueft) }) : t('stand.keine');
 
   const auswahl = u.auswahlAnzahl > 0 ? (await ladeHadithAuswahl()).hadithe[0] : undefined;
   const tafel = auswahl ?? (sicht.buecherVerlinken ? (await ladeHadithBuch(u.buecher[0]?.nr ?? 1))?.hadithe[0] : undefined);
@@ -66,7 +67,7 @@ export default async function HadithSeite() {
       ziel={sicht.buecherVerlinken ? '/hadith/bukhari' : null}
       titel={`${t('wege.alleTitel')}: ${name}`}
       text={t('wege.alleText')}
-      stand={sicht.buecherVerlinken ? t('wege.alleAnzahl', { anzahl: zahl(u.buecher.length) }) : t('wege.alleAus')}
+      stand={sicht.buecherVerlinken ? undefined : t('wege.alleAus')}
     />
   ) : null;
 
@@ -96,7 +97,7 @@ export default async function HadithSeite() {
         </div>
       ) : null}
 
-      {/* Durch den Buchdeckel: Die Lagen öffnen sich auf die beiden Zahlen der Sammlung */}
+      {/* Durch den Buchdeckel: Die Lagen öffnen sich auf die beiden Zahlen der Sammlung – nur hier genannt –, dahinter steht das Regal */}
       {u.sammlung ? (
         <aside aria-labelledby="hadith-fakten" className={tafel ? 'pt-abschnitt' : undefined}>
           <h2 id="hadith-fakten" className="sr-only">
@@ -118,28 +119,6 @@ export default async function HadithSeite() {
           </Doubluere>
         </aside>
       ) : null}
-
-      <section
-        aria-labelledby="hadith-sammlung"
-        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-16 md:px-8"
-      >
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-            <h2 id="hadith-sammlung" className="text-display-2 font-bold">
-              {t('sammlung.titel')}
-            </h2>
-            <p className="max-w-text text-18 leading-normal text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
-          </div>
-          {u.sammlung ? (
-            <div className="flex max-w-text flex-col gap-2 self-end border-t-2 border-tinte pt-5">
-              <h3 className="text-24 font-bold">{t('sammlung.bezugTitel')}</h3>
-              <p className="text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
-                {t('sammlung.bezugText', { beispiel: `${name} 1 · ${t('buch.stelle', { buch: 1, hadith: 1 })}` })}
-              </p>
-            </div>
-          ) : null}
-        </div>
-      </section>
 
       <section aria-labelledby="hadith-wege" data-regal className="bg-gruen-950 text-weiss">
         {/* Alle Bücher der Sammlung auf einem Brett; das Buch der Tafel oben ist herausgezogen */}
@@ -165,55 +144,48 @@ export default async function HadithSeite() {
         </div>
       </section>
 
-      {u.sammlung ? (
-        <section
-          aria-labelledby="hadith-stand"
-          className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:px-8"
-        >
-          <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <div className="flex flex-col gap-4">
-              <h2 id="hadith-stand" className="text-30 leading-tight font-bold text-balance md:text-36">
-                {t('stand.titel')}
-              </h2>
-              <p className="max-w-text text-18 text-pretty text-tinte-2 md:text-20">{t('stand.text')}</p>
-            </div>
-            <ul className="flex flex-col border-b-2 border-tinte">
-              {SPRACHEN.map((s) => (
-                <li key={s} className="flex flex-col gap-3 border-t-2 border-tinte py-4 md:py-5">
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <span className="font-display text-24 leading-tight font-bold tracking-titel">{t(`stand.sprache.${s}`)}</span>
-                    <span className="text-18 text-tinte-2 tabular-nums">
-                      {t('stand.zeile', { geprueft: zahl(u.geprueft[s]), gesamt: zahl(u.gesamt) })}
-                    </span>
-                  </span>
-                  {/* Balken aus den echten Zahlen, erst mit der ersten geprüften Übersetzung */}
-                  {u.geprueft[s] > 0 ? (
-                    <span aria-hidden className="block h-2 overflow-hidden rounded-pill bg-linie">
-                      <span
-                        className="block h-full min-w-2 rounded-pill bg-zypresse"
-                        style={{ width: `${(u.geprueft[s] / u.gesamt) * 100}%` }}
-                      />
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-16 md:px-8">
+        <section aria-labelledby="hadith-sammlung" className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+            <h2 id="hadith-sammlung" className="text-display-2 font-bold">
+              {t('sammlung.titel')}
+            </h2>
+            <p className="max-w-text text-18 leading-normal text-pretty md:text-24 md:leading-snug">{sammlungText}</p>
           </div>
-          <QuellenZeile />
+          {u.sammlung ? (
+            <div className="flex max-w-text flex-col gap-2 border-t-2 border-tinte pt-5 lg:self-end">
+              <h3 className="text-24 font-bold">{t('sammlung.bezugTitel')}</h3>
+              <p className="text-18 leading-normal text-pretty text-tinte-2 md:text-20 md:leading-einleitung">
+                {t('sammlung.bezugText', { beispiel: `${name} 1 · ${t('buch.stelle', { buch: 1, hadith: 1 })}` })}
+              </p>
+            </div>
+          ) : null}
         </section>
-      ) : null}
+        {u.sammlung ? (
+          <section
+            aria-labelledby="hadith-stand"
+            className="grid gap-x-16 gap-y-2 border-t-2 border-tinte pt-5 md:pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-baseline"
+          >
+            <h2 id="hadith-stand" className="text-24 leading-tight font-bold text-balance md:text-30">
+              {t('stand.titel')}
+            </h2>
+            <p className="max-w-lesen text-18 leading-normal text-pretty md:text-20 md:leading-einleitung">{stand}</p>
+          </section>
+        ) : null}
+        {u.sammlung ? <QuellenZeile /> : null}
+      </div>
     </Seitenrahmen>
   );
 }
 
 /** Ein Weg als große Zeile auf Tiefgrün; ohne Ziel (noch nicht freigeschaltet) steht sie ohne Pfeil und ohne Link. */
-function Weg({ ziel, titel, text: inhalt, stand }: { ziel: Ziel | null; titel: string; text: string; stand: string }) {
+function Weg({ ziel, titel, text: inhalt, stand }: { ziel: Ziel | null; titel: string; text: string; stand?: string }) {
   const kern = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="font-display text-30 leading-tight font-bold tracking-titel text-balance md:text-48">{titel}</span>
         <span className="max-w-text text-18 md:text-20">{inhalt}</span>
-        <span className="text-18 font-bold text-gold md:text-20">{stand}</span>
+        {stand ? <span className="text-18 font-bold text-gold md:text-20">{stand}</span> : null}
       </span>
       {ziel ? (
         <ArrowRight

@@ -192,7 +192,6 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'gabe.css': ['ziel-oeffnet', 'ziel-schatten', 'kopf-sinkt'],
     'haus.css': ['haus-perle'],
     'start.css': ['licht-wandert', 'sonne-zieht', 'portal-auf'],
-    'brunnen.css': ['brunnen-lauf', 'brunnen-spiegel', 'brunnen-ring'],
     'kandil.css': ['kandil-dreht', 'kandil-glimmt'],
     'klappe.css': ['mikleb-schlaegt', 'mikleb-rueckt', 'mikleb-hebt', 'mikleb-senkt'],
     'kompass.css': ['kompass-schwingt'],

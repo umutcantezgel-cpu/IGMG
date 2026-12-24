@@ -7,8 +7,8 @@ import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { LeereWand } from '@/components/website/LeereWand';
 import { AllgemeineInformationen } from '@/components/website/korankurse/AllgemeineInformationen';
-import { AnmeldeKarte } from '@/components/website/korankurse/AnmeldeKarte';
 import { Klassentueren } from '@/components/website/korankurse/Klassentueren';
+import { Kurskontakt } from '@/components/website/korankurse/Kurskontakt';
 import { KursWeg } from '@/components/website/korankurse/KursWeg';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Korankurse (design/QuranCourses.dc.html, Blatt S19): zuerst die Frage der Eltern „Wie alt ist Ihr Kind?“ mit den drei
  * Klassentüren (Welle 20, die eine große Geste der Seite), dann die Kursangebote aus der Tabelle kurs als Register mit großen
- * Uhrzeiten, jeder Kurs ein aufgeschlagenes Buch – darüber der Kurs-Lernweg (AUFTRAG 4, B-24) als Klassenzimmer mit Rahlen,
- * danach die Anmeldung als ganze Fläche und zum Schluss, was man mitbringt.
+ * Uhrzeiten, jeder Kurs ein aufgeschlagenes Buch mit seinem Weg zur Anmeldung – darüber der Kurs-Lernweg (AUFTRAG 4, B-24) als
+ * Klassenzimmer mit Rahlen, die zu ihrem Buch springen, danach der Kontakt als Zeile und zum Schluss, was man mitbringt.
  * Vollständig statisch (K-01): keine Cookies, keine Header, kein Datum im Render.
  */
 export default async function KorankurseSeite() {
@@ -70,7 +70,7 @@ export default async function KorankurseSeite() {
           <KursWeg kurse={kurse} sprache={sprache} />
         </div>
         <div className="bg-sand">
-          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein md:px-8 md:py-abschnitt">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein max-md:pb-4 md:px-8 md:py-abschnitt">
             {kurse.length ? (
               <ul className="wischreihe items-start gap-4 py-2 pb-8 md:flex md:flex-col md:items-stretch md:gap-24 md:p-0">
                 {kurse.map((kurs, i) => (
@@ -84,7 +84,7 @@ export default async function KorankurseSeite() {
                 <p className="max-w-text font-display text-30 leading-tight font-bold text-balance">{t('keineKurse')}</p>
                 <Link
                   href="/kontakt"
-                  className="inline-flex min-h-14 druck items-center rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-salbei hover:text-weiss"
+                  className="inline-flex min-h-14 druck items-center rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
                 >
                   {t('kontaktKnopf')}
                 </Link>
@@ -93,7 +93,11 @@ export default async function KorankurseSeite() {
           </div>
         </div>
       </section>
-      <AnmeldeKarte kurse={kurse} kontakt={kontakt} sprache={sprache} />
+      <div className="bg-sand">
+        <div className="mx-auto max-w-(--container-inhalt) px-4 pb-abschnitt-klein md:px-8 md:pb-abschnitt">
+          <Kurskontakt kontakt={kontakt} />
+        </div>
+      </div>
       <AllgemeineInformationen />
     </Seitenrahmen>
   );

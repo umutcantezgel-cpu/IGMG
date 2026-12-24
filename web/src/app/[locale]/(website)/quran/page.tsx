@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
-import { NachOben } from '@/components/website/NachOben';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { LeereWand } from '@/components/website/LeereWand';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -37,8 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Übersicht /quran (O-Q01, Gestaltung ADR 0055): Kopf im Licht der Tageszeit mit der Suren-Skyline, darunter Suche,
  * „Weiterlesen“ aus dem Gerät (am Telefon schon im Kopf) und das Register aller 114 Suren (Zeile → Surenseite mit Morph), dann als Bruch die
- * Sternwand der 30 Cüz auf Kobalt und zum Schluss die sechs Tajwid-Familien. Sprungmarken führen über das lange Register
- * hinweg, auf langen Strecken „Nach oben“ (Sichtabnahme K-3, K-4).
+ * Sternwand der 30 Cüz auf Grün und zum Schluss die sechs Tajwid-Familien. Sprungmarken führen über das lange Register
+ * hinweg; das Suchfeld haftet und trägt den Weg nach oben (Sichtabnahme K-3, K-4).
  */
 export default async function QuranEinstieg() {
   const sprache = (await getLocale()) as Locale;
@@ -122,7 +121,7 @@ export default async function QuranEinstieg() {
                       <a
                         key={s.ziel}
                         href={s.ziel}
-                        className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-700 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-700 hover:decoration-kobalt"
+                        className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-gruen-800"
                       >
                         {s.text}
                         <ArrowDown aria-hidden className="size-5" />
@@ -170,6 +169,7 @@ export default async function QuranEinstieg() {
                 hilfe: tu('sucheHilfe'),
                 keine: tu('trefferKeine'),
                 treffer: tu.raw('treffer') as string,
+                nachOben: tu('nachOben'),
               }}
             >
               <SurenRegister suren={suren} />
@@ -230,7 +230,6 @@ export default async function QuranEinstieg() {
               </ul>
             </div>
           </section>
-          <NachOben text={tu('nachOben')} />
         </>
       )}
     </Seitenrahmen>

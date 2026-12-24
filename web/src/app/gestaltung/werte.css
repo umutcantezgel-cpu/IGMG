@@ -84,6 +84,19 @@
       /* Die Mauer kommt als ein Stück, sonst rissen die Bögen am Rand der Joche */
       animation-range: cover 33% cover 50%;
     }
+    /* Am Telefon steht die Säule, sobald ihr Joch ganz zu sehen ist, und die Mauer hängt von Anfang an im Bild: Wer beim Rollen
+       anhält, sieht nie eine leere Kiste */
+    @media (width < 48rem) {
+      .werte {
+        --setzt-aus: -20%;
+      }
+      .werte-saeule {
+        animation-range: cover 6% cover 20%;
+      }
+      .werte-mauer {
+        animation-range: cover 16% cover 32%;
+      }
+    }
   }
 }
 @keyframes werte-steigt {
@@ -93,6 +106,6 @@
 }
 @keyframes werte-setzt {
   from {
-    translate: 0 -54%;
+    translate: 0 var(--setzt-aus, -54%);
   }
 }

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { terminDatum, terminRhythmus, uhrzeitText } from '@/components/website/veranstaltungen/terminText';
 import { TerminBild } from '@/components/website/veranstaltungen/TerminBild';
@@ -8,6 +8,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { mitStrich } from '@/components/website/umbruch';
+import { NurDeutsch } from './NurDeutsch';
 
 const ORG = {
   at: 'text-org-at-text',
@@ -74,7 +75,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           <span
             className={cn(
               'zeit text-ziffer max-md:flex max-md:items-center max-md:justify-center max-md:py-3 max-md:text-48 max-md:text-weiss',
-              v.organisation ? BLATT[v.organisation] : 'max-md:bg-tinte',
+              v.organisation ? BLATT[v.organisation] : 'max-md:bg-gruen-950',
             )}
           >
             {tag.zahl}
@@ -114,12 +115,13 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           {v.organisation ? <span className={cn('font-bold', ORG[v.organisation])}>{t(`org_${v.organisation}`)}</span> : null}
           {register ? <span>{t(`kat_${v.kategorie}`)}</span> : null}
           {ort.text ? <span lang={ort.lang}>{ort.text}</span> : null}
+          <NurDeutsch lang={titel.lang} sprache={sprache} />
         </p>
         {register && v.anmeldungAktiv && !v.vergangen ? (
           <Link
             href={{ ...ziel, hash: 'anmeldung' }}
             aria-label={`${t('anmelden')}: ${titel.text}`}
-            className="relative z-10 mt-1 inline-flex min-h-12 druck items-center self-start rounded-pill bg-tinte px-5 font-bold text-weiss no-underline hover:bg-gruen-950 hover:text-weiss"
+            className="relative z-10 mt-1 inline-flex min-h-12 druck items-center self-start rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline hover:bg-gruen-800 hover:text-weiss"
           >
             {t('anmelden')}
           </Link>
@@ -138,7 +140,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           aria-hidden
           className="absolute right-2 bottom-2 flex size-10 items-center justify-center rounded-pill bg-weiss text-tinte max-md:hidden"
         >
-          <ArrowUpRight className="size-5" />
+          <ArrowRight className="size-5" />
         </span>
       </div>
     </article>

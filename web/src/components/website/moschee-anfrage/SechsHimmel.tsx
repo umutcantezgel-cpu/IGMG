@@ -42,7 +42,7 @@ export async function SechsHimmel() {
         ))}
       </ul>
       <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-6 px-4 pt-10 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <h2 id="schau-himmel" className="text-display-1 font-bold text-balance">
+        <h2 id="schau-himmel" className="text-display-2 font-bold text-balance">
           {t('himmelTitel')}
         </h2>
         <div className="flex flex-col items-start gap-3">
@@ -70,4 +70,4 @@ export async function SechsHimmel() {
 
 /** Textlink zu einer echten Seite, 48 px hoch */
 export const WEG =
-  'inline-flex min-h-12 items-center gap-2 text-20 font-bold text-current underline decoration-gold decoration-2 underline-offset-6 outline-current hover:text-current hover:decoration-4';
+  'inline-flex min-h-12 items-center gap-2 text-20 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-gruen-800';

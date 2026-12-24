@@ -27,7 +27,7 @@ import { LEERWEG } from '../Leerfeld';
 import { merkeLernstand } from '../lernstand';
 import { bereiteOfflineVor, seitenStand } from '../offline';
 import { Laeuferbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
-import { KursTeppich } from '../teppich/KursTeppich';
+import { type Anfang, KursTeppich, Startbalken } from '../teppich/KursTeppich';
 import { BAND, feldSpalten, geknuepft } from '../teppich/muster';
 import { LernStern } from '../Zeichen';
 
@@ -40,6 +40,8 @@ export type LernpfadTexte = StufeOfflineTexte & {
   lektion: string;
   geschafft: string;
   aktuell: string;
+  /** im Startbalken, solange noch keine Lektion geschafft ist (Namensraum `kurse`) */
+  ersteLektion: string;
   lektionenZeigen: string;
   /** Knopf einer zugeklappten Stufe: Stufe, Zahl ihrer Einheiten und Handlung („A1: 14 Einheiten zeigen“) */
   stufeZeigen: string;
@@ -169,7 +171,7 @@ export function LernpfadInsel({
   stufenTexte: StufenTexte;
   /** Kurs vom Server (`ladeGeruest`): steht schon ohne Browser-Programm da */
   geruest?: LernpfadGeruest | null;
-  /** Wege zu Einstufung und Wiederholung, unter dem Webstuhl */
+  /** Wege zu Einstufung und Wiederholung, neben dem Startbalken */
   wege?: ReactNode;
   /** ohne Verzeichnis: der Satz für „ohne Verbindung“ und der eine Weg weiter */
   leer: { ohneNetz: string; weg: { adresse: string; text: string } };
@@ -250,7 +252,7 @@ export function LernpfadInsel({
 
   if (z.art !== 'bereit')
     return (
-      <div className="teppich-buehne flex min-h-[28rem] flex-col gap-6 overflow-clip bg-gruen-950 pt-6 text-weiss">
+      <div className="teppich-buehne min-h-[28rem] bg-gruen-950 text-weiss">
         {z.art === 'laedt' ? (
           <p className="sr-only">{texte.laedt}</p>
         ) : (
@@ -263,11 +265,11 @@ export function LernpfadInsel({
             </a>
           </div>
         )}
-        <div className="teppich-lauf" style={{ '--b': 249 } as CSSProperties}>
-          <Webrahmen felder={14} rapporte={2} />
-        </div>
         {/* Einstufung und Wiederholung brauchen den Kurs: Ohne ihn steht nur der Weg, der weiterführt */}
-        {z.art === 'laedt' ? wege : null}
+        {z.art === 'laedt' ? <Startbalken anfang={null} wege={wege} /> : null}
+        <div className="teppich-lauf" style={{ '--b': 249 } as CSSProperties}>
+          <Webrahmen felder={14} />
+        </div>
       </div>
     );
 
@@ -365,9 +367,31 @@ function anfang(g: LernpfadGeruest | null | undefined): Zustand {
 }
 
 /**
+ * Was der Startbalken anbietet: die Lektion, die in der laufenden Einheit dran ist (`dran`). Lektionen des Wissenskurses nennt er
+ * nur mit ihrer Nummer; ihr Titel steht darunter bei seinem Prüfvermerk. `null`: der ganze Kurs ist geschafft.
+ */
+function anfangVon(liste: readonly Abschnitt[], k: StationsKontext): Anfang | null {
+  const s = liste.flatMap((a) => a.stationen).find((x) => x.aktuell);
+  if (!s) return null;
+  const f = (vorlage: string, n: number) => formatiere(vorlage, { n }, k.ui, k.ziffern);
+  const nr = s.lektionen?.findIndex((l) => l.schluessel === s.dran) ?? -1;
+  const lektion = s.lektionen?.[nr];
+  const einheit = f(k.texte.einheit, s.nummer);
+  const thema = themaVon(s.einheit, k.ui, k.ausgang);
+  const titel = lektion && !lektion.vermerk ? lektion.titel : undefined;
+  return {
+    lektion: lektion ? `${k.adresse}/ueben?l=${encodeURIComponent(lektion.schluessel)}` : null,
+    nummer: s.nummer,
+    zeile: `${s.nummer === 1 && s.erledigt === 0 && nr <= 0 ? k.texte.ersteLektion : k.texte.aktuell} · ${einheit}`,
+    titel: titel ? { text: titel, sprache: k.titelSprache } : lektion ? { text: f(k.texte.lektion, nr + 1) } : (thema ?? { text: einheit }),
+    einheit: lektion ? thema : null,
+  };
+}
+
+/**
  * Die Stufen des Lernpfads (Stufe C N8): Überschrift und „Stufe abgeschlossen“ je Stufe; Stationen nur für die Stufe der
  * aktuellen Einheit (`aufgeklappteStufe`) und für von Hand aufgeklappte Stufen (`offen`), die übrigen als `<details>` mit der
- * Zahl ihrer Einheiten. Die Stufe, in der es weitergeht, steht zuerst: Ihr Teppich ist die Bühne der Seite.
+ * Zahl ihrer Einheiten. Die Stufe, in der es weitergeht, steht zuerst: Startbalken und Teppich sind die Bühne der Seite.
  */
 export function LernpfadStufen({
   abschnitte: liste,
@@ -404,24 +428,34 @@ export function LernpfadStufen({
         return (
           // Die Bühne bleibt dieselbe, wenn der Lernstand in eine andere Stufe führt als das Gerüst: nichts verschiebt sich
           <section key={offenHier ? 'buehne' : a.stufe} aria-labelledby={`stufe-${a.stufe}`} className="flex flex-col">
-            <div className={`bg-gruen-950 text-weiss ${offenHier ? 'pt-2 md:pt-4' : 'py-8 md:py-10'}`}>
+            <div className={`bg-gruen-950 text-weiss ${offenHier ? 'teppich-buehne' : 'py-8 md:py-10'}`}>
               {offenHier ? (
-                <KursTeppich
-                  felder={a.stationen.map((s) => ({
-                    station: s,
-                    kennung: formatiere(texte.einheit, { n: s.nummer }, ui, ziffern),
-                    thema: themaVon(s.einheit, ui, k.ausgang),
-                    stand: formatiere(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen }, ui, ziffern),
-                  }))}
-                  name={texte.stufe[a.stufe]}
-                  ueberschriftId={`stufe-${a.stufe}`}
-                  marke={marke}
-                  aktuell={texte.aktuell}
-                  ui={ui}
-                  ziffern={ziffern}
-                  geruest={k.geruest}
-                  wege={wege}
-                />
+                <>
+                  <Startbalken anfang={anfangVon(liste, k)} wege={wege} />
+                  <KursTeppich
+                    felder={a.stationen.map((s) => ({
+                      station: s,
+                      kennung: formatiere(texte.einheit, { n: s.nummer }, ui, ziffern),
+                      thema: themaVon(s.einheit, ui, k.ausgang),
+                      stand: formatiere(texte.fortschritt, { erledigt: s.erledigt, gesamt: s.einheit.lektionen }, ui, ziffern),
+                    }))}
+                    name={texte.stufe[a.stufe]}
+                    ueberschriftId={`stufe-${a.stufe}`}
+                    marke={marke}
+                    stand={formatiere(
+                      texte.fortschritt,
+                      {
+                        erledigt: a.stationen.reduce((n, s) => n + s.erledigt, 0),
+                        gesamt: a.stationen.reduce((n, s) => n + s.einheit.lektionen, 0),
+                      },
+                      ui,
+                      ziffern,
+                    )}
+                    ui={ui}
+                    ziffern={ziffern}
+                    geruest={k.geruest}
+                  />
+                </>
               ) : (
                 // Eine andere Stufe: ihr Teppich als schmale Bahn, bis sie an der Reihe ist
                 <div className={`${BREIT} grid items-center gap-x-10 gap-y-4 md:grid-cols-[minmax(12rem,auto)_minmax(0,1fr)]`}>
@@ -663,7 +697,6 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-18">
               <span className="font-bold">{kennung}</span>
               <span className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: n })}</span>
-              {s.aktuell ? <span className="bg-gold px-3 py-0.5 text-16 font-bold text-tinte">{texte.aktuell}</span> : null}
               {s.einheit.hinweis ? <span className="text-16 text-tinte-2">{texte.ungeprueft}</span> : null}
             </p>
             <h4
@@ -698,6 +731,8 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                   <li key={l.schluessel}>
                     <a
                       href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
+                      // den Pfeil auf der Fliese sieht ein Vorleseprogramm nicht
+                      aria-current={l.schluessel === dran ? 'step' : undefined}
                       className={`fliese ${l.erledigt ? 'fliese-gesetzt' : l.schluessel === dran ? 'fliese-dran' : ''}`}
                     >
                       <span aria-hidden className="fliese-zeichen sternform">
@@ -780,7 +815,7 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                 <button
                   type="button"
                   onClick={() => k.zeigeLektionen(s)}
-                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold underline-offset-4 hover:underline"
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
                 >
                   <ChevronDown aria-hidden className="size-5" />
                   {texte.lektionenZeigen}
@@ -794,7 +829,7 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
               {s.tipps ? (
                 <a
                   href={`${adresse}/tipps?e=${encodeURIComponent(s.einheit.schluessel)}`}
-                  className="inline-flex min-h-12 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                  className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
                 >
                   <Lightbulb aria-hidden className="size-5 text-gruen-700" />
                   {texte.tipps}

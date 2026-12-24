@@ -52,7 +52,8 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: contain)) {
     .doubluere {
-      height: 260svh;
+      /* Kurz: Der Deckel geht schon beim Hereinrollen auf, nach gut zwei Dritteln eines Schirms ist man hindurch */
+      height: 170svh;
       view-timeline: --doubluere block;
     }
     .doubluere-buehne {
@@ -67,24 +68,24 @@
     }
     .doubluere-leder {
       --weit: 5.4;
-      animation-range: contain 4% contain 62%;
+      animation-range: entry 55% contain 50%;
     }
     .doubluere-spiegel {
       --weit: 4.6;
-      animation-range: contain 14% contain 76%;
+      animation-range: entry 70% contain 65%;
     }
     .doubluere-papier {
-      animation-range: contain 24% contain 92%;
+      animation-range: entry 85% contain 85%;
     }
     .doubluere-stempel {
       animation: stempel-verblasst linear both;
       animation-timeline: --doubluere;
-      animation-range: contain 30% contain 58%;
+      animation-range: contain 0% contain 20%;
     }
     .doubluere-seite {
       animation: seite-erscheint linear both;
       animation-timeline: --doubluere;
-      animation-range: contain 54% contain 80%;
+      animation-range: contain 20% contain 50%;
     }
   }
 }

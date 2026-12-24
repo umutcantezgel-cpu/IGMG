@@ -42,7 +42,7 @@ test('Startseite → Kurs: Hinweis „Entwurf zur Prüfung“, Einheiten mit Mar
 
   // erste Station: echte Einheit mit Marke; ihre Lektionen kommen automatisch aufs Gerät (aktuelle Einheit)
   await expect(page.locator(`[data-einheit-entwurf="${E}"]`)).toHaveText(de.lernpfad.einheitEntwurf);
-  const link = page.locator(`main a[href="/lern-app/de/islam/ueben?l=${L}"]`);
+  const link = page.locator(`main li a[href="/lern-app/de/islam/ueben?l=${L}"]`);
   await expect(link).toBeVisible({ timeout: 30_000 });
   await expect(link).toContainText(DATEI.lektionen[0]!.titel);
   const vermerk = page.locator(`[data-entwurf="${L}"]`);

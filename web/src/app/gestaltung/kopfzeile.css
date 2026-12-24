@@ -243,6 +243,20 @@ dialog.schublade {
   border-bottom: 0.25rem solid var(--color-gold);
   background: var(--background-color-weiss);
 }
+/* Zeile „Moschee geöffnet“ aus den Gebetszeiten, hier auf dunklem Grund */
+.menue-moschee {
+  & a:is(a, :hover) {
+    color: var(--licht-text);
+    border-color: color-mix(in oklab, var(--licht-text) 25%, transparent);
+    outline-color: var(--licht-text);
+  }
+  & a > svg {
+    color: var(--licht-text);
+  }
+  & strong {
+    text-decoration-color: var(--licht-linie);
+  }
+}
 /*
  * Bereiche: Der offene ist eine Platte in seiner Glasur über die ganze Breite. Sein Kopf rollt nach oben (`MobilMenue`) und haftet
  * dort, die Punkte kommen im Abstand von 20 ms, die Zeichnung zuletzt.

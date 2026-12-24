@@ -48,7 +48,7 @@ export function Zwischenhalt({
         ) : null}
       </h2>
       <div className="halt-wege">
-        <button type="button" onClick={onWeiter} className="bg-gruen-700 text-weiss hover:bg-gruen-800">
+        <button type="button" onClick={onWeiter} className="bg-gruen-950 text-weiss hover:bg-gruen-800">
           {texte.weiter}
         </button>
         {spaeterHref ? (

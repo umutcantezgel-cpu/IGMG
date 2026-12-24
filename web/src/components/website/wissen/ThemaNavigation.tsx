@@ -1,7 +1,7 @@
 import '@/app/gestaltung/themen.css';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/link';
-import { Themenregal } from './Themennische';
+import { Themenregal, Vorbereitung } from './Themennische';
 import type { ThemaAnzeige } from './typen';
 
 export type ThemaNavigationProps = {
@@ -9,6 +9,8 @@ export type ThemaNavigationProps = {
   titel: string;
   /** Link zur Übersicht aller Themen, „Islamisches Wissen“ */
   uebersicht: string;
+  /** „In Vorbereitung:“ */
+  vorbereitung: string;
   /** Alle sichtbaren Themen in Sortierreihenfolge. */
   themen: ThemaAnzeige[];
   /** Das Thema dieser Seite. */
@@ -16,10 +18,10 @@ export type ThemaNavigationProps = {
 };
 
 /**
- * Alle Themen am Ende der Themenseite (Blatt S14, ADR 0055): dieselbe Wand wie auf der Übersicht. Das aktuelle Thema trägt `aria-current`, Licht und Häkchen; daneben der Weg zur Übersicht.
+ * Alle Themen am Ende einer Themenseite mit Text (Blatt S14, ADR 0055): dieselbe Wand wie auf der Übersicht. Das aktuelle Thema trägt `aria-current`, Licht und Häkchen; daneben der Weg zur Übersicht.
  * Themen „zur Prüfung“ tragen die Marke „Entwurf“ (ADR 0047). Server-Komponente ohne Client-Code (K-12).
  */
-export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNavigationProps) {
+export function ThemaNavigation({ titel, uebersicht, vorbereitung, themen, aktuell }: ThemaNavigationProps) {
   return (
     <section aria-labelledby="thema-themen" className="themenwand bg-gruen-950 text-weiss">
       <div className="themenwand-kopf">
@@ -34,8 +36,9 @@ export function ThemaNavigation({ titel, uebersicht, themen, aktuell }: ThemaNav
           <ArrowRight aria-hidden className="size-5" />
         </Link>
       </div>
-      <Themenregal themen={themen} titelId="thema-themen" aktuell={aktuell.schluessel} />
+      <Themenregal themen={themen.filter((th) => th.fertig)} titelId="thema-themen" aktuell={aktuell.schluessel} />
       <span aria-hidden className="wisch-schnur" />
+      <Vorbereitung titel={vorbereitung} themen={themen.filter((th) => !th.fertig)} />
     </section>
   );
 }

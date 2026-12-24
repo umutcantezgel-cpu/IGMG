@@ -249,7 +249,14 @@
   flex-direction: column;
   gap: 0.5rem;
 }
-/* Ab 64rem steht das Jahresrad daneben (vorstand.css): Die Jahre stehen groß über der Arbeit, die Medaillons entfallen */
+.silsile-werke > li {
+  display: inline;
+  &:not(:last-child)::after {
+    color: var(--text-color-koralle);
+    content: ' · ';
+  }
+}
+/* Ab 64rem steht das Jahresrad daneben (vorstand.css): Die Jahre stehen links neben der Arbeit, die Medaillons entfallen */
 @media (width >= 64rem) {
   .silsile-kette {
     margin-top: 0;
@@ -260,8 +267,17 @@
   .silsile-medaillon {
     display: none;
   }
+  .silsile-text {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 1.5rem;
+  }
+  .silsile-rolle {
+    padding-top: 3.5rem;
+  }
 }
-/* Telefon: Medaillon kleiner, die Arbeit als laufende Zeile mit Punkten statt einer Liste je Wort */
+/* Telefon: Medaillon kleiner */
 @media (width < 48rem) {
   .silsile-rolle {
     padding-inline: 0.625rem;
@@ -282,16 +298,6 @@
   }
   .silsile-text {
     gap: 0.25rem;
-  }
-  .silsile-text ul {
-    display: block;
-  }
-  .silsile-text li {
-    display: inline;
-    &:not(:last-child)::after {
-      color: var(--text-color-koralle);
-      content: ' · ';
-    }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -343,11 +349,11 @@ html[data-nacht] {
 }
 @media (width >= 64rem) {
   .amtsfolge {
-    --rad: min(28rem, 100svh - 13rem);
+    --rad: min(24rem, 100svh - 13rem);
     display: grid;
     grid-template-columns: var(--rad) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 6vw, 6rem);
-    padding-block: 3rem 4rem;
+    column-gap: clamp(2.5rem, 4vw, 4rem);
+    padding-block: 2.5rem;
   }
   .amtsrad {
     display: block;
@@ -391,7 +397,7 @@ html[data-nacht] {
   }
   .amtsliste > li {
     position: relative;
-    padding-block: 2.5rem 4.5rem;
+    padding-block: 1.375rem 1.5rem;
     border-top: 2px solid var(--color-linie);
     /* Strich der laufenden Zeile: wächst im selben Takt, in dem der Stern durch ihre Jahre geht */
     &::before {
@@ -408,6 +414,7 @@ html[data-nacht] {
   }
   .amtsliste-jahre {
     display: block;
+    white-space: nowrap;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

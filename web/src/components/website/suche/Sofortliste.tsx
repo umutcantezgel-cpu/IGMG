@@ -15,7 +15,7 @@ const ziele = (flaeche: HTMLElement | null) =>
 /**
  * Vorschläge zum Suchfeld `feld` (Sofortsuche, ADR 0055): Beim Tippen gleiten die Zeilen an ihren Platz, statt neu zu erscheinen.
  * Pfeil ab geht vom Feld in die Liste, Pfeil auf zurück; Eingabe im Feld sucht wie bisher im ganzen Text. Ohne JavaScript und
- * ohne Verzeichnis steht nur `children` da. Das Formular des Felds heißt `<feld>-formular`. `fenster`: Kennung des Suchfensters im Kopf (Strg oder ⌘ K öffnet es).
+ * ohne Verzeichnis steht nur `children` da; auch ohne Vorschlag bleiben diese Wege stehen, nie eine leere Fläche. Das Formular des Felds heißt `<feld>-formular`. `fenster`: Kennung des Suchfensters im Kopf (Strg oder ⌘ K öffnet es).
  */
 export function Sofortliste({
   feld,
@@ -109,10 +109,10 @@ export function Sofortliste({
       <p role="status" className="sr-only">
         {sucht ? texte.anzahl.replace('{n}', String(treffer.length)) : ''}
       </p>
-      <div hidden={sucht} onClick={(e) => e.target instanceof Element && e.target.closest('a') && schliessen()}>
+      {Zeilen ? <Zeilen begriff={begriff} treffer={treffer} texte={texte} schliessen={schliessen} /> : null}
+      <div hidden={treffer.length > 0} onClick={(e) => e.target instanceof Element && e.target.closest('a') && schliessen()}>
         {children}
       </div>
-      {Zeilen ? <Zeilen begriff={begriff} treffer={treffer} texte={texte} schliessen={schliessen} /> : null}
       {texte.alle && begriff.length > 1 ? (
         <button
           type="submit"

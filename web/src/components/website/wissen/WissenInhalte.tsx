@@ -2,12 +2,15 @@
 
 import '@/app/gestaltung/register.css';
 import '@/app/gestaltung/themen.css';
-import { FileText, Info, Play, Search, Users, X } from 'lucide-react';
-import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, FileText, Info, Play, Search, Users, X } from 'lucide-react';
+import NextLink from 'next/link';
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { LeereWand } from '../LeereWand';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
-import { ArtikelAufmacher, ArtikelKarte, ArtikelLegende, ExpertenKarte, VideoKarte } from './WissenKarten';
+import { SUCHZEILE } from '../../formular/suchzeile';
+import { ZEILE } from './stil';
+import { ArtikelAufmacher, ArtikelKarte, ExpertenKarte, VideoKarte } from './WissenKarten';
 import {
   type Anzeige,
   type ArtikelAnzeige,
@@ -23,7 +26,7 @@ export type WissenInhalteProps = {
   /** BCP-47-Kennung der Sprache, für Groß- und Kleinschreibung beim Suchen (Türkisch: İ und ı). */
   sprache: string;
   texte: WissenTexte;
-  /** Namen der Themen (Angabe an den Artikeln und im Dialog) und ihre Adressen (Weg einer Zeile ohne Text). */
+  /** Namen der Themen (Angabe an den Artikeln und im Dialog); auf der Übersicht mit Adresse, dann findet sie die Suche. */
   themen: ThemaAnzeige[];
   /** Artikel und Videos: auf der Übersicht alle, auf der Themenseite die des Themas. */
   artikel: ArtikelAnzeige[];
@@ -34,8 +37,6 @@ export type WissenInhalteProps = {
   mitSuche?: boolean;
   /** Reiter beim Öffnen; Vorgabe Artikel. */
   start?: Reiter;
-  /** Unter der Suche: das Bild der Übersicht. */
-  kopf?: ReactNode;
 };
 
 const REITER_ICON = { artikel: FileText, videos: Play, experten: Users } as const;
@@ -50,7 +51,7 @@ const SUCHE_AB = 5;
  * Tastatur nach WAI-ARIA: Pfeiltasten, Pos1 und Ende. Dialoge sind native `<dialog>`-Elemente mit Fokusrückgabe. Videos
  * werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
  */
-export function WissenInhalte({ sprache, texte, themen, artikel, videos, experten, mitSuche, start, kopf }: WissenInhalteProps) {
+export function WissenInhalte({ sprache, texte, themen, artikel, videos, experten, mitSuche, start }: WissenInhalteProps) {
   const id = useId();
   const [suche, setSuche] = useState('');
   const [reiter, setReiter] = useState<Reiter>(start ?? 'artikel');
@@ -58,6 +59,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   const [seite, setSeite] = useState(0);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const suchfeld = useRef<HTMLInputElement>(null);
   const ausloeser = useRef<HTMLElement | null>(null);
   const reiterKnoepfe = useRef<Record<Reiter, HTMLButtonElement | null>>({ artikel: null, videos: null, experten: null });
 
@@ -69,11 +71,20 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     if (!dialog && d.open) d.close();
   }, [dialog]);
 
+  // Vor der Hydrierung getippt (langsames Netz): Der Browser behält den Text, das Ereignis kam nie an – einmal nachholen
+  useEffect(() => {
+    const bild = requestAnimationFrame(() => {
+      if (suchfeld.current?.value) setSuche(suchfeld.current.value);
+    });
+    return () => cancelAnimationFrame(bild);
+  }, []);
+
   const themaVon = (schluessel: string): Anzeige => themen.find((t) => t.schluessel === schluessel)?.label ?? { text: schluessel };
   const suchbegriff = suche.trim().toLocaleLowerCase(sprache);
   const passt = (titel: string, weiter = '') =>
     !suchbegriff || titel.toLocaleLowerCase(sprache).includes(suchbegriff) || weiter.toLocaleLowerCase(sprache).includes(suchbegriff);
-  // Suche wirkt auf Artikel (Titel, Autor) und Videos (Titel); Experten bleiben unverändert (Blatt INTERAKTIONEN 1).
+  // Suche wirkt auf Themen, Artikel (Titel, Autor) und Videos (Titel); Experten bleiben unverändert (Blatt INTERAKTIONEN 1).
+  const gefThemen = suchbegriff ? themen.filter((th) => th.href && passt(th.label.text)) : [];
   const gefArtikel = artikel.filter((a) => passt(a.titel.text, a.autor?.text));
   const gefVideos = videos.filter((v) => passt(v.titel.text));
 
@@ -168,35 +179,64 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     reiterKnoepfe.current[neu]?.focus();
   }
 
-  const leer = (text: string) => (
-    <LeereWand>
-      <p className="max-w-text text-24 leading-snug font-bold md:text-30">{text}</p>
-    </LeereWand>
-  );
+  // Steht ein passendes Thema da, genügt für die leere Liste darunter eine Zeile
+  const leer = (text: string) =>
+    gefThemen.length ? (
+      <p className="py-3 text-20 text-tinte-2">{text}</p>
+    ) : (
+      <LeereWand>
+        <p className="max-w-text text-24 leading-snug font-bold md:text-30">{text}</p>
+      </LeereWand>
+    );
 
   return (
     <div className={mitSuche ? 'themeninhalt' : 'flex min-w-0 flex-col gap-4 md:gap-8'}>
-      <div className="flex flex-col gap-4 empty:hidden md:gap-8">
-        {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
-          <div className="relative">
-            <label htmlFor={`${id}-suche`} className="sr-only">
-              {texte.suchLabel}
-            </label>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-kobalt" />
-            <input
-              id={`${id}-suche`}
-              type="search"
-              value={suche}
-              onChange={(e) => setSuche(e.target.value)}
-              placeholder={texte.suchPlatzhalter}
-              className="min-h-14 w-full rounded-pill border-2 border-tinte bg-weiss py-2 pr-6 pl-14 text-20 text-ellipsis placeholder:text-tinte-3 md:min-h-16"
-            />
-          </div>
-        ) : null}
-        {kopf}
-      </div>
+      {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
+        <div className="relative self-start">
+          <label htmlFor={`${id}-suche`} className="sr-only">
+            {texte.suchLabel}
+          </label>
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-0 size-7 -translate-y-1/2 text-gruen-700" />
+          <input
+            ref={suchfeld}
+            id={`${id}-suche`}
+            type="search"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            placeholder={texte.suchPlatzhalter}
+            className={SUCHZEILE}
+          />
+        </div>
+      ) : null}
 
       <div className="-mx-1 flex min-w-0 flex-col overflow-x-clip px-1">
+        {/* Angesagt vor „Keine Artikel gefunden“: Sonst hört man nur, dass nichts da ist */}
+        <p role="status" className="sr-only">
+          {gefThemen.length ? `${texte.suchThemen}: ${gefThemen.map((th) => th.label.text).join(', ')}` : null}
+        </p>
+        {gefThemen.length ? (
+          <div className="pb-6 md:pb-8">
+            <h3 id={`${id}-themen`} className="text-18 font-bold text-tinte-2 md:text-20">
+              {texte.suchThemen}
+            </h3>
+            <ul aria-labelledby={`${id}-themen`}>
+              {gefThemen.map((th) => (
+                <li key={th.schluessel} className={ZEILE}>
+                  <NextLink
+                    href={th.href ?? ''}
+                    prefetch={false}
+                    lang={th.label.lang}
+                    className="text-20 leading-tight font-bold text-tinte no-underline after:absolute after:inset-0 hover:text-tinte md:text-30"
+                  >
+                    {th.label.text}
+                    {th.marke ? <span className="ms-3 text-18 font-normal text-tinte-2">{th.marke}</span> : null}
+                  </NextLink>
+                  <ArrowRight aria-hidden className="size-6 text-gruen-700" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {nurEiner ? null : (
           <div className="relative">
             <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
@@ -239,27 +279,17 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         )}
 
         <div {...feld('artikel')}>
-          <div className={klassen('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1', !nurEiner && 'pt-4 md:pt-6')}>
-            <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.artikelTitel}</Ebene>
-            {gefArtikel.some((a) => !a.text) ? <ArtikelLegende texte={texte} /> : null}
-          </div>
+          <Ebene className={klassen('text-18 font-bold text-tinte-2 md:text-20', !nurEiner && 'pt-4 md:pt-6')}>{texte.artikelTitel}</Ebene>
           <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
           <ul>
             {gefArtikel.map((a, i) => {
               const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
               return (
                 <li key={a.schluessel}>
-                  {!mitSuche && i === 0 && a.text ? (
+                  {!mitSuche && i === 0 ? (
                     <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
                   ) : (
-                    <ArtikelKarte
-                      artikel={a}
-                      thema={themaVon(a.thema)}
-                      zumThema={themen.find((t) => t.schluessel === a.thema)?.href}
-                      texte={texte}
-                      gross={i === 0}
-                      onOeffnen={auf}
-                    />
+                    <ArtikelKarte artikel={a} thema={themaVon(a.thema)} texte={texte} gross={i === 0} onOeffnen={auf} />
                   )}
                 </li>
               );

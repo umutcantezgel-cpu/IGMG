@@ -169,7 +169,7 @@ export default function Nachspuren({
           <button
             type="button"
             onClick={() => fertig('papier')}
-            className="ms-auto min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-5 font-bold text-gruen-800 hover:bg-gruen-50"
+            className="ms-auto min-h-12 druck rounded-pill border-2 border-gruen-950 bg-weiss px-5 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
           >
             {texte.papier}
           </button>

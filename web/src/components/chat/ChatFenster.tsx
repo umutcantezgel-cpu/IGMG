@@ -337,7 +337,7 @@ export function ChatFenster({
           <button
             type="button"
             onClick={() => void pause(z.schreiben !== 'pausiert')}
-            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-tinte px-5 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
           >
             {z.schreiben === 'pausiert' ? texte.moderation.fortsetzen : texte.moderation.pausieren}
           </button>
@@ -396,7 +396,7 @@ export function ChatFenster({
                         type="button"
                         onClick={() => setMelden(n)}
                         aria-label={texte.meldenAria.replace('{name}', n.name)}
-                        className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-3 text-16 whitespace-nowrap text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                        className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-3 text-16 whitespace-nowrap text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
                       >
                         <Flag aria-hidden className="size-4 shrink-0" />
                         {texte.melden}
@@ -425,7 +425,7 @@ export function ChatFenster({
                         <button
                           type="button"
                           onClick={() => void moderiere('stumm', n)}
-                          className="min-h-12 cursor-pointer rounded-pill px-3 text-16 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+                          className="min-h-12 cursor-pointer rounded-pill px-3 text-16 font-bold text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
                         >
                           {texte.moderation.stumm}
                         </button>
@@ -449,7 +449,7 @@ export function ChatFenster({
             <button
               type="button"
               onClick={() => void regelnOk()}
-              className="min-h-12 druck cursor-pointer self-start rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+              className="min-h-12 druck cursor-pointer self-start rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
             >
               {texte.regelnBestaetigen}
             </button>
@@ -620,14 +620,14 @@ function MeldeDialog({
         <div className="flex flex-wrap gap-3 max-sm:flex-col">
           <button
             type="submit"
-            className="min-h-12 druck cursor-pointer rounded-pill bg-gruen-700 px-6 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
+            className="min-h-12 druck cursor-pointer rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800"
           >
             {texte.meldenSenden}
           </button>
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-tinte px-6 font-bold text-tinte transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss"
+            className="min-h-12 druck cursor-pointer rounded-pill border-2 border-gruen-950 px-6 text-18 font-bold text-gruen-950 transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
           >
             {texte.abbrechen}
           </button>
@@ -666,7 +666,7 @@ function Regeln({ regeln }: { regeln: ChatTexte['regeln'] }) {
 
 /**
  * Hilfehinweis (GC-5) über „Ich habe die Regeln gelesen“ und im Melde-Dialog: Text in Zweitfarbe, die Nummer fett in
- * Grundtextfarbe als Anruf-Link mit Telefonsymbol (Ziel mindestens 44 px hoch). Die Nummer steht als eigene Zeile unter
+ * Grundtextfarbe als Anruf-Link mit Telefonsymbol (Ziel 48 px hoch). Die Nummer steht als eigene Zeile unter
  * dem Text (X-13), damit die hohe Zielfläche keine Textzeile aufweitet.
  */
 function Hilfe({ text, nummer, className }: { text: string; nummer: string; className?: string }) {
@@ -675,7 +675,7 @@ function Hilfe({ text, nummer, className }: { text: string; nummer: string; clas
       {text}{' '}
       <a
         href={`tel:${nummer.replace(/[^\d+]/g, '')}`}
-        className="flex min-h-11 w-fit items-center gap-2 text-18 font-bold whitespace-nowrap text-tinte underline decoration-1 underline-offset-4 hover:text-tinte hover:decoration-2"
+        className="flex min-h-12 w-fit items-center gap-2 text-18 font-bold whitespace-nowrap text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:text-gruen-950 hover:decoration-current"
       >
         <Phone aria-hidden className="size-5 shrink-0 text-gruen-700" />
         {nummer}

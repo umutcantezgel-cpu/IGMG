@@ -59,7 +59,9 @@ describe('Hinweis „Testversion“ an öffentlichen Formularen', () => {
   it('Text in allen drei Sprachen, allgemein (ohne IBAN)', () => {
     for (const s of ['de', 'tr', 'en'] as const) {
       const t = formulare[s].formulare.testversion;
-      expect(t.titel.length).toBeGreaterThan(0);
+      // Der entscheidende Satz steht zugeklappt da: Testversion und keine echten Daten
+      expect(t.titel).toMatch(/<b>[^<]+:<\/b> .{15,}/);
+      expect(t.titel).toMatch({ de: /keine echten/, tr: /gerçek bilgi yazmayın/, en: /no real/ }[s]);
       expect(t.text.length).toBeGreaterThan(40);
       expect(t.text).not.toMatch(/IBAN/);
     }

@@ -102,7 +102,7 @@ for (const ui of UIS) {
         .first();
       await expect(zeigen).toBeVisible({ timeout: 30_000 });
       await zeigen.click();
-      await expect(page.locator(`main a[href="/lern-app/${ui}/${kurs}/ueben?l=${lektion}"]`)).toBeVisible();
+      await expect(page.locator(`main li a[href="/lern-app/${ui}/${kurs}/ueben?l=${lektion}"]`)).toBeVisible();
       // A2 von Hand aufklappen: Stationen erscheinen erst dann
       const a2 = page.locator('main details[data-stufe-zu="a2"]');
       await a2.locator('summary').click();
@@ -167,7 +167,7 @@ for (const ui of UIS) {
       const { befunde, pruefe } = pruefer(page, ui, info.project.name === 'telefon' ? 390 : 1440);
 
       await page.goto(`/lern-app/${ui}/islam`);
-      const link = page.locator(`main a[href="/lern-app/${ui}/islam/ueben?l=${WISSEN}.l01"]`);
+      const link = page.locator(`main li a[href="/lern-app/${ui}/islam/ueben?l=${WISSEN}.l01"]`);
       await expect(link).toBeVisible({ timeout: 30_000 });
       const inhalt = page.locator(`[data-lektionsinhalt="${WISSEN}.l01"]`);
       await inhalt.locator('summary').click();

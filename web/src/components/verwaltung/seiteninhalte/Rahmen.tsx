@@ -260,7 +260,7 @@ export function FormularRahmen({
                 {spalte}
               </KapitelKontext>
               <SpeicherBalken stand={{ formstand, laeuft, gespeichert: ergebnis.gespeichert, ansage: worte.gespeichert }}>
-                <Speicherknopf laeuft={laeuft}>{worte.speichern}</Speicherknopf>
+                <Speicherknopf>{worte.speichern}</Speicherknopf>
               </SpeicherBalken>
             </form>
           </SprachKontext>

@@ -52,13 +52,13 @@ In „Mein Bereich“ können Sie Ihre Daten als Datei abrufen (Auskunft und Üb
 
 **Anmeldung und Sitzungen.** Eine Sitzung endet **absolut** nach einer Höchstdauer ab der Anmeldung, auch wenn Sie aktiv sind:
 
-| Kontoart | Zweiter Faktor | Sitzung endet nach |
-| --- | --- | --- |
-| Verwaltung | Pflicht | 8 Stunden |
-| Lehrkraft | Pflicht | 12 Stunden |
-| Eltern | freiwillig | 30 Tagen |
-| Gemeinde, Schüler ab 16 | freiwillig | 30 Tagen |
-| Kind unter 16 | nicht vorgesehen | 12 Stunden; die Eltern können den Zugang zurücksetzen |
+| Kontoart                | Zweiter Faktor   | Sitzung endet nach                                    |
+| ----------------------- | ---------------- | ----------------------------------------------------- |
+| Verwaltung              | Pflicht          | 8 Stunden                                             |
+| Lehrkraft               | Pflicht          | 12 Stunden                                            |
+| Eltern                  | freiwillig       | 30 Tagen                                              |
+| Gemeinde, Schüler ab 16 | freiwillig       | 30 Tagen                                              |
+| Kind unter 16           | nicht vorgesehen | 12 Stunden; die Eltern können den Zugang zurücksetzen |
 
 Wird ein Konto gesperrt, enden alle Sitzungen sofort.
 
@@ -303,31 +303,32 @@ Fotos, auf denen Personen erkennbar sind, veröffentlichen wir nur mit deren Ein
 
 Die öffentlichen Seiten setzen **keine Cookies**. Zur Bedienung speichert die Website einige Einträge im **lokalen Speicher Ihres Geräts**. Sie werden **nicht an den Server gesendet**; Sie können sie jederzeit über die Browser-Einstellungen („Websitedaten löschen“) entfernen.
 
-| Schlüssel | Inhalt | Wann gesetzt | Zweck |
-| --- | --- | --- | --- |
-| `igmg-konzepthinweis-gesehen` | `1` | wenn Sie den Konzept-Hinweis schließen | Hinweis nur einmal zeigen (bereits in Version 1) |
-| `igmg-gebetszeiten-ort` | Ortsname, gerundete Koordinaten, Zeitzone | nur nach „Ort merken“ | gemerkter Ort für die Gebetszeiten |
-| `igmg-push-auswahl` | gewählte Themen, Gebete, Vorlauf in Minuten | beim Einschalten der Benachrichtigungen | Auswahl vorbelegen |
-| `igmg-quran-lesezeichen` | Lesezeichen (Sure, Vers) | wenn Sie ein Lesezeichen setzen | Lesezeichen im Koran-Leser |
-| `igmg-quran-einstellungen` | Lesemodus, Ausgabe, Schriftgröße, Tajwid an/aus | beim Ändern der Ansicht | Leser wie zuletzt eingestellt |
-| `igmg-quran-weiterlesen` | zuletzt gelesene Stelle (Sure, Vers) | beim Lesen | „Weiterlesen“ |
-| `igmg-elifbe-fortschritt` | gelöste Übungen je Buchstabe, zuletzt geübte Übungsart | beim Üben | Fortschritt im Elifbe; „Üben“ beginnt dort, wo man war |
-| `igmg-hadith-weiterlesen` | zuletzt gelesene Stelle der Hadith-Sammlung (Buch, Teil, Nummer) | beim Lesen | Leseband im Bücherregal |
-| `igmg-quran-offline` | Liste der offline gespeicherten Koranseiten (Adresse, Titel, Größe, Datum) | nur nach „Offline speichern“ | Übersicht und Entfernen der gespeicherten Seiten |
-| `igmg-nacht` | `an`, `aus` oder `himmel` | wenn Sie die Nachtfassung umschalten | Helligkeit wie zuletzt gewählt |
-| `igmg-tesbih` | Zählerstand, Länge der Kette, Farbe, Ton an/aus | beim Zählen oder Einstellen auf `/tesbih` | Stand bleibt beim nächsten Besuch |
-| `igmg-ramadankalender` | Jahr und geöffnete Fenster | beim Öffnen eines Fensters | geöffnete Fenster bleiben offen |
-| `igmg-schuelertabelle-gitter` | `zu` | wenn Mitarbeitende die Schülertabelle verdecken (nur Verwaltung) | Tabelle bleibt beim nächsten Öffnen verdeckt |
-| `igmg-raum-besucht` | besuchte Stationen im gezeichneten Gebetsraum | beim Besuch einer Station auf `/moschee-entdecken` | besuchte Stationen bleiben farbig; „Neu beginnen“ löscht den Eintrag |
-| `igmg-mitteilung-mein-bereich` | `an` | nur nach „Auch als Mitteilung des Browsers zeigen“ und Erlaubnis des Browsers | Hinweis in Mein Bereich zusätzlich als Mitteilung des Browsers |
-| `igmg-elternkanal-gesehen` | je Elternkanal eine nicht lesbare Kennung und der Zeitpunkt der letzten gesehenen Nachricht, höchstens 90 Tage | wenn Eltern oder Lehrkräfte einen Kanal öffnen (nur „Mein Bereich“) | Umschlag „Neues im Elternkanal“; keine Lesebestätigung |
-| `igmg-elternkanal-entwurf` | vorgeschriebene Nachricht, Kennung des Kanals, Zeitpunkt – höchstens zwei Tage | wenn Eltern außerhalb der Sendezeiten schreiben | Nachricht wartet bis zum Senden; gelöscht beim Senden und beim Abmelden |
-| `igmg-tor-erwacht` (nur bis zum Schließen des Tabs) | `1` | beim ersten Aufruf der Startseite | der Auftritt des Tors läuft einmal je Besuch |
-| `igmg-lernapp-lektion` | Kennung des Geräteprofils, angefangene Lektion, Zeitpunkt, Reihenfolge und Stand der Aufgaben, ob der erste Versuch richtig war – keine Antworten | beim Üben einer Lektion in der Lern-App, höchstens 7 Tage | angefangene Lektion an derselben Stelle fortsetzen; gelöscht am Ende der Lektion |
-| Browser-Vorrat `igmg-v1-seiten` (Cache Storage) | Gebetszeiten, Tesbih und Kalender in Ihrer Sprache – keine Personendaten, ohne Cookies geholt | nach dem ersten Besuch | diese Seiten öffnen auch ohne Netz |
-| Browser-Vorrat `igmg-koran-v1` (Cache Storage) | Koranseite, Wort- und Übersetzungsdaten, Programmteile, auf Wunsch Rezitation – keine Personendaten | nur nach „Offline speichern“ | Lesen ohne Netz; „Vom Gerät entfernen“ löscht ihn |
-| Leser-Einstellungen | Lesemodus, Schriftgröße, Tajwid an/aus, gewählte Ausgabe, zuletzt gelesene Stelle | wenn Sie sie ändern bzw. lesen | Einstellungen und „Weiterlesen“ |
-| Übungsstand (Elifbe) | geübte Buchstaben | beim Üben | Fortschritt auf diesem Gerät |
+| Schlüssel                                           | Inhalt                                                                                                                                            | Wann gesetzt                                                                  | Zweck                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `igmg-konzepthinweis-gesehen`                       | `1`                                                                                                                                               | wenn Sie den Konzept-Hinweis schließen                                        | Hinweis nur einmal zeigen (bereits in Version 1)                                 |
+| `igmg-gebetszeiten-ort`                             | Ortsname, gerundete Koordinaten, Zeitzone                                                                                                         | nur nach „Ort merken“                                                         | gemerkter Ort für die Gebetszeiten                                               |
+| `igmg-push-auswahl`                                 | gewählte Themen, Gebete, Vorlauf in Minuten                                                                                                       | beim Einschalten der Benachrichtigungen                                       | Auswahl vorbelegen                                                               |
+| `igmg-quran-lesezeichen`                            | Lesezeichen (Sure, Vers)                                                                                                                          | wenn Sie ein Lesezeichen setzen                                               | Lesezeichen im Koran-Leser                                                       |
+| `igmg-quran-einstellungen`                          | Lesemodus, Ausgabe, Schriftgröße, Tajwid an/aus                                                                                                   | beim Ändern der Ansicht                                                       | Leser wie zuletzt eingestellt                                                    |
+| `igmg-quran-weiterlesen`                            | zuletzt gelesene Stelle (Sure, Vers)                                                                                                              | beim Lesen                                                                    | „Weiterlesen“                                                                    |
+| `igmg-elifbe-fortschritt`                           | gelöste Übungen je Buchstabe, zuletzt geübte Übungsart                                                                                            | beim Üben                                                                     | Fortschritt im Elifbe; „Üben“ beginnt dort, wo man war                           |
+| `igmg-hadith-weiterlesen`                           | zuletzt gelesene Stelle der Hadith-Sammlung (Buch, Teil, Nummer)                                                                                  | beim Lesen                                                                    | Leseband im Bücherregal                                                          |
+| `igmg-quran-offline`                                | Liste der offline gespeicherten Koranseiten (Adresse, Titel, Größe, Datum)                                                                        | nur nach „Offline speichern“                                                  | Übersicht und Entfernen der gespeicherten Seiten                                 |
+| `igmg-nacht`                                        | `an`, `aus` oder `himmel`                                                                                                                         | wenn Sie die Nachtfassung umschalten                                          | Helligkeit wie zuletzt gewählt                                                   |
+| `igmg-tesbih`                                       | Zählerstand, Länge der Kette, Farbe, Ton an/aus                                                                                                   | beim Zählen oder Einstellen auf `/tesbih`                                     | Stand bleibt beim nächsten Besuch                                                |
+| `igmg-ramadankalender`                              | Jahr und geöffnete Fenster                                                                                                                        | beim Öffnen eines Fensters                                                    | geöffnete Fenster bleiben offen                                                  |
+| `igmg-schuelertabelle-gitter`                       | `zu`                                                                                                                                              | wenn Mitarbeitende die Schülertabelle verdecken (nur Verwaltung)              | Tabelle bleibt beim nächsten Öffnen verdeckt                                     |
+| `igmg-raum-besucht`                                 | besuchte Stationen im gezeichneten Gebetsraum                                                                                                     | beim Besuch einer Station auf `/moschee-entdecken`                            | besuchte Stationen bleiben farbig; „Neu beginnen“ löscht den Eintrag             |
+| `igmg-mitteilung-mein-bereich`                      | `an`                                                                                                                                              | nur nach „Auch als Mitteilung des Browsers zeigen“ und Erlaubnis des Browsers | Hinweis in Mein Bereich zusätzlich als Mitteilung des Browsers                   |
+| `igmg-elternkanal-gesehen`                          | je Elternkanal eine nicht lesbare Kennung und der Zeitpunkt der letzten gesehenen Nachricht, höchstens 90 Tage                                    | wenn Eltern oder Lehrkräfte einen Kanal öffnen (nur „Mein Bereich“)           | Umschlag „Neues im Elternkanal“; keine Lesebestätigung                           |
+| `igmg-elternkanal-entwurf`                          | vorgeschriebene Nachricht, Kennung des Kanals, Zeitpunkt – höchstens zwei Tage                                                                    | wenn Eltern außerhalb der Sendezeiten schreiben                               | Nachricht wartet bis zum Senden; gelöscht beim Senden und beim Abmelden          |
+| `igmg-tor-erwacht` (nur bis zum Schließen des Tabs) | `1`                                                                                                                                               | beim ersten Aufruf der Startseite                                             | der Auftritt des Tors läuft einmal je Besuch                                     |
+| `igmg-lernweg` (nur bis zum Schließen des Tabs)     | `1`                                                                                                                                               | wenn ein Konto mit Lernweg „Mein Bereich“ öffnet                              | auf „Elifbe üben“ führt „Mein Lernweg“ dorthin zurück; gelöscht beim Abmelden    |
+| `igmg-lernapp-lektion`                              | Kennung des Geräteprofils, angefangene Lektion, Zeitpunkt, Reihenfolge und Stand der Aufgaben, ob der erste Versuch richtig war – keine Antworten | beim Üben einer Lektion in der Lern-App, höchstens 7 Tage                     | angefangene Lektion an derselben Stelle fortsetzen; gelöscht am Ende der Lektion |
+| Browser-Vorrat `igmg-v1-seiten` (Cache Storage)     | Gebetszeiten, Tesbih und Kalender in Ihrer Sprache – keine Personendaten, ohne Cookies geholt                                                     | nach dem ersten Besuch                                                        | diese Seiten öffnen auch ohne Netz                                               |
+| Browser-Vorrat `igmg-koran-v1` (Cache Storage)      | Koranseite, Wort- und Übersetzungsdaten, Programmteile, auf Wunsch Rezitation – keine Personendaten                                               | nur nach „Offline speichern“                                                  | Lesen ohne Netz; „Vom Gerät entfernen“ löscht ihn                                |
+| Leser-Einstellungen                                 | Lesemodus, Schriftgröße, Tajwid an/aus, gewählte Ausgabe, zuletzt gelesene Stelle                                                                 | wenn Sie sie ändern bzw. lesen                                                | Einstellungen und „Weiterlesen“                                                  |
+| Übungsstand (Elifbe)                                | geübte Buchstaben                                                                                                                                 | beim Üben                                                                     | Fortschritt auf diesem Gerät                                                     |
 
 Außerdem hält der **Service Worker** (`/sw.js`) öffentliche Seiten der Gebetszeiten und der Anzeige sowie statische Dateien im Zwischenspeicher Ihres Browsers, damit sie ohne Netz funktionieren. Er speichert keine Personendaten und nie Seiten der Verwaltung, API-Antworten oder Anmeldeseiten.
 
@@ -384,12 +385,12 @@ Hi! Here you can read what happens with your data.
 
 ## Platzhalter in diesen Bausteinen
 
-| Platzhalter | Wer liefert |
-| --- | --- |
-| Verantwortlicher, Anschrift, E-Mail, Telefon | Vorstand |
-| Datenschutzbeauftragte/r, Aufsichtsbehörde | Gemeinde, DSB |
-| Rechtsgrundlagen mit `[prüfen]`, Interessenabwägungen | Rechtsberatung, DSB |
+| Platzhalter                                                                  | Wer liefert                              |
+| ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Verantwortlicher, Anschrift, E-Mail, Telefon                                 | Vorstand                                 |
+| Datenschutzbeauftragte/r, Aufsichtsbehörde                                   | Gemeinde, DSB                            |
+| Rechtsgrundlagen mit `[prüfen]`, Interessenabwägungen                        | Rechtsberatung, DSB                      |
 | Löschfristen (Lernende, Fehlmeldungen, Protokoll, Newsletter, Medienspiegel) | Vorstand, DSB (Vorschläge sind markiert) |
-| Push-Dienste: Grundlage der Drittlandübermittlung, Kontaktadresse | DSB, Technik (MN-17) |
-| SMTP-Anbieter | Vorstand (ML-10) |
-| Ort und Zugang des lokalen Servers, Verwahrung des Schlüssels | Vorstand, Technik (MN-12) |
+| Push-Dienste: Grundlage der Drittlandübermittlung, Kontaktadresse            | DSB, Technik (MN-17)                     |
+| SMTP-Anbieter                                                                | Vorstand (ML-10)                         |
+| Ort und Zugang des lokalen Servers, Verwahrung des Schlüssels                | Vorstand, Technik (MN-12)                |

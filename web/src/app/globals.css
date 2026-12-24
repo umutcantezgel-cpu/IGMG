@@ -2296,18 +2296,14 @@ html[data-uebergang='morph'] {
     line-height: 1.3;
     text-wrap: pretty;
   }
-  /* Kategoriefilter (VeranstaltungsFilter, auch für Neuigkeiten): Karten anderer Kategorien ausblenden */
+  /* Kategoriefilter der Neuigkeiten (NachrichtenFilter): Karten anderer Kategorien ausblenden */
   [data-filter='ankuendigung'] [data-kategorie]:not([data-kategorie='ankuendigung']),
   [data-filter='veranstaltung'] [data-kategorie]:not([data-kategorie='veranstaltung']),
   [data-filter='religioes'] [data-kategorie]:not([data-kategorie='religioes']),
   [data-filter='soziales'] [data-kategorie]:not([data-kategorie='soziales']),
   [data-filter='neuigkeiten'] [data-kategorie]:not([data-kategorie='neuigkeiten']),
-  [data-filter='gebet'] [data-kategorie]:not([data-kategorie='gebet']),
   [data-filter='bildung'] [data-kategorie]:not([data-kategorie='bildung']),
-  [data-filter='gemeinde'] [data-kategorie]:not([data-kategorie='gemeinde']),
-  [data-filter='kultur'] [data-kategorie]:not([data-kategorie='kultur']),
-  [data-filter='jugend'] [data-kategorie]:not([data-kategorie='jugend']),
-  [data-filter='frauen'] [data-kategorie]:not([data-kategorie='frauen']) {
+  [data-filter='gemeinde'] [data-kategorie]:not([data-kategorie='gemeinde']) {
     display: none;
   }
 }

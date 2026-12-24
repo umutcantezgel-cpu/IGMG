@@ -78,20 +78,20 @@ const setzeStatus = async (
  */
 const VOR_N6: Record<string, { verzeichnis: string; einheit: string }> = {
   'tr-aus-de': {
-    verzeichnis: '59a3077053b24f40e5b87dc2e811443bf67aa3ede64126012ae51048810e36b4',
-    einheit: '8a28746d018185ad1e545a103fa6feb710887565798cc6b23404ebb4006025a4',
+    verzeichnis: '399f0b0f3d7fe02001edf701160a776e9ae585a9235599a5a666807fc0fa1e42',
+    einheit: '8f902b9416e731c6dec98533b6e5f7e53734d629ec33e98f17344b5bf20ee286',
   },
   'ar-aus-de': {
-    verzeichnis: '61568f138d24fc5d1d1c76afb8fb57898d9b033749f5a440dd71d3b71c211926',
-    einheit: 'f1c073bf4c2f0fbab0289befdc0ee51f63e9f8f496a89b0816a619092ee09e31',
+    verzeichnis: '87fd24fb0a215bdcb19e90481d2e693fd6bf88c626a3394a280a9307cf48dbeb',
+    einheit: 'f42fdcb0864e568f7fd843784194a3a7e23ed5ad26af2788eb774d5676ea4e19',
   },
   'de-aus-tr': {
-    verzeichnis: 'f58f3f0e464ae7ae2ab13d0a7fb997e13b0bfd2463607e4e0b3a294247425768',
-    einheit: '5e696a3565f82604496ca45812352e9e32c3a1ece108287dffb1367c70ebbe01',
+    verzeichnis: '0e9c6541dd55cf9ff3d54a7f340fd9511479bab47e2a2212f3425163220a716f',
+    einheit: 'e6c8cd0121253071782fa451211ab5f547abce2181a4bf4e0fc6a898a4d7473c',
   },
   'ar-aus-tr': {
-    verzeichnis: 'ad035d4f93d6994330b419e25b1623ccce3a7ecba1f6c74e93380a2f1ac8f7fd',
-    einheit: '9e6a086497bab3a09d575716432def227129a5045c9976d50fe5869202e61629',
+    verzeichnis: 'e5c781c5e278048a764d8355f4dad0a664382fca1ff8b16a8e3bffe5e16f2179',
+    einheit: '9b8a42e65008e64a561a38c3d11497563c16a2a1fde1b1785b8b22dbdabf8fe5',
   },
   'de-aus-ar': {
     verzeichnis: '4f7f3e1750375f9ddede1a39be70c34fb2576627298e1fd7cba3498834e3da93',
@@ -103,15 +103,29 @@ const VOR_N6: Record<string, { verzeichnis: string; einheit: string }> = {
   },
 };
 
+/**
+ * Welle 21: Beispiele der Grammatik-Tipps tragen die Bedeutung, die dasselbe Wort im Kurs schon hat (`bedeutung` in `bauen.ts`).
+ * Das ist der einzige Unterschied: Ohne diese Bedeutungen ergeben die vier Pakete mit Tipp wieder die Werte vor N6.
+ */
+const OHNE_BEDEUTUNGEN: Record<string, string> = {
+  'tr-aus-de': '8a28746d018185ad1e545a103fa6feb710887565798cc6b23404ebb4006025a4',
+  'ar-aus-de': 'f1c073bf4c2f0fbab0289befdc0ee51f63e9f8f496a89b0816a619092ee09e31',
+  'de-aus-tr': '5e696a3565f82604496ca45812352e9e32c3a1ece108287dffb1367c70ebbe01',
+  'ar-aus-tr': '9e6a086497bab3a09d575716432def227129a5045c9976d50fe5869202e61629',
+};
+
 describe('Kursverzeichnis und Einheitenpaket', () => {
-  it('Stufe C N6: Verzeichnis und Paket je Richtung wie vor N6 (feste Hashes)', async () => {
+  it('Stufe C N6: Verzeichnis und Paket je Richtung wie vor N6, dazu die Bedeutungen der Tipp-Beispiele (feste Hashes)', async () => {
     const ist: Record<string, { verzeichnis: string; einheit: string }> = {};
     for (const kurs of ['tr-aus-de', 'ar-aus-de', 'de-aus-tr', 'ar-aus-tr', 'de-aus-ar', 'tr-aus-ar']) {
       const r = await verzeichnisRoute.GET(anfrage(`/lern-app/pakete/${kurs}`), kontext({ kurs }));
       const text = await r.text();
       const v = VerzeichnisSchema.parse(JSON.parse(text));
-      const { hash } = await paket(kurs);
+      const { hash, paket: p } = await paket(kurs);
       expect(v.einheiten.map((e) => e.hash)).toEqual([hash]);
+      for (const a of p.lektionen.flatMap((l) => l.aufgaben))
+        if (a.typ === 'grammatik_tipp') for (const b of a.abschnitte.flatMap((x) => x.beispiele ?? [])) delete b.uebersetzung;
+      expect(sha256Hex(kanonisch(p)), `${kurs} ohne Bedeutungen`).toBe(OHNE_BEDEUTUNGEN[kurs] ?? hash);
       ist[kurs] = { verzeichnis: sha256Hex(text), einheit: hash };
     }
     expect(ist).toEqual(VOR_N6);

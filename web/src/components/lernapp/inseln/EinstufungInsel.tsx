@@ -207,7 +207,7 @@ export function EinstufungInsel({
           ) : null}
           <a
             href={lernpfad.adresse}
-            className="inline-flex min-h-11 items-center px-4 font-bold text-weiss underline-offset-4 hover:text-weiss hover:underline"
+            className="inline-flex min-h-12 items-center px-4 text-18 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
           >
             {lernpfad.text}
           </a>

@@ -1,4 +1,4 @@
-import { Check, CircleCheck, MessagesSquare } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, MessagesSquare } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -7,7 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
-import { datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
+import { datumText, localeFuer } from '@/lib/lernen/ansicht';
 import { meineZuweisungen, zuweisungsDetails } from '@/lib/lernapp/gruppe/dienst';
 import { lernAdresse } from '@/lib/lernapp/adressen';
 import type { Konto } from '@/lib/rechte/gemeinde';
@@ -15,11 +15,11 @@ import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { cn } from '@/lib/utils';
 import { eigeneEinwilligungAendern } from '@/server/actions/schueler';
 import { eigeneEinwilligungen, meineGruppen } from '@/server/queries/mein-bereich/gruppe';
-import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, Pille } from './Bausteine';
+import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, Pille, TEXTLINK } from './Bausteine';
 
 /**
- * Schüler-Start (AUFTRAG 3.5) unter der Bühne mit dem Lernweg (`Kinderbuehne`): „Meine Gruppe“ als Schultafel mit nächstem Termin
- * und Weg in den Gruppenchat, ab 16 „Meine Einwilligungen“ (DSFA D-11: eigene Zustimmung für Chat und Push).
+ * Schüler-Start (AUFTRAG 3.5) unter der Bühne mit dem Lernweg (`Kinderbuehne`): „Meine Gruppe“ als Schultafel mit dem Weg
+ * in den Gruppenchat, ab 16 „Meine Einwilligungen“ (DSFA D-11: eigene Zustimmung für Chat und Push).
  * Mit dem Schalter `lernapp_gruppen` zusätzlich die Aufgaben der Lehrkraft in der Lern-App (L7-02) mit Link in die
  * Lektion und Erledigt-Vermerk aus dem Abgleich. Kinder werden geduzt. Daten nur aus dem eigenen Lerndatensatz und den
  * eigenen Gruppen.
@@ -89,11 +89,9 @@ export async function SchuelerStart({
             })}
           </ul>
           <p className="text-16 text-tinte-2">{t('lernapp.hinweis')}</p>
-          <a
-            href={lernAdresse(ui, 'gruppe')}
-            className="inline-flex min-h-12 items-center self-start font-bold underline-offset-4 hover:underline"
-          >
+          <a href={lernAdresse(ui, 'gruppe')} className={`${TEXTLINK} self-start`}>
             {t('lernapp.gruppe')}
+            <ArrowRight aria-hidden className="size-5 shrink-0" />
           </a>
         </section>
       ) : null}
@@ -115,16 +113,9 @@ export async function SchuelerStart({
                   className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 text-gold opacity-25 max-md:hidden"
                 />
                 <p className="font-display text-24 font-bold md:text-30">{text(g.name, sprache)}</p>
-                <p className="mt-4 text-18 font-bold text-gruen-100 md:mt-6">{t('naechster')}</p>
-                {g.naechster ? (
-                  <p className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                    <span className="font-display text-display-2 font-bold">{datumText(g.naechster.datum, sprache, 'tag')}</span>
-                    <span className="zeit text-30">{zeitspanne(g.naechster.beginn, g.naechster.ende)}</span>
-                  </p>
-                ) : (
-                  <p className="mt-1 text-20">{t('keinTermin')}</p>
-                )}
-                <div className="mt-5 flex flex-wrap gap-3 max-md:*:w-full max-md:*:justify-center md:mt-7">
+                {/* Der nächste Termin steht oben unter „Was ansteht“ */}
+                {g.naechster ? null : <p className="mt-1 text-20">{t('keinTermin')}</p>}
+                <div className="mt-5 flex flex-wrap gap-3 max-md:*:w-full max-md:*:justify-center">
                   {chatAn && g.chatModus !== 'aus' ? (
                     <Link
                       href={{ pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: g.id } }}

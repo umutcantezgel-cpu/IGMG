@@ -99,61 +99,92 @@
   }
 }
 /* Wiederkehrende: Stufe, Einheit und Stationen erst mit dem eigenen Stand zeigen, nie kurz die eines neuen Geräts */
-html[data-lernstand] .lernpfad-geruest :is(.teppich-kopf, .teppich-feld, .teppich-kante, ol) {
+html[data-lernstand] .lernpfad-geruest :is(.startbalken, .teppich-kopf, .teppich-feld, ol) {
   visibility: hidden;
 }
 
 /*
- * Kursteppich (KursTeppich.tsx): Bühne über die ganze Breite. Der Teppich beginnt am Satzspiegel und läuft bis zum
- * Fensterrand; passt er nicht, wischt man ihn. `--k` füllt genau diese Breite, zwischen 4,5 und 8 px je Knoten.
+ * Bühne der Kursseite (KursTeppich.tsx): oben der goldene Startbalken, daneben (am Telefon darunter) die leisen Wege, dann der
+ * Teppich. Er beginnt am Satzspiegel und läuft bis zum Fensterrand; passt er nicht, wischt man ihn. `--k` füllt genau diese
+ * Breite, zwischen 3,5 und 8 px je Knoten.
  */
 .teppich-buehne {
-  container-type: inline-size;
-}
-/* Stufe groß, daneben die Zeile zum Feld; reicht der Platz nicht (lange Stufennamen am Telefon), steht sie darunter */
-.teppich-kopf,
-.teppich-wege {
-  display: flex;
-  flex-wrap: wrap;
-  padding-inline: max(1rem, calc((100cqi - 80rem) / 2));
-  @media (width >= 48rem) {
-    padding-inline: max(2rem, calc((100cqi - 80rem) / 2));
-  }
-}
-.teppich-kopf {
-  align-items: end;
-  gap: 0.25rem 1.25rem;
-  @media (width >= 48rem) {
-    gap: 0.75rem 3rem;
-  }
-}
-.teppich-zeile {
-  display: flex;
-  flex: 1 1 13rem;
-  flex-direction: column;
-  justify-content: end;
-  min-block-size: 4.75rem;
-  @media (width >= 48rem) {
-    align-items: end;
-    gap: 0.25rem;
-    min-block-size: 8rem;
-    text-align: end;
-  }
-}
-.teppich-wege {
-  gap: 0.5rem;
-  padding-block-end: 1.5rem;
-  @media (width >= 48rem) {
-    gap: 0.75rem;
-    padding-block-end: 2.5rem;
-  }
-}
-.teppich-lauf {
   --anfang: 1rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow: clip;
+  padding-block: 0.75rem 2rem;
+  @media (width >= 48rem) {
+    gap: 2.5rem;
+    padding-block: 1rem 2.5rem;
+  }
+}
+.kursstart,
+.teppich-kopf {
+  padding-inline: var(--anfang);
+}
+.kursstart,
+.teppich-kopf,
+.teppich-lauf {
   @media (width >= 48rem) {
     --anfang: max(2rem, calc((100cqi - 80rem) / 2));
   }
-  /* am Telefon feiner geknüpft: Teppich und „Hier geht es weiter“ stehen zusammen im ersten Bildschirm */
+}
+.kursstart {
+  display: grid;
+  gap: 0.75rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+}
+.startbalken {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-block-size: 9rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  text-decoration: none;
+  outline-color: var(--color-weiss);
+  @media (width >= 48rem) {
+    min-block-size: 10rem;
+    padding: 1.25rem 2rem;
+  }
+  &:hover {
+    background: var(--background-color-weiss);
+    color: var(--color-tinte);
+  }
+  & svg {
+    transition: translate var(--dauer-wechsel) var(--ease-standard);
+  }
+}
+.kurswege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+}
+.teppich-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+}
+.teppich-zeile {
+  color: var(--color-gruen-100);
+  font-size: var(--text-16);
+  @media (width >= 48rem) {
+    font-size: var(--text-18);
+  }
+}
+.teppich-lauf {
   --k: clamp(3.5px, calc((100cqi - var(--anfang)) / var(--b)), 8px);
   overflow-x: auto;
   overflow-y: clip;
@@ -161,16 +192,16 @@ html[data-lernstand] .lernpfad-geruest :is(.teppich-kopf, .teppich-feld, .teppic
   scrollbar-width: none;
   /* vorbeigerollt kostet der Teppich nichts mehr; seine Höhe kennt er dann schon */
   content-visibility: auto;
-  contain-intrinsic-size: auto none auto 20rem;
+  contain-intrinsic-size: auto none auto 12rem;
 }
 .teppich-ebene {
   position: relative;
   inline-size: max-content;
-  padding-block-end: 5rem;
+  padding-block-end: 1.75rem;
 }
 .teppich-feld {
   position: absolute;
-  inset-block: 0 3.5rem;
+  inset-block: 0;
   inset-inline-start: calc(var(--ab) * var(--k));
   inline-size: calc(17 * var(--k));
   display: flex;
@@ -182,39 +213,13 @@ html[data-lernstand] .lernpfad-geruest :is(.teppich-kopf, .teppich-feld, .teppic
   &::before {
     content: '';
     position: absolute;
-    inset: 0 0 1.5rem;
+    inset: 0 0 1.75rem;
     background: var(--color-gruen-950);
     opacity: 0;
     transition: opacity var(--dauer-wechsel) var(--ease-standard);
   }
   .teppich-lauf:has(.teppich-feld:hover) &:not(:hover)::before {
     opacity: 0.62;
-  }
-}
-/* Arbeitskante: eine goldene Schnur am letzten Knoten, darunter der Weg zur laufenden Einheit */
-.teppich-kante {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: calc(var(--ab) * var(--k));
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-block-size: 3rem;
-  padding-inline: 1.25rem;
-  background: var(--color-gold);
-  color: var(--tag-tinte);
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-  &:hover {
-    background: var(--background-color-weiss);
-    color: var(--color-tinte);
-  }
-}
-.teppich-kante-vor {
-  translate: -100% 0;
-  &:dir(rtl) {
-    translate: 100% 0;
   }
 }
 /* Schmale Bahn einer Stufe, die noch nicht an der Reihe ist */

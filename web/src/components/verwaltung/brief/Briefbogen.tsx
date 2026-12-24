@@ -4,11 +4,11 @@ import { stern } from '@/lib/ornament/geometrie';
 import { lokaleTeile } from '@/lib/termine';
 import { cn } from '@/lib/utils';
 
-/** Poststempel mit dem Eingangstag; das volle Datum steht in der Seitenüberschrift. */
+/** Poststempel mit dem Eingangstag; das volle Datum steht daneben unter dem Namen. */
 function Stempel({ datum }: { datum: Date }) {
   const { jahr, monat, tag } = lokaleTeile(datum);
   return (
-    <svg viewBox="-60 -60 120 120" aria-hidden className="size-24 shrink-0 -rotate-12 md:size-36">
+    <svg viewBox="-60 -60 120 120" aria-hidden className="size-20 shrink-0 -rotate-12 md:size-28">
       <path d={stern(8, 57, 43.6)} className="fill-none stroke-current" strokeWidth="3" />
       <path d={stern(8, 48, 36.7)} className="fill-none stroke-current" strokeWidth="1.500" />
       <text textAnchor="middle" y="9" className="fill-current zeit" fontSize="36">
@@ -40,7 +40,7 @@ export function Briefbogen({
 }) {
   return (
     <div className="flex flex-col bg-weiss shadow-s2">
-      <div className={cn('relative isolate flex items-center justify-between gap-4 overflow-clip p-5 md:p-8', flaeche)}>
+      <div className={cn('relative isolate flex items-center justify-between gap-4 overflow-clip px-5 py-4 md:px-8 md:py-5', flaeche)}>
         <Gitter
           art="acht"
           groesse={130}

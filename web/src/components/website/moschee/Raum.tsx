@@ -37,18 +37,18 @@ const Haken = ({ className }: { className: string }) => (
 );
 
 const PFEIL =
-  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte text-18 font-bold whitespace-nowrap transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-papier';
+  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte text-18 font-bold whitespace-nowrap transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss';
 const NAME = 'raum-station';
 /** nicht `raum-…`: So heißt schon der Mihrab im Bild, und sein Stern träfe die Zeichnung statt das Feld */
 const feld = (id: string) => `station-${id}`;
 
 /**
- * Der Gebetsraum zum Umschauen: Bühne mit Kamera, darunter die Stationen als Auswahlfelder (Pfeiltasten fahren die Kamera),
- * daneben die Tafel der gewählten Station. Die Kamera kommt ohne Browser-Code aus; die Sterne auf den Dingen und die Pfeile in
+ * Der Gebetsraum zum Umschauen: Bühne mit Kamera, darunter die Stationen als Auswahlfelder (Pfeiltasten fahren die Kamera)
+ * und das Rätsel, daneben die Tafel der gewählten Station. Die Kamera kommt ohne Browser-Code aus; die Sterne auf den Dingen und die Pfeile in
  * der Tafel sind Beschriftungen derselben Felder. Der Raum beginnt als Vorzeichnung, jeder Besuch gibt einem Ding seine Farbe
  * (`Glasurstand`); ohne Skript steht er ganz in Farbe.
  */
-export function Raum({ texte, oben, unten }: { texte: Raumtexte; oben?: ReactNode; unten?: ReactNode }) {
+export function Raum({ texte, oben, raetsel, unten }: { texte: Raumtexte; oben?: ReactNode; raetsel?: ReactNode; unten?: ReactNode }) {
   const name = (i: number) => (STATIONEN[i] ? texte.stationen[STATIONEN[i].id].name : texte.uebersicht);
   const id = (i: number) => feld(STATIONEN[i]?.id ?? 'raum');
   return (
@@ -120,6 +120,7 @@ export function Raum({ texte, oben, unten }: { texte: Raumtexte; oben?: ReactNod
           <Glasurstand texte={texte.glasur} />
         </div>
       </fieldset>
+      {raetsel}
       <div aria-live="polite" className="raum-tafeln print:hidden">
         {STATIONEN.map((s, i) => {
           const t = texte.stationen[s.id];

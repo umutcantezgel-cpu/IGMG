@@ -1,14 +1,11 @@
-import '@/app/gestaltung/kandil.css';
 import '@/app/gestaltung/register.css';
-import { ArrowRight, CalendarPlus, Printer } from 'lucide-react';
+import { ArrowRight, CalendarPlus, ChevronDown, Printer } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Fragment } from 'react';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Jahresblatt } from '@/components/website/kalender/Jahresblatt';
-import { Kandil } from '@/components/website/kalender/Kandil';
-import { lochungFuer } from '@/components/website/kalender/kandilform';
 import { SternMarke, TerminMarke } from '@/components/website/kalender/Marken';
 import { monatKurz, Monatsleiste } from '@/components/website/kalender/Monatsleiste';
 import { Mondjahr } from '@/components/website/kalender/Mondjahr';
@@ -36,7 +33,7 @@ import { ladeBesondereTage, ladeKalenderTermine } from '@/server/queries/kalende
 export const ensureStatic = 'navigation';
 
 const TEXTLINK =
-  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-current underline decoration-2 underline-offset-4 hover:decoration-4';
+  'inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seo.kalender');
@@ -46,9 +43,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag als große Messinglampe mit der Zahl der Tage, das Register der besonderen Tage mit je einer Lampe, der Abreißblock (Takvim), der Bogen „Gut
- * zu wissen“ mit den Zeichen und die übrigen elf Monate ohne Kästen, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
- * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
+ * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag als die eine Messinglampe der Seite mit der Zahl der Tage, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
+ * zu wissen“ mit den Zeichen und zugeklappt die übrigen elf Monate, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
+ * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase, offen der laufende Monat. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
  * Kalender (Plan Marktstart P7).
  */
@@ -64,6 +61,9 @@ export default async function KalenderSeite() {
   const [naechster] = kommend;
   const icalPfad = `/api/ical/${sprache}/kalender`;
   const ramadanImZeitraum = tage.some((b) => b.art === 'ramadan_beginn');
+  // Dass die Tage vorläufig sind, sagt ein Satz über der Liste; ausgezeichnet werden nur die bestätigten (Welle 21, B4)
+  const vorlaeufige = tage.some((b) => b.vorlaeufig);
+  const bestaetigte = tage.some((b) => !b.vorlaeufig);
 
   return (
     <Seitenrahmen bereich="islam" seite="kalender" sprachZiel="/kalender" pfad={[{ label: tk('islam') }, { label: t('titel') }]}>
@@ -126,10 +126,12 @@ export default async function KalenderSeite() {
                 {t('besondereTitel')}
               </h2>
               <p className="text-20 text-tinte-2">{t('besondereEinleitung')}</p>
-              <p className="flex max-w-text items-start gap-3 text-18">
-                <SternMarke vorlaeufig className="mt-0.5 size-6 text-kobalt" />
-                {t('vorlaeufigLang')}
-              </p>
+              {vorlaeufige ? (
+                <p className="flex max-w-text items-start gap-3 text-18">
+                  <SternMarke vorlaeufig className="mt-0.5 size-6 text-gruen-700" />
+                  {t('vorlaeufigLang')}
+                </p>
+              ) : null}
               {ramadanImZeitraum ? (
                 <Link href="/ramadan" className={TEXTLINK}>
                   {t('ramadanLink')}
@@ -145,7 +147,7 @@ export default async function KalenderSeite() {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
                 <a
                   href={webcalAdresse(icalPfad)}
-                  className="inline-flex min-h-14 druck items-center gap-2.5 rounded-pill bg-tinte px-7 text-18 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss"
+                  className="inline-flex min-h-14 druck items-center gap-2.5 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
                 >
                   <CalendarPlus aria-hidden className="size-5" />
                   {t('abo.abonnieren')}
@@ -172,7 +174,7 @@ export default async function KalenderSeite() {
                 {kommend.map((b) => (
                   <Registerzeile
                     key={b.id}
-                    className={`randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)_2.25rem] max-md:items-start max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2 [&>div:nth-child(3)]:self-start max-md:[&>div:nth-child(3)]:col-start-3 ${b === naechster ? 'kandil-naechste' : ''}`}
+                    className="randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)] max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2"
                     vorn={
                       <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-fit md:max-lg:ml-5">
                         <span className="text-[2.75rem] leading-[0.9] md:text-[4rem] md:leading-none">{Number(b.datum.slice(8))}</span>
@@ -193,10 +195,16 @@ export default async function KalenderSeite() {
                     }
                     angaben={
                       <>
-                        <span data-vorlaeufig={b.vorlaeufig} className="inline-flex items-center gap-2 font-bold">
-                          <SternMarke vorlaeufig={b.vorlaeufig} className="size-5 text-kobalt" />
-                          {b.vorlaeufig ? t('vorlaeufig') : t('bestaetigt')}
-                        </span>
+                        {b.vorlaeufig ? (
+                          <span data-vorlaeufig className="sr-only">
+                            {t('vorlaeufig')}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 font-bold">
+                            <SternMarke vorlaeufig={false} className="size-5 text-gruen-700" />
+                            {t('bestaetigt')}
+                          </span>
+                        )}
                         {b.beschreibung ? (
                           <RichText
                             doc={b.beschreibung[sprache] ?? b.beschreibung.de}
@@ -206,7 +214,6 @@ export default async function KalenderSeite() {
                         ) : null}
                       </>
                     }
-                    rechts={<Kandil klein kennung={`liste-${b.id}`} lochung={lochungFuer(b)} />}
                   />
                 ))}
               </Register>
@@ -236,14 +243,16 @@ export default async function KalenderSeite() {
             <div className="flex flex-col gap-5">
               <h3 className="text-24 leading-tight font-bold">{t('legende.titel')}</h3>
               <ul className="border-b-2 border-tinte text-18 [&>li]:flex [&>li]:min-h-12 [&>li]:items-center [&>li]:gap-4 [&>li]:border-t-2 [&>li]:border-tinte [&>li]:py-1 [&>li]:leading-snug md:[&>li]:min-h-14 md:[&>li]:py-2">
-                <li>
-                  <SternMarke vorlaeufig={false} className="size-8 text-kobalt" />
-                  {t('legende.besonders')} ({t('bestaetigt')})
-                </li>
-                <li>
-                  <SternMarke vorlaeufig className="size-8 text-kobalt" />
-                  {t('legende.besonders')} ({t('vorlaeufig')})
-                </li>
+                {[true, false]
+                  .filter((offen) => (offen ? vorlaeufige : bestaetigte))
+                  .map((offen) => (
+                    <li key={String(offen)}>
+                      <SternMarke vorlaeufig={offen} className="size-8 text-gruen-700" />
+                      {t('legende.besonders')}
+                      {/* Zwei Arten Sterne gibt es erst, wenn der Imam die ersten Tage bestätigt hat */}
+                      {bestaetigte ? ` (${offen ? t('vorlaeufig') : t('bestaetigt')})` : null}
+                    </li>
+                  ))}
                 <li>
                   <TerminMarke className="mx-2 size-4" />
                   {t('legende.veranstaltung')}
@@ -274,13 +283,22 @@ export default async function KalenderSeite() {
           </section>
         </div>
 
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
-          {/* Am Telefon liegen die Monate nebeneinander zum Wischen, die Sprungmarken oben führen auch dort hin */}
+        {/* Die übrigen elf Monatsblätter liegen zugeklappt da; die Sprungmarken der Jahresleiste öffnen sie (der Browser klappt das
+            Ziel eines Ankers selbst auf). Ohne Übergang: Solange sich das Fach erst aufschiebt, ist das Ziel für ihn noch verborgen,
+            und er springt nicht hin. Am Telefon liegen sie nebeneinander zum Wischen */}
+        <details className="group mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein details-content:transition-none md:px-8">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 border-y-2 border-tinte py-4 text-24 leading-tight font-bold text-gruen-800 md:text-30 [&::-webkit-details-marker]:hidden">
+            {t('alleMonate')}
+            <ChevronDown
+              aria-hidden
+              className="size-7 shrink-0 group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt"
+            />
+          </summary>
           <div
             role="group"
             aria-label={t('inhalt')}
             tabIndex={0}
-            className="wischreihe gap-x-8 gap-y-5 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3 wand:grid-cols-4"
+            className="wischreihe gap-x-8 gap-y-5 pt-10 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3 wand:grid-cols-4"
           >
             {monate.slice(1).map((m) => (
               <Fragment key={m}>
@@ -289,7 +307,7 @@ export default async function KalenderSeite() {
               </Fragment>
             ))}
           </div>
-        </div>
+        </details>
         <Mondjahr heute={heute.datum} />
         <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
           <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-2">

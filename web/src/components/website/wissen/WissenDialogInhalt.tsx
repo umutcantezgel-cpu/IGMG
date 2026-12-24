@@ -56,8 +56,8 @@ export function ArtikelInhalt({
         ) : null}
       </Kopf>
       <div className={DIALOG_FELD}>
-        <p lang={x.text?.lang} className="max-w-text text-pretty">
-          {x.text ? x.text.text : texte.artikelBeispiel}
+        <p lang={x.text.lang} className="max-w-text text-pretty">
+          {x.text.text}
         </p>
         {/* Ohne ähnliche Artikel (Themenseite mit einem Artikel) entfällt der Abschnitt samt Überschrift */}
         {aehnlich.length ? (

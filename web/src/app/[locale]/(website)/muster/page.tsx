@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -109,8 +109,8 @@ async function Handwerk({ teil, ton, klasse, kinder }: { teil: Teil; ton: 'hell'
       <Link
         href={ZIELE[teil]}
         className={cn(
-          'mt-2 inline-flex min-h-13 druck items-center gap-3 rounded-pill px-7 text-18 font-bold no-underline transition-colors duration-(--dauer-rueckmeldung)',
-          dunkel ? 'bg-gold text-tinte hover:bg-weiss hover:text-tinte' : 'bg-tinte text-weiss hover:bg-gruen-700 hover:text-weiss',
+          'mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill px-7 text-20 font-bold no-underline transition duration-(--dauer-rueckmeldung)',
+          dunkel ? 'bg-gold text-tinte hover:bg-weiss hover:text-tinte' : 'bg-gruen-950 text-weiss hover:bg-gruen-800 hover:text-weiss',
         )}
       >
         {t(`${teil}.ziel`)}
@@ -314,7 +314,7 @@ export default async function MusterSeite() {
                       <span className="sr-only">, {t('quellen.extern')}</span>
                     </span>
                   </span>
-                  <ArrowUpRight aria-hidden className="mt-1 size-6 shrink-0" />
+                  <ExternalLink aria-hidden className="mt-1 size-5 shrink-0" />
                 </a>
               </li>
             ))}

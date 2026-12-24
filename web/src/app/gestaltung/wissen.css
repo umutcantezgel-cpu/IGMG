@@ -35,6 +35,24 @@
     padding-block-end: 3.5rem;
   }
 }
+/* Thema ohne Text: halbe Höhe, damit die Wege weiter noch im ersten Schirm stehen */
+.nischenwand[data-kurz] {
+  --b: clamp(8rem, min(34vw, 19svh), 11rem);
+  --oben: 1rem;
+  --schritt: calc(1.08 * var(--b));
+  padding-block-end: 1.5rem;
+  @media (width >= 64rem) {
+    --b: clamp(10rem, min(16vw, 24svh), 18rem);
+    /* Schilder in fester Breite, die Mitte bleibt unter der Nische */
+    --schild: 15rem;
+    grid-template-columns: minmax(0, 1fr) calc(2 * (1.4 * var(--b) - 0.5 * var(--schild))) minmax(0, 1fr);
+    padding-block-end: 2.25rem;
+  }
+  & .nischenwand-kurz {
+    margin-block-start: 0.5rem;
+    text-align: center;
+  }
+}
 /* Die Wand ist gefliest; das Muster steht links und rechts einen Schritt über, damit es beim Wechsel mitlaufen kann */
 .nischenwand-muster {
   --lauf: calc(1.5 * var(--schritt));
@@ -515,38 +533,6 @@
     }
   }
 }
-.themenbuch-medaillon {
-  display: none;
-}
-/* Noch kein Text: Titelblatt wie in einer Handschrift, der Titel über dem vergoldeten Medaillon */
-@media (width >= 64rem) {
-  .themenbuch-titelblatt[data-leer] {
-    align-items: center;
-    justify-content: space-between;
-    padding: 3.25rem 5rem 3rem 3.25rem;
-    text-align: center;
-  }
-  .themenbuch-medaillon {
-    display: block;
-    flex: 1;
-    min-block-size: 14rem;
-    max-block-size: 22rem;
-    inline-size: auto;
-    margin-block: 1.25rem 1.5rem;
-  }
-  .themenbuch-titelblatt[data-leer] > .themenbuch-hinweis {
-    margin-block-start: 0;
-  }
-}
-.themenbuch-hinweis {
-  max-inline-size: 30ch;
-  margin-block-start: auto;
-  color: var(--text-color-gruen-700);
-  font-family: var(--font-feder);
-  font-size: var(--text-20);
-  line-height: 1.4;
-  text-wrap: balance;
-}
 .themenbuch-bild {
   inline-size: 8rem;
   margin-block-start: auto;
@@ -663,18 +649,43 @@
     translate: 0.5rem -50%;
   }
 }
-/* Artikelliste: voller Punkt = Text da, hohler Punkt = Text folgt */
-.textpunkt {
-  display: inline-block;
-  flex-shrink: 0;
-  inline-size: 0.75rem;
-  aspect-ratio: 1;
-  border: 0.125rem solid var(--text-color-gruen-700);
-  border-radius: 999px;
-  background: var(--text-color-gruen-700);
+/* Thema ohne Text (Welle 21, `Themenwegweiser`): dieselben Wege als Register gleich unter dem Kopf */
+.themenwege {
+  display: grid;
+  gap: 1.25rem 4rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
 }
-.textpunkt-leer {
-  background: transparent;
+.themenwege-liste {
+  border-block-end: 2px solid currentColor;
+}
+.themenwege-zeile {
+  position: relative;
+  display: flex;
+  min-block-size: 4.5rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  padding-block: 0.875rem;
+  padding-inline-end: 3rem;
+  border-block-start: 2px solid currentColor;
+  & .themenbuch-weg::after {
+    inset: 0;
+  }
+  &:hover .themenbuch-weg {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.2em;
+  }
+}
+.themenwege-pfeil {
+  position: absolute;
+  inset: 50% 0.25rem auto auto;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  translate: 0 -50%;
+  color: var(--text-color-gruen-700);
 }
 
 /*

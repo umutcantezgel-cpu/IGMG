@@ -65,11 +65,11 @@ export function Klassending({ klasse, className }: { klasse: Klasse; className?:
       ) : (
         <>
           <path d="M30 252H284V304H30C16 304 16 252 30 252Z" className="fill-zypresse" />
-          <path d="M36 262H290V294H36C28 294 28 262 36 262Z" className="fill-papier" />
+          <path d="M36 262H290V294H36C28 294 28 262 36 262Z" className="fill-(--tag-papier)" />
           <path d="M62 194H300V246H62C48 246 48 194 62 194Z" className="fill-koralle" />
-          <path d="M68 204H306V236H68C60 236 60 204 68 204Z" className="fill-papier" />
+          <path d="M68 204H306V236H68C60 236 60 204 68 204Z" className="fill-(--tag-papier)" />
           <path d="M44 136H270V188H44C30 188 30 136 44 136Z" className="fill-salbei" />
-          <path d="M50 146H276V178H50C42 178 42 146 50 146Z" className="fill-papier" />
+          <path d="M50 146H276V178H50C42 178 42 146 50 146Z" className="fill-(--tag-papier)" />
           <path d="M50 162H276M36 278H290M68 220H306" strokeWidth="3" className="stroke-linie" />
           <path d="M208 136V188M232 194V246" strokeWidth="14" className="stroke-gold" />
           {/* Aufgeschlagenes Heft obenauf, mit Stift */}

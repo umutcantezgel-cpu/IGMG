@@ -114,7 +114,7 @@ test('dieselbe Karte auf zwei Geräten unterschiedlich bewertet: nach dem Abglei
     // die Startseite beider Geräte zeigt dieselben geschafften Lektionen
     for (const s of [seiteA, seiteB]) {
       await s.goto(`/lern-app/de/${KURS}`);
-      await expect(s.locator(`main a[href="/lern-app/de/${KURS}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
+      await expect(s.locator(`main li a[href="/lern-app/de/${KURS}/ueben?l=${LEKTION_1}"]`)).toContainText(`(${de.lernpfad.geschafft})`);
     }
   } finally {
     await a.close();

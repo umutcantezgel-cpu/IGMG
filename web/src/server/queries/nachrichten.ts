@@ -94,6 +94,35 @@ export function waehleAufmacher<T extends Pick<NachrichtDaten, 'empfohlen' | 've
   return nachrichten.find((n) => n.empfohlen && Date.parse(n.veroeffentlichtAm) >= grenze) ?? nachrichten[0];
 }
 
+/** So lange gilt ein Beitrag auf der Startseite als Neuigkeit (Welle 21, A2). */
+export const NEUIGKEIT_FRIST_MONATE = 12;
+
+/** Beiträge der letzten zwölf Monate bis `heute` („JJJJ-MM-TT“); ältere stehen weiter unter /nachrichten. Reine Funktion. */
+export function nurFrische<T extends Pick<NachrichtDaten, 'veroeffentlichtAm'>>(
+  nachrichten: readonly T[],
+  heute: string,
+  monate: number = NEUIGKEIT_FRIST_MONATE,
+): T[] {
+  const grenze = new Date(`${heute}T00:00:00Z`);
+  grenze.setUTCMonth(grenze.getUTCMonth() - monate);
+  return nachrichten.filter((n) => Date.parse(n.veroeffentlichtAm) >= grenze.getTime());
+}
+
+/** „Eröffnung der neuen Fatih-Moschee“, „Fatih-Moschee Wetzlar feierlich eröffnet“ */
+const EROEFFNUNG = [
+  /(?:eröffnung|einweihung)\s+(?:(?:der|unserer|neuen)\s+)*(?:fatih-)?moschee(?![\p{L}-])/iu,
+  /moschee\s+(?:(?:wetzlar|ist|wird|wurde|feierlich|offiziell)\s+)*(?:eröffnet|eingeweiht)\s*[.!]?$/iu,
+];
+
+/**
+ * Meldet der Beitrag die Eröffnung der Moschee selbst? Steht sie schon als eigener Abschnitt da, lassen die Neuigkeiten sie aus. Was
+ * die Moschee eröffnet („Fatih-Moschee eröffnet Jugendraum“, „Eröffnung der Moschee-Bibliothek“), bleibt eine Neuigkeit.
+ */
+export function istEroeffnung(n: Pick<NachrichtDaten, 'titel'>): boolean {
+  const titel = n.titel.de?.trim() ?? '';
+  return EROEFFNUNG.some((muster) => muster.test(titel));
+}
+
 export async function ladeNachricht(slug: string): Promise<NachrichtDetail | null> {
   'use cache: remote';
   cacheLife('hours');

@@ -50,14 +50,14 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/nachrich
   const n = await ladeNachricht(slug);
   if (!n) return {};
   const sprache = locale as Locale;
-  const t = await getTranslations('nachrichten');
+  const t = await getTranslations('seo.nachrichten');
+  const titel = text(n.titel, sprache);
   return metadatenFuer({
     pfad: { pathname: '/nachrichten/[slug]', params: { slug } },
     eigenesBild: true,
-    titel: text(n.titel, sprache),
-    // Ohne Kurztext (auch: nur Sätze mit Platzhalter der Gemeinde): Untertitel der Übersicht statt der
-    // Platzhalter-Beschreibung des Layouts (Muster Islamisches Wissen)
-    beschreibung: ohnePlatzhalter(text(n.kurztext, sprache)) || t('untertitel'),
+    titel,
+    // Ohne Kurztext (auch: nur Sätze mit Platzhalter der Gemeinde): Titel der Meldung mit dem der Übersicht
+    beschreibung: ohnePlatzhalter(text(n.kurztext, sprache)) || `${titel} – ${t('titel')}`,
   });
 }
 
@@ -159,7 +159,7 @@ export default async function NachrichtSeite({ params }: PageProps<'/[locale]/na
       <p className="max-w-text text-pretty">{t('ohneInhalt')}</p>
       <Link
         href="/kontakt"
-        className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-tinte px-6 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
+        className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss max-md:w-full max-md:justify-center"
       >
         {t('ohneInhaltKontakt')}
         <ArrowRight aria-hidden className="size-5" />

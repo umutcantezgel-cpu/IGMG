@@ -1,5 +1,5 @@
 import '@/app/gestaltung/astrolab.css';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
@@ -277,7 +277,7 @@ export default async function AstrolabiumSeite() {
           </div>
           <Link
             href="/gebetszeiten"
-            className="mt-2 inline-flex min-h-13 druck items-center gap-3 rounded-pill bg-tinte px-7 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-700 hover:text-weiss"
+            className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
           >
             {t('muvakkit.ziel')}
             <ArrowRight aria-hidden className="size-5" />
@@ -355,7 +355,7 @@ export default async function AstrolabiumSeite() {
                       <span className="sr-only">, {t('quellen.extern')}</span>
                     </span>
                   </span>
-                  <ArrowUpRight aria-hidden className="mt-1 size-6 shrink-0" />
+                  <ExternalLink aria-hidden className="mt-1 size-5 shrink-0" />
                 </a>
               </li>
             ))}

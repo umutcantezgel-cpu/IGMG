@@ -228,7 +228,7 @@ function KoranEinheit({
                   <li key={l.schluessel}>
                     <a
                       href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
-                      className="inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold text-tinte no-underline hover:bg-tinte hover:text-papier"
+                      className="inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 no-underline hover:bg-gruen-950 hover:text-weiss"
                     >
                       <BookOpen aria-hidden className="size-5" />
                       {f(texte.lektion, { n: i + 1 })}

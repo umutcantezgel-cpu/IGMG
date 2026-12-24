@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { Text } from '@/components/website/Text';
+import { mitStrich } from '@/components/website/umbruch';
 import type { Locale } from '@/i18n/routing';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { stern } from '@/lib/ornament/stern';
@@ -56,7 +57,8 @@ function Marke({ name }: { name: string }) {
 
 /**
  * Anschrift der Gemeinde als Briefumschlag (ADR 0055): E-Mail, Telefon, Adresse und Notfallnummer stehen groß dort, wo sie auf
- * einem Brief stehen, dazu Marke und Stempel. Angaben, die noch Platzhalter „[…]“ sind (G-05), erscheinen nicht (`angabe`).
+ * einem Brief stehen, dazu Marke und Stempel. Angaben, die noch Platzhalter „[…]“ sind (G-05), erscheinen nicht (`angabe`); fehlt die Anschrift, steht
+ * auf ihrer Zeile, dass man sie per E-Mail erfragen kann.
  * „Zur Karte“ nur mit bestätigten Koordinaten (M-010) – ein Sprung, kein externer Dienst.
  */
 export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
@@ -79,6 +81,13 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
             <Marke name={tf('ort')} />
             <ul className="col-span-2 flex flex-col gap-2 md:-mt-10 md:gap-3">
               <li className={`${ZEILE} text-24 md:max-w-7/12 md:text-48`}>{tf('ort')}</li>
+              {adresse ? null : (
+                // Ein Brief ohne Anschrift: Die Zeile sagt offen, dass sie fehlt und wer sie nennt (Welle 21, B3)
+                <li className="flex min-h-12 items-center border-b-2 border-tinte/25 py-1 text-18 leading-snug text-balance md:max-w-7/12 md:text-20">
+                  {/* Ein Kasten um den Satz: im Flex-Behälter verschluckt sonst jedes Einzelteil sein Leerzeichen */}
+                  <span>{mitStrich(t('adresse.fehlt'))}</span>
+                </li>
+              )}
               <li>
                 <a
                   href={`mailto:${kontakt.email}`}

@@ -31,6 +31,11 @@ const ARABISCH: Record<Gebet, string> = {
   yatsi: 'عشاء',
 };
 
+const WEG_KNOPF =
+  'inline-flex min-h-14 druck items-center gap-3 rounded-pill font-bold no-underline transition duration-(--dauer-rueckmeldung)';
+const WEG_HAUPT = `${WEG_KNOPF} bg-licht-knopf knopf-licht text-licht-knopf-text hover:text-licht-knopf-text`;
+const WEG_UMRISS = `${WEG_KNOPF} border-2 border-licht-text/50 text-licht-text hover:border-licht-text hover:text-licht-text`;
+
 /** Fliesen im Abstand 1, 2 und 3 um den Stern (dessen Fliese liegt auf 0–100) */
 const RINGE = [
   'M-100-100H200V200H-100ZM0 0H100V100H0Z',
@@ -45,7 +50,8 @@ const RINGE = [
  *
  * Torweg (Welle 13, `gestaltung/torweg.css`): Beim Rollen bleibt das Tor stehen, geht auf, und man tritt durch den Bogen in
  * den Gebetsraum (`raum`). Am Rechner steht die ganze Bühne samt Gebetsleiste, der Text geht Zeile für Zeile. Am Telefon stehen
- * Name, nächstes Gebet und Tor auf dem ersten Bildschirm; Einleitung, große Uhr und Wege folgen hinter dem Tor. Ohne
+ * Name, nächstes Gebet und Tor auf dem ersten Bildschirm; Einleitung, die sechs Zeiten des Tages und die zwei Wege, für die die
+ * meisten kommen (Gebetszeiten, Kontakt), folgen hinter dem Tor. Ohne
  * `animation-timeline` und bei reduzierter Bewegung folgt der Raum als eigenes Bild unter dem Tor.
  */
 export async function Buehne({ raum }: { raum: ReactNode }) {
@@ -128,6 +134,7 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
                   referenz={fenster.referenz}
                   alleHref={pfadFuer('/gebetszeiten', sprache)}
                   fasten={fasten}
+                  zeiten={<PrayerTimesBar teil="zeiten" />}
                   texte={{
                     naechstes: tl('naechstes'),
                     namen: Object.fromEntries(GEBETE.map((g) => [g, tl(g)])) as Record<Gebet, string>,
@@ -145,17 +152,19 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
                 />
               </div>
               <div className="torweg-geht flex flex-wrap gap-2 md:col-start-1 md:row-start-4 md:gap-3">
-                <Link
-                  href="/mitglied-werden"
-                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-licht-knopf knopf-licht px-7 text-20 font-bold text-licht-knopf-text no-underline transition duration-(--dauer-rueckmeldung) hover:text-licht-knopf-text max-md:grow max-md:justify-center max-md:gap-2 max-md:px-4 max-md:text-18 max-md:whitespace-nowrap"
-                >
+                {/* Am Telefon die zwei Wege, für die die meisten kommen; „Mitglied werden“ folgt gleich darunter als Kachel */}
+                <Link href="/gebetszeiten" className={`${WEG_HAUPT} grow justify-center px-4 text-18 md:hidden`}>
+                  {tk('gebetszeiten')}
+                  <ArrowRight aria-hidden className="size-5" />
+                </Link>
+                <Link href="/kontakt" className={`${WEG_UMRISS} grow justify-center px-4 text-18 md:hidden`}>
+                  {tk('kontakt')}
+                </Link>
+                <Link href="/mitglied-werden" className={`${WEG_HAUPT} px-7 text-20 max-md:hidden`}>
                   {t('beitreten')}
                   <ArrowRight aria-hidden className="size-5" />
                 </Link>
-                <Link
-                  href="/ueber-uns"
-                  className="inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-licht-text/50 px-7 text-20 font-bold text-licht-text no-underline transition duration-(--dauer-rueckmeldung) hover:border-licht-text hover:text-licht-text max-md:justify-center max-md:bg-licht-2 max-md:px-5 max-md:text-18 max-md:whitespace-nowrap"
-                >
+                <Link href="/ueber-uns" className={`${WEG_UMRISS} px-7 text-20 max-md:hidden`}>
                   {tk('ueberUns')}
                 </Link>
                 <StartAssistent />

@@ -4,25 +4,19 @@ import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import {
-  fuerOrganisation,
-  gemeinschaftsthemen,
-  neuesteHutba,
-  sichtbareEintraege,
-  type OrganisationKuerzel,
-} from '@/lib/dachverband/auswahl';
+import { fuerOrganisation, neuesteHutba, sichtbareEintraege, type OrganisationKuerzel } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { cn } from '@/lib/utils';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
-import { Brunnen } from './Brunnen';
 import { DachverbandKarte, EXTERN_LINK, sprachHinweis } from './DachverbandKarte';
 import { HutbaKarte } from './HutbaKarte';
 
-const TEXTLINK = 'inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4';
+/** Textlink wie in `Abschnittskopf` */
+const TEXTLINK =
+  'inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-gruen-700';
 
-/** Gemeinschaftsthemen neben der Predigt auf der Startseite, Einträge im Kasten auf /nachrichten. */
-const THEMEN_START = 3;
+/** Einträge im Kasten auf /nachrichten */
 const EINTRAEGE_NACHRICHTEN = 5;
 
 type Variante =
@@ -35,7 +29,7 @@ type Variante =
  * dem Seiteninhalt „dachverband“ – nur Links, keine Bilder und keine Anfragen beim Aufruf (K-14), reine
  * Server-Komponente (K-12, 0 kB Client-JavaScript). Sichtbar sind Einträge mit Schalter „sichtbar“, die nicht abgelaufen
  * sind (heutiges Datum aus dem Cache, die Seiten bleiben statisch). Ohne passende Einträge erscheint nichts.
- * - `startseite`: Abschnitt der Startseite (F-40-Ordnung) mit Predigt-Karte und bis zu drei Gemeinschaftsthemen.
+ * - `startseite`: Abschnitt der Startseite (F-40-Ordnung): nur die Predigt; die Meldungen des Verbands stehen auf /nachrichten.
  * - `nachrichten`: Kasten unter den Ankündigungen mit den fünf neuesten Einträgen.
  * - `organisation`: Einträge der Art, die zur Organisation gehört (KT Frauen, GT Jugend, KGT junge Frauen; AT keine).
  */
@@ -123,52 +117,27 @@ export async function DachverbandAbschnitt(props: Variante) {
   }
 
   const hutba = neuesteHutba(eintraege, heute.datum);
-  const themen = gemeinschaftsthemen(eintraege, heute.datum, THEMEN_START);
-  if (!hutba && !themen.length) return null;
+  if (!hutba) return null;
   return (
-    <section
-      aria-labelledby="dachverband-titel"
-      data-vor-fuss="tiefgruen"
-      className="relative isolate overflow-clip bg-gruen-950 text-weiss"
-    >
+    // Heller Grund: Davor liegt der dunkle Wochenteppich, danach die goldene Tür
+    <section aria-labelledby="dachverband-titel" className="relative isolate overflow-clip bg-sand">
       <Gitter
         art="acht"
         groesse={180}
         winkel={67.5}
         strich={1.5}
-        className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-25"
+        className="absolute inset-0 -z-10 size-full platte-auslauf text-salbei opacity-20"
       />
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-8 px-4 py-abschnitt md:gap-12 md:px-8">
-        <div className={cn('grid items-start gap-x-16 gap-y-10', hutba && 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
-          <Abschnittskopf
-            id="dachverband-titel"
-            titel={t('abschnitt.titel')}
-            text={t('abschnitt.text')}
-            ziel="/igmg"
-            zielText={t('abschnitt.mehrIgmg')}
-            ton="dunkel"
-            className={hutba ? 'lg:grid-cols-1' : undefined}
-          />
-          {hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} ton="gold" /> : null}
-        </div>
-        {themen.length ? (
-          <Brunnen
-            titel={<h3 className="text-24 font-semibold text-balance md:text-30">{t('abschnitt.themenTitel')}</h3>}
-            eintraege={themen.map((e) => ({
-              schluessel: e.schluessel,
-              inhalt: (
-                <DachverbandKarte
-                  eintrag={e}
-                  sprache={sprache}
-                  stufe="h4"
-                  rahmen={false}
-                  ton="dunkel"
-                  className="h-auto px-0 pt-6 pb-0 md:px-0 lg:pl-40"
-                />
-              ),
-            }))}
-          />
-        ) : null}
+      <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-8 px-4 py-abschnitt-klein md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-14">
+        <Abschnittskopf
+          id="dachverband-titel"
+          titel={t('abschnitt.titel')}
+          text={t('abschnitt.text')}
+          ziel="/igmg"
+          zielText={t('abschnitt.mehrIgmg')}
+          className="lg:grid-cols-1"
+        />
+        <HutbaKarte eintrag={hutba} sprache={sprache} glasur="koralle" knapp />
       </div>
     </section>
   );

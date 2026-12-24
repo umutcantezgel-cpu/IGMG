@@ -3,8 +3,7 @@ import { Bus, Car, Footprints } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';
 import { JetztGeoeffnet } from '@/components/website/fuss/JetztGeoeffnet';
-import { oeffnungszeitText } from '@/components/website/fuss/zeiten';
-import { Text, textMitSprache } from '@/components/website/Text';
+import { textMitSprache } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';
 import { stern } from '@/lib/ornament/stern';
 import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
@@ -145,16 +144,11 @@ const ANTWORT =
  * Der erste Besuch als Weg (Welle 20, C1): ein Boden von oben, so wie man ihn beim Gehen sieht – Pflaster, Schwelle, Vorraum,
  * Teppich. Am Telefon führt er am Rand nach unten, am Rechner quer durch die Seite. Vier Stationen: hinkommen, die Tür (offen
  * oder zu, `JetztGeoeffnet`), die Schuhe, Fragen und Führung. Es stehen nur Angaben da, die es schon gibt; eine Station, deren
- * Angabe noch Platzhalter „[…]“ ist, entfällt.
+ * Angabe noch Platzhalter „[…]“ ist, entfällt. Die Uhrzeiten nennt der Abschnitt „Öffnungszeiten“ direkt darunter.
  */
 export async function Besuchsweg({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
   const sprache = (await getLocale()) as Locale;
-  const [t, tr, tf, tk] = await Promise.all([
-    getTranslations('kontakt'),
-    getTranslations('raum'),
-    getTranslations('fuss'),
-    getTranslations('kontaktformular'),
-  ]);
+  const [t, tr, tf] = await Promise.all([getTranslations('kontakt'), getTranslations('raum'), getTranslations('fuss')]);
   const [bus, auto, fuss] = [kontakt.anfahrtOeffentlich, kontakt.anfahrtAuto, kontakt.anfahrtFuss].map((feld) =>
     textMitSprache(feld, sprache, { platzhalter: true }),
   );
@@ -194,14 +188,6 @@ export async function Besuchsweg({ kontakt }: { kontakt: SeitenInhalt<'kontakt'>
               />
             </strong>
           </p>
-          <ul className="text-18 leading-normal">
-            {zeiten.map((z, i) => (
-              <li key={i} className="flex flex-wrap gap-x-2">
-                <Text feld={z.tage} sprache={sprache} platzhalter />
-                <span className="font-bold whitespace-nowrap">{oeffnungszeitText(z, sprache)}</span>
-              </li>
-            ))}
-          </ul>
         </Station>
       ) : null}
       <Station name={t('besuch.schuhe')} boden="vorraum" bild={<Schuhe />}>
@@ -215,10 +201,9 @@ export async function Besuchsweg({ kontakt }: { kontakt: SeitenInhalt<'kontakt'>
           ))}
       </Station>
       <Station name={t('besuch.fragen')} boden="teppich" bild={<Brieflein />}>
-        <p className="text-18 leading-normal text-pretty">{tk('einleitung')}</p>
         <BetreffSetzen
           betreff={t('besuch.betreff')}
-          className="mt-1 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+          className="mt-1 inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss max-md:px-4 max-md:text-18"
         >
           {t('besuch.vereinbaren')}
         </BetreffSetzen>

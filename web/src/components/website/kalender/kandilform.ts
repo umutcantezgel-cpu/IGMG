@@ -58,8 +58,8 @@ function loch(zacken: number, x: number, y: number, r: number, q = 1, h = 1): st
 
 export type Lampe = { koerper: string; loecher: string; punkte: string; ringe: string; mitte: number; unten: number };
 
-/** Zeichnung einer Lampe; `fein` = mit den kleinen Rauten zwischen den Sternen und den gelochten Bändern oben und unten */
-export function lampe({ zacken, rund, umriss }: Lochung, fein: boolean): Lampe {
+/** Zeichnung einer Lampe, mit den kleinen Rauten zwischen den Sternen und den gelochten Bändern oben und unten */
+export function lampe({ zacken, rund, umriss }: Lochung): Lampe {
   const H = HOCH[umriss];
   const mitte = OBEN + H;
   const b = (t: number) => halbeBreite(umriss, t);
@@ -73,7 +73,7 @@ export function lampe({ zacken, rund, umriss }: Lochung, fein: boolean): Lampe {
   const weit = 62 * schritt;
   const r = weit * (zacken === 4 ? 0.34 : 0.37);
   // Reihenabstand so, dass die versetzten Reihen ineinandergreifen; `grenze` lässt oben und unten Platz für die Bänder
-  const grenze = fein ? 0.7 : 0.78;
+  const grenze = 0.7;
   const reihen = Math.floor((grenze * H) / (weit * 0.72));
   let loecher = '';
   let punkte = '';
@@ -85,15 +85,14 @@ export function lampe({ zacken, rund, umriss }: Lochung, fein: boolean): Lampe {
       const [x, y, q] = ort(t, w);
       if (q > 0.34) loecher += loch(zacken, x, y, r * eng, q, 0.94);
       const [px, py, pq] = ort(t, w + schritt / 2);
-      if (fein && pq > 0.4) punkte += loch(4, px, py, r * 0.24, pq);
+      if (pq > 0.4) punkte += loch(4, px, py, r * 0.24, pq);
     }
   }
-  if (fein)
-    for (const t of [-0.88, 0.88])
-      for (let k = -4; k <= 4; k++) {
-        const [x, y, q] = ort(t, (k * Math.PI) / 9.5);
-        punkte += loch(4, x, y, 2.6, q);
-      }
+  for (const t of [-0.88, 0.88])
+    for (let k = -4; k <= 4; k++) {
+      const [x, y, q] = ort(t, (k * Math.PI) / 9.5);
+      punkte += loch(4, x, y, 2.6, q);
+    }
   const ring = (t: number) => {
     const y = mitte + t * H;
     return `M${-Math.round(b(t))} ${y.toFixed(1)}Q0 ${(y - 10).toFixed(1)} ${Math.round(b(t))} ${y.toFixed(1)}`;

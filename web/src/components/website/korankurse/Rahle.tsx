@@ -3,9 +3,9 @@ import { stern } from '@/lib/ornament/stern';
 
 /** Einband und Einlagen je Kurs, der Reihe nach */
 const FARBEN = [
-  { band: 'fill-koralle', einlage: 'fill-papier' },
-  { band: 'fill-kobalt', einlage: 'fill-minze' },
-  { band: 'fill-gruen-700', einlage: 'fill-papier' },
+  { band: 'fill-koralle', einlage: 'fill-(--tag-papier)' },
+  { band: 'fill-zypresse', einlage: 'fill-minze' },
+  { band: 'fill-gruen-700', einlage: 'fill-(--tag-papier)' },
   { band: 'fill-salbei', einlage: 'fill-gold' },
 ] as const;
 const HOLZ = 'color-mix(in oklab, var(--color-gold) 38%, var(--color-tinte))';
@@ -48,7 +48,7 @@ export function Rahle({ nr, geschlossen = false, className }: { nr: number; gesc
       <path d={stern(8, 15, 11)} transform="translate(160 214)" style={{ fill: HOLZ }} />
       {geschlossen ? (
         <g>
-          <path d="M94 24H222C230 24 234 28 234 36V176C234 182 230 186 224 186H94Z" className="fill-papier" />
+          <path d="M94 24H222C230 24 234 28 234 36V176C234 182 230 186 224 186H94Z" className="fill-(--tag-papier)" />
           <path d="M94 24H222M96 178H232" className="stroke-linie" strokeWidth="3" />
           <path
             d="M86 16H214C222 16 226 20 226 28V170H94C88 170 86 174 86 178C86 182 90 184 94 184H226V190H94C84 190 78 184 78 176V24C78 19 81 16 86 16Z"
@@ -66,7 +66,7 @@ export function Rahle({ nr, geschlossen = false, className }: { nr: number; gesc
             className={band}
           />
           <path d="M26 104L42 26C86 12 130 18 160 48V164C124 114 74 96 26 104Z" className="fill-weiss" />
-          <path d="M294 104L278 26C234 12 190 18 160 48V164C196 114 246 96 294 104Z" className="fill-papier" />
+          <path d="M294 104L278 26C234 12 190 18 160 48V164C196 114 246 96 294 104Z" className="fill-(--tag-papier)" />
           <path d="M160 48V164C152 152 143 142 133 134L138 32C146 36 154 41 160 48Z" className="fill-tinte/12" />
           <g fill="none" strokeWidth="3.5" strokeLinejoin="round" className="stroke-gold">
             <path d="M40 92L52 36C88 26 122 30 148 54V136C116 104 76 88 40 92Z" />
@@ -83,7 +83,7 @@ export function Rahle({ nr, geschlossen = false, className }: { nr: number; gesc
             </g>
           </g>
           {/* Lesezeichen */}
-          <path d="M156 44H164V196L160 188L156 196Z" className={nr % 2 ? 'fill-kobalt' : 'fill-koralle'} />
+          <path d="M156 44H164V196L160 188L156 196Z" className={nr % 2 ? 'fill-gruen-950' : 'fill-koralle'} />
         </g>
       )}
     </svg>

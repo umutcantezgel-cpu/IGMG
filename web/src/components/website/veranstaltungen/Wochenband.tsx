@@ -115,7 +115,12 @@ export async function Wochenband({
   stufe?: 2 | 3;
 }) {
   const H = `h${stufe}` as const;
-  const [t, tl, fenster] = await Promise.all([getTranslations('wochenband'), getTranslations('leiste'), ladeGebetszeitenFenster()]);
+  const [t, tl, te, fenster] = await Promise.all([
+    getTranslations('wochenband'),
+    getTranslations('leiste'),
+    getTranslations('terminliste'),
+    ladeGebetszeitenFenster(),
+  ]);
   const quelle = new Map(liste.map((v) => [v.id, v]));
   const woche = (await wocheGecacht(liste, heute)).map((tag) => ({
     datum: tag.datum,
@@ -141,6 +146,8 @@ export async function Wochenband({
   const himmel = zeiten ? lichtabschnitte(zeiten, achse) : [{ licht: 'ogle' as const, ...achse }];
   const skala = Array.from({ length: stunden + 1 }, (_, i) => achse.von / 60 + i);
 
+  const titel = tage.flatMap((tag) => tag.termine.map((x) => textMitSprache(x.termin.titel, sprache)));
+
   const locale = LOCALE[sprache];
   const wochentag = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   const wochentagKurz = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
@@ -164,6 +171,10 @@ export async function Wochenband({
             {t('kennung')}
           </H>
           <p className="zeit text-20 md:text-24">{zeitraum}</p>
+          {/* Fehlt allen Titeln die Übersetzung, steht das einmal hier statt an jedem Feld (K-02) */}
+          {sprache !== 'de' && titel.length && titel.every((x) => x.lang === 'de') ? (
+            <p className="basis-full text-16">{te('namenDeutsch')}</p>
+          ) : null}
         </div>
         <div
           className="woche-feld relative"

@@ -27,8 +27,7 @@ function zuruecknehmen(form: HTMLFormElement) {
  * Action auf dem Server gerendert hat – zuerst `children` (Felder vom Server), danach `antwort.ansicht`.
  * Bleibt an derselben Stelle im Baum, auch wenn die Seite nach dem Absenden neu rendert (z. B. „ausgebucht“) –
  * die Erfolgsmeldung bleibt dann sichtbar. Mit `geschwister` steht sie in einem Formular derselben Action (nächstes Kind anmelden). Fokus nach jeder Antwort auf `[data-fokus]`; mehrstufige Formulare rollen dabei an den
- * Anfang der Schritte (oder zu der Stelle mit `data-fokus="hier"`, der geänderten Angabe), und ab dem zweiten Schritt ist der
- * Hinweis der Vorführung nur noch eine Zeile zum Aufklappen.
+ * Anfang der Schritte (oder zu der Stelle mit `data-fokus="hier"`, der geänderten Angabe).
  * Ohne JavaScript erscheint `ohneSkript` (Anker für `zurueckOhneSkript()`): ALTCHA läuft nur im Browser.
  * `hinweis` steht über dem Formular, solange es zu sehen ist (nicht nach dem Erfolg) – jede Seite gibt dort
  * `<FormularTestHinweis />` mit (Vorführung, ADR 0052 Nr. 9; außerhalb der Vorführung leer).
@@ -56,11 +55,6 @@ function Formular({ aktion, ohneSkript, hinweis, children, beimVerlassen }: Anga
     if (!antwort) return;
     const ziel = ref.current?.querySelector<HTMLElement>('[data-fokus]');
     const schritte = ziel?.closest<HTMLElement>('[data-schritt]');
-    if (schritte && schritte.dataset.schritt !== '0') {
-      const hinweisblatt = ref.current?.querySelector<HTMLDetailsElement>('details[data-testversion]');
-      hinweisblatt?.setAttribute('data-gleich', '');
-      hinweisblatt?.removeAttribute('open');
-    }
     ziel?.focus({ preventScroll: Boolean(schritte) });
     (ziel?.dataset.fokus === 'hier' ? ziel : schritte)?.scrollIntoView({ block: 'start' });
   }, [antwort]);

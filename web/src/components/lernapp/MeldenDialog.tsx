@@ -18,7 +18,7 @@ export type MeldenDialogProps = {
 
 type Lage = { art: 'bereit' } | { art: 'sendet' } | { art: 'gesendet' } | { art: 'fehler'; ergebnis: MeldeErgebnis };
 
-const KNOPF = 'min-h-12 druck rounded-pill px-6 font-bold';
+const KNOPF = 'min-h-12 druck rounded-pill px-6 text-18 font-bold';
 
 /**
  * Melde-Dialog des Spielers (ADR 0041 Nr. 9, KERN 4.0 §5/§6/§8, L3-06b): eigener Chunk, erst nach dem Klick auf „Fehler
@@ -169,7 +169,7 @@ export default function MeldenDialog({ kurs, aufgabe, texte, onSchliessen }: Mel
                 ref={schliessenKnopf}
                 type="button"
                 onClick={schliesse}
-                className={`${KNOPF} bg-gruen-700 text-weiss hover:bg-gruen-800`}
+                className={`${KNOPF} bg-gruen-950 text-weiss hover:bg-gruen-800`}
               >
                 {texte.schliessen}
               </button>
@@ -178,14 +178,14 @@ export default function MeldenDialog({ kurs, aufgabe, texte, onSchliessen }: Mel
                 <button
                   type="button"
                   onClick={schliesse}
-                  className={`${KNOPF} border-2 border-gruen-700 bg-weiss text-gruen-800 hover:bg-gruen-50`}
+                  className={`${KNOPF} border-2 border-gruen-950 bg-weiss text-gruen-950 hover:bg-gruen-950 hover:text-weiss`}
                 >
                   {texte.abbrechen}
                 </button>
                 <button
                   type="submit"
                   aria-disabled={lage.art === 'sendet' || undefined}
-                  className={`${KNOPF} bg-gruen-700 text-weiss hover:bg-gruen-800 aria-disabled:cursor-wait aria-disabled:bg-linie aria-disabled:text-tinte-2`}
+                  className={`${KNOPF} bg-gruen-950 text-weiss hover:bg-gruen-800 aria-disabled:cursor-wait aria-disabled:bg-linie aria-disabled:text-tinte-2`}
                 >
                   {lage.art === 'sendet' ? texte.sendet : texte.senden}
                 </button>

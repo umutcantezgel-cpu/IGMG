@@ -39,7 +39,7 @@ type Ergebnis = ZugangZustand & { passwort?: string };
 
 const FELD = 'min-h-12 w-full rounded-md border-2 border-rand bg-weiss px-3 font-mono text-18 tracking-wide';
 const KNOPF =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 font-bold transition duration-(--dauer-rueckmeldung) druck disabled:cursor-wait disabled:opacity-60';
+  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 text-18 font-bold transition duration-(--dauer-rueckmeldung) druck disabled:cursor-wait disabled:opacity-60';
 
 /** Ergebnis um das eben gesetzte Passwort ergänzen – nur im Browser, aus dem eigenen Formular. */
 function mitPasswort(aktion: (v: ZugangZustand, fd: FormData) => Promise<ZugangZustand>) {
@@ -96,7 +96,10 @@ function PasswortFeld({ id, label, hilfe, knopf }: { id: string; label: string; 
         <button
           type="button"
           onClick={() => setWert(vorschlag())}
-          className={klassen(KNOPF, 'shrink-0 border-2 border-tinte whitespace-nowrap text-tinte hover:bg-tinte hover:text-weiss')}
+          className={klassen(
+            KNOPF,
+            'shrink-0 border-2 border-gruen-950 whitespace-nowrap text-gruen-950 hover:bg-gruen-950 hover:text-weiss',
+          )}
         >
           {knopf}
         </button>
@@ -188,7 +191,7 @@ export function Kinderzugang({
           hilfe={texte.passwortHilfe}
           knopf={texte.vorschlag}
         />
-        <button type="submit" disabled={legtAn} className={klassen(KNOPF, 'self-start bg-gruen-700 text-weiss hover:bg-gruen-800')}>
+        <button type="submit" disabled={legtAn} className={klassen(KNOPF, 'self-start bg-gruen-950 text-weiss hover:bg-gruen-800')}>
           {texte.anlegen}
         </button>
       </form>
@@ -251,7 +254,10 @@ export function Kinderzugang({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss print:hidden')}
+                className={klassen(
+                  KNOPF,
+                  'self-start border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss print:hidden',
+                )}
               >
                 {texte.drucken}
               </button>
@@ -277,7 +283,7 @@ export function Kinderzugang({
               <button
                 type="submit"
                 disabled={setzt}
-                className={klassen(KNOPF, 'self-start border-2 border-tinte text-tinte hover:bg-tinte hover:text-weiss')}
+                className={klassen(KNOPF, 'self-start border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss')}
               >
                 {texte.zuruecksetzen}
               </button>

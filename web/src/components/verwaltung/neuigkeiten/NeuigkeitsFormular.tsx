@@ -375,7 +375,7 @@ export function NeuigkeitsFormular({
           schalter={<StatusSchalter id={id('status')} wert={alsText(w, 'status')} fehler={f('status')} />}
           vorschau={id('vorschau')}
         >
-          <Speicherknopf laeuft={laeuft}>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
+          <Speicherknopf>{modus === 'neu' ? t('formular.erstellen') : t('formular.speichern')}</Speicherknopf>
         </SpeicherBalken>
       ) : null}
     </form>

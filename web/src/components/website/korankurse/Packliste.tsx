@@ -7,7 +7,7 @@ const DINGE: ReactNode[] = [
   // Koran: grüner Einband mit goldenem Stern und Klappe
   <g key="buch" transform="rotate(-6 100 100)">
     <rect x="38" y="24" width="124" height="156" rx="8" className="packliste-schatten fill-tinte/30" />
-    <rect x="44" y="26" width="118" height="150" rx="5" className="fill-papier" />
+    <rect x="44" y="26" width="118" height="150" rx="5" className="fill-(--tag-papier)" />
     <rect x="36" y="20" width="120" height="152" rx="8" className="fill-gruen-700" />
     <rect x="50" y="34" width="92" height="124" rx="4" fill="none" strokeWidth="4" className="stroke-gold" />
     <path d={stern(8, 34, 25)} transform="translate(96 96)" className="fill-gold" />
@@ -17,9 +17,9 @@ const DINGE: ReactNode[] = [
   // Notizbuch mit Stift
   <g key="heft" transform="rotate(5 100 100)">
     <rect x="34" y="30" width="112" height="146" rx="8" className="packliste-schatten fill-tinte/30" />
-    <rect x="32" y="24" width="112" height="146" rx="8" className="fill-kobalt" />
-    <rect x="54" y="44" width="72" height="38" rx="4" className="fill-papier" />
-    <path d="M64 57H116M64 69H100" strokeWidth="4" strokeLinecap="round" className="stroke-kobalt" />
+    <rect x="32" y="24" width="112" height="146" rx="8" className="fill-gruen-950" />
+    <rect x="54" y="44" width="72" height="38" rx="4" className="fill-(--tag-papier)" />
+    <path d="M64 57H116M64 69H100" strokeWidth="4" strokeLinecap="round" className="stroke-gruen-950" />
     {Array.from({ length: 9 }, (_, i) => (
       <path key={i} d={`M24 ${38 + i * 15}H42`} strokeWidth="5" strokeLinecap="round" className="stroke-papier" />
     ))}
@@ -27,7 +27,7 @@ const DINGE: ReactNode[] = [
       <path d="M-9-72H9V54L0 78L-9 54Z" className="packliste-schatten fill-tinte/30" />
       <path d="M-9-62H9V54H-9Z" className="fill-koralle" />
       <path d="M-9-76H9V-62H-9Z" className="fill-minze" />
-      <path d="M-9 54H9L0 78Z" className="fill-papier" />
+      <path d="M-9 54H9L0 78Z" className="fill-(--tag-papier)" />
       <path d="M-3.4 69H3.4L0 78Z" className="fill-tinte" />
     </g>
   </g>,

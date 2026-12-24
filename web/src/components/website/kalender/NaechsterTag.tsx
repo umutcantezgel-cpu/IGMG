@@ -52,10 +52,14 @@ export async function NaechsterTag({
             {titel}
           </h2>
           <p className="max-w-text text-18 leading-snug text-pretty md:text-24 md:leading-snug">{angaben}</p>
-          <p className="flex items-center gap-2 text-18 font-bold">
-            <SternMarke vorlaeufig={vorlaeufig} className="size-6 text-gold" />
-            {vorlaeufig ? t('vorlaeufig') : t('bestaetigt')}
-          </p>
+          {vorlaeufig ? (
+            <p className="sr-only">{t('vorlaeufig')}</p>
+          ) : (
+            <p className="flex items-center gap-2 text-18 font-bold">
+              <SternMarke vorlaeufig={false} className="size-6 text-gold" />
+              {t('bestaetigt')}
+            </p>
+          )}
         </div>
       </div>
     </section>

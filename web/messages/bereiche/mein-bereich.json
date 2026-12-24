@@ -2,6 +2,7 @@
   "de": {
     "meinBereich": {
       "kennung": "Mein Bereich",
+      "zumLernweg": "Mein Lernweg",
       "abbrechen": "Abbrechen",
       "zuViele": "Zu viele Versuche. Bitte warten Sie einige Minuten.",
       "fehler": {
@@ -48,6 +49,7 @@
       },
       "start": {
         "titel": "Willkommen, {vorname}",
+        "titelKind": "Willkommen, {vorname}",
         "untertitel": "Ihr persönlicher Bereich bei der IGMG Wetzlar.",
         "untertitelKind": "Schön, dass du da bist!",
         "ansteht": "Was ansteht",
@@ -57,18 +59,17 @@
           "stand": {
             "heute": "beginnt um",
             "laeuft": "läuft bis",
-            "begonnen": "begonnen um",
-            "vorbei": "vorbei seit"
+            "begonnen": "begonnen um"
           },
           "kurz": {
             "laeuft": "läuft",
-            "begonnen": "hat begonnen",
-            "vorbei": "vorbei"
+            "begonnen": "hat begonnen"
           },
           "fehlt": "{name} fehlt",
           "anwesenheit": "Anwesenheit öffnen",
           "eingetragen": "Anwesenheit: {anzahl} eingetragen",
-          "abgemeldet": "abgemeldet"
+          "abgemeldet": "abgemeldet",
+          "gewesen": "Heute gewesen"
         },
         "brett": {
           "dran": "Dran ist",
@@ -78,8 +79,7 @@
           "heute": "heute",
           "gestern": "gestern"
         },
-        "bereiche": "Ihre Bereiche",
-        "bereicheKind": "Deine Bereiche",
+        "website": "Auf der Website",
         "kontoTitelKind": "Dein Zugang",
         "gebet": {
           "titel": "Nächstes Gebet in Wetzlar",
@@ -104,34 +104,9 @@
         }
       },
       "kachel": {
-        "kinder": {
-          "titel": "Meine Kinder",
-          "text": "Termine, Anwesenheit und Fortschritt Ihrer Kinder."
-        },
-        "unterricht": {
-          "titel": "Unterricht",
-          "text": "Ihre Gruppen und der Unterricht von heute."
-        },
-        "anwesenheit": {
-          "titel": "Anwesenheit",
-          "text": "Anwesenheit auf einem Bildschirm erfassen."
-        },
-        "lernweg": {
-          "titel": "Mein Lernweg",
-          "text": "Sieh, wie weit du auf deinem Weg schon bist."
-        },
-        "gruppe": {
-          "titel": "Meine Gruppe",
-          "text": "Termine und Chat deiner Gruppe."
-        },
-        "lesezeichen": {
-          "titel": "Lesezeichen",
-          "text": "Gespeicherte Stellen im Koran.",
-          "textKind": "Deine gespeicherten Stellen im Koran."
-        },
         "quran": {
           "titel": "Koran lesen",
-          "text": "Alle Suren mit Übersetzung."
+          "text": "Alle 114 Suren mit farbig markierten Tajwid-Regeln."
         },
         "gebetszeiten": {
           "titel": "Gebetszeiten",
@@ -140,20 +115,6 @@
         "veranstaltungen": {
           "titel": "Veranstaltungen",
           "text": "Was in der Gemeinde ansteht."
-        },
-        "benachrichtigungen": {
-          "titel": "Benachrichtigungen",
-          "text": "Erinnerungen und Neuigkeiten – jedes Thema einzeln.",
-          "textKind": "Erinnerungen und Neues aus deiner Gruppe."
-        },
-        "konto": {
-          "titel": "Konto und Sicherheit",
-          "text": "Profil, Passwort, zweiter Faktor und Ihre Daten.",
-          "textKind": "Dein Passwort und deine Sprache."
-        },
-        "verwaltung": {
-          "titel": "Verwaltung",
-          "text": "Zur Verwaltung der Website."
         },
         "ueben": {
           "titel": "Üben",
@@ -395,14 +356,7 @@
         "eintrag": "Sure {sure}, Vers {vers}",
         "gespeichert": "gespeichert am {datum}",
         "entfernen": "Entfernen",
-        "entfernenLabel": "Entfernen: {eintrag}",
-        "sync": {
-          "titel": "Auf allen Geräten",
-          "text": "Später lassen sich Lesezeichen mit dem Konto abgleichen und auf jedem Gerät finden.",
-          "label": "Lesezeichen mit meinem Konto abgleichen",
-          "hinweis": "Der Abgleich ist noch nicht freigeschaltet. Bis dahin bleiben Lesezeichen nur auf diesem Gerät.",
-          "bald": "bald verfügbar"
-        }
+        "entfernenLabel": "Entfernen: {eintrag}"
       },
       "neues": {
         "titel": "Neu in Ihrem Bereich",
@@ -426,6 +380,7 @@
   "tr": {
     "meinBereich": {
       "kennung": "Hesabım",
+      "zumLernweg": "Öğrenme yolum",
       "abbrechen": "Vazgeç",
       "zuViele": "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyin.",
       "fehler": {
@@ -472,6 +427,7 @@
       },
       "start": {
         "titel": "Hoş geldiniz, {vorname}",
+        "titelKind": "Hoş geldin, {vorname}",
         "untertitel": "IGMG Wetzlar’daki kişisel alanınız.",
         "untertitelKind": "Burada olman çok güzel!",
         "ansteht": "Sırada ne var",
@@ -481,18 +437,17 @@
           "stand": {
             "heute": "Başlangıç",
             "laeuft": "Sürüyor, bitiş",
-            "begonnen": "Başladı",
-            "vorbei": "Bitti"
+            "begonnen": "Başladı"
           },
           "kurz": {
             "laeuft": "Sürüyor",
-            "begonnen": "Başladı",
-            "vorbei": "Bitti"
+            "begonnen": "Başladı"
           },
           "fehlt": "{name} gelemiyor",
           "anwesenheit": "Yoklamayı aç",
           "eingetragen": "Yoklama: {anzahl} kayıtlı",
-          "abgemeldet": "bildirildi"
+          "abgemeldet": "bildirildi",
+          "gewesen": "Bugün olanlar"
         },
         "brett": {
           "dran": "Sıradaki konu",
@@ -502,8 +457,7 @@
           "heute": "bugün",
           "gestern": "dün"
         },
-        "bereiche": "Alanlarınız",
-        "bereicheKind": "Alanların",
+        "website": "Web sitesinde",
         "kontoTitelKind": "Girişin",
         "gebet": {
           "titel": "Wetzlar’da bir sonraki namaz",
@@ -528,34 +482,9 @@
         }
       },
       "kachel": {
-        "kinder": {
-          "titel": "Çocuklarım",
-          "text": "Çocuklarınızın dersleri, devamı ve ilerlemesi."
-        },
-        "unterricht": {
-          "titel": "Derslerim",
-          "text": "Gruplarınız ve bugünkü dersler."
-        },
-        "anwesenheit": {
-          "titel": "Yoklama",
-          "text": "Yoklamayı tek bir ekranda alın."
-        },
-        "lernweg": {
-          "titel": "Öğrenme yolum",
-          "text": "Yolunda ne kadar ilerlediğini gör."
-        },
-        "gruppe": {
-          "titel": "Grubum",
-          "text": "Grubunun ders günleri ve sohbeti."
-        },
-        "lesezeichen": {
-          "titel": "Yer imleri",
-          "text": "Kur’an’da kaydedilen yerler.",
-          "textKind": "Kur’an’da kaydettiğin yerler."
-        },
         "quran": {
           "titel": "Kur’an oku",
-          "text": "Tüm sureler mealleriyle."
+          "text": "114 surenin tamamı, renkli tecvid kurallarıyla."
         },
         "gebetszeiten": {
           "titel": "Namaz vakitleri",
@@ -564,20 +493,6 @@
         "veranstaltungen": {
           "titel": "Etkinlikler",
           "text": "Cemaatte yaklaşan etkinlikler."
-        },
-        "benachrichtigungen": {
-          "titel": "Bildirimler",
-          "text": "Hatırlatmalar ve haberler – her konu ayrı.",
-          "textKind": "Hatırlatmalar ve grubundan haberler."
-        },
-        "konto": {
-          "titel": "Hesap ve güvenlik",
-          "text": "Profil, şifre, ikinci faktör ve verileriniz.",
-          "textKind": "Şifren ve dilin."
-        },
-        "verwaltung": {
-          "titel": "Yönetim",
-          "text": "Web sitesinin yönetimine git."
         },
         "ueben": {
           "titel": "Alıştırma",
@@ -819,14 +734,7 @@
         "eintrag": "Sure {sure}, ayet {vers}",
         "gespeichert": "{datum} tarihinde kaydedildi",
         "entfernen": "Kaldır",
-        "entfernenLabel": "Kaldır: {eintrag}",
-        "sync": {
-          "titel": "Tüm cihazlarda",
-          "text": "İleride yer imlerinizi hesabınızla eşitleyip her cihazda bulabileceksiniz.",
-          "label": "Yer imlerini hesabımla eşitle",
-          "hinweis": "Eşitleme henüz açılmadı. O zamana kadar yer imleriniz yalnızca bu cihazda kalır.",
-          "bald": "yakında"
-        }
+        "entfernenLabel": "Kaldır: {eintrag}"
       },
       "neues": {
         "titel": "Hesabınızda yenilik var",
@@ -850,6 +758,7 @@
   "en": {
     "meinBereich": {
       "kennung": "My account",
+      "zumLernweg": "My learning path",
       "abbrechen": "Cancel",
       "zuViele": "Too many attempts. Please wait a few minutes.",
       "fehler": {
@@ -896,6 +805,7 @@
       },
       "start": {
         "titel": "Welcome, {vorname}",
+        "titelKind": "Welcome, {vorname}",
         "untertitel": "Your personal area at IGMG Wetzlar.",
         "untertitelKind": "Great to have you here!",
         "ansteht": "Coming up",
@@ -905,18 +815,17 @@
           "stand": {
             "heute": "starts at",
             "laeuft": "on until",
-            "begonnen": "started at",
-            "vorbei": "ended at"
+            "begonnen": "started at"
           },
           "kurz": {
             "laeuft": "on now",
-            "begonnen": "has started",
-            "vorbei": "over"
+            "begonnen": "has started"
           },
           "fehlt": "{name} can’t come",
           "anwesenheit": "Open attendance",
           "eingetragen": "Attendance: {anzahl} recorded",
-          "abgemeldet": "excused"
+          "abgemeldet": "excused",
+          "gewesen": "Earlier today"
         },
         "brett": {
           "dran": "Up next",
@@ -926,8 +835,7 @@
           "heute": "today",
           "gestern": "yesterday"
         },
-        "bereiche": "Your areas",
-        "bereicheKind": "Your areas",
+        "website": "On the website",
         "kontoTitelKind": "Your access",
         "gebet": {
           "titel": "Next prayer in Wetzlar",
@@ -952,34 +860,9 @@
         }
       },
       "kachel": {
-        "kinder": {
-          "titel": "My children",
-          "text": "Your children’s classes, attendance and progress."
-        },
-        "unterricht": {
-          "titel": "Teaching",
-          "text": "Your groups and today’s classes."
-        },
-        "anwesenheit": {
-          "titel": "Attendance",
-          "text": "Take attendance on a single screen."
-        },
-        "lernweg": {
-          "titel": "My learning path",
-          "text": "See how far you have come on your path."
-        },
-        "gruppe": {
-          "titel": "My group",
-          "text": "Your group’s lessons and chat."
-        },
-        "lesezeichen": {
-          "titel": "Bookmarks",
-          "text": "The places you saved in the Quran.",
-          "textKind": "The places you saved in the Quran."
-        },
         "quran": {
           "titel": "Read the Quran",
-          "text": "All surahs with translation."
+          "text": "All 114 surahs with Tajweed rules marked in colour."
         },
         "gebetszeiten": {
           "titel": "Prayer times",
@@ -988,20 +871,6 @@
         "veranstaltungen": {
           "titel": "Events",
           "text": "What is coming up in the community."
-        },
-        "benachrichtigungen": {
-          "titel": "Notifications",
-          "text": "Reminders and news – each topic separately.",
-          "textKind": "Reminders and news from your group."
-        },
-        "konto": {
-          "titel": "Account and security",
-          "text": "Profile, password, second factor and your data.",
-          "textKind": "Your password and language."
-        },
-        "verwaltung": {
-          "titel": "Administration",
-          "text": "Go to the website administration."
         },
         "ueben": {
           "titel": "Practise",
@@ -1243,14 +1112,7 @@
         "eintrag": "Surah {sure}, verse {vers}",
         "gespeichert": "saved on {datum}",
         "entfernen": "Remove",
-        "entfernenLabel": "Remove: {eintrag}",
-        "sync": {
-          "titel": "On all devices",
-          "text": "Later, you will be able to sync your bookmarks with your account and find them on every device.",
-          "label": "Sync bookmarks with my account",
-          "hinweis": "Syncing is not enabled yet. Until then, your bookmarks stay on this device only.",
-          "bald": "coming soon"
-        }
+        "entfernenLabel": "Remove: {eintrag}"
       },
       "neues": {
         "titel": "New in your account",

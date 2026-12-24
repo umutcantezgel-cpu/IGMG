@@ -140,7 +140,7 @@ export function FehlmeldungFormular({
         <button
           type="submit"
           disabled={sendet}
-          className="inline-flex min-h-14 druck cursor-pointer items-center justify-center rounded-pill bg-gruen-700 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60 max-sm:w-full"
+          className="inline-flex min-h-14 druck cursor-pointer items-center justify-center rounded-pill bg-gruen-950 px-8 text-20 font-bold text-weiss transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 disabled:cursor-wait disabled:opacity-60 max-sm:w-full"
         >
           {texte.senden.replace('{name}', vorname).replace('{tag}', termine.find((x) => x.datum === wahl)?.tag ?? '')}
         </button>

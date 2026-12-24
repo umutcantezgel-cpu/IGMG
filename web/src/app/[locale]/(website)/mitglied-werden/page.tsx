@@ -110,7 +110,7 @@ export default async function MitgliedWerdenSeite() {
             ) : null}
             <Link
               href="/kontakt"
-              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-tinte px-6 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss max-md:w-full max-md:justify-center"
+              className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill border-2 border-gruen-950 px-6 text-20 font-bold text-gruen-950 no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-md:w-full max-md:justify-center"
             >
               <MessageSquare aria-hidden="true" className="size-5" />
               {t('fragen.nachricht')}

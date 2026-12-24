@@ -1,15 +1,38 @@
 import type { ReactNode } from 'react';
+import type { EingangStatus } from '@/lib/eingaenge/arten';
 import { cn } from '@/lib/utils';
+import type { TicketStatus } from '@/lib/validierung/ticket';
 
-/** gut: voller Stern (veröffentlicht, aktiv) · offen: hohler Stern (Entwurf, noch nicht) · warnung, fehler: braucht Aufmerksamkeit */
-export type SternTon = 'gut' | 'offen' | 'warnung' | 'fehler';
+/**
+ * gut: voller Stern (veröffentlicht, aktiv, erledigt) · offen: hohler Stern (Entwurf, noch nicht) · warnung, fehler: braucht
+ * Aufmerksamkeit · Arbeit an Eingängen und Tickets: neu gold, arbeit goldener Umriss, abgelehnt koralle
+ */
+export type SternTon = 'gut' | 'offen' | 'warnung' | 'fehler' | 'neu' | 'arbeit' | 'abgelehnt';
 
 const FARBE: Record<SternTon, string> = {
-  gut: 'text-gruen-700',
+  // Grün auch nachts: Gold heißt „neu“
+  gut: 'text-tag-neuigkeiten',
   offen: 'text-tinte-3',
   warnung: 'text-warnung',
   fehler: 'text-fehler',
+  neu: 'text-gold',
+  arbeit: 'text-gold',
+  abgelehnt: 'text-koralle',
 };
+
+/** Eine Zuordnung für Liste, Detail und Balken: Neu ist überall gold, Erledigt überall grün */
+export const EINGANG_STERN = {
+  neu: 'neu',
+  in_bearbeitung: 'arbeit',
+  erledigt: 'gut',
+  abgelehnt: 'abgelehnt',
+} as const satisfies Record<EingangStatus, SternTon>;
+export const TICKET_STERN = {
+  offen: 'neu',
+  in_bearbeitung: 'arbeit',
+  geloest: 'gut',
+  geschlossen: 'offen',
+} as const satisfies Record<TicketStatus, SternTon>;
 
 /** Stand einer Prüfung (Texte, religiöse Freigaben): Entwurf, wartet auf Prüfung, geprüft */
 export const FREIGABE_STERN = { entwurf: 'offen', zur_pruefung: 'warnung', geprueft: 'gut' } as const satisfies Record<string, SternTon>;
@@ -29,7 +52,7 @@ export function Statusstern({
 }) {
   return (
     <span data-nur-stern={nurStern || undefined} className={cn('inline-flex items-center gap-1.5', nurStern && 'h-lh', className)}>
-      <span aria-hidden data-hohl={ton === 'offen' || undefined} className={cn('statusstern', FARBE[ton])} />
+      <span aria-hidden data-hohl={ton === 'offen' || ton === 'arbeit' || undefined} className={cn('statusstern', FARBE[ton])} />
       <span className={cn(ton === 'fehler' && 'font-bold text-fehler', nurStern && 'sr-only')}>{children}</span>
     </span>
   );

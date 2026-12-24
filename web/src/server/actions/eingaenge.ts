@@ -1,6 +1,6 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -50,34 +50,77 @@ export async function zeigeEingangGesundheit(id: string): Promise<string | null>
   return gesundheit.trim();
 }
 
-/** Status ändern. Abschluss (erledigt/abgelehnt) startet die Löschfrist, Wiederöffnen setzt die Höchstfrist (außer der Terminfrist). */
-export async function setzeStatus(fd: FormData): Promise<void> {
+/** Stand vor der letzten Änderung, versiegelt: Nur der Server kann ihn lesen, der Browser reicht ihn für „Rückgängig“ zurück. */
+const markeSchema = z.object({
+  zweck: z.literal('eingang-status'),
+  id: z.uuid(),
+  benutzerId: z.string(),
+  nach: z.enum(EINGANG_STATUS),
+  gesetztAm: z.coerce.date().nullable(),
+  alt: z.object({ status: z.enum(EINGANG_STATUS), erledigtAm: z.coerce.date().nullable(), loeschenAb: z.coerce.date().nullable() }),
+});
+type Marke = z.infer<typeof markeSchema>;
+
+function versiegele(marke: Marke): string {
+  const p = verschluessele(marke);
+  return `${p.schluesselId}.${p.daten.toString('base64url')}`;
+}
+function entsiegele(roh: FormDataEntryValue): Marke | null {
+  const [schluesselId, daten] = String(roh).split('.');
+  try {
+    return markeSchema.safeParse(entschluessele(Buffer.from(daten ?? '', 'base64url'), Number(schluesselId))).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Status ändern. Abschluss (erledigt/abgelehnt) startet die Löschfrist, Wiederöffnen setzt die Höchstfrist (außer der Terminfrist).
+ * Antwort: eine versiegelte Marke mit dem Stand davor. Kommt sie als `marke` zurück („Rückgängig“), gilt genau dieser Stand samt
+ * seiner Frist wieder – mit denselben Rechten und demselben Eintrag im Protokoll, und nur, solange seitdem niemand etwas geändert hat.
+ */
+export async function setzeStatus(fd: FormData): Promise<string | null> {
   // Recht zuerst (Tor B/C N3), dann die übrigen Eingaben
   const { a, kopf } = await mitEingang(fd.get('id'));
-  const p = z.object({ status: z.enum(EINGANG_STATUS) }).safeParse({ status: fd.get('status') });
+  const roh = fd.get('marke');
+  const marke = roh ? entsiegele(roh) : null;
+  if (roh && (marke?.id !== kopf.id || marke.benutzerId !== a.benutzerId)) throw new KeinRecht();
+  const p = z.object({ status: z.enum(EINGANG_STATUS) }).safeParse({ status: marke ? marke.alt.status : fd.get('status') });
   if (!p.success) throw new KeinRecht();
-  if (kopf.status === p.data.status) return;
+  if (kopf.status === p.data.status) return null;
   const jetzt = new Date();
   const abschluss = ABGESCHLOSSEN.has(p.data.status);
-  const fristen = abschluss ? await ladeLoeschfristen() : null;
+  const fristen = abschluss && !marke ? await ladeLoeschfristen() : null;
   let bezugId: string | null = null;
-  await db.transaction(async (tx) => {
-    const [alt] = await tx.select({ loeschenAb: e.loeschenAb, bezugId: e.bezugId }).from(e).where(eq(e.id, kopf.id));
-    bezugId = alt?.bezugId ?? null;
-    await tx
-      .update(e)
-      .set({
-        status: p.data.status,
-        erledigtAm: abschluss ? jetzt : null,
-        // Anmeldungen behalten die Frist nach dem Termin; sonst Frist ab Abschluss bzw. Höchstfrist ab Wiederöffnen (B4)
-        loeschenAb: abschluss
-          ? loeschenNachAbschluss(kopf.art, jetzt, fristen!, alt?.loeschenAb ?? null)
-          : kopf.art === 'veranstaltungsanmeldung' && alt?.loeschenAb
-            ? alt.loeschenAb
-            : hoechstfristOffen(jetzt),
-        bearbeitetVon: a.benutzerId,
-      })
+  let neueMarke: string | null = null;
+  const geaendert = await db.transaction(async (tx) => {
+    const [alt] = await tx
+      .select({ status: e.status, erledigtAm: e.erledigtAm, loeschenAb: e.loeschenAb, bezugId: e.bezugId })
+      .from(e)
       .where(eq(e.id, kopf.id));
+    bezugId = alt?.bezugId ?? null;
+    const stand = marke
+      ? { erledigtAm: marke.alt.erledigtAm, loeschenAb: marke.alt.loeschenAb }
+      : {
+          erledigtAm: abschluss ? jetzt : null,
+          // Anmeldungen behalten die Frist nach dem Termin; sonst Frist ab Abschluss bzw. Höchstfrist ab Wiederöffnen (B4)
+          loeschenAb: abschluss
+            ? loeschenNachAbschluss(kopf.art, jetzt, fristen!, alt?.loeschenAb ?? null)
+            : kopf.art === 'veranstaltungsanmeldung' && alt?.loeschenAb
+              ? alt.loeschenAb
+              : hoechstfristOffen(jetzt),
+        };
+    const zeilen = await tx
+      .update(e)
+      .set({ status: p.data.status, ...stand, bearbeitetVon: a.benutzerId })
+      .where(
+        and(
+          eq(e.id, kopf.id),
+          ...(marke ? [eq(e.status, marke.nach), marke.gesetztAm ? eq(e.erledigtAm, marke.gesetztAm) : isNull(e.erledigtAm)] : []),
+        ),
+      )
+      .returning({ id: e.id });
+    if (!zeilen.length) return false;
     await protokolliere(
       {
         benutzerId: a.benutzerId,
@@ -88,10 +131,21 @@ export async function setzeStatus(fd: FormData): Promise<void> {
       },
       tx,
     );
+    if (!marke && alt)
+      neueMarke = versiegele({
+        zweck: 'eingang-status',
+        id: kopf.id,
+        benutzerId: a.benutzerId,
+        nach: p.data.status,
+        gesetztAm: stand.erledigtAm,
+        alt: { status: alt.status, erledigtAm: alt.erledigtAm, loeschenAb: alt.loeschenAb },
+      });
+    return true;
   });
   // Abgelehnte Anmeldungen zählen nicht als belegte Plätze – Platzzahl öffentlich sofort aktualisieren
-  if (kopf.art === 'veranstaltungsanmeldung' && bezugId) inhaltGeaendert(TAG.anmeldungenVon(bezugId));
+  if (geaendert && kopf.art === 'veranstaltungsanmeldung' && bezugId) inhaltGeaendert(TAG.anmeldungenVon(bezugId));
   refresh();
+  return neueMarke;
 }
 
 const notizSchema = z.object({ text: z.string().trim().min(1).max(2000) });

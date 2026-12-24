@@ -14,8 +14,9 @@ const Abgabe = lazy(() => import('./Abgabe'));
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteSchreiben as bewerte } from '@/lib/lernapp/aufgaben/auswertung/schreiben';
 
-const KNOPF = 'min-h-12 druck rounded-pill border-2 border-gruen-700 bg-weiss px-6 font-bold text-gruen-800 hover:bg-gruen-50';
-const HAUPT = 'min-h-12 druck rounded-pill bg-gruen-700 px-6 font-bold text-weiss hover:bg-gruen-800';
+const KNOPF =
+  'min-h-12 druck rounded-pill border-2 border-gruen-950 bg-weiss px-6 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss';
+const HAUPT = 'min-h-12 druck rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss hover:bg-gruen-800';
 const STUFEN = [0, 1, 2, 3] as const;
 
 /**

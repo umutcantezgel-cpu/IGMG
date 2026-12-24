@@ -113,6 +113,26 @@ test('Link „Vollbild“ führt zur Anzeige', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('Telefon: alle sechs Zeiten stehen ohne Rollen über der Daumenleiste, jede einmal (Welle 21, B1)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'telefon', 'am Rechner sind die Bahnen Spalten');
+  for (const groesse of [
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+  ]) {
+    await page.setViewportSize(groesse);
+    await page.goto('/gebetszeiten');
+    const zeilen = page.locator('.tagesbahn > .tagesbahn-zeile');
+    await expect(zeilen).toHaveCount(6);
+    const leiste = (await page.locator('.daumenfaecher').boundingBox())!;
+    const letzte = (await zeilen.last().boundingBox())!;
+    expect(letzte.y + letzte.height, `${groesse.width}x${groesse.height}`).toBeLessThanOrEqual(leiste.y);
+    // Die große Uhrzeit des nächsten Gebets ist seine eigene Zeile, keine zweite daneben
+    const zeiten = await zeilen.locator('.zeit').allTextContents();
+    expect(new Set(zeiten).size).toBe(6);
+    await expect(page.locator('section[aria-labelledby="gz-naechstes"] .uhr-mass')).toHaveCSS('position', 'absolute');
+  }
+});
+
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

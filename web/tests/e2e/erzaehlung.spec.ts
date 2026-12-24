@@ -42,11 +42,16 @@ test.describe('Startseite', () => {
     await expect(abschnitt.getByRole('link', { name: START.moschee.geschichte })).toHaveAttribute('href', '/ueber-uns');
   });
 
-  test('Bühne nach dem Datum: im Ramadan zählt sie bis Iftar oder Imsak, sonst bis zum nächsten Gebet', async ({ page }) => {
+  test('Bühne nach dem Datum: im Ramadan zählt sie bis Iftar oder Imsak, sonst bis zum nächsten Gebet (Telefon: die sechs Zeiten)', async ({
+    page,
+  }, info) => {
     await page.goto('/');
     const buehne = page.getByRole('region', { name: START.titel });
     if (istRamadan(berlinerDatum(new Date()))) {
       await expect(buehne.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
+    } else if (info.project.name === 'telefon') {
+      await expect(buehne.locator('#buehne-gebet').getByRole('list', { name: LEISTE.listeHeute }).getByRole('listitem')).toHaveCount(6);
+      await expect(buehne.getByRole('link', { name: de.kopf.gebetszeiten, exact: true })).toHaveAttribute('href', '/gebetszeiten');
     } else {
       await expect(buehne.getByText(LEISTE.naechstes, { exact: true })).toBeVisible();
       await expect(buehne.getByRole('link', { name: LEISTE.alle })).toHaveAttribute('href', '/gebetszeiten');
@@ -59,11 +64,15 @@ test.describe('Startseite', () => {
     const knopf = buehne.getByRole('button', { name: START.fasten.zeigen });
     // Produktion ohne `ramadan_vorschau` oder echter Ramadan: kein Knopf (die Regel selbst prüft tests/unit/startbogen.test.ts)
     if ((await knopf.count()) === 0 || istRamadan(berlinerDatum(new Date()))) return;
-    await knopf.click();
-    await expect(buehne.getByText(START.fasten.vorschauHinweis)).toBeVisible();
+    // Vor der Hydrierung bleibt ein Klick wirkungslos
+    await expect(async () => {
+      await knopf.click({ timeout: 2000 });
+      await expect(buehne.getByText(START.fasten.vorschauHinweis)).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
     await expect(buehne.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
     await buehne.getByRole('button', { name: START.fasten.zurueck }).click();
-    await expect(buehne.getByText(LEISTE.naechstes, { exact: true })).toBeVisible();
+    await expect(buehne.getByText(START.fasten.vorschauHinweis)).toBeHidden();
+    await expect(knopf).toBeVisible();
   });
 });
 

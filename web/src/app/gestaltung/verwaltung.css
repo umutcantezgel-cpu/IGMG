@@ -838,7 +838,7 @@
   gap: 0.75rem;
   /* Am Telefon gehört der Platz dem Stand: Der Knopf trägt nur sein Wort */
   @media (width < 48rem) {
-    & svg {
+    & svg:not(.speicherhaken) {
       display: none;
     }
   }
@@ -1324,6 +1324,10 @@
     margin-inline: 0;
     padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
   }
+  /* auf Papier steht er unter dem Blatt, sonst deckt er eine Zeile zu */
+  @media print {
+    position: static;
+  }
 }
 .blattbalken-faden {
   position: absolute;
@@ -1368,35 +1372,33 @@
     transform: scaleX(0);
   }
 }
-/* Eingang: Stand, Auswahl und „Status speichern“; „Aufnehmen“ steht am Telefon rechts in der ersten Reihe */
+/* Eingang: links Stand und Löschfrist, rechts „Antworten“, „Erledigt“ und die übrigen Status; am Telefon darunter über die Breite */
 .statusbalken {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  & > .speicherstand {
-    inline-size: auto;
-  }
   & > .statusbalken-form {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 0.5rem;
+    &[data-einzeln] {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
   }
   & > .statusbalken-sprung {
     grid-area: 1 / 2;
   }
   @media (width >= 48rem) {
     display: flex;
-    gap: 0.75rem 1.5rem;
-    & > .speicherstand {
-      flex: none;
-      inline-size: 15rem;
-    }
+    gap: 0.75rem;
     & > .statusbalken-form {
-      grid-template-columns: 14rem auto;
+      display: flex;
+      order: 1;
     }
-    & > .statusbalken-sprung {
+    & > .statusbalken-sprung,
+    & > .statusbalken-form:nth-last-child(1) {
       margin-inline-start: auto;
     }
   }

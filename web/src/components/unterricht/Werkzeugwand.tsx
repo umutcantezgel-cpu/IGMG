@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Dingnische, type DingName } from '@/components/website/ornament/Dinge';
 import { Link } from '@/i18n/link';
@@ -61,9 +61,9 @@ export function Werkzeugwand({
             </Link>
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-pill bg-gold text-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45"
+              className="grid size-12 shrink-0 place-items-center rounded-pill bg-gold text-tinte motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1"
             >
-              <ArrowUpRight className="size-6" />
+              <ArrowRight className="size-6" />
             </span>
           </span>
         </div>

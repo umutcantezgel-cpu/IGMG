@@ -1,4 +1,4 @@
-import { ArrowUpRight, Compass } from 'lucide-react';
+import { Compass, ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Text } from '@/components/website/Text';
@@ -110,7 +110,7 @@ export async function QiblaPanel({ sprache, ort, breite, laenge }: QiblaPanelPro
             className="inline-flex min-h-12 items-center gap-1.5 self-start text-18 font-bold"
           >
             {t('vorbild_quelle')}
-            <ArrowUpRight aria-hidden className="size-5 shrink-0" />
+            <ExternalLink aria-hidden className="size-5 shrink-0" />
           </a>
         </div>
       </div>

@@ -31,6 +31,7 @@ import {
   type BauUebersetzung,
   baueEinheit,
   baueVerzeichnis,
+  tippBeispiele,
 } from '@/lib/lernapp/paket/bauen';
 import { buendelAdresse } from '@/lib/lernapp/paket/buendel';
 import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
@@ -136,8 +137,18 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
     for (const s of verweiseVon(v.data)) menge.add(s);
     verweise.set(e, menge);
   }
+  const tipps = nachReihe(
+    await inBloecken(einheitIds, (block) =>
+      db
+        .select()
+        .from(schema.lernappTipp)
+        .where(and(inListe(schema.lernappTipp.einheitId, block), eq(schema.lernappTipp.ausgangssprache, ausgang))),
+    ),
+  );
+  // Wörter und Sätze des Kurses, die wörtlich als Beispiel in einem Tipp stehen: Sie bringen ihre Übersetzung mit (Welle 21)
+  const beispielTexte = tipps.flatMap((t) => tippBeispiele(t.inhalt));
   const alleVerweise = [...new Set([...verweise.values()].flatMap((m) => [...m]))];
-  const [lemmata, saetze] = await Promise.all([
+  const [verwieseneLemmata, verwieseneSaetze, beispielLemmata, beispielSaetze] = await Promise.all([
     inBloecken(alleVerweise, (block) =>
       db
         .select()
@@ -150,7 +161,22 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
         .from(schema.lernappSatz)
         .where(and(eq(schema.lernappSatz.kursId, ziel), inListe(schema.lernappSatz.schluessel, block))),
     ),
+    inBloecken(beispielTexte, (block) =>
+      db
+        .select()
+        .from(schema.lernappLemma)
+        .where(and(eq(schema.lernappLemma.kursId, ziel), inListe(schema.lernappLemma.lemma, block))),
+    ),
+    inBloecken(beispielTexte, (block) =>
+      db
+        .select()
+        .from(schema.lernappSatz)
+        .where(and(eq(schema.lernappSatz.kursId, ziel), inListe(schema.lernappSatz.text, block))),
+    ),
   ]);
+  const vereint = <T extends { id: string }>(a: T[], b: T[]) => [...new Map([...a, ...b].map((x) => [x.id, x])).values()];
+  const lemmata = vereint(verwieseneLemmata, beispielLemmata);
+  const saetze = vereint(verwieseneSaetze, beispielSaetze);
   const u = schema.lernappUebersetzung;
   const uebersetzungen = [
     ...(await inBloecken(
@@ -170,15 +196,6 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
           .where(and(eq(u.sprache, ausgang), inListe(u.satzId, block))),
     )),
   ];
-  const tipps = nachReihe(
-    await inBloecken(einheitIds, (block) =>
-      db
-        .select()
-        .from(schema.lernappTipp)
-        .where(and(inListe(schema.lernappTipp.einheitId, block), eq(schema.lernappTipp.ausgangssprache, ausgang))),
-    ),
-  );
-
   // je Einheit bzw. Lektion gruppiert, in der sortierten Reihenfolge (vorher je Einheit über alle Lektionen und je Lektion
   // über alle Aufgaben des Kurses gefiltert, Stufe C N6)
   const gruppiert = <T>(liste: readonly T[], schluessel: (x: T) => string) => {
@@ -323,6 +340,17 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
   };
   const audioEcht = audioFuer(false);
   const audioTest = audioFuer(true);
+  // Beispiele der Tipps nach ihrem Text, in fester Reihenfolge
+  const beispieleJe = gruppiert(
+    [...beispielLemmata, ...beispielSaetze]
+      .map((x) => x.schluessel)
+      .sort()
+      .flatMap((k) => {
+        const [eintrag, uebersetzung] = [eintraege.get(k), uebersetzungJe.get(k)];
+        return eintrag && uebersetzung ? [{ eintrag, uebersetzung }] : [];
+      }),
+    (b) => b.eintrag.text,
+  );
   // Stellen in den Kurs-Listen: die Auszüge je Einheit behalten deren Reihenfolge (Stufe C N6: je Einheit nur die eigenen
   // Verweise nachschlagen statt den ganzen Kurs zu filtern)
   const stellen = <T>(m: ReadonlyMap<string, T>) => new Map([...m.keys()].map((k, i) => [k, i]));
@@ -330,6 +358,7 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
   const stelleUebersetzung = stellen(uebersetzungJe);
 
   return einheiten.map((e) => {
+    const eigeneTipps = tipps.filter((t) => t.einheitId === e.id);
     const eigene = verweise.get(e.id) ?? new Set<string>();
     const nur = <T>(m: ReadonlyMap<string, T>, stelle: ReadonlyMap<string, number>) =>
       new Map(
@@ -386,18 +415,22 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
       lektionen: bauLektionen,
       eintraege: eigeneEintraege,
       uebersetzungen: nur(uebersetzungJe, stelleUebersetzung),
-      tipps: tipps
-        .filter((t) => t.einheitId === e.id)
-        .map((t) => ({
-          schluessel: t.schluessel,
-          titel: t.titel,
-          inhalt: t.inhalt as BauEingabe['tipps'][number]['inhalt'],
-          status: t.status,
-          inhaltHash: t.inhaltHash,
-          religionsbezug: t.religionsbezug,
-          verfasstVon: t.verfasstVon,
-          pruefungen: p('tipp', t.id),
-        })),
+      tipps: eigeneTipps.map((t) => ({
+        schluessel: t.schluessel,
+        titel: t.titel,
+        inhalt: t.inhalt as BauEingabe['tipps'][number]['inhalt'],
+        status: t.status,
+        inhaltHash: t.inhaltHash,
+        religionsbezug: t.religionsbezug,
+        verfasstVon: t.verfasstVon,
+        pruefungen: p('tipp', t.id),
+      })),
+      // Einträge des Testkurses nur in seinen eigenen Tipps
+      beispiele: [...new Set(eigeneTipps.flatMap((t) => tippBeispiele(t.inhalt)))].flatMap((text) =>
+        (beispieleJe.get(text) ?? []).filter(
+          (b) => istTestQuelle(b.eintrag.quelle) === eigeneTipps.some((t) => istTestQuelle(t.quelle ?? '')),
+        ),
+      ),
       audio,
     };
   });

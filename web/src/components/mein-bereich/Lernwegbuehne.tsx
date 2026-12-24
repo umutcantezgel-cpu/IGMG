@@ -4,6 +4,7 @@ import { pfadFuer } from '@/i18n/navigation';
 import { waehle } from '@/lib/i18n/inhalt';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { lernwegVon } from '@/server/queries/mein-bereich/gruppe';
+import { ohneOffenes } from './anstehend';
 import { Stationenwand } from './Stationenwand';
 import { torZiel } from './torziel';
 
@@ -32,7 +33,7 @@ export async function Lernwegbuehne({ konto, sprache }: { konto: Konto; sprache:
               return {
                 schluessel: s.id,
                 nr: s.reihenfolge,
-                titel: w.text,
+                titel: ohneOffenes(w.text) || w.text,
                 titelLang: w.rueckfall ? 'de' : undefined,
                 status: s.status,
                 statusText: t(`status.${s.status ?? 'offen'}`),

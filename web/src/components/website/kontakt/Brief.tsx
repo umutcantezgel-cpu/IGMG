@@ -25,13 +25,17 @@ export function Brief({
 }) {
   const siegel = stern(16, 62, 54);
   return (
-    <section id="nachricht" aria-labelledby={titelId} className="brief relative isolate scroll-mt-8 overflow-clip bg-salbei pt-abschnitt">
+    <section
+      id="nachricht"
+      aria-labelledby={titelId}
+      className="brief relative isolate scroll-mt-8 overflow-clip bg-salbei pt-abschnitt max-md:pt-8"
+    >
       <Gitter art="acht" groesse={170} winkel={67.5} strich={1} className="absolute inset-0 -z-20 size-full text-minze opacity-25" />
       <div data-taglicht="papier" className="brief-bogen">
         <div className="brief-rand">
           <FormularMosaik kennung="kurs" schritte={5} felder />
         </div>
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-6 md:gap-10">
           <div className="flex flex-col gap-4">
             <h2 id={titelId} className="text-display-1 font-bold text-balance">
               {titel}

@@ -38,7 +38,7 @@ function Blatt({ blatt: b, gebete }: { blatt: TakvimBlatt; gebete: Gebete }) {
             <span aria-hidden className="size-5 shrink-0 bg-gold sternform" />
             <span>
               {b.besonders}
-              {b.vorlaeufig ? <span className="font-normal text-tinte-2"> · {b.vorlaeufig}</span> : null}
+              {b.vorlaeufig ? <span className="sr-only"> · {b.vorlaeufig}</span> : null}
             </span>
           </>
         ) : null}
@@ -141,7 +141,7 @@ export function Abreissblock({
             <button
               type="button"
               onClick={() => setNr(heute)}
-              className="inline-flex min-h-14 cursor-pointer items-center px-3 text-18 font-bold underline decoration-2 underline-offset-4 outline-weiss hover:decoration-4"
+              className="inline-flex min-h-14 cursor-pointer items-center px-3 text-18 font-bold underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:decoration-weiss"
             >
               {texte.heute}
             </button>

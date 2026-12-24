@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  ArrowRight,
   CalendarCheck,
   ChevronDown,
   ChevronLeft,
@@ -8,12 +9,12 @@ import {
   Ellipsis,
   Eraser,
   GripVertical,
-  Save,
   Sparkles,
   Trash2,
   Undo2,
   X,
 } from 'lucide-react';
+import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Speichergriff } from '@/components/verwaltung/Speichergriff';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import {
   aufAusgefallenen,
@@ -132,6 +134,7 @@ export function LehrplanPlaner({
   aktion?: Aktion;
 }) {
   const t = useTranslations('verwaltung.planer');
+  const ts = useTranslations('verwaltung.editor.stand');
   const basis = useId();
   const bearbeiten = Boolean(aktion);
 
@@ -912,13 +915,29 @@ export function LehrplanPlaner({
         >
           <input type="hidden" name="plan" value={entwurf} />
           <input type="hidden" name="stand" value={zustand.stand} />
-          <Button id={id.speichern} type="submit" size="lg" disabled={laeuft} className="max-md:flex-1">
-            <Save aria-hidden />
-            {laeuft ? t('speichert') : t('speichern')}
-          </Button>
+          <Speichergriff
+            id={id.speichern}
+            gross
+            offen={geaendert}
+            laeuft={laeuft}
+            gespeichert={zustand.gespeichert}
+            fertig={ts('fertig')}
+            className="max-md:flex-1 max-md:px-4 max-md:text-18"
+          >
+            {t('speichern')}
+          </Speichergriff>
+          {zustand.gespeichert && !geaendert && !laeuft ? (
+            <NextLink
+              href={`/verwaltung/gruppen/${gruppeId}`}
+              className="inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
+            >
+              {t('kopf.zurGruppe')}
+              <ArrowRight aria-hidden className="size-5" />
+            </NextLink>
+          ) : null}
           <Dialog>
             <DialogTrigger asChild>
-              <Button type="button" variant="outline" disabled={!geaendert || laeuft} className="max-md:px-4 max-md:disabled:hidden">
+              <Button type="button" variant="outline" disabled={!geaendert || laeuft} className="disabled:hidden max-md:px-4">
                 <Undo2 aria-hidden />
                 <span className="max-md:sr-only">{t('verwerfen')}</span>
               </Button>
@@ -962,7 +981,7 @@ export function LehrplanPlaner({
               {t(`fehler.${zustand.fehler}`)}
             </p>
           ) : null}
-          <p role="status" className="relative text-16 text-tinte-2">
+          <p role="status" className="relative text-16 text-tinte-2 max-md:order-first max-md:basis-full max-md:empty:hidden">
             {laeuft ? (
               t('speichert')
             ) : geaendert ? (
@@ -972,7 +991,7 @@ export function LehrplanPlaner({
                 {t('gespeichert', { anzahl: zustand.anzahl ?? 0 })}
               </span>
             ) : (
-              <span className="max-md:sr-only">{t('allesGespeichert')}</span>
+              t('allesGespeichert')
             )}
           </p>
         </form>

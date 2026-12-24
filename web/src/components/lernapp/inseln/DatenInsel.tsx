@@ -91,7 +91,7 @@ export function DatenInsel({ ui, texte }: { ui: Oberflaeche; texte: DatenTexte }
   };
 
   const knopf =
-    'inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-tinte bg-weiss px-5 font-bold text-tinte hover:bg-gruen-100 disabled:bg-linie disabled:text-tinte-2';
+    'inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-gruen-950 bg-weiss px-5 text-18 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss disabled:bg-linie disabled:text-tinte-2';
 
   return (
     <div className="grid gap-1.5 md:grid-cols-2">

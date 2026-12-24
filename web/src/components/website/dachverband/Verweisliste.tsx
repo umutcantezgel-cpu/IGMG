@@ -1,4 +1,4 @@
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import { netzwerkZiel, type NetzwerkSchluessel } from '@/lib/dachverband/netzwerk';
@@ -87,11 +87,10 @@ export async function Verweisliste({
       {zeilen.map((z) => {
         const sprachHinweis = z.zielSprache !== sprache ? hinweis[z.zielSprache] : undefined;
         const sichtbar = sprachHinweis ? `${z.titel.text} ${sprachHinweis}` : z.titel.text;
-        const Pfeil = mitBeschreibung ? ArrowUpRight : ExternalLink;
         const pfeil = (
-          <Pfeil
+          <ExternalLink
             aria-hidden
-            className={mitBeschreibung ? cn('absolute top-6 right-1 size-6', !flaeche && 'text-koralle') : 'size-4 shrink-0'}
+            className={mitBeschreibung ? cn('absolute top-6 right-1 size-5', !flaeche && 'text-koralle') : 'size-4 shrink-0'}
           />
         );
         return (

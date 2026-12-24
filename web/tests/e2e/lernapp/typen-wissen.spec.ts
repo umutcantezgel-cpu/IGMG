@@ -341,7 +341,7 @@ test.describe('Wissenskurs mit echten Paketen (Testeinheit aus dem Seed, Vorfüh
     const art: Bedienung = info.project.name === 'telefon' ? 'tippen' : 'tastatur';
     const t = de;
     await page.goto('/lern-app/de/islam');
-    const link = page.locator(`main a[href="/lern-app/de/islam/ueben?l=${E}.l01"]`);
+    const link = page.locator(`main li a[href="/lern-app/de/islam/ueben?l=${E}.l01"]`);
     await expect(link).toBeVisible();
     await expect(link).toContainText('[Testlektion Wissen – Platzhalter]');
     // Gegenprobe: eine Aussage mit nur einer Freigabe → ihre Lektion trägt nie einen Prüfvermerk; ohne Vorschau ist sie

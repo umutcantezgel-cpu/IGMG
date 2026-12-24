@@ -32,8 +32,8 @@ export async function Lichtgruss() {
           <Lichtschrift text={lesbar(wort)} kasten={{ x: 60, y: 20, breite: breite - 120, hoehe: hoehe - 30 }} rand={320} />
         </svg>
       ))}
-      <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-14 gap-y-5 px-4 pt-6 pb-40 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:px-8 md:pt-12 md:pb-52">
-        <h2 id="schau-licht" className="text-display-1 font-bold text-balance">
+      <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-14 gap-y-5 px-4 pt-6 pb-24 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:px-8 md:pt-12 md:pb-32">
+        <h2 id="schau-licht" className="text-display-2 font-bold text-balance">
           {t('lichtTitel')}
         </h2>
         <div className="flex flex-col items-start gap-6">

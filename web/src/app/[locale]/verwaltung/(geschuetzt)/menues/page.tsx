@@ -93,7 +93,8 @@ export default async function Menues({ searchParams }: PageProps<'/[locale]/verw
           : t('standardAktiv')}
       </Meldung>
       <MenueEditor
-        key={`${schluessel}-${zeile ? 'eigen' : 'standard'}`}
+        key={schluessel}
+        eigen={Boolean(zeile)}
         aktion={speichereMenue}
         schluessel={schluessel}
         start={start}

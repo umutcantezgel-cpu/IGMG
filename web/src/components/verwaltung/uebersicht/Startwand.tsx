@@ -1,5 +1,5 @@
 import {
-  ArrowUpRight,
+  ArrowRight,
   BadgeCheck,
   BookText,
   CalendarHeart,
@@ -106,7 +106,7 @@ export async function Startwand({ rollen, lernplattform }: { rollen: readonly Ro
               />
               <span aria-hidden className="flex items-start justify-between">
                 <Icon className="size-8 shrink-0" />
-                <ArrowUpRight className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:rotate-45" />
+                <ArrowRight className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1" />
               </span>
               <NextLink
                 href={pfad}

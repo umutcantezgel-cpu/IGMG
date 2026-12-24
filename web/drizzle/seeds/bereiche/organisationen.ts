@@ -117,7 +117,7 @@ export const ORGANISATIONEN_BEISPIEL: { slug: string; quelle: string; inhalt: Ei
           titel: { de: 'Bildung & Kurse', tr: 'Eğitim & Kurslar', en: 'Education & Courses' },
           text: {
             de: 'Islamunterricht, Koranstudium, deutsche Sprachkurse und Computerkurse für Frauen',
-            tr: 'İslam dersleri, Kuran çalışması, Almanca dil kursları ve kadınlar için bilgisayar kursları',
+            tr: 'İslam dersleri, Kur’an çalışması, Almanca dil kursları ve kadınlar için bilgisayar kursları',
             en: 'Islamic classes, Quran study, German language courses, and computer courses for women',
           },
         },
@@ -277,7 +277,7 @@ export const ORGANISATIONEN_BEISPIEL: { slug: string; quelle: string; inhalt: Ei
           titel: { de: 'Spiritualität & Wissen', tr: 'Maneviyat & Bilgi', en: 'Spirituality & Knowledge' },
           text: {
             de: 'Koranstudium, islamische Geschichte, spirituelle Entwicklung und Diskussionsrunden',
-            tr: 'Kuran çalışması, İslam tarihi, manevi gelişim ve tartışma toplantıları',
+            tr: 'Kur’an çalışması, İslam tarihi, manevi gelişim ve tartışma toplantıları',
             en: 'Quran study, Islamic history, spiritual development, and discussion groups',
           },
         },

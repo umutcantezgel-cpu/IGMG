@@ -21,7 +21,7 @@
     padding-block: var(--spacing-abschnitt);
   }
   @media (width >= 48rem) {
-    padding-block: 3rem 4.5rem;
+    padding-block: 1.5rem 3.5rem;
   }
   @media (width < 48rem) {
     timeline-scope: --haus-wisch;
@@ -46,8 +46,9 @@
   @media (width < 64rem) {
     position: relative;
     grid-auto-flow: column;
-    grid-template-rows: auto auto;
+    grid-template-rows: repeat(var(--reihen), auto);
     grid-auto-columns: auto;
+    justify-content: start;
     --bogen: 7.5rem;
     gap: 1.5rem 0.875rem;
     margin-inline: calc(-1 * var(--rand));
@@ -63,14 +64,26 @@
   @media (width < 48rem) {
     scrollbar-width: none;
   }
+  /* Eine Reihe: Die Nischen dürfen groß sein */
+  @media (width < 64rem) {
+    &[data-reihen='1'] {
+      --bogen: 8.5rem;
+    }
+  }
   @media (48rem <= width < 64rem) {
     --bogen: 9.5rem;
     column-gap: 1.25rem;
+    &[data-reihen='1'] {
+      --bogen: 12rem;
+    }
   }
   @media (width >= 64rem) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
     gap: 2.75rem clamp(0.875rem, 1.6vw, 2rem);
-    margin-block-start: 2.5rem;
+    margin-block-start: 1.75rem;
+    &[data-reihen='1'] {
+      column-gap: clamp(1.25rem, 5vw, 6rem);
+    }
   }
 }
 .themennische {
@@ -152,6 +165,46 @@
     }
   }
 }
+.themenwand-regal[data-reihen='1'] .themennische-name {
+  font-size: var(--text-20);
+  @media (width >= 80rem) {
+    font-size: var(--text-24);
+  }
+}
+/* Themen, deren Text noch fehlt: eine ruhige Zeile unter der Wand */
+.themenwand-spaeter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.75rem;
+  margin-block-start: 1.75rem;
+  @media (width >= 64rem) {
+    margin-block-start: 2.5rem;
+  }
+  & a {
+    display: inline-flex;
+    min-block-size: 3rem;
+    align-items: center;
+    color: var(--color-weiss);
+    font-size: var(--text-18);
+    text-decoration: underline;
+    text-decoration-color: var(--color-minze);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    outline-color: var(--color-weiss);
+    &:hover {
+      text-decoration-color: var(--color-gold);
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+.themenwand-spaeter-titel {
+  font-size: var(--text-18);
+  font-weight: 700;
+  @media (width < 48rem) {
+    inline-size: 100%;
+  }
+}
 .themennische-an {
   color: var(--color-gold);
 }
@@ -171,7 +224,7 @@
     translate: 0 -0.375rem;
   }
 }
-/* Suche links, Inhalte rechts */
+/* Suche links, Inhalte rechts; die Suche geht mit */
 .themeninhalt {
   display: grid;
   gap: 1.5rem;
@@ -198,27 +251,6 @@
       .themennische .dingnische-ding {
         animation-timeline: view();
         animation-range: entry calc(var(--spalte, 0) * 9%) cover calc(22% + var(--spalte, 0) * 2%);
-      }
-      .themennische:nth-child(8n + 2) {
-        --spalte: 1;
-      }
-      .themennische:nth-child(8n + 3) {
-        --spalte: 2;
-      }
-      .themennische:nth-child(8n + 4) {
-        --spalte: 3;
-      }
-      .themennische:nth-child(8n + 5) {
-        --spalte: 4;
-      }
-      .themennische:nth-child(8n + 6) {
-        --spalte: 5;
-      }
-      .themennische:nth-child(8n + 7) {
-        --spalte: 6;
-      }
-      .themennische:nth-child(8n) {
-        --spalte: 7;
       }
     }
   }

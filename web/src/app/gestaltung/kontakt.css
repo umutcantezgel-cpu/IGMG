@@ -90,6 +90,22 @@
   rotate: calc(var(--neigung) * 0.4);
   transform-origin: 0.75rem 50%;
 }
+/* Telefon: „etwas anderes“ ist das vierte Schild, darunter klappen die übrigen auf */
+.wegweiser-mehr {
+  position: relative;
+  padding-top: 0.75rem;
+  & > summary {
+    list-style: none;
+    cursor: pointer;
+    rotate: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+  & > .wegweiser-schilder {
+    padding-top: 0.75rem;
+  }
+}
 @media (width >= 64rem) {
   .wegweiser {
     --pfahl: 2.5rem;
@@ -258,7 +274,7 @@
   display: grid;
   gap: 2.5rem;
   margin-inline: 0.75rem;
-  padding: 2rem 1.25rem 14rem;
+  padding: 2rem 1.25rem 9rem;
   background:
     linear-gradient(
       #0000 calc(100% / 3 - 0.5rem),
@@ -328,6 +344,19 @@
   background: color-mix(in oklab, var(--huelle-papier) 90%, var(--color-gold-tief));
   clip-path: polygon(0 100%, 42% 9.5rem, 50% 8rem, 58% 9.5rem, 100% 100%);
 }
+/* Telefon: flacherer Umschlag – Falten, Siegel und Hinweis stehen näher beisammen */
+@media (width < 48rem) {
+  .brief-huelle {
+    margin-top: -7.5rem;
+  }
+  .brief-tasche {
+    height: 20rem;
+    clip-path: polygon(0 0, 50% 4rem, 100% 0, 100% 100%, 0 100%);
+  }
+  .brief-falte {
+    clip-path: polygon(0 100%, 42% 5.5rem, 50% 4rem, 58% 5.5rem, 100% 100%);
+  }
+}
 .brief-siegel {
   position: absolute;
   top: 4.75rem;
@@ -335,6 +364,10 @@
   z-index: 3;
   width: 8rem;
   translate: -50% 0;
+  @media (width < 48rem) {
+    top: 1rem;
+    width: 5.5rem;
+  }
 }
 /* Pflichtfelder und Häkchen = vier Schritte: Dann sitzt das Siegel */
 .brief-lack {

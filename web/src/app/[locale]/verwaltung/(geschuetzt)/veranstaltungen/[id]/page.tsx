@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, ImagePlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -53,7 +53,7 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
                 className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
               >
                 {t('oeffentlichAnsehen')}
-                <ExternalLink aria-hidden className="size-4" />
+                <ArrowRight aria-hidden className="size-4" />
               </NextLink>
               <NextLink
                 href={`/verwaltung/aushang?termin=${z.id}`}

@@ -47,14 +47,11 @@ export async function HaseneKasten() {
             <h3 id="spenden-hasene-bereiche" className="font-text text-20 font-bold tracking-normal">
               {t('bereicheTitel')}
             </h3>
-            {/* Telefon: ein laufender Satz mit Achtsternen; ab lg vier große Zeilen */}
-            <ul aria-labelledby="spenden-hasene-bereiche" className="flex flex-wrap gap-x-5 gap-y-1 lg:flex-col lg:gap-0">
+            {/* Ein laufender Satz mit Achtsternen: Namen, keine Zeilen, die wie Links aussehen */}
+            <ul aria-labelledby="spenden-hasene-bereiche" className="mb-4 flex flex-wrap gap-x-5 gap-y-1">
               {HASENE_BEREICHE.map((b) => (
-                <li
-                  key={b}
-                  className="flex items-center gap-3 font-display text-display-2 leading-tight font-bold lg:border-t-2 lg:border-current lg:py-2.5"
-                >
-                  <Stern8 aria-hidden className="size-5 shrink-0 text-gold lg:hidden" />
+                <li key={b} className="flex items-center gap-3 font-display text-30 leading-tight font-bold md:text-36">
+                  <Stern8 aria-hidden className="size-5 shrink-0 text-gold" />
                   {t(`bereiche.${b}`)}
                 </li>
               ))}

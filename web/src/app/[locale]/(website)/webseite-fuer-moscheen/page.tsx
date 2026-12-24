@@ -12,7 +12,6 @@ import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
 import { Namensfliesen } from '@/components/website/moschee-anfrage/Namensfliesen';
 import { Schaufenster } from '@/components/website/moschee-anfrage/Schaufenster';
 import { SechsHimmel } from '@/components/website/moschee-anfrage/SechsHimmel';
-import { RaumBand } from '@/components/website/moschee/RaumBand';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -43,7 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Webseite für Moscheen (design/MosqueRequest.dc.html, Blatt S22, B07). Die Seite zeigt statt zu versprechen (ADR 0055): Oben entsteht aus
  * dem Namen der eigenen Moschee ein Entwurf (`Modell`), der sich verschicken und gleich anfragen lässt. Darunter die sechs
  * Himmel der Gebetszeiten, Muster aus dem Namen und Schrift aus Licht sind die eingebauten Bauteile selbst, danach die Funktionen
- * mit Weg zur echten Seite und das Formular (FormWizard, drei Schritte, Erfolgsbox).
+ * mit Weg zur echten Seite und das Formular (FormWizard, drei Schritte, Erfolgsbox). Laut ist nur das goldene Schaufenster mit den
+ * echten Bildschirmen; die übrigen Abschnitte stehen ruhig auf Papier und Sand (Welle 21).
  */
 export default async function WebseiteFuerMoscheenSeite() {
   const sprache = (await getLocale()) as Locale;
@@ -56,7 +56,6 @@ export default async function WebseiteFuerMoscheenSeite() {
       <Namensfliesen />
       <Lichtgruss />
       <Schaufenster />
-      <RaumBand besuch={false} />
       <section aria-labelledby="schau-funktionen" className="bg-sand">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
@@ -70,7 +69,7 @@ export default async function WebseiteFuerMoscheenSeite() {
               <li key={schluessel} className="border-t-2 border-tinte">
                 <Link
                   href={ziel}
-                  className="group flex min-h-20 druck items-center gap-5 py-4 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte hover:text-weiss md:-mx-4 md:px-4 md:text-36"
+                  className="group flex min-h-20 druck items-center gap-5 py-4 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss md:-mx-4 md:px-4 md:text-36"
                 >
                   <Icon aria-hidden className="size-9 shrink-0 text-gruen-700 group-hover:text-gold" />
                   <span className="min-w-0 flex-1 text-balance">{t(`anforderung.${schluessel}`)}</span>

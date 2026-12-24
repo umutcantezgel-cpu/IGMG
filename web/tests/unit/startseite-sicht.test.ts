@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BESCHRIFTUNG_REIHE_REM, beschriftungsBreite, beschriftungsLagen } from '@/components/website/start/bogenwahl';
-import { EMPFEHLUNG_FRIST_TAGE, waehleAufmacher } from '@/server/queries/nachrichten';
+import { EMPFEHLUNG_FRIST_TAGE, istEroeffnung, nurFrische, waehleAufmacher } from '@/server/queries/nachrichten';
 import { BEISPIEL_NACHRICHTEN } from '../../drizzle/seeds/daten/nachrichten';
 
 /**
@@ -47,6 +47,38 @@ describe('waehleAufmacher (ST-1)', () => {
     })).sort((a, b) => b.veroeffentlichtAm.localeCompare(a.veroeffentlichtAm));
     expect(waehleAufmacher(liste, '2026-10-14')?.slug).toBe('eroeffnung-der-neuen-fatih-moschee');
     expect(BEISPIEL_NACHRICHTEN.find((n) => n.slug === 'neue-gebetszeiten-fuer-den-winter')?.empfohlen).toBe(false);
+  });
+});
+
+describe('nurFrische und istEroeffnung (Welle 21, A2)', () => {
+  const ids = (l: { id: string }[]) => l.map((n) => n.id);
+
+  it('alles alt: nichts bleibt, also auch kein Aufmacher', () => {
+    const liste = [beitrag('juli', '2025-07-20', true), beitrag('mai', '2025-05-02')];
+    expect(nurFrische(liste, '2026-12-23')).toEqual([]);
+    expect(waehleAufmacher(nurFrische(liste, '2026-12-23'), '2026-12-23')).toBeUndefined();
+  });
+
+  it('eine neu: nur sie bleibt, die Reihenfolge auch', () => {
+    expect(ids(nurFrische([beitrag('neu', '2026-12-01'), beitrag('alt', '2025-07-20')], '2026-12-23'))).toEqual(['neu']);
+    expect(ids(nurFrische([beitrag('a', '2026-12-01'), beitrag('b', '2026-03-01')], '2026-12-23'))).toEqual(['a', 'b']);
+  });
+
+  it('Grenze: am Jahrestag noch dabei, einen Tag später nicht mehr', () => {
+    const liste = [beitrag('vorjahr', '2025-12-23')];
+    expect(nurFrische(liste, '2026-12-23')).toHaveLength(1);
+    expect(nurFrische(liste, '2026-12-24')).toHaveLength(0);
+  });
+
+  it('erkennt die Eröffnung der Moschee am Titel, andere Eröffnungen nicht', () => {
+    const erkannt = BEISPIEL_NACHRICHTEN.filter(istEroeffnung).map((n) => n.slug);
+    expect(erkannt).toEqual(['eroeffnung-der-neuen-fatih-moschee']);
+    expect(istEroeffnung({ titel: { de: 'Einweihung der Moschee am Sonntag' } })).toBe(true);
+    expect(istEroeffnung({ titel: { de: 'Eröffnung der Bibliothek' } })).toBe(false);
+    expect(istEroeffnung({ titel: { de: 'Fatih-Moschee Wetzlar feierlich eröffnet' } })).toBe(true);
+    // Was die Moschee eröffnet, ist eine Neuigkeit und darf nicht still von der Startseite verschwinden
+    for (const de of ['Fatih-Moschee eröffnet Jugendraum', 'Eröffnung der Moschee-Bibliothek', 'Eröffnung des Jugendraums in der Moschee'])
+      expect(istEroeffnung({ titel: { de } }), de).toBe(false);
   });
 });
 
@@ -132,7 +164,7 @@ describe('Bauweise (statisch)', () => {
 
   it('Startseite rechnet die Frist mit dem gecachten Datum, nicht mit einer laufenden Uhr', () => {
     const s = quelle('app/[locale]/(website)/page.tsx');
-    expect(s).toMatch(/waehleAufmacher\(nachrichten, heute\)/);
+    expect(s).toMatch(/waehleAufmacher\(neues, heute\)/);
     expect(s).toMatch(/heuteBerlin\(\)/);
     expect(s).not.toMatch(/new Date\(\)|Date\.now\(\)/);
   });

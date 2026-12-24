@@ -107,14 +107,32 @@
       position: static;
       width: 100%;
       min-height: 0;
-      padding-top: 5.25rem;
+      /* Luft zwischen Kopfzeile und Gruß; das Tor ragt daneben weiter bis unter den Kopf */
+      --luft: clamp(6rem, 15svh, 10rem);
+      padding-top: var(--luft);
       row-gap: 1rem;
+      & .portal {
+        margin-block-start: calc(5rem - var(--luft));
+      }
       & h1 {
-        font-size: min(var(--text-buehne), 14svh);
+        font-size: min(var(--text-buehne), 13svh);
+      }
+      /* Übliche Laptops: Was oben als Luft dazukommt, geben die Abstände darunter ab */
+      @media (height < 60rem) {
+        padding-bottom: 1.5rem;
+        & .portal {
+          margin-block-end: -1.5rem;
+        }
+        & > .torweg-geht {
+          gap: 0.5rem;
+        }
+        & .torweg-danach > p {
+          font-size: var(--text-20);
+        }
       }
       /* Niedrige Fenster (Laptop mit Leisten, Tablet quer): enger, damit die Knöpfe über der Leiste stehen */
       @media (height < 46rem) or ((width < 80rem) and (height < 60rem)) {
-        padding-top: 5rem;
+        --luft: 6.5rem;
         row-gap: 0.5rem;
         & h1 {
           font-size: min(var(--text-buehne), 11svh, 7.4vw);
@@ -124,7 +142,6 @@
         }
         & .torweg-danach > p {
           max-width: 48rem;
-          font-size: var(--text-20);
         }
       }
       /* Mit der Fastenreihe (Ramadan, Vorschau) braucht die Uhr mehr Platz: Der Name gibt ihn ab */

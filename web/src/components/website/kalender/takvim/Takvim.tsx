@@ -20,12 +20,7 @@ const BLAETTER = 45;
  */
 export async function Takvim({ tage }: { tage: readonly KalenderTag[] }) {
   const sprache = (await getLocale()) as Locale;
-  const [t, tg, tl, jahr] = await Promise.all([
-    getTranslations('kalender'),
-    getTranslations('gebetszeiten'),
-    getTranslations('leiste'),
-    ladeGebetszeitenJahr(),
-  ]);
+  const [t, tl, jahr] = await Promise.all([getTranslations('kalender'), getTranslations('leiste'), ladeGebetszeitenJahr()]);
   const text = (o: Intl.DateTimeFormatOptions) => {
     const f = new Intl.DateTimeFormat(LOCALE[sprache], { ...o, timeZone: 'UTC' });
     return (datum: string) => f.format(new Date(`${datum}T00:00:00Z`));
@@ -67,7 +62,7 @@ export async function Takvim({ tage }: { tage: readonly KalenderTag[] }) {
           zuruecklegen: t('takvim.zuruecklegen'),
           heute: t('takvim.heute'),
         }}
-        stand={jahr.vorlaeufig ? tg('berechnetVorlaeufig') : null}
+        stand={jahr.vorlaeufig ? tl('berechnet') : null}
       >
         <h2 id="takvim" className="text-display-1 font-bold text-balance">
           {t('takvim.titel')}

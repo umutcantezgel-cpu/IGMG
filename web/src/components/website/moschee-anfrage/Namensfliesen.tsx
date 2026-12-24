@@ -28,13 +28,13 @@ function zuege(farben: readonly number[]): { d: string; farbe: string }[] {
 export async function Namensfliesen() {
   const t = await getTranslations('moscheeAnfrage.schau');
   return (
-    <section aria-labelledby="schau-fliesen" className="bg-salbei text-weiss">
+    <section aria-labelledby="schau-fliesen" className="bg-sand text-tinte">
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div className="flex flex-col items-start gap-5 lg:sticky lg:top-10 lg:self-start">
           <h2 id="schau-fliesen" className="text-display-2 font-bold text-balance">
             {t('fliesenTitel')}
           </h2>
-          <p className="text-20 leading-einleitung text-pretty">{t('fliesenText')}</p>
+          <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('fliesenText')}</p>
           <Link href="/fliesenwerkstatt" className={WEG}>
             {t('fliesenLink')}
             <ArrowRight aria-hidden className="size-5" />
@@ -48,7 +48,7 @@ export async function Namensfliesen() {
                 <Link
                   href={{ pathname: '/fliesenwerkstatt', hash: `m=${alsText(farben, FORM.start)}` }}
                   aria-label={`${stadt}: ${t('fliesenTitel')}`}
-                  className="group flex druck flex-col gap-3 text-weiss no-underline outline-weiss hover:text-weiss"
+                  className="group flex druck flex-col gap-3 text-tinte no-underline"
                 >
                   <svg
                     aria-hidden="true"

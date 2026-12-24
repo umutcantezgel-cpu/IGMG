@@ -16,7 +16,9 @@ export type Kinderkarte = {
   gruppenText: string;
   ton: string;
   fliese: ReactNode;
-  /** Nur, was von der Regel abweicht: verbundenes Elternkonto, eigener Zugang, Status in der Ansicht „Alle“ */
+  /** Status, nur in der Ansicht „Alle“ und nur, wenn er von „Aktiv“ abweicht */
+  stand?: string;
+  /** Kleine Zeichen rechts: verbundenes Elternkonto, eigener Zugang (erklärt unter der Liste) */
   zeichen: ReactNode;
 };
 export type Kinderreiter = { id: string; name: string; ton: string };
@@ -25,9 +27,10 @@ export type Kinderreiter = { id: string; name: string; ton: string };
 const falte = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').toLocaleLowerCase('de');
 
 /**
- * Karteikasten der Lernenden (ADR 0055): je Gruppe ein Reiter in ihrer Farbe, je Kind eine Karte mit seiner Fliese. Reiter und
- * Suche wirken sofort; die Karten, die bleiben, gleiten an ihren Platz. Es steht nicht mehr darauf als in der früheren Liste:
- * Vorname mit Initial, Alter und Gruppe. Ohne JavaScript stehen alle Karten da.
+ * Karteikasten der Lernenden (ADR 0055): je Gruppe ein Reiter in ihrer Farbe, darin ein Namensregister (Welle 21) – gesucht wird
+ * ein Name, also ist er das Größte. Je Kind eine Zeile mit seiner kleinen Fliese und dem Farbband der Gruppe; mehr als Vorname mit
+ * Initial, Alter und Gruppe steht nicht da. Reiter und Suche wirken sofort; Zeilen, die bleiben, gleiten an ihren Platz. Ohne
+ * JavaScript steht die ganze Liste da.
  */
 export function LernendeKartei({
   karten,
@@ -83,13 +86,13 @@ export function LernendeKartei({
         </ul>
       </div>
       <div className={cn('h-3 transition-colors duration-(--dauer-wechsel)', aktiv?.ton)} />
-      <div className="flex flex-col gap-6 bg-weiss px-4 pt-5 pb-8 shadow-s2 md:px-8 md:pt-7">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <p role="status" className="font-display text-30 leading-none font-bold tabular-nums">
+      <div className="flex flex-col gap-3 bg-weiss px-4 pt-3 pb-6 shadow-s2 md:gap-5 md:px-8 md:pt-6 md:pb-8">
+        <div className="flex items-center justify-between gap-x-4 md:gap-x-8">
+          <p role="status" className="font-display text-20 leading-none font-bold whitespace-nowrap tabular-nums md:text-30">
             {texte.anzahl[sichtbar.length] ?? sichtbar.length}
           </p>
-          <div className="relative w-full md:w-80">
-            <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-4 my-auto size-5 text-tinte-2" />
+          <div className="relative w-full max-w-80 min-w-0">
+            <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-tinte-2" />
             <input
               ref={feld}
               type="text"
@@ -102,7 +105,7 @@ export function LernendeKartei({
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && suche) sucheNach('');
               }}
-              className="min-h-13 w-full rounded-md border-2 border-rand bg-papier px-12 text-18 text-tinte placeholder:text-tinte-2"
+              className="min-h-12 w-full rounded-md border-2 border-rand bg-papier pr-3 pl-10 text-18 text-tinte placeholder:text-tinte-2"
             />
             {suche ? (
               <button
@@ -111,7 +114,7 @@ export function LernendeKartei({
                   sucheNach('');
                   feld.current?.focus();
                 }}
-                className="absolute inset-y-0 right-0 inline-flex w-12 cursor-pointer items-center justify-center rounded-md text-tinte"
+                className="absolute inset-y-0 right-0 inline-flex w-12 cursor-pointer items-center justify-center rounded-md bg-papier text-tinte"
               >
                 <X aria-hidden className="size-5" />
                 <span className="sr-only">{texte.leeren}</span>
@@ -119,24 +122,27 @@ export function LernendeKartei({
             ) : null}
           </div>
         </div>
-        <ul ref={wand} className="kinderwand">
+        <ul ref={wand} className="namensregister">
           {sichtbar.map((k) => (
-            <li key={k.id} data-gleitet={k.id} className="kinderkarte group">
-              <span aria-hidden className="kinderkarte-fliese">
+            <li key={k.id} data-gleitet={k.id} className="namenszeile">
+              <span aria-hidden className="namenszeile-fliese">
                 {k.fliese}
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5 px-3 pt-2.5 pb-3">
+              <span aria-hidden className={cn('w-1.5 flex-none', k.ton)} />
+              <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-1 pl-3">
                 <NextLink
                   href={`/verwaltung/lernende/${k.id}`}
-                  className="font-display text-20 leading-tight font-bold wrap-break-word text-tinte no-underline group-hover:underline after:absolute after:inset-0 hover:text-tinte"
+                  className="listenzeile-link font-display text-20 leading-tight font-bold wrap-break-word"
                 >
                   {k.name}
                 </NextLink>
-                <span className="text-16 text-tinte-2 tabular-nums">{k.alter}</span>
-                {gruppe ? null : <span className="text-16 leading-snug wrap-break-word text-tinte-2">{k.gruppenText}</span>}
-                {k.zeichen}
+                <span className="text-16 leading-tight wrap-break-word text-tinte-2 tabular-nums">
+                  {k.stand ? <span className="font-bold text-tinte">{k.stand} · </span> : null}
+                  {k.alter}
+                  {gruppe ? null : ` · ${k.gruppenText}`}
+                </span>
               </span>
-              <span aria-hidden className={cn('kinderkarte-reiter', k.ton)} />
+              {k.zeichen}
             </li>
           ))}
         </ul>

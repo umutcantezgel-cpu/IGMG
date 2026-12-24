@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, History } from 'lucide-react';
+import { ArrowLeft, ArrowRight, History } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -66,7 +66,7 @@ export default async function SeiteBearbeiten({ params, searchParams }: PageProp
                 className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4"
               >
                 {t('oeffentlichAnsehen')}
-                <ExternalLink aria-hidden className="size-4" />
+                <ArrowRight aria-hidden className="size-4" />
               </NextLink>
             ) : null}
           </div>

@@ -3,17 +3,10 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
-import {
-  PILLE,
-  PRIORITAET_KANTE,
-  PRIORITAET_TON,
-  STATUS_FUELLUNG,
-  STATUS_TON,
-  ticketNummer,
-} from '@/components/verwaltung/tickets/anzeige';
+import { PILLE, PRIORITAET_KANTE, PRIORITAET_TON, STATUS_FUELLUNG, ticketNummer } from '@/components/verwaltung/tickets/anzeige';
 import { Faecherwand } from '@/components/verwaltung/brief/Faecherwand';
 import { datumKnapp } from '@/components/verwaltung/register/datum';
-import { Statusstern, type SternTon } from '@/components/verwaltung/register/Statusstern';
+import { Statusstern, TICKET_STERN } from '@/components/verwaltung/register/Statusstern';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -23,13 +16,6 @@ import { listenFilterSchema, TICKET_PRIORITAETEN, TICKET_STATUS, TICKET_TYPEN } 
 import { ladeTicketListe } from '@/server/queries/verwaltung/tickets';
 
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte';
-
-const STATUS_STERN: Record<(typeof TICKET_STATUS)[number], SternTon> = {
-  offen: 'warnung',
-  in_bearbeitung: 'offen',
-  geloest: 'gut',
-  geschlossen: 'gut',
-};
 
 type Zeile = Awaited<ReturnType<typeof ladeTicketListe>>[number];
 
@@ -94,7 +80,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
           angaben={[
             {
               label: t('spalte.status'),
-              wert: <Statusstern ton={STATUS_STERN[z.status]}>{t(`status.${z.status}`)}</Statusstern>,
+              wert: <Statusstern ton={TICKET_STERN[z.status]}>{t(`status.${z.status}`)}</Statusstern>,
             },
             {
               label: t('spalte.prioritaet'),
@@ -222,7 +208,9 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
                     <span className={cn(PILLE, PRIORITAET_TON[z.prioritaet])}>{t(`prioritaet.${z.prioritaet}`)}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn(PILLE, STATUS_TON[z.status])}>{t(`status.${z.status}`)}</span>
+                    <Statusstern ton={TICKET_STERN[z.status]} className="whitespace-nowrap">
+                      {t(`status.${z.status}`)}
+                    </Statusstern>
                   </td>
                   <td className="px-4 py-3">{z.organisation ? z.organisation.toUpperCase() : t('allgemeinKurz')}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{erstelltVon(z)}</td>

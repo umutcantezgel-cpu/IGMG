@@ -4,4 +4,4 @@
  * steht vor dem unveränderten Text.
  */
 export const ANMELDE_KNOPF =
-  'w-full transition duration-(--dauer-rueckmeldung) druck disabled:cursor-wait disabled:border-solid disabled:border-gruen-700 disabled:bg-gruen-700 disabled:text-weiss disabled:opacity-80';
+  'w-full transition duration-(--dauer-rueckmeldung) druck disabled:cursor-wait disabled:border-solid disabled:border-gruen-950 disabled:bg-gruen-950 disabled:text-weiss disabled:opacity-80';

@@ -98,8 +98,8 @@
 }
 
 /*
- * Grammatik-Tipps (TippsInsel.tsx): links die Erklärung, rechts haftend die Tafel mit den Beispielen in der Zielsprache; am
- * Telefon untereinander. Jeder Satz steht auf einer goldenen Linie. Die Tafel rückt beim Heranrollen an ihren Platz, die Linien
+ * Grammatik-Tipps (Beispieltafel.tsx, in der Übung und auf der eigenen Seite): links die Erklärung, rechts haftend die Tafel mit
+ * den Beispielen in der Zielsprache; am Telefon steht sie vor dem Text. Jeder Satz steht auf einer goldenen Linie. Die Tafel rückt beim Heranrollen an ihren Platz, die Linien
  * ziehen sich darunter – der Text ist dabei immer lesbar.
  */
 .tipp {
@@ -111,13 +111,19 @@
 }
 .tipp-schritt {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
   & + & {
     margin-block-start: 2rem;
   }
   @media (width >= 64rem) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 4rem;
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4rem;
+    & > * {
+      grid-column: 1;
+    }
+    & > .tipptafel {
+      grid-area: 1 / 2 / span 2;
+    }
   }
 }
 .tipptafel {
@@ -129,10 +135,22 @@
   @media (width >= 48rem) {
     padding-inline: 2rem;
   }
+  /* das Wort, daneben – bei Sätzen darunter – seine Bedeutung */
   & > p {
     position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
     padding-block: 0.625rem 0.75rem;
     text-wrap: balance;
+    & > :nth-child(2) {
+      color: var(--color-minze);
+      font-size: var(--text-18);
+      font-weight: 400;
+      line-height: 1.5;
+    }
     &:not(:last-child)::after {
       content: '';
       position: absolute;
@@ -144,9 +162,6 @@
     &:dir(rtl)::after {
       transform-origin: 100% 50%;
     }
-  }
-  & strong {
-    color: var(--color-gold);
   }
   @media (width >= 64rem) {
     position: sticky;

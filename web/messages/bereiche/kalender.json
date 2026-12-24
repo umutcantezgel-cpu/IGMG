@@ -7,9 +7,9 @@
       "stand": "Stand vom {datum}, auf diesem Gerät gespeichert. Mit einer Verbindung steht hier wieder der heutige Tag.",
       "metaBeschreibung": "Kalender der IGMG Wetzlar: gregorianisches und Hidschri-Datum, Kandil-Nächte, Bayram und Ramadan, Veranstaltungen – auch als Kalender-Abo.",
       "hinweisTitel": "Gut zu wissen",
-      "hinweis": "Die Hidschri-Daten sind nach dem Umm-al-Qura-Kalender berechnet und können um einen Tag abweichen. Besondere Tage gelten als vorläufig, bis der Imam sie bestätigt.",
+      "hinweis": "Die Hidschri-Daten sind nach dem Umm-al-Qura-Kalender berechnet und können um einen Tag abweichen.",
       "nachtHinweis": "Kandil-Nächte und die Kadir-Nacht beginnen am Abend des angegebenen Tages.",
-      "igmg": "Verbindliche Fest- und Gedenktage gibt die IGMG nach Beschluss ihres Gelehrtenrats bekannt; diese Seite rechnet bis dahin vorläufig.",
+      "igmg": "Verbindliche Fest- und Gedenktage gibt die IGMG nach Beschluss ihres Gelehrtenrats bekannt.",
       "vorlaeufig": "vorläufig",
       "vorlaeufigLang": "Vorläufig – berechnet, Bestätigung durch den Imam folgt.",
       "bestaetigt": "bestätigt",
@@ -59,7 +59,7 @@
       },
       "abo": {
         "titel": "Besondere Tage abonnieren",
-        "text": "Kandil-Nächte, Bayram und Ramadan als Kalender-Abo für Telefon und Computer. Vorläufige Tage sind im Termin gekennzeichnet und aktualisieren sich, sobald der Imam sie bestätigt.",
+        "text": "Kandil-Nächte, Bayram und Ramadan als Kalender-Abo für Telefon und Computer. Bestätigt der Imam einen Tag, ändert sich das Abo von selbst.",
         "abonnieren": "Abonnieren",
         "datei": "Als Datei laden (.ics)"
       },
@@ -85,13 +85,15 @@
         "abnehmend": "abnehmend",
         "hinweis": "Mondphasen berechnet für 18 Uhr. Den Beginn der Monate gibt die IGMG nach Beschluss ihres Gelehrtenrats bekannt. Goldene Monde sind besondere Tage und Nächte.",
         "voll": "Vollmond",
-        "neu": "Neumond"
+        "neu": "Neumond",
+        "alle": "Das ganze Mondjahr"
       },
       "naechster": {
         "kennung": "Als Nächstes",
         "noch": "noch <z>{anzahl}</z> {anzahl, plural, one {Tag} other {Tage}}",
         "heute": "heute"
-      }
+      },
+      "alleMonate": "Alle zwölf Monate"
     },
     "wochenband": {
       "kennung": "Die nächsten sieben Tage",
@@ -109,9 +111,9 @@
       "stand": "{datum} tarihli, bu cihazda kayıtlı takvim. Bağlantı gelince burada yine bugünün tarihi görünür.",
       "metaBeschreibung": "IGMG Wetzlar takvimi: miladi ve hicrî tarih, kandiller, bayramlar ve Ramazan, etkinlikler – takvim aboneliği olarak da.",
       "hinweisTitel": "Bilmekte fayda var",
-      "hinweis": "Hicrî tarihler Ümmü’l-Kurâ takvimine göre hesaplanmıştır ve bir gün farklı olabilir. Mübarek günler, imam tarafından onaylanana kadar geçicidir.",
+      "hinweis": "Hicrî tarihler Ümmü’l-Kurâ takvimine göre hesaplanmıştır ve bir gün farklı olabilir.",
       "nachtHinweis": "Kandiller ve Kadir Gecesi, belirtilen günün akşamı başlar.",
-      "igmg": "Bağlayıcı bayram ve mübarek gün tarihlerini IGMG, Din İstişare Kurulu’nun kararına göre duyurur; bu sayfa o zamana kadar tarihleri geçici olarak hesaplar.",
+      "igmg": "Bağlayıcı bayram ve mübarek gün tarihlerini IGMG, Din İstişare Kurulu’nun kararına göre duyurur.",
       "vorlaeufig": "geçici",
       "vorlaeufigLang": "Geçici – hesaplanmıştır, imamın onayı beklenmektedir.",
       "bestaetigt": "onaylandı",
@@ -161,7 +163,7 @@
       },
       "abo": {
         "titel": "Mübarek günlere abone olun",
-        "text": "Kandiller, bayramlar ve Ramazan, telefon ve bilgisayar için takvim aboneliği olarak. Geçici günler etkinlikte işaretlidir ve imam onayladığında kendiliğinden güncellenir.",
+        "text": "Kandiller, bayramlar ve Ramazan, telefon ve bilgisayar için takvim aboneliği olarak. İmam bir günü onayladığında abonelik kendiliğinden güncellenir.",
         "abonnieren": "Abone ol",
         "datei": "Dosya olarak indir (.ics)"
       },
@@ -187,13 +189,15 @@
         "abnehmend": "küçülüyor",
         "hinweis": "Ay evreleri saat 18.00 için hesaplanmıştır. Ayların başlangıcını IGMG, Din İstişare Kurulu’nun kararıyla duyurur. Altın renkli aylar özel gün ve gecelerdir.",
         "voll": "dolunay",
-        "neu": "yeni ay"
+        "neu": "yeni ay",
+        "alle": "Hicrî yılın tamamı"
       },
       "naechster": {
         "kennung": "Sıradaki",
         "noch": "<z>{anzahl}</z> gün kaldı",
         "heute": "bugün"
-      }
+      },
+      "alleMonate": "On iki ayın tamamı"
     },
     "wochenband": {
       "kennung": "Önümüzdeki yedi gün",
@@ -211,9 +215,9 @@
       "stand": "Saved on this device on {datum}. Once you are online, today’s date is back here.",
       "metaBeschreibung": "Calendar of IGMG Wetzlar: Gregorian and Hijri dates, Kandil nights, Eid and Ramadan, events – also as a calendar subscription.",
       "hinweisTitel": "Good to know",
-      "hinweis": "The Hijri dates are calculated using the Umm al-Qura calendar and may differ by one day. Special days are provisional until the imam confirms them.",
+      "hinweis": "The Hijri dates are calculated using the Umm al-Qura calendar and may differ by one day.",
       "nachtHinweis": "Kandil nights and the Night of Qadr begin on the evening of the day shown.",
-      "igmg": "Binding dates for festivals and days of remembrance are announced by IGMG following a decision of its council of scholars; until then, this page calculates them provisionally.",
+      "igmg": "Binding dates for festivals and days of remembrance are announced by IGMG following a decision of its council of scholars.",
       "vorlaeufig": "provisional",
       "vorlaeufigLang": "Provisional – calculated, awaiting confirmation by the imam.",
       "bestaetigt": "confirmed",
@@ -263,7 +267,7 @@
       },
       "abo": {
         "titel": "Subscribe to special days",
-        "text": "Kandil nights, Eid and Ramadan as a calendar subscription for your phone and computer. Provisional days are marked in the entry and update automatically once the imam confirms them.",
+        "text": "Kandil nights, Eid and Ramadan as a calendar subscription for your phone and computer. When the imam confirms a day, the subscription updates by itself.",
         "abonnieren": "Subscribe",
         "datei": "Download as file (.ics)"
       },
@@ -289,13 +293,15 @@
         "abnehmend": "waning",
         "hinweis": "Moon phases calculated for 6 pm. The IGMG announces the start of each month after a decision by its council of scholars. Golden moons are special days and nights.",
         "voll": "full moon",
-        "neu": "new moon"
+        "neu": "new moon",
+        "alle": "The whole lunar year"
       },
       "naechster": {
         "kennung": "Coming up",
         "noch": "<z>{anzahl}</z> {anzahl, plural, one {day} other {days}} to go",
         "heute": "today"
-      }
+      },
+      "alleMonate": "All twelve months"
     },
     "wochenband": {
       "kennung": "The next seven days",

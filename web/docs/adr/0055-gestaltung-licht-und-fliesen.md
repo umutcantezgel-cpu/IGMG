@@ -396,8 +396,8 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
   Lampe auf `/kalender` zählt die Tage: Im Kranz aus 30 Löchern brennen 30 minus Resttage. Der Satz mit der Zahl bleibt Text.
 - **Hatim ist ein Kasten mit 30 Betten** (`hatim/HatimWand.tsx`, `Perle.tsx`): gelesen ein Perlmuttstern, übernommen ein gestrichelter
   Umriss, frei ein leeres Bett. Die Legende nennt alle drei, die Beschriftung für Vorleseprogramme ist unverändert.
-- **Dachverband an der Brunnenwand** (`dachverband/Brunnen.tsx`), **Lesebändchen in der Koran-Kachel** (`start/Leseband.tsx`, nur aus dem
-  Speicher des eigenen Geräts).
+- **Lesebändchen in der Koran-Kachel** (`start/Leseband.tsx`, nur aus dem Speicher des eigenen Geräts). Die Brunnenwand des Dachverbands
+  ist mit Welle 21 entfallen: Die Startseite endet mit der offenen Tür (`start/OffeneTuer.tsx`).
 - **Islam-Seiten enden mit einem Buch im osmanischen Einband** statt mit der Tür (`weiter/Einband.tsx`, `klappe.css`): Die Klappe (Mikleb) schlägt beim
   Heranrollen auf, im Medaillon liegt der Gegenstand der Zielseite. Ohne `data-tor`, der Wechsel ist die Fliesenkante. Alle übrigen Bereiche
   behalten die Tür.
@@ -473,10 +473,32 @@ Eine Jury ging als Familie, als Gast, als Lehrkraft und als Vorstand durch die W
 Verwaltung und Mein Bereich:
 
 - **Schuljahresband im Planer:** alle Termine als Sterne auf einem Faden, bis heute golden. Ein Stern führt zu seiner Woche.
-- **Lernende als Karteikasten** (`verwaltung/lernen/LernendeKartei.tsx`): Reiter in Gruppenfarbe, Suche beim Tippen, nur Ausnahmen stehen auf der Karte.
+- **Lernende als Karteikasten** (`verwaltung/lernen/LernendeKartei.tsx`): Reiter in Gruppenfarbe, Suche beim Tippen, nur Ausnahmen stehen auf der Karte. Seit Welle 21 ein Namensregister:
+  je Kind eine Zeile, am großen Rechner dreispaltig.
 - **„Ganzer Schirm“** in der Schülertabelle (`data-uebergang="buch"`): Leiste und Kopf weichen, das Klassenbuch schlägt auf. Das Gitter wird sichtbar
   Reihe um Reihe gezogen.
 - **Nachricht wird Termin** (`veranstaltungen/Pruefkarte.tsx`): Nach „Übernehmen“ steht der fertige Termin groß auf der Tafel, „Stimmt alles so?“.
   „Alles stimmt“ löst alle Marken auf einmal; ein Titel, der noch auf Türkisch steht, bleibt offen.
 - **Gemeinde im Blick auf der Startwand** des Vorstands; **Aufgaben als Regal** für Lehrkräfte; **Samstagsbrett** und Umschlag aus dem Elternkanal für
   Eltern; mehrere Kinder lassen sich in einem Zug abmelden.
+
+### Weglassen (Welle 21)
+
+Vier frische Blicke auf den fertigen Bau haben gezeigt: Neue Schauseiten braucht die Website nicht mehr. Dieselbe Auskunft stand zu oft da, das
+Größte stand dort, wo der Inhalt fehlte, und innen begann die Arbeit unter dem ersten Bildschirm. Seitdem gilt:
+
+1. **Erst die Auskunft, dann das Bild.** Preis, Uhrzeit, Adresse, Gruppe und Kontakt stehen vor der Szene.
+2. **Jede Sache steht einmal.** Eine Seite sagt nichts zweimal, auch nicht in anderer Verkleidung. Regelmäßige Treffen heißen „Jede Woche“ mit
+   Wochentag, nicht mit einem Kalenderdatum, das nächste Woche falsch ist.
+3. **Nichts versprechen, was fehlt.** Fehlt ein Inhalt, wird der Platz klein, nicht groß. Leere Felder stehen gesammelt in einer Zeile.
+4. **Ein Hauptknopf:** `bg-gruen-950 text-weiss hover:bg-gruen-800 druck` auf Hell und Gold, Gold auf Dunkel; 48 px mit 18 px Schrift oder 56 px
+   mit 20 px. Speichern in der Verwaltung läuft über `Speichergriff`: Umriss ohne Änderung, gefüllt mit Änderung, danach zwei Sekunden ein Häkchen.
+5. **Ein Textlink** (`text-gruen-800 decoration-minze`) und **drei Pfeile:** rechts = im Haus, runter = auf dieser Seite, `ExternalLink` = verlässt
+   das Haus. `ArrowUpRight` gibt es nicht mehr.
+6. **Ein Seitenende:** entweder die Tür („Weiter mit“) oder das Bord, nie beide.
+7. **Verwaltung:** Die Liste beginnt im ersten Bildschirm. Eingänge zeigen zuerst Offenes; „Erledigt“ lässt sich an derselben Stelle rückgängig
+   machen, samt der alten Löschfrist (versiegelte Marke, dieselben Rechte, derselbe Eintrag im Protokoll).
+8. **Mein Bereich** steht nach Zeit: oben der nächste Termin mit den Kindern, Vergangenes von heute als eine Zeile „Heute gewesen“. Die Nischen
+   unten zeigen nur, was weder in der Leiste noch in der Seitenleiste steht.
+9. **Lern-App:** Die Kursseite beginnt mit einem goldenen Startbalken, der direkt in die nächste Lektion führt; der Teppich hat halbe Höhe.
+   Grammatik-Tipps zeigen in der Übung und auf ihrer Seite dieselbe Tafel (`lernapp/Beispieltafel.tsx`), die Bedeutung stammt aus dem Wortschatz des Kurses.

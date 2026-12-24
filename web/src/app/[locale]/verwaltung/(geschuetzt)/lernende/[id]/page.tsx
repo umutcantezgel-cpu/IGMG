@@ -1,9 +1,11 @@
-import { ArrowLeft, Award, CreditCard, Sheet, StickyNote, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CreditCard, ExternalLink, StickyNote, UserMinus, UserPlus } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Kontaktgriffe } from '@/components/verwaltung/eingaenge/Voranmeldeblatt';
+import { Klappe } from '@/components/verwaltung/Klappe';
 import { EinladungFormular } from '@/components/verwaltung/lernen/EinladungFormular';
 import { GesundheitAnzeigen, IbanAnzeigen } from '@/components/verwaltung/lernen/IbanAnzeigen';
 import { NotizVerlauf } from '@/components/verwaltung/lernen/NotizVerlauf';
@@ -37,11 +39,15 @@ import { ladeGruppenAuswahl } from '@/server/queries/verwaltung/gruppen';
 import { ladeLernendeDetail } from '@/server/queries/verwaltung/lernende';
 
 const MELDUNGEN = ['status', 'mitglied', 'mitgliedEntfernt', 'widerrufen', 'elternBeendet', 'elternBeendenBeantragt'] as const;
+const verweis =
+  'inline-flex min-h-12 items-center gap-2 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6';
 const zeitpunkt = (d: Date) => `${datumLang(d, 'de')}, ${uhrzeit(d, 'de')}`;
 
 /**
  * Verwaltung › Lernende (H-L02): entschlüsselte Angaben (jeder Abruf im Audit-Log), Gruppen, Eltern-Bezüge und
  * Einladungen, Einwilligungen mit Textfassung, Zeit und erteilender Person (Widerruf sichtbar), Kinderzugang, Status.
+ * Erst die Eltern erreichen, dann verwalten (Welle 21): Unter der Karte mit dem Namen stehen die Griffe zum Anrufen und
+ * Schreiben. Leere Felder stehen in einer Zeile; Einladung und Einwilligungen liegen in Klappen.
  */
 export default async function LernendeAnsehen({ params, searchParams }: PageProps<'/[locale]/verwaltung/lernende/[id]'>) {
   const a = await verlangeSeitenRecht('lernende.lesen');
@@ -80,7 +86,7 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
         ? istDatum(d.geburtsdatum)
           ? `${datumLang(alsTag(d.geburtsdatum), 'de')}${alter !== null ? ` (${t('alter', { alter })})` : ''}`
           : t('detail.datumUnbekannt')
-        : leer,
+        : null,
     ],
     [
       t('detail.geschlecht'),
@@ -88,15 +94,15 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
         ? t.has(`detail.geschlechtWert.${d.geschlecht}`)
           ? t(`detail.geschlechtWert.${d.geschlecht}` as never)
           : d.geschlecht
-        : leer,
+        : null,
     ],
-    [t('detail.anschrift'), [d.strasse, [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') || leer],
+    [t('detail.anschrift'), [d.strasse, [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
     [
       t('detail.klasse'),
-      d.klasse ? (t.has(`detail.klasseWert.${d.klasse}`) ? t(`detail.klasseWert.${d.klasse}` as never) : d.klasse) : leer,
+      d.klasse ? (t.has(`detail.klasseWert.${d.klasse}`) ? t(`detail.klasseWert.${d.klasse}` as never) : d.klasse) : null,
     ],
-    [t('detail.geschwister'), d.geschwister || leer],
-    [ts('detail.mitgliedsnummer'), l.mitgliedsnummer ?? leer],
+    [t('detail.geschwister'), d.geschwister],
+    [ts('detail.mitgliedsnummer'), l.mitgliedsnummer],
     [
       ts('detail.formularZurueck'),
       l.formularZurueckAm && istDatum(l.formularZurueckAm) ? datumLang(alsTag(l.formularZurueckAm), 'de') : ts('detail.formularNein'),
@@ -106,9 +112,11 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
       : []),
     // Die Gesundheitsangabe steht nicht im Dokument, nur dass es eine gibt: geholt wird sie hinter dem Gitter (Audit)
     ...(mitBeitrag
-      ? [[ts('detail.gesundheit'), d.gesundheit?.trim() ? <GesundheitAnzeigen key="gesundheit" id={l.id} /> : leer] as [string, ReactNode]]
+      ? [[ts('detail.gesundheit'), d.gesundheit?.trim() ? <GesundheitAnzeigen key="gesundheit" id={l.id} /> : null] as [string, ReactNode]]
       : []),
   ];
+  // Ein verknüpftes Elternkonto zählt mit: Es steht weiter unten auf derselben Seite
+  const fehlend = [...(d.eltern?.length || l.eltern.length ? [] : [t('detail.eltern')]), ...angaben.filter(([, w]) => !w).map(([k]) => k)];
   const rolle = (r: string | null | undefined) => (r === 'mutter' || r === 'vater' || r === 'sorgeberechtigt' ? ts(`rolle.${r}`) : null);
   // Notizen neueste zuerst; Zeitpunkt als ISO für die Client-Insel
   const notizen = [...l.notizen]
@@ -117,32 +125,10 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
 
   return (
     <>
-      <div className="flex flex-wrap gap-x-6">
-        <NextLink
-          href="/verwaltung/lernende"
-          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-        >
-          <ArrowLeft aria-hidden className="size-5" />
-          {t('zurueck')}
-        </NextLink>
-        <NextLink
-          href="/verwaltung/lernende/tabelle"
-          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-        >
-          <Sheet aria-hidden className="size-5" />
-          {ts('zurTabelle')}
-        </NextLink>
-        {/* Der Name steht nur hinter „#“: Er geht nicht an den Server, die Seite entfernt ihn sofort aus der Adresse */}
-        <a
-          href={`${pfadFuer('/urkunde', 'de')}#${new URLSearchParams({ anlass: 'elifbe', name: l.anzeigename }).toString()}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-        >
-          <Award aria-hidden className="size-5" />
-          {ts('urkunde')}
-        </a>
-      </div>
+      <NextLink href="/verwaltung/lernende" className="inline-flex min-h-12 items-center gap-2 self-start font-bold">
+        <ArrowLeft aria-hidden className="size-5" />
+        {t('zurueck')}
+      </NextLink>
       <Karteikopf
         id={l.id}
         name={l.anzeigename}
@@ -160,7 +146,28 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
         ]}
       />
       {meldung ? <Meldung art="erfolg">{t(`meldung.${meldung}`)}</Meldung> : null}
-      <Meldung art="info">{t('detail.protokolliert')}</Meldung>
+      {d.eltern?.length ? (
+        <section aria-labelledby="lernende-elternkontakt" className="flex flex-col gap-3">
+          <h2 id="lernende-elternkontakt" className="text-24">
+            {t('detail.eltern')}
+          </h2>
+          <ul className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+            {d.eltern.map((e, i) => (
+              <li key={i} className="flex min-w-0 flex-col gap-2">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-20 font-bold wrap-anywhere">{e.name}</span>
+                  {rolle(e.rolle) ? <span className="text-16 text-tinte-2">{rolle(e.rolle)}</span> : null}
+                </span>
+                {e.telefon || e.email ? (
+                  <Kontaktgriffe name={e.name} telefon={e.telefon || undefined} email={e.email || undefined} />
+                ) : (
+                  <span className="text-16 text-tinte-2">{t('detail.ohneKontakt')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
@@ -169,39 +176,52 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
               {t('detail.angaben')}
             </h2>
             <dl className="grid gap-x-6 gap-y-3 sm:raster-stammdaten">
-              {angaben.map(([k, w]) => (
-                <div key={k} className="contents">
-                  <dt className="font-bold">{k}</dt>
-                  <dd className="break-words">{w}</dd>
-                </div>
-              ))}
+              {angaben.map(([k, w]) =>
+                w ? (
+                  <div key={k} className="flex flex-col sm:contents">
+                    <dt className="font-bold">{k}</dt>
+                    <dd className="break-words">{w}</dd>
+                  </div>
+                ) : null,
+              )}
             </dl>
-            {d.eltern?.length ? (
-              <>
-                <h3 className="font-text text-20 font-bold tracking-normal">{t('detail.elternLautAnmeldung')}</h3>
-                <ul className="flex flex-col gap-2">
-                  {d.eltern.map((e, i) => (
-                    <li key={i} className="flex flex-col">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{e.name}</span>
-                        {rolle(e.rolle) ? <span className={pilleNeutral}>{rolle(e.rolle)}</span> : null}
-                      </span>
-                      <span className="text-16 break-all text-tinte-2">{[e.telefon, e.email].filter(Boolean).join(' · ') || leer}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {l.eingangId && darf(a.rollen, 'eingang.voranmeldung.lesen') ? (
-              <NextLink href={`/verwaltung/eingaenge/${l.eingangId}`} className="self-start font-bold underline underline-offset-4">
-                {t('detail.zurVoranmeldung')}
+            {fehlend.length ? <p className="text-16 text-tinte-2">{t('detail.nochLeer', { felder: fehlend.join(', ') })}</p> : null}
+            <p className="flex flex-wrap gap-x-6">
+              <NextLink href="/verwaltung/lernende/tabelle" className={verweis}>
+                {ts('zurTabelle')}
+                <ArrowRight aria-hidden className="size-5" />
               </NextLink>
-            ) : null}
+              {l.eingangId && darf(a.rollen, 'eingang.voranmeldung.lesen') ? (
+                <NextLink href={`/verwaltung/eingaenge/${l.eingangId}`} className={verweis}>
+                  {t('detail.zurVoranmeldung')}
+                  <ArrowRight aria-hidden className="size-5" />
+                </NextLink>
+              ) : null}
+              {/* Der Name steht nur hinter „#“: Er geht nicht an den Server, die Seite entfernt ihn sofort aus der Adresse */}
+              <a
+                href={`${pfadFuer('/urkunde', 'de')}#${new URLSearchParams({ anlass: 'elifbe', name: l.anzeigename }).toString()}`}
+                target="_blank"
+                rel="noreferrer"
+                className={verweis}
+              >
+                {ts('urkunde')}
+                <ExternalLink aria-hidden className="size-5" />
+              </a>
+            </p>
+            <p className="text-16 text-tinte-2">{t('detail.protokolliert')}</p>
+          </section>
+
+          <section id="notizen" aria-labelledby="lernende-notizen" className={karte}>
+            <h2 id="lernende-notizen" className="flex items-center gap-2 text-24">
+              <StickyNote aria-hidden className="size-6 text-gruen-700" />
+              {ts('detail.notizen')}
+            </h2>
+            <NotizVerlauf id={l.id} start={notizen} darfSchreiben={bearbeiten} />
           </section>
 
           <section id="eltern" aria-labelledby="lernende-eltern" className={karte}>
             <h2 id="lernende-eltern" className="text-24">
-              {t('detail.eltern')}
+              {t('detail.elternkonten')}
             </h2>
             {l.eltern.length ? (
               <ul className="flex flex-col divide-y divide-linie">
@@ -237,108 +257,114 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
               <p>{t('detail.keineEltern')}</p>
             )}
             {einladen && l.eltern.length ? <p className="text-16 text-tinte-2">{t('detail.bezugBeendenHinweis')}</p> : null}
-            {l.einladungen.length ? (
-              <>
-                <h3 className="font-text text-20 font-bold tracking-normal">{t('detail.einladungen')}</h3>
-                <ul className="flex flex-col divide-y divide-linie">
-                  {l.einladungen.map((e) => (
-                    <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <span className="flex min-w-0 flex-col gap-1">
-                        <span className="font-bold">{e.name}</span>
-                        <span className="text-16 break-all text-tinte-2">{e.email}</span>
-                        <span className="flex flex-wrap items-center gap-1.5 text-16">
-                          <span
-                            className={
-                              e.stand === 'angenommen'
-                                ? pilleGut
-                                : e.stand === 'offen'
-                                  ? pilleNeutral
-                                  : e.stand === 'abgelaufen' || e.stand === 'wartet'
-                                    ? pilleWarnung
-                                    : pilleFehler
-                            }
-                          >
-                            {t(`detail.einladungStand.${e.stand}`)}
+            {einladen || l.einladungen.length ? (
+              <Klappe
+                titel={einladen ? t('detail.elternEinladen') : t('detail.einladungen')}
+                stand={l.einladungen.length ? t('detail.einladungenStand', { anzahl: l.einladungen.length }) : undefined}
+                open={meldung === 'widerrufen'}
+                className="border-t border-linie"
+              >
+                {l.einladungen.length ? (
+                  <ul aria-label={t('detail.einladungen')} className="flex flex-col divide-y divide-linie">
+                    {l.einladungen.map((e) => (
+                      <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="font-bold">{e.name}</span>
+                          <span className="text-16 break-all text-tinte-2">{e.email}</span>
+                          <span className="flex flex-wrap items-center gap-1.5 text-16">
+                            <span
+                              className={
+                                e.stand === 'angenommen'
+                                  ? pilleGut
+                                  : e.stand === 'offen'
+                                    ? pilleNeutral
+                                    : e.stand === 'abgelaufen' || e.stand === 'wartet'
+                                      ? pilleWarnung
+                                      : pilleFehler
+                              }
+                            >
+                              {t(`detail.einladungStand.${e.stand}`)}
+                            </span>
+                            {e.stand === 'offen' ? (
+                              <span className="text-tinte-2">{t('detail.gueltigBis', { datum: zeitpunkt(e.laeuftAb) })}</span>
+                            ) : null}
                           </span>
-                          {e.stand === 'offen' ? (
-                            <span className="text-tinte-2">{t('detail.gueltigBis', { datum: zeitpunkt(e.laeuftAb) })}</span>
-                          ) : null}
                         </span>
-                      </span>
-                      {(e.stand === 'offen' || e.stand === 'wartet') && einladen ? (
-                        <form action={gemeindeEinladungWiderrufen}>
-                          <input type="hidden" name="id" value={e.id} />
-                          <input type="hidden" name="lernende" value={l.id} />
-                          <Button
-                            type="submit"
-                            variant="outline"
-                            size="sm"
-                            aria-label={tk('einladungen.widerrufenLabel', { name: e.name })}
-                          >
-                            {tk('einladungen.widerrufen')}
-                          </Button>
-                        </form>
-                      ) : null}
-                    </li>
-                  ))}
+                        {(e.stand === 'offen' || e.stand === 'wartet') && einladen ? (
+                          <form action={gemeindeEinladungWiderrufen}>
+                            <input type="hidden" name="id" value={e.id} />
+                            <input type="hidden" name="lernende" value={l.id} />
+                            <Button
+                              type="submit"
+                              variant="outline"
+                              size="sm"
+                              aria-label={tk('einladungen.widerrufenLabel', { name: e.name })}
+                            >
+                              {tk('einladungen.widerrufen')}
+                            </Button>
+                          </form>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {einladen ? (
+                  <div className="flex flex-col gap-3 pt-2">
+                    <p className="text-16 text-tinte-2">{t('detail.elternEinladenHinweis')}</p>
+                    <EinladungFormular aktion={gemeindeEinladen} lernende={[]} fest={{ art: 'eltern', lernendeId: l.id }} />
+                  </div>
+                ) : null}
+              </Klappe>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="lernende-einwilligungen" className="border-t-2 border-tinte pt-2 pb-2">
+            <Klappe
+              titel={
+                <h2 id="lernende-einwilligungen" className="text-24">
+                  {t('detail.einwilligungen')}
+                </h2>
+              }
+              stand={t('detail.einwilligungenStand', {
+                gueltig: l.einwilligungen.filter((e) => !e.widerrufenAm).length,
+                widerrufen: l.einwilligungen.filter((e) => e.widerrufenAm).length,
+              })}
+            >
+              {l.einwilligungen.length ? (
+                <ul className="flex flex-col divide-y divide-linie">
+                  {l.einwilligungen.map((e) => {
+                    const fassung = leseTextVersion(e.textVersion);
+                    return (
+                      <li key={e.id} className="flex flex-col gap-1 py-3">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold">
+                            {t.has(`einwilligungArt.${e.art}`) ? t(`einwilligungArt.${e.art}` as never) : e.art}
+                          </span>
+                          {e.widerrufenAm ? (
+                            <span className={pilleFehlerLang}>{t('detail.widerrufenAm', { datum: zeitpunkt(e.widerrufenAm) })}</span>
+                          ) : (
+                            <span className={pilleGut}>{t('detail.gueltig')}</span>
+                          )}
+                        </span>
+                        <span className="text-16 text-tinte-2">
+                          {t('detail.erteilt', { datum: zeitpunkt(e.erteiltAm), von: e.erteiltVon ?? t('detail.kontoGeloescht') })}
+                        </span>
+                        <span className="text-16 text-tinte-2">
+                          {t('detail.fassung', {
+                            version: fassung ? fassung.version : e.textVersion.slice(0, 24),
+                            hash: fassung ? fassung.sha256.slice(0, 12) : '–',
+                            sprache: e.sprache,
+                          })}
+                          {e.einvernehmen ? ` · ${t('detail.einvernehmen')}` : ''}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </>
-            ) : null}
-            {einladen ? (
-              <div className="flex flex-col gap-3 border-t border-linie pt-4">
-                <h3 className="font-text text-20 font-bold tracking-normal">{t('detail.elternEinladen')}</h3>
-                <p className="text-16 text-tinte-2">{t('detail.elternEinladenHinweis')}</p>
-                <EinladungFormular aktion={gemeindeEinladen} lernende={[]} fest={{ art: 'eltern', lernendeId: l.id }} />
-              </div>
-            ) : null}
-          </section>
-
-          <section aria-labelledby="lernende-einwilligungen" className={karte}>
-            <h2 id="lernende-einwilligungen" className="text-24">
-              {t('detail.einwilligungen')}
-            </h2>
-            {l.einwilligungen.length ? (
-              <ul className="flex flex-col divide-y divide-linie">
-                {l.einwilligungen.map((e) => {
-                  const fassung = leseTextVersion(e.textVersion);
-                  return (
-                    <li key={e.id} className="flex flex-col gap-1 py-3">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">
-                          {t.has(`einwilligungArt.${e.art}`) ? t(`einwilligungArt.${e.art}` as never) : e.art}
-                        </span>
-                        {e.widerrufenAm ? (
-                          <span className={pilleFehlerLang}>{t('detail.widerrufenAm', { datum: zeitpunkt(e.widerrufenAm) })}</span>
-                        ) : (
-                          <span className={pilleGut}>{t('detail.gueltig')}</span>
-                        )}
-                      </span>
-                      <span className="text-16 text-tinte-2">
-                        {t('detail.erteilt', { datum: zeitpunkt(e.erteiltAm), von: e.erteiltVon ?? t('detail.kontoGeloescht') })}
-                      </span>
-                      <span className="text-16 text-tinte-2">
-                        {t('detail.fassung', {
-                          version: fassung ? fassung.version : e.textVersion.slice(0, 24),
-                          hash: fassung ? fassung.sha256.slice(0, 12) : '–',
-                          sprache: e.sprache,
-                        })}
-                        {e.einvernehmen ? ` · ${t('detail.einvernehmen')}` : ''}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p>{t('detail.keineEinwilligungen')}</p>
-            )}
-          </section>
-
-          <section id="notizen" aria-labelledby="lernende-notizen" className={karte}>
-            <h2 id="lernende-notizen" className="flex items-center gap-2 text-24">
-              <StickyNote aria-hidden className="size-6 text-gruen-700" />
-              {ts('detail.notizen')}
-            </h2>
-            <NotizVerlauf id={l.id} start={notizen} darfSchreiben={bearbeiten} />
+              ) : (
+                <p>{t('detail.keineEinwilligungen')}</p>
+              )}
+            </Klappe>
           </section>
         </div>
 
@@ -351,8 +377,9 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
             {bearbeiten ? (
               <form action={setzeLernendeStatus} className="flex flex-col gap-3">
                 <input type="hidden" name="id" value={l.id} />
-                <label className="flex min-w-0 flex-col gap-1 font-bold">
-                  {t('spalte.status')}
+                <label className="flex min-w-0 flex-col font-bold">
+                  {/* Die Überschrift darüber sagt schon „Status“ */}
+                  <span className="sr-only">{t('detail.status')}</span>
                   <select name="status" defaultValue={l.status} className={feldKlein}>
                     {(['aktiv', 'pausiert', 'beendet'] as const).map((s) => (
                       <option key={s} value={s}>

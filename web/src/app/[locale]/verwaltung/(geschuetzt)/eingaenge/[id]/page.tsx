@@ -11,8 +11,9 @@ import { istZustimmung, Kontaktgriffe, Voranmeldeblatt } from '@/components/verw
 import { Zustimmungen } from '@/components/verwaltung/eingaenge/Zustimmungen';
 import { Statusbalken } from '@/components/verwaltung/freigaben/Statusbalken';
 import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
+import { datumKnapp } from '@/components/verwaltung/register/datum';
 import { funktionAn } from '@/lib/funktionen';
-import { ABGESCHLOSSEN, bearbeitungsRecht, EINGANG_STATUS } from '@/lib/eingaenge/arten';
+import { ABGESCHLOSSEN, bearbeitungsRecht, type EingangArt } from '@/lib/eingaenge/arten';
 import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
 import { ibanMaskiert } from '@/lib/lernen/schueler';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -24,12 +25,20 @@ import { ladeAufnahme } from '@/server/queries/verwaltung/lernende';
 /** Randspalte neben dem Brief: Abschnitte unter einer kräftigen Linie statt weiterer Kästen */
 const karte = 'flex flex-col gap-4 border-t-2 border-tinte pt-4';
 
+/** Was die Person geschrieben hat – das steht zuerst da (Voranmeldungen haben ihr eigenes Blatt) */
+const NACHRICHT: Partial<Record<EingangArt, string>> = {
+  kontakt: 'nachricht',
+  mitgliedsantrag: 'motivation',
+  moschee_anfrage: 'additionalInfo',
+};
+
 const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
 
 /**
  * Verwaltung › Eingang (C08, Blatt V08): entschlüsselte Angaben – jeder Abruf steht im Audit-Log (G-07) –,
- * Einwilligungen mit Zeitpunkt und Textfassung, interne Notizen, Export und endgültiges Löschen. Der Status steht im Balken am
- * unteren Rand, bei offenen Voranmeldungen mit dem Sprung zur Karte „Aufnehmen“ (Welle 17).
+ * Einwilligungen mit Zeitpunkt und Textfassung, interne Notizen, Export und endgültiges Löschen. Auf dem Brief steht der Name, dann
+ * die Nachricht und wie man antwortet, erst danach die übrigen Angaben (Welle 21). „Antworten“ und „Erledigt“ liegen im Balken am
+ * unteren Rand, bei offenen Voranmeldungen mit dem Sprung zur Karte „Aufnehmen“.
  * Eine Voranmeldung liegt als ausgefülltes Blatt da (`Voranmeldeblatt`, Welle 20). Anmeldung mit Beitrag (ADR 0054): IBAN nur
  * gekürzt, Gesundheitsangaben hinter dem Gitter (sie stehen nur mit Einwilligung da).
  */
@@ -51,14 +60,31 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
     if (typeof w === 'string' && t.has(`werte.${k}.${w}`)) return t(`werte.${k}.${w}` as never);
     return String(w);
   };
-  const angaben = Object.entries(d.daten).filter(([k]) => k !== 'sprache' && !istZustimmung(k));
   const zeile = ([k, w]: [string, unknown]) => (
     <BriefZeile key={k} frage={beschriftung(k)}>
       {anzeige(k, w)}
     </BriefZeile>
   );
-  /** Der erste belegte Wert unter diesen Feldnamen (die Formulare heißen nicht alle gleich) */
-  const text = (...namen: string[]) => namen.map((n) => d.daten[n]).find((w): w is string => typeof w === 'string' && w.trim() !== '');
+  /** Das erste belegte Feld unter diesen Namen (die Formulare heißen nicht alle gleich) */
+  const feld = (...namen: (string | undefined)[]) =>
+    namen.find((n): n is string => n !== undefined && typeof d.daten[n] === 'string' && d.daten[n].trim() !== '');
+  const wert = (k: string | undefined) => (k ? (d.daten[k] as string).trim() : undefined);
+  const nameFeld = feld('name', 'contactPerson');
+  const telefonFeld = feld('telefon', 'phone');
+  const emailFeld = feld('email', 'eltern1Email', 'eltern2Email');
+  const betreffFeld = feld('betreff');
+  const nachrichtFeld = feld(NACHRICHT[d.art]);
+  const name = wert(nameFeld) ?? ([wert(feld('vorname')), wert(feld('nachname'))].filter(Boolean).join(' ') || undefined);
+  const betreff = wert(betreffFeld);
+  const email = wert(emailFeld);
+  // Jede Angabe steht einmal: Name im Briefkopf, Betreff und Nachricht als Brief, Nummer und Adresse auf den Griffen
+  const gezeigt = [nameFeld, 'vorname', 'nachname', telefonFeld, emailFeld, nachrichtFeld && betreffFeld, nachrichtFeld];
+  const angaben = Object.entries(d.daten).filter(
+    ([k]) => k !== 'sprache' && k !== 'veranstaltungId' && !istZustimmung(k) && !gezeigt.includes(k),
+  );
+  const istLeer = (w: unknown) => w === null || w === undefined || w === '' || (Array.isArray(w) && w.length === 0);
+  const belegt = angaben.filter(([, w]) => !istLeer(w));
+  const leer = angaben.filter(([, w]) => istLeer(w)).map(([k]) => beschriftung(k));
   const tg = await getTranslations('verwaltung.shell');
   // Aufnahme aus der Voranmeldung (O-L01): nur mit Bearbeitungsrecht, Recht „lernende.aufnehmen“ und Schalter
   const aufnahme = d.art === 'voranmeldung' && bearbeiten && darf(a.rollen, 'lernende.aufnehmen') && (await funktionAn('lernplattform'));
@@ -76,15 +102,16 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
           titel: d.bezugTitel ?? '',
         })}
         kennung={tg('gruppe.kommunikation')}
-        einleitung={<time dateTime={d.erstelltAm.toISOString()}>{t('detail.eingegangen', { datum: zeitpunkt(d.erstelltAm) })}</time>}
       />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Briefbogen
-            kopf={t(`art.${d.art}`)}
+            kopf={d.art === 'voranmeldung' ? t(`art.${d.art}`) : (name ?? t(`art.${d.art}`))}
             zusatz={
               <>
-                {t(`status.${d.status}`)} · {t(`sprachen.${d.sprache}` as never)}
+                <time dateTime={d.erstelltAm.toISOString()}>{zeitpunkt(d.erstelltAm)}</time> · {t(`sprachen.${d.sprache}` as never)}
+                {/* Sonst steht der Stand unten im Balken */}
+                {bearbeiten ? null : ` · ${t(`status.${d.status}`)}`}
               </>
             }
             datum={d.erstelltAm}
@@ -99,13 +126,33 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
                 rest={(unbekannt) => <dl className="flex flex-col">{unbekannt.map(zeile)}</dl>}
               />
             ) : (
-              <section aria-labelledby="eingang-angaben" className="flex flex-col gap-4">
-                <h2 id="eingang-angaben" className="text-24">
-                  {t('detail.angaben')}
-                </h2>
-                <Kontaktgriffe name={text('name', 'contactPerson')} telefon={text('telefon', 'phone')} email={text('email')} />
-                <dl className="flex flex-col">{angaben.map(zeile)}</dl>
-              </section>
+              <>
+                <div className="flex flex-col gap-8">
+                  {nachrichtFeld ? (
+                    <section aria-labelledby="eingang-nachricht" className="flex flex-col gap-3">
+                      <h2
+                        id="eingang-nachricht"
+                        className="font-display text-30 leading-tight font-bold text-balance wrap-anywhere md:text-36"
+                      >
+                        {betreff ?? beschriftung(nachrichtFeld)}
+                      </h2>
+                      <p className="max-w-text text-20 leading-relaxed wrap-anywhere whitespace-pre-line md:text-24">
+                        {wert(nachrichtFeld)}
+                      </p>
+                    </section>
+                  ) : null}
+                  <Kontaktgriffe name={name} telefon={wert(telefonFeld)} email={email} />
+                </div>
+                {belegt.length ? (
+                  <section aria-labelledby="eingang-angaben" className="flex flex-col gap-2 border-t-2 border-tinte pt-4">
+                    <h2 id="eingang-angaben" className="text-24">
+                      {t('detail.angaben')}
+                    </h2>
+                    <dl className="flex flex-col">{belegt.map(zeile)}</dl>
+                  </section>
+                ) : null}
+                {leer.length ? <p className="text-16 text-tinte-2">{t('detail.nichtAngegeben', { felder: leer.join(', ') })}</p> : null}
+              </>
             )}
             <section aria-labelledby="eingang-einwilligungen" className="flex flex-col gap-4 border-t-2 border-tinte pt-4">
               <h2 id="eingang-einwilligungen" className="text-24">
@@ -120,7 +167,6 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
                 : ABGESCHLOSSEN.has(d.status)
                   ? t('detail.loeschenAb', { datum: datumLang(d.loeschenAb, 'de') })
                   : t('detail.hoechstfrist', { datum: datumLang(d.loeschenAb, 'de') })}
-              {bearbeiten ? <span className="mt-2 block">{t('detail.statusHinweis')}</span> : null}
             </p>
           </Briefbogen>
         </div>
@@ -205,7 +251,13 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
         </div>
       </div>
       {bearbeiten ? (
-        <Statusbalken id={d.id} status={d.status} auswahl={EINGANG_STATUS} hinweis="eingang-frist">
+        <Statusbalken
+          id={d.id}
+          status={d.status}
+          antworten={email ? `mailto:${email}${betreff ? `?subject=${encodeURIComponent(`Re: ${betreff}`)}` : ''}` : undefined}
+          loeschenAb={d.loeschenAb ? datumKnapp(d.loeschenAb) : undefined}
+          hinweis="eingang-frist"
+        >
           {aufnahme && !aufgenommen ? (
             <Button asChild variant="outline" className="statusbalken-sprung">
               <a href="#aufnahme">

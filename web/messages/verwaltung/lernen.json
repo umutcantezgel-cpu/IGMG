@@ -190,7 +190,7 @@
   },
   "lernende": {
     "titel": "Lernende",
-    "einleitung": "Datensparsame Übersicht: nur Vorname mit Initial, Gruppe und Alter. Alle weiteren Angaben stehen verschlüsselt in der Detailansicht, jeder Abruf wird protokolliert.",
+    "einleitung": "Die Liste zeigt nur Vorname mit Initial, Alter und Gruppe. Alles Weitere steht verschlüsselt auf der Seite des Kindes; jeder Abruf wird protokolliert.",
     "zurueck": "Zur Liste der Lernenden",
     "ansichten": "Lernende nach Status",
     "statusFilter": {
@@ -258,9 +258,11 @@
         "grundkurs": "Grundkurs (ab 10 Jahre)"
       },
       "geschwister": "Geschwisterkinder",
-      "elternLautAnmeldung": "Eltern laut Voranmeldung",
+      "nochLeer": "Noch leer: {felder}",
+      "ohneKontakt": "Telefon und E-Mail fehlen.",
       "zurVoranmeldung": "Zur Voranmeldung",
       "eltern": "Eltern",
+      "elternkonten": "Elternkonten",
       "sorgeberechtigt": "Sorgeberechtigt",
       "bestaetigtAm": "Verknüpft am {datum}",
       "gesperrt": "Konto gesperrt",
@@ -271,6 +273,7 @@
       "beendenBeantragt": "Beenden beantragt",
       "unbestaetigt": "Noch nicht bestätigt",
       "einladungen": "Einladungen",
+      "einladungenStand": "{anzahl, plural, one {# Einladung} other {# Einladungen}}",
       "einladungStand": {
         "offen": "Offen",
         "angenommen": "Angenommen",
@@ -282,6 +285,7 @@
       "elternEinladen": "Elternteil einladen",
       "elternEinladenHinweis": "Die Einladung trägt den Bezug zu diesem Lerndatensatz. Nimmt der Elternteil sie an, sind Konto und Kind verknüpft. Stammt die Adresse nicht aus der Voranmeldung, geht die Einladung erst hinaus, wenn eine zweite Person aus Vorstand oder Kinderschutz zustimmt.",
       "einwilligungen": "Einwilligungen",
+      "einwilligungenStand": "{gueltig, plural, =0 {Keine gültig} other {# gültig}}{widerrufen, plural, =0 {} other { · # widerrufen}}",
       "widerrufenAm": "Widerrufen am {datum}",
       "gueltig": "Gültig",
       "erteilt": "Erteilt am {datum} von {von}",

@@ -94,7 +94,7 @@ const WEITERE = 3;
 
 type Status = 'offen' | 'ausgebucht' | 'vergangen' | null;
 const STATUS_STIL = {
-  offen: { klasse: 'bg-tinte text-weiss', Icon: CircleCheck },
+  offen: { klasse: 'bg-gruen-950 text-weiss', Icon: CircleCheck },
   ausgebucht: { klasse: 'bg-fehler text-weiss', Icon: CircleAlert },
   vergangen: { klasse: 'border-2 border-tinte text-tinte', Icon: CircleMinus },
 } as const;
@@ -120,9 +120,9 @@ function initialen(name: string): string | null {
 
 const knopfRahmen =
   'inline-flex min-h-14 items-center justify-center gap-2.5 rounded-pill border-2 border-tinte px-5 text-18 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-sand hover:text-tinte druck';
-/** „Jetzt anmelden“ unter der Karte: Tinte, denn Gold trägt der Kalenderknopf im Abriss */
+/** „Jetzt anmelden“ unter der Karte: tiefes Grün, denn Gold trägt der Kalenderknopf im Abriss */
 const knopfTinte =
-  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-tinte px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss druck';
+  'inline-flex min-h-14 items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss druck';
 /** Kalenderknopf im Abriss (`karte-merken` löst die Naht, karte.css) */
 const knopfMerken =
   'karte-merken inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-pill bg-gold px-5 text-20 font-bold text-tinte no-underline outline-weiss transition duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte md:max-lg:w-auto md:max-lg:self-start md:max-lg:px-8 druck';
@@ -297,7 +297,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                 {ort.text && anschrift ? <span className="text-18 leading-snug">{anschrift}</span> : null}
                 <Link
                   href={{ pathname: '/kontakt', hash: 'karte' }}
-                  className="-mb-2 inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-gruen-700 underline decoration-2 underline-offset-6 hover:decoration-4"
+                  className="-mb-2 inline-flex min-h-12 items-center gap-2 self-start text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
                 >
                   {/* Eine Route gibt es erst mit hinterlegter Anschrift */}
                   {anschrift ? t('routeAnzeigen') : tWeg('anfahrt.titel')}
@@ -380,7 +380,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                   {/* Der Ort selbst führt zur Anfahrt */}
                   <Link
                     href={{ pathname: '/kontakt', hash: 'karte' }}
-                    className="-my-2 inline-flex min-h-11 items-center gap-2 font-bold text-weiss underline decoration-2 underline-offset-4 hover:text-weiss hover:decoration-4"
+                    className="-my-2 inline-flex min-h-11 items-center gap-2 font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 hover:text-weiss hover:decoration-weiss"
                   >
                     <span lang={ort.text ? ort.lang : undefined} className="wrap-break-word hyphens-auto">
                       {ort.text || (anschrift ?? 'IGMG Wetzlar')}
@@ -403,9 +403,15 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                 </div>
               ) : null}
             </dl>
-            {/* Die .ics-Route liest zur Laufzeit die Datenbank (ADR 0019): ohne sie kein toter Knopf. Die Vorführung hat ihren
+            {/* Vergangen: Ein Termin im eigenen Kalender nützt niemandem mehr, der Knopf führt zu dem, was kommt – beim Gebet zu den
+                Gebetszeiten. Die .ics-Route liest zur Laufzeit die Datenbank (ADR 0019): ohne sie kein toter Knopf. Die Vorführung hat ihren
                 Schnappschuss (ADR 0052) */}
-            {ohneLaufzeitDatenbank() && !vorfuehrung() ? null : (
+            {v.vergangen ? (
+              <Link href={v.kategorie === 'gebet' ? '/gebetszeiten' : '/veranstaltungen'} className={knopfMerken}>
+                {v.kategorie === 'gebet' ? tp('gebetszeiten') : tv('kommend')}
+                <ArrowRight aria-hidden className="size-6" />
+              </Link>
+            ) : ohneLaufzeitDatenbank() && !vorfuehrung() ? null : (
               <a href={`/api/ical/${sprache}/veranstaltung/${v.slug}`} download={`${v.slug}.ics`} className={knopfMerken}>
                 <CalendarPlus aria-hidden className="size-6" />
                 {t('merken')}
@@ -501,7 +507,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                     </p>
                     <Link
                       href="/veranstaltungen"
-                      className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-700 underline underline-offset-4"
+                      className="inline-flex min-h-12 items-center gap-2 self-start font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
                     >
                       <ArrowLeft aria-hidden className="size-5" />
                       {t('zurueckListe')}

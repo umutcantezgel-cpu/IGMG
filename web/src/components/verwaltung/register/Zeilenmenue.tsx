@@ -1,4 +1,4 @@
-import { ArrowUpRight, EllipsisVertical, RotateCcw, Trash2, X } from 'lucide-react';
+import { ArrowRight, EllipsisVertical, RotateCcw, Trash2, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -42,7 +42,7 @@ export function MenueWebsite({ href }: { href: string }) {
   const t = useTranslations('verwaltung.schuelertabelle.zeile');
   return (
     <NextLink href={href} prefetch={false} className={menueZeile}>
-      <ArrowUpRight aria-hidden />
+      <ArrowRight aria-hidden />
       {t('website')}
     </NextLink>
   );

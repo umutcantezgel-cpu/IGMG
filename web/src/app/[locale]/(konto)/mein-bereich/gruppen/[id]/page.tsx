@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin, MessagesSquare, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, MapPin, MessagesSquare, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -105,9 +105,10 @@ export default async function GruppenSeite({ params }: PageProps<'/[locale]/mein
               <Link
                 href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
                 prefetch={false}
-                className="mt-auto inline-flex min-h-12 items-center self-start font-bold text-weiss underline decoration-gruen-100 underline-offset-3 outline-weiss hover:text-gruen-100"
+                className="mt-auto inline-flex min-h-12 items-center gap-2 self-start font-bold text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
               >
                 {tu('titel')}: {name}
+                <ArrowRight aria-hidden className="size-5 shrink-0" />
               </Link>
             ) : null}
           </section>

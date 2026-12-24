@@ -68,7 +68,7 @@ import praesentation from './praesentation.json';
 import grusskarte from './grusskarte.json';
 import urkunde from './urkunde.json';
 import werkstatt from './werkstatt.json';
-import termine from './termine.json';
+import terminliste from './terminliste.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
@@ -132,6 +132,6 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   grusskarte,
   urkunde,
   werkstatt,
-  termine,
+  terminliste,
   zelt,
 };

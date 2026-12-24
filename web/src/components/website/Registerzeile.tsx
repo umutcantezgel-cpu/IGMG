@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -98,9 +98,9 @@ export function Registerzeile({
       ) : href ? (
         <span
           aria-hidden
-          className="flex size-11 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:rotate-45 max-md:col-start-2 max-md:row-start-1"
+          className="flex size-11 items-center justify-center rounded-pill border-2 border-current motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-1 max-md:col-start-2 max-md:row-start-1"
         >
-          <ArrowUpRight className="size-5" />
+          {extern ? <ExternalLink className="size-5" /> : <ArrowRight className="size-5" />}
         </span>
       ) : null}
     </li>

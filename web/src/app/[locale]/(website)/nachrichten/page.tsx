@@ -66,7 +66,7 @@ export default async function NachrichtenSeite() {
           leerSchritt={
             <Link
               href="/"
-              className="inline-flex min-h-14 druck items-center gap-2 rounded-pill bg-tinte px-6 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss"
+              className="inline-flex min-h-14 druck items-center gap-2 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
             >
               {tn('zurueck')}
             </Link>

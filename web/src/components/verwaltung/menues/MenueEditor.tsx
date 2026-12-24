@@ -1,13 +1,15 @@
 'use client';
 
-import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { useReihenzug, Zuggeist, Zuggriff } from '@/components/verwaltung/bewegung/Reihenzug';
 import { useWandern } from '@/components/verwaltung/bewegung/useWandern';
+import { useFormstand, useUngespeichert } from '@/components/verwaltung/formularstand/useFormstand';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { Speichergriff } from '@/components/verwaltung/Speichergriff';
 import { fokussiereSichtbar, useLeistenAbstand } from '@/components/verwaltung/speicherleiste';
 import { AuswahlFeld, TextFeld } from '@/components/verwaltung/seiten/felder';
 import type { ZielGruppen } from '@/components/verwaltung/seiten/typen';
@@ -48,8 +50,16 @@ const mitUid = (p: MenuePunktWerte, k: number, g = 0): MenuePunktWerte => ({ ...
  * Platz (`useWandern`), Einträge lassen sich am Griff auch ziehen.
  * Bearbeitet wird am Menü selbst (ADR 0055): Die Gruppen stehen als Leiste da, eine ist aufgeklappt; der Fuß erscheint im
  * Kleinen und ändert sich mit. Die Einträge gehen als JSON an die Action, die mit demselben Schema prüft (`pruefeMenue`).
+ * `eigen`: Es gibt ein gespeichertes Menü.
  */
-export function MenueEditor({
+export function MenueEditor({ eigen, ...editor }: ComponentProps<typeof Editor> & { eigen: boolean }) {
+  // Neu beginnt der Editor nur nach „Standardmenü wiederherstellen“, nicht beim ersten Speichern: Der Fokus bleibt am Knopf
+  const [stand, setStand] = useState({ eigen, nr: 0 });
+  if (stand.eigen !== eigen) setStand({ eigen, nr: eigen ? stand.nr : stand.nr + 1 });
+  return <Editor key={stand.nr} {...editor} />;
+}
+
+function Editor({
   aktion,
   schluessel,
   start,
@@ -89,6 +99,8 @@ export function MenueEditor({
   const alleZiele = [...ziele.seiten, ...ziele.bereiche];
   // Fokusziel nach dem nächsten Zeichnen (Element-ID); in Ereignissen gesetzt, im Effekt gelesen
   const fokusZiel = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const geaendert = useUngespeichert(useFormstand(formRef, zustand.gespeichert));
   const meldungRef = useRef<HTMLDivElement>(null);
   const leisteRef = useRef<HTMLDivElement>(null);
   const gruppenRef = useRef<HTMLUListElement>(null);
@@ -100,7 +112,7 @@ export function MenueEditor({
   const fehler = zustand.feldFehler ?? {};
 
   useEffect(() => {
-    if (zustand.fehler || zustand.gespeichert) meldungRef.current?.focus();
+    if (zustand.fehler) meldungRef.current?.focus();
   }, [zustand]);
   // Klebende Speicherleiste (WCAG 2.4.11): `scroll-padding-bottom` hält fokussierte Elemente über der Leiste
   useLeistenAbstand(leisteRef);
@@ -402,7 +414,7 @@ export function MenueEditor({
 
   const fehlerListe = Object.keys(fehler);
   return (
-    <form action={absenden} className="flex flex-col gap-6" noValidate>
+    <form ref={formRef} action={absenden} className="flex flex-col gap-6" noValidate>
       <p role="status" aria-live="polite" className="sr-only">
         {ansage}
       </p>
@@ -428,8 +440,6 @@ export function MenueEditor({
               </ul>
             ) : null}
           </Meldung>
-        ) : zustand.gespeichert ? (
-          <Meldung art="erfolg">{t('gespeichert')}</Meldung>
         ) : null}
       </div>
       <input type="hidden" name="schluessel" value={schluessel} />
@@ -565,11 +575,22 @@ export function MenueEditor({
         ref={leisteRef}
         className="sticky bottom-0 z-(--ebene-kopf) -mx-4 flex flex-wrap items-center gap-3 border-t border-linie bg-papier px-4 py-3 shadow-s2 md:mx-0 md:rounded-lg md:border"
       >
-        <Button type="submit" size="lg" disabled={laeuft} className="max-md:w-full">
-          <Save aria-hidden />
-          {laeuft ? t('speichert') : t('speichern')}
-        </Button>
-        <p className="text-16 text-tinte-2 max-md:hidden">{t('entwurfHinweis')}</p>
+        <Speichergriff
+          gross
+          offen={geaendert}
+          laeuft={laeuft}
+          gespeichert={zustand.gespeichert}
+          fertig={tv('editor.stand.fertig')}
+          className="max-md:w-full"
+        >
+          {t('speichern')}
+        </Speichergriff>
+        <p className="text-16 text-tinte-2">
+          {laeuft ? t('speichert') : geaendert ? tv('editor.stand.offen') : zustand.gespeichert ? t('gespeichert') : t('entwurfHinweis')}
+        </p>
+        <span role="status" className="sr-only">
+          {zustand.gespeichert && !laeuft ? <span key={zustand.gespeichert}>{t('gespeichert')}</span> : null}
+        </span>
       </div>
       {gezogener ? <Zuggeist geistRef={geistRef}>{gezogener.titel.de || t('ohneName')}</Zuggeist> : null}
     </form>
