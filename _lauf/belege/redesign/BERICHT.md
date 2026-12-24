@@ -51,7 +51,19 @@ Gemeinde. Offene Entscheidungen der Gemeinde sind nicht vorweggenommen.
 Wenige, dafür gezielte Runden: Nach jeder Welle hat ein unabhängiger Leser den Unterschied gelesen und den Bau angesehen; Funde sind behoben oder stehen
 unten. Dazu die üblichen Tore des Projekts. Zahlen am Endstand: siehe Tabelle.
 
-_Die Zahlen am Endstand kommen mit dem letzten Bau._
+| Prüfung (24.12.2026) | Ergebnis |
+| --- | --- |
+| Typen, ESLint, Prettier | ohne Fehler |
+| Unit | 337 Dateien, 5.392 bestanden |
+| Integration (PostgreSQL) | 112 Dateien, 4.509 bestanden |
+| Browser, alle Bereiche ohne Lern-App | 1.287 bestanden, 16 rot aus vier Ursachen; behoben und unten mitgeprüft |
+| Browser, Lern-App | 179 bestanden, 6 rot (Testschritte überholt); angepasst, Wiederholung grün |
+| Browser, Schlussrunde: 39 Dateien, Telefon und Desktop | 707 bestanden, 4 rot; behoben, Wiederholung grün (Suche, Zustandswechsel, je zweimal) |
+| Vorführ-Bau | 2.651 Seiten |
+| JavaScript je öffentliche Seite (gzip) | höchstens 178,8 kB, Grenze 180 |
+
+Die Schlussrunde hat zwei echte Fehler in der Suche gezeigt: „cuma“ führte auf der deutschen Seite zuerst zur Sure 62 statt zu den Gebetszeiten, und wer
+die Lupe vor dem Skript antippte, stand ohne Cursor im offenen Fenster. Beide sind behoben und mit Tests abgesichert.
 
 ## 5. Offen
 
