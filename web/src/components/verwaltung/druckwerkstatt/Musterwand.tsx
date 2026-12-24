@@ -255,7 +255,7 @@ export function Musterwand({
                 <Bild vorlage={v} texte={t} absender={absender} start={start} />
               </span>
               <span className="dw-platte-name" style={{ backgroundColor: `var(--color-${g.grund})` }}>
-                <span className="font-display text-20 leading-tight font-bold md:text-24">{t.vorlagen[v]}</span>
+                <span className="font-display text-20 leading-tight font-bold min-[90rem]:text-24">{t.vorlagen[v]}</span>
                 <span className="text-16 leading-tight max-md:hidden">{t.mass[v]}</span>
               </span>
             </label>

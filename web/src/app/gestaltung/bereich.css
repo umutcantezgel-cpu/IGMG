@@ -1164,7 +1164,7 @@
 .uebungstor-wort {
   font-family: var(--font-display);
   /* Höchstens so breit, dass das Wort auch bei doppelter Schrift zwischen die Flügel passt */
-  font-size: min(max(1.125rem, 11.5cqi), 17cqi);
+  font-size: min(max(1.125rem, 11.5cqi), 14.5cqi);
   line-height: 1.2;
   font-weight: 700;
 }

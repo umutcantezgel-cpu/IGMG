@@ -85,10 +85,10 @@ export function Stationenwand({
                   <StufenStern nr={s.nr} className="absolute inset-0 size-full">
                     <span
                       aria-hidden
-                      className="absolute inset-[13%] flex flex-col items-center justify-center bg-weiss zeit text-30 leading-none text-tinte sternform md:text-anzeige-64 md:max-xl:text-48"
+                      className="absolute inset-[13%] flex flex-col items-center justify-center bg-weiss zeit text-30 leading-none text-tinte sternform md:text-anzeige-64 md:max-xl:text-48 gross:text-16"
                     >
                       {s.nr}
-                      <Check className="size-5 text-gruen-700 md:size-7" strokeWidth={3.5} />
+                      <Check className="size-5 text-gruen-700 md:size-7 gross:size-3" strokeWidth={3.5} />
                     </span>
                   </StufenStern>
                   {name}
