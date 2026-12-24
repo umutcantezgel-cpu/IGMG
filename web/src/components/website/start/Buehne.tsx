@@ -12,7 +12,7 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { hijriDatum, tageszeilen } from '@/lib/gebetszeiten/hijri';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ramadanUm, tageVonBis } from '@/lib/kalender/ramadan';
 import { BuehneZeit, type BuehneFasten } from './BuehneZeit';
 import { Portal } from './Portal';
@@ -60,7 +60,7 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
     getTranslations('start'),
     getTranslations('kopf'),
     getTranslations('leiste'),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
     funktionAn('ramadan_vorschau'),
   ]);
   const ramadan = ramadanImFenster(fenster.tage.map((d) => d.datum));

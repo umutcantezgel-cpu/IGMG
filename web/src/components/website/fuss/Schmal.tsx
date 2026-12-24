@@ -3,7 +3,7 @@ import NextLink from 'next/link';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { heuteBerlin } from '@/lib/zeit/heute';
+import { jahrBerlin } from '@/lib/zeit/heute';
 import { Lichtwahl } from './Lichtwahl';
 
 /**
@@ -13,7 +13,7 @@ import { Lichtwahl } from './Lichtwahl';
  */
 export async function FussSchmal() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tb, { jahr }] = await Promise.all([getTranslations('fuss'), getTranslations('barrierefreiheit'), heuteBerlin()]);
+  const [t, tb, jahr] = await Promise.all([getTranslations('fuss'), getTranslations('barrierefreiheit'), jahrBerlin()]);
   const verweise = [
     { href: '/kontakt', name: t('kontakt') },
     { href: '/datenschutz', name: t('datenschutz') },

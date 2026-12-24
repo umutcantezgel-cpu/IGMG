@@ -39,7 +39,7 @@ import { metadatenFuer } from '@/lib/seo/metadaten';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeEinstellung } from '@/server/queries/einstellungen';
 import { tageszeilen } from '@/lib/gebetszeiten/hijri';
-import { ladeGebetszeitenFenster, ladeGebetszeitenMonat } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute, ladeGebetszeitenMonat } from '@/server/queries/gebetszeiten';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 
 export const ensureStatic = 'navigation';
@@ -78,7 +78,7 @@ export default async function GebetszeitenSeitePage() {
   const ort = { de: tDe('ort'), tr: tTr('ort'), en: tEn('ort') };
 
   const [fenster, einst, heute, kontakt, dachverband] = await Promise.all([
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
     ladeEinstellung('gebetszeiten'),
     heuteBerlin(),
     ladeSeiteninhalt('kontakt'),

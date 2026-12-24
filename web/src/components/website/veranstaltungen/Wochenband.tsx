@@ -10,7 +10,7 @@ import { datumLang, uhrzeitNackt, zeitspanne } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { mitStrich } from '@/components/website/umbruch';
 import { type WochenQuelle, type WochenTag, wochenband } from './wochenband';
 import { lichtabschnitte, spurenVon, wochenachse } from './wochenachse';
@@ -119,7 +119,7 @@ export async function Wochenband({
     getTranslations('wochenband'),
     getTranslations('leiste'),
     getTranslations('terminliste'),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   const quelle = new Map(liste.map((v) => [v.id, v]));
   const woche = (await wocheGecacht(liste, heute)).map((tag) => ({

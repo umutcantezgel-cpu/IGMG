@@ -7,7 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { telefonHref } from '@/lib/telefon';
-import { heuteBerlin } from '@/lib/zeit/heute';
+import { jahrBerlin } from '@/lib/zeit/heute';
 import { ladeFussMenue } from '@/server/queries/menues';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { JetztGeoeffnet } from './fuss/JetztGeoeffnet';
@@ -114,7 +114,7 @@ export async function Footer({
     </ul>
   );
   const ueberschrift = (titel: string) => <h2 className="shrink-0 text-16 font-bold text-licht-text-2 md:text-18">{titel}</h2>;
-  const { jahr } = await heuteBerlin();
+  const jahr = await jahrBerlin();
   return (
     // Schlussbild (ADR 0055): Jede Seite endet unter demselben Himmel, unter dem sie begonnen hat – der Name steht am Horizont
     <footer

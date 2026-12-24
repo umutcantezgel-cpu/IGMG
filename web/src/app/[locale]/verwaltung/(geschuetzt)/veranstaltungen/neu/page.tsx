@@ -8,7 +8,7 @@ import { organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { gebetstage } from '@/lib/termine/lesen';
 import { NEUE_VERANSTALTUNG } from '@/lib/veranstaltung/formularwerte';
 import { speichereVeranstaltung } from '@/server/actions/veranstaltungen';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ladeBildAuswahl } from '@/server/queries/verwaltung/medien';
 import { formularOptionen } from '../formular-optionen';
 
@@ -21,7 +21,7 @@ export default async function NeueVeranstaltung() {
     getTranslations('verwaltung.veranstaltungen'),
     formularOptionen(a),
     ladeBildAuswahl(),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   const startwerte = { ...NEUE_VERANSTALTUNG, organisation: optionen.organisationen[0]?.wert ?? '' };
   const tg = await getTranslations('verwaltung.shell');

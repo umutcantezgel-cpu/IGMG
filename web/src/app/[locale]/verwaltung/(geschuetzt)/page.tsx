@@ -11,7 +11,7 @@ import { Unterrichtszeile } from '@/components/verwaltung/uebersicht/Unterrichts
 import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { darf, verlangeSeitenRecht, verlangeSitzung } from '@/lib/rechte/pruefe';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { sichtbarkeit } from '@/server/queries/verwaltung/eingaenge';
 import { ladeSchalter, ladeUebersicht, ladeUnterrichtstag, ladeZaehler } from '@/server/queries/verwaltung/uebersicht';
 
@@ -38,7 +38,7 @@ export default async function Uebersicht() {
     ladeZaehler(a),
     ladeUebersicht(a, new Set(), jetzt),
     ladeUnterrichtstag(a, heute),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   // Wer nur Voranmeldungen liest (Bildung), bekommt sie beim Namen genannt
   const nurVoranmeldungen = sichtbarkeit(a).arten.join() === 'voranmeldung';

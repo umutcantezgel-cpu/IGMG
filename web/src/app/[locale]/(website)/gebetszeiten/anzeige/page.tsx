@@ -9,7 +9,7 @@ import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { ladeAnzeige } from '@/server/queries/anzeige';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 
 export const ensureStatic = 'navigation';
 
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AnzeigeSeite() {
   const sprache = (await getLocale()) as Locale;
   const [fenster, anzeige, de, tr, en] = await Promise.all([
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
     ladeAnzeige(),
     anzeigeTexte('de'),
     anzeigeTexte('tr'),

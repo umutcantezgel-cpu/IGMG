@@ -17,7 +17,7 @@ import { uhrzeitNackt } from '@/lib/i18n/format';
 import { cn } from '@/lib/utils';
 import { verschiebeFolie } from '@/server/actions/anzeige';
 import { ladeAnzeige } from '@/server/queries/anzeige';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ladeFolienListe, type FolieVerwaltung } from '@/server/queries/verwaltung/anzeige';
 
 /**
@@ -34,7 +34,7 @@ export default async function AnzeigeVerwalten({ searchParams }: PageProps<'/[lo
     ladeFolienListe(),
     searchParams,
     ladeAnzeige(),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   const jetzt = new Date();
   const heute = fenster.tage.find((d) => d.datum === berlinerDatum(jetzt));

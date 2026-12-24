@@ -70,6 +70,17 @@ gehen können, sich da alles angucken können.“ Eine Datenbank in Vercel einri
    `ALTCHA_GEHEIMNIS` in der Vercel-Umgebung (hat Vorrang). Mit `DATABASE_URL` greift der Rückfall nie. Alle öffentlichen
    Formulare (auch „Registrieren“) zeigen in der Vorführung oben den Hinweis „Testversion – bitte nur ausgedachte
    Beispieldaten“; die Schüler-Voranmeldung nimmt dort nur die Beispiel-IBAN der Bundesbank an.
+10. **Nachtrag 24.12.2026 – die öffentlichen Seiten altern nicht mehr.** Bis dahin galten alle Cache-Profile ein Jahr (ADR 0019,
+    aus der Zeit ohne Datenbank zur Laufzeit). Zwei Folgen: Ab dem Tag nach dem Bau stimmten „heute“, „Die nächsten sieben
+    Tage“ und der Ramadan nicht mehr, nach 45 Tagen auch die Gebetszeiten; und was jemand im Testzugang veröffentlichte, konnte
+    öffentlich stehen bleiben, denn `updateTag` gilt über alle Instanzen (Nr. 3 sagte das Gegenteil). Jetzt erneuern sich Seiten
+    im Hintergrund aus der eingebauten Datenbank: was vom Datum lebt (`hours`) stündlich, alles andere wöchentlich
+    (`next.config.ts`), je nur nach einem Aufruf (gemessen 0,2–0,5 s Rechenzeit je Seite, nach einem Kaltstart rund 2,5 s).
+    Damit die Koran- und Hadith-Seiten nicht stündlich mitlaufen, fragt ihr Fuß nur das Jahr (`jahrBerlin`) und ihre Leiste das
+    Fenster der Gebetszeiten vom Bau; fehlt darin heute, holt der Browser die Tage aus der Lese-API
+    (`src/lib/gebetszeiten/useGebetstage.ts`, ADR 0048). Kommt nichts, steht keine Zeit da statt einer falschen. Grenze: Die
+    Beispieltermine des Alltags in „Mein Bereich“ liegen um den Bautag; nach einigen Wochen ohne neue Auslieferung sind sie
+    vergangen.
 
 ## Grenzen
 
@@ -79,11 +90,6 @@ gehen können, sich da alles angucken können.“ Eine Datenbank in Vercel einri
 - Eingaben in öffentliche Formulare sind in der Vorführung für alle Testzugänge derselben Instanz lesbar (Nr. 9) – daher der
   Hinweis, nur ausgedachte Beispieldaten einzugeben.
 - Erster Zugriff einer Instanz: rund 2 s zusätzlich und bis zu einigen hundert MB Arbeitsspeicher.
-- **Der Stand altert (Nachtrag 24.12.2026).** Die öffentlichen Seiten tragen die Gebetszeiten von gestern bis in 45 Tagen ab dem
-  Bau. Danach holt der Browser den laufenden und den nächsten Monat aus der Lese-API (`src/lib/gebetszeiten/useGebetstage.ts`,
-  ADR 0048; beim Bau zwölf Monate voraus vorgerendert); vorher stand auf `/gebetszeiten` ein alter Tag als „Heute“ da. Kommt der
-  Nachschub nicht, steht keine Zeit da. Anderes bleibt auf dem Stand des Baus (`/ramadan`, kommende Termine, Beispieltermine):
-  Solange keine Datenbank angeschlossen ist, einmal im Monat neu ausliefern, spätestens kurz vor dem Ramadan.
 - Die Bau-Protokolle zeigen die zufälligen Passwörter der Beispielkonten – ohne Belang, der Testzugang öffnet dieselben
   Konten ohne Passwort.
 

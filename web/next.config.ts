@@ -33,6 +33,13 @@ const DAUERHAFT = { stale: 300, revalidate: JAHR, expire: 2 * JAHR };
  * nichts setzen, ohne dass ein Mensch es einträgt. Der Schnappschuss der Datenbank (`.vorfuehrung/`) geht in jede Funktion.
  */
 const vorfuehrung = process.env.VORFUEHRUNG === '1';
+/**
+ * Mit der eingebauten Datenbank der Vorführung gelingt die Erneuerung (ADR 0052 Nr. 10): Was vom Datum lebt (`hours`), ist
+ * höchstens eine Stunde alt, alles andere eine Woche – so lange kann etwas aus dem Testzugang öffentlich stehen bleiben. Kein
+ * Ablauf: Scheitert eine Erneuerung, bleibt die alte Seite stehen statt einer Fehlerseite.
+ */
+const WOECHENTLICH = { ...DAUERHAFT, revalidate: 60 * 60 * 24 * 7 };
+const STUENDLICH = { ...DAUERHAFT, revalidate: 60 * 60 };
 const PROFILE = ['default', 'seconds', 'minutes', 'hours', 'days', 'weeks', 'max'] as const;
 
 /**
@@ -46,7 +53,13 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   env: { VORFUEHRUNG: vorfuehrung ? '1' : '' },
-  ...(beispielmodus ? { cacheLife: Object.fromEntries(PROFILE.map((name) => [name, DAUERHAFT])) } : {}),
+  ...(beispielmodus
+    ? {
+        cacheLife: Object.fromEntries(
+          PROFILE.map((name) => [name, !vorfuehrung ? DAUERHAFT : name === 'hours' ? STUENDLICH : WOECHENTLICH]),
+        ),
+      }
+    : {}),
   // Beispielmodus: Für „HTML-begrenzte“ Bots (WhatsApp, Slackbot, facebookexternalhit, Twitterbot, Bingbot …) umgeht
   // Next die vorgerenderte Hülle und rendert jede Anfrage neu – ohne Datenbank „DATABASE_URL fehlt“ und 500 für Linkvorschauen.
   // Die Hülle trägt Titel, Beschreibung und og:* schon im <head>; deshalb hier kein Bot als HTML-begrenzt (reines Literal ohne ^/$,

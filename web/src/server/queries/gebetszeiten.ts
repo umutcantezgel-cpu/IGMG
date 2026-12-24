@@ -12,6 +12,7 @@ import { jahresdateiTage } from '@/lib/gebetszeiten/quellen/datei';
 import type { GebetszeitTag, Tageszeiten, Zeitquelle } from '@/lib/gebetszeiten/typen';
 import { quelleVon, waehleTag } from '@/lib/gebetszeiten/vorrang';
 import type { GebetszeitenEinstellung } from '@/lib/validierung/einstellungen';
+import { heuteBerlin } from '@/lib/zeit/heute';
 import { ladeEinstellung } from './einstellungen';
 
 export type GebetszeitenFenster = {
@@ -71,19 +72,25 @@ async function tageFuer(einstellung: GebetszeitenEinstellung, daten: string[]): 
 /**
  * Gebetszeiten von gestern bis in 45 Tagen (K-08, ADR 0008, ADR 0048): je Tag nach Vorrang aus Import, IGMG-Kalender
  * oder Jahresdatei, sonst gerechnet (Näherung oder Methode). Täglich neu (cacheLife 'days'), sofort nach Import, Abgleich
- * oder Einstellung (Tag gebetszeiten).
+ * oder Einstellung (Tag gebetszeiten). Ohne `ab` für das, was auf jeder Seite steht (Leiste, Licht): In der Vorführung bleibt es
+ * auf dem Stand des Baus (ADR 0052 Nr. 10), und der Browser holt sich fehlende Tage selbst (`useGebetstage`).
  */
-export async function ladeGebetszeitenFenster(): Promise<GebetszeitenFenster> {
+export async function ladeGebetszeitenFenster(ab?: string): Promise<GebetszeitenFenster> {
   'use cache: remote';
   cacheLife('days');
   cacheTag(TAG.gebetszeiten);
   const einstellung = await ladeEinstellung('gebetszeiten');
-  const referenz = berlinerDatum(new Date());
+  const referenz = ab ?? berlinerDatum(new Date());
   const daten = Array.from({ length: 47 }, (_, i) => tagPlus(referenz, i - 1));
   const { tage, stand } = await tageFuer(einstellung, daten);
   const art = quelleVon(tage);
   const quelle: Zeitquelle = art === 'gemischt' ? 'berechnet' : art;
   return { referenz, tage, quelle, bestaetigt: einstellung.bestaetigt, stand };
+}
+
+/** Dasselbe Fenster ab dem heutigen Tag: für Seiten, die vom Datum leben und sich auch in der Vorführung auffrischen */
+export async function ladeGebetszeitenAbHeute(): Promise<GebetszeitenFenster> {
+  return ladeGebetszeitenFenster((await heuteBerlin()).datum);
 }
 
 export type GebetszeitenMonat = {
@@ -131,11 +138,14 @@ export type GebetszeitenJahr = {
 
 /** Zwölf Monate ab dem laufenden (Jahresbild, ADR 0055), je Tag nach Vorrang wie das Fenster. */
 export async function ladeGebetszeitenJahr(): Promise<GebetszeitenJahr> {
+  return jahrAb((await heuteBerlin()).datum);
+}
+
+async function jahrAb(referenz: string): Promise<GebetszeitenJahr> {
   'use cache: remote';
   cacheLife('days');
   cacheTag(TAG.gebetszeiten);
   const einstellung = await ladeEinstellung('gebetszeiten');
-  const referenz = berlinerDatum(new Date());
   const von = `${referenz.slice(0, 7)}-01`;
   const [j, m] = von.split('-').map(Number);
   const anzahl = Math.round((Date.UTC(j + 1, m - 1, 1) - Date.UTC(j, m - 1, 1)) / 86_400_000);

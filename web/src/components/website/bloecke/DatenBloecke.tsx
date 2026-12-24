@@ -14,7 +14,7 @@ import { telefonHref } from '@/lib/telefon';
 import { cn } from '@/lib/utils';
 import type { BlockVon } from '@/lib/validierung/bloecke';
 import { datumszeilen } from '@/lib/zeit/datumszeilen';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ladeNachrichten } from '@/server/queries/nachrichten';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
@@ -170,7 +170,7 @@ export async function GebetszeitenAnsicht({ b, sprache }: { b: BlockVon<'gebetsz
   const [t, tl, fenster] = await Promise.all([
     getTranslations({ locale: sprache, namespace: 'bloecke' }),
     getTranslations({ locale: sprache, namespace: 'leiste' }),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   const k = kopf(b, sprache, tl('listeHeute'));
   const namen = Object.fromEntries(GEBETE.map((g) => [g, tl(g)])) as Record<Gebet, string>;

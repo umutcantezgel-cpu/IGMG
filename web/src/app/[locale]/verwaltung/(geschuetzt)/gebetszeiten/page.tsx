@@ -21,7 +21,7 @@ import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { entferneImport } from '@/server/actions/gebetszeiten';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ladeAbdeckung, ladeAbgleichStand, ladeGebetszeitenEinstellung, ladeImporte } from '@/server/queries/verwaltung/gebetszeiten';
 
 const karte = 'flex min-w-0 flex-col gap-4 border-t-2 border-tinte pt-5';
@@ -44,7 +44,7 @@ export default async function GebetszeitenVerwalten({ searchParams }: PageProps<
     ladeGebetszeitenEinstellung(),
     ladeAbdeckung(),
     ladeImporte(),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
   ]);
   const jetzt = new Date();
   const abgleich = await ladeAbgleichStand(einstellung.abgleich.stadtId);

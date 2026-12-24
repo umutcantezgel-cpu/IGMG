@@ -21,7 +21,7 @@ import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText, localeFuer } from '@/lib/lernen/ansicht';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { zweiFaktorEingerichtet } from '@/server/queries/konto';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
@@ -54,7 +54,7 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
   const [t, tl, fenster, lernplattform, chatAn, zweiFaktor, sp] = await Promise.all([
     getTranslations('meinBereich'),
     getTranslations('leiste'),
-    ladeGebetszeitenFenster(),
+    ladeGebetszeitenAbHeute(),
     funktionAn('lernplattform'),
     funktionAn('chat'),
     // wie auf der Seite „Konto“: der eingerichtete Faktor, nicht der erfüllte der Sitzung (Testzugang, ADR 0052)

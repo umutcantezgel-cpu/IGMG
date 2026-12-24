@@ -19,7 +19,7 @@ import { uhrzeit } from '@/lib/i18n/format';
 import { KLASSEN } from '@/lib/lernen/schueler';
 import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
-import { ladeGebetszeitenFenster } from '@/server/queries/gebetszeiten';
+import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ladeQuranStand } from '@/server/queries/quran';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
@@ -95,7 +95,7 @@ async function ladeKachelzeiten() {
   'use cache';
   cacheLife('hours');
   cacheTag(TAG.gebetszeiten);
-  const { tage } = await ladeGebetszeitenFenster();
+  const { tage } = await ladeGebetszeitenAbHeute();
   const jetzt = new Date();
   const i = tage.findIndex((d) => d.datum === berlinerDatum(jetzt));
   const heute = tage[i];
