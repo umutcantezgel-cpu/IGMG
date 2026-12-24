@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * E2E Zustandswechsel (ADR 0055 „Flüssig“ Nr. 16 und 37–39): Was sich auf der Seite umordnet, rückt in einem Zug an seinen Platz.
@@ -95,12 +95,17 @@ async function mitschnitt(page: Page) {
   return () => page.evaluate(() => (window as unknown as { __wechsel: Wechsel[] }).__wechsel);
 }
 
+/** Erst mit dem Skript fließt der Wechsel; ein Klick davor lädt die nächste Seite ganz gewöhnlich */
+const hydriert = (ziel: Locator) =>
+  expect.poll(() => ziel.evaluate((e) => Object.keys(e).some((k) => k.startsWith('__reactProps')))).toBe(true);
+
 test('Seitenwechsel: Der Kopf reißt nie ab, weder aus der Mitte einer Seite noch in die Mitte einer Seite', async ({ page }) => {
   const wechsel = await mitschnitt(page);
   await page.goto('/ueber-uns');
   const weiter = page.locator('main a[href="/kontakt"]').last();
   await weiter.scrollIntoViewIfNeeded();
   await expect(page.locator('header').first()).not.toBeInViewport();
+  await hydriert(weiter);
   await weiter.click();
   await expect(page).toHaveURL(/\/kontakt$/);
   // Die alte Seite steht bis zum oberen Rand, der neue Kopf schiebt sich darüber
@@ -131,6 +136,7 @@ test('Eintrittskarte: Das angetippte Feld im Teppich wird zum Abriss, dahinter s
   const feld = page.locator('main :is(.wochenbild-feld, .woche-block)').filter({ visible: true }).first();
   test.skip((await feld.count()) === 0, 'Keine Termine in den nächsten sieben Tagen');
   const slug = (await feld.getAttribute('href'))!.split('/').pop()!;
+  await hydriert(feld);
   await feld.click();
   await expect(page).toHaveURL(new RegExp(`/${slug}$`));
   await expect.poll(async () => (await wechsel()).length).toBe(1);
