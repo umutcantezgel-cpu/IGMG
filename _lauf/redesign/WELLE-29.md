@@ -9,8 +9,12 @@ Kapitel mit einem echten Bild vor sich. Wer in Ruhe lesen will, nimmt den Band a
 - **Regal:** In osmanischen Bibliotheken lagen die Bücher flach übereinander, der Titel stand auf dem unteren Schnitt. So liegen unsere Bände: in
   Nischen gestapelt, Titel auf dem Schnitt, je Bereich eine Einbandfarbe aus den Grün-Stufen und Weiß; Gold nur an Schließe und Titelfeld. Kein zweites
   Bukhari-Regal (`website/hadith`), kein Kursbuch: Dort stehen die Bücher, hier liegen sie.
-- **Band am Blatt:** Im Seitenkopf hängt ein schmales Stoffband „So geht das“. Ein Tipp zieht das Blatt mit genau diesem Kapitel heraus. Ab 1240 px
-  liegt es neben der Arbeit und bleibt offen, während man arbeitet; darunter kommt es von unten und lässt sich wegziehen.
+- **Band am Blatt:** Im Seitenkopf hängt ein schmales Stoffband „So geht das“. Ein Tipp zieht das Blatt mit genau diesem Kapitel heraus. Es sperrt
+  nichts: Man arbeitet weiter, während es offen liegt, und geht man auf die nächste Seite, blättert es dort hin. Auf breiten Bildschirmen liegt es neben
+  der Arbeit, am Telefon kommt es von unten und lässt sich klein ziehen.
+- **Das Handbuch zeigt mit dem Finger:** Steht man auf der Seite, von der das Kapitel spricht, trägt das Blatt den Knopf „Zeig es mir“. Dann wandern die
+  Sternchen 1, 2, 3 aus dem Blatt auf die echten Knöpfe und Felder der Seite. Tippt man einen Schritt im Blatt an, rollt die Seite zu seiner Stelle. Das ist
+  der Moment dieser Welle.
 - **Bilder mit Ziffern:** Eingeklebte Aufnahmen aus der Vorführung, darauf Sternchen 1, 2, 3 an den Stellen, die der Schritt meint. Die Ziffern liegen
   als HTML über dem Bild, nicht im Bild.
 - Bewegung nach ADR 0055 „Flüssig“ (WAAPI nur `translate`, `opacity`, `clip-path`; höchstens 350 ms; reduzierte Bewegung sofort).
@@ -29,15 +33,21 @@ Kapitel mit einem echten Bild vor sich. Wer in Ruhe lesen will, nimmt den Band a
    `export default { 'neuigkeit-schreiben': { konto: 'admin', pfad: '/verwaltung/neuigkeiten/neu', breite: 1280, schritt: async (page) => {…},
    ausschnitt: 'main form', marken: ['[name="titel"]', …] } }`. `breite` 390 oder 1280. `ausschnitt` und `marken` sind Selektoren (gern über Rolle und
    Name: `role=button[name="Speichern"]`). Höchstens fünf Marken; ihre Nummern sind die Schrittnummern der Liste, die über dem Bild steht.
+   **Marken haben genau zwei Formen**, weil die Seite sie auch selbst sucht („Zeig es mir“): einfaches CSS für `querySelector` (gern `[name=…]`,
+   `#id`, `data-…`, `aria-…`; keine Playwright-Sonderformen wie `:has-text`) oder `role=<rolle>[name="…"]` mit dem sichtbaren Namen.
 6. **Aufnehmen** `web/scripts/handbuch/aufnehmen.mjs [Basis] [Kennung …]` schreibt `web/public/handbuch/<kennung>.webp` (doppelte Dichte, höchstens
-   90 kB) und `web/src/lib/handbuch/aufnahmen.generated.json` mit Breite, Höhe und Lage der Marken in Prozent.
+   90 kB) und `web/src/lib/handbuch/aufnahmen.generated.json` mit Breite, Höhe, Lage der Marken in Prozent, dazu `pfad` und die Marken selbst (`ziele`)
+   für „Zeig es mir“.
 7. **Nur für uns:** Zwischen `<!-- intern -->` und `<!-- /intern -->` steht, was Betrieb und Entwicklung brauchen (Dateipfade, Schalter, M-Nummern). Der Bau
    lässt es weg. `server.md` und `praesentation.md` kommen gar nicht ins Regal.
 8. **Kopf jeder Datei** (YAML-ähnlich, nur diese Schlüssel): `band`, `bereich` (`verwaltung` | `mein-bereich` | `beide`), `fuer` (Rollen, kommagetrennt),
    `kurz` (ein Satz, höchstens 90 Zeichen), `stand` (JJJJ-MM-TT).
 9. **Orte** `web/src/lib/handbuch/orte.ts`: Pfadmuster → Band und Anker. Ein Test verlangt für jedes Modul der Verwaltung und jeden Bereich von „Mein
    Bereich“ einen Eintrag, und dass jeder Anker existiert.
-10. **Adressen im Text** (`/verwaltung/…`, `/mein-bereich/…`) werden zu Links, wenn die Person die Seite öffnen darf, sonst zu ruhigem Text.
+10. **Übersetzungen** liegen in `web/docs/handbuch/{tr,en}/<band>.md`, haben dieselben Anker und Bildkennungen in derselben Reihenfolge und den
+    Kopfschlüssel `entwurf: ja`. Der Bau schreibt sie nach `buecher.tr.generated.json` und `buecher.en.generated.json`. Die Seite sagt offen, dass es ein
+    Entwurf ist.
+11. **Adressen im Text** (`/verwaltung/…`, `/mein-bereich/…`) werden zu Links, wenn die Person die Seite öffnen darf, sonst zu ruhigem Text.
 
 ## Blöcke
 

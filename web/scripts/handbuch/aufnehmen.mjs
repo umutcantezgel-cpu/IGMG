@@ -113,7 +113,14 @@ async function nimmAuf(kennung, bild) {
       throw new Error(`${Math.round(datei.data.length / 1024)} kB, höchstens ${HOECHSTENS_KB}: Ausschnitt verkleinern`);
     return {
       bild: datei.data,
-      eintrag: { breite: datei.info.width, hoehe: datei.info.height, ...(breit ? {} : { telefon: true }), marken },
+      eintrag: {
+        breite: datei.info.width,
+        hoehe: datei.info.height,
+        ...(breit ? {} : { telefon: true }),
+        marken,
+        pfad: bild.pfad,
+        ziele: bild.marken ?? [],
+      },
     };
   } finally {
     await k.close();

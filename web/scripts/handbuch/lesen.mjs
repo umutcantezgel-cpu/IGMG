@@ -4,6 +4,8 @@
 /** Bleiben Unterlagen für Betrieb und Vortrag und kommen nicht ins Regal */
 export const NICHT_IM_REGAL = ['server', 'praesentation'];
 const KOPF = ['band', 'bereich', 'fuer', 'kurz', 'stand'];
+/** Nur Übersetzungen: `entwurf: ja`, solange niemand aus der Gemeinde sie gelesen hat */
+const KOPF_DARF = [...KOPF, 'entwurf'];
 const BEREICHE = ['verwaltung', 'mein-bereich', 'beide'];
 const ANKER = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -56,6 +58,19 @@ const zellen = (zeile) =>
     .split(/(?<!\\)\|/)
     .map((z) => z.trim());
 
+/**
+ * Marken (Ziffern im Bild und „Zeig es mir“ auf der Seite) haben zwei Formen: `role=<rolle>[name="…"]` oder CSS, das auch der Browser versteht.
+ * Playwright kennt mehr; das würde die Seite nicht finden.
+ */
+export const MARKE_ROLLE = /^role=([a-z]+)\[name="([^"]+)"\]$/;
+export const markeErlaubt = (m) => MARKE_ROLLE.test(m) || !/^role=|:has-text|:text|>>|^text=|^xpath=|:visible|internal:/.test(m);
+
+/** Gerüst eines Bands (Anker und Bilder der Reihe nach): Eine Übersetzung muss dasselbe haben. */
+export const geruest = (band) =>
+  band.kapitel
+    .flatMap((k) => [k, ...k.abschnitte])
+    .map((a) => `#${a.anker} ${a.bloecke.flatMap((b) => (b.art === 'bild' ? [b.bild] : [])).join(' ')}`.trim());
+
 /** Liest einen Band. `fehler` sammelt Meldungen; ohne Kopf ist die Datei noch nicht umgestellt und ergibt `null`. */
 export function leseBand(quelle, datei, fehler, bilder = null) {
   const zeilen = quelle.replace(/\r/g, '').split('\n');
@@ -65,7 +80,7 @@ export function leseBand(quelle, datei, fehler, bilder = null) {
   const kopf = {};
   for (let i = 1; i < kopfEnde; i++) {
     const [, k, w] = zeilen[i].match(/^([a-z]+): *(.+)$/) ?? [];
-    if (!k || !KOPF.includes(k)) melde(i, `Kopf: nur ${KOPF.join(', ')}`);
+    if (!k || !KOPF_DARF.includes(k)) melde(i, `Kopf: nur ${KOPF_DARF.join(', ')}`);
     else kopf[k] = w.replace(/^(['"])(.*)\1$/, '$2').trim();
   }
   for (const k of KOPF) if (!kopf[k]) melde(0, `Kopf: „${k}“ fehlt`);
@@ -82,6 +97,7 @@ export function leseBand(quelle, datei, fehler, bilder = null) {
       .filter(Boolean),
     kurz: kopf.kurz,
     stand: kopf.stand,
+    ...(kopf.entwurf === 'ja' ? { entwurf: true } : {}),
     titel: '',
     vorspann: [],
     kapitel: [],
