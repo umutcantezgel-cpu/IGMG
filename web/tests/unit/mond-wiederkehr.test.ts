@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hijriDatum } from '@/lib/gebetszeiten/hijri';
 import { mondstand } from '@/lib/kalender/mond';
 import { tagPlus } from '@/lib/kalender/raster';
-import { jahreSeit, naechsteWiederkehr, wiederkehren, wiederkehrIcal } from '@/lib/kalender/wiederkehr';
+import { jahreSeit, meinTag, meinTagIcal, naechsteWiederkehr, wiederkehren, wiederkehrIcal } from '@/lib/kalender/wiederkehr';
 
 describe('Ein eigener Tag im Mondjahr', () => {
   it('findet für jeden Tag die erste Wiederkehr, nicht erst die zweite', () => {
@@ -44,6 +44,18 @@ describe('Ein eigener Tag im Mondjahr', () => {
     );
     for (const zeile of datei.split('\r\n')) expect(new TextEncoder().encode(zeile).length).toBeLessThanOrEqual(75);
     expect(datei.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('antwortet auf ein Datum in der Vergangenheit, gestern und in der Zukunft', () => {
+    const a = meinTag('1990-05-12', '2026-12-24', 'de-DE');
+    expect(a).toMatchObject({ datum: 'Samstag, 12. Mai 1990', seit: { sonne: 36, mond: 37 } });
+    expect(a.hijri).toContain('1410');
+    expect(meinTagIcal(a, '2026-12-24', 'Berechnet.').match(/BEGIN:VEVENT/g)).toHaveLength(10);
+    expect(meinTagIcal(a, '2026-12-24', 'Berechnet.')).not.toContain('1410');
+    expect(meinTag('2026-12-23', '2026-12-24', 'de-DE').seit).toBeNull();
+    const spaeter = meinTag('2030-01-01', '2026-12-24', 'de-DE');
+    expect(spaeter.wieder.tag > '2030-12-01').toBe(true);
+    expect(spaeter.seit).toBeNull();
   });
 
   it('nennt den Mond beim Namen', () => {

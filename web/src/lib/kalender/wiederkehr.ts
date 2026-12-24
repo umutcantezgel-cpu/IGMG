@@ -1,10 +1,11 @@
-import { hijriDatum } from '@/lib/gebetszeiten/hijri';
+import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { tagPlus } from './raster';
 
 /**
  * Ein eigener Tag im Mondjahr (Kalenderseite): Wann kehrt derselbe Hidschri-Tag wieder, wie viele Jahre sind nach Sonne und Mond
  * vergangen, und die nächsten Wiederkehren als Kalenderdatei, denn die Kalender der Telefone kennen kein Mondjahr. Reine Funktionen
- * für den Browser; das Datum verlässt ihn nicht. Berechnet nach demselben Kalender wie die Seite (`hijriDatum`).
+ * für den Browser; das Datum verlässt ihn nicht. Berechnet nach demselben Kalender wie die Seite (`hijriDatum`). `MeinTag` lädt diese
+ * Datei erst, wenn jemand das Feld benutzt: Der islamische Kalender kostet im Browser spürbar Rechenzeit (H-L01).
  */
 
 /** Der nächste Tag ab `ab` mit demselben Hidschri-Tag und -Monat. Den 30. gibt es nicht jedes Jahr, dann zählt das Jahr, das ihn hat. */
@@ -64,4 +65,37 @@ export function wiederkehrIcal(titel: string, beschreibung: string, tage: readon
   ]
     .map((z) => `${falte(z)}\r\n`)
     .join('');
+}
+
+const langesDatum = (datum: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${datum}T12:00:00Z`),
+  );
+
+export type MeinTagAntwort = {
+  tag: string;
+  /** „Samstag, 12. Mai 1990“ */
+  datum: string;
+  hijri: string;
+  wieder: { tag: string; datum: string };
+  /** volle Jahre, nur bei einem Tag, der mindestens ein Mondjahr zurückliegt */
+  seit: { sonne: number; mond: number } | null;
+};
+
+/** Alles, was die Kalenderseite zu einem eigenen Datum sagt. Ein Tag in der Zukunft kehrt erst nach sich selbst wieder. */
+export function meinTag(tag: string, heute: string, locale: string): MeinTagAntwort {
+  const wieder = naechsteWiederkehr(tag, tag >= heute ? tagPlus(tag, 1) : heute);
+  const seit = tag < heute ? jahreSeit(tag, heute) : null;
+  return {
+    tag,
+    datum: langesDatum(tag, locale),
+    hijri: hijriText(tag, locale),
+    wieder: { tag: wieder, datum: langesDatum(wieder, locale) },
+    seit: seit && seit.mond > 0 ? seit : null,
+  };
+}
+
+/** Zehn Wiederkehren als Kalenderdatei: der Hidschri-Tag ohne Jahr als Titel, das ursprüngliche Datum in der Beschreibung */
+export function meinTagIcal(a: MeinTagAntwort, heute: string, rechnung: string): string {
+  return wiederkehrIcal(a.hijri.replace(/,?\s*\d{4}.*$/, ''), `${a.datum}. ${rechnung}`, wiederkehren(a.tag, a.wieder.tag, 10), heute);
 }
