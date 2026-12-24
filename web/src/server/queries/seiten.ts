@@ -9,6 +9,7 @@ import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { ladeBilder, medienUrl, type BildKarte } from '@/lib/medien/bild';
 import { gueltigeBloecke, medienIdsAus, type Block } from '@/lib/validierung/bloecke';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
 /**
  * Freie Seiten öffentlich (ADR 0032, MUSTER 2): gecacht mit `TAG.seiten` (+ `TAG.seite(id)`, `TAG.medien`).
@@ -57,7 +58,9 @@ export async function zeitplanLebensdauer(jetzt: Date): Promise<void> {
     .from(s)
     .where(and(eq(s.status, 'veroeffentlicht'), isNull(s.imPapierkorbSeit), gt(s.veroeffentlichenAm, jetzt)));
   if (!naechste?.am) {
-    cacheLife('hours');
+    // Die Menüs hängen an jeder Seite: In der Vorführung zöge „stündlich“ alle Koran- und Hadith-Seiten mit (ADR 0052 Nr. 10)
+    if (vorfuehrung()) cacheLife('days');
+    else cacheLife('hours');
     return;
   }
   const sekunden = Math.min(3600, Math.max(60, Math.ceil((naechste.am.getTime() - jetzt.getTime()) / 1000)));
