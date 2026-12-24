@@ -127,3 +127,8 @@ Nachbauten einzelner Seiten.
 - 24.12.2026: Vierzig Ansichten bei 820 und 1920 px von einem frischen Leser beurteilt. Gemeinsame Ursache der meisten Funde: Ab 768 px griff schon das
   Layout für große Bildschirme. Zehn Stellen gerichtet; auf der Startseite steht keine zwei Monate alte Freitagspredigt mehr. Baupläne für Welle 25
   (`WELLE-25.md`): Dienstwand fürs Ehrenamt, Übungsblatt der Elifbe, Wissen und Projekte, danach fließende Zustandswechsel.
+- 24.12.2026: Wellen 23 und 24 fertig, im Browser gegengelesen und auf dem Arbeitszweig. Von Welle 25 stehen die fließenden Zustandswechsel und das
+  Übungsblatt der Elifbe. Vier Leser haben die ganze Seite noch einmal angesehen (33 Vorschläge); daraus Welle 26.
+- 24.12.2026: Seitenwechsel im Film Bild für Bild geprüft: Aus der Mitte einer Seite stand über der alten Seite für eine Zehntelsekunde ein weißer
+  Streifen, bei Sprungmarken kam das Fenster von der falschen Seite. Behoben (ADR 0055 „Flüssig“ Nr. 40). Wer am Spendenstein „Für unsere Moschee“
+  tippt, findet im Kontaktformular den Betreff und die Bitte um die Bankverbindung schon vor.

@@ -1,8 +1,9 @@
 import '@/app/gestaltung/spende.css';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/link';
 import { stern } from '@/lib/ornament/geometrie';
+import { BriefLink } from './BriefLink';
+import { spendenbrief } from './brief';
 import { Muenze } from './Spendenstein';
 
 const WEG = 'schlitz-weg flex items-center gap-x-4 text-tinte no-underline outline-tinte hover:text-tinte';
@@ -50,12 +51,12 @@ function Zeile({ Pfeil, text }: { Pfeil: typeof ArrowDown; text: string }) {
 
 /**
  * Drei Münzschlitze im Stein (Welle 17): die Wege, auf denen man geben kann, gleich unter der Überschrift. „Für unsere Moschee“
- * führt zur Bankverbindung oder, solange keine hinterlegt ist, zum Brief an die Gemeinde; die beiden anderen Wege stehen weiter
+ * führt zur Bankverbindung oder, solange keine hinterlegt ist, mit vorbereitetem Brief zum Kontaktformular; die beiden anderen Wege stehen weiter
  * unten auf der Seite. Unter dem Zeiger und beim Fokus steht eine Münze im Schlitz, beim Drücken fällt sie hinein, und die
  * nächste rückt nach. Alles CSS (`spende.css`), der Sprung wartet nicht darauf.
  */
 export async function Schlitze({ mitBank, mitZakat }: { mitBank: boolean; mitZakat: boolean }) {
-  const t = await getTranslations('spenden.wege');
+  const [t, zurGemeinde] = await Promise.all([getTranslations('spenden.wege'), spendenbrief()]);
   return (
     <ul aria-label={t('label')} data-taglicht="" className="schlitz-stein mt-1 mb-4 w-full max-w-xl">
       <li>
@@ -64,9 +65,9 @@ export async function Schlitze({ mitBank, mitZakat }: { mitBank: boolean; mitZak
             <Zeile Pfeil={ArrowDown} text={t('moschee')} />
           </a>
         ) : (
-          <Link href={{ pathname: '/kontakt', hash: 'nachricht' }} className={WEG}>
+          <BriefLink {...zurGemeinde} className={WEG}>
             <Zeile Pfeil={ArrowRight} text={t('moschee')} />
-          </Link>
+          </BriefLink>
         )}
       </li>
       <li>

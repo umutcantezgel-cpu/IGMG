@@ -15,6 +15,7 @@ import { Oeffnungszeiten } from '@/components/website/kontakt/Oeffnungszeiten';
 import { Umschlag } from '@/components/website/kontakt/Umschlag';
 import { PageHeader } from '@/components/website/PageHeader';
 import { JsonLd } from '@/components/website/JsonLd';
+import { Muenze } from '@/components/website/spenden/Spendenstein';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import type { Locale } from '@/i18n/routing';
 import { gemeindeGraph } from '@/lib/seo/jsonld';
@@ -71,7 +72,14 @@ export default async function KontaktSeite() {
         }
       >
         <FormularInsel aktion={sendeKontakt} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
-          <Mitgebracht text={tk('mitgebracht')} />
+          <Mitgebracht
+            text={tk('mitgebracht')}
+            muenze={
+              <svg viewBox="-38 -38 82 78">
+                <Muenze />
+              </svg>
+            }
+          />
           <KontaktFormular sprache={sprache} />
         </FormularInsel>
       </Brief>

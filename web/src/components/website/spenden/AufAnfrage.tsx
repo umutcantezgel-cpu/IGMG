@@ -1,8 +1,9 @@
 import '@/app/gestaltung/spende.css';
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/link';
 import { stern } from '@/lib/ornament/stern';
+import { BriefLink } from './BriefLink';
+import { spendenbrief } from './brief';
 
 /** Offener Umschlag, aus dem ein Briefbogen kommt; das Siegel ist ein Achtstern */
 function Briefbild() {
@@ -38,7 +39,7 @@ function Briefbild() {
  * Bankdaten, kein QR-Code, keine Platzhalter „[…]“.
  */
 export async function AufAnfrage() {
-  const t = await getTranslations('spenden');
+  const [t, zurGemeinde] = await Promise.all([getTranslations('spenden'), spendenbrief()]);
   return (
     <section
       aria-labelledby="spenden-platzhalter"
@@ -50,13 +51,13 @@ export async function AufAnfrage() {
           {t('platzhalter.titel')}
         </h2>
         <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('platzhalter.text')}</p>
-        <Link
-          href={{ pathname: '/kontakt', hash: 'nachricht' }}
+        <BriefLink
+          {...zurGemeinde}
           className="mt-2 inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
         >
           {t('platzhalter.kontaktLink')}
           <ArrowRight aria-hidden className="size-5" />
-        </Link>
+        </BriefLink>
       </div>
       <Briefbild />
     </section>
