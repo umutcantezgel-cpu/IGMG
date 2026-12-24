@@ -881,6 +881,12 @@
   opacity: 0;
   scale: 0.96;
 }
+/* Sie geht rasch: Ihre Worte sollen nicht über dem Vers stehen bleiben */
+@media (width >= 48rem) {
+  .wortkarte:not(:popover-open) {
+    transition-duration: var(--dauer-rueckmeldung);
+  }
+}
 @starting-style {
   .wortkarte:popover-open {
     opacity: 0;
@@ -951,19 +957,21 @@
     border-radius: var(--radius-pill);
     background: var(--color-rand);
   }
+  /* Das Blatt fährt deckend herauf und hinunter: Halb durchsichtig stünden seine Worte im Vers */
   .wortkarte:not(:popover-open) {
+    opacity: 1;
     scale: 1;
-    translate: 0 1.5rem;
+    translate: 0 100%;
   }
   @starting-style {
     .wortkarte:popover-open {
+      opacity: 1;
       scale: 1;
-      translate: 0 1.5rem;
+      translate: 0 100%;
     }
   }
   .wortkarte {
     transition:
-      opacity var(--dauer-wechsel) var(--ease-eintritt),
       translate var(--dauer-wechsel) var(--ease-eintritt),
       display var(--dauer-wechsel) allow-discrete,
       overlay var(--dauer-wechsel) allow-discrete;
@@ -1265,8 +1273,12 @@ dialog.regel-leiste::backdrop {
     scale: 1;
     translate: none;
   }
+  .wortkarte:not(:popover-open) {
+    opacity: 0;
+  }
   @starting-style {
     .wortkarte:popover-open {
+      opacity: 0;
       scale: 1;
       translate: none;
     }

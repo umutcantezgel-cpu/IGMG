@@ -8,30 +8,34 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
 });
 
-/** Tippt und liest im selben Augenblick, was sich bewegt und wie lange */
-const tippe = (page: Page, knopf: string) =>
-  page.evaluate((wahl) => {
-    const taste = document.querySelector<HTMLElement>(wahl);
-    // Bewegt wird nur, was im Bild ist
-    taste?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    taste?.click();
-    return document
-      .getAnimations()
-      .filter((a) => a.id === 'gleitet')
-      .map((a) => ({
-        ende: Number(a.effect?.getComputedTiming().endTime),
-        werte: Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]!),
-      }));
-  }, knopf);
+/** Tippt und liest im selben Augenblick, was sich bewegt und wie lange; `imBild` steht beim Tipp mitten im Fenster */
+const tippe = (page: Page, knopf: string, imBild: string) =>
+  page.evaluate(
+    ([wahl, ort]) => {
+      const taste = document.querySelector<HTMLElement>(wahl!);
+      // Bewegt wird nur, was im Bild ist: Zwischen den Knöpfen und der Liste liegt der Wochenteppich
+      document.querySelector(ort!)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      taste?.click();
+      return document
+        .getAnimations()
+        .filter((a) => a.id === 'gleitet')
+        .map((a) => ({
+          ende: Number(a.effect?.getComputedTiming().endTime),
+          werte: Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]!),
+        }));
+    },
+    [knopf, imBild],
+  );
 
 const FILTER = 'main button[aria-pressed="false"]';
+const ZEILE = 'main li[data-kategorie]';
 
 test('Filter: ein Zug, höchstens 350 ms, danach bleibt nichts übrig', async ({ page }) => {
   await page.goto('/veranstaltungen');
   // Der Teil mit den Wegen lädt nach der Seite; bis dahin wechselt die Liste ohne Weg
-  await expect.poll(async () => (await tippe(page, FILTER)).length, { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await tippe(page, FILTER, ZEILE)).length, { timeout: 15_000 }).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === 'gleitet').length)).toBe(0);
-  const wege = await tippe(page, FILTER);
+  const wege = await tippe(page, FILTER, ZEILE);
   for (const weg of wege) {
     expect(weg.ende).toBeLessThanOrEqual(350);
     expect(
@@ -49,7 +53,7 @@ test('Mit reduzierter Bewegung wechselt die Liste ohne Weg', async ({ page }) =>
   const vorher = await gedrueckt.textContent();
   await expect
     .poll(async () => {
-      expect(await tippe(page, FILTER)).toEqual([]);
+      expect(await tippe(page, FILTER, ZEILE)).toEqual([]);
       return gedrueckt.textContent();
     })
     .not.toBe(vorher);
