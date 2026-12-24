@@ -20,6 +20,9 @@ ihm die Bauanleitung fehlte.
    Funktionen“: Bilder ohne Umrechnung, keine Aufnahme in Suchmaschinen, Cache-Profile der Vorführung.
 4. **Größe:** Eine Funktion darf ausgepackt 250 MB haben, Netlify legt alles in eine. Die Sprachdaten aus `.vercelignore` löscht das Skript
    deshalb vor dem Bau.
+5. **Speicher im Bau:** Node bekommt dort 2 GB, zu wenig für die Typprüfung in `next build`. `NODE_OPTIONS` in `netlify.toml` gibt ihr 4 GB.
+6. **Kopfzeilen für Dateien aus `public`:** Netlify liefert sie selbst aus, die Regeln aus `next.config.ts` erreichen sie nicht. Was sie
+   brauchen (Einbettungsregel für den Worker der Sprechübung, Cache), steht deshalb noch einmal in `netlify.toml`.
 
 ## Kosten
 
@@ -31,4 +34,6 @@ nach `main` bringen.
 
 - Adresse: Name des Projekts bei Netlify. Wer ihn dort ändert, baut danach einmal neu, sonst zeigen Vorschaubilder und Links auf die alte.
 - Die zeitgesteuerten Aufgaben aus `vercel.json` laufen auf Netlify nicht. Die Vorführung braucht sie nicht.
+- Der erste Aufruf nach einer Lieferung oder längerer Ruhe dauert bis zu 20 Sekunden, weil die Funktion erst ihre Datenbank auspackt. Danach
+  kommen öffentliche Seiten in etwa 0,2 Sekunden aus dem Zwischenspeicher, die Verwaltung braucht 1 bis 2. Vor einer Vorführung einmal öffnen.
 - An der Sperre für Vercel ändert sich nichts.
