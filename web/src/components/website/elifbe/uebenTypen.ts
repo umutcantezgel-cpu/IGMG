@@ -1,3 +1,4 @@
+import type { VorratSilbe } from '@/lib/elifbe/lektionsvorrat';
 import type { FormArt, UebungsArt, UebungsDaten } from '@/lib/elifbe/uebung';
 
 /** Texte der Übungsinsel (vom Server; Platzhalter {nr}, {anzahl}, {antwort}, {name} ersetzt die Insel selbst). */
@@ -62,7 +63,16 @@ export type SpurGlyphe = {
   zuege: { d: string; breite: number }[];
 };
 
-export type UebenDaten = UebungsDaten & { spur: SpurGlyphe[] };
+/** Runde zu einer Lektion (`#lektion-1`): nur ihre Silben, danach geht es zur nächsten */
+export type LektionsRunde = {
+  slug: string;
+  /** „Lektion 1 · Fatha (Üstün)“ */
+  zeile: string;
+  silben: VorratSilbe[];
+  danach: { href: string; knopf: string; titel?: string; zeichen?: string };
+};
+
+export type UebenDaten = UebungsDaten & { spur: SpurGlyphe[]; lektionen: LektionsRunde[] };
 
 /** Länge einer Runde. */
 export const RUNDE = 8;

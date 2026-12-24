@@ -30,15 +30,15 @@ export function alsPng(svg: string, b: number, h: number, name: string): Promise
 
 /**
  * Bild behalten: Auf Telefon und Tablet öffnet sich das Teilen-Feld des Geräts (dort steht „Bild sichern“), sonst lädt der
- * Browser die Datei herunter.
+ * Browser die Datei herunter. `false`, wenn das Teilen-Feld ohne Wahl wieder zuging: Dann ist nichts gesichert.
  */
-export async function behalte(datei: File): Promise<void> {
+export async function behalte(datei: File): Promise<boolean> {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [datei] })) {
     try {
       await navigator.share({ files: [datei] });
-      return;
+      return true;
     } catch (fehler) {
-      if (fehler instanceof DOMException && fehler.name === 'AbortError') return;
+      if (fehler instanceof DOMException && fehler.name === 'AbortError') return false;
     }
   }
   const adresse = URL.createObjectURL(datei);
@@ -47,4 +47,5 @@ export async function behalte(datei: File): Promise<void> {
   a.download = datei.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(adresse), 10_000);
+  return true;
 }

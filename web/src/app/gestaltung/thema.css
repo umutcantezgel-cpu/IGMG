@@ -36,6 +36,10 @@
   padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 14);
 }
 @media (width >= 64rem) {
+  /* Grund unter den Glasuren: Die weiße Kapitelleiste steht nie auf Papier, auch nicht, wenn sie länger ist als das Blatt */
+  .akkase {
+    background: var(--color-zypresse);
+  }
   .akkase-raster {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
@@ -70,6 +74,9 @@
   }
 }
 @media print {
+  .akkase {
+    background: none;
+  }
   .akkase-feld::before,
   .kapitel-leiste {
     display: none;

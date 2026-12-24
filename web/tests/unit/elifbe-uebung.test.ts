@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUCHSTABEN, formen, zeichen } from '@/lib/elifbe/alphabet';
+import { LEKTIONEN } from '@/lib/elifbe/lektionen';
+import { lektionsvorrat } from '@/lib/elifbe/lektionsvorrat';
 import { silbentafel, zufall } from '@/lib/elifbe/silben';
 import {
   aufgabe,
@@ -33,6 +35,29 @@ const daten: UebungsDaten = {
   ),
   spurBuchstaben: ['be', 'dal'],
 };
+
+describe('Üben, was in der Lektion stand (Welle 26)', () => {
+  it.each(LEKTIONEN.map((l) => [l.nr, l] as const))(
+    'Lektion %i: acht verschiedene Silben, alle aus ihrer Tafel, je vier Antworten',
+    (_nr, l) => {
+      const tafel = new Set(silbentafel(BUCHSTABEN, l.arten).flatMap(({ silben }) => silben.flatMap((s) => s?.text ?? [])));
+      for (const sprache of ['de', 'tr', 'en'] as const) {
+        const silben = lektionsvorrat(l, sprache).map(([text, umschrift, buchstabe]) => ({ text, umschrift, buchstabe }));
+        expect(silben).toHaveLength(tafel.size);
+        for (let saat = 1; saat <= 20; saat++) {
+          const aufgaben = runde(['lesen'], { ...daten, silben }, zufall(saat));
+          expect(new Set(aufgaben.map((a) => a.ziel)).size).toBe(8);
+          for (const a of aufgaben) {
+            if (a.art !== 'lesen') throw new Error(a.art);
+            expect(tafel.has(a.zeige)).toBe(true);
+            expect(new Set(a.optionen.map((o) => o.text)).size).toBe(4);
+            expect(istRichtig(a, a.ziel)).toBe(true);
+          }
+        }
+      }
+    },
+  );
+});
 
 describe('Übungen (H-E03)', () => {
   it('Antworten: vier verschiedene Texte, das Ziel ist dabei', () => {

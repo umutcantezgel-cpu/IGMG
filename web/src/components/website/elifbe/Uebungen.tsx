@@ -1,6 +1,8 @@
 'use client';
 
 import '@/app/gestaltung/karalama.css';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BLATT, legeAb, leseBlatt, satz } from '@/lib/elifbe/karalama';
 import {
@@ -17,7 +19,7 @@ import { boxenVon, Streifen } from './Blatt';
 import { abonniereBlatt, blattRoh, speichereBlatt } from './blattspeicher';
 import { meldeFortschritt } from './Fortschrittswand';
 import { Nachspuren } from './Nachspuren';
-import { fuelle, RUNDE, type UebenDaten, type UebenTexte } from './uebenTypen';
+import { fuelle, type LektionsRunde, RUNDE, type UebenDaten, type UebenTexte } from './uebenTypen';
 
 const Blattansicht = lazy(() => import('./Blattansicht'));
 
@@ -60,6 +62,8 @@ const FLAECHE: Record<Exclude<UebungsArt, 'nachspuren'>, string> = {
   lesen: 'bg-gruen-950 text-weiss',
 };
 
+const ZWEITKNOPF = 'border-2 border-gruen-950 text-gruen-950 hover:bg-gruen-950 hover:text-weiss';
+
 type Phase = 'frage' | 'richtig' | 'falsch';
 
 /**
@@ -74,11 +78,14 @@ export function Uebungen({
   daten,
   texte,
   zurueck,
+  lektion,
 }: {
   arten: UebungsArt[];
   daten: UebenDaten;
   texte: UebenTexte;
   zurueck: () => void;
+  /** Runde zu einer Lektion: Ihr Name steht über den Aufgaben, danach führt der Hauptknopf zur nächsten */
+  lektion?: LektionsRunde;
 }) {
   const [aufgaben, setAufgaben] = useState<Aufgabe[]>(() => runde(arten, daten, Math.random, RUNDE));
   const [nr, setNr] = useState(0);
@@ -100,8 +107,12 @@ export function Uebungen({
   const a = aufgaben[nr];
   const fertig = nr >= aufgaben.length;
 
+  // Nur so weit rollen, dass „Weiter“ über der unteren Leiste steht: Der Fokus allein höbe ihn in die Mitte und das Geschriebene aus dem Bild
   useEffect(() => {
-    if (phase !== 'frage') weiterKnopf.current?.focus();
+    if (phase === 'frage') return;
+    weiterKnopf.current?.focus({ preventScroll: true });
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    weiterKnopf.current?.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' });
   }, [phase]);
 
   // Neue Aufgabe: Passt sie nicht ganz auf den Schirm, beginnt sie an seiner Oberkante
@@ -185,26 +196,47 @@ export function Uebungen({
 
   if (fertig || !a) {
     const richtig = ergebnisse.filter(Boolean).length;
+    // Am breiten Schirm steht die nächste Lektion als Fläche neben dem Ergebnis, so groß wie eben noch die Silbe
+    const voraus = lektion?.danach.titel;
     return (
-      <section aria-labelledby="ueben-fertig" className="flex flex-col items-start gap-6 rounded-lg bg-gold p-6 text-tinte md:p-12">
+      <section
+        aria-labelledby="ueben-fertig"
+        className={`flex flex-col items-start gap-6 rounded-lg bg-gold p-5 text-tinte md:p-12 ${voraus ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-12' : ''}`}
+      >
         <h2 id="ueben-fertig" ref={titel} tabIndex={-1} className="text-display-1 outline-none">
           {texte.fertigTitel}
         </h2>
         {sterne}
         <p className="max-w-text text-24 leading-snug">{texte.fertig[richtig] ?? ''}</p>
+        {lektion ? (
+          <Link
+            href={lektion.danach.href}
+            className={`flex w-full max-w-120 druck flex-col justify-between gap-1 rounded-lg bg-gruen-950 px-5 py-4 text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss motion-safe:[animation:auftritt_var(--dauer-wechsel)_var(--ease-eintritt)_var(--dauer-wechsel)_backwards] md:px-7 md:py-5 ${voraus ? 'lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:h-full lg:max-w-none lg:p-8' : ''}`}
+          >
+            <span className="flex min-h-10 items-center justify-between gap-3 text-18 font-bold md:text-24">
+              {lektion.danach.knopf}
+              <ArrowRight aria-hidden className="size-7 shrink-0" />
+            </span>
+            {voraus ? (
+              <span className="flex items-center justify-between gap-4 text-gold">
+                <span className="font-display text-30 leading-tight font-bold md:text-36">{voraus}</span>
+                {/* Ein Blick voraus: Be mit dem Zeichen der nächsten Lektion */}
+                <span aria-hidden lang="ar" dir="rtl" className="shrink-0 text-48 leading-[1.8] lg:text-[length:8rem]">
+                  {lektion.danach.zeichen}
+                </span>
+              </span>
+            ) : null}
+          </Link>
+        ) : null}
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={neueRunde}
-            className="min-h-14 druck rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss hover:bg-gruen-800"
+            className={`min-h-14 druck rounded-pill px-7 text-20 font-bold ${lektion ? ZWEITKNOPF : 'bg-gruen-950 text-weiss hover:bg-gruen-800'}`}
           >
             {texte.nochEineRunde}
           </button>
-          <button
-            type="button"
-            onClick={zurueck}
-            className="min-h-14 druck rounded-pill border-2 border-gruen-950 px-7 text-20 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss"
-          >
+          <button type="button" onClick={zurueck} className={`min-h-14 druck rounded-pill px-7 text-20 font-bold ${ZWEITKNOPF}`}>
             {texte.andereUebung}
           </button>
         </div>
@@ -222,7 +254,11 @@ export function Uebungen({
   }
 
   const kopf = (
-    <div className="karalama-kopf flex flex-wrap items-center justify-between gap-3 border-b-2 border-tinte pb-4 lg:col-span-full">
+    // `karalama-kopf` nennt eine Zelle des Schreibtischs: Im Raster der übrigen Aufgaben gibt es sie nicht, dort geht der Kopf über die ganze Breite
+    <div
+      className={`flex flex-wrap items-center justify-between gap-3 border-b-2 border-tinte pb-4 ${a.art === 'nachspuren' ? 'karalama-kopf' : 'lg:col-span-full'}`}
+    >
+      {lektion ? <p className="basis-full text-18 leading-snug font-bold text-gruen-800 md:text-20">{lektion.zeile}</p> : null}
       <span className="font-display text-20 font-bold md:text-24">{fuelle(texte.aufgabe, { nr: nr + 1, anzahl: aufgaben.length })}</span>
       {nurSpur ? null : sterne}
     </div>

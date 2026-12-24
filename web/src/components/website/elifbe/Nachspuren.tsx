@@ -99,8 +99,9 @@ export function Nachspuren({
     if (zeiger.current !== e.pointerId || !zug) return;
     zeiger.current = null;
     if (bewerteSpur(spur.current, proben(), Math.max(70, zug.breite * 0.7)).ok) return nimm(spur.current);
-    // Der Zug verblasst, statt plötzlich zu fehlen
-    setFast((f) => ({ nr: f.nr + 1, d: tinte.current?.getAttribute('d') ?? '' }));
+    // Der Zug verblasst, statt plötzlich zu fehlen. Erst lesen, dann leeren: React rechnet den neuen Zustand oft erst später aus
+    const d = tinte.current?.getAttribute('d') ?? '';
+    setFast((f) => ({ nr: f.nr + 1, d }));
     tinte.current?.setAttribute('d', '');
   }
 

@@ -14,6 +14,7 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { haraka, type HarakaSchluessel } from '@/lib/elifbe/alphabet';
 import { buchstabenDer, LEKTIONEN, type Lektion } from '@/lib/elifbe/lektionen';
+import { lektionsvorrat } from '@/lib/elifbe/lektionsvorrat';
 import { RIEGEL } from '@/lib/elifbe/schloss';
 import { schlossringe } from '@/lib/elifbe/schlossringe';
 import { lesereihen, type SilbenArt, silbeFuer, silbentafel } from '@/lib/elifbe/silben';
@@ -273,7 +274,10 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
             </ol>
           </details>
           <Link
-            href="/elifbe/ueben"
+            // Geübt wird gleich, was hier stand
+            href={
+              lektionsvorrat(lektion, sprache).length ? { pathname: '/elifbe/ueben', hash: `lektion-${lektion.slug}` } : '/elifbe/ueben'
+            }
             className="inline-flex min-h-14 druck items-center gap-3 self-start rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte"
           >
             {t('lektion.ueben')}

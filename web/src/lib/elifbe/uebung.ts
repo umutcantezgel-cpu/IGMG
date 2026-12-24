@@ -96,13 +96,14 @@ export function aufgabe(art: UebungsArt, d: UebungsDaten, z: Zufall): Aufgabe {
   }
 }
 
-/** Eine Runde mit `anzahl` Aufgaben; bei mehreren Arten abwechselnd, kein Ziel zweimal direkt hintereinander. */
+/** Eine Runde mit `anzahl` Aufgaben; bei mehreren Arten abwechselnd, jedes Ziel nur einmal, solange der Vorrat reicht. */
 export function runde(arten: readonly UebungsArt[], d: UebungsDaten, z: Zufall, anzahl = 8): Aufgabe[] {
   const liste: Aufgabe[] = [];
   for (let i = 0; liste.length < anzahl && i < anzahl * 10; i++) {
     const a = aufgabe(arten[liste.length % arten.length] as UebungsArt, d, z);
-    const vorige = liste.at(-1);
-    if (vorige && vorige.ziel === a.ziel) continue;
+    // Kleiner Vorrat (Nachspuren): Dann darf ein Ziel wiederkommen, nur nicht direkt hintereinander
+    const gesperrt = i < anzahl * 5 ? liste : liste.slice(-1);
+    if (gesperrt.some((v) => v.ziel === a.ziel)) continue;
     liste.push(a);
   }
   return liste;

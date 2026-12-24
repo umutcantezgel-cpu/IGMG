@@ -83,6 +83,27 @@ test.describe('Übungen', () => {
     await expect(page.getByRole('heading', { name: T.ueben.fertigTitel })).toBeVisible();
     await expect(page.getByRole('button', { name: T.ueben.nochEineRunde })).toBeVisible();
   });
+
+  test('Lektion 1, „Jetzt üben“: acht Silben mit Fatha, danach führt der Hauptknopf zur Lektion 2 (Welle 26)', async ({ page }) => {
+    await page.goto('/elifbe/lektion/1');
+    await page.getByRole('link', { name: T.lektion.ueben }).click();
+    await expect(page).toHaveURL(/\/elifbe\/ueben#lektion-1$/);
+    await expect(page.getByText(T.ueben.lektionZeile.replace('{nr}', '1').replace('{titel}', T.lektionen.fatha.titel))).toBeVisible();
+    const gesehen = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      // U+064E: das Lesezeichen dieser Lektion
+      const silbe = (await frage(page).locator('p[lang="ar"]').textContent()) ?? '';
+      expect(silbe).toMatch(/^.\u064e$/u);
+      gesehen.add(silbe);
+      await frage(page).locator('.grid button').first().click();
+      await frage(page).getByRole('button', { name: T.ueben.weiter, exact: true }).click();
+    }
+    expect(gesehen.size).toBe(8);
+    await expect(page.getByRole('button', { name: T.ueben.nochEineRunde })).toBeVisible();
+    await page.getByRole('link', { name: new RegExp(`^${T.ueben.weiterLektion.replace('{nr}', '2')}`) }).click();
+    await expect(page).toHaveURL(/\/elifbe\/lektion\/2$/);
+    await expect(page.getByRole('heading', { level: 1, name: T.lektionen.kasra.titel })).toBeVisible();
+  });
 });
 
 /** Fährt den gezeigten Zug nach (aus der Geometrie des Pfads, in Bildschirmkoordinaten) */
@@ -131,13 +152,16 @@ test.describe('Übungsblatt (Karalama)', () => {
     page.on('request', (r) => {
       if (r.method() !== 'GET' || r.postData()) gesendet.push(`${r.method()} ${r.url()}`);
     });
-    // Ein kurzer Strich am falschen Ort zählt nicht
+    // Ein kurzer Strich am falschen Ort zählt nicht; das sagt die Übung auch beim zweiten Mal
     const feld = (await page.locator('.karalama-feld').boundingBox())!;
-    await page.mouse.move(feld.x + 12, feld.y + feld.height - 12);
-    await page.mouse.down();
-    await page.mouse.move(feld.x + 60, feld.y + feld.height - 12, { steps: 4 });
-    await page.mouse.up();
-    await expect(frage(page).getByRole('status')).toHaveText(T.ueben.spurNochmal);
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.move(feld.x + 12, feld.y + feld.height - 12);
+      await page.mouse.down();
+      await page.mouse.move(feld.x + 60, feld.y + feld.height - 12, { steps: 4 });
+      await page.mouse.up();
+      await expect(frage(page).getByRole('status')).toHaveText(T.ueben.spurNochmal);
+    }
+    await expect(page.locator('.karalama-verblasst')).toHaveCount(1);
     await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(0);
 
     await spureNach(page);
@@ -152,6 +176,23 @@ test.describe('Übungsblatt (Karalama)', () => {
     await page.getByRole('button', { name: T.ueben.vergessen }).click();
     await expect(page.getByText(B.leer)).toBeVisible();
     expect(await page.evaluate((k) => localStorage.getItem(k), UEBUNGSBLATT)).toBeNull();
+  });
+
+  test('am Tablet hochkant bleibt das Geschriebene stehen, wenn „Weiter“ erscheint', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/elifbe/ueben');
+    await nachspuren(page).click();
+    await expect(frage(page).getByRole('heading')).toBeFocused();
+    await spureNach(page);
+    const weiter = frage(page).getByRole('button', { name: T.ueben.weiter, exact: true });
+    await expect(weiter).toBeFocused();
+    // Bis das Rollen ruht
+    await expect(async () => {
+      const oben = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => scrollY)).toBe(oben);
+    }).toPass();
+    for (const teil of [page.locator('.karalama-feld'), zeile(page, 1), weiter]) await expect(teil).toBeInViewport({ ratio: 1 });
   });
 
   test('nur mit der Tastatur: „Zug für mich zeichnen“ schreibt einen Buchstaben, die Runde endet mit dem Blatt', async ({ page }) => {

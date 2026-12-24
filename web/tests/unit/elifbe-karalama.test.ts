@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { behalte } from '../../src/components/website/werkstatt/teile';
 import glyphen from '../../src/lib/elifbe/glyphen.json';
 import {
   BLATT,
@@ -119,5 +120,18 @@ describe('Übungsblatt der Elifbe', () => {
     )
       blatt = legeAb(blatt, wuerfel(), [zug]);
     expect(JSON.stringify(blatt).length).toBeLessThan(20_000);
+  });
+});
+
+describe('Als Bild sichern am Telefon', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('Abbrechen im Teilen-Feld gilt nicht als gesichert, sonst wäre „Neues Blatt“ ohne Nachfrage', async () => {
+    const teilen = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new DOMException('', 'AbortError')).mockResolvedValueOnce();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('navigator', { canShare: () => true, share: teilen });
+    const datei = new File([], 'blatt.png');
+    expect(await behalte(datei)).toBe(false);
+    expect(await behalte(datei)).toBe(true);
   });
 });

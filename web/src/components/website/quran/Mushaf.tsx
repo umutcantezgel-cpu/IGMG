@@ -51,6 +51,16 @@ export function Buch({ gelesen, children }: { gelesen: number; children: ReactNo
       <span aria-hidden className="buch-rahmen" data-seite="rechts">
         <Unwan id="unwan-rechts" className="size-full" />
       </span>
+      {/* Lesebändchen: hängt, sobald auf dieser Seite ein Lesezeichen liegt (`buchband.ts`); unten drei Stücke, die nachschwingen */}
+      <span aria-hidden className="buchband">
+        <span className="buchband-stoff">
+          <i>
+            <i>
+              <i />
+            </i>
+          </i>
+        </span>
+      </span>
       <span aria-hidden className="buch-faden">
         <i />
       </span>

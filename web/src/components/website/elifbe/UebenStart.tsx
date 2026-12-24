@@ -8,10 +8,13 @@ const Uebungen = lazy(() => import('./Uebungen').then((m) => ({ default: m.Uebun
 
 /**
  * Wer durch das Tor in „Mein Bereich“ kommt (`#uebung`), steht gleich in der Übung, die auf diesem Gerät zuletzt lief, sonst in einer
- * gemischten Runde (Welle 20). Alle anderen wählen selbst.
+ * gemischten Runde (Welle 20). Wer aus einer Lektion kommt (`#lektion-1`), übt ihre Silben (Welle 26). Alle anderen wählen selbst.
  */
-function ausDemTor(): UebungsArt | 'alle' | null {
-  if (location.hash !== '#uebung') return null;
+const TOR = /^#(uebung|lektion-\d+)$/;
+function ausDemTor(): UebungsArt | 'alle' | `lektion-${string}` | null {
+  const tor = TOR.exec(location.hash)?.[1];
+  if (!tor) return null;
+  if (tor !== 'uebung') return tor as `lektion-${string}`;
   try {
     return leseFortschritt(localStorage.getItem(FORTSCHRITT_SCHLUESSEL)).zuletzt ?? 'alle';
   } catch {
@@ -22,6 +25,8 @@ function abonniereAdresse(rueckruf: () => void) {
   addEventListener('hashchange', rueckruf);
   return () => removeEventListener('hashchange', rueckruf);
 }
+
+const NUR_LESEN: UebungsArt[] = ['lesen'];
 
 /** Glasur je Übungsart; `alle` ist die große goldene Platte. Alle Paare tragen Text (≥ 4,5:1). */
 const PLATTE: Record<UebungsArt | 'alle', string> = {
@@ -53,11 +58,18 @@ function bilder(daten: UebenDaten): Record<UebungsArt | 'alle', string> {
 export function UebenStart({ daten, texte }: { daten: UebenDaten; texte: UebenTexte }) {
   const [gewaehlt, setGewaehlt] = useState<{ arten: UebungsArt[] | null }>({ arten: null });
   const tor = useSyncExternalStore(abonniereAdresse, ausDemTor, () => null);
-  const arten = gewaehlt.arten ?? (tor === 'alle' ? [...UEBUNGS_ARTEN] : tor ? [tor] : null);
+  const lektion = daten.lektionen.find((l) => `lektion-${l.slug}` === tor);
+  const vomTor = (): UebungsArt[] | null => {
+    if (tor === 'alle') return [...UEBUNGS_ARTEN];
+    const art = UEBUNGS_ARTEN.find((a) => a === tor);
+    return art ? [art] : null;
+  };
+  // Die Lektion geht vor: Next hält die Seite im Hintergrund, und dort kann noch eine andere Übung offen sein
+  const arten = lektion ? NUR_LESEN : (gewaehlt.arten ?? vomTor());
 
   function zurueck() {
     // Zur Auswahl: Die Adresse führt nicht noch einmal in die Übung
-    if (location.hash === '#uebung') history.replaceState(null, '', location.pathname + location.search);
+    if (TOR.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     setGewaehlt({ arten: null });
   }
 
@@ -70,7 +82,16 @@ export function UebenStart({ daten, texte }: { daten: UebenDaten; texte: UebenTe
           </p>
         }
       >
-        <Uebungen arten={arten} daten={daten} texte={texte} zurueck={zurueck} />
+        <Uebungen
+          key={lektion?.slug}
+          arten={arten}
+          daten={
+            lektion ? { ...daten, silben: lektion.silben.map(([text, umschrift, buchstabe]) => ({ text, umschrift, buchstabe })) } : daten
+          }
+          texte={texte}
+          zurueck={zurueck}
+          lektion={lektion}
+        />
       </Suspense>
     );
   }

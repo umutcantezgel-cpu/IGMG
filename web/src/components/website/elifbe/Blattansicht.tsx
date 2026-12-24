@@ -14,7 +14,7 @@ const HAUPT =
 const NEBEN =
   'inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-3 rounded-pill border-2 border-gruen-950 px-7 text-20 font-bold text-gruen-950 hover:bg-gruen-950 hover:text-weiss';
 const LEISE =
-  'min-h-12 cursor-pointer text-18 font-bold text-gruen-950 underline decoration-weiss decoration-2 underline-offset-6 hover:decoration-gruen-950';
+  'min-h-12 min-w-12 cursor-pointer text-18 font-bold text-gruen-950 underline decoration-weiss decoration-2 underline-offset-6 hover:decoration-gruen-950';
 
 /**
  * Das ganze Übungsblatt auf dem Schreibtisch (lädt erst nach einer Runde): Solange Platz ist, geht es weiter; ein volles Blatt bekommt
@@ -68,8 +68,7 @@ export default function Blattansicht({
       const quelle = new XMLSerializer()
         .serializeToString(kopie)
         .replace(/var\((--[\w-]+)\)/g, (_, name: string) => stil.getPropertyValue(name).trim());
-      await behalte(await alsPng(quelle, BLATT.b, BLATT.h, `${t.dateiname}.png`));
-      setBehalten(true);
+      if (await behalte(await alsPng(quelle, BLATT.b, BLATT.h, `${t.dateiname}.png`))) setBehalten(true);
     } catch {
       setFehler(true);
     }

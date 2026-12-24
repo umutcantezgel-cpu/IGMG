@@ -95,7 +95,9 @@ export default function Wortkarte({
   texte,
   sprache,
   pfadWoerter,
+  gesetzt,
   onSchliessen,
+  onWeg,
   onRegel,
   onLesezeichen,
 }: {
@@ -103,12 +105,20 @@ export default function Wortkarte({
   texte: LeserTexte;
   sprache: string;
   pfadWoerter: string;
+  /** Bei diesem Vers hängt schon das Lesebändchen: Der Knopf nimmt es weg */
+  gesetzt: boolean;
+  /** Zu: Der Fokus geht sofort zurück an das Wort */
   onSchliessen: () => void;
+  /** Ausgeblendet: Die Karte kann weg */
+  onWeg: () => void;
   onRegel: (schluessel: string) => void;
   onLesezeichen: () => void;
 }) {
   const karte = useRef<HTMLDivElement>(null);
   const [daten, setDaten] = useState<WortDaten | 'fehler' | null>(null);
+  /** Während die Karte nach dem Tipp ausblendet, behält ihr Knopf seine Worte */
+  const [getippt, setGetippt] = useState<WortZiel | null>(null);
+  const haengt = getippt === ziel ? !gesetzt : gesetzt;
   const titelId = useId();
   const w = texte.wortkarte;
 
@@ -124,20 +134,28 @@ export default function Wortkarte({
   }, [pfadWoerter, ziel.sure]);
 
   const geschlossen = useEffectEvent(() => onSchliessen());
+  const ausgeblendet = useEffectEvent(() => onWeg());
   useLayoutEffect(() => {
     const el = karte.current;
     if (!el) return;
     el.showPopover();
     platziere(el, ziel.el, true);
     el.focus();
+    let da = true;
     const zu = (e: Event) => {
-      if ((e as ToggleEvent).newState === 'closed' && !el.matches(':popover-open')) geschlossen();
+      if ((e as ToggleEvent).newState !== 'closed' || el.matches(':popover-open')) return;
+      geschlossen();
+      void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
+        // Inzwischen kann dieselbe Karte an einem anderen Wort stehen
+        if (da && !el.matches(':popover-open')) ausgeblendet();
+      });
     };
     const neu = () => platziere(el, ziel.el);
     el.addEventListener('toggle', zu);
     window.addEventListener('scroll', neu, { passive: true });
     window.addEventListener('resize', neu);
     return () => {
+      da = false;
       el.removeEventListener('toggle', zu);
       window.removeEventListener('scroll', neu);
       window.removeEventListener('resize', neu);
@@ -245,9 +263,17 @@ export default function Wortkarte({
               </section>
             </>
           )}
-          <button type="button" onClick={onLesezeichen} className={`${kleinerKnopf} self-start text-tinte`}>
-            <Bookmark aria-hidden className="size-5 text-gruen-700" />
-            {fuelle(texte.leser.lesezeichen, { nr: ziel.vers })}
+          <button
+            type="button"
+            onClick={() => {
+              setGetippt(ziel);
+              onLesezeichen();
+              karte.current?.hidePopover();
+            }}
+            className={`${kleinerKnopf} self-start text-tinte`}
+          >
+            <Bookmark aria-hidden className={`size-5 text-gruen-700 ${haengt ? 'fill-gold' : ''}`} />
+            {haengt ? texte.leser.lesezeichenEntfernen : fuelle(texte.leser.lesezeichen, { nr: ziel.vers })}
           </button>
         </div>
       </div>

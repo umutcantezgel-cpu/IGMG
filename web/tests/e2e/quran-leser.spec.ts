@@ -95,6 +95,58 @@ test('Wortkarte → Tajwid-Seitenleiste: Regel mit Familie, Platzhalter statt un
   await expect(page.locator('#v1 [data-w="2"]')).toBeFocused();
 });
 
+test('Lesezeichen: Das Band fällt zum Vers, bleibt nach dem Neuladen hängen, wechselt den Vers und lässt sich entfernen (Welle 26)', async ({
+  page,
+}) => {
+  const zeichen = () => page.evaluate(() => window.localStorage.getItem('igmg-quran-lesezeichen'));
+  const band = page.locator('.buchband');
+  /** Das Band endet in der ersten Zeile des Verses und berührt keinen arabischen Text. */
+  const haengtBei = async (id: string) => {
+    await expect(page.locator('.vers[data-lesezeichen]')).toHaveCount(1);
+    await expect(page.locator(`#${id}`)).toHaveAttribute('data-lesezeichen', '');
+    await expect(band).toBeVisible();
+    const lage = await page.locator(`#${id} .vers-ar`).evaluate((text) => {
+      const b = document.querySelector('.buchband')!.getBoundingClientRect();
+      const strecke = document.createRange();
+      strecke.selectNodeContents(text);
+      const rechts = Math.max(...[...strecke.getClientRects()].map((r) => r.right));
+      return {
+        tief: b.bottom - text.getClientRects()[0]!.top,
+        zeile: parseFloat(getComputedStyle(text).lineHeight),
+        luft: b.left - rechts,
+      };
+    });
+    expect(lage.tief).toBeGreaterThan(0);
+    expect(lage.tief).toBeLessThan(lage.zeile);
+    expect(lage.luft).toBeGreaterThan(4);
+  };
+  await page.goto('/quran/1');
+  await leserBereit(page);
+  await expect(band).toBeHidden();
+
+  const wort = page.locator('#v3 [data-w="2"]');
+  await wort.click();
+  await page.getByRole('button', { name: fuelle(T.leser.lesezeichen, { nr: 3 }) }).click();
+  await expect(page.locator('.wortkarte')).toHaveCount(0);
+  await expect(wort).toBeFocused();
+  await expect(page.getByRole('status').filter({ hasText: fuelle(T.leser.lesezeichenGesetzt, { nr: 3 }) })).toHaveCount(1);
+  expect(JSON.parse((await zeichen()) ?? '{}')).toMatchObject({ sure: 1, vers: 3, cuz: null });
+  await haengtBei('v3');
+
+  await page.reload();
+  await haengtBei('v3');
+
+  await page.locator('#v5 [data-w="1"]').click();
+  await page.getByRole('button', { name: fuelle(T.leser.lesezeichen, { nr: 5 }) }).click();
+  await haengtBei('v5');
+
+  await page.locator('#v5 [data-w="1"]').click();
+  await page.getByRole('button', { name: T.leser.lesezeichenEntfernen }).click();
+  await expect(page.locator('.vers[data-lesezeichen]')).toHaveCount(0);
+  await expect(band).toBeHidden();
+  expect(await zeichen()).toBeNull();
+});
+
 test('Lesemodus und Tajwid-Schalter wirken sofort und bleiben im Gerät gespeichert', async ({ page }) => {
   await page.goto('/quran/1');
   await leserBereit(page);

@@ -3,8 +3,10 @@
 import { Check, ChevronDown, Minus, Palette, Play, Plus, SlidersHorizontal, Sun, Volume2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
+import { leseLesezeichen } from '@/lib/konto/lesezeichen';
 import { kannWachHalten } from '@/lib/pult/wach';
 import { TagNacht } from '../Icons';
+import { abonniereZeichen, haengeBand, liesZeichen, nimmZeichen, setzeZeichen, versMitZeichen } from './buchband';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
 import { folgeAdresse } from './verssprung';
 
@@ -113,6 +115,9 @@ export function QuranLeser(props: LeserProps) {
   const modus = ausgabe ? gewaehlt : 'beide';
   const [offen, setOffen] = useState(false);
   const [wort, setWort] = useState<WortZiel | null>(null);
+  const zeichenRoh = useSyncExternalStore(abonniereZeichen, liesZeichen, () => null);
+  /** Das Wort, bei dem gerade ein Lesezeichen gesetzt oder entfernt wurde: Nur dann bewegt sich das Band */
+  const getippt = useRef<HTMLElement | null>(null);
   const [regel, setRegel] = useState<{ schluessel: string; wort: WortZiel } | null>(null);
   const [spielt, setSpielt] = useState<HTMLElement | null>(null);
   const [lineal, setLineal] = useState<{ behaelter: HTMLElement; start: HTMLElement | null } | null>(null);
@@ -268,6 +273,13 @@ export function QuranLeser(props: LeserProps) {
     };
   }, [ausgabe, props.pfade.uebersetzung, texte]);
 
+  // Das Lesebändchen hängt an dem Vers, der im Gerät gemerkt ist
+  useEffect(() => {
+    const c = leiste.current?.closest<HTMLElement>('.leser');
+    if (c) haengeBand(c, versMitZeichen(c, zeichenRoh, props.sure), getippt.current);
+    getippt.current = null;
+  }, [zeichenRoh, props.sure]);
+
   const ansichtKnopf = () => leiste.current?.querySelector<HTMLElement>('[aria-controls]');
   const legeAufsPult = () => {
     const c = leiste.current?.closest<HTMLElement>('.leser');
@@ -286,8 +298,9 @@ export function QuranLeser(props: LeserProps) {
     if (!wort) return;
     wort.el.removeAttribute('aria-expanded');
     fokussiere(wort.el);
-    setWort(null);
   };
+  const lesezeichen = wort ? leseLesezeichen(zeichenRoh) : [];
+  const gesetzt = lesezeichen.find((z) => z.sure === wort?.sure && z.vers === wort.vers);
 
   /** Knopf der Nachtfassung (ADR 0056): nennt, was er tut; das Skript aus `LichtDerZeit` hört auf `data-nachtwahl` */
   const nachtwort = (
@@ -539,15 +552,19 @@ export function QuranLeser(props: LeserProps) {
             texte={texte}
             sprache={props.sprache}
             pfadWoerter={props.pfade.woerter}
+            gesetzt={gesetzt !== undefined}
             onSchliessen={schliesseWort}
+            onWeg={() => setWort((jetzt) => (jetzt === wort ? null : jetzt))}
             onRegel={(schluessel) => {
               wort.el.removeAttribute('aria-expanded');
               setWort(null);
               setRegel({ schluessel, wort });
             }}
             onLesezeichen={() => {
-              schreibe(SPEICHER.lesezeichen, { sure: wort.sure, vers: wort.vers, cuz: props.cuz, zeit: Date.now() });
-              setMeldung(fuelle(t.lesezeichenGesetzt, { nr: wort.vers }));
+              getippt.current = wort.el;
+              if (gesetzt) nimmZeichen(lesezeichen, gesetzt);
+              else setzeZeichen({ sure: wort.sure, vers: wort.vers, cuz: props.cuz, zeit: Date.now() });
+              setMeldung(gesetzt ? t.lesezeichenEntfernt : fuelle(t.lesezeichenGesetzt, { nr: wort.vers }));
             }}
           />
         ) : null}

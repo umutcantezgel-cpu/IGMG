@@ -6,14 +6,15 @@ import { Fortschrittswand } from '@/components/website/elifbe/Fortschrittswand';
 import { mitteStil } from '@/components/website/elifbe/lage';
 import { glypheVon } from '@/components/website/elifbe/Schreibweg';
 import { UebenStart } from '@/components/website/elifbe/UebenStart';
-import { RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from '@/components/website/elifbe/uebenTypen';
+import { type LektionsRunde, RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from '@/components/website/elifbe/uebenTypen';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { UrkundenBand } from '@/components/website/urkunde/UrkundenBand';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { BUCHSTABEN, buchstabeFuer, formen, zeichen } from '@/lib/elifbe/alphabet';
 import { buchstabenDer, LEKTIONEN } from '@/lib/elifbe/lektionen';
-import { silbentafel } from '@/lib/elifbe/silben';
+import { lektionsvorrat } from '@/lib/elifbe/lektionsvorrat';
+import { silbeFuer, silbentafel } from '@/lib/elifbe/silben';
 import { UEBUNGS_ARTEN } from '@/lib/elifbe/uebung';
 import { schreibweg } from '@/lib/elifbe/zuege';
 import { metadatenFuer } from '@/lib/seo/metadaten';
@@ -68,6 +69,26 @@ export default async function UebenSeite() {
           rumpf: g.rumpf,
           punkte: g.punkte,
           zuege: schreibweg(b).zuege.map((z) => ({ d: z.d, breite: z.breite })),
+        },
+      ];
+    }),
+    lektionen: LEKTIONEN.flatMap((l): LektionsRunde[] => {
+      const silben = lektionsvorrat(l, sprache);
+      const naechste = LEKTIONEN[l.nr];
+      if (!silben.length) return [];
+      return [
+        {
+          slug: l.slug,
+          zeile: t('ueben.lektionZeile', { nr: l.nr, titel: t(`lektionen.${l.schluessel}.titel`) }),
+          silben,
+          danach: naechste
+            ? {
+                href: pfadFuer({ pathname: '/elifbe/lektion/[lektion]', params: { lektion: naechste.slug } }, sprache),
+                knopf: t('ueben.weiterLektion', { nr: naechste.nr }),
+                titel: t(`lektionen.${naechste.schluessel}.titel`),
+                zeichen: silbeFuer('be', naechste.arten[0]!)?.text,
+              }
+            : { href: pfadFuer({ pathname: '/elifbe', hash: 'elifbe-weg' }, sprache), knopf: t('ueben.alleLektionen') },
         },
       ];
     }),
@@ -141,6 +162,10 @@ export default async function UebenSeite() {
           <p className="border-y-2 border-tinte py-5 text-20">{t('ueben.ohneSkript')}</p>
         </noscript>
         <div id="uebung" className="scroll-mt-6">
+          {/* Sprungziele für „Jetzt üben“ einer Lektion: Der Browser rollt schon vor dem Skript hierher */}
+          {daten.lektionen.map((l) => (
+            <span key={l.slug} id={`lektion-${l.slug}`} className="block scroll-mt-6" />
+          ))}
           <Lernwegrueckweg href={pfadFuer('/mein-bereich', sprache)} text={(await getTranslations('lernweg'))('titel')} />
           <UebenStart daten={daten} texte={texte} />
         </div>
