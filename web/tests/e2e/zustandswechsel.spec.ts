@@ -66,3 +66,56 @@ test('Reiter: Der Nachbar rückt nicht, wenn das Wort fett wird', async ({ page 
   }).toPass();
   expect(await breiten()).toEqual(vorher);
 });
+
+/** Merkt sich von jedem Seitenwechsel, was der Kopf tut und welche Ebenen sich bewegen */
+type Wechsel = { kopf: string | undefined; ueber: string; bewegt: string[] };
+async function mitschnitt(page: Page) {
+  await page.addInitScript(() => {
+    const liste: unknown[] = [];
+    Object.assign(window, { __wechsel: liste });
+    const starte = document.startViewTransition.bind(document);
+    document.startViewTransition = (rein) => {
+      const u = starte(rein);
+      void u.ready.then(() =>
+        liste.push({
+          kopf: document.documentElement.dataset.kopf,
+          ueber: document.documentElement.style.getPropertyValue('--seite-ueber'),
+          bewegt: document
+            .getAnimations()
+            .map((a) => `${(a.effect as KeyframeEffect).pseudoElement ?? ''} ${(a as CSSAnimation).animationName}`),
+        }),
+      );
+      return u;
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { __wechsel: Wechsel[] }).__wechsel);
+}
+
+test('Seitenwechsel: Der Kopf reißt nie ab, weder aus der Mitte einer Seite noch in die Mitte einer Seite', async ({ page }) => {
+  const wechsel = await mitschnitt(page);
+  await page.goto('/ueber-uns');
+  const weiter = page.locator('main a[href="/kontakt"]').last();
+  await weiter.scrollIntoViewIfNeeded();
+  await expect(page.locator('header').first()).not.toBeInViewport();
+  await weiter.click();
+  await expect(page).toHaveURL(/\/kontakt$/);
+  // Die alte Seite steht bis zum oberen Rand, der neue Kopf schiebt sich darüber
+  await expect.poll(async () => (await wechsel()).length).toBe(1);
+  const [hin] = await wechsel();
+  expect(hin).toMatchObject({ kopf: 'kommt', ueber: '0px' });
+  expect(hin!.bewegt).toContain('::view-transition-new(kopf) kopf-kommt');
+
+  // Von oben mitten in eine Seite: Der stehende Kopf geht hinaus
+  await page.goto('/ueber-uns');
+  await page.evaluate(() => {
+    const a = document.querySelector<HTMLAnchorElement>('header a[href="/"]')!;
+    a.href = '/kontakt#nachricht';
+  });
+  await page.locator('header a[href="/kontakt#nachricht"]').first().click();
+  await expect(page).toHaveURL(/#nachricht$/);
+  await expect.poll(async () => (await wechsel()).length).toBe(1);
+  const [mitten] = await wechsel();
+  expect(mitten!.kopf).toBe('geht');
+  expect(mitten!.bewegt).toContain('::view-transition-group(kopf) kopf-geht');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.kopf ?? 'fertig')).toBe('fertig');
+});

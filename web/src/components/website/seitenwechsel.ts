@@ -248,8 +248,9 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   const altOben = alt?.getBoundingClientRect().top ?? 0;
   const altWand = wandOben(alt);
   // Wer gerollt hat, sieht keinen Kopf: Dann kommt der neue von oben herein, statt plötzlich dazustehen
-  const kopf = kopfVon(alt);
-  if (kopf && kopf.getBoundingClientRect().bottom <= 0) wurzel.dataset.kopf = 'kommt';
+  const kopf = kopfVon(alt)?.getBoundingClientRect();
+  const ohneKopf = kopf !== undefined && kopf.bottom <= 0;
+  if (ohneKopf) wurzel.dataset.kopf = 'kommt';
   else delete wurzel.dataset.kopf;
   const getrennt = !tor && alt instanceof HTMLElement ? alt : null;
   getrennt?.style.setProperty('view-transition-name', 'seite-alt');
@@ -262,23 +263,40 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   // Nach oben deckt die Fliesenkante den Kopf zuletzt auf: Dort stünde die neue Überschrift kurz auf der alten Seite
   const wort = tor || blatt || markiert.length || wurzel.dataset.richtung === 'hoeher' ? undefined : nimmWort(link);
   let loeseTitel: (() => void) | undefined;
+  /** Oberkante der neuen Seite im Fenster, wie sie im Stil steht */
+  let steht: number | undefined;
+  const messe = (neu: Element | undefined) => {
+    const oben = Math.round(neu?.getBoundingClientRect().top ?? altOben);
+    if (oben !== steht) wurzel.style.setProperty('--seite-oben', `${(steht = oben)}px`);
+    return oben;
+  };
   const uebergang = document.startViewTransition(async () => {
     router.push(ziel + url.hash);
     await warteAufSeite(ziel, alt);
     // Beginn der neuen Seite im Fenster und was von der alten darüber hinausragt (B-26)
     const neu = sichtbareSeite();
-    const neuOben = neu?.getBoundingClientRect().top ?? altOben;
+    const neuOben = messe(neu);
     const stil = wurzel.style;
     loese(neuOben);
     // Die Startseite hat keine Zeile unter dem Kopf: Dann weicht die alte mit ihrer Seite, sonst steht gleich die neue da
     const zeile = vorherige(neu, '.kopfzeile');
     if (zeile) wurzel.dataset.weg = 'bleibt';
     else delete wurzel.dataset.weg;
+    // Führt der Weg mitten in eine Seite, liegt auch ihr Kopf über dem Fenster: Dann geht der alte nach oben hinaus
+    if ((kopfVon(neu)?.getBoundingClientRect().bottom ?? 1) <= 0) {
+      delete wurzel.dataset.weg;
+      if (ohneKopf) delete wurzel.dataset.kopf;
+      else {
+        wurzel.dataset.kopf = 'geht';
+        stil.setProperty('--kopf-alt', `${Math.round(kopf?.top ?? 0)}px`);
+      }
+    }
     if (neu !== alt) zurueck.push(nurPaare(neu, paare));
     wort?.loese();
     if (wort && neu !== alt) loeseTitel = setzeWort(neu, wort.text);
-    stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
-    stil.setProperty('--seite-ueber', `${Math.max(zeile ? 0 : -altOben, Math.round(neuOben - altOben))}px`);
+    // Kommt der Kopf erst herein, bleibt die alte Seite bis zum oberen Rand stehen: Er schiebt sich deckend darüber
+    const ueber = wurzel.dataset.kopf === 'kommt' ? 0 : Math.max(zeile ? 0 : -altOben, Math.round(neuOben - altOben));
+    stil.setProperty('--seite-ueber', `${ueber}px`);
     // Von Thema zu Thema wandert die Wand, und Nischen kommen auf ihrer Höhe an den Rand; sonst gehört sie zur Seite (wissen.css)
     const neuWand = wandOben(neu);
     if (altWand !== undefined && neuWand !== undefined) stil.setProperty('--wand-weg', `${Math.round(altWand - neuWand)}px`);
@@ -286,6 +304,19 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
     if (tor) setzeTor(stil, tor, link.dataset.tor);
   });
   letzter = uebergang;
+  // Rückt die neue Seite noch nach (Sprung zum Vers, späte Schrift), geht das Fenster mit
+  uebergang.ready.then(
+    () => {
+      const neu = sichtbareSeite();
+      const folge = () => {
+        if (letzter !== uebergang) return;
+        messe(neu);
+        requestAnimationFrame(folge);
+      };
+      folge();
+    },
+    () => undefined,
+  );
   // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)
   void uebergang.finished.finally(() => {
     loese();
@@ -300,7 +331,7 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
     getrennt?.style.setProperty('view-transition-name', 'seite');
     if (letzter === uebergang) {
       for (const name of ['uebergang', 'richtung', 'kopf', 'wand', 'weg']) delete wurzel.dataset[name];
-      for (const name of ['--seite-oben', '--seite-ueber', '--blatt', '--wand-weg']) wurzel.style.removeProperty(name);
+      for (const name of ['--seite-oben', '--seite-ueber', '--kopf-alt', '--blatt', '--wand-weg']) wurzel.style.removeProperty(name);
       letzter = null;
     }
   });

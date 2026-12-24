@@ -1505,6 +1505,29 @@ html[data-kopf='kommt'] {
     animation: kopf-kommt var(--dauer-wechsel) var(--ease-eintritt) both;
   }
 }
+/* Führt der Weg mitten in eine Seite (Sprungmarke), geht der stehende Kopf nach oben hinaus, sobald die Fliesenkante hinter ihm vorkommt */
+html[data-kopf='geht'] {
+  &::view-transition-group(kopf),
+  &::view-transition-group(weg-alt) {
+    z-index: 4;
+    animation: kopf-geht var(--dauer-wechsel) var(--ease-austritt) var(--dauer-rueckmeldung) both;
+  }
+  &::view-transition-group(kopf) {
+    transform: translateY(var(--kopf-alt, 0px));
+  }
+  &::view-transition-old(kopf),
+  &::view-transition-old(weg-alt) {
+    animation: none;
+  }
+  &::view-transition-new(kopf) {
+    display: none;
+  }
+}
+@keyframes kopf-geht {
+  to {
+    translate: 0 -8rem;
+  }
+}
 @keyframes kopf-kommt {
   from {
     translate: 0 calc(-1 * var(--seite-oben, 7rem));
@@ -1553,7 +1576,7 @@ html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-group
   --kante: 5rem;
   /* So viel der neuen Seite liegt schon über dem Fenster (Sprungmarken) */
   --ueber: max(0px, calc(-1 * var(--seite-oben, 0px)));
-  --hub: calc(100vh - var(--ueber) + var(--kante));
+  --hub: calc(100vh + var(--kante));
   height: calc(100vh - var(--seite-oben, 0px));
   overflow: clip;
 }
@@ -1572,7 +1595,7 @@ html:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-new(s
   inset-block-start: calc(-1 * var(--ueber));
 }
 html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-group(seite) {
-  --hub: calc(-1 * (100vh - var(--ueber) + var(--kante)));
+  --hub: calc(-1 * (100vh + var(--kante)));
 }
 html[data-richtung='hoeher']:is(:not([data-uebergang]), [data-uebergang='morph'])::view-transition-image-pair(seite) {
   inset: calc(var(--ueber) - var(--kante)) 0 0;

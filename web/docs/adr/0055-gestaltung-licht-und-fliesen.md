@@ -326,6 +326,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     können Vertrauliches tragen.
 39. **Das angetippte Wort wird zur Überschrift** (`website/titelwort.ts`): Steht auf dem Link dasselbe Wort wie im Titel der neuen Seite, fliegt es
     aus Menü, Suche oder Wegweiser an seinen Platz. Links tragen dafür `data-titelwort`. Heißt die Seite anders, wechselt sie wie immer.
+40. **Der Kopf reißt nie ab** (`data-kopf` an `<html>`): Wer gerollt hat, behält die alte Seite bis zum oberen Rand, und der Kopf schiebt sich deckend
+    darüber (`kommt`). Führt der Weg mitten in eine Seite, kommt die Fliesenkante hinter dem stehenden Kopf hervor, und erst dann geht er nach oben
+    hinaus (`geht`). Rückt das Ziel noch nach (Sprung zum Vers), geht das Fenster mit: `--seite-oben` wird während des Wechsels nachgemessen.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

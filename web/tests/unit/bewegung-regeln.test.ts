@@ -138,6 +138,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'schiebefenster-gegen',
       'wachsen',
       'hervortreten',
+      'kopf-geht',
       'kopf-kommt',
       'seite-fenster',
       'seite-steht',
