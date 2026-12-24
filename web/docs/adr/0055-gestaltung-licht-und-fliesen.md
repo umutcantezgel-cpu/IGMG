@@ -325,7 +325,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     rücken und neue einblenden; der Strich läuft schon beim Tipp zum neuen Reiter. Wegfallende Zeilen gehen dort ohne Abbild, denn sie
     können Vertrauliches tragen.
 39. **Das angetippte Wort wird zur Überschrift** (`website/titelwort.ts`): Steht auf dem Link dasselbe Wort wie im Titel der neuen Seite, fliegt es
-    aus Menü, Suche oder Wegweiser an seinen Platz. Links tragen dafür `data-titelwort`. Heißt die Seite anders, wechselt sie wie immer.
+    aus Telefonmenü, Suche oder Wegweiser an seinen Platz. Links tragen dafür `data-titelwort`. Heißt die Seite anders, wechselt sie wie immer.
+    Das offene Klappfeld am Rechner rollt stattdessen hinter den Kopf hoch (`klappe`). Führt ein Link im Inhalt zurück zur Seite, von der man
+    kam, geht es im Verlauf zurück: Die Liste steht wieder auf derselben Höhe.
 40. **Der Kopf reißt nie ab** (`data-kopf` an `<html>`): Wer gerollt hat, behält die alte Seite bis zum oberen Rand, und der Kopf schiebt sich deckend
     darüber (`kommt`). Führt der Weg mitten in eine Seite, kommt die Fliesenkante hinter dem stehenden Kopf hervor, und erst dann geht er nach oben
     hinaus (`geht`). Rückt das Ziel noch nach (Sprung zum Vers), geht das Fenster mit: `--seite-oben` wird während des Wechsels nachgemessen.
@@ -684,3 +686,6 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   die folgenden Termine.
 - **Große Schrift** (`gross:`, Fenster unter 19 rem): Was nebeneinander stand, steht untereinander. Haftende Bänder und Marken rücken in ihre eigene
   Zeile, Zierzeichnungen werden klein oder verschwinden, breite Listen halten ihre Griffe fest (`.griffspalte`).
+- **Der Stern der Gebetszeiten antwortet** (`gebetszeiten/Vorschautafel.tsx`): Wer ihn zieht, liest in der großen Uhr „Vorschau 20:52“, darunter das
+  Gebet danach und die Zeit bis dahin. Schrift und Himmel wechseln an derselben Kante, die alte Schrift zieht mit dem alten Himmel ab. Alle
+  Zeiten kommen aus der Tabelle; Vorleseprogramme lesen weiter das echte nächste Gebet.

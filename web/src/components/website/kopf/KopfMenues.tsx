@@ -55,7 +55,16 @@ export function KopfMenues({
   };
 
   return (
-    <nav ref={wurzel} aria-label={label} data-wechsel={wechsel} className="hidden min-w-0 flex-1 justify-center menu:flex">
+    <nav
+      ref={wurzel}
+      aria-label={label}
+      data-wechsel={wechsel}
+      // Jeder Verweis schließt, auch der Knopf in der Glasur: Sonst stünde das Feld nach „Zurück“ wieder offen
+      onClick={(e) => {
+        if (e.target instanceof Element && e.target.closest('a')) setStand({ offen: null });
+      }}
+      className="hidden min-w-0 flex-1 justify-center menu:flex"
+    >
       {/* Auf schmalen Rechnern (bis 1360 px) rücken die Punkte zusammen, sonst schiebt sich der erste in den Namen */}
       <ul className="flex items-center [--punkt:0.625rem] min-[85rem]:gap-1 min-[85rem]:[--punkt:1rem]">
         <li className="relative">
@@ -113,7 +122,6 @@ export function KopfMenues({
                               href={p.href}
                               prefetch={prefetch}
                               aria-current={istAktuell ? 'page' : undefined}
-                              onClick={() => setStand({ offen: null })}
                               className="group flex h-full min-h-20 items-start gap-3 pt-3 pb-5 text-tinte no-underline hover:text-tinte"
                             >
                               {p.logoBild ? (

@@ -60,8 +60,13 @@ export function GebetszeitenTabs({
   /** Was unter den Reitern steht, rückt mit dem neuen Feld nach (`merkeFeld`): beim Klick gemerkt, mit dem Feld eingelöst */
   const huelle = useRef<HTMLDivElement>(null);
   const ruecke = useRef<(() => void) | undefined>(undefined);
+  const nachOben = useRef(false);
   useEffect(ladeBewegung, []);
   useLayoutEffect(() => {
+    // Wer in „Monatlich“ gerollt hat, bekommt das neue Feld unter der haftenden Reiterzeile von vorn
+    const el = huelle.current;
+    if (nachOben.current && el) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    nachOben.current = false;
     ruecke.current?.();
     ruecke.current = undefined;
   }, [sichtbar]);
@@ -125,7 +130,8 @@ export function GebetszeitenTabs({
     if (ziel === aktiv) return;
     setSeite(REIHENFOLGE.indexOf(ziel) > REIHENFOLGE.indexOf(aktiv) ? 1 : -1);
     // Rollt die Seite gleich zum heutigen Tag, stimmte keine gemerkte Lage mehr
-    ruecke.current = zuHeute.current ? undefined : merkeFeld(huelle.current);
+    nachOben.current = aktiv === 'monat' && (huelle.current?.getBoundingClientRect().top ?? 0) < 0;
+    ruecke.current = zuHeute.current || nachOben.current ? undefined : merkeFeld(huelle.current);
     setAktiv(ziel);
   }
 
@@ -148,9 +154,17 @@ export function GebetszeitenTabs({
   }
 
   return (
-    <div ref={huelle} className="flex flex-col gap-10 md:gap-14">
-      {/* Große Wörter auf einer durchgehenden Linie; die Linie liegt außen, damit der Randverlauf nur die Reiter erfasst */}
-      <div className="relative max-w-full print:hidden">
+    <div ref={huelle} className="flex flex-col gap-10 [--reiterzeile:4.5rem] md:gap-14 md:[--reiterzeile:5rem]">
+      {/* Große Wörter auf einer durchgehenden Linie; die Linie liegt außen, damit der Randverlauf nur die Reiter erfasst. In „Monatlich“
+          haftet die Zeile oben, der Tabellenkopf darunter (`--reiterzeile`, MonatsTabelle) */}
+      <div
+        className={klassen(
+          'max-w-full print:hidden',
+          sichtbar === 'monat'
+            ? 'sticky top-0 z-20 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-1 before:bg-papier'
+            : 'relative',
+        )}
+      >
         <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
         <div
           ref={leiste}

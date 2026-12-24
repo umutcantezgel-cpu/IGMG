@@ -1494,6 +1494,21 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   z-index: 4;
   animation: none;
 }
+/* Klappfeld im Kopf (`seitenwechsel.ts`): Es rollt hinter den Kopf hoch, während die neue Seite kommt; unten bleibt Platz für den Schatten */
+::view-transition-group(klappe) {
+  z-index: 3;
+  clip-path: inset(0 0 -4rem);
+  animation: none;
+}
+::view-transition-old(klappe) {
+  animation: klappe-rollt var(--dauer-wechsel) var(--ease-austritt) both;
+  mix-blend-mode: normal;
+}
+@keyframes klappe-rollt {
+  to {
+    translate: 0 -100%;
+  }
+}
 /* Wer gerollt hat, sieht keinen Kopf (`data-kopf`): Dann gleitet er über der stehenden Seite herein, statt plötzlich dazustehen */
 html[data-kopf='kommt'] {
   & .kopfzeile {
@@ -1532,7 +1547,7 @@ html[data-kopf='geht'] {
 }
 @keyframes kopf-geht {
   to {
-    translate: 0 -8rem;
+    translate: 0 -10rem;
   }
 }
 @keyframes kopf-kommt {

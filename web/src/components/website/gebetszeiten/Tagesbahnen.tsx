@@ -2,7 +2,7 @@
 
 import '@/app/gestaltung/tageslauf.css';
 import { Check } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, Fragment, type ReactNode, useState } from 'react';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { GEBETE, type Gebet, type Tageszeiten } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
@@ -23,7 +23,8 @@ const FLAECHE = 'buehne-himmel max-md:bg-linear-to-r max-md:from-licht-1 max-md:
  * Schirm (`tagesbahn`, nacht.css).
  *
  * Vorschau (`Tageslauf`): Zieht jemand den Stern, nehmen alle sechs Bahnen das Licht dieser Stunde an, und der alte Himmel zieht
- * Bahn für Bahn in Richtung des Fingers ab. Die offene Bahn bleibt dabei die laufende (`data-offen`).
+ * Bahn für Bahn in Richtung des Fingers ab. Die offene Bahn bleibt dabei die laufende (`data-offen`). Schrift und Himmel wechseln an
+ * derselben Kante: Die alte Schrift liegt als Abbild davor (`schrift-geht`), die neue kommt mit der Kante (`schrift-kommt`).
  *
  * Umblättern (`wende`, Welle 20): Wechselt der Tag, ziehen die Bahnen von gestern samt ihren Zeiten ab, darunter stehen schon die
  * neuen. Der Freitag bekommt in der Mittagsbahn eine eigene Zeile (`freitag`).
@@ -73,9 +74,10 @@ export function Tagesbahnen({
     beschreibungen: Record<Gebet, string>;
     onFertig: () => void;
   };
-  /** Zeile in der Mittagsbahn am Freitag */
-  freitag?: ReactNode;
-  children: ReactNode;
+  /** Zeile in der Mittagsbahn am Freitag, in ihrem Licht */
+  freitag?: (licht: Gebet, schrift?: string) => ReactNode;
+  /** Das nächste Gebet; `abbild`: ohne Namen und Rolle, im alten Licht */
+  children: (abbild: boolean) => ReactNode;
 }) {
   // Der Himmel davor zieht ab, wenn das Licht wechselt (Muster „Information aus vorherigem Rendern“)
   const [himmel, setHimmel] = useState<{ nr: number; licht: Gebet | null; davor: Gebet | null }>({ nr: 0, licht: vorschau, davor: null });
@@ -83,11 +85,17 @@ export function Tagesbahnen({
   // Vorwärts in den Tag zieht er nach rechts ab, zurück nach links; beim Loslassen und beim ersten Griff nach rechts
   const vor = himmel.davor === null || himmel.licht === null || GEBETE.indexOf(himmel.licht) > GEBETE.indexOf(himmel.davor);
   const dauern = abschnittsDauern(bemessung);
+  const wechselt = himmel.nr > 0;
+  const kommt = wechselt ? 'schrift-kommt' : undefined;
+  const inhalt =
+    'tagesbahn-inhalt relative flex min-w-0 flex-col justify-end text-licht-text max-md:z-10 max-md:col-start-1 md:row-start-1 md:max-lg:bg-licht-1 lg:pointer-events-none lg:z-10';
   return (
     <div
       data-offen={offen}
       data-naechste={naechste}
       data-freitag={freitag ? '' : undefined}
+      data-vorschau={vorschau ? '' : undefined}
+      data-takt={himmel.nr % 2}
       className="tagesbahnen relative text-licht-text max-md:grid max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[repeat(6,auto_auto)] lg:grid lg:h-[clamp(35rem,calc(100svh-22.5rem),44rem)] lg:grid-cols-(--spalten) lg:grid-rows-[78fr_22fr] print:hidden wand:h-[clamp(44rem,calc(100svh-22.5rem),66rem)]"
       style={
         {
@@ -98,22 +106,35 @@ export function Tagesbahnen({
       }
     >
       {/* In der Vorschau im Licht der Bahnen (`tageszeile`: nachts dasselbe gefärbte Glas), sonst im Licht der laufenden Zeit */}
-      <div
-        data-licht={vorschau ?? undefined}
-        className={klassen(
-          'tagesbahn-inhalt relative flex min-w-0 flex-col justify-end text-licht-text max-md:z-10 max-md:col-start-1 md:row-start-1 md:max-lg:bg-licht-1 lg:pointer-events-none lg:z-10',
-          vorschau ? 'tageszeile' : 'licht-der-zeit',
-        )}
-      >
-        {children}
+      <div data-licht={vorschau ?? undefined} className={klassen(inhalt, vorschau ? 'tageszeile' : 'licht-der-zeit', kommt)}>
+        <div>{children(false)}</div>
       </div>
-      {freitag}
+      {wechselt ? (
+        <div
+          key={himmel.nr}
+          aria-hidden="true"
+          data-licht={himmel.davor ?? offen}
+          className={klassen(inhalt, 'tageszeile schrift-geht', himmel.davor === null && 'licht-der-bahn')}
+        >
+          <div>{children(true)}</div>
+        </div>
+      ) : null}
+      {freitag?.(vorschau ?? 'ogle', kommt)}
+      {wechselt ? <Fragment key={`freitag-${himmel.nr}`}>{freitag?.(himmel.davor ?? 'ogle', 'schrift-geht')}</Fragment> : null}
       <div aria-hidden="true" className="max-md:contents md:max-lg:grid md:max-lg:h-56 md:max-lg:grid-cols-(--band) lg:contents">
         {GEBETE.map((g, i) => {
           const { vorbei, laeuft, anteil } = stand(zeiten, minute, i, dauern);
           const altStand = wende ? stand(wende.zeiten, wende.minute, i, dauern) : null;
           const licht = vorschau ?? g;
           const alt = himmel.davor ?? g;
+          const zieht = wechselt && alt !== licht;
+          const zeile = {
+            zeit: zeiten[g],
+            name: namen[g],
+            arabisch: arabisch[g],
+            beschreibung: beschreibungen[g],
+            vergangen: vorbei && !laeuft,
+          };
           return (
             <div
               key={g}
@@ -121,7 +142,7 @@ export function Tagesbahnen({
               className={klassen('tagesbahn relative isolate min-w-0 text-licht-text lg:row-span-full', FLAECHE)}
               style={{ '--i': i, '--reihe': vor ? i : GEBETE.length - 1 - i, '--a': anteil.toFixed(4) } as CSSProperties}
             >
-              {himmel.nr > 0 && alt !== licht ? (
+              {zieht ? (
                 <div key={`himmel-${himmel.nr}`} className="tagesbahn-abzug">
                   <div>
                     <div data-licht={alt} className={FLAECHE} />
@@ -132,13 +153,18 @@ export function Tagesbahnen({
               {/* Tageslinie über alle Bahnen: verstrichene Zeit kräftig, der Stern (`Tageslauf`) steht bei „jetzt“ */}
               <span className="absolute inset-x-0 top-0 h-1 bg-licht-text/25 max-md:hidden" />
               <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-(--a) bg-licht-text max-md:hidden" />
-              <Bahnzeile
-                zeit={zeiten[g]}
-                name={namen[g]}
-                arabisch={arabisch[g]}
-                beschreibung={beschreibungen[g]}
-                vergangen={vorbei && !laeuft}
-              />
+              <div className={klassen('tagesbahn-schrift', zieht && kommt)}>
+                <div>
+                  <Bahnzeile {...zeile} />
+                </div>
+              </div>
+              {zieht ? (
+                <div key={`schrift-${himmel.nr}`} data-licht={alt} className="tagesbahn-schrift tageszeile schrift-geht text-licht-text">
+                  <div>
+                    <Bahnzeile {...zeile} />
+                  </div>
+                </div>
+              ) : null}
               {wende && altStand ? (
                 <div
                   key={`tag-${wende.nr}`}

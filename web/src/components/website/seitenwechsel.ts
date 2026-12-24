@@ -62,7 +62,8 @@ export function beobachteZurueck(): () => void {
   if (typeof navigation === 'undefined') return () => {};
   let gewischt = false;
   const wechsel = (e: NavigationCurrentEntryChangeEvent) => {
-    if (e.navigationType !== 'traverse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Geht ein Verweis zurück (`gehe`), bewegt sich schon der Seitenwechsel
+    if (e.navigationType !== 'traverse' || letzter || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const zurueck = e.from.index > (navigation.currentEntry?.index ?? 0);
     const alt = sichtbareSeite();
     const start = performance.now();
@@ -128,6 +129,26 @@ function benenneBegleiter() {
       el.style.removeProperty('view-transition-name');
       if (oben !== undefined) document.documentElement.style.setProperty(`--${name}`, `${Math.max(0, Math.round(oben - lage.top))}px`);
     }
+  };
+}
+
+/**
+ * Das offene Klappfeld im Kopf (`.klappblende`) rollt während des Wechsels hinter den Kopf hoch. Mit eigenem Namen ist es nicht mehr
+ * Teil des Kopfbildes, das über der neuen Seite steht. `loese` nimmt den Namen weg, `zu` hält das Feld bis zum Ende geschlossen.
+ */
+function benenneKlappe() {
+  const feld = [...document.querySelectorAll<HTMLElement>('header .klappblende')].find((el) => el.checkVisibility());
+  feld?.style.setProperty('view-transition-name', 'klappe');
+  return {
+    feld,
+    zu: () => {
+      feld?.style.removeProperty('view-transition-name');
+      feld?.style.setProperty('transition', 'none');
+      feld?.style.setProperty('display', 'none');
+    },
+    loese: () => {
+      for (const name of ['view-transition-name', 'transition', 'display']) feld?.style.removeProperty(name);
+    },
   };
 }
 
@@ -230,7 +251,19 @@ export async function wechsleSprache(router: Router, ziel: string, bewegt: boole
   }
 }
 
-function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransition {
+/**
+ * Führt ein Verweis im Inhalt nach oben („Zurück zu den Veranstaltungen“) und kam man genau von dort, geht es im Verlauf zurück:
+ * Die Liste steht dann wieder auf der Höhe, auf der man sie verlassen hat.
+ */
+function gehe(router: Router, { link, url, ziel }: Weg) {
+  const hier = typeof navigation === 'undefined' ? null : navigation.currentEntry;
+  const davor = hier ? navigation.entries()[hier.index - 1]?.url : undefined;
+  if (davor === url.href && link.closest('main') && richtungZwischen(location.pathname, url.pathname) === 'hoeher') router.back();
+  else router.push(ziel + url.hash);
+}
+
+function starteUebergang(router: Router, weg: Weg): ViewTransition {
+  const { link, url, ziel } = weg;
   const wurzel = document.documentElement;
   const markiert = benenneKarte(link);
   // B-26: tiefer und seitlich → Fliesenkante von oben, höher → von unten; der Kopf steht
@@ -260,8 +293,10 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   const paare = new Set(namen([...markiert, ...tore]));
   const zurueck = [nurPaare(alt, paare)];
   const loese = benenneBegleiter();
-  // Nach oben deckt die Fliesenkante den Kopf zuletzt auf: Dort stünde die neue Überschrift kurz auf der alten Seite
-  const wort = tor || blatt || markiert.length || wurzel.dataset.richtung === 'hoeher' ? undefined : nimmWort(link);
+  const klappe = benenneKlappe();
+  // Nach oben deckt die Fliesenkante den Kopf zuletzt auf: Dort stünde die neue Überschrift kurz auf der alten Seite. Aus dem offenen
+  // Klappfeld fliegt es nicht: Es zöge über die Wörter daneben, und dort bliebe ein Loch
+  const wort = tor || blatt || markiert.length || klappe.feld || wurzel.dataset.richtung === 'hoeher' ? undefined : nimmWort(link);
   let loeseTitel: (() => void) | undefined;
   /** Oberkante der neuen Seite im Fenster, wie sie im Stil steht */
   let steht: number | undefined;
@@ -271,13 +306,14 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
     return oben;
   };
   const uebergang = document.startViewTransition(async () => {
-    router.push(ziel + url.hash);
+    gehe(router, weg);
     await warteAufSeite(ziel, alt);
     // Beginn der neuen Seite im Fenster und was von der alten darüber hinausragt (B-26)
     const neu = sichtbareSeite();
     const neuOben = messe(neu);
     const stil = wurzel.style;
     loese(neuOben);
+    klappe.zu();
     // Die Startseite hat keine Zeile unter dem Kopf: Dann weicht die alte mit ihrer Seite, sonst steht gleich die neue da
     const zeile = vorherige(neu, '.kopfzeile');
     if (zeile) wurzel.dataset.weg = 'bleibt';
@@ -320,6 +356,7 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)
   void uebergang.finished.finally(() => {
     loese();
+    klappe.loese();
     // Vor `nurPaare`: Trägt die Überschrift schon einen festen Namen, bekommt sie ihn danach zurück
     wort?.loese();
     loeseTitel?.();
@@ -327,7 +364,7 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
       el.style.removeProperty('view-transition-name');
       el.style.removeProperty('view-transition-class');
     }
-    for (const weg of zurueck) weg();
+    for (const loeseNamen of zurueck) loeseNamen();
     getrennt?.style.setProperty('view-transition-name', 'seite');
     if (letzter === uebergang) {
       for (const name of ['uebergang', 'richtung', 'kopf', 'wand', 'weg']) delete wurzel.dataset[name];
@@ -367,7 +404,7 @@ export async function geheZu(router: Router, weg: Weg) {
     } else if (geladen) {
       await starteUebergang(router, weg).updateCallbackDone;
     } else {
-      router.push(ziel + url.hash);
+      gehe(router, weg);
       zeigeFaden(alt);
       await warteAufSeite(ziel, alt, 15_000);
     }

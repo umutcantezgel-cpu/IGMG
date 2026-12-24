@@ -138,6 +138,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'schiebefenster-gegen',
       'wachsen',
       'hervortreten',
+      'klappe-rollt',
       'kopf-geht',
       'kopf-kommt',
       'seite-fenster',
@@ -175,7 +176,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'aufgabenregal.css': ['regalband-faellt'],
     'aushang.css': ['blatt-haengt'],
     'torerwacht.css': ['torwacht-stern', 'torwacht-fugen', 'torwacht-ring', 'torwacht-fluegel', 'torwacht-licht'],
-    'raum.css': ['raum-leuchtet', 'raum-fahrt'],
+    'raum.css': ['raum-springt', 'raum-fahrt'],
     'werte.css': ['werte-steigt', 'werte-setzt'],
     'anzeige.css': ['plakat-kommt', 'plakat-steht'],
     'lernapp.css': [
@@ -273,7 +274,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
       'haus-daemmert',
     ],
     'spende.css': ['haus-auf', 'haus-fuellt', 'haus-strom', 'gabe-faellt', 'gabe-dreht', 'gabe-schatten', 'gabe-muenze'],
-    'tageslauf.css': ['himmel-zieht'],
+    'tageslauf.css': ['schrift-kommt', 'schrift-kommt-neu', 'schrift-steht', 'schrift-steht-neu', 'himmel-zieht'],
     'umra.css': ['haus-strecke', 'haus-reise'],
   };
 

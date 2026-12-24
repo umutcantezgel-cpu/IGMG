@@ -3,7 +3,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObje
 import { Achtstern } from '@/components/website/Icons';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
 import { GEBETE, type Gebet, type Tageszeiten } from '@/lib/gebetszeiten/typen';
-import { zwischen } from './zeiten';
+import { uhr, zwischen } from './zeiten';
 
 export type TageslaufTexte = {
   /** Name des Reglers für Hilfstechnik */
@@ -19,7 +19,6 @@ export type TageslaufTexte = {
 const TAG = 1440;
 /** Ohne Berührung kehrt der Stern nach dieser Zeit von selbst zurück */
 const RUHE_MS = 20_000;
-const uhr = (m: number) => `${String(Math.floor((m % TAG) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /**
  * Den Tag mit dem Finger drehen (Welle 19, B3): Auf der Tageslinie sitzt der Stern bei „jetzt“. Für Tasten und Hilfstechnik
@@ -49,7 +48,8 @@ export function Tageslauf({
   texte: TageslaufTexte;
   /** Licht der Vorschau; null: Der Stern steht bei „jetzt“ */
   vorschau: Gebet | null;
-  onLicht: (licht: Gebet) => void;
+  /** Licht und Minute (seit Imsak) unter dem Stern */
+  onLicht: (licht: Gebet, minute: number) => void;
   onEnde: () => void;
   regler: RefObject<HTMLInputElement | null>;
 }) {
@@ -103,7 +103,8 @@ export function Tageslauf({
   const zeit = uhr(wartet && minute !== null ? minute : beginn + tagMinute);
   const zieheZu = (neu: number) => {
     setOrt(neu);
-    onLicht(GEBETE[lage(von, minuteZu(neu))]!);
+    const m = minuteZu(neu);
+    onLicht(GEBETE[lage(von, m)]!, m);
   };
   const taste = (e: KeyboardEvent) => {
     const schritt = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 6, PageDown: -6 }[e.key];

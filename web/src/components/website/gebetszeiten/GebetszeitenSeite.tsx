@@ -32,6 +32,7 @@ import { Laufband } from './Laufband';
 import { Tagesbahnen } from './Tagesbahnen';
 import type { Tageslauf as TageslaufArt, TageslaufTexte } from './Tageslauf';
 import { Tageswahl } from './Tageswahl';
+import { sternminute, Vorschautafel } from './Vorschautafel';
 import {
   abschnittsDauern,
   fuelle,
@@ -187,9 +188,13 @@ export function GebetszeitenSeite({
   const [vorschau, setVorschau] = useState<{ licht: Gebet; echt: string | undefined } | null>(null);
   const [seitenlicht, setSeitenlicht] = useState<Gebet | null>(null);
   const regler = useRef<HTMLInputElement>(null);
+  const [stern] = useState(sternminute);
   const zeigeLicht = useCallback(
-    (licht: Gebet) => setVorschau((v) => (v?.licht === licht ? v : { licht, echt: v ? v.echt : document.documentElement.dataset.licht })),
-    [],
+    (licht: Gebet, minute: number) => {
+      stern.setze(minute);
+      setVorschau((v) => (v?.licht === licht ? v : { licht, echt: v ? v.echt : document.documentElement.dataset.licht }));
+    },
+    [stern],
   );
   const echt = vorschau?.echt;
   const offen = lage?.offen ?? echt;
@@ -241,7 +246,9 @@ export function GebetszeitenSeite({
   const naechsteZeit = naechstes && zeitTag ? zeitTag[naechstes.gebet] : ZEIT_PLATZHALTER;
   // Zeile, die am Telefon wächst: nur im Tag des nächsten Gebets. Bis zur Hydrierung entscheidet das Licht am <html>
   const naechste = jetzt ? (naechstes?.morgen === istMorgen ? naechstes.gebet : 'keine') : undefined;
-  const verbleibt = naechstes ? restzeitText(naechstes.restMs, { stunden: texte.restStunden, minuten: texte.restMinuten }) : '–';
+  const restText = (ms: number) => restzeitText(ms, { stunden: texte.restStunden, minuten: texte.restMinuten });
+  const verbleibt = naechstes ? restText(naechstes.restMs) : '–';
+  const tagDanach: GebetszeitTag | undefined = tage[tage.indexOf(tag) + 1];
   // Ohne alleHref zeigt der Tagesbogen keinen Link; das Pflichtfeld bleibt leer. Das Datum steht groß auf dem Blatt darüber.
   const bogenTexte: TagesbogenTexte = {
     titel: texte.bogenTitel,
@@ -275,7 +282,7 @@ export function GebetszeitenSeite({
 
   return (
     <>
-      {/* Am Telefon: Titel, Tageswahl, die sechs Zeiten mit dem Stern, dann Stand und Vollbild; der Kopf löst sich dafür auf. Das Licht
+      {/* Am Telefon: Titel, Tageswahl, der Stern über den sechs Zeiten, dann Stand und Vollbild; der Kopf löst sich dafür auf. Das Licht
           am Stern endet dort mit der Fläche, sonst läge es über der Zeile der Moschee */}
       <div
         data-licht={gezeigt}
@@ -309,8 +316,8 @@ export function GebetszeitenSeite({
             </div>
             {vorschau ? (
               <div className="absolute inset-0 flex items-center justify-between gap-x-2 md:gap-x-4 xl:inset-auto xl:right-0 xl:bottom-0 xl:flex-col xl:items-end xl:gap-y-2 xl:text-end xl:whitespace-nowrap">
-                <p className="flex min-w-0 flex-col text-16 leading-snug xl:max-w-44 xl:text-20 xl:whitespace-normal">
-                  <span className="text-18 font-bold xl:text-20">{texte.lauf.vorschau}</span>
+                <p className="flex min-w-0 flex-col text-16 leading-snug xl:max-w-56 xl:text-20 xl:whitespace-normal">
+                  <span className="text-18 font-bold xl:sr-only">{texte.lauf.vorschau}</span>
                   <span className="text-licht-text-2">{zwischen(vorschau.licht, namen, texte.lauf.zwischen)}</span>
                 </p>
                 <button
@@ -345,7 +352,11 @@ export function GebetszeitenSeite({
                 }
               : undefined
           }
-          freitag={freitag ? <Freitagszeile texte={texte.freitag} licht={gezeigt ?? 'ogle'} bild={freitagBild} /> : null}
+          freitag={
+            freitag
+              ? (licht, schrift) => <Freitagszeile texte={texte.freitag} licht={licht} bild={freitagBild} schrift={schrift} />
+              : undefined
+          }
           vorschau={gezeigt}
           offen={offen}
           naechste={naechste}
@@ -369,38 +380,65 @@ export function GebetszeitenSeite({
             )
           }
         >
-          <section aria-labelledby="gz-naechstes" className="px-5 pb-3 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0">
-            {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
+          {(abbild) => {
+            const Feld = abbild ? 'div' : 'section';
+            return (
+              <Feld
+                aria-labelledby={abbild ? undefined : 'gz-naechstes'}
+                className="px-5 pb-3 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0"
+              >
+                {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
               Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). Am Telefon
               stehen Name und Uhrzeit schon groß in der Zeile darüber, hier nur für Hilfstechnik. */}
-            <div
-              key={naechstesSchluessel(wechsel, gewechselt)}
-              className={klassen(
-                '@container relative flex min-w-0 max-md:flex-wrap max-md:items-baseline max-md:justify-between max-md:gap-x-1 md:max-w-[34rem] md:flex-col md:gap-4 lg:max-w-none',
-                gewechselt && 'blendet-ein',
-              )}
-              style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
-            >
-              {/* Auf schmalen Telefonen stehen Name, Restzeit und Stand von Anfang an untereinander, sonst rückten beim ersten Rechnen alle Zeiten */}
-              <h2 id="gz-naechstes" className="flex flex-col items-start gap-1 max-md:@max-[21.5rem]:w-full">
-                <span className="font-text text-16 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
-                <span className="block text-display-2 leading-none font-bold max-md:sr-only">{naechstesName}</span>
-              </h2>
-              {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
+                <div
+                  key={naechstesSchluessel(wechsel, gewechselt)}
+                  className={klassen(
+                    '@container relative flex min-w-0 max-md:flex-wrap max-md:items-baseline max-md:justify-between max-md:gap-x-1 md:max-w-[34rem] md:flex-col md:gap-4 lg:max-w-none',
+                    gewechselt && !abbild && 'blendet-ein',
+                  )}
+                  style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
+                >
+                  {/* Auf schmalen Telefonen stehen Name, Restzeit und Stand von Anfang an untereinander, sonst rückten beim ersten Rechnen alle Zeiten */}
+                  <h2
+                    id={abbild ? undefined : 'gz-naechstes'}
+                    className="naechstes-echt flex flex-col items-start gap-1 max-md:@max-[21.5rem]:w-full"
+                  >
+                    <span className="font-text text-16 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
+                    <span className="block text-display-2 leading-none font-bold max-md:sr-only">{naechstesName}</span>
+                  </h2>
+                  {/* Z-08: Das Feld ist schon im statischen HTML so breit wie jede Uhrzeit (Muster in tabellarischen Ziffern);
                 Platzhalter und Zeit wechseln nur den Text des inneren Elements – kein Layoutsprung, kein neues Element. */}
-              <p className="my-2 uhr-mass max-md:sr-only wand:text-[min(36.4cqi,30svh)]">
-                <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
-                  <span>{naechsteZeit}</span>
-                </span>
-              </p>
-              <p className="flex gap-x-6 gap-y-1 max-md:contents md:flex-col md:items-baseline xl:flex-row xl:justify-between">
-                <span className="zeit text-18 leading-tight md:text-30 max-md:@max-[21.5rem]:w-full">
-                  {fuelle(texte.verbleibt, { zeit: verbleibt })}
-                </span>
-                {stand}
-              </p>
-            </div>
-          </section>
+                  <p className="naechstes-echt my-2 uhr-mass max-md:sr-only wand:text-[min(36.4cqi,30svh)]">
+                    <span data-muster={ZEIT_BREITE} className="breite-nach-muster">
+                      <span>{naechsteZeit}</span>
+                    </span>
+                  </p>
+                  <p className="flex gap-x-6 gap-y-1 max-md:contents md:flex-col md:items-baseline xl:flex-row xl:justify-between">
+                    <span className="naechstes-echt zeit text-18 leading-tight md:text-30 max-md:@max-[21.5rem]:w-full">
+                      {fuelle(texte.verbleibt, { zeit: verbleibt })}
+                    </span>
+                    {stand}
+                  </p>
+                  {gezeigt ? (
+                    <Vorschautafel
+                      stern={stern}
+                      zeiten={tag}
+                      imsak={
+                        tagDanach && {
+                          zeit: tagDanach.imsak,
+                          name: istMorgen ? namen.imsak : fuelle(texte.naechstesMorgen, { name: namen.imsak }),
+                        }
+                      }
+                      namen={namen}
+                      licht={gezeigt}
+                      wort={texte.lauf.vorschau}
+                      verbleibt={(minuten) => fuelle(texte.verbleibt, { zeit: restText(minuten * 60_000) })}
+                    />
+                  ) : null}
+                </div>
+              </Feld>
+            );
+          }}
         </Tagesbahnen>
       </div>
       {unterZeiten ? <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8 lg:pt-4">{unterZeiten}</div> : null}

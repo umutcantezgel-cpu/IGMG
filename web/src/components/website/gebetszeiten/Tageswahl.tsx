@@ -42,7 +42,7 @@ export function Tageswahl({
             aria-pressed={istMorgen === (i === 1)}
             onClick={() => onWahl(i === 1)}
             className={klassen(
-              'flex min-h-14 druck cursor-pointer flex-col items-start gap-0.5 pb-2 text-start outline-licht-text transition-colors duration-(--dauer-rueckmeldung)',
+              'flex min-h-14 druck cursor-pointer flex-col items-start gap-0.5 pb-2 text-start outline-licht-text',
               istMorgen === (i === 1) ? 'text-licht-text' : 'text-licht-text-2 hover:text-licht-text',
             )}
           >

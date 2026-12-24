@@ -39,6 +39,9 @@ export function naechstesSchluessel(wechsel: string | null, gewechselt: boolean)
   return gewechselt && wechsel !== null ? wechsel : 'erster';
 }
 
+/** Minute des Tages als „HH:MM“, über Mitternacht hinweg */
+export const uhr = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
 /** Kalendertag „JJJJ-MM-TT“ als „Di., 23. Jan. 2024“ (Format des Designs, Europe/Berlin). */
 export function datumMitJahr(datum: string, sprache: Sprache): string {
   return new Intl.DateTimeFormat(LOCALE[sprache], {
