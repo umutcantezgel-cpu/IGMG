@@ -1,0 +1,162 @@
+/*
+ * Briefmarken über dem Kontaktbrief (Welle 27): eine Rolle, Marke an Marke, dazwischen die Lochung (`.briefmarke`, kontakt.css). Am
+ * Telefon rollt man sie zur Seite, ab 64 rem liegt sie ganz da. Die gewählte fehlt in der Rolle und klebt oben rechts auf dem Bogen.
+ */
+.markenrolle {
+  --marke-breit: 9.75rem;
+  display: grid;
+  grid-auto-columns: var(--marke-breit);
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  /* Platz für Fokusring und Schatten, die der Rollbereich sonst abschneidet */
+  padding: 0.5rem 1rem 1rem;
+  margin-block: -0.5rem -1rem;
+  & > li {
+    display: grid;
+    scroll-snap-align: start;
+  }
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    --marke-breit: 9.25rem;
+    grid-auto-columns: minmax(var(--marke-breit), 1fr);
+  }
+}
+.marke {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgb(from var(--color-gruen-950) r g b / 0.3));
+  outline-offset: -0.125rem;
+}
+.marke-papier {
+  display: grid;
+  grid-template-rows: 7rem minmax(5.5rem, 1fr);
+  background: var(--tag-weiss);
+  color: var(--color-tinte);
+  padding: 0.75rem;
+  text-align: start;
+}
+.marke-bild {
+  display: grid;
+  overflow: clip;
+  place-items: end center;
+}
+.marke-ding {
+  block-size: 6.25rem;
+}
+.marke-wort {
+  align-self: center;
+  padding: 0.375rem 0.125rem 0;
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* Abgerissen: In der Rolle bleiben Umriss und Wort, darauf tippt man, um sie zurückzuholen */
+.marke[aria-pressed='true'] {
+  filter: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.5rem;
+    border: 2px dashed var(--color-minze);
+  }
+  & .marke-papier {
+    background: none;
+    color: var(--tag-weiss);
+  }
+  & .marke-bild {
+    visibility: hidden;
+  }
+}
+/* Oben rechts auf dem Bogen: Überschrift und Einleitung laufen um den Platz herum */
+.markenplatz {
+  position: relative;
+  z-index: 2;
+  float: inline-end;
+  inline-size: 5.5rem;
+  margin: -0.75rem -0.25rem 0.25rem 1rem;
+  @media (width >= 48rem) {
+    inline-size: 8.5rem;
+    margin: -2.25rem -2.25rem 0.5rem 2rem;
+  }
+}
+.markenplatz-feld {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  block-size: 8rem;
+  &::before {
+    content: '';
+    grid-area: 1 / 1;
+    place-self: stretch;
+    margin: 0.25rem;
+    border: 2px dashed rgb(from var(--color-gold-tief) r g b / 0.45);
+  }
+  @media (width >= 48rem) {
+    block-size: 12.5rem;
+  }
+}
+/* Auf dem Bogen steht die Marke in ihrer vollen Größe und wird nur kleiner gezeigt: So bleibt das Wort heil */
+.marke-klebt {
+  grid-area: 1 / 1;
+  display: grid;
+  inline-size: 9.75rem;
+  rotate: 5deg;
+  scale: 0.56;
+  filter: drop-shadow(1px 3px 3px rgb(from var(--color-gruen-950) r g b / 0.35));
+  @media (width >= 48rem) {
+    scale: 0.88;
+  }
+}
+/* Erst wenn das Formular der Antwort gewichen ist, fällt der Stempel */
+.markenstempel {
+  position: absolute;
+  inset: auto auto -8% -28%;
+  inline-size: 88%;
+  rotate: -12deg;
+  opacity: 0;
+  .brief-bogen:not(:has(form)) & {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marke {
+    transition: translate var(--dauer-wechsel) var(--ease-feder);
+    &:is(:hover, :focus-visible):not([aria-pressed='true']) {
+      translate: 0 -0.375rem;
+    }
+  }
+  .markenstempel {
+    scale: 1.3;
+    transition:
+      opacity var(--dauer-rueckmeldung) linear 400ms,
+      scale var(--dauer-wechsel) var(--ease-eintritt) 400ms;
+    .brief-bogen:not(:has(form)) & {
+      scale: 1;
+    }
+  }
+}
+@media (scripting: none) {
+  .marken-hinweis,
+  .markenplatz {
+    display: none;
+  }
+  .marke {
+    pointer-events: none;
+  }
+}
+@media print {
+  .markenplatz {
+    display: none;
+  }
+}

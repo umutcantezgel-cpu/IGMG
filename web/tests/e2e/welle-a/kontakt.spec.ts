@@ -54,7 +54,10 @@ test('Wegweiser: jedes Schild dieser Seite führt zu einem Abschnitt; am Telefon
 }, testInfo) => {
   await page.goto('/kontakt');
   const weg = page.getByRole('navigation', { name: t.moechte.titel, exact: true });
-  const schilder = weg.getByRole('link');
+  // Unter den Schildern steht die stille Zeile für einen Todesfall; sie ist kein Schild (Welle 24)
+  const trauer = weg.getByRole('link', { name: t.moechte.trauer, exact: true });
+  await expect(trauer).toBeVisible();
+  const schilder = weg.locator('a.wegweiser-schild:visible');
   if (testInfo.project.name === 'telefon') {
     await expect(schilder).toHaveCount(3);
     await weg.getByText(t.moechte.anderes, { exact: true }).click();
@@ -65,6 +68,28 @@ test('Wegweiser: jedes Schild dieser Seite führt zu einem Abschnitt; am Telefon
   // Schreiben: ein Tipp bis zum Formular
   await schilder.filter({ hasText: t.moechte.nachricht }).click();
   await expect(page.locator('#nachricht').getByRole('heading', { level: 2 })).toBeInViewport();
+});
+
+test('Briefmarken: ein Tipp setzt den Betreff, der zweite nimmt ihn zurück; ein eigener Betreff bleibt', async ({ page }) => {
+  await page.goto('/kontakt');
+  const rolle = page.getByRole('region', { name: t.angebote.titel, exact: true });
+  const [erste, zweite] = [rolle.getByRole('button').nth(0), rolle.getByRole('button').nth(1)];
+  const betreff = page.locator('#nachricht form [name="betreff"]');
+  await expect(async () => {
+    await erste.click();
+    await expect(erste).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+  }).toPass();
+  const thema = (await erste.innerText()).replaceAll('\u00ad', '').replace(/\s+/g, ' ').trim();
+  await expect(betreff).toHaveValue(thema);
+  await expect(page.locator('#brief-marke')).toContainText(thema);
+  await zweite.click();
+  await expect(erste).toHaveAttribute('aria-pressed', 'false');
+  await expect(betreff).not.toHaveValue(thema);
+  await zweite.click();
+  await expect(betreff).toHaveValue('');
+  await betreff.fill('Eigener Betreff (Test)');
+  await erste.click();
+  await expect(betreff).toHaveValue('Eigener Betreff (Test)');
 });
 
 test('Öffnungszeiten stehen im Inhalt genau einmal', async ({ page }) => {

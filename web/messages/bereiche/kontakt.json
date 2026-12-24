@@ -54,7 +54,9 @@
         "iframeTitel": "Karte: Anfahrt {adresse}"
       },
       "angebote": {
-        "titel": "Unsere Angebote"
+        "titel": "Unsere Angebote",
+        "hinweis": "Wählen Sie, worum es geht: Die Marke klebt auf Ihrem Brief, und der Betreff steht schon da.",
+        "klebt": "Die Marke klebt. Betreff: {thema}"
       },
       "besuch": {
         "titel": "Besucher willkommen",
@@ -122,7 +124,9 @@
         "iframeTitel": "Harita: Ulaşım {adresse}"
       },
       "angebote": {
-        "titel": "Hizmetlerimiz"
+        "titel": "Hizmetlerimiz",
+        "hinweis": "Konunuzu seçin: Pul mektubunuza yapışır, konu satırı da hazır olur.",
+        "klebt": "Pul yapıştı. Konu: {thema}"
       },
       "besuch": {
         "titel": "Ziyaretçiler hoş geldiniz",
@@ -190,7 +194,9 @@
         "iframeTitel": "Map: Directions to {adresse}"
       },
       "angebote": {
-        "titel": "Our Services"
+        "titel": "Our Services",
+        "hinweis": "Choose your topic: the stamp sticks to your letter, and the subject is already filled in.",
+        "klebt": "The stamp is on. Subject: {thema}"
       },
       "besuch": {
         "titel": "Visitors Welcome",

@@ -6,10 +6,10 @@ import { FormularInsel } from '@/components/formular/FormularInsel';
 import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { KontaktFormular } from '@/components/website/formulare/KontaktFormular';
 import { Anfahrt, hatAnfahrt } from '@/components/website/kontakt/Anfahrt';
-import { Angebote } from '@/components/website/kontakt/Angebote';
 import { Besuch } from '@/components/website/kontakt/Besuch';
 import { Brief } from '@/components/website/kontakt/Brief';
 import { IchMoechte } from '@/components/website/kontakt/IchMoechte';
+import { hatMarken, Marken, Markenplatz } from '@/components/website/kontakt/Marken';
 import { Mitgebracht } from '@/components/website/kontakt/Mitgebracht';
 import { Oeffnungszeiten } from '@/components/website/kontakt/Oeffnungszeiten';
 import { Umschlag } from '@/components/website/kontakt/Umschlag';
@@ -33,7 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kontakt & Anfahrt (ADR 0055) als Briefwechsel: Der Umschlag im Kopf trägt die Anschrift der Gemeinde, ein Wegweiser führt zum
  * eigenen Anliegen („Ich möchte …“). Darunter steht zuerst, wie ein Besuch geht (vier Stationen auf einem Boden, Welle 20), dann
- * die Öffnungszeiten als Tür, die gerade offen oder zu ist, und das Formular auf einem Briefbogen, der unten im Umschlag steckt.
+ * die Öffnungszeiten als Tür, die gerade offen oder zu ist, und das Formular auf einem Briefbogen, der unten im Umschlag steckt. Die
+ * Angebote der Gemeinde liegen als Briefmarken davor: Eine antippen setzt den Betreff (Welle 27).
  * Jede Auskunft steht einmal (Welle 21, B3); die Anfahrt erst mit Anschrift oder Lage, die Karte lädt nach Klick. Angaben, die die Gemeinde noch nicht geliefert hat (Platzhalter „[…]“), erscheinen nicht.
  */
 export default async function KontaktSeite() {
@@ -57,6 +58,8 @@ export default async function KontaktSeite() {
         titelId="kontakt-nachricht"
         titel={tk('titel')}
         einleitung={tk('einleitung')}
+        marken={<Marken kontakt={kontakt} />}
+        platz={hatMarken(kontakt) ? <Markenplatz /> : null}
         nachsatz={
           <>
             {/* Öffentliche Meldung (E-034): eigene Seite statt Dialog im Kopf */}
@@ -83,10 +86,11 @@ export default async function KontaktSeite() {
           <KontaktFormular sprache={sprache} />
         </FormularInsel>
       </Brief>
-      <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt max-md:py-10 md:px-8">
-        <Anfahrt kontakt={kontakt} />
-        <Angebote kontakt={kontakt} />
-      </div>
+      {hatAnfahrt(kontakt) ? (
+        <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt max-md:py-10 md:px-8">
+          <Anfahrt kontakt={kontakt} />
+        </div>
+      ) : null}
     </Seitenrahmen>
   );
 }

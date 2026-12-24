@@ -6,10 +6,10 @@ import { Text } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
 import type { Locale } from '@/i18n/routing';
 import { angabe } from '@/lib/inhalt/platzhalter';
-import { stern } from '@/lib/ornament/stern';
 import { basisUrl } from '@/lib/seo/metadaten';
 import { telefonHref } from '@/lib/telefon';
 import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
+import { Stempel } from './Stempel';
 
 /** Eine Zeile der Anschrift: so groß, wie ihre Zeichenzahl auf das Papier passt (`--zeichen`), auf einer Schreiblinie. */
 const ZEILE =
@@ -39,23 +39,7 @@ function Marke({ name }: { name: string }) {
       <div className="briefmarke h-25 w-20 bg-weiss p-1.5 md:h-49 md:w-42 md:p-2.5">
         <Fliese kennung={name} ton="koralle" ausschnitt={260} className="block size-full" />
       </div>
-      <svg viewBox="0 0 330 150" className="absolute top-[28%] right-[42%] w-30 -rotate-12 text-gruen-950/90 md:w-64">
-        <g fill="none" stroke="currentColor" strokeWidth={4}>
-          <circle cx={255} cy={75} r={70} />
-          <circle cx={255} cy={75} r={45} strokeWidth={2.5} />
-          {[0, 1, 2, 3, 4].map((i) => (
-            // Nur wo neben der Marke Platz ist, sonst liefen die Wellen durch die Anschrift
-            <path key={i} className="@max-[66rem]:hidden" d={`M4 ${31 + i * 22}q22-13 44 0t44 0t44 0t${i % 4 ? 44 : 58} 0`} />
-          ))}
-        </g>
-        <path d={stern(8, 30, 22)} transform="translate(255 75)" fill="currentColor" />
-        <path id="stempel-bahn" d="M255 129a54 54 0 1 1 .1 0" fill="none" />
-        <text className="fill-current font-display text-18 font-bold">
-          <textPath href="#stempel-bahn" startOffset="50%" textAnchor="middle" textLength={250}>
-            WETZLAR ✦ 1978
-          </textPath>
-        </text>
-      </svg>
+      <Stempel id="stempel-bahn" className="absolute top-[28%] right-[42%] w-30 -rotate-12 md:w-64" />
     </div>
   );
 }

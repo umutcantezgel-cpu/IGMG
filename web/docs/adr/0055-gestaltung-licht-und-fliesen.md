@@ -586,3 +586,6 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Der nächste Brief** (`verwaltung/brief/NaechsterBrief.tsx`, `ladeNaechstenEingang`): Nach „Erledigt“ taucht der gelesene Brief in das Fach im
   Balken, und der Umschlag, der am längsten wartet, schaut heraus: zuerst dieselbe Art, beschriftet nur mit Art und Zeit, ohne etwas zu entschlüsseln.
   „Rückgängig“ bleibt daneben und behält den Fokus. Liegt nichts Neues mehr da, führt der Griff zu den Fächern.
+- **Briefmarken auf der Kontaktseite** (`kontakt/{Marken,Markenrolle,Stempel}.tsx`, `marken.css`): Die Angebote der Gemeinde liegen als Rolle vor dem
+  Brief statt als Kacheln dahinter. Ein Tipp reißt eine Marke ab, sie fliegt auf den Bogen und schreibt den Betreff; ein eigener Betreff bleibt. Nach
+  dem Absenden fällt der Poststempel. Das Bild wählt ein Wort im deutschen Text, ohne Treffer trägt die Marke eine Fliese.
