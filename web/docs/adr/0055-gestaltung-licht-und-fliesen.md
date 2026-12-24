@@ -524,3 +524,17 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **„Es hängt.“** (`verwaltung/neuigkeiten/EsHaengt.tsx`): Nach dem Anlegen einer sichtbaren Neuigkeit fällt ihr Blatt an den Nagel. Beim Entwurf
   bleibt es beim leisen Hinweis.
 - **Kleine Formulare der Verwaltung** antworten mit `Formulargriff` wie die großen Editoren.
+
+### Kleine Dienste (Welle 24)
+
+- **Aufs Pult legen** (`quran/Pult.tsx`): Das Gerät hält den Bildschirm wach, Kopf und Leiste gehen, die Schrift wird eine Stufe größer. Ein eigener
+  Eintrag im Verlauf, damit „Zurück“ zuklappt. Nach dreißig ruhigen Minuten gibt es die Sperre selbst frei.
+- **Verslineal** (`quran/Verslineal.tsx`): Der Regler ist ein natives `input type=range` von rechts nach links; gesprungen wird erst beim Loslassen.
+- **Zwei Griffe auf einem Bild** (`jahr/Freitagspause.tsx`): zwei übereinanderliegende Regler, zu greifen ist jeweils nur der Knopf (`pointer-events`), sonst
+  rollt die Seite wie immer. Senkrechte Regler brauchen `width`/`height`, die logischen Maße drehen sich mit der Schreibrichtung.
+- **Form vor Farbe:** Ein Freitag in der Pause ist ein Stern, einer daneben ein Ring. Wer keine Farben sieht, liest dasselbe Bild.
+- **Ein Bild, zwei Inhalte:** Tauscht eine Fläche ihren Inhalt, bleibt die getippte Marke unter dem Finger; was dazukommt, steht darunter.
+- **Was unsicher ist, heißt auch so:** Ohne gepflegte Freitagszeit spricht die Seite vom Beginn der Mittagszeit, nie vom Freitagsgebet.
+- **Uhr** (`lib/zeit/abgleich.ts`, `/api/zeit`): Gemessen wird nur auf Wunsch, auf der Moschee-Anzeige alle fünf Minuten. Die Website sagt, wie falsch das Gerät
+  geht, und rechnet nichts still um. Nur die Anzeige rechnet mit der berichtigten Zeit und zeigt es ab dreißig Sekunden an.
+- **Leise Seite** (`/todesfall`): kein Schmuck, keine Bewegung, kein „Weiter mit“, kein Assistent. Auskunft und Telefonnummer zuerst.

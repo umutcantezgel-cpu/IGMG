@@ -29,9 +29,9 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
               href={{ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }}
               prefetch={false}
               data-morph-karte={`s-${s.nr}`}
-              className="group grid min-h-15 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 py-1.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:-mx-4 md:min-h-22 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-x-3 md:px-4 md:py-3 lg:grid-cols-[3.5rem_minmax(0,1fr)_auto] lg:gap-x-2 xl:min-h-20"
+              className="group grid min-h-15 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 py-1.5 text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-zypresse hover:text-weiss md:-mx-4 md:min-h-22 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-x-3 md:px-4 md:py-3 lg:grid-cols-[3.5rem_minmax(0,1fr)_auto] lg:gap-x-3 xl:min-h-20"
             >
-              <span data-morph="bild" className="randrose-ort text-center zeit text-20 leading-none text-tinte-3 md:text-30">
+              <span data-morph="bild" className="randrose-ort text-center zeit text-20 leading-none text-tinte-3 md:text-24 lg:text-30">
                 {s.nr}
               </span>
               <span className="flex min-w-0 flex-col md:gap-0.5">

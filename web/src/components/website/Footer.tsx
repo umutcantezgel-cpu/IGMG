@@ -201,7 +201,7 @@ export async function Footer({
         </div>
         <nav aria-label={t('schnellzugriff')} className="flex flex-col md:gap-1 md:max-menu:col-span-2">
           {ueberschrift(t('schnellzugriff'))}
-          <ul className="grid grid-cols-[minmax(max-content,1fr)_minmax(0,1fr)] gap-x-4 md:gap-x-6 md:max-menu:grid-cols-4">
+          <ul className="grid grid-cols-[minmax(max-content,1fr)_minmax(0,1fr)] gap-x-4 md:gap-x-6 md:max-menu:grid-cols-[repeat(4,max-content)] md:max-menu:justify-between">
             {schnell.map((s, i) => (
               <li key={`${i}-${s.href}`} data-doppelt={doppelt[s.href]} className="fuss-weg">
                 <NextLink href={s.href} prefetch={false} lang={s.lang} className={WEG}>
