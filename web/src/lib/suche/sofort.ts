@@ -15,6 +15,8 @@ export type SofortEintrag = {
   href: string;
   /** Vergleichsformen des Titels (`sucheNormal`) */
   formen: string[];
+  /** Name in einer anderen Sprache als der Seite (türkischer Name einer Sure): zählt wie ein Stichwort, nicht wie der Titel */
+  fremd?: string;
   /** Weitere Wörter: Beschreibung und Stichworte, vereinfacht */
   worte: string[];
   nr?: number;
@@ -36,16 +38,20 @@ const woerter = (text: string) => [
 ];
 
 type Roh = Omit<SofortEintrag, 'formen' | 'worte'> & {
-  /** Andere Schreibweisen des Titels (Umschrift der Quelle, türkischer Name einer Sure) */
-  auch?: string | readonly string[];
+  /** Andere Schreibweise des Titels (Umschrift der Quelle) */
+  auch?: string;
   stichworte?: string;
 };
 
 /** Eintrag des Verzeichnisses: Vergleichsformen einmal beim Bau rechnen, nicht bei jedem Tastendruck */
-export function sofortEintrag<R extends Roh>({ auch, stichworte = '', ...e }: R) {
-  const formen = [...new Set([e.titel, ...[auch ?? []].flat(), e.ar ?? ''].map(sucheNormal).filter(Boolean))];
-  return { ...e, formen, worte: woerter(`${e.titel} ${e.text} ${stichworte}`) };
+export function sofortEintrag<R extends Roh>({ auch, stichworte = '', fremd, ...e }: R) {
+  const formen = [...new Set([e.titel, auch ?? '', e.ar ?? ''].map(sucheNormal).filter(Boolean))];
+  const name = sucheNormal(fremd ?? '');
+  return { ...e, formen, ...(name && !formen.includes(name) ? { fremd: name } : {}), worte: woerter(`${e.titel} ${e.text} ${stichworte}`) };
 }
+
+/** Alle Namen eines Eintrags, auch der in einer anderen Sprache */
+const namen = (e: SofortEintrag) => (e.fremd ? [...e.formen, e.fremd] : e.formen);
 
 /**
  * Wörter, die nur die Frage bilden („wann ist …“, „… suresi“, „… ne zaman“, „how much is …“). Sie zählen nicht mit, solange daneben
@@ -74,14 +80,17 @@ export function ohneFuellwoerter(begriff: string, anfang = false): string | null
   return rest.length && rest.length < alle.length ? rest.join(' ') : null;
 }
 
-/** 0 genau der Titel, 1 Titel beginnt so, 2 ein Wort beginnt so (auch Stichworte), 3 Titel enthält es, 4 jedes Wort passt */
+/**
+ * 0 genau der Titel, 1 Titel beginnt so, 2 ein Wort beginnt so (auch Stichworte), 3 Titel enthält es, 4 jedes Wort passt. Der Name in
+ * einer anderen Sprache steht auf Stufe 2: „cuma“ führt auf der deutschen Seite zuerst zu den Gebetszeiten, danach zur Sure 62.
+ */
 function rang(e: SofortEintrag, q: string, teile: readonly string[]): number | null {
   if (e.nr !== undefined && String(e.nr) === q) return 0;
   if (e.formen.includes(q)) return 0;
   if (e.formen.some((f) => f.startsWith(q))) return 1;
-  if (q.length > 2 && e.worte.some((w) => w.startsWith(q))) return 2;
-  if (q.length > 2 && e.formen.some((f) => f.includes(q))) return 3;
-  return teile.length > 1 && teile.every((t) => e.worte.some((w) => w.startsWith(t)) || e.formen.some((f) => f.includes(t))) ? 4 : null;
+  if (e.fremd?.startsWith(q) || (q.length > 2 && e.worte.some((w) => w.startsWith(q)))) return 2;
+  if (q.length > 2 && namen(e).some((f) => f.includes(q))) return 3;
+  return teile.length > 1 && teile.every((t) => e.worte.some((w) => w.startsWith(t)) || namen(e).some((f) => f.includes(t))) ? 4 : null;
 }
 
 /**
@@ -107,7 +116,7 @@ function fastSo(wort: string, q: string): boolean {
  */
 const nachsichtig = (e: SofortEintrag, woerter: readonly string[], anfang: boolean) =>
   woerter.every((q) =>
-    [...e.formen, ...e.worte].some((w) => w.startsWith(q) || (q.length > 4 && fastSo(w, q)) || (anfang && w.length > 3 && q.startsWith(w))),
+    [...namen(e), ...e.worte].some((w) => w.startsWith(q) || (q.length > 4 && fastSo(w, q)) || (anfang && w.length > 3 && q.startsWith(w))),
   );
 
 /** „2:255“ oder „Yasin 12“: die Sure mit Sprung zum Vers; gibt es ihn nicht, null */
@@ -115,7 +124,7 @@ function versTreffer<E extends SofortEintrag>(verzeichnis: readonly E[], begriff
   const s = versStelle(begriff);
   if (!s) return null;
   const e = verzeichnis.find(
-    (x) => x.art === 'sure' && (typeof s.sure === 'number' ? x.nr === s.sure : x.formen.some((f) => nenntSure(f, String(s.sure)))),
+    (x) => x.art === 'sure' && (typeof s.sure === 'number' ? x.nr === s.sure : namen(x).some((f) => nenntSure(f, String(s.sure)))),
   );
   if (!e || s.vers < 1 || s.vers > (e.verse ?? 0)) return null;
   return { ...e, titel: `${e.titel} ${e.nr}:${s.vers}`, href: `${e.href}#v${s.vers}` };

@@ -35,6 +35,22 @@ for (const s of SPRACHEN) {
   });
 }
 
+test('Lupe schneller als das Skript: Der Fokus kommt nach, sobald die Seite geladen ist', async ({ page }) => {
+  const t = suche.de.suche;
+  let los = () => {};
+  const warten = new Promise<void>((r) => (los = r));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await warten;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.getByRole('banner').getByRole('button', { name: t.kopfLink, exact: true }).click();
+  const fenster = page.getByRole('dialog', { name: t.fenster });
+  await expect(fenster).toBeVisible();
+  los();
+  await expect(fenster.getByRole('searchbox', { name: t.feld })).toBeFocused();
+});
+
 test('Telefonmenü: Das Suchfeld öffnet dasselbe Fenster; ohne Fenster führt /suche zum Ziel', async ({ page }) => {
   const t = suche.de.suche;
   const menue = page.getByRole('button', { name: de.kopf.menueOeffnen, exact: true });

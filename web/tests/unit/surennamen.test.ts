@@ -35,11 +35,38 @@ describe('Surennamen je Sprache', () => {
     const tuerkisch = surenName(nr, '', 'tr');
     for (const sprache of ['de', 'tr', 'en']) {
       const titel = surenName(nr, umschrift, sprache);
-      const eintrag = sofortEintrag({ art: 'sure', titel, auch: [umschrift, tuerkisch], text: `Sure ${nr}`, href: `/quran/${nr}`, nr });
+      const eintrag = sofortEintrag({
+        art: 'sure',
+        titel,
+        auch: umschrift,
+        fremd: tuerkisch,
+        text: `Sure ${nr}`,
+        href: `/quran/${nr}`,
+        nr,
+      });
       for (const eingabe of eingaben) {
         expect(passt(eingabe, nr, surenSchluessel(titel, umschrift, tuerkisch, '')), `${sprache} ${eingabe}`).toBe(true);
         expect(sofortTreffer([eintrag], eingabe), `${sprache} ${eingabe}`).toHaveLength(1);
       }
     }
+  });
+
+  it('„cuma“ führt auf der deutschen Seite zuerst zu den Gebetszeiten, auf der türkischen steht die Sure unter ihrem Namen vorn', () => {
+    const seite = sofortEintrag({ art: 'seite', titel: 'Gebetszeiten', text: '', href: '/gebetszeiten', stichworte: 'freitag cuma' });
+    const sure = (sprache: string) =>
+      sofortEintrag({
+        art: 'sure',
+        titel: surenName(62, "Al-Jumu'a", sprache),
+        auch: "Al-Jumu'a",
+        fremd: surenName(62, '', 'tr'),
+        text: 'Sure 62',
+        href: '/quran/62',
+        nr: 62,
+        verse: 11,
+      });
+    expect(sofortTreffer([seite, sure('de')], 'cuma').map((e) => e.href)).toEqual(['/gebetszeiten', '/quran/62']);
+    expect(sofortTreffer([seite, sure('tr')], 'cuma')[0]?.href).toBe('/quran/62');
+    // Der Sprung zum Vers geht auch mit dem türkischen Namen
+    expect(sofortTreffer([seite, sure('de')], 'Cuma 9')[0]?.href).toBe('/quran/62#v9');
   });
 });

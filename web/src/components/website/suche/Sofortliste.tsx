@@ -80,7 +80,10 @@ export function Sofortliste({
     const f = fenster ? document.getElementById(fenster) : null;
     if (!f) return;
     // React setzt `autofocus` nur beim ersten Laden vom Server; das Fenster holt sich damit beim Öffnen den Fokus ins Feld
-    document.getElementById(feld)?.setAttribute('autofocus', '');
+    const eingabe = document.getElementById(feld);
+    eingabe?.setAttribute('autofocus', '');
+    // War die Lupe schneller als das Skript, steht das Fenster schon offen: Der Fokus kommt nach
+    if (f.matches(':popover-open') && !f.contains(document.activeElement)) eingabe?.focus({ preventScroll: true });
     const kuerzel = (e: globalThis.KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
       if (document.querySelector('dialog[open]')) return;

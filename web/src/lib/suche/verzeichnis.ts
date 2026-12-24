@@ -141,7 +141,8 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
       sofortEintrag({
         art: 'sure',
         titel: s.umschrift,
-        auch: [s.quellname, surenName(s.nr, '', 'tr')],
+        auch: s.quellname,
+        fremd: surenName(s.nr, '', 'tr'),
         text: tq('sureNr', { nr: s.nr }),
         href: weg({ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }),
         nr: s.nr,
