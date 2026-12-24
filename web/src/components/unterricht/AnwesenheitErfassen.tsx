@@ -155,7 +155,6 @@ export function AnwesenheitErfassen({
                   data-kind={z.lernendeId}
                   data-da={da ? '' : undefined}
                   aria-pressed={da}
-                  aria-label={`${z.name}: ${texte.status.anwesend}`}
                   onClick={() => waehle(z.lernendeId, da ? (z.fehlmeldung ? 'entschuldigt' : 'fehlt') : 'anwesend')}
                   className="anwesenheit-licht"
                 >
@@ -172,7 +171,10 @@ export function AnwesenheitErfassen({
                       <Zeichen aria-hidden strokeWidth={2.75} className="size-7" />
                     )}
                   </span>
-                  <span className="anwesenheit-ruf">{trennbar(kurz[i])}</span>
+                  <span aria-hidden className="anwesenheit-ruf">
+                    {trennbar(kurz[i])}
+                  </span>
+                  <span className="sr-only">{`${z.name}: ${texte.status.anwesend}`}</span>
                 </button>
               </li>
             );
