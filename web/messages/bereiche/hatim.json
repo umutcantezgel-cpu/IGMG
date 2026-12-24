@@ -49,7 +49,27 @@
       "lesenLabel": "Lesen: Cüz {nr} im Koran-Leser öffnen",
       "zurueck": "Alle Hatims",
       "vollendetText": "Alle 30 Cüz sind gelesen. Danke an alle, die mitgelesen haben.",
-      "datenschutz": "Wer welchen Cüz liest, sieht nur die Verwaltung der Gemeinde. Öffentlich zeigen wir nur Zahlen."
+      "datenschutz": "Wer welchen Cüz liest, sieht nur die Verwaltung der Gemeinde. Öffentlich zeigen wir nur Zahlen.",
+      "bereich": {
+        "titel": "Ihre Hatim",
+        "text": "Tippen Sie auf einen freien Cüz, um ihn zu übernehmen. Bis zu drei gleichzeitig.",
+        "uebernehmen": "Cüz {nr} übernehmen",
+        "lesen": "Cüz {nr} lesen",
+        "gelesen": "Gelesen",
+        "zurueckgeben": "Zurückgeben",
+        "ihre": "Ihre Cüz",
+        "platz": "Platz frei",
+        "zeichen": "Ihr Zeichen",
+        "uebernommen": "Cüz {nr} gehört Ihnen.",
+        "gemeldet": "Cüz {nr} ist gelesen.",
+        "zurueckgegeben": "Cüz {nr} ist wieder frei.",
+        "rueckgaengig": "Rückgängig",
+        "vergeben": "Diesen Cüz hat gerade jemand anderes übernommen.",
+        "grenze": "Sie lesen schon drei Cüz. Melden Sie zuerst einen als gelesen.",
+        "geschlossen": "Diese Hatim nimmt keine Übernahmen mehr an.",
+        "weg": "Dieser Cüz gehört Ihnen nicht mehr.",
+        "fehler": "Das hat nicht geklappt. Bitte tippen Sie noch einmal."
+      }
     }
   },
   "tr": {
@@ -102,7 +122,27 @@
       "lesenLabel": "Oku: {nr}. cüzü Kur’an okuyucusunda aç",
       "zurueck": "Tüm hatimler",
       "vollendetText": "30 cüzün hepsi okundu. Birlikte okuyan herkese teşekkürler.",
-      "datenschutz": "Hangi cüzü kimin okuduğunu yalnızca cemaat yönetimi görür. Herkese açık olarak sadece sayılar gösterilir."
+      "datenschutz": "Hangi cüzü kimin okuduğunu yalnızca cemaat yönetimi görür. Herkese açık olarak sadece sayılar gösterilir.",
+      "bereich": {
+        "titel": "Hatminiz",
+        "text": "Üstlenmek için boş bir cüze dokunun. Aynı anda en fazla üç cüz.",
+        "uebernehmen": "{nr}. cüzü üstlen",
+        "lesen": "{nr}. cüzü oku",
+        "gelesen": "Okudum",
+        "zurueckgeben": "Geri ver",
+        "ihre": "Cüzleriniz",
+        "platz": "Yer boş",
+        "zeichen": "İşaretiniz",
+        "uebernommen": "{nr}. cüz sizin.",
+        "gemeldet": "{nr}. cüz okundu.",
+        "zurueckgegeben": "{nr}. cüz yeniden boş.",
+        "rueckgaengig": "Geri al",
+        "vergeben": "Bu cüzü az önce başka biri üstlendi.",
+        "grenze": "Zaten üç cüz okuyorsunuz. Önce birini okundu olarak bildirin.",
+        "geschlossen": "Bu hatimde artık cüz üstlenilemiyor.",
+        "weg": "Bu cüz artık sizde değil.",
+        "fehler": "Olmadı. Lütfen bir daha dokunun."
+      }
     }
   },
   "en": {
@@ -155,7 +195,27 @@
       "lesenLabel": "Read: open juz {nr} in the Quran reader",
       "zurueck": "All khatms",
       "vollendetText": "All 30 juz have been read. Thank you to everyone who read along.",
-      "datenschutz": "Only the community’s administration can see who is reading which juz. Publicly we only show numbers."
+      "datenschutz": "Only the community’s administration can see who is reading which juz. Publicly we only show numbers.",
+      "bereich": {
+        "titel": "Your khatm",
+        "text": "Tap a free juz to take it on. Up to three at a time.",
+        "uebernehmen": "Take on juz {nr}",
+        "lesen": "Read juz {nr}",
+        "gelesen": "I have read it",
+        "zurueckgeben": "Give back",
+        "ihre": "Your juz",
+        "platz": "Free place",
+        "zeichen": "Your mark",
+        "uebernommen": "Juz {nr} is yours.",
+        "gemeldet": "Juz {nr} has been read.",
+        "zurueckgegeben": "Juz {nr} is free again.",
+        "rueckgaengig": "Undo",
+        "vergeben": "Someone else has just taken this juz.",
+        "grenze": "You are already reading three juz. Mark one as read first.",
+        "geschlossen": "This khatm is no longer open.",
+        "weg": "This juz is no longer yours.",
+        "fehler": "That did not work. Please tap again."
+      }
     }
   }
 }

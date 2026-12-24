@@ -77,11 +77,14 @@
     var(--form) 0 0 / var(--raute) var(--raute) no-repeat round,
     var(--form) 100% 0 / var(--raute) var(--raute) no-repeat round;
 }
+/* `--je` Betten je Reihe; bei großer Schrift so viele, wie die Zahlen darin Platz haben */
 .cuz-betten {
+  --je: 5;
+  --luecke: 0.25rem;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(max(2.25rem, (100% - (var(--je) - 1) * var(--luecke)) / (var(--je) + 0.01)), 1fr));
+  gap: 0.25rem var(--luecke);
   & > li {
     position: relative;
   }
@@ -175,8 +178,9 @@
     padding: calc(var(--rahmen) + var(--raute) + 1.5rem);
   }
   .cuz-betten {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 1rem 0.75rem;
+    --je: 10;
+    --luecke: 0.75rem;
+    row-gap: 1rem;
     & > li::after {
       inset: auto -0.625rem -0.75rem auto;
       inline-size: 0.5rem;

@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /**
- * Lehrkraft › Anwesenheit (B-23): ein Bildschirm mit großen Schaltern je Kind; Abmeldungen der Eltern sind als
+ * Lehrkraft › Anwesenheit (B-23): ein Bildschirm mit einem Stern je Kind; Abmeldungen der Eltern sind als
  * „entschuldigt“ vorbelegt (`anwesenheitsListe`). Nur Leitung der Gruppe; Termin und Gruppe der Adresse müssen
  * zusammengehören, sonst 404.
  */
@@ -58,6 +58,8 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
   const ta = (s: string) => t(`anwesenheit.erfassen.${s}`);
   const texte: AnwesenheitsTexte = {
     titel: ta('titel'),
+    antippen: ta('antippen'),
+    alleZeigen: ta('alleZeigen'),
     status: {
       anwesend: ta('status.anwesend'),
       verspaetet: ta('status.verspaetet'),

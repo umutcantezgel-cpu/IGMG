@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db, schema, type Transaktion } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 
@@ -113,6 +113,27 @@ export async function markiereGelesen(hatimId: string, cuz: number, benutzerId: 
     .where(and(eq(schema.hatimTeil.hatimId, hatimId), isNotNull(schema.hatimTeil.gelesenAm)));
   if (gelesen === 30) await db.update(schema.hatim).set({ status: 'abgeschlossen' }).where(eq(schema.hatim.id, hatimId));
   return true;
+}
+
+/** So lange lässt sich „Gelesen“ rückgängig machen: für den falschen Tipp, nicht für später */
+const BEDENKZEIT = 10 * 60_000;
+
+/** „Rückgängig“ gleich nach „Gelesen“, solange die Hatim noch läuft. */
+export async function nimmGelesenZurueck(hatimId: string, cuz: number, benutzerId: string): Promise<boolean> {
+  const r = await db
+    .update(schema.hatimTeil)
+    .set({ gelesenAm: null })
+    .where(
+      and(
+        eq(schema.hatimTeil.hatimId, hatimId),
+        eq(schema.hatimTeil.cuz, cuz),
+        eq(schema.hatimTeil.benutzerId, benutzerId),
+        gt(schema.hatimTeil.gelesenAm, new Date(Date.now() - BEDENKZEIT)),
+        sql`exists (select 1 from ${schema.hatim} where ${schema.hatim.id} = ${hatimId} and ${schema.hatim.status} = 'offen')`,
+      ),
+    )
+    .returning({ cuz: schema.hatimTeil.cuz });
+  return r.length > 0;
 }
 
 /** Eigenen, noch nicht gelesenen Cüz zurückgeben. */

@@ -1,13 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
-import { verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /** Gemeinsame Hatim (B-19): eindeutige Übernahme je Cüz, Grenze je Person, Abschluss nach 30 gelesenen Cüz. */
 const { client, db } = await verwaltungsUmgebung();
 const hatim = await import('@/lib/hatim/dienst');
+const { ladeMeineHatims } = await import('@/server/queries/mein-bereich/hatim');
+const { schalteCuz } = await import('@/server/actions/hatim-cuz');
 afterAll(() => client.close());
+afterEach(() => {
+  for (const f of ['KONTEN', 'HATIM']) delete process.env[`FUNKTION_${f}`];
+});
 
 const personen: string[] = [];
 let id: string;
@@ -60,5 +65,87 @@ describe('Hatim', () => {
     const fertig = (await hatim.ladeHatim(id))!;
     expect(fertig.gelesen).toBe(30);
     expect(fertig.status).toBe('abgeschlossen');
+  });
+});
+
+describe('Cüz-Kasten in „Mein Bereich“', () => {
+  let laufend: string;
+  let ich: string;
+  const ihr = () => personen[2];
+  const stand = async () =>
+    (await db.select().from(schema.hatimTeil).where(eq(schema.hatimTeil.hatimId, laufend))).sort((a, b) => a.cuz - b.cuz);
+  const tue = (wahl: string, hatimId = laufend) => {
+    const fd = new FormData();
+    fd.set('hatimId', hatimId);
+    fd.set('wahl', wahl);
+    return schalteCuz({ nr: 4 }, fd);
+  };
+  const an = () => {
+    process.env.FUNKTION_KONTEN = 'an';
+    process.env.FUNKTION_HATIM = 'an';
+  };
+
+  beforeAll(async () => {
+    laufend = await hatim.legeHatimAn({ titel: { de: 'Zweite Hatim' }, beginn: '2026-11-01' }, personen[0]);
+    await db.update(schema.hatim).set({ oeffentlich: 'veroeffentlicht' }).where(eq(schema.hatim.id, laufend));
+    ich = (await angemeldetAls([]))!;
+    await db.insert(schema.kontoProfil).values({ benutzerId: ich, anzeigename: 'Testperson' });
+    await db.insert(schema.gemeindeRolle).values({ benutzerId: ich, rolle: 'gemeinde' });
+    await hatim.uebernehmeCuz(laufend, 9, ihr());
+  });
+
+  it('nehmen, belegt, Grenze: jede Antwort hat ihren Grund', async () => {
+    an();
+    expect(await tue('nimm-1')).toEqual({ nr: 5, tat: 'nimm', cuz: 1, ergebnis: 'ok' });
+    expect((await tue('nimm-9')).ergebnis).toBe('vergeben');
+    expect((await tue('nimm-2')).ergebnis).toBe('ok');
+    expect((await tue('nimm-3')).ergebnis).toBe('ok');
+    expect((await tue('nimm-4')).ergebnis).toBe('grenze');
+    expect((await tue('nimm-1', id)).ergebnis).toBe('geschlossen');
+  });
+
+  it('einen fremden Cüz kann niemand melden, zurückgeben oder zurückholen', async () => {
+    an();
+    const vorher = await stand();
+    for (const tat of ['gelesen', 'zurueck', 'doch']) expect((await tue(`${tat}-9`)).ergebnis, tat).toBe('weg');
+    expect(await stand()).toEqual(vorher);
+    for (const wahl of ['nimm-0', 'nimm-31', 'nimm-1.5', 'alles-1', '']) expect((await tue(wahl)).ergebnis, wahl).toBe('fehler');
+    expect(await stand()).toEqual(vorher);
+  });
+
+  it('gelesen lässt sich zehn Minuten lang zurücknehmen, danach nicht mehr', async () => {
+    an();
+    expect((await tue('gelesen-1')).ergebnis).toBe('ok');
+    expect((await tue('doch-1')).ergebnis).toBe('ok');
+    expect((await stand())[0].gelesenAm).toBeNull();
+    expect((await tue('gelesen-1')).ergebnis).toBe('ok');
+    await db
+      .update(schema.hatimTeil)
+      .set({ gelesenAm: new Date(Date.now() - 11 * 60_000) })
+      .where(and(eq(schema.hatimTeil.hatimId, laufend), eq(schema.hatimTeil.cuz, 1)));
+    expect((await tue('doch-1')).ergebnis).toBe('weg');
+    expect((await tue('zurueck-2')).ergebnis).toBe('ok');
+  });
+
+  it('die Seite bekommt den Stand und das Eigene, nie eine Kennung anderer', async () => {
+    const [meine, ...rest] = await ladeMeineHatims(ich, new Date());
+    expect(rest).toEqual([]);
+    expect(meine).toMatchObject({ id: laufend, offen: true, eigene: [3], geschafft: [1] });
+    expect([1, 2, 3, 9].map((n) => meine.teile[n - 1])).toEqual(['gelesen', 'frei', 'vergeben', 'vergeben']);
+    expect(JSON.stringify(meine)).not.toContain(ihr());
+    // Vollendet: nur wer mitgelesen hat, sieht sie noch, und nur eine Weile
+    const sie = await ladeMeineHatims(personen[7], new Date());
+    expect(sie.map((h) => [h.id, h.offen])).toEqual([
+      [laufend, true],
+      [id, false],
+    ]);
+    expect(await ladeMeineHatims(personen[7], new Date(Date.now() + 40 * 86_400_000))).toHaveLength(1);
+  });
+
+  it('Schalter aus: keine Wirkung', async () => {
+    process.env.FUNKTION_KONTEN = 'an';
+    process.env.FUNKTION_HATIM = 'aus';
+    expect(await tue('nimm-20')).toEqual({ nr: 5, ergebnis: 'fehler', fehler: 'keinRecht' });
+    expect((await stand())[19].benutzerId).toBeNull();
   });
 });

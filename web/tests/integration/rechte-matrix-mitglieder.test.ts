@@ -51,7 +51,7 @@ const { auth } = await import('@/lib/auth/server');
 (auth.api as unknown as Record<string, unknown>).signOut = async () => ({ success: true });
 afterAll(() => client.close());
 afterEach(() => {
-  for (const f of ['KONTEN', 'LERNPLATTFORM', 'CHAT', 'PUSH', 'EHRENAMT', 'LERNAPP_GRUPPEN']) delete process.env[`FUNKTION_${f}`];
+  for (const f of ['KONTEN', 'LERNPLATTFORM', 'CHAT', 'PUSH', 'EHRENAMT', 'HATIM', 'LERNAPP_GRUPPEN']) delete process.env[`FUNKTION_${f}`];
 });
 
 /** Personengruppe aus Sicht des Mitgliederbereichs. Testdaten fiktiv (G-04). */
@@ -114,6 +114,7 @@ const MODULE = {
   benachrichtigungen: () => import('@/server/actions/benachrichtigungen'),
   chat: () => import('@/server/actions/chat'),
   dienst: () => import('@/server/actions/dienst'),
+  'hatim-cuz': () => import('@/server/actions/hatim-cuz'),
   kinder: () => import('@/server/actions/kinder'),
   konto: () => import('@/server/actions/konto'),
   lehrkraft: () => import('@/server/actions/lehrkraft'),
@@ -160,6 +161,10 @@ const FAELLE: Fall[] = [
   ...f('dienst', ['schalteDienst'], SOLL.ohneKind, ['konten', 'ehrenamt'], {
     aufruf: (fn) => fn({ nr: 0 }, formular({ dienstId: UUID, will: 'zu' })),
   }),
+  // Cüz übernehmen (hatim-cuz.ts, Welle 26): Schalter konten + hatim, verlangeKontoRecht(), nie Kinderkonten
+  ...f('hatim-cuz', ['schalteCuz'], SOLL.ohneKind, ['konten', 'hatim'], {
+    aufruf: (fn) => fn({ nr: 0 }, formular({ hatimId: UUID, wahl: 'nimm-7' })),
+  }),
   // Eltern (kinder.ts): Schalter konten + lernplattform, verlangeKontoRecht(['eltern']); danach Bezug zum Kind
   ...f('kinder', ['einwilligungAendern'], SOLL.eltern, ['konten', 'lernplattform'], { spion: ['eltern'] }),
   ...f('kinder', ['kinderzugangAnlegen', 'kinderPasswortSetzen'], SOLL.eltern, ['konten', 'lernplattform'], {
@@ -175,6 +180,10 @@ const FAELLE: Fall[] = [
   ...f('lehrkraft', ['terminAusfallSetzen'], SOLL.lehrkraft, ['konten', 'lernplattform'], {
     spion: ['lehrkraft'],
     aufruf: (fn) => fn(formular({ terminId: UUID, ausgefallen: '1' })),
+  }),
+  ...f('lehrkraft', ['hifzEintragen'], SOLL.lehrkraft, ['konten', 'lernplattform'], {
+    spion: ['lehrkraft'],
+    aufruf: (fn) => fn(formular({ sprache: 'de', gruppeId: UUID, lernendeId: UUID, sure: '1', vonVers: '1', bisVers: '3', bewertung: '' })),
   }),
   ...f('lehrkraft', ['moderiereMeldung', 'kanalPauseSetzen'], SOLL.lehrkraft, ['konten', 'lernplattform', 'chat'], {
     spion: ['lehrkraft'],
@@ -284,6 +293,8 @@ const TABELLEN: PgTable[] = [
   schema.moderationsprotokoll,
   schema.dienst,
   schema.dienstEintrag,
+  schema.hatim,
+  schema.hatimTeil,
   schema.pushAbo,
   schema.mailZusammenfassung,
   schema.lernappSchreibabgabe,

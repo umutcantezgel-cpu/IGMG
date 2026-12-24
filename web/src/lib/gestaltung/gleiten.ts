@@ -27,7 +27,9 @@ export function gleite(flaeche: HTMLElement | null, wechsel: () => void | false,
   const vorher = new Map(alte.map((a) => [a.id, a.lage]));
   const ende = flaeche.getBoundingClientRect().bottom;
   const darunter = folger(flaeche, ende);
-  const versatz = laufenderVersatz(darunter[0]);
+  // Ein klebender Balken steht schon am Fensterrand: Er legt nur den Weg zurück, den er wirklich hat, nicht den der Kante
+  const klebend = new Map(darunter.filter(klebt).map((e) => [e, e.getBoundingClientRect().top]));
+  const versatz = laufenderVersatz(darunter.find((e) => !klebend.has(e)));
 
   if (wechsel() === false) return beende([...alte.map((a) => a.e), ...darunter]);
 
@@ -36,6 +38,10 @@ export function gleite(flaeche: HTMLElement | null, wechsel: () => void | false,
   beende([...jetzige, ...darunter]);
   const lagen = jetzige.map((e) => ({ e, id: e.dataset.gleitet, neu: e.getBoundingClientRect() }));
   const schub = kante(ende + versatz, flaeche.getBoundingClientRect().bottom, innerHeight);
+  const wege = darunter.map((e) => {
+    const alt = klebend.get(e);
+    return { e, weg: alt === undefined ? schub : kante(alt, e.getBoundingClientRect().top, innerHeight) };
+  });
   const jetzt = new Set(lagen.map((l) => l.id));
   // Ein Element, das inzwischen einen anderen Eintrag zeigt, taugt nicht mehr als Abbild
   const gehen = abbild ? alte.filter((a) => imBild(a.lage) && !jetzt.has(a.id) && a.e.dataset.gleitet === a.id) : [];
@@ -53,7 +59,7 @@ export function gleite(flaeche: HTMLElement | null, wechsel: () => void | false,
       bewege(e, { opacity: [0, 1], translate: ['0 1.5rem', '0 0'] }, { ...takt, easing, fill: 'backwards' });
     }
   }
-  schiebe(darunter, schub, easing);
+  for (const { e, weg } of wege) schiebe([e], weg, easing);
   for (const a of gehen) blendeAus(a.e, a.lage, abbild === 'liste' ? a.liste : flaeche.closest(RAHMEN));
 }
 
@@ -116,6 +122,8 @@ function folger(flaeche: HTMLElement, ende: number): HTMLElement[] {
   return liste;
 }
 
+const klebt = (e: Element) => getComputedStyle(e).position === 'sticky';
+
 const abbilder = new WeakSet<Element>();
 
 /** Abbild eines Eintrags, der wegfällt: steht noch einen Augenblick an seiner Stelle, für Zeiger und Hilfstechnik nicht da */
@@ -126,6 +134,8 @@ function blendeAus(eintrag: HTMLElement, { left, top, width, height }: DOMRect, 
   bild.inert = true;
   bild.setAttribute('aria-hidden', 'true');
   for (const e of [bild, ...bild.querySelectorAll('[id]')]) e.removeAttribute('id');
+  // Sonst gehörte das Abbild zur selben Gruppe und nähme dem echten Feld die Auswahl weg
+  for (const e of bild.querySelectorAll('[name]')) e.removeAttribute('name');
   bild.removeAttribute('data-gleitet');
   Object.assign(bild.style, {
     position: 'fixed',

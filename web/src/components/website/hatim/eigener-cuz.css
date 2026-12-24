@@ -1,0 +1,275 @@
+/*
+ * Der eigene Cüz in „Mein Bereich“ (Welle 26): Was man genommen hat, liegt grün im Kasten und trägt das eigene Zeichen. Am Telefon
+ * stehen die Handlungen auf einem Blatt über der festen Leiste, ab 768 px auf drei Plätzen unter dem Kasten.
+ */
+.cuz-mein {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.cuz-zaehler {
+  font-size: var(--text-20);
+  line-height: 1;
+  & > .zeit {
+    display: inline-block;
+    font-size: var(--text-36);
+  }
+}
+
+/* ---------- Bett und Zeichen ---------- */
+.cuz-griff {
+  position: relative;
+  inline-size: 100%;
+  cursor: pointer;
+  /* Bis zur Mitte der Lücke antippbar: So bleibt das Ziel auch in schmalen Kästen groß genug */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--luecke) / -2);
+  }
+}
+.cuz-eigen {
+  color: var(--color-weiss);
+  & > .cuz-zahl {
+    font-size: clamp(1.0625rem, 1.6vw, 1.75rem);
+    translate: 0 -0.48em;
+  }
+  & .cuz-strich {
+    fill: var(--color-gruen-800);
+    stroke: var(--color-gold);
+    stroke-width: 3.5;
+    stroke-dasharray: none;
+    stroke-linejoin: round;
+  }
+}
+.cuz-zeichen {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cuz-bett .cuz-zeichen-ort {
+  transform: translateY(14px) scale(0.55);
+}
+.cuz-kerbe {
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 11;
+}
+.cuz-ritzung {
+  stroke: var(--color-gold);
+  stroke-width: 8.5;
+}
+.cuz-zeichen .linie-zeichnet {
+  --dauer: 400ms;
+}
+/* Gelesen: Der Stern liegt im Bett, das Zeichen bleibt in ihm stehen */
+.cuz-gelesen.cuz-eigen {
+  color: var(--tag-tinte);
+  & .cuz-kerbe {
+    stroke: rgb(255 255 255 / 0.7);
+  }
+  & .cuz-ritzung {
+    stroke: var(--tag-gruen-800, var(--color-gruen-800));
+  }
+}
+.cuz-glanz {
+  fill: var(--color-weiss);
+  opacity: 0;
+}
+
+/* ---------- Blatt und Plätze ---------- */
+.cuz-ansage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+.cuz-lesen,
+.cuz-fertig,
+.cuz-leise {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.cuz-leise {
+  color: var(--text-color-gruen-800);
+  text-decoration: underline;
+  text-decoration-color: var(--color-minze);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+.cuz-platz-kopf {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  & > .cuz-zeichen {
+    flex: none;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: var(--radius-sm);
+    background: var(--holz-tief);
+  }
+}
+@media (width < 48rem) {
+  .cuz-blatt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-inline: -0.5rem;
+    border-radius: var(--radius-lg);
+    padding: 0.875rem 1rem;
+    background: var(--background-color-weiss);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-gruen-950) 14%, transparent),
+      var(--shadow-s3);
+    /* Noch nichts genommen: Das Blatt ist da (die Ansage braucht ihren Platz im Baum), aber ohne Höhe */
+    &[data-leer] {
+      position: static;
+      gap: 0;
+      margin-block-end: -1rem;
+      padding-block: 0;
+      box-shadow: none;
+    }
+    /* Über der festen Leiste (`.meine-leiste`, bereich.css). In niedrigen Fenstern und bei großer Schrift bleibt es unter dem Kasten */
+    @media (height >= 36rem) {
+      position: sticky;
+      z-index: 2;
+      bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+  }
+  .cuz-plaetze {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    &[data-leer] {
+      display: none;
+    }
+  }
+  .cuz-platz {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.5rem;
+    & > .cuz-lesen {
+      grid-column: 1 / -1;
+      min-block-size: 3.5rem;
+      font-size: var(--text-20);
+    }
+    & > .cuz-platz-kopf {
+      grid-column: 1 / -1;
+    }
+  }
+  .cuz-platz-leer {
+    display: none;
+  }
+  /* Mit Skript nur der gewählte: Den Namen sagt schon die Zeile darüber, die anderen holt ein Tipp auf ihr Bett */
+  @media (scripting: enabled) {
+    .cuz-platz:not([data-aktiv]),
+    .cuz-platz > .cuz-platz-kopf {
+      display: none;
+    }
+  }
+}
+@media (width >= 48rem) {
+  .cuz-mein {
+    gap: 1.5rem;
+  }
+  .cuz-zaehler {
+    font-size: var(--text-24);
+    & > .zeit {
+      font-size: var(--text-48);
+    }
+  }
+  .cuz-blatt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .cuz-ansage {
+    min-block-size: 3rem;
+  }
+  .cuz-plaetze {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .cuz-platz {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-block-size: 15.5rem;
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    background: var(--background-color-weiss);
+  }
+  .cuz-platz-leer {
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--color-rand);
+    background: none;
+    color: var(--color-tinte-2);
+    font-size: var(--text-18);
+  }
+}
+
+.cuz-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-size: var(--text-18);
+  & > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  /* Auf dem Holz des Kastens, sonst verlöre sich der helle Umriss auf Weiß */
+  & .cuz-probe {
+    border-radius: var(--radius-sm);
+    padding: 0.1875rem;
+    background: var(--holz-tief);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cuz-griff:active .cuz-bett > svg {
+    scale: 0.94;
+  }
+  /* Hier wird getippt: Kein Bett darf leer aussehen, nur weil es gerade ins Bild rückt */
+  .cuz-mein .cuz-betten .cuz-gelesen {
+    animation: none;
+  }
+  /* Der Stern legt sich ins Bett, danach geht ein Glanz über seine Facetten */
+  .cuz-frisch > svg:first-child {
+    animation: stein-setzt var(--dauer-geste) var(--ease-feder) backwards;
+  }
+  .cuz-glanz {
+    animation: cuz-schimmer var(--dauer-wechsel) linear;
+  }
+  .cuz-zaehlt {
+    animation: cuz-zaehlt var(--dauer-geste) var(--ease-feder) backwards;
+  }
+  @media (width < 48rem) {
+    .cuz-blatt[data-frisch] {
+      animation: cuz-blatt-kommt var(--dauer-wechsel) var(--ease-eintritt) backwards;
+    }
+  }
+}
+@keyframes cuz-zaehlt {
+  from {
+    translate: 0 -0.35em;
+    opacity: 0;
+  }
+}
+@keyframes cuz-blatt-kommt {
+  from {
+    translate: 0 calc(100% + 1rem);
+  }
+}
