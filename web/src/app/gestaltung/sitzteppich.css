@@ -1,0 +1,128 @@
+/* Gestaltung „sitzteppich“ (ADR 0055): der Teppich der Gruppe in der Verwaltung, je Kind eine Nische (`verwaltung/lernen/Sitzteppich.tsx`). */
+.sitzteppich {
+  position: relative;
+  /* Wer vom Rand kommt, gleitet über den Teppich */
+  z-index: 1;
+  align-self: start;
+  margin-block: 0.75rem;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 5);
+  background: var(--color-zypresse);
+  color: var(--tag-weiss);
+  /* Webkante: außen dunkel, innen ein goldener Faden */
+  box-shadow:
+    inset 0 0 0 0.5rem var(--tag-gruen-950),
+    inset 0 0 0 0.625rem var(--color-gold);
+  @media (width < 40rem) {
+    margin-inline: calc(var(--spacing) * -4);
+    padding-inline: calc(var(--spacing) * 4.5);
+  }
+  /* Fransen oben und unten */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 0.75rem;
+    background: repeating-linear-gradient(90deg, var(--color-rand) 0 2px, transparent 2px 6px);
+  }
+  &::before {
+    bottom: 100%;
+  }
+  &::after {
+    top: 100%;
+  }
+}
+.sitz {
+  position: relative;
+  min-width: 0;
+}
+.sitz-knopf {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-md);
+  padding-bottom: calc(var(--spacing) * 1);
+  text-align: center;
+  outline-color: var(--tag-weiss);
+}
+.sitz-nische {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  padding-top: 14%;
+  background: var(--tag-gruen-950);
+  transition: background-color var(--dauer-rueckmeldung);
+  @media (width >= 40rem) {
+    aspect-ratio: 4 / 5;
+  }
+  .sitz-knopf:hover > &,
+  .sitz-knopf[data-state='open'] > & {
+    background: var(--color-gruen-700);
+  }
+  &[data-frei] {
+    background: color-mix(in oklab, var(--color-salbei) 45%, transparent);
+  }
+}
+.sitz-stern {
+  width: 66%;
+  max-width: 5rem;
+  aspect-ratio: 1;
+  font-size: var(--text-24);
+  /* Eben gesetzt: Der Stern geht auf */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-neu] & {
+      transition: scale var(--dauer-geste) var(--ease-feder) 120ms;
+      @starting-style {
+        scale: 50%;
+      }
+    }
+  }
+}
+.sitz-name {
+  max-width: 100%;
+  padding-top: calc(var(--spacing) * 2);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.sitz-alter {
+  font-size: var(--text-16);
+  line-height: 1.3;
+  color: var(--color-minze);
+}
+
+/* Wer wartet: eine Reihe mit Umriss-Stern; am Rechner rollt sie neben dem Teppich */
+.wartereihe {
+  display: flex;
+  flex-direction: column;
+  @media (width >= 80rem) {
+    max-height: 34rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+.wartend {
+  display: flex;
+  width: 100%;
+  min-height: 3.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--color-linie);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+  text-align: left;
+  font-size: var(--text-18);
+  outline-offset: -3px;
+  transition: background-color var(--dauer-rueckmeldung);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-sand);
+    }
+  }
+}

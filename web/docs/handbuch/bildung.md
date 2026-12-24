@@ -94,7 +94,15 @@ Pfeilen verschieben. Beides ist sofort gespeichert.
 5. Je Termin kannst du ein freies **Thema** eintragen (z. B. „Wiederholung“).
 6. Zum Schluss **„Änderungen speichern“**. Die Lehrkräfte sehen den Plan in „Mein Bereich“ bei ihren Terminen.
 
-## 6. Urkunden für eine Gruppe
+## 6. Kinder in eine Gruppe setzen
+
+Unter **„Gruppen“** die Gruppe öffnen. Der Teppich zeigt, wer dabei ist: je Kind ein Platz. Unter **„Wer kommt dazu?“** stehen alle anderen, zuerst Kinder ohne Gruppe.
+
+1. Auf ein Kind tippen: Es nimmt sofort Platz und ist gespeichert. Bei langen Listen hilft „Name suchen“.
+2. Vertippt? **„Rückgängig“** steht daneben.
+3. Auf ein Kind im Teppich tippen: **„Karteikarte öffnen“** oder **„Aus der Gruppe nehmen“**. Anwesenheit und Fortschritt bleiben dabei erhalten.
+
+## 7. Urkunden für eine Gruppe
 
 Unter **„Gruppen“** die Gruppe öffnen und bei den Mitgliedern **„Urkunden und Schilder für die Gruppe drucken“** antippen. Die Druckwerkstatt öffnet sich mit allen Namen der Gruppe: ein Blatt je Kind.
 
@@ -104,7 +112,7 @@ Unter **„Gruppen“** die Gruppe öffnen und bei den Mitgliedern **„Urkunden
 
 Mit denselben Namen gibt es auch Namensschilder, Lesezeichen und Geldumschläge. Die Namen bleiben im Browser und werden nirgends zusätzlich gespeichert.
 
-## 7. Wenn etwas nicht klappt
+## 8. Wenn etwas nicht klappt
 
 - „Nicht gespeichert“ in der Tabelle: Der alte Wert steht wieder da. Eingabe prüfen (z. B. Datum in der Zukunft,
   Telefonnummer mit Buchstaben, Mitgliedsnummer schon vergeben).

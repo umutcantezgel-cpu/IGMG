@@ -173,6 +173,8 @@ const FAELLE: Fall[] = [
     ['speichereGruppe', 'leitungZuweisen', 'leitungEntfernen', 'mitgliedHinzufuegen', 'mitgliedEntfernen', 'termineAnlegen'],
     ['gruppe.bearbeiten'],
   ),
+  // Sitzteppich (ADR 0055): dieselbe Zuordnung mit einem Tipp
+  ...f('gruppen', ['setzeMitglied'], ['gruppe.bearbeiten'], { aufruf: (fn) => fn(UUID, UUID, true) }),
   ...f('hatim', ['legeHatimAnAktion', 'speichereHatim', 'setzeHatimZustand', 'loescheHatim'], ['hatim.bearbeiten']),
   ...f('kinderschutz', ['notfallpauseSetzen'], ['chat.notfallpause'], { eingabe: { grund: 'Testgrund', an: '1' } }),
   ...f('kinderschutz', ['meldungStatusSetzen'], ['meldung.chat.bearbeiten'], {

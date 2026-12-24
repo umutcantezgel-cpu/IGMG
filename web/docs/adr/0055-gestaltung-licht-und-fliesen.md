@@ -578,6 +578,11 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   ein `<use>`. Namen stehen nie an der Wand.
   Zusagen sperren erst die Zeile und zählen dann, damit der letzte Platz nur einmal vergeben wird. Verschwindet ein Dienst, während jemand tippt, bleibt
   er stehen und sagt, was los ist.
+- **Sitzteppich** (`components/verwaltung/lernen/Sitzteppich.tsx`, `sitzteppich.css`): Eine Unterrichtsgruppe ist ein Teppich mit Nischen,
+  je Kind ein Platz. Wer noch nicht dabei ist, wartet daneben, zuerst alle ohne Gruppe. Ein Tipp, und das Kind gleitet auf den nächsten
+  freien Platz; der Fokus geht zum nächsten in der Reihe, so füllt sich eine Klasse mit einem Tipp je Kind. Am Platz: Karteikarte oder „Aus
+  der Gruppe nehmen“, immer mit „Rückgängig“. Neu Gesetzte sitzen bis zum nächsten Besuch hinten. Ohne JavaScript setzt derselbe Knopf
+  über das gewöhnliche Formular; herausnehmen geht dann auf der Karteikarte.
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

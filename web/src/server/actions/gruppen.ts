@@ -210,73 +210,101 @@ function mitgliedZiel(fd: FormData, gruppeId: string, lernendeId: string, meldun
     : zurGruppe(gruppeId, `meldung=${meldung}#mitglieder`);
 }
 
-/** Lernende der Gruppe zuordnen (ab heute). Eine beendete Mitgliedschaft lebt wieder auf. */
-export async function mitgliedHinzufuegen(fd: FormData): Promise<void> {
-  const a = await verlange();
-  const p = mitgliedSchema.safeParse({ gruppeId: fd.get('gruppeId'), lernendeId: fd.get('lernendeId') });
-  if (!p.success) throw new KeinRecht();
+type Mitgliedschaft = z.infer<typeof mitgliedSchema>;
+
+/** Zuordnen ab heute; eine beendete Mitgliedschaft lebt wieder auf. `false`, wenn Gruppe oder Kind nicht (mehr) aktiv ist. */
+async function ordneZu(a: Angemeldet, m: Mitgliedschaft): Promise<boolean> {
   const [g] = await db
     .select({ id: schema.gruppe.id })
     .from(schema.gruppe)
-    .where(and(eq(schema.gruppe.id, p.data.gruppeId), eq(schema.gruppe.status, 'aktiv')));
+    .where(and(eq(schema.gruppe.id, m.gruppeId), eq(schema.gruppe.status, 'aktiv')));
   const [l] = await db
     .select({ id: schema.lernende.id })
     .from(schema.lernende)
-    .where(and(eq(schema.lernende.id, p.data.lernendeId), eq(schema.lernende.status, 'aktiv')));
-  if (!g || !l) throw new KeinRecht();
+    .where(and(eq(schema.lernende.id, m.lernendeId), eq(schema.lernende.status, 'aktiv')));
+  if (!g || !l) return false;
   await db.transaction(async (tx) => {
     await tx
       .insert(schema.gruppenMitglied)
-      .values({ ...p.data, seit: berlinerDatum(new Date()) })
+      .values({ ...m, seit: berlinerDatum(new Date()) })
       .onConflictDoUpdate({ target: [schema.gruppenMitglied.gruppeId, schema.gruppenMitglied.lernendeId], set: { bis: null } });
     await protokolliere(
       {
         benutzerId: a.benutzerId,
         aktion: 'gruppe.mitglieder',
         zielTyp: 'gruppe',
-        zielId: p.data.gruppeId,
-        details: { aenderung: 'zugeordnet', lernende: p.data.lernendeId },
+        zielId: m.gruppeId,
+        details: { aenderung: 'zugeordnet', lernende: m.lernendeId },
       },
       tx,
     );
   });
-  redirect(mitgliedZiel(fd, p.data.gruppeId, p.data.lernendeId, 'mitglied'));
+  return true;
 }
 
 /**
  * Mitgliedschaft beenden (heute); Anwesenheit und Fortschritt bleiben erhalten. Schreibabgaben der Lern-App an diese Gruppe
  * werden von ihr gelöst (S-L2 N-2): Auch nach einem Wiedereintritt oder mit einer neuen Lehrkraft liest sie niemand mehr.
  */
-export async function mitgliedEntfernen(fd: FormData): Promise<void> {
-  const a = await verlange();
-  const p = mitgliedSchema.safeParse({ gruppeId: fd.get('gruppeId'), lernendeId: fd.get('lernendeId') });
-  if (!p.success) throw new KeinRecht();
+async function beende(a: Angemeldet, m: Mitgliedschaft): Promise<void> {
   await db.transaction(async (tx) => {
     const z = await tx
       .update(schema.gruppenMitglied)
       .set({ bis: berlinerDatum(new Date()) })
       .where(
         and(
-          eq(schema.gruppenMitglied.gruppeId, p.data.gruppeId),
-          eq(schema.gruppenMitglied.lernendeId, p.data.lernendeId),
+          eq(schema.gruppenMitglied.gruppeId, m.gruppeId),
+          eq(schema.gruppenMitglied.lernendeId, m.lernendeId),
           isNull(schema.gruppenMitglied.bis),
         ),
       )
       .returning({ id: schema.gruppenMitglied.lernendeId });
-    if (z.length) await loeseAbgabenVonGruppe(tx, { gruppeId: p.data.gruppeId, lernendeId: p.data.lernendeId });
+    if (z.length) await loeseAbgabenVonGruppe(tx, { gruppeId: m.gruppeId, lernendeId: m.lernendeId });
     if (z.length)
       await protokolliere(
         {
           benutzerId: a.benutzerId,
           aktion: 'gruppe.mitglieder',
           zielTyp: 'gruppe',
-          zielId: p.data.gruppeId,
-          details: { aenderung: 'beendet', lernende: p.data.lernendeId },
+          zielId: m.gruppeId,
+          details: { aenderung: 'beendet', lernende: m.lernendeId },
         },
         tx,
       );
   });
+}
+
+/** Lernende der Gruppe zuordnen, über das gewöhnliche Formular (Seite der Lernenden; Sitzteppich ohne JavaScript). */
+export async function mitgliedHinzufuegen(fd: FormData): Promise<void> {
+  const a = await verlange();
+  const p = mitgliedSchema.safeParse({ gruppeId: fd.get('gruppeId'), lernendeId: fd.get('lernendeId') });
+  if (!p.success || !(await ordneZu(a, p.data))) throw new KeinRecht();
+  redirect(mitgliedZiel(fd, p.data.gruppeId, p.data.lernendeId, 'mitglied'));
+}
+
+export async function mitgliedEntfernen(fd: FormData): Promise<void> {
+  const a = await verlange();
+  const p = mitgliedSchema.safeParse({ gruppeId: fd.get('gruppeId'), lernendeId: fd.get('lernendeId') });
+  if (!p.success) throw new KeinRecht();
+  await beende(a, p.data);
   redirect(mitgliedZiel(fd, p.data.gruppeId, p.data.lernendeId, 'mitgliedEntfernt'));
+}
+
+/** Ein Platz im Sitzteppich (`Sitzteppich.tsx`): setzen oder freigeben, ohne die Seite zu verlassen. */
+export async function setzeMitglied(gruppeId: string, lernendeId: string, an: boolean): Promise<{ ok: true } | { fehler: string }> {
+  let a: Angemeldet;
+  try {
+    a = await verlange();
+  } catch {
+    return { fehler: 'keinRecht' };
+  }
+  const p = mitgliedSchema.safeParse({ gruppeId, lernendeId });
+  if (!p.success || typeof an !== 'boolean') return { fehler: 'ungueltig' };
+  if (an) {
+    if (!(await ordneZu(a, p.data))) return { fehler: 'nichtAktiv' };
+  } else await beende(a, p.data);
+  refresh();
+  return { ok: true };
 }
 
 /** Terminserie bis zu einem Datum erzeugen (idempotent: vorhandene Termine bleiben unverändert). */

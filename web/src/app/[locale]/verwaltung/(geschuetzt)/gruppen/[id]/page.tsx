@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { ChatLage } from '@/components/verwaltung/lernen/ChatLage';
 import { GruppenFormular } from '@/components/verwaltung/lernen/GruppenFormular';
+import { Sitzteppich } from '@/components/verwaltung/lernen/Sitzteppich';
 import { alsTag, feldKlein, karte, pilleGut, pilleNeutral, pilleWarnung } from '@/components/verwaltung/lernen/stil';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -15,14 +16,7 @@ import { datumKurz, datumLang } from '@/lib/i18n/format';
 import { tagPlus } from '@/lib/lernen/termine';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { gruppeFormularWerte } from '@/lib/validierung/lernen';
-import {
-  leitungEntfernen,
-  leitungZuweisen,
-  mitgliedEntfernen,
-  mitgliedHinzufuegen,
-  speichereGruppe,
-  termineAnlegen,
-} from '@/server/actions/gruppen';
+import { leitungEntfernen, leitungZuweisen, speichereGruppe, termineAnlegen } from '@/server/actions/gruppen';
 import { ladeGruppe, ladeKursAuswahl, ladeLeitungsAuswahl, ladeMitgliedsAuswahl } from '@/server/queries/verwaltung/gruppen';
 
 const MELDUNGEN = ['angelegt', 'leitung', 'leitungEntfernt', 'mitglied', 'mitgliedEntfernt', 'termine'] as const;
@@ -55,6 +49,18 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
   const meldung = MELDUNGEN.find((m) => m === sp.meldung);
   const fehler = FEHLER.find((f) => f === sp.fehler);
   const terminBis = g.ende && g.ende > heute && g.ende <= tagPlus(heute, 366) ? g.ende : tagPlus(heute, 56);
+  const alsKind = (id: string, l: { anzeigename: string; sechzehnAm: string | null }) => {
+    const alter = l.sechzehnAm ? alterAus(l.sechzehnAm, heute) : null;
+    return {
+      id,
+      name: l.anzeigename,
+      alter: alter === null ? t('mitglieder.alterUnbekannt') : t('mitglieder.alter', { alter }),
+      hinweis:
+        alter !== null && alter < g.chatMindestalter && g.chatModus !== 'aus'
+          ? t('mitglieder.chatAb', { alter: g.chatMindestalter })
+          : undefined,
+    };
+  };
   const terminVon = g.beginn && g.beginn > heute ? g.beginn : heute;
 
   return (
@@ -88,6 +94,42 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
         chatBis={g.chatBis}
         mindestalter={g.chatMindestalter}
       />
+
+      <section id="mitglieder" aria-labelledby="gruppe-mitglieder" className={karte}>
+        {mitgliederSehen ? (
+          <>
+            <Sitzteppich
+              gruppeId={g.id}
+              kinder={[
+                ...g.mitglieder.map((m) => ({
+                  ...alsKind(m.lernendeId, m),
+                  seit: t('mitglieder.seit', { datum: datumLang(alsTag(m.seit), 'de') }),
+                  gruppen: [],
+                })),
+                ...auswahl.map((l) => ({ ...alsKind(l.id, l), gruppen: l.gruppen })),
+              ]}
+              drin={g.mitglieder.map((m) => m.lernendeId)}
+              setzen={bearbeiten && g.status === 'aktiv'}
+            />
+            {g.mitglieder.length ? (
+              <NextLink
+                href={`/verwaltung/druckwerkstatt?vorlage=urkunde&gruppe=${g.id}`}
+                className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
+              >
+                <Award aria-hidden className="size-5" />
+                {td('link')}
+              </NextLink>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <h2 id="gruppe-mitglieder" className="text-24">
+              {t('mitglieder.anzahl', { anzahl: g.mitglieder.length })}
+            </h2>
+            <p className="text-16 text-tinte-2">{t('mitglieder.ohneRecht')}</p>
+          </>
+        )}
+      </section>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section id="leitung" aria-labelledby="gruppe-leitung" className={karte}>
@@ -219,96 +261,6 @@ export default async function GruppeBearbeiten({ params, searchParams }: PagePro
           ) : null}
         </section>
       </div>
-
-      <section id="mitglieder" aria-labelledby="gruppe-mitglieder" className={karte}>
-        <h2 id="gruppe-mitglieder" className="text-24">
-          {t('mitglieder.titel')}
-        </h2>
-        <p className="text-16 text-tinte-2" role="status">
-          {t('mitglieder.anzahl', { anzahl: g.mitglieder.length })}
-        </p>
-        {mitgliederSehen ? (
-          <>
-            {g.mitglieder.length ? (
-              <ul className="grid gap-x-6 md:grid-cols-2">
-                {g.mitglieder.map((m) => {
-                  const alter = m.sechzehnAm ? alterAus(m.sechzehnAm, heute) : null;
-                  const zuJung = alter !== null && alter < g.chatMindestalter;
-                  return (
-                    <li key={m.lernendeId} className="flex flex-wrap items-center justify-between gap-3 border-b border-linie py-3">
-                      <span className="flex min-w-0 flex-col gap-1">
-                        <NextLink href={`/verwaltung/lernende/${m.lernendeId}`} className="font-bold underline underline-offset-4">
-                          {m.anzeigename}
-                        </NextLink>
-                        <span className="flex flex-wrap items-center gap-1.5 text-16 text-tinte-2">
-                          {alter !== null ? t('mitglieder.alter', { alter }) : t('mitglieder.alterUnbekannt')}
-                          {' · '}
-                          {t('mitglieder.seit', { datum: datumLang(alsTag(m.seit), 'de') })}
-                          {zuJung && g.chatModus !== 'aus' ? (
-                            <span className={pilleWarnung}>{t('mitglieder.chatAb', { alter: g.chatMindestalter })}</span>
-                          ) : null}
-                        </span>
-                      </span>
-                      {bearbeiten ? (
-                        <form action={mitgliedEntfernen}>
-                          <input type="hidden" name="gruppeId" value={g.id} />
-                          <input type="hidden" name="lernendeId" value={m.lernendeId} />
-                          <Button
-                            type="submit"
-                            variant="outline"
-                            size="sm"
-                            aria-label={t('mitglieder.entfernenLabel', { name: m.anzeigename })}
-                          >
-                            <UserMinus aria-hidden />
-                            {t('mitglieder.entfernen')}
-                          </Button>
-                        </form>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p>{t('mitglieder.leer')}</p>
-            )}
-            {g.mitglieder.length ? (
-              <NextLink
-                href={`/verwaltung/druckwerkstatt?vorlage=urkunde&gruppe=${g.id}`}
-                className="inline-flex min-h-12 items-center gap-2 self-start font-bold underline underline-offset-4"
-              >
-                <Award aria-hidden className="size-5" />
-                {td('link')}
-              </NextLink>
-            ) : null}
-            {bearbeiten && g.status === 'aktiv' ? (
-              auswahl.length ? (
-                <form action={mitgliedHinzufuegen} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                  <input type="hidden" name="gruppeId" value={g.id} />
-                  <label className="flex min-w-0 flex-1 flex-col gap-1 font-bold sm:max-w-md">
-                    {t('mitglieder.auswahl')}
-                    <select name="lernendeId" required className={feldKlein}>
-                      {auswahl.map((l) => (
-                        <option key={l.id} value={l.id}>
-                          {l.anzeigename}
-                          {l.sechzehnAm ? ` · ${t('mitglieder.alter', { alter: alterAus(l.sechzehnAm, heute) })}` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <Button type="submit" variant="secondary" className="self-start sm:self-auto">
-                    <UserPlus aria-hidden />
-                    {t('mitglieder.zuordnen')}
-                  </Button>
-                </form>
-              ) : (
-                <p className="text-16 text-tinte-2">{t('mitglieder.keineAuswahl')}</p>
-              )
-            ) : null}
-          </>
-        ) : (
-          <p className="text-16 text-tinte-2">{t('mitglieder.ohneRecht')}</p>
-        )}
-      </section>
 
       <section aria-labelledby="gruppe-angaben" className="flex flex-col gap-4">
         <h2 id="gruppe-angaben" className="text-24">

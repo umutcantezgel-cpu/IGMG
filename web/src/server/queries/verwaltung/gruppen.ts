@@ -181,17 +181,29 @@ export async function istLehrkraft(benutzerId: string): Promise<boolean> {
   return Boolean(z);
 }
 
-/** Aktive Lernende, die noch nicht (aktiv) in der Gruppe sind – Auswahl zum Zuordnen (nur Anzeigename). */
-export async function ladeMitgliedsAuswahl(gruppeId: string): Promise<{ id: string; anzeigename: string; sechzehnAm: string | null }[]> {
+/** Aktive Lernende, die noch nicht (aktiv) in der Gruppe sind, mit den Namen ihrer anderen Gruppen – Auswahl zum Zuordnen (nur Anzeigename). */
+export async function ladeMitgliedsAuswahl(
+  gruppeId: string,
+): Promise<{ id: string; anzeigename: string; sechzehnAm: string | null; gruppen: string[] }[]> {
   const drin = db
     .select({ id: schema.gruppenMitglied.lernendeId })
     .from(schema.gruppenMitglied)
     .where(and(eq(schema.gruppenMitglied.gruppeId, gruppeId), isNull(schema.gruppenMitglied.bis)));
-  return db
-    .select({ id: schema.lernende.id, anzeigename: schema.lernende.anzeigename, sechzehnAm: schema.lernende.sechzehnAm })
-    .from(schema.lernende)
-    .where(and(eq(schema.lernende.status, 'aktiv'), notInArray(schema.lernende.id, drin)))
-    .orderBy(asc(schema.lernende.anzeigename));
+  const [zeilen, plaetze] = await Promise.all([
+    db
+      .select({ id: schema.lernende.id, anzeigename: schema.lernende.anzeigename, sechzehnAm: schema.lernende.sechzehnAm })
+      .from(schema.lernende)
+      .where(and(eq(schema.lernende.status, 'aktiv'), notInArray(schema.lernende.id, drin)))
+      .orderBy(asc(schema.lernende.anzeigename)),
+    db
+      .select({ lernendeId: schema.gruppenMitglied.lernendeId, name: g.name })
+      .from(schema.gruppenMitglied)
+      .innerJoin(g, eq(g.id, schema.gruppenMitglied.gruppeId))
+      .where(and(isNull(schema.gruppenMitglied.bis), eq(g.status, 'aktiv'))),
+  ]);
+  const gruppen = new Map<string, string[]>();
+  for (const p of plaetze) gruppen.set(p.lernendeId, [...(gruppen.get(p.lernendeId) ?? []), p.name.de]);
+  return zeilen.map((l) => ({ ...l, gruppen: gruppen.get(l.id) ?? [] }));
 }
 
 /** Kurse (nicht im Papierkorb) für die Auswahl im Gruppenformular. */

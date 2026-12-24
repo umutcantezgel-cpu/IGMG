@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import texte from '../../messages/verwaltung/lernen.json';
+import { beispielkonten } from './hilfen/gemeinde';
 import { angemeldetesKonto } from './hilfen/konto';
 import { bereichImFach } from './hilfen/leiste';
 import { auftritteFertig } from './hilfen/ruhe';
@@ -95,4 +96,36 @@ test('Gruppe anlegen, Chat-Lage (S-02), Termine; Lehrplan; Lehrkraft einladen un
   await expect(page.locator('#einladungen li').filter({ hasText: email })).toHaveCount(0);
 
   expect(konsole.filter((k) => !k.includes('favicon'))).toEqual([]);
+});
+
+test('Sitzteppich: ein Tipp nimmt aus der Gruppe, „Rückgängig“ setzt zurück, die Wartenden nehmen Platz', async ({ page }) => {
+  test.setTimeout(120_000);
+  const lp = beispielkonten().lernplattform;
+  const { name } = lp.kinder.zeynep;
+  const m = g.mitglieder;
+  await angemeldetesKonto(page, 'bildung');
+  await page.goto(`/verwaltung/gruppen/${lp.gruppeId}`);
+  const sitze = page.getByRole('list', { name: m.plaetze }).getByRole('button');
+  const status = page.getByRole('status').filter({ hasText: name });
+  const vorher = await sitze.count();
+
+  await sitze.filter({ hasText: name }).click();
+  await page.getByRole('menuitem', { name: m.nehmen }).click();
+  await expect(status).toContainText(m.genommen.replace('{name}', name));
+  await expect(sitze).toHaveCount(vorher - 1);
+  await expect(page.getByRole('button', { name: m.zurueck })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(status).toContainText(m.gesetzt.replace('{name}', name));
+  await expect(sitze).toHaveCount(vorher);
+
+  // Nach dem Neuladen sitzt das Kind noch da (gespeichert, nicht nur gezeigt)
+  await page.waitForLoadState('networkidle');
+  await page.reload();
+  await expect(sitze.filter({ hasText: name })).toBeVisible();
+  await auftritteFertig(page);
+  const axe = await new AxeBuilder({ page })
+    .include('#mitglieder')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
 });

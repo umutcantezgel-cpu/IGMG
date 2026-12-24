@@ -16,7 +16,7 @@ const { client, db } = await verwaltungsUmgebung();
 const gruppen = await import('@/server/actions/gruppen');
 const lehrplan = await import('@/server/actions/lehrplan');
 const lernende = await import('@/server/actions/lernende');
-const { ladeGruppe, ladeGruppenListe } = await import('@/server/queries/verwaltung/gruppen');
+const { ladeGruppe, ladeGruppenListe, ladeMitgliedsAuswahl } = await import('@/server/queries/verwaltung/gruppen');
 const { ladeLernendeListe, ladeLernendeDetail } = await import('@/server/queries/verwaltung/lernende');
 const chat = await import('@/lib/chat/dienst');
 afterAll(() => client.close());
@@ -191,6 +191,25 @@ describe('Mitglieder und Lernende', () => {
     expect((await ladeGruppe(id))?.mitglieder).toHaveLength(1);
   });
 
+  it('Sitzteppich: setzen und freigeben ohne Seitenwechsel; Wartende mit ihren anderen Gruppen', async () => {
+    await alsBildung();
+    const id = await gruppeAnlegen();
+    const andere = await gruppeAnlegen();
+    const l = await lernendeAnlegen('Testkind Platz');
+    expect(await gruppen.setzeMitglied(andere, l, true)).toEqual({ ok: true });
+    const [dort] = await db.select({ name: schema.gruppe.name }).from(schema.gruppe).where(eq(schema.gruppe.id, andere));
+    expect((await ladeMitgliedsAuswahl(id)).find((x) => x.id === l)?.gruppen).toEqual([dort.name.de]);
+    expect(await gruppen.setzeMitglied(id, l, true)).toEqual({ ok: true });
+    expect((await ladeGruppe(id))?.mitglieder.map((m) => m.lernendeId)).toEqual([l]);
+    expect((await ladeMitgliedsAuswahl(id)).map((x) => x.id)).not.toContain(l);
+    expect(await gruppen.setzeMitglied(id, l, false)).toEqual({ ok: true });
+    expect((await ladeGruppe(id))?.mitglieder).toEqual([]);
+    expect(await gruppen.setzeMitglied(id, crypto.randomUUID(), true)).toEqual({ fehler: 'nichtAktiv' });
+    expect(await gruppen.setzeMitglied('keine', l, true)).toEqual({ fehler: 'ungueltig' });
+    await db.update(schema.gruppe).set({ status: 'archiviert' }).where(eq(schema.gruppe.id, id));
+    expect(await gruppen.setzeMitglied(id, l, true)).toEqual({ fehler: 'nichtAktiv' });
+  });
+
   it('Liste nur mit Anzeigename; Detail entschlüsselt und protokolliert', async () => {
     const leser = await alsBildung();
     const l = await lernendeAnlegen('Testkind Liste');
@@ -281,6 +300,7 @@ describe('Rechte und Funktionsschalter', () => {
     expect(await gruppen.speichereGruppe({}, formular({ ...gueltig, id, nameDe: 'Übernommen' }))).toEqual({ fehler: 'keinRecht' });
     await expect(gruppen.leitungZuweisen(formular({ gruppeId: id, benutzerId: hoca, rolle: 'lehrkraft' }))).rejects.toThrow('KEIN_RECHT');
     await expect(gruppen.mitgliedHinzufuegen(formular({ gruppeId: id, lernendeId: l }))).rejects.toThrow('KEIN_RECHT');
+    expect(await gruppen.setzeMitglied(id, l, true)).toEqual({ fehler: 'keinRecht' });
     await expect(gruppen.termineAnlegen(formular({ gruppeId: id, von: '2026-10-13', bis: '2026-11-11' }))).rejects.toThrow('KEIN_RECHT');
     await expect(lernende.setzeLernendeStatus(formular({ id: l, status: 'beendet' }))).rejects.toThrow('KEIN_RECHT');
     if (stufe) await expect(lehrplan.stufeVerschieben(formular({ id: stufe?.id ?? '', richtung: 'runter' }))).rejects.toThrow('KEIN_RECHT');
