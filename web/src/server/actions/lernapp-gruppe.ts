@@ -29,7 +29,6 @@ import { KeinRecht } from '@/lib/rechte/pruefe';
  */
 const uuid = z.string().uuid();
 const spracheSchema = z.enum(['de', 'tr', 'en']).catch('de');
-const SCHLUESSEL = /^[a-z]{2}\.[a-z0-9]+(?:\.[a-z0-9]+){1,3}$/;
 
 async function schalter(rangliste = false): Promise<void> {
   await verlangeKontenAktion();
@@ -49,8 +48,9 @@ function zurSeite(sprache: Locale, gruppe: string, ok: string, hash?: string): n
 const zuweisenSchema = z.object({
   gruppe: uuid,
   kurs: z.enum(RICHTUNGEN),
-  einheit: z.string().max(40).regex(SCHLUESSEL),
-  lektion: z.union([z.literal(''), z.string().max(48).regex(SCHLUESSEL)]),
+  // Welche Einheiten und Lektionen es gibt, weiß der Dienst (`weiseZu`): nur ausgelieferte, sonst die Rückmeldung „ungültig“
+  einheit: z.string().max(40),
+  lektion: z.string().max(48),
   faellig: z.union([z.literal(''), z.iso.date()]),
 });
 
