@@ -7,6 +7,7 @@ import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { filterFuer, KATEGORIEN, kategorienVon, wochentageVon } from '@/components/website/veranstaltungen/gruppen';
 import { KalenderAbo } from '@/components/website/veranstaltungen/KalenderAbo';
 import { Leerzustand } from '@/components/website/veranstaltungen/Leerzustand';
+import { Mithelfen } from '@/components/website/veranstaltungen/Mithelfen';
 import { NaechsterTermin } from '@/components/website/veranstaltungen/NaechsterTermin';
 import { TerminRegister } from '@/components/website/veranstaltungen/TerminRegister';
 import { uhrzeitText } from '@/components/website/veranstaltungen/terminText';
@@ -16,8 +17,10 @@ import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
+import { bedarfOhneTermin } from '@/lib/ehrenamt/oeffentlich';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { heuteBerlin } from '@/lib/zeit/heute';
+import { ladeFreiePlaetze } from '@/server/queries/ehrenamt';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
 export const ensureStatic = 'navigation';
@@ -33,7 +36,8 @@ const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' }
 
 /**
  * Veranstaltungen (ADR 0055; Welle 21, B2; Welle 22, C1): im Kopf der nächste Termin, darunter der Wochenteppich der nächsten sieben
- * Tage, dann „Jede Woche“ nach Wochentagen ab heute und die einzelnen Termine nach Monaten; Kalender-Abo als farbiger Bruch. Mit Bild
+ * Tage, dann „Jede Woche“ nach Wochentagen ab heute und die einzelnen Termine nach Monaten; „Mithelfen“, wenn an der Dienstwand noch
+ * jemand fehlt; Kalender-Abo als farbiger Bruch. Mit Bild
  * steht der nächste Termin nur dann, wenn ihn der Teppich noch nicht zeigt. Die Kategoriefilter erscheinen nur mit Treffern und nur, wenn sie die Liste wirklich teilen.
  * „Heute“ aus dem stündlich erneuerten Datum (`heuteBerlin`), alles statisch.
  */
@@ -45,7 +49,7 @@ export default async function VeranstaltungenSeite() {
   const ts = await getTranslations('start');
   const tv = await getTranslations('veranstaltung');
   const tw = await getTranslations('wochenband');
-  const [alle, heute] = await Promise.all([ladeVeranstaltungen(), heuteBerlin()]);
+  const [alle, heute, freiePlaetze] = await Promise.all([ladeVeranstaltungen(), heuteBerlin(), ladeFreiePlaetze()]);
   const liste = alle.filter((v) => !v.vergangen);
   // Trefferzahl je Filter („5 Veranstaltungen“), neben den Knöpfen als Live-Region
   const filter = filterFuer(liste);
@@ -84,7 +88,6 @@ export default async function VeranstaltungenSeite() {
               <Link
                 href={{ pathname: '/veranstaltungen/[slug]', params: { slug: erster.slug } }}
                 lang={titel.lang}
-                data-morph="titel"
                 className="self-start text-20 leading-snug font-bold text-current underline decoration-gold decoration-2 underline-offset-4 group-hover:decoration-4 after:absolute after:-inset-2 hover:text-current md:text-24"
               >
                 {mitStrich(titel.text)}
@@ -125,6 +128,7 @@ export default async function VeranstaltungenSeite() {
           )}
         />
       </div>
+      <Mithelfen bedarf={bedarfOhneTermin(freiePlaetze, heute.datum)} />
       <JahrVerweis />
       <KalenderAbo sprache={sprache} />
     </Seitenrahmen>

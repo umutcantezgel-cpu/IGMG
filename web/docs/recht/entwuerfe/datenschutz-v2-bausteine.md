@@ -279,7 +279,8 @@ Zugriff haben nur [Personen der Technik – Vorstand]. Der Server steht in einem
 
 - **Gemeinsame Hatim (nur mit Konto).** Wer einen Abschnitt (Cüz) übernimmt, wird mit dem Konto verknüpft. Öffentlich sichtbar sind nur Zahlen und der Ring, keine Namen. Diese Angabe kann eine religiöse Praxis erkennen lassen (Art. 9); die Teilnahme ist freiwillig und beruht auf Ihrer ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a, Art. 6 Abs. 1 lit. a DSGVO). Löschung: mit dem Konto, die Verknüpfung wird beim Löschen aufgelöst; Aufbewahrung der Hatim: [Frist – Vorstand].
 - **Lesezeichen und „Weiterlesen“ im Koran-Leser** liegen im Gerät (Baustein 12). Nur wenn Sie in „Mein Bereich“ die Synchronisierung einschalten, speichert die Gemeinde Ihre Lesezeichen mit dem Konto.
-- **Ehrenamt-Dienstplan, QR-Check-in, Hausaufgaben und Urkunden** sind spätere Funktionen. Für jede ergänzt die Gemeinde vor dem Einschalten einen eigenen Baustein.
+- **Ehrenamt (nur mit Konto).** Wer für einen Dienst zusagt, zum Beispiel für den Tee oder das Putzen, wird mit dem Konto und dem Zeitpunkt eingetragen. Andere Mitglieder sehen nur, wie viele Plätze noch frei sind. Auf der Website stehen nur die Art des Dienstes und die Zahl der freien Plätze. Die Namen sieht nur, wer in der Gemeinde die Dienste plant [Personen – Vorstand]; jeder Abruf wird protokolliert. Fällt ein Dienst aus oder ändert sich die Zeit, schreiben wir Ihnen eine E-Mail ohne Einzelheiten. Rechtsgrundlage: [Vorstand und Rechtsberatung]. Löschung: Zusagen 90 Tage nach dem Dienst, der Dienst selbst 12 Monate danach [Frist – Vorschlag, Vorstand]; mit dem Konto sofort. Sie können bis zum Beginn des Dienstes in „Mein Bereich“ wieder absagen.
+- **QR-Check-in, Hausaufgaben und Urkunden** sind spätere Funktionen. Für jede ergänzt die Gemeinde vor dem Einschalten einen eigenen Baustein.
 
 ### Hinweise für die Prüfung
 

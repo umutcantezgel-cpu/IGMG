@@ -53,6 +53,8 @@ import druckwerkstatt from './druckwerkstatt.json';
 import sprungwand from './sprungwand.json';
 // Termin aus einem Satz (Welle 19)
 import zeitzeile from './zeitzeile.json';
+// Dienstwand (Welle 25)
+import ehrenamt from './ehrenamt.json';
 
 type Teil = Record<string, unknown>;
 
@@ -101,4 +103,5 @@ export const VERWALTUNG: Record<string, Teil> = {
   druckwerkstatt,
   sprungwand,
   zeitzeile,
+  ehrenamt,
 };

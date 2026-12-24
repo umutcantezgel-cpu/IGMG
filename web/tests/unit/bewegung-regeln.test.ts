@@ -228,6 +228,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'vorstand.css': ['haus-medaillon', 'haus-linie-quer', 'amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],
     'hinstellen.css': ['hinstellen-wackelt'],
     'koffer.css': ['koffer-heraus'],
+    'dienstwand.css': ['dienst-pendelt'],
     'jahresblick.css': [
       'jahr-stern-quert',
       'jahr-stern-sinkt',

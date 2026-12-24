@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { entschluessele } from '@/lib/krypto';
@@ -156,6 +156,7 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     zusammenfassung,
     schreibabgaben,
     lernapp,
+    dienste,
   ] = await Promise.all([
     db.select().from(schema.kontoProfil).where(eq(schema.kontoProfil.benutzerId, benutzerId)),
     db
@@ -231,6 +232,18 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
       .where(eq(schema.mailZusammenfassung.benutzerId, benutzerId)),
     abgabenFuerExport(benutzerId),
     lernappFuerExport(benutzerId),
+    // Eigene Zusagen im Ehrenamt: welcher Dienst, wann, seit wann eingetragen
+    db
+      .select({
+        titel: schema.dienst.titel,
+        beginn: schema.dienst.beginn,
+        faelltAus: isNotNull(schema.dienst.abgesagtAm).mapWith(Boolean),
+        eingetragenAm: schema.dienstEintrag.eingetragenAm,
+      })
+      .from(schema.dienstEintrag)
+      .innerJoin(schema.dienst, eq(schema.dienst.id, schema.dienstEintrag.dienstId))
+      .where(eq(schema.dienstEintrag.benutzerId, benutzerId))
+      .orderBy(asc(schema.dienst.beginn)),
   ]);
   const istKind = profil[0]?.istKind ?? false;
   const heute = berlinerDatum(new Date());
@@ -329,6 +342,7 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     protokoll,
     antraege,
     zusammenfassungPerMail: zusammenfassung[0] ?? null,
+    dienste,
     lernapp: { ...lernapp, schreibabgaben },
   };
 }

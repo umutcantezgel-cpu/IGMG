@@ -15,6 +15,7 @@ import { localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { darfInGruppe } from '@/lib/rechte/gruppen';
 import type { Zeitraum } from '@/lib/termine/stand';
+import { ladeEigeneDienste } from '@/server/queries/mein-bereich/ehrenamt';
 import { kinderDerEltern } from '@/server/queries/mein-bereich/kinder';
 import { erfassteAnwesenheiten, geplanteStufen } from '@/server/queries/mein-bereich/unterricht';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
@@ -89,6 +90,26 @@ async function anwesenheitDerKinder(termine: string[], kinder: string[]) {
   return new Map(zeilen.map((z) => [`${z.termin} ${z.kind}`, z.status]));
 }
 
+/** Dienste, für die dieses Konto zugesagt hat (Ehrenamt), ab heute früh; der Weg führt an die Wand zu genau diesem Dienst */
+async function eigeneDienste(k: Konto, sprache: Locale, heute: string): Promise<Roh[]> {
+  if (k.istKind || !(await funktionAn('ehrenamt'))) return [];
+  const [t, dienste] = await Promise.all([getTranslations('ehrenamt'), ladeEigeneDienste(k.benutzerId, zeitpunkt(heute, '00:00'))]);
+  return dienste.map((d) => {
+    const [beginn, ende] = [uhrzeitBerlin(d.beginn), uhrzeitBerlin(d.ende)];
+    return {
+      schluessel: `dienst-${d.id}`,
+      datum: berlinerDatum(d.beginn),
+      zeit: zeitspanne(beginn, ende),
+      zeitraum: { von: d.beginn.getTime(), bis: d.ende.getTime() },
+      beginn,
+      ende,
+      titel: text(d.titel, sprache),
+      zusatz: t('dabei'),
+      href: pfadFuer({ pathname: '/mein-bereich/ehrenamt', hash: `dienst-${d.id}` }, sprache),
+    };
+  });
+}
+
 /** „Stufe 4 [Bezeichnung …]“: Was die Lehrkraft noch nicht benannt hat, steht Eltern und Kindern nicht im Weg */
 export const ohneOffenes = (titel: string) => titel.replace(/\s*\[[^\]]*\]/g, '').trim();
 
@@ -159,8 +180,9 @@ async function abmeldeworte(sprache: Locale): Promise<Abmeldeworte> {
 
 /**
  * Was für dieses Konto ansteht: der Unterricht der eigenen Kinder, der geleiteten oder der eigenen Gruppe, dazu (außer bei Kindern)
- * die nächsten Veranstaltungen der Gemeinde. Jede Zeile bringt Beginn, Ende, Ort und die Handlungen mit, die dieses Konto darf
- * (`darfInGruppe`); was davon gerade dasteht, wählt der Browser nach der Uhr (`tagesfolge`, Welle 19, E8).
+ * die eigenen Zusagen an der Dienstwand und die nächsten Veranstaltungen der Gemeinde. Jede Zeile bringt Beginn, Ende, Ort und die
+ * Handlungen mit, die dieses Konto darf (`darfInGruppe`); was davon gerade dasteht, wählt der Browser nach der Uhr (`tagesfolge`,
+ * Welle 19, E8).
  */
 export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, lernplattform: boolean): Promise<Anstehendes> {
   const [t, tk, ts, td, kontext] = await Promise.all([
@@ -173,10 +195,11 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
   const hat = (r: Konto['gemeindeRollen'][number]) => lernplattform && k.gemeindeRollen.includes(r);
   const geleitet = hat('lehrkraft') ? [...kontext.leitung.keys()] : [];
   const vonKindern = hat('eltern') ? [...kontext.kinder.values()].flatMap((g) => [...g]) : [];
-  const [stunden, kinder, veranstaltungen] = await Promise.all([
+  const [stunden, kinder, veranstaltungen, dienste] = await Promise.all([
     unterrichtAb([...new Set([...geleitet, ...vonKindern, ...(hat('schueler') ? kontext.eigeneGruppen : [])])], heute),
     hat('eltern') ? kinderDerEltern(kontext, heute) : [],
     k.istKind ? [] : ladeVeranstaltungen(),
+    eigeneDienste(k, sprache, heute),
   ]);
   const heutige = stunden.filter((s) => s.datum === heute).map((s) => s.id);
   const [erfasst, dabei, post] = await Promise.all([
@@ -276,6 +299,7 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
         href: pfadFuer({ pathname: '/mein-bereich/gruppen/[id]', params: { id } }, sprache),
       })),
     ),
+    ...dienste,
   ].sort((a, b) => (a.datum + a.zeit).localeCompare(b.datum + b.zeit));
   const eigene = ausschnitt(alleEigenen, jetzt, ZEILEN - 1);
   const termine: Roh[] = veranstaltungen

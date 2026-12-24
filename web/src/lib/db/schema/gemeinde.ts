@@ -1,4 +1,5 @@
-import { date, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { veranstaltung } from './inhalte';
 import { medium } from './medien';
@@ -115,19 +116,43 @@ export const newsletterAusgabe = pgTable('newsletter_ausgabe', {
   erstelltAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Ehrenamt-Dienstplan (Kür K-B). */
-export const dienst = pgTable('dienst', {
-  id: uuid().primaryKey().defaultRandom(),
-  titel: jsonb().$type<Mehrsprachig>().notNull(),
-  beschreibung: jsonb().$type<Mehrsprachig>(),
-  beginn: timestamp({ withTimezone: true }).notNull(),
-  ende: timestamp({ withTimezone: true }).notNull(),
-  plaetze: integer().notNull().default(1),
-  veranstaltungId: uuid().references(() => veranstaltung.id, { onDelete: 'set null' }),
-  status: inhaltStatusEnum().notNull().default('entwurf'),
-  erstelltVon: text(),
-  erstelltAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
+/**
+ * Ehrenamt (Dienstwand, ADR 0055 Welle 25): je Zeile ein Dienst an einem Tag. Wiederholungen sind einzelne Zeilen mit gemeinsamer
+ * `serie`, denn jeder Tag braucht eigene Zusagen und kann einzeln ausfallen. Plätze ändern nur Wege, die erst diese Zeile sperren
+ * (`lib/ehrenamt/dienst.ts`).
+ */
+export const dienst = pgTable(
+  'dienst',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    titel: jsonb().$type<Mehrsprachig>().notNull(),
+    beschreibung: jsonb().$type<Mehrsprachig>(),
+    beginn: timestamp({ withTimezone: true }).notNull(),
+    ende: timestamp({ withTimezone: true }).notNull(),
+    plaetze: integer().notNull().default(1),
+    veranstaltungId: uuid().references(() => veranstaltung.id, { onDelete: 'set null' }),
+    status: inhaltStatusEnum().notNull().default('entwurf'),
+    /** Gerät an der Wand (`lib/ehrenamt/symbole.ts`); Text mit CHECK statt Enum, neue Werte brauchen so keine eigene Migration vorab */
+    symbol: text().notNull().default('handwerk'),
+    /** gemeinsame Kennung einer Wiederholung */
+    serie: uuid(),
+    /** Dienst fällt aus; die Zusagen bleiben, damit die Zugesagten es sehen */
+    abgesagtAm: timestamp({ withTimezone: true }),
+    /** mündlich oder auf der gedruckten Liste vergebene Plätze: nur eine Zahl, nie ein Name */
+    ohneKonto: smallint().notNull().default(0),
+    erstelltVon: text(),
+    erstelltAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('dienst_symbol', sql`${t.symbol} in ('tee', 'kueche', 'putzen', 'aufbau', 'schluessel', 'empfang', 'handwerk')`),
+    check('dienst_ende_nach_beginn', sql`${t.ende} > ${t.beginn}`),
+    check('dienst_plaetze', sql`${t.plaetze} between 1 and 30`),
+    check('dienst_ohne_konto', sql`${t.ohneKonto} between 0 and ${t.plaetze}`),
+    index('dienst_status_beginn_idx').on(t.status, t.beginn),
+    index('dienst_veranstaltung_idx').on(t.veranstaltungId),
+    index('dienst_serie_idx').on(t.serie),
+  ],
+);
 
 export const dienstEintrag = pgTable(
   'dienst_eintrag',
@@ -140,5 +165,5 @@ export const dienstEintrag = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     eingetragenAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.dienstId, t.benutzerId] })],
+  (t) => [primaryKey({ columns: [t.dienstId, t.benutzerId] }), index('dienst_eintrag_benutzer_idx').on(t.benutzerId)],
 );

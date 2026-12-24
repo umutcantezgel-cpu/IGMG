@@ -147,14 +147,19 @@ describe('Navigation mit Funktionsschaltern (ADR 0035)', () => {
   it('Lernplattform aus: Kinder, Unterricht, Lernweg und Gruppe verschwinden', () => {
     expect(schluessel(['eltern', 'lehrkraft', 'schueler'], false, { aus: ['lernplattform'] })).toEqual([
       'start',
+      'ehrenamt',
       'lesezeichen',
       'benachrichtigungen',
       'konto',
     ]);
   });
 
+  it('Ehrenamt aus: keine Dienstwand', () => {
+    expect(schluessel(['gemeinde'], false, { aus: ['ehrenamt'] })).toEqual(['start', 'lesezeichen', 'benachrichtigungen', 'konto']);
+  });
+
   it('Push aus: keine Benachrichtigungen; Kinder nur mit Freigabe', () => {
-    expect(schluessel(['gemeinde'], false, { aus: ['push'] })).toEqual(['start', 'lesezeichen', 'konto']);
+    expect(schluessel(['gemeinde'], false, { aus: ['push'] })).toEqual(['start', 'ehrenamt', 'lesezeichen', 'konto']);
     expect(schluessel(['schueler'], true, { gruppe: null })).toEqual(['start', 'lernweg', 'lesezeichen', 'konto']);
     expect(schluessel(['schueler'], true, { gruppe: null, kindPush: true })).toEqual([
       'start',

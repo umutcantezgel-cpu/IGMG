@@ -1,14 +1,17 @@
-// Beispielbetrieb der Vorführung (ADR 0052, ADR 0055): Eingänge, Tickets, Postfach und eine Hatim, damit die Verwaltung im
-// Testzugang nicht leer steht. Nur im Bau ohne DATABASE_URL (scripts/vorfuehrung-vorbereiten.ts ruft `beispielbetrieb` auf).
+// Beispielbetrieb der Vorführung (ADR 0052, ADR 0055): Eingänge, Tickets, Postfach, eine Hatim und Dienste, damit die Verwaltung
+// im Testzugang nicht leer steht. Nur im Bau ohne DATABASE_URL (scripts/vorfuehrung-vorbereiten.ts ruft `beispielbetrieb` auf).
 // Alles ist als „[Beispiel]“ gekennzeichnet oder trägt den Nachnamen „Beispiel“; Adressen unter `.invalid`, Rufnummern mit
-// 0000. Nichts davon erscheint auf der öffentlichen Website (die Hatim bleibt Entwurf).
+// 0000. Öffentlich erscheinen davon nur Zahlen: die Dienste („Mithelfen“, dort steht „Beispiel“ daneben) und die Hatim („[Beispiel]“).
+import { randomUUID } from 'node:crypto';
 import { asc, eq, gte, and } from 'drizzle-orm';
 import kontaktTexte from '../messages/bereiche/kontaktformular.json';
 import mitgliedTexte from '../messages/bereiche/mitglied.json';
 import { schema, type holeDb } from '../src/lib/db';
-import { berlinerDatum } from '../src/lib/gebetszeiten/naechstes';
+import { type Abstand, baueReihe } from '../src/lib/ehrenamt/reihe';
+import type { DienstSymbol } from '../src/lib/ehrenamt/symbole';
+import { berlinerDatum, uhrzeitBerlin } from '../src/lib/gebetszeiten/naechstes';
 import { sha256, verschluessele } from '../src/lib/krypto';
-import { tagPlus } from '../src/lib/lernen/termine';
+import { tagPlus, wochentag } from '../src/lib/lernen/termine';
 import { hoechstfristOffen } from '../src/lib/eingaenge/fristen';
 import { vorfuehrung } from '../src/lib/vorfuehrung/modus';
 
@@ -129,17 +132,15 @@ export async function schreibeEingaenge(db: Db, liste: readonly NeuerEingang[], 
       })
       .returning({ id: schema.eingang.id });
     if (e.einwilligungen.length)
-      await db
-        .insert(schema.einwilligung)
-        .values(
-          e.einwilligungen.map((w) => ({
-            eingangId: z.id,
-            textSchluessel: w.schluessel,
-            textVersion: sha256(w.text),
-            sprache: 'de',
-            erteiltAm: erstelltAm,
-          })),
-        );
+      await db.insert(schema.einwilligung).values(
+        e.einwilligungen.map((w) => ({
+          eingangId: z.id,
+          textSchluessel: w.schluessel,
+          textVersion: sha256(w.text),
+          sprache: 'de',
+          erteiltAm: erstelltAm,
+        })),
+      );
     if (e.notiz) {
       const n = verschluessele(e.notiz);
       await db.insert(schema.eingangNotiz).values({
@@ -249,14 +250,15 @@ export async function beispielbetrieb(
     },
   ]);
 
-  // Hatim als Entwurf: 17 von 30 Cüz gelesen, 6 übernommen – in der Verwaltung zu sehen, öffentlich nicht
+  // Laufende Hatim, öffentlich: 17 von 30 Cüz gelesen, 6 übernommen, 7 frei. Eltern und Lehrkraft haben noch keinen Cüz, damit man
+  // sich in der Vorführung selbst einen nehmen kann
   const [h] = await db
     .insert(schema.hatim)
     .values({
       titel: { de: '[Beispiel] Gemeinsame Hatim', tr: '[Örnek] Ortak hatim', en: '[Sample] Shared khatm' },
       beginn: tagPlus(heute, -12),
       ziel: tagPlus(heute, 18),
-      oeffentlich: 'entwurf',
+      oeffentlich: 'veroeffentlicht',
       erstelltVon: konten.imam,
     })
     .returning({ id: schema.hatim.id });
@@ -274,5 +276,146 @@ export async function beispielbetrieb(
       };
     }),
   );
+  await beispieldienste(db, konten);
   return true;
+}
+
+/**
+ * Dienste an der Wand (Ehrenamt): jede Lage einmal, von „alle da“ bis „fällt aus“. Alle Tage zählen ab dem Bautag; zwölf Wochen,
+ * weil die Testadresse zwischen zwei Auslieferungen altert (ADR 0052 Nr. 10). Es sagen nur vorhandene Beispielkonten zu.
+ */
+export async function beispieldienste(db: Db, konten: Record<'admin' | 'vorstand' | 'bildung' | 'mitglieder' | 'imam', string>) {
+  const kontoVon = async (email: string) =>
+    (await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, email)))[0]?.id ?? null;
+  const [eltern, lehrkraft] = await Promise.all([kontoVon(mail('eltern')), kontoVon(mail('lehrkraft'))]);
+  const heute = berlinerDatum(new Date());
+  /** nächster Freitag (5), Samstag (6) …, frühestens morgen */
+  const naechster = (tag: number) => {
+    let d = tagPlus(heute, 1);
+    while (wochentag(d) !== tag) d = tagPlus(d, 1);
+    return d;
+  };
+  const [termin] = await db
+    .select({ id: schema.veranstaltung.id, beginn: schema.veranstaltung.beginn, ganztaegig: schema.veranstaltung.ganztaegig })
+    .from(schema.veranstaltung)
+    .where(and(eq(schema.veranstaltung.status, 'veroeffentlicht'), gte(schema.veranstaltung.beginn, new Date(Date.now() + 86_400_000))))
+    .orderBy(asc(schema.veranstaltung.beginn))
+    .limit(1);
+
+  type Beispiel = {
+    titel: { de: string; tr: string; en: string };
+    beschreibung?: { de: string; tr: string; en: string };
+    symbol: DienstSymbol;
+    datum: string;
+    von: string;
+    bis: string;
+    abstand?: Abstand;
+    mal?: number;
+    plaetze: number;
+    ohneKonto?: number;
+    faelltAus?: boolean;
+    termin?: string;
+    /** Zusagen je Woche: erste, zweite … */
+    zusagen: (string | null)[][];
+  };
+  const dienste: Beispiel[] = [
+    {
+      titel: { de: '[Beispiel] Teedienst', tr: '[Örnek] Çay görevi', en: '[Sample] Tea duty' },
+      beschreibung: {
+        de: '[Beispiel] Tee kochen, ausschenken, Gläser spülen. Treffpunkt in der Küche.',
+        tr: '[Örnek] Çay demlemek, dağıtmak, bardakları yıkamak. Buluşma yeri mutfak.',
+        en: '[Sample] Make tea, serve it, wash the glasses. Meet in the kitchen.',
+      },
+      symbol: 'tee',
+      datum: naechster(5),
+      von: '12:30',
+      bis: '14:30',
+      abstand: 'woche',
+      mal: 12,
+      plaetze: 4,
+      zusagen: [[eltern, konten.mitglieder], [konten.vorstand]],
+    },
+    {
+      titel: { de: '[Beispiel] Putzen', tr: '[Örnek] Temizlik', en: '[Sample] Cleaning' },
+      symbol: 'putzen',
+      datum: naechster(6),
+      von: '10:00',
+      bis: '12:00',
+      abstand: 'woche',
+      mal: 12,
+      plaetze: 3,
+      zusagen: [],
+    },
+    {
+      titel: { de: '[Beispiel] Küche', tr: '[Örnek] Mutfak', en: '[Sample] Kitchen' },
+      symbol: 'kueche',
+      datum: naechster(0),
+      von: '14:00',
+      bis: '17:00',
+      abstand: 'zweiwochen',
+      mal: 6,
+      plaetze: 5,
+      ohneKonto: 2,
+      zusagen: [[konten.vorstand, konten.bildung, lehrkraft]],
+    },
+    {
+      titel: { de: '[Beispiel] Aufschließen', tr: '[Örnek] Kapı açma', en: '[Sample] Opening up' },
+      symbol: 'schluessel',
+      datum: tagPlus(heute, 3),
+      von: '17:30',
+      bis: '18:00',
+      plaetze: 1,
+      zusagen: [],
+    },
+    {
+      titel: { de: '[Beispiel] Regal reparieren', tr: '[Örnek] Raf tamiri', en: '[Sample] Mending a shelf' },
+      symbol: 'handwerk',
+      datum: tagPlus(heute, 5),
+      von: '18:00',
+      bis: '20:00',
+      plaetze: 2,
+      faelltAus: true,
+      zusagen: [[eltern]],
+    },
+    {
+      titel: { de: '[Beispiel] Stühle aufbauen', tr: '[Örnek] Sandalye dizme', en: '[Sample] Setting up chairs' },
+      symbol: 'aufbau',
+      datum: termin ? berlinerDatum(termin.beginn) : tagPlus(heute, 9),
+      von: termin && !termin.ganztaegig ? uhrzeitBerlin(new Date(termin.beginn.getTime() - 3_600_000)) : '09:00',
+      bis: termin && !termin.ganztaegig ? uhrzeitBerlin(termin.beginn) : '10:00',
+      plaetze: 8,
+      termin: termin?.id,
+      zusagen: [[konten.admin, konten.mitglieder, konten.imam]],
+    },
+  ];
+  for (const b of dienste) {
+    const letzter = tagPlus(b.datum, ((b.mal ?? 1) - 1) * (b.abstand === 'zweiwochen' ? 14 : 7));
+    const reihe = baueReihe({ datum: b.datum, von: b.von, bis: b.bis, abstand: b.abstand ?? 'einmal', letzter });
+    const serie = reihe.length > 1 ? randomUUID() : null;
+    const neu = await db
+      .insert(schema.dienst)
+      .values(
+        reihe.map((tag, i) => ({
+          titel: b.titel,
+          beschreibung: b.beschreibung,
+          symbol: b.symbol,
+          status: 'veroeffentlicht' as const,
+          serie,
+          beginn: tag.beginn,
+          ende: tag.ende,
+          plaetze: b.plaetze,
+          ohneKonto: i ? 0 : (b.ohneKonto ?? 0),
+          abgesagtAm: b.faelltAus ? vorStunden(5) : null,
+          veranstaltungId: i ? null : b.termin,
+        })),
+      )
+      .returning({ id: schema.dienst.id, beginn: schema.dienst.beginn });
+    neu.sort((x, y) => x.beginn.getTime() - y.beginn.getTime());
+    const eintraege = b.zusagen.flatMap((woche, i) =>
+      woche.flatMap((benutzerId, j) =>
+        benutzerId ? [{ dienstId: neu[i].id, benutzerId, eingetragenAm: vorStunden(30 + i * 9 + j * 5) }] : [],
+      ),
+    );
+    if (eintraege.length) await db.insert(schema.dienstEintrag).values(eintraege);
+  }
 }

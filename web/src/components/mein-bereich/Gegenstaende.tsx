@@ -84,6 +84,34 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d="M0 108h120l-8 12H8z" className="fill-gruen-950" />
     </>
   ),
+  // Cüz-Kasten: dreißig Hefte im Holz, eines steigt heraus
+  hatim: (
+    <>
+      <path d="M14 40h17v50H14zM70 40h17v50H70z" className="fill-gruen-700" />
+      <path d="M33 34h16v56H33zM89 34h17v56H89z" className="fill-minze" />
+      <path d="M51 8h17v82H51z" className="fill-koralle" />
+      <path d="M14 48h17v5H14zM70 48h17v5H70zM33 42h16v5H33zM89 42h17v5H89zM51 16h17v5H51z" className="fill-gold" />
+      <path d="M4 66h112v54H4z" className="fill-gold-tief" />
+      <path d="M4 66h112v6H4z" className="fill-gold" />
+      <path d={S(19)} transform="translate(60 97)" className="fill-gold" />
+      <path d={S(14)} transform="translate(60 97)" className="fill-weiss" />
+      <path d={S(8)} transform="translate(24 97)" className="fill-lampe" />
+      <path d={S(8)} transform="translate(96 97)" className="fill-lampe" />
+    </>
+  ),
+  // Besen und Eimer: mithelfen
+  ehrenamt: (
+    <>
+      <path d="M81 2h8l-3 72h-6z" className="fill-gold" transform="rotate(8 84 60)" />
+      <path d="M62 78c4-10 28-8 31 2l13 40H56z" className="fill-lampe" />
+      <path d="M66 94l-4 26M76 92l-1 28M87 92l5 28" className="fill-none stroke-gold" strokeWidth="3" />
+      <path d="M61 78c8-8 24-7 32 2l3 8c-10-7-27-8-38-1z" className="fill-koralle" />
+      <path d="M12 66c0-34 40-34 40 0" className="fill-none stroke-tinte" strokeWidth="4" />
+      <path d="M4 64h56l-7 56H11z" className="fill-gruen-950" />
+      <path d="M4 64h56l-1.500 11H5.500z" className="fill-gold" />
+      <path d={S(13)} transform="translate(32 97)" className="fill-weiss" />
+    </>
+  ),
   // Bücherstapel mit Leseband
   lesezeichen: (
     <>
@@ -179,6 +207,8 @@ export const NISCHENGLASUR: Record<string, string> = {
   lernweg: 'bg-gold text-gold-tief',
   ueben: 'bg-gold text-gold-tief',
   gruppe: 'bg-salbei text-weiss',
+  hatim: 'bg-zypresse text-minze',
+  ehrenamt: 'bg-minze text-gruen-800',
   lesezeichen: 'bg-zypresse text-minze',
   quran: 'bg-gruen-700 text-gold',
   gebetszeiten: 'bg-minze text-gruen-800',

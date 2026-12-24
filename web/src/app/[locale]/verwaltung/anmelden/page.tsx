@@ -8,6 +8,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { TestZugang } from '@/components/vorfuehrung/TestZugang';
 import { db } from '@/lib/db';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
+import { sichererRuecksprung } from '@/lib/konto/regeln';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { gewaehlterTestzugang } from '@/lib/vorfuehrung/sitzung';
 import { ladeAngemeldet } from '@/lib/rechte/pruefe';
@@ -26,7 +27,14 @@ export default async function AnmeldenSeite({ searchParams }: PageProps<'/[local
         () => undefined,
       ),
     );
-    return <TestZugang fehler={Boolean(s.fehler)} abgemeldet={Boolean(s.abgemeldet)} angemeldet={await gewaehlterTestzugang()} />;
+    return (
+      <TestZugang
+        fehler={Boolean(s.fehler)}
+        abgemeldet={Boolean(s.abgemeldet)}
+        angemeldet={await gewaehlterTestzugang()}
+        weiter={sichererRuecksprung(s.weiter)}
+      />
+    );
   }
   const a = await ladeAngemeldet();
   if (a?.zweiFaktorErfuellt && a.rollen.length > 0) redirect('/verwaltung');

@@ -58,6 +58,9 @@ async function laufe(): Promise<Response> {
       geloeschteLernappProfile: gemeinde.lernappProfile,
       geloeschteLernappAbgaben: gemeinde.lernappAbgaben,
       verdichteteLernappBewertungen: gemeinde.lernappVerdichtet,
+      // Ehrenamt (Löschkonzept L-29): Zusagen 90 Tage nach dem Dienst, Dienste nach 12 Monaten
+      geloeschteDienstzusagen: gemeinde.dienstZusagen,
+      geloeschteDienste: gemeinde.dienste,
       geloeschteNewsletterAnmeldungen: newsletter,
       // Gemeinde-Konten: Löschanträge nach Frist (Art. 17) und unbestätigte Registrierungen nach 7 Tagen (H-L05)
       ...(await kontenLoeschlauf()),

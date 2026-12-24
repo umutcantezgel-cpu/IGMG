@@ -26,10 +26,13 @@ export async function TestZugang({
   fehler,
   abgemeldet,
   angemeldet,
+  weiter,
 }: {
   fehler: boolean;
   abgemeldet: boolean;
   angemeldet: VorfuehrungsKonto | null;
+  /** geprüftes Ziel nach der Anmeldung: die Seite, von der man kam */
+  weiter: string | null;
 }) {
   const t = await getTranslations('verwaltung.vorfuehrung');
   const tv = await getTranslations('verwaltung');
@@ -70,6 +73,7 @@ export async function TestZugang({
               ) : null}
             </div>
             <form method="post" action={ANMELDEN} className="mt-6 flex flex-col gap-5">
+              {weiter ? <input type="hidden" name="weiter" value={weiter} /> : null}
               <Feld
                 id="testzugang-benutzername"
                 name="benutzername"
@@ -117,7 +121,7 @@ export async function TestZugang({
           </div>
         </div>
       </section>
-      <Tuergasse anmelden={ANMELDEN} />
+      <Tuergasse anmelden={ANMELDEN} weiter={weiter} />
     </main>
   );
 }

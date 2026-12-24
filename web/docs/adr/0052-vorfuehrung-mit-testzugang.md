@@ -121,3 +121,10 @@ Vor dem Schnappschuss legt `scripts/beispielbetrieb.ts` Alltag in die Bau-Datenb
 Tickets, eine Unterhaltung im Postfach und einen Hatim im Entwurf; `scripts/beispielkonten.ts` dazu drei weitere
 Unterrichtsgruppen. So zeigt die Verwaltung beim Vorführen Arbeit statt leerer Listen. Alles ist erfunden und als Beispiel
 erkennbar, es kommt nur in den Schnappschuss der Vorführung und nie in eine Datenbank mit `DATABASE_URL`.
+
+## Fortschreibung 24.12.2026: Zurück an die Stelle, von der man kam
+
+`/anmelden?weiter=…` verlor in der Vorführung sein Ziel: Wer öffentlich auf „Ich mache mit“ tippte, landete nach der Anmeldung
+im eigenen Bereich statt an der Dienstwand. Das Login-Fenster nimmt das Ziel jetzt mit, im Formular und an jeder Tür
+(`zielNachAnmeldung` in `src/lib/vorfuehrung/konten.ts`). Erlaubt sind dieselben Ziele wie im echten Betrieb
+(`sichererRuecksprung`); das Kinderkonto geht nur in die Lern-App direkt.

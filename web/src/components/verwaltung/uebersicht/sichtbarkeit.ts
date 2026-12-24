@@ -30,7 +30,7 @@ function istKennzahlModul(schluessel: ModulSchluessel): schluessel is KennzahlMo
   return (ZAEHLER_MODULE as readonly ModulSchluessel[]).includes(schluessel);
 }
 
-const AUS: Record<ModulFunktion, boolean> = { lernplattform: false, konten: false, lernapp: false };
+const AUS: Record<ModulFunktion, boolean> = { lernplattform: false, konten: false, lernapp: false, ehrenamt: false };
 
 /**
  * Kacheln, die diese Person sieht: gebautes, eingeschaltetes Modul mit Kennzahl und mindestens einem Leserecht des Moduls.

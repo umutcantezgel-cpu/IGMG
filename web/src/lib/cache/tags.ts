@@ -31,6 +31,8 @@ export const TAG = {
   kalender: 'kalender',
   hatim: 'hatim',
   hatimVon: (id: string) => `hatim:${id}`,
+  /** Dienste und Zusagen (Ehrenamt): freie Plätze auf den öffentlichen Seiten */
+  dienste: 'dienste',
   rezitation: (id: string) => `rezitation:${id}`,
   rezitationen: 'rezitationen',
   /** Reihenfolge und Sichtbarkeit der Startseiten-Abschnitte (F-40) */
@@ -66,6 +68,7 @@ export const START_TAGS = [
   TAG.anzeige,
   TAG.kalender,
   TAG.hatim,
+  TAG.dienste,
   TAG.rezitationen,
   TAG.startseite,
   TAG.lernapp,

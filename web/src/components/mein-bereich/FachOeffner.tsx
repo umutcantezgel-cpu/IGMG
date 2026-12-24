@@ -4,8 +4,13 @@ import { useEffect } from 'react';
 
 /** Holt das Ziel ins Bild, sobald es gezeichnet ist: Im Bild nach dem Öffnen gilt der Inhalt eines `details` noch als verborgen */
 function zeigen(ziel: Element, versuche = 30) {
-  if (ziel.checkVisibility() || versuche === 0) ziel.scrollIntoView({ behavior: 'instant' });
-  else requestAnimationFrame(() => zeigen(ziel, versuche - 1));
+  if (!ziel.checkVisibility() && versuche > 0) return void requestAnimationFrame(() => zeigen(ziel, versuche - 1));
+  const hin = () => ziel.scrollIntoView({ behavior: 'instant' });
+  hin();
+  // Ein Fach am Seitenende schiebt sich noch auf: Erst danach ist die Seite lang genug, um bis zum Ziel zu rollen
+  const auf = ziel.closest('details')?.getAnimations({ subtree: true }) ?? [];
+  const wechsel = auf.filter((a) => a instanceof CSSTransition);
+  if (wechsel.length) void Promise.allSettled(wechsel.map((a) => a.finished)).then(hin);
 }
 
 /** Öffnet alle `details` um das Sprungziel der Adresse */

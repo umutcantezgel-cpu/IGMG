@@ -33,6 +33,12 @@ export const GEMEINDE_FRISTEN = {
    */
   lernappInaktivMonate: 12,
   lernappAbgabeMonate: 12,
+  /**
+   * Ehrenamt (Löschkonzept L-29): Zusagen 90 Tage nach dem Dienst, der Dienst selbst 12 Monate danach. Vorschlag, bis der Vorstand
+   * entscheidet.
+   */
+  dienstZusageTage: 90,
+  dienstMonate: 12,
 } as const;
 
 /** Einstellung mit dem Hash des zuletzt gelöschten Protokolleintrags: Anfang der Kette für die Prüfung (S-10). */
@@ -57,6 +63,9 @@ export type GemeindeLoeschErgebnis = {
   lernappAbgaben: number;
   /** Lern-App: Bewertungen älter als 12 Monate, in den Kartenstand verdichtet und gelöscht (Löschkonzept L-39) */
   lernappVerdichtet: number;
+  /** Ehrenamt (Löschkonzept L-29): Zusagen 90 Tage nach dem Dienst bzw. Dienste 12 Monate danach */
+  dienstZusagen: number;
+  dienste: number;
 };
 
 export async function gemeindeLoeschlauf(jetzt = new Date()): Promise<GemeindeLoeschErgebnis> {
@@ -178,6 +187,24 @@ export async function gemeindeLoeschlauf(jetzt = new Date()): Promise<GemeindeLo
   // Lern-App: Bewertungen älter als 12 Monate in den Kartenstand verdichten (ADR 0038 Nr. 10, Löschkonzept L-39)
   const verdichtet = await verdichteLernapp(jetzt);
 
+  // Ehrenamt (Löschkonzept L-29): erst wer zugesagt hat, später der Dienst selbst (nur noch Titel und Zahlen)
+  const dienstZusagen = await db
+    .delete(schema.dienstEintrag)
+    .where(
+      inArray(
+        schema.dienstEintrag.dienstId,
+        db
+          .select({ id: schema.dienst.id })
+          .from(schema.dienst)
+          .where(lt(schema.dienst.ende, vor(jetzt, GEMEINDE_FRISTEN.dienstZusageTage))),
+      ),
+    )
+    .returning({ id: schema.dienstEintrag.dienstId });
+  const dienste = await db
+    .delete(schema.dienst)
+    .where(lt(schema.dienst.ende, plusMonate(jetzt, -GEMEINDE_FRISTEN.dienstMonate)))
+    .returning({ id: schema.dienst.id });
+
   return {
     lernende: lernende.length,
     kinderkonten: kinderkonten.length,
@@ -191,5 +218,7 @@ export async function gemeindeLoeschlauf(jetzt = new Date()): Promise<GemeindeLo
     lernappProfile: lernappProfile.length,
     lernappAbgaben: lernappAbgaben.length,
     lernappVerdichtet: verdichtet.ereignisse,
+    dienstZusagen: dienstZusagen.length,
+    dienste: dienste.length,
   };
 }

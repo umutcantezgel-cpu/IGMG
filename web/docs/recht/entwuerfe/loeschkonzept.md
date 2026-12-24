@@ -85,7 +85,7 @@ Spalte „Stand“: **umgesetzt** = im Code; **Vorschlag** = nicht beschlossen, 
 | --- | --- | --- | --- | --- | --- |
 | L-27 | Push-Abos (Adresse verschlüsselt, Schlüssel, Themen); Einmal-Schlüssel | Abo: bis Abschalten; **12 Monate** ohne erfolgreiche Zustellung; sofort bei 404/410 oder nach 5 Fehlern; Einmal-Schlüssel 3 Tage | Abschalten (Seite oder Browser), Zeit, Fehler | `entferneAbo`, `sendeAnAbo`, Aufräumen im Minutentakt (`fuehreTaktAus`) | umgesetzt |
 | L-28 | Newsletter-Abos | unbestätigte [Frist – Vorschlag 7 Tage]; abgemeldete: Nachweis [Frist – Vorschlag 3 Jahre ab Ende des Jahres der Abbestellung] | Eintragung, Abbestellung | keine Routine | Lücke (D-13) |
-| L-29 | Hatim-Teile (Konto-Verknüpfung), Dienstplan-Einträge, Aufgaben, Urkunden | mit dem Konto bzw. den Lernenden; Aufbewahrung der Hatim [Frist – Vorstand] | Kontolöschung | Kaskade bzw. `set null` (Hatim) | umgesetzt (Kaskade), Frist offen |
+| L-29 | Hatim-Teile (Konto-Verknüpfung), Aufgaben, Urkunden; Zusagen im Ehrenamt (`dienst_eintrag`: Konto, Dienst, Zeitpunkt) | mit dem Konto bzw. den Lernenden; Aufbewahrung der Hatim [Frist – Vorstand]; Zusagen 90 Tage nach dem Dienst, der Dienst selbst (Titel, Zeit, Zahlen, keine Namen) 12 Monate danach [Frist – Vorschlag, Vorstand] | Kontolöschung; Ende des Dienstes | Kaskade bzw. `set null` (Hatim); Dienste im täglichen Löschlauf (`dienstZusageTage`, `dienstMonate`) | umgesetzt, Fristen offen |
 
 ### 3.6 Audio, Medien und Infrastruktur
 

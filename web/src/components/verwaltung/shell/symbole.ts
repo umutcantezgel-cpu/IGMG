@@ -10,6 +10,7 @@ import {
   FileText,
   Files,
   GraduationCap,
+  HandHelping,
   IdCard,
   ImagePlus,
   Image as Bild,
@@ -80,6 +81,7 @@ export const MODUL_SYMBOLE: Record<ModulIcon, LucideIcon> = {
   lernapp: Languages,
   newsletter: Send,
   anzeige: MonitorPlay,
+  ehrenamt: HandHelping,
 };
 
 /**

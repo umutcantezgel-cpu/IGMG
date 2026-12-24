@@ -15,6 +15,7 @@ const BILDER: readonly (readonly [pfad: string, bild: Bild])[] = [
   ['eingaenge', { ding: 'faecher', glasur: 'bg-zypresse text-minze' }],
   ['postfach', { ding: 'benachrichtigungen', glasur: 'bg-gruen-950 text-gold' }],
   ['tickets', { ding: 'werkzeug', glasur: 'bg-minze text-gruen-700' }],
+  ['ehrenamt', { ding: 'werkzeug', glasur: 'bg-minze text-gruen-700' }],
   ['newsletter', { ding: 'benachrichtigungen', glasur: 'bg-zypresse text-minze' }],
   ['neuigkeiten', { ding: 'unterricht', glasur: 'bg-gold text-gold-tief' }],
   ['seiten', { ding: 'unterricht', glasur: 'bg-gold text-gold-tief' }],

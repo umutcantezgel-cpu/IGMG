@@ -1,7 +1,7 @@
 import type { Aktion } from '@/lib/rechte/matrix';
 
 /** Funktionsschalter (ADR 0035), ohne den ein Modul nicht erscheint (Seiten antworten dann mit 404). */
-export type ModulFunktion = 'lernplattform' | 'konten' | 'lernapp';
+export type ModulFunktion = 'lernplattform' | 'konten' | 'lernapp' | 'ehrenamt';
 
 /**
  * Module der Verwaltung (V01–V14 + Einstellungen) in der Reihenfolge der Seitenleiste. Ein Modul erscheint nur, wenn
@@ -50,6 +50,8 @@ export type ModulSchluessel =
   | 'newsletter'
   // Kür (O-K05): Bildschirm-Anzeige im Gebetsraum
   | 'anzeige'
+  // Dienste und Helfende (Dienstwand, ADR 0055 Welle 25)
+  | 'ehrenamt'
   // Lauf Lern-App (L3-06, PLAN §7.1): Übersicht, Kurse, Sprachprüfung, Audio-Studio, Meldungen, Quellen
   | 'lernapp';
 export type ModulIcon = ModulSchluessel;
@@ -328,6 +330,17 @@ export const MODULE: readonly Modul[] = [
     icon: 'kinderschutz',
     gebaut: true,
     fach: 'kommunikation',
+  },
+  // Dienstwand (Welle 25): steht vorn im Fach, denn die Redaktion sieht hier sonst nichts und braucht es jede Woche
+  {
+    schluessel: 'ehrenamt',
+    pfad: '/verwaltung/ehrenamt',
+    recht: 'ehrenamt.bearbeiten',
+    icon: 'ehrenamt',
+    gebaut: true,
+    fach: 'betrieb',
+    funktion: 'ehrenamt',
+    name: 'ehrenamt.modul',
   },
   { schluessel: 'benutzer', pfad: '/verwaltung/benutzer', recht: 'benutzer.lesen', icon: 'benutzer', gebaut: true, fach: 'betrieb' },
   {

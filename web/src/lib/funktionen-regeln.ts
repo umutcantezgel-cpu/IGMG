@@ -15,6 +15,8 @@ export const FUNKTIONEN = [
   'push_gebet',
   'hatim',
   'newsletter',
+  // Dienstwand (ADR 0055, Welle 25): Dienste planen, zusagen, öffentlich nur Zahlen
+  'ehrenamt',
   'hadith_gesamt',
   'ramadan_vorschau',
   // Anmeldung wie das Papierformular (ADR 0054): Kursbeitrag mit SEPA-Lastschriftmandat und Gesundheitsangaben
@@ -82,6 +84,8 @@ export const IN_VORFUEHRUNG_AN: readonly Funktion[] = [
   'chat',
   'hatim',
   'newsletter',
+  // Beispieldienste aus scripts/beispielbetrieb.ts; öffentlich steht „Beispiel“ daneben
+  'ehrenamt',
   'lernapp_sync',
   'lernapp_gruppen',
   'lernapp_rangliste',
@@ -128,6 +132,7 @@ export const MIT_PERSONENDATEN = [
   'push_gebet',
   'hatim',
   'newsletter',
+  'ehrenamt',
   'lernapp_sync',
   'lernapp_gruppen',
   'lernapp_rangliste',

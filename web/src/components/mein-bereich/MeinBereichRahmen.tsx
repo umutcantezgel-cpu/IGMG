@@ -2,6 +2,8 @@ import {
   ArrowRight,
   Bell,
   BookMarked,
+  Gem,
+  HandHelping,
   House,
   type LucideIcon,
   Mail,
@@ -46,6 +48,8 @@ const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
   unterricht: Presentation,
   lernweg: Route,
   gruppe: UsersRound,
+  hatim: Gem,
+  ehrenamt: HandHelping,
   lesezeichen: BookMarked,
   benachrichtigungen: Bell,
   konto: UserCog,
@@ -57,7 +61,7 @@ const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
  * sind je Anfrage zwischengespeichert.
  */
 async function bereichLage(konto: Konto): Promise<BereichLage> {
-  const funktionen: BereichFunktion[] = ['lernplattform', 'push'];
+  const funktionen: BereichFunktion[] = ['lernplattform', 'push', 'ehrenamt', 'hatim'];
   const an = await Promise.all(funktionen.map((f) => funktionAn(f)));
   const aus = funktionen.filter((_, i) => !an[i]);
   const hat = (r: Konto['gemeindeRollen'][number]) => konto.gemeindeRollen.includes(r) && !aus.includes('lernplattform');

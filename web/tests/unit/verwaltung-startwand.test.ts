@@ -68,7 +68,7 @@ describe('Eine Zählung für Übersicht und Seitenleiste', () => {
   });
 
   it('die Übersicht zeigt genau die sichtbaren Module der Seitenleiste mit Zähler', () => {
-    const an = { lernplattform: true, konten: true, lernapp: true };
+    const an = { lernplattform: true, konten: true, lernapp: true, ehrenamt: true };
     for (const r of Object.keys(MATRIX) as Rolle[]) {
       const leiste = sichtbareModule(rolle(r), an).map((m) => m.schluessel);
       expect(sichtbareKacheln(MODULE, rolle(r), an).map((k) => k.schluessel)).toEqual(

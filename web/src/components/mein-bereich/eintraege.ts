@@ -7,10 +7,20 @@ import type { GemeindeRolle } from '@/lib/rechte/gemeinde';
  * wenn er aus ist; ihre Seiten antworten dann mit 404.
  */
 export type BereichSchluessel =
-  'start' | 'kinder' | 'nachrichten' | 'unterricht' | 'lernweg' | 'gruppe' | 'lesezeichen' | 'benachrichtigungen' | 'konto';
+  | 'start'
+  | 'kinder'
+  | 'nachrichten'
+  | 'unterricht'
+  | 'lernweg'
+  | 'gruppe'
+  | 'hatim'
+  | 'ehrenamt'
+  | 'lesezeichen'
+  | 'benachrichtigungen'
+  | 'konto';
 
 /** Funktionsschalter, von denen ein Bereich abhängt (Teilmenge von `FUNKTIONEN` in `src/lib/funktionen.ts`). */
-export type BereichFunktion = 'lernplattform' | 'push';
+export type BereichFunktion = 'lernplattform' | 'push' | 'ehrenamt' | 'hatim';
 
 export type BereichEintrag = {
   schluessel: BereichSchluessel;
@@ -42,6 +52,10 @@ export const BEREICHE: readonly BereichEintrag[] = [
   },
   // Ziel je Konto (eigene Gruppe), siehe `bereicheFuer`
   { schluessel: 'gruppe', ziel: null, rollen: ['schueler'], gebaut: true, funktion: 'lernplattform' },
+  // Cüz übernehmen (Welle 26): nicht für Kinder, weil gespeichert wird, wer welchen Cüz liest
+  { schluessel: 'hatim', ziel: '/mein-bereich/hatim', rollen: [], gebaut: true, ohneKind: true, funktion: 'hatim' },
+  // Dienstwand (Welle 25): für alle Erwachsenen
+  { schluessel: 'ehrenamt', ziel: '/mein-bereich/ehrenamt', rollen: [], gebaut: true, ohneKind: true, funktion: 'ehrenamt' },
   { schluessel: 'lesezeichen', ziel: '/mein-bereich/lesezeichen', rollen: [], gebaut: true },
   {
     schluessel: 'benachrichtigungen',
@@ -91,7 +105,9 @@ const VORRANG: readonly BereichSchluessel[] = [
   'unterricht',
   'lernweg',
   'gruppe',
+  'hatim',
   'konto',
+  'ehrenamt',
   'benachrichtigungen',
   'lesezeichen',
 ];

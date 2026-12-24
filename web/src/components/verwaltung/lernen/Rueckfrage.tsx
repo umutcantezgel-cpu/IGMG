@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -16,7 +16,8 @@ import {
 
 /**
  * Rückfrage vor folgenreichen Aktionen (Sperren, Löschen) mit sichtbarem Text am Auslöser. „Abbrechen“ hat den Fokus
- * zuerst; das Formular liegt im Dialogfuß außerhalb eines Menüs (Muster 4).
+ * zuerst; das Formular liegt im Dialogfuß außerhalb eines Menüs (Muster 4). `danach`: Kennung der Überschrift, die den Fokus
+ * bekommt, wenn der Auslöser mit der Aktion verschwindet (jemand ist ausgetragen); sonst stünde er am Seitenanfang.
  */
 export function Rueckfrage({
   aktion,
@@ -24,14 +25,23 @@ export function Rueckfrage({
   texte,
   icon,
   gefaehrlich = false,
+  danach,
 }: {
   aktion: (fd: FormData) => Promise<void>;
   felder: Record<string, string>;
   texte: { ausloeser: string; titel: string; text: string; bestaetigen: string; abbrechen: string };
   icon?: ReactNode;
   gefaehrlich?: boolean;
+  danach?: string;
 }) {
   const abbrechenRef = useRef<HTMLButtonElement>(null);
+  const gesendet = useRef(false);
+  useEffect(
+    () => () => {
+      if (danach && gesendet.current) document.getElementById(danach)?.focus();
+    },
+    [danach],
+  );
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -59,7 +69,7 @@ export function Rueckfrage({
               {texte.abbrechen}
             </Button>
           </DialogClose>
-          <form action={aktion}>
+          <form action={aktion} onSubmit={() => void (gesendet.current = true)}>
             {Object.entries(felder).map(([name, wert]) => (
               <input key={name} type="hidden" name={name} value={wert} />
             ))}

@@ -102,6 +102,7 @@ export const funktionenEinstellung = z.object({
   push_gebet: z.boolean().optional(),
   hatim: z.boolean().optional(),
   newsletter: z.boolean().optional(),
+  ehrenamt: z.boolean().optional(),
   hadith_gesamt: z.boolean().optional(),
   ramadan_vorschau: z.boolean().optional(),
   // Anmeldung mit Beitrag (SEPA) und Gesundheitsangaben (ADR 0054)

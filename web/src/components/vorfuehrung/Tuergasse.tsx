@@ -41,7 +41,7 @@ const GASSEN = [
  * auf die Tür oder ihr Schild meldet an – gewöhnliche Links, kein Client-JavaScript. Auf dem Gehweg davor steht, was der
  * Benutzername sieht und darf.
  */
-export async function Tuergasse({ anmelden }: { anmelden: string }) {
+export async function Tuergasse({ anmelden, weiter }: { anmelden: string; weiter: string | null }) {
   const t = await getTranslations('verwaltung.vorfuehrung');
   return (
     <section aria-labelledby="zugaenge-titel" className="relative isolate min-w-0 overflow-clip bg-licht-1 text-licht-text">
@@ -80,7 +80,7 @@ export async function Tuergasse({ anmelden }: { anmelden: string }) {
                   </span>
                   <div className="tuerchen-schild">
                     <a
-                      href={`${anmelden}?als=${k.schluessel}`}
+                      href={`${anmelden}?als=${k.schluessel}${weiter ? `&weiter=${encodeURIComponent(weiter)}` : ''}`}
                       title={t('direkt')}
                       className="font-display text-24 leading-tight font-bold break-words text-tinte no-underline after:absolute after:inset-0 hover:text-tinte lg:text-30"
                     >

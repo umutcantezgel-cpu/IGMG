@@ -1,3 +1,4 @@
+import { sichererRuecksprung } from '@/lib/konto/regeln';
 import type { Rolle } from '@/lib/rechte/matrix';
 
 /**
@@ -108,6 +109,25 @@ export function kontoZuSchluessel(wert: string | undefined | null): Vorfuehrungs
   if (!wert) return null;
   const schluessel = ALIASE[wert] ?? wert;
   return VORFUEHRUNG_KONTEN.find((k) => k.schluessel === schluessel) ?? null;
+}
+
+/** Anmeldeseite, die das Ziel (`?weiter=`) behält; auch nach einer falschen Eingabe. */
+export function testzugangAdresse(weiter: unknown, fehler = false): string {
+  const ziel = sichererRuecksprung(weiter);
+  const s = new URLSearchParams({ ...(fehler ? { fehler: '1' } : {}), ...(ziel ? { weiter: ziel } : {}) }).toString();
+  return `/verwaltung/anmelden${s ? `?${s}` : ''}`;
+}
+
+/**
+ * Wohin nach der Anmeldung: auf die Seite, von der man kam (`?weiter=`, geprüft), sonst in den eigenen Bereich. „Mein Bereich“
+ * allein ist kein eigenes Ziel (die Verwaltung beginnt bei ihrer Übersicht); das Kinderkonto kennt nicht jede Seite dort und
+ * geht nur in die Lern-App direkt.
+ */
+export function zielNachAnmeldung(konto: VorfuehrungsKonto, weiter: unknown): string {
+  const ziel = sichererRuecksprung(weiter);
+  // „/mein-bereich“, „/tr/hesabim“: nur der Bereich selbst
+  if (!ziel || /^\/(?:[a-z]{2}\/)?[^/?]+\/?(?:\?|$)/.test(ziel)) return konto.ziel;
+  return konto.schluessel === 'kind' && !ziel.startsWith('/lern-app/') ? konto.ziel : ziel;
 }
 
 /**

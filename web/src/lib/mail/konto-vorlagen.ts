@@ -20,6 +20,8 @@ export const KONTO_VORLAGEN = [
   // Nacharbeit N4: an das Elternkonto selbst – Beenden seines Eltern-Kind-Bezugs beantragt bzw. vollzogen
   'konto-elternbezug-beenden',
   'konto-elternbezug-beendet',
+  // Ehrenamt (Welle 25): zugesagter Dienst fällt aus, findet doch statt oder hat eine andere Zeit
+  'konto-dienst',
 ] as const;
 export type KontoVorlage = (typeof KONTO_VORLAGEN)[number];
 export type MailSprache = 'de' | 'tr' | 'en';
@@ -42,6 +44,7 @@ export const KONTO_MAIL_SCHLUESSEL: Record<KontoVorlage, string> = {
   'konto-kinderpasswort': 'kinderpasswort',
   'konto-elternbezug-beenden': 'elternbezugBeenden',
   'konto-elternbezug-beendet': 'elternbezugBeendet',
+  'konto-dienst': 'dienst',
 };
 
 /**

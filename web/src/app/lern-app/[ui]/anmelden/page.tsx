@@ -14,6 +14,7 @@ import { lernAdresse, oberflaecheVon } from '@/lib/lernapp/adressen';
 import { oberflaeche, verlangeLernApp } from '@/lib/lernapp/seite';
 import { lernTexte, rohTexte } from '@/lib/lernapp/texte';
 import { ladeKonto } from '@/lib/rechte/gemeinde';
+import { testzugangAdresse } from '@/lib/vorfuehrung/konten';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
 export const instant = false;
@@ -34,9 +35,9 @@ export default async function LernAppAnmelden({ searchParams }: PageProps<'/lern
   await verlangeLernApp();
   await verlangeKontenSeite();
   // Vorführung mit Testzugang (ADR 0052): eine Anmeldeseite für alle Zugänge
-  if (vorfuehrung() && !(await ladeKonto())) redirect('/verwaltung/anmelden');
-  const ui = await oberflaeche();
   const s = await searchParams;
+  if (vorfuehrung() && !(await ladeKonto())) redirect(testzugangAdresse(s.weiter));
+  const ui = await oberflaeche();
   const geprueft = sichererRuecksprung(s.weiter);
   const weiter = geprueft && oberflaecheVon(geprueft) ? geprueft : lernAdresse(ui);
   const t = lernTexte(ui);

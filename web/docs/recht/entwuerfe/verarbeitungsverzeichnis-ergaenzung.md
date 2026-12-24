@@ -319,10 +319,10 @@ Stand: 13.10.2026 · Stand des Codes: Branch `claude/trusting-lovelace-6nfolz`, 
 
 | Feld | Angabe |
 | --- | --- |
-| Zweck | Lesezeichen-Synchronisierung, Ehrenamt-Dienstplan, QR-Check-in, Hausaufgaben, Urkunden mit Prüfcode |
+| Zweck | Lesezeichen-Synchronisierung, Ehrenamt-Dienste (eigene Tabelle unten), QR-Check-in, Hausaufgaben, Urkunden mit Prüfcode |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. a oder b DSGVO je nach Funktion `[prüfen]` |
 | Betroffene | Konten, Lernende, Ehrenamtliche |
-| Datenkategorien | Lesezeichen (Sure, Vers), Dienst-Eintragungen, Check-in-Hash, Aufgabenstatus, Urkunden (Art, Titel, Prüfcode) |
+| Datenkategorien | Lesezeichen (Sure, Vers), Zusagen zu Diensten, Check-in-Hash, Aufgabenstatus, Urkunden (Art, Titel, Prüfcode) |
 | Besondere Kategorien | möglich (Lesezeichen, Urkunden zur religiösen Bildung) |
 | Empfänger | je Funktion die zuständige Rolle |
 | Drittland | [prüfen] |
@@ -331,6 +331,25 @@ Stand: 13.10.2026 · Stand des Codes: Branch `claude/trusting-lovelace-6nfolz`, 
 | Schalter | je Funktion; vor dem Einschalten Eintrag ergänzen |
 | Belege | `web/src/lib/db/schema/{gemeinde,lernen}.ts` |
 | Offen | Eintrag bei Einschalten aktualisieren |
+
+#### GP-17a Ehrenamt: Zusagen zu Diensten
+
+Gebaut im Dezember 2026. In der Produktion aus, bis Vorstand, Datenschutzbeauftragte und Rechtsberatung diesen Eintrag geprüft haben.
+
+| Feld | Angabe |
+| --- | --- |
+| Zweck | Dienste planen (z. B. Tee, Küche, Putzen) und wissen, wie viele Menschen kommen |
+| Rechtsgrundlage | [Vorstand und Rechtsberatung: Art. 6 Abs. 1 lit. a, b oder f DSGVO] |
+| Betroffene | Erwachsene mit Konto, die für einen Dienst zusagen; Kinderkonten sind ausgeschlossen [Vorstand: Jugendliche unter 16] |
+| Datenkategorien | Konto-Verknüpfung je Dienst, Zeitpunkt der Zusage. Mündliche Zusagen nur als Zahl, ohne Namen |
+| Besondere Kategorien | möglich: Die Zusage bei einer Moscheegemeinde kann eine religiöse Überzeugung erkennen lassen [prüfen: Art. 9 DSGVO] |
+| Empfänger | Redaktion und Administration (`ehrenamt.bearbeiten`); Namen erst nach „Namen anzeigen“, jeder Abruf steht im Audit-Log. Andere Mitglieder sehen nur Zahlen, die Öffentlichkeit nur Art des Dienstes und Zahl der freien Plätze |
+| Drittland | [prüfen] |
+| Löschfristen | Zusagen 90 Tage nach dem Dienst, der Dienst 12 Monate danach; mit dem Konto sofort [Frist – Vorschlag, Vorstand] |
+| Maßnahmen | T-03, T-06; Vertraulichkeit derer, die Namen sehen [Vorstand] |
+| Schalter | `ehrenamt` |
+| Belege | `web/src/lib/db/schema/gemeinde.ts` (`dienst`, `dienst_eintrag`), `web/src/lib/ehrenamt/dienst.ts`, `web/src/lib/loeschen/gemeinde.ts` |
+| Offen | Rechtsgrundlage, Fristen, Vertraulichkeit, Mindestalter |
 
 ## 5. Empfänger und Auftragsverarbeiter (Ergänzung zu Abschnitt 2 des Verzeichnisses)
 

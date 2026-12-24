@@ -576,6 +576,8 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Dienstwand** (`components/ehrenamt/Geraete.tsx`, `dienstwand.css`): Ein Dienst ist eine Wand mit Haken. Je Platz hängt ein Gerät, erst als Umriss; sagt
   jemand zu, läuft die Farbe von unten hinein. So sieht man ohne Zählen, wie viele noch fehlen. Der Vorrat steht einmal als `<symbol>`, jeder Platz ist
   ein `<use>`. Namen stehen nie an der Wand.
+  Zusagen sperren erst die Zeile und zählen dann, damit der letzte Platz nur einmal vergeben wird. Verschwindet ein Dienst, während jemand tippt, bleibt
+  er stehen und sagt, was los ist.
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

@@ -13,8 +13,8 @@ import { VORFUEHRUNG_COOKIE, VORFUEHRUNG_PASSWORT } from '@/lib/vorfuehrung/kont
  */
 const BASIS = 'https://igmg.test';
 
-function formular(benutzername: string, passwort: string): NextRequest {
-  const daten = new URLSearchParams({ benutzername, passwort });
+function formular(benutzername: string, passwort: string, weiter?: string): NextRequest {
+  const daten = new URLSearchParams({ benutzername, passwort, ...(weiter ? { weiter } : {}) });
   return new NextRequest(`${BASIS}/api/vorfuehrung/anmelden`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -48,6 +48,22 @@ describe('Anmeldung mit dem Testzugang', () => {
       expect(antwort.status).toBe(404);
       expect(cookie(antwort)).toBe('');
     }
+  });
+
+  it('nimmt das geprüfte Ziel mit: zurück an die Dienstwand, nie auf eine fremde Seite', async () => {
+    vorfuehrungAn();
+    const ort = async (name: string, weiter: string, passwort = VORFUEHRUNG_PASSWORT) =>
+      (await anmeldenPerFormular(formular(name, passwort, weiter))).headers.get('location');
+    expect(await ort('eltern', '/mein-bereich/ehrenamt')).toBe('/mein-bereich/ehrenamt');
+    expect(await ort('eltern', '/tr/hesabim/gonullu')).toBe('/tr/hesabim/gonullu');
+    expect(await ort('admin', '/mein-bereich')).toBe('/verwaltung');
+    expect(await ort('kind', '/mein-bereich/ehrenamt')).toBe('/mein-bereich');
+    expect(await ort('kind', '/lern-app/de/lernen')).toBe('/lern-app/de/lernen');
+    for (const fremd of ['//boese.test/x', 'https://boese.test/', '/verwaltung/konten'])
+      expect(await ort('admin', fremd)).toBe('/verwaltung');
+    expect(await ort('eltern', '/mein-bereich/ehrenamt', 'falsch')).toBe('/verwaltung/anmelden?fehler=1&weiter=%2Fmein-bereich%2Fehrenamt');
+    const perLink = await anmeldenPerLink(link('lehrkraft&weiter=%2Fmein-bereich%2Fehrenamt'));
+    expect(perLink.headers.get('location')).toBe('/mein-bereich/ehrenamt');
   });
 
   it('Formular: richtiges Passwort setzt das Cookie des Benutzers und führt in seinen Bereich', async () => {

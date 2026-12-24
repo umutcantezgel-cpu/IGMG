@@ -251,6 +251,7 @@ export const ladeSchalter = cache(async (): Promise<Record<ModulFunktion, boolea
   lernplattform: await funktionAn('lernplattform'),
   konten: await funktionAn('konten'),
   lernapp: await funktionAn('lernapp'),
+  ehrenamt: await funktionAn('ehrenamt'),
 }));
 
 /**

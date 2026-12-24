@@ -50,6 +50,7 @@ docs/deploy/VERCEL.md 2.1, docs/BETRIEB.md 6a, docs/GO-LIVE.md G1.
    FUNKTION_LERNPLATTFORM=an
    FUNKTION_CHAT=an
    FUNKTION_HATIM=an
+   FUNKTION_EHRENAMT=an       # Dienstwand (Produktion aus bis zum Datenschutzbaustein): tests/e2e/verwaltung-ehrenamt.spec.ts, ehrenamt.spec.ts
    FUNKTION_NEWSLETTER=an
    FUNKTION_ANMELDUNG_BEITRAG=an  # Anmeldeformular in sechs Schritten mit SEPA-Beitrag (ADR 0054; Produktion aus): formular-voranmeldung.spec.ts, lernkette.spec.ts
    FUNKTION_LERNAPP=an        # Lern-App (ADR 0035; in der Produktion an seit 21.10.2026, L3-E12b): tests/e2e/lernapp/*.spec.ts

@@ -95,6 +95,8 @@ describe('Löschfristen per Cron (GET, CRON_SECRET)', () => {
       geloeschteLernappProfile: expect.any(Number),
       geloeschteLernappAbgaben: expect.any(Number),
       verdichteteLernappBewertungen: expect.any(Number),
+      geloeschteDienstzusagen: expect.any(Number),
+      geloeschteDienste: expect.any(Number),
       geloeschteNewsletterAnmeldungen: expect.any(Number),
       geloeschteKonten: expect.any(Number),
       geloeschteUnbestaetigteKonten: expect.any(Number),

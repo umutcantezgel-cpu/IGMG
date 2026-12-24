@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { VORFUEHRUNG_COOKIE, kontoZuSchluessel, pruefeTestzugang, type VorfuehrungsKonto } from '@/lib/vorfuehrung/konten';
+import {
+  VORFUEHRUNG_COOKIE,
+  kontoZuSchluessel,
+  pruefeTestzugang,
+  testzugangAdresse,
+  zielNachAnmeldung,
+  type VorfuehrungsKonto,
+} from '@/lib/vorfuehrung/konten';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
 /** Zwölf Stunden: lang genug für eine Vorstellung, danach meldet man sich neu an. */
@@ -36,11 +43,13 @@ export async function POST(request: NextRequest) {
   if (!vorfuehrung()) return new Response(null, NICHT_DA);
   const daten = await request.formData().catch(() => null);
   const konto = pruefeTestzugang(daten?.get('benutzername'), daten?.get('passwort'));
-  return konto ? weiter(konto.ziel, konto) : weiter('/verwaltung/anmelden?fehler=1');
+  const ziel = daten?.get('weiter');
+  return konto ? weiter(zielNachAnmeldung(konto, ziel), konto) : weiter(testzugangAdresse(ziel, true));
 }
 
 export async function GET(request: NextRequest) {
   if (!vorfuehrung()) return new Response(null, NICHT_DA);
   const konto = kontoZuSchluessel(request.nextUrl.searchParams.get('als'));
-  return konto ? weiter(konto.ziel, konto) : weiter('/verwaltung/anmelden?fehler=1');
+  const ziel = request.nextUrl.searchParams.get('weiter');
+  return konto ? weiter(zielNachAnmeldung(konto, ziel), konto) : weiter(testzugangAdresse(ziel, true));
 }

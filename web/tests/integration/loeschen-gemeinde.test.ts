@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
@@ -46,6 +47,19 @@ describe('Löschlauf der Gemeinde-Plattform', () => {
     const spaeter = await lernende(new Date(JETZT.getTime() + 86_400_000));
     const aktiv = await lernende(null);
 
+    const helfende = randomUUID();
+    await db.insert(schema.user).values({ id: helfende, name: 'Testperson Helfend', email: 'helfend@example.test', emailVerified: true });
+    const dienst = async (tage: number) => {
+      const [d] = await db
+        .insert(schema.dienst)
+        .values({ titel: { de: '[Test] Teedienst' }, beginn: tageVor(tage + 1), ende: tageVor(tage), plaetze: 2 })
+        .returning({ id: schema.dienst.id });
+      return d.id;
+    };
+    const [dienstFrisch, dienstAlt] = [await dienst(89), await dienst(91)];
+    await dienst(400);
+    await db.insert(schema.dienstEintrag).values([dienstFrisch, dienstAlt].map((dienstId) => ({ dienstId, benutzerId: helfende })));
+
     const v = verschluessele({ an: 'niemand@beispiel.invalid' });
     await db.insert(schema.mailAusgang).values([
       { vorlage: 'test', datenVerschluesselt: v.daten, schluesselId: v.schluesselId, versuche: 6, erstelltAm: tageVor(40) },
@@ -90,7 +104,14 @@ describe('Löschlauf der Gemeinde-Plattform', () => {
       lernappProfile: 0,
       lernappAbgaben: 0,
       lernappVerdichtet: 0,
+      dienstZusagen: 1,
+      dienste: 1,
     });
+    // Ehrenamt: nach 90 Tagen bleibt der Dienst ohne Namen, nach 12 Monaten geht auch er
+    expect((await db.select({ id: schema.dienst.id }).from(schema.dienst)).map((d) => d.id).sort()).toEqual(
+      [dienstFrisch, dienstAlt].sort(),
+    );
+    expect(await db.select({ id: schema.dienstEintrag.dienstId }).from(schema.dienstEintrag)).toEqual([{ id: dienstFrisch }]);
 
     const rest = (await db.select({ id: schema.lernende.id }).from(schema.lernende)).map((z) => z.id);
     expect(rest).not.toContain(faellig);
@@ -123,6 +144,8 @@ describe('Löschlauf der Gemeinde-Plattform', () => {
       lernappProfile: 0,
       lernappAbgaben: 0,
       lernappVerdichtet: 0,
+      dienstZusagen: 0,
+      dienste: 0,
     });
   });
 

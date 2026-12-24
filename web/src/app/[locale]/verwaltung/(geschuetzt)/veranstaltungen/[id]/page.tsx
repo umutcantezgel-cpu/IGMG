@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { VeranstaltungsFormular } from '@/components/verwaltung/veranstaltungen/VeranstaltungsFormular';
+import { funktionAn } from '@/lib/funktionen';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { gebetstage } from '@/lib/termine/lesen';
 import { formularWerte } from '@/lib/veranstaltung/formularwerte';
@@ -30,7 +31,13 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
   const organisationen = optionen.organisationen.some((o) => o.wert === (z.organisation ?? ''))
     ? optionen.organisationen
     : [...optionen.organisationen, { wert: z.organisation ?? '', label: z.organisation ? z.organisation.toUpperCase() : t('allgemein') }];
-  const [tg, ta] = await Promise.all([getTranslations('verwaltung.shell'), getTranslations('verwaltung.aushang')]);
+  const oeffentlich = z.status === 'veroeffentlicht' && !z.imPapierkorbSeit;
+  const [tg, ta, te, helfende] = await Promise.all([
+    getTranslations('verwaltung.shell'),
+    getTranslations('verwaltung.aushang'),
+    getTranslations('verwaltung.ehrenamt.termin'),
+    darf(a.rollen, 'ehrenamt.bearbeiten') && funktionAn('ehrenamt'),
+  ]);
   return (
     <>
       <NextLink
@@ -45,23 +52,45 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
         kennung={tg('gruppe.inhalte')}
         einleitung={z.titel.de}
         aktion={
-          z.status === 'veroeffentlicht' && !z.imPapierkorbSeit ? (
+          oeffentlich || !nurLesen ? (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <NextLink
-                href={`/veranstaltungen/${z.slug}`}
-                prefetch={false}
-                className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
-              >
-                {t('oeffentlichAnsehen')}
-                <ArrowRight aria-hidden className="size-4" />
-              </NextLink>
-              <NextLink
-                href={`/verwaltung/aushang?termin=${z.id}`}
-                className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
-              >
-                <ImagePlus aria-hidden className="size-5" />
-                {ta('ausTermin')}
-              </NextLink>
+              {oeffentlich ? (
+                <NextLink
+                  href={`/veranstaltungen/${z.slug}`}
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+                >
+                  {t('oeffentlichAnsehen')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </NextLink>
+              ) : null}
+              {nurLesen ? null : (
+                <NextLink
+                  href={`/verwaltung/veranstaltungen/neu?von=${z.id}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+                >
+                  {t('nochmal')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </NextLink>
+              )}
+              {oeffentlich && helfende ? (
+                <NextLink
+                  href={`/verwaltung/ehrenamt/neu?termin=${z.id}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+                >
+                  {te('helfende')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </NextLink>
+              ) : null}
+              {oeffentlich ? (
+                <NextLink
+                  href={`/verwaltung/aushang?termin=${z.id}`}
+                  className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-5 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+                >
+                  <ImagePlus aria-hidden className="size-5" />
+                  {ta('ausTermin')}
+                </NextLink>
+              ) : null}
             </div>
           ) : null
         }

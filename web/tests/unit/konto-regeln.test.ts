@@ -179,10 +179,10 @@ describe('Mails und Navigation', () => {
     expect(kontoSpracheAusLink(undefined)).toBeNull();
   });
 
-  it('Bereiche je Kontoart; Kinder ohne Benachrichtigungen', () => {
+  it('Bereiche je Kontoart; Kinder ohne Benachrichtigungen und ohne Dienstwand', () => {
     const schluessel = (r: Parameters<typeof bereicheFuer>[0], kind = false) => bereicheFuer(r, kind).map((b) => b.schluessel);
-    expect(schluessel(['gemeinde'])).toEqual(['start', 'lesezeichen', 'benachrichtigungen', 'konto']);
-    expect(schluessel(['gemeinde', 'eltern'])).toEqual(['start', 'kinder', 'lesezeichen', 'benachrichtigungen', 'konto']);
+    expect(schluessel(['gemeinde'])).toEqual(['start', 'hatim', 'ehrenamt', 'lesezeichen', 'benachrichtigungen', 'konto']);
+    expect(schluessel(['gemeinde', 'eltern'])).toEqual(['start', 'kinder', 'ehrenamt', 'lesezeichen', 'benachrichtigungen', 'konto']);
     expect(schluessel(['lehrkraft'])).toContain('unterricht');
     expect(schluessel(['schueler'], true)).toEqual(['start', 'lernweg', 'gruppe', 'lesezeichen', 'konto']);
   });

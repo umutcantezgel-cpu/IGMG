@@ -134,4 +134,42 @@ describe('Was ansteht: Zeiten und Rechte vom Server', () => {
     expect(z?.handlungen).toEqual([]);
     await db.delete(schema.anwesenheit).where(eq(schema.anwesenheit.lernendeId, emre));
   });
+
+  it('Eigene Zusagen an der Dienstwand: ohne ausgefallene, ohne fremde, nicht für Kinder, nicht bei ausgeschaltetem Bereich', async () => {
+    const wer = await person('Helferin A', 'gemeinde');
+    const dienst = async (titel: string, weitere: Partial<typeof schema.dienst.$inferInsert> = {}, eigen = true) => {
+      const [d] = await db
+        .insert(schema.dienst)
+        .values({
+          titel: { de: titel },
+          symbol: 'tee',
+          status: 'veroeffentlicht',
+          beginn: zeitpunkt(tagPlus(heute, 3), '12:30'),
+          ende: zeitpunkt(tagPlus(heute, 3), '14:30'),
+          plaetze: 4,
+          ...weitere,
+        })
+        .returning({ id: schema.dienst.id });
+      if (eigen) await db.insert(schema.dienstEintrag).values([wer, k.schueler].map((benutzerId) => ({ dienstId: d.id, benutzerId })));
+      return d.id;
+    };
+    const id = await dienst('[Test] Teedienst');
+    await dienst('[Test] Fällt aus', { abgesagtAm: new Date() });
+    await dienst('[Test] Ohne Zusage', {}, false);
+
+    const { zeilen } = await laden(wer, 'gemeinde');
+    expect(zeilen).toHaveLength(1);
+    expect(zeilen[0]).toMatchObject({
+      schluessel: `dienst-${id}`,
+      titel: '[Test] Teedienst',
+      datum: tagPlus(heute, 3),
+      beginn: '12:30',
+      ende: '14:30',
+      href: `/mein-bereich/ehrenamt#dienst-${id}`,
+    });
+    expect(JSON.stringify((await laden(k.schueler, 'schueler')).zeilen)).not.toContain('dienst-');
+    process.env.FUNKTION_EHRENAMT = 'aus';
+    expect((await laden(wer, 'gemeinde')).zeilen).toEqual([]);
+    delete process.env.FUNKTION_EHRENAMT;
+  });
 });

@@ -12,7 +12,7 @@ import { ausgang, type Ausgang, formular, momentaufnahme } from './verwaltung/re
 /**
  * Generierte Rechte-Matrix der Server Actions des Mitgliederbereichs (Z-13, Endprüfung Stufe C: „die Actions des
  * Mitgliederbereichs sind nur handgeschrieben getestet“). Gegenstück zu `verwaltung/rechte-matrix.test.ts` und
- * `verwaltung/rechte-matrix-gemeinde.test.ts` (Verwaltung, `verlangeRecht`): 10 Action-Dateien × 9 Personengruppen ×
+ * `verwaltung/rechte-matrix-gemeinde.test.ts` (Verwaltung, `verlangeRecht`): 11 Action-Dateien × 9 Personengruppen ×
  * jede exportierte Action, dazu je Action jeder Funktionsschalter, der sie abschaltet (ADR 0035).
  *
  * Soll je Action (ADR 0026, nicht aus dem Code abgeleitet): welche Personengruppe die Konto-Prüfung bestehen muss –
@@ -51,7 +51,7 @@ const { auth } = await import('@/lib/auth/server');
 (auth.api as unknown as Record<string, unknown>).signOut = async () => ({ success: true });
 afterAll(() => client.close());
 afterEach(() => {
-  for (const f of ['KONTEN', 'LERNPLATTFORM', 'CHAT', 'PUSH', 'LERNAPP_GRUPPEN']) delete process.env[`FUNKTION_${f}`];
+  for (const f of ['KONTEN', 'LERNPLATTFORM', 'CHAT', 'PUSH', 'EHRENAMT', 'LERNAPP_GRUPPEN']) delete process.env[`FUNKTION_${f}`];
 });
 
 /** Personengruppe aus Sicht des Mitgliederbereichs. Testdaten fiktiv (G-04). */
@@ -113,6 +113,7 @@ const SOLL = {
 const MODULE = {
   benachrichtigungen: () => import('@/server/actions/benachrichtigungen'),
   chat: () => import('@/server/actions/chat'),
+  dienst: () => import('@/server/actions/dienst'),
   kinder: () => import('@/server/actions/kinder'),
   konto: () => import('@/server/actions/konto'),
   lehrkraft: () => import('@/server/actions/lehrkraft'),
@@ -155,6 +156,10 @@ const FAELLE: Fall[] = [
   ...f('mein-bereich', ['passkeyRegistrieren'], SOLL.passkey, ['konten'], { aufruf: (fn) => fn('', '') }),
   // Benachrichtigungen (benachrichtigungen.ts, F-38): Schalter konten + push, verlangeKontoRecht(), nie Kinderkonten
   ...f('benachrichtigungen', ['speichereZusammenfassung'], SOLL.ohneKind, ['konten', 'push']),
+  // Dienstwand (dienst.ts, Welle 25): Schalter konten + ehrenamt, verlangeKontoRecht(), nie Kinderkonten
+  ...f('dienst', ['schalteDienst'], SOLL.ohneKind, ['konten', 'ehrenamt'], {
+    aufruf: (fn) => fn({ nr: 0 }, formular({ dienstId: UUID, will: 'zu' })),
+  }),
   // Eltern (kinder.ts): Schalter konten + lernplattform, verlangeKontoRecht(['eltern']); danach Bezug zum Kind
   ...f('kinder', ['einwilligungAendern'], SOLL.eltern, ['konten', 'lernplattform'], { spion: ['eltern'] }),
   ...f('kinder', ['kinderzugangAnlegen', 'kinderPasswortSetzen'], SOLL.eltern, ['konten', 'lernplattform'], {
@@ -277,6 +282,8 @@ const TABELLEN: PgTable[] = [
   schema.chatStumm,
   schema.chatMeldung,
   schema.moderationsprotokoll,
+  schema.dienst,
+  schema.dienstEintrag,
   schema.pushAbo,
   schema.mailZusammenfassung,
   schema.lernappSchreibabgabe,
@@ -370,6 +377,7 @@ const ZUORDNUNG: Record<string, string[]> = {
   'verwaltung/rechte-matrix-gemeinde.test.ts': [
     'anzeige',
     'besondere-tage',
+    'ehrenamt',
     'einstellungen-spenden',
     'freigaben',
     'gemeinde-konten',
@@ -409,7 +417,7 @@ const ZUORDNUNG: Record<string, string[]> = {
 };
 
 describe('Vollständigkeit', () => {
-  it('jede exportierte Action der zehn Dateien ist erfasst', async () => {
+  it('jede exportierte Action der elf Dateien ist erfasst', async () => {
     const exportiert: string[] = [];
     for (const [datei, laden] of Object.entries(MODULE)) {
       const modul = (await laden()) as Record<string, unknown>;

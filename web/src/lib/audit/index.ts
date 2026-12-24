@@ -96,6 +96,9 @@ export type AuditAktion =
   | 'hatim.namen_gelesen'
   | 'besonderer_tag.bestaetigt'
   | 'newsletter.versendet'
+  // Ehrenamt (Welle 25): Namen der Zugesagten angesehen, jemanden auf Anruf ausgetragen – ohne Namen im Protokoll
+  | 'ehrenamt.namen_gelesen'
+  | 'ehrenamt.ausgetragen'
   // Verwaltung Lernen und Aufnahme (O-L01, H-L01…L05)
   | 'gruppe.angelegt'
   | 'gruppe.geaendert'

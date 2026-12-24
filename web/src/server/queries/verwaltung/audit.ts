@@ -101,6 +101,8 @@ export const AKTION_SCHLUESSEL = {
   'hatim.namen_gelesen': 'hatimNamenGelesen',
   'besonderer_tag.bestaetigt': 'besondererTagBestaetigt',
   'newsletter.versendet': 'newsletterVersendet',
+  'ehrenamt.namen_gelesen': 'ehrenamtNamenGelesen',
+  'ehrenamt.ausgetragen': 'ehrenamtAusgetragen',
   'gruppe.angelegt': 'gruppeAngelegt',
   'gruppe.geaendert': 'gruppeGeaendert',
   'gruppe.leitung': 'gruppeLeitung',
