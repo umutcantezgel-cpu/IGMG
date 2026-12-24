@@ -28,7 +28,7 @@ export function Amtszeiten({ liste, heuteJahr, heute }: { liste: readonly Amtsze
       <div className="relative h-8 zeit text-20 font-bold">
         <span className="absolute top-0 left-0">{linie.start}</span>
         {linie.jahrzehnte
-          .filter((j) => j.lage > 0.08 && j.lage < 0.92)
+          .filter((j) => j.lage > 0.08 && j.lage < 0.84)
           .map((j) => (
             <span key={j.jahr} className="absolute top-0 hidden -translate-x-1/2 font-medium text-tinte-3 md:block" style={lage(j.lage)}>
               {j.jahr}

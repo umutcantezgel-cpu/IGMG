@@ -138,7 +138,7 @@ export function GebetszeitenTabs({
           onKeyDown={tastatur}
           onScroll={pruefeRand}
           className={klassen(
-            'relative -mx-1 flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 md:gap-x-10',
+            'relative -mx-1 flex snap-x snap-proximity scroll-px-1 scrollbar-none gap-x-7 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 lg:gap-x-10',
             rand.links && rand.rechts ? 'mask-x-from-85%' : rand.rechts ? 'mask-r-from-85%' : rand.links ? 'mask-l-from-85%' : undefined,
           )}
         >
@@ -161,7 +161,7 @@ export function GebetszeitenTabs({
                   zeige(s);
                 }}
                 className={klassen(
-                  'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 md:text-30',
+                  'reiter relative inline-flex min-h-14 shrink-0 druck cursor-pointer snap-start items-center font-display text-24 leading-tight whitespace-nowrap -outline-offset-2 transition-colors duration-(--dauer-rueckmeldung) md:min-h-16 lg:text-30',
                   on ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
                 )}
               >

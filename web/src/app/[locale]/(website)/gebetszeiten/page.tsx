@@ -24,7 +24,7 @@ import { Ding } from '@/components/website/ornament/Dinge';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { datumAnzeige, linkFuer, neuesteHutba, tagPlus } from '@/lib/dachverband/auswahl';
+import { datumAnzeige, frischeHutba, linkFuer } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { funktionAn } from '@/lib/funktionen';
 import { freitagsangabe } from '@/lib/gebetszeiten/freitag';
@@ -98,8 +98,7 @@ export default async function GebetszeitenSeitePage() {
   // Tage mit ihrem Datum. Ist keine so neue eingetragen, führt der Weg zu allen Predigten der IGMG.
   const freitag = freitagsangabe(kontakt.oeffnungszeiten);
   const freitagName = freitag ? angabe(waehle(freitag.tage, sprache).text) : null;
-  const neueste = neuesteHutba(dachverband.eintraege, heute.datum);
-  const hutba = neueste && tagPlus(neueste.datum, 7) >= heute.datum ? neueste : null;
+  const hutba = frischeHutba(dachverband.eintraege, heute.datum);
   const predigt = hutba ? linkFuer(hutba, sprache) : netzwerkZiel('freitagspredigt', sprache);
   const predigtSprache = sprachHinweis({ aufDeutsch: td('aufDeutsch'), aufTuerkisch: td('aufTuerkisch') }, predigt.zielSprache, sprache);
   // Stand der IGMG-Zeiten in beiden Monaten (jüngster), für die Quellenzeile unter den Tabellen

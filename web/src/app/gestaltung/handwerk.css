@@ -2,7 +2,7 @@
 
 /*
  * Hof der vier Tore (`/organisationen`): Telefon – Wand unter Wand, das Tor steht neben dem Text auf der hellen Schwelle.
- * Ab Tablet stehen alle vier nebeneinander und bleiben gleich breit. Das Tor unter der Maus oder mit Fokus antwortet sofort: Es
+ * Am Tablet stehen zwei und zwei übereinander, am großen Bildschirm alle vier nebeneinander. Das Tor unter der Maus oder mit Fokus antwortet sofort: Es
  * wächst von der Schwelle aus, die Flügel gehen auf, Papier, Kilim und Marmor regen sich, jedes auf seine Art.
  */
 .torhof {
@@ -60,6 +60,25 @@
     min-height: 0;
     width: 68%;
     height: auto;
+  }
+}
+@media (48rem <= width < 64rem) {
+  .torhof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    gap: 0;
+  }
+  .torhof-wand {
+    height: 30rem;
+    border-bottom: 0.75rem solid var(--color-papier);
+  }
+  .torhof-text {
+    min-height: 0;
+    padding: 1.75rem 1rem 0 2rem;
+  }
+  .torhof-tor {
+    width: 52%;
   }
 }
 @media (hover: hover) and (width >= 48rem) and (prefers-reduced-motion: no-preference) {

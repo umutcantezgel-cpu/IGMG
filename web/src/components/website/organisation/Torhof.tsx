@@ -26,7 +26,7 @@ export async function Torhof() {
               className={cn(
                 'font-bold text-balance',
                 sprache === 'en' ? 'max-md:text-[length:min(1.75rem,7vw)]' : 'max-md:text-36',
-                'leading-none md:text-24 md:leading-none lg:text-36 lg:leading-none xl:text-48 xl:leading-none',
+                'leading-none md:text-36 md:leading-none xl:text-48 xl:leading-none',
               )}
             >
               <Link
@@ -39,7 +39,7 @@ export async function Torhof() {
             <p className="text-18 leading-snug text-pretty lg:text-20">{t(`${KENNUNG[k]}.subtitle`)}</p>
             <ArrowRight
               aria-hidden
-              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-3 md:absolute md:top-[clamp(1rem,1.6vw,2.75rem)] md:right-4"
+              className="size-9 stroke-[1.5] motion-safe:transition-transform motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-3 lg:absolute lg:top-[clamp(1rem,1.6vw,2.75rem)] lg:right-4"
             />
           </div>
           <span

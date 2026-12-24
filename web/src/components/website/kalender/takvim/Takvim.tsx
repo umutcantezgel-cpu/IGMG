@@ -62,7 +62,7 @@ export async function Takvim({ tage }: { tage: readonly KalenderTag[] }) {
           zuruecklegen: t('takvim.zuruecklegen'),
           heute: t('takvim.heute'),
         }}
-        stand={jahr.vorlaeufig ? tl('berechnet') : null}
+        stand={jahr.vorlaeufig ? t('takvim.berechnet') : null}
       >
         <h2 id="takvim" className="text-display-1 font-bold text-balance">
           {t('takvim.titel')}

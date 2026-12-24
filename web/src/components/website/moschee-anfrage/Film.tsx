@@ -14,7 +14,7 @@ const VERWEIS =
 
 /**
  * Der Film zur Website: dreißig Sekunden ohne Ton, ganz aus ihrer eigenen Gestaltung gerechnet. Er lädt erst beim Abspielen
- * (`preload="none"`), bis dahin steht das Vorschaubild. Der Text daneben erzählt, was zu sehen ist (WCAG 1.2.1).
+ * (`preload="none"`), bis dahin steht das Schlussbild als Vorschau: Unten, wo die Bedienleiste liegt, trägt es keinen Text. Der Text daneben erzählt, was zu sehen ist (WCAG 1.2.1).
  */
 export async function Film() {
   const [sprache, t] = await Promise.all([getLocale(), getTranslations('moscheeAnfrage.schau')]);

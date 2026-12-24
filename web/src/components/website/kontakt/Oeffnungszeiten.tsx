@@ -45,7 +45,7 @@ export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kont
       <span aria-hidden className="zeittuer-boden max-md:hidden" />
       <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt max-md:pt-10 max-md:pb-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex flex-col gap-3 self-center md:col-start-2 md:row-start-1 md:gap-5 md:pb-28 lg:pb-36">
-          <h2 id="kontakt-oeffnungszeiten" className="text-24 leading-tight font-bold md:text-display-1 md:leading-none">
+          <h2 id="kontakt-oeffnungszeiten" className="text-24 leading-tight font-bold md:text-display-1 md:leading-none md:max-lg:text-display-2">
             {t('oeffnungszeiten.titel')}
           </h2>
           {zeitraeume.length ? (

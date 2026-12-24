@@ -75,6 +75,7 @@ export default async function SucheSeite({ searchParams }: PageProps<'/[locale]/
   const anzahl = direkt.length + treffer.length + titel.length + hadithTreffer.length;
   // Sprungziele zu den Bereichen der Trefferliste, in deren Reihenfolge (`TrefferGruppe`)
   const bereiche = [
+    { art: 'direkt', name: t('direkt'), zahl: direkt.length },
     ...(['nachricht', 'veranstaltung', 'wissen'] as const).map((art) => ({
       art,
       name: t(`gruppen.${art}`),

@@ -9,7 +9,7 @@ import { TagesZeilen } from './TagesZeile';
  * Bühne von „Mein Bereich“ (ADR 0055): das Zimmer im eigenen Haus. An der hellen Wand stehen die Begrüßung und was
  * ansteht, rechts geht ein Kielbogen-Fenster in den Himmel der laufenden Gebetszeit, unten läuft ein Fliesensockel wie in
  * osmanischen Wohnräumen – jede Fliese die persönliche des Kontos. Am Telefon stehen Begrüßung und Fenster nebeneinander
- * auf dem Sockel, darunter was ansteht.
+ * auf dem Sockel, darunter was ansteht; am Tablet ebenso, nur größer.
  */
 export function Hausbuehne({
   kennung,
@@ -35,10 +35,10 @@ export function Hausbuehne({
   fenster: ReactNode;
 }) {
   return (
-    <div className="relative isolate overflow-clip bg-papier max-md:grid max-md:grid-cols-[minmax(0,1fr)_10rem]">
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-4 max-md:contents md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:gap-x-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-x-14 wand:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] wand:gap-x-24">
-        <div className="flex min-w-0 flex-col pt-8 pb-10 max-md:contents md:pt-12 lg:pb-14">
-          <div className="max-md:self-end max-md:ps-4 max-md:pe-1 max-md:pt-5 max-md:pb-4">
+    <div className="relative isolate overflow-clip bg-papier max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_10rem] md:max-lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-8 max-lg:contents lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] wand:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] wand:gap-x-24">
+        <div className="flex min-w-0 flex-col pt-12 pb-14 max-lg:contents">
+          <div className="max-lg:self-end max-lg:ps-4 max-lg:pe-1 max-lg:pt-5 max-lg:pb-4 md:max-lg:ps-8 md:max-lg:pt-12 md:max-lg:pb-10">
             <p className="text-18 leading-snug font-bold text-tinte-2 md:leading-normal">
               <span className="sr-only">{kennung}, </span>
               {datum}
@@ -49,7 +49,7 @@ export function Hausbuehne({
           </div>
           <section
             aria-labelledby="ansteht-titel"
-            className="mt-8 max-md:order-1 max-md:col-span-2 max-md:mt-3 max-md:px-4 md:mt-auto md:pt-12"
+            className="mt-auto pt-12 max-lg:order-1 max-lg:col-span-2 max-lg:mt-3 max-lg:px-4 max-lg:pt-0 md:max-lg:mt-8 md:max-lg:px-8"
           >
             <h2 id="ansteht-titel" className="font-text text-20 font-bold">
               {anstehendTitel}
@@ -64,7 +64,7 @@ export function Hausbuehne({
               id="hausfenster"
               reihen={[1, 2, 3, 4, 5, 6]}
               auslauf="hausfenster-auslauf"
-              className="max-md:bottom-auto max-md:h-[34rem]"
+              className="max-lg:bottom-auto max-lg:h-[34rem]"
             />
             <div className="relative flex h-full flex-col justify-end px-6 pb-7 text-licht-text max-md:ps-3.5 max-md:pe-2 max-md:pb-2.5 md:pb-9 lg:px-9">
               {fenster}
@@ -95,11 +95,11 @@ export function Fliesensockel({
   return (
     <figure
       className={cn(
-        'relative border-t-12 border-weiss bg-weiss shadow-s2 max-md:col-span-2 max-md:shadow-none',
+        'relative border-t-12 border-weiss bg-weiss shadow-s2 max-lg:col-span-2 max-md:shadow-none',
         schmal ? 'max-md:border-t-4' : 'max-md:border-t-8',
       )}
     >
-      <div aria-hidden className={cn('border-y-6 border-gold md:h-34', schmal ? 'h-8 max-md:border-y-4' : 'h-20')}>
+      <div aria-hidden className={cn('border-y-6 border-gold lg:h-34', schmal ? 'h-8 max-md:border-y-4 md:h-16' : 'h-20 md:h-34')}>
         <svg className="size-full">
           <defs>
             <pattern id="fliesensockel" width="164" height="123" patternUnits="userSpaceOnUse" viewBox="0 0 400 300">
@@ -115,7 +115,7 @@ export function Fliesensockel({
       <figcaption
         className={cn(
           'mx-auto max-w-(--container-inhalt) px-4 py-2.5 text-16 leading-snug text-tinte-2 md:px-8 md:py-3 md:leading-normal',
-          schmal && 'max-md:sr-only',
+          schmal && 'max-lg:sr-only',
         )}
       >
         <span className="font-bold text-tinte">{titel}.</span> {text}

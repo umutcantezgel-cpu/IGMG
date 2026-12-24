@@ -43,6 +43,15 @@ export function neuesteHutba(eintraege: readonly DachverbandEintrag[], heute: st
   return sichtbareEintraege(eintraege, heute).find((e) => e.art === 'hutba') ?? null;
 }
 
+/** So lange steht eine Freitagspredigt mit Titel und Datum auf der Seite: bis zum nächsten Freitag einschließlich. */
+const HUTBA_FRISCH_TAGE = 7;
+
+/** Freitagspredigt dieser Woche oder `null`: Eine alte Predigt groß zu zeigen, sieht vergessen aus; dann führt der Weg zu allen. */
+export function frischeHutba(eintraege: readonly DachverbandEintrag[], heute: string): DachverbandEintrag | null {
+  const neueste = neuesteHutba(eintraege, heute);
+  return neueste && tagPlus(neueste.datum, HUTBA_FRISCH_TAGE) >= heute ? neueste : null;
+}
+
 /** Sichtbare Einträge für eine Organisationsseite (leer bei der AT oder ohne passende Einträge). */
 export function fuerOrganisation(
   eintraege: readonly DachverbandEintrag[],

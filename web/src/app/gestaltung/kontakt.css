@@ -150,13 +150,15 @@
   .wegweiser-schild {
     --spitze: 2.875rem;
     min-height: 5.75rem;
+    /* Zwei Zeilen in 36 px passen genau in die 5,75 rem: so bleiben alle Schilder gleich hoch */
+    padding-block: 0.25rem;
     padding-left: 3.5rem;
     font-size: var(--text-36);
     rotate: var(--neigung);
   }
   [data-seite='links'] > .wegweiser-schild {
     flex-direction: row-reverse;
-    padding: 0.75rem 3.5rem 0.75rem calc(var(--spitze) + 0.75rem);
+    padding: 0.25rem 3.5rem 0.25rem calc(var(--spitze) + 0.75rem);
     clip-path: polygon(var(--spitze) 0, 100% 0, 100% 100%, var(--spitze) 100%, 0 50%);
     transform-origin: calc(100% - 1.75rem) 50%;
   }

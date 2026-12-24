@@ -6,8 +6,10 @@ import {
   fuerOrganisation,
   giltNoch,
   linkFuer,
+  frischeHutba,
   neuesteHutba,
   sichtbareEintraege,
+  tagPlus,
 } from '@/lib/dachverband/auswahl';
 import { SEITENINHALT } from '@/lib/validierung/seiteninhalte';
 import {
@@ -142,6 +144,12 @@ describe('Auswahl', () => {
         HEUTE,
       ),
     ).toBeNull();
+  });
+
+  it('Predigt dieser Woche: am siebten Tag noch da, am achten nicht mehr', () => {
+    const { datum } = neuesteHutba(liste, HEUTE)!;
+    expect(frischeHutba(liste, tagPlus(datum, 7))?.schluessel).toBe('hutba-neu');
+    expect(frischeHutba(liste, tagPlus(datum, 8))).toBeNull();
   });
 
   it('Organisationen: KT Frauen, GT Jugend, KGT junge Frauen, AT nichts', () => {

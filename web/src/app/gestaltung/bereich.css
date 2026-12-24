@@ -264,9 +264,11 @@
   align-self: end;
   block-size: 11.875rem;
   margin: 1.375rem 1.25rem 0 0.625rem;
-  /* Telefon: kleines Fenster neben der Begrüßung, schmaler Rahmen */
-  @media (width < 48rem) {
+  /* Telefon und Tablet: Fenster neben der Begrüßung, am Telefon mit schmalem Rahmen */
+  @media (width < 64rem) {
     grid-area: 1 / 2;
+  }
+  @media (width < 48rem) {
     & > .haustuer-rahmen {
       inset: -0.875rem -0.75rem 0;
       &::before {
@@ -275,8 +277,8 @@
     }
   }
   @media (width >= 48rem) {
-    block-size: 27rem;
-    margin-inline: 1.75rem;
+    block-size: 22rem;
+    margin: 3rem 3.25rem 0 1.75rem;
   }
   @media (width >= 64rem) {
     block-size: 35rem;

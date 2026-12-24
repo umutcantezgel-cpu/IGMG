@@ -4,7 +4,7 @@ import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { fuerOrganisation, neuesteHutba, sichtbareEintraege, type OrganisationKuerzel } from '@/lib/dachverband/auswahl';
+import { frischeHutba, fuerOrganisation, sichtbareEintraege, type OrganisationKuerzel } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { cn } from '@/lib/utils';
 import { heuteBerlin } from '@/lib/zeit/heute';
@@ -29,7 +29,8 @@ type Variante =
  * dem Seiteninhalt „dachverband“ – nur Links, keine Bilder und keine Anfragen beim Aufruf (K-14), reine
  * Server-Komponente (K-12, 0 kB Client-JavaScript). Sichtbar sind Einträge mit Schalter „sichtbar“, die nicht abgelaufen
  * sind (heutiges Datum aus dem Cache, die Seiten bleiben statisch). Ohne passende Einträge erscheint nichts.
- * - `startseite`: Abschnitt der Startseite (F-40-Ordnung): nur die Predigt; die Meldungen des Verbands stehen auf /nachrichten.
+ * - `startseite`: Abschnitt der Startseite (F-40-Ordnung): nur die Predigt dieser Woche, sonst der Weg zu allen Predigten; die
+ *   Meldungen des Verbands stehen auf /nachrichten.
  * - `nachrichten`: Kasten unter den Ankündigungen mit den fünf neuesten Einträgen.
  * - `organisation`: Einträge der Art, die zur Organisation gehört (KT Frauen, GT Jugend, KGT junge Frauen; AT keine).
  */
@@ -116,8 +117,6 @@ export async function DachverbandAbschnitt(props: Variante) {
     );
   }
 
-  const hutba = neuesteHutba(eintraege, heute.datum);
-  if (!hutba) return null;
   return (
     // Heller Grund: Davor liegt der dunkle Wochenteppich, danach die goldene Tür
     <section aria-labelledby="dachverband-titel" className="relative isolate overflow-clip bg-sand">
@@ -137,7 +136,7 @@ export async function DachverbandAbschnitt(props: Variante) {
           zielText={t('abschnitt.mehrIgmg')}
           className="lg:grid-cols-1"
         />
-        <HutbaKarte eintrag={hutba} sprache={sprache} knapp />
+        <HutbaKarte eintrag={frischeHutba(eintraege, heute.datum)} sprache={sprache} knapp />
       </div>
     </section>
   );

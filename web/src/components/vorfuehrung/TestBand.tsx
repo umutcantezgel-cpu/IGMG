@@ -36,8 +36,8 @@ export async function TestBand() {
           {t('band')}
         </p>
         {konto ? (
-          <p className="min-w-0 truncate">
-            <span className="max-md:sr-only">{t('bandAngemeldetAls')} </span>
+          <p className="min-w-0 truncate md:shrink-0">
+            <span className="max-lg:sr-only">{t('bandAngemeldetAls')} </span>
             {t(`konten.${konto.schluessel}.name`)}
           </p>
         ) : null}

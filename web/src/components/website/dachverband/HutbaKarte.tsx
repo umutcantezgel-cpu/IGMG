@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Tafel } from '@/components/website/Tafel';
 import type { Locale } from '@/i18n/routing';
-import { datumAnzeige, linkFuer, neuesteHutba } from '@/lib/dachverband/auswahl';
+import { datumAnzeige, frischeHutba, linkFuer } from '@/lib/dachverband/auswahl';
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { waehle } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
@@ -20,7 +20,8 @@ const GUERTEL_LINK =
  * Woche“ – im Beispielmodus friert die Seite auf dem Stand des Baus ein. Gezeigt werden nur Titel, Datum und Links zur
  * Predigt und zur Übersicht aller Predigten bei der IGMG; kein Auszug, kein Zitat (G-06), keine Anfrage beim Aufruf
  * (K-14). Server-Komponente ohne Client-JavaScript (K-12). Als Schrifttafel (Levha, ADR 0055): der Titel der Predigt in der
- * Federschrift im Feld, die beiden Wege im Gürtel.
+ * Federschrift im Feld, die beiden Wege im Gürtel. Ohne Predigt dieser Woche (`frischeHutba`) bleibt die Tafel hängen und führt
+ * zu allen Predigten, ohne Datum und ohne alten Titel.
  */
 export async function HutbaKarte({
   eintrag,
@@ -30,7 +31,7 @@ export async function HutbaKarte({
   knapp = false,
   className,
 }: {
-  eintrag: DachverbandEintrag;
+  eintrag: DachverbandEintrag | null;
   sprache: Locale;
   stufe?: 'h2' | 'h3';
   id?: string;
@@ -40,31 +41,35 @@ export async function HutbaKarte({
 }) {
   const t = await getTranslations('dachverband');
   const texte = { aufDeutsch: t('aufDeutsch'), aufTuerkisch: t('aufTuerkisch') };
-  const titel = waehle(eintrag.titel, sprache);
-  const predigt = linkFuer(eintrag, sprache);
+  const titel = eintrag ? waehle(eintrag.titel, sprache) : { text: t('hutba.jedenFreitag'), rueckfall: false };
+  const predigt = eintrag ? linkFuer(eintrag, sprache) : null;
   const alle = netzwerkZiel('freitagspredigt', sprache);
-  const predigtHinweis = sprachHinweis(texte, predigt.zielSprache, sprache);
+  const predigtHinweis = predigt ? sprachHinweis(texte, predigt.zielSprache, sprache) : null;
   const alleHinweis = sprachHinweis(texte, alle.zielSprache, sprache);
   const lesen = t('hutba.lesen');
   const alleText = t('abschnitt.alleHutbas');
   const Ueberschrift = stufe;
+  // Ohne Predigt dieser Woche ist die große Zeile selbst die Überschrift
+  const Zeile = eintrag ? 'p' : stufe;
   return (
     <article aria-labelledby={id} className={cn('@container', className)}>
       <Tafel
         className={knapp ? '[&>div]:py-6 md:[&>div]:py-7 lg:[&>figcaption]:py-1.5' : undefined}
         guertel={
           <>
-            <a
-              href={predigt.href}
-              hrefLang={predigt.zielSprache}
-              rel="noopener noreferrer"
-              aria-label={`${predigtHinweis ? `${lesen} ${predigtHinweis}` : lesen}: ${titel.text}`}
-              className={GUERTEL_LINK}
-            >
-              <span>{lesen}</span>
-              {predigtHinweis ? <span className="font-normal text-gruen-100">{predigtHinweis}</span> : null}
-              <ExternalLink aria-hidden className="size-4 shrink-0" />
-            </a>
+            {predigt ? (
+              <a
+                href={predigt.href}
+                hrefLang={predigt.zielSprache}
+                rel="noopener noreferrer"
+                aria-label={`${predigtHinweis ? `${lesen} ${predigtHinweis}` : lesen}: ${titel.text}`}
+                className={GUERTEL_LINK}
+              >
+                <span>{lesen}</span>
+                {predigtHinweis ? <span className="font-normal text-gruen-100">{predigtHinweis}</span> : null}
+                <ExternalLink aria-hidden className="size-4 shrink-0" />
+              </a>
+            ) : null}
             <a
               href={alle.href}
               hrefLang={alle.zielSprache}
@@ -81,10 +86,12 @@ export async function HutbaKarte({
       >
         <div className="flex flex-col items-center gap-4 text-center">
           {knapp ? null : <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>}
-          <Ueberschrift id={id} className="text-20 leading-snug font-bold text-balance">
-            {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
-          </Ueberschrift>
-          <p className="flex flex-col gap-1">
+          {eintrag ? (
+            <Ueberschrift id={id} className="text-20 leading-snug font-bold text-balance">
+              {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
+            </Ueberschrift>
+          ) : null}
+          <Zeile id={eintrag ? undefined : id} className="flex flex-col gap-1">
             {/* Der Titel der Predigt ist das Bild der Tafel; lange Titel laufen über mehrere Zeilen */}
             <span
               lang={titel.rueckfall ? 'de' : undefined}
@@ -96,7 +103,7 @@ export async function HutbaKarte({
               {titel.text}
             </span>
             {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
-          </p>
+          </Zeile>
           {knapp ? null : <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>}
         </div>
       </Tafel>
@@ -105,11 +112,9 @@ export async function HutbaKarte({
 }
 
 /**
- * Neueste sichtbare Freitagspredigt aus dem Seiteninhalt „dachverband“ (gecacht, Tag seiteninhalt:dachverband); ohne
- * Eintrag nichts. Für Seiten, die nur die Karte zeigen (/islamisches-wissen).
+ * Freitagspredigt dieser Woche aus dem Seiteninhalt „dachverband“ (gecacht, Tag seiteninhalt:dachverband), sonst der Weg zu allen. Für Seiten, die nur die Karte zeigen (/islamisches-wissen).
  */
 export async function AktuelleHutba({ sprache, stufe = 'h2', className }: { sprache: Locale; stufe?: 'h2' | 'h3'; className?: string }) {
   const [inhalt, heute] = await Promise.all([ladeSeiteninhalt('dachverband'), heuteBerlin()]);
-  const hutba = neuesteHutba(inhalt.eintraege, heute.datum);
-  return hutba ? <HutbaKarte eintrag={hutba} sprache={sprache} stufe={stufe} className={className} /> : null;
+  return <HutbaKarte eintrag={frischeHutba(inhalt.eintraege, heute.datum)} sprache={sprache} stufe={stufe} className={className} />;
 }

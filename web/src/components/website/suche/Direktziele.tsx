@@ -26,14 +26,16 @@ export async function Direktziele({ ziele }: { ziele: readonly VerzeichnisEintra
   const viele = ziele.length > 2;
   const t = await getTranslations('suche');
   return (
-    <nav aria-label={t('direkt')} className="flex flex-wrap gap-1.5 border-t-6 border-papier">
+    <nav id="suche-gruppe-direkt" aria-label={t('direkt')} className="flex flex-wrap gap-1.5 border-t-6 border-papier">
       {ziele.map((z) => {
         const glasur = GLASUR[z.bereich ?? ''] ?? MOSCHEE;
         return (
           <div
             key={z.href}
             className={cn(
-              'group glanz relative isolate flex grow basis-full items-center gap-6 overflow-clip px-4 text-weiss sm:basis-[calc(50%-0.375rem)] lg:basis-[calc(33.33%-0.75rem)]',
+              'group glanz relative isolate flex grow basis-full items-center gap-6 overflow-clip px-4 text-weiss sm:basis-[calc(50%-0.375rem)]',
+              // Vier stehen zwei und zwei, ganz breit alle in einer Reihe
+              ziele.length === 4 ? 'wand:basis-[calc(25%-0.75rem)]' : 'lg:basis-[calc(33.33%-0.75rem)]',
               viele ? 'min-h-24 py-3' : 'min-h-36 py-5',
               einzeln ? 'md:min-h-80 md:px-[max(2rem,calc((100vw-var(--container-inhalt))/2+2rem))]' : 'md:min-h-60 md:px-8',
               glasur.flaeche,
