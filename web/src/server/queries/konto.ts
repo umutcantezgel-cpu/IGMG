@@ -157,6 +157,7 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     schreibabgaben,
     lernapp,
     dienste,
+    hatim,
   ] = await Promise.all([
     db.select().from(schema.kontoProfil).where(eq(schema.kontoProfil.benutzerId, benutzerId)),
     db
@@ -244,6 +245,18 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
       .innerJoin(schema.dienst, eq(schema.dienst.id, schema.dienstEintrag.dienstId))
       .where(eq(schema.dienstEintrag.benutzerId, benutzerId))
       .orderBy(asc(schema.dienst.beginn)),
+    // Eigene Cüz der gemeinsamen Hatim: welcher, seit wann, wann gelesen
+    db
+      .select({
+        titel: schema.hatim.titel,
+        cuz: schema.hatimTeil.cuz,
+        uebernommenAm: schema.hatimTeil.vergebenAm,
+        gelesenAm: schema.hatimTeil.gelesenAm,
+      })
+      .from(schema.hatimTeil)
+      .innerJoin(schema.hatim, eq(schema.hatim.id, schema.hatimTeil.hatimId))
+      .where(eq(schema.hatimTeil.benutzerId, benutzerId))
+      .orderBy(asc(schema.hatimTeil.vergebenAm)),
   ]);
   const istKind = profil[0]?.istKind ?? false;
   const heute = berlinerDatum(new Date());
@@ -343,6 +356,7 @@ export async function exportiereKontodaten(benutzerId: string): Promise<Record<s
     antraege,
     zusammenfassungPerMail: zusammenfassung[0] ?? null,
     dienste,
+    hatim,
     lernapp: { ...lernapp, schreibabgaben },
   };
 }

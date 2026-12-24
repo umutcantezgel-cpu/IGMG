@@ -100,7 +100,7 @@ export function beobachteZurueck(): () => void {
 
 /**
  * Gemeinsame Elemente (O-13): Liegt der Link in einer Karte mit `data-morph-karte`, bekommen deren markierte Elemente
- * (`data-morph="titel"`, `"bild"`) jetzt den Namen, den die Detailseite fest trägt (`morphStil`, morph.ts).
+ * (`data-morph="feld"`, `"bild"`) jetzt den Namen, den die Detailseite fest trägt (`morphStil`, morph.ts).
  */
 function benenneKarte(link: Element): HTMLElement[] {
   const karte = link.closest<HTMLElement>('[data-morph-karte]');

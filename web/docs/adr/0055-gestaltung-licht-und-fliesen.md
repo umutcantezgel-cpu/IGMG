@@ -613,6 +613,16 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Der nächste Brief** (`verwaltung/brief/NaechsterBrief.tsx`, `ladeNaechstenEingang`): Nach „Erledigt“ taucht der gelesene Brief in das Fach im
   Balken, und der Umschlag, der am längsten wartet, schaut heraus: zuerst dieselbe Art, beschriftet nur mit Art und Zeit, ohne etwas zu entschlüsseln.
   „Rückgängig“ bleibt daneben und behält den Fokus. Liegt nichts Neues mehr da, führt der Griff zu den Fächern.
+- **Vom Teppich zur Eintrittskarte** (`veranstaltungen/{Eintrittskarte,Uhrzeit}.tsx`, `karte.css`): Das angetippte Feld fliegt deckend und wird zum
+  Abriss der Karte, die Uhrzeit wächst in derselben Schrift mit; danach schiebt sich das Papier hinter der gelochten Kante hervor. Fläche und
+  Schrift fliegen getrennt, damit nichts gestreckt wird und nie Text durch Text scheint.
+- **Abflüge im selben Maßstab** (`hadsch-umra/Abfluege.tsx`, `abflug.css`): Eine Jahresachse steht über beiden Tafeln, jede Gruppe trägt darunter ihre
+  Bahn: gestrichelt bis zum Abflug, dann die Reise. Die Aussage steht auch als Text („noch 125 Tage“, „23 Reisetage“).
+- **Cüz übernehmen** (`hatim/{Kasten,MeinKasten}.tsx`, `lib/hatim/steinzeichen.ts`): Der goldene Knopf führt in denselben Kasten in „Mein Bereich“. Ein
+  Tipp auf ein freies Bett übernimmt den Cüz; das eigene Bett trägt ein Steinzeichen wie die Zeichen der Steinmetze am Bau. Zwölf eigene Zeichen aus
+  geraden Strichen, ohne Kreuz, Stern und Buchstabe. Andere sehen nur Zahlen.
+- **Lichterfeld** (`unterricht/AnwesenheitErfassen.tsx`, `unterricht.css`): In der Anwesenheit leuchtet je Kind ein Stern. Ein Tipp löscht das Licht, und
+  nur dieses Kind steht darunter mit seinen vier Möglichkeiten. Der Zustand steht immer auch als Zeichen oder Wort da.
 - **Briefmarken auf der Kontaktseite** (`kontakt/{Marken,Markenrolle,Stempel}.tsx`, `marken.css`): Die Angebote der Gemeinde liegen als Rolle vor dem
   Brief statt als Kacheln dahinter. Ein Tipp reißt eine Marke ab, sie fliegt auf den Bogen und schreibt den Betreff; ein eigener Betreff bleibt. Nach
   dem Absenden fällt der Poststempel. Das Bild wählt ein Wort im deutschen Text, ohne Treffer trägt die Marke eine Fliese.

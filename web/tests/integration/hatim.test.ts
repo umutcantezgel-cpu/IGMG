@@ -9,6 +9,7 @@ const { client, db } = await verwaltungsUmgebung();
 const hatim = await import('@/lib/hatim/dienst');
 const { ladeMeineHatims } = await import('@/server/queries/mein-bereich/hatim');
 const { schalteCuz } = await import('@/server/actions/hatim-cuz');
+const { exportiereKontodaten } = await import('@/server/queries/konto');
 afterAll(() => client.close());
 afterEach(() => {
   for (const f of ['KONTEN', 'HATIM']) delete process.env[`FUNKTION_${f}`];
@@ -140,6 +141,19 @@ describe('Cüz-Kasten in „Mein Bereich“', () => {
       [id, false],
     ]);
     expect(await ladeMeineHatims(personen[7], new Date(Date.now() + 40 * 86_400_000))).toHaveLength(1);
+  });
+
+  it('der Datenexport nennt die eigenen Cüz und keine fremden', async () => {
+    const [a, b] = [personen[9], personen[10]];
+    const h = await hatim.legeHatimAn({ titel: { de: 'Hatim Export' }, beginn: '2026-10-13' }, personen[0]);
+    await db.update(schema.hatim).set({ oeffentlich: 'veroeffentlicht' }).where(eq(schema.hatim.id, h));
+    await hatim.uebernehmeCuz(h, 3, a);
+    await hatim.uebernehmeCuz(h, 4, b);
+    const daten = (await exportiereKontodaten(a)) as { hatim: { titel: { de: string } }[] };
+    expect(daten.hatim.filter((z) => z.titel.de === 'Hatim Export')).toEqual([
+      { titel: { de: 'Hatim Export' }, cuz: 3, uebernommenAm: expect.any(Date), gelesenAm: null },
+    ]);
+    expect(JSON.stringify(daten)).not.toContain(b);
   });
 
   it('Schalter aus: keine Wirkung', async () => {

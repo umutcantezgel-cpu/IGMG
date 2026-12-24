@@ -118,7 +118,7 @@ Stellen, die `vorfuehrung()` lesen.
 ## Fortschreibung 23.12.2026: Beispielbetrieb
 
 Vor dem Schnappschuss legt `scripts/beispielbetrieb.ts` Alltag in die Bau-Datenbank: Voranmeldungen, weitere Eingänge, vier
-Tickets, eine Unterhaltung im Postfach und einen Hatim im Entwurf; `scripts/beispielkonten.ts` dazu drei weitere
+Tickets, eine Unterhaltung im Postfach und eine laufende „[Beispiel]“-Hatim; `scripts/beispielkonten.ts` dazu drei weitere
 Unterrichtsgruppen. So zeigt die Verwaltung beim Vorführen Arbeit statt leerer Listen. Alles ist erfunden und als Beispiel
 erkennbar, es kommt nur in den Schnappschuss der Vorführung und nie in eine Datenbank mit `DATABASE_URL`.
 
