@@ -2377,3 +2377,8 @@ html[data-uebergang='morph'] {
     display: none;
   }
 }
+
+/* Netlify legt auf Vorschauen eine Werkzeugleiste unten über die Seite, genau dorthin, wo am Telefon die Daumenleiste steht (ADR 0057) */
+[data-netlify-deploy-id] {
+  display: none;
+}
