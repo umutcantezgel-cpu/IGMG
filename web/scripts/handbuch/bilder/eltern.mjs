@@ -98,14 +98,6 @@ const bilder = {
     ausschnitt: '#zugang .klappblatt',
     marken: ['#zugang summary', '#kind-passwort-neu', '#zugang form [type=submit]'],
   },
-  'eltern-benachrichtigungen': {
-    konto: 'eltern',
-    pfad: '/mein-bereich/benachrichtigungen',
-    breite: 390,
-    schritt: (page) => ohne(page),
-    ausschnitt: '#hinweis-im-browser',
-    marken: ['#hinweis-im-browser [role=switch]'],
-  },
   'eltern-mithelfen': {
     konto: 'eltern',
     pfad: '/mein-bereich/ehrenamt',

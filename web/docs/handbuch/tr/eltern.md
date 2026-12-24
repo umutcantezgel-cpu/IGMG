@@ -170,8 +170,6 @@ Bunun için önce “Çocuğunuz için kendi erişimi” onayı gerekir. Onaydan
 1. “Tarayıcı bildirimi olarak da göster” seçeneğini açın.
 2. Tarayıcı bir kez sorar. İzin verin.
 
-![“Hesabım alanında uyarı” altındaki “Tarayıcı bildirimi olarak da göster” seçeneği](bild:eltern-benachrichtigungen)
-
 **Bilmekte fayda var**
 
 - Bu yalnızca açtığınız cihazda çalışır ve “Hesabım” bir yerde açık olduğu sürece.

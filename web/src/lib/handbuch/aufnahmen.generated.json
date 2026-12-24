@@ -1,4 +1,200 @@
 {
+ "ankuendigung-schreiben": {
+  "breite": 1600,
+  "hoehe": 2108,
+  "marken": [
+   [
+    6.3,
+    15.4
+   ],
+   [
+    6.3,
+    29.7
+   ],
+   [
+    29.7,
+    50
+   ],
+   [
+    29.7,
+    90.1
+   ],
+   [
+    45.4,
+    96.5
+   ]
+  ],
+  "pfad": "/verwaltung/ankuendigungen/neu",
+  "ziele": [
+   "[name=titelDe]",
+   "[name=inhaltDe]",
+   "[name=prioritaet]",
+   "role=button[name=\"3 Tage\"]",
+   "[name=status][aria-label=\"Auf der Website\"]"
+  ]
+ },
+ "anmeldung-annehmen": {
+  "breite": 1600,
+  "hoehe": 1579,
+  "marken": [
+   [
+    5.8,
+    59.4
+   ],
+   [
+    70.7,
+    20.4
+   ],
+   [
+    68.6,
+    54.9
+   ],
+   [
+    68.6,
+    63.5
+   ],
+   [
+    78.2,
+    93.7
+   ]
+  ],
+  "pfad": "/verwaltung/eingaenge/e0157aca-5eb2-4693-b3d7-300363056f43",
+  "ziele": [
+   "main section:has(> #eingang-eltern)",
+   ".kartei-fach",
+   "main fieldset:has([name=eltern1])",
+   "#aufnahme button[type=submit]",
+   ".statusbalken button[name=status]"
+  ]
+ },
+ "anzeige-runde": {
+  "breite": 1600,
+  "hoehe": 1076,
+  "marken": [
+   [
+    61.3,
+    9.2
+   ],
+   [
+    61.3,
+    48.2
+   ],
+   [
+    1.7,
+    68
+   ]
+  ],
+  "pfad": "/verwaltung/anzeige",
+  "ziele": [
+   "#anzeige-jetzt",
+   "role=link[name=\"Anzeige öffnen\"]",
+   "#anzeige-runde"
+  ]
+ },
+ "aushang-drucken": {
+  "breite": 1600,
+  "hoehe": 2235,
+  "marken": [
+   [
+    1.7,
+    16.1
+   ],
+   [
+    48.3,
+    35.8
+   ],
+   [
+    48.3,
+    61.8
+   ],
+   [
+    48.4,
+    97.6
+   ],
+   [
+    1.7,
+    95.9
+   ]
+  ],
+  "pfad": "/verwaltung/aushang",
+  "ziele": [
+   "#aushang-termin",
+   "role=radio[name=\"Aushang A4\"]",
+   "[name$=\"-vorlage\"]",
+   "[id$=\"-titel\"]",
+   "role=button[name=\"Drucken\"]"
+  ]
+ },
+ "bausteine-auswahl": {
+  "breite": 1600,
+  "hoehe": 1817,
+  "marken": [],
+  "pfad": "/verwaltung/seiten/neu",
+  "ziele": []
+ },
+ "besondere-tage-uebernehmen": {
+  "breite": 1600,
+  "hoehe": 1361,
+  "marken": [
+   [
+    1.7,
+    40.3
+   ],
+   [
+    29.4,
+    91.6
+   ],
+   [
+    1.7,
+    30.4
+   ]
+  ],
+  "pfad": "/verwaltung/besondere-tage?jahr=2027",
+  "ziele": [
+   "nav[aria-label=\"Jahr wählen\"] a",
+   "section[aria-labelledby=vorschlaege] form button",
+   "role=link[name=\"Eigenen Tag anlegen\"]"
+  ]
+ },
+ "bild-fuer-den-status": {
+  "breite": 780,
+  "hoehe": 2460,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    18.8
+   ],
+   [
+    67.8,
+    98.6
+   ]
+  ],
+  "pfad": "/verwaltung/aushang",
+  "ziele": [
+   "#aushang-termin",
+   "role=radio[name=\"Status & Story\"]"
+  ]
+ },
+ "dienst-aendern": {
+  "breite": 1600,
+  "hoehe": 419,
+  "marken": [
+   [
+    29.2,
+    39.9
+   ],
+   [
+    1.3,
+    85.4
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/0177843f-76ac-414b-95c7-d4d9f5dbda7e",
+  "ziele": [
+   "label:has([name=umfang][value=einer])",
+   "role=button[name=\"Speichern\"]"
+  ]
+ },
  "dienst-anlegen": {
   "breite": 1600,
   "hoehe": 1305,
@@ -21,6 +217,1239 @@
    "label:has([name=symbol][value=tee])",
    "[name=titelDe]",
    "[name=datum]"
+  ]
+ },
+ "dienst-faellt-aus": {
+  "breite": 1600,
+  "hoehe": 362,
+  "marken": [
+   [
+    1.3,
+    83.1
+   ],
+   [
+    29.8,
+    83.1
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/0177843f-76ac-414b-95c7-d4d9f5dbda7e",
+  "ziele": [
+   "role=button[name=\"Dieser Dienst fällt aus\"]",
+   "role=button[name=\"Auch alle folgenden\"]"
+  ]
+ },
+ "dienst-jede-woche": {
+  "breite": 1600,
+  "hoehe": 445,
+  "marken": [
+   [
+    52.8,
+    29.2
+   ],
+   [
+    29.2,
+    74
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/neu",
+  "ziele": [
+   "label:has([name=abstand][value=woche])",
+   "[name=letzter]"
+  ]
+ },
+ "dienst-wer-kommt": {
+  "breite": 780,
+  "hoehe": 1320,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    55.3
+   ],
+   [
+    4.1,
+    93.2
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/0177843f-76ac-414b-95c7-d4d9f5dbda7e",
+  "ziele": [
+   "[aria-labelledby=dienst-stand]",
+   "role=link[name=\"Namen anzeigen\"]"
+  ]
+ },
+ "ehrenamt-liste": {
+  "breite": 1600,
+  "hoehe": 871,
+  "marken": [],
+  "pfad": "/verwaltung/ehrenamt",
+  "ziele": []
+ },
+ "ehrenamt-ueberblick": {
+  "breite": 780,
+  "hoehe": 1320,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    17.9
+   ],
+   [
+    4.1,
+    69
+   ],
+   [
+    4.1,
+    85
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt",
+  "ziele": [
+   "main p",
+   "main [data-eilt]",
+   "main li + li"
+  ]
+ },
+ "eingaenge-faecher": {
+  "breite": 780,
+  "hoehe": 1520,
+  "telefon": true,
+  "marken": [
+   [
+    2.1,
+    29.9
+   ],
+   [
+    24.1,
+    43.4
+   ]
+  ],
+  "pfad": "/verwaltung/eingaenge",
+  "ziele": [
+   "nav[aria-label=\"Fächer\"] a",
+   ".listenzeile-link"
+  ]
+ },
+ "eltern-einladen": {
+  "breite": 1600,
+  "hoehe": 1162,
+  "marken": [
+   [
+    2.9,
+    14
+   ],
+   [
+    1.3,
+    45.9
+   ],
+   [
+    50.9,
+    45.9
+   ],
+   [
+    1.3,
+    60.7
+   ],
+   [
+    1.3,
+    79.9
+   ]
+  ],
+  "pfad": "/verwaltung/gemeinde-konten/einladen",
+  "ziele": [
+   "[name=art]",
+   "[name=name]",
+   "[name=email]",
+   "[name=lernendeId]",
+   "[name=sprache]"
+  ]
+ },
+ "eltern-einwilligung": {
+  "breite": 740,
+  "hoehe": 896,
+  "telefon": true,
+  "marken": [
+   [
+    1.6,
+    8.9
+   ],
+   [
+    5.7,
+    63.8
+   ],
+   [
+    1.6,
+    87.9
+   ]
+  ],
+  "pfad": "/mein-bereich/kinder/e46ceeab-9e65-46fb-99e6-a593b746415d",
+  "ziele": [
+   "#einwilligung-push_kind summary",
+   "#einwilligung-push_kind [name=einvernehmen]",
+   "#einwilligung-push_kind [type=submit]"
+  ]
+ },
+ "eltern-elternkanal": {
+  "breite": 780,
+  "hoehe": 1259,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    75.7
+   ],
+   [
+    64.5,
+    87.3
+   ]
+  ],
+  "pfad": "/mein-bereich/gruppen/3e934e8a-e910-4913-97b3-0f4c92e504d2/chat",
+  "ziele": [
+   "[aria-labelledby=chat-titel] textarea",
+   "[aria-labelledby=chat-titel] form [type=submit]"
+  ]
+ },
+ "eltern-hatim": {
+  "breite": 764,
+  "hoehe": 1292,
+  "telefon": true,
+  "marken": [
+   [
+    58.1,
+    53.7
+   ]
+  ],
+  "pfad": "/mein-bereich/hatim",
+  "ziele": [
+   ".cuz-betten button"
+  ]
+ },
+ "eltern-heft": {
+  "breite": 780,
+  "hoehe": 1240,
+  "telefon": true,
+  "marken": [],
+  "pfad": "/mein-bereich/kinder/e46ceeab-9e65-46fb-99e6-a593b746415d",
+  "ziele": []
+ },
+ "eltern-karte-des-kindes": {
+  "breite": 764,
+  "hoehe": 845,
+  "telefon": true,
+  "marken": [
+   [
+    7.3,
+    46.6
+   ],
+   [
+    7.3,
+    86.7
+   ]
+  ],
+  "pfad": "/mein-bereich/kinder",
+  "ziele": [
+   ".kinderblatt-stand .teppichstreifen",
+   ".kinderblatt-stand a[href*=\"/kinder/\"]"
+  ]
+ },
+ "eltern-mithelfen": {
+  "breite": 764,
+  "hoehe": 1280,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    8.1
+   ],
+   [
+    50.8,
+    42.5
+   ]
+  ],
+  "pfad": "/mein-bereich/ehrenamt",
+  "ziele": [
+   ".dienst-stueck h3",
+   ".dienst-stueck button[name=will][value=zu]:not([aria-hidden])"
+  ]
+ },
+ "eltern-passwort-kind": {
+  "breite": 764,
+  "hoehe": 979,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    9.7
+   ],
+   [
+    3.1,
+    51.8
+   ],
+   [
+    3.1,
+    87.3
+   ]
+  ],
+  "pfad": "/mein-bereich/kinder/e46ceeab-9e65-46fb-99e6-a593b746415d",
+  "ziele": [
+   "#zugang summary",
+   "#kind-passwort-neu",
+   "#zugang form [type=submit]"
+  ]
+ },
+ "eltern-spaeter-abmelden": {
+  "breite": 780,
+  "hoehe": 1373,
+  "telefon": true,
+  "marken": [
+   [
+    0,
+    4.7
+   ],
+   [
+    4.6,
+    36.8
+   ],
+   [
+    4.6,
+    59
+   ],
+   [
+    4.1,
+    90.1
+   ]
+  ],
+  "pfad": "/mein-bereich/kinder/e46ceeab-9e65-46fb-99e6-a593b746415d",
+  "ziele": [
+   "#kind-fehlt summary",
+   "#kind-fehlt [name=datum]",
+   "#kind-fehlt [name=grund]",
+   "#kind-fehlt [type=submit]"
+  ]
+ },
+ "eltern-stern-abmelden": {
+  "breite": 780,
+  "hoehe": 1280,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    35.8
+   ],
+   [
+    8.2,
+    61.9
+   ],
+   [
+    7.7,
+    84.7
+   ]
+  ],
+  "pfad": "/mein-bereich",
+  "ziele": [
+   ".sternschalter",
+   "main input[name$=\"-grund\"]",
+   ".absagestreifen button[type=submit]"
+  ]
+ },
+ "eltern-zweiter-faktor": {
+  "breite": 764,
+  "hoehe": 897,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    16.5
+   ],
+   [
+    3.1,
+    68.8
+   ],
+   [
+    3.1,
+    83.9
+   ]
+  ],
+  "pfad": "/mein-bereich/konto",
+  "ziele": [
+   ".bundstueck:has(#zwei-faktor) summary",
+   "#zwei-faktor input[type=password]",
+   "#zwei-faktor [type=submit]"
+  ]
+ },
+ "folie-anlegen": {
+  "breite": 1600,
+  "hoehe": 1758,
+  "marken": [
+   [
+    3.2,
+    13.9
+   ],
+   [
+    29.2,
+    44.1
+   ],
+   [
+    29.2,
+    82.1
+   ],
+   [
+    1.3,
+    96.5
+   ]
+  ],
+  "pfad": "/verwaltung/anzeige/neu",
+  "ziele": [
+   "main form [name=art]",
+   "[name=titelDe]",
+   "[name=von]",
+   "role=button[name=\"Folie anlegen\"]"
+  ]
+ },
+ "foto-hochladen": {
+  "breite": 780,
+  "hoehe": 2514,
+  "telefon": true,
+  "marken": [
+   [
+    0,
+    17.9
+   ],
+   [
+    4.1,
+    46.2
+   ],
+   [
+    4.1,
+    66.6
+   ],
+   [
+    4.1,
+    82.2
+   ],
+   [
+    4.1,
+    95.9
+   ]
+  ],
+  "pfad": "/verwaltung/medien",
+  "ziele": [
+   "#medium-datei",
+   "[name=altDe]",
+   "[name=bildrechte]",
+   "[name=personen]",
+   "role=button[name=\"Hochladen\"]"
+  ]
+ },
+ "freigeben-oder-zurueckweisen": {
+  "breite": 1600,
+  "hoehe": 1014,
+  "marken": [
+   [
+    1.3,
+    18.2
+   ],
+   [
+    41.9,
+    30.8
+   ],
+   [
+    41.9,
+    65
+   ],
+   [
+    75.8,
+    71.9
+   ]
+  ],
+  "pfad": "/verwaltung/freigaben",
+  "ziele": [
+   "nav[aria-label=\"Stapel zur Prüfung\"] li a",
+   "#pruefblatt",
+   "[name=kommentar]",
+   "button[aria-label^=\"Freigeben\"]"
+  ]
+ },
+ "freitagspredigt-eintragen": {
+  "breite": 1600,
+  "hoehe": 1590,
+  "marken": [
+   [
+    1.3,
+    45.6
+   ],
+   [
+    1.3,
+    64.2
+   ],
+   [
+    79.4,
+    86.5
+   ]
+  ],
+  "pfad": "/verwaltung/seiteninhalte/dachverband",
+  "ziele": [
+   "role=button[name=\"Jetzt aus dem Feed holen\"]",
+   "role=button[name=\"Freitagspredigt eintragen\"]",
+   "role=button[name=\"Speichern\"]"
+  ]
+ },
+ "gebetszeiten-uebernehmen": {
+  "breite": 1600,
+  "hoehe": 1638,
+  "marken": [
+   [
+    29.2,
+    11.3
+   ],
+   [
+    1.3,
+    62.1
+   ],
+   [
+    1.3,
+    80
+   ],
+   [
+    1.3,
+    94.6
+   ]
+  ],
+  "pfad": "/verwaltung/gebetszeiten",
+  "ziele": [
+   "[name=aktiveQuelle]",
+   "role=link[name=\"IGMG-Gebetskalender für Wetzlar öffnen: externe Seite der IGMG\"]",
+   "[name=tabelle]",
+   "role=button[name=\"Tabelle prüfen\"]"
+  ]
+ },
+ "gemeinde-im-blick": {
+  "breite": 1600,
+  "hoehe": 1429,
+  "marken": [
+   [
+    1.7,
+    39.3
+   ],
+   [
+    1.7,
+    29
+   ]
+  ],
+  "pfad": "/verwaltung/gemeinde-im-blick",
+  "ziele": [
+   "nav[aria-label=Zeitraum] a",
+   "role=button[name=\"Bericht drucken\"]"
+  ]
+ },
+ "google-tabelle": {
+  "breite": 1600,
+  "hoehe": 647,
+  "marken": [
+   [
+    2.5,
+    30.8
+   ],
+   [
+    2.5,
+    68.3
+   ],
+   [
+    50.8,
+    68.3
+   ],
+   [
+    2.5,
+    85.7
+   ]
+  ],
+  "pfad": "/verwaltung/lernende/import",
+  "ziele": [
+   "[name=datei]",
+   "[name=geschlecht]",
+   "[name=klasseWennLeer]",
+   "role=button[name=\"Datei prüfen\"]"
+  ]
+ },
+ "gruppe-anlegen": {
+  "breite": 1600,
+  "hoehe": 1719,
+  "marken": [
+   [
+    29.8,
+    12.4
+   ],
+   [
+    64.5,
+    27.1
+   ],
+   [
+    29.8,
+    57.8
+   ],
+   [
+    29.8,
+    78.5
+   ],
+   [
+    2.5,
+    96.8
+   ]
+  ],
+  "pfad": "/verwaltung/gruppen/neu",
+  "ziele": [
+   "[name=nameDe]",
+   "[name=kursart]",
+   "main fieldset:has([name=wochentage]):not(:has([name=ort]))",
+   "[name=beginn]",
+   "role=button[name=\"Gruppe anlegen\"]"
+  ]
+ },
+ "hatim-anlegen": {
+  "breite": 1600,
+  "hoehe": 1170,
+  "marken": [
+   [
+    29.2,
+    16.9
+   ],
+   [
+    29.2,
+    35.6
+   ],
+   [
+    29.2,
+    62.1
+   ],
+   [
+    1.3,
+    94.8
+   ]
+  ],
+  "pfad": "/verwaltung/hatim/neu",
+  "ziele": [
+   "[name=titelDe]",
+   "[name=anlassDe]",
+   "[name=beginn]",
+   "role=button[name=\"Hatim anlegen\"]"
+  ]
+ },
+ "imam-besondere-tage": {
+  "breite": 1456,
+  "hoehe": 1876,
+  "marken": [
+   [
+    19.8,
+    3.8
+   ],
+   [
+    1.6,
+    93.6
+   ]
+  ],
+  "pfad": "/verwaltung/besondere-tage?jahr=2027",
+  "ziele": [
+   "main nav a[aria-current]",
+   "main form [type=submit]"
+  ]
+ },
+ "imam-freigeben": {
+  "breite": 1200,
+  "hoehe": 1720,
+  "marken": [
+   [
+    8.7,
+    14.7
+   ],
+   [
+    8.7,
+    76.1
+   ],
+   [
+    62,
+    80.9
+   ]
+  ],
+  "pfad": "/verwaltung/freigaben",
+  "ziele": [
+   "#pruefblatt",
+   "#entscheidung [name=kommentar]",
+   "#entscheidung button[aria-label^=\"Freigeben\"]"
+  ]
+ },
+ "imam-hadith-oeffnen": {
+  "breite": 944,
+  "hoehe": 480,
+  "marken": [
+   [
+    2.5,
+    57.8
+   ],
+   [
+    55.7,
+    57.8
+   ]
+  ],
+  "pfad": "/verwaltung/koran/hadith",
+  "ziele": [
+   "main [name=nummer]",
+   "[aria-labelledby=hadith-oeffnen] [type=submit]"
+  ]
+ },
+ "imam-rezitation-anlegen": {
+  "breite": 1414,
+  "hoehe": 1534,
+  "marken": [
+   [
+    1.7,
+    8.6
+   ],
+   [
+    1.7,
+    34.7
+   ],
+   [
+    1.7,
+    63.7
+   ],
+   [
+    1.7,
+    95.3
+   ]
+  ],
+  "pfad": "/verwaltung/rezitationen/neu",
+  "ziele": [
+   "main [name=nameDe]",
+   "main [name=rezitator]",
+   "main [name=lizenz]",
+   "main form:has([name=rezitator]) [type=submit]"
+  ]
+ },
+ "imam-uebersetzung-freigeben": {
+  "breite": 944,
+  "hoehe": 1010,
+  "marken": [
+   [
+    2.5,
+    42
+   ],
+   [
+    2.5,
+    73.5
+   ],
+   [
+    2.5,
+    88.9
+   ]
+  ],
+  "pfad": "/verwaltung/koran/ausgaben",
+  "ziele": [
+   "main li dl",
+   "main li form input[type=checkbox]",
+   "main li form button[type=submit]"
+  ]
+ },
+ "imam-wissensthema": {
+  "breite": 1456,
+  "hoehe": 1280,
+  "marken": [
+   [
+    1.6,
+    24.6
+   ],
+   [
+    1.6,
+    63.3
+   ],
+   [
+    1.6,
+    83.5
+   ]
+  ],
+  "pfad": "/verwaltung/wissen/neu",
+  "ziele": [
+   "main form [name=slug]",
+   "main form [name=titelDe]",
+   "main form [name=kurztextDe]"
+  ]
+ },
+ "imam-wortbedeutungen": {
+  "breite": 1456,
+  "hoehe": 1120,
+  "marken": [
+   [
+    1.6,
+    28.3
+   ]
+  ],
+  "pfad": "/verwaltung/koran/woerter",
+  "ziele": [
+   "[aria-labelledby=woerter-cuz30] a"
+  ]
+ },
+ "kind-aufnehmen": {
+  "breite": 764,
+  "hoehe": 1972,
+  "telefon": true,
+  "marken": [
+   [
+    8.4,
+    27.2
+   ],
+   [
+    3.1,
+    79.4
+   ],
+   [
+    3.1,
+    95.5
+   ]
+  ],
+  "pfad": "/verwaltung/eingaenge/e0157aca-5eb2-4693-b3d7-300363056f43",
+  "ziele": [
+   "[name=gruppeId]",
+   "[name=eltern1]",
+   "role=button[name=\"Aufnehmen\"]"
+  ]
+ },
+ "kind-finden": {
+  "breite": 780,
+  "hoehe": 1200,
+  "telefon": true,
+  "marken": [
+   [
+    40.9,
+    43.9
+   ],
+   [
+    4.1,
+    54.9
+   ]
+  ],
+  "pfad": "/verwaltung/lernende",
+  "ziele": [
+   "main input",
+   "main .namenszeile"
+  ]
+ },
+ "kinder-in-gruppe": {
+  "breite": 780,
+  "hoehe": 1120,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    28.9
+   ],
+   [
+    4.1,
+    49
+   ]
+  ],
+  "pfad": "/verwaltung/gruppen/5859372b-f0fa-4964-a611-7d28cabfa943",
+  "ziele": [
+   "#mitglieder input[type=search]",
+   "#mitglieder [data-wartet]"
+  ]
+ },
+ "kinderschutz-lage": {
+  "breite": 1600,
+  "hoehe": 1136,
+  "marken": [
+   [
+    2.7,
+    9.1
+   ],
+   [
+    90.7,
+    90
+   ]
+  ],
+  "pfad": "/verwaltung/kinderschutz",
+  "ziele": [
+   "#ks-lage",
+   "[aria-labelledby=ks-liste] tbody a"
+  ]
+ },
+ "kontaktdaten-aendern": {
+  "breite": 1600,
+  "hoehe": 1427,
+  "marken": [
+   [
+    2.4,
+    23.5
+   ],
+   [
+    32.2,
+    40.6
+   ],
+   [
+    78.8,
+    94.9
+   ]
+  ],
+  "pfad": "/verwaltung/seiteninhalte/kontakt",
+  "ziele": [
+   "nav[aria-label=\"Abschnitte dieser Seite\"] a",
+   "#feld-adresse",
+   "role=button[name=\"Speichern\"]"
+  ]
+ },
+ "kurs-aendern": {
+  "breite": 1600,
+  "hoehe": 1983,
+  "marken": [
+   [
+    2.5,
+    25.8
+   ],
+   [
+    2.5,
+    57.9
+   ],
+   [
+    2.5,
+    79.4
+   ],
+   [
+    29.8,
+    95.9
+   ],
+   [
+    78.7,
+    95.9
+   ]
+  ],
+  "pfad": "/verwaltung/kurse/986737cd-f1ca-457c-a4f2-b34abae8e797",
+  "ziele": [
+   "main .schreibblatt",
+   ".formabschnitt:has([name=zielgruppeDe])",
+   ".formabschnitt:has([name=verfuegbarkeit])",
+   "main .standwahl",
+   "role=button[name=\"Speichern\"]"
+  ]
+ },
+ "lehrplan-ordnen": {
+  "breite": 1600,
+  "hoehe": 1320,
+  "marken": [
+   [
+    81,
+    10.3
+   ],
+   [
+    82.6,
+    17.3
+   ],
+   [
+    29.8,
+    76
+   ]
+  ],
+  "pfad": "/verwaltung/lehrplan",
+  "ziele": [
+   ".zugreihe [data-griff]",
+   ".zugreihe summary",
+   "main form [name=titelDe]"
+  ]
+ },
+ "lernapp-anfangen": {
+  "breite": 764,
+  "hoehe": 437,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    50
+   ],
+   [
+    3.1,
+    82.6
+   ]
+  ],
+  "pfad": "/lern-app/de",
+  "ziele": [
+   ".kurslade",
+   ".kurslade-griff"
+  ]
+ },
+ "lernapp-gruppenziel": {
+  "breite": 764,
+  "hoehe": 808,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    11.4
+   ],
+   [
+    3.1,
+    68.3
+   ],
+   [
+    3.1,
+    83.2
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/lern-app",
+  "ziele": [
+   "#gruppenziel summary",
+   "#lernapp-ziel",
+   "#gruppenziel [type=submit]"
+  ]
+ },
+ "lernapp-lektion": {
+  "breite": 764,
+  "hoehe": 1560,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    15
+   ],
+   [
+    3.1,
+    56.1
+   ],
+   [
+    3.1,
+    94.4
+   ]
+  ],
+  "pfad": "/lern-app/de/tr-aus-de/ueben?l=tr-aus-de.a1.e02.l08",
+  "ziele": [
+   "[data-aufgabe] h2",
+   "[data-aufgabe] label",
+   "[data-aufgabe] [type=submit]"
+  ]
+ },
+ "lernapp-melden": {
+  "breite": 780,
+  "hoehe": 1590,
+  "telefon": true,
+  "marken": [
+   [
+    6.2,
+    33.5
+   ],
+   [
+    45.8,
+    91.4
+   ]
+  ],
+  "pfad": "/lern-app/de/tr-aus-de/ueben?l=tr-aus-de.a1.e02.l08",
+  "ziele": [
+   "dialog[open] form label",
+   "dialog[open] form [type=submit]"
+  ]
+ },
+ "lernapp-offline": {
+  "breite": 660,
+  "hoehe": 1332,
+  "telefon": true,
+  "marken": [
+   [
+    8.5,
+    26.6
+   ],
+   [
+    8.5,
+    91
+   ]
+  ],
+  "pfad": "/lern-app/de/tr-aus-de",
+  "ziele": [
+   "#einheit-1",
+   "role=button[name=\"Einheit offline speichern\"]"
+  ]
+ },
+ "lernapp-regal": {
+  "breite": 764,
+  "hoehe": 1520,
+  "telefon": true,
+  "marken": [
+   [
+    2.1,
+    29.4
+   ],
+   [
+    3.1,
+    76.8
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/lern-app",
+  "ziele": [
+   ".aufgabenbuch",
+   ".einheitenplatte"
+  ]
+ },
+ "lernapp-religioes-liste": {
+  "breite": 1456,
+  "hoehe": 353,
+  "marken": [
+   [
+    1.6,
+    64.3
+   ],
+   [
+    85.8,
+    55.3
+   ]
+  ],
+  "pfad": "/verwaltung/lernapp/religioes",
+  "ziele": [
+   "main tbody th",
+   "main tbody a[href*=\"/religioes/\"]"
+  ]
+ },
+ "lernapp-religioes-urteil": {
+  "breite": 1456,
+  "hoehe": 1879,
+  "marken": [
+   [
+    1.6,
+    13.1
+   ],
+   [
+    1.6,
+    35.7
+   ],
+   [
+    1.6,
+    96.2
+   ]
+  ],
+  "pfad": "/verwaltung/lernapp/religioes/aussage-b84cd126-0f52-4461-a883-a0d1a4c0baba",
+  "ziele": [
+   "main [name=beleg]",
+   "main [name=urteil]",
+   "main form:has([name=urteil]) [type=submit]"
+  ]
+ },
+ "lernapp-stand": {
+  "breite": 764,
+  "hoehe": 883,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    12.6
+   ],
+   [
+    3.1,
+    59.6
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/lern-app",
+  "ziele": [
+   "#stand summary",
+   "#stand tbody tr"
+  ]
+ },
+ "lernapp-tagesziel": {
+  "breite": 764,
+  "hoehe": 912,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    10.5
+   ],
+   [
+    3.1,
+    38.7
+   ]
+  ],
+  "pfad": "/lern-app/de/einstellungen",
+  "ziele": [
+   "fieldset:has(#tagesziel-text) legend",
+   "fieldset:has(#tagesziel-text) label"
+  ]
+ },
+ "meldung-bearbeiten": {
+  "breite": 1600,
+  "hoehe": 1336,
+  "marken": [
+   [
+    2.1,
+    13.9
+   ],
+   [
+    22.2,
+    88.5
+   ],
+   [
+    68.2,
+    46.7
+   ],
+   [
+    68.2,
+    60.2
+   ],
+   [
+    68.2,
+    79.1
+   ]
+  ],
+  "pfad": "/verwaltung/kinderschutz/4dfc2851-66ef-49fe-9304-621c343e7d40",
+  "ziele": [
+   "[aria-labelledby=ks-angaben]",
+   "role=button[name=\"Kontext anzeigen\"]",
+   "[aria-labelledby=ks-status] select",
+   "[aria-labelledby=ks-status] textarea",
+   "role=button[name=\"Status speichern\"]"
+  ]
+ },
+ "menuepunkt-hinzufuegen": {
+  "breite": 1600,
+  "hoehe": 2062,
+  "marken": [
+   [
+    3.8,
+    7.9
+   ],
+   [
+    4.7,
+    82.7
+   ],
+   [
+    7.2,
+    56.2
+   ],
+   [
+    3.1,
+    92.7
+   ]
+  ],
+  "pfad": "/verwaltung/menues",
+  "ziele": [
+   "[aria-label=\"Gruppen des Hauptmenüs\"] button",
+   "role=button[name=\"Eintrag hinzufügen\"]",
+   "[id$=\"-kinder-1-titel-de\"]",
+   "role=button[name=\"Menü speichern\"]"
+  ]
+ },
+ "nachricht-senden": {
+  "breite": 1030,
+  "hoehe": 1716,
+  "marken": [
+   [
+    2.3,
+    11
+   ],
+   [
+    4.9,
+    34.4
+   ],
+   [
+    2.3,
+    95.8
+   ]
+  ],
+  "pfad": "/verwaltung/postfach/neu",
+  "ziele": [
+   "[name=betreff]",
+   "[id$=\"-empfaenger\"] input",
+   "role=button[name=\"Senden\"]"
   ]
  },
  "neuigkeit-schreiben": {
@@ -57,6 +1486,190 @@
    "[name=status][aria-label=\"Auf der Website\"]"
   ]
  },
+ "newsletter-schreiben": {
+  "breite": 1600,
+  "hoehe": 1693,
+  "marken": [
+   [
+    7.5,
+    32.6
+   ],
+   [
+    6.3,
+    45.5
+   ],
+   [
+    6.4,
+    65.7
+   ],
+   [
+    75.1,
+    95.7
+   ]
+  ],
+  "pfad": "/verwaltung/newsletter/neu",
+  "ziele": [
+   "[name=themen]",
+   "[name=betreffDe]",
+   "[id$=\"-inhaltDe\"] [role=group]",
+   "role=button[name=\"Entwurf anlegen\"]"
+  ]
+ },
+ "notfall-pause": {
+  "breite": 780,
+  "hoehe": 910,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    57.8
+   ],
+   [
+    4.1,
+    91.2
+   ]
+  ],
+  "pfad": "/verwaltung/kinderschutz",
+  "ziele": [
+   "[aria-labelledby=ks-lage] textarea",
+   "role=button[name=\"Notfall-Pause einschalten\"]"
+  ]
+ },
+ "papierformular": {
+  "breite": 1152,
+  "hoehe": 1141,
+  "marken": [
+   [
+    6.9,
+    40.5
+   ],
+   [
+    6.9,
+    57.4
+   ],
+   [
+    51.4,
+    57.4
+   ],
+   [
+    63.3,
+    89.5
+   ]
+  ],
+  "pfad": "/verwaltung/lernende/tabelle",
+  "ziele": [
+   "[role=dialog] [name=vorname]",
+   "[role=dialog] [name=klasse]",
+   "[role=dialog] [name=geschlecht]",
+   "role=button[name=\"Hinzufügen\"]"
+  ]
+ },
+ "passwort-aendern": {
+  "breite": 1600,
+  "hoehe": 756,
+  "marken": [
+   [
+    29.2,
+    23.3
+   ],
+   [
+    29.2,
+    44.4
+   ],
+   [
+    29.2,
+    86.5
+   ]
+  ],
+  "pfad": "/verwaltung/konto",
+  "ziele": [
+   "[name=aktuell]",
+   "[name=neu]",
+   "role=button[name=\"Passwort ändern\"]"
+  ]
+ },
+ "person-einladen": {
+  "breite": 1568,
+  "hoehe": 1668,
+  "marken": [
+   [
+    1.5,
+    10.3
+   ],
+   [
+    1.5,
+    22.1
+   ],
+   [
+    3.2,
+    41
+   ],
+   [
+    1.5,
+    95.7
+   ]
+  ],
+  "pfad": "/verwaltung/benutzer/einladen",
+  "ziele": [
+   "[name=email]",
+   "[name=name]",
+   "[name=rollen][value=redaktion]",
+   "role=button[name=\"Einladung senden\"]"
+  ]
+ },
+ "protokoll-filtern": {
+  "breite": 1600,
+  "hoehe": 610,
+  "marken": [
+   [
+    29.2,
+    25
+   ],
+   [
+    29.2,
+    49.4
+   ],
+   [
+    29.2,
+    83.1
+   ]
+  ],
+  "pfad": "/verwaltung/audit",
+  "ziele": [
+   "role=link[name=\"Heute\"]",
+   "role=link[name=\"Alle Einblicke\"]",
+   "section[aria-labelledby=audit-filter-titel] summary"
+  ]
+ },
+ "rezitation-anlegen": {
+  "breite": 1414,
+  "hoehe": 1534,
+  "marken": [
+   [
+    1.7,
+    8.6
+   ],
+   [
+    1.7,
+    34.7
+   ],
+   [
+    1.7,
+    51.5
+   ],
+   [
+    1.7,
+    63.7
+   ]
+  ],
+  "pfad": "/verwaltung/rezitationen/neu",
+  "ziele": [
+   "[name=nameDe]",
+   "[name=rezitator]",
+   "[name=art]",
+   "[name=lizenz]"
+  ]
+ },
  "schuelertabelle": {
   "breite": 1600,
   "hoehe": 1157,
@@ -75,11 +1688,11 @@
    ],
    [
     2.5,
-    49.1
+    57.1
    ],
    [
     78.6,
-    49.1
+    57.1
    ]
   ],
   "pfad": "/verwaltung/lernende/tabelle",
@@ -89,6 +1702,495 @@
    "main .schuelerwerkzeug input[type=search]",
    ".klassenregister-marke",
    "role=button[name=\"Ganzer Schirm\"]"
+  ]
+ },
+ "seite-anlegen": {
+  "breite": 1600,
+  "hoehe": 2542,
+  "marken": [
+   [
+    5.3,
+    17.9
+   ],
+   [
+    3.8,
+    70
+   ],
+   [
+    1.3,
+    90.3
+   ],
+   [
+    84.1,
+    95.5
+   ]
+  ],
+  "pfad": "/verwaltung/seiten/neu",
+  "ziele": [
+   "[id$=\"-titelDe\"]",
+   "main [id*=\"-block-\"]",
+   "role=button[name=\"Baustein hinzufügen\"]",
+   "[name=statusWahl][id$=\"-status-veroeffentlicht\"]"
+  ]
+ },
+ "spendenkonto-eintragen": {
+  "breite": 1600,
+  "hoehe": 1669,
+  "marken": [
+   [
+    29.2,
+    15.8
+   ],
+   [
+    29.2,
+    28.9
+   ],
+   [
+    29.2,
+    62
+   ],
+   [
+    29.2,
+    93.9
+   ]
+  ],
+  "pfad": "/verwaltung/einstellungen",
+  "ziele": [
+   "[name=empfaenger]",
+   "[name=iban]",
+   "[name=zweck0TitelDe]",
+   "role=button[name=\"Spenden speichern\"]"
+  ]
+ },
+ "sprachpruefung-beurteilen": {
+  "breite": 1600,
+  "hoehe": 1383,
+  "marken": [],
+  "pfad": "/verwaltung/lernapp/sprachpruefung",
+  "ziele": []
+ },
+ "sprachpruefung-pruefende": {
+  "breite": 1456,
+  "hoehe": 574,
+  "marken": [
+   [
+    34.4,
+    59.6
+   ],
+   [
+    1.6,
+    80.5
+   ]
+  ],
+  "pfad": "/verwaltung/lernapp/pruefende",
+  "ziele": [
+   "main [name=sprache_tr]",
+   "main form:has([name=sprache_tr]) [type=submit]"
+  ]
+ },
+ "springen": {
+  "breite": 1600,
+  "hoehe": 500,
+  "marken": [
+   [
+    11.3,
+    24.5
+   ],
+   [
+    11.3,
+    63.2
+   ]
+  ],
+  "pfad": "/verwaltung",
+  "ziele": [
+   "dialog[open] svg",
+   "dialog[open] a[href]"
+  ]
+ },
+ "startklar-pruefen": {
+  "breite": 1600,
+  "hoehe": 958,
+  "marken": [
+   [
+    43.5,
+    12.7
+   ]
+  ],
+  "pfad": "/verwaltung/startklar",
+  "ziele": [
+   "#startklar-gesamt"
+  ]
+ },
+ "startseite-ordnen": {
+  "breite": 1600,
+  "hoehe": 1228,
+  "marken": [
+   [
+    65.3,
+    34.1
+   ],
+   [
+    91.3,
+    34.1
+   ],
+   [
+    1.3,
+    92.8
+   ]
+  ],
+  "pfad": "/verwaltung/startseite",
+  "ziele": [
+   "[data-ablage=moschee] input[type=checkbox]",
+   "role=button[name=\"Nach unten: Unsere neue Moschee\"]",
+   "role=button[name=\"Reihenfolge speichern\"]"
+  ]
+ },
+ "tafel-decken": {
+  "breite": 1600,
+  "hoehe": 1333,
+  "marken": [
+   [
+    21.9,
+    19.4
+   ],
+   [
+    14,
+    38.8
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/tafel/0a2b0a86-16b7-4468-8ba9-057962842525",
+  "ziele": [
+   "role=button[name=\"Datteln: ein Teller mehr\"]",
+   ".deck-teller"
+  ]
+ },
+ "termin-aus-nachricht": {
+  "breite": 708,
+  "hoehe": 1880,
+  "telefon": true,
+  "marken": [
+   [
+    5.1,
+    24.2
+   ],
+   [
+    5.1,
+    49.8
+   ],
+   [
+    5.1,
+    89
+   ]
+  ],
+  "pfad": "/verwaltung/veranstaltungen/neu",
+  "ziele": [
+   "[id$=\"-zettel\"]",
+   "main section.wz-tafel dt",
+   "[data-uebernehmen]"
+  ]
+ },
+ "termin-aus-satz": {
+  "breite": 1600,
+  "hoehe": 857,
+  "marken": [
+   [
+    4.2,
+    43.3
+   ],
+   [
+    65.4,
+    46.6
+   ],
+   [
+    4.2,
+    78.2
+   ]
+  ],
+  "pfad": "/verwaltung/veranstaltungen/neu",
+  "ziele": [
+   ".wz-satz",
+   ".takvim-seite",
+   "[data-uebernehmen]"
+  ]
+ },
+ "termin-noch-einmal": {
+  "breite": 1600,
+  "hoehe": 555,
+  "marken": [
+   [
+    35.5,
+    78.2
+   ]
+  ],
+  "pfad": "/verwaltung/veranstaltungen/98a9eed7-02c4-4ae3-bd0f-9e49b7565487",
+  "ziele": [
+   "main a[href*=\"neu?von=\"] svg"
+  ]
+ },
+ "tuerschild-drucken": {
+  "breite": 1600,
+  "hoehe": 2376,
+  "marken": [
+   [
+    1.7,
+    21.2
+   ],
+   [
+    1.7,
+    50.5
+   ],
+   [
+    1.6,
+    78.4
+   ],
+   [
+    1.7,
+    96
+   ]
+  ],
+  "pfad": "/verwaltung/druckwerkstatt",
+  "ziele": [
+   ".dw-wand label:nth-child(2)",
+   "main fieldset [role=group] button",
+   "role=radio[name=\"Zypresse\"]",
+   "role=button[name=\"Drucken\"]"
+  ]
+ },
+ "uebersicht-der-verwaltung": {
+  "breite": 1600,
+  "hoehe": 1160,
+  "marken": [
+   [
+    52.9,
+    34.5
+   ],
+   [
+    3.8,
+    85.9
+   ]
+  ],
+  "pfad": "/verwaltung",
+  "ziele": [
+   ".pult-post a",
+   "nav[aria-label=Schnellzugriff] a"
+  ]
+ },
+ "unterricht-anwesenheit": {
+  "breite": 764,
+  "hoehe": 1560,
+  "telefon": true,
+  "marken": [
+   [
+    2.1,
+    21
+   ],
+   [
+    3.1,
+    42.1
+   ],
+   [
+    28.5,
+    85.5
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/anwesenheit/3b46b38c-9f28-4aed-b485-81fbd6676da9",
+  "ziele": [
+   ".anwesenheit-licht",
+   ".anwesenheit-wahl",
+   ".anwesenheit-balken button:last-of-type"
+  ]
+ },
+ "unterricht-aufgabe": {
+  "breite": 764,
+  "hoehe": 1225,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    14.3
+   ],
+   [
+    3.1,
+    76.4
+   ],
+   [
+    3.1,
+    93.5
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/lern-app",
+  "ziele": [
+   "#lektionen .lektionsplatte",
+   "#lernapp-faellig",
+   "#lektionen form [type=submit]"
+  ]
+ },
+ "unterricht-ausfallen": {
+  "breite": 764,
+  "hoehe": 927,
+  "telefon": true,
+  "marken": [
+   [
+    22.7,
+    35.7
+   ],
+   [
+    44.6,
+    91.4
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2",
+  "ziele": [
+   "#termine .tagfeld[data-naechster]",
+   "#termine .tageszettel:popover-open form button"
+  ]
+ },
+ "unterricht-chat-eingreifen": {
+  "breite": 780,
+  "hoehe": 1280,
+  "telefon": true,
+  "marken": [
+   [
+    4.1,
+    47.2
+   ],
+   [
+    29.9,
+    47.2
+   ],
+   [
+    52.2,
+    6.6
+   ]
+  ],
+  "pfad": "/mein-bereich/gruppen/3e934e8a-e910-4913-97b3-0f4c92e504d2/chat",
+  "ziele": [
+   "role=button[name=\"Entfernen\"]",
+   "role=button[name=\"30 Min. stumm\"]",
+   "role=button[name=\"Chat pausieren\"]"
+  ]
+ },
+ "unterricht-fortschritt": {
+  "breite": 764,
+  "hoehe": 1520,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    4.7
+   ],
+   [
+    3.1,
+    56.2
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/fortschritt",
+  "ziele": [
+   "main a[href*=\"kursart=elifbe\"]",
+   "#raster td button"
+  ]
+ },
+ "unterricht-hifz": {
+  "breite": 764,
+  "hoehe": 1285,
+  "telefon": true,
+  "marken": [
+   [
+    3.1,
+    9.5
+   ],
+   [
+    21.9,
+    60.1
+   ],
+   [
+    3.1,
+    84.4
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/fortschritt",
+  "ziele": [
+   ".hifz-kind",
+   ".hifz [name=vonVers]",
+   ".hifz-schluss [type=submit]"
+  ]
+ },
+ "unterricht-moderation": {
+  "breite": 764,
+  "hoehe": 629,
+  "telefon": true,
+  "marken": [
+   [
+    8.4,
+    82.2
+   ]
+  ],
+  "pfad": "/mein-bereich/unterricht/3e934e8a-e910-4913-97b3-0f4c92e504d2/moderation",
+  "ziele": [
+   "#meldungen a[aria-label^=\"Ansehen und bearbeiten\"]"
+  ]
+ },
+ "unterricht-planen": {
+  "breite": 1600,
+  "hoehe": 1805,
+  "marken": [
+   [
+    4,
+    15.3
+   ],
+   [
+    1.5,
+    24.5
+   ],
+   [
+    1.5,
+    59.2
+   ],
+   [
+    44.8,
+    83.7
+   ],
+   [
+    1.5,
+    95
+   ]
+  ],
+  "pfad": "/verwaltung/lehrplan/planer?gruppe=3e934e8a-e910-4913-97b3-0f4c92e504d2",
+  "ziele": [
+   "role=button[name=\"Automatisch verteilen\"]",
+   ".schuljahresband",
+   ".planer-spalten > section:first-child li",
+   "[data-planmonat] li[data-ablage] label",
+   "role=button[name=\"Änderungen speichern\"]"
+  ]
+ },
+ "urkunden-drucken": {
+  "breite": 1600,
+  "hoehe": 1570,
+  "marken": [
+   [
+    1.5,
+    29.7
+   ],
+   [
+    1.5,
+    53.5
+   ],
+   [
+    1.5,
+    80.5
+   ],
+   [
+    1.5,
+    94.6
+   ]
+  ],
+  "pfad": "/verwaltung/druckwerkstatt?vorlage=urkunde",
+  "ziele": [
+   "role=button[name=\"Elifbe\"]",
+   "main fieldset textarea",
+   "role=textbox[name=\"Wofür?\"]",
+   "role=button[name=\"Drucken\"]"
   ]
  },
  "veranstaltung-anlegen": {
@@ -123,6 +2225,97 @@
    "[name=beginnZeit]",
    "[name=ortDe]",
    "[name=status][aria-label=\"Auf der Website\"]"
+  ]
+ },
+ "vers-des-tages": {
+  "breite": 1600,
+  "hoehe": 837,
+  "marken": [
+   [
+    1.3,
+    55
+   ],
+   [
+    51.3,
+    31.6
+   ]
+  ],
+  "pfad": "/verwaltung/koran/des-tages",
+  "ziele": [
+   "[name=stelle]",
+   "role=link[name=\"Zu den Hadith-Listen\"]"
+  ]
+ },
+ "weiterleitung-anlegen": {
+  "breite": 1600,
+  "hoehe": 703,
+  "marken": [
+   [
+    3.4,
+    39.7
+   ],
+   [
+    56.4,
+    39.7
+   ],
+   [
+    1.3,
+    90.3
+   ]
+  ],
+  "pfad": "/verwaltung/weiterleitungen",
+  "ziele": [
+   "[name=von]",
+   "[name=nach]",
+   "role=button[name=\"Weiterleitung speichern\"]"
+  ]
+ },
+ "wissensthema-anlegen": {
+  "breite": 1600,
+  "hoehe": 1864,
+  "marken": [
+   [
+    29.2,
+    10.6
+   ],
+   [
+    29.2,
+    29.4
+   ],
+   [
+    24.8,
+    94.7
+   ]
+  ],
+  "pfad": "/verwaltung/wissen/neu",
+  "ziele": [
+   "[name=slug]",
+   "[name=titelDe]",
+   "role=button[name=\"Speichern und zur Prüfung geben\"]"
+  ]
+ },
+ "zettelbrett": {
+  "breite": 1600,
+  "hoehe": 1513,
+  "marken": [
+   [
+    1.7,
+    23.9
+   ],
+   [
+    5.2,
+    61.8
+   ],
+   [
+    37.5,
+    61.7
+   ]
+  ],
+  "pfad": "/verwaltung/tickets",
+  "ziele": [
+   "role=link[name=\"Neues Ticket\"]",
+   "[data-ablage=offen] button",
+   "[data-ablage=in_bearbeitung] button"
   ]
  }
 }

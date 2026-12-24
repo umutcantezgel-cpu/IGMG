@@ -202,7 +202,7 @@ const bilder = {
       });
     },
     ausschnitt: 'main form',
-    hoechstens: 1360,
+    hoechstens: 1500,
     marken: [
       '[id$="-titelDe"]',
       'main [id*="-block-"]',
@@ -419,7 +419,7 @@ const bilder = {
     },
     ausschnitt: 'main',
     rand: 16,
-    hoechstens: 1330,
+    hoechstens: 1420,
     marken: [
       '.dw-wand label:nth-child(2)',
       'main fieldset [role=group] button',

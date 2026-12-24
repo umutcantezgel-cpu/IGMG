@@ -180,8 +180,6 @@ Sie dafür [Benachrichtigungen](/mein-bereich/benachrichtigungen).
 1. Schalten Sie „Auch als Mitteilung des Browsers zeigen“ ein.
 2. Der Browser fragt einmal nach. Erlauben Sie es.
 
-![Der Schalter „Auch als Mitteilung des Browsers zeigen“ unter „Hinweis in Mein Bereich“](bild:eltern-benachrichtigungen)
-
 **Gut zu wissen**
 
 - Das gilt nur für das Gerät, auf dem Sie es einschalten, und nur, solange „Mein Bereich“ irgendwo geöffnet ist.

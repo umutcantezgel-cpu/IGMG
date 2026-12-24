@@ -167,8 +167,6 @@ While “My account” is open, a short note appears at the bottom by itself. It
 1. Switch on “Also show as a browser notification”.
 2. The browser asks you once. Allow it.
 
-![The switch “Also show as a browser notification” under “Note in My account”](bild:eltern-benachrichtigungen)
-
 **Good to know**
 
 - This only works on the device where you switch it on, and only while “My account” is open somewhere.
