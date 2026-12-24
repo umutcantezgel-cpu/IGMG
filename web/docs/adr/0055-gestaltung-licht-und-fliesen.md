@@ -310,6 +310,11 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 35. **Der Seitenwechsel kommt nach der Seite:** Der Übergang selbst (`website/seitenwechsel.ts`) lädt erst, wenn die Seite steht und der Browser
     Ruhe hat, spätestens mit dem ersten Druck auf den Schirm. Auf jeder Seite bleibt nur, was sofort gebraucht wird: Klicks annehmen, Abrufe
     zählen, Sprungmarken (`SeitenUebergang.tsx`, `lib/gestaltung/wege.ts`). Ohne Netz geht der Klick den gewöhnlichen Weg.
+36. **Kleine Bausteine auf jeder Seite merken sich nichts:** Der React-Compiler schreibt für jeden Wert einen Merkzettel mit; bei
+    Bausteinen, die viel zeichnen und selten wechseln, ist das die Hälfte ihres Gewichts. Kopf, Zeitleiste, Daumenleiste, Suchfeld
+    und die Gebetszeiten tragen deshalb `'use no memo'` gleich unter `'use client'` (zusammen rund 12 kB gzip weniger, gemessen am
+    einzelnen Baustein). Voraussetzung: Alle Effekte hängen an Zuständen oder an ausdrücklich gemerkten Funktionen (`useCallback`),
+    nie an einem Wert, den nur der Compiler festhält. Große Listen und Werkstätten behalten den Merkzettel.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import { Check, ChevronDown, House, LogIn, Menu, Search, X } from 'lucide-react';
 import NextLink from 'next/link';

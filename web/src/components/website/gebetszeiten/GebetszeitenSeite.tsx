@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import '@/app/gestaltung/tageslauf.css';
 import { Check, Info, RotateCcw } from 'lucide-react';

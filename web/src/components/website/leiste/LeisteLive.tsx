@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import '@/app/gestaltung/torweg.css';
 import { ArrowRight, ChevronDown, Info, MapPin } from 'lucide-react';

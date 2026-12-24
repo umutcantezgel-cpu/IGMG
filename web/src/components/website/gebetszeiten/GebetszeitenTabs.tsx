@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import '@/app/gestaltung/register.css';
 import { useDeferredValue, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';

@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import NextLink from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Fliese } from '@/components/website/ornament/Fliese';
 import { cn } from '@/lib/utils';
 
@@ -86,7 +86,15 @@ export function Kartei({
                         >
                           {k.name}
                         </NextLink>
-                        <span className="text-16 leading-snug wrap-anywhere text-tinte-2">{k.zeile}</span>
+                        <span className="text-16 leading-snug wrap-anywhere text-tinte-2">
+                          {k.zeile.split(/(?<=@)|(?=\.)/).map((teil, n) => (
+                            // Lange Adressen brechen am @ und vor dem Punkt, nicht mitten im Wort
+                            <Fragment key={n}>
+                              {n ? <wbr /> : null}
+                              {teil}
+                            </Fragment>
+                          ))}
+                        </span>
                       </span>
                       <span className="flex flex-wrap gap-1.5 max-md:col-span-2 max-md:col-start-2">{k.angaben}</span>
                       <span className="text-16 whitespace-nowrap text-tinte-2 max-md:hidden">{k.seit}</span>

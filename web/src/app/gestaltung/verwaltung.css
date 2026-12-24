@@ -1234,7 +1234,8 @@
     flex-direction: column;
     align-items: stretch;
     min-block-size: 17rem;
-    padding: calc(var(--kopf) + 0.75rem) 0.75rem 1rem;
+    /* Seitlich 0,5 bis 0,75 rem: am Tablet zählt jeder Pixel im Bogen */
+    padding: calc(var(--kopf) + 0.75rem) clamp(0.5rem, 3vw - 1rem, 0.75rem) 1rem;
     /* Laibung aus Stein, darin die Öffnung */
     &::before,
     &::after {

@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import type { Berechnungseinstellungen } from '@/lib/gebetszeiten/typen';

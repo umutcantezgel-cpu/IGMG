@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import { BookOpen, CalendarDays, GraduationCap, Menu } from 'lucide-react';
 import Link from 'next/link';

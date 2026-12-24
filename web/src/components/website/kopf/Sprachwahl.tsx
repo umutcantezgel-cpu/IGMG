@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import { Globe } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';

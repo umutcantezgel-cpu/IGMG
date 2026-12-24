@@ -1,3 +1,5 @@
+'use no memo';
+
 import '@/app/gestaltung/tageslauf.css';
 import type { CSSProperties } from 'react';
 import { klassen } from '@/lib/klassen';

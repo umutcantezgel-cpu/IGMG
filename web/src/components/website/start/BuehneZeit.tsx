@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import '@/app/gestaltung/start.css';
 import '@/app/gestaltung/torweg.css';

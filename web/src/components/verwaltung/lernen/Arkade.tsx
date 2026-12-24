@@ -47,20 +47,20 @@ export async function Arkade({ gruppen, heute }: { gruppen: GruppenZeile[]; heut
                     <NextLink
                       href={`/verwaltung/gruppen/${g.id}`}
                       className={cn(
-                        'flex druck flex-col gap-1 rounded-sm p-3 text-weiss no-underline outline-offset-2 hover:text-weiss focus-visible:outline-tinte',
+                        'flex druck flex-col gap-1 rounded-sm p-3 text-weiss no-underline outline-offset-2 hover:text-weiss focus-visible:outline-tinte md:max-lg:p-2',
                         GLASUR[mitTagen.indexOf(g) % GLASUR.length],
                       )}
                     >
                       {g.uhrzeitVon ? (
-                        <span className="font-display text-24 leading-none font-bold whitespace-nowrap tabular-nums">
+                        <span className="flex flex-wrap items-baseline font-display text-24 leading-none font-bold tabular-nums">
                           {g.uhrzeitVon}
-                          {g.uhrzeitBis ? <span className="text-18">–{g.uhrzeitBis}</span> : null}
+                          {g.uhrzeitBis ? <span className="text-18 leading-tight">–{g.uhrzeitBis}</span> : null}
                         </span>
                       ) : null}
-                      <span className="leading-tight font-bold break-words hyphens-auto">{g.name}</span>
-                      <span className="text-16">
+                      <span className="leading-tight font-bold wrap-anywhere hyphens-auto">{g.name}</span>
+                      <span className="text-16 leading-snug wrap-anywhere hyphens-auto">
                         {t('arkade.mitglieder', { anzahl: g.mitglieder })}
-                        {g.ort ? ` · ${g.ort}` : ''}
+                        {g.ort ? <span className="block">{g.ort}</span> : null}
                       </span>
                       {g.leitung < MIN_ERWACHSENE ? (
                         <span className="self-start rounded-pill bg-lampe px-2.5 text-16 font-bold text-tinte">

@@ -1,3 +1,5 @@
+'use no memo';
+
 import '@/app/gestaltung/ablegen.css';
 import '@/app/gestaltung/werkstatt.css';
 import { EllipsisVertical, Share, SquarePlus } from 'lucide-react';

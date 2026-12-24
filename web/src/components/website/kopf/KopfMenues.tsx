@@ -1,4 +1,5 @@
 'use client';
+'use no memo';
 
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
