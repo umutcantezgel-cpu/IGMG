@@ -27,13 +27,18 @@
         "gt": "GT (Jugend)",
         "kgt": "KGT (Frauenjugend)"
       },
-      "typ": "Meldungstyp",
-      "typPlatzhalter": "Wählen Sie den Meldungstyp",
+      "typ": "Worum geht es?",
       "typen": {
         "beschwerde": "Beschwerde",
         "wunsch": "Wunsch",
         "vorschlag": "Vorschlag",
         "information": "Information"
+      },
+      "blatt": {
+        "beschwerde": "Ihre Beschwerde",
+        "wunsch": "Ihr Wunsch",
+        "vorschlag": "Ihr Vorschlag",
+        "information": "Ihre Information"
       },
       "betreff": "Betreff",
       "beschreibung": "Nachricht",
@@ -42,7 +47,6 @@
       "ja": "Ja",
       "nein": "Nein",
       "rueckmeldeArt": "Art der Rückmeldung",
-      "rueckmeldeArtHinweis": "Nur, wenn Sie „Ja“ gewählt haben.",
       "arten": {
         "telefon": "Telefon",
         "email": "E-Mail",
@@ -63,7 +67,7 @@
         "telefonPflicht": "Telefonnummer ist erforderlich",
         "emailPflicht": "E-Mail-Adresse ist erforderlich",
         "betreffPflicht": "Betreff ist erforderlich",
-        "typPflicht": "Meldungstyp ist erforderlich",
+        "typPflicht": "Bitte wählen Sie, worum es geht",
         "nachrichtPflicht": "Nachricht ist erforderlich",
         "wahlPflicht": "Bitte wählen Sie eine Option",
         "artPflicht": "Art der Rückmeldung ist erforderlich"
@@ -98,13 +102,18 @@
         "gt": "GT (Gençlik)",
         "kgt": "KGT (Kadın Gençlik)"
       },
-      "typ": "Mesaj türü",
-      "typPlatzhalter": "Mesaj türünü seçin",
+      "typ": "Konu nedir?",
       "typen": {
         "beschwerde": "Şikayet",
         "wunsch": "Dilek",
         "vorschlag": "Öneri",
         "information": "Bilgi"
+      },
+      "blatt": {
+        "beschwerde": "Şikayetiniz",
+        "wunsch": "Dileğiniz",
+        "vorschlag": "Öneriniz",
+        "information": "Bilgi notunuz"
       },
       "betreff": "Konu",
       "beschreibung": "Mesaj",
@@ -113,7 +122,6 @@
       "ja": "Evet",
       "nein": "Hayır",
       "rueckmeldeArt": "Geri bildirim türü",
-      "rueckmeldeArtHinweis": "Yalnızca “Evet” seçtiyseniz.",
       "arten": {
         "telefon": "Telefon",
         "email": "E-posta",
@@ -134,7 +142,7 @@
         "telefonPflicht": "Telefon numarası gerekli",
         "emailPflicht": "E-posta adresi gerekli",
         "betreffPflicht": "Konu gerekli",
-        "typPflicht": "Mesaj türü gerekli",
+        "typPflicht": "Lütfen konuyu seçin",
         "nachrichtPflicht": "Mesaj gerekli",
         "wahlPflicht": "Lütfen bir seçenek seçin",
         "artPflicht": "Geri bildirim türü gerekli"
@@ -169,13 +177,18 @@
         "gt": "GT (Youth)",
         "kgt": "KGT (Women’s Youth)"
       },
-      "typ": "Message type",
-      "typPlatzhalter": "Select message type",
+      "typ": "What is it about?",
       "typen": {
         "beschwerde": "Complaint",
         "wunsch": "Wish",
         "vorschlag": "Suggestion",
         "information": "Information"
+      },
+      "blatt": {
+        "beschwerde": "Your complaint",
+        "wunsch": "Your wish",
+        "vorschlag": "Your suggestion",
+        "information": "Your information"
       },
       "betreff": "Subject",
       "beschreibung": "Message",
@@ -184,7 +197,6 @@
       "ja": "Yes",
       "nein": "No",
       "rueckmeldeArt": "Feedback type",
-      "rueckmeldeArtHinweis": "Only if you selected “Yes”.",
       "arten": {
         "telefon": "Phone",
         "email": "Email",
@@ -205,7 +217,7 @@
         "telefonPflicht": "Phone number is required",
         "emailPflicht": "Email address is required",
         "betreffPflicht": "Subject is required",
-        "typPflicht": "Message type is required",
+        "typPflicht": "Please choose what it is about",
         "nachrichtPflicht": "Message is required",
         "wahlPflicht": "Please select an option",
         "artPflicht": "Feedback type is required"

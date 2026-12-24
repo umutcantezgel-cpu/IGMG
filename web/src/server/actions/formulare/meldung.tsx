@@ -118,5 +118,5 @@ export async function sendeMeldung(_vorher: FormularAntwort | null, fd: FormData
   });
   // Versand nach der Antwort (Fehler bleiben im Ausgang und werden erneut versucht)
   after(() => versendeOffeneMails().catch(() => undefined));
-  return { status: 'erfolg', ansicht: <MeldungErfolg sprache={sprache} bestaetigung={daten.email !== ''} /> };
+  return { status: 'erfolg', ansicht: <MeldungErfolg sprache={sprache} bestaetigung={daten.email !== ''} typ={daten.typ} /> };
 }

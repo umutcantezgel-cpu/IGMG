@@ -1,0 +1,190 @@
+/*
+ * Meldung (/meldung, Welle 28, ADR 0055): vier Zettel, jeder mit eigener Kante und eigenem Streifen. Der gewählte hebt sich heraus,
+ * und das Blatt darunter nimmt seinen Streifen und seinen Namen an. Alles hängt an den nativen Feldern (`:checked`), ohne Skript.
+ */
+.anliegen-zettel {
+  position: relative;
+  rotate: var(--neigung, 0deg);
+  filter: drop-shadow(0 0.75rem 0.75rem rgb(from var(--color-gruen-950) r g b / 0.28));
+  &:has(:checked) {
+    rotate: 0deg;
+    translate: 0 -0.375rem;
+    filter: drop-shadow(0 1.25rem 1rem rgb(from var(--color-gruen-950) r g b / 0.4));
+  }
+  &:hover {
+    rotate: 0deg;
+  }
+}
+/* Liegt einer vorn, rücken die drei anderen zurück */
+.anliegen-wahl:has(:checked) .anliegen-zettel:not(:has(:checked)) {
+  scale: 0.95;
+}
+.anliegen-papier {
+  --kante: 0.625rem;
+
+  block-size: 100%;
+  background: var(--tag-weiss);
+  color: var(--tag-tinte);
+}
+/* Vier Kanten: abgerissen, Eselsohr, gelocht, gerundet */
+.anliegen-papier[data-typ='beschwerde'] {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--kante)) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / calc(var(--kante) * 2) calc(var(--kante) + 1px) repeat-x;
+  mask-clip: border-box;
+  -webkit-mask-composite: source-over;
+}
+.anliegen-papier[data-typ='wunsch'] {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.75rem), calc(100% - 1.75rem) 100%, 0 100%);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 auto;
+    inline-size: 1.75rem;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--color-linie) 50%, transparent 0);
+  }
+}
+.anliegen-papier[data-typ='vorschlag'] {
+  mask: radial-gradient(circle at 50% 100%, #0000 0.3rem, #000 0.33rem) 0 100% / 1.25rem 100%;
+}
+.anliegen-papier[data-typ='information'] {
+  border-radius: 0 0 1.5rem 1.5rem;
+  overflow: clip;
+}
+
+.anliegen-streifen {
+  background: var(--streifen);
+  color: var(--streifen-schrift);
+}
+[data-typ='beschwerde'] {
+  --streifen: var(--color-koralle);
+  --streifen-schrift: var(--tag-weiss);
+}
+[data-typ='wunsch'] {
+  --streifen: var(--color-gold);
+  --streifen-schrift: var(--tag-tinte);
+}
+[data-typ='vorschlag'] {
+  --streifen: var(--color-salbei);
+  --streifen-schrift: var(--tag-weiss);
+}
+[data-typ='information'] {
+  --streifen: var(--color-gruen-950);
+  --streifen-schrift: var(--tag-weiss);
+}
+
+.anliegen-nadel {
+  opacity: 0;
+}
+.anliegen-zettel:has(:checked) .anliegen-nadel {
+  opacity: 1;
+}
+
+/* Das Blatt: Ohne Wahl trägt es Salbeiweiß und „Ihr Anliegen“, danach den Streifen des gewählten Zettels */
+.anliegen-kopf {
+  display: grid;
+  overflow: clip;
+  background: var(--color-minze);
+  color: var(--tag-tinte);
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+.anliegen-titel[data-typ] {
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+}
+.zettel-rahmen:has([name='typ'][value='beschwerde']:checked) .anliegen-titel[data-typ='beschwerde'],
+.zettel-rahmen:has([name='typ'][value='wunsch']:checked) .anliegen-titel[data-typ='wunsch'],
+.zettel-rahmen:has([name='typ'][value='vorschlag']:checked) .anliegen-titel[data-typ='vorschlag'],
+.zettel-rahmen:has([name='typ'][value='information']:checked) .anliegen-titel[data-typ='information'] {
+  visibility: visible;
+  z-index: 1;
+  clip-path: inset(0);
+}
+
+/* Der Zettel links (ab lg) trägt denselben Streifen */
+.anliegen-band {
+  background: var(--color-minze);
+}
+.zettel-rahmen:has([name='typ'][value='beschwerde']:checked) {
+  & .anliegen-band {
+    background: var(--color-koralle);
+  }
+  & .anliegen-stecker {
+    background: var(--color-gruen-950);
+  }
+}
+.zettel-rahmen:has([name='typ'][value='wunsch']:checked) .anliegen-band {
+  background: var(--color-gold);
+}
+.zettel-rahmen:has([name='typ'][value='vorschlag']:checked) .anliegen-band {
+  background: var(--color-salbei);
+}
+.zettel-rahmen:has([name='typ'][value='information']:checked) .anliegen-band {
+  background: var(--color-gruen-950);
+}
+
+/* Wie die Rückmeldung kommen soll, fragt das Formular erst nach „Ja“ */
+.zettel-rahmen:not(:has([name='rueckmeldung'][value='ja']:checked)) .anliegen-art {
+  display: none;
+}
+/* Rückruf oder Antwort per E-Mail gewünscht: Dann ist genau diese Angabe Pflicht */
+.anliegen-pflicht {
+  display: none;
+}
+.zettel-rahmen:has([name='rueckmeldung'][value='ja']:checked):has([name='rueckmeldeArt'][value='telefon']:checked) [data-angabe='telefon'],
+.zettel-rahmen:has([name='rueckmeldung'][value='ja']:checked):has([name='rueckmeldeArt'][value='email']:checked) [data-angabe='email'] {
+  & .anliegen-optional {
+    display: none;
+  }
+  & .anliegen-pflicht {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anliegen-zettel {
+    transition:
+      rotate var(--dauer-wechsel) var(--ease-feder),
+      translate var(--dauer-wechsel) var(--ease-feder),
+      scale var(--dauer-wechsel) var(--ease-standard);
+  }
+  .anliegen-nadel {
+    transition:
+      opacity var(--dauer-rueckmeldung) linear,
+      translate var(--dauer-wechsel) var(--ease-feder),
+      scale var(--dauer-wechsel) var(--ease-feder);
+    translate: 0 -1.5rem;
+    scale: 1.6;
+  }
+  .anliegen-zettel:has(:checked) .anliegen-nadel {
+    translate: 0 0;
+    scale: 1;
+  }
+  /* Der neue Streifen rollt von oben über den alten; der alte geht erst, wenn er verdeckt ist */
+  .anliegen-titel[data-typ] {
+    transition:
+      clip-path 0s var(--dauer-wechsel),
+      visibility 0s var(--dauer-wechsel);
+  }
+  .zettel-rahmen:has([name='typ'][value='beschwerde']:checked) .anliegen-titel[data-typ='beschwerde'],
+  .zettel-rahmen:has([name='typ'][value='wunsch']:checked) .anliegen-titel[data-typ='wunsch'],
+  .zettel-rahmen:has([name='typ'][value='vorschlag']:checked) .anliegen-titel[data-typ='vorschlag'],
+  .zettel-rahmen:has([name='typ'][value='information']:checked) .anliegen-titel[data-typ='information'] {
+    transition: clip-path var(--dauer-wechsel) var(--ease-standard) 80ms;
+  }
+  .anliegen-band {
+    transition: background-color var(--dauer-wechsel) var(--ease-standard);
+  }
+  .anliegen-art {
+    transition:
+      opacity var(--dauer-wechsel) linear,
+      translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}

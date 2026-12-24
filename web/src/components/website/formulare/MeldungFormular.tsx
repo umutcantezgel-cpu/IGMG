@@ -1,12 +1,15 @@
+import '@/app/gestaltung/anliegen.css';
 import '@/app/gestaltung/post.css';
 import { getTranslations } from 'next-intl/server';
 import { Anliegenkasten } from './Zierden';
+import { STREIFEN, Zettelblatt, Zettelwahl } from './Zettelwahl';
 import { AltchaFeld } from '@/components/formular/AltchaFeld';
 import { FeldAuswahl, FeldBereich, FeldEinwilligung, FeldOptionen, FeldText, Honigtopf } from '@/components/formular/Felder';
 import { ErfolgsAnsicht, FehlerZusammenfassung } from '@/components/formular/Rueckmeldung';
 import { SendenKnopf } from '@/components/formular/SendenKnopf';
 import { pfadFuer } from '@/i18n/navigation';
 import type { FormularErgebnis } from '@/lib/formulare/ergebnis';
+import type { MELDUNG_TYPEN } from '@/lib/validierung/formulare/meldung';
 
 type Sprache = 'de' | 'tr' | 'en';
 type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
@@ -15,7 +18,8 @@ type Fehlerstand = Extract<FormularErgebnis, { status: 'fehler' }>;
  * Meldung an die Verwaltung (C10b, E-034, E-037): Felder nach TicketDialog.dc.html, Betreff zusätzlich. Server-Komponente
  * ohne eigenes `<form>` – das umgibt `FormularInsel`. `sendeMeldung` rendert sie nach einem Fehler mit Werten,
  * Feldfehlern und neuem ALTCHA-Schlüssel (Lösungen sind einmalig). Die Seite rendert sie leer.
- * Abschnitte (Fieldset mit Legende) gliedern nur die Anzeige; Feldnamen und Reihenfolge bleiben wie bisher.
+ * Reihenfolge seit Welle 28: erst das Anliegen (Zettel aufnehmen, schreiben), dann ob und wie eine Rückmeldung kommen soll, zuletzt
+ * die Person. Abschnitte gliedern nur die Anzeige, Feldnamen und Werte bleiben wie bisher.
  */
 export async function MeldungFormular({
   sprache,
@@ -41,6 +45,13 @@ export async function MeldungFormular({
   const datenschutz = { href: pfadFuer('/datenschutz', sprache), label: t('datenschutz') };
   const optional = <span className="font-normal text-tinte-2">{tf('optional')}</span>;
   const pflicht = tf('pflicht');
+  // Freiwillig, bis man genau auf diesem Weg eine Rückmeldung möchte (`anliegen.css`)
+  const jeNachRueckweg = (
+    <span className="font-normal text-tinte-2">
+      <span className="anliegen-optional">{tf('optional')}</span>
+      <span className="anliegen-pflicht">{pflicht}</span>
+    </span>
+  );
   return (
     <>
       {ergebnis ? (
@@ -65,6 +76,83 @@ export async function MeldungFormular({
       ) : null}
       <input type="hidden" name="sprache" value={sprache} />
       <div className="flex flex-col gap-12">
+        <div data-teil="anliegen" className="flex min-w-0 flex-col gap-8 border-t-2 border-tinte pt-4">
+          <Zettelwahl
+            label={t('typ')}
+            pflicht={pflicht}
+            namen={t.raw('typen') as Record<(typeof MELDUNG_TYPEN)[number], string>}
+            wert={wert('typ')}
+            fehler={f('typ')}
+          />
+          <Zettelblatt ohne={t('gruppe.anliegen')} titel={t.raw('blatt') as Record<(typeof MELDUNG_TYPEN)[number], string>}>
+            <FeldText name="betreff" label={t('betreff')} pflicht={pflicht} wert={wert('betreff')} maxLaenge={160} fehler={f('betreff')} />
+            <FeldBereich
+              name="beschreibung"
+              label={t('beschreibung')}
+              pflicht={pflicht}
+              wert={wert('beschreibung')}
+              zeilen={5}
+              platzhalter={t('beschreibungPlatzhalter')}
+              maxLaenge={2000}
+              fehler={f('beschreibung')}
+            />
+            <FeldAuswahl
+              name="organisation"
+              label={
+                <>
+                  {t('organisation')} {optional}
+                </>
+              }
+              leer={t('organisationAllgemein')}
+              optionen={[
+                { wert: 'at', label: t('organisationen.at') },
+                { wert: 'kt', label: t('organisationen.kt') },
+                { wert: 'gt', label: t('organisationen.gt') },
+                { wert: 'kgt', label: t('organisationen.kgt') },
+              ]}
+              wert={wert('organisation')}
+              fehler={f('organisation')}
+            />
+          </Zettelblatt>
+        </div>
+        <fieldset
+          data-teil="rueckmeldung"
+          className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4"
+        >
+          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.rueckmeldung')}</legend>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <FeldOptionen
+                name="rueckmeldung"
+                label={t('rueckmeldung')}
+                pflicht={pflicht}
+                typ="radio"
+                optionen={[
+                  { wert: 'ja', label: t('ja') },
+                  { wert: 'nein', label: t('nein') },
+                ]}
+                wert={wert('rueckmeldung')}
+                fehler={f('rueckmeldung')}
+                kompakt
+              />
+            </div>
+            <div className="anliegen-art sm:col-span-2">
+              <FeldOptionen
+                name="rueckmeldeArt"
+                label={t('rueckmeldeArt')}
+                typ="radio"
+                optionen={[
+                  { wert: 'telefon', label: t('arten.telefon') },
+                  { wert: 'email', label: t('arten.email') },
+                  { wert: 'persoenlich', label: t('arten.persoenlich') },
+                ]}
+                wert={wert('rueckmeldeArt')}
+                fehler={f('rueckmeldeArt')}
+                spaltenMin="sm:grid-cols-3"
+              />
+            </div>
+          </div>
+        </fieldset>
         <fieldset data-teil="person" className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
           <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.person')}</legend>
           <div className="grid gap-6 sm:grid-cols-2">
@@ -88,127 +176,36 @@ export async function MeldungFormular({
               maxLaenge={100}
               fehler={f('nachname')}
             />
-            <FeldText
-              name="telefon"
-              typ="tel"
-              label={
-                <>
-                  {t('telefon')} {optional}
-                </>
-              }
-              platzhalter={t('telefonPlatzhalter')}
-              wert={wert('telefon')}
-              autoComplete="tel"
-              maxLaenge={30}
-              fehler={f('telefon')}
-            />
-            <FeldText
-              name="email"
-              typ="email"
-              label={
-                <>
-                  {t('email')} {optional}
-                </>
-              }
-              platzhalter={t('emailPlatzhalter')}
-              wert={wert('email')}
-              autoComplete="email"
-              maxLaenge={254}
-              fehler={f('email')}
-            />
-          </div>
-        </fieldset>
-        <fieldset data-teil="anliegen" className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4">
-          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.anliegen')}</legend>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <FeldAuswahl
-              name="organisation"
-              label={
-                <>
-                  {t('organisation')} {optional}
-                </>
-              }
-              leer={t('organisationAllgemein')}
-              optionen={[
-                { wert: 'at', label: t('organisationen.at') },
-                { wert: 'kt', label: t('organisationen.kt') },
-                { wert: 'gt', label: t('organisationen.gt') },
-                { wert: 'kgt', label: t('organisationen.kgt') },
-              ]}
-              wert={wert('organisation')}
-              fehler={f('organisation')}
-            />
-            <FeldAuswahl
-              name="typ"
-              label={t('typ')}
-              pflicht={pflicht}
-              leer={t('typPlatzhalter')}
-              optionen={[
-                { wert: 'beschwerde', label: t('typen.beschwerde') },
-                { wert: 'wunsch', label: t('typen.wunsch') },
-                { wert: 'vorschlag', label: t('typen.vorschlag') },
-                { wert: 'information', label: t('typen.information') },
-              ]}
-              wert={wert('typ')}
-              fehler={f('typ')}
-            />
-            <FeldText
-              name="betreff"
-              label={t('betreff')}
-              pflicht={pflicht}
-              wert={wert('betreff')}
-              maxLaenge={160}
-              fehler={f('betreff')}
-              className="sm:col-span-2"
-            />
-            <FeldBereich
-              name="beschreibung"
-              label={t('beschreibung')}
-              pflicht={pflicht}
-              wert={wert('beschreibung')}
-              zeilen={4}
-              platzhalter={t('beschreibungPlatzhalter')}
-              maxLaenge={2000}
-              fehler={f('beschreibung')}
-              className="sm:col-span-2"
-            />
-          </div>
-        </fieldset>
-        <fieldset
-          data-teil="rueckmeldung"
-          className="m-0 flex min-w-0 flex-col gap-6 border-x-0 border-t-2 border-b-0 border-tinte p-0 pt-4"
-        >
-          <legend className="float-left w-full p-0 font-display text-30 leading-tight font-bold">{t('gruppe.rueckmeldung')}</legend>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <FeldOptionen
-                name="rueckmeldung"
-                label={t('rueckmeldung')}
-                pflicht={pflicht}
-                typ="radio"
-                optionen={[
-                  { wert: 'ja', label: t('ja') },
-                  { wert: 'nein', label: t('nein') },
-                ]}
-                wert={wert('rueckmeldung')}
-                fehler={f('rueckmeldung')}
-                kompakt
+            <div data-angabe="telefon">
+              <FeldText
+                name="telefon"
+                typ="tel"
+                label={
+                  <>
+                    {t('telefon')} {jeNachRueckweg}
+                  </>
+                }
+                platzhalter={t('telefonPlatzhalter')}
+                wert={wert('telefon')}
+                autoComplete="tel"
+                maxLaenge={30}
+                fehler={f('telefon')}
               />
             </div>
-            <div className="sm:col-span-2">
-              <FeldOptionen
-                name="rueckmeldeArt"
-                label={t('rueckmeldeArt')}
-                hinweis={t('rueckmeldeArtHinweis')}
-                typ="radio"
-                optionen={[
-                  { wert: 'telefon', label: t('arten.telefon') },
-                  { wert: 'email', label: t('arten.email') },
-                  { wert: 'persoenlich', label: t('arten.persoenlich') },
-                ]}
-                wert={wert('rueckmeldeArt')}
-                fehler={f('rueckmeldeArt')}
-                spaltenMin="sm:grid-cols-3"
+            <div data-angabe="email">
+              <FeldText
+                name="email"
+                typ="email"
+                label={
+                  <>
+                    {t('email')} {jeNachRueckweg}
+                  </>
+                }
+                platzhalter={t('emailPlatzhalter')}
+                wert={wert('email')}
+                autoComplete="email"
+                maxLaenge={254}
+                fehler={f('email')}
               />
             </div>
           </div>
@@ -238,7 +235,15 @@ export async function MeldungFormular({
 }
 
 /** Erfolgsansicht nach dem Absenden (E-028): der Hinweis auf die Bestätigung steht nur, wenn eine E-Mail angegeben wurde. */
-export async function MeldungErfolg({ sprache, bestaetigung }: { sprache: Sprache; bestaetigung: boolean }) {
+export async function MeldungErfolg({
+  sprache,
+  bestaetigung,
+  typ,
+}: {
+  sprache: Sprache;
+  bestaetigung: boolean;
+  typ?: (typeof MELDUNG_TYPEN)[number];
+}) {
   const t = await getTranslations({ locale: sprache, namespace: 'meldung' });
   return (
     <ErfolgsAnsicht
@@ -247,7 +252,7 @@ export async function MeldungErfolg({ sprache, bestaetigung }: { sprache: Sprach
       verweise={[{ href: pfadFuer('/', sprache), label: t('erfolg.startseite') }]}
       bild={
         <div className="kasten-einwurf">
-          <Anliegenkasten />
+          <Anliegenkasten streifen={typ ? STREIFEN[typ] : undefined} />
         </div>
       }
     />

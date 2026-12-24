@@ -63,7 +63,7 @@ test('Meldung: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, Ticket i
   await expect(page.getByRole('heading', { level: 2, name: f.titelFormular, exact: true })).toBeVisible();
   const formular = page.locator('#meldung form');
   const vorname = formular.getByRole('textbox', { name: /^Vorname/ });
-  const meldungstyp = formular.getByRole('combobox', { name: /^Meldungstyp/ });
+  const worum = formular.getByRole('group', { name: new RegExp(`^${f.typ.replace('?', '\\?')}`) });
 
   // Absenden mit fehlenden Angaben → Zusammenfassung mit Fokus, Feldfehler, Eingaben bleiben erhalten
   await vorname.fill('Testperson Drei');
@@ -72,11 +72,11 @@ test('Meldung: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, Ticket i
   const zusammenfassung = page.getByRole('alert').filter({ hasText: fo.zusammenfassung });
   await expect(zusammenfassung).toBeVisible();
   await expect(zusammenfassung).toBeFocused();
-  await expect(meldungstyp).toHaveAttribute('aria-invalid', 'true');
+  await expect(worum).toHaveAttribute('aria-invalid', 'true');
   await expect(vorname).toHaveValue('Testperson Drei');
   // Sprungverweis führt zum Feld
-  await zusammenfassung.getByRole('link', { name: /^Meldungstyp/ }).click();
-  await expect(meldungstyp).toBeFocused();
+  await zusammenfassung.getByRole('link', { name: new RegExp(`^${f.typ.replace('?', '\\?')}`) }).click();
+  await expect(worum.getByRole('radio', { name: f.typen.beschwerde, exact: true })).toBeFocused();
   // Barrierefreiheit des Formulars im Fehlerzustand
   await auftritteFertig(page);
   const axe = await new AxeBuilder({ page })
@@ -89,12 +89,19 @@ test('Meldung: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, Ticket i
   const person = `testperson.${randomBytes(4).toString('hex')}@example.test`;
   const betreff = 'Testbetreff aus dem End-to-End-Test';
   const nachricht = 'Testmeldung aus dem End-to-End-Test.';
-  await meldungstyp.selectOption('wunsch');
+  // Einen Zettel aufnehmen: Das Blatt darunter heißt jetzt so
+  await worum.getByRole('radio', { name: f.typen.wunsch, exact: true }).check();
+  await expect(formular.getByText(f.blatt.wunsch, { exact: true })).toBeVisible();
+  await expect(formular.getByText(f.blatt.beschwerde, { exact: true })).toBeHidden();
   await formular.getByRole('textbox', { name: /^Betreff/ }).fill(betreff);
   await formular.getByRole('textbox', { name: /^Nachricht/ }).fill(nachricht);
   await formular.getByRole('textbox', { name: /^Nachname/ }).fill('Eins');
+  // Wie die Antwort kommen soll, fragt das Formular erst nach „Ja“; danach ist genau diese Angabe Pflicht
+  const perMail = formular.getByRole('radio', { name: 'E-Mail', exact: true });
+  await expect(perMail).toBeHidden();
   await formular.getByRole('radio', { name: 'Ja', exact: true }).check();
-  await formular.getByRole('radio', { name: 'E-Mail', exact: true }).check();
+  await perMail.check();
+  await expect(formular.getByRole('textbox', { name: `${f.email} ${fo.pflicht}` })).toBeVisible();
   await formular.getByRole('textbox', { name: /^E-Mail/ }).fill(person);
   await formular.getByRole('checkbox', { name: /^Ich willige ein/ }).check();
   await expect(formular.locator('input[name="altcha"]')).not.toHaveValue('', { timeout: ALTCHA_MS });

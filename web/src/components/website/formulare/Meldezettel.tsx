@@ -1,3 +1,4 @@
+import '@/app/gestaltung/anliegen.css';
 import '@/app/gestaltung/post.css';
 import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
@@ -10,8 +11,9 @@ import { cn } from '@/lib/utils';
 export function Meldezettel({ teile, className }: { teile: { k: string; titel: string }[]; className?: string }) {
   return (
     <div aria-hidden data-taglicht className={cn('relative -rotate-2 pt-5', className)}>
-      <span className="absolute top-1 left-1/2 z-1 size-9 -translate-x-1/2 bg-koralle sternform" />
-      <ol className="flex flex-col bg-(--tag-weiss) px-7 pt-10 pb-8 text-(--tag-tinte) shadow-[0_1.5rem_2.5rem_-1.25rem_rgb(from_var(--color-gruen-950)_r_g_b_/_0.5)]">
+      <span className="anliegen-stecker absolute top-1 left-1/2 z-1 size-9 -translate-x-1/2 bg-koralle sternform" />
+      <ol className="relative flex flex-col bg-(--tag-weiss) px-7 pt-10 pb-8 text-(--tag-tinte) shadow-[0_1.5rem_2.5rem_-1.25rem_rgb(from_var(--color-gruen-950)_r_g_b_/_0.5)]">
+        <li className="anliegen-band absolute inset-x-0 top-0 h-6" />
         {teile.map(({ k, titel }) => (
           <li key={k} data-teil={k} className="zettel-zeile flex items-center gap-4 border-b-2 border-dotted border-(--tag-tinte)/40 py-4">
             <svg viewBox="-24 -24 48 48" className="size-11 shrink-0">

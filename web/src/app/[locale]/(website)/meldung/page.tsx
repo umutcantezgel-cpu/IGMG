@@ -38,7 +38,7 @@ export default async function MeldungSeite() {
               </h2>
               <Meldezettel
                 className="post-links mt-6 max-lg:hidden"
-                teile={(['person', 'anliegen', 'rueckmeldung', 'einwilligung'] as const).map((k) => ({ k, titel: t(`gruppe.${k}`) }))}
+                teile={(['anliegen', 'rueckmeldung', 'person', 'einwilligung'] as const).map((k) => ({ k, titel: t(`gruppe.${k}`) }))}
               />
             </>
           }

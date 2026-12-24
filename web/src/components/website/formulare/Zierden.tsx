@@ -33,13 +33,14 @@ export function DreiBriefe() {
 }
 
 /** Meldung: der Kasten für Wünsche und Anliegen („dilek kutusu“), wie er in Moscheen neben der Tür steht */
-export function Anliegenkasten() {
+export function Anliegenkasten({ streifen }: { streifen?: string } = {}) {
   return (
     <svg {...SVG}>
       <path d="M46 98H234V238H46Z" className="packliste-schatten fill-tinte/30" />
       {/* Zettel, halb eingeworfen */}
       <g transform="rotate(-7 140 60)" className="haus-zettel">
         <path d="M96 8H186V112H96Z" className="fill-(--tag-weiss)" />
+        {streifen ? <path d="M96 8H186V24H96Z" style={{ fill: streifen }} /> : null}
         <path d="M110 30H172M110 46H172M110 62H150" strokeWidth="5" strokeLinecap="round" className="stroke-salbei" />
       </g>
       {/* Deckel mit Schlitz */}

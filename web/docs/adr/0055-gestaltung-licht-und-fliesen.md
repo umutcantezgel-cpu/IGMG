@@ -626,6 +626,9 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Briefmarken auf der Kontaktseite** (`kontakt/{Marken,Markenrolle,Stempel}.tsx`, `marken.css`): Die Angebote der Gemeinde liegen als Rolle vor dem
   Brief statt als Kacheln dahinter. Ein Tipp reißt eine Marke ab, sie fliegt auf den Bogen und schreibt den Betreff; ein eigener Betreff bleibt. Nach
   dem Absenden fällt der Poststempel. Das Bild wählt ein Wort im deutschen Text, ohne Treffer trägt die Marke eine Fliese.
+- **Erst das Anliegen, dann der Name** (`/meldung`, `formulare/Zettelwahl.tsx`, `anliegen.css`): Statt einer Auswahlliste liegen vier Zettel da, jeder mit
+  eigener Kante und eigenem Streifen. Der gewählte hebt sich heraus, das Blatt darunter nimmt Streifen und Namen an, und nach dem Absenden fällt
+  genau dieser Zettel in den Kasten. Danach fragt die Seite nach einer Rückmeldung, wie erst nach „Ja“, und zuletzt nach der Person. Ohne Skript.
 - **„Und Ihr Tag?“ im Mondjahr** (`kalender/MeinTag.tsx`, `lib/kalender/wiederkehr.ts`): Ein eigenes Datum dreht den großen Mond in seine Phase und nennt
   Hidschri-Datum, nächste Wiederkehr und die Jahre nach Sonne und Mond. Zehn Wiederkehren gehen als Datei in den Kalender des Telefons, der kein Mondjahr
   kennt. Alles rechnet der Browser; das Datum wird nicht gespeichert und nicht gesendet.

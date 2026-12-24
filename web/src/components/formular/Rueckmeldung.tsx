@@ -41,7 +41,8 @@ export function FehlerZusammenfassung({
               return (
                 <li key={feld}>
                   <a href={`#${feldId(name)}`} className="text-tinte underline">
-                    {felder[name] ?? name}: {texte.fehler[schluessel] ?? texte.fehler.ungueltig}
+                    {/* Nach einer Frage („Worum geht es?“) kein Doppelpunkt */}
+                    {(felder[name] ?? name).replace(/[^?]$/, '$&:')} {texte.fehler[schluessel] ?? texte.fehler.ungueltig}
                   </a>
                 </li>
               );

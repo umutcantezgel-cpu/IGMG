@@ -118,7 +118,7 @@
   opacity: 0;
 }
 .zettel-rahmen:not(:has(fieldset[data-teil='person'] :invalid)) .zettel-zeile[data-teil='person'],
-.zettel-rahmen:not(:has(fieldset[data-teil='anliegen'] :invalid)) .zettel-zeile[data-teil='anliegen'],
+.zettel-rahmen:not(:has([data-teil='anliegen'] :invalid)) .zettel-zeile[data-teil='anliegen'],
 .zettel-rahmen:has([name='rueckmeldung']:checked) .zettel-zeile[data-teil='rueckmeldung'],
 .zettel-rahmen:has([name='einwilligung']:checked) .zettel-zeile[data-teil='einwilligung'] {
   & .zettel-haken {
