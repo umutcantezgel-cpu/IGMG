@@ -123,3 +123,6 @@ Nachbauten einzelner Seiten.
 - 24.12.2026: Welle 24, Blöcke K und M: Verslineal und Pult im Koran-Leser; „Freitage“ im Jahresbild mit der eigenen Mittagspause und einem Blatt für
   das Gespräch; „Geht Ihre Uhr richtig?“ und eine Moschee-Anzeige, die sich selbst richtet und wach bleibt. Zwanzig öffentliche Hauptseiten
   erstmals bei 820 und 1920 px angesehen: zwei kleine Stellen am Tablet gerichtet (Schnellzugriff im Fuß, Nummern der Surenliste).
+- 24.12.2026: Vierzig Ansichten bei 820 und 1920 px von einem frischen Leser beurteilt. Gemeinsame Ursache der meisten Funde: Ab 768 px griff schon das
+  Layout für große Bildschirme. Zehn Stellen gerichtet; auf der Startseite steht keine zwei Monate alte Freitagspredigt mehr. Baupläne für Welle 25
+  (`WELLE-25.md`): Dienstwand fürs Ehrenamt, Übungsblatt der Elifbe, Wissen und Projekte, danach fließende Zustandswechsel.
