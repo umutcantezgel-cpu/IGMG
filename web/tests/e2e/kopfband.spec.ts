@@ -72,6 +72,37 @@ test('Haftende Leisten rücken unter den Kopf', async ({ page, hasTouch }) => {
   await expect.poll(() => oberkante(leiste)).toBe(0);
 });
 
+test('Die Zählleiste des Bücherregals haftet und rückt unter den Kopf', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'Die Leiste gibt es nur am Telefon');
+  await page.goto('/hadith/bukhari', { waitUntil: 'networkidle' });
+  const kopf = page.locator('body > header');
+  const leiste = page.locator('ol.wischreihe.haftet-0');
+  await rolle(page, 2400, hasTouch);
+  await expect(kopf).not.toBeInViewport();
+  await expect.poll(() => oberkante(leiste)).toBe(0);
+  await rolle(page, -180, hasTouch);
+  await expect.poll(() => oberkante(leiste)).toBe(65);
+});
+
+test('Ein offenes Menü bleibt bei seinem Knopf', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Am Telefon öffnet das Menü über der Seite');
+  await page.goto('/ueber-uns', { waitUntil: 'networkidle' });
+  const knopf = page.locator('body > header [aria-controls="sprachwahl-liste"]');
+  const liste = page.locator('#sprachwahl-liste');
+  // Oben geöffnet rollt es mit dem Kopf weg
+  await knopf.click();
+  await rolle(page, 1400, hasTouch);
+  await expect(liste).not.toBeInViewport();
+  await page.keyboard.press('Escape');
+  // Unterwegs geöffnet bleibt der Kopf stehen, bis es zu ist
+  await rolle(page, -180, hasTouch);
+  await expect.poll(() => oberkante(page.locator('body > header'))).toBe(0);
+  await knopf.click();
+  await rolle(page, 240, hasTouch);
+  await expect(liste).toBeInViewport();
+  await expect.poll(() => oberkante(page.locator('body > header'))).toBe(0);
+});
+
 test('Der Kopf verdeckt weder ein Sprungziel noch den Fokus', async ({ page, hasTouch }) => {
   await page.goto('/datenschutz', { waitUntil: 'networkidle' });
   const kopf = page.locator('body > header');

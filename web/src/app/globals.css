@@ -1041,12 +1041,12 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   --dauer-moment: 1200ms; /* die großen Momente (Tagesbogen, Weg, Meilensteine, Familie) */
   --staffel: 80ms; /* Versatz je Element bei gestaffeltem Auftritt (Register B-06: ≤ 6 × 80 ms) */
   /* Höhe des Kopfs (`Header.tsx`, samt Linie): So weit rücken haftende Leisten, wenn er beim Hochrollen wiederkommt (`haftet-*`) */
-  --kopf-hoehe: calc(4rem + 1px);
+  --kopf-hoehe: calc(var(--spacing) * 16 + 1px);
   @media (width >= 48rem) {
-    --kopf-hoehe: calc(4.5rem + 1px);
+    --kopf-hoehe: calc(var(--spacing) * 18 + 1px);
   }
   @media (width >= 77.5rem) {
-    --kopf-hoehe: calc(5rem + 1px);
+    --kopf-hoehe: calc(var(--spacing) * 20 + 1px);
   }
   /* Ebenen (statt z-50/z-60/z-[100]): als z-(--ebene-kopf) usw. */
   --ebene-kopf: 40;

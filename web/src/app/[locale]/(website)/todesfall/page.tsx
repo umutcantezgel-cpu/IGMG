@@ -35,7 +35,7 @@ export default async function TodesfallSeite() {
     >
       <div className="bg-papier">
         <div className="trauer mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 pt-8 pb-abschnitt md:px-8 md:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="flex flex-col gap-8 lg:sticky lg:top-8 lg:self-start">
+          <div className="flex flex-col gap-8 lg:haftet-8 lg:self-start">
             <div className="flex flex-col gap-4">
               <h1 className="text-36 leading-ueberschrift font-bold text-balance hyphens-manual md:text-48">{t('titel')}</h1>
               <p className="max-w-text text-20 leading-einleitung text-balance md:text-24">{t('beileid')}</p>

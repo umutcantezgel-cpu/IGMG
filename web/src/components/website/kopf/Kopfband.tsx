@@ -23,6 +23,7 @@ function beobachte(kopf: HTMLElement): () => void {
   /** Wendepunkt: von hier zählt der Weg */
   let basis = letzte;
   let oben = 0;
+  let hoehe = 0;
   let uhr: ReturnType<typeof setTimeout> | undefined;
   let finger = 0;
 
@@ -31,6 +32,8 @@ function beobachte(kopf: HTMLElement): () => void {
     else delete stand.kopfband;
     basis = letzte;
   };
+  /** Ein offenes Menü geht nicht unter der Hand weg (die Bereiche im Menü des Telefons zählen nicht, einer steht dort immer offen) */
+  const menueOffen = () => kopf.querySelector('[aria-expanded="true"]:not(dialog *)');
   const wende = (r: number) => {
     if (r === richtung) return;
     richtung = r;
@@ -38,7 +41,7 @@ function beobachte(kopf: HTMLElement): () => void {
   };
   const pruefe = () => {
     uhr = undefined;
-    const hoehe = kopf.offsetHeight;
+    hoehe = kopf.offsetHeight;
     // Unten federt iOS über das Ende hinaus: Das Zurückfedern ist kein Hochrollen
     const y = Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
     const sprung = Math.abs(y - letzte) > 8;
@@ -47,15 +50,14 @@ function beobachte(kopf: HTMLElement): () => void {
     // Ohne Kopf (laufende Lektion) und oben auf der Seite: nichts zu tun
     if (!hoehe || y <= oben) return setze();
     if (!stand.kopfband) {
-      if (y > oben + hoehe) setze('fort');
+      if (y > oben + hoehe && !menueOffen()) setze('fort');
       return;
     }
     if (stand.kopfband === 'da') {
       basis = Math.min(basis, y);
-      // Ein offenes Menü geht nicht unter der Hand weg (die Bereiche im Menü des Telefons zählen nicht, einer steht dort immer offen)
-      const weg = richtung ? y - basis > (richtung > 0 ? 8 : 240) : sprung;
+      const weg = richtung ? y - basis > (richtung > 0 ? 8 : 240) : sprung && !kopf.querySelector(':focus-visible');
       // Solange sein Platz oben noch im Bild ist, bleibt er: Dort stünde sonst eine leere Fläche
-      if (weg && y > oben + hoehe && !kopf.querySelector('[aria-expanded="true"]:not(dialog *)')) setze('geht');
+      if (weg && y > oben + hoehe && !menueOffen()) setze('geht');
     } else {
       basis = Math.max(basis, y);
       // 240: am Rollbalken gezogen, davon erfährt die Seite nichts
@@ -84,7 +86,7 @@ function beobachte(kopf: HTMLElement): () => void {
   const fokus = ({ target }: FocusEvent) => {
     if (!stand.kopfband || !(target instanceof Element)) return;
     if (kopf.contains(target)) setze('da');
-    else if (stand.kopfband === 'da' && target.matches(':focus-visible')) setze('geht');
+    else if (stand.kopfband === 'da' && letzte > oben + hoehe && target.matches(':focus-visible')) setze('geht');
   };
 
   const halt = new AbortController();

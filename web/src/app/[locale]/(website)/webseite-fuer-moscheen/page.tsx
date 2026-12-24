@@ -61,7 +61,7 @@ export default async function WebseiteFuerMoscheenSeite() {
       <Schaufenster />
       <section aria-labelledby="schau-funktionen" className="bg-sand">
         <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 pt-abschnitt-klein pb-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
+          <div className="flex flex-col gap-4 lg:haftet-10 lg:self-start">
             <h2 id="schau-funktionen" className="text-display-2 font-bold text-balance">
               {t('schau.funktionenTitel')}
             </h2>

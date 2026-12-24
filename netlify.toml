@@ -13,3 +13,27 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Dateien aus `web/public` liefert Netlify selbst aus, ohne die Regeln aus `next.config.ts`. Die Sprechübung der Lern-App braucht sie:
+# Ihr Worker startet nur mit derselben Einbettungsregel wie die Seite (`lernAppHeaderRegeln`, src/lib/sicherheit/header.ts)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/lern-app/modelle/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/bilder/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/symbole/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

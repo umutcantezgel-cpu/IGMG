@@ -203,7 +203,7 @@ export default async function KalenderSeite() {
           aria-labelledby="kalender-besondere"
           className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-14 gap-y-6 px-4 py-abschnitt md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
         >
-          <div className="contents lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-10">
+          <div className="contents lg:haftet-8 lg:flex lg:flex-col lg:gap-10">
             <div className="flex flex-col gap-4">
               <h2 id="kalender-besondere" className="text-display-2 font-bold text-balance">
                 {t('besondereTitel')}

@@ -216,7 +216,7 @@
 @media (width < 48rem) {
   /* Wischreihe: Die Kinder liegen nebeneinander, das nächste ragt herein */
   /* Bezug für sr-only-Texte darin: sonst verbreitern sie die Seite */
-  .wischreihe:not(.sticky) {
+  .wischreihe:not(.sticky, .haftet-0) {
     position: relative;
   }
   .wischreihe {

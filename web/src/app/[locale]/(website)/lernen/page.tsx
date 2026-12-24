@@ -182,7 +182,7 @@ export default async function LernenSeite() {
           aria-labelledby="lern-app"
           className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-8 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
         >
-          <div className="flex flex-col gap-3 lg:sticky lg:top-10 lg:self-start">
+          <div className="flex flex-col gap-3 lg:haftet-10 lg:self-start">
             <h2 id="lern-app" className="scroll-mt-8 text-display-2 font-bold text-balance">
               {t('lernApp.titel')}
             </h2>

@@ -214,7 +214,7 @@ export default async function RamadanSeite() {
               ton="zypresse"
               zierde={<Ramadanrosette tage={anzahl} heute={0} kadir={kadirNr} className="h-full w-auto" />}
             />
-            <div className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 print:gap-2">
+            <div className="flex min-w-0 flex-col gap-5 xl:haftet-8 print:gap-2">
               <div className="flex flex-col gap-2 print:hidden">
                 <h2 id="ramadan-imsakiye" className="text-display-2 font-bold text-balance">
                   {t('imsakiye.titel', { jahr })}
@@ -244,7 +244,7 @@ export default async function RamadanSeite() {
             >
               <table className="w-full border-collapse [print-color-adjust:exact] print:[&_:is(td,th,span)]:leading-none">
                 <caption className="sr-only">{t('imsakiye.tabelle', { jahr })}</caption>
-                <thead className="sticky top-0 z-10 bg-papier print:static">
+                <thead className="z-10 bg-papier max-[23rem]:sticky max-[23rem]:top-0 min-[23rem]:haftet-0 print:static">
                   <tr className="border-b-4 border-tinte text-left align-bottom text-16 md:text-18">
                     <th scope="col" className="py-3 pr-1 pl-2 md:px-2 lg:px-3">
                       <span className={SENKRECHT}>{t('imsakiye.tag')}</span>

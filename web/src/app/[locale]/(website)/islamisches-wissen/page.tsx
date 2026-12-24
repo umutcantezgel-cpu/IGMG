@@ -78,7 +78,7 @@ export default async function IslamischesWissenSeite() {
         data-wissen="dachverband"
         className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-5 px-4 py-abschnitt md:gap-y-8 md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
       >
-        <div className="flex flex-col gap-3 self-start md:gap-5 lg:sticky lg:top-10">
+        <div className="flex flex-col gap-3 self-start md:gap-5 lg:haftet-10">
           <h2 id="wissen-dachverband" className="text-display-2 font-bold text-balance">
             {t('dachverband.titel')}
           </h2>

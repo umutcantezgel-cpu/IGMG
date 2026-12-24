@@ -303,7 +303,7 @@ export default async function HadschUmraSeite() {
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt-klein px-4 py-abschnitt md:px-8">
         {fragen.length ? (
           <section aria-labelledby="hu-fragen" className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start">
-            <h2 id="hu-fragen" className="text-display-2 font-bold text-balance lg:sticky lg:top-10">
+            <h2 id="hu-fragen" className="text-display-2 font-bold text-balance lg:haftet-10">
               {t('faqTitel')}
             </h2>
             <Fragen fragen={fragen} sprache={sprache} />
@@ -347,7 +347,7 @@ function Schritt({
       <span
         aria-hidden
         className={cn(
-          'zeit text-anzeige-96 leading-none lg:sticky lg:top-8 lg:row-span-2 lg:self-start lg:text-anzeige-144',
+          'zeit text-anzeige-96 leading-none lg:haftet-8 lg:row-span-2 lg:self-start lg:text-anzeige-144',
           ton === 'dunkel' ? 'text-gold' : 'text-gruen-700',
         )}
       >

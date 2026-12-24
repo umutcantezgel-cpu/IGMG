@@ -71,9 +71,9 @@ export default async function TajwidSeite() {
                 {/* Das Band der Familie knickt nach unten ab: Farbe und Linie laufen neben ihren Regeln mit, der Name bleibt stehen.
                     Am Telefon haftet es als Zeile über den Regeln */}
                 <div
-                  className={`relative text-weiss max-lg:sticky max-lg:top-0 max-lg:z-1 lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-screen lg:before:bg-inherit ${FLAECHE[f]}`}
+                  className={`relative text-weiss max-lg:haftet-0 max-lg:z-1 lg:before:absolute lg:before:inset-y-0 lg:before:right-full lg:before:w-screen lg:before:bg-inherit ${FLAECHE[f]}`}
                 >
-                  <div className="flex items-center gap-x-6 px-4 py-3 md:px-8 lg:sticky lg:top-0 lg:flex-col lg:items-start lg:gap-3 lg:px-0 lg:py-10 lg:pe-20">
+                  <div className="flex items-center gap-x-6 px-4 py-3 md:px-8 lg:haftet-0 lg:flex-col lg:items-start lg:gap-3 lg:px-0 lg:py-10 lg:pe-20">
                     <h2 id={`familie-${f}-titel`} className="text-30 leading-none font-bold md:text-display-2 lg:leading-ueberschrift">
                       {t(`familien.${f}`)}
                     </h2>
