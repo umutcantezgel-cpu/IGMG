@@ -72,6 +72,7 @@ test('Kontaktdaten: Fehler am Feld mit Sprungverweis, dann speichern; die Kontak
   const adresse = `Testadresse ${randomBytes(2).toString('hex')}, 00000 Testort`;
   await page.goto('/verwaltung/seiteninhalte/kontakt');
   await expect(page.getByRole('heading', { level: 1, name: 'Kontaktdaten' })).toBeVisible();
+  const vorher = await Promise.all(['Adresse', 'Facebook'].map((feld) => page.getByLabel(feld, { exact: true }).inputValue()));
   await fuelleUebernommen(page, page.getByLabel('Adresse', { exact: true }), adresse);
   // Nur https ist erlaubt: die http-Adresse erzeugt einen Fehler am Feld (K-07)
   await page.getByLabel('Facebook', { exact: true }).fill('http://beispiel.example.test');
@@ -91,5 +92,15 @@ test('Kontaktdaten: Fehler am Feld mit Sprungverweis, dann speichern; die Kontak
   await expect(page.getByRole('status').filter({ hasText: 'Die Änderungen wurden gespeichert.' })).toBeVisible();
   await oeffentlichBis(page, '/kontakt', () =>
     expect(page.locator('#inhalt').getByText(adresse, { exact: true })).toBeVisible({ timeout: 1000 }),
+  );
+
+  // Zurück auf den alten Stand: Andere Tests erwarten die Kontaktseite ohne Anschrift
+  await page.goto('/verwaltung/seiteninhalte/kontakt');
+  await fuelleUebernommen(page, page.getByLabel('Adresse', { exact: true }), vorher[0]!);
+  await page.getByLabel('Facebook', { exact: true }).fill(vorher[1]!);
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Die Änderungen wurden gespeichert.' })).toBeVisible();
+  await oeffentlichBis(page, '/kontakt', () =>
+    expect(page.locator('#inhalt').getByText(adresse, { exact: true })).toHaveCount(0, { timeout: 1000 }),
   );
 });

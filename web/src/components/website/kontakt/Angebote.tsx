@@ -18,6 +18,8 @@ const ECKEN = ['-top-7 -left-7', '-top-7 -right-7', '-bottom-7 -left-7', '-botto
 /** Der Titel füllt die erste Reihe auf, damit die Wand bei jeder Zahl von Angeboten ohne Lücke endet */
 const BREITE_2 = ['col-span-2', 'col-span-1'];
 const BREITE_4 = ['lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'];
+/** Browser trennen „Islamun-terricht“; das weiche Trennzeichen sitzt in der Wortfuge */
+const anDerFuge = (text: string) => text.replaceAll('Islamunterricht', 'Islam\u00adunterricht');
 
 /**
  * Angebote (Liste aus dem Seiteninhalt) als glasierte Wand: eine Fliese je Angebot, Kante an Kante, die Überschrift ist die
@@ -56,7 +58,9 @@ export async function Angebote({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
               className={cn('relative flex min-h-18 items-center overflow-clip px-5 py-3 md:min-h-56 md:p-10', grund)}
             >
               {ecken(zwickel)}
-              <span className="min-w-0 font-display text-18 leading-tight font-bold hyphens-auto md:text-24">{angebot.text}</span>
+              <span className="min-w-0 font-display text-18 leading-tight font-bold hyphens-auto md:text-24">
+                {anDerFuge(angebot.text)}
+              </span>
             </li>
           );
         })}
