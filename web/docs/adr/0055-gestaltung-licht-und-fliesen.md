@@ -583,6 +583,11 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   freien Platz; der Fokus geht zum nächsten in der Reihe, so füllt sich eine Klasse mit einem Tipp je Kind. Am Platz: Karteikarte oder „Aus
   der Gruppe nehmen“, immer mit „Rückgängig“. Neu Gesetzte sitzen bis zum nächsten Besuch hinten. Ohne JavaScript setzt derselbe Knopf
   über das gewöhnliche Formular; herausnehmen geht dann auf der Karteikarte.
+- **Der Lernweg weiß, wo du stehst** (`components/website/lernen/{Lernweg,Stationsbilder,Lernstand}.tsx`, `ranke.css`): Im Stern jeder Station liegt, was
+  man dort lernt, gezeichnet aus dem, was die Zielseite zeigt: ein Be, dessen Punkt sich setzt, die Linien des Tajwid-Lesers, alle Suren als
+  Pfeiler, ein geschlossenes Buch, die Lesepulte. Wer auf diesem Gerät geübt hat, sieht 29 Perlen um den ersten Stern, je Buchstabe eine
+  goldene, und „Weiterlesen“ an der eigenen Stelle. Kein Vergleich, keine Punkte; der Stand bleibt auf dem Gerät. Die drei Wege „Ich
+  möchte …“ sind am Rechner drei Tasten in einer Reihe.
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

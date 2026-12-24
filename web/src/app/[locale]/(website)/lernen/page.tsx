@@ -4,14 +4,18 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { AMPEL, FLAMME } from '@/components/lernapp/ampel';
 import { Kursfliesen } from '@/components/lernapp/Sprachkurse';
 import { Hinstellen } from '@/components/website/lernen/Hinstellen';
+import { ElifbeZeile, KoranWeg, Perlen } from '@/components/website/lernen/Lernstand';
 import { Lernweg } from '@/components/website/lernen/Lernweg';
+import { BeBild, BuchBild, LinienBild, PulteBild, SurenBild } from '@/components/website/lernen/Stationsbilder';
 import { PageHeader } from '@/components/website/PageHeader';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
+import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { BUCHSTABEN, zeichen } from '@/lib/elifbe/alphabet';
+import { FORTSCHRITT_SCHLUESSEL } from '@/lib/elifbe/uebung';
 import { funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
+import { ladeQuranStand } from '@/server/queries/quran';
 
 export const ensureStatic = 'navigation';
 
@@ -27,10 +31,10 @@ const ANLIEGEN = [
   ['sprache', '#lern-app'],
 ] as const;
 
-/** Ein Weg je Zeile, über die ganze Breite zu greifen */
+/** Am Telefon ein Weg je Zeile, am Rechner drei Tasten nebeneinander: So gehört der erste Blick darunter schon der Ranke */
 const WEG =
-  'group flex min-h-20 druck items-center justify-between gap-5 py-4 font-display text-24 leading-tight font-bold text-balance text-gruen-950 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-gruen-950 md:-mx-5 md:min-h-28 md:px-5 md:text-36 lg:text-48';
-const WEGPFEIL = 'size-7 shrink-0 text-gruen-700 motion-safe:transition-transform motion-safe:duration-(--dauer-rueckmeldung) md:size-10';
+  'group flex h-full min-h-18 druck items-center justify-between gap-4 py-3 font-display text-20 leading-tight font-bold text-balance text-gruen-950 no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-100 hover:text-gruen-950 md:text-24 lg:min-h-24 lg:px-5';
+const WEGPFEIL = 'size-7 shrink-0 text-gruen-700 motion-safe:transition-transform motion-safe:duration-(--dauer-rueckmeldung)';
 
 /** Fliesen am Rand der beiden Lern-App-Zeilen: am Telefon als Band über dem Titel, am Rechner so hoch wie die Zeile */
 const FLIESEN = 'h-24 max-md:order-first md:h-full md:min-h-48 md:w-72';
@@ -50,21 +54,21 @@ export default async function LernenSeite() {
   const lernApp = (await funktionAn('lernapp')) ? `/lern-app/${sprache === 'tr' ? 'tr' : 'de'}` : null;
   const wissenVorschau = await funktionAn('lernapp_wissen_vorschau');
   const tk = await getTranslations('kopf');
-  const buchstaben = BUCHSTABEN.slice(0, 3).map(zeichen).join(' ');
+  const [{ suren }, tq] = await Promise.all([ladeQuranStand(), getTranslations('quranSeite.uebersicht')]);
   return (
     <Seitenrahmen bereich="bildung" seite="lernen" sprachZiel="/lernen" pfad={[{ label: tk('bildung') }, { label: t('titel') }]}>
       <PageHeader seite="lernen" wand="bildung" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
       <nav
         aria-labelledby="lernen-moechte"
-        className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-4 px-4 pt-6 pb-abschnitt md:px-8 md:pt-abschnitt-klein lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]"
+        className="mx-auto flex max-w-(--container-inhalt) flex-col gap-4 px-4 pt-6 pb-abschnitt-klein md:px-8 md:pt-abschnitt-klein md:pb-abschnitt"
       >
-        <h2 id="lernen-moechte" className="text-display-2 font-bold text-balance lg:pt-5">
+        <h2 id="lernen-moechte" className="text-30 font-bold md:text-36">
           {t('moechte.titel')}
         </h2>
-        <ul className="border-b-2 border-tinte">
+        <ul className="max-lg:border-b-2 max-lg:border-tinte lg:grid lg:auto-cols-fr lg:grid-flow-col lg:border-y-2 lg:border-tinte">
           {ANLIEGEN.filter(([, ziel]) => ziel !== '#lern-app' || lernApp).map(([schluessel, ziel]) => (
-            <li key={schluessel} className="border-t-2 border-tinte">
+            <li key={schluessel} className="max-lg:border-t-2 max-lg:border-tinte lg:not-first:border-l-2 lg:not-first:border-linie">
               {ziel === '#lern-app' ? (
                 <a href={ziel} className={WEG}>
                   {t(`moechte.${schluessel}`)}
@@ -99,11 +103,9 @@ export default async function LernenSeite() {
                 ziel: '/elifbe',
                 linkText: t('elifbeLink'),
                 stern: 'bg-zypresse text-weiss',
-                bild: (
-                  <span lang="ar" dir="rtl" className="text-48 leading-[1.5] text-gruen-700">
-                    {buchstaben}
-                  </span>
-                ),
+                bild: <BeBild />,
+                rand: <Perlen schluessel={FORTSCHRITT_SCHLUESSEL} />,
+                zeile: <ElifbeZeile schluessel={FORTSCHRITT_SCHLUESSEL} anfang={t('anfang')} stand={t.raw('geuebt') as string} />,
               },
               {
                 kennung: t('station', { nr: 2 }),
@@ -112,6 +114,7 @@ export default async function LernenSeite() {
                 ziel: '/quran/tajwid',
                 linkText: t('tajwidLink'),
                 stern: 'bg-gold text-tinte',
+                bild: <LinienBild />,
               },
               {
                 kennung: t('station', { nr: 3 }),
@@ -120,10 +123,18 @@ export default async function LernenSeite() {
                 ziel: '/quran',
                 linkText: t('koranLink'),
                 stern: 'bg-gruen-950 text-gold',
-                bild: (
-                  <span lang="ar" dir="rtl" className="font-kufi! text-48 leading-tight! font-semibold text-gruen-800">
-                    القرآن
-                  </span>
+                bild: <SurenBild verse={suren.map((s) => s.verseAnzahl)} />,
+                weg: (verweis, className) => (
+                  <KoranWeg
+                    titel={tq('weiterlesenTitel')}
+                    namen={suren.map((s) => s.umschrift)}
+                    pfadSure={pfadFuer({ pathname: '/quran/[sure]', params: { sure: '__s__' } }, sprache)}
+                    pfadCuz={pfadFuer({ pathname: '/quran/cuz/[nr]', params: { nr: '__n__' } }, sprache)}
+                    texte={{ stelle: tq.raw('weiterlesenStelle') as string, stelleCuz: tq.raw('weiterlesenCuz') as string }}
+                    className={className}
+                  >
+                    {verweis}
+                  </KoranWeg>
                 ),
               },
               {
@@ -131,7 +142,8 @@ export default async function LernenSeite() {
                 titel: t('hifzTitel'),
                 text: t('hifzText'),
                 plakette: t('bald'),
-                stern: 'bg-gruen-100 text-tinte',
+                stern: 'bg-minze text-tinte',
+                bild: <BuchBild />,
               },
               {
                 kennung: t('station', { nr: 5 }),
@@ -139,7 +151,8 @@ export default async function LernenSeite() {
                 text: t('kurseText'),
                 ziel: '/bildung/korankurse',
                 linkText: t('kurseLink'),
-                stern: 'bg-koralle text-weiss',
+                stern: 'bg-salbei text-weiss',
+                bild: <PulteBild />,
               },
             ]}
           />

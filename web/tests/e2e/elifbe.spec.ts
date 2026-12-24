@@ -313,6 +313,21 @@ test('/lernen: Lernweg mit fünf Stationen und Weg zum Elifbe', async ({ page })
   await expect(page.getByRole('heading', { level: 1, name: T.titel })).toBeVisible();
 });
 
+test('/lernen: Die Ranke weiß, wo dieses Gerät steht (Elifbe, Lesestelle)', async ({ page }) => {
+  await page.goto('/lernen');
+  const l = lernen.de.lernen;
+  const weg = page.getByRole('list', { name: l.wegTitel });
+  await expect(weg.getByText(l.anfang, { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem('igmg-elifbe-fortschritt', JSON.stringify({ version: 1, buchstaben: { elif: 2, be: 1 } }));
+    localStorage.setItem('igmg-quran-weiterlesen', JSON.stringify({ sure: 36, vers: 5 }));
+  });
+  await page.reload();
+  await expect(weg.getByText(l.geuebt.replace('{anzahl}', '2'), { exact: true })).toBeVisible();
+  await expect(weg.getByText(l.anfang, { exact: true })).toHaveCount(0);
+  await expect(weg.getByRole('listitem').nth(2).getByRole('link')).toHaveAttribute('href', /\/quran\/36#v5$/);
+});
+
 // Sichtabnahme Z-04, Paket 1 (L-1, E-1…E-3): messbare Kriterien der Nachaufnahme
 test('/lernen: Hifz ohne Link, mit Plakette „Folgt bald“ in Kartentextgröße (L-1)', async ({ page }) => {
   await page.goto('/lernen');
