@@ -633,6 +633,10 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   (Presseberichte, keine Fachstudie: deshalb „so erzählt man dort“;
   <https://www.trthaber.com/haber/turkiye/500-yillik-caminin-terazisi-depremde-kaydi-797795.html>,
   <https://www.haber7.com/yasam/haber/3066993-5-asirlik-camide-doner-tasli-deprem-duzenegi-sutunlardan-biri-hala-donuyor>).
+- **Karteikasten bei der Aufnahme** (`AufnahmeKarte.tsx`, `kartei.css`): Die Gruppe eines neuen Kindes wird im Karteikasten gewählt statt in einer
+  Auswahlliste: je Gruppe ein Fach in ihrer Farbe mit Tag und Uhrzeit, im gewählten steckt die Karte des Kindes und zieht beim Umwählen um (nur CSS,
+  echte Radioknöpfe). Fächer zum Wunschkurs stehen vorn. Nach der Aufnahme kommt die fertige Karteikarte herauf, mit derselben Fliese wie auf der
+  Seite des Kindes. Ob eine Gruppe voll ist, steht dort nicht: Eine Höchstzahl kennt das System nicht.
 - **Der Filter greift in den Teppich** (`/veranstaltungen`, `VeranstaltungsFilter.tsx`, `.woche-wahl` in `woche.css`): Die Knöpfe stehen über dem
   Wochenteppich. Wer „Jugend“ wählt, sieht dort die Felder der Jugend leuchten; die übrigen ziehen sich auf einen Streifen ihrer Farbe zurück,
   und an Tagen ohne Treffer geht die Lampe aus. Die Liste darunter gleitet mit.

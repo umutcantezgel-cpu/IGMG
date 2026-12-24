@@ -531,18 +531,17 @@
   },
   "aufnahme": {
     "titel": "Aufnahme",
-    "text": "Legt den Lerndatensatz verschlüsselt an, ordnet ihn auf Wunsch einer Gruppe zu und lädt die Eltern zu einem Gemeinde-Konto ein. Ein zweiter Klick legt nichts doppelt an.",
+    "text": "Legt die Karteikarte verschlüsselt an. Ein zweiter Klick legt nichts doppelt an.",
     "gruppe": "Gruppe",
-    "spaeterZuordnen": "– später zuordnen –",
+    "spaeterZuordnen": "Später zuordnen",
     "elternEinladen": "Eltern einladen",
     "elternHinweis": "Die E-Mail geht in der Sprache der Voranmeldung hinaus. Nimmt ein Elternteil an, sind Konto und Kind verknüpft.",
     "keineElternAdresse": "Die Voranmeldung enthält keine E-Mail-Adresse der Eltern. Laden Sie die Eltern später über die Seite der Lernenden ein.",
     "kontenAus": "Die Gemeinde-Konten sind ausgeschaltet. Eltern lassen sich einladen, sobald sie freigegeben sind.",
     "aufnehmen": "Aufnehmen",
-    "aufgenommenAls": "Aufgenommen als {name}.",
-    "standEinladungen": "Eltern-Einladungen: {offen} offen, {angenommen} angenommen, {abgelaufen} abgelaufen",
+    "aufgenommenAls": "Aufgenommen als {name}",
     "standEltern": "{anzahl, plural, =0 {Noch kein Elternkonto verknüpft} one {# Elternkonto verknüpft} other {# Elternkonten verknüpft}}",
-    "zurLernenden": "Lerndatensatz ansehen",
+    "zurLernenden": "Karteikarte öffnen",
     "meldung": {
       "angelegt": "Aufgenommen. {anzahl, plural, =0 {Es wurde keine Einladung verschickt.} one {# Einladung ist verschickt.} other {# Einladungen sind verschickt.}}",
       "vorhanden": "Diese Voranmeldung war schon aufgenommen. Es wurde nichts doppelt angelegt.",
@@ -552,7 +551,13 @@
       "nichtGefunden": "Diesen Eingang gibt es nicht mehr."
     },
     "kurs": "Gewünschter Kurs: {titel}",
-    "gruppeVorbelegt": "Vorbelegt ist die Gruppe zu diesem Kurs.",
-    "keineGruppeZumKurs": "Zu diesem Kurs gibt es noch keine aktive Gruppe. Die Gruppe lässt sich auch später zuordnen."
+    "keineGruppeZumKurs": "Zu diesem Kurs gibt es noch keine aktive Gruppe. Die Gruppe lässt sich auch später zuordnen.",
+    "wunschkurs": "passt zum Wunschkurs",
+    "uhr": "{zeit} Uhr",
+    "einladung": {
+      "offen": "{anzahl, plural, one {# Einladung} other {# Einladungen}} an die Eltern offen",
+      "angenommen": "{anzahl, plural, one {# Einladung} other {# Einladungen}} angenommen",
+      "abgelaufen": "{anzahl, plural, one {# Einladung} other {# Einladungen}} abgelaufen"
+    }
   }
 }

@@ -287,13 +287,20 @@ export async function ladeLernendeDetail(id: string, leser: Angemeldet): Promise
 export async function ladeAufnahme(eingangId: string): Promise<{
   lernendeId: string;
   anzeigename: string;
+  gruppen: { id: string; name: string }[];
   einladungen: { stand: EinladungsStand }[];
   elternKonten: number;
 } | null> {
   if (!z.uuid().safeParse(eingangId).success) return null;
   const [x] = await db.select({ id: l.id, anzeigename: l.anzeigename }).from(l).where(eq(l.eingangId, eingangId));
   if (!x) return null;
-  const [einladungen, [{ anzahl }]] = await Promise.all([
+  const [gruppen, einladungen, [{ anzahl }]] = await Promise.all([
+    db
+      .select({ id: schema.gruppe.id, name: schema.gruppe.name })
+      .from(schema.gruppenMitglied)
+      .innerJoin(schema.gruppe, eq(schema.gruppe.id, schema.gruppenMitglied.gruppeId))
+      .where(and(eq(schema.gruppenMitglied.lernendeId, x.id), isNull(schema.gruppenMitglied.bis)))
+      .orderBy(asc(sql`${schema.gruppe.name}->>'de'`)),
     db
       .select({
         angenommenAm: schema.einladung.angenommenAm,
@@ -308,6 +315,7 @@ export async function ladeAufnahme(eingangId: string): Promise<{
   return {
     lernendeId: x.id,
     anzeigename: x.anzeigename,
+    gruppen: gruppen.map((g) => ({ id: g.id, name: g.name.de })),
     einladungen: einladungen.map((e) => ({ stand: einladungsStand(e, jetzt) })),
     elternKonten: anzahl,
   };

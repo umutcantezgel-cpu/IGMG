@@ -1,0 +1,40 @@
+/*
+ * Karteikasten bei der Aufnahme (Welle 28, ADR 0055): je Gruppe ein Fach in ihrer Farbe. Im gewählten Fach steckt die Karte des
+ * Kindes; beim Umwählen zieht sie um. Ein Fach ist immer offen, der Kasten bleibt also gleich hoch.
+ */
+.kartei-fach {
+  --rand: 0.625rem;
+}
+.kartei-fach + .kartei-fach {
+  margin-block-start: -0.25rem;
+}
+.kartei-reiter {
+  clip-path: polygon(var(--rand) 0, calc(100% - var(--rand)) 0, 100% 100%, 0 100%);
+}
+.kartei-zettel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dauer-geste) var(--ease-standard);
+}
+.kartei-fach:has(:checked) .kartei-zettel {
+  grid-template-rows: 1fr;
+}
+/* Tastatur: der Rahmen liegt innen, der Zuschnitt des Fachs nähme ihn außen weg */
+.kartei-fach:has(:focus-visible) .kartei-reiter {
+  outline: 3px solid currentcolor;
+  outline-offset: -6px;
+}
+/* Frisch aufgenommen: Die Karte kommt aus dem Kasten herauf */
+.kartei-karte {
+  transition:
+    translate var(--dauer-auftritt) var(--ease-feder) 150ms,
+    rotate var(--dauer-auftritt) var(--ease-feder) 150ms,
+    opacity var(--dauer-wechsel) linear 150ms;
+}
+@starting-style {
+  .kartei-karte[data-neu] {
+    translate: 0 4rem;
+    rotate: -3deg;
+    opacity: 0;
+  }
+}

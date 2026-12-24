@@ -217,11 +217,19 @@ export async function ladeKursAuswahl(): Promise<{ id: string; titel: string }[]
 }
 
 /** Aktive Gruppen für Auswahllisten (Aufnahme, Lernende); mit Kurs, damit die Aufnahme die passende Gruppe vorbelegt (F-44). */
-export async function ladeGruppenAuswahl(): Promise<{ id: string; name: string; kursId: string | null }[]> {
+export type GruppenWahl = {
+  id: string;
+  name: string;
+  kursId: string | null;
+  wochentage: number[];
+  uhrzeitVon: string | null;
+  uhrzeitBis: string | null;
+};
+export async function ladeGruppenAuswahl(): Promise<GruppenWahl[]> {
   const zeilen = await db
-    .select({ id: g.id, name: g.name, kursId: g.kursId })
+    .select({ id: g.id, name: g.name, kursId: g.kursId, wochentage: g.wochentage, uhrzeitVon: g.uhrzeitVon, uhrzeitBis: g.uhrzeitBis })
     .from(g)
     .where(eq(g.status, 'aktiv'))
     .orderBy(asc(sql`${g.name}->>'de'`));
-  return zeilen.map((x) => ({ id: x.id, name: x.name.de, kursId: x.kursId }));
+  return zeilen.map((x) => ({ ...x, name: x.name.de }));
 }

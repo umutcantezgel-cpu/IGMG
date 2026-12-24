@@ -142,7 +142,7 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   }
   expect(gefunden, 'Voranmeldung in der Verwaltung').toBe(true);
   const aufnahme = bildung.locator('#aufnahme');
-  await aufnahme.getByLabel(a.gruppe).selectOption({ label: lp.gruppe });
+  await aufnahme.getByRole('radio', { name: lp.gruppe }).check();
   await expect(aufnahme.getByRole('checkbox', { name: new RegExp(elternEmail.replace(/\./g, '\\.')) })).toBeChecked();
   await aufnahme.getByRole('button', { name: a.aufnehmen }).click();
   await expect(bildung).toHaveURL(/aufnahme=angelegt&einladungen=1#aufnahme$/);
