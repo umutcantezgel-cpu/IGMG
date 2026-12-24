@@ -8,7 +8,7 @@ import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet, GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
 import { beobachteRollstand } from '@/lib/rollstand';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 
 const ZEICHEN = { termine: CalendarDays, koran: BookOpen, lernen: GraduationCap };
 /** Knopf „Menü“ im Seitenkopf (`MobilMenue`): Die Daumenleiste öffnet dasselbe Menü, nicht ein zweites. */
@@ -60,7 +60,7 @@ function hatLesestelle(): boolean {
  * Beim Seitenwechsel ist sie für den Browser dieselbe Leiste: Sie steht, und die Kapsel gleitet ins neue Fach (`kopfzeile.css`).
  */
 export function DaumenleisteLive({
-  tage,
+  tage: mitgebracht,
   namen,
   gebetszeiten,
   faecher,
@@ -72,7 +72,7 @@ export function DaumenleisteLive({
   faecher: Fach[];
   texte: { name: string; menue: string; gemerkt: string };
 }) {
-  const jetzt = useJetzt();
+  const { jetzt, tage } = useGebetstage(mitgebracht);
   const sichtbar = useSichtbar(gebetszeiten.hier || faecher.some((f) => f.hier));
   const gerahmt = useSyncExternalStore(nie, imRahmen, ja);
   const gemerkt = useSyncExternalStore(beiSpeicher, hatLesestelle, () => false);

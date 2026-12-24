@@ -8,7 +8,7 @@ import { type ReactNode, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { berlinerDatum, naechstesGebet, restzeit } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet, GebetszeitTag } from '@/lib/gebetszeiten/typen';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { bogenArt, fastenZiel } from './bogenwahl';
 
 export type BuehneZeitTexte = {
@@ -57,7 +57,7 @@ const WEG =
  * Restzeit schon über dem Tor: Dort zeigt sie statt der großen Uhr die sechs Zeiten des Tages (`zeiten`, Welle 21).
  */
 export function BuehneZeit({
-  tage,
+  tage: mitgebracht,
   referenz,
   alleHref,
   texte,
@@ -71,7 +71,7 @@ export function BuehneZeit({
   fasten?: BuehneFasten;
   zeiten: ReactNode;
 }) {
-  const jetzt = useJetzt();
+  const { jetzt, tage } = useGebetstage(mitgebracht);
   const [gewaehlt, setGewaehlt] = useState(false);
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
   const index = Math.max(

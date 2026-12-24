@@ -358,7 +358,7 @@
           "id": "unterricht-2",
           "oeffne": [
             "section[aria-labelledby=\"gruppen-titel\"] a",
-            "#termine a[href*=\"/anwesenheit/\"], #termine a[href*=\"/yoklama/\"], #vergangen a[href*=\"/anwesenheit/\"], #vergangen a[href*=\"/yoklama/\"]"
+            "#stunde a[href*=\"/anwesenheit/\"], #stunde a[href*=\"/yoklama/\"], #vergangen a[href*=\"/anwesenheit/\"], #vergangen a[href*=\"/yoklama/\"]"
           ],
           "ziel": "#anwesenheit-titel",
           "text": {

@@ -79,6 +79,11 @@ gehen können, sich da alles angucken können.“ Eine Datenbank in Vercel einri
 - Eingaben in öffentliche Formulare sind in der Vorführung für alle Testzugänge derselben Instanz lesbar (Nr. 9) – daher der
   Hinweis, nur ausgedachte Beispieldaten einzugeben.
 - Erster Zugriff einer Instanz: rund 2 s zusätzlich und bis zu einigen hundert MB Arbeitsspeicher.
+- **Der Stand altert (Nachtrag 24.12.2026).** Die öffentlichen Seiten tragen die Gebetszeiten von gestern bis in 45 Tagen ab dem
+  Bau. Danach holt der Browser den laufenden und den nächsten Monat aus der Lese-API (`src/lib/gebetszeiten/useGebetstage.ts`,
+  ADR 0048; beim Bau zwölf Monate voraus vorgerendert); vorher stand auf `/gebetszeiten` ein alter Tag als „Heute“ da. Kommt der
+  Nachschub nicht, steht keine Zeit da. Anderes bleibt auf dem Stand des Baus (`/ramadan`, kommende Termine, Beispieltermine):
+  Solange keine Datenbank angeschlossen ist, einmal im Monat neu ausliefern, spätestens kurz vor dem Ramadan.
 - Die Bau-Protokolle zeigen die zufälligen Passwörter der Beispielkonten – ohne Belang, der Testzugang öffnet dieselben
   Konten ohne Passwort.
 

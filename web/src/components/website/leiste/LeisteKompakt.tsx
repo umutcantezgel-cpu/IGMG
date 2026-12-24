@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { berlinerDatum, naechstesGebet, restzeit } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import type { LeisteTexte } from './LeisteLive';
 
 /**
@@ -15,7 +15,7 @@ import type { LeisteTexte } from './LeisteLive';
  * 48 px und feste Breite (kein Sprung nach dem Einhängen, K-12). Ohne Bewegung.
  */
 export function LeisteKompakt({
-  tage,
+  tage: mitgebracht,
   referenz,
   alleHref,
   texte,
@@ -25,7 +25,7 @@ export function LeisteKompakt({
   alleHref: string;
   texte: LeisteTexte;
 }) {
-  const jetzt = useJetzt();
+  const { jetzt, tage, bekannt } = useGebetstage(mitgebracht);
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
   const index = Math.max(
     0,
@@ -34,7 +34,7 @@ export function LeisteKompakt({
   const heute = tage[index];
   const morgen = tage[index + 1] ?? null;
   // Eine sehr alte Fassung aus dem Vorrat kennt heute nicht mehr: Dann steht keine Zeit da statt einer falschen
-  if (!heute || (jetzt && heute.datum !== datum)) return null;
+  if (!heute || !bekannt) return null;
 
   const naechstes = jetzt
     ? naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true)

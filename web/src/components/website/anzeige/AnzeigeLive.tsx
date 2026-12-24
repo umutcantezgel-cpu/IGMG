@@ -7,6 +7,7 @@ import type { AnzeigeDaten } from '@/lib/anzeige/folien';
 import { anzeigeZustand, iqamaZeiten, sprachIndex, takt } from '@/lib/anzeige/plan';
 import { type Folie, runde } from '@/lib/anzeige/programm';
 import { berlinerDatum, naechstesGebet, restzeit, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
 import { useLicht } from '../leiste/useLicht';
@@ -70,7 +71,7 @@ function gueltigeDaten(d: unknown): d is AnzeigeDaten {
  * nur den Sekundentakt und den Abruf, nichts wächst mit der Laufzeit.
  */
 export function AnzeigeLive({
-  tage,
+  tage: mitgebracht,
   texte,
   sprachen,
   berechnet,
@@ -91,6 +92,8 @@ export function AnzeigeLive({
   himmel: ReactNode;
 }) {
   const [jetzt, setJetzt] = useState<Date | null>(null);
+  // Läuft der Bildschirm länger, als die mitgebrachten Tage reichen, holt er die nächsten nach
+  const { tage } = useGebetstage(mitgebracht);
   const [online, setOnline] = useState(true);
   const [daten, setDaten] = useState<AnzeigeDaten>(anzeige);
 
@@ -188,7 +191,8 @@ export function AnzeigeLive({
     : naechstes
       ? t.naechsteZeit.replace('{gebet}', t.namen[naechstes.gebet])
       : '';
-  const zeiten = heute ?? tage[1] ?? tage[0];
+  // Vor dem ersten Takt der Tag des Servers, danach nur noch heute: lieber keine Zeit als eine von gestern
+  const zeiten = heute ?? (jetzt ? null : (tage[1] ?? tage[0]));
   const iqama = zeiten ? iqamaZeiten(zeiten.datum, zeiten, daten.einstellung) : {};
 
   // B-10: Gewechselt wird erst, wenn ein bekanntes Gebet auf ein anderes folgt. Der Sprung von „noch keine Zeit“

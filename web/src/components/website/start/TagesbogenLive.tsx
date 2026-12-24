@@ -8,7 +8,7 @@ import { BOGEN, minutenAus, tagesbogen, zeitAnteilEintritt } from '@/lib/gebetsz
 import { berlinerDatum, naechstesGebet, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import type { Gebet, GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { useNachRuhe } from '@/lib/zeit/useNachRuhe';
 import { BESCHRIFTUNG_REIHE_REM, beschriftungsBreite, beschriftungsLagen } from './bogenwahl';
 
@@ -42,7 +42,7 @@ const oben = (y: number) => `${(y / BOGEN.hoehe) * 100}%`;
  * Gebetswechsel ein (B-10). Ohne `alleHref` entfällt der Link.
  */
 export function TagesbogenLive({
-  tage,
+  tage: mitgebracht,
   referenz,
   alleHref,
   texte,
@@ -56,7 +56,7 @@ export function TagesbogenLive({
   className?: string;
   ruhig?: boolean;
 }) {
-  const jetztRoh = useJetzt();
+  const { jetzt: jetztRoh, tage } = useGebetstage(mitgebracht);
   // B-06: Der Bogen enthüllt sich erst, wenn die Seite nach der Hydrierung zur Ruhe kommt (Z-05: vorher fiel die
   // Enthüllung in die Rechnungen der Zeitinseln, 11,5 % verworfene Bilder bei 4-facher Drosselung). Bis dahin zeigt er
   // den Zustand ohne Uhrzeit, wie beim Hydrieren. Die ruhige Fassung (ohne Bewegung) rechnet sofort.

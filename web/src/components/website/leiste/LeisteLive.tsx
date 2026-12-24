@@ -10,7 +10,7 @@ import { berlinerDatum, naechstesGebet, restzeit, uhrzeitBerlin } from '@/lib/ge
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
 import { minutenAus } from '@/lib/gebetszeiten/bogen';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { useLicht } from './useLicht';
 
 export type LeisteTexte = {
@@ -53,7 +53,7 @@ const DAUER_WECHSEL = { '--dauer': 'var(--dauer-wechsel)' } as CSSProperties;
  * Bewegung nur bei einem Wechsel zwischen zwei Gebeten (B-10); beim ersten Laden steht alles sofort da.
  */
 export function LeisteLive({
-  tage,
+  tage: mitgebracht,
   referenz,
   alleHref,
   texte,
@@ -65,7 +65,7 @@ export function LeisteLive({
   texte: LeisteTexte;
   teil?: LeistenTeil;
 }) {
-  const jetzt = useJetzt();
+  const { jetzt, tage, bekannt } = useGebetstage(mitgebracht);
   const [aufgeklappt, setAufgeklappt] = useState(false);
 
   const datum = jetzt ? berlinerDatum(jetzt) : referenz;
@@ -113,7 +113,7 @@ export function LeisteLive({
     beginnt && heute ? texte.beginnt.replace('{gebet}', texte.namen[beginnt]).replace('{zeit}', zeit(heute[beginnt])) : '';
 
   // Eine sehr alte Fassung aus dem Vorrat kennt heute nicht mehr: Dann steht keine Zeit da statt einer falschen
-  if (!heute || (jetzt && heute.datum !== datum)) return null;
+  if (!heute || !bekannt) return null;
 
   // Lichtmarke: Anteil des Tages zwischen den gleich breiten Spalten (Mitte Spalte i = Zeit i)
   const minute = jetzt ? minutenAus(uhrzeitBerlin(jetzt)) : null;

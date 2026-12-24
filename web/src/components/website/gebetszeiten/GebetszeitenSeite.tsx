@@ -24,7 +24,7 @@ import { freitagGilt } from '@/lib/gebetszeiten/freitag';
 import { uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
-import { useJetzt } from '@/lib/zeit/useJetzt';
+import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { Freitagszeile, type FreitagTexte } from './Freitagszeile';
 import { GebetszeitenTabs, type TabSchluessel } from './GebetszeitenTabs';
 import { Laufband } from './Laufband';
@@ -138,7 +138,7 @@ export type GebetszeitenSeiteProps = {
  * nur ihren Text (Z-08: kein neues, später gezeichnetes LCP-Element beim Wiederbesuch).
  */
 export function GebetszeitenSeite({
-  tage,
+  tage: mitgebracht,
   referenz,
   texte,
   panels,
@@ -150,7 +150,7 @@ export function GebetszeitenSeite({
   unterZeiten,
   nachReitern,
 }: GebetszeitenSeiteProps) {
-  const jetzt = useJetzt();
+  const { jetzt, tage, bekannt } = useGebetstage(mitgebracht);
   // Umblättern (Welle 20, D2): Nach dem Nachtgebet stehen die Zeiten von morgen da, von Hand geht es jederzeit
   const [wahl, setWahl] = useState<Tagwahl | null>(null);
   const lage = tagesblatt(tage, referenz, jetzt, wahl);
@@ -259,6 +259,12 @@ export function GebetszeitenSeite({
     setWahl({ fuer: lage.schluessel, morgen });
   };
   const tageswort = istMorgen ? texte.tageswahl.morgen : texte.tabs.heute;
+  // Aus dem Nachschub (`useGebetstage`) kommen nur Zeiten: Ihr Datum schreibt der Browser
+  const ausgeschrieben = (datum: string, jahr?: 'numeric') =>
+    new Intl.DateTimeFormat(texte.bogenLocale, { weekday: 'short', day: 'numeric', month: 'long', year: jahr, timeZone: 'UTC' }).format(
+      new Date(`${datum}T12:00:00Z`),
+    );
+  const tagesdatum = (datum: string) => texte.tageswahl.tage[datum] ?? ausgeschrieben(datum);
   const stand = texte.stand ? (
     <span className="inline-flex items-center gap-1.5 text-16 font-bold md:text-20">
       <Info aria-hidden className="size-5 shrink-0" />
@@ -278,8 +284,13 @@ export function GebetszeitenSeite({
           {titel}
           <Tageswahl
             aria={texte.tageswahl.aria}
-            heute={{ wort: texte.tabs.heute, datum: texte.tageswahl.tage[heute.datum] ?? '' }}
-            morgen={morgen ? { wort: texte.tageswahl.morgen, datum: texte.tageswahl.tage[morgen.datum] ?? '' } : null}
+            // Eine alte Fassung ohne Nachschub nennt den Tag, zu dem ihre Zeiten gehören, statt „Heute“
+            heute={
+              bekannt
+                ? { wort: texte.tabs.heute, datum: tagesdatum(heute.datum) }
+                : { wort: ausgeschrieben(heute.datum, 'numeric'), datum: '' }
+            }
+            morgen={bekannt && morgen ? { wort: texte.tageswahl.morgen, datum: tagesdatum(morgen.datum) } : null}
             istMorgen={istMorgen}
             lebt={blatt.nr > 0}
             onWahl={waehle}
@@ -405,7 +416,7 @@ export function GebetszeitenSeite({
                   {/* Am Telefon stehen die sechs Zeiten schon in den Tagesbahnen; die Liste bleibt dort für Hilfstechnik */}
                   <div className="flex min-w-0 flex-col gap-4 max-md:sr-only">
                     <p className="font-display text-30 leading-tight">
-                      <strong>{tageswort}</strong> · {texte.tageswahl.tage[tag.datum]}
+                      <strong>{tageswort}</strong> · {tagesdatum(tag.datum)}
                     </p>
                     {stand}
                     <Tagestafel
