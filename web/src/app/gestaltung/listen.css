@@ -605,3 +605,22 @@ html[data-uebergang='buch'] {
   inline-size: 3rem;
   overflow: clip;
 }
+
+/*
+ * Breite Tabelle: Die Griffe in der letzten Spalte bleiben immer in der Hand. Sie haften am rechten Rand, der Rest läuft darunter
+ * durch; ein Strich trennt sie, solange rechts noch etwas liegt (wo der Browser den Rollstand kennt).
+ */
+.griffspalte {
+  container-type: scroll-state;
+  & > table:has(> tbody > tr > td:last-child :is(a, button)) > :is(thead, tbody) > tr > :last-child:not(:only-child) {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    background: var(--background-color-weiss);
+  }
+  @container scroll-state(scrollable: right) {
+    & > table > :is(thead, tbody) > tr > :last-child:not(:only-child) {
+      box-shadow: inset 2px 0 var(--color-linie);
+    }
+  }
+}

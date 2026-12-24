@@ -37,7 +37,7 @@ export async function TabellenRahmen({
         role="region"
         aria-label={beschriftung}
         tabIndex={0}
-        className={cn('relative overflow-x-auto border-b-2 border-tinte flaeche', mobil && 'max-menu:hidden', className)}
+        className={cn('griffspalte relative overflow-x-auto border-b-2 border-tinte flaeche', mobil && 'max-menu:hidden', className)}
       >
         {children}
       </div>

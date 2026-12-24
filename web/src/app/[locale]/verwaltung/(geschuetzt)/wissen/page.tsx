@@ -13,9 +13,11 @@ import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/componen
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { ThemaFliese } from '@/components/website/wissen/ThemaFliese';
-import { datumLang } from '@/lib/i18n/format';
+import { funktionAn } from '@/lib/funktionen';
+import { datumOhneWochentag } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
+import { type WebsiteStand, websiteStand } from '@/lib/wissen/entwurf';
 import {
   speichereWissensReihenfolge,
   wissensThemaEndgueltigLoeschen,
@@ -30,6 +32,13 @@ const FREIGABE_FARBE = {
   geprueft: 'bg-gruen-50 text-gruen-800',
 } as const;
 
+const WEBSITE_FARBE = {
+  oeffentlich: 'bg-gruen-50 text-gruen-800',
+  alsEntwurf: 'bg-info-toenung text-info',
+  nichtOeffentlich: 'bg-sand text-tinte-2',
+  ausgeblendet: 'bg-sand text-tinte-2',
+} as const satisfies Record<WebsiteStand, string>;
+
 const ZERSTOEREND = 'border-fehler text-fehler hover:bg-fehler-toenung hover:text-fehler';
 
 /**
@@ -42,10 +51,11 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
   const ansicht = (await searchParams).ansicht;
   const papierkorb = ansicht === 'papierkorb';
   const reihenfolge = ansicht === 'reihenfolge';
-  const [t, tg, liste] = await Promise.all([
+  const [t, tg, liste, vorschau] = await Promise.all([
     getTranslations('verwaltung.wissen'),
     getTranslations('verwaltung.shell'),
     ladeWissensListe(papierkorb),
+    funktionAn('website_wissen_vorschau'),
   ]);
   const anlegen = (
     <Button asChild>
@@ -62,14 +72,10 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
       {z.bestand ? <span className="text-16 text-tinte-2">{t('bestand')}</span> : null}
     </span>
   );
-  const website = (z: WissenListenZeile) =>
-    z.oeffentlich ? (
-      <span className={cn(PILLE, 'bg-gruen-50 text-gruen-800')}>{t('website.oeffentlich')}</span>
-    ) : (
-      <span className={cn(PILLE, 'bg-sand text-tinte-2')}>
-        {z.status === 'entwurf' ? t('website.ausgeblendet') : t('website.nichtOeffentlich')}
-      </span>
-    );
+  const website = (z: WissenListenZeile) => {
+    const stand = websiteStand(z, vorschau);
+    return <span className={cn(PILLE, WEBSITE_FARBE[stand])}>{t(`website.${stand}`)}</span>;
+  };
   const uebersetzung = (z: WissenListenZeile) => (
     <span className="flex flex-col gap-0.5 text-16 tabular-nums">
       {(['tr', 'en'] as const).map((s) => (
@@ -139,7 +145,8 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
         </form>
       </>
     );
-  const datum = (z: WissenListenZeile) => datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm, 'de');
+  const datum = (z: WissenListenZeile) =>
+    datumOhneWochentag(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm, 'de');
 
   const inhalt = reihenfolge ? (
     <>
@@ -152,7 +159,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
             schluessel: z.id,
             titel: z.titel,
             beschreibung: `/islamisches-wissen/${z.slug}`,
-            marke: z.oeffentlich ? t('website.oeffentlich') : t('website.nichtOeffentlich'),
+            marke: t(`website.${websiteStand(z, vorschau)}`),
             band: { farbe: [...z.slug].reduce((n, c) => n + c.charCodeAt(0), 0), blass: !z.oeffentlich },
           }))}
         />
@@ -189,7 +196,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
                   : [
                       {
                         label: t('spalte.website'),
-                        wert: t(z.status === 'entwurf' ? 'website.ausgeblendet' : 'website.nichtOeffentlich'),
+                        wert: t(`website.${websiteStand(z, vorschau)}`),
                       },
                     ]),
                 // Fertige Übersetzungen brauchen hier keine Zeile, offene schon
@@ -220,7 +227,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
                 papierkorb,
                 bearbeiten: true,
                 loeschen: true,
-                website: z.oeffentlich ? `/islamisches-wissen/${z.slug}` : undefined,
+                website: ['oeffentlich', 'alsEntwurf'].includes(websiteStand(z, vorschau)) ? `/islamisches-wissen/${z.slug}` : undefined,
                 aktionen: {
                   inPapierkorb: wissensThemaInPapierkorb,
                   wiederherstellen: wissensThemaWiederherstellen,

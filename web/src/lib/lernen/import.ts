@@ -128,7 +128,7 @@ export function erkenneSpalte(kopf: string): ImportFeld | 'alter' | null {
   if (hat('sinif', 'klasse', 'kurs', 'egitim')) return 'klasse';
   if (hat('cinsiyet', 'geschlecht')) return 'geschlecht';
   if (hat('formgeri', 'formular', 'formgeldi')) return 'formular';
-  if (hat('kaydini', 'sildir', 'abgemeldet', 'abmeldung', 'kayitsil')) return 'abgemeldet';
+  if (hat('kaydini', 'sildir', 'abgemeldet', 'ausgetreten', 'abmeldung', 'kayitsil')) return 'abgemeldet';
   if (hat('hastalik', 'alerji', 'saglik', 'gesundheit', 'allergie', 'krankheit')) return 'gesundheit';
   if (k === 'not' || hat('notlar', 'notiz', 'bemerkung', 'aciklama')) return 'notiz';
   if (hat('uyelik', 'mitgliedsnummer', 'uyeno', 'mitgliedsnr') || k === 'nr' || k === 'no') return 'nr';

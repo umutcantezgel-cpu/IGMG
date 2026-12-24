@@ -13,7 +13,7 @@ import { eintragsmenue } from '@/components/verwaltung/register/eintragsmenue';
 import { Statusstern } from '@/components/verwaltung/register/Statusstern';
 import { Zeilenfliese } from '@/components/verwaltung/register/Zeilenfliese';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
-import { datumLang } from '@/lib/i18n/format';
+import { datumOhneWochentag } from '@/lib/i18n/format';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { endgueltigLoeschen, inPapierkorb, wiederherstellen } from '@/server/actions/neuigkeiten';
@@ -190,7 +190,7 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
                       {z.istBeispiel ? beispiel : null}
                     </BeitragsTitel>
                   </th>
-                  <td className="px-4 py-3">{datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.datum, 'de')}</td>
+                  <td className="px-4 py-3">{datumOhneWochentag(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.datum, 'de')}</td>
                   <td className="px-4 py-3">
                     <span className="font-bold">{z.organisation ? z.organisation.toUpperCase() : t('allgemein')}</span>
                     <span className="block text-16 text-tinte-2">{tk(`nkat_${z.kategorie}`)}</span>

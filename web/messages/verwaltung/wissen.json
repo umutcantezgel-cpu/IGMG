@@ -8,7 +8,7 @@
     "ansichtThemen": "Themen",
     "ansichtReihenfolge": "Reihenfolge",
     "ansichtPapierkorb": "Papierkorb",
-    "regel": "Religiöse Texte schreibt oder prüft nur der Imam oder die Hoca. Jede inhaltliche Änderung geht zurück in die religiöse Prüfung; bis zur Freigabe ist das Thema nicht öffentlich.",
+    "regel": "Religiöse Texte schreibt oder prüft nur der Imam oder die Hoca. Jede inhaltliche Änderung geht zurück in die religiöse Prüfung; bis zur Freigabe steht das Thema nicht oder nur als Entwurf auf der Website.",
     "leer": "Noch keine Themen angelegt.",
     "leerPapierkorb": "Der Papierkorb ist leer.",
     "papierkorbHinweis": "Themen im Papierkorb sind nicht öffentlich. Nach 30 Tagen werden sie endgültig gelöscht; bis dahin können Sie sie wiederherstellen.",
@@ -33,6 +33,7 @@
     "website": {
       "oeffentlich": "Öffentlich",
       "nichtOeffentlich": "Nicht öffentlich",
+      "alsEntwurf": "Als Entwurf öffentlich",
       "ausgeblendet": "Ausgeblendet"
     },
     "uebersetzungZeile": "{sprache}: {anzahl} von {gesamt}",
@@ -62,6 +63,7 @@
       "titel": "Stand der Prüfung",
       "entwurf": "Entwurf: nicht öffentlich. Mit „Speichern und zur Prüfung geben“ geht das Thema an die religiöse Prüfung.",
       "zur_pruefung": "Wartet auf die religiöse Prüfung (Verwaltung › Freigaben). Bis zur Freigabe ist das Thema nicht öffentlich.",
+      "alsEntwurf": "Wartet auf die religiöse Prüfung (Verwaltung › Freigaben). Bis dahin steht das Thema mit dem Hinweis „Entwurf zur Prüfung“ auf der Website.",
       "geprueft": "Geprüft am {datum} von {name}.",
       "geprueftOhneName": "Geprüft am {datum}.",
       "bestand": "Aus dem Bestand der Website übernommen und bisher nicht einzeln geprüft. Bitte von der religiösen Prüfung durchsehen lassen.",
@@ -94,7 +96,7 @@
       "speichern": "Speichern",
       "anlegen": "Thema anlegen",
       "einreichen": "Speichern und zur Prüfung geben",
-      "hinweisGeprueft": "Ändern Sie Titel, Kurztext oder Einführung, geht das Thema zurück in die Prüfung und ist bis zur Freigabe nicht öffentlich.",
+      "hinweisGeprueft": "Ändern Sie Titel, Kurztext oder Einführung, geht das Thema zurück in die Prüfung.",
       "hinweisPruefung": "Das Thema bleibt in der Prüfung; Ihre Änderungen sieht die prüfende Person.",
       "hinweisEntwurf": "„Speichern“ behält den Entwurf. „Speichern und zur Prüfung geben“ legt das Thema der religiösen Prüfung vor.",
       "hinweisNeu": "„Thema anlegen“ speichert einen Entwurf. „Speichern und zur Prüfung geben“ legt das Thema gleich der religiösen Prüfung vor."

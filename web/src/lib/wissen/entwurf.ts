@@ -30,6 +30,19 @@ export function istEntwurf(freigabe: FreigabeStatus): boolean {
   return freigabe !== 'geprueft';
 }
 
+export type WebsiteStand = 'oeffentlich' | 'alsEntwurf' | 'nichtOeffentlich' | 'ausgeblendet';
+
+/** Was die Website von einem Thema zeigt, in einem Wort für die Verwaltung; `vorschau` = Schalter `website_wissen_vorschau` */
+export function websiteStand(
+  z: { status: string; freigabe: FreigabeStatus; imPapierkorbSeit: Date | null },
+  vorschau: boolean,
+): WebsiteStand {
+  if (z.imPapierkorbSeit) return 'nichtOeffentlich';
+  if (z.status !== 'veroeffentlicht') return 'ausgeblendet';
+  if (!oeffentlicheFreigaben(vorschau).includes(z.freigabe)) return 'nichtOeffentlich';
+  return istEntwurf(z.freigabe) ? 'alsEntwurf' : 'oeffentlich';
+}
+
 /** Stammt der aktuelle Stand unverändert aus dem KI-Entwurf? (Nach einer Änderung der Redaktion steht dort deren Konto.) */
 export function istKiEntwurf(verfasstVon: string | null): boolean {
   return verfasstVon === KI_ENTWURF_VERFASSER;

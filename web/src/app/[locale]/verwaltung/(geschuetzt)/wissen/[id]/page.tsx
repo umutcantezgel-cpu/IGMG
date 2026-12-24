@@ -8,10 +8,12 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { WissenFormular } from '@/components/verwaltung/wissen/WissenFormular';
+import { funktionAn } from '@/lib/funktionen';
 import { datumLang, datumOhneWochentag } from '@/lib/i18n/format';
 import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
+import { websiteStand } from '@/lib/wissen/entwurf';
 import { wissenUebersetzungsstand } from '@/lib/validierung/wissen';
 import { speichereWissensThema, wissensThemaInPapierkorb } from '@/server/actions/wissen';
 import { ladeWissensPruefVerlauf, ladeWissensThemaVerwaltung } from '@/server/queries/verwaltung/wissen';
@@ -62,7 +64,8 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
     );
 
   const bestand = z.freigabe === 'geprueft' && z.geprueftVon === null;
-  const oeffentlich = z.status === 'veroeffentlicht' && z.freigabe === 'geprueft' && !z.imPapierkorbSeit;
+  const website = websiteStand(z, await funktionAn('website_wissen_vorschau'));
+  const sichtbar = website === 'oeffentlich' || website === 'alsEntwurf';
   const stand = wissenUebersetzungsstand(z);
   // Letzte Rückmeldung der Prüfung: Zurückweisen mit Kommentar (Status „entwurf“ im Verlauf)
   const rueckmeldung = verlauf.find((v) => v.status === 'entwurf' && v.kommentar);
@@ -98,7 +101,7 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
                 {t('fruehereFassungen')}
               </NextLink>
             </Button>
-            {oeffentlich ? (
+            {sichtbar ? (
               <Button asChild variant="outline">
                 <a href={`/islamisches-wissen/${z.slug}`} target="_blank" rel="noopener">
                   <ExternalLink aria-hidden />
@@ -115,8 +118,8 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
         <h2 id="stand-titel" className="flex flex-wrap items-center gap-3 font-display text-24 font-semibold">
           {t('stand.titel')}
           <span className={cn(PILLE, 'font-text', FREIGABE_FARBE[z.freigabe])}>{t(`freigabe.${z.freigabe}`)}</span>
-          <span className={cn(PILLE, 'font-text', oeffentlich ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
-            {oeffentlich ? t('website.oeffentlich') : t('website.nichtOeffentlich')}
+          <span className={cn(PILLE, 'font-text', sichtbar ? 'bg-gruen-50 text-gruen-800' : 'bg-sand text-tinte-2')}>
+            {t(`website.${website}`)}
           </span>
         </h2>
         <p className="max-w-einleitung text-18">
@@ -126,7 +129,7 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
               ? z.geprueftVonName
                 ? t('stand.geprueft', { datum: datumOhneWochentag(z.geprueftAm, 'de'), name: z.geprueftVonName })
                 : t('stand.geprueftOhneName', { datum: datumOhneWochentag(z.geprueftAm, 'de') })
-              : t(`stand.${z.freigabe}`)}
+              : t(website === 'alsEntwurf' ? 'stand.alsEntwurf' : `stand.${z.freigabe}`)}
         </p>
         {z.verfasstVonName ? (
           <p className="text-16 text-tinte-2">{t('stand.verfasst', { name: ohneAktenzeichen(z.verfasstVonName) })}</p>

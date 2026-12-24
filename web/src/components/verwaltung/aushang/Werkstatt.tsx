@@ -188,7 +188,7 @@ export function Werkstatt({
             zeichen: (v) => <Kleinblatt a={kleine[v]} adresse={adresse} />,
           })}
           {wahl(t.glasur, 'glasur', Object.keys(GLASUREN) as Glasur[], a.glasur, t.glasuren, (glasur) => setze({ glasur }), {
-            raster: 'grid-cols-3 sm:grid-cols-6',
+            raster: 'grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]',
             zeichen: (g) => (
               <span
                 aria-hidden

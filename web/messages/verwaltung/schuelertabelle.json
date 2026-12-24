@@ -38,7 +38,7 @@
       "kindergarten": "Kindergarten",
       "jungen": "Jungen",
       "maedchen": "Mädchen",
-      "abgemeldet": "Abgemeldet",
+      "abgemeldet": "Ausgetreten",
       "lehrkraefte": "Lehrkräfte",
       "tuerkisch": {
         "alle": "Toplam",
@@ -97,7 +97,7 @@
     "status": {
       "aktiv": "Aktiv",
       "pausiert": "Pausiert",
-      "beendet": "Abgemeldet"
+      "beendet": "Ausgetreten"
     },
     "spalte": {
       "nr": "Nr.",
@@ -167,7 +167,7 @@
       "formularAn": "Formular von {name} zurück am {datum}.",
       "formularAus": "Formular von {name}: Haken entfernt.",
       "angelegt": "{name} steht jetzt in der Tabelle. Weiter geht es direkt in der Zeile.",
-      "abgemeldet": "{name} ist abgemeldet. Gruppen enden heute; die Daten werden nach 12 Monaten gelöscht.",
+      "abgemeldet": "{name} ist ausgetreten. Gruppen enden heute; die Daten werden nach 12 Monaten gelöscht.",
       "wiederaufgenommen": "{name} ist wieder aufgenommen.",
       "notiz": "Notiz zu {name} gespeichert.",
       "fehler": "Nicht gespeichert: {grund} Der alte Wert steht wieder da."
@@ -220,7 +220,7 @@
     },
     "abmelden": {
       "titelAb": "{name} abmelden?",
-      "textAb": "Status „Abgemeldet“ (Kaydını sildirdi): Alle Gruppen enden heute, Abgaben der Lern-App lösen sich von den Gruppen, und die Daten werden 12 Monate nach der Abmeldung gelöscht. Eine Wiederaufnahme hebt das auf.",
+      "textAb": "Status „Ausgetreten“ (Kaydını sildirdi): Alle Gruppen enden heute, Abgaben der Lern-App lösen sich von den Gruppen, und die Daten werden 12 Monate nach dem Austritt gelöscht. Eine Wiederaufnahme hebt das auf.",
       "bestaetigenAb": "Abmelden",
       "titelWieder": "{name} wieder aufnehmen?",
       "textWieder": "Status wieder „Aktiv“; die Löschfrist entfällt. Gruppen bitte danach neu zuordnen.",
@@ -260,7 +260,7 @@
       "formularZurueck": "Formular zurück am",
       "sepa": "SEPA-Mandat",
       "status": "Status",
-      "abgemeldetAm": "Abgemeldet am",
+      "abgemeldetAm": "Ausgetreten am",
       "ja": "ja",
       "nein": "nein",
       "dateiname": "schuelertabelle"
@@ -305,7 +305,7 @@
         "ansage": "Neu geprüft mit {schreibweise}."
       },
       "zusammenfassung": "{zeilen, plural, one {# Zeile} other {# Zeilen}} gefunden: {gut} übernehmbar, {fehler} mit Fehlern, {dubletten} schon vorhanden, {leer} leer übersprungen.",
-      "gesundheitIgnoriert": "Die Spalte mit Gesundheitsangaben wird nicht übernommen: Gesundheitsangaben sind ausgeschaltet (Schalter „Anmeldung mit Beitrag“).",
+      "gesundheitIgnoriert": "Die Spalte mit Gesundheitsangaben wird nicht übernommen: Gesundheitsangaben sind ausgeschaltet (Einstellungen, Schalter „Anmeldung: Kursbeitrag per SEPA-Lastschrift und Gesundheitsangaben“).",
       "gesundheit": {
         "titel": "Gesundheitsangaben",
         "nichtZugeordnet": "Die Datei hat eine Spalte mit Gesundheitsangaben. Sie wird nicht automatisch übernommen: Gesundheitsangaben nur, wenn für jede eine unterschriebene Einwilligung der Eltern vorliegt. Dann die Spalte unten von Hand auf „Gesundheit“ stellen und neu prüfen.",
@@ -332,7 +332,7 @@
         "vaterName": "Name des Vaters",
         "vaterTelefon": "Telefon Vater",
         "formular": "Formular zurück (X)",
-        "abgemeldet": "Abgemeldet (X)",
+        "abgemeldet": "Ausgetreten (X)",
         "notiz": "Notiz",
         "gesundheit": "Gesundheit (nur mit Einwilligung)",
         "nr": "Mitgliedsnummer"
@@ -346,7 +346,7 @@
       "hinweise": "Hinweis",
       "dublette": "Schon vorhanden (gleicher Name und Geburtsdatum) – wird übersprungen.",
       "formularZurueck": "Formular zurück",
-      "abgemeldetMarke": "abgemeldet",
+      "abgemeldetMarke": "ausgetreten",
       "notizMarke": "mit Notiz",
       "gesundheitMarke": "mit Gesundheitsangabe",
       "fehlerArt": {
@@ -373,7 +373,7 @@
       "mitgliedsnummer": "Mitgliedsnummer",
       "formularZurueck": "Formular zurück",
       "formularNein": "Noch nicht zurück",
-      "abgemeldetAm": "Abgemeldet am",
+      "abgemeldetAm": "Ausgetreten am",
       "gesundheit": "Allergien, chronische Erkrankungen",
       "rolle": "Rolle",
       "beitrag": "Kursbeitrag (SEPA)",

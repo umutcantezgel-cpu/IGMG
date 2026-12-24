@@ -136,7 +136,7 @@ export function Farbe<W extends Farbwahl>({
       namen={namen as Record<W, string>}
       aktuell={aktuell}
       waehle={waehle}
-      raster={bunt ? 'grid-cols-4 sm:grid-cols-7 xl:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'}
+      raster="grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]"
       zeichen={(g) => (
         <span aria-hidden data-taglicht className="relative flex h-12 w-full overflow-clip">
           {(g === 'bunt' ? BUNT : [g as keyof typeof GLASUREN]).map((f) => (

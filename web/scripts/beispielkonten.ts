@@ -693,7 +693,7 @@ async function beispielanmeldungen() {
     eltern1Rolle: 'mutter',
     eltern1Name: `${o.mutter} Beispiel`,
     eltern1Telefon: '0000 200101',
-    eltern1Email: mail(o.mutter.toLowerCase()),
+    eltern1Email: mail(o.mutter.toLowerCase().replaceAll('ü', 'ue')),
     eltern2Rolle: 'vater',
     eltern2Name: `${o.vater} Beispiel`,
     eltern2Telefon: '0000 200102',

@@ -13,7 +13,7 @@ import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/componen
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Fliese } from '@/components/website/ornament/Fliese';
-import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { datumLang, datumOhneWochentag, uhrzeit } from '@/lib/i18n/format';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { seiteEndgueltigLoeschen, seiteInPapierkorb, seiteWiederherstellen } from '@/server/actions/seiten';
@@ -279,7 +279,7 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
                   <td className="px-4 py-3">{status(z)}</td>
                   <td className="px-4 py-3">{uebersetzung(z)}</td>
                   <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                    {datumLang(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm, 'de')}
+                    {datumOhneWochentag(papierkorb && z.imPapierkorbSeit ? z.imPapierkorbSeit : z.aktualisiertAm, 'de')}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">{aktionen(z)}</div>

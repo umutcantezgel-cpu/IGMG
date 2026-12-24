@@ -303,7 +303,7 @@
       "gueltig": "Gültig",
       "erteilt": "Erteilt am {datum} von {von}",
       "kontoGeloescht": "einem gelöschten Konto",
-      "fassung": "Textfassung {version} (Prüfsumme {hash}), Sprache {sprache}",
+      "fassung": "Textfassung {version}, Sprache {sprache} (Nachweis {hash})",
       "einvernehmen": "im Einvernehmen beider Sorgeberechtigten",
       "keineEinwilligungen": "Noch keine Einwilligungen. Eltern erteilen sie in „Mein Bereich“.",
       "status": "Status",
@@ -551,7 +551,7 @@
       "nichtGefunden": "Diesen Eingang gibt es nicht mehr."
     },
     "kurs": "Gewünschter Kurs: {titel}",
-    "keineGruppeZumKurs": "Zu diesem Kurs gibt es noch keine aktive Gruppe. Die Gruppe lässt sich auch später zuordnen.",
+    "keineGruppeZumKurs": "Für den gewünschten Kurs gibt es noch keine Gruppe. Wählen Sie eine andere oder ordnen Sie die Gruppe später zu.",
     "wunschkurs": "passt zum Wunschkurs",
     "uhr": "{zeit} Uhr",
     "einladung": {
