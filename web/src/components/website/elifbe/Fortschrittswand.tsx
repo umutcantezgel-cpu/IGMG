@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useSyncExternalStore } from 'react';
 import { FORTSCHRITT_SCHLUESSEL, leseFortschritt } from '@/lib/elifbe/uebung';
+import { speichereBlatt } from './blattspeicher';
 import { fuelle } from './uebenTypen';
 
 /** Geübte Buchstaben aus localStorage als eine Zeichenkette (stabil für React); Server und Hydrierung: null. */
@@ -29,6 +30,7 @@ export function meldeFortschritt() {
   hoerer.forEach((h) => h());
 }
 
+/** Löscht auch das Übungsblatt: Es ist die Handschrift zu diesem Fortschritt. */
 function vergessen() {
   try {
     localStorage.removeItem(FORTSCHRITT_SCHLUESSEL);
@@ -36,6 +38,7 @@ function vergessen() {
     // Speicher gesperrt: nichts zu löschen
   }
   meldeFortschritt();
+  speichereBlatt(null);
 }
 
 export type WandZeichen = { slug: string; zeichen: string; lage?: CSSProperties };

@@ -554,3 +554,16 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Uhr** (`lib/zeit/abgleich.ts`, `/api/zeit`): Gemessen wird nur auf Wunsch, auf der Moschee-Anzeige alle fünf Minuten. Die Website sagt, wie falsch das Gerät
   geht, und rechnet nichts still um. Nur die Anzeige rechnet mit der berichtigten Zeit und zeigt es ab dreißig Sekunden an.
 - **Leise Seite** (`/todesfall`): kein Schmuck, keine Bewegung, kein „Weiter mit“, kein Assistent. Auskunft und Telefonnummer zuerst.
+
+### Das Übungsblatt bleibt (Welle 25)
+
+- **Karalama** (`lib/elifbe/karalama.ts`, `elifbe/Blatt.tsx`, `karalama.css`): Beim Nachspuren schreibt eine schräge Feder, und jeder angenommene Zug bleibt
+  in der eigenen Handschrift stehen. Der fertige Buchstabe fliegt klein in die laufende Zeile eines Papierbogens; nach etwa drei Runden sind sechs
+  Zeilen voll, und erst dann bekommt der Bogen seinen Rand: Tiefgrün mit Goldflitter und drei goldenen Linien. Sichern (1240 × 1754) und Drucken
+  (eine Seite A4) geht ohne Namen und Datum.
+- **Der Kern ist reine Rechnung** ohne React und Alphabet, damit die Lern-App ihn später nutzen kann. Gespeichert werden nur geglättete Linien, ein
+  volles Blatt braucht unter 20 kB. Was nicht genau so aussieht, wie die Seite es schreibt, ergibt ein leeres Blatt.
+- **Unter dem Finger zählt jede Millisekunde:** Während des Schreibens setzt der Zeiger den Pfad direkt am Element, React erfährt erst den fertigen Zug.
+- **Ein Ort für die Ansage:** Anweisung, „Fast!“ und „Geschafft!“ stehen an derselben Stelle über dem Feld. So springt am Telefon nichts, und Feld und
+  Zeile bleiben zusammen im Blick.
+- **Papier ist hier wärmer als die Seite** (`--karalama-papier`, ein Hauch Lampenlicht) und bleibt nachts hell. Das gilt nur für den Bogen selbst.

@@ -12,7 +12,7 @@ export type UebenTexte = Record<
   | 'richtig'
   | 'falsch'
   | 'spurNochmal'
-  | 'spurLoeschen'
+  | 'spurEins'
   | 'spurUeberspringen'
   | 'spurGeschafft'
   | 'weiter'
@@ -29,6 +29,25 @@ export type UebenTexte = Record<
   formen: Record<FormArt, string>;
   /** Abschlusstext je Zahl richtiger Antworten (Index 0 … Rundenlänge). */
   fertig: string[];
+  /** Übungsblatt (Karalama); `runde`: Satz je Zahl der Buchstaben auf dem Blatt (Index 0 … 40) */
+  blatt: Record<
+    | 'zeile'
+    | 'leer'
+    | 'zeichnen'
+    | 'ansehen'
+    | 'voll'
+    | 'erklaerung'
+    | 'sichern'
+    | 'drucken'
+    | 'neu'
+    | 'neuFrage'
+    | 'neuJa'
+    | 'neuNein'
+    | 'bild'
+    | 'fehler'
+    | 'dateiname',
+    string
+  > & { runde: string[] };
 };
 
 /** Glyphe zum Nachspuren: Umriss, Punkte und Hauptzüge im Koordinatensystem von glyphen.json. */
@@ -36,6 +55,8 @@ export type SpurGlyphe = {
   slug: string;
   name: string;
   viewBox: string;
+  /** Umriss samt Punkten [links, oben, rechts, unten]: Er bestimmt den Platz auf dem Übungsblatt */
+  box: number[];
   rumpf: string;
   punkte: string[];
   zuege: { d: string; breite: number }[];

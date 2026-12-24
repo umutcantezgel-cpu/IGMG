@@ -1,9 +1,10 @@
 'use client';
 
-import { type PointerEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import '@/app/gestaltung/karalama.css';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { BLATT, legeAb, leseBlatt, satz } from '@/lib/elifbe/karalama';
 import {
   type Aufgabe,
-  bewerteSpur,
   buchstabeVon,
   FORTSCHRITT_SCHLUESSEL,
   istRichtig,
@@ -12,8 +13,13 @@ import {
   trageEin,
   type UebungsArt,
 } from '@/lib/elifbe/uebung';
+import { boxenVon, Streifen } from './Blatt';
+import { abonniereBlatt, blattRoh, speichereBlatt } from './blattspeicher';
 import { meldeFortschritt } from './Fortschrittswand';
-import { fuelle, RUNDE, type SpurGlyphe, type UebenDaten, type UebenTexte } from './uebenTypen';
+import { Nachspuren } from './Nachspuren';
+import { fuelle, RUNDE, type UebenDaten, type UebenTexte } from './uebenTypen';
+
+const Blattansicht = lazy(() => import('./Blattansicht'));
 
 const STERN = 'M12 3.5 14.5 6H18v3.5l2.5 2.5-2.5 2.5V18h-3.5L12 20.5 9.5 18H6v-3.5L3.5 12 6 9.5V6h3.5z';
 
@@ -59,6 +65,9 @@ type Phase = 'frage' | 'richtig' | 'falsch';
 /**
  * Übungsmaschine (Lazy-Chunk): acht Aufgaben je Runde. Rückmeldung nach B-18: richtig → der Achtstern füllt sich,
  * falsch → Farbe und Text, ohne Bewegung. Nach der Antwort geht der Fokus auf „Weiter“. Fortschritt lokal.
+ *
+ * Wer nachspurt, füllt nebenbei sein Übungsblatt (Karalama): In reinen Nachspur-Runden liegt die laufende Zeile statt der Sterne unter
+ * dem Zeichenfeld, und am Ende der Runde steht das Blatt. In gemischten Runden gehen die Buchstaben still darauf.
  */
 export function Uebungen({
   arten,
@@ -78,6 +87,16 @@ export function Uebungen({
   const [ergebnisse, setErgebnisse] = useState<boolean[]>([]);
   const weiterKnopf = useRef<HTMLButtonElement>(null);
   const titel = useRef<HTMLHeadingElement>(null);
+  const feld = useRef<SVGSVGElement>(null);
+  const [ansicht, setAnsicht] = useState(false);
+  const roh = useSyncExternalStore(abonniereBlatt, blattRoh, () => null);
+  const blatt = useMemo(() => leseBlatt(roh, daten.spurBuchstaben), [roh, daten]);
+  const glyphen = useMemo(() => Object.fromEntries(daten.spur.map((g) => [g.slug, g])), [daten]);
+  const { voll, zeile } = satz(
+    blatt.zeichen.map((z) => z.b),
+    boxenVon(glyphen),
+  );
+  const nurSpur = arten.length === 1 && arten[0] === 'nachspuren';
   const a = aufgaben[nr];
   const fertig = nr >= aufgaben.length;
 
@@ -85,13 +104,17 @@ export function Uebungen({
     if (phase !== 'frage') weiterKnopf.current?.focus();
   }, [phase]);
 
+  // Neue Aufgabe: Passt sie nicht ganz auf den Schirm, beginnt sie an seiner Oberkante
   useEffect(() => {
-    titel.current?.focus();
-  }, [nr]);
+    titel.current?.focus({ preventScroll: true });
+    const teil = titel.current?.closest('section');
+    const r = teil?.getBoundingClientRect();
+    if (r && (r.top < 0 || r.bottom > innerHeight)) teil?.scrollIntoView({ block: 'start' });
+  }, [nr, aufgaben]);
 
-  function antworte(wert: string, richtig?: boolean) {
+  function antworte(wert: string) {
     if (!a || phase !== 'frage') return;
-    const ok = richtig ?? istRichtig(a, wert);
+    const ok = istRichtig(a, wert);
     setWahl(wert);
     setPhase(ok ? 'richtig' : 'falsch');
     setErgebnisse((e) => [...e, ok]);
@@ -104,12 +127,24 @@ export function Uebungen({
     setWahl(null);
   }
 
+  function gespurt(zuege: number[][] | null) {
+    if (!a) return;
+    if (zuege) {
+      if (!voll) speichereBlatt(JSON.stringify(legeAb(blatt, a.ziel, zuege)));
+      antworte(a.ziel);
+    } else {
+      setErgebnisse((e) => [...e, false]);
+      weiter();
+    }
+  }
+
   function neueRunde() {
     setAufgaben(runde(arten, daten, Math.random, RUNDE));
     setErgebnisse([]);
     setNr(0);
     setPhase('frage');
     setWahl(null);
+    setAnsicht(false);
   }
 
   const sterne = (
@@ -123,6 +158,30 @@ export function Uebungen({
       ))}
     </div>
   );
+
+  const laden = (
+    <p role="status" className="min-h-120 text-18 text-tinte-2">
+      {texte.laden}
+    </p>
+  );
+  if (ansicht || (nurSpur && (fertig || (voll && phase === 'frage')))) {
+    return (
+      <Suspense fallback={laden}>
+        <Blattansicht
+          blatt={blatt}
+          glyphen={glyphen}
+          voll={voll}
+          texte={texte}
+          nochmal={neueRunde}
+          zurueck={zurueck}
+          neu={() => {
+            speichereBlatt(null);
+            neueRunde();
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   if (fertig || !a) {
     const richtig = ergebnisse.filter(Boolean).length;
@@ -149,6 +208,62 @@ export function Uebungen({
             {texte.andereUebung}
           </button>
         </div>
+        {arten.includes('nachspuren') && blatt.zeichen.length ? (
+          <button
+            type="button"
+            onClick={() => setAnsicht(true)}
+            className="min-h-12 text-18 font-bold underline decoration-weiss decoration-2 underline-offset-6"
+          >
+            {texte.blatt.ansehen}
+          </button>
+        ) : null}
+      </section>
+    );
+  }
+
+  const kopf = (
+    <div className="karalama-kopf flex flex-wrap items-center justify-between gap-3 border-b-2 border-tinte pb-4 lg:col-span-full">
+      <span className="font-display text-20 font-bold md:text-24">{fuelle(texte.aufgabe, { nr: nr + 1, anzahl: aufgaben.length })}</span>
+      {nurSpur ? null : sterne}
+    </div>
+  );
+  const weiterTaste = (
+    <button
+      ref={weiterKnopf}
+      type="button"
+      onClick={weiter}
+      className="min-h-14 druck justify-self-end rounded-pill bg-gruen-950 px-10 text-20 font-bold text-weiss hover:bg-gruen-800 lg:col-start-2"
+    >
+      {texte.weiter}
+    </button>
+  );
+
+  if (a.art === 'nachspuren') {
+    return (
+      <section aria-labelledby="ueben-frage" className="karalama-tisch scroll-mt-4">
+        {kopf}
+        <Nachspuren
+          key={nr}
+          glyphe={daten.spur.find((s) => s.slug === a.ziel) ?? daten.spur[0]!}
+          texte={texte}
+          titel={titel}
+          feld={feld}
+          fertig={gespurt}
+          gesperrt={phase !== 'frage'}
+          streifen={
+            nurSpur ? (
+              <Streifen
+                blatt={blatt}
+                glyphen={glyphen}
+                feld={feld}
+                fliegt={phase === 'richtig'}
+                name={fuelle(texte.blatt.zeile, { nr: zeile + 1, anzahl: BLATT.zeilen })}
+                leer={texte.blatt.leer}
+              />
+            ) : null
+          }
+          weiter={weiterTaste}
+        />
       </section>
     );
   }
@@ -158,251 +273,61 @@ export function Uebungen({
       ? texte.frageErkennen
       : a.art === 'zuordnen'
         ? `${texte.frageZuordnen} (${texte.formen[a.form]})`
-        : a.art === 'lesen'
-          ? texte.frageLesen
-          : '';
-  const loesung = a.art === 'nachspuren' ? '' : (a.optionen.find((o) => o.wert === a.ziel)?.text ?? a.ziel);
+        : texte.frageLesen;
+  const loesung = a.optionen.find((o) => o.wert === a.ziel)?.text ?? a.ziel;
 
   return (
-    <section aria-labelledby="ueben-frage" className="grid gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto_auto] lg:gap-x-12">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-tinte pb-4 lg:col-span-full">
-        <span className="font-display text-20 font-bold md:text-24">{fuelle(texte.aufgabe, { nr: nr + 1, anzahl: aufgaben.length })}</span>
-        {sterne}
+    <section
+      aria-labelledby="ueben-frage"
+      className="grid scroll-mt-4 gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto_auto] lg:gap-x-12"
+    >
+      {kopf}
+      <h2 id="ueben-frage" ref={titel} tabIndex={-1} className="text-30 text-balance outline-none md:text-display-2 lg:col-start-2">
+        {frage}
+      </h2>
+      <p
+        lang="ar"
+        dir="rtl"
+        className={`flex min-h-56 items-center justify-center rounded-lg pb-4 text-center text-[length:8rem] leading-[1.7] lg:col-start-1 lg:row-span-4 lg:row-start-2 lg:min-h-120 lg:text-[length:16rem] ${FLAECHE[a.art]}`}
+      >
+        {a.zeige}
+      </p>
+      <div className="grid grid-cols-2 content-start gap-3 lg:col-start-2">
+        {a.optionen.map((o) => {
+          const gewaehlt = wahl === o.wert;
+          const loest = phase !== 'frage' && o.wert === a.ziel;
+          const zustand =
+            phase === 'frage'
+              ? 'border-tinte bg-weiss hover:bg-gruen-950 hover:text-weiss'
+              : loest
+                ? 'border-gruen-700 bg-gruen-700 text-weiss'
+                : gewaehlt
+                  ? 'border-fehler bg-fehler-toenung text-fehler'
+                  : 'border-linie bg-weiss text-tinte-3';
+          return (
+            <button
+              key={o.wert}
+              type="button"
+              disabled={phase !== 'frage'}
+              aria-pressed={gewaehlt}
+              onClick={() => antworte(o.wert)}
+              className={`min-h-20 druck rounded-lg border-2 px-3 font-display font-bold transition duration-(--dauer-rueckmeldung) md:min-h-28 ${zustand} ${
+                a.art === 'zuordnen' ? 'text-48 leading-none' : 'text-30'
+              }`}
+            >
+              <span lang={a.art === 'zuordnen' ? 'ar' : undefined}>{o.text}</span>
+            </button>
+          );
+        })}
       </div>
-      {a.art === 'nachspuren' ? (
-        <Nachspuren
-          key={nr}
-          glyphe={daten.spur.find((s) => s.slug === a.ziel) ?? daten.spur[0]!}
-          texte={texte}
-          titel={titel}
-          fertig={(ok) => antworte(a.ziel, ok)}
-          gesperrt={phase !== 'frage'}
-        />
-      ) : (
-        <>
-          <h2 id="ueben-frage" ref={titel} tabIndex={-1} className="text-30 text-balance outline-none md:text-display-2 lg:col-start-2">
-            {frage}
-          </h2>
-          <p
-            lang="ar"
-            dir="rtl"
-            className={`flex min-h-56 items-center justify-center rounded-lg pb-4 text-center text-[length:8rem] leading-[1.7] lg:col-start-1 lg:row-span-4 lg:row-start-2 lg:min-h-120 lg:text-[length:16rem] ${FLAECHE[a.art]}`}
-          >
-            {a.zeige}
-          </p>
-          <div className="grid grid-cols-2 content-start gap-3 lg:col-start-2">
-            {a.optionen.map((o) => {
-              const gewaehlt = wahl === o.wert;
-              const loest = phase !== 'frage' && o.wert === a.ziel;
-              const zustand =
-                phase === 'frage'
-                  ? 'border-tinte bg-weiss hover:bg-gruen-950 hover:text-weiss'
-                  : loest
-                    ? 'border-gruen-700 bg-gruen-700 text-weiss'
-                    : gewaehlt
-                      ? 'border-fehler bg-fehler-toenung text-fehler'
-                      : 'border-linie bg-weiss text-tinte-3';
-              return (
-                <button
-                  key={o.wert}
-                  type="button"
-                  disabled={phase !== 'frage'}
-                  aria-pressed={gewaehlt}
-                  onClick={() => antworte(o.wert)}
-                  className={`min-h-20 druck rounded-lg border-2 px-3 font-display font-bold transition duration-(--dauer-rueckmeldung) md:min-h-28 ${zustand} ${
-                    a.art === 'zuordnen' ? 'text-48 leading-none' : 'text-30'
-                  }`}
-                >
-                  <span lang={a.art === 'zuordnen' ? 'ar' : undefined}>{o.text}</span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
       <div role="status" className="min-h-16 lg:col-start-2">
         {phase === 'richtig' ? (
-          <p className="text-24 leading-snug font-bold text-gruen-800">
-            {a.art === 'nachspuren'
-              ? fuelle(texte.spurGeschafft, { name: daten.spur.find((s) => s.slug === a.ziel)?.name ?? '' })
-              : texte.richtig}
-          </p>
-        ) : phase === 'falsch' && a.art !== 'nachspuren' ? (
+          <p className="text-24 leading-snug font-bold text-gruen-800">{texte.richtig}</p>
+        ) : phase === 'falsch' ? (
           <p className="text-24 leading-snug font-bold text-fehler">{fuelle(texte.falsch, { antwort: loesung })}</p>
         ) : null}
       </div>
-      {phase !== 'frage' ? (
-        <button
-          ref={weiterKnopf}
-          type="button"
-          onClick={weiter}
-          className="min-h-14 druck justify-self-end rounded-pill bg-gruen-950 px-10 text-20 font-bold text-weiss hover:bg-gruen-800 lg:col-start-2"
-        >
-          {texte.weiter}
-        </button>
-      ) : null}
+      {phase !== 'frage' ? weiterTaste : null}
     </section>
-  );
-}
-
-type Punkt = [number, number];
-
-/**
- * Nachspuren mit Zeiger (tolerant, bewerteSpur): Zug für Zug vom grünen Punkt aus; fertige Züge decken die Tinte auf.
- * Für Tastatur und Schaltersteuerung gibt es „Ohne Nachspuren weiter“ (WCAG 2.5.1).
- */
-function Nachspuren({
-  glyphe,
-  texte,
-  titel,
-  fertig,
-  gesperrt,
-}: {
-  glyphe: SpurGlyphe;
-  texte: UebenTexte;
-  titel: RefObject<HTMLHeadingElement | null>;
-  fertig: (ok: boolean) => void;
-  gesperrt: boolean;
-}) {
-  const [zug, setZug] = useState(0);
-  const [spur, setSpur] = useState<Punkt[]>([]);
-  const [fast, setFast] = useState(false);
-  const svg = useRef<SVGSVGElement>(null);
-  const pfade = useRef<(SVGPathElement | null)[]>([]);
-  const zeichnet = useRef(false);
-  const id = `spur-${glyphe.slug}`;
-  const aktuell = glyphe.zuege[zug];
-  const start = useMemo(() => {
-    const m = /^M(-?[\d.]+)[ ,](-?[\d.]+)/.exec(aktuell?.d ?? '');
-    return m ? [Number(m[1]), Number(m[2])] : [0, 0];
-  }, [aktuell]);
-
-  function punkt(e: PointerEvent<SVGSVGElement>): Punkt | null {
-    const m = svg.current?.getScreenCTM();
-    if (!m) return null;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    return [p.x, p.y];
-  }
-
-  function los(e: PointerEvent<SVGSVGElement>) {
-    if (gesperrt || !aktuell) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    zeichnet.current = true;
-    setFast(false);
-    const p = punkt(e);
-    setSpur(p ? [p] : []);
-  }
-
-  function bewege(e: PointerEvent<SVGSVGElement>) {
-    if (!zeichnet.current) return;
-    const p = punkt(e);
-    if (p) setSpur((s) => [...s, p]);
-  }
-
-  function ende() {
-    if (!zeichnet.current || !aktuell) return;
-    zeichnet.current = false;
-    const pfad = pfade.current[zug];
-    if (!pfad) return;
-    const laenge = pfad.getTotalLength();
-    const proben: Punkt[] = Array.from({ length: 40 }, (_, i) => {
-      const q = pfad.getPointAtLength((laenge * i) / 39);
-      return [q.x, q.y];
-    });
-    if (bewerteSpur(spur, proben, Math.max(70, aktuell.breite * 0.7)).ok) {
-      setSpur([]);
-      if (zug + 1 >= glyphe.zuege.length) {
-        setZug(zug + 1);
-        fertig(true);
-      } else setZug(zug + 1);
-    } else {
-      setFast(true);
-      setSpur([]);
-    }
-  }
-
-  const fertigGezogen = glyphe.zuege.slice(0, zug);
-  const alles = zug >= glyphe.zuege.length;
-
-  return (
-    <>
-      <h2 id="ueben-frage" ref={titel} tabIndex={-1} className="text-30 text-balance outline-none md:text-36 lg:col-start-2">
-        {alles ? glyphe.name : fuelle(texte.frageNachspuren, { nr: zug + 1, anzahl: glyphe.zuege.length })}
-      </h2>
-      <svg
-        ref={svg}
-        viewBox={glyphe.viewBox}
-        role="img"
-        aria-label={fuelle(texte.zeichenfeld, { name: glyphe.name })}
-        className="mx-auto aspect-square w-full max-w-140 touch-none rounded-lg bg-minze select-none lg:col-start-1 lg:row-span-4 lg:row-start-2"
-        onPointerDown={los}
-        onPointerMove={bewege}
-        onPointerUp={ende}
-        onPointerCancel={ende}
-      >
-        <defs>
-          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
-            <g fill="none" className="stroke-weiss" strokeLinecap="round" strokeLinejoin="round">
-              {fertigGezogen.map((z) => (
-                <path key={z.d} d={z.d} strokeWidth={z.breite} />
-              ))}
-            </g>
-          </mask>
-        </defs>
-        <line x1="-2000" x2="3000" y1="0" y2="0" className="stroke-weiss" strokeWidth={6} strokeDasharray="24 18" />
-        <g className="fill-weiss">
-          <path d={glyphe.rumpf} />
-          {glyphe.punkte.map((p) => (
-            <path key={p} d={p} />
-          ))}
-        </g>
-        <path d={glyphe.rumpf} mask={`url(#${id}-m)`} className="fill-gruen-950" />
-        {alles ? (
-          <g className="fill-gruen-950">
-            {glyphe.punkte.map((p) => (
-              <path key={p} d={p} />
-            ))}
-          </g>
-        ) : null}
-        {glyphe.zuege.map((z, i) => (
-          <path
-            key={z.d}
-            ref={(el) => {
-              pfade.current[i] = el;
-            }}
-            d={z.d}
-            fill="none"
-            className={i === zug ? 'stroke-gruen-700' : 'stroke-none'}
-            strokeWidth={10}
-            strokeDasharray="28 30"
-            strokeLinecap="round"
-          />
-        ))}
-        {!alles ? <circle cx={start[0]} cy={start[1]} r={46} className="fill-gruen-700 stroke-weiss" strokeWidth={10} /> : null}
-        {spur.length > 1 ? (
-          <polyline
-            points={spur.map((p) => p.join(',')).join(' ')}
-            fill="none"
-            className="stroke-gruen-800"
-            strokeWidth={34}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={0.55}
-          />
-        ) : null}
-      </svg>
-      <div className="flex min-h-12 flex-wrap items-center gap-3 lg:col-start-2">
-        {fast ? <p className="text-18 font-bold text-warnung">{texte.spurNochmal}</p> : null}
-        {!alles && !gesperrt ? (
-          <button
-            type="button"
-            onClick={() => fertig(false)}
-            className="min-h-12 text-18 font-bold text-gruen-800 underline underline-offset-4"
-          >
-            {texte.spurUeberspringen}
-          </button>
-        ) : null}
-      </div>
-    </>
   );
 }

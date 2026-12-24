@@ -1,0 +1,196 @@
+/*
+ * Karalama, das Übungsblatt der Elifbe (/elifbe/ueben): oben das Zeichenfeld, darunter die laufende Zeile eines Papierbogens, am Ende der
+ * ganze Bogen auf dem Schreibtisch. Das Papier ist einen Hauch wärmer als die Seite und bleibt auch nachts hell (`data-taglicht`).
+ */
+.karalama-tisch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+/* Zwei Zeilen Platz: Die Anweisung wechselt, das Zeichenfeld bleibt stehen */
+.karalama-frage {
+  display: grid;
+  min-block-size: 2lh;
+  align-items: end;
+}
+.karalama-feld {
+  inline-size: 100%;
+  /* So hoch, dass am Telefon die Zeile darunter ohne Rollen zu sehen bleibt */
+  max-inline-size: clamp(15rem, 100svh - 22rem, 35rem);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.karalama-griffe {
+  display: flex;
+  flex-wrap: wrap;
+  min-block-size: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  & > :only-child {
+    margin-inline-start: auto;
+  }
+}
+
+/* Ein Streifen aus dem Bogen: links und rechts sein Rand, oben und unten geht das Papier weiter */
+.karalama-streifen {
+  --karalama-papier: color-mix(in oklab, var(--color-lampe) 38%, var(--color-papier));
+  position: relative;
+  display: grid;
+  background: var(--karalama-papier);
+  box-shadow: 0 0.25rem 1rem -0.25rem rgb(0 0 0 / 0.25);
+  & > * {
+    grid-area: 1 / 1;
+  }
+  & > svg:first-child {
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+  & > p {
+    align-self: center;
+    padding-inline: 1rem;
+    color: var(--color-tinte-2);
+    font-size: var(--text-18);
+    text-align: center;
+  }
+}
+.karalama-flug {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.karalama-verblasst {
+  opacity: 0;
+}
+
+/* Der ganze Bogen auf dem Tisch */
+.karalama-ansicht {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem 1.5rem;
+  border-radius: var(--radius-lg);
+}
+.karalama-bogen {
+  inline-size: 100%;
+  max-inline-size: min(100%, 60svh * 0.707);
+  margin-inline: auto;
+  box-shadow: 0 1rem 2rem -0.75rem rgb(0 0 0 / 0.45);
+}
+.karalama-blatt {
+  --karalama-papier: color-mix(in oklab, var(--color-lampe) 38%, var(--color-papier));
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@media (width >= 64rem) {
+  .karalama-tisch {
+    grid-template:
+      'kopf kopf' auto
+      'feld frage' auto
+      'feld griffe' 1fr
+      'feld streifen' auto / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+  }
+  .karalama-kopf {
+    grid-area: kopf;
+  }
+  .karalama-frage {
+    grid-area: frage;
+    align-items: start;
+  }
+  .karalama-feld {
+    grid-area: feld;
+    max-inline-size: min(38rem, 68svh);
+    margin-inline: 0;
+  }
+  .karalama-griffe {
+    grid-area: griffe;
+    align-self: start;
+    justify-content: start;
+    & > :only-child {
+      margin-inline-start: 0;
+    }
+  }
+  .karalama-streifen {
+    grid-area: streifen;
+  }
+  .karalama-ansicht {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 3.5rem;
+    padding: 3rem;
+  }
+  .karalama-bogen {
+    max-inline-size: min(100%, 86svh * 0.707);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .karalama-papier {
+    transition: translate var(--dauer-wechsel) var(--ease-standard);
+  }
+  .karalama-verblasst {
+    animation: karalama-geht var(--dauer-geste) var(--ease-austritt);
+  }
+  .karalama-punkte {
+    animation: einblenden var(--dauer-wechsel) var(--ease-standard) both;
+  }
+  .karalama-flug[data-fliegt] {
+    animation:
+      karalama-fliegt var(--dauer-geste) var(--ease-eintritt) both,
+      karalama-da var(--dauer-geste) step-end;
+  }
+  .karalama-landet {
+    animation: karalama-landet var(--dauer-geste) step-end;
+  }
+}
+@keyframes karalama-fliegt {
+  from {
+    translate: var(--flug-x) var(--flug-y);
+    scale: var(--flug-g);
+  }
+}
+/* Unterwegs zu sehen, danach steht der Buchstabe selbst in der Zeile */
+@keyframes karalama-da {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes karalama-landet {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes karalama-geht {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* Gedruckt wird nur das Blatt, genau auf eine Seite A4: 1240 × 1754 wäre einen Hauch zu hoch */
+@media print {
+  .karalama-ansicht,
+  .karalama-bogen {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .karalama-bogen {
+    max-inline-size: none;
+  }
+  .druckblatt > .karalama-blatt {
+    inline-size: 210mm;
+    block-size: 296mm;
+    margin: 0;
+  }
+}

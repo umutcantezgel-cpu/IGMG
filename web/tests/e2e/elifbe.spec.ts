@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import elifbe from '../../messages/bereiche/elifbe.json';
 import lernen from '../../messages/bereiche/lernen.json';
 import { BUCHSTABEN, zeichen } from '../../src/lib/elifbe/alphabet';
+import glyphen from '../../src/lib/elifbe/glyphen.json';
+import { BLATT, legeAb, leeresBlatt, satz } from '../../src/lib/elifbe/karalama';
 
 /**
  * E2E Elifbe und Lernen (H-E01…E03): Übung lösen (B-18: richtig → Stern füllt sich, falsch → Farbe und Text ohne
@@ -11,6 +15,7 @@ import { BUCHSTABEN, zeichen } from '../../src/lib/elifbe/alphabet';
 
 const T = elifbe.de.elifbe;
 const FORTSCHRITT = 'igmg-elifbe-fortschritt';
+const UEBUNGSBLATT = 'igmg-elifbe-blatt';
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
@@ -77,6 +82,126 @@ test.describe('Übungen', () => {
     }
     await expect(page.getByRole('heading', { name: T.ueben.fertigTitel })).toBeVisible();
     await expect(page.getByRole('button', { name: T.ueben.nochEineRunde })).toBeVisible();
+  });
+});
+
+/** Fährt den gezeigten Zug nach (aus der Geometrie des Pfads, in Bildschirmkoordinaten) */
+async function spureNach(page: Page) {
+  const punkte = await page.locator('.karalama-feld path.stroke-gruen-700').evaluate((p: SVGPathElement) => {
+    const m = p.getScreenCTM()!;
+    const l = p.getTotalLength();
+    return Array.from({ length: 30 }, (_, i) => {
+      const q = p.getPointAtLength((l * i) / 29);
+      const s = new DOMPoint(q.x, q.y).matrixTransform(m);
+      return [s.x, s.y] as const;
+    });
+  });
+  await page.mouse.move(punkte[0]![0], punkte[0]![1]);
+  await page.mouse.down();
+  for (const [x, y] of punkte.slice(1)) await page.mouse.move(x, y, { steps: 2 });
+  await page.mouse.up();
+}
+
+/** Volles Übungsblatt aus lauter Be, wie es die Seite selbst speichern würde */
+function vollesBlatt(): string {
+  const boxen = { be: glyphen.glyphen.be.box, mim: glyphen.glyphen.mim.box };
+  const zug = [806, -376, 842, -222, 706, -94, 500, -50, 288, -48, 112, -132, 100, -246, 144, -316];
+  let blatt = leeresBlatt();
+  while (
+    !satz(
+      blatt.zeichen.map((z) => z.b),
+      boxen,
+    ).voll
+  )
+    blatt = legeAb(blatt, 'be', [zug]);
+  return JSON.stringify(blatt);
+}
+
+test.describe('Übungsblatt (Karalama)', () => {
+  const B = T.ueben.blatt;
+  const nachspuren = (page: Page) => page.getByRole('button', { name: new RegExp(`^${T.ueben.nachspuren}`) });
+  const zeile = (page: Page, nr: number) =>
+    page.getByRole('img', { name: B.zeile.replace('{nr}', String(nr)).replace('{anzahl}', String(BLATT.zeilen)) });
+
+  test('ein nachgespurter Buchstabe steht in der Zeile und bleibt auf dem Gerät, nichts davon geht hinaus', async ({ page }) => {
+    await page.goto('/elifbe/ueben');
+    await nachspuren(page).click();
+    await expect(page.getByText(B.leer)).toBeVisible();
+    const gesendet: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() !== 'GET' || r.postData()) gesendet.push(`${r.method()} ${r.url()}`);
+    });
+    // Ein kurzer Strich am falschen Ort zählt nicht
+    const feld = (await page.locator('.karalama-feld').boundingBox())!;
+    await page.mouse.move(feld.x + 12, feld.y + feld.height - 12);
+    await page.mouse.down();
+    await page.mouse.move(feld.x + 60, feld.y + feld.height - 12, { steps: 4 });
+    await page.mouse.up();
+    await expect(frage(page).getByRole('status')).toHaveText(T.ueben.spurNochmal);
+    await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(0);
+
+    await spureNach(page);
+    await expect(frage(page).getByRole('button', { name: T.ueben.weiter, exact: true })).toBeFocused();
+    await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(1);
+    expect(gesendet).toEqual([]);
+
+    await page.goto('/elifbe/ueben');
+    await nachspuren(page).click();
+    await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(1);
+    // „Fortschritt löschen“ nimmt auch das Blatt mit
+    await page.getByRole('button', { name: T.ueben.vergessen }).click();
+    await expect(page.getByText(B.leer)).toBeVisible();
+    expect(await page.evaluate((k) => localStorage.getItem(k), UEBUNGSBLATT)).toBeNull();
+  });
+
+  test('nur mit der Tastatur: „Zug für mich zeichnen“ schreibt einen Buchstaben, die Runde endet mit dem Blatt', async ({ page }) => {
+    await page.goto('/elifbe/ueben');
+    // Der Knopf steht schon vor dem Skript da: drücken, bis die Übung antwortet
+    await expect(async () => {
+      await nachspuren(page).press('Enter', { timeout: 500 });
+      await expect(frage(page).getByRole('heading')).toBeFocused({ timeout: 2000 });
+    }).toPass();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: B.zeichnen })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    for (let i = 1; i < 8; i++) {
+      await expect(frage(page)).toContainText(T.ueben.aufgabe.replace('{nr}', String(i + 1)).replace('{anzahl}', '8'));
+      await page.getByRole('button', { name: T.ueben.spurUeberspringen, exact: true }).press('Enter');
+    }
+    await expect(page.getByRole('heading', { name: T.ueben.fertigTitel })).toBeFocused();
+    await expect(page.getByRole('img', { name: B.bild.replace('{anzahl}', '1') })).toBeVisible();
+    await page.getByRole('button', { name: T.ueben.nochEineRunde }).press('Enter');
+    await expect(zeile(page, 1).locator('g[transform]')).toHaveCount(1);
+  });
+
+  test('volles Blatt: Rahmen, Bild in 1240 × 1754, „Neues Blatt“ fragt erst nach', async ({ page }) => {
+    const voll = vollesBlatt();
+    await page.goto('/elifbe/ueben');
+    await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [UEBUNGSBLATT, voll]);
+    await nachspuren(page).click();
+    const ansicht = page.getByRole('region', { name: B.voll });
+    await expect(ansicht.getByRole('heading', { name: B.voll })).toBeFocused();
+    await expect(ansicht.locator('.linie-zeichnet')).toHaveCount(3);
+    const axe = await new AxeBuilder({ page }).include('.karalama-ansicht').analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+    await ansicht.getByRole('button', { name: B.neu, exact: true }).click();
+    await expect(ansicht.getByText(B.neuFrage)).toBeVisible();
+    await ansicht.getByRole('button', { name: B.neuNein, exact: true }).click();
+    await expect(ansicht.getByRole('button', { name: B.neu, exact: true })).toBeFocused();
+    expect(await page.evaluate((k) => localStorage.getItem(k), UEBUNGSBLATT)).toBe(voll);
+
+    const [datei] = await Promise.all([page.waitForEvent('download'), ansicht.getByRole('button', { name: B.sichern }).click()]);
+    expect(datei.suggestedFilename()).toBe(`${B.dateiname}.png`);
+    const png = readFileSync(await datei.path());
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([BLATT.b, BLATT.h]);
+
+    // Gesichert: Jetzt geht es ohne Nachfrage weiter
+    await ansicht.getByRole('button', { name: B.neu, exact: true }).click();
+    await expect(page.getByText(B.leer)).toBeVisible();
+    await expect(frage(page).getByRole('heading')).toBeFocused();
   });
 });
 
@@ -232,6 +357,8 @@ test('Lektion 4: Das Buchstabenschloss geht mit sechs Silben auf, die ganze Tafe
   }
   await expect(schloss.getByRole('heading', { name: S.fertigTitel })).toBeFocused();
   await expect(schloss.getByRole('listitem')).toHaveCount(6);
+  // Auch mit reduzierter Bewegung kommt der Fokus zum Knopf zurück
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await schloss.getByRole('button', { name: S.zuschliessen }).click();
   await expect(schloss.getByRole('button', { name: S.aufschliessen })).toBeFocused();
 
